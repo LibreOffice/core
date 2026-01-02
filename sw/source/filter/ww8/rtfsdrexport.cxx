@@ -36,6 +36,7 @@
 #include <sal/log.hxx>
 #include <algorithm>
 #include "rtfexport.hxx"
+#include <oox/export/vmlexport.hxx>
 
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
@@ -627,8 +628,11 @@ sal_Int32 RtfSdrExport::StartShape()
         {
             // this is reached only in case some text is attached to the shape
             // Watermark or TextBox?
-            if (pTextObj->TakeObjNameSingul().match("Text Frame"))
-                WriteOutliner(*pParaObj, TXT_HFTXTBOX);
+            if (!oox::vml::VMLExport::IsWaterMarkShape(pTextObj->GetName()))
+            {
+                if (pTextObj->TakeObjNameSingul().match("Text Frame") || pTextObj->HasText())
+                    WriteOutliner(*pParaObj, TXT_HFTXTBOX);
+            }
             else
             {
                 const EditTextObject& rEditObj = pParaObj->GetTextObject();
