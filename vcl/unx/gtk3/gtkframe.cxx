@@ -2138,8 +2138,21 @@ void GtkSalFrame::SetMinClientSize( tools::Long nWidth, tools::Long nHeight )
 bool GtkSalFrame::AllocateFrame()
 {
     basegfx::B2IVector aFrameSize( maGeometry.width(), maGeometry.height() );
+
+    // signalDestroy() can leave m_pSurface alive with no widget
+    if (!m_pWindow)
+        return false;
+
+    // m_aFrameSize is logical, so also compare the device scale: a move to a
+    // differently scaled monitor keeps the old surface, which is then scaled
+    // into the new one.
+    double fSurfaceScale = 0.0;
+    if (m_pSurface)
+        cairo_surface_get_device_scale(m_pSurface, &fSurfaceScale, nullptr);
+
     if (m_pSurface && m_aFrameSize.getX() == aFrameSize.getX() &&
-                      m_aFrameSize.getY() == aFrameSize.getY() )
+                      m_aFrameSize.getY() == aFrameSize.getY() &&
+                      fSurfaceScale == gtk_widget_get_scale_factor(m_pWindow) )
         return false;
 
     if( aFrameSize.getX() == 0 )
