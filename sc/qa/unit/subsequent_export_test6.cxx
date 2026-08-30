@@ -81,6 +81,24 @@ CPPUNIT_TEST_FIXTURE(ScExportTest6, testInvalidFileNameExternalLink)
                 u"file://501200.xls");
 }
 
+CPPUNIT_TEST_FIXTURE(ScExportTest6, testSimpleFormulasKeepNoImplicitIntersection)
+{
+    // XLS has no @ of its own, so the import adds one where the formula reads a range. The cells
+    // of this workbook are references, names and broken formulas, none of them an array or a
+    // dynamic array, so saving them as XLSX writes no _xlfn.SINGLE call anywhere.
+    createScDoc("xls/SimpleAndInvalidFormulaFixture.xls");
+    save(TestFilter::XLSX);
+
+    xmlDocUniquePtr pSheet = parseExport(u"xl/worksheets/sheet2.xml"_ustr);
+    CPPUNIT_ASSERT(pSheet);
+    assertXPathContent(pSheet, "/x:worksheet/x:sheetData/x:row[1]/x:c[1]/x:f", u"+Sheet1!A1");
+    assertXPathContent(pSheet, "/x:worksheet/x:sheetData/x:row[2]/x:c[1]/x:f", u"+Cool");
+    assertXPathContent(pSheet, "/x:worksheet/x:sheetData/x:row[3]/x:c[1]/x:f", u"+Cool2");
+    assertXPathContent(pSheet, "/x:worksheet/x:sheetData/x:row[4]/x:c[1]/x:f", u"Sheet1!A2:B2");
+    assertXPathContent(pSheet, "/x:worksheet/x:sheetData/x:row[5]/x:c[1]/x:f", u"+Sheet1!A2:B2");
+    assertXPathContent(pSheet, "/x:worksheet/x:sheetData/x:row[6]/x:c[1]/x:f", u"+-B:P");
+}
+
 CPPUNIT_TEST_FIXTURE(ScExportTest6, testShapeMacroExtRef)
 {
     createScDoc("xlsx/shape-macro-ext-ref.xlsx");
