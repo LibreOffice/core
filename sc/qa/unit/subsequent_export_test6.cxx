@@ -114,6 +114,18 @@ CPPUNIT_TEST_FIXTURE(ScExportTest6, testShapeMacroExtRef)
                 u"Importieren");
 }
 
+CPPUNIT_TEST_FIXTURE(ScExportTest6, testSharedFormulaGetsTheDroppedIntersection)
+{
+    // A cell that takes its formula from a shared group gets the @ of a plain =@ref# cell back
+    // as well, so every cell of the group reads the same as one written out on its own.
+    createScDoc("xlsx/SharedSpillReferenceTest.xlsx");
+    ScDocument* pDocument = getScDoc();
+
+    // A1 is the group master, A2 takes its formula from it.
+    CPPUNIT_ASSERT_EQUAL(u"=@$C$1#"_ustr, pDocument->GetFormula(0, 0, 0));
+    CPPUNIT_ASSERT_EQUAL(u"=@$C$1#"_ustr, pDocument->GetFormula(0, 1, 0));
+}
+
 CPPUNIT_TEST_FIXTURE(ScExportTest6, testConditionalFormattingExtRef)
 {
     createScDoc("xls/tdf171083.xls");
