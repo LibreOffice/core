@@ -8122,7 +8122,7 @@ static int lo_initialize(LibreOfficeKit* pThis, const char* pAppPath, const char
 #endif
 
     if (const char* pAllowlist = ::getenv("LOK_HOST_ALLOWLIST"))
-        HostFilter::setAllowedHostsRegex(pAllowlist);
+        HostFilter::setAllowedHosts(pAllowlist);
 
     if (const char* pHostExemptVerifyHost = ::getenv("LOK_HOST_ALLOWLIST_EXEMPT_VERIFY_HOST"))
         HostFilter::setAllowedHostsExemptVerifyHost(strncmp(pHostExemptVerifyHost,"1", 1) == 0);
