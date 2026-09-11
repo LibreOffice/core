@@ -23,9 +23,7 @@ QtSvpGraphics::QtSvpGraphics(QtFrame* pFrame)
     : QtGraphicsBase(pFrame)
 {
     if (!QtInstance::noNativeControls())
-        m_pWidgetDraw.reset(new QtGraphics_Controls(*this));
-    if (pFrame)
-        setDevicePixelRatioF(pFrame->devicePixelRatioF());
+        m_pWidgetDraw.reset(new QtGraphics_Controls());
 }
 
 QtSvpGraphics::~QtSvpGraphics() {}

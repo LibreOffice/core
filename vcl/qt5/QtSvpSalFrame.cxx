@@ -60,6 +60,7 @@ SalGraphics* QtSvpSalFrame::DoAcquireGraphics(const QSize& rSize)
         m_pSvpGraphics.reset(new QtSvpGraphics(this));
         m_pSurface.reset(
             cairo_image_surface_create(CAIRO_FORMAT_ARGB32, rSize.width(), rSize.height()));
+        cairo_surface_set_device_scale(m_pSurface.get(), devicePixelRatioF(), devicePixelRatioF());
         m_pSvpGraphics->setSurface(m_pSurface.get(),
                                    basegfx::B2IVector(rSize.width(), rSize.height()));
         cairo_surface_set_user_data(m_pSurface.get(), QtSvpGraphics::getDamageKey(),
@@ -78,6 +79,7 @@ void QtSvpSalFrame::DoHandleResizeEvent(int nWidth, int nHeight)
         {
             cairo_surface_t* pSurface
                 = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, nWidth, nHeight);
+            cairo_surface_set_device_scale(pSurface, devicePixelRatioF(), devicePixelRatioF());
             cairo_surface_set_user_data(pSurface, SvpSalGraphics::getDamageKey(), &m_aDamageHandler,
                                         nullptr);
             m_pSvpGraphics->setSurface(pSurface, basegfx::B2IVector(nWidth, nHeight));

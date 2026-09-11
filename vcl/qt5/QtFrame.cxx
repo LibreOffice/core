@@ -142,13 +142,23 @@ QtFrame::QtFrame(vcl::Window* pWindow, QtFrame* pParent, SalFrameStyleFlags nSty
 
     SetIcon(SV_ICON_ID_OFFICE);
 }
-
-void QtFrame::screenChanged(QScreen*) { m_pQWidget->fakeResize(); }
+#if QT_VERSION < QT_VERSION_CHECK(6, 6, 0)
+void QtFrame::screenChanged(QScreen*) { handleDevicePixelRatioChange(); }
+#endif
 
 void QtFrame::FillSystemEnvData(SystemEnvData& rData, QWidget* pWidget, QtFrame* pFrame)
 {
     rData.pSalFrame = pFrame;
     rData.pWidget = pWidget;
+}
+
+void QtFrame::Resize(const QSize& size)
+{
+    const qreal fRatio = devicePixelRatioF();
+    const int nWidth = ceil(size.width() * fRatio);
+    const int nHeight = ceil(size.height() * fRatio);
+
+    DoHandleResizeEvent(nWidth, nHeight);
 }
 
 QtFrame::~QtFrame()
@@ -161,10 +171,10 @@ QtFrame::~QtFrame()
 void QtFrame::Damage(sal_Int32 nExtentsX, sal_Int32 nExtentsY, sal_Int32 nExtentsWidth,
                      sal_Int32 nExtentsHeight) const
 {
-    GetQtInstance().EmscriptenLightweightRunInMainThread([
-        this, r = scaledQRect(QRect(nExtentsX, nExtentsY, nExtentsWidth, nExtentsHeight),
-                              1 / devicePixelRatioF())
-    ] { m_pQWidget->update(r); });
+    GetQtInstance().EmscriptenLightweightRunInMainThread(
+        [ this, r = QRect(nExtentsX, nExtentsY, nExtentsWidth, nExtentsHeight) ] {
+            m_pQWidget->update(r);
+        });
 }
 
 SalGraphics* QtFrame::AcquireGraphics()
@@ -330,8 +340,13 @@ void QtFrame::Show(bool bVisible, bool bNoActivate)
     }
 
     QWindow* pChildWindow = windowHandle();
+#if QT_VERSION < QT_VERSION_CHECK(6, 6, 0)
+    // DPR changes are handled depending on the Qt version.
+    // For Qt >= 6.6, the QEvent::DevicePixelRatioChange event is used.
+    // For older Qt versions, we connect to QtFrame::screenChanged().
     connect(pChildWindow, &QWindow::screenChanged, this, &QtFrame::screenChanged,
             Qt::UniqueConnection);
+#endif
 
     if (m_pParent && !(m_pParent->m_nStyle & SalFrameStyleFlags::PLUG))
     {
@@ -357,11 +372,8 @@ void QtFrame::SetMinClientSize(tools::Long nWidth, tools::Long nHeight)
 {
     if (!isChild())
     {
-        const qreal fRatio = devicePixelRatioF();
         GetQtInstance().EmscriptenLightweightRunInMainThread(
-            [ child = asChild(), w = round(nWidth / fRatio), h = round(nHeight / fRatio) ] {
-                child->setMinimumSize(w, h);
-            });
+            [ child = asChild(), nWidth, nHeight ] { child->setMinimumSize(nWidth, nHeight); });
     }
 }
 
@@ -369,8 +381,7 @@ void QtFrame::SetMaxClientSize(tools::Long nWidth, tools::Long nHeight)
 {
     if (!isChild())
     {
-        const qreal fRatio = devicePixelRatioF();
-        asChild()->setMaximumSize(round(nWidth / fRatio), round(nHeight / fRatio));
+        asChild()->setMaximumSize(nWidth, nHeight);
     }
 }
 
@@ -382,10 +393,9 @@ void QtFrame::SetDefaultPos()
     // center on parent
     if (m_pParent)
     {
-        const qreal fRatio = devicePixelRatioF();
         QWidget* const pParentWin = m_pParent->asChild()->window();
         QWidget* const pChildWin = asChild()->window();
-        QPoint aPos = (pParentWin->rect().center() - pChildWin->rect().center()) * fRatio;
+        QPoint aPos(pParentWin->rect().center() - pChildWin->rect().center());
         SetPosSize(aPos.x(), aPos.y(), 0, 0, SAL_FRAME_POSSIZE_X | SAL_FRAME_POSSIZE_Y);
         assert(!m_bDefaultPos);
     }
@@ -458,12 +468,10 @@ void QtFrame::SetPosSize(tools::Long nX, tools::Long nY, tools::Long nWidth, too
             if (nWidth > 0 && nHeight > 0)
             {
                 m_bDefaultSize = false;
-                const int nNewWidth = round(nWidth / devicePixelRatioF());
-                const int nNewHeight = round(nHeight / devicePixelRatioF());
                 if (m_nStyle & SalFrameStyleFlags::SIZEABLE)
-                    asChild()->resize(nNewWidth, nNewHeight);
+                    asChild()->resize(nWidth, nHeight);
                 else
-                    asChild()->setFixedSize(nNewWidth, nNewHeight);
+                    asChild()->setFixedSize(nWidth, nHeight);
             }
         }
     }
@@ -491,7 +499,7 @@ void QtFrame::SetPosSize(tools::Long nX, tools::Long nY, tools::Long nWidth, too
         nY = GetUnmirroredGeometry().y();
 
     m_bDefaultPos = false;
-    asChild()->move(round(nX / devicePixelRatioF()), round(nY / devicePixelRatioF()));
+    asChild()->move(nX, nY);
 }
 
 bool QtFrame::StartSystemMove()
@@ -506,22 +514,16 @@ bool QtFrame::StartSystemMove()
     return bRet;
 }
 
-Size QtFrame::GetClientSize()
-{
-    return Size(round(m_pQWidget->width() * devicePixelRatioF()),
-                round(m_pQWidget->height() * devicePixelRatioF()));
-}
+Size QtFrame::GetClientSize() { return Size(m_pQWidget->width(), m_pQWidget->height()); }
 
 SalFrameGeometry QtFrame::GetUnmirroredGeometry() const
 {
     SalFrameGeometry aGeometry;
-
-    const qreal fRatio = devicePixelRatioF();
     const QPoint aScreenPos = m_pQWidget->mapToGlobal(QPoint(0, 0));
-    aGeometry.setX(aScreenPos.x() * fRatio);
-    aGeometry.setY(aScreenPos.y() * fRatio);
-    aGeometry.setWidth(m_pQWidget->width() * fRatio);
-    aGeometry.setHeight(m_pQWidget->height() * fRatio);
+    aGeometry.setX(aScreenPos.x());
+    aGeometry.setY(aScreenPos.y());
+    aGeometry.setWidth(m_pQWidget->width());
+    aGeometry.setHeight(m_pQWidget->height());
 
     aGeometry.setScreen(std::max(sal_Int32(0), screenNumber()));
 
@@ -536,7 +538,7 @@ void QtFrame::GetWorkArea(AbsoluteScreenPixelRectangle& rRect)
     if (!pScreen)
         return;
 
-    QSize aSize = pScreen->availableVirtualSize() * devicePixelRatioF();
+    QSize aSize = pScreen->availableVirtualSize();
     rRect = AbsoluteScreenPixelRectangle(0, 0, aSize.width(), aSize.height());
 }
 
@@ -593,10 +595,9 @@ void QtFrame::SetWindowState(const vcl::WindowData& rState)
         && (rState.state() & vcl::WindowState::Maximized) && !isMaximized()
         && (rState.mask() & nMaxGeometryMask) == nMaxGeometryMask)
     {
-        const qreal fRatio = devicePixelRatioF();
         QWidget* const pChild = asChild();
-        pChild->resize(ceil(rState.width() / fRatio), ceil(rState.height() / fRatio));
-        pChild->move(ceil(rState.x() / fRatio), ceil(rState.y() / fRatio));
+        pChild->resize(rState.width(), rState.height());
+        pChild->move(rState.x(), rState.y());
         SetWindowStateImpl(Qt::WindowMaximized);
     }
     else if (rState.mask() & vcl::WindowDataMask::PosSize)
@@ -635,7 +636,7 @@ vcl::WindowData QtFrame::GetWindowState()
     else
     {
         // we want the frame position and the client area size
-        QRect rect = scaledQRect({ asChild()->pos(), asChild()->size() }, devicePixelRatioF());
+        QRect rect(asChild()->pos(), asChild()->size());
         aState.setPosSize(toRectangle(rect));
         aState.rMask() |= vcl::WindowDataMask::PosSize;
     }
@@ -751,7 +752,7 @@ void QtFrame::SetPointerPos(tools::Long nX, tools::Long nY)
 {
     // some cursor already exists (and it has m_ePointerStyle shape)
     // so here we just reposition it
-    QCursor::setPos(m_pQWidget->mapToGlobal(QPoint(nX, nY) / devicePixelRatioF()));
+    QCursor::setPos(m_pQWidget->mapToGlobal(QPoint(nX, nY)));
 }
 
 void QtFrame::Flush()
@@ -1113,7 +1114,7 @@ void QtFrame::Beep() { QApplication::beep(); }
 SalFrame::SalPointerState QtFrame::GetPointerState()
 {
     SalPointerState aState;
-    aState.maPos = toPoint(QCursor::pos() * devicePixelRatioF());
+    aState.maPos = toPoint(QCursor::pos());
     SalFrameGeometry aGeometry = GetUnmirroredGeometry();
     aState.maPos.Move(-aGeometry.x(), -aGeometry.y());
     aState.mnState = toVclMouseButtons(QGuiApplication::mouseButtons())
@@ -1141,8 +1142,7 @@ void QtFrame::BeginSetClipRegion(sal_uInt32)
 void QtFrame::UnionClipRegion(tools::Long nX, tools::Long nY, tools::Long nWidth,
                               tools::Long nHeight)
 {
-    m_aRegion
-        = m_aRegion.united(scaledQRect(QRect(nX, nY, nWidth, nHeight), 1 / devicePixelRatioF()));
+    m_aRegion = m_aRegion.united(QRect(nX, nY, nWidth, nHeight));
 }
 
 void QtFrame::EndSetClipRegion() { m_bNullRegion = false; }
@@ -1257,7 +1257,7 @@ void QtFrame::handleDragEnter(QDragEnterEvent* pEvent)
     assert(pEvent);
     assert(m_pDropTarget);
 
-    m_pDropTarget->handleDragEnterEvent(*pEvent, devicePixelRatioF());
+    m_pDropTarget->handleDragEnterEvent(*pEvent);
 }
 
 void QtFrame::handleDragMove(QDragMoveEvent* pEvent)
@@ -1265,7 +1265,7 @@ void QtFrame::handleDragMove(QDragMoveEvent* pEvent)
     assert(pEvent);
     assert(m_pDropTarget);
 
-    m_pDropTarget->handleDragMoveEvent(*pEvent, devicePixelRatioF());
+    m_pDropTarget->handleDragMoveEvent(*pEvent);
 }
 
 void QtFrame::handleDrop(QDropEvent* pEvent)
@@ -1273,7 +1273,7 @@ void QtFrame::handleDrop(QDropEvent* pEvent)
     assert(pEvent);
     assert(m_pDropTarget);
 
-    m_pDropTarget->handleDropEvent(*pEvent, devicePixelRatioF());
+    m_pDropTarget->handleDropEvent(*pEvent);
 
     // inform the drag source of the drag-origin frame of the drop result
     if (pEvent->source())
@@ -1296,23 +1296,23 @@ void QtFrame::handlePaintEvent(const QPaintEvent* pEvent, QWidget* pWidget)
     if (!m_bNullRegion)
         p.setClipRegion(m_aRegion);
 
-    QImage aImage = GetImage();
-
     const qreal fRatio = devicePixelRatioF();
-    aImage.setDevicePixelRatio(fRatio);
     QRectF source(pEvent->rect().topLeft() * fRatio, pEvent->rect().size() * fRatio);
-    p.drawImage(pEvent->rect(), aImage, source);
+    p.drawImage(pEvent->rect(), GetImage(), source);
 }
 
 void QtFrame::handleResizeEvent(const QResizeEvent* pEvent)
 {
-    const qreal fRatio = devicePixelRatioF();
-    const int nWidth = ceil(pEvent->size().width() * fRatio);
-    const int nHeight = ceil(pEvent->size().height() * fRatio);
-
-    DoHandleResizeEvent(nWidth, nHeight);
-
+    Resize(pEvent->size());
     CallCallback(SalEvent::Resize, nullptr);
+}
+
+void QtFrame::handleDevicePixelRatioChange()
+{
+    Size size(GetClientSize());
+    Resize(m_pQWidget->size());
+    SalPaintEvent ev(0, 0, size.Width(), size.Height());
+    CallCallback(SalEvent::Paint, &ev);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

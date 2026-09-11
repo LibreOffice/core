@@ -79,10 +79,7 @@ static void lcl_ApplyBackgroundColorToStyleOption(QStyleOption& rOption,
     }
 }
 
-QtGraphics_Controls::QtGraphics_Controls(const QtGraphicsBase& rGraphics)
-    : m_rGraphics(rGraphics)
-{
-}
+QtGraphics_Controls::QtGraphics_Controls() {}
 
 bool QtGraphics_Controls::isNativeControlSupported(ControlType type, ControlPart part)
 {
@@ -165,7 +162,7 @@ void QtGraphics_Controls::draw(QStyle::ControlElement element, QStyleOption& rOp
     const QRect targetRect = !rect.isNull() ? rect : image->rect();
 
     rOption.state |= state;
-    rOption.rect = downscale(targetRect);
+    rOption.rect = targetRect;
 
     lcl_ApplyBackgroundColorToStyleOption(rOption, rBackgroundColor);
 
@@ -180,7 +177,7 @@ void QtGraphics_Controls::draw(QStyle::PrimitiveElement element, QStyleOption& r
     const QRect targetRect = !rect.isNull() ? rect : image->rect();
 
     rOption.state |= state;
-    rOption.rect = downscale(targetRect);
+    rOption.rect = targetRect;
 
     lcl_ApplyBackgroundColorToStyleOption(rOption, rBackgroundColor);
 
@@ -195,7 +192,7 @@ void QtGraphics_Controls::draw(QStyle::ComplexControl element, QStyleOptionCompl
     const QRect targetRect = image->rect();
 
     rOption.state |= state;
-    rOption.rect = downscale(targetRect);
+    rOption.rect = targetRect;
 
     lcl_ApplyBackgroundColorToStyleOption(rOption, rBackgroundColor);
 
@@ -213,7 +210,7 @@ void QtGraphics_Controls::drawFrame(QStyle::PrimitiveElement element, QImage* im
     option.state = QStyle::State_Sunken | state;
     option.lineWidth = fw;
 
-    QRect aRect = downscale(image->rect());
+    QRect aRect = image->rect();
     option.rect = aRect;
 
     lcl_ApplyBackgroundColorToStyleOption(option, rBackgroundColor);
@@ -255,14 +252,13 @@ void QtGraphics_Controls::fillQStyleOptionTab(const ImplControlValue& value, QSt
     sot.shape = lcl_mapTabBarPosition(rValue.meTabBarPosition);
 }
 
-void QtGraphics_Controls::fullQStyleOptionTabWidgetFrame(QStyleOptionTabWidgetFrame& option,
-                                                         bool bDownscale)
+void QtGraphics_Controls::fullQStyleOptionTabWidgetFrame(QStyleOptionTabWidgetFrame& option)
 {
     option.state = QStyle::State_Enabled;
     option.rightCornerWidgetSize = QSize(0, 0);
     option.leftCornerWidgetSize = QSize(0, 0);
     int nLineWidth = pixelMetric(QStyle::PM_DefaultFrameWidth);
-    option.lineWidth = bDownscale ? std::max(1, downscale(nLineWidth, Round::Ceil)) : nLineWidth;
+    option.lineWidth = nLineWidth;
     option.midLineWidth = 0;
     option.shape = QTabBar::RoundedNorth;
 }
@@ -293,7 +289,6 @@ bool QtGraphics_Controls::drawNativeControl(ControlType type, ControlPart part,
     {
         m_image.reset(new QImage(widgetRect.width(), widgetRect.height(),
                                  QImage::Format_ARGB32_Premultiplied));
-        m_image->setDevicePixelRatio(m_rGraphics.devicePixelRatioF());
     }
 
     // Default image color - just once
@@ -728,7 +723,7 @@ bool QtGraphics_Controls::drawNativeControl(ControlType type, ControlPart part,
         TabPaneValue::m_nOverlap = pixelMetric(QStyle::PM_TabBarBaseOverlap, &tabOverlap);
 
         QStyleOptionTabWidgetFrame option;
-        fullQStyleOptionTabWidgetFrame(option, false);
+        fullQStyleOptionTabWidgetFrame(option);
         option.tabBarRect = toQRect(rValue.m_aTabHeaderRect);
         option.selectedTabRect
             = rValue.m_aSelectedTabRect.IsEmpty() ? QRect() : toQRect(rValue.m_aSelectedTabRect);
@@ -778,8 +773,7 @@ bool QtGraphics_Controls::getNativeControlRegion(
 
                 if (controlState & ControlState::DEFAULT)
                 {
-                    int size = upscale(pixelMetric(QStyle::PM_ButtonDefaultIndicator, &styleOption),
-                                       Round::Ceil);
+                    int size = pixelMetric(QStyle::PM_ButtonDefaultIndicator, &styleOption);
                     boundingRect.adjust(-size, -size, size, size);
                     retVal = true;
                 }
@@ -796,17 +790,17 @@ bool QtGraphics_Controls::getNativeControlRegion(
             fo.frameShape = QFrame::StyledPanel;
             fo.state = QStyle::State_Sunken;
             fo.lineWidth = pixelMetric(QStyle::PM_DefaultFrameWidth);
-            fo.rect = downscale(contentRect);
+            fo.rect = contentRect;
             fo.rect.setSize(sizeFromContents(QStyle::CT_LineEdit, &fo, fo.rect.size()));
             QRect aSubRect = subElementRect(QStyle::SE_LineEditContents, &fo);
 
             // VCL tests borders with small defaults before layout, where Qt returns no sub-rect,
             // so this gets us at least some frame.
-            int nLine = upscale(fo.lineWidth, Round::Ceil);
-            int nLeft = qMin(-nLine, upscale(fo.rect.left() - aSubRect.left(), Round::Floor));
-            int nTop = qMin(-nLine, upscale(fo.rect.top() - aSubRect.top(), Round::Floor));
-            int nRight = qMax(nLine, upscale(fo.rect.right() - aSubRect.right(), Round::Ceil));
-            int nBottom = qMax(nLine, upscale(fo.rect.bottom() - aSubRect.bottom(), Round::Ceil));
+            int nLine = fo.lineWidth;
+            int nLeft = qMin(-nLine, fo.rect.left() - aSubRect.left());
+            int nTop = qMin(-nLine, fo.rect.top() - aSubRect.top());
+            int nRight = qMax(nLine, fo.rect.right() - aSubRect.right());
+            int nBottom = qMax(nLine, fo.rect.bottom() - aSubRect.bottom());
             boundingRect.adjust(nLeft, nTop, nRight, nBottom);
 
             // tdf#150451: ensure a minimum size that fits text content + frame at top and bottom.
@@ -824,7 +818,7 @@ bool QtGraphics_Controls::getNativeControlRegion(
             QLineEdit aDummyEdit;
             const int nFrameWidth = pixelMetric(QStyle::PM_DefaultFrameWidth, nullptr, &aDummyEdit);
             QFontMetrics aFontMetrics(QApplication::font());
-            const int minHeight = upscale(aFontMetrics.height() + 2 * nFrameWidth, Round::Floor);
+            const int minHeight = aFontMetrics.height() + 2 * nFrameWidth;
             if (boundingRect.height() < minHeight)
             {
                 const int nDiff = minHeight - boundingRect.height();
@@ -842,12 +836,11 @@ bool QtGraphics_Controls::getNativeControlRegion(
 
                 int nWidth = pixelMetric(QStyle::PM_IndicatorWidth, &styleOption);
                 int nHeight = pixelMetric(QStyle::PM_IndicatorHeight, &styleOption);
-                contentRect.setSize(upscale(QSize(nWidth, nHeight), Round::Ceil));
+                contentRect.setSize(QSize(nWidth, nHeight));
 
                 int nHMargin = pixelMetric(QStyle::PM_FocusFrameHMargin, &styleOption);
                 int nVMargin = pixelMetric(QStyle::PM_FocusFrameVMargin, &styleOption);
-                contentRect.adjust(0, 0, 2 * upscale(nHMargin, Round::Ceil),
-                                   2 * upscale(nVMargin, Round::Ceil));
+                contentRect.adjust(0, 0, 2 * nHMargin, 2 * nVMargin);
 
                 boundingRect = contentRect;
                 retVal = true;
@@ -858,7 +851,7 @@ bool QtGraphics_Controls::getNativeControlRegion(
         {
             QStyleOptionComboBox cbo;
 
-            cbo.rect = downscale(QRect(0, 0, contentRect.width(), contentRect.height()));
+            cbo.rect = QRect(0, 0, contentRect.width(), contentRect.height());
             cbo.state = vclStateValue2StateFlag(controlState, val);
 
             switch (part)
@@ -867,11 +860,10 @@ bool QtGraphics_Controls::getNativeControlRegion(
                 {
                     // find out the minimum size that should be used
                     // assume contents is a text line
-                    QSize aContentSize = downscale(contentRect.size(), Round::Ceil);
+                    QSize aContentSize = contentRect.size();
                     QFontMetrics aFontMetrics(QApplication::font());
                     aContentSize.setHeight(aFontMetrics.height());
-                    QSize aMinSize = upscale(
-                        sizeFromContents(QStyle::CT_ComboBox, &cbo, aContentSize), Round::Ceil);
+                    QSize aMinSize = sizeFromContents(QStyle::CT_ComboBox, &cbo, aContentSize);
                     if (aMinSize.height() > contentRect.height())
                         contentRect.setHeight(aMinSize.height());
                     boundingRect = contentRect;
@@ -880,16 +872,16 @@ bool QtGraphics_Controls::getNativeControlRegion(
                 }
                 case ControlPart::ButtonDown:
                 {
-                    contentRect = upscale(
-                        subControlRect(QStyle::CC_ComboBox, &cbo, QStyle::SC_ComboBoxArrow));
+                    contentRect
+                        = subControlRect(QStyle::CC_ComboBox, &cbo, QStyle::SC_ComboBoxArrow);
                     contentRect.translate(boundingRect.left(), boundingRect.top());
                     retVal = true;
                     break;
                 }
                 case ControlPart::SubEdit:
                 {
-                    contentRect = upscale(
-                        subControlRect(QStyle::CC_ComboBox, &cbo, QStyle::SC_ComboBoxEditField));
+                    contentRect
+                        = subControlRect(QStyle::CC_ComboBox, &cbo, QStyle::SC_ComboBoxEditField);
                     contentRect.translate(boundingRect.left(), boundingRect.top());
                     retVal = true;
                     break;
@@ -904,18 +896,17 @@ bool QtGraphics_Controls::getNativeControlRegion(
             QStyleOptionSpinBox sbo;
             sbo.frame = true;
 
-            sbo.rect = downscale(QRect(0, 0, contentRect.width(), contentRect.height()));
+            sbo.rect = QRect(0, 0, contentRect.width(), contentRect.height());
             sbo.state = vclStateValue2StateFlag(controlState, val);
 
             switch (part)
             {
                 case ControlPart::Entire:
                 {
-                    QSize aContentSize = downscale(contentRect.size(), Round::Ceil);
+                    QSize aContentSize = contentRect.size();
                     QFontMetrics aFontMetrics(QApplication::font());
                     aContentSize.setHeight(aFontMetrics.height());
-                    QSize aMinSize = upscale(
-                        sizeFromContents(QStyle::CT_SpinBox, &sbo, aContentSize), Round::Ceil);
+                    QSize aMinSize = sizeFromContents(QStyle::CT_SpinBox, &sbo, aContentSize);
                     if (aMinSize.height() > contentRect.height())
                         contentRect.setHeight(aMinSize.height());
                     boundingRect = contentRect;
@@ -923,20 +914,18 @@ bool QtGraphics_Controls::getNativeControlRegion(
                     break;
                 }
                 case ControlPart::ButtonUp:
-                    contentRect
-                        = upscale(subControlRect(QStyle::CC_SpinBox, &sbo, QStyle::SC_SpinBoxUp));
+                    contentRect = subControlRect(QStyle::CC_SpinBox, &sbo, QStyle::SC_SpinBoxUp);
                     contentRect.translate(boundingRect.left(), boundingRect.top());
                     retVal = true;
                     break;
                 case ControlPart::ButtonDown:
-                    contentRect
-                        = upscale(subControlRect(QStyle::CC_SpinBox, &sbo, QStyle::SC_SpinBoxDown));
+                    contentRect = subControlRect(QStyle::CC_SpinBox, &sbo, QStyle::SC_SpinBoxDown);
                     contentRect.translate(boundingRect.left(), boundingRect.top());
                     retVal = true;
                     break;
                 case ControlPart::SubEdit:
-                    contentRect = upscale(
-                        subControlRect(QStyle::CC_SpinBox, &sbo, QStyle::SC_SpinBoxEditField));
+                    contentRect
+                        = subControlRect(QStyle::CC_SpinBox, &sbo, QStyle::SC_SpinBoxEditField);
                     contentRect.translate(boundingRect.left(), boundingRect.top());
                     retVal = true;
                     break;
@@ -951,13 +940,13 @@ bool QtGraphics_Controls::getNativeControlRegion(
             switch (part)
             {
                 case ControlPart::MenuItemCheckMark:
-                    h = upscale(pixelMetric(QStyle::PM_IndicatorHeight), Round::Floor);
-                    w = upscale(pixelMetric(QStyle::PM_IndicatorWidth), Round::Floor);
+                    h = pixelMetric(QStyle::PM_IndicatorHeight);
+                    w = pixelMetric(QStyle::PM_IndicatorWidth);
                     retVal = true;
                     break;
                 case ControlPart::MenuItemRadioMark:
-                    h = upscale(pixelMetric(QStyle::PM_ExclusiveIndicatorHeight), Round::Floor);
-                    w = upscale(pixelMetric(QStyle::PM_ExclusiveIndicatorWidth), Round::Floor);
+                    h = pixelMetric(QStyle::PM_ExclusiveIndicatorHeight);
+                    w = pixelMetric(QStyle::PM_ExclusiveIndicatorWidth);
                     retVal = true;
                     break;
                 default:
@@ -974,7 +963,7 @@ bool QtGraphics_Controls::getNativeControlRegion(
         {
             if (part == ControlPart::Border)
             {
-                int nFrameWidth = upscale(pixelMetric(QStyle::PM_DefaultFrameWidth), Round::Ceil);
+                int nFrameWidth = pixelMetric(QStyle::PM_DefaultFrameWidth);
                 contentRect.adjust(nFrameWidth, nFrameWidth, -nFrameWidth, -nFrameWidth);
                 retVal = true;
             }
@@ -982,14 +971,13 @@ bool QtGraphics_Controls::getNativeControlRegion(
         }
         case ControlType::Radiobutton:
         {
-            const int h = upscale(pixelMetric(QStyle::PM_ExclusiveIndicatorHeight), Round::Ceil);
-            const int w = upscale(pixelMetric(QStyle::PM_ExclusiveIndicatorWidth), Round::Ceil);
+            const int h = pixelMetric(QStyle::PM_ExclusiveIndicatorHeight);
+            const int w = pixelMetric(QStyle::PM_ExclusiveIndicatorWidth);
 
             contentRect = QRect(boundingRect.left(), boundingRect.top(), w, h);
             int nHMargin = pixelMetric(QStyle::PM_FocusFrameHMargin, &styleOption);
             int nVMargin = pixelMetric(QStyle::PM_FocusFrameVMargin, &styleOption);
-            contentRect.adjust(0, 0, upscale(2 * nHMargin, Round::Ceil),
-                               upscale(2 * nVMargin, Round::Ceil));
+            contentRect.adjust(0, 0, 2 * nHMargin, 2 * nVMargin);
             boundingRect = contentRect;
 
             retVal = true;
@@ -997,7 +985,7 @@ bool QtGraphics_Controls::getNativeControlRegion(
         }
         case ControlType::Slider:
         {
-            const int w = upscale(pixelMetric(QStyle::PM_SliderLength), Round::Ceil);
+            const int w = pixelMetric(QStyle::PM_SliderLength);
             if (part == ControlPart::ThumbHorz)
             {
                 contentRect
@@ -1016,7 +1004,7 @@ bool QtGraphics_Controls::getNativeControlRegion(
         }
         case ControlType::Toolbar:
         {
-            const int nWorH = upscale(pixelMetric(QStyle::PM_ToolBarHandleExtent), Round::Ceil);
+            const int nWorH = pixelMetric(QStyle::PM_ToolBarHandleExtent);
             if (part == ControlPart::ThumbHorz)
             {
                 contentRect
@@ -1036,9 +1024,8 @@ bool QtGraphics_Controls::getNativeControlRegion(
                 QStyleOptionToolButton option;
                 option.arrowType = Qt::NoArrow;
                 option.features = QStyleOptionToolButton::None;
-                option.rect = downscale(QRect({ 0, 0 }, contentRect.size()));
-                contentRect = upscale(
-                    subControlRect(QStyle::CC_ToolButton, &option, QStyle::SC_ToolButton));
+                option.rect = QRect({ 0, 0 }, contentRect.size());
+                contentRect = subControlRect(QStyle::CC_ToolButton, &option, QStyle::SC_ToolButton);
                 boundingRect = contentRect;
                 retVal = true;
             }
@@ -1066,9 +1053,9 @@ bool QtGraphics_Controls::getNativeControlRegion(
                 // widget and screen coordinates the same. QStyle functions should use screen
                 // coordinates but at least QPlastiqueStyle::subControlRect() is buggy
                 // and sometimes uses widget coordinates.
-                option.rect = downscale(QRect({ 0, 0 }, contentRect.size()));
-                contentRect = upscale(
-                    subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarGroove));
+                option.rect = QRect({ 0, 0 }, contentRect.size());
+                contentRect
+                    = subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarGroove);
                 contentRect.translate(boundingRect.left()
                                           - (contentRect.width() - boundingRect.width()),
                                       boundingRect.top());
@@ -1081,9 +1068,7 @@ bool QtGraphics_Controls::getNativeControlRegion(
         {
             QStyleOptionTab sot;
             fillQStyleOptionTab(val, sot);
-            QSize aMinSize = upscale(sizeFromContents(QStyle::CT_TabBarTab, &sot,
-                                                      downscale(contentRect.size(), Round::Ceil)),
-                                     Round::Ceil);
+            QSize aMinSize = sizeFromContents(QStyle::CT_TabBarTab, &sot, contentRect.size());
             contentRect.setSize(aMinSize);
             boundingRect = contentRect;
             retVal = true;
@@ -1093,13 +1078,11 @@ bool QtGraphics_Controls::getNativeControlRegion(
         {
             const TabPaneValue& rValue = static_cast<const TabPaneValue&>(val);
             QStyleOptionTabWidgetFrame sotwf;
-            fullQStyleOptionTabWidgetFrame(sotwf, true);
+            fullQStyleOptionTabWidgetFrame(sotwf);
             QSize contentSize(
                 std::max(rValue.m_aTabHeaderRect.GetWidth(), controlRegion.GetWidth()),
                 rValue.m_aTabHeaderRect.GetHeight() + controlRegion.GetHeight());
-            QSize aMinSize = upscale(
-                sizeFromContents(QStyle::CT_TabWidget, &sotwf, downscale(contentSize, Round::Ceil)),
-                Round::Ceil);
+            QSize aMinSize = sizeFromContents(QStyle::CT_TabWidget, &sotwf, contentSize);
             contentRect.setSize(aMinSize);
             boundingRect = contentRect;
             retVal = true;
@@ -1164,45 +1147,6 @@ bool QtGraphics_Controls::hitTestNativeControl(ControlType nType, ControlPart nP
         return true;
     }
     return false;
-}
-
-inline int QtGraphics_Controls::downscale(int size, Round eRound)
-{
-    return static_cast<int>(eRound == Round::Ceil ? ceil(size / m_rGraphics.devicePixelRatioF())
-                                                  : floor(size / m_rGraphics.devicePixelRatioF()));
-}
-
-inline int QtGraphics_Controls::upscale(int size, Round eRound)
-{
-    return static_cast<int>(eRound == Round::Ceil ? ceil(size * m_rGraphics.devicePixelRatioF())
-                                                  : floor(size * m_rGraphics.devicePixelRatioF()));
-}
-
-inline QRect QtGraphics_Controls::downscale(const QRect& rect)
-{
-    return QRect(downscale(rect.x(), Round::Floor), downscale(rect.y(), Round::Floor),
-                 downscale(rect.width(), Round::Ceil), downscale(rect.height(), Round::Ceil));
-}
-
-inline QRect QtGraphics_Controls::upscale(const QRect& rect)
-{
-    return QRect(upscale(rect.x(), Round::Floor), upscale(rect.y(), Round::Floor),
-                 upscale(rect.width(), Round::Ceil), upscale(rect.height(), Round::Ceil));
-}
-
-inline QSize QtGraphics_Controls::downscale(const QSize& size, Round eRound)
-{
-    return QSize(downscale(size.width(), eRound), downscale(size.height(), eRound));
-}
-
-inline QSize QtGraphics_Controls::upscale(const QSize& size, Round eRound)
-{
-    return QSize(upscale(size.width(), eRound), upscale(size.height(), eRound));
-}
-
-inline QPoint QtGraphics_Controls::upscale(const QPoint& point, Round eRound)
-{
-    return QPoint(upscale(point.x(), eRound), upscale(point.y(), eRound));
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

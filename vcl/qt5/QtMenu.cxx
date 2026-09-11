@@ -998,13 +998,8 @@ bool QtMenu::ShowNativePopupMenu(FloatingWindow* pWin, const tools::Rectangle& r
 
     const VclPtr<vcl::Window> xParent = pWin->ImplGetWindowImpl()->mpRealParent;
     AbsoluteScreenPixelRectangle aFloatRect = FloatingWindow::ImplConvertToAbsPos(xParent, rRect);
-
-    QtFrame* pFrame = static_cast<QtFrame*>(pWin->ImplGetFrame());
-    assert(pFrame);
-
-    const QRect aRect = toQRect(aFloatRect, 1 / pFrame->devicePixelRatioF());
-    mpQMenu->exec(aRect.bottomLeft());
-
+    QPoint bottomLeftPoint(aFloatRect.Left(), aFloatRect.Bottom());
+    mpQMenu->exec(bottomLeftPoint);
     return true;
 }
 

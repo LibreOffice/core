@@ -135,11 +135,14 @@ class VCLPLUG_QT_PUBLIC QtFrame : public QObject, public SalFrame
     bool isMinimized() const;
     bool isMaximized() const;
     void SetWindowStateImpl(Qt::WindowStates eState);
+    void Resize(const QSize& size);
 
     static int toQtKeyCode(sal_uInt16 nVclCode);
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 6, 0)
 private Q_SLOTS:
     void screenChanged(QScreen*);
+#endif
 
 protected:
     virtual SalGraphics* GetGraphics() = 0;
@@ -179,6 +182,7 @@ public:
     void handleMoveEvent(QMoveEvent* pEvent);
     void handlePaintEvent(const QPaintEvent* pEvent, QWidget* pWidget);
     void handleResizeEvent(const QResizeEvent* pEvent);
+    void handleDevicePixelRatioChange();
 
     virtual void Show(bool bVisible, bool bNoActivate = false) override;
     virtual void SetMinClientSize(tools::Long nWidth, tools::Long nHeight) override;

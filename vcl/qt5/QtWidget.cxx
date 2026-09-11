@@ -62,21 +62,13 @@ void QtWidget::paintEvent(QPaintEvent* pEvent) { m_rFrame.handlePaintEvent(pEven
 
 void QtWidget::resizeEvent(QResizeEvent* pEvent) { m_rFrame.handleResizeEvent(pEvent); }
 
-void QtWidget::fakeResize()
-{
-    QResizeEvent aEvent(size(), QSize());
-    resizeEvent(&aEvent);
-}
-
 void QtWidget::fillSalAbstractMouseEvent(const QInputEvent* pQEvent, const QPoint& rPos,
                                          Qt::MouseButtons eButtons,
                                          SalAbstractMouseEvent& aSalEvent) const
 {
-    const qreal fRatio = m_rFrame.devicePixelRatioF();
-    const Point aPos = toPoint(rPos * fRatio);
+    const Point aPos = toPoint(rPos);
 
-    aSalEvent.mnX
-        = QGuiApplication::isLeftToRight() ? aPos.X() : round(width() * fRatio) - aPos.X();
+    aSalEvent.mnX = QGuiApplication::isLeftToRight() ? aPos.X() : width() - aPos.X();
     aSalEvent.mnY = aPos.Y();
     aSalEvent.mnTime = pQEvent->timestamp();
     aSalEvent.mnCode = toVclKeyboardModifiers(pQEvent->modifiers()) | toVclMouseButtons(eButtons);
@@ -127,11 +119,10 @@ void QtWidget::mouseMoveEvent(QMouseEvent* pEvent)
 
 void QtWidget::handleMouseEnterLeaveEvent(QEvent* pQEvent) const
 {
-    const qreal fRatio = m_rFrame.devicePixelRatioF();
-    const Point aPos = toPoint(mapFromGlobal(QCursor::pos()) * fRatio);
+    const Point aPos = toPoint(mapFromGlobal(QCursor::pos()));
 
     SalMouseEvent aEvent;
-    aEvent.mnX = QGuiApplication::isLeftToRight() ? aPos.X() : round(width() * fRatio) - aPos.X();
+    aEvent.mnX = QGuiApplication::isLeftToRight() ? aPos.X() : width() - aPos.X();
     aEvent.mnY = aPos.Y();
     aEvent.mnTime = 0;
     aEvent.mnButton = 0;
@@ -213,7 +204,7 @@ void QtWidget::moveEvent(QMoveEvent* pEvent)
 
 void QtWidget::showEvent(QShowEvent*)
 {
-    QSize aSize(size() * m_rFrame.devicePixelRatioF());
+    QSize aSize(size());
     // forcing an immediate update somehow interferes with the hide + show
     // sequence from QtFrame::SetModal, if the frame was already set visible,
     // resulting in a hidden / unmapped window
@@ -438,6 +429,15 @@ bool QtWidget::handleKeyEvent(QKeyEvent* pEvent) const
 
 bool QtWidget::handleEvent(QEvent* pEvent)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+    if (pEvent->type() == QEvent::DevicePixelRatioChange)
+    {
+        m_rFrame.handleDevicePixelRatioChange();
+        pEvent->accept();
+        return true;
+    }
+#endif
+
     if (pEvent->type() == QEvent::Gesture)
     {
         QGestureEvent* pGestureEvent = static_cast<QGestureEvent*>(pEvent);
@@ -696,10 +696,8 @@ QVariant QtWidget::inputMethodQuery(Qt::InputMethodQuery property) const
                 m_bInInputMethodQueryCursorRectangle = true;
                 SalExtTextInputPosEvent aPosEvent;
                 m_rFrame.CallCallback(SalEvent::ExtTextInputPos, &aPosEvent);
-                const qreal fRatio = m_rFrame.devicePixelRatioF();
-                m_aImCursorRectangle.setRect(aPosEvent.mnX / fRatio, aPosEvent.mnY / fRatio,
-                                             aPosEvent.mnWidth / fRatio,
-                                             aPosEvent.mnHeight / fRatio);
+                m_aImCursorRectangle.setRect(aPosEvent.mnX, aPosEvent.mnY, aPosEvent.mnWidth,
+                                             aPosEvent.mnHeight);
                 m_bInInputMethodQueryCursorRectangle = false;
             }
             return QVariant(m_aImCursorRectangle);

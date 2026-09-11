@@ -54,10 +54,8 @@ QtGraphics::QtGraphics(QtFrame* pFrame, QImage* pQImage)
     if (!initWidgetDrawBackends(false))
     {
         if (!QtInstance::noNativeControls())
-            m_pWidgetDraw.reset(new QtGraphics_Controls(*this));
+            m_pWidgetDraw.reset(new QtGraphics_Controls());
     }
-    if (pFrame)
-        setDevicePixelRatioF(pFrame->devicePixelRatioF());
 }
 
 QtGraphics::~QtGraphics() { ReleaseFonts(); }

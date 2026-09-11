@@ -46,19 +46,19 @@ public:
     void update(int nx, int ny, int nw, int nh)
     {
         if (m_rGraphics.GetFrame())
-            m_aRegion += scaledQRect({ nx, ny, nw, nh }, 1 / m_rGraphics.devicePixelRatioF());
+            m_aRegion += QRect(nx, ny, nw, nh);
     }
 
     void update(const QRect& rRect)
     {
         if (m_rGraphics.GetFrame())
-            m_aRegion += scaledQRect(rRect, 1 / m_rGraphics.devicePixelRatioF());
+            m_aRegion += rRect;
     }
 
     void update(const QRectF& rRectF)
     {
         if (m_rGraphics.GetFrame())
-            update(scaledQRect(rRectF.toAlignedRect(), 1 / m_rGraphics.devicePixelRatioF()));
+            update(rRectF.toAlignedRect());
     }
 
     void update()

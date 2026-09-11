@@ -95,7 +95,6 @@ public:
 
     QtFrame& frame() const { return m_rFrame; }
     void endExtTextInput();
-    void fakeResize();
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

@@ -25,14 +25,7 @@ void QtGraphicsBase::ImplGetResolution(sal_Int32& rDPIX, sal_Int32& rDPIY)
         return;
     }
 
-    if (!m_pFrame)
-        return;
-
-    QScreen* pScreen = m_pFrame->GetQWidget().screen();
-    qreal devicePixelRatio = GetQtInstance().EmscriptenLightweightRunInMainThread(
-        [pScreen] { return pScreen->devicePixelRatio(); });
-    rDPIX = pScreen->logicalDotsPerInchX() * devicePixelRatio + 0.5;
-    rDPIY = pScreen->logicalDotsPerInchY() * devicePixelRatio + 0.5;
+    rDPIX = rDPIY = 96;
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

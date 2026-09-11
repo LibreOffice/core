@@ -24,7 +24,7 @@ unsigned int QtSystem::GetDisplayScreenCount() { return QGuiApplication::screens
 AbsoluteScreenPixelRectangle QtSystem::GetDisplayScreenPosSizePixel(unsigned int nScreen)
 {
     QRect qRect = QGuiApplication::screens().at(nScreen)->geometry();
-    return AbsoluteScreenPixelRectangle(toRectangle(scaledQRect(qRect, qApp->devicePixelRatio())));
+    return AbsoluteScreenPixelRectangle(toRectangle(qRect));
 }
 
 void QtSystem::ShowNativeMessageBox(const OUString& rTitle, const OUString& rMessage)
