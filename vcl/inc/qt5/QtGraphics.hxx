@@ -144,6 +144,7 @@ public:
 
 private:
     void drawScaledImage(const SalTwoRect& rPosAry, const QImage& rImage);
+    static SalTwoRect rescaledRect(const SalTwoRect& rPosAry, double scale);
 };
 
 class QtGraphics final : public SalGraphicsAutoDelegateToImpl, public QtGraphicsBase

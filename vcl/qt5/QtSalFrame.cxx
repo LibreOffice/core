@@ -40,6 +40,7 @@ SalGraphics* QtSalFrame::DoAcquireGraphics(const QSize& rSize)
     {
         m_pQtGraphics.reset(new QtGraphics(this));
         m_pQImage.reset(new QImage(rSize, Qt_DefaultFormat32));
+        m_pQImage->setDevicePixelRatio(devicePixelRatioF());
         m_pQImage->fill(Qt::transparent);
         m_pQtGraphics->ChangeQImage(m_pQImage.get());
     }
@@ -51,6 +52,7 @@ void QtSalFrame::DoHandleResizeEvent(int nWidth, int nHeight)
     if (m_pQImage && m_pQImage->size() != QSize(nWidth, nHeight))
     {
         QImage* pImage = new QImage(m_pQImage->copy(0, 0, nWidth, nHeight));
+        pImage->setDevicePixelRatio(devicePixelRatioF());
         m_pQtGraphics->ChangeQImage(pImage);
         m_pQImage.reset(pImage);
     }

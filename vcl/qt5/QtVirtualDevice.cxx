@@ -25,7 +25,10 @@
 
 #include <QtGui/QImage>
 
-QtVirtualDevice::QtVirtualDevice() {}
+QtVirtualDevice::QtVirtualDevice(QtGraphicsBase& scaleSoure)
+    : m_scaleSource(scaleSoure)
+{
+}
 
 SalGraphics* QtVirtualDevice::AcquireGraphics()
 {
@@ -53,7 +56,8 @@ bool QtVirtualDevice::SetSize(tools::Long nNewDX, tools::Long nNewDY, bool bAlph
 
     m_aFrameSize = QSize(nNewDX, nNewDY);
 
-    static constexpr double fScale = 1;
+    auto fScale = m_scaleSource.GetFrameDpr();
+
     nNewDX *= fScale;
     nNewDY *= fScale;
 

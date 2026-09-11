@@ -454,7 +454,9 @@ void QtGraphicsBackend::copyArea(tools::Long nDestX, tools::Long nDestY, tools::
     if (nDestX == nSrcX && nDestY == nSrcY)
         return;
 
-    SalTwoRect aTR(nSrcX, nSrcY, nSrcWidth, nSrcHeight, nDestX, nDestY, nSrcWidth, nSrcHeight);
+    auto scale = m_pQImage->devicePixelRatio();
+    SalTwoRect aTR(nSrcX * scale, nSrcY * scale, nSrcWidth * scale, nSrcHeight * scale, nDestX,
+                   nDestY, nSrcWidth, nSrcHeight);
 
     QImage* pImage = m_pQImage;
     QImage aImage = pImage->copy(aTR.mnSrcX, aTR.mnSrcY, aTR.mnSrcWidth, aTR.mnSrcHeight);
@@ -462,7 +464,7 @@ void QtGraphicsBackend::copyArea(tools::Long nDestX, tools::Long nDestY, tools::
     aTR.mnSrcX = 0;
     aTR.mnSrcY = 0;
 
-    drawScaledImage(aTR, *pImage);
+    drawScaledImage(aTR, aImage);
 }
 
 void QtGraphicsBackend::copyBits(const SalTwoRect& rPosAry, SalGraphics* pSrcGraphics)
@@ -472,20 +474,17 @@ void QtGraphicsBackend::copyBits(const SalTwoRect& rPosAry, SalGraphics* pSrcGra
         return;
 
     QImage aImage, *pImage;
-    SalTwoRect aPosAry = rPosAry;
-
+    pImage = pSrcGraphics ? static_cast<QtGraphics*>(pSrcGraphics)->getQImage() : m_pQImage;
+    auto scale = pImage->devicePixelRatio();
+    SalTwoRect aPosAry = rescaledRect(rPosAry, scale);
     if (!pSrcGraphics)
     {
-        pImage = m_pQImage;
         aImage
-            = pImage->copy(rPosAry.mnSrcX, rPosAry.mnSrcY, rPosAry.mnSrcWidth, rPosAry.mnSrcHeight);
+            = pImage->copy(aPosAry.mnSrcX, aPosAry.mnSrcY, aPosAry.mnSrcWidth, aPosAry.mnSrcHeight);
         pImage = &aImage;
         aPosAry.mnSrcX = 0;
         aPosAry.mnSrcY = 0;
     }
-    else
-        pImage = static_cast<QtGraphics*>(pSrcGraphics)->getQImage();
-
     drawScaledImage(aPosAry, *pImage);
 }
 
@@ -499,7 +498,9 @@ void QtGraphicsBackend::drawBitmap(const SalTwoRect& rPosAry, const SalBitmap& r
 
     assert(pImage);
 
-    drawScaledImage(rPosAry, *pImage);
+    auto scale = pImage->devicePixelRatio();
+    SalTwoRect aPosAry = rescaledRect(rPosAry, scale);
+    drawScaledImage(aPosAry, *pImage);
 }
 
 void QtGraphicsBackend::drawMask(const SalTwoRect& rPosAry, const SalBitmap& /*rSalBitmap*/,
@@ -517,7 +518,8 @@ std::shared_ptr<SalBitmap> QtGraphicsBackend::getBitmap(tools::Long nX, tools::L
                                                         tools::Long nWidth, tools::Long nHeight,
                                                         bool bWithoutAlpha)
 {
-    QImage aImage = m_pQImage->copy(nX, nY, nWidth, nHeight);
+    auto dpr = m_pQImage->devicePixelRatio();
+    QImage aImage = m_pQImage->copy(nX, nY, nWidth * dpr, nHeight * dpr);
 
     if (bWithoutAlpha && aImage.hasAlphaChannel())
         aImage.convertTo(QImage::Format_RGB888);
@@ -527,7 +529,8 @@ std::shared_ptr<SalBitmap> QtGraphicsBackend::getBitmap(tools::Long nX, tools::L
 
 Color QtGraphicsBackend::getPixel(tools::Long nX, tools::Long nY)
 {
-    return Color(ColorTransparency, m_pQImage->pixel(nX, nY));
+    auto dpr = m_pQImage->devicePixelRatio();
+    return Color(ColorTransparency, m_pQImage->pixel(nX * dpr, nY * dpr));
 }
 
 void QtGraphicsBackend::invert(tools::Long nX, tools::Long nY, tools::Long nWidth,
@@ -608,7 +611,10 @@ bool QtGraphicsBackend::drawAlphaRect(tools::Long nX, tools::Long nY, tools::Lon
 
 sal_uInt16 QtGraphicsBackend::GetBitCount() const { return getFormatBits(m_pQImage->format()); }
 
-tools::Long QtGraphicsBackend::GetGraphicsWidth() const { return m_pQImage->width(); }
+tools::Long QtGraphicsBackend::GetGraphicsWidth() const
+{
+    return m_pQImage->width() / m_pQImage->devicePixelRatio();
+}
 
 void QtGraphicsBackend::SetLineColor() { m_oLineColor = std::nullopt; }
 
@@ -633,3 +639,13 @@ void QtGraphicsBackend::SetROPFillColor(SalROPColor /*nROPColor*/) {}
 bool QtGraphicsBackend::supportsOperation(OutDevSupportType /*eType*/) const { return false; }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
+
+SalTwoRect QtGraphicsBackend::rescaledRect(const SalTwoRect& rPosAry, double scale)
+{
+    SalTwoRect aPosAry = rPosAry;
+    aPosAry.mnSrcX *= scale;
+    aPosAry.mnSrcY *= scale;
+    aPosAry.mnSrcWidth *= scale;
+    aPosAry.mnSrcHeight *= scale;
+    return aPosAry;
+}

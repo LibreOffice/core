@@ -30,7 +30,10 @@ class QImage;
 class QtBitmap final : public SalBitmap
 {
     std::unique_ptr<QImage> m_pImage;
+    std::unique_ptr<QImage> m_pScaledBuffer; //buffer layer for rescaled VCL-bitmap
     BitmapPalette m_aPalette;
+    bool m_writeAccessTaken = false;
+    int m_bufferReaders = 0;
 
 public:
     QtBitmap();

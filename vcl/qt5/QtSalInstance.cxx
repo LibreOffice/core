@@ -24,6 +24,7 @@
 #include <QtSalInstance.hxx>
 #include <QtSalInstance.moc>
 #include <QtVirtualDevice.hxx>
+#include <QtGraphics.hxx>
 
 QtSalInstance::QtSalInstance()
     : QtInstance()
@@ -32,22 +33,20 @@ QtSalInstance::QtSalInstance()
 
 QtSalInstance::~QtSalInstance() {}
 
-std::unique_ptr<SalVirtualDevice> QtSalInstance::CreateVirtualDevice(SalGraphics&, tools::Long nDX,
+std::unique_ptr<SalVirtualDevice> QtSalInstance::CreateVirtualDevice(SalGraphics& rGraphics,
+                                                                     tools::Long nDX,
                                                                      tools::Long nDY, DeviceFormat,
                                                                      bool bAlphaMaskTransparent)
 {
-    std::unique_ptr<SalVirtualDevice> pVD(new QtVirtualDevice);
-    pVD->SetSize(nDX, nDY, bAlphaMaskTransparent);
-    return pVD;
+    return ImplCreateVirtualDevice(rGraphics, nDX, nDY, bAlphaMaskTransparent);
 }
 
-std::unique_ptr<SalVirtualDevice> QtSalInstance::CreateVirtualDevice(SalGraphics&, tools::Long& nDX,
+std::unique_ptr<SalVirtualDevice> QtSalInstance::CreateVirtualDevice(SalGraphics& rGraphics,
+                                                                     tools::Long& nDX,
                                                                      tools::Long& nDY, DeviceFormat,
                                                                      const SystemGraphicsData&)
 {
-    std::unique_ptr<SalVirtualDevice> pVD(new QtVirtualDevice);
-    pVD->SetSize(nDX, nDY, /*bAlphaMaskTransparent*/ false);
-    return pVD;
+    return ImplCreateVirtualDevice(rGraphics, nDX, nDY);
 }
 
 QtFrame* QtSalInstance::DoCreateFrame(vcl::Window* pWindow, SalFrameStyleFlags nStyle,
@@ -59,5 +58,19 @@ QtFrame* QtSalInstance::DoCreateFrame(vcl::Window* pWindow, SalFrameStyleFlags n
 std::shared_ptr<SalBitmap> QtSalInstance::CreateSalBitmap() { return std::make_shared<QtBitmap>(); }
 
 OUString QtSalInstance::getRenderingBackendName() const { return u"qfont"_ustr; };
+
+std::unique_ptr<SalVirtualDevice> QtSalInstance::ImplCreateVirtualDevice(SalGraphics& rGraphics,
+                                                                         tools::Long& nDX,
+                                                                         tools::Long& nDY,
+                                                                         bool bAlphaMaskTransparent)
+{
+    auto pGraphics = static_cast<QtGraphics*>(&rGraphics);
+    std::unique_ptr<QtVirtualDevice> pVD(new QtVirtualDevice(
+        pGraphics->GetFrame()
+            ? *pGraphics
+            : *static_cast<QtGraphics*>(ImplGetDefaultWindow()->GetOutDev()->GetGraphics())));
+    pVD->SetSize(nDX, nDY, bAlphaMaskTransparent);
+    return pVD;
+}
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

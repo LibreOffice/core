@@ -45,6 +45,11 @@ protected:
     virtual QtFrame* DoCreateFrame(vcl::Window* pWindow, SalFrameStyleFlags nStyle,
                                    QtFrame* pParent) override;
     virtual OUString getRenderingBackendName() const override;
+
+private:
+    static std::unique_ptr<SalVirtualDevice>
+    ImplCreateVirtualDevice(SalGraphics& rGraphics, tools::Long& nDX, tools::Long& nDY,
+                            bool bAlphaMaskTransparent = false);
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

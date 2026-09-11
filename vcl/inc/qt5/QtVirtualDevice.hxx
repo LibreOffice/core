@@ -32,15 +32,17 @@
 class QtGraphics;
 class QImage;
 enum class DeviceFormat;
+class QtGraphicsBase;
 
 class QtVirtualDevice final : public SalVirtualDevice
 {
     std::vector<QtGraphics*> m_aGraphics;
     std::unique_ptr<QImage> m_pImage;
     QSize m_aFrameSize;
+    QtGraphicsBase& m_scaleSource;
 
 public:
-    QtVirtualDevice();
+    QtVirtualDevice(QtGraphicsBase& scaleSoure);
 
     // SalVirtualDevice
     virtual SalGraphics* AcquireGraphics() override;

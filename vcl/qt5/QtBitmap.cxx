@@ -38,6 +38,7 @@ QtBitmap::QtBitmap(const QImage& rImage) { m_pImage.reset(new QImage(rImage)); }
 
 bool QtBitmap::Create(const Size& rSize, vcl::PixelFormat ePixelFormat, const BitmapPalette& rPal)
 {
+    assert(!m_pImage);
     if (ePixelFormat == vcl::PixelFormat::INVALID)
         return false;
 
@@ -61,6 +62,7 @@ bool QtBitmap::Create(const Size& rSize, vcl::PixelFormat ePixelFormat, const Bi
 
 bool QtBitmap::Create(const SalBitmap& rSalBmp)
 {
+    assert(!m_pImage);
     const QtBitmap* pBitmap = static_cast<const QtBitmap*>(&rSalBmp);
     m_pImage.reset(new QImage(*pBitmap->m_pImage));
     m_aPalette = pBitmap->m_aPalette;
@@ -69,17 +71,24 @@ bool QtBitmap::Create(const SalBitmap& rSalBmp)
 
 bool QtBitmap::Create(const SalBitmap& rSalBmp, SalGraphics& rSalGraphics)
 {
+    assert(!m_pImage);
     const QtBitmap* pBitmap = static_cast<const QtBitmap*>(&rSalBmp);
-    QtGraphics* pGraphics = static_cast<QtGraphics*>(&rSalGraphics);
-    QImage* pImage = pGraphics->getQImage();
+    QImage* pImage = static_cast<QtGraphics*>(&rSalGraphics)->getQImage();
     m_pImage.reset(new QImage(pBitmap->m_pImage->convertToFormat(pImage->format())));
+    m_pImage->setDevicePixelRatio(pBitmap->m_pImage->devicePixelRatio());
     return true;
 }
 
 Size QtBitmap::GetSize() const
 {
     if (m_pImage)
-        return toSize(m_pImage->size());
+    {
+        auto scaleFactor = m_pImage->devicePixelRatio();
+
+        const QSize aLogicalSize(qRound(m_pImage->width() / scaleFactor),
+                                 qRound(m_pImage->height() / scaleFactor));
+        return toSize(aLogicalSize);
+    }
     return Size();
 }
 
@@ -107,20 +116,47 @@ ScanlineFormat QtBitmap::GetScanlineFormat() const
     }
 }
 
-BitmapBuffer* QtBitmap::AcquireBuffer(BitmapAccessMode /*nMode*/)
+BitmapBuffer* QtBitmap::AcquireBuffer(BitmapAccessMode mode)
 {
     static const BitmapPalette aEmptyPalette;
+
+    assert(!m_writeAccessTaken && "multiple write or read/write access is not permitted!");
 
     if (!m_pImage)
         return nullptr;
 
+    if (mode == BitmapAccessMode::Write)
+    {
+        assert(m_bufferReaders == 0);
+        m_writeAccessTaken = true;
+    }
+    else if (mode == BitmapAccessMode::Read)
+    {
+        ++m_bufferReaders;
+    }
+
+    const qreal fScale = m_pImage->devicePixelRatio();
+
+    if (fScale != 1.0 && !m_pScaledBuffer)
+    {
+        assert(m_bufferReaders == 1 || m_writeAccessTaken);
+        const QSize aLogicalSize(qRound(m_pImage->width() / fScale),
+                                 qRound(m_pImage->height() / fScale));
+
+        m_pScaledBuffer = std::make_unique<QImage>(
+            m_pImage->scaled(aLogicalSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+        m_pScaledBuffer->setDevicePixelRatio(1.0);
+    }
+
+    QImage& rImage = m_pScaledBuffer ? *m_pScaledBuffer : *m_pImage;
+
     BitmapBuffer* pBuffer = new BitmapBuffer;
 
-    pBuffer->mnWidth = m_pImage->width();
-    pBuffer->mnHeight = m_pImage->height();
-    pBuffer->mnBitCount = getFormatBits(m_pImage->format());
-    pBuffer->mpBits = m_pImage->bits();
-    pBuffer->mnScanlineSize = m_pImage->bytesPerLine();
+    pBuffer->mnWidth = rImage.width();
+    pBuffer->mnHeight = rImage.height();
+    pBuffer->mnBitCount = getFormatBits(rImage.format());
+    pBuffer->mpBits = mode == BitmapAccessMode::Info ? nullptr : rImage.bits();
+    pBuffer->mnScanlineSize = rImage.bytesPerLine();
     pBuffer->meDirection = ScanlineDirection::TopDown;
     pBuffer->meFormat = GetScanlineFormat();
 
@@ -149,19 +185,41 @@ BitmapBuffer* QtBitmap::AcquireBuffer(BitmapAccessMode /*nMode*/)
 
 void QtBitmap::ReleaseBuffer(BitmapBuffer* pBuffer, BitmapAccessMode nMode)
 {
-    m_aPalette = pBuffer->maPalette;
-    auto count = m_aPalette.GetEntryCount();
-    if (pBuffer->mnBitCount != 4 && count)
-    {
-        QVector<QRgb> aColorTable(count);
-        for (unsigned i = 0; i < count; ++i)
-            aColorTable[i]
-                = qRgb(m_aPalette[i].GetRed(), m_aPalette[i].GetGreen(), m_aPalette[i].GetBlue());
-        m_pImage->setColorTable(std::move(aColorTable));
-    }
-    delete pBuffer;
     if (nMode == BitmapAccessMode::Write)
+    {
+        assert(m_bufferReaders == 0);
+        m_aPalette = pBuffer->maPalette;
+
+        const auto nCount = m_aPalette.GetEntryCount();
+        if (pBuffer->mnBitCount != 4 && nCount)
+        {
+            QVector<QRgb> aColorTable(nCount);
+            for (unsigned i = 0; i < nCount; ++i)
+            {
+                aColorTable[i] = qRgb(m_aPalette[i].GetRed(), m_aPalette[i].GetGreen(),
+                                      m_aPalette[i].GetBlue());
+            }
+            QImage& rImage = m_pScaledBuffer ? *m_pScaledBuffer : *m_pImage;
+            rImage.setColorTable(std::move(aColorTable));
+        }
+
+        if (m_pScaledBuffer)
+        {
+            const qreal fScale = m_pImage->devicePixelRatio();
+            *m_pImage = m_pScaledBuffer->scaled(m_pImage->size(), Qt::IgnoreAspectRatio,
+                                                Qt::FastTransformation);
+            m_pImage->setDevicePixelRatio(fScale);
+        }
+        m_writeAccessTaken = false;
+
         InvalidateChecksum();
+    }
+    else if (nMode == BitmapAccessMode::Read)
+    {
+        --m_bufferReaders;
+    }
+
+    delete pBuffer;
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
