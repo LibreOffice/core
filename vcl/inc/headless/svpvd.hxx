@@ -40,7 +40,7 @@ class VCL_DLLPUBLIC SvpSalVirtualDevice : public SalVirtualDevice
 
 protected:
     SvpSalGraphics* AddGraphics(SvpSalGraphics* aGraphics);
-
+    virtual void getScale(double& rX, double& rY);
 public:
     SvpSalVirtualDevice(cairo_surface_t* pRefSurface, cairo_surface_t* pPreExistingTarget);
     virtual ~SvpSalVirtualDevice() override;

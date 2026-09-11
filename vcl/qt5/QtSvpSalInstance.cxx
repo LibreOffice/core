@@ -37,27 +37,14 @@ std::unique_ptr<SalVirtualDevice>
 QtSvpSalInstance::CreateVirtualDevice(SalGraphics& rGraphics, tools::Long nDX, tools::Long nDY,
                                       DeviceFormat /*eFormat*/, bool bAlphaMaskTransparent)
 {
-    SvpSalGraphics* pSvpSalGraphics = dynamic_cast<QtSvpGraphics*>(&rGraphics);
-    assert(pSvpSalGraphics);
-    // tdf#127529 see SvpSalInstance::CreateVirtualDevice for the rare case of a non-null pPreExistingTarget
-    std::unique_ptr<SalVirtualDevice> pVD(
-        new QtSvpVirtualDevice(pSvpSalGraphics->getSurface(), /*pPreExistingTarget*/ nullptr));
-    pVD->SetSize(nDX, nDY, bAlphaMaskTransparent);
-    return pVD;
+    return ImplCreateVirtualDevice(rGraphics, nDX, nDY, nullptr, bAlphaMaskTransparent);
 }
 
 std::unique_ptr<SalVirtualDevice>
 QtSvpSalInstance::CreateVirtualDevice(SalGraphics& rGraphics, tools::Long& nDX, tools::Long& nDY,
                                       DeviceFormat, const SystemGraphicsData& rGd)
 {
-    SvpSalGraphics* pSvpSalGraphics = dynamic_cast<QtSvpGraphics*>(&rGraphics);
-    assert(pSvpSalGraphics);
-    // tdf#127529 see SvpSalInstance::CreateVirtualDevice for the rare case of a non-null pPreExistingTarget
-    cairo_surface_t* pPreExistingTarget = static_cast<cairo_surface_t*>(rGd.pSurface);
-    std::unique_ptr<SalVirtualDevice> pVD(
-        new QtSvpVirtualDevice(pSvpSalGraphics->getSurface(), pPreExistingTarget));
-    pVD->SetSize(nDX, nDY, /*bAlphaMaskTransparent*/ false);
-    return pVD;
+    return ImplCreateVirtualDevice(rGraphics, nDX, nDY, &rGd);
 }
 
 QtFrame* QtSvpSalInstance::DoCreateFrame(vcl::Window* pWindow, SalFrameStyleFlags nStyle,
@@ -79,4 +66,22 @@ const cairo_font_options_t* QtSvpSalInstance::GetCairoFontOptions()
 
 OUString QtSvpSalInstance::getRenderingBackendName() const { return u"cairo"_ustr; };
 
+std::unique_ptr<SalVirtualDevice>
+QtSvpSalInstance::ImplCreateVirtualDevice(SalGraphics& rGraphics, tools::Long& nDX,
+                                          tools::Long& nDY, const SystemGraphicsData* rGd,
+                                          bool bAlphaMaskTransparent)
+{
+    auto pSvpSalGraphics = dynamic_cast<QtSvpGraphics*>(&rGraphics);
+    assert(pSvpSalGraphics);
+
+    std::unique_ptr<QtSvpVirtualDevice> pVD = std::make_unique<QtSvpVirtualDevice>(
+        pSvpSalGraphics->getSurface(), rGd ? static_cast<cairo_surface_t*>(rGd->pSurface) : nullptr,
+        pSvpSalGraphics->GetFrame()
+            ? *pSvpSalGraphics
+            : *dynamic_cast<QtSvpGraphics*>(ImplGetDefaultWindow()->GetOutDev()->GetGraphics()));
+
+    pVD->SetSize(nDX, nDY, bAlphaMaskTransparent);
+
+    return pVD;
+}
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

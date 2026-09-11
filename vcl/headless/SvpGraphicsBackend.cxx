@@ -35,7 +35,8 @@ sal_uInt16 SvpGraphicsBackend::GetBitCount() const { return m_rCairoCommon.GetBi
 
 tools::Long SvpGraphicsBackend::GetGraphicsWidth() const
 {
-    return m_rCairoCommon.m_pSurface ? m_rCairoCommon.m_aFrameSize.getX() : 0;
+    return m_rCairoCommon.m_pSurface ? m_rCairoCommon.m_aFrameSize.getX() / m_rCairoCommon.m_fScale
+                                     : 0;
 }
 
 void SvpGraphicsBackend::SetLineColor() { m_rCairoCommon.m_oLineColor = std::nullopt; }

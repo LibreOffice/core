@@ -27,12 +27,19 @@
 class QtSvpVirtualDevice : public SvpSalVirtualDevice
 {
 public:
-    QtSvpVirtualDevice(cairo_surface_t* pRefSurface, cairo_surface_t* pPreExistingTarget)
+    QtSvpVirtualDevice(cairo_surface_t* pRefSurface, cairo_surface_t* pPreExistingTarget,
+                       QtGraphicsBase& scaleSoure)
         : SvpSalVirtualDevice(pRefSurface, pPreExistingTarget)
+        , m_scaleSource(scaleSoure)
     {
     }
 
     SalGraphics* AcquireGraphics() override { return AddGraphics(new QtSvpGraphics(nullptr)); }
-};
 
+protected:
+    void getScale(double& rX, double& rY) override { rX = rY = m_scaleSource.GetFrameDpr(); }
+
+private:
+    QtGraphicsBase& m_scaleSource;
+};
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

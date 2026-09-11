@@ -11,6 +11,7 @@
 
 #include <QtGraphicsBase.hxx>
 #include <QtInstance.hxx>
+#include <QtFrame.hxx>
 
 #include <o3tl/string_view.hxx>
 
@@ -26,6 +27,15 @@ void QtGraphicsBase::ImplGetResolution(sal_Int32& rDPIX, sal_Int32& rDPIY)
     }
 
     rDPIX = rDPIY = 96;
+}
+
+double QtGraphicsBase::GetFrameDpr()
+{
+    if (m_pFrame)
+    {
+        return m_pFrame->devicePixelRatioF();
+    }
+    return 1; //default
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

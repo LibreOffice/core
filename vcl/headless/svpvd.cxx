@@ -119,13 +119,13 @@ bool SvpSalVirtualDevice::CreateSurface(tools::Long nNewDX, tools::Long nNewDY, 
         cairo_surface_destroy(m_pSurface);
     }
 
+    double fXScale, fYScale;
+    getScale(fXScale,fYScale);
+    nNewDX *= fXScale;
+    nNewDY *= fYScale;
+
     if(nNewDX <= 32 && nNewDY <= 32)
     {
-        double fXScale, fYScale;
-        dl_cairo_surface_get_device_scale(m_pRefSurface, &fXScale, &fYScale);
-        nNewDX *= fXScale;
-        nNewDY *= fYScale;
-
         // Force image-based surface if small. Small VirtualDevice instances are often used for small
         // temporary bitmaps that will eventually have GetBitmap() called on them, which would cause
         // X Server roundtrip with Xlib-based surface, which may be way more costly than doing the drawing
@@ -143,8 +143,7 @@ bool SvpSalVirtualDevice::CreateSurface(tools::Long nNewDX, tools::Long nNewDY, 
     else
     {
         m_pSurface = cairo_surface_create_similar(m_pRefSurface, CAIRO_CONTENT_COLOR_ALPHA, nNewDX, nNewDY);
-        // Device scale is inherited in this case.
-
+        dl_cairo_surface_set_device_scale(m_pSurface, fXScale, fYScale);
         cairo_t* cr = cairo_create(m_pSurface);
         cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
         cairo_rectangle(cr, 0, 0, nNewDX, nNewDY);
@@ -200,5 +199,13 @@ tools::Long SvpSalVirtualDevice::GetHeight() const
 }
 
 #endif
+
+ void SvpSalVirtualDevice::getScale(double& rX, double& rY){
+    if(m_pRefSurface){
+        dl_cairo_surface_get_device_scale(m_pRefSurface, &rX, &rY);
+    } else {
+        rX=rY=1;
+    }
+ }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

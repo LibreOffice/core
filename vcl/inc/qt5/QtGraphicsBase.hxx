@@ -10,13 +10,10 @@
 #pragma once
 
 #include <sal/config.h>
-
-#include "QtFrame.hxx"
-#include "QtInstance.hxx"
-
 #include <sal/types.h>
-
 #include <QtWidgets/QApplication>
+
+class QtFrame;
 
 class QtGraphicsBase
 {
@@ -28,8 +25,10 @@ public:
     {
     }
 
-protected:
     QtFrame* GetFrame() const { return m_pFrame; }
+    double GetFrameDpr();
+
+protected:
     static void ImplGetResolution(sal_Int32& rDPIX, sal_Int32& rDPIY);
 };
 
