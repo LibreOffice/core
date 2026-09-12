@@ -41,7 +41,6 @@ namespace framework{
 
 PersistentWindowState::PersistentWindowState(css::uno::Reference< css::uno::XComponentContext >  xContext)
     : m_xContext              (std::move(xContext                     ))
-    , m_bWindowStateAlreadySet(false                    )
 {
 }
 
@@ -83,12 +82,10 @@ void SAL_CALL PersistentWindowState::frameAction(const css::frame::FrameActionEv
 
     css::uno::Reference< css::uno::XComponentContext >     xContext;
     css::uno::Reference< css::frame::XFrame >              xFrame;
-    bool                                               bRestoreWindowState;
     {
         SolarMutexGuard g;
         xContext = m_xContext;
         xFrame.set(m_xFrame.get(), css::uno::UNO_QUERY);
-        bRestoreWindowState = !m_bWindowStateAlreadySet;
     }
 
     // frame already gone ? We hold it weak only ...
@@ -105,31 +102,20 @@ void SAL_CALL PersistentWindowState::frameAction(const css::frame::FrameActionEv
     if (sModuleName.isEmpty())
         return;
 
-    css::uno::Reference<css::frame::XModel> xModel;
-    if (auto xController = xFrame->getController())
-        xModel = xController->getModel();
+    css::uno::Reference<css::frame::XController> xController = xFrame->getController();
 
     switch(aEvent.Action)
     {
         case css::frame::FrameAction_COMPONENT_ATTACHED :
-            {
-                if (bRestoreWindowState)
-                {
-                    OUString sWindowState = PersistentWindowState::implst_getWindowStateFromModel(xModel);
-                    if (sWindowState.isEmpty())
-                        sWindowState = PersistentWindowState::implst_getWindowStateFromConfig(xContext, sModuleName);
-                    PersistentWindowState::implst_setWindowStateOnWindow(xWindow,sWindowState);
-                    SolarMutexGuard g;
-                    m_bWindowStateAlreadySet = true;
-                }
-            }
+            // The frame was empty. Initiate from document ViewData, or the module default
+            // when ViewData is absent.
+            impl_restoreWindowState(xContext, xWindow, xController, sModuleName, true);
             break;
 
         case css::frame::FrameAction_COMPONENT_REATTACHED :
-            {
-                // nothing todo here, because it's not allowed to change position and size
-                // of an already existing frame!
-            }
+            // The frame already existed, for example Start Center -> File Open. Restore this
+            // controller's ViewData only; do not apply the module default.
+            impl_restoreWindowState(xContext, xWindow, xController, sModuleName, false);
             break;
 
         case css::frame::FrameAction_COMPONENT_DETACHING :
@@ -143,11 +129,42 @@ void SAL_CALL PersistentWindowState::frameAction(const css::frame::FrameActionEv
     }
 }
 
+void PersistentWindowState::impl_restoreWindowState(
+    const css::uno::Reference<css::uno::XComponentContext>& xContext,
+    const css::uno::Reference<css::awt::XWindow>& xWindow,
+    const css::uno::Reference<css::frame::XController>& xController,
+    std::u16string_view sModuleName, bool bAllowModuleDefault)
+{
+    css::uno::Reference<css::frame::XController> xPreviousController;
+    {
+        SolarMutexGuard g;
+        xPreviousController.set(m_xProcessedController.get(), css::uno::UNO_QUERY);
+    }
+    const bool bSameController = xController.is() && xController == xPreviousController;
+    if (bSameController)
+        return;
+
+    css::uno::Reference<css::frame::XModel> xModel;
+    if (xController.is())
+        xModel = xController->getModel();
+
+    OUString sWindowState = PersistentWindowState::implst_getWindowStateFromModel(xModel);
+    if (sWindowState.isEmpty() && bAllowModuleDefault)
+        sWindowState = PersistentWindowState::implst_getWindowStateFromConfig(xContext, sModuleName);
+
+    PersistentWindowState::implst_setWindowStateOnWindow(xWindow, sWindowState);
+    SolarMutexGuard g;
+    m_xProcessedController = xController;
+}
+
 void SAL_CALL PersistentWindowState::disposing(const css::lang::EventObject&)
 {
     css::uno::Reference< css::frame::XFrame > xFrame(m_xFrame.get(), css::uno::UNO_QUERY);
     if (xFrame.is())
         xFrame->removeFrameActionListener(this);
+
+    SolarMutexGuard g;
+    m_xProcessedController.clear();
 
     // nothing todo here - because we hold the frame as weak reference only
 }

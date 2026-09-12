@@ -24,6 +24,7 @@
 #include <string_view>
 
 #include <com/sun/star/lang/XInitialization.hpp>
+#include <com/sun/star/frame/XController.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/frame/XFrameActionListener.hpp>
 #include <com/sun/star/frame/XModel.hpp>
@@ -65,8 +66,8 @@ class PersistentWindowState final : public  ::cppu::WeakImplHelper<
         /// reference to the frame which was created by the office himself
         css::uno::WeakReference< css::frame::XFrame > m_xFrame;
 
-        /// we call SetWindowState one times only for the same frame!
-        bool m_bWindowStateAlreadySet;
+        /// weak identity of the controller for which restore was last considered
+        css::uno::WeakReference< css::frame::XController > m_xProcessedController;
 
     // interface
 
@@ -163,6 +164,12 @@ class PersistentWindowState final : public  ::cppu::WeakImplHelper<
          */
         static void implst_setWindowStateOnWindow(const css::uno::Reference< css::awt::XWindow >& xWindow     ,
                                                   std::u16string_view                      sWindowState);
+
+        void impl_restoreWindowState(
+            const css::uno::Reference<css::uno::XComponentContext>& xContext,
+            const css::uno::Reference<css::awt::XWindow>& xWindow,
+            const css::uno::Reference<css::frame::XController>& xController,
+            std::u16string_view sModuleName, bool bAllowModuleDefault);
 
         /** @short  retrieve the window state from the model if exported.
 
