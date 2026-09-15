@@ -7,8 +7,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-
 #include "functions_test.hxx"
+#include <tools/stream.hxx>
+#include <unotools/tempfile.hxx>
+#include <sfx2/docfile.hxx>
+#include <sfx2/docfilt.hxx>
 #include <document.hxx>
 
 #include <rtl/math.hxx>
@@ -18,18 +21,12 @@ FunctionsTest::FunctionsTest():
 {
 }
 
-bool FunctionsTest::load(const OUString& rFilter, const OUString& rURL,
-        const OUString& rUserData, SfxFilterFlags nFilterFlags,
-        SotClipboardFormatId nClipboardID,
-        unsigned int nFilterVersion)
+void FunctionsTest::checkResults(std::u16string_view rURL, const ScDocShellRef &rDocShRef, bool bExport)
 {
-    ScDocShellRef xDocShRef = loadDoc(rURL, rFilter, rUserData,
-        OUString(), nFilterFlags, nClipboardID, nFilterVersion );
-    CPPUNIT_ASSERT(xDocShRef.is());
+    rDocShRef->DoHardRecalc();
 
-    xDocShRef->DoHardRecalc();
-
-    ScDocument& rDoc = xDocShRef->GetDocument();
+    ScDocument& rDoc = rDocShRef->GetDocument();
+    bool bSkip = false;
 
     if(!rtl::math::approxEqual(1.0, rDoc.GetValue(1, 2, 0)))
     {
@@ -57,6 +54,11 @@ bool FunctionsTest::load(const OUString& rFilter, const OUString& rURL,
                 }
             }
 
+            // Ignore sheets without the Expected/Correct/FunctionString columns
+            // when a formula is known to fail at export time
+            if (bSkip && !nExpectedCol && !nCorrectCol && !nFunctStringCol)
+                break;
+
             CPPUNIT_ASSERT_MESSAGE("Column \"Expected\" not found", nExpectedCol != 0);
             CPPUNIT_ASSERT_MESSAGE("Column \"Correct\" not found", nCorrectCol != 0);
             CPPUNIT_ASSERT_MESSAGE("Column \"FunctionString\" not found", nFunctStringCol != 0);
@@ -70,6 +72,13 @@ bool FunctionsTest::load(const OUString& rFilter, const OUString& rURL,
                     continue;
                 if (!rtl::math::approxEqual(1.0, rDoc.GetValue(nCorrectCol, row, tab)))
                 {
+                    OUString aFunction(rDoc.GetString(nFunctStringCol, row, tab));
+                    if (bExport && maIgnoredExportFunctions.contains(aFunction))
+                    {
+                        bSkip = true;
+                        continue;
+                    }
+
                     OUStringBuffer result;
                     OUStringBuffer expected;
                     for (SCCOL nOffset = 0; nOffset < nExpectedCol; ++ nOffset)
@@ -96,9 +105,9 @@ bool FunctionsTest::load(const OUString& rFilter, const OUString& rURL,
                             expected.append(", ");
                         }
                     }
-                    CPPUNIT_FAIL( OUString( "Testing " + rURL + " failed, "
+                    CPPUNIT_FAIL( OUString( "Testing " + OUString::Concat(rURL) + " failed, "
                                 + rDoc.GetAllTableNames()[tab] + ".A" + OUString::number(row+1)
-                                + " \'" + rDoc.GetString(nFunctStringCol, row, tab) + "\'"
+                                + " \'" + aFunction + "\'"
                                 " result: '" + result
                                 + "', expected: '" + expected + "'")
                             .toUtf8().getStr());
@@ -106,7 +115,40 @@ bool FunctionsTest::load(const OUString& rFilter, const OUString& rURL,
             }
         }
     }
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, rDoc.GetValue(1, 2, 0), 1e-14);
+    if (!bSkip)
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, rDoc.GetValue(1, 2, 0), 1e-14);
+}
+
+bool FunctionsTest::load(const OUString& rFilter, const OUString& rURL,
+        const OUString& rUserData, SfxFilterFlags nFilterFlags,
+        SotClipboardFormatId nClipboardID,
+        unsigned int nFilterVersion)
+{
+    ScDocShellRef xDocShRef = loadDoc(rURL, rFilter, rUserData,
+        OUString(), nFilterFlags, nClipboardID, nFilterVersion );
+    CPPUNIT_ASSERT(xDocShRef.is());
+
+    checkResults(rURL, xDocShRef, /*bExport*/ false);
+
+    auto pExportFilter
+        = std::make_shared<SfxFilter>(rFilter, OUString(), nFilterFlags, nClipboardID, OUString(),
+                                      OUString(), rUserData, "private:factory/scalc");
+    pExportFilter->SetVersion(nFilterVersion);
+
+    // Save the document
+    utl::TempFileNamed aTempFile;
+    aTempFile.EnableKillingFile();
+    SfxMedium aDstMed(aTempFile.GetURL(), StreamMode::STD_WRITE);
+    aDstMed.SetFilter(pExportFilter);
+    CPPUNIT_ASSERT(xDocShRef->DoSaveAs(aDstMed));
+    xDocShRef->DoClose();
+
+    // Reopen it again
+    xDocShRef = loadDoc(aTempFile.GetURL(), rFilter, rUserData,
+        OUString(), nFilterFlags, nClipboardID, nFilterVersion );
+    CPPUNIT_ASSERT(xDocShRef.is());
+
+    checkResults(aTempFile.GetURL(), xDocShRef, /*bExport*/ true);
 
     xDocShRef->DoClose();
 

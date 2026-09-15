@@ -9,6 +9,7 @@
 
 #include <sal/config.h>
 #include <sal/types.h>
+#include <string_view>
 
 #include "helper/scfiltertestbase.hxx"
 
@@ -27,6 +28,12 @@ public:
         SfxFilterFlags nFilterFlags,
         SotClipboardFormatId nClipboardID,
         unsigned int nFilterVersion) override;
+
+protected:
+    std::set<OUString> maIgnoredExportFunctions;
+
+private:
+    void checkResults(std::u16string_view rURL, const ScDocShellRef &rDocShRef, bool bExport);
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
