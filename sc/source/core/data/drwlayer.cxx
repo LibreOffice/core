@@ -2712,6 +2712,15 @@ bool ScDrawLayer::IsResizeWithCell( const SdrObject& rObj )
     return pDrawObjData->mbResizeWithCell;
 }
 
+bool ScDrawLayer::IsInCellImage( const SdrObject& rObj )
+{
+    ScDrawObjData* pDrawObjData = GetObjData(const_cast<SdrObject*>(&rObj));
+    if (!pDrawObjData)
+        return false;
+
+    return pDrawObjData->mbInCellImage;
+}
+
 void ScDrawLayer::SetPageAnchored( SdrObject &rObj )
 {
     DeleteFirstUserDataOfType(&rObj, SC_UD_OBJDATA);

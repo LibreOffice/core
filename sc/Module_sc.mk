@@ -94,6 +94,7 @@ $(eval $(call gb_Module_add_slowcheck_targets,sc, \
 	CppunitTest_sc_cond_format_merge \
 	CppunitTest_sc_copypaste \
 	CppunitTest_sc_html_export_test \
+	CppunitTest_sc_image_in_cell_import_export_test \
 	CppunitTest_sc_goal_seek_test \
 	CppunitTest_sc_macros_test \
 	CppunitTest_sc_new_cond_format_api \
