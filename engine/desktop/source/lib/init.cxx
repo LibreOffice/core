@@ -9729,6 +9729,35 @@ static std::string getDocReadOnly(COKitDocument* pThis)
     return aStream.str();
 }
 
+/// The default extension of the filter the document was loaded with, such as
+/// "docx", lower case and without the "*." of the glob; empty without a filter.
+static std::string getDocumentFormat(COKitDocument* pThis)
+{
+    SfxObjectShell* pObjectShell = getSfxObjectShell(pThis);
+    if (!pObjectShell)
+        return {};
+
+    OUString aExtension;
+    if (SfxMedium* pMedium = pObjectShell->GetMedium())
+    {
+        if (std::shared_ptr<const SfxFilter> pFilter = pMedium->GetFilter())
+        {
+            aExtension = pFilter->GetDefaultExtension();
+            if (aExtension.startsWith("*."))
+                aExtension = aExtension.copy(2);
+            aExtension = aExtension.toAsciiLowerCase();
+        }
+    }
+
+    boost::property_tree::ptree aTree;
+    aTree.put("commandName", ".uno:DocumentFormat");
+    aTree.put("commandValues", aExtension.toUtf8().getStr());
+
+    std::stringstream aStream;
+    boost::property_tree::write_json(aStream, aTree, false /* pretty */);
+    return aStream.str();
+}
+
 static std::string getDocHasPasswordToModify(COKitDocument* pThis)
 {
     SfxObjectShell* pObjectShell = getSfxObjectShell(pThis);
@@ -10570,6 +10599,10 @@ std::string COKitDocumentImpl::getCommandValues(const char* pCommand)
     else if (aCommand == ".uno:HasPasswordToModify")
     {
         return getDocHasPasswordToModify(this);
+    }
+    else if (aCommand == ".uno:DocumentFormat")
+    {
+        return getDocumentFormat(this);
     }
     else if (aCommand.starts_with(".uno:ExportRaisesDialog"))
     {

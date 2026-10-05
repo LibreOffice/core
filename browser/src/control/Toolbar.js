@@ -287,8 +287,10 @@ window.L.Map.include({
 	},
 
 	save: function(dontTerminateEdit, dontSaveIfUnmodified, extendedData) {
+		// A draft has no file the user chose yet. Its save picks a format and a
+		// name, so nothing is saved before the user has chosen them.
 		if (this._isDraft) {
-			this.sendUnoCommand('.uno:SaveAs');
+			this.backstageView.show('saveas');
 			return;
 		}
 

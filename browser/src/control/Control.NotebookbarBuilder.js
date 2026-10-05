@@ -463,6 +463,13 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 					'text': _('PowerPoint 2003 Presentation (.ppt)')
 				}
 			];
+		} else if (docType === 'drawing') {
+			submenuOpts = [
+				{
+					'action': 'saveas-odg',
+					'text': _('ODF drawing (.odg)')
+				}
+			];
 		}
 
 		submenuOpts.forEach(function mapIconToItem(menuItem) {

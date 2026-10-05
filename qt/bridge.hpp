@@ -107,8 +107,13 @@ class Bridge : public QObject
     std::map<QString, QByteArray> _engineSettings;
     void rememberEngineSettings(const QByteArray& message);
 
-    void promptSaveLocation(std::function<void(const std::string&, const std::string&)> callback);
-    void saveDocumentAs();
+    void showSaveAsView();
+    // Asks for a name in the chosen format, an extension such as "docx":
+    // label names the dialog's filter, currentFormat is the format the
+    // document is loaded in, empty when unknown, and formats are the ones
+    // the Save As view offers.
+    void saveDocumentAs(const QString& format, const QString& label,
+                        const QString& currentFormat, const QStringList& formats);
     void createAndStartMessagePumpThread();
     // Reconnect and load the document again after the server rejected the load
     // because the previous use of the same document was still being unloaded.

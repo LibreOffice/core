@@ -781,10 +781,11 @@ window.L.Map.include({
 	// result.  A document with nothing to save is answered at once with
 	// answerNothingToSave, so the host hears back either way.  Answers
 	// whether a save was started.  A dead session can never answer a save,
-	// and the page already showed its error for it.
+	// and the page already showed its error for it.  A draft has no file of
+	// its own to save to.
 	_saveForNativeHost: function (answerNothingToSave) {
 		if (this._permission !== 'edit' || !this._everModified ||
-			this._fatal || !app.socket.connected()) {
+			this._fatal || !app.socket.connected() || this._isDraft) {
 			answerNothingToSave();
 			return false;
 		}
@@ -1031,6 +1032,9 @@ window.L.Map.include({
 	_onRecovered: function (e) {
 		if (e.saveAs) {
 			// The save that the page asked for wrote nothing, and a Save As takes its place.
+			// The user can leave that without a save, so a close stops here.
+			this._closeAfterRecoveredSave = false;
+			this._recoveredSaving = false;
 			window.postMobileMessage('SAVEFAILED');
 			window.postMobileMessage('uno .uno:SaveAs');
 			return;
@@ -1157,7 +1161,7 @@ window.L.Map.include({
 
 	// A draft lives only in the drafts folder, so closing one that holds
 	// anything asks where to keep it. The native host gets one answer:
-	// SAVEAS_AND_CLOSE (close once the Save As saved the document),
+	// SAVEAS_AND_CLOSE (the Save As view, where the close stops),
 	// DISCARD_DRAFT then CLOSE_WINDOW, or CLOSE_CANCELLED. BRING_TO_FRONT
 	// comes before a prompt, because a page at the back does not draw one.
 	// Only CODA-Q handles it.

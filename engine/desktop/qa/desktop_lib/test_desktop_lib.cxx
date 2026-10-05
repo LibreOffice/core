@@ -345,6 +345,7 @@ public:
     void testProofreaderInRemoteDocumentSendsNoRequestToAnotherHost();
 #endif
     void testUndoWriter();
+    void testDocumentFormat();
     void testRowColumnHeaders();
     void testHiddenRowHeaders();
     void testCellCursor();
@@ -545,6 +546,7 @@ public:
     CPPUNIT_TEST(testProofreaderInRemoteDocumentSendsNoRequestToAnotherHost);
 #endif
     CPPUNIT_TEST(testUndoWriter);
+    CPPUNIT_TEST(testDocumentFormat);
     CPPUNIT_TEST(testRowColumnHeaders);
     CPPUNIT_TEST(testHiddenRowHeaders);
     CPPUNIT_TEST(testCellCursor);
@@ -2390,6 +2392,25 @@ void DesktopKitTest::testUndoWriter()
     boost::property_tree::read_json(aStream, aTree);
     // Make sure that pressing a key creates exactly one undo action.
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), aTree.get_child("actions").size());
+}
+
+void DesktopKitTest::testDocumentFormat()
+{
+    auto getDocumentFormat = [](COKitDocumentImpl* pDocument)
+    {
+        std::stringstream aStream(pDocument->getCommandValues(".uno:DocumentFormat"));
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        CPPUNIT_ASSERT_EQUAL(std::string(".uno:DocumentFormat"),
+                             aTree.get<std::string>("commandName"));
+        return aTree.get<std::string>("commandValues");
+    };
+
+    CPPUNIT_ASSERT_EQUAL(std::string("odt"), getDocumentFormat(loadDoc("blank_text.odt")));
+    closeDoc();
+    CPPUNIT_ASSERT_EQUAL(std::string("docx"), getDocumentFormat(loadDoc("blank_text.docx")));
+    closeDoc();
+    CPPUNIT_ASSERT_EQUAL(std::string("ods"), getDocumentFormat(loadDoc("empty.ods")));
 }
 
 void DesktopKitTest::testRowColumnHeaders()

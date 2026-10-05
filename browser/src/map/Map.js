@@ -308,6 +308,11 @@ window.L.Map = window.L.Evented.extend({
 				});
 				this.fire('languagesupdated');
 			}
+			else if (e.commandName === '.uno:DocumentFormat') {
+				// The loaded filter's default extension, such as 'docx'. The Qt
+				// app lists it first among the Save As formats.
+				this.documentFormat = typeof e.commandValues === 'string' ? e.commandValues : '';
+			}
 			else if (e.commandName === '.uno:SecurityLabel') {
 				// Initial value on load (getCommandValues).
 				this._updateSecurityLabelBanner(e.commandValues && e.commandValues.marking);
@@ -519,6 +524,12 @@ window.L.Map = window.L.Evented.extend({
 	sendInitUNOCommands: function() {
 		// TODO: remove duplicated init code
 		this.sendInitNotebookbarCommands();
+		if (window.ThisIsTheQtApp) {
+			// Unknown until the reply: the reload after a Save As must not
+			// keep the format of the file it replaced.
+			this.documentFormat = undefined;
+			app.socket.sendMessage('commandvalues command=.uno:DocumentFormat');
+		}
 		if (this._docLayer._docType === 'spreadsheet') {
 			if (this._docLayer.options.sheetGeometryDataEnabled)
 				this._docLayer.requestSheetGeometryData();

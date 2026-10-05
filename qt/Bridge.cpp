@@ -732,186 +732,6 @@ void Bridge::saveCompleted()
     finishSave(true);
 }
 
-void Bridge::promptSaveLocation(std::function<void(const std::string&, const std::string&)> callback)
-{
-    // Prompt user to pick a save location and format
-    COKitDocument* loKitDoc = DocumentData::loadedKitDocument(_document._appDocId);
-    if (!loKitDoc)
-    {
-        LOG_ERR("promptSaveLocation: no loKitDocument");
-        finishSaveAs(false);
-        return;
-    }
-
-    const COKitDocumentType docType = loKitDoc->getDocumentType();
-    auto formats = getSaveAsFormats(docType);
-
-    if (formats.empty())
-    {
-        LOG_ERR("promptSaveLocation: no formats available for document type");
-        finishSaveAs(false);
-        return;
-    }
-
-    // Get document info for suggested filename. A recovered document without an original loads
-    // from the copy of the emergency save, and is offered under its title.
-    const std::optional<RecoveredDocuments::Document> recovered =
-        RecoveredDocuments::Registry::instance().find(_document._fileURL.getPath());
-    const bool recoveredWithoutOriginal = recovered && recovered->originalUri.empty();
-    const QUrl docUrl(QString::fromStdString(_document._fileURL.toString()));
-    const QString docPath = docUrl.isLocalFile() ? docUrl.toLocalFile() : docUrl.toString();
-    const QFileInfo docInfo(docPath);
-    QString baseName = docInfo.completeBaseName().isEmpty() ? QStringLiteral("document")
-                                                            : docInfo.completeBaseName();
-    if (recoveredWithoutOriginal)
-        baseName = QFileInfo(QString::fromStdString(
-                                 RecoveredDocuments::nameWithoutOriginal(*recovered)))
-                       .completeBaseName();
-    if (QString const remoteBaseName =QFileInfo(_remoteDocumentName).completeBaseName();
-        !remoteBaseName.isEmpty())
-    {
-        baseName = remoteBaseName;
-    }
-
-    const bool isDraft = _owner && _owner->isDraft();
-    const QString docSuffix = isDraft ? QString() : docInfo.suffix();
-    size_t formatIndex = 0;
-    if (!docSuffix.isEmpty())
-    {
-        const auto match = std::find_if(
-            formats.begin(), formats.end(), [&docSuffix](const SaveAsFormat& fmt)
-            { return docSuffix.compare(fmt.extension, Qt::CaseInsensitive) == 0; });
-        formatIndex = match - formats.begin();
-        if (match == formats.end())
-        {
-            const QString extension = docSuffix.toLower();
-            formats.push_back(
-                { QStringLiteral("saveas-") + extension, extension, extension.toUpper() });
-        }
-    }
-    const QString defaultExtension = formats[formatIndex].extension;
-
-    // Build file filter string with all available formats
-    QStringList nameFilters;
-    for (const auto& fmt : formats)
-        nameFilters << caseInsensitiveNameFilter(fmt.displayName + QStringLiteral(" (*.") +
-                                                 fmt.extension + QStringLiteral(")"));
-
-    // Under flatpak the file picker is the xdg-desktop-portal FileChooser,
-    // which exports the chosen file to the document portal under the exact
-    // name the user confirms and ignores setDefaultSuffix().
-    const QString suggestedName =
-        baseName + QStringLiteral(".") + (docSuffix.isEmpty() ? defaultExtension : docSuffix);
-
-    // The folder of the copy belongs to the engine, so its save starts elsewhere.
-    QString startFolder = QDir::homePath();
-    if (docUrl.isLocalFile() && !isDraft && !recoveredWithoutOriginal)
-    {
-        const QString hostUri = QString::fromStdString(coda::hostDisplayUriForPath(docPath));
-        const QString docFolder = hostUri.isEmpty()
-                                      ? docInfo.absolutePath()
-                                      : QFileInfo(QUrl(hostUri).toLocalFile()).absolutePath();
-        const QString tempFolder = QDir::tempPath();
-        if (docFolder != tempFolder && !docFolder.startsWith(tempFolder + '/') &&
-            QFileInfo(docFolder).isDir())
-            startFolder = docFolder;
-    }
-
-    QFileDialog* dialog = new QFileDialog(
-        _webView,
-        QObject::tr("Save Document"),
-        QDir(startFolder).filePath(suggestedName),
-        nameFilters.join(QStringLiteral(";;")));
-
-    dialog->setAcceptMode(QFileDialog::AcceptSave);
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setOption(QFileDialog::HideNameFilterDetails);
-
-    // setDirectory passes the folder to the portal as it is, and the portal opens it even when
-    // the sandbox cannot see it.
-    dialog->setDirectory(startFolder);
-    dialog->selectFile(suggestedName);
-
-    dialog->selectNameFilter(nameFilters[formatIndex]);
-
-    // Set default suffix to enforce extension in GUI
-    dialog->setDefaultSuffix(defaultExtension);
-
-    // Update default suffix and the proposed filename when the user changes
-    // the selected filter, so the name registered by the portal keeps the
-    // extension matching the chosen format.
-    QObject::connect(dialog, QOverload<const QString&>::of(&QFileDialog::filterSelected),
-                     [dialog, baseName, formats](const QString& selectedFilter)
-                     {
-                         for (const auto& fmt : formats)
-                         {
-                             if (selectedFilter.startsWith(fmt.displayName))
-                             {
-                                 dialog->setDefaultSuffix(fmt.extension);
-                                 dialog->selectFile(baseName + QStringLiteral(".") + fmt.extension);
-                                 break;
-                             }
-                         }
-                     });
-
-    QObject::connect(dialog, &QDialog::rejected,
-                     [self = QPointer<Bridge>(this)]()
-                     {
-                         if (self)
-                             self->evalJS("if (window.app && window.app.map) "
-                                          "window.app.map.fire('saveascancelled');");
-                     });
-
-    QObject::connect(dialog, &QFileDialog::fileSelected,
-                     [callback, formats, defaultExtension](const QString& destPath)
-                     {
-                         // The format is determined by file name not the
-                         // file format dropdown menu. We can't change the
-                         // file name automatically based on file format
-                         // dropdown.
-                         const QString suffix = QFileInfo(destPath).suffix();
-                         QString format;
-                         for (const auto& fmt : formats)
-                         {
-                             if (suffix.compare(fmt.extension, Qt::CaseInsensitive) == 0)
-                             {
-                                 format = fmt.extension;
-                                 break;
-                             }
-                         }
-
-                         if (format.isEmpty())
-                             format = defaultExtension;
-
-                         // Ensure file ends with the selected format's extension - save-as fails otherwise!
-                         QString finalPath = destPath;
-                         const QString runtimeDir = qEnvironmentVariable("XDG_RUNTIME_DIR");
-                         const bool isPortalPath =
-                             !runtimeDir.isEmpty() && destPath.startsWith(runtimeDir);
-
-                         const QString currentSuffix = QFileInfo(finalPath).suffix();
-                         if (!isPortalPath && currentSuffix.compare(format, Qt::CaseInsensitive) != 0)
-                         {
-                             for (const auto& fmt : formats)
-                             {
-                                 if (currentSuffix.compare(fmt.extension, Qt::CaseInsensitive) == 0)
-                                 {
-                                     finalPath.chop(currentSuffix.length() + 1);
-                                     break;
-                                 }
-                             }
-                             finalPath += "." + format;
-                         }
-
-                         callback(finalPath.toStdString(), format.toStdString());
-                     });
-
-    // save never happened, so clear the save-in-flight flag
-    QObject::connect(dialog, &QFileDialog::rejected, this, [this] { finishSaveAs(false); });
-
-    dialog->open();
-}
-
 void Bridge::finishSave(bool saved)
 {
     _saveInFlight = false;
@@ -1045,89 +865,209 @@ void Bridge::closeAccountWindow() {
 
 void Bridge::saveAsAndClose()
 {
-    saveDocumentAs();
-    QPointer<Bridge> self = this;
-    onSaveComplete(
-        [self](bool)
-        {
-            if (!self || !self->_owner)
-                return;
-            if (self->_owner->isDraft())
-            {
-                self->_owner->closeCancelled();
-                return;
-            }
-            // The Save As has just written the document, so the close needs no second save.
-            self->closeWhenReady();
-        });
+    // The format is chosen on the Save As view, which the user can leave without a save, so
+    // the close stops here. The tab stays open on the file that the Save As writes.
+    showSaveAsView();
+    if (_owner)
+        _owner->closeCancelled();
 }
 
-void Bridge::saveDocumentAs()
+void Bridge::showSaveAsView()
+{
+    evalJS("if (window.app && window.app.map && window.app.map.backstageView)"
+           "  window.app.map.backstageView.show('saveas');"
+           "else console.error('Save As: no backstage view to pick the format in');");
+}
+
+void Bridge::saveDocumentAs(const QString& format, const QString& label,
+                            const QString& currentFormat, const QStringList& formats)
 {
     _saveAsInFlight = true;
     LOG_TRC_NOFILE("Bridge::saveDocumentAs: _saveAsInFlight=true");
-    QPointer<Bridge> self = this;
-    promptSaveLocation(
-        [self, fakeClientFd = _document._fakeClientFd,
-         currentUri = _document._fileURL](const std::string& destPath, const std::string& format)
-        {
-            const QFileInfo destInfo(QString::fromStdString(destPath));
 
-            const Poco::URI destUri(Poco::Path(destInfo.absoluteFilePath().toStdString()));
+    const QUrl docUrl(QString::fromStdString(_document._fileURL.toString()));
+    const QString docPath = docUrl.isLocalFile() ? docUrl.toLocalFile() : docUrl.toString();
+    const QFileInfo docInfo(docPath);
+    // A recovered document without an original loads from the copy of the emergency save, and
+    // is offered under its title.
+    const std::optional<RecoveredDocuments::Document> recovered =
+        RecoveredDocuments::Registry::instance().find(_document._fileURL.getPath());
+    const bool recoveredWithoutOriginal = recovered && recovered->originalUri.empty();
+    QString baseName = docInfo.completeBaseName().isEmpty() ? QStringLiteral("document")
+                                                            : docInfo.completeBaseName();
+    if (recoveredWithoutOriginal)
+        baseName = QFileInfo(QString::fromStdString(
+                                 RecoveredDocuments::nameWithoutOriginal(*recovered)))
+                       .completeBaseName();
+    if (QString const remoteBaseName =QFileInfo(_remoteDocumentName).completeBaseName();
+        !remoteBaseName.isEmpty())
+    {
+        baseName = remoteBaseName;
+    }
+
+    // The format was chosen before this dialog, so it offers one filter and
+    // proposes a name in that extension. The confirmed name is never
+    // rewritten, under any picker: under flatpak, the app's main build, the
+    // xdg-desktop-portal FileChooser binds the exact name the user confirms
+    // and has no suffix step, so the widget dialog gets none either. The
+    // portal also refuses a nameless filter.
+    const QString filterName = label.isEmpty() ? format.toUpper() : label;
+    const QString fileFilter = caseInsensitiveNameFilter(
+        filterName + QStringLiteral(" (*.") + format + QStringLiteral(")"));
+    const QString suggestedName = baseName + QStringLiteral(".") + format;
+
+    // A draft lives in the drafts folder, and the folder of the copy belongs to the engine, so
+    // their Save As starts in home.
+    QString startFolder = QDir::homePath();
+    if (docUrl.isLocalFile() && !(_owner && _owner->isDraft()) && !recoveredWithoutOriginal)
+    {
+        const QString hostUri = QString::fromStdString(coda::hostDisplayUriForPath(docPath));
+        const QString docFolder = hostUri.isEmpty()
+                                      ? docInfo.absolutePath()
+                                      : QFileInfo(QUrl(hostUri).toLocalFile()).absolutePath();
+        const QString tempFolder = QDir::tempPath();
+        if (docFolder != tempFolder && !docFolder.startsWith(tempFolder + '/') &&
+            QFileInfo(docFolder).isDir())
+            startFolder = docFolder;
+    }
+
+    QFileDialog* dialog = new QFileDialog(
+        _webView,
+        QObject::tr("Save Document"),
+        QDir(startFolder).filePath(suggestedName),
+        fileFilter);
+
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setOption(QFileDialog::HideNameFilterDetails);
+
+    // setDirectory passes the folder to the portal as it is, and the portal opens it even when
+    // the sandbox cannot see it.
+    dialog->setDirectory(startFolder);
+    dialog->selectFile(suggestedName);
+
+    // The dialog does not block the page, so the document and its socket are
+    // read when the name is confirmed, not when the dialog opens.
+    QObject::connect(
+        dialog, &QFileDialog::fileSelected,
+        [self = QPointer<Bridge>(this), format, label, filterName, currentFormat,
+         formats](const QString& destPath)
+        {
+            if (!self)
+                return;
+
+            // A refused name ends the Save As without a save.
+            const auto refuse = [self](const QString& text)
+            {
+                auto* box = new QMessageBox(QMessageBox::Warning, QObject::tr("Save As"), text,
+                                            QMessageBox::Ok, self->_webView);
+                box->setAttribute(Qt::WA_DeleteOnClose);
+                box->open();
+                self->finishSaveAs(false);
+            };
+
+            // Cleaned, so a typed "//dir/x.odt" is one path.
+            const QString cleanedPath = QDir::cleanPath(QFileInfo(destPath).absoluteFilePath());
+            const Poco::URI destUri(Poco::Path(cleanedPath.toStdString()));
 
             // A file in the drafts folder is deleted behind the user's back: on
             // discard, or at the next start once it is marked. Keep the Save As
             // open until a place outside it is chosen.
             if (drafts::contains(destUri.getPath()))
             {
-                if (self)
-                    QMetaObject::invokeMethod(
-                        self,
-                        [self]
-                        {
-                            if (!self)
-                                return;
-                            QMessageBox::warning(
-                                self->_webView, QObject::tr("Save Document"),
-                                QObject::tr("This folder holds the drafts and is cleaned up "
-                                            "automatically. Choose another location."));
-                            self->saveDocumentAs();
-                        },
-                        Qt::QueuedConnection);
+                QMetaObject::invokeMethod(
+                    self,
+                    [self, format, label, currentFormat, formats]
+                    {
+                        if (!self)
+                            return;
+                        QMessageBox::warning(
+                            self->_webView, QObject::tr("Save Document"),
+                            QObject::tr("This folder holds the drafts and is cleaned up "
+                                        "automatically. Choose another location."));
+                        self->saveDocumentAs(format, label, currentFormat, formats);
+                    },
+                    Qt::QueuedConnection);
                 return;
             }
 
             if (FileUtil::hostPathOfTarget(destUri.getPath())
-                == FileUtil::hostPath(currentUri.getPath()))
+                == FileUtil::hostPath(self->_document._fileURL.getPath()))
             {
-                if (RecoveredDocuments::Registry::instance().find(currentUri.getPath()))
+                if (RecoveredDocuments::Registry::instance().find(
+                        self->_document._fileURL.getPath()))
                 {
                     // The save of a recovered document asked for a file, and the user picked
-                    // its own, so this save names the file.
-                    const std::string saveasCmd = "saveas url=" + currentUri.toString() +
-                                                  " format=" + format + " takeownership=true";
-                    fakeSocketWriteQueue(fakeClientFd, saveasCmd.c_str(), saveasCmd.size());
+                    // its own, so this save names the file. The document stays loaded after
+                    // it, so the format has to be the one that the name stands for.
+                    if (QFileInfo(cleanedPath).suffix().compare(format, Qt::CaseInsensitive) != 0)
+                    {
+                        refuse(QObject::tr("The document is open under this name. To save it as "
+                                           "%1, choose another name.")
+                                   .arg(filterName));
+                        return;
+                    }
+                    const std::string saveasCmd =
+                        "saveas url=" + self->_document._fileURL.toString() +
+                        " format=" + format.toStdString() + " takeownership=true";
+                    fakeSocketWriteQueue(self->_document._fakeClientFd, saveasCmd.c_str(),
+                                         saveasCmd.size());
+                    return;
+                }
+
+                // A saveas onto the open document reuses its DocumentBroker and
+                // breaks it, so only a save in the current format is possible.
+                if (format != currentFormat)
+                {
+                    refuse(QObject::tr("The document is open under this name. To save it as "
+                                       "%1, choose another name.")
+                               .arg(filterName));
                     return;
                 }
 
                 // No loaddocument follows a plain save; its SAVECOMPLETED ends it instead.
-                if (self)
-                {
-                    self->_saveInFlight = true;
-                    self->_saveAsInFlight = false;
-                }
-                // Send save command if the saveas destination is the same as the current document.
+                self->_saveInFlight = true;
+                self->_saveAsInFlight = false;
                 const std::string saveCmd = "save dontTerminateEdit=0 dontSaveIfUnmodified=0";
-                fakeSocketWriteQueue(fakeClientFd, saveCmd.data(), saveCmd.size());
+                fakeSocketWriteQueue(self->_document._fakeClientFd, saveCmd.data(),
+                                     saveCmd.size());
+                return;
             }
-            else
+
+            // The engine writes the chosen format whatever the extension says,
+            // and a file named for another format, e.g. x.odt holding DOCX,
+            // can't be opened again without the package repair prompt, which
+            // the app has no way to show. The name can't be corrected after
+            // the dialog, so the user picks again. A dot that names no
+            // format, as in Q3.final, stays.
+            const QString suffix = QFileInfo(cleanedPath).suffix();
+            if (suffix.compare(format, Qt::CaseInsensitive) != 0 &&
+                formats.contains(suffix, Qt::CaseInsensitive))
             {
-                // Send saveas command to COOLWSD with the selected format
-                std::string saveasCmd =
-                    "saveas url=" + destUri.toString() + " format=" + format + " options=";
-                fakeSocketWriteQueue(fakeClientFd, saveasCmd.c_str(), saveasCmd.size());
+                refuse(QObject::tr("The name ends in .%1, but the document is saved as %2. "
+                                   "Choose a name ending in .%3.")
+                           .arg(suffix, filterName, format));
+                return;
             }
+
+            const std::string saveasCmd = "saveas url=" + destUri.toString() +
+                                          " format=" + format.toStdString() + " options=";
+            fakeSocketWriteQueue(self->_document._fakeClientFd, saveasCmd.c_str(),
+                                 saveasCmd.size());
         });
+
+    QObject::connect(dialog, &QDialog::rejected,
+                     [self = QPointer<Bridge>(this)]()
+                     {
+                         if (self)
+                             self->evalJS("if (window.app && window.app.map) "
+                                          "window.app.map.fire('saveascancelled');");
+                     });
+
+    // save never happened, so clear the save-in-flight flag
+    QObject::connect(dialog, &QFileDialog::rejected, this, [this] { finishSaveAs(false); });
+
+    dialog->open();
 }
 
 QVariant Bridge::cool(const QString& messageStr)
@@ -1775,11 +1715,31 @@ QVariant Bridge::cool(const QString& messageStr)
 
         openInPlaceOfStarter(_owner, [&]() { return coda::openNewDocument(docType, {}, {}); });
     }
-    else if (message == "uno .uno:SaveAs")
+    else if (tokens.equals(0, "uno") && tokens.equals(1, ".uno:SaveAs"))
     {
         assert(_document._fakeClientFd != -1);
 
-        saveDocumentAs();
+        // The format is chosen on the backstage Save As view before the file
+        // dialog opens: the card sends its format and label, the format the
+        // document is loaded in, and the formats of the view. A Save As
+        // without a format is sent to that view.
+        std::string format;
+        if (COOLProtocol::getTokenString(tokens, "format", format))
+        {
+            std::string labelToken;
+            std::string label;
+            if (COOLProtocol::getTokenString(tokens, "label", labelToken))
+                Poco::URI::decode(labelToken, label);
+            std::string currentFormat;
+            COOLProtocol::getTokenString(tokens, "currentformat", currentFormat);
+            std::string formats;
+            COOLProtocol::getTokenString(tokens, "formats", formats);
+            saveDocumentAs(QString::fromStdString(format), QString::fromStdString(label),
+                           QString::fromStdString(currentFormat),
+                           QString::fromStdString(formats).split(',', Qt::SkipEmptyParts));
+        }
+        else
+            showSaveAsView();
     }
     else if (message == "uno .uno:CloseWin")
     {

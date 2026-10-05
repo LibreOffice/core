@@ -13,8 +13,6 @@
 
 #include "DocumentOperations.hpp"
 
-#include <COKit/COKit.hxx>
-
 #include <common/FileUtil.hpp>
 #include <common/Log.hpp>
 
@@ -36,45 +34,6 @@
 #include <QString>
 
 #include <cstdlib>
-
-std::vector<SaveAsFormat> getSaveAsFormats(COKitDocumentType docType)
-{
-    std::vector<SaveAsFormat> formats;
-
-    if (docType == COKitDocumentType::TEXT)
-    {
-        formats = {
-            {QStringLiteral("saveas-odt"), QStringLiteral("odt"), QObject::tr("ODF text document (.odt)")},
-            {QStringLiteral("saveas-rtf"), QStringLiteral("rtf"), QObject::tr("Rich Text (.rtf)")},
-            {QStringLiteral("saveas-docx"), QStringLiteral("docx"), QObject::tr("Word Document (.docx)")},
-            {QStringLiteral("saveas-doc"), QStringLiteral("doc"), QObject::tr("Word 2003 Document (.doc)")}
-        };
-    }
-    else if (docType == COKitDocumentType::SPREADSHEET)
-    {
-        formats = {
-            {QStringLiteral("saveas-ods"), QStringLiteral("ods"), QObject::tr("ODF spreadsheet (.ods)")},
-            {QStringLiteral("saveas-xlsx"), QStringLiteral("xlsx"), QObject::tr("Excel Spreadsheet (.xlsx)")},
-            {QStringLiteral("saveas-xls"), QStringLiteral("xls"), QObject::tr("Excel 2003 Spreadsheet (.xls)")}
-        };
-    }
-    else if (docType == COKitDocumentType::PRESENTATION)
-    {
-        formats = {
-            {QStringLiteral("saveas-odp"), QStringLiteral("odp"), QObject::tr("ODF presentation (.odp)")},
-            {QStringLiteral("saveas-pptx"), QStringLiteral("pptx"), QObject::tr("PowerPoint Presentation (.pptx)")},
-            {QStringLiteral("saveas-ppt"), QStringLiteral("ppt"), QObject::tr("PowerPoint 2003 Presentation (.ppt)")}
-        };
-    }
-    else if (docType == COKitDocumentType::DRAWING)
-    {
-        formats = {
-            {QStringLiteral("saveas-odg"), QStringLiteral("odg"), QObject::tr("ODF drawing (.odg)")}
-        };
-    }
-
-    return formats;
-}
 
 void removeExportTempDirectory(const std::string& filePath)
 {

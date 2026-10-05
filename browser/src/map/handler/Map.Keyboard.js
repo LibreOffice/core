@@ -1417,6 +1417,14 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			return true;
 		}
 
+		// CTRL + SHIFT + S in the Qt app goes to its Save As view, where the format is
+		// chosen. The core's own Save As would pick a name without a format.
+		if (window.ThisIsTheQtApp && this._isCtrlKey(e) && e.shiftKey && !e.altKey && e.keyCode === this.keyCodes.S) {
+			app.socket.sendMessage('uno .uno:SaveAs');
+			e.preventDefault();
+			return true;
+		}
+
 		// CTRL + ALT + O to open a document. This needs to be handled by the integrator.
 		if (this._isCtrlKey(e) && e.altKey && e.keyCode === this.keyCodes.O) {
 			this._map.fire('postMessage', { msgId: 'UI_OpenDocument' });

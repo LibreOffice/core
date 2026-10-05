@@ -13,23 +13,11 @@
 
 #include <functional>
 #include <string>
-#include <vector>
 
 #include <QString>
 #include <QWidget>
 
-#include <COKit/COKit.hxx>
-
 class QFileDialog;
-
-struct SaveAsFormat
-{
-    QString action;      // e.g., "saveas-odt"
-    QString extension;   // e.g., "odt"
-    QString displayName; // e.g., "ODF text document (.odt)"
-};
-
-std::vector<SaveAsFormat> getSaveAsFormats(COKitDocumentType docType);
 
 // Shows the printer-selection dialog for an already-exported PDF file and
 // prints or copies it as the user chooses. Removes the file's private temp

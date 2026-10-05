@@ -915,7 +915,7 @@ bool WebView::mayDiscardView() const
 {
     // The starter screen and the welcome page hold no document of their own. A remote
     // document is driven by the page's collab connection, which a rebuilt page does not
-    // take up again. A draft turns the save that comes before the drop into a Save As.
+    // take up again. A draft is not saved before the drop, so a rebuilt page loses its edits.
     if (_viewDiscarded || !_bridge || isStarterScreen() || _isWelcome)
         return false;
     if (_document._remoteInfo || isDraft())

@@ -368,3 +368,77 @@ describe('Save results in the desktop apps', function () {
 		});
 	});
 });
+
+describe('Saves of a draft', function () {
+	let posted: string[];
+	let sent: string[];
+	let shown: string[];
+	let fired: string[];
+	let savedPost: any;
+	let savedSocket: any;
+	let map: any;
+
+	function methodsWith(name: string): any {
+		return (globalThis as any).L.Map.included.find(
+			(set: any) => set && typeof set[name] === 'function',
+		);
+	}
+
+	beforeEach(function () {
+		posted = [];
+		sent = [];
+		shown = [];
+		fired = [];
+		savedPost = (window as any).postMobileMessage;
+		(window as any).postMobileMessage = (message: string) => {
+			posted.push(message);
+		};
+		savedSocket = app.socket;
+		(app as any).socket = {
+			connected: () => true,
+			sendMessage: (message: string) => {
+				sent.push(message);
+			},
+		};
+
+		map = Object.assign(
+			{},
+			methodsWith('save'),
+			methodsWith('_saveForNativeHost'),
+		);
+		map._pendingNativeSave = null;
+		map._permission = 'edit';
+		map._everModified = true;
+		map._fatal = false;
+		map._isDraft = true;
+		map.fire = (name: string) => {
+			fired.push(name);
+		};
+		map.backstageView = {
+			show: (view: string) => {
+				shown.push(view);
+			},
+		};
+	});
+
+	afterEach(function () {
+		(window as any).postMobileMessage = savedPost;
+		(app as any).socket = savedSocket;
+	});
+
+	it('opens the Save As view for a save the user asked for', function () {
+		map.save(false, false);
+		nodeassert.deepStrictEqual(shown, ['saveas']);
+		nodeassert.deepStrictEqual(sent, []);
+		nodeassert.deepStrictEqual(posted, []);
+		nodeassert.deepStrictEqual(fired, []);
+	});
+
+	it('answers a save the host asked for with nothing to save', function () {
+		map._saveQuietlyForNativeHost();
+		nodeassert.deepStrictEqual(posted, ['SAVECOMPLETED']);
+		nodeassert.deepStrictEqual(sent, []);
+		nodeassert.deepStrictEqual(shown, []);
+		nodeassert.strictEqual(map._pendingNativeSave, null);
+	});
+});

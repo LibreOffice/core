@@ -24,7 +24,7 @@ interface BackstageTabConfig {
 	visible?: boolean;
 	disabled?: boolean;
 	tooltip?: string;
-	viewType?: 'home' | 'templates' | 'info' | 'export' | 'open';
+	viewType?: 'home' | 'templates' | 'info' | 'export' | 'open' | 'saveas';
 	actionType?:
 		| 'open'
 		| 'save'

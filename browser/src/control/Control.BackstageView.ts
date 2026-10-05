@@ -239,8 +239,12 @@ class BackstageView extends window.L.Class {
 			{
 				id: 'saveas',
 				label: _('Save As'),
-				type: 'action',
+				// The Qt app picks the format on a backstage view before its file
+				// dialog, which cannot change the proposed name with the filter
+				// (the portal picker under flatpak). The others keep the action.
+				type: window.ThisIsTheQtApp ? 'view' : 'action',
 				actionType: 'saveas',
+				viewType: 'saveas',
 				icon: 'lc_saveacopy.svg',
 				visible:
 					!this.isStarterMode &&
@@ -332,6 +336,7 @@ class BackstageView extends window.L.Class {
 			},
 			info: () => this.renderInfoView(),
 			export: () => this.renderExportView(),
+			saveas: () => this.renderSaveAsView(),
 		};
 
 		const viewType = config.viewType;
@@ -1389,6 +1394,65 @@ class BackstageView extends window.L.Class {
 		}
 	}
 
+	private renderSaveAsView(): void {
+		this.setActiveTab('backstage-saveas');
+		this.clearContent();
+
+		this.contentArea.appendChild(
+			BackstageTemplates.sectionHeader(
+				_('Save As'),
+				_('save your document in a different format'),
+			),
+		);
+
+		const formats = this.getSaveAsFormats();
+		this.contentArea.appendChild(
+			BackstageTemplates.exportGrid(formats, (action) => {
+				const card = formats.find((item) => item.action === action);
+				if (card) this.saveAsFormat(card, formats);
+			}),
+		);
+	}
+
+	// The formats of the notebookbar Save As menu, the document's current
+	// format first when it is among them.
+	private getSaveAsFormats(): ExportOptionItem[] {
+		const builder = new (window.L.Control.NotebookbarBuilder as any)();
+		const formats: ExportOptionItem[] =
+			builder._getSaveAsSubmenuOpts(this.getDocTypeString()) || [];
+
+		const current = formats.findIndex(
+			(format) => format.action === 'saveas-' + this.map.documentFormat,
+		);
+		if (current > 0) formats.unshift(...formats.splice(current, 1));
+
+		return formats;
+	}
+
+	private saveAsFormat(
+		card: ExportOptionItem,
+		formats: ExportOptionItem[],
+	): void {
+		const current =
+			this.map.documentFormat ?
+				' currentformat=' + this.map.documentFormat
+			:	'';
+		// The label names the file dialog's filter. The bridge refuses a
+		// typed name whose suffix is one of the other formats.
+		window.postMobileMessage(
+			'uno .uno:SaveAs format=' +
+				BackstageTemplates.formatOfAction(card.action) +
+				' label=' +
+				encodeURIComponent(card.text) +
+				current +
+				' formats=' +
+				formats
+					.map((format) => BackstageTemplates.formatOfAction(format.action))
+					.join(','),
+		);
+		this.hide();
+	}
+
 	private getFileName = (wopi: any): string => {
 		if (wopi?.BreadcrumbDocName) return wopi.BreadcrumbDocName;
 		if (wopi?.BaseFileName) return wopi.BaseFileName;
@@ -1798,7 +1862,7 @@ class BackstageView extends window.L.Class {
 		}
 	}
 
-	public show(tab: 'home' | 'new' = 'home'): void {
+	public show(tab: 'home' | 'new' | 'saveas' = 'home'): void {
 		if (this.isVisible && tab === 'home') {
 			return;
 		}
@@ -1816,6 +1880,8 @@ class BackstageView extends window.L.Class {
 			this.renderOpenView();
 		} else if (tab === 'new') {
 			this.renderNewView();
+		} else if (tab === 'saveas') {
+			this.renderSaveAsView();
 		} else if (window.detect(window.features.backstageHome)) {
 			this.renderHomeView();
 		} else {

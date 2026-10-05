@@ -14,10 +14,20 @@
  * Export view: a grid of cards, one per available download format. The
  * card label shows the file extension; clicking dispatches the format's
  * action to the backstage view, which routes it through the dispatcher
- * or a fallback download path.
+ * or a fallback download path. The Save As view reuses the grid with
+ * saveas-* actions.
  */
 
 namespace BackstageTemplates {
+  const formatActionPrefixes = ['downloadas-', 'saveas-', 'export'];
+
+  export function formatOfAction(action: string): string {
+    for (const prefix of formatActionPrefixes) {
+      if (action.startsWith(prefix)) return action.substring(prefix.length);
+    }
+    return '';
+  }
+
   export function exportGrid(
     options: ExportOptionItem[],
     onExport: (action: string, command?: string) => void,
@@ -33,13 +43,7 @@ namespace BackstageTemplates {
     option: ExportOptionItem,
     onExport: (action: string, command?: string) => void,
   ): HTMLElement {
-    const format =
-      option.action.startsWith('downloadas-') ?
-        option.action.substring('downloadas-'.length)
-      : option.action.startsWith('export') ?
-        option.action.substring('export'.length)
-      : '';
-    const extensionLabel = format ? format.toUpperCase() : '';
+    const extensionLabel = formatOfAction(option.action).toUpperCase();
 
     return (
       <div
