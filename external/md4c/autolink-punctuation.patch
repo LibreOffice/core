@@ -1,0 +1,86 @@
+Scan numeric authority ports before continuous URL tails. Retain LibreOffice's
+existing hostname and email validation, then stop tails at Unicode whitespace,
+controls or '<' with resolved-Markdown checks and trim terminal punctuation.
+
+--- a/src/md4c.c
++++ b/src/md4c.c
+@@ -4583,6 +4583,14 @@
+-    if(opener->ch != '@') {
+-        /* Scan for path segment. */
+-        if(end < line_end  &&  CH(end) == _T('/')) {
+-            if(md_analyze_permissive_autolink_segment(ctx, end+1, line_end, &end, false,
+-                        _T('/'), _T(".+-_~%"), NULL, &right_cursor) < 0)
+-                return;
++    if(opener->ch != '@') {
++        /* Scan for an optional numeric authority port. */
++        if(end+1 < line_end && CH(end) == _T(':') && ISDIGIT(end+1)) {
++            end += 2;
++            while(end < line_end && ISDIGIT(end))
++                end++;
++        }
++    }
++
++    if(opener->ch != '@' && end < line_end && ISANYOF(end, _T("/?#"))) {
++        OFF tail_beg = end;
++        OFF off = end;
++        OFF n_open_brackets = 0;
++        OFF n_close_brackets = 0;
+@@ -4590,4 +4598,6 @@
+-            /* Path can also end with additional '/' if its a directory. */
+-            if(end < line_end  &&  CH(end) == _T('/'))
+-                end++;
+-        }
++        /* Follow GFM's broad URL-tail scan, stopping at whitespace or '<'.
++         * Keep md4c's mark check so URLs cannot cross resolved Markdown
++         * syntax. */
++        while(off < line_end) {
++            SZ char_size;
++            int codepoint = md_decode_unicode(ctx->text, off, ctx->size, &char_size);
+@@ -4595,5 +4605,18 @@
+-        /* Scan for query segment. */
+-        if(end < line_end  &&  CH(end) == _T('?')) {
+-            if(md_analyze_permissive_autolink_segment(ctx, end+1, line_end, &end, false,
+-                        _T('&'), _T("._=()"), _T("+-"), &right_cursor) < 0)
+-                return;
++            if(ISUNICODEWHITESPACE_(codepoint) || codepoint == '<' ||
++                    codepoint < 0x20 || codepoint == 0x7f)
++                break;
++            if(codepoint >= 128) {
++                off += char_size;
++                continue;
++            }
++
++            if(!ISALNUM(off) &&
++                    md_scan_right_for_resolved_mark(ctx, right_cursor, off, &right_cursor) != NULL)
++                break;
++
++            if(CH(off) == _T('(')) {
++                n_open_brackets++;
++            } else if(CH(off) == _T(')')) {
++                n_close_brackets++;
++            }
++            off++;
+@@ -4602,5 +4625,11 @@
+-        /* Scan for fragment segment. */
+-        if(end < line_end  &&  CH(end) == _T('#')) {
+-            if(md_analyze_permissive_autolink_segment(ctx, end+1, line_end, &end, false,
+-                        _T('\0'), NULL, _T(".-+_"), &right_cursor) < 0)
+-                return;
++        /* Trim only excess trailing closing parentheses. Unmatched opening
++         * parentheses within a URL are valid (e.g. GFM example 625). */
++        while(off > tail_beg) {
++            if(CH(off-1) == _T(')') && n_close_brackets > n_open_brackets) {
++                n_close_brackets--;
++                off--;
++            } else if(ISANYOF(off-1, _T("?!.,:;*_~'\""))) {
++                off--;
++            } else {
++                break;
++            }
+@@ -4607,0 +4637 @@
++        end = off;
+@@ -4612 +4642,3 @@
+-    if(end < line_end  &&  !ISUNICODEWHITESPACE(end)  &&  !ISANYOF(end, _T(")}].!?,;"))) {
++    if(end < line_end && !ISUNICODEWHITESPACE(end) &&
++            !ISANYOF(end, _T(")}].!?,;")) &&
++            !(opener->ch != '@' && ISANYOF(end, _T(":*_~'\"<")))) {

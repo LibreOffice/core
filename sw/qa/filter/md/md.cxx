@@ -131,6 +131,238 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf169884_import_crash)
     CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testTdf169429)
+{
+    setImportFilterName(TestFilter::MD);
+    createSwDoc("tdf169429.md");
+
+    const OUString aURLs[] = {
+        u"https://downloadarchive.documentfoundation.org/libreoffice/old/?C=M;O=D"_ustr,
+        u"https://help.libreoffice.org/25.8/en-US/text/shared/guide/startcenter.html?System=WIN&DbPAR=WRITER&HID=sfx/ui/startcenter/StartCenter#bm_id0820200802550237"_ustr,
+        u"https://wiki.documentfoundation.org/Help:Editing"_ustr,
+        u"https://bugs.documentfoundation.org/buglist.cgi?chfield=%5BBug%20creation%5D&chfieldfrom=24h&order=bug_id%20DESC&query_format=advanced"_ustr,
+    };
+    int nParagraph = 2;
+    for (const auto& rURL : aURLs)
+    {
+        auto xParagraph = getParagraph(nParagraph++);
+        // The explicit link must retain its destination, and the bare URL
+        // must be linked in full rather than stopping at punctuation.
+        CPPUNIT_ASSERT_EQUAL(rURL,
+                             getProperty<OUString>(getRun(xParagraph, 2), u"HyperLinkURL"_ustr));
+        auto xBareLink = getRun(xParagraph, 4);
+        CPPUNIT_ASSERT_EQUAL(rURL, xBareLink->getString());
+        CPPUNIT_ASSERT_EQUAL(rURL, getProperty<OUString>(xBareLink, u"HyperLinkURL"_ustr));
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testAutolinkPunctuationBoundaries)
+{
+    setImportFilterName(TestFilter::MD);
+    createSwDoc("autolink-punctuation.md");
+
+    const OUString aPathURL = u"https://example.org/Help:Editing"_ustr;
+    const OUString aQueryURL = u"https://example.org/?key=path/to&value=20%25;other=2"_ustr;
+    auto xPathLink = getRun(getParagraph(1), 1);
+    CPPUNIT_ASSERT_EQUAL(aPathURL, xPathLink->getString());
+    CPPUNIT_ASSERT_EQUAL(aPathURL, getProperty<OUString>(xPathLink, u"HyperLinkURL"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u";"_ustr, getRun(getParagraph(1), 2)->getString());
+    CPPUNIT_ASSERT_EQUAL(OUString(),
+                         getProperty<OUString>(getRun(getParagraph(1), 2), u"HyperLinkURL"_ustr));
+
+    auto xQueryLink = getRun(getParagraph(2), 1);
+    CPPUNIT_ASSERT_EQUAL(aQueryURL, xQueryLink->getString());
+    CPPUNIT_ASSERT_EQUAL(aQueryURL, getProperty<OUString>(xQueryLink, u"HyperLinkURL"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u";"_ustr, getRun(getParagraph(2), 2)->getString());
+    CPPUNIT_ASSERT_EQUAL(OUString(),
+                         getProperty<OUString>(getRun(getParagraph(2), 2), u"HyperLinkURL"_ustr));
+
+    // Parentheses and emphasis must still delimit the autolink.
+    auto xParenthesizedLink = getRun(getParagraph(3), 2);
+    CPPUNIT_ASSERT_EQUAL(aQueryURL, xParenthesizedLink->getString());
+    CPPUNIT_ASSERT_EQUAL(aQueryURL,
+                         getProperty<OUString>(xParenthesizedLink, u"HyperLinkURL"_ustr));
+    const OUString aParenthesizedURL = "(" + aQueryURL + ")";
+    CPPUNIT_ASSERT_EQUAL(aParenthesizedURL, getParagraph(3)->getString());
+    auto xEmphasizedLink = getRun(getParagraph(4), 1);
+    CPPUNIT_ASSERT_EQUAL(aQueryURL, xEmphasizedLink->getString());
+    CPPUNIT_ASSERT_EQUAL(aQueryURL, getProperty<OUString>(xEmphasizedLink, u"HyperLinkURL"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testAutolinkPunctuationComponents)
+{
+    setImportFilterName(TestFilter::MD);
+    createSwDoc("autolink-components.md");
+
+    const OUString aURLs[] = {
+        u"https://example.org/a::b"_ustr,
+        u"https://example.org/a:/b"_ustr,
+        u"https://example.org/a;b"_ustr,
+        u"https://example.org/a@b"_ustr,
+        u"https://example.org/a?x=a;;b"_ustr,
+        u"https://example.org/a?x=a;+b"_ustr,
+        u"https://example.org/a?next=https://example.com/b"_ustr,
+        u"https://example.org/a?$filter=abc"_ustr,
+        u"https://example.org/a#b%20c"_ustr,
+        u"https://example.org/a#b/c"_ustr,
+        u"https://example.org:8080/a?x=%20"_ustr,
+        u"https://example.org/a?x=(b)"_ustr,
+    };
+    int nParagraph = 1;
+    for (const auto& rURL : aURLs)
+    {
+        auto xLink = getRun(getParagraph(nParagraph++), 1);
+        CPPUNIT_ASSERT_EQUAL(rURL, xLink->getString());
+        CPPUNIT_ASSERT_EQUAL(rURL, getProperty<OUString>(xLink, u"HyperLinkURL"_ustr));
+    }
+    // Internal punctuation is part of the URL; terminal prose punctuation is not.
+    for (const auto& rSuffix : { u"."_ustr, u":"_ustr, u"*"_ustr, u"_"_ustr, u"~"_ustr })
+    {
+        auto xParagraph = getParagraph(nParagraph++);
+        auto xLink = getRun(xParagraph, 1);
+        CPPUNIT_ASSERT_EQUAL(u"https://example.org/a?x=%20"_ustr, xLink->getString());
+        CPPUNIT_ASSERT_EQUAL(xLink->getString(),
+                             getProperty<OUString>(xLink, u"HyperLinkURL"_ustr));
+        auto xSuffix = getRun(xParagraph, 2);
+        CPPUNIT_ASSERT_EQUAL(rSuffix, xSuffix->getString());
+        CPPUNIT_ASSERT_EQUAL(OUString(), getProperty<OUString>(xSuffix, u"HyperLinkURL"_ustr));
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testAutolinkTailBoundaries)
+{
+    setImportFilterName(TestFilter::MD);
+    createSwDoc("autolink-tail-boundaries.md");
+
+    const OUString aUnmatchedOpen = u"https://example.org/a?x=(business"_ustr;
+    auto xUnmatchedOpen = getRun(getParagraph(1), 1);
+    CPPUNIT_ASSERT_EQUAL(aUnmatchedOpen, xUnmatchedOpen->getString());
+    CPPUNIT_ASSERT_EQUAL(aUnmatchedOpen,
+                         getProperty<OUString>(xUnmatchedOpen, u"HyperLinkURL"_ustr));
+
+    const OUString aMatchedParen = u"https://example.org/a?x=(business)"_ustr;
+    auto xExcessClosing = getRun(getParagraph(2), 1);
+    CPPUNIT_ASSERT_EQUAL(aMatchedParen, xExcessClosing->getString());
+    CPPUNIT_ASSERT_EQUAL(aMatchedParen,
+                         getProperty<OUString>(xExcessClosing, u"HyperLinkURL"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"))"_ustr, getRun(getParagraph(2), 2)->getString());
+    CPPUNIT_ASSERT_EQUAL(OUString(),
+                         getProperty<OUString>(getRun(getParagraph(2), 2), u"HyperLinkURL"_ustr));
+
+    const OUString aInteriorUnmatchedClose = u"https://example.org/a)tail"_ustr;
+    auto xInteriorUnmatchedClose = getRun(getParagraph(3), 1);
+    CPPUNIT_ASSERT_EQUAL(aInteriorUnmatchedClose, xInteriorUnmatchedClose->getString());
+    CPPUNIT_ASSERT_EQUAL(aInteriorUnmatchedClose,
+                         getProperty<OUString>(xInteriorUnmatchedClose, u"HyperLinkURL"_ustr));
+
+    const OUString aQuotedURL = u"https://example.org/a?x=1"_ustr;
+    for (int nParagraph : { 4, 5 })
+    {
+        auto xLink = getRun(getParagraph(nParagraph), 1);
+        CPPUNIT_ASSERT_EQUAL(aQuotedURL, xLink->getString());
+        CPPUNIT_ASSERT_EQUAL(aQuotedURL, getProperty<OUString>(xLink, u"HyperLinkURL"_ustr));
+        CPPUNIT_ASSERT_EQUAL(nParagraph == 4 ? u"'"_ustr : u"\""_ustr,
+                             getRun(getParagraph(nParagraph), 2)->getString());
+        CPPUNIT_ASSERT_EQUAL(OUString(), getProperty<OUString>(getRun(getParagraph(nParagraph), 2),
+                                                               u"HyperLinkURL"_ustr));
+    }
+
+    // GFM scans non-whitespace characters through the URL tail, so an
+    // interior double quote remains part of the link.
+    auto xQuotedTail = getRun(getParagraph(6), 1);
+    const OUString aQuotedTail = u"https://example.org/a\"tail"_ustr;
+    CPPUNIT_ASSERT_EQUAL(aQuotedTail, xQuotedTail->getString());
+    CPPUNIT_ASSERT_EQUAL(u"https://example.org/a%22tail"_ustr,
+                         getProperty<OUString>(xQuotedTail, u"HyperLinkURL"_ustr));
+
+    const OUString aHTMLURL = u"https://example.org/path"_ustr;
+    auto xHTML = getRun(getParagraph(7), 1);
+    CPPUNIT_ASSERT_EQUAL(aHTMLURL, xHTML->getString());
+    CPPUNIT_ASSERT_EQUAL(aHTMLURL, getProperty<OUString>(xHTML, u"HyperLinkURL"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"x"_ustr, getRun(getParagraph(7), 2)->getString());
+
+    auto xLessThan = getRun(getParagraph(8), 1);
+    CPPUNIT_ASSERT_EQUAL(aHTMLURL, xLessThan->getString());
+    CPPUNIT_ASSERT_EQUAL(aHTMLURL, getProperty<OUString>(xLessThan, u"HyperLinkURL"_ustr));
+
+    const OUString aBroadTails[] = {
+        u"https://example.org/a>b"_ustr,   u"https://example.org/a|b"_ustr,
+        u"https://example.org/a[b]c"_ustr, u"https://example.org/a{b}c"_ustr,
+        u"https://example.org/a]"_ustr,
+    };
+    const OUString aNormalizedBroadTails[] = {
+        u"https://example.org/a%3Eb"_ustr,     u"https://example.org/a%7Cb"_ustr,
+        u"https://example.org/a%5Bb%5Dc"_ustr, u"https://example.org/a%7Bb%7Dc"_ustr,
+        u"https://example.org/a%5D"_ustr,
+    };
+    int nParagraph = 9;
+    for (size_t i = 0; i < std::size(aBroadTails); ++i)
+    {
+        auto xLink = getRun(getParagraph(nParagraph++), 1);
+        CPPUNIT_ASSERT_EQUAL(aBroadTails[i], xLink->getString());
+        CPPUNIT_ASSERT_EQUAL(aNormalizedBroadTails[i],
+                             getProperty<OUString>(xLink, u"HyperLinkURL"_ustr));
+    }
+
+    // GFM spec's unmatched-parenthesis example uses a www. autolink.
+    auto xGFMExample = getRun(getParagraph(nParagraph), 1);
+    const OUString aGFMExample = u"www.google.com/search?q=Markup+(business"_ustr;
+    const OUString aGFMHref = u"http://" + aGFMExample;
+    CPPUNIT_ASSERT_EQUAL(aGFMExample, xGFMExample->getString());
+    CPPUNIT_ASSERT_EQUAL(aGFMHref, getProperty<OUString>(xGFMExample, u"HyperLinkURL"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testAutolinkPorts)
+{
+    setImportFilterName(TestFilter::MD);
+    createSwDoc("autolink-ports.md");
+
+    const struct
+    {
+        OUString aLinkText;
+        OUString aSuffix;
+    } aCases[] = {
+        { u"https://example.org:8080"_ustr, OUString() },
+        { u"https://example.org:8080/path"_ustr, OUString() },
+        { u"https://example.org:8080?x=1"_ustr, OUString() },
+        { u"https://example.org:8080#part"_ustr, OUString() },
+        { u"https://example.org"_ustr, u":"_ustr },
+        { u"https://example.org"_ustr, u":abc"_ustr },
+        { u"https://example.org"_ustr, u":/path"_ustr },
+    };
+    int nParagraph = 1;
+    for (const auto& rCase : aCases)
+    {
+        // Explicit links independently control Writer's empty-path URL normalization.
+        auto xExplicit = getRun(getParagraph(nParagraph + 7), 1);
+        CPPUNIT_ASSERT_EQUAL(u"control"_ustr, xExplicit->getString());
+        const OUString aURL = getProperty<OUString>(xExplicit, u"HyperLinkURL"_ustr);
+        CPPUNIT_ASSERT(!aURL.isEmpty());
+        auto xParagraph = getParagraph(nParagraph++);
+        const OUString aExpectedText = rCase.aLinkText + rCase.aSuffix;
+        CPPUNIT_ASSERT_EQUAL(aExpectedText, xParagraph->getString());
+        auto xLink = getRun(xParagraph, 1);
+        CPPUNIT_ASSERT_EQUAL(rCase.aLinkText, xLink->getString());
+        CPPUNIT_ASSERT_EQUAL(aURL, getProperty<OUString>(xLink, u"HyperLinkURL"_ustr));
+        if (!rCase.aSuffix.isEmpty())
+        {
+            auto xSuffix = getRun(xParagraph, 2);
+            CPPUNIT_ASSERT_EQUAL(rCase.aSuffix, xSuffix->getString());
+            CPPUNIT_ASSERT_EQUAL(OUString(), getProperty<OUString>(xSuffix, u"HyperLinkURL"_ustr));
+        }
+    }
+
+    // Retain LibreOffice's two-component hostname requirement.
+    auto xLocalhost = getRun(getParagraph(15), 1);
+    CPPUNIT_ASSERT_EQUAL(u"https://localhost:8080/path"_ustr, xLocalhost->getString());
+    CPPUNIT_ASSERT_EQUAL(OUString(), getProperty<OUString>(xLocalhost, u"HyperLinkURL"_ustr));
+
+    auto xEmail = getRun(getParagraph(16), 1);
+    CPPUNIT_ASSERT_EQUAL(u"user@example.org"_ustr, xEmail->getString());
+    CPPUNIT_ASSERT_EQUAL(u"mailto:user@example.org"_ustr,
+                         getProperty<OUString>(xEmail, u"HyperLinkURL"_ustr));
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testHeading)
 {
     setImportFilterName(TestFilter::MD);

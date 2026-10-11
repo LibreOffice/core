@@ -10,5 +10,8 @@
 $(eval $(call gb_UnpackedTarball_UnpackedTarball,md4c))
 $(eval $(call gb_UnpackedTarball_set_tarball,md4c,$(MD4C_TARBALL)))
 
+$(eval $(call gb_UnpackedTarball_add_patches,md4c,\
+    external/md4c/autolink-punctuation.patch \
+))
 
 # vim: set noet sw=4 ts=4:
