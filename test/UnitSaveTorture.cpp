@@ -257,6 +257,7 @@ class UnitBgSaveCrash : public UnitSaveTortureBase
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitDocClose) _phase;
     STATE_ENUM(Case, Background, Foreground) _case;
+    int64_t _bgSaveErrors = -1;
 
 public:
     UnitBgSaveCrash()
@@ -271,6 +272,7 @@ public:
     {
         TST_LOG("Got: [" << message << ']');
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+        _bgSaveErrors = helpers::getMetric("save_errors_bgsave", testname);
 
         TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
 
@@ -332,6 +334,8 @@ public:
                 if (success)
                 {
                     TST_LOG("(non)-background save succeeded on 2nd attempt");
+                    LOK_ASSERT_EQUAL(_bgSaveErrors + 1,
+                                     helpers::getMetric("save_errors_bgsave", testname));
                     passTest("Saved using foreground succeeded");
                 }
                 else
@@ -375,6 +379,7 @@ public:
 class UnitBgSaveDialogClose : public UnitSaveTortureBase
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitSaveStatus) _phase;
+    int64_t _bgSaveErrors = -1;
 
 public:
     UnitBgSaveDialogClose()
@@ -387,6 +392,7 @@ public:
     {
         TST_LOG("Got: [" << message << ']');
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+        _bgSaveErrors = helpers::getMetric("save_errors_bgsave", testname);
 
         // Any foreground save from here on means bgsave was wrongly disabled.
         createStamp("abortonsyncsave");
@@ -418,6 +424,7 @@ public:
         LOK_ASSERT_STATE(_phase, Phase::WaitSaveStatus);
 
         LOK_ASSERT_MESSAGE("Background save must survive a closing dialog", success);
+        LOK_ASSERT_EQUAL(_bgSaveErrors, helpers::getMetric("save_errors_bgsave", testname));
         passTest("Background save survived an in-flight dialog close");
         return true;
     }
@@ -652,6 +659,7 @@ class UnitBgSaveDialogAbort : public UnitSaveTortureBase
                WaitForegroundSave)
     _phase;
     const std::string _dialogStamp;
+    int64_t _bgSaveErrors = -1;
 
 public:
     UnitBgSaveDialogAbort(const std::string& name, const std::string& dialogStamp)
@@ -676,6 +684,7 @@ public:
     {
         TST_LOG("Got: [" << message << ']');
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+        _bgSaveErrors = helpers::getMetric("save_errors_bgsave", testname);
 
         TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
         modifyDocument();
@@ -725,6 +734,8 @@ public:
                 // The server fell back to a foreground save without a new
                 // client request, and that save succeeds.
                 LOK_ASSERT_MESSAGE("The fallback foreground save must succeed", success);
+                LOK_ASSERT_EQUAL(_bgSaveErrors + 1,
+                                 helpers::getMetric("save_errors_bgsave", testname));
                 passTest("Aborted background save fell back to a foreground save");
                 break;
             default:

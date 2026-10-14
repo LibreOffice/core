@@ -53,6 +53,7 @@
 #include <wsd/ClientSession.hpp>
 #include <wsd/ContentType.hpp>
 #if !MOBILEAPP
+#include <wsd/AdminModel.hpp>
 #include <wsd/CollabBroker.hpp>
 #include <wsd/PreviewSession.hpp>
 #endif
@@ -4011,6 +4012,10 @@ void DocumentBroker::handleSaveResponse(const std::shared_ptr<ClientSession>& se
         json->has("background") && json->get("background").toString() == "true";
 
     const bool backgroundSaveFailed = wasBackgroundSave && !upToDate;
+#if !MOBILEAPP
+    if (backgroundSaveFailed)
+        Admin::instance().addSaveError(AdminModel::BgSaveErrorName);
+#endif
 
     // A background save can be aborted while running (for example an
     // interactive dialog appeared in the child).
@@ -4920,6 +4925,10 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
     assert(uploadResult.getResult() != StorageBase::UploadResult::Result::OK &&
            "Expected upload failure");
     assert(_uploadRequest && "Expected to have a valid UploadRequest instance");
+
+#if !MOBILEAPP
+    Admin::instance().addSaveError(AdminModel::saveErrorName(uploadResult.getResult()));
+#endif
 
     cleanUpAfterFailedUpload();
 

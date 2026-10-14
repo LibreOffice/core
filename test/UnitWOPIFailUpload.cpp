@@ -247,7 +247,9 @@ public:
 /// This test simulates an expired token when uploading.
 class UnitWOPIExpiredToken : public WopiTestServer
 {
+    static constexpr auto UnauthorizedUploads = "save_errors_upload{result=\"unauthorized\"}";
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitPutFile, Done) _phase;
+    int64_t _unauthorizedUploads = -1;
 
 public:
     UnitWOPIExpiredToken()
@@ -289,6 +291,7 @@ public:
     {
         TST_LOG("onDocumentLoaded: [" << message << ']');
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+        _unauthorizedUploads = helpers::getMetric(UnauthorizedUploads, testname);
 
         TRANSITION_STATE(_phase, Phase::WaitPutFile);
 
@@ -309,6 +312,8 @@ public:
         LOK_ASSERT_MESSAGE("Expected reason to be 'Data-loss detected'",
                            reason.starts_with("Data-loss detected"));
         LOK_ASSERT_STATE(_phase, Phase::Done);
+        LOK_ASSERT_EQUAL(_unauthorizedUploads + 1,
+                         helpers::getMetric(UnauthorizedUploads, testname));
 
         passTest("Data-loss detected as expected");
         return failed();

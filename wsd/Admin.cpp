@@ -1075,6 +1075,11 @@ void Admin::addLostKitsTerminated(unsigned lostKitsTerminated)
     addCallback([this, lostKitsTerminated]{ _model.addLostKitsTerminated(lostKitsTerminated); });
 }
 
+void Admin::addSaveError(std::string name)
+{
+    addCallback([this, name = std::move(name)] { _model.addSaveError(name); });
+}
+
 void Admin::routeTokenSanityCheck()
 {
     addCallback([this] { _model.routeTokenSanityCheck(); });

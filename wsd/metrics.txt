@@ -178,6 +178,19 @@ SELECTED ERRORS - all integer counts
     error_access_denied - the document's own protection refused the user on load
     error_parse_error - badly formed data provided for us to parse.
 
+SAVE ERRORS - all integer counts since the start of the server
+
+    save_errors_bgsave - background saves that failed. A failed background save is retried as a foreground save, so the user may not see the failure.
+    save_errors_upload{result=<result>} - uploads to storage that failed, one line per result. A retried upload counts once per attempt.
+        result="too_large" - storage refused the file as too large (413)
+        result="unauthorized" - storage refused the request (401, 403, 404)
+        result="doc_changed" - the document changed in storage since it was loaded
+        result="conflict" - storage reported a conflict (409)
+        result="precondition" - storage refused the file and gave the user a reason (428)
+        result="file_plugin_refused" - the file plugin refused the user, so nothing was sent
+        result="failed" - any other failure, including a failed connection
+        result="diskfull" - not reported at present
+
 PER DOCUMENT DETAILS - suffixed by {pid=<pid>} for each document:
     doc_info - define the info of the related document with these data as labels:
         host= - host this document was fetched from

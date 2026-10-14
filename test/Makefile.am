@@ -308,6 +308,7 @@ clienttest_SOURCES = \
 	ClientRequestDispatcherTests.cpp \
 	McpDeckTests.cpp \
 	McpUploadsTests.cpp \
+	SaveErrorsWhiteBoxTests.cpp \
 	XcuScrubWhiteBoxTests.cpp \
 	test.cpp
 

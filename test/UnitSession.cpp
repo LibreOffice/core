@@ -618,7 +618,12 @@ UnitBase::TestResult UnitSession::testGetMetrics()
     std::shared_ptr<TerminatingPoll> socketPoller = std::make_shared<TerminatingPoll>(testname);
     socketPoller->runOnClientThread();
 
-    std::vector<std::string> check_exists = {"document_all_views_all_count_total", "document_all_views_all_count_average", "document_all_views_all_count_min", "document_all_views_all_count_max"};
+    std::vector<std::string> check_exists = { "document_all_views_all_count_total",
+                                              "document_all_views_all_count_average",
+                                              "document_all_views_all_count_min",
+                                              "document_all_views_all_count_max",
+                                              "save_errors_bgsave",
+                                              "save_errors_upload{result=\"failed\"}" };
 
     TST_LOG("Test: " << testname);
     try

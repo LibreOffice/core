@@ -972,6 +972,24 @@ bool sendAndDrain(const std::shared_ptr<http::WebSocketSession>& ws, const std::
     return true;
 }
 
+int64_t getMetric(const std::string& name, const std::string_view testname)
+{
+    std::shared_ptr<http::Session> session = http::Session::create(getTestServerURI());
+    http::Request request("/cool/getMetrics");
+    request.setBasicAuth("admin", "admin");
+    const std::shared_ptr<const http::Response> response = session->syncRequest(request);
+    LOK_ASSERT_EQUAL(http::StatusCode::OK, response->statusCode());
+
+    std::istringstream body(response->getBody());
+    std::string line;
+    while (std::getline(body, line))
+    {
+        if (line.size() > name.size() && line.starts_with(name) && line[name.size()] == ' ')
+            return NumUtil::i64FromString(std::string_view(line).substr(name.size() + 1), -1);
+    }
+    return -1;
+}
+
 bool selectAll(const std::shared_ptr<http::WebSocketSession>& ws, const std::string_view testname,
                std::chrono::milliseconds timeoutPerAttempt, int retry)
 {

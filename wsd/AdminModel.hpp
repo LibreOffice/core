@@ -18,9 +18,11 @@
 
 #include <common/Log.hpp>
 #include <net/WebSocketHandler.hpp>
+#include <wsd/Storage.hpp>
 
 #include <ctime>
 #include <deque>
+#include <map>
 #include <memory>
 #include <regex>
 #include <set>
@@ -423,6 +425,15 @@ public:
 
     void getMetrics(std::ostream& oss) const;
 
+    /// Counts one more failure on the save_errors_<name> line of getMetrics.
+    void addSaveError(const std::string& name);
+    /// The name of the save_errors_* line of a background save that failed.
+    static constexpr const char* BgSaveErrorName = "bgsave";
+    /// The name of the save_errors_* line of an upload that ended with result.
+    static std::string saveErrorName(StorageBase::UploadResult::Result result);
+    /// Writes the save_errors_* lines of getMetrics.
+    void getSaveErrorMetrics(std::ostream& oss) const;
+
     std::set<pid_t> getDocumentPids() const;
     void UpdateMemoryDirty();
     void notifyDocsMemDirtyChanged();
@@ -497,6 +508,10 @@ private:
     uint64_t _lostKitsTerminatedCount = 0;
     uint64_t _killedCount = 0;
     uint64_t _oomKilledCount = 0;
+
+    /// The save_errors_* counts by the rest of the line name, such as bgsave or
+    /// upload{result="conflict"}. Only the failures seen so far have an entry.
+    std::map<std::string, uint64_t> _saveErrors;
 
     std::time_t _lastActivity = 0;
 

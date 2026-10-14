@@ -217,6 +217,8 @@ public:
     void addErrorExitCounters(unsigned segFaultCount, unsigned killedCount,
                               unsigned oomKilledCount);
     void addLostKitsTerminated(unsigned lostKitsTerminated);
+    /// Counts one more failure on the save_errors_<name> line of getMetrics.
+    void addSaveError(std::string name);
 
     void getMetrics(std::ostream& metrics) const;
 

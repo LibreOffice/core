@@ -1258,6 +1258,37 @@ static void PrintKitAggregateMetrics(std::ostream& oss, const char* name, const 
     values.Print(oss, prefix, unit);
 }
 
+void AdminModel::addSaveError(const std::string& name)
+{
+    ASSERT_CORRECT_THREAD_OWNER(_owner);
+
+    ++_saveErrors[name];
+}
+
+std::string AdminModel::saveErrorName(StorageBase::UploadResult::Result result)
+{
+    const std::string name(StorageBase::UploadResult::nameShort(result));
+    return "upload{result=\"" + Util::toLower(name) + "\"}";
+}
+
+void AdminModel::getSaveErrorMetrics(std::ostream& oss) const
+{
+    ASSERT_CORRECT_THREAD_OWNER(_owner);
+
+    // Each failure that can be named in advance has a line, with 0 until it happens.
+    std::map<std::string, uint64_t> lines = _saveErrors;
+    lines.emplace(BgSaveErrorName, 0);
+    for (std::size_t i = 0; i < StorageBase::UploadResult::ResultMax; ++i)
+    {
+        const auto result = static_cast<StorageBase::UploadResult::Result>(i);
+        if (result != StorageBase::UploadResult::Result::OK)
+            lines.emplace(saveErrorName(result), 0);
+    }
+
+    for (const auto& [name, count] : lines)
+        oss << "save_errors_" << name << ' ' << count << '\n';
+}
+
 void AdminModel::getMetrics(std::ostream& oss) const
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
@@ -1331,6 +1362,9 @@ void AdminModel::getMetrics(std::ostream& oss) const
     oss << "error_service_unavailable " << ServiceUnavailableException::count << "\n";
     oss << "error_access_denied " << AccessDeniedException::count << "\n";
     oss << "error_parse_error " << ParseError::count << "\n";
+    oss << '\n';
+
+    getSaveErrorMetrics(oss);
     oss << '\n';
 
     long tick_per_sec = sysconf(_SC_CLK_TCK);

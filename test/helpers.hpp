@@ -423,6 +423,10 @@ bool sendAndDrain(const std::shared_ptr<http::WebSocketSession>& ws, const std::
                   std::chrono::milliseconds timeoutResponse = std::chrono::seconds(10),
                   std::chrono::milliseconds timeoutDrain = std::chrono::milliseconds(300));
 
+/// Returns the value of one line of /cool/getMetrics, labels included in the name, for example
+/// save_errors_upload{result="failed"}. Returns -1 if the line is missing.
+int64_t getMetric(const std::string& name, const std::string_view testname);
+
 /// Select all and wait for the text selection update.
 bool selectAll(const std::shared_ptr<http::WebSocketSession>& ws, const std::string_view testname,
                std::chrono::milliseconds timeoutPerAttempt = std::chrono::seconds(10),
