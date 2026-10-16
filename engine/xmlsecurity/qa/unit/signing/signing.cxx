@@ -24,6 +24,9 @@
 #include <com/sun/star/document/XEmbeddedScripts.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/embed/XTransactedObject.hpp>
+#include <com/sun/star/io/XSeekable.hpp>
+#include <com/sun/star/io/XTruncate.hpp>
+#include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/script/XLibraryContainer.hpp>
 #include <cpo/security/CertificateValidity.hpp>
 #include <cpo/security/DocumentDigitalSignatures.hpp>
@@ -1239,6 +1242,153 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testImplicitScriptSign)
                 "/odfds:document-signatures/dsig:Signature[1]/dsig:SignedInfo/"
                 "dsig:Reference[@URI='META-INF/macrosignatures.xml']",
                 1);
+}
+
+namespace
+{
+/// A self-signed certificate with the same subject as the RSA signing certificate of the
+/// test certificate database, but with a different key.
+constexpr std::string_view constSameSubjectCertificate
+    = "MIIDuTCCAqGgAwIBAgIUSS2pvFrAIr5e4l3YmTNJ5wfJKDswDQYJKoZIhvcNAQELBQAwazELMAkGA1UEBhMCVUsxEDAOBgNV"
+      "BAgMB0VuZ2xhbmQxHTAbBgNVBAoMFFhtbHNlY3VyaXR5IFJTQSBUZXN0MSswKQYDVQQDDCJYbWxzZWN1cml0eSBSU0EgVGVz"
+      "dCBleGFtcGxlIEFsaWNlMCAXDTI2MTAxNDE2NDA1OFoYDzIxMjYwOTIwMTY0MDU4WjBrMQswCQYDVQQGEwJVSzEQMA4GA1UE"
+      "CAwHRW5nbGFuZDEdMBsGA1UECgwUWG1sc2VjdXJpdHkgUlNBIFRlc3QxKzApBgNVBAMMIlhtbHNlY3VyaXR5IFJTQSBUZXN0"
+      "IGV4YW1wbGUgQWxpY2UwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCQVU5NA/m/IHTsPSFFjfdKlYWdDU0KcqtZ"
+      "bmMNLDP49jjuG7XoS0TXAehmekjt6s/KOX6TN18CBfZaYJEIlgsFECl4TX4T6ZxNU5X2HYZFQk6l1U3XMBX34FXpR7mAkMZu"
+      "DrzQg4DtGjw/K97mElozOF3P04QCAQ/0iG1DgVdZthejUdFHzbvSmcf2VnGIasXfe3+BY/c4Qjp8pFqHCkvJY3ueJ6O+ygQM"
+      "h9CCRgwiR5L0ydppYwPFkDihMf4P8mVq88NAZSzlrHArwPXAivY2EdmTXV5COTbn4fkymbW6ebRy73j6H2XbxDfQ/E7+pSj4"
+      "D/vxifIT1fOAWxtheeBzAgMBAAGjUzBRMB0GA1UdDgQWBBRoEVNOU+mOMnOALTUsHk9aXE85rzAfBgNVHSMEGDAWgBRoEVNO"
+      "U+mOMnOALTUsHk9aXE85rzAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQA8PreSQT6bTm1dbu/Bi+aLIUON"
+      "YrkL9JUiowGgFSyzhnSEs8BRVrOTDMkKUFy63+QkWRbHp+z0gJuIUMqG3TjktgYeVQDK0RAs2SLpAFjCjGSXpuAzm2NL995k"
+      "OL4C0QTCByJybkSCDtMRnIGCDhlfa+TKQM/Fsb+tt7jWFamxNHqGkeASmgG1wJR7HDmvcdA5ouR5N5ia2mwT1WN2O3JNiR9s"
+      "ROTfjnwi3ofbxEV6rjgchjrkdMH8Rbzp8CiLlzFyOkFasSpECTBOUxYHSQCL0rJqgJmwAqVyiieshPUyaEHxxWakzU+iTMT0"
+      "YqbzG1crqUTlIMoVOVJm7FBx5PP0";
+
+/// Add a second ds:X509Data element with rCertificate to the signature
+/// and makes rCertificate the only xades:EncapsulatedX509Certificate element.
+uno::Reference<io::XStream> addX509DataCertificate(uno::Reference<embed::XStorage> const& xMetaInf,
+                                                   OUString const& rName,
+                                                   uno::Reference<io::XStream> const& xOldStream,
+                                                   std::string_view const rCertificate)
+{
+    uno::Reference<io::XSeekable>{xOldStream, uno::UNO_QUERY_THROW}->seek(0);
+    uno::Reference<io::XInputStream> const xInput{xOldStream->getInputStream()};
+    OStringBuffer aBuffer;
+    cpo::uno::Sequence<sal_Int8> aData;
+    while (xInput->readBytes(aData, 65536) > 0)
+    {
+        aBuffer.append(reinterpret_cast<const char*>(aData.getConstArray()), aData.getLength());
+    }
+    uno::Reference<lang::XComponent>(xOldStream, uno::UNO_QUERY_THROW)->dispose();
+    OString aXml{aBuffer.makeStringAndClear()};
+
+    static constexpr std::string_view constX509DataEnd{"</X509Data>"};
+    sal_Int32 const nX509DataEnd{aXml.indexOf(constX509DataEnd)};
+    CPPUNIT_ASSERT(nX509DataEnd != -1);
+    aXml = aXml.replaceAt(nX509DataEnd + constX509DataEnd.size(), 0,
+                          rtl::Concat2View(OString::Concat("<X509Data><X509Certificate>") + rCertificate
+                                  + "</X509Certificate></X509Data>"));
+
+    static constexpr std::string_view constValuesEnd{"</xd:CertificateValues>"};
+    sal_Int32 const nValuesStart{aXml.indexOf("<xd:CertificateValues>")};
+    sal_Int32 const nValuesEnd{aXml.indexOf(constValuesEnd)};
+    CPPUNIT_ASSERT(nValuesStart != -1);
+    CPPUNIT_ASSERT(nValuesEnd != -1);
+    aXml = aXml.replaceAt(nValuesStart, nValuesEnd + constValuesEnd.size() - nValuesStart,
+                          rtl::Concat2View(OString::Concat(
+                                      "<xd:CertificateValues><xd:EncapsulatedX509Certificate>")
+                                  + rCertificate
+                                  + "</xd:EncapsulatedX509Certificate></xd:CertificateValues>"));
+
+    uno::Reference<io::XStream> const xStream{xMetaInf->openStreamElement(
+        rName, embed::ElementModes::READWRITE | embed::ElementModes::TRUNCATE)};
+    uno::Reference<io::XOutputStream> const xOutput{xStream->getOutputStream()};
+    xOutput->writeBytes(cpo::uno::Sequence<sal_Int8>{
+        reinterpret_cast<const sal_Int8*>(aXml.getStr()), aXml.getLength()});
+    xOutput->flush();
+    uno::Reference<io::XSeekable>{xStream, uno::UNO_QUERY_THROW}->seek(0);
+    return xStream;
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SigningTest, testODFX509DataEndsWithOtherCertificate)
+{
+    // Both signatures verify with the signing key, but their ds:X509Data ends with a different
+    // certificate of the same subject, so no signer must be shown for either of them.
+    createTempCopy(u"macro.odt");
+    OUString aFileURL = maTempFile.GetURL();
+    uno::Reference<embed::XStorage> xWriteableZipStor{
+        comphelper::OStorageHelper::GetStorageOfFormatFromURL(ZIP_STORAGE_FORMAT_STRING, aFileURL,
+                                                              embed::ElementModes::READWRITE)};
+    uno::Reference<embed::XStorage> xMetaInf{
+        xWriteableZipStor->openStorageElement(u"META-INF"_ustr, embed::ElementModes::READWRITE)};
+    uno::Reference<io::XStream> xStream{xMetaInf->openStreamElement(
+        u"documentsignatures.xml"_ustr, embed::ElementModes::READWRITE)};
+    uno::Reference<io::XStream> xScriptingStream{
+        xMetaInf->openStreamElement(u"macrosignatures.xml"_ustr, embed::ElementModes::READWRITE)};
+    uno::Reference<embed::XStorage> xZipStor{
+        comphelper::OStorageHelper::GetStorageOfFormatFromURL(ZIP_STORAGE_FORMAT_STRING, aFileURL,
+                                                              embed::ElementModes::READ)};
+    DocumentSignatureManager aScriptManager{m_xContext, DocumentSignatureMode::Macros};
+    CPPUNIT_ASSERT(aScriptManager.init());
+    aScriptManager.setStore(xZipStor);
+    aScriptManager.getSignatureHelper().SetStorage(xZipStor, u"1.2");
+    aScriptManager.setSignatureStream(xScriptingStream);
+    uno::Reference<security::XCertificate> xCertificate{
+        getCertificate(aScriptManager, svl::crypto::SignatureMethodAlgorithm::RSA)};
+    if (!xCertificate.is())
+        return;
+
+    OUString aDescription;
+    sal_Int32 nSecurityId;
+    bool bAdESCompliant = true;
+    svl::crypto::SigningContext aSigningContext;
+    aSigningContext.m_xCertificate = xCertificate;
+    aScriptManager.add(aSigningContext, mxSecurityContext, aDescription, nSecurityId,
+                       bAdESCompliant);
+    aScriptManager.read(/*bUseTempStream=*/true, /*bCacheLastSignature=*/false);
+    aScriptManager.write(bAdESCompliant);
+    // The document signature that follows covers this change of the macro signature.
+    xScriptingStream = addX509DataCertificate(xMetaInf, u"macrosignatures.xml"_ustr,
+                                              xScriptingStream, constSameSubjectCertificate);
+
+    DocumentSignatureManager aManager{m_xContext, DocumentSignatureMode::Content};
+    CPPUNIT_ASSERT(aManager.init());
+    aManager.setStore(xZipStor);
+    aManager.setSignatureStream(xStream);
+    aManager.getSignatureHelper().SetStorage(xZipStor, u"1.2", xScriptingStream);
+    aManager.setScriptingSignatureStream(xScriptingStream);
+    aManager.add(aSigningContext, mxSecurityContext, aDescription, nSecurityId, bAdESCompliant);
+    aManager.read(/*bUseTempStream=*/true, /*bCacheLastSignature=*/false);
+    aManager.write(bAdESCompliant);
+    // No ds:Reference covers ds:KeyInfo, so the document signature still verifies after this.
+    xStream = addX509DataCertificate(xMetaInf, u"documentsignatures.xml"_ustr, xStream,
+                                     constSameSubjectCertificate);
+    uno::Reference<lang::XComponent>{xStream, uno::UNO_QUERY_THROW}->dispose();
+    uno::Reference<lang::XComponent>{xScriptingStream, uno::UNO_QUERY_THROW}->dispose();
+    uno::Reference<embed::XTransactedObject>{xMetaInf, uno::UNO_QUERY_THROW}->commit();
+    uno::Reference<embed::XTransactedObject>{xWriteableZipStor, uno::UNO_QUERY_THROW}->commit();
+    uno::Reference<lang::XComponent>{xWriteableZipStor, uno::UNO_QUERY_THROW}->dispose();
+    uno::Reference<lang::XComponent>{xZipStor, uno::UNO_QUERY_THROW}->dispose();
+
+    loadFromURL(aFileURL);
+    SfxBaseModel* pBaseModel = dynamic_cast<SfxBaseModel*>(mxComponent.get());
+    CPPUNIT_ASSERT(pBaseModel);
+    SfxObjectShell* pObjectShell = pBaseModel->GetObjectShell();
+    CPPUNIT_ASSERT(pObjectShell);
+    for (bool const bScripting : { false, true })
+    {
+        SignatureState const eState = bScripting ? pObjectShell->GetScriptingSignatureState()
+                                                 : pObjectShell->GetDocumentSignatureState();
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(OString::number(o3tl::to_underlying(eState)).getStr(),
+                                     SignatureState::NOTVALIDATED, eState);
+        cpo::uno::Sequence<security::DocumentSignatureInformation> const aInfos(
+            pObjectShell->GetDocumentSignatureInformation(bScripting));
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aInfos.getLength());
+        CPPUNIT_ASSERT(aInfos[0].SignatureIsValid);
+        CPPUNIT_ASSERT_EQUAL(security::CertificateValidity::INVALID, aInfos[0].CertificateStatus);
+        CPPUNIT_ASSERT(!aInfos[0].Signer.is());
+    }
 }
 
 CPPUNIT_TEST_FIXTURE(SigningTest, testCool15956)
