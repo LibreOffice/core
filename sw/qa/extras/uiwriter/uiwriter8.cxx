@@ -46,6 +46,7 @@
 #include <redline.hxx>
 #include <itabenum.hxx>
 #include <officecfg/Office/Common.hxx>
+#include <unotest/mockhttpserver.hxx>
 
 namespace
 {
