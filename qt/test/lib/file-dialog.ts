@@ -31,6 +31,16 @@ export function copyFixture(fixture: string): string {
 	return copy;
 }
 
+const QT_FILE_NAME_EDIT_SEL = '~QApplication.QFileDialog.fileNameEdit';
+const QT_ACCEPT_BUTTON_SEL = '~QApplication.QFileDialog.buttonBox.QPushButton';
+
+export async function waitForSaveDialogName(
+	native: WebdriverIO.Browser,
+): Promise<string> {
+	const edit = await waitForNative(native, QT_FILE_NAME_EDIT_SEL, 10000);
+	return edit.getText();
+}
+
 /**
  * On Qt the selectors target QFileDialog's accessibility IDs, the same
  * dialog in open and save mode.  On macOS they target NSOpenPanel by
@@ -42,8 +52,8 @@ export function copyFixture(fixture: string): string {
  */
 const FILE_DIALOG_SELECTORS: { [platform: string]: { file: string; open: string } } = {
 	qt: {
-		file: '~QApplication.QFileDialog.fileNameEdit',
-		open: '~QApplication.QFileDialog.buttonBox.QPushButton',
+		file: QT_FILE_NAME_EDIT_SEL,
+		open: QT_ACCEPT_BUTTON_SEL,
 	},
 	macos: {
 		file: '//*[@accessibility-id="open-panel"]',

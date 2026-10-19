@@ -40,6 +40,10 @@ interface Window {
 declare const app: {
 	map: {
 		_docLoaded: boolean;
+		// The document URL the page is bound to; a Save As rebinds it.
+		options: { doc: string };
+		// The loaded filter's default extension, from .uno:DocumentFormat.
+		documentFormat?: string;
 		getDocType(): string;
 		on(
 			event: string,
@@ -77,7 +81,7 @@ declare const app: {
 			};
 		};
 		backstageView?: {
-			show(): void;
+			show(tab?: 'home' | 'new' | 'saveas'): void;
 			hide(): void;
 			toggle(): void;
 		};

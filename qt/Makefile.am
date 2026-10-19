@@ -249,7 +249,8 @@ EXTRA_DIST += \
 	$(TEST_DIR)/specs/open-file.spec.ts \
 	$(TEST_DIR)/specs/slide-copy-paste.spec.ts \
 	$(TEST_DIR)/specs/popout-dialog.spec.ts \
-	$(TEST_DIR)/specs/account-provider-files.spec.ts
+	$(TEST_DIR)/specs/account-provider-files.spec.ts \
+	$(TEST_DIR)/specs/save-as-format-chooser.spec.ts
 
 ### --- WebdriverIO test integration end ---
 
