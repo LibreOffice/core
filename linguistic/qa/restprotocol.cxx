@@ -48,14 +48,8 @@ test::MockHttpServer::Response dudenHandler(const test::MockHttpServer::Request&
 }
 }
 
-static test::MockHttpServer aMockServer(2022, dudenHandler);
-
 class TestRestProtocol : public test::BootstrapFixtureBase
 {
-public:
-    virtual void setUp() override;
-    virtual void tearDown() override;
-
 private:
     CPPUNIT_TEST_SUITE(TestRestProtocol);
     CPPUNIT_TEST(testProofreading);
@@ -66,6 +60,9 @@ private:
 
 void TestRestProtocol::testProofreading()
 {
+    test::MockHttpServer aMockServer(2022, dudenHandler);
+    CPPUNIT_ASSERT(aMockServer.start());
+
     css::lang::Locale aLocale(u"en"_ustr, u"US"_ustr, u""_ustr);
     using LanguageToolCfg = officecfg::Office::Linguistic::GrammarChecking::LanguageTool;
     auto batch(comphelper::ConfigurationChanges::create());
@@ -89,20 +86,6 @@ void TestRestProtocol::testProofreading()
         = xProofreader->doProofreading(u"id"_ustr, u"ths is a tst"_ustr, aLocale, 0, 0, {});
 
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aResult.aErrors.getLength());
-}
-
-void TestRestProtocol::setUp()
-{
-    test::BootstrapFixtureBase::setUp();
-
-    CPPUNIT_ASSERT(aMockServer.start());
-}
-
-void TestRestProtocol::tearDown()
-{
-    aMockServer.stop();
-
-    test::BootstrapFixtureBase::tearDown();
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TestRestProtocol);
