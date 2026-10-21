@@ -613,6 +613,12 @@
 #define STR_DATAPROVIDER_NODATABASERANGE        NC_("STR_DATAPROVIDER_NODATABASERANGE", "A Database Range is missing.")
 #define STR_SHEET_VIEW_DEFAULT_VIEW_NAME        NC_("STR_SHEET_VIEW_DEFAULT_VIEW_NAME", "Default View")
 #define STR_SHEET_VIEW_TEMPORARY_NAME_TEMPLATE  NC_("STR_SHEET_VIEW_TEMPORARY_NAME_TEMPLATE", "Temporary View %1")
+#define STR_GROUPBY_TOTAL                       NC_("STR_GROUPBY_TOTAL", "Total")
+#define STR_GROUPBY_GRAND_TOTAL                 NC_("STR_GROUPBY_GRAND_TOTAL", "Grand Total")
+// %1 is the number of the column
+#define STR_GROUPBY_ROW_FIELD                   NC_("STR_GROUPBY_ROW_FIELD", "Row Field %1")
+// %1 is the number of the column
+#define STR_GROUPBY_VALUE                       NC_("STR_GROUPBY_VALUE", "Value %1")
 
 #define STR_WARN_ONLYACTIVESHEET_TITLE          NC_("STR_WARN_ONLYACTIVESHEET_TITLE", "Warning")
 #define STR_WARN_ONLYACTIVESHEET_TEXT           NC_("STR_WARN_ONLYACTIVESHEET_TEXT", "Only the active sheet was saved.")
