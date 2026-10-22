@@ -63,6 +63,7 @@
 #include <docsh.hxx>
 #include <global.hxx>
 #include <patattr.hxx>
+#include <postit.hxx>
 #include <printfun.hxx>
 #include <refundo.hxx>
 #include <scmod.hxx>
@@ -2111,6 +2112,27 @@ bool ScViewFunc::SearchAndReplace( const SvxSearchItem* pSearchItem,
                     std::make_unique<ScUndoReplace>( *GetViewData().GetDocShell(), *pUndoMark,
                                         nCol, nRow, nTab,
                                         aUndoStr, std::move(pUndoDoc), pSearchItem ) );
+            }
+
+            if (pSearchItem->GetCellType() == SvxSearchCellType::NOTE)
+            {
+                // A replacement changes the text of the comments it matched, and the views learn
+                // the new text. Replace All lists at most 1000 matched ranges.
+                if (nCommand == SvxSearchCmd::REPLACE)
+                {
+                    const ScAddress aPos(nCol, nRow, nTab);
+                    if (const ScPostIt* pNote = rDoc.GetNote(aPos))
+                        ScDocShell::KitCommentNotify(KitCommentNotificationType::Modify, rDoc,
+                                                     aPos, pNote);
+                }
+                else if (nCommand == SvxSearchCmd::REPLACE_ALL)
+                {
+                    std::vector<sc::NoteEntry> aNotes;
+                    rDoc.GetNotesInRange(aMatchedRanges, aNotes);
+                    for (const sc::NoteEntry& rNote : aNotes)
+                        ScDocShell::KitCommentNotify(KitCommentNotificationType::Modify, rDoc,
+                                                     rNote.maPos, rNote.mpNote);
+                }
             }
 
             if (nCommand == SvxSearchCmd::FIND_ALL || nCommand == SvxSearchCmd::REPLACE_ALL)

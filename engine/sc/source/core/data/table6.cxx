@@ -109,8 +109,12 @@ bool ScTable::SearchCell(const SvxSearchItem& rSearchItem, SCCOL nCol, sc::Colum
             break;
         case SvxSearchCellType::NOTE:
         {
+            // The text of a threaded note is the text of its root entry.
             if (pNote)
-                aString = pNote->GetText();
+            {
+                const ScThreadedCommentData* pThreaded = pNote->GetThreadedCommentData();
+                aString = pThreaded ? pThreaded->maRoot.maText : pNote->GetText();
+            }
             break;
         }
         default:

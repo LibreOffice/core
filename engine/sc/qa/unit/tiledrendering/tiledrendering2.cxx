@@ -60,6 +60,7 @@
 #include <editeng/editeng.hxx>
 #include <editeng/eeitem.hxx>
 #include <svl/itemset.hxx>
+#include <svl/srchitem.hxx>
 #include <svx/svdpage.hxx>
 #include <editeng/outliner.hxx>
 #include <basegfx/polygon/b2dpolypolygon.hxx>
@@ -176,6 +177,144 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCursorJumpOnFailedSearch)
 
     // Without the fix, the cursor jumps even when no match is found
     CPPUNIT_ASSERT_EQUAL(aInitialCursor, aFinalCursor);
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testReplaceAllInCommentsNotifiesViews)
+{
+    // Replace All with comments as the search scope changes the note text, and the view learns
+    // about the new text through the comment callback.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocument* pDoc = pModelObj->GetDocument();
+    ScTestViewCallback aView;
+
+    ScTabViewShell* pTabViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pTabViewShell);
+    pTabViewShell->SetCursor(1, 1);
+    dispatchCommand(mxComponent, u".uno:InsertAnnotation"_ustr,
+                    comphelper::InitPropertySequence(
+                        { { u"Text"_ustr, cpo::uno::Any(u"hello world"_ustr) } }));
+    CPPUNIT_ASSERT_EQUAL(std::string("Add"),
+                         aView.m_aCommentCallbackResult.get<std::string>("action"));
+    const std::string aCommentId = aView.m_aCommentCallbackResult.get<std::string>("id");
+
+    // A threaded comment carries its root text separately from the caption; the callback and
+    // the file export read that copy, so it has to follow the replacement as well.
+    ScPostIt* pNote = pDoc->GetNote(ScAddress(1, 1, 0));
+    CPPUNIT_ASSERT(pNote);
+    auto pThreaded = std::make_unique<ScThreadedCommentData>();
+    pThreaded->maRoot.maText = u"hello world"_ustr;
+    pNote->SetThreadedCommentData(std::move(pThreaded));
+
+    // Replace All covers the whole sheet, so the cursor cell does not matter.
+    pTabViewShell->SetCursor(5, 5);
+    dispatchCommand(
+        mxComponent, u".uno:ExecuteSearch"_ustr,
+        comphelper::InitPropertySequence(
+            { { u"SearchItem.SearchString"_ustr, cpo::uno::Any(u"hello"_ustr) },
+              { u"SearchItem.ReplaceString"_ustr, cpo::uno::Any(u"hi"_ustr) },
+              { u"SearchItem.Command"_ustr,
+                cpo::uno::Any(static_cast<sal_Int32>(SvxSearchCmd::REPLACE_ALL)) },
+              { u"SearchItem.CellType"_ustr,
+                cpo::uno::Any(static_cast<sal_Int32>(SvxSearchCellType::NOTE)) } }));
+
+    CPPUNIT_ASSERT_EQUAL(u"hi world"_ustr, pNote->GetText());
+    CPPUNIT_ASSERT_EQUAL(u"hi world"_ustr, pNote->GetThreadedCommentData()->maRoot.maText);
+    CPPUNIT_ASSERT_EQUAL(std::string("Modify"),
+                         aView.m_aCommentCallbackResult.get<std::string>("action"));
+    CPPUNIT_ASSERT_EQUAL(aCommentId, aView.m_aCommentCallbackResult.get<std::string>("id"));
+    CPPUNIT_ASSERT_EQUAL(std::string("hi world"),
+                         aView.m_aCommentCallbackResult.get<std::string>("text"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testReplaceAllInThreadedCommentChangesRootOnly)
+{
+    // Replace All in a threaded comment changes the text of the root entry, which is the text the
+    // view shows, and leaves the replies alone. The caption here holds the whole thread as one
+    // text, as an XLSX import gives it, and a match in the reply part of it is not replaced.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocument* pDoc = pModelObj->GetDocument();
+
+    ScTabViewShell* pTabViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pTabViewShell);
+    pTabViewShell->SetCursor(1, 1);
+    dispatchCommand(mxComponent, u".uno:InsertAnnotation"_ustr,
+                    comphelper::InitPropertySequence(
+                        { { u"Text"_ustr,
+                            cpo::uno::Any(u"[Threaded comment]\n\nComment:\n    hello world\n"
+                                          "Reply:\n    hello again"_ustr) } }));
+
+    ScPostIt* pNote = pDoc->GetNote(ScAddress(1, 1, 0));
+    CPPUNIT_ASSERT(pNote);
+    auto pThreaded = std::make_unique<ScThreadedCommentData>();
+    pThreaded->maRoot.maText = u"hello world"_ustr;
+    ScThreadedCommentEntry aReply;
+    aReply.maText = u"hello again"_ustr;
+    pThreaded->maReplies.push_back(aReply);
+    pNote->SetThreadedCommentData(std::move(pThreaded));
+
+    pTabViewShell->SetCursor(5, 5);
+    dispatchCommand(
+        mxComponent, u".uno:ExecuteSearch"_ustr,
+        comphelper::InitPropertySequence(
+            { { u"SearchItem.SearchString"_ustr, cpo::uno::Any(u"hello"_ustr) },
+              { u"SearchItem.ReplaceString"_ustr, cpo::uno::Any(u"hi"_ustr) },
+              { u"SearchItem.Command"_ustr,
+                cpo::uno::Any(static_cast<sal_Int32>(SvxSearchCmd::REPLACE_ALL)) },
+              { u"SearchItem.CellType"_ustr,
+                cpo::uno::Any(static_cast<sal_Int32>(SvxSearchCellType::NOTE)) } }));
+
+    const ScThreadedCommentData* pData = pNote->GetThreadedCommentData();
+    CPPUNIT_ASSERT(pData);
+    CPPUNIT_ASSERT_EQUAL(u"hi world"_ustr, pData->maRoot.maText);
+    CPPUNIT_ASSERT_EQUAL(u"hi world"_ustr, pNote->GetText());
+    CPPUNIT_ASSERT_EQUAL(size_t(1), pData->maReplies.size());
+    CPPUNIT_ASSERT_EQUAL(u"hello again"_ustr, pData->maReplies[0].maText);
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testReplaceInCommentAndUndoNotifyViews)
+{
+    // Replace with comments as the search scope changes the text of the comment at the cursor,
+    // and Undo gives the old text back. The view learns each text through the comment callback.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocument* pDoc = pModelObj->GetDocument();
+    ScTestViewCallback aView;
+
+    ScTabViewShell* pTabViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pTabViewShell);
+    pTabViewShell->SetCursor(1, 1);
+    dispatchCommand(mxComponent, u".uno:InsertAnnotation"_ustr,
+                    comphelper::InitPropertySequence(
+                        { { u"Text"_ustr, cpo::uno::Any(u"hello world"_ustr) } }));
+    const std::string aCommentId = aView.m_aCommentCallbackResult.get<std::string>("id");
+
+    // Replace starts the search at the cursor cell, so it changes the comment there.
+    dispatchCommand(
+        mxComponent, u".uno:ExecuteSearch"_ustr,
+        comphelper::InitPropertySequence(
+            { { u"SearchItem.SearchString"_ustr, cpo::uno::Any(u"hello"_ustr) },
+              { u"SearchItem.ReplaceString"_ustr, cpo::uno::Any(u"hi"_ustr) },
+              { u"SearchItem.Command"_ustr,
+                cpo::uno::Any(static_cast<sal_Int32>(SvxSearchCmd::REPLACE)) },
+              { u"SearchItem.CellType"_ustr,
+                cpo::uno::Any(static_cast<sal_Int32>(SvxSearchCellType::NOTE)) } }));
+
+    ScPostIt* pNote = pDoc->GetNote(ScAddress(1, 1, 0));
+    CPPUNIT_ASSERT(pNote);
+    CPPUNIT_ASSERT_EQUAL(u"hi world"_ustr, pNote->GetText());
+    CPPUNIT_ASSERT_EQUAL(std::string("Modify"),
+                         aView.m_aCommentCallbackResult.get<std::string>("action"));
+    CPPUNIT_ASSERT_EQUAL(aCommentId, aView.m_aCommentCallbackResult.get<std::string>("id"));
+    CPPUNIT_ASSERT_EQUAL(std::string("hi world"),
+                         aView.m_aCommentCallbackResult.get<std::string>("text"));
+
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+
+    CPPUNIT_ASSERT_EQUAL(u"hello world"_ustr, pNote->GetText());
+    CPPUNIT_ASSERT_EQUAL(std::string("Modify"),
+                         aView.m_aCommentCallbackResult.get<std::string>("action"));
+    CPPUNIT_ASSERT_EQUAL(aCommentId, aView.m_aCommentCallbackResult.get<std::string>("id"));
+    CPPUNIT_ASSERT_EQUAL(std::string("hello world"),
+                         aView.m_aCommentCallbackResult.get<std::string>("text"));
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testLocaleFormulaSeparator)

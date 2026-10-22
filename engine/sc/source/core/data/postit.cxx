@@ -578,6 +578,9 @@ void ScPostIt::SetText( const ScAddress& rPos, const OUString& rText )
     CreateCaptionFromInitData( rPos );
     if( maNoteData.mxCaption )
         maNoteData.mxCaption->SetText( rText );
+    // The text of a threaded note is the text of its root entry.
+    if (mpThreadedCommentData)
+        mpThreadedCommentData->maRoot.maText = rText;
 }
 
 SdrCaptionObj* ScPostIt::GetOrCreateCaption( const ScAddress& rPos ) const

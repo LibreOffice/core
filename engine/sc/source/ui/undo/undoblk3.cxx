@@ -1030,7 +1030,11 @@ void ScUndoReplace::Undo()
         ScPostIt* pNote = rDoc.GetNote(aCursorPos);
         OSL_ENSURE( pNote, "ScUndoReplace::Undo - cell does not contain a note" );
         if (pNote)
+        {
             pNote->SetText( aCursorPos, aUndoStr );
+            ScDocShell::KitCommentNotify(KitCommentNotificationType::Modify, rDoc, aCursorPos,
+                                         pNote);
+        }
         if (pViewShell)
             pViewShell->MoveCursorAbs( aCursorPos.Col(), aCursorPos.Row(),
                                        SC_FOLLOW_JUMP, false, false );
