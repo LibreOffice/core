@@ -3182,6 +3182,9 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testJumpHorizontallyInvalidation)
     ScViewData* pViewData = ScDocShell::GetViewData();
     CPPUNIT_ASSERT(pViewData);
 
+    // Set the view to 100% zoom, as a client does when it opens the document.
+    pModelObj->setClientZoom(256, 256, 3840, 3840);
+
     int nView1 = KitHelper::getCurrentView();
     ScTestViewCallback aView1;
     CPPUNIT_ASSERT(!hasEditView(*pViewData));
@@ -3189,15 +3192,13 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testJumpHorizontallyInvalidation)
     KitHelper::setView(nView1);
     aView1.m_bInvalidateTiles = false;
     aView1.m_aInvalidations.clear();
-    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::PAGEDOWN | KEY_MOD2);
-    pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::PAGEDOWN | KEY_MOD2);
-    Scheduler::ProcessEventsToIdle();
+    // Move one screen to the right.
     pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::PAGEDOWN | KEY_MOD2);
     pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::PAGEDOWN | KEY_MOD2);
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(aView1.m_bInvalidateTiles);
     CPPUNIT_ASSERT_EQUAL(size_t(1), aView1.m_aInvalidations.size());
-    CPPUNIT_ASSERT_EQUAL(tools::Rectangle(26775, 0, 39525, 13005), aView1.m_aInvalidations[0]);
+    CPPUNIT_ASSERT_EQUAL(tools::Rectangle(26775, 0, 40800, 13005), aView1.m_aInvalidations[0]);
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testChartInsertPosNoBorderOffset)

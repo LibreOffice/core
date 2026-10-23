@@ -322,6 +322,11 @@ public:
 
     void            DoResize( const Point& rOffset, const Size& rSize, bool bInner = false );
     void            RepeatResize( bool bUpdateFix = true );
+    /** Gives the active grid window the pixel size of the whole document at the zoom of the
+        view, the area a tile can be painted in. The second form takes the document size in
+        twips that was computed already. */
+    void            SizeKitGridWindowToDocument();
+    void            SizeKitGridWindowToDocument(const Size& rDocSize);
     void            UpdateFixPos();
     Point           GetGridOffset() const;
 

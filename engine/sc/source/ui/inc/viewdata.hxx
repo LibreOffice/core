@@ -450,6 +450,11 @@ public:
     ScPositionHelper* GetKitWidthHelper(SCTAB nTabIndex);
     ScPositionHelper* GetKitHeightHelper(SCTAB nTabIndex);
 
+    /** The size in twips of the tiled rendering area of the current sheet, at least 10 by 10,
+        with the column and row the area ends at. */
+    Size GetKitDocumentSize(SCCOL& rnTiledRenderingAreaEndCol,
+                            SCROW& rnTiledRenderingAreaEndRow);
+
     ScSplitMode     GetHSplitMode() const                   { return pThisTab->eHSplitMode; }
     ScSplitMode     GetVSplitMode() const                   { return pThisTab->eVSplitMode; }
     tools::Long            GetHSplitPos() const                    { return pThisTab->nHSplitPos; }

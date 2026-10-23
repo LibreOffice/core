@@ -448,15 +448,7 @@ void ScTabView::SetCursor( SCCOL nPosX, SCROW nPosY, bool bNew )
         return;
 
     if (pModelObj)
-    {
-        ScGridWindow* pGridWindow = aViewData.GetActiveWin();
-        if (pGridWindow)
-        {
-            Size aNewSizePx(aNewSize.Width() * aViewData.GetPPTX(), aNewSize.Height() * aViewData.GetPPTY());
-            if (aNewSizePx != pGridWindow->GetOutputSizePixel())
-                pGridWindow->SetOutputSizePixel(aNewSizePx);
-        }
-    }
+        SizeKitGridWindowToDocument(aNewSize);
 
     if (aOldSize == aNewSize)
         return;

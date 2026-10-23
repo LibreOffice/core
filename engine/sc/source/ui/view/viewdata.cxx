@@ -2479,6 +2479,47 @@ ScPositionHelper* ScViewData::GetKitWidthHelper(SCTAB nTabIndex)
     return &(maTabData[nTabIndex]->aWidthHelper);
 }
 
+Size ScViewData::GetKitDocumentSize(SCCOL& rnTiledRenderingAreaEndCol,
+                                    SCROW& rnTiledRenderingAreaEndRow)
+{
+    Size aSize(10, 10); // minimum size
+
+    SCTAB nTab = CurrentTabForData();
+    rnTiledRenderingAreaEndCol = 0;
+    rnTiledRenderingAreaEndRow = 0;
+    const ScDocument& rDoc = GetDocument();
+
+    rDoc.GetTiledRenderingArea(nTab, rnTiledRenderingAreaEndCol, rnTiledRenderingAreaEndRow);
+
+    const ScDocument* pThisDoc = &rDoc;
+    const double fPPTX = GetPPTX();
+    const double fPPTY = GetPPTY();
+
+    auto GetColWidthPx = [pThisDoc, fPPTX, nTab](SCCOL nCol) {
+        const sal_uInt16 nSize = pThisDoc->GetColWidth(nCol, nTab);
+        return ToPixel(nSize, fPPTX);
+    };
+
+    tools::Long nDocWidthPixel
+        = GetKitWidthHelper().computePosition(rnTiledRenderingAreaEndCol, GetColWidthPx);
+    tools::Long nDocHeightPixel = pThisDoc->GetScaledRowHeight(0, rnTiledRenderingAreaEndRow, nTab, fPPTY);
+
+    if (nDocWidthPixel > 0 && nDocHeightPixel > 0)
+    {
+        // convert to twips
+        aSize.setWidth(nDocWidthPixel / fPPTX);
+        aSize.setHeight(nDocHeightPixel / fPPTY);
+    }
+    else
+    {
+        // convert to twips
+        aSize.setWidth(rDoc.GetColWidth(0, rnTiledRenderingAreaEndCol, nTab));
+        aSize.setHeight(rDoc.GetRowHeight(0, rnTiledRenderingAreaEndRow, nTab));
+    }
+
+    return aSize;
+}
+
 ScPositionHelper* ScViewData::GetKitHeightHelper(SCTAB nTabIndex)
 {
     if (!ValidTab(nTabIndex) || (nTabIndex >= static_cast<SCTAB>(maTabData.size())) ||

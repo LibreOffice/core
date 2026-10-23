@@ -737,6 +737,12 @@ void ScTabView::DoResize( const Point& rOffset, const Size& rSize, bool bInner )
 
     UpdateVarZoom();    //  update variable zoom types (after resizing GridWindows)
 
+    // In the kit the active grid window spans the whole document at the zoom of the view: tiles
+    // are painted in it, and a cell edit lays its text out within it. It takes that size once
+    // the frame layout above is complete.
+    if (comphelper::COKit::isActive())
+        SizeKitGridWindowToDocument();
+
     if (aViewData.GetViewShell()->HasAccessibilityObjects())
         aViewData.GetViewShell()->BroadcastAccessibility(SfxHint(SfxHintId::ScAccWindowResized));
 }
@@ -781,6 +787,26 @@ void ScTabView::UpdateFixPos()
             bResize = true;
     if (bResize)
         RepeatResize(false);
+}
+
+void ScTabView::SizeKitGridWindowToDocument()
+{
+    SCCOL nTiledRenderingAreaEndCol = 0;
+    SCROW nTiledRenderingAreaEndRow = 0;
+    SizeKitGridWindowToDocument(
+        aViewData.GetKitDocumentSize(nTiledRenderingAreaEndCol, nTiledRenderingAreaEndRow));
+}
+
+void ScTabView::SizeKitGridWindowToDocument(const Size& rDocSize)
+{
+    ScGridWindow* pGridWindow = aViewData.GetActiveWin();
+    if (!pGridWindow)
+        return;
+
+    const Size aDocSizePx(rDocSize.Width() * aViewData.GetPPTX(),
+                          rDocSize.Height() * aViewData.GetPPTY());
+    if (aDocSizePx != pGridWindow->GetOutputSizePixel())
+        pGridWindow->SetOutputSizePixel(aDocSizePx);
 }
 
 void ScTabView::RepeatResize( bool bUpdateFix )
@@ -2858,15 +2884,7 @@ void lcl_ExtendTiledDimension(bool bColumn, const SCCOLROW nEnd, const SCCOLROW 
         return;
 
     if (pModelObj)
-    {
-        ScGridWindow* pGridWindow = rViewData.GetActiveWin();
-        if (pGridWindow)
-        {
-            Size aNewSizePx(aNewSize.Width() * rViewData.GetPPTX(), aNewSize.Height() * rViewData.GetPPTY());
-            if (aNewSizePx != pGridWindow->GetOutputSizePixel())
-                pGridWindow->SetOutputSizePixel(aNewSizePx);
-        }
-    }
+        rTabView.SizeKitGridWindowToDocument(aNewSize);
 
     if (aOldSize == aNewSize)
         return;

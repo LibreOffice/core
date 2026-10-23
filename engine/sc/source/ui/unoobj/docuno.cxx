@@ -658,7 +658,9 @@ void ScModelObj::paintTile( VirtualDevice& rDevice,
         SCCOL nTiledRenderingAreaEndCol = 0;
         SCROW nTiledRenderingAreaEndRow = 0;
         Size aDocSize = getDocumentSize(nTiledRenderingAreaEndCol, nTiledRenderingAreaEndRow);
-        lcl_fitGridWindowToDocument(*pViewData, aDocSize);
+
+        if (ScTabView* pTabView = pViewData->GetView())
+            pTabView->SizeKitGridWindowToDocument(aDocSize);
 
         pGridWindow->PaintTile( rDevice, nOutputWidth, nOutputHeight,
                                 nTilePosX, nTilePosY, nTileWidth, nTileHeight,
@@ -859,45 +861,11 @@ Size ScModelObj::getDocumentSize()
 
 Size ScModelObj::getDocumentSize(SCCOL& rnTiledRenderingAreaEndCol, SCROW& rnTiledRenderingAreaEndRow)
 {
-    Size aSize(10, 10); // minimum size
-
     ScViewData* pViewData = ScDocShell::GetViewData();
     if (!pViewData || !pDocShell)
-        return aSize;
+        return Size(10, 10); // minimum size
 
-    SCTAB nTab = pViewData->CurrentTabForData();
-    rnTiledRenderingAreaEndCol = 0;
-    rnTiledRenderingAreaEndRow = 0;
-    const ScDocument& rDoc = pDocShell->GetDocument();
-
-    rDoc.GetTiledRenderingArea(nTab, rnTiledRenderingAreaEndCol, rnTiledRenderingAreaEndRow);
-
-    const ScDocument* pThisDoc = &rDoc;
-    const double fPPTX = pViewData->GetPPTX();
-    const double fPPTY = pViewData->GetPPTY();
-
-    auto GetColWidthPx = [pThisDoc, fPPTX, nTab](SCCOL nCol) {
-        const sal_uInt16 nSize = pThisDoc->GetColWidth(nCol, nTab);
-        return ScViewData::ToPixel(nSize, fPPTX);
-    };
-
-    tools::Long nDocWidthPixel = pViewData->GetKitWidthHelper().computePosition(rnTiledRenderingAreaEndCol, GetColWidthPx);
-    tools::Long nDocHeightPixel = pThisDoc->GetScaledRowHeight(0, rnTiledRenderingAreaEndRow, nTab, fPPTY);
-
-    if (nDocWidthPixel > 0 && nDocHeightPixel > 0)
-    {
-        // convert to twips
-        aSize.setWidth(nDocWidthPixel / fPPTX);
-        aSize.setHeight(nDocHeightPixel / fPPTY);
-    }
-    else
-    {
-        // convert to twips
-        aSize.setWidth(rDoc.GetColWidth(0, rnTiledRenderingAreaEndCol, nTab));
-        aSize.setHeight(rDoc.GetRowHeight(0, rnTiledRenderingAreaEndRow, nTab));
-    }
-
-    return aSize;
+    return pViewData->GetKitDocumentSize(rnTiledRenderingAreaEndCol, rnTiledRenderingAreaEndRow);
 }
 
 Size ScModelObj::getDataArea(long nPart)
@@ -1306,15 +1274,26 @@ void ScModelObj::setClientZoom(int nTilePixelWidth_, int nTilePixelHeight_, int 
     double fDeltaPPTY = std::abs(ScGlobal::nScreenPPTY * newZoomY - pViewData->GetPPTY());
     constexpr double fEps = 1E-08;
 
-    if (pViewData->GetZoomX() == newZoomX && pViewData->GetZoomY() == newZoomY && fDeltaPPTX < fEps && fDeltaPPTY < fEps)
-        return;
+    const bool bZoomUnchanged = pViewData->GetZoomX() == newZoomX
+                                && pViewData->GetZoomY() == newZoomY
+                                && fDeltaPPTX < fEps && fDeltaPPTY < fEps;
+    if (!bZoomUnchanged)
+    {
+        pViewData->SetZoom(newZoomX, newZoomY, true);
+        if (ScTabViewShell* pViewShell = pViewData->GetViewShell())
+            pViewShell->SyncGridWindowMapModeFromDrawMapMode();
+        // sync zoom to Input Handler like ScTabViewShell::Activate does
+        if (ScInputHandler* pHdl = ScModule::get()->GetInputHdl())
+            pHdl->SetRefScale(pViewData->GetZoomX(), pViewData->GetZoomY());
+    }
 
-    pViewData->SetZoom(newZoomX, newZoomY, true);
-    if (ScTabViewShell* pViewShell = pViewData->GetViewShell())
-        pViewShell->SyncGridWindowMapModeFromDrawMapMode();
-    // sync zoom to Input Handler like ScTabViewShell::Activate does
-    if (ScInputHandler* pHdl = ScModule::get()->GetInputHdl())
-        pHdl->SetRefScale(pViewData->GetZoomX(), pViewData->GetZoomY());
+    // The pixel size of the document depends on the zoom, so the grid window follows it whether
+    // or not the zoom changed.
+    if (ScTabView* pTabView = pViewData->GetView())
+        pTabView->SizeKitGridWindowToDocument();
+
+    if (bZoomUnchanged)
+        return;
 
     // refresh our view's take on other view's cursors & selections
     ScGridWindow* pGridWindow = pViewData->GetActiveWin();

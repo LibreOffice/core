@@ -76,6 +76,9 @@
 #include <svtools/stringtransfer.hxx>
 #include <drwlayer.hxx>
 #include <editeng/flditem.hxx>
+#include <editeng/fhgtitem.hxx>
+#include <global.hxx>
+#include <scitems.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <vcl/virdev.hxx>
 #include <svx/svdpage.hxx>
@@ -1117,6 +1120,82 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteCopiedTextOverSelectionInCel
     ScModule::get()->InputEnterHandler();
 
     CPPUNIT_ASSERT_EQUAL(u"world world"_ustr, pDoc->GetString(aA1));
+}
+
+namespace
+{
+// Double-clicks the document position given in twips, which starts the edit of the cell there.
+void lcl_doubleClick(ScModelObj* pModelObj, int nX, int nY)
+{
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, /*count=*/1,
+                              /*buttons=*/1, /*modifier=*/0);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, /*count=*/1,
+                              /*buttons=*/1, /*modifier=*/0);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, /*count=*/2,
+                              /*buttons=*/1, /*modifier=*/0);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, /*count=*/2,
+                              /*buttons=*/1, /*modifier=*/0);
+    Scheduler::ProcessEventsToIdle();
+}
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testLaterViewEditsAutolinkedCellWiderThanItsWindow)
+{
+    // A cell holds words followed by a web address, the address as a hyperlink, and the text is
+    // wider than the widest column. A view created after the cell got its content, at the same
+    // zoom as the first view, shows the whole text on one line when it double-clicks the cell.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTabViewShell* pView1 = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView1);
+    ScDocument* pDoc = pModelObj->GetDocument();
+    pModelObj->setClientZoom(256, 256, 3840, 3840);
+
+    // Column A is as wide as a column can be, wider than the window a view is created with,
+    // and the big font makes the text wider than the column.
+    const ScAddress aA1(0, 0, 0);
+    pDoc->SetColWidth(aA1.Col(), aA1.Tab(), MAX_COL_WIDTH);
+    pDoc->SetRowHeight(aA1.Row(), aA1.Tab(), 4000);
+    pDoc->ApplyAttr(aA1.Col(), aA1.Row(), aA1.Tab(),
+                    SvxFontHeightItem(150 * 20, 100, ATTR_FONT_HEIGHT));
+
+    typeCharsInCell("Blablabla blablabla blablabla blablabla www.example.com", aA1.Col(),
+                    aA1.Row(), pView1, pModelObj, /*bInEdit*/ false, /*bCommit*/ true);
+    CPPUNIT_ASSERT(lcl_getCellTextWithLinks(*pDoc, aA1)
+                       .startsWith(u"Blablabla blablabla blablabla blablabla [www.example.com]("));
+    // The first view sits on some other cell while the second one edits, and it has drawn
+    // tiles, so its window spans the document.
+    pView1->SetCursor(2, 4);
+    getTile(pModelObj, 0, 0, 3840, 3840);
+
+    // A second view joins at the same zoom and edits the cell. Its tiles are painted through
+    // the window of the first view, so it never sizes its own window by painting.
+    KitHelper::createView();
+    ScTabViewShell* pView2 = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView2);
+    CPPUNIT_ASSERT(pView2 != pView1);
+    pModelObj->setClientZoom(256, 256, 3840, 3840);
+    // A later layout pass of the frame, as the sidebar or a sheet switch causes, sizes the
+    // windows of the view again.
+    pView2->GetViewFrame().Resize(/*bForce*/ true);
+    Scheduler::ProcessEventsToIdle();
+
+    // The double click lands on the first word, in front of the address, so it starts an edit
+    // rather than following the link.
+    lcl_doubleClick(pModelObj, 100, 100);
+    ScViewData& rViewData = pView2->GetViewData();
+    EditView* pEditView = rViewData.GetEditView(rViewData.GetEditActivePart());
+    CPPUNIT_ASSERT(pEditView);
+    CPPUNIT_ASSERT_EQUAL(u"Blablabla blablabla blablabla blablabla www.example.com"_ustr,
+                         pEditView->getEditEngine().GetText(0));
+
+    // The edit area reaches into column B and the text stays on one line. Without the fix in
+    // place, the area and the paper of the edit stopped at the window the view was created
+    // with, the text wrapped there, and the address moved whole to a second line that the
+    // one-row edit area does not show. This test would have failed with:
+    // - Expected greater than: 0
+    // - Actual  : 0
+    CPPUNIT_ASSERT_GREATER(aA1.Col(), rViewData.GetEditEndCol());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), pEditView->getEditEngine().GetLineCount(0));
 }
 
 // The automatic font color of a shape being edited has to be resolved against the fill of
