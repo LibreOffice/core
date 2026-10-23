@@ -110,10 +110,10 @@ class Bridge : public QObject
     void showSaveAsView();
     // Asks for a name in the chosen format, an extension such as "docx":
     // label names the dialog's filter, currentFormat is the format the
-    // document is loaded in, empty when unknown, and formats are the ones
-    // the Save As view offers.
+    // document is loaded in, empty when unknown, and extensions are the
+    // ones the engine has filters for.
     void saveDocumentAs(const QString& format, const QString& label,
-                        const QString& currentFormat, const QStringList& formats);
+                        const QString& currentFormat, const QStringList& extensions);
     void createAndStartMessagePumpThread();
     // Reconnect and load the document again after the server rejected the load
     // because the previous use of the same document was still being unloaded.

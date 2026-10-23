@@ -880,7 +880,7 @@ void Bridge::showSaveAsView()
 }
 
 void Bridge::saveDocumentAs(const QString& format, const QString& label,
-                            const QString& currentFormat, const QStringList& formats)
+                            const QString& currentFormat, const QStringList& extensions)
 {
     _saveAsInFlight = true;
     LOG_TRC_NOFILE("Bridge::saveDocumentAs: _saveAsInFlight=true");
@@ -951,7 +951,7 @@ void Bridge::saveDocumentAs(const QString& format, const QString& label,
     QObject::connect(
         dialog, &QFileDialog::fileSelected,
         [self = QPointer<Bridge>(this), format, label, filterName, currentFormat,
-         formats](const QString& destPath)
+         extensions](const QString& destPath)
         {
             if (!self)
                 return;
@@ -978,7 +978,7 @@ void Bridge::saveDocumentAs(const QString& format, const QString& label,
             {
                 QMetaObject::invokeMethod(
                     self,
-                    [self, format, label, currentFormat, formats]
+                    [self, format, label, currentFormat, extensions]
                     {
                         if (!self)
                             return;
@@ -986,7 +986,7 @@ void Bridge::saveDocumentAs(const QString& format, const QString& label,
                             self->_webView, QObject::tr("Save Document"),
                             QObject::tr("This folder holds the drafts and is cleaned up "
                                         "automatically. Choose another location."));
-                        self->saveDocumentAs(format, label, currentFormat, formats);
+                        self->saveDocumentAs(format, label, currentFormat, extensions);
                     },
                     Qt::QueuedConnection);
                 return;
@@ -1038,12 +1038,12 @@ void Bridge::saveDocumentAs(const QString& format, const QString& label,
             // The engine writes the chosen format whatever the extension says,
             // and a file named for another format, e.g. x.odt holding DOCX,
             // can't be opened again without the package repair prompt, which
-            // the app has no way to show. The name can't be corrected after
-            // the dialog, so the user picks again. A dot that names no
-            // format, as in Q3.final, stays.
+            // the app has no way to show, and x.txt opens as text. The name
+            // can't be corrected after the dialog, so the user picks again.
+            // A dot that names no format, as in Q3.final, stays.
             const QString suffix = QFileInfo(cleanedPath).suffix();
             if (suffix.compare(format, Qt::CaseInsensitive) != 0 &&
-                formats.contains(suffix, Qt::CaseInsensitive))
+                extensions.contains(suffix, Qt::CaseInsensitive))
             {
                 refuse(QObject::tr("The name ends in .%1, but the document is saved as %2. "
                                    "Choose a name ending in .%3.")
@@ -1722,8 +1722,8 @@ QVariant Bridge::cool(const QString& messageStr)
 
         // The format is chosen on the backstage Save As view before the file
         // dialog opens: the card sends its format and label, the format the
-        // document is loaded in, and the formats of the view. A Save As
-        // without a format is sent to that view.
+        // document is loaded in, and the extensions the engine has filters
+        // for. A Save As without a format is sent to that view.
         std::string format;
         if (COOLProtocol::getTokenString(tokens, "format", format))
         {
@@ -1733,11 +1733,11 @@ QVariant Bridge::cool(const QString& messageStr)
                 Poco::URI::decode(labelToken, label);
             std::string currentFormat;
             COOLProtocol::getTokenString(tokens, "currentformat", currentFormat);
-            std::string formats;
-            COOLProtocol::getTokenString(tokens, "formats", formats);
+            std::string extensions;
+            COOLProtocol::getTokenString(tokens, "extensions", extensions);
             saveDocumentAs(QString::fromStdString(format), QString::fromStdString(label),
                            QString::fromStdString(currentFormat),
-                           QString::fromStdString(formats).split(',', Qt::SkipEmptyParts));
+                           QString::fromStdString(extensions).split(',', Qt::SkipEmptyParts));
         }
         else
             showSaveAsView();

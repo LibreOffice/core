@@ -313,6 +313,12 @@ window.L.Map = window.L.Evented.extend({
 				// app lists it first among the Save As formats.
 				this.documentFormat = typeof e.commandValues === 'string' ? e.commandValues : '';
 			}
+			else if (e.commandName === '.uno:FilterExtensions') {
+				// Every extension the engine has a filter for. The Qt app refuses
+				// a Save As name that ends in one of them but is saved as another
+				// format.
+				this.filterExtensions = Array.isArray(e.commandValues) ? e.commandValues : [];
+			}
 			else if (e.commandName === '.uno:SecurityLabel') {
 				// Initial value on load (getCommandValues).
 				this._updateSecurityLabelBanner(e.commandValues && e.commandValues.marking);
@@ -529,6 +535,9 @@ window.L.Map = window.L.Evented.extend({
 			// keep the format of the file it replaced.
 			this.documentFormat = undefined;
 			app.socket.sendMessage('commandvalues command=.uno:DocumentFormat');
+			// The same list for every document, so once per page.
+			if (!this.filterExtensions)
+				app.socket.sendMessage('commandvalues command=.uno:FilterExtensions');
 		}
 		if (this._docLayer._docType === 'spreadsheet') {
 			if (this._docLayer.options.sheetGeometryDataEnabled)

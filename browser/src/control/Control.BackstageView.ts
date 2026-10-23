@@ -1440,18 +1440,23 @@ class BackstageView extends window.L.Class {
 			this.map.documentFormat ?
 				' currentformat=' + this.map.documentFormat
 			:	'';
-		// The label names the file dialog's filter. The bridge refuses a
-		// typed name whose suffix is one of the other formats.
+		// The label names the file dialog's filter. The bridge refuses a typed
+		// name that ends in another extension the engine has a filter for; the
+		// view's own formats stand in until the engine's list is known.
+		const extensions: string[] =
+			this.map.filterExtensions?.length ?
+				this.map.filterExtensions
+			:	formats.map((format) =>
+					BackstageTemplates.formatOfAction(format.action),
+				);
 		window.postMobileMessage(
 			'uno .uno:SaveAs format=' +
 				BackstageTemplates.formatOfAction(card.action) +
 				' label=' +
 				encodeURIComponent(card.text) +
 				current +
-				' formats=' +
-				formats
-					.map((format) => BackstageTemplates.formatOfAction(format.action))
-					.join(','),
+				' extensions=' +
+				extensions.join(','),
 		);
 		this.hide();
 	}

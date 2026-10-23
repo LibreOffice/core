@@ -234,6 +234,7 @@
 #endif
 #include <sfx2/objsh.hxx>
 #include <sfx2/docfilt.hxx>
+#include <sfx2/fcontnr.hxx>
 #include <sfx2/docfile.hxx>
 #include <sfx2/frame.hxx>
 #include <sfx2/sfxsids.hrc>
@@ -9758,6 +9759,44 @@ static std::string getDocumentFormat(COKitDocument* pThis)
     return aStream.str();
 }
 
+/// The extensions of every filter, lower case and without the "*." of the
+/// glob, as a sorted array: a name that ends in one of them names a format.
+static std::string getFilterExtensions()
+{
+    std::set<OUString> aExtensions;
+    const SfxFilterMatcher aMatcher;
+    SfxFilterMatcherIter aIter(aMatcher);
+    for (std::shared_ptr<const SfxFilter> pFilter = aIter.First(); pFilter; pFilter = aIter.Next())
+    {
+        const OUString& rGlob = pFilter->GetWildcard().getGlob();
+        for (sal_Int32 nPos = 0; nPos >= 0;)
+        {
+            std::u16string_view aExtension = o3tl::trim(o3tl::getToken(rGlob, 0, ';', nPos));
+            if (o3tl::starts_with(aExtension, u"*."))
+                aExtension.remove_prefix(2);
+            // A glob that is not one plain extension, such as "*", names none.
+            if (!aExtension.empty() && aExtension.find_first_of(u"*.") == std::u16string_view::npos)
+                aExtensions.insert(OUString(aExtension).toAsciiLowerCase());
+        }
+    }
+
+    boost::property_tree::ptree aValues;
+    for (const OUString& rExtension : aExtensions)
+    {
+        boost::property_tree::ptree aChild;
+        aChild.put("", rExtension.toUtf8().getStr());
+        aValues.push_back(std::make_pair("", aChild));
+    }
+
+    boost::property_tree::ptree aTree;
+    aTree.put("commandName", ".uno:FilterExtensions");
+    aTree.put_child("commandValues", aValues);
+
+    std::stringstream aStream;
+    boost::property_tree::write_json(aStream, aTree, false /* pretty */);
+    return aStream.str();
+}
+
 static std::string getDocHasPasswordToModify(COKitDocument* pThis)
 {
     SfxObjectShell* pObjectShell = getSfxObjectShell(pThis);
@@ -10603,6 +10642,10 @@ std::string COKitDocumentImpl::getCommandValues(const char* pCommand)
     else if (aCommand == ".uno:DocumentFormat")
     {
         return getDocumentFormat(this);
+    }
+    else if (aCommand == ".uno:FilterExtensions")
+    {
+        return getFilterExtensions();
     }
     else if (aCommand.starts_with(".uno:ExportRaisesDialog"))
     {

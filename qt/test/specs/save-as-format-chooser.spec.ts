@@ -26,8 +26,8 @@ import {
 // Save As in the Qt app starts on a backstage view with one card per
 // format. The card opens the native Save dialog with one filter and a
 // name in the chosen extension. The file is written in the chosen format
-// under the name the dialog confirms; a name in another format's extension
-// is refused, as is the open file's own name in another format.
+// under the name the dialog confirms; a name in another extension the engine
+// knows is refused, as is the open file's own name in another format.
 
 function docsDir(): string {
 	return process.env.CODA_TEST_DOCUMENTS_DIR!;
@@ -299,6 +299,19 @@ describe('Save As through the backstage format chooser', () => {
 		await showFormatCards();
 		await clickFormatCard('DOCX');
 		const target = join(docsDir(), 'w.odt');
+		await fillAndAcceptSave(browser.native, target);
+		await clickMessageBoxButton('OK');
+
+		expect(existsSync(target)).toBe(false);
+		expect(await boundDocument()).toMatch(/\/y$/);
+	});
+
+	it('refuses a name in an extension the engine knows', async () => {
+		// Plain text is no card, but DOCX bytes under w.txt would open as
+		// text. The engine lists every extension it has a filter for.
+		await showFormatCards();
+		await clickFormatCard('DOCX');
+		const target = join(docsDir(), 'w.txt');
 		await fillAndAcceptSave(browser.native, target);
 		await clickMessageBoxButton('OK');
 

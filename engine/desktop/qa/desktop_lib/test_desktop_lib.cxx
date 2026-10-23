@@ -346,6 +346,7 @@ public:
 #endif
     void testUndoWriter();
     void testDocumentFormat();
+    void testFilterExtensions();
     void testRowColumnHeaders();
     void testHiddenRowHeaders();
     void testCellCursor();
@@ -547,6 +548,7 @@ public:
 #endif
     CPPUNIT_TEST(testUndoWriter);
     CPPUNIT_TEST(testDocumentFormat);
+    CPPUNIT_TEST(testFilterExtensions);
     CPPUNIT_TEST(testRowColumnHeaders);
     CPPUNIT_TEST(testHiddenRowHeaders);
     CPPUNIT_TEST(testCellCursor);
@@ -2411,6 +2413,39 @@ void DesktopKitTest::testDocumentFormat()
     CPPUNIT_ASSERT_EQUAL(std::string("docx"), getDocumentFormat(loadDoc("blank_text.docx")));
     closeDoc();
     CPPUNIT_ASSERT_EQUAL(std::string("ods"), getDocumentFormat(loadDoc("empty.ods")));
+}
+
+void DesktopKitTest::testFilterExtensions()
+{
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    std::stringstream aStream(pDocument->getCommandValues(".uno:FilterExtensions"));
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    CPPUNIT_ASSERT_EQUAL(std::string(".uno:FilterExtensions"),
+                         aTree.get<std::string>("commandName"));
+
+    std::set<std::string> aExtensions;
+    for (const auto& rValue : aTree.get_child("commandValues"))
+        aExtensions.insert(rValue.second.get_value<std::string>());
+
+    // Document, template and text formats of every application are in, lower
+    // case and without the "*." of the glob.
+    for (const char* pExtension :
+         { "odt", "docx", "ott", "txt", "html", "csv", "xlsx", "pptx" })
+    {
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(pExtension, static_cast<size_t>(1),
+                                     aExtensions.count(pExtension));
+    }
+    for (const std::string& rExtension : aExtensions)
+    {
+        CPPUNIT_ASSERT_MESSAGE(rExtension.c_str(), !rExtension.empty());
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(rExtension, std::string::npos,
+                                     rExtension.find_first_of("*."));
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(rExtension, std::string::npos,
+                                     rExtension.find_first_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ"));
+    }
+    // A dot that names no format, as in Q3.final, is told from one that does.
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(0), aExtensions.count("final"));
 }
 
 void DesktopKitTest::testRowColumnHeaders()
