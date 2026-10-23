@@ -139,6 +139,25 @@ app.getExportFormats = function (docType: string): ExportFormat[] {
 	return [];
 };
 
+// The export formats a document of this type can also be saved as, named as
+// the saveas command and the 'saveas-<format>' user interface ids name them.
+// The notebookbar and the Qt app's Save As view list them in this order; the
+// classic menu lists them in the order of the export formats. Only a master
+// document has odm among its export formats.
+const saveAsFormats: Record<string, string[]> = {
+	text: ['odm', 'odt', 'rtf', 'docx', 'doc'],
+	spreadsheet: ['ods', 'xlsx', 'xls'],
+	presentation: ['odp', 'pptx', 'ppt'],
+	drawing: ['odg'],
+};
+
+app.getSaveAsFormats = function (docType: string): ExportFormat[] {
+	const formats = app.getExportFormats(docType);
+	return (saveAsFormats[docType] || [])
+		.map((format) => formats.find((entry) => entry.format === format))
+		.filter((entry): entry is ExportFormat => entry !== undefined);
+};
+
 app.initExportFormats = function (docType: string): void {
 	app.exportFormats = app.getExportFormats(docType);
 	app.updateExportFormatsVisibility();

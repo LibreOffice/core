@@ -1414,12 +1414,15 @@ class BackstageView extends window.L.Class {
 		);
 	}
 
-	// The formats of the notebookbar Save As menu, the document's current
-	// format first when it is among them.
+	// The Save As formats of the document type, the document's current format
+	// first when it is among them.
 	private getSaveAsFormats(): ExportOptionItem[] {
-		const builder = new (window.L.Control.NotebookbarBuilder as any)();
-		const formats: ExportOptionItem[] =
-			builder._getSaveAsSubmenuOpts(this.getDocTypeString()) || [];
+		const formats: ExportOptionItem[] = app
+			.getSaveAsFormats(this.getDocTypeString())
+			.map((format: ExportFormat) => ({
+				action: 'saveas-' + format.format,
+				text: format.label,
+			}));
 
 		const current = formats.findIndex(
 			(format) => format.action === 'saveas-' + this.map.documentFormat,

@@ -406,77 +406,13 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 	},
 
 	_getSaveAsSubmenuOpts: function(docType) {
-		var submenuOpts = [];
-
-		if (docType === 'text') {
-			submenuOpts = [
-				{
-					'action': 'saveas-odt',
-					'text': _('ODF text document (.odt)')
-				},
-				{
-					'action': 'saveas-rtf',
-					'text': _('Rich Text (.rtf)')
-				},
-				{
-					'action': 'saveas-docx',
-					'text': _('Word Document (.docx)')
-				},
-				{
-					'action': 'saveas-doc',
-					'text': _('Word 2003 Document (.doc)')
-				}
-			];
-			// the own format of a master document comes first
-			if (app.LOUtil.isMasterDocument())
-				submenuOpts.unshift({
-					'action': 'saveas-odm',
-					'text': _('ODF master document (.odm)')
-				});
-		} else if (docType === 'spreadsheet') {
-			submenuOpts = [
-				{
-					'action': 'saveas-ods',
-					'text': _('ODF spreadsheet (.ods)')
-				},
-				{
-					'action': 'saveas-xlsx',
-					'text': _('Excel Spreadsheet (.xlsx)')
-				},
-				{
-					'action': 'saveas-xls',
-					'text': _('Excel 2003 Spreadsheet (.xls)')
-				}
-			];
-		} else if (docType === 'presentation') {
-			submenuOpts = [
-				{
-					'action': 'saveas-odp',
-					'text': _('ODF presentation (.odp)')
-				},
-				{
-					'action': 'saveas-pptx',
-					'text': _('PowerPoint Presentation (.pptx)')
-				},
-				{
-					'action': 'saveas-ppt',
-					'text': _('PowerPoint 2003 Presentation (.ppt)')
-				}
-			];
-		} else if (docType === 'drawing') {
-			submenuOpts = [
-				{
-					'action': 'saveas-odg',
-					'text': _('ODF drawing (.odg)')
-				}
-			];
-		}
-
-		submenuOpts.forEach(function mapIconToItem(menuItem) {
-			menuItem.icon = menuItem.action + '-submenu-icon';
+		return app.getSaveAsFormats(docType).map(function(format) {
+			return {
+				'action': 'saveas-' + format.format,
+				'text': format.label,
+				'icon': 'saveas-' + format.format + '-submenu-icon'
+			};
 		});
-
-		return submenuOpts;
 	},
 
 	_getExportAsSubmenuOpts: function() {

@@ -330,6 +330,7 @@ interface AppInterface {
 	getTextEditArea: () => cool.SimpleRectangle | null;
 	exportFormats: Array<ExportFormat>;
 	getExportFormats: (docType: string) => Array<ExportFormat>;
+	getSaveAsFormats: (docType: string) => Array<ExportFormat>;
 	initExportFormats: (docType: string) => void;
 	updateExportFormatsVisibility: () => void;
 	isExportEntryVisible: (id: string) => boolean;

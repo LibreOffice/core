@@ -48,6 +48,23 @@ function exportAsMenu(docType: string): MenuItem[] {
 		});
 }
 
+/// The 'Save As' submenu: the export formats the document can be saved as, in
+/// the order of the export formats. The text menu has its own entry for odm,
+/// which it shows for a master document only.
+function saveAsMenu(docType: string): MenuItem[] {
+	const saveAs = app.getSaveAsFormats(docType);
+	return app
+		.getExportFormats(docType)
+		.filter(
+			(entry: ExportFormat) =>
+				entry.format !== 'odm' &&
+				saveAs.some((format: ExportFormat) => format.format === entry.format),
+		)
+		.map((entry: ExportFormat) => {
+			return { name: entry.label, id: 'saveas-' + entry.format, type: 'action' };
+		});
+}
+
 /// The 'Download as' submenu, with the dialog offering the PDF export options
 /// right after the direct PDF export.
 function downloadAsMenu(docType: string): MenuItem[] {
@@ -135,12 +152,8 @@ class Menubar extends window.L.Control {
 			{name: _UNO('.uno:PickList', 'text'), id: 'file', type: 'menu', accessibility: {combination: 'MF'}, menu: [
 				{name: _UNO('.uno:Save', 'text'), unoid: '.uno:Save', id: 'save', type: 'action'},
 				{name: _UNO('.uno:SaveAs', 'text'), id: 'saveas', type: window.prefs.get('saveAsMode') === 'group' ? 'menu' : 'action', menu: [
-					{name: _('ODF master document (.odm)'), id: 'saveas-odm', type: 'action'},
-					{name: _('ODF text document (.odt)'), id: 'saveas-odt', type: 'action'},
-					{name: _('Word 2003 Document (.doc)'), id: 'saveas-doc', type: 'action'},
-					{name: _('Word Document (.docx)'), id: 'saveas-docx', type: 'action'},
-					{name: _('Rich Text (.rtf)'), id: 'saveas-rtf', type: 'action'},
-				]},
+					{name: _('ODF master document (.odm)'), id: 'saveas-odm', type: 'action'} as MenuItem,
+				].concat(saveAsMenu('text'))},
 				{name: _('Export as'), id: 'exportas', type: 'menu', menu: exportAsMenu('text')},
 				{name: _('Create Master Document...'), id: 'createmasterdocument', type: 'action'},
 				{name: _('Rename Document'), id: 'renamedocument', type: 'action'},
@@ -488,11 +501,7 @@ class Menubar extends window.L.Control {
 		presentation: [
 			{name: _UNO('.uno:PickList', 'presentation'), id: 'file', type: 'menu', accessibility: {combination: 'MF'}, menu: [
 				{name: _UNO('.uno:Save', 'presentation'), unoid: '.uno:Save', id: 'save', type: 'action'},
-				{name: _UNO('.uno:SaveAs', 'presentation'), id: 'saveas', type: window.prefs.get('saveAsMode') === 'group' ? 'menu' : 'action', menu: [
-					{name: _('ODF presentation (.odp)'), id: 'saveas-odp', type: 'action'},
-					{name: _('PowerPoint 2003 Presentation (.ppt)'), id: 'saveas-ppt', type: 'action'},
-					{name: _('PowerPoint Presentation (.pptx)'), id: 'saveas-pptx', type: 'action'},
-				]},
+				{name: _UNO('.uno:SaveAs', 'presentation'), id: 'saveas', type: window.prefs.get('saveAsMode') === 'group' ? 'menu' : 'action', menu: saveAsMenu('presentation')},
 				{name: _('Export as'), id: 'exportas', type: 'menu', menu: exportAsMenu('presentation')},
 				{name: _('Rename Document'), id: 'renamedocument', type: 'action'},
 				{name: _('Save Comments'), id: 'savecomments', type: 'action'},
@@ -887,11 +896,7 @@ class Menubar extends window.L.Control {
 		spreadsheet: [
 			{name: _UNO('.uno:PickList', 'spreadsheet'), id: 'file', type: 'menu', accessibility: {combination: 'MF'}, menu: [
 				{name: _UNO('.uno:Save', 'spreadsheet'), unoid: '.uno:Save', id: 'save', type: 'action'},
-				{name: _UNO('.uno:SaveAs', 'spreadsheet'), id: 'saveas', type: window.prefs.get('saveAsMode') === 'group' ? 'menu' : 'action', menu: [
-					{name: _('ODF spreadsheet (.ods)'), id: 'saveas-ods', type: 'action'},
-					{name: _('Excel 2003 Spreadsheet (.xls)'), id: 'saveas-xls', type: 'action'},
-					{name: _('Excel Spreadsheet (.xlsx)'), id: 'saveas-xlsx', type: 'action'},
-				]},
+				{name: _UNO('.uno:SaveAs', 'spreadsheet'), id: 'saveas', type: window.prefs.get('saveAsMode') === 'group' ? 'menu' : 'action', menu: saveAsMenu('spreadsheet')},
 				{name: _('Export as'), id: 'exportas', type: 'menu', menu: exportAsMenu('spreadsheet')},
 				{name: _('Rename Document'), id: 'renamedocument', type: 'action'},
 				{name: _('Share...'), id:'shareas', type: 'action'},
