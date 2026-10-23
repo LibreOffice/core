@@ -1436,9 +1436,12 @@ class BackstageView extends window.L.Class {
 		card: ExportOptionItem,
 		formats: ExportOptionItem[],
 	): void {
+		// Unknown until the engine replies. Without it the bridge cannot tell a
+		// plain save of the open file from a saveas onto it.
+		const format = this.map.documentFormat;
 		const current =
-			this.map.documentFormat ?
-				' currentformat=' + this.map.documentFormat
+			typeof format === 'string' && format !== '' ?
+				' currentformat=' + format
 			:	'';
 		// The label names the file dialog's filter. The bridge refuses a typed
 		// name that ends in another extension the engine has a filter for; the

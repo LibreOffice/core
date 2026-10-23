@@ -80,6 +80,9 @@ declare const app: {
 				_pasteSlide(nPos?: number): Promise<void>;
 			};
 		};
+		uiManager: {
+			getCurrentMode(): string;
+		};
 		backstageView?: {
 			show(tab?: 'home' | 'new' | 'saveas'): void;
 			hide(): void;

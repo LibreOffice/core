@@ -2238,6 +2238,10 @@ class Socket {
 				// edit.
 				app.requestPermission('edit');
 				this._map._isDraft = false;
+				// Unknown until the reply to the init pass below: the reload must
+				// not keep the format of the file it replaced. A reconnect runs no
+				// init pass, and keeps the format.
+				this._map.documentFormat = undefined;
 				this.close();
 				if (window.ThisIsTheQtApp || window.ThisIsTheWindowsApp) {
 					window.postMobileMessage('loaddocument url=' + this._map.options.doc);

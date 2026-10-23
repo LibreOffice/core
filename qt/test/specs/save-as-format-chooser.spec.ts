@@ -222,6 +222,90 @@ describe('Save As through the backstage format chooser', () => {
 		await hideFormatCards();
 	});
 
+	it('keeps the current format first after a mode switch', async () => {
+		// The cards are built in the same task as the switch, before any
+		// reply to a format request the switch could send.
+		for (const mode of ['classic', 'notebookbar']) {
+			await browser.webEngine.execute((wanted) => {
+				app.map.fire('changeuimode', { mode: wanted });
+				app.map.backstageView!.show('saveas');
+			}, mode);
+			expect(
+				await browser.webEngine.execute(() =>
+					app.map.uiManager.getCurrentMode(),
+				),
+			).toBe(mode);
+			expect(await waitForFormatCards(browser.webEngine)).toEqual([
+				'DOCX',
+				'ODT',
+				'RTF',
+				'DOC',
+			]);
+			await hideFormatCards();
+		}
+	});
+
+	it('opens the dialog at once while the format is unknown', async () => {
+		// A format request that gets no answer leaves no dead card.
+		await browser.webEngine.execute(() => {
+			const send = app.socket.sendMessage;
+			(window as any).saveAsTestSend = send;
+			app.socket.sendMessage = function (msg: string) {
+				if (!msg.includes('.uno:DocumentFormat')) send.call(app.socket, msg);
+			};
+			app.map.documentFormat = undefined;
+		});
+		try {
+			await showFormatCards();
+			expect(
+				await clickFormatCard(browser.webEngine, browser.native, 'DOCX'),
+			).toBe('x.docx');
+			await cancelSaveDialog();
+		} finally {
+			await browser.webEngine.execute(() => {
+				app.socket.sendMessage = (window as any).saveAsTestSend;
+				app.socket.sendMessage('commandvalues command=.uno:DocumentFormat');
+			});
+		}
+		await waitForDocumentFormat('docx');
+	});
+
+	it('opens one dialog for a double click on a card', async () => {
+		// The reload after the first Save As starts the onboarding tour, whose
+		// overlay takes real pointer input.
+		await browser.webEngine.execute(() => {
+			for (const id of Object.keys(app.map.jsdialog.dialogs))
+				app.map.jsdialog.close(id, true);
+		});
+		await showFormatCards();
+		// A hidden view keeps its cards, so take the shown one.
+		let card: WebdriverIO.Element | undefined;
+		for (const candidate of await browser.webEngine.$$(
+			'//*[@class="backstage-format-card"][*[@class="format-icon" and text()="DOCX"]]',
+		)) {
+			if (await candidate.isDisplayed()) card = candidate;
+		}
+		await card!.scrollIntoView();
+		// The format is unknown, as before the engine replies to a load.
+		await browser.webEngine.execute(() => {
+			app.map.documentFormat = undefined;
+		});
+		await card!.doubleClick();
+		expect(await waitForSaveDialogName(browser.native)).toBe('x.docx');
+		await cancelSaveDialog();
+
+		const nameEdit = await browser.native.$(
+			'//*[@accessibility-id="QApplication.QFileDialog.fileNameEdit"]',
+		);
+		await browser.native.pause(3000);
+		expect(await nameEdit.isExisting()).toBe(false);
+
+		await browser.webEngine.execute(() => {
+			app.socket.sendMessage('commandvalues command=.uno:DocumentFormat');
+		});
+		await waitForDocumentFormat('docx');
+	});
+
 	it('keeps a name without an extension', async () => {
 		// The portal picker of the flatpak binds the typed name and has no
 		// suffix step, and the widget dialog behaves the same.

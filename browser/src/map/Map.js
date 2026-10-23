@@ -531,9 +531,6 @@ window.L.Map = window.L.Evented.extend({
 		// TODO: remove duplicated init code
 		this.sendInitNotebookbarCommands();
 		if (window.ThisIsTheQtApp) {
-			// Unknown until the reply: the reload after a Save As must not
-			// keep the format of the file it replaced.
-			this.documentFormat = undefined;
 			app.socket.sendMessage('commandvalues command=.uno:DocumentFormat');
 			// The same list for every document, so once per page.
 			if (!this.filterExtensions)
