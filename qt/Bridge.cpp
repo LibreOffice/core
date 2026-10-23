@@ -966,7 +966,8 @@ void Bridge::saveDocumentAs(const QString& format, const QString& label,
                 self->finishSaveAs(false);
             };
 
-            // Cleaned, so a typed "//dir/x.odt" is one path.
+            // Cleaned, so a typed "//dir/x.odt" is one path. Built from a
+            // path, so a '#' or '?' in the name stays in it.
             const QString cleanedPath = QDir::cleanPath(QFileInfo(destPath).absoluteFilePath());
             const Poco::URI destUri(Poco::Path(cleanedPath.toStdString()));
 

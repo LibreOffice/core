@@ -163,14 +163,14 @@ async function cancelSaveDialog(): Promise<void> {
 	await nameEdit.waitForExist({ timeout: 10000, reverse: true });
 }
 
-// The saveas reply rebinds the same WebView to the new file: options.doc
-// changes and the document loads again.
+// The saveas reply rebinds the same WebView to the new file: options.doc, a
+// URL, changes and the document loads again.
 async function waitForRebind(fileName: string): Promise<void> {
 	await browser.webEngine.waitUntil(
 		async () =>
 			browser.webEngine.execute(
 				(name) =>
-					app.map.options.doc.endsWith('/' + name) &&
+					decodeURIComponent(app.map.options.doc).endsWith('/' + name) &&
 					app.map._docLoaded === true,
 				fileName,
 			),
@@ -312,6 +312,18 @@ describe('Save As through the backstage format chooser', () => {
 		const target = join(docsDir(), 'v.final');
 		await fillAndAcceptSave(browser.native, target);
 		await waitForRebind('v.final');
+		expect(isDocx(target)).toBe(true);
+	});
+
+	it('keeps a hash in the name', async () => {
+		// The saveas URL is built from the path, so the hash starts no
+		// fragment and the file gets the whole name.
+		await showFormatCards();
+		await clickFormatCard('DOCX');
+		const name = 'u #1.docx';
+		const target = join(docsDir(), name);
+		await fillAndAcceptSave(browser.native, target);
+		await waitForRebind(name);
 		expect(isDocx(target)).toBe(true);
 	});
 
