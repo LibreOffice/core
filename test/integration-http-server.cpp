@@ -379,10 +379,6 @@ void HTTPServerTest::assertHTTPFilesExist(const Poco::URI& uri, const std::regex
         {
             std::string scriptString(uriScript.toString());
 
-            // ignore the branding bits, it's not an error when they aren't present.
-            if (scriptString.find("/branding.") != std::string::npos)
-                continue;
-
             auto scriptResponse = http::get(uri.toString(), scriptString);
             std::string msg("cool.html references: " + scriptString + " which should exist.");
             LOK_ASSERT_EQUAL_MESSAGE(msg, static_cast<unsigned>(http::StatusCode::OK), static_cast<unsigned>(scriptResponse->statusCode()));

@@ -3362,42 +3362,35 @@ void FileServerRequestHandler::updateThemeResources(std::string& fileContent,
     const std::string themePrefix =
         hasIntegrationTheme && useIntegrationTheme ? safeThemeStr + "/" : "";
 
-    std::string brandCSS;
-    std::string brandJS;
-
+    std::string brandName(BRANDING);
     if constexpr (ConfigUtil::isSupportKeyEnabled())
     {
         const std::string keyString = config.getString("support_key", "");
         SupportKey key(keyString);
         if (!key.verify() || key.validDaysRemaining() <= 0)
-        {
-            std::ostringstream ossBrandCSS;
-            ossBrandCSS << R"(<link rel="stylesheet" href=")" << responseRoot << "/browser/"
-                        << COOLWSD_VERSION_HASH << "/" << themePrefix
-                        << SUPPORT_KEY_BRANDING_UNSUPPORTED << ".css\">";
-            brandCSS = ossBrandCSS.str();
-
-            std::ostringstream ossBrandJS;
-            ossBrandJS << "<script src=\"" << responseRoot << "/browser/" << COOLWSD_VERSION_HASH
-                       << "/" << themePrefix << SUPPORT_KEY_BRANDING_UNSUPPORTED
-                       << ".js\"></script>";
-            brandJS = ossBrandJS.str();
-        }
+            brandName = SUPPORT_KEY_BRANDING_UNSUPPORTED;
     }
 
-    if (brandCSS.empty())
+    // Without a branding package there are no branding files, and a tag for a missing
+    // file costs each page load a request that ends in a 404.
+    const std::string brandPath = themePrefix + brandName;
+    const std::string distPath = COOLWSD::FileServerRoot + "/browser/dist/";
+
+    std::string brandCSS;
+    if (FileUtil::Stat(distPath + brandPath + ".css").exists())
     {
         std::ostringstream ossBrandCSS;
         ossBrandCSS << R"(<link rel="stylesheet" href=")" << responseRoot << "/browser/"
-                    << COOLWSD_VERSION_HASH << "/" << themePrefix << BRANDING << ".css\">";
+                    << COOLWSD_VERSION_HASH << "/" << brandPath << ".css\">";
         brandCSS = ossBrandCSS.str();
     }
 
-    if (brandJS.empty())
+    std::string brandJS;
+    if (FileUtil::Stat(distPath + brandPath + ".js").exists())
     {
         std::ostringstream ossBrandJS;
         ossBrandJS << "<script src=\"" << responseRoot << "/browser/" << COOLWSD_VERSION_HASH << "/"
-                   << themePrefix << BRANDING << ".js\"></script>";
+                   << brandPath << ".js\"></script>";
         brandJS = ossBrandJS.str();
     }
 
