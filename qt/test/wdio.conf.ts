@@ -78,6 +78,8 @@ export const config = {
 		functional: [[
 			'./specs/document-lifecycle.spec.ts',
 			'./specs/open-file.spec.ts',
+			'./specs/save-as-format-chooser.spec.ts',
+			'./specs/save-failed.spec.ts',
 		]],
 		// The local version store: baseline at open, version per save,
 		// dialog round trip. Outside specs/ so the default glob never
