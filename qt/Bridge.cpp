@@ -872,8 +872,19 @@ void Bridge::saveAsAndClose()
         _owner->closeCancelled();
 }
 
+bool Bridge::raiseSaveDialog()
+{
+    if (!_saveDialog)
+        return false;
+    _saveDialog->raise();
+    _saveDialog->activateWindow();
+    return true;
+}
+
 void Bridge::showSaveAsView()
 {
+    if (raiseSaveDialog())
+        return;
     evalJS("if (window.app && window.app.map && window.app.map.backstageView)"
            "  window.app.map.backstageView.show('saveas');"
            "else console.error('Save As: no backstage view to pick the format in');");
@@ -882,6 +893,9 @@ void Bridge::showSaveAsView()
 void Bridge::saveDocumentAs(const QString& format, const QString& label,
                             const QString& currentFormat, const QStringList& extensions)
 {
+    if (raiseSaveDialog())
+        return;
+
     _saveAsInFlight = true;
     LOG_TRC_NOFILE("Bridge::saveDocumentAs: _saveAsInFlight=true");
 
@@ -945,6 +959,11 @@ void Bridge::saveDocumentAs(const QString& format, const QString& label,
     // the sandbox cannot see it.
     dialog->setDirectory(startFolder);
     dialog->selectFile(suggestedName);
+
+    _saveDialog = dialog;
+    // A finished dialog stays alive until its deferred delete, and it must
+    // not swallow the next Save As.
+    QObject::connect(dialog, &QDialog::finished, this, [this] { _saveDialog.clear(); });
 
     // The dialog does not block the page, so the document and its socket are
     // read when the name is confirmed, not when the dialog opens.

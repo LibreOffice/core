@@ -31,6 +31,8 @@
 // the rest of CODA.  The web view is taken as the base Qt type;
 // CODA-specific methods (presentation full-screen, monitor exchange)
 // are reached via qobject_cast at their call sites.
+class QFileDialog;
+
 class Bridge : public QObject
 {
     Q_OBJECT
@@ -107,6 +109,11 @@ class Bridge : public QObject
     std::map<QString, QByteArray> _engineSettings;
     void rememberEngineSettings(const QByteArray& message);
 
+    // The Save dialog of a Save As while it is open.
+    QPointer<QFileDialog> _saveDialog;
+
+    // Raises and activates the open Save dialog; false when none is open.
+    bool raiseSaveDialog();
     void showSaveAsView();
     // Asks for a name in the chosen format, an extension such as "docx":
     // label names the dialog's filter, currentFormat is the format the

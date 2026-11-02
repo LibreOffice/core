@@ -318,6 +318,36 @@ describe('Save As through the backstage format chooser', () => {
 		expect(await formatCardsShown()).toBe(false);
 	});
 
+	it('keeps one Save dialog for a second Save As', async () => {
+		await browser.webEngine.execute(() => {
+			setTimeout(() => app.dispatcher.dispatch('saveas-odt'), 100);
+		});
+		expect(await waitForSaveDialogName(browser.native)).toBe('y.odt');
+
+		// A format entry and a plain Save As while the dialog is open.
+		await browser.webEngine.execute(() => {
+			setTimeout(() => {
+				app.dispatcher.dispatch('saveas-docx');
+				window.postMobileMessage('uno .uno:SaveAs');
+			}, 100);
+		});
+		await browser.native.pause(3000);
+		const nameEdits = await browser.native.$$(
+			'//*[@accessibility-id="QApplication.QFileDialog.fileNameEdit"]',
+		);
+		expect(nameEdits.length).toBe(1);
+		expect(await saveDialogFilter()).toBe('ODF text document (.odt)');
+		expect(await formatCardsShown()).toBe(false);
+		await cancelSaveDialog();
+
+		// The closed dialog is forgotten: the next Save As opens a new one.
+		await browser.webEngine.execute(() => {
+			setTimeout(() => app.dispatcher.dispatch('saveas-docx'), 100);
+		});
+		expect(await waitForSaveDialogName(browser.native)).toBe('y.docx');
+		await cancelSaveDialog();
+	});
+
 	it('opens the chooser for the plain Save As entry', async () => {
 		expect(
 			await browser.webEngine.execute(() => app.map.uiManager.getCurrentMode()),
