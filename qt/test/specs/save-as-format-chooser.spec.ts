@@ -52,6 +52,14 @@ async function clickMessageBoxButton(name: string): Promise<void> {
 	await button.waitForExist({ timeout: 10000, reverse: true });
 }
 
+async function messageBoxText(): Promise<string> {
+	const label = await browser.native.$(
+		'//*[@accessibility-id="QApplication.QMessageBox.qt_msgbox_label"]',
+	);
+	await label.waitForExist({ timeout: 10000 });
+	return label.getText();
+}
+
 // A DOCX is a zip that holds word/document.xml; an ODT zip holds no such
 // entry.
 function isDocx(filePath: string): boolean {
@@ -359,6 +367,35 @@ describe('Save As through the backstage format chooser', () => {
 		await hideFormatCards();
 	});
 
+	it('refuses the open file name while the format is unknown', async () => {
+		// Without a format the bridge can't tell a save in place from a
+		// saveas onto the open document.
+		const target = join(docsDir(), 'y');
+		const before = statSync(target).mtimeMs;
+		await showFormatCards();
+		await browser.webEngine.execute(() => {
+			app.map.documentFormat = undefined;
+		});
+		try {
+			await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
+			await fillAndAccept(browser.native, '/' + target);
+			await clickMessageBoxButton('Yes');
+			expect(await messageBoxText()).toBe(
+				'The document is open under this name. Choose another name.',
+			);
+			await clickMessageBoxButton('OK');
+		} finally {
+			await browser.webEngine.execute(() => {
+				app.socket.sendMessage('commandvalues command=.uno:DocumentFormat');
+			});
+		}
+		await waitForDocumentFormat('docx');
+
+		await browser.native.pause(2000);
+		expect(statSync(target).mtimeMs).toBe(before);
+		expect(await boundDocument()).toMatch(/\/y$/);
+	});
+
 	it('saves the open file name in its own format in place', async () => {
 		// The same file in the same format is a plain save, not a saveas
 		// onto the open document.
@@ -386,9 +423,16 @@ describe('Save As through the backstage format chooser', () => {
 
 		// The dialog asks before replacing an existing file, then the bridge
 		// refuses the name.
+		const before = statSync(target).mtimeMs;
 		await clickMessageBoxButton('Yes');
+		expect(await messageBoxText()).toBe(
+			'The document is open under this name. To save it as ' +
+				'ODF text document (.odt), choose another name.',
+		);
 		await clickMessageBoxButton('OK');
 
+		await browser.native.pause(2000);
+		expect(statSync(target).mtimeMs).toBe(before);
 		expect(isDocx(target)).toBe(true);
 		expect(await boundDocument()).toMatch(/\/y$/);
 	});

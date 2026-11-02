@@ -1037,6 +1037,13 @@ void Bridge::saveDocumentAs(const QString& format, const QString& label,
 
                 // A saveas onto the open document reuses its DocumentBroker and
                 // breaks it, so only a save in the current format is possible.
+                // An empty format is unknown, and may differ from the card's.
+                if (currentFormat.isEmpty())
+                {
+                    refuse(QObject::tr("The document is open under this name. Choose another "
+                                       "name."));
+                    return;
+                }
                 if (format != currentFormat)
                 {
                     refuse(QObject::tr("The document is open under this name. To save it as "
