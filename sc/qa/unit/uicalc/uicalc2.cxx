@@ -15,6 +15,7 @@
 #include <editeng/flditem.hxx>
 #include <LibreOfficeKit/LibreOfficeKitEnums.h>
 #include <sfx2/printer.hxx>
+#include <sfx2/viewfrm.hxx>
 #include <sfx2/viewsh.hxx>
 #include <sot/exchange.hxx>
 #include <svx/svdpage.hxx>
@@ -58,6 +59,9 @@
 #include <viewdata.hxx>
 #include <queryparam.hxx>
 #include <svl/sharedstringpool.hxx>
+#include <test/commontesttools.hxx>
+#include <officecfg/Office/Calc.hxx>
+#include <officecfg/Office/UI/Infobar.hxx>
 
 using namespace ::com::sun::star;
 
@@ -2868,6 +2872,71 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf37259_DefinePrintRangeAcrossFilteredR
     // i.e. no print range was defined because the selection across filtered rows
     CPPUNIT_ASSERT_EQUAL(static_cast<sal_uInt16>(1), pDoc->GetPrintRangeCount(0));
     CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 3, 5, 0), *pDoc->GetPrintRange(0, 0));
+}
+
+CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf173845_SelectAllSheets_selects_hidden_sheets)
+{
+    createScDoc();
+    ScDocument* pDoc = getScDoc();
+    ScTabViewShell* pTabViewShell = getViewShell();
+    ScMarkData& rMark = pTabViewShell->GetViewData().GetMarkData();
+    insertNewSheet(*pDoc);
+    insertNewSheet(*pDoc);
+    CPPUNIT_ASSERT_EQUAL(static_cast<SCTAB>(3), pDoc->GetTableCount());
+    dispatchCommand(mxComponent, u".uno:TableSelectAll"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(pDoc->GetTableCount(), rMark.GetSelectCount());
+    // without hidden sheets, InfoBar should not show
+    CPPUNIT_ASSERT_EQUAL(
+        false, pTabViewShell->GetViewFrame().HasInfoBarWithID(u"selectallsheets_hiddensheets"));
+    dispatchCommand(mxComponent, u".uno:TableDeselectAll"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(static_cast<SCTAB>(1), rMark.GetSelectCount());
+
+    // hide one sheet
+    uno::Sequence<beans::PropertyValue> aArgs
+        = { comphelper::makePropertyValue(u"nTabNumber"_ustr, static_cast<sal_uInt16>(1)) };
+    dispatchCommand(mxComponent, u".uno:Hide"_ustr, aArgs);
+    dispatchCommand(mxComponent, u".uno:TableSelectAll"_ustr, {});
+    // default option: hidden sheet is selected
+    CPPUNIT_ASSERT_EQUAL(pDoc->GetTableCount(), rMark.GetSelectCount());
+    // with one hidden sheet, InfoBar should show (default option)
+    CPPUNIT_ASSERT_EQUAL(
+        true, pTabViewShell->GetViewFrame().HasInfoBarWithID(u"selectallsheets_hiddensheets"));
+    dispatchCommand(mxComponent, u".uno:TableDeselectAll"_ustr, {});
+    // After Deselect all, InfoBar should disapear
+    CPPUNIT_ASSERT_EQUAL(
+        false, pTabViewShell->GetViewFrame().HasInfoBarWithID(u"selectallsheets_hiddensheets"));
+    dispatchCommand(mxComponent, u".uno:TableSelectAll"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(
+        true, pTabViewShell->GetViewFrame().HasInfoBarWithID(u"selectallsheets_hiddensheets"));
+    aArgs = { comphelper::makePropertyValue(u"Nr"_ustr, static_cast<sal_uInt16>(2)) };
+    dispatchCommand(mxComponent, u".uno:JumpToTable"_ustr, aArgs);
+    // After selecting a sheet, InfoBar should disapear
+    CPPUNIT_ASSERT_EQUAL(
+        false, pTabViewShell->GetViewFrame().HasInfoBarWithID(u"selectallsheets_hiddensheets"));
+
+    // change option: disable InfoBar
+    {
+        ScopedConfigValue<officecfg::Office::UI::Infobar::Enabled::HiddenSheetsSelected> aCfg(
+            false);
+        dispatchCommand(mxComponent, u".uno:TableSelectAll"_ustr, {});
+        // hidden sheet is selected
+        CPPUNIT_ASSERT_EQUAL(pDoc->GetTableCount(), rMark.GetSelectCount());
+        // InfoBar should not show
+        CPPUNIT_ASSERT_EQUAL(
+            false, pTabViewShell->GetViewFrame().HasInfoBarWithID(u"selectallsheets_hiddensheets"));
+        dispatchCommand(mxComponent, u".uno:TableDeselectAll"_ustr, {});
+    } // HiddenSheetsSelected restored to true
+
+    // change option: do not select hidden sheets
+    {
+        ScopedConfigValue<officecfg::Office::Calc::Input::SelectHiddenSheets> aCfg(false);
+        dispatchCommand(mxComponent, u".uno:TableSelectAll"_ustr, {});
+        // hidden sheet is NOT selected
+        CPPUNIT_ASSERT_EQUAL(static_cast<SCTAB>(pDoc->GetTableCount() - 1), rMark.GetSelectCount());
+        // with hidden sheet not selected, InfoBar should NOT show
+        CPPUNIT_ASSERT_EQUAL(
+            false, pTabViewShell->GetViewFrame().HasInfoBarWithID(u"selectallsheets_hiddensheets"));
+    } // SelectHiddenSheets restored to true
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

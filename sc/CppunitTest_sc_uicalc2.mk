@@ -50,6 +50,10 @@ $(eval $(call gb_CppunitTest_set_include,sc_uicalc2,\
     $$(INCLUDE) \
 ))
 
+$(eval $(call gb_CppunitTest_use_custom_headers,sc_uicalc2,\
+    officecfg/registry \
+))
+
 $(eval $(call gb_CppunitTest_use_sdk_api,sc_uicalc2))
 
 $(eval $(call gb_CppunitTest_use_ure,sc_uicalc2))
