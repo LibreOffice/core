@@ -12,9 +12,11 @@ import { existsSync, mkdirSync, rmdirSync, statSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import {
+	clickFormatCard,
 	copyFixture,
 	fillAndAcceptSave,
 	openFixture,
+	waitForFormatCards,
 } from '../lib/file-dialog.js';
 import * as draft from '../lib/draft.js';
 import { readZipEntry } from '../lib/zip.js';
@@ -158,6 +160,11 @@ describe('Save As', () => {
 				window.postMobileMessage('uno .uno:SaveAs');
 			}, 100);
 		});
+		// CODA-Q picks the format on the Save As view before the dialog.
+		if ((process.env.CODA_PLATFORM ?? 'qt') === 'qt') {
+			await waitForFormatCards(we());
+			await clickFormatCard(we(), browser.native, 'ODT');
+		}
 		await fillAndAcceptSave(browser.native, target);
 
 		// A Save As that fails shows why, so the wait ends there with that text.

@@ -41,6 +41,48 @@ export async function waitForSaveDialogName(
 	return edit.getText();
 }
 
+// Wait for the Save As view to show its cards and return the card labels in
+// display order. A hidden view keeps its cards, so only shown cards count.
+export async function waitForFormatCards(
+	webEngine: WebdriverIO.Browser,
+): Promise<string[]> {
+	await (webEngine as any).waitForCondition(
+		() =>
+			(document.querySelector('.backstage-format-card') as HTMLElement | null)
+				?.offsetParent != null,
+		{ timeout: 10000, timeoutMsg: 'the Save As view showed no format cards' },
+	);
+	return webEngine.execute(() =>
+		Array.from(
+			document.querySelectorAll('.backstage-format-card .format-icon'),
+		).map((el) => el.textContent || ''),
+	);
+}
+
+// Click the card with the given label on the shown Save As view. The native
+// Save dialog opens; the name it proposes is returned.
+export async function clickFormatCard(
+	webEngine: WebdriverIO.Browser,
+	native: WebdriverIO.Browser,
+	label: string,
+): Promise<string> {
+	// The click runs after execute() has returned, as openFixture posts
+	// .uno:Open.
+	await webEngine.execute((wanted) => {
+		setTimeout(() => {
+			const cards = Array.from(
+				document.querySelectorAll('.backstage-format-card'),
+			);
+			const card = cards.find(
+				(c) => c.querySelector('.format-icon')?.textContent === wanted,
+			);
+			if (card) (card as HTMLElement).click();
+		}, 100);
+	}, label);
+
+	return waitForSaveDialogName(native);
+}
+
 /**
  * On Qt the selectors target QFileDialog's accessibility IDs, the same
  * dialog in open and save mode.  On macOS they target NSOpenPanel by

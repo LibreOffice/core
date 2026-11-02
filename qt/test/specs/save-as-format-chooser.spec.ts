@@ -17,10 +17,12 @@ import {
 } from 'fs';
 import { join } from 'path';
 import {
+	cancelSave,
+	clickFormatCard,
 	fillAndAccept,
 	fillAndAcceptSave,
 	openFixture,
-	waitForSaveDialogName,
+	waitForFormatCards,
 } from '../lib/file-dialog.js';
 
 // Save As in the Qt app starts on a backstage view with one card per
@@ -76,53 +78,17 @@ async function waitForDocumentFormat(format: string): Promise<void> {
 	);
 }
 
-// Wait for the Save As view to show its cards and return the card labels in
-// display order. A hidden view keeps its cards, so only shown cards count.
-async function waitForFormatCards(): Promise<string[]> {
-	await browser.webEngine.waitForCondition(
-		() =>
-			(document.querySelector('.backstage-format-card') as HTMLElement | null)
-				?.offsetParent != null,
-		{ timeout: 10000, timeoutMsg: 'the Save As view showed no format cards' },
-	);
-	return browser.webEngine.execute(() =>
-		Array.from(
-			document.querySelectorAll('.backstage-format-card .format-icon'),
-		).map((el) => el.textContent || ''),
-	);
-}
-
 async function showFormatCards(): Promise<string[]> {
 	await browser.webEngine.execute(() => {
 		app.map.backstageView!.show('saveas');
 	});
-	return waitForFormatCards();
+	return waitForFormatCards(browser.webEngine);
 }
 
 async function hideFormatCards(): Promise<void> {
 	await browser.webEngine.execute(() => {
 		app.map.backstageView!.hide();
 	});
-}
-
-// Click the card with the given label on the shown Save As view. The native
-// Save dialog opens; the name it proposes is returned.
-async function clickFormatCard(label: string): Promise<string> {
-	// The click runs after execute() has returned, as openFixture posts
-	// .uno:Open.
-	await browser.webEngine.execute((wanted) => {
-		setTimeout(() => {
-			const cards = Array.from(
-				document.querySelectorAll('.backstage-format-card'),
-			);
-			const card = cards.find(
-				(c) => c.querySelector('.format-icon')?.textContent === wanted,
-			);
-			if (card) (card as HTMLElement).click();
-		}, 100);
-	}, label);
-
-	return waitForSaveDialogName(browser.native);
 }
 
 async function isModified(): Promise<boolean> {
@@ -152,15 +118,7 @@ async function savingShown(): Promise<boolean> {
 }
 
 async function cancelSaveDialog(): Promise<void> {
-	const nameEdit = await browser.native.$(
-		'//*[@accessibility-id="QApplication.QFileDialog.fileNameEdit"]',
-	);
-	await nameEdit.waitForExist({ timeout: 10000 });
-	const cancel = await browser.native.$(
-		'//*[@accessibility-id="QApplication.QFileDialog.buttonBox.QPushButton" and @name="Cancel"]',
-	);
-	await cancel.click();
-	await nameEdit.waitForExist({ timeout: 10000, reverse: true });
+	await cancelSave(browser.native, 'the Save dialog did not open');
 }
 
 // The saveas reply rebinds the same WebView to the new file: options.doc, a
@@ -207,7 +165,11 @@ describe('Save As through the backstage format chooser', () => {
 
 	it('writes DOCX bytes under the confirmed name', async () => {
 		await showFormatCards();
-		const proposed = await clickFormatCard('DOCX');
+		const proposed = await clickFormatCard(
+			browser.webEngine,
+			browser.native,
+			'DOCX',
+		);
 		expect(proposed).toBe('save-as-source.docx');
 
 		const target = join(docsDir(), 'x.docx');
@@ -310,7 +272,7 @@ describe('Save As through the backstage format chooser', () => {
 		// The portal picker of the flatpak binds the typed name and has no
 		// suffix step, and the widget dialog behaves the same.
 		await showFormatCards();
-		await clickFormatCard('DOCX');
+		await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
 		const target = join(docsDir(), 'y');
 		await fillAndAcceptSave(browser.native, target);
 		await waitForRebind('y');
@@ -323,7 +285,7 @@ describe('Save As through the backstage format chooser', () => {
 		// The shortcut sends .uno:SaveAs without a format, as the menus do,
 		// instead of the core's own Save As.
 		await browser.webEngine.keys(['Control', 'Shift', 's']);
-		await waitForFormatCards();
+		await waitForFormatCards(browser.webEngine);
 		await hideFormatCards();
 	});
 
@@ -334,7 +296,7 @@ describe('Save As through the backstage format chooser', () => {
 		const target = join(docsDir(), 'y');
 		const before = statSync(target).mtimeMs;
 		await showFormatCards();
-		await clickFormatCard('DOCX');
+		await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
 		await fillAndAccept(browser.native, '/' + target);
 		await clickMessageBoxButton('Yes');
 
@@ -348,7 +310,7 @@ describe('Save As through the backstage format chooser', () => {
 
 	it('refuses the open file name in another format', async () => {
 		await showFormatCards();
-		await clickFormatCard('ODT');
+		await clickFormatCard(browser.webEngine, browser.native, 'ODT');
 		const target = join(docsDir(), 'y');
 		await fillAndAccept(browser.native, '/' + target);
 
@@ -368,7 +330,7 @@ describe('Save As through the backstage format chooser', () => {
 		symlinkSync(join(docsDir(), 'y'), link);
 
 		await showFormatCards();
-		await clickFormatCard('ODT');
+		await clickFormatCard(browser.webEngine, browser.native, 'ODT');
 		await fillAndAccept(browser.native, '/' + link);
 		await clickMessageBoxButton('Yes');
 		await clickMessageBoxButton('OK');
@@ -381,7 +343,7 @@ describe('Save As through the backstage format chooser', () => {
 		// DOCX bytes under x.odt would need the package repair prompt to open
 		// again, which the kit cannot show.
 		await showFormatCards();
-		await clickFormatCard('DOCX');
+		await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
 		const target = join(docsDir(), 'w.odt');
 		await fillAndAcceptSave(browser.native, target);
 		await clickMessageBoxButton('OK');
@@ -394,7 +356,7 @@ describe('Save As through the backstage format chooser', () => {
 		// Plain text is no card, but DOCX bytes under w.txt would open as
 		// text. The engine lists every extension it has a filter for.
 		await showFormatCards();
-		await clickFormatCard('DOCX');
+		await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
 		const target = join(docsDir(), 'w.txt');
 		await fillAndAcceptSave(browser.native, target);
 		await clickMessageBoxButton('OK');
@@ -405,7 +367,7 @@ describe('Save As through the backstage format chooser', () => {
 
 	it('keeps a dot that names no format', async () => {
 		await showFormatCards();
-		await clickFormatCard('DOCX');
+		await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
 		const target = join(docsDir(), 'v.final');
 		await fillAndAcceptSave(browser.native, target);
 		await waitForRebind('v.final');
@@ -416,7 +378,7 @@ describe('Save As through the backstage format chooser', () => {
 		// The saveas URL is built from the path, so the hash starts no
 		// fragment and the file gets the whole name.
 		await showFormatCards();
-		await clickFormatCard('DOCX');
+		await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
 		const name = 'u #1.docx';
 		const target = join(docsDir(), name);
 		await fillAndAcceptSave(browser.native, target);
@@ -431,19 +393,28 @@ describe('Save As through the backstage format chooser', () => {
 
 		await browser.webEngine.keys(['Control', 's']);
 		// The template's format, ott, is no card, so the menu order stays.
-		expect(await waitForFormatCards()).toEqual(['ODT', 'RTF', 'DOCX', 'DOC']);
+		expect(await waitForFormatCards(browser.webEngine)).toEqual([
+			'ODT',
+			'RTF',
+			'DOCX',
+			'DOC',
+		]);
 		expect(await savingShown()).toBe(false);
 
 		// Cancel leaves the document as it was, and the next save asks again.
-		await clickFormatCard('DOCX');
+		await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
 		await cancelSaveDialog();
 		await hideFormatCards();
 		expect(await isModified()).toBe(true);
 		expect(await savingShown()).toBe(false);
 
 		await browser.webEngine.keys(['Control', 's']);
-		await waitForFormatCards();
-		const proposed = await clickFormatCard('DOCX');
+		await waitForFormatCards(browser.webEngine);
+		const proposed = await clickFormatCard(
+			browser.webEngine,
+			browser.native,
+			'DOCX',
+		);
 		expect(proposed).toBe('save-as-template.docx');
 
 		const target = join(docsDir(), 'z.docx');

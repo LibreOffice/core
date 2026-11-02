@@ -18,7 +18,12 @@ import {
 	writeFileSync,
 } from 'fs';
 import { join } from 'path';
-import { copyFixture, openFixture } from '../lib/file-dialog.js';
+import {
+	clickFormatCard,
+	copyFixture,
+	openFixture,
+	waitForFormatCards,
+} from '../lib/file-dialog.js';
 import * as webview from '../lib/webview.js';
 
 // A document whose file cannot be written must never lose its edits. Saving it
@@ -247,6 +252,12 @@ async function acceptFileDialog(path: string): Promise<void> {
 // dialog folds the doubled slash.
 async function acceptSaveDialog(path: string): Promise<void> {
 	await acceptFileDialog('/' + path);
+}
+
+// Save As starts on the format chooser; the ODT card opens the Save dialog.
+async function chooseOdt(): Promise<void> {
+	await waitForFormatCards(we());
+	await clickFormatCard(we(), browser.native, 'ODT');
 }
 
 // Give the file its write access back and save; the document is clean after.
@@ -516,6 +527,7 @@ describe('Saving a document whose file cannot be written', () => {
 
 		try {
 			await postUno('.uno:SaveAs');
+			await chooseOdt();
 			await acceptSaveDialog(target);
 
 			await waitForPrompt();
@@ -545,6 +557,7 @@ describe('Saving a document whose file cannot be written', () => {
 		await postUno('.uno:CloseWin');
 		await waitForPrompt();
 		await clickPromptButton('Save As');
+		await chooseOdt();
 		await acceptSaveDialog(newPath);
 
 		await we().waitUntil(async () => existsSync(newPath), {
@@ -717,6 +730,7 @@ describe('Saving a document whose file cannot be written', () => {
 		expect(await noticeCount()).toBe(1);
 
 		await postUno('.uno:SaveAs');
+		await chooseOdt();
 		const nameEdit = await browser.native.$(FILE_DIALOG_NAME);
 		await nameEdit.waitForExist({ timeout: 10000 });
 		const cancelButton = await browser.native.$(
