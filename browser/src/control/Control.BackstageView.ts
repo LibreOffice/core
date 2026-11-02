@@ -1409,7 +1409,7 @@ class BackstageView extends window.L.Class {
 		this.contentArea.appendChild(
 			BackstageTemplates.exportGrid(formats, (action) => {
 				const card = formats.find((item) => item.action === action);
-				if (card) this.saveAsFormat(card, formats);
+				if (card) this.saveAsFormat(card);
 			}),
 		);
 	}
@@ -1432,24 +1432,18 @@ class BackstageView extends window.L.Class {
 		return formats;
 	}
 
-	private saveAsFormat(
-		card: ExportOptionItem,
-		formats: ExportOptionItem[],
-	): void {
+	private saveAsFormat(card: ExportOptionItem): void {
 		// Unknown until the engine replies. Without it the bridge cannot tell a
 		// plain save of the open file from a saveas onto it.
 		const format = this.map.documentFormat;
-		const current =
-			typeof format === 'string' && format !== '' ?
-				' currentformat=' + format
-			:	'';
+		const current = format ? ' currentformat=' + format : '';
 		// The label names the file dialog's filter. The bridge refuses a typed
 		// name that ends in another extension the engine has a filter for; the
 		// view's own formats stand in until the engine's list is known.
 		const extensions: string[] =
 			this.map.filterExtensions?.length ?
 				this.map.filterExtensions
-			:	formats.map((format) =>
+			:	this.getSaveAsFormats().map((format) =>
 					BackstageTemplates.formatOfAction(format.action),
 				);
 		window.postMobileMessage(
@@ -1908,6 +1902,21 @@ class BackstageView extends window.L.Class {
 		if (activeTab) {
 			activeTab.focus();
 		}
+	}
+
+	public hasSaveAsCard(format: string): boolean {
+		return this.getSaveAsFormats().some(
+			(item) => item.action === 'saveas-' + format,
+		);
+	}
+
+	// A format with a card opens its Save dialog; anything else shows the
+	// Save As view.
+	public saveAs(format?: string): void {
+		const formats = this.getSaveAsFormats();
+		const card = formats.find((item) => item.action === 'saveas-' + format);
+		if (card) this.saveAsFormat(card);
+		else this.show('saveas');
 	}
 
 	public hide(): void {

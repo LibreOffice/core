@@ -986,6 +986,12 @@ window.L.Map.include({
 	openSaveAs: function (format, saveImageToWopi = false) {
 		let map = this;
 		map._saveImageToWopi = saveImageToWopi;
+		// A format with no card, e.g. an export format, is not a Save As.
+		if (window.ThisIsTheQtApp && map.backstageView
+			&& (!format || map.backstageView.hasSaveAsCard(format))) {
+			map.backstageView.saveAs(format);
+			return;
+		}
 		let wopi = map.wopi;
 		if (wopi.WopiHostIsSharePoint) {
 			// request filename. SharePoint doesn't support `UI_SaveAs`

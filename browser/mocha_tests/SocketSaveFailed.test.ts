@@ -442,3 +442,48 @@ describe('Saves of a draft', function () {
 		nodeassert.strictEqual(map._pendingNativeSave, null);
 	});
 });
+
+describe('Save As entries in the Qt app', function () {
+	let savedQtApp: any;
+	let chosen: any[];
+	let fired: string[];
+	let map: any;
+
+	beforeEach(function () {
+		savedQtApp = (window as any).ThisIsTheQtApp;
+		(window as any).ThisIsTheQtApp = true;
+		chosen = [];
+		fired = [];
+
+		const methods = (globalThis as any).L.Map.included.find(
+			(set: any) => set && typeof set.openSaveAs === 'function',
+		);
+		map = Object.assign({}, methods);
+		map.wopi = { WopiHostIsSharePoint: false, BaseFileName: 'doc.odt' };
+		map.fire = (name: string) => {
+			fired.push(name);
+		};
+		map.backstageView = {
+			hasSaveAsCard: () => true,
+			saveAs: (format?: string) => {
+				chosen.push(format);
+			},
+		};
+	});
+
+	afterEach(function () {
+		(window as any).ThisIsTheQtApp = savedQtApp;
+	});
+
+	it('hands a format entry to the Save As view', function () {
+		map.openSaveAs('docx');
+		nodeassert.deepStrictEqual(chosen, ['docx']);
+		nodeassert.deepStrictEqual(fired, []);
+	});
+
+	it('hands a plain entry to the Save As view', function () {
+		map.openSaveAs();
+		nodeassert.deepStrictEqual(chosen, [undefined]);
+		nodeassert.deepStrictEqual(fired, []);
+	});
+});

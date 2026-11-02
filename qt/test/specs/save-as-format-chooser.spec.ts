@@ -23,6 +23,7 @@ import {
 	fillAndAcceptSave,
 	openFixture,
 	waitForFormatCards,
+	waitForSaveDialogName,
 } from '../lib/file-dialog.js';
 
 // Save As in the Qt app starts on a backstage view with one card per
@@ -114,6 +115,22 @@ async function savingShown(): Promise<boolean> {
 		() =>
 			document.querySelector('.unotoolbutton.saving') !== null ||
 			document.body.innerText.includes('Saving...'),
+	);
+}
+
+async function saveDialogFilter(): Promise<string> {
+	const combo = await browser.native.$(
+		'//*[@accessibility-id="QApplication.QFileDialog.fileTypeCombo"]',
+	);
+	await combo.waitForExist({ timeout: 10000 });
+	return combo.getText();
+}
+
+async function formatCardsShown(): Promise<boolean> {
+	return browser.webEngine.execute(
+		() =>
+			(document.querySelector('.backstage-format-card') as HTMLElement | null)
+				?.offsetParent != null,
 	);
 }
 
@@ -285,6 +302,29 @@ describe('Save As through the backstage format chooser', () => {
 		// The shortcut sends .uno:SaveAs without a format, as the menus do,
 		// instead of the core's own Save As.
 		await browser.webEngine.keys(['Control', 'Shift', 's']);
+		await waitForFormatCards(browser.webEngine);
+		await hideFormatCards();
+	});
+
+	it('opens the dialog of a format entry in the Save As menu', async () => {
+		// The notebookbar and classic menu entries dispatch saveas-<format>.
+		await waitForDocumentFormat('docx');
+		await browser.webEngine.execute(() => {
+			setTimeout(() => app.dispatcher.dispatch('saveas-odt'), 100);
+		});
+		expect(await waitForSaveDialogName(browser.native)).toBe('y.odt');
+		expect(await saveDialogFilter()).toBe('ODF text document (.odt)');
+		await cancelSaveDialog();
+		expect(await formatCardsShown()).toBe(false);
+	});
+
+	it('opens the chooser for the plain Save As entry', async () => {
+		expect(
+			await browser.webEngine.execute(() => app.map.uiManager.getCurrentMode()),
+		).toBe('notebookbar');
+		await browser.webEngine.execute(() => {
+			app.dispatcher.dispatch('saveas');
+		});
 		await waitForFormatCards(browser.webEngine);
 		await hideFormatCards();
 	});
