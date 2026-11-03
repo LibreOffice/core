@@ -1735,10 +1735,12 @@ class BackstageView extends window.L.Class {
 	}
 
 	private executeSave(): void {
+		// Hide first: the save of a template-born document shows the Save As
+		// view instead.
+		this.hide();
 		if (this.map && this.map.save) {
 			this.map.save(false, false);
 		}
-		this.hide();
 	}
 
 	private executeSaveAs(): void {
