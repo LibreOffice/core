@@ -331,6 +331,7 @@ interface AppInterface {
 	exportFormats: Array<ExportFormat>;
 	getExportFormats: (docType: string) => Array<ExportFormat>;
 	getSaveAsFormats: (docType: string) => Array<ExportFormat>;
+	getDocumentFormatOfTemplate: (format: string) => string;
 	initExportFormats: (docType: string) => void;
 	updateExportFormatsVisibility: () => void;
 	isExportEntryVisible: (id: string) => boolean;

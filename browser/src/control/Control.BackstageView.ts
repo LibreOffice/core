@@ -1735,7 +1735,7 @@ class BackstageView extends window.L.Class {
 	}
 
 	private executeSave(): void {
-		// Hide first: the save of a template-born document shows the Save As
+		// Hide first: the save of a draft can show the Save As
 		// view instead.
 		this.hide();
 		if (this.map && this.map.save) {
@@ -1913,12 +1913,13 @@ class BackstageView extends window.L.Class {
 	}
 
 	// A format with a card opens its Save dialog; anything else shows the
-	// Save As view.
-	public saveAs(format?: string): void {
+	// Save As view. Answers whether the Save dialog opens.
+	public saveAs(format?: string): boolean {
 		const formats = this.getSaveAsFormats();
 		const card = formats.find((item) => item.action === 'saveas-' + format);
 		if (card) this.saveAsFormat(card);
 		else this.show('saveas');
+		return !!card;
 	}
 
 	public hide(): void {

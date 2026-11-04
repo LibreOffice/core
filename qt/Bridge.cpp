@@ -865,11 +865,22 @@ void Bridge::closeAccountWindow() {
 
 void Bridge::saveAsAndClose()
 {
-    // The format is chosen on the Save As view, which the user can leave without a save, so
-    // the close stops here. The tab stays open on the file that the Save As writes.
-    showSaveAsView();
-    if (_owner)
-        _owner->closeCancelled();
+    // The page asked for the Save dialog of the draft just before this, so the Save As is
+    // in flight until that dialog ends.
+    QPointer<Bridge> self = this;
+    onSaveComplete(
+        [self](bool)
+        {
+            if (!self || !self->_owner)
+                return;
+            if (self->_owner->isDraft())
+            {
+                self->_owner->closeCancelled();
+                return;
+            }
+            // The Save As has just written the document, so the close needs no second save.
+            self->closeWhenReady();
+        });
 }
 
 bool Bridge::raiseSaveDialog()

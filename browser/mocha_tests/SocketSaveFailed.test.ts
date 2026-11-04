@@ -414,9 +414,13 @@ describe('Saves of a draft', function () {
 		map.fire = (name: string) => {
 			fired.push(name);
 		};
+		map.documentFormat = 'dotx';
 		map.backstageView = {
 			show: (view: string) => {
 				shown.push(view);
+			},
+			saveAs: (format: string) => {
+				shown.push('saveas-' + format);
 			},
 		};
 	});
@@ -426,9 +430,9 @@ describe('Saves of a draft', function () {
 		(app as any).socket = savedSocket;
 	});
 
-	it('opens the Save As view for a save the user asked for', function () {
+	it('offers the template document format for a save the user asked for', function () {
 		map.save(false, false);
-		nodeassert.deepStrictEqual(shown, ['saveas']);
+		nodeassert.deepStrictEqual(shown, ['saveas-docx']);
 		nodeassert.deepStrictEqual(sent, []);
 		nodeassert.deepStrictEqual(posted, []);
 		nodeassert.deepStrictEqual(fired, []);

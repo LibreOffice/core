@@ -39,9 +39,8 @@ function docsDir(): string {
 // A copy of the Writer fixture under its own name: opening a document that
 // another spec left open activates its tab instead of opening a new view.
 const SOURCE_NAME = 'save-as-source.odt';
-// A template opens as a new document on a temporary working copy, and its
-// first save is a Save As.
-const TEMPLATE_NAME = 'save-as-template.ott';
+// A template opens as a draft, and the save of a draft is a Save As.
+const TEMPLATE_NAME = 'save-as-template.dotx';
 
 async function clickMessageBoxButton(name: string): Promise<void> {
 	const button = await browser.native.$(
@@ -500,37 +499,27 @@ describe('Save As through the backstage format chooser', () => {
 		expect(isDocx(target)).toBe(true);
 	});
 
-	it('turns the first save of a template-born document into a Save As', async () => {
-		copyFileSync(join(docsDir(), 'simple.odt'), join(docsDir(), TEMPLATE_NAME));
+	it('turns the first save of a template-born document into a Save As in the format the template is for', async () => {
+		copyFileSync(join(docsDir(), 'template.dotx'), join(docsDir(), TEMPLATE_NAME));
 		await openFixture(browser.webEngine, browser.native, TEMPLATE_NAME);
+		await waitForDocumentFormat('dotx');
 		await makeModified();
 
 		await browser.webEngine.keys(['Control', 's']);
-		// The template's format, ott, is no card, so the menu order stays.
-		expect(await waitForFormatCards(browser.webEngine)).toEqual([
-			'ODT',
-			'RTF',
-			'DOCX',
-			'DOC',
-		]);
+		expect(await waitForSaveDialogName(browser.native)).toBe(
+			'save-as-template.docx',
+		);
+		expect(await saveDialogFilter()).toBe('Word Document (.docx)');
+		expect(await formatCardsShown()).toBe(false);
 		expect(await savingShown()).toBe(false);
 
 		// Cancel leaves the document as it was, and the next save asks again.
-		await clickFormatCard(browser.webEngine, browser.native, 'DOCX');
 		await cancelSaveDialog();
-		await hideFormatCards();
 		expect(await isModified()).toBe(true);
 		expect(await savingShown()).toBe(false);
 
 		await browser.webEngine.keys(['Control', 's']);
-		await waitForFormatCards(browser.webEngine);
-		const proposed = await clickFormatCard(
-			browser.webEngine,
-			browser.native,
-			'DOCX',
-		);
-		expect(proposed).toBe('save-as-template.docx');
-
+		await waitForSaveDialogName(browser.native);
 		const target = join(docsDir(), 'z.docx');
 		await fillAndAcceptSave(browser.native, target);
 		await waitForRebind('z.docx');

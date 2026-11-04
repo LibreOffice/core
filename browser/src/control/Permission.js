@@ -1159,9 +1159,19 @@ window.L.Map.include({
 			'savefailed-saveas');
 	},
 
+	// A draft has no file the user chose yet, so its save picks a name first
+	// and nothing is saved before. The Save dialog offers the format of the
+	// document, for a template the format that the template is for. The Save
+	// As view is the fallback while that format is unknown or has no card.
+	// Answers whether the Save dialog opens.
+	_saveDraft: function () {
+		return this.backstageView.saveAs(
+			app.getDocumentFormatOfTemplate(this.documentFormat));
+	},
+
 	// A draft lives only in the drafts folder, so closing one that holds
 	// anything asks where to keep it. The native host gets one answer:
-	// SAVEAS_AND_CLOSE (the Save As view, where the close stops),
+	// SAVEAS_AND_CLOSE (close once the open Save dialog saved the document),
 	// DISCARD_DRAFT then CLOSE_WINDOW, or CLOSE_CANCELLED. BRING_TO_FRONT
 	// comes before a prompt, because a page at the back does not draw one.
 	// Only CODA-Q handles it.
@@ -1204,8 +1214,11 @@ window.L.Map.include({
 				{ id: 'draft-close-save', text: _('Save'), 'has_default': true },
 			],
 			[
-				{ id: 'draft-close-save', func_: function () {
-					window.postMobileMessage('SAVEAS_AND_CLOSE');
+				// The close can wait for the Save dialog only. The user can
+				// leave the Save As view without a save, so the close stops there.
+				{ id: 'draft-close-save', func_: () => {
+					window.postMobileMessage(
+						this._saveDraft() ? 'SAVEAS_AND_CLOSE' : 'CLOSE_CANCELLED');
 				} },
 				{ id: 'draft-close-discard', func_: discard },
 				{ id: 'draft-close-cancel', func_: cancel },

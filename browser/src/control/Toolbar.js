@@ -287,10 +287,8 @@ window.L.Map.include({
 	},
 
 	save: function(dontTerminateEdit, dontSaveIfUnmodified, extendedData) {
-		// A draft has no file the user chose yet. Its save picks a format and a
-		// name, so nothing is saved before the user has chosen them.
 		if (this._isDraft) {
-			this.backstageView.show('saveas');
+			this._saveDraft();
 			return;
 		}
 
@@ -367,8 +365,10 @@ window.L.Map.include({
 		}
 
 		// A localized Save shortcut sends the command without passing save().
-		if (command === '.uno:Save' && this._isDraft)
-			command = '.uno:SaveAs';
+		if (command === '.uno:Save' && this._isDraft) {
+			this._saveDraft();
+			return;
+		}
 
 		if (command.indexOf('.uno:') < 0 && command.indexOf('vnd.sun.star.script') < 0)
 			console.error('Trying to send uno command without prefix: "' + command + '"');

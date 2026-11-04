@@ -228,7 +228,7 @@ describe('Draft lifecycle', () => {
 			process.env.CODA_TEST_DOCUMENTS_DIR!,
 			'SavedOnClose.odt',
 		);
-		await dialog.fillAndAccept(browser.native, target);
+		await dialog.fillAndAcceptSave(browser.native, target);
 
 		await draft.waitGone(browser.webEngine, handle);
 		await browser.webEngine.switchToWindow(anchorHandle);
@@ -257,7 +257,7 @@ describe('Draft lifecycle', () => {
 			process.env.CODA_TEST_DOCUMENTS_DIR!,
 			'ChooserCancelLater.odt',
 		);
-		await dialog.fillAndAccept(browser.native, target);
+		await dialog.fillAndAcceptSave(browser.native, target);
 		await browser.webEngine.switchToWindow(handle);
 		await (browser.webEngine as any).waitForCondition(
 			() =>
@@ -465,7 +465,7 @@ describe('Draft lifecycle', () => {
 			process.env.CODA_TEST_DOCUMENTS_DIR!,
 			'FirstSaveTarget.odt',
 		);
-		await dialog.fillAndAccept(browser.native, target);
+		await dialog.fillAndAcceptSave(browser.native, target);
 
 		// The saveas rebinds the SAME WebView: the page reconnects its socket
 		// rather than reloading, so the page URL keeps the old file_path.

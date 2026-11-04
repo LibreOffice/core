@@ -158,6 +158,28 @@ app.getSaveAsFormats = function (docType: string): ExportFormat[] {
 		.filter((entry): entry is ExportFormat => entry !== undefined);
 };
 
+// The document format that a template format is for. The first save of a
+// template-born document proposes this format instead of the template's own.
+const documentFormatOfTemplate: Record<string, string> = {
+	ott: 'odt',
+	ots: 'ods',
+	otp: 'odp',
+	otg: 'odg',
+	dotx: 'docx',
+	dotm: 'docx',
+	xltx: 'xlsx',
+	xltm: 'xlsx',
+	potx: 'pptx',
+	potm: 'pptx',
+	dot: 'doc',
+	xlt: 'xls',
+	pot: 'ppt',
+};
+
+app.getDocumentFormatOfTemplate = function (format: string): string {
+	return documentFormatOfTemplate[format] || format;
+};
+
 app.initExportFormats = function (docType: string): void {
 	app.exportFormats = app.getExportFormats(docType);
 	app.updateExportFormatsVisibility();
