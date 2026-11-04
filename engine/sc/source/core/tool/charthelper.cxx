@@ -167,7 +167,7 @@ void ScChartHelper::UpdateChartsOnDestinationPage( ScDocument& rDestDoc, const S
     }
 }
 
-uno::Reference< chart2::XChartDocument > ScChartHelper::GetChartFromSdrObject( const SdrObject* pObject )
+SAL_DLLPUBLIC_EXPORT uno::Reference< chart2::XChartDocument > ScChartHelper::GetChartFromSdrObject( const SdrObject* pObject )
 {
     uno::Reference< chart2::XChartDocument > xReturn;
     if( pObject )

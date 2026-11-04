@@ -19,7 +19,7 @@ class ParetoLineChartTypeTemplate : public ChartTypeTemplate, public ::property:
 {
 public:
     ParetoLineChartTypeTemplate(cpo::uno::Reference<cpo::uno::XComponentContext> const& xContext,
-                                const OUString& rServiceName, sal_Int32 nDim = 2);
+                                const OUString& rServiceName);
     virtual ~ParetoLineChartTypeTemplate() override;
 
     /// merge XInterface implementations
@@ -29,13 +29,25 @@ public:
 
 protected:
     // ____ OPropertySet ____
-    virtual void GetDefaultValue(sal_Int32 nHandle, cpo::uno::Any& rAny) const override;
+    virtual void GetDefaultValue( sal_Int32 nHandle,
+            cpo::uno::Any& rAny ) const override;
     virtual ::cppu::IPropertyArrayHelper& getInfoHelper() override;
 
     // ____ XPropertySet ____
     virtual cpo::uno::Reference<css::beans::XPropertySetInfo> getPropertySetInfo() override;
 
     // ____ ChartTypeTemplate ____
+    virtual void createChartTypes(
+            const std::vector<
+                std::vector<
+                    rtl::Reference<
+                        ::chart::DataSeries > > > & aSeriesSeq,
+            const std::vector<
+                rtl::Reference<
+                    ::chart::BaseCoordinateSystem > > & rCoordSys,
+            const std::vector< rtl::Reference< ChartType > > & aOldChartTypesSeq
+            ) override;
+
     virtual bool matchesTemplate2(const rtl::Reference<::chart::Diagram>& xDiagram,
                                   bool bAdaptProperties) override;
     virtual void applyStyle2(const rtl::Reference<::chart::DataSeries>& xSeries,
@@ -44,12 +56,9 @@ protected:
     virtual void resetStyles2(const rtl::Reference<::chart::Diagram>& xDiagram) override;
 
     // ____ ChartTypeTemplate ____
-    virtual sal_Int32 getDimension() const override;
-
     virtual std::vector<rtl::Reference<::chart::ChartType>> createBareChartTypes() override;
 
 private:
-    sal_Int32 m_nDim;
 };
 
 } //  namespace chart

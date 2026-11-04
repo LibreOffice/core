@@ -62,6 +62,8 @@ public:
                               bool bUseUnderflowBin, double fUnderflowBinValue,
                               bool bUseOverflowBin, double fOverflowBinValue);
 
+    static void sortDecreasing(); // static for now to make the compiler happy
+
     /// declare XServiceInfo methods
     virtual OUString getImplementationName() override;
     virtual bool supportsService(const OUString& ServiceName) override;
@@ -121,7 +123,7 @@ private:
     cpo::uno::Sequence<OUString> mxLabels;
     cpo::uno::Sequence<cpo::uno::Any> mxValues;
     cpo::uno::Reference<css::chart2::data::XDataSequence> m_xRawData;
-    bool m_bIsCategory;
+    const bool m_bIsCategory;
     bool m_bIsDirty;
 
     // Binning parameters captured at construction (from the owning HistogramChartType).

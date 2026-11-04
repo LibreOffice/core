@@ -9,7 +9,12 @@
 
 #include "ParetoLineChartTypeTemplate.hxx"
 #include "ParetoLineChartType.hxx"
+#include "HistogramChartType.hxx"
+#include "LineChartType.hxx"
+#include <CommonConverters.hxx>
+#include <BaseCoordinateSystem.hxx>
 #include <Diagram.hxx>
+#include <DiagramHelper.hxx>
 #include <DataSeries.hxx>
 #include <DataSeriesHelper.hxx>
 #include <PropertyHelper.hxx>
@@ -18,6 +23,7 @@
 #include <com/sun/star/chart2/DataPointGeometry3D.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <comphelper/diagnose_ex.hxx>
+#include <servicenames_charttypes.hxx>
 
 #include <algorithm>
 
@@ -30,20 +36,22 @@ using ::com::sun::star::beans::Property;
 
 namespace
 {
-enum
-{
-    PROP_PARETOLINE_TEMPLATE_DIMENSION,
-    PROP_PARETOLINE_TEMPLATE_GEOMETRY3D
-};
 
-void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
+// Empty placeholder functions
+void lcl_AddPropertiesToVector([[maybe_unused]] std::vector< Property > & rOutProperties )
 {
-    rOutProperties.emplace_back(
-        u"Dimension"_ustr, PROP_PARETOLINE_TEMPLATE_DIMENSION, cppu::UnoType<sal_Int32>::get(),
-        beans::PropertyAttribute::BOUND | beans::PropertyAttribute::MAYBEDEFAULT);
-    rOutProperties.emplace_back(
-        u"Geometry3D"_ustr, PROP_PARETOLINE_TEMPLATE_GEOMETRY3D, cppu::UnoType<sal_Int32>::get(),
-        beans::PropertyAttribute::BOUND | beans::PropertyAttribute::MAYBEDEFAULT);
+    // None to add, but put it in as a placeholder
+}
+
+::chart::tPropertyValueMap& StaticParetoLineChartTypeTemplateDefaults()
+{
+    static ::chart::tPropertyValueMap aStaticDefaults =
+        []()
+        {
+            ::chart::tPropertyValueMap aOutMap;
+            return aOutMap;
+        }();
+    return aStaticDefaults;
 }
 
 ::cppu::OPropertyArrayHelper& StaticParetoLineChartTypeTemplateInfoHelper()
@@ -64,34 +72,61 @@ void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
 namespace chart
 {
 ParetoLineChartTypeTemplate::ParetoLineChartTypeTemplate(
-    Reference<cpo::uno::XComponentContext> const& xContext, const OUString& rServiceName,
-    sal_Int32 nDim /* = 2 */)
+    Reference<cpo::uno::XComponentContext> const& xContext, const OUString& rServiceName)
     : ChartTypeTemplate(xContext, rServiceName)
-    , m_nDim(nDim)
 {
 }
 
 ParetoLineChartTypeTemplate::~ParetoLineChartTypeTemplate() {}
 
-sal_Int32 ParetoLineChartTypeTemplate::getDimension() const { return m_nDim; }
-
 // ____ ChartTypeTemplate ____
-bool ParetoLineChartTypeTemplate::matchesTemplate2(const rtl::Reference<::chart::Diagram>& xDiagram,
-                                                   bool bAdaptProperties)
+bool ParetoLineChartTypeTemplate::matchesTemplate2(
+        const rtl::Reference<::chart::Diagram>& xDiagram,
+        [[maybe_unused]] bool bAdaptProperties)
 {
-    bool bResult = ChartTypeTemplate::matchesTemplate2(xDiagram, bAdaptProperties);
+    bool bResult = false;
 
-    // adapt solid-type of template according to values in series
-    if (bAdaptProperties && bResult && getDimension() == 3)
+    if( ! xDiagram.is())
+        return bResult;
+
+    try
     {
-        bool bGeomFound = false, bGeomAmbiguous = false;
-        sal_Int32 aCommonGeom = xDiagram->getGeometry3D(bGeomFound, bGeomAmbiguous);
+        rtl::Reference< ChartType > xHistogramChartType;
+        rtl::Reference< BaseCoordinateSystem > xHistogramChartCooSys;
+        rtl::Reference< ChartType > xLineChartType;
+        sal_Int32 nNumberOfChartTypes = 0;
 
-        if (!bGeomAmbiguous)
+        for( rtl::Reference< BaseCoordinateSystem > const & coords : xDiagram->getBaseCoordinateSystems() )
         {
-            setFastPropertyValue_NoBroadcast(PROP_PARETOLINE_TEMPLATE_GEOMETRY3D,
-                                             cpo::uno::Any(aCommonGeom));
+            const std::vector< rtl::Reference< ChartType > > aChartTypeSeq( coords->getChartTypes2());
+            for( rtl::Reference< ChartType > const & chartType : aChartTypeSeq )
+            {
+                ++nNumberOfChartTypes;
+                if( nNumberOfChartTypes > 2 )
+                    break;
+                OUString aCTService = chartType->getChartType();
+                if( aCTService == CHART2_SERVICE_NAME_CHARTTYPE_HISTOGRAM )
+                {
+                    xHistogramChartType = chartType;
+                    xHistogramChartCooSys = coords;
+                }
+                else if( aCTService == CHART2_SERVICE_NAME_CHARTTYPE_LINE )
+                    xLineChartType = chartType;
+            }
+            if( nNumberOfChartTypes > 2 )
+                break;
         }
+
+        if (nNumberOfChartTypes == 2 && xHistogramChartType.is() && xLineChartType.is())
+        {
+            OSL_ASSERT( xHistogramChartCooSys.is());
+
+            bResult = true;
+        }
+    }
+    catch( const cpo::uno::Exception & )
+    {
+        DBG_UNHANDLED_EXCEPTION("chart2");
     }
 
     return bResult;
@@ -105,16 +140,9 @@ std::vector<rtl::Reference<ChartType>> ParetoLineChartTypeTemplate::createBareCh
 // ____ OPropertySet ____
 void ParetoLineChartTypeTemplate::GetDefaultValue(sal_Int32 nHandle, cpo::uno::Any& rAny) const
 {
-    static ::chart::tPropertyValueMap aStaticDefaults = []() {
-        ::chart::tPropertyValueMap aTmp;
-        ::chart::PropertyHelper::setPropertyValueDefault<sal_Int32>(
-            aTmp, PROP_PARETOLINE_TEMPLATE_DIMENSION, 2);
-        ::chart::PropertyHelper::setPropertyValueDefault(aTmp, PROP_PARETOLINE_TEMPLATE_GEOMETRY3D,
-                                                         ::chart2::DataPointGeometry3D::CUBOID);
-        return aTmp;
-    }();
-    tPropertyValueMap::const_iterator aFound(aStaticDefaults.find(nHandle));
-    if (aFound == aStaticDefaults.end())
+    const tPropertyValueMap& rStaticDefaults = StaticParetoLineChartTypeTemplateDefaults();
+    tPropertyValueMap::const_iterator aFound(rStaticDefaults.find(nHandle));
+    if (aFound == rStaticDefaults.end())
         rAny.clear();
     else
         rAny = (*aFound).second;
@@ -134,26 +162,76 @@ Reference<beans::XPropertySetInfo> ParetoLineChartTypeTemplate::getPropertySetIn
     return xPropertySetInfo;
 }
 
+void ParetoLineChartTypeTemplate::createChartTypes(
+    const std::vector< std::vector< rtl::Reference< DataSeries > > > & aSeriesSeq,
+    const std::vector< rtl::Reference< BaseCoordinateSystem > > & rCoordSys,
+    const std::vector< rtl::Reference< ChartType > >& aOldChartTypesSeq )
+{
+    if( rCoordSys.empty() )
+        return;
+
+    try
+    {
+        const std::vector< rtl::Reference< DataSeries > > aFlatSeriesSeq( FlattenSequence( aSeriesSeq ));
+        sal_Int32 nNumberOfSeries = aFlatSeriesSeq.size();
+        sal_Int32 nNumberOfLines = nNumberOfSeries >= 1 ? 1 : 0;
+        sal_Int32 nNumberOfParetos = nNumberOfSeries >= 1 ? 1 : 0;
+
+        // Histogram
+
+        rtl::Reference< ChartType > xHistCT = new HistogramChartType();
+
+        ChartTypeTemplate::copyPropertiesFromOldToNewCoordinateSystem(
+                aOldChartTypesSeq, xHistCT );
+
+        rCoordSys[ 0 ]->setChartTypes( std::vector{xHistCT} );
+
+        if (nNumberOfParetos > 0) {
+            std::vector< rtl::Reference< DataSeries > > aHistogramSeq( 1 );
+            std::copy( aFlatSeriesSeq.begin(),
+                         aFlatSeriesSeq.begin() + 1,
+                         aHistogramSeq.begin());
+            xHistCT->setDataSeries( aHistogramSeq );
+        }
+
+        // Lines
+
+        // createCalculatedDataSeries() has been called on the data, so the
+        // pareto should have the final data. Grab that and give it to the line
+        // chart (which will still need to do incremental summation)
+
+        rtl::Reference< ChartType > xLineCT = new LineChartType();
+        rCoordSys[ 0 ]->addChartType( xLineCT );
+
+        if (nNumberOfLines > 0) {
+            // re-use the same data for the line chart
+            cpo::uno::Sequence<cpo::uno::Reference<com::sun::star::chart2::XDataSeries> > aLineSeq( 1 );
+            aLineSeq = xHistCT->getDataSeries();
+            xLineCT->setDataSeries( aLineSeq );
+        }
+    }
+    catch( const cpo::uno::Exception & )
+    {
+        DBG_UNHANDLED_EXCEPTION("chart2");
+    }
+}
+
 void ParetoLineChartTypeTemplate::applyStyle2(const rtl::Reference<DataSeries>& xSeries,
                                               ::sal_Int32 nChartTypeIndex, ::sal_Int32 nSeriesIndex,
                                               ::sal_Int32 nSeriesCount)
 {
     ChartTypeTemplate::applyStyle2(xSeries, nChartTypeIndex, nSeriesIndex, nSeriesCount);
-    xSeries->setPropertyAlsoToAllAttributedDataPoints(u"BorderStyle"_ustr,
-                                                      cpo::uno::Any(drawing::LineStyle_NONE));
-    if (getDimension() != 3)
-        return;
 
-    try
+    if( nChartTypeIndex==0 ) // histogram/pareto
     {
-        //apply Geometry3D
-        cpo::uno::Any aAGeometry3D;
-        getFastPropertyValue(aAGeometry3D, PROP_PARETOLINE_TEMPLATE_GEOMETRY3D);
-        xSeries->setPropertyAlsoToAllAttributedDataPoints(u"Geometry3D"_ustr, aAGeometry3D);
+        xSeries->setPropertyAlsoToAllAttributedDataPoints( u"BorderStyle"_ustr,
+                cpo::uno::Any( drawing::LineStyle_NONE ) );
     }
-    catch (const cpo::uno::Exception&)
+    else if( nChartTypeIndex==1 ) // line
     {
-        DBG_UNHANDLED_EXCEPTION("chart2");
+        xSeries->switchLinesOnOrOff( true );
+        xSeries->switchSymbolsOnOrOff( false, nSeriesIndex );
+        xSeries->makeLinesThickOrThin( true );
     }
 }
 
@@ -164,8 +242,6 @@ void ParetoLineChartTypeTemplate::resetStyles2(const rtl::Reference<::chart::Dia
     cpo::uno::Any aLineStyleAny(drawing::LineStyle_NONE);
     for (auto const& series : aSeriesVec)
     {
-        if (getDimension() == 3)
-            series->setPropertyToDefault(u"Geometry3D"_ustr);
         if (series->getPropertyValue(u"BorderStyle"_ustr) == aLineStyleAny)
         {
             series->setPropertyToDefault(u"BorderStyle"_ustr);

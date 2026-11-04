@@ -335,6 +335,11 @@ void HistogramDataSequence::ensureCalculated()
     m_bIsDirty = false;
 }
 
+void HistogramDataSequence::sortDecreasing()
+{
+    // TODO
+}
+
 } // namespace chart2
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

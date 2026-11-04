@@ -53,7 +53,8 @@ enum
     PROP_HISTOGRAMCHARTTYPE_USEUNDERFLOWBIN,
     PROP_HISTOGRAMCHARTTYPE_UNDERFLOWBINVALUE,
     PROP_HISTOGRAMCHARTTYPE_USEOVERFLOWBIN,
-    PROP_HISTOGRAMCHARTTYPE_OVERFLOWBINVALUE
+    PROP_HISTOGRAMCHARTTYPE_OVERFLOWBINVALUE,
+    PROP_HISTOGRAMCHARTTYPE_SORTFORPARETO
 };
 
 void lcl_AddPropertiesToVector(std::vector<beans::Property>& rOutProperties)
@@ -99,6 +100,11 @@ void lcl_AddPropertiesToVector(std::vector<beans::Property>& rOutProperties)
                                 cppu::UnoType<double>::get(),
                                 beans::PropertyAttribute::BOUND
                                     | beans::PropertyAttribute::MAYBEDEFAULT);
+
+    rOutProperties.emplace_back(u"SortForPareto"_ustr, PROP_HISTOGRAMCHARTTYPE_SORTFORPARETO,
+                                cppu::UnoType<bool>::get(),
+                                beans::PropertyAttribute::BOUND
+                                    | beans::PropertyAttribute::MAYBEDEFAULT);
 }
 
 ::cppu::OPropertyArrayHelper& StaticHistogramChartTypeInfoHelper()
@@ -118,7 +124,9 @@ void lcl_AddPropertiesToVector(std::vector<beans::Property>& rOutProperties)
 
 namespace chart
 {
-HistogramChartType::HistogramChartType() {}
+HistogramChartType::HistogramChartType()
+{
+}
 
 HistogramChartType::HistogramChartType(const HistogramChartType& rOther)
     : ChartType(rOther)
@@ -195,6 +203,8 @@ void HistogramChartType::createCalculatedDataSeries()
     double fUnderflowBinValue = 0.0;
     bool bUseOverflowBin = false;
     double fOverflowBinValue = 0.0;
+    bool bSortForPareto = false;
+
     try
     {
         getPropertyValue(u"FrequencyType"_ustr) >>= nFrequencyType;
@@ -204,6 +214,7 @@ void HistogramChartType::createCalculatedDataSeries()
         getPropertyValue(u"UnderflowBinValue"_ustr) >>= fUnderflowBinValue;
         getPropertyValue(u"UseOverflowBin"_ustr) >>= bUseOverflowBin;
         getPropertyValue(u"OverflowBinValue"_ustr) >>= fOverflowBinValue;
+        getPropertyValue(u"SortForPareto"_ustr) >>= bSortForPareto;
     }
     catch (const cpo::uno::Exception&)
     {
@@ -238,6 +249,12 @@ void HistogramChartType::createCalculatedDataSeries()
         rtl::Reference<HistogramDataSequence> xCalcSeq = new HistogramDataSequence(
             xValuesY, false, nFrequencyType, fBinWidth, nBinCount, bUseUnderflowBin,
             fUnderflowBinValue, bUseOverflowBin, fOverflowBinValue);
+
+        if (bSortForPareto) {
+            // xCalcSeq->sortDecreasing(); TODO
+            HistogramDataSequence::sortDecreasing(); // temp placeholder
+        }
+
         uno::Reference<chart2::data::XLabeledDataSequence> xLabeledCalc
             = new LabeledDataSequence(xCalcSeq);
         xSeries->setCalculatedYSequence(xLabeledCalc);
@@ -331,6 +348,8 @@ void HistogramChartType::GetDefaultValue(sal_Int32 nHandle, cpo::uno::Any& rAny)
             aTmp, PROP_HISTOGRAMCHARTTYPE_USEOVERFLOWBIN, false);
         ::chart::PropertyHelper::setPropertyValueDefault(
             aTmp, PROP_HISTOGRAMCHARTTYPE_OVERFLOWBINVALUE, 0.0);
+        ::chart::PropertyHelper::setPropertyValueDefault(
+            aTmp, PROP_HISTOGRAMCHARTTYPE_SORTFORPARETO, false);
 
         return aTmp;
     }();

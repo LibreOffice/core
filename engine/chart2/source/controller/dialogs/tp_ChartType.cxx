@@ -31,7 +31,6 @@
 #include <vcl/weld.hxx>
 #include <vcl/outdev.hxx>
 #include <comphelper/diagnose_ex.hxx>
-#include <officecfg/Office/Common.hxx>
 #include <sfx2/viewsh.hxx>
 
 namespace
@@ -103,8 +102,7 @@ ChartTypeTabPage::ChartTypeTabPage(weld::Container* pPage, weld::DialogControlle
 
     m_aChartTypeDialogControllerList.push_back(std::make_unique<ColumnChartDialogController>());
     m_aChartTypeDialogControllerList.push_back(std::make_unique<BarChartDialogController>());
-    if (officecfg::Office::Common::Misc::ExperimentalMode::get())
-        m_aChartTypeDialogControllerList.push_back(std::make_unique<StatisticalChartDialogController>());
+    m_aChartTypeDialogControllerList.push_back(std::make_unique<StatisticalChartDialogController>());
     m_aChartTypeDialogControllerList.push_back(std::make_unique<FunnelChartDialogController>());
     m_aChartTypeDialogControllerList.push_back(std::make_unique<PieChartDialogController>());
     m_aChartTypeDialogControllerList.push_back(std::make_unique<OfPieChartDialogController>());
