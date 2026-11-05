@@ -41,6 +41,7 @@
 #endif
 #include <locale>
 #include <codecvt>
+#include <csignal>
 #endif
 
 osl::Mutex CrashReporter::maMutex;
@@ -76,6 +77,30 @@ static bool dumpCallback(const wchar_t* path, const wchar_t* id,
     CrashReporter::addKeyValue("GDIHandles", OUString::number(::GetGuiResources(::GetCurrentProcess(), GR_GDIOBJECTS)), CrashReporter::Write);
     SAL_WARN("desktop", "minidump generated: " << aPath);
     return succeeded;
+}
+
+namespace
+{
+// abort() raises SIGABRT and then fails fast, past breakpad's unhandled exception filter.
+using AbortHandlerFn = void(__cdecl*)(int);
+AbortHandlerFn g_pPreviousAbortHandler = SIG_DFL;
+google_breakpad::ExceptionHandler* g_pAbortDumpHandler = nullptr;
+
+void __cdecl abortSignalHandler(int nSignal)
+{
+    if (google_breakpad::ExceptionHandler* pHandler = g_pAbortDumpHandler)
+    {
+        EXCEPTION_RECORD aRecord = {};
+        CONTEXT aContext = {};
+        EXCEPTION_POINTERS aPointers = { &aRecord, &aContext };
+        ::RtlCaptureContext(&aContext);
+        aRecord.ExceptionCode = 0x40000015; // STATUS_FATAL_APP_EXIT
+        pHandler->WriteMinidumpForException(&aPointers);
+    }
+
+    std::signal(nSignal, g_pPreviousAbortHandler == SIG_ERR ? SIG_DFL : g_pPreviousAbortHandler);
+    std::raise(nSignal);
+}
 }
 #endif
 
@@ -258,11 +283,20 @@ void CrashReporter::installExceptionHandler()
     mpExceptionHandler = std::make_unique<google_breakpad::ExceptionHandler>(descriptor, nullptr, dumpCallback, nullptr, true, -1);
 #elif defined _WIN32
     mpExceptionHandler = std::make_unique<google_breakpad::ExceptionHandler>(L".", nullptr, dumpCallback, nullptr, google_breakpad::ExceptionHandler::HANDLER_ALL);
+    g_pAbortDumpHandler = mpExceptionHandler.get();
+    g_pPreviousAbortHandler = std::signal(SIGABRT, abortSignalHandler);
 #endif
 }
 
 void CrashReporter::removeExceptionHandler()
 {
+#if defined _WIN32
+    if (g_pAbortDumpHandler)
+    {
+        std::signal(SIGABRT, g_pPreviousAbortHandler == SIG_ERR ? SIG_DFL : g_pPreviousAbortHandler);
+        g_pAbortDumpHandler = nullptr;
+    }
+#endif
     mpExceptionHandler.reset();
 }
 
