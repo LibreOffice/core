@@ -99,8 +99,8 @@ public:
 
                  SwContentFrame *FindLastContent( SwFindMode nMode = SwFindMode::None );
     inline const SwContentFrame *FindLastContent() const;
-    SwSection* GetSection() { return m_pSection; }
-    const SwSection* GetSection() const { return m_pSection; }
+    SAL_RET_MAYBENULL SwSection* GetSection() { return m_pSection; }
+    SAL_RET_MAYBENULL const SwSection* GetSection() const { return m_pSection; }
     void ColLock()       { mbColLocked = true; }
     void ColUnlock()     { mbColLocked = false; }
 
