@@ -7948,6 +7948,23 @@ void DocumentBroker::handleSlideLayerResponse(const std::shared_ptr<Message>& me
     forwardToClient(message);
 }
 
+std::string DocumentBroker::getClipboardMimeTypes(ClipboardRequest type)
+{
+    switch (type)
+    {
+        case CLIP_REQUEST_GET_RICH_HTML_ONLY:
+            return "text/html";
+        case CLIP_REQUEST_GET_HTML_PLAIN_ONLY:
+            return "text/html,text/plain;charset=utf-8";
+        case CLIP_REQUEST_GET_MARKDOWN_ONLY:
+            return "text/markdown";
+        case CLIP_REQUEST_SET:
+        case CLIP_REQUEST_GET:
+            break;
+    }
+    return std::string();
+}
+
 /// lookup in global clipboard cache and send response, send error if missing if @sendError
 bool DocumentBroker::handlePersistentClipboardRequest(ClipboardRequest type,
                                                       const std::shared_ptr<StreamSocket> &socket,
@@ -7960,6 +7977,41 @@ bool DocumentBroker::handlePersistentClipboardRequest(ClipboardRequest type,
         clipFile = COOLWSD::SavedClipboards->getClipboard(tag);
     if (clipFile)
     {
+        std::string responseFile = clipFile->_file;
+        std::shared_ptr<FileUtil::OwnedFile> jsonFile;
+
+        // A saved clipboard lists every format, while a request for specific formats expects the
+        // JSON object that the kit writes for it. Those formats are picked out of the list into a
+        // JSON object of their own.
+        const std::string mimeTypes = getClipboardMimeTypes(type);
+        std::ifstream ifs(responseFile);
+        if (!mimeTypes.empty() && ifs.peek() != '{' && ClipboardData::isOwnFormat(ifs))
+        {
+            ifs.clear();
+            ifs.seekg(0, std::ios::beg);
+            ClipboardData all;
+            ClipboardData requested;
+            if (all.read(ifs))
+            {
+                for (const std::string& mimeType : Util::splitStringToVector(mimeTypes, ','))
+                {
+                    std::string content;
+                    if (all.findType(mimeType, content))
+                    {
+                        requested._mimeTypes.push_back(mimeType);
+                        requested._content.push_back(std::move(content));
+                    }
+                }
+            }
+
+            jsonFile = std::make_shared<FileUtil::OwnedFile>(
+                COOLWSD::SavedClipboards->nextClipFileName());
+            responseFile = jsonFile->_file;
+            std::ofstream ofs(responseFile);
+            requested.writeJSON(ofs);
+        }
+        ifs.close();
+
         auto session = std::make_shared<http::ServerSession>();
 
         http::ServerSession::ResponseHeaders headers;
@@ -7970,12 +8022,13 @@ bool DocumentBroker::handlePersistentClipboardRequest(ClipboardRequest type,
         headers.emplace_back("Cache-Control", "no-cache");
         headers.emplace_back("Connection", "close");
 
-        // hold save clipfile until session dtor to guarantee it persists until completion
-        session->setFinishedHandler([clipFile](const std::shared_ptr<http::ServerSession>&) {});
+        // hold the files until session dtor to guarantee they persist until completion
+        session->setFinishedHandler(
+            [clipFile, jsonFile](const std::shared_ptr<http::ServerSession>&) {});
 
         // Hand over socket to ServerSession which will async provide
-        // clipboard content backed by clipFile
-        session->asyncUpload(clipFile->_file, std::move(headers));
+        // clipboard content backed by responseFile
+        session->asyncUpload(responseFile, std::move(headers));
         socket->setHandler(std::static_pointer_cast<ProtocolHandlerInterface>(session));
 
         LOG_INF("Found and queued clipboard response for send of size " << FileUtil::Stat(clipFile->_file).size());

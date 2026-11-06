@@ -428,17 +428,9 @@ void ClientSession::handleClipboardRequest(DocumentBroker::ClipboardRequest     
         }
     }
 
-    std::string specific;
-    if (type == DocumentBroker::CLIP_REQUEST_GET_RICH_HTML_ONLY)
-        specific = " mimetype=text/html";
-    else if (type == DocumentBroker::CLIP_REQUEST_GET_HTML_PLAIN_ONLY)
-    {
-        specific = " mimetype=text/html,text/plain;charset=utf-8";
-    }
-    else if (type == DocumentBroker::CLIP_REQUEST_GET_MARKDOWN_ONLY)
-    {
-        specific = " mimetype=text/markdown";
-    }
+    std::string specific = DocumentBroker::getClipboardMimeTypes(type);
+    if (!specific.empty())
+        specific = " mimetype=" + specific;
 
     if (type != DocumentBroker::CLIP_REQUEST_SET)
     {
@@ -4350,6 +4342,60 @@ void ClientSession::writeQueuedMessages(std::size_t capacity)
     LOG_TRC("performed write, wrote " << wrote << " bytes");
 }
 
+namespace
+{
+/// Copies the HTML from in to out without the meta-origin div. Returns false, with out
+/// incomplete, if the HTML has no complete div.
+bool removeMetaOrigin(std::istream& in, std::ostream& out)
+{
+    if (!Util::copyToMatch(in, out, R"(<div id="meta-origin" data-coolorigin=")"))
+        return false;
+
+    const std::string_view endtag = "\">\n";
+    // discard this tag
+    if (!Util::seekToMatch(in, endtag))
+    {
+        LOG_DBG("Found unbalanced starting meta <div> tag in setclipboard payload.");
+        return false;
+    }
+    in.seekg(endtag.size(), std::ios_base::cur);
+
+    if (!Util::copyToMatch(in, out, "</div></body>"))
+    {
+        LOG_DBG("Found unbalanced ending meta <div> tag in setclipboard payload.");
+        return false;
+    }
+
+    in.seekg(strlen("</div>"), std::ios_base::cur);
+
+    // write the remainder to out
+    Poco::StreamCopier::copyStream(in, out);
+
+    return true;
+}
+
+/// Reads every format from in, in the layout of ClipboardData, changes the HTML entry with
+/// processHtml and writes every format to out. The sizes written count the changed HTML. Returns
+/// false if in has no HTML entry or processHtml fails on it.
+bool processClipboardHtml(std::istream& in, std::ostream& out,
+                          const std::function<bool(std::istream&, std::ostream&)>& processHtml)
+{
+    ClipboardData data;
+    std::string* html = data.read(in) ? data.findContent("text/html") : nullptr;
+    if (!html)
+        return false;
+
+    std::istringstream htmlIn(*html);
+    std::ostringstream htmlOut;
+    if (!processHtml(htmlIn, htmlOut))
+        return false;
+
+    *html = htmlOut.str();
+    data.write(out);
+    return true;
+}
+}
+
 // Insert our meta origin if we can
 // Note: If @in is Poco::MemoryStream there is a bug in versions < 1.13.3 that
 // Poco::BasicMemoryStreamBuf doesn't implement seekpos, so use of the single
@@ -4421,6 +4467,21 @@ bool ClientSession::postProcessCopyPayload(std::istream& in, std::ostream& out)
     }
 
     return false;
+}
+
+bool ClientSession::postProcessClipboardContent(std::istream& in, std::ostream& out)
+{
+    if (in.peek() == '{' || !ClipboardData::isOwnFormat(in))
+    {
+        in.clear();
+        in.seekg(0, std::ios::beg);
+        return postProcessCopyPayload(in, out);
+    }
+
+    in.clear();
+    in.seekg(0, std::ios::beg);
+    return processClipboardHtml(in, out, [this](std::istream& htmlIn, std::ostream& htmlOut)
+                                { return postProcessCopyPayload(htmlIn, htmlOut); });
 }
 
 // NB. also see browser/src/map/Clipboard.js that does this in JS for stubs.
@@ -5123,7 +5184,7 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
             std::string postProcessedClipFile = COOLWSD::SavedClipboards->nextClipFileName();
             std::ofstream ofs(postProcessedClipFile, std::ofstream::out);
             std::ifstream ifs(clipboardFile, std::ifstream::in);
-            bool postProcesed = postProcessCopyPayload(ifs, ofs);
+            bool postProcesed = postProcessClipboardContent(ifs, ofs);
             ifs.close();
             ofs.close();
 
@@ -6865,30 +6926,26 @@ bool ClientSession::canSendTile(const TileDesc& tile) const
 // 2. The clipboard payload parsing code in ClipboardData::read().
 bool ClientSession::preProcessSetClipboardPayload(std::istream& in, std::ostream& out)
 {
-    if (!Util::copyToMatch(in, out, R"(<div id="meta-origin" data-coolorigin=")"))
-        return false;
-
-    const std::string_view endtag = "\">\n";
-    // discard this tag
-    if (!Util::seekToMatch(in, endtag))
+    // Every format, in the layout of ClipboardData: the div goes from the HTML entry, and the size
+    // written for that entry counts what is left. An older server counts the size of the HTML
+    // entry without the div, so that entry ends before the closing tags, and the div goes from the
+    // payload as a whole, which leaves its sizes right.
+    if (in.peek() != '<' && in.peek() != '{' && ClipboardData::isOwnFormat(in))
     {
-        LOG_DBG("Found unbalanced starting meta <div> tag in setclipboard payload.");
-        return false;
+        in.clear();
+        in.seekg(0, std::ios::beg);
+        std::ostringstream processed;
+        if (processClipboardHtml(in, processed, removeMetaOrigin))
+        {
+            const std::string payload = processed.str();
+            out.write(payload.data(), payload.size());
+            return true;
+        }
     }
-    in.seekg(endtag.size(), std::ios_base::cur);
 
-    if (!Util::copyToMatch(in, out, "</div></body>"))
-    {
-        LOG_DBG("Found unbalanced ending meta <div> tag in setclipboard payload.");
-        return false;
-    }
-
-    in.seekg(strlen("</div>"), std::ios_base::cur);
-
-    // write the remainder to out
-    Poco::StreamCopier::copyStream(in, out);
-
-    return true;
+    in.clear();
+    in.seekg(0, std::ios::beg);
+    return removeMetaOrigin(in, out);
 }
 
 std::string ClientSession::processSVGContent(const std::string& svg)

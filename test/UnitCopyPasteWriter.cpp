@@ -16,6 +16,7 @@
 #include <HttpRequest.hpp>
 #include <Unit.hpp>
 #include <WebSocketSession.hpp>
+#include <common/Clipboard.hpp>
 #include <common/JsonUtil.hpp>
 #include <helpers.hpp>
 #include <lokassert.hpp>
@@ -24,6 +25,14 @@
 
 using namespace std::literals;
 using namespace Poco::Net;
+
+namespace
+{
+/// The plain text of bullets.odt, as copied after selecting all of it.
+const std::string BulletsPlainText("    \xe2\x80\xa2 first\n"
+                                   "    \xe2\x80\xa2 second\n"
+                                   "    \xe2\x80\xa2 third");
+}
 
 std::shared_ptr<ClientSession> getChildSession(size_t session)
 {
@@ -50,6 +59,31 @@ std::string getSessionClipboardURI(size_t session)
 class UnitCopyPasteWriter : public UnitWSD
 {
     STATE_ENUM(Phase, RunTest, WaitDocClose, PostCloseTest, Done) _phase;
+
+    /// The clipboard URI of the view, still valid for the clipboard saved when the view closed.
+    std::string _clipURI;
+
+    /// Fetches the clipboard at the URI and returns the body of the answer.
+    std::string fetchClipboard(const std::string& clipURI)
+    {
+        std::shared_ptr<http::Session> httpSession = http::Session::create(clipURI);
+        std::shared_ptr<const http::Response> httpResponse =
+            httpSession->syncRequest(http::Request(Poco::URI(clipURI).getPathAndQuery()));
+        LOK_ASSERT_EQUAL(http::StatusCode::OK, httpResponse->statusLine().statusCode());
+        return httpResponse->getBody();
+    }
+
+    /// Returns the payload written again from the entries read from it. Equal to the payload when
+    /// the size of each entry matches its content.
+    std::string rewriteClipboard(const std::string& payload)
+    {
+        std::istringstream in(payload);
+        ClipboardData data;
+        LOK_ASSERT(data.read(in));
+        std::ostringstream out;
+        data.write(out);
+        return out.str();
+    }
 
 public:
     UnitCopyPasteWriter()
@@ -90,9 +124,8 @@ public:
             // This failed, we didn't return JSON.
             LOK_ASSERT(JsonUtil::parseJSON(body, object));
             LOK_ASSERT(object->has("text/html"));
-            std::string expectedPlainText("    • first\n    • second\n    • third");
             std::string actualPlainText = object->get("text/plain;charset=utf-8").toString();
-            LOK_ASSERT_EQUAL(actualPlainText, expectedPlainText);
+            LOK_ASSERT_EQUAL(actualPlainText, BulletsPlainText);
         }
 
         // Now also test HTML only:
@@ -109,9 +142,94 @@ public:
             LOK_ASSERT(object->has("text/html"));
         }
 
+        testMetaOriginKeepsSizes();
+
+        _clipURI = getSessionClipboardURI(0);
         TRANSITION_STATE(_phase, Phase::WaitDocClose);
         socket->asyncShutdown();
         LOK_ASSERT(socket->waitForDisconnection(5s));
+    }
+
+    /// The meta-origin div goes into the HTML entry of a clipboard with every format, and the
+    /// size of each entry still counts the bytes of its content, also for UTF-8 text.
+    void testMetaOriginKeepsSizes()
+    {
+        const std::string plain("Gr\xc3\xbc\xc3\x9f\xc3\xa9");
+        const std::string html("<!DOCTYPE html><html><body>" + plain + "</body></html>");
+        std::ostringstream payload;
+        payload << "text/html\n" << std::hex << html.size() << "\n" << html << "\n"
+                << "text/plain;charset=utf-8\n" << plain.size() << "\n" << plain << "\n";
+
+        std::shared_ptr<ClientSession> clientSession = getChildSession(0);
+        std::istringstream copyIn(payload.str());
+        std::ostringstream copyOut;
+        LOK_ASSERT(clientSession->postProcessClipboardContent(copyIn, copyOut));
+        const std::string copied = copyOut.str();
+        LOK_ASSERT_EQUAL(rewriteClipboard(copied), copied);
+
+        std::istringstream copiedIn(copied);
+        ClipboardData data;
+        LOK_ASSERT(data.read(copiedIn));
+        std::string copiedHtml;
+        LOK_ASSERT(data.findType("text/html", copiedHtml));
+        LOK_ASSERT(copiedHtml.find("data-coolorigin=") != std::string::npos);
+        LOK_ASSERT(copiedHtml.find(plain + "</div></body></html>") != std::string::npos);
+        std::string copiedPlain;
+        LOK_ASSERT(data.findType("text/plain;charset=utf-8", copiedPlain));
+        LOK_ASSERT_EQUAL(plain, copiedPlain);
+
+        // Pasting the copied clipboard takes the div out again and gives back what the kit wrote.
+        std::istringstream pasteIn(copied);
+        std::ostringstream pasteOut;
+        LOK_ASSERT(clientSession->preProcessSetClipboardPayload(pasteIn, pasteOut));
+        LOK_ASSERT_EQUAL(payload.str(), pasteOut.str());
+    }
+
+    /// The clipboard saved when the view closed answers each request in the same layout as the
+    /// view did while it was open, with the meta origin in the HTML and the plain text alone.
+    void postCloseTest()
+    {
+        // HTML and plain text, as the browser asks for when copying:
+        {
+            const std::string body =
+                fetchClipboard(_clipURI + "&MimeType=text/html,text/plain;charset=utf-8");
+            Poco::JSON::Object::Ptr object;
+            // This failed, the saved clipboard was answered with every format instead of JSON.
+            LOK_ASSERT(JsonUtil::parseJSON(body, object));
+            const std::string html = object->get("text/html").toString();
+            LOK_ASSERT(html.find("first") != std::string::npos);
+            LOK_ASSERT(html.find("data-coolorigin=") != std::string::npos);
+            LOK_ASSERT_EQUAL(BulletsPlainText,
+                             object->get("text/plain;charset=utf-8").toString());
+        }
+
+        // HTML only:
+        {
+            const std::string body = fetchClipboard(_clipURI + "&MimeType=text/html");
+            Poco::JSON::Object::Ptr object;
+            LOK_ASSERT(JsonUtil::parseJSON(body, object));
+            LOK_ASSERT(object->has("text/html"));
+            LOK_ASSERT(!object->has("text/plain;charset=utf-8"));
+        }
+
+        // Every format, as another view downloads it to paste:
+        {
+            const std::string body = fetchClipboard(_clipURI);
+            // This failed, the size of the HTML entry did not count the meta-origin div.
+            LOK_ASSERT_EQUAL(rewriteClipboard(body), body);
+            std::istringstream in(body);
+            ClipboardData data;
+            LOK_ASSERT(data.read(in));
+            std::string html;
+            LOK_ASSERT(data.findType("text/html", html));
+            LOK_ASSERT(html.find("data-coolorigin=") != std::string::npos);
+            std::string plain;
+            LOK_ASSERT(data.findType("text/plain;charset=utf-8", plain));
+            LOK_ASSERT_EQUAL(BulletsPlainText, plain);
+        }
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("Got the saved clipboard in the requested layouts");
     }
 
     void invokeWSDTest() override
@@ -126,8 +244,7 @@ public:
             case Phase::WaitDocClose:
                 break;
             case Phase::PostCloseTest:
-                TRANSITION_STATE(_phase, Phase::Done);
-                passTest();
+                postCloseTest();
                 break;
             case Phase::Done:
                 break;

@@ -13,6 +13,9 @@
 
 #pragma once
 
+#include <Poco/JSON/Object.h>
+
+#include <algorithm>
 #include <cassert>
 #include <cstdint>
 #include <cstdlib>
@@ -73,10 +76,17 @@ struct ClipboardData
             if (mime.length() && hexLen.length() && !inStream.fail())
             {
                 uint64_t len = strtoll( hexLen.c_str(), nullptr, 16 );
-                std::string content(len, ' ');
-                inStream.read(content.data(), len);
-                if (inStream.fail())
-                    return false;
+                // The content is read in steps, and an entry shorter than its size fails the read.
+                std::string content;
+                while (content.size() < len)
+                {
+                    const std::size_t offset = content.size();
+                    const std::size_t step = std::min<uint64_t>(len - offset, 64 * 1024);
+                    content.resize(offset + step);
+                    inStream.read(content.data() + offset, step);
+                    if (inStream.fail())
+                        return false;
+                }
                 std::getline(inStream, newline, '\n');
                 if (mime.length() > 0)
                 {
@@ -86,6 +96,28 @@ struct ClipboardData
             }
         }
         return true;
+    }
+
+    /// Writes the entries in the layout read() parses: for each entry its MIME type, a newline, the
+    /// size of its content in bytes as a hexadecimal number, a newline, the content and a newline.
+    void write(std::ostream& outStream) const
+    {
+        for (std::size_t i = 0; i < size(); ++i)
+        {
+            outStream << _mimeTypes[i] << '\n'
+                      << std::hex << _content[i].size() << std::dec << '\n';
+            outStream.write(_content[i].data(), _content[i].size());
+            outStream << '\n';
+        }
+    }
+
+    /// Writes the entries as a JSON object that maps each MIME type to its content.
+    void writeJSON(std::ostream& outStream) const
+    {
+        Poco::JSON::Object object;
+        for (std::size_t i = 0; i < size(); ++i)
+            object.set(_mimeTypes[i], _content[i]);
+        object.stringify(outStream);
     }
 
     std::size_t size() const
@@ -100,6 +132,17 @@ struct ClipboardData
         for (size_t i = 0; i < size(); ++i)
             os << "\t[" << i << "] - size " << _content[i].size() <<
                 " type: '" << _mimeTypes[i] << "'\n";
+    }
+
+    /// Returns the content of the first entry of the given MIME type, or nullptr if there is none.
+    std::string* findContent(const std::string& mime)
+    {
+        for (std::size_t i = 0; i < _mimeTypes.size(); ++i)
+        {
+            if (_mimeTypes[i] == mime)
+                return &_content[i];
+        }
+        return nullptr;
     }
 
     bool findType(const std::string &mime, std::string &value)

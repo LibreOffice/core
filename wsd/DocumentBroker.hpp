@@ -789,6 +789,10 @@ public:
                                                  const std::shared_ptr<StreamSocket> &socket,
                                                  const std::string &tag, bool sendError = false);
 
+    /// The MIME types a clipboard request of the given type asks for, separated by commas. Empty
+    /// for a request that asks for every format, and for one that sets the clipboard.
+    static std::string getClipboardMimeTypes(ClipboardRequest type);
+
     void handleMediaRequest(std::string_view range, const std::shared_ptr<Socket>& socket,
                             const std::string& tag, const std::string& mediaKey,
                             const std::string& field);

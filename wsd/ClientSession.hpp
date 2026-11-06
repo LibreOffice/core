@@ -510,9 +510,14 @@ public:
     void postProcessCopyPayload(const std::shared_ptr<Message>& payload);
     bool postProcessCopyPayload(std::istream&, std::ostream&);
 
+    /// Adds the meta-origin div to the clipboard the kit wrote for a getclipboard: a JSON object
+    /// of some formats, or every format in the layout of ClipboardData. In that layout the size of
+    /// the HTML entry counts the div. Returns false if the clipboard has no HTML to add it to.
+    bool postProcessClipboardContent(std::istream&, std::ostream&);
+
     /// Removes the <meta name="origin" ...> tag which was added in
     /// ClientSession::postProcessCopyPayload().
-    bool preProcessSetClipboardPayload(std::istream&, std::ostream&);
+    static bool preProcessSetClipboardPayload(std::istream&, std::ostream&);
 
     /// Returns true if we're expired waiting for a clipboard and should be removed
     bool staleWaitDisconnect(std::chrono::steady_clock::time_point now);
