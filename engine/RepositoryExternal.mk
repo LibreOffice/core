@@ -1452,6 +1452,7 @@ $(call gb_LinkTarget_add_libs,$(1),\
 	$(if $(filter $(OS),LINUX),-pthread) \
 )
 $(call gb_LinkTarget_use_external_project,$(1),openssl)
+$(call gb_LinkTarget_get_target,$(1)) : $(call gb_ExternalProject_get_target,openssl)
 $(call gb_Helper_LinkTarget_use_external,$(1),openssl)
 endif
 
