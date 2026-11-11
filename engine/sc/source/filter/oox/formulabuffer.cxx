@@ -641,8 +641,10 @@ void FormulaBuffer::finalizeImport()
     processDataTables(rDoc, maDataTables);
 
     // With formula results being set and not recalculated we need to
-    // force-trigger adding all linked external files to the LinkManager.
+    // force-trigger adding all linked external files to the LinkManager,
+    // and registering the cells that refer to them.
     rDoc.getDoc().GetExternalRefManager()->addFilesToLinkManager();
+    rDoc.getDoc().GetExternalRefManager()->insertAllRefCells();
 
     rDoc.getDoc().SetAutoNameCache(nullptr);
 

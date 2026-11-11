@@ -60,6 +60,9 @@
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/text/textfield/Type.hpp>
 
+#include <externalrefmgr.hxx>
+#include <sfx2/linkmgr.hxx>
+
 #include "helper/qahelper.hxx"
 
 using namespace ::com::sun::star;
@@ -1750,6 +1753,63 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testCellTextRotation)
     CPPUNIT_ASSERT_EQUAL_MESSAGE("radians", nExpectedAngle.get(), nActualAngle.get());
     nActualAngle = pDoc->GetAttr(3, 0, 0, ATTR_ROTATE_VALUE).GetValue();
     CPPUNIT_ASSERT_EQUAL_MESSAGE("grad", nExpectedAngle.get(), nActualAngle.get());
+}
+
+CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkStaleCacheAfterAllow)
+{
+    // B2:B4, C2:C4 (one formula group) and D2 (the name Taux) refer to the source, cached as 999.
+    createScDoc("xlsx/external-link-stale-cache.xlsx");
+    ScDocument* pDoc = getScDoc();
+
+    // Without the fix, the cells were not registered as referring to the source file.
+    ScExternalRefManager* pRefMgr = pDoc->GetExternalRefManager();
+    CPPUNIT_ASSERT(pRefMgr->hasCellExternalReference(ScAddress(1, 1, 0)));
+    CPPUNIT_ASSERT(pRefMgr->hasCellExternalReference(ScAddress(2, 3, 0)));
+    CPPUNIT_ASSERT(pRefMgr->hasCellExternalReference(ScAddress(3, 1, 0)));
+
+    // Nothing is read from the source until the user allows it.
+    CPPUNIT_ASSERT_EQUAL(999.0, pDoc->GetValue(ScAddress(1, 1, 0)));
+
+    // What "allowlinkupdate" calls: ScDocShell::AllowLinkUpdate hides it and updates no link.
+    static_cast<SfxObjectShell*>(getScDocShell())->AllowLinkUpdate();
+
+    // Without the fix, the external cache was refreshed but the formula cells kept 999.
+    for (SCCOL nCol : { SCCOL(1), SCCOL(2) })
+    {
+        CPPUNIT_ASSERT_EQUAL(100.0, pDoc->GetValue(ScAddress(nCol, 1, 0)));
+        CPPUNIT_ASSERT_EQUAL(350.0, pDoc->GetValue(ScAddress(nCol, 2, 0)));
+        CPPUNIT_ASSERT_EQUAL(80.0, pDoc->GetValue(ScAddress(nCol, 3, 0)));
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkBreakKeepsValues)
+{
+    createScDoc("xlsx/external-link-stale-cache.xlsx");
+    ScDocument* pDoc = getScDoc();
+
+    // Break the link, as the Edit Links dialog does.
+    const sfx2::SvBaseLinks& rLinks = pDoc->GetLinkManager()->GetLinks();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rLinks.size());
+    tools::SvRef<sfx2::SvBaseLink> xLink = rLinks[0];
+    xLink->Closed();
+
+    // Without the fix, the cells stayed formulas, and turned into Err:540 at the next recalc.
+    for (const ScAddress& rPos : { ScAddress(1, 1, 0), ScAddress(2, 3, 0), ScAddress(3, 1, 0) })
+    {
+        CPPUNIT_ASSERT_EQUAL(CELLTYPE_VALUE, pDoc->GetCellType(rPos));
+        CPPUNIT_ASSERT_EQUAL(999.0, pDoc->GetValue(rPos));
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkCacheSavedToOds)
+{
+    createScDoc("xlsx/external-link-stale-cache.xlsx");
+    save(TestFilter::ODS);
+
+    // Without the fix, no cell marked the cached table as used, so it was not written.
+    xmlDocUniquePtr pContent = parseExport(u"content.xml"_ustr);
+    CPPUNIT_ASSERT(pContent);
+    assertXPath(pContent, "//table:table-source", 1);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

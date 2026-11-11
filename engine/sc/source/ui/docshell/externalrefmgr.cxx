@@ -34,6 +34,7 @@
 #include <globstr.hrc>
 #include <scresid.hxx>
 #include <cellvalue.hxx>
+#include <dociter.hxx>
 #include <defaultsoptions.hxx>
 #include <scmod.hxx>
 
@@ -2277,6 +2278,41 @@ void ScExternalRefManager::insertRefCell(sal_uInt16 nFileId, const ScAddress& rC
     }
 
     insertRefCellByIterator(itr, mrDoc.GetFormulaCell(rCell));
+}
+
+void ScExternalRefManager::insertAllRefCells()
+{
+    if (!hasExternalData())
+        return;
+
+    std::set<sal_uInt16> aFileIds;
+    ScFormulaGroupIterator aIter(mrDoc);
+    for (sc::FormulaGroupEntry* pEntry = aIter.first(); pEntry; pEntry = aIter.next())
+    {
+        // The cells of a group share their code, so it is read once for all of them.
+        ScFormulaCell** ppCells = pEntry->mbShared ? pEntry->mpCells : &pEntry->mpCell;
+        const size_t nCells = pEntry->mbShared ? pEntry->mnLength : 1;
+
+        // The RPN tokens include expanded names that may contain external refs, and
+        // the normal tokens are also read in case the compile failed.
+        const ScTokenArray* pCode = (*ppCells)->GetCode();
+        aFileIds.clear();
+        for (const auto& rTokens : { pCode->Tokens(), pCode->RPNTokens() })
+        {
+            for (const formula::FormulaToken* pToken : rTokens)
+            {
+                if (pToken->IsExternalRef())
+                    aFileIds.insert(static_cast<const ScExternalToken*>(pToken)->GetFileId());
+            }
+        }
+
+        for (sal_uInt16 nFileId : aFileIds)
+        {
+            RefCellMap::iterator itr = maRefCells.try_emplace(nFileId).first;
+            for (size_t i = 0; i < nCells; ++i)
+                insertRefCellByIterator(itr, ppCells[i]);
+        }
+    }
 }
 
 void ScExternalRefManager::insertRefCellFromTemplate( ScFormulaCell* pTemplateCell, ScFormulaCell* pCell )

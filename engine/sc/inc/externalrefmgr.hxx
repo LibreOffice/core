@@ -739,6 +739,9 @@ public:
      */
     void insertRefCellFromTemplate( ScFormulaCell* pTemplateCell, ScFormulaCell* pCell );
 
+    /** Register the formula cells that refer to an external document, after an import. */
+    SC_DLLPUBLIC void insertAllRefCells();
+
     SC_DLLPUBLIC bool hasCellExternalReference(const ScAddress& rCell);
 
     void enableDocTimer( bool bEnable );
