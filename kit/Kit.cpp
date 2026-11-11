@@ -206,6 +206,10 @@ bool isURPEnabled() { return EnableWebsocketURP; }
 /// system root, not the jail.
 static std::string JailRoot;
 
+/// The jail's writable tmp as this process sees it: /tmp inside a chroot, or the absolute path
+/// without one. Empty until the jail is set up.
+static std::string KitTmpPath;
+
 std::string getJailRoot() { return JailRoot; }
 
 #if !MOBILEAPP
@@ -1859,6 +1863,8 @@ bool Document::forkToSave(const std::function<void()>& childSave, int viewId,
 
         SigUtil::addActivity("forked background save process: " +
                              std::to_string(getpid()));
+
+        JailUtil::enterCrashCoreDirectory(KitTmpPath);
 
         threadGuard.clear();
 
@@ -4931,6 +4937,8 @@ void lokit_main(
                 LOG_SFL("chdir(\"/tmp\") in jail failed");
                 Util::forcedExit(EX_SOFTWARE);
             }
+            KitTmpPath = "/tmp";
+            JailUtil::enterCrashCoreDirectory(KitTmpPath);
 
 #if HAVE_LIBCAP
             if (usingMountNamespace)
@@ -4992,6 +5000,8 @@ void lokit_main(
                 LOG_SFL("chdir(\"" << tmpPath << "\") failed");
                 Util::forcedExit(EX_SOFTWARE);
             }
+            KitTmpPath = tmpPath;
+            JailUtil::enterCrashCoreDirectory(KitTmpPath);
 
 #if ENABLE_DEBUG
             // The developer's own font directories, taken while HOME still names the real home.

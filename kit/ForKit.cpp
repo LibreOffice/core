@@ -1150,6 +1150,12 @@ int forkit_main(int argc, char** argv)
             NoCapsForKit = true;
         }
 
+        else if (std::strstr(cmd, "--crash-core-path=") == cmd)
+        {
+            eq = std::strchr(cmd, '=');
+            JailUtil::setCrashCorePath(std::string(eq + 1));
+        }
+
         // landlock is the only isolation available, so failing to apply it is fatal
         else if (std::strstr(cmd, "--require-landlock") == cmd)
         {

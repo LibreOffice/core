@@ -2529,6 +2529,10 @@ void COOLWSD::innerInitialize(Poco::Util::Application& self)
         throw Poco::Util::MissingOptionException("systemplate");
     }
 
+#if !MOBILEAPP
+    JailUtil::setCrashCorePath(ConfigUtil::getPathFromConfig("crash_core_path"));
+#endif
+
     ChildRoot = ConfigUtil::getPathFromConfig("child_root_path");
     if (ChildRoot.empty())
     {
@@ -3858,6 +3862,9 @@ bool COOLWSD::createForKit()
 
     if (NoSeccomp)
         args.push_back("--noseccomp");
+
+    if (!JailUtil::getCrashCorePath().empty())
+        args.push_back("--crash-core-path=" + JailUtil::getCrashCorePath());
 
     args.push_back("--ui=" + UserInterface);
 

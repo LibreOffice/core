@@ -103,6 +103,17 @@ bool isCrashedJailKept(const std::string& root);
 /// and no existing file in corePath is replaced.
 int moveCrashCores(const std::string& tmpDir, const std::string& corePath);
 
+/// Sets the directory the core dumps in a jail's tmp are moved to when the jail is removed. An
+/// empty path, the default, keeps no core dumps.
+void setCrashCorePath(const std::string& path);
+
+/// The directory set by setCrashCorePath.
+const std::string& getCrashCorePath();
+
+/// When a crash core path is set, makes tmpDir/core.<pid> the working directory of this process,
+/// so that a relative core pattern writes the core dump of this process there.
+void enterCrashCoreDirectory(const std::string& tmpDir);
+
 /// Remove all jails.
 void cleanupJails(const std::string& jailRoot);
 

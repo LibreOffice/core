@@ -98,6 +98,7 @@ const Util::UnorderedStringMap<std::string> DefAppConfig = {
     { "child_root_path", "jails" },
     { "client_document_loading.enable", "false" },
     { "comment_avatar", "" },
+    { "crash_core_path", "" },
     { "deepl.allow_user_settings", "false" },
     { "deepl.api_url", "" },
     { "deepl.auth_key", "" },

@@ -448,22 +448,39 @@ std::pair<std::string, std::string> getAssocTmpParentOfJail(const std::string& r
     contents cannot be removed via the path/<jailid>/tmp view, and
     in any case the path/<jailid>/tmp should be removed.
 */
+#if ENABLE_CHILDROOTS
+/// The path/tmp/<prefix><jailid> dir that belongs to the jail path/<jailid>.
+std::string assocOfJail(const std::string& root, const std::string& prefix)
+{
+    const std::pair<std::string, std::string> assoc = getAssocTmpParentOfJail(root);
+    return assoc.first + prefix + assoc.second;
+}
+#endif
+
 void removeAssocTmpOfJail(const std::string &root)
 {
 #if ENABLE_CHILDROOTS
-    const std::pair<std::string, std::string> assoc = getAssocTmpParentOfJail(root);
-    const Poco::Path jailPath(assoc.first);
-    const std::string& jailId = assoc.second;
-
-    Poco::Path coolTmpPath(jailPath);
-    coolTmpPath.pushDirectory(std::string("cool-") + jailId);
-    FileUtil::removeFile(coolTmpPath.toString(), true);
+    FileUtil::removeFile(assocOfJail(root, "cool-"), true);
 
     // Also remove the per-jail systemplate copy created when
     // sysTemplateIncomplete is true (read-only systemplate).
-    Poco::Path sysTemplatePath(jailPath);
-    sysTemplatePath.pushDirectory(std::string("systemplate-") + jailId);
-    FileUtil::removeFile(sysTemplatePath.toString(), true);
+    FileUtil::removeFile(assocOfJail(root, "systemplate-"), true);
+#endif
+}
+
+/// The directory core dumps are moved to when a jail is removed, or empty to keep none.
+std::string CrashCorePath;
+
+/// Moves the core dumps in the tmp of the jail at root to CrashCorePath. The tmp is reached both
+/// as path/tmp/cool-<jailid>, which is what a mounted tmp shows from outside a mount namespace,
+/// and as path/<jailid>/tmp, which is where the jail without capabilities keeps it.
+void collectCrashCores([[maybe_unused]] const std::string& root)
+{
+#if ENABLE_CHILDROOTS
+    if (CrashCorePath.empty())
+        return;
+    moveCrashCores(assocOfJail(root, "cool-"), CrashCorePath);
+    moveCrashCores(Poco::Path(root, "tmp").toString(), CrashCorePath);
 #endif
 }
 
@@ -673,6 +690,19 @@ int moveCrashCores([[maybe_unused]] const std::string& tmpDir,
     return moved;
 }
 
+void setCrashCorePath(const std::string& path) { CrashCorePath = path; }
+
+const std::string& getCrashCorePath() { return CrashCorePath; }
+
+void enterCrashCoreDirectory(const std::string& tmpDir)
+{
+    if (CrashCorePath.empty())
+        return;
+
+    const std::string directory = tmpDir + "/core." + std::to_string(getpid());
+    if (mkdir(directory.c_str(), S_IRWXU) == -1 || chdir(directory.c_str()) == -1)
+        LOG_SYS("Cannot make [" << directory << "] the working directory for a core dump");
+}
 bool tryRemoveJail(const std::string& root)
 {
 #if ENABLE_CHILDROOTS
@@ -682,6 +712,8 @@ bool tryRemoveJail(const std::string& root)
         return false;
 
     LOG_TRC("Do remove of jail [" << root << ']');
+
+    collectCrashCores(root);
 
     // A jail marked as copied has nothing mounted in it.
     if (!emptyJail && !isJailCopied(root))
