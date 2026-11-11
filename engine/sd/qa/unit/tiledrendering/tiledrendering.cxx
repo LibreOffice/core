@@ -9168,6 +9168,71 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPresentationCleanupOfAMasterUpdat
     CPPUNIT_ASSERT_GREATER(0, aView.m_nDocumentSizeChanged);
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPresentationCleanupOfNotesEmptiesTheNotesPane)
+{
+    // Given a slide with speaker notes, shown in the notes pane:
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/presentation-lint.fodp"));
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    SdTestViewCallback aView;
+
+    dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                    { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, true) });
+    // The pane stays open for the documents that the later tests load, so it closes again when
+    // this test ends.
+    comphelper::ScopeGuard aClosePane(
+        [this]
+        {
+            dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                            { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, false) });
+            Scheduler::ProcessEventsToIdle();
+        });
+    pXImpressDocument->setPart(2);
+
+    // The pane opens on a later update of the view configuration, which waits on a timer.
+    const std::string aNotes("Remember to mention the release schedule.");
+    for (int i = 0; i < 100 && aView.m_aNotesPanelText != aNotes; ++i)
+    {
+        Scheduler::ProcessEventsToIdle();
+        if (aView.m_aNotesPanelText != aNotes)
+            osl::Thread::wait(std::chrono::milliseconds(50));
+    }
+    CPPUNIT_ASSERT_EQUAL(aNotes, aView.m_aNotesPanelText);
+
+    requestCleanup(u"{\"action\":\"scan\",\"request\":1,"
+                   u"\"options\":{\"forPublication\":true}}"_ustr);
+    CPPUNIT_ASSERT_MESSAGE("the scan never reported finishing",
+                           waitForCleanupEvent(aView, "finished"));
+
+    const auto oList = firstCleanupEvent(aView, "list");
+    CPPUNIT_ASSERT(oList);
+
+    const int nRowId = cleanupRowId(*oList, "notes");
+    CPPUNIT_ASSERT(nRowId > 0);
+
+    // When the notes of that slide are removed:
+    const std::size_t nSeen = aView.m_aCommandResults.size();
+    requestCleanup(u"{\"action\":\"fix\",\"request\":2,\"run\":1,\"row\":"
+                   + OUString::number(nRowId) + "}");
+    CPPUNIT_ASSERT_MESSAGE("the cleanup never reported ending",
+                           waitForCleanupEvent(aView, "fixed", nSeen));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the notes pane shows the notes empty at once. Without the accompanying fix in place,
+    // this test would have failed: the pane kept the old text until the slide changed.
+    CPPUNIT_ASSERT_EQUAL(std::string(), aView.m_aNotesPanelText);
+
+    // Taking the cleanup back shows the notes in the pane again, and making it again empties them.
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(aNotes, aView.m_aNotesPanelText);
+
+    dispatchCommand(mxComponent, u".uno:Redo"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::string(), aView.m_aNotesPanelText);
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testCanvasPreviewRectsBroadcast)
 {
     SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");

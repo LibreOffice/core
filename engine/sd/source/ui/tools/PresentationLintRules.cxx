@@ -43,6 +43,7 @@
 
 #include <DrawViewShell.hxx>
 #include <ModelTraverser.hxx>
+#include <NotesPanelView.hxx>
 #include <View.hxx>
 #include <ViewShellBase.hxx>
 #include <drawdoc.hxx>
@@ -484,6 +485,10 @@ public:
             return;
 
         endTextEdit(rViewShellBase);
+
+        // A notes pane that someone is typing in writes its text back and lets the notes go, so
+        // the cleanup empties the text that was last typed.
+        NotesPanelView::releaseViews(pTextObject);
 
         if (mrDoc.IsUndoEnabled())
             mrDoc.AddUndo(mrDoc.GetSdrUndoFactory().CreateUndoObjectSetText(*pObject, 0));

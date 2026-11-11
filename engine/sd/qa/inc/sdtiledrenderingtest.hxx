@@ -96,6 +96,8 @@ public:
     std::vector<std::pair<std::string, std::string>> m_aJSDialogActions;
     /// The kit window ids of the dialogs sent whole, by the id of the dialog.
     std::map<std::string, std::string> m_aJSDialogWindowIds;
+    /// The paragraphs of the speaker notes in the last update the notes pane sent, one per line.
+    std::string m_aNotesPanelText;
     /** The results the uno commands reported, in the order they arrived. Each entry is the whole
         payload: the name of the command, whether it worked and the result it carries. */
     std::vector<boost::property_tree::ptree> m_aCommandResults;

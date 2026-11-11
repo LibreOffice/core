@@ -22,6 +22,7 @@
 #include <Window.hxx>
 #include <drawdoc.hxx>
 #include <sdmod.hxx>
+#include <comphelper/flagguard.hxx>
 #include <officecfg/Office/Common.hxx>
 #include <sfx2/bindings.hxx>
 #include <sfx2/viewfrm.hxx>
@@ -332,6 +333,7 @@ void NotesPanelView::setNotesToDoc()
         mxEditedNotesObj = pNotesTextObj;
     }
 
+    comphelper::FlagRestorationGuard aWritingGuard(mbWritingNotes, true);
     std::optional<OutlinerParaObject> pNewText = maOutliner.CreateParaObject();
     pNotesTextObj->SetOutlinerParaObject(std::move(pNewText));
     if (pNotesTextObj->IsEmptyPresObj())
@@ -399,18 +401,10 @@ void NotesPanelView::onGrabFocus()
     if (mbInFocus || isLocked() || isViewReadOnly())
         return;
 
-    // The notes object can change without this view being told, for example by an undo in
-    // another view, so the copy here is read again when it differs.
+    // The copy here is read again when it differs from the notes in the document.
     SdrTextObj* pNotesTextObj = getEditedNotesObj();
-    if (pNotesTextObj != getNotesTextObj())
+    if (pNotesTextObj != getNotesTextObj() || (pNotesTextObj && !showsTextOf(*pNotesTextObj)))
         FillOutliner();
-    else if (pNotesTextObj)
-    {
-        const OutlinerParaObject* pDocText = pNotesTextObj->GetOutlinerParaObject();
-        const std::optional<OutlinerParaObject> pPaneText = maOutliner.CreateParaObject();
-        if (pDocText && (!pPaneText || *pDocText != *pPaneText))
-            FillOutliner();
-    }
     mbInFocus = true;
 
     clearPlaceholder();
@@ -432,6 +426,17 @@ void NotesPanelView::onLoseFocus()
 
     invalidateUndoState();
     refreshPageViews(getEditedNotesPage(), this);
+}
+
+/// Whether the text here is the text the notes object holds in the document.
+bool NotesPanelView::showsTextOf(const SdrTextObj& rNotesTextObj)
+{
+    const OutlinerParaObject* pDocText = rNotesTextObj.GetOutlinerParaObject();
+    if (!pDocText)
+        return !maOutliner.GetEditEngine().HasText();
+
+    const std::optional<OutlinerParaObject> pPaneText = maOutliner.CreateParaObject();
+    return pPaneText && *pDocText == *pPaneText;
 }
 
 /// While the notes have the focus, the Undo and Redo state comes from the notes history, so it
@@ -487,6 +492,7 @@ void NotesPanelView::commitNotes()
     // written meanwhile in another view stay.
     if (!pNotesTextObj->IsEmptyPresObj() && !pNotesTextObj->HasText())
     {
+        comphelper::FlagRestorationGuard aWritingGuard(mbWritingNotes, true);
         if (SdPage* pPage = dynamic_cast<SdPage*>(pNotesTextObj->getSdrPageFromSdrObject()))
             pPage->RestoreDefaultText(pNotesTextObj, pNotesTextObj->GetCustomPromptText());
     }
@@ -531,6 +537,18 @@ IMPL_LINK(NotesPanelView, EventMultiplexerListener, sdtools::EventMultiplexerEve
             FillOutliner();
             onResize();
             break;
+        case EventMultiplexerEventId::ShapeChanged:
+        {
+            // The notes in the document change without a pane, for example by an undo or a
+            // redo. A pane that someone is typing in keeps its text, and the other panes read the
+            // notes again.
+            SdrTextObj* pNotesTextObj = getEditedNotesObj();
+            if (pNotesTextObj && !mbInFocus && !mbWritingNotes
+                && rEvent.mpUserData == pNotesTextObj->getSdrPageFromSdrObject()
+                && !showsTextOf(*pNotesTextObj))
+                FillOutliner();
+            break;
+        }
         case EventMultiplexerEventId::KitReadOnlyViewChanged:
             // Keep the typing done before the switch.
             onLoseFocus();

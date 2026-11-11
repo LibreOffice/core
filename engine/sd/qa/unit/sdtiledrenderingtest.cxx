@@ -25,6 +25,25 @@
 
 using namespace css;
 
+namespace
+{
+/** The first node named aName at any depth under rTree, or null when there is none. */
+const boost::property_tree::ptree* findNode(const boost::property_tree::ptree& rTree,
+                                            std::string_view aName)
+{
+    for (const auto& rChild : rTree)
+    {
+        if (rChild.first == aName)
+            return &rChild.second;
+
+        if (const boost::property_tree::ptree* pFound = findNode(rChild.second, aName))
+            return pFound;
+    }
+
+    return nullptr;
+}
+}
+
 SdTiledRenderingTest::SdTiledRenderingTest()
     : UnoApiXmlTest(u"/sd/qa/unit/tiledrendering/data/"_ustr)
     , m_bFound(true)
@@ -396,6 +415,24 @@ void SdTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             if (itKitWindowId != aTree.not_found() && itDialogId != aTree.not_found())
                 m_aJSDialogWindowIds[itDialogId->second.get_value<std::string>()]
                     = itKitWindowId->second.get_value<std::string>();
+
+            // The notes pane sends the whole text of the notes it shows, as paragraphs.
+            if (aTree.get("jsontype", std::string()) == "notespanel")
+            {
+                if (const boost::property_tree::ptree* pParagraphs = findNode(aTree, "paragraphs"))
+                {
+                    m_aNotesPanelText.clear();
+                    bool bFirst = true;
+                    for (const auto& rParagraph : *pParagraphs)
+                    {
+                        if (!bFirst)
+                            m_aNotesPanelText += "\n";
+
+                        bFirst = false;
+                        m_aNotesPanelText += rParagraph.second.get("text", std::string());
+                    }
+                }
+            }
 
             auto itData = aTree.find("data");
             if (itData == aTree.not_found())

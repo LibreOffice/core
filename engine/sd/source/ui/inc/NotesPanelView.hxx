@@ -44,6 +44,9 @@ class NotesPanelView final : public ::sd::SimpleOutlinerView
 
     bool mbInFocus = false;
 
+    /// True while this view writes its own text to the notes object in the document.
+    bool mbWritingNotes = false;
+
     /// The notes page the outliner was filled from. It may have no notes object.
     ::unotools::WeakReference<SdPage> mxEditedNotesPage;
     /// The notes object the outliner was filled from, or null when the notes page has none.
@@ -59,6 +62,7 @@ class NotesPanelView final : public ::sd::SimpleOutlinerView
     void clearPlaceholder();
     void commitNotes();
     void invalidateUndoState();
+    bool showsTextOf(const SdrTextObj& rNotesTextObj);
     bool isLocked();
     bool isViewReadOnly();
 
