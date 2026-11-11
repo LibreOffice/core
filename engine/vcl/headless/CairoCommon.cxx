@@ -1367,7 +1367,11 @@ bool CairoCommon::drawGradient(const tools::PolyPolygon& rPolyPolygon, const Gra
     if (rGradient.GetStyle() != css::awt::GradientStyle_LINEAR
         && rGradient.GetStyle() != css::awt::GradientStyle_RADIAL)
         return false; // unsupported
-    if (rGradient.GetSteps() != 0)
+    const sal_uInt16 nSteps = rGradient.GetSteps();
+    const bool bBackendDefault = nSteps == 0;
+    // cairo draws a continuous gradient, which shows every level of 8-bit color channels.
+    const bool bEveryColorLevel = nSteps >= 255;
+    if (!bBackendDefault && !bEveryColorLevel)
         return false; // We can't tell cairo how many colors to use in the gradient.
 
     cairo_t* cr = getCairoContext(true, bAntiAlias);

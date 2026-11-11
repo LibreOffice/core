@@ -32,6 +32,8 @@
 #include <bufferdevice.hxx>
 #include <window.h>
 
+#include <cstdlib>
+
 const size_t INITIAL_SETUP_ACTION_COUNT = 5;
 
 class VclOutdevTest : public test::BootstrapFixture
@@ -310,6 +312,36 @@ CPPUNIT_TEST_FIXTURE(VclOutdevTest, testDrawBitmap)
     auto pBmpAction = static_cast<MetaBmpAction*>(pAction);
     CPPUNIT_ASSERT_EQUAL(Size(16, 16), pBmpAction->GetBitmap().GetSizePixel());
     CPPUNIT_ASSERT_EQUAL(Point(0, 0), pBmpAction->GetPoint());
+}
+
+CPPUNIT_TEST_FIXTURE(VclOutdevTest, testDrawGradientManySteps)
+{
+    // A linear gradient of 255 steps, as Calc draws a data bar, goes smoothly from its start color
+    // at the left to its end color at the right.
+    ScopedVclPtrInstance<VirtualDevice> pVDev;
+    pVDev->SetOutputSizePixel(Size(300, 20));
+    pVDev->SetBackground(Wallpaper(COL_BLACK));
+    pVDev->Erase();
+
+    Gradient aGradient(css::awt::GradientStyle_LINEAR, COL_LIGHTRED, COL_WHITE);
+    aGradient.SetSteps(255);
+    aGradient.SetAngle(900_deg10);
+    pVDev->DrawGradient(tools::Rectangle(Point(0, 0), Size(300, 20)), aGradient);
+
+    const Color aLeft = pVDev->GetPixel(Point(1, 10));
+    const Color aRight = pVDev->GetPixel(Point(298, 10));
+    CPPUNIT_ASSERT_GREATEREQUAL(sal_uInt8(245), aLeft.GetRed());
+    CPPUNIT_ASSERT_LESSEQUAL(sal_uInt8(10), aLeft.GetGreen());
+    CPPUNIT_ASSERT_GREATEREQUAL(sal_uInt8(245), aRight.GetGreen());
+    CPPUNIT_ASSERT_GREATEREQUAL(sal_uInt8(245), aRight.GetBlue());
+
+    // no band wider than a few pixels: neighbours differ by little
+    for (tools::Long x = 1; x < 299; ++x)
+    {
+        const int nPrev = pVDev->GetPixel(Point(x - 1, 10)).GetGreen();
+        const int nCur = pVDev->GetPixel(Point(x, 10)).GetGreen();
+        CPPUNIT_ASSERT_LESSEQUAL(3, std::abs(nCur - nPrev));
+    }
 }
 
 CPPUNIT_TEST_FIXTURE(VclOutdevTest, testDrawScaleBitmap)
