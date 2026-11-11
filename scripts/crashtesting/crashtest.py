@@ -25,8 +25,9 @@ crashes.tsv, sandbox.tsv and slowsave.tsv for the whole list, and backtraces/ wi
 backtrace per kit crash, sandbox abort or slow save whose core was found.
 
 Build the tree with --enable-debug, so that a document which makes the kit reach outside its
-sandbox aborts it (SAL_ABORT_ON_FORBIDDEN). Cores need a core_pattern that writes to a
-directory, passed as --cores, or systemd-coredump.
+sandbox aborts it (SAL_ABORT_ON_FORBIDDEN). With the core_pattern "core", coolwsd moves each core
+into --cores, by default outdir/cores, as core.<pid>. A core_pattern that writes to a directory
+needs that directory as --cores. systemd-coredump works too.
 """
 
 import argparse
@@ -45,7 +46,7 @@ TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 READY_SECONDS, STOP_SECONDS = 120, 60
 
 
-def coolwsd_command(port, workers):
+def coolwsd_command(port, workers, cores):
     # No capabilities: the kits run under landlock rather than in a chroot, and can dump core.
     return [os.path.join(TREE, 'coolwsd'), f'--port={port}', '--unattended',
             '--disable-cool-user-checking',
@@ -56,7 +57,7 @@ def coolwsd_command(port, workers):
             '--o:security.capabilities=false', f'--o:num_prespawn_children={workers}',
             '--o:per_document.max_concurrency=2',
             '--o:mount_jail_tree=false', '--o:logging.level=warning',
-            '--o:logging.file[@enable]=false',
+            '--o:logging.file[@enable]=false', '--o:crash_core_path=' + cores,
             '--o:admin_console.username=admin', '--o:admin_console.password=admin']
 
 
@@ -121,7 +122,7 @@ def run_chunk(chunk, tasks, args):
         for task, path in tasks:
             f.write(f'{task}\t{path}\n')
     with open(os.path.join(chunk, 'coolwsd.log'), 'w') as log:
-        wsd = subprocess.Popen(coolwsd_command(args.port, args.workers), cwd=TREE,
+        wsd = subprocess.Popen(coolwsd_command(args.port, args.workers, args.cores), cwd=TREE,
                                stdout=log, stderr=subprocess.STDOUT, preexec_fn=allow_cores)
         try:
             wait_until_ready(wsd, args.port)
@@ -157,13 +158,16 @@ def main():
     parser.add_argument('--task-size', type=int, default=100,
                         help='documents per task number (default: 100)')
     parser.add_argument('--port', type=int, default=9990, help='coolwsd port (default: 9990)')
-    parser.add_argument('--cores', help='directory that core_pattern writes cores into')
+    parser.add_argument('--cores',
+                        help='directory that cores are collected in (default: outdir/cores)')
     parser.add_argument('--keep-exports', action='store_true',
                         help='keep the exports that reloaded fine')
     parser.add_argument('list', help='file with one document path per line, or a directory')
     parser.add_argument('outdir', help='output directory')
     args = parser.parse_args()
     args.outdir = os.path.abspath(args.outdir)
+    args.cores = os.path.abspath(args.cores or os.path.join(args.outdir, 'cores'))
+    os.makedirs(args.cores, exist_ok=True)
 
     if not os.path.exists(os.path.join(TREE, 'coolwsd')):
         sys.exit(f'no coolwsd in {TREE}: build the tree first')
