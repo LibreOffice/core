@@ -195,7 +195,26 @@ const SwTextNode* GetBodyTextNode( const SwDoc& rDoc, SwPosition& rPos,
                 pTextNode = rPos.GetNode().GetTextNode();
                 if ( RndStdIds::FLY_AT_PARA == rAnchor.GetAnchorId() )
                 {
-                    rPos.AssignStartIndex(*pTextNode);
+                    if (pTextNode)
+                    {
+                        rPos.AssignStartIndex(*pTextNode);
+                    }
+                    else if (const SwTableNode* pTableNode = rPos.GetNode().GetTableNode())
+                    {
+                        // A paragraph-anchored frame may use the table node when a selected
+                        // table is converted to a frame. Keep rPos at the table start so the
+                        // frame sorts at its anchor, and use the first cell paragraph for
+                        // callers that need a text node.
+                        SwNodeIndex aNodeIndex(*pTableNode);
+                        const SwNodeOffset nEnd = pTableNode->EndOfSectionIndex();
+                        SwContentNode* pContentNode;
+                        while ((pContentNode = SwNodes::GoNext(&aNodeIndex))
+                               && aNodeIndex.GetIndex() < nEnd)
+                        {
+                            if ((pTextNode = pContentNode->GetTextNode()))
+                                break;
+                        }
+                    }
                 }
 
                 // do not break yet, might be as well in Header/Footer/Footnote/Fly
