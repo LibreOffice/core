@@ -137,7 +137,9 @@ struct UpdateFormulaCell
         // token of svExternal*. Additionally check for INDIRECT() that can be
         // called with any constructed URI string.
         ScTokenArray* pCode = pCell->GetCode();
-        if (!pCode->HasExternalRef() && !pCode->HasOpCode(ocIndirect))
+        // A name that the formula uses has its external references and INDIRECT in the RPN only.
+        if (!pCode->HasExternalRef() && !pCode->HasExternalRefRPN()
+            && !pCode->HasOpCode(ocIndirect) && !pCode->HasOpCodeRPN(ocIndirect))
             return;
 
         if (pCode->GetCodeError() != FormulaError::NONE)

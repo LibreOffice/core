@@ -342,6 +342,7 @@ public:
     bool HasReferences() const;
 
     bool    HasExternalRef() const;
+    bool    HasExternalRefRPN() const;
     bool    HasOpCode( OpCode ) const;
     bool    HasOpCodeRPN( OpCode ) const;
     /// Token of type svIndex or opcode ocColRowName

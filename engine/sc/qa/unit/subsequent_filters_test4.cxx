@@ -61,6 +61,7 @@
 #include <com/sun/star/text/textfield/Type.hpp>
 
 #include <externalrefmgr.hxx>
+#include <rangenam.hxx>
 #include <sfx2/linkmgr.hxx>
 
 #include "helper/qahelper.hxx"
@@ -1770,6 +1771,13 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkStaleCacheAfterAllow)
     // Nothing is read from the source until the user allows it.
     CPPUNIT_ASSERT_EQUAL(999.0, pDoc->GetValue(ScAddress(1, 1, 0)));
 
+    // E2 refers to the source through a name that uses INDIRECT.
+    const OUString aInd = "INDIRECT(\"'" + *pRefMgr->getExternalFileName(0) + "'#$Feuille1.$B$2\")";
+    auto pInd = std::make_unique<ScRangeData>(*pDoc, u"Ind"_ustr, aInd);
+    CPPUNIT_ASSERT(pDoc->GetRangeName().insert(std::move(pInd)));
+    pDoc->SetString(ScAddress(4, 1, 0), u"=Ind"_ustr);
+    CPPUNIT_ASSERT_EQUAL(999.0, pDoc->GetValue(ScAddress(4, 1, 0)));
+
     // What "allowlinkupdate" calls: ScDocShell::AllowLinkUpdate hides it and updates no link.
     static_cast<SfxObjectShell*>(getScDocShell())->AllowLinkUpdate();
 
@@ -1780,6 +1788,10 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkStaleCacheAfterAllow)
         CPPUNIT_ASSERT_EQUAL(350.0, pDoc->GetValue(ScAddress(nCol, 2, 0)));
         CPPUNIT_ASSERT_EQUAL(80.0, pDoc->GetValue(ScAddress(nCol, 3, 0)));
     }
+
+    // Without the fix, a cell that refers to the source through a name was not recalculated.
+    CPPUNIT_ASSERT_EQUAL(100.0, pDoc->GetValue(ScAddress(3, 1, 0)));
+    CPPUNIT_ASSERT_EQUAL(100.0, pDoc->GetValue(ScAddress(4, 1, 0)));
 }
 
 CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkBreakKeepsValues)

@@ -435,6 +435,16 @@ bool FormulaTokenArray::HasExternalRef() const
     return false;
 }
 
+bool FormulaTokenArray::HasExternalRefRPN() const
+{
+    for (auto i: RPNTokens())
+    {
+        if (i->IsExternalRef())
+            return true;
+    }
+    return false;
+}
+
 bool FormulaTokenArray::HasOpCode( OpCode eOp ) const
 {
     for (auto i: Tokens())
