@@ -1812,6 +1812,22 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkCacheSavedToOds)
     assertXPath(pContent, "//table:table-source", 1);
 }
 
+CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkSharedFormula)
+{
+    // B2:B4 hold one shared formula, =[1]Feuille1!B2, cached as 999.
+    createScDoc("xlsx/external-link-shared-formula.xlsx");
+    ScDocument* pDoc = getScDoc();
+
+    // Without the fix, [1] in the shared formula became a second file, named 1.
+    CPPUNIT_ASSERT(!pDoc->GetExternalRefManager()->getExternalFileName(1));
+
+    static_cast<SfxObjectShell*>(getScDocShell())->AllowLinkUpdate();
+
+    CPPUNIT_ASSERT_EQUAL(100.0, pDoc->GetValue(ScAddress(1, 1, 0)));
+    CPPUNIT_ASSERT_EQUAL(350.0, pDoc->GetValue(ScAddress(1, 2, 0)));
+    CPPUNIT_ASSERT_EQUAL(80.0, pDoc->GetValue(ScAddress(1, 3, 0)));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

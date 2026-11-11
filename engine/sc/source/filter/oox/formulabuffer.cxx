@@ -200,6 +200,7 @@ private:
 
 void applySharedFormulas(
     ScDocumentImport& rDoc,
+    const Sequence<ExternalLinkInfo>& rExternalLinks,
     std::vector<FormulaBuffer::SharedFormulaEntry>& rSharedFormulas,
     std::vector<FormulaBuffer::SharedFormulaDesc>& rCells,
     WorkbookHelper& rWorkbookHelper)
@@ -214,6 +215,7 @@ void applySharedFormulas(
             const OUString& rTokenStr = rEntry.maTokenStr;
 
             ScCompiler aComp(rDoc.getDoc(), aPos, formula::FormulaGrammar::GRAM_OOXML, true, false);
+            aComp.SetExternalLinks(rExternalLinks);
             std::unique_ptr<ScTokenArray> pArray = aComp.CompileString(rTokenStr);
             if (pArray)
             {
@@ -549,7 +551,7 @@ void processSheetFormulaCells(
     const Sequence<ExternalLinkInfo>& rExternalLinks, WorkbookHelper& rWorkbookHelper )
 {
     if (rItem.mpSharedFormulaEntries && rItem.mpSharedFormulaIDs)
-        applySharedFormulas(rDoc, *rItem.mpSharedFormulaEntries,
+        applySharedFormulas(rDoc, rExternalLinks, *rItem.mpSharedFormulaEntries,
                             *rItem.mpSharedFormulaIDs, rWorkbookHelper);
 
     if (rItem.mpCellFormulas)
