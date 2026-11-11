@@ -33,9 +33,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <dirent.h>
 #include <fcntl.h>
 #include <fstream>
 #include <string>
+#include <string_view>
 #include <sys/mount.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -556,6 +558,119 @@ bool isCrashedJailKept(const std::string& root)
     const std::time_t now = std::time(nullptr);
     const auto noted = static_cast<std::time_t>(noteStat.modifiedTimeMs() / 1000);
     return noted <= now && now < noted + CrashedJailKeepSeconds;
+}
+
+#ifdef __linux__
+namespace
+{
+/// The number in a name core.<number>, or 0 for any other name.
+pid_t numberInCoreName(std::string_view name)
+{
+    static constexpr std::string_view prefix = "core.";
+    if (!name.starts_with(prefix) || name.size() == prefix.size())
+        return 0;
+    name.remove_prefix(prefix.size());
+    if (name.find_first_not_of("0123456789") != std::string_view::npos)
+        return 0;
+    const auto [pid, success] = NumUtil::i32FromString(name);
+    return success && pid > 0 ? pid : 0;
+}
+
+/// A directory stream on a duplicate of fd, so closedir leaves fd open. Null on failure.
+DIR* openDirectoryCopy(int fd)
+{
+    const int copyFd = dup(fd);
+    DIR* dir = copyFd < 0 ? nullptr : fdopendir(copyFd);
+    if (!dir && copyFd >= 0)
+        close(copyFd);
+    return dir;
+}
+
+/// The name of the core dump in the directory dirFd: a regular file with a single link, named core,
+/// or core.<number> when core_uses_pid is set. Empty when there is none.
+std::string findCoreDump(int dirFd)
+{
+    struct stat st;
+    if (fstatat(dirFd, "core", &st, AT_SYMLINK_NOFOLLOW) == 0 && S_ISREG(st.st_mode) &&
+        st.st_nlink == 1)
+        return "core";
+
+    DIR* dir = openDirectoryCopy(dirFd);
+    if (!dir)
+        return std::string();
+
+    std::string found;
+    while (const dirent* entry = readdir(dir))
+    {
+        if (numberInCoreName(entry->d_name) &&
+            fstatat(dirFd, entry->d_name, &st, AT_SYMLINK_NOFOLLOW) == 0 &&
+            S_ISREG(st.st_mode) && st.st_nlink == 1)
+        {
+            found = entry->d_name;
+            break;
+        }
+    }
+    closedir(dir);
+    return found;
+}
+} // namespace
+#endif // __linux__
+
+int moveCrashCores([[maybe_unused]] const std::string& tmpDir,
+                   [[maybe_unused]] const std::string& corePath)
+{
+    int moved = 0;
+#ifdef __linux__
+    const int tmpFd = open(tmpDir.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (tmpFd < 0)
+        return 0;
+
+    const int coreFd = open(corePath.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    DIR* dir = coreFd < 0 ? nullptr : openDirectoryCopy(tmpFd);
+    if (!dir)
+    {
+        LOG_SYS("Cannot move the core dumps in [" << tmpDir << "] to [" << corePath << ']');
+        if (coreFd >= 0)
+            close(coreFd);
+        close(tmpFd);
+        return 0;
+    }
+
+    while (const dirent* entry = readdir(dir))
+    {
+        const pid_t pid = numberInCoreName(entry->d_name);
+        if (!pid)
+            continue;
+
+        const int subFd =
+            openat(tmpFd, entry->d_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+        if (subFd < 0)
+            continue;
+
+        const std::string dump = findCoreDump(subFd);
+        if (!dump.empty())
+        {
+            const std::string target = "core." + std::to_string(pid);
+            // linkat fails when the target exists, so an existing file in corePath stays.
+            if (linkat(subFd, dump.c_str(), coreFd, target.c_str(), 0) == 0)
+            {
+                unlinkat(subFd, dump.c_str(), 0);
+                LOG_INF("Moved the core dump of pid " << pid << " to [" << corePath << '/'
+                                                       << target << ']');
+                ++moved;
+            }
+            else
+                LOG_WRN_SYS("Cannot move the core dump of pid " << pid << " to [" << corePath
+                                                                 << ']');
+        }
+        close(subFd);
+    }
+
+    closedir(dir);
+    close(coreFd);
+    close(tmpFd);
+#endif
+    return moved;
 }
 
 bool tryRemoveJail(const std::string& root)

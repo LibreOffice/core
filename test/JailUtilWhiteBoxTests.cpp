@@ -45,6 +45,11 @@ class JailUtilWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testCrashNoteStaysInsideTheJail);
     CPPUNIT_TEST(testCrashedJailKeptOnlyForAFreshNote);
     CPPUNIT_TEST(testCrashNoteForANamespaceJail);
+    CPPUNIT_TEST(testCrashCoreMovedWithItsPid);
+    CPPUNIT_TEST(testCrashCoreWithANumberMovedWithItsPid);
+    CPPUNIT_TEST(testCrashCoreLinksStayInTheJail);
+    CPPUNIT_TEST(testCrashCoreOtherNamesStayInTheJail);
+    CPPUNIT_TEST(testCrashCoreKeepsAnExistingFile);
 #endif // __linux__
     CPPUNIT_TEST_SUITE_END();
 
@@ -59,6 +64,11 @@ class JailUtilWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testCrashNoteStaysInsideTheJail();
     void testCrashedJailKeptOnlyForAFreshNote();
     void testCrashNoteForANamespaceJail();
+    void testCrashCoreMovedWithItsPid();
+    void testCrashCoreWithANumberMovedWithItsPid();
+    void testCrashCoreLinksStayInTheJail();
+    void testCrashCoreOtherNamesStayInTheJail();
+    void testCrashCoreKeepsAnExistingFile();
 #endif // __linux__
 };
 
@@ -91,6 +101,32 @@ void writeFile(const std::string& path, const std::string& text)
     std::ofstream file(path);
     file << text;
 }
+
+/// A tmp directory and a core directory, both empty, under one root that is removed at the end.
+struct CrashCoreDirs
+{
+    std::string root = FileUtil::createRandomTmpDir();
+    std::string tmp = root + "/tmp";
+    std::string cores = root + "/cores";
+
+    CrashCoreDirs()
+    {
+        mkdir(tmp.c_str(), S_IRWXU);
+        mkdir(cores.c_str(), S_IRWXU);
+    }
+
+    ~CrashCoreDirs() { FileUtil::removeFile(root, true); }
+
+    /// Creates tmp/<directory>/<name> holding text, and returns its path.
+    std::string addCore(const std::string& directory, const std::string& text,
+                        const std::string& name = "core")
+    {
+        mkdir((tmp + '/' + directory).c_str(), S_IRWXU);
+        const std::string core = tmp + '/' + directory + '/' + name;
+        writeFile(core, text);
+        return core;
+    }
+};
 
 } // namespace
 
@@ -279,6 +315,104 @@ void JailUtilWhiteBoxTests::testCrashNoteForANamespaceJail()
     LOK_ASSERT(JailUtil::isCrashedJailKept(jail));
 
     FileUtil::removeFile(root, /*recursive=*/true);
+}
+
+/// A core dump in core.<pid> ends up in the core directory as core.<pid>, with its contents, and
+/// is gone from the jail.
+void JailUtilWhiteBoxTests::testCrashCoreMovedWithItsPid()
+{
+    constexpr std::string_view testname = __func__;
+    CrashCoreDirs dirs;
+
+    const std::string core = dirs.addCore("core.123", "dump");
+    LOK_ASSERT_EQUAL(1, JailUtil::moveCrashCores(dirs.tmp, dirs.cores));
+    LOK_ASSERT_EQUAL(std::string("dump"), readFile(dirs.cores + "/core.123"));
+    LOK_ASSERT(!FileUtil::Stat(core, /*link=*/true).exists());
+}
+
+/// A core dump named core.<number>, as the kernel writes it when core_uses_pid is set, ends up in
+/// the core directory as core.<pid>, named after its directory, and is gone from the jail.
+void JailUtilWhiteBoxTests::testCrashCoreWithANumberMovedWithItsPid()
+{
+    constexpr std::string_view testname = __func__;
+    CrashCoreDirs dirs;
+
+    const std::string core = dirs.addCore("core.123", "dump", "core.125");
+    LOK_ASSERT_EQUAL(1, JailUtil::moveCrashCores(dirs.tmp, dirs.cores));
+    LOK_ASSERT_EQUAL(std::string("dump"), readFile(dirs.cores + "/core.123"));
+    LOK_ASSERT(!FileUtil::Stat(core, /*link=*/true).exists());
+}
+
+/// A symlink or a hard link named core or core.<number>, and a core.<pid> that is a symlink to a
+/// directory, are left where they are, and the files they point at are untouched.
+void JailUtilWhiteBoxTests::testCrashCoreLinksStayInTheJail()
+{
+    constexpr std::string_view testname = __func__;
+    CrashCoreDirs dirs;
+
+    const std::string outside = dirs.root + "/outside";
+    writeFile(outside, "precious");
+
+    mkdir((dirs.tmp + "/core.10").c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, symlink(outside.c_str(), (dirs.tmp + "/core.10/core").c_str()));
+
+    mkdir((dirs.tmp + "/core.11").c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, link(outside.c_str(), (dirs.tmp + "/core.11/core").c_str()));
+
+    mkdir((dirs.tmp + "/core.14").c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, symlink(outside.c_str(), (dirs.tmp + "/core.14/core.15").c_str()));
+
+    mkdir((dirs.tmp + "/core.16").c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, link(outside.c_str(), (dirs.tmp + "/core.16/core.17").c_str()));
+
+    const std::string elsewhere = dirs.root + "/elsewhere";
+    mkdir(elsewhere.c_str(), S_IRWXU);
+    writeFile(elsewhere + "/core", "elsewhere");
+    LOK_ASSERT_EQUAL(0, symlink(elsewhere.c_str(), (dirs.tmp + "/core.12").c_str()));
+
+    LOK_ASSERT_EQUAL(0, JailUtil::moveCrashCores(dirs.tmp, dirs.cores));
+    LOK_ASSERT(FileUtil::isEmptyDirectory(dirs.cores));
+    LOK_ASSERT_EQUAL(std::string("precious"), readFile(outside));
+    LOK_ASSERT_EQUAL(std::string("elsewhere"), readFile(elsewhere + "/core"));
+
+    // A tmp directory that is itself a symlink is not followed either.
+    dirs.addCore("core.13", "dump");
+    const std::string linkedTmp = dirs.root + "/linkedtmp";
+    LOK_ASSERT_EQUAL(0, symlink(dirs.tmp.c_str(), linkedTmp.c_str()));
+    LOK_ASSERT_EQUAL(0, JailUtil::moveCrashCores(linkedTmp, dirs.cores));
+}
+
+/// Only a directory named core. followed by digits counts, so no other name in the jail decides
+/// a file name in the core directory.
+void JailUtilWhiteBoxTests::testCrashCoreOtherNamesStayInTheJail()
+{
+    constexpr std::string_view testname = __func__;
+    CrashCoreDirs dirs;
+
+    dirs.addCore("core.", "dump");
+    dirs.addCore("core.12a", "dump");
+    dirs.addCore("core.-5", "dump");
+    dirs.addCore("core.0", "dump");
+    dirs.addCore("xcore.5", "dump");
+    writeFile(dirs.tmp + "/core", "dump");
+
+    LOK_ASSERT_EQUAL(0, JailUtil::moveCrashCores(dirs.tmp, dirs.cores));
+    LOK_ASSERT(FileUtil::isEmptyDirectory(dirs.cores));
+}
+
+/// A file already in the core directory under the same name is kept, and the core dump stays in
+/// the jail.
+void JailUtilWhiteBoxTests::testCrashCoreKeepsAnExistingFile()
+{
+    constexpr std::string_view testname = __func__;
+    CrashCoreDirs dirs;
+
+    writeFile(dirs.cores + "/core.77", "first");
+    const std::string core = dirs.addCore("core.77", "second");
+
+    LOK_ASSERT_EQUAL(0, JailUtil::moveCrashCores(dirs.tmp, dirs.cores));
+    LOK_ASSERT_EQUAL(std::string("first"), readFile(dirs.cores + "/core.77"));
+    LOK_ASSERT_EQUAL(std::string("second"), readFile(core));
 }
 
 #endif // __linux__

@@ -97,6 +97,12 @@ void noteCrashedJail(const std::string& root);
 /// CrashedJailKeepSeconds.
 bool isCrashedJailKept(const std::string& root);
 
+/// Moves each core dump under tmpDir into corePath and returns how many were moved. A core dump
+/// is a regular file named core or core.<number> with a single link, in a directory
+/// tmpDir/core.<pid>, and it becomes corePath/core.<pid>. Nothing is followed through a symlink,
+/// and no existing file in corePath is replaced.
+int moveCrashCores(const std::string& tmpDir, const std::string& corePath);
+
 /// Remove all jails.
 void cleanupJails(const std::string& jailRoot);
 
