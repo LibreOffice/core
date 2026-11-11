@@ -66,12 +66,12 @@ function openCleanupDeck(win) {
 	});
 	helper.processToIdle(win);
 
-	cy.cGet(deck + ' #cleanup-options-heading-button').should('be.visible');
+	cy.cGet(deck + ' #cleanup-scan-button').should('be.visible');
 }
 
-// The values a scan is run with stand behind one row in the footer. The row
-// opens with the deck, so a test that reads or sets a value makes sure the row
-// is open rather than pressing it.
+// The values a scan is run with stand behind the Options row under Scan. A
+// test that reads or sets a value makes sure the fields are open rather than
+// pressing the row, since a press closes fields that are already open.
 function openOptions() {
 	cy.cGet(deck + ' #cleanup-options-heading-button').should('not.be.disabled')
 		.then(function($heading) {
@@ -81,7 +81,7 @@ function openOptions() {
 	cy.cGet(deck + ' #cleanup-options-body').should('be.visible');
 }
 
-// The row that holds the values a scan is run with folds them away.
+// The Options row closes the fields that hold the values a scan is run with.
 function closeOptions() {
 	cy.cGet(deck + ' #cleanup-options-heading-button')
 		.should('have.attr', 'aria-expanded', 'true').click();
@@ -99,23 +99,28 @@ function closeCleanupDeck(win) {
 	cy.cGet(deck + ':visible').should('not.exist');
 }
 
-// The panel of a deck that has just opened holds no list: it says what the deck
-// is for, every check reports that no scan has covered it yet, there is
-// nothing for the band that adds a list up to say, and the values a scan is
-// run with are in view.
+// The panel of a deck that has just opened holds no list: it says what a scan
+// is for, the checks are out of sight until a scan has run, there is nothing
+// for the band that adds a list up to say, and the fields that hold the values
+// a scan is run with are closed.
 function assertPanelIsEmpty() {
 	cy.cGet(deck + ' #cleanup-message').should('be.visible')
-		.and('contain.text', 'Find what makes this presentation large');
-	cy.cGet(deck + ' .cleanup-check-row:visible .cleanup-check-state')
-		.should('have.length', 6)
-		.each(function($state) {
-			expect($state.text(), 'what a check reports').to.equal('Not checked');
-		});
+		.and('contain.text', 'Scan to find what makes this presentation large');
+	// The line that says what a scan is for stands over the scan button, and the
+	// Options row stands under it.
+	cy.cGet(deck).then(($deck) => {
+		const order = ['#cleanup-message', '#cleanup-scan', '#cleanup-options'];
+		const tops = order.map((selector) =>
+			$deck[0].querySelector(selector).getBoundingClientRect().top);
+		expect(tops[0], 'place of the message').to.be.lessThan(tops[1]);
+		expect(tops[1], 'place of the scan button').to.be.lessThan(tops[2]);
+	});
+	cy.cGet(deck + ' .cleanup-tool:visible').should('not.exist');
 	cy.cGet(deck + ' .cleanup-row:visible').should('not.exist');
 	cy.cGet(deck + ' #cleanup-summary:visible').should('not.exist');
 	cy.cGet(deck + ' #cleanup-options-heading-button')
-		.should('have.attr', 'aria-expanded', 'true');
-	cy.cGet(deck + ' #cleanup-options-body').should('be.visible');
+		.should('have.attr', 'aria-expanded', 'false');
+	cy.cGet(deck + ' #cleanup-options-body').should('not.be.visible');
 }
 
 // Every size the panel writes is one of three forms: whole bytes under a
@@ -244,7 +249,7 @@ function scanPresentation(win) {
 
 	// The button asks to be pressed again once the scan is over, under the label
 	// it carried all along.
-	cy.cGet(deck + ' #cleanup-scan').should('have.text', 'Scan presentation');
+	cy.cGet(deck + ' #cleanup-scan').should('have.text', 'Scan');
 }
 
 // Every row that offers a saving says what it comes to as a size.
@@ -270,7 +275,7 @@ function assertFooterSitsAtBottomOfDock() {
 	cy.cGet('#sidebar-dock-wrapper').then(function($dock) {
 		const dockBottom = $dock[0].getBoundingClientRect().bottom;
 
-		cy.cGet(deck + ' .cleanup-footer').should(function($footer) {
+		cy.cGet(deck + ' #cleanup-summary').should(function($footer) {
 			const footerBottom = $footer[0].getBoundingClientRect().bottom;
 			expect(Math.abs(footerBottom - dockBottom),
 				'how far the footer is off the bottom of the dock').to.be.lessThan(2);
@@ -346,16 +351,19 @@ describe(['tagdesktop'], 'Presentation cleanup suggestions', function() {
 	it('lists what the presentation has to clean up', function() {
 		const win = this.win;
 
-		// Until a scan has run the panel says what the deck is for, and there is
-		// nothing for the band that adds the list up to say.
+		// Until a scan has run the panel says what a scan is for, the checks are
+		// out of sight, and there is nothing for the band that adds the list up
+		// to say.
 		cy.cGet(deck + ' #cleanup-message').should('be.visible')
-			.and('contain.text', 'Find what makes this presentation large');
+			.and('contain.text', 'Scan to find what makes this presentation large');
+		cy.cGet(deck + ' .cleanup-tool:visible').should('not.exist');
 		cy.cGet(deck + ' #cleanup-summary:visible').should('not.exist');
 
 		scanPresentation(win);
 
 		// The list takes the place of that line.
 		cy.cGet(deck + ' #cleanup-message:visible').should('not.exist');
+		cy.cGet(deck + ' .cleanup-tool:visible').should('have.length', 3);
 
 		assertGroupListed('images');
 		assertGroupListed('hidden');
@@ -408,34 +416,32 @@ describe(['tagdesktop'], 'Presentation cleanup suggestions', function() {
 
 		// The figure and the button that deals with the whole list stand in the
 		// footer, which keeps to the foot of the deck while the list scrolls, so
-		// a short window does not push them out of sight below the list. The
-		// band leads the footer, then the row the options stand behind, then the
-		// one action of the panel.
+		// a short window does not push them out of sight below the list.
 		cy.cGet(deck + ' #cleanup-summary').should('be.visible');
 		cy.cGet(deck + ' #cleanup-summary #cleanup-total').should('be.visible');
 		cy.cGet(deck + ' #cleanup-summary #cleanup-fix-all').should('be.visible');
-		cy.cGet(deck + ' .cleanup-footer').then(($footer) => {
-			const order = ['cleanup-summary', 'cleanup-options', 'cleanup-run'];
-			const places = order.map((name) =>
-				Array.from($footer[0].children)
-					.findIndex((child) => child.classList.contains(name)));
-			expect(places[0], 'the summary band').to.not.equal(-1);
-			expect(places[1], 'the options row').to.not.equal(-1);
-			expect(places[0], 'place of the summary band').to.be.lessThan(places[1]);
-			expect(places[1], 'place of the options row').to.be.lessThan(places[2]);
+
+		// The scan button and the Options row stand over the list, in that
+		// order, as the search field stands over the finds.
+		cy.cGet(deck).then(($deck) => {
+			const order = ['#cleanup-scan', '#cleanup-options', '#cleanup-tool-images'];
+			const tops = order.map((selector) =>
+				$deck[0].querySelector(selector).getBoundingClientRect().top);
+			expect(tops[0], 'place of the scan button').to.be.lessThan(tops[1]);
+			expect(tops[1], 'place of the Options row').to.be.lessThan(tops[2]);
 		});
 	});
 
 	it('the footer stands at the foot of the dock however little the panel lists', function() {
 		const win = this.win;
 
-		// The panel of a deck that has just opened lists nothing, and the band
-		// that adds a list up and the one action of the panel are at the foot of
-		// the dock.
-		assertFooterSitsAtBottomOfDock();
+		// The panel of a deck that has just opened lists nothing, so the band
+		// that adds a list up has nothing to say and the footer is out of sight.
+		cy.cGet(deck + ' #cleanup-summary').should('not.be.visible');
 
 		scanPresentation(win);
 		assertGroupListed('images');
+		assertFooterSitsAtBottomOfDock();
 
 		// Folding every check that holds findings leaves the panel short again,
 		// and the footer has not moved.
@@ -842,34 +848,32 @@ describe(['tagdesktop'], 'Presentation cleanup suggestions', function() {
 	});
 
 	it('the options stand behind a row that names what a scan would be run with', function() {
-		// The values a scan is run with stand together at the end of the panel,
-		// so the checks above them read as one list of what the presentation
-		// holds.
-		cy.cGet(deck + ' .cleanup-footer .cleanup-options').should('exist');
+		// The values a scan is run with stand together over the checks, so the
+		// checks under them read as one list of what the presentation holds.
+		cy.cGet(deck + ' #cleanup-summary .cleanup-options').should('not.exist');
 		cy.cGet(deck + ' .cleanup-tool .cleanup-options').should('not.exist');
 
-		// The fields are in view from the start, and while they are on show they
-		// say what they hold, so the row says nothing of its own.
-		cy.cGet(deck + ' #cleanup-options-heading-button')
-			.should('have.attr', 'aria-expanded', 'true');
-		cy.cGet(deck + ' #cleanup-options-body').should('be.visible');
-		cy.cGet(deck + ' #cleanup-options-heading-secondary').should('not.be.visible');
-
-		// Pressing the row puts the fields away, and the line says what they
+		// The fields start closed, and the row says beside its name what they
 		// hold.
-		closeOptions();
+		cy.cGet(deck + ' #cleanup-options-heading-button')
+			.should('have.attr', 'aria-expanded', 'false');
+		cy.cGet(deck + ' #cleanup-options-heading-label').should('have.text', 'Options');
+		cy.cGet(deck + ' #cleanup-options-body').should('not.be.visible');
 		cy.cGet(deck + ' #cleanup-options-heading-secondary').should('be.visible')
-			.and('have.text', '150 DPI, quality 80 %');
+			.and('have.text', '150 DPI, JPEG quality 80');
 
+		// The line stays while the fields are on show, and follows what they
+		// hold, including the choice to prepare for sharing.
 		openOptions();
-		cy.cGet(deck + ' #cleanup-options-heading-secondary').should('not.be.visible');
+		cy.cGet(deck + ' #cleanup-options-heading-secondary').should('be.visible');
 		cy.cGet(deck + ' #cleanup-sharing-input').check();
+		cy.cGet(deck + ' #cleanup-options-heading-secondary')
+			.should('have.text', '150 DPI, JPEG quality 80, for sharing');
 		cy.cGet(deck + ' #cleanup-resolution-input').select('Leave images alone');
 
-		// The line follows what the fields now hold.
 		closeOptions();
 		cy.cGet(deck + ' #cleanup-options-heading-secondary').should('be.visible')
-			.and('have.text', 'images left alone');
+			.and('have.text', 'images left alone, for sharing');
 	});
 
 	it('the options take a value again once a run is over', function() {
@@ -877,6 +881,7 @@ describe(['tagdesktop'], 'Presentation cleanup suggestions', function() {
 
 		// A run turns the fields off. Once it is over they are live again, and
 		// they still hold what they held.
+		openOptions();
 		cy.cGet(deck + ' #cleanup-quality-input').should('have.value', '80');
 		scanPresentation(win);
 
@@ -899,7 +904,6 @@ describe(['tagdesktop'], 'Presentation cleanup suggestions', function() {
 		// The choice decides what a scan looks for, as the two figures above it
 		// do, so it stands behind the same row and folds away with them.
 		cy.cGet(deck + ' .cleanup-tool #cleanup-sharing-input').should('not.exist');
-		closeOptions();
 		cy.cGet(deck + ' #cleanup-sharing-input').should('not.be.visible');
 
 		openOptions();
@@ -946,20 +950,20 @@ describe(['tagdesktop'], 'Presentation cleanup suggestions', function() {
 		// still stands over it, and the button still offers to scan the
 		// presentation.
 		cy.cGet(deck + ' #cleanup-options-heading-secondary')
-			.should('have.text', '300 DPI, quality 80 %');
-		cy.cGet(deck + ' #cleanup-scan').should('have.text', 'Scan presentation');
+			.should('have.text', '300 DPI, JPEG quality 80');
+		cy.cGet(deck + ' #cleanup-scan').should('have.text', 'Scan');
 		cy.cGet(group('images') + ' .ui-expander-label')
 			.should('have.text', 'High-resolution images');
 		cy.cGet(rowsOf('images') + ':visible').should('have.length', 2);
 	});
 
-	it('the keyboard moves to Stop when a run starts from the options row', function() {
+	it('the keyboard moves to Stop when a run starts from the Options row', function() {
 		const win = this.win;
 
-		// The options go dead for as long as a run lasts, so the row they stand
-		// behind hands the keyboard on rather than dropping it. The run is set
-		// going without pressing the scan button, which would take the keyboard
-		// off the options row first.
+		// The options go dead for as long as a run lasts, so the Options row
+		// hands the keyboard on rather than dropping it. The run is set going
+		// without pressing the scan button, which would take the keyboard off the
+		// Options row first.
 		cy.cGet(deck + ' #cleanup-options-heading-button').focus();
 		helper.assertFocus('id', 'cleanup-options-heading-button');
 
@@ -1085,12 +1089,13 @@ describe(['tagdesktop'], 'Presentation cleanup suggestions', function() {
 			}), 'a check with nothing to report, in ' + visited.join(' ')).to.be.false;
 		});
 
-		// The footer ends the walk: the button that deals with the whole list,
-		// the row the options stand behind, each field in the order it stands
-		// in, and the one action of the panel.
+		// The walk over the top of the panel starts at the scan button: the
+		// Options row under it, then each field in the order it stands in, then
+		// the first check of the list.
 		const fields = [];
 
-		cy.cGet(deck + ' #cleanup-fix-all-button').focus();
+		openOptions();
+		cy.cGet(deck + ' #cleanup-scan-button').focus();
 
 		for (let step = 0; step < 5; step++) {
 			cy.realPress('Tab');
@@ -1102,26 +1107,24 @@ describe(['tagdesktop'], 'Presentation cleanup suggestions', function() {
 		cy.then(function() {
 			expect(fields, 'the walk through the open options')
 				.to.deep.equal(['#cleanup-options-heading-button', '#cleanup-resolution-input',
-					'#cleanup-quality-input', '#cleanup-sharing-input', '#cleanup-scan-button']);
+					'#cleanup-quality-input', '#cleanup-sharing-input',
+					'#cleanup-group-image-heading-button']);
 		});
 
-		// With the fields folded away the keyboard walks past them, from the
-		// row they stand behind straight to the one action of the panel.
-		const footer = [];
+		// With the fields closed the keyboard walks past them, from the Options
+		// row straight to the first check of the list.
+		const folded = [];
 
 		closeOptions();
-		cy.cGet(deck + ' #cleanup-fix-all-button').focus();
-
-		for (let step = 0; step < 2; step++) {
-			cy.realPress('Tab');
-			cy.then(function() {
-				footer.push(describeFocused());
-			});
-		}
+		cy.cGet(deck + ' #cleanup-options-heading-button').focus();
+		cy.realPress('Tab');
+		cy.then(function() {
+			folded.push(describeFocused());
+		});
 
 		cy.then(function() {
-			expect(footer, 'the walk through the folded options')
-				.to.deep.equal(['#cleanup-options-heading-button', '#cleanup-scan-button']);
+			expect(folded, 'the walk through the closed options')
+				.to.deep.equal(['#cleanup-group-image-heading-button']);
 		});
 	});
 
@@ -1284,7 +1287,7 @@ describe(['tagdesktop'], 'Presentation cleanup in the tabbed view', function() {
 		cy.cGet('#Review-tab-label').click();
 
 		cy.cGet(button).should('be.visible').click();
-		cy.cGet(deck + ' #cleanup-options-heading-button').should('be.visible');
+		cy.cGet(deck + ' #cleanup-scan-button').should('be.visible');
 
 		// The button reads as pressed for as long as the deck is up.
 		cy.cGet(button).should('have.class', 'selected');

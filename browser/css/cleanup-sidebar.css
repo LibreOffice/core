@@ -34,9 +34,10 @@
 	padding-inline-start: 0;
 }
 
-/* The wrapper is what sticks, not the foot itself: an element sticks inside the box that holds
-   it, and the box that holds the foot is exactly as tall as the foot. */
-#cleanup-deck.deck > .root-container:has(.cleanup-footer) {
+/* The foot of the panel is the band that adds the list up. The wrapper is what sticks, not the
+   band itself: an element sticks inside the box that holds it, and the box that holds the band
+   is exactly as tall as the band. */
+#cleanup-deck.deck > .root-container:has(.cleanup-summary) {
 	margin-block-start: auto;
 	position: sticky;
 	bottom: 0;
@@ -45,29 +46,70 @@
 	box-shadow: 0 -4px 8px -6px rgb(0 0 0 / 25%);
 }
 
-/* The foot of the panel: what the list comes to, the values the next scan is run with, and the
-   button that starts one. */
-.cleanup-footer {
-	padding-block: var(--spacing-s) var(--spacing-m);
+/* The foot leaves the screen with the band. */
+#cleanup-deck.deck > .root-container:has(.cleanup-summary.hidden) {
+	display: none;
 }
 
 /* What the scan button is for, or why there is nothing to do. */
 .cleanup-message {
 	display: block;
-	margin-block-end: var(--spacing-m);
+	margin-block: var(--spacing-m);
+	line-height: 1.6;
 	font-size: var(--medium-font-size);
 	color: var(--color-text-light);
 }
 
-/* One tool and the checks that belong to it. A hairline stands over every tool but the first,
-   which stands straight under the line that says what the deck is for. */
+/* One tool and the checks that belong to it. A hairline stands over every tool, so the first
+   one is set apart from the options and the scan button over it. */
 .cleanup-tool {
 	padding-block: var(--spacing-s) var(--spacing-m);
 	border-top: 1px solid var(--color-border-lighter);
 }
 
-#cleanup-tool-images {
-	border-top: none;
+/* The button that starts a scan, or the status of the run, at the top of the panel. */
+.cleanup-run {
+	padding-block-start: var(--spacing-s);
+}
+
+/* The Options row under Scan: the chevron, the name, and what the values come to beside it,
+   as in the Import slides pane. The sidebar draws the chevron before the name. The line beside
+   the name stays in view while the fields are open, and wraps rather than widen the row. */
+.cleanup-options .ui-expander {
+	box-shadow: none;
+}
+
+.cleanup-options .ui-expander-btn {
+	gap: var(--spacing-m);
+	width: 100%;
+	padding: var(--spacing-s) 0;
+	text-align: start;
+	cursor: pointer;
+}
+
+.cleanup-options .ui-expander-label {
+	flex: none;
+	padding-inline: 0;
+	line-height: normal;
+	font-size: var(--medium-font-size);
+}
+
+.cleanup-options .ui-expander-secondary {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: var(--medium-font-size);
+	color: var(--color-text-light);
+}
+
+/* The fields start at the edge the row starts at. */
+.cleanup-options .ui-expander-content {
+	width: auto;
+	padding-inline: 0;
+	line-height: normal;
+}
+
+.cleanup-options .ui-expander-content > .root-container {
+	margin: 0;
 }
 
 .cleanup-tool-title {
@@ -98,41 +140,31 @@
 	color: var(--color-text-light);
 }
 
-/* The heading of a check with findings, and the row that holds the values a scan is run with:
-   the name on the left, what the heading adds beside it and the chevron at the end of the
-   line. The sidebar draws its chevron before the name, so that one is hidden and one is drawn
-   after the content of the button. */
-.cleanup-group .ui-expander,
-.cleanup-options .ui-expander {
+/* The heading of a check with findings: the name on the left, what the heading adds beside it
+   and the chevron at the end of the line. The sidebar draws its chevron before the name, so
+   that one is hidden and one is drawn after the content of the button. */
+.cleanup-group .ui-expander {
 	box-shadow: none;
 }
 
-.cleanup-group .ui-expander-btn,
-.cleanup-options .ui-expander-btn {
+.cleanup-group .ui-expander-btn {
 	width: 100%;
 	padding: var(--spacing-s) 0;
 	cursor: pointer;
 }
 
-.cleanup-group .ui-expander-label,
-.cleanup-options .ui-expander-label {
+.cleanup-group .ui-expander-label {
 	padding-inline: 0;
 	line-height: normal;
 	font-size: var(--medium-font-size);
 	font-weight: 600;
 }
 
-.cleanup-options .ui-expander-label {
-	font-size: var(--header-font-size);
-}
-
-.cleanup-group .ui-expander-label::before,
-.cleanup-options .ui-expander-label::before {
+.cleanup-group .ui-expander-label::before {
 	display: none;
 }
 
-.cleanup-group .ui-expander-btn::after,
-.cleanup-options .ui-expander-btn::after {
+.cleanup-group .ui-expander-btn::after {
 	content: 'V';
 	display: inline-block;
 	flex: none;
@@ -142,25 +174,21 @@
 }
 
 @supports (content: '' / '') {
-	.cleanup-group .ui-expander-btn::after,
-	.cleanup-options .ui-expander-btn::after {
+	.cleanup-group .ui-expander-btn::after {
 		content: 'V' / '';
 	}
 }
 
-.cleanup-group .ui-expander-btn[aria-expanded='true']::after,
-.cleanup-options .ui-expander-btn[aria-expanded='true']::after {
+.cleanup-group .ui-expander-btn[aria-expanded='true']::after {
 	transform: rotate(90deg);
 }
 
-[data-theme='dark'] .cleanup-group .ui-expander-btn::after,
-[data-theme='dark'] .cleanup-options .ui-expander-btn::after {
+[data-theme='dark'] .cleanup-group .ui-expander-btn::after {
 	filter: brightness(1);
 }
 
-/* How many findings a check holds, or what the values of a scan come to, beside the name. */
-.cleanup-group .ui-expander-secondary,
-.cleanup-options .ui-expander-secondary {
+/* How many findings a check holds, beside the name. */
+.cleanup-group .ui-expander-secondary {
 	padding-inline-end: var(--spacing-m);
 	white-space: nowrap;
 	font-size: var(--medium-font-size);
@@ -168,28 +196,14 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.cleanup-options .ui-expander-secondary {
-	font-size: var(--default-font-size);
-	font-weight: normal;
-	color: var(--color-text-light);
-}
-
-/* While the fields are on show they say what they hold, so the line that stands in for them
-   while they are folded away steps aside. */
-.cleanup-options .ui-expander-btn[aria-expanded='true'] .ui-expander-secondary {
-	display: none;
-}
-
 /* What a heading folds away starts at the edge the heading starts at. */
-.cleanup-group .ui-expander-content,
-.cleanup-options .ui-expander-content {
+.cleanup-group .ui-expander-content {
 	width: auto;
 	padding-inline: 0;
 	line-height: normal;
 }
 
-.cleanup-group .ui-expander-content > .root-container,
-.cleanup-options .ui-expander-content > .root-container {
+.cleanup-group .ui-expander-content > .root-container {
 	margin: 0;
 }
 
@@ -265,7 +279,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--spacing-s);
-	margin-block: var(--spacing-s);
+	padding-block: var(--spacing-m);
 }
 
 .cleanup-total {
@@ -280,24 +294,17 @@
 	margin-inline: 0;
 }
 
-#cleanup-scan {
-	margin-block-start: var(--spacing-s);
-}
-
-/* The button most likely to be pressed next takes the primary fill: the one that deals with the
-   whole list while there is a list, and the one that starts a scan otherwise. The widget's class
-   lands on the wrapper the button is drawn in, so the fill is carried through to the button. The
-   selector names the wrapper by its id, because the rule in btns.css that gives every plain
-   button its look reaches further than a class on its own would. */
-#cleanup-scan.cleanup-primary > .ui-pushbutton,
+/* The button that deals with the whole list takes the primary fill. The scan button keeps the
+   plain look of a sidebar button. The widget's class lands on the wrapper the button is drawn
+   in, so the fill is carried through to the button. The selector names the wrapper by its id,
+   because the rule in btns.css that gives every plain button its look reaches further than a
+   class on its own would. */
 #cleanup-fix-all.cleanup-primary > .ui-pushbutton {
 	background-color: var(--color-primary-dark);
 	border-color: var(--color-primary-darker);
 	color: var(--color-primary-text);
 }
 
-#cleanup-scan.cleanup-primary > .ui-pushbutton:hover,
-#cleanup-scan.cleanup-primary > .ui-pushbutton:focus-visible,
 #cleanup-fix-all.cleanup-primary > .ui-pushbutton:hover,
 #cleanup-fix-all.cleanup-primary > .ui-pushbutton:focus-visible {
 	background-color: var(--color-btn-primary-hover-bg);

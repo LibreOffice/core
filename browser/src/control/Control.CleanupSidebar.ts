@@ -165,8 +165,8 @@ interface CleanupPanelState {
 	/// The kinds of finding the scan behind the list on screen looked for. It is empty
 	/// while the panel has no list.
 	scanned: Set<CleanupCategory>;
-	/// True while the row that holds the values a scan is run with stands open. It
-	/// opens with the deck, so the values are in view from the start.
+	/// True while the Options row under the scan button stands open. It starts closed,
+	/// and the row names the values while it is closed.
 	optionsOpen: boolean;
 	/// A short line about the run the panel has just given up, and empty while there
 	/// is no such line to say.
@@ -218,8 +218,8 @@ const CLEANUP_TOOLS: CleanupTool[] = [
 			{
 				category: 'image',
 				slug: 'image',
-				// The row that holds the values a scan is run with says which resolution
-				// the images are measured against, so the name of the check does not.
+				// The Options row says which resolution the images are measured against,
+				// so the name of the check does not.
 				// The line the reader can rest on says it instead.
 				name: () => _('High-resolution images'),
 				tooltip: (options: CleanupOptions) => imageCheckTooltip(options),
@@ -296,6 +296,7 @@ const CLEANUP_SILENCE_TIMEOUT = 30000;
 const CleanupWidgetId = {
 	deck: 'cleanup-deck',
 	options: 'cleanup-options',
+	optionsHeading: 'cleanup-options-heading',
 	resolutionLabel: 'cleanup-resolution-label',
 	resolution: 'cleanup-resolution',
 	qualityLabel: 'cleanup-quality-label',
@@ -313,9 +314,7 @@ const CleanupWidgetId = {
 	summary: 'cleanup-summary',
 	total: 'cleanup-total',
 	fixAll: 'cleanup-fix-all',
-	separator: 'cleanup-separator',
 	message: 'cleanup-message',
-	footer: 'cleanup-footer',
 	optionsBody: 'cleanup-options-body',
 };
 
@@ -353,14 +352,20 @@ function checkStateFor(count: number, scanned: boolean): CleanupCheckState {
 	return scanned ? 'none' : 'unchecked';
 }
 
-/// The one line the values a scan is run with say while they are folded away: what the
-/// images are measured against and what they are written at.
-function imageOptionsSummary(options: CleanupOptions): string {
-	if (options.resolution <= 0) return _('images left alone');
+/// The line beside the name of the Options row that says what the values a scan is run with
+/// come to: what the images are measured against, what they are written at, and whether the
+/// scan prepares the presentation for sharing.
+function optionsSummary(options: CleanupOptions): string {
+	const images =
+		options.resolution <= 0 ?
+			_('images left alone')
+		:	_('%1 DPI, JPEG quality %2')
+				.replace('%1', String(options.resolution))
+				.replace('%2', String(options.quality));
 
-	return _('%1 DPI, quality %2 %')
-		.replace('%1', String(options.resolution))
-		.replace('%2', String(options.quality));
+	if (!options.forPublication) return images;
+
+	return _('%1, for sharing').replace('%1', images);
 }
 
 /// What the band over the list says the whole list comes to: the figure the list would free
@@ -443,7 +448,7 @@ function newCleanupPanelState(): CleanupPanelState {
 		foldedGroups: new Set<CleanupCategory>(),
 		documentBytes: 0,
 		scanned: new Set<CleanupCategory>(),
-		optionsOpen: true,
+		optionsOpen: false,
 		notice: '',
 	};
 }
@@ -749,20 +754,20 @@ function totalTextFor(state: CleanupPanelState): string {
 	return '';
 }
 
-/// The values a scan is run with stand behind one row that names them, at the foot of the
-/// panel. The row opens with the deck and folds the fields away on a press, and while it is
-/// folded it says what the values come to.
+/// The values a scan is run with stand behind one row under the scan button, as the options
+/// of the Import slides pane do. The row says what the values come to, open or closed, and a
+/// press on it opens or closes the fields.
 function optionsJSON(state: CleanupPanelState): ExpanderWidgetJSON {
 	return {
 		id: CleanupWidgetId.options,
 		type: 'expander',
 		expanded: state.optionsOpen,
 		visible: !state.readOnly,
-		secondaryText: imageOptionsSummary(state.chosenOptions),
+		secondaryText: optionsSummary(state.chosenOptions),
 		cssClass: 'cleanup-options',
 		children: [
 			{
-				id: CleanupWidgetId.options + '-heading',
+				id: CleanupWidgetId.optionsHeading,
 				type: 'fixedtext',
 				text: _('Options'),
 			} as TextWidget,
@@ -810,7 +815,7 @@ function optionsBodyJSON(state: CleanupPanelState): GridWidgetJSON {
 			{
 				id: CleanupWidgetId.qualityLabel,
 				type: 'fixedtext',
-				text: _('JPEG quality (%)'),
+				text: _('JPEG quality'),
 				labelFor: CleanupWidgetId.quality,
 				labelForType: 'spinfield',
 				hexpand: true,
@@ -919,8 +924,8 @@ function statusJSON(state: CleanupPanelState): ContainerWidgetJSON {
 	};
 }
 
-/// One place over the list holds either the button that starts a run or the status of the
-/// run that is going.
+/// One place at the top of the panel holds either the button that starts a run, across the
+/// width of the panel, or the status of the run that is going.
 function runJSON(state: CleanupPanelState): ContainerWidgetJSON {
 	return {
 		id: CleanupWidgetId.run,
@@ -931,8 +936,7 @@ function runJSON(state: CleanupPanelState): ContainerWidgetJSON {
 			{
 				id: CleanupWidgetId.scan,
 				type: 'pushbutton',
-				text: _('Scan presentation'),
-				cssClass: offersFixAllIn(state) ? '' : 'cleanup-primary',
+				text: _('Scan'),
 				enabled: !state.busy,
 				visible: !state.busy && !state.readOnly,
 			} as PushButtonWidget,
@@ -941,10 +945,11 @@ function runJSON(state: CleanupPanelState): ContainerWidgetJSON {
 	};
 }
 
-/// The band over the foot of the panel says what the whole list comes to, with the button
-/// that deals with the whole list under it. It waits for the run to settle rather than
-/// reporting a figure that is still moving, and stands there only while it has something in
-/// it: a figure, a count, or the button.
+/// The band at the foot of the panel says what the whole list comes to, with the button that
+/// deals with the whole list under it. It keeps to the foot of the dock however short the
+/// list is. It waits for the run to settle rather than reporting a figure that is still
+/// moving, and stands there only while it has something in it: a figure, a count, or the
+/// button.
 function summaryJSON(state: CleanupPanelState): ContainerWidgetJSON {
 	const total = totalTextFor(state);
 	const offersFixAll = offersFixAllIn(state);
@@ -976,32 +981,6 @@ function summaryJSON(state: CleanupPanelState): ContainerWidgetJSON {
 	};
 }
 
-/// The foot of the panel: what the list comes to, the values the next scan is run with, and
-/// the button that starts one. It keeps to the foot of the dock however short the list is.
-function footerJSON(state: CleanupPanelState): ContainerWidgetJSON {
-	return {
-		id: CleanupWidgetId.footer,
-		type: 'container',
-		vertical: true,
-		cssClass: 'cleanup-footer',
-		children: [
-			summaryJSON(state),
-			separatorJSON(state),
-			optionsJSON(state),
-			runJSON(state),
-		],
-	};
-}
-
-function separatorJSON(state: CleanupPanelState): SeparatorWidgetJSON {
-	return {
-		id: CleanupWidgetId.separator,
-		type: 'separator',
-		orientation: 'horizontal',
-		visible: !state.readOnly,
-	};
-}
-
 /// The panel says what the scan button is for until a list arrives, what the list came to
 /// once one has, why there is nothing to do when the document may not be changed, and what
 /// became of a run it gave up.
@@ -1018,7 +997,9 @@ function messageJSON(state: CleanupPanelState): TextWidget {
 		// screen, so it is in sight even when the panel has findings to show.
 		text = state.notice;
 	} else {
-		text = _('Find what makes this presentation large, and clean it up here.');
+		text = _(
+			'Scan to find what makes this presentation large, such as big images, hidden slides and unused master slides.',
+		);
 		visible = !state.hasList;
 	}
 
@@ -1184,7 +1165,7 @@ function checkRowJSON(
 }
 
 /// One tool: a title and the checks that belong to it, each of them in whichever of its two
-/// shapes belongs on the screen.
+/// shapes belongs on the screen. The tools stand on the screen once a scan has made a list.
 function toolJSON(
 	state: CleanupPanelState,
 	tool: CleanupTool,
@@ -1208,7 +1189,7 @@ function toolJSON(
 		id: toolWidgetId(tool.id),
 		type: 'container',
 		vertical: true,
-		visible: !state.readOnly,
+		visible: !state.readOnly && state.hasList,
 		cssClass: 'cleanup-tool',
 		children: children,
 	};
@@ -1216,8 +1197,8 @@ function toolJSON(
 
 /// The JSON of one region of the deck, named by the id of its widget, and null for an id
 /// that names no region. The regions are the widgets the panel sends on their own once the
-/// deck is built: the options row and the fields inside it, the run, the band, the divider,
-/// the message, a tool, a check in both of its shapes and a row.
+/// deck is built: the options and the fields inside them, the run, the band, the message, a
+/// tool, a check in both of its shapes and a row.
 function cleanupRegionJSON(
 	state: CleanupPanelState,
 	id: string,
@@ -1235,8 +1216,6 @@ function cleanupRegionJSON(
 			return progressLineJSON(state);
 		case CleanupWidgetId.summary:
 			return summaryJSON(state);
-		case CleanupWidgetId.separator:
-			return separatorJSON(state);
 		case CleanupWidgetId.message:
 			return messageJSON(state);
 	}
@@ -1262,7 +1241,8 @@ function cleanupRegionJSON(
 /// What a region looks like, for telling whether it has to be rebuilt. A group is its
 /// heading and the rows it holds, not what those rows say: a row that changes is rebuilt on
 /// its own, so a group is rebuilt only when a row joins or leaves it or its heading
-/// changes.
+/// changes. The Options row is a group in the same way, and its fields are a region of
+/// their own.
 function regionLook(json: WidgetJSON): string {
 	if (json.type !== 'expander') return JSON.stringify(json);
 
@@ -1275,14 +1255,20 @@ function regionLook(json: WidgetJSON): string {
 	);
 }
 
-/// The whole deck: a heading row that says the title, and the regions under it.
+/// The whole deck: a heading row that says the title, and the regions under it. The line
+/// that says what a scan is for, the button that starts one and the options come first, so
+/// they stand over the list, and the band that adds the list up keeps to the foot.
 function cleanupDeckJSON(state: CleanupPanelState): DeckWidgetJSON {
 	const title = _('Clean Up');
-	const children: WidgetJSON[] = [messageJSON(state)];
+	const children: WidgetJSON[] = [
+		messageJSON(state),
+		runJSON(state),
+		optionsJSON(state),
+	];
 
 	for (const tool of CLEANUP_TOOLS) children.push(toolJSON(state, tool));
 
-	children.push(footerJSON(state));
+	children.push(summaryJSON(state));
 
 	return {
 		id: CleanupWidgetId.deck,
@@ -1312,9 +1298,9 @@ function goesDeadWhenBusy(elementId: string): boolean {
 	if (
 		elementId === buttonElementId(CleanupWidgetId.scan) ||
 		elementId === buttonElementId(CleanupWidgetId.fixAll) ||
-		// The fields the row holds go dead with the rest, so the row hands the keyboard
-		// on rather than dropping it.
-		elementId === buttonElementId(CleanupWidgetId.options + '-heading') ||
+		// The fields the Options row holds go dead with the rest, so the row hands the
+		// keyboard on rather than dropping it.
+		elementId === buttonElementId(CleanupWidgetId.optionsHeading) ||
 		elementId === inputElementId(CleanupWidgetId.resolution) ||
 		elementId === inputElementId(CleanupWidgetId.quality) ||
 		elementId === inputElementId(CleanupWidgetId.sharing)
@@ -1676,14 +1662,20 @@ class CleanupSidebar extends SidebarBase {
 		);
 	}
 
+	/// The tools stand on the screen only once there is a list, so they are drawn again
+	/// when a list arrives or goes.
+	private refreshTools(): void {
+		this.refresh(...CLEANUP_TOOLS.map((tool) => toolWidgetId(tool.id)));
+	}
+
 	private refreshAll(): void {
 		this.refresh(
 			CleanupWidgetId.options,
 			CleanupWidgetId.run,
 			CleanupWidgetId.summary,
-			CleanupWidgetId.separator,
 			CleanupWidgetId.message,
 		);
+		this.refreshTools();
 		this.refreshGroups();
 	}
 
@@ -1733,13 +1725,12 @@ class CleanupSidebar extends SidebarBase {
 			const rowId = rowOfWidgetId(id, '-goto');
 			if (rowId !== null) this.onGoToPressed(rowId);
 		} else if (objectType === 'expander' && eventType === 'toggle') {
-			// The row that holds the values a scan is run with folds like a check does,
-			// and the builder has already turned the section on screen, so the panel
-			// only follows where it now stands.
+			// The Options row folds like a check does, and the builder has already
+			// turned the section on screen, so the panel only follows where it now
+			// stands.
 			if (id === CleanupWidgetId.options) {
 				this.state.optionsOpen = !this.state.optionsOpen;
 				this.markDrawn(id);
-				this.writeOptionsSummary();
 				return true;
 			}
 
@@ -1765,17 +1756,17 @@ class CleanupSidebar extends SidebarBase {
 		return true;
 	}
 
-	/// The line the row that holds the fields says while they are folded away. It sits
-	/// inside the heading the builder draws, which is not a widget of its own, so it is
-	/// written here rather than by drawing the row again. Drawing the row again would
-	/// take the keyboard out of the field the reader is in.
+	/// The line the Options row says beside its name. It sits inside the heading the
+	/// builder draws, which is not a widget of its own, so it is written here rather than
+	/// by drawing the row again. Drawing the row again would take the keyboard out of the
+	/// field the reader is in.
 	private writeOptionsSummary(): void {
 		if (!this.container) return;
 
 		const line = this.container.querySelector(
-			'#' + CleanupWidgetId.options + '-heading-secondary',
+			'#' + CleanupWidgetId.optionsHeading + '-secondary',
 		);
-		if (line) line.textContent = imageOptionsSummary(this.state.chosenOptions);
+		if (line) line.textContent = optionsSummary(this.state.chosenOptions);
 		this.markDrawn(CleanupWidgetId.options);
 	}
 
@@ -2007,7 +1998,9 @@ class CleanupSidebar extends SidebarBase {
 		// The kit numbers its lists from one, so a list under run zero is the state
 		// of a session that has scanned nothing yet, and the panel keeps inviting
 		// the reader to scan.
+		const hadList = this.state.hasList;
 		this.state.hasList = this.run !== null && this.run > 0;
+		if (hadList !== this.state.hasList) this.refreshTools();
 
 		if (result.reason !== 'fix') this.state.savedBytes = 0;
 
@@ -2372,8 +2365,8 @@ class CleanupSidebar extends SidebarBase {
 		if (target) this.focusAfterRefresh(target);
 	}
 
-	/// The busy state shows in the fields of the options row, the run, the band and the
-	/// button of every row.
+	/// The busy state shows in the option fields, the run, the band and the button of every
+	/// row.
 	private refreshBusyRegions(): void {
 		this.refresh(
 			CleanupWidgetId.optionsBody,

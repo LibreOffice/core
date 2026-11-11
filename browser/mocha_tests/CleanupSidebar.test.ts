@@ -317,26 +317,37 @@ describe('CleanupSidebar', function () {
 		});
 	});
 
-	describe('the one line the scan values say while they are folded away', function () {
+	describe('the line the Options row says beside its name', function () {
 		it('names the resolution and the quality', function () {
 			assert.equal(
-				imageOptionsSummary({
+				optionsSummary({
 					resolution: 150,
 					quality: 80,
 					forPublication: false,
 				}),
-				'150 DPI, quality 80 %',
+				'150 DPI, JPEG quality 80',
 			);
 		});
 
 		it('says the images are left alone when no resolution is asked for', function () {
 			assert.equal(
-				imageOptionsSummary({
+				optionsSummary({
 					resolution: 0,
 					quality: 80,
 					forPublication: false,
 				}),
 				'images left alone',
+			);
+		});
+
+		it('adds that the scan prepares for sharing when that is ticked', function () {
+			assert.equal(
+				optionsSummary({
+					resolution: 150,
+					quality: 80,
+					forPublication: true,
+				}),
+				'150 DPI, JPEG quality 80, for sharing',
 			);
 		});
 	});
@@ -381,7 +392,10 @@ describe('CleanupSidebar', function () {
 		it('says what the deck is for', function () {
 			const message = findWidget(deck, 'cleanup-message');
 			assert.equal(isShown(message), true);
-			assert.equal(message.text.indexOf('clean it up here') !== -1, true);
+			assert.equal(
+				message.text.indexOf('makes this presentation large') !== -1,
+				true,
+			);
 		});
 
 		it('keeps every group off the screen', function () {
@@ -550,7 +564,6 @@ describe('CleanupSidebar', function () {
 			assert.equal(isShown(findWidget(deck, 'cleanup-options')), false);
 			assert.equal(isShown(findWidget(deck, 'cleanup-scan')), false);
 			assert.equal(isShown(findWidget(deck, 'cleanup-summary')), false);
-			assert.equal(isShown(findWidget(deck, 'cleanup-separator')), false);
 		});
 
 		it('says why the list is empty', function () {
