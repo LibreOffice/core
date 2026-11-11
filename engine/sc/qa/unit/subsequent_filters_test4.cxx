@@ -1840,6 +1840,42 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkSharedFormula)
     CPPUNIT_ASSERT_EQUAL(80.0, pDoc->GetValue(ScAddress(1, 3, 0)));
 }
 
+CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkSharedFormulaInsertRow)
+{
+    createScDoc("xlsx/external-link-shared-formula.xlsx");
+    ScDocument* pDoc = getScDoc();
+
+    pDoc->InsertRow(ScRange(0, 0, 0, pDoc->MaxCol(), 0, 0));
+
+    // Without the fix, the cells of B2:B4 and of C2:C4 shared their tokens, moved once per cell.
+    for (SCROW nRow : { SCROW(2), SCROW(3), SCROW(4) })
+    {
+        const OUString aRef = "#$Feuille1.B" + OUString::number(nRow);
+        CPPUNIT_ASSERT_MESSAGE(pDoc->GetFormula(1, nRow, 0).toUtf8().getStr(),
+                               pDoc->GetFormula(1, nRow, 0).endsWith(aRef));
+        // C2:C4 refer to the source through the name Taux.
+        CPPUNIT_ASSERT_EQUAL(u"=Taux+$A$2"_ustr, pDoc->GetFormula(2, nRow, 0));
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testExternalLinkSharedFormulaCompileError)
+{
+    // B2:B4 hold one shared formula, =[1]Feuille1!B2+, which does not compile.
+    createScDoc("xlsx/external-link-shared-formula-error.xlsx");
+    ScDocument* pDoc = getScDoc();
+
+    pDoc->InsertRow(ScRange(0, 0, 0, pDoc->MaxCol(), 0, 0));
+
+    // Without the fix, the failed compile left no RPN tokens to find the external reference in,
+    // so the cells shared their tokens again, moved once per cell.
+    for (SCROW nRow : { SCROW(2), SCROW(3), SCROW(4) })
+    {
+        const OUString aRef = "#$Feuille1.B" + OUString::number(nRow) + "+";
+        CPPUNIT_ASSERT_MESSAGE(pDoc->GetFormula(1, nRow, 0).toUtf8().getStr(),
+                               pDoc->GetFormula(1, nRow, 0).endsWith(aRef));
+    }
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

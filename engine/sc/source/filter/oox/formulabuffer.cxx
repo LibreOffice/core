@@ -250,7 +250,8 @@ void applySharedFormulas(
             // If we do, any reference-updates on these cells
             // (while editing) will mess things up. Pass the cloned array as a
             // pointer and not as reference to avoid any further allocation.
-            if (rOrigin.Col() != aPos.Col())
+            // Neither along a column with an external reference: such cells are never grouped.
+            if (rOrigin.Col() != aPos.Col() || pArray->HasExternalRef() || pArray->HasExternalRefRPN())
                 pCell = new ScFormulaCell(rDoc.getDoc(), aPos, pArray->Clone());
             else
                 pCell = new ScFormulaCell(rDoc.getDoc(), aPos, *pArray);
