@@ -381,6 +381,11 @@ void SdTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             }
         }
         break;
+        case COKitCallbackType::DOCUMENT_SIZE_CHANGED:
+        {
+            ++m_nDocumentSizeChanged;
+        }
+        break;
         case COKitCallbackType::JSDIALOG:
         {
             std::stringstream aStream(pPayload);

@@ -9128,6 +9128,46 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPresentationCleanupTrimsACroppedI
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0), rCrop.GetBottom());
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPresentationCleanupOfAMasterUpdatesTheMasterView)
+{
+    // Given a deck with a master slide no slide uses, shown in master view:
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/presentation-lint.fodp"));
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    SdTestViewCallback aView;
+
+    requestCleanup(u"{\"action\":\"scan\",\"request\":1}"_ustr);
+    CPPUNIT_ASSERT_MESSAGE("the scan never reported finishing",
+                           waitForCleanupEvent(aView, "finished"));
+
+    const auto oList = firstCleanupEvent(aView, "list");
+    CPPUNIT_ASSERT(oList);
+
+    const int nRowId = cleanupRowId(*oList, "unusedMaster");
+    CPPUNIT_ASSERT(nRowId > 0);
+
+    dispatchCommand(mxComponent, u".uno:SlideMasterPage"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(1, pXImpressDocument->getEditMode());
+    Scheduler::ProcessEventsToIdle();
+    const int nMasterCount = pXImpressDocument->getParts();
+
+    // When only the row of that master is cleaned up:
+    aView.m_nDocumentSizeChanged = 0;
+    const std::size_t nSeen = aView.m_aCommandResults.size();
+    requestCleanup(u"{\"action\":\"fix\",\"request\":2,\"run\":1,\"row\":"
+                   + OUString::number(nRowId) + "}");
+    CPPUNIT_ASSERT_MESSAGE("the cleanup never reported ending",
+                           waitForCleanupEvent(aView, "fixed", nSeen));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the master view has one master fewer, and the client is told to fetch the list of
+    // masters again. Without the accompanying fix in place, this test would have failed: the client
+    // kept showing the master until the master view was opened again.
+    CPPUNIT_ASSERT_EQUAL(nMasterCount - 1, pXImpressDocument->getParts());
+    CPPUNIT_ASSERT_GREATER(0, aView.m_nDocumentSizeChanged);
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testCanvasPreviewRectsBroadcast)
 {
     SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");

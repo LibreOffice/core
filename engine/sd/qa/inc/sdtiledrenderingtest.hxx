@@ -101,6 +101,9 @@ public:
     std::vector<boost::property_tree::ptree> m_aCommandResults;
     /// The focused paragraph as last sent to the screen reader.
     boost::property_tree::ptree m_aA11yFocusedParagraph;
+    /// How many times this view was told that the size of the document or its number of parts
+    /// changed.
+    int m_nDocumentSizeChanged = 0;
     /// How many times this view was told that the linked pages or sections changed.
     int m_nSlideLinksChanged = 0;
     /// How many times this view was told that the presentation info changed.

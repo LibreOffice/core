@@ -888,6 +888,13 @@ void SdDrawDocument::InsertMasterPage(SdrPage* pPage, sal_uInt16 nPos )
             KitHelper::notifyDocumentSizeChangedAllViews(getUnoModel(),
                                                          /*bInvalidateAllParts=*/false);
     }
+
+    // In master view the parts are the standard master pages, so their count changed.
+    if (pSdPage->GetPageKind() == PageKind::Standard)
+    {
+        if (SdXImpressDocument* pDoc = getUnoModel())
+            KitHelper::notifyDocumentSizeChangedAllViews(pDoc, /*bInvalidateAllParts=*/false);
+    }
 }
 
 rtl::Reference<SdrPage> SdDrawDocument::RemoveMasterPage(sal_uInt16 nPgNum)
@@ -901,7 +908,16 @@ rtl::Reference<SdrPage> SdDrawDocument::RemoveMasterPage(sal_uInt16 nPgNum)
             pStylePool->RemoveStyleFamily( pPage );
     }
 
-    return FmFormModel::RemoveMasterPage(nPgNum);
+    rtl::Reference<SdrPage> pRemovedPage = FmFormModel::RemoveMasterPage(nPgNum);
+
+    // In master view the parts are the standard master pages, so their count changed.
+    if (!mbDestroying && pPage && pPage->GetPageKind() == PageKind::Standard)
+    {
+        if (SdXImpressDocument* pDoc = getUnoModel())
+            KitHelper::notifyDocumentSizeChangedAllViews(pDoc, /*bInvalidateAllParts=*/false);
+    }
+
+    return pRemovedPage;
 }
 
 //Select pages
