@@ -27,6 +27,7 @@
 #include <svx/svxids.hrc>
 #include <svl/itempool.hxx>
 #include <svl/grabbagitem.hxx>
+#include <svl/eitem.hxx>
 #include <sfx2/cokitfilepicker.hxx>
 #include <sfx2/request.hxx>
 #include <tools/debug.hxx>
@@ -61,6 +62,7 @@
 #include <drawdoc.hxx>
 #include <DrawDocShell.hxx>
 #include <ViewShell.hxx>
+#include <ViewShellBase.hxx>
 #include <DrawViewShell.hxx>
 #include <app.hrc>
 #include <unchss.hxx>
@@ -354,12 +356,45 @@ void FuPage::ExecuteAsyncDialog(weld::Window* pParent, const SfxRequest& rReq)
 
             tempSet.Put( XFillBmpStretchItem( true ));
             tempSet.Put( XFillBmpTileItem( false ));
+            // A slide with a fill of its own keeps the master slide background turned on, as
+            // older versions hide the fill without it.
+            if (mrDoc.GetDocumentType() == DocumentType::Impress && !mbMasterPage)
+            {
+                tempSet.MergeRange(SID_USE_MASTER_SLIDE_BACKGROUND,
+                                   SID_USE_MASTER_SLIDE_BACKGROUND);
+                tempSet.Put(SfxBoolItem(SID_USE_MASTER_SLIDE_BACKGROUND, true));
+            }
             if( pStyleSheet ) {
                 ApplyItemSet(*pStyleSheet, aNewAttr, tempSet, aMergedAttr);
             }
         }
     } else {
         bool bIsImpressDoc = mpDrawViewShell->GetDoc()->GetDocumentType() == DocumentType::Impress;
+
+        // A slide of a presentation shows its background, its own or else the one of its master
+        // slide, while the background layer of the master slide is visible on it.
+        if (mbDisplayBackgroundTabPage && bIsImpressDoc && !mbMasterPage)
+        {
+            aMergedAttr->MergeRange(SID_USE_MASTER_SLIDE_BACKGROUND,
+                                    SID_USE_MASTER_SLIDE_BACKGROUND);
+            aMergedAttr->Put(SfxBoolItem(
+                SID_USE_MASTER_SLIDE_BACKGROUND,
+                SdMasterBackgroundUndoAction::IsMasterBackgroundOn(mrDoc, *mpPage)));
+            // The dialog shows the fill of the slide itself, so a slide without one shows None.
+            const SfxItemSet& rOwnFill = mpPage->getSdrPageProperties().GetItemSet();
+            if (rOwnFill.Get(XATTR_FILLSTYLE).GetValue() == drawing::FillStyle_NONE)
+                aMergedAttr->Put(XFillStyleItem(drawing::FillStyle_NONE));
+
+            // The preview shows the master slide background while the slide uses it.
+            SfxItemSetFixed<XATTR_FILL_FIRST, XATTR_FILL_LAST> aMasterFill(mrDoc.GetPool());
+            aMasterFill.Put(XFillStyleItem(drawing::FillStyle_NONE));
+            if (SdStyleSheet* pMasterStyle
+                = mpPage->getPresentationStyle(HID_PSEUDOSHEET_BACKGROUND))
+                aMasterFill.Put(pMasterStyle->GetItemSet());
+            aMergedAttr->MergeRange(SID_MASTER_SLIDE_BACKGROUND_FILL,
+                                    SID_MASTER_SLIDE_BACKGROUND_FILL);
+            aMergedAttr->Put(SvxSetItem(SID_MASTER_SLIDE_BACKGROUND_FILL, aMasterFill));
+        }
 
         // create the dialog and start async execution
         SdAbstractDialogFactory* pFact = SdAbstractDialogFactory::Create();
@@ -381,6 +416,19 @@ void FuPage::ExecuteAsyncDialog(weld::Window* pParent, const SfxRequest& rReq)
 void FuPage::ApplyItemSet(SdStyleSheet& styleSheet, const std::shared_ptr<SfxItemSet>& newAttr,
                           SfxItemSet& tempSet, const std::shared_ptr<SfxItemSet>& mergedAttr) {
     styleSheet.AdjustToFontHeight(tempSet);
+
+    // The fill and the master slide background of the slide are undone in one step.
+    const SfxBoolItem* pShowItem = tempSet.GetItemIfSet(SID_USE_MASTER_SLIDE_BACKGROUND, false);
+    const bool bShow = pShowItem && pShowItem->GetValue();
+    const bool bShowChanges
+        = pShowItem && bShow != SdMasterBackgroundUndoAction::IsMasterBackgroundOn(mrDoc, *mpPage);
+    SfxUndoManager* pUndoManager = mpDocSh->GetUndoManager();
+    if (bShowChanges)
+    {
+        OUString aComment(SdResId(STR_UNDO_CHANGE_PAGEFORMAT));
+        pUndoManager->EnterListAction(aComment, aComment, 0,
+                                      mrViewShell.GetViewShellBase().GetViewShellId());
+    }
 
     if( mbDisplayBackgroundTabPage )
     {
@@ -443,11 +491,7 @@ void FuPage::ApplyItemSet(SdStyleSheet& styleSheet, const std::shared_ptr<SfxIte
             if(!mpPage->IsMasterPage())
             {
                 // on normal pages, switch off fill attribute usage
-                SdrPageProperties& rPageProperties = mpPage->getSdrPageProperties();
-                rPageProperties.ClearItem( XATTR_FILLBITMAP );
-                rPageProperties.ClearItem( XATTR_FILLGRADIENT );
-                rPageProperties.ClearItem( XATTR_FILLHATCH );
-                rPageProperties.PutItem(XFillStyleItem(drawing::FillStyle_NONE));
+                SdMasterBackgroundUndoAction::ClearFill(*mpPage);
             }
         }
 
@@ -483,6 +527,13 @@ void FuPage::ApplyItemSet(SdStyleSheet& styleSheet, const std::shared_ptr<SfxIte
             mrDoc.SetDefaultWritingMode( nVal == SvxFrameDirection::Horizontal_RL_TB ? css::text::WritingMode_RL_TB : css::text::WritingMode_LR_TB );
         }
 
+        if (bShowChanges)
+        {
+            pUndoManager->AddUndoAction(
+                std::make_unique<SdMasterBackgroundUndoAction>(mrDoc, *mpPage, bShow));
+            SdMasterBackgroundUndoAction::ShowMasterBackground(mrDoc, *mpPage, bShow);
+        }
+
         mrDoc.SetChanged();
 
         // BackgroundFill of Masterpage: no hard attributes allowed
@@ -498,6 +549,11 @@ void FuPage::ApplyItemSet(SdStyleSheet& styleSheet, const std::shared_ptr<SfxIte
 
     newAttr->Put( tempSet );
     ApplyItemSet( newAttr.get() );
+
+    if (bShowChanges)
+        pUndoManager->LeaveListAction();
+    if (mbDisplayBackgroundTabPage)
+        SdMasterBackgroundUndoAction::UpdateViews(mrDoc);
 }
 
 void FuPage::ApplyItemSet( const SfxItemSet* pArgs )

@@ -21,6 +21,8 @@
 #include <svx/xfillit0.hxx>
 #include <svx/xfilluseslidebackgrounditem.hxx>
 #include <svx/drawitem.hxx>
+#include <svl/eitem.hxx>
+#include <svx/pageitem.hxx>
 #include <svx/xflclit.hxx>
 #include <svx/xflgrit.hxx>
 #include <svx/xflhtit.hxx>
@@ -60,6 +62,33 @@ OUString lclCaption(TranslateId aId, std::u16string_view aName)
         return sCaption.replaceFirst("%1", aName);
     sCaption = comphelper::string::stripEnd(sCaption.replaceFirst("%1", u""), ' ');
     return comphelper::string::stripEnd(comphelper::string::stripEnd(sCaption, ':'), ' ');
+}
+
+// The caption of the preview for a fill: its kind and its color or name.
+OUString lclFillCaption(const SfxItemSet& rFill)
+{
+    switch (rFill.Get(XATTR_FILLSTYLE).GetValue())
+    {
+        case drawing::FillStyle_SOLID:
+        {
+            const Color aColor = rFill.Get(XATTR_FILLCOLOR).GetColorValue();
+            const OUString sHex = "#" + aColor.AsRGBHexString().toAsciiUpperCase();
+            return CuiResId(RID_CUISTR_PREVIEW_COLOR).replaceFirst("%1", sHex);
+        }
+        case drawing::FillStyle_GRADIENT:
+            return lclCaption(RID_CUISTR_PREVIEW_GRADIENT, rFill.Get(XATTR_FILLGRADIENT).GetName());
+        case drawing::FillStyle_HATCH:
+            return lclCaption(RID_CUISTR_PREVIEW_HATCH, rFill.Get(XATTR_FILLHATCH).GetName());
+        case drawing::FillStyle_BITMAP:
+        {
+            const XFillBitmapItem& rBitmap = rFill.Get(XATTR_FILLBITMAP);
+            return lclCaption(rBitmap.isPattern() ? RID_CUISTR_PREVIEW_PATTERN
+                                                  : RID_CUISTR_PREVIEW_IMAGE,
+                              rBitmap.GetName());
+        }
+        default:
+            return CuiResId(RID_CUISTR_FILL_NONE);
+    }
 }
 
 } // end anonymous namespace
@@ -232,6 +261,10 @@ DeactivateRC SvxAreaTabPage::DeactivatePage_Impl( SfxItemSet* _pSet )
 
 DeactivateRC SvxAreaTabPage::DeactivatePage( SfxItemSet* _pSet )
 {
+    // The flag always goes out, so it replaces a value from an earlier visit to the page.
+    if (m_oUseMasterBackground.has_value() && _pSet)
+        _pSet->Put(SfxBoolItem(SID_USE_MASTER_SLIDE_BACKGROUND, *m_oUseMasterBackground));
+
     if (m_oEffect)
     {
         if (m_oEffectSet && _pSet)
@@ -356,6 +389,22 @@ void SvxAreaTabPage::Reset( const SfxItemSet* rAttrs )
 {
     m_bBtnClicked = false;
     m_oEffectSet.reset();
+
+    m_oUseMasterBackground.reset();
+    m_xFillBeforeMasterBackground.reset();
+    m_xMasterBackgroundFill.reset();
+    if (rAttrs)
+    {
+        if (const SfxBoolItem* pUseItem
+            = rAttrs->GetItemIfSet(SID_USE_MASTER_SLIDE_BACKGROUND, false))
+            m_oUseMasterBackground = pUseItem->GetValue();
+        if (const SvxSetItem* pFillItem
+            = rAttrs->GetItemIfSet(SID_MASTER_SLIDE_BACKGROUND_FILL, false))
+            m_xMasterBackgroundFill = std::make_unique<SfxItemSet>(pFillItem->GetItemSet());
+    }
+    if (SvxColorFillTabPage* pColorPage = getColorTabPage();
+        pColorPage && m_oUseMasterBackground.has_value())
+        ShowMasterBackground(*pColorPage);
 
     // Show the fill that the item set holds, before the page is first shown.
     if (rAttrs)
@@ -567,6 +616,8 @@ void SvxAreaTabPage::CreatePage(FillType nId, SfxTabPage& rTab)
         rColorTab.ActivatePage(m_aFillAttributeSet);
         rColorTab.Reset(&m_aFillAttributeSet);
         rColorTab.SetFillEntry(getFillEntry());
+        if (m_oUseMasterBackground.has_value())
+            ShowMasterBackground(rColorTab);
         rColorTab.set_visible(true);
     }
 }
@@ -586,8 +637,8 @@ void SvxAreaTabPage::UpdatePreview()
 
 IMPL_LINK(SvxAreaTabPage, UpdatePreviewHdl_Impl, SvxColorFillTabPage&, rColorPage, void)
 {
-    // The preview shows the whole fill: None, the slide background, the color, the pattern or the
-    // effect.
+    // The preview shows the whole fill: None, the master slide background, the slide background,
+    // the color, the pattern or the effect.
     SfxItemSet aFill(rColorPage.GetColorFill());
     OUString sCaption;
     if (m_oEffect)
@@ -608,6 +659,14 @@ IMPL_LINK(SvxAreaTabPage, UpdatePreviewHdl_Impl, SvxColorFillTabPage&, rColorPag
                 sCaption = lclCaption(RID_CUISTR_PREVIEW_IMAGE, aFill.Get(XATTR_FILLBITMAP).GetName());
                 break;
         }
+    }
+    else if (m_bNoFill && m_oUseMasterBackground.value_or(false))
+    {
+        // The slide shows the master slide background, so the preview does too.
+        aFill.Put(XFillStyleItem(drawing::FillStyle_NONE));
+        if (m_xMasterBackgroundFill)
+            aFill.Put(*m_xMasterBackgroundFill);
+        sCaption = lclFillCaption(aFill);
     }
     else if (m_bNoFill)
     {
@@ -630,6 +689,8 @@ IMPL_LINK(SvxAreaTabPage, UpdatePreviewHdl_Impl, SvxColorFillTabPage&, rColorPag
     else
         sCaption = rColorPage.GetColorCaption();
     rColorPage.ShowPreview(aFill, sCaption);
+    if (m_oUseMasterBackground.has_value())
+        UpdateMasterBackground(rColorPage);
 }
 
 void SvxAreaTabPage::ClearEffect()
@@ -641,14 +702,25 @@ void SvxAreaTabPage::ClearEffect()
 ColorFillEntry SvxAreaTabPage::getFillEntry() const
 {
     if (m_bNoFill)
-        return ColorFillEntry::None;
+    {
+        return m_oUseMasterBackground.value_or(false) ? ColorFillEntry::MasterBackground
+                                                      : ColorFillEntry::None;
+    }
     return m_bUseBackground ? ColorFillEntry::UseBackground : ColorFillEntry::Palette;
 }
 
 void SvxAreaTabPage::SetFillEntry(ColorFillEntry eEntry)
 {
-    m_bNoFill = eEntry == ColorFillEntry::None;
+    m_bNoFill = eEntry == ColorFillEntry::None || eEntry == ColorFillEntry::MasterBackground;
     m_bUseBackground = eEntry == ColorFillEntry::UseBackground;
+    if (m_oUseMasterBackground.has_value())
+    {
+        if (eEntry != ColorFillEntry::MasterBackground)
+            m_xFillBeforeMasterBackground.reset();
+        // None leaves the slide without a background. A fill of the slide keeps the master slide
+        // background turned on, as older versions hide the fill without it.
+        m_oUseMasterBackground = eEntry != ColorFillEntry::None;
+    }
     if (SvxColorFillTabPage* pColorPage = getColorTabPage())
         pColorPage->SetFillEntry(eEntry);
 }
@@ -692,6 +764,67 @@ IMPL_LINK_NOARG(SvxAreaTabPage, CustomPatternHdl_Impl, weld::Button&, void)
 {
     if (m_xPatternStyle)
         m_xPatternStyle->SelectCustom();
+}
+
+void SvxAreaTabPage::ShowMasterBackground(SvxColorFillTabPage& rColorPage)
+{
+    rColorPage.SetMasterBackgroundToggledHdl(
+        LINK(this, SvxAreaTabPage, MasterBackgroundToggledHdl_Impl));
+    rColorPage.SetFillEntry(getFillEntry());
+    UpdateMasterBackground(rColorPage);
+    rColorPage.ShowMasterBackground();
+}
+
+void SvxAreaTabPage::UpdateMasterBackground(SvxColorFillTabPage& rColorPage)
+{
+    // The box is checked while the slide shows the master slide background.
+    const bool bShown = *m_oUseMasterBackground && m_bNoFill;
+    rColorPage.SetUseMasterBackground(bShown);
+    TranslateId aHelpId = RID_CUISTR_USES_MASTER_BACKGROUND;
+    if (!m_bNoFill)
+        aHelpId = RID_CUISTR_OWN_SLIDE_BACKGROUND;
+    else if (!bShown)
+        aHelpId = RID_CUISTR_NO_MASTER_BACKGROUND;
+    rColorPage.SetMasterBackgroundHelp(CuiResId(aHelpId));
+}
+
+void SvxAreaTabPage::UseMasterBackground()
+{
+    // The fill of the slide is kept, so clearing the box again brings it back.
+    std::unique_ptr<SfxItemSet> xFill;
+    if (!m_bNoFill)
+    {
+        xFill = std::make_unique<SfxItemSet>(m_aFillAttributeSet);
+        xFill->ClearItem();
+        // A color is saved without adding it to the recent colors, as it is not applied.
+        SvxColorFillTabPage* pColorPage = getColorTabPage();
+        if (pColorPage && !m_oEffect && getCurrentFillType() == FillType::SOLID_FILL)
+            xFill->Put(pColorPage->GetColorFill());
+        else if (!FillItemSet(xFill.get()))
+            xFill->Put(m_aFillAttributeSet);
+    }
+    SelectFillEntry(ColorFillEntry::MasterBackground);
+    if (xFill)
+        m_xFillBeforeMasterBackground = std::move(xFill);
+}
+
+IMPL_LINK(SvxAreaTabPage, MasterBackgroundToggledHdl_Impl, SvxColorFillTabPage&, rColorPage, void)
+{
+    if (rColorPage.GetUseMasterBackground())
+        UseMasterBackground();
+    else if (m_xFillBeforeMasterBackground)
+    {
+        // Clearing brings back the fill that checking replaced.
+        std::unique_ptr<SfxItemSet> xFill = std::move(m_xFillBeforeMasterBackground);
+        m_bBtnClicked = false;
+        ActivatePage(*xFill);
+        m_bBtnClicked = true;
+        if (m_oEffect)
+            m_oEffectSet.emplace(*xFill);
+    }
+    else
+        SelectFillEntry(ColorFillEntry::None);
+    UpdatePreview();
 }
 
 IMPL_LINK_NOARG(SvxAreaTabPage, MoreEffectsHdl_Impl, weld::Button&, void)

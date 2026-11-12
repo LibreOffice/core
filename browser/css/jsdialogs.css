@@ -5129,8 +5129,28 @@ kbd .kbd--plus {
 }
 
 /* The color column takes the space left of the 242px right column. */
-#colorpanels.ui-grid-cell {
+#colorpanels.ui-grid-cell,
+#colorpreviewrow.ui-grid-cell:has(> #masterbackgroundbox:not(.hidden)) {
 	grid-template-columns: 1fr 242px;
+}
+
+/* The preview strip is as wide as the page while the slide offers no master background. */
+#colorpreviewrow.ui-grid-cell:has(> #masterbackgroundbox.hidden) {
+	grid-template-columns: 1fr;
+}
+
+#colorpreviewbox.ui-grid-cell,
+#masterbackgroundbox.ui-grid-cell {
+	display: grid;
+	align-content: start;
+}
+
+/* The help starts under the checkbox label: the 20px box with 8px margins, then 2px of label
+   padding. It keeps the height of four lines, so the row is as tall for every help text. */
+#masterbackgroundhelp {
+	padding-inline-start: 38px;
+	line-height: var(--spacing-xl);
+	min-height: calc(4 * var(--spacing-xl));
 }
 
 #paletterow.ui-grid-cell,
@@ -5167,8 +5187,10 @@ kbd .kbd--plus {
 	margin: 0;
 }
 
-/* The preview id takes a number when another page of the dialog has a preview too. */
-[id^='ColorFillPage'] > .ui-drawing-area-container {
+/* The preview strip has a border and fills its column. The id of its box takes a number when
+   another page of the dialog has a Color page too. */
+[id^='colorpreviewbox'] > .ui-drawing-area-container {
+	margin: 0;
 	width: auto;
 	contain: inline-size;
 	overflow: hidden;
@@ -5176,7 +5198,7 @@ kbd .kbd--plus {
 	border-radius: var(--border-radius);
 }
 
-[id^='ColorFillPage'] > .ui-drawing-area-container img {
+[id^='colorpreviewbox'] > .ui-drawing-area-container img {
 	display: block;
 	width: 100%;
 }

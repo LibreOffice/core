@@ -28,7 +28,9 @@ enum class ColorFillEntry
 {
     Palette,
     None,
-    UseBackground
+    UseBackground,
+    // The fill of the master slide. The list shows the palette with no color selected.
+    MasterBackground
 };
 
 /// The Color page of an Area or Background tab: the swatches of a palette, Pattern Style and the
@@ -71,6 +73,7 @@ public:
     {
         m_aUseBackgroundSelectedHdl = rLink;
     }
+
     // Called when the preview has to be drawn again. While unset, the preview shows the color.
     void SetUpdatePreviewHdl(const Link<SvxColorFillTabPage&, void>& rLink)
     {
@@ -93,6 +96,16 @@ public:
     weld::Container& GetPatternBox() { return *m_xPatternSlot; }
     // Hides Pattern Style and Custom pattern, and shows More effects beside Custom color.
     void HidePatternControls();
+
+    // Shows Use Master Slide Background beside the preview.
+    void ShowMasterBackground();
+    void SetUseMasterBackground(bool bUse);
+    bool GetUseMasterBackground() const { return m_xMasterBackground->get_active(); }
+    void SetMasterBackgroundHelp(const OUString& rHelp);
+    void SetMasterBackgroundToggledHdl(const Link<SvxColorFillTabPage&, void>& rLink)
+    {
+        m_aMasterBackgroundToggledHdl = rLink;
+    }
 
 private:
     // What the selected list entry stands for.
@@ -120,6 +133,7 @@ private:
     DECL_LINK(AddHdl, weld::Button&, void);
     DECL_LINK(RemoveHdl, weld::Button&, void);
     DECL_LINK(CustomColorHdl, weld::Button&, void);
+    DECL_LINK(MasterBackgroundToggledHdl, weld::Toggleable&, void);
 
     XColorListRef m_xColorList;
     ChangeType* m_pColorListState = nullptr;
@@ -128,6 +142,7 @@ private:
     Link<SvxColorFillTabPage&, void> m_aNoneSelectedHdl;
     Link<SvxColorFillTabPage&, void> m_aUseBackgroundSelectedHdl;
     Link<SvxColorFillTabPage&, void> m_aUpdatePreviewHdl;
+    Link<SvxColorFillTabPage&, void> m_aMasterBackgroundToggledHdl;
 
     // The fill of the current color, with the color item and a solid fill style.
     SfxItemSet m_aColorFill;
@@ -152,6 +167,9 @@ private:
     std::unique_ptr<weld::Button> m_xMoreEffects;
     std::unique_ptr<weld::Container> m_xPatternSlot;
     std::unique_ptr<weld::Label> m_xCaption;
+    std::unique_ptr<weld::Container> m_xMasterBackgroundBox;
+    std::unique_ptr<weld::CheckButton> m_xMasterBackground;
+    std::unique_ptr<weld::Label> m_xMasterBackgroundHelp;
     SvxXRectPreview m_aPreview;
     std::unique_ptr<weld::CustomWeld> m_xPreview;
 };

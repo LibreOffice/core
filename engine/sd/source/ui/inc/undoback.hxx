@@ -53,4 +53,32 @@ public:
     virtual SdUndoAction*   Clone() const override;
 };
 
+// Shows or hides the master slide background on a slide, the same as Master Background in the
+// sidebar.
+class SdMasterBackgroundUndoAction final : public SdUndoAction
+{
+public:
+    SdMasterBackgroundUndoAction(SdDrawDocument& rDoc, SdPage& rPage, bool bShow);
+
+    virtual void Undo() override;
+    virtual void Redo() override;
+
+    static void ShowMasterBackground(SdDrawDocument& rDoc, SdPage& rPage, bool bShow);
+    // Sets the fill of the slide to None, so the slide shows the master slide background when it
+    // is turned on.
+    static void ClearFill(SdPage& rPage);
+    // True when the master slide background is turned on for the slide, whether or not a fill of
+    // the slide covers it. Always true for a master slide.
+    static bool IsMasterBackgroundOn(SdDrawDocument& rDoc, SdPage& rPage);
+    // True when the master slide background is turned on for the slide and the slide has no fill
+    // of its own, so the master slide background is what it shows.
+    static bool IsMasterBackgroundUsed(SdDrawDocument& rDoc, SdPage& rPage);
+    // Updates Master Background in the sidebar of every view of the document.
+    static void UpdateViews(SdDrawDocument& rDoc);
+
+private:
+    SdPage& mrPage;
+    bool mbShow;
+};
+
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

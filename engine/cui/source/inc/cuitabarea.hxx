@@ -311,6 +311,13 @@ private:
     // Empty when the page offers no pattern, or before the Color page is built.
     std::unique_ptr<SvxPatternStyleBox> m_xPatternStyle;
     bool m_bOfferPattern = true;
+    // Whether the master slide background is turned on for the slide. It shows only while the
+    // slide has no fill of its own. Empty unless the page edits the background of a slide.
+    std::optional<bool> m_oUseMasterBackground;
+    // The fill of the slide before Use Master Slide Background was checked, or empty.
+    std::unique_ptr<SfxItemSet> m_xFillBeforeMasterBackground;
+    // The fill of the master slide, or empty when it is unknown.
+    std::unique_ptr<SfxItemSet> m_xMasterBackgroundFill;
 
 protected:
     std::unique_ptr<weld::Notebook> m_xNotebook;
@@ -334,6 +341,10 @@ private:
     DECL_LINK(UseBackgroundSelectedHdl_Impl, SvxColorFillTabPage&, void);
     DECL_LINK(PatternChangedHdl_Impl, SvxPatternStyleBox&, void);
     DECL_LINK(UpdatePreviewHdl_Impl, SvxColorFillTabPage&, void);
+    DECL_LINK(MasterBackgroundToggledHdl_Impl, SvxColorFillTabPage&, void);
+    void ShowMasterBackground(SvxColorFillTabPage& rColorPage);
+    void UpdateMasterBackground(SvxColorFillTabPage& rColorPage);
+    void UseMasterBackground();
     void CreatePatternStyle(SvxColorFillTabPage& rColorPage);
     void UpdatePreview();
     void FillPatternItemSet(SfxItemSet& rSet);

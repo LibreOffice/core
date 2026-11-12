@@ -19,6 +19,13 @@
 
 #include <memory>
 #include <undoback.hxx>
+#include <drawdoc.hxx>
+#include <DrawDocShell.hxx>
+#include <app.hrc>
+#include <unokywds.hxx>
+#include <sfx2/bindings.hxx>
+#include <sfx2/viewfrm.hxx>
+#include <svx/svdlayer.hxx>
 
 #include <sdpage.hxx>
 #include <sdresid.hxx>
@@ -60,6 +67,7 @@ void SdBackgroundObjUndoAction::ImplRestoreBackgroundObj()
 
     // tell the page that it's visualization has changed
     mrPage.ActionChanged();
+    SdMasterBackgroundUndoAction::UpdateViews(mrDoc);
 }
 
 void SdBackgroundObjUndoAction::Undo()
@@ -100,6 +108,62 @@ void SdBackgroundObjUndoAction::restoreFillBitmap(SfxItemSet &rItemSet)
     rItemSet.Put(*mpFillBitmapItem);
     if (mbHasFillBitmap)
         rItemSet.Put(XFillStyleItem(css::drawing::FillStyle_BITMAP));
+}
+
+SdMasterBackgroundUndoAction::SdMasterBackgroundUndoAction(SdDrawDocument& rDoc, SdPage& rPage,
+                                                           bool bShow)
+    : SdUndoAction(rDoc)
+    , mrPage(rPage)
+    , mbShow(bShow)
+{
+    SetComment(SdResId(STR_UNDO_CHANGE_PAGEFORMAT));
+}
+
+void SdMasterBackgroundUndoAction::Undo() { ShowMasterBackground(mrDoc, mrPage, !mbShow); }
+
+void SdMasterBackgroundUndoAction::Redo() { ShowMasterBackground(mrDoc, mrPage, mbShow); }
+
+void SdMasterBackgroundUndoAction::ShowMasterBackground(SdDrawDocument& rDoc, SdPage& rPage,
+                                                        bool bShow)
+{
+    SdrLayerIDSet aVisibleLayers = rPage.TRG_GetMasterPageVisibleLayers();
+    aVisibleLayers.Set(rDoc.GetLayerAdmin().GetLayerID(sUNO_LayerName_background), bShow);
+    rPage.SetMasterPageVisibleLayers(aVisibleLayers);
+    UpdateViews(rDoc);
+}
+
+void SdMasterBackgroundUndoAction::ClearFill(SdPage& rPage)
+{
+    SdrPageProperties& rProperties = rPage.getSdrPageProperties();
+    rProperties.ClearItem(XATTR_FILLBITMAP);
+    rProperties.ClearItem(XATTR_FILLGRADIENT);
+    rProperties.ClearItem(XATTR_FILLHATCH);
+    rProperties.PutItem(XFillStyleItem(css::drawing::FillStyle_NONE));
+}
+
+bool SdMasterBackgroundUndoAction::IsMasterBackgroundOn(SdDrawDocument& rDoc, SdPage& rPage)
+{
+    // A master slide has no master slide of its own, and its fill is its background.
+    if (!rPage.TRG_HasMasterPage())
+        return true;
+    SdrLayerID aBackgroundId = rDoc.GetLayerAdmin().GetLayerID(sUNO_LayerName_background);
+    return rPage.TRG_GetMasterPageVisibleLayers().IsSet(aBackgroundId);
+}
+
+bool SdMasterBackgroundUndoAction::IsMasterBackgroundUsed(SdDrawDocument& rDoc, SdPage& rPage)
+{
+    return IsMasterBackgroundOn(rDoc, rPage)
+           && (rPage.IsMasterPage()
+               || rPage.getSdrPageProperties().GetItemSet().Get(XATTR_FILLSTYLE).GetValue()
+                      == css::drawing::FillStyle_NONE);
+}
+
+void SdMasterBackgroundUndoAction::UpdateViews(SdDrawDocument& rDoc)
+{
+    SfxObjectShell* pDocShell = rDoc.GetDocSh();
+    for (SfxViewFrame* pFrame = SfxViewFrame::GetFirst(pDocShell, false); pFrame;
+         pFrame = SfxViewFrame::GetNext(*pFrame, pDocShell, false))
+        pFrame->GetBindings().Invalidate(SID_DISPLAY_MASTER_BACKGROUND);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

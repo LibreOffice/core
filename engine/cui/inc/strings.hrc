@@ -307,6 +307,10 @@
 #define RID_CUISTR_PREVIEW_HATCH                    NC_("RID_CUISTR_PREVIEW_HATCH", "Hatch: %1")
 #define RID_CUISTR_PREVIEW_IMAGE                    NC_("RID_CUISTR_PREVIEW_IMAGE", "Image: %1")
 #define RID_CUISTR_PREVIEW_USE_BACKGROUND           NC_("RID_CUISTR_PREVIEW_USE_BACKGROUND", "Slide background")
+// The help under Use Master Slide Background of the Slide Properties Background tab.
+#define RID_CUISTR_USES_MASTER_BACKGROUND           NC_("RID_CUISTR_USES_MASTER_BACKGROUND", "This slide uses the master slide background. Changes you make here are applied to this slide.")
+#define RID_CUISTR_OWN_SLIDE_BACKGROUND             NC_("RID_CUISTR_OWN_SLIDE_BACKGROUND", "This slide has its own background. Select Use Master Slide Background to use the master slide background instead.")
+#define RID_CUISTR_NO_MASTER_BACKGROUND             NC_("RID_CUISTR_NO_MASTER_BACKGROUND", "This slide shows no background. Select Use Master Slide Background to show the master slide background.")
 
 #define RID_CUISTR_ADDITIONS_INSTALLBUTTON          NC_("RID_SVXSTR_ADDITIONS_INSTALLBUTTON", "Install")
 #define RID_CUISTR_ADDITIONS_INSTALLEDBUTTON        NC_("RID_SVXSTR_ADDITIONS_INSTALLEDBUTTON", "Installed")

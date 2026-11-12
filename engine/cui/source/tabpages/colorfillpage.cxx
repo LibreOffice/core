@@ -125,6 +125,9 @@ SvxColorFillTabPage::SvxColorFillTabPage(weld::Container* pPage,
     , m_xMoreEffects(m_xBuilder->weld_button(u"moreeffects"_ustr))
     , m_xPatternSlot(m_xBuilder->weld_container(u"patternstyleslot"_ustr))
     , m_xCaption(m_xBuilder->weld_label(u"previewcaption"_ustr))
+    , m_xMasterBackgroundBox(m_xBuilder->weld_container(u"masterbackgroundbox"_ustr))
+    , m_xMasterBackground(m_xBuilder->weld_check_button(u"masterbackground"_ustr))
+    , m_xMasterBackgroundHelp(m_xBuilder->weld_label(u"masterbackgroundhelp"_ustr))
     , m_xPreview(new weld::CustomWeld(*m_xBuilder, u"preview"_ustr, m_aPreview))
 {
     // A strip under the panels, as wide as the page.
@@ -142,6 +145,8 @@ SvxColorFillTabPage::SvxColorFillTabPage(weld::Container* pPage,
     m_xAdd->connect_clicked(LINK(this, SvxColorFillTabPage, AddHdl));
     m_xRemove->connect_clicked(LINK(this, SvxColorFillTabPage, RemoveHdl));
     m_xCustomColor->connect_clicked(LINK(this, SvxColorFillTabPage, CustomColorHdl));
+    m_xMasterBackground->connect_toggled(
+        LINK(this, SvxColorFillTabPage, MasterBackgroundToggledHdl));
 
     m_aPalettes.ReloadRecentColorSet(*m_xRecentColors);
     m_aRecentColors = m_aPalettes.GetRecentColors();
@@ -285,10 +290,16 @@ void SvxColorFillTabPage::SetFillEntry(ColorFillEntry eEntry)
         return;
 
     m_eFillEntry = eEntry;
-    if (eEntry == ColorFillEntry::Palette)
+    if (eEntry == ColorFillEntry::Palette || eEntry == ColorFillEntry::MasterBackground)
     {
         if (SelectedEntry() != ColorFillEntry::Palette && m_nPalette >= 0)
             m_xPaletteList->set_active_id(OUString::number(m_nPalette));
+        // The master slide fill is not a color of the slide, so no swatch is selected.
+        if (eEntry == ColorFillEntry::MasterBackground)
+        {
+            m_xColors->unselect_all();
+            m_xRecentColors->unselect_all();
+        }
     }
     else
     {
@@ -347,6 +358,20 @@ void SvxColorFillTabPage::HidePatternControls()
     xFillButtons->hide();
     m_xCustomPattern->hide();
     m_xPatternSlot->hide();
+}
+
+void SvxColorFillTabPage::ShowMasterBackground() { m_xMasterBackgroundBox->show(); }
+
+void SvxColorFillTabPage::SetUseMasterBackground(bool bUse)
+{
+    m_xMasterBackground->set_active(bUse);
+}
+
+void SvxColorFillTabPage::SetMasterBackgroundHelp(const OUString& rHelp)
+{
+    m_xMasterBackgroundHelp->set_label(rHelp);
+    // The help is read out with the box.
+    m_xMasterBackground->set_accessible_description(rHelp);
 }
 
 bool SvxColorFillTabPage::FillItemSet(SfxItemSet* pSet)
@@ -545,6 +570,11 @@ IMPL_LINK_NOARG(SvxColorFillTabPage, CustomColorHdl, weld::Button&, void)
         UpdateButtons();
         UpdatePreview();
     });
+}
+
+IMPL_LINK_NOARG(SvxColorFillTabPage, MasterBackgroundToggledHdl, weld::Toggleable&, void)
+{
+    m_aMasterBackgroundToggledHdl.Call(*this);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

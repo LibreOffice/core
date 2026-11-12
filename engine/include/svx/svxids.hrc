@@ -1127,8 +1127,14 @@ class XFillGradientItem;
 // The image bullets that the document already uses, as a sequence of name and image pairs.
 #define SID_GET_DOCUMENT_BULLET_GRAPHICS                TypedWhichId<SfxUnoAnyItem>( SID_SVX_START + 1273 )
 
+// True when the slide shows the master slide background, the same as Master Background in the
+// sidebar.
+#define SID_USE_MASTER_SLIDE_BACKGROUND                 TypedWhichId<SfxBoolItem>( SID_SVX_START + 1274 )
+// The fill of the master slide of a slide, as a set of fill items.
+#define SID_MASTER_SLIDE_BACKGROUND_FILL                TypedWhichId<SvxSetItem>( SID_SVX_START + 1275 )
+
 // IMPORTANT NOTE: adjust SID_SVX_FIRSTFREE, when adding new slot id
-#define SID_SVX_FIRSTFREE                               ( SID_SVX_START + 1273 + 1 )
+#define SID_SVX_FIRSTFREE                               ( SID_SVX_START + 1275 + 1 )
 
 // Overflow check for slot IDs
 #if SID_SVX_FIRSTFREE > SID_SVX_END
