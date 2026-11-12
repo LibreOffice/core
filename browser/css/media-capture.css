@@ -1,0 +1,99 @@
+/* The floating panel of a camera or audio recording. */
+
+.media-capture-panel {
+	position: fixed;
+	right: 24px;
+	bottom: 48px;
+	z-index: 2000;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	box-shadow: var(--shadow-elevated);
+	font-family: var(--cool-font);
+	font-size: var(--default-font-size);
+}
+
+.media-capture-stage {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 240px;
+	max-width: 60vw;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	border-radius: var(--border-radius);
+	background: #000;
+}
+
+.media-capture-stage video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.media-capture-stage-message {
+	padding: 8px;
+	color: #fff;
+	text-align: center;
+}
+
+.media-capture-stage.live .media-capture-stage-message {
+	display: none;
+}
+
+/* The camera preview is mirrored, the way people are used to seeing themselves. */
+.media-capture-stage video.mirrored {
+	transform: scaleX(-1);
+}
+
+.media-capture-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.media-recording-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.media-recording-dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--color-error);
+	animation: media-recording-blink 1.2s steps(2, jump-none) infinite;
+}
+
+.media-recording-panel.paused .media-recording-dot {
+	animation: none;
+	background: var(--color-border-dark);
+}
+
+.media-recording-time {
+	font-variant-numeric: tabular-nums;
+}
+
+@keyframes media-recording-blink {
+	0% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0.25;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.media-recording-dot {
+		animation: none;
+	}
+}

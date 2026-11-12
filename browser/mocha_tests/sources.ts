@@ -432,6 +432,7 @@
 /// <reference path="../src/control/SlidePresentationsRow.tsx" />
 /// <reference path="../src/control/SlideDragGhost.tsx" />
 /// <reference path="../src/control/LinkSourceRow.tsx" />
+/// <reference path="../src/control/MediaCapture.tsx" />
 /// <reference path="../src/control/Control.SlideImportPane.tsx" />
 /// <reference path="../src/control/Control.SlideLinkToolbar.tsx" />
 /// <reference path="../src/control/LinkedChapters.tsx" />

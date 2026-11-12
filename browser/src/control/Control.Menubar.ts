@@ -566,6 +566,9 @@ class Menubar extends window.L.Control {
 				{name: _('Local Image...'), id: 'insertgraphic', type: 'action'},
 				{name: _UNO('.uno:InsertGraphic', 'presentation'), unoid: '.uno:InsertGraphic', id: 'insertgraphicremote', type: 'action'},
 				{name: _('Local Multimedia...'), id: 'insertmultimedia', type: 'action'},
+				{name: _('Record'), id: 'recordmenu', type: 'menu', menu: [
+					{name: _('Camera...'), id: 'recordcamera', type: 'action'},
+					{name: _('Audio...'), id: 'recordaudio', type: 'action'}]},
 				{name: _UNO('.uno:SelectBackground', 'presentation'), unoid: '.uno:SelectBackground', id: 'selectbackground', type: 'action'},
 				{name: _('Background Video...'), id: 'videobackground', type: 'action'},
 				{name: _UNO('.uno:InsertAnnotation', 'presentation'), unoid: '.uno:InsertAnnotation', id: 'insertcomment', type: 'action'},
@@ -2734,7 +2737,9 @@ class Menubar extends window.L.Control {
 			|| id === 'importslides'
 			|| id === 'updateslidelinks'
 			|| id === 'createmasterdocument'
-			|| id === 'onboardingtour') {
+			|| id === 'onboardingtour'
+			|| id === 'recordcamera'
+			|| id === 'recordaudio') {
 			app.dispatcher.dispatch(id);
 		} else if (id === ('settings-dialog')) {
 			this._map.settings.showSettingsDialog();
@@ -3108,6 +3113,13 @@ class Menubar extends window.L.Control {
 			return false;
 
 		if (menuItem.id === 'remotemultimedia' && !this._map['wopi'].EnableInsertRemoteFile)
+			return false;
+
+		// A recording is uploaded from this machine, like a local file.
+		if (menuItem.id === 'recordmenu' && (this._map['wopi'].DisableInsertLocalImage || !MediaRecording.isAvailable()))
+			return false;
+
+		if (menuItem.id === 'recordcamera' && !MediaRecording.isAvailable('camera'))
 			return false;
 
 		if (menuItem.id && menuItem.id.startsWith('fullscreen-presentation') && this._map['wopi'].HideExportOption)

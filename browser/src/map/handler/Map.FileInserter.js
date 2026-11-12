@@ -161,10 +161,10 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 
 		if (!this._childId) {
 			app.socket.sendMessage('getchildid');
-			this._toInsertMultimedia[Date.now()] = e.file;
+			this._toInsertMultimedia[Date.now()] = e;
 		}
 		else {
-			this._sendFile(Date.now(), e.file, 'multimedia');
+			this._sendFile(Date.now(), e.file, 'multimedia', { onUploadFailed: e.onUploadFailed });
 		}
 	},
 
@@ -231,7 +231,8 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 		this._toInsertGraphic = {};
 
 		for (var name in this._toInsertMultimedia) {
-			this._sendFile(name, this._toInsertMultimedia[name], 'multimedia');
+			var multimedia = this._toInsertMultimedia[name];
+			this._sendFile(name, multimedia.file, 'multimedia', { onUploadFailed: multimedia.onUploadFailed });
 		}
 		this._toInsertMultimedia = {};
 
@@ -268,7 +269,8 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 	},
 
 	// extra carries what the message after the upload needs besides the staged name: the id
-	// of the video shape for a videoposter.
+	// of the video shape for a videoposter. Its optional onUploadFailed takes the message of a
+	// failed upload, in place of the error the user would otherwise see.
 	_sendFile: async function (name, file, type, extra) {
 		var socket = app.socket;
 		var map = this._map;
@@ -279,6 +281,12 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 		// The request this upload answers; the engine hears about a failed
 		// upload too, so its request does not stay open.
 		const filePickerRequestId = type === 'filepicker' ? this._filePickerRequestId : null;
+		const reportFailure = function (msg) {
+			if (extra && typeof extra.onUploadFailed === 'function')
+				extra.onUploadFailed(msg);
+			else
+				map.fire('error', {msg: msg, critical: false});
+		};
 
 		var size;
 
@@ -344,7 +352,7 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 					? _('The file of type: {0} cannot be inserted since the file is empty')
 					: _('The file of type: {0} cannot be uploaded to server since the file is empty');
 			errMsg = errMsg.replace('{0}', file.type);
-			map.fire('error', {msg: errMsg, critical: false});
+			reportFailure(errMsg);
 			this._answerFilePicker(filePickerRequestId, null);
 			return;
 		}
@@ -419,15 +427,15 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 						// A failed upload of a preview image is not reported.
 					}
 					else if (xmlHttp.status === 404) {
-						map.fire('error', {msg: errorMessages.uploadfile.notfound, critical: false});
+						reportFailure(errorMessages.uploadfile.notfound);
 					}
 					else if (xmlHttp.status === 413) {
-						map.fire('error', {msg: errorMessages.uploadfile.toolarge, critical: false});
+						reportFailure(errorMessages.uploadfile.toolarge);
 					}
 					else {
 						var msg = _('Uploading file to server failed with status: {0}');
 						msg = msg.replace('{0}', xmlHttp.status);
-						map.fire('error', {msg: msg, critical: false});
+						reportFailure(msg);
 					}
 					if (xmlHttp.status !== 200)
 						fileInserter._answerFilePicker(filePickerRequestId, null);
@@ -457,7 +465,7 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 					formData.append('file', new Blob([fileData], {type: file.type}), file.name);
 				} catch (e) {
 					map.hideBusy();
-					map.fire('error', {msg: _('Failed to read the selected file.'), critical: false});
+					reportFailure(_('Failed to read the selected file.'));
 					this._answerFilePicker(filePickerRequestId, null);
 					return;
 				}

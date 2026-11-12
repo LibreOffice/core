@@ -1,4 +1,4 @@
-/* global describe it require cy beforeEach */
+/* global describe it require cy beforeEach expect */
 
 var helper = require('../../common/helper');
 var desktopHelper = require('../../common/desktop_helper');
@@ -75,6 +75,167 @@ describe(['tagdesktop'], 'Image Operation Tests', function() {
 			.then(function (src) {
 				cy.request(src).its('status').should('eq', 200);
 			});
+	});
+
+	// Replaces the browser's camera and microphone with a painted canvas and a test tone.
+	function fakeCaptureDevices(win) {
+		const paintedStream = function (color) {
+			const canvas = win.document.createElement('canvas');
+			canvas.width = 320;
+			canvas.height = 240;
+			const context = canvas.getContext('2d');
+			win.setInterval(function () {
+				context.fillStyle = color;
+				context.fillRect(0, 0, canvas.width, canvas.height);
+			}, 50);
+			return canvas.captureStream(20);
+		};
+
+		const audioContext = new win.AudioContext();
+		const tone = function () {
+			const oscillator = audioContext.createOscillator();
+			const destination = audioContext.createMediaStreamDestination();
+			oscillator.connect(destination);
+			oscillator.start();
+			return destination.stream.getAudioTracks()[0];
+		};
+
+		cy.stub(win.navigator.mediaDevices, 'getUserMedia').callsFake(function (constraints) {
+			const stream = new win.MediaStream();
+			if (constraints.video)
+				stream.addTrack(paintedStream('#00ff00').getVideoTracks()[0]);
+			if (constraints.audio)
+				stream.addTrack(tone());
+			return Promise.resolve(stream);
+		});
+	}
+
+	function clickRecordEntry(label) {
+		cy.cGet('#Insert-tab-label').click();
+		cy.cGet('#Insert-container .insertmultimedia .arrowbackground').click();
+		cy.cGet('body').contains('.ui-combobox-entry', label).click();
+	}
+
+	// Starts the recording entry named label and lets it record for a second.
+	function startRecordingFromMenu(label) {
+		clickRecordEntry(label);
+		cy.cGet('.media-recording-panel').should('be.visible');
+		cy.cGet('.media-recording-time').should('have.text', '0:01');
+	}
+
+	// Records for a second with the recording entry named label and inserts the result.
+	function recordFromMenu(label) {
+		startRecordingFromMenu(label);
+		cy.cGet('.media-recording-panel').contains('button', 'Stop and Insert').click();
+		cy.cGet('.media-recording-panel').should('not.exist');
+	}
+
+	it('Record audio into the slide', function () {
+		helper.processToIdle(this.win);
+
+		cy.getFrameWindow().then(function (win) {
+			fakeCaptureDevices(win);
+			cy.spy(win.app.socket, 'sendMessage').as('sendMessage');
+		});
+
+		recordFromMenu('Record Audio...');
+
+		cy.get('@sendMessage').should('have.been.calledWithMatch',
+			/^insertfile name=\S*Recording\S*\.webm type=multimedia/);
+		cy.cGet('#document-container svg foreignObject video').should('exist');
+	});
+
+	it('Record the camera into the slide', function () {
+		helper.processToIdle(this.win);
+
+		cy.getFrameWindow().then(function (win) {
+			fakeCaptureDevices(win);
+			cy.spy(win.app.socket, 'sendMessage').as('sendMessage');
+		});
+
+		recordFromMenu('Record Camera...');
+
+		cy.get('@sendMessage').should('have.been.calledWithMatch',
+			/^insertfile name=\S*Recording\S*\.webm type=multimedia/);
+		cy.cGet('#document-container svg foreignObject video').should('exist');
+	});
+
+	it('Stopping twice inserts the whole recording', function () {
+		helper.processToIdle(this.win);
+
+		cy.getFrameWindow().then(function (win) {
+			fakeCaptureDevices(win);
+			cy.spy(win.app.map, 'fire').as('mapFire');
+		});
+
+		startRecordingFromMenu('Record Audio...');
+		// The recording hands over its data every second, so by now the first part, which holds
+		// the file header, has arrived.
+		cy.cGet('.media-recording-time').should('have.text', '0:02');
+
+		// A double click, or a device with two tracks going away, asks to stop twice in a row.
+		cy.cGet('.media-recording-panel').contains('button', 'Stop and Insert').then(function ($button) {
+			$button[0].click();
+			$button[0].click();
+		});
+		cy.cGet('.media-recording-panel').should('not.exist');
+
+		cy.get('@mapFire').should('have.been.calledWith', 'insertmultimedia');
+		cy.get('@mapFire').then(function (fire) {
+			const call = fire.getCalls().find(function (c) { return c.args[0] === 'insertmultimedia'; });
+			return call.args[1].file.slice(0, 4).arrayBuffer();
+		}).then(function (buffer) {
+			// A whole WebM file starts with its EBML header.
+			expect(Array.from(new Uint8Array(buffer))).to.deep.equal([0x1a, 0x45, 0xdf, 0xa3]);
+		});
+	});
+
+	it('Discarding a recording gives the focus back to the document', function () {
+		helper.processToIdle(this.win);
+
+		cy.getFrameWindow().then(function (win) {
+			fakeCaptureDevices(win);
+		});
+
+		startRecordingFromMenu('Record Audio...');
+		cy.cGet('.media-recording-panel').contains('button', 'Discard').click();
+		cy.cGet('.media-recording-panel').should('not.exist');
+		helper.assertFocus('className', 'clipboard');
+	});
+
+	it('A recording that fails to upload can be saved', function () {
+		helper.processToIdle(this.win);
+
+		cy.intercept({ method: 'POST', url: /\/insertfile/ }, { statusCode: 413 });
+		cy.getFrameWindow().then(function (win) {
+			fakeCaptureDevices(win);
+			cy.stub(win.HTMLAnchorElement.prototype, 'click').as('linkClick');
+		});
+
+		recordFromMenu('Record Audio...');
+
+		cy.cGet('#modal-dialog-media-recording-not-inserted')
+			.should('be.visible')
+			.and('contain.text', 'Save the recording to this computer');
+		cy.cGet('#modal-dialog-media-recording-not-inserted #response-ok')
+			.should('have.text', 'Save Recording')
+			.click();
+		cy.get('@linkClick').should('have.been.calledOnce');
+		cy.get('@linkClick').its('firstCall.thisValue.download').should('match', /^Recording .*\.webm$/);
+	});
+
+	it('Recording with blocked microphone access says so', function () {
+		helper.processToIdle(this.win);
+
+		cy.getFrameWindow().then(function (win) {
+			cy.stub(win.navigator.mediaDevices, 'getUserMedia')
+				.rejects(new win.DOMException('Permission denied', 'NotAllowedError'));
+		});
+
+		clickRecordEntry('Record Audio...');
+
+		cy.cGet('.media-recording-panel').should('not.exist');
+		cy.cGet('#modal-dialog-cool_alert').should('contain.text', 'Access to the microphone is blocked');
 	});
 
 	it('Insert an animated GIF as multimedia', function () {

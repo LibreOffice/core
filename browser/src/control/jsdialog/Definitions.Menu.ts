@@ -1786,7 +1786,27 @@ menuDefinitions.set('InsertImageMenu', [
 
 menuDefinitions.set('InsertMultimediaMenu', [
 	{ action: 'insertmultimedia', text: _('Insert Local Multimedia') },
-	// local entry may be removed
+	{
+		type: 'separator',
+		get hidden() {
+			return !MediaRecording.isAvailable();
+		},
+	},
+	{
+		action: 'recordcamera',
+		text: _('Record Camera...'),
+		get hidden() {
+			return !MediaRecording.isAvailable('camera');
+		},
+	},
+	{
+		action: 'recordaudio',
+		text: _('Record Audio...'),
+		get hidden() {
+			return !MediaRecording.isAvailable('audio');
+		},
+	},
+	// local and recording entries may be removed
 	// remote entries added in Map.WOPI
 ] as Array<MenuDefinition>);
 

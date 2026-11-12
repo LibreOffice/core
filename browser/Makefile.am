@@ -373,6 +373,7 @@ COOL_CSS =\
 	$(srcdir)/css/cleanup-sidebar.css \
 	$(srcdir)/css/extension-sidebar.css \
 	$(srcdir)/css/slideimport.css \
+	$(srcdir)/css/media-capture.css \
 	$(srcdir)/css/override-smartmenus.css \
 	$(srcdir)/css/jquery-ui-lightness.css \
 	$(srcdir)/css/infobar.css \
@@ -897,6 +898,7 @@ COOL_JS_LST =\
 	src/slideimport/LinkUpdate.ts \
 	src/slideimport/SlideLinks.ts \
 	src/control/SlideDragGhost.tsx \
+	src/control/MediaCapture.tsx \
 	src/control/SlideSectionHeader.tsx \
 	src/control/SlideLinkPanel.tsx \
 	src/control/SlidePresentationsRow.tsx \
@@ -2098,6 +2100,7 @@ pot:
 		src/control/LinkedChapters.tsx \
 		src/control/LinkSourceRow.tsx \
 		src/control/SlideDragGhost.tsx \
+		src/control/MediaCapture.tsx \
 		src/control/SlideSectionHeader.tsx \
 		src/control/SlideLinkPanel.tsx \
 		src/control/SlidePresentationsRow.tsx \

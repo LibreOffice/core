@@ -157,6 +157,12 @@ class Dispatcher {
 		this.actionsMap['insertmultimedia'] = function () {
 			app.LOUtil.openFilePicker('insertmultimedia');
 		};
+		this.actionsMap['recordcamera'] = function () {
+			MediaRecording.start('camera');
+		};
+		this.actionsMap['recordaudio'] = function () {
+			MediaRecording.start('audio');
+		};
 		this.actionsMap['remotemultimedia'] = function () {
 			app.map.fire('postMessage', {
 				msgId: 'UI_InsertFile',
