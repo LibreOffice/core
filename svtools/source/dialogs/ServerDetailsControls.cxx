@@ -62,7 +62,7 @@ void DetailsContainer::set_visible( bool )
     m_pDialog->m_xDetailsGrid->set_sensitive(true);
 
     m_pDialog->m_xEDHost->connect_changed( LINK( this, DetailsContainer, ValueChangeHdl ) );
-    m_pDialog->m_xEDPort->connect_changed( LINK( this, DetailsContainer, ValueChangeHdl ) );
+    m_pDialog->m_xEDPort->connect_value_changed( LINK( this, DetailsContainer, PortChangeHdl ) );
     m_pDialog->m_xEDRoot->connect_changed( LINK( this, DetailsContainer, ValueChangeHdl ) );
 }
 
@@ -85,6 +85,8 @@ void DetailsContainer::notifyChange( )
 }
 
 IMPL_LINK_NOARG(DetailsContainer, ValueChangeHdl, weld::TextWidget&, void) { notifyChange(); }
+
+IMPL_LINK_NOARG(DetailsContainer, PortChangeHdl, weld::SpinButton&, void) { notifyChange(); }
 
 HostDetailsContainer::HostDetailsContainer(PlaceEditDialog* pDialog, sal_uInt16 nPort, OUString sScheme) :
     DetailsContainer( pDialog ),
@@ -154,6 +156,11 @@ bool HostDetailsContainer::verifyScheme( const OUString& sScheme )
     return sScheme == Concat2View( m_sScheme + "://" );
 }
 
+sal_uInt16 HostDetailsContainer::getDefaultPort() const
+{
+    return m_nDefaultPort;
+}
+
 void HostDetailsContainer::setDefaultPort(sal_uInt16 nDefaultPort)
 {
     m_nDefaultPort = nDefaultPort;
@@ -164,6 +171,8 @@ DavDetailsContainer::DavDetailsContainer(PlaceEditDialog* pBuilder)
 {
     m_pDialog->m_xCBDavs->connect_toggled(LINK(this, DavDetailsContainer, ToggledDavsHdl));
 
+    m_pDialog->m_xEDUrl->connect_changed(LINK(this, DavDetailsContainer, UrlModifyHdl));
+
     set_visible( false );
 }
 
@@ -172,9 +181,34 @@ void DavDetailsContainer::set_visible( bool bShow )
     HostDetailsContainer::set_visible( bShow );
 
     if ( !bShow )
+    {
         m_pDialog->m_xCBDavs->set_active(false);
+        m_pDialog->m_xEDUrl->set_text(u""_ustr);
+    }
+
 
     m_pDialog->m_xCBDavs->set_visible(bShow);
+
+    m_pDialog->m_xUrlGrid->set_visible(bShow);
+    m_pDialog->m_xUrlSeparator->set_visible(bShow);
+
+    m_pDialog->m_xEDHost->connect_changed( LINK( this, DavDetailsContainer, ValueChangeHdlDav ) );
+    m_pDialog->m_xEDPort->connect_value_changed( LINK( this, DavDetailsContainer, PortChangeHdlDav ) );
+    m_pDialog->m_xEDRoot->connect_changed( LINK( this, DavDetailsContainer, ValueChangeHdlDav ) );
+}
+
+
+bool DavDetailsContainer::setUrl( const INetURLObject& rUrl )
+{
+    bool bSuccess = verifyScheme( INetURLObject::GetScheme( rUrl.GetProtocol( ) ) );
+
+    if ( bSuccess )
+    {
+        bSuccess = HostDetailsContainer::setUrl(rUrl);
+        m_pDialog->m_xEDUrl->set_text( rUrl.GetMainURL(INetURLObject::DecodeMechanism::Unambiguous) );
+    }
+
+    return bSuccess;
 }
 
 bool DavDetailsContainer::verifyScheme( const OUString& rScheme )
@@ -195,7 +229,7 @@ bool DavDetailsContainer::verifyScheme( const OUString& rScheme )
     return bValid;
 }
 
-IMPL_LINK( DavDetailsContainer, ToggledDavsHdl, weld::Toggleable&, rCheckBox, void )
+void DavDetailsContainer::applyDavsChange(weld::Toggleable& rCheckBox)
 {
     // Change default port if needed
     bool bCheckedDavs = rCheckBox.get_active();
@@ -203,15 +237,79 @@ IMPL_LINK( DavDetailsContainer, ToggledDavsHdl, weld::Toggleable&, rCheckBox, vo
         m_pDialog->m_xEDPort->set_value( HTTPS_DEFAULT_PORT );
     else if ( m_pDialog->m_xEDPort->get_value() == HTTPS_DEFAULT_PORT && !bCheckedDavs )
         m_pDialog->m_xEDPort->set_value( HTTP_DEFAULT_PORT );
-
     setDefaultPort(bCheckedDavs ? HTTPS_DEFAULT_PORT : HTTP_DEFAULT_PORT);
 
     OUString sScheme( HTTP_SCHEME );
     if ( bCheckedDavs )
         sScheme = HTTPS_SCHEME;
     setScheme( sScheme );
+}
 
-    notifyChange( );
+void DavDetailsContainer::updateUrlEntry()
+{
+    m_pDialog->m_xEDUrl->set_text( getUrl().GetMainURL(INetURLObject::DecodeMechanism::Unambiguous) );
+}
+
+IMPL_LINK(DavDetailsContainer, ValueChangeHdlDav, weld::TextWidget&, rEdit, void)
+{
+    updateUrlEntry();
+    ValueChangeHdl(rEdit);
+}
+
+IMPL_LINK(DavDetailsContainer, PortChangeHdlDav, weld::SpinButton&, rButton, void)
+{
+    updateUrlEntry();
+    PortChangeHdl(rButton);
+}
+
+IMPL_LINK( DavDetailsContainer, ToggledDavsHdl, weld::Toggleable&, rCheckBox, void )
+{
+    applyDavsChange(rCheckBox);
+
+    updateUrlEntry();
+
+    notifyChange();
+}
+
+IMPL_LINK(DavDetailsContainer, UrlModifyHdl, weld::TextWidget&, rUrlEdit, void)
+{
+    const INetURLObject aUrlObject(rUrlEdit.get_text());
+    const OUString& rScheme = INetURLObject::GetSchemeName(aUrlObject.GetProtocol());
+
+    const bool bValidScheme = (rScheme == HTTP_SCHEME || rScheme == HTTPS_SCHEME);
+    if (bValidScheme)
+    {
+        m_pDialog->m_xEDHost->set_text(aUrlObject.GetHost());
+        m_pDialog->m_xEDRoot->set_text(aUrlObject.GetURLPath());
+        if (aUrlObject.HasPort())
+        {
+            m_pDialog->m_xEDPort->set_value(aUrlObject.GetPort());
+        }
+        else
+        {
+            m_pDialog->m_xEDPort->set_value(rScheme == HTTP_SCHEME ? HTTP_DEFAULT_PORT
+                                                                   : HTTPS_DEFAULT_PORT);
+        }
+
+        m_pDialog->m_xCBDavs->set_active(rScheme == HTTPS_SCHEME);
+        applyDavsChange(*m_pDialog->m_xCBDavs);
+
+        m_pDialog->SetServerName(aUrlObject.GetHost());
+    }
+    else
+    {
+        m_pDialog->m_xEDHost->set_text(u""_ustr);
+
+        m_pDialog->m_xCBDavs->set_active(false);
+        applyDavsChange(*m_pDialog->m_xCBDavs);
+
+        m_pDialog->m_xEDPort->set_value(getDefaultPort());
+        m_pDialog->m_xEDRoot->set_text(u""_ustr);
+
+        m_pDialog->SetServerName(m_pDialog->m_xLBServerType->get_active_text());
+    }
+
+    notifyChange();
 }
 
 SmbDetailsContainer::SmbDetailsContainer(PlaceEditDialog* pDialog)

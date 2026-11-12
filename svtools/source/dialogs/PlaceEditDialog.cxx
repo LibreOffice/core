@@ -61,6 +61,9 @@ PlaceEditDialog::PlaceEditDialog(weld::Window* pParent)
     , m_xFTRoot(m_xBuilder->weld_label(u"pathLabel"_ustr))
 
     , m_xCBDavs(m_xBuilder->weld_check_button(u"webdavs"_ustr))
+    , m_xEDUrl(m_xBuilder->weld_entry(u"url"_ustr))
+    , m_xUrlGrid(m_xBuilder->weld_widget(u"UrlGrid"_ustr))
+    , m_xUrlSeparator(m_xBuilder->weld_widget(u"urlSeparator"_ustr))
 {
     m_xBTOk->connect_clicked( LINK( this, PlaceEditDialog, OKHdl) );
     m_xBTOk->set_sensitive( false );
@@ -112,6 +115,9 @@ PlaceEditDialog::PlaceEditDialog(weld::Window* pParent, const std::shared_ptr<Pl
     , m_xFTRoot(m_xBuilder->weld_label(u"pathLabel"_ustr))
 
     , m_xCBDavs(m_xBuilder->weld_check_button(u"webdavs"_ustr))
+    , m_xEDUrl(m_xBuilder->weld_entry(u"url"_ustr))
+    , m_xUrlGrid(m_xBuilder->weld_widget(u"UrlGrid"_ustr))
+    , m_xUrlSeparator(m_xBuilder->weld_widget(u"urlSeparator"_ustr))
 {
     m_xEDPassword->hide();
     m_xFTPasswordLabel->hide();
@@ -174,6 +180,12 @@ OUString PlaceEditDialog::GetServerUrl()
 std::shared_ptr<Place> PlaceEditDialog::GetPlace()
 {
     return std::make_shared<Place>(m_xEDServerName->get_text(), GetServerUrl(), true);
+}
+
+void PlaceEditDialog::SetServerName(const OUString& rName)
+{
+    m_xEDServerName->set_text(rName);
+    m_bLabelChanged = true;
 }
 
 void PlaceEditDialog::InitDetails( )

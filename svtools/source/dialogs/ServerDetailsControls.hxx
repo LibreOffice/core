@@ -59,6 +59,7 @@ class DetailsContainer
     protected:
         void notifyChange( );
         DECL_LINK(ValueChangeHdl, weld::TextWidget&, void);
+        DECL_LINK(PortChangeHdl, weld::SpinButton&, void);
         DECL_STATIC_LINK(DetailsContainer, FormatPortHdl, sal_Int64, OUString);
 };
 
@@ -84,6 +85,7 @@ class HostDetailsContainer : public DetailsContainer
           */
         virtual bool verifyScheme( const OUString& rScheme );
 
+        sal_uInt16 getDefaultPort() const;
         void setDefaultPort(sal_uInt16 nDefaultPort);
 };
 
@@ -93,12 +95,19 @@ class DavDetailsContainer final : public HostDetailsContainer
         DavDetailsContainer(PlaceEditDialog* pDialog);
 
         virtual void set_visible( bool bShow ) override;
+        virtual bool setUrl( const INetURLObject& rUrl ) override;
         virtual bool enableUserCredentials( ) override { return false; };
 
     private:
         virtual bool verifyScheme( const OUString& rScheme ) override;
 
+        void updateUrlEntry();
+        void applyDavsChange(weld::Toggleable& rCheckBox);
+
         DECL_LINK(ToggledDavsHdl, weld::Toggleable&, void);
+        DECL_LINK(UrlModifyHdl, weld::TextWidget&, void);
+        DECL_LINK(ValueChangeHdlDav, weld::TextWidget&, void);
+        DECL_LINK(PortChangeHdlDav, weld::SpinButton&, void);
 };
 
 class SmbDetailsContainer final : public DetailsContainer

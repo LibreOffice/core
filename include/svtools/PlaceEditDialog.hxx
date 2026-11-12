@@ -77,6 +77,10 @@ public:
 
     std::unique_ptr<weld::CheckButton> m_xCBDavs;
 
+    std::unique_ptr<weld::Entry> m_xEDUrl;
+    std::unique_ptr<weld::Widget> m_xUrlGrid;
+    std::unique_ptr<weld::Widget> m_xUrlSeparator;
+
 public:
     PlaceEditDialog(weld::Window* pParent);
     PlaceEditDialog(weld::Window* pParent, const std::shared_ptr<Place>& rPlace);
@@ -92,6 +96,8 @@ public:
     bool IsRememberChecked() const { return m_xCBPassword->get_active(); }
 
     void ShowPasswordControl() { m_bShowPassword = true; }
+
+    void SetServerName(const OUString& rName);
 
 private:
     void InitDetails();
