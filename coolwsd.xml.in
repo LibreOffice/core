@@ -134,8 +134,8 @@
         <redlining_as_comments desc="If true show red-lines as comments" type="bool" default="false">false</redlining_as_comments>
         <ctl_numerals desc="How complex text layout numerals (Arabic, Hebrew, etc.) are rendered: 'arabic' for Western digits, 'hindi' for Eastern Arabic digits, 'system' to follow the locale, or 'context' to follow each run's own language. Matches a stock LibreOffice profile by defaulting to 'arabic'." type="string" default="arabic">arabic</ctl_numerals>
         <idle_timeout_secs desc="The maximum number of seconds before unloading an idle document. Defaults to 1 hour." type="uint" default="3600">3600</idle_timeout_secs>
-        <idlesave_duration_secs desc="The number of idle seconds after which document, if modified, should be saved. Disabled when 0. Defaults to 30 seconds." type="uint" default="30">30</idlesave_duration_secs>
-        <autosave_duration_secs desc="The number of seconds after which document, if modified, should be saved. Disabled when 0. Defaults to 5 minutes." type="uint" default="300">300</autosave_duration_secs>
+        <idlesave_duration_secs desc="Seconds of inactivity before a modified document is saved. Having background_autosave on and working skips the inactivity condition. Disabled when 0. Defaults to 30." type="uint" default="30">30</idlesave_duration_secs>
+        <autosave_duration_secs desc="Maximum seconds after which a modified document is saved again, even during active editing. Disabled when 0. Defaults to 5 minutes." type="uint" default="300">300</autosave_duration_secs>
         <background_autosave desc="Allow auto-saves to occur in a forked background process where possible." type="bool" default="true">true</background_autosave>
         <background_manualsave desc="Allow manual save to occur in a forked background process where possible" type="bool" default="true">true</background_manualsave>
         <background_downloadas desc="Allow the export behind a download in another format to occur in a forked background process where possible" type="bool" default="true">true</background_downloadas>
