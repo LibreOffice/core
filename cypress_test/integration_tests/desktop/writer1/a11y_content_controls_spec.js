@@ -1,4 +1,4 @@
-/* global describe expect it cy before afterEach require */
+/* global describe expect it cy before afterEach require Cypress */
 
 const helper = require('../../common/helper');
 const a11yHelper = require('../../common/a11y_helper');
@@ -116,14 +116,17 @@ describe(['tagdesktop'], 'Writer content controls for the reader', { testIsolati
 	});
 
 	// the list of the drop-down list starting the second paragraph, set to big by the Alt+Down test
-	function openSizeList() {
+	function openSizeList(pressSpace) {
 		helper.typeIntoDocument('{ctrl}{home}');
 		helper.typeIntoDocument('{downarrow}{rightarrow}');
 		cy.then(function () {
 			return helper.processToIdle(win);
 		});
 
-		cy.realPress('Space');
+		if (pressSpace)
+			pressSpace();
+		else
+			cy.realPress('Space');
 		cy.cGet('.jsdialog-window.modalpopup .ui-treeview-entry').should(function ($entries) {
 			// small would replace big if chosen
 			expect($entries[0].ownerDocument.activeElement, 'the focus on small')
@@ -152,6 +155,32 @@ describe(['tagdesktop'], 'Writer content controls for the reader', { testIsolati
 	it('Tab closes the list of a drop-down list opened by Space, without choosing', function () {
 		openSizeList();
 		cy.realPress('Tab');
+		checkClosedWithNothingChosen();
+	});
+
+	it('a Space whose key event has no code opens the list of a drop-down list', function () {
+		const codes = [];
+		openSizeList(function () {
+			cy.then(function () {
+				win.document.addEventListener('keydown', function (e) {
+					codes.push(e.code);
+				}, { capture: true, once: true });
+			});
+			// as from a key sent without a scan code
+			['keyDown', 'keyUp'].forEach(function (type) {
+				cy.then(function () {
+					return Cypress.automation('remote:debugger:protocol', {
+						command: 'Input.dispatchKeyEvent',
+						params: { type: type, key: ' ', windowsVirtualKeyCode: 32,
+							text: type === 'keyDown' ? ' ' : undefined },
+					});
+				});
+			});
+			cy.then(function () {
+				expect(codes, 'the code of the Space').to.deep.equal(['']);
+			});
+		});
+		cy.realPress('Escape');
 		checkClosedWithNothingChosen();
 	});
 

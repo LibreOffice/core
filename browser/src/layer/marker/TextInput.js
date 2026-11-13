@@ -1510,7 +1510,7 @@ window.L.TextInput = window.L.Layer.extend({
 		}
 
 		// We want to open drowdown menu when cursor is above a dropdown content control.
-		if (ev.code === 'Space' || ev.code === 'Enter') {
+		if (ev.key === ' ' || ev.key === 'Enter') {
 			if (this._map['stateChangeHandler'].getItemValue('.uno:ContentControlProperties') === 'enabled') {
 				if (app.sectionContainer.doesSectionExist(app.CSections.ContentControl.name)) {
 					var section = app.sectionContainer.getSectionWithName(app.CSections.ContentControl.name);
