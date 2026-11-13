@@ -49,7 +49,8 @@ describe(['tagdesktop'], 'Writer text frames for the reader', { testIsolation: f
 	});
 
 	it('a text frame selected from the keyboard is announced with the start of its text', function () {
-		// the frame anchored to the next paragraph lies below the caret
+		// past the frame of this line, so the frame anchored to the next paragraph comes next
+		helper.typeIntoDocument('{end}');
 		const SELECTED = 'Frame2 selected. Has text: Beside the paragraph, this frame holds a sentence long'
 			+ ' enough to be cut short when its selection is';
 		cy.realPress(['Shift', 'F4']);

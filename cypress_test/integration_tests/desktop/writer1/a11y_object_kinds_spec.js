@@ -46,7 +46,7 @@ describe(['tagdesktop'], 'Writer shapes and objects for the reader', { testIsola
 	});
 
 	it('a shape selected from the keyboard is announced by its name', function () {
-		// nothing lies below the caret, so Shift+F4 wraps around to the topmost object, the shape
+		// the shape is the first object after the caret on its line
 		cy.realPress(['Shift', 'F4']);
 		cy.cGet('#clipboard-area')
 			.should('have.attr', 'aria-description', 'Shape 1 Blue box selected. ');

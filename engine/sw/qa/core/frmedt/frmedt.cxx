@@ -344,6 +344,42 @@ CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testInsertOnGrfNodeAsChar)
     CPPUNIT_ASSERT_EQUAL(pAnchor1->GetContentIndex() + 1, pAnchor2->GetContentIndex());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testGotoObjFromCaretLine)
+{
+    // Given a document with an as-char frame at the start of each line, and a small one at the end:
+    createSwDoc("goto-obj-caret-line.fodt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    auto selectFromCaret = [pWrtShell](bool bNext) {
+        CPPUNIT_ASSERT(pWrtShell->GotoObj(bNext, GotoObjFlags::Any));
+        OUString aName = pWrtShell->GetFlyFrameFormat()->GetName().toString();
+        pWrtShell->UnSelectFrame();
+        pWrtShell->LeaveSelFrameMode();
+        return aName;
+    };
+
+    // When selecting the next object from the start of the first line:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    // Then the frame after the caret on that line is selected, not Frame2 below it.
+    CPPUNIT_ASSERT_EQUAL(u"Frame1"_ustr, selectFromCaret(/*bNext=*/true));
+
+    // When selecting the next object from the end of the first line, after its frame:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->EndPara();
+    // Then the frame of the next line is selected.
+    CPPUNIT_ASSERT_EQUAL(u"Frame2"_ustr, selectFromCaret(/*bNext=*/true));
+
+    // When selecting the previous object from the start of the second line:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->FwdPara();
+    // Then the frame of the first line is selected, not the one after the caret.
+    CPPUNIT_ASSERT_EQUAL(u"Frame1"_ustr, selectFromCaret(/*bNext=*/false));
+
+    // When selecting the next object from the end of the last line, after a small frame:
+    pWrtShell->SttEndDoc(/*bStt=*/false);
+    // Then the frames of that line are passed, and the selection wraps around to the first one.
+    CPPUNIT_ASSERT_EQUAL(u"Frame1"_ustr, selectFromCaret(/*bNext=*/true));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

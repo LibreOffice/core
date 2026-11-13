@@ -3416,12 +3416,13 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphShapeAfterTab
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yShapeSelection)
 {
     // Given a shape anchored as a character and one anchored to the next paragraph, and the
-    // cursor in the paragraph of the first one:
+    // cursor at the end of the paragraph of the first one:
     SwXTextDocument* pXTextDocument = createDoc("a11y-shape.fodt");
     SwTestViewCallback aView;
     SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
     pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
     pWrtShell->Down(/*bSelect=*/false);
+    pWrtShell->EndPara();
     Scheduler::ProcessEventsToIdle();
 
     // When a shape is selected from the keyboard (Shift+F4):
@@ -3470,6 +3471,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yShapeSelectionDelete)
         SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
         pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
         pWrtShell->Down(/*bSelect=*/false);
+        pWrtShell->EndPara();
         Scheduler::ProcessEventsToIdle();
         dispatchCommand(mxComponent, u".uno:JumpToNextFrame"_ustr, {});
         Scheduler::ProcessEventsToIdle();
@@ -3501,12 +3503,14 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yShapeSelectionDelete)
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yTextFrameSelection)
 {
-    // Given a text frame anchored to a paragraph, and the cursor in the paragraph before:
+    // Given a text frame anchored to a paragraph, and the cursor at the end of the paragraph
+    // before, past the frame on its line:
     SwXTextDocument* pXTextDocument = createDoc("a11y-text-frame.fodt");
     SwTestViewCallback aView;
     SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
     pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
     pWrtShell->Down(/*bSelect=*/false);
+    pWrtShell->EndPara();
     Scheduler::ProcessEventsToIdle();
 
     // When the frame is selected from the keyboard (Shift+F4):

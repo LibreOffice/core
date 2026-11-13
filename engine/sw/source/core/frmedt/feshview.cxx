@@ -1674,6 +1674,8 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
     {
         // Determine starting point
         SdrObjList* pList = nullptr;
+        const SwContentFrame* pCaretFrame = nullptr;
+        SwRect aCaretRect;
         if ( rMrkList.GetMarkCount() )
         {
             const SdrObject* pStartObj = rMrkList.GetMark(0)->GetMarkedSdrObj();
@@ -1691,10 +1693,13 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
         {
             // If no object is selected, we check if we just entered a group.
             // In this case we want to iterate over the group members.
-            aPos = GetCharRect().Center();
+            aCaretRect = GetCharRect();
+            aPos = aCaretRect.Center();
             const SdrObject* pStartObj = pPV ? pPV->GetCurrentGroup() : nullptr;
             if ( dynamic_cast<const SdrObjGroup*>( pStartObj) )
                 pList = pStartObj->GetSubList();
+            else
+                pCaretFrame = GetCurrFrame(false);
         }
 
         if ( ! pList )
@@ -1707,6 +1712,9 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
 
         OSL_ENSURE( pList, "No object list to iterate" );
 
+        const SwPosition* pCaret = pCaretFrame ? GetCursor_()->GetPoint() : nullptr;
+        const SdrObject* pLineBest = nullptr;
+        const SwPosition* pLineBestPos = nullptr;
         SdrObjListIter aObjIter( pList, bFlat ? SdrIterMode::Flat : SdrIterMode::DeepNoGroups );
         while ( aObjIter.IsMore() )
         {
@@ -1753,8 +1761,41 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
             else
                 aCurPos = pObj->GetSnapRect().TopLeft();
 
+            // caret's line: text order
+            bool bOnCaretLine = false;
+            const SwFrameFormat* pFormat = pCaret ? FindFrameFormat(pObj) : nullptr;
+            const SwFormatAnchor* pAnchor = pFormat ? &pFormat->GetAnchor() : nullptr;
+            const SwPosition* pAnchorPos
+                = pAnchor && pAnchor->GetAnchorId() == RndStdIds::FLY_AS_CHAR
+                      ? pAnchor->GetContentAnchor()
+                      : nullptr;
+            if (pAnchorPos
+                && GetUserCall(pObj)->GetAnchoredObj(pObj)->GetAnchorFrameContainingAnchPos()
+                       == pCaretFrame)
+            {
+                const SwRectFnSet aRectFnSet(*pCaretFrame);
+                const SwRect aCurRect
+                    = pVirtO ? pVirtO->GetFlyFrame()->getFrameArea() : SwRect(pObj->GetSnapRect());
+                bOnCaretLine = aRectFnSet.YDiff(aRectFnSet.GetBottom(aCurRect),
+                                                aRectFnSet.GetTop(aCaretRect))
+                                   > 0
+                               && aRectFnSet.YDiff(aRectFnSet.GetBottom(aCaretRect),
+                                                   aRectFnSet.GetTop(aCurRect))
+                                      > 0;
+                if (bOnCaretLine
+                    && (bNext ? (*pAnchorPos >= *pCaret
+                                 && (!pLineBestPos || *pAnchorPos < *pLineBestPos))
+                              : (*pAnchorPos < *pCaret
+                                 && (!pLineBestPos || *pLineBestPos < *pAnchorPos))))
+                {
+                    pLineBest = pObj;
+                    pLineBestPos = pAnchorPos;
+                }
+            }
+
             // Special case if another object is on same Y.
-            if( aCurPos != aPos &&          // only when it is not me
+            if( !bOnCaretLine &&            // caret's line handled above
+                aCurPos != aPos &&          // only when it is not me
                 aCurPos.getY() == aPos.getY() &&  // Y positions equal
                 (bNext? (aCurPos.getX() > aPos.getX()) :  // lies next to me
                         (aCurPos.getX() < aPos.getX())) ) // " reverse
@@ -1787,7 +1828,7 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
                 break;
             }
 
-            if( (
+            if( !bOnCaretLine && ( (                              // caret's line handled above
                 (bNext? (aPos.getY() < aCurPos.getY()) :          // only below me
                         (aPos.getY() > aCurPos.getY())) &&        // " reverse
                 (bNext? (aBestPos.getY() > aCurPos.getY()) :      // closer below
@@ -1795,7 +1836,7 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
                     ) ||    // " reverse
                         (aBestPos.getY() == aCurPos.getY() &&
                 (bNext? (aBestPos.getX() > aCurPos.getX()) :      // further left
-                        (aBestPos.getX() < aCurPos.getX()))))     // " reverse
+                        (aBestPos.getX() < aCurPos.getX())))) )   // " reverse
 
             {
                 aBestPos = aCurPos;
@@ -1812,8 +1853,10 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
                 pTop = pObj;
             }
         }
+        if (pLineBest)
+            pBest = pLineBest;
         // unfortunately nothing found
-        if( bNext ? (aBestPos.getX() == LONG_MAX) : (aBestPos.getX() == 0) )
+        else if( bNext ? (aBestPos.getX() == LONG_MAX) : (aBestPos.getX() == 0) )
         {
             pBest = pTop;
             if (pbWrapped && pBest)

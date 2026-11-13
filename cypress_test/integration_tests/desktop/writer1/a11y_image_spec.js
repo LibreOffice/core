@@ -102,4 +102,17 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 			expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
 		});
 	});
+
+	it('Shift+F4 selects an image after the caret on its line before one below', function () {
+		helper.typeIntoDocument('{ctrl}{home}');
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+		cy.realPress(['Shift', 'F4']);
+		cy.cGet('#clipboard-area').should('have.attr', 'aria-description', NAME + ' selected. ');
+		cy.realPress('Escape');
+		cy.cGet('#clipboard-area').should(function () {
+			expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
+		});
+	});
 });
