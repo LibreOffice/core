@@ -1484,7 +1484,7 @@ input, button {
 .cool-bar a.leaflet-disabled {
 	cursor: default;
 	background-color: var(--color-background-lighter);
-	color: var(--color-text-light);
+	color: var(--color-text-disabled);
 }
 
 .cool-bar a {

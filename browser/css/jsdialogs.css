@@ -1213,7 +1213,7 @@ body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton
 .ui-treeview-entry div.disabled,
 .ui-treeview-entry.disabled {
 	background-color: var(--color-background-dark) !important;
-	color: var(--color-text-light) !important;
+	color: var(--color-text-disabled) !important;
 	pointer-events: none;
 }
 
@@ -1610,7 +1610,7 @@ input[type='checkbox']:checked.autofilter, .jsdialog input[type='checkbox']:chec
 }
 
 .context-menu-item.context-menu-disabled {
-	color: var(--color-text-light);
+	color: var(--color-text-disabled);
 	background-color: var(--color-background-lighter);
 }
 
@@ -1806,11 +1806,11 @@ input[type='checkbox']:checked.autofilter, .jsdialog input[type='checkbox']:chec
 /* the disabled attribute is set to 'disabled' when the widget is built and
    to 'true' by the runtime enable / disable actions, so match on presence */
 .jsdialog input[type='radio'][disabled] ~ label {
-	color: var(--color-text-light);
+	color: var(--color-text-disabled);
 }
 
 .jsdialog input[type='checkbox'][disabled] ~ label {
-	color: var(--color-text-light);
+	color: var(--color-text-disabled);
 }
 
 /* text label */
@@ -1876,7 +1876,7 @@ input[type='checkbox']:checked.autofilter, .jsdialog input[type='checkbox']:chec
 
 .jsdialog.spinfieldcontainer[disabled] {
 	border: 1px solid var(--color-border-lighter);
-	color: var(--color-text-light);
+	color: var(--color-text-disabled);
 	background: var(--color-background-lighter);
 }
 
@@ -3285,11 +3285,11 @@ button.has-img img {
 
 .jsdialog.menubutton[disabled] {
 	background-color: transparent !important;
-	color: var(--color-text-light) !important;
+	color: var(--color-text-disabled) !important;
 }
 
 .jsdialog.menubutton[disabled] .arrow {
-	border-top-color: var(--color-text-light);
+	border-top-color: var(--color-text-disabled);
 }
 
 /* toolbox */

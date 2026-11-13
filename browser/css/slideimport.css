@@ -140,7 +140,7 @@
 
 #slide-import-panel .slide-import-add-link:disabled,
 #slide-import-panel .slide-import-add-link:disabled:hover {
-	color: var(--color-text-light);
+	color: var(--color-text-disabled);
 	background: transparent;
 	cursor: default;
 }
@@ -159,7 +159,7 @@
 
 .slide-import-insert:disabled {
 	background: var(--color-background-lighter);
-	color: var(--color-text-light);
+	color: var(--color-text-disabled);
 	cursor: default;
 }
 
