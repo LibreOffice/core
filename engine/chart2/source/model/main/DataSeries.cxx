@@ -125,6 +125,16 @@ void lcl_CloneAttributedDataPoints(
     }
 }
 
+uno::Reference<chart2::data::XLabeledDataSequence>
+cloneCalculatedSequence(const uno::Reference<chart2::data::XLabeledDataSequence>& xSequence)
+{
+    uno::Reference<util::XCloneable> xCloneable(xSequence, uno::UNO_QUERY);
+    if (!xCloneable.is())
+        return xSequence;
+    return uno::Reference<chart2::data::XLabeledDataSequence>(xCloneable->createClone(),
+                                                              uno::UNO_QUERY);
+}
+
 } // anonymous namespace
 
 namespace chart
@@ -163,18 +173,8 @@ DataSeries::DataSeries( const DataSeries & rOther ) :
         && xPropertySet.is())
         ModifyListenerHelper::addListener( xPropertySet, m_xModifyEventForwarder );
 
-    if (rOther.m_xCalculatedYSequence.is())
-    {
-        uno::Reference<util::XCloneable> xCloneable(rOther.m_xCalculatedYSequence, uno::UNO_QUERY);
-        if (xCloneable.is())
-        {
-            m_xCalculatedYSequence.set(xCloneable->createClone(), uno::UNO_QUERY);
-        }
-        else
-        {
-            m_xCalculatedYSequence = rOther.m_xCalculatedYSequence;
-        }
-    }
+    m_xCalculatedValues = cloneCalculatedSequence(rOther.m_xCalculatedValues);
+    m_xCalculatedCategories = cloneCalculatedSequence(rOther.m_xCalculatedCategories);
 }
 
 // late initialization to call after copy-constructing
@@ -1047,19 +1047,30 @@ sal_Int32 DataSeries::getExplicitNumberFormatKeyForDataLabel()
 
 }
 
-void DataSeries::setCalculatedYSequence(cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> const& xSequence)
+void DataSeries::setCalculatedValues(cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> const& xSequence)
 {
-    m_xCalculatedYSequence = xSequence;
+    m_xCalculatedValues = xSequence;
 }
 
-cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> DataSeries::getCalculatedYSequence() const
+cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> DataSeries::getCalculatedValues() const
 {
-    return m_xCalculatedYSequence;
+    return m_xCalculatedValues;
 }
 
-void DataSeries::clearCalculatedYSequence()
+void DataSeries::setCalculatedCategories(cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> const& xSequence)
 {
-    m_xCalculatedYSequence.clear();
+    m_xCalculatedCategories = xSequence;
+}
+
+cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> DataSeries::getCalculatedCategories() const
+{
+    return m_xCalculatedCategories;
+}
+
+void DataSeries::clearCalculatedSequences()
+{
+    m_xCalculatedValues.clear();
+    m_xCalculatedCategories.clear();
 }
 
 }  // namespace chart

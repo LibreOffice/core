@@ -12,6 +12,9 @@
 #include <set>
 
 #include "charttest.hxx"
+#include <com/sun/star/awt/Rectangle.hpp>
+#include <com/sun/star/sheet/XSpreadsheet.hpp>
+#include <com/sun/star/table/CellRangeAddress.hpp>
 #include <com/sun/star/chart2/DataPointLabel.hpp>
 #include <com/sun/star/chart2/XDataPointCustomLabelField.hpp>
 #include <com/sun/star/chart2/DataPointCustomLabelFieldType.hpp>
@@ -25,8 +28,10 @@
 #include <com/sun/star/chart/XAxisXSupplier.hpp>
 #include <com/sun/star/chart/DataLabelPlacement.hpp>
 #include <com/sun/star/text/XText.hpp>
+#include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
+#include <com/sun/star/drawing/XShapeDescriptor.hpp>
 
 using namespace css;
 using namespace ::cpo;
@@ -39,7 +44,43 @@ public:
         : ChartTest(u"/chart2/qa/extras/data/"_ustr)
     {
     }
+
+protected:
+    /// Redraw chart and return text of the category labels drawn on its X axis
+    std::vector<OUString> getDrawnXAxisLabels(const Reference<chart2::XChartDocument>& xChartDoc);
 };
+
+std::vector<OUString>
+Chart2ImportTest2::getDrawnXAxisLabels(const Reference<chart2::XChartDocument>& xChartDoc)
+{
+    Reference<frame::XModel> xModel(xChartDoc, UNO_QUERY_THROW);
+    ChartHelper::updateChart(xModel);
+
+    Reference<drawing::XDrawPageSupplier> xDrawPageSupplier(xChartDoc, UNO_QUERY_THROW);
+    Reference<drawing::XDrawPage> xDrawPage(xDrawPageSupplier->getDrawPage(), UNO_SET_THROW);
+    Reference<drawing::XShapes> xShapes(xDrawPage->getByIndex(0), UNO_QUERY_THROW);
+
+    // The X axis has two shapes with this name. The one that holds the labels
+    // has text shapes as its children.
+    Reference<drawing::XShape> xAxisLabels = getShapeByName(
+        xShapes, u"CID/D=0:CS=0:Axis=0,0"_ustr, [](const Reference<drawing::XShape>& rxShape) {
+            Reference<container::XIndexAccess> xChildren(rxShape, UNO_QUERY);
+            if (!xChildren.is() || xChildren->getCount() == 0)
+                return false;
+            Reference<drawing::XShapeDescriptor> xChild(xChildren->getByIndex(0), UNO_QUERY);
+            return xChild.is() && xChild->getShapeType() == "com.sun.star.drawing.TextShape";
+        });
+    CPPUNIT_ASSERT(xAxisLabels.is());
+
+    Reference<container::XIndexAccess> xLabels(xAxisLabels, UNO_QUERY_THROW);
+    std::vector<OUString> aLabels;
+    for (sal_Int32 i = 0; i < xLabels->getCount(); ++i)
+    {
+        Reference<text::XTextRange> xLabel(xLabels->getByIndex(i), UNO_QUERY_THROW);
+        aLabels.push_back(xLabel->getString());
+    }
+    return aLabels;
+}
 
 CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testTdf114179)
 {
@@ -1145,13 +1186,9 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramODSRoundtrip)
 
     // After reload the series must carry a categories sequence with bin range
     // labels, not just the raw values-y.
-    Reference<chart2::data::XDataSequence> xCategories
-        = getDataSequenceFromDocByRole(xChartDoc, u"categories");
-    CPPUNIT_ASSERT(xCategories.is());
-    Reference<chart2::data::XTextualDataSequence> xCategoriesText(xCategories, uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xCategoriesText.is());
-    const Sequence<OUString> aBinLabels = xCategoriesText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aBinLabels.getLength());
+    // Bin range labels are on the X axis
+    const std::vector<OUString> aBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"[10-13.94]"_ustr, aBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(13.94-17.87]"_ustr, aBinLabels[1]);
 
@@ -1335,6 +1372,113 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testCorrelationCircleKeepsOneValueColumn
         CPPUNIT_ASSERT_DOUBLES_EQUAL(aExpectedValues[nIndex], aYValues[0][nIndex], 1e-9);
 }
 
+CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramKeepsCategories)
+{
+    // Create a column chart with category names, then change chart type to
+    // histogram and then to line chart.
+    // Verify the histogram shows bin labels, and the line chart shows cat
+    // names again.
+    loadFromFile(u"fods/column-chart-one-value-column.fods");
+    uno::Reference<chart2::XChartDocument> xChartDoc = getChartDocFromSheet(0);
+    CPPUNIT_ASSERT(xChartDoc.is());
+    uno::Reference<lang::XMultiServiceFactory> xTemplateManager(xChartDoc->getChartTypeManager(),
+                                                                UNO_QUERY_THROW);
+    uno::Reference<chart2::XDiagram> xDiagram = xChartDoc->getFirstDiagram();
+
+    auto lclChangeTo = [&xTemplateManager, &xDiagram](const OUString& rTemplateName) {
+        uno::Reference<chart2::XChartTypeTemplate> xTemplate(
+            xTemplateManager->createInstance(rTemplateName), UNO_QUERY_THROW);
+        xTemplate->changeDiagram(xDiagram);
+    };
+    auto lclGetCategories = [this, &xChartDoc]() {
+        uno::Reference<chart2::XAxis> xAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
+        CPPUNIT_ASSERT(xAxis.is());
+        uno::Reference<chart2::data::XLabeledDataSequence> xCategories
+            = xAxis->getScaleData().Categories;
+        CPPUNIT_ASSERT(xCategories.is());
+        return xCategories->getValues();
+    };
+
+    // Histogram x axis should show bins
+    lclChangeTo(u"com.sun.star.chart2.template.Histogram"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"$Sheet1.$A$1:$A$4"_ustr,
+                         lclGetCategories()->getSourceRangeRepresentation());
+
+    lclChangeTo(u"com.sun.star.chart2.template.Line"_ustr);
+    uno::Reference<chart2::data::XDataSequence> xCategories = lclGetCategories();
+    CPPUNIT_ASSERT_EQUAL(u"$Sheet1.$A$1:$A$4"_ustr, xCategories->getSourceRangeRepresentation());
+    uno::Reference<chart2::data::XTextualDataSequence> xTextual(xCategories, UNO_QUERY_THROW);
+    const uno::Sequence<OUString> aNames = xTextual->getTextualData();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aNames.getLength());
+    CPPUNIT_ASSERT_EQUAL(u"Purple"_ustr, aNames[0]);
+    CPPUNIT_ASSERT_EQUAL(u"Yellow"_ustr, aNames[3]);
+
+    // Line chart should show original values
+    uno::Reference<chart2::XChartType> xChartType = getChartTypeFromDoc(xChartDoc, 0);
+    CPPUNIT_ASSERT_EQUAL(u"com.sun.star.chart2.LineChartType"_ustr, xChartType->getChartType());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), getNumberOfDataSeries(xChartDoc));
+    uno::Reference<chart2::data::XDataSequence> xValues
+        = getDataSequenceFromDocByRole(xChartDoc, u"values-y");
+    CPPUNIT_ASSERT(xValues.is());
+    CPPUNIT_ASSERT_EQUAL(u"$Sheet1.$B$1:$B$4"_ustr, xValues->getSourceRangeRepresentation());
+    const std::vector<std::vector<double>> aYValues = getDataSeriesYValuesFromChartType(xChartType);
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), aYValues.size());
+    const std::vector<double> aExpectedValues{ 200.0, 350.0, 500.0, 320.0 };
+    CPPUNIT_ASSERT_EQUAL(aExpectedValues.size(), aYValues[0].size());
+    for (std::size_t nIndex = 0; nIndex < aExpectedValues.size(); ++nIndex)
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(aExpectedValues[nIndex], aYValues[0][nIndex], 1e-9);
+}
+
+CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramKeepsValues)
+{
+    // Create a column chart, change chart type to histogram and then back to
+    // column chart. The result should show one column for each value in the cells.
+    loadFromURL(u"private:factory/scalc"_ustr);
+    uno::Reference<sheet::XSpreadsheetDocument> xDoc(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexAccess> xSheets(xDoc->getSheets(), uno::UNO_QUERY_THROW);
+    uno::Reference<sheet::XSpreadsheet> xSheet(xSheets->getByIndex(0), uno::UNO_QUERY_THROW);
+    const std::vector<double> aCellValues{ 1.0, 2.0, 2.5, 3.0, 7.0, 8.0, 8.5, 9.0 };
+    for (std::size_t nRow = 0; nRow < aCellValues.size(); ++nRow)
+        xSheet->getCellByPosition(0, static_cast<sal_Int32>(nRow))->setValue(aCellValues[nRow]);
+
+    uno::Reference<table::XTableChartsSupplier> xChartsSupplier(xSheet, uno::UNO_QUERY_THROW);
+    table::CellRangeAddress aDataRange(0, 0, 0, 0, aCellValues.size() - 1);
+    xChartsSupplier->getCharts()->addNewByName(
+        u"values"_ustr, awt::Rectangle(0, 0, 15000, 9000), { aDataRange }, false, false);
+
+    uno::Reference<chart2::XChartDocument> xChartDoc = getChartDocFromSheet(0);
+    CPPUNIT_ASSERT(xChartDoc.is());
+    uno::Reference<lang::XMultiServiceFactory> xTemplateManager(xChartDoc->getChartTypeManager(),
+                                                                UNO_QUERY_THROW);
+    uno::Reference<chart2::XDiagram> xDiagram = xChartDoc->getFirstDiagram();
+
+    uno::Reference<chart2::XChartTypeTemplate> xTemplateH(
+        xTemplateManager->createInstance(u"com.sun.star.chart2.template.Histogram"_ustr), UNO_QUERY_THROW);
+    xTemplateH->changeDiagram(xDiagram);
+    uno::Reference<chart2::XChartTypeTemplate> xTemplateC(
+        xTemplateManager->createInstance(u"com.sun.star.chart2.template.Column"_ustr), UNO_QUERY_THROW);
+    xTemplateC->changeDiagram(xDiagram);
+
+    uno::Reference<chart2::XChartType> xChartType = getChartTypeFromDoc(xChartDoc, 0);
+    CPPUNIT_ASSERT_EQUAL(u"com.sun.star.chart2.ColumnChartType"_ustr, xChartType->getChartType());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), getNumberOfDataSeries(xChartDoc));
+    uno::Reference<chart2::data::XDataSequence> xValues
+        = getDataSequenceFromDocByRole(xChartDoc, u"values-y");
+    CPPUNIT_ASSERT(xValues.is());
+    CPPUNIT_ASSERT_EQUAL(u"$Sheet1.$A$1:$A$8"_ustr, xValues->getSourceRangeRepresentation());
+    const std::vector<std::vector<double>> aYValues = getDataSeriesYValuesFromChartType(xChartType);
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), aYValues.size());
+    CPPUNIT_ASSERT_EQUAL(aCellValues.size(), aYValues[0].size());
+    for (std::size_t nIndex = 0; nIndex < aCellValues.size(); ++nIndex)
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(aCellValues[nIndex], aYValues[0][nIndex], 1e-9);
+
+    // The chart had no categories before the histogram, so no bin labels should
+    // appear
+    uno::Reference<chart2::XAxis> xAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
+    CPPUNIT_ASSERT(xAxis.is());
+    CPPUNIT_ASSERT(!xAxis->getScaleData().Categories.is());
+}
+
 CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramXLSXRoundtrip)
 {
     // See tdf#163727
@@ -1378,15 +1522,10 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramXLSXRoundtrip)
     // The X axis carries the bin range labels from the histogram template, not the generic
     // "1", "2", ... labels that the OOXML axis converter produces by default. The axis and the
     // series read the same sequence, so the labels match the ones asserted for the series.
-    Reference<chart2::XAxis> xXAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
-    CPPUNIT_ASSERT(xXAxis.is());
-    chart2::ScaleData aScaleData = xXAxis->getScaleData();
-    CPPUNIT_ASSERT(aScaleData.Categories.is());
-    Reference<chart2::data::XTextualDataSequence> xAxisCatText(aScaleData.Categories->getValues(),
-                                                               uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xAxisCatText.is());
-    const Sequence<OUString> aAxisBinLabels = xAxisCatText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aAxisBinLabels.getLength());
+    // The chart draws the bin range labels on the X axis, not normal category
+    // labels
+    const std::vector<OUString> aAxisBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aAxisBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"[10-13.94]"_ustr, aAxisBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(13.94-17.87]"_ustr, aAxisBinLabels[1]);
 
@@ -1427,34 +1566,17 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramBinCountLiveUpdate)
     Reference<chart2::XChartType> xChartType = getChartTypeFromDoc(xChartDoc, 0, 0);
     CPPUNIT_ASSERT(xChartType.is());
 
-    // Keep the category sequence currently held by the X axis. Changing the
-    // bin count must update this same sequence instead of leaving it stale
-    Reference<chart2::XAxis> xXAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
-    CPPUNIT_ASSERT(xXAxis.is());
-
-    chart2::ScaleData aScaleData = xXAxis->getScaleData();
-    CPPUNIT_ASSERT(aScaleData.Categories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xAxisCategories(
-        aScaleData.Categories->getValues(), uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xAxisCategories.is());
-
-    const Sequence<OUString> aOriginalLabels = xAxisCategories->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aOriginalLabels.getLength());
+    CPPUNIT_ASSERT_EQUAL(size_t(2), getDrawnXAxisLabels(xChartDoc).size());
 
     Reference<beans::XPropertySet> xProperties(xChartType, uno::UNO_QUERY_THROW);
 
     // Switching to fixed-count mode initially uses the stored default of ten bins.
     xProperties->setPropertyValue(u"FrequencyType"_ustr, cpo::uno::Any(sal_Int32(2)));
-
-    const Sequence<OUString> aFixedCountLabels = xAxisCategories->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(10), aFixedCountLabels.getLength());
+    CPPUNIT_ASSERT_EQUAL(size_t(10), getDrawnXAxisLabels(xChartDoc).size());
 
     // Changing the count must update the same sequence without save/reload.
     xProperties->setPropertyValue(u"BinCount"_ustr, cpo::uno::Any(sal_Int32(3)));
-
-    const Sequence<OUString> aUpdatedLabels = xAxisCategories->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aUpdatedLabels.getLength());
+    CPPUNIT_ASSERT_EQUAL(size_t(3), getDrawnXAxisLabels(xChartDoc).size());
 }
 
 CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramBinWidthFarBelowRangeIsBounded)
@@ -1467,25 +1589,22 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramBinWidthFarBelowRangeIsBoun
     Reference<chart2::XChartType> xChartType = getChartTypeFromDoc(xChartDoc, 0, 0);
     CPPUNIT_ASSERT(xChartType.is());
 
-    Reference<chart2::XAxis> xXAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
-    CPPUNIT_ASSERT(xXAxis.is());
-
-    chart2::ScaleData aScaleData = xXAxis->getScaleData();
-    CPPUNIT_ASSERT(aScaleData.Categories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xAxisCategories(
-        aScaleData.Categories->getValues(), uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xAxisCategories.is());
-
     Reference<beans::XPropertySet> xProperties(xChartType, uno::UNO_QUERY_THROW);
     xProperties->setPropertyValue(u"FrequencyType"_ustr, cpo::uno::Any(sal_Int32(1)));
 
     // The values span roughly eight units, so bins a millionth wide would number in the
     // millions. The count stays within the limit the calculator caps it at.
+    // Most of the bin labels don't fit on the axis, so read the X axis scale
+    // (after the last bin).
     xProperties->setPropertyValue(u"BinWidth"_ustr, cpo::uno::Any(0.000001));
 
-    const Sequence<OUString> aLabels = xAxisCategories->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(10000), aLabels.getLength());
+    Reference<chart::XChartDocument> xChartDocumentApi(xChartDoc, UNO_QUERY_THROW);
+    Reference<chart::XAxisXSupplier> xAxisXSupplier(xChartDocumentApi->getDiagram(),
+                                                    UNO_QUERY_THROW);
+    Reference<beans::XPropertySet> xXAxis(xAxisXSupplier->getXAxis(), UNO_SET_THROW);
+    double fMaximum = 0.0;
+    CPPUNIT_ASSERT(xXAxis->getPropertyValue(u"Max"_ustr) >>= fMaximum);
+    CPPUNIT_ASSERT_EQUAL(10000.0, fMaximum);
 }
 
 CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramBinCountRoundtrip_ODS)
@@ -1530,15 +1649,8 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramBinCountRoundtrip_ODS)
     CPPUNIT_ASSERT(xReloadedProps->getPropertyValue(u"BinCount"_ustr) >>= nBinCount);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(3), nBinCount);
 
-    Reference<chart2::data::XDataSequence> xCategories
-        = getDataSequenceFromDocByRole(xChartDoc, u"categories");
-    CPPUNIT_ASSERT(xCategories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xCategoriesText(xCategories, uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xCategoriesText.is());
-
-    const Sequence<OUString> aBinLabels = xCategoriesText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aBinLabels.getLength());
+    const std::vector<OUString> aBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"[10-11.67]"_ustr, aBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(11.67-13.33]"_ustr, aBinLabels[1]);
     CPPUNIT_ASSERT_EQUAL(u"(13.33-15]"_ustr, aBinLabels[2]);
@@ -1575,18 +1687,8 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramBinCountRoundtrip_XLSX)
     xChartType = getChartTypeFromDoc(xChartDoc, 0, 0);
     CPPUNIT_ASSERT(xChartType.is());
 
-    Reference<chart2::XAxis> xXAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
-    CPPUNIT_ASSERT(xXAxis.is());
-
-    chart2::ScaleData aScaleData = xXAxis->getScaleData();
-    CPPUNIT_ASSERT(aScaleData.Categories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xAxisCatText(aScaleData.Categories->getValues(),
-                                                               uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xAxisCatText.is());
-
-    const Sequence<OUString> aAxisBinLabels = xAxisCatText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aAxisBinLabels.getLength());
+    const std::vector<OUString> aAxisBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aAxisBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"[10-11.67]"_ustr, aAxisBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(11.67-13.33]"_ustr, aAxisBinLabels[1]);
     CPPUNIT_ASSERT_EQUAL(u"(13.33-15]"_ustr, aAxisBinLabels[2]);
@@ -1620,15 +1722,8 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramUnderflowOverflowBins)
     xProps->setPropertyValue(u"UseOverflowBin"_ustr, cpo::uno::Any(true));
     xProps->setPropertyValue(u"OverflowBinValue"_ustr, cpo::uno::Any(14.0));
 
-    Reference<chart2::data::XDataSequence> xCategories
-        = getDataSequenceFromDocByRole(xChartDoc, u"categories");
-    CPPUNIT_ASSERT(xCategories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xCategoriesText(xCategories, uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xCategoriesText.is());
-
-    const Sequence<OUString> aBinLabels = xCategoriesText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aBinLabels.getLength());
+    const std::vector<OUString> aBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(4), aBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"<= 11"_ustr, aBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(11-13]"_ustr, aBinLabels[1]);
     CPPUNIT_ASSERT_EQUAL(u"(13-14]"_ustr, aBinLabels[2]);
@@ -1790,15 +1885,8 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramODFUnderflowOverflowRoundtr
     xChartType = getChartTypeFromDoc(xChartDoc, 0, 0);
     CPPUNIT_ASSERT(xChartType.is());
 
-    Reference<chart2::data::XDataSequence> xCategories
-        = getDataSequenceFromDocByRole(xChartDoc, u"categories");
-    CPPUNIT_ASSERT(xCategories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xCategoriesText(xCategories, uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xCategoriesText.is());
-
-    const Sequence<OUString> aBinLabels = xCategoriesText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aBinLabels.getLength());
+    const std::vector<OUString> aBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(4), aBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"<= 11"_ustr, aBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(11-13]"_ustr, aBinLabels[1]);
     CPPUNIT_ASSERT_EQUAL(u"(13-14]"_ustr, aBinLabels[2]);
@@ -1861,15 +1949,8 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramODFUnderflowOverflowImport)
     CPPUNIT_ASSERT(xProps->getPropertyValue(u"OverflowBinValue"_ustr) >>= fOverflowBinValue);
     CPPUNIT_ASSERT_EQUAL(14.0, fOverflowBinValue);
 
-    Reference<chart2::data::XDataSequence> xCategories
-        = getDataSequenceFromDocByRole(xChartDoc, u"categories");
-    CPPUNIT_ASSERT(xCategories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xCategoriesText(xCategories, uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xCategoriesText.is());
-
-    const Sequence<OUString> aBinLabels = xCategoriesText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aBinLabels.getLength());
+    const std::vector<OUString> aBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(4), aBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"<= 11"_ustr, aBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(11-13]"_ustr, aBinLabels[1]);
     CPPUNIT_ASSERT_EQUAL(u"(13-14]"_ustr, aBinLabels[2]);
@@ -1918,18 +1999,8 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramOOXMLUnderflowOverflowRound
     xChartType = getChartTypeFromDoc(xChartDoc, 0, 0);
     CPPUNIT_ASSERT(xChartType.is());
 
-    Reference<chart2::XAxis> xXAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
-    CPPUNIT_ASSERT(xXAxis.is());
-
-    chart2::ScaleData aScaleData = xXAxis->getScaleData();
-    CPPUNIT_ASSERT(aScaleData.Categories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xAxisCatText(aScaleData.Categories->getValues(),
-                                                               uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xAxisCatText.is());
-
-    const Sequence<OUString> aAxisBinLabels = xAxisCatText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aAxisBinLabels.getLength());
+    const std::vector<OUString> aAxisBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(4), aAxisBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"<= 11"_ustr, aAxisBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(11-13]"_ustr, aAxisBinLabels[1]);
     CPPUNIT_ASSERT_EQUAL(u"(13-14]"_ustr, aAxisBinLabels[2]);
@@ -1992,18 +2063,8 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testHistogramOOXMLUnderflowOverflowImpor
     CPPUNIT_ASSERT(xProps->getPropertyValue(u"BinWidth"_ustr) >>= fBinWidth);
     CPPUNIT_ASSERT_EQUAL(2.0, fBinWidth);
 
-    Reference<chart2::XAxis> xXAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
-    CPPUNIT_ASSERT(xXAxis.is());
-
-    chart2::ScaleData aScaleData = xXAxis->getScaleData();
-    CPPUNIT_ASSERT(aScaleData.Categories.is());
-
-    Reference<chart2::data::XTextualDataSequence> xAxisCatText(aScaleData.Categories->getValues(),
-                                                               uno::UNO_QUERY);
-    CPPUNIT_ASSERT(xAxisCatText.is());
-
-    const Sequence<OUString> aAxisBinLabels = xAxisCatText->getTextualData();
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aAxisBinLabels.getLength());
+    const std::vector<OUString> aAxisBinLabels = getDrawnXAxisLabels(xChartDoc);
+    CPPUNIT_ASSERT_EQUAL(size_t(4), aAxisBinLabels.size());
     CPPUNIT_ASSERT_EQUAL(u"<= 11"_ustr, aAxisBinLabels[0]);
     CPPUNIT_ASSERT_EQUAL(u"(11-13]"_ustr, aAxisBinLabels[1]);
     CPPUNIT_ASSERT_EQUAL(u"(13-14]"_ustr, aAxisBinLabels[2]);

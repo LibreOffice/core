@@ -11,13 +11,11 @@
 
 #include <HistogramCalculator.hxx>
 #include "HistogramDataInterpreter.hxx"
-#include <HistogramDataSequence.hxx>
 
 #include <CommonConverters.hxx>
 #include <DataSeries.hxx>
 #include <DataSource.hxx>
 #include <DataSeriesHelper.hxx>
-#include <LabeledDataSequence.hxx>
 
 #include <comphelper/container.hxx>
 #include <comphelper/diagnose_ex.hxx>
@@ -46,53 +44,37 @@ InterpretedData HistogramDataInterpreter::interpretDataSource(
         = DataInterpreter::getDataSequences(xSource);
 
     uno::Reference<chart2::data::XLabeledDataSequence> valuesYSeqLabeled;
-    uno::Reference<chart2::data::XDataSequence> valuesYSeqData;
+    uno::Reference<chart2::data::XLabeledDataSequence> xCategories;
 
     for (const auto& seq : sourceSequences)
     {
-        if (seq.is() && seq->getValues().is() && DataSeriesHelper::getRole(seq) == u"values-y")
-        {
+        if (!seq.is() || !seq->getValues().is())
+            continue;
+
+        const OUString aRole = DataSeriesHelper::getRole(seq);
+        if (aRole == u"values-y" && !valuesYSeqLabeled.is())
             valuesYSeqLabeled = seq;
-            valuesYSeqData = seq->getValues();
-            break;
-        }
+        else if (aRole == u"categories" && !xCategories.is())
+            xCategories = seq;
     }
 
-    if (!valuesYSeqData.is())
+    if (!valuesYSeqLabeled.is())
         return InterpretedData();
 
-    // True = Categories (Bins), False = Frequencies (Heights)
-    rtl::Reference<HistogramDataSequence> xCategoryValuesSeq
-        = new HistogramDataSequence(valuesYSeqData, true);
-    rtl::Reference<HistogramDataSequence> xCalcSequenceImpl
-        = new HistogramDataSequence(valuesYSeqData, false);
-
-    xCategoryValuesSeq->setPropertyValue(u"Role"_ustr, cpo::uno::Any(u"categories"_ustr));
-
-    uno::Reference<chart2::data::XLabeledDataSequence> xLabeledCategorySeq
-        = new LabeledDataSequence(xCategoryValuesSeq);
-    uno::Reference<chart2::data::XLabeledDataSequence> xLabeledFreqSeq
-        = new LabeledDataSequence(xCalcSequenceImpl);
-
     InterpretedData result;
-    result.Categories = xLabeledCategorySeq;
+    result.Categories = xCategories;
 
     rtl::Reference<DataSeries> resultSeries;
     if (!aSeriesToReUse.empty() && aSeriesToReUse[0].is())
     {
         resultSeries = aSeriesToReUse[0];
-        resultSeries->setData(DataSeries::tDataSequenceContainer{});
     }
     else
     {
         resultSeries = new DataSeries();
     }
 
-    // The diagram axis and the DataSeries hold the same generated category sequence, so new
-    // bin settings reach the X axis labels through it.
-    resultSeries->setData(
-        DataSeries::tDataSequenceContainer{ valuesYSeqLabeled, xLabeledCategorySeq });
-    resultSeries->setCalculatedYSequence(xLabeledFreqSeq);
+    resultSeries->setData(DataSeries::tDataSequenceContainer{ valuesYSeqLabeled });
 
     // Structure the result: one group, one series for a standard histogram
     // When multiple data columns are selected, only the first values-y series is used to build the histogram.

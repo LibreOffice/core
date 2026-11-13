@@ -35,9 +35,6 @@
 #include <com/sun/star/chart2/XChartTypeContainer.hpp>
 #include <com/sun/star/chart2/XCoordinateSystem.hpp>
 #include <com/sun/star/chart2/XTitled.hpp>
-#include <com/sun/star/chart2/data/XLabeledDataSequence.hpp>
-#include <com/sun/star/chart2/XDataSeriesContainer.hpp>
-#include <com/sun/star/chart2/data/XDataSource.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <drawingml/chart/axismodel.hxx>
 #include <drawingml/chart/titleconverter.hxx>
@@ -162,53 +159,6 @@ void AxisConverter::convertFromModel(const Reference<XCoordinateSystem>& rxCoord
         const TypeGroupInfo& rTypeInfo = rTypeGroups.front()->getTypeInfo();
         ObjectFormatter& rFormatter = getFormatter();
 
-        Reference< ::com::sun::star::chart2::data::XLabeledDataSequence > xHistogramCategories;
-        if( nAxisIdx == API_X_AXIS && rTypeInfo.meTypeId == TYPEID_HISTO && rxCoordSystem.is() )
-        {
-            try
-            {
-                Reference< XChartTypeContainer > xChartTypeContainer(rxCoordSystem, UNO_QUERY_THROW);
-                const Sequence< Reference< XChartType > > aChartTypes = xChartTypeContainer->getChartTypes();
-
-                if( aChartTypes.getLength() == 1 )
-                {
-                    if( aChartTypes[0].is() )
-                    {
-                        const Sequence< Reference< XDataSeries > > aSeries = aChartTypes[0]->getDataSeries();
-                        if( aSeries.getLength() == 1 )
-                        {
-                            if( aSeries[0].is() )
-                            {
-                                const Sequence< Reference< data::XLabeledDataSequence > > aDataSeqs
-                                    = aSeries[0]->getDataSequences();
-
-                                for( const auto& xSeq : aDataSeqs )
-                                {
-                                    if( !xSeq.is() || !xSeq->getValues().is() )
-                                        continue;
-
-                                    Reference< css::chart2::data::XDataSequence > xSeqProps(xSeq->getValues());
-                                    if( !xSeqProps.is() )
-                                        continue;
-
-                                    OUString aRole;
-                                    xSeqProps->getPropertyValue(u"Role"_ustr) >>= aRole;
-                                    if( aRole == "categories" )
-                                    {
-                                        xHistogramCategories = xSeq;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch( const Exception& )
-            {
-            }
-        }
-
         // create the axis object (always)
         xAxis.set( createInstance( u"com.sun.star.chart2.Axis"_ustr ), UNO_QUERY_THROW );
         PropertySet aAxisProp( xAxis );
@@ -322,13 +272,7 @@ void AxisConverter::convertFromModel(const Reference<XCoordinateSystem>& rxCoord
                     can not handle different category names on the primary and secondary category axis. */
                     if( nAxesSetIdx == 0 )
                     {
-                        // Histogram labels are generated bin ranges on the data series. Use those
-                        // regenerated labels for the X axis instead of keeping stale axis categories
-                        // or synthesizing generic "1", "2", ... labels.
-                        if( rTypeInfo.meTypeId == TYPEID_HISTO && xHistogramCategories.is() )
-                            aScaleData.Categories = xHistogramCategories;
-                        else
-                            aScaleData.Categories = rTypeGroups.front()->createCategorySequence();
+                        aScaleData.Categories = rTypeGroups.front()->createCategorySequence();
                     }
                     /* set default ShiftedCategoryPosition values for some charttype,
                        because the XML can contain wrong CrossBetween value, if came from MSO */

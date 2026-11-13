@@ -192,11 +192,16 @@ public:
 
     sal_Int32 getExplicitNumberFormatKeyForDataLabel();
 
-    void setCalculatedYSequence(cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> const& xSequence);
+    void setCalculatedValues(cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> const& xSequence);
 
-    cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> getCalculatedYSequence() const;
+    cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> getCalculatedValues() const;
 
-    void clearCalculatedYSequence();
+    void setCalculatedCategories(cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> const& xSequence);
+
+    cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> getCalculatedCategories() const;
+
+    // Clear both calculated values and categories
+    void clearCalculatedSequences();
 
 private:
 
@@ -229,7 +234,10 @@ private:
 
     rtl::Reference<ModifyEventForwarder> m_xModifyEventForwarder;
 
-    cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> m_xCalculatedYSequence;
+    // Y values computed from the source data, if any
+    cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> m_xCalculatedValues;
+    // Category labels computed from the source data
+    cpo::uno::Reference<css::chart2::data::XLabeledDataSequence> m_xCalculatedCategories;
 };
 
 const tPropertyValueMap & StaticDataSeriesDefaults();

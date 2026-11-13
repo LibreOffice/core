@@ -52,11 +52,18 @@ public:
     virtual cpo::uno::Sequence< OUString > getStringsForLevel( sal_Int32 nIndex ) const = 0;
 };
 
+enum class CategoriesSource
+{
+    Displayed,  // calculated data
+    SourceData  // original data
+};
+
 class ExplicitCategoriesProvider final
 {
 public:
     ExplicitCategoriesProvider( const rtl::Reference< ::chart::BaseCoordinateSystem >& xCooSysModel
                        , ChartModel& rChartModel
+                       , CategoriesSource eSource = CategoriesSource::Displayed
                        );
     ~ExplicitCategoriesProvider();
 

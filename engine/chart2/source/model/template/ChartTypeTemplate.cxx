@@ -194,7 +194,7 @@ void ChartTypeTemplate::changeDiagram( const rtl::Reference< Diagram >& xDiagram
         {
             if (xOldSeries.is())
             {
-                xOldSeries->clearCalculatedYSequence();
+                xOldSeries->clearCalculatedSequences();
             }
         }
 

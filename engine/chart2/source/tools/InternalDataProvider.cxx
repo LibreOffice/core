@@ -324,7 +324,8 @@ InternalDataProvider::InternalDataProvider(
             {
                 std::vector< std::vector< cpo::uno::Any > > aNewCategories;//inner count is level
                 {
-                    ExplicitCategoriesProvider aExplicitCategoriesProvider(xModel->getFirstCoordinateSystem(), *xModel);
+                    ExplicitCategoriesProvider aExplicitCategoriesProvider( xModel->getFirstCoordinateSystem(), *xModel,
+                        CategoriesSource::SourceData);
 
                     const std::vector< Reference< chart2::data::XLabeledDataSequence> >& rSplitCategoriesList( aExplicitCategoriesProvider.getSplitCategoriesList() );
                     sal_Int32 nLevelCount = rSplitCategoriesList.size();

@@ -230,7 +230,7 @@ VDataSeries::VDataSeries( const rtl::Reference< DataSeries >& xDataSeries )
     }
 
     // populated by chart types that render derived values
-    if (auto xCalculatedSequence = m_xDataSeries->getCalculatedYSequence())
+    if (auto xCalculatedSequence = m_xDataSeries->getCalculatedValues())
     {
         if (xCalculatedSequence->getValues().is())
             m_aCalculatedValues_Y.init(xCalculatedSequence->getValues());

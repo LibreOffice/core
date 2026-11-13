@@ -760,7 +760,9 @@ void DataBrowserModel::updateFromModel()
     sal_Int32 nHeaderStart = 0;
     sal_Int32 nHeaderEnd   = 0;
     {
-        ExplicitCategoriesProvider aExplicitCategoriesProvider( m_xChartDocument->getFirstCoordinateSystem(), *m_xChartDocument );
+        ExplicitCategoriesProvider aExplicitCategoriesProvider(
+            m_xChartDocument->getFirstCoordinateSystem(), *m_xChartDocument,
+            CategoriesSource::SourceData );
 
         const std::vector< Reference< chart2::data::XLabeledDataSequence> >& rSplitCategoriesList = aExplicitCategoriesProvider.getSplitCategoriesList();
         sal_Int32 nLevelCount = rSplitCategoriesList.size();

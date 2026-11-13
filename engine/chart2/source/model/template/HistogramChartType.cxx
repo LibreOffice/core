@@ -257,50 +257,15 @@ void HistogramChartType::createCalculatedDataSeries()
 
         uno::Reference<chart2::data::XLabeledDataSequence> xLabeledCalc
             = new LabeledDataSequence(xCalcSeq);
-        xSeries->setCalculatedYSequence(xLabeledCalc);
-
-        auto createCategorySequence = [&]() {
-            rtl::Reference<HistogramDataSequence> xCatSeq = new HistogramDataSequence(
-                xValuesY, true, nFrequencyType, fBinWidth, nBinCount, bUseUnderflowBin,
-                fUnderflowBinValue, bUseOverflowBin, fOverflowBinValue);
-
-            xCatSeq->setPropertyValue(u"Role"_ustr, cpo::uno::Any(u"categories"_ustr));
-
-            return uno::Reference<chart2::data::XLabeledDataSequence>(
-                new LabeledDataSequence(xCatSeq));
-        };
+        xSeries->setCalculatedValues(xLabeledCalc);
 
         // 3. Update existing histogram categories in place. The X axis and the DataSeries hold
         // the same sequence, so new bin parameters reach the axis labels through it.
-        bool bHasCategories = false;
-        for (auto& seq : aSeqs)
-        {
-            if (!seq.is() || DataSeriesHelper::getRole(seq) != u"categories"_ustr)
-                continue;
-
-            rtl::Reference<HistogramDataSequence> xHistogramSequence
-                = dynamic_cast<HistogramDataSequence*>(seq->getValues().get());
-
-            if (xHistogramSequence.is())
-            {
-                xHistogramSequence->setBinningParameters(nFrequencyType, fBinWidth, nBinCount,
-                                                         bUseUnderflowBin, fUnderflowBinValue,
-                                                         bUseOverflowBin, fOverflowBinValue);
-            }
-            else
-            {
-                seq = createCategorySequence();
-            }
-
-            bHasCategories = true;
-            break;
-        }
-
-        // 4. Attach generated categories when the series does not have them yet
-        if (!bHasCategories)
-            aSeqs.push_back(createCategorySequence());
-
-        xSeries->setData(aSeqs);
+        rtl::Reference<HistogramDataSequence> xCategorySeq = new HistogramDataSequence(
+            xValuesY, true, nFrequencyType, fBinWidth, nBinCount, bUseUnderflowBin,
+            fUnderflowBinValue, bUseOverflowBin, fOverflowBinValue);
+        xCategorySeq->setPropertyValue(u"Role"_ustr, cpo::uno::Any(u"categories"_ustr));
+        xSeries->setCalculatedCategories(new LabeledDataSequence(xCategorySeq));
     }
 }
 

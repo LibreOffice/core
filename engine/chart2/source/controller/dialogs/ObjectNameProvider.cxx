@@ -190,7 +190,7 @@ OUString lcl_getDataPointValueText( const rtl::Reference< DataSeries >& xSeries,
 
     if (xSeries.is())
     {
-        uno::Reference<chart2::data::XLabeledDataSequence> xCalculatedSeq = xSeries->getCalculatedYSequence();
+        uno::Reference<chart2::data::XLabeledDataSequence> xCalculatedSeq = xSeries->getCalculatedValues();
         if (xCalculatedSeq.is() && xCalculatedSeq->getValues().is())
         {
             try

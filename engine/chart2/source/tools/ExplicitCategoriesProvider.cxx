@@ -48,8 +48,30 @@ using ::cpo::uno::Reference;
 using ::cpo::uno::Sequence;
 using std::vector;
 
+namespace
+{
+Reference< data::XLabeledDataSequence > getCalculatedCategories( const BaseCoordinateSystem& rCooSys )
+{
+    for( const rtl::Reference< ChartType >& xChartType : rCooSys.getChartTypes2() )
+    {
+        if( !xChartType.is() )
+            continue;
+        for( const rtl::Reference< DataSeries >& xSeries : xChartType->getDataSeries2() )
+        {
+            if( !xSeries.is() )
+                continue;
+            Reference< data::XLabeledDataSequence > xCategories( xSeries->getCalculatedCategories() );
+            if( xCategories.is() )
+                return xCategories;
+        }
+    }
+    return Reference< data::XLabeledDataSequence >();
+}
+}
+
 ExplicitCategoriesProvider::ExplicitCategoriesProvider( const rtl::Reference< BaseCoordinateSystem >& xCooSysModel
-                                                       , ChartModel& rModel )
+                                                       , ChartModel& rModel
+                                                       , CategoriesSource eSource )
     : m_bDirty(true)
     , m_xCooSysModel( xCooSysModel.get() )
     , mrModel(rModel)
@@ -69,6 +91,19 @@ ExplicitCategoriesProvider::ExplicitCategoriesProvider( const rtl::Reference< Ba
                 m_xOriginalCategories = aScale.Categories;
                 m_bIsAutoDate = (aScale.AutoDateAxis && aScale.AxisType==chart2::AxisType::CATEGORY);
                 m_bIsDateAxis = (aScale.AxisType == chart2::AxisType::DATE || m_bIsAutoDate);
+            }
+
+            // Calculated categories are never dates, at least for now
+            if( eSource == CategoriesSource::Displayed )
+            {
+                Reference< data::XLabeledDataSequence > xCalculatedCategories(
+                    getCalculatedCategories( *xCooSysModel ) );
+                if( xCalculatedCategories.is() )
+                {
+                    m_xOriginalCategories = std::move( xCalculatedCategories );
+                    m_bIsAutoDate = false;
+                    m_bIsDateAxis = false;
+                }
             }
         }
 
