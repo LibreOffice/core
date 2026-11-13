@@ -64,6 +64,18 @@ describe(['tagmobile'], 'Annotation tests.', function() {
 		cy.cGet('.annotation-marker').should('not.exist');
 	});
 
+	it('Insert comment from comment wizard title bar.', function() {
+		mobileHelper.openCommentWizard();
+
+		cy.cGet('#mobile-wizard-titlebar #insert_comment')
+			.should('be.visible')
+			.should('have.text', 'Insert Comment')
+			.click();
+
+		cy.cGet('.cool-annotation-table').should('exist');
+		cy.cGet('#input-modal-input').should('have.text', '');
+	});
+
 	it('Try to insert empty comment.', function() {
 		mobileHelper.openInsertionWizard();
 

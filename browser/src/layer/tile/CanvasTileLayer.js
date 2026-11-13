@@ -4279,7 +4279,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		title.innerText = _('Comment');
 		var button = window.L.DomUtil.createWithId('button', 'insert_comment', customTitleBar);
 		window.L.DomUtil.addClass(button, 'mobile-wizard-titlebar-btn');
-		button.innerText = '+';
+		button.innerText = _('Insert Comment');
 		button.onclick = this._map.insertComment.bind(this._map);
 
 		if (menuStructure === undefined) {

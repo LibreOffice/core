@@ -676,20 +676,20 @@ div#fontstyletoolbox + div#style.mobile-wizard {
 /* Mobile specific buttons */
 .mobile-wizard-titlebar-btn {
 	height: 24px !important;
-	display: block;
-	text-align: center;
+	width: auto !important;
+	min-width: 0 !important;
 	margin: 0 8px 0 0 !important;
-	padding: 0 !important;
-	min-width: 24px !important;
-	width: 24px !important;
-	border-radius: 50% !important;
-	background-color: var(--color-primary) !important;
+	padding: 0 8px !important;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .mobile-wizard-titlebar-btn-container {
 	display: flex;
 	flex-direction: row;
 	justify-content: space-between;
+	align-items: center;
 }
 /* feature_lock */
 #mobile-wizard #unlock-features-popup .container {
