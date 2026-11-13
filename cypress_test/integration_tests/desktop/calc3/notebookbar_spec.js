@@ -89,4 +89,23 @@ describe(['tagdesktop'], 'Onboarding tour (Calc).', function() {
 			expect(this.win.app.onboardingTour.isRunning()).to.be.true;
 		});
 	});
+
+	it('The status bar card names the language when the language item is shown', function() {
+		cy.cGet('#toolbar-down #languagestatus').should('be.visible');
+
+		onboardingHelper.startTour(this.win);
+		onboardingHelper.stepForwardTo(this.win, 'statusbar', 12);
+		cy.cGet('#onboarding-text').should('contain.text', 'language');
+	});
+
+	it('The status bar card leaves out the language when the language item is hidden', function() {
+		cy.then(() => {
+			this.win.app.map.statusBar.showItem('languagestatus', false);
+		});
+		cy.cGet('#toolbar-down #languagestatus').should('not.be.visible');
+
+		onboardingHelper.startTour(this.win);
+		onboardingHelper.stepForwardTo(this.win, 'statusbar', 12);
+		cy.cGet('#onboarding-text').should('not.contain.text', 'language');
+	});
 });

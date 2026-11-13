@@ -111,9 +111,21 @@ function getOnboardingSteps(): OnboardingStep[] {
 		{
 			id: 'statusbar',
 			title: _('The status bar'),
-			text: _(
-				'The state of the document, the language of the text and the zoom level are along the bottom.',
-			),
+			// The language item is left out of the status bar in a read-only view,
+			// when the user hides it, or when the bar is too narrow for it, so the
+			// text names it only when it is there.
+			text:
+				(
+					OnboardingTourController.firstOnScreen([
+						'#toolbar-down #languagestatus',
+					])
+				) ?
+					_(
+						'The state of the document, the language of the text and the zoom level are along the bottom.',
+					)
+				:	_(
+						'The state of the document and the zoom level are along the bottom.',
+					),
 			target: '#toolbar-down',
 			anchor: 'above',
 		},
