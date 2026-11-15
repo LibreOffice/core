@@ -67,6 +67,7 @@
 #include <i18nutil/scriptchangescanner.hxx>
 #include <i18nutil/guessparadirection.hxx>
 #include <comphelper/diagnose_ex.hxx>
+#include <tools/urlobj.hxx>
 #include <comphelper/flagguard.hxx>
 #include <comphelper/lok.hxx>
 #include <comphelper/processfactory.hxx>
@@ -654,14 +655,22 @@ bool ImpEditEngine::MouseButtonUp( const MouseEvent& rMEvt, EditView* pView )
         bool bCtrlClickHappened = rMEvt.IsMod1();
         bool bCtrlClickSecOption
             = SvtSecurityOptions::IsOptionSet(SvtSecurityOptions::EOption::CtrlClickHyperlink);
-        if ((bCtrlClickHappened && bCtrlClickSecOption)
-            || (!bCtrlClickHappened && !bCtrlClickSecOption))
+        if (((bCtrlClickHappened && bCtrlClickSecOption)
+             || (!bCtrlClickHappened && !bCtrlClickSecOption))
+            && !INetURLObject(pUrlField->GetURL()).IsExoticProtocol())
         {
-            css::uno::Reference<css::system::XSystemShellExecute> exec(
-                css::system::SystemShellExecute::create(
-                    comphelper::getProcessComponentContext()));
-            exec->execute(pUrlField->GetURL(), OUString(),
-                          css::system::SystemShellExecuteFlags::DEFAULTS);
+            try
+            {
+                css::uno::Reference<css::system::XSystemShellExecute> exec(
+                    css::system::SystemShellExecute::create(
+                        comphelper::getProcessComponentContext()));
+                exec->execute(pUrlField->GetURL(), OUString(),
+                              css::system::SystemShellExecuteFlags::URIS_ONLY);
+            }
+            catch (const css::uno::Exception&)
+            {
+                TOOLS_WARN_EXCEPTION("editeng", "cannot open <" << pUrlField->GetURL() << ">");
+            }
         }
     }
     return true;
