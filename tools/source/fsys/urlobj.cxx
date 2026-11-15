@@ -4875,6 +4875,7 @@ bool INetURLObject::IsExoticProtocol() const
         m_eScheme == INetProtocol::Javascript ||
         isSchemeEqualTo(u"vnd.sun.star.script") ||
         isSchemeEqualTo(u"service") ||
+        isSchemeEqualTo(u"vnd.sun.star.job") ||
         // Follina, Microsoft Support Diagnostic Tool
         isSchemeEqualTo(u"ms-msdt") ||
         // https://learn.microsoft.com/en-us/office/client-developer/office-uri-schemes
