@@ -4721,10 +4721,7 @@ bool ClientSession::runExtensionCall(
         arguments = "[]";
     }
     return forwardToChild(
-        "executescript " + callId + ' ' + std::to_string(script->line) + ' '
-            + std::to_string(arguments.size()) + ' ' + script->source + '\n' + arguments
-            + script->text,
-        docBroker);
+        Extensions::makeExecuteScriptMessage(*script, callId, arguments), docBroker);
 }
 
 namespace

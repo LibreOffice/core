@@ -47,6 +47,13 @@ std::optional<CallScript> makeCallScript(
     std::string const & childRoot, std::string const & configId, std::string const & id,
     std::string const & kind, std::string const & name, std::string & error);
 
+inline std::string makeExecuteScriptMessage(
+    CallScript const & script, std::string const & callId, std::string const & arguments)
+{
+    return "executescript " + callId + ' ' + std::to_string(script.line) + ' '
+        + std::to_string(arguments.size()) + ' ' + script.source + '\n' + arguments + script.text;
+}
+
 // Assemble an Apps Script <id>/_cool-gas.json sidecar body from the extension directory contents:
 //  - `scripts` is a list of (server-side script file name, source text) pairs
 // Besides the script names, the body carries the names of the functions that the scripts declare,
