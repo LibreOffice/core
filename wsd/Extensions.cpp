@@ -527,7 +527,9 @@ std::optional<Extensions::CallScript> Extensions::makeCallScript(
             // adds its functions to the remote object, and the script's value is the function that
             // takes the call's name and the array of its arguments, and passes the arguments on to
             // the function of the remote object under that name (so the text is the same for all
-            // calls of the extension, and the kit can keep it to call the extension again):
+            // calls of the extension, and the kit can keep it to call the extension again), except
+            // that the optional onStartup function gets an object to make the extension's
+            // registrations with:
             std::string text = "const remote = {};\n";
             for (auto const & file: files) {
                 auto const path = entryWithin(*dir, file, false);
@@ -543,8 +545,13 @@ std::optional<Extensions::CallScript> Extensions::makeCallScript(
                 text + "(function (name, args) {"
                 " if (!Array.isArray(args)) {"
                 " throw new TypeError('the arguments of a remote call must be an array'); }"
-                " if (!Object.prototype.hasOwnProperty.call(remote, name)"
-                " || typeof remote[name] !== 'function') {"
+                " const has = Object.prototype.hasOwnProperty.call(remote, name)"
+                " && typeof remote[name] === 'function';"
+                " if (name === 'onStartup') {"
+                " if (has) { remote.onStartup({ registerProofreader(options) {"
+                " $internal.register('proofreader', " + jsonQuote(id) + ", options); } }); }"
+                " return; }"
+                " if (!has) {"
                 " throw new TypeError(name + ' is not a remote function of the extension'); }"
                 " return remote[name].apply(null, args); })"};
         }
@@ -594,6 +601,64 @@ std::optional<Extensions::CallScript> Extensions::makeCallScript(
         error = "extension " + id + " cannot be read: " + e.displayText();
         return {};
     }
+}
+
+std::vector<std::string> Extensions::startupExtensions(
+    std::string const & childRoot, std::string const & configId, std::string const & documentType)
+{
+    std::set<std::string> ids;
+    if (auto const presets = presetsDirectory(childRoot, configId)) {
+        try {
+            Poco::File const file(*presets);
+            if (file.exists() && file.isDirectory()) {
+                for (Poco::DirectoryIterator it(*presets), end; it != end; ++it) {
+                    if (isPlainName(it.name())) {
+                        ids.insert(it.name());
+                    }
+                }
+            }
+        } catch (Poco::Exception const & e) {
+            LOG_WRN(
+                "Extensions: cannot list [" << presets->toString() << "]: " << e.displayText());
+        }
+    }
+#if ENABLE_DEBUG
+    for (auto const & id: builtinIds()) {
+        ids.insert(id);
+    }
+#endif
+    std::vector<std::string> found;
+    for (auto const & id: ids) {
+        auto const dir = findExtension(childRoot, configId, id);
+        if (!dir) {
+            continue;
+        }
+        auto const manifest = readJsonObject(*dir, "manifest.json");
+        if (!manifest || manifest->optValue<std::string>("manifestVersion", "") != "0.2") {
+            continue;
+        }
+        auto const remote = manifest->getArray("remote");
+        if (!remote || remote->size() == 0) {
+            continue;
+        }
+        // An extension without a list of supported document types supports all of them:
+        if (auto const supports = manifest->getArray("supports");
+            supports && supports->size() != 0)
+        {
+            bool supported = false;
+            for (std::size_t i = 0; i != supports->size(); ++i) {
+                auto const element = JsonUtil::get(supports, i);
+                if (element.isString() && element.toString() == documentType) {
+                    supported = true;
+                }
+            }
+            if (!supported) {
+                continue;
+            }
+        }
+        found.push_back(id);
+    }
+    return found;
 }
 
 std::optional<Poco::Path> Extensions::servableFile(

@@ -57,6 +57,7 @@
 #include <wsd/PreviewSession.hpp>
 #endif
 #include <wsd/Exceptions.hpp>
+#include <wsd/Extensions.hpp>
 #include <wsd/FilePlugin.hpp>
 #include <wsd/FilePluginSignIn.hpp>
 #include <wsd/FileServer.hpp>
@@ -102,6 +103,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -5258,12 +5260,59 @@ void DocumentBroker::onViewLoaded(const std::shared_ptr<ClientSession>& session)
     // Only lock the document on storage for editing sessions.
     lockIfEditing(session);
 
+#if !MOBILEAPP || defined QTAPP || defined MACOSAPP || defined _WIN32
+    startExtensions(session);
+#endif
+
     // A view loaded.
     if (UnitWSD::isUnitTesting())
     {
         UNITWSD_CALL(onDocBrokerViewLoaded(getDocKey(), session));
     }
 }
+
+#if !MOBILEAPP || defined QTAPP || defined MACOSAPP || defined _WIN32
+
+void DocumentBroker::startExtensions(std::shared_ptr<ClientSession> const & session) {
+    // The extensions start with the first view that may run them, through that view (so their
+    // console output goes to its page):
+    if (_extensionsStarted || !session->allowsExtensions()) {
+        return;
+    }
+    _extensionsStarted = true;
+    std::string const childRoot = getPresetsChildRoot();
+    for (auto const & id:
+         Extensions::startupExtensions(childRoot, _configId, session->getDocumentType()))
+    {
+        std::string error;
+        auto const script
+            = Extensions::makeCallScript(childRoot, _configId, id, "remote", "onStartup", error);
+        if (!script) {
+            LOG_WRN("Cannot start extension " << id << ": " << error);
+            continue;
+        }
+#if MOBILEAPP
+        // Each extension starts only once, as all documents share one process (and so the
+        // registrations of the extensions):
+        {
+            static std::mutex mutex;
+            static std::set<std::string> started;
+            std::scoped_lock const lock(mutex);
+            if (!started.insert(id).second) {
+                continue;
+            }
+        }
+#endif
+        forwardToChild(
+            session,
+            Extensions::makeExecuteScriptMessage(
+                *script, std::string(Extensions::startupCallIdPrefix) + id,
+                Extensions::makeRemoteCallArguments("onStartup", "[]"),
+                Extensions::startupTimeLimit, Extensions::startupMemoryLimit));
+    }
+}
+
+#endif
 
 std::string DocumentBroker::getPresetsChildRoot() {
 #if !MOBILEAPP
@@ -10275,6 +10324,7 @@ void DocumentBroker::dumpState(std::ostream& os)
     os << "\n  presets install in flight: " << bool(_asyncInstallTask);
 #endif
     os << "\n  configId: " << _configId;
+    os << "\n  extensionsStarted: " << _extensionsStarted;
     os << "\n  userConfigId: " << _userConfigId;
     os << "\n  orig uri: " << Anonymizer::anonymizeUrl(_uriOrig);
     os << "\n  lastEditingSessionId: "

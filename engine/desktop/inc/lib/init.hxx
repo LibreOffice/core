@@ -361,6 +361,8 @@ namespace desktop {
         COKitScriptResult executeScript(std::string const & script,
                            std::string_view source, int line,
                            std::string const & arguments,
+                           std::chrono::steady_clock::duration timeLimit,
+                           std::size_t memoryLimit,
                            std::function<void(
                                void * data, std::string_view level, std::string_view message)>
                                consoleCallback,

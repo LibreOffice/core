@@ -453,6 +453,11 @@ public:
     /// If not yet locked, try to lock
     bool attemptLock(ClientSession& session, std::string& failReason);
 
+#if !MOBILEAPP || defined QTAPP || defined MACOSAPP || defined _WIN32
+    // Have the kit call the onStartup function of each extension of the document that has one:
+    void startExtensions(std::shared_ptr<ClientSession> const & session);
+#endif
+
     bool isDocumentChangedInStorage() const { return _documentChangedInStorage; }
 
     /// Called when document conflict is detected (i.e. it changed in storage).
@@ -2497,6 +2502,8 @@ private:
     std::string _lastEditingSessionId; ///< The last session edited, for auto-saving.
 
     std::string _configId;
+
+    bool _extensionsStarted = false;
 
     // configId for the user-level preset stream; empty when no integrator userSettingsUri is in
     // play:

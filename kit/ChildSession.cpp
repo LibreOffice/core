@@ -7324,13 +7324,15 @@ bool ChildSession::getPresentationInfo()
 }
 
 bool ChildSession::executeScript(char const * buffer, std::size_t length, StringVector const & tokens) {
-    // Wire format: "executescript <id> <line> <argumentsLength> <source>\n<arguments><script>".
+    // Wire format: "executescript <id> <line> <timeLimit> <memoryLimit> <argumentsLength>
+    // <source>\n<arguments><script>".
     // The ID is opaque to us; the
     // iframe uses it to correlate the result with the originating call.  The source and line are
     // used for any exception stack frames that are reported back.  The arguments (argumentsLength
     // bytes of JSON, possibly none) and the script are the tail
-    // after the newline and can contain any bytes.
-    if (tokens.size() != 5) {
+    // after the newline and can contain any bytes.  The time limit (in milliseconds) and the memory
+    // limit (in bytes) of the script are zero for none.
+    if (tokens.size() != 7) {
         sendTextFrameAndLogError("error: cmd=executescript kind=syntax");
         return false;
     }
@@ -7342,10 +7344,14 @@ bool ChildSession::executeScript(char const * buffer, std::size_t length, String
     }
     std::string const callId(tokens[1]);
     int line;
+    std::chrono::milliseconds timeLimit;
+    std::size_t memoryLimit;
     std::size_t argumentsLength;
     try {
         line = std::stoi(tokens[2]);
-        argumentsLength = std::stoul(tokens[3]);
+        timeLimit = std::chrono::milliseconds(std::stoul(tokens[3]));
+        memoryLimit = std::stoul(tokens[4]);
+        argumentsLength = std::stoul(tokens[5]);
     } catch (std::exception const &) {
         sendTextFrameAndLogError("error: cmd=executescript kind=syntax");
         return false;
@@ -7354,7 +7360,7 @@ bool ChildSession::executeScript(char const * buffer, std::size_t length, String
         sendTextFrameAndLogError("error: cmd=executescript kind=syntax");
         return false;
     }
-    auto const source = tokens[4];
+    auto const source = tokens[6];
     std::string const arguments(full.substr(headerEnd + 1, argumentsLength));
     std::string const script(full.substr(headerEnd + 1 + argumentsLength));
 
@@ -7363,7 +7369,7 @@ bool ChildSession::executeScript(char const * buffer, std::size_t length, String
     // The proxy callback can fire long after executeScript has returned, until
     // cancelPendingProxyCalls detaches it from this session:
     const COKitScriptResult aScriptResult = _docManager->getLOKit()->executeScript(
-        script, source, line, arguments,
+        script, source, line, arguments, timeLimit, memoryLimit,
         [](void * data, std::string_view level, std::string_view message) {
             static_cast<ChildSession *>(data)->sendTextFrame(
                 std::string("consolemsg ").append(level).append("\n").append(message));

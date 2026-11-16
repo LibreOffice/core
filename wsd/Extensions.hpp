@@ -11,8 +11,11 @@
 
 #pragma once
 
+#include <chrono>
+#include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -51,9 +54,11 @@ std::optional<CallScript> makeCallScript(
     std::string const & kind, std::string const & name, std::string & error);
 
 inline std::string makeExecuteScriptMessage(
-    CallScript const & script, std::string const & callId, std::string const & arguments)
+    CallScript const & script, std::string const & callId, std::string const & arguments,
+    std::chrono::milliseconds timeLimit, std::size_t memoryLimit)
 {
     return "executescript " + callId + ' ' + std::to_string(script.line) + ' '
+        + std::to_string(timeLimit.count()) + ' ' + std::to_string(memoryLimit) + ' '
         + std::to_string(arguments.size()) + ' ' + script.source + '\n' + arguments + script.text;
 }
 
@@ -62,6 +67,25 @@ inline std::string makeExecuteScriptMessage(
 inline std::string makeRemoteCallArguments(std::string_view name, std::string const & arguments) {
     return "[\"" + JsonUtil::escapeJSONValue(name) + "\"," + arguments + ']';
 }
+
+// Whether a page may call the function of the given kind and name of an extension (which it may
+// not for the functions of "remote" whose names start with "on", as the kit calls those on its own):
+inline bool isPageCallable(std::string_view kind, std::string_view name) {
+    return kind != "remote" || !name.starts_with("on");
+}
+
+// The start of the call IDs of the calls of the onStartup functions of extensions:
+inline constexpr std::string_view startupCallIdPrefix = "startup-";
+
+// The limits of each call of an onStartup function (which should only make registrations):
+inline constexpr std::chrono::milliseconds startupTimeLimit = std::chrono::seconds(10);
+inline constexpr std::size_t startupMemoryLimit = 256 * 1024 * 1024;
+
+// The IDs of the extensions (among the presets of configuration configId under childRoot, then
+// among the built-in extensions) whose manifest.json lists "remote" files, and that support the
+// document type documentType:
+std::vector<std::string> startupExtensions(
+    std::string const & childRoot, std::string const & configId, std::string const & documentType);
 
 // Assemble an Apps Script <id>/_cool-gas.json sidecar body from the extension directory contents:
 //  - `scripts` is a list of (server-side script file name, source text) pairs

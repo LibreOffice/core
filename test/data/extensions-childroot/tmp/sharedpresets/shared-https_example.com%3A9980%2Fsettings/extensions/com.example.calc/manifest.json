@@ -1,0 +1,6 @@
+{
+    "manifestVersion": "0.2",
+    "name": "Calc only",
+    "supports": ["spreadsheet"],
+    "remote": ["remote.js"]
+}

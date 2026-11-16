@@ -12,6 +12,7 @@
 #include <config.h>
 
 #include <string>
+#include <vector>
 
 #include <unistd.h>
 
@@ -45,6 +46,7 @@ public:
 
     CPPUNIT_TEST(testRemote);
     CPPUNIT_TEST(testRemoteCallArguments);
+    CPPUNIT_TEST(testPageCallable);
     CPPUNIT_TEST(testGas);
     CPPUNIT_TEST(testGasSidecar);
     CPPUNIT_TEST(testServableFile);
@@ -52,6 +54,7 @@ public:
     CPPUNIT_TEST(testUnknown);
 #if ENABLE_DEBUG
     CPPUNIT_TEST(testBuiltin);
+    CPPUNIT_TEST(testStartup);
 #endif
 
     CPPUNIT_TEST_SUITE_END();
@@ -77,6 +80,9 @@ public:
             != std::string::npos);
         LOK_ASSERT(
             script->text.find(", \"com.example.remote/remote.js\", 1);\n(function (name, args) {")
+            != std::string::npos);
+        LOK_ASSERT(
+            script->text.find("$internal.register('proofreader', \"com.example.remote\", ")
             != std::string::npos);
 
         // The script is the same for every name:
@@ -110,6 +116,19 @@ public:
         LOK_ASSERT_EQUAL(
             std::string("[\"a\\\"b\\\\c\\u001Bd\",[]]"),
             Extensions::makeRemoteCallArguments("a\"b\\c\x1b" "d", "[]"));
+    }
+
+    void testPageCallable() {
+        constexpr std::string_view testname = __func__;
+
+        // A page can call the remote functions, except those whose names start with "on":
+        LOK_ASSERT(Extensions::isPageCallable("remote", "check"));
+        LOK_ASSERT(Extensions::isPageCallable("remote", "notOn"));
+        LOK_ASSERT(!Extensions::isPageCallable("remote", "onStartup"));
+        LOK_ASSERT(!Extensions::isPageCallable("remote", "on"));
+
+        // The names of the functions of other kinds are not restricted:
+        LOK_ASSERT(Extensions::isPageCallable("gas", "onOpen"));
     }
 
     void testGas() {
@@ -300,6 +319,22 @@ public:
             error);
         LOK_ASSERT(other);
         LOK_ASSERT(other->text.find("\"com.example.remote/builtin.js\"") != std::string::npos);
+    }
+
+    void testStartup() {
+        constexpr std::string_view testname = __func__;
+
+        // The extensions that start with a text document are those with remote files, preset or
+        // built-in, that support text documents (as do those that list no document types):
+        LOK_ASSERT(
+            Extensions::startupExtensions(childRoot, configId, "text")
+            == std::vector<std::string>({"com.example.builtin", "com.example.remote"}));
+
+        // An extension that supports only spreadsheets starts only with a spreadsheet:
+        LOK_ASSERT(
+            Extensions::startupExtensions(childRoot, configId, "spreadsheet")
+            == std::vector<std::string>({
+                "com.example.builtin", "com.example.calc", "com.example.remote"}));
     }
 #endif
 

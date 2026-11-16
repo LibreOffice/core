@@ -202,7 +202,8 @@ callextension <callId> <extensionId> <kind> <name>
     for no arguments.  <kind> is one of
 
     * 'remote': the function <name> that the files that the "remote" field of the extension's
-      manifest.json lists add to the object 'remote'
+      manifest.json lists add to the object 'remote', where a <name> that starts with 'on' is
+      refused
     * 'gas': the function <name> of the Apps Script add-on, run through the GAS runner of the kit
       with the add-on's code files and libraries, with the arguments [<proxyId>, [<arg>, ...]]
     * 'listen' or 'unlisten': add or remove the built-in listener for the document event <name>

@@ -11563,6 +11563,7 @@ std::map<void *, std::shared_ptr<ProxyCallbackState>> g_proxyCallbackStates;
 
 COKitScriptResult COKitImpl::executeScript(
     std::string const & script, std::string_view source, int line, std::string const & arguments,
+    std::chrono::steady_clock::duration timeLimit, std::size_t memoryLimit,
     std::function<void(void * data, std::string_view level, std::string_view message)>
         consoleCallback,
     void * consoleCallbackData,
@@ -11609,7 +11610,7 @@ COKitScriptResult COKitImpl::executeScript(
             std::string_view(arguments.c_str(), arguments.size() + 1),
             [consoleCallback, consoleCallbackData](std::string_view level, std::string_view message)
             { consoleCallback(consoleCallbackData, level, message); },
-            std::move(hook), {}, 0);
+            std::move(hook), timeLimit, memoryLimit);
         aScriptResult.bUsedLegacyUnoApi = legacy;
         for (auto const & registration: registrations) {
             if (registration.kind == "proofreader") {
@@ -11649,6 +11650,8 @@ COKitScriptResult COKitImpl::executeScript(
     (void) source;
     (void) line;
     (void) arguments;
+    (void) timeLimit;
+    (void) memoryLimit;
     (void) consoleCallback;
     (void) consoleCallbackData;
     (void) proxyCallback;

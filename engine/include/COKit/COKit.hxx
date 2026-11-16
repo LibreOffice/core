@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <chrono>
+
 #include <COKit/COKitTypes.hxx>
 
 struct COKitDocument;
@@ -272,6 +274,10 @@ struct COKit
      * @param source used for any exception stack frames that are reported back.
      * @param line (1-based) used for any exception stack frames that are reported back.
      * @param arguments UTF-8 JSON text of the array of the arguments for the function.
+     * @param timeLimit the time after which the script is stopped (see jsuno::execute), or zero
+     *        for none.
+     * @param memoryLimit the number of bytes that the script may allocate at most, or zero for
+     *        none.
      * @param consoleCallback hook for console.* method calls.
      * @param consoleCallbackData opaque pointer passed to @c consoleCallback on each call.
      * @param proxyCallback hook for proxy listener fires; may be null.
@@ -282,6 +288,8 @@ struct COKit
     virtual COKitScriptResult executeScript(std::string const & script,
                                std::string_view source, int line,
                                std::string const & arguments,
+                               std::chrono::steady_clock::duration timeLimit,
+                               std::size_t memoryLimit,
                                std::function<void(
                                    void * data, std::string_view level, std::string_view message)>
                                    consoleCallback,

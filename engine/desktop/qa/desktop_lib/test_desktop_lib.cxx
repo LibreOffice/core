@@ -12,6 +12,7 @@
 #include <config_oox.h>
 #include <algorithm>
 #include <cassert>
+#include <chrono>
 #include <cstdlib>
 #include <memory>
 #include <set>
@@ -333,6 +334,7 @@ public:
     void testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost();
 #if HAVE_FEATURE_QUICKJS
     void testScriptInLocalDocumentReadsTheAddress();
+    void testScriptStopsAtItsTimeLimit();
     void testScriptInRemoteDocumentSendsNoRequestToAnotherHost();
     void testProofreaderChecksAllLocalDocuments();
     void testProofreaderKeepsTheFallbackGrammarCheckers();
@@ -530,6 +532,7 @@ public:
     CPPUNIT_TEST(testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost);
 #if HAVE_FEATURE_QUICKJS
     CPPUNIT_TEST(testScriptInLocalDocumentReadsTheAddress);
+    CPPUNIT_TEST(testScriptStopsAtItsTimeLimit);
     CPPUNIT_TEST(testScriptInRemoteDocumentSendsNoRequestToAnotherHost);
     CPPUNIT_TEST(testProofreaderChecksAllLocalDocuments);
     CPPUNIT_TEST(testProofreaderKeepsTheFallbackGrammarCheckers);
@@ -2142,9 +2145,18 @@ void DesktopKitTest::testScriptInLocalDocumentReadsTheAddress() {
         "            'http://127.0.0.1:2039/local.odt');\n"
         "    } catch (e) {}\n"
         "}\n",
-        "test", 1, "[]", [](void *, std::string_view, std::string_view) {}, nullptr, nullptr,
+        "test", 1, "[]", {}, 0, [](void *, std::string_view, std::string_view) {}, nullptr, nullptr,
         nullptr);
     CPPUNIT_ASSERT(!server.getRequests().empty());
+}
+
+void DesktopKitTest::testScriptStopsAtItsTimeLimit() {
+    COKitImpl office;
+    auto const result = office.executeScript(
+        "(name, args) => { for (;;) {} }\n", "test", 1, "[]", std::chrono::milliseconds(100), 0,
+        [](void *, std::string_view, std::string_view) {}, nullptr, nullptr, nullptr);
+    CPPUNIT_ASSERT(result.oError);
+    CPPUNIT_ASSERT(result.oError->find("interrupted") != std::string::npos);
 }
 
 void DesktopKitTest::testScriptInRemoteDocumentSendsNoRequestToAnotherHost() {
@@ -2178,7 +2190,7 @@ void DesktopKitTest::testScriptInRemoteDocumentSendsNoRequestToAnotherHost() {
         "            'http://127.0.0.1:2040/remote.odt');\n"
         "    } catch (e) {}\n"
         "}\n",
-        "test", 1, "[]", [](void *, std::string_view, std::string_view) {}, nullptr, nullptr,
+        "test", 1, "[]", {}, 0, [](void *, std::string_view, std::string_view) {}, nullptr, nullptr,
         nullptr);
     CPPUNIT_ASSERT(server.getRequests().empty());
 }
@@ -2198,8 +2210,8 @@ void DesktopKitTest::testProofreaderChecksAllLocalDocuments() {
         "    }\n"
         "    return [{ start: 0, length: 4, message: 'checked' }, { start: 5, length: 2 }];\n"
         "}\n",
-        "test", 1, "[\"onStartup\",[]]", [](void *, std::string_view, std::string_view) {}, nullptr,
-        nullptr, nullptr);
+        "test", 1, "[\"onStartup\",[]]", {}, 0, [](void *, std::string_view, std::string_view) {},
+        nullptr, nullptr, nullptr);
     auto const context = comphelper::getProcessComponentContext();
     uno::Reference<linguistic2::XProofreader> const proofreader(
         context->getServiceManager()->createInstanceWithContext(
@@ -2247,16 +2259,16 @@ void DesktopKitTest::testProofreaderKeepsTheFallbackGrammarCheckers() {
         "        'proofreader', 'com.example.language',\n"
         "        { languages: ['fr'], check: 'check' });\n"
         "}\n",
-        "test", 1, "[\"onStartup\",[]]", [](void *, std::string_view, std::string_view) {}, nullptr,
-        nullptr, nullptr);
+        "test", 1, "[\"onStartup\",[]]", {}, 0, [](void *, std::string_view, std::string_view) {},
+        nullptr, nullptr, nullptr);
     office.executeScript(
         "(name, args) => {\n"
         "    $internal.register(\n"
         "        'proofreader', 'com.example.fallback',\n"
         "        { languages: ['fr-CA'], check: 'check' });\n"
         "}\n",
-        "test", 1, "[\"onStartup\",[]]", [](void *, std::string_view, std::string_view) {}, nullptr,
-        nullptr, nullptr);
+        "test", 1, "[\"onStartup\",[]]", {}, 0, [](void *, std::string_view, std::string_view) {},
+        nullptr, nullptr, nullptr);
     // A language without grammar checkers of its own gets the proofreader first, followed by the
     // grammar checkers of the language that it falls back to (also when the proofreader is first
     // there already):
@@ -2308,8 +2320,8 @@ void DesktopKitTest::testProofreaderInRemoteDocumentSendsNoRequestToAnotherHost(
         "    } catch (e) {}\n"
         "    return [{ start: 0, length: 4, message: 'checked' }];\n"
         "}\n",
-        "test", 1, "[\"onStartup\",[]]", [](void *, std::string_view, std::string_view) {}, nullptr,
-        nullptr, nullptr);
+        "test", 1, "[\"onStartup\",[]]", {}, 0, [](void *, std::string_view, std::string_view) {},
+        nullptr, nullptr, nullptr);
     m_pDocument = loadDocUrlImpl(
         createFileURL(u"blank_text.odt"), COKitDocumentType::TEXT,
         comphelper::InitPropertySequence(

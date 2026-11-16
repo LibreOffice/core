@@ -51,7 +51,9 @@ The `remote` files of an installed extension stay on the server, so the panel's 
 cannot load them. In the same way, the pages of an installed Apps Script add-on cannot
 load its `.gs` and `.js` files.
 
-The name of such a function must not contain whitespace or lone surrogates.
+The name of such a function must not contain whitespace or lone surrogates, and must not start
+with `on`, as such names are kept for functions that the kit calls on its own (like `onStartup`,
+see "Running code when a document loads" below).
 The panel calls one of them
 through `cool.remote`, which returns a promise of the function's return value:
 
@@ -65,6 +67,44 @@ in the kit rejects the promise with an error whose stack names the lines of the
 `remote` files. `cool.document.onSelectionChanged` and `cool.document.onModified`
 take a function in the panel that the kit calls back when the selection or the
 document changes.
+
+## Running code when a document loads
+
+The kit calls the function `onStartup` of the object `remote` itself, when the extension has one,
+once a document that the extension supports has loaded.  It passes an object `registry`, with which
+the function can register what the extension provides for all documents (only a proofreader so far,
+see "Proofreading" below).  In Collabora Online, each document has a kit process of its own, so the
+function runs once for each document, with the first user who may run extensions in it (and again
+when the document loads anew, e.g. after its kit process ended unexpectedly).  In the desktop apps,
+one process serves all documents, so the function runs only for the first of them.  It should
+therefore only make registrations, and not work on the document or depend on a user.  The kit stops
+the function after 10 seconds, and also when it takes more than 256 MiB of memory.
+
+## Proofreading
+
+An extension can proofread the text of Writer documents.  To do so, its `onStartup` should register
+a function of `remote` that checks a paragraph, together with the languages that the function
+checks, as BCP 47 language tags (where a tag without a region, like `en`, covers that language in
+all regions):
+
+```js
+remote.onStartup = function onStartup(registry) {
+    registry.registerProofreader({ languages: ['de-DE', 'en-US'], check: 'check' });
+};
+
+remote.check = function check(text, language) {
+    return [{ start: 5, length: 5, message: 'Repeated word', rule: 'repeated-word',
+              suggestions: ['is'] }];
+};
+```
+
+The check function gets the text of a paragraph and its language tag, and should return an array of
+findings.  `start` and `length` count UTF-16 code units, as the indexes of a JS string do, and
+either `message` or `suggestions` can be left out, as can `rule`.  The kit calls the function for
+each paragraph that it proofreads, while the user may be editing, so the function should work on
+its arguments alone, and not use the Apps Script services or the UNO API.  It should return within
+a few seconds, as the kit stops a call after 10 seconds, and also when it takes more than 256 MiB of
+memory.  A registered proofreader takes the place of the built-in one for its languages.
 
 ## contributes
 

@@ -420,6 +420,22 @@ public:
 
     bool isTextDocument() const { return _isTextDocument; }
 
+    // The type of the document as the kit reports it ("text", "spreadsheet", "presentation",
+    // "drawing" or "other-" followed by a number), or empty before the kit has reported it:
+    std::string const & getDocumentType() const { return _documentType; }
+
+    /// Whether the session may run extension scripts. Extensions are off when experimental
+    /// features are off, when the session is read-only, or when the host disables copy, export or
+    /// print.
+    bool allowsExtensions() const
+    {
+        // (EnableExperimental is always false for MOBILEAPP, so ignore it in that case:)
+        return (EnableExperimental || Util::isMobileAppBuild()) && !isReadOnly() &&
+               (!_wopiFileInfo ||
+                (!_wopiFileInfo->getDisableCopy() && !_wopiFileInfo->getDisableExport() &&
+                 !_wopiFileInfo->getDisablePrint()));
+    }
+
     /// True when the session is read-only only because the file has a view-only extension, such
     /// as PDF, and it could edit the document otherwise.
     bool isReadOnlyForViewFile() const { return _isReadOnlyForViewFile; }
@@ -890,18 +906,6 @@ private:
         return !_wopiFileInfo || _wopiFileInfo->allowsCleanExport();
     }
 
-    /// Whether the session may run extension scripts. Extensions are off when experimental
-    /// features are off, when the session is read-only, or when the host disables copy, export or
-    /// print.
-    bool allowsExtensions() const
-    {
-        // (EnableExperimental is always false for MOBILEAPP, so ignore it in that case:)
-        return (EnableExperimental || Util::isMobileAppBuild()) && !isReadOnly() &&
-               (!_wopiFileInfo ||
-                (!_wopiFileInfo->getDisableCopy() && !_wopiFileInfo->getDisableExport() &&
-                 !_wopiFileInfo->getDisablePrint()));
-    }
-
     void dumpState(std::ostream& os) override;
 
     /// Handle invalidation message coming from a kit and transfer it to a tile request.
@@ -1094,6 +1098,8 @@ private:
 
     /// Client is using a text document?
     bool _isTextDocument;
+
+    std::string _documentType;
 
     /// The storage answers for the files the document links to, see enableLinkedFiles().
     bool _linkedFilesEnabled = false;

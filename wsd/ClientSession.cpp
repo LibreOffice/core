@@ -4693,6 +4693,8 @@ bool ClientSession::runExtensionCall(
     std::optional<Extensions::CallScript> script;
     if (tokens.size() != 5) {
         error = "malformed callextension";
+    } else if (!Extensions::isPageCallable(tokens[3], tokens[4])) {
+        error = tokens[4] + " is not a remote function that the page can call";
     } else {
 #if !MOBILEAPP || defined(QTAPP) || defined(MACOSAPP) || defined(_WIN32)
         script = Extensions::makeCallScript(
@@ -4721,7 +4723,7 @@ bool ClientSession::runExtensionCall(
         arguments = Extensions::makeRemoteCallArguments(tokens[4], arguments);
     }
     return forwardToChild(
-        Extensions::makeExecuteScriptMessage(*script, callId, arguments), docBroker);
+        Extensions::makeExecuteScriptMessage(*script, callId, arguments, {}, 0), docBroker);
 }
 
 namespace
@@ -4875,7 +4877,13 @@ bool ClientSession::attemptLock(const std::shared_ptr<DocumentBroker>& docBroker
     std::string failReason;
     const bool result = docBroker->attemptLock(*this, failReason);
     if (result)
+    {
         setReadOnly(false);
+#if !MOBILEAPP || defined QTAPP || defined MACOSAPP || defined _WIN32
+        // The view may run extensions now:
+        docBroker->startExtensions(client_from_this());
+#endif
+    }
     else
         sendTextFrame("lockfailed:" + failReason);
 
@@ -6028,6 +6036,17 @@ ClientSession::handleOpenDocKitToClientMessage(const std::shared_ptr<Message>& p
     {
         assert(false && "Tile traffic should go through the DocumentBroker-LoKit WS.");
     }
+    else if (tokens.equals(0, "executescriptresult:")
+             && firstLine.starts_with(
+                 "executescriptresult: {\"id\":\"" + std::string(Extensions::startupCallIdPrefix)))
+    {
+        // The result of a call of an extension's onStartup function, which the document broker
+        // made, goes to no page:
+        if (firstLine.find("\"err\":") != std::string::npos) {
+            LOG_WRN("Extension failed to start: " << firstLine);
+        }
+        return true;
+    }
     else if (tokens.equals(0, "jsdialog:") && _state == ClientSession::SessionState::LOADING)
     {
         docBroker->setInteractive(true);
@@ -6101,7 +6120,10 @@ ClientSession::handleOpenDocKitToClientMessage(const std::shared_ptr<Message>& p
         if (statusJsonObject->has("mode"))
             _clientSelectedMode = std::atoi(statusJsonObject->get("mode").toString().c_str());
         if (statusJsonObject->has("type"))
-            _isTextDocument = statusJsonObject->get("type").toString() == "text";
+        {
+            _documentType = statusJsonObject->get("type").toString();
+            _isTextDocument = _documentType == "text";
+        }
 
 #if !MOBILEAPP
         // The storage gives the file the user picks for a new link in a text document, to a
@@ -7277,6 +7299,7 @@ void ClientSession::dumpState(std::ostream& os)
        << "\n\t\tkit ViewId: " << _kitViewId
        << "\n\t\tour URL (un-trusted): " << _serverURL.getSubURLForEndpoint("")
        << "\n\t\tisTextDocument: " << _isTextDocument
+       << "\n\t\tdocumentType: " << _documentType
        << "\n\t\tisReadOnlyForViewFile: " << _isReadOnlyForViewFile
        << "\n\t\tisVectorRendering: " << _isVectorRendering
        << "\n\t\tclipboardKeys[0]: " << _clipboardKeys.getCurrent()
