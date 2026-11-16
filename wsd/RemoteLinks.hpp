@@ -100,8 +100,8 @@ public:
     /// Opens or drops one view's subscription to the remote document bound to the given
     /// persistent link. On subscribe the view's own token is used; a view without a token for
     /// the source is refused, and so is a persistent link no remote link is bound to. A
-    /// subscription in the failed or missing state holds no connection, so subscribing to its
-    /// source again opens a fresh attempt.
+    /// subscription in the failed, missing or idle state holds no connection, so subscribing to
+    /// its source again opens a fresh attempt.
     void handleSubscribe(DocumentBroker& docBroker, const std::string& tag,
                          const std::string& persistentLink, bool subscribe);
 
@@ -169,9 +169,10 @@ private:
         std::string wopiSrc;
         /// The token the subscription was opened with.
         std::string accessToken;
-        /// The last connection event: subscribed, connected, disconnected,
-        /// failed or missing. A subscription is connected once the preview index of the
-        /// source arrived or the live link is up, whichever comes first.
+        /// The last connection event: subscribed, connected, disconnected, failed, missing or
+        /// idle. A subscription is connected once the preview index of the source arrived or
+        /// the live link is up, whichever comes first. It is idle once the remote document was
+        /// unloaded because nobody used it for its idle timeout, which ended the live link.
         std::string state;
         /// Why the subscription is failed or missing: the kind the server or the remote
         /// document named, such as cycledetected. Empty while no kind was named.
@@ -182,6 +183,10 @@ private:
         /// Whether the live link to the source was dialed. It is dialed once the preview
         /// index answered, whether or not it came.
         bool liveLinkDialed = false;
+
+        /// Whether the subscription holds a connection to the source, set up or being set up.
+        /// A failed, missing or idle subscription holds none.
+        bool isLive() const { return state != "failed" && state != "missing" && state != "idle"; }
     };
 
     /// What asking the storage for the document behind one persistent link came to.

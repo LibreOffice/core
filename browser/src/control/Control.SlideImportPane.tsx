@@ -50,7 +50,8 @@ interface SlideImportPaneSource {
   // resolved, notfound, denied or failed. Empty when it was never asked.
   access: string;
   // The state the server reports for this view: available, subscribed,
-  // connected, disconnected, failed, missing or noaccess.
+  // connected, disconnected, failed, idle, missing or noaccess. A source is
+  // idle when the server closed it after a time without use.
   state: string;
   // Why the server reports the source failed or missing: the kind it
   // named, such as cycledetected, or empty.
@@ -379,11 +380,12 @@ class SlideImportPane {
 
   // Asks an open source for its slides: a source that is not connected yet is
   // subscribed to first, and the slides follow once it answers. A source
-  // whose last subscription failed, or was refused, keeps that answer on
-  // show until the user asks for the source again.
+  // whose last subscription failed, or was refused, or that was closed after
+  // a time without use, keeps that answer on show until the user asks for the
+  // source again.
   private askSource(source: SlideImportPaneSource, again = false): void {
     if (!this.canShowSlides(source)) return;
-    if (source.state === 'failed' && !again) return;
+    if (this.opensOnRequest(source) && !again) return;
 
     if (source.state === 'connected') {
       if (source.asked) return;
@@ -396,7 +398,7 @@ class SlideImportPane {
     if (
       source.state !== 'available' &&
       source.state !== 'disconnected' &&
-      source.state !== 'failed'
+      !this.opensOnRequest(source)
     )
       return;
 
@@ -930,6 +932,7 @@ class SlideImportPane {
       return { kind: 'missing', label: _('No access') };
     if (source.state === 'failed')
       return { kind: 'missing', label: _('Could not open') };
+    if (source.state === 'idle') return { kind: 'idle', label: _('Closed') };
     if (this.linkedSource(source)) {
       const changed = this.outdatedCount(source);
       if (changed)
@@ -977,8 +980,15 @@ class SlideImportPane {
     return (
       source.state === 'missing' ||
       source.state === 'noaccess' ||
-      source.state === 'failed'
+      this.opensOnRequest(source)
     );
+  }
+
+  // Whether the pane subscribes to a source only when the user asks for it:
+  // its last subscription failed, or the server closed it after a time
+  // without use.
+  private opensOnRequest(source: SlideImportPaneSource): boolean {
+    return source.state === 'failed' || source.state === 'idle';
   }
 
   // Why a source shows no slides, or an empty string when it shows some. The
@@ -1023,6 +1033,10 @@ class SlideImportPane {
       );
     if (source.state === 'failed')
       return _('This file could not be read this time.');
+    if (source.state === 'idle')
+      return _(
+        'This file was closed after a time without use. Reload the slides to show them again.',
+      );
     return _('Reading the slides...');
   }
 
@@ -1045,9 +1059,10 @@ class SlideImportPane {
         });
       return actions;
     }
-    // A link that would lead back to this presentation is refused every
-    // time, so there is nothing to try again.
-    if (source.state === 'failed' && source.error !== 'cycledetected')
+    // A source that failed or was closed is read again on request. A link
+    // that would lead back to this presentation is refused every time, so
+    // there is nothing to try again.
+    if (this.opensOnRequest(source) && source.error !== 'cycledetected')
       return [
         {
           text: _('Reload slides'),

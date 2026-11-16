@@ -238,6 +238,13 @@ void HeadlessClientSession::handleMessage(const std::vector<char>& data)
             LOG_WRN("RemoteDoc: error from the remote document: " << firstLine);
         }
     }
+    else if (tokens.equals(0, "close:") && tokens.equals(1, "idle"))
+    {
+        LOG_INF("RemoteDoc: the remote document was unloaded for idleness");
+        _state = State::Closed;
+        remoteDocument->onIdleUnload();
+        shutdown(true, "Document idle");
+    }
     else if (tokens.equals(0, "lastmodtime:") && tokens.size() > 1)
     {
         // The remote uploaded a new file to storage. The value is the storage's
@@ -276,7 +283,8 @@ void HeadlessClientSession::onDisconnect()
 }
 
 RemoteDocument::RemoteDocument(std::string docKey, std::string wopiSrc, std::string accessToken,
-                               std::string serverUrl, RemoteDocumentBroker& broker)
+                               std::string serverUrl, std::string lastModifiedTime,
+                               RemoteDocumentBroker& broker)
     : _docKey(std::move(docKey))
     , _wopiSrc(std::move(wopiSrc))
     , _accessToken(std::move(accessToken))
@@ -285,7 +293,9 @@ RemoteDocument::RemoteDocument(std::string docKey, std::string wopiSrc, std::str
     , _lastInvalidationFlush(std::chrono::steady_clock::now())
     , _reconnectAttempts(0)
     , _modified(false)
+    , _lastModifiedTime(std::move(lastModifiedTime))
     , _everConnected(false)
+    , _idleUnloaded(false)
     , _failed(false)
 {
 }
@@ -449,8 +459,9 @@ void RemoteDocument::onSaved(const std::string& lastModifiedTime)
     if (lastModifiedTime.empty() || lastModifiedTime == _lastModifiedTime)
         return;
 
-    // The first report is the time the source already had on connect. A later,
-    // different time means the source was saved again while we were connected.
+    // A time that differs from the one held means the source was saved since then: since the
+    // time the consumer had on record, or since an earlier report on this connection. With no
+    // time held, the first report is the time the source already had on connect.
     const bool hadTime = !_lastModifiedTime.empty();
     _lastModifiedTime = lastModifiedTime;
     if (hadTime)
@@ -495,6 +506,22 @@ void RemoteDocument::onDocumentUnloading()
     }
 
     _reconnectTime = std::chrono::steady_clock::now() + RemoteDocumentBroker::UnloadingRetryDelay;
+}
+
+void RemoteDocument::onIdleUnload()
+{
+    // The connection ends here with no reconnect, so the remote document stays unloaded until
+    // a consumer subscribes to it again.
+    LOG_INF("RemoteDoc: the remote document [" << _docKey
+                                               << "] was unloaded for idleness, ending the link");
+    shutdown();
+    _pendingCommands.clear();
+
+    // The idle event is the last event of the link, so the invalidations that wait for the
+    // next flush are dropped.
+    _pendingInvalidatedParts.clear();
+    _idleUnloaded = true;
+    broadcastEvent("event=idle");
 }
 
 void RemoteDocument::onSessionClosed()
@@ -556,7 +583,7 @@ void RemoteDocument::sendCommand(const std::string& localDocKey, const std::stri
 
     // The link is connected for the view before the session is live, so a command may
     // arrive while the remote document is still loading.
-    if (!_failed && (!_session || _session->state() != HeadlessClientSession::State::Live))
+    if (!isDone() && (!_session || _session->state() != HeadlessClientSession::State::Live))
     {
         LOG_DBG("RemoteDoc: command [" << COOLProtocol::getAbbreviatedMessage(command)
                                        << "] to [" << _docKey << "] waits for the session");
@@ -617,6 +644,7 @@ void RemoteDocument::dumpState(std::ostream& os) const
         os << "\n      " << it.first << " session: " << it.second;
     os << "\n    pendingCommands: " << _pendingCommands.size();
     os << "\n    everConnected: " << _everConnected
+       << "\n    idleUnloaded: " << _idleUnloaded
        << "\n    failed: " << _failed
        << "\n    reconnectAttempts: " << _reconnectAttempts
        << "\n    modified: " << _modified
@@ -771,19 +799,19 @@ void RemoteDocumentBroker::pollingThread()
         for (const auto& it : _remoteDocuments)
             it.second->checkTimers(now);
 
-        dropFailedRemoteDocuments();
+        dropDoneRemoteDocuments();
     }
 
     LOG_INF("RemoteDoc: the RemoteDocumentBroker poll finished");
 }
 
-void RemoteDocumentBroker::dropFailedRemoteDocuments()
+void RemoteDocumentBroker::dropDoneRemoteDocuments()
 {
     ASSERT_CORRECT_THREAD();
 
     for (auto it = _remoteDocuments.begin(); it != _remoteDocuments.end();)
     {
-        if (!it->second->hasFailed())
+        if (!it->second->isDone())
         {
             ++it;
             continue;
@@ -868,7 +896,7 @@ void RemoteDocumentBroker::subscribe(const RemoteDocumentRequest& request)
         return;
     }
 
-    dropFailedRemoteDocuments();
+    dropDoneRemoteDocuments();
 
     const Key key = makeKey(docKey, request.accessToken, request.localDocKey, request.tag);
     auto it = _remoteDocuments.find(key);
@@ -886,8 +914,9 @@ void RemoteDocumentBroker::subscribe(const RemoteDocumentRequest& request)
             return;
         }
 
-        auto remoteDocument = std::make_shared<RemoteDocument>(
-            docKey, request.wopiSrc, request.accessToken, request.serverUrl, *this);
+        auto remoteDocument =
+            std::make_shared<RemoteDocument>(docKey, request.wopiSrc, request.accessToken,
+                                             request.serverUrl, request.lastModifiedTime, *this);
         remoteDocument->addConsumer(
             request.localDocKey,
             RemoteDocument::Consumer{ request.consumer, request.tag, request.docKeyChain });

@@ -840,12 +840,9 @@ void RemoteLinks::handleSubscribe(DocumentBroker& docBroker, const std::string& 
         return;
     }
 
-    const auto isLive = [](const Subscription& subscription)
-    { return subscription.state != "failed" && subscription.state != "missing"; };
-
     // A view already subscribed to the source has nothing to do.
     const auto itSubscription = view.subscriptions.find(remoteDocKey);
-    if (itSubscription != view.subscriptions.end() && isLive(itSubscription->second))
+    if (itSubscription != view.subscriptions.end() && itSubscription->second.isLive())
         return;
 
     // 0 means no limit.
@@ -853,7 +850,7 @@ void RemoteLinks::handleSubscribe(DocumentBroker& docBroker, const std::string& 
         ConfigUtil::getConfigValue<unsigned int>("remote_links.max_links_per_document", 0);
     const size_t liveLinks =
         std::count_if(view.subscriptions.begin(), view.subscriptions.end(),
-                      [&isLive](const auto& it) { return isLive(it.second); });
+                      [](const auto& it) { return it.second.isLive(); });
     if (maxLinks > 0 && liveLinks >= maxLinks)
     {
         LOG_ERR("Remote document subscribe by view ["
@@ -934,6 +931,12 @@ void RemoteLinks::dialLiveLink(DocumentBroker& docBroker, const std::string& tag
     request.docKeyChain = _incomingDocKeyChain;
     request.serverUrl = RemoteDocumentBroker::getServerUrl();
     request.consumer = docBroker.shared_from_this();
+
+    // The link reports a save made to the source since the time this document has on record,
+    // including one made while the view held no link to it, such as while the source was idle.
+    const auto itEntry = _entries.find(remoteDocKey);
+    if (itEntry != _entries.end())
+        request.lastModifiedTime = itEntry->second.lastModifiedTime;
     RemoteDocumentBroker::instance().subscribeAsync(std::move(request));
 }
 
@@ -1022,10 +1025,14 @@ void RemoteLinks::onRemoteEvent(DocumentBroker& docBroker, const std::string& ta
     if (itSub == itView->second.subscriptions.end())
         return;
 
+    // An unsubscribed link is gone with its subscription. The other connection events set the
+    // state of the subscription. A source unloaded for idleness ended the link, so an idle
+    // subscription holds no connection, and the next subscription to the source dials the link
+    // again and asks for the index again.
     if (event == "unsubscribed")
         itView->second.subscriptions.erase(itSub);
     else if (event == "connected" || event == "disconnected" || event == "failed" ||
-             event == "missing")
+             event == "missing" || event == "idle")
     {
         itSub->second.state = std::move(event);
         itSub->second.error = std::move(kind);
@@ -1053,15 +1060,15 @@ void RemoteLinks::sendCommand(DocumentBroker& docBroker, const std::string& tag,
     }
 
     // A command only reaches a remote the view itself is subscribed to. A subscription that
-    // failed or found the source missing answers nothing, its preview index included, so the
-    // view shows the refusal and not the slides.
+    // failed, found the source missing or ended for idleness holds no connection and answers
+    // nothing, its preview index included.
     const auto itView = _views.find(tag);
     if (itView != _views.end())
     {
         const auto itSub = itView->second.subscriptions.find(itEntry->first);
         if (itSub != itView->second.subscriptions.end())
         {
-            if (itSub->second.state == "failed" || itSub->second.state == "missing")
+            if (!itSub->second.isLive())
             {
                 LOG_DBG("Ignoring a remote document command from view ["
                         << tag << "] for [" << linkAnonym << "]: the subscription is "

@@ -741,6 +741,96 @@ describe('SlideLinks', function () {
 		nodeassert.ok(told[0].indexOf('up to date') >= 0);
 	});
 
+	it('a refresh of an idle source subscribes to it again', function () {
+		(app as any).remoteLinks = remoteLinks('idle');
+		documentHoldsLinks();
+		links.updateAll();
+
+		nodeassert.deepEqual(sent, [
+			'remotedocsubscribe source=' + encodeURIComponent('Sales deck.odp'),
+		]);
+
+		// A list sent before the server took the subscription still names the
+		// source idle, and the refresh waits for the subscription all the same.
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+		nodeassert.deepEqual(told, []);
+		nodeassert.equal(sent.length, 1);
+
+		(app as any).remoteLinks = [
+			linkOf('Sales deck.odp', 'subscribed'),
+			linkOf('Support deck.odp', 'idle'),
+		];
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+		(app as any).remoteLinks = [
+			linkOf('Sales deck.odp', 'connected'),
+			linkOf('Support deck.odp', 'idle'),
+		];
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+
+		nodeassert.deepEqual(told, []);
+		nodeassert.deepEqual(sent.slice(1), [
+			infoOf('Sales deck.odp'),
+			hashesOf('Sales deck.odp'),
+			salesExport,
+		]);
+	});
+
+	it('ends a refresh whose source is closed for idleness, says so, and carries on', function () {
+		documentHoldsLinks();
+		links.updateAll();
+		nodeassert.deepEqual(sent, [salesExport]);
+
+		(app as any).remoteLinks = [
+			linkOf('Sales deck.odp', 'idle'),
+			linkOf('Support deck.odp', 'connected'),
+		];
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+
+		// The user is told the source was closed and can be loaded again, not
+		// that it is broken, and the next source is refreshed.
+		nodeassert.equal(told.length, 1);
+		nodeassert.ok(told[0].indexOf('closed after a time without use') >= 0);
+		nodeassert.ok(told[0].indexOf('could not be read') < 0);
+		nodeassert.equal(sent[sent.length - 1], supportExport);
+	});
+
+	it('ends a refresh whose source went down and was then closed for idleness', function () {
+		documentHoldsLinks();
+		links.updateAll();
+
+		(app as any).remoteLinks = remoteLinks('disconnected');
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+		nodeassert.deepEqual(told, []);
+
+		(app as any).remoteLinks = [
+			linkOf('Sales deck.odp', 'idle'),
+			linkOf('Support deck.odp', 'connected'),
+		];
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+
+		nodeassert.equal(told.length, 1);
+		nodeassert.ok(told[0].indexOf('closed after a time without use') >= 0);
+		nodeassert.equal(sent[sent.length - 1], supportExport);
+	});
+
+	it('ends a refresh whose new subscription is closed for idleness before it connects', function () {
+		(app as any).remoteLinks = remoteLinks('available');
+		documentHoldsLinks();
+		links.updateAll();
+
+		(app as any).remoteLinks = remoteLinks('subscribed');
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+		(app as any).remoteLinks = [
+			linkOf('Sales deck.odp', 'idle'),
+			linkOf('Support deck.odp', 'connected'),
+		];
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+
+		nodeassert.equal(told.length, 1);
+		nodeassert.ok(told[0].indexOf('closed after a time without use') >= 0);
+		nodeassert.equal(sent[sent.length - 1], supportExport);
+	});
+
 	it('refreshes a source once however often the update is asked for', function () {
 		documentHoldsLinks();
 		links.updateAll();
@@ -1132,6 +1222,15 @@ describe('SlideLinks', function () {
 		nodeassert.equal(links.isUpdatable(numbersPart), true);
 		// A page that is linked to nothing has no source to speak of.
 		nodeassert.equal(links.getSourceState(unknownPart), '');
+	});
+
+	it('offers to update the pages of an idle source and marks them linked, not broken', function () {
+		(app as any).remoteLinks = remoteLinks('idle');
+		deliver('slidelinks', { message: list });
+
+		nodeassert.equal(links.getSourceState(numbersPart), 'idle');
+		nodeassert.equal(links.isUpdatable(numbersPart), true);
+		nodeassert.equal(links.getLinkState(numbersPart), 'linked');
 	});
 
 	it('asks the server to look for the file of one source again', function () {

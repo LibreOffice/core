@@ -105,9 +105,11 @@ remotedocunsubscribe source=<encoded persistent link>
     without a token for the source is refused, and so is a persistent link
     no remote link is bound to. A remotelinkremove of the persistent link
     drops the document for every view, and the subscriptions to it go down
-    with it. A view holds at most one subscription per source. The command
-    is handled inside wsd and never given to this document's kit. Requires
-    the remote_links feature to be enabled.
+    with it. A view holds at most one subscription per source. A
+    subscription in the 'failed', 'missing' or 'idle' state holds no
+    connection, so subscribing to its source again opens a fresh one in its
+    place. The command is handled inside wsd and never given to this
+    document's kit. Requires the remote_links feature to be enabled.
 
 remotelinkresolve source=<encoded persistent link>
 
@@ -1683,7 +1685,7 @@ remotelinks: <json>
                     document records for the source, or else the persistent
                     link>",
           "lastModifiedTime": "<time for a view that holds a token, else empty>",
-          "state": "noaccess|available|subscribed|connected|disconnected|failed|missing",
+          "state": "noaccess|available|subscribed|connected|disconnected|failed|missing|idle",
           "error": "<why the subscription is failed or missing, or empty>",
           "persistentLink": "<the reference the document's pages store for the source>",
           "access": "pending|resolved|notfound|denied|failed, or empty" }
@@ -1694,6 +1696,14 @@ remotelinks: <json>
     the remotedocevent message in the parent -> child section lists. A
     subscription the server refused stays listed as 'failed', so the view
     asks for the source again only on purpose.
+
+    'idle' means the remote document was unloaded because nobody used it
+    for its idle timeout, which ended the view's link to it. The
+    subscription stays listed and holds no connection, and the server does
+    not dial the link again on its own. A new remotedocsubscribe dials the
+    link again and asks for the preview index again, and a
+    remotedocunsubscribe drops the subscription, so the source is
+    'available' again.
 
     'error' is the kind the server or the remote document gave a 'failed'
     or 'missing' subscription, and it is empty for every other state and
@@ -2658,6 +2668,10 @@ remotedocevent tag=<t> source=<encoded persistent link> event=<event> [part=<p>]
     * 'missing': the source could not be read from storage (a missing file
       among the reasons); <kind> names the reason and the links to it are broken
     * 'unsubscribed': the link was dropped on request
+    * 'idle': the remote document was unloaded because nobody used it for its
+      idle timeout. The link ended and is not dialed again on its own, and
+      the subscription stays listed in the 'idle' state. A new subscription
+      dials the link again and asks for the preview index again
     * 'error': the subscription failed; <kind> names the reason, among them
       'notfound' for a persistent link no remote link is bound to and
       'notoken' for a source the view holds no token for

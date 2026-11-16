@@ -45,6 +45,9 @@ struct RemoteDocumentRequest
     std::vector<std::string> docKeyChain;
     /// Base URL to dial: scheme://authority plus the service root, no trailing slash.
     std::string serverUrl;
+    /// The storage last-modified time of the remote document that the consumer document has on
+    /// record. Empty when it has none.
+    std::string lastModifiedTime;
     /// The consumer document's broker, target of the event messages.
     std::weak_ptr<DocumentBroker> consumer;
 };
@@ -132,8 +135,11 @@ public:
         std::vector<std::string> docKeyChain;
     };
 
+    /// The lastModifiedTime is the storage last-modified time of the source that the consumer
+    /// has on record, or empty when it has none.
     RemoteDocument(std::string docKey, std::string wopiSrc, std::string accessToken,
-                   std::string serverUrl, RemoteDocumentBroker& broker);
+                   std::string serverUrl, std::string lastModifiedTime,
+                   RemoteDocumentBroker& broker);
 
     const std::string& getDocKey() const { return _docKey; }
     const std::string& getWopiSrc() const { return _wopiSrc; }
@@ -174,8 +180,9 @@ public:
     /// Flushes coalesced invalidations and performs a due reconnect.
     void checkTimers(std::chrono::steady_clock::time_point now);
 
-    /// Whether the remote document could not be loaded, or the reconnect failed
-    bool hasFailed() const { return _failed; }
+    /// Whether the connection is over: the remote document could not be loaded, the reconnect
+    /// failed, or the remote document was unloaded for idleness.
+    bool isDone() const { return _failed || _idleUnloaded; }
 
     // Notifications from the headless session, on the broker poll thread.
     void onLive();
@@ -187,6 +194,9 @@ public:
     /// The remote node refused the load because the document was unloading at that moment.
     /// The session is dialed again shortly, when the document is gone and loads afresh.
     void onDocumentUnloading();
+    /// The remote node unloaded the document because no client used it for its idle timeout.
+    /// The connection ends with an idle event to the consumers, and is not dialed again.
+    void onIdleUnload();
     void onSessionClosed();
 
     void dumpState(std::ostream& os) const;
@@ -232,12 +242,17 @@ private:
     /// The last modified state seen, to forward only changes.
     bool _modified;
 
-    /// The storage last-modified time last seen for the source. Empty until the
-    /// first report, which is the time the source already had when this
-    /// connection opened.
+    /// The storage last-modified time last seen for the source. It starts as the time the
+    /// consumer has on record, so a source saved since then is reported as saved on the first
+    /// report. When the consumer has no time on record it is empty until the first report,
+    /// which is then the time the source already had when this connection opened.
     std::string _lastModifiedTime;
 
     bool _everConnected;
+
+    /// True once the remote document was unloaded because nobody used it for its idle timeout:
+    /// no session and no reconnect due.
+    bool _idleUnloaded;
 
     /// True once this connection is given up on: no session and no reconnect due.
     bool _failed;
@@ -333,8 +348,9 @@ private:
                      const std::string& localDocKey, const std::string& tag,
                      const std::string& command);
 
-    /// Drops the connections that are done or failed
-    void dropFailedRemoteDocuments();
+    /// Drops the connections that are over: the remote document could not be loaded, the
+    /// reconnect failed, or the remote document was unloaded for idleness.
+    void dropDoneRemoteDocuments();
 
     /// Returns true when a subscription of the given consumer to the given
     /// target would close a loop through the links already in the registry.

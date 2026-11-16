@@ -90,7 +90,8 @@ interface SlideLinkRefresh extends SlideLinkRefreshRequest {
 	// Whether the source was asked for the slides the links record the
 	// identifiers of, rather than for its whole deck.
 	byIdentifier: boolean;
-	// Whether a subscription this run opened has been recorded by the server.
+	// Whether the server has recorded the subscription this run reads the
+	// source over: it reported the subscription, or the source was connected.
 	subscribed?: boolean;
 	// The slide links whose source slides the source was asked to write out,
 	// by identifier, when it was asked for slides and not for its whole deck.
@@ -414,7 +415,9 @@ class SlideLinks {
 	}
 
 	// Whether a source in the given state can be read: the storage named it,
-	// this view holds a token for it, and reading it has not failed.
+	// this view holds a token for it, and reading it has not failed. A source
+	// the server closed after a time without use is idle, and a subscription
+	// to it loads it again, so it can be read.
 	private static isReadable(state: string): boolean {
 		return (
 			state !== '' &&
@@ -903,10 +906,15 @@ class SlideLinks {
 
 	// Why a source in the given state cannot be read, said to the user.
 	private unreadableMessage(source: string, state: string): string {
-		const message =
-			state === 'noaccess' ?
-				_('You do not have access to {0}, so its slides cannot be updated.')
-			:	_('{0} could not be read.');
+		let message = _('{0} could not be read.');
+		if (state === 'idle')
+			message = _(
+				'{0} was closed after a time without use. Run the update again to load it.',
+			);
+		else if (state === 'noaccess')
+			message = _(
+				'You do not have access to {0}, so its slides cannot be updated.',
+			);
 		return message.replace('{0}', () => this.getSourceName(source));
 	}
 
@@ -938,9 +946,9 @@ class SlideLinks {
 		else SlideImportSession.subscribeRemoteLink(next.source);
 	}
 
-	// A source that cannot be read leaves the run it was asked for. The user
-	// is told why the source could not be read, and the next source in the
-	// queue goes.
+	// A source that cannot be read, or that was closed while the run read it,
+	// leaves the run it was asked for. The user is told why, and the next
+	// source in the queue goes.
 	private abandonUnreadableSource(
 		refresh: SlideLinkRefresh,
 		state: string,
@@ -1068,10 +1076,11 @@ class SlideLinks {
 	}
 
 	// A source this run is waiting on has come up, so it is asked for its
-	// pages. A source that became unreadable, or whose subscription was
-	// refused, ends the run instead, so that the run leaves the queue and the
-	// sources behind it are still refreshed. A source that went down after
-	// it was asked is asked again once it comes back up.
+	// pages. A source that became unreadable, whose subscription was refused,
+	// or that was closed after a time without use, ends the run instead, so
+	// that the run leaves the queue and the sources behind it are still
+	// refreshed. A source that went down after it was asked is asked again
+	// once it comes back up.
 	private onRemoteLinks(): void {
 		this.readSourceSlides();
 		app.events.fire('slidelink:changed', {});
@@ -1090,18 +1099,22 @@ class SlideLinks {
 			remoteLink.state === 'disconnected'
 		) {
 			this.running.step = 'waiting';
+			this.running.subscribed = true;
 			return;
 		}
 
 		if (remoteLink && remoteLink.state === 'subscribed')
 			this.running.subscribed = true;
 
-		// A subscription this run opened was refused so went back to the
-		// "available" state.
+		// The subscription the run reads over has ended: it was refused and went
+		// back to "available", or the server closed the source after a time
+		// without use and reports it "idle". An idle report that arrives before
+		// the subscription this run opened is recorded is older than that
+		// subscription, so the run waits on.
 		const dead =
 			this.running.step !== 'waiting' ||
 			(remoteLink !== null &&
-				remoteLink.state === 'available' &&
+				(remoteLink.state === 'available' || remoteLink.state === 'idle') &&
 				this.running.subscribed === true);
 
 		if (remoteLink && !dead && SlideLinks.isReadable(remoteLink.state)) return;

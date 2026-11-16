@@ -65,6 +65,10 @@ class UnitRemoteDocument : public WopiTestServer
     bool _sawAvailableState = false;
     bool _sawConnectedState = false;
 
+    /// The last-modified time the storage registered for the remote document, which is the
+    /// time the storage reports for it.
+    std::string _sourceModifiedTime;
+
     std::string remoteWopiSrc() const
     {
         return getWopiHostURI() + "/wopi/files/2";
@@ -97,6 +101,7 @@ public:
             // The subscriber document is up; the storage registers the remote link for the
             // user, and the view then asks for the remote document.
             TRANSITION_STATE(_phase, Phase::WaitConnected);
+            _sourceModifiedTime = Util::getIso8601FracformatTime(getFileLastModifiedTime());
             registerRemoteLink(
                 socketPoll(), getWopiHostURI() + "/wopi/files/1", "anything", remoteWopiSrc(),
                 "remotetoken",
@@ -105,7 +110,7 @@ public:
                     LOK_ASSERT_EQUAL(static_cast<unsigned>(http::StatusCode::OK), status);
                     WSD_CMD("remotedocsubscribe source=" + encodedSourceLink());
                 },
-                "2026-09-01T12:00:00.000000Z", SourceLink);
+                _sourceModifiedTime, SourceLink);
         }
 
         // The remote document loading through the headless session also
@@ -122,8 +127,8 @@ public:
             LOK_ASSERT_MESSAGE("The remote links JSON must not carry access tokens",
                                message.find("remotetoken") == std::string_view::npos);
             LOK_ASSERT_MESSAGE("The remote links JSON must carry the last modified time",
-                               message.find("\"lastModifiedTime\":\"2026-09-01T12:00:00.000000Z\"") !=
-                                   std::string_view::npos);
+                               message.find("\"lastModifiedTime\":\"" + _sourceModifiedTime +
+                                            '"') != std::string_view::npos);
             LOK_ASSERT_MESSAGE("The remote links JSON must carry the persistent link",
                                message.find("\"persistentLink\":\"" + std::string(SourceLink) +
                                             '"') != std::string_view::npos);
@@ -518,6 +523,288 @@ public:
     }
 };
 
+/// A document (file 1) subscribes to a remote document (file 2). Once the link is connected and
+/// the remote document finished loading, the remote document is unloaded for idleness. The link
+/// ends: the view is told so, the source is listed as idle, and the remote stays unloaded while
+/// the view asks for nothing. The source is then saved to storage while it is idle. Subscribing
+/// again loads the remote document, asks for the preview index again and reports the save made
+/// while the source was idle.
+class UnitRemoteDocumentIdleUnload : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitConnected, WaitIdleUnload, WaitNoReload,
+               WaitResubscribed, Done)
+    _phase;
+
+    /// The docKey of the remote document, as the server names it.
+    std::string _remoteDocKey;
+
+    /// When the remote document was unloaded for idleness.
+    std::atomic<std::chrono::steady_clock::time_point> _unloadTime;
+
+    /// The preview index requests the server answered, and how many there were when the first
+    /// link connected.
+    std::atomic<int> _indexRequests = 0;
+    int _indexRequestsOnFirstLink = 0;
+
+    /// Whether the view was told the link ended for idleness, and saw the source listed as idle.
+    std::atomic<bool> _sawIdleEvent = false;
+    std::atomic<bool> _sawIdleState = false;
+
+    /// Whether the first link connected, and whether the remote document it reads finished
+    /// loading. A new remote document broker starts out not loaded. The remote document is
+    /// unloaded for idleness once both are true, and only once.
+    std::atomic<bool> _linkConnected = false;
+    std::atomic<bool> _remoteLoaded = false;
+    std::atomic<bool> _idleUnloadRequested = false;
+
+    /// Whether the remote document was loaded again after its idle unload.
+    std::atomic<bool> _reloaded = false;
+
+    /// The time the storage gave the source when it was saved while idle, and whether the new
+    /// subscription connected and reported that save.
+    std::string _idleSaveTime;
+    std::atomic<bool> _resubscribedConnected = false;
+    std::atomic<bool> _sawIdleSave = false;
+
+    /// Passes once the new subscription connected and reported the save made while idle.
+    void finishWhenResubscribed()
+    {
+        if (_phase != Phase::WaitResubscribed || !_resubscribedConnected || !_sawIdleSave)
+            return;
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The link ended with the idle unload of the remote document, and a new "
+                 "subscription read the document afresh and reported the save made while idle");
+    }
+
+    std::string remoteWopiSrc() const { return getWopiHostURI() + "/wopi/files/2"; }
+
+    std::string encodedRemoteWopiSrc() const { return Uri::encode(remoteWopiSrc()); }
+
+    /// Unloads the remote document for idleness when the first link is connected and the remote
+    /// document finished loading. Either can come last, and the one that does unloads it.
+    void unloadRemoteWhenReady()
+    {
+        if (!_linkConnected || !_remoteLoaded || _idleUnloadRequested.exchange(true))
+            return;
+
+        TRANSITION_STATE(_phase, Phase::WaitIdleUnload);
+        TST_LOG("Unloading the remote document [" << _remoteDocKey << "] for idleness");
+        COOLWSD::closeDocument(_remoteDocKey, "idle");
+    }
+
+public:
+    UnitRemoteDocumentIdleUnload()
+        : WopiTestServer("UnitRemoteDocumentIdleUnload")
+        , _phase(Phase::Load)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+        config.setBool("remote_links.enable", true);
+    }
+
+    bool handleHttpRequest(const Poco::Net::HTTPRequest& request, std::istream& message,
+                           const std::shared_ptr<StreamSocket>& socket) override
+    {
+        if (Poco::URI(request.getURI()).getPath() == "/cool/preview")
+            ++_indexRequests;
+
+        return WopiTestServer::handleHttpRequest(request, message, socket);
+    }
+
+    void onDocBrokerCreate(const std::string& docKey) override
+    {
+        TST_LOG("onDocBrokerCreate: [" << docKey << ']');
+
+        if (!docKey.ends_with("2"))
+            return;
+
+        _remoteDocKey = docKey;
+        _remoteLoaded = false;
+        if (_phase == Phase::WaitNoReload)
+            failTest("The remote document was loaded again while no view asked for it");
+        else if (_phase == Phase::WaitResubscribed)
+            _reloaded = true;
+    }
+
+    void onDocBrokerDestroy(const std::string& docKey) override
+    {
+        TST_LOG("onDocBrokerDestroy: [" << docKey << ']');
+
+        if (_phase == Phase::WaitIdleUnload && docKey == _remoteDocKey)
+        {
+            _unloadTime = std::chrono::steady_clock::now();
+            TRANSITION_STATE(_phase, Phase::WaitNoReload);
+        }
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("onDocumentLoaded: [" << message << ']');
+
+        if (_phase == Phase::WaitLoadStatus)
+        {
+            // The storage registers the remote link for the user, and the view then asks
+            // for the remote document.
+            TRANSITION_STATE(_phase, Phase::WaitConnected);
+            registerRemoteLink(socketPoll(), getWopiHostURI() + "/wopi/files/1", "anything",
+                               remoteWopiSrc(), "remotetoken",
+                               [this](unsigned status)
+                               {
+                                   LOK_ASSERT_EQUAL(static_cast<unsigned>(http::StatusCode::OK),
+                                                    status);
+                                   WSD_CMD("remotedocsubscribe source=" + encodedRemoteWopiSrc());
+                               },
+                               Util::getIso8601FracformatTime(getFileLastModifiedTime()));
+        }
+
+        return true;
+    }
+
+    void onDocBrokerViewLoaded(const std::string& docKey,
+                               const std::shared_ptr<ClientSession>& /*session*/) override
+    {
+        TST_LOG("onDocBrokerViewLoaded: [" << docKey << ']');
+
+        // The broker of the remote document loads one view: the one that answers the preview
+        // index, or the one of the link. A view loading means that broker finished loading the
+        // document, and each new broker starts out not loaded.
+        if (_phase == Phase::WaitConnected && docKey.ends_with("2"))
+        {
+            _remoteLoaded = true;
+            unloadRemoteWhenReady();
+        }
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (message.starts_with("remotelinks:") && _sawIdleEvent &&
+            message.find("\"state\":\"idle\"") != std::string_view::npos)
+        {
+            TST_LOG("Got: [" << message << ']');
+            _sawIdleState = true;
+        }
+
+        return false;
+    }
+
+    void onDocBrokerRemoteDocumentEvent(const std::string& /*docKey*/,
+                                        const std::string& message) override
+    {
+        TST_LOG("Got: [" << message << ']');
+
+        // The idle event is the last event of the link until the view subscribes again.
+        if (_sawIdleEvent && (_phase == Phase::WaitIdleUnload || _phase == Phase::WaitNoReload))
+        {
+            failTest("The view was told about the link after it ended for idleness: " + message);
+            return;
+        }
+
+        if (message.find("event=connected") != std::string::npos)
+        {
+            if (_phase == Phase::WaitConnected)
+            {
+                LOK_ASSERT_MESSAGE("The remote document's docKey is known",
+                                   !_remoteDocKey.empty());
+                _indexRequestsOnFirstLink = _indexRequests;
+
+                // The idle unload happens to a remote document that finished loading, which
+                // may come after the link connected.
+                _linkConnected = true;
+                unloadRemoteWhenReady();
+            }
+            else if (_phase == Phase::WaitResubscribed)
+            {
+                LOK_ASSERT_MESSAGE("The remote document was loaded again", _reloaded);
+                LOK_ASSERT_MESSAGE("The new subscription fetched the preview index anew",
+                                   _indexRequests > _indexRequestsOnFirstLink);
+                _resubscribedConnected = true;
+                finishWhenResubscribed();
+            }
+            else
+            {
+                failTest("The link connected again while no view asked for the remote "
+                         "document");
+            }
+        }
+        else if (message.find("event=idle") != std::string::npos)
+        {
+            if (_phase != Phase::WaitIdleUnload && _phase != Phase::WaitNoReload)
+                failTest("The link ended for idleness without an idle unload");
+            _sawIdleEvent = true;
+        }
+        else if (message.find("event=saved") != std::string::npos)
+        {
+            // The source is saved only while it is idle, so the new subscription reports that
+            // save and no other.
+            if (_phase != Phase::WaitResubscribed)
+            {
+                failTest("A save was reported before the source was saved: " +
+                         std::string(message));
+                return;
+            }
+
+            LOK_ASSERT_MESSAGE("The save reports the time the storage gave the source",
+                               message.find("time=" + Uri::encode(_idleSaveTime)) !=
+                                   std::string::npos);
+            _sawIdleSave = true;
+            finishWhenResubscribed();
+        }
+        else if (message.find("event=disconnected") != std::string::npos ||
+                 message.find("event=failed") != std::string::npos ||
+                 message.find("event=missing") != std::string::npos ||
+                 message.find("event=error") != std::string::npos)
+        {
+            failTest("The view was told the link is down: " + std::string(message));
+        }
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                initWebsocket("/wopi/files/1?access_token=anything");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitNoReload:
+            {
+                // A link that dialed again on its own would do it within the first reconnect
+                // delay, so twice that delay without a load shows it waits for the view.
+                if (std::chrono::steady_clock::now() - _unloadTime.load() <
+                    2 * RemoteDocumentBroker::ReconnectBaseDelay)
+                    break;
+
+                LOK_ASSERT_MESSAGE("The view was told the link ended for idleness",
+                                   _sawIdleEvent);
+                LOK_ASSERT_MESSAGE("The view saw the source listed as idle", _sawIdleState);
+                TRANSITION_STATE(_phase, Phase::WaitResubscribed);
+
+                // Another client saves the source to storage while no link to it is open, which
+                // gives the source a new last-modified time.
+                setFileContent(getFileContent());
+                _idleSaveTime = Util::getIso8601FracformatTime(getFileLastModifiedTime());
+
+                // The view subscribes to the idle source again.
+                WSD_CMD("remotedocsubscribe source=" + encodedRemoteWopiSrc());
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+};
+
 /// Verifies the failure answers: subscribing a document to itself is refused
 /// as a connection cycle, and subscribing to a source no remote link is bound
 /// to is refused.
@@ -652,6 +939,10 @@ class UnitLinkPost : public WopiTestServer
 {
     STATE_ENUM(Phase, Load, WaitToken, Posting, WaitConnected, Done) _phase;
 
+    /// The last-modified time the storage reports for the remote document, which the POST
+    /// registers.
+    const std::string _sourceModifiedTime;
+
     /// The one-time token the view was handed for the POST.
     std::string _oneTimeToken;
     bool _documentLoaded = false;
@@ -679,7 +970,7 @@ class UnitLinkPost : public WopiTestServer
                             "\",\"Link\":{\"WOPISrc\":\"" + remoteWopiSrc() +
                             "\",\"AccessToken\":\"" + accessToken + "\""
                             ",\"PersistentLink\":\"" + remoteWopiSrc() + "\""
-                            ",\"LastModifiedTime\":\"2026-09-01T12:00:00.000000Z\"}}",
+                            ",\"LastModifiedTime\":\"" + _sourceModifiedTime + "\"}}",
                         "application/json");
 
         auto session = http::Session::create(helpers::getTestServerURI());
@@ -732,6 +1023,7 @@ public:
     UnitLinkPost()
         : WopiTestServer("UnitLinkPost")
         , _phase(Phase::Load)
+        , _sourceModifiedTime(Util::getIso8601FracformatTime(getFileLastModifiedTime()))
     {
     }
 
@@ -777,7 +1069,7 @@ public:
             TST_LOG("Got: [" << message << ']');
             LOK_ASSERT_MESSAGE(
                 "The POST-registered last modified time must reach the remote links JSON",
-                message.find("\"lastModifiedTime\":\"2026-09-01T12:00:00.000000Z\"") !=
+                message.find("\"lastModifiedTime\":\"" + _sourceModifiedTime + '"') !=
                     std::string_view::npos);
             return false;
         }
@@ -826,6 +1118,10 @@ class UnitLinkPostAccessToken : public WopiTestServer
 {
     STATE_ENUM(Phase, Load, WaitLoaded, Posting, WaitConnected, Done) _phase;
 
+    /// The last-modified time the storage reports for the remote document, which the POST
+    /// registers.
+    const std::string _sourceModifiedTime;
+
     std::thread _postThread;
 
     std::string documentWopiSrc() const
@@ -849,7 +1145,7 @@ class UnitLinkPostAccessToken : public WopiTestServer
         request.setBody("{" + authorizationFields + "\"Link\":{\"WOPISrc\":\"" + wopiSrc +
                             "\",\"AccessToken\":\"remotetoken\"" +
                             ",\"PersistentLink\":\"" + wopiSrc + "\"" +
-                            ",\"LastModifiedTime\":\"2026-09-01T12:00:00.000000Z\"}}",
+                            ",\"LastModifiedTime\":\"" + _sourceModifiedTime + "\"}}",
                         "application/json");
 
         auto session = http::Session::create(helpers::getTestServerURI());
@@ -867,6 +1163,7 @@ public:
     UnitLinkPostAccessToken()
         : WopiTestServer("UnitLinkPostAccessToken")
         , _phase(Phase::Load)
+        , _sourceModifiedTime(Util::getIso8601FracformatTime(getFileLastModifiedTime()))
     {
     }
 
@@ -2388,7 +2685,7 @@ public:
                     LOK_ASSERT_EQUAL(static_cast<unsigned>(http::StatusCode::OK), status);
                     WSD_CMD("remotedocsubscribe source=" + encodedRemoteWopiSrc());
                 },
-                "2026-09-01T12:00:00.000000Z");
+                Util::getIso8601FracformatTime(getFileLastModifiedTime()));
         }
 
         return true;
@@ -2428,6 +2725,15 @@ public:
         }
         else if (message.find("event=saved") != std::string::npos)
         {
+            // The storage registered the time the source has, so only the editor's save is
+            // reported.
+            if (_phase != Phase::WaitSaved)
+            {
+                failTest("A save was reported before the source was saved: " +
+                         std::string(message));
+                return;
+            }
+
             _sawSavedEvent = true;
             finishWhenPropagated();
         }
@@ -2998,8 +3304,12 @@ protected:
     std::mutex _brokerMutex;
     std::weak_ptr<DocumentBroker> _docBroker;
 
+    /// The last-modified time the storage reports for the documents, which its answers name.
+    const std::string _sourceModifiedTime;
+
     explicit LinkAccessTestServer(const std::string& name)
         : WopiTestServer(name)
+        , _sourceModifiedTime(Util::getIso8601FracformatTime(getFileLastModifiedTime()))
     {
     }
 
@@ -3015,7 +3325,7 @@ protected:
     {
         return "\"WOPISrc\":\"" + wopiSrc + "\",\"AccessToken\":\"" + accessToken +
                "\",\"BaseFileName\":\"Quarter.odp\","
-               "\"LastModifiedTime\":\"2026-09-01T12:00:00.000000Z\",\"PersistentLink\":\"" +
+               "\"LastModifiedTime\":\"" + _sourceModifiedTime + "\",\"PersistentLink\":\"" +
                persistentLink + '"';
     }
 
@@ -3913,7 +4223,7 @@ public:
                 LOK_ASSERT_MESSAGE("A view without a token must not be given the name",
                                    message.find("Quarter.odp") == std::string_view::npos);
                 LOK_ASSERT_MESSAGE("A view without a token must not be given the time",
-                                   message.find("2026-09-01T12:00:00.000000Z") ==
+                                   message.find(_sourceModifiedTime) ==
                                        std::string_view::npos);
                 LOK_ASSERT_MESSAGE("A view without a token knows the source by its link",
                                    message.find("\"name\":\"" + std::string(SourceName) +
@@ -4692,8 +5002,9 @@ UnitBase** unit_create_wsd_multi(void)
     return new UnitBase* []
     {
         new UnitRemoteDocument(), new UnitRemoteDocumentViewClose(), new UnitRemoteDocumentUnload(),
-            new UnitRemoteDocumentCycle(), new UnitLinkPost(), new UnitLinkPostAccessToken(),
-            new UnitLinkPostBatch(), new UnitLinkDelete(), new UnitLinkKeptSource(),
+            new UnitRemoteDocumentIdleUnload(), new UnitRemoteDocumentCycle(), new UnitLinkPost(),
+            new UnitLinkPostAccessToken(), new UnitLinkPostBatch(), new UnitLinkDelete(),
+            new UnitLinkKeptSource(),
             new UnitRemoteDocumentMutual(), new UnitRemoteDocumentCommand(),
             new UnitRemoteDocumentMissing(), new UnitRemoteDocumentRetry(),
             new UnitRemoteDocumentIsolation(), new UnitLinkReadOnlyView(),
