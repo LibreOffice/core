@@ -529,6 +529,9 @@ public:
     const std::string& getDocKey() const { return _docKey; }
     // id of wopi shared config
     const std::string& getConfigId() const { return _configId; }
+    // The child root, under which the presets of the configurations are, or empty in the apps
+    // (which have no presets):
+    static std::string getPresetsChildRoot();
     const std::string& getFilename() const { return _filename; };
     TileCache& tileCache() { return *_tileCache; }
     bool hasTileCache() const { return _tileCache != nullptr; }

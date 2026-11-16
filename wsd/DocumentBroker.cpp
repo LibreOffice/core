@@ -5265,6 +5265,14 @@ void DocumentBroker::onViewLoaded(const std::shared_ptr<ClientSession>& session)
     }
 }
 
+std::string DocumentBroker::getPresetsChildRoot() {
+#if !MOBILEAPP
+    return COOLWSD::ChildRoot;
+#else
+    return "";
+#endif
+}
+
 std::shared_ptr<ClientSession> DocumentBroker::getFirstAuthorizedSession() const
 {
     ASSERT_CORRECT_THREAD();

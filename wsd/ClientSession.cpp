@@ -4695,13 +4695,9 @@ bool ClientSession::runExtensionCall(
         error = "malformed callextension";
     } else {
 #if !MOBILEAPP || defined(QTAPP) || defined(MACOSAPP) || defined(_WIN32)
-#if !MOBILEAPP
-        std::string const childRoot = COOLWSD::ChildRoot;
-#else
-        std::string const childRoot;
-#endif
         script = Extensions::makeCallScript(
-            childRoot, docBroker->getConfigId(), tokens[2], tokens[3], tokens[4], error);
+            DocumentBroker::getPresetsChildRoot(), docBroker->getConfigId(), tokens[2], tokens[3],
+            tokens[4], error);
 #else
         error = "no extensions in this app";
 #endif
