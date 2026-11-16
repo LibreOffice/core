@@ -525,8 +525,9 @@ std::optional<Extensions::CallScript> Extensions::makeCallScript(
             }
             // Each file runs on its own (so the lines and columns of its frames are its own) and
             // adds its functions to the remote object, and the script's value is the function that
-            // passes the call's arguments on to the function of the remote object under the call's
-            // name:
+            // takes the call's name and the array of its arguments, and passes the arguments on to
+            // the function of the remote object under that name (so the text is the same for all
+            // calls of the extension, and the kit can keep it to call the extension again):
             std::string text = "const remote = {};\n";
             for (auto const & file: files) {
                 auto const path = entryWithin(*dir, file, false);
@@ -539,11 +540,13 @@ std::optional<Extensions::CallScript> Extensions::makeCallScript(
             }
             return CallScript{
                 "<remote-call>", 1,
-                text + "(function (name) { return function (...args) {"
+                text + "(function (name, args) {"
+                " if (!Array.isArray(args)) {"
+                " throw new TypeError('the arguments of a remote call must be an array'); }"
                 " if (!Object.prototype.hasOwnProperty.call(remote, name)"
                 " || typeof remote[name] !== 'function') {"
                 " throw new TypeError(name + ' is not a remote function of the extension'); }"
-                " return remote[name].apply(null, args); }; })(" + jsonQuote(name) + ')'};
+                " return remote[name].apply(null, args); })"};
         }
         if (kind == "gas") {
             // A manifest.json makes the directory a native extension, also when it has an

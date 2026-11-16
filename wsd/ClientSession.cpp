@@ -4720,6 +4720,10 @@ bool ClientSession::runExtensionCall(
     if (arguments.empty()) {
         arguments = "[]";
     }
+    // The script of a remote call takes the call's name and the array of its arguments:
+    if (tokens.equals(3, "remote")) {
+        arguments = Extensions::makeRemoteCallArguments(tokens[4], arguments);
+    }
     return forwardToChild(
         Extensions::makeExecuteScriptMessage(*script, callId, arguments), docBroker);
 }

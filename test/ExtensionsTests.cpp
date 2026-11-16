@@ -44,6 +44,7 @@ public:
     CPPUNIT_TEST_SUITE(ExtensionsTests);
 
     CPPUNIT_TEST(testRemote);
+    CPPUNIT_TEST(testRemoteCallArguments);
     CPPUNIT_TEST(testGas);
     CPPUNIT_TEST(testGasSidecar);
     CPPUNIT_TEST(testServableFile);
@@ -59,7 +60,8 @@ public:
         constexpr std::string_view testname = __func__;
 
         // A remote call runs the extension's remote files in their order, each under its own name,
-        // and then calls the function that they added to the remote object:
+        // and then calls the function that they added to the remote object under the name that the
+        // call passes together with the array of its arguments:
         std::string error;
         auto const script = Extensions::makeCallScript(
             childRoot, configId, "com.example.remote", "remote", "add", error);
@@ -74,15 +76,14 @@ public:
                 "$internal.evalWithSource(\"remote.add = function add(a, b) {\\n")
             != std::string::npos);
         LOK_ASSERT(
-            script->text.find(", \"com.example.remote/remote.js\", 1);\n(function (name) {")
+            script->text.find(", \"com.example.remote/remote.js\", 1);\n(function (name, args) {")
             != std::string::npos);
-        LOK_ASSERT(script->text.ends_with("})(\"add\")"));
 
-        // Any name can be looked up in the remote object:
+        // The script is the same for every name:
         auto const other = Extensions::makeCallScript(
             childRoot, configId, "com.example.remote", "remote", "foo-bar", error);
         LOK_ASSERT(other);
-        LOK_ASSERT(other->text.ends_with("})(\"foo-bar\")"));
+        LOK_ASSERT_EQUAL(script->text, other->text);
 
         // An extension that is neither a preset nor built-in is not installed:
         error.clear();
@@ -95,6 +96,20 @@ public:
         LOK_ASSERT(!Extensions::makeCallScript(
             childRoot, configId, "com.example.gas/../com.example.remote", "remote", "add", error));
         LOK_ASSERT(!error.empty());
+    }
+
+    void testRemoteCallArguments() {
+        constexpr std::string_view testname = __func__;
+
+        // The script of a remote call gets the call's name as a JSON string, and the array of its
+        // arguments:
+        LOK_ASSERT_EQUAL(
+            std::string("[\"add\",[1,2]]"), Extensions::makeRemoteCallArguments("add", "[1,2]"));
+
+        // Quotes, backslashes and control characters in the name are escaped:
+        LOK_ASSERT_EQUAL(
+            std::string("[\"a\\\"b\\\\c\\u001Bd\",[]]"),
+            Extensions::makeRemoteCallArguments("a\"b\\c\x1b" "d", "[]"));
     }
 
     void testGas() {

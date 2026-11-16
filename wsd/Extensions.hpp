@@ -20,6 +20,8 @@
 
 #include <config.h>
 
+#include <common/JsonUtil.hpp>
+
 namespace Extensions {
 
 std::vector<std::pair<std::string, std::string>> enumerateGasScripts(Poco::Path const & dir);
@@ -38,7 +40,8 @@ struct CallScript {
     std::string text;
 };
 
-// The script, which evaluates to the function that takes the call's arguments, for a call of the
+// The script, which evaluates to the function that takes the call's arguments (or, for "remote",
+// the call's name and the array of its arguments), for a call of the
 // given kind ("remote", "gas", "listen" or "unlisten") and name to the extension with
 // the given ID (found first among the presets of configuration configId under childRoot, either
 // empty for none, then among the built-in extensions), or an empty optional with the reason in
@@ -52,6 +55,12 @@ inline std::string makeExecuteScriptMessage(
 {
     return "executescript " + callId + ' ' + std::to_string(script.line) + ' '
         + std::to_string(arguments.size()) + ' ' + script.source + '\n' + arguments + script.text;
+}
+
+// The arguments for the script of a remote call (see makeCallScript), from the call's name and the
+// JSON text of the array of its arguments:
+inline std::string makeRemoteCallArguments(std::string_view name, std::string const & arguments) {
+    return "[\"" + JsonUtil::escapeJSONValue(name) + "\"," + arguments + ']';
 }
 
 // Assemble an Apps Script <id>/_cool-gas.json sidecar body from the extension directory contents:
