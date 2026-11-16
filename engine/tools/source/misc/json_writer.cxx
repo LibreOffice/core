@@ -166,56 +166,70 @@ static bool writeEscapedSequence(sal_uInt32 ch, char*& pos)
     }
 }
 
-void JsonWriter::writeEscapedOUString(std::u16string_view rPropVal)
+static void writeEscapedString(std::u16string_view rPropVal, char *& pos)
 {
-    *mPos = '"';
-    ++mPos;
+    *pos = '"';
+    ++pos;
 
     // Convert from UTF-16 to UTF-8 and perform escaping
     std::size_t i = 0;
     while (i < rPropVal.size())
     {
         sal_uInt32 ch = o3tl::iterateCodePoints(rPropVal, &i);
-        if (writeEscapedSequence(ch, mPos))
+        if (writeEscapedSequence(ch, pos))
             continue;
         if (ch <= 0x7F)
         {
-            *mPos = static_cast<char>(ch);
-            ++mPos;
+            *pos = static_cast<char>(ch);
+            ++pos;
         }
         else if (ch <= 0x7FF)
         {
-            *mPos = 0xC0 | (ch >> 6); /* 110xxxxx */
-            ++mPos;
-            *mPos = 0x80 | (ch & 0x3F); /* 10xxxxxx */
-            ++mPos;
+            *pos = 0xC0 | (ch >> 6); /* 110xxxxx */
+            ++pos;
+            *pos = 0x80 | (ch & 0x3F); /* 10xxxxxx */
+            ++pos;
         }
         else if (ch <= 0xFFFF)
         {
-            *mPos = 0xE0 | (ch >> 12); /* 1110xxxx */
-            ++mPos;
-            *mPos = 0x80 | ((ch >> 6) & 0x3F); /* 10xxxxxx */
-            ++mPos;
-            *mPos = 0x80 | (ch & 0x3F); /* 10xxxxxx */
-            ++mPos;
+            *pos = 0xE0 | (ch >> 12); /* 1110xxxx */
+            ++pos;
+            *pos = 0x80 | ((ch >> 6) & 0x3F); /* 10xxxxxx */
+            ++pos;
+            *pos = 0x80 | (ch & 0x3F); /* 10xxxxxx */
+            ++pos;
         }
         else
         {
-            *mPos = 0xF0 | (ch >> 18); /* 11110xxx */
-            ++mPos;
-            *mPos = 0x80 | ((ch >> 12) & 0x3F); /* 10xxxxxx */
-            ++mPos;
-            *mPos = 0x80 | ((ch >> 6) & 0x3F); /* 10xxxxxx */
-            ++mPos;
-            *mPos = 0x80 | (ch & 0x3F); /* 10xxxxxx */
-            ++mPos;
+            *pos = 0xF0 | (ch >> 18); /* 11110xxx */
+            ++pos;
+            *pos = 0x80 | ((ch >> 12) & 0x3F); /* 10xxxxxx */
+            ++pos;
+            *pos = 0x80 | ((ch >> 6) & 0x3F); /* 10xxxxxx */
+            ++pos;
+            *pos = 0x80 | (ch & 0x3F); /* 10xxxxxx */
+            ++pos;
         }
     }
 
-    *mPos = '"';
-    ++mPos;
+    *pos = '"';
+    ++pos;
+}
+
+void JsonWriter::writeEscapedOUString(std::u16string_view rPropVal)
+{
+    writeEscapedString(rPropVal, mPos);
 
     validate();
+}
+
+OString JsonWriter::quote(std::u16string_view value) {
+    auto const string = rtl_string_alloc(value.size() * 6 + 2);
+    char * pos = string->buffer;
+    writeEscapedString(value, pos);
+    *pos = '\0';
+    string->length = pos - string->buffer;
+    return OString(string, SAL_NO_ACQUIRE);
 }
 
 void JsonWriter::put(std::u16string_view pPropName, std::u16string_view rPropVal)

@@ -31,6 +31,7 @@ public:
     void testUtf8NameEscaped();
     void testEmptyDocument();
     void testBase64();
+    void testQuote();
 
     CPPUNIT_TEST_SUITE(JsonWriterTest);
     CPPUNIT_TEST(test1);
@@ -42,6 +43,7 @@ public:
     CPPUNIT_TEST(testUtf8NameEscaped);
     CPPUNIT_TEST(testEmptyDocument);
     CPPUNIT_TEST(testBase64);
+    CPPUNIT_TEST(testQuote);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -194,6 +196,12 @@ void JsonWriterTest::testBase64()
     CPPUNIT_ASSERT_EQUAL("{ \"png\": \"data:image/png;base64,+/8AYQ==\", \"three\": \"+/8A\", "
                          "\"two\": \"+/8=\", \"none\": \"\", \"after\": \"x\"}"_ostr,
                          aJson.finishAndGetAsOString());
+}
+
+void JsonWriterTest::testQuote() {
+    CPPUNIT_ASSERT_EQUAL(
+        "\"a \\\"b\\\"\\/\\\\\\n\xc3\xa9\xf0\x9f\x98\x80\\u2028\""_ostr,
+        tools::JsonWriter::quote(u"a \"b\"/\\\n\u00e9\U0001F600\u2028"));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(JsonWriterTest);

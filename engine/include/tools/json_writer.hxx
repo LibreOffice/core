@@ -107,6 +107,10 @@ public:
      * After this no more document modifications may be written. */
     std::string finishAndGetAsStdString();
 
+    // The JSON string for value, escaped the same way as the strings in a document (e.g., to build
+    // JSON text that is not an object):
+    static OString quote(std::u16string_view value);
+
 private:
     void endNode(char closing);
     void addCommaBeforeField();
