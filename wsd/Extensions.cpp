@@ -320,15 +320,11 @@ Poco::JSON::Object::Ptr readJsonObject(Poco::Path const & dir, std::string_view 
     }
 }
 
-// The directory of the extension with the given ID, in the presets of the configuration configId
-// (whose directory has the URI-encoded configId as its name), else among the built-in extensions
-// that the built-in index.json lists (which only debug builds have):
-std::optional<Poco::Path> findExtension(
-    std::string const & childRoot, std::string const & configId, std::string const & id)
+// The directory of the presets of the configuration configId (which has the URI-encoded configId as
+// its name), if there can be one:
+std::optional<Poco::Path> presetsDirectory(
+    std::string const & childRoot, std::string const & configId)
 {
-    if (!isPlainName(id)) {
-        return {};
-    }
     auto const configDirectory = Uri::encode(configId);
     if (!childRoot.empty() && !configDirectory.empty() && configDirectory != "."
         && configDirectory != ".." && configDirectory.find_first_of("/\\") == std::string::npos)
@@ -338,27 +334,54 @@ std::optional<Poco::Path> findExtension(
         presets.pushDirectory("sharedpresets");
         presets.pushDirectory(configDirectory);
         presets.pushDirectory("extensions");
-        if (auto dir = entryWithin(presets, id, true)) {
-            return dir;
-        }
+        return presets;
     }
+    return {};
+}
+
 #if ENABLE_DEBUG
+
+// The IDs that the built-in index.json lists:
+std::vector<std::string> builtinIds() {
     assert(!builtinDirectory.empty());
     Poco::Path const builtin = Poco::Path::forDirectory(builtinDirectory);
     auto const index = entryWithin(builtin, "index.json", false);
     if (!index) {
         return {};
     }
+    std::vector<std::string> found;
     try {
         auto const ids
             = Poco::JSON::Parser().parse(readFile(*index)).extract<Poco::JSON::Array::Ptr>();
         for (std::size_t i = 0; i != ids->size(); ++i) {
-            if (JsonUtil::getElement<std::string>(ids, i) == id) {
-                return entryWithin(builtin, id, true);
-            }
+            found.push_back(JsonUtil::getElement<std::string>(ids, i));
         }
     } catch (Poco::Exception const & e) {
         LOG_WRN("Extensions: cannot read [" << index->toString() << "]: " << e.displayText());
+    }
+    return found;
+}
+
+#endif
+
+// The directory of the extension with the given ID, in the presets of the configuration configId,
+// else among the built-in extensions
+// that the built-in index.json lists (which only debug builds have):
+std::optional<Poco::Path> findExtension(
+    std::string const & childRoot, std::string const & configId, std::string const & id)
+{
+    if (!isPlainName(id)) {
+        return {};
+    }
+    if (auto const presets = presetsDirectory(childRoot, configId)) {
+        if (auto dir = entryWithin(*presets, id, true)) {
+            return dir;
+        }
+    }
+#if ENABLE_DEBUG
+    auto const ids = builtinIds();
+    if (std::find(ids.begin(), ids.end(), id) != ids.end()) {
+        return entryWithin(Poco::Path::forDirectory(builtinDirectory), id, true);
     }
 #endif
     return {};
