@@ -308,8 +308,9 @@ int main()
     // dbaccess/util/sdbt.component
     line("com_sun_star_comp_dbaccess_ConnectionTools_get_implementation");
 #endif
-    // desktop/kitclipboard.component
+    // desktop/sofficeapp.component
     line("desktop_KitClipboard_get_implementation");
+    line("desktop_ExtensionProofreader_get_implementation");
     // desktop/source/offacc/offacc.component
     line("desktop_Acceptor_get_implementation");
     // desktop/source/splash/spl.component

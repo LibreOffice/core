@@ -335,6 +335,7 @@
 
 #include "kitinteractionhandler.hxx"
 #include "kitclipboard.hxx"
+#include "kitproofreader.hxx"
 #include "kitremotechecker.hxx"
 #include "kittranslation.hxx"
 #include "kitcommand.hxx"
@@ -11601,16 +11602,22 @@ COKitScriptResult COKitImpl::executeScript(
         };
     }
     try {
+        auto const scriptWithNul = std::string_view(script.c_str(), script.size() + 1);
         auto [value, legacy, registrations] = jsuno::execute(
             prelude,
-            std::string_view(script.c_str(), script.size() + 1), source, line,
+            scriptWithNul, source, line,
             std::string_view(arguments.c_str(), arguments.size() + 1),
             [consoleCallback, consoleCallbackData](std::string_view level, std::string_view message)
             { consoleCallback(consoleCallbackData, level, message); },
             std::move(hook), {}, 0);
         aScriptResult.bUsedLegacyUnoApi = legacy;
         for (auto const & registration: registrations) {
-            SAL_WARN("desktop.lib", "unknown registration kind " << registration.kind);
+            if (registration.kind == "proofreader") {
+                desktop::proofreader::registerProofreader(
+                    registration.extensionId, registration.options, scriptWithNul, source, line);
+            } else {
+                SAL_WARN("desktop.lib", "unknown registration kind " << registration.kind);
+            }
         }
         if (!value.empty()) {
             aScriptResult.oResult = std::move(value);

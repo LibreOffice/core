@@ -82,7 +82,7 @@ struct Result {
 // where `callId` is present iff the proxy's invoke is going to wait for a value back via
 // deliverProxyResult (i.e. the listener method has a non-void return type).  The hook returns false
 // when it can no longer pass calls on; a void call then does nothing, and a non-void call throws a
-// DisposedException.
+// DisposedException (the same as for a stub created while `proxyCallHook` was empty).
 //
 // `timeLimit`, if non-zero, is the time after which the script is stopped with an InternalError
 // "interrupted", and `memoryLimit`, if non-zero, is the number of bytes that the script may

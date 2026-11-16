@@ -235,6 +235,20 @@ public:
         }
     }
 
+    void testProxyWithoutHook() {
+        // A proxy call that needs an answer fails at once when no session can answer it:
+        CPPUNIT_ASSERT_EQUAL(
+            std::string("true"),
+            testexec(
+                "(function () {"
+                " const proxy = $internal.createProxy("
+                "uno.idl.com.sun.star.lang.XServiceName, 'unanswered');"
+                " $internal.takeProxy('unanswered');"
+                " try { proxy.getServiceName(); } catch (e) {"
+                " return e.message.endsWith(' not made, as no session can answer it'); } })"_ostr)
+                .json);
+    }
+
     CPPUNIT_TEST_SUITE(Execute);
     CPPUNIT_TEST(testReturnValue);
     CPPUNIT_TEST(testThrows);
@@ -242,6 +256,7 @@ public:
     CPPUNIT_TEST(testLegacyUnoApiUse);
     CPPUNIT_TEST(testRegistrations);
     CPPUNIT_TEST(testLimits);
+    CPPUNIT_TEST(testProxyWithoutHook);
     CPPUNIT_TEST_SUITE_END();
 };
 

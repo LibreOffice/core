@@ -120,8 +120,9 @@ core_constructor_list = [
     ("com_sun_star_comp_dba_ODatabaseDocument", "#if HAVE_FEATURE_DBCONNECTIVITY"),
     ("com_sun_star_comp_dba_ODatabaseSource", "#if HAVE_FEATURE_DBCONNECTIVITY"),
     ("com_sun_star_comp_dba_ORowSet_get_implementation", "#if HAVE_FEATURE_DBCONNECTIVITY"),
-# desktop/kitclipboard.component
+# desktop/sofficeapp.component
     "desktop_KitClipboard_get_implementation",
+    "desktop_ExtensionProofreader_get_implementation",
 # drawinglayer/drawinglayer.component
     "drawinglayer_XPrimitive2DRenderer",
 # embeddedobj/util/embobj.component

@@ -23,4 +23,8 @@
     constructor="desktop_KitClipboard_get_implementation">
     <service name="com.sun.star.datatransfer.clipboard.KitClipboard"/>
   </implementation>
+  <implementation name="cpo.desktop.ExtensionProofreader"
+    constructor="desktop_ExtensionProofreader_get_implementation">
+    <service name="com.sun.star.linguistic2.Proofreader"/>
+  </implementation>
 </component>

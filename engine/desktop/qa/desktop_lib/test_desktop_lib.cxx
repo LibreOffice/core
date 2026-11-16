@@ -50,10 +50,14 @@
 #include <com/sun/star/lang/Locale.hpp>
 #include <com/sun/star/linguistic2/DictionaryList.hpp>
 #include <com/sun/star/linguistic2/DictionaryType.hpp>
+#include <com/sun/star/linguistic2/LinguServiceManager.hpp>
+#include <com/sun/star/linguistic2/ProofreadingResult.hpp>
+#include <com/sun/star/linguistic2/XProofreader.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
 #include <editeng/unolingu.hxx>
+#include <i18nlangtag/languagetag.hxx>
 #include <linguistic/misc.hxx>
 #include <com/sun/star/util/XCloseable.hpp>
 #include <com/sun/star/frame/XDispatchProviderInterception.hpp>
@@ -95,8 +99,10 @@
 #include <unotools/syslocaleoptions.hxx>
 #include <comphelper/string.hxx>
 #include <comphelper/scopeguard.hxx>
+#include <comphelper/sequence.hxx>
 #include <osl/process.h>
 #include <comphelper/configuration.hxx>
+#include <comphelper/configurationhelper.hxx>
 #include <officecfg/Office/Linguistic.hxx>
 #include <editeng/acorrcfg.hxx>
 #include <editeng/svxacorr.hxx>
@@ -218,6 +224,35 @@ public:
         comphelper::COKit::setActive(false);
     }
 
+#if HAVE_FEATURE_QUICKJS
+    // Take the extension proofreader out of the grammar checkers of the given languages and of
+    // every configured locale (so that the proofreaders that a test registered check no paragraphs
+    // of later tests):
+    void removeExtensionProofreader(std::vector<OUString> names) {
+        auto const context = comphelper::getProcessComponentContext();
+        auto const manager = linguistic2::LinguServiceManager::create(context);
+        uno::Reference<container::XNameAccess> const configured(
+            comphelper::ConfigurationHelper::openConfig(
+                context, u"org.openoffice.Office.Linguistic/ServiceManager/GrammarCheckerList"_ustr,
+                comphelper::EConfigurationModes::ReadOnly),
+            uno::UNO_QUERY_THROW);
+        for (auto const & name: configured->getElementNames()) {
+            names.push_back(name);
+        }
+        for (auto const & name: names) {
+            auto const locale = LanguageTag::convertToLocale(name, false);
+            std::vector<OUString> services;
+            for (auto const & service: manager->getConfiguredServices(SN_GRAMMARCHECKER, locale)) {
+                if (service != "cpo.desktop.ExtensionProofreader") {
+                    services.push_back(service);
+                }
+            }
+            manager->setConfiguredServices(
+                SN_GRAMMARCHECKER, locale, comphelper::containerToSequence(services));
+        }
+    }
+#endif
+
     std::unique_ptr<COKitDocumentImpl>
     loadDocImpl(const char* pName, COKitDocumentType eType);
 
@@ -299,6 +334,9 @@ public:
 #if HAVE_FEATURE_QUICKJS
     void testScriptInLocalDocumentReadsTheAddress();
     void testScriptInRemoteDocumentSendsNoRequestToAnotherHost();
+    void testProofreaderChecksAllLocalDocuments();
+    void testProofreaderKeepsTheFallbackGrammarCheckers();
+    void testProofreaderInRemoteDocumentSendsNoRequestToAnotherHost();
 #endif
     void testUndoWriter();
     void testRowColumnHeaders();
@@ -493,6 +531,9 @@ public:
 #if HAVE_FEATURE_QUICKJS
     CPPUNIT_TEST(testScriptInLocalDocumentReadsTheAddress);
     CPPUNIT_TEST(testScriptInRemoteDocumentSendsNoRequestToAnotherHost);
+    CPPUNIT_TEST(testProofreaderChecksAllLocalDocuments);
+    CPPUNIT_TEST(testProofreaderKeepsTheFallbackGrammarCheckers);
+    CPPUNIT_TEST(testProofreaderInRemoteDocumentSendsNoRequestToAnotherHost);
 #endif
     CPPUNIT_TEST(testUndoWriter);
     CPPUNIT_TEST(testRowColumnHeaders);
@@ -2139,6 +2180,150 @@ void DesktopKitTest::testScriptInRemoteDocumentSendsNoRequestToAnotherHost() {
         "}\n",
         "test", 1, "[]", [](void *, std::string_view, std::string_view) {}, nullptr, nullptr,
         nullptr);
+    CPPUNIT_ASSERT(server.getRequests().empty());
+}
+
+void DesktopKitTest::testProofreaderChecksAllLocalDocuments() {
+    COKitImpl office;
+    comphelper::ScopeGuard const remove([this] { removeExtensionProofreader({u"en"_ustr}); });
+    loadDoc("blank_text.odt");
+    auto const document = mxComponent;
+    office.executeScript(
+        "(name, args) => {\n"
+        "    if (name === 'onStartup') {\n"
+        "        $internal.register(\n"
+        "            'proofreader', 'com.example.proofreader',\n"
+        "            { languages: ['en'], check: 'check' });\n"
+        "        return;\n"
+        "    }\n"
+        "    return [{ start: 0, length: 4, message: 'checked' }, { start: 5, length: 2 }];\n"
+        "}\n",
+        "test", 1, "[\"onStartup\",[]]", [](void *, std::string_view, std::string_view) {}, nullptr,
+        nullptr, nullptr);
+    auto const context = comphelper::getProcessComponentContext();
+    uno::Reference<linguistic2::XProofreader> const proofreader(
+        context->getServiceManager()->createInstanceWithContext(
+            u"cpo.desktop.ExtensionProofreader"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    // A language covers that language with any region:
+    CPPUNIT_ASSERT(proofreader->hasLocale(lang::Locale(u"en"_ustr, u"GB"_ustr, u""_ustr)));
+    CPPUNIT_ASSERT(!proofreader->hasLocale(lang::Locale(u"de"_ustr, u"DE"_ustr, u""_ustr)));
+    // The document's paragraphs get the findings that have a message or suggestions:
+    auto const result = proofreader->doProofreading(
+        u"1"_ustr, u"This is a test."_ustr, lang::Locale(u"en"_ustr, u"US"_ustr, u""_ustr), 0, 15,
+        { comphelper::makePropertyValue(u"Document"_ustr, document) });
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), result.aErrors.getLength());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), result.aErrors[0].nErrorStart);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), result.aErrors[0].nErrorLength);
+    CPPUNIT_ASSERT_EQUAL(u"checked"_ustr, result.aErrors[0].aShortComment);
+    // So do the paragraphs of another local document:
+    auto const other = loadFromDesktop(
+        createFileURL(u"comments.odt"), u"com.sun.star.text.TextDocument"_ustr);
+    comphelper::ScopeGuard const close([&other] {
+        uno::Reference<util::XCloseable>(other, uno::UNO_QUERY_THROW)->close(true);
+    });
+    auto const otherResult = proofreader->doProofreading(
+        u"2"_ustr, u"This is a test."_ustr, lang::Locale(u"en"_ustr, u"US"_ustr, u""_ustr), 0, 15,
+        { comphelper::makePropertyValue(u"Document"_ustr, other) });
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), otherResult.aErrors.getLength());
+    CPPUNIT_ASSERT_EQUAL(u"checked"_ustr, otherResult.aErrors[0].aShortComment);
+}
+
+void DesktopKitTest::testProofreaderKeepsTheFallbackGrammarCheckers() {
+    COKitImpl office;
+    comphelper::ScopeGuard const remove(
+        [this] { removeExtensionProofreader({u"fr"_ustr, u"fr-CA"_ustr}); });
+    auto const manager
+        = linguistic2::LinguServiceManager::create(comphelper::getProcessComponentContext());
+    auto const fallback = manager->getConfiguredServices(
+        u"com.sun.star.linguistic2.Proofreader"_ustr, lang::Locale(u"fr"_ustr, u""_ustr, u""_ustr));
+    CPPUNIT_ASSERT(fallback.hasElements());
+    CPPUNIT_ASSERT(!manager->getConfiguredServices(
+        u"com.sun.star.linguistic2.Proofreader"_ustr,
+        lang::Locale(u"fr"_ustr, u"CA"_ustr, u""_ustr)).hasElements());
+    office.executeScript(
+        "(name, args) => {\n"
+        "    $internal.register(\n"
+        "        'proofreader', 'com.example.language',\n"
+        "        { languages: ['fr'], check: 'check' });\n"
+        "}\n",
+        "test", 1, "[\"onStartup\",[]]", [](void *, std::string_view, std::string_view) {}, nullptr,
+        nullptr, nullptr);
+    office.executeScript(
+        "(name, args) => {\n"
+        "    $internal.register(\n"
+        "        'proofreader', 'com.example.fallback',\n"
+        "        { languages: ['fr-CA'], check: 'check' });\n"
+        "}\n",
+        "test", 1, "[\"onStartup\",[]]", [](void *, std::string_view, std::string_view) {}, nullptr,
+        nullptr, nullptr);
+    // A language without grammar checkers of its own gets the proofreader first, followed by the
+    // grammar checkers of the language that it falls back to (also when the proofreader is first
+    // there already):
+    auto const configured = manager->getConfiguredServices(
+        u"com.sun.star.linguistic2.Proofreader"_ustr,
+        lang::Locale(u"fr"_ustr, u"CA"_ustr, u""_ustr));
+    CPPUNIT_ASSERT_EQUAL(fallback.getLength() + 1, configured.getLength());
+    CPPUNIT_ASSERT_EQUAL(u"cpo.desktop.ExtensionProofreader"_ustr, configured[0]);
+    CPPUNIT_ASSERT_EQUAL(fallback[0], configured[1]);
+}
+
+void DesktopKitTest::testProofreaderInRemoteDocumentSendsNoRequestToAnotherHost() {
+    test::MockHttpServer server(2041, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{ 404, "Not Found", "text/plain", "" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    // The request goes through the HTTP content provider, which the test's UCB does not have on
+    // its own:
+    auto const context = comphelper::getProcessComponentContext();
+    uno::Reference<ucb::XContentProvider> const provider(
+        context->getServiceManager()->createInstanceWithContext(
+            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    ucb::UniversalContentBroker::create(context)->registerContentProvider(
+        provider, u"http"_ustr, true);
+    comphelper::ScopeGuard const restore([&context, &provider] {
+        ucb::UniversalContentBroker::create(context)->deregisterContentProvider(
+            provider, u"http"_ustr);
+    });
+    COKitImpl office;
+    comphelper::ScopeGuard const remove([this] { removeExtensionProofreader({u"en"_ustr}); });
+    // A local document registers the proofreader:
+    auto const local = loadFromDesktop(
+        createFileURL(u"comments.odt"), u"com.sun.star.text.TextDocument"_ustr);
+    comphelper::ScopeGuard const close([&local] {
+        uno::Reference<util::XCloseable>(local, uno::UNO_QUERY_THROW)->close(true);
+    });
+    office.executeScript(
+        "(name, args) => {\n"
+        "    if (name === 'onStartup') {\n"
+        "        $internal.register(\n"
+        "            'proofreader', 'com.example.proofreader',\n"
+        "            { languages: ['en'], check: 'check' });\n"
+        "        return;\n"
+        "    }\n"
+        "    try {\n"
+        "        uno.idl.com.sun.star.ucb.SimpleFileAccess.create(uno.componentContext).exists(\n"
+        "            'http://127.0.0.1:2041/remote.odt');\n"
+        "    } catch (e) {}\n"
+        "    return [{ start: 0, length: 4, message: 'checked' }];\n"
+        "}\n",
+        "test", 1, "[\"onStartup\",[]]", [](void *, std::string_view, std::string_view) {}, nullptr,
+        nullptr, nullptr);
+    m_pDocument = loadDocUrlImpl(
+        createFileURL(u"blank_text.odt"), COKitDocumentType::TEXT,
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
+    uno::Reference<linguistic2::XProofreader> const proofreader(
+        context->getServiceManager()->createInstanceWithContext(
+            u"cpo.desktop.ExtensionProofreader"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    auto const result = proofreader->doProofreading(
+        u"1"_ustr, u"This is a test."_ustr, lang::Locale(u"en"_ustr, u"US"_ustr, u""_ustr), 0, 15,
+        { comphelper::makePropertyValue(u"Document"_ustr, mxComponent) });
+    // The remote document gets checked too, but the check function cannot reach another host:
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), result.aErrors.getLength());
     CPPUNIT_ASSERT(server.getRequests().empty());
 }
 

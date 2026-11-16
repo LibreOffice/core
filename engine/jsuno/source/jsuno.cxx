@@ -3104,19 +3104,17 @@ public:
             }
             payload = w.finishAndGetAsOString();
         }
-        if (m_proxyCallHook)
-        {
-            if (!m_proxyCallHook(payload)) {
-                if (isVoid) {
-                    return {};
-                }
-                {
-                    std::lock_guard lock(g_pendingProxyResultsMutex);
-                    g_pendingProxyResults.erase(callId);
-                }
-                throw css::lang::DisposedException(
-                    "proxy call " + OUString::fromUtf8(callId) + " not made, as its session ended");
+        if (!m_proxyCallHook || !m_proxyCallHook(payload)) {
+            if (isVoid) {
+                return {};
             }
+            {
+                std::lock_guard lock(g_pendingProxyResultsMutex);
+                g_pendingProxyResults.erase(callId);
+            }
+            throw css::lang::DisposedException(
+                "proxy call " + OUString::fromUtf8(callId)
+                + " not made, as no session can answer it");
         }
 
         if (isVoid)
