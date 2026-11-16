@@ -1585,8 +1585,8 @@ bool LngSvcMgr::SaveCfgSvcs( std::u16string_view rServiceName )
 
             // build value to be written back to configuration
             cpo::uno::Any aCfgAny;
-            if ((pDsp == mxHyphDsp.get() || pDsp == mxGrammarDsp.get()) && aSvcImplNames.getLength() > 1)
-                aSvcImplNames.realloc(1);   // there should be only one entry for hyphenators or grammar checkers (because they are not chained)
+            if (pDsp == mxHyphDsp.get() && aSvcImplNames.getLength() > 1)
+                aSvcImplNames.realloc(1);   // there should be only one entry for hyphenators (because they are not chained)
             aCfgAny <<= aSvcImplNames;
             DBG_ASSERT( aCfgAny.hasValue(), "missing value for 'Any' type" );
 
