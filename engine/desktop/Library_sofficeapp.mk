@@ -117,7 +117,6 @@ $(eval $(call gb_Library_add_exception_objects,sofficeapp,\
 ))
 
 # COKit bits
-ifneq ($(filter $(OS),ANDROID iOS MACOSX WNT),)
 $(eval $(call gb_Library_add_exception_objects,sofficeapp,\
 	desktop/source/lib/CallbackFlushHandler \
 	desktop/source/lib/init \
@@ -129,20 +128,5 @@ $(eval $(call gb_Library_add_exception_objects,sofficeapp,\
 	desktop/source/lib/kitcommand \
 ))
 $(eval $(call gb_Library_set_componentfile,sofficeapp,desktop/kitclipboard,services))
-else
-ifneq ($(filter TRUE,$(USING_X11) $(DISABLE_GUI))($filter EMSCRIPTEN,$(OS)),)
-$(eval $(call gb_Library_add_exception_objects,sofficeapp,\
-	desktop/source/lib/CallbackFlushHandler \
-	desktop/source/lib/init \
-	desktop/source/lib/l10ntranslate \
-	desktop/source/lib/kitinteractionhandler \
-	desktop/source/lib/kitclipboard \
-	desktop/source/lib/kitremotechecker \
-	desktop/source/lib/kittranslation \
-	desktop/source/lib/kitcommand \
-))
-$(eval $(call gb_Library_set_componentfile,sofficeapp,desktop/kitclipboard,services))
-endif
-endif
 
 # vim: set ts=4 sw=4 et:
