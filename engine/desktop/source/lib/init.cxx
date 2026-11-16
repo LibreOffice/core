@@ -11601,7 +11601,7 @@ COKitScriptResult COKitImpl::executeScript(
         };
     }
     try {
-        auto [value, legacy] = jsuno::execute(
+        auto [value, legacy, registrations] = jsuno::execute(
             prelude,
             std::string_view(script.c_str(), script.size() + 1), source, line,
             std::string_view(arguments.c_str(), arguments.size() + 1),
@@ -11609,6 +11609,9 @@ COKitScriptResult COKitImpl::executeScript(
             { consoleCallback(consoleCallbackData, level, message); },
             std::move(hook));
         aScriptResult.bUsedLegacyUnoApi = legacy;
+        for (auto const & registration: registrations) {
+            SAL_WARN("desktop.lib", "unknown registration kind " << registration.kind);
+        }
         if (!value.empty()) {
             aScriptResult.oResult = std::move(value);
         }

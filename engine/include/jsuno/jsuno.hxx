@@ -38,9 +38,18 @@ struct LO_DLLPUBLIC_JSUNO Exception {
     std::vector<Frame> stack;
 };
 
+// What a script registered through $internal.register(kind, extensionId, options), with the options
+// as JSON text:
+struct Registration {
+    std::string kind;
+    std::string extensionId;
+    std::string options;
+};
+
 struct Result {
     std::string json;
     bool usedLegacyUnoApi;
+    std::vector<Registration> registrations;
 };
 
 // Run `prelude` and then `script` (for both of which the last element must be a terminating NUL) in

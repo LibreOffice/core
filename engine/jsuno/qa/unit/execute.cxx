@@ -11,6 +11,7 @@
 
 #include <sal/config.h>
 
+#include <cstddef>
 #include <string>
 
 #include <cppunit/TestFixture.h>
@@ -166,11 +167,37 @@ public:
                 .usedLegacyUnoApi);
     }
 
+    void testRegistrations() {
+        // The result lists what the script registered, in order, with the options as JSON text:
+        auto const result = testexec(
+            "(function () { $internal.register('one', 'com.example.a', { languages: ['en-US'] });"
+            " $internal.register('two', 'com.example.b', 42); })"_ostr);
+        CPPUNIT_ASSERT_EQUAL(std::size_t(2), result.registrations.size());
+        CPPUNIT_ASSERT_EQUAL(std::string("one"), result.registrations[0].kind);
+        CPPUNIT_ASSERT_EQUAL(std::string("com.example.a"), result.registrations[0].extensionId);
+        CPPUNIT_ASSERT_EQUAL(
+            std::string("{\"languages\":[\"en-US\"]}"), result.registrations[0].options);
+        CPPUNIT_ASSERT_EQUAL(std::string("two"), result.registrations[1].kind);
+        CPPUNIT_ASSERT_EQUAL(std::string("com.example.b"), result.registrations[1].extensionId);
+        CPPUNIT_ASSERT_EQUAL(std::string("42"), result.registrations[1].options);
+        // Options that have no JSON representation are an error:
+        try {
+            testexec(
+                "(function () { $internal.register('one', 'com.example.a', undefined); })"_ostr);
+            CPPUNIT_FAIL("expected jsuno::Exception");
+        } catch (jsuno::Exception const & e) {
+            CPPUNIT_ASSERT_EQUAL(std::string("TypeError"), e.name);
+            CPPUNIT_ASSERT_EQUAL(
+                std::string("$internal.register: the options must be a JSON value"), e.message);
+        }
+    }
+
     CPPUNIT_TEST_SUITE(Execute);
     CPPUNIT_TEST(testReturnValue);
     CPPUNIT_TEST(testThrows);
     CPPUNIT_TEST(testArguments);
     CPPUNIT_TEST(testLegacyUnoApiUse);
+    CPPUNIT_TEST(testRegistrations);
     CPPUNIT_TEST_SUITE_END();
 };
 

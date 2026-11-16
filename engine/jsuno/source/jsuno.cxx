@@ -307,6 +307,8 @@ struct RuntimeData
     // ends whatever the script leaves unbalanced together with the runtime:
     std::vector<comphelper::LegacyApiWarningSuppression> legacyApiWarningSuppressions;
 
+    std::vector<jsuno::Registration> registrations;
+
     AtomRef symbolIteratorAtom;
 
 #if defined DBG_UTIL
@@ -3255,6 +3257,39 @@ JSValue internalEvalWithSource(JSContext * ctx, JSValueConst, int argc, JSValueC
     });
 }
 
+JSValue internalRegister(JSContext * ctx, JSValueConst, int argc, JSValueConst * argv) {
+    return callFromJs(ctx, [ctx, argc, argv] {
+        if (argc != 3 || !JS_IsString(argv[0]) || !JS_IsString(argv[1])) {
+            JS_ThrowTypeError(ctx, "$internal.register: (kind, extensionId, options) required");
+            throw JsException();
+        }
+        UniqueCString8 const kind(ctx, JS_ToCString(ctx, argv[0]));
+        if (kind.get() == nullptr) {
+            throw JsException();
+        }
+        UniqueCString8 const extensionId(ctx, JS_ToCString(ctx, argv[1]));
+        if (extensionId.get() == nullptr) {
+            throw JsException();
+        }
+        ValueRef const json(ctx, JS_JSONStringify(ctx, argv[2], JS_UNDEFINED, JS_UNDEFINED));
+        if (JS_IsException(json)) {
+            throw JsException();
+        }
+        if (JS_IsUndefined(json)) {
+            JS_ThrowTypeError(ctx, "$internal.register: the options must be a JSON value");
+            throw JsException();
+        }
+        std::size_t length;
+        UniqueCString8 const options(ctx, JS_ToCStringLen(ctx, &length, json));
+        if (options.get() == nullptr) {
+            throw JsException();
+        }
+        getRuntimeData(ctx)->registrations.push_back(
+            { kind.get(), extensionId.get(), std::string(options.get(), length) });
+        return JS_UNDEFINED;
+    });
+}
+
 JSValue internalSuppressLegacyUnoApiStart(JSContext* ctx, JSValueConst, int, JSValueConst*)
 {
     return callFromJs(ctx, [ctx] {
@@ -3645,6 +3680,8 @@ jsuno::Result jsuno::execute(
         JS_SetPropertyStr(
             ctx, internalObj, "evalWithSource",
             JS_NewCFunction(ctx, internalEvalWithSource, "evalWithSource", 3));
+        JS_SetPropertyStr(
+            ctx, internalObj, "register", JS_NewCFunction(ctx, internalRegister, "register", 3));
         JS_SetPropertyStr(ctx, internalObj, "suppressLegacyUnoApiStart",
                           JS_NewCFunction(ctx, internalSuppressLegacyUnoApiStart,
                                           "suppressLegacyUnoApiStart", 0));
@@ -3697,13 +3734,14 @@ jsuno::Result jsuno::execute(
     JS_FreeContext(ctx);
     std::unique_ptr<RuntimeData> data(getRuntimeData(rt));
     bool const usedLegacyUnoApi = data->usedLegacyUnoApi;
+    auto registrations = std::move(data->registrations);
     data->clear();
     JS_FreeRuntime(rt);
     if (exc)
     {
         throw *exc;
     }
-    return {std::move(result), usedLegacyUnoApi};
+    return {std::move(result), usedLegacyUnoApi, std::move(registrations)};
 }
 
 void jsuno::deliverProxyResult(std::string_view callId, std::string_view jsonValue)
