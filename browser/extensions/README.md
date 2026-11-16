@@ -51,7 +51,8 @@ The `remote` files of an installed extension stay on the server, so the panel's 
 cannot load them. In the same way, the pages of an installed Apps Script add-on cannot
 load its `.gs` and `.js` files.
 
-The name of such a function must not contain whitespace. The panel calls one of them
+The name of such a function must not contain whitespace or lone surrogates.
+The panel calls one of them
 through `cool.remote`, which returns a promise of the function's return value:
 
 ```js
