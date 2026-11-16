@@ -27,6 +27,7 @@
 #include <unotools/charclass.hxx>
 #include <sal/log.hxx>
 #include <o3tl/string_view.hxx>
+#include <o3tl/enumarray.hxx>
 #include <osl/diagnose.h>
 
 #include <com/sun/star/container/XContentEnumerationAccess.hpp>
@@ -361,13 +362,21 @@ static sal_uInt16 lcl_GetCategory( std::u16string_view rName )
 constexpr OUStringLiteral CFGPATH_ADDINS = u"Office.CalcAddIns/AddInInfo";
 constexpr OUStringLiteral CFGSTR_ADDINFUNCTIONS = u"AddInFunctions";
 
-#define CFG_FUNCPROP_DISPLAYNAME    0
-#define CFG_FUNCPROP_DESCRIPTION    1
-#define CFG_FUNCPROP_CATEGORY       2
-#define CFG_FUNCPROP_COUNT          3
-constexpr OUString CFGSTR_DISPLAYNAME = u"DisplayName"_ustr;
-constexpr OUString CFGSTR_DESCRIPTION = u"Description"_ustr;
-constexpr OUString CFGSTR_CATEGORY = u"Category"_ustr;
+namespace {
+    enum class AddInFunctionProperty {
+        DisplayName,
+        Description,
+        Category,
+        LAST = Category
+    };
+}
+
+constexpr o3tl::enumarray<AddInFunctionProperty, OUString> FunctionPropertyNames =
+{
+    u"DisplayName"_ustr,
+    u"Description"_ustr,
+    u"Category"_ustr
+};
 // CategoryDisplayName is ignored for now
 
 constexpr OUStringLiteral CFGSTR_COMPATIBILITYNAME = u"CompatibilityName";
@@ -446,24 +455,24 @@ void ScUnoAddInCollection::ReadConfiguration()
                 OUString aFuncPropPath = aFunctionsPath + sSlash + pFuncNameArray[nFuncPos] + sSlash;
 
                 uno::Sequence<OUString> aFuncPropNames{
-                    (aFuncPropPath + CFGSTR_DISPLAYNAME), // CFG_FUNCPROP_DISPLAYNAME
-                    (aFuncPropPath + CFGSTR_DESCRIPTION), // CFG_FUNCPROP_DESCRIPTION
-                    (aFuncPropPath + CFGSTR_CATEGORY)};   // CFG_FUNCPROP_CATEGORY
+                    (aFuncPropPath + FunctionPropertyNames[AddInFunctionProperty::DisplayName]),
+                    (aFuncPropPath + FunctionPropertyNames[AddInFunctionProperty::Description]),
+                    (aFuncPropPath + FunctionPropertyNames[AddInFunctionProperty::Category])};
 
                 uno::Sequence<uno::Any> aFuncProperties = rAddInConfig.GetProperties( aFuncPropNames );
-                if ( aFuncProperties.getLength() == CFG_FUNCPROP_COUNT )
+                if ( aFuncProperties.getLength() == static_cast<sal_Int32>(AddInFunctionProperty::LAST) + 1 )
                 {
-                    aFuncProperties[CFG_FUNCPROP_DISPLAYNAME] >>= aLocalName;
-                    aFuncProperties[CFG_FUNCPROP_DESCRIPTION] >>= aDescription;
+                    aFuncProperties[static_cast<sal_Int32>(AddInFunctionProperty::DisplayName)] >>= aLocalName;
+                    aFuncProperties[static_cast<sal_Int32>(AddInFunctionProperty::Description)] >>= aDescription;
 
                     OUString aCategoryName;
-                    aFuncProperties[CFG_FUNCPROP_CATEGORY] >>= aCategoryName;
+                    aFuncProperties[static_cast<sal_Int32>(AddInFunctionProperty::Category)] >>= aCategoryName;
                     nCategory = lcl_GetCategory( aCategoryName );
                 }
 
                 // get English display name
 
-                OUString aDisplayNamePath(aFuncPropPath + CFGSTR_DISPLAYNAME);
+                OUString aDisplayNamePath(aFuncPropPath + FunctionPropertyNames[AddInFunctionProperty::DisplayName]);
                 uno::Sequence<OUString> aDisplayNamePropNames( &aDisplayNamePath, 1 );
 
                 uno::Sequence<uno::Any> aDisplayNameProperties = aAllLocalesConfig.GetProperties( aDisplayNamePropNames );
@@ -548,9 +557,9 @@ void ScUnoAddInCollection::ReadConfiguration()
                         OUString aOneArgPath = aArgumentsPath + sSlash + rArgName + sSlash;
 
                         pPropNameArray[nIndex++] = aOneArgPath
-                            + CFGSTR_DISPLAYNAME;
+                            + FunctionPropertyNames[AddInFunctionProperty::DisplayName];
                         pPropNameArray[nIndex++] = aOneArgPath
-                            + CFGSTR_DESCRIPTION;
+                            + FunctionPropertyNames[AddInFunctionProperty::Description];
                     }
 
                     uno::Sequence<uno::Any> aArgProperties = rAddInConfig.GetProperties( aArgPropNames );
