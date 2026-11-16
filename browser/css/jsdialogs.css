@@ -2689,10 +2689,21 @@ img.ui-combobox-value-preview {
 	font-family: var(--cool-font);
 }
 
+/* The chosen entry carries a ring in the accent color, which stays visible on a preview image
+   that fills the entry. The ring is drawn inside the entry, because a notebookbar gallery has no
+   padding and clips anything outside it. */
 .ui-iconview-entry.selected {
 	border: 1px solid var(--color-border-dark);
 	border-radius: var(--border-radius);
 	background-color: var(--color-background-dark);
+	outline: 2px solid var(--color-primary);
+	outline-offset: -2px;
+}
+
+/* The chosen entry keeps its ring when it has the keyboard focus, in place of the thinner focus
+   outline that every dialog widget gets. */
+.ui-iconview .ui-iconview-entry.selected:focus-visible {
+	outline: 2px solid var(--color-primary);
 }
 
 .ui-iconview-entry:hover {
@@ -4880,6 +4891,7 @@ kbd .kbd--plus {
 [id^='ColorPage'].jsdialog :is([id^='iconview_colors'], [id^='iconview_recent_colors']).ui-iconview .ui-iconview-entry:is(:hover, .selected),
 :is([id^='colorwindow_iv_colors'], [id^='colorwindow_iv_recentcolors']) .ui-iconview-entry:is(:hover, .selected) {
 	outline: 2px solid var(--color-primary);
+	outline-offset: 0;
 	border: 1px solid transparent;
 	background-color: transparent;
 	border-radius: 0;
