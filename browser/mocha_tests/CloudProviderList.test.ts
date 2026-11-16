@@ -363,3 +363,164 @@ describe('CloudProviderList refresh', function () {
 		}
 	});
 });
+
+describe('CloudProviderList provider file', function () {
+	const svgLogo = 'data:image/svg+xml;base64,PHN2Zy8+';
+	const darkLogo = 'data:image/png;base64,iVBORw0KGgo=';
+	const ourCloud = { kind: 'ourcloud', label: 'Our Cloud', logo: svgLogo };
+
+	function providerFileText(extra: object): string {
+		return JSON.stringify({ kind: 'cloudproviders', ...extra });
+	}
+
+	// The parsed file and the reasons given for refusing it.
+	function parseFile(text: string): {
+		file: CloudProviderList.ProviderFile | null;
+		reasons: string[];
+	} {
+		const reasons: string[] = [];
+		const file = CloudProviderList.parseProviderFile(text, (reason) =>
+			reasons.push(reason),
+		);
+		return { file: file, reasons: reasons };
+	}
+
+	function kindsOf(file: CloudProviderList.ProviderFile): string[] {
+		return file.providers.map((entry) => entry.kind);
+	}
+
+	it('reads a file that sets only the server logo', function () {
+		const { file } = parseFile(
+			providerFileText({ server: { logo: svgLogo, logoDark: darkLogo } }),
+		);
+		nodeassert.deepStrictEqual(file, {
+			server: { logo: svgLogo, logoDark: darkLogo },
+			providers: [],
+		});
+	});
+
+	it('reads a file that only adds providers', function () {
+		const { file } = parseFile(providerFileText({ providers: [ourCloud] }));
+		nodeassert.strictEqual(file.server, undefined);
+		nodeassert.deepStrictEqual(kindsOf(file), ['ourcloud']);
+	});
+
+	it('drops a server logo that is not inline image data', function () {
+		const { file } = parseFile(
+			providerFileText({
+				server: { logo: 'https://example.org/logo.png' },
+				providers: [ourCloud],
+			}),
+		);
+		nodeassert.strictEqual(file.server, undefined);
+		nodeassert.deepStrictEqual(kindsOf(file), ['ourcloud']);
+	});
+
+	it('drops a bad dark server logo and keeps the logo', function () {
+		const { file } = parseFile(
+			providerFileText({
+				server: { logo: svgLogo, logoDark: 'https://example.org/dark.png' },
+			}),
+		);
+		nodeassert.deepStrictEqual(file.server, { logo: svgLogo });
+	});
+
+	it('drops an invalid provider and Other', function () {
+		const { file } = parseFile(
+			providerFileText({
+				providers: [
+					ourCloud,
+					{ kind: 'Bad Kind', label: 'x', logo: svgLogo },
+					{ kind: 'other', label: 'x', logo: svgLogo },
+				],
+			}),
+		);
+		nodeassert.deepStrictEqual(kindsOf(file), ['ourcloud']);
+	});
+
+	function providersNamed(count: number): object[] {
+		const providers = [];
+		for (let index = 1; index <= count; index++)
+			providers.push({ kind: 'cloud' + index, label: 'x', logo: svgLogo });
+		return providers;
+	}
+
+	it('reads 20 providers without a reason', function () {
+		const { file, reasons } = parseFile(
+			providerFileText({ providers: providersNamed(20) }),
+		);
+		nodeassert.strictEqual(file.providers.length, 20);
+		nodeassert.deepStrictEqual(reasons, []);
+	});
+
+	it('reads the first 20 valid providers of a longer file and says why', function () {
+		const { file, reasons } = parseFile(
+			providerFileText({
+				providers: [{ kind: 'Bad Kind' }, ...providersNamed(21)],
+			}),
+		);
+		nodeassert.strictEqual(file.providers.length, 20);
+		nodeassert.strictEqual(kindsOf(file)[0], 'cloud1');
+		nodeassert.strictEqual(kindsOf(file)[19], 'cloud20');
+		nodeassert.deepStrictEqual(reasons, [
+			'a provider after the first 20 is over the limit',
+		]);
+	});
+
+	it('refuses a file with no server logo and no usable provider', function () {
+		for (const text of [
+			providerFileText({}),
+			providerFileText({ providers: 'x' }),
+			providerFileText({ providers: [{ kind: 'Bad Kind' }] }),
+		]) {
+			const { file, reasons } = parseFile(text);
+			nodeassert.strictEqual(file, null, text);
+			nodeassert.deepStrictEqual(reasons, [
+				'the file holds no server logo and no usable provider',
+			]);
+		}
+	});
+
+	it('reads an empty text as no file, without a reason', function () {
+		const { file, reasons } = parseFile('');
+		nodeassert.strictEqual(file, null);
+		nodeassert.deepStrictEqual(reasons, []);
+	});
+
+	it('refuses a text that is not JSON', function () {
+		const { file, reasons } = parseFile('{');
+		nodeassert.strictEqual(file, null);
+		nodeassert.deepStrictEqual(reasons, ['the file is not JSON']);
+	});
+
+	it('refuses a file of another kind', function () {
+		const { file, reasons } = parseFile('{"kind":"browsersetting"}');
+		nodeassert.strictEqual(file, null);
+		nodeassert.deepStrictEqual(reasons, [
+			'the file is not a cloud provider list',
+		]);
+	});
+
+	it('refuses a file over the size limit', function () {
+		const { file, reasons } = parseFile(
+			providerFileText({ server: { logo: svgLogo + 'A'.repeat(524288) } }),
+		);
+		nodeassert.strictEqual(file, null);
+		nodeassert.deepStrictEqual(reasons, ['the file is over 524288 bytes']);
+	});
+
+	it('ignores the fields mode, other and account', function () {
+		const { file } = parseFile(
+			providerFileText({
+				mode: 'replace',
+				other: { logo: svgLogo },
+				account: { logo: svgLogo },
+				providers: [ourCloud],
+			}),
+		);
+		nodeassert.strictEqual(file.server, undefined);
+		nodeassert.deepStrictEqual(kindsOf(file), ['ourcloud']);
+		for (const key of Object.keys(file))
+			nodeassert.ok(['server', 'providers'].indexOf(key) >= 0, key);
+	});
+});

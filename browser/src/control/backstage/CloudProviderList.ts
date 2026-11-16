@@ -88,19 +88,30 @@ namespace CloudProviderList {
 		value: unknown,
 		reject: (reason: string) => null = () => null,
 	): Data | null {
-		if (!isObject(value) || value.kind !== fileKind)
+		if (!hasCloudProvidersKind(value))
 			return reject('the file is not a cloud provider list');
-		if (!Array.isArray(value.providers))
-			return reject('the file is not a cloud provider list');
-
-		const providers: Provider[] = [];
-		value.providers.forEach((entry: unknown) => {
-			const provider = validateProvider(entry);
-			if (provider) providers.push(provider);
-		});
+		const providers = validProviders(value.providers);
+		if (!providers) return reject('the file is not a cloud provider list');
 		if (providers.length === 0)
 			return reject('the file holds no usable provider');
 		return { providers: providers };
+	}
+
+	function hasCloudProvidersKind(
+		value: unknown,
+	): value is Record<string, unknown> {
+		return isObject(value) && value.kind === fileKind;
+	}
+
+	// The valid providers of a list, or null when the value is not an array.
+	function validProviders(value: unknown): Provider[] | null {
+		if (!Array.isArray(value)) return null;
+		const providers: Provider[] = [];
+		value.forEach((entry: unknown) => {
+			const provider = validateProvider(entry);
+			if (provider) providers.push(provider);
+		});
+		return providers;
 	}
 
 	// The list a downloaded file holds, or null. onReject receives the reason for a null result.
@@ -108,6 +119,15 @@ namespace CloudProviderList {
 		text: string,
 		onReject?: (reason: string) => void,
 	): Data | null {
+		return parseJsonText(text, onReject, validate);
+	}
+
+	// Parses a text of at most maxRemoteLength characters as JSON and hands the value to read.
+	function parseJsonText<T>(
+		text: string,
+		onReject: ((reason: string) => void) | undefined,
+		read: (value: unknown, reject: (reason: string) => null) => T | null,
+	): T | null {
 		const reject = (reason: string): null => {
 			if (onReject) onReject(reason);
 			return null;
@@ -121,7 +141,62 @@ namespace CloudProviderList {
 		} catch (error) {
 			return reject('the file is not JSON');
 		}
-		return validate(parsed, reject);
+		return read(parsed, reject);
+	}
+
+	// The logo of the organisation that runs a server, as inline image data.
+	export interface ServerLogo {
+		logo: string;
+		logoDark?: string;
+	}
+
+	// A file in the shared settings of a cloud server. server is the logo of that server, and
+	// providers are the services it adds to the list.
+	export interface ProviderFile {
+		server?: ServerLogo;
+		providers: Provider[];
+	}
+
+	// The number of providers that one provider file adds at most.
+	const maxProvidersPerFile = 20;
+
+	// The provider file a text holds, or null. An empty text is no file and has no reason. onReject
+	// receives the reason for any other null result, and the reason when the file holds more
+	// providers than are read. Unknown fields are ignored.
+	export function parseProviderFile(
+		text: string,
+		onReject?: (reason: string) => void,
+	): ProviderFile | null {
+		if (!text) return null;
+		return parseJsonText(text, onReject, readProviderFile);
+	}
+
+	function readProviderFile(
+		value: unknown,
+		reject: (reason: string) => null,
+	): ProviderFile | null {
+		if (!hasCloudProvidersKind(value))
+			return reject('the file is not a cloud provider list');
+
+		const providers = validProviders(value.providers) || [];
+		if (providers.length > maxProvidersPerFile)
+			reject(
+				'a provider after the first ' +
+					maxProvidersPerFile +
+					' is over the limit',
+			);
+		const file: ProviderFile = {
+			providers: providers.slice(0, maxProvidersPerFile),
+		};
+		const server = value.server;
+		if (isObject(server) && isValidLogo(server.logo)) {
+			file.server = { logo: server.logo as string };
+			if (isValidLogo(server.logoDark))
+				file.server.logoDark = server.logoDark as string;
+		}
+		if (!file.server && file.providers.length === 0)
+			return reject('the file holds no server logo and no usable provider');
+		return file;
 	}
 
 	// The reply of a fetch call, as far as refresh reads it.

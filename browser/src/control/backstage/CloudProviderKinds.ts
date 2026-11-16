@@ -42,6 +42,9 @@ namespace BackstageCloudKinds {
 	// Any server that speaks the protocol, whichever product runs it.
 	const otherKind = 'other';
 
+	// The provider file of each account that has one, in the order of the accounts.
+	let providerFileByAccount = new Map<string, CloudProviderList.ProviderFile>();
+
 	export function isValidKind(kind: unknown): boolean {
 		return CloudProviderList.isValidKind(kind);
 	}
@@ -50,13 +53,60 @@ namespace BackstageCloudKinds {
 	// a list is taken at its word, even when nothing in that list is usable: the downloaded
 	// services appear only where no branding declared a list at all. Before the first download
 	// the built-in services are on offer. Other comes last, and exactly once: a branding that
-	// names it as well gets the translated entry, not two rows.
+	// names it as well gets the translated entry, not two rows. The services that provider files
+	// add follow the downloaded ones, and the first entry of a kind is the one that stays.
 	export function list(): CloudKindEntry[] {
 		const branded = brandedKinds();
-		const offered = branded !== undefined ? branded : downloadedKinds();
+		const offered =
+			branded !== undefined ? branded : (
+				appendUnlistedServerProviders(downloadedKinds())
+			);
 		return offered.concat([
 			{ kind: otherKind, label: _('Other'), isBrand: false },
 		]);
+	}
+
+	// Reads the provider files of the accounts. reply is a list of objects with the id of an
+	// account and the text of its file. accountIds are the accounts that exist, and the files are
+	// kept in their order.
+	export function replaceProviderFiles(
+		reply: unknown,
+		accountIds: string[],
+	): void {
+		const entries = Array.isArray(reply) ? reply : [];
+		providerFileByAccount = new Map();
+		accountIds.forEach((accountId) => {
+			const entry = entries.find(
+				(candidate) =>
+					candidate &&
+					candidate.account === accountId &&
+					typeof candidate.text === 'string',
+			);
+			if (!entry) return;
+			const file = CloudProviderList.parseProviderFile(entry.text, (reason) => {
+				window.app.console.warn(
+					'Cloud provider file of account ' +
+						accountId +
+						': ' +
+						reason +
+						', so it is ignored',
+				);
+			});
+			if (file) providerFileByAccount.set(accountId, file);
+		});
+	}
+
+	function appendUnlistedServerProviders(
+		listed: CloudKindEntry[],
+	): CloudKindEntry[] {
+		const offered = listed.slice();
+		providerFileByAccount.forEach((file) => {
+			file.providers.forEach((provider) => {
+				if (!offered.some((entry) => entry.kind === provider.kind))
+					offered.push(kindEntryOf(provider));
+			});
+		});
+		return offered;
 	}
 
 	// The service an account is drawn as. An account stored while another branding was in
@@ -96,8 +146,6 @@ namespace BackstageCloudKinds {
 		kind: CloudProviderKind,
 		className: string,
 	): HTMLElement {
-		const element = document.createElement('span');
-		element.setAttribute('aria-hidden', 'true');
 		const classes = [className, 'backstage-cloud-icon'];
 		const entry = find(kind);
 		if (entry && entry.isBrand)
@@ -105,12 +153,34 @@ namespace BackstageCloudKinds {
 				'backstage-cloud-icon-' + entry.kind,
 				'backstage-cloud-brand-icon',
 			);
-		if (entry && entry.logo) {
+		return iconElement(classes, entry);
+	}
+
+	// The icon of an account, with className added to its classes. An account whose provider file
+	// sets a logo shows that logo, without the classes of a branding. Any other account shows the
+	// icon of its kind.
+	export function accountIcon(
+		accountId: string,
+		kind: CloudProviderKind,
+		className: string,
+	): HTMLElement {
+		const file = providerFileByAccount.get(accountId);
+		if (!file || !file.server) return icon(kind, className);
+		return iconElement([className, 'backstage-cloud-icon'], file.server);
+	}
+
+	function iconElement(
+		classes: string[],
+		logos: { logo?: string; logoDark?: string } | undefined,
+	): HTMLElement {
+		const element = document.createElement('span');
+		element.setAttribute('aria-hidden', 'true');
+		if (logos && logos.logo) {
 			classes.push('has-logo');
-			element.appendChild(logoImage(entry.logo, ''));
-			if (entry.logoDark)
+			element.appendChild(logoImage(logos.logo, ''));
+			if (logos.logoDark)
 				element.appendChild(
-					logoImage(entry.logoDark, 'backstage-cloud-logo-dark'),
+					logoImage(logos.logoDark, 'backstage-cloud-logo-dark'),
 				);
 		}
 		element.className = classes.join(' ');
@@ -157,14 +227,17 @@ namespace BackstageCloudKinds {
 		const data =
 			downloadedList() ||
 			CloudProviderList.validate(CloudProviderList.builtInList);
-		if (!data) return [];
-		return data.providers.map((provider) => ({
+		return data ? data.providers.map(kindEntryOf) : [];
+	}
+
+	function kindEntryOf(provider: CloudProviderList.Provider): CloudKindEntry {
+		return {
 			kind: provider.kind,
 			label: provider.label,
 			isBrand: false,
 			logo: provider.logo,
 			logoDark: provider.logoDark,
-		}));
+		};
 	}
 
 	function find(kind: CloudProviderKind): CloudKindEntry | undefined {

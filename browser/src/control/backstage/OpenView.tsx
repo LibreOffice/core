@@ -121,7 +121,11 @@ namespace BackstageTemplates {
         aria-label={`${t.typeName} (${t.userName})`}
         onClick={t.onClick}
       >
-        {BackstageCloudKinds.icon(t.kind, 'backstage-open-tile-icon')}
+        {BackstageCloudKinds.accountIcon(
+          t.id,
+          t.kind,
+          'backstage-open-tile-icon',
+        )}
         <span class="backstage-open-tile-label">{t.typeName}</span>
         <span class="backstage-open-tile-sublabel">{t.userName}</span>
         <button

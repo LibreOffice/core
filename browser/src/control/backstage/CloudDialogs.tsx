@@ -232,13 +232,15 @@ namespace BackstageTemplates {
   }
 
   function providerPreviewRow(props: {
+    accountId: string;
     typeName: string;
     kind: CloudProviderKind;
     userName: string;
   }): HTMLElement {
     return (
       <div class="backstage-modal-provider-row" aria-hidden="true">
-        {BackstageCloudKinds.icon(
+        {BackstageCloudKinds.accountIcon(
+          props.accountId,
           props.kind,
           'backstage-modal-provider-row-icon',
         )}
@@ -336,6 +338,7 @@ namespace BackstageTemplates {
   // ---- Remove confirmation dialog ----
 
   export interface RemoveConfirmDialogProps {
+    accountId: string;
     typeName: string;
     kind: CloudProviderKind;
     userName: string;
@@ -356,6 +359,7 @@ namespace BackstageTemplates {
             {_("You'll be disconnected from this cloud account.")}
           </p>
           {providerPreviewRow({
+            accountId: props.accountId,
             typeName: props.typeName,
             kind: props.kind,
             userName: props.userName,

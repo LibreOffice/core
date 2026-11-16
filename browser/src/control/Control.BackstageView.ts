@@ -638,6 +638,7 @@ class BackstageView extends window.L.Class {
 	): void {
 		this.mountDialog((close) =>
 			BackstageTemplates.removeConfirmDialog({
+				accountId: provider.id,
 				typeName: BackstageCloudKinds.label(provider.kind),
 				kind: provider.kind,
 				userName: provider.name,
