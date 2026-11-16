@@ -437,6 +437,12 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testFullColumnRefs)
     CPPUNIT_ASSERT_EQUAL(1.0, pDoc->GetValue(ScAddress(10, 1, 0)));
 }
 
+CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testODFValidityErrorActionSetsLoadFlag)
+{
+    createScDoc("fods/validity-error-action.fods");
+    CPPUNIT_ASSERT(getScDocShell()->GetMacroCallsSeenWhileLoading());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
