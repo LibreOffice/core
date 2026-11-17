@@ -29,6 +29,21 @@ class VectorThumbnail {
   /// the font file, so one load serves every thumbnail that names it.
   private static readonly _fonts = new Map<string, Promise<boolean>>();
 
+  /// The thumbnail in the payload of a zstdvectorthumbnail: frame, which is zstd-compressed JSON.
+  /// Undefined when the payload does not decompress or is not JSON.
+  static decode(
+    compressed: Uint8Array,
+  ): cool.VectorThumbnailResponse | undefined {
+    try {
+      return JSON.parse(
+        new TextDecoder().decode((window as any).fzstd.decompress(compressed)),
+      );
+    } catch (error) {
+      window.app.console.warn('vectorthumbnail: the payload does not decode');
+      return undefined;
+    }
+  }
+
   /// The thumbnail drawn on a canvas of the given size in device pixels, once its images decoded
   /// and its fonts loaded. Undefined when the thumbnail holds no page.
   static async draw(

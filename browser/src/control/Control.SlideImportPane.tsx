@@ -81,6 +81,16 @@ interface SlideImportPaneSource {
   collapsedSections: Set<string>;
 }
 
+// A vector thumbnail that arrived for a slot and is not drawn yet.
+interface PendingVectorThumbnail {
+  source: SlideImportPaneSource;
+  slot: number;
+  // The part identifier of the slide in the slot when the thumbnail arrived.
+  partId: string;
+  // The payload of the frame: zstd-compressed JSON.
+  compressed: Uint8Array;
+}
+
 class SlideImportPane {
   private map: any;
   private session: SlideImportSession;
@@ -128,6 +138,10 @@ class SlideImportPane {
 
   // Set while a drag start switches the pane over to another source.
   private renderDeferred: boolean = false;
+
+  // The vector thumbnails that are not drawn yet, in the order they arrived.
+  private pendingVectorThumbnails: PendingVectorThumbnail[] = [];
+  private vectorThumbnailTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(map: any) {
     this.map = map;
@@ -841,21 +855,41 @@ class SlideImportPane {
     const slot = this.thumbnailSlotOf(source, textMsg);
     if (slot === undefined) return;
 
-    let thumbnail: cool.VectorThumbnailResponse;
-    try {
-      thumbnail = JSON.parse(
-        new TextDecoder().decode(
-          (window as any).fzstd.decompress(imgBytes.subarray(imgIndex)),
-        ),
-      );
-    } catch (error) {
-      window.app.console.warn('slide import: a thumbnail does not read');
-      return;
-    }
+    this.pendingVectorThumbnails.push({
+      source: source,
+      slot: slot,
+      partId: source.slideParts[slot],
+      compressed: imgBytes.subarray(imgIndex),
+    });
+    this.scheduleVectorThumbnailDraw();
+  }
 
-    // The source can list its slides anew while the thumbnail draws, and the slot then belongs to
-    // another slide.
-    const partId = source.slideParts[slot];
+  // The thumbnails of a source arrive in a burst, one per slide, each with its images and fonts.
+  // Each one is decoded in a task of its own, so the socket messages after it are handled first.
+  private scheduleVectorThumbnailDraw(): void {
+    if (this.vectorThumbnailTimer !== undefined) return;
+    this.vectorThumbnailTimer = app.timerRegistry.setTimeout(
+      'slideimportvectorthumbnail',
+      () => {
+        this.vectorThumbnailTimer = undefined;
+        const pending = this.pendingVectorThumbnails.shift();
+        if (this.pendingVectorThumbnails.length)
+          this.scheduleVectorThumbnailDraw();
+        if (pending) this.drawVectorThumbnail(pending);
+      },
+      0,
+    );
+  }
+
+  private drawVectorThumbnail(pending: PendingVectorThumbnail): void {
+    // The source can list its slides anew before the thumbnail is drawn, and the slot then
+    // belongs to another slide.
+    const { source, slot, partId } = pending;
+    if (source.slideParts[slot] !== partId) return;
+
+    const thumbnail = VectorThumbnail.decode(pending.compressed);
+    if (!thumbnail) return;
+
     const [width, height] = this.thumbnailPixelSize(source);
     VectorThumbnail.draw(thumbnail, width, height).then((canvas) => {
       if (!canvas || source.slideParts[slot] !== partId) return;
