@@ -1635,6 +1635,8 @@ void ComboBox::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     // report it when a dialog turned it off, rather than repeating "true" everywhere.
     if (!IsAutocompleteEnabled())
         rJsonWriter.put("entrycompletion", false);
+    if (m_isMatchCase)
+        rJsonWriter.put("entrycompletionmatchcase", true);
     if (IsRenderSelectedEntry())
         rJsonWriter.put("renderSelectedEntry", true);
     if (IsWholeWidthPreview())

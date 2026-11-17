@@ -419,8 +419,11 @@ JSDialog.combobox = function (parentContainer, data, builder) {
 		if (data.entrycompletion !== false && event.key.length === 1) {
 			const typed = this.value.substring(0, this.selectionStart);
 			const match = typed.length > 0 && entries.find(function (entry) {
-				return entry.text.length > typed.length &&
-					entry.text.toLowerCase().startsWith(typed.toLowerCase());
+				if (entry.text.length <= typed.length)
+					return false;
+				return data.entrycompletionmatchcase
+					? entry.text.startsWith(typed)
+					: entry.text.toLowerCase().startsWith(typed.toLowerCase());
 			});
 			if (match) {
 				this.value = match.text;

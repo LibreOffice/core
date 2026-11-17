@@ -547,6 +547,7 @@ interface ComboBoxWidget extends WidgetJSON {
 	entrycompletion?: boolean;
 	// opens the system picker for the value in place of the list of entries
 	pickWithSystemControl?: () => void;
+	entrycompletionmatchcase?: boolean;
 }
 
 interface TreeColumnJSON {

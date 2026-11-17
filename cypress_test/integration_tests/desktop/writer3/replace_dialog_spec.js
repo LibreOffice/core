@@ -172,4 +172,24 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Replace Dialog Tests', { t
             });
         }.bind(this));
     });
+
+    it('Typing a capital does not complete to a lowercase earlier search', function() {
+        helper.typeIntoDocument('{ctrl}h');
+        findHelper.waitForFindReplaceDialog(this.win);
+        cy.cGet('#searchterm-input-dialog').type('{selectall}{backspace}test').realPress('Enter');
+        helper.processToIdle(this.win);
+        findHelper.closeFindDialog();
+
+        // The reopened dialog offers the earlier search as a completion.
+        helper.typeIntoDocument('{ctrl}h');
+        findHelper.waitForFindReplaceDialog(this.win);
+        cy.cGet('#searchterm-input-dialog').type('{selectall}{backspace}T');
+        cy.cGet('#searchterm-input-dialog').should('have.prop', 'value', 'T');
+
+        cy.cGet('#searchterm-input-dialog').type('{selectall}{backspace}t');
+        cy.cGet('#searchterm-input-dialog')
+            .should('have.prop', 'value', 'test')
+            .should('have.prop', 'selectionStart', 1)
+            .should('have.prop', 'selectionEnd', 4);
+    });
 });
