@@ -182,7 +182,7 @@ OUString RootActionTriggerContainer::getName()
 
 void RootActionTriggerContainer::setName( const OUString& )
 {
-    throw RuntimeException();
+    throw RuntimeException(u"RootActionTriggerContainer::setName: changing the name is not supported"_ustr, getXWeak());
 }
 }
 
