@@ -48,8 +48,7 @@ describe(['tagdesktop'], 'Writer shapes and objects for the reader', { testIsola
 	it('a shape selected from the keyboard is announced by its name', function () {
 		// the shape is the first object after the caret on its line
 		cy.realPress(['Shift', 'F4']);
-		cy.cGet('#clipboard-area')
-			.should('have.attr', 'aria-description', 'Shape 1 Blue box selected. ');
+		cy.cGet('#a11y-jump-status').should('have.text', 'Shape 1 Blue box selected. ');
 		cy.realPress('Escape');
 		// typing is blocked while a selection is held, though not under Cypress
 		cy.cGet('#clipboard-area').should(function () {

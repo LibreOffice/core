@@ -352,8 +352,8 @@ describe(['tagdesktop'], 'Writer content controls for the reader', { testIsolati
 		});
 
 		cy.realPress(['Shift', 'F4']);
-		cy.cGet('#clipboard-area').should('have.attr', 'aria-description',
-			'Portrait, Placeholder, Image1 selected. ');
+		cy.cGet('#a11y-jump-status')
+			.should('have.text', 'Portrait, Placeholder, Image1 selected. ');
 		cy.realPress('Escape');
 	});
 

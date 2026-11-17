@@ -332,7 +332,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (!comment)
 			return;
 		// functions, as the text may hold "$&" and the like
-		this._announceJump(_('Comment by {0}: {1}').replace('{0}', () => comment.author)
+		this._announce(_('Comment by {0}: {1}').replace('{0}', () => comment.author)
 			.replace('{1}', () => comment.text));
 	},
 
@@ -361,10 +361,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		const details = this._getChangeDetails(change) || this._getChangeType(change);
 		const text = this.getPlainTextContent().slice(start, end);
 		// TRANSLATORS: {0} is the type, the author and the time of a tracked change, {1} its text
-		this._announceJump(_('{0}: {1}').replace('{0}', () => details).replace('{1}', () => text));
+		this._announce(_('{0}: {1}').replace('{0}', () => details).replace('{1}', () => text));
 	},
 
-	_announceJump: function(message) {
+	_announce: function(message) {
 		if (!this._commentStatus)
 			return;
 		const status = this._commentStatus;
@@ -1799,6 +1799,14 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._hasAnySelection = false;
 			this._setA11yContext(this._slideContext());
 			eventDescription = _('{0} deleted').replace('{0}', name);
+		}
+		if (!cell && !window.L.Browser.mac) { // macOS has a live region of its own
+			// Orca skips a description too similar to the previous description, and Firefox on
+			// Linux passes a description change on only when the description is read
+			this._setDescription('');
+			if (eventDescription)
+				this._announce(eventDescription);
+			return;
 		}
 		this._setDescription(eventDescription);
 		if (action !== 'create' && action !== 'add') {

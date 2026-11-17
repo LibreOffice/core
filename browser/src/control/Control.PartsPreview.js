@@ -1417,7 +1417,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			function (token) {
 				return values[token];
 			});
-		textInput._announceJump(message);
+		textInput._announce(message);
 	},
 
 	_updateSelectedSection: function () {

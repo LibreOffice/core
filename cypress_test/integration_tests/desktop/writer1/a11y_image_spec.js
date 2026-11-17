@@ -95,7 +95,7 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 			return helper.processToIdle(win);
 		});
 		cy.realPress(['Shift', 'F4']);
-		cy.cGet('#clipboard-area').should('have.attr', 'aria-description', NAME + ' selected. ');
+		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
 		cy.realPress('Escape');
 		// typing is blocked while a selection is held, though not under Cypress
 		cy.cGet('#clipboard-area').should(function () {
@@ -109,7 +109,23 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 			return helper.processToIdle(win);
 		});
 		cy.realPress(['Shift', 'F4']);
-		cy.cGet('#clipboard-area').should('have.attr', 'aria-description', NAME + ' selected. ');
+		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
+		cy.realPress('Escape');
+		cy.cGet('#clipboard-area').should(function () {
+			expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
+		});
+	});
+
+	it('the next image selected is announced in a status, not in a description', function () {
+		helper.typeIntoDocument('{ctrl}{home}');
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+		cy.realPress(['Shift', 'F4']);
+		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
+		cy.realPress('Tab');
+		cy.cGet('#a11y-jump-status').should('have.text', 'A second square selected. ');
+		cy.cGet('#clipboard-area').should('have.attr', 'aria-description', '');
 		cy.realPress('Escape');
 		cy.cGet('#clipboard-area').should(function () {
 			expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
