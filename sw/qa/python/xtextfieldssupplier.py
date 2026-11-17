@@ -65,17 +65,17 @@ class TestXTextFieldsSupplier(unittest.TestCase):
             "com.sun.star.text.fieldmaster.SetExpression.Figure",
         ]
         for masterName in masterNames:
-            self.assertTrue(xFieldMasters.hasByName(masterName),
-                            "TextFieldMaster has no element " + masterName)
-            master = xFieldMasters.getByName(masterName)
+            self.assertIn(masterName, xFieldMasters,
+                          "TextFieldMaster has no element " + masterName)
+            master = xFieldMasters[masterName]
             self.assertIsNotNone(master,
                                  "can't get " + masterName + " from TextFieldMaster")
-            self.assertIsNotNone(master.getPropertyValue("Name"),
+            self.assertIsNotNone(master.Name,
                                  "can't get Name property from TextFieldMaster " + masterName)
 
         # Ensure that invalid elements are not accessible
         invalidMasterName = "com.sun.star.text.fieldmaster.SetExpression.NoSuchMaster"
-        self.assertFalse(xFieldMasters.hasByName(invalidMasterName),
+        self.assertNotIn(invalidMasterName, xFieldMasters,
                          "TextFieldMaster has element " + invalidMasterName)
 
         with self.assertRaises(NoSuchElementException):
