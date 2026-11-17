@@ -418,7 +418,6 @@ $img-entirecolumn: false !default;
 $img-entirerow: false !default;
 $img-deletetable: false !default;
 $img-tablesort: false !default;
-$img-tablenumberformatdialog: false !default;
 $img-formatgroup: false !default;
 $img-entergroup: false !default;
 $img-leavegroup: false !default;
@@ -1124,7 +1123,6 @@ $color-navigator-tab: false !default;
 	@if $img-cellvertcenter { #{$notdark} .unoCellVertCenter .unobutton img , #{$notdark} .unoAlignVCenter .unobutton img {background-image: url($img-cellvertcenter); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-cellvertbottom { #{$notdark} .unoCellVertBottom .unobutton img , #{$notdark} .unoAlignBottom .unobutton img {background-image: url($img-cellvertbottom); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-tablesort { #{$notdark} .unoTableSort .unobutton img {background-image: url($img-tablesort); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
-	@if $img-tablenumberformatdialog { #{$notdark} .unoTableNumberFormatDialog .unobutton img {background-image: url($img-tablenumberformatdialog); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-numberformatcurrency { #{$notdark} .unoNumberFormatCurrency .unobutton img , #{$notdark} #numberformatcurrency img {background-image: url($img-numberformatcurrency) !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-numberformatdate { #{$notdark} .unoNumberFormatDate .unobutton img , #{$notdark} .unoNumberFormatDecimal .unobutton img {background-image: url($img-numberformatdate); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-numberformatpercent { #{$notdark} .unoNumberFormatPercent .unobutton img , #{$notdark} #numberformatpercent img {background-image: url($img-numberformatpercent) !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box; padding-left: $pad-l !important}}
