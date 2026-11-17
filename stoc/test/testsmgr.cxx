@@ -30,14 +30,6 @@
 
 extern "C" void SAL_CALL test_ServiceManager();
 
-#ifndef FALSE
-#define FALSE 0
-#endif
-
-#ifndef TRUE
-#define TRUE 1
-#endif
-
 OString userRegEnv("STAR_USER_REGISTRY=");
 
 OUString getExePath()
