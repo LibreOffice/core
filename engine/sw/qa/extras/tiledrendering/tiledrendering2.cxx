@@ -3572,7 +3572,6 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yTextFrameSelectionObjectNames
 
     // When the outer frame is selected from the keyboard (Shift+F4):
     dispatchCommand(mxComponent, u".uno:JumpToNextFrame"_ustr, {});
-    Scheduler::ProcessEventsToIdle();
 
     // Then its text has the inner frame's title set off by spaces, and no comment anchor:
     CPPUNIT_ASSERT(pWrtShell->IsFrameSelected());
