@@ -3739,6 +3739,9 @@ void KitDocumentFocusListener::notifyEvent(const accessibility::AccessibleEventO
                 uno::Reference< XAccessibleContext > xContext = xSelectedObject->getAccessibleContext();
                 if (!xContext.is())
                     return;
+                // a Writer paragraph holding the selection, not the object selected
+                if (isText(m_nDocumentType) && isParagraphRole(xContext->getAccessibleRole()))
+                    return;
 
                 if (aEvent.EventId == AccessibleEventId::SELECTION_CHANGED_REMOVE)
                     m_xSelectedObject.clear();

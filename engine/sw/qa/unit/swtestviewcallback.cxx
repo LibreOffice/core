@@ -272,6 +272,13 @@ void SwTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             ++m_nA11ySelectionCallbackCount;
             break;
         }
+        case COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE:
+        {
+            m_aA11yEditingInSelection.clear();
+            std::stringstream aStream(pPayload);
+            boost::property_tree::read_json(aStream, m_aA11yEditingInSelection);
+            break;
+        }
         case COKitCallbackType::REDLINE_RECORDING_FOR_ALL_VIEWS:
         {
             boost::property_tree::ptree aTree;

@@ -60,7 +60,7 @@ describe(['tagdesktop'], 'Writer shapes and objects for the reader', { testIsola
 		cy.realPress(['Shift', 'F4']);
 		cy.cGet('#a11y-jump-status').should('have.text', 'Shape 1 Blue box selected. ');
 		cy.realPress('Enter');
-		cy.cGet('#a11y-jump-status').should('have.text', 'Editing activated. ');
+		cy.cGet('#a11y-jump-status').should('have.text', 'Shape 1 Blue box. Editing activated. ');
 		cy.cGet('#clipboard-area').should('have.attr', 'aria-description', '');
 		cy.realPress('Escape');
 		cy.realPress('Escape');

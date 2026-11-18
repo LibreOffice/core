@@ -3460,6 +3460,40 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yShapeSelection)
                          aView.m_aA11ySelection.get<std::string>("name", ""));
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yShapeTextEditingName)
+{
+    // Given a shape anchored as a character, selected from the keyboard (Shift+F4, then Tab):
+    SwXTextDocument* pXTextDocument = createDoc("a11y-shape.fodt");
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+    pWrtShell->Down(/*bSelect=*/false);
+    pWrtShell->EndPara();
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:JumpToNextFrame"_ustr, {});
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_TAB);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_TAB);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::string("Shape 1 Blue box"),
+                         aView.m_aA11ySelection.get<std::string>("name", ""));
+
+    // When editing its text starts (Enter):
+    // the shape's text has the focus only while the window has it, which it loses on idle here
+    pWrtShell->GetWin()->GrabFocus();
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_RETURN);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_RETURN);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pWrtShell->GetDrawView()->IsTextEdit());
+
+    // Then the start of editing is reported with the name of the shape:
+    CPPUNIT_ASSERT_EQUAL(std::string("1"),
+                         aView.m_aA11yEditingInSelection.get<std::string>("enabled", ""));
+    // Without the fix, the paragraph around the shape replaced it as the selected object, and the
+    // paragraph's name is empty.
+    CPPUNIT_ASSERT_EQUAL(std::string("Shape 1 Blue box"),
+                         aView.m_aA11yEditingInSelection.get<std::string>("selection", ""));
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yShapeSelectionDelete)
 {
     // Shift+F4 reaches the shape anchored to a paragraph, then Tab the one anchored as a character

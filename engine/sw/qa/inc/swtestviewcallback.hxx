@@ -76,6 +76,8 @@ public:
     /// Accessibility selected object payload.
     boost::property_tree::ptree m_aA11ySelection;
     int m_nA11ySelectionCallbackCount = 0;
+    /// Accessibility editing in selection payload.
+    boost::property_tree::ptree m_aA11yEditingInSelection;
     std::vector<OString> m_aStateChanges;
     /// The payloads of the dialog and sidebar widget messages sent to this view, in order.
     std::vector<OString> m_aJSDialogs;
