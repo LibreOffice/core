@@ -1165,39 +1165,19 @@ enum class COKitCallbackType
 
     /**
      * Accessibility event: a paragraph got focus.
-     * The payload is a json with the following structure.
-     *
-     *   {
-     *       "content": "<paragraph text>"
-     *       "position": N
-     *       "start": N1
-     *       "end": N2
-     *       "listPrefixLength": L
-     *   }
-     *   where N is the position of the text cursor inside the focused paragraph,
-     *   and [N1,N2] is the range of the text selection inside the focused paragraph.
-     *   In case the paragraph is a list item, L is the length of the bullet/number prefix.
+     * The payload is that of a11yfocuschanged in wsd/protocol.txt.
      */
     A11Y_FOCUS_CHANGED = 62,
 
     /**
      * Accessibility event: text cursor position has changed.
-     *
-     *  {
-     *      "position": N
-     *  }
-     *  where N is the position of the text cursor inside the focused paragraph.
+     * The payload is that of a11ycaretchanged in wsd/protocol.txt.
      */
     A11Y_CARET_CHANGED = 63,
 
     /**
      * Accessibility event: text selection has changed.
-     *
-     *  {
-     *      "start": N1
-     *      "end": N2
-     *  }
-     *  where [N1,N2] is the range of the text selection inside the focused paragraph.
+     * The payload is that of a11ytextselectionchanged in wsd/protocol.txt.
      */
     A11Y_TEXT_SELECTION_CHANGED = 64,
 
@@ -1214,56 +1194,19 @@ enum class COKitCallbackType
 
     /**
      * Accessibility event: a cell got focus.
-     * The payload is a json with the following structure.
-     *
-     *   {
-     *       "outCount": <number of tables user gets out of>
-     *       "inList": [
-     *           {
-     *               "rowCount": <number of rows for outer table user got in>
-     *               "colCount": <number of columns for outer table user got in>
-     *           },
-     *           ...
-     *           {
-     *               "rowCount": <number of rows for inner table user got in>
-     *               "colCount": <number of columns for inner table user got in>
-     *           }
-     *       ]
-     *       "row": <current row index>
-     *       "col": <current column index>
-     *       "rowSpan": <row span for current cell>
-     *       "colSpan": <column span for current cell>
-     *       "paragraph": {
-     *           <same structure as for COKitCallbackType::A11Y_FOCUS_CHANGED>
-     *        }
-     *   }
-     *   where row/column indexes start from 0, inList is the list of tables
-     *   the user got in from the outer to the inner; row/column span default
-     *   value is 1; paragraph is the cell text content.
+     * The payload is that of a11yfocusedcellchanged in wsd/protocol.txt.
      */
     A11Y_FOCUSED_CELL_CHANGED = 67,
 
     /**
      * Accessibility event: text editing in a shape or cell has been enabled/disabled
-     *
-     *  {
-     *      "cell": true/false (editing a cell ?)
-     *      "enabled": true|false
-     *      "selection": a selection description
-     *      "paragraph": focused paragraph
-     *  }
+     * The payload is that of a11yeditinginselectionstate in wsd/protocol.txt.
      */
     A11Y_EDITING_IN_SELECTION_STATE = 68,
 
     /**
      * Accessibility event: a selection (of a shape/graphic, etc.) has changed
-     *
-     *  {
-     *      "cell": true/false (selected object is a cell ?)
-     *      "action": "create"|"add"|"remove"
-     *      "name": selected object name
-     *      "text": text content if any
-     *  }
+     * The payload is that of a11yselectionchanged in wsd/protocol.txt.
      */
     A11Y_SELECTION_CHANGED = 69,
 
