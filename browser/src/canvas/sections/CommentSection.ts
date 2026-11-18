@@ -1789,9 +1789,9 @@ export class Comment extends CanvasSectionObject {
 	private removeLastBRTag(element: HTMLElement) {
 		if (!window.L.Browser.gecko)
 			return;
-		const brElements = element.querySelectorAll('br');
-		if (brElements.length > 0)
-			brElements[brElements.length-1].remove();
+		const last = element.lastChild;
+		if (last && last.nodeName === 'BR') // a <br> elsewhere is a line break of the text
+			last.remove();
 	}
 
 	private hasUnsavedText(): boolean {
@@ -1882,10 +1882,7 @@ export class Comment extends CanvasSectionObject {
 		}
 		if (!this.sectionProperties.commentContainerRemoved) {
 			$(this.sectionProperties.container).removeClass('annotation-active reply-annotation-container modify-annotation-container');
-			// compared before the last <br> goes, as the comparison drops it itself
-			const isChanged = this.isModifiedTextChanged();
-			this.removeLastBRTag(this.sectionProperties.nodeModifyText);
-			if (isChanged) {
+			if (this.isModifiedTextChanged()) {
 				if(!document.hasFocus())
 					app.definitions.CommentSection.needFocus = this;
 				if (!this.sectionProperties.contentText.uneditedHTML)
