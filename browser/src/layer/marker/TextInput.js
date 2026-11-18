@@ -1453,7 +1453,7 @@ window.L.TextInput = window.L.Layer.extend({
 
 				// If we are at paragraph begin/end and left/right arrow is pressed, we need to prevent default behaviour
 				if (this._isLeftRightArrow) {
-					clearTimeout(this._onNavigationEndTimeout);
+					app.timerRegistry.clearTimeout(this._onNavigationEndTimeout);
 					if (!this._isSelectionValid() || this._isComposing ||
 						(this._isLeftRightArrow > 0 && this._isCursorAtEnd()) ||
 						(this._isLeftRightArrow < 0 && this._isCursorAtStart())) {
@@ -1565,13 +1565,14 @@ window.L.TextInput = window.L.Layer.extend({
 
 		if (this.hasAccessibilitySupport()) {
 			if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
-				clearTimeout(this._onNavigationEndTimeout);
-				this._onNavigationEndTimeout = setTimeout(function () {
-					if (this._isLeftRightArrow) {
-						this._isLeftRightArrow = 0;
-						this._updateFocusedParagraph();
-					}
-				}.bind(this), 1000);
+				app.timerRegistry.clearTimeout(this._onNavigationEndTimeout);
+				this._onNavigationEndTimeout = app.timerRegistry.setTimeout('a11y-navigation-end',
+					function () {
+						if (this._isLeftRightArrow) {
+							this._isLeftRightArrow = 0;
+							this._updateFocusedParagraph();
+						}
+					}.bind(this), 1000);
 			}
 			else if (ev.key === 'Shift') {
 				if (this._isLeftRightArrow/* && this._remotePosition !== undefined*/) {

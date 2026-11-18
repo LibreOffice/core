@@ -118,20 +118,51 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 		});
 	});
 
-	// the reports of the caret arrive late, as over a slow connection
-	function delayCaretReports(delay) {
+	// the reports of the caret arrive late, as over a slow connection: held until handed on
+	let heldReports = [];
+	function holdCaretReports() {
 		cy.then(function () {
-			a11yHelper.delayMessages(win, ['a11ycaretchanged:', 'a11ytextselectionchanged:'], delay);
+			heldReports = [];
+			const docLayer = win.app.map._docLayer;
+			const onMessage = docLayer._onMessage;
+			docLayer._onMessage = function (textMsg, img) {
+				if (textMsg.startsWith('a11ycaretchanged:')
+					|| textMsg.startsWith('a11ytextselectionchanged:'))
+					heldReports.push(onMessage.bind(this, textMsg, img));
+				else
+					onMessage.call(this, textMsg, img);
+			};
 		});
 	}
 
-	function waitForLateReports() {
+	// until the hold after the last Left or Right ends
+	function waitForArrowHold() {
 		cy.then(function () {
-			a11yHelper.waitForDelayedMessages(win);
+			return helper.waitForTimers(win, 'a11y-navigation-end');
+		});
+	}
+
+	// hands on the reports of the keys so far, once the Kit is idle; onReport runs after each,
+	// as selectionchange comes only once after them all
+	function handOnCaretReports(inArrowHold = false, onReport = function () {}) {
+		cy.then(function () {
+			return helper.waitUntilCoreIsIdle(win);
+		});
+		cy.then(function () {
+			expect(heldReports, 'the reports held').to.not.be.empty;
+			expect(win.app.timerRegistry.hasActive('a11y-navigation-end'), 'in the hold')
+				.to.equal(inArrowHold);
+			const reports = heldReports;
+			heldReports = [];
+			reports.forEach(function (report) {
+				report();
+				onReport();
+			});
 		});
 	}
 
 	afterEach(function () {
+		heldReports = [];
 		if (win)
 			delete win.app.map._docLayer._onMessage;
 	});
@@ -146,14 +177,15 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 		const record = function () {
 			positions.push(win.app.map._textInput._getSelectionEnd());
 		};
-		delayCaretReports(2500);
+		holdCaretReports();
 		cy.then(function () {
 			win.document.addEventListener('selectionchange', record);
 		});
 
 		for (let i = 0; i < 5; i++)
 			cy.realPress('ArrowRight');
-		waitForLateReports();
+		waitForArrowHold();
+		handOnCaretReports(false, record);
 		cy.then(function () {
 			win.document.removeEventListener('selectionchange', record);
 			const back = positions.findIndex((pos, i) => i > 0 && pos < positions[i - 1]);
@@ -169,7 +201,7 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 			return helper.processToIdle(win);
 		});
 
-		delayCaretReports(2500);
+		holdCaretReports();
 		// Home moves only the document's caret, Left the one here too, which is then off by Home;
 		// the paragraph is the first, so Left from its start moves nothing and sends no report
 		cy.realPress('Home');
@@ -178,7 +210,8 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret before the reports')
 				.to.equal(STEPS - 1);
 		});
-		waitForLateReports();
+		waitForArrowHold();
+		handOnCaretReports();
 		cy.then(function () {
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret').to.equal(0);
 		});
@@ -191,11 +224,12 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 			return helper.processToIdle(win);
 		});
 
-		delayCaretReports(2500);
+		holdCaretReports();
 		// as for Home and Left: no report follows Shift+Left at the start of the first paragraph
 		cy.realPress(['Shift', 'Home']);
 		cy.realPress(['Shift', 'ArrowLeft']);
-		waitForLateReports();
+		waitForArrowHold();
+		handOnCaretReports();
 		cy.then(function () {
 			const sel = selection();
 			expect(sel.toString(), 'the selection').to.equal(TYPED.slice(0, STEPS));
@@ -217,14 +251,15 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 		const record = function () {
 			lengths.push(selection().toString().length);
 		};
-		delayCaretReports(2500);
+		holdCaretReports();
 		cy.then(function () {
 			win.document.addEventListener('selectionchange', record);
 		});
 
 		for (let i = 0; i < 5; i++)
 			cy.realPress(['Shift', 'ArrowRight']);
-		waitForLateReports();
+		waitForArrowHold();
+		handOnCaretReports(false, record);
 		cy.then(function () {
 			win.document.removeEventListener('selectionchange', record);
 			const back = lengths.findIndex((length, i) => i > 0 && length < lengths[i - 1]);
@@ -239,16 +274,22 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 			return helper.processToIdle(win);
 		});
 
-		delayCaretReports(2500);
+		holdCaretReports();
 		for (let i = 0; i < STEPS; i++)
 			cy.realPress(['Shift', 'ArrowRight']);
-		waitForLateReports();
+		waitForArrowHold();
+		handOnCaretReports();
 		cy.realPress('ArrowRight');
 		cy.then(function () {
 			expect(selection().isCollapsed, 'nothing is selected').to.equal(true);
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret').to.equal(STEPS + 1);
 		});
-		waitForLateReports();
+		waitForArrowHold();
+		handOnCaretReports();
+		cy.then(function () {
+			expect(win.app.map._textInput._getSelectionEnd(), 'the caret after the reports')
+				.to.equal(STEPS + 1);
+		});
 	});
 
 	it('a caret report kept in the hold after Left gives way to the newer ones', function () {
@@ -259,12 +300,13 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 		});
 
 		// the first report arrives in the hold after the key, the next one after two more keys
-		delayCaretReports(300);
+		holdCaretReports();
 		cy.realPress('ArrowLeft');
-		cy.wait(500);
+		handOnCaretReports(true);
 		cy.realPress('ArrowLeft');
 		cy.realPress('ArrowLeft');
-		waitForLateReports();
+		handOnCaretReports(true);
+		waitForArrowHold();
 		cy.then(function () {
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret').to.equal(0);
 		});
@@ -289,10 +331,11 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 			end = textInput().getPlainTextContent().length;
 			win.document.addEventListener('selectionchange', record);
 		});
-		delayCaretReports(2500);
+		holdCaretReports();
 		for (let i = 0; i < 3; i++)
 			cy.realPress('ArrowLeft');
-		waitForLateReports();
+		waitForArrowHold();
+		handOnCaretReports(false, record);
 		cy.then(function () {
 			win.document.removeEventListener('selectionchange', record);
 			const back = positions.findIndex((pos, i) => i > 0 && pos > positions[i - 1]);
@@ -303,7 +346,8 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 		});
 		for (let i = 0; i < 3; i++)
 			cy.realPress('ArrowRight');
-		waitForLateReports();
+		waitForArrowHold();
+		handOnCaretReports(false, record);
 		cy.then(function () {
 			win.document.removeEventListener('selectionchange', record);
 			const back = positions.findIndex((pos, i) => i > 0 && pos < positions[i - 1]);
