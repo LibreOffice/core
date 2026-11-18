@@ -55,4 +55,17 @@ describe(['tagdesktop'], 'Writer shapes and objects for the reader', { testIsola
 			expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
 		});
 	});
+
+	it('entering the text of a selected shape is announced in a status', function () {
+		cy.realPress(['Shift', 'F4']);
+		cy.cGet('#a11y-jump-status').should('have.text', 'Shape 1 Blue box selected. ');
+		cy.realPress('Enter');
+		cy.cGet('#a11y-jump-status').should('have.text', 'Editing activated. ');
+		cy.cGet('#clipboard-area').should('have.attr', 'aria-description', '');
+		cy.realPress('Escape');
+		cy.realPress('Escape');
+		cy.cGet('#clipboard-area').should(function () {
+			expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
+		});
+	});
 });

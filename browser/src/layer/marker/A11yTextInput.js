@@ -1925,6 +1925,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			eventDescription += _('Editing activated. ');
 			if (typeof paragraph === 'string' && paragraph.length > 0)
 				eventDescription += paragraph;
+			if (!cell && !window.L.Browser.mac) { // as for an object selected
+				this._setDescription('');
+				this._announce(eventDescription);
+				return;
+			}
 			this._setDescription(eventDescription);
 			this._timeoutForA11yDescription = setTimeout(function () {
 				this._setDescription('');
