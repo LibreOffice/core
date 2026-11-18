@@ -188,6 +188,7 @@ class UserList extends window.L.Control {
 
 		if (img === undefined) {
 			img = window.L.DomUtil.create('img', 'avatar-img') as HTMLImageElement;
+			app.LOUtil.preventDrag(img);
 		}
 
 		app.LOUtil.setUserImage(img, this.map, viewId);

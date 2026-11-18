@@ -334,6 +334,7 @@ class NavigatorPanel extends SidebarBase {
 
 		const img = window.L.DomUtil.create('img', '', button);
 		img.alt = '';
+		app.LOUtil.preventDrag(img);
 		PaneExpander.setToggleState(button, expanded);
 
 		button.addEventListener('click', () => {
@@ -364,6 +365,7 @@ class NavigatorPanel extends SidebarBase {
 		// Create the image inside the button
 		const img = document.createElement('img');
 		img.alt = ''; // empty alt for accessibility
+		app.LOUtil.preventDrag(img);
 		app.LOUtil.setImage(img, 'lc_navigator.svg', this.map);
 
 		// Append elements

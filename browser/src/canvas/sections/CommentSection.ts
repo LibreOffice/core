@@ -343,6 +343,11 @@ export class Comment extends CanvasSectionObject {
 		this.sectionProperties.container.id = 'comment-container-' + this.sectionProperties.data.id;
 		this.sectionProperties.container.setAttribute('role', 'article');
 		this.sectionProperties.container.setAttribute('aria-roledescription', _('comment'));
+		// A drag from the card carries the text of the comment.
+		app.LOUtil.dragSelectionOnly(
+			this.sectionProperties.container,
+			'.cool-annotation-content',
+		);
 		window.L.DomEvent.on(this.sectionProperties.container, 'focusout', this.onLostFocus, this);
 
 		var mobileClass = (<any>window).mode.isSmallScreenDevice() ? ' wizard-comment-box': '';
@@ -375,6 +380,7 @@ export class Comment extends CanvasSectionObject {
 		var tdImg = window.L.DomUtil.create('td', 'cool-annotation-img', tr);
 		var tdAuthor = window.L.DomUtil.create('td', 'cool-annotation-author', tr);
 		var imgAuthor = window.L.DomUtil.create('img', 'avatar-img', tdImg);
+		app.LOUtil.preventDrag(imgAuthor);
 		imgAuthor.setAttribute('alt', this.sectionProperties.data.author);
 		var viewId = this.map.getViewId(this.sectionProperties.data.author);
 		if (this.map['wopi'] && this.map['wopi'].CommentAvatarUrl)

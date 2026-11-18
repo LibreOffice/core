@@ -783,6 +783,53 @@ class LOUtil {
 		if (hiddenIcons.length) setTimeout(showHiddenIcons, 0);
 	}
 
+	private static cancelDrag(event: DragEvent): void {
+		event.preventDefault();
+	}
+
+	public static preventDrag(image: HTMLImageElement): void {
+		image.draggable = false;
+		image.addEventListener('dragstart', LOUtil.cancelDrag);
+	}
+
+	public static dragSelectionAsText(element: HTMLElement): void {
+		element.addEventListener('dragstart', (event: DragEvent) => {
+			const text = document.getSelection()?.toString();
+			if (!event.dataTransfer || !text) return;
+			event.dataTransfer.clearData();
+			event.dataTransfer.setData('text/plain', text);
+		});
+	}
+
+	// A drag of the selection carries the parts that match keepSelector, with
+	// their formatting. The range of a selection also covers elements that are
+	// not selectable.
+	public static dragSelectionOnly(
+		element: HTMLElement,
+		keepSelector: string,
+	): void {
+		element.addEventListener('dragstart', (event: DragEvent) => {
+			const selection = document.getSelection();
+			const text = selection?.toString();
+			if (!event.dataTransfer || !text) return;
+
+			const holder = document.createElement('div');
+			for (let i = 0; i < selection.rangeCount; i++)
+				holder.appendChild(selection.getRangeAt(i).cloneContents());
+			// A selection within one part has no matching element in the copy, so
+			// all of the copy is kept.
+			const kept = Array.from(holder.querySelectorAll(keepSelector));
+			const html =
+				kept.length ?
+					kept.map((part) => '<p>' + part.innerHTML + '</p>').join('')
+				:	holder.innerHTML;
+
+			event.dataTransfer.clearData();
+			event.dataTransfer.setData('text/plain', text);
+			event.dataTransfer.setData('text/html', html);
+		});
+	}
+
 	public static setImage(
 		element: HTMLImageElement | HTMLElement,
 		name: string,

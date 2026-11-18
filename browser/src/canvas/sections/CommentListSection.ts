@@ -1026,11 +1026,13 @@ export class CommentSection extends CanvasSectionObject {
 			empty = '',
 			tagDiv = 'div';
 			const author = window.L.DomUtil.create('table', 'cool-annotation-table');
+			app.LOUtil.dragSelectionAsText(author);
 			const tbody = window.L.DomUtil.create('tbody', empty, author);
 			const tr = window.L.DomUtil.create('tr', empty, tbody);
 			const tdImg = window.L.DomUtil.create(tagTd, 'cool-annotation-img', tr);
 			const tdAuthor = window.L.DomUtil.create(tagTd, 'cool-annotation-author', tr);
 			const imgAuthor = window.L.DomUtil.create('img', 'avatar-img', tdImg);
+			app.LOUtil.preventDrag(imgAuthor);
 			const user = this.map.getViewId(commentData.author);
 			if (this.map['wopi'] && this.map['wopi'].CommentAvatarUrl)
 				imgAuthor.setAttribute('src', this.map['wopi'].CommentAvatarUrl);

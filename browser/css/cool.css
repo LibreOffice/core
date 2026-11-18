@@ -1054,6 +1054,11 @@ input, button {
 	width: 100%;
 }
 
+.cool-annotation-table,
+.cool-annotation-footer {
+	user-select: none;
+}
+
 .cool-annotation-img {
 	box-sizing: content-box !important;
 	max-width: 32px;

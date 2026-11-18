@@ -177,8 +177,7 @@ function _drawingAreaControl (parentContainer, data, builder) {
 		var image = window.L.DomUtil.create('img', builder.options.cssClass + ' ui-drawing-area', container);
 		image.id = imageId;
 		image.src = _pictureOf(data);
-		image.draggable = false;
-		image.ondragstart = function() { return false; };
+		app.LOUtil.preventDrag(image);
 
 		const isFocusableImg = data.enabled && data.canFocus;
 		if (isFocusableImg) {
@@ -321,8 +320,7 @@ function _createDrawingAreaWrapper(container, data, builder, imageId, isDecorati
 	var img = window.L.DomUtil.create('img', '', wrapper);
 	img.src = data.image.replace(/\\/g, '');
 	img.style.display = 'block';
-	img.draggable = false;
-	img.ondragstart = function() { return false; };
+	app.LOUtil.preventDrag(img);
 	img.alt = '';
 	img.setAttribute('aria-hidden', 'true');
 	img.addEventListener('mousedown', function() { wrapper.focus(); });
