@@ -619,9 +619,12 @@ class BackstageView extends window.L.Class {
 				initialDomain: provider?.url ?? '',
 				initialName: provider?.name ?? '',
 				onCancel: close,
-				onSubmit: (kind, name, domain) => {
+				onSubmit: async (kind, name, domain) => {
 					if (provider) {
-						this.updateCloudProvider(provider.id, kind, name, domain);
+						if (
+							!(await this.updateCloudProvider(provider.id, kind, name, domain))
+						)
+							return;
 						close();
 						this.renderOpenView();
 					} else {
@@ -730,13 +733,32 @@ class BackstageView extends window.L.Class {
 		return newProvider;
 	}
 
-	private updateCloudProvider(
+	// Returns false when the app keeps the old address because the account still has open
+	// documents.
+	private async updateCloudProvider(
 		id: string,
 		kind: CloudProviderKind,
 		name: string,
 		domain: string,
-	): void {
-		const providers = this.getRegisteredCloudProviders().map((p) =>
+	): Promise<boolean> {
+		const stored = this.getRegisteredCloudProviders();
+		const previous = stored.find((p) => p.id === id);
+		const newAddress = !!previous && previous.url !== domain;
+		if (newAddress && this.hasAccountStore()) {
+			const answer = await window.postMobileCall(
+				'CLEARACCOUNTPRESETS account=' + id,
+			);
+			if (answer === 'refused') {
+				this.showAccountInUse(
+					_(
+						'Close the windows and documents of this account before you change its address.',
+					),
+				);
+				return false;
+			}
+		}
+
+		const providers = stored.map((p) =>
 			p.id === id ? { ...p, kind, name, url: domain } : p,
 		);
 		try {
@@ -747,6 +769,28 @@ class BackstageView extends window.L.Class {
 		} catch (e) {
 			console.error('Failed to update cloud provider:', e);
 		}
+
+		if (newAddress) this.forgetProviderFiles(id);
+		return true;
+	}
+
+	// Removes the files that the server of the account sent from this page.
+	private forgetProviderFiles(id: string): void {
+		if (Array.isArray(this.providerFilesReply))
+			this.providerFilesReply = this.providerFilesReply.filter(
+				(entry) => entry?.account !== id,
+			);
+		this.applyProviderFiles();
+	}
+
+	private showAccountInUse(message: string): void {
+		this.map.uiManager.showInfoModal(
+			'cloud-account-in-use',
+			_('Account in use'),
+			message,
+			'',
+			_('OK'),
+		);
 	}
 
 	// Returns false when the app keeps the account because it still has open documents.
@@ -756,14 +800,10 @@ class BackstageView extends window.L.Class {
 			'removecloudaccount account=' + id,
 		);
 		if (answer === 'refused') {
-			this.map.uiManager.showInfoModal(
-				'cloud-account-in-use',
-				_('Account in use'),
+			this.showAccountInUse(
 				_(
 					'Close the windows and documents of this account before you remove it.',
 				),
-				'',
-				_('OK'),
 			);
 			return false;
 		}

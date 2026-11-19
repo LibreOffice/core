@@ -9,9 +9,10 @@
  */
 
 // The app keeps the cloud provider file of each cloud account on disk. It
-// gives the stored text to its own pages.
+// gives the stored text to its own pages, and it removes the stored files of
+// an account when a page asks and no window of the account is open.
 
-import { mkdirSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import * as draft from '../lib/draft.js';
 
@@ -66,5 +67,22 @@ describe('Provider files of cloud accounts', () => {
 		expect(await storedProviderFiles()).toEqual([
 			{ account: accountId, text: providerFileText },
 		]);
+	});
+
+	it('removes the stored files of an account with no open window when a page asks', async () => {
+		const answer = await browser.webEngine.execute(
+			(id: string) =>
+				(window as any).postMobileCall('CLEARACCOUNTPRESETS account=' + id),
+			accountId,
+		);
+		expect(answer).not.toEqual('refused');
+		await browser.webEngine.waitUntil(
+			async () => !existsSync(presetsFolder()),
+			{
+				timeout: 10000,
+				timeoutMsg: 'the stored files of the account are still on disk',
+			},
+		);
+		expect(await storedProviderFiles()).toEqual([]);
 	});
 });

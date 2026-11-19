@@ -1537,6 +1537,22 @@ QVariant Bridge::cool(const QString& messageStr)
 
         Application::deleteAccountProfile(account);
     }
+    else if (tokens.equals(0, "CLEARACCOUNTPRESETS"))
+    {
+        std::string accountId;
+        COOLProtocol::getTokenString(tokens, "account", accountId);
+        const QString account = QString::fromStdString(accountId);
+
+        // An open window of the account keeps storing the files of the server it shows.
+        if (Application::countAccountProfileViews(account) > 0)
+        {
+            LOG_WRN("CLEARACCOUNTPRESETS: refused, the account still has open documents");
+            return QStringLiteral("refused");
+        }
+
+        if (std::optional<AccountPresets> presets = Application::getAccountPresets(account))
+            presets->removeAll();
+    }
     else if (message == "uno .uno:Open")
     {
         QStringList nameFilters;

@@ -18,6 +18,7 @@ describe('Backstage provider files', function () {
 		url: 'https://cloud.example.com',
 	};
 	const getFilesCall = 'GETACCOUNTCLOUDPROVIDERS';
+	const clearFilesCall = 'CLEARACCOUNTPRESETS account=' + account.id;
 
 	let page: DocumentPage;
 	let view: any;
@@ -149,6 +150,24 @@ describe('Backstage provider files', function () {
 		return view.container.querySelector('.backstage-modal-form');
 	}
 
+	function saveAccount(form: HTMLFormElement, url: string, name: string): void {
+		const inputs = form.querySelectorAll('input.backstage-modal-input');
+		(inputs[0] as HTMLInputElement).value = url;
+		(inputs[1] as HTMLInputElement).value = name;
+		(form.querySelector('button[type="submit"]') as HTMLElement).click();
+	}
+
+	function clearCalls(): string[] {
+		return calls.filter((sent) => sent.startsWith('CLEARACCOUNTPRESETS'));
+	}
+
+	async function editDialogClosed(): Promise<void> {
+		await page.waitFor(
+			() => !view.container.querySelector('.backstage-modal-form'),
+			'the Edit account dialog to close',
+		);
+	}
+
 	// A promise that the test resolves when it chooses.
 	function pendingAnswer(): { promise: Promise<unknown>; arrive: () => void } {
 		let arrive: () => void;
@@ -211,6 +230,61 @@ describe('Backstage provider files', function () {
 		await page.waitFor(() => activeTab() === 'backstage-home', 'the Home view');
 	});
 
+	it('forgets the files of an account when its address changes', async function () {
+		answers[getFilesCall] = () => replyWithFile({ server: { logo: logo } });
+		createBackstage();
+		await showOpenView();
+		await page.waitFor(() => tileLogos().includes(logo), 'the server logo');
+
+		saveAccount(editAccount(), 'https://other.example.com', account.name);
+		await editDialogClosed();
+		nodeassert.deepStrictEqual(clearCalls(), [clearFilesCall]);
+		nodeassert.notDeepStrictEqual(tileLogos(), [logo]);
+	});
+
+	it('keeps the address and the files of an account that still has open documents', async function () {
+		answers[getFilesCall] = () => replyWithFile({ server: { logo: logo } });
+		answers['CLEARACCOUNTPRESETS'] = () => 'refused';
+		const shownModals: string[] = [];
+		const uiManager = page.map.uiManager;
+		const originalShowInfoModal = uiManager.showInfoModal;
+		uiManager.showInfoModal = (id: string) => {
+			shownModals.push(id);
+		};
+		try {
+			createBackstage();
+			await showOpenView();
+			await page.waitFor(() => tileLogos().includes(logo), 'the server logo');
+
+			saveAccount(editAccount(), 'https://other.example.com', account.name);
+			await page.waitFor(
+				() => shownModals.length > 0,
+				'the Account in use message',
+			);
+		} finally {
+			uiManager.showInfoModal = originalShowInfoModal;
+		}
+		nodeassert.deepStrictEqual(shownModals, ['cloud-account-in-use']);
+		nodeassert.ok(view.container.querySelector('.backstage-modal-form'));
+		nodeassert.deepStrictEqual(
+			JSON.parse(page.window.localStorage.getItem('coda.cloudProviders')),
+			[account],
+		);
+		nodeassert.deepStrictEqual(tileLogos(), [logo]);
+	});
+
+	it('keeps the files of an account when only its name changes', async function () {
+		answers[getFilesCall] = () => replyWithFile({ server: { logo: logo } });
+		createBackstage();
+		await showOpenView();
+		await page.waitFor(() => tileLogos().includes(logo), 'the server logo');
+
+		saveAccount(editAccount(), account.url, 'Office');
+		await editDialogClosed();
+		nodeassert.deepStrictEqual(clearCalls(), []);
+		nodeassert.deepStrictEqual(tileLogos(), [logo]);
+	});
+
 	it('stops offering the providers of an account that the user removes', async function () {
 		answers[getFilesCall] = () =>
 			replyWithFile({
@@ -238,13 +312,19 @@ describe('Backstage provider files', function () {
 		view.show();
 		view.container.querySelector('#backstage-open').click();
 		await page.waitFor(() => accountTile(), 'the tile of the account');
+		saveAccount(editAccount(), 'https://other.example.com', account.name);
+		await editDialogClosed();
 		nodeassert.strictEqual(timesAsked(getFilesCall), 0);
+		nodeassert.deepStrictEqual(clearCalls(), []);
 	});
 
-	it('does not ask for the files in the editor frame of an account window', async function () {
+	it('neither asks for the files nor clears them in the editor frame of an account window', async function () {
 		page.window.codaRemotePage = true;
 		createBackstage();
 		await showOpenView();
+		saveAccount(editAccount(), 'https://other.example.com', account.name);
+		await editDialogClosed();
 		nodeassert.strictEqual(timesAsked(getFilesCall), 0);
+		nodeassert.deepStrictEqual(clearCalls(), []);
 	});
 });
