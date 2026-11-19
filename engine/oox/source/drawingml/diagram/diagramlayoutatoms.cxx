@@ -2227,6 +2227,22 @@ static double fontOfLevel(double fFont, sal_Int32 nLevel, double fSecondPart)
     return std::round(fFont * fSecondPart);
 }
 
+// whether the text of rNode is in the second font: its own margins or its rule go by secFontSz
+static bool textFontIsSecond(const LayoutNode& rNode)
+{
+    std::vector<Constraint> aOwn;
+    gatherOwnConstraints(rNode, aOwn);
+    if (std::any_of(aOwn.begin(), aOwn.end(), [](const Constraint& rConstraint) {
+            return rConstraint.msForName.isEmpty() && rConstraint.mnRefType == XML_secFontSz;
+        }))
+        return true;
+    for (const LayoutAtomPtr& pChild : rNode.getChildren())
+        if (const RuleAtom* pRule = dynamic_cast<const RuleAtom*>(pChild.get()))
+            if (pRule->getRule().mnType == XML_secFontSz)
+                return true;
+    return false;
+}
+
 // The part of the first level's font the deeper levels of the text node rNode, named rName, are
 // set in: the factor of a "secFontSz refType primFontSz" stated for the node, by the nodes
 // above in rConstraints or by the node itself, Bracket_List's desTx at the whole of it; the
@@ -2250,12 +2266,14 @@ static double secondFontPartOf(const std::vector<Constraint>& rConstraints, cons
         if (rConstraint.msForName.isEmpty())
             aTake(rConstraint);
     // a node whose font is its second one, "primFontSz refType secFontSz", has all its text in
-    // that font, deeper paragraphs too: the pyramids' and Alternating_Flow's child texts
+    // that font, deeper paragraphs too: the pyramids' and Alternating_Flow's child texts; and so
+    // has a text in the second font, Target_List's child texts
     if (!oPart
-        && std::any_of(aOwn.begin(), aOwn.end(), [](const Constraint& rConstraint) {
-               return rConstraint.msForName.isEmpty() && rConstraint.mnType == XML_primFontSz
-                      && rConstraint.mnRefType == XML_secFontSz;
-           }))
+        && (textFontIsSecond(rNode)
+            || std::any_of(aOwn.begin(), aOwn.end(), [](const Constraint& rConstraint) {
+                   return rConstraint.msForName.isEmpty() && rConstraint.mnType == XML_primFontSz
+                          && rConstraint.mnRefType == XML_secFontSz;
+               })))
         oPart = 1.0;
     return oPart.value_or(0.78);
 }
@@ -2416,13 +2434,22 @@ static OUString fontGroupOf(const SmartArtDiagram& rDgm,
         || std::find(aOwnNode->second->getPresentationOf()->maPtType.begin(),
                      aOwnNode->second->getPresentationOf()->maPtType.end(), XML_node)
                != aOwnNode->second->getPresentationOf()->maPtType.end());
+    // A text in the second font, its margins or its rule going by secFontSz as Target_List's
+    // child texts do, is in the group of "secFontSz for ch op equ" in the same way, and a
+    // statement without a point type holds for all the nodes too.
     if (aFollow == rName && bShowsNodes)
+    {
+        const bool bSecond(aOwnNode != aNodes.end() && aOwnNode->second
+                           && textFontIsSecond(*aOwnNode->second));
         for (const Constraint& rConstraint : rConstraints)
-            if (rConstraint.mnType == XML_primFontSz && rConstraint.mnOperator == XML_equ
-                && rConstraint.msForName.isEmpty() && rConstraint.mnPointType == XML_node
+            if (rConstraint.mnType == (bSecond ? XML_secFontSz : XML_primFontSz)
+                && rConstraint.mnOperator == XML_equ && rConstraint.msForName.isEmpty()
+                && (rConstraint.mnPointType == XML_node || rConstraint.mnPointType == XML_all)
                 && (rConstraint.mnFor == XML_ch || rConstraint.mnFor == XML_des)
                 && !rConstraint.msStatedBy.isEmpty())
-                return "ptType node below " + rConstraint.msStatedBy;
+                return (bSecond ? u"secFontSz below "_ustr : u"ptType node below "_ustr)
+                       + rConstraint.msStatedBy;
+    }
     return aFollow;
 }
 
@@ -2579,8 +2606,38 @@ static std::optional<double> fontBoundOf(const SmartArtDiagram& rDgm,
     return oBound;
 }
 
+// Whether any statement gives the text node rName a font, primFontSz or secFontSz: by its name, by
+// the point type it shows for the children or descendants of a node, or on the node itself.
+static bool statesAnyFontFor(const SmartArtDiagram& rDgm,
+                             const std::vector<Constraint>& rConstraints, const OUString& rName)
+{
+    const auto aIsFont
+        = [](const Constraint& rConstraint) {
+              return rConstraint.mnType == XML_primFontSz || rConstraint.mnType == XML_secFontSz;
+          };
+    for (const Constraint& rConstraint : rConstraints)
+        if (aIsFont(rConstraint)
+            && (rConstraint.msForName == rName
+                || (rConstraint.msForName.isEmpty()
+                    && (rConstraint.mnFor == XML_ch || rConstraint.mnFor == XML_des))))
+            return true;
+    if (!rDgm.getLayout() || !rDgm.getLayout()->getNode())
+        return false;
+    const std::map<OUString, const LayoutNode*>& aNodes(
+        layoutNodesBelow(rDgm, *rDgm.getLayout()->getNode()));
+    const auto aNode = aNodes.find(rName);
+    if (aNode == aNodes.end() || !aNode->second)
+        return false;
+    std::vector<Constraint> aOwn;
+    gatherOwnConstraints(*aNode->second, aOwn);
+    return std::any_of(aOwn.begin(), aOwn.end(), [&aIsFont](const Constraint& rConstraint) {
+        return aIsFont(rConstraint) && rConstraint.msForName.isEmpty();
+    });
+}
+
 // The font the group of rName is laid out with on this pass, in points, the stated size on the
-// first pass or 65 where none is stated.
+// first pass, 65 where a statement gives the node a font without a size, and 36 where nothing
+// gives it one, the reference program's start for such a text.
 static double fontOfGroup(const SmartArtDiagram& rDgm, const std::vector<Constraint>& rConstraints,
                           const OUString& rName, OUString& rGroup)
 {
@@ -2594,7 +2651,10 @@ static double fontOfGroup(const SmartArtDiagram& rDgm, const std::vector<Constra
         if (const std::optional<double> oFloor = ruleFontFloorOf(rDgm, rName))
             rMutable.getFontFloors()[rGroup] = *oFloor;
         aCandidate = rMutable.getFontCandidates()
-                         .emplace(rGroup, statedFontFor(rConstraints, rName).value_or(65.0))
+                         .emplace(rGroup, statedFontFor(rConstraints, rName)
+                                              .value_or(statesAnyFontFor(rDgm, rConstraints, rName)
+                                                            ? 65.0
+                                                            : 36.0))
                          .first;
     }
     // a group bound to be at most as large as another one, or a part of it, comes down with it
@@ -2701,12 +2761,14 @@ static TextMargin textMarginOf(const SmartArtDiagram& rDgm,
     std::vector<Constraint> aOwn;
     gatherDecidedConstraints(rDgm, rNode, rPoint, aOwn);
     // a node whose font is its second one, "primFontSz refType secFontSz", may state its margins
-    // as parts of the second font, Alternating_Flow's child texts and the pyramids' do
+    // as parts of the second font, Alternating_Flow's child texts and the pyramids' do, and so
+    // does a text in the second font, Target_List's child texts
     const bool bFontIsSecond(
-        std::any_of(aOwn.begin(), aOwn.end(), [](const Constraint& rConstraint) {
-            return rConstraint.msForName.isEmpty() && rConstraint.mnType == XML_primFontSz
-                   && rConstraint.mnRefType == XML_secFontSz;
-        }));
+        textFontIsSecond(rNode)
+        || std::any_of(aOwn.begin(), aOwn.end(), [](const Constraint& rConstraint) {
+               return rConstraint.msForName.isEmpty() && rConstraint.mnType == XML_primFontSz
+                      && rConstraint.mnRefType == XML_secFontSz;
+           }));
     const auto aOfFont = [bFontIsSecond](sal_Int32 nRefType) {
         return nRefType == XML_primFontSz || (bFontIsSecond && nRefType == XML_secFontSz);
     };
@@ -2734,9 +2796,13 @@ static TextMargin textMarginOf(const SmartArtDiagram& rDgm,
                     break;
                 }
         }
+        // a part of the node's own size, its millimetres taken as points as for a statement of
+        // the node itself: Picture_Organization_Chart's text keeps 1.05 of its width to the
+        // left, Nested_Target's labels up to 2.2 of their height below
         else if (rConstraint.mnRefType == XML_w && !bOverUnder)
-            aMargin.mfPartOfWidth
-                = 1.0 - (1.0 - aMargin.mfPartOfWidth) * (1.0 - rConstraint.mfFactor);
+            aMargin.mfPartOfOwnWidth += convertPointToMms(rConstraint.mfFactor);
+        else if (rConstraint.mnRefType == XML_h)
+            aMargin.mfPartOfHeight += convertPointToMms(rConstraint.mfFactor);
         else if (rConstraint.mnRefType == XML_none && rConstraint.mfValue > 0.0 && bOverUnder)
             aMargin.mnLengthEmu += static_cast<sal_Int64>(rConstraint.mfValue * 12700.0);
     }
@@ -2755,7 +2821,9 @@ static TextMargin textMarginOf(const SmartArtDiagram& rDgm,
             aMargin.mfPartOfOwnWidth += convertPointToMms(rConstraint.mfFactor);
         else if (rConstraint.mnRefType == XML_none)
             aMargin.mnLengthEmu += static_cast<sal_Int64>(rConstraint.mfValue * 12700.0);
-        else if (rConstraint.mnRefType == XML_tMarg || rConstraint.mnRefType == XML_bMarg)
+        // a side stated as another one, Trapezoid_List's rMarg as its lMarg
+        else if (rConstraint.mnRefType == XML_tMarg || rConstraint.mnRefType == XML_bMarg
+                 || rConstraint.mnRefType == XML_lMarg || rConstraint.mnRefType == XML_rMarg)
             for (const Constraint& rOther : aOwn)
                 if (rOther.mnType == rConstraint.mnRefType && aOfFont(rOther.mnRefType))
                 {
@@ -15851,7 +15919,9 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
             {
                 if (rConstr.mnRefType == XML_w)
                 {
-                    if (!rConstr.msForName.isEmpty())
+                    // the node's own statement, or the one of the node above for it by its name
+                    if (!rConstr.msForName.isEmpty()
+                        && rConstr.msForName != rShape->getInternalName())
                         continue;
 
                     sal_Int32 nProperty = getPropertyFromConstraint(rConstr.mnType);
@@ -15891,6 +15961,9 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
             // the font it shows; a side stated as a part of the width is set above
             bool bMarginsSet(false);
             const auto aSetTextMargins = [&](double fFont, bool bOnlyFontParts) {
+                // a text with a size given by hand has its margins from that size
+                if (const std::optional<double> oOwn = ownTextSizeOf(rDgm, rShape))
+                    fFont = *oOwn;
                 rtl::Reference<svx::diagram::Point> xMarginPoint;
                 for (const auto& rEntry : rDgm.getLayout()->getPresPointShapeMap())
                     if (rEntry.second == rShape)

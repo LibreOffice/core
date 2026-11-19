@@ -4020,6 +4020,106 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testNameAndTitleBoxesStayInTheirFrame
                                  double(xName->getSize().Height) / xName->getSize().Width, 0.01);
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextWithItsOwnSizeHasMarginsOfThatSize)
+{
+    // A Horizontal Bullet List whose texts were set to 24 pt by hand: the margins stated as parts
+    // of the font are parts of those 24 pt, not of the size the layout states, so "Eleven" stays
+    // on one line.
+    createSdImpressDoc("pptx/smartart-own-size-margins.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<beans::XPropertySet> xChildren(
+        findChildShapeByText(xDiagram, u"Eleven\nTwelve\nThirteen"_ustr), uno::UNO_QUERY_THROW);
+    const sal_Int32 nLeft(xChildren->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>());
+    // the layout states lMarg as 0.42 of the font
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(o3tl::convert(0.42 * 24, o3tl::Length::pt, o3tl::Length::mm100),
+                                 double(nLeft), 5.0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextWithoutStatedFontStartsAt36)
+{
+    // A Radial Cluster with one node in the middle: the layout states no font for the middle, so
+    // its text starts at 36 pt, where "One" fits, as the reference program draws it.
+    createSdImpressDoc("pptx/smartart-unstated-font-starts-at-36.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"One"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(36.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSecondFontTextsShareOneSize)
+{
+    // A Target List states one second font for the texts of all children, "secFontSz for ch op
+    // equ": the three child texts get one size, and their margins are parts of it.
+    createSdImpressDoc("pptx/smartart-second-font-group.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    std::vector<double> aSizes;
+    for (const OUString& rText : { u"Eleven\nTwelve\nThirteen"_ustr,
+                                   u"Twenty-one\nTwenty-two"_ustr, u"Forty-one\nForty-two"_ustr })
+    {
+        uno::Reference<drawing::XShape> xShape(findChildShapeByText(xDiagram, rText));
+        CPPUNIT_ASSERT(xShape.is());
+        uno::Reference<container::XEnumerationAccess> xParagraphs(xShape, uno::UNO_QUERY_THROW);
+        uno::Reference<container::XEnumerationAccess> xParagraph(
+            xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+        uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                                 uno::UNO_QUERY_THROW);
+        aSizes.push_back(xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+
+        // the layout states the margins as 0.3 of the second font
+        uno::Reference<beans::XPropertySet> xProperties(xShape, uno::UNO_QUERY_THROW);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(
+            o3tl::convert(0.3 * aSizes.back(), o3tl::Length::pt, o3tl::Length::mm100),
+            double(xProperties->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>()), 5.0);
+    }
+    CPPUNIT_ASSERT_EQUAL(aSizes[0], aSizes[1]);
+    CPPUNIT_ASSERT_EQUAL(aSizes[0], aSizes[2]);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testMarginStatedAsPartOfASizeIsInPoints)
+{
+    // A Picture Organization Chart keeps its text right of the picture with "lMarg refType w
+    // fact 1.05" stated by the composite: 1.05 of the width in millimetres, taken as points, as
+    // the reference program does, so the names have room and fit at a readable size.
+    createSdImpressDoc("pptx/smartart-margin-of-a-size.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<drawing::XShape> xName(findChildShapeByText(xDiagram, u"One"_ustr));
+    CPPUNIT_ASSERT(xName.is());
+    uno::Reference<beans::XPropertySet> xProperties(xName, uno::UNO_QUERY_THROW);
+    const double fWidthMm(xName->getSize().Width / 100.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(
+        o3tl::convert(1.05 * fWidthMm, o3tl::Length::pt, o3tl::Length::mm100),
+        double(xProperties->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>()), 5.0);
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(xName, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_GREATER(10.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testMarginStatedAsAnotherSideTakesItsValue)
+{
+    // A Trapezoid List states its right margin as its left one, "rMarg refType lMarg": both
+    // sides get the same margin.
+    createSdImpressDoc("pptx/smartart-margin-as-other-side.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<beans::XPropertySet> xText(
+        findChildShapeByText(xDiagram, u"Three"_ustr), uno::UNO_QUERY_THROW);
+    const sal_Int32 nLeft(xText->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>());
+    CPPUNIT_ASSERT_GREATER(sal_Int32(0), nLeft);
+    CPPUNIT_ASSERT_EQUAL(nLeft, xText->getPropertyValue(u"TextRightDistance"_ustr).get<sal_Int32>());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
