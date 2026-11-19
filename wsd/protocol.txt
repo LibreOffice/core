@@ -3113,11 +3113,12 @@ client -> server messages on /cool/collab/ws
  "uri":"<uri>"}
 
     Request a one-shot URL for downloading one file that a settings list names.  "list" is
-    "shared" or "user", "group" is "template", and "uri" is the uri of the entry as the
-    "sharedSettings" or the "userSettings" stream gives it.  The server downloads that list
-    itself, once for the connection, and looks in the group for the entry with the same file
-    name.  The URL downloads the uri of that entry.  Server replies with {"type":"fetch_url"} or
-    {"type":"fetch_error"} as for the other streams.
+    "shared" or "user", "group" is "template", or "cloudproviders" in the "shared" list only,
+    and "uri" is the uri of the entry as the "sharedSettings" or the "userSettings" stream
+    gives it.  The server downloads that list itself, once for the connection, and looks in
+    the group for the entry with the same file name.  The URL downloads the uri of that entry.
+    Server replies with {"type":"fetch_url"} or {"type":"fetch_error"} as for the other
+    streams.
 
 {"type":"upload","stream":"contents","requestId":"<id>"(,"lastModifiedTime":"<time>"|,"force":true)}
 

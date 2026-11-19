@@ -49,6 +49,9 @@ const std::string SettingsFileStream = "settingsFile";
 /// The group of a settings list whose files that stream gives.
 const std::string TemplateGroup = "template";
 
+/// A group whose files that stream gives from the shared list only.
+const std::string ProviderGroup = "cloudproviders";
+
 // Whether this server can speak to a client, given the client's "protocol" query parameter (the
 // number of the protocol that the client speaks, which only a broken client leaves out or garbles):
 bool acceptsProtocol(Poco::Net::HTTPRequest const & request) {
@@ -807,7 +810,7 @@ void CollabSocketHandler::handleSettingsFileFetch(const std::string& requestId,
         return;
     }
 
-    if (group != TemplateGroup)
+    if (group != TemplateGroup && !(group == ProviderGroup && list == "shared"))
     {
         sendFetchError(SettingsFileStream, requestId, "Unknown group");
         return;

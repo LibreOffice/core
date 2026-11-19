@@ -3458,12 +3458,15 @@ public:
             body = R"({"template":[{"uri":")" + settingsUri("shared/a.otp") +
                    R"(","stamp":"1"},{"uri":")" + settingsUri("shared/viewsetting.json") +
                    R"(","stamp":"1"}],"xcu":[{"uri":")" + settingsUri("shared/c.xcu") +
-                   R"(","stamp":"1"}]})";
+                   R"(","stamp":"1"}],"cloudproviders":[{"uri":")" +
+                   settingsUri("shared/providers.json") + R"(","stamp":"1"}]})";
             contentType = json;
         }
         else if (path == "/wopi/settings/userconfig.json" && count > 1)
         {
-            body = R"({"template":[{"uri":")" + settingsUri("user/b.otp") + R"(","stamp":"1"}]})";
+            body = R"({"template":[{"uri":")" + settingsUri("user/b.otp") +
+                   R"(","stamp":"1"}],"cloudproviders":[{"uri":")" +
+                   settingsUri("user/providers.json") + R"(","stamp":"1"}]})";
             contentType = json;
         }
         else if (path == "/wopi/settings/shared/a.otp")
@@ -3472,6 +3475,8 @@ public:
             body = R"({"zoteroAPIKey":"stored value","darkTheme":"true"})";
         else if (path == "/wopi/settings/shared/c.xcu")
             body = "shared xcu bytes";
+        else if (path == "/wopi/settings/shared/providers.json")
+            body = R"({"server":{"logo":"data:image/png;base64,AAAA"}})";
         else if (path == "/wopi/settings/user/b.otp")
             body = "user template bytes";
 
@@ -3612,6 +3617,11 @@ private:
             // The host fails the first request for the user list, and answers the second.
             { "user", "template", "user/b.otp", "Settings list not available", "" },
             { "user", "template", "user/b.otp", "", "user template bytes" },
+            // The provider file is a group of the shared list.
+            { "shared", "cloudproviders", "shared/providers.json", "",
+              R"({"server":{"logo":"data:image/png;base64,AAAA"}})" },
+            // The user list names the same group, and this stream does not give it from there.
+            { "user", "cloudproviders", "user/providers.json", "Unknown group", "" },
         };
         return all;
     }
