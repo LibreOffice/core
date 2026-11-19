@@ -1037,6 +1037,7 @@ void PresentationFragmentHandler::importSlide(sal_uInt32 nSlide, sal_Int32 nPage
                     lcl_insertModernComments(xModernCommentsHandler->getComments(),
                                              maModernAuthorList, xSlide);
                     aCommentFragmentPath.clear();
+                    mbModernCommentsRead = true;
                 }
             }
 
@@ -1082,6 +1083,7 @@ void PresentationFragmentHandler::importSlide(sal_uInt32 nSlide, sal_Int32 nPage
 
                 if (!pCommentsPersistPtr->getCommentsList().cmLst.empty())
                 {
+                    mbOlderCommentsRead = true;
                     //set comment chars for last comment on slide
                     SlideFragmentHandler* comment_handler =
                         dynamic_cast<SlideFragmentHandler*>(xCommentsFragmentHandler.get());
@@ -1156,6 +1158,24 @@ static void applyNotesPageSize(const Reference<frame::XModel>& xModel, const awt
     }
 }
 
+/** Records in the document that the comments of the presentation were all in the older comment
+    part. */
+static void keepOlderCommentPart(const XmlFilterBase& rFilter)
+{
+    try
+    {
+        uno::Reference<beans::XPropertySet> xDocProps(rFilter.getModel(), uno::UNO_QUERY_THROW);
+        comphelper::SequenceAsHashMap aGrabBag(xDocProps->getPropertyValue(u"InteropGrabBag"_ustr));
+        aGrabBag[u"OOXOlderCommentPart"_ustr] <<= true;
+        xDocProps->setPropertyValue(u"InteropGrabBag"_ustr,
+                                    uno::Any(aGrabBag.getAsConstPropertyValueList()));
+    }
+    catch (const uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("oox", "keepOlderCommentPart");
+    }
+}
+
 void PresentationFragmentHandler::finalizeImport()
 {
     PowerPointImport& rFilter = dynamic_cast< PowerPointImport& >( getFilter() );
@@ -1203,6 +1223,8 @@ void PresentationFragmentHandler::finalizeImport()
 
             saveSections();
             applyNotesPageSize(rFilter.getModel(), maNotesSize);
+            if (mbOlderCommentsRead && !mbModernCommentsRead)
+                keepOlderCommentPart(rFilter);
         }
         catch( cpo::uno::Exception& )
         {

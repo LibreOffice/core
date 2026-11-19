@@ -116,7 +116,6 @@ private:
                          sal_uInt32 nCreationId = 0,
                          const OUString& rModernCommentsRelId = OUString());
 
-    bool WriteComments( sal_uInt32 nPageNum );
     /** Writes the comments of one slide into the newer comment part.
 
         nSlideId and nCreationId are the identifier of the slide in the presentation and its
@@ -124,6 +123,11 @@ private:
         true when the slide had any comments.
      */
     bool WriteModernComments(sal_uInt32 nPageNum, sal_uInt32 nSlideId, sal_uInt32 nCreationId);
+    /** Writes the comments of one slide into the older comment part.
+
+        Returns true when the slide had any comments.
+     */
+    bool WriteComments(sal_uInt32 nPageNum);
     void ImplWriteBackground( const ::sax_fastparser::FSHelperPtr& pFS, const cpo::uno::Reference< css::beans::XPropertySet >& aXBackgroundPropSet );
     void WriteTransition( const ::sax_fastparser::FSHelperPtr& pFS );
 
@@ -135,7 +139,10 @@ private:
 
     sal_uInt32 GetNewSlideId() { return mnSlideIdMax ++; }
     sal_uInt32 GetNewSlideMasterId() { return mnSlideMasterIdMax ++; }
-    sal_Int32 GetAuthorIdAndLastIndex( const OUString& sAuthor, const OUString& sInitials, sal_Int32& nLastIndex );
+    /// The number of an author in the older comment part, and the index of the author's next
+    /// comment there in nLastIndex.
+    sal_Int32 GetAuthorIdAndLastIndex(const OUString& sAuthor, const OUString& sInitials,
+                                      sal_Int32& nLastIndex);
 
     // Write docProps/core.xml and docprops/custom.xml and docprops/app.xml
     void writeDocumentProperties();
@@ -208,6 +215,16 @@ private:
     /// Should we export as .pptm, ie. do we contain macros?
     bool mbPptm;
 
+    /// True when the comments go into the older comment part, and false for the newer one.
+    bool mbOlderCommentPart = false;
+    /** Whether the comments go into the older comment part.
+
+        They do when the document was read from a file that had its comments in that part only,
+        and no comment is a reply. The older part holds a reply through threading information
+        that we do not write, so a presentation with a reply goes into the newer part.
+     */
+    bool UseOlderCommentPart() const;
+
     // Export as a template
     bool mbExportTemplate;
 
@@ -252,35 +269,22 @@ private:
     // Get author id to remove personal info
     size_t GetInfoID( const OUString& sPersonalInfo ) const { return mpAuthorIDs->GetInfoID(sPersonalInfo); }
     struct AuthorComments {
-        sal_Int32 nId;
-        sal_Int32 nLastIndex;
         OUString sInitials;
-        /// Identifier of this author in the newer comment part, assigned on first use.
+        /// Identifier of this author in the newer comment part, empty until it is assigned.
         OUString sGuid;
-
-        AuthorComments()
-            : nId(0)
-            , nLastIndex(0)
-        {
-        }
-        AuthorComments(sal_Int32 nId_, sal_Int32 nLastIndex_, OUString sInitials_)
-            : nId(nId_)
-            , nLastIndex(nLastIndex_)
-            , sInitials(std::move(sInitials_))
-        {
-        }
+        /// Number of this author in the older comment part, -1 until it is assigned.
+        sal_Int32 nId = -1;
+        /// Index of the last comment of this author in the older comment part.
+        sal_Int32 nLastIndex = 0;
     };
     typedef std::unordered_map< OUString, struct AuthorComments > AuthorsMap;
     AuthorsMap maAuthors;
 
+    /// Writes the author list the older comment parts refer to.
     void WriteAuthors();
     /// Writes the author list the newer comment parts refer to.
     void WriteModernAuthors();
-    /** The identifier of an author in the newer comment part, assigned on first use.
-
-        Creates the author entry when it is not there yet, and leaves the index the older part
-        counts alone.
-     */
+    /// The identifier of an author in the newer comment part, assigned on first use.
     OUString GetAuthorGuid(const OUString& sAuthor, const OUString& sInitials);
 
     void WritePresentationProps();

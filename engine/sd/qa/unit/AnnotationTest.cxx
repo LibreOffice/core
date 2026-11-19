@@ -865,6 +865,27 @@ CPPUNIT_TEST_FIXTURE(AnnotationTest, testCommentPositionPptxRoundtrip)
     CPPUNIT_ASSERT_DOUBLES_EQUAL(75.5, aPosition.Y, 0.01);
 }
 
+CPPUNIT_TEST_FIXTURE(AnnotationTest, testOlderCommentPartPptxRoundtrip)
+{
+    // A presentation that had its comments in the older comment part only keeps them there.
+    createSdImpressDoc("pptx/pres-with-notes.pptx");
+    save(TestFilter::PPTX);
+
+    // Without the accompanying fix in place, this test would have failed with an expected 1 and
+    // an actual 0: the comments always went into the newer part.
+    xmlDocUniquePtr pRelations = parseExport(u"ppt/slides/_rels/slide1.xml.rels"_ustr);
+    assertXPath(pRelations,
+                "/rels:Relationships/rels:Relationship[@Target='../comments/comment1.xml']", 1);
+    assertXPath(pRelations,
+                "/rels:Relationships/rels:Relationship[@Target='../comments/modernComment_1.xml']",
+                0);
+    xmlDocUniquePtr pPresentationRelations = parseExport(u"ppt/_rels/presentation.xml.rels"_ustr);
+    assertXPath(pPresentationRelations,
+                "/rels:Relationships/rels:Relationship[@Target='commentAuthors.xml']", 1);
+    assertXPath(pPresentationRelations,
+                "/rels:Relationships/rels:Relationship[@Target='authors.xml']", 0);
+}
+
 CPPUNIT_TEST_FIXTURE(AnnotationTest, testModernCommentPptxRoundtrip)
 {
     // A thread of comments keeps its shape through a PPTX round trip, because the newer comment

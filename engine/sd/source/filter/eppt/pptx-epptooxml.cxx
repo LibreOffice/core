@@ -1045,6 +1045,8 @@ bool PowerPointExport::exportDocument()
     aProperty.Value <<= getFileUrl();
     aProperties.push_back(aProperty);
 
+    mbOlderCommentPart = UseOlderCommentPart();
+
     exportPPT(aProperties);
 
     // clamp to minimum values supported by PPTX
@@ -1099,9 +1101,10 @@ bool PowerPointExport::exportDocument()
         u"application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"_ustr,
         oox::getRelationship(Relationship::VIEWPROPS));
 
-    WriteAuthors();
-
-    WriteModernAuthors();
+    if (mbOlderCommentPart)
+        WriteAuthors();
+    else
+        WriteModernAuthors();
 
     WriteVBA();
 
@@ -2152,6 +2155,47 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
     }
 }
 
+void PowerPointExport::WriteModernAuthors()
+{
+    if (maAuthors.empty())
+        return;
+
+    FSHelperPtr pFS = openFragmentStreamWithSerializer(
+        u"ppt/authors.xml"_ustr, u"application/vnd.ms-powerpoint.authors+xml"_ustr);
+    addRelation(mPresentationFS->getOutputStream(),
+                oox::getRelationship(Relationship::MODERNCOMMENTAUTHORS), u"authors.xml");
+
+    pFS->startElementNS(XML_p188, XML_authorLst,
+                        FSNS(XML_xmlns, XML_p188), getNamespaceURL(OOX_NS(p188)));
+
+    for (const AuthorsMap::value_type& i : maAuthors)
+    {
+        // An author is named by an account with the provider that issued it. The author here has
+        // no account, so the name stands in for one and the provider is "None", which is what a
+        // local author without an account is written as.
+        pFS->singleElementNS(XML_p188, XML_author,
+                             XML_id, i.second.sGuid,
+                             XML_name, i.first,
+                             XML_initials, i.second.sInitials,
+                             XML_userId, i.first,
+                             XML_providerId, "None");
+    }
+
+    pFS->endElementNS(XML_p188, XML_authorLst);
+    pFS->endDocument();
+}
+
+OUString PowerPointExport::GetAuthorGuid(const OUString& sAuthor, const OUString& sInitials)
+{
+    AuthorComments& rAuthor = maAuthors[sAuthor];
+    if (rAuthor.sGuid.isEmpty())
+    {
+        rAuthor.sInitials = sInitials;
+        rAuthor.sGuid = tools::Guid(tools::Guid::Generate).getOUString();
+    }
+    return rAuthor.sGuid;
+}
+
 void PowerPointExport::WriteAuthors()
 {
     if (maAuthors.empty())
@@ -2181,59 +2225,46 @@ void PowerPointExport::WriteAuthors()
     pFS->endDocument();
 }
 
-void PowerPointExport::WriteModernAuthors()
-{
-    if (maAuthors.empty())
-        return;
-
-    FSHelperPtr pFS = openFragmentStreamWithSerializer(
-        u"ppt/authors.xml"_ustr, u"application/vnd.ms-powerpoint.authors+xml"_ustr);
-    addRelation(mPresentationFS->getOutputStream(),
-                oox::getRelationship(Relationship::MODERNCOMMENTAUTHORS), u"authors.xml");
-
-    pFS->startElementNS(XML_p188, XML_authorLst,
-                        FSNS(XML_xmlns, XML_p188), getNamespaceURL(OOX_NS(p188)));
-
-    for (const AuthorsMap::value_type& i : maAuthors)
-    {
-        if (i.second.sGuid.isEmpty())
-            continue; // no comment referred to this author by the newer identifier
-        // An author is named by an account with the provider that issued it. The author here has
-        // no account, so the name stands in for one and the provider is "None", which is what a
-        // local author without an account is written as.
-        pFS->singleElementNS(XML_p188, XML_author,
-                             XML_id, i.second.sGuid,
-                             XML_name, i.first,
-                             XML_initials, i.second.sInitials,
-                             XML_userId, i.first,
-                             XML_providerId, "None");
-    }
-
-    pFS->endElementNS(XML_p188, XML_authorLst);
-    pFS->endDocument();
-}
-
-OUString PowerPointExport::GetAuthorGuid(const OUString& sAuthor, const OUString& sInitials)
-{
-    if (maAuthors.count(sAuthor) <= 0)
-        maAuthors.emplace(sAuthor, AuthorComments(maAuthors.size(), 0, sInitials));
-
-    AuthorComments& rAuthor = maAuthors[sAuthor];
-    if (rAuthor.sGuid.isEmpty())
-        rAuthor.sGuid = tools::Guid(tools::Guid::Generate).getOUString();
-    return rAuthor.sGuid;
-}
-
 sal_Int32 PowerPointExport::GetAuthorIdAndLastIndex(const OUString& sAuthor,
                                                     const OUString& sInitials,
                                                     sal_Int32& nLastIndex)
 {
-    if (maAuthors.count(sAuthor) <= 0)
-        maAuthors.emplace(sAuthor, AuthorComments(maAuthors.size(), 0, sInitials));
+    AuthorComments& rAuthor = maAuthors[sAuthor];
+    if (rAuthor.nId < 0)
+    {
+        rAuthor.sInitials = sInitials;
+        rAuthor.nId = maAuthors.size() - 1;
+    }
+    nLastIndex = ++rAuthor.nLastIndex;
+    return rAuthor.nId;
+}
 
-    nLastIndex = ++maAuthors[ sAuthor ].nLastIndex;
+bool PowerPointExport::UseOlderCommentPart() const
+{
+    if (!mXModel.is()
+        || !mXModel->getPropertySetInfo()->hasPropertyByName(u"InteropGrabBag"_ustr))
+        return false;
+    if (!comphelper::SequenceAsHashMap(mXModel->getPropertyValue(u"InteropGrabBag"_ustr))
+             .getUnpackedValueOrDefault(u"OOXOlderCommentPart"_ustr, false))
+        return false;
 
-    return maAuthors[ sAuthor ].nId;
+    Reference<XDrawPages> xPages = mXModel->getDrawPages();
+    for (sal_Int32 i = 0; i < xPages->getCount(); ++i)
+    {
+        Reference<XAnnotationAccess> xAnnotationAccess(xPages->getByIndex(i), UNO_QUERY);
+        if (!xAnnotationAccess.is())
+            continue;
+        Reference<XAnnotationEnumeration> xEnumeration(
+            xAnnotationAccess->createAnnotationEnumeration());
+        while (xEnumeration->hasMoreElements())
+        {
+            Reference<XAnnotation> xAnnotation(xEnumeration->nextElement());
+            auto pAnnotation = dynamic_cast<sdr::annotation::Annotation*>(xAnnotation.get());
+            if (pAnnotation && pAnnotation->GetParentId() != 0)
+                return false;
+        }
+    }
+    return true;
 }
 
 void PowerPointExport::WriteKeptPart(std::u16string_view rGrabBagKey, std::u16string_view rTarget,
@@ -2769,13 +2800,13 @@ void PowerPointExport::ImplWriteSlide(sal_uInt32 nPageNum, sal_uInt32 nMasterNum
     WriteTransition(pFS);
     WriteAnimations(pFS, mXDrawPage, *this);
 
-    // The newer comment part goes out beside the older one: it is the only one with somewhere to
-    // put a reply and the moment a comment was written, while the older one is all a reader that
-    // predates it understands. Its entries name the slide by a creation identifier, which the
-    // slide then carries too, and the slide refers to the part from its extension list.
+    // The comments go out in one comment part only. A reader that knows both parts shows every
+    // comment twice when both are there. The newer part names the slide by a creation
+    // identifier, which the slide then carries too, and the slide refers to the part from its
+    // extension list.
     const sal_uInt32 nCreationId = comphelper::rng::uniform_uint_distribution(1, SAL_MAX_INT32);
     OUString sModernCommentsRelId;
-    if (WriteModernComments(nPageNum, nSlideId, nCreationId))
+    if (!mbOlderCommentPart && WriteModernComments(nPageNum, nSlideId, nCreationId))
         sModernCommentsRelId = addRelation(
             pFS->getOutputStream(), oox::getRelationship(Relationship::MODERNCOMMENTS),
             Concat2View("../comments/modernComment_" + OUString::number(nPageNum + 1) + ".xml"));
@@ -2792,10 +2823,8 @@ void PowerPointExport::ImplWriteSlide(sal_uInt32 nPageNum, sal_uInt32 nMasterNum
                     OUString::number(GetLayoutFileId(GetLayoutOffset(mXPagePropSet), nMasterNum)) +
                     ".xml"));
 
-    if (WriteComments(nPageNum))
-        // add implicit relation to slide comments
-        addRelation(pFS->getOutputStream(),
-                    oox::getRelationship(Relationship::COMMENTS),
+    if (mbOlderCommentPart && WriteComments(nPageNum))
+        addRelation(pFS->getOutputStream(), oox::getRelationship(Relationship::COMMENTS),
                     Concat2View("../comments/comment" + OUString::number(nPageNum + 1) + ".xml"));
 
     SAL_INFO("sd.eppt", "----------------");

@@ -1009,15 +1009,17 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testTdf133502)
 {
     createSdImpressDoc("odp/tdf133502.odp");
     save(TestFilter::PPTX);
-    xmlDocUniquePtr pXmlDocRels = parseExport(u"ppt/comments/comment1.xml"_ustr);
+    xmlDocUniquePtr pXmlDocRels = parseExport(u"ppt/comments/modernComment_1.xml"_ustr);
 
     // Without the fix to tdf#168754 the special characters would cause errors during parsing
-    assertXPathContent(pXmlDocRels, "/p:cmLst/p:cm/p:text",
-                       u"Test for creator-initials\n< > & \" '");
+    assertXPathContent(pXmlDocRels, "/p188:cmLst/p188:cm/p188:txBody/a:p[1]/a:r/a:t",
+                       u"Test for creator-initials");
+    assertXPathContent(pXmlDocRels, "/p188:cmLst/p188:cm/p188:txBody/a:p[2]/a:r/a:t",
+                       u"< > & \" '");
 
     // Without the fix in place, the comment position would have been 0,0
-    assertXPath(pXmlDocRels, "/p:cmLst/p:cm/p:pos", "x", u"2032");
-    assertXPath(pXmlDocRels, "/p:cmLst/p:cm/p:pos", "y", u"1029");
+    assertXPath(pXmlDocRels, "/p188:cmLst/p188:cm/p188:pos", "x", u"3226320");
+    assertXPath(pXmlDocRels, "/p188:cmLst/p188:cm/p188:pos", "y", u"1632960");
 }
 
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testTdf105739)

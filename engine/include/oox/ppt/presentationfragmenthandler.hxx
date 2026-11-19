@@ -91,6 +91,10 @@ private:
     bool                        mbCommentAuthorsRead; // read commentAuthors.xml only once
     ModernCommentAuthorList maModernAuthorList;
     bool mbModernCommentAuthorsRead = false; // read authors.xml only once
+    /// True when any slide took its comments from the older comment part.
+    bool mbOlderCommentsRead = false;
+    /// True when any slide took its comments from the newer comment part.
+    bool mbModernCommentsRead = false;
 
     bool mbEmbedTrueTypeFonts = false;
     bool mbInSectionExtension = false;

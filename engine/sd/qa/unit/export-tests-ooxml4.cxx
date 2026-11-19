@@ -1522,15 +1522,30 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testNotesAuthorDate)
 
         pXml = parseExport(u"ppt/comments/comment1.xml"_ustr);
         assertXPathNoAttribute(pXml, "/p:cmLst/p:cm", "dt");
-
-        // The newer comment part holds the same comments, so it leaves out the same things: the
-        // moment each was written, and the initials that would name the author.
-        pXml = parseExport(u"ppt/comments/modernComment_1.xml"_ustr);
-        assertXPathNoAttribute(pXml, "/p188:cmLst/p188:cm", "created");
-        pXml = parseExport(u"ppt/authors.xml"_ustr);
-        assertXPath(pXml, "/p188:authorLst/p188:author[@name='Author1']", "initials", u"A1");
-        assertXPath(pXml, "/p188:authorLst/p188:author[@name='Author2']", "initials", u"A2");
     }
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testNotesAuthorDateModern)
+{
+    // The newer comment part leaves out the same personal information as the older one: the
+    // moment each comment was written, and the names and initials that would name the authors.
+    createSdImpressDoc("pptx/pres-with-notes.pptx");
+    // Saved as ODF, the presentation no longer records that its comments were in the older
+    // part, so they go into the newer one. Comments in ODF are written in the officeooo
+    // namespace, which does not pass export validation.
+    skipValidation();
+    saveAndReload(TestFilter::ODP);
+
+    using ScriptingCfg = officecfg::Office::Common::Security::Scripting;
+    ScopedConfigValue<ScriptingCfg::RemovePersonalInfoOnSaving> aCfg1(true);
+    ScopedConfigValue<ScriptingCfg::KeepNoteAuthorDateInfoOnSaving> aCfg2(false);
+    save(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXml = parseExport(u"ppt/comments/modernComment_1.xml"_ustr);
+    assertXPathNoAttribute(pXml, "/p188:cmLst/p188:cm", "created");
+    pXml = parseExport(u"ppt/authors.xml"_ustr);
+    assertXPath(pXml, "/p188:authorLst/p188:author[@name='Author1']", "initials", u"A1");
+    assertXPath(pXml, "/p188:authorLst/p188:author[@name='Author2']", "initials", u"A2");
 }
 
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testModernCommentAnchor)
@@ -1539,6 +1554,11 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testModernCommentAnchor)
     // author has an account. A PPTX reader rejects the comment part without these and asks to
     // repair the file.
     createSdImpressDoc("pptx/pres-with-notes.pptx");
+    // Saved as ODF, the presentation no longer records that its comments were in the older
+    // part, so they go into the newer one. Comments in ODF are written in the officeooo
+    // namespace, which does not pass export validation.
+    skipValidation();
+    saveAndReload(TestFilter::ODP);
     save(TestFilter::PPTX);
 
     xmlDocUniquePtr pPresentation = parseExport(u"ppt/presentation.xml"_ustr);
@@ -1559,6 +1579,13 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testModernCommentAnchor)
         assertXPath(pRelations,
                     "/rels:Relationships/rels:Relationship[@Id='" + aRelationId.toUtf8() + "']",
                     "Target", Concat2View("../comments/modernComment_" + aSlide + ".xml"));
+        // Without the accompanying fix in place, this test would have failed with an expected 0
+        // and an actual 1: the older comment part was written beside the newer one, and a reader
+        // that knows both showed every comment twice.
+        assertXPath(pRelations,
+                    "/rels:Relationships/rels:Relationship[@Type='http://schemas.openxmlformats.org/"
+                    "officeDocument/2006/relationships/comments']",
+                    0);
 
         // Without the accompanying fix in place, this test would have failed: the entry had no
         // anchor at all.
