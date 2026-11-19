@@ -21,8 +21,9 @@ describe('AccountPresetSync', function () {
 	const pieceBytes = 90 * 1024;
 
 	// Fake dependencies that record every call. lists gives the settings list of each stream,
-	// and a missing one cannot be fetched. wanted gives what applyList answers for each list.
-	// refusedOffsets gives the offsets at which storePart answers false.
+	// and a missing one cannot be fetched. wanted gives what applyList answers, by the key
+	// list/group first and by the key list second. refusedOffsets gives the offsets at which
+	// storePart answers false.
 	function fakeDeps(
 		lists: any,
 		wanted: any,
@@ -53,7 +54,9 @@ describe('AccountPresetSync', function () {
 			},
 			applyList: (list: string, group: string, entriesJson: string) => {
 				calls.applyList.push([list, group, entriesJson]);
-				return Promise.resolve(wanted[list] || []);
+				return Promise.resolve(
+					wanted[list + '/' + group] || wanted[list] || [],
+				);
 			},
 			storePart: (
 				list: string,
@@ -101,14 +104,19 @@ describe('AccountPresetSync', function () {
 		nodeassert.deepStrictEqual(fake.calls.finishFile, [
 			['shared', 'template', uriB, '7'],
 		]);
-		nodeassert.deepStrictEqual(fake.calls.applyList[0], [
-			'shared',
-			'template',
-			JSON.stringify([
-				{ uri: uriA, stamp: '1' },
-				{ uri: uriB, stamp: '7' },
-			]),
-		]);
+		const isSharedTemplateCall = (call: any[]) =>
+			call[0] === 'shared' && call[1] === 'template';
+		nodeassert.deepStrictEqual(
+			fake.calls.applyList.find(isSharedTemplateCall),
+			[
+				'shared',
+				'template',
+				JSON.stringify([
+					{ uri: uriA, stamp: '1' },
+					{ uri: uriB, stamp: '7' },
+				]),
+			],
+		);
 	});
 
 	it('a list that cannot be fetched is left alone', async function () {
@@ -137,10 +145,13 @@ describe('AccountPresetSync', function () {
 		);
 		await syncAccountPresets(fake.deps);
 
-		nodeassert.deepStrictEqual(fake.calls.applyList, [
-			['shared', 'template', '[]'],
-			['user', 'template', '[]'],
-		]);
+		nodeassert.deepStrictEqual(
+			fake.calls.applyList.filter((call) => call[1] === 'template'),
+			[
+				['shared', 'template', '[]'],
+				['user', 'template', '[]'],
+			],
+		);
 	});
 
 	it('a file that fails does not stop the next one', async function () {
@@ -261,5 +272,154 @@ describe('AccountPresetSync', function () {
 		nodeassert.deepStrictEqual(fake.calls.finishFile, [
 			['shared', 'template', uriB, '7'],
 		]);
+	});
+
+	describe('provider file', function () {
+		const providerUriA = 'https://cloud.example/settings/shared/providers.json';
+		const providerUriB = 'https://cloud.example/settings/shared/second.json';
+		let warnings: any[][];
+		let originalWarn: any;
+
+		beforeEach(function () {
+			warnings = [];
+			originalWarn = window.app.console.warn;
+			window.app.console.warn = (...args: any[]) => {
+				warnings.push(args);
+			};
+		});
+
+		afterEach(function () {
+			window.app.console.warn = originalWarn;
+		});
+
+		function providerList(): string {
+			return JSON.stringify({
+				template: [],
+				cloudproviders: [
+					{ uri: providerUriA, stamp: '3' },
+					{ uri: providerUriB, stamp: '4' },
+				],
+			});
+		}
+
+		it('fetches the first provider file of the shared list', async function () {
+			const fake = fakeDeps(
+				{ sharedSettings: providerList(), userSettings: '{}' },
+				{ 'shared/cloudproviders': [providerUriA, providerUriB] },
+			);
+			await syncAccountPresets(fake.deps);
+
+			nodeassert.deepStrictEqual(
+				fake.calls.applyList.filter((call) => call[1] === 'cloudproviders'),
+				[
+					[
+						'shared',
+						'cloudproviders',
+						JSON.stringify([{ uri: providerUriA, stamp: '3' }]),
+					],
+				],
+			);
+			nodeassert.deepStrictEqual(fake.calls.storePart, [
+				[
+					'shared',
+					'cloudproviders',
+					providerUriA,
+					0,
+					btoa('bytes of ' + providerUriA),
+				],
+			]);
+			nodeassert.deepStrictEqual(fake.calls.finishFile, [
+				['shared', 'cloudproviders', providerUriA, '3'],
+			]);
+		});
+
+		it('the user list gives no provider file', async function () {
+			const fake = fakeDeps(
+				{
+					sharedSettings: '{}',
+					userSettings: JSON.stringify({
+						cloudproviders: [{ uri: providerUriA, stamp: '3' }],
+					}),
+				},
+				{ 'user/cloudproviders': [providerUriA] },
+			);
+			await syncAccountPresets(fake.deps);
+
+			nodeassert.deepStrictEqual(
+				fake.calls.applyList.filter(
+					(call) => call[0] === 'user' && call[1] === 'cloudproviders',
+				),
+				[],
+			);
+			nodeassert.deepStrictEqual(
+				fake.calls.storePart.filter(
+					(call) => call[0] === 'user' && call[1] === 'cloudproviders',
+				),
+				[],
+			);
+		});
+
+		it('a shared list with no cloudproviders group applies an empty group', async function () {
+			const fake = fakeDeps(
+				{ sharedSettings: '{"template":[]}', userSettings: '{}' },
+				{},
+			);
+			await syncAccountPresets(fake.deps);
+
+			nodeassert.deepStrictEqual(
+				fake.calls.applyList.filter((call) => call[1] === 'cloudproviders'),
+				[['shared', 'cloudproviders', '[]']],
+			);
+		});
+
+		it('a provider file over 524288 bytes is not stored', async function () {
+			const fake = fakeDeps(
+				{ sharedSettings: providerList(), userSettings: '{}' },
+				{ 'shared/cloudproviders': [providerUriA] },
+			);
+			fake.deps.download = ((download) => (url: string, maxBytes: number) =>
+				url === 'file:' + providerUriA ?
+					Promise.resolve(new ArrayBuffer(524289))
+				:	download(url, maxBytes))(fake.deps.download);
+			await syncAccountPresets(fake.deps);
+
+			nodeassert.deepStrictEqual(fake.calls.storePart, []);
+			nodeassert.strictEqual(warnings.length, 1);
+		});
+
+		it('the provider file is stored before the templates of the shared list', async function () {
+			const templateUri = 'https://cloud.example/settings/shared/letter.ott';
+			const fake = fakeDeps(
+				{
+					sharedSettings: JSON.stringify({
+						template: [{ uri: templateUri, stamp: '1' }],
+						cloudproviders: [{ uri: providerUriA, stamp: '3' }],
+					}),
+					userSettings: '{}',
+				},
+				{ shared: [templateUri, providerUriA] },
+			);
+			await syncAccountPresets(fake.deps);
+
+			nodeassert.deepStrictEqual(
+				fake.calls.finishFile.map((call) => call[1]),
+				['cloudproviders', 'template'],
+			);
+		});
+
+		it('the list is fetched one time for its two groups', async function () {
+			const fake = fakeDeps(
+				{ sharedSettings: providerList(), userSettings: '{}' },
+				{},
+			);
+			await syncAccountPresets(fake.deps);
+
+			nodeassert.strictEqual(
+				fake.calls.fetchStream.filter(
+					(request) => request.stream === 'sharedSettings',
+				).length,
+				1,
+			);
+		});
 	});
 });
