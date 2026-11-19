@@ -349,6 +349,105 @@ describe('BackstageCloudKinds', function () {
 		nodeassert.deepStrictEqual(kinds(), ['ourcloud', 'other']);
 	});
 
+	it('logs a warning when a provider file names a kind that the list already has', function () {
+		cacheList([provider('nextcloud')]);
+		const warnings = warningsOf(() => {
+			BackstageCloudKinds.replaceProviderFiles(
+				[
+					fileEntry('nextcloud-1', [
+						provider('nextcloud', { label: 'Imitation' }),
+						provider('ourcloud'),
+					]),
+				],
+				['nextcloud-1'],
+			);
+		});
+		nodeassert.strictEqual(warnings.length, 1);
+		nodeassert.ok(warnings[0].indexOf('account nextcloud-1') >= 0, warnings[0]);
+		nodeassert.ok(warnings[0].indexOf('kind nextcloud') >= 0, warnings[0]);
+	});
+
+	it('logs no warning about a listed kind when a branding declares the list', function () {
+		cacheList([provider('nextcloud')]);
+		globals.brandCloudProviders = [{ kind: 'acme', label: 'Acme' }];
+		const warnings = warningsOf(() => {
+			BackstageCloudKinds.replaceProviderFiles(
+				[
+					fileEntry('nextcloud-1', [
+						provider('nextcloud', { label: 'Imitation' }),
+					]),
+				],
+				['nextcloud-1'],
+			);
+		});
+		nodeassert.deepStrictEqual(warnings, []);
+	});
+
+	it('logs a warning when a second provider file changes an added provider', function () {
+		const warnings = warningsOf(() => {
+			BackstageCloudKinds.replaceProviderFiles(
+				[
+					fileEntry('a-1', [provider('ourcloud', { label: 'First' })]),
+					fileEntry('b-2', [provider('ourcloud', { label: 'Second' })]),
+				],
+				['a-1', 'b-2'],
+			);
+		});
+		nodeassert.strictEqual(warnings.length, 1);
+		nodeassert.ok(warnings[0].indexOf('account b-2') >= 0, warnings[0]);
+		nodeassert.ok(warnings[0].indexOf('kind ourcloud') >= 0, warnings[0]);
+	});
+
+	it('logs no warning when two accounts of one server add the same provider', function () {
+		const warnings = warningsOf(() => {
+			BackstageCloudKinds.replaceProviderFiles(
+				[
+					fileEntry('a-1', [provider('ourcloud')]),
+					fileEntry('a-2', [provider('ourcloud')]),
+				],
+				['a-1', 'a-2'],
+			);
+		});
+		nodeassert.deepStrictEqual(warnings, []);
+		nodeassert.deepStrictEqual(kinds(), ['ourcloud', 'other']);
+	});
+
+	it('logs the warning when a downloaded list brings the kind of an added provider', async function () {
+		const originalFetch = globals.fetch;
+		globals.fetch = () =>
+			Promise.resolve({
+				ok: true,
+				status: 200,
+				text: () =>
+					Promise.resolve(
+						providerFileText({ providers: [provider('nextcloud')] }),
+					),
+			});
+		const originalWarn = app.console.warn;
+		const warnings: string[] = [];
+		app.console.warn = (...args: any[]) => {
+			warnings.push(args.join(' '));
+		};
+		try {
+			BackstageCloudKinds.replaceProviderFiles(
+				[
+					fileEntry('nextcloud-1', [
+						provider('nextcloud', { label: 'Imitation' }),
+					]),
+				],
+				['nextcloud-1'],
+			);
+			nodeassert.deepStrictEqual(warnings, []);
+			nodeassert.strictEqual(await BackstageCloudKinds.refreshList(), true);
+		} finally {
+			globals.fetch = originalFetch;
+			app.console.warn = originalWarn;
+		}
+		nodeassert.strictEqual(warnings.length, 1);
+		nodeassert.ok(warnings[0].indexOf('account nextcloud-1') >= 0, warnings[0]);
+		nodeassert.ok(warnings[0].indexOf('kind nextcloud') >= 0, warnings[0]);
+	});
+
 	it('shows an account as Other when the file that added its kind is gone', function () {
 		BackstageCloudKinds.replaceProviderFiles(
 			[fileEntry('a-1', [provider('ourcloud')])],

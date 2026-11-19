@@ -83,30 +83,63 @@ namespace BackstageCloudKinds {
 					typeof candidate.text === 'string',
 			);
 			if (!entry) return;
-			const file = CloudProviderList.parseProviderFile(entry.text, (reason) => {
-				window.app.console.warn(
-					'Cloud provider file of account ' +
-						accountId +
-						': ' +
-						reason +
-						', so it is ignored',
-				);
-			});
+			const file = CloudProviderList.parseProviderFile(entry.text, (reason) =>
+				warnAboutProviderFile(accountId, reason + ', so it is ignored'),
+			);
 			if (file) providerFileByAccount.set(accountId, file);
 		});
+		warnAboutLeftOutProviders();
 	}
 
+	// listed, followed by the providers that the provider files add. onLeftOut gets each provider
+	// that is left out because an entry of its kind with another label or logo comes first.
 	function appendUnlistedServerProviders(
 		listed: CloudKindEntry[],
+		onLeftOut?: (accountId: string, kind: CloudProviderKind) => void,
 	): CloudKindEntry[] {
 		const offered = listed.slice();
-		providerFileByAccount.forEach((file) => {
+		providerFileByAccount.forEach((file, accountId) => {
 			file.providers.forEach((provider) => {
-				if (!offered.some((entry) => entry.kind === provider.kind))
-					offered.push(kindEntryOf(provider));
+				const candidate = kindEntryOf(provider);
+				const listedEntry = offered.find(
+					(entry) => entry.kind === candidate.kind,
+				);
+				if (!listedEntry) offered.push(candidate);
+				else if (onLeftOut && !hasSameLabelAndLogos(listedEntry, candidate))
+					onLeftOut(accountId, candidate.kind);
 			});
 		});
 		return offered;
+	}
+
+	function hasSameLabelAndLogos(
+		one: CloudKindEntry,
+		other: CloudKindEntry,
+	): boolean {
+		return (
+			one.label === other.label &&
+			one.logo === other.logo &&
+			one.logoDark === other.logoDark
+		);
+	}
+
+	// Logs one warning for each provider of a provider file that is left out of the list.
+	function warnAboutLeftOutProviders(): void {
+		if (isBranded()) return;
+		appendUnlistedServerProviders(downloadedKinds(), (accountId, kind) =>
+			warnAboutProviderFile(
+				accountId,
+				'the list already has the kind ' +
+					kind +
+					', so that provider is ignored',
+			),
+		);
+	}
+
+	function warnAboutProviderFile(accountId: string, problem: string): void {
+		window.app.console.warn(
+			'Cloud provider file of account ' + accountId + ': ' + problem,
+		);
 	}
 
 	// The service an account is drawn as. An account stored while another branding was in
@@ -205,7 +238,10 @@ namespace BackstageCloudKinds {
 		return CloudProviderList.refresh(
 			(url, init) => fetch(url, init),
 			storage,
-		).then((data) => data !== null);
+		).then((data) => {
+			if (data !== null) warnAboutLeftOutProviders();
+			return data !== null;
+		});
 	}
 
 	// The storage of the page, or null where the browser refuses access to it.
