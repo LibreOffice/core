@@ -162,4 +162,5 @@
 /// <reference path="./CloudProviderList.test.ts" />
 /// <reference path="./BackstageCloudKinds.test.ts" />
 /// <reference path="./BackstageKindDropdown.test.ts" />
+/// <reference path="./BackstageProviderFiles.test.ts" />
 // NOTE: reference new tests here ...

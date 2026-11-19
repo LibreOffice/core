@@ -1425,6 +1425,23 @@ QVariant Bridge::cool(const QString& messageStr)
         }
         return result;
     }
+    else if (tokens.equals(0, "GETACCOUNTCLOUDPROVIDERS"))
+    {
+        QJsonArray result;
+        for (const QString& accountId : Application::accountIdsWithPresets())
+        {
+            std::optional<std::string> text =
+                Application::getAccountPresets(accountId)->providerFileText();
+            if (!text)
+                continue;
+
+            QJsonObject entry;
+            entry["account"] = accountId;
+            entry["text"] = QString::fromStdString(*text);
+            result.append(entry);
+        }
+        return result;
+    }
     else if (tokens.equals(0, "PICKUSERTEMPLATE"))
     {
         QStringList patterns;

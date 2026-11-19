@@ -86,6 +86,33 @@ class BackstageView extends window.L.Class {
 		// In the capture phase, so the key reaches this listener before any element of the page.
 		this.boundOnCloseKeyDown = (e: KeyboardEvent) => this.onCloseKeyDown(e);
 		document.addEventListener('keydown', this.boundOnCloseKeyDown, true);
+		if (this.hasAccountStore()) this.loadProviderFiles();
+	}
+
+	// The reply of the app to GETACCOUNTCLOUDPROVIDERS: the cloud provider file that the server
+	// of each account shares, if any.
+	private providerFilesReply: unknown = [];
+
+	// Asks the app for the cloud provider files of the servers of the accounts. An error leaves an
+	// empty list.
+	private async loadProviderFiles(): Promise<void> {
+		const request = this.viewRequest;
+		try {
+			this.providerFilesReply = await window.postMobileCall(
+				'GETACCOUNTCLOUDPROVIDERS',
+			);
+		} catch (error) {
+			this.providerFilesReply = [];
+		}
+		this.applyProviderFiles();
+		if (this.isVisible && request === this.viewRequest) this.renderOpenView();
+	}
+
+	private applyProviderFiles(): void {
+		BackstageCloudKinds.replaceProviderFiles(
+			this.providerFilesReply,
+			this.getRegisteredCloudProviders().map((provider) => provider.id),
+		);
 	}
 
 	private createContainer(): HTMLElement {
@@ -610,6 +637,7 @@ class BackstageView extends window.L.Class {
 							this.showRemoveConfirmDialog(provider, async () => {
 								if (!(await this.removeCloudProvider(provider.id))) return;
 								close();
+								this.applyProviderFiles();
 								this.renderOpenView();
 							})
 					:	undefined,
@@ -934,6 +962,12 @@ class BackstageView extends window.L.Class {
 	// Only the Qt app keeps templates of the user so far.
 	private hasUserTemplates(): boolean {
 		return !!window.ThisIsTheQtApp;
+	}
+
+	// Only the Qt app keeps files per cloud account. The editor frame of an account window has no
+	// access to them.
+	private hasAccountStore(): boolean {
+		return !!window.ThisIsTheQtApp && !window.codaRemotePage;
 	}
 
 	private async loadUserTemplates(): Promise<void> {
@@ -1663,6 +1697,7 @@ class BackstageView extends window.L.Class {
 			this.hideDocumentContainer();
 			this.updateSaveButtonState();
 			this.fireMapEvent('backstageshow');
+			if (this.hasAccountStore()) this.loadProviderFiles();
 		}
 
 		if (tab === 'new') {
