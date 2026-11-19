@@ -2260,7 +2260,7 @@ bool PowerPointExport::UseOlderCommentPart() const
         {
             Reference<XAnnotation> xAnnotation(xEnumeration->nextElement());
             auto pAnnotation = dynamic_cast<sdr::annotation::Annotation*>(xAnnotation.get());
-            if (pAnnotation && pAnnotation->GetParentId() != 0)
+            if (pAnnotation && (pAnnotation->GetParentId() != 0 || pAnnotation->IsResolved()))
                 return false;
         }
     }
@@ -2491,9 +2491,12 @@ bool PowerPointExport::WriteModernComments(sal_uInt32 nPageNum, sal_uInt32 nSlid
             bRemoveCommentAuthorDates
                 ? "Author" + OUString::number(GetInfoID(xAnnotation->getAuthor()))
                 : xAnnotation->getAuthor());
+        // A thread is resolved as a whole, so only the entry that starts it has a status.
         pFS->startElementNS(XML_p188, XML_cm,
                             XML_id, tools::Guid(tools::Guid::Generate).getOUString(),
                             XML_authorId, GetAuthorGuid(aAuthor, getInitials(*xAnnotation)),
+                            XML_status,
+                            sax_fastparser::UseIf("resolved", xAnnotation->IsResolved()),
                             XML_created,
                             getModernCommentCreated(*xAnnotation, bRemoveCommentAuthorDates));
 

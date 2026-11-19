@@ -257,6 +257,7 @@ void lcl_insertModernComments(const std::vector<ModernComment>& rComments,
         {
             // Every one of these comments can be replied to and resolved.
             xInserted->SetThreaded(true);
+            xInserted->SetResolved(rComment.mbResolved);
             if (rComment.mnParentIndex >= 0
                 && o3tl::make_unsigned(rComment.mnParentIndex) < aInserted.size()
                 && aInserted[rComment.mnParentIndex].is())

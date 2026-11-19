@@ -63,6 +63,8 @@ ModernCommentsFragmentHandler::onCreateContext(sal_Int32 nElement, const Attribu
             aComment.maCreated = rAttribs.getStringDefaulted(XML_created);
             if (nElement == P188_TOKEN(reply))
                 aComment.mnParentIndex = mnRootIndex;
+            else
+                aComment.mbResolved = rAttribs.getStringDefaulted(XML_status) == "resolved";
             maComments.push_back(aComment);
             mnCurrentIndex = static_cast<sal_Int32>(maComments.size()) - 1;
             if (nElement == P188_TOKEN(cm))

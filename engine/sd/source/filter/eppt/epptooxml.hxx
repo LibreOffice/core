@@ -220,8 +220,9 @@ private:
     /** Whether the comments go into the older comment part.
 
         They do when the document was read from a file that had its comments in that part only,
-        and no comment is a reply. The older part holds a reply through threading information
-        that we do not write, so a presentation with a reply goes into the newer part.
+        no comment is a reply and no thread is resolved. The older part holds a reply through
+        threading information that we do not write, and it holds no resolved state at all, so a
+        presentation with either goes into the newer part.
      */
     bool UseOlderCommentPart() const;
 

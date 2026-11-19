@@ -867,7 +867,8 @@ CPPUNIT_TEST_FIXTURE(AnnotationTest, testCommentPositionPptxRoundtrip)
 
 CPPUNIT_TEST_FIXTURE(AnnotationTest, testOlderCommentPartPptxRoundtrip)
 {
-    // A presentation that had its comments in the older comment part only keeps them there.
+    // A presentation that had its comments in the older comment part only keeps them there. Once
+    // a thread is resolved, which only the newer part can hold, all comments go into that one.
     createSdImpressDoc("pptx/pres-with-notes.pptx");
     save(TestFilter::PPTX);
 
@@ -884,6 +885,60 @@ CPPUNIT_TEST_FIXTURE(AnnotationTest, testOlderCommentPartPptxRoundtrip)
                 "/rels:Relationships/rels:Relationship[@Target='commentAuthors.xml']", 1);
     assertXPath(pPresentationRelations,
                 "/rels:Relationships/rels:Relationship[@Target='authors.xml']", 0);
+
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    SdPage* pPage = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard);
+    CPPUNIT_ASSERT(!pPage->getAnnotations().empty());
+    pPage->getAnnotations()[0]->SetThreaded(true);
+    pPage->getAnnotations()[0]->SetResolved(true);
+    save(TestFilter::PPTX);
+
+    pRelations = parseExport(u"ppt/slides/_rels/slide1.xml.rels"_ustr);
+    assertXPath(pRelations,
+                "/rels:Relationships/rels:Relationship[@Target='../comments/comment1.xml']", 0);
+    assertXPath(pRelations,
+                "/rels:Relationships/rels:Relationship[@Target='../comments/modernComment_1.xml']",
+                1);
+    xmlDocUniquePtr pComments = parseExport(u"ppt/comments/modernComment_1.xml"_ustr);
+    assertXPath(pComments, "/p188:cmLst/p188:cm[1]", "status", u"resolved");
+}
+
+CPPUNIT_TEST_FIXTURE(AnnotationTest, testCommentResolvedPptxRoundtrip)
+{
+    // A resolved comment stays resolved through a PPTX round trip, and an open one stays open.
+    createSdImpressDoc();
+    for (const auto& rText : { u"Done"_ustr, u"Open"_ustr })
+    {
+        dispatchCommand(mxComponent, u".uno:InsertAnnotation"_ustr,
+                        comphelper::InitPropertySequence({ { u"Text"_ustr, cpo::uno::Any(rText) } }));
+    }
+
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    SdPage* pPage = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard);
+    CPPUNIT_ASSERT_EQUAL(size_t(2), pPage->getAnnotations().size());
+    pPage->getAnnotations()[0]->SetThreaded(true);
+    pPage->getAnnotations()[0]->SetResolved(true);
+
+    saveAndReload(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXml = parseExport(u"ppt/comments/modernComment_1.xml"_ustr);
+    assertXPath(pXml, "/p188:cmLst/p188:cm[1]", "status", u"resolved");
+    assertXPathNoAttribute(pXml, "/p188:cmLst/p188:cm[2]", "status");
+
+    auto pReloaded = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pReloaded);
+    SdPage* pReloadedPage = pReloaded->GetDoc()->GetSdPage(0, PageKind::Standard);
+    auto const& rAnnotations = pReloadedPage->getAnnotations();
+    CPPUNIT_ASSERT_EQUAL(size_t(2), rAnnotations.size());
+
+    // Without the accompanying fix in place, this test would have failed: the status was neither
+    // written nor read, so every comment came back open.
+    CPPUNIT_ASSERT_EQUAL(u"Done"_ustr, rAnnotations[0]->GetText());
+    CPPUNIT_ASSERT(rAnnotations[0]->IsResolved());
+    CPPUNIT_ASSERT_EQUAL(u"Open"_ustr, rAnnotations[1]->GetText());
+    CPPUNIT_ASSERT(!rAnnotations[1]->IsResolved());
 }
 
 CPPUNIT_TEST_FIXTURE(AnnotationTest, testModernCommentPptxRoundtrip)

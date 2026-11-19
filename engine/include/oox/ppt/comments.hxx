@@ -39,6 +39,8 @@ struct ModernCommentAuthor
     root in the list the entry belongs to, and is -1 for a root. mbHasPosition
     is true when the entry gives the point it is shown at on the slide, and then
     mnPositionX and mnPositionY hold that point in EMU. Only a root can give one.
+    mbResolved is true when the thread the entry starts is marked as resolved,
+    which is also something only a root can be.
  */
 struct ModernComment
 {
@@ -49,6 +51,7 @@ struct ModernComment
     bool mbHasPosition = false;
     sal_Int64 mnPositionX = 0;
     sal_Int64 mnPositionY = 0;
+    bool mbResolved = false;
 };
 
 /** The authors of the threaded comments of one presentation. */
