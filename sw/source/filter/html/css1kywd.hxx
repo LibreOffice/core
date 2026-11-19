@@ -136,6 +136,24 @@ constexpr inline std::string_view sCSS1_P_line_height = "line-height";
 
 constexpr inline std::string_view sCSS1_P_list_style_type = "list-style-type";
 
+constexpr inline std::string_view sCSS1_P_hyphens = "hyphens";
+
+constexpr inline std::string_view sCSS1_PV_manual = "manual";
+
+constexpr inline std::string_view sCSS1_P_hyphenate_limit_chars = "hyphenate-limit-chars";
+
+constexpr inline std::string_view sCSS1_P_hyphenate_limit_lines = "hyphenate-limit-lines";
+
+constexpr inline std::string_view sCSS1_PV_no_limit = "no-limit";
+
+constexpr inline std::string_view sCSS1_P_hyphenate_limit_last = "hyphenate-limit-last";
+
+constexpr inline std::string_view sCSS1_PV_spread = "spread";
+
+constexpr inline std::string_view sCSS1_PV_page = "page";
+
+constexpr inline std::string_view sCSS1_PV_column = "column";
+
 // Strings for box properties
 
 constexpr inline std::string_view sCSS1_P_margin_left = "margin-left";

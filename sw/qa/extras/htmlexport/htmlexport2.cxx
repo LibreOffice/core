@@ -1612,6 +1612,39 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testHTML_163873)
     assertXPath(pDoc, "/html/body/p[14]/span/h2", "style", u"display:inline;");
 }
 
+CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testHTML_174715)
+{
+    createSwDoc("tdf106733.fodt");
+    save(TestFilter::HTML_WRITER);
+
+    xmlDocUniquePtr pDoc = parseXml(maTempFile);
+    CPPUNIT_ASSERT(pDoc);
+
+    // Before the fix, automatic hyphenation wasn't exported
+
+    OUString aPath = getXPath(pDoc, "/html/body/p[1]", "style");
+    CPPUNIT_ASSERT(aPath.indexOf("hyphens: auto; hyphenate-limit-chars: 0 2 2; "
+                                 "hyphenate-limit-lines: no-limit; hyphenate-limit-last: none")
+                   != -1);
+    aPath = getXPath(pDoc, "/html/body/p[2]", "style");
+    CPPUNIT_ASSERT(aPath.indexOf("hyphens: auto; hyphenate-limit-chars: 0 2 2; "
+                                 "hyphenate-limit-lines: no-limit; hyphenate-limit-last: none")
+                   != -1);
+    aPath = getXPath(pDoc, "/html/body/p[3]", "style");
+    CPPUNIT_ASSERT(aPath.indexOf("hyphens: auto; hyphenate-limit-chars: 0 2 2; "
+                                 "hyphenate-limit-lines: no-limit; hyphenate-limit-last: none")
+                   != -1);
+
+    // headers: no attribute "style"
+    assertXPathNoAttribute(pDoc, "/html/body/h3[1]", "style");
+    assertXPathNoAttribute(pDoc, "/html/body/h3[2]", "style");
+    assertXPathNoAttribute(pDoc, "/html/body/h3[3]", "style");
+
+    // check disabled hyphenation in character style "strong"
+    OUString sStyle = getXPathContent(pDoc, "/html/head/style");
+    CPPUNIT_ASSERT(sStyle.indexOf("strong { hyphens: manual") != -1);
+}
+
 CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testReqifNoTargetInA)
 {
     // Given a document with a link with target:

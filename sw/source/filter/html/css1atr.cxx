@@ -54,6 +54,7 @@
 #include <svx/svdobj.hxx>
 #include <editeng/langitem.hxx>
 #include <editeng/frmdiritem.hxx>
+#include <editeng/nhypitem.hxx>
 #include <svtools/htmlout.hxx>
 #include <svtools/htmlkywd.hxx>
 #include <svl/urihelper.hxx>
@@ -100,6 +101,8 @@
 
 #include <rtl/strbuf.hxx>
 #include <osl/diagnose.h>
+
+#include <com/sun/star/text/ParagraphHyphenationKeepType.hpp>
 
 using namespace css;
 using editeng::SvxBorderLine;
@@ -2632,6 +2635,14 @@ static SwHTMLWriter& OutCSS1_SvxBlink( SwHTMLWriter& rWrt, const SfxPoolItem& rH
     return rWrt;
 }
 
+static SwHTMLWriter& OutCSS1_SvxNoHyphen( SwHTMLWriter& rWrt, const SfxPoolItem& rHt )
+{
+    if ( static_cast<const SvxNoHyphenItem&>(rHt).GetValue() )
+        rWrt.OutCSS1_PropertyAscii( sCSS1_P_hyphens, sCSS1_PV_manual );
+
+    return rWrt;
+}
+
 static SwHTMLWriter& OutCSS1_SvxLineSpacing( SwHTMLWriter& rWrt, const SfxPoolItem& rHt )
 {
     // Netscape4 has big problems with cell heights if the line spacing is
@@ -2720,6 +2731,58 @@ static SwHTMLWriter& OutCSS1_SvxAdjust( SwHTMLWriter& rWrt, const SfxPoolItem& r
     if( !pStr.empty() )
         rWrt.OutCSS1_PropertyAscii( sCSS1_P_text_align, pStr );
 
+    return rWrt;
+}
+
+static SwHTMLWriter& OutCSS1_SvxHyphenZone( SwHTMLWriter& rWrt, const SfxPoolItem& rHt )
+{
+    // ODF: hyphenation is defined/enabled/disabled on paragraph style or paragraph levels
+    // OOXML: hyphenation is defined on document level and enabled/disabled on paragraph
+    // style or paragraph levels
+    // Note: "hyphens: manual;" is default in HTML. It allows hyphenation only at soft
+    // hyphen (U+00AD) characters. Use it here only for disabling enabled automatic hyphenation.
+    const SvxHyphenZoneItem& rHyphZone = static_cast<const SvxHyphenZoneItem&>(rHt);
+    std::string_view pStr = rHyphZone.IsHyphen() ? sCSS1_PV_auto : sCSS1_PV_manual;
+    rWrt.OutCSS1_PropertyAscii( sCSS1_P_hyphens, pStr );
+
+    // export the hyphenation constraints for the automatic hyphenation
+    if ( rHyphZone.IsHyphen() )
+    {
+        // hyphenate-limit-chars
+
+        OString sChars(
+             OString::number( rHyphZone.GetMinWordLength()) + " " +
+             OString::number( rHyphZone.GetMinLead()) + " " +
+             OString::number( rHyphZone.GetMinTrail()) );
+        rWrt.OutCSS1_PropertyAscii( sCSS1_P_hyphenate_limit_chars, sChars );
+
+        // hyphenate-limit-lines
+
+        pStr = rHyphZone.GetMaxHyphens() == 0
+             ? sCSS1_PV_no_limit
+             : OString::number( rHyphZone.GetMaxHyphens() );
+        rWrt.OutCSS1_PropertyAscii( sCSS1_P_hyphenate_limit_lines, pStr );
+
+        // hyphenate-limit-last (limited support in browsers)
+
+        if( !rHyphZone.IsKeep() )
+            pStr = sCSS1_PV_none;
+        else
+            switch( rHyphZone.GetKeepType() )
+            {
+            case text::ParagraphHyphenationKeepType::SPREAD:   pStr = sCSS1_PV_spread;      break;
+            case text::ParagraphHyphenationKeepType::PAGE:     pStr = sCSS1_PV_page;        break;
+            case text::ParagraphHyphenationKeepType::COLUMN:   pStr = sCSS1_PV_column;      break;
+            case text::ParagraphHyphenationKeepType::ALWAYS:   pStr = sCSS1_PV_always;      break;
+            default:
+                ;
+            }
+
+        if( !pStr.empty() )
+            rWrt.OutCSS1_PropertyAscii( sCSS1_P_hyphenate_limit_last, pStr );
+
+        // hyphenate-limit-zone (no percentage support in LibreOffice, yet, only in CSS)
+    }
     return rWrt;
 }
 
@@ -3474,7 +3537,7 @@ SwAttrFnTab const aCSS1AttrFnTab = {
 /* RES_CHRATR_WORDLINEMODE  */      nullptr,
 /* RES_CHRATR_AUTOKERN  */          nullptr,
 /* RES_CHRATR_BLINK */              OutCSS1_SvxBlink,
-/* RES_CHRATR_NOHYPHEN  */          nullptr, // new: don't separate
+/* RES_CHRATR_NOHYPHEN  */          OutCSS1_SvxNoHyphen,
 /* RES_CHRATR_UNUSED2 */            nullptr,
 /* RES_CHRATR_BACKGROUND */         OutCSS1_SvxBrush, // new: character background
 /* RES_CHRATR_CJK_FONT */           OutCSS1_SvxFont,
@@ -3532,7 +3595,7 @@ SwAttrFnTab const aCSS1AttrFnTab = {
 /* RES_PARATR_ORPHANS   */          OutCSS1_SvxOrphans,
 /* RES_PARATR_WIDOWS    */          OutCSS1_SvxWidows,
 /* RES_PARATR_TABSTOP   */          nullptr,
-/* RES_PARATR_HYPHENZONE*/          nullptr,
+/* RES_PARATR_HYPHENZONE*/          OutCSS1_SvxHyphenZone,
 /* RES_PARATR_DROP */               OutCSS1_SwFormatDrop,
 /* RES_PARATR_REGISTER */           nullptr, // new: register-true
 /* RES_PARATR_NUMRULE */            nullptr,
