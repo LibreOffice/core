@@ -290,7 +290,10 @@ class BackstageView extends window.L.Class {
 		const viewRenderers: Record<string, () => void> = {
 			home: () => this.renderHomeView(),
 			templates: () => this.renderNewView(),
-			open: () => this.renderOpenView(),
+			open: () => {
+				this.renderOpenView();
+				if (this.hasAccountStore()) this.loadProviderFiles();
+			},
 			info: () => this.renderInfoView(),
 			export: () => this.renderExportView(),
 		};

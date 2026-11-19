@@ -199,6 +199,16 @@ describe('Backstage provider files', function () {
 		nodeassert.deepStrictEqual(tileLogos(), [logo]);
 	});
 
+	it('shows a file that arrived since the backstage opened when the Open view opens', async function () {
+		createBackstage();
+		view.show();
+		await page.waitFor(() => activeTab() === 'backstage-home', 'the Home view');
+		answers[getFilesCall] = () => replyWithFile({ server: { logo: logo } });
+		view.container.querySelector('#backstage-open').click();
+		await page.waitFor(() => tileLogos().includes(logo), 'the server logo');
+		nodeassert.deepStrictEqual(tileLogos(), [logo]);
+	});
+
 	it('draws the icon of the kind when the app cannot read the files', async function () {
 		answers[getFilesCall] = () => Promise.reject(new Error('no answer'));
 		createBackstage();
