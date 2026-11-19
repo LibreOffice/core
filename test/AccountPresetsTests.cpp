@@ -39,6 +39,8 @@ class AccountPresetsTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testStoreFilePartRefuses);
     CPPUNIT_TEST(testTemplates);
     CPPUNIT_TEST(testRemoveAll);
+    CPPUNIT_TEST(testProviderFile);
+    CPPUNIT_TEST(testProviderFileRefuses);
     CPPUNIT_TEST_SUITE_END();
 
     void testFileNameOfUri();
@@ -50,6 +52,8 @@ class AccountPresetsTests : public CPPUNIT_NS::TestFixture
     void testStoreFilePartRefuses();
     void testTemplates();
     void testRemoveAll();
+    void testProviderFile();
+    void testProviderFileRefuses();
 
 public:
     void setUp() override { _folder = FileUtil::createRandomTmpDir(); }
@@ -84,6 +88,8 @@ namespace
 {
 const std::string SharedUri = "http://host/settings/token1/shared/templateshared.otp?testname=t";
 const std::string UserUri = "http://host/settings/token1/user/templateshared.otp";
+const std::string ProviderUri = "http://host/settings/token1/shared/cloudproviders.json";
+const std::string ProviderText = R"({"kind":"cloudproviders","providers":[]})";
 } // namespace
 
 void AccountPresetsTests::testFileNameOfUri()
@@ -335,6 +341,78 @@ void AccountPresetsTests::testRemoveAll()
 
     LOK_ASSERT(presets.templates().empty());
     LOK_ASSERT(!std::filesystem::exists(std::filesystem::path(_folder) / "presets"));
+}
+
+void AccountPresetsTests::testProviderFile()
+{
+    constexpr std::string_view testname = __func__;
+
+    AccountPresets presets(_folder);
+    LOK_ASSERT(!presets.providerFileText());
+
+    LOK_ASSERT(presets.storeFile("shared", "cloudproviders", ProviderUri, "1", ProviderText));
+    LOK_ASSERT_EQUAL(ProviderText, presets.providerFileText().value_or(std::string()));
+    // The file and its stamp.
+    LOK_ASSERT_EQUAL(static_cast<std::size_t>(2), storedFileCount());
+
+    LOK_ASSERT(presets.outdatedUris("shared", "cloudproviders", { { ProviderUri, "1" } }).empty());
+    const std::vector<std::string> changed =
+        presets.outdatedUris("shared", "cloudproviders", { { ProviderUri, "2" } });
+    LOK_ASSERT_EQUAL(static_cast<std::size_t>(1), changed.size());
+    LOK_ASSERT_EQUAL(ProviderUri, changed[0]);
+
+    // The extension is compared in lower case.
+    LOK_ASSERT(
+        presets.storeFile("shared", "cloudproviders", "http://h/x/List.JSON", "1", ProviderText));
+
+    // A provider file is no template.
+    LOK_ASSERT(presets.templates().empty());
+
+    presets.removeUnlisted("shared", "cloudproviders", {});
+    LOK_ASSERT_EQUAL(static_cast<std::size_t>(0), storedFileCount());
+    LOK_ASSERT(!presets.providerFileText());
+
+    // The largest provider file that is stored.
+    const std::string largest(AccountPresets::MaxProviderFileBytes, 'x');
+    LOK_ASSERT(presets.storeFile("shared", "cloudproviders", ProviderUri, "1", largest));
+    LOK_ASSERT_EQUAL(largest.size(), presets.providerFileText().value_or(std::string()).size());
+}
+
+void AccountPresetsTests::testProviderFileRefuses()
+{
+    constexpr std::string_view testname = __func__;
+
+    AccountPresets presets(_folder);
+    // Only the shared list holds a provider file.
+    LOK_ASSERT(!presets.storeFile("user", "cloudproviders", ProviderUri, "1", ProviderText));
+    LOK_ASSERT(
+        !presets.storeFile("shared", "cloudproviders", "http://h/x/list.otp", "1", ProviderText));
+    LOK_ASSERT(!presets.storeFile("shared", "cloudproviders", "http://h/x/?file_name=../a.json",
+                                  "1", ProviderText));
+    // One byte more than the largest provider file that is stored.
+    LOK_ASSERT(!presets.storeFile("shared", "cloudproviders", ProviderUri, "1",
+                                  std::string(AccountPresets::MaxProviderFileBytes + 1, 'x')));
+    LOK_ASSERT(!presets.storeFile("shared", "template", "http://h/x/a.json", "1", ProviderText));
+
+    LOK_ASSERT_EQUAL(static_cast<std::size_t>(0), storedFileCount());
+
+    const std::filesystem::path folder(_folder);
+    const std::filesystem::path entry = "presets/shared/cloudproviders/a.json";
+
+    // A store whose provider file is a symbolic link to a file outside the store.
+    const std::filesystem::path outside = folder / "outside.json";
+    std::ofstream(outside, std::ios::binary) << ProviderText;
+    const std::filesystem::path linkAccount = folder / "link";
+    std::filesystem::create_directories(linkAccount / entry);
+    std::filesystem::create_symlink(outside, linkAccount / entry / "a.json");
+    LOK_ASSERT(!AccountPresets(linkAccount).providerFileText());
+
+    // A store whose provider file is one byte larger than the largest that is stored.
+    const std::filesystem::path largeAccount = folder / "large";
+    std::filesystem::create_directories(largeAccount / entry);
+    std::ofstream(largeAccount / entry / "a.json", std::ios::binary)
+        << std::string(AccountPresets::MaxProviderFileBytes + 1, 'x');
+    LOK_ASSERT(!AccountPresets(largeAccount).providerFileText());
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(AccountPresetsTests);

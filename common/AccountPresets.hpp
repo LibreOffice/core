@@ -23,7 +23,8 @@
 // "shared" list holds the files of the whole server and the "user" list the files of the user.
 // Each file has its own folder, presets/<list>/<group>/<file name>/ in the folder of the account,
 // which holds the file, the stamp the list gave for it in the file "stamp", and the preview image
-// when the file carries one. Only the group "template" is stored.
+// when the file carries one. Two groups are stored: "template" of both lists, and
+// "cloudproviders" of the shared list, whose files are JSON provider files.
 class AccountPresets
 {
 public:
@@ -35,8 +36,10 @@ public:
         std::string stamp;
     };
 
-    // The size of the largest file that is stored.
+    // The size of the largest file that is stored in the group "template".
     static constexpr std::size_t MaxFileBytes = 50 * 1024 * 1024;
+    // The size of the largest file that is stored in the group "cloudproviders".
+    static constexpr std::size_t MaxProviderFileBytes = 524288;
 
     // The length of the longest stamp that is stored.
     static constexpr std::size_t MaxStampBytes = 256;
@@ -65,11 +68,7 @@ public:
 
     // Stores bytes as the part at offset of the file that uri names. The parts of a file come in
     // order: a part at offset 0 starts the file, and each next part starts where the parts before
-    // it end. The file is stored when finishFile gives it its stamp. False when list is not
-    // "shared" or "user", group is not "template", the uri does not give the plain name of a
-    // template or document file, offset is not where the next part starts, or the parts are
-    // together larger than MaxFileBytes. Also false when the file is new and the group of the
-    // list already holds MaxFilesPerGroup.
+    // it end. The file is stored when finishFile gives it its stamp.
     bool storeFilePart(const std::string& list, const std::string& group, const std::string& uri,
                        std::size_t offset, const std::string& bytes);
 
@@ -82,11 +81,14 @@ public:
     // "<list>/<file name>".
     std::vector<UserTemplates::Entry> templates() const;
 
+    // The text of the stored provider file of the shared list, or nothing.
+    std::optional<std::string> providerFileText() const;
+
     // Removes every stored file of the account.
     void removeAll();
 
 private:
-    // The folder of one group of one list, or nothing when the list or the group is not stored.
+    // The folder of one group of one list, or nothing when the list does not store the group.
     std::optional<std::filesystem::path> groupFolder(const std::string& list,
                                                      const std::string& group) const;
 

@@ -24,6 +24,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <set>
 
 namespace filesystem = std::filesystem;
 
@@ -33,30 +34,49 @@ constexpr const char* stampFileName = "stamp";
 // The parts of a file that is not finished yet.
 constexpr const char* partialFileName = "partial";
 constexpr const char* templateGroup = "template";
-constexpr const char* storedLists[] = { "shared", "user" };
+constexpr const char* providerGroup = "cloudproviders";
+constexpr const char* sharedList = "shared";
+constexpr const char* storedLists[] = { sharedList, "user" };
 
-// The file name a settings uri gives, when a file of that name can be stored: the name of a
-// template or document file.
-std::optional<std::string> storedNameOfUri(const std::string& uri)
+// The file name a settings uri gives, when a file of that name can be stored in the group: the
+// name of a template or document file in "template", a name that ends in .json in any case in
+// "cloudproviders".
+std::optional<std::string> storedNameOfUri(const std::string& group, const std::string& uri)
 {
     std::optional<std::string> name = AccountPresets::fileNameOfUri(uri);
-    if (name && UserTemplates::documentTypeOfFile(*name).empty())
+    if (name && (group == providerGroup ? !Util::toLower(*name).ends_with(".json")
+                                        : UserTemplates::documentTypeOfFile(*name).empty()))
         name.reset();
     return name;
 }
 
-// The entries of listed whose file can be stored, by file name. The first entry of a file name
-// stands for that name.
+// Whether path is a regular file in its entry folder, and neither of the two is a symbolic link.
+bool isStoredFile(const filesystem::path& path)
+{
+    std::error_code error;
+    return !filesystem::is_symlink(path.parent_path(), error) &&
+           !filesystem::is_symlink(path, error) && filesystem::is_regular_file(path, error);
+}
+
+// The entries of listed whose file can be stored in the group, by file name. The first entry of a
+// file name stands for that name.
 std::map<std::string, const AccountPresets::Listed*>
-listedByStoredName(const std::vector<AccountPresets::Listed>& listed)
+listedByStoredName(const std::string& group, const std::vector<AccountPresets::Listed>& listed)
 {
     std::map<std::string, const AccountPresets::Listed*> listedByName;
     for (const AccountPresets::Listed& entry : listed)
     {
-        if (const std::optional<std::string> name = storedNameOfUri(entry.uri))
+        if (const std::optional<std::string> name = storedNameOfUri(group, entry.uri))
             listedByName.emplace(*name, &entry);
     }
     return listedByName;
+}
+
+// The size of the largest file that is stored in the group.
+std::size_t maxBytesOfGroup(const std::string& group)
+{
+    return group == providerGroup ? AccountPresets::MaxProviderFileBytes
+                                  : AccountPresets::MaxFileBytes;
 }
 
 std::string readStamp(const filesystem::path& entryFolder)
@@ -133,8 +153,10 @@ std::optional<std::string> AccountPresets::fileNameOfUri(const std::string& uri)
 std::optional<filesystem::path> AccountPresets::groupFolder(const std::string& list,
                                                             const std::string& group) const
 {
-    if (group != templateGroup ||
-        std::find(std::begin(storedLists), std::end(storedLists), list) == std::end(storedLists))
+    const bool isKnownList =
+        std::find(std::begin(storedLists), std::end(storedLists), list) != std::end(storedLists);
+    if (!(group == templateGroup && isKnownList) &&
+        !(group == providerGroup && list == sharedList))
         return std::nullopt;
     return _presetsFolder / list / group;
 }
@@ -146,7 +168,8 @@ void AccountPresets::removeUnlisted(const std::string& list, const std::string& 
     if (!folder)
         return;
 
-    const std::map<std::string, const Listed*> listedByName = listedByStoredName(listed);
+    const std::map<std::string, const Listed*> listedByName =
+        listedByStoredName(group, listed);
 
     std::error_code error;
     std::vector<filesystem::path> unlisted;
@@ -173,7 +196,7 @@ std::vector<std::string> AccountPresets::outdatedUris(const std::string& list,
     std::size_t freePlaces = stored < MaxFilesPerGroup ? MaxFilesPerGroup - stored : 0;
 
     std::error_code error;
-    for (const auto& [name, entry] : listedByStoredName(listed))
+    for (const auto& [name, entry] : listedByStoredName(group, listed))
     {
         if (entry->stamp.size() > MaxStampBytes)
             continue;
@@ -205,10 +228,11 @@ bool AccountPresets::storeFilePart(const std::string& list, const std::string& g
                                    const std::string& bytes)
 {
     const std::optional<filesystem::path> folder = groupFolder(list, group);
-    const std::optional<std::string> name = storedNameOfUri(uri);
+    const std::optional<std::string> name = storedNameOfUri(group, uri);
     if (!folder || !name)
         return false;
-    if (offset > MaxFileBytes || offset + bytes.size() > MaxFileBytes)
+    const std::size_t maxBytes = maxBytesOfGroup(group);
+    if (offset > maxBytes || offset + bytes.size() > maxBytes)
         return false;
 
     const filesystem::path entryFolder = *folder / *name;
@@ -244,7 +268,7 @@ bool AccountPresets::finishFile(const std::string& list, const std::string& grou
                                 const std::string& uri, const std::string& stamp)
 {
     const std::optional<filesystem::path> folder = groupFolder(list, group);
-    const std::optional<std::string> name = storedNameOfUri(uri);
+    const std::optional<std::string> name = storedNameOfUri(group, uri);
     if (!folder || !name)
         return false;
 
@@ -276,10 +300,13 @@ bool AccountPresets::finishFile(const std::string& list, const std::string& grou
         return false;
     }
 
-    const std::string oldPreview = UserTemplates::previewIn(entryFolder);
-    if (!oldPreview.empty())
-        filesystem::remove(oldPreview, error);
-    UserTemplates::extractPreview(target, entryFolder);
+    if (group == templateGroup)
+    {
+        const std::string oldPreview = UserTemplates::previewIn(entryFolder);
+        if (!oldPreview.empty())
+            filesystem::remove(oldPreview, error);
+        UserTemplates::extractPreview(target, entryFolder);
+    }
     return true;
 }
 
@@ -296,8 +323,7 @@ std::vector<UserTemplates::Entry> AccountPresets::templates() const
             const std::string name = item.path().filename().string<char>();
             const filesystem::path path = item.path() / name;
             const std::string type = UserTemplates::documentTypeOfFile(name);
-            if (type.empty() || item.is_symlink(error) || filesystem::is_symlink(path, error) ||
-                !filesystem::is_regular_file(path, error))
+            if (type.empty() || !isStoredFile(path))
                 continue;
 
             entries.push_back({ std::string(list) + '/' + name, path.stem().string<char>(), type,
@@ -309,6 +335,29 @@ std::vector<UserTemplates::Entry> AccountPresets::templates() const
                   { return Util::toLower(a.name) < Util::toLower(b.name); });
     }
     return entries;
+}
+
+std::optional<std::string> AccountPresets::providerFileText() const
+{
+    const filesystem::path folder = _presetsFolder / sharedList / providerGroup;
+    std::error_code error;
+    std::set<std::string> names;
+    for (const filesystem::directory_entry& item : filesystem::directory_iterator(folder, error))
+        names.insert(item.path().filename().string<char>());
+
+    for (const std::string& name : names)
+    {
+        const filesystem::path path = folder / name / name;
+        if (!isStoredFile(path))
+            continue;
+
+        std::string text;
+        const ssize_t size =
+            FileUtil::readFile(path.string<char>(), text, static_cast<int>(MaxProviderFileBytes));
+        if (size >= 0)
+            return text;
+    }
+    return std::nullopt;
 }
 
 void AccountPresets::removeAll()
