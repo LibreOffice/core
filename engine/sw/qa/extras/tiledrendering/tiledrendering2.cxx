@@ -52,9 +52,12 @@
 #include <tools/hostfilter.hxx>
 #include <o3tl/string_view.hxx>
 #include <unotools/datetime.hxx>
+#include <unotools/lingucfg.hxx>
+#include <unotools/linguprops.hxx>
 #include <unotools/tempfile.hxx>
 #include <osl/file.hxx>
 #include <vcl/graph.hxx>
+#include <osl/thread.hxx>
 #include <vcl/virdev.hxx>
 #include <unotxdoc.hxx>
 #include <vcl/BitmapReadAccess.hxx>
@@ -94,6 +97,7 @@
 #include <chosenlinkfiles.hxx>
 #include <ndole.hxx>
 #include <ndtxt.hxx>
+#include <SwGrammarMarkUp.hxx>
 #include <section.hxx>
 #include <txtfrm.hxx>
 #include <viscrs.hxx>
@@ -7183,6 +7187,55 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testGotoComment)
                          pWrtShell->GetCursor()->GetPoint()->GetNodeIndex());
     CPPUNIT_ASSERT_EQUAL(pAnchor->GetStart(),
                          pWrtShell->GetCursor()->GetPoint()->GetContentIndex());
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testContextMenuKeyBesideImageKeepsCaret)
+{
+    // Given a sentence with an as-char image followed by a comma, which the sentence checker
+    // flags as a space before the comma:
+    SvtLinguConfig aLinguConfig;
+    const bool bOldAutoGrammar = aLinguConfig.GetProperty(UPN_IS_GRAMMAR_AUTO).get<bool>();
+    aLinguConfig.SetProperty(UPN_IS_GRAMMAR_AUTO, uno::Any(true));
+    comphelper::ScopeGuard aGuard([&aLinguConfig, bOldAutoGrammar] {
+        aLinguConfig.SetProperty(UPN_IS_GRAMMAR_AUTO, uno::Any(bOldAutoGrammar));
+    });
+    SwXTextDocument* pXTextDocument = createDoc("context-menu-key-image-comma.fodt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    SwViewOption aViewOptions(*pWrtShell->GetViewOptions());
+    aViewOptions.SetOnlineSpell(true);
+    pWrtShell->ApplyViewOptions(aViewOptions);
+    SwTextNode* pTextNode = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    SwTextNode* pPlainNode = pTextNode->GetNodes()[pTextNode->GetIndex() + 1]->GetTextNode();
+    // the checker runs in its own thread, and stores its result under the SolarMutex
+    auto hasGrammarErrors = [pTextNode, pPlainNode] {
+        return pTextNode->GetGrammarCheck() && pTextNode->GetGrammarCheck()->Count()
+               && pPlainNode->GetGrammarCheck() && pPlainNode->GetGrammarCheck()->Count();
+    };
+    for (int i = 0; i < 100 && !hasGrammarErrors(); ++i)
+    {
+        Scheduler::ProcessEventsToIdle();
+        SolarMutexReleaser aReleaser;
+        osl::Thread::wait(std::chrono::milliseconds(50));
+    }
+    CPPUNIT_ASSERT(hasGrammarErrors());
+
+    // When the user presses the Menu key with the caret right after the image:
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 15, /*bBasicCall=*/false);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_CONTEXTMENU);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_CONTEXTMENU);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the caret is where it was, with nothing selected:
+    CPPUNIT_ASSERT(!pWrtShell->HasSelection());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(15), pWrtShell->GetCursor()->GetPoint()->GetContentIndex());
+
+    // And beside " ," in plain text, the error stays selected for the suggestion to replace:
+    pWrtShell->SttEndDoc(/*bStt=*/false);
+    pWrtShell->Left(SwCursorSkipMode::Chars, /*bSelect=*/false, 9, /*bBasicCall=*/false);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_CONTEXTMENU);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_CONTEXTMENU);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(u" ,"_ustr, pWrtShell->GetSelText());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

@@ -24,7 +24,6 @@
 #include <com/sun/star/linguistic2/ProofreadingResult.hpp>
 #include <com/sun/star/linguistic2/XLinguProperties.hpp>
 #include <com/sun/star/i18n/TextConversionOption.hpp>
-#include <comphelper/kit.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/propertysequence.hxx>
@@ -594,8 +593,7 @@ bool SwView::ExecSpellPopup(const Point& rPt, bool bIsMouseEvent)
         {
             const bool bOldViewLock = m_pWrtShell->IsViewLocked();
             m_pWrtShell->LockView( true );
-            if (!comphelper::COKit::isActive())
-                m_pWrtShell->Push();
+            m_pWrtShell->Push();
             SwRect aToFill;
 
             SwCursorShell *pCursorShell = m_pWrtShell.get();
@@ -751,6 +749,9 @@ bool SwView::ExecSpellPopup(const Point& rPt, bool bIsMouseEvent)
                     }
                 }
             }
+            // suggestions replace the selection
+            m_pWrtShell->Pop(bRet ? SwCursorShell::PopMode::DeleteStack
+                                  : SwCursorShell::PopMode::DeleteCurrent);
             m_pWrtShell->LockView( bOldViewLock );
         }
     }

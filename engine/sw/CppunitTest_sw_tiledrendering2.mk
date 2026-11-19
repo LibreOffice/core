@@ -69,6 +69,8 @@ $(eval $(call gb_CppunitTest_use_rdb,sw_tiledrendering2,services))
 
 $(eval $(call gb_CppunitTest_use_configuration,sw_tiledrendering2))
 
+$(eval $(call gb_CppunitTest_use_package,sw_tiledrendering2,lingucomponent_lightproof))
+
 ifneq ($(filter MORE_FONTS,$(BUILD_TYPE)),)
 $(eval $(call gb_CppunitTest_set_non_application_font_use,sw_tiledrendering2,abort))
 endif
