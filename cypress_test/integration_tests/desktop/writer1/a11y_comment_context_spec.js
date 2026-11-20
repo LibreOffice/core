@@ -28,6 +28,12 @@ describe(['tagdesktop'], 'Writer comments in the list and table being edited', {
 				}).length === 1;
 			});
 		});
+		a11yHelper.getAXNodesWithin(selector).then(function (nodes) {
+			const anchors = nodes.filter(function (node) {
+				return !node.ignored && node.role === 'StaticText' && (node.name || '').includes('\ufffc');
+			});
+			expect(anchors.length, 'texts read as an embedded object').to.equal(0);
+		});
 	}
 
 	function moveTo(keys, text) {
@@ -49,6 +55,11 @@ describe(['tagdesktop'], 'Writer comments in the list and table being edited', {
 			win.app.map.setAccessibilityState(true);
 			return helper.processToIdle(win);
 		});
+	});
+
+	it('a comment in a paragraph around the caret is marked with its details', function () {
+		moveTo('{downarrow}', 'First item');
+		expectComment('#a11y-context-before', 'Dave About the first paragraph.');
 	});
 
 	it('a comment in another item of the list is marked with its details', function () {

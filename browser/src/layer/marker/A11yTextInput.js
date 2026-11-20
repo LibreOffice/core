@@ -740,7 +740,8 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				stack.push(top);
 			}
 			const li = document.createElement('li');
-			li.append(...this._createLinkedNodes(item.text, { errors: item.errors, comments: item.comments }));
+			li.append(...this._createLinkedNodes(this._withCommentAnchors(item.text, item.comments),
+				{ errors: item.errors, comments: item.comments }));
 			if (window.L.Browser.win)
 				li.tabIndex = -1;
 			if (typeof item.rect === 'string')
@@ -780,8 +781,8 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 					td.rowSpan = parseInt(cell.rowSpan);
 				if (cell.colSpan !== undefined)
 					td.colSpan = parseInt(cell.colSpan);
-				td.append(...this._createLinkedNodes(cell.text, { errors: cell.errors,
-					comments: cell.comments }));
+				td.append(...this._createLinkedNodes(this._withCommentAnchors(cell.text, cell.comments),
+					{ errors: cell.errors, comments: cell.comments }));
 				if (window.L.Browser.win)
 					td.tabIndex = -1;
 				tr.appendChild(td);
@@ -981,14 +982,15 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				const spanErrors = Array.isArray(errors) && Array.isArray(errors[index])
 					? errors[index] : [];
 				const errorsKey = JSON.stringify(spanErrors);
-				if (span.textContent !== text || (span.dataset.links || '[]') !== linksKey
+				const shown = this._withCommentAnchors(text, spanComments, spanImages);
+				if (span.textContent !== shown || (span.dataset.links || '[]') !== linksKey
 					|| (span.dataset.formats || '[]') !== formatsKey
 					|| (span.dataset.changes || '[]') !== changesKey
 					|| (span.dataset.images || '[]') !== imagesKey
 					|| (span.dataset.comments || '[]') !== commentsKey
 					|| (span.dataset.contentControls || '[]') !== controlsKey
 					|| (span.dataset.errors || '[]') !== errorsKey) {
-					span.replaceChildren(...this._createLinkedNodes(text, { links: spanLinks,
+					span.replaceChildren(...this._createLinkedNodes(shown, { links: spanLinks,
 						formats: spanFormats, changes: spanChanges, images: spanImages,
 						comments: spanComments, contentControls: spanControls, errors: spanErrors }));
 					// a reader still reaches them; Tab does not
@@ -1103,6 +1105,18 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				mark.setAttribute('aria-details', details);
 		}
 		this._fillCommentCopies(copies);
+	},
+
+	// A reader takes U+FFFC for an embedded object, so outside the editable a comment anchor reads as nothing.
+	_withCommentAnchors: function(text, comments, images) {
+		const imagePositions = new Set((images || []).map((image) => parseInt(image.position)));
+		const chars = text.split('');
+		for (const comment of comments || []) {
+			const anchor = parseInt(comment.end) - 1;
+			if (chars[anchor] === '\ufffc' && !imagePositions.has(anchor))
+				chars[anchor] = '\u2060';
+		}
+		return chars.join('');
 	},
 
 	_fillCommentCopies: function(copies) {

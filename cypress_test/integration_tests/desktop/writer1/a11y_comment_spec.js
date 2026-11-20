@@ -63,7 +63,7 @@ describe(['tagdesktop'], 'Writer comments for the reader', { testIsolation: fals
 	});
 
 	it('a range comment of a paragraph around the caret marks its range', function () {
-		expectComment('#a11y-context-after > :first-child', 'marked range\ufffc', 'Bob About the marked words.');
+		expectComment('#a11y-context-after > :first-child', 'marked range\u2060', 'Bob About the marked words.');
 	});
 
 	it('a comment hidden in the panel keeps its details', function () {
