@@ -473,6 +473,7 @@ COOL_LIBS_JS_DST = $(patsubst %.js,$(DIST_FOLDER)/%.js,$(COOL_LIBS_JS))
 # this list includes both Javascript and Typescript generated files
 # in a rather precise order.
 INITIALIZATION_JS_LST =\
+	src/initialization/browserproperties.ts \
 	js/global.js \
 	src/initialization/featureflags.ts
 
@@ -1981,6 +1982,7 @@ pot:
 		admin/src/integrator/WordBook.ts \
 		admin/src/integrator/Xcu.ts \
 		admin/src/Util.js \
+		src/initialization/browserproperties.ts \
 		src/initialization/featureflags.ts \
 		js/global.js \
 		src/app/Debug.ts \

@@ -28,6 +28,7 @@
 /// <reference path="../../src/app/iface/TraceEvents.Interface.ts" />
 /// <reference path="../../src/app/iface/Welcome.Interface.ts" />
 /// <reference path="../../src/global.d.ts" />
+/// <reference path="../../src/COOLMessageHandler.d.ts" />
 
 /// <reference path="../../mocha_tests/refs/globals.ts" />
 /// <reference path="../../mocha_tests/sources.ts" />
