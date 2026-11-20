@@ -159,38 +159,12 @@ static void unturnRotatedShapes(const ShapePtr& pShape)
 
         // the angle is in 60000ths of a degree, as everywhere in the format
         const sal_Int32 nTurn(pChild->getDiagramRotation());
-        if (nTurn == 0 || nTurn % (90 * 60000) == 0)
-            continue;
-
-        const double fAngle(basegfx::deg2rad<60000>(nTurn));
-        const double fCos(std::abs(cos(fAngle)));
-        const double fSin(std::abs(sin(fAngle)));
         const awt::Size aBox(pChild->getSize());
-        double fWidth(0.0);
-        double fHeight(0.0);
-        const double fApart(fCos * fCos - fSin * fSin);
-        const bool bWide(aBox.Width >= aBox.Height);
-        const double fShortToLong(bWide ? double(aBox.Height) / aBox.Width
-                                        : double(aBox.Width) / aBox.Height);
-        if (2.0 * fSin * fCos < fShortToLong)
-        {
-            fWidth = (aBox.Width * fCos - aBox.Height * fSin) / fApart;
-            fHeight = (aBox.Height * fCos - aBox.Width * fSin) / fApart;
-        }
-        else if (bWide)
-        {
-            fWidth = aBox.Height / 2.0 / fSin;
-            fHeight = aBox.Height / 2.0 / fCos;
-        }
-        else
-        {
-            fWidth = aBox.Width / 2.0 / fCos;
-            fHeight = aBox.Width / 2.0 / fSin;
-        }
-        if (fWidth <= 1.0 || fHeight <= 1.0)
+        const std::optional<awt::Size> oOwn(ownBoxOfTurned(aBox, nTurn));
+        if (!oOwn)
             continue;
 
-        const awt::Size aOwn(static_cast<sal_Int32>(fWidth), static_cast<sal_Int32>(fHeight));
+        const awt::Size aOwn(*oOwn);
         awt::Point aAt(pChild->getPosition());
         aAt.X += (aBox.Width - aOwn.Width) / 2;
         aAt.Y += (aBox.Height - aOwn.Height) / 2;

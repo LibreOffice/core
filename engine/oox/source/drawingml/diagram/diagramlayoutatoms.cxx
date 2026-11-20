@@ -1873,6 +1873,11 @@ static sal_Int64 bulletIndentFor(double fFontPt)
 // Header_List's 20 after the deeper ones.
 typedef std::pair<double, double> SpaceAfterParts;
 
+// An Arial line of a Diagram's text as a part of its size: the pitch from one line to the next,
+// and the first line, the font's height with its gap at the 90 percent the texts state.
+constexpr double fArialLinePitch(1.0594);
+constexpr double fArialFirstLine(0.9 * 1.15);
+
 // put rParagraphs into rEngine as the Diagram's text at fFontPt of font rTextFont, measured
 // with the stand-in, paragraph sizes from rFontOfParagraph, the space after from rSpaceAfter,
 // on a paper nWidthEmu (EMU) wide and of no bounded height
@@ -1929,15 +1934,15 @@ static void setUpTextEngine(EditEngine& rEngine, const std::vector<OUString>& rP
         SfxItemSet aOwn(aSet);
         aOwn.Put(SvxFontHeightItem(static_cast<sal_uInt32>(fOwnFont * 2540.0 / 72.0), 100,
                                    EE_CHAR_FONTHEIGHT));
-        const double fArialLine(1.0594);
         const double fAfter((nParagraph + 1 == nParagraphs
                                  ? 0.0
                                  : (nLevel <= 1 ? rSpaceAfter.first : rSpaceAfter.second))
-                            * (bArialLine ? fArialLine : 1.0));
+                            * (bArialLine ? fArialLinePitch : 1.0));
         if (bArialLine)
         {
             SvxLineSpacingItem aLine(LINE_SPACE_DEFAULT_HEIGHT, EE_PARA_SBL);
-            aLine.SetLineHeight(static_cast<sal_uInt16>(fArialLine * fOwnFont * 2540.0 / 72.0));
+            aLine.SetLineHeight(
+                static_cast<sal_uInt16>(fArialLinePitch * fOwnFont * 2540.0 / 72.0));
             aLine.SetLineSpaceRule(SvxLineSpaceRule::Fix);
             aLine.SetInterLineSpaceRule(SvxInterLineSpaceRule::Off);
             aOwn.Put(aLine);
@@ -2025,12 +2030,14 @@ static sal_Int64 measureTextHeight(const std::vector<OUString>& rParagraphs, sal
                                    const std::vector<double>& rFontOfParagraph = {},
                                    const std::vector<sal_Int32>& rLevelOfParagraph = {},
                                    const SpaceAfterParts& rSpaceAfter
-                                   = SpaceAfterParts(0.35, 0.15))
+                                   = SpaceAfterParts(0.35, 0.15),
+                                   bool bGrows = false)
 {
     if (rParagraphs.empty() || nWidthEmu <= 0 || fFontPt <= 0.0)
         return 0;
-    const OUString aKey(MeasuredTexts::keyOf('h', rParagraphs, nWidthEmu, fFontPt, rFontName,
-                                             rFontOfParagraph, rLevelOfParagraph, rSpaceAfter));
+    const OUString aKey(MeasuredTexts::keyOf(bGrows ? 'g' : 'h', rParagraphs, nWidthEmu, fFontPt,
+                                             rFontName, rFontOfParagraph, rLevelOfParagraph,
+                                             rSpaceAfter));
     if (const std::optional<sal_Int64> oMeasured = measuredTexts().find(aKey))
         return *oMeasured;
     static rtl::Reference<SfxItemPool> xPool(EditEngine::CreatePool());
@@ -2040,7 +2047,16 @@ static sal_Int64 measureTextHeight(const std::vector<OUString>& rParagraphs, sal
     aEngine.SetRefDevice(pDevice.get());
     setUpTextEngine(aEngine, rParagraphs, nWidthEmu, fFontPt, rFontName, rFontOfParagraph,
                     rLevelOfParagraph, rSpaceAfter);
-    const sal_Int64 nHeight(static_cast<sal_Int64>(aEngine.GetTextHeight()) * 360);
+    sal_Int64 nHeight(static_cast<sal_Int64>(aEngine.GetTextHeight()) * 360);
+    // the engine gives every Arial line the pitch, the first one is lower, but not where the
+    // box grows with its text
+    if (!bGrows && (rFontName == u"Arial" || rFontName == u"Liberation Sans"))
+    {
+        const double fFirst(!rFontOfParagraph.empty() && rFontOfParagraph[0] > 0.0
+                                ? rFontOfParagraph[0]
+                                : fFontPt);
+        nHeight -= static_cast<sal_Int64>((fArialLinePitch - fArialFirstLine) * fFirst * 12700.0);
+    }
     measuredTexts().keep(aKey, nHeight);
     return nHeight;
 }
@@ -2067,7 +2083,8 @@ static std::optional<std::array<double, 4>> textAreaPartsOf(const ShapePtr& rSha
 // height of rParagraphs in rShape in EMU: measureTextHeight in nWidthEmu plus what the
 // preset keeps free over and under the text, the width less what it keeps free beside.
 // nSidesEmu and nOverUnderEmu are the margins, they make the shape and so the free
-// parts larger. Half of what is free across goes to pInsetEmu where given.
+// parts larger. Half of what is free across goes to pInsetEmu where given. bGrows is true for a
+// shape that grows with its text.
 static sal_Int64 measureTextHeightInShape(const ShapePtr& rShape,
                                           const std::vector<OUString>& rParagraphs,
                                           sal_Int64 nWidthEmu, sal_Int64 nSidesEmu,
@@ -2075,13 +2092,13 @@ static sal_Int64 measureTextHeightInShape(const ShapePtr& rShape,
                                           const std::vector<double>& rFontOfParagraph,
                                           const std::vector<sal_Int32>& rLevelOfParagraph,
                                           const SpaceAfterParts& rSpaceAfter,
-                                          std::u16string_view rTextFont,
+                                          std::u16string_view rTextFont, bool bGrows,
                                           sal_Int64* pInsetEmu = nullptr)
 {
     if (pInsetEmu)
         *pInsetEmu = 0;
     sal_Int64 nText(measureTextHeight(rParagraphs, nWidthEmu, fFontPt, rTextFont,
-                                      rFontOfParagraph, rLevelOfParagraph, rSpaceAfter));
+                                      rFontOfParagraph, rLevelOfParagraph, rSpaceAfter, bGrows));
     if (!rShape || !rShape->getCustomShapeProperties())
         return nText;
     // turned by a quarter by its layout node the box here is turned, its own box and the
@@ -2110,7 +2127,7 @@ static sal_Int64 measureTextHeightInShape(const ShapePtr& rShape,
         nAlong = nNewAlong;
         nText = measureTextHeight(rParagraphs, std::max<sal_Int64>(1, nWidthEmu - nAcross),
                                   fFontPt, rTextFont, rFontOfParagraph, rLevelOfParagraph,
-                                  rSpaceAfter);
+                                  rSpaceAfter, bGrows);
     }
     if (pInsetEmu)
         *pInsetEmu = nAcross / 2;
@@ -2918,7 +2935,8 @@ static std::optional<sal_Int64> textDrivenHeight(const SmartArtDiagram& rDgm,
                                   std::max<sal_Int64>(nWidth, 1), nShapeWidth - nWidth,
                                   nFixed + static_cast<sal_Int64>(fOverUnder * fFont * fPoint),
                                   fTextFont, aFontOfParagraph, aLevels,
-                                  spaceAfterPartsOf(rNode), measuredFontOf(rDgm, rShape), &nInset));
+                                  spaceAfterPartsOf(rNode), measuredFontOf(rDgm, rShape),
+                                  ownRuleGrows(rNode, XML_h), &nInset));
     if (!aParagraphs.empty()
         && measureWidestWord(aParagraphs, fTextFont, measuredFontOf(rDgm, rShape), aFontOfParagraph,
                              aLevels)
@@ -3232,7 +3250,7 @@ static bool layoutTextDrivenSnake(const SmartArtDiagram& rDgm, const AlgAtom& rA
                         : measureTextHeightInShape(pChild, aParagraphs,
                                                    std::max<sal_Int64>(1, nWidth - nSides), nSides,
                                                    nOverUnder, fTextFont, aFontOfParagraph, aLevels,
-                                                   aSpaceAfter, aTextFont))
+                                                   aSpaceAfter, aTextFont, true))
                    + nOverUnder;
         };
         // first as wide as the widest line, no line breaks
@@ -5572,6 +5590,40 @@ void settleDeferredSpacers(const SmartArtDiagram& rDgm)
             pChild->setPosition(aAt);
         }
     }
+}
+
+
+std::optional<awt::Size> ownBoxOfTurned(const awt::Size& rCovered, sal_Int32 nTurn)
+{
+    if (nTurn == 0 || nTurn % (90 * 60000) == 0)
+        return std::nullopt;
+    const double fAngle(basegfx::deg2rad<60000>(nTurn));
+    const double fCos(std::abs(cos(fAngle)));
+    const double fSin(std::abs(sin(fAngle)));
+    double fWidth(0.0);
+    double fHeight(0.0);
+    const double fApart(fCos * fCos - fSin * fSin);
+    const bool bWide(rCovered.Width >= rCovered.Height);
+    const double fShortToLong(bWide ? double(rCovered.Height) / rCovered.Width
+                                    : double(rCovered.Width) / rCovered.Height);
+    if (2.0 * fSin * fCos < fShortToLong)
+    {
+        fWidth = (rCovered.Width * fCos - rCovered.Height * fSin) / fApart;
+        fHeight = (rCovered.Height * fCos - rCovered.Width * fSin) / fApart;
+    }
+    else if (bWide)
+    {
+        fWidth = rCovered.Height / 2.0 / fSin;
+        fHeight = rCovered.Height / 2.0 / fCos;
+    }
+    else
+    {
+        fWidth = rCovered.Width / 2.0 / fCos;
+        fHeight = rCovered.Width / 2.0 / fSin;
+    }
+    if (fWidth <= 1.0 || fHeight <= 1.0)
+        return std::nullopt;
+    return awt::Size(static_cast<sal_Int32>(fWidth), static_cast<sal_Int32>(fHeight));
 }
 
 // The text algorithm sets the pre-rotation of a shape's text from the shape's turn as it stands
@@ -13455,7 +13507,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                                                                        * fPoint),
                                           fTextFont, aFontOfParagraph, aLevels,
                                           spaceAfterPartsOf(*pNode),
-                                          measuredFontOf(rDgm, pOne), &nInset));
+                                          measuredFontOf(rDgm, pOne), true, &nInset));
                             if (!aParagraphs.empty()
                                 && measureWidestWord(aParagraphs, fTextFont,
                                                      measuredFontOf(rDgm, pOne), aFontOfParagraph,
@@ -13897,7 +13949,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                                   static_cast<sal_Int64>(fOverUnder * fFont * fPoint), fTextFont,
                                   aFontOfParagraph, aLevels,
                                   spaceAfterPartsOf(*aNode->second),
-                                  measuredFontOf(rDgm, pChild), &nInset));
+                                  measuredFontOf(rDgm, pChild), bGrows, &nInset));
                     if (!aParagraphs.empty()
                         && measureWidestWord(aParagraphs, fTextFont, measuredFontOf(rDgm, pChild),
                                              aFontOfParagraph, aLevels)
@@ -16040,6 +16092,14 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                                                    : rShape->getSize().Width);
                     double fRoomHeight(bNodeQuarter ? rShape->getSize().Width
                                                     : rShape->getSize().Height);
+                    // turned by other than a quarter the box here is the one the turned shape
+                    // covers, its own is worked out of it as it will be once all have their place
+                    if (const std::optional<awt::Size> oOwn
+                        = ownBoxOfTurned(rShape->getSize(), rShape->getDiagramRotation()))
+                    {
+                        fRoomWidth = oOwn->Width;
+                        fRoomHeight = oOwn->Height;
+                    }
                     if (const std::optional<std::array<double, 4>> oArea
                         = textAreaPartsOf(rShape, fRoomWidth, fRoomHeight))
                     {

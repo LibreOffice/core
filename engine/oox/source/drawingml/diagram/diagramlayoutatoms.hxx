@@ -81,6 +81,11 @@ void settleDeferredSpacers(const SmartArtDiagram& rDgm);
 /// algorithm that styles the shape says. Runs once every shape has its turn.
 void settleUprightText(const SmartArtDiagram& rDgm);
 
+/// The box of its own of a shape turned by nTurn, in 60000ths of a degree, whose turned box covers
+/// rCovered; none where the turn is a multiple of a quarter, the covered box then being its own or
+/// its own turned, or where no box gives rCovered.
+std::optional<css::awt::Size> ownBoxOfTurned(const css::awt::Size& rCovered, sal_Int32 nTurn);
+
 /// Moves the drawn shapes as a whole so that they stand in the middle of the frame, along each
 /// axis the root's algorithm states no alignment for. Runs once all shapes have their place.
 void centreDrawnShapes(const SmartArtDiagram& rDgm, const ShapePtr& pRoot);

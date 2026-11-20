@@ -4120,6 +4120,65 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testMarginStatedAsAnotherSideTakesIts
     CPPUNIT_ASSERT_EQUAL(nLeft, xText->getPropertyValue(u"TextRightDistance"_ustr).get<sal_Int32>());
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTurnedTextIsFittedInItsOwnBox)
+{
+    // A Circle Accent Timeline turns its texts by 295 degrees. Their font is fitted in the box
+    // the text has once turned, not in the larger one it covers while the layout runs, so the
+    // longest word decides as in the reference program.
+    createSdImpressDoc("pptx/smartart-turned-text-own-box.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    const auto aRunHeight = [&](const OUString& rText) {
+        uno::Reference<container::XEnumerationAccess> xParagraphs(
+            findChildShapeByText(xDiagram, rText), uno::UNO_QUERY_THROW);
+        uno::Reference<container::XEnumerationAccess> xParagraph(
+            xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+        uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                                 uno::UNO_QUERY_THROW);
+        return xRun->getPropertyValue(u"CharHeight"_ustr).get<double>();
+    };
+    CPPUNIT_ASSERT_EQUAL(31.0, aRunHeight(u"Three"_ustr));
+    CPPUNIT_ASSERT_EQUAL(17.0, aRunHeight(u"Thirteen"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArialTextFirstLineIsLower)
+{
+    // An Upward Arrow in Arial shows its texts at 23 pt in the reference program. The first line
+    // of a text is lower than the pitch from one line to the next, so 23 pt still fits.
+    createSdImpressDoc("pptx/smartart-arial-first-line.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"Three"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(23.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArialTextThatGrowsKeepsItsFirstLine)
+{
+    // A Bracket List in Arial shows its texts at 34 pt in the reference program. Its child texts
+    // grow with their text, and there the first line is as high as the ones after it.
+    createSdImpressDoc("pptx/smartart-arial-growing-first-line.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"One"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(34.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+
+    // three lines of child text, 49.08 mm high in the reference program
+    uno::Reference<drawing::XShape> xChildText(
+        findChildShapeByText(xDiagram, u"Eleven\nTwelve\nThirteen"_ustr));
+    CPPUNIT_ASSERT(xChildText.is());
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(4908.0, double(xChildText->getSize().Height), 10.0);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
