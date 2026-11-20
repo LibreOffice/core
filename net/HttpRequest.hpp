@@ -960,7 +960,7 @@ public:
     void setBodyFile(std::shared_ptr<InputFile> file);
 #endif
 
-    void setBody(std::string body, std::string contentType = "text/html;charset=utf-8");
+    void setBody(std::string body, std::string contentType = std::string());
 
     /// Serialize the Request into the buffer.
     bool writeData(Buffer& out, std::size_t capacity);

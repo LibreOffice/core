@@ -48,6 +48,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testRequestLineWithControlCharacter);
     CPPUNIT_TEST(testCookies);
     CPPUNIT_TEST(testResponseBodyKeepsContentType);
+    CPPUNIT_TEST(testRequestBodyKeepsContentType);
 
     CPPUNIT_TEST(testRequestParserValidComplete);
     CPPUNIT_TEST(testRequestParserValidIncomplete);
@@ -74,6 +75,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testRequestLineWithControlCharacter();
     void testCookies();
     void testResponseBodyKeepsContentType();
+    void testRequestBodyKeepsContentType();
     void testRequestParserValidComplete();
     void testRequestParserValidIncomplete();
     void testRequestParserValidPostComplete();
@@ -1144,6 +1146,16 @@ void HttpWhiteBoxTests::testResponseBodyKeepsContentType()
     http::Response untyped(http::StatusCode::OK);
     untyped.setBody("<p/>");
     LOK_ASSERT_EQUAL_STR("text/html;charset=utf-8", untyped.header().getContentType());
+}
+
+void HttpWhiteBoxTests::testRequestBodyKeepsContentType()
+{
+    constexpr std::string_view testname = __func__;
+
+    http::Request request("/upload", http::Request::VERB_POST);
+    request.setContentType("application/octet-stream");
+    request.setBody("x");
+    LOK_ASSERT_EQUAL_STR("application/octet-stream", request.header().getContentType());
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(HttpWhiteBoxTests);

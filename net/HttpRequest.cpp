@@ -1120,7 +1120,7 @@ void Request::setBodyFile(const std::string& path)
 void Request::setBody(std::string body, std::string contentType)
 {
     if (!body.empty()) // Type is only meaningful if there is a body.
-        editHeader().setContentType(std::move(contentType));
+        editHeader().setBodyContentType(std::move(contentType));
 
     editHeader().setContentLength(body.size());
 
