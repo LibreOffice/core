@@ -607,6 +607,12 @@ namespace Util
         __gcov_dump();
 #endif
 
+#ifdef _WIN32
+        // On Windows, _Exit() still calls the entry point of every loaded DLL, and that runs the
+        // destructors of the static objects in each DLL, in the engine ones too. TerminateProcess()
+        // ends the process without running any code in the DLLs.
+        TerminateProcess(GetCurrentProcess(), code);
+#endif
         std::_Exit(code);
     }
 
