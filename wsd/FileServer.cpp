@@ -1909,13 +1909,16 @@ FileServerRequestHandler::ResourceAccessDetails FileServerRequestHandler::prepro
     {
         if (param.first == "WOPISrc")
         {
-            if (!HttpHelper::verifyWOPISrc(request.getURI(), param.second, socket))
+            // The document is loaded from the WOPISrc decoded once more, so check that form too.
+            const std::string documentWopiSrc = Uri::decode(param.second);
+            if (!HttpHelper::verifyWOPISrc(request.getURI(), param.second, socket) ||
+                !HttpHelper::verifyWOPISrc(request.getURI(), documentWopiSrc, socket))
             {
                 httpResponse.setConnectionToken(http::Header::ConnectionToken::Close);
                 return ResourceAccessDetails();
             }
 
-            const Poco::URI uriWopiFrameAncestor(Uri::decode(param.second));
+            const Poco::URI uriWopiFrameAncestor(documentWopiSrc);
             wopiSrc = uriWopiFrameAncestor.toString();
 
             // Remove parameters from URL

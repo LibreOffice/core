@@ -50,6 +50,8 @@ public:
     void invokeWSDTest() override
     {
         testDocumentPage();
+        testDocumentPageWithWopiHost();
+        testDocumentPageIsRefusedForMalformedWopiHost();
         testRelayOriginIsTakenFromTheConfiguredList();
         testSettingsPageWithoutIntegrator();
         testSettingsPageWithIntegrator();
@@ -150,6 +152,30 @@ private:
         assertSourcesListedOnce(frameAncestors, "the frame-ancestors of cool.html");
         assertSourcesListedOnce(getDirective(response, "img-src"), "the img-src of cool.html");
         assertSourcesListedOnce(getDirective(response, "frame-src"), "the frame-src of cool.html");
+    }
+
+    /// The host of the WOPISrc the document is loaded from is allowed to frame the document page.
+    void testDocumentPageWithWopiHost()
+    {
+        const std::shared_ptr<const http::Response> response = http::get(
+            helpers::getTestServerURI(),
+            "/browser/dist/cool.html?WOPISrc=" + Uri::encode("https://wopi.example/wopi/files/1"));
+        LOK_ASSERT_EQUAL(http::StatusCode::OK, response->statusLine().statusCode());
+
+        const std::string frameAncestors = getFrameAncestors(response);
+        assertHasAncestor(frameAncestors, "wopi.example:*", "cool.html");
+        assertSourcesListedOnce(frameAncestors, "the frame-ancestors of cool.html");
+    }
+
+    /// The document page is refused when the host of the WOPISrc the document is loaded from
+    /// holds a space.
+    void testDocumentPageIsRefusedForMalformedWopiHost()
+    {
+        const std::shared_ptr<const http::Response> response =
+            http::get(helpers::getTestServerURI(),
+                      "/browser/dist/cool.html?WOPISrc=" +
+                          Uri::encode("https://wopi%20host.example/wopi/files/1"));
+        LOK_ASSERT_EQUAL(http::StatusCode::BadRequest, response->statusLine().statusCode());
     }
 
     /// The document page, requested the way a relay requests it: the form carries the origin of
