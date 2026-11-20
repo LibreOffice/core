@@ -25,6 +25,7 @@
 #include <xmloff/namespacemap.hxx>
 #include <xmloff/XMLEventsImportContext.hxx>
 #include "xmlbasicscript.hxx"
+#include "xmlpythonscript.hxx"
 
 #include <com/sun/star/document/XEventsSupplier.hpp>
 #include <com/sun/star/document/XEmbeddedScripts.hpp>
@@ -70,17 +71,27 @@ XMLScriptChildContext::XMLScriptChildContext( SvXMLImport& rImport,
 css::uno::Reference< css::xml::sax::XFastContextHandler > XMLScriptChildContext::createFastChildContext(
             sal_Int32 nElement, const css::uno::Reference< css::xml::sax::XFastAttributeList >& /*xAttrList*/ )
 {
-    if ( m_xDocumentScripts.is() )
-    {   // document supports embedding scripts/macros
-        OUString aBasic( GetImport().GetNamespaceMap().GetPrefixByKey( XML_NAMESPACE_OOO ) + ":Basic" );
+    // Does the document support embedding scripts/macros?
+    if (!m_xDocumentScripts.is())
+        return nullptr;
 
-        if ( m_aLanguage == aBasic && nElement == XML_ELEMENT(OOO, XML_LIBRARIES) )
-        {
-            return new xmloff::BasicLibrariesElement( GetImport(), m_xModel );
-        }
-    }
+    if (nElement != XML_ELEMENT(OOO, XML_LIBRARIES))
+        return nullptr;
 
-    return nullptr;
+    const OUString& sNamespacePrefix
+        = GetImport().GetNamespaceMap().GetPrefixByKey(XML_NAMESPACE_OOO);
+    OUString sLanguageName;
+
+    if (!m_aLanguage.startsWith(sNamespacePrefix, &sLanguageName)
+        || !sLanguageName.startsWith(u':', &sLanguageName))
+        return nullptr;
+
+    if (sLanguageName == "Basic")
+        return new xmloff::BasicLibrariesElement(GetImport(), m_xModel);
+    else if (sLanguageName == "Python")
+        return new xmloff::PythonLibrariesElement(GetImport(), m_xModel);
+    else
+        return nullptr;
 }
 
 // XMLScriptContext: context for <office:scripts> element

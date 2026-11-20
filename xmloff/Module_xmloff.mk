@@ -38,6 +38,7 @@ $(eval $(call gb_Module_add_check_targets,xmloff,\
 	CppunitTest_xmloff_forms \
 	CppunitTest_xmloff_style \
 	CppunitTest_xmloff_text \
+	$(if $(DISABLE_PYTHON),,CppunitTest_xmloff_python) \
 ))
 
 $(eval $(call gb_Module_add_subsequentcheck_targets,xmloff,\
