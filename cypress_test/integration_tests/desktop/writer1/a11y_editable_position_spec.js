@@ -37,8 +37,8 @@ describe(['tagdesktop'], 'Writer editable for the reader', { testIsolation: fals
 			expect(editableCaret.top - $area[0].getBoundingClientRect().top,
 				'the editable caret below its first line').to.be.above(5);
 			// Cypress moves the editable 10px off the caret
-			expect(editableCaret.top, 'the editable caret top')
-				.to.be.within(caret.top - 1, caret.top + 11);
+			expect(editableCaret.bottom, 'the editable caret bottom')
+				.to.be.within(caret.bottom - 1, caret.bottom + 11);
 			expect(editableCaret.left, 'the editable caret left')
 				.to.be.within(caret.left - 1, caret.left + 11);
 		});

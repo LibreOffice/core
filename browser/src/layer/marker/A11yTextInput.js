@@ -22,6 +22,10 @@
 const A11Y_FOCUS_ANNOUNCEMENT_MS = 500;
 
 class A11yTextInput extends window.L.TextInput {
+	_stepsCaret() {
+		return false;
+	}
+
 	initialize() {
 		super.initialize();
 
@@ -336,30 +340,6 @@ class A11yTextInput extends window.L.TextInput {
 
 	_getLastCursorPosition() {
 		return this._lastCursorPosition;
-	}
-
-	_getCaretOffset() {
-		return this._getTextOffset(this._getLastCursorPosition());
-	}
-
-	// the given position in the text, from the editable's top left corner
-	_getTextOffset(nPos) {
-		let offset = this._clampToText(nPos);
-		const walker = this._createTextWalker();
-		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-			if (offset <= node.length) {
-				const range = document.createRange();
-				range.setStart(node, offset);
-				const caret = range.getBoundingClientRect();
-				if (caret.height === 0)
-					return { x: 0, y: 0 }; // not laid out
-				const area = this._textArea.getBoundingClientRect();
-				// a line break in the paragraph puts the caret below the first line
-				return { x: caret.left - area.left, y: caret.top - area.top };
-			}
-			offset -= node.length;
-		}
-		return { x: 0, y: 0 };
 	}
 
 	_clampToText(nPos) {
@@ -1201,7 +1181,7 @@ class A11yTextInput extends window.L.TextInput {
 	onVisibleAreaChanged() {
 		if (!this._map || !this._map._docLoaded)
 			return;
-		this.update();
+		super.onVisibleAreaChanged();
 		if (!this.hasAccessibilitySupport() || !this.hasFocus())
 			return;
 
@@ -1749,7 +1729,8 @@ class A11yTextInput extends window.L.TextInput {
 		const anySpan = this._contextBefore.firstElementChild
 			|| this._contextAfter.firstElementChild;
 		const pageLeft = anySpan ? getDocumentLeft(anySpan) : NaN;
-		const textLeft = textArea.offsetLeft + this._getTextOffset(0).x;
+		const firstText = document.createTreeWalker(textArea, NodeFilter.SHOW_TEXT).nextNode();
+		const textLeft = textArea.offsetLeft + (firstText ? this._getOffsetAt(firstText, 0).x : 0);
 		const left = (isNaN(pageLeft) ? textLeft : Math.max(textLeft, pageLeft)) + 'px';
 		regions.forEach(function (region) { region.style.left = left; });
 

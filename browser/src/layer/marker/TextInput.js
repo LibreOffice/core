@@ -61,8 +61,9 @@ window.L.TextInput = window.L.Layer.extend({
 		this._hasWorkingSelectionStart = undefined; // does it work ?
 		this._ignoreNextBackspace = false;
 
-		this._preSpaceChar = '<img id="pre-space" alt=" " aria-hidden="true">';
-		this._postSpaceChar = '<img id="post-space" alt=" " aria-hidden="true">';
+		const hidden = this._stepsCaret() ? '' : ' aria-hidden="true"';
+		this._preSpaceChar = '<img id="pre-space" alt=" "' + hidden + '>';
+		this._postSpaceChar = '<img id="post-space" alt=" "' + hidden + '>';
 		this._initialContent = this._preSpaceChar + this._postSpaceChar;
 
 		// Debug flag, used in fancyLog(). See the debug() method.
@@ -187,6 +188,8 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	onRemove: function() {
+		app.timerRegistry.clearTimeout(this._visibleAreaTimer);
+		this._visibleAreaTimer = null;
 		window.MagicToGetHWKeyboardWorking = null;
 		window.MagicKeyDownHandler = null;
 		window.MagicKeyUpHandler = null;
@@ -833,12 +836,27 @@ window.L.TextInput = window.L.Layer.extend({
 			var rect = app.file.textCursor.rectangle;
 			// the container is fixed, so its position is relative to the viewport
 			const canvasRect = app.sectionContainer.getCanvasBoundingClientRect();
-			const pos = new cool.Point(
-				Math.round(canvasRect.left + rect.v1X / app.dpiScale),
-				Math.round(canvasRect.top + rect.v1Y / app.dpiScale)
-			);
+			const x = canvasRect.left + rect.v1X / app.dpiScale;
+			const top = canvasRect.top + rect.v1Y / app.dpiScale;
+			const bottom = canvasRect.top + rect.v3Y / app.dpiScale;
+			const outside = x < canvasRect.left || x > canvasRect.right
+				|| top < canvasRect.top || bottom > canvasRect.bottom;
+			const pos = outside ? new cool.Point(-10000, -10000) : new cool.Point(Math.round(x), Math.round(bottom));
+			if (!outside)
+				this._setCaretHeight(bottom - top);
 			this._setPos(pos);
 		}
+	},
+
+	onVisibleAreaChanged: function() {
+		if (!this._visibleAreaTimer && !this._isComposing && this._container)
+			this._setPos(new cool.Point(-10000, -10000));
+		app.timerRegistry.clearTimeout(this._visibleAreaTimer);
+		this._visibleAreaTimer = app.timerRegistry.setTimeout('text-input-visible-area', function() {
+			this._visibleAreaTimer = null;
+			if (this._map)
+				this.update();
+		}.bind(this), 100);
 	},
 
 	_initLayout: function() {
@@ -987,9 +1005,52 @@ window.L.TextInput = window.L.Layer.extend({
 		this._map.fire('handlerstatus', {hidden: false});
 	},
 
-	// the editable's caret from its top left corner
+	// he editable's caret from its top left corner, same height as doc cursor
+	_setCaretHeight: function(height) {
+		const caret = this._getCaretOffset().height;
+		if (height <= 0 || !caret || Math.abs(height - caret) < 0.5)
+			return;
+		const fontSize = parseFloat(window.getComputedStyle(this._textArea).fontSize);
+		this._textArea.style.fontSize = fontSize * height / caret + 'px';
+	},
+
+	// the bottom of the editable's caret, from the editable's top left corner, and its height
 	_getCaretOffset: function() {
-		return { x: 0, y: 0 };
+		const step = this._caretStep;
+		if (step && this._textArea.contains(step.node))
+			return this._getOffsetAt(step.node, step.offset); // where it comes back to
+		if (!this._selectionInEditable())
+			return { x: 0, y: 0, height: 0 };
+		const selection = window.getSelection();
+		return this._getOffsetAt(selection.focusNode, selection.focusOffset);
+	},
+
+	_selectionInEditable: function() {
+		const selection = window.getSelection();
+		return selection.rangeCount > 0 && this._textArea.contains(selection.focusNode);
+	},
+
+	_hasCaret: function() {
+		return document.activeElement === this._textArea && this._selectionInEditable();
+	},
+
+	// the given point in the editable's DOM, from the editable's top left corner
+	_getOffsetAt: function(node, offset) {
+		const range = document.createRange();
+		range.setStart(node, offset);
+		let caret = range.getBoundingClientRect();
+		// A point between two elements, such as after the leading spacer image, has no box of its
+		// own. The caret is drawn at the right edge of the node before it, or at the left edge of
+		// the first one.
+		if (caret.height === 0 && node.nodeType === Node.ELEMENT_NODE && node.firstChild) {
+			range.selectNode(offset > 0 ? node.childNodes[offset - 1] : node.firstChild);
+			const box = range.getBoundingClientRect();
+			caret = { left: offset > 0 ? box.right : box.left, top: box.top, height: box.height };
+		}
+		if (caret.height === 0)
+			return { x: 0, y: 0, height: 0 }; // not laid out
+		const area = this._textArea.getBoundingClientRect();
+		return { x: caret.left - area.left, y: caret.top + caret.height - area.top, height: caret.height };
 	},
 
 	_setPos: function(pos) {
@@ -1009,7 +1070,70 @@ window.L.TextInput = window.L.Layer.extend({
 			// keeps the visible debugging box off the text
 			pos.y += 50;
 		}
-		this._container.style.transform = 'translate(' + pos.x + 'px, ' + pos.y + 'px)';
+		if (this._placedLeft === pos.x && this._placedTop === pos.y)
+			return;
+		this._placedLeft = pos.x;
+		this._placedTop = pos.y;
+		this._moveContainer(pos.x, pos.y);
+		this._reportCaret();
+	},
+
+	_moveContainer: function(left, top) {
+		this._container.style.left = left + 'px';
+		this._container.style.top = top + 'px';
+	},
+
+	_stepsCaret: function() {
+		return window.L.Browser.chrome;
+	},
+
+	// Firefox requires reselection to move the caret
+	// Chromium requires a back and forth nudge
+	_reportCaret: function() {
+		this._endCaretStep();
+		if (this._isComposing || !this._hasCaret())
+			return;
+		const selection = window.getSelection();
+		const node = selection.focusNode;
+		const offset = selection.focusOffset;
+		if (!this._stepsCaret() || !selection.isCollapsed) {
+			selection.setBaseAndExtent(selection.anchorNode, selection.anchorOffset, node, offset);
+			return;
+		}
+		const length = node.nodeType === Node.TEXT_NODE ? node.length : node.childNodes.length;
+		const away = offset > 0 ? offset - 1 : Math.min(1, length);
+		if (away === offset)
+			return;
+		// The editable moves by the length of the step the other way
+		// so that the caret stays in place.
+		const home = this._getOffsetAt(node, offset);
+		const there = this._getOffsetAt(node, away);
+		this._moveContainer(this._placedLeft + home.x - there.x, this._placedTop + home.y - there.y);
+		selection.setBaseAndExtent(node, away, node, away);
+		this._caretStep = { node: node, offset: offset, away: away };
+		this._caretStepTimer = app.timerRegistry.setTimeout('caret-step', this._endCaretStep.bind(this), 100);
+	},
+
+	// move the editable to keep caret in place
+	_keepCaretOnScreen: function(caretBefore) {
+		const caret = this._getCaretOffset();
+		this._placedLeft += caretBefore.x - caret.x;
+		this._placedTop += caretBefore.y - caret.y;
+		this._moveContainer(this._placedLeft, this._placedTop);
+	},
+
+	// Puts the caret back from its step
+	_endCaretStep: function() {
+		const step = this._caretStep;
+		if (!step)
+			return;
+		app.timerRegistry.clearTimeout(this._caretStepTimer);
+		this._caretStep = null;
+		this._moveContainer(this._placedLeft, this._placedTop);
+		const selection = window.getSelection();
+		// unless something else moved the caret meanwhile
+		if (selection.isCollapsed && selection.focusNode === step.node && selection.focusOffset === step.away)
+			selection.setBaseAndExtent(step.node, step.offset, step.node, step.offset);
 	},
 
 	// Generic handle attached to most text area events, just for debugging purposes.
@@ -1109,6 +1233,7 @@ window.L.TextInput = window.L.Layer.extend({
 	// we get a beforeinput, but no input for them. Sometimes we can end up
 	// in a state where we lost our leading / terminal chars and can't recover
 	_onBeforeInput: function(ev) {
+		this._endCaretStep();
 		if (this._map.uiManager.isUIBlocked())
 			return;
 		this._statusLog('_onBeforeInput [');
@@ -1327,6 +1452,8 @@ window.L.TextInput = window.L.Layer.extend({
 	_emptyArea: function(noSelect) {
 		this._statusLog('_emptyArea [');
 		this._fancyLog('empty-area');
+		this._endCaretStep();
+		const caretBefore = this._stepsCaret() && this._hasCaret() ? this._getCaretOffset() : null;
 
 		this._ignoreInputCount++;
 		// Note: 0xA0 is 160, which is the character code for non-breaking space:
@@ -1350,6 +1477,8 @@ window.L.TextInput = window.L.Layer.extend({
 			if (this._hasWorkingSelectionStart === undefined)
 				this._hasWorkingSelectionStart = (this._getSelectionStart() === 0);
 		}
+		if (caretBefore)
+			this._keepCaretOnScreen(caretBefore);
 
 		this._fancyLog('empty-area-end');
 		this._statusLog('_emptyArea ]');
@@ -1357,6 +1486,7 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	_onCompositionStart: function(/*ev*/) {
+		this._endCaretStep();
 		this._isComposing = true;
 	},
 
@@ -1447,6 +1577,7 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	_onKeyDown: function(ev) {
+		this._endCaretStep();
 		if (this._map.uiManager.isUIBlocked())
 			return;
 

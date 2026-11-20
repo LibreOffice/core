@@ -245,8 +245,9 @@ class ViewLayoutBase {
 		this.onVisibleAreaChanged();
 		app.socket.sendMessage(visibleAreaCommand);
 
-		if (app.map._textInput && app.map._textInput.onVisibleAreaChanged)
-			app.map._textInput.onVisibleAreaChanged();
+		const textInput = app.map._textInput;
+		if (textInput && textInput.onVisibleAreaChanged)
+			textInput.onVisibleAreaChanged();
 
 		if (app.map.contextToolbar) app.map.contextToolbar.onVisibleAreaChanged();
 
