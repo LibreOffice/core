@@ -1177,8 +1177,9 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testPictureStrip)
     sal_Int32 nWidth = xFirstTextShape->getSize().Width;
     double fFactor = oox::drawingml::convertPointToMms(0.6);
     // Without the accompanying fix in place, this test would have failed with 'Expected: 3440,
-    // Actual  : 263', i.e. the left margin was too small.
-    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(nWidth * fFactor), nTextLeftDistance);
+    // Actual  : 263', i.e. the left margin was too small. The width and the margin round to
+    // hundredths of a millimetre each on its own, so they may be one apart.
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(nWidth * fFactor, double(nTextLeftDistance), 1.0);
 
     // Make sure that aspect ratio is not ignored, i.e. width is not larger than height 3 times.
     awt::Size aFirstPairSize = xFirstPair->getSize();
@@ -4194,6 +4195,29 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArialTextThatGrowsKeepsItsFirstLi
         findChildShapeByText(xDiagram, u"Eleven\nTwelve\nThirteen"_ustr));
     CPPUNIT_ASSERT(xChildText.is());
     CPPUNIT_ASSERT_DOUBLES_EQUAL(4908.0, double(xChildText->getSize().Height), 10.0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSnakeCellIsOnStepsOfItsWidth)
+{
+    // A Circular Bending Process in Arial shows the text of its first circle at 29 pt in the
+    // reference program. The circles are a whole 2048th of the snake's width, a little smaller
+    // than the height would allow, and 30 pt does not fit into them.
+    createSdImpressDoc("pptx/smartart-snake-cell-steps.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<drawing::XShape> xFirst(
+        findChildShapeByText(xDiagram, u"One\nEleven\nTwelve\nThirteen"_ustr));
+    CPPUNIT_ASSERT(xFirst.is());
+    // the height allows 580.99 of 2048
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(580.0 * xDiagram->getSize().Width / 2048.0,
+                                 double(xFirst->getSize().Width), 2.0);
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(xFirst, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(29.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

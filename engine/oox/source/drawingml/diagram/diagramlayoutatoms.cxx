@@ -343,6 +343,17 @@ DrawnParts drawnPartsOf(const SmartArtDiagram& rDgm, const LayoutNode& rNode,
 }
 }
 
+// fLength taken down to a whole 2048th of nWidth: the reference program halves the snake's
+// width eleven times to find the size of its cells, and the whole width is taken as it is
+static double onStepsOfWidth(double fLength, sal_Int32 nWidth)
+{
+    if (nWidth <= 0 || fLength <= 0.0 || fLength >= nWidth)
+        return fLength;
+    const double fStep(nWidth / 2048.0);
+    const double fOnSteps(std::floor(fLength / fStep + 1e-6) * fStep);
+    return fOnSteps > 0.0 ? fOnSteps : fLength;
+}
+
 void SnakeAlg::layoutShapeChildren(const SmartArtDiagram& rDgm, const AlgAtom& rAlg,
                                    const ShapePtr& rShape,
                                    const std::vector<Constraint>& rConstraints)
@@ -1172,6 +1183,18 @@ void SnakeAlg::layoutShapeChildren(const SmartArtDiagram& rDgm, const AlgAtom& r
         const double fDownTheColumn(fAlongSpace * fChildAspectRatio);
         fAlongSpace = fRowSpace / fChildAspectRatio;
         fRowSpace = fDownTheColumn;
+    }
+
+    // a cell is a whole 2048th of the snake's width, the size that fits taken down to that
+    if (aChildSize.Width > 0)
+    {
+        const double fOnSteps(onStepsOfWidth(aChildSize.Width, rShape->getSize().Width));
+        if (fOnSteps < aChildSize.Width)
+        {
+            aChildSize.Height = static_cast<sal_Int32>(
+                static_cast<double>(aChildSize.Height) * fOnSteps / aChildSize.Width);
+            aChildSize.Width = static_cast<sal_Int32>(fOnSteps);
+        }
     }
 
     // The flow starts at the top left corner of the box, or at the right or the bottom edge
@@ -8962,7 +8985,7 @@ bool SnakeAlg::layoutBendingProcess(const AlgAtom& rAlg, const ShapePtr& rShape,
 
     double fAcross(1.0), fDown(1.0);
     aExtent(nPerLine, fAcross, fDown);
-    const double fUnit(aUnitFor(nPerLine));
+    const double fUnit(onStepsOfWidth(aUnitFor(nPerLine), rShape->getSize().Width));
     const double fLeft((rShape->getSize().Width - fAcross * fUnit) / 2.0);
     const double fTop((rShape->getSize().Height - fDown * fUnit) / 2.0);
 
