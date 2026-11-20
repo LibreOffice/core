@@ -10293,6 +10293,17 @@ void placeUpright(SmartArtDiagram& rDgm, const UprightNode& rNode, double fMiddl
             pChild->getCustomShapeProperties()
                 = std::make_shared<CustomShapeProperties>(*pChild->getCustomShapeProperties());
             pChild->getCustomShapeProperties()->setShapePresetType(nType);
+            // the arrow is all tip and no head, stem and tip as wide as the shape
+            pChild->getCustomShapeProperties()->getAdjustmentGuideList()
+                = oox::drawingml::CustomShapeGuideContainer();
+            if (!bLine)
+                for (const OUString& rName : { u"adj1"_ustr, u"adj2"_ustr })
+                {
+                    oox::drawingml::CustomShapeGuide aWhole;
+                    aWhole.maName = rName;
+                    aWhole.maFormula = u"100000"_ustr;
+                    pChild->getCustomShapeProperties()->getAdjustmentGuideList().push_back(aWhole);
+                }
             rDgm.getLaidOutSideways().insert(pChild.get());
             continue;
         }

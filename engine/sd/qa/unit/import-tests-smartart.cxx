@@ -3627,6 +3627,23 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testHierarchyStraightConnectorsRunStr
         CPPUNIT_ASSERT_LESSEQUAL(aRoot.Center().X() + 20, rConnector.Left());
         CPPUNIT_ASSERT_GREATEREQUAL(aRoot.Center().X() - 20, rConnector.Right());
     }
+
+    // each arrow is all tip and no head, as in the reference program
+    std::vector<uno::Reference<drawing::XShape>> aArrows;
+    collectShapesWithGeometry(xDiagram, u"ooxml-rightArrow"_ustr, aArrows);
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aArrows.size());
+    for (const auto& xArrow : aArrows)
+    {
+        uno::Reference<beans::XPropertySet> xProperties(xArrow, uno::UNO_QUERY_THROW);
+        comphelper::SequenceAsHashMap aGeometry(
+            xProperties->getPropertyValue(u"CustomShapeGeometry"_ustr));
+        const auto aAdjustments(
+            aGeometry[u"AdjustmentValues"_ustr]
+                .get<uno::Sequence<drawing::EnhancedCustomShapeAdjustmentValue>>());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aAdjustments.getLength());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(100000), aAdjustments[0].Value.get<sal_Int32>());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(100000), aAdjustments[1].Value.get<sal_Int32>());
+    }
 }
 
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testLineConnectorHasItsArrowAtTheEnd)
