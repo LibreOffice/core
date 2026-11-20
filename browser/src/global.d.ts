@@ -477,7 +477,7 @@ interface A11yValidator {
 // Extend the global Window interface
 // Defined in: js/global.js
 interface Window {
-	// app defined in: js/bundle.js
+	// app defined in: global.js and docstate.ts
 	app: AppInterface;
 	// The real window.open, stashed before the mobile/desktop app redirects
 	// window.open to its own handler. Used to open real slideshow and

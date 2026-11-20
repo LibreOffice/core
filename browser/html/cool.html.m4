@@ -360,16 +360,18 @@ m4_ifelse(APP, [true],
     ])
 
 m4_dnl The branding script declares the branded product name and URL globals. In app builds it
-m4_dnl runs before global.js, which then sets the name to APP_NAME, the app's only name. When
+m4_dnl runs before initialization.js, which then sets the name to APP_NAME, the app's only name. When
 m4_dnl the qt app shares browser/dist with a server built from the same tree, branding.js is the
 m4_dnl server's and the app loads branding-app.js.
 m4_ifelse(APP, [true], [<script src="m4_ifelse(IOSAPP, [true], [Branding/])m4_ifelse(BRANDING_APP_JS, [true], [branding-app.js], [branding.js])"></script>])
 
-m4_dnl This is GLOBAL_JS:
-m4_ifelse(APP, [true],
-  [<script type="text/javascript" src="global.js"></script>],
-  [<script type="text/javascript" src="%SERVICE_ROOT%/browser/%VERSION%/global.js"></script>]
-)
+m4_ifelse(APP,[true],
+  m4_ifelse(BUNDLE, [], m4_foreachq([fileJS], [m4_include(INITIALIZATION_JS.m4)], [<script src="fileJS"></script>]), [<script src="initialization.js"></script>]),
+  m4_ifelse(BUNDLE, [], m4_foreachq([fileJS], [m4_include(INITIALIZATION_JS.m4)],
+        [<script src="%SERVICE_ROOT%/browser/%VERSION%/fileJS"></script>
+        ]), [<script src="%SERVICE_ROOT%/browser/%VERSION%/initialization.js"></script>
+        ])
+)m4_dnl
 
 m4_dnl Templates manifest (loaded as JS to avoid CORS issues with file:// protocol):
 m4_ifelse(APP, [true],

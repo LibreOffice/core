@@ -193,7 +193,7 @@ void HTTPServerTest::testStaticFileVary()
     {
         TST_LOG("Accept-Encoding: [" << encoding << ']');
         auto httpSession = http::Session::create(_uri.toString());
-        http::Request request("/browser/dist/global.js");
+        http::Request request("/browser/dist/app-dark-theme.js");
         if (!encoding.empty())
             request.set("Accept-Encoding", encoding);
         const std::shared_ptr<const http::Response> httpResponse =
@@ -217,7 +217,7 @@ void HTTPServerTest::testStaticFileNotModified()
     } restoreForceCaching;
     COOLWSD::ForceCaching = true;
 
-    const std::string path = "/browser/" + Util::getCoolVersionHash() + "/global.js";
+    const std::string path = "/browser/" + Util::getCoolVersionHash() + "/app-dark-theme.js";
     auto httpSession = http::Session::create(_uri.toString());
     const std::shared_ptr<const http::Response> okResponse =
         httpSession->syncRequest(http::Request(path));

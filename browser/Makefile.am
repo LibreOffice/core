@@ -455,6 +455,27 @@ sbom-shipped-js.txt: Makefile
 COOL_LIBS_JS_SRC = $(patsubst %.js,$(srcdir)/js/%.js,$(COOL_LIBS_JS))
 COOL_LIBS_JS_DST = $(patsubst %.js,$(DIST_FOLDER)/%.js,$(COOL_LIBS_JS))
 
+# These files are loaded first, without any deferring. You almost
+# certainly need to add your file to COOL_JS_LST instead
+#
+# Anything added to this list will cause loading to slow down
+#
+# - Do not add anything to this list unless you are certain it is completely
+#   100% required
+# - Do not add anything to this list unless you would add it directly to global.js
+# - If you believe you are completely 100% required to add something to this list,
+#   consider different ways to solve your problem before adding to this list
+# - If you believe there is no other way to solve your problem, you are probably
+#   wrong. You should describe what else you have tried in your commit message, or
+#   you should not add to this list
+#
+# the ordering of this is delicate to get JS initialization right,
+# this list includes both Javascript and Typescript generated files
+# in a rather precise order.
+INITIALIZATION_JS_LST =\
+	js/global.js \
+	src/initialization/featureflags.ts
+
 # the ordering of this is delicate to get JS initialization right,
 # this list includes both Javascript and Typescript generated files
 # in a rather precise order.
@@ -466,7 +487,6 @@ COOL_JS_LST =\
 	src/app/ServerConnectionService.ts \
 	src/app/DocEvents.ts \
 	src/app/StateMachine.ts \
-	src/featureflags.ts \
 	src/docstate.ts \
 	src/docstatefunctions.js \
 	src/app/ExportFormats.ts \
@@ -1173,12 +1193,21 @@ COOL_JS_SRC = $(filter %.js,$(COOL_JS_LST))
 COOL_TS_SRC = $(filter %.ts,$(COOL_JS_LST))
 COOL_TSX_SRC = $(filter %.tsx,$(COOL_JS_LST))
 
+INITIALIZATION_JS_SRC = $(filter %.js,$(INITIALIZATION_JS_LST))
+INITIALIZATION_TS_SRC = $(filter %.ts,$(INITIALIZATION_JS_LST))
+INITIALIZATION_TSX_SRC = $(filter %.tsx,$(INITIALIZATION_JS_LST))
+
 # beware these are not helpfully ordered
 COOL_TS_JS_DST = $(patsubst src/%.ts,$(DIST_FOLDER)/src/%.js,$(COOL_TS_SRC)) \
                  $(patsubst src/%.tsx,$(DIST_FOLDER)/src/%.js,$(COOL_TSX_SRC))
 COOL_JS_DST = $(patsubst src/%.js,$(DIST_FOLDER)/src/%.js,$(COOL_JS_SRC)) $(COOL_TS_JS_DST) $(DIST_FOLDER)/src/app/TaskWorker.js
 # should be no lingering / obsolete files:
 COOL_ASSERT_INTERSECT = $(filter $(COOL_JS_SRC), $(patsubst %.ts,%.js,$(COOL_TS_SRC)) $(patsubst %.tsx,%.js,$(COOL_TSX_SRC)))
+
+INITIALIZATION_TS_JS_DST = $(patsubst src/%.ts,$(DIST_FOLDER)/src/%.js,$(INITIALIZATION_TS_SRC)) \
+                 $(patsubst src/%.tsx,$(DIST_FOLDER)/src/%.js,$(INITIALIZATION_TSX_SRC))
+INITIALIZATION_JS_DST = $(patsubst src/%.js,$(DIST_FOLDER)/src/%.js,$(patsubst js/%.js,$(DIST_FOLDER)/%.js,$(INITIALIZATION_JS_SRC))) $(INITIALIZATION_TS_JS_DST)
+INITIALIZATION_ASSERT_INTERSECT = $(filter $(INITIALIZATION_JS_SRC), $(patsubst %.ts,%.js,$(INITIALIZATION_TS_SRC)) $(patsubst %.tsx,%.js,$(INITIALIZATION_TSX_SRC)))
 
 COMMA := ,
 EMPTY :=
@@ -1213,7 +1242,26 @@ dist-hook:
 
 SUBDIRS = l10n images integration_tests
 
+INITIALIZATION_JS_BUNDLE = $(patsubst %.tsx,%.js,$(patsubst %.ts,%.js,$(INITIALIZATION_JS_LST)))
 COOL_JS_BUNDLE = $(patsubst %.tsx,%.js,$(patsubst %.ts,%.js,$(COOL_JS_LST)))
+
+define bundle_initialization
+	$(if $(IS_SEPARATE),\
+		@touch $@,\
+		$(QUIET_M4) m4 -PE \
+			-DINITIALIZATION_JS=$(subst $(SPACE),$(COMMA),$(patsubst js/%,$(srcdir)/js/%,$(patsubst src/%,$(DIST_FOLDER)/src/%,$(INITIALIZATION_JS_BUNDLE)))) \
+			-DCOPYRIGHT=$(srcdir)/src/copyright.js \
+			$(srcdir)/initialization-src.js.m4 > $(INTERMEDIATE_DIR)/initialization.js
+		@echo "Sanity-check: parsing bundle at ES2022..."
+		@$(NODE) $(srcdir)/scripts/check-bundle-syntax.js $(INTERMEDIATE_DIR)/initialization.js
+		@echo "Minify cool initialization files..."
+		@$(NODE) node_modules/esbuild-wasm/bin/esbuild \
+			--minify --charset=utf8 $(ESBUILD_TARGET) \
+			--line-limit=100 \
+			--outfile=$@.tmp \
+			$(INTERMEDIATE_DIR)/initialization.js
+		@mv $@.tmp $@)
+endef
 
 define bundle_cool
 	$(if $(IS_SEPARATE),\
@@ -1229,6 +1277,10 @@ define bundle_cool
 			-DCOOL_JS=$(subst $(SPACE),$(COMMA),$(patsubst src/%,$(DIST_FOLDER)/src/%,$(COOL_JS_BUNDLE))) \
 			$(srcdir)/cool-src.js.m4 > $@.tmp
 		@mv $@.tmp $@)
+endef
+
+define prereq_initialization
+	$(if $(IS_SEPARATE),$(INITIALIZATION_JS_DST),$(INITIALIZATION_JS_SRC))
 endef
 
 define prereq_cool
@@ -1268,13 +1320,6 @@ endef
 define prereq_all
 	$(if $(IS_SEPARATE),$(NODE_MODULES_JS_DST) $(COOL_LIBS_JS_DST),\
 		$(NODE_MODULES_JS_SRC) $(COOL_LIBS_JS_SRC))
-endef
-
-define global_file
-	$(if $(IS_SEPARATE),
-		@cp $< $@,
-		@echo "Minify global.js file..."
-		@$(NODE) node_modules/esbuild-wasm/bin/esbuild --minify --charset=utf8 $(ESBUILD_TARGET) --outfile=$@ $<)
 endef
 
 define run_eslint_check
@@ -1392,6 +1437,7 @@ build-cool: \
 	$(DIST_FOLDER)/color-palette-dark.css \
 	$(DIST_FOLDER)/app-dark-theme.js \
 	$(DIST_FOLDER)/bundle.js \
+	$(DIST_FOLDER)/initialization.js \
 	$(DIST_FOLDER)/cool.html \
 	$(DIST_FOLDER)/cool-preview.html \
 	$(TABSTRIP_FILES) \
@@ -1468,11 +1514,11 @@ $(INTERMEDIATE_DIR)/admin-src.js: $(COOL_ADMIN_TS_JS) $(COOL_ADMIN_JS)
 	@awk 'FNR == 1 {print ""} 1' $(COOL_ADMIN_TS_JS) $(patsubst %.js,$(srcdir)/%.js,$(COOL_ADMIN_JS)) > $@.tmp
 	@mv $@.tmp $@
 
-eslint.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC)
+eslint.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC) $(INITIALIZATION_JS_SRC) $(INITIALIZATION_TS_SRC) $(INITIALIZATION_TSX_SRC)
 	$(call run_eslint_check,$(srcdir)/src $(srcdir)/js)
 	@touch $@
 
-prettier.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC)
+prettier.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC) $(INITIALIZATION_JS_SRC) $(INITIALIZATION_TS_SRC) $(INITIALIZATION_TSX_SRC)
 	$(call run_prettier_check,--debug-check $(srcdir)/src $(srcdir)/js/global.js $(srcdir)/js/plural.js $(srcdir)/js/app-dark-theme.js $(srcdir)/js/polyfills-android.js)
 	@touch $@
 
@@ -1545,15 +1591,24 @@ $(DIST_FOLDER)/bundle.js: $(INTERMEDIATE_DIR)/cool-src.js $(L10N_ALL_JS) $(call 
 	@mkdir -p $(dir $@)
 	$(call bundle_all)
 
-$(DIST_FOLDER)/global.js: $(srcdir)/js/global.js
+$(DIST_FOLDER)/initialization.js: tscompile.done $(call prereq_initialization) $(srcdir)/initialization-src.js.m4
 	@mkdir -p $(dir $@)
-	$(call global_file)
+	@printf "Checking for obsolete initialization JS build intermediates in this makefile... "
+	@if ! test "z$(INITIALIZATION_ASSERT_INTERSECT)" = "z"; then echo; echo "Error: please remove obsolete files:"; echo "$(INITIALIZATION_ASSERT_INTERSECT)"; exit 1; else echo "clean"; fi
+	@echo "Bundling initialization..."
+	$(call bundle_initialization)
 
 $(DIST_FOLDER)/app-dark-theme.js: $(srcdir)/js/app-dark-theme.js
 	@mkdir -p $(dir $@)
 	@cp $< $@
 
 $(INTERMEDIATE_DIR)/COOL_JS.m4.jslist: $(COOL_JS_DST)
+	@mkdir -p $(INTERMEDIATE_DIR)
+	@rm -f $@.tmp
+	@for file in $^; do echo "$$file" >> $@.tmp; done
+	$(QUIET_CMP) if cmp -s $@.tmp $@; then rm $@.tmp; else mv $@.tmp $@; fi
+
+$(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4.jslist: $(call prereq_initialization)
 	@mkdir -p $(INTERMEDIATE_DIR)
 	@rm -f $@.tmp
 	@for file in $^; do echo "$$file" >> $@.tmp; done
@@ -1568,6 +1623,11 @@ $(INTERMEDIATE_DIR)/COOL_JS.m4: $(INTERMEDIATE_DIR)/COOL_JS.m4.jslist Makefile
 	@truncate $(if $(filter Darwin FreeBSD,$(shell uname -s)),-s -1,--size=-1) $(INTERMEDIATE_DIR)/COOL_JS.m4.tmp
 	@mv $(INTERMEDIATE_DIR)/COOL_JS.m4.tmp $(INTERMEDIATE_DIR)/COOL_JS.m4
 
+$(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4: $(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4.jslist Makefile
+	$(shell rm -f $(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4.tmp)$(foreach file,$(patsubst %.tsx,%.js,$(patsubst %.ts,%.js,$(patsubst $(DIST_FOLDER)/src/%,src/%,$(patsubst js/%,%,$(INITIALIZATION_JS_LST))))), $(shell printf '%s,' "$(file)" >> $(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4.tmp))
+	@truncate $(if $(filter Darwin FreeBSD,$(shell uname -s)),-s -1,--size=-1) $(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4.tmp
+	@mv $(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4.tmp $(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4
+
 if ENABLE_QTAPP
 COOL_QT_HTML = $(DIST_FOLDER)/cool-qt.html
 endif
@@ -1577,8 +1637,9 @@ cool_html_prereqs = $(srcdir)/html/cool.html.m4 \
 	$(COOL_WELCOME_DST) \
 	$(COOL_EXTENSIONS_DST) \
 	$(DIST_FOLDER)/bundle.css \
-	$(DIST_FOLDER)/global.js \
-	$(INTERMEDIATE_DIR)/COOL_JS.m4
+	$(DIST_FOLDER)/initialization.js \
+	$(INTERMEDIATE_DIR)/COOL_JS.m4 \
+	$(INTERMEDIATE_DIR)/INITIALIZATION_JS.m4
 
 cool_html_defines = -PE -I $(INTERMEDIATE_DIR) \
 	-DBUNDLE=$(IS_BUNDLE) \
@@ -1591,7 +1652,6 @@ cool_html_defines = -PE -I $(INTERMEDIATE_DIR) \
 	-DEMSCRIPTENAPP=$(ENABLE_EMSCRIPTENAPP) \
 	-DMOBILEAPPNAME="$(APP_NAME)" \
 	-DCOOL_CSS="$(subst $(SPACE),$(COMMA),$(COOL_CSS_M4))" \
-	-DGLOBAL_JS="$(DIST_FOLDER)/global.js" \
 	-DVENDOR="$(VENDOR)" \
 	-DINFO_URL="$(INFO_URL)" \
 	-DBRANDING_APP_JS=$(BRANDING_APP_JS)
@@ -1770,12 +1830,12 @@ if ENABLE_DEBUG
 SourceMap=--sourceMap true --inlineSources true
 endif
 
-tsc-emit.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC)
+tsc-emit.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC) $(INITIALIZATION_JS_SRC) $(INITIALIZATION_TS_SRC) $(INITIALIZATION_TSX_SRC)
 	$(QUIET_TSC) $(NODE) $(builddir)/node_modules/typescript/bin/tsc --typeRoots $(builddir)/node_modules/@types --outDir $(DIST_FOLDER)/src --rootDir $(srcdir)/src --checkJs false --project $(srcdir)/tsconfig.json $(AllowJs) $(SourceMap) $(TSC_TARGET)
 	@touch $@
 
 # tsc-strict spawns a bare "tsc"; keep the local one first
-tsc-strict.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC)
+tsc-strict.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC) $(INITIALIZATION_JS_SRC) $(INITIALIZATION_TS_SRC) $(INITIALIZATION_TSX_SRC)
 	$(QUIET_TSC) PATH="$(abs_builddir)/node_modules/.bin:$$PATH" $(NODE) $(builddir)/node_modules/typescript-strict-plugin/dist/cli/tsc-strict/index.js --typeRoots $(builddir)/node_modules/@types --outDir $(DIST_FOLDER)/src --rootDir $(srcdir)/src --checkJs false --project $(srcdir)/tsconfig.json --tsBuildInfoFile $(DIST_FOLDER)/strict.tsbuildinfo $(AllowJs)
 	@touch $@
 
@@ -1784,6 +1844,9 @@ tscompile.done: tsc-emit.done tsc-strict.done
 	@touch $@
 
 $(COOL_TS_JS_DST): tscompile.done
+	@:
+
+$(INITIALIZATION_TS_JS_DST): tscompile.done
 	@:
 
 $(DIST_FOLDER)/src/%.js: $(srcdir)/src/%.js
@@ -1908,6 +1971,7 @@ pot:
 		admin/src/integrator/WordBook.ts \
 		admin/src/integrator/Xcu.ts \
 		admin/src/Util.js \
+		src/initialization/featureflags.ts \
 		js/global.js \
 		src/app/Debug.ts \
 		src/app/ExportFormats.ts \
@@ -2070,7 +2134,6 @@ pot:
 		src/app/TracingEvents.ts \
 		src/app/ServerCommand.ts \
 		src/docdispatcher.ts \
-		src/featureflags.ts \
 		src/docstate.ts \
 		src/docstatefunctions.js \
 		src/dom/NotebookbarAccessibility.js \
@@ -2148,7 +2211,7 @@ endif
 		$(srcdir)/l10n/uno-localizations.json
 	@test ! -d "$(ENGINE_UI_XCU_DIR)" || rm -rf $(srcdir)/l10n/uno
 
-CLEANFILES = sbom-shipped-js.txt tscompile.done tsc-emit.done tsc-strict.done admin-tsc.done $(DIST_FOLDER)/strict.tsbuildinfo eslint.done prettier.done $(INTERMEDIATE_DIR)/cool-src.js $(DIST_FOLDER)/bundle.css $(DIST_FOLDER)/bundle.js $(INTERMEDIATE_DIR)/cool-src.js admin/adminIntegratorSettings.html
+CLEANFILES = sbom-shipped-js.txt tscompile.done tsc-emit.done tsc-strict.done admin-tsc.done $(DIST_FOLDER)/strict.tsbuildinfo eslint.done prettier.done $(INTERMEDIATE_DIR)/cool-src.js $(DIST_FOLDER)/bundle.css $(DIST_FOLDER)/bundle.js $(INTERMEDIATE_DIR)/cool-src.js $(DIST_FOLDER)/initialization.js $(INTERMEDIATE_DIR)/initialization.js admin/adminIntegratorSettings.html
 
 $(abs_srcdir)/jsconfig.json:
 	@printf "{\n \

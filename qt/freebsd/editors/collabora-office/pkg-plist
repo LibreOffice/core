@@ -3794,7 +3794,7 @@ share/coolwsd/browser/dist/extensions/cool.js
 share/coolwsd/browser/dist/extensions/gas-shim.js
 share/coolwsd/browser/dist/extensions/gas-wrapper.html
 share/coolwsd/browser/dist/forced-colors.css
-share/coolwsd/browser/dist/global.js
+share/coolwsd/browser/dist/initialization.js
 share/coolwsd/browser/dist/helpdialog.css
 share/coolwsd/browser/dist/iframedialog.css
 share/coolwsd/browser/dist/images/ai-loading-placeholder.png

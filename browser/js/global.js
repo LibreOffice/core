@@ -33,8 +33,7 @@ window.addEventListener('scroll', function() {
 
 // This function may look unused, but it's needed in Android to send data through the fake websocket. Please
 // don't remove it without first grepping for 'Base64ToArrayBuffer' in the C++ code
-// eslint-disable-next-line
-var Base64ToArrayBuffer = function(base64Str) {
+window.Base64ToArrayBuffer = function(base64Str) {
 	var binStr = atob(base64Str);
 	var ab = new ArrayBuffer(binStr.length);
 	var bv = new Uint8Array(ab);
@@ -52,8 +51,7 @@ const base64ToBytes = Uint8Array.fromBase64
 // Nothing is perfect so this also mangles binary - don't decode tiles with it
 // This function may look unused, but it's needed in mobile to send data through the fake websocket. Please
 // don't remove it without first grepping for 'Base64ToArrayBuffer' in the C++ code
-// eslint-disable-next-line
-var b64d = function(base64Str) {
+window.b64d = function(base64Str) {
 	return new TextDecoder().decode(base64ToBytes(base64Str));
 }
 

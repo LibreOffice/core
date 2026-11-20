@@ -160,10 +160,13 @@ const features = {
 } as const;
 
 interface Window {
+	Platform: typeof Platform;
 	platform: Platform;
 	features: Record<keyof typeof features, Platform>;
 	detect: (features: Platform, detectionPlatform?: Platform | null) => boolean;
 }
+
+window.Platform = Platform;
 
 window.platform =
 	window.mode.isChromebook() ? Platform.APP_CHROMEOS
