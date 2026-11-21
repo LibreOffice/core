@@ -23,7 +23,6 @@
 #include <memory>
 #include <basegfx/matrix/b2dhommatrix.hxx>
 #include <basegfx/polygon/b2dlinegeometry.hxx>
-#include <basegfx/polygon/b2dpolypolygoncutter.hxx>
 #include <basegfx/polygon/b2dpolypolygontools.hxx>
 #include <tools/mapunit.hxx>
 #include <vcl/metric.hxx>
@@ -935,16 +934,6 @@ namespace emfio
         mvGDIObj.resize(nNewEntrys);
     }
 
-    // Convert a PolyPolygon so that nonzero/winding fill rule gives the same visual
-    // result when rendered with even-odd fill rule (which is all VCL supports).
-    static tools::PolyPolygon CreateWindingFillPolyPolygon(const tools::PolyPolygon& rPolyPoly)
-    {
-        basegfx::B2DPolyPolygon aB2D = rPolyPoly.getB2DPolyPolygon();
-        // A filled polygon is closed whether or not its last point repeats its first
-        aB2D.setClosed(true);
-        return tools::PolyPolygon(basegfx::utils::createNonzeroConform(aB2D));
-    }
-
     void MtfTools::ImplDrawClippedPolyPolygon( const tools::PolyPolygon& rPolyPoly )
     {
         if ( !rPolyPoly.Count() )
@@ -954,8 +943,7 @@ namespace emfio
 
         if (mnPolyFillMode == 2) // WINDING
         {
-            tools::PolyPolygon aFill = CreateWindingFillPolyPolygon(rPolyPoly);
-            mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( aFill ) );
+            mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( rPolyPoly, basegfx::FillRule::Nonzero ) );
             return;
         }
 
@@ -1412,9 +1400,6 @@ namespace emfio
         bool bWindingFill = (mnPolyFillMode == 2);
         if ( bFill )
         {
-            // When using WINDING fill mode, we convert the geometry so it renders
-            // correctly with even-odd fill. We must also disable line color to avoid
-            // stroking internal edges of the converted fill geometry.
             if ( !bStroke || bWindingFill )
             {
                 mpGDIMetaFile->AddAction( new MetaPushAction( vcl::PushFlags::LINECOLOR ) );
@@ -1422,8 +1407,7 @@ namespace emfio
             }
             if (bWindingFill)
             {
-                tools::PolyPolygon aFill = CreateWindingFillPolyPolygon(maPathObj);
-                mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( aFill ) );
+                mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( maPathObj, basegfx::FillRule::Nonzero ) );
             }
             else
             {
@@ -1757,8 +1741,7 @@ namespace emfio
                     ImplSetNonPersistentLineColorTransparenz();
                     if (mnPolyFillMode == 2) // WINDING
                     {
-                        tools::PolyPolygon aFill = CreateWindingFillPolyPolygon(tools::PolyPolygon(rPolygon));
-                        mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( aFill ) );
+                        mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( tools::PolyPolygon(rPolygon), basegfx::FillRule::Nonzero ) );
                     }
                     else
                     {
@@ -1783,9 +1766,8 @@ namespace emfio
                     {
                         if (mnPolyFillMode == 2) // WINDING
                         {
-                            tools::PolyPolygon aFill = CreateWindingFillPolyPolygon(tools::PolyPolygon(rPolygon));
                             ImplSetNonPersistentLineColorTransparenz();
-                            mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( aFill ) );
+                            mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( tools::PolyPolygon(rPolygon), basegfx::FillRule::Nonzero ) );
                             UpdateLineStyle();
                             // Stroke with original polygon, closing it for the polyline
                             sal_uInt16 nCount = rPolygon.GetSize();
@@ -1833,12 +1815,9 @@ namespace emfio
                 UpdateLineStyle();
                 if (mnPolyFillMode == 2) // WINDING
                 {
-                    // Convert geometry so even-odd rendering matches winding fill.
-                    // Disable line to avoid stroking internal resolved edges.
-                    tools::PolyPolygon aFill = CreateWindingFillPolyPolygon(rPolyPolygon);
                     mpGDIMetaFile->AddAction( new MetaPushAction( vcl::PushFlags::LINECOLOR ) );
                     mpGDIMetaFile->AddAction( new MetaLineColorAction( Color(), false ) );
-                    mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( aFill ) );
+                    mpGDIMetaFile->AddAction( new MetaPolyPolygonAction( rPolyPolygon, basegfx::FillRule::Nonzero ) );
                     mpGDIMetaFile->AddAction( new MetaPopAction() );
                     if (maLatestFillStyle.aType == WinMtfFillStyleType::Hatch)
                         mpGDIMetaFile->AddAction( new MetaHatchAction( rPolyPolygon, maLatestFillStyle.aHatch ) );
