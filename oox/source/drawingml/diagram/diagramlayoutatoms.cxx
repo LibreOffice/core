@@ -38,6 +38,7 @@
 #include <set>
 #include <utility>
 #include <vector>
+#include <iterator>
 
 #include "layoutatomvisitorbase.hxx"
 
@@ -2224,17 +2225,19 @@ static OUString fontGroupOf(const SmartArtDiagram& rDgm,
     {
         // the statements for the node, by the nodes above and by itself
         std::vector<Constraint> aFor;
-        for (const Constraint& rConstraint : rConstraints)
-            if (rConstraint.msForName == aFollow)
-                aFor.push_back(rConstraint);
+        std::ranges::copy_if(rConstraints, std::back_inserter(aFor), [&aFollow](const Constraint& rConstraint) {
+                return rConstraint.msForName == aFollow;
+            }
+        );
         const auto aNode = aNodes.find(aFollow);
         if (aNode != aNodes.end() && aNode->second)
         {
             std::vector<Constraint> aOwn;
             gatherOwnConstraints(*aNode->second, aOwn);
-            for (const Constraint& rConstraint : aOwn)
-                if (rConstraint.msForName.isEmpty())
-                    aFor.push_back(rConstraint);
+            std::ranges::copy_if(aOwn, std::back_inserter(aFor), [](const Constraint& rConstraint) {
+                    return rConstraint.msForName.isEmpty();
+                }
+            );
         }
         OUString aNext;
         double fLinkPart(1.0);
@@ -2698,9 +2701,10 @@ static std::vector<const svx::diagram::Connection*>
 shownInParagraphOrder(const svx::diagram::Point& rPoint)
 {
     std::vector<const svx::diagram::Connection*> aOut;
-    for (const svx::diagram::Connection* pShown : rPoint.maShows)
-        if (pShown && pShown->mpSourcePoint)
-            aOut.push_back(pShown);
+    std::ranges::copy_if(rPoint.maShows, std::back_inserter(aOut), [](const svx::diagram::Connection* pShown) {
+            return pShown && pShown->mpSourcePoint;
+        }
+    );
     std::stable_sort(aOut.begin(), aOut.end(),
                      [](const svx::diagram::Connection* pA, const svx::diagram::Connection* pB) {
                          return pA->mnDestOrder < pB->mnDestOrder;
@@ -13011,9 +13015,10 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                 // The columns are picked out before any of them gets a wish: the wish is set
                 // by name, and Process_List's columns all carry one name.
                 std::vector<ShapePtr> aColumnsToRead;
-                for (const ShapePtr& pChild : rShape->getChildren())
-                    if (!aExtents.get(*pChild))
-                        aColumnsToRead.push_back(pChild);
+                std::ranges::copy_if(rShape->getChildren(), std::back_inserter(aColumnsToRead), [&aExtents](const ShapePtr& pChild) {
+                        return !aExtents.get(*pChild);
+                    }
+                );
                 for (const ShapePtr& pChild : aColumnsToRead)
                 {
                     const auto aNode = aLayoutNodes.find(pChild->getInternalName());

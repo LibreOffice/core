@@ -53,6 +53,8 @@
 #include <tokenarray.hxx>
 #include <tokenstringcontext.hxx>
 #include <memory>
+#include <algorithm>
+#include <iterator>
 
 using namespace formula;
 
@@ -284,16 +286,12 @@ std::vector<ScAddress> ScDocument::CollectExpandedDynamicArraysInRange(
     std::vector<ScAddress> aResult;
     if (maExpandedDynamicArrays.empty())
         return aResult;
-    for (const ScAddress& rPosition : maExpandedDynamicArrays)
-    {
-        if (!rMark.GetTableSelect(rPosition.Tab()))
-            continue;
-        if (rPosition.Col() < rRange.aStart.Col() || rPosition.Col() > rRange.aEnd.Col())
-            continue;
-        if (rPosition.Row() < rRange.aStart.Row() || rPosition.Row() > rRange.aEnd.Row())
-            continue;
-        aResult.push_back(rPosition);
-    }
+    std::ranges::copy_if(maExpandedDynamicArrays, std::back_inserter(aResult), [&rMark, &rRange](const ScAddress& rPosition) {
+            return rMark.GetTableSelect(rPosition.Tab())
+                && rPosition.Col() >= rRange.aStart.Col() && rPosition.Col() <= rRange.aEnd.Col()
+                && rPosition.Row() >= rRange.aStart.Row() && rPosition.Row() <= rRange.aEnd.Row();
+        }
+    );
     return aResult;
 }
 
