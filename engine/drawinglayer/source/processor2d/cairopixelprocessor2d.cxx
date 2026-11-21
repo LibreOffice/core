@@ -3667,16 +3667,9 @@ void CairoPixelProcessor2D::processPolyPolygonRGBAPrimitive2D(
 
     const basegfx::BColor aFillColor(getFillColor(rPolyPolygonRGBAPrimitive2D.getBColor()));
 
-    if (!rPolyPolygonRGBAPrimitive2D.hasTransparency())
-    {
-        // do what CairoPixelProcessor2D::processPolyPolygonColorPrimitive2D does
-        paintPolyPolygonRGBA(rPolyPolygonRGBAPrimitive2D.getB2DPolyPolygon(), aFillColor);
-        return;
-    }
-
-    // draw with alpha directly
-    paintPolyPolygonRGBA(rPolyPolygonRGBAPrimitive2D.getB2DPolyPolygon(), aFillColor,
-                         rPolyPolygonRGBAPrimitive2D.getTransparency());
+    paintPolyPolygonRGBA(rPolyPolygonRGBAPrimitive2D.getB2DPolyPolygonForFillRule(), aFillColor,
+                         rPolyPolygonRGBAPrimitive2D.getTransparency(),
+                         rPolyPolygonRGBAPrimitive2D.getFillRule());
 }
 
 void CairoPixelProcessor2D::processPolyPolygonAlphaGradientPrimitive2D(

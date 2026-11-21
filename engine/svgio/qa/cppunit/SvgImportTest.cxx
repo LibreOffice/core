@@ -2233,6 +2233,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158262)
     assertXPath(pDocument, "/primitive2D/transform/polypolygoncolor[1]", "fillrule", u"nonzero");
     assertXPath(pDocument, "/primitive2D/transform/polypolygoncolor[2]", "color", u"#0000ff");
     assertXPathNoAttribute(pDocument, "/primitive2D/transform/polypolygoncolor[2]", "fillrule");
+    assertXPath(pDocument, "/primitive2D/transform/polypolygonrgba", "color", u"#00ff00");
+    assertXPath(pDocument, "/primitive2D/transform/polypolygonrgba", "fillrule", u"nonzero");
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testRTLtext)

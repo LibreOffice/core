@@ -25,6 +25,8 @@
 #include <drawinglayer/primitive2d/PolygonHairlinePrimitive2D.hxx>
 #include <drawinglayer/primitive2d/PolygonStrokePrimitive2D.hxx>
 #include <drawinglayer/primitive2d/PolyPolygonColorPrimitive2D.hxx>
+#include <drawinglayer/primitive2d/PolyPolygonRGBAPrimitive2D.hxx>
+#include <drawinglayer/primitive2d/unifiedtransparenceprimitive2d.hxx>
 #include <drawinglayer/primitive2d/transformprimitive2d.hxx>
 #include <drawinglayer/processor2d/baseprocessor2d.hxx>
 #include <drawinglayer/processor2d/processor2dtools.hxx>
@@ -406,7 +408,9 @@ public:
         return aPolyPolygon;
     }
 
-    static std::optional<Color> renderCenter(basegfx::FillRule eFillRule)
+    /// The center pixel and a corner pixel, which the fill does not reach
+    static std::optional<std::pair<Color, Color>>
+    renderCenterAndCorner(const primitive2d::Primitive2DReference& xPrimitive)
     {
         std::unique_ptr<processor2d::BaseProcessor2D> pProcessor(
             processor2d::createPixelProcessor2DFromScratch(geometry::ViewInformation2D(), 100, 100,
@@ -414,26 +418,65 @@ public:
         if (!pProcessor)
             return {};
 
-        primitive2d::Primitive2DContainer aPrimitives{
-            rtl::Reference<primitive2d::PolyPolygonColorPrimitive2D>(
-                new primitive2d::PolyPolygonColorPrimitive2D(createNestedSquares(),
-                                                             COL_LIGHTRED.getBColor(), eFillRule))
-        };
-        pProcessor->process(aPrimitives);
+        pProcessor->process(primitive2d::Primitive2DContainer{ xPrimitive });
 
         Bitmap aBitmap(processor2d::extractBitmapFromBaseProcessor2D(pProcessor));
         BitmapScopedReadAccess aAccess(aBitmap);
-        return aAccess->GetColor(Point(50, 50));
+        return std::make_pair(aAccess->GetColor(Point(50, 50)), aAccess->GetColor(Point(2, 2)));
+    }
+
+    static primitive2d::Primitive2DReference createColorFill(basegfx::FillRule eFillRule)
+    {
+        return new primitive2d::PolyPolygonColorPrimitive2D(createNestedSquares(),
+                                                            COL_LIGHTRED.getBColor(), eFillRule);
+    }
+
+    static primitive2d::Primitive2DReference createTransparentFill(basegfx::FillRule eFillRule)
+    {
+        return new primitive2d::PolyPolygonRGBAPrimitive2D(
+            createNestedSquares(), COL_LIGHTRED.getBColor(), 0.5, eFillRule);
     }
 
     void testNonzeroFillsNestedSameDirectionPolygon()
     {
-        const std::optional<Color> oNonzero(renderCenter(basegfx::FillRule::Nonzero));
+        const auto oNonzero(renderCenterAndCorner(createColorFill(basegfx::FillRule::Nonzero)));
         if (!oNonzero)
             return;
 
-        CPPUNIT_ASSERT_GREATER(sal_uInt8(200), oNonzero->GetRed());
-        CPPUNIT_ASSERT_LESS(sal_uInt8(50), renderCenter(basegfx::FillRule::EvenOdd)->GetRed());
+        CPPUNIT_ASSERT_GREATER(sal_uInt8(200), oNonzero->first.GetRed());
+        CPPUNIT_ASSERT_LESS(
+            sal_uInt8(50),
+            renderCenterAndCorner(createColorFill(basegfx::FillRule::EvenOdd))->first.GetRed());
+    }
+
+    void testNonzeroFillsNestedSameDirectionTransparentPolygon()
+    {
+        const auto oNonzero(
+            renderCenterAndCorner(createTransparentFill(basegfx::FillRule::Nonzero)));
+        if (!oNonzero)
+            return;
+
+        CPPUNIT_ASSERT(oNonzero->first != oNonzero->second);
+        const auto oEvenOdd(
+            renderCenterAndCorner(createTransparentFill(basegfx::FillRule::EvenOdd)));
+        CPPUNIT_ASSERT_EQUAL(oEvenOdd->second, oEvenOdd->first);
+    }
+
+    void testTransparentFillDecomposesWithItsFillRule()
+    {
+        const rtl::Reference<primitive2d::PolyPolygonRGBAPrimitive2D> xFill(
+            new primitive2d::PolyPolygonRGBAPrimitive2D(
+                createNestedSquares(), COL_LIGHTRED.getBColor(), 0.5, basegfx::FillRule::Nonzero));
+        primitive2d::Primitive2DContainer aDecomposition;
+        xFill->get2DDecomposition(aDecomposition, geometry::ViewInformation2D());
+        CPPUNIT_ASSERT_EQUAL(size_t(1), aDecomposition.size());
+
+        const auto& rTransparence
+            = static_cast<const primitive2d::UnifiedTransparencePrimitive2D&>(*aDecomposition[0]);
+        CPPUNIT_ASSERT_EQUAL(size_t(1), rTransparence.getChildren().size());
+        const auto& rColorFill = static_cast<const primitive2d::PolyPolygonColorPrimitive2D&>(
+            *rTransparence.getChildren()[0]);
+        CPPUNIT_ASSERT_EQUAL(basegfx::FillRule::Nonzero, rColorFill.getFillRule());
     }
 
     CPPUNIT_TEST_SUITE(CairoPixelProcessor2DTest);
@@ -444,6 +487,8 @@ public:
     CPPUNIT_TEST(testOpaqueBitmapReplacedColorFillsBitmapArea);
     CPPUNIT_TEST(testCropSurvivesRotation);
     CPPUNIT_TEST(testNonzeroFillsNestedSameDirectionPolygon);
+    CPPUNIT_TEST(testNonzeroFillsNestedSameDirectionTransparentPolygon);
+    CPPUNIT_TEST(testTransparentFillDecomposesWithItsFillRule);
     CPPUNIT_TEST_SUITE_END();
 };
 

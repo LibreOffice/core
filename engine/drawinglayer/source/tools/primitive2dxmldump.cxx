@@ -1261,6 +1261,8 @@ void Primitive2dXmlDump::decomposeAndWrite(
                                   convertColorToString(rPolyPolygonRGBAPrimitive2D.getBColor()));
                 rWriter.attribute("transparence",
                                   std::lround(100 * rPolyPolygonRGBAPrimitive2D.getTransparency()));
+                if (rPolyPolygonRGBAPrimitive2D.getFillRule() == basegfx::FillRule::Nonzero)
+                    rWriter.attribute("fillrule", "nonzero");
                 writePolyPolygon(rWriter, rPolyPolygonRGBAPrimitive2D.getB2DPolyPolygon());
                 rWriter.endElement();
                 break;

@@ -37,7 +37,7 @@ Primitive2DReference PolyPolygonRGBAPrimitive2D::create2DDecomposition(
         return nullptr;
     }
 
-    if (0 == getB2DPolyPolygon().count())
+    if (0 == getB2DPolyPolygonForFillRule().count())
     {
         // no geometry, done
         return nullptr;
@@ -46,21 +46,22 @@ Primitive2DReference PolyPolygonRGBAPrimitive2D::create2DDecomposition(
     if (basegfx::fTools::equalZero(getTransparency()))
     {
         // no transparency, use simple PolyPolygonColorPrimitive2D
-        return Primitive2DReference{ new PolyPolygonColorPrimitive2D(getB2DPolyPolygon(),
-                                                                     getBColor()) };
+        return Primitive2DReference{ new PolyPolygonColorPrimitive2D(getB2DPolyPolygonForFillRule(),
+                                                                     getBColor(), getFillRule()) };
     }
 
     // default: embed to UnifiedTransparencePrimitive2D
-    Primitive2DContainer aContent{ new PolyPolygonColorPrimitive2D(getB2DPolyPolygon(),
-                                                                   getBColor()) };
+    Primitive2DContainer aContent{ new PolyPolygonColorPrimitive2D(getB2DPolyPolygonForFillRule(),
+                                                                   getBColor(), getFillRule()) };
     return Primitive2DReference{ new UnifiedTransparencePrimitive2D(std::move(aContent),
                                                                     getTransparency()) };
 }
 
 PolyPolygonRGBAPrimitive2D::PolyPolygonRGBAPrimitive2D(const basegfx::B2DPolyPolygon& rPolyPolygon,
                                                        const basegfx::BColor& rBColor,
-                                                       double fTransparency)
-    : maPolyPolygon(rPolyPolygon)
+                                                       double fTransparency,
+                                                       basegfx::FillRule eFillRule)
+    : maFilledPolyPolygon(rPolyPolygon, eFillRule)
     , maBColor(rBColor)
     , mfTransparency(std::max(0.0, std::min(1.0, fTransparency)))
 {
@@ -73,7 +74,7 @@ bool PolyPolygonRGBAPrimitive2D::operator==(const BasePrimitive2D& rPrimitive) c
         const PolyPolygonRGBAPrimitive2D& rCompare
             = static_cast<const PolyPolygonRGBAPrimitive2D&>(rPrimitive);
 
-        return (getB2DPolyPolygon() == rCompare.getB2DPolyPolygon()
+        return (maFilledPolyPolygon == rCompare.maFilledPolyPolygon
                 && getBColor() == rCompare.getBColor()
                 && basegfx::fTools::equal(getTransparency(), rCompare.getTransparency()));
     }
@@ -85,7 +86,7 @@ basegfx::B2DRange PolyPolygonRGBAPrimitive2D::getB2DRange(
     const geometry::ViewInformation2D& /*rViewInformation*/) const
 {
     // return range - without decompose
-    return getB2DPolyPolygon().getB2DRange();
+    return getB2DPolyPolygonForFillRule().getB2DRange();
 }
 
 // provide unique ID

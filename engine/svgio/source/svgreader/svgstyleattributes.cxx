@@ -696,7 +696,7 @@ namespace svgio::svgreader
                     // transparence
                     aNewFill.push_back(
                         new drawinglayer::primitive2d::PolyPolygonRGBAPrimitive2D(
-                            createEvenOddPath(rPath, eFillRule), *pFill, 1.0 - fFillOpacity));
+                            rPath, *pFill, 1.0 - fFillOpacity, eFillRule));
 
                     // do not embed  again below
                     fFillOpacity = 1.0;

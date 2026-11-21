@@ -22,7 +22,7 @@
 #include <drawinglayer/drawinglayerdllapi.h>
 
 #include <drawinglayer/primitive2d/BufferedDecompositionPrimitive2D.hxx>
-#include <basegfx/polygon/b2dpolypolygon.hxx>
+#include <drawinglayer/primitive2d/FilledPolyPolygon.hxx>
 #include <basegfx/color/bcolor.hxx>
 #include <basegfx/numeric/ftools.hxx>
 
@@ -46,8 +46,7 @@ class DRAWINGLAYER_DLLPUBLIC PolyPolygonRGBAPrimitive2D final
     : public BufferedDecompositionPrimitive2D
 {
 private:
-    /// the tools::PolyPolygon geometry
-    basegfx::B2DPolyPolygon maPolyPolygon;
+    FilledPolyPolygon maFilledPolyPolygon;
 
     /// the polygon fill color
     basegfx::BColor maBColor;
@@ -62,10 +61,20 @@ private:
 public:
     /// constructor
     PolyPolygonRGBAPrimitive2D(const basegfx::B2DPolyPolygon& rPolyPolygon,
-                               const basegfx::BColor& rBColor, double fTransparency = 0.0);
+                               const basegfx::BColor& rBColor, double fTransparency = 0.0,
+                               basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd);
 
-    /// data read access
-    const basegfx::B2DPolyPolygon& getB2DPolyPolygon() const { return maPolyPolygon; }
+    /// The geometry to fill with the even-odd rule
+    const basegfx::B2DPolyPolygon& getB2DPolyPolygon() const
+    {
+        return maFilledPolyPolygon.getEvenOdd();
+    }
+    /// The geometry as given, to fill with getFillRule
+    const basegfx::B2DPolyPolygon& getB2DPolyPolygonForFillRule() const
+    {
+        return maFilledPolyPolygon.getForFillRule();
+    }
+    basegfx::FillRule getFillRule() const { return maFilledPolyPolygon.getFillRule(); }
     const basegfx::BColor& getBColor() const { return maBColor; }
     double getTransparency() const { return mfTransparency; }
     bool hasTransparency() const { return !basegfx::fTools::equalZero(mfTransparency); }
