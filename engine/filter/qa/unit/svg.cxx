@@ -516,6 +516,22 @@ CPPUNIT_TEST_FIXTURE(SvgFilterTest, testDashedLine)
     assertXPath(pXmlDoc, "/svg:svg/svg:g//svg:path", "stroke-dasharray", u"800,300,90,300,90,300");
 }
 
+CPPUNIT_TEST_FIXTURE(SvgFilterTest, testWindingFillExportsNonzero)
+{
+    // An EMF pentagram filled with the WINDING rule
+    loadFromFile(u"PolyFillModeWinding.emf");
+
+    save(TestFilter::SVG_DRAW);
+
+    xmlDocUniquePtr pXmlDoc = parseExportedFile();
+    CPPUNIT_ASSERT(pXmlDoc);
+
+    // Without the fix in place, this test would have failed with
+    // - Expected: 1
+    // - Actual  : 0
+    assertXPath(pXmlDoc, "//svg:path[@fill='rgb(255,0,0)'][@fill-rule='nonzero']", 1);
+}
+
 CPPUNIT_TEST_FIXTURE(SvgFilterTest, testTdf168135)
 {
     // Make sure that highlighting has the same height for superscript/subscript as for normal text.

@@ -325,7 +325,8 @@ private:
     void                    ImplWritePattern( const tools::PolyPolygon& rPolyPoly, const Hatch* pHatch, const Gradient* pGradient, sal_uInt32 nWriteFlags );
     void                    ImplAddLineAttr( const LineInfo &rAttrs );
     void                    ImplWritePolyPolygon( const tools::PolyPolygon& rPolyPoly, bool bLineOnly,
-                                                  bool bApplyMapping = true );
+                                                  bool bApplyMapping = true,
+                                                  basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd );
     void                    ImplWriteShape( const SVGShapeDescriptor& rShape );
     void                    ImplCreateClipPathDef( const tools::PolyPolygon& rPolyPoly );
     void                    ImplStartClipRegion(sal_Int32 nClipPathId);

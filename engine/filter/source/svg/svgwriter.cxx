@@ -2174,7 +2174,7 @@ void SVGActionWriter::ImplAddLineAttr( const LineInfo &rAttrs )
 
 
 void SVGActionWriter::ImplWritePolyPolygon( const tools::PolyPolygon& rPolyPoly, bool bLineOnly,
-                                            bool bApplyMapping )
+                                            bool bApplyMapping, basegfx::FillRule eFillRule )
 {
     tools::PolyPolygon aPolyPoly;
 
@@ -2185,6 +2185,8 @@ void SVGActionWriter::ImplWritePolyPolygon( const tools::PolyPolygon& rPolyPoly,
 
     // add path data attribute
     mrExport.AddAttribute(u"d"_ustr, GetPathString(aPolyPoly, bLineOnly));
+    if (eFillRule == basegfx::FillRule::Nonzero)
+        mrExport.AddAttribute(u"fill-rule"_ustr, u"nonzero"_ustr);
 
     {
         // write polyline/polygon element
@@ -3390,12 +3392,12 @@ void SVGActionWriter::ImplWriteActions( const GDIMetaFile& rMtf,
                 if( nWriteFlags & SVGWRITER_WRITE_FILL )
                 {
                     const MetaPolyPolygonAction*    pA = static_cast<const MetaPolyPolygonAction*>(pAction);
-                    const tools::PolyPolygon&              rPolyPoly = pA->GetPolyPolygon();
+                    const tools::PolyPolygon&              rPolyPoly = pA->GetPolyPolygonForFillRule();
 
                     if( rPolyPoly.Count() )
                     {
                         maAttributeWriter.AddPaintAttr( mpVDev->GetLineColor(), mpVDev->GetFillColor() );
-                        ImplWritePolyPolygon( rPolyPoly, false );
+                        ImplWritePolyPolygon( rPolyPoly, false, true, pA->GetFillRule() );
                     }
                 }
             }
