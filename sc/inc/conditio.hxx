@@ -732,6 +732,7 @@ public:
     SC_DLLPUBLIC bool empty() const;
 
     SC_DLLPUBLIC void erase(sal_uLong nIndex);
+    SC_DLLPUBLIC void SwapKeys(sal_uInt32 nKey1, sal_uInt32 nKey2);
     void clear();
 
     void startRendering();

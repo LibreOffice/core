@@ -30,7 +30,6 @@ ScCondFormatManagerWindow::ScCondFormatManagerWindow(weld::TreeView& rTreeView,
 
     Init();
     mrTreeView.set_selection_mode(SelectionMode::Multiple);
-    mrTreeView.make_sorted();
 }
 
 void ScCondFormatManagerWindow::Init()
@@ -70,6 +69,31 @@ void ScCondFormatManagerWindow::DeleteSelection()
     }
 }
 
+void ScCondFormatManagerWindow::MoveSelection(const bool bUp)
+{
+    const int nSelectedEntry = mrTreeView.get_selected_index();
+    const int nTargetEntry = bUp ? nSelectedEntry - 1 : nSelectedEntry + 1;
+
+    // tdf#148154 - nothing selected or the entry is already at the top/bottom of the list
+    if (nSelectedEntry == -1 || nTargetEntry < 0 || nTargetEntry >= mrTreeView.n_children())
+        return;
+
+    // tdf#148154 - swap the keys of the conditional formats to change their priority
+    const OUString aSelectedId = mrTreeView.get_id(nSelectedEntry);
+    const OUString aTargetId = mrTreeView.get_id(nTargetEntry);
+    mpFormatList->SwapKeys(aSelectedId.toUInt32(), aTargetId.toUInt32());
+
+    // tdf#148154 - swap the entries and reassign the ids to match the swapped keys
+    mrTreeView.swap(nSelectedEntry, nTargetEntry);
+    mrTreeView.set_id(nSelectedEntry, aSelectedId);
+    mrTreeView.set_id(nTargetEntry, aTargetId);
+
+    // tdf#148154 - update the selection to the new position of the entry
+    mrTreeView.unselect_all();
+    mrTreeView.select(nTargetEntry);
+    mrTreeView.scroll_to_row(nTargetEntry);
+}
+
 ScConditionalFormat* ScCondFormatManagerWindow::GetSelection()
 {
     int nEntry = mrTreeView.get_selected_index();
@@ -98,12 +122,17 @@ ScCondFormatManagerDlg::ScCondFormatManagerDlg(weld::Window* pParent, ScDocument
     , m_xBtnAdd(m_xBuilder->weld_button(u"add"_ustr))
     , m_xBtnRemove(m_xBuilder->weld_button(u"remove"_ustr))
     , m_xBtnEdit(m_xBuilder->weld_button(u"edit"_ustr))
+    , m_xBtnUp(m_xBuilder->weld_button(u"up"_ustr))
+    , m_xBtnDown(m_xBuilder->weld_button(u"down"_ustr))
     , m_xTreeView(m_xBuilder->weld_tree_view(u"CONTAINER"_ustr))
     , m_xCtrlManager(new ScCondFormatManagerWindow(*m_xTreeView, rDoc, m_xFormatList.get()))
 {
     m_xBtnRemove->connect_clicked(LINK(this, ScCondFormatManagerDlg, RemoveBtnHdl));
     m_xBtnEdit->connect_clicked(LINK(this, ScCondFormatManagerDlg, EditBtnClickHdl));
     m_xBtnAdd->connect_clicked(LINK(this, ScCondFormatManagerDlg, AddBtnHdl));
+    m_xBtnUp->connect_clicked(LINK(this, ScCondFormatManagerDlg, UpBtnHdl));
+    m_xBtnDown->connect_clicked(LINK(this, ScCondFormatManagerDlg, DownBtnHdl));
+    m_xTreeView->connect_selection_changed(LINK(this, ScCondFormatManagerDlg, SelectionChangedHdl));
     m_xTreeView->connect_item_activated(LINK(this, ScCondFormatManagerDlg, EditBtnHdl));
 
     SvtViewOptions aDlgOpt(EViewType::Dialog, u"CondFormatDialog"_ustr);
@@ -130,6 +159,13 @@ void ScCondFormatManagerDlg::UpdateButtonSensitivity()
     bool bNewSensitivity = m_xFormatList && !m_xFormatList->empty();
     m_xBtnRemove->set_sensitive(bNewSensitivity);
     m_xBtnEdit->set_sensitive(bNewSensitivity);
+
+    // tdf#148154 - moving is only possible for a single selected entry
+    const bool bSingleSelection = m_xTreeView->count_selected_rows() == 1;
+    const int nSelectedEntry = m_xTreeView->get_selected_index();
+    // tdf#148154 - entry is already at the top/bottom of the list
+    m_xBtnUp->set_sensitive(bSingleSelection && nSelectedEntry > 0);
+    m_xBtnDown->set_sensitive(bSingleSelection && nSelectedEntry + 1 < m_xTreeView->n_children());
 }
 
 // Get the current conditional format selected.
@@ -172,6 +208,23 @@ IMPL_LINK_NOARG(ScCondFormatManagerDlg, AddBtnHdl, weld::Button&, void)
 {
     m_bModified = true;
     m_xDialog->response( DLG_RET_ADD );
+}
+
+IMPL_LINK_NOARG(ScCondFormatManagerDlg, UpBtnHdl, weld::Button&, void)
+{
+    m_xCtrlManager->MoveSelection(true);
+    SetModified();
+}
+
+IMPL_LINK_NOARG(ScCondFormatManagerDlg, DownBtnHdl, weld::Button&, void)
+{
+    m_xCtrlManager->MoveSelection(false);
+    SetModified();
+}
+
+IMPL_LINK_NOARG(ScCondFormatManagerDlg, SelectionChangedHdl, weld::ItemView&, void)
+{
+    UpdateButtonSensitivity();
 }
 
 void ScCondFormatManagerDlg::SetModified()

@@ -2412,6 +2412,23 @@ void ScConditionalFormatList::erase( sal_uLong nIndex )
         m_ConditionalFormats.erase(itr);
 }
 
+void ScConditionalFormatList::SwapKeys(const sal_uInt32 nKey1, const sal_uInt32 nKey2)
+{
+    auto itr1 = m_ConditionalFormats.find(nKey1);
+    auto itr2 = m_ConditionalFormats.find(nKey2);
+    // tdf#148154 - keys must exist and be different
+    if (itr1 == m_ConditionalFormats.end() || itr2 == m_ConditionalFormats.end() || itr1 == itr2)
+        return;
+
+    // tdf#148154 - extract and reinsert the formats to change their keys
+    auto aNode1 = m_ConditionalFormats.extract(itr1);
+    auto aNode2 = m_ConditionalFormats.extract(itr2);
+    aNode1.value()->SetKey(nKey2);
+    aNode2.value()->SetKey(nKey1);
+    m_ConditionalFormats.insert(std::move(aNode1));
+    m_ConditionalFormats.insert(std::move(aNode2));
+}
+
 void ScConditionalFormatList::startRendering()
 {
     for (auto const& it : m_ConditionalFormats)

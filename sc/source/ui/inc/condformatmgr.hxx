@@ -32,6 +32,7 @@ public:
     ScCondFormatManagerWindow(weld::TreeView& rTreeView, ScDocument& rDoc, ScConditionalFormatList* pFormatList);
 
     void DeleteSelection();
+    void MoveSelection(bool bUp);
     ScConditionalFormat* GetSelection();
 };
 
@@ -55,6 +56,8 @@ private:
     std::unique_ptr<weld::Button> m_xBtnAdd;
     std::unique_ptr<weld::Button> m_xBtnRemove;
     std::unique_ptr<weld::Button> m_xBtnEdit;
+    std::unique_ptr<weld::Button> m_xBtnUp;
+    std::unique_ptr<weld::Button> m_xBtnDown;
     std::unique_ptr<weld::TreeView> m_xTreeView;
     std::unique_ptr<ScCondFormatManagerWindow> m_xCtrlManager;
 
@@ -64,6 +67,9 @@ private:
     DECL_LINK(RemoveBtnHdl, weld::Button&, void);
     DECL_LINK(EditBtnClickHdl, weld::Button&, void);
     DECL_LINK(AddBtnHdl, weld::Button&, void);
+    DECL_LINK(UpBtnHdl, weld::Button&, void);
+    DECL_LINK(DownBtnHdl, weld::Button&, void);
+    DECL_LINK(SelectionChangedHdl, weld::ItemView&, void);
     DECL_LINK(EditBtnHdl, const weld::TreeIter&, bool);
 };
 
