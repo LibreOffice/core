@@ -130,6 +130,20 @@ describe('Integration: drawing the primitive samples of the engine', function ()
 			nodeassert.strictEqual(fills[0].args[1], 'evenodd');
 		});
 
+		it('fills a transparent nonzero polypolygon with the nonzero rule', async function () {
+			const primitive = (await vectorPrimitiveSample('polyPolygonRGBANonzero'))
+				.primitives[0];
+			nodeassert.strictEqual(primitive.type, 'polyPolygonRGBA');
+
+			const recorder = new CanvasRecorder();
+			const renderer = new cool.VectorPrimitiveRenderer();
+			renderer.renderPrimitive(recorder as any, primitive);
+
+			const fills = recorder.callsOf('fill');
+			nodeassert.strictEqual(fills.length, 1, 'expected a single fill');
+			nodeassert.strictEqual(fills[0].args[1], 'nonzero');
+		});
+
 		it('applies transparency to polyPolygonRGBA at fill time', async function () {
 			// polyPolygonRGBA paints with its color and respects the
 			// optional transparency. The alpha must apply only to this

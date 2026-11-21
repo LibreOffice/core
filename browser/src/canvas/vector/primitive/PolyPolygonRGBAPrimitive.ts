@@ -17,6 +17,8 @@ namespace cool {
 		path: string;
 		color?: string;
 		transparency?: number;
+		/// The rule that decides what is inside the path; absent means 'evenodd'.
+		fillRule?: CanvasFillRule;
 	}
 
 	export namespace PolyPolygonRGBAPrimitive {

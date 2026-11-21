@@ -820,10 +820,7 @@ namespace cool {
 			context.fillStyle = this._fillColor(primitive.color);
 			// without a rule the engine means even-odd, where a subpath inside another one is a
 			// hole
-			context.fill(
-				path,
-				(primitive as PolyPolygonColorPrimitive).fillRule ?? 'evenodd',
-			);
+			context.fill(path, primitive.fillRule ?? 'evenodd');
 			if (needsAlphaBracket) context.restore();
 		}
 

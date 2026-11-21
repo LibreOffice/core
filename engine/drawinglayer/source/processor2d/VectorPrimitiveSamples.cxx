@@ -181,31 +181,29 @@ Primitive2DContainer backgroundColorTransparent()
 
 Primitive2DContainer polyPolygonColor() { return filledTriangle(basegfx::BColor(0.0, 1.0, 0.0)); }
 
-Primitive2DContainer polyPolygonColorWithHole()
+/// Two rings in the same direction: the inner one is a hole for the even-odd rule only
+basegfx::B2DPolyPolygon nestedSquares()
 {
-    // Both rings go in the same direction, so the hole shows only with an even-odd fill.
     basegfx::B2DPolyPolygon aPolyPolygon(
         basegfx::utils::createPolygonFromRect(basegfx::B2DRange(0.0, 0.0, 100.0, 100.0)));
     aPolyPolygon.append(
         basegfx::utils::createPolygonFromRect(basegfx::B2DRange(25.0, 25.0, 75.0, 75.0)));
+    return aPolyPolygon;
+}
 
+Primitive2DContainer polyPolygonColorWithHole()
+{
     Primitive2DContainer aPrimitives;
     aPrimitives.append(
-        new PolyPolygonColorPrimitive2D(aPolyPolygon, basegfx::BColor(1.0, 0.0, 0.0)));
+        new PolyPolygonColorPrimitive2D(nestedSquares(), basegfx::BColor(1.0, 0.0, 0.0)));
     return aPrimitives;
 }
 
 Primitive2DContainer polyPolygonColorNonzero()
 {
-    // The rings of polyPolygonColorWithHole, filled by the nonzero rule: the inner ring is no hole
-    basegfx::B2DPolyPolygon aPolyPolygon(
-        basegfx::utils::createPolygonFromRect(basegfx::B2DRange(0.0, 0.0, 100.0, 100.0)));
-    aPolyPolygon.append(
-        basegfx::utils::createPolygonFromRect(basegfx::B2DRange(25.0, 25.0, 75.0, 75.0)));
-
     Primitive2DContainer aPrimitives;
     aPrimitives.append(new PolyPolygonColorPrimitive2D(
-        aPolyPolygon, basegfx::BColor(0.0, 0.0, 1.0), basegfx::FillRule::Nonzero));
+        nestedSquares(), basegfx::BColor(0.0, 0.0, 1.0), basegfx::FillRule::Nonzero));
     return aPrimitives;
 }
 
@@ -214,6 +212,14 @@ Primitive2DContainer polyPolygonRGBA()
     Primitive2DContainer aPrimitives;
     aPrimitives.append(
         new PolyPolygonRGBAPrimitive2D(triangle(), basegfx::BColor(0.0, 0.0, 1.0), 0.25));
+    return aPrimitives;
+}
+
+Primitive2DContainer polyPolygonRGBANonzero()
+{
+    Primitive2DContainer aPrimitives;
+    aPrimitives.append(new PolyPolygonRGBAPrimitive2D(
+        nestedSquares(), basegfx::BColor(0.0, 0.0, 1.0), 0.25, basegfx::FillRule::Nonzero));
     return aPrimitives;
 }
 
@@ -784,6 +790,7 @@ const std::unordered_map<std::string_view, SampleBuilder>& samples()
         { "polyPolygonColorWithHole", polyPolygonColorWithHole },
         { "polyPolygonColorNonzero", polyPolygonColorNonzero },
         { "polyPolygonRGBA", polyPolygonRGBA },
+        { "polyPolygonRGBANonzero", polyPolygonRGBANonzero },
         { "polygonStroke", polygonStroke },
         { "polygonStrokeNoJoin", polygonStrokeNoJoin },
         { "polygonStrokeDashed", polygonStrokeDashed },

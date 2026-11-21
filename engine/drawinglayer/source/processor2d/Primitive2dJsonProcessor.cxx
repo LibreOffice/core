@@ -2032,7 +2032,9 @@ void Primitive2dJsonProcessor::processPrimitive(const BasePrimitive2D& rBasePrim
             const auto& rPrimitive = static_cast<const PolyPolygonRGBAPrimitive2D&>(rBasePrimitive);
             mrWriter.put("type", "polyPolygonRGBA");
             mrWriter.put("color", colorToHex(rPrimitive.getBColor()));
-            writePathScaled(rPrimitive.getB2DPolyPolygon());
+            if (rPrimitive.getFillRule() == basegfx::FillRule::Nonzero)
+                mrWriter.put("fillRule", "nonzero");
+            writePathScaled(rPrimitive.getB2DPolyPolygonForFillRule());
 
             if (rPrimitive.hasTransparency())
                 mrWriter.put("transparency", rPrimitive.getTransparency());

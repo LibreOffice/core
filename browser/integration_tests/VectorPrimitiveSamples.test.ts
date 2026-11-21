@@ -82,6 +82,12 @@ describe('Integration: the JSON of each primitive type', function () {
 		nodeassert.ok(primitive.path);
 	});
 
+	it('writes the nonzero fill rule of a transparent filled polygon', async function () {
+		const [primitive] = await primitivesOf('polyPolygonRGBANonzero');
+		nodeassert.strictEqual(primitive.type, 'polyPolygonRGBA');
+		nodeassert.strictEqual(primitive.fillRule, 'nonzero');
+	});
+
 	it('writes the transparency of a filled polygon', async function () {
 		const [primitive] = await primitivesOf('polyPolygonRGBA');
 		nodeassert.strictEqual(primitive.type, 'polyPolygonRGBA');
