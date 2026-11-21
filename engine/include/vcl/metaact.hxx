@@ -40,10 +40,13 @@
 #include <vcl/region.hxx>
 #include <vcl/rendercontext/RasterOp.hxx>
 #include <vcl/wall.hxx>
+#include <basegfx/polygon/b2dfillrule.hxx>
 #include <basegfx/utils/bgradient.hxx>
 
 #include <boost/container/vector.hpp>
 #include <memory>
+#include <mutex>
+#include <optional>
 #include <span>
 
 class OutputDevice;
@@ -407,10 +410,14 @@ class VCL_DLLPUBLIC MetaPolyPolygonAction final : public MetaAction
 private:
 
     tools::PolyPolygon  maPolyPoly;
+    basegfx::FillRule   meFillRule;
+
+    /// maPolyPoly reshaped so that the even-odd rule fills the same area, made on first use
+    mutable std::mutex  maEvenOddMutex;
+    mutable std::optional<tools::PolyPolygon> moEvenOddPolyPoly;
 
 public:
-    MetaPolyPolygonAction(MetaPolyPolygonAction const &) = default;
-    MetaPolyPolygonAction(MetaPolyPolygonAction &&) = default;
+    MetaPolyPolygonAction(MetaPolyPolygonAction const &);
     MetaPolyPolygonAction & operator =(MetaPolyPolygonAction const &) = delete; // due to MetaAction
     MetaPolyPolygonAction & operator =(MetaPolyPolygonAction &&) = delete; // due to MetaAction
 private:
@@ -419,12 +426,17 @@ public:
     SAL_DLLPRIVATE virtual void        Execute( OutputDevice* pOut ) override;
     SAL_DLLPRIVATE virtual rtl::Reference<MetaAction> Clone() const override;
 
-    explicit            MetaPolyPolygonAction( tools::PolyPolygon  );
+    explicit            MetaPolyPolygonAction( tools::PolyPolygon,
+                                               basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd );
 
     SAL_DLLPRIVATE virtual void        Move( tools::Long nHorzMove, tools::Long nVertMove ) override;
     SAL_DLLPRIVATE virtual void        Scale( double fScaleX, double fScaleY ) override;
 
-    const tools::PolyPolygon&  GetPolyPolygon() const { return maPolyPoly; }
+    /// The geometry to fill with the even-odd rule
+    const tools::PolyPolygon&  GetPolyPolygon() const;
+    /// The geometry as given, to fill with GetFillRule
+    const tools::PolyPolygon&  GetPolyPolygonForFillRule() const { return maPolyPoly; }
+    basegfx::FillRule          GetFillRule() const { return meFillRule; }
 };
 
 class SAL_DLLPUBLIC_RTTI MetaTextAction final : public MetaAction

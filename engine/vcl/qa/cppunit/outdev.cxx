@@ -127,6 +127,27 @@ CPPUNIT_TEST_FIXTURE(VclOutdevTest, testVirtualDevice)
 #endif
 }
 
+CPPUNIT_TEST_FIXTURE(VclOutdevTest, testNonzeroPolyPolygonActionFollowsScale)
+{
+    // Two nested squares in the same direction: the even-odd form keeps only the outer one
+    tools::PolyPolygon aPolyPolygon(tools::Polygon(tools::Rectangle(0, 0, 100, 100)));
+    aPolyPolygon.Insert(tools::Polygon(tools::Rectangle(25, 25, 75, 75)));
+    rtl::Reference<MetaPolyPolygonAction> pAction(
+        new MetaPolyPolygonAction(aPolyPolygon, basegfx::FillRule::Nonzero));
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(1), pAction->GetPolyPolygon().Count());
+
+    // The metafile shares the action, so scaling it scales a copy
+    GDIMetaFile aMtf;
+    aMtf.AddAction(pAction);
+    aMtf.Scale(2.0, 2.0);
+
+    const auto* pScaled = static_cast<const MetaPolyPolygonAction*>(aMtf.GetAction(0));
+    CPPUNIT_ASSERT_EQUAL(basegfx::FillRule::Nonzero, pScaled->GetFillRule());
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(1), pScaled->GetPolyPolygon().Count());
+    CPPUNIT_ASSERT_EQUAL(tools::Long(200), pScaled->GetPolyPolygon().GetBoundRect().Right());
+    CPPUNIT_ASSERT_EQUAL(tools::Long(100), pAction->GetPolyPolygon().GetBoundRect().Right());
+}
+
 CPPUNIT_TEST_FIXTURE(VclOutdevTest, testUseAfterDispose)
 {
     // Create a virtual device, enable map mode then dispose it.

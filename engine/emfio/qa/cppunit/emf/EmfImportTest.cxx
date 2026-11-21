@@ -2192,8 +2192,7 @@ CPPUNIT_TEST_FIXTURE(Test, testPolyFillModeWinding)
     // EMR_SETPOLYFILLMODE sets WINDING mode, then draws a self-intersecting
     // pentagram (5-pointed star) filled with red. With WINDING the entire
     // star including the center is filled; with ALTERNATE the center pentagon
-    // would be a hole. The geometry is converted by CreateWindingFillPolyPolygon()
-    // so that even-odd rendering fills the star completely.
+    // would be a hole.
     Primitive2DSequence aSequence
         = parseEmf(u"/emfio/qa/cppunit/emf/data/TestPolyFillModeWinding.emf");
     CPPUNIT_ASSERT_EQUAL(1, static_cast<int>(aSequence.getLength()));
@@ -2201,10 +2200,9 @@ CPPUNIT_TEST_FIXTURE(Test, testPolyFillModeWinding)
     xmlDocUniquePtr pDocument = dumper.dumpAndParse(Primitive2DContainer(aSequence));
     CPPUNIT_ASSERT(pDocument);
 
-    // The pentagram is filled with red. The self-intersecting polygon is
-    // resolved into a non-self-intersecting outer boundary via union of
-    // sub-regions, so even-odd fill covers the entire star including the center.
+    // The pentagram is filled with red under the nonzero rule
     assertXPath(pDocument, aXPathPrefix + "polypolygoncolor", "color", u"#ff0000");
+    assertXPath(pDocument, aXPathPrefix + "polypolygoncolor", "fillrule", u"nonzero");
     assertXPath(pDocument, aXPathPrefix + "polypolygoncolor/polypolygon/polygon", 1);
 
     // The stroke preserves the original 5-vertex star shape.

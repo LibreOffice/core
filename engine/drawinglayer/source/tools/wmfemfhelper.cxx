@@ -483,7 +483,8 @@ namespace wmfemfhelper
     static void createFillPrimitive(
         const basegfx::B2DPolyPolygon& rFillPolyPolygon,
         TargetHolder& rTarget,
-        PropertyHolder const & rProperties)
+        PropertyHolder const & rProperties,
+        basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd)
     {
         if(rFillPolyPolygon.count())
         {
@@ -492,7 +493,8 @@ namespace wmfemfhelper
             rTarget.append(
                 new drawinglayer::primitive2d::PolyPolygonColorPrimitive2D(
                     std::move(aFillPolyPolygon),
-                    rProperties.getFillColor()));
+                    rProperties.getFillColor(),
+                    eFillRule));
         }
     }
 
@@ -568,11 +570,12 @@ namespace wmfemfhelper
     static void createHairlineAndFillPrimitive(
         const basegfx::B2DPolyPolygon& rPolyPolygon,
         TargetHolder& rTarget,
-        PropertyHolder const & rProperties)
+        PropertyHolder const & rProperties,
+        basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd)
     {
         if(rProperties.getFillColorActive())
         {
-            createFillPrimitive(rPolyPolygon, rTarget, rProperties);
+            createFillPrimitive(rPolyPolygon, rTarget, rProperties, eFillRule);
         }
 
         if(rProperties.getLineColorActive())
@@ -1495,7 +1498,7 @@ namespace wmfemfhelper
                     if(rPropertyHolders.Current().getLineOrFillActive())
                     {
                         const MetaPolyPolygonAction* pA = static_cast<const MetaPolyPolygonAction*>(pAction);
-                        basegfx::B2DPolyPolygon aPolyPolygonOutline(pA->GetPolyPolygon().getB2DPolyPolygon());
+                        basegfx::B2DPolyPolygon aPolyPolygonOutline(pA->GetPolyPolygonForFillRule().getB2DPolyPolygon());
 
                         // the metafile play interprets the single polygons from MetaPolyPolygonAction
                         // always as closed and always paints an edge from last to first point,
@@ -1511,7 +1514,7 @@ namespace wmfemfhelper
                             }
                         }
 
-                        createHairlineAndFillPrimitive(aPolyPolygonOutline, rTargetHolders.Current(), rPropertyHolders.Current());
+                        createHairlineAndFillPrimitive(aPolyPolygonOutline, rTargetHolders.Current(), rPropertyHolders.Current(), pA->GetFillRule());
                     }
 
                     break;

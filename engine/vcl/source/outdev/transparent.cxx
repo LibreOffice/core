@@ -1009,7 +1009,7 @@ tools::Rectangle ImplCalcActionBounds( const MetaAction& rAct, const OutputDevic
             break;
 
         case MetaActionType::POLYPOLYGON:
-            aActionBounds = static_cast<const MetaPolyPolygonAction&>(rAct).GetPolyPolygon().GetBoundRect();
+            aActionBounds = static_cast<const MetaPolyPolygonAction&>(rAct).GetPolyPolygonForFillRule().GetBoundRect();
             break;
 
         case MetaActionType::BMP:

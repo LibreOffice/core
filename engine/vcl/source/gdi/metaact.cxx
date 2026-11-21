@@ -24,6 +24,7 @@
 #include <tools/stream.hxx>
 #include <tools/vcompat.hxx>
 #include <tools/helpers.hxx>
+#include <basegfx/polygon/b2dpolypolygoncutter.hxx>
 #include <utility>
 #include <vcl/dibtools.hxx>
 #include <vcl/filter/SvmReader.hxx>
@@ -524,17 +525,44 @@ void MetaPolygonAction::Scale( double fScaleX, double fScaleY )
 MetaPolyPolygonAction::~MetaPolyPolygonAction()
 {}
 
-MetaPolyPolygonAction::MetaPolyPolygonAction( tools::PolyPolygon aPolyPoly ) :
+MetaPolyPolygonAction::MetaPolyPolygonAction( tools::PolyPolygon aPolyPoly,
+                                              basegfx::FillRule eFillRule ) :
     MetaAction  ( MetaActionType::POLYPOLYGON ),
-    maPolyPoly  (std::move( aPolyPoly ))
+    maPolyPoly  (std::move( aPolyPoly )),
+    meFillRule  ( eFillRule )
 {}
+
+MetaPolyPolygonAction::MetaPolyPolygonAction( const MetaPolyPolygonAction& rAction ) :
+    MetaAction  ( rAction ),
+    maPolyPoly  ( rAction.maPolyPoly ),
+    meFillRule  ( rAction.meFillRule )
+{
+    std::scoped_lock aGuard(rAction.maEvenOddMutex);
+    moEvenOddPolyPoly = rAction.moEvenOddPolyPoly;
+}
+
+const tools::PolyPolygon& MetaPolyPolygonAction::GetPolyPolygon() const
+{
+    if (meFillRule == basegfx::FillRule::EvenOdd)
+        return maPolyPoly;
+
+    std::scoped_lock aGuard(maEvenOddMutex);
+    if (!moEvenOddPolyPoly)
+    {
+        basegfx::B2DPolyPolygon aB2D(maPolyPoly.getB2DPolyPolygon());
+        // A filled polygon is closed whether or not its last point repeats its first
+        aB2D.setClosed(true);
+        moEvenOddPolyPoly.emplace(basegfx::utils::createNonzeroConform(aB2D));
+    }
+    return *moEvenOddPolyPoly;
+}
 
 void MetaPolyPolygonAction::Execute( OutputDevice* pOut )
 {
     if (!AllowRect(pOut->LogicToPixel(maPolyPoly.GetBoundRect())))
         return;
 
-    pOut->DrawPolyPolygon( maPolyPoly );
+    pOut->DrawPolyPolygon( GetPolyPolygon() );
 }
 
 rtl::Reference<MetaAction> MetaPolyPolygonAction::Clone() const
@@ -545,12 +573,14 @@ rtl::Reference<MetaAction> MetaPolyPolygonAction::Clone() const
 void MetaPolyPolygonAction::Move( tools::Long nHorzMove, tools::Long nVertMove )
 {
     maPolyPoly.Move( nHorzMove, nVertMove );
+    moEvenOddPolyPoly.reset();
 }
 
 void MetaPolyPolygonAction::Scale( double fScaleX, double fScaleY )
 {
     for( sal_uInt16 i = 0, nCount = maPolyPoly.Count(); i < nCount; i++ )
         ImplScalePoly( maPolyPoly[ i ], fScaleX, fScaleY );
+    moEvenOddPolyPoly.reset();
 }
 
 MetaTextAction::~MetaTextAction()

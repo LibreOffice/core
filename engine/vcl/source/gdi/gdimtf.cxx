@@ -916,7 +916,7 @@ void GDIMetaFile::Rotate( Degree10 nAngle10 )
             case MetaActionType::POLYPOLYGON:
             {
                 MetaPolyPolygonAction* pAct = static_cast<MetaPolyPolygonAction*>(pAction);
-                aMtf.AddAction( new MetaPolyPolygonAction( ImplGetRotatedPolyPolygon( pAct->GetPolyPolygon(), aRotAnchor, aRotOffset, fSin, fCos ) ) );
+                aMtf.AddAction( new MetaPolyPolygonAction( ImplGetRotatedPolyPolygon( pAct->GetPolyPolygonForFillRule(), aRotAnchor, aRotOffset, fSin, fCos ), pAct->GetFillRule() ) );
             }
             break;
 
@@ -1385,7 +1385,7 @@ tools::Rectangle GDIMetaFile::GetBoundRect( OutputDevice& i_rReference ) const
         case MetaActionType::POLYPOLYGON:
         {
             MetaPolyPolygonAction* pAct = static_cast<MetaPolyPolygonAction*>(pAction);
-            tools::Rectangle aRect( pAct->GetPolyPolygon().GetBoundRect() );
+            tools::Rectangle aRect( pAct->GetPolyPolygonForFillRule().GetBoundRect() );
             ImplActionBounds( aBound, OutputDevice::LogicToLogic( aRect, aMapVDev->GetMapMode(), GetPrefMapMode() ), aClipStack );
         }
         break;
@@ -2148,7 +2148,7 @@ sal_uInt32 GDIMetaFile::GetSizeBytes() const
             case MetaActionType::POLYGON:        nSizeBytes += static_cast<MetaPolygonAction*>( pAction )->GetPolygon().GetSize() * sizeof( Point ); break;
             case MetaActionType::POLYPOLYGON:
             {
-                const tools::PolyPolygon& rPolyPoly = static_cast<MetaPolyPolygonAction*>( pAction )->GetPolyPolygon();
+                const tools::PolyPolygon& rPolyPoly = static_cast<MetaPolyPolygonAction*>( pAction )->GetPolyPolygonForFillRule();
 
                 for( sal_uInt16 n = 0; n < rPolyPoly.Count(); ++n )
                     nSizeBytes += ( rPolyPoly[ n ].GetSize() * sizeof( Point ) );
