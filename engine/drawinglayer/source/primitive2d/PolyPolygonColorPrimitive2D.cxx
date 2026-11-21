@@ -19,7 +19,6 @@
 
 #include <drawinglayer/primitive2d/PolyPolygonColorPrimitive2D.hxx>
 
-#include <basegfx/polygon/b2dpolypolygoncutter.hxx>
 #include <basegfx/polygon/b2dpolypolygontools.hxx>
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
@@ -32,24 +31,9 @@ namespace drawinglayer::primitive2d
 PolyPolygonColorPrimitive2D::PolyPolygonColorPrimitive2D(basegfx::B2DPolyPolygon aPolyPolygon,
                                                          const basegfx::BColor& rBColor,
                                                          basegfx::FillRule eFillRule)
-    : maPolyPolygon(std::move(aPolyPolygon))
+    : maFilledPolyPolygon(std::move(aPolyPolygon), eFillRule)
     , maBColor(rBColor)
-    , meFillRule(eFillRule)
 {
-}
-
-void PolyPolygonColorPrimitive2D::createEvenOddPolyPolygon() const
-{
-    maEvenOddPolyPolygon = basegfx::utils::createNonzeroConform(maPolyPolygon);
-}
-
-const basegfx::B2DPolyPolygon& PolyPolygonColorPrimitive2D::getB2DPolyPolygon() const
-{
-    if (meFillRule == basegfx::FillRule::EvenOdd)
-        return maPolyPolygon;
-
-    std::call_once(maEvenOddOnce, &PolyPolygonColorPrimitive2D::createEvenOddPolyPolygon, this);
-    return maEvenOddPolyPolygon;
 }
 
 bool PolyPolygonColorPrimitive2D::operator==(const BasePrimitive2D& rPrimitive) const
@@ -59,8 +43,8 @@ bool PolyPolygonColorPrimitive2D::operator==(const BasePrimitive2D& rPrimitive) 
         const PolyPolygonColorPrimitive2D& rCompare
             = static_cast<const PolyPolygonColorPrimitive2D&>(rPrimitive);
 
-        return (getB2DPolyPolygonForFillRule() == rCompare.getB2DPolyPolygonForFillRule()
-                && getFillRule() == rCompare.getFillRule() && getBColor() == rCompare.getBColor());
+        return (maFilledPolyPolygon == rCompare.maFilledPolyPolygon
+                && getBColor() == rCompare.getBColor());
     }
 
     return false;

@@ -22,11 +22,8 @@
 #include <drawinglayer/drawinglayerdllapi.h>
 
 #include <drawinglayer/primitive2d/baseprimitive2d.hxx>
-#include <basegfx/polygon/b2dfillrule.hxx>
-#include <basegfx/polygon/b2dpolypolygon.hxx>
+#include <drawinglayer/primitive2d/FilledPolyPolygon.hxx>
 #include <basegfx/color/bcolor.hxx>
-
-#include <mutex>
 
 namespace drawinglayer::primitive2d
 {
@@ -39,19 +36,10 @@ namespace drawinglayer::primitive2d
 class DRAWINGLAYER_DLLPUBLIC PolyPolygonColorPrimitive2D final : public BasePrimitive2D
 {
 private:
-    /// the tools::PolyPolygon geometry
-    basegfx::B2DPolyPolygon maPolyPolygon;
+    FilledPolyPolygon maFilledPolyPolygon;
 
     /// the polygon fill color
     basegfx::BColor maBColor;
-
-    basegfx::FillRule meFillRule;
-
-    /// maPolyPolygon reshaped so that the even-odd rule fills the same area, made on first use
-    mutable std::once_flag maEvenOddOnce;
-    mutable basegfx::B2DPolyPolygon maEvenOddPolyPolygon;
-
-    void createEvenOddPolyPolygon() const;
 
 public:
     /// constructor
@@ -60,10 +48,16 @@ public:
                                 basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd);
 
     /// The geometry to fill with the even-odd rule
-    const basegfx::B2DPolyPolygon& getB2DPolyPolygon() const;
+    const basegfx::B2DPolyPolygon& getB2DPolyPolygon() const
+    {
+        return maFilledPolyPolygon.getEvenOdd();
+    }
     /// The geometry as given, to fill with getFillRule
-    const basegfx::B2DPolyPolygon& getB2DPolyPolygonForFillRule() const { return maPolyPolygon; }
-    basegfx::FillRule getFillRule() const { return meFillRule; }
+    const basegfx::B2DPolyPolygon& getB2DPolyPolygonForFillRule() const
+    {
+        return maFilledPolyPolygon.getForFillRule();
+    }
+    basegfx::FillRule getFillRule() const { return maFilledPolyPolygon.getFillRule(); }
     const basegfx::BColor& getBColor() const { return maBColor; }
 
     /// compare operator
