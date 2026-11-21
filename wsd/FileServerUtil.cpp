@@ -19,6 +19,7 @@
 #include <common/FileUtil.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/StringVector.hpp>
+#include <common/Uri.hpp>
 #include <common/base64.hpp>
 #include <wsd/FileServer.hpp>
 
@@ -492,6 +493,19 @@ bool isSettingsUploadPath(std::string_view path)
     return (type == "systemconfig" || type == "userconfig")
            && isSettingsPathSegment(path.substr(slash + 1));
 }
+
+/// True when URI-decoding leaves text as it is.
+bool decodesToItself(const std::string& text)
+{
+    try
+    {
+        return Uri::decode(text) == text;
+    }
+    catch (const std::exception&)
+    {
+        return false;
+    }
+}
 }
 
 bool FileServerRequestHandler::buildSettingsUploadFileId(const std::string& filePath,
@@ -500,6 +514,9 @@ bool FileServerRequestHandler::buildSettingsUploadFileId(const std::string& file
 {
     bool bad = !isSettingsUploadPath(filePath) || filePath == "/settings/userconfig/extensions/";
     if (!FileUtil::isPlainFileName(fileName))
+        bad = true;
+    // The WOPI host decodes the file id once more, so it must stay the same when decoded.
+    if (!decodesToItself(filePath) || !decodesToItself(fileName))
         bad = true;
     if (bad)
         return false;

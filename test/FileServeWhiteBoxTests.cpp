@@ -697,6 +697,17 @@ void FileServeTests::testSettingsUploadFileId()
     LOK_ASSERT(!FileServerRequestHandler::buildSettingsUploadFileId(
         "/settings/userconfig/spif/", "", fileId));
     LOK_ASSERT_EQUAL_STR("sentinel", fileId);
+
+    // The checks see the path the WOPI host acts on, which it decodes once more.
+    LOK_ASSERT(!FileServerRequestHandler::buildSettingsUploadFileId(
+        "/settings/userconfig/", "%2Fspif%2Fx.xml", fileId));
+    LOK_ASSERT(!FileServerRequestHandler::buildSettingsUploadFileId(
+        "/settings/userconfig/spif/", "%2E%2E%2Fx.xml", fileId));
+    LOK_ASSERT(!FileServerRequestHandler::buildSettingsUploadFileId(
+        "/settings/userconfig%2Fspif/", "x.xml", fileId));
+    LOK_ASSERT(!FileServerRequestHandler::buildSettingsUploadFileId(
+        "/settings/userconfig/spif/", "bad%zz.xml", fileId));
+    LOK_ASSERT_EQUAL_STR("sentinel", fileId);
 }
 
 void FileServeTests::testAttachmentNameKeepsQuotes()
