@@ -55,52 +55,16 @@ class SaveState {
 
   private insertSpinner(): void {
     if (this.saveEle.querySelector('.save-spinner')) return;
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
     this.saveEle.appendChild(
       <svg class="save-spinner" viewBox="0 0 24 24" aria-hidden="true">
         <circle class="save-spinner-track" cx="12" cy="12" r="10.5" />
-        <g>
+        <g class="save-spinner-turn">
           <circle
             class="save-spinner-arc"
             cx="12"
             cy="12"
             r="10.5"
             pathLength="100"
-            stroke-dasharray="25 75"
-          >
-            {!reducedMotion && (
-              <animate
-                attributeName="stroke-dasharray"
-                values="5 95;60 40;5 95"
-                keyTimes="0;0.5;1"
-                dur="1.5s"
-                repeatCount="indefinite"
-                calcMode="spline"
-                keySplines="0.42 0 0.58 1;0.42 0 0.58 1"
-              />
-            )}
-            {!reducedMotion && (
-              <animate
-                attributeName="stroke-dashoffset"
-                values="0;-12;-100"
-                keyTimes="0;0.5;1"
-                dur="1.5s"
-                repeatCount="indefinite"
-                calcMode="spline"
-                keySplines="0.42 0 0.58 1;0.42 0 0.58 1"
-              />
-            )}
-          </circle>
-          <animateTransform
-            attributeName="transform"
-            attributeType="XML"
-            type="rotate"
-            from="0 12 12"
-            to="360 12 12"
-            dur="2s"
-            repeatCount="indefinite"
           />
         </g>
       </svg>,

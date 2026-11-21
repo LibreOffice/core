@@ -115,10 +115,11 @@ nav [id^='save'].saving img,
 }
 
 /* The spinner drawn over the save icon while a save runs. The floppy disk in the icon sits
-   still; the drawing animates itself through the animation elements it carries, turning its
-   arc segment along the faint track circle. Both circles stroke with currentColor, so the
-   one drawing follows the light theme, the dark theme and a branded bar alike. The spinner
-   ignores the pointer. */
+   still; the arc segment turns and stretches along the faint track circle. Both circles
+   stroke with currentColor, so the one drawing follows the light theme, the dark theme and
+   a branded bar alike. The spinner ignores the pointer.
+   The animations are CSS, not SVG animate elements: the CSP of cool.html allows no inline
+   style, and Firefox blocks an animate element on a CSS property such as stroke-dasharray. */
 [id^='save'] .save-spinner {
 	display: none;
 	position: absolute;
@@ -144,8 +145,32 @@ nav [id^='save'].saving img,
 	opacity: 0.25;
 }
 
+/* pathLength="100" on the arc makes the dash lengths percentages of the circle. */
 .save-spinner .save-spinner-arc {
 	stroke-linecap: round;
+	stroke-dasharray: 25 75;
+}
+
+.save-spinner .save-spinner-turn {
+	transform-origin: 12px 12px;
+	animation: save-spinner-turn 2s linear infinite;
+}
+
+@keyframes save-spinner-turn {
+	to {transform: rotate(360deg);}
+}
+
+/* Under reduced motion a fixed arc only rotates. */
+@media (prefers-reduced-motion: no-preference) {
+	.save-spinner .save-spinner-arc {
+		animation: save-spinner-stretch 1.5s ease-in-out infinite;
+	}
+}
+
+@keyframes save-spinner-stretch {
+	0% {stroke-dasharray: 5 95; stroke-dashoffset: 0;}
+	50% {stroke-dasharray: 60 40; stroke-dashoffset: -12;}
+	100% {stroke-dasharray: 5 95; stroke-dashoffset: -100;}
 }
 
 nav [id^='save'].saved img {
