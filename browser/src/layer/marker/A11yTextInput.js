@@ -310,7 +310,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 	// the given position in the text, from the editable's top left corner
 	_getTextOffset: function(nPos) {
-		let offset = Math.min(Math.max(nPos, 0), this.getPlainTextContent().length);
+		let offset = this._clampToText(nPos);
 		const walker = document.createTreeWalker(this._textArea, NodeFilter.SHOW_TEXT);
 		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 			if (offset <= node.length) {
@@ -326,6 +326,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			offset -= node.length;
 		}
 		return { x: 0, y: 0 };
+	},
+
+	_clampToText: function(nPos) {
+		return Math.min(Math.max(nPos, 0), this.getPlainTextContent().length);
 	},
 
 	_setLastCursorPosition: function(nPos) {
@@ -349,12 +353,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	_updateCursorPosition: function(pos) {
 		if (typeof pos !== 'number')
 			return;
-		// Normalize input parameters
-		var l = this.getPlainTextContent().length;
-		if (pos < 0)
-			pos = 0;
-		if (pos > l)
-			pos = l;
+		pos = this._clampToText(pos);
 
 		this._setLastCursorPosition(pos);
 		this._setCursorPosition(pos);
@@ -1712,6 +1711,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			|| before.held
 			|| (unoKeyCode & (app.UNOModifier.CTRL | app.UNOModifier.ALT)) !== 0;
 		this._pushInput(sequence, unknown ? NaN : (left ? -1 : 1), shift);
+		// the core moves its caret by this key before it applies an edit typed now
+		if (!unknown && !shift)
+			this._setLastCursorPosition(this._clampToText(before.end + (left ? -1 : 1)));
 		// a report held from before this key, for the timer after the last arrow; a held
 		// paragraph keeps its caret
 		if (this._remoteContent === undefined) {
@@ -1818,8 +1820,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			// where those keys take the caret from the reported one
 			const unknown = after.findIndex((input) => isNaN(input.step));
 			const known = unknown === -1 ? after : after.slice(0, unknown);
-			nPos = known.reduce((pos, input) => pos + input.step, nPos);
-			nPos = Math.min(Math.max(nPos, 0), this.getPlainTextContent().length);
+			nPos = this._clampToText(known.reduce((pos, input) => pos + input.step, nPos));
 			if (unknown !== -1) {
 				// The caret here stays where it is. The core has the caret where the keys of known
 				// step take it. A key that moves the caret further brings a new report.
@@ -1899,7 +1900,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	_rebaseSelection: function(anchor, end) {
 		if (isNaN(end) || !this.hasFocus() || this._isComposing || this._hasFormulaBarFocus())
 			return;
-		end = Math.min(Math.max(end, 0), this.getPlainTextContent().length);
+		end = this._clampToText(end);
 		if (anchor === this._getSelectionStart() && end === this._getSelectionEnd()) {
 			// the last selection trails the native moves
 			this._setLastSelection(anchor, end);

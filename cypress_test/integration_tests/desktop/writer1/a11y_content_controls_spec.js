@@ -24,18 +24,6 @@ describe(['tagdesktop'], 'Writer content controls for the reader', { testIsolati
 		});
 	});
 
-	function delayCaretReports(delay) {
-		cy.then(function () {
-			a11yHelper.delayMessages(win, ['a11ycaretchanged:'], delay);
-		});
-	}
-
-	function waitForLateReports() {
-		cy.then(function () {
-			a11yHelper.waitForDelayedMessages(win);
-		});
-	}
-
 	afterEach(function () {
 		if (win)
 			delete win.app.map._docLayer._onMessage;
@@ -236,7 +224,7 @@ describe(['tagdesktop'], 'Writer content controls for the reader', { testIsolati
 		cy.then(function () {
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret').to.equal(7);
 		});
-		delayCaretReports(2500);
+		a11yHelper.delayCaretReports(win, 2500);
 
 		// the first only enters the control, so the caret stays; the second goes over the box
 		cy.realPress('ArrowRight');
@@ -247,7 +235,7 @@ describe(['tagdesktop'], 'Writer content controls for the reader', { testIsolati
 		cy.then(function () {
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret after two').to.equal(8);
 		});
-		waitForLateReports();
+		a11yHelper.waitForLateReports(win);
 		cy.then(function () {
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret').to.equal(8);
 		});
@@ -262,14 +250,14 @@ describe(['tagdesktop'], 'Writer content controls for the reader', { testIsolati
 		cy.then(function () {
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret').to.equal(7);
 		});
-		delayCaretReports(2500);
+		a11yHelper.delayCaretReports(win, 2500);
 
 		// the caret is before the control, not in it
 		cy.realPress('ArrowLeft');
 		cy.then(function () {
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret after Left').to.equal(6);
 		});
-		waitForLateReports();
+		a11yHelper.waitForLateReports(win);
 		cy.then(function () {
 			expect(win.app.map._textInput._getSelectionEnd(), 'the caret').to.equal(6);
 		});

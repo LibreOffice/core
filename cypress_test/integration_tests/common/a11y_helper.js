@@ -932,6 +932,18 @@ function waitForDelayedMessages(win) {
 	}
 }
 
+function delayCaretReports(win, delay) {
+	cy.then(function () {
+		delayMessages(win, ['a11ycaretchanged:'], delay);
+	});
+}
+
+function waitForLateReports(win) {
+	cy.then(function () {
+		waitForDelayedMessages(win);
+	});
+}
+
 function axTreeAvailable() {
 	return Cypress.browser.family === 'chromium';
 }
@@ -1282,6 +1294,8 @@ module.exports.axTreeAvailable = axTreeAvailable;
 module.exports.processToIdleWithA11yContext = processToIdleWithA11yContext;
 module.exports.delayMessages = delayMessages;
 module.exports.waitForDelayedMessages = waitForDelayedMessages;
+module.exports.delayCaretReports = delayCaretReports;
+module.exports.waitForLateReports = waitForLateReports;
 /// The relative luminance WCAG defines, from a computed color string.
 function relativeLuminance(color) {
 	const parts = String(color).match(/[\d.]+/g);

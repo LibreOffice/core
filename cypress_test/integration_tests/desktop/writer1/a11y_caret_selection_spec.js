@@ -312,6 +312,20 @@ describe(['tagdesktop'], 'Writer caret and selection', { testIsolation: false },
 		});
 	});
 
+	it('over a slow connection Delete after Right removes the character after the caret', function () {
+		helper.typeIntoDocument('{home}');
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+
+		a11yHelper.delayCaretReports(win, 2500);
+		for (let i = 0; i < 3; i++)
+			cy.realPress('ArrowRight');
+		cy.realPress('Delete');
+		a11yHelper.waitForLateReports(win);
+		cy.cGet('#readable-content').should('contain.text', 'abcefghij');
+	});
+
 	// last, as it adds to the paragraph
 	it('over a slow connection arrows step over a character of two code units', function () {
 		helper.typeIntoDocument('{end}\u{1F600}xy');
