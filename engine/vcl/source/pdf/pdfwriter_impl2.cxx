@@ -381,7 +381,7 @@ void PDFWriterImpl::playMetafile( const GDIMetaFile& i_rMtf, vcl::PDFExtOutDevDa
                 case MetaActionType::POLYPOLYGON:
                 {
                     const MetaPolyPolygonAction* pA = static_cast<const MetaPolyPolygonAction*>(pAction);
-                    m_rOuterFace.DrawPolyPolygon( pA->GetPolyPolygon() );
+                    m_rOuterFace.DrawPolyPolygon( pA->GetPolyPolygonForFillRule(), pA->GetFillRule() );
                 }
                 break;
 

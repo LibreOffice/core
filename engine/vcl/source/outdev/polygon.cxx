@@ -19,6 +19,7 @@
 
 #include <sal/types.h>
 #include <basegfx/matrix/b2dhommatrix.hxx>
+#include <basegfx/polygon/b2dpolypolygoncutter.hxx>
 #include <tools/poly.hxx>
 
 #include <vcl/metaact.hxx>
@@ -239,15 +240,18 @@ void OutputDevice::DrawPolygon( const tools::Polygon& rPoly )
 // OutputDevice::DrawTransparent( const basegfx::B2DPolyPolygon& rB2DPolyPoly, double fTransparency),
 // so when changes are made here do not forget to make changes there, too
 
-void OutputDevice::DrawPolyPolygon( const basegfx::B2DPolyPolygon& rB2DPolyPoly )
+void OutputDevice::DrawPolyPolygon( const basegfx::B2DPolyPolygon& rB2DPolyPoly,
+                                    basegfx::FillRule eFillRule )
 {
     assert(!is_double_buffered_window());
 
     if( mpMetaFile )
-        mpMetaFile->AddAction( new MetaPolyPolygonAction( tools::PolyPolygon( rB2DPolyPoly ) ) );
+        mpMetaFile->AddAction( new MetaPolyPolygonAction( tools::PolyPolygon( rB2DPolyPoly ), eFillRule ) );
 
-    // call helper
-    ImplDrawPolyPolygonWithB2DPolyPolygon(rB2DPolyPoly);
+    if (eFillRule == basegfx::FillRule::EvenOdd)
+        ImplDrawPolyPolygonWithB2DPolyPolygon(rB2DPolyPoly);
+    else if (IsDeviceOutputNecessary())
+        ImplDrawPolyPolygonWithB2DPolyPolygon(basegfx::utils::createNonzeroConform(rB2DPolyPoly));
 }
 
 void OutputDevice::ImplDrawPolyPolygonWithB2DPolyPolygon(const basegfx::B2DPolyPolygon& rB2DPolyPoly)

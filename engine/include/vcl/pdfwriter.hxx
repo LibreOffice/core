@@ -858,7 +858,8 @@ public:
                                       const LineInfo& rLineInfo );
     void                DrawPolyLine( const tools::Polygon& rPoly, const ExtLineInfo& rInfo );
     void                DrawPolygon( const tools::Polygon& rPoly );
-    void                DrawPolyPolygon( const tools::PolyPolygon& rPolyPoly );
+    void                DrawPolyPolygon( const tools::PolyPolygon& rPolyPoly,
+                                         basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd );
     void                DrawRect( const tools::Rectangle& rRect );
     void                DrawRect( const tools::Rectangle& rRect,
                                   sal_uInt32 nHorzRount, sal_uInt32 nVertRound );

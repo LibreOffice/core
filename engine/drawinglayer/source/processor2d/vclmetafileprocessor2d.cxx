@@ -2448,7 +2448,7 @@ void VclMetafileProcessor2D::processPolyPolygonColorPrimitive2D(
     const primitive2d::PolyPolygonColorPrimitive2D& rPolygonCandidate)
 {
     auto popIt = mpOutputDevice->ScopedPush(vcl::PushFlags::LINECOLOR | vcl::PushFlags::FILLCOLOR);
-    basegfx::B2DPolyPolygon aLocalPolyPolygon(rPolygonCandidate.getB2DPolyPolygon());
+    basegfx::B2DPolyPolygon aLocalPolyPolygon(rPolygonCandidate.getB2DPolyPolygonForFillRule());
 
     // #i112245# Metafiles use tools Polygon and are not able to have more than 65535 points
     // per polygon. Split polygon until there are less than that
@@ -2462,7 +2462,7 @@ void VclMetafileProcessor2D::processPolyPolygonColorPrimitive2D(
     mpOutputDevice->SetFillColor(Color(aPolygonColor));
     mpOutputDevice->SetLineColor();
 
-    mpOutputDevice->DrawPolyPolygon(aLocalPolyPolygon);
+    mpOutputDevice->DrawPolyPolygon(aLocalPolyPolygon, rPolygonCandidate.getFillRule());
 }
 
 void VclMetafileProcessor2D::processMaskPrimitive2D(

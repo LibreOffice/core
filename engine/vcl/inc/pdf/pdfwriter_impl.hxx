@@ -1346,7 +1346,8 @@ public:
     void drawLine( const Point& rStart, const Point& rStop );
     void drawLine( const Point& rStart, const Point& rStop, const LineInfo& rInfo );
     void drawPolygon( const tools::Polygon& rPoly );
-    void drawPolyPolygon( const tools::PolyPolygon& rPolyPoly );
+    void drawPolyPolygon( const tools::PolyPolygon& rPolyPoly,
+                          basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd );
     void drawPolyLine( const tools::Polygon& rPoly );
     void drawPolyLine( const tools::Polygon& rPoly, const LineInfo& rInfo );
     void drawPolyLine( const tools::Polygon& rPoly, const pdf::PDFWriter::ExtLineInfo& rInfo );

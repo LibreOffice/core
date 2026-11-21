@@ -15,6 +15,7 @@
 #include <basegfx/numeric/ftools.hxx>
 #include <basegfx/polygon/b2dpolygon.hxx>
 #include <basegfx/polygon/b2dpolypolygon.hxx>
+#include <basegfx/polygon/b2dpolygontools.hxx>
 #include <basegfx/vector/b2enums.hxx>
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
 
@@ -146,6 +147,24 @@ CPPUNIT_TEST_FIXTURE(VclOutdevTest, testNonzeroPolyPolygonActionFollowsScale)
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(1), pScaled->GetPolyPolygon().Count());
     CPPUNIT_ASSERT_EQUAL(tools::Long(200), pScaled->GetPolyPolygon().GetBoundRect().Right());
     CPPUNIT_ASSERT_EQUAL(tools::Long(100), pAction->GetPolyPolygon().GetBoundRect().Right());
+}
+
+CPPUNIT_TEST_FIXTURE(VclOutdevTest, testRecordNonzeroPolyPolygon)
+{
+    ScopedVclPtrInstance<VirtualDevice> pVirtualDevice;
+    GDIMetaFile aMtf;
+    aMtf.Record(pVirtualDevice.get());
+
+    const basegfx::B2DPolyPolygon aPolyPolygon(
+        basegfx::utils::createPolygonFromRect(basegfx::B2DRange(0, 0, 100, 100)));
+    pVirtualDevice->DrawPolyPolygon(aPolyPolygon, basegfx::FillRule::Nonzero);
+    aMtf.Stop();
+
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aMtf.GetActionSize());
+    const auto* pAction = static_cast<const MetaPolyPolygonAction*>(aMtf.GetAction(0));
+    CPPUNIT_ASSERT_EQUAL(MetaActionType::POLYPOLYGON, pAction->GetType());
+    CPPUNIT_ASSERT_EQUAL(basegfx::FillRule::Nonzero, pAction->GetFillRule());
+    CPPUNIT_ASSERT_EQUAL(aPolyPolygon, pAction->GetPolyPolygonForFillRule().getB2DPolyPolygon());
 }
 
 CPPUNIT_TEST_FIXTURE(VclOutdevTest, testUseAfterDispose)

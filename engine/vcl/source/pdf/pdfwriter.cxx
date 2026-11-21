@@ -169,9 +169,9 @@ void PDFWriter::DrawPolyLine( const tools::Polygon& rPoly, const ExtLineInfo& rI
     xImplementation->drawPolyLine( rPoly, rInfo );
 }
 
-void PDFWriter::DrawPolyPolygon( const tools::PolyPolygon& rPolyPoly )
+void PDFWriter::DrawPolyPolygon( const tools::PolyPolygon& rPolyPoly, basegfx::FillRule eFillRule )
 {
-    xImplementation->drawPolyPolygon( rPolyPoly );
+    xImplementation->drawPolyPolygon( rPolyPoly, eFillRule );
 }
 
 void PDFWriter::DrawPixel( const Point& rPos, const Color& rColor )

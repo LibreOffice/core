@@ -7445,7 +7445,7 @@ void PDFWriterImpl::drawPolygon( const tools::Polygon& rPoly )
     writeBuffer( aLine );
 }
 
-void PDFWriterImpl::drawPolyPolygon( const tools::PolyPolygon& rPolyPoly )
+void PDFWriterImpl::drawPolyPolygon( const tools::PolyPolygon& rPolyPoly, basegfx::FillRule eFillRule )
 {
     MARK( "drawPolyPolygon" );
 
@@ -7457,15 +7457,16 @@ void PDFWriterImpl::drawPolyPolygon( const tools::PolyPolygon& rPolyPoly )
 
     int nPolygons = rPolyPoly.Count();
 
+    const bool bNonzero(eFillRule == basegfx::FillRule::Nonzero);
     OStringBuffer aLine( 40 * nPolygons );
     m_aPages.back().appendPolyPolygon( rPolyPoly, aLine );
     if( m_aGraphicsStack.front().m_aLineColor != COL_TRANSPARENT &&
         m_aGraphicsStack.front().m_aFillColor != COL_TRANSPARENT )
-        aLine.append( "B*\n" );
+        aLine.append( bNonzero ? "B\n" : "B*\n" );
     else if( m_aGraphicsStack.front().m_aLineColor != COL_TRANSPARENT )
         aLine.append( "S\n" );
     else
-        aLine.append( "f*\n" );
+        aLine.append( bNonzero ? "f\n" : "f*\n" );
 
     writeBuffer( aLine );
 }

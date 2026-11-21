@@ -57,6 +57,7 @@
 #include <basegfx/numeric/ftools.hxx>
 #include <basegfx/point/b2dpoint.hxx>
 #include <basegfx/vector/b2enums.hxx>
+#include <basegfx/polygon/b2dfillrule.hxx>
 #include <basegfx/polygon/b2dpolypolygon.hxx>
 
 #include <unotools/fontdefs.hxx>
@@ -726,7 +727,8 @@ public:
         @see DrawPolyLine
      */
     void                        DrawPolyPolygon( const tools::PolyPolygon& rPolyPoly );
-    void                        DrawPolyPolygon( const basegfx::B2DPolyPolygon& );
+    void                        DrawPolyPolygon( const basegfx::B2DPolyPolygon&,
+                                                 basegfx::FillRule eFillRule = basegfx::FillRule::EvenOdd );
 
 private:
 

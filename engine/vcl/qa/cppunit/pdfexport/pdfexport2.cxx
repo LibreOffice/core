@@ -7759,6 +7759,36 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testShapeClickLinkContents)
                          ::vcl::filter::PDFDocument::DecodeHexStringUTF16BE(*pContents));
 }
 
+CPPUNIT_TEST_FIXTURE(PdfExportTest2, testWindingFillExportsNonzero)
+{
+    // An EMF pentagram filled with the WINDING rule
+    loadFromFile(u"PolyFillModeWinding.emf");
+    save(TestFilter::PDF_WRITER);
+    std::unique_ptr<vcl::pdf::PDFiumDocument> pPdfDocument = parsePDFExport();
+    std::unique_ptr<vcl::pdf::PDFiumPage> pPdfPage = pPdfDocument->openPage(/*nIndex=*/0);
+    CPPUNIT_ASSERT(pPdfPage);
+
+    int nRedFillCount = 0;
+    for (int i = 0; i < pPdfPage->getObjectCount(); ++i)
+    {
+        std::unique_ptr<vcl::pdf::PDFiumPageObject> pPageObject = pPdfPage->getObject(i);
+        vcl::pdf::PDFFillMode eFillMode = vcl::pdf::PDFFillMode::None;
+        bool bStroke = false;
+        if (pPageObject->getType() != vcl::pdf::PDFPageObjectType::Path
+            || pPageObject->getFillColor() != COL_LIGHTRED
+            || !pPageObject->getDrawMode(eFillMode, bStroke)
+            || eFillMode == vcl::pdf::PDFFillMode::None)
+            continue;
+
+        ++nRedFillCount;
+        // Without the fix in place, this test would have failed with
+        // - Expected: 2
+        // - Actual  : 1
+        CPPUNIT_ASSERT_EQUAL(vcl::pdf::PDFFillMode::Winding, eFillMode);
+    }
+    CPPUNIT_ASSERT_EQUAL(1, nRedFillCount);
+}
+
 CPPUNIT_TEST_FIXTURE(PdfExportTest2, testTdf173709HyperlinkTitle)
 {
     // A link in shape text with office:title and office:name, and one with office:name only
