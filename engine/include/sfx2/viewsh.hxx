@@ -38,7 +38,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include <COKit/COKitTypes.hxx>
+#include <COKit/COKitTypesFwd.hxx>
 
 class SfxTabPage;
 class SfxBaseController;

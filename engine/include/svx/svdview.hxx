@@ -31,8 +31,6 @@
 #include <string_view>
 #include <vector>
 
-#include <COKit/COKitTypes.hxx>
-
 //  class hierarchy of View:
 //         SfxListener
 //         SdrPaintView    PntV   Action            ModChg   Attr   Notify

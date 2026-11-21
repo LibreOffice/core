@@ -11,6 +11,7 @@
 
 #include <PreviewEditMode.hxx>
 
+#include <COKit/COKitTypes.hxx>
 #include <comphelper/kit.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <sfx2/viewsh.hxx>

@@ -17,12 +17,13 @@
 #include <vcl/ptrstyle.hxx>
 #include <vcl/vclptr.hxx>
 #include <map>
+#include <string>
 #include <string_view>
 #include <vector>
 #include <com/sun/star/datatransfer/XTransferable.hpp>
 #include <basegfx/range/b2drange.hxx>
 
-#include <COKit/COKitTypes.hxx>
+#include <COKit/COKitTypesFwd.hxx>
 
 namespace com::sun::star::beans { struct PropertyValue; }
 namespace com::sun::star::datatransfer::clipboard { class XClipboard; }

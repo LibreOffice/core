@@ -16,7 +16,7 @@
 
 #include <vector>
 
-#include <COKit/COKitTypes.hxx>
+#include <COKit/COKitTypesFwd.hxx>
 #include <comphelper/kit.hxx>
 
 namespace tools { class Rectangle; }

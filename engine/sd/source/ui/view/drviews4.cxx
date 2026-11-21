@@ -19,6 +19,8 @@
 
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 
+#include <COKit/COKitTypes.hxx>
+
 #include <DrawViewShell.hxx>
 #include <svl/intitem.hxx>
 #include <svl/stritem.hxx>

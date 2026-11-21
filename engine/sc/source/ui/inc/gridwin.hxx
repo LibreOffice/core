@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <COKit/COKitTypesFwd.hxx>
 #include <vcl/DocWindow.hxx>
 #include <vcl/transfer.hxx>
 #include "viewutil.hxx"

@@ -42,7 +42,7 @@
 #include <memory>
 #include <vector>
 
-#include <COKit/COKitTypes.hxx>
+#include <COKit/COKitTypesFwd.hxx>
 
 class EditEngine;
 class Outliner;

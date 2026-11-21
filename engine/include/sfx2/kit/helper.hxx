@@ -14,6 +14,7 @@
 #include <com/sun/star/security/XCertificate.hpp>
 #include <com/sun/star/xml/crypto/XCertificateCreator.hpp>
 
+#include <COKit/COKitTypes.hxx>
 #include <vcl/IDialogRenderable.hxx>
 #include <vcl/ITiledRenderable.hxx>
 #include <vcl/event.hxx>
