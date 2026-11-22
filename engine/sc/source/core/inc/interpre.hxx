@@ -828,6 +828,11 @@ private:
     // Appends the text of the cell at rAddress. An empty cell appends nothing. A cell that holds
     // an error appends nothing and returns that error.
     FormulaError AppendTextOfCell(OUStringBuffer& rResult, const ScAddress& rAddress, bool bStrict);
+    // Appends the text of an array element of type eType, with fValue for a number or a boolean
+    // and rString for a text. An empty element appends nothing. An element that holds an error
+    // appends nothing and returns that error.
+    FormulaError AppendTextOfMatrixValue(OUStringBuffer& rResult, ScMatValType eType, double fValue,
+                                         const OUString& rString, bool bStrict);
     void ScWrapColsOrRows(bool bCols);
     void ScTakeOrDrop(bool bTake);
     void ScHorizontalOrVerticalStack(bool bHorizontal);

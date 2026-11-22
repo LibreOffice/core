@@ -10436,6 +10436,24 @@ FormulaError ScInterpreter::AppendTextOfCell(OUStringBuffer& rResult, const ScAd
     return FormulaError::NONE;
 }
 
+FormulaError ScInterpreter::AppendTextOfMatrixValue(OUStringBuffer& rResult, ScMatValType eType,
+                                                    double fValue, const OUString& rString,
+                                                    bool bStrict)
+{
+    if (eType == ScMatValType::Boolean)
+        AppendTextOfNumber(rResult, fValue, /*bLogical*/ true);
+    else if (ScMatrix::IsValueType(eType))
+    {
+        const FormulaError nError = GetDoubleErrorValue(fValue);
+        if (nError != FormulaError::NONE)
+            return nError;
+        AppendTextOfNumber(rResult, fValue, /*bLogical*/ false);
+    }
+    else if (ScMatrix::IsRealStringType(eType))
+        AppendTextOfString(rResult, rString, bStrict);
+    return FormulaError::NONE;
+}
+
 void ScInterpreter::ScArrayToText()
 {
     sal_uInt8 nParameterCount = GetByte();
@@ -10574,29 +10592,13 @@ void ScInterpreter::ScArrayToText()
                     if (nColumn > 0)
                         appendSeparator(/*bNewRow*/ false);
 
+                    // An empty element adds no text of its own. Only the separators around it
+                    // remain.
                     const ScMatrixValue aValue = pMatrix->Get(nColumn, nRow);
-                    switch (aValue.nType)
-                    {
-                        case ScMatValType::String:
-                            AppendTextOfString(aResult, aValue.aStr.getString(), bStrict);
-                            break;
-                        case ScMatValType::Boolean:
-                            AppendTextOfNumber(aResult, aValue.fVal, /*bLogical*/ true);
-                            break;
-                        case ScMatValType::Value:
-                        {
-                            const FormulaError nError = aValue.GetError();
-                            if (nError != FormulaError::NONE)
-                                appendError(nError);
-                            else
-                                AppendTextOfNumber(aResult, aValue.fVal, /*bLogical*/ false);
-                            break;
-                        }
-                        default:
-                            // An empty element adds no text of its own;
-                            // only the separators around it remain.
-                            break;
-                    }
+                    const FormulaError nError = AppendTextOfMatrixValue(
+                        aResult, aValue.nType, aValue.fVal, aValue.aStr.getString(), bStrict);
+                    if (nError != FormulaError::NONE)
+                        appendError(nError);
                 }
             }
             break;
@@ -10656,12 +10658,13 @@ void ScInterpreter::ScValueToText()
                 PushError(nGlobalError);
                 return;
             }
-            if (eType == ScMatValType::Boolean)
-                AppendTextOfNumber(aResult, fValue, /*bLogical*/ true);
-            else if (ScMatrix::IsValueType(eType))
-                AppendTextOfNumber(aResult, fValue, /*bLogical*/ false);
-            else if (ScMatrix::IsRealStringType(eType))
-                AppendTextOfString(aResult, aString.getString(), bStrict);
+            const FormulaError nError
+                = AppendTextOfMatrixValue(aResult, eType, fValue, aString.getString(), bStrict);
+            if (nError != FormulaError::NONE)
+            {
+                PushError(nError);
+                return;
+            }
             break;
         }
         case svMissing:
