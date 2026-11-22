@@ -1145,7 +1145,8 @@ void SwContentType::FillMemberList(bool* pbContentChanged)
         break;
         case ContentTypeId::INDEX:
         {
-            for (sal_uInt16 nTox = 0, n = 0, nCount = m_pWrtShell->GetTOXCount(); nTox < nCount;
+            tools::Long n = 0;
+            for (sal_uInt16 nTox = 0, nCount = m_pWrtShell->GetTOXCount(); nTox < nCount;
                  nTox++)
             {
                 const SwTOXBase* pBase = m_pWrtShell->GetTOX(nTox);
@@ -1155,14 +1156,13 @@ void SwContentType::FillMemberList(bool* pbContentChanged)
                 OUString sName = pBase->GetTitle();
                 if (sName.isEmpty())
                     sName = pBase->GetTOXName().toString();
-                auto xTOXBaseCnt
-                    = std::make_unique<SwTOXBaseContent>(this, sName, nTox + n, *pBase);
+                auto xTOXBaseCnt = std::make_unique<SwTOXBaseContent>(
+                    this, sName, nTox + n, *pBase, m_pWrtShell->GetLayout()->getRootFrame());
 
                 // visibility
                 const SwContentNode* pNode = nullptr;
-                const SwSectionNode* pSectionNd
-                    = static_cast<const SwTOXBaseSection*>(pBase)->GetFormat()->GetSectionNode();
-                if (pSectionNd)
+                if (const SwSectionNode* pSectionNd
+                    = static_cast<const SwTOXBaseSection*>(pBase)->GetFormat()->GetSectionNode())
                 {
                     if (SwNodeType::Start & pSectionNd->GetNodeType())
                     {
@@ -1172,25 +1172,26 @@ void SwContentType::FillMemberList(bool* pbContentChanged)
                 }
                 lcl_MaybeSetInvisible(m_pWrtShell, xTOXBaseCnt.get(), pNode);
 
+                // Make a reference to the marks before management of xTOXBaseCnt is moved
+                std::vector<SwTextTOXMark*>& rTextTOXMarks = xTOXBaseCnt->GetTextTOXMarks();
+
                 m_pMember->insert(std::move(xTOXBaseCnt));
-                // xTOXBaseCnt no longer manages SwTOXBaseContent after move
-                SwTOXBaseContent* pTOXBaseCnt
-                    = static_cast<SwTOXBaseContent*>(m_pMember->back().get());
-                if (SwTOXMarks& rTOXMarks = pTOXBaseCnt->GetTOXMarks(); !rTOXMarks.empty())
+
+                if (!rTextTOXMarks.empty())
                 {
                     // use stable sort array to list index marks in document order
                     const SwNodeOffset nEndOfExtrasIndex
                         = m_pWrtShell->GetNodes().GetEndOfExtras().GetIndex();
                     bool bHasEntryInFly = false;
 
-                    for (SwTOXMark* pTOXMark : rTOXMarks)
+                    for (const SwTextTOXMark* pTextTOXMark : rTextTOXMarks)
                     {
                         if (nEndOfExtrasIndex
-                            >= pTOXMark->GetTextTOXMark()->GetTextNode().GetIndex())
+                            >= pTextTOXMark->GetTextNode().GetIndex())
                         {
                             // Not a node of BodyText
                             // Are we in a fly?
-                            if (pTOXMark->GetTextTOXMark()->GetTextNode().GetFlyFormat())
+                            if (pTextTOXMark->GetTextNode().GetFlyFormat())
                             {
                                 bHasEntryInFly = true;
                                 break;
@@ -1198,15 +1199,14 @@ void SwContentType::FillMemberList(bool* pbContentChanged)
                         }
                     }
 
-                    std::stable_sort(rTOXMarks.begin(), rTOXMarks.end(),
-                                     [](const SwTOXMark* a, const SwTOXMark* b)
-                                     {
-                                         SwPosition aSwPos(a->GetTextTOXMark()->GetTextNode(),
-                                                           a->GetTextTOXMark()->GetStart());
-                                         SwPosition bSwPos(b->GetTextTOXMark()->GetTextNode(),
-                                                           b->GetTextTOXMark()->GetStart());
-                                         return aSwPos < bSwPos;
-                                     });
+                    std::stable_sort(
+                        rTextTOXMarks.begin(), rTextTOXMarks.end(),
+                        [](const SwTextTOXMark* a, const SwTextTOXMark* b)
+                        {
+                            SwPosition aSwPos(a->GetTextNode(), a->GetStart());
+                            SwPosition bSwPos(b->GetTextNode(), b->GetStart());
+                            return aSwPos < bSwPos;
+                        });
 
                     // When there are index marks in text frames do an additional sort using the
                     // text frame anchor position to place entries in the order of document layout
@@ -1214,13 +1214,13 @@ void SwContentType::FillMemberList(bool* pbContentChanged)
                     if (bHasEntryInFly)
                     {
                         std::stable_sort(
-                            rTOXMarks.begin(), rTOXMarks.end(),
-                            [nEndOfExtrasIndex](const SwTOXMark* a, const SwTOXMark* b)
+                            rTextTOXMarks.begin(), rTextTOXMarks.end(),
+                            [nEndOfExtrasIndex](const SwTextTOXMark* a, const SwTextTOXMark* b)
                             {
-                                const SwTextNode& aTextNode = a->GetTextTOXMark()->GetTextNode();
-                                const SwTextNode& bTextNode = b->GetTextTOXMark()->GetTextNode();
-                                SwPosition aPos(aTextNode, a->GetTextTOXMark()->GetStart());
-                                SwPosition bPos(bTextNode, b->GetTextTOXMark()->GetStart());
+                                const SwTextNode& aTextNode = a->GetTextNode();
+                                const SwTextNode& bTextNode = b->GetTextNode();
+                                SwPosition aPos(aTextNode, a->GetStart());
+                                SwPosition bPos(bTextNode, b->GetStart());
                                 // use anchor position for entries that are located in flys
                                 if (nEndOfExtrasIndex >= aTextNode.GetIndex())
                                     if (auto pFlyFormat = aTextNode.GetFlyFormat())
@@ -1236,12 +1236,13 @@ void SwContentType::FillMemberList(bool* pbContentChanged)
                             });
                     }
 
-                    for (const SwTOXMark* pTOXMark : rTOXMarks)
+                    for (const SwTextTOXMark* pTextTOXMark : rTextTOXMarks)
                     {
                         n++;
-                        OUString sText = pTOXMark->GetText(m_pWrtShell->GetLayout());
-                        auto xTOXMarkContent
-                            = std::make_unique<SwTOXMarkContent>(this, sText, nTox + n, *pTOXMark);
+                        OUString sText
+                            = pTextTOXMark->GetTOXMark().GetText(m_pWrtShell->GetLayout());
+                        auto xTOXMarkContent = std::make_unique<SwTOXMarkContent>(
+                            this, sText, nTox + n, *pTextTOXMark);
                         m_pMember->insert(std::move(xTOXMarkContent));
                     }
                 }
@@ -2883,7 +2884,7 @@ bool SwContentTree::RequestingChildren(const weld::TreeIter& rParent)
                 insert(&rParent, sEntry, sId, false, xChild.get());
                 m_xTreeView->set_sensitive(*xChild, !pTOXBaseContent->IsInvisible());
                 if (const size_t nTOXMarksCount
-                    = const_cast<SwTOXBaseContent*>(pTOXBaseContent)->GetTOXMarks().size())
+                    = const_cast<SwTOXBaseContent*>(pTOXBaseContent)->GetTextTOXMarks().size())
                 {
                     std::unique_ptr<weld::TreeIter> xParent
                         = m_xTreeView->make_iterator(xChild.get());
@@ -5042,7 +5043,7 @@ static void lcl_SelectByContentTypeAndAddress(SwContentTree* pThis, weld::TreeVi
                 if (SwTOXMarkContent* pCnt
                     = dynamic_cast<SwTOXMarkContent*>(static_cast<SwTypeNumber*>(pUserData)))
                 {
-                    p = pCnt->GetTOXMark();
+                    p = pCnt->GetTextTOXMark();
                     break;
                 }
                 continue;
@@ -5352,9 +5353,10 @@ void SwContentTree::UpdateTracking()
         {
             if (mTrackContentType[ContentTypeId::INDEX])
             {
-                const SwTOXMark& rTOXMark = aContentAtPos.pFndTextAttr->GetTOXMark();
+                const SwTextTOXMark* pTextTOXMark
+                    = aContentAtPos.pFndTextAttr->GetTOXMark().GetTextTOXMark();
                 lcl_SelectByContentTypeAndAddress(this, *m_xTreeView, ContentTypeId::INDEXTOXMARK,
-                                                  &rTOXMark);
+                                                  pTextTOXMark);
             }
             return;
         }
@@ -5601,7 +5603,7 @@ static bool lcl_IsSelectedCompareByContentTypeAndAddress(const weld::TreeIter& r
                 if (SwTOXMarkContent* pCnt
                     = dynamic_cast<SwTOXMarkContent*>(static_cast<SwTypeNumber*>(pContent)))
                 {
-                    p = pCnt->GetTOXMark();
+                    p = pCnt->GetTextTOXMark();
                     break;
                 }
                 continue;
@@ -5711,9 +5713,10 @@ bool SwContentTree::IsSelectedEntryCurrentDocCursorPosition(const weld::TreeIter
         m_pActiveShell->GetContentAtPos(m_pActiveShell->GetCursorDocPos(), aContentAtPos)
         && aContentAtPos.pFndTextAttr)
     {
-        const SwTOXMark& rTOXMark = aContentAtPos.pFndTextAttr->GetTOXMark();
-        return lcl_IsSelectedCompareByContentTypeAndAddress(rEntry, *m_xTreeView,
-                                                            ContentTypeId::INDEXTOXMARK, &rTOXMark);
+        const SwTextTOXMark* pTextTOXMark
+            = aContentAtPos.pFndTextAttr->GetTOXMark().GetTextTOXMark();
+        return lcl_IsSelectedCompareByContentTypeAndAddress(
+            rEntry, *m_xTreeView, ContentTypeId::INDEXTOXMARK, pTextTOXMark);
     }
     // fields, comments
     if (SwField* pField = m_pActiveShell->GetCurField())
@@ -7014,7 +7017,7 @@ void SwContentTree::EditEntry(const weld::TreeIter& rEntry, EditEntryMode nMode)
                 else if (nMode == EditEntryMode::DELETE)
                 {
                     m_pActiveShell->StartUndo(SwUndoId::INDEX_ENTRY_DELETE);
-                    m_pActiveShell->DeleteTOXMark(pTOXMarkCnt->GetTOXMark());
+                    m_pActiveShell->DeleteTOXMark(&pTOXMarkCnt->GetTextTOXMark()->GetTOXMark());
                     // Update the table which the mark was removed
                     std::unique_ptr<weld::TreeIter> xEntry(m_xTreeView->make_iterator(&rEntry));
                     if (m_xTreeView->iter_parent(*xEntry))
@@ -7546,8 +7549,13 @@ void SwContentTree::GotoContent(const SwContent* pCnt)
                 if (const SwTOXMarkContent* pTOXMarkContent
                     = dynamic_cast<const SwTOXMarkContent*>(pCnt))
                 {
-                    const SwTOXMark* pTOXMark = pTOXMarkContent->GetTOXMark();
-                    m_pActiveShell->GotoTOXMark(*pTOXMark, SwTOXSearch::TOX_SAME_NXT);
+                    m_pActiveShell->addCurrentPosition();
+                    SwPosition aPos(pTOXMarkContent->GetTextTOXMark()->GetTextNode(),
+                                    pTOXMarkContent->GetTextTOXMark()->GetStart());
+                    *m_pActiveShell->GetCursor()->GetPoint() = aPos;
+                    *m_pActiveShell->GetCursor()->GetMark() = aPos;
+                    m_pActiveShell->UpdateCursor();
+                    m_pActiveShell->GetView().GetEditWin().GrabFocus();
                 }
             }
         }
@@ -7841,7 +7849,7 @@ void SwContentTree::BringEntryToAttention(const weld::TreeIter& rEntry)
             else if (nType == ContentTypeId::INDEX && dynamic_cast<const SwTOXMarkContent*>(pCnt))
             {
                 if (const SwTextTOXMark* pTextAttr
-                    = static_cast<SwTOXMarkContent*>(pCnt)->GetTOXMark()->GetTextTOXMark())
+                    = static_cast<SwTOXMarkContent*>(pCnt)->GetTextTOXMark())
                 {
                     std::vector<const SwTextAttr*> aTextAttrArr{ pTextAttr };
                     BringTextTOXMarksToAttention(aTextAttrArr);
@@ -8443,6 +8451,40 @@ void SwContentTree::BringTextTOXMarksToAttention(std::vector<const SwTextAttr*>&
         }
     }
     OverlayObject(std::move(aRanges));
+}
+
+SwTOXBaseContent::SwTOXBaseContent(const SwContentType* pCnt, const OUString& rName,
+                                   tools::Long nYPos, const SwTOXBase& rBase,
+                                   const SwRootFrame* pRootFrame)
+    : SwContent(pCnt, rName, nYPos)
+    , m_pBase(&rBase)
+{
+    const SwSectionNode* pSectionNd
+        = static_cast<const SwTOXBaseSection*>(m_pBase)->GetFormat()->GetSectionNode();
+    const SwSectionNode* pChapterSectNd
+        = m_pBase->IsFromChapter() ? pSectionNd->FindSectionNode() : nullptr;
+    const SwTextNode* pOwnChapterNode
+        = pChapterSectNd ? SwTOXBaseSection::FindChapterNode(*pSectionNd, pRootFrame,
+                                                             pChapterSectNd->GetSectionLevel() + 1)
+                         : nullptr;
+    const SwTOXType* pTOXType = m_pBase->GetTOXType();
+    if (pTOXType && (m_pBase->GetCreateType() & SwTOXElement::Mark))
+    {
+        const TOXTypes eTOXType = pTOXType->GetType();
+        std::vector<std::reference_wrapper<SwTextTOXMark>> vTextTOXMarks;
+        pTOXType->CollectTextTOXMarksForLayout(vTextTOXMarks, pRootFrame);
+        for (auto& rTextTOXMark : vTextTOXMarks)
+        {
+            auto& rNode = rTextTOXMark.get().GetTextNode();
+            if (m_pBase->IsFromChapter()
+                && !SwTOXBaseSection::IsHeadingContained(pOwnChapterNode, rNode))
+                continue;
+            const SwTOXMark& rTOXMark = rTextTOXMark.get().GetTOXMark();
+            if (TOX_INDEX == eTOXType || TOX_USER == eTOXType
+                || rTOXMark.GetLevel() <= m_pBase->GetLevel())
+                m_aMarks.push_back(&rTextTOXMark.get());
+        }
+    }
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

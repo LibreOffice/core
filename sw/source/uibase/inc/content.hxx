@@ -177,33 +177,25 @@ public:
 class SwTOXBaseContent final : public SwContent
 {
     const SwTOXBase* m_pBase;
-    SwTOXMarks m_aMarks;
+    std::vector<SwTextTOXMark*> m_aMarks;
 public:
     SwTOXBaseContent(const SwContentType* pCnt, const OUString& rName, tools::Long nYPos,
-                     const SwTOXBase& rBase)
-        : SwContent(pCnt, rName, nYPos)
-        , m_pBase(&rBase)
-    {
-        const SwTOXType* pTOXType = m_pBase->GetTOXType();
-        if (pTOXType && (m_pBase->GetCreateType() & SwTOXElement::Mark))
-            pTOXType->CollectTextMarks(m_aMarks);
-    }
-
-    const SwTOXBase* GetTOXBase() const {return m_pBase;}
-    SwTOXMarks& GetTOXMarks() { return m_aMarks; }
+                     const SwTOXBase& rBase, const SwRootFrame* pRootFrame);
+    const SwTOXBase* GetTOXBase() const { return m_pBase; }
+    std::vector<SwTextTOXMark*>& GetTextTOXMarks() { return m_aMarks; }
 };
 
 class SwTOXMarkContent final : public SwContent
 {
-    const SwTOXMark* m_pMark;
+    const SwTextTOXMark* m_pMark;
 public:
     SwTOXMarkContent(const SwContentType* pCnt, const OUString& rName, tools::Long nYPos,
-                     const SwTOXMark& rMark)
+                     const SwTextTOXMark& rMark)
         : SwContent(pCnt, rName, nYPos)
         , m_pMark(&rMark)
     {
     }
-    const SwTOXMark* GetTOXMark() const { return m_pMark; }
+    const SwTextTOXMark* GetTextTOXMark() const { return m_pMark; }
 };
 
 class SwDrawObjectContent final : public SwContent

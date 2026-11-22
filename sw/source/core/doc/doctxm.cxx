@@ -797,9 +797,9 @@ bool SwDoc::SetTOXBaseName(const SwTOXBase& rTOXBase, const UIName& rName)
     return false;
 }
 
-static const SwTextNode* lcl_FindChapterNode(const SwNode& rNd, SwRootFrame const* const pLayout,
-                                             sal_uInt8 const nLvl = 0,
-                                             const bool bIsFromChapter = true)
+const SwTextNode* SwTOXBaseSection::FindChapterNode(const SwNode& rNd,
+                                                    SwRootFrame const* const pLayout,
+                                                    sal_uInt8 const nLvl, const bool bIsFromChapter)
 {
     const SwNode* pNd = &rNd;
     if( pNd->GetNodes().GetEndOfExtras().GetIndex() > pNd->GetIndex() )
@@ -826,7 +826,7 @@ static const SwTextNode* lcl_FindChapterNode(const SwNode& rNd, SwRootFrame cons
     return pNd->FindOutlineNodeOfLevel(nLvl, pLayout);
 }
 
-static bool IsHeadingContained(const SwTextNode* pChptrNd, const SwNode& rNd)
+bool SwTOXBaseSection::IsHeadingContained(const SwTextNode* pChptrNd, const SwNode& rNd)
 {
     const SwNode* pNd = &rNd;
     const SwOutlineNodes& rONds = pNd->GetNodes().GetOutLineNds();
@@ -1027,7 +1027,7 @@ void SwTOXBaseSection::Update(const SfxItemSet* pAttr,
     // in his own chapter
     const SwSectionNode* pChapterSectNd = IsFromChapter() ? pSectNd->FindSectionNode() : nullptr;
     const SwTextNode* pOwnChapterNode = pChapterSectNd
-        ? ::lcl_FindChapterNode( *pSectNd, pLayout, pChapterSectNd->GetSectionLevel() + 1 )
+        ? FindChapterNode( *pSectNd, pLayout, pChapterSectNd->GetSectionLevel() + 1 )
         : nullptr;
 
     SwNode2LayoutSaveUpperFrames aN2L(*pSectNd);
@@ -1443,7 +1443,7 @@ static SwContentFrame* useContentNodeForIndex(const SwContentNode* node, bool fr
     auto pFrame = node->getLayoutFrame(layout);
     if (!pFrame)
         return nullptr;
-    if (fromChapter && !IsHeadingContained(chapter, *node))
+    if (fromChapter && !SwTOXBaseSection::IsHeadingContained(chapter, *node))
         return nullptr;
     if (pFrame->IsHiddenNow())
         return nullptr;
@@ -1724,7 +1724,7 @@ void SwTOXBaseSection::UpdateContent( SwTOXElement eMyType,
                     TOX_OBJECTS != SwTOXBase::GetType() )
             {
                 const SwTextNode* pOutlNd
-                    = ::lcl_FindChapterNode(*pCNd, pLayout, MAXLEVEL - 1, IsFromChapter());
+                    = FindChapterNode(*pCNd, pLayout, MAXLEVEL - 1, IsFromChapter());
                 if( pOutlNd )
                 {
                     if( pOutlNd->GetTextColl()->IsAssignedToListLevelOfOutlineStyle())
@@ -1777,7 +1777,7 @@ void SwTOXBaseSection::UpdateTable(const SwTextNode* pOwnChapterNode,
                     if( IsLevelFromChapter() && TOX_TABLES != SwTOXBase::GetType())
                     {
                         const SwTextNode* pOutlNd
-                            = ::lcl_FindChapterNode(*pCNd, pLayout, MAXLEVEL - 1, IsFromChapter());
+                            = FindChapterNode(*pCNd, pLayout, MAXLEVEL - 1, IsFromChapter());
                         if( pOutlNd )
                         {
                             if( pOutlNd->GetTextColl()->IsAssignedToListLevelOfOutlineStyle())

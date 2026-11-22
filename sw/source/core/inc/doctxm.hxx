@@ -87,6 +87,12 @@ public:
     void UpdatePageNum();               // insert page numbering
 
     bool SetPosAtStartEnd( SwPosition& rPos ) const;
+
+    // helper functions also used by SwTOXBaseContent
+    static const SwTextNode* FindChapterNode(const SwNode& rNd, SwRootFrame const* const pLayout,
+                                             sal_uInt8 const nLvl = 0,
+                                             const bool bIsFromChapter = true);
+    static bool IsHeadingContained(const SwTextNode* pChptrNd, const SwNode& rNd);
 };
 
 struct SwDefTOXBase_Impl
