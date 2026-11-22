@@ -49,7 +49,7 @@ void SAL_CALL PropertySetContainer::insertByIndex( sal_Int32 Index, const css::u
 
     sal_Int32 nSize = m_aPropertySetVector.size();
 
-    if ( nSize < Index )
+    if ( Index < 0 || nSize < Index )
         throw IndexOutOfBoundsException( OUString(), static_cast<OWeakObject *>(this) );
 
     Reference< XPropertySet > aPropertySetElement;
@@ -75,7 +75,7 @@ void SAL_CALL PropertySetContainer::removeByIndex( sal_Int32 nIndex )
 {
     std::unique_lock g(m_aMutex);
 
-    if ( static_cast<sal_Int32>(m_aPropertySetVector.size()) <= nIndex )
+    if ( nIndex < 0 || static_cast<sal_Int32>(m_aPropertySetVector.size()) <= nIndex )
         throw IndexOutOfBoundsException( OUString(), static_cast<OWeakObject *>(this) );
 
     m_aPropertySetVector.erase(m_aPropertySetVector.begin() +  nIndex);
@@ -86,7 +86,7 @@ void SAL_CALL PropertySetContainer::replaceByIndex( sal_Int32 Index, const css::
 {
     std::unique_lock g(m_aMutex);
 
-    if ( static_cast<sal_Int32>(m_aPropertySetVector.size()) <= Index )
+    if ( Index < 0 || static_cast<sal_Int32>(m_aPropertySetVector.size()) <= Index )
         throw IndexOutOfBoundsException( OUString(), static_cast<OWeakObject *>(this) );
 
     Reference< XPropertySet > aPropertySetElement;
@@ -113,7 +113,7 @@ Any SAL_CALL PropertySetContainer::getByIndex( sal_Int32 Index )
 {
     std::unique_lock g(m_aMutex);
 
-    if ( static_cast<sal_Int32>(m_aPropertySetVector.size()) <= Index )
+    if ( Index < 0 || static_cast<sal_Int32>(m_aPropertySetVector.size()) <= Index )
         throw IndexOutOfBoundsException( OUString(), static_cast<OWeakObject *>(this) );
 
     return Any(m_aPropertySetVector[ Index ]);
