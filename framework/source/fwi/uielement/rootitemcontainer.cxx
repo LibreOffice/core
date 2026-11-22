@@ -153,7 +153,7 @@ sal_Int32 SAL_CALL RootItemContainer::getCount()
 Any SAL_CALL RootItemContainer::getByIndex( sal_Int32 Index )
 {
     ShareGuard aLock( m_aShareMutex );
-    if ( sal_Int32( m_aItemVector.size()) <= Index )
+    if ( Index < 0 || sal_Int32( m_aItemVector.size()) <= Index )
         throw IndexOutOfBoundsException( OUString(), static_cast<OWeakObject *>(this) );
 
     return Any( m_aItemVector[Index] );
@@ -169,7 +169,7 @@ void SAL_CALL RootItemContainer::insertByIndex( sal_Int32 Index, const Any& aIte
     ShareGuard aLock( m_aShareMutex );
     if ( sal_Int32( m_aItemVector.size()) == Index )
         m_aItemVector.push_back( aSeq );
-    else if ( sal_Int32( m_aItemVector.size()) >Index )
+    else if ( Index >= 0 && sal_Int32( m_aItemVector.size()) > Index )
     {
         std::vector< Sequence< PropertyValue > >::iterator aIter = m_aItemVector.begin();
         aIter += Index;
@@ -182,7 +182,7 @@ void SAL_CALL RootItemContainer::insertByIndex( sal_Int32 Index, const Any& aIte
 void SAL_CALL RootItemContainer::removeByIndex( sal_Int32 nIndex )
 {
     ShareGuard aLock( m_aShareMutex );
-    if ( static_cast<sal_Int32>(m_aItemVector.size()) <= nIndex )
+    if ( nIndex < 0 || static_cast<sal_Int32>(m_aItemVector.size()) <= nIndex )
         throw IndexOutOfBoundsException( OUString(), static_cast<OWeakObject *>(this) );
 
     m_aItemVector.erase(m_aItemVector.begin() + nIndex);
@@ -195,7 +195,7 @@ void SAL_CALL RootItemContainer::replaceByIndex( sal_Int32 Index, const Any& aIt
         throw IllegalArgumentException( WRONG_TYPE_EXCEPTION, static_cast<OWeakObject *>(this), 2 );
 
     ShareGuard aLock( m_aShareMutex );
-    if ( sal_Int32( m_aItemVector.size()) <= Index )
+    if ( Index < 0 || sal_Int32( m_aItemVector.size()) <= Index )
         throw IndexOutOfBoundsException( OUString(), static_cast<OWeakObject *>(this) );
 
     m_aItemVector[Index] = std::move(aSeq);
