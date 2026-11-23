@@ -2908,6 +2908,20 @@ void ScInterpreter::ScDBGet()
         PushString(aValue.maString);
 }
 
+/** The error of an add-in range argument that holds an error cell. A Busy cell makes the call
+    Busy, as a single reference to that cell does, so the call waits for the range. */
+static FormulaError getAddInRangeError(ScDocument& rDoc, const ScRange& rRange)
+{
+    ScCellIterator aIter(rDoc, rRange);
+    for (bool bHas = aIter.first(); bHas; bHas = aIter.next())
+    {
+        if (aIter.getType() == CELLTYPE_FORMULA
+            && aIter.getFormulaCell()->GetErrCode() == FormulaError::Busy)
+            return FormulaError::Busy;
+    }
+    return FormulaError::IllegalParameter;
+}
+
 void ScInterpreter::ScExternal()
 {
     sal_uInt8 nParamCount = GetByte();
@@ -3209,7 +3223,7 @@ void ScInterpreter::ScExternal()
                                 ScRange aRange;
                                 PopDoubleRef( aRange );
                                 if (!ScRangeToSequence::FillLongArray( aParam, mrDoc, aRange ))
-                                    SetError(FormulaError::IllegalParameter);
+                                    SetError(getAddInRangeError(mrDoc, aRange));
                             }
                             break;
                         case svMatrix:
@@ -3240,7 +3254,7 @@ void ScInterpreter::ScExternal()
                                 ScRange aRange;
                                 PopDoubleRef( aRange );
                                 if (!ScRangeToSequence::FillDoubleArray( aParam, mrDoc, aRange ))
-                                    SetError(FormulaError::IllegalParameter);
+                                    SetError(getAddInRangeError(mrDoc, aRange));
                             }
                             break;
                         case svMatrix:
@@ -3271,7 +3285,7 @@ void ScInterpreter::ScExternal()
                                 ScRange aRange;
                                 PopDoubleRef( aRange );
                                 if (!ScRangeToSequence::FillStringArray( aParam, mrDoc, aRange ))
-                                    SetError(FormulaError::IllegalParameter);
+                                    SetError(getAddInRangeError(mrDoc, aRange));
                             }
                             break;
                         case svMatrix:
@@ -3322,7 +3336,7 @@ void ScInterpreter::ScExternal()
                                 ScRange aRange;
                                 PopDoubleRef( aRange );
                                 if (!ScRangeToSequence::FillMixedArray( aParam, mrDoc, aRange ))
-                                    SetError(FormulaError::IllegalParameter);
+                                    SetError(getAddInRangeError(mrDoc, aRange));
                             }
                             break;
                         case svMatrix:
@@ -3366,7 +3380,7 @@ void ScInterpreter::ScExternal()
                                 ScRange aRange;
                                 PopDoubleRef( aRange );
                                 if (!ScRangeToSequence::FillMixedArray( aParam, mrDoc, aRange ))
-                                    SetError(FormulaError::IllegalParameter);
+                                    SetError(getAddInRangeError(mrDoc, aRange));
                             }
                             break;
                         case svMatrix:

@@ -95,6 +95,13 @@ enum class FormulaError : sal_uInt16
 // single value belongs. Shown as #CALC!.
     Calculation          = 543,
 
+// 1001-1999 are reserved for formula states. A state is not an error of the
+// formula, so functions that test for errors (ISERROR, IFERROR) may treat it
+// apart from errors.
+// The result is not available yet, for example an add-in still waits for it.
+// Shown as #BUSY!.
+    Busy                 = 1001,
+
 // Interpreter: NA() not available condition, not a real error
     NotAvailable         = 0x7fff
 };
@@ -188,6 +195,7 @@ inline bool isPublishedFormulaError( FormulaError nErr )
         case FormulaError::Calculation:
             return true;
 
+        case FormulaError::Busy:
         case FormulaError::NotAvailable:
             return false;
     }

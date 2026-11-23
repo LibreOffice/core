@@ -1,7 +1,7 @@
 # Calc =PY() / =PYTHON() — scaddins pythoncompute
 
-Thin C++ Calc AddIn that returns `XVolatileResult` with interim **`#BUSY!`**
-(string — Core has no `FormulaError::Busy`), then queues dumb JSON for the Online kit, which sends it to a remote Python
+Thin C++ Calc AddIn that returns `XVolatileResult` with the interim error `FormulaError::Busy`
+(shown as **`#BUSY!`**), then queues dumb JSON for the Online kit, which sends it to a remote Python
 compute service. Without a kit that brokers =PY() (it sets `COOL_PYTHON_COMPUTE`; not on
 desktop, mobile, or an Online built without `--enable-python-compute`) the cell is
 `#DISABLED` at once and nothing is queued.
@@ -18,7 +18,7 @@ desktop, mobile, or an Online built without `--enable-python-compute`) the cell 
 ## Wire
 
 ```
-=PY(code; data?) → AddIn → XVolatileResult("#BUSY!") + request in outbox → wakeup
+=PY(code; data?) → AddIn → XVolatileResult(Busy, shown as #BUSY!) + request in outbox → wakeup
                  → (kit poll) take_requests → pythoncompute: frame
                  → (wsd) POST → compute service
                  → pythoncomputeresult: (document-level) → complete → ResultEvent
@@ -72,7 +72,7 @@ memory: past 64 × `max_payload_bytes`, at least 1 GiB, of pending request JSON 
 | Service `status=error` / bad or missing JSON result | `#VALUE!` |
 | Disabled by coolwsd, or no Online kit (desktop) | `#DISABLED` string |
 | Over the held-bytes backstop | `#N/A` (retried after 30 s) |
-| Interim pending | literal `#BUSY!` string |
+| Interim pending | `FormulaError::Busy`, shown as `#BUSY!` |
 | Plot-not-supported / ok `null` | informational / empty string |
 
 **JSON:** Dumb scalar/array `Any` ↔ JSON only (no full JSON object-as-cell model).

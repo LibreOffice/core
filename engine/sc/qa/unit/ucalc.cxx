@@ -12,14 +12,6 @@
 
 #include <config_features.h>
 
-#if HAVE_FEATURE_PYTHON_COMPUTE && defined(LINUX)
-#include <bridge.h>
-#include <stdlib.h>
-#include <string>
-#include <vcl/scheduler.hxx>
-#include <vcl/svapp.hxx>
-#endif
-
 #include <svl/asiancfg.hxx>
 #include <vcl/settings.hxx>
 #include <vcl/svapp.hxx>
@@ -2825,87 +2817,41 @@ CPPUNIT_TEST_FIXTURE(Test, testStreamValid)
     m_pDoc->DeleteTab(0);
 }
 
-#if HAVE_FEATURE_PYTHON_COMPUTE && defined(LINUX)
-namespace
+CPPUNIT_TEST_FIXTURE(Test, testFormulaErrorBusy)
 {
-int countRequest(void* pUserData, const char* pJson, int32_t nLen)
-{
-    // The kit's callback writes a socket: never under Solar. (An assert would be swallowed
-    // by take_requests; refusing makes the emit count fail instead.)
-    if (Application::GetSolarMutex().IsCurrentThread())
-        return 0;
-    auto* pLast = static_cast<std::string*>(pUserData);
-    pLast->assign(pJson, nLen);
-    return 1;
-}
-}
+    // A Busy result shows as #BUSY!. A clone of a Busy cell in a document is dirty, so it is
+    // interpreted on its own; a clone in a clipboard document, or of another error, is not.
+    m_pDoc->InsertTab(0, u"Test"_ustr);
 
-CPPUNIT_TEST_FIXTURE(Test, testPythonComputeErrorNoStorm)
-{
-    // T2: a real cell and Calc's own ScAddInListener. After an error result, recalcs and
-    // scheduler idle inside the retry window send no new request.
+    // Enter a formula and interpret it, so the cell is clean.
+    const ScAddress aA1(0, 0, 0);
+    m_pDoc->SetString(aA1, u"=1"_ustr);
+    CPPUNIT_ASSERT_EQUAL(1.0, m_pDoc->GetValue(aA1));
+    ScFormulaCell* pCell = m_pDoc->GetFormulaCell(aA1);
+    CPPUNIT_ASSERT(pCell);
+    CPPUNIT_ASSERT(!pCell->GetDirty());
 
-    // The AddIn only queues requests when the Online kit brokers them (kit/Kit.cpp).
-    struct KitBrokers
+    // Give the cell a Busy result, as an add-in that still waits does.
+    pCell->SetResultError(FormulaError::Busy);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::Busy, m_pDoc->GetErrCode(aA1));
+    CPPUNIT_ASSERT_EQUAL(u"#BUSY!"_ustr, m_pDoc->GetString(aA1));
     {
-        KitBrokers() { setenv("COOL_PYTHON_COMPUTE", "1", 1); }
-        ~KitBrokers() { unsetenv("COOL_PYTHON_COMPUTE"); }
-    } aKitBrokers;
-
-    m_pDoc->InsertTab(0, u"Py"_ustr);
-    m_pDoc->SetString(ScAddress(0, 0, 0), u"=PY(\"result=1\")"_ustr);
-    m_pDoc->CalcAll();
-
-    struct ResetAddIn
-    {
-        ~ResetAddIn() { pythoncompute_reset_for_tests(); } // also if an assert fails
-    } aReset;
-
-    std::string aLast;
-    int nEmits;
-    {
-        SolarMutexReleaser aReleaser; // take_requests must run without Solar
-        nEmits = pythoncompute_take_requests(countRequest, &aLast);
-    }
-    CPPUNIT_ASSERT_EQUAL(1, nEmits);
-    // The writer may put a space after the colon: find the value's opening quote.
-    const std::string::size_type nKey = aLast.find("\"id\"");
-    CPPUNIT_ASSERT(nKey != std::string::npos);
-    const std::string::size_type nStart = aLast.find('"', aLast.find(':', nKey) + 1) + 1;
-    const std::string aId = aLast.substr(nStart, aLast.find('"', nStart) - nStart);
-    CPPUNIT_ASSERT(aId.starts_with("py-"));
-
-    const std::string aReply
-        = "{\"id\":\"" + aId + "\",\"status\":\"error\",\"error\":\"boom\",\"transient\":true}";
-    {
-        SolarMutexReleaser aReleaser; // complete takes Solar itself
-        CPPUNIT_ASSERT_EQUAL(1, pythoncompute_complete(aReply.data(), static_cast<int32_t>(aReply.size())));
+        // A clone in this document is dirty. A clone in a clipboard document keeps Busy and
+        // stays clean.
+        std::unique_ptr<ScFormulaCell> pClone(pCell->Clone());
+        CPPUNIT_ASSERT(pClone->GetDirty());
+        ScDocument aClipDoc(SCDOCMODE_CLIP);
+        ScFormulaCell aClipClone(*pCell, aClipDoc, aA1);
+        CPPUNIT_ASSERT_EQUAL(FormulaError::Busy, aClipClone.GetErrCode());
+        CPPUNIT_ASSERT(!aClipClone.GetDirty());
     }
 
-    // Inside the retry window (seconds; this loop takes milliseconds) nothing is resent.
-    for (int i = 0; i < 20; ++i)
-    {
-        Scheduler::ProcessEventsToIdle();
-        m_pDoc->CalcAll();
-        SolarMutexReleaser aReleaser;
-        nEmits += pythoncompute_take_requests(countRequest, &aLast);
-    }
-    CPPUNIT_ASSERT_EQUAL(1, nEmits);
-    // A service error shows as #VALUE! (anyjson.cxx jsonResultToAny).
-    CPPUNIT_ASSERT_EQUAL(u"#VALUE!"_ustr, m_pDoc->GetString(ScAddress(0, 0, 0)));
-
-    // Control: once the window is over, the same loop does see the resend.
-    pythoncompute_set_retry_ms_for_tests(0);
-    m_pDoc->CalcAll();
-    {
-        SolarMutexReleaser aReleaser;
-        nEmits += pythoncompute_take_requests(countRequest, &aLast);
-    }
-    CPPUNIT_ASSERT_EQUAL(2, nEmits);
+    // Control: a clone of a cell with another error is not dirty.
+    pCell->SetResultError(FormulaError::NoValue);
+    CPPUNIT_ASSERT(!std::unique_ptr<ScFormulaCell>(pCell->Clone())->GetDirty());
 
     m_pDoc->DeleteTab(0);
 }
-#endif
 
 CPPUNIT_TEST_FIXTURE(Test, testFunctionLists)
 {

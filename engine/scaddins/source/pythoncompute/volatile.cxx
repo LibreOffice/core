@@ -10,6 +10,7 @@
  */
 
 #include "volatile.hxx"
+#include "anyjson.hxx"
 
 #include <cppuhelper/supportsservice.hxx>
 #include <sal/log.hxx>
@@ -22,8 +23,8 @@ using namespace co::pythoncompute;
 
 PythonComputeVolatileResult::PythonComputeVolatileResult()
 {
-    // Interim value shown in the formula cell until HTTP completes.
-    m_aCurrent <<= u"#BUSY!"_ustr;
+    // Interim value until the result comes: the Busy error, shown as #BUSY!.
+    m_aCurrent = makeFormulaErrorAny(FormulaError::Busy);
 }
 
 PythonComputeVolatileResult::~PythonComputeVolatileResult() = default;
@@ -80,7 +81,7 @@ void PythonComputeVolatileResult::addResultListener(
     sheet::ResultEvent aEvent;
     aEvent.Source = getXWeak();
     aEvent.Value = aCurrent;
-    // Always push current value (including "#BUSY!") so the cell paints interim text.
+    // Always push current value (including the interim Busy error) so the cell paints it.
     try
     {
         xListener->modified(aEvent);

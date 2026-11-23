@@ -350,6 +350,8 @@ OUString ScGlobal::GetErrorString(FormulaError nErr)
             return ScCompiler::GetNativeSymbol(ocErrSpill);
         case FormulaError::Calculation:
             return ScCompiler::GetNativeSymbol(ocErrCalculation);
+        case FormulaError::Busy:
+            return u"#BUSY!"_ustr;
         default:
             return ScResId(STR_ERROR_STR) + OUString::number( static_cast<int>(nErr) );
     }
@@ -443,6 +445,9 @@ OUString ScGlobal::GetLongErrorString(FormulaError nErr)
         break;
         case FormulaError::Calculation:
             pErrNumber = STR_LONG_ERR_CALCULATION;
+        break;
+        case FormulaError::Busy:
+            pErrNumber = STR_LONG_ERR_BUSY;
         break;
         case FormulaError::NoValue:
             pErrNumber = STR_LONG_ERR_NO_VALUE;

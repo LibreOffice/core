@@ -877,6 +877,11 @@ ScFormulaCell::ScFormulaCell(const ScFormulaCell& rCell, ScDocument& rDoc, const
 {
     pCode = rCell.pCode->Clone().release();
 
+    // A Busy result waits for a value that only the original's interpretation receives. A
+    // clone in a document is dirty, so it is interpreted on its own.
+    if (aResult.GetResultError() == FormulaError::Busy && !rDocument.IsClipOrUndo())
+        bDirty = true;
+
     //  set back any errors and recompile
     //  not in the Clipboard - it must keep the received error flag
     //  Special Length=0: as bad cells are generated, then they are also retained

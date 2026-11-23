@@ -77,6 +77,15 @@ $(eval $(call gb_Module_add_check_targets,sc,\
 	CppunitTest_sc_parallelism \
     CppunitTest_sc_shapetest \
 ))
+
+# Calc with the =PY() add-in; built only where the add-in is.
+ifneq ($(filter PYTHON_COMPUTE,$(BUILD_TYPE)),)
+ifeq ($(OS),LINUX)
+$(eval $(call gb_Module_add_check_targets,sc,\
+	CppunitTest_sc_ucalc_pythoncompute \
+))
+endif
+endif
 endif
 
 ifneq ($(filter LINUX,$(OS))$(filter WNT-TRUE,$(OS)-$(USE_HEADLESS_CODE)),)

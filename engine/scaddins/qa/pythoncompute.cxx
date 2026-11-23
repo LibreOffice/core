@@ -221,9 +221,9 @@ CPPUNIT_TEST_FIXTURE(Test, test_noKitRequestStaysQueued)
     CPPUNIT_ASSERT(aRet >>= xVol);
     rtl::Reference<CapturingResultListener> xLis(new CapturingResultListener);
     xVol->addResultListener(xLis);
-    OUString sBusy;
-    CPPUNIT_ASSERT(xLis->last() >>= sBusy);
-    CPPUNIT_ASSERT_EQUAL(u"#BUSY!"_ustr, sBusy);
+    double fBusy = 0;
+    CPPUNIT_ASSERT(xLis->last() >>= fBusy);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::Busy, GetDoubleErrorValue(fBusy));
     CPPUNIT_ASSERT_EQUAL(1, pythoncompute_queued_count_for_tests());
 
     pythoncompute_set_wakeup(testWakeup); // installing wakes for the queued request
@@ -334,9 +334,9 @@ CPPUNIT_TEST_FIXTURE(Test, test_emitterCompleteRoundTrip)
     rtl::Reference<CapturingResultListener> xLis(new CapturingResultListener);
     xVol->addResultListener(xLis);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xLis->count());
-    OUString sBusy;
-    CPPUNIT_ASSERT(xLis->at(0) >>= sBusy);
-    CPPUNIT_ASSERT_EQUAL(u"#BUSY!"_ustr, sBusy);
+    double fBusy = 0;
+    CPPUNIT_ASSERT(xLis->at(0) >>= fBusy);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::Busy, GetDoubleErrorValue(fBusy));
 
     const std::string emitted = takeLastEmitJson();
     CPPUNIT_ASSERT(!emitted.empty());
@@ -375,9 +375,9 @@ CPPUNIT_TEST_FIXTURE(Test, test_emitterCompleteServiceError)
     rtl::Reference<CapturingResultListener> xLis(new CapturingResultListener);
     xVol->addResultListener(xLis);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xLis->count());
-    OUString sBusy;
-    CPPUNIT_ASSERT(xLis->at(0) >>= sBusy);
-    CPPUNIT_ASSERT_EQUAL(u"#BUSY!"_ustr, sBusy);
+    double fBusy = 0;
+    CPPUNIT_ASSERT(xLis->at(0) >>= fBusy);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::Busy, GetDoubleErrorValue(fBusy));
 
     const std::string emitted = takeLastEmitJson();
     const OUString sId = requestField(emitted, "id");
@@ -465,6 +465,22 @@ CPPUNIT_TEST_FIXTURE(Test, test_completeWithValidIdButMalformedResult)
     double f = 0;
     CPPUNIT_ASSERT(xLis->last() >>= f);
     CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(f));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, test_getPyBusyUntilFinish)
+{
+    // Waiting is the Busy error; a finished result that is the text "#BUSY!" is that text.
+    uno::Reference<sheet::XVolatileResult> xVol;
+    CPPUNIT_ASSERT(mxPy->getPy(u"result='#BUSY!'"_ustr, {}) >>= xVol);
+    rtl::Reference<CapturingResultListener> xLis(new CapturingResultListener);
+    xVol->addResultListener(xLis);
+    double fBusy = 0;
+    CPPUNIT_ASSERT(xLis->last() >>= fBusy);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::Busy, GetDoubleErrorValue(fBusy));
+
+    const OUString sId = takeEmittedId();
+    CPPUNIT_ASSERT_EQUAL(1, completeStr(reply(sId, R"("status":"ok","result":"#BUSY!")")));
+    CPPUNIT_ASSERT_EQUAL(u"#BUSY!"_ustr, xLis->last().get<OUString>());
 }
 
 CPPUNIT_TEST_FIXTURE(Test, test_completeTriState)
@@ -564,7 +580,7 @@ CPPUNIT_TEST_FIXTURE(Test, test_heldBytesBackstopFailsTransient)
 CPPUNIT_TEST_FIXTURE(Test, test_handOffBudgetHoldsRequestsUntilResults)
 {
     // The kit gets requests while those it holds total at most 16 x max_payload_bytes.
-    // The rest wait (#BUSY!, never an error) and go, oldest first, as results come.
+    // The rest wait (#BUSY!, never refused) and go, oldest first, as results come.
     const OUString sPad = OUString::createFromAscii(std::string(400, 'x'));
     auto code = [&](int i) -> OUString { return "result=" + OUString::number(10 + i) + "#" + sPad; };
     mxPy->getPy(code(0), {});

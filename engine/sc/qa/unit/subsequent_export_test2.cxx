@@ -2027,6 +2027,38 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testCalculationErrorRoundtripXLSX)
                          sal_Int32(pFormulaCell->GetErrCode()));
 }
 
+CPPUNIT_TEST_FIXTURE(ScExportTest2, testBusyFormulaXLSX)
+{
+    // A formula whose result is pending (Busy) is written with its formula and no cached result.
+    // A2 holds a finished error, which keeps its cached #N/A.
+    createScDoc();
+    ScDocument* pDocument = getScDoc();
+
+    // A1 has a formula with a value; give it a Busy result. A2 is #N/A.
+    const ScAddress aA1(0, 0, 0);
+    const ScAddress aA2(0, 1, 0);
+    pDocument->SetString(aA1, u"=1+1"_ustr);
+    pDocument->SetString(aA2, u"=NA()"_ustr);
+    CPPUNIT_ASSERT_EQUAL(2.0, pDocument->GetValue(aA1));
+    ScFormulaCell* pFormulaCell = pDocument->GetFormulaCell(aA1);
+    CPPUNIT_ASSERT(pFormulaCell);
+    const formula::FormulaConstTokenRef xBusy(new formula::FormulaErrorToken(FormulaError::Busy));
+    pFormulaCell->SetResultToken(xBusy.get());
+    CPPUNIT_ASSERT_EQUAL(u"#BUSY!"_ustr, pDocument->GetString(aA1));
+
+    save(TestFilter::XLSX);
+
+    // A1 is written with its formula, no <v> and no t attribute, so a reader calculates it.
+    xmlDocUniquePtr pSheet = parseExport(u"xl/worksheets/sheet1.xml"_ustr);
+    CPPUNIT_ASSERT(pSheet);
+    assertXPathContent(pSheet, "/x:worksheet/x:sheetData/x:row[1]/x:c/x:f", u"1+1");
+    assertXPath(pSheet, "/x:worksheet/x:sheetData/x:row[1]/x:c/x:v", 0);
+    assertXPathNoAttribute(pSheet, "/x:worksheet/x:sheetData/x:row[1]/x:c", "t");
+    // Control: A2's finished error keeps its cached value.
+    assertXPath(pSheet, "/x:worksheet/x:sheetData/x:row[2]/x:c", "t", u"e");
+    assertXPathContent(pSheet, "/x:worksheet/x:sheetData/x:row[2]/x:c/x:v", u"#N/A");
+}
+
 CPPUNIT_TEST_FIXTURE(ScExportTest2, testErrorRichValuesRoundtripXLSX)
 {
     // The cells hold #VALUE! without a formula, and the error rich values say which error each

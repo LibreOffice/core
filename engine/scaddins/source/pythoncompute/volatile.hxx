@@ -20,7 +20,7 @@
 
 namespace co::pythoncompute
 {
-/** Async formula result: interim "#BUSY!", then modified() with the final Any. */
+/** Async formula result: interim Busy error (#BUSY!), then modified() with the final Any. */
 class PythonComputeVolatileResult final
     : public cppu::WeakImplHelper<css::sheet::XVolatileResult, css::lang::XServiceInfo>
 {

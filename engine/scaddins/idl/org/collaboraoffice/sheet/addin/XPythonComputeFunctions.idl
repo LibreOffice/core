@@ -20,7 +20,8 @@ module org { module collaboraoffice { module sheet { module addin {
 /** Calc add-in entry points for Online/remote Python compute (=PY / =PYTHON). */
 interface XPythonComputeFunctions : cpo::uno::XInterface
 {
-    /** Execute Python; returns XVolatileResult (interim "#BUSY!", then a ResultEvent). */
+    /** Execute Python; returns XVolatileResult (interim Busy error, shown as #BUSY!, then a
+        ResultEvent). */
     any getPy( [in] string code, [in] sequence<any> data )
         raises( com::sun::star::lang::IllegalArgumentException );
 
