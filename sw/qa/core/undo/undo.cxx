@@ -172,11 +172,11 @@ OUString lcl_GetRedlines(SwDoc* pDoc)
 {
     OUString aRet;
     const SwRedlineTable& rTable = pDoc->getIDocumentRedlineAccess().GetRedlineTable();
-    for (SwRedlineTable::size_type i = 0; i < rTable.size(); ++i)
+    for (const auto& rRedline : rTable)
     {
         if (!aRet.isEmpty())
             aRet += " ";
-        aRet += SwRedlineTypeToOUString(rTable[i]->GetType()) + ":" + rTable[i]->GetText();
+        aRet += SwRedlineTypeToOUString(rRedline->GetType()) + ":" + rRedline->GetText();
     }
     return aRet;
 }
