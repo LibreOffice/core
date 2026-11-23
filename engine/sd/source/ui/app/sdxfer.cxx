@@ -24,7 +24,9 @@
 #include <com/sun/star/embed/XEmbedPersist.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
+#include <comphelper/base64.hxx>
 #include <comphelper/fileformat.h>
+#include <comphelper/kit.hxx>
 #include <unotools/ucbstreamhelper.hxx>
 #include <unotools/tempfile.hxx>
 #include <editeng/flditem.hxx>
@@ -65,6 +67,8 @@
 #include <unomodel.hxx>
 #include <vcl/virdev.hxx>
 #include <vcl/svapp.hxx>
+#include <vcl/filter/PngImageWriter.hxx>
+#include <rtl/strbuf.hxx>
 
 using namespace ::com::sun::star;
 using namespace ::cpo;
@@ -74,6 +78,30 @@ using namespace ::com::sun::star::datatransfer;
 
 constexpr sal_uInt32 SDTRANSFER_OBJECTTYPE_DRAWMODEL = 1;
 constexpr sal_uInt32 SDTRANSFER_OBJECTTYPE_DRAWOLE   = 2;
+
+namespace
+{
+/// Appends one entry in the clipboard format of Collabora Online: the MIME type, the length of
+/// the data as a hexadecimal number and the data, each followed by a newline.
+void appendClipboardEntry(OStringBuffer& rBuffer, SotClipboardFormatId nFormat,
+                          SvMemoryStream& rData)
+{
+    const sal_uInt64 nSize = rData.TellEnd();
+    rBuffer.append(OUStringToOString(SotExchange::GetFormatMimeType(nFormat), RTL_TEXTENCODING_UTF8)
+                   + "\n" + OString::number(nSize, 16) + "\n");
+    rBuffer.append(static_cast<const char*>(rData.GetData()), static_cast<sal_Int32>(nSize));
+    rBuffer.append('\n');
+}
+
+/// Appends the data in base64, so it can stand inside an HTML attribute.
+void appendBase64(OStringBuffer& rBuffer, const void* pData, std::size_t nSize)
+{
+    const std::size_t nEncodedSize = comphelper::Base64::encodedSize(nSize);
+    std::unique_ptr<char[]> pEncoded(new char[nEncodedSize]);
+    comphelper::Base64::encode(pEncoded.get(), pData, nSize);
+    rBuffer.append(pEncoded.get(), static_cast<sal_Int32>(nEncodedSize));
+}
+}
 
 SdTransferable::SdTransferable( SdDrawDocument* pSrcDoc, ::sd::View* pWorkView, bool bInitOnGetData )
 :   mpPageDocShell( nullptr )
@@ -430,6 +458,13 @@ void SdTransferable::AddSupportedFormats()
             AddFormat( SotClipboardFormatId::RTF );
             AddFormat( SotClipboardFormatId::RICHTEXT );
         }
+
+        // A web page can read HTML from the system clipboard, but none of the formats above. So a
+        // copy of whole slides also offers HTML that carries the slides inside it. In Collabora
+        // Online the browser handles the clipboard, so the kit offers no such HTML.
+        if (mbPageTransferable && mbPageTransferablePersistent && mpObjDesc
+            && !comphelper::COKit::isActive())
+            AddFormat(SotClipboardFormatId::HTML);
     }
 
     if( mpImageMap )
@@ -533,26 +568,84 @@ bool SdTransferable::GetData( const DataFlavor& rFlavor, const OUString& rDestDo
         }
         else if( nFormat == SotClipboardFormatId::EMBED_SOURCE )
         {
-            if( mpSdDrawDocumentIntern )
-            {
-                if( !maDocShellRef.is() )
-                {
-                    maDocShellRef = new ::sd::DrawDocShell(
-                        mpSdDrawDocumentIntern,
-                        SfxObjectCreateMode::EMBEDDED,
-                        true,
-                        mpSdDrawDocumentIntern->GetDocumentType());
-                    mbOwnDocument = false;
-                    maDocShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
-                }
-
-                maDocShellRef->SetVisArea( maVisArea );
-                bOK = SetObject( maDocShellRef.get(), SDTRANSFER_OBJECTTYPE_DRAWOLE, rFlavor );
-            }
+            if (SfxObjectShell* pEmbedSource = PrepareEmbedSource())
+                bOK = SetObject(pEmbedSource, SDTRANSFER_OBJECTTYPE_DRAWOLE, rFlavor);
+        }
+        else if (nFormat == SotClipboardFormatId::HTML)
+        {
+            bOK = SetSlidesHtml();
         }
     }
 
     return bOK;
+}
+
+SfxObjectShell* SdTransferable::PrepareEmbedSource()
+{
+    if (!mpSdDrawDocumentIntern)
+        return nullptr;
+
+    if (!maDocShellRef.is())
+    {
+        maDocShellRef = new ::sd::DrawDocShell(mpSdDrawDocumentIntern, SfxObjectCreateMode::EMBEDDED,
+                                               true, mpSdDrawDocumentIntern->GetDocumentType());
+        mbOwnDocument = false;
+        maDocShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+    }
+
+    maDocShellRef->SetVisArea(maVisArea);
+    return maDocShellRef.get();
+}
+
+bool SdTransferable::SetSlidesHtml()
+{
+    SfxObjectShell* pEmbedSource = PrepareEmbedSource();
+    if (!pEmbedSource || !mpObjDesc)
+        return false;
+
+    // The slides go in the same form Collabora Online itself puts on its clipboard: the object
+    // descriptor tells the paste that the data is an Impress document, and the embed source is
+    // the document with the slides.
+    SvMemoryStream aDescriptor;
+    WriteTransferableObjectDescriptor(aDescriptor, *mpObjDesc);
+
+    DataFlavor aEmbedSourceFlavor;
+    SotExchange::GetFormatDataFlavor(SotClipboardFormatId::EMBED_SOURCE, aEmbedSourceFlavor);
+    SvMemoryStream aEmbedSource;
+    aEmbedSource.SetVersion(SOFFICE_FILEFORMAT_50);
+    if (!WriteObject(aEmbedSource, pEmbedSource, SDTRANSFER_OBJECTTYPE_DRAWOLE, aEmbedSourceFlavor))
+        return false;
+
+    OStringBuffer aContent;
+    appendClipboardEntry(aContent, SotClipboardFormatId::OBJECTDESCRIPTOR, aDescriptor);
+    appendClipboardEntry(aContent, SotClipboardFormatId::EMBED_SOURCE, aEmbedSource);
+
+    // Applications that do not know the attribute show the picture of the first slide.
+    SvMemoryStream aPng;
+    if (mpSdViewIntern)
+    {
+        const Bitmap aBitmap(mpSdViewIntern->GetMarkedObjBitmap(true));
+        if (!aBitmap.IsEmpty())
+        {
+            vcl::PngImageWriter aWriter(aPng);
+            aWriter.write(aBitmap);
+        }
+    }
+
+    OStringBuffer aHtml("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"></head><body>"
+                        "<div id=\"meta-clipboard\" data-coolclipboard=\"");
+    appendBase64(aHtml, aContent.getStr(), aContent.getLength());
+    aHtml.append("\">");
+    if (aPng.TellEnd())
+    {
+        aHtml.append("<img src=\"data:image/png;base64,");
+        appendBase64(aHtml, aPng.GetData(), aPng.TellEnd());
+        aHtml.append("\" alt=\"\">");
+    }
+    aHtml.append("</div></body></html>");
+
+    return SetAny(Any(Sequence<sal_Int8>(reinterpret_cast<const sal_Int8*>(aHtml.getStr()),
+                                         aHtml.getLength())));
 }
 
 bool SdTransferable::WriteObject( SvStream& rOStm, void* pObject, sal_uInt32 nObjectType, const DataFlavor& )

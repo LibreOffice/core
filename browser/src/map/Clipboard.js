@@ -399,31 +399,69 @@ window.L.Clipboard = window.L.Class.extend({
 			}
 
 			window.app.console.log('download done - response ' + response);
-			var formData = new FormData();
-			formData.append('data', response, 'clipboard');
-
-			try {
-				await this._doAsyncDownload(
-					'POST', this.getMetaURL(), formData, false,
-					function(progress) { return 50 + progress/2; },
-					/*keepPopupAlive=*/true,
-				);
-
-				const pasteCommand = this._checkAndDisablePasteSpecial()
-					? '.uno:PasteSpecial'
-					: '.uno:Paste';
-				const pasteParams = pasteCommand === '.uno:Paste'
-					? this._createPasteParams()
-					: undefined;
-				window.app.console.log('up-load done, now ' + pasteCommand);
-				await this._sendCommandAndWaitForCompletion(pasteCommand, pasteParams);
-			} catch (_error) {
-				window.app.console.error('Clipboard: failed to download - error');
-				const uploadErrorMessage = _('Failed to upload the clipboard');
-				this._map.uiManager.showInfoModal('data-transfer-warning', '', uploadErrorMessage);
-			}
+			await this._uploadAndPasteAsync(response, function(progress) { return 50 + progress/2; });
 		} finally {
 			// Hide progress indicator.
+			this._downloadProgress._onComplete();
+			this._downloadProgress._onClose();
+		}
+	},
+
+	// Upload content in the clipboard format of the kit, a list of MIME type, length and data
+	// entries, to the document, then paste it. progressFn maps the upload progress to the
+	// progress shown.
+	_uploadAndPasteAsync: async function(content, progressFn) {
+		var formData = new FormData();
+		formData.append('data', content, 'clipboard');
+
+		try {
+			await this._doAsyncDownload(
+				'POST', this.getMetaURL(), formData, false,
+				progressFn,
+				/*keepPopupAlive=*/true,
+			);
+
+			const pasteCommand = this._checkAndDisablePasteSpecial()
+				? '.uno:PasteSpecial'
+				: '.uno:Paste';
+			const pasteParams = pasteCommand === '.uno:Paste'
+				? this._createPasteParams()
+				: undefined;
+			window.app.console.log('up-load done, now ' + pasteCommand);
+			await this._sendCommandAndWaitForCompletion(pasteCommand, pasteParams);
+		} catch (_error) {
+			window.app.console.error('Clipboard: failed to upload - error');
+			const uploadErrorMessage = _('Failed to upload the clipboard');
+			this._map.uiManager.showInfoModal('data-transfer-warning', '', uploadErrorMessage);
+		}
+	},
+
+	// The desktop office application puts its whole clipboard into the HTML of a copy of slides,
+	// base64 encoded in an attribute, in the format _uploadAndPasteAsync takes.
+	// Returns that content as a Blob, or null when the HTML carries none.
+	_getClipboardInHtml: function(html) {
+		const prefix = 'data-coolclipboard="';
+		const start = html.indexOf(prefix);
+		if (start < 0)
+			return null;
+		const end = html.indexOf('"', start + prefix.length);
+		if (end < 0)
+			return null;
+		try {
+			const binary = window.atob(html.substring(start + prefix.length, end));
+			return new Blob([Uint8Array.from(binary, (c) => c.charCodeAt(0))]);
+		} catch (error) {
+			window.app.console.log('Clipboard: content in the HTML is not base64: ' + error.message);
+			return null;
+		}
+	},
+
+	_pasteClipboardInHtmlAsync: async function(content) {
+		this._startProgress(false);
+		this._downloadProgress.startProgressMode();
+		try {
+			await this._uploadAndPasteAsync(content, function(progress) { return progress; });
+		} finally {
 			this._downloadProgress._onComplete();
 			this._downloadProgress._onClose();
 		}
@@ -505,6 +543,17 @@ window.L.Clipboard = window.L.Class.extend({
 			window.app.console.log('short-circuit, internal paste');
 			this._doInternalPaste(this._map, usePasteKeyEvent);
 			return true;
+		}
+
+		// The engine of the desktop apps reads the system clipboard itself, which holds the same
+		// content in its native formats.
+		const contentInHtml = window.mode.hasEngineClipboardProvider()
+			? null
+			: this._getClipboardInHtml(htmlText);
+		if (contentInHtml) {
+			window.app.console.log('Clipboard content found in the HTML');
+			this._pasteClipboardInHtmlAsync(contentInHtml);
+			return false; // just started async operation - did not finish yet
 		}
 
 		// Do we have a remote Online we can suck rich data from ?

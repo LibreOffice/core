@@ -12,6 +12,7 @@
 #include <vcl/dibtools.hxx>
 #include <vcl/transfer.hxx>
 #include <svtools/stringtransfer.hxx>
+#include <comphelper/classids.hxx>
 #include <editeng/wghtitem.hxx>
 #include <editeng/postitem.hxx>
 #include <editeng/udlnitem.hxx>
@@ -62,7 +63,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseDochdlTest, testSelectPasteFormat)
     TransferableDataHelper aHelper(pTransfer);
     sal_uInt8 nAction = EXCHG_OUT_ACTION_INSERT_STRING;
     SotClipboardFormatId nFormat = SotClipboardFormatId::RICHTEXT;
-    SwTransferable::SelectPasteFormat(aHelper, nAction, nFormat);
+    SwTransferable::SelectPasteFormat(aHelper, SotExchangeDest::SWDOC_FREE_AREA, nAction, nFormat);
 
     CPPUNIT_ASSERT_EQUAL(EXCHG_OUT_ACTION_INSERT_OLE, nAction);
     // Without the accompanying fix in place, this test would have failed with:
@@ -70,6 +71,70 @@ CPPUNIT_TEST_FIXTURE(SwUibaseDochdlTest, testSelectPasteFormat)
     // - Actual  : 145 (RICHTEXT)
     // i.e. RTF was selected for Writer->Writer out of process copying, which is worse than ODF.
     CPPUNIT_ASSERT_EQUAL(SotClipboardFormatId::EMBED_SOURCE, nFormat);
+}
+
+namespace
+{
+/// Transferable with the formats of a copy of slides: object descriptor, drawing and HTML.
+class SlidesTransferable : public TransferableHelper
+{
+    TransferableObjectDescriptor m_aObjDesc;
+
+public:
+    SlidesTransferable(const SvGlobalName& rClassName) { m_aObjDesc.maClassName = rClassName; }
+
+protected:
+    void AddSupportedFormats() override
+    {
+        AddFormat(SotClipboardFormatId::OBJECTDESCRIPTOR);
+        AddFormat(SotClipboardFormatId::DRAWING);
+        AddFormat(SotClipboardFormatId::HTML);
+    }
+
+    bool GetData(const datatransfer::DataFlavor& rFlavor, const OUString&) override
+    {
+        if (SotExchange::GetFormat(rFlavor) == SotClipboardFormatId::OBJECTDESCRIPTOR)
+            return SetTransferableObjectDescriptor(m_aObjDesc);
+        return false;
+    }
+};
+}
+
+CPPUNIT_TEST_FIXTURE(SwUibaseDochdlTest, testSelectPasteFormatSlides)
+{
+    // Given a copy of slides from Impress, which offers both the drawing and HTML:
+    createSwDoc();
+    rtl::Reference<SlidesTransferable> pTransfer
+        = new SlidesTransferable(SvGlobalName(SO3_SIMPRESS_CLASSID));
+    TransferableDataHelper aHelper(pTransfer);
+    sal_uInt8 nAction = EXCHG_OUT_ACTION_INSERT_STRING;
+    SotClipboardFormatId nFormat = SotClipboardFormatId::HTML;
+
+    // When deciding what format to paste:
+    SwTransferable::SelectPasteFormat(aHelper, SotExchangeDest::SWDOC_FREE_AREA, nAction, nFormat);
+
+    // Then the shapes are pasted, not the picture in the HTML:
+    CPPUNIT_ASSERT_EQUAL(EXCHG_OUT_ACTION_INSERT_DRAWOBJ, nAction);
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 11 (DRAWING)
+    // - Actual  : 51 (HTML)
+    CPPUNIT_ASSERT_EQUAL(SotClipboardFormatId::DRAWING, nFormat);
+
+    // HTML from another kind of document stays HTML:
+    pTransfer = new SlidesTransferable(SvGlobalName(SO3_SC_CLASSID));
+    TransferableDataHelper aCalcHelper(pTransfer);
+    nAction = EXCHG_OUT_ACTION_INSERT_STRING;
+    nFormat = SotClipboardFormatId::HTML;
+    SwTransferable::SelectPasteFormat(aCalcHelper, SotExchangeDest::SWDOC_FREE_AREA, nAction,
+                                      nFormat);
+    CPPUNIT_ASSERT_EQUAL(SotClipboardFormatId::HTML, nFormat);
+
+    // A Writer/Web document has no drawing format, so HTML stays HTML there:
+    nAction = EXCHG_OUT_ACTION_INSERT_STRING;
+    nFormat = SotClipboardFormatId::HTML;
+    SwTransferable::SelectPasteFormat(aHelper, SotExchangeDest::SWDOC_FREE_AREA_WEB, nAction,
+                                      nFormat);
+    CPPUNIT_ASSERT_EQUAL(SotClipboardFormatId::HTML, nFormat);
 }
 
 CPPUNIT_TEST_FIXTURE(SwUibaseDochdlTest, testComplexSelection)

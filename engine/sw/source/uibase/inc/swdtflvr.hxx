@@ -246,8 +246,14 @@ public:
     // the related SwView is being closed and the SwTransferable is invalid now
     void    Invalidate() {m_pWrtShell = nullptr;}
 
-    SW_DLLPUBLIC static void SelectPasteFormat(const TransferableDataHelper& rData, sal_uInt8& nAction,
-                                  SotClipboardFormatId& nFormat);
+    SW_DLLPUBLIC static void SelectPasteFormat(const TransferableDataHelper& rData,
+                                               SotExchangeDest nDestination, sal_uInt8& nAction,
+                                               SotClipboardFormatId& nFormat);
+
+private:
+    /// Switches an HTML paste to the drawing format when the data comes from Impress or Draw.
+    static void SelectDrawingOverHtml(const TransferableDataHelper& rData, sal_uInt8& nAction,
+                                      SotClipboardFormatId& nFormat);
 };
 
 #endif

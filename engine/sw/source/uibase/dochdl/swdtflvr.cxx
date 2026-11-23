@@ -1518,9 +1518,18 @@ bool SwTransferable::IsPaste( const SwWrtShell& rSh,
     return bIsPaste;
 }
 
-void SwTransferable::SelectPasteFormat(const TransferableDataHelper& rData, sal_uInt8& nAction,
+void SwTransferable::SelectPasteFormat(const TransferableDataHelper& rData,
+                                       SotExchangeDest nDestination, sal_uInt8& nAction,
                                        SotClipboardFormatId& nFormat)
 {
+    // Only the free area of a text document takes HTML before the drawing format; a Writer/Web
+    // document has no drawing format at all.
+    if (nFormat == SotClipboardFormatId::HTML && nDestination == SotExchangeDest::SWDOC_FREE_AREA)
+    {
+        SelectDrawingOverHtml(rData, nAction, nFormat);
+        return;
+    }
+
     if (nFormat != SotClipboardFormatId::RICHTEXT)
     {
         return;
@@ -1551,6 +1560,33 @@ void SwTransferable::SelectPasteFormat(const TransferableDataHelper& rData, sal_
     // in both RTF and ODF formats. Prefer ODF in this case.
     nAction = EXCHG_OUT_ACTION_INSERT_OLE;
     nFormat = SotClipboardFormatId::EMBED_SOURCE;
+}
+
+void SwTransferable::SelectDrawingOverHtml(const TransferableDataHelper& rData, sal_uInt8& nAction,
+                                           SotClipboardFormatId& nFormat)
+{
+    if (!rData.HasFormat(SotClipboardFormatId::DRAWING)
+        || !rData.HasFormat(SotClipboardFormatId::OBJECTDESCRIPTOR))
+    {
+        return;
+    }
+
+    TransferableObjectDescriptor aObjDesc;
+    if (!rData.GetTransferableObjectDescriptor(SotClipboardFormatId::OBJECTDESCRIPTOR, aObjDesc))
+    {
+        return;
+    }
+
+    if (aObjDesc.maClassName != SvGlobalName(SO3_SIMPRESS_CLASSID)
+        && aObjDesc.maClassName != SvGlobalName(SO3_SDRAW_CLASSID))
+    {
+        return;
+    }
+
+    // A copy from Impress or Draw has the shapes in the drawing format. Its HTML holds only a
+    // picture, so the drawing is pasted.
+    nAction = EXCHG_OUT_ACTION_INSERT_DRAWOBJ;
+    nFormat = SotClipboardFormatId::DRAWING;
 }
 
 // get HTML indentation level by counting tabulator characters before the index
@@ -1791,6 +1827,10 @@ bool SwTransferable::Paste(SwWrtShell& rSh, const TransferableDataHelper& rData,
         }
     }
 
+    // Tweak the format if necessary: the source application can be considered in this context,
+    // while not in sot/ code.
+    SwTransferable::SelectPasteFormat(rData, nDestination, nAction, nFormat);
+
     // special case for tables from draw application or 1-cell tables
     if( EXCHG_OUT_ACTION_INSERT_DRAWOBJ == nAction || bSingleCellTable )
     {
@@ -1805,10 +1845,6 @@ bool SwTransferable::Paste(SwWrtShell& rSh, const TransferableDataHelper& rData,
             nFormat = SotClipboardFormatId::RICHTEXT;
         }
     }
-
-    // Tweak the format if necessary: the source application can be considered in this context,
-    // while not in sot/ code.
-    SwTransferable::SelectPasteFormat(rData, nAction, nFormat);
 
     collectUIInformation(u"PASTE"_ustr, u"parameter"_ustr);
 

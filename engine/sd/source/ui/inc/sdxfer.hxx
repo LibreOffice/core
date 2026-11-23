@@ -152,6 +152,11 @@ private:
     SdTransferable&                 operator=( const SdTransferable& ) = delete;
 
     void                            CreateObjectReplacement( SdrObject* pObj );
+    /// The document that the embed source format holds, set up on first use.
+    SfxObjectShell*                 PrepareEmbedSource();
+    /// Sets the HTML that carries the slides, as the embed source and its object descriptor in
+    /// the clipboard format of Collabora Online, base64 encoded in an attribute.
+    bool                            SetSlidesHtml();
     void                            CreateData();
 
 };

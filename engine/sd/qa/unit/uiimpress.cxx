@@ -13,6 +13,7 @@
 
 #include <COKit/COKit.hxx>
 
+#include <comphelper/base64.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <osl/file.hxx>
@@ -21,6 +22,7 @@
 
 #include <com/sun/star/animations/XAnimationNodeSupplier.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/datatransfer/clipboard/XClipboard.hpp>
 #include <com/sun/star/container/XIndexReplace.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/awt/Point.hpp>
@@ -87,6 +89,8 @@
 #include <svx/scene3d.hxx>
 #include <svx/svdogrp.hxx>
 #include <svx/svdpagv.hxx>
+#include <sot/exchange.hxx>
+#include <vcl/remoteclipboard.hxx>
 #include <basegfx/polygon/b2dpolygon.hxx>
 #include <svx/svdopath.hxx>
 #include <svx/svdorect.hxx>
@@ -2492,6 +2496,62 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSlidePasteSizeMismatch)
     // i.e. an unexpected non-async dialog popped up, which gets cancelled in silent mode, so the
     // paste fails.
     CPPUNIT_ASSERT_EQUAL(static_cast<sal_uInt16>(2), nActualPageCount);
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testCopiedSlidesPasteFromTheirHtml)
+{
+    // Given a presentation with its first slide selected in the slide sorter:
+    createSdImpressDoc("odp/4-3.odp");
+    sd::slidesorter::controller::SlideSorterController& rSrcCtl
+        = getSlideSorterViewShell()->GetSlideSorter().GetController();
+    auto pSrcImpress = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    rSrcCtl.GetPageSelector().DeselectAllPages();
+    rSrcCtl.GetPageSelector().SelectPage(pSrcImpress->GetDoc()->GetSdPage(0, PageKind::Standard));
+
+    // When copying the slide, the clipboard offers HTML that carries the slide:
+    rSrcCtl.GetClipboard().DoCopy();
+    uno::Reference<datatransfer::XTransferable> xCopied(SdModule::get()->pTransferClip);
+    datatransfer::DataFlavor aHtmlFlavor;
+    SotExchange::GetFormatDataFlavor(SotClipboardFormatId::HTML, aHtmlFlavor);
+    // Without the accompanying fix in place, this test would have failed here, because a copy of
+    // slides offered no HTML.
+    CPPUNIT_ASSERT(xCopied->isDataFlavorSupported(aHtmlFlavor));
+    uno::Sequence<sal_Int8> aHtmlBytes;
+    xCopied->getTransferData(aHtmlFlavor) >>= aHtmlBytes;
+    const std::string_view aHtml(reinterpret_cast<const char*>(aHtmlBytes.getConstArray()),
+                                 aHtmlBytes.getLength());
+    static constexpr std::string_view aPrefix = "data-coolclipboard=\"";
+    const size_t nStart = aHtml.find(aPrefix);
+    CPPUNIT_ASSERT(nStart != std::string_view::npos);
+    const size_t nEnd = aHtml.find('"', nStart + aPrefix.size());
+    CPPUNIT_ASSERT(nEnd != std::string_view::npos);
+    uno::Sequence<sal_Int8> aContent;
+    comphelper::Base64::decode(
+        aContent, OUString::fromUtf8(aHtml.substr(nStart + aPrefix.size(),
+                                                  nEnd - nStart - aPrefix.size())));
+    std::vector<vcl::remoteclipboard::Item> aItems;
+    CPPUNIT_ASSERT(vcl::remoteclipboard::parseWireFormat(
+        std::string_view(reinterpret_cast<const char*>(aContent.getConstArray()),
+                         aContent.getLength()),
+        aItems));
+
+    // And that content, put on the clipboard of another presentation the way a browser hands it
+    // over, pastes as a new slide:
+    SdModule::get()->pTransferClip = nullptr;
+    mxComponent2 = loadFromDesktop(createFileURL(u"odp/16-9.odp"),
+                                   u"com.sun.star.presentation.PresentationDocument"_ustr);
+    auto* pDstImpress = dynamic_cast<SdXImpressDocument*>(mxComponent2.get());
+    SdDrawDocument* pDstDoc = pDstImpress->GetDoc();
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_uInt16>(1), pDstDoc->GetSdPageCount(PageKind::Standard));
+    sd::ViewShell* pDstViewShell = pDstImpress->GetDocShell()->GetViewShell();
+    pDstViewShell->GetActiveWindow()->GetClipboard()->setContents(
+        vcl::remoteclipboard::createTransferable(std::move(aItems)), nullptr);
+    sd::slidesorter::controller::SlideSorterController& rDstCtl
+        = getSlideSorterViewShell(mxComponent2)->GetSlideSorter().GetController();
+    rDstCtl.GetPageSelector().DeselectAllPages();
+    rDstCtl.GetPageSelector().SelectPage(pDstDoc->GetSdPage(0, PageKind::Standard));
+    CPPUNIT_ASSERT(rDstCtl.GetClipboard().PasteSlidesFromSystemClipboard());
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_uInt16>(2), pDstDoc->GetSdPageCount(PageKind::Standard));
 }
 
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testCopiedSlidesAreToldApartFromCopiedShapes)
