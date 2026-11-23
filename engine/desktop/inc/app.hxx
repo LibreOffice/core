@@ -89,6 +89,9 @@ class Desktop final : public Application
         static void             HandleAppEvent( const ApplicationEvent& rAppEvent );
         static CommandLineArgs& GetCommandLineArgs();
 
+        static void             EnableEmergencySave();
+        static bool             IsEmergencySaveEnabled();
+
         static void             HandleBootstrapErrors(
                                     BootstrapError nError, OUString const & aMessage );
         void                    SetBootstrapError(

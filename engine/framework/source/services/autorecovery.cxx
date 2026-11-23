@@ -78,6 +78,7 @@
 #include <o3tl/string_view.hxx>
 #include <unotools/fcm.hxx>
 #include <unotools/mediadescriptor.hxx>
+#include <comphelper/kit.hxx>
 #include <comphelper/multiinterfacecontainer3.hxx>
 #include <comphelper/namedvaluecollection.hxx>
 #include <comphelper/sequence.hxx>
@@ -943,6 +944,10 @@ private:
     // TODO document me
     void implts_cleanUpWorkingEntry(const DispatchParams& aParams);
 
+    /** forget the temp files that are not there: an entry without a document leaves the
+        configuration, and a document keeps no old temp file. */
+    void implts_forgetMissingTempFiles();
+
     /** try to make sure that all changed config items (not our used
         config access only) will be flushed back to disc.
 
@@ -1064,6 +1069,8 @@ constexpr OUString CFG_ENTRY_PROP_TITLE = u"Title"_ustr;
 constexpr OUString CFG_ENTRY_PROP_VIEWNAMES = u"ViewNames"_ustr;
 
 constexpr OUString RECOVERY_ITEM_BASE_IDENTIFIER = u"recovery_item_"_ustr;
+
+constexpr OUString PROP_RECOVERY_FILE = u"RecoveryFile"_ustr;
 
 constexpr OUString CMD_PROTOCOL = u"vnd.sun.star.autorecovery:"_ustr;
 
@@ -1347,6 +1354,12 @@ void AutoRecovery::dispatch(const css::util::URL&                               
             implts_stopTimer();
             m_eJob       &= ~Job::AutoSave;
             m_eTimerType  =  AutoRecovery::E_DONT_START_TIMER;
+            // In the kit the timed save is off only with the emergency save.
+            if (comphelper::COKit::isActive())
+            {
+                g.clear();
+                implts_forgetMissingTempFiles();
+            }
         }
         return;
     }
@@ -1986,6 +1999,9 @@ void AutoRecovery::implts_persistAllActiveViewNames()
     // This list will be filled with every document
     for (auto & elem : m_lDocCache)
     {
+        // An entry of an earlier emergency save has no document while it is not recovered.
+        if (!elem.Document.is())
+            continue;
         implts_collectActiveViewNames(elem);
         implts_flushConfigItem(elem);
     }
@@ -2396,6 +2412,15 @@ IMPL_LINK_NOARG(AutoRecovery, implts_asyncDispatch, LinkParamNone*, void)
     }
 }
 
+// The URL the recovery names for a document at rLocation. A document loaded from a working copy
+// stands for the file the copy was made from.
+OUString lc_recoveryURL(const OUString& rLocation)
+{
+    const OUString sOriginalURL = comphelper::COKit::getOriginalDocumentUrl(
+        INetURLObject(rLocation).GetMainURL(INetURLObject::DecodeMechanism::NONE));
+    return sOriginalURL.isEmpty() ? rLocation : sOriginalURL;
+}
+
 void AutoRecovery::implts_registerDocument(const cpo::uno::Reference< css::frame::XModel3 > & xDocument)
 {
     // ignore corrupted events, where no document is given ... Runtime Error ?!
@@ -2421,7 +2446,7 @@ void AutoRecovery::implts_registerDocument(const cpo::uno::Reference< css::frame
 
     aCacheLock.unlock();
 
-    comphelper::SequenceAsHashMap lDescriptor(xDocument->getArgs2( { utl::MediaDescriptor::PROP_FILTERNAME, utl::MediaDescriptor::PROP_NOAUTOSAVE } ));
+    comphelper::SequenceAsHashMap lDescriptor(xDocument->getArgs2( { utl::MediaDescriptor::PROP_FILTERNAME, utl::MediaDescriptor::PROP_NOAUTOSAVE, PROP_RECOVERY_FILE } ));
 
     // check if this document must be ignored for recovery !
     // Some use cases don't wish support for AutoSave/Recovery ... as e.g. OLE-Server / ActiveX Control etcpp.
@@ -2454,7 +2479,7 @@ void AutoRecovery::implts_registerDocument(const cpo::uno::Reference< css::frame
 
     // TODO replace getLocation() with getURL() ... it's a workaround currently only!
     cpo::uno::Reference< css::frame::XStorable > xDoc(aNew.Document, cpo::uno::UNO_QUERY_THROW);
-    aNew.OrgURL = xDoc->getLocation();
+    aNew.OrgURL = lc_recoveryURL(xDoc->getLocation());
 
     cpo::uno::Reference< css::frame::XTitle > xTitle(aNew.Document, cpo::uno::UNO_QUERY_THROW);
     aNew.Title = xTitle->getTitle ();
@@ -2503,9 +2528,39 @@ void AutoRecovery::implts_registerDocument(const cpo::uno::Reference< css::frame
     /* SAFE */ {
     osl::MutexGuard g(cppu::WeakComponentImplHelperBase::rBHelper.rMutex);
 
-    // create a new cache entry ... this document is not known.
-    ++m_nIdPool;
-    aNew.ID = m_nIdPool;
+    // In the kit the documents are loaded outside of this service. A document that was loaded
+    // from the temp file of an entry takes that entry over.
+    AutoRecovery::TDocumentList::iterator pOld = m_lDocCache.end();
+    const OUString sRecoveryFile
+        = lDescriptor.getUnpackedValueOrDefault(PROP_RECOVERY_FILE, OUString());
+    OUString sRecoveryPath;
+    if (comphelper::COKit::isActive() && !sRecoveryFile.isEmpty()
+        && osl::FileBase::getSystemPathFromFileURL(sRecoveryFile, sRecoveryPath)
+               == osl::FileBase::E_None)
+    {
+        pOld = std::find_if(m_lDocCache.begin(), m_lDocCache.end(),
+            [&sRecoveryPath](const AutoRecovery::TDocumentInfo& rInfo)
+            {
+                OUString sTempPath;
+                return !rInfo.Document.is() && !rInfo.OldTempURL.isEmpty()
+                       && osl::FileBase::getSystemPathFromFileURL(rInfo.OldTempURL, sTempPath)
+                              == osl::FileBase::E_None
+                       && sTempPath == sRecoveryPath;
+            });
+    }
+    if (pOld != m_lDocCache.end())
+    {
+        aNew.ID = pOld->ID;
+        aNew.OldTempURL = pOld->OldTempURL;
+        m_lDocCache.erase(pOld);
+    }
+    else
+    {
+        // create a new cache entry ... this document is not known.
+        // The ID is unique while this process is the only writer of the profile's recovery list.
+        ++m_nIdPool;
+        aNew.ID = m_nIdPool;
+    }
     SAL_WARN_IF(m_nIdPool<0, "fwk.autorecovery", "AutoRecovery::implts_registerDocument(): Overflow of ID pool detected.");
     m_lDocCache.push_back(aNew);
 
@@ -2659,7 +2714,7 @@ void AutoRecovery::implts_markDocumentAsSaved(const cpo::uno::Reference< css::fr
     aInfo.DocumentState = DocState::Unknown;
     // TODO replace getLocation() with getURL() ... it's a workaround currently only!
     cpo::uno::Reference< css::frame::XStorable > xDoc(aInfo.Document, cpo::uno::UNO_QUERY);
-    aInfo.OrgURL = xDoc->getLocation();
+    aInfo.OrgURL = lc_recoveryURL(xDoc->getLocation());
 
     /* Save off the backup file URLs and then clear them. NOTE - it is
      * important that we clear them - otherwise, we could enter a state
@@ -3727,6 +3782,10 @@ void AutoRecovery::implts_doEmergencySave(const DispatchParams& aParams)
     // for all docs, store their current view/names in the configuration
     implts_persistAllActiveViewNames();
 
+    // A temp file that the app removed frees its name for the next one.
+    if (comphelper::COKit::isActive())
+        implts_forgetMissingTempFiles();
+
     // The called method for saving documents runs
     // during normal AutoSave more than once. Because
     // it postpone active documents and save it later.
@@ -3922,6 +3981,26 @@ void AutoRecovery::implts_cleanUpWorkingEntry(const DispatchParams& aParams)
         implts_flushConfigItem(rInfo, true); // true => remove it from xml config!
 
         m_lDocCache.erase(pIt);
+    }
+}
+
+void AutoRecovery::implts_forgetMissingTempFiles()
+{
+    // Only properties change, so the cache can be in use, even by code that a crash interrupted.
+    CacheLockGuard aCacheLock(this, cppu::WeakComponentImplHelperBase::rBHelper.rMutex, m_nDocCacheLock, LOCK_FOR_CACHE_USE);
+    osl::MutexGuard g(cppu::WeakComponentImplHelperBase::rBHelper.rMutex);
+
+    for (auto& rInfo : m_lDocCache)
+    {
+        osl::DirectoryItem aItem;
+        if (!rInfo.OldTempURL.isEmpty()
+            && osl::DirectoryItem::get(rInfo.OldTempURL, aItem) == osl::FileBase::E_None)
+            continue;
+
+        if (rInfo.Document.is())
+            rInfo.OldTempURL.clear();
+        else
+            implts_flushConfigItem(rInfo, /*bRemoveIt=*/true);
     }
 }
 

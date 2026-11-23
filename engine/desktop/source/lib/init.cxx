@@ -317,6 +317,7 @@
 #include <svx/pageitem.hxx>
 
 #include <app.hxx>
+#include <sal/main.h>
 
 #include "../app/cmdlineargs.hxx"
 // We also need to hackily be able to start the main libreoffice thread:
@@ -1677,6 +1678,15 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
             comphelper::COKit::setOriginalDocumentUrl(aOriginalDocumentUrlKey, aOriginalDocumentUrl);
         }
 
+        // A document recovered after a crash loads from the copy of the emergency save, as the
+        // document at aURL with unsaved changes. The value is escaped like OriginalDocumentUrl.
+        OUString aRecoveredFrom;
+        if (desktop::Desktop::IsEmergencySaveEnabled())
+            aRecoveredFrom = extractParameter(aOptions, u"RecoveredFrom");
+        if (!aRecoveredFrom.isEmpty())
+            aRecoveredFrom = rtl::Uri::decode(aRecoveredFrom, rtl_UriDecodeWithCharset,
+                                              RTL_TEXTENCODING_UTF8);
+
 #ifdef ANDROID
         sal_Int16 nMacroExecMode = document::MacroExecMode::USE_CONFIG;
 #else
@@ -1715,6 +1725,12 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
             comphelper::makePropertyValue(u"AsTemplate"_ustr, false),
             comphelper::makePropertyValue(u"Silent"_ustr, !aBatch.isEmpty())
         };
+        if (!aRecoveredFrom.isEmpty())
+        {
+            aFilterOptions.realloc(aFilterOptions.getLength() + 1);
+            aFilterOptions.getArray()[aFilterOptions.getLength() - 1]
+                = comphelper::makePropertyValue(u"SalvagedFile"_ustr, aURL);
+        }
 
         /* TODO
         sal_Int16 nUpdateDoc = document::UpdateDocMode::ACCORDING_TO_CONFIG;
@@ -1745,8 +1761,8 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
             { comphelper::COKit::clearDrawnFromVectors(ViewShellDocId(nThisDocumentId)); });
 
         uno::Reference<lang::XComponent> xComponent = xComponentLoader->loadComponentFromURL(
-                                            aURL, u"_blank"_ustr, 0,
-                                            aFilterOptions);
+                                            aRecoveredFrom.isEmpty() ? aURL : aRecoveredFrom,
+                                            u"_blank"_ustr, 0, aFilterOptions);
 
         if (!xComponent.is())
         {
@@ -11871,6 +11887,13 @@ static int lo_initialize(COKit* pThis, const char* pAppPath, const char* pUserPr
                     comphelper::COKit::Compat::scPrintTwipsMsgs);
             else if (it == "notebookbar")
                 bNotebookbar = true;
+            else if (it == "emergency_save")
+            {
+                // The soffice mode makes the signal handlers that are set up later catch SIGSEGV
+                // too, so a segmentation fault also reaches the emergency save.
+                sal_detail_initialize(sal::detail::InitializeSoffice, nullptr);
+                desktop::Desktop::EnableEmergencySave();
+            }
         }
     }
 

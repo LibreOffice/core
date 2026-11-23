@@ -75,8 +75,10 @@
 #include <toolkit/helper/vclunohelper.hxx>
 #include <comphelper/configuration.hxx>
 #include <comphelper/fileurl.hxx>
+#include <comphelper/kit.hxx>
 #include <comphelper/threadpool.hxx>
 #include <comphelper/processfactory.hxx>
+#include <comphelper/propertyvalue.hxx>
 #include <comphelper/backupfilehelper.hxx>
 #include <unotools/bootstrap.hxx>
 #include <unotools/configmgr.hxx>
@@ -225,6 +227,12 @@ CommandLineArgs& Desktop::GetCommandLineArgs()
     static CommandLineArgs theCommandLineArgs;
     return theCommandLineArgs;
 }
+
+static bool bEmergencySave = false;
+
+void Desktop::EnableEmergencySave() { bEmergencySave = true; }
+
+bool Desktop::IsEmergencySaveEnabled() { return bEmergencySave; }
 
 OUString ReplaceStringHookProc( const OUString& rStr )
 {
@@ -848,9 +856,40 @@ void Desktop::Exception(ExceptionCategory /*nCategory*/)
 
     bInException = true;
 
+    // The flush of the configuration that follows writes the list of the saved documents to the
+    // profile.
+    if (IsEmergencySaveEnabled())
+    {
+        // The app is going down, so the save reports no progress.
+        comphelper::COKit::setStatusIndicatorCallback(nullptr, nullptr);
+
+        try
+        {
+            Reference<XDispatch> xRecovery
+                = css::frame::theAutoRecovery::get(::comphelper::getProcessComponentContext());
+            Reference<css::util::XURLTransformer> xParser
+                = css::util::URLTransformer::create(::comphelper::getProcessComponentContext());
+            css::util::URL aCommand;
+            aCommand.Complete = u"vnd.sun.star.autorecovery:/doEmergencySave"_ustr;
+            xParser->parseStrict(aCommand);
+            xRecovery->dispatch(aCommand, cpo::uno::Sequence<css::beans::PropertyValue>());
+        }
+        catch (const cpo::uno::Exception&)
+        {
+            TOOLS_WARN_EXCEPTION("desktop.app", "emergency save failed");
+        }
+    }
+
     FlushConfiguration();
 
     m_xLockfile.reset();
+
+#ifdef _WIN32
+    // In COKit the crash goes on to the exception filter of the app, which keeps a dump of it and
+    // passes it on to Windows Error Reporting.
+    if (comphelper::COKit::isActive())
+        return;
+#endif
 
     Application::Abort( OUString() );
 
@@ -1499,16 +1538,41 @@ void Desktop::OpenClients()
 
     if ( ! bAllowRecoveryAndSessionManagement )
     {
+        // The app has read the crash flag before the engine started.
+        if (IsEmergencySaveEnabled())
+        {
+            try
+            {
+                std::shared_ptr<comphelper::ConfigurationChanges> batch(
+                    comphelper::ConfigurationChanges::create());
+                officecfg::Office::Recovery::RecoveryInfo::Crashed::set(false, batch);
+                batch->commit();
+            }
+            catch (const cpo::uno::Exception&)
+            {
+                TOOLS_WARN_EXCEPTION("desktop.app", "Could not reset the crash flag.");
+            }
+        }
+
         try
         {
             Reference< XDispatch > xRecovery = css::frame::theAutoRecovery::get( ::comphelper::getProcessComponentContext() );
             Reference< css::util::XURLTransformer > xParser = css::util::URLTransformer::create( ::comphelper::getProcessComponentContext() );
 
             css::util::URL aCmd;
-            aCmd.Complete = u"vnd.sun.star.autorecovery:/disableRecovery"_ustr;
+            cpo::uno::Sequence< css::beans::PropertyValue > aArgs;
+            if (IsEmergencySaveEnabled())
+            {
+                // The emergency save needs AutoRecovery to track the open documents. Its timed save
+                // stays off, because the autosave of the app already stores the documents.
+                aCmd.Complete = u"vnd.sun.star.autorecovery:/setAutoSaveState"_ustr;
+                aArgs = { comphelper::makePropertyValue(u"AutoSaveState"_ustr, false) };
+            }
+            else
+                aCmd.Complete = u"vnd.sun.star.autorecovery:/disableRecovery"_ustr;
             xParser->parseStrict(aCmd);
 
-            xRecovery->dispatch(aCmd, cpo::uno::Sequence< css::beans::PropertyValue >());
+            xRecovery->dispatch(aCmd, aArgs);
         }
         catch(const cpo::uno::Exception&)
         {

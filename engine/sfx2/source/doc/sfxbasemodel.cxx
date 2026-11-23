@@ -201,6 +201,7 @@ struct IMPL_SfxBaseModel_DataContainer : public ::sfx2::IModifiableDocument
     OUString                                                   m_sURL                   ;
     OUString                                                   m_sRuntimeUID            ;
     OUString                                                   m_aPreusedFilterName     ;
+    OUString                                                   m_aRecoveryFile          ;
     comphelper::OInterfaceContainerHelper3<view::XPrintJobListener>  m_aPrintJobListeners;
     comphelper::OInterfaceContainerHelper3<lang::XEventListener>  m_aEventListeners;
     comphelper::OInterfaceContainerHelper3<util::XModifyListener>  m_aModifyListeners;
@@ -1047,6 +1048,14 @@ Sequence< beans::PropertyValue > SfxBaseModel::getArgs2(const Sequence<OUString>
             }
         }
 
+        if (comphelper::COKit::isActive() && requestedArgs.count(u"RecoveryFile"))
+        {
+            if ( !m_pData->m_aRecoveryFile.isEmpty() )
+            {
+                seqArgsNew[u"RecoveryFile"_ustr] <<= m_pData->m_aRecoveryFile;
+            }
+        }
+
         if (requestedArgs.empty() || requestedArgs.count(u"DocumentBorder"))
         {
             SfxViewFrame* pFrame = SfxViewFrame::GetFirst( m_pData->m_pObjectShell.get() );
@@ -1703,6 +1712,7 @@ void SfxBaseModel::storeSelf( const    Sequence< beans::PropertyValue >&  aSeqAr
     if ( bRet )
     {
         m_pData->m_aPreusedFilterName = GetMediumFilterName_Impl();
+        m_pData->m_aRecoveryFile.clear();
 
         SfxGetpApp()->NotifyEvent( SfxEventHint( SfxEventHintId::SaveDocDone, GlobalEventConfig::GetEventName(GlobalEventId::SAVEDOCDONE), m_pData->m_pObjectShell.get() ) );
     }
@@ -2011,6 +2021,10 @@ void SfxBaseModel::load(   const Sequence< beans::PropertyValue >& seqArguments 
         std::shared_ptr<const SfxFilter> pSetFilter = rMatcher.GetFilter4FilterName( pFilterItem->GetValue() );
         pMedium->SetFilter( pSetFilter );
         m_pData->m_pObjectShell->SetModified();
+
+        // The file that the recovered document was loaded from.
+        m_pData->m_aRecoveryFile = ::comphelper::NamedValueCollection::getOrDefault(
+            seqArguments, u"URL", OUString());
     }
 
     // TODO/LATER: maybe the mode should be retrieved from outside and the preused filter should not be set
@@ -3008,6 +3022,7 @@ void SfxBaseModel::impl_store(  const   OUString&                   sURL        
         if ( !bSaveTo )
         {
             m_pData->m_aPreusedFilterName = GetMediumFilterName_Impl();
+            m_pData->m_aRecoveryFile.clear();
             m_pData->m_pObjectShell->SetModifyPasswordEntered();
 
             SfxGetpApp()->NotifyEvent( SfxEventHint( SfxEventHintId::SaveAsDocDone, GlobalEventConfig::GetEventName(GlobalEventId::SAVEASDOCDONE), m_pData->m_pObjectShell.get() ) );
