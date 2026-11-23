@@ -2460,6 +2460,40 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSelectedSlideCountAfterSlideRemoval)
     CPPUNIT_ASSERT_EQUAL(1, rSelector.GetSelectedPageCount());
 }
 
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testPasteBesideTheOriginal)
+{
+    // Given a presentation with a shape on its slide:
+    createSdImpressDoc("odp/4-3.odp");
+    auto pImpress = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pImpress->GetDocShell()->GetViewShell();
+    SdPage* pPage = pViewShell->GetActualPage();
+    SdrObject* pOriginal = pPage->GetObj(0);
+    const tools::Rectangle aOriginal = pOriginal->GetSnapRect();
+    const size_t nBefore = pPage->GetObjCount();
+
+    // When copying the shape and pasting it twice on the same slide:
+    SdrView* pView = pViewShell->GetView();
+    pView->UnmarkAllObj();
+    pView->MarkObj(pOriginal, pView->GetSdrPageView());
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+
+    // Then each copy lands 2.5 mm further down and to the right, so none of them hides another.
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 250
+    // - Actual  : 0
+    // i.e. the copy lay exactly over the original.
+    CPPUNIT_ASSERT_EQUAL(nBefore + 2, pPage->GetObjCount());
+    const tools::Rectangle aFirst = pPage->GetObj(nBefore)->GetSnapRect();
+    const tools::Rectangle aSecond = pPage->GetObj(nBefore + 1)->GetSnapRect();
+    CPPUNIT_ASSERT_EQUAL(aOriginal.GetSize(), aFirst.GetSize());
+    CPPUNIT_ASSERT_EQUAL(tools::Long(250), aFirst.Left() - aOriginal.Left());
+    CPPUNIT_ASSERT_EQUAL(tools::Long(250), aFirst.Top() - aOriginal.Top());
+    CPPUNIT_ASSERT_EQUAL(tools::Long(500), aSecond.Left() - aOriginal.Left());
+    CPPUNIT_ASSERT_EQUAL(tools::Long(500), aSecond.Top() - aOriginal.Top());
+}
+
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSlidePasteSizeMismatch)
 {
     // Given a 4:3 presentation, with the first slide selected:

@@ -315,6 +315,61 @@ static std::optional<Point> lcl_GetSourcePagePosition( const TransferableDataHel
     return aObjDesc.maDragStartPos;
 }
 
+// A paste moves down and to the right in steps of 2.5 mm while it would cover an object, in the
+// 1/100 mm that presentations and drawings use.
+constexpr ::tools::Long PASTE_STEP = 250;
+
+// Whether pasting the objects of rModel centred on rCentre puts one of them over an object of
+// rTarget of the same size, closer than half a step. The paste position is worked out from the
+// box that includes the line, so it can sit a little off the object it was copied from. A paste
+// centres the objects of each page of the model on that point.
+static bool lcl_CoversAnObject( const SdrModel& rModel, const Point& rCentre,
+                                const SdrObjList& rTarget )
+{
+    for( sal_uInt16 nPage = 0; nPage < rModel.GetPageCount(); ++nPage )
+    {
+        const SdrPage* pPage = rModel.GetPage( nPage );
+        if( !pPage || pPage->GetObjCount() == 0 )
+            continue;
+
+        const ::tools::Rectangle aAll( pPage->GetAllObjSnapRect() );
+        const Point aDistance( rCentre - aAll.Center() );
+
+        for( const rtl::Reference<SdrObject>& pObject : *pPage )
+        {
+            ::tools::Rectangle aPasted( pObject->GetSnapRect() );
+            aPasted.Move( aDistance.X(), aDistance.Y() );
+
+            for( const rtl::Reference<SdrObject>& pOther : rTarget )
+            {
+                const ::tools::Rectangle aOther( pOther->GetSnapRect() );
+                if( aOther.GetSize() == aPasted.GetSize()
+                    && std::abs( aOther.Left() - aPasted.Left() ) < PASTE_STEP / 2
+                    && std::abs( aOther.Top() - aPasted.Top() ) < PASTE_STEP / 2 )
+                    return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+// The centre a paste of rModel takes so that the pasted objects can be told apart from the ones
+// already there. A paste into the place it was copied from would lie exactly over the originals,
+// so it moves down and to the right in steps until it covers nothing, and each further paste of
+// the same objects lands one step further on.
+static Point lcl_PasteBesideTheOriginals( const SdrModel& rModel, Point aCentre,
+                                          const SdrObjList* pTarget )
+{
+    if( !pTarget )
+        return aCentre;
+
+    for( int nTry = 0; nTry < 100 && lcl_CoversAnObject( rModel, aCentre, *pTarget ); ++nTry )
+        aCentre.Move( PASTE_STEP, PASTE_STEP );
+
+    return aCentre;
+}
+
 bool View::InsertData( const TransferableDataHelper& rDataHelper,
                          const Point& rPos, sal_Int8& rDnDAction, bool bDrag,
                          SotClipboardFormatId nFormat, sal_uInt16 nPage, SdrLayerID nLayer )
@@ -322,6 +377,16 @@ bool View::InsertData( const TransferableDataHelper& rDataHelper,
     maDropPos = rPos;
     mnAction = rDnDAction;
     mbIsDropAllowed = false;
+
+    // The list a paste puts its objects into: the given page, or else the one shown, or the group
+    // entered on it.
+    const auto getPasteTarget = [this]( SdPage* pTargetPage ) -> const SdrObjList*
+    {
+        if( pTargetPage )
+            return pTargetPage;
+        SdrPageView* pPageView = GetSdrPageView();
+        return pPageView ? pPageView->GetObjList() : nullptr;
+    };
 
     bool                    bLink = ( ( mnAction & DND_ACTION_LINK ) != 0 );
     bool                    bCopy = ( ( ( mnAction & DND_ACTION_COPY ) != 0 ) || bLink );
@@ -748,6 +813,10 @@ bool View::InsertData( const TransferableDataHelper& rDataHelper,
                     pWorkModel->DeletePage( static_cast<sal_uInt16>(i) );
             }
 
+            if( !bDrag )
+                maDropPos = lcl_PasteBesideTheOriginals( *pWorkModel, maDropPos,
+                                                         getPasteTarget( pPage ) );
+
             bool bReturn = Paste(*pWorkModel, maDropPos, pPage, nPasteOptions);
 
             if( !pPage )
@@ -950,6 +1019,10 @@ bool View::InsertData( const TransferableDataHelper& rDataHelper,
                         // sits at the start position. The same centre arithmetic on both
                         // sides keeps the corner exact.
                         maDropPos = *oStartPos + ( aSnapRect.Center() - aSnapRect.TopLeft() );
+
+                        if( !bDrag )
+                            maDropPos = lcl_PasteBesideTheOriginals( *pModel, maDropPos,
+                                                                     getPasteTarget( pPage ) );
                     }
 
                     bReturn = Paste(*pModel, maDropPos, pPage, nPasteOptions);
@@ -1037,6 +1110,10 @@ bool View::InsertData( const TransferableDataHelper& rDataHelper,
                         if( pP->GetPageKind() != PageKind::Standard )
                             pModel->DeletePage( static_cast<sal_uInt16>(i) );
                     }
+
+                    if( pOwnData && !bDrag )
+                        maDropPos = lcl_PasteBesideTheOriginals( *pModel, maDropPos,
+                                                                 getPasteTarget( pPage ) );
 
                     bReturn = Paste(*pModel, maDropPos, pPage, nPasteOptions);
 
