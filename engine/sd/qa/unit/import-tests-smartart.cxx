@@ -4237,6 +4237,22 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSnakeCellIsOnStepsOfItsWidth)
     CPPUNIT_ASSERT_EQUAL(29.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArialWordsAreMeasuredAtTheirOwnWidth)
+{
+    // A Trapezoid List in Arial shows its texts at 34 pt in the reference program. Its words are
+    // as wide as the font makes them, kerned, and at 35 pt the widest one is wider than its room.
+    createSdImpressDoc("pptx/smartart-arial-word-widths.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"Three"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(34.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

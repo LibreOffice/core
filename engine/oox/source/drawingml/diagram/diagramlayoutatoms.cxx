@@ -21,6 +21,7 @@
 
 #include <array>
 #include <cmath>
+#include <editeng/autokernitem.hxx>
 #include <editeng/editeng.hxx>
 #include <editeng/lrspitem.hxx>
 #include <editeng/eeitem.hxx>
@@ -1858,12 +1859,11 @@ static bool measuredByStandIn(std::u16string_view rTextFont)
            || rTextFont == u"Liberation Sans";
 }
 
-// width of the Diagram's text font as a part of the width of the font it is measured with
+// width of the Diagram's text font as a part of the width of the font it is measured with;
+// Liberation Sans has the widths of Arial
 static double textWidthPartFor(std::u16string_view rTextFont)
 {
-    if (rTextFont == u"Arial" || rTextFont == u"Liberation Sans")
-        return 0.9928;
-    if (!measuredByStandIn(rTextFont))
+    if (!measuredByStandIn(rTextFont) || rTextFont == u"Arial" || rTextFont == u"Liberation Sans")
         return 1.0;
     return 0.969;
 }
@@ -1929,6 +1929,8 @@ static void setUpTextEngine(EditEngine& rEngine, const std::vector<OUString>& rP
     aSet.Put(SvxFontItem(FAMILY_SWISS,
                          bStandIn ? u"Liberation Sans"_ustr : OUString(rTextFont), OUString(),
                          PITCH_DONTKNOW, RTL_TEXTENCODING_UNICODE, EE_CHAR_FONTINFO));
+    // pairs like "Tw" stand closer, as the reference program sets them
+    aSet.Put(SvxAutoKernItem(true, EE_CHAR_PAIRKERNING));
     if (!bArialLine)
     {
         // any other font has its own line, at the 90 percent the Diagram texts state
