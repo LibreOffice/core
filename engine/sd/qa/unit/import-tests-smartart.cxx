@@ -4253,6 +4253,52 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArialWordsAreMeasuredAtTheirOwnWi
     CPPUNIT_ASSERT_EQUAL(34.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSnakeLineConnectorsAreDrawn)
+{
+    // A Repeating Bending Process joins its nodes with lines, dim 1D and connRout bend: along a
+    // row straight across, and from the end of a row to the start of the next one down, across
+    // and down again, from the second of the points begPts and endPts list
+    createSdImpressDoc("pptx/smartart-snake-line-connectors.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    std::vector<uno::Reference<drawing::XShape>> aConnectors;
+    collectShapesWithGeometry(xDiagram, u"ooxml-bentConnector3"_ustr, aConnectors);
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aConnectors.size());
+    sal_Int32 nTurned(0);
+    for (const auto& xConnector : aConnectors)
+    {
+        uno::Reference<beans::XPropertySet> xProperties(xConnector, uno::UNO_QUERY_THROW);
+        if (xProperties->getPropertyValue(u"RotateAngle"_ustr).get<sal_Int32>() != 0)
+            ++nTurned;
+    }
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), nTurned);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSnakeLineConnectorTextStandsInItsMiddle)
+{
+    // The connectors of a Repeating Bending Process carry texts, 1 to 3. Each stands centred in
+    // the middle of its line at its own size, upright also on the line to the next row, which is
+    // turned by a quarter.
+    createSdImpressDoc("pptx/smartart-snake-connector-text.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<drawing::XShape> xToNextRow(findChildShapeByText(xDiagram, u"2"_ustr));
+    CPPUNIT_ASSERT(xToNextRow.is());
+    uno::Reference<beans::XPropertySet> xProperties(xToNextRow, uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(drawing::TextFitToSizeType_NONE,
+                         xProperties->getPropertyValue(u"TextFitToSize"_ustr)
+                             .get<drawing::TextFitToSizeType>());
+    comphelper::SequenceAsHashMap aGeometry(
+        xProperties->getPropertyValue(u"CustomShapeGeometry"_ustr));
+    CPPUNIT_ASSERT_EQUAL(90.0, aGeometry[u"TextPreRotateAngle"_ustr].get<double>());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(xToNextRow, uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(style::ParagraphAdjust_CENTER),
+                         xParagraph->getPropertyValue(u"ParaAdjust"_ustr).get<sal_Int16>());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

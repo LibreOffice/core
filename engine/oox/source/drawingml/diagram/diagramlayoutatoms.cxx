@@ -183,6 +183,35 @@ void setDownwardElbow(oox::drawingml::Shape& rConnector, const awt::Point& rTopL
     rConnector.setFlip(false, !bToLeft);
 }
 
+// the text of a line connector centred in a square of nSide around the middle of its shape,
+// upright where the shape is turned by a quarter, and not made smaller to fit the line
+void placeLineConnectorText(oox::drawingml::Shape& rConnector, sal_Int32 nSide, bool bTurned)
+{
+    const oox::drawingml::TextBodyPtr& pTextBody(rConnector.getTextBody());
+    if (!pTextBody || pTextBody->isEmpty())
+        return;
+    const awt::Size aBox(rConnector.getSize());
+    const auto aInset = [](sal_Int32 nLength, sal_Int32 nSideOfText) {
+        return static_cast<sal_Int32>(
+            o3tl::convert((nLength - nSideOfText) / 2.0, o3tl::Length::emu, o3tl::Length::mm100));
+    };
+    rConnector.getShapeProperties().setProperty(oox::PROP_TextLeftDistance,
+                                                aInset(aBox.Width, nSide));
+    rConnector.getShapeProperties().setProperty(oox::PROP_TextRightDistance,
+                                                aInset(aBox.Width, nSide));
+    rConnector.getShapeProperties().setProperty(oox::PROP_TextUpperDistance,
+                                                aInset(aBox.Height, nSide));
+    rConnector.getShapeProperties().setProperty(oox::PROP_TextLowerDistance,
+                                                aInset(aBox.Height, nSide));
+    pTextBody->getTextProperties().maPropertyMap.setProperty(
+        oox::PROP_TextFitToSize, drawing::TextFitToSizeType_NONE);
+    for (const auto& pParagraph : pTextBody->getParagraphs())
+        pParagraph->getProperties().setParaAdjust(style::ParagraphAdjust_CENTER);
+    const sal_Int32 nUpright(bTurned ? -90 * oox::drawingml::PER_DEGREE : 0);
+    pTextBody->getTextProperties().moTextPreRotation = nUpright;
+    rConnector.setDiagramTextPreRotation(nUpright);
+}
+
 /**
  * Determines if pShape is (or contains) a presentation of a data node of type
  * nType.
@@ -5993,7 +6022,7 @@ void settleNamedConnectors(const SmartArtDiagram& rDgm)
         // lines back from a row's right edge, starts at the nearest shape of that name, before
         // it or after it.
         // Only a line a row, a lin, holds: a ring lays out its own spokes, Radial_List's.
-        bool bInARow(false);
+        bool bInARow(false), bInASnake(false);
         {
             const rtl::Reference<svx::diagram::Point> xRowPoint(rDgm.getData()->getPointByModelID(
                 presentationParentOf(rDgm, xOwn->msModelId)));
@@ -6004,6 +6033,7 @@ void settleNamedConnectors(const SmartArtDiagram& rDgm)
                                        ? algorithmOf(rDgm, *aRowNode->second, xRowPoint)
                                        : nullptr);
             bInARow = pRowAlg && pRowAlg->getType() == XML_lin;
+            bInASnake = pRowAlg && pRowAlg->getType() == XML_snake;
         }
         if (bInARow && nRoute == XML_stra && !aTargetName.isEmpty() && rMap.count(XML_dim)
             && rMap.find(XML_dim)->second == XML_1D)
@@ -6735,12 +6765,15 @@ void settleNamedConnectors(const SmartArtDiagram& rDgm)
         // A line, dim 1D, in a row that names neither of its ends runs from the shape before it to
         // the one after it, from begPts of the one to endPts of the other: straight for connRout
         // stra, and for bend across to the middle of the way, along it and across again.
-        if (bInARow && aSourceName.isEmpty() && aTargetName.isEmpty()
+        // In a snake it is the same along a line; from the end of one line to the start of the
+        // next the second of the points begPts and endPts list, "midR bCtr", are taken, and a
+        // bend goes down, across in the middle of the gap and down again.
+        if ((bInARow || bInASnake) && aSourceName.isEmpty() && aTargetName.isEmpty()
             && (nRoute == XML_stra || nRoute == XML_bend) && rMap.count(XML_dim)
             && rMap.find(XML_dim)->second == XML_1D)
         {
-            const sal_Int32 nBeginSite(rMap.count(XML_begPts) ? rMap.find(XML_begPts)->second : 0);
-            const sal_Int32 nEndSite(rMap.count(XML_endPts) ? rMap.find(XML_endPts)->second : 0);
+            sal_Int32 nBeginSite(rMap.count(XML_begPts) ? rMap.find(XML_begPts)->second : 0);
+            sal_Int32 nEndSite(rMap.count(XML_endPts) ? rMap.find(XML_endPts)->second : 0);
             const auto [xFrom, xTo] = rowNeighboursOf(rDgm, xOwn);
             const auto aFrom = xFrom.is() ? rShapes.find(xFrom) : rShapes.end();
             const auto aTo = xTo.is() ? rShapes.find(xTo) : rShapes.end();
@@ -6750,11 +6783,38 @@ void settleNamedConnectors(const SmartArtDiagram& rDgm)
                 xTo.is() ? absolutePlaceOf(rDgm, xTo->msModelId) : std::nullopt);
             const std::optional<awt::Point> aParentAt(
                 absolutePlaceOf(rDgm, presentationParentOf(rDgm, xOwn->msModelId)));
+            const auto aSecondOf = [](const OUString& rPoints) {
+                const sal_Int32 nSpace(rPoints.indexOf(' '));
+                return nSpace < 0 ? sal_Int32(0)
+                                  : AttributeConversion::decodeToken(
+                                        o3tl::trim(rPoints.subView(nSpace + 1)));
+            };
+            const bool bToNextLine(bInASnake && aFrom != rShapes.end() && aTo != rShapes.end()
+                                   && aFromAt && aToAt
+                                   && aToAt->Y >= aFromAt->Y + aFrom->second->getSize().Height);
+            if (bToNextLine)
+            {
+                nBeginSite = aSecondOf(pAlg->getNamedParam(XML_begPts));
+                nEndSite = aSecondOf(pAlg->getNamedParam(XML_endPts));
+            }
             if (isEdgeSite(nBeginSite) && isEdgeSite(nEndSite) && aFrom != rShapes.end()
                 && aTo != rShapes.end() && aFromAt && aToAt && aParentAt)
             {
                 const awt::Point aStart(siteOn(nBeginSite, *aFromAt, aFrom->second->getSize()));
                 const awt::Point aStop(siteOn(nEndSite, *aToAt, aTo->second->getSize()));
+                if (bToNextLine && nRoute == XML_bend && nBeginSite == XML_bCtr
+                    && nEndSite == XML_tCtr && aStop.Y > aStart.Y)
+                {
+                    setDownwardElbow(*pShape,
+                                     awt::Point(std::min(aStart.X, aStop.X) - aParentAt->X,
+                                                aStart.Y - aParentAt->Y),
+                                     awt::Size(std::max<sal_Int32>(1, std::abs(aStop.X - aStart.X)),
+                                               aStop.Y - aStart.Y),
+                                     aStop.X < aStart.X, 0.5);
+                    // the middle of the way across is the middle of the shape
+                    placeLineConnectorText(*pShape, aStop.Y - aStart.Y, true);
+                    continue;
+                }
                 const awt::Size aBox(std::max<sal_Int32>(1, std::abs(aStop.X - aStart.X)),
                                      std::max<sal_Int32>(1, std::abs(aStop.Y - aStart.Y)));
                 pShape->setSize(aBox);
@@ -6770,6 +6830,8 @@ void settleNamedConnectors(const SmartArtDiagram& rDgm)
                     = std::make_shared<CustomShapeProperties>(*pShape->getCustomShapeProperties());
                 pShape->getCustomShapeProperties()->setShapePresetType(nPreset);
                 pShape->setFlip(aStop.X < aStart.X, aStop.Y < aStart.Y);
+                if (bInASnake)
+                    placeLineConnectorText(*pShape, std::max(aBox.Width, aBox.Height), false);
                 continue;
             }
         }

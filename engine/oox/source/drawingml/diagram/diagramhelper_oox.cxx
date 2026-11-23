@@ -37,6 +37,7 @@
 #include <com/sun/star/drawing/TextFitToSizeType.hpp>
 #include <svx/sdooitm.hxx>
 #include <svx/sdtfsitm.hxx>
+#include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/processfactory.hxx>
 #include <oox/drawingml/themefragmenthandler.hxx>
 #include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
@@ -1070,6 +1071,20 @@ void DiagramHelper_oox::applyTextFitToSizeToDiagramNodes(
         // set AutoGrowHeight and TextFitToSize, need to rescue
         // some stuff when doing this
         uno::Reference<drawing::XShape> xShapeProperties(pCandidate->getUnoShape());
+
+        // the text of a line connector has a box of its own around the middle of the line
+        // and is not fitted
+        if (xShapeProperties.is()
+            && xShapeProperties->getPropertySetInfo()->hasPropertyByName(
+                u"CustomShapeGeometry"_ustr))
+        {
+            const comphelper::SequenceAsHashMap aGeometry(
+                xShapeProperties->getPropertyValue(u"CustomShapeGeometry"_ustr));
+            const OUString aType(aGeometry.getUnpackedValueOrDefault(u"Type"_ustr, OUString()));
+            if (aType == u"ooxml-bentConnector3" || aType == u"ooxml-line")
+                continue;
+        }
+
         double fFontScale(0.0);
         double fSpacingScale(0.0);
 

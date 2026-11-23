@@ -144,6 +144,19 @@ public:
                         case XML_pyraLvlNode:
                             mpNode->addNamedParam(nType, rAttribs.getStringDefaulted(XML_val));
                             break;
+                        case XML_begPts:
+                        case XML_endPts:
+                        {
+                            // a list of points, "midR bCtr": the first is the value, the whole
+                            // list is kept as well
+                            const OUString aPoints(rAttribs.getStringDefaulted(XML_val).trim());
+                            const sal_Int32 nSpace(aPoints.indexOf(' '));
+                            mpNode->addParam(nType, AttributeConversion::decodeToken(
+                                                        nSpace < 0 ? aPoints
+                                                                   : aPoints.copy(0, nSpace)));
+                            mpNode->addNamedParam(nType, aPoints);
+                            break;
+                        }
                         default:
                         {
                             // The value is a token where it is one, 1D is the token numbered 0,
