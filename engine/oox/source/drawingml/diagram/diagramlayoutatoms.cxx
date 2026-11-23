@@ -5337,7 +5337,8 @@ void settleEqualNodeSizes(const SmartArtDiagram& rDgm, const ShapePtr& pRoot)
     const auto aIsDrawnNode = [](const ShapePtr& pShape) {
         return pShape->getServiceName() != "com.sun.star.drawing.GroupShape"
                && pShape->getCustomShapeProperties()->getShapePresetType() != 0
-               && pShape->getDataNodeType() == XML_node && pShape->getSize().Width > 0
+               && (pShape->getDataNodeType() == XML_node || pShape->getDataNodeType() == XML_asst)
+               && pShape->getSize().Width > 0
                && pShape->getSize().Height > 0;
     };
 
@@ -9384,6 +9385,9 @@ struct SidewaysRoot
     double fNodeTop = -1.0;
     std::vector<double> aRowTops;
     std::vector<std::pair<double, double>> aContour;
+    // whether a column of assistants stands between the node and the branch, a level of the
+    // contour of its own
+    bool bAssistantColumn = false;
 };
 }
 
@@ -9512,29 +9516,60 @@ static bool gatherSidewaysRows(const ShapePtr& pBranch, const std::vector<Constr
         aRow.fHeight = std::max({ static_cast<double>(aRow.aNode.Height), aRow.fBranchHeight,
                                   2.0 * std::max(fAbove, fBelow) });
 
-        // without assistants the rows are packed by their levels, and the node stands in the
-        // middle between the nodes of its first and its last row
+        // The rows are packed by their levels, and the node stands in the middle between the
+        // nodes of its first and its last row. Assistants without nodes of their own are a level
+        // between the node and the branch, the first above the line from the node, the next
+        // below it and so on, sibSp apart; the rows can only be packed so where they all have
+        // such a level or none.
+        aRow.bAssistantColumn = !aRow.aAssistants.empty();
+        const bool bLeafAssistants(std::all_of(
+            aRow.aAssistants.begin(), aRow.aAssistants.end(), [](const SidewaysRoot& rAssistant) {
+                return rAssistant.aRows.empty() && rAssistant.aAssistants.empty();
+            }));
         const bool bContours(
-            aRow.aAssistants.empty()
+            bLeafAssistants
             && std::all_of(aRow.aRows.begin(), aRow.aRows.end(),
-                           [](const SidewaysRoot& rSub) { return !rSub.aContour.empty(); }));
-        if (bContours && aRow.aRows.empty())
-        {
-            aRow.fNodeTop = 0.0;
-            aRow.fHeight = aRow.aNode.Height;
-            aRow.aContour.emplace_back(0.0, aRow.aNode.Height);
-        }
-        else if (bContours)
+                           [&aRow](const SidewaysRoot& rSub) {
+                               return !rSub.aContour.empty()
+                                      && rSub.bAssistantColumn
+                                             == aRow.aRows.front().bAssistantColumn;
+                           }));
+        if (bContours)
         {
             std::vector<std::pair<double, double>> aBranch;
-            std::vector<double> aTops(packSidewaysContours(aRow.aRows, aRow.fRowGap, aBranch));
-            const SidewaysRoot& rFirst(aRow.aRows.front());
-            const SidewaysRoot& rLast(aRow.aRows.back());
-            const double fNodeTop((aTops.front() + rFirst.fNodeTop + aTops.back() + rLast.fNodeTop
-                                   + rLast.aNode.Height)
-                                      / 2.0
-                                  - aRow.aNode.Height / 2.0);
+            std::vector<double> aTops;
+            double fNodeTop(0.0);
+            if (!aRow.aRows.empty())
+            {
+                aTops = packSidewaysContours(aRow.aRows, aRow.fRowGap, aBranch);
+                const SidewaysRoot& rFirst(aRow.aRows.front());
+                const SidewaysRoot& rLast(aRow.aRows.back());
+                fNodeTop = (aTops.front() + rFirst.fNodeTop + aTops.back() + rLast.fNodeTop
+                            + rLast.aNode.Height)
+                               / 2.0
+                           - aRow.aNode.Height / 2.0;
+            }
             double fMin(fNodeTop), fMax(fNodeTop + aRow.aNode.Height);
+            std::optional<std::pair<double, double>> oAssistants;
+            if (!aRow.aAssistants.empty())
+            {
+                const double fLine(fNodeTop + aRow.aNode.Height / 2.0);
+                double fAssistantsTop(fLine - aRow.fRowGap / 2.0),
+                    fAssistantsBottom(fLine + aRow.fRowGap / 2.0);
+                for (size_t nAssistant = 0; nAssistant < aRow.aAssistants.size(); ++nAssistant)
+                {
+                    const double fHigh(aRow.aAssistants[nAssistant].fHeight);
+                    if (nAssistant % 2 == 0)
+                        fAssistantsTop -= fHigh + (nAssistant > 0 ? aRow.fRowGap : 0.0);
+                    else
+                        fAssistantsBottom += fHigh + (nAssistant > 1 ? aRow.fRowGap : 0.0);
+                }
+                oAssistants.emplace(fAssistantsTop, aRow.aAssistants.size() > 1
+                                                        ? fAssistantsBottom
+                                                        : fLine - aRow.fRowGap / 2.0);
+                fMin = std::min(fMin, oAssistants->first);
+                fMax = std::max(fMax, oAssistants->second);
+            }
             for (const auto& rLevel : aBranch)
             {
                 fMin = std::min(fMin, rLevel.first);
@@ -9545,6 +9580,8 @@ static bool gatherSidewaysRows(const ShapePtr& pBranch, const std::vector<Constr
             for (double fTop : aTops)
                 aRow.aRowTops.push_back(fTop - fMin);
             aRow.aContour.emplace_back(aRow.fNodeTop, aRow.fNodeTop + aRow.aNode.Height);
+            if (oAssistants)
+                aRow.aContour.emplace_back(oAssistants->first - fMin, oAssistants->second - fMin);
             for (const auto& rLevel : aBranch)
                 aRow.aContour.emplace_back(rLevel.first - fMin, rLevel.second - fMin);
         }
@@ -9921,6 +9958,13 @@ struct UprightNode
     double fReachTo = 1.0;
     double reachWidth() const { return (fReachTo - fReachFrom) * aCell.Width; }
     double reachMiddle() const { return (fReachFrom + fReachTo) / 2.0 * aCell.Width; }
+    // the children stand in a column below the node, linDir fromT, one level each, right of
+    // the line for chAlign l and left of it for chAlign r, shifted by fColumnShift of the cell's
+    // width from its side; the line runs down at fLineAt of the cell's width
+    bool bColumn = false;
+    bool bColumnRight = true;
+    double fColumnShift = 0.0;
+    double fLineAt = 0.5;
 };
 
 // rows of two assistants each
@@ -9951,6 +9995,35 @@ bool rowsShowAssistants(const ShapePtr& pBranch)
     return false;
 }
 
+// whether the layout node of rName picks the assistants, a forEach of ptType asst in it; a layout
+// whose forEach takes every node, Hier2Level's, has its assistants among the other children
+bool layoutPicksAssistants(const std::map<OUString, const LayoutNode*>& rLayoutNodes,
+                           const OUString& rName)
+{
+    const auto aNode = rLayoutNodes.find(rName);
+    if (aNode == rLayoutNodes.end() || !aNode->second)
+        return false;
+    std::function<bool(const LayoutAtom&)> aPicks = [&](const LayoutAtom& rAtom) {
+        for (const LayoutAtomPtr& pChild : rAtom.getChildren())
+        {
+            if (dynamic_cast<const LayoutNode*>(pChild.get()))
+                continue;
+            if (const ForEachAtom* pForEach = dynamic_cast<const ForEachAtom*>(pChild.get()))
+            {
+                const IteratorAttr& rIter(pForEach->iterator());
+                if (rIter.mnPtType == XML_asst
+                    || std::find(rIter.maPtType.begin(), rIter.maPtType.end(), XML_asst)
+                           != rIter.maPtType.end())
+                    return true;
+            }
+            if (aPicks(*pChild))
+                return true;
+        }
+        return false;
+    };
+    return aPicks(*aNode->second);
+}
+
 // The nodes of a branch, each a root of its own with the cell sized from the constraints.
 bool gatherUprightNodes(const SmartArtDiagram& rDgm, const ShapePtr& pBranch,
                         const std::vector<Constraint>& rConstraints, const awt::Size& rRoom,
@@ -9971,7 +10044,8 @@ bool gatherUprightNodes(const SmartArtDiagram& rDgm, const ShapePtr& pBranch,
                 continue;
             if (!aNode.pCell)
                 aNode.pCell = pInside;
-            else if (!aNode.pAssistants && rowsShowAssistants(pInside))
+            else if (!aNode.pAssistants && rowsShowAssistants(pInside)
+                     && layoutPicksAssistants(rLayoutNodes, pInside->getInternalName()))
                 aNode.pAssistants = pInside;
             else if (!aNode.pBranch)
                 aNode.pBranch = pInside;
@@ -10062,6 +10136,36 @@ bool gatherUprightNodes(const SmartArtDiagram& rDgm, const ShapePtr& pBranch,
             // not know where it comes from, so it is only taken where the shapes reach past.
             if (aNode.fReachFrom < 0.0 || aNode.fReachTo > 1.0)
                 aNode.aCell.Width = static_cast<sal_Int32>(aNode.aCell.Width / 1.15);
+
+            // the line down to a column of children runs from the middle of the space in the
+            // cell, orgChart1's rootConnector at its left 0.2 of the text wide
+            for (const ShapePtr& pSpace : aNode.pCell->getChildren())
+            {
+                const auto aSpaceNode = rLayoutNodes.find(pSpace->getInternalName());
+                if (aSpaceNode == rLayoutNodes.end() || !aSpaceNode->second
+                    || algorithmTypeOf(*aSpaceNode->second) != XML_sp)
+                    continue;
+                double fLeft(0.0), fWide(0.0);
+                for (const Constraint& rConstraint : aOwn)
+                {
+                    if (rConstraint.mnFor != XML_ch
+                        || rConstraint.msForName != pSpace->getInternalName())
+                        continue;
+                    if (rConstraint.mnType == XML_l && rConstraint.mnRefType == XML_w)
+                        fLeft = rConstraint.mfFactor;
+                    else if (rConstraint.mnType == XML_w && rConstraint.mnRefType == XML_w)
+                    {
+                        const auto aOf = aAcross.find(rConstraint.msRefForName);
+                        fWide = rConstraint.mfFactor
+                                * (aOf != aAcross.end() && aOf->second.second
+                                       ? *aOf->second.second
+                                       : 1.0);
+                    }
+                }
+                if (fWide > 0.0)
+                    aNode.fLineAt = fLeft + fWide / 2.0;
+                break;
+            }
         }
         bool bBranchHasNodes(false);
         if (aNode.pBranch)
@@ -10086,12 +10190,37 @@ bool gatherUprightNodes(const SmartArtDiagram& rDgm, const ShapePtr& pBranch,
             const AlgAtom::ParamMap& rBranchMap(pBranchAlg->getMap());
             const auto aDir = rBranchMap.find(XML_linDir);
             const sal_Int32 nBranchDir(aDir == rBranchMap.end() ? XML_fromL : aDir->second);
-            if ((nBranchDir != XML_fromL && nBranchDir != XML_fromR)
+            const auto aAlign = rBranchMap.find(XML_chAlign);
+            const sal_Int32 nChildAlign(aAlign == rBranchMap.end() ? 0 : aAlign->second);
+            aNode.bColumn = nBranchDir == XML_fromT && !rBranchMap.count(XML_secLinDir)
+                            && (nChildAlign == XML_l || nChildAlign == XML_r);
+            if ((nBranchDir != XML_fromL && nBranchDir != XML_fromR && !aNode.bColumn)
                 || rBranchMap.count(XML_secLinDir))
                 return false;
             if (!gatherUprightNodes(rDgm, aNode.pBranch, rConstraints, rRoom, rKnown,
                                     rLayoutNodes, rPoints, aNode.aChildren))
                 return false;
+            if (aNode.bColumn)
+            {
+                // a column of nodes that have nodes of their own below them we do not place yet
+                for (const UprightNode& rChild : aNode.aChildren)
+                    if (!rChild.aChildren.empty() || !rChild.aAssistants.empty())
+                        return false;
+                aNode.bColumnRight = nChildAlign == XML_l;
+                // the shift is the row's alignOff, stated for the way its children hang
+                const auto aRowNode = rLayoutNodes.find(pRow->getInternalName());
+                const auto aRowPoint = rPoints.find(pRow.get());
+                if (aRowNode != rLayoutNodes.end() && aRowNode->second
+                    && aRowPoint != rPoints.end())
+                {
+                    std::vector<Constraint> aRowOwn;
+                    gatherDecidedConstraints(rDgm, *aRowNode->second, aRowPoint->second,
+                                             aRowOwn);
+                    for (const Constraint& rConstraint : aRowOwn)
+                        if (rConstraint.mnType == XML_alignOff && rConstraint.msForName.isEmpty())
+                            aNode.fColumnShift = rConstraint.mfValue;
+                }
+            }
         }
         // an assistant with nodes of its own below it we do not know how to place
         if (aNode.pAssistants)
@@ -10162,6 +10291,26 @@ void shapeUpright(UprightNode& rNode, double fGap)
     }
     if (rNode.aChildren.empty())
         return;
+    // a column: one level for each child, its cell shifted from the node's side
+    if (rNode.bColumn)
+    {
+        rNode.aOffsets.clear();
+        const double fCellLeft(-rNode.reachMiddle());
+        const double fShift(rNode.fColumnShift * rNode.aCell.Width);
+        for (const UprightNode& rChild : rNode.aChildren)
+        {
+            const double fChildLeft(rNode.bColumnRight
+                                        ? fCellLeft + fShift
+                                        : fCellLeft + rNode.aCell.Width - fShift
+                                              - rChild.aCell.Width);
+            rNode.aOffsets.push_back(fChildLeft + rChild.reachMiddle());
+            rNode.aContour.emplace_back(fChildLeft + rChild.reachMiddle()
+                                            - rChild.reachWidth() / 2.0,
+                                        fChildLeft + rChild.reachMiddle()
+                                            + rChild.reachWidth() / 2.0);
+        }
+        return;
+    }
     std::vector<std::pair<double, double>> aBelow;
     packUpright(rNode.aChildren, fGap, rNode.aOffsets, aBelow);
     const double fMiddle((rNode.aOffsets.front() + rNode.aOffsets.back()) / 2.0);
@@ -10176,7 +10325,8 @@ size_t uprightDepth(const UprightNode& rNode)
 {
     size_t nBelow(0);
     for (const UprightNode& rChild : rNode.aChildren)
-        nBelow = std::max(nBelow, uprightDepth(rChild));
+        nBelow = rNode.bColumn ? nBelow + uprightDepth(rChild)
+                               : std::max(nBelow, uprightDepth(rChild));
     return nBelow + uprightAssistantRows(rNode) + 1;
 }
 
@@ -10302,6 +10452,57 @@ void placeUpright(SmartArtDiagram& rDgm, const UprightNode& rNode, double fMiddl
     rNode.pBranch->setSize(aBranch);
     rNode.pBranch->setChildSize(aBranch);
     rDgm.getLaidOutSideways().insert(rNode.pBranch.get());
+
+    // a column: each child a level further down, and the connector of each down the line from
+    // the bottom of the shape that shows the node and across to the middle of the child's side
+    if (rNode.bColumn)
+    {
+        const double fStep(fLevelHeight + fLevelGap);
+        std::vector<awt::Point> aEnds;
+        for (size_t nChild = 0; nChild < rNode.aChildren.size(); ++nChild)
+        {
+            const UprightNode& rChild(rNode.aChildren[nChild]);
+            const double fChildMiddle(fMiddle + rNode.aOffsets[nChild] - fLeft);
+            const double fChildTop(nChild * fStep);
+            placeUpright(rDgm, rChild, fChildMiddle, fChildTop, fScale, fLevelGap, fLevelHeight);
+            const double fChildCellLeft(fChildMiddle - rChild.reachMiddle());
+            aEnds.emplace_back(
+                static_cast<sal_Int32>(
+                    (rNode.bColumnRight ? fChildCellLeft : fChildCellLeft + rChild.aCell.Width)
+                    * fScale),
+                static_cast<sal_Int32>(
+                    (fChildTop + rChild.fElbowFrom * rChild.aCell.Height / 2.0) * fScale));
+        }
+        const sal_Int32 nFromX(static_cast<sal_Int32>(
+            (fMiddle - fLeft - rNode.reachMiddle() + rNode.fLineAt * rNode.aCell.Width)
+            * fScale));
+        const sal_Int32 nFromY(-static_cast<sal_Int32>(
+            (fLevelGap + nAssistantRows * fStep + (1.0 - rNode.fElbowFrom) * rNode.aCell.Height)
+            * fScale));
+        size_t nEnd(0);
+        for (const ShapePtr& pChild : rNode.pBranch->getChildren())
+        {
+            if (pChild->getSubType() != XML_conn)
+                continue;
+            if (nEnd >= aEnds.size())
+                break;
+            const awt::Point aEnd(aEnds[nEnd++]);
+            const awt::Size aElbow(std::max<sal_Int32>(1, std::abs(aEnd.X - nFromX)),
+                                   std::max<sal_Int32>(1, aEnd.Y - nFromY));
+            pChild->setPosition(awt::Point(std::min(nFromX, aEnd.X), nFromY));
+            pChild->setSize(aElbow);
+            pChild->setChildSize(aElbow);
+            // as an assistant's: the bent connector mirrored upside down runs along the bottom
+            // and up the line, mirrored sideways as well for a child right of the line
+            pChild->setSubType(XML_bentConnector2);
+            pChild->getCustomShapeProperties()
+                = std::make_shared<CustomShapeProperties>(*pChild->getCustomShapeProperties());
+            pChild->getCustomShapeProperties()->setShapePresetType(XML_bentConnector2);
+            pChild->setFlip(aEnd.X > nFromX, true);
+            rDgm.getLaidOutSideways().insert(pChild.get());
+        }
+        return;
+    }
 
     // the children against the branch, whose left is fLeft and whose top is the next level
     std::vector<sal_Int32> aChildMiddles;
@@ -13298,6 +13499,8 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
             // column of a node, its gap and its children's row scales by 0.48.
             // rbGrown is set where a row below grows, rbFromBelow where the need came from the
             // children at all.
+            // whether a need came from a node's height handed down to every node, see below
+            bool bNeedOfNodeHeight(false);
             std::function<std::optional<double>(const ShapePtr&, const LinearChildExtents&, bool&,
                                                 bool&)>
                 aNeed = [&](const ShapePtr& pOne, const LinearChildExtents& rOfRow, bool& rbGrown,
@@ -13328,22 +13531,37 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                                     nIncX ? rShape->getSize().Height : rShape->getSize().Width);
                         const bool bGrows(bBelowAlong == bool(nIncX)
                                           && ownRuleGrows(*pNode, nAxisType));
-                        if (bBelowAlong == bool(nIncX) && (bGrows || !rOfRow.get(*pOne)))
+                        // a column whose wish is a node's height handed down to every node,
+                        // "h refType=userH", needs at least what its children add up to: Table
+                        // Hierarchy's columns all wish one node's height, and one with a node, a
+                        // gap and a row of children below needs three of them
+                        const std::optional<double> oOwnWish(rOfRow.get(*pOne));
+                        bool bWishOfNode(false);
+                        for (const Constraint& rOwn : aOwn)
+                            if (rOwn.mnFor == XML_self && rOwn.mnType == nAxisType
+                                && isUserVariable(rOwn.mnRefType))
+                                bWishOfNode = true;
+                        if (bBelowAlong == bool(nIncX))
                         {
                             std::optional<double> oSum;
+                            bool bBelowGrown(false), bBelowFrom(false);
                             for (const ShapePtr& pInside : pOne->getChildren())
                             {
                                 const std::optional<double> oInside(
-                                    aNeed(pInside, aBelow, rbGrown, rbFromBelow));
+                                    aNeed(pInside, aBelow, bBelowGrown, bBelowFrom));
                                 if (oInside)
                                     oSum = oSum.value_or(0.0) + *oInside;
                             }
-                            if (bGrows)
-                                rbGrown = true;
-                            if (oSum)
+                            if (bGrows || !oOwnWish
+                                || (bWishOfNode && oSum && *oSum > *oOwnWish + 1e-9))
                             {
-                                rbFromBelow = true;
-                                return oSum;
+                                rbGrown = rbGrown || bBelowGrown || bGrows || oOwnWish.has_value();
+                                rbFromBelow = rbFromBelow || bBelowFrom;
+                                if (oSum)
+                                {
+                                    rbFromBelow = true;
+                                    return oSum;
+                                }
                             }
                         }
                         if (bBelowAlong != bool(nIncX))
@@ -13380,6 +13598,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                         const std::optional<double> oOf(rOfRow.stated(rName.msRefForName));
                         if (!oOf)
                             continue;
+                        bNeedOfNodeHeight = true;
                         return *oOf * rName.mfFactor * rOwn.mfFactor;
                     }
                 }
@@ -13387,14 +13606,26 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
             };
             if (nIncX || nIncY)
             {
+                // A child without a wish of its own takes its need as one where every child of
+                // the row has a need or a wish and the needs come from a node's height handed
+                // down to every node, "userH": a node's text in a column that is as high as a
+                // node wishes to be, beside its row of children.
+                bNeedOfNodeHeight = false;
+                std::vector<std::tuple<const Shape*, std::optional<double>, bool>> aNeeds;
+                bool bAllKnown(true);
                 for (const ShapePtr& pChild : rShape->getChildren())
                 {
                     bool bGrown(false);
                     bool bFromBelow(false);
                     const std::optional<double> oNeed(aNeed(pChild, aExtents, bGrown, bFromBelow));
-                    if (bGrown && oNeed && *oNeed > 0.0)
-                        aExtents.setForShape(*pChild, *oNeed);
+                    aNeeds.emplace_back(pChild.get(), oNeed, bGrown);
+                    if (!oNeed && !aExtents.get(*pChild))
+                        bAllKnown = false;
                 }
+                for (const auto& [pChild, oNeed, bGrown] : aNeeds)
+                    if (oNeed && *oNeed > 0.0
+                        && (bGrown || (bAllKnown && bNeedOfNodeHeight && !aExtents.get(*pChild))))
+                        aExtents.setForShape(*pChild, *oNeed);
             }
 
             // A text node whose box may grow along the column, "rule type=h val=INF" on a tx

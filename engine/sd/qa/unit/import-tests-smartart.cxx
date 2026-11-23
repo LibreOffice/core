@@ -2246,7 +2246,7 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testRelayoutDrawsABentConnectorToEach
     const uno::Reference<drawing::XShape> xLaidOut(reLayoutDiagram());
 
     std::vector<uno::Reference<drawing::XShape>> aElbowShapes;
-    collectShapesWithGeometry(xLaidOut, u"ooxml-bentConnector3"_ustr, aElbowShapes);
+    collectShapesWithGeometry(xLaidOut, u"ooxml-bentConnector2"_ustr, aElbowShapes);
     CPPUNIT_ASSERT_EQUAL(size_t(4), aElbowShapes.size());
 
     std::vector<ShapeBox> aElbows;
@@ -2405,7 +2405,7 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testAddedChildGetsTheSameConnectorLin
     // no colour ends up with.
     uno::Reference<drawing::XShape> xLaidOut(getShapeFromPage(0, 0), uno::UNO_QUERY);
     std::vector<uno::Reference<drawing::XShape>> aElbows;
-    collectShapesWithGeometry(xLaidOut, u"ooxml-bentConnector3"_ustr, aElbows);
+    collectShapesWithGeometry(xLaidOut, u"ooxml-bentConnector2"_ustr, aElbows);
     CPPUNIT_ASSERT_EQUAL(size_t(5), aElbows.size());
 
     for (const uno::Reference<drawing::XShape>& rElbow : aElbows)
@@ -4297,6 +4297,110 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSnakeLineConnectorTextStandsInIts
         xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT_EQUAL(sal_Int16(style::ParagraphAdjust_CENTER),
                          xParagraph->getPropertyValue(u"ParaAdjust"_ustr).get<sal_Int16>());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testOrgChartColumnBranchHangsRightOfItsLine)
+{
+    // An Organization Chart with five roots side by side, where the nodes of the third level
+    // stand in a column below their parent, linDir fromT and chAlign l: every box is of one size,
+    // the column stands alignOff 0.25 of a box right of the parent's left, a level apart, and
+    // each of its nodes has its connector.
+    createSdImpressDoc("pptx/smartart-org-chart-column-branch.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    const auto aBox = [&](const OUString& rText) {
+        uno::Reference<drawing::XShape> xShape(findChildShapeByText(xDiagram, rText));
+        CPPUNIT_ASSERT(xShape.is());
+        return SdrObject::getSdrObjectFromXShape(xShape)->GetSnapRect();
+    };
+    const tools::Rectangle aThirteen(aBox(u"Thirteen"_ustr));
+    const tools::Rectangle aFirst(aBox(u"Level 3a"_ustr));
+    const tools::Rectangle aSecond(aBox(u"Level 3b"_ustr));
+    for (const OUString& rText : { u"One"_ustr, u"Zero"_ustr, u"Level 3c"_ustr, u"Forty-two"_ustr })
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aThirteen.GetWidth()),
+                                     double(aBox(rText).GetWidth()), 2.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aThirteen.Left() + aThirteen.GetWidth() / 4.0,
+                                 double(aFirst.Left()), 2.0);
+    CPPUNIT_ASSERT_EQUAL(aFirst.Left(), aSecond.Left());
+    CPPUNIT_ASSERT_GREATER(aFirst.Bottom(), aSecond.Top());
+
+    std::vector<uno::Reference<drawing::XShape>> aConnectors;
+    collectShapesWithGeometry(xDiagram, u"ooxml-bentConnector2"_ustr, aConnectors);
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aConnectors.size());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSidewaysAssistantsPackByLevels)
+{
+    // A Horizontal Organization Chart whose nodes have assistants: each assistant stands in the
+    // level after its node, half a step above it, and the rows are packed by their levels, so
+    // two rows that each have an assistant stand one step apart, as the roots do.
+    createSdImpressDoc("pptx/smartart-sideways-assistant-levels.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    const auto aTop = [&](const OUString& rText) {
+        uno::Reference<drawing::XShape> xShape(findChildShapeByText(xDiagram, rText));
+        CPPUNIT_ASSERT(xShape.is());
+        return double(SdrObject::getSdrObjectFromXShape(xShape)->GetSnapRect().Top());
+    };
+    const double fStep(aTop(u"Two"_ustr) - aTop(u"One"_ustr));
+    CPPUNIT_ASSERT_GREATER(0.0, fStep);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fStep, aTop(u"Eleven"_ustr) - aTop(u"Thirteen"_ustr), 3.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fStep / 2.0, aTop(u"Thirteen"_ustr) - aTop(u"Assistant 1"_ustr),
+                                 3.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fStep / 2.0, aTop(u"One"_ustr) - aTop(u"Assistant 2"_ustr), 3.0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTableHierarchyNodesAreEquallyHigh)
+{
+    // A Table Hierarchy states every node equally high, "h for des ptType=node op=equ", and every
+    // node and column as high as a node, "h refType=userH". A column of a node with a row of
+    // children below needs two nodes and a gap, its sibling without children one node, and the
+    // three levels fill the height, assistants included.
+    createSdImpressDoc("pptx/smartart-table-hierarchy-equal-nodes.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    const auto aBox = [&](const OUString& rText) {
+        uno::Reference<drawing::XShape> xShape(findChildShapeByText(xDiagram, rText));
+        CPPUNIT_ASSERT(xShape.is());
+        return SdrObject::getSdrObjectFromXShape(xShape)->GetSnapRect();
+    };
+    const tools::Rectangle aOne(aBox(u"One"_ustr));
+    const tools::Rectangle aThirteen(aBox(u"Thirteen"_ustr));
+    const tools::Rectangle aBelow(aBox(u"Assistant 1"_ustr));
+    for (const OUString& rText : { u"Assistant 2"_ustr, u"Thirteen"_ustr, u"Assistant 1"_ustr,
+                                   u"Two"_ustr })
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aOne.GetHeight()), double(aBox(rText).GetHeight()),
+                                     3.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aThirteen.Top() - aOne.Bottom()),
+                                 double(aBelow.Top() - aThirteen.Bottom()), 3.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(xDiagram->getSize().Height),
+                                 double(aBelow.Bottom() - aOne.Top()), 10.0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testOrgChartAssistantIsAChildWhereLayoutPicksNone)
+{
+    // A hierarchy whose layout takes every node into the row of children, forEach ptType=node,
+    // and picks no assistants of its own: an assistant stands in that row like any child, and
+    // every box is of one size.
+    createSdImpressDoc("pptx/smartart-org-chart-assistant-as-child.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    const auto aBox = [&](const OUString& rText) {
+        uno::Reference<drawing::XShape> xShape(findChildShapeByText(xDiagram, rText));
+        CPPUNIT_ASSERT(xShape.is());
+        return SdrObject::getSdrObjectFromXShape(xShape)->GetSnapRect();
+    };
+    const tools::Rectangle aOne(aBox(u"One"_ustr));
+    const tools::Rectangle aAssistant(aBox(u"Assistant 2"_ustr));
+    for (const OUString& rText :
+         { u"Thirteen\nAssistant 1"_ustr, u"Eleven\nAssistant 3"_ustr, u"Two"_ustr })
+    {
+        const tools::Rectangle aOther(aBox(rText));
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aOne.GetWidth()), double(aOther.GetWidth()), 3.0);
+        if (rText != u"Two")
+            CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aAssistant.Top()), double(aOther.Top()), 3.0);
+    }
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aOne.GetWidth()), double(aAssistant.GetWidth()), 3.0);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
