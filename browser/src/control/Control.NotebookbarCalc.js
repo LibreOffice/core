@@ -2311,40 +2311,48 @@ window.L.Control.NotebookbarCalc = window.L.Control.NotebookbarWriter.extend({
 			},
 			{ type: 'separator', id: 'formula-section-break', orientation: 'vertical' },
 			{
-				'type': 'container',
-				'children': [
+				'type': 'overflowgroup',
+				'id': 'formula-define-names',
+				'name':_('Define Names'),
+				'accessibility': { focusBack: true,	combination: 'AN', de: null },
+				'children' : [
 					{
-						'type': 'toolbox',
+						'type': 'container',
 						'children': [
 							{
-								'id': 'formula-add-name',
-								'type': 'toolitem',
-								'text': _UNO('.uno:AddName', 'spreadsheet'),
-								'command': '.uno:AddName',
-								'accessibility': { focusBack: true,	combination: 'AN', de: null }
+								'type': 'toolbox',
+								'children': [
+									{
+										'id': 'formula-add-name',
+										'type': 'toolitem',
+										'text': _UNO('.uno:AddName', 'spreadsheet'),
+										'command': '.uno:AddName',
+										'accessibility': { focusBack: true,	combination: 'AN', de: null }
+									}
+								]
+							},
+							{
+								'type': 'toolbox',
+								'children': [
+									{
+										'id': 'data-define-name',
+										'type': 'toolitem',
+										'text': _UNO('.uno:DefineName', 'spreadsheet'),
+										'command': '.uno:DefineName',
+										'accessibility': { focusBack: true,	combination: 'ZN', de: null }
+									}
+								]
 							}
-						]
+						],
+						'vertical': 'true'
 					},
-					{
-						'type': 'toolbox',
-						'children': [
-							{
-								'id': 'data-define-name',
-								'type': 'toolitem',
-								'text': _UNO('.uno:DefineName', 'spreadsheet'),
-								'command': '.uno:DefineName',
-								'accessibility': { focusBack: true,	combination: 'ZN', de: null }
-							}
-						]
-					}
-				],
-				'vertical': 'true'
+				]
 			},
 			{ type: 'separator', id: 'formula-nameoperations-break', orientation: 'vertical' },
 			{
 				'type': 'overflowgroup',
 				'id': 'formula-range',
-				'name':_('Range'),
+				'name':_('Define Range'),
 				'accessibility': { focusBack: true,	combination: 'DR', de: null },
 				'children' : [
 					{
