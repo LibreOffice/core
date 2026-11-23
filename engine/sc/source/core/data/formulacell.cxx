@@ -35,6 +35,7 @@
 #include <cellvalue.hxx>
 #include <interpre.hxx>
 #include <macromgr.hxx>
+#include <MatrixFormulas.hxx>
 #include <refupdat.hxx>
 #include <recursionhelper.hxx>
 #include <docoptio.hxx>
@@ -2179,10 +2180,10 @@ bool ScFormulaCell::Interpret(SCROW nStartOffset, SCROW nEndOffset)
     // A lazy Interpret() may have queued a dynamic-array resize. The
     // TrackFormulas and CalcFormulaTree hooks don't fire on this path,
     // so drain the queue once the outermost interpret has unwound.
-    if (rDocument.HasPendingMatrixResizes()
+    if (rDocument.GetMatrixFormulas().hasPendingMatrixResizes()
         && !rDocument.IsInInterpreter() && !rDocument.IsInDtorClear())
     {
-        rDocument.ProcessPendingMatrixResizes();
+        rDocument.GetMatrixFormulas().processPendingMatrixResizes();
     }
 
     return bGroupInterpreted;
@@ -2602,7 +2603,7 @@ void ScFormulaCell::InterpretTail( ScInterpreterContext& rContext, ScInterpretTa
                 // intentional.
                 const bool bShouldCheckSpill
                     = mbDynamicArrayMaster
-                      || rDocument.IsFormulaSpilled(aPos);
+                      || rDocument.GetMatrixFormulas().isFormulaSpilled(aPos);
                 if (bShouldCheckSpill && nDeclCols > 0 && nDeclRows > 0
                     && (o3tl::make_unsigned(nDeclCols) < nResCols
                         || o3tl::make_unsigned(nDeclRows) < nResRows))
@@ -2615,7 +2616,7 @@ void ScFormulaCell::InterpretTail( ScInterpreterContext& rContext, ScInterpretTa
                     }
                     else
                     {
-                        bSpillBlocked = rDocument.IsMatrixSpillBlocked(
+                        bSpillBlocked = rDocument.GetMatrixFormulas().isMatrixSpillBlocked(
                             ScRange(aPos.Col(), aPos.Row(), aPos.Tab(),
                                     nSpillEndCol, nSpillEndRow, aPos.Tab()),
                             nDeclCols, nDeclRows);
@@ -2631,9 +2632,9 @@ void ScFormulaCell::InterpretTail( ScInterpreterContext& rContext, ScInterpretTa
                 }
                 // Track spill state so cell-change operations can re-evaluate.
                 if (bSpillBlocked)
-                    rDocument.MarkFormulaSpilled(aPos);
+                    rDocument.GetMatrixFormulas().markFormulaSpilled(aPos);
                 else
-                    rDocument.UnmarkFormulaSpilled(aPos);
+                    rDocument.GetMatrixFormulas().unmarkFormulaSpilled(aPos);
 
                 // Collapse to 1x1 on spill so previously materialised reference
                 // cells are cleared, leaving only the origin to show #SPILL!.
@@ -2642,7 +2643,7 @@ void ScFormulaCell::InterpretTail( ScInterpreterContext& rContext, ScInterpretTa
                 if (bSpillBlocked && (nDeclCols > 1 || nDeclRows > 1)
                     && !rDocument.IsThreadedGroupCalcInProgress())
                 {
-                    rDocument.MarkPendingMatrixResize(aPos);
+                    rDocument.GetMatrixFormulas().markPendingMatrixResize(aPos);
                 }
 
                 if (!bSpillBlocked && nDeclCols > 0 && nDeclRows > 0
@@ -2653,16 +2654,17 @@ void ScFormulaCell::InterpretTail( ScInterpreterContext& rContext, ScInterpretTa
                         || o3tl::make_unsigned(nDeclRows) > nResRows)
                     {
                         // Contract inline: removing cells can't recurse into
-                        // Interpret. ResizeMatrixFormula itself defers while a
+                        // Interpret. resizeMatrixFormula itself defers while a
                         // cell-store iteration is live, so the call stays safe.
-                        rDocument.ResizeMatrixFormula(aPos, SCCOL(nResCols), SCROW(nResRows));
+                        rDocument.GetMatrixFormulas().resizeMatrixFormula(aPos, SCCOL(nResCols),
+                                                                          SCROW(nResRows));
                     }
                     else if (o3tl::make_unsigned(nDeclCols) < nResCols
                              || o3tl::make_unsigned(nDeclRows) < nResRows)
                     {
                         // Expand is deferred: freshly created reference cells
                         // would otherwise recurse through Interpret.
-                        rDocument.MarkPendingMatrixResize(aPos);
+                        rDocument.GetMatrixFormulas().markPendingMatrixResize(aPos);
                     }
                 }
             }
@@ -3112,7 +3114,7 @@ void ScFormulaCell::MarkAsSpilled()
 {
     SetMatColsRows(1, 1);
     SetResultError(FormulaError::Spill);
-    rDocument.MarkFormulaSpilled(aPos);
+    rDocument.GetMatrixFormulas().markFormulaSpilled(aPos);
 }
 
 void ScFormulaCell::AddRecalcMode( ScRecalcMode nBits )

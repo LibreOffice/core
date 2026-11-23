@@ -64,7 +64,7 @@
 #include <viewdata.hxx>
 #include <output.hxx>
 #include <document.hxx>
-#include <MatrixResizeGuard.hxx>
+#include <MatrixFormulas.hxx>
 #include <CellGeometry.hxx>
 #include <CellPrimitiveBuilder.hxx>
 #include <dociter.hxx>
@@ -591,7 +591,7 @@ void ScGridWindow::Draw( SCCOL nX1, SCROW nY1, SCCOL nX2, SCROW nY2, ScUpdateMod
     // the cells, and hold back any later matrix resize until the drawing is
     // done.  A resize deletes and creates cells.
     rDoc.InterpretCellsIfNeeded(ScRange(nX1, nY1, nTab, nX2, nY2, nTab));
-    const sc::MatrixResizeGuard aMatrixResizeGuard(rDoc);
+    const auto aMatrixResizeGuard = rDoc.GetMatrixFormulas().makeResizeGuard();
 
     // data block
 
@@ -1734,7 +1734,7 @@ void ScGridWindow::PaintTile( VirtualDevice& rDevice,
     const ScRange aTileRange(nTopLeftTileCol, nTopLeftTileRow, nTab, nBottomRightTileCol,
                              nBottomRightTileRow, nTab);
     rDoc.InterpretCellsIfNeeded(aTileRange);
-    const sc::MatrixResizeGuard aMatrixResizeGuard(rDoc);
+    const auto aMatrixResizeGuard = rDoc.GetMatrixFormulas().makeResizeGuard();
 
     ScTableInfo aTabInfo(nTopLeftTileRow, nBottomRightTileRow, false);
     rDoc.FillInfo(aTabInfo, nTopLeftTileCol, nTopLeftTileRow,

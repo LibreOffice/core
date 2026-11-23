@@ -125,6 +125,7 @@
 #include <cliputil.hxx>
 #include <queryentry.hxx>
 #include <markdata.hxx>
+#include <MatrixFormulas.hxx>
 #include <externalrefmgr.hxx>
 #include <spellcheckcontext.hxx>
 #include <uiobject.hxx>
@@ -7825,7 +7826,8 @@ void ScGridWindow::NotifyDynamicArrayBorder()
 
     ScRange aCellRange;
     bool bBlocked = false;
-    if (mrViewData.GetDocument().FindDynamicArrayRangeAt(aCursor, aCellRange, bBlocked))
+    const sc::MatrixFormulas& rMatrixFormulas = mrViewData.GetDocument().GetMatrixFormulas();
+    if (rMatrixFormulas.findDynamicArrayRangeAt(aCursor, aCellRange, bBlocked))
         aOptions.aCellRanges.push_back(aCellRange);
     aOptions.bDashed = bBlocked;
 

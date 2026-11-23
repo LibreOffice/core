@@ -41,6 +41,7 @@
 #include <patattr.hxx>
 #include <target.hxx>
 #include <document.hxx>
+#include <MatrixFormulas.hxx>
 #include <docpool.hxx>
 #include <docsh.hxx>
 #include <tabvwsh.hxx>
@@ -141,7 +142,7 @@ void ScUndoDeleteContents::DoChange( const bool bUndo )
         // Restore the document-level matrix tracking. Re-add any multi-cell 
         // matrix masters captured before the delete.
         for (const ScAddress& rPosition : maRestoreExpandedMatrices)
-            rDoc.MarkExpandedDynamicArray(rPosition);
+            rDoc.GetMatrixFormulas().markExpandedDynamicArray(rPosition);
 
         DoSdrUndoAction( pDrawUndo.get(), &rDoc );
 

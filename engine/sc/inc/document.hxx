@@ -115,6 +115,7 @@ class ColumnSet;
 class UpdatedRangeNames;
 class ColumnIterator;
 class ExternalDataMapper;
+class MatrixFormulas;
 class Sparkline;
 class SparklineGroup;
 class SparklineList;
@@ -621,24 +622,8 @@ private:
 
     std::set<ScFormulaCell*> maSubTotalCells;
 
-    // Addresses of array formula origins currently in #SPILL! state.
-    // Used to efficiently re-check those formulas after cell content changes.
-    std::unordered_set<ScAddress> maSpilledFormulaCells;
-
-    // Origins of dynamic array formulas that have auto expanded past 1x1.
-    // A blocker placed inside one of these matrix ranges via undo/redo or
-    // any other path that bypasses ResolveSpilledOutputs must re-collapse
-    // the matrix. The additional fix-up pass walks this set looking for
-    // foreign data sitting in the declared range.
-    std::unordered_set<ScAddress> maExpandedDynamicArrays;
-
-    // Origins of matrix formulas queued for a deferred resize (expand,
-    // contract, or collapse-on-#SPILL!).
-    std::unordered_set<ScAddress> maPendingMatrixResizes;
-
-    // Non-zero while a caller is iterating the cell store in a way that
-    // cannot tolerate insertions/removals; guards ProcessPendingMatrixResizes.
-    int mnMatrixResizeGuard = 0;
+    // Enters, resizes and tracks the array formulas.
+    std::unique_ptr<sc::MatrixFormulas> mpMatrixFormulas;
 
     bool mbEmbedFonts : 1;
     bool mbEmbedUsedFontsOnly : 1;
@@ -980,57 +965,8 @@ public:
     SC_DLLPUBLIC const ScRangeData* GetRangeAtBlock( const ScRange& rBlock, OUString& rName,
                                                      bool* pSheetLocal = nullptr ) const;
 
-    // Spilled array formula tracking.
-    void MarkFormulaSpilled(const ScAddress& rPos) { maSpilledFormulaCells.insert(rPos); }
-    void UnmarkFormulaSpilled(const ScAddress& rPos) { maSpilledFormulaCells.erase(rPos); }
-    bool IsFormulaSpilled(const ScAddress& rPos) const
-    {
-        return maSpilledFormulaCells.contains(rPos);
-    }
-    const std::unordered_set<ScAddress>& GetSpilledFormulaCells() const { return maSpilledFormulaCells; }
-
-    // Expanded dynamic array tracking.
-    void MarkExpandedDynamicArray(const ScAddress& rPosition)
-    {
-        maExpandedDynamicArrays.insert(rPosition);
-    }
-    void UnmarkExpandedDynamicArray(const ScAddress& rPosition)
-    {
-        maExpandedDynamicArrays.erase(rPosition);
-    }
-    const std::unordered_set<ScAddress>& GetExpandedDynamicArrays() const
-    {
-        return maExpandedDynamicArrays;
-    }
-    /// Collect every tracked expanded matrix master position that falls
-    /// inside rRange on any selected tab.
-    SC_DLLPUBLIC std::vector<ScAddress> CollectExpandedDynamicArraysInRange(
-        const ScMarkData& rMark, const ScRange& rRange) const;
-
-    /// Returns true if any non-origin cell in rRange holds data that isn't
-    /// one of its reference cells.
-    SC_DLLPUBLIC bool HasMatrixBlocker(const ScRange& rRange) const;
-
-    /// The output range of the dynamic array master at rOrigin. For a #SPILL! master this is
-    /// the wanted range and rBlocked is set. False if there is no multi-cell master there.
-    SC_DLLPUBLIC bool GetDynamicArrayOutputRange(const ScAddress& rOrigin, ScRange& rRange,
-                                                 bool& rBlocked) const;
-
-    /// Like GetDynamicArrayOutputRange, for the array that contains rCell. A #SPILL! master
-    /// matches only at its origin cell.
-    SC_DLLPUBLIC bool FindDynamicArrayRangeAt(const ScAddress& rCell, ScRange& rRange,
-                                              bool& rBlocked) const;
-
-    // Pending matrix resize tracking (expand, contract, or collapse-on-spill).
-    void MarkPendingMatrixResize(const ScAddress& rPos) { maPendingMatrixResizes.insert(rPos); }
-    bool HasPendingMatrixResizes() const { return !maPendingMatrixResizes.empty(); }
-    void ProcessPendingMatrixResizes();
-
-    // Guards ProcessPendingMatrixResizes from mutating the cell store during
-    // an active iteration. Use sc::MatrixResizeGuard at the iteration scope.
-    void PushMatrixResizeGuard() { ++mnMatrixResizeGuard; }
-    void PopMatrixResizeGuard() { --mnMatrixResizeGuard; }
-    bool IsMatrixResizeGuarded() const { return mnMatrixResizeGuard > 0; }
+    sc::MatrixFormulas& GetMatrixFormulas() { return *mpMatrixFormulas; }
+    const sc::MatrixFormulas& GetMatrixFormulas() const { return *mpMatrixFormulas; }
 
     SC_DLLPUBLIC bool                  HasPivotTable() const;
     SC_DLLPUBLIC ScDPCollection*       GetDPCollection();
@@ -1406,17 +1342,6 @@ public:
                                         const ScTokenArray* p = nullptr,
                                         const formula::FormulaGrammar::Grammar = formula::FormulaGrammar::GRAM_DEFAULT,
                                         bool bDynamicArrayMaster = false);
-    /** Returns true if any cell inside input range (rRange) other than the cells
-        already covered by the declared nDeclCols x nDeclRows sub-range holds any
-        data. */
-    SC_DLLPUBLIC bool IsMatrixSpillBlocked(const ScRange& rRange,
-                                           SCCOL nDeclCols = 1,
-                                           SCROW nDeclRows = 1) const;
-    /** Resize an existing matrix formula at input position to the given dimensions.
-        Updates the matrix cell token, creates reference cells in newly covered
-        positions, and clears cells that fall outside the new range. */
-    SC_DLLPUBLIC void ResizeMatrixFormula(const ScAddress& rOrigin, SCCOL nNewCols,
-                                          SCROW nNewRows);
     SC_DLLPUBLIC void InsertTableOp(const ScTabOpParam& rParam,   // multi-operation
                                     SCCOL nCol1, SCROW nRow1,
                                     SCCOL nCol2, SCROW nRow2, const ScMarkData& rMark);

@@ -12,6 +12,7 @@
 #include <table.hxx>
 #include <column.hxx>
 #include <formulacell.hxx>
+#include <MatrixFormulas.hxx>
 #include <docoptio.hxx>
 #include <mtvelements.hxx>
 #include <tokenarray.hxx>
@@ -504,7 +505,7 @@ void ScDocumentImport::setMatrixCells(
     // Register the expanded matrix master so spill resolution finds it
     // again if a blocker is later placed inside its declared range.
     if (rRange.aEnd.Col() > rRange.aStart.Col() || rRange.aEnd.Row() > rRange.aStart.Row())
-        mpImpl->mrDoc.MarkExpandedDynamicArray(rBasePos);
+        mpImpl->mrDoc.GetMatrixFormulas().markExpandedDynamicArray(rBasePos);
 }
 
 void ScDocumentImport::setTableOpCells(const ScRange& rRange, const ScTabOpParam& rParam)

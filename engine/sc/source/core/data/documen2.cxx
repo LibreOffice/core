@@ -59,6 +59,7 @@
 #include <addinlis.hxx>
 #include <chartlis.hxx>
 #include <markdata.hxx>
+#include <MatrixFormulas.hxx>
 #include <validat.hxx>
 #include <detdata.hxx>
 #include <defaultsoptions.hxx>
@@ -227,6 +228,7 @@ ScDocument::ScDocument( ScDocumentMode eMode, ScDocShell* pDocShell ) :
         mbStreamValidLocked( false ),
         mbUserInteractionEnabled(true),
         mnNamedRangesLockCount(0),
+        mpMatrixFormulas(std::make_unique<sc::MatrixFormulas>(*this)),
         mbEmbedFonts(false),
         mbEmbedUsedFontsOnly(false),
         mbEmbedFontScriptLatin(true),

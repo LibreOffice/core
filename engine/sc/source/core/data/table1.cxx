@@ -33,7 +33,7 @@
 #include <editeng/editobj.hxx>
 #include <table.hxx>
 #include <document.hxx>
-#include <MatrixResizeGuard.hxx>
+#include <MatrixFormulas.hxx>
 #include <docsh.hxx>
 #include <drwlayer.hxx>
 #include <olinetab.hxx>
@@ -643,7 +643,7 @@ bool ScTable::SetOptimalHeight(
         // Deciding a cell's script type / edit status during the per-column
         // walk forces formula results, which can resize a dynamic-array
         // formula and delete cells from the store being walked over.
-        sc::MatrixResizeGuard aMatrixResizeGuard(rDocument);
+        auto aMatrixResizeGuard = rDocument.GetMatrixFormulas().makeResizeGuard();
         if (nRepeatPeriod > 0 && nEndRow - nStartRow >= nRepeatPeriod)
             GetOptimalHeightsPeriodic(rCxt, nStartRow, nEndRow, nRepeatPeriod);
         else

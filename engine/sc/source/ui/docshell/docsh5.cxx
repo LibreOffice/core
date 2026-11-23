@@ -45,6 +45,7 @@
 #include <undoblk.hxx>
 #include <undo/UndoSpillPivotTable.hxx>
 #include <formulacell.hxx>
+#include <MatrixFormulas.hxx>
 #include <scmatrix.hxx>
 #include <dpobject.hxx>
 #include <dpshttab.hxx>
@@ -544,7 +545,8 @@ void ScDocShell::ResolveSpilledOutputs()
 
     // Array formula cells currently in #SPILL! state: re-interpretation will
     // clear the error if the blocker is gone and then expand to result dimensions.
-    const std::unordered_set<ScAddress> aSpilledCells = m_pDocument->GetSpilledFormulaCells();
+    sc::MatrixFormulas& rMatrixFormulas = m_pDocument->GetMatrixFormulas();
+    const std::unordered_set<ScAddress> aSpilledCells = rMatrixFormulas.getSpilledFormulaCells();
     for (const ScAddress& rPosition : aSpilledCells)
     {
         ScFormulaCell* pFormulaCell = m_pDocument->GetFormulaCell(rPosition);
@@ -562,9 +564,9 @@ void ScDocShell::ResolveSpilledOutputs()
                     SCSIZE nResCols = 0;
                     SCSIZE nResRows = 0;
                     pMatrix->GetDimensions(nResCols, nResRows);
-                    m_pDocument->ResizeMatrixFormula(rPosition,
-                                                     SCCOL(nResCols),
-                                                     SCROW(nResRows));
+                    rMatrixFormulas.resizeMatrixFormula(rPosition,
+                                                        SCCOL(nResCols),
+                                                        SCROW(nResRows));
                 }
             }
         }
@@ -575,13 +577,14 @@ void ScDocShell::ResolveSpilledOutputs()
     // listen to its declared range, so we explicitly check. When a blocker
     // is found, collapse the matrix back to 1x1 (preserving the blocker) and
     // re-interpret.
-    const std::unordered_set<ScAddress> aExpandedMatrices = m_pDocument->GetExpandedDynamicArrays();
+    const std::unordered_set<ScAddress> aExpandedMatrices
+        = rMatrixFormulas.getExpandedDynamicArrays();
     for (const ScAddress& rPosition : aExpandedMatrices)
     {
         ScFormulaCell* pFormulaCell = m_pDocument->GetFormulaCell(rPosition);
         if (!pFormulaCell || pFormulaCell->GetMatrixFlag() != ScMatrixMode::Formula)
         {
-            m_pDocument->UnmarkExpandedDynamicArray(rPosition);
+            rMatrixFormulas.unmarkExpandedDynamicArray(rPosition);
             continue;
         }
         SCCOL nDeclCols = 0;
@@ -589,13 +592,13 @@ void ScDocShell::ResolveSpilledOutputs()
         pFormulaCell->GetMatColsRows(nDeclCols, nDeclRows);
         if (nDeclCols <= 1 && nDeclRows <= 1)
         {
-            m_pDocument->UnmarkExpandedDynamicArray(rPosition);
+            rMatrixFormulas.unmarkExpandedDynamicArray(rPosition);
             continue;
         }
         ScRange aRange(rPosition.Col(), rPosition.Row(), rPosition.Tab(),
                        rPosition.Col() + nDeclCols - 1, rPosition.Row() + nDeclRows - 1,
                        rPosition.Tab());
-        if (!m_pDocument->HasMatrixBlocker(aRange))
+        if (!rMatrixFormulas.hasMatrixBlocker(aRange))
             continue;
 
         // Collapse: drop our own reference cells from the declared range.
@@ -617,11 +620,11 @@ void ScDocShell::ResolveSpilledOutputs()
             }
         }
         pFormulaCell->SetMatColsRows(1, 1);
-        m_pDocument->UnmarkExpandedDynamicArray(rPosition);
+        rMatrixFormulas.unmarkExpandedDynamicArray(rPosition);
         // Conventional matrix formulas don't normally opt into the runtime
         // spill check. Pre-marking the cell flips that bit so the next
         // interpret recognises this as a spill-blocked master.
-        m_pDocument->MarkFormulaSpilled(rPosition);
+        rMatrixFormulas.markFormulaSpilled(rPosition);
         pFormulaCell->SetDirty();
         pFormulaCell->Interpret();
         bAnyResolved = true;

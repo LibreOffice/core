@@ -45,6 +45,7 @@
 #include <scerrors.hxx>
 #include <editutil.hxx>
 #include <formulacell.hxx>
+#include <MatrixFormulas.hxx>
 #include "editattributemap.hxx"
 #include <tokenarray.hxx>
 #include <scmatrix.hxx>
@@ -1441,7 +1442,7 @@ void ScXMLTableRowCellContext::PutFormulaCell( const ScAddress& rCellPos )
         pNewCell->SetDynamicArrayMaster(true);
         SetFormulaCell(pNewCell);
         rDocImport.setFormulaCell(rCellPos, pNewCell);
-        pDoc->MarkFormulaSpilled(rCellPos);
+        pDoc->GetMatrixFormulas().markFormulaSpilled(rCellPos);
     }
     else
     {

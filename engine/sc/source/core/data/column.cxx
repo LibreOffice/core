@@ -28,7 +28,7 @@
 #include <compiler.hxx>
 #include <brdcst.hxx>
 #include <markdata.hxx>
-#include <MatrixResizeGuard.hxx>
+#include <MatrixFormulas.hxx>
 #include <postit.hxx>
 #include <cellvalue.hxx>
 #include <tokenarray.hxx>
@@ -882,7 +882,7 @@ void ScColumn::CopyToClip(
 
     {
         // Defer dynamic-array resizes so an Interpret in the walk cannot mutate maCells under the iterator.
-        sc::MatrixResizeGuard aMatrixResizeGuard(GetDoc());
+        auto aMatrixResizeGuard = GetDoc().GetMatrixFormulas().makeResizeGuard();
         CopyToClipHandler aFunc(GetDoc(), *this, rColumn, rCxt.getBlockPosition(rColumn.nTab, rColumn.nCol));
         sc::ParseBlock(maCells.begin(), maCells, aFunc, nRow1, nRow2);
     }
@@ -913,7 +913,7 @@ void ScColumn::CopyStaticToDocument(
 
     ScDocument& rDocument = GetDoc();
     // Defer dynamic-array resizes so the block layout does not shift while the loop is walking it.
-    sc::MatrixResizeGuard aMatrixResizeGuard(rDocument);
+    auto aMatrixResizeGuard = rDocument.GetMatrixFormulas().makeResizeGuard();
     std::pair<sc::CellStoreType::const_iterator,size_t> aPos = maCells.position(nRow1);
     sc::CellStoreType::const_iterator it = aPos.first;
     size_t nOffset = aPos.second;
@@ -1623,7 +1623,7 @@ void ScColumn::CopyUpdated( const ScColumn* pPosCol, ScColumn& rDestCol ) const
     aRangeSet.getSpans(aRanges);
 
     // Defer dynamic-array resizes so an Interpret in the walk cannot mutate maCells under the iterator.
-    sc::MatrixResizeGuard aMatrixResizeGuard(GetDoc());
+    auto aMatrixResizeGuard = GetDoc().GetMatrixFormulas().makeResizeGuard();
     CopyToClipHandler aFunc(GetDoc(), *this, rDestCol, nullptr);
     sc::CellStoreType::const_iterator itPos = maCells.begin();
     for (const auto& rRange : aRanges)

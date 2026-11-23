@@ -17,6 +17,7 @@
 #include <formulacell.hxx>
 #include <globstr.hrc>
 #include <markdata.hxx>
+#include <MatrixFormulas.hxx>
 #include <scresid.hxx>
 #include <tabvwsh.hxx>
 
@@ -157,7 +158,8 @@ bool DeleteContentOperation::runImplementation()
         pUndoDoc = sc::DocFuncUtil::createDeleteContentsUndoDoc(rDoc, aMultiMark, aMarkRange,
                                                                 mnFlags, bMulti);
         pDataSpans = sc::DocFuncUtil::getNonEmptyCellSpans(rDoc, aMultiMark, aMarkRange);
-        aRestoreExpandedMatrices = rDoc.CollectExpandedDynamicArraysInRange(aMultiMark, aMarkRange);
+        aRestoreExpandedMatrices
+            = rDoc.GetMatrixFormulas().collectExpandedDynamicArraysInRange(aMultiMark, aMarkRange);
     }
 
     rDoc.DeleteSelection(mnFlags, aMultiMark);

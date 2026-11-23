@@ -35,6 +35,7 @@
 #include <sheetevents.hxx>
 #include <tokenarray.hxx>
 #include <listenercontext.hxx>
+#include <MatrixFormulas.hxx>
 
 void ScDocument::StartListeningArea(
     const ScRange& rRange, bool bGroupListening, SvtListener* pListener )
@@ -441,7 +442,7 @@ void ScDocument::CalcFormulaTree( bool bOnlyForced, bool bProgressBar, bool bSet
     mpFormulaGroupCxt.reset();
 
     // Process any dynamic-array expansions queued during interpretation.
-    ProcessPendingMatrixResizes();
+    mpMatrixFormulas->processPendingMatrixResizes();
 }
 
 void ScDocument::ClearFormulaTree()
@@ -606,7 +607,7 @@ void ScDocument::TrackFormulas( SfxHintId nHintId )
     // We're outside any active interpreter here, so creating reference cells
     // is safe.
     if (!IsInInterpreter())
-        ProcessPendingMatrixResizes();
+        mpMatrixFormulas->processPendingMatrixResizes();
 }
 
 void ScDocument::StartAllListeners()

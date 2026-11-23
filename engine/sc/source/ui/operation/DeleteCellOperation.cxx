@@ -12,6 +12,7 @@
 #include <docfuncutil.hxx>
 #include <docfunc.hxx>
 #include <markdata.hxx>
+#include <MatrixFormulas.hxx>
 #include <editable.hxx>
 #include <address.hxx>
 
@@ -86,7 +87,8 @@ bool DeleteCellOperation::runImplementation()
                                                                 mnFlags, false);
         pDataSpans = sc::DocFuncUtil::getNonEmptyCellSpans(rDoc, aMarkData, ScRange(aPosition));
         aRestoreExpandedMatrices
-            = rDoc.CollectExpandedDynamicArraysInRange(aMarkData, ScRange(aPosition));
+            = rDoc.GetMatrixFormulas().collectExpandedDynamicArraysInRange(aMarkData,
+                                                                           ScRange(aPosition));
     }
 
     tools::Long nBefore(mrDocShell.GetTwipWidthHint(aPosition));
