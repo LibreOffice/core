@@ -329,12 +329,10 @@ void SwTextShell::ExecSetNumber(SfxRequest const &rReq)
                                                     ? pNumRuleAtCurrentSelection->MakeSvxNumRule()
                                                     : aNewNumRule.MakeSvxNumRule();
 
-                    UIName aNumCharFormat, aBulletCharFormat;
-                    SwStyleNameMapper::FillUIName( SwPoolFormatId::CHR_NUM_LEVEL, aNumCharFormat );
+                    UIName aBulletCharFormat;
                     SwStyleNameMapper::FillUIName( SwPoolFormatId::CHR_BULLET_LEVEL, aBulletCharFormat );
 
                     SfxAllItemSet aSet( GetPool() );
-                    aSet.Put( SfxStringItem( SID_NUM_CHAR_FMT, aNumCharFormat.toString() ) );
                     aSet.Put( SfxStringItem( SID_BULLET_CHAR_FMT, aBulletCharFormat.toString() ) );
                     aSet.Put( SvxNumBulletItem( aNewSvxNumRule, SID_ATTR_NUMBERING_RULE ) );
 

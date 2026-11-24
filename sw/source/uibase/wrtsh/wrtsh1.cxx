@@ -1725,17 +1725,11 @@ void SwWrtShell::NumOrBulletOn(bool bNum)
                                     numfunc::GetDefaultPositionAndSpaceMode() );
         SwNumRule aNumRule( GetUniqueNumRuleName(), ePosAndSpaceMode );
         // Append the character template at the numbering.
-        SwCharFormat* pChrFormat;
+        SwCharFormat* pChrFormat = nullptr;
         SwDocShell* pDocSh = GetView().GetDocShell();
 
-        if (bNum)
-        {
-            pChrFormat = GetCharFormatFromPool( SwPoolFormatId::CHR_NUM_LEVEL );
-        }
-        else
-        {
+        if (!bNum)
             pChrFormat = GetCharFormatFromPool( SwPoolFormatId::CHR_BULLET_LEVEL );
-        }
 
         const SwTextNode *const pTextNode = sw::GetParaPropsNode(*GetLayout(),
                 GetCursor()->GetPoint()->GetNode());
@@ -1749,7 +1743,8 @@ void SwWrtShell::NumOrBulletOn(bool bNum)
         for( sal_uInt8 nLvl = 0; nLvl < MAXLEVEL; ++nLvl )
         {
             SwNumFormat aFormat( aNumRule.Get( nLvl ) );
-            aFormat.SetCharFormat( pChrFormat );
+            if (pChrFormat)
+                aFormat.SetCharFormat( pChrFormat );
 
             if (! bNum)
             {
