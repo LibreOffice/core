@@ -173,18 +173,6 @@ class IdleHandler {
 			return;
 
 		this._active = false;
-		var map = this.map;
-
-		var restartConnectionFn = () => {
-			if (app.idleHandler._documentIdle)
-			{
-				window.app.console.debug('idleness: reactivating');
-				map.fire('postMessage', {msgId: 'User_Active'});
-				app.idleHandler._documentIdle = false;
-				app.setCursorVisibility(true);
-			}
-			return app.idleHandler._activate();
-		};
 
 		this.map._textInput.hideCursor();
 
@@ -199,7 +187,7 @@ class IdleHandler {
 
 			dimNode.textContent = message;
 
-			const restartConnection = () => { restartConnectionFn(); };
+			const restartConnection = () => { this._resumeIdleDocument(); };
 
 			if (message === '') {
 				const dialogNode = document.getElementById(dialogId);
@@ -218,10 +206,23 @@ class IdleHandler {
 		RenderManager.clearPreFetch();
 	}
 
+	// Reloads a document the server unloaded for being idle.
+	_resumeIdleDocument(): void {
+		if (this._documentIdle) {
+			window.app.console.debug('idleness: reactivating');
+			this.map.fire('postMessage', {msgId: 'User_Active'});
+			this._documentIdle = false;
+			app.setCursorVisibility(true);
+		}
+		this._activate();
+	}
+
 	notifyActive() {
 		this._lastActivity = Date.now();
 		this._stopOutOfFocusTimer();
-		if (!this._active) {
+		if (this._documentIdle && !this._serverRecycling) {
+			this._resumeIdleDocument();
+		} else if (!this._active) {
 			this._activate();
 		}
 
