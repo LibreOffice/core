@@ -14,14 +14,21 @@
 	It is a DOM element laid over the object's box, since the page's canvas cannot play anything,
 	and it follows the box wherever the object is taken. While the document is being edited it
 	starts half see-through and lets presses through to the selection underneath, so the object
-	can still be dragged; a click on the object wakes it, and from then on its controls take the
-	presses. Outside of editing it is awake from the start.
+	can still be dragged. A click on the object wakes it and starts the video, and from then on
+	its controls take the presses. Outside of editing it is awake from the start.
 */
 class MediaPlayerSection extends HTMLObjectSection {
   public static readonly sectionName: string = 'media-player';
 
   /// The address the player plays from, so a repeated selection of the same object keeps it.
   public readonly url: string;
+
+  /// The element that plays the video or the sound.
+  private readonly player: HTMLVideoElement;
+
+  /// Whether the player is shown whole and takes the presses on it, rather than leaving them to
+  /// the selection underneath.
+  private awake: boolean = false;
 
   constructor(
     description: { url: string; mimeType: string; srt?: string },
@@ -44,7 +51,7 @@ class MediaPlayerSection extends HTMLObjectSection {
     // take them in the DOM before the canvas sees them.
     this.interactable = false;
 
-    const player = (
+    this.player = (
       <video controls="controls" style={{ width: '100%', height: '100%' }}>
         <source src={description.url} type={description.mimeType} />
         {description.srt ?
@@ -54,11 +61,11 @@ class MediaPlayerSection extends HTMLObjectSection {
     ) as HTMLVideoElement;
 
     const host = this.getHTMLObject();
-    host.appendChild(player);
+    host.appendChild(this.player);
     // Above the handles' canvas, or the controls could not be reached.
     host.style.zIndex = '11';
 
-    ShapeHandlesSection.addVideoSupportHandlers([player]);
+    ShapeHandlesSection.addVideoSupportHandlers([this.player]);
 
     if (app.map.isEditMode()) host.style.opacity = '0.5';
     else this.wake();
@@ -69,6 +76,26 @@ class MediaPlayerSection extends HTMLObjectSection {
     const host = this.getHTMLObject();
     host.style.opacity = '1';
     host.style.pointerEvents = '';
+    this.awake = true;
+  }
+
+  public wakeAndPlay(): void {
+    if (this.awake) return;
+
+    this.wake();
+    this.player.play().catch((error: DOMException) => {
+      app.console.debug('MediaPlayerSection.wakeAndPlay: ' + error.message);
+    });
+  }
+
+  /// Whether the point, in core pixels of the document, lies on the player.
+  public covers(point: cool.SimplePoint): boolean {
+    return (
+      point.pX >= this.position[0] &&
+      point.pX <= this.position[0] + this.size[0] &&
+      point.pY >= this.position[1] &&
+      point.pY <= this.position[1] + this.size[1]
+    );
   }
 
   /// Lays the player on the box of the selection as it stands now.

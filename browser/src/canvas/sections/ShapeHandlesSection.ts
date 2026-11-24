@@ -1659,9 +1659,16 @@ class ShapeHandlesSection extends CanvasSectionObject {
 			const videoObject = this.sectionProperties.svg.querySelector('video');
 
 			if (videoObject) {
+				const asleep = this.sectionProperties.svg.style.pointerEvents === 'none';
+
 				this.sectionProperties.svg.style.opacity = 1;
 				this.sectionProperties.svg.style.pointerEvents = '';
 				this.hideSubSections();
+
+				if (asleep && modifier === 0)
+					videoObject.play().catch((error: DOMException) => {
+						app.console.debug('ShapeHandlesSection.onClick: ' + error.message);
+					});
 			}
 		}
 	}

@@ -4498,12 +4498,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 		// of a connector is the connector itself, and it stays selected.
 		if (this.pressedGroup && !this.pressedGroup.passesTheClickOn()) return;
 
-		// A click on a selected video wakes its player, so its controls take the presses from
-		// now on.
-		GraphicSelection.mediaPlayer?.wake();
-
 		const at = this.inTheDocument(point);
 		const modifier = MouseControl.readModifier(e);
+
+		// A click on a selected video wakes its player, so its controls take the presses from
+		// now on. A plain click on the video itself starts it as well
+		const player = GraphicSelection.mediaPlayer;
+		if (player && modifier === 0 && player.covers(at)) player.wakeAndPlay();
+		else player?.wake();
 
 		this.forgetThePendingClick();
 
