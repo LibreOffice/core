@@ -34,6 +34,16 @@ describe(['tagdesktop'], 'Writer comments in the list and table being edited', {
 			});
 			expect(anchors.length, 'texts read as an embedded object').to.equal(0);
 		});
+		cy.cGet(selector + ' [role="mark"]').invoke('attr', 'aria-details').then(function (id) {
+			return a11yHelper.getAXNodesWithin('#' + id);
+		}).then(function (nodes) {
+			const names = nodes.filter(function (node) {
+				return !node.ignored && node.role === 'comment';
+			}).map(function (node) {
+				return node.name;
+			});
+			expect(names, 'the name a reader gives of the details').to.deep.equal([details]);
+		});
 	}
 
 	function moveTo(keys, text) {

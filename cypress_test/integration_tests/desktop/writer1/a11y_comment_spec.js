@@ -100,7 +100,7 @@ describe(['tagdesktop'], 'Writer comments for the reader', { testIsolation: fals
 			// one copy per comment shown, none left from the paragraphs before
 			const ids = new Set(Array.from(win.document.querySelectorAll('[data-comment-id]'),
 				function (mark) { return mark.dataset.commentId; }));
-			expect(win.document.querySelectorAll('[id^="a11y-comment-"]').length, 'the copies')
+			expect(win.document.querySelectorAll('[role="comment"][id^="a11y-comment-"]').length, 'the copies')
 				.to.equal(ids.size);
 			expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
 				.to.equal('Some outer \ufffcwords\ufffc end.');

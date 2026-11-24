@@ -1137,9 +1137,13 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			copy.id = id;
 			copy.setAttribute('role', 'comment');
 			const author = document.createElement('div');
+			author.id = id + '-author';
 			author.textContent = comment.author;
 			const text = document.createElement('div');
+			text.id = id + '-text';
 			text.textContent = comment.text;
+			// Orca reads only the name of a details target, never its content
+			copy.setAttribute('aria-labelledby', author.id + ' ' + text.id);
 			copy.append(author, text);
 			this._commentCopies.appendChild(copy);
 		}
