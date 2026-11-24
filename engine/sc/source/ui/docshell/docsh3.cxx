@@ -45,6 +45,7 @@
 #include <osl/diagnose.h>
 
 #include <docsh.hxx>
+#include <MatrixFormulas.hxx>
 #include "docshimp.hxx"
 #include <scmod.hxx>
 #include <tabvwsh.hxx>
@@ -100,8 +101,16 @@ void ScDocShell::PostDataChanged()
     Broadcast( SfxHint( SfxHintId::ScDataChanged ) );
     SfxGetpApp()->Broadcast(SfxHint( SfxHintId::ScAnyDataChanged ));      // Navigator
     m_pDocument->PrepareFormulaCalc();
+    paintResizedMatrixFormulas();
     notifyCellRangeInventoryChanges();
     //! notify navigator directly!
+}
+
+void ScDocShell::paintResizedMatrixFormulas()
+{
+    const ScRangeList aRanges = m_pDocument->GetMatrixFormulas().popResizedRanges();
+    for (const ScRange& rRange : aRanges)
+        PostPaint(rRange, PaintPartFlags::Grid);
 }
 
 void ScDocShell::snapshotCellRangeInventory()

@@ -12,7 +12,6 @@
 #include <MatrixFormulas.hxx>
 
 #include <cellvalue.hxx>
-#include <docsh.hxx>
 #include <document.hxx>
 #include <formulacell.hxx>
 #include <markdata.hxx>
@@ -413,9 +412,14 @@ void MatrixFormulas::resizeMatrixFormula(const ScAddress& rOrigin, SCCOL nNewCol
     else
         unmarkExpandedDynamicArray(rOrigin);
 
-    ScDocShell* pDocShell = mrDoc.GetDocumentShell();
-    if (pDocShell)
-        pDocShell->PostPaint(aAffected, PaintPartFlags::Grid);
+    maResizedRanges.Join(aAffected);
+}
+
+ScRangeList MatrixFormulas::popResizedRanges()
+{
+    ScRangeList aRanges;
+    aRanges.swap(maResizedRanges);
+    return aRanges;
 }
 
 // Drain the queue of dynamic-array formulas marked for a deferred resize

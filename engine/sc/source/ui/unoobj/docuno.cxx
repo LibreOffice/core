@@ -624,52 +624,59 @@ void ScModelObj::paintTile( VirtualDevice& rDevice,
     if (!pViewShell)
         return;
 
-    // Hide the text of a shape in text edit, since the edit view paints it
-    comphelper::COKit::TiledPaintingGuard aTiledPaintingGuard(pViewShell->GetDocId());
+    {
+        // Hide the text of a shape in text edit, since the edit view paints it
+        comphelper::COKit::TiledPaintingGuard aTiledPaintingGuard(pViewShell->GetDocId());
 
-    ScViewData* pActiveViewData = &pViewShell->GetViewData();
-    double fFracX(double(o3tl::toTwips(nOutputWidth, o3tl::Length::px)) / nTileWidth);
-    double fFracY(double(o3tl::toTwips(nOutputHeight, o3tl::Length::px)) / nTileHeight);
+        ScViewData* pActiveViewData = &pViewShell->GetViewData();
+        double fFracX(double(o3tl::toTwips(nOutputWidth, o3tl::Length::px)) / nTileWidth);
+        double fFracY(double(o3tl::toTwips(nOutputHeight, o3tl::Length::px)) / nTileHeight);
 
-    // Try to find a view that matches the tile-zoom requested by iterating over
-    // first few shells. This is to avoid switching of zooms in ScGridWindow::PaintTile
-    // and hence avoid grid-offset recomputation on all shapes which is not cheap.
-    ScViewData* pViewData = lcl_getViewMatchingDocZoomTab(fFracX, fFracY,
-            pActiveViewData->GetTabNumber(), pViewShell->GetDocId(),
-            getTabViewRenderState(*pViewShell));
-    if (!pViewData)
-        pViewData = pActiveViewData;
+        // Try to find a view that matches the tile-zoom requested by iterating over
+        // first few shells. This is to avoid switching of zooms in ScGridWindow::PaintTile
+        // and hence avoid grid-offset recomputation on all shapes which is not cheap.
+        ScViewData* pViewData = lcl_getViewMatchingDocZoomTab(fFracX, fFracY,
+                pActiveViewData->GetTabNumber(), pViewShell->GetDocId(),
+                getTabViewRenderState(*pViewShell));
+        if (!pViewData)
+            pViewData = pActiveViewData;
 
-    ScGridWindow* pGridWindow = pViewData->GetActiveWin();
+        ScGridWindow* pGridWindow = pViewData->GetActiveWin();
 
-    // update the size of the area we are painting
-    // FIXME we want to use only the minimal necessary size, like the
-    // following; but for the moment there is too many problems with that and
-    // interaction with editeng used for the cell editing
-    //Size aTileSize(nOutputWidth, nOutputHeight);
-    //if (pGridWindow->GetOutputSizePixel() != aTileSize)
-    //    pGridWindow->SetOutputSizePixel(Size(nOutputWidth, nOutputHeight));
-    // so instead for now, set the viewport size to document size
+        // update the size of the area we are painting
+        // FIXME we want to use only the minimal necessary size, like the
+        // following; but for the moment there is too many problems with that and
+        // interaction with editeng used for the cell editing
+        //Size aTileSize(nOutputWidth, nOutputHeight);
+        //if (pGridWindow->GetOutputSizePixel() != aTileSize)
+        //    pGridWindow->SetOutputSizePixel(Size(nOutputWidth, nOutputHeight));
+        // so instead for now, set the viewport size to document size
 
-    // Fetch the document size and the tiled rendering area together,
-    // because the tiled rendering area is not cheap to compute, and we want
-    // to pass it down to ScGridWindow::PaintFile to avoid computing twice.
-    SCCOL nTiledRenderingAreaEndCol = 0;
-    SCROW nTiledRenderingAreaEndRow = 0;
-    Size aDocSize = getDocumentSize(nTiledRenderingAreaEndCol, nTiledRenderingAreaEndRow);
-    lcl_fitGridWindowToDocument(*pViewData, aDocSize);
+        // Fetch the document size and the tiled rendering area together,
+        // because the tiled rendering area is not cheap to compute, and we want
+        // to pass it down to ScGridWindow::PaintFile to avoid computing twice.
+        SCCOL nTiledRenderingAreaEndCol = 0;
+        SCROW nTiledRenderingAreaEndRow = 0;
+        Size aDocSize = getDocumentSize(nTiledRenderingAreaEndCol, nTiledRenderingAreaEndRow);
+        lcl_fitGridWindowToDocument(*pViewData, aDocSize);
 
-    pGridWindow->PaintTile( rDevice, nOutputWidth, nOutputHeight,
-                            nTilePosX, nTilePosY, nTileWidth, nTileHeight,
-                            nTiledRenderingAreaEndCol, nTiledRenderingAreaEndRow );
+        pGridWindow->PaintTile( rDevice, nOutputWidth, nOutputHeight,
+                                nTilePosX, nTilePosY, nTileWidth, nTileHeight,
+                                nTiledRenderingAreaEndCol, nTiledRenderingAreaEndRow );
 
-    // Draw Form controls
-    ScDrawLayer* pDrawLayer = pDocShell->GetDocument().GetDrawLayer();
-    SdrPage* pPage = pDrawLayer->GetPage(sal_uInt16(pViewData->CurrentTabForData()));
-    SdrView* pDrawView = pViewData->GetViewShell()->GetScDrawView();
-    tools::Rectangle aTileRect(Point(nTilePosX, nTilePosY), Size(nTileWidth, nTileHeight));
-    Size aOutputSize(nOutputWidth, nOutputHeight);
-    KitControlHandler::paintControlTile(pPage, pDrawView, *pGridWindow, rDevice, aOutputSize, aTileRect);
+        // Draw Form controls
+        ScDrawLayer* pDrawLayer = pDocShell->GetDocument().GetDrawLayer();
+        SdrPage* pPage = pDrawLayer->GetPage(sal_uInt16(pViewData->CurrentTabForData()));
+        SdrView* pDrawView = pViewData->GetViewShell()->GetScDrawView();
+        tools::Rectangle aTileRect(Point(nTilePosX, nTilePosY), Size(nTileWidth, nTileHeight));
+        Size aOutputSize(nOutputWidth, nOutputHeight);
+        KitControlHandler::paintControlTile(pPage, pDrawView, *pGridWindow, rDevice, aOutputSize, aTileRect);
+    }
+
+    // Drawing a formula cell may have calculated it and resized its array.
+    // Repaint after the guard is gone; the view rejects invalidations while
+    // it is alive.
+    pDocShell->paintResizedMatrixFormulas();
 }
 
 void ScModelObj::setPart( int nPart, bool bAllowChangeFocus )

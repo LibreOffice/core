@@ -381,6 +381,9 @@ public:
     /// Tells every view which sheets' inventory differs from the snapshot, and renews it.
     void notifyCellRangeInventoryChanges();
 
+    /// Repaint the ranges that array formulas filled or left since the last call.
+    SC_DLLPUBLIC void paintResizedMatrixFormulas();
+
     /// Drain pass for the per-DBData adjacency-band listener: walks every
     /// named DBData and, where Notify flagged a pending auto-expansion and
     /// the runtime gates pass, pushes a separate ScUndoExpandTableArea undo

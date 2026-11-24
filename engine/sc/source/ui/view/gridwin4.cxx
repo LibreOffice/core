@@ -41,6 +41,7 @@
 
 #include <COKit/COKit.hxx>
 #include <comphelper/kit.hxx>
+#include <comphelper/scopeguard.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/kit/componenthelpers.hxx>
 #include <officecfg/Office/Calc.hxx>
@@ -586,6 +587,11 @@ void ScGridWindow::Draw( SCCOL nX1, SCROW nY1, SCCOL nX2, SCROW nY2, ScUpdateMod
     double nPPTY = mrViewData.GetPPTY();
 
     const ScViewOptions& rOpts = mrViewData.GetOptions();
+
+    // Drawing a formula cell may calculate it and resize its array.  Paint
+    // the resized arrays once the resize guard below is gone.
+    comphelper::ScopeGuard aPaintResizedMatrixFormulas(
+        [this] { mrViewData.GetDocShell()->paintResizedMatrixFormulas(); });
 
     // Calculate the formula cells to draw before FillInfo() takes pointers to
     // the cells, and hold back any later matrix resize until the drawing is

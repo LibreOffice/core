@@ -12,6 +12,7 @@
 #pragma once
 
 #include "address.hxx"
+#include "rangelst.hxx"
 #include "scdllapi.h"
 
 #include <formula/grammar.hxx>
@@ -50,6 +51,9 @@ class MatrixFormulas
     // Origins of matrix formulas queued for a deferred resize (expand,
     // contract, or collapse-on-#SPILL!).
     std::unordered_set<ScAddress> maPendingMatrixResizes;
+
+    // Ranges that a resize changed and that are not repainted yet.
+    ScRangeList maResizedRanges;
 
     // Non-zero while a caller is iterating the cell store in a way that
     // cannot tolerate insertions/removals; guards processPendingMatrixResizes.
@@ -126,6 +130,9 @@ public:
         Updates the matrix cell token, creates reference cells in newly covered
         positions, and clears cells that fall outside the new range. */
     SC_DLLPUBLIC void resizeMatrixFormula(const ScAddress& rOrigin, SCCOL nNewCols, SCROW nNewRows);
+
+    /** Return the ranges that resizes changed since the last call, and forget them. */
+    ScRangeList popResizedRanges();
 
     // Pending matrix resize tracking (expand, contract, or collapse-on-spill).
     void markPendingMatrixResize(const ScAddress& rPos) { maPendingMatrixResizes.insert(rPos); }

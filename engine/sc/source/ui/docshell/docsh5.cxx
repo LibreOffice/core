@@ -671,6 +671,8 @@ void ScDocShell::ResolveSpilledOutputs()
 
     if (bAnyResolved)
         PostPaintGridAll();
+
+    paintResizedMatrixFormulas();
 }
 
 static OUString lcl_GetAreaName( ScDocument* pDoc, const ScArea* pArea )
