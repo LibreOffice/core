@@ -26,8 +26,8 @@ window.L.WriterTileLayer = window.L.CanvasTileLayer.extend({
 			comment.sectionProperties.data.anchorPos = [GraphicSelection.rectangle.x1, GraphicSelection.rectangle.y2];
 		}
 
-		app.sectionContainer.getSectionWithName(app.CSections.CommentList.name).add(comment);
-		app.sectionContainer.getSectionWithName(app.CSections.CommentList.name).modify(comment);
+		const commentList = app.sectionContainer.getSectionWithName(app.CSections.CommentList.name);
+		commentList.modify(commentList.add(comment));
 	},
 
 	beforeAdd: function (map) {

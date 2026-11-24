@@ -58,9 +58,6 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 				threaded: commentData ? commentData.threaded : undefined,
 			};
 
-			if (app.sectionContainer.doesSectionExist('new comment')) // If adding a new comment has failed, we need to remove the leftover.
-				app.sectionContainer.removeSection('new comment');
-
 			comment = app.sectionContainer.getSectionWithName(app.CSections.CommentList.name).add(newComment);
 			comment.positionCalcComment();
 		}

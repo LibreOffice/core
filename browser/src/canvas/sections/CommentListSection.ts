@@ -42,6 +42,18 @@ window.L.Map.include({
 			}
 			return { blocked: true, commentSection };
 		}
+		// Only one new comment can exist, because its section name comes from the id
+		// 'new'. It waits in the list until its editor opens, and after an autosave until
+		// core sends it back with its real id, so a second insert waits too. A new comment
+		// with its editor closed and no autosave holds no text, so it makes way for the
+		// next one.
+		const pendingNewComment = commentSection ? commentSection.getComment('new') : null;
+		if (pendingNewComment) {
+			if (pendingNewComment.pendingInit
+				|| pendingNewComment === cool.CommentSection.autoSavedComment)
+				return { blocked: true, commentSection };
+			commentSection.removeItem('new');
+		}
 		// Finish any in-progress cell edit before the comment popup opens
 		if (
 			app.map &&
@@ -2172,10 +2184,20 @@ export class CommentSection extends CanvasSectionObject {
 				* The second undo: Core side sends parent and child together - which is not fine. We already had the child with the first undo command.
 			So, delete if a comment already exists and trust core side about the ids of the comments.
 		*/
-		if (this.containerObject.doesSectionExist(comment.name))
-			this.removeItem(comment.name);
+		const existing = this.containerObject.getSectionWithName(comment.name) as cool.Comment;
+		if (existing) {
+			this.removeItem(existing.sectionProperties.data.id);
+			// A section that is in the container but not in the list goes here.
+			if (this.containerObject.doesSectionExist(comment.name))
+				this.containerObject.removeSection(comment.name);
+		}
 
-		this.containerObject.addSection(comment);
+		// The list holds only comments that are in the container, because only those have
+		// a card.
+		if (!this.containerObject.addSection(comment)) {
+			app.console.error('CommentSection.add: cannot add comment section "' + comment.name + '"');
+			return this.containerObject.getSectionWithName(comment.name) as cool.Comment;
+		}
 		this.sectionProperties.commentList.push(comment);
 
 		this.adjustParentAdd(comment);

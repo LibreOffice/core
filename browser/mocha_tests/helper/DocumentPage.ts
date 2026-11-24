@@ -175,6 +175,30 @@ function documentPageGaps(pageWindow: any): void {
 		this.unobserve = function () {};
 		this.disconnect = function () {};
 	};
+	pageWindow.DOMRect = class {
+		x: number;
+		y: number;
+		width: number;
+		height: number;
+		constructor(x = 0, y = 0, width = 0, height = 0) {
+			this.x = x;
+			this.y = y;
+			this.width = width;
+			this.height = height;
+		}
+		get left() {
+			return Math.min(this.x, this.x + this.width);
+		}
+		get right() {
+			return Math.max(this.x, this.x + this.width);
+		}
+		get top() {
+			return Math.min(this.y, this.y + this.height);
+		}
+		get bottom() {
+			return Math.max(this.y, this.y + this.height);
+		}
+	};
 	pageWindow.CSS = {
 		escape: (value: any) => String(value).replace(/[^a-zA-Z0-9_ -￿-]/g, '\\$&'),
 		supports: () => false,
