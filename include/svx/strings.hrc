@@ -568,6 +568,10 @@
 #define RID_SVXSTR_GRAFMODE_MONO                            NC_("RID_SVXSTR_GRAFMODE_MONO", "Black/White")
 #define RID_SVXSTR_GRAFMODE_WATERMARK                       NC_("RID_SVXSTR_GRAFMODE_WATERMARK", "Watermark")
 #define RID_SVXSTR_COLORBAR                                 NC_("RID_SVXSTR_COLORBAR", "Left click to apply as background color, right click to set line color")
+// Area sidebar labels
+#define RID_SVXSTR_BITMAP_LABEL                             NC_("RID_SVXSTR_BITMAP_LABEL", "~Bitmap:")
+#define RID_SVXSTR_PATTERN_LABEL                            NC_("RID_SVXSTR_PATTERN_LABEL", "~Pattern:")
+#define RID_SVXSTR_HATCH_LABEL                              NC_("RID_SVXSTR_HATCH", "~Hatching:")
 // SOC color palettes
 #define RID_SVXSTR_COLOR_PALETTE_STANDARD                   NC_("RID_SVXSTR_COLOR_PALETTE_STANDARD", "Standard")
 #define RID_SVXSTR_COLOR_PALETTE_TONAL                      NC_("RID_SVXSTR_COLOR_PALETTE_TONAL", "Tonal")
