@@ -671,7 +671,7 @@ void SwNavigationPI::UpdateContentFunctionsToolbar()
 
     weld::TreeView& rTreeView = m_xContentTree->get_widget();
 
-    if (IsZoomedIn() || !rTreeView.is_visible())
+    if (IsZoomedIn() || !rTreeView.get_visible())
         return;
 
     std::unique_ptr<weld::TreeIter> xEntry = rTreeView.get_selected();
