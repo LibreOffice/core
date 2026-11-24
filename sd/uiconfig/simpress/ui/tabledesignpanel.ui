@@ -251,6 +251,11 @@
                 <property name="pixbuf-column">0</property>
                 <property name="tooltip-column">2</property>
                 <property name="activate-on-single-click">True</property>
+                <child internal-child="accessible">
+                  <object class="AtkObject" id="previews-atkobject">
+                    <property name="AtkObject::accessible-name" translatable="yes" context="tabledesignpanel|previews-atkobject">Table Styles</property>
+                  </object>
+                </child>
               </object>
             </child>
           </object>
