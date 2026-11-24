@@ -14,9 +14,11 @@
 #include <address.hxx>
 #include <rangelst.hxx>
 
+#include <rtl/string.hxx>
+#include <rtl/ustring.hxx>
+
 #include <map>
 #include <string_view>
-#include <vector>
 
 class ScDocument;
 class ScMarkData;
@@ -45,13 +47,28 @@ struct TableRangeEntry
 using SparklineGroupRangeEntry = ScRangeList;
 
 /**
+ * The styled tables of a sheet, by table name.
+ */
+using TableRangeEntries = std::map<OUString, TableRangeEntry>;
+
+/**
+ * The sparkline groups of a sheet, by the UUID of the group.
+ */
+using SparklineGroupRangeEntries = std::map<OString, SparklineGroupRangeEntry>;
+
+/**
+ * The merged cells of a sheet, each as the range it covers, by first cell.
+ */
+using MergedCellRanges = std::map<ScAddress, ScRange>;
+
+/**
  * The cell ranges of interest in one sheet.
  */
 struct SheetRangeInventory
 {
-    std::vector<TableRangeEntry> aTables;
-    std::vector<SparklineGroupRangeEntry> aSparklineGroups;
-    std::vector<ScRange> aMergedCells;
+    TableRangeEntries aTables;
+    SparklineGroupRangeEntries aSparklineGroups;
+    MergedCellRanges aMergedCells;
 
     bool operator==(const SheetRangeInventory&) const = default;
 };
@@ -80,7 +97,7 @@ void putMarkedRanges(tools::JsonWriter& rWriter, std::string_view aName,
 /**
  * Collect the styled tables of sheet nTab.
  */
-std::vector<TableRangeEntry> collectTableRangeEntries(const ScDocument& rDoc, SCTAB nTab);
+TableRangeEntries collectTableRangeEntries(const ScDocument& rDoc, SCTAB nTab);
 
 /**
  * Collect the inventory of every sheet.
@@ -90,13 +107,12 @@ DocumentRangeInventory collectDocumentRangeInventory(ScDocument& rDoc);
 /**
  * Collect the cells of each sparkline group of sheet nTab.
  */
-std::vector<SparklineGroupRangeEntry> collectSparklineGroupRangeEntries(ScDocument& rDoc,
-                                                                        SCTAB nTab);
+SparklineGroupRangeEntries collectSparklineGroupRangeEntries(ScDocument& rDoc, SCTAB nTab);
 
 /**
- * Collect the merged cells of sheet nTab, each as the range it covers.
+ * Collect the merged cells of sheet nTab.
  */
-std::vector<ScRange> collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab);
+MergedCellRanges collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab);
 
 /**
  * Write the inventory of sheet nTab.

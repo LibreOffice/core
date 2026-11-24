@@ -45,13 +45,29 @@ interface StyledTableRange {
 }
 
 /**
+ * One sparkline group of a sheet: the cells it covers.
+ */
+interface SparklineGroupRanges {
+	ranges: cool.Bounds[];
+}
+
+/**
+ * One merged cell of a sheet: the range it covers.
+ */
+interface MergedCellRange {
+	range: cool.Bounds;
+}
+
+/**
  * Client-side cache of special cell ranges on a sheet that we may need to
- * highlight when the cursor is on them.
+ * highlight when the cursor is on them. Each kind is kept by the key that
+ * the engine gives an entry: the name of a table, the UUID of a sparkline
+ * group, the first cell of a merged cell.
  */
 interface SheetCellRanges {
-	tables: StyledTableRange[];
-	sparklineGroups: cool.Bounds[][];
-	mergedCells: cool.Bounds[];
+	tables: Map<string, StyledTableRange>;
+	sparklineGroups: Map<string, SparklineGroupRanges>;
+	mergedCells: Map<string, MergedCellRange>;
 }
 
 class CellRangeMarkerSection extends CanvasSectionObject {
@@ -92,12 +108,10 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 	public showTableMarkers(part: number) {
 		const ranges: SheetCellRanges | undefined =
 			this.sectionProperties.sheetCellRanges.get(part);
-		const tableRanges =
-			ranges ?
-				ranges.tables
-					.filter((table) => table.editable)
-					.map((table) => table.range)
-			:	[];
+		const tables = ranges ? Array.from(ranges.tables.values()) : [];
+		const tableRanges = tables
+			.filter((table) => table.editable)
+			.map((table) => table.range);
 
 		if (!tableRanges.length) {
 			this.clearMarkers('TableRange');
@@ -122,10 +136,10 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 			this.sectionProperties.sheetCellRanges.get(part);
 		if (!ranges) return null;
 
-		const mergedCell = ranges.mergedCells.find((range) =>
-			range.contains([col, row]),
-		);
-		return mergedCell ?? null;
+		for (const mergedCell of ranges.mergedCells.values()) {
+			if (mergedCell.range.contains([col, row])) return mergedCell.range;
+		}
+		return null;
 	}
 
 	/**
@@ -147,12 +161,13 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 		// merged cell areas grows.
 		for (let extended = true; extended;) {
 			extended = false;
-			for (const mergedCell of ranges.mergedCells) {
-				if (!covered.intersects(mergedCell)) continue;
-				if (covered.contains(mergedCell)) continue;
+			for (const mergedCell of ranges.mergedCells.values()) {
+				const range = mergedCell.range;
+				if (!covered.intersects(range)) continue;
+				if (covered.contains(range)) continue;
 
-				covered.extend(mergedCell.min);
-				covered.extend(mergedCell.max);
+				covered.extend(range.min);
+				covered.extend(range.max);
 				extended = true;
 			}
 		}
@@ -166,9 +181,11 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 		if (!ranges || !app.calc.cellCursor.visible) return undefined;
 
 		const cursor = app.calc.cellCursor.address.toArray();
-		return ranges.sparklineGroups.find((group) =>
-			group.some((range) => range.contains(cursor)),
-		);
+		for (const group of ranges.sparklineGroups.values()) {
+			if (group.ranges.some((range) => range.contains(cursor)))
+				return group.ranges;
+		}
+		return undefined;
 	}
 
 	// Replace the ranges drawn under name.

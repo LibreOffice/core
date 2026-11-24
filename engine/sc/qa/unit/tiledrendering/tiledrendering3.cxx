@@ -4592,7 +4592,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommandValues)
     // {
     //   "commandName": ".uno:CellRangeInventory",
     //   "commandValues": {
-    //     "part": 0, "tables": [], "sparklineGroups": [], "mergedCells": []
+    //     "part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {}
     //   }
     // }
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:CellRangeInventory"),

@@ -18,12 +18,12 @@
 #include <editable.hxx>
 #include <markdata.hxx>
 #include <patattr.hxx>
+#include <SparklineGroup.hxx>
 
 #include <tools/json_writer.hxx>
 
 #include <algorithm>
 #include <optional>
-#include <unordered_map>
 
 namespace sc
 {
@@ -56,6 +56,14 @@ std::optional<ScRange> getTableRange(const ScDBData& rData)
     ScRange aRange;
     rData.GetArea(aRange);
     return aRange;
+}
+
+// Write a cell address as R1C1, with the row and the column counted from 1.
+OString toR1C1(const ScAddress& rPos)
+{
+    const ScAddress::Details aR1C1(formula::FormulaGrammar::CONV_XL_R1C1);
+    const OUString aAddress = rPos.Format(ScRefFlags::ADDR_ABS, nullptr, aR1C1);
+    return OUStringToOString(aAddress, RTL_TEXTENCODING_ASCII_US);
 }
 
 // Test whether the cells of rRange can be edited.
@@ -91,9 +99,9 @@ void putMarkedRanges(tools::JsonWriter& rWriter, std::string_view aName,
         putRange(rWriter, rRange);
 }
 
-std::vector<TableRangeEntry> collectTableRangeEntries(const ScDocument& rDoc, SCTAB nTab)
+TableRangeEntries collectTableRangeEntries(const ScDocument& rDoc, SCTAB nTab)
 {
-    std::vector<TableRangeEntry> aEntries;
+    TableRangeEntries aEntries;
 
     const ScDBCollection* pDBs = rDoc.GetDBCollection();
     if (!pDBs)
@@ -105,7 +113,7 @@ std::vector<TableRangeEntry> collectTableRangeEntries(const ScDocument& rDoc, SC
         if (!oRange || oRange->aStart.Tab() != nTab)
             continue;
 
-        aEntries.push_back({ *oRange, isEditable(rDoc, *oRange) });
+        aEntries[rxData->GetName()] = { *oRange, isEditable(rDoc, *oRange) };
     }
 
     return aEntries;
@@ -123,19 +131,18 @@ DocumentRangeInventory collectDocumentRangeInventory(ScDocument& rDoc)
             if (!oRange)
                 continue;
 
-            aInventory[oRange->aStart.Tab()].aTables.push_back(
-                { *oRange, isEditable(rDoc, *oRange) });
+            TableRangeEntries& rTables = aInventory[oRange->aStart.Tab()].aTables;
+            rTables[rxData->GetName()] = { *oRange, isEditable(rDoc, *oRange) };
         }
     }
 
     for (SCTAB nTab = 0; nTab < rDoc.GetTableCount(); ++nTab)
     {
-        std::vector<SparklineGroupRangeEntry> aGroups
-            = collectSparklineGroupRangeEntries(rDoc, nTab);
+        SparklineGroupRangeEntries aGroups = collectSparklineGroupRangeEntries(rDoc, nTab);
         if (!aGroups.empty())
             aInventory[nTab].aSparklineGroups = std::move(aGroups);
 
-        std::vector<ScRange> aMergedCells = collectMergedCellRanges(rDoc, nTab);
+        MergedCellRanges aMergedCells = collectMergedCellRanges(rDoc, nTab);
         if (!aMergedCells.empty())
             aInventory[nTab].aMergedCells = std::move(aMergedCells);
     }
@@ -143,9 +150,9 @@ DocumentRangeInventory collectDocumentRangeInventory(ScDocument& rDoc)
     return aInventory;
 }
 
-std::vector<ScRange> collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab)
+MergedCellRanges collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab)
 {
-    std::vector<ScRange> aRanges;
+    MergedCellRanges aRanges;
 
     // A merged cell allocates the columns it starts in.
     const SCCOL nLastCol = rDoc.GetAllocatedColumnsCount(nTab) - 1;
@@ -168,25 +175,24 @@ std::vector<ScRange> collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab)
         const SCCOL nColSpan = std::max<SCCOL>(1, rMerge.GetColMerge());
         const SCROW nRowSpan = std::max<SCROW>(1, rMerge.GetRowMerge());
         for (SCROW nRow = nRow1; nRow <= nRow2; nRow += nRowSpan)
-            aRanges.emplace_back(nCol, nRow, nTab, nCol + nColSpan - 1, nRow + nRowSpan - 1, nTab);
+        {
+            const ScAddress aFirstCell(nCol, nRow, nTab);
+            const ScAddress aLastCell(nCol + nColSpan - 1, nRow + nRowSpan - 1, nTab);
+            aRanges.emplace(aFirstCell, ScRange(aFirstCell, aLastCell));
+        }
     }
 
     return aRanges;
 }
 
-std::vector<SparklineGroupRangeEntry> collectSparklineGroupRangeEntries(ScDocument& rDoc,
-                                                                        SCTAB nTab)
+SparklineGroupRangeEntries collectSparklineGroupRangeEntries(ScDocument& rDoc, SCTAB nTab)
 {
-    std::vector<SparklineGroupRangeEntry> aEntries;
-    std::unordered_map<const SparklineGroup*, std::size_t> aGroupIndices;
+    SparklineGroupRangeEntries aEntries;
     for (const auto& [rPos, pGroup] : rDoc.GetSparklinePositions(nTab))
     {
-        // See if it's a new group...
-        auto [it, bInserted] = aGroupIndices.try_emplace(pGroup, aEntries.size());
-        if (bInserted)
-            aEntries.emplace_back(); // new group - create a slot at the end
-
-        aEntries[it->second].Join(getMergedCellRange(rDoc, rPos));
+        // A new group gets an empty entry here.
+        SparklineGroupRangeEntry& rEntry = aEntries[pGroup->getID().getString()];
+        rEntry.Join(getMergedCellRange(rDoc, rPos));
     }
     return aEntries;
 }
@@ -197,29 +203,32 @@ void writeCellRangeInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB
     rWriter.put("part", static_cast<sal_Int32>(nTab));
 
     {
-        const auto aTablesArray = rWriter.startArray("tables");
-        for (const TableRangeEntry& rEntry : collectTableRangeEntries(rDoc, nTab))
+        const auto aTables = rWriter.startNode("tables");
+        for (const auto& [rName, rEntry] : collectTableRangeEntries(rDoc, nTab))
         {
-            const auto aTable = rWriter.startStruct();
+            const auto aTable = rWriter.startNode(rName);
             putRange(rWriter, "range", rEntry.aRange);
             rWriter.put("editable", rEntry.bEditable);
         }
     }
 
     {
-        const auto aGroupsArray = rWriter.startArray("sparklineGroups");
-        for (const SparklineGroupRangeEntry& rRanges :
-             collectSparklineGroupRangeEntries(rDoc, nTab))
+        const auto aGroups = rWriter.startNode("sparklineGroups");
+        for (const auto& [rUuid, rRanges] : collectSparklineGroupRangeEntries(rDoc, nTab))
         {
-            const auto aGroup = rWriter.startAnonArray();
+            const auto aGroup = rWriter.startNode(rUuid);
+            const auto aGroupRanges = rWriter.startArray("ranges");
             for (const ScRange& rRange : rRanges)
                 putRange(rWriter, rRange);
         }
     }
 
-    const auto aMergedArray = rWriter.startArray("mergedCells");
-    for (const ScRange& rRange : collectMergedCellRanges(rDoc, nTab))
-        putRange(rWriter, rRange);
+    const auto aMergedCells = rWriter.startNode("mergedCells");
+    for (const auto& [rFirstCell, rRange] : collectMergedCellRanges(rDoc, nTab))
+    {
+        const auto aMergedCell = rWriter.startNode(toR1C1(rFirstCell));
+        putRange(rWriter, "range", rRange);
+    }
 }
 
 } // namespace sc

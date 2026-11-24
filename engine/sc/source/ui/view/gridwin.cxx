@@ -7215,7 +7215,7 @@ void ScGridWindow::UpdateDatabaseOverlay()
     ScDocument& rDocument = mrViewData.GetDocument();
     const SCTAB nTab = mrViewData.GetTabNumber();
 
-    for (const sc::TableRangeEntry& rEntry : sc::collectTableRangeEntries(rDocument, nTab))
+    for (const auto& [rName, rEntry] : sc::collectTableRangeEntries(rDocument, nTab))
     {
         // no handle on a non-editable table
         if (!rEntry.bEditable)

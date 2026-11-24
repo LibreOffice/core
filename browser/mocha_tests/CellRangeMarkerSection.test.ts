@@ -34,9 +34,9 @@ describe('CellRangeMarkerSection', function () {
 			new cool.Point(2, 2),
 		);
 		section.setSheetCellRanges(0, {
-			tables: [],
-			sparklineGroups: [],
-			mergedCells: [mergedCell],
+			tables: new Map(),
+			sparklineGroups: new Map(),
+			mergedCells: new Map([['R2C2', { range: mergedCell }]]),
 		});
 
 		// Check the cell it starts in, a cell it covers and a cell outside.
@@ -48,14 +48,22 @@ describe('CellRangeMarkerSection', function () {
 		nodeassert.strictEqual(section.hasSheetCellRanges(1), false);
 
 		// Add E3:F4 and C4:D5 as merged cells
+		const mergedCellE3 = new cool.Bounds(
+			new cool.Point(4, 2),
+			new cool.Point(5, 3),
+		); // E3:F4
+		const mergedCellC4 = new cool.Bounds(
+			new cool.Point(2, 3),
+			new cool.Point(3, 4),
+		); // C4:D5
 		section.setSheetCellRanges(0, {
-			tables: [],
-			sparklineGroups: [],
-			mergedCells: [
-				mergedCell,
-				new cool.Bounds(new cool.Point(4, 2), new cool.Point(5, 3)), // E3:F4
-				new cool.Bounds(new cool.Point(2, 3), new cool.Point(3, 4)), // C4:D5
-			],
+			tables: new Map(),
+			sparklineGroups: new Map(),
+			mergedCells: new Map([
+				['R2C2', { range: mergedCell }],
+				['R3C5', { range: mergedCellE3 }],
+				['R4C3', { range: mergedCellC4 }],
+			]),
 		});
 
 		// A7:B8 does not overlap with any merged cells - it should stay unchanged

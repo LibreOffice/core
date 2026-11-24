@@ -658,23 +658,26 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		if (!inventory || typeof inventory.part !== 'number')
 			return;
 
-		const tables = [];
-		for (const table of inventory.tables) {
+		// Each kind is an object of entries by key.
+		const tables = new Map();
+		for (const [name, table] of Object.entries(inventory.tables)) {
 			const range = this._cellRangeToBounds(table.range);
-			tables.push({ range: range, editable: table.editable });
+			tables.set(name, { range: range, editable: table.editable });
 		}
 
-		const sparklineGroups = [];
-		for (const group of inventory.sparklineGroups) {
+		const sparklineGroups = new Map();
+		for (const [uuid, group] of Object.entries(inventory.sparklineGroups)) {
 			const ranges = [];
-			for (const range of group)
+			for (const range of group.ranges)
 				ranges.push(this._cellRangeToBounds(range));
-			sparklineGroups.push(ranges);
+			sparklineGroups.set(uuid, { ranges: ranges });
 		}
 
-		const mergedCells = [];
-		for (const range of inventory.mergedCells)
-			mergedCells.push(this._cellRangeToBounds(range));
+		const mergedCells = new Map();
+		for (const [firstCell, mergedCell] of Object.entries(inventory.mergedCells)) {
+			const range = this._cellRangeToBounds(mergedCell.range);
+			mergedCells.set(firstCell, { range: range });
+		}
 
 		this._cellRangeMarkerSection.setSheetCellRanges(inventory.part, {
 			tables: tables,

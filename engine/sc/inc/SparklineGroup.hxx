@@ -30,6 +30,7 @@ public:
     void setAttributes(SparklineAttributes const& rAttributes) { m_aAttributes = rAttributes; };
 
     tools::Guid& getID() { return m_aGUID; }
+    const tools::Guid& getID() const { return m_aGUID; }
 
     void setID(tools::Guid const& rGuid) { m_aGUID = rGuid; }
 

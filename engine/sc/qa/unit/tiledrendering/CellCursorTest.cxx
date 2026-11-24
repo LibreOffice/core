@@ -38,7 +38,32 @@
 #include <tabvwsh.hxx>
 #include <viewdata.hxx>
 
+#include <sstream>
+
 using namespace com::sun::star;
+
+namespace CppUnit
+{
+/**
+ * Compare and print a list of keys.
+ */
+template <> struct assertion_traits<std::vector<std::string>>
+{
+    static bool equal(const std::vector<std::string>& rLeft,
+                      const std::vector<std::string>& rRight)
+    {
+        return rLeft == rRight;
+    }
+
+    static std::string toString(const std::vector<std::string>& rKeys)
+    {
+        std::ostringstream aStream;
+        for (const std::string& rKey : rKeys)
+            aStream << rKey << ' ';
+        return aStream.str();
+    }
+};
+}
 
 namespace
 {
@@ -142,13 +167,35 @@ std::vector<std::vector<ScRange>> getSparklineGroups(ScModelObj& rModelObj)
     boost::property_tree::ptree aTree
         = getCommandResponse(rModelObj, ".uno:CellRangeInventory?part=0");
     std::vector<std::vector<ScRange>> aGroups;
-    for (const auto& rGroup : aTree.get_child("commandValues.sparklineGroups"))
+    for (const auto& [rUuid, rGroup] : aTree.get_child("commandValues.sparklineGroups"))
     {
-        aGroups.push_back(toRanges(rGroup.second));
+        aGroups.push_back(toRanges(rGroup.get_child("ranges")));
         std::sort(aGroups.back().begin(), aGroups.back().end());
     }
     std::sort(aGroups.begin(), aGroups.end());
     return aGroups;
+}
+
+/**
+ * Get the keys of the entries of one kind in the cell range inventory.
+ */
+std::vector<std::string> getKeys(const boost::property_tree::ptree& rEntries)
+{
+    std::vector<std::string> aKeys;
+    for (const auto& [rKey, rEntry] : rEntries)
+        aKeys.push_back(rKey);
+    return aKeys;
+}
+
+/**
+ * Get the ranges of the merged cells in the cell range inventory.
+ */
+std::vector<ScRange> getMergedCells(const boost::property_tree::ptree& rMergedCells)
+{
+    std::vector<ScRange> aRanges;
+    for (const auto& [rKey, rMergedCell] : rMergedCells)
+        aRanges.push_back(toRange(rMergedCell.get_child("range")));
+    return aRanges;
 }
 }
 
@@ -185,7 +232,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     boost::property_tree::ptree aTree
         = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
     // {"commandName": ".uno:CellRangeInventory",
-    //  "commandValues": {"part": 0, "tables": [], "sparklineGroups": [], "mergedCells": []}}
+    //  "commandValues": {"part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {}}}
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:CellRangeInventory"),
                          aTree.get<std::string>("commandName"));
     CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
@@ -226,8 +273,10 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
     CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
 
+    // "tables": {"Table1": {"range": [0, 0, 2, 3], "editable": true}}
     const boost::property_tree::ptree& rTables = aTree.get_child("commandValues.tables");
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), rTables.size());
+    CPPUNIT_ASSERT_EQUAL(std::string("Table1"), rTables.front().first);
     const ScRange aExpectedTable(0, 0, 0, 2, 3, 0);
     CPPUNIT_ASSERT_EQUAL(aExpectedTable, toRange(rTables.front().second.get_child("range")));
     CPPUNIT_ASSERT(rTables.front().second.get<bool>("editable"));
@@ -237,6 +286,13 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
         // group1: E1:E2, group2: G5, G7
         = { { ScRange(4, 0, 0, 4, 1, 0) }, { ScRange(6, 4, 0), ScRange(6, 6, 0) } };
     assertSparklineGroupsEqual(aExpectedGroups, getSparklineGroups(*pModelObj));
+
+    // Each group should be under its UUID.
+    std::vector<std::string> aExpectedGroupKeys = { std::string(pGroup1->getID().getString()),
+                                                    std::string(pGroup2->getID().getString()) };
+    std::sort(aExpectedGroupKeys.begin(), aExpectedGroupKeys.end());
+    CPPUNIT_ASSERT_EQUAL(aExpectedGroupKeys,
+                         getKeys(aTree.get_child("commandValues.sparklineGroups")));
 
     // Insert a row above G5 to move group2 down by one row, below the table.
     CPPUNIT_ASSERT(rDocFunc.InsertCells(ScRange(0, 4, 0, pDoc->MaxCol(), 4, 0), nullptr,
@@ -286,8 +342,12 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     CPPUNIT_ASSERT_EQUAL("part=0, part=0"_ostr, takeInvalidations(aView1));
     CPPUNIT_ASSERT_EQUAL("part=0, part=0"_ostr, takeInvalidations(aView2));
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
-    // "mergedCells": [[11, 0, 12, 1], [11, 3, 13, 3]]
-    std::vector<ScRange> aMergedCells = toRanges(aTree.get_child("commandValues.mergedCells"));
+    // "mergedCells": {"R1C12": {"range": [11, 0, 12, 1]}, "R4C12": {"range": [11, 3, 13, 3]}}
+    const boost::property_tree::ptree& rMergedCells
+        = aTree.get_child("commandValues.mergedCells");
+    const std::vector<std::string> aExpectedKeys = { "R1C12", "R4C12" };
+    CPPUNIT_ASSERT_EQUAL(aExpectedKeys, getKeys(rMergedCells));
+    std::vector<ScRange> aMergedCells = getMergedCells(rMergedCells);
     std::vector<ScRange> aExpectedMergedCells
         = { ScRange(11, 0, 0, 12, 1, 0), ScRange(11, 3, 0, 13, 3, 0) };
     assertRangesEqual(aExpectedMergedCells, aMergedCells);
@@ -298,7 +358,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView1));
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView2));
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
-    aMergedCells = toRanges(aTree.get_child("commandValues.mergedCells"));
+    aMergedCells = getMergedCells(aTree.get_child("commandValues.mergedCells"));
     aExpectedMergedCells = { ScRange(11, 3, 0, 13, 3, 0) };
     assertRangesEqual(aExpectedMergedCells, aMergedCells);
 

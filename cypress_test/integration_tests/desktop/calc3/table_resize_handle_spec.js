@@ -97,10 +97,11 @@ describe(['tagdesktop'], 'Calc sparkline group marker.', function() {
 		}
 
 		cy.getFrameWindow().should(function(win) {
-			var groups = getMarkerSection(win).sectionProperties.sheetCellRanges.get(0).sparklineGroups;
+			var groupsByUuid = getMarkerSection(win).sectionProperties.sheetCellRanges.get(0).sparklineGroups;
+			var groups = Array.from(groupsByUuid.values());
 			expect(groups, 'sparkline groups').to.have.length(1);
-			expect(groups[0][0].min.x, 'start column').to.equal(4);
-			expect(groups[0][0].max.y, 'end row').to.equal(1);
+			expect(groups[0].ranges[0].min.x, 'start column').to.equal(4);
+			expect(groups[0].ranges[0].max.y, 'end row').to.equal(1);
 		});
 
 		calcHelper.selectCellsInRange('E2');
