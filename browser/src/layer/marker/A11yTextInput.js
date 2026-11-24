@@ -204,6 +204,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		kept[0].removeAttribute('id'); // the new paragraph has it
 		for (const element of kept) {
 			delete element.dataset.commentId;
+			delete element.dataset.commentAnchor;
 			delete element.dataset.changeDetails;
 			element.removeAttribute('aria-details');
 		}
@@ -1057,8 +1058,8 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				this._commentDetails.set(id, previous.get(id));
 		};
 		if (this._container) {
-			for (const mark of this._container.querySelectorAll('[data-comment-id]'))
-				keep(mark.dataset.commentId);
+			for (const mark of this._container.querySelectorAll('[data-comment-id], [data-comment-anchor]'))
+				keep(mark.dataset.commentId || mark.dataset.commentAnchor);
 		}
 		// a paragraph not shown yet
 		const pending = this._pendingFocusedParagraph && this._pendingFocusedParagraph.elements
@@ -1088,21 +1089,32 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	// aria-details gives the author and the text of a comment on demand (NVDA+D), and not inline at
 	// each mark. NVDA reads only the first of several targets, where the comment panel has
 	// the author and the text in two nodes, and a target hidden in any way drops the link; so the
-	// target is a copy of both off the screen.
+	// target is a copy of both off the screen. In the editable NVDA+D asks the anchor at the caret, and
+	// its copy has no name, as Orca would read it after the author.
 	_linkCommentDetails: function() {
 		if (!this._container)
 			return;
 		const copies = new Map();
-		for (const mark of this._container.querySelectorAll('[data-comment-id]')) {
-			const id = mark.dataset.commentId;
-			if (!this._commentDetails || !this._commentDetails.has(id)) {
-				mark.removeAttribute('aria-details');
-				continue;
+		const link = (element, id, details, named) => {
+			const comment = this._commentDetails ? this._commentDetails.get(id) : undefined;
+			if (!comment) {
+				element.removeAttribute('aria-details');
+				return null;
 			}
-			const details = 'a11y-comment-' + id;
-			copies.set(details, this._commentDetails.get(id));
-			if (mark.getAttribute('aria-details') !== details)
-				mark.setAttribute('aria-details', details);
+			copies.set(details, { comment: comment, named: named });
+			if (element.getAttribute('aria-details') !== details)
+				element.setAttribute('aria-details', details);
+			return comment;
+		};
+		for (const mark of this._container.querySelectorAll('[data-comment-id]'))
+			link(mark, mark.dataset.commentId, 'a11y-comment-' + mark.dataset.commentId, true);
+		for (const anchor of this._container.querySelectorAll('[data-comment-anchor]')) {
+			const id = anchor.dataset.commentAnchor;
+			const comment = link(anchor, id, 'a11y-comment-' + id + '-details', false);
+			if (comment && comment.author)
+				anchor.setAttribute('aria-label', comment.author);
+			else
+				anchor.removeAttribute('aria-label');
 		}
 		this._fillCommentCopies(copies);
 	},
@@ -1121,8 +1133,8 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 	_fillCommentCopies: function(copies) {
 		// not the positions, which change on typing
-		const key = JSON.stringify(Array.from(copies, ([id, comment]) => [id, comment.author,
-			comment.text]));
+		const key = JSON.stringify(Array.from(copies, ([id, copy]) => [id, copy.comment.author,
+			copy.comment.text]));
 		if (key === this._commentCopiesKey)
 			return;
 		this._commentCopiesKey = key;
@@ -1132,7 +1144,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._container.appendChild(this._commentCopies);
 		}
 		this._commentCopies.replaceChildren();
-		for (const [id, comment] of copies) {
+		for (const [id, { comment, named }] of copies) {
 			const copy = document.createElement('div');
 			copy.id = id;
 			copy.setAttribute('role', 'comment');
@@ -1143,7 +1155,8 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			text.id = id + '-text';
 			text.textContent = comment.text;
 			// Orca reads only the name of a details target, never its content
-			copy.setAttribute('aria-labelledby', author.id + ' ' + text.id);
+			if (named)
+				copy.setAttribute('aria-labelledby', author.id + ' ' + text.id);
 			copy.append(author, text);
 			this._commentCopies.appendChild(copy);
 		}

@@ -446,7 +446,8 @@ window.L.TextInput = window.L.Layer.extend({
 	_createCommentNodes: function(content, start, end, images, comments, controls, formats,
 		changes, errors) {
 		const commentRanges = (comments || []).map(function (comment) {
-			return { id: comment.id, start: parseInt(comment.start), end: parseInt(comment.end) };
+			return { id: comment.id, start: parseInt(comment.start), end: parseInt(comment.end),
+				anchor: parseInt(comment.end) - 1 };
 		});
 		const controlRanges = (controls || []).map(function (control) {
 			return { control: control, start: parseInt(control.start), end: parseInt(control.end) };
@@ -480,9 +481,21 @@ window.L.TextInput = window.L.Layer.extend({
 			}
 			nodes.push(...this._createChangeNodes(content, pos, range.start, images, formats,
 				changes));
+			const anchor = this._createCommentAnchor(content, range, images);
+			if (anchor && range.start === range.anchor) {
+				nodes.push(anchor);
+				pos = range.end;
+				continue;
+			}
 			const mark = this._createRangeElement(range);
-			const markNodes = this._createMarkNodes(content, range.start, range.end, images, inner,
-				formats, changes);
+			const textEnd = anchor ? range.anchor : range.end;
+			const markNodes = this._createMarkNodes(content, range.start, textEnd, images,
+				inner.map((next) => Object.assign({}, next, { end: Math.min(next.end, textEnd) }))
+					.filter((next) => next.start < next.end), formats, changes);
+			if (anchor) {
+				delete mark.dataset.commentId;
+				markNodes.push(anchor);
+			}
 			if (range.control && range.control.type === 'checkbox') {
 				// a reader presents the state, not the character drawn for it
 				const drawn = document.createElement('span');
@@ -556,6 +569,22 @@ window.L.TextInput = window.L.Layer.extend({
 				day: 'numeric', hour: 'numeric', minute: 'numeric' }));
 		}
 		return parts.join(', ');
+	},
+
+	// Orca reads nothing for a U+FFFC with no element behind it, so in the editable the anchor of a
+	// comment is an element of its own, as an image is; outside it is another character.
+	_createCommentAnchor: function(content, range, images) {
+		if (!('anchor' in range) || range.anchor !== range.end - 1
+			|| content.charAt(range.anchor) !== '￼'
+			|| (images || []).some((image) => parseInt(image.position) === range.anchor))
+			return null;
+		const element = document.createElement('span');
+		element.setAttribute('contenteditable', 'false');
+		element.setAttribute('role', 'img');
+		element.setAttribute('aria-roledescription', _('Comment'));
+		element.dataset.commentAnchor = range.id;
+		element.textContent = '￼';
+		return element;
 	},
 
 	// the element of a commented range, of a content control or of an error

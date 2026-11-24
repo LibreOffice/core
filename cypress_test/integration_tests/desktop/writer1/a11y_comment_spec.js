@@ -36,6 +36,54 @@ describe(['tagdesktop'], 'Writer comments for the reader', { testIsolation: fals
 		});
 	}
 
+	// in the editable a comment's anchor is an element named by the author, which a reader reads in
+	// its line, with the details a reader gives on demand; a range comment is a mark around its text
+	// and its anchor, with none
+	function expectAnchors(text, anchors) {
+		cy.cGet('#clipboard-area').should(function ($area) {
+			const elements = $area.find('[data-comment-anchor]');
+			expect(elements, 'the anchors').to.have.length(anchors.length);
+			anchors.forEach(function (anchor, index) {
+				const element = elements[index];
+				expect(element.textContent, 'the anchor character').to.equal('\ufffc');
+				expect(element.getAttribute('aria-roledescription'), 'the role read').to.equal('Comment');
+				expect(detailsText(element), 'the details').to.equal(anchor.details);
+			});
+			const marks = $area.find('[role="mark"]');
+			expect(marks.text(), 'the commented text').to.equal(text);
+			marks.each(function () {
+				expect(this.hasAttribute('aria-details'), 'the details of a mark').to.equal(false);
+			});
+		});
+		cy.waitUntil(function () {
+			return a11yHelper.getAXNodesWithin('#clipboard-area').then(function (nodes) {
+				return nodes.filter(function (node) {
+					return !node.ignored && node.role === 'image';
+				}).length === anchors.length;
+			});
+		});
+		a11yHelper.getAXNodesWithin('#clipboard-area').then(function (nodes) {
+			const names = nodes.filter(function (node) {
+				return !node.ignored && node.role === 'image';
+			}).map(function (node) {
+				return node.name;
+			});
+			expect(names, 'the names read').to.deep.equal(anchors.map(function (anchor) {
+				return anchor.author;
+			}));
+		});
+		cy.cGet('#clipboard-area [data-comment-anchor]').each(function ($anchor) {
+			a11yHelper.getAXNodesWithin('#' + $anchor.attr('aria-details')).then(function (nodes) {
+				const names = nodes.filter(function (node) {
+					return !node.ignored && node.role === 'comment';
+				}).map(function (node) {
+					return node.name;
+				});
+				expect(names, 'the name of the details, which Orca reads after the author').to.deep.equal(['']);
+			});
+		});
+	}
+
 	before(function () {
 		helper.setupAndLoadDocument('writer/a11y_comment.fodt', false, false, undefined, 'vector=false');
 
@@ -55,7 +103,7 @@ describe(['tagdesktop'], 'Writer comments for the reader', { testIsolation: fals
 	});
 
 	it('a comment is marked at its anchor, with its author and text as its details', function () {
-		expectComment('#clipboard-area', '\ufffc', 'Alice Check this word.');
+		expectAnchors('', [{ author: 'Alice', details: 'Alice Check this word.' }]);
 		cy.then(function () {
 			expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
 				.to.equal('Before \ufffcafter.');
@@ -70,36 +118,36 @@ describe(['tagdesktop'], 'Writer comments for the reader', { testIsolation: fals
 		cy.then(function () {
 			win.app.map.showComments(false);
 		});
-		expectComment('#clipboard-area', '\ufffc', 'Alice Check this word.');
+		expectAnchors('', [{ author: 'Alice', details: 'Alice Check this word.' }]);
 		// a paragraph reached with comments switched off has them too
 		helper.typeIntoDocument('{downarrow}');
 		cy.then(function () {
 			return helper.processToIdle(win);
 		});
-		expectComment('#clipboard-area', 'marked range\ufffc', 'Bob About the marked words.');
+		expectAnchors('marked range\ufffc', [{ author: 'Bob', details: 'Bob About the marked words.' }]);
 		helper.typeIntoDocument('{uparrow}');
 		cy.then(function () {
 			win.app.map.showComments(true);
 			return helper.processToIdle(win);
 		});
-		expectComment('#clipboard-area', '\ufffc', 'Alice Check this word.');
+		expectAnchors('', [{ author: 'Alice', details: 'Alice Check this word.' }]);
 	});
 
-	it('a comment inside a commented range is a mark in its mark', function () {
+	it('a comment inside a commented range is an anchor in its mark', function () {
 		helper.typeIntoDocument('{downarrow}{downarrow}');
 		cy.then(function () {
 			return helper.processToIdle(win);
 		});
-		cy.cGet('#clipboard-area [role="mark"]').should(function ($marks) {
-			expect($marks, 'the marks').to.have.length(2);
-			expect($marks.eq(0).text(), 'the outer range').to.equal('outer \ufffcwords\ufffc');
-			expect($marks.eq(1).text(), 'the inner comment').to.equal('\ufffc');
-			expect($marks[0].contains($marks[1]), 'the inner mark in the outer one').to.equal(true);
-			expect(detailsText($marks[0]), 'the outer details').to.equal('Carol About the outer words.');
-			expect(detailsText($marks[1]), 'the inner details').to.equal('Dave About this one.');
+		expectAnchors('outer \ufffcwords\ufffc', [{ author: 'Dave', details: 'Dave About this one.' },
+			{ author: 'Carol', details: 'Carol About the outer words.' }]);
+		cy.cGet('#clipboard-area').should(function ($area) {
+			const marks = $area.find('[role="mark"]');
+			expect(marks, 'the marks').to.have.length(1);
+			expect(marks[0].contains($area.find('[data-comment-anchor]')[0]), 'the inner anchor in the mark')
+				.to.equal(true);
 			// one copy per comment shown, none left from the paragraphs before
-			const ids = new Set(Array.from(win.document.querySelectorAll('[data-comment-id]'),
-				function (mark) { return mark.dataset.commentId; }));
+			const ids = new Set(Array.from(win.document.querySelectorAll('[data-comment-id], [data-comment-anchor]'),
+				function (element) { return element.dataset.commentId || element.dataset.commentAnchor; }));
 			expect(win.document.querySelectorAll('[role="comment"][id^="a11y-comment-"]').length, 'the copies')
 				.to.equal(ids.size);
 			expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
