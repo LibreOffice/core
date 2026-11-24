@@ -689,7 +689,14 @@ void SwNavigationPI::UpdateContentFunctionsToolbar()
         const SwContentType* pContentType = weld::fromId<SwContentType*>(rTreeView.get_id(*xEntry));
         eContentTypeId = pContentType->GetType();
         if (eContentTypeId == ContentTypeId::OUTLINE)
+        {
+            m_xHeadingsContentFunctionsToolbar->show();
+            m_xHeadingsContentFunctionsToolbar->set_item_sensitive(u"promote"_ustr, false);
+            m_xHeadingsContentFunctionsToolbar->set_item_sensitive(u"demote"_ustr, false);
+            m_xHeadingsContentFunctionsToolbar->set_item_sensitive(u"chapterup"_ustr, false);
+            m_xHeadingsContentFunctionsToolbar->set_item_sensitive(u"chapterdown"_ustr, false);
             return;
+        }
         weld::Toolbar& rContentTypeToolbar = *m_aContentTypeUnoToolbarMap[eContentTypeId];
         if (rContentTypeToolbar.get_n_items())
         {
@@ -709,8 +716,11 @@ void SwNavigationPI::UpdateContentFunctionsToolbar()
         eContentTypeId = pContentType->GetType();
         if (eContentTypeId == ContentTypeId::OUTLINE)
         {
-            // todo: make buttons sensitive to movability (think position and protection)
             m_xHeadingsContentFunctionsToolbar->show();
+            m_xHeadingsContentFunctionsToolbar->set_item_sensitive(u"promote"_ustr, true);
+            m_xHeadingsContentFunctionsToolbar->set_item_sensitive(u"demote"_ustr, true);
+            m_xHeadingsContentFunctionsToolbar->set_item_sensitive(u"chapterup"_ustr, true);
+            m_xHeadingsContentFunctionsToolbar->set_item_sensitive(u"chapterdown"_ustr, true);
         }
         else if (m_xContentTree->IsSelectedEntryCurrentDocCursorPosition(*xEntry))
         {
