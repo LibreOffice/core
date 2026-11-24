@@ -2096,6 +2096,9 @@ static sal_Int64 measureTextHeight(const std::vector<OUString>& rParagraphs, sal
         return *oMeasured;
     static rtl::Reference<SfxItemPool> xPool(EditEngine::CreatePool());
     ScopedVclPtrInstance<VirtualDevice> pDevice;
+    // the 600 dpi Impress lays its texts out with; at the screen's resolution the widths come
+    // in steps a font can tip over by a point
+    pDevice->SetReferenceDevice(VirtualDevice::RefDevMode::Dpi600);
     pDevice->SetMapMode(MapMode(MapUnit::Map100thMM));
     EditEngine aEngine(xPool.get());
     aEngine.SetRefDevice(pDevice.get());
@@ -2138,7 +2141,8 @@ static std::optional<std::array<double, 4>> textAreaPartsOf(const ShapePtr& rSha
 // preset keeps free over and under the text, the width less what it keeps free beside.
 // nSidesEmu and nOverUnderEmu are the margins, they make the shape and so the free
 // parts larger. Half of what is free across goes to pInsetEmu where given. bGrows is true for a
-// shape that grows with its text.
+// shape that grows with its text; nLeastHeightEmu is the height the shape has at least, its stated
+// one, which the free parts follow where the text is lower.
 static sal_Int64 measureTextHeightInShape(const ShapePtr& rShape,
                                           const std::vector<OUString>& rParagraphs,
                                           sal_Int64 nWidthEmu, sal_Int64 nSidesEmu,
@@ -2147,7 +2151,8 @@ static sal_Int64 measureTextHeightInShape(const ShapePtr& rShape,
                                           const std::vector<sal_Int32>& rLevelOfParagraph,
                                           const SpaceAfterParts& rSpaceAfter,
                                           std::u16string_view rTextFont, bool bGrows,
-                                          sal_Int64* pInsetEmu = nullptr)
+                                          sal_Int64* pInsetEmu = nullptr,
+                                          sal_Int64 nLeastHeightEmu = 0)
 {
     if (pInsetEmu)
         *pInsetEmu = 0;
@@ -2164,8 +2169,9 @@ static sal_Int64 measureTextHeightInShape(const ShapePtr& rShape,
     sal_Int64 nAcross(0), nAlong(0);
     for (int nRound = 0; nRound < 4; ++nRound)
     {
-        const awt::Size aShape(static_cast<sal_Int32>(nWidthEmu + nSidesEmu),
-                               static_cast<sal_Int32>(nText + nOverUnderEmu + nAlong));
+        const awt::Size aShape(
+            static_cast<sal_Int32>(nWidthEmu + nSidesEmu),
+            static_cast<sal_Int32>(std::max(nText + nOverUnderEmu + nAlong, nLeastHeightEmu)));
         const awt::Size aOwnBox(bNodeQuarter ? awt::Size(aShape.Height, aShape.Width) : aShape);
         const std::optional<awt::Rectangle> oArea(
             rShape->getCustomShapeProperties()->getPresetTextArea(aOwnBox));
@@ -2205,6 +2211,9 @@ static sal_Int64 measureWidestLine(const std::vector<OUString>& rParagraphs, dou
         return *oMeasured;
     static rtl::Reference<SfxItemPool> xPool(EditEngine::CreatePool());
     ScopedVclPtrInstance<VirtualDevice> pDevice;
+    // the 600 dpi Impress lays its texts out with; at the screen's resolution the widths come
+    // in steps a font can tip over by a point
+    pDevice->SetReferenceDevice(VirtualDevice::RefDevMode::Dpi600);
     pDevice->SetMapMode(MapMode(MapUnit::Map100thMM));
     EditEngine aEngine(xPool.get());
     aEngine.SetRefDevice(pDevice.get());
@@ -14269,6 +14278,11 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                     nWidth -= nSidesOfChild;
                     // the words stand in the width the shape leaves its text
                     sal_Int64 nInset(0);
+                    // the height the node is stated with, which its corners follow where its
+                    // text is lower
+                    const sal_Int64 nStatedHeight(std::max<sal_Int64>(
+                        nOwnHeight,
+                        static_cast<sal_Int64>(oPartOfFont.value_or(0.0) * fFont * 36000.0)));
                     const sal_Int64 nText(
                         aParagraphs.empty()
                             ? 0
@@ -14278,8 +14292,11 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                                   static_cast<sal_Int64>(fOverUnder * fFont * fPoint), fTextFont,
                                   aFontOfParagraph, aLevels,
                                   spaceAfterPartsOf(*aNode->second),
-                                  measuredFontOf(rDgm, pChild), bGrows, &nInset));
-                    if (!aParagraphs.empty()
+                                  measuredFontOf(rDgm, pChild), bGrows, &nInset, nStatedHeight));
+                    // a text that grows has its words checked in the width the row gives it; a
+                    // fixed one is fitted to its own box later on, which may be other than its
+                    // share of the row, Sub-Step_Process's circles
+                    if (bGrows && !aParagraphs.empty()
                         && measureWidestWord(aParagraphs, fTextFont, measuredFontOf(rDgm, pChild),
                                              aFontOfParagraph, aLevels)
                                > nWidth - 2 * nInset)
@@ -16503,6 +16520,10 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                 }
                 const SpaceAfterParts aSpaceAfter(spaceAfterPartsOf(getLayoutNode()));
                 size_t nParagraph(0);
+                // a size in the data counts for a text set by hand only, custT, any other
+                // takes the Diagram's font
+                const rtl::Reference<svx::diagram::Point> xData(firstDataNodeOf(rDgm, rShape));
+                const bool bFollowsDiagram(xData.is() && !xData->mbCustomText);
                 for (auto& aParagraph : pTextBody->getParagraphs())
                 {
                     const sal_Int32 nLevel(
@@ -16534,7 +16555,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                     nParagraph++;
                     for (auto& aRun : aParagraph->getRuns())
                         if (!aRun->getTextCharacterProperties().moHeight.has_value()
-                            || rSizedByLayout.count(aRun.get()))
+                            || bFollowsDiagram || rSizedByLayout.count(aRun.get()))
                         {
                             aRun->getTextCharacterProperties().moHeight = fOwnFont * 100;
                             rSizedByLayout.insert(aRun.get());

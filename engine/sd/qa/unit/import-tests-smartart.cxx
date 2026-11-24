@@ -4403,6 +4403,74 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testOrgChartAssistantIsAChildWhereLay
     CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aOne.GetWidth()), double(aAssistant.GetWidth()), 3.0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testDataSizeOfTextNotSetByHandFollowsDiagram)
+{
+    // The data gives the child texts 20 pt, but no point says its text was set by hand, custT.
+    // Such a text takes the Diagram's font, as the reference program does, which fits them
+    // much larger.
+    createSdImpressDoc("pptx/smartart-data-size-not-by-hand.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"ChildA2"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_GREATER(30.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testFixedTextWordsFitItsOwnBox)
+{
+    // A Sub-Step Process in Arial shows the texts of its circles at 18 pt in the reference
+    // program. The circles are fixed boxes, larger than their share of the row, and the words
+    // of their texts are fitted to the circles themselves, where "Three" fits at 18 pt.
+    createSdImpressDoc("pptx/smartart-fixed-text-own-box-words.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"Three"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_GREATEREQUAL(18.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextMeasuredOnTheReferenceDevice)
+{
+    // The circles of a Sub-Step Process in Arial hold "Three" at 18 pt in the reference program,
+    // at 19 pt it is wider than the circle. Measured at the screen's resolution the word came
+    // out narrower at 19 pt than the font makes it, so it seemed to fit.
+    createSdImpressDoc("pptx/smartart-fixed-text-own-box-words.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"Three"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(18.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testGrowingTextCornersFollowTheStatedHeight)
+{
+    // The rounded boxes of this Diagram grow with their text but are stated much higher than it.
+    // Their corners, and so the room for "Middle", follow the height they have, not the one of
+    // the text: the reference program shows the texts at 40 pt, at 41 "Middle" is too wide.
+    createSdImpressDoc("pptx/smartart-growing-text-stated-height-corners.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"Middle"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(40.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
