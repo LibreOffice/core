@@ -3163,10 +3163,9 @@ function showWelcomeSVG() {
 			global.collab.onDisconnect();
 	}
 
-	// The browser reports that the network went away. No close reaches the page then, so the
-	// page closes the signed-in socket itself, without a bye. A sign-in that runs ends by
-	// itself.
-	global.collab.onNetworkOffline = function() {
+	// No close reaches the page when its network goes away or its computer sleeps, so the page
+	// closes the signed-in socket itself, without a bye. A sign-in that runs ends by itself.
+	global.collab.dropSilentConnection = function() {
 		if (!global.collab.signedIn)
 			return;
 
@@ -3174,6 +3173,27 @@ function showWelcomeSVG() {
 		collabDropped();
 		try { ws.close(); }
 		catch (e) { /* already closed */ }
+	};
+
+	// The time of the last sleep check, from Date.now.
+	global.collab.lastSleepCheck = Date.now();
+
+	// A computer that sleeps runs no timer, so a gap of over 90 s between two checks means that
+	// it slept. Returns whether it slept since the previous check.
+	global.collab.sleptSinceLastCheck = function() {
+		const now = Date.now();
+		const slept = now - global.collab.lastSleepCheck > 90 * 1000;
+		global.collab.lastSleepCheck = now;
+		return slept;
+	};
+
+	// The close of the server can be lost while the computer sleeps, so after a sleep a page
+	// that reconnects closes its connection, which starts the reconnect. The time of the check
+	// updates on every page, so a page that gets its remote document later starts from a recent
+	// check.
+	global.collab.checkForSleep = function() {
+		if (global.collab.sleptSinceLastCheck() && global._codaRemoteInfo)
+			global.collab.dropSilentConnection();
 	};
 
 	// Upload a file using the /cool/collab/ws WebSocket endpoint (token-based).

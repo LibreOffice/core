@@ -24,6 +24,7 @@ class CollabReconnectRig {
 	private pageRemoteInfo: any;
 	private pageSetTimeout: any;
 	private pageClearTimeout: any;
+	private pageDateNow: any;
 
 	constructor(page: DocumentPage) {
 		this.page = page;
@@ -31,6 +32,7 @@ class CollabReconnectRig {
 		this.pageWebSocket = page.window.WebSocket;
 		this.pageLeft = this.collab.left;
 		this.pageRemoteInfo = page.window._codaRemoteInfo;
+		this.pageDateNow = page.window.Date.now;
 
 		const sockets = this.sockets;
 		const pageWebSocket = this.pageWebSocket;
@@ -91,6 +93,7 @@ class CollabReconnectRig {
 		this.collab.left = this.pageLeft;
 		this.page.window._codaRemoteInfo = this.pageRemoteInfo;
 		this.page.window.WebSocket = this.pageWebSocket;
+		this.page.window.Date.now = this.pageDateNow;
 		const timers = this.page.window.app.timerRegistry;
 		timers.setTimeout = this.pageSetTimeout;
 		timers.clearTimeout = this.pageClearTimeout;
@@ -138,6 +141,19 @@ class CollabReconnectRig {
 	// The browser reports that the network went away ('offline') or returned ('online').
 	network(event: string): void {
 		this.page.window.dispatchEvent(new this.page.window.Event(event));
+	}
+
+	// The clock of the page jumps forward by milliseconds, as after a sleep.
+	sleep(milliseconds: number): void {
+		const pageDateNow = this.pageDateNow;
+		const dateClass = this.page.window.Date;
+		this.page.window.Date.now = () =>
+			pageDateNow.call(dateClass) + milliseconds;
+	}
+
+	// A tick of the sleep check runs, as the timer of the page does.
+	checkForSleep(): void {
+		this.collab.checkForSleep();
 	}
 
 	// The timer of the try that waits the longest fires.
@@ -368,5 +384,90 @@ describe('The /cool/collab connection of a page when its network goes away', fun
 		rig.network('online');
 		nodeassert.equal(rig.sockets[0].closed, 0);
 		nodeassert.equal(rig.sockets.length, 1);
+	});
+});
+
+describe('The /cool/collab connection of a page after the computer sleeps', function () {
+	let page: DocumentPage;
+	let rig: CollabReconnectRig;
+
+	before(async function () {
+		this.timeout(60000);
+		page = await openDocumentPage('text');
+	});
+
+	after(function () {
+		page?.close();
+	});
+
+	beforeEach(function () {
+		rig = new CollabReconnectRig(page);
+		// Each test starts right after a check.
+		rig.collab.sleptSinceLastCheck();
+	});
+
+	afterEach(async function () {
+		await rig.remove();
+	});
+
+	it('is checked by a timer of the page', function () {
+		nodeassert.equal(
+			page.window.app.timerRegistry.hasActive('collab-sleep-check'),
+			true,
+		);
+	});
+
+	it('is closed without a bye and opened again after a long sleep', async function () {
+		await rig.signIn();
+		rig.sleep(91 * 1000);
+		rig.checkForSleep();
+		nodeassert.equal(rig.sockets[0].closed, 1);
+		nodeassert.deepEqual(rig.sentMessages(rig.sockets[0]), []);
+		nodeassert.equal(rig.sockets.length, 2);
+	});
+
+	it('is kept after a gap of one minute', async function () {
+		await rig.signIn();
+		rig.sleep(60 * 1000);
+		rig.checkForSleep();
+		nodeassert.equal(rig.sockets[0].closed, 0);
+		nodeassert.equal(rig.sockets.length, 1);
+	});
+
+	it('is kept between two ticks of the timer', async function () {
+		await rig.signIn();
+		rig.sleep(10 * 1000);
+		rig.checkForSleep();
+		nodeassert.equal(rig.sockets[0].closed, 0);
+	});
+
+	it('is opened again only once after one sleep', async function () {
+		await rig.signIn();
+		rig.sleep(91 * 1000);
+		rig.checkForSleep();
+		rig.checkForSleep();
+		nodeassert.equal(rig.sockets.length, 2);
+	});
+
+	it('is kept when the page gets its remote document long after its last sleep', async function () {
+		const remoteInfo = page.window._codaRemoteInfo;
+		delete page.window._codaRemoteInfo;
+		await rig.signIn();
+		rig.sleep(91 * 1000);
+		rig.checkForSleep();
+		page.window._codaRemoteInfo = remoteInfo;
+		rig.checkForSleep();
+		nodeassert.equal(rig.sockets[0].closed, 0);
+		nodeassert.equal(rig.sockets.length, 1);
+	});
+
+	it('is left alone while its sign-in runs', async function () {
+		const signIn = rig.connect();
+		rig.sleep(91 * 1000);
+		rig.checkForSleep();
+		nodeassert.equal(rig.sockets[0].closed, 0);
+		nodeassert.equal(rig.sockets.length, 1);
+		rig.sockets[0].close();
+		await nodeassert.rejects(signIn, /closed before authentication/);
 	});
 });

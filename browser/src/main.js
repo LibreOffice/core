@@ -251,7 +251,7 @@ global.collab.onDisconnect = _codaReconnect;
 // now, which starts the reconnect.
 window.addEventListener('offline', function() {
 	if (window._codaRemoteInfo)
-		global.collab.onNetworkOffline();
+		global.collab.dropSilentConnection();
 });
 
 // The browser reports that the network returned. A try that waits for its timer starts now, and
@@ -263,6 +263,8 @@ window.addEventListener('online', function() {
 	_codaReconnectDelay = 0;
 	_codaReconnect();
 });
+
+app.timerRegistry.setInterval('collab-sleep-check', global.collab.checkForSleep, 10 * 1000);
 
 // Download the files that the cloud account of this document lists. Only the Qt app stores
 // them, from its editor page in an account window.
