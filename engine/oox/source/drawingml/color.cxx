@@ -782,7 +782,11 @@ model::ComplexColor Color::getComplexColor() const
             setResolvedRgb( rGraphicHelper.getSystemColor( mnC1, ::Color(ColorTransparency, mnC2) ) );
             break;
         case model::ColorType::Placeholder:
-            setResolvedRgb( nPhClr );
+            // the transparency of the placeholder is not part of its color, only 0xffffffff
+            // stands for no placeholder at all
+            setResolvedRgb( nPhClr == ::Color(ColorTransparency, 0xffffffff)
+                                ? nPhClr
+                                : ::Color(ColorTransparency, sal_uInt32(nPhClr) & 0xffffff) );
             break;
 
         case model::ColorType::Finalized:

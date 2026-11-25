@@ -341,6 +341,18 @@ awt::Size lclGetOriginalSize( const GraphicHelper& rGraphicHelper, const Referen
     return aSizeHmm;
 }
 
+// transparency in percent of rColor: its own where it has one, the one of nPhClr where it is the
+// placeholder for it, as a Diagram's color list gives it to the shapes of a style label
+sal_Int16 lclTransparencyOf(const Color& rColor, ::Color nPhClr)
+{
+    if (rColor.hasTransparency())
+        return rColor.getTransparency();
+    if (rColor.isPlaceHolder() && nPhClr != ::Color(ColorTransparency, 0xffffffff)
+        && nPhClr.IsTransparent())
+        return static_cast<sal_Int16>(std::round((255 - nPhClr.GetAlpha()) * 100.0 / 255.0));
+    return 0;
+}
+
 } // namespace
 
 void GradientFillProperties::assignUsed( const GradientFillProperties& rSourceProps )
@@ -447,16 +459,10 @@ void FillProperties::pushToPropMap(ShapePropertyMap& rPropMap, const GraphicHelp
             {
                 ::Color aFillColor = maFillColor.getColor(rGraphicHelper, nPhClr);
                 rPropMap.setProperty(ShapeProperty::FillColor, aFillColor);
-                if( maFillColor.hasTransparency() )
-                    rPropMap.setProperty( ShapeProperty::FillTransparency, maFillColor.getTransparency() );
-                // a placeholder takes the transparency of the color it stands for, as a Diagram's
-                // color list gives it to the shapes of a style label
-                else if (maFillColor.isPlaceHolder()
-                         && nPhClr != ::Color(ColorTransparency, 0xffffffff)
-                         && nPhClr.IsTransparent())
-                    rPropMap.setProperty(ShapeProperty::FillTransparency,
-                                         static_cast<sal_Int16>(std::round(
-                                             (255 - nPhClr.GetAlpha()) * 100.0 / 255.0)));
+                // a placeholder takes the transparency of the color it stands for
+                if (const sal_Int16 nTransparency = lclTransparencyOf(maFillColor, nPhClr);
+                    maFillColor.hasTransparency() || nTransparency != 0)
+                    rPropMap.setProperty(ShapeProperty::FillTransparency, nTransparency);
 
                 model::ComplexColor aComplexColor;
                 // It's a theme color if there's no explicit color given in the
@@ -493,19 +499,6 @@ void FillProperties::pushToPropMap(ShapePropertyMap& rPropMap, const GraphicHelp
                 basegfx::BColorStops aTransparencyStops;
                 bool bContainsTransparency(false);
 
-                // a stop that is the placeholder takes the transparency of the color it stands
-                // for, as for a solid fill, where it has none of its own
-                const bool bPhClrTransparent(nPhClr != ::Color(ColorTransparency, 0xffffffff)
-                                             && nPhClr.IsTransparent());
-                const auto aTransparencyOf = [&](const Color& rStop) -> sal_Int16 {
-                    if (rStop.hasTransparency())
-                        return rStop.getTransparency();
-                    if (rStop.isPlaceHolder() && bPhClrTransparent)
-                        return static_cast<sal_Int16>(
-                            std::round((255 - nPhClr.GetAlpha()) * 100.0 / 255.0));
-                    return 0;
-                };
-
                 // convert to BColorStops, check for contained transparency
                 for (const auto& rCandidate : maGradientProps.maGradientStops)
                 {
@@ -513,8 +506,10 @@ void FillProperties::pushToPropMap(ShapePropertyMap& rPropMap, const GraphicHelp
                     // (lumMod, etc). So those get lost at this point.
                     const ::Color aColor(rCandidate.second.getColor(rGraphicHelper, nPhClr));
                     aColorStops.addStop(rCandidate.first, aColor.getBColor());
-                    bContainsTransparency
-                        = bContainsTransparency || aTransparencyOf(rCandidate.second) != 0;
+                    // a stop that is the placeholder takes the transparency of the color it stands
+                    // for, as for a solid fill
+                    bContainsTransparency = bContainsTransparency
+                                            || lclTransparencyOf(rCandidate.second, nPhClr) != 0;
                 }
 
                 // if we have transparency, convert to BColorStops
@@ -522,7 +517,8 @@ void FillProperties::pushToPropMap(ShapePropertyMap& rPropMap, const GraphicHelp
                 {
                     for (const auto& rCandidate : maGradientProps.maGradientStops)
                     {
-                        const double fTrans(aTransparencyOf(rCandidate.second) * (1.0/100.0));
+                        const double fTrans(lclTransparencyOf(rCandidate.second, nPhClr)
+                                            * (1.0 / 100.0));
                         aTransparencyStops.addStop(rCandidate.first, basegfx::BColor(fTrans, fTrans, fTrans));
                     }
                 }

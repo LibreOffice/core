@@ -3671,6 +3671,30 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testGradientFillKeepsTheTransparencyO
         CPPUNIT_ASSERT_DOUBLES_EQUAL(0.5, rStop.StopColor.Red, 0.01);
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testGradientFillKeepsItsColorOverHalfTransparent)
+{
+    // The colors of the Radial Venn are more than half transparent: the circles keep their color
+    // and are transparent by that much.
+    createSdImpressDoc("pptx/smartart-gradient-fill-transparency-over-half.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<beans::XPropertySet> xCircle(findChildShapeByText(xDiagram, u"Center 49pt"_ustr),
+                                                uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(drawing::FillStyle_GRADIENT,
+                         xCircle->getPropertyValue(u"FillStyle"_ustr).get<drawing::FillStyle>());
+    awt::Gradient2 aGradient;
+    CPPUNIT_ASSERT(xCircle->getPropertyValue(u"FillGradient"_ustr) >>= aGradient);
+    CPPUNIT_ASSERT(aGradient.ColorStops.hasElements());
+    for (const awt::ColorStop& rStop : aGradient.ColorStops)
+        CPPUNIT_ASSERT(rStop.StopColor.Red < 0.99 || rStop.StopColor.Green < 0.99
+                       || rStop.StopColor.Blue < 0.99);
+    awt::Gradient2 aTransparence;
+    CPPUNIT_ASSERT(xCircle->getPropertyValue(u"FillTransparenceGradient"_ustr) >>= aTransparence);
+    CPPUNIT_ASSERT(aTransparence.ColorStops.hasElements());
+    for (const awt::ColorStop& rStop : aTransparence.ColorStops)
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(0.6, rStop.StopColor.Red, 0.01);
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testOrgChartAssistantsStandInRowsBesideTheLine)
 {
     // An Organization Chart whose root has three assistants and three children: the assistants
