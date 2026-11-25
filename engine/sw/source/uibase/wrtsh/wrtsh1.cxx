@@ -2185,6 +2185,11 @@ SwWrtShell::SwWrtShell( SwWrtShell& rSh, vcl::Window *_pWin, SwView &rShell )
     SetSfxViewShell( static_cast<SfxViewShell *>(&rShell) );
     SetFlyMacroLnk( LINK(this, SwWrtShell, ExecFlyMac) );
 
+    // In the kit each view belongs to its own user, so the cursor of a view that joins the
+    // document starts at the start of the document, as it does in a view that loads it.
+    if (comphelper::COKit::isActive())
+        SwCursorShell::SttEndDoc(/*bStt=*/true);
+
     // place the cursor on the first field...
     Fieldmark *pBM = nullptr;
     if (IsFormProtected() && (pBM = GetFieldmarkAfter()) !=nullptr) {

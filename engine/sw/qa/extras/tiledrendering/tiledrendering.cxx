@@ -1863,6 +1863,35 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testCreateViewTextSelection)
     CPPUNIT_ASSERT(!aView2.m_aViewSelection.isEmpty());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testCreateViewCursorAtDocumentStart)
+{
+    // Given a document with three pages, where the cursor of the first view is on the last page:
+    createDoc("3pages.odt");
+    SwView* pView1 = getSwDocShell()->GetView();
+    SwWrtShell& rWrtShell1 = pView1->GetWrtShell();
+    rWrtShell1.SttEndDoc(/*bStt=*/false);
+    sal_uInt16 nPhysicalPage = 0;
+    sal_uInt16 nVirtualPage = 0;
+    rWrtShell1.GetPageNum(nPhysicalPage, nVirtualPage);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(3), nPhysicalPage);
+
+    // When a second view joins the document:
+    KitHelper::createView();
+    SwView* pView2 = dynamic_cast<SwView*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView2);
+    CPPUNIT_ASSERT(pView2 != pView1);
+
+    // Then the cursor of the second view is on the first page, as it is in a view that loads the
+    // document:
+    pView2->GetWrtShell().GetPageNum(nPhysicalPage, nVirtualPage);
+    // Without the fix in place, this was 3: the second view started at the cursor of the first.
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(1), nPhysicalPage);
+
+    // And the cursor of the first view stays on the last page:
+    rWrtShell1.GetPageNum(nPhysicalPage, nVirtualPage);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(3), nPhysicalPage);
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testRedlineColors)
 {
     // Load a document.
