@@ -1,4 +1,4 @@
-/* global describe it cy beforeEach require expect */
+/* global describe it cy beforeEach afterEach require expect */
 
 var helper = require('../../common/helper');
 var desktopHelper = require('../../common/desktop_helper');
@@ -16,6 +16,13 @@ describe(['tagdesktop'], 'Top toolbar tests.', { testIsolation: false }, functio
 		helper.typeIntoInputField(helper.addressInputSelector, 'A1');
 		cy.getFrameWindow().then((win) => {
 			this.win = win;
+		});
+	});
+
+	afterEach(function() {
+		// The palette chosen in the color picker is remembered, the color tests expect Standard.
+		cy.getFrameWindow().then((win) => {
+			win.prefs.set('colorPalette', 'StandardColors');
 		});
 	});
 
@@ -232,6 +239,23 @@ describe(['tagdesktop'], 'Top toolbar tests.', { testIsolation: false }, functio
 		// the entry in the palette itself.
 		cy.cGet('.ui-color-picker-palette .ui-color-picker-entry[value="3FAF46"]').should('be.checked');
 		cy.realPress('Escape');
+	});
+
+	it('Color palette offers the palettes installed in core.', function() {
+		helper.setDummyClipboardForCopy();
+		desktopHelper.getCompactIconArrow('Color').click();
+		cy.cGet('.ui-color-picker').should('be.visible');
+		// html.soc is installed in share/palette, so the picker lists it.
+		cy.cGet('#color-palette-listbox option[value="palette-html"]').should('exist');
+		cy.cGet('#color-palette-listbox option[value="palette-chart-palettes"]').should('not.exist');
+		cy.cGet('#color-palette-listbox').select('palette-html');
+		// "Snow" is only in the HTML palette, and its tooltip is the name from html.soc.
+		cy.cGet('.ui-color-picker-palette .ui-color-picker-entry[value="FFFAFA"]')
+			.should('have.attr', 'data-cooltip', 'Snow');
+		desktopHelper.selectColorFromPalette('FFFAFA');
+		calcHelper.selectEntireSheet();
+		helper.copy();
+		cy.cGet('#copy-paste-container table td font').should('have.attr', 'color', '#FFFAFA');
 	});
 
 	it('Font color indicator keeps the last applied color across cells.', function() {

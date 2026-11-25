@@ -655,6 +655,56 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		return new cool.Bounds(topLeftTwips, bottomRightTwips);
 	},
 
+	// Rebuilds app.colorPalettes from a colorpalettes message: Standard first, then the
+	// palettes installed in core, then the palettes of the document, the order desktop uses.
+	// A palette that the message leaves out keeps the colors of the earlier message.
+	_updateColorPalettes: function (json) {
+		const old = app.colorPalettes;
+		const result = {};
+		// A palette without colors is not listed, for example Document colors in Impress.
+		const add = function (key, name, colors) {
+			if (colors && colors.length)
+				result[key] = { name: name, colors: colors };
+		};
+
+		const files = json.Palettes;
+		const standard = files && files.find(function (palette) {
+			return palette.id === 'standard';
+		});
+		add('StandardColors', _('Standard'),
+			standard ? standard.colors : old.StandardColors && old.StandardColors.colors);
+
+		// The keys of the installed palettes have a prefix, so they cannot clash with the
+		// keys above and below, and a file name of digits keeps its place in the list.
+		if (files) {
+			for (const palette of files) {
+				if (palette.id !== 'standard')
+					add('palette-' + palette.id, palette.name, palette.colors);
+			}
+		} else {
+			for (const key in old) {
+				if (key.startsWith('palette-'))
+					result[key] = old[key];
+			}
+		}
+
+		const documentPalettes = {
+			ThemeColors: _('Theme colors'),
+			DocumentColors: _('Document colors'),
+		};
+		for (const key in documentPalettes) {
+			const colors = json[key] !== undefined ? json[key] : old[key] && old[key].colors;
+			add(key, documentPalettes[key], colors);
+		}
+
+		for (const key in json) {
+			if (key !== 'Palettes' && key !== 'ColorNames' && !documentPalettes[key])
+				window.app.console.warn('Unknown palette: "' + key + '"');
+		}
+
+		app.colorPalettes = result;
+	},
+
 	_onMessage: function (textMsg, img) {
 		this._saveMessageForReplay(textMsg);
 		// 'tile:' is the most common message type; keep this the first.
@@ -1149,26 +1199,10 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			}
 		}
 		else if (textMsg.startsWith('colorpalettes:')) {
-			var json = JSON.parse(textMsg.substring('colorpalettes:'.length + 1));
-
-			for (var key in json) {
-				if(key === 'ColorNames') {
-					window.app.colorNames = json[key];
-					continue;
-				}
-				if (app.colorPalettes[key]) {
-					app.colorPalettes[key].colors = json[key];
-				} else {
-					window.app.console.warn('Unknown palette: "' + key + '"');
-				}
-			}
-
-			// Remove empty palettes, eg. Document colors in Impress are empty
-			for (var key in app.colorPalettes) {
-				if (!app.colorPalettes[key].colors || !app.colorPalettes[key].colors.length) {
-					delete app.colorPalettes[key];
-				}
-			}
+			const json = JSON.parse(textMsg.substring('colorpalettes:'.length + 1));
+			if (json.ColorNames)
+				window.app.colorNames = json.ColorNames;
+			this._updateColorPalettes(json);
 		} else if (textMsg.startsWith('serveraudit:')) {
 			var serverAudit = textMsg.substr(12).trim();
 			if (serverAudit !== 'disabled') {

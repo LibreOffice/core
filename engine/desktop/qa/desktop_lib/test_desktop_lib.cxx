@@ -367,6 +367,7 @@ public:
     void testNoDuplicateTableSelection();
     void testMultiViewTableSelection();
     void testColorPaletteCallback();
+    void testColorPaletteCallbackTwoViewsJoin();
     void testTableContextOnLoad();
     void testNotebookbarAfterViewClosedEarly();
     void testGetInsertableFileWildcards();
@@ -519,6 +520,7 @@ public:
     CPPUNIT_TEST(testNoDuplicateTableSelection);
     CPPUNIT_TEST(testMultiViewTableSelection);
     CPPUNIT_TEST(testColorPaletteCallback);
+    CPPUNIT_TEST(testColorPaletteCallbackTwoViewsJoin);
     CPPUNIT_TEST(testTableContextOnLoad);
     CPPUNIT_TEST(testNotebookbarAfterViewClosedEarly);
     CPPUNIT_TEST(testGetInsertableFileWildcards);
@@ -3367,6 +3369,8 @@ public:
     bool m_bNotebookbarHasOwnFontNameBox = false;
     OString m_aLastContext;
     boost::property_tree::ptree m_aColorPaletteCallbackResult;
+    /// Whether any COLOR_PALETTES message had the installed palettes.
+    bool m_bColorPalettesWithPalettes = false;
     RedlineInfo m_aLastRedlineInfo;
     std::string m_searchTerm;
     int m_findReplaceDialogId;
@@ -3473,6 +3477,8 @@ public:
             m_aColorPaletteCallbackResult.clear();
             std::stringstream aStream(pPayload);
             boost::property_tree::read_json(aStream, m_aColorPaletteCallbackResult);
+            if (m_aColorPaletteCallbackResult.get_child_optional("Palettes"))
+                m_bColorPalettesWithPalettes = true;
             ++m_nColorPaletteCallbackCount;
         }
         break;
@@ -6629,6 +6635,35 @@ void DesktopKitTest::testColorPaletteCallback()
         CPPUNIT_ASSERT(!aValues.empty());
         CPPUNIT_ASSERT_EQUAL(size_t(6), aValues.size());
     }
+    {
+        // The palettes installed in share/palette, not only the theme and document colors.
+        // Without the fix in place, this test would have failed with:
+        // - No such node (Palettes)
+        boost::property_tree::ptree aPalettes
+            = aView1.m_aColorPaletteCallbackResult.get_child("Palettes");
+        bool bHasHtml = false;
+        for (const auto& rPalette : aPalettes)
+        {
+            const std::string aId = rPalette.second.get<std::string>("id");
+            // Chart series colors and the LibreOffice palette are not offered in the color
+            // picker.
+            CPPUNIT_ASSERT(aId != "chart-palettes");
+            CPPUNIT_ASSERT(aId != "libreoffice");
+            if (aId != "html")
+                continue;
+            bHasHtml = true;
+            CPPUNIT_ASSERT(!rPalette.second.get<std::string>("name").empty());
+            // The first row of html.soc, 12 columns wide, starting with "White".
+            const boost::property_tree::ptree& rFirstRow
+                = rPalette.second.get_child("colors").begin()->second;
+            CPPUNIT_ASSERT_EQUAL(size_t(12), rFirstRow.size());
+            CPPUNIT_ASSERT_EQUAL(std::string("ffffff"),
+                                 rFirstRow.begin()->second.get<std::string>("Value"));
+        }
+        CPPUNIT_ASSERT(bHasHtml);
+        // The names of the Standard colors, for the tooltips.
+        CPPUNIT_ASSERT(!aView1.m_aColorPaletteCallbackResult.get_child("ColorNames").empty());
+    }
 
     // Create view 2.
     pDocument->createView();
@@ -6637,10 +6672,34 @@ void DesktopKitTest::testColorPaletteCallback()
     Scheduler::ProcessEventsToIdle();
     {
         CPPUNIT_ASSERT_EQUAL(1, aView2.m_nColorPaletteCallbackCount);
+        CPPUNIT_ASSERT(aView2.m_aColorPaletteCallbackResult.get_child_optional("Palettes"));
+        // The first view gets the theme colors again, but not the installed palettes, which
+        // it has already.
+        CPPUNIT_ASSERT_EQUAL(2, aView1.m_nColorPaletteCallbackCount);
+        CPPUNIT_ASSERT(!aView1.m_aColorPaletteCallbackResult.get_child_optional("Palettes"));
         boost::property_tree::ptree aValues = aView1.m_aColorPaletteCallbackResult.get_child("ThemeColors");
         CPPUNIT_ASSERT(!aValues.empty());
         CPPUNIT_ASSERT_EQUAL(size_t(6), aValues.size());
     }
+}
+
+void DesktopKitTest::testColorPaletteCallbackTwoViewsJoin()
+{
+    COKitDocumentImpl* pDocument = loadDoc("ThemeDocument.docx");
+
+    // View 2 joins before the callbacks of view 1 are flushed.
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView1(pDocument);
+    pDocument->createView();
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView2(pDocument);
+    Scheduler::ProcessEventsToIdle();
+
+    // The message for the join of view 2 reaches view 1 while the message of view 1 with the
+    // installed palettes is still queued. View 1 gets both, not only the newer one.
+    CPPUNIT_ASSERT(aView1.m_bColorPalettesWithPalettes);
+    CPPUNIT_ASSERT_EQUAL(2, aView1.m_nColorPaletteCallbackCount);
+    CPPUNIT_ASSERT(aView2.m_bColorPalettesWithPalettes);
 }
 
 void DesktopKitTest::testTableContextOnLoad()

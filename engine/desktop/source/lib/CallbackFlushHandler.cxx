@@ -756,7 +756,6 @@ void CallbackFlushHandler::queue(const COKitCallbackType type, CallbackData& aCa
             case COKitCallbackType::A11Y_CARET_CHANGED:
             case COKitCallbackType::A11Y_TEXT_SELECTION_CHANGED:
             case COKitCallbackType::A11Y_FOCUSED_CELL_CHANGED:
-            case COKitCallbackType::COLOR_PALETTES:
             case COKitCallbackType::TOOLTIP:
             case COKitCallbackType::SHAPE_INNER_TEXT:
             case COKitCallbackType::SHAPE_DRAG_PREVIEW:
@@ -792,6 +791,13 @@ void CallbackFlushHandler::queue(const COKitCallbackType type, CallbackData& aCa
                     }
                 );
             }
+            break;
+
+            // A later message has the current theme and document colors, but only the message
+            // for a joining view has the installed palettes, so that one stays queued.
+            case COKitCallbackType::COLOR_PALETTES:
+                removeAll(type, [](const CallbackData& elemData)
+                          { return elemData.getPayload().indexOf("\"Palettes\"") == -1; });
             break;
 
             case COKitCallbackType::INVALIDATE_TILES:

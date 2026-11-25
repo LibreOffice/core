@@ -24,6 +24,8 @@
 #include <tools/json_writer.hxx>
 #include <osl/file.hxx>
 #include <unotools/pathoptions.hxx>
+#include <unotools/syslocale.hxx>
+#include <i18nlangtag/languagetag.hxx>
 #include <sfx2/objsh.hxx>
 #include <svx/drawitem.hxx>
 #include <svx/strings.hrc>
@@ -46,9 +48,12 @@
 
 #include <palettes.hxx>
 
+#include <algorithm>
+#include <map>
 #include <memory>
 #include <array>
 #include <stack>
+#include <utility>
 
 PaletteManager::PaletteManager() :
     mnMaxRecentColors(Application::GetSettings().GetStyleSettings().GetColorValueSetColumnCount()),
@@ -570,44 +575,6 @@ void PaletteManager::DispatchColorCommand(const OUString& aCommand, const NamedC
     }
 }
 
-void PaletteManager::generateColorNamesJSON(tools::JsonWriter& aTree)
-{
-    XColorListRef xUserColorList;
-    OUString aPaletteStandard = SvxResId(RID_SVXSTR_COLOR_PALETTE_STANDARD);
-    PaletteManager aPaletteManager;
-    std::vector<OUString> aPaletteNames = aPaletteManager.GetPaletteList();
-    for (size_t i = 0, nLen = aPaletteNames.size(); i < nLen; ++i)
-    {
-        if (aPaletteStandard == aPaletteNames[i])
-        {
-            aPaletteManager.SetPalette(i);
-            xUserColorList
-                = XPropertyList::AsColorList(XPropertyList::CreatePropertyListFromURL(
-                    XPropertyListType::Color, aPaletteManager.GetSelectedPalettePath()));
-            if (!xUserColorList->Load())
-                xUserColorList = nullptr;
-            break;
-        }
-    }
-    if (xUserColorList)
-    {
-        auto colorNames = aTree.startArray("ColorNames");
-        int nCount = xUserColorList->Count();
-
-        for (int i = 0; i < nCount; i++)
-        {
-            XColorEntry* pColorEntry = xUserColorList->GetColor(i);
-            if (pColorEntry)
-            {
-                auto aColorTree = aTree.startStruct();
-                aTree.put("hexCode", pColorEntry->GetColor().AsRGBHEXString());
-                aTree.put("name", pColorEntry->GetName());
-            }
-        }
-    }
-}
-
-// TODO: make it generic, send any palette
 void PaletteManager::generateJSON(tools::JsonWriter& aTree, const std::set<Color>& rColors)
 {
     auto aColorListTree = aTree.startArray("DocumentColors");
@@ -632,6 +599,84 @@ void PaletteManager::generateJSON(tools::JsonWriter& aTree, const std::set<Color
             aColorIt++;
             if (aColorIt == rColors.end())
                 break;
+        }
+    }
+}
+
+namespace
+{
+/// The file name of the palette without extension, for example "standard" for standard.soc.
+OUString lcl_getPaletteId(Palette& rPalette)
+{
+    return INetURLObject(rPalette.GetPath()).GetBase();
+}
+
+/// The colors of a palette file. The files only change on restart, so each file is read once
+/// per process and UI language. Loading translates the color names to the UI language.
+const std::vector<NamedColor>& lcl_getPaletteColors(Palette& rPalette)
+{
+    static std::map<std::pair<OUString, OUString>, std::vector<NamedColor>> aColorsByFile;
+    const std::pair<OUString, OUString> aKey(rPalette.GetPath(),
+                                             SvtSysLocale().GetUILanguageTag().getBcp47());
+    auto it = aColorsByFile.find(aKey);
+    if (it == aColorsByFile.end())
+        it = aColorsByFile.emplace(aKey, rPalette.GetColorList()).first;
+    return it->second;
+}
+}
+
+void PaletteManager::generateColorNamesJSON(tools::JsonWriter& aTree)
+{
+    for (const auto& pPalette : m_Palettes)
+    {
+        if (lcl_getPaletteId(*pPalette) != "standard")
+            continue;
+
+        auto aColorNamesTree = aTree.startArray("ColorNames");
+        for (const NamedColor& rColor : lcl_getPaletteColors(*pPalette))
+        {
+            auto aColorTree = aTree.startStruct();
+            aTree.put("hexCode", rColor.m_aColor.AsRGBHEXString());
+            aTree.put("name", rColor.m_aName);
+        }
+        break;
+    }
+}
+
+void PaletteManager::generatePalettesJSON(tools::JsonWriter& aTree)
+{
+    const StyleSettings& rStyleSettings = Application::GetSettings().GetStyleSettings();
+    const sal_uInt32 nColumnCount
+        = std::max<sal_uInt32>(rStyleSettings.GetColorValueSetColumnCount(), 1);
+
+    auto aPalettesTree = aTree.startArray("Palettes");
+    for (const auto& pPalette : m_Palettes)
+    {
+        // The file name is the stable id, the name shown to the user is translated.
+        const OUString aId = lcl_getPaletteId(*pPalette);
+        // Colors of chart data series, not a palette to pick colors from, and the palette
+        // with the LibreOffice brand colors.
+        if (aId == "chart-palettes" || aId == "libreoffice")
+            continue;
+
+        const std::vector<NamedColor>& rColors = lcl_getPaletteColors(*pPalette);
+        if (rColors.empty())
+            continue;
+
+        auto aPaletteTree = aTree.startStruct();
+        aTree.put("id", aId);
+        aTree.put("name", pPalette->GetName());
+        auto aRowsTree = aTree.startArray("colors");
+        for (size_t nRowStart = 0; nRowStart < rColors.size(); nRowStart += nColumnCount)
+        {
+            auto aRowTree = aTree.startAnonArray();
+            const size_t nRowEnd = std::min<size_t>(nRowStart + nColumnCount, rColors.size());
+            for (size_t i = nRowStart; i < nRowEnd; ++i)
+            {
+                auto aColorTree = aTree.startStruct();
+                aTree.put("Value", rColors[i].m_aColor.AsRGBHexString().toUtf8());
+                aTree.put("Name", rColors[i].m_aName);
+            }
         }
     }
 }

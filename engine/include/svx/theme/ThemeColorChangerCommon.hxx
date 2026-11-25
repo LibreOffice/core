@@ -16,6 +16,8 @@
 #include <svx/svdview.hxx>
 #include <svl/undo.hxx>
 
+class SfxViewShell;
+
 namespace svx
 {
 namespace theme
@@ -23,9 +25,14 @@ namespace theme
 SVXCORE_DLLPUBLIC void updateSdrObject(model::ColorSet const& rColorSet, SdrObject* pObject,
                                        SdrView* pView, SfxUndoManager* pUndoManager = nullptr);
 
-/// Sends to the COKit updated palettes
+/// Sends to the COKit the color palettes: the theme colors, the document colors, the
+/// palettes installed in the palette directories and the names of the Standard colors.
+///
+/// pView is a view that joins: it gets everything, and the other views of the document get
+/// the theme and document colors. Without pView, every view gets everything.
 SVXCORE_DLLPUBLIC void notifyKit(std::shared_ptr<model::ColorSet> const& pColorSet,
-                                 const std::set<Color>& rDocumentColors);
+                                 const std::set<Color>& rDocumentColors,
+                                 const SfxViewShell* pView = nullptr);
 }
 
 } // end svx namespace

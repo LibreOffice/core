@@ -91,7 +91,10 @@ public:
 
     /// Appends node for Document Colors into the ptree
     static void generateJSON(tools::JsonWriter& aTree, const std::set<Color>& rColors);
-    static void generateColorNamesJSON(tools::JsonWriter& aTree);
+    /// Appends the names of the colors of the Standard palette
+    void generateColorNamesJSON(tools::JsonWriter& aTree);
+    /// Appends the palettes loaded from the palette directories (*.soc, *.gpl, *.ase)
+    void generatePalettesJSON(tools::JsonWriter& aTree);
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

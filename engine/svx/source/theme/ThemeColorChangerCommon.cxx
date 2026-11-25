@@ -19,6 +19,7 @@
 #include <sal/config.h>
 
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/viewsh.hxx>
 
 #include <svx/EffectItems.hxx>
 #include <svx/PaletteManager.hxx>
@@ -180,8 +181,13 @@ void updateSdrObject(model::ColorSet const& rColorSet, SdrObject* pObject, SdrVi
         updateEditEngTextSections(rColorSet, pObject, *pView);
 }
 
-void notifyKit(std::shared_ptr<model::ColorSet> const& pColorSet,
-               const std::set<Color>& rDocumentColors)
+namespace
+{
+/// The payload of a COLOR_PALETTES message. bInstalledPalettes adds the palettes installed in
+/// the palette directories and the names of the Standard colors.
+OString lcl_generatePalettesPayload(std::shared_ptr<model::ColorSet> const& pColorSet,
+                                    const std::set<Color>& rDocumentColors,
+                                    bool bInstalledPalettes)
 {
     svx::ThemeColorPaletteManager aManager(pColorSet);
     tools::JsonWriter aTree;
@@ -190,10 +196,35 @@ void notifyKit(std::shared_ptr<model::ColorSet> const& pColorSet,
         aManager.generateJSON(aTree);
     if (rDocumentColors.size())
         PaletteManager::generateJSON(aTree, rDocumentColors);
+    if (bInstalledPalettes)
+    {
+        PaletteManager aPaletteManager;
+        aPaletteManager.generatePalettesJSON(aTree);
+        aPaletteManager.generateColorNamesJSON(aTree);
+    }
+    return aTree.finishAndGetAsOString();
+}
+}
 
-    PaletteManager::generateColorNamesJSON(aTree);
+void notifyKit(std::shared_ptr<model::ColorSet> const& pColorSet,
+               const std::set<Color>& rDocumentColors, const SfxViewShell* pView)
+{
+    if (!pView)
+    {
+        // Each message to all views carries the installed palettes too, so whichever message
+        // a view gets last has all of them.
+        KitHelper::notifyAllViews(COKitCallbackType::COLOR_PALETTES,
+                                  lcl_generatePalettesPayload(pColorSet, rDocumentColors, true));
+        return;
+    }
 
-    KitHelper::notifyAllViews(COKitCallbackType::COLOR_PALETTES, aTree.finishAndGetAsOString());
+    // The views that are already open get the current theme and document colors, they have
+    // the installed palettes from when they joined. The new view gets the full message after
+    // that, and a view keeps only the newest message of this type.
+    KitHelper::notifyAllViews(COKitCallbackType::COLOR_PALETTES,
+                              lcl_generatePalettesPayload(pColorSet, rDocumentColors, false));
+    pView->viewCallback(COKitCallbackType::COLOR_PALETTES,
+                        lcl_generatePalettesPayload(pColorSet, rDocumentColors, true));
 }
 
 } // end svx::theme namespace

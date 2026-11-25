@@ -88,6 +88,7 @@ class PaletteSOC final : public Palette
     OUString        maFPath;
     OUString        maSOCPaletteName;
     XColorListRef   mpColorList;
+    void            LoadPalette();
     PaletteSOC(const PaletteSOC&) = default;
 public:
     PaletteSOC( OUString aFPath, OUString aFName );

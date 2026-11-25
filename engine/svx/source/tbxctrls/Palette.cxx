@@ -350,6 +350,7 @@ void PaletteGPL::LoadColorSet(weld::IconView& pIconView)
 
 std::vector< NamedColor > PaletteGPL::GetColorList()
 {
+    LoadPalette();
     return maColors;
 }
 
@@ -489,14 +490,18 @@ const OUString& PaletteSOC::GetPath()
     return maFPath;
 }
 
+void PaletteSOC::LoadPalette()
+{
+    if( mbLoadedPalette )
+        return;
+    mbLoadedPalette = true;
+    mpColorList = XPropertyList::AsColorList(XPropertyList::CreatePropertyListFromURL(XPropertyListType::Color, maFPath));
+    (void)mpColorList->Load();
+}
+
 void PaletteSOC::LoadColorSet(SvxColorValueSet& rColorSet)
 {
-    if( !mbLoadedPalette )
-    {
-        mbLoadedPalette = true;
-        mpColorList = XPropertyList::AsColorList(XPropertyList::CreatePropertyListFromURL(XPropertyListType::Color, maFPath));
-        (void)mpColorList->Load();
-    }
+    LoadPalette();
     rColorSet.Clear();
     if( mpColorList.is() )
         rColorSet.addEntriesForXColorList( *mpColorList );
@@ -504,12 +509,7 @@ void PaletteSOC::LoadColorSet(SvxColorValueSet& rColorSet)
 
 void PaletteSOC::LoadColorSet(weld::IconView& pIconView)
 {
-    if( !mbLoadedPalette )
-    {
-        mbLoadedPalette = true;
-        mpColorList = XPropertyList::AsColorList(XPropertyList::CreatePropertyListFromURL(XPropertyListType::Color, maFPath));
-        (void)mpColorList->Load();
-    }
+    LoadPalette();
     pIconView.clear();
     if( mpColorList.is() )
         SvxColorIconView::addEntriesForXColorList( pIconView, *mpColorList );
@@ -517,6 +517,7 @@ void PaletteSOC::LoadColorSet(weld::IconView& pIconView)
 
 std::vector< NamedColor > PaletteSOC::GetColorList()
 {
+    LoadPalette();
     std::vector<NamedColor> aColors;
     if(!mpColorList.is())
         return aColors;

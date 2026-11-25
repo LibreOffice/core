@@ -69,7 +69,7 @@ type ColorEntry = {
 };
 
 type ColorItem = string;
-type CoreColorPalette = Array<Array<{ Value: ColorItem }>>;
+type CoreColorPalette = Array<Array<{ Value: ColorItem; Name?: string }>>;
 type ColorPalette = Array<Array<ColorItem>>;
 
 function findColorName(hexCode: string): string {
@@ -158,6 +158,7 @@ function createColor(
 	isCurrent: boolean,
 	themeColors: ThemeColor[],
 	groupName: string,
+	colorName?: string,
 ): Element {
 	const color = window.L.DomUtil.create(
 		'input',
@@ -181,6 +182,9 @@ function createColor(
 		);
 		if (found) colorTooltip = getThemeColorTooltip(found);
 	}
+	// The name that the palette gives the color, as desktop shows it. The custom and recent
+	// colors have none, so they get the name of the same color in the Standard palette.
+	if (!colorTooltip && colorName) colorTooltip = colorName;
 	if (!colorTooltip && window.app.colorNames)
 		colorTooltip = findColorName(colorItem);
 	if (!colorTooltip) colorTooltip = _('Unknown color');
@@ -359,6 +363,7 @@ function updatePalette(
 				currentColor == palette[i][j],
 				themeColors,
 				'palette-color',
+				detailedPalette[i][j].Name,
 			);
 		}
 	}
