@@ -61,10 +61,13 @@ window.L.TextInput = window.L.Layer.extend({
 		this._hasWorkingSelectionStart = undefined; // does it work ?
 		this._ignoreNextBackspace = false;
 
-		const hidden = this._stepsCaret() ? '' : ' aria-hidden="true"';
+		// The Windows text cursor indicator follows the caret only while the editable holds text,
+		// so the editable keeps a zero width space in front of the typed text.
+		this._caretMarker = this._usesCaretMarker() ? '\u200B' : '';
+		const hidden = this._caretMarker ? '' : ' aria-hidden="true"';
 		this._preSpaceChar = '<img id="pre-space" alt=" "' + hidden + '>';
 		this._postSpaceChar = '<img id="post-space" alt=" "' + hidden + '>';
-		this._initialContent = this._preSpaceChar + this._postSpaceChar;
+		this._initialContent = this._preSpaceChar + this._caretMarker + this._postSpaceChar;
 
 		// Debug flag, used in fancyLog(). See the debug() method.
 		// this._isDebugOn = true;
@@ -398,13 +401,14 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	getPlainTextContent: function() {
-		if (!this._textArea.querySelector('.caret-stop'))
-			return this._textArea.textContent;
-		let text = '';
-		const walker = this._createTextWalker();
-		for (let node = walker.nextNode(); node; node = walker.nextNode())
-			text += node.data;
-		return text;
+		let text = this._textArea.textContent;
+		if (this._textArea.querySelector('.caret-stop')) {
+			text = '';
+			const walker = this._createTextWalker();
+			for (let node = walker.nextNode(); node; node = walker.nextNode())
+				text += node.data;
+		}
+		return this._caretMarker && text.startsWith(this._caretMarker) ? text.slice(1) : text;
 	},
 
 	getHTML: function() {
@@ -420,7 +424,7 @@ window.L.TextInput = window.L.Layer.extend({
 		const images = elements && elements.images;
 		return content.length === 0 && !(images || []).some(this._isAnchoredImage)
 			? this._initialContent
-			: this._preSpaceChar + wrappedContent + this._postSpaceChar;
+			: this._preSpaceChar + this._caretMarker + wrappedContent + this._postSpaceChar;
 	},
 
 	// elements: the inline elements of content, see cool.InlineElements
@@ -908,6 +912,9 @@ window.L.TextInput = window.L.Layer.extend({
 			this._textArea._getSelectionEnd = function() {
 				return that._getSelectionEnd();
 			};
+			this._textArea._getPlainTextContent = function() {
+				return that.getPlainTextContent();
+			};
 		}
 
 		this._setupStyles();
@@ -1005,7 +1012,7 @@ window.L.TextInput = window.L.Layer.extend({
 		this._map.fire('handlerstatus', {hidden: false});
 	},
 
-	// he editable's caret from its top left corner, same height as doc cursor
+	// the editable's caret from its top left corner, same height as doc cursor
 	_setCaretHeight: function(height) {
 		const caret = this._getCaretOffset().height;
 		if (height <= 0 || !caret || Math.abs(height - caret) < 0.5)
@@ -1016,9 +1023,6 @@ window.L.TextInput = window.L.Layer.extend({
 
 	// the bottom of the editable's caret, from the editable's top left corner, and its height
 	_getCaretOffset: function() {
-		const step = this._caretStep;
-		if (step && this._textArea.contains(step.node))
-			return this._getOffsetAt(step.node, step.offset); // where it comes back to
 		if (!this._selectionInEditable())
 			return { x: 0, y: 0, height: 0 };
 		const selection = window.getSelection();
@@ -1079,39 +1083,34 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	_moveContainer: function(left, top) {
-		this._container.style.left = left + 'px';
-		this._container.style.top = top + 'px';
+		this._container.style.transform = 'translate(' + left + 'px, ' + top + 'px)';
 	},
 
-	_stepsCaret: function() {
-		return window.L.Browser.chrome;
+	_usesCaretMarker: function() {
+		return window.L.Browser.chrome && window.L.Browser.win && window.mode.isDesktop();
 	},
 
-	// Firefox requires reselection to move the caret
-	// Chromium requires a back and forth nudge
+	// The text cursor indicator moves when the selection changes. Chromium sees no change in the
+	// same place selected again, so the caret switches between the end of the text and the place
+	// after it, which look the same.
 	_reportCaret: function() {
-		this._endCaretStep();
 		if (this._isComposing || !this._hasCaret())
 			return;
 		const selection = window.getSelection();
 		const node = selection.focusNode;
 		const offset = selection.focusOffset;
-		if (!this._stepsCaret() || !selection.isCollapsed) {
+		if (!this._caretMarker || !selection.isCollapsed) {
 			selection.setBaseAndExtent(selection.anchorNode, selection.anchorOffset, node, offset);
 			return;
 		}
-		const length = node.nodeType === Node.TEXT_NODE ? node.length : node.childNodes.length;
-		const away = offset > 0 ? offset - 1 : Math.min(1, length);
-		if (away === offset)
+		const text = this._hasPostSpace() ? this._textArea.lastChild.previousSibling : null;
+		if (!text || text.nodeType !== Node.TEXT_NODE)
 			return;
-		// The editable moves by the length of the step the other way
-		// so that the caret stays in place.
-		const home = this._getOffsetAt(node, offset);
-		const there = this._getOffsetAt(node, away);
-		this._moveContainer(this._placedLeft + home.x - there.x, this._placedTop + home.y - there.y);
-		selection.setBaseAndExtent(node, away, node, away);
-		this._caretStep = { node: node, offset: offset, away: away };
-		this._caretStepTimer = app.timerRegistry.setTimeout('caret-step', this._endCaretStep.bind(this), 100);
+		const afterText = this._textArea.childNodes.length - 1;
+		if (node === text && offset === text.length)
+			selection.setBaseAndExtent(this._textArea, afterText, this._textArea, afterText);
+		else if (node === this._textArea && offset === afterText)
+			selection.setBaseAndExtent(text, text.length, text, text.length);
 	},
 
 	// move the editable to keep caret in place
@@ -1120,20 +1119,6 @@ window.L.TextInput = window.L.Layer.extend({
 		this._placedLeft += caretBefore.x - caret.x;
 		this._placedTop += caretBefore.y - caret.y;
 		this._moveContainer(this._placedLeft, this._placedTop);
-	},
-
-	// Puts the caret back from its step
-	_endCaretStep: function() {
-		const step = this._caretStep;
-		if (!step)
-			return;
-		app.timerRegistry.clearTimeout(this._caretStepTimer);
-		this._caretStep = null;
-		this._moveContainer(this._placedLeft, this._placedTop);
-		const selection = window.getSelection();
-		// unless something else moved the caret meanwhile
-		if (selection.isCollapsed && selection.focusNode === step.node && selection.focusOffset === step.away)
-			selection.setBaseAndExtent(step.node, step.offset, step.node, step.offset);
 	},
 
 	// Generic handle attached to most text area events, just for debugging purposes.
@@ -1233,7 +1218,6 @@ window.L.TextInput = window.L.Layer.extend({
 	// we get a beforeinput, but no input for them. Sometimes we can end up
 	// in a state where we lost our leading / terminal chars and can't recover
 	_onBeforeInput: function(ev) {
-		this._endCaretStep();
 		if (this._map.uiManager.isUIBlocked())
 			return;
 		this._statusLog('_onBeforeInput [');
@@ -1241,7 +1225,8 @@ window.L.TextInput = window.L.Layer.extend({
 		if (!this._isSelectionValid()) {
 			this._emptyArea();
 		}
-		else if (this._isInitialContent() && this._isCursorAtBeginning()) {
+		// In front of the caret marker the caret is misplaced, as in front of the pre-space.
+		else if ((this._isInitialContent() || this._caretMarker) && this._isCursorAtBeginning()) {
 			this._handleMisplacedCursorAtBeginning(ev);
 		}
 		// Firefox is not able to delete the <img> post space. Since no 'input' event is generated,
@@ -1293,7 +1278,8 @@ window.L.TextInput = window.L.Layer.extend({
 
 		// We use a different leading and terminal space character
 		// to differentiate backspace from delete, then replace the character.
-		if (!this._hasPreSpace()) { // missing initial space
+		// A backspace at the start takes the caret marker, when there is one.
+		if (!this._hasPreSpace() || (this._caretMarker && !this._hasCaretMarker())) {
 			if (this._map._debug.logKeyboardEvents) {
 				window.app.console.log('Sending backspace');
 			}
@@ -1452,8 +1438,7 @@ window.L.TextInput = window.L.Layer.extend({
 	_emptyArea: function(noSelect) {
 		this._statusLog('_emptyArea [');
 		this._fancyLog('empty-area');
-		this._endCaretStep();
-		const caretBefore = this._stepsCaret() && this._hasCaret() ? this._getCaretOffset() : null;
+		const caretBefore = this._caretMarker && this._hasCaret() ? this._getCaretOffset() : null;
 
 		this._ignoreInputCount++;
 		// Note: 0xA0 is 160, which is the character code for non-breaking space:
@@ -1486,7 +1471,6 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	_onCompositionStart: function(/*ev*/) {
-		this._endCaretStep();
 		this._isComposing = true;
 	},
 
@@ -1577,7 +1561,6 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	_onKeyDown: function(ev) {
-		this._endCaretStep();
 		if (this._map.uiManager.isUIBlocked())
 			return;
 
@@ -1957,7 +1940,21 @@ window.L.TextInput = window.L.Layer.extend({
 
 	_isInitialContent: function() {
 		var children = this._textArea.childNodes;
+		if (this._caretMarker)
+			return children.length === 3 && this._hasPreSpace() && this._hasPostSpace()
+				&& children[1].nodeType === Node.TEXT_NODE && children[1].data === this._caretMarker;
 		return children.length === 2 && this._hasPreSpace() && this._hasPostSpace();
+	},
+
+	// The text node after the pre-space starts with the caret marker.
+	_hasCaretMarker: function() {
+		const first = this._textArea.childNodes[1];
+		return !!first && first.nodeType === Node.TEXT_NODE && first.data.startsWith(this._caretMarker);
+	},
+
+	_caretMarkerNode: function() {
+		return this._caretMarker && this._hasPreSpace() && this._hasCaretMarker()
+			? this._textArea.childNodes[1] : null;
 	},
 
 	_isCursorAtBeginning: function() {
@@ -2006,7 +2003,7 @@ window.L.TextInput = window.L.Layer.extend({
 				if (offset === 0)         // cursor position: <div>|<img></img> ... <img></img></div>
 					return -1;
 				else if (offset === 1)    // cursor position: <div><img></img>| ... <img></img></div>
-					return 0;
+					return this._caretMarker ? -1 : 0; // in front of the caret marker
 			} else if (this._hasPostSpace()) {
 				if (offset === node.childNodes.length)    // cursor position: <div><img></img> ... <img></img>|</div>
 					return -2;
@@ -2018,13 +2015,16 @@ window.L.TextInput = window.L.Layer.extend({
 				node.parentNode);
 			node = node.parentNode.parentNode;
 		}
+		const markerNode = this._caretMarkerNode();
 		if (node.nodeType !== Node.TEXT_NODE) {
 			// beside an image the caret is between elements: count the text before it
-			if (node === this._textArea || !this._textArea.contains(node))
+			if ((node === this._textArea && !markerNode) || !this._textArea.contains(node))
 				return;
 			const before = document.createRange();
 			before.setStart(this._textArea, 0);
 			before.setEnd(node, offset);
+			if (markerNode && !before.toString().startsWith(this._caretMarker))
+				return -1; // in front of the caret marker
 			return this._getTextLength(before);
 		}
 
@@ -2032,10 +2032,11 @@ window.L.TextInput = window.L.Layer.extend({
 		var currentNode = walker.nextNode();
 		var pos = 0;
 		while (currentNode) {
+			const markerLength = currentNode === markerNode ? 1 : 0;
 			if (currentNode === node) {
-				return pos + offset;
+				return offset < markerLength ? -1 : pos + offset - markerLength;
 			}
-			pos += currentNode.textContent.length;
+			pos += currentNode.textContent.length - markerLength;
 			currentNode = walker.nextNode();
 		}
 	},
@@ -2067,10 +2068,13 @@ window.L.TextInput = window.L.Layer.extend({
 		selection.removeAllRanges();
 		var range = document.createRange();
 
-		// at the beginning we have no text node, so set cursor between <img> delimiters
+		// The empty editable holds no text, or the caret marker alone, and the caret goes after it.
 		if (this._isInitialContent()) {
-			range.setStart(this._textArea, 1);
-			range.setEnd(this._textArea, 1);
+			if (this._caretMarker)
+				range.setStart(this._textArea.childNodes[1], 1);
+			else
+				range.setStart(this._textArea, 1);
+			range.collapse(true);
 			selection.addRange(range);
 			this._statusLog('_setSelectionRange ]');
 			return;
@@ -2118,22 +2122,25 @@ window.L.TextInput = window.L.Layer.extend({
 		const walker = this._createTextWalker();
 		var currentNode = walker.nextNode(); // first text node in <div>
 		var pos = 0;
+		const markerNode = this._caretMarkerNode();
 		// walker iterates over text nodes only
 		while (currentNode) {
 			msg += '    current node: ' + currentNode + ', text content: "' + currentNode.textContent + '"\n';
-			var len = currentNode.textContent.length;
+			// the caret marker is not part of the plain text
+			const markerLength = currentNode === markerNode ? 1 : 0;
+			var len = currentNode.textContent.length - markerLength;
 			msg += '    pos: ' + pos + ', len: ' + len +'\n';
 			// after an image or a checkbox, the offset belongs to the text that follows it
 			const inUnit = getUnit(currentNode) !== null;
 			if (!startContainer && (start < pos + len || (start === pos + len && !inUnit))) {
 				startContainer = currentNode;
-				range.setStart(...getPositionOutsideUnit(currentNode, start - pos));
+				range.setStart(...getPositionOutsideUnit(currentNode, start - pos + markerLength));
 				msg += '    current node set as start: offset: ' + (start - pos) + '\n';
 			}
 			// The range end is set only after the range start has been set.
 			if (startContainer && (end < pos + len || (end === pos + len && !inUnit))) {
 				endContainer = currentNode;
-				range.setEnd(...getPositionOutsideUnit(currentNode, end - pos));
+				range.setEnd(...getPositionOutsideUnit(currentNode, end - pos + markerLength));
 				msg += '    current node set as end:   offset: ' + (end - pos) + '\n';
 				break;
 			}
@@ -2363,13 +2370,16 @@ window.L.TextInput = window.L.Layer.extend({
 		});
 	},
 
-	// the length of the text in range, but for caret stops
+	// the length of the text in range, but for caret stops and the caret marker
 	_getTextLength: function(range) {
 		const stops = [...this._textArea.querySelectorAll('.caret-stop')].filter((stop) => {
 			const text = stop.firstChild;
 			return text && range.isPointInRange(text, 0) && range.isPointInRange(text, text.length);
 		});
-		return range.toString().length - stops.length;
+		const marker = this._caretMarkerNode();
+		const markerLength = marker && range.isPointInRange(marker, 0)
+			&& range.isPointInRange(marker, 1) ? 1 : 0;
+		return range.toString().length - stops.length - markerLength;
 	},
 
 	_logCharCodeSequence: function(text) {

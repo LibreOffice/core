@@ -22,7 +22,7 @@
 const A11Y_FOCUS_ANNOUNCEMENT_MS = 500;
 
 class A11yTextInput extends window.L.TextInput {
-	_stepsCaret() {
+	_usesCaretMarker() {
 		return false;
 	}
 

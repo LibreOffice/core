@@ -1533,8 +1533,6 @@ function processToIdle(win) {
 	}).then(function() {
 		return waitForTimers(win, 'text-input-visible-area');
 	}).then(function() {
-		return waitForTimers(win, 'caret-step');
-	}).then(function() {
 		return waitUntilLayoutingIsIdle(win);
 	}).then(function() {
 		return waitForResizeObserver(win);

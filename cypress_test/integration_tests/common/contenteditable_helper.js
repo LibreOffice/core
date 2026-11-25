@@ -103,7 +103,9 @@ function checkHTMLContent(content) {
 function checkPlainContent(content) {
 	cy.log('>> checkPlainContent - start');
 
-	cy.get('@clipboard').should('have.text', content);
+	cy.get('@clipboard').should(($c) => {
+		expect($c.get(0)._getPlainTextContent()).to.equal(content);
+	});
 
 	cy.log('<< checkPlainContent - end');
 }
