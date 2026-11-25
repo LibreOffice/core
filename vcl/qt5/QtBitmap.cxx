@@ -150,7 +150,7 @@ BitmapBuffer* QtBitmap::AcquireBuffer(BitmapAccessMode mode)
 
     QImage& rImage = m_pScaledBuffer ? *m_pScaledBuffer : *m_pImage;
 
-    BitmapBuffer* pBuffer = new BitmapBuffer;
+    auto pBuffer = std::make_unique<BitmapBuffer>();
 
     pBuffer->mnWidth = rImage.width();
     pBuffer->mnHeight = rImage.height();
@@ -163,24 +163,21 @@ BitmapBuffer* QtBitmap::AcquireBuffer(BitmapAccessMode mode)
     switch (pBuffer->mnBitCount)
     {
         case 1:
-            pBuffer->maPalette = m_aPalette;
-            break;
         case 8:
             pBuffer->maPalette = m_aPalette;
             break;
+
         case 24:
-            pBuffer->maPalette = aEmptyPalette;
-            break;
         case 32:
-        {
             pBuffer->maPalette = aEmptyPalette;
             break;
-        }
+
         default:
             assert(false);
+            return nullptr;
     }
 
-    return pBuffer;
+    return pBuffer.release();
 }
 
 void QtBitmap::ReleaseBuffer(BitmapBuffer* pBuffer, BitmapAccessMode nMode)
