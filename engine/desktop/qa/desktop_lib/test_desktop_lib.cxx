@@ -386,6 +386,7 @@ public:
     void testObjectCommandsKeepTheObjectsProtection();
     void testTurnIn3D();
     void testTurnIn3DMovesTheInnerScene();
+    void testTurnedShapeCanBeSheared();
     void testTurningADiagramCanBeUndone();
     void testSelectionTextFollowsTheTextEdit();
     void testObjectPathCommands();
@@ -545,6 +546,7 @@ public:
     CPPUNIT_TEST(testObjectCommandsKeepTheObjectsProtection);
     CPPUNIT_TEST(testTurnIn3D);
     CPPUNIT_TEST(testTurnIn3DMovesTheInnerScene);
+    CPPUNIT_TEST(testTurnedShapeCanBeSheared);
     CPPUNIT_TEST(testTurningADiagramCanBeUndone);
     CPPUNIT_TEST(testSelectionTextFollowsTheTextEdit);
     CPPUNIT_TEST(testObjectPathCommands);
@@ -7229,6 +7231,47 @@ void DesktopKitTest::testObjectCommandsKeepTheObjectsProtection()
     // With nothing holding it, the same mapping makes the object wider.
     pDocument->setObjectTransform(mappingOf(*pObject, 0.0, 2.0).getStr(), "scale");
     CPPUNIT_ASSERT(pObject->GetSnapRect().GetWidth() > aWas.GetWidth());
+}
+
+// A shape that stands turned is sheared by a mapping that keeps both of its sides as long as they
+// were. Such a shape allows a resize in ratio only, and the shear is no resize.
+void DesktopKitTest::testTurnedShapeCanBeSheared()
+{
+    COKitDocumentImpl* pDocument = loadDoc("2slides.odp");
+    pDocument->initializeForRendering("{}");
+    SdrPageView* pPageView = nullptr;
+    firstObjectOfThePage(pPageView);
+    SdrPage* pPage = pPageView->GetPage();
+
+    rtl::Reference<SdrObjCustomShape> pShape
+        = new SdrObjCustomShape(pPage->getSdrModelFromSdrPage());
+    const OUString aType(u"rectangle"_ustr);
+    pShape->MergeDefaultAttributes(&aType);
+    pShape->SetLogicRect(tools::Rectangle(Point(2000, 2000), Size(4000, 4000)));
+    pPage->InsertObject(pShape.get());
+    pShape->Rotate(pShape->GetSnapRect().Center(), 3000_deg100, std::sin(M_PI / 6.0),
+                   std::cos(M_PI / 6.0));
+    CPPUNIT_ASSERT(pShape->GetRotateAngle() != 0_deg100);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), pShape->GetShearAngle().get());
+
+    // The side down is turned by 20 degrees and keeps its length. The side across stays.
+    basegfx::B2DHomMatrix aMapping;
+    basegfx::B2DPolyPolygon aOutline;
+    pShape->TRGetBaseGeometry(aMapping, aOutline);
+    const double fSlant(M_PI / 9.0);
+    const double fDownX(aMapping.get(0, 1));
+    const double fDownY(aMapping.get(1, 1));
+    aMapping.set(0, 1, fDownX * std::cos(fSlant) - fDownY * std::sin(fSlant));
+    aMapping.set(1, 1, fDownX * std::sin(fSlant) + fDownY * std::cos(fSlant));
+
+    const double fToTwips(o3tl::convert(1.0, o3tl::Length::mm100, o3tl::Length::twip));
+    OStringBuffer aSheared(OString::number(pShape->GetUniqueID()));
+    for (const auto& [nRow, nColumn] : { std::pair(0, 0), std::pair(1, 0), std::pair(0, 1),
+                                         std::pair(1, 1), std::pair(0, 2), std::pair(1, 2) })
+        aSheared.append("," + OString::number(aMapping.get(nRow, nColumn) * fToTwips));
+
+    pDocument->setObjectTransform(aSheared.getStr(), "shear");
+    CPPUNIT_ASSERT(pShape->GetShearAngle() != 0_deg100);
 }
 
 // A turn of a diagram, which the client names as a turn of every object of it, is one step to

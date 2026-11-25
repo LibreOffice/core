@@ -7210,12 +7210,20 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
                 aReached.decompose(aScaleBecomes, aTranslateBecomes, fRotateBecomes, fShearBecomes);
             }
 
-            // The size counts without its sign, since a mirror turns a factor over without
-            // changing the size.
-            const double fAcrossWas(std::abs(aScaleWas.getX()));
-            const double fDownWas(std::abs(aScaleWas.getY()));
-            const double fAcrossBecomes(std::abs(aScaleBecomes.getX()));
-            const double fDownBecomes(std::abs(aScaleBecomes.getY()));
+            /*
+                The size is the length of the object's two sides: the side across and the side
+                down, as the mapping lays them on the page. A shear that keeps both sides as long
+                as they were keeps the size, although the height at a right angle to the side
+                across becomes smaller. A length has no sign, so a mirror keeps the size too.
+            */
+            const auto lengthOfTheSide
+                = [](const basegfx::B2DHomMatrix& rMatrix, sal_uInt16 nSide) {
+                      return std::hypot(rMatrix.get(0, nSide), rMatrix.get(1, nSide));
+                  };
+            const double fAcrossWas(lengthOfTheSide(aOfTheObject, 0));
+            const double fDownWas(lengthOfTheSide(aOfTheObject, 1));
+            const double fAcrossBecomes(lengthOfTheSide(aReached, 0));
+            const double fDownBecomes(lengthOfTheSide(aReached, 1));
             const bool bResizes(!basegfx::fTools::equal(fAcrossWas, fAcrossBecomes, 0.5)
                                 || !basegfx::fTools::equal(fDownWas, fDownBecomes, 0.5));
             // A resize in ratio keeps the two factors the same, where the size allows it.
