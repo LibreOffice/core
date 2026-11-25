@@ -2410,43 +2410,23 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	/*
-		Writes an angle beside where it is changed, below and to the right, where the pointer
-		leaves it free: what the running interaction reads beside the mouse, and while nothing
-		runs, the turn or the slant beside the handle above the selection, wherever that one is
-		shown and the angle is not nought. It has a light edge, so it reads on any page. Each of the two can be switched off in
-		the client's preferences: vectorAngleAtMouse and vectorAngleAtHandle.
+		Writes what the running interaction reads, such as the angle of a turn or a shear, beside
+		the mouse, below and to the right, where the pointer leaves it free. Nothing is written
+		while no interaction runs. It has a light edge, so it reads on any page. It can be
+		switched off in the client's preferences: vectorAngleAtMouse.
 	*/
 	private drawTheReading(): void {
-		let reading: string | null = null;
-		let x = 0;
-		let y = 0;
+		if (!this.interaction) return;
 
-		if (this.interaction) {
-			const mouse = this.lastMoved?.at;
-			if (!mouse || !window.prefs?.getBoolean('vectorAngleAtMouse', true))
-				return;
-			reading = this.interaction.reading();
-			const at = new cool.SimplePoint(mouse.x, mouse.y);
-			x = at.vX + 16 * app.dpiScale;
-			y = at.vY + 24 * app.dpiScale;
-		} else {
-			// the handle above the selection, whether the keyboard is on it or not
-			const handle = this.handles().find(
-				(one: SelectionHandle) => one.kind === SelectionSection.turningKind,
-			);
-			if (
-				handle?.kind !== SelectionSection.turningKind ||
-				handle.deactivated ||
-				!window.prefs?.getBoolean('vectorAngleAtHandle', true)
-			)
-				return;
-			reading = this.readingOfTheHandleAbove(handle);
-			const at = HandleLook.drawnAt(handle);
-			const size = ShapeHandlesSection.handleSize();
-			x = at.vX + size;
-			y = at.vY + size;
-		}
+		const mouse = this.lastMoved?.at;
+		if (!mouse || !window.prefs?.getBoolean('vectorAngleAtMouse', true)) return;
+
+		const reading = this.interaction.reading();
 		if (!reading) return;
+
+		const at = new cool.SimplePoint(mouse.x, mouse.y);
+		const x = at.vX + 16 * app.dpiScale;
+		const y = at.vY + 24 * app.dpiScale;
 
 		this.context.save();
 		this.context.setTransform(1, 0, 0, 1, 0, 0);
@@ -2459,24 +2439,6 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.context.fillStyle = HandleLook.outlineColour;
 		this.context.fillText(reading, x, y);
 		this.context.restore();
-	}
-
-	/// The angle of the selection in the mode of the handle above it: the turn as the engine
-	/// counts it, or the slant.
-	private readingOfTheHandleAbove(handle: SelectionHandle): string | null {
-		const shear = this.handleMode() === 'shear';
-		const reading =
-			shear ?
-				ShearingInteraction.readingOf(
-					ShearingInteraction.slantOf(this, handle.turnedBy ?? 0),
-				)
-			:	TurningInteraction.readingOf(this.turnOfTheSelection());
-		// a selection that is not turned or slanted shows no angle beside the handle
-		const none =
-			shear ?
-				ShearingInteraction.readingOf(0)
-			:	TurningInteraction.readingOf(0);
-		return reading === none ? null : reading;
 	}
 
 	/// Whether the selection is one object that draws itself, not several and not a group.

@@ -207,21 +207,6 @@ class ShearingInteraction extends SelectionInteraction {
 		return { change, ticket };
 	}
 
-	/*
-		The slant the selection has, in the frame turned by that angle, as the canvas counts
-		angles: the one keys gave it where they were the last to change it, or the one read from
-		the first object. Near ninety degrees the object's axis says little about the slant, since
-		the shear stays at eighty-nine there.
-	*/
-	public static slantOf(selection: SelectionSection, turnedBy: number): number {
-		const keys = ShearingInteraction.keysStillHold(selection);
-		if (keys) return keys.slantTo;
-
-		const nowhere = new cool.SimplePoint(0, 0);
-		return new ShearingInteraction(selection, nowhere, nowhere, turnedBy)
-			.startSlant;
-	}
-
 	/// A slant as it is written, in whole degrees from minus half a turn to half a turn.
 	public static readingOf(slant: number): string {
 		return SelectionInteraction.degreesOf(
