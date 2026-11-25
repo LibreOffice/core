@@ -2422,10 +2422,7 @@ bool SdrObjEditView::KeyInput(const KeyEvent& rKEvt, vcl::Window* pWin)
         if (mpTextEditOutlinerView->PostKeyEvent(rKEvt, pWin))
         {
             if (mpTextEditOutliner && mpTextEditOutliner->IsModified())
-            {
                 GetModel().SetChanged();
-                SetInnerTextAreaForKit();
-            }
 
             /* Start chaining processing */
             ImpChainingEventHdl();
@@ -2617,10 +2614,7 @@ bool SdrObjEditView::Command(const CommandEvent& rCEvt, vcl::Window* pWin)
                 // It could execute CommandEventId::ExtTextInput, while SdrObjEditView::KeyInput
                 // isn't called
                 if (mpTextEditOutliner && mpTextEditOutliner->IsModified())
-                {
                     GetModel().SetChanged();
-                    SetInnerTextAreaForKit();
-                }
             }
             return true;
         }
@@ -2886,10 +2880,7 @@ bool SdrObjEditView::SetAttributes(const SfxItemSet& rSet, bool bReplaceAll)
 
             const Outliner& rTEOutliner = mpTextEditOutlinerView->GetOutliner();
             if (rTEOutliner.IsModified())
-            {
                 GetModel().SetChanged();
-                SetInnerTextAreaForKit();
-            }
 
             ImpMakeTextCursorAreaVisible();
         }

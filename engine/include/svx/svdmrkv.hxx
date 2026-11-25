@@ -266,7 +266,6 @@ public:
     /// whether all x coordinates in use are negated or not
     void SetNegativeX(bool bOn) { mbNegativeX = bOn; }
     bool IsNegativeX() const { return mbNegativeX; }
-    SAL_DLLPRIVATE void SetInnerTextAreaForKit() const;
 
 // migrate selections
 

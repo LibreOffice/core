@@ -934,16 +934,6 @@ OString SdrMarkView::CreateInnerTextRectString() const
     return OString();
 }
 
-void SdrMarkView::SetInnerTextAreaForKit() const
-{
-    if (!comphelper::COKit::isActive())
-        return;
-    SfxViewShell* pViewShell = GetSfxViewShell();
-    OString sRectString = CreateInnerTextRectString();
-    if (pViewShell && !sRectString.isEmpty())
-        pViewShell->viewCallback(COKitCallbackType::SHAPE_INNER_TEXT, sRectString);
-}
-
 void SdrMarkView::SetMarkHandlesForKit(tools::Rectangle const & rRect, const SfxViewShell* pOtherShell)
 {
     SfxViewShell* pViewShell = GetSfxViewShell();
