@@ -1108,14 +1108,24 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		};
 		for (const mark of this._container.querySelectorAll('[data-comment-id]'))
 			link(mark, mark.dataset.commentId, 'a11y-comment-' + mark.dataset.commentId, true);
+		const anchorDetails = [];
 		for (const anchor of this._container.querySelectorAll('[data-comment-anchor]')) {
 			const id = anchor.dataset.commentAnchor;
-			const comment = link(anchor, id, 'a11y-comment-' + id + '-details', false);
+			const details = 'a11y-comment-' + id + '-details';
+			const comment = link(anchor, id, details, false);
+			if (comment)
+				anchorDetails.push(details);
 			if (comment && comment.author)
 				anchor.setAttribute('aria-label', comment.author);
 			else
 				anchor.removeAttribute('aria-label');
 		}
+		// in focus mode NVDA+D away from an anchor asks the focused editable
+		const editableDetails = anchorDetails.join(' ');
+		if (!editableDetails)
+			this._textArea.removeAttribute('aria-details');
+		else if (this._textArea.getAttribute('aria-details') !== editableDetails)
+			this._textArea.setAttribute('aria-details', editableDetails);
 		this._fillCommentCopies(copies);
 	},
 

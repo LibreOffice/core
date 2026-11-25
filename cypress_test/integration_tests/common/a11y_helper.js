@@ -976,7 +976,12 @@ function coolFrameId(attempt) {
 function axNode(node) {
 	const props = {};
 	(node.properties || []).forEach(function (p) {
-		props[p.name] = p.value && p.value.value;
+		if (p.value && p.value.relatedNodes)
+			props[p.name] = p.value.relatedNodes.map(function (related) {
+				return related.idref;
+			});
+		else
+			props[p.name] = p.value && p.value.value;
 	});
 	return {
 		role: node.role && node.role.value,

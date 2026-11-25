@@ -72,6 +72,17 @@ describe(['tagdesktop'], 'Writer comments for the reader', { testIsolation: fals
 				return anchor.author;
 			}));
 		});
+		cy.cGet('#clipboard-area').then(function ($area) {
+			const expected = $area.find('[data-comment-anchor]').toArray().map(function (anchor) {
+				return anchor.getAttribute('aria-details');
+			});
+			a11yHelper.getAXNodesWithin('#clipboard-area').then(function (nodes) {
+				expect(nodes[0].properties.details || [],
+					'the details of the editable, which NVDA+D reads away from an anchor').to.deep.equal(expected);
+			});
+		});
+		if (anchors.length === 0)
+			return;
 		cy.cGet('#clipboard-area [data-comment-anchor]').each(function ($anchor) {
 			a11yHelper.getAXNodesWithin('#' + $anchor.attr('aria-details')).then(function (nodes) {
 				const names = nodes.filter(function (node) {
@@ -153,6 +164,14 @@ describe(['tagdesktop'], 'Writer comments for the reader', { testIsolation: fals
 			expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
 				.to.equal('Some outer \ufffcwords\ufffc end.');
 		});
+	});
+
+	it('a paragraph without comments leaves the editable without details', function () {
+		helper.typeIntoDocument('{ctrl}{end}');
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+		expectAnchors('', []);
 	});
 
 	it('Ctrl+Alt+PageDown and PageUp give the comment they reach', function () {
