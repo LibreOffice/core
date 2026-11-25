@@ -39,11 +39,11 @@ class ShapeLockLabelSection extends HTMLObjectSection {
   static sections: Map<number, ShapeLockLabelSection> = new Map();
   // A user who does not change the text or its formatting for this long, in milliseconds, is
   // active, and no longer editing.
-  static activeAfter: number = 10000;
+  static activeAfter: number = 5000;
   // A user who does not change the text for this long, in milliseconds, is inactive.
-  static inactiveAfter: number = 60000;
+  static inactiveAfter: number = 30000;
   // How long the user who edits the text has to answer a request for it, in milliseconds.
-  static approvalTime: number = 20000;
+  static approvalTime: number = 10000;
   // How long a take over can take to arrive after it is sent, in milliseconds.
   static approvalMargin: number = 5000;
   // How long a user who took the text over at once can give it back, in milliseconds.
