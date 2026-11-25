@@ -21,7 +21,10 @@
 #include <tools/datetime.hxx>
 #include <tools/lineend.hxx>
 #include <svl/eitem.hxx>
+#include <comphelper/kit.hxx>
+#include <comphelper/scopeguard.hxx>
 #include <sfx2/bindings.hxx>
+#include <sfx2/kit/helper.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/dispatch.hxx>
 #include <svx/ctredlin.hxx>
@@ -30,6 +33,7 @@
 #include <vcl/commandevent.hxx>
 #include <swtypes.hxx>
 #include <wrtsh.hxx>
+#include <edtwin.hxx>
 #include <view.hxx>
 #include <swmodule.hxx>
 #include <redlndlg.hxx>
@@ -1340,8 +1344,26 @@ IMPL_LINK_NOARG(SwRedlineAcceptDlg, GotoHdl, Timer *, void)
 {
     m_aSelectTimer.Stop();
 
+    // With COKit the timer can fire after the input of another user made that user's view current
+    // and gave its window the focus, so select the change in the view the list belongs to, and
+    // switch back when done.
+    const bool bKit = comphelper::COKit::isActive();
+    comphelper::ScopeGuard aRestoreView(
+        [nSavedView = bKit ? KitHelper::getCurrentView() : -1]
+        {
+            if (nSavedView >= 0 && KitHelper::getCurrentView() != nSavedView)
+                KitHelper::setView(nSavedView);
+        });
+    if (bKit && m_nViewShellId.get() >= 0 && KitHelper::getViewOfId(m_nViewShellId.get())
+        && KitHelper::getCurrentView() != m_nViewShellId.get())
+        KitHelper::setView(m_nViewShellId.get());
+
     SwView* pView = GetActiveView();
     if (!pView)
+        return;
+
+    // Never select in the view of another user, e.g. when the view of the list is gone.
+    if (bKit && m_nViewShellId.get() >= 0 && pView->GetViewShellId() != m_nViewShellId)
         return;
 
     SwWrtShell* pSh = pView->GetWrtShellPtr();
@@ -1352,7 +1374,11 @@ IMPL_LINK_NOARG(SwRedlineAcceptDlg, GotoHdl, Timer *, void)
     //#107938# But not only ask pTable if it has the focus. To move
     //         the selection to the selected redline any child of pParentDlg
     //         may the focus.
-    if (!m_xParentDlg || m_xParentDlg->has_toplevel_focus())
+    // With COKit the focus is shared by all views and follows the input of any user, so only
+    // leave the cursor alone when the user of this list went back to the document.
+    const bool bListFocused = bKit ? !pView->GetEditWin().HasChildPathFocus()
+                                   : m_xParentDlg && m_xParentDlg->has_toplevel_focus();
+    if (!m_xParentDlg || bListFocused)
     {
         weld::TreeView& rTreeView = m_pTable->GetWidget();
         std::unique_ptr<weld::TreeIter> xActEntry(rTreeView.make_iterator());

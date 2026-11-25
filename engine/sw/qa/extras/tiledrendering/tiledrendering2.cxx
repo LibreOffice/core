@@ -10,7 +10,9 @@
 #include <swtiledrenderingtest.hxx>
 
 #include <algorithm>
+#include <chrono>
 #include <functional>
+#include <thread>
 #include <vector>
 
 #include <boost/property_tree/json_parser.hpp>
@@ -5888,6 +5890,118 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testManageChangesListIgnoresOtherView
                                      rDialog.indexOf("writerchanges"));
     KitHelper::setView(nView1);
     pWrtShell1->GetView().GetViewFrame().SetChildWindow(FN_REDLINE_ACCEPT, false);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testManageChangesSelectWhileOtherViewTypes)
+{
+    // Given a document with two tracked insertions in separate paragraphs, a first view with its
+    // cursor in the plain paragraph between them, and a second view with its Manage Changes
+    // dialog open:
+    SwXTextDocument* pXTextDocument = createDoc();
+    int nView1 = KitHelper::getCurrentView();
+    SwTestViewCallback aView1;
+    SwWrtShell* pWrtShell1 = getSwDocShell()->GetWrtShell();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell1->Insert(u"First"_ustr);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell1->SplitNode();
+    pWrtShell1->Insert(u"Plain"_ustr);
+    pWrtShell1->SplitNode();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell1->Insert(u"Second"_ustr);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell1->SttEndDoc(/*bStt=*/true);
+    pWrtShell1->Down(/*bSelect=*/false);
+    pWrtShell1->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
+    Scheduler::ProcessEventsToIdle();
+    const SwRect aPlainArea = pWrtShell1->GetCurrFrame()->getFrameArea();
+    KitHelper::createView();
+    int nView2 = KitHelper::getCurrentView();
+    pXTextDocument->initializeForTiledRendering({});
+    SwTestViewCallback aView2;
+    SwWrtShell* pWrtShell2 = getSwDocShell()->GetView()->GetWrtShellPtr();
+    CPPUNIT_ASSERT(pWrtShell2 != pWrtShell1);
+    dispatchCommand(mxComponent, u".uno:AcceptTrackedChanges"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    OUString sDialogId;
+    for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
+         pWindow = Application::GetNextTopLevelWindow(pWindow))
+    {
+        vcl::Window* pDialog = pWindow->GetWindow(GetWindowType::Client);
+        if (pDialog && pDialog->IsDialog())
+            sDialogId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+    }
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+
+    // The list selects a change with a cursor of its own in the cursor ring.
+    auto getSelectedText = [](SwWrtShell& rWrtShell)
+    {
+        OUString aText;
+        for (const SwPaM& rPaM : rWrtShell.GetCursor()->GetRingContainer())
+            if (rPaM.HasMark())
+                aText += rPaM.GetText();
+        return aText;
+    };
+    // The list moves the cursor a tenth of a second after the click, so wait for the selection.
+    auto waitForSelectedText = [&getSelectedText](SwWrtShell& rWrtShell, const OUString& rText)
+    {
+        for (int i = 0; i < 100 && getSelectedText(rWrtShell) != rText; ++i)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            Scheduler::ProcessEventsToIdle();
+        }
+    };
+    // Opening the list already selected the second change in the second view.
+    CPPUNIT_ASSERT_EQUAL(u"Second"_ustr, getSelectedText(*pWrtShell2));
+
+    // When the second view selects the first change in its list, and the first view types a
+    // character before the list moves the cursor to the change:
+    StringMap aSelect{ { u"type"_ustr, u"treeview"_ustr },
+                       { u"cmd"_ustr, u"select"_ustr },
+                       { u"data"_ustr, u"0"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"writerchanges"_ustr, aSelect));
+    KitHelper::setView(nView1);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+    waitForSelectedText(*pWrtShell2, u"First"_ustr);
+
+    // Then the cursor of the second view selects the first change, and the first view keeps
+    // typing where it was:
+    // Without the fix in place, this test would have failed with:
+    // - Expected: First
+    // - Actual  : Second
+    // i.e. the list gave up, because the typing of the first view had made that view current and
+    // taken the focus from the dialog.
+    CPPUNIT_ASSERT_EQUAL(u"First"_ustr, getSelectedText(*pWrtShell2));
+    CPPUNIT_ASSERT(!pWrtShell1->HasSelection());
+    CPPUNIT_ASSERT_EQUAL(u"Plxain"_ustr,
+                         pWrtShell1->GetCursor()->GetPointNode().GetTextNode()->GetText());
+    CPPUNIT_ASSERT_EQUAL(nView1, KitHelper::getCurrentView());
+
+    // When the second view selects the second change in its list, and clicks into the plain
+    // paragraph before the list moves the cursor to the change:
+    aSelect[u"data"_ustr] = u"1"_ustr;
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"writerchanges"_ustr, aSelect));
+    KitHelper::setView(nView2);
+    // A tenth of a centimetre into the line is inside the word.
+    constexpr tools::Long INTO_TEXT = 567 / 10;
+    const Point aInPlain(aPlainArea.Left() + INTO_TEXT, aPlainArea.Center().Y());
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aInPlain.getX(),
+                                   aInPlain.getY(), 1, MOUSE_LEFT, 0);
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, aInPlain.getX(), aInPlain.getY(),
+                                   1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    // Nothing tells when the list gave up, so wait twice as long as it waits.
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the cursor of the second view stays where the click put it, so the next key of the
+    // second user goes there and does not replace the change.
+    CPPUNIT_ASSERT_EQUAL(OUString(), getSelectedText(*pWrtShell2));
+    CPPUNIT_ASSERT_EQUAL(u"Plxain"_ustr,
+                         pWrtShell2->GetCursor()->GetPointNode().GetTextNode()->GetText());
+    pWrtShell2->GetView().GetViewFrame().SetChildWindow(FN_REDLINE_ACCEPT, false);
 }
 
 namespace
