@@ -66,6 +66,7 @@ $(eval $(call gb_StaticLibrary_add_generated_exception_objects,wsd, \
     wsd/DeckSpec \
     wsd/DocumentBroker \
     wsd/Extensions \
+    wsd/FilePlugin \
     wsd/FileServer \
     wsd/FileServerUtil \
     wsd/HealthCheck \

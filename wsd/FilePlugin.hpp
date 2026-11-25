@@ -1,0 +1,71 @@
+/* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4; fill-column: 100 -*- */
+/*
+ * Copyright the Collabora Online contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+#pragma once
+
+#include <common/StateEnum.hpp>
+
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+
+class Authorization;
+class SocketPoll;
+
+/// A file plugin is a separate program, provided by an installed package, that sits between WOPI
+/// and the kit.
+/// It can change the bytes of a document, for example to decrypt and encrypt it.
+/// It also decides whether each user may have the document.
+namespace FilePlugin
+{
+bool isEnabled();
+
+/// Refused: the user may not open the document, or may not save it.
+/// Failed: the plugin could not answer.
+STATE_ENUM(Access, Allowed, Refused, Failed);
+
+/// A question that the plugin has not answered yet. Destroying it withdraws the question, and
+/// the answer is then not given.
+class Question
+{
+public:
+    virtual ~Question() = default;
+};
+
+/// Returns the filename that the kit loads the document by.
+/// An encrypted document may have an extra extension in wopiBaseFileName.
+/// Returns nothing when the plugin failed.
+std::optional<std::string> documentName(const std::string& wopiBaseFileName);
+
+/// Asks whether the user may join the document, which another user opened.
+/// onAnswer gets the answer later, in the thread of poll, while the returned Question lives.
+[[nodiscard]] std::unique_ptr<Question>
+checkAccess(const Authorization& auth, const std::string& fileFromWopi,
+            const std::shared_ptr<SocketPoll>& poll, std::function<void(Access)> onAnswer);
+
+/// Makes localFile, which the kit loads, from fileFromWopi.
+Access openFile(const Authorization& auth, const std::string& fileFromWopi,
+                const std::string& localFile);
+
+/// Makes fileToWopi from localFile, which the kit saved.
+/// onSaved gets the answer later, in the thread of poll, while the returned Question lives.
+/// @param originalFromWopi the file that WOPI has now, so that fileToWopi can be made the same
+/// way, for example with the same classification. Empty when there is none.
+/// @param wopiBaseFileName the name of the file at WOPI, which is the new one for a rename or a
+/// Save As.
+[[nodiscard]] std::unique_ptr<Question>
+saveFile(const Authorization& auth, const std::string& localFile, const std::string& fileToWopi,
+         const std::string& originalFromWopi, const std::string& wopiBaseFileName,
+         const std::shared_ptr<SocketPoll>& poll, std::function<void(Access)> onSaved);
+} // namespace FilePlugin
+
+/* vim:set shiftwidth=4 softtabstop=4 expandtab: */
