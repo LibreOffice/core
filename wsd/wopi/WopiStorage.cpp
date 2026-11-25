@@ -775,7 +775,13 @@ std::string WopiStorage::downloadDocument(const Poco::URI& uriObject, const std:
             LOG_TRC("WOPI::GetFile redirect to URI [" << Anonymizer::anonymizeUrl(location) << ']');
 
             Poco::URI redirectUriObject(location);
-            return downloadDocument(redirectUriObject, uriAnonym, auth, redirectLimit - 1);
+            // A redirect to another origin is fetched without the token.
+            const bool sameOrigin = redirectUriObject.getScheme() == uriObject.getScheme() &&
+                                    redirectUriObject.getHost() == uriObject.getHost() &&
+                                    redirectUriObject.getPort() == uriObject.getPort();
+            const Authorization redirectAuth =
+                sameOrigin ? auth : Authorization(Authorization::Type::None, std::string(), false);
+            return downloadDocument(redirectUriObject, uriAnonym, redirectAuth, redirectLimit - 1);
         }
         else
         {
