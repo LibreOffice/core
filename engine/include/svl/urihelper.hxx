@@ -26,11 +26,6 @@
 #include <tools/link.hxx>
 #include <tools/urlobj.hxx>
 
-namespace com::sun::star {
-    namespace uri { class XUriReference; }
-}
-namespace cpo::uno { class XComponentContext; }
-
 class CharClass;
 
 namespace URIHelper {
@@ -61,57 +56,6 @@ SVL_DLLPUBLIC OUString SmartRel2Abs(INetURLObject const & rTheBaseURIRef,
 SVL_DLLPUBLIC void SetMaybeFileHdl(Link<OUString *, bool> const & rTheMaybeFileHdl);
 
 SVL_DLLPUBLIC Link<OUString *, bool> const & GetMaybeFileHdl();
-
-/**
-   Converts a URI reference to a relative one, ignoring certain differences (for
-   example, treating file URLs for case-ignoring file systems
-   case-insensitively).
-
-   @param context a component context; must not be null
-
-   @param baseUriReference a base URI reference
-
-   @param uriReference a URI reference
-
-   @return a URI reference representing the given uriReference relative to the
-   given baseUriReference; if the given baseUriReference is not an absolute,
-   hierarchical URI reference, or the given uriReference is not a valid URI
-   reference, null is returned
-
-   @exception std::bad_alloc if an out-of-memory condition occurs
-
-   @exception cpo::uno::RuntimeException if any error occurs
- */
-SVL_DLLPUBLIC cpo::uno::Reference< css::uri::XUriReference >
-normalizedMakeRelative(
-    cpo::uno::Reference< cpo::uno::XComponentContext > const & context,
-    OUString const & baseUriReference,
-    OUString const & uriReference);
-
-/**
-   A variant of normalizedMakeRelative with a simplified interface.
-
-   Internally calls normalizedMakeRelative with the default component context.
-
-   @param baseUriReference a base URI reference, passed to
-   normalizedMakeRelative
-
-   @param uriReference a URI reference, passed to normalizedMakeRelative
-
-   @return if the XUriReference returned by normalizedMakeRelative is empty,
-   uriReference is returned unmodified; otherwise, the result of calling
-   XUriReference::getUriReference on the XUriReference returned by
-   normalizedMakeRelative is returned
-
-   @exception std::bad_alloc if an out-of-memory condition occurs
-
-   @exception cpo::uno::RuntimeException if any error occurs
-
-   @deprecated
-   No code should rely on the default component context.
-*/
-SVL_DLLPUBLIC OUString simpleNormalizedMakeRelative( OUString const & baseUriReference,
-                                                     OUString const & uriReference);
 
 /**
    Make rURL relative to rBaseURL, working on the two strings alone.

@@ -25,24 +25,11 @@
 #include <unicode/idna.h>
 
 #include <svl/urihelper.hxx>
-#include <com/sun/star/ucb/Command.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/UnsupportedCommandException.hpp>
-#include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XUniversalContentBroker.hpp>
-#include <cpo/uno/Any.hxx>
-#include <cpo/uno/Exception.hpp>
 #include <cpo/uno/Reference.hxx>
-#include <cpo/uno/RuntimeException.hpp>
-#include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/uri/UriReferenceFactory.hpp>
 #include <com/sun/star/uri/XUriReference.hpp>
 #include <com/sun/star/uri/XUriReferenceFactory.hpp>
 #include <comphelper/processfactory.hxx>
-#include <osl/diagnose.h>
 #include <rtl/character.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <rtl/ustring.hxx>
@@ -117,163 +104,6 @@ Link<OUString *, bool> const & URIHelper::GetMaybeFileHdl()
 {
     return gMaybeFileHdl;
 }
-
-namespace {
-
-bool isAbsoluteHierarchicalUriReference(
-    cpo::uno::Reference< css::uri::XUriReference > const & uriReference)
-{
-    return uriReference.is() && uriReference->isAbsolute()
-        && !uriReference->hasRelativePath();
-}
-
-// To improve performance, assume that if for any prefix URL of a given
-// hierarchical URL either a UCB content cannot be created, or the UCB content
-// does not support the getCasePreservingURL command, then this will hold for
-// any other prefix URL of the given URL, too:
-enum class Result { Success, GeneralFailure, SpecificFailure };
-Result normalizePrefix( cpo::uno::Reference< css::ucb::XUniversalContentBroker > const & broker,
-                        OUString const & uri, OUString * normalized)
-{
-    assert(broker.is() && normalized != nullptr);
-    cpo::uno::Reference< css::ucb::XContent > content;
-    try {
-        content = broker->queryContent(broker->createContentIdentifier(uri));
-    } catch (css::ucb::IllegalIdentifierException &) {}
-    if (!content.is()) {
-        return Result::GeneralFailure;
-    }
-    try {
-        bool ok =
-            (cpo::uno::Reference< css::ucb::XCommandProcessor >(
-                   content, cpo::uno::UNO_QUERY_THROW)->execute(
-                       css::ucb::Command(u"getCasePreservingURL"_ustr,
-                           -1, cpo::uno::Any()),
-                       0,
-                       cpo::uno::Reference< css::ucb::XCommandEnvironment >())
-               >>= *normalized);
-        OSL_ASSERT(ok);
-    } catch (cpo::uno::RuntimeException &) {
-        throw;
-    } catch (css::ucb::UnsupportedCommandException &) {
-        return Result::GeneralFailure;
-    } catch (cpo::uno::Exception &) {
-        return Result::SpecificFailure;
-    }
-    return Result::Success;
-}
-
-OUString normalize(
-    cpo::uno::Reference< css::ucb::XUniversalContentBroker > const & broker,
-    cpo::uno::Reference< css::uri::XUriReferenceFactory > const & uriFactory,
-    OUString const & uriReference)
-{
-    // normalizePrefix can potentially fail (a typically example being a file
-    // URL that denotes a non-existing resource); in such a case, try to
-    // normalize as long a prefix of the given URL as possible (i.e., normalize
-    // all the existing directories within the path):
-    OUString normalized;
-    sal_Int32 n = uriReference.indexOf('#');
-    normalized = n == -1 ? uriReference : uriReference.copy(0, n);
-    switch (normalizePrefix(broker, normalized, &normalized)) {
-    case Result::Success:
-        return n == -1 ? normalized : normalized + uriReference.subView(n);
-    case Result::GeneralFailure:
-        return uriReference;
-    case Result::SpecificFailure:
-    default:
-        break;
-    }
-    cpo::uno::Reference< css::uri::XUriReference > ref(
-        uriFactory->parse(uriReference));
-    if (!isAbsoluteHierarchicalUriReference(ref)) {
-        return uriReference;
-    }
-    sal_Int32 count = ref->getPathSegmentCount();
-    if (count < 2) {
-        return uriReference;
-    }
-    OUStringBuffer head(ref->getScheme());
-    head.append(':');
-    if (ref->hasAuthority()) {
-        head.append("//" + ref->getAuthority());
-    }
-    for (sal_Int32 i = count - 1; i > 0; --i) {
-        OUStringBuffer buf(head);
-        for (sal_Int32 j = 0; j < i; ++j) {
-            buf.append('/');
-            buf.append(ref->getPathSegment(j));
-        }
-        normalized = buf.makeStringAndClear();
-        if (normalizePrefix(broker, normalized, &normalized) != Result::SpecificFailure)
-        {
-            buf.append(normalized);
-            cpo::uno::Reference< css::uri::XUriReference > preRef(
-                uriFactory->parse(normalized));
-            if (!isAbsoluteHierarchicalUriReference(preRef)) {
-                // This could only happen if something is inconsistent:
-                break;
-            }
-            sal_Int32 preCount = preRef->getPathSegmentCount();
-            // normalizePrefix may have added or removed a final slash:
-            if (preCount != i) {
-                if (preCount == i - 1) {
-                    buf.append('/');
-                } else if (preCount - 1 == i && !buf.isEmpty()
-                           && buf[buf.getLength() - 1] == '/')
-                {
-                    buf.setLength(buf.getLength() - 1);
-                } else {
-                    // This could only happen if something is inconsistent:
-                    break;
-                }
-            }
-            for (sal_Int32 j = i; j < count; ++j) {
-                buf.append('/');
-                buf.append(ref->getPathSegment(j));
-            }
-            if (ref->hasQuery()) {
-                buf.append('?');
-                buf.append(ref->getQuery());
-            }
-            if (ref->hasFragment()) {
-                buf.append('#');
-                buf.append(ref->getFragment());
-            }
-            return buf.makeStringAndClear();
-        }
-    }
-    return uriReference;
-}
-
-}
-
-cpo::uno::Reference< css::uri::XUriReference >
-URIHelper::normalizedMakeRelative(
-    cpo::uno::Reference< cpo::uno::XComponentContext > const & context,
-    OUString const & baseUriReference, OUString const & uriReference)
-{
-    OSL_ASSERT(context.is());
-    cpo::uno::Reference< css::ucb::XUniversalContentBroker > broker(
-        css::ucb::UniversalContentBroker::create(context));
-    cpo::uno::Reference< css::uri::XUriReferenceFactory > uriFactory(
-        css::uri::UriReferenceFactory::create(context));
-    return uriFactory->makeRelative(
-        uriFactory->parse(normalize(broker, uriFactory, baseUriReference)),
-        uriFactory->parse(normalize(broker, uriFactory, uriReference)), true,
-        true, false);
-}
-
-OUString URIHelper::simpleNormalizedMakeRelative(
-    OUString const & baseUriReference, OUString const & uriReference)
-{
-    cpo::uno::Reference< css::uri::XUriReference > rel(
-        URIHelper::normalizedMakeRelative(
-            comphelper::getProcessComponentContext(), baseUriReference,
-            uriReference));
-    return rel.is() ? rel->getUriReference() : uriReference;
-}
-
 
 OUString URIHelper::MakeRelative(std::u16string_view rBaseURL, OUString const & rURL)
 {
