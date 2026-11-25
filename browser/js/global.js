@@ -2893,6 +2893,29 @@ function showWelcomeSVG() {
 	// The state and functions of the /cool/collab/ws WebSocket.
 	global.collab = {};
 
+	// Whether the server accepted the sign-in on collab.ws and that socket has not closed
+	// since.
+	global.collab.signedIn = false;
+
+	// The requests of this page that have no answer yet, by requestId, in the order sent.
+	global.collab.pendingRequests = new Map();
+
+	// Send a request that has a requestId. The request stays in collab.pendingRequests until
+	// its answer arrives. It goes to the server now when the socket is signed in.
+	global.collab.sendRequest = function(message) {
+		global.collab.pendingRequests.set(message.requestId, message);
+		if (global.collab.signedIn)
+			global.collab.sendMessage(message);
+	};
+
+	// Send the requests that have no answer yet, in the order they were first sent. The server
+	// keeps no request of a connection that closed.
+	global.collab.resendRequests = function() {
+		global.collab.pendingRequests.forEach(function(message) {
+			global.collab.sendMessage(message);
+		});
+	};
+
 	// Fetch file using the /cool/collab/ws WebSocket endpoint.
 	// Returns a Promise that resolves to the download URL.
 	// Used by WASM and CODA builds to download documents via the
@@ -2943,6 +2966,7 @@ function showWelcomeSVG() {
 
 				const onTimeout = function() {
 					global.collab.removeNotificationListener(listener);
+					global.collab.pendingRequests.delete('wasm-init');
 					if (global.collab.ws)
 						global.collab.ws.close();
 					reject(new Error('Collab fetch timeout'));
@@ -2952,11 +2976,11 @@ function showWelcomeSVG() {
 				global.collab.addNotificationListener(listener);
 
 				// Request file contents
-				global.collab.ws.send(JSON.stringify({
+				global.collab.sendRequest({
 					type: 'fetch',
 					stream: 'contents',
 					requestId: 'wasm-init'
-				}));
+				});
 			});
 		});
 	};
@@ -2992,12 +3016,13 @@ function showWelcomeSVG() {
 
 			const timeoutId = setTimeout(function() {
 				global.collab.removeNotificationListener(listener);
+				global.collab.pendingRequests.delete(requestId);
 				reject(new Error('Collab fetch timeout'));
 			}, 30000);
 			global.collab.addNotificationListener(listener);
 
-			global.collab.ws.send(JSON.stringify(
-				Object.assign({}, request, { type: 'fetch', requestId: requestId })));
+			global.collab.sendRequest(Object.assign(
+				{}, request, { type: 'fetch', requestId: requestId }));
 		});
 	};
 
@@ -3008,6 +3033,7 @@ function showWelcomeSVG() {
 	// The arguments are as for collab.fetchFile above.
 	// It resolves with the file properties that coolwsd sends with authenticated.
 	global.collab.connect = function(wopiSrc, accessToken, coolServer) {
+		global.collab.signedIn = false;
 		// Stash for collab.uploadFile so it can rebase upload_url
 		// against the same cool server (whose paths start below its service root, which
 		// COWASM's page, served by that server, has in global.serviceRoot).  Cleared on
@@ -3071,6 +3097,7 @@ function showWelcomeSVG() {
 							return;
 						}
 
+						global.collab.signedIn = true;
 						// Switch to notification handler for ongoing messages
 						global.collab.ws.onmessage = global.collab.notificationHandler;
 						global.collab.ws.onerror = function() {
@@ -3079,6 +3106,7 @@ function showWelcomeSVG() {
 						global.collab.ws.onclose = function() {
 							global.app.console.log('Collab notification WebSocket closed');
 							global.collab.ws = null;
+							global.collab.signedIn = false;
 							global.collab.coolServer = '';
 							if (global.collab.onDisconnect)
 								global.collab.onDisconnect();
@@ -3145,6 +3173,7 @@ function showWelcomeSVG() {
 			var listener;
 			var timeoutId = setTimeout(function() {
 				global.collab.removeNotificationListener(listener);
+				global.collab.pendingRequests.delete('wasm-save');
 				reject(new Error('Collab upload timeout'));
 			}, 30000);
 
@@ -3202,13 +3231,13 @@ function showWelcomeSVG() {
 			// the client has, and takes it unchecked when forced (by Overwrite, or for a host that
 			// gives no versions):
 			const lastModifiedTime = force ? undefined : global.collab.lastModifiedTime;
-			ws.send(JSON.stringify({
+			global.collab.sendRequest({
 				type: 'upload',
 				stream: 'contents',
 				requestId: 'wasm-save',
 				lastModifiedTime: lastModifiedTime,
 				force: lastModifiedTime ? undefined : true
-			}));
+			});
 		});
 	};
 
@@ -3269,6 +3298,11 @@ function showWelcomeSVG() {
 				rebaseAvatar(msg.users[u]);
 		}
 
+		if (msg.type === 'fetch_url' || msg.type === 'fetch_error'
+			|| msg.type === 'upload_url' || msg.type === 'upload_error') {
+			global.collab.pendingRequests.delete(msg.requestId);
+		}
+
 		if (msg.type === 'user_list' && Array.isArray(msg.users)) {
 			global.collab.users = msg.users;
 			global.collab.editingActive = !!msg.editingActive;
@@ -3311,6 +3345,8 @@ function showWelcomeSVG() {
 	// at once, rather than waiting out its grace period for a reconnect.
 	global.collab.leave = function() {
 		global.collab.left = true;
+		global.collab.signedIn = false;
+		global.collab.pendingRequests.clear();
 		if (!global.collab.ws)
 			return;
 
