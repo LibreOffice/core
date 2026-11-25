@@ -34,6 +34,7 @@ $(eval $(call gb_Library_use_api,vbaobj,\
 ))
 
 $(eval $(call gb_Library_use_libraries,vbaobj,\
+	basegfx \
 	comphelper \
 	cppu \
 	cppuhelper \
