@@ -173,7 +173,8 @@ class CanvasSectionContainer {
 	private draggingSomething: boolean = false; // This will be managed by container, used by sections.
 	private sectionOnMouseDown: string = null; // (Will contain section name) When dragging, user can leave section borders, dragging will continue. Target section will be informed.
 	private sectionUnderMouse: string = null; // For mouse enter & leave events.
-	private draggingTolerance: number = 5; // This is for only desktop, mobile browsers seem to distinguish dragging and clicking nicely.
+	private draggingTolerance: number = 5; // Canvas pixels a press moves before it is a drag.
+	private static readonly fingerTolerance: number = 10; // The same for a finger, in CSS pixels.
 	private multiTouch: boolean = false;
 	private touchCenter: Array<number> = null;
 	private longPressTimer: any = null;
@@ -1302,6 +1303,10 @@ class CanvasSectionContainer {
 		this.requestReDraw();
 	}
 
+	private isFarEnoughToDrag(distance: Array<number>, tolerance: number): boolean {
+		return Math.abs(distance[0]) >= tolerance || Math.abs(distance[1]) >= tolerance;
+	}
+
 	private isLongPressActive() {
 		return !!this.longPressTimer;
 	}
@@ -1352,7 +1357,7 @@ class CanvasSectionContainer {
 				this.mousePosition = this.convertPositionToCanvasLocale(e);
 				if (this.positionOnMouseDown !== null && !this.draggingSomething) {
 					var dragDistance = [this.mousePosition[0] - this.positionOnMouseDown[0], this.mousePosition[1] - this.positionOnMouseDown[1]];
-					if (Math.abs(dragDistance[0]) >= this.draggingTolerance || Math.abs(dragDistance[1]) >= this.draggingTolerance) {
+					if (this.isFarEnoughToDrag(dragDistance, this.draggingTolerance)) {
 						this.draggingSomething = true;
 					}
 				}
@@ -1638,14 +1643,16 @@ class CanvasSectionContainer {
 		if (this.positionOnMouseDown === null)
 			return;
 
-		this.stopLongPress();
 		if (!this.multiTouch) {
 			this.mousePosition = this.convertPositionToCanvasLocale(e);
 
 			this.dragDistance = [this.mousePosition[0] - this.positionOnMouseDown[0], this.mousePosition[1] - this.positionOnMouseDown[1]];
 
-			if (this.dragDistance[0] ** 2 + this.dragDistance[1] ** 2 > 0.1)
+			if (this.isFarEnoughToDrag(this.dragDistance,
+				CanvasSectionContainer.fingerTolerance * app.dpiScale)) {
 				this.draggingSomething = true;
+				this.stopLongPress();
+			}
 
 			var section: CanvasSectionObject = this.getSectionWithName(this.sectionOnMouseDown);
 			if (section) {
