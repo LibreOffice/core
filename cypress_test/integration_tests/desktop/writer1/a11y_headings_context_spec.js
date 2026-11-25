@@ -102,22 +102,27 @@ describe(['tagdesktop'], 'Writer headings given to the reader', { testIsolation:
 		});
 	}
 
-	function toldLevel(level) {
-		cy.then(function () {
-			return described().then(function (text) {
-				expect(text, 'what the reader is told about the paragraph')
-					.to.contain('Heading level ' + level);
+	// the level is described a couple of frames after the paragraph is shown
+	function toldUntil(wanted, label) {
+		let text = '';
+		cy.waitUntil(function () {
+			return described().then(function (description) {
+				text = description;
+				return wanted(text);
 			});
-		});
+		}, { errorMsg: function () { return 'what the reader is told about the paragraph ' + label + ': "' + text + '"'; } });
+	}
+
+	function toldLevel(level) {
+		toldUntil(function (text) {
+			return text.indexOf('Heading level ' + level) !== -1;
+		}, 'contains Heading level ' + level);
 	}
 
 	function toldNoLevel() {
-		cy.then(function () {
-			return described().then(function (text) {
-				expect(text, 'what the reader is told about the paragraph')
-					.to.not.contain('Heading level');
-			});
-		});
+		toldUntil(function (text) {
+			return text.indexOf('Heading level') === -1;
+		}, 'has no heading level');
 	}
 
 	before(function () {

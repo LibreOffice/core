@@ -82,6 +82,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	},
 
 	onRemove: function() {
+		this._cancelCaretDescription();
 		this._map.off('doclayerinit', this._bindCanvasFocusGuard, this);
 		this._map.off('doclayerinit', this._updateA11yEditableState, this);
 		this._map.off('updateparts', this._onA11yPartChanged, this);
@@ -546,10 +547,12 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 	// TextInput empties the description on blur.
 	_onFocusBlur: function(ev) {
-		if (ev.type === 'blur')
+		if (ev.type === 'blur') {
+			this._cancelCaretDescription();
 			this._caretDescribed = false;
-		else
+		} else {
 			this._describeCaretState();
+		}
 		window.L.TextInput.prototype._onFocusBlur.call(this, ev);
 	},
 
@@ -558,7 +561,27 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (parsed === (this._headingLevel || 0))
 			return;
 		this._headingLevel = parsed;
-		this._describeCaretState();
+		this._describeCaretStateAfterFill();
+	},
+
+	// Orca rereads the line on the caret move of the new paragraph and cuts a description sent before it.
+	_cancelCaretDescription: function() {
+		if (this._caretDescriptionFrame)
+			cancelAnimationFrame(this._caretDescriptionFrame);
+		this._caretDescriptionFrame = 0;
+	},
+
+	_describeCaretStateAfterFill: function() {
+		this._cancelCaretDescription();
+		this._caretDescriptionFrame = requestAnimationFrame(() => {
+			this._caretDescriptionFrame = requestAnimationFrame(() => {
+				this._caretDescriptionFrame = 0;
+				if (this._pendingFocusedParagraph)
+					this._describeCaretStateAfterFill();
+				else
+					this._describeCaretState();
+			});
+		});
 	},
 
 	_areaName: function(area) {
@@ -608,9 +631,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (this._timeoutForA11yDescription)
 			clearTimeout(this._timeoutForA11yDescription);
 		if (!exitDescription) {
-			this._describeCaretState();
+			this._describeCaretStateAfterFill();
 			return;
 		}
+		this._cancelCaretDescription();
 		this._setDescription(exitDescription + this._caretDescription());
 		this._caretDescribed = true;
 		this._timeoutForA11yDescription = setTimeout(this._describeCaretState.bind(this), 1000);
@@ -1726,6 +1750,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			eventDescription += '. ';
 			this._lastColSpan = colSpan;
 		}
+		this._cancelCaretDescription();
 		this._setDescription(eventDescription + this._caretDescription());
 		this._caretDescribed = true;
 

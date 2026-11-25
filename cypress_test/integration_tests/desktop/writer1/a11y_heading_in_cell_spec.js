@@ -58,26 +58,34 @@ describe(['tagdesktop'], 'Writer heading in a table cell', { testIsolation: fals
 	it('the level of a heading in a cell is told with the cell and after it', function () {
 		// The cell announcement lasts a second, which a slow run spends before it can read the tree.
 		const toldOnEntering = [];
-		let observer;
+		// timed as it is written: an observer's callback waits for the rest of the message batch
 		cy.then(function () {
-			const editable = win.document.getElementById('clipboard-area');
-			observer = new win.MutationObserver(function () {
-				toldOnEntering.push(editable.getAttribute('aria-description') || '');
-			});
-			observer.observe(editable, { attributes: true, attributeFilter: ['aria-description'] });
+			const textInput = win.app.map._textInput;
+			const setDescription = textInput._setDescription;
+			textInput._setDescription = function (text) {
+				toldOnEntering.push({ text: text || '', time: win.performance.now() });
+				return setDescription.apply(this, arguments);
+			};
 		});
 		move('{ctrl}{home}{downarrow}');
 		cy.cGet('#readable-content').should('have.text', 'Heading in a cell');
 
 		cy.then(function () {
-			observer.disconnect();
-			const told = 'Heading level 2';
-			const withCell = toldOnEntering.some(function (text) {
-				return text.indexOf('Row 1') !== -1 && text.indexOf(told) !== -1;
-			});
-			expect(withCell, 'what the reader is told on entering the cell: ' + toldOnEntering.join(' / ')).to.equal(true);
 			// Queued after the table announcement's own one second timer, so it runs after it.
 			return new Cypress.Promise(function (resolve) { win.setTimeout(resolve, 1000); });
+		});
+		cy.then(function () {
+			delete win.app.map._textInput._setDescription;
+			const told = 'Heading level 2';
+			const texts = toldOnEntering.map(function (entry) { return entry.text; }).join(' / ');
+			const cell = toldOnEntering.find(function (entry) {
+				return entry.text.indexOf('Row 1') !== -1 && entry.text.indexOf(told) !== -1;
+			});
+			expect(!!cell, 'what the reader is told on entering the cell: ' + texts).to.equal(true);
+			const replaced = toldOnEntering.filter(function (entry) {
+				return entry.time > cell.time && entry.time - cell.time < 900 && entry.text.indexOf('Row 1') === -1;
+			});
+			expect(replaced.length, 'the cell announced for its second, not replaced: ' + texts).to.equal(0);
 		});
 		cy.then(described).then(function (text) {
 			expect(text, 'what the reader is told once the cell is announced').to.contain('Heading level 2')
@@ -93,11 +101,14 @@ describe(['tagdesktop'], 'Writer heading in a table cell', { testIsolation: fals
 		move('{end}{rightarrow}');
 		cy.cGet('#readable-content').should('have.text', 'Plain cell');
 
-		cy.then(function () {
-			return described().then(function (text) {
-				expect(text, 'what the reader is told in the plain cell').to.not.contain('Heading level');
+		// the level is described a couple of frames after the cell is shown
+		let text = '';
+		cy.waitUntil(function () {
+			return described().then(function (description) {
+				text = description;
+				return text.indexOf('Heading level') === -1;
 			});
-		});
+		}, { errorMsg: function () { return 'what the reader is told in the plain cell: "' + text + '"'; } });
 	});
 
 	it('from the next cell the headings are read once, in document order', function () {
