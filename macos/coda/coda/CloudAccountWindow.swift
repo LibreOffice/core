@@ -1182,7 +1182,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     }
 
     // window.open and target="_blank" links: a window on the account's site opens as an account
-    // window, as a browser opens a tab. Other web addresses open in the browser.
+    // window, as a browser opens a tab. Other web and mail addresses are opened by the system.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         guard let url = navigationAction.request.url, !COWrapper.isEmptyAddress(url.absoluteString) else {
@@ -1871,7 +1871,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
     @discardableResult
     fileprivate static func openInBrowser(_ url: URL) -> Bool {
-        guard url.scheme == "http" || url.scheme == "https" else {
+        guard url.scheme == "http" || url.scheme == "https" || url.scheme == "mailto" else {
             COWrapper.LOG_ERR("A link was not opened: URL scheme \(url.scheme ?? "none") not supported")
             return false
         }

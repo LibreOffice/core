@@ -468,11 +468,12 @@ void showReason(QWidget* window, const QString& title, const QString& text)
     delete box;
 }
 
-/// Other schemes would open other apps, so only web addresses go to the system browser.
+/// Other schemes would open other apps, so only web and mail addresses go to the system.
 void openInSystemBrowser(const QUrl& url)
 {
     const std::string address = url.toString().toStdString();
-    if (!Uri::isWebAddress(address))
+    const bool isWebAddress = Uri::isWebAddress(address) || url.scheme() == "mailto";
+    if (!isWebAddress)
     {
         LOG_WRN("account window: refused: the link is not a web address: "
                 << url.toString(QUrl::RemoveUserInfo).toStdString());

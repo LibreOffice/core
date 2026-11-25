@@ -7022,11 +7022,13 @@ static void watchAccountFrame(int accountTabId, ICoreWebView2Frame* created)
         &token);
 }
 
-// Other schemes would start other apps, so only web addresses go to the system browser.
+// Other schemes would start other apps, so only web and mail addresses go to the system.
 static void openInSystemBrowser(HWND hWnd, const std::wstring& address, bool isClicked)
 {
     const std::string utf8Address = Util::wide_string_to_string(address);
-    if (!Uri::isWebAddress(utf8Address))
+    const bool isWebAddress =
+        Uri::isWebAddress(utf8Address) || Util::toLower(utf8Address).starts_with("mailto:");
+    if (!isWebAddress)
     {
         LOG_WRN("A link from an account window was not opened: it is not a web address");
 
