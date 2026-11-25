@@ -144,17 +144,20 @@ var initUI = function() {
 	}
 };
 
-const _codaUpload = function(fileBytes, force) {
-	const ws = global.collab.ws;
-	const info = window._codaRemoteInfo;
-	if (!info || (ws && ws.readyState !== WebSocket.CLOSED))
-		return global.collab.uploadFile(fileBytes, force);
+// The Promise of the sign-in of a reconnect that still runs, or null.
+let _codaSigningIn = null;
 
-	return global.collab.connect(info.wopiSrc, info.accessToken, info.coolServer).then(function() {
-		// A restarted coolwsd no longer knows that we are editing.
-		window.collab.sendMessage({type: 'editing_started'});
-		return global.collab.uploadFile(fileBytes, force);
-	});
+const _codaUpload = function(fileBytes, force) {
+	// _codaReconnect signs in only when the connection is down. Every save during a sign-in
+	// starts after that sign-in.
+	_codaReconnect();
+	if (_codaSigningIn) {
+		return _codaSigningIn.then(function() {
+			return global.collab.uploadFile(fileBytes, force);
+		});
+	}
+
+	return global.collab.uploadFile(fileBytes, force);
 };
 
 // Local save callback shared by COWASM and CODA remote-doc paths.
@@ -206,18 +209,21 @@ const _codaReconnect = function() {
 		return;
 
 	const rejoin = function() {
+		_codaSigningIn = null;
 		_codaReconnectDelay = 0;
 		if (map.isEditMode())
 			map._sendEditingStarted();
 	};
 
 	const retryLater = function(err) {
+		_codaSigningIn = null;
 		window.app.console.log('CODA: collab reconnect failed: ' + err.message);
 		_codaReconnectDelay = Math.min(_codaReconnectDelay * 2 || firstDelay, maxDelay);
 		app.timerRegistry.setTimeout('collab-reconnect', _codaReconnect, _codaReconnectDelay);
 	};
 
-	global.collab.connect(info.wopiSrc, info.accessToken, info.coolServer).then(rejoin, retryLater);
+	_codaSigningIn = global.collab.connect(info.wopiSrc, info.accessToken, info.coolServer);
+	_codaSigningIn.then(rejoin, retryLater);
 };
 
 global.collab.onDisconnect = _codaReconnect;
