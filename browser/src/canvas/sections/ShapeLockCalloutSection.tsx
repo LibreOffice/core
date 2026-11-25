@@ -274,7 +274,7 @@ class ShapeLockCalloutSection extends HTMLObjectSection {
       ShapeLockCalloutSection.close();
   }
 
-  // This user typed or moved the text cursor, which ends every request for the text.
+  // This user changed the text or its formatting, which ends every request for the text.
   public static onOwnInput() {
     ShapeLockCalloutSection.requests.clear();
     const section = ShapeLockCalloutSection.section;

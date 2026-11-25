@@ -1161,6 +1161,10 @@ void FuText::DeleteDefaultText()
         (ePresObjKind == PresObjKind::Notes || ePresObjKind == PresObjKind::Text))
         pOutliner->SetStyleSheet(0, pSheet);
 
+    // The program removes the prompt as the edit starts, and the user has typed nothing yet, so the
+    // text counts as unchanged.
+    mpView->CancelPendingTextEditChange();
+
     mxTextObj.get()->SetEmptyPresObj(true);
 }
 

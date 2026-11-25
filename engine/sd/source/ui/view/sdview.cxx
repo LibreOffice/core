@@ -90,9 +90,9 @@
 #include <drawinglayer/primitive2d/textprimitive2d.hxx>
 #include <svx/unoapi.hxx>
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
-#include <comphelper/kit.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <tools/json_writer.hxx>
+#include <tools/time.hxx>
 #include <COKit/COKit.hxx>
 #include <DrawController.hxx>
 
@@ -104,6 +104,13 @@ using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace sdr::table;
 namespace sd {
+
+namespace {
+
+/// The shortest time between two lock messages with "changed", in milliseconds.
+constexpr sal_uInt64 TEXT_EDIT_MODIFIED_INTERVAL = 1000;
+
+}
 
 View::View(
     SdDrawDocument& rDrawDoc,
@@ -121,7 +128,9 @@ View::View(
     mnLockRedrawSmph(0),
     mbIsDropAllowed(true),
     maSmartTags(*this),
-    mpClipboard (new ViewClipboard (*this))
+    mpClipboard (new ViewClipboard (*this)),
+    maTextEditModifiedTimer("sd View TextEditModified"),
+    mnTextEditModifiedTime(0)
 {
     // #i73602# Use default from the configuration
     SetBufferedOverlayAllowed(!comphelper::IsFuzzing() && officecfg::Office::Common::Drawinglayer::OverlayBuffer_DrawImpress::get());
@@ -141,6 +150,9 @@ View::View(
     // Timer for delayed drop (has to be for MAC)
     maDropErrorIdle.SetInvokeHandler( LINK(this, View, DropErrorHdl) );
     maDropInsertFileIdle.SetInvokeHandler( LINK(this, View, DropInsertFileHdl) );
+    // The timer has the priority of an idle, so it runs after the change is done.
+    maTextEditModifiedTimer.SetPriority(TaskPriority::DEFAULT_IDLE);
+    maTextEditModifiedTimer.SetInvokeHandler(LINK(this, View, TextEditModifiedHdl));
 }
 
 void View::ImplClearDrawDropMarker()
@@ -165,6 +177,7 @@ View::~View()
 
     maDropErrorIdle.Stop();
     maDropInsertFileIdle.Stop();
+    maTextEditModifiedTimer.Stop();
 
     ImplClearDrawDropMarker();
 
@@ -530,24 +543,11 @@ bool View::SdrBeginTextEdit(
         if (pObj && pObj->GetObjIdentifier() == SdrObjKind::Table)
             mpViewSh->UpdateScrollBars();
 
-        if (comphelper::COKit::isActive())
+        if (GetTextEditOutlinerView())
         {
-            if (OutlinerView* pView = GetTextEditOutlinerView())
-            {
-                ::tools::Rectangle aRectangle = pView->GetOutputArea();
-                if (pWin && pWin->GetMapMode().GetMapUnit() == MapUnit::Map100thMM)
-                {
-                    aRectangle = o3tl::convert(aRectangle, o3tl::Length::mm100, o3tl::Length::twip);
-                }
-                const SdrTextObj* pTextObject = GetTextEditObject();
-                KitHelper::notifyOtherViews(
-                    &mpViewSh->GetViewShellBase(), COKitCallbackType::VIEW_LOCK,
-                    [&aRectangle, pTextObject](::tools::JsonWriter& rJson) {
-                        rJson.put("rectangle", aRectangle.toString());
-                        if (pTextObject)
-                            rJson.put("objectId", OString::number(pTextObject->GetUniqueID()));
-                    });
-            }
+            KitHelper::notifyOtherViews(
+                &mpViewSh->GetViewShellBase(), COKitCallbackType::VIEW_LOCK,
+                [this](::tools::JsonWriter& rJson) { WriteKitTextEditLock(rJson); });
         }
     }
 
@@ -594,9 +594,71 @@ bool View::SdrBeginTextEdit(
     return bReturn;
 }
 
+void View::WriteKitTextEditLock(::tools::JsonWriter& rJson) const
+{
+    const OutlinerView* pOutlinerView = GetTextEditOutlinerView();
+    if (!pOutlinerView)
+        return;
+
+    ::tools::Rectangle aRectangle = pOutlinerView->GetOutputArea();
+    const vcl::Window* pWin = pOutlinerView->GetWindow();
+    if (pWin && pWin->GetMapMode().GetMapUnit() == MapUnit::Map100thMM)
+        aRectangle = o3tl::convert(aRectangle, o3tl::Length::mm100, o3tl::Length::twip);
+    rJson.put("rectangle", aRectangle.toString());
+    if (const SdrTextObj* pTextObject = GetTextEditObject())
+        rJson.put("objectId", OString::number(pTextObject->GetUniqueID()));
+}
+
+void View::OnTextEditModified()
+{
+    // A change counts only while this view is the current view. Each user action runs with the view
+    // of its user as the current view, and this handler runs inside the change, so the current view
+    // is the view of the user who made the change.
+    if (!mpViewSh || SfxViewShell::Current() != &mpViewSh->GetViewShellBase())
+        return;
+
+    if (maTextEditModifiedTimer.IsActive())
+        return;
+
+    // The first change after a quiet second goes out as soon as the change is done. A change that
+    // comes sooner waits until a second has passed since the last message, so the message gives
+    // the time of the last change to within a second.
+    const sal_uInt64 nNow = ::tools::Time::GetSystemTicks();
+    const sal_uInt64 nNext = mnTextEditModifiedTime + TEXT_EDIT_MODIFIED_INTERVAL;
+    maTextEditModifiedTimer.SetTimeout(nNow < nNext ? nNext - nNow : 0);
+    maTextEditModifiedTimer.Start();
+}
+
+void View::CancelPendingTextEditChange() { maTextEditModifiedTimer.Stop(); }
+
+IMPL_LINK_NOARG(View, TextEditModifiedHdl, Timer*, void)
+{
+    // The timer stops here too, as it also runs when invoked directly, before its time.
+    maTextEditModifiedTimer.Stop();
+    if (!mpViewSh || !GetTextEditOutlinerView())
+        return;
+
+    mnTextEditModifiedTime = ::tools::Time::GetSystemTicks();
+
+    // The lock message comes again with "changed", to the other views and to this one, as the
+    // user of this view typed or formatted the text. The area of the text may have grown by then.
+    ViewShellBase& rBase = mpViewSh->GetViewShellBase();
+    const auto aFillPayload = [this](::tools::JsonWriter& rJson) {
+        WriteKitTextEditLock(rJson);
+        rJson.put("changed", true);
+    };
+    KitHelper::notifyOtherViews(&rBase, COKitCallbackType::VIEW_LOCK, aFillPayload);
+    KitHelper::notifyOtherView(rBase, &rBase, COKitCallbackType::VIEW_LOCK, aFillPayload);
+}
+
 /** ends current text editing */
 SdrEndTextEditKind View::SdrEndTextEdit(bool bDontDeleteReally)
 {
+    // A change the user made that still waits for its message goes out now, while the edit is still
+    // active.
+    if (maTextEditModifiedTimer.IsActive())
+        maTextEditModifiedTimer.Invoke();
+
     maMasterViewFilter.End();
 
     SdrTextObj* pObj = GetTextEditObject();
@@ -627,6 +689,10 @@ SdrEndTextEditKind View::SdrEndTextEdit(bool bDontDeleteReally)
     }
 
     SdrEndTextEditKind eKind = FmFormView::SdrEndTextEdit(bDontDeleteReally);
+
+    // The timer stops once the edit has ended. Ending the edit can change the text, for example
+    // when the prompt goes back into an empty placeholder, and the user made none of those changes.
+    maTextEditModifiedTimer.Stop();
 
     bool bTypedIntoPlaceholder = false;
     if( bDefaultTextRestored )

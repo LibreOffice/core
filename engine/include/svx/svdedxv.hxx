@@ -369,6 +369,9 @@ public:
 protected:
     virtual void OnBeginPasteOrDrop( PasteOrDropInfos* pInfo );
     virtual void OnEndPasteOrDrop( PasteOrDropInfos* pInfo );
+    // The text being edited, or its formatting, changed. A move of the text cursor or a change of
+    // the selection changes neither.
+    virtual void OnTextEditModified() {}
 
 };
 

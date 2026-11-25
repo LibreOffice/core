@@ -2062,11 +2062,20 @@ viewlock:
 
         viewlock: {"viewId":...,"part":...,"mode":...,
             "rectangle":<the area of the text, in twips, or "EMPTY">,
-            "objectId":"<the unique id of the shape>","existing":true}
+            "objectId":"<the unique id of the shape>","existing":true,
+            "changed":true}
 
     "objectId" is there while the rectangle is not "EMPTY". "existing" is
     there when the view that gets the message joined while the shape was
     already locked, so how long the other view has not typed is not known.
+
+    "changed" is there when the user of the view that edits the text changed
+    the text or its formatting. That message goes to the other views and
+    also to the view that edits the text. It is the only viewlock message a
+    view gets with its own viewId. Its rectangle is the area of the text at
+    that time, which may be larger than when the edit started. A move of the
+    text cursor or a change of the selection does not send it. The other
+    viewlock messages do not have "changed".
 
 viewinfo: <payload>
 

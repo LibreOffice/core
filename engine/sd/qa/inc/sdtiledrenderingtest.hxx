@@ -67,6 +67,8 @@ public:
     bool m_bCursorVisibleChanged;
     bool m_bCursorVisible;
     bool m_bViewLock;
+    /// How many lock messages with "changed" this view got.
+    int m_nViewLockChanged;
     /// The view named by the last .uno:TextEditLocked state change, or -1.
     int m_nTextEditLockedViewId;
     /// The reason given by the last .uno:TextEditLocked state change.

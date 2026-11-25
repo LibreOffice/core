@@ -1241,19 +1241,12 @@ void ViewShellBase::NotifyCursor(SfxViewShell* pOtherShell) const
         rEditView.DrawSelectionXOR(pOtherShell);
 
         // Shape text lock.
-        if (OutlinerView* pOutlinerView = pDrawView->GetTextEditOutlinerView())
+        if (pDrawView->GetTextEditOutlinerView())
         {
-            ::tools::Rectangle aRectangle = pOutlinerView->GetOutputArea();
-            vcl::Window* pWin = pThisShell->GetActiveWindow();
-            if (pWin && pWin->GetMapMode().GetMapUnit() == MapUnit::Map100thMM)
-                aRectangle = o3tl::toTwips(aRectangle, o3tl::Length::mm100);
-            const SdrTextObj* pTextObject = pDrawView->GetTextEditObject();
             KitHelper::notifyOtherView(
                 pDrawViewShell->GetViewShellBase(), pOtherShell, COKitCallbackType::VIEW_LOCK,
-                [&aRectangle, pTextObject](::tools::JsonWriter& rJson) {
-                    rJson.put("rectangle", aRectangle.toString());
-                    if (pTextObject)
-                        rJson.put("objectId", OString::number(pTextObject->GetUniqueID()));
+                [pDrawView](::tools::JsonWriter& rJson) {
+                    pDrawView->WriteKitTextEditLock(rJson);
                     // The lock was already held when the other view joined, so how long its user
                     // has not typed is not known.
                     rJson.put("existing", true);

@@ -211,6 +211,7 @@ SdTestViewCallback::SdTestViewCallback()
     , m_bCursorVisibleChanged(false)
     , m_bCursorVisible(false)
     , m_bViewLock(false)
+    , m_nViewLockChanged(0)
     , m_nTextEditLockedViewId(-1)
     , m_bTilesInvalidated(false)
     , m_bViewSelectionSet(false)
@@ -313,6 +314,8 @@ void SdTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             boost::property_tree::ptree aTree;
             boost::property_tree::read_json(aStream, aTree);
             m_bViewLock = aTree.get_child("rectangle").get_value<std::string>() != "EMPTY";
+            if (aTree.get<bool>("changed", false))
+                ++m_nViewLockChanged;
         }
         break;
         case COKitCallbackType::INVALIDATE_VIEW_CURSOR:

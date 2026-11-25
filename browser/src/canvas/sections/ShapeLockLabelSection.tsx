@@ -21,14 +21,14 @@
  * the shape to this user at once, and this user can give it back for a short time after.
  */
 
-// How recently the user who edits the text of a shape typed or moved the text cursor.
+// How recently the user who edits the text of a shape changed the text or its formatting.
 type ShapeLockPhase = 'editing' | 'active' | 'inactive';
 
 // Another user took over the text that this user edited.
 interface ShapeLockTakeOver {
   // That user took the text without a request, and can still give it back.
   canGiveBack: boolean;
-  // That user typed or moved the text cursor since then.
+  // That user changed the text or its formatting since then.
   hasInput: boolean;
 }
 
@@ -37,9 +37,10 @@ class ShapeLockLabelSection extends HTMLObjectSection {
 
   static namePrefix: string = 'ShapeLockLabel ';
   static sections: Map<number, ShapeLockLabelSection> = new Map();
-  // A user who does not type for this long, in milliseconds, is active, and no longer editing.
+  // A user who does not change the text or its formatting for this long, in milliseconds, is
+  // active, and no longer editing.
   static activeAfter: number = 10000;
-  // A user who does not type for this long, in milliseconds, is inactive.
+  // A user who does not change the text for this long, in milliseconds, is inactive.
   static inactiveAfter: number = 60000;
   // How long the user who edits the text has to answer a request for it, in milliseconds.
   static approvalTime: number = 20000;
@@ -50,8 +51,6 @@ class ShapeLockLabelSection extends HTMLObjectSection {
   // How long a message in the snackbar shows, in milliseconds.
   static messageTime: number = 6000;
 
-  // The last place of the text cursor of each other view, in twips.
-  static cursors: Map<number, string> = new Map();
   // The views that took the text over from this user, by view id.
   static takeOvers: Map<number, ShapeLockTakeOver> = new Map();
   // The text of the last message of this label in the snackbar, or null.
@@ -124,7 +123,7 @@ class ShapeLockLabelSection extends HTMLObjectSection {
     // The part identifier of the part that holds the shape, as the lock message gives it.
     this.sectionProperties.part = '';
     this.sectionProperties.mode = 0;
-    // When the other user last typed or moved the text cursor, in milliseconds.
+    // When the other user last changed the text or its formatting, in milliseconds.
     this.sectionProperties.lastInput = Date.now();
     // When this user asked the other user for the text, in milliseconds, or null.
     this.sectionProperties.requestTime = null;
@@ -341,7 +340,7 @@ class ShapeLockLabelSection extends HTMLObjectSection {
     this.render(Date.now());
   }
 
-  // The other user typed or moved the text cursor.
+  // The other user changed the text or its formatting.
   private onInput(now: number) {
     this.sectionProperties.lastInput = now;
     if (this.sectionProperties.requestTime !== null) {
@@ -601,24 +600,8 @@ class ShapeLockLabelSection extends HTMLObjectSection {
     }
   }
 
-  // The text cursor of the given view is at the given place, in twips. A cursor that moved means
-  // that the user of that view typed or moved it.
-  public static onViewCursor(
-    viewId: number,
-    rectangle: Array<number> | undefined,
-  ) {
-    if (
-      !rectangle ||
-      rectangle.length !== 4 ||
-      rectangle.some((value) => isNaN(value))
-    )
-      return;
-
-    const place = rectangle.join(',');
-    const lastPlace = ShapeLockLabelSection.cursors.get(viewId);
-    ShapeLockLabelSection.cursors.set(viewId, place);
-    if (lastPlace === undefined || lastPlace === place) return;
-
+  // The user of the given view changed the text it edits, or the formatting of that text.
+  public static onTextChanged(viewId: number) {
     const takeOver = ShapeLockLabelSection.takeOvers.get(viewId);
     if (takeOver) takeOver.hasInput = true;
 
@@ -641,7 +624,6 @@ class ShapeLockLabelSection extends HTMLObjectSection {
 
   public static removeView(viewId: number) {
     ShapeLockLabelSection.takeOvers.delete(viewId);
-    ShapeLockLabelSection.cursors.delete(viewId);
     ShapeLockLabelSection.setLock(viewId, null, '', 0);
     ShapeLockCalloutSection.closeIfFrom(viewId);
   }

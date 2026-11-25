@@ -2159,10 +2159,6 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			this.lastCursorPos = app.file.textCursor.rectangle.clone();
 		}
 
-		// This user typed or moved the caret, so a request for the text gets no answer.
-		if (updateCursor && weAreModifier && !this._isReplayingMessages)
-			ShapeLockCalloutSection.onOwnInput();
-
 		const isHyperlinkChanged = this._isHyperlinkChanged(obj.hyperlink);
 		this._map.hyperlinkUnderCursor = obj.hyperlink;
 		if (URLPopUpSection.isOpen() && !(obj.hyperlink && obj.hyperlink.link))
@@ -2270,11 +2266,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		// when its own change moved the text the caret sits in. A server that
 		// doesn't name one leaves the move with the view it belongs to.
 		const editorViewId = obj.editorViewId !== undefined ? parseInt(obj.editorViewId) : -1;
-		if (editorViewId === -1 || editorViewId === viewId) {
+		if (editorViewId === -1 || editorViewId === viewId)
 			this._moveFollowingToActiveView(viewId);
-			if ((this.isImpress() || this.isDraw()) && !this._isReplayingMessages)
-				ShapeLockLabelSection.onViewCursor(viewId, rectangle);
-		}
 
 		if (app.getFollowedViewId() === viewId && (app.isFollowingEditor() || app.isFollowingUser())) {
 			if (this.isWriter() || this.isImpress() || this.isDraw()) {
@@ -2302,14 +2295,22 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 	_onViewLockInfoMsg: function(textMsg) {
 		var obj = JSON.parse(textMsg.substring('viewlock:'.length + 1));
 		const viewId = parseInt(obj.viewId);
+		// The view that edits the text just changed the text or its formatting.
+		const isTextChanged = obj.changed === true && !this._isReplayingMessages;
+
+		// The lock of this view comes to this view only when this user changed the text.
+		if (viewId === this._viewId) {
+			if (isTextChanged)
+				ShapeLockCalloutSection.onOwnInput();
+			return;
+		}
 
 		if (obj.rectangle !== "EMPTY")
 			OtherViewGraphicSelectionSection.setViewLockInfo(viewId, obj);
 		else
 			OtherViewGraphicSelectionSection.setViewLockInfo(viewId, null);
 
-		// Ignore our own view
-		if (viewId === this._viewId || !(this.isImpress() || this.isDraw()))
+		if (!(this.isImpress() || this.isDraw()))
 			return;
 
 		// The lock of a view whose view info has not arrived yet is kept, and its label shows once
@@ -2321,6 +2322,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		const rectangleTwips = obj.rectangle !== 'EMPTY' ? obj.rectangle.match(/-?\d+/g) : null;
 		const rectangle = rectangleTwips ? new cool.SimpleRectangle(parseInt(rectangleTwips[0]), parseInt(rectangleTwips[1]), parseInt(rectangleTwips[2]), parseInt(rectangleTwips[3])) : null;
 		ShapeLockLabelSection.setLock(viewId, rectangle, obj.part, obj.mode !== undefined ? parseInt(obj.mode) : 0, obj.objectId !== undefined ? String(obj.objectId) : '', obj.existing === true);
+		if (isTextChanged)
+			ShapeLockLabelSection.onTextChanged(viewId);
 	},
 
 	// This view and another view both want to edit the text of one shape.

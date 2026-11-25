@@ -44,6 +44,7 @@ class Graphic;
 class SdrOutliner;
 
 namespace avmedia { class PlayerListener; }
+namespace tools { class JsonWriter; }
 
 namespace sd {
 
@@ -158,6 +159,16 @@ public:
 
     bool RestoreDefaultText( SdrTextObj* pTextObj );
 
+    /// Write the area of the text this view edits, in twips, and the unique id of the object that
+    /// holds that text, as the lock message of a COKit client gives them.
+    void WriteKitTextEditLock(::tools::JsonWriter& rJson) const;
+
+    /// No lock message with "changed" goes out for the changes made so far to the text this view
+    /// edits.
+    void CancelPendingTextEditChange();
+
+    Timer& GetTextEditModifiedTimer() { return maTextEditModifiedTimer; }
+
     bool                    InsertData( const TransferableDataHelper& rDataHelper,
                                         const Point& rPos, sal_Int8& rDnDAction, bool bDrag,
                                         SotClipboardFormatId nFormat = SotClipboardFormatId::NONE,
@@ -266,6 +277,7 @@ protected:
 
     virtual void OnBeginPasteOrDrop( PasteOrDropInfos* pInfo ) override;
     virtual void OnEndPasteOrDrop( PasteOrDropInfos* pInfo ) override;
+    virtual void OnTextEditModified() override;
 
     SdDrawDocument&         mrDoc;
     DrawDocShell*           mpDocSh;
@@ -294,8 +306,15 @@ protected:
     SmartTagSet             maSmartTags;
 
 private:
+    DECL_DLLPRIVATE_LINK(TextEditModifiedHdl, Timer*, void);
+
     ::std::unique_ptr<ViewClipboard> mpClipboard;
     OutlinerMasterViewFilter maMasterViewFilter;
+    /// Runs once after the text this view edits changed, so the changes of one keystroke or one
+    /// command make one message. It runs at most once a second.
+    Timer maTextEditModifiedTimer;
+    /// When the last lock message with "changed" went out, in system ticks, or 0.
+    sal_uInt64 mnTextEditModifiedTime;
     SearchContext maSearchContext;
 };
 

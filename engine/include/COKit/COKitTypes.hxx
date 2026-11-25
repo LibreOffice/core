@@ -722,6 +722,14 @@ enum class COKitCallbackType
      *
      * - viewId is a value returned earlier by COKitDocument::createView()
      * - rectangle uses the format of COKitCallbackType::INVALIDATE_TILES.
+     *
+     * Impress and Draw add these optional members:
+     *
+     * - objectId is the unique id of the shape whose text the view edits.
+     * - existing is true when the view already edited the text as the view
+     *   that gets the message joined.
+     * - changed is true when the view just changed the text or its
+     *   formatting. Such a message also goes to the view that edits the text.
      */
     VIEW_LOCK = 29,
 

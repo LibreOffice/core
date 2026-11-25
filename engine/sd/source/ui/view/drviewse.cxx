@@ -1750,6 +1750,9 @@ void DrawViewShell::FuSupport(SfxRequest& rReq)
                 || !ShowsPageOf(*this, *pTextObject))
                 break;
 
+            // Only a change of the text made after the request ends it, so the changes made before
+            // it that still wait for their message get none.
+            pEditingDrawShell->GetView()->CancelPendingTextEditChange();
             pEditingDrawShell->maTextEditRequests[KitHelper::getView(GetViewShellBase())]
                 = pTextObject->GetUniqueID();
             KitHelper::notifyTextEditLocked(GetViewShellBase(), *pEditingShell, "requested");

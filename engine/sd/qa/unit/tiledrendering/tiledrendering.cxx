@@ -1530,6 +1530,273 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextEditLockedAndTakeOver)
                          sal_Int32(pUndoManager->GetUndoAction()->GetViewShellId()));
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testViewLockChangedOnlyOnTextChange)
+{
+    // The views learn when the text of a locked shape changes, and not when its caret only moves.
+    SdXImpressDocument* pXImpressDocument = createDoc("title-shape.odp");
+    int nView1 = KitHelper::getCurrentView();
+    SdTestViewCallback aView1;
+    sd::View* pView1 = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    SdTestViewCallback aView2;
+
+    // The first view types into the shape. The second view learns that the text changed, and so
+    // does the first view.
+    KitHelper::setView(nView1);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    CPPUNIT_ASSERT(aView2.m_bViewLock);
+    CPPUNIT_ASSERT_EQUAL(1, aView2.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(1, aView1.m_nViewLockChanged);
+
+    // The first view moves the caret. The text stays as it was, so no view hears of a change.
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::LEFT);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::LEFT);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::HOME);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::HOME);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    CPPUNIT_ASSERT_EQUAL(1, aView2.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(1, aView1.m_nViewLockChanged);
+
+    // The first view makes the text bold. That changes the text, so the second view hears of it
+    // once a second has passed since the last message.
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_SHIFT + KEY_END);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_SHIFT + KEY_END);
+    dispatchCommand(mxComponent, u".uno:Bold"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    if (pView1->GetTextEditModifiedTimer().IsActive())
+        pView1->GetTextEditModifiedTimer().Invoke();
+    CPPUNIT_ASSERT_EQUAL(2, aView2.m_nViewLockChanged);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testViewLockUnchangedInEmptyPlaceholder)
+{
+    // The prompt of an empty placeholder goes away when a view starts to edit it, and no view hears
+    // of a change of the text as long as nobody types.
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    int nView1 = KitHelper::getCurrentView();
+    SdTestViewCallback aView1;
+    sd::ViewShell* pViewShell1 = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView1 = pViewShell1->GetView();
+    SdrObject* pPlaceholder = pViewShell1->GetActualPage()->GetObj(0);
+    CPPUNIT_ASSERT(pPlaceholder->IsEmptyPresObj());
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    SdTestViewCallback aView2;
+
+    // The first view clicks into the empty title.
+    KitHelper::setView(nView1);
+    const ::tools::Rectangle aRect = pPlaceholder->GetCurrentBoundRect();
+    const auto nX = o3tl::toTwips(aRect.Center().X(), o3tl::Length::mm100);
+    const auto nY = o3tl::toTwips(aRect.Center().Y(), o3tl::Length::mm100);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 1, MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SdrTextObj*>(pPlaceholder), pView1->GetTextEditObject());
+    CPPUNIT_ASSERT(aView2.m_bViewLock);
+    CPPUNIT_ASSERT_EQUAL(0, aView1.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(0, aView2.m_nViewLockChanged);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testViewLockUnchangedOnTakeOverOfEmptyPlaceholder)
+{
+    // A view that takes over an empty placeholder and types nothing has not changed its text, and
+    // neither has the view that edited it before.
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    int nView1 = KitHelper::getCurrentView();
+    SdTestViewCallback aView1;
+    sd::ViewShell* pViewShell1 = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView1 = pViewShell1->GetView();
+    SdrObject* pPlaceholder = pViewShell1->GetActualPage()->GetObj(0);
+    CPPUNIT_ASSERT(pPlaceholder->IsEmptyPresObj());
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    SdTestViewCallback aView2;
+    sd::ViewShell* pViewShell2 = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView2 = pViewShell2->GetView();
+    CPPUNIT_ASSERT(pView1 != pView2);
+
+    // The first view clicks into the empty title.
+    KitHelper::setView(nView1);
+    const ::tools::Rectangle aRect = pPlaceholder->GetCurrentBoundRect();
+    const auto nX = o3tl::toTwips(aRect.Center().X(), o3tl::Length::mm100);
+    const auto nY = o3tl::toTwips(aRect.Center().Y(), o3tl::Length::mm100);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 1, MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+
+    // The second view takes the title over.
+    KitHelper::setView(KitHelper::getView(pViewShell2->GetViewShellBase()));
+    SfxInt32Item aViewId(FN_PARAM_1, nView1);
+    SfxStringItem aObjectId(FN_PARAM_2, OUString::number(pPlaceholder->GetUniqueID()));
+    pViewShell2->GetViewFrame()->GetDispatcher()->ExecuteList(
+        SID_TAKE_OVER_TEXT_EDIT, SfxCallMode::SYNCHRON, { &aViewId, &aObjectId });
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!pView1->IsTextEdit());
+    CPPUNIT_ASSERT_EQUAL(static_cast<SdrTextObj*>(pPlaceholder), pView2->GetTextEditObject());
+    CPPUNIT_ASSERT_EQUAL(0, aView1.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(0, aView2.m_nViewLockChanged);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testViewLockUnchangedOnLeavingEmptyPlaceholder)
+{
+    // A view that leaves an empty placeholder for another shape and types nothing has changed the
+    // text of neither shape.
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    int nView1 = KitHelper::getCurrentView();
+    SdTestViewCallback aView1;
+    sd::ViewShell* pViewShell1 = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView1 = pViewShell1->GetView();
+    SdrObject* pTitle = pViewShell1->GetActualPage()->GetObj(0);
+    SdrObject* pPlaceholder = pViewShell1->GetActualPage()->GetObj(1);
+    CPPUNIT_ASSERT(!pTitle->IsEmptyPresObj());
+    CPPUNIT_ASSERT(pPlaceholder->IsEmptyPresObj());
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    SdTestViewCallback aView2;
+
+    // The first view clicks into the empty subtitle.
+    KitHelper::setView(nView1);
+    const ::tools::Rectangle aRect = pPlaceholder->GetCurrentBoundRect();
+    const auto nX = o3tl::toTwips(aRect.Center().X(), o3tl::Length::mm100);
+    const auto nY = o3tl::toTwips(aRect.Center().Y(), o3tl::Length::mm100);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 1, MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SdrTextObj*>(pPlaceholder), pView1->GetTextEditObject());
+
+    // The first view leaves the subtitle, which gets its prompt back, and edits the title at once.
+    pView1->SdrEndTextEdit();
+    CPPUNIT_ASSERT(pPlaceholder->IsEmptyPresObj());
+    pView1->SdrBeginTextEdit(pTitle);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SdrTextObj*>(pTitle), pView1->GetTextEditObject());
+    CPPUNIT_ASSERT_EQUAL(0, aView1.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(0, aView2.m_nViewLockChanged);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testViewLockUnchangedOnFormatByOtherView)
+{
+    // When another view formats a shape whose text a view edits, the user of the editing view has
+    // not changed the text.
+    SdXImpressDocument* pXImpressDocument = createDoc("title-shape.odp");
+    int nView1 = KitHelper::getCurrentView();
+    SdTestViewCallback aView1;
+    SdrView* pView1 = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    int nView2 = KitHelper::getCurrentView();
+    SdTestViewCallback aView2;
+    SdrView* pView2 = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+    CPPUNIT_ASSERT(pView1 != pView2);
+
+    // The first view types into the shape.
+    KitHelper::setView(nView1);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+    SdrTextObj* pTextObject = pView1->GetTextEditObject();
+    CPPUNIT_ASSERT(pTextObject);
+    CPPUNIT_ASSERT_EQUAL(1, aView1.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(1, aView2.m_nViewLockChanged);
+
+    // The second view selects the shape and makes it bold.
+    KitHelper::setView(nView2);
+    pView2->MarkObj(pTextObject, pView2->GetSdrPageView());
+    dispatchCommand(mxComponent, u".uno:Bold"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(pTextObject, pView1->GetTextEditObject());
+    CPPUNIT_ASSERT_EQUAL(1, aView1.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(1, aView2.m_nViewLockChanged);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextEditRequestOutlivesEarlierChange)
+{
+    // A change of the text made before a request for it, whose message still waits, does not reach
+    // the other views after the request, so it does not end the request.
+    SdXImpressDocument* pXImpressDocument = createDoc("title-shape.odp");
+    int nView1 = KitHelper::getCurrentView();
+    SdTestViewCallback aView1;
+    sd::View* pView1 = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    int nView2 = KitHelper::getCurrentView();
+    SdTestViewCallback aView2;
+    sd::ViewShell* pViewShell2 = pXImpressDocument->GetDocShell()->GetViewShell();
+
+    // The first view types two characters. The message for the first one goes out at once, and the
+    // one for the second waits until a second has passed.
+    KitHelper::setView(nView1);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 'y', 0);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 'y', 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    const int nChangedBefore = aView2.m_nViewLockChanged;
+    CPPUNIT_ASSERT(nChangedBefore >= 1);
+
+    // The second view asks for the shape. No view hears of a change after that.
+    KitHelper::setView(nView2);
+    SfxInt32Item aView1Id(FN_PARAM_1, nView1);
+    SfxStringItem aObjectId(FN_PARAM_2,
+                            OUString::number(pView1->GetTextEditObject()->GetUniqueID()));
+    pViewShell2->GetViewFrame()->GetDispatcher()->ExecuteList(
+        SID_REQUEST_TEXT_EDIT, SfxCallMode::SYNCHRON, { &aView1Id, &aObjectId });
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::string("requested"), aView1.m_aTextEditLockedReason);
+    CPPUNIT_ASSERT(!pView1->GetTextEditModifiedTimer().IsActive());
+    CPPUNIT_ASSERT_EQUAL(nChangedBefore, aView2.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(nChangedBefore, aView1.m_nViewLockChanged);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testViewLockChangedOnEndOfEdit)
+{
+    // A change of the text whose message still waits when the edit ends reaches the other views
+    // before they learn that the edit ended.
+    SdXImpressDocument* pXImpressDocument = createDoc("title-shape.odp");
+    int nView1 = KitHelper::getCurrentView();
+    SdTestViewCallback aView1;
+    sd::View* pView1 = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    SdTestViewCallback aView2;
+
+    // The first view types two characters. The message for the second one may still wait.
+    KitHelper::setView(nView1);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 'y', 0);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 'y', 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+
+    // The first view leaves the shape. The second view has heard of both changes, and the lock is
+    // gone.
+    pView1->SdrEndTextEdit();
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!pView1->IsTextEdit());
+    CPPUNIT_ASSERT_EQUAL(2, aView2.m_nViewLockChanged);
+    CPPUNIT_ASSERT_EQUAL(2, aView1.m_nViewLockChanged);
+    CPPUNIT_ASSERT(!aView2.m_bViewLock);
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextEditRequestRejectAndReturn)
 {
     // A view can ask for a shape, be rejected, take the shape over and give it back, and the other

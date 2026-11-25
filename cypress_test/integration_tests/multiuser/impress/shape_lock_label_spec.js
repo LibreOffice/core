@@ -150,6 +150,48 @@ describe(['tagmultiuser'], 'Impress label of the user who edits a shape', functi
 		assertLabel(win1, win2, 'is editing');
 	});
 
+	it('a request stays open while the other user moves the caret, and ends when that user types', function () {
+		setTimes(win1, { activeAfter: longTime, approvalTime: longTime });
+		setTimes(win2, { activeAfter: 0, inactiveAfter: longTime, approvalTime: longTime });
+		startWithUserAEditing();
+
+		// User A types some text, so the caret has somewhere to move.
+		cy.cSetActiveFrame('#iframe1');
+		helper.typeIntoDocument('ab');
+		helper.processToIdle(win1);
+
+		// User B asks user A for the shape.
+		cy.cSetActiveFrame('#iframe2');
+		helper.processToIdle(win2);
+		cy.cGet('.shape-lock-label .shape-lock-button').should('be.visible').click();
+		helper.processToIdle(win2);
+		cy.cGet('.shape-lock-label .shape-lock-label-wait').should('be.visible');
+
+		// User A moves the caret. The text stays as it was, so the request stays open.
+		cy.cSetActiveFrame('#iframe1');
+		helper.processToIdle(win1);
+		cy.cGet('.shape-lock-callout').should('be.visible').and('contain.text', 'wants to edit');
+		helper.typeIntoDocument('{leftarrow}{home}');
+		helper.processToIdle(win1);
+		cy.cGet('.shape-lock-callout').should('be.visible');
+
+		cy.cSetActiveFrame('#iframe2');
+		helper.processToIdle(win2);
+		cy.cGet('.shape-lock-label .shape-lock-label-wait').should('be.visible')
+			.and('contain.text', 'Take over in');
+
+		// User A types, which ends the request for both users.
+		cy.cSetActiveFrame('#iframe1');
+		helper.typeIntoDocument('c');
+		helper.processToIdle(win1);
+		cy.cGet('.shape-lock-callout').should('not.exist');
+
+		cy.cSetActiveFrame('#iframe2');
+		helper.processToIdle(win2);
+		assertMessage(win2, win1, '%1 started typing again, so nothing changes.');
+		cy.cGet('.shape-lock-label .shape-lock-label-wait').should('not.be.visible');
+	});
+
 	it('an inactive user loses the shape at once, and gets it back on Cancel', function () {
 		setTimes(win1, { undoTime: longTime });
 		setTimes(win2, { activeAfter: 0, inactiveAfter: 0, undoTime: longTime });
