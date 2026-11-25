@@ -29,8 +29,7 @@ bool CheckFileInfo::checkFileInfo(int redirectLimit)
     std::string uriAnonym = Anonymizer::anonymizeUrl(_url.toString());
 
     LOG_DBG("Getting info for wopi uri [" << uriAnonym << ']');
-    _httpSession = _urlFromRedirect ? StorageConnectionManager::getHttpSession(_url)
-                                    : StorageConnectionManager::getWopiHttpSession(_url);
+    _httpSession = StorageConnectionManager::getWopiHttpSession(_url);
     Poco::URI uri = _url;
     Authorization auth = Authorization::create(_url);
     if (_auth && !_urlFromRedirect)

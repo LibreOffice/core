@@ -2928,7 +2928,7 @@ std::shared_ptr<const http::Response>
 DocumentBroker::sendHttpSyncRequest(const std::string& url, const std::string& logContext)
 {
     const Poco::URI uri{ url };
-    std::shared_ptr<http::Session> httpSession(StorageConnectionManager::getHttpSession(uri));
+    std::shared_ptr<http::Session> httpSession(StorageConnectionManager::getWopiHttpSession(uri));
     http::Request request(uri.getPathAndQuery());
 
     const std::string uriAnonym = Anonymizer::anonymizeUrl(url);
@@ -3017,7 +3017,8 @@ DocumentBroker::asyncInstallPresets(const std::shared_ptr<SocketPoll>& poll, con
 {
     // Download the json for settings
     const Poco::URI settingsUri{userSettingsUri};
-    std::shared_ptr<http::Session> httpSession(StorageConnectionManager::getHttpSession(settingsUri));
+    std::shared_ptr<http::Session> httpSession(
+        StorageConnectionManager::getWopiHttpSession(settingsUri));
     http::Request request(settingsUri.getPathAndQuery());
 
     std::string uriAnonym = Anonymizer::anonymizeUrl(userSettingsUri);
@@ -3085,7 +3086,7 @@ void DocumentBroker::asyncInstallPreset(
     LOG_DBG("Getting preset from [" << uriAnonym << ']');
 
     const Poco::URI uri{presetUri};
-    std::shared_ptr<http::Session> httpSession(StorageConnectionManager::getHttpSession(uri));
+    std::shared_ptr<http::Session> httpSession(StorageConnectionManager::getWopiHttpSession(uri));
     http::Request request(uri.getPathAndQuery());
 
     http::Session::FinishedCallback finishedCallback =
