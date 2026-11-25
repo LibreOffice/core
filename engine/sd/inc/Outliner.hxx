@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <sal/types.h>
 #include <svx/svdoutl.hxx>
 #include "pres.hxx"
 #include "sddllapi.h"
@@ -120,7 +121,7 @@ struct SearchSelection
     queried.  This is only sufficient for searching the outline view.
     </p>
 */
-class SdOutliner final : public SdrOutliner
+class SAL_DLLPUBLIC_RTTI SdOutliner final : public SdrOutliner
 {
 public:
     friend class ::sd::outliner::OutlinerContainer;
