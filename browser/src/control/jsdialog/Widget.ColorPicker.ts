@@ -79,17 +79,19 @@ function findColorName(hexCode: string): string {
 	return color ? color.name : _('Unknown color');
 }
 
+function hasColors(paletteName: string): boolean {
+	return window.app.colorPalettes[paletteName]?.colors?.length > 0;
+}
+
+// The saved palette if it is still there, otherwise Standard, otherwise the first palette with
+// colors. Core may leave out a palette, for example when its file is removed from share/palette.
 function getCurrentPaletteName(): string {
 	const palette = window.prefs.get('colorPalette');
+	if (palette !== undefined && hasColors(palette)) return palette;
+	if (hasColors('StandardColors')) return 'StandardColors';
 
-	if (
-		palette === undefined ||
-		window.app.colorPalettes[palette] === undefined
-	) {
-		return 'StandardColors';
-	}
-
-	return palette;
+	const firstWithColors = Object.keys(window.app.colorPalettes).find(hasColors);
+	return firstWithColors !== undefined ? firstWithColors : 'StandardColors';
 }
 
 // TODO: we don't need to use that format now - simplify?
@@ -122,7 +124,7 @@ function sanitizePaletteRow(row: string) {
 
 function generatePalette(paletteName: string) {
 	const colorPalette = toW2Palette(
-		window.app.colorPalettes[paletteName].colors,
+		window.app.colorPalettes[paletteName]?.colors,
 	);
 	const customColorRow = sanitizePaletteRow(window.prefs.get('customColor'));
 	const recentRow = sanitizePaletteRow(window.prefs.get('recentColor'));
@@ -336,9 +338,10 @@ function updatePalette(
 	const currentColor: ColorItem = hexColor.toUpperCase().replace('#', '');
 
 	const palette = generatePalette(paletteName);
-	const detailedPalette = window.app.colorPalettes[paletteName].colors;
+	const detailedPalette = window.app.colorPalettes[paletteName]?.colors ?? [];
+	// A document without a theme has no ThemeColors palette.
 	const themeColors: ThemeColor[] =
-		window.app.colorPalettes['ThemeColors'].colors.flat();
+		window.app.colorPalettes['ThemeColors']?.colors.flat() ?? [];
 
 	paletteContainer.style.gridTemplateRows =
 		'repeat(' + (palette.length - 2) + ', auto)';
