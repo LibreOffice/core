@@ -32,7 +32,7 @@
 .jsdialog.unotoolbutton,
 .notebookbar.unotoolbutton,
 #closebutton,
-#readonlyMode {
+#viewModeLabel {
 	background-color: transparent;
 	border: 1px solid transparent;
 	color: var(--color-main-text);
@@ -40,7 +40,7 @@
 	height: max-content;
 }
 
-#readonlyMode {
+#viewModeLabel {
 	border: 1px solid var(--color-btn-border);
 }
 
@@ -99,7 +99,7 @@
 	.hasnotebookbar .ui-content.unotoolbutton:not(.has-label):not(.inline):hover,
 	.unotoolbutton:hover,
 	.close-navigation-wrapper:hover,
-	#readonlyMode:hover {
+	#viewModeLabel:hover {
 		border: 1px solid var(--color-btn-border);
 		color: var(--color-text-darker);
 		border-radius: var(--border-radius);

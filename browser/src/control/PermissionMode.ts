@@ -35,6 +35,13 @@ const reviewRecordingCommand = '.uno:TrackChangesInThisView';
 // TrackChangesInThisView none and core treats that as on.
 const reviewStopCommand = '.uno:TrackChanges?TrackChanges:bool=false';
 
+// True when the user may move between Editing mode and Viewing mode. The server administrator
+// turns this off with view_mode.allow_switching in coolwsd.xml, and an integrator turns it off for
+// one document with the ViewModeSwitching key in ui_defaults.
+function isModeSwitchingAllowed(): boolean {
+	return window.viewModeSwitching !== false;
+}
+
 function isCommandLocked(map: MapInterface, command: string): boolean {
 	return map.isLockedUser() && map.isLockedItem(command);
 }
@@ -182,7 +189,10 @@ class ReviewModeMachine extends StateMachine<
 
 class PermissionViewMode extends JSDialogComponent {
 	viewModeContainer!: HTMLElement;
-	readonlyIndicator!: HTMLElement;
+	viewModeLabel!: HTMLElement;
+	// The text inside viewModeLabel. It names the mode the view is in: "Read-only" when the
+	// user may not write, and otherwise the current mode when the mode switch is turned off.
+	viewModeLabelText!: HTMLElement;
 	viewModeDropdown!: HTMLElement;
 	shareAsContainer!: HTMLElement;
 	notebookbarBuilder!: JSBuilder;
@@ -233,22 +243,22 @@ class PermissionViewMode extends JSDialogComponent {
 		this.viewModeContainer = window.L.DomUtil.get('viewMode');
 		if (!this.viewModeContainer) return;
 
-		// Requested manual DOM structure for readonly mode indicator
-		this.readonlyIndicator = window.L.DomUtil.create(
+		// The label that names the mode, beside the dropdown that changes it.
+		this.viewModeLabel = window.L.DomUtil.create(
 			'div',
-			'unotoolbutton notebookbar ui-content unospan readonly inline hidden',
+			'unotoolbutton notebookbar ui-content unospan inline hidden',
 			this.viewModeContainer,
 		);
-		this.readonlyIndicator.id = 'readonlyMode';
-		this.readonlyIndicator.setAttribute('tabindex', '-1');
-		this.readonlyIndicator.setAttribute('data-cooltip', _('Permission Mode'));
+		this.viewModeLabel.id = 'viewModeLabel';
+		this.viewModeLabel.setAttribute('tabindex', '-1');
+		this.viewModeLabel.setAttribute('data-cooltip', _('Permission Mode'));
 
-		const label = window.L.DomUtil.create(
+		this.viewModeLabelText = window.L.DomUtil.create(
 			'span',
 			'ui-content unolabel',
-			this.readonlyIndicator,
+			this.viewModeLabel,
 		);
-		label.textContent = _('Read-only');
+		this.viewModeLabelText.textContent = _('Read-only');
 
 		// Dropdown container for JSDialog-based implementation
 		this.viewModeDropdown = window.L.DomUtil.create(
@@ -361,6 +371,8 @@ class PermissionViewMode extends JSDialogComponent {
 	}
 
 	handleModeSelection(mode: string): void {
+		if (!isModeSwitchingAllowed()) return;
+
 		const command = this.modeCommand(mode);
 		if (
 			command &&
@@ -536,10 +548,32 @@ class PermissionViewMode extends JSDialogComponent {
 			dropdownText = _('Viewing');
 		}
 
+		// Without the mode switch the user still sees which mode the view is in, as a plain
+		// label with no menu.
+		const showModeLabel = showDropdown && !isModeSwitchingAllowed();
+		if (showModeLabel) showDropdown = false;
+
 		if (this.builder && this.viewModeContainer) {
+			this.viewModeLabelText.textContent =
+				showModeLabel ? dropdownText : _('Read-only');
+
+			// The label is a status, not a control, so it stays out of the keyboard
+			// order. The status role names it and announces the mode when it changes,
+			// because the status bar hides its own badge for a view that may write.
+			if (showModeLabel) {
+				this.viewModeLabel.setAttribute('role', 'status');
+				this.viewModeLabel.setAttribute(
+					'aria-label',
+					_('Permission Mode: {0}').replace('{0}', dropdownText),
+				);
+			} else {
+				this.viewModeLabel.removeAttribute('role');
+				this.viewModeLabel.removeAttribute('aria-label');
+			}
+
 			this.builder.executeAction(this.viewModeContainer, {
-				control_id: 'readonlyMode',
-				action_type: showReadonly ? 'show' : 'hide',
+				control_id: 'viewModeLabel',
+				action_type: showReadonly || showModeLabel ? 'show' : 'hide',
 			} as ActionData);
 
 			this.builder.executeAction(this.viewModeContainer, {

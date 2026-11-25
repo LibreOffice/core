@@ -352,7 +352,7 @@ html[data-theme=dark] .sidebar.unotoolbutton.selected {
 }
 
 
-#readonlyMode,
+#viewModeLabel,
 #viewModeDropdown {
 
 	.unolabel {
@@ -362,7 +362,7 @@ html[data-theme=dark] .sidebar.unotoolbutton.selected {
 }
 
 html:not([data-theme=dark]) {
-	#readonlyMode,
+	#viewModeLabel,
 	#viewModeDropdown {
 		.unotoolbutton {
 			border: 1px solid #fff;
@@ -390,13 +390,13 @@ html:not([data-theme=dark]) {
 			border-color: $integrator-sidebarBtn-color-border !important;
 		}
 	}
-	#readonlyMode {
+	#viewModeLabel {
 		border: 1px solid rgba(0, 0, 0, 0.1);
 		background-color: rgba(0, 0, 0, 0.4);
 	}
 }
 
-html[data-theme=dark] #readonlyMode:hover {
+html[data-theme=dark] #viewModeLabel:hover {
 		background-color: transparent !important;
 		border-color: var(--color-btn-border) !important;
 }

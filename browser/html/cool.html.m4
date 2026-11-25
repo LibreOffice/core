@@ -357,6 +357,7 @@ m4_ifelse(APP, [true],
       data-user-interface-mode = "%USER_INTERFACE_MODE%"
       data-vendor = "VENDOR"
       data-version-path = "%VERSION%"
+      data-view-mode-switching = "%VIEW_MODE_SWITCHING%"
       data-wasm-enabled = "%WASM_ENABLED%"
       data-wopi-host-id = "%WOPI_HOST_ID%"
       data-wopi-setting-base-url = "%WOPI_SETTING_BASE_URL%"

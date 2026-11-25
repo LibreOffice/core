@@ -890,14 +890,14 @@ nav.main-nav {
 	background-color: get-cssvar(color-background-hover) !important;
 }
 html:not([data-theme=dark]) {
-	#readonlyMode{
+	#viewModeLabel{
 		border: transparent !important;
 		background-color: rgb(var(--doc-type), 0.15) !important;
 	}
-	#readonlyMode .unolabel {
+	#viewModeLabel .unolabel {
 		color: rgb(var(--doc-type)) !important;
 	}
-	#readonlyMode:hover {
+	#viewModeLabel:hover {
 		background-color: rgb(var(--doc-type), 0.15) !important;
 	}
 	#viewModeDropdown {

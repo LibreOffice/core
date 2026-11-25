@@ -89,6 +89,8 @@ class ContextToolbar extends JSDialogComponent {
 		if (map.isReadOnlyMode() && map.getDocType() !== 'text') return;
 		if (map.isReadOnlyMode() && app.isReadOnly() && !map['wopi']?.UserCanWrite)
 			return;
+		// In view mode this toolbar shows only the switch to editing, which is off here.
+		if (map.isReadOnlyMode() && !isModeSwitchingAllowed()) return;
 
 		if (this.pendingTask)
 			app.layoutingService.cancelLayoutingTask(this.pendingTask);

@@ -194,7 +194,10 @@ std::string PreProcessedFile::substitute(const Util::UnorderedStringMap<std::str
     return recon;
 }
 
-std::string FileServerRequestHandler::uiDefaultsToJSON(const std::string& uiDefaults, std::string& uiMode, std::string& uiTheme, std::string& savedUIState)
+std::string FileServerRequestHandler::uiDefaultsToJSON(const std::string& uiDefaults,
+                                                       std::string& uiMode, std::string& uiTheme,
+                                                       std::string& savedUIState,
+                                                       std::string& viewModeSwitching)
 {
     Poco::JSON::Object json;
     Poco::JSON::Object textDefs;
@@ -261,6 +264,22 @@ std::string FileServerRequestHandler::uiDefaultsToJSON(const std::string& uiDefa
                 }
                 savedUIState = "true";
             }
+        }
+        if (keyValue.equals(0, "ViewModeSwitching"))
+        {
+            if (keyValue.equals(1, "false"))
+            {
+                viewModeSwitching = "false";
+            }
+            else
+            {
+                if (!keyValue.equals(1, "true"))
+                {
+                    LOG_ERR("unknown ViewModeSwitching value " << keyValue[1]);
+                }
+                viewModeSwitching = "true";
+            }
+            continue;
         }
         if (keyValue.equals(0, "SaveAsMode"))
         {

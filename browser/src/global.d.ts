@@ -587,6 +587,8 @@ interface Window {
 	reconnectToken: string;
 	mobileDialogId?: number;
 	savedUIState: boolean;
+	// True when the user may move between Editing mode and Viewing mode.
+	viewModeSwitching: boolean;
 	sidebarId: number;
 	userInterfaceMode: string;
 	ThisIsAnApp: boolean;

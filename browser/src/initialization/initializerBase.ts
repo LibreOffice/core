@@ -195,6 +195,7 @@ class InitializerBase {
 		// Sign UI (Backstage entry, notebookbar File-tab button) stays hidden.
 		window.documentSigningEnabled = true;
 		window.savedUIState = true;
+		window.viewModeSwitching = true;
 		window.extraExportFormats = [];
 		window.wasmEnabled = false;
 		window.indirectionUrl = '';

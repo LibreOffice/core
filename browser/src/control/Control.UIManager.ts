@@ -283,6 +283,9 @@ class UIManager extends window.L.Control {
 	 * Shows a timed tooltip on the view mode button and optionally plays the attention animation.
 	 */
 	showViewModeAttention(): void {
+		// The tooltip tells the user to press the shortcut that starts editing, which is off here.
+		if (!isModeSwitchingAllowed()) return;
+
 		const permissionMode = this.permissionViewMode;
 		const viewModeBtn = permissionMode && (permissionMode.viewModeDropdown || permissionMode.viewModeContainer);
 		if (viewModeBtn) {

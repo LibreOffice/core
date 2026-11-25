@@ -722,7 +722,7 @@ describe('Saving a document whose file cannot be written', () => {
 		expect(await we().execute(() => (app as any).isReadOnly())).toBe(true);
 		expect(
 			await we().execute(() => {
-				const label = document.getElementById('readonlyMode');
+				const label = document.getElementById('viewModeLabel');
 				return label !== null && label.offsetParent !== null;
 			}),
 		).toBe(true);

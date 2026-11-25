@@ -229,8 +229,13 @@ private:
     /// UIMode=classic;TextRuler=true;PresentationStatusbar=false
     /// that is passed as "ui_defaults" hidden input during the iframe setup.
     /// Also returns the UIMode from uiDefaults in uiMode output param
-    /// and SavedUIState as a stringified boolean (default "true")
-    static std::string uiDefaultsToJSON(const std::string& uiDefaults, std::string& uiMode, std::string& uiTheme, std::string& savedUIState);
+    /// and SavedUIState as a stringified boolean (default "true").
+    /// viewModeSwitching carries the ViewModeSwitching key as a stringified boolean. It is both
+    /// an input and an output: the caller passes the value configured for the server, and the
+    /// key replaces it when the list holds one.
+    static std::string uiDefaultsToJSON(const std::string& uiDefaults, std::string& uiMode,
+                                        std::string& uiTheme, std::string& savedUIState,
+                                        std::string& viewModeSwitching);
 
     static std::string checkFileInfoToJSON(const std::string& checkfileFileInfo);
 

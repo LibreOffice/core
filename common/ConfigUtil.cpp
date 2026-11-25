@@ -225,6 +225,7 @@ const Util::UnorderedStringMap<std::string> DefAppConfig = {
     { "quarantine_files.path", "" },
     { "quarantine_files[@enable]", "false" },
     { "translation.provider", "" },
+    { "view_mode.allow_switching", "true" },
     { "view_mode.file_extensions", "" },
     { "remote_asset_config.url", "" },
     { "remote_config.remote_url", "" },

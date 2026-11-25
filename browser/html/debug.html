@@ -180,6 +180,7 @@
         var debugUserId = new URLSearchParams(window.location.search).get('userid');
         if (debugUserId)
           document.querySelector('input[name=access_token]').value = 'test-' + debugUserId;
+        var debugUIDefaults = [];
         // Debug-only test aid: pass ?UITheme=dark|light to mimic an integrator
         // whose UI theme default differs from the server-stored user setting.
         // SavedUIState=false is the part that lets the integrator default win
@@ -187,8 +188,16 @@
         // exercise the client/core theme reconciliation easily.
         var uiTheme = new URLSearchParams(window.location.search).get('UITheme');
         if (uiTheme === 'dark' || uiTheme === 'light')
-          document.getElementById('ui_defaults').value =
-            'UITheme=' + uiTheme + ';SavedUIState=false';
+          debugUIDefaults.push('UITheme=' + uiTheme, 'SavedUIState=false');
+        // Debug-only test aid: pass ?ViewModeSwitching=true|false to mimic an
+        // integrator who decides whether the user may move between editing mode
+        // and viewing mode.
+        var viewModeSwitching =
+          new URLSearchParams(window.location.search).get('ViewModeSwitching');
+        if (viewModeSwitching === 'true' || viewModeSwitching === 'false')
+          debugUIDefaults.push('ViewModeSwitching=' + viewModeSwitching);
+        if (debugUIDefaults.length)
+          document.getElementById('ui_defaults').value = debugUIDefaults.join(';');
         form.submit();
 
         // TODO: share code between debug.html and framed.doc.html

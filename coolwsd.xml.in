@@ -370,6 +370,7 @@
     <view_mode desc="View mode settings">
         <!-- Example: "docx|xlsx|pptx|doc|xls|ppt|docm|xlsm|pptm|dot|xlt|pot|dotx|dotm|xltx|xltm|potx|potm|ppsx" -->
         <file_extensions desc="List of file extensions that should be opened in view mode by default." type="string" default=""></file_extensions>
+        <allow_switching desc="Let the user switch between Editing mode and Viewing mode. When this is false the current mode is still shown, as a plain label with no menu, and the user cannot change it. A document that opens in Viewing mode then stays there on a desktop, even for a user who may write it. That covers the extensions in file_extensions above, and .txt, .csv and .xlsb, which always open in Viewing mode. Set this to false only where every document should keep the mode it opened in. The ui_defaults key ViewModeSwitching overrides this for one document. The app builds of the client page carry no settings from here, so a document opened in one of them keeps the switch." type="bool" default="true">true</allow_switching>
     </view_mode>
 
     <storage desc="Backend storage">

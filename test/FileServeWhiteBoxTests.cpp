@@ -82,16 +82,19 @@ void FileServeTests::testUIDefaults()
     std::string uiMode;
     std::string uiTheme;
     std::string savedUIState;
+    std::string viewModeSwitching;
 
     LOK_ASSERT_EQUAL_STR("{\"uiMode\":\"classic\"}",
-                         FileServerRequestHandler::uiDefaultsToJSON("UIMode=classic;huh=bleh;",
-                                                                    uiMode, uiTheme, savedUIState));
+                         FileServerRequestHandler::uiDefaultsToJSON(
+                             "UIMode=classic;huh=bleh;", uiMode, uiTheme, savedUIState,
+                             viewModeSwitching));
     LOK_ASSERT_EQUAL_STR("classic", uiMode);
 
     LOK_ASSERT_EQUAL_STR(
         "{\"spreadsheet\":{\"ShowSidebar\":\"false\"},\"text\":{\"ShowRuler\":\"true\"}}",
         FileServerRequestHandler::uiDefaultsToJSON("TextRuler=true;SpreadsheetSidebar=false",
-                                                   uiMode, uiTheme, savedUIState));
+                                                   uiMode, uiTheme, savedUIState,
+                                                   viewModeSwitching));
     LOK_ASSERT_EQUAL_STR("", uiMode);
 
     LOK_ASSERT_EQUAL_STR(
@@ -100,7 +103,7 @@ void FileServeTests::testUIDefaults()
         FileServerRequestHandler::uiDefaultsToJSON(
             ";;UIMode=notebookbar;;PresentationStatusbar=false;;TextRuler=true;;bah=ugh;;"
             "SpreadsheetSidebar=false",
-            uiMode, uiTheme, savedUIState));
+            uiMode, uiTheme, savedUIState, viewModeSwitching));
 
     LOK_ASSERT_EQUAL_STR(
         "{\"drawing\":{\"ShowStatusbar\":\"true\"},\"presentation\":{"
@@ -109,7 +112,7 @@ void FileServeTests::testUIDefaults()
         FileServerRequestHandler::uiDefaultsToJSON(
             ";;UIMode=notebookbar;;PresentationStatusbar=false;;TextRuler=true;;bah="
             "ugh;;SpreadsheetSidebar=false;;DrawingStatusbar=true",
-            uiMode, uiTheme, savedUIState));
+            uiMode, uiTheme, savedUIState, viewModeSwitching));
 
     LOK_ASSERT_EQUAL_STR("notebookbar", uiMode);
 
@@ -118,25 +121,47 @@ void FileServeTests::testUIDefaults()
     LOK_ASSERT_EQUAL_STR(
         "{\"text\":{\"ShowAISidebar\":\"true\",\"ShowSidebar\":\"false\"}}",
         FileServerRequestHandler::uiDefaultsToJSON("TextAISidebar=true;TextSidebar=false",
-                                                   uiMode, uiTheme, savedUIState));
+                                                   uiMode, uiTheme, savedUIState,
+                                                   viewModeSwitching));
 
     LOK_ASSERT_EQUAL_STR(
         "{\"presentation\":{\"ShowAISidebar\":\"false\"},\"spreadsheet\":{\"ShowAISidebar\":"
         "\"true\"}}",
         FileServerRequestHandler::uiDefaultsToJSON(
             "SpreadsheetAISidebar=true;PresentationAISidebar=false", uiMode, uiTheme,
-            savedUIState));
+            savedUIState, viewModeSwitching));
 
     // The tab and the sidebar are separate defaults; both may be set at once.
     LOK_ASSERT_EQUAL_STR(
         "{\"text\":{\"ShowAINotebookbar\":\"true\",\"ShowAISidebar\":\"false\"}}",
         FileServerRequestHandler::uiDefaultsToJSON("TextAINotebookbar=true;TextAISidebar=false",
-                                                   uiMode, uiTheme, savedUIState));
+                                                   uiMode, uiTheme, savedUIState,
+                                                   viewModeSwitching));
 
     LOK_ASSERT_EQUAL_STR(
         "{\"presentation\":{\"ShowNotesPanel\":\"false\"}}",
         FileServerRequestHandler::uiDefaultsToJSON("PresentationNotesPanel=false", uiMode,
-                                                   uiTheme, savedUIState));
+                                                   uiTheme, savedUIState, viewModeSwitching));
+
+    // ViewModeSwitching says whether the user may move between editing and viewing. The value
+    // passed in is the one the server is configured with, and the key replaces it.
+    viewModeSwitching = "true";
+    LOK_ASSERT_EQUAL_STR("{}", FileServerRequestHandler::uiDefaultsToJSON(
+                                   "ViewModeSwitching=false", uiMode, uiTheme, savedUIState,
+                                   viewModeSwitching));
+    LOK_ASSERT_EQUAL_STR("false", viewModeSwitching);
+
+    LOK_ASSERT_EQUAL_STR("{}", FileServerRequestHandler::uiDefaultsToJSON(
+                                   "ViewModeSwitching=true", uiMode, uiTheme, savedUIState,
+                                   viewModeSwitching));
+    LOK_ASSERT_EQUAL_STR("true", viewModeSwitching);
+
+    // A list without the key leaves the configured value alone.
+    viewModeSwitching = "false";
+    LOK_ASSERT_EQUAL_STR("{\"uiMode\":\"classic\"}",
+                         FileServerRequestHandler::uiDefaultsToJSON(
+                             "UIMode=classic", uiMode, uiTheme, savedUIState, viewModeSwitching));
+    LOK_ASSERT_EQUAL_STR("false", viewModeSwitching);
 }
 
 void FileServeTests::testCSSVars()

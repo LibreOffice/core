@@ -98,6 +98,8 @@ class BrowserInitializer extends InitializerBase {
 			element.dataset.documentSigningEnabled!.toLowerCase().trim() === 'true';
 		window.savedUIState =
 			element.dataset.savedUiState!.toLowerCase().trim() === 'true';
+		window.viewModeSwitching =
+			element.dataset.viewModeSwitching!.toLowerCase().trim() === 'true';
 		window.extraExportFormats = Array.from(
 			element.dataset.extraExportFormats!.split(' '),
 		);
