@@ -4471,6 +4471,28 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testGrowingTextCornersFollowTheStated
     CPPUNIT_ASSERT_EQUAL(40.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSidewaysRowBranchBesideItsNode)
+{
+    // A Horizontal Organization Chart whose node One hangs its children left, hierBranch l: the
+    // branch runs along a row, linDir fromL, and the children stand side by side right of One,
+    // its alignOff of 0.75 of a box lower than its top.
+    createSdImpressDoc("pptx/smartart-sideways-row-branch.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    const auto aBox = [&](const OUString& rText) {
+        uno::Reference<drawing::XShape> xShape(findChildShapeByText(xDiagram, rText));
+        CPPUNIT_ASSERT(xShape.is());
+        return SdrObject::getSdrObjectFromXShape(xShape)->GetSnapRect();
+    };
+    const tools::Rectangle aOne(aBox(u"One"_ustr));
+    const tools::Rectangle aEleven(aBox(u"Eleven"_ustr));
+    const tools::Rectangle aTwelve(aBox(u"Twelve"_ustr));
+    CPPUNIT_ASSERT_EQUAL(aEleven.Top(), aTwelve.Top());
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aOne.Top() + 0.75 * aOne.GetHeight(), double(aEleven.Top()), 5.0);
+    CPPUNIT_ASSERT_GREATER(aOne.Right(), aEleven.Left());
+    CPPUNIT_ASSERT_GREATER(aEleven.Right(), aTwelve.Left());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

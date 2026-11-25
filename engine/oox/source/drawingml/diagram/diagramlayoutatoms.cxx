@@ -9397,6 +9397,10 @@ struct SidewaysRoot
     // whether a column of assistants stands between the node and the branch, a level of the
     // contour of its own
     bool bAssistantColumn = false;
+    // the children stand in a row beside the node, linDir fromL, fRowShift lower than the
+    // node's top, sibSp apart: hierBranch l, hierAlign lT
+    bool bRowBranch = false;
+    double fRowShift = 0.0;
 };
 }
 
@@ -9457,9 +9461,12 @@ static double readSidewaysGap(const std::vector<Constraint>& rConstraints, sal_I
 // The rows of a branch, each a root of its own. The shape of each row's root is sized from the
 // constraints, against the room given or against a shape sized before by name, and where one of
 // width and height is missing its proportions give it. False where a row states nothing usable.
-static bool gatherSidewaysRows(const ShapePtr& pBranch, const std::vector<Constraint>& rConstraints,
-                               const awt::Size& rRoom, std::map<OUString, awt::Size>& rKnown,
-                               std::vector<SidewaysRoot>& rRows)
+static bool gatherSidewaysRows(
+    const ShapePtr& pBranch, const std::vector<Constraint>& rConstraints, const awt::Size& rRoom,
+    std::map<OUString, awt::Size>& rKnown, std::vector<SidewaysRoot>& rRows,
+    const SmartArtDiagram* pDgm = nullptr,
+    const std::map<OUString, const LayoutNode*>* pLayoutNodes = nullptr,
+    const std::map<const Shape*, rtl::Reference<svx::diagram::Point>>* pPoints = nullptr)
 {
     for (const ShapePtr& pRow : pBranch->getChildren())
     {
@@ -9495,12 +9502,54 @@ static bool gatherSidewaysRows(const ShapePtr& pBranch, const std::vector<Constr
         aRow.aNode = awt::Size(static_cast<sal_Int32>(fWidth), static_cast<sal_Int32>(fHeight));
         rKnown[rName] = aRow.aNode;
         if (aRow.pBranch
-            && !gatherSidewaysRows(aRow.pBranch, rConstraints, rRoom, rKnown, aRow.aRows))
+            && !gatherSidewaysRows(aRow.pBranch, rConstraints, rRoom, rKnown, aRow.aRows, pDgm,
+                                   pLayoutNodes, pPoints))
             return false;
         if (aRow.pAssistants
             && !gatherSidewaysRows(aRow.pAssistants, rConstraints, rRoom, rKnown,
-                                   aRow.aAssistants))
+                                   aRow.aAssistants, pDgm, pLayoutNodes, pPoints))
             return false;
+        // a branch whose algorithm runs along a row, linDir fromL, below a node at the top left
+        // of its row, hierAlign lT, stands in a row beside the node; only children without nodes
+        // of their own are placed so
+        if (pDgm && pLayoutNodes && pPoints && aRow.pBranch && !aRow.aRows.empty())
+        {
+            const auto aBranchNode = pLayoutNodes->find(aRow.pBranch->getInternalName());
+            const auto aBranchPoint = pPoints->find(aRow.pBranch.get());
+            const auto aRowNode = pLayoutNodes->find(pRow->getInternalName());
+            const AlgAtom* pBranchAlg(
+                aBranchNode != pLayoutNodes->end() && aBranchNode->second
+                    ? algorithmOf(*pDgm, *aBranchNode->second,
+                                  aBranchPoint != pPoints->end()
+                                      ? aBranchPoint->second
+                                      : rtl::Reference<svx::diagram::Point>())
+                    : nullptr);
+            bool bAlongRow(false);
+            if (pBranchAlg && pBranchAlg->getType() == XML_hierChild)
+            {
+                const auto aDir = pBranchAlg->getMap().find(XML_linDir);
+                bAlongRow = aDir != pBranchAlg->getMap().end() && aDir->second == XML_fromL;
+            }
+            if (bAlongRow && aRowNode != pLayoutNodes->end() && aRowNode->second
+                && hierarchyAlignOf(*aRowNode->second) == XML_lT)
+            {
+                for (const SidewaysRoot& rChild : aRow.aRows)
+                    if (!rChild.aRows.empty() || !rChild.aAssistants.empty())
+                        return false;
+                if (!aRow.aAssistants.empty())
+                    return false;
+                aRow.bRowBranch = true;
+                const auto aRowPoint = pPoints->find(pRow.get());
+                if (aRowPoint != pPoints->end())
+                {
+                    std::vector<Constraint> aRowOwn;
+                    gatherDecidedConstraints(*pDgm, *aRowNode->second, aRowPoint->second, aRowOwn);
+                    for (const Constraint& rConstraint : aRowOwn)
+                        if (rConstraint.mnType == XML_alignOff && rConstraint.msForName.isEmpty())
+                            aRow.fRowShift = rConstraint.mfValue * aRow.aNode.Height;
+                }
+            }
+        }
         // the gaps after the rows, which may be the shapes they are stated against
         aRow.fGap = readSidewaysGap(rConstraints, XML_sp, rKnown, aRow.aNode.Width, 0.4);
         aRow.fRowGap = readSidewaysGap(rConstraints, XML_sibSp, rKnown, aRow.aNode.Height, 0.15);
@@ -9525,6 +9574,27 @@ static bool gatherSidewaysRows(const ShapePtr& pBranch, const std::vector<Constr
         aRow.fHeight = std::max({ static_cast<double>(aRow.aNode.Height), aRow.fBranchHeight,
                                   2.0 * std::max(fAbove, fBelow) });
 
+        // a row of children: the node at the top, the children fRowShift lower beside it, each a
+        // level of the contour, as wide as the node and its gap
+        if (aRow.bRowBranch)
+        {
+            aRow.fBranchWidth = 0.0;
+            aRow.fBranchHeight = 0.0;
+            for (size_t nSub = 0; nSub < aRow.aRows.size(); ++nSub)
+            {
+                aRow.fBranchWidth += aRow.aRows[nSub].fWidth + (nSub > 0 ? aRow.fRowGap : 0.0);
+                aRow.fBranchHeight = std::max(aRow.fBranchHeight, aRow.aRows[nSub].fHeight);
+            }
+            aRow.fWidth = aRow.aNode.Width + aRow.fGap + aRow.fBranchWidth;
+            aRow.fHeight = std::max(static_cast<double>(aRow.aNode.Height),
+                                    aRow.fRowShift + aRow.fBranchHeight);
+            aRow.fNodeTop = 0.0;
+            aRow.aContour.emplace_back(0.0, aRow.aNode.Height);
+            for (const SidewaysRoot& rChild : aRow.aRows)
+                aRow.aContour.emplace_back(aRow.fRowShift, aRow.fRowShift + rChild.fHeight);
+            rRows.push_back(aRow);
+            continue;
+        }
         // The rows are packed by their levels, and the node stands in the middle between the
         // nodes of its first and its last row. Assistants without nodes of their own are a level
         // between the node and the branch, the first above the line from the node, the next
@@ -9722,6 +9792,47 @@ static void placeSidewaysRoot(SmartArtDiagram& rDgm, const SidewaysRoot& rRoot,
     rRoot.pBranch->setChildSize(aBranch);
     rDgm.getLaidOutSideways().insert(rRoot.pBranch.get());
 
+    // a row of children fRowShift below the node's top, sibSp apart, and the connector of each
+    // from the middle of the node's side across to above the child's middle and down into it
+    if (rRoot.bRowBranch && bLeft)
+    {
+        const double fRowGap(rRoot.fRowGap * fScale);
+        const sal_Int32 nRowTop(nNodeTop + static_cast<sal_Int32>(rRoot.fRowShift * fScale));
+        double fX(0.0);
+        std::vector<awt::Point> aStops;
+        for (const SidewaysRoot& rRow : rRoot.aRows)
+        {
+            const sal_Int32 nRowWidth(static_cast<sal_Int32>(rRow.fWidth * fScale));
+            placeSidewaysRoot(rDgm, rRow, awt::Point(static_cast<sal_Int32>(fX), nRowTop), fScale,
+                              bLeft);
+            aStops.emplace_back(static_cast<sal_Int32>(fX) + nRowWidth / 2, nRowTop);
+            fX += nRowWidth + fRowGap;
+        }
+        const awt::Point aStart(-nGap, nNodeMiddleY);
+        size_t nStop(0);
+        for (const ShapePtr& pChild : rRoot.pBranch->getChildren())
+        {
+            if (pChild->getSubType() != XML_conn)
+                continue;
+            if (nStop >= aStops.size())
+                break;
+            const awt::Point aStop(aStops[nStop++]);
+            const awt::Size aElbow(std::max<sal_Int32>(1, aStop.X - aStart.X),
+                                   std::max<sal_Int32>(1, aStop.Y - aStart.Y));
+            pChild->setPosition(aStart);
+            pChild->setSize(aElbow);
+            pChild->setChildSize(aElbow);
+            // the bent connector with one corner runs across its top and down its right side
+            pChild->setSubType(XML_bentConnector2);
+            pChild->getCustomShapeProperties()
+                = std::make_shared<CustomShapeProperties>(*pChild->getCustomShapeProperties());
+            pChild->getCustomShapeProperties()->setShapePresetType(XML_bentConnector2);
+            pChild->setFlip(false, false);
+            rDgm.getLaidOutSideways().insert(pChild.get());
+        }
+        return;
+    }
+
     // the rows, sibSp apart, in the middle of the height of the branch where they are shorter
     double fRowsHeight(0.0);
     for (const SidewaysRoot& rRow : rRoot.aRows)
@@ -9855,7 +9966,13 @@ bool AlgAtom::layoutSidewaysBranch(const SmartArtDiagram& rDgm, const ShapePtr& 
     const awt::Size aRoom(1000000, 1000000);
     std::map<OUString, awt::Size> aKnown;
     std::vector<SidewaysRoot> aRows;
-    if (!gatherSidewaysRows(rShape, rConstraints, aRoom, aKnown, aRows) || aRows.empty())
+    std::map<const Shape*, rtl::Reference<svx::diagram::Point>> aPoints;
+    for (const auto& rEntry : rDgm.getLayout()->getPresPointShapeMap())
+        if (rEntry.second)
+            aPoints[rEntry.second.get()] = rEntry.first;
+    if (!gatherSidewaysRows(rShape, rConstraints, aRoom, aKnown, aRows, &rDgm, &aLayoutNodes,
+                            &aPoints)
+        || aRows.empty())
         return false;
 
     // The roots and their branches are two columns packed each for itself: the branches stand
