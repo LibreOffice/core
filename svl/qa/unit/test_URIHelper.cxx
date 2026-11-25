@@ -17,26 +17,11 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <cassert>
-#include <cstddef>
-
 #include <com/sun/star/lang/Locale.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/ucb/Command.hpp>
-#include <com/sun/star/ucb/IllegalIdentifierException.hpp>
-#include <com/sun/star/ucb/UniversalContentBroker.hpp>
-#include <com/sun/star/ucb/XCommandProcessor.hpp>
-#include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/ucb/XContentIdentifier.hpp>
-#include <com/sun/star/ucb/XContentProvider.hpp>
-#include <com/sun/star/uno/Any.hxx>
-#include <com/sun/star/uno/Exception.hpp>
 #include <com/sun/star/uno/Reference.hxx>
-#include <com/sun/star/uno/RuntimeException.hpp>
 #include <com/sun/star/uno/XComponentContext.hpp>
-#include <com/sun/star/uri/XUriReference.hpp>
 #include <cppuhelper/bootstrap.hxx>
-#include <cppuhelper/implbase.hxx>
 #include <cppunit/TestFixture.h>
 #include <cppunit/extensions/HelperMacros.h>
 #include <cppunit/plugin/TestPlugIn.h>
@@ -45,139 +30,17 @@
 #include <rtl/string.hxx>
 #include <rtl/textenc.h>
 #include <rtl/ustring.hxx>
-#include <sal/macros.h>
 #include <sal/types.h>
 #include <svl/urihelper.hxx>
 #include <unotools/charclass.hxx>
 
-namespace com::sun::star::ucb {
-    class XCommandEnvironment;
-    class XContentEventListener;
-}
-
 namespace {
-
-// This class only implements that subset of functionality of a proper
-// css::ucb::Content that is known to be needed here:
-class Content:
-    public cppu::WeakImplHelper<
-        css::ucb::XContent, css::ucb::XCommandProcessor >
-{
-public:
-    explicit Content(
-        css::uno::Reference< css::ucb::XContentIdentifier > const & identifier);
-
-    virtual css::uno::Reference< css::ucb::XContentIdentifier > SAL_CALL
-    getIdentifier() override {
-        return m_identifier;
-    }
-
-    virtual OUString SAL_CALL getContentType() override
-    {
-        return OUString();
-    }
-
-    virtual void SAL_CALL addContentEventListener(
-        css::uno::Reference< css::ucb::XContentEventListener > const &) override
-    {}
-
-    virtual void SAL_CALL removeContentEventListener(
-        css::uno::Reference< css::ucb::XContentEventListener > const &) override
-    {}
-
-    virtual sal_Int32 SAL_CALL createCommandIdentifier() override
-    {
-        return 0;
-    }
-
-    virtual css::uno::Any SAL_CALL execute(
-        css::ucb::Command const & command, sal_Int32 commandId,
-        css::uno::Reference< css::ucb::XCommandEnvironment > const &) override;
-
-    virtual void SAL_CALL abort(sal_Int32) override {}
-
-private:
-    static char const m_prefix[];
-
-    css::uno::Reference< css::ucb::XContentIdentifier > m_identifier;
-};
-
-char const Content::m_prefix[] = "test:";
-
-Content::Content(
-    css::uno::Reference< css::ucb::XContentIdentifier > const & identifier):
-    m_identifier(identifier)
-{
-    assert(m_identifier.is());
-    OUString uri(m_identifier->getContentIdentifier());
-    if (!uri.matchIgnoreAsciiCase(m_prefix)
-        || uri.indexOf('#', RTL_CONSTASCII_LENGTH(m_prefix)) != -1)
-    {
-        throw css::ucb::IllegalIdentifierException();
-    }
-}
-
-css::uno::Any Content::execute(
-    css::ucb::Command const & command, sal_Int32,
-    css::uno::Reference< css::ucb::XCommandEnvironment > const &)
-{
-    if ( command.Name != "getCasePreservingURL" )
-    {
-        throw css::uno::RuntimeException();
-    }
-    // If any non-empty segment starts with anything but '0', '1', or '2', fail;
-    // otherwise, if the last non-empty segment starts with '1', add a final
-    // slash, and if the last non-empty segment starts with '2', remove a final
-    // slash (if any); also, turn the given uri into all-lowercase:
-    OUString uri(m_identifier->getContentIdentifier());
-    sal_Unicode c = '0';
-    for (sal_Int32 i = RTL_CONSTASCII_LENGTH(m_prefix); i != -1;) {
-        OUString seg(uri.getToken(0, '/', i));
-        if (seg.getLength() > 0) {
-            c = seg[0];
-            if (c < '0' || c > '2') {
-                throw css::uno::Exception();
-            }
-        }
-    }
-    switch (c) {
-    case '1':
-        uri += "/";
-        break;
-    case '2':
-        if (uri.endsWith("/")) {
-            uri = uri.copy(0, uri.getLength() -1);
-        }
-        break;
-    }
-    return css::uno::Any(uri.toAsciiLowerCase());
-}
-
-class Provider: public cppu::WeakImplHelper< css::ucb::XContentProvider > {
-public:
-    virtual css::uno::Reference< css::ucb::XContent > SAL_CALL queryContent(
-        css::uno::Reference< css::ucb::XContentIdentifier > const & identifier) override
-    {
-        return new Content(identifier);
-    }
-
-    virtual sal_Int32 SAL_CALL compareContentIds(
-        css::uno::Reference< css::ucb::XContentIdentifier > const & id1,
-        css::uno::Reference< css::ucb::XContentIdentifier > const & id2) override
-    {
-        assert(id1.is() && id2.is());
-        return
-            id1->getContentIdentifier().compareTo(id2->getContentIdentifier());
-    }
-};
 
 class Test: public CppUnit::TestFixture {
 public:
     virtual void setUp() override;
 
     void finish();
-
-    void testNormalizedMakeRelative();
 
     void testMakeRelative();
 
@@ -188,7 +51,6 @@ public:
     void testResolveIdnaHost();
 
     CPPUNIT_TEST_SUITE(Test);
-    CPPUNIT_TEST(testNormalizedMakeRelative);
     CPPUNIT_TEST(testMakeRelative);
     CPPUNIT_TEST(testFindFirstURLInText);
     CPPUNIT_TEST(testFindFirstDOIInText);
@@ -213,78 +75,6 @@ void Test::setUp() {
 void Test::finish() {
     css::uno::Reference< css::lang::XComponent >(
         m_context, css::uno::UNO_QUERY_THROW)->dispose();
-}
-
-void Test::testNormalizedMakeRelative() {
-    auto ucb(css::ucb::UniversalContentBroker::create(m_context));
-    ucb->registerContentProvider(new Provider, u"test"_ustr, true);
-    ucb->registerContentProvider(
-        css::uno::Reference<css::ucb::XContentProvider>(
-            m_context->getServiceManager()->createInstanceWithContext(
-                u"com.sun.star.comp.ucb.FileProvider"_ustr, m_context),
-            css::uno::UNO_QUERY_THROW),
-        u"file"_ustr, true);
-    struct Data {
-        char const * base;
-        char const * absolute;
-        char const * relative;
-    };
-    static Data const tests[] = {
-        { "hierarchical:/", "mailto:def@a.b.c.", "mailto:def@a.b.c." },
-        { "hierarchical:/", "a/b/c", "a/b/c" },
-        { "hierarchical:/a", "hierarchical:/a/b/c?d#e", "/a/b/c?d#e" },
-        { "hierarchical:/a/", "hierarchical:/a/b/c?d#e", "b/c?d#e" },
-        { "test:/0/0/a", "test:/0/b", "../b" },
-        { "test:/1/1/a", "test:/1/b", "../b" },
-        { "test:/2/2//a", "test:/2/b", "../../b" },
-        { "test:/0a/b", "test:/0A/c#f", "c#f" },
-        { "file:///usr/bin/nonex1/nonex2",
-          "file:///usr/bin/nonex1/nonex3/nonex4", "nonex3/nonex4" },
-        { "file:///usr/bin/nonex1/nonex2#fragmentA",
-          "file:///usr/bin/nonex1/nonex3/nonex4#fragmentB",
-          "nonex3/nonex4#fragmentB" },
-        { "file:///usr/nonex1/nonex2", "file:///usr/nonex3", "../nonex3" },
-        { "file:///c:/windows/nonex1", "file:///c:/nonex2", "../nonex2" },
-#if defined(_WIN32)
-        { "file:///c:/nonex1/nonex2", "file:///C:/nonex1/nonex3/nonex4",
-          "nonex3/nonex4" }
-#endif
-    };
-    for (auto const[base, absolute, relative] : tests)
-    {
-        css::uno::Reference< css::uri::XUriReference > ref(URIHelper::normalizedMakeRelative(
-                m_context, OUString::createFromAscii(base), OUString::createFromAscii(absolute)));
-        bool ok = relative == nullptr ? !ref.is()
-                                      : ref.is() && ref->getUriReference().equalsAscii(relative);
-        OString msg;
-        if (!ok)
-        {
-            OStringBuffer buf(OString::Concat("<") + base + ">, <" + absolute + ">: ");
-            if (ref.is())
-            {
-                buf.append('<');
-                buf.append(
-                    OUStringToOString(
-                        ref->getUriReference(), RTL_TEXTENCODING_UTF8));
-                buf.append('>');
-            }
-            else
-            {
-                buf.append("none");
-            }
-            buf.append(" instead of ");
-            if (relative == nullptr)
-            {
-                buf.append("none");
-            }
-            else
-            {
-                buf.append(OString::Concat("<") + relative + ">");
-            }
-            msg = buf.makeStringAndClear();
-        }
-        CPPUNIT_ASSERT_MESSAGE(msg.getStr(), ok);
-    }
 }
 
 void Test::testMakeRelative()

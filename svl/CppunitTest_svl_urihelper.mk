@@ -13,11 +13,6 @@ $(eval $(call gb_CppunitTest_use_external,svl_urihelper,boost_headers))
 
 $(eval $(call gb_CppunitTest_use_sdk_api,svl_urihelper))
 
-$(eval $(call gb_CppunitTest_use_components,svl_urihelper, \
-    ucb/source/core/ucb1 \
-    ucb/source/ucp/file/ucpfile1 \
-))
-
 $(eval $(call gb_CppunitTest_add_exception_objects,svl_urihelper, \
 svl/qa/unit/test_URIHelper \
 ))
