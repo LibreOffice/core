@@ -426,8 +426,8 @@ a curve can move a little when the answer comes.
 
 | Button | What it does |
 |---|---|
-| Edit Points | Shown in place of Convert to Polygon when one path is selected, a straight line among them, which is a path of two points. Shows the points and weights of the path, and hides them again. Its arrow opens: Add Point, Eliminate Points, Close Path (closes an open path or opens a closed one), Simplify Curves, Simplify All, and the conversions To Curve, To Contour and To Polygon. |
-| Convert to Polygon | Shown for a shape that is not a path. Turns it into a path whose points can be edited: curved edges stay curves, straight ones become lines. Its arrow opens To Curve, To Contour and To Polygon. |
+| Edit Points | Shown in place of Convert to Polygon when one path is selected, a straight line among them, which is a path of two points. Shows the points and weights of the path, and hides them again. Its arrow opens: Add Point, Eliminate Points, Close Path (closes an open path or opens a closed one), Simplify Curves, Simplify All, and the conversions To Only Curves, To Areas and To Only Lines. |
+| Convert to Polygon | Shown for a shape that is not a path. Turns it into a path whose points can be edited: curved edges stay curves, straight ones become lines. Its arrow opens To Only Curves, To Areas and To Only Lines. |
 | Glue Points | Shows the glue points of the selected object in place of its own handles - the eight, the turn handle, the yellow ones and those of its motion paths - and hides them again. The four at the middles of the sides show grey: they cannot be moved, and Ctrl+Tab passes them by. Its arrow opens Show and Add New. |
 
 A click on the selected object, where the click is no drag, switches the same modes in turn and

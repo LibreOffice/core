@@ -195,11 +195,12 @@ abstract class ClassicContext implements InteractionContext {
 		  of its level already, sending to the back and backward where it does not stand at the
 		  back.
 		- By the kind of the objects and what they allow: flipping where none is held in place
-		  and each may be turned over; changing to curves for one object that may be and is no
-		  curve yet, or for several of which one may be; converting to a polygon where one object
-		  at least may be changed to curves or is a curve, and is no empty placeholder; the area unless each object is a line
-		  or a table and one at least is a line, a picture having a fill behind what it shows;
-		  the line where no table is selected.
+		  and each may be turned over; changing to curves where one object at least may be, a
+		  curve that still has a line among its edges included; converting to a polygon where
+		  one object at least may be changed to curves or is a curve, and is no empty
+		  placeholder; the area unless each object is a line or a table and one at least is a
+		  line, a picture having a fill behind what it shows; the line where no table is
+		  selected.
 		  With nothing selected the area and the line are offered, for the objects drawn next.
 	*/
 	public commandStates(): { [command: string]: boolean } {
@@ -284,15 +285,10 @@ abstract class ClassicContext implements InteractionContext {
 		states['.uno:MirrorVert'] = flip;
 		Object.assign(states, TakeApartStates.of(objects, inAScene));
 
+		states['.uno:ChangeBezier'] = objects.some(
+			(object: cool.SlideObject) => !object.cannotBeChangedToCurves,
+		);
 		// The kinds 10 and 11 are the open and the closed curve.
-		states['.uno:ChangeBezier'] =
-			objects.length === 1 ?
-				!objects[0].cannotBeChangedToCurves &&
-				kinds[0] !== 10 &&
-				kinds[0] !== 11
-			:	objects.some(
-					(object: cool.SlideObject) => !object.cannotBeChangedToCurves,
-				);
 		const curves = [10, 11];
 		states['.uno:ConvertToEditableShape'] = objects.some(
 			(object: cool.SlideObject, at: number) =>

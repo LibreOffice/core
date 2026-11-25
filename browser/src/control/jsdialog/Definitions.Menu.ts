@@ -2467,25 +2467,26 @@ menuDefinitions.set('PictureColorMode', [
 ] as Array<MenuDefinition>);
 
 /*
-	The ways to convert the selected shape: to a curve, to the outline of its line, or to a
-	polygon. They work on any shape, with a path or without. Each menu gets its own array.
+	The ways to convert the selected shape: to a path whose edges are all curves, to areas for
+	its fill and for its line with the width the line has, or to a path whose edges are all
+	lines. They work on any shape, with a path or without. Each menu gets its own array.
 */
 function convertShapeEntries(): Array<MenuDefinition> {
 	return [
 		{
-			text: _UNO('.uno:ChangeBezier', 'presentation'),
+			text: _('To Only Curves'),
 			img: 'changebezier',
 			uno: '.uno:ChangeBezier',
 			isEnabled: () => isCommandEnabled('.uno:ChangeBezier'),
 		},
 		{
-			text: _UNO('.uno:convert_to_contour', 'presentation'),
+			text: _('To Areas'),
 			img: 'convert_to_contour',
 			uno: '.uno:convert_to_contour',
 			isEnabled: () => isCommandEnabled('.uno:convert_to_contour'),
 		},
 		{
-			text: _UNO('.uno:ChangePolygon', 'presentation'),
+			text: _('To Only Lines'),
 			img: 'changepolygon',
 			uno: '.uno:ChangePolygon',
 			isEnabled: () => isCommandEnabled('.uno:ChangePolygon'),

@@ -129,11 +129,11 @@ describe(['tagdesktop'], 'Convert to curve', function() {
 			const texts = $entries.toArray().map(function(entry) {
 				return entry.textContent.trim();
 			});
-			expect(texts).to.deep.equal(['To Curve', 'To Contour', 'To Polygon']);
+			expect(texts).to.deep.equal(['To Only Curves', 'To Areas', 'To Only Lines']);
 		});
 
 		// The rectangle is no curve yet, so it may be changed to one.
-		cy.cGet(convertMenu).contains('.ui-combobox-entry', 'To Curve')
+		cy.cGet(convertMenu).contains('.ui-combobox-entry', 'To Only Curves')
 			.should('not.have.class', 'disabled')
 			.click();
 		cy.getFrameWindow().then(function(win) {

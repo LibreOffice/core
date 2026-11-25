@@ -472,7 +472,8 @@ namespace cool {
 		/// True where the object may not be turned over across or down as a whole, a text frame or
 		/// a caption for one.
 		cannotBeFlipped?: boolean;
-		/// True where the object cannot be changed into curves, a measurement for one.
+		/// True where the object cannot be changed into curves, a measurement for one, and where
+		/// every edge of the object is a curve already.
 		cannotBeChangedToCurves?: boolean;
 		/// True where the object cannot be changed into polygons.
 		cannotBeChangedToPolygons?: boolean;
