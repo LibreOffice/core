@@ -6212,7 +6212,7 @@ bool DocumentBroker::unparkSession(std::string_view reconnectToken,
     {
         if (!it.second->getReconnectTokens().matches(reconnectToken))
             continue;
-        if (!it.second->isParked() && !it.second->isLive())
+        if (it.second->isRemoved() || (!it.second->isParked() && !it.second->isLive()))
             continue; // Still loading, or already on its way out.
         session = it.second;
         break;
@@ -7346,7 +7346,7 @@ std::string DocumentBroker::stageUpload(const std::string& credential,
     {
         const std::shared_ptr<ClientSession>& candidate = it.second;
         if (candidate->getAuthorization().matchesCredential(credential) && candidate->isLive() &&
-            !candidate->isParked() && !candidate->isReadOnly())
+            !candidate->isRemoved() && !candidate->isParked() && !candidate->isReadOnly())
         {
             session = candidate;
             break;

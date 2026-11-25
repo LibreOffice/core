@@ -8,6 +8,7 @@
 #include <config.h>
 
 #include <common/Log.hpp>
+#include <common/Message.hpp>
 #include <common/Unit.hpp>
 #include <common/Util.hpp>
 #include <net/HttpRequest.hpp>
@@ -15,6 +16,7 @@
 #include <test/WopiTestServer.hpp>
 #include <test/helpers.hpp>
 #include <test/lokassert.hpp>
+#include <wsd/ClientSession.hpp>
 
 #include <Poco/Net/HTTPRequest.h>
 #include <Poco/URI.h>
@@ -40,6 +42,16 @@ class UnitReconnectWopi : public WopiTestServer
     std::string _lastPutFileToken;
     std::atomic<int> _putFiles{ 0 };
     std::atomic<int> _viewsLoaded{ 0 };
+
+    /// While set, the Kit's result of a save is dropped, so the save stays in progress.
+    std::atomic<bool> _holdSave{ false };
+    /// A save result was dropped.
+    std::atomic<bool> _saveHeld{ false };
+    /// The session that the broker started to remove while the save was held. Touched on the
+    /// broker's thread only.
+    std::string _leavingSessionId;
+    /// That session is gone from the broker.
+    std::atomic<bool> _leavingViewGone{ false };
 
     void configure(Poco::Util::LayeredConfiguration& config) override
     {
@@ -79,6 +91,33 @@ class UnitReconnectWopi : public WopiTestServer
     void onDocBrokerViewLoaded(const std::string&, const std::shared_ptr<ClientSession>&) override
     {
         ++_viewsLoaded;
+    }
+
+    void onDocBrokerRemovingSession(const std::string& /*docKey*/,
+                                    const std::shared_ptr<ClientSession>& session) override
+    {
+        if (_holdSave && _leavingSessionId.empty())
+            _leavingSessionId = session->getId();
+    }
+
+    void onDocBrokerRemoveSession(const std::string& /*docKey*/,
+                                  const std::shared_ptr<ClientSession>& session) override
+    {
+        if (session->getId() == _leavingSessionId)
+            _leavingViewGone = true;
+    }
+
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (_holdSave && message->firstTokenMatches("unocommandresult:") &&
+            message->contains("\".uno:Save\""))
+        {
+            TST_LOG("Dropping the result of the save, so the save stays in progress");
+            _saveHeld = true;
+            return true;
+        }
+
+        return false;
     }
 
     /// Waits until the server has counted this many views as loaded. Only a loaded view is kept
@@ -176,6 +215,7 @@ class UnitReconnectWopi : public WopiTestServer
     TestResult testChangedPermissionIsNotReattached();
     TestResult testReconnectRenewsAccessToken();
     TestResult testOtherUserGetsOwnView();
+    TestResult testLeavingViewIsNotReattached();
 #endif
 
 public:
@@ -193,7 +233,8 @@ public:
         for (TestResult (UnitReconnectWopi::*test)() :
              { &UnitReconnectWopi::testChangedPermissionIsNotReattached,
                &UnitReconnectWopi::testReconnectRenewsAccessToken,
-               &UnitReconnectWopi::testOtherUserGetsOwnView })
+               &UnitReconnectWopi::testOtherUserGetsOwnView,
+               &UnitReconnectWopi::testLeavingViewIsNotReattached })
         {
             if ((this->*test)() != TestResult::Ok)
                 failed.push_back(testname);
@@ -301,6 +342,59 @@ UnitBase::TestResult UnitReconnectWopi::testOtherUserGetsOwnView()
                        waitForViewInfoNaming(*sessionA, "bob"));
 
     sessionB->exitWS();
+    sessionA->exitWS();
+    joinPollers();
+    return TestResult::Ok;
+}
+
+// (j) The last view that can edit is removed while its socket is still open, and it stays until
+// its save and upload are done. Its browser reconnects with its token in that time, and gets a
+// view of its own, and an upload with its access token is refused.
+UnitBase::TestResult UnitReconnectWopi::testLeavingViewIsNotReattached()
+{
+    setTestname(__func__);
+    TST_LOG("Starting Test: " << testname);
+
+    _viewsLoaded = 0;
+    const std::string documentURL = wopiSrc("leaving.odt", "alice");
+    auto sessionA = connect(documentURL);
+    const std::string token = waitForToken(*sessionA);
+    LOK_ASSERT(!token.empty());
+    const int viewIdA = waitForStatusViewId(*sessionA, std::chrono::seconds(30));
+    LOK_ASSERT(viewIdA >= 0);
+    sessionA->sendMessage("key type=input char=97 key=0");
+    LOK_ASSERT_MESSAGE("The document did not become modified",
+                       !sessionA->waitForMessage("statechanged: .uno:ModifiedStatus=true",
+                                                 std::chrono::seconds(10))
+                            .empty());
+    LOK_ASSERT(waitForViewsLoaded(1));
+
+    // The view removes itself. It has the only edits, so it is saved on its way out, and the save
+    // stays in progress until the broker gives up on it, after 5 seconds for a document that
+    // loads quickly. The rest of the case takes well under that.
+    _saveHeld = false;
+    _leavingViewGone = false;
+    _holdSave = true;
+    const helpers::ScopeGuard releaseSave([this]() { _holdSave = false; });
+    sessionA->sendMessage("removesession " + std::to_string(viewIdA));
+    LOK_ASSERT_MESSAGE("The leaving view was not saved", helpers::waitForFlag(_saveHeld));
+
+    LOK_ASSERT_EQUAL_MESSAGE("A leaving view took an upload", http::StatusCode::Forbidden,
+                             helpers::postToInsertFile("cool/" + documentURL + "/ws",
+                                                       "access_token", "alice", "while leaving")
+                                 ->statusCode());
+
+    auto sessionA2 = connect(documentURL, token);
+    const int viewIdA2 = waitForStatusViewId(*sessionA2, std::chrono::seconds(30));
+    LOK_ASSERT(viewIdA2 >= 0);
+    LOK_ASSERT_MESSAGE("A leaving view took the reconnecting browser", viewIdA != viewIdA2);
+
+    // The checks above mean something only while the leaving view waits for its save. When the
+    // broker gives up on the save first, the leaving view is gone, and the test fails here.
+    LOK_ASSERT_MESSAGE("The leaving view was gone before the checks, too slow to test it",
+                       !_leavingViewGone);
+
+    sessionA2->exitWS();
     sessionA->exitWS();
     joinPollers();
     return TestResult::Ok;
