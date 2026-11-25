@@ -26,8 +26,10 @@
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
 #include <com/sun/star/util/DateTime.hpp>
 #include <com/sun/star/util/XRefreshable.hpp>
+#include <tools/urlobj.hxx>
 #include <unotools/localedatawrapper.hxx>
 #include <comphelper/configuration.hxx>
+#include <comphelper/propertysequence.hxx>
 #include <comphelper/sequenceashashmap.hxx>
 #include <wrtsh.hxx>
 #include <rootfrm.hxx>
@@ -1941,6 +1943,24 @@ CPPUNIT_TEST_FIXTURE(Test, testMasterDocHeadingPlaceholders)
     assertXPath(pXmlDoc, "//text:section/text:h[10]", "outline-level", u"10");
     // Without the fix the level was written as text:level, which does not exist on text:h
     assertXPath(pXmlDoc, "//text:section/text:h[@text:level]", 0);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testFloatingFrameURLRelative)
+{
+    // A floating frame showing a file beside the document links to it relative to the document.
+    // The link is relative to content.xml inside the package, so it starts with "../".
+    createSwDoc();
+    INetURLObject aFrameURL(maTempFile.GetURL());
+    aFrameURL.setName(u"pages");
+    aFrameURL.insertName(u"page one.html");
+    uno::Sequence<beans::PropertyValue> aArgs(comphelper::InitPropertySequence(
+        { { "URL", uno::Any(aFrameURL.GetMainURL(INetURLObject::DecodeMechanism::NONE)) } }));
+    dispatchCommand(mxComponent, u".uno:InsertObjectFloatingFrame"_ustr, aArgs);
+
+    save(TestFilter::ODT);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    assertXPath(pXmlDoc, "//draw:floating-frame", "href", u"../pages/page%20one.html");
 }
 
 } // end of anonymous namespace
