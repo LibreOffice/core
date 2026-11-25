@@ -189,11 +189,19 @@ var _codaUploadOnSave = function(fileBytes, tag, force) {
 // The wait before the next reconnect, zero until a try fails.
 let _codaReconnectDelay = 0;
 
+// The timer of the next reconnect, or null when no try waits.
+let _codaReconnectTimer = null;
+
 // A remote document reconnects after its collab connection drops, so others see it
 // again. Each failed try doubles the wait, up to a minute.
 const _codaReconnect = function() {
 	const firstDelay = 2 * 1000;
 	const maxDelay = 60 * 1000;
+
+	if (_codaReconnectTimer !== null) {
+		app.timerRegistry.clearTimeout(_codaReconnectTimer);
+		_codaReconnectTimer = null;
+	}
 
 	const info = window._codaRemoteInfo;
 	const ws = global.collab.ws;
@@ -220,7 +228,8 @@ const _codaReconnect = function() {
 		_codaSigningIn = null;
 		window.app.console.log('CODA: collab reconnect failed: ' + err.message);
 		_codaReconnectDelay = Math.min(_codaReconnectDelay * 2 || firstDelay, maxDelay);
-		app.timerRegistry.setTimeout('collab-reconnect', _codaReconnect, _codaReconnectDelay);
+		_codaReconnectTimer = app.timerRegistry.setTimeout(
+			'collab-reconnect', _codaReconnect, _codaReconnectDelay);
 	};
 
 	_codaSigningIn = global.collab.connect(info.wopiSrc, info.accessToken, info.coolServer);
@@ -228,6 +237,23 @@ const _codaReconnect = function() {
 };
 
 global.collab.onDisconnect = _codaReconnect;
+
+// The browser reports that the network went away. A page that reconnects closes its connection
+// now, which starts the reconnect.
+window.addEventListener('offline', function() {
+	if (window._codaRemoteInfo)
+		global.collab.onNetworkOffline();
+});
+
+// The browser reports that the network returned. A try that waits for its timer starts now, and
+// the waits start from the first one again.
+window.addEventListener('online', function() {
+	if (_codaReconnectTimer === null)
+		return;
+
+	_codaReconnectDelay = 0;
+	_codaReconnect();
+});
 
 // Download the files that the cloud account of this document lists. Only the Qt app stores
 // them, from its editor page in an account window.

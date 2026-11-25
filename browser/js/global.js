@@ -3103,13 +3103,12 @@ function showWelcomeSVG() {
 						global.collab.ws.onerror = function() {
 							global.app.console.log('Collab notification WebSocket error');
 						};
-						global.collab.ws.onclose = function() {
+						const ws = global.collab.ws;
+						ws.onclose = function() {
 							global.app.console.log('Collab notification WebSocket closed');
-							global.collab.ws = null;
-							global.collab.signedIn = false;
-							global.collab.coolServer = '';
-							if (global.collab.onDisconnect)
-								global.collab.onDisconnect();
+							// Only the current socket can drop.
+							if (global.collab.ws === ws)
+								collabDropped();
 						};
 						resolve(msg.fileInfo);
 					} else if (msg.type === 'error') {
@@ -3153,6 +3152,28 @@ function showWelcomeSVG() {
 				reject(new Error('Collab WebSocket closed before authentication'));
 			};
 		});
+	};
+
+	// The signed-in connection is gone, without a leave by the page.
+	function collabDropped() {
+		global.collab.ws = null;
+		global.collab.signedIn = false;
+		global.collab.coolServer = '';
+		if (global.collab.onDisconnect)
+			global.collab.onDisconnect();
+	}
+
+	// The browser reports that the network went away. No close reaches the page then, so the
+	// page closes the signed-in socket itself, without a bye. A sign-in that runs ends by
+	// itself.
+	global.collab.onNetworkOffline = function() {
+		if (!global.collab.signedIn)
+			return;
+
+		const ws = global.collab.ws;
+		collabDropped();
+		try { ws.close(); }
+		catch (e) { /* already closed */ }
 	};
 
 	// Upload a file using the /cool/collab/ws WebSocket endpoint (token-based).

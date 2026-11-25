@@ -135,6 +135,11 @@ class CollabReconnectRig {
 		socket.onclose();
 	}
 
+	// The browser reports that the network went away ('offline') or returned ('online').
+	network(event: string): void {
+		this.page.window.dispatchEvent(new this.page.window.Event(event));
+	}
+
 	// The timer of the try that waits the longest fires.
 	startWaitingTry(): void {
 		this.waitingTries.shift().start();
@@ -270,5 +275,98 @@ describe('The unanswered /cool/collab requests of a page', function () {
 		);
 		rig.receive(socket, { type: 'upload_error', requestId: 'wasm-save' });
 		await nodeassert.rejects(upload, /Collab upload error/);
+	});
+});
+
+describe('The /cool/collab connection of a page when its network goes away', function () {
+	let page: DocumentPage;
+	let rig: CollabReconnectRig;
+
+	before(async function () {
+		this.timeout(60000);
+		page = await openDocumentPage('text');
+	});
+
+	after(function () {
+		page?.close();
+	});
+
+	beforeEach(function () {
+		rig = new CollabReconnectRig(page);
+	});
+
+	afterEach(async function () {
+		await rig.remove();
+	});
+
+	it('is closed without a bye and opened again', async function () {
+		await rig.signIn();
+		rig.network('offline');
+		nodeassert.equal(rig.sockets[0].closed, 1);
+		nodeassert.deepEqual(rig.sentMessages(rig.sockets[0]), []);
+		nodeassert.equal(rig.sockets.length, 2);
+	});
+
+	it('stays open on a page that does not open it again', async function () {
+		delete page.window._codaRemoteInfo;
+		await rig.signIn();
+		rig.network('offline');
+		nodeassert.equal(rig.sockets[0].closed, 0);
+		nodeassert.equal(rig.collab.ws, rig.sockets[0]);
+		nodeassert.equal(rig.collab.signedIn, true);
+	});
+
+	it('keeps the new socket when the close of the old socket arrives late', async function () {
+		await rig.signIn();
+		rig.network('offline');
+		rig.authenticate(rig.sockets[1]);
+		await rig.wait(5);
+		nodeassert.equal(rig.sockets.length, 2);
+		nodeassert.equal(rig.collab.ws, rig.sockets[1]);
+		nodeassert.equal(rig.collab.signedIn, true);
+	});
+
+	it('is left alone while its sign-in runs', async function () {
+		const signIn = rig.connect();
+		rig.network('offline');
+		nodeassert.equal(rig.sockets[0].closed, 0);
+		nodeassert.equal(rig.sockets.length, 1);
+		rig.sockets[0].close();
+		await nodeassert.rejects(signIn, /closed before authentication/);
+	});
+
+	it('still sends the unanswered requests after the sign-in', async function () {
+		await rig.signIn();
+		const upload = rig.collab.uploadFile(new Uint8Array(1));
+		rig.network('offline');
+		rig.authenticate(rig.sockets[1]);
+		await rig.wait(0);
+		nodeassert.deepEqual(
+			rig.sentMessages(rig.sockets[1]).map((message: any) => message.requestId),
+			['wasm-save'],
+		);
+		rig.receive(rig.sockets[1], {
+			type: 'upload_error',
+			requestId: 'wasm-save',
+		});
+		await nodeassert.rejects(upload, /Collab upload error/);
+	});
+
+	it('is opened at once when the network returns while a try waits', async function () {
+		await rig.signIn();
+		rig.network('offline');
+		rig.sockets[1].close();
+		await rig.wait(0);
+		nodeassert.equal(rig.waitingTries.length, 1);
+		rig.network('online');
+		nodeassert.equal(rig.sockets.length, 3);
+		nodeassert.equal(rig.waitingTries.length, 0);
+	});
+
+	it('is kept when the network returns', async function () {
+		await rig.signIn();
+		rig.network('online');
+		nodeassert.equal(rig.sockets[0].closed, 0);
+		nodeassert.equal(rig.sockets.length, 1);
 	});
 });
