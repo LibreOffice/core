@@ -9497,6 +9497,34 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testConvertToEditableShape)
     CPPUNIT_ASSERT(nCurves > 0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testCurveWithLinesConvertsToOnlyCurves)
+{
+    // Given a selected path whose sides are lines and whose corners are curves:
+    createSdDrawDoc();
+    auto* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView = pViewShell->GetView();
+    SdPage* pPage = pViewShell->GetActualPage();
+
+    rtl::Reference<SdrRectObj> pRect
+        = new SdrRectObj(pView->getSdrModelFromSdrView(), tools::Rectangle(1000, 1000, 9000, 5000));
+    pRect->SetMergedItem(makeSdrEckenradiusItem(1000));
+    pPage->NbcInsertObject(pRect.get());
+    pView->MarkObj(pRect.get(), pView->GetSdrPageView());
+    dispatchCommand(mxComponent, u".uno:ConvertToEditableShape"_ustr, {});
+    auto* pPath = dynamic_cast<SdrPathObj*>(pPage->GetObj(0));
+    CPPUNIT_ASSERT(pPath);
+    CPPUNIT_ASSERT(pPath->HasALineAmongItsEdges());
+
+    // When it is changed to curves:
+    dispatchCommand(mxComponent, u".uno:ChangeBezier"_ustr, {});
+
+    // Then every edge of it is a curve:
+    pPath = dynamic_cast<SdrPathObj*>(pPage->GetObj(0));
+    CPPUNIT_ASSERT(pPath);
+    CPPUNIT_ASSERT(!pPath->HasALineAmongItsEdges());
+}
+
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testConvertObjectsKeepsTheirIds)
 {
     // Given a selected rectangle, and a group that holds another rectangle:

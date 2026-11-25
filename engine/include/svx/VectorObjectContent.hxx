@@ -208,7 +208,8 @@ struct ObjectContent
     /// False where the object may not be turned over across or down as a whole, a text
     /// frame or a caption for one.
     bool mbCanBeFlipped = true;
-    /// False where the object cannot be changed into curves, a measurement for one.
+    /// False where the object cannot be changed into curves, a measurement for one, and
+    /// where every edge of the object is a curve already.
     bool mbCanBeChangedToCurves = true;
     /// False where the object cannot be changed into polygons, a picture for one.
     bool mbCanBeChangedToPolygons = true;

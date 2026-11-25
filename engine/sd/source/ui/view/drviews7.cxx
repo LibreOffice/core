@@ -29,6 +29,7 @@
 #include <svx/pageitem.hxx>
 #include <svx/rulritem.hxx>
 #include <svx/svdouno.hxx>
+#include <svx/svdopath.hxx>
 #include <editeng/eeitem.hxx>
 #include <editeng/sizeitem.hxx>
 #include <editeng/urlfieldhelper.hxx>
@@ -713,7 +714,17 @@ void DrawViewShell::GetMenuState( SfxItemSet &rSet )
         }
     }
 
-    if ( !bConvertToPathPossible )
+    // A curve that still has a line among its edges can be changed to curves as well, which makes
+    // that line a curve.
+    bool bLineToCurvePossible = false;
+    for (size_t nMark = 0; nMark < nMarkCount && !bLineToCurvePossible; ++nMark)
+    {
+        const SdrPathObj* pCurve
+            = dynamic_cast<const SdrPathObj*>(rMarkList.GetMark(nMark)->GetMarkedSdrObj());
+        bLineToCurvePossible = pCurve && pCurve->IsBezier() && pCurve->HasALineAmongItsEdges();
+    }
+
+    if ( !bConvertToPathPossible && !bLineToCurvePossible )
     {
         rSet.DisableItem(SID_CHANGEBEZIER);
     }

@@ -150,6 +150,9 @@ public:
     bool IsClosed() const { return meKind==SdrObjKind::Polygon || meKind==SdrObjKind::PathPoly || meKind==SdrObjKind::PathFill || meKind==SdrObjKind::FreehandFill; }
     bool IsLine() const { return meKind==SdrObjKind::PolyLine || meKind==SdrObjKind::PathPolyLine || meKind==SdrObjKind::PathLine || meKind==SdrObjKind::FreehandLine || meKind==SdrObjKind::Line; }
     bool IsBezier() const { return meKind==SdrObjKind::PathLine || meKind==SdrObjKind::PathFill; }
+    // Whether an edge of the path is a line: it has no control point at either end, and its two
+    // ends are apart.
+    bool HasALineAmongItsEdges() const;
 
     // close/open path
     // if opening, move end point by "nOpenDistance"

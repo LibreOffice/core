@@ -1658,7 +1658,12 @@ void describeObject(SdrObject& rObject, ObjectContent& rContent,
     rContent.mbCanBeSheared
         = aWhatItAllows.bShearAllowed && !bSizeHeldFast && !bLineLike && !bScene;
     rContent.mbCanBeFlipped = aWhatItAllows.bMirror90Allowed && !bPlaceHeldFast;
-    rContent.mbCanBeChangedToCurves = aWhatItAllows.bCanConvToPath;
+    // A curve that still has a line among its edges can be changed to curves, which makes that
+    // line a curve as well.
+    const auto* pCurve = dynamic_cast<const SdrPathObj*>(&rObject);
+    rContent.mbCanBeChangedToCurves
+        = aWhatItAllows.bCanConvToPath
+          || (pCurve && pCurve->IsBezier() && pCurve->HasALineAmongItsEdges());
     rContent.mbCanBeChangedToPolygons = aWhatItAllows.bCanConvToPoly;
     rContent.mbCanBeChangedToContour = aWhatItAllows.bCanConvToContour;
     takeInWhatItBreaksInto(rObject, rContent);

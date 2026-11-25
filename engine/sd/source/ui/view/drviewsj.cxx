@@ -178,8 +178,13 @@ void DrawViewShell::GetMenuStateSel( SfxItemSet &rSet )
             { // JOE: a group object may can be converted into a PathObj
                 rSet.DisableItem( SID_LINEEND_POLYGON );
             }
-            if(nInv == SdrInventor::Default &&
-               (nId == SdrObjKind::PathFill || nId == SdrObjKind::PathLine || !aInfoRec.bCanConvToPath))
+            // A curve that still has a line among its edges can be changed to curves, which
+            // makes that line a curve as well.
+            const SdrPathObj* pCurve = dynamic_cast<const SdrPathObj*>(pObj);
+            const bool bIsACurve = nId == SdrObjKind::PathFill || nId == SdrObjKind::PathLine;
+            if (nInv == SdrInventor::Default
+                && (bIsACurve ? !(pCurve && pCurve->HasALineAmongItsEdges())
+                              : !aInfoRec.bCanConvToPath))
                 rSet.DisableItem( SID_CHANGEBEZIER );
 
             if( nInv == SdrInventor::Default &&

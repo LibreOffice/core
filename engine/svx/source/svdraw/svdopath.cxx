@@ -1816,6 +1816,26 @@ void SdrPathObj::ImpSetClosed(bool bClose)
     ImpForceKind();
 }
 
+bool SdrPathObj::HasALineAmongItsEdges() const
+{
+    for (const basegfx::B2DPolygon& rPolygon : GetPathPoly())
+    {
+        const sal_uInt32 nPoints = rPolygon.count();
+        if (nPoints < 2)
+            continue;
+
+        const sal_uInt32 nEdges = rPolygon.isClosed() ? nPoints : nPoints - 1;
+        for (sal_uInt32 nStart = 0; nStart < nEdges; ++nStart)
+        {
+            const sal_uInt32 nEnd = (nStart + 1) % nPoints;
+            if (!rPolygon.isNextControlPointUsed(nStart) && !rPolygon.isPrevControlPointUsed(nEnd)
+                && !rPolygon.getB2DPoint(nStart).equal(rPolygon.getB2DPoint(nEnd)))
+                return true;
+        }
+    }
+    return false;
+}
+
 void SdrPathObj::TakeObjInfo(SdrObjTransformInfoRec& rInfo) const
 {
     rInfo.bNoContortion=false;
