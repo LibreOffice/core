@@ -246,6 +246,8 @@ class CanvasRecorder {
 		this._record('resetTransform', []);
 		this._transform = [1, 0, 0, 1, 0, 0];
 	}
+	/// The live transform, with transformPoint as a DOMMatrix has it. The method is not
+	/// enumerable, so the matrix compares equal to a plain object of its six numbers.
 	getTransform(): {
 		a: number;
 		b: number;
@@ -253,9 +255,25 @@ class CanvasRecorder {
 		d: number;
 		e: number;
 		f: number;
+		transformPoint(point: { x: number; y: number }): { x: number; y: number };
 	} {
-		const t = this._transform;
-		return { a: t[0], b: t[1], c: t[2], d: t[3], e: t[4], f: t[5] };
+		const t = this._transform.slice();
+		const matrix: any = {
+			a: t[0],
+			b: t[1],
+			c: t[2],
+			d: t[3],
+			e: t[4],
+			f: t[5],
+		};
+		Object.defineProperty(matrix, 'transformPoint', {
+			enumerable: false,
+			value: (point: { x: number; y: number }) => ({
+				x: t[0] * point.x + t[2] * point.y + t[4],
+				y: t[1] * point.x + t[3] * point.y + t[5],
+			}),
+		});
+		return matrix;
 	}
 	getImageData(x: number, y: number, width: number, height: number): any {
 		this._record('getImageData', [x, y, width, height]);

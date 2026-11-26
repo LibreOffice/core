@@ -303,6 +303,37 @@ describe('VectorPrimitiveRenderer', function () {
 			nodeassert.deepStrictEqual(transform.args, [1, 0, 0, -1, 5, 7]);
 		});
 
+		// A point covers the one whole pixel of the canvas its place falls on, whatever the
+		// scale of the drawing, so it shows at every zoom.
+		it('draws each point of a point array as one pixel of the canvas', function () {
+			const recorder = new CanvasRecorder();
+			recorder.translate(10, 20);
+			recorder.scale(0.1, 0.1);
+			new cool.VectorPrimitiveRenderer().renderPrimitive(
+				recorder as any,
+				{
+					type: 'pointArray',
+					color: '#123456',
+					points: [
+						{ x: 100, y: 200 },
+						{ x: 104, y: 206 },
+					],
+				} as any,
+			);
+
+			nodeassert.deepStrictEqual(
+				recorder.callsOf('rect').map((call) => call.args),
+				[
+					[20, 40, 1, 1],
+					[20, 41, 1, 1],
+				],
+			);
+			nodeassert.strictEqual(
+				recorder.findCall('fill')?.properties.fillStyle,
+				'#123456',
+			);
+		});
+
 		// A decorated run of "ab" in automatic black text, with the given fields over those
 		// defaults.
 		function decoratedRun(fields: any): any {

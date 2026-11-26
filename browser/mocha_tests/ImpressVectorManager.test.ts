@@ -931,6 +931,124 @@ describe('ImpressVectorManager', function () {
 		nodeassert.deepStrictEqual(order, ['stroke', 'fillRect', 'stroke']);
 	});
 
+	// An entry that only the view shows, such as the grid of the page, lies behind the objects
+	// or in front of them all, and shows in the edit view alone.
+	describe('entries that only the view shows', function () {
+		const hairline = { type: 'polygonHairline', path: 'M0 0 L1 1' };
+		const point = { type: 'pointArray', points: [{ x: 0, y: 0 }] };
+
+		// A slide whose page entry and whose one object each draw one line.
+		function slideWithOneObject(manager: ImpressVectorManager): any {
+			manager.handleVectorPrimitivesResponse({
+				partId: 'S0',
+				objects: [
+					{
+						id: 0,
+						kind: 'page',
+						width: 200,
+						height: 150,
+						primitives: [hairline],
+					},
+					{ id: 11, primitives: [hairline] },
+				],
+			});
+			return manager.requestPart(0, cool.VectorMode.Slides);
+		}
+
+		// The lines of the page and its object, and the points of the entry, in the order they
+		// are drawn.
+		function paintOrder(recorder: CanvasRecorder): string[] {
+			return recorder.calls
+				.map((call) => call.method)
+				.filter((method) => method === 'stroke' || method === 'rect');
+		}
+
+		it('draws an entry behind the objects after the page and before its objects', function () {
+			const manager = new ImpressVectorManager();
+			const data = slideWithOneObject(manager);
+			manager.setViewOnlyEntry('grid', {
+				viewOnly: 'behindObjects',
+				primitives: [point],
+			});
+
+			const recorder = new CanvasRecorder();
+			manager.renderInto(recorder as any, data, { editView: true });
+			nodeassert.deepStrictEqual(paintOrder(recorder), [
+				'stroke',
+				'rect',
+				'stroke',
+			]);
+		});
+
+		it('draws an entry in front of the objects after all of them', function () {
+			const manager = new ImpressVectorManager();
+			const data = slideWithOneObject(manager);
+			manager.setViewOnlyEntry('guides', {
+				viewOnly: 'inFrontOfObjects',
+				primitives: [point],
+			});
+
+			const recorder = new CanvasRecorder();
+			manager.renderInto(recorder as any, data, { editView: true });
+			nodeassert.deepStrictEqual(paintOrder(recorder), [
+				'stroke',
+				'stroke',
+				'rect',
+			]);
+		});
+
+		// A preview or a slide show draws the page as the document holds it.
+		it('leaves the entries out of a drawing that is not of the edit view', function () {
+			const manager = new ImpressVectorManager();
+			const data = slideWithOneObject(manager);
+			manager.setViewOnlyEntry('grid', {
+				viewOnly: 'behindObjects',
+				primitives: [point],
+			});
+
+			const recorder = new CanvasRecorder();
+			manager.renderInto(recorder as any, data);
+			nodeassert.deepStrictEqual(paintOrder(recorder), ['stroke', 'stroke']);
+		});
+
+		// The objects and the order of the page stay as the engine sent them, so nothing that
+		// goes through them meets an entry of the view.
+		it('keeps the entries apart from the objects of the page', function () {
+			const manager = new ImpressVectorManager();
+			const data = slideWithOneObject(manager);
+			manager.setViewOnlyEntry('grid', {
+				viewOnly: 'behindObjects',
+				primitives: [point],
+			});
+
+			nodeassert.deepStrictEqual(data.order, [0, 11]);
+			nodeassert.strictEqual(data.objects.size, 2);
+		});
+
+		// The count changes with each change of an entry, so a drawing kept from before is made
+		// again, and stays as it is while the entries do.
+		it('counts a change of an entry, and an entry that is taken away is not drawn', function () {
+			const manager = new ImpressVectorManager();
+			const data = slideWithOneObject(manager);
+			const entry: cool.SlideObject = {
+				viewOnly: 'behindObjects',
+				primitives: [point],
+			};
+			const before = manager.viewOnlyVersion();
+
+			manager.setViewOnlyEntry('grid', entry);
+			nodeassert.strictEqual(manager.viewOnlyVersion(), before + 1);
+			manager.setViewOnlyEntry('grid', entry);
+			nodeassert.strictEqual(manager.viewOnlyVersion(), before + 1);
+			manager.setViewOnlyEntry('grid', undefined);
+			nodeassert.strictEqual(manager.viewOnlyVersion(), before + 2);
+
+			const recorder = new CanvasRecorder();
+			manager.renderInto(recorder as any, data, { editView: true });
+			nodeassert.deepStrictEqual(paintOrder(recorder), ['stroke', 'stroke']);
+		});
+	});
+
 	// Text that carries the automatic color is drawn with contrast against
 	// the surface behind it. The entry for the page is where the slide's
 	// own background arrives, so text on a dark slide comes out light even

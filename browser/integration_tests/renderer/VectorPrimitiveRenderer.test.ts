@@ -716,7 +716,7 @@ describe('Integration: drawing the primitive samples of the engine', function ()
 		});
 
 		it('paints each point of a pointArray', async function () {
-			// pointArray lays down a single-pixel mark at every point,
+			// pointArray fills one pixel of the canvas at every point,
 			// all in the same color.
 			const primitive = (await vectorPrimitiveSample('pointArray'))
 				.primitives[0];
@@ -728,17 +728,21 @@ describe('Integration: drawing the primitive samples of the engine', function ()
 			const renderer = new cool.VectorPrimitiveRenderer();
 			renderer.renderPrimitive(recorder as any, primitive);
 
-			const fills = recorder.callsOf('fillRect');
-			nodeassert.strictEqual(fills.length, primitive.points.length);
+			const rects = recorder.callsOf('rect');
+			nodeassert.strictEqual(rects.length, primitive.points.length);
 			for (let i = 0; i < primitive.points.length; i++) {
-				nodeassert.deepStrictEqual(fills[i].args, [
-					primitive.points[i].x,
-					primitive.points[i].y,
+				nodeassert.deepStrictEqual(rects[i].args, [
+					Math.round(primitive.points[i].x),
+					Math.round(primitive.points[i].y),
 					1,
 					1,
 				]);
-				nodeassert.strictEqual(fills[i].properties.fillStyle, primitive.color);
 			}
+			nodeassert.strictEqual(recorder.countOf('fill'), 1);
+			nodeassert.strictEqual(
+				recorder.findCall('fill')?.properties.fillStyle,
+				primitive.color,
+			);
 		});
 
 		it("renders a group's children in order", async function () {
