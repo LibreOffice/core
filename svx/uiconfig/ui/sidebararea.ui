@@ -30,7 +30,7 @@
     <property name="can-focus">False</property>
     <property name="hexpand">True</property>
     <child>
-      <!-- n-columns=2 n-rows=8 -->
+      <!-- n-columns=2 n-rows=7 -->
       <object class="GtkGrid" id="grid1">
         <property name="visible">True</property>
         <property name="can-focus">False</property>
@@ -348,44 +348,58 @@
           </packing>
         </child>
         <child>
-          <object class="GtkToolbar" id="selectgradient">
-            <property name="visible">True</property>
-            <property name="can-focus">True</property>
-            <property name="toolbar-style">icons</property>
-            <property name="show-arrow">False</property>
-            <property name="icon_size">2</property>
-            <child>
-              <object class="GtkMenuToolButton" id="sidebargradient">
-                <property name="visible">True</property>
-                <property name="tooltip-text" translatable="yes" context="sidebararea|gradient|tooltip_text">Specify the variation of gradient transparency.</property>
-                <property name="label">_Variation</property>
-                <property name="use-underline">True</property>
-              </object>
-              <packing>
-                <property name="expand">True</property>
-                <property name="homogeneous">False</property>
-              </packing>
-            </child>
-          </object>
-          <packing>
-            <property name="left-attach">1</property>
-            <property name="top-attach">6</property>
-          </packing>
-        </child>
-        <child>
           <object class="GtkBox" id="transparencybox">
             <property name="visible">True</property>
             <property name="can-focus">False</property>
-            <property name="spacing">6</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">3</property>
             <child>
-              <object class="GtkLabel" id="transparencyratelabel">
+              <object class="GtkBox" id="transparencyvariationbox">
                 <property name="visible">True</property>
                 <property name="can-focus">False</property>
-                <property name="tooltip-text" translatable="yes" context="sidebararea|transparencyratelabel|tooltip_text">Transparency amount</property>
-                <property name="label" translatable="yes" context="sidebararea|transparencyratelabel">_Percentage:</property>
-                <property name="use-underline">True</property>
-                <property name="mnemonic-widget">settransparency</property>
-                <property name="xalign">0</property>
+                <property name="spacing">6</property>
+                <child>
+                  <object class="GtkLabel" id="selectgradientlabel">
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="tooltip-text" translatable="yes" context="sidebararea|selectgradientlabel|tooltip_text">Variation of the gradient transparency</property>
+                    <property name="label" translatable="yes" context="sidebararea|selectgradientlabel">_Variation:</property>
+                    <property name="use-underline">True</property>
+                    <property name="mnemonic-widget">sidebargradient</property>
+                    <property name="xalign">0</property>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">True</property>
+                    <property name="position">0</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkToolbar" id="selectgradient">
+                    <property name="visible">True</property>
+                    <property name="can-focus">True</property>
+                    <property name="toolbar-style">icons</property>
+                    <property name="show-arrow">False</property>
+                    <property name="icon_size">2</property>
+                    <child>
+                      <object class="GtkMenuToolButton" id="sidebargradient">
+                        <property name="visible">True</property>
+                        <property name="tooltip-text" translatable="yes" context="sidebararea|gradient|tooltip_text">Specify the variation of gradient transparency.</property>
+                        <property name="label">_Variation</property>
+                        <property name="use-underline">True</property>
+                      </object>
+                      <packing>
+                        <property name="expand">True</property>
+                        <property name="homogeneous">False</property>
+                      </packing>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="expand">True</property>
+                    <property name="fill">True</property>
+                    <property name="position">1</property>
+                  </packing>
+                </child>
               </object>
               <packing>
                 <property name="expand">False</property>
@@ -394,15 +408,43 @@
               </packing>
             </child>
             <child>
-              <object class="GtkSpinButton" id="settransparency">
+              <object class="GtkBox" id="transparencyratebox">
                 <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="tooltip-text" translatable="yes" context="sidebararea|settransparency|tooltip_text">Specify 0% for fully opaque through 100% for fully transparent.</property>
-                <property name="truncate-multiline">True</property>
-                <property name="adjustment">adjustment1</property>
+                <property name="can-focus">False</property>
+                <property name="spacing">6</property>
+                <child>
+                  <object class="GtkLabel" id="transparencyratelabel">
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="tooltip-text" translatable="yes" context="sidebararea|transparencyratelabel|tooltip_text">Transparency amount</property>
+                    <property name="label" translatable="yes" context="sidebararea|transparencyratelabel">_Percentage:</property>
+                    <property name="use-underline">True</property>
+                    <property name="mnemonic-widget">settransparency</property>
+                    <property name="xalign">0</property>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">True</property>
+                    <property name="position">0</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkSpinButton" id="settransparency">
+                    <property name="visible">True</property>
+                    <property name="can-focus">True</property>
+                    <property name="tooltip-text" translatable="yes" context="sidebararea|settransparency|tooltip_text">Specify 0% for fully opaque through 100% for fully transparent.</property>
+                    <property name="truncate-multiline">True</property>
+                    <property name="adjustment">adjustment1</property>
+                  </object>
+                  <packing>
+                    <property name="expand">True</property>
+                    <property name="fill">True</property>
+                    <property name="position">1</property>
+                  </packing>
+                </child>
               </object>
               <packing>
-                <property name="expand">True</property>
+                <property name="expand">False</property>
                 <property name="fill">True</property>
                 <property name="position">1</property>
               </packing>
@@ -410,12 +452,9 @@
           </object>
           <packing>
             <property name="left-attach">0</property>
-            <property name="top-attach">7</property>
+            <property name="top-attach">6</property>
             <property name="width">2</property>
           </packing>
-        </child>
-        <child>
-          <placeholder/>
         </child>
       </object>
       <packing>
@@ -427,6 +466,7 @@
   <object class="GtkSizeGroup">
     <widgets>
       <widget name="transparencylabel"/>
+      <widget name="selectgradientlabel"/>
       <widget name="transparencyratelabel"/>
     </widgets>
   </object>

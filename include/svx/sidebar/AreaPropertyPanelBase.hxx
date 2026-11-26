@@ -139,6 +139,7 @@ protected:
     std::unique_ptr<ToolbarUnoDispatcher> mxColorDispatch;
     std::unique_ptr<weld::Label> mxTrspTextFT;
     std::unique_ptr<weld::Label> mxTrspRTextFT;
+    std::unique_ptr<weld::Label> mxTrspVTextFT;
     std::unique_ptr<weld::Label> mxGradStyleTextFT;
     std::unique_ptr<weld::Label> mxGradAngleTextFT;
     std::unique_ptr<weld::Label> mxGradFromTextFT;

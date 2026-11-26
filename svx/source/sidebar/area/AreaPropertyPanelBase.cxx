@@ -87,6 +87,7 @@ AreaPropertyPanelBase::AreaPropertyPanelBase(
       mxColorDispatch(new ToolbarUnoDispatcher(*mxToolBoxColor, *m_xBuilder, rxFrame)),
       mxTrspTextFT(m_xBuilder->weld_label(u"transparencylabel"_ustr)),
       mxTrspRTextFT(m_xBuilder->weld_label(u"transparencyratelabel"_ustr)),
+      mxTrspVTextFT(m_xBuilder->weld_label(u"selectgradientlabel"_ustr)),
       mxGradStyleTextFT(m_xBuilder->weld_label(u"gradientstylelabel"_ustr)),
       mxGradAngleTextFT(m_xBuilder->weld_label(u"gradanglelabel"_ustr)),
       mxGradFromTextFT(m_xBuilder->weld_label(u"fillgrad1label"_ustr)),
@@ -120,6 +121,7 @@ AreaPropertyPanelBase::~AreaPropertyPanelBase()
     mxToolBoxColor.reset();
     mxTrspTextFT.reset();
     mxTrspRTextFT.reset();
+    mxTrspVTextFT.reset();
     mxGradStyleTextFT.reset();
     mxGradAngleTextFT.reset();
     mxGradFromTextFT.reset();
@@ -691,7 +693,6 @@ void AreaPropertyPanelBase::FillStyleChanged(bool bUpdateModel)
         {
             // No transparencies here
             ShowTransparency(false);
-            mxBTNGradient->hide();
             if (bUpdateModel)
             {
                 const XFillStyleItem aXFillStyleItem(drawing::FillStyle_NONE);
@@ -744,6 +745,7 @@ void AreaPropertyPanelBase::ImpUpdateTransparencies()
                 mxTrspTextFT->set_sensitive(true);
                 mxLBTransType->set_active(1);
                 mxBTNGradient->hide();
+                mxTrspVTextFT->hide();
                 mxMTRTransparent->show();
                 mxTrspRTextFT->show();
                 mxMTRTransparent->set_sensitive(true);
@@ -771,6 +773,7 @@ void AreaPropertyPanelBase::ImpUpdateTransparencies()
                 mxTrspRTextFT->hide();
                 mxBTNGradient->set_sensitive(true);
                 mxBTNGradient->show();
+                mxTrspVTextFT->show();
 
                 switch(rGradient.GetGradientStyle())
                 {
@@ -829,6 +832,7 @@ void AreaPropertyPanelBase::ImpUpdateTransparencies()
             mxTrspTextFT->set_sensitive(true);
             mxLBTransType->set_active(0);
             mxBTNGradient->hide();
+            mxTrspVTextFT->hide();
             mxMTRTransparent->set_sensitive(true);
             mxTrspRTextFT->set_sensitive(true);
             mxMTRTransparent->show();
@@ -846,6 +850,7 @@ void AreaPropertyPanelBase::ImpUpdateTransparencies()
         mxTrspRTextFT->set_sensitive(false);
         mxMTRTransparent->show();
         mxTrspRTextFT->show();
+        mxTrspVTextFT->hide();
         mxBTNGradient->set_sensitive(false);
         mxBTNGradient->hide();
     }
@@ -1261,6 +1266,7 @@ IMPL_LINK_NOARG(AreaPropertyPanelBase, ChangeTrgrTypeHdl_Impl, weld::ComboBox&, 
 
     if(!nSelectType)
     {
+        mxTrspVTextFT->hide();
         mxBTNGradient->hide();
         mxMTRTransparent->show();
         mxTrspRTextFT->show();
@@ -1270,6 +1276,7 @@ IMPL_LINK_NOARG(AreaPropertyPanelBase, ChangeTrgrTypeHdl_Impl, weld::ComboBox&, 
     }
     else if(1 == nSelectType)
     {
+        mxTrspVTextFT->hide();
         mxBTNGradient->hide();
         mxMTRTransparent->show();
         mxTrspRTextFT->show();
@@ -1281,6 +1288,7 @@ IMPL_LINK_NOARG(AreaPropertyPanelBase, ChangeTrgrTypeHdl_Impl, weld::ComboBox&, 
     }
     else
     {
+        mxTrspVTextFT->show();
         mxBTNGradient->show();
 
         switch (nSelectType)
