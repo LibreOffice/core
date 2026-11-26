@@ -703,6 +703,21 @@ interface ProgressDotsWidgetJSON extends WidgetJSON {
 	current: number; // index of the current step, starting at 0
 }
 
+// One card of a 'cardview'.
+interface CardViewEntry {
+	value: string; // unique within the widget, reported when the card is selected
+	text: string; // label below the card
+	image?: string; // URL of the picture, or none for an empty card
+	checked?: boolean; // is the selected card
+	enabled?: boolean; // enabled state
+}
+
+// type: 'cardview'
+interface CardViewWidgetJSON extends WidgetJSON {
+	text: string; // name of the group, read by screen readers
+	entries: Array<CardViewEntry>;
+}
+
 // type: 'checkbox'
 interface CheckboxWidgetJSON extends WidgetJSON {
 	text: string;

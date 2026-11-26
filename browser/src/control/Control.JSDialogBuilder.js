@@ -163,6 +163,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 		this._controlHandlers['emojipicker'] = JSDialog.emojiPicker;
 		this._controlHandlers['chip'] = JSDialog.chip;
 		this._controlHandlers['progressdots'] = JSDialog.progressDots;
+		this._controlHandlers['cardview'] = JSDialog.cardView;
 		this._controlHandlers['dropdown'] = JSDialog.Dropdown;
 		this._controlHandlers['menu'] = JSDialog.treeView;
 

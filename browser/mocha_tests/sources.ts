@@ -451,6 +451,7 @@
 /// <reference path="../src/control/jsdialog/Util.FocusCycle.ts" />
 /// <reference path="../src/control/jsdialog/Util.ModalHelper.js" />
 /// <reference path="../src/control/jsdialog/Util.WindowId.ts" />
+/// <reference path="../src/control/jsdialog/Widget.CardView.tsx" />
 /// <reference path="../src/control/jsdialog/Widget.Chip.ts" />
 /// <reference path="../src/control/jsdialog/Widget.Combobox.js" />
 /// <reference path="../src/control/jsdialog/Widget.EmojiPicker.ts" />

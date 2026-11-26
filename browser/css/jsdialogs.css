@@ -3537,6 +3537,110 @@ button.has-img img {
 	opacity: 0.5;
 }
 
+/* cardview: a row of cards with one selected. Each card has an invisible radio input, and
+   the card next to it shows the checked and the focused state. */
+.ui-cardview {
+	--cardview-selected: var(--doc-type, 3, 105, 163);
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-l);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.ui-cardview-option {
+	position: relative;
+	display: block;
+	cursor: pointer;
+}
+
+/* The same weight as the dialog rule for radio inputs, which comes earlier in this file. */
+.jsdialog .ui-cardview-option input[type='radio'] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+}
+
+/* The picture reaches the edges of the card, and the corners of the card clip it. */
+.ui-cardview-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	overflow: hidden;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	background-color: var(--color-background-lighter);
+}
+
+.ui-cardview-card img,
+.ui-cardview-empty {
+	display: block;
+	box-sizing: border-box;
+	width: var(--cardview-image-width, 160px);
+	aspect-ratio: var(--cardview-image-ratio, 16 / 9);
+	object-fit: cover;
+}
+
+/* An empty card is a plain surface with the forbidden icon in its middle. */
+.ui-cardview-empty {
+	background: var(--color-background-dark)
+		url('images/lc_forbidden-outlined.svg') no-repeat center / 32px;
+}
+
+[data-theme='dark'] .ui-cardview-empty {
+	background-image: url('images/dark/lc_forbidden-outlined.svg');
+}
+
+.ui-cardview-title {
+	padding: var(--spacing-s) var(--spacing-m);
+	border-top: 1px solid var(--color-border-lighter);
+	font-size: var(--default-font-size);
+	color: var(--color-main-text);
+	text-align: center;
+}
+
+.ui-cardview-option:hover .ui-cardview-card {
+	border-color: var(--color-border-dark);
+	background-color: var(--color-border-lighter);
+}
+
+.ui-cardview-option input:checked + .ui-cardview-card {
+	border-color: rgb(var(--cardview-selected));
+	background-color: rgba(var(--cardview-selected), 0.1);
+}
+
+/* The frame of the selected card is 2px wide. Its second pixel is drawn inside the card, over
+   the picture, so a container that clips its content shows the whole frame. */
+.ui-cardview-option input:checked + .ui-cardview-card::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: 1px solid rgb(var(--cardview-selected));
+	border-radius: calc(var(--border-radius) - 1px);
+	pointer-events: none;
+}
+
+/* The focus ring is outside the card, so the cards need 4px of visible room around them. */
+.ui-cardview-option input:focus-visible + .ui-cardview-card {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+.ui-cardview-option:has(input:disabled) {
+	cursor: default;
+	opacity: 0.5;
+}
+
+.ui-cardview-option:has(input:disabled) .ui-cardview-card {
+	border-color: var(--color-border);
+	background-color: var(--color-background-lighter);
+}
+
 /* progressdots: one dot per step, and the dot of the current step stretches
    into a pill in the colour of the document type. The colours are declared on
    the widget root, because --doc-type is declared on the body and a var() in a

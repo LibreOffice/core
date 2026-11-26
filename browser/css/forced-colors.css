@@ -195,6 +195,16 @@
 		background-color: Highlight;
 	}
 
+	/* The selected card keeps its own colors and gets a thick frame in the highlight color. */
+	.ui-cardview-option input:checked + .ui-cardview-card {
+		forced-color-adjust: none;
+		border-color: Highlight;
+	}
+
+	.ui-cardview-option input:checked + .ui-cardview-card::after {
+		border: 2px solid Highlight;
+	}
+
 	.ui-editengine.ui-editengine-placeholder {
 		color: GrayText;
 	}

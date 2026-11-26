@@ -1,0 +1,12 @@
+<?xml-stylesheet type="text/css" href="icons.css" ?>
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path
+     class="icn icn--shape-color"
+     d="m12 3.25a8.75 8.75 0 1 0 0 17.5 8.75 8.75 0 1 0 0-17.5zm-6.187 2.563 12.374 12.374"
+     fill="none"
+     stroke="#fafafa"
+     stroke-width="1.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     />
+</svg>
