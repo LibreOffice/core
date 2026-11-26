@@ -122,10 +122,11 @@ VCL_DLLPUBLIC size_t ImportPDFUnloaded(
     const OUString& rURL, std::vector<PDFGraphicResult>& rGraphics,
     const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler = nullptr,
     const OUString& rPassword = OUString());
+/// A PDF that declares more than nMaxPageCount pages reads as no pages.
 VCL_DLLPUBLIC size_t ImportPDFUnloaded(
     SvStream& rStream, std::vector<PDFGraphicResult>& rGraphics,
     const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler = nullptr,
-    const OUString& rPassword = OUString());
+    const OUString& rPassword = OUString(), size_t nMaxPageCount = SAL_MAX_SIZE);
 }
 
 #endif // INCLUDED_VCL_SOURCE_FILTER_IPDF_PDFREAD_HXX

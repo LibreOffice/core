@@ -70,8 +70,11 @@ static bool ImportPDF(SvStream& rStream, SdDrawDocument& rDocument,
                       = nullptr,
                       const OUString& rPassword = OUString())
 {
+    // A Draw document counts its pages in a sal_uInt16. Each slide takes a slide page and a notes
+    // page, and the handout page and the canvas page with its notes page take the rest.
+    constexpr size_t nMaxSlides = SAL_MAX_UINT16 / 2 - 1;
     std::vector<vcl::PDFGraphicResult> aGraphics;
-    if (vcl::ImportPDFUnloaded(rStream, aGraphics, xInteractionHandler, rPassword) == 0)
+    if (vcl::ImportPDFUnloaded(rStream, aGraphics, xInteractionHandler, rPassword, nMaxSlides) == 0)
         return false;
 
     bool bWasLocked = rDocument.isLocked();

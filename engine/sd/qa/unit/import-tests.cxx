@@ -70,6 +70,7 @@
 #include <com/sun/star/drawing/ConnectorType.hpp>
 #include <com/sun/star/drawing/RectanglePoint.hpp>
 
+#include <sdpdffilter.hxx>
 #include <stlpool.hxx>
 #include <undo/undomanager.hxx>
 
@@ -1898,6 +1899,17 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testPDFImportShared)
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Page number doesn't match expected", sal_Int32(i),
                                      rGraphic.getPageNumber());
     }
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTest, testPDFImportTooManyPages)
+{
+    auto pPdfium = vcl::pdf::PDFiumLibrary::get();
+    if (!pPdfium)
+        return;
+
+    // The pdf declares 65665 pages, more than a Draw document can hold, so the import fails.
+    SvFileStream aFileStream(createFileURL(u"pdf/too-many-pages.pdf"), StreamMode::READ);
+    CPPUNIT_ASSERT(!TestFODGExportPDF(aFileStream));
 }
 
 #if defined(IMPORT_PDF_ELEMENTS)
