@@ -71,6 +71,8 @@
 #include <swundo.hxx>
 #include <flypos.hxx>
 #include <UndoInsert.hxx>
+#include <UndoRedline.hxx>
+#include <redline.hxx>
 #include <expfld.hxx>
 #include <poolfmt.hxx>
 #include <docary.hxx>
@@ -641,7 +643,7 @@ lcl_InsertLabel(SwDoc & rDoc, SwTextFormatColls *const pTextFormatCollTable,
             const OUString& rNumberingSeparator,
             const bool bBefore, const sal_uInt16 nId, const SwNodeOffset nNdIdx,
             const UIName& rCharacterStyle,
-            const bool bCpyBrd )
+            const bool bCpyBrd, SwTextNode*& rpCaption )
 {
     ::sw::UndoGuard const undoGuard(rDoc.GetIDocumentUndoRedo());
 
@@ -960,7 +962,32 @@ lcl_InsertLabel(SwDoc & rDoc, SwTextFormatColls *const pTextFormatCollTable,
         rDoc.getIDocumentState().SetModified();
     }
 
+    rpCaption = pNew;
     return pNewFormat;
+}
+
+/// Records the caption paragraph rCaption as a tracked insertion. The range includes the
+/// paragraph break before or after it when there is a paragraph there, so rejecting the change
+/// removes the whole caption paragraph.
+static void lcl_TrackCaptionInsertion(SwDoc& rDoc, SwTextNode& rCaption)
+{
+    IDocumentRedlineAccess& rIDRA = rDoc.getIDocumentRedlineAccess();
+    if (!rIDRA.IsRedlineOn())
+        return;
+
+    SwPaM aPaM(rCaption, 0, rCaption, rCaption.Len());
+    const SwNodes& rNodes = rDoc.GetNodes();
+    if (const SwTextNode* pPrevious = rNodes[rCaption.GetIndex() - 1]->GetTextNode())
+        aPaM.GetMark()->Assign(*pPrevious, pPrevious->Len());
+    else if (SwNode& rNext = *rNodes[rCaption.GetIndex() + 1]; rNext.IsTextNode())
+        aPaM.GetPoint()->Assign(rNext, 0);
+    if (*aPaM.GetMark() == *aPaM.GetPoint())
+        return;
+
+    SwRedlineData aData(RedlineType::Insert, rIDRA.GetRedlineAuthor());
+    rIDRA.AppendRedline(new SwRangeRedline(aData, aPaM), true);
+    if (rDoc.GetIDocumentUndoRedo().DoesUndo())
+        rDoc.GetIDocumentUndoRedo().AppendUndo(std::make_unique<SwUndoCompDoc>(aPaM, aData));
 }
 
 SwFlyFrameFormat *
@@ -979,9 +1006,10 @@ SwDoc::InsertLabel(
                         bBefore, nId, rCharacterStyle, bCpyBrd, *this ));
     }
 
+    SwTextNode* pCaption = nullptr;
     SwFlyFrameFormat *const pNewFormat = lcl_InsertLabel(*this, mpTextFormatCollTable.get(), pUndo.get(),
             eType, rText, rSeparator, rNumberingSeparator, bBefore,
-            nId, nNdIdx, rCharacterStyle, bCpyBrd);
+            nId, nNdIdx, rCharacterStyle, bCpyBrd, pCaption);
 
     if (pUndo)
     {
@@ -991,6 +1019,9 @@ SwDoc::InsertLabel(
     {
         GetIDocumentUndoRedo().DelAllUndoObj();
     }
+
+    if (pCaption)
+        lcl_TrackCaptionInsertion(*this, *pCaption);
 
     return pNewFormat;
 }
@@ -1003,7 +1034,7 @@ lcl_InsertDrawLabel( SwDoc & rDoc, SwTextFormatColls *const pTextFormatCollTable
                                      const OUString& rNumberSeparator,
                                      const sal_uInt16 nId,
                                      const UIName& rCharacterStyle,
-                                     SdrObject& rSdrObj )
+                                     SdrObject& rSdrObj, SwTextNode*& rpCaption )
 {
     ::sw::UndoGuard const undoGuard(rDoc.GetIDocumentUndoRedo());
     ::sw::DrawUndoGuard const drawUndoGuard(rDoc.GetIDocumentUndoRedo());
@@ -1231,6 +1262,7 @@ lcl_InsertDrawLabel( SwDoc & rDoc, SwTextFormatColls *const pTextFormatCollTable
         }
     }
 
+    rpCaption = pNew;
     return pNewFormat;
 }
 
@@ -1262,9 +1294,10 @@ SwFlyFrameFormat* SwDoc::InsertDrawLabel(
             nId, rCharacterStyle, false, *this ));
     }
 
+    SwTextNode* pCaption = nullptr;
     SwFlyFrameFormat *const pNewFormat = lcl_InsertDrawLabel(
         *this, mpTextFormatCollTable.get(), pUndo.get(), pOldFormat,
-        rText, rSeparator, rNumberSeparator, nId, rCharacterStyle, rSdrObj);
+        rText, rSeparator, rNumberSeparator, nId, rCharacterStyle, rSdrObj, pCaption);
 
     if (pUndo)
     {
@@ -1274,6 +1307,9 @@ SwFlyFrameFormat* SwDoc::InsertDrawLabel(
     {
         GetIDocumentUndoRedo().DelAllUndoObj();
     }
+
+    if (pCaption)
+        lcl_TrackCaptionInsertion(*this, *pCaption);
 
     return pNewFormat;
 }

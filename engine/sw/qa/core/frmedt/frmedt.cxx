@@ -30,6 +30,9 @@
 #include <itabenum.hxx>
 #include <frmmgr.hxx>
 #include <UndoManager.hxx>
+#include <IDocumentRedlineAccess.hxx>
+#include <redline.hxx>
+#include <ndtxt.hxx>
 
 using namespace css;
 using namespace ::cpo;
@@ -378,6 +381,130 @@ CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testGotoObjFromCaretLine)
     pWrtShell->SttEndDoc(/*bStt=*/false);
     // Then the frames of that line are passed, and the selection wraps around to the first one.
     CPPUNIT_ASSERT_EQUAL(u"Frame1"_ustr, selectFromCaret(/*bNext=*/true));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testInsertImageCaptionTracked)
+{
+    // Given a document with an image, with change tracking on:
+    createSwDoc("caption-image.fodt");
+    SwDoc* pDoc = getSwDoc();
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->GotoFly(UIName(u"img1"_ustr), FLYCNTTYPE_GRF, false);
+
+    // When inserting a caption below the image:
+    InsCaptionOpt aOpt;
+    aOpt.SetCategory(u"Figure"_ustr);
+    aOpt.SetCaption(u"Cat"_ustr);
+    aOpt.SetPos(1);
+    pWrtShell->GetView().InsertCaption(&aOpt);
+
+    // Then the caption is a tracked insertion that covers the whole caption paragraph:
+    const SwRedlineTable& rTable = rIDRA.GetRedlineTable();
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 0
+    // i.e. the caption was inserted without a tracked change.
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rTable.size());
+    const SwRangeRedline* pRedline = rTable[0];
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Insert, pRedline->GetType());
+    const SwTextNode* pCaption = pRedline->Start()->GetNode().GetTextNode();
+    CPPUNIT_ASSERT(pCaption);
+    CPPUNIT_ASSERT(pCaption->GetText().endsWith(u"Cat"));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), pRedline->Start()->GetContentIndex());
+    CPPUNIT_ASSERT_EQUAL(pCaption->GetText().getLength(), pRedline->End()->GetContentIndex());
+
+    // Undo removes the tracked change together with the caption, and redo brings both back:
+    pWrtShell->Undo();
+    CPPUNIT_ASSERT(rTable.empty());
+    // Only the image is left, the frame of the caption is gone.
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), pDoc->GetSpzFrameFormats()->size());
+    pWrtShell->Redo();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rTable.size());
+
+    // Rejecting the change removes the caption text:
+    const SwTextNode* pRedoCaption = rTable[0]->Start()->GetNode().GetTextNode();
+    pWrtShell->RejectRedline(0);
+    CPPUNIT_ASSERT(rTable.empty());
+    // The image stays, only the caption text goes.
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), pDoc->GetSpzFrameFormats()->size());
+    CPPUNIT_ASSERT(pRedoCaption->GetText().isEmpty());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testInsertTableCaptionTracked)
+{
+    // Given a document with a table and one paragraph after it, with change tracking on:
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    SwInsertTableOptions aTableOptions(SwInsertTableFlags::DefaultBorder, 0);
+    pWrtShell->InsertTable(aTableOptions, /*nRows=*/1, /*nCols=*/1);
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    pWrtShell->GotoTable(UIName(u"Table1"_ustr));
+    // The table counts as one paragraph.
+    CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
+    const OUString aStyle = getProperty<OUString>(getParagraph(2), u"ParaStyleName"_ustr);
+
+    // When inserting a caption below the table:
+    InsCaptionOpt aOpt;
+    aOpt.SetCategory(u"Table"_ustr);
+    aOpt.SetCaption(u"Numbers"_ustr);
+    aOpt.SetPos(1);
+    pWrtShell->GetView().InsertCaption(&aOpt);
+    CPPUNIT_ASSERT_EQUAL(3, getParagraphs());
+
+    // Then the caption paragraph is a tracked insertion, and rejecting it removes the paragraph
+    // and leaves the paragraph after the table as it was:
+    const SwRedlineTable& rTable = rIDRA.GetRedlineTable();
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 0
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rTable.size());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Insert, rTable[0]->GetType());
+    pWrtShell->RejectRedline(0);
+    CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
+    CPPUNIT_ASSERT_EQUAL(aStyle, getProperty<OUString>(getParagraph(2), u"ParaStyleName"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testInsertShapeCaptionTracked)
+{
+    // Given a document with a shape, with change tracking on:
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    uno::Reference<css::lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XShape> xShape(
+        xFactory->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr), uno::UNO_QUERY);
+    xShape->setSize(awt::Size(5000, 2000));
+    uno::Reference<drawing::XDrawPageSupplier> xDrawPageSupplier(mxComponent, uno::UNO_QUERY);
+    xDrawPageSupplier->getDrawPage()->add(xShape);
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    SdrPage* pPage = pDoc->getIDocumentDrawModelAccess().GetDrawModel()->GetPage(0);
+    pWrtShell->SelectObj(Point(), 0, pPage->GetObj(0));
+
+    // When inserting a caption for the shape:
+    InsCaptionOpt aOpt;
+    aOpt.SetCategory(u"Figure"_ustr);
+    aOpt.SetCaption(u"Box"_ustr);
+    pWrtShell->GetView().InsertCaption(&aOpt);
+
+    // Then the caption text is a tracked insertion:
+    const SwRedlineTable& rTable = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rTable.size());
+    const SwRangeRedline* pRedline = rTable[0];
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Insert, pRedline->GetType());
+    const SwTextNode* pCaption = pRedline->Start()->GetNode().GetTextNode();
+    CPPUNIT_ASSERT(pCaption);
+    CPPUNIT_ASSERT(pCaption->GetText().endsWith(u"Box"));
+
+    // And rejecting the change removes the caption text, but the shape and the frame stay:
+    pWrtShell->RejectRedline(0);
+    CPPUNIT_ASSERT(rTable.empty());
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), pDoc->GetSpzFrameFormats()->size());
+    CPPUNIT_ASSERT(pCaption->GetText().isEmpty());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
