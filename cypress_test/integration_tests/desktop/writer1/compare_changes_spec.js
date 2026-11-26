@@ -469,4 +469,46 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 			expect(redrawn, 'tiles on screen drawn again on the original').to.be.greaterThan(0);
 		});
 	});
+
+	it('The compact menu offers the views of the tracked changes.', function() {
+		cy.viewport(1400, 600);
+		helper.setupAndLoadDocument('writer/track_changes.odt', false, false, undefined, 'vector=false');
+		desktopHelper.switchUIToCompact();
+
+		function chooseView(entryId) {
+			cy.cGet('#menu-editmenu').click();
+			cy.cGet('#menu-changesmenu').click();
+			cy.cGet('#menu-viewchangesmenu').click();
+			cy.cGet('#menu-' + entryId).click();
+			cy.getFrameWindow().then(function(win) {
+				helper.processToIdle(win);
+			});
+		}
+
+		// When choosing Changes and Original from Edit > Track Changes > View Changes:
+		chooseView('viewchanges-changesandoriginal');
+
+		// Then the marked document is shown next to the original:
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+		cy.cGet('#compare-changes-right-title').should('have.text', 'Initial Version');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeModes, 'render modes of the two sides').to.deep.equal([0, 1]);
+		});
+
+		// And the menu marks that view as the current one:
+		cy.cGet('#menu-editmenu').click();
+		cy.cGet('#menu-changesmenu').click();
+		cy.cGet('#menu-viewchangesmenu').click();
+		cy.cGet('#menu-viewchanges-changesandoriginal > a').should('have.class', 'lo-menu-item-checked');
+		cy.cGet('#menu-viewchanges-sidebyside > a').should('not.have.class', 'lo-menu-item-checked');
+		cy.cGet('body').type('{esc}');
+		cy.cGet('#menu-viewchangesmenu').should('not.be.visible');
+
+		// When choosing Inline, the normal view is back:
+		chooseView('viewchanges-inline');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeLayout.type, 'layout').to.equal('ViewLayoutWriter');
+			expect(win.app.activeDocument.activeModes, 'render modes').to.deep.equal([0]);
+		});
+	});
 });

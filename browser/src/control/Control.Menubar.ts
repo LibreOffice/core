@@ -177,8 +177,12 @@ class Menubar extends window.L.Control {
 				{type: 'separator'},
 				{name: _UNO('.uno:ChangesMenu', 'text'), id: 'changesmenu', type: 'menu', menu: [
 					{uno: '.uno:TrackChanges'},
-					{name: _('Compare Changes'), id: 'comparechanges', type: 'action'},
-					{uno: '.uno:ShowTrackedChanges'},
+					{name: _('View Changes'), id: 'viewchangesmenu', type: 'menu', menu: [
+						{name: _('Inline'), id: 'viewchanges-inline', type: 'action'},
+						{name: _('Side by Side'), id: 'viewchanges-sidebyside', type: 'action'},
+						{name: _('Changes and Original'), id: 'viewchanges-changesandoriginal', type: 'action'},
+						{name: _('Hidden'), id: 'viewchanges-hidden', type: 'action'},
+					]},
 					{type: 'separator'},
 					{uno: '.uno:AcceptTrackedChanges'},
 					{uno: '.uno:AcceptTrackedChange'},
@@ -1571,7 +1575,7 @@ class Menubar extends window.L.Control {
 
 		// Only these menu options will be visible in readonly mode
 		allowedReadonlyMenus: window.mode.isCODesktop() ? ['file', 'editmenu', 'view', 'insert', 'slide', 'help'] : ['file', 'editmenu', 'downloadas', 'view', 'insert', 'slide', 'help', 'print'],
-		allowedRedlineManagementMenus: window.mode.isCODesktop() ? [] : ['editmenu', 'changesmenu', ],
+		allowedRedlineManagementMenus: window.mode.isCODesktop() ? [] : ['editmenu', 'changesmenu', 'viewchangesmenu', ],
 
 		math: ['.uno:ChangeFont', '.uno:ChangeFontSize', '.uno:ChangeDistance', '.uno:ChangeAlignment'],
 
@@ -1623,6 +1627,8 @@ class Menubar extends window.L.Control {
 		allowedRedlineManagementModeActions: [
 			'acceptalltrackedchanges',
 			'rejectalltrackedchanges',
+			'viewchanges-inline',
+			'viewchanges-hidden',
 		],
 	}
 
@@ -2436,6 +2442,11 @@ class Menubar extends window.L.Control {
 						} else {
 							$(aItem).removeClass('disabled');
 						}
+					} else if (id.startsWith('viewchanges-')) {
+						// The entry of the view that shows the tracked changes now is checked.
+						itemState = this._map['stateChangeHandler'].getItemValue(id);
+						if (itemState === 'true') $(aItem).addClass(constChecked);
+						else $(aItem).removeClass(constChecked);
 					} else if (id === 'serveraudit' && (app.isAdminUser === false || !this._map.serverAuditDialog)) {
 						$(aItem).css('display', 'none');
 					} else if (id === 'columnrowhighlight') {
@@ -2540,6 +2551,10 @@ class Menubar extends window.L.Control {
 						} else {
 							$(aItem).removeClass(constChecked);
 						}
+					} else if (id.startsWith('viewchanges-')) {
+						itemState = this._map['stateChangeHandler'].getItemValue(id);
+						if (itemState === 'true') $(aItem).addClass(constChecked);
+						else $(aItem).removeClass(constChecked);
 					} else if (uno !== undefined) {
 						itemState = this._map['stateChangeHandler'].getItemValue(uno);
 						if (itemState === 'disabled') {
@@ -2880,8 +2895,8 @@ class Menubar extends window.L.Control {
 			app.dispatcher.dispatch(command);
 		} else if (id === 'columnrowhighlight') {
 			app.dispatcher.dispatch('columnrowhighlight');
-		} else if (id === 'comparechanges') {
-			app.dispatcher.dispatch('comparechanges');
+		} else if (id.startsWith('viewchanges-')) {
+			app.dispatcher.dispatch(id);
 		} else if (id === 'multipageview') {
 			app.dispatcher.dispatch('multipageview');
 		} else {
