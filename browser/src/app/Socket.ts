@@ -631,14 +631,7 @@ class Socket {
 				errorType = 'websocketproxyfailure';
 				errorMsg = window.errorMessages.websocketproxyfailure;
 			}
-			this._map.fire('error', {
-				msg: errorMsg,
-				cmd: 'socket',
-				kind: 'closed',
-				id: 4,
-				errorDetail: errorDetail,
-			});
-			this._postLoadFailure(errorType, errorMsg);
+			this._reportLoadFailure(errorType, errorMsg, errorDetail);
 			return;
 		}
 		if (this.ReconnectCount > 0) return;
@@ -1963,6 +1956,22 @@ class Socket {
 		return unauthorizedMsg;
 	}
 
+	// Tells the user, and the host with Action_Load_Resp, that the document could not load.
+	private _reportLoadFailure(
+		errorType: string,
+		errorMsg: string,
+		errorDetail: string | undefined,
+	): void {
+		this._map.fire('error', {
+			msg: errorMsg,
+			cmd: 'socket',
+			kind: 'closed',
+			id: 4,
+			errorDetail: errorDetail,
+		});
+		this._postLoadFailure(errorType, errorMsg);
+	}
+
 	// The error type and message that report a document that could not load, for the kinds of
 	// the internal error that say why, or null for any other kind.
 	private _buildLoadError(
@@ -2860,7 +2869,13 @@ class Socket {
 			} else {
 				const loadError = this._buildLoadError(command);
 				if (loadError) {
-					this._postLoadFailure(loadError.errorType, loadError.errorMsg);
+					// This branch closes the socket itself, and that close reports nothing, so the
+					// user is told here, as when the socket closes before this message is read.
+					this._reportLoadFailure(
+						loadError.errorType,
+						loadError.errorMsg,
+						command.errorDetail,
+					);
 				}
 			}
 
