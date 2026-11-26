@@ -1512,7 +1512,10 @@ class Dispatcher {
 				// modes. Set it now so the tiles requested and drawn during the
 				// switch already use the right mode, rather than the stale mode
 				// left over until the server status message updates it.
-				app.activeDocument.activeModes = commandState ? [0] : [1, 2];
+				app.activeDocument.activeModes =
+					commandState ?
+						[0]
+					:	[CompareOriginalAndCurrent.left, CompareOriginalAndCurrent.right];
 
 				// Do this only if we are switching to Writer normal layout.
 				// Try to handle this in constructor for compare-changes layout.
@@ -1525,13 +1528,14 @@ class Dispatcher {
 			}
 		};
 
-		// View Changes menu: radio-style actions (Inline / Side by Side / Hidden).
-		// Each action activates its mode and deactivates the others.
+		// View Changes menu: radio-style actions (Inline / Side by Side / Changes and
+		// Original / Hidden). Each action activates its mode and deactivates the others.
 
 		const updateViewChangesState = function (mode: string) {
 			const states: Record<string, boolean> = {
 				'viewchanges-inline': mode === 'inline',
 				'viewchanges-sidebyside': mode === 'sidebyside',
+				'viewchanges-changesandoriginal': mode === 'changesandoriginal',
 				'viewchanges-hidden': mode === 'hidden',
 				viewchanges: mode !== 'hidden',
 			};
@@ -1581,27 +1585,40 @@ class Dispatcher {
 			updateViewChangesState('inline');
 		};
 
+		const switchToSideBySide = function (pair: CompareChangesPair) {
+			Util.ensureValue(app.activeDocument);
+			const layout = app.activeDocument.activeLayout;
+
+			if (layout.type === 'ViewLayoutCompareChanges') {
+				// Already side by side: the core render mode is the side-by-side
+				// one for every pair, so only the layout changes.
+				if ((layout as ViewLayoutCompareChanges).pair === pair) return;
+			} else {
+				// Entering side-by-side: switch the core render mode to show the
+				// changes side by side.
+				app.socket.sendMessage('uno .uno:RedlineRenderMode');
+			}
+
+			app.activeDocument.activeLayout = new ViewLayoutCompareChanges(pair);
+
+			// The side-by-side view renders tiles in the redline modes of its two
+			// sides. Set them before the layout requests tiles so they are not
+			// treated as belonging to an inactive mode and discarded.
+			app.activeDocument.activeModes = [pair.left, pair.right];
+		};
+
 		this.actionsMap['viewchanges-sidebyside'] = function () {
 			if (!app.activeDocument?.activeLayout) return;
 
-			// Already in side-by-side: do nothing. Toggling the core render mode
-			// again here would move it out of the side-by-side mode.
-			if (app.activeDocument.activeLayout.type === 'ViewLayoutCompareChanges')
-				return;
-
-			Util.ensureValue(app.activeDocument);
-			// Entering side-by-side: switch the core render mode to show the
-			// changes side by side.
-			app.socket.sendMessage('uno .uno:RedlineRenderMode');
-
-			app.activeDocument.activeLayout = new ViewLayoutCompareChanges();
-
-			// The side-by-side view renders tiles in the two redline modes. Set
-			// it before the layout requests tiles so they are not treated as
-			// belonging to an inactive mode and discarded.
-			app.activeDocument.activeModes = [1, 2];
-
+			switchToSideBySide(CompareOriginalAndCurrent);
 			updateViewChangesState('sidebyside');
+		};
+
+		this.actionsMap['viewchanges-changesandoriginal'] = function () {
+			if (!app.activeDocument?.activeLayout) return;
+
+			switchToSideBySide(CompareChangesAndOriginal);
+			updateViewChangesState('changesandoriginal');
 		};
 
 		this.actionsMap['viewchanges-hidden'] = function () {

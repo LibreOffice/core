@@ -9,23 +9,57 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-enum TileMode {
-	LeftSide = 1,
-	RightSide = 2,
+/// The redline render modes a Writer tile is painted in. The values are the ones of
+/// SwRedlineRenderMode in the engine.
+enum RedlineRenderMode {
+	/// Every change is shown and marked.
+	Standard = 0,
+	/// The document as it was before the changes.
+	OmitInserts = 1,
+	/// The document as it is after the changes.
+	OmitDeletes = 2,
 }
+
+/// The render modes of the two sides of the side-by-side view. The edited side shows the
+/// document the user works on.
+interface CompareChangesPair {
+	left: RedlineRenderMode;
+	right: RedlineRenderMode;
+	edited: RedlineRenderMode;
+}
+
+/// The original on the left, the current document on the right.
+const CompareOriginalAndCurrent: CompareChangesPair = {
+	left: RedlineRenderMode.OmitInserts,
+	right: RedlineRenderMode.OmitDeletes,
+	edited: RedlineRenderMode.OmitDeletes,
+};
+
+/// The document with every change marked on the left, the original on the right.
+const CompareChangesAndOriginal: CompareChangesPair = {
+	left: RedlineRenderMode.Standard,
+	right: RedlineRenderMode.OmitInserts,
+	edited: RedlineRenderMode.Standard,
+};
 
 class ViewLayoutCompareChanges extends ViewLayoutBase {
 	public readonly type: string = 'ViewLayoutCompareChanges';
 
+	/// The render modes the two sides show.
+	public readonly pair: CompareChangesPair;
+
 	/// Last tile mode seen when converting from canvas to document coordinates.
-	public lastTileMode: TileMode = TileMode.RightSide;
+	public lastTileMode: RedlineRenderMode;
 
 	private halfWidth = 0; // Half width of the view.
 	private viewGap = Math.round(20 / app.dpiScale); // The gap between the 2 views.
 	private yStart = Math.round(20 / app.dpiScale); // The space above the first page.
 
-	constructor() {
+	constructor(pair: CompareChangesPair = CompareOriginalAndCurrent) {
 		super();
+
+		this.pair = pair;
+		this.lastTileMode = pair.edited;
 
 		app.map.on('zoomend', this.onZoomEnd, this);
 
@@ -101,16 +135,10 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 			const item: TileCoordData = this.currentCoordList[i];
 
 			additionalCoords.push(
-				new TileCoordData(
-					item.x,
-					item.y,
-					item.z,
-					item.part,
-					TileMode.RightSide,
-				),
+				new TileCoordData(item.x, item.y, item.z, item.part, this.pair.right),
 			);
 
-			item.mode = TileMode.LeftSide;
+			item.mode = this.pair.left;
 		}
 
 		for (let i = 0; i < additionalCoords.length; i++) {
@@ -169,13 +197,13 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 		return this._baseViewSize;
 	}
 
-	private getDeflectionX(mode: TileMode): number {
+	private getDeflectionX(mode: RedlineRenderMode): number {
 		Util.ensureValue(app.activeDocument);
 
 		const canvasWidth = this.getDocumentAnchorSection().size[0];
 		const viewXCenter = Math.max(0, this._baseViewSize.pX - canvasWidth) * 0.5;
 
-		if (mode === TileMode.LeftSide)
+		if (mode === this.pair.left)
 			return (
 				this.halfWidth -
 				app.activeDocument.fileSize.pX -
@@ -195,8 +223,8 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 	public override documentToViewX(point: cool.SimplePoint): number {
 		Util.ensureValue(app.activeDocument);
 
-		// Default to right side.
-		if (point.mode === -1) point.mode = TileMode.RightSide;
+		// A point without a mode, such as the cursor, belongs to the edited side.
+		if (point.mode === -1) point.mode = this.pair.edited;
 
 		return (
 			point.pX +
@@ -219,8 +247,7 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 	): cool.SimplePoint {
 		const result = point.clone();
 
-		point.mode =
-			point.pX < this.halfWidth ? TileMode.LeftSide : TileMode.RightSide;
+		point.mode = point.pX < this.halfWidth ? this.pair.left : this.pair.right;
 
 		// Remember which tile mode was used last.
 		this.lastTileMode = point.mode;

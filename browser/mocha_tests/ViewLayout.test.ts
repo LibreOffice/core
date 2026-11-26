@@ -1311,8 +1311,10 @@ describe('ViewLayout', function () {
 		// ViewLayoutCompareChanges tests
 		// ================================================================
 
-		// CompareChanges duplicates every base tile with LeftSide and
-		// RightSide modes. Verify that both sets are present with
+		// CompareChanges duplicates every base tile with the render mode of
+		// the left side and the one of the right side. With the default
+		// pair these are the original (OmitInserts) and the current
+		// document (OmitDeletes). Verify that both sets are present with
 		// identical base coordinates, and that the hand-derived tile
 		// grid matches the production output.
 		//
@@ -1339,9 +1341,9 @@ describe('ViewLayout', function () {
 				for (const coords of coordList) {
 					const base =
 						coords.x + ':' + coords.y + ':' + coords.z + ':' + coords.part;
-					if (coords.mode === TileMode.LeftSide) {
+					if (coords.mode === RedlineRenderMode.OmitInserts) {
 						leftKeys.add(base);
-					} else if (coords.mode === TileMode.RightSide) {
+					} else if (coords.mode === RedlineRenderMode.OmitDeletes) {
 						rightKeys.add(base);
 					}
 				}

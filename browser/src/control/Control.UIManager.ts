@@ -178,6 +178,7 @@ class UIManager extends window.L.Control {
 		this.map['stateChangeHandler'].setItemValue('viewchanges-hidden', 'true');
 		this.map['stateChangeHandler'].setItemValue('viewchanges-inline', 'false');
 		this.map['stateChangeHandler'].setItemValue('viewchanges-sidebyside', 'false');
+		this.map['stateChangeHandler'].setItemValue('viewchanges-changesandoriginal', 'false');
 		this.map['stateChangeHandler'].setItemValue('viewchanges', 'false');
 		this.map.on('commandstatechanged', (e: any) => {
 			if (e.commandName === '.uno:ShowTrackedChanges') {
@@ -2830,15 +2831,18 @@ class UIManager extends window.L.Control {
 			app.activeDocument?.activeLayout?.type === 'ViewLayoutCompareChanges'
 		) {
 			// Tooltip for a redline when comparing side by side: create the sections.
+			const pair = (app.activeDocument.activeLayout as ViewLayoutCompareChanges).pair;
 			const sides = [
-				{ name: app.CSections.TooltipAnchorLeft.name, mode: TileMode.LeftSide },
-				{ name: app.CSections.TooltipAnchorRight.name, mode: TileMode.RightSide },
+				{ name: app.CSections.TooltipAnchorLeft.name, mode: pair.left },
+				{ name: app.CSections.TooltipAnchorRight.name, mode: pair.right },
 			];
 			for (const side of sides) {
 				if (!app.sectionContainer.doesSectionExist(side.name)) {
 					app.sectionContainer.addSection(new cool.TooltipAnchorSection(side.name, side.mode));
 				}
 				const section = app.sectionContainer.getSectionWithName(side.name) as cool.TooltipAnchorSection;
+				// The section outlives the layout, and a later layout can show another pair.
+				section.sectionProperties.mode = side.mode;
 				section.drawAnchorRectangles(tooltipInfo.anchorRectangles, tooltipInfo.redlineType);
 			}
 		}

@@ -12,7 +12,7 @@
  * Writer tile layer is used to display a text document
  */
 
-/* global app GraphicSelection cool RenderManager */
+/* global app GraphicSelection cool RenderManager CompareOriginalAndCurrent */
 window.L.WriterTileLayer = window.L.CanvasTileLayer.extend({
 
 	newAnnotation: function (commentData) {
@@ -244,8 +244,14 @@ window.L.WriterTileLayer = window.L.CanvasTileLayer.extend({
 
 		const mode = (statusJSON.mode !== undefined) ? statusJSON.mode : 0;
 
-		if (mode === 2)
-			app.activeDocument.activeModes = [1, 2];
+		// Mode 2 means the changes are compared side by side. Each side shows a redline
+		// render mode of its own, and the layout knows which pair is shown.
+		if (mode === 2) {
+			const layout = app.activeDocument.activeLayout;
+			const pair = layout && layout.type === 'ViewLayoutCompareChanges' ?
+				layout.pair : CompareOriginalAndCurrent;
+			app.activeDocument.activeModes = [pair.left, pair.right];
+		}
 		else
 			app.activeDocument.activeModes = [mode];
 

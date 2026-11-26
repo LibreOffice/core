@@ -508,8 +508,8 @@ export class TilesSection extends CanvasSectionObject {
 		}
 	}
 
-	// The side-by-side compare-changes view renders each page twice (the
-	// original on the left, the current document on the right). Draw the page
+	// The side-by-side compare-changes view renders each page twice, once in
+	// the render mode of each side. Draw the page
 	// background + loading skeleton for both columns so pages whose tiles have
 	// not arrived yet show a placeholder, matching the inline Writer view.
 	private drawPageBackgroundsCompareChanges() {
@@ -522,7 +522,8 @@ export class TilesSection extends CanvasSectionObject {
 		const viewRectangleTwips = app.activeDocument.activeLayout.viewedRectangle.toArray();
 		const docBg = this.containerObject.getDocumentBackgroundColor();
 
-		for (const mode of [TileMode.LeftSide, TileMode.RightSide]) {
+		const pair = (app.activeDocument.activeLayout as ViewLayoutCompareChanges).pair;
+		for (const mode of [pair.left, pair.right]) {
 			for (let i = 0; i < app.file.writer.pageRectangleList.length; i++) {
 				const rect = app.file.writer.pageRectangleList[i];
 

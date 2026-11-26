@@ -12,8 +12,18 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 		cy.cGet('#Review-tab-label').click();
 	}
 
+	// Open the popup of the folded Tracking group unless it is open already. A choice in its View
+	// Changes menu leaves that popup open.
+	function showTrackingButtons() {
+		desktopHelper.getWidgetButton('overflow-button-review-tracking').filter(':visible')
+			.then(function(button) {
+				if (button.attr('aria-expanded') !== 'true')
+					cy.wrap(button).click();
+			});
+	}
+
 	function enterCompareChangesMode() {
-		desktopHelper.openOverflowGroup('overflow-button-review-tracking');
+		showTrackingButtons();
 		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
 		cy.cGet('#compare-tracked-change-entry-1').click();
 		cy.cGet('.compare-changes-labels').should('not.have.css', 'display', 'none');
@@ -271,6 +281,138 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 				// comment right vs sidebar left: expected 1335 to be at most 1174.8583984375
 				expect(commentRight, 'comment right vs sidebar left').to.be.at.most(sidebarLeft);
 			});
+		});
+	});
+
+	it('Changes and Original shows the marked document next to the original.', function() {
+		loadDocument('track_changes.odt');
+
+		// When choosing Changes and Original from the View Changes menu:
+		showTrackingButtons();
+		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+		cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', 'Changes and Original').click();
+		cy.cGet('.compare-changes-labels').should('not.have.css', 'display', 'none');
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+
+		// Then the left side shows every change marked and the right side the original:
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+		cy.cGet('#compare-changes-right-title').should('have.text', 'Initial Version');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeModes, 'render modes of the two sides').to.deep.equal([0, 1]);
+		});
+		cy.getFrameWindow().should(function(win) {
+			var hasMarkedTile = false;
+			var hasOriginalTile = false;
+			win.RenderManager.getTiles().forEach(function(tile) {
+				if (!tile.hasContent() || tile.distanceFromView === Number.MAX_SAFE_INTEGER)
+					return;
+				if (tile.coords.mode === 0)
+					hasMarkedTile = true;
+				if (tile.coords.mode === 1)
+					hasOriginalTile = true;
+			});
+			expect(hasMarkedTile, 'tiles with every change marked').to.be.true;
+			expect(hasOriginalTile, 'tiles of the original').to.be.true;
+		});
+
+		// And the sides stay as they are when the document status arrives again, as the status
+		// reports the same side-by-side mode for every pair:
+		cy.getFrameWindow().then(function(win) {
+			win.app.socket.sendMessage('status');
+			helper.processToIdle(win);
+		});
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeModes, 'render modes after a status').to.deep.equal([0, 1]);
+		});
+
+		// When switching to Side by Side, the original and the current document are shown:
+		showTrackingButtons();
+		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+		cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', 'Side by Side').click();
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Initial Version');
+		cy.cGet('#compare-changes-right-title').should('have.text', 'Current Version');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeModes, 'render modes of the two sides').to.deep.equal([1, 2]);
+		});
+	});
+
+	it('An edit in Side by Side reaches the cached tiles of Changes and Original.', function() {
+		function chooseView(name) {
+			showTrackingButtons();
+			cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+			cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', name).click();
+		}
+
+		function scrollBy(offset) {
+			cy.getFrameWindow().then(function(win) {
+				win.app.sectionContainer.getSectionWithName('scroll').scrollVerticalWithOffset(offset);
+				helper.processToIdle(win);
+			});
+		}
+
+		function tileKey(tile) {
+			return [tile.coords.x, tile.coords.y, tile.coords.z, tile.coords.part, tile.coords.mode].join(',');
+		}
+
+		// Given a document of a few pages, shown as Changes and Original after a scroll down and
+		// back, so the tiles of the lower part of both sides are cached off screen:
+		loadDocument('track_changes.odt');
+		helper.typeIntoDocument('Line{enter}'.repeat(60) + '{ctrl}{home}');
+		chooseView('Changes and Original');
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+		scrollBy(1500);
+		scrollBy(-1500);
+		var cachedWireIds = {};
+		cy.getFrameWindow().should(function(win) {
+			var zoom = win.app.map.getZoom();
+			win.RenderManager.getTiles().forEach(function(tile) {
+				if ((tile.coords.mode === 0 || tile.coords.mode === 1) && tile.coords.z === zoom &&
+					tile.distanceFromView !== 0 && tile.hasContent() && !tile.needsFetch())
+					cachedWireIds[tileKey(tile)] = tile.wireId;
+			});
+			expect(Object.keys(cachedWireIds).length, 'cached tiles off screen').to.be.greaterThan(0);
+		});
+
+		// When switching to Side by Side and starting a new line at the top, which moves every
+		// line below it:
+		chooseView('Side by Side');
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Initial Version');
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		helper.typeIntoDocument('{enter}');
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+
+		// Then, back in Changes and Original further down, the side with the changes is drawn
+		// again wherever the original is: the engine reports one changed area for every render
+		// mode, and the original is in both views, so its tiles follow the edit in any case.
+		chooseView('Changes and Original');
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+		scrollBy(1500);
+		cy.getFrameWindow().should(function(win) {
+			var tiles = {};
+			win.RenderManager.getTiles().forEach(function(tile) {
+				tiles[tileKey(tile)] = tile;
+			});
+			var redrawn = 0;
+			Object.keys(cachedWireIds).forEach(function(key) {
+				var original = tiles[key];
+				if (!original || original.coords.mode !== 1 || original.distanceFromView !== 0)
+					return;
+				if (original.wireId <= cachedWireIds[key])
+					return;
+				var markedKey = key.replace(/,1$/, ',0');
+				var marked = tiles[markedKey];
+				if (!marked || !(markedKey in cachedWireIds))
+					return;
+				expect(marked.wireId, 'tile ' + markedKey + ' drawn again').to.be.greaterThan(cachedWireIds[markedKey]);
+				redrawn++;
+			});
+			expect(redrawn, 'tiles on screen drawn again on the original').to.be.greaterThan(0);
 		});
 	});
 });

@@ -1517,9 +1517,15 @@ class BitmapTileManager extends RenderManagerBase {
 		let needsNewTiles = false;
 		const calc = app.map._docLayer.isCalc();
 
+		// While changes are compared, tiles of every render mode stay cached, also those of the pair
+		// that is not on screen, so an invalidation covers all of them.
 		let modeArray = [mode];
 		if (app.activeDocument.activeLayout.type === 'ViewLayoutCompareChanges')
-			modeArray = [1, 2];
+			modeArray = [
+				RedlineRenderMode.Standard,
+				RedlineRenderMode.OmitInserts,
+				RedlineRenderMode.OmitDeletes,
+			];
 
 		for (const [key, tile] of Array.from(this.tiles.entries())) {
 			const coords: TileCoordData = tile.coords;

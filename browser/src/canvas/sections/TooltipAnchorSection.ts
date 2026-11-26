@@ -62,10 +62,15 @@ namespace cool {
 			);
 
 			// Set the polygon color to roughly match the auto text color.
+			// A side that shows the change marks it red for a deletion and green for an
+			// insertion. A side that leaves the change out outlines its place in gray.
 			const mode = this.sectionProperties.mode;
-			if (redlineType === 'Delete' && mode === TileMode.LeftSide)
+			if (redlineType === 'Delete' && mode !== RedlineRenderMode.OmitDeletes)
 				this.sectionProperties.polygonColor = 'red';
-			else if (redlineType === 'Insert' && mode === TileMode.RightSide)
+			else if (
+				redlineType === 'Insert' &&
+				mode !== RedlineRenderMode.OmitInserts
+			)
 				this.sectionProperties.polygonColor = 'green';
 			else this.sectionProperties.polygonColor = 'gray';
 
@@ -79,7 +84,7 @@ namespace cool {
 			app.sectionContainer.requestReDraw();
 		}
 
-		/// Sets position and size from twip rectangles, then applies the TileMode.
+		/// Sets position and size from twip rectangles, then applies the render mode of the side.
 		private setTwipRectangles(rectangles: Array<number[]>): void {
 			this.setPositionAndSizeFromTwipRectangles(rectangles);
 			this.documentPosition.mode = this.sectionProperties.mode;

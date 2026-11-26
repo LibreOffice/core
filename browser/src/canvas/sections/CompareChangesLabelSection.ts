@@ -10,8 +10,8 @@
  */
 
 /*
- * CompareChangesLabelSection - draws "Original" and "Current" labels above
- * the left and right pages in the compare changes view.
+ * CompareChangesLabelSection - draws a label above the left and the right
+ * pages in the compare changes view, naming what each side shows.
  */
 
 class CompareChangesLabelSection extends HTMLObjectSection {
@@ -99,6 +99,54 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 		}
 	}
 
+	/// Names what a side in the given render mode shows. Right after a compare the title carries
+	/// the file name and the subtitle tells who last edited that version and when.
+	private updateLabel(
+		mode: RedlineRenderMode,
+		title: HTMLDivElement,
+		subtitle: HTMLDivElement,
+		props: CompareDocumentProperties | null,
+	): void {
+		const showsInitialVersion = mode === RedlineRenderMode.OmitInserts;
+
+		if (!props) {
+			let text: string;
+			if (showsInitialVersion) text = _('Initial Version');
+			else if (mode === RedlineRenderMode.OmitDeletes)
+				text = _('Current Version');
+			else {
+				// TRANSLATORS: Label above the side of the compare view that shows the document with
+				// every tracked change marked.
+				text = _('Changes');
+			}
+			CompareChangesLabelSection.setTextContent(title, text);
+			return;
+		}
+
+		const docName =
+			(document.getElementById('document-name-input') as HTMLInputElement)
+				?.value || '';
+		// See if onCompareDocuments() has an old doc name for us.
+		const oldDocName = app.writer.compareDocumentOldFileName || docName;
+		let text: string;
+		if (showsInitialVersion)
+			text = _('%1: Initial Version').replace('%1', oldDocName);
+		else if (mode === RedlineRenderMode.OmitDeletes)
+			text = _('%1: Current Version').replace('%1', docName);
+		else {
+			// TRANSLATORS: Label above the side of the compare view that shows the document with
+			// every tracked change marked. %1 is the file name.
+			text = _('%1: Changes').replace('%1', docName);
+		}
+		CompareChangesLabelSection.setTextContent(title, text);
+		this.updateSubtitle(
+			subtitle,
+			showsInitialVersion ?
+				props.metadata.otherDocument
+			:	props.metadata.thisDocument,
+		);
+	}
+
 	private updateSubtitle(
 		element: HTMLDivElement,
 		info: DocumentMetadata,
@@ -172,7 +220,7 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 			pageX,
 			pageY,
 			part,
-			TileMode.LeftSide,
+			layout.pair.left,
 		);
 		const leftX = layout.documentToViewX(leftOrigin) / app.dpiScale;
 		const topY =
@@ -183,37 +231,23 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 			pageX,
 			pageY,
 			part,
-			TileMode.RightSide,
+			layout.pair.right,
 		);
 		const rightX = layout.documentToViewX(rightOrigin) / app.dpiScale;
 
 		const props = app.writer.compareDocumentProperties;
-		if (props) {
-			const docName =
-				(document.getElementById('document-name-input') as HTMLInputElement)
-					?.value || '';
-			// See if onCompareDocuments() has an old doc name for us.
-			const oldDocName = app.writer.compareDocumentOldFileName || docName;
-			CompareChangesLabelSection.setTextContent(
-				this.leftTitle,
-				_('%1: Initial Version').replace('%1', oldDocName),
-			);
-			CompareChangesLabelSection.setTextContent(
-				this.rightTitle,
-				_('%1: Current Version').replace('%1', docName),
-			);
-			this.updateSubtitle(this.leftSubtitle, props.metadata.otherDocument);
-			this.updateSubtitle(this.rightSubtitle, props.metadata.thisDocument);
-		} else {
-			CompareChangesLabelSection.setTextContent(
-				this.leftTitle,
-				_('Initial Version'),
-			);
-			CompareChangesLabelSection.setTextContent(
-				this.rightTitle,
-				_('Current Version'),
-			);
-		}
+		this.updateLabel(
+			layout.pair.left,
+			this.leftTitle,
+			this.leftSubtitle,
+			props,
+		);
+		this.updateLabel(
+			layout.pair.right,
+			this.rightTitle,
+			this.rightSubtitle,
+			props,
+		);
 
 		// We only have a subtitle right after comparing; so if we don't have a subtitle,
 		// center the title vertically.

@@ -1884,6 +1884,13 @@ menuDefinitions.set('ViewChangesMenu', [
 		checked: false,
 	},
 	{
+		id: 'viewchanges-changesandoriginal',
+		img: 'comparechanges',
+		text: _('Changes and Original'),
+		action: 'viewchanges-changesandoriginal',
+		checked: false,
+	},
+	{
 		id: 'viewchanges-hidden',
 		text: _('Hidden'),
 		action: 'viewchanges-hidden',
