@@ -295,6 +295,9 @@ private:
     /// Answers .uno:ShapeGhost: makes the default object of the named shape, and writes its size
     /// and how it is drawn.
     void writeShapeGhost(tools::JsonWriter& rJsonWriter, std::u16string_view aShape);
+    /// Answers .uno:ShapeGhost for Shape=Text: the entries of the text the text tool makes, with
+    /// the edit of the view of rShell just begun on it, as dragged out and as made by a click.
+    void writeTextGhost(tools::JsonWriter& rJsonWriter, sd::DrawViewShell& rShell);
 
     /// The keys of the attributes new shapes take, see sd::DrawViewShell::GetShapeStyleKey(), one
     /// for each style new shapes took so far; each style is listened to while its key is held.

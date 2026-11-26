@@ -521,11 +521,12 @@ bool FuText::MouseMove(const MouseEvent& rMEvt)
     return bReturn;
 }
 
-void FuText::ImpSetAttributesForNewTextObject(SdrTextObj* pTxtObj)
+void FuText::ImpSetAttributesForNewTextObject(SdrTextObj* pTxtObj, sal_uInt16 nSlotId,
+                                              SfxItemPool& rPool)
 {
     if( nSlotId == SID_ATTR_CHAR )
     {
-        SfxItemSet aSet(mrViewShell.GetPool());
+        SfxItemSet aSet(rPool);
         aSet.Put(makeSdrTextAutoGrowWidthItem(false));
         aSet.Put(makeSdrTextAutoGrowHeightItem(true));
         pTxtObj->SetMergedItemSet(aSet);
@@ -537,7 +538,7 @@ void FuText::ImpSetAttributesForNewTextObject(SdrTextObj* pTxtObj)
     else if( nSlotId == SID_ATTR_CHAR_VERTICAL )
     {
         // draw text object, needs to be initialized when vertical text is used
-        SfxItemSet aSet(mrViewShell.GetPool());
+        SfxItemSet aSet(rPool);
 
         aSet.Put(makeSdrTextAutoGrowWidthItem(true));
         aSet.Put(makeSdrTextAutoGrowHeightItem(false));
@@ -554,10 +555,10 @@ void FuText::ImpSetAttributesForNewTextObject(SdrTextObj* pTxtObj)
     }
 }
 
-void FuText::ImpSetAttributesFitToSize(SdrTextObj* pTxtObj)
+void FuText::ImpSetAttributesFitToSize(SdrTextObj* pTxtObj, SfxItemPool& rPool)
 {
     // FitToSize (fit to frame)
-    SfxItemSet aSet(SfxItemSet::makeFixedSfxItemSet<SDRATTR_TEXT_AUTOGROWHEIGHT, SDRATTR_TEXT_AUTOGROWWIDTH>(mrViewShell.GetPool()));
+    SfxItemSet aSet(SfxItemSet::makeFixedSfxItemSet<SDRATTR_TEXT_AUTOGROWHEIGHT, SDRATTR_TEXT_AUTOGROWWIDTH>(rPool));
     aSet.Put(SdrTextFitToSizeTypeItem(drawing::TextFitToSizeType_PROPORTIONAL));
     aSet.Put(makeSdrTextAutoGrowHeightItem(false));
     aSet.Put(makeSdrTextAutoGrowWidthItem(false));
@@ -565,9 +566,9 @@ void FuText::ImpSetAttributesFitToSize(SdrTextObj* pTxtObj)
     pTxtObj->AdjustTextFrameWidthAndHeight();
 }
 
-void FuText::ImpSetAttributesFitToSizeVertical(SdrTextObj* pTxtObj)
+void FuText::ImpSetAttributesFitToSizeVertical(SdrTextObj* pTxtObj, SfxItemPool& rPool)
 {
-    SfxItemSet aSet(SfxItemSet::makeFixedSfxItemSet<SDRATTR_TEXT_AUTOGROWHEIGHT, SDRATTR_TEXT_AUTOGROWWIDTH>(mrViewShell.GetPool()));
+    SfxItemSet aSet(SfxItemSet::makeFixedSfxItemSet<SDRATTR_TEXT_AUTOGROWHEIGHT, SDRATTR_TEXT_AUTOGROWWIDTH>(rPool));
     aSet.Put(SdrTextFitToSizeTypeItem(drawing::TextFitToSizeType_PROPORTIONAL));
     aSet.Put(makeSdrTextAutoGrowHeightItem(false));
     aSet.Put(makeSdrTextAutoGrowWidthItem(false));
@@ -708,7 +709,7 @@ bool FuText::MouseButtonUp(const MouseEvent& rMEvt)
                 pPara->SetVertical(bVertical);
             }
 
-            ImpSetAttributesForNewTextObject(GetTextObj());
+            ImpSetAttributesForNewTextObject(GetTextObj(), nSlotId, mrViewShell.GetPool());
         }
 
         if (!mpView->EndCreateObj(SdrCreateCmd::ForceEnd))
@@ -719,13 +720,13 @@ bool FuText::MouseButtonUp(const MouseEvent& rMEvt)
         }
         else if (nSlotId == SID_TEXT_FITTOSIZE)
         {
-            ImpSetAttributesFitToSize(GetTextObj());
+            ImpSetAttributesFitToSize(GetTextObj(), mrViewShell.GetPool());
 
             SetInEditMode(rMEvt, false);
         }
         else if ( nSlotId == SID_TEXT_FITTOSIZE_VERTICAL )
         {
-            ImpSetAttributesFitToSizeVertical(GetTextObj());
+            ImpSetAttributesFitToSizeVertical(GetTextObj(), mrViewShell.GetPool());
 
             SetInEditMode(rMEvt, false);
         }
@@ -1290,10 +1291,24 @@ void FuText::DoubleClick(const MouseEvent& )
 */
 rtl::Reference<SdrObject> FuText::CreateDefaultObject(const sal_uInt16 nID, const ::tools::Rectangle& rRectangle)
 {
+    rtl::Reference<SdrObject> pObj(
+        MakeDefaultTextObject(*mpView, mrViewShell.GetPool(), nSlotId, nID, rRectangle));
+
+    // Put text object into edit mode.
+    if (auto pText = DynCastSdrTextObj(pObj.get()))
+        mpView->SdrBeginTextEdit(pText, mpView->GetSdrPageView());
+
+    return pObj;
+}
+
+rtl::Reference<SdrObject> FuText::MakeDefaultTextObject(::sd::View& rView, SfxItemPool& rPool,
+                                                        sal_uInt16 nSlotId, sal_uInt16 nID,
+                                                        const ::tools::Rectangle& rRectangle)
+{
     rtl::Reference<SdrObject> pObj( SdrObjFactory::MakeNewObject(
-        mpView->getSdrModelFromSdrView(),
-        mpView->GetCurrentObjInventor(),
-        mpView->GetCurrentObjIdentifier(),
+        rView.getSdrModelFromSdrView(),
+        rView.GetCurrentObjInventor(),
+        rView.GetCurrentObjIdentifier(),
         nullptr) );
 
     if(pObj)
@@ -1305,20 +1320,16 @@ rtl::Reference<SdrObject> FuText::CreateDefaultObject(const sal_uInt16 nID, cons
             bool bVertical = (SID_ATTR_CHAR_VERTICAL == nID || SID_TEXT_FITTOSIZE_VERTICAL == nID);
             pText->SetVerticalWriting(bVertical);
 
-            ImpSetAttributesForNewTextObject(pText);
+            ImpSetAttributesForNewTextObject(pText, nSlotId, rPool);
 
             if (nSlotId == SID_TEXT_FITTOSIZE)
             {
-                ImpSetAttributesFitToSize(pText);
+                ImpSetAttributesFitToSize(pText, rPool);
             }
             else if ( nSlotId == SID_TEXT_FITTOSIZE_VERTICAL )
             {
-                ImpSetAttributesFitToSizeVertical(pText);
+                ImpSetAttributesFitToSizeVertical(pText, rPool);
             }
-
-            // Put text object into edit mode.
-            SdrPageView* pPV = mpView->GetSdrPageView();
-            mpView->SdrBeginTextEdit(pText, pPV);
         }
         else
         {

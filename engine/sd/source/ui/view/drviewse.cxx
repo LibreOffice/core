@@ -364,6 +364,18 @@ static std::optional<std::array<sal_Int64, 4>> lcl_getRequestedTies(SfxRequest c
     return aTies;
 }
 
+// a text made by a click starts where it was clicked and grows to the right, as the office's text
+// tool makes it
+static void lcl_letTextGrow(SdrObject& rObject)
+{
+    if (SdrTextObj* pText = DynCastSdrTextObj(&rObject))
+    {
+        pText->SetMergedItem(makeSdrTextAutoGrowWidthItem(true));
+        pText->SetMergedItem(SdrTextHorzAdjustItem(SDRTEXTHORZADJUST_LEFT));
+        pText->AdjustTextFrameWidthAndHeight();
+    }
+}
+
 static void ImpAddPrintableCharactersToTextEdit(SfxRequest const & rReq, ::sd::View* pView)
 {
     // evtl. feed characters to activated textedit
@@ -1139,16 +1151,7 @@ void DrawViewShell::FuPermanent(SfxRequest& rReq)
     }
 
     if (bTextGrows)
-    {
-        // the text starts where it was clicked and grows to the right, as the office's text tool
-        // makes it
-        if (SdrTextObj* pText = DynCastSdrTextObj(pObj.get()))
-        {
-            pText->SetMergedItem(makeSdrTextAutoGrowWidthItem(true));
-            pText->SetMergedItem(SdrTextHorzAdjustItem(SDRTEXTHORZADJUST_LEFT));
-            pText->AdjustTextFrameWidthAndHeight();
-        }
-    }
+        lcl_letTextGrow(*pObj);
 
     auto pObjTmp = pObj.get();
     // insert into page
@@ -1253,6 +1256,25 @@ rtl::Reference<SdrObject> DrawViewShell::MakeDefaultShape(sal_uInt16 nSlotId,
 
     mpDrawView->SetCurrentObj(eKind, eInventor);
     return xShape;
+}
+
+rtl::Reference<SdrObject> DrawViewShell::MakeDefaultTextObject(bool bGrows)
+{
+    // the text tool makes it, from the kind of object the view is set to create, which is put
+    // back after; the least height is that of an empty line, and a text that grows takes the
+    // least width too
+    const SdrObjKind eKind(mpDrawView->GetCurrentObjIdentifier());
+    const SdrInventor eInventor(mpDrawView->GetCurrentObjInventor());
+    mpDrawView->SetCurrentObj(SdrObjKind::Text);
+
+    rtl::Reference<SdrObject> xText = FuText::MakeDefaultTextObject(
+        *mpDrawView, GetPool(), SID_ATTR_CHAR, SID_ATTR_CHAR,
+        ::tools::Rectangle(Point(), Size(bGrows ? 1 : GetDefaultObjectSize().Width(), 1)));
+    if (xText && bGrows)
+        lcl_letTextGrow(*xText);
+
+    mpDrawView->SetCurrentObj(eKind, eInventor);
+    return xText;
 }
 
 // when the libraries that make a shape and write how it looks were built, as the times they were

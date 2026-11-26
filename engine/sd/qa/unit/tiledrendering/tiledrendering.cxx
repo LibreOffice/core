@@ -10239,6 +10239,184 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testCreateTextInRectangle)
     CPPUNIT_ASSERT_EQUAL(nObjectCount + 1, pSlide->GetObjCount());
 }
 
+namespace
+{
+/// The first text portion anywhere under the node, an empty one too, or nothing.
+std::optional<tools::JsonPath> firstPortionUnder(const tools::JsonPath& rNode)
+{
+    if (rNode.getString("type").value_or(OString()) == "textSimplePortion")
+        return rNode;
+    for (const auto& rChild : rNode.tree())
+        if (auto oFound = firstPortionUnder(rNode.sub(rChild.second)))
+            return oFound;
+    return std::nullopt;
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextLookIsTheTextMadeAtOnce)
+{
+    // a text box made by a drag or a click can be shown, in its edit, before the engine made it,
+    // from the look of Text: the text made then is served as the look has it, placed at its box
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdPage* pSlide = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard);
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    const size_t nObjectCount = pSlide->GetObjCount();
+
+    tools::JsonWriter aLookWriter;
+    pXImpressDocument->getCommandValues(aLookWriter,
+                                        KitParsedCommand::parse(".uno:ShapeGhost?Shape=Text"));
+    const OString aLookJson = aLookWriter.finishAndGetAsOString();
+    const auto oLook
+        = tools::JsonPath::parse(std::string_view(aLookJson.getStr(), aLookJson.getLength()));
+    CPPUNIT_ASSERT(oLook);
+    // the look makes nothing in the document
+    CPPUNIT_ASSERT_EQUAL(nObjectCount, pSlide->GetObjCount());
+
+    for (const bool bGrows : { false, true })
+    {
+        const auto oTextLook = oLook->at(bGrows ? "/commandValues/grows" : "/commandValues");
+        CPPUNIT_ASSERT(oTextLook);
+        const auto oLookEntry = oTextLook->at("/objects/0");
+        const auto oLookEdit = oTextLook->at("/objects/1");
+        CPPUNIT_ASSERT(oLookEntry);
+        CPPUNIT_ASSERT(oLookEdit);
+        CPPUNIT_ASSERT_EQUAL("texteditoverlay"_ostr,
+                             oLookEdit->getString("kind").value_or(OString()));
+        CPPUNIT_ASSERT(oLookEntry->getBool("textEdit").value_or(false));
+
+        // the box sent is as high as the look, and a text that grows starts at the least width
+        const sal_Int32 nX = 1000;
+        const sal_Int32 nY = 1500;
+        cpo::uno::Sequence<css::beans::PropertyValue> aArgs(comphelper::InitPropertySequence({
+            { u"X"_ustr, cpo::uno::Any(nX) },
+            { u"Y"_ustr, cpo::uno::Any(nY) },
+            { u"Width"_ustr, cpo::uno::Any(sal_Int32(bGrows ? 10 : 4000)) },
+            { u"Height"_ustr,
+              cpo::uno::Any(sal_Int32(oTextLook->getInt("height").value_or(0))) },
+            { u"Grow"_ustr, cpo::uno::Any(bGrows) },
+        }));
+        dispatchCommand(mxComponent, u".uno:Text"_ustr, aArgs);
+        CPPUNIT_ASSERT(pViewShell->GetView()->IsTextEdit());
+
+        const OString aJson = vectorPrimitivesOf(pXImpressDocument, pSlide);
+        const auto oServed
+            = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+        CPPUNIT_ASSERT(oServed);
+        const auto oServedEdit = findEntryOfKind(*oServed, "texteditoverlay");
+        CPPUNIT_ASSERT(oServedEdit);
+        const sal_Int64 nTextId = oServedEdit->getInt("parent").value_or(0);
+        std::optional<tools::JsonPath> oServedEntry;
+        for (size_t nIndex = 0; nIndex < oServed->getSize("/objects").value_or(0); ++nIndex)
+        {
+            auto oEntry = oServed->at(
+                rtl::Concat2View("/objects/" + OString::number(sal_Int32(nIndex))));
+            if (oEntry && oEntry->getInt("id").value_or(0) == nTextId)
+                oServedEntry = oEntry;
+        }
+        CPPUNIT_ASSERT(oServedEntry);
+
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(double(oTextLook->getInt("height").value_or(0)),
+                                     double(oServedEntry->getInt("height").value_or(-1)), 1.0);
+        if (bGrows)
+            CPPUNIT_ASSERT_DOUBLES_EQUAL(double(oTextLook->getInt("width").value_or(0)),
+                                         double(oServedEntry->getInt("width").value_or(-1)), 1.0);
+
+        // the empty text starts where the look has it in its box, in the same font
+        const auto oLookPortion = firstPortionUnder(*oLookEdit);
+        const auto oServedPortion = firstPortionUnder(*oServedEdit);
+        CPPUNIT_ASSERT(oLookPortion);
+        CPPUNIT_ASSERT(oServedPortion);
+        CPPUNIT_ASSERT_EQUAL(OString(), oLookPortion->getString("text").value_or("?"_ostr));
+        for (const char* pKey : { "familyname", "fontcolor", "fontId" })
+            CPPUNIT_ASSERT_EQUAL(oServedPortion->getString(pKey).value_or(OString()),
+                                 oLookPortion->getString(pKey).value_or(OString()));
+        for (const char* pKey : { "fontSize", "lineHeight", "lineAscent" })
+            CPPUNIT_ASSERT_DOUBLES_EQUAL(oServedPortion->getDouble(pKey).value_or(0),
+                                         oLookPortion->getDouble(pKey).value_or(-1), 1.0);
+        // a text that grows has the room of a running edit to grow in
+        if (bGrows)
+            CPPUNIT_ASSERT_DOUBLES_EQUAL(oServedPortion->getDouble("lineWidth").value_or(-1),
+                                         oLookPortion->getDouble("lineWidth").value_or(-1), 1.0);
+        const sal_Int64 nLookX = oTextLook->getInt("x").value_or(0);
+        const sal_Int64 nLookY = oTextLook->getInt("y").value_or(0);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(oServedPortion->getDouble("/matrix/4").value_or(0) - nX,
+                                     oLookPortion->getDouble("/matrix/4").value_or(-1) - nLookX,
+                                     1.0);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(oServedPortion->getDouble("/matrix/5").value_or(0) - nY,
+                                     oLookPortion->getDouble("/matrix/5").value_or(-1) - nLookY,
+                                     1.0);
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testShapeLookCarriesItsEdit)
+{
+    // a shape made by a drag can be edited before the engine made it, from its look: an edit
+    // begun on the shape made then is served as the look has it, placed at the shape's box
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdPage* pSlide = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard);
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+
+    for (const char* pShape : { "BasicShapes.rectangle", "BasicShapes.ellipse" })
+    {
+        tools::JsonWriter aLookWriter;
+        pXImpressDocument->getCommandValues(
+            aLookWriter, KitParsedCommand::parse(".uno:ShapeGhost?Shape=" + std::string(pShape)));
+        const OString aLookJson = aLookWriter.finishAndGetAsOString();
+        const auto oLook
+            = tools::JsonPath::parse(std::string_view(aLookJson.getStr(), aLookJson.getLength()));
+        CPPUNIT_ASSERT(oLook);
+        const auto oLookEdit = oLook->at("/commandValues/objects/1");
+        CPPUNIT_ASSERT(oLookEdit);
+        CPPUNIT_ASSERT_EQUAL("texteditoverlay"_ostr,
+                             oLookEdit->getString("kind").value_or(OString()));
+
+        // the shape is made as large as the look, and its edit begun as typing begins it
+        const sal_Int32 nX = 1000;
+        const sal_Int32 nY = 1500;
+        cpo::uno::Sequence<css::beans::PropertyValue> aArgs(comphelper::InitPropertySequence({
+            { u"X"_ustr, cpo::uno::Any(nX) },
+            { u"Y"_ustr, cpo::uno::Any(nY) },
+            { u"Width"_ustr,
+              cpo::uno::Any(sal_Int32(oLook->getInt("/commandValues/width").value_or(0))) },
+            { u"Height"_ustr,
+              cpo::uno::Any(sal_Int32(oLook->getInt("/commandValues/height").value_or(0))) },
+        }));
+        dispatchCommand(mxComponent, ".uno:" + OUString::createFromAscii(pShape), aArgs);
+        SdrObject* pMade = pSlide->GetObj(pSlide->GetObjCount() - 1);
+        CPPUNIT_ASSERT(pViewShell->GetView()->SdrBeginTextEdit(pMade));
+
+        const OString aJson = vectorPrimitivesOf(pXImpressDocument, pSlide);
+        const auto oServed
+            = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+        CPPUNIT_ASSERT(oServed);
+        const auto oServedEdit = findEntryOfKind(*oServed, "texteditoverlay");
+        CPPUNIT_ASSERT(oServedEdit);
+        pViewShell->GetView()->SdrEndTextEdit();
+
+        // the empty text starts where the look has it in the box, in the same font
+        const auto oLookPortion = firstPortionUnder(*oLookEdit);
+        const auto oServedPortion = firstPortionUnder(*oServedEdit);
+        CPPUNIT_ASSERT(oLookPortion);
+        CPPUNIT_ASSERT(oServedPortion);
+        for (const char* pKey : { "familyname", "fontcolor", "fontId", "align" })
+            CPPUNIT_ASSERT_EQUAL(oServedPortion->getString(pKey).value_or(OString()),
+                                 oLookPortion->getString(pKey).value_or(OString()));
+        for (const char* pKey : { "fontSize", "lineHeight", "lineWidth" })
+            CPPUNIT_ASSERT_DOUBLES_EQUAL(oServedPortion->getDouble(pKey).value_or(0),
+                                         oLookPortion->getDouble(pKey).value_or(-1), 1.0);
+        const sal_Int64 nLookX = oLook->getInt("/commandValues/x").value_or(0);
+        const sal_Int64 nLookY = oLook->getInt("/commandValues/y").value_or(0);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(oServedPortion->getDouble("/matrix/4").value_or(0) - nX,
+                                     oLookPortion->getDouble("/matrix/4").value_or(-1) - nLookX,
+                                     1.0);
+        // the box travels in whole twips and the shape is made in 1/100 mm, so its middle, where
+        // the text stands, can move by a part of a twip
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(oServedPortion->getDouble("/matrix/5").value_or(0) - nY,
+                                     oLookPortion->getDouble("/matrix/5").value_or(-1) - nLookY,
+                                     2.0);
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testClickOnSlideAfterTextSlotInTextEdit)
 {
     // A text slot that arrives while the text tool is on comes from Ctrl+Enter to the next text,

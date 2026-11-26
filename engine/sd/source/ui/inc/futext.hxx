@@ -58,6 +58,11 @@ public:
     SdrTextObj* GetTextObj() { return mxTextObj.get().get(); }
 
     virtual rtl::Reference<SdrObject> CreateDefaultObject(const sal_uInt16 nID, const ::tools::Rectangle& rRectangle) override;
+    /// Makes the text object CreateDefaultObject makes for the text function of nSlotId in rView,
+    /// with no edit running on it.
+    static rtl::Reference<SdrObject> MakeDefaultTextObject(::sd::View& rView, SfxItemPool& rPool,
+                                                           sal_uInt16 nSlotId, sal_uInt16 nID,
+                                                           const ::tools::Rectangle& rRectangle);
 
     /** is called when the current function should be aborted. <p>
         This is used when a function gets a KEY_ESCAPE but can also
@@ -89,9 +94,10 @@ private:
 
     SfxRequest&         rRequest;
 
-    void ImpSetAttributesForNewTextObject(SdrTextObj* pTxtObj);
-    void ImpSetAttributesFitToSize(SdrTextObj* pTxtObj);
-    void ImpSetAttributesFitToSizeVertical(SdrTextObj* pTxtObj);
+    static void ImpSetAttributesForNewTextObject(SdrTextObj* pTxtObj, sal_uInt16 nSlotId,
+                                                 SfxItemPool& rPool);
+    static void ImpSetAttributesFitToSize(SdrTextObj* pTxtObj, SfxItemPool& rPool);
+    static void ImpSetAttributesFitToSizeVertical(SdrTextObj* pTxtObj, SfxItemPool& rPool);
 };
 
 } // end of namespace sd

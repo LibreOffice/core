@@ -222,6 +222,10 @@ public:
     /// Makes the default dimension line or connector of that slot in the default size, as the
     /// tool for it makes it; nothing for another slot. It is not inserted anywhere.
     rtl::Reference<SdrObject> MakeDefaultLineObject(sal_uInt16 nSlotId);
+    /// Makes the text object the text tool makes at once, as small as it can be: one that grows
+    /// in width too as a click makes it with bGrows, one of the default width otherwise. It is
+    /// not inserted anywhere, and no edit runs on it.
+    rtl::Reference<SdrObject> MakeDefaultTextObject(bool bGrows);
     /// The style a new shape on the page of this view takes: the style of the background objects
     /// on a slide master of a presentation, the default style of the model elsewhere.
     SfxStyleSheet* GetNewShapeStyle();

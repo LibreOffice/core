@@ -542,15 +542,12 @@ namespace
 class TextEditFrameOverlayObject;
 class TextEditHighContrastOverlaySelection;
 
-/// The text of a running text edit, laid out and placed where the edit shows it.
+/// The text of an outliner laid out in an edit showing it in rOutArea, scrolled to rVisArea.
 drawinglayer::primitive2d::Primitive2DContainer
-createTextEditTextPrimitives(const OutlinerView& rOutlinerView)
+createTextEditTextPrimitives(SdrOutliner& rOutliner, const tools::Rectangle& rOutArea,
+                             const tools::Rectangle& rVisArea)
 {
     drawinglayer::primitive2d::Primitive2DContainer aTextPrimitives;
-    SdrOutliner* pSdrOutliner = dynamic_cast<SdrOutliner*>(&rOutlinerView.GetOutliner());
-
-    if (!pSdrOutliner)
-        return aTextPrimitives;
 
     basegfx::B2DHomMatrix aNewTransformA;
     basegfx::B2DHomMatrix aNewTransformB;
@@ -559,14 +556,12 @@ createTextEditTextPrimitives(const OutlinerView& rOutlinerView)
     // active Outliner is always in unified oriented coordinate system (currently)
     // so just translate to TopLeft of visible Range. Keep in mind that top-left
     // depends on vertical text and top-to-bottom text attributes
-    const tools::Rectangle aOutArea(rOutlinerView.GetOutputArea());
-    const tools::Rectangle aVisArea(rOutlinerView.GetVisArea());
-    const bool bVerticalWriting(pSdrOutliner->IsVertical());
-    const bool bTopToBottom(pSdrOutliner->IsTopToBottom());
-    const double fStartInX(bVerticalWriting && bTopToBottom ? aOutArea.Right() - aVisArea.Left()
-                                                            : aOutArea.Left() - aVisArea.Left());
-    const double fStartInY(bVerticalWriting && !bTopToBottom ? aOutArea.Bottom() - aVisArea.Top()
-                                                             : aOutArea.Top() - aVisArea.Top());
+    const bool bVerticalWriting(rOutliner.IsVertical());
+    const bool bTopToBottom(rOutliner.IsTopToBottom());
+    const double fStartInX(bVerticalWriting && bTopToBottom ? rOutArea.Right() - rVisArea.Left()
+                                                            : rOutArea.Left() - rVisArea.Left());
+    const double fStartInY(bVerticalWriting && !bTopToBottom ? rOutArea.Bottom() - rVisArea.Top()
+                                                             : rOutArea.Top() - rVisArea.Top());
 
     aNewTransformB.translate(fStartInX, fStartInY);
 
@@ -574,12 +569,36 @@ createTextEditTextPrimitives(const OutlinerView& rOutlinerView)
     // of this mechanism, it *may* be possible to buffer layouted
     // primitives per ParaPortion with/in/dependent on the EditEngine
     // content if needed. For now, get and compare
-    TextHierarchyBreakupBlockText aBreakup(*pSdrOutliner, aNewTransformA, aNewTransformB,
+    TextHierarchyBreakupBlockText aBreakup(rOutliner, aNewTransformA, aNewTransformB,
                                            aClipRange);
-    pSdrOutliner->StripPortions(aBreakup);
+    rOutliner.StripPortions(aBreakup);
     aTextPrimitives.append(aBreakup.getTextPortionPrimitives());
 
     return aTextPrimitives;
+}
+
+/// The text of a running text edit, laid out and placed where the edit shows it.
+drawinglayer::primitive2d::Primitive2DContainer
+createTextEditTextPrimitives(const OutlinerView& rOutlinerView)
+{
+    SdrOutliner* pSdrOutliner = dynamic_cast<SdrOutliner*>(&rOutlinerView.GetOutliner());
+    if (!pSdrOutliner)
+        return drawinglayer::primitive2d::Primitive2DContainer();
+    return createTextEditTextPrimitives(*pSdrOutliner, rOutlinerView.GetOutputArea(),
+                                        rOutlinerView.GetVisArea());
+}
+
+/// The text being edited wrapped in the same block the text of rObject gets, which carries the
+/// fill right under the text, for the vector rendering
+drawinglayer::primitive2d::Primitive2DContainer
+inTextBlock(drawinglayer::primitive2d::Primitive2DContainer&& rText, const SdrTextObj* pObject)
+{
+    if (!comphelper::COKit::isVectorRendering() || rText.empty())
+        return std::move(rText);
+    return drawinglayer::primitive2d::Primitive2DContainer{
+        drawinglayer::primitive2d::createTextHierarchyBlockPrimitive2D(
+            std::move(rText), pObject ? pObject->getActiveText() : nullptr)
+    };
 }
 
 /** What a running text edit has selected, as ranges in logic coordinates.
@@ -980,18 +999,51 @@ drawinglayer::primitive2d::Primitive2DContainer SdrObjEditView::getTextEditPrimi
     if (!IsTextEdit() || !pOutlinerView)
         return drawinglayer::primitive2d::Primitive2DContainer();
 
-    drawinglayer::primitive2d::Primitive2DContainer aText(
-        createTextEditTextPrimitives(*pOutlinerView));
-    if (!comphelper::COKit::isVectorRendering() || aText.empty())
-        return aText;
+    return inTextBlock(createTextEditTextPrimitives(*pOutlinerView), GetTextEditObject());
+}
 
-    // The text being edited is wrapped in the same block its object's text gets, which carries
-    // the fill right under the text.
-    const SdrTextObj* pTextObj = GetTextEditObject();
-    return drawinglayer::primitive2d::Primitive2DContainer{
-        drawinglayer::primitive2d::createTextHierarchyBlockPrimitive2D(
-            std::move(aText), pTextObj ? pTextObj->getActiveText() : nullptr)
-    };
+drawinglayer::primitive2d::Primitive2DContainer
+SdrObjEditView::getEmptyTextEditPrimitives(SdrTextObj& rObject)
+{
+    // the outliner is set up as SdrBeginTextEdit sets up its own, on the object's text and
+    // attributes, and the edit area is the text rectangle it gives
+    std::unique_ptr<SdrOutliner> pOutliner
+        = SdrMakeOutliner(OutlinerMode::TextObject, rObject.getSdrModelFromSdrObject());
+    pOutliner->ForceAutoColor(officecfg::Office::Common::Accessibility::IsAutomaticFontColor::get());
+    pOutliner->SetTextObjNoInit(&rObject);
+    if (!rObject.BegTextEdit(*pOutliner))
+        return drawinglayer::primitive2d::Primitive2DContainer();
+    pOutliner->SetFixedCellHeight(
+        rObject.GetMergedItem(SDRATTR_TEXT_USEFIXEDCELLHEIGHT).GetValue());
+
+    tools::Rectangle aTextRect;
+    tools::Rectangle aAnchorRect;
+    rObject.TakeTextRect(*pOutliner, aTextRect, true, &aAnchorRect);
+    // the object grows to its text in the edit, as it does while an edit runs on it, and the text
+    // is placed in the box it grew to
+    if (rObject.AdjustTextFrameWidthAndHeight())
+        rObject.TakeTextRect(*pOutliner, aTextRect, true, &aAnchorRect);
+    if (!rObject.IsContourTextFrame() && rObject.IsFitToSize())
+        aTextRect = aAnchorRect;
+
+    // the edit lays the text out on the paper the object allows, as a running edit does, so a
+    // text that grows in width has the room to grow
+    if (!rObject.IsContourTextFrame())
+    {
+        Size aPaperMin;
+        Size aPaperMax;
+        rObject.TakeTextEditArea(&aPaperMin, &aPaperMax, nullptr, nullptr);
+        pOutliner->SetMinAutoPaperSize(aPaperMin);
+        pOutliner->SetMaxAutoPaperSize(aPaperMax);
+        pOutliner->SetPaperSize(Size(0, 0));
+        pOutliner->SetControlWord(pOutliner->GetControlWord() | EEControlBits::AUTOPAGESIZE);
+    }
+
+    // a new edit is not scrolled
+    drawinglayer::primitive2d::Primitive2DContainer aText(createTextEditTextPrimitives(
+        *pOutliner, aTextRect, tools::Rectangle(Point(), aTextRect.GetSize())));
+    rObject.EndTextEdit(*pOutliner);
+    return inTextBlock(std::move(aText), &rObject);
 }
 
 OutputDevice& SdrObjEditView::EditViewOutputDevice() const { return *mpTextEditWin->GetOutDev(); }

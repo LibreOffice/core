@@ -1986,12 +1986,15 @@ void writeEntryGeometry(tools::JsonWriter& rWriter, const ObjectContent& rConten
     }
 }
 
-ObjectContent textEditContentOf(const SdrObjEditView& rView,
+namespace
+{
+/// the content of the entry carrying the text rPrimitives of an edit running on pEdited
+ObjectContent editContentOf(drawinglayer::primitive2d::Primitive2DContainer&& rPrimitives,
+                                const SdrObject* pEdited,
                                 const drawinglayer::geometry::ViewInformation2D& rViewInformation)
 {
     ObjectContent aContent;
-    aContent.maPrimitives = rView.getTextEditPrimitives();
-    const SdrObject* pEdited = rView.GetTextEditObject();
+    aContent.maPrimitives = std::move(rPrimitives);
     // an edit on the page of a chart active in place is drawn where the chart's window is, on the
     // layer of the chart
     const Embedding* pEmbedding(pEdited ? embeddingOf(*pEdited) : nullptr);
@@ -2008,6 +2011,21 @@ ObjectContent textEditContentOf(const SdrObjEditView& rView,
     if (const SdrObject* pOnLayer = xChart.is() ? xChart.get() : pEdited)
         aContent.moLayer = sal_Int32(pOnLayer->GetLayer().get());
     return aContent;
+}
+}
+
+ObjectContent textEditContentOf(const SdrObjEditView& rView,
+                                const drawinglayer::geometry::ViewInformation2D& rViewInformation)
+{
+    return editContentOf(rView.getTextEditPrimitives(), rView.GetTextEditObject(),
+                             rViewInformation);
+}
+
+ObjectContent emptyTextEditContentOf(SdrTextObj& rObject,
+                                     const drawinglayer::geometry::ViewInformation2D& rViewInformation)
+{
+    return editContentOf(SdrObjEditView::getEmptyTextEditPrimitives(rObject), &rObject,
+                             rViewInformation);
 }
 
 void writeTextEditEntry(tools::JsonWriter& rWriter, sal_Int32 nViewId,

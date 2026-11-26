@@ -34,6 +34,7 @@
 class SdrObjEditView;
 class SdrObject;
 class SdrObjList;
+class SdrTextObj;
 class SfxViewShell;
 
 namespace basegfx
@@ -745,6 +746,14 @@ SVXCORE_DLLPUBLIC void writeEntryGeometry(tools::JsonWriter& rWriter, const Obje
 SVXCORE_DLLPUBLIC ObjectContent
 textEditContentOf(const SdrObjEditView& rView,
                   const drawinglayer::geometry::ViewInformation2D& rViewInformation);
+
+/** The content of the entry an edit just begun on rObject would have, with the text the object
+    holds. No view edits the object, so it may be one on no page yet. The object grows to the text
+    of the edit, as it does while an edit runs on it.
+ */
+SVXCORE_DLLPUBLIC ObjectContent
+emptyTextEditContentOf(SdrTextObj& rObject,
+                       const drawinglayer::geometry::ViewInformation2D& rViewInformation);
 
 /// Writes the entry carrying the text of the edit that the view with the id nViewId runs into the
 /// open entry: the kind "texteditoverlay", the view id, the object the edit runs on as the

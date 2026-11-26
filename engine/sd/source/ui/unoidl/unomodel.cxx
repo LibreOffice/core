@@ -3352,6 +3352,43 @@ public:
         writeObjectEntry(rWriter, rObject, 0, contentOf(rObject));
     }
 
+    /// Writes the entries a text object that is on no page yet would have on that page, with an
+    /// edit of the view nViewId just begun on it, into the open array: its own, which shows none
+    /// of its text, and the one carrying the edit.
+    void writeTextEditOnNoPage(tools::JsonWriter& rWriter, SdPage* pPage, SdrTextObj& rObject,
+                               sal_Int32 nViewId)
+    {
+        setupProcessor(rWriter, pPage);
+        // the edit comes first, since the object grows to it
+        const svx::vector::ObjectContent aEdit(
+            svx::vector::emptyTextEditContentOf(rObject, maViewInformation));
+        SdXImpressDocument::VectorObjectContent aContent(contentOf(rObject));
+        aContent.mbTextEdit = true;
+        writeObjectEntry(rWriter, rObject, 0, aContent);
+        writeEditEntry(rWriter, nViewId, aEdit);
+    }
+
+    /// Writes the entries a shape that is on no page yet would have on that page into the open
+    /// array: its own, and after it the one an edit of the view nViewId would have just begun on
+    /// it, with the text it holds.
+    void writeShapeOnNoPage(tools::JsonWriter& rWriter, SdPage* pPage, SdrTextObj& rObject,
+                            sal_Int32 nViewId)
+    {
+        setupProcessor(rWriter, pPage);
+        writeObjectEntry(rWriter, rObject, 0, contentOf(rObject));
+        writeEditEntry(rWriter, nViewId,
+                       svx::vector::emptyTextEditContentOf(rObject, maViewInformation));
+    }
+
+    /// Writes the entry of the edit of the view nViewId with that content into the open array.
+    void writeEditEntry(tools::JsonWriter& rWriter, sal_Int32 nViewId,
+                        const svx::vector::ObjectContent& rEdit)
+    {
+        auto pEntryNode = rWriter.startStruct();
+        rWriter.put("id", textEditEntryId(nViewId));
+        svx::vector::writeTextEditEntry(rWriter, nViewId, rEdit, *moProcessor);
+    }
+
     /// Writes a self-contained thumbnail of the page. The versions and records of the part stay
     /// as they are. Each graphic is scaled down to its drawn size, and each font cut down to the
     /// characters drawn.
@@ -4360,6 +4397,12 @@ void SdXImpressDocument::writeReservedObjectIds(::tools::JsonWriter& rJsonWriter
     how it is drawn, for the client to show it while the shape is dragged out. The key of the
     attributes the shape took goes along, which tells whether a kept look still holds. A shape of
     no known group gets an answer without an object.
+
+    A shape of a group comes with the entry of this view's edit begun on it as well, with no text.
+    For Shape=Text the object is the text the text tool makes, with this view's edit just begun on
+    it, so the client can show it before the engine made it, and type into it: its entries come as
+    a text dragged out gets them, the least height of one empty line and the default width, and
+    under "grows" as a click makes one, which grows in width too.
 */
 void SdXImpressDocument::writeShapeGhost(::tools::JsonWriter& rJsonWriter,
                                          std::u16string_view aShape)
@@ -4382,6 +4425,12 @@ void SdXImpressDocument::writeShapeGhost(::tools::JsonWriter& rJsonWriter,
         = mpDocShell ? dynamic_cast<sd::DrawViewShell*>(mpDocShell->GetViewShell()) : nullptr;
     if (!pShell)
         return;
+
+    if (aShape == u"Text")
+    {
+        writeTextGhost(rJsonWriter, *pShell);
+        return;
+    }
 
     const auto pGroup
         = nDot == std::u16string_view::npos
@@ -4422,10 +4471,63 @@ void SdXImpressDocument::writeShapeGhost(::tools::JsonWriter& rJsonWriter,
                                            o3tl::Length::twip));
     rJsonWriter.put("height", o3tl::convert(aRectangle.GetHeight(), o3tl::Length::mm100,
                                             o3tl::Length::twip));
-    // the entry the object will have once inserted, which the client can take as created
+    // the entry the object will have once inserted, which the client can take as created; a
+    // shape holds text, so the entry of this view's edit begun on it comes after it, for the
+    // client to edit the shape it took as created at once
     auto aObjects = rJsonWriter.startArray("objects");
     VectorContentWriter aWriter(mpDoc, this, OString());
-    aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *pObject);
+    SdrTextObj* pText = bShape ? DynCastSdrTextObj(pObject) : nullptr;
+    if (!pText)
+    {
+        aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *pObject);
+        return;
+    }
+    // the edit is laid out as a render for the client lays out a running one
+    comphelper::COKit::setVectorRendering(true);
+    comphelper::ScopeGuard aVectorRenderingGuard(
+        [] { comphelper::COKit::setVectorRendering(false); });
+    aWriter.writeShapeOnNoPage(rJsonWriter, pPage, *pText,
+                               sal_Int32(pShell->GetViewShellBase().GetViewShellId().get()));
+}
+
+void SdXImpressDocument::writeTextGhost(::tools::JsonWriter& rJsonWriter,
+                                        sd::DrawViewShell& rShell)
+{
+    SdPage* pPage = rShell.GetActualPage();
+    if (!pPage)
+        return;
+
+    rJsonWriter.put("styleKey", shapeStyleKeyOf(rShell));
+    const sal_Int32 nViewId(rShell.GetViewShellBase().GetViewShellId().get());
+    // the edit is laid out as a render for the client lays out a running one
+    comphelper::COKit::setVectorRendering(true);
+    comphelper::ScopeGuard aVectorRenderingGuard(
+        [] { comphelper::COKit::setVectorRendering(false); });
+    const auto aWriteText = [&](bool bGrows) {
+        const rtl::Reference<SdrObject> xText(rShell.MakeDefaultTextObject(bGrows));
+        SdrTextObj* pText = DynCastSdrTextObj(xText.get());
+        if (!pText)
+            return;
+        {
+            auto aObjects = rJsonWriter.startArray("objects");
+            VectorContentWriter aWriter(mpDoc, this, OString());
+            aWriter.writeTextEditOnNoPage(rJsonWriter, pPage, *pText, nViewId);
+        }
+        // the box the object grew to in the edit
+        const ::tools::Rectangle aRectangle(pText->GetLogicRect());
+        rJsonWriter.put("x",
+                        o3tl::convert(aRectangle.Left(), o3tl::Length::mm100, o3tl::Length::twip));
+        rJsonWriter.put("y",
+                        o3tl::convert(aRectangle.Top(), o3tl::Length::mm100, o3tl::Length::twip));
+        rJsonWriter.put("width", o3tl::convert(aRectangle.GetWidth(), o3tl::Length::mm100,
+                                               o3tl::Length::twip));
+        rJsonWriter.put("height", o3tl::convert(aRectangle.GetHeight(), o3tl::Length::mm100,
+                                                o3tl::Length::twip));
+    };
+
+    aWriteText(false);
+    auto aGrows = rJsonWriter.startNode("grows");
+    aWriteText(true);
 }
 
 /*

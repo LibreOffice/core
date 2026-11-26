@@ -293,6 +293,15 @@ public:
      */
     drawinglayer::primitive2d::Primitive2DContainer getTextEditPrimitives() const;
 
+    /** The text of an edit just begun on rObject, as getTextEditPrimitives gives it, with the
+        text the object holds.
+
+        No view edits the object, so it may be one on no page yet. The object grows to the text of
+        the edit, as it does while an edit runs on it.
+     */
+    static drawinglayer::primitive2d::Primitive2DContainer
+    getEmptyTextEditPrimitives(SdrTextObj& rObject);
+
     /** Put the caret of the running text edit at a character offset of a paragraph, and select
         the text from the anchor to it.
 
