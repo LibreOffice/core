@@ -1,4 +1,4 @@
-/* global describe expect it cy before require */
+/* global describe expect it cy before afterEach require */
 
 const helper = require('../../common/helper');
 const a11yHelper = require('../../common/a11y_helper');
@@ -22,6 +22,11 @@ describe(['tagdesktop'], 'Writer spelling errors reach the reader', { testIsolat
 		cy.then(function () {
 			return a11yHelper.processToIdleWithA11yContext(win);
 		});
+	});
+
+	afterEach(function () {
+		if (win)
+			delete win.app.map._textInput.onAccessibilityCaretChanged;
 	});
 
 	// Chrome keeps aria-invalid on a span out of the CDP tree; IA2 and AT-SPI get it as a text attribute
@@ -98,5 +103,28 @@ describe(['tagdesktop'], 'Writer spelling errors reach the reader', { testIsolat
 		waitForErrorRanges('#clipboard-area', function (ranges) {
 			return ranges.length === 0;
 		});
+	});
+
+	it('a word corrected before the caret reports arrive is corrected in core', function () {
+		helper.typeIntoDocument('{ctrl}{home}{downarrow}{downarrow}{downarrow}');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.cGet('#readable-content').should('contain.text', 'Secondd item');
+		cy.then(function () {
+			const textInput = win.app.map._textInput;
+			const caretChanged = textInput.onAccessibilityCaretChanged;
+			// the caret reports arrive late
+			textInput.onAccessibilityCaretChanged = function (...args) {
+				setTimeout(caretChanged.bind(this, ...args), 1000);
+			};
+		});
+
+		helper.typeIntoDocument('{rightarrow}{rightarrow}{rightarrow}{rightarrow}{rightarrow}{rightarrow}{del}');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+
+		cy.cGet('#readable-content').should('contain.text', 'Second item');
 	});
 });

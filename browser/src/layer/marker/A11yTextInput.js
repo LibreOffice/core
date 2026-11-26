@@ -1874,6 +1874,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (!this._isComposing && !this._isLeftRightArrow && this._remotePosition !== undefined) {
 			this._updateFocusedParagraph();
 		}
+		this._caretBeforeInput = window.getSelection().isCollapsed ? this._getSelectionEnd() : undefined;
 
 		// Firefox is not able to delete the <img> post space. Since no 'input' event is generated,
 		// we need to handle a <delete> at the end of the paragraph, here.
@@ -1923,6 +1924,8 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 	// Fired when text has been inputted, *during* and after composing/spellchecking
 	_onInput: function(ev) {
+		const caretBeforeInput = this._caretBeforeInput;
+		this._caretBeforeInput = undefined;
 		if (this._map.uiManager.isUIBlocked())
 			return;
 		this._statusLog('_onInput [');
@@ -1980,6 +1983,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		// We also assume that lastCursorPosition is synchronized with the cursor position in core
 		var cursorPosition = this._getSelectionEnd();
 		var lastCursorPosition = this._getLastCursorPosition();
+		// caret keys that no report includes yet moved the caret in core as they did here
+		if (this._inputsAhead.length && caretBeforeInput !== undefined
+			&& !this._inputsAhead.some((input) => isNaN(input.step)))
+			lastCursorPosition = caretBeforeInput;
 		var value = this.getValue();
 
 		// In the android keyboard when you try to erase the pre-space
