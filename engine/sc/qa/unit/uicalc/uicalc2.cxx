@@ -3018,6 +3018,45 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testPasteRepeatedBlockKeepsFontHeight)
     CPPUNIT_ASSERT_GREATER(nMidFontHeight, pDoc->GetRowHeight(151, 0));
 }
 
+CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testPasteIntoWholeColumnPastesOnce)
+{
+    // A block pasted into a selection of whole columns lands once at the top, into the rows that
+    // a filter shows. A range of rows taller than the block still takes it repeated.
+    createScDoc();
+    ScDocument* pDoc = getScDoc();
+
+    pDoc->SetString(ScAddress(0, 0, 0), u"one"_ustr);
+    pDoc->SetString(ScAddress(0, 1, 0), u"two"_ustr);
+    pDoc->SetString(ScAddress(0, 2, 0), u"three"_ustr);
+    goToCell(u"A1:A3"_ustr);
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+
+    goToCell(u"B:B"_ustr);
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(u"one"_ustr, pDoc->GetString(ScAddress(1, 0, 0)));
+    CPPUNIT_ASSERT_EQUAL(u"three"_ustr, pDoc->GetString(ScAddress(1, 2, 0)));
+    CPPUNIT_ASSERT(!pDoc->HasData(1, 3, 0));
+    CPPUNIT_ASSERT(!pDoc->HasData(1, pDoc->MaxRow(), 0));
+
+    // Row 2 is filtered, so the block goes to rows 1, 3 and 4.
+    pDoc->SetRowFiltered(1, 1, 0, true);
+    pDoc->SetRowHidden(1, 1, 0, true);
+    goToCell(u"C:C"_ustr);
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(u"one"_ustr, pDoc->GetString(ScAddress(2, 0, 0)));
+    CPPUNIT_ASSERT(!pDoc->HasData(2, 1, 0));
+    CPPUNIT_ASSERT_EQUAL(u"two"_ustr, pDoc->GetString(ScAddress(2, 2, 0)));
+    CPPUNIT_ASSERT_EQUAL(u"three"_ustr, pDoc->GetString(ScAddress(2, 3, 0)));
+    CPPUNIT_ASSERT(!pDoc->HasData(2, 4, 0));
+    pDoc->SetRowFiltered(1, 1, 0, false);
+    pDoc->SetRowHidden(1, 1, 0, false);
+
+    goToCell(u"D1:D9"_ustr);
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(u"one"_ustr, pDoc->GetString(ScAddress(3, 3, 0)));
+    CPPUNIT_ASSERT_EQUAL(u"three"_ustr, pDoc->GetString(ScAddress(3, 8, 0)));
+}
+
 namespace
 {
 /// The page style of the first sheet.

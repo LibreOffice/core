@@ -92,6 +92,24 @@ void collectUIInformation(std::map<OUString, OUString>&& aParameters, const OUSt
     UITestLogger::getInstance().logEvent(aDescription);
 }
 
+/// The row that holds the nRows-th row from nStartRow down that a filter shows, or -1 when there
+/// are fewer such rows down to the end of the sheet.
+SCROW lcl_getEndOfUnfilteredRows(const ScDocument& rDoc, SCTAB nTab, SCROW nStartRow, SCROW nRows)
+{
+    for (SCROW nRow = nStartRow; nRow <= rDoc.MaxRow();)
+    {
+        SCROW nLastRow = rDoc.MaxRow();
+        if (!rDoc.RowFiltered(nRow, nTab, nullptr, &nLastRow))
+        {
+            if (nLastRow - nRow + 1 >= nRows)
+                return nRow + nRows - 1;
+            nRows -= nLastRow - nRow + 1;
+        }
+        nRow = nLastRow + 1;
+    }
+    return -1;
+}
+
 /// Result of scanning a selection for matrix formula overlap.
 struct MatrixOverlapInfo
 {
@@ -1338,6 +1356,25 @@ bool ScViewFunc::PasteFromClip( InsertDeleteFlags nFlags, ScDocument* pClipDoc,
             {
                 aRange.aEnd.SetCol(aRange.aStart.Col() + nDestSizeX);
                 aFilteredMark.SetMarkArea(aRange);
+            }
+
+            // A selection of whole columns takes the rows of the clipboard once at the top of
+            // the sheet, into the rows that a filter shows. A shorter range of rows takes the
+            // clipboard repeated.
+            if (aRange.aStart.Row() == 0 && aRange.aEnd.Row() == rDoc.MaxRow()
+                && nDestSizeY < rDoc.MaxRow())
+            {
+                const SCROW nEndOfClip
+                    = lcl_getEndOfUnfilteredRows(rDoc, aRange.aStart.Tab(), 0, nDestSizeY + 1);
+                if (nEndOfClip < 0)
+                    bNoPaste = true;
+                else
+                {
+                    aRange.aEnd.SetRow(nEndOfClip);
+                    aMarkRange = aRange;
+                    bMarkIsFiltered = ScViewUtil::HasFiltered(aMarkRange, rDoc);
+                    aFilteredMark.SetMarkArea(aMarkRange);
+                }
             }
         }
     }
