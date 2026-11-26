@@ -40,6 +40,10 @@ abstract class VectorManagerBase extends RenderManagerBase {
 	/// tells a drawing kept from before apart from one that matches them.
 	protected _drawnElsewhere = new cool.DrawnElsewhere();
 
+	override useResourcesOf(owner: string, objects: cool.SlideObject[]): void {
+		this._resources.add(owner, (walker) => walker.walkObjects(objects));
+	}
+
 	/**
 	 * Send the client zoom to the engine, which needs it to find the cell
 	 * under a click. No tiles are asked for here.

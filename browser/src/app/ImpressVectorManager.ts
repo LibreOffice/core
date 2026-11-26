@@ -233,12 +233,17 @@ class ImpressVectorManager extends VectorPartManagerBase {
 	}
 
 	/// Listen for the layers this view hides. The engine reports them as a
-	/// state change whenever the view's layer state is rebuilt.
+	/// state change whenever the view's layer state is rebuilt. The ids for
+	/// the objects created here are reserved now, and the look of a new text
+	/// asked for, so the first object made has them at hand, also on a slow
+	/// connection.
 	override initialize(): void {
 		app.map.on('commandstatechanged', (event: any) => {
 			if (event.commandName === '.uno:LayerVisibility')
 				this.setHiddenLayers(event.state);
 		});
+		ReservedObjectIds.keepEnough();
+		ClassicTextCreateContext.lookAhead();
 	}
 
 	/// The layers this view hides, given as their ids. Objects on them stay

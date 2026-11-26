@@ -530,12 +530,25 @@ class RenderManager {
 		partId: cool.VectorPartGuid,
 		object: cool.SlideObject,
 		wait: number,
+		dropped?: () => void,
 	): boolean {
 		return RenderManager.ensureInstance().addProvisionalObject(
 			partId,
 			object,
 			wait,
+			dropped,
 		);
+	}
+
+	static beginLocalTextEdit(
+		partId: cool.VectorPartGuid,
+		entryId: number,
+	): boolean {
+		return RenderManager.ensureInstance().beginLocalTextEdit(partId, entryId);
+	}
+
+	static useResourcesOf(owner: string, objects: cool.SlideObject[]): void {
+		RenderManager.ensureInstance().useResourcesOf(owner, objects);
 	}
 
 	/*

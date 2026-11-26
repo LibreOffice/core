@@ -22,5 +22,8 @@ namespace cool {
 		showTextSelection(rawRectangles: number[][]): void;
 		/// Shows the text cursor at the rectangle that app.file.textCursor holds.
 		_onUpdateCursor(): void;
+		/// Shows or hides the text cursor as a "cursorvisible: true" or "cursorvisible: false"
+		/// message of the engine says.
+		_onCursorVisibleMsg(textMsg: string): void;
 	}
 }

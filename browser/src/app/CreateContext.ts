@@ -241,12 +241,14 @@ abstract class ClassicCreateContext implements InteractionMode {
 		Where the object sent was given an id, it is taken as created at once, under that id, which
 		is its real one: it is in the part and selected, drawn as those polygons in hairlines in
 		that rectangle, filled in that colour under them where one is given, and the engine's
-		report of it replaces it.
+		report of it replaces it. With mapped, its mapping is the one of the unit square onto the
+		rectangle, as the engine gives a shape, so it is moved and sized as one before the report.
 	*/
 	protected standInAsCreated(
 		box: cool.Range2D,
 		polygons: cool.ObjectPathPolygon[],
 		fill?: string,
+		mapped: boolean = false,
 	): void {
 		const id = this.givenId;
 		if (id === undefined) return;
@@ -266,6 +268,8 @@ abstract class ClassicCreateContext implements InteractionMode {
 			y: box.minY,
 			width: box.width,
 			height: box.height,
+			transform:
+				mapped ? [box.width, 0, 0, box.height, box.minX, box.minY] : undefined,
 			primitives: filled.concat(
 				polygons.map(
 					(polygon) =>
@@ -277,6 +281,157 @@ abstract class ClassicCreateContext implements InteractionMode {
 				),
 			),
 		});
+	}
+
+	/// The mapping of the box made onto that rectangle.
+	protected static mapping(
+		made: cool.Range2D,
+		box: cool.Range2D,
+	): cool.Matrix2D {
+		const across = box.width / made.width;
+		const down = box.height / made.height;
+		return new cool.Matrix2D(
+			across,
+			0,
+			0,
+			down,
+			box.minX - made.minX * across,
+			box.minY - made.minY * down,
+		);
+	}
+
+	/*
+		The entry of an object made in the box made, as created in that rectangle under that id, as
+		the engine is to report it: what it draws, its box and its mapping taken onto the
+		rectangle. Its own handles and path are left to the engine's report, which brings them
+		where they are.
+	*/
+	protected static entryOnto(
+		entry: cool.SlideObject,
+		made: cool.Range2D,
+		box: cool.Range2D,
+		id: number,
+	): cool.SlideObject {
+		const mapping = ClassicCreateContext.mapping(made, box);
+		const transform = cool.Matrix2D.fromArray(entry.transform);
+		const at = (x: number, y: number) =>
+			new cool.Point(
+				mapping.a * x + mapping.c * y + mapping.e,
+				mapping.b * x + mapping.d * y + mapping.f,
+			);
+		const from = at(entry.x ?? 0, entry.y ?? 0);
+		const to = at(
+			(entry.x ?? 0) + (entry.width ?? 0),
+			(entry.y ?? 0) + (entry.height ?? 0),
+		);
+		return {
+			...entry,
+			id: id,
+			x: from.x,
+			y: from.y,
+			width: to.x - from.x,
+			height: to.y - from.y,
+			transform: transform ? transform.then(mapping).toArray() : undefined,
+			primitives: [
+				{
+					type: cool.TransformPrimitive.type,
+					matrix: mapping.toArray(),
+					children: entry.primitives ?? [],
+				} as cool.TransformPrimitive,
+			],
+			handles: undefined,
+			path: undefined,
+		};
+	}
+
+	/*
+		Begins this view's edit of the object with that id, made here, from that entry of its edit:
+		the entry goes into the part, as the engine reports an edit it begins, and the caret to the
+		start of its text. Where the engine never makes the object, the edit goes with it.
+	*/
+	protected static beginTheEdit(
+		partId: cool.VectorPartGuid,
+		id: number,
+		edit: cool.SlideObject,
+	): boolean {
+		return (
+			RenderManager.addProvisionalObject(
+				partId,
+				edit,
+				ClassicCreateContext.longestWait,
+				() => ClassicCreateContext.editNotMade(id),
+			) && RenderManager.beginLocalTextEdit(partId, edit.id as number)
+		);
+	}
+
+	/// The edit of an object the engine never made ends with it.
+	private static editNotMade(id: number): void {
+		const cursor = app.file.textCursor;
+		if (!cursor.visible || cursor.object !== id) return;
+		(
+			app.map._docLayer as unknown as cool.CanvasTileLayerInterface
+		)._onCursorVisibleMsg('cursorvisible: false');
+	}
+
+	/*
+		A copy of that part of a look moved by across and down, in twips, with its text that much
+		wider: the box, the mapping and the places of what it draws move, and the room of its lines
+		grows with the width. With byAlignment a centred run moves on by half of what its line grew,
+		and one aligned to the right by all of it, as the engine places them in a text area that
+		grew by that much. A mapping moves what it holds along, which is not moved again.
+	*/
+	protected static moved(
+		node: any,
+		across: number,
+		down: number,
+		wider: number,
+		byAlignment: boolean = true,
+	): any {
+		if (Array.isArray(node))
+			return node.map((one) =>
+				ClassicCreateContext.moved(one, across, down, wider, byAlignment),
+			);
+		if (!node || typeof node !== 'object') return node;
+		const aligned =
+			!byAlignment ? 0
+			: node.align === 'center' ? wider / 2
+			: node.align === 'right' ? wider
+			: 0;
+		const copy: any = {};
+		for (const key in node) {
+			const value = node[key];
+			if ((key === 'matrix' || key === 'transform') && Array.isArray(value)) {
+				copy[key] = value.slice();
+				copy[key][4] += across + aligned;
+				copy[key][5] += down;
+			} else if (key === 'bounds' && Array.isArray(value) && value.length === 4)
+				copy[key] = [
+					value[0] + across,
+					value[1] + down,
+					value[2] + across,
+					value[3] + down,
+				];
+			else if (key === 'x' && typeof value === 'number')
+				copy[key] = value + across;
+			else if (key === 'y' && typeof value === 'number')
+				copy[key] = value + down;
+			else if (
+				(key === 'textAreaWidth' || key === 'lineWidth') &&
+				typeof value === 'number'
+			)
+				copy[key] = value + wider;
+			else if (key === 'children' && node.type === cool.TransformPrimitive.type)
+				copy[key] = value;
+			else
+				copy[key] = ClassicCreateContext.moved(
+					value,
+					across,
+					down,
+					wider,
+					byAlignment,
+				);
+		}
+		return copy;
 	}
 
 	/// Takes that object as created, in the part and selected, until the engine's report of it
@@ -725,6 +880,10 @@ interface ShapeLook {
 	asWideAsHigh: boolean;
 	// the entry a new shape of it has in the part, but its id
 	entry: cool.SlideObject;
+	// for a text, the entry of the edit of this view just begun on it, with its text empty
+	edit?: cool.SlideObject;
+	// for a text, the look of one made by a click, which grows in width too
+	grows?: ShapeLook;
 }
 
 /// A run of object ids the engine reserved for this view: the first one and how many of them are
@@ -738,8 +897,9 @@ interface IdSet {
 	Object ids the engine reserved for this view, which no other object takes. The client gives
 	each shape it creates one of them, so the shape has its real id from the start and nothing has
 	to be told again once the engine reports it. We hold two sets, the active one the ids are taken
-	from and a reserve. Both are asked for when a mode that creates objects starts; when the active
-	one is used up, the reserve becomes the active one and a new reserve is asked for.
+	from and a reserve. Both are asked for when the slides start to be drawn from objects, and again
+	when a mode that creates objects starts where they are not there; when the active one is used
+	up, the reserve becomes the active one and a new reserve is asked for.
 */
 class ReservedObjectIds {
 	/// How many ids the engine is asked for in one set.
@@ -853,18 +1013,38 @@ class ShapeLookStore {
 		const kept =
 			ShapeLookStore.read().find((entry) => entry.key === key)?.looks ?? {};
 		for (const shape in kept) {
-			const look = kept[shape];
-			const box = look?.box;
-			if (!Array.isArray(box) || box.length !== 4) continue;
-			if (!Array.isArray(look.primitives) || !look.entry) continue;
-			looks.set(shape, {
-				box: new cool.Range2D(box[0], box[1], box[2], box[3]),
-				primitives: look.primitives,
-				asWideAsHigh: look.asWideAsHigh === true,
-				entry: look.entry,
-			});
+			const look = ShapeLookStore.lookOf(kept[shape]);
+			if (look) looks.set(shape, look);
 		}
 		return looks;
+	}
+
+	// a look as kept, or null for one kept wrong
+	private static lookOf(kept: any): ShapeLook | null {
+		const box = kept?.box;
+		if (!Array.isArray(box) || box.length !== 4) return null;
+		if (!Array.isArray(kept.primitives) || !kept.entry) return null;
+		const grows = kept.grows ? ShapeLookStore.lookOf(kept.grows) : null;
+		return {
+			box: new cool.Range2D(box[0], box[1], box[2], box[3]),
+			primitives: kept.primitives,
+			asWideAsHigh: kept.asWideAsHigh === true,
+			entry: kept.entry,
+			edit: kept.edit,
+			grows: grows ?? undefined,
+		};
+	}
+
+	// a look as it is kept
+	private static keptOf(look: ShapeLook): any {
+		return {
+			box: [look.box.minX, look.box.minY, look.box.maxX, look.box.maxY],
+			primitives: look.primitives,
+			asWideAsHigh: look.asWideAsHigh,
+			entry: look.entry,
+			edit: look.edit,
+			grows: look.grows ? ShapeLookStore.keptOf(look.grows) : undefined,
+		};
 	}
 
 	/// Keeps those looks under that key, a moment later, so a run of looks is written once.
@@ -874,12 +1054,7 @@ class ShapeLookStore {
 			ShapeLookStore.writing = null;
 			const written: any = {};
 			looks.forEach((look, shape) => {
-				written[shape] = {
-					box: [look.box.minX, look.box.minY, look.box.maxX, look.box.maxY],
-					primitives: look.primitives,
-					asWideAsHigh: look.asWideAsHigh,
-					entry: look.entry,
-				};
+				written[shape] = ShapeLookStore.keptOf(look);
 			});
 			const keys = ShapeLookStore.read().filter((entry) => entry.key !== key);
 			keys.unshift({ key: key, looks: written });
@@ -954,6 +1129,7 @@ class ClassicShapeCreateContext extends ClassicCreateContext {
 
 	/// Forgets every look the library holds, so each shape is asked for again.
 	public static forgetTheLooks(): void {
+		ClassicTextCreateContext.takeTheLook(null);
 		ClassicShapeCreateContext.library.clear();
 		ClassicShapeCreateContext.used.clear();
 		ClassicShapeCreateContext.askedAhead.clear();
@@ -1034,6 +1210,8 @@ class ClassicShapeCreateContext extends ClassicCreateContext {
 				if (ClassicShapeCreateContext.used.has(values.shape))
 					ClassicShapeCreateContext.storeTheUsed();
 			}
+			if (look && values.shape === ClassicCreateContext.text)
+				ClassicTextCreateContext.takeTheLook(look);
 			const mode = Interaction.modeOn();
 			if (mode instanceof ClassicShapeCreateContext) mode.takeTheGhost(values);
 		});
@@ -1080,11 +1258,17 @@ class ClassicShapeCreateContext extends ClassicCreateContext {
 		if (!((hasABox || laidOut) && Array.isArray(primitives))) return null;
 		const x = values.x ?? 0;
 		const y = values.y ?? 0;
+		// a text comes with the entry of its edit, and the look of one made by a click
+		const edit: cool.SlideObject | undefined = values.objects[1];
+		const grows =
+			values.grows ? ClassicShapeCreateContext.lookOf(values.grows) : null;
 		return {
 			box: new cool.Range2D(x, y, x + values.width, y + values.height),
 			primitives: primitives,
 			asWideAsHigh: values.asWideAsHigh === true,
 			entry: { ...(entry as cool.SlideObject), id: undefined },
+			edit: edit?.kind === 'texteditoverlay' ? edit : undefined,
+			grows: grows ?? undefined,
 		};
 	}
 
@@ -1153,57 +1337,15 @@ class ClassicShapeCreateContext extends ClassicCreateContext {
 
 	/// The mapping of the box the shape was made in onto that rectangle.
 	private mappingOnto(box: cool.Range2D): cool.Matrix2D {
-		const made = this.ghost?.box ?? box;
-		const across = box.width / made.width;
-		const down = box.height / made.height;
-		return new cool.Matrix2D(
-			across,
-			0,
-			0,
-			down,
-			box.minX - made.minX * across,
-			box.minY - made.minY * down,
-		);
+		return ClassicCreateContext.mapping(this.ghost?.box ?? box, box);
 	}
 
-	/*
-		The shape as created in that rectangle, as the engine is to report it: its entry with what
-		it draws, its box and its mapping taken onto the rectangle. Its own handles and path are
-		left to the engine's report, which brings them where they are.
-	*/
+	/// The shape as created in that rectangle, as the engine is to report it.
 	private createdIn(box: cool.Range2D, id: number): cool.SlideObject | null {
-		const entry = this.ghost?.entry;
-		if (!entry) return null;
-		const mapping = this.mappingOnto(box);
-		const transform = cool.Matrix2D.fromArray(entry.transform);
-		const at = (x: number, y: number) =>
-			new cool.Point(
-				mapping.a * x + mapping.c * y + mapping.e,
-				mapping.b * x + mapping.d * y + mapping.f,
-			);
-		const from = at(entry.x ?? 0, entry.y ?? 0);
-		const to = at(
-			(entry.x ?? 0) + (entry.width ?? 0),
-			(entry.y ?? 0) + (entry.height ?? 0),
-		);
-		return {
-			...entry,
-			id: id,
-			x: from.x,
-			y: from.y,
-			width: to.x - from.x,
-			height: to.y - from.y,
-			transform: transform ? transform.then(mapping).toArray() : undefined,
-			primitives: [
-				{
-					type: cool.TransformPrimitive.type,
-					matrix: mapping.toArray(),
-					children: entry.primitives ?? [],
-				} as cool.TransformPrimitive,
-			],
-			handles: undefined,
-			path: undefined,
-		};
+		const look = this.ghost;
+		return look ?
+				ClassicCreateContext.entryOnto(look.entry, look.box, box, id)
+			:	null;
 	}
 
 	/*
@@ -1253,7 +1395,128 @@ class ClassicShapeCreateContext extends ClassicCreateContext {
 
 		const id = this.givenId;
 		const created = id === undefined ? null : this.createdIn(box, id);
-		if (created) this.takeAsCreated(created);
+		if (!created) {
+			// a shape whose look is not known yet stands in as its box in hairlines, selected
+			// and with its handles, until the engine's report of it comes
+			this.standInAsCreated(
+				box,
+				[
+					{
+						closed: true,
+						points: [
+							new cool.Point(box.minX, box.minY),
+							new cool.Point(box.maxX, box.minY),
+							new cool.Point(box.maxX, box.maxY),
+							new cool.Point(box.minX, box.maxY),
+						],
+					},
+				],
+				undefined,
+				true,
+			);
+			return;
+		}
+		this.takeAsCreated(created);
+		const part = RenderGeometrySection.currentPart();
+		if (this.ghost?.edit && part)
+			ClassicShapeCreateContext.madeHere = {
+				id: id as number,
+				partId: part.partId,
+				look: this.ghost,
+				box: box,
+				madeAt: cool.Matrix2D.fromArray(created.transform),
+			};
+	}
+
+	/// The shape made here last, with the look and the box it was made from and the mapping it
+	/// was taken as created with, whose edit typing begins here; null when there is none.
+	private static madeHere: {
+		id: number;
+		partId: cool.VectorPartGuid;
+		look: ShapeLook;
+		box: cool.Range2D;
+		madeAt: cool.Matrix2D | null;
+	} | null = null;
+
+	/*
+		Text typed while the shape made here last is selected alone begins its edit here, as
+		typing on a selected shape begins it at the engine: from the edit its look tells, mapped
+		onto the box the shape stands in now, moved or sized since it was made. A shape turned or
+		slanted since is left to the engine. The text goes on to the edit, and the engine begins
+		the edit by it as well. Answers whether the edit began; it begins once for a shape.
+	*/
+	public static beginTheEditByTyping(text: string): boolean {
+		const made = ClassicShapeCreateContext.madeHere;
+		if (!made || !text || text === '\n' || text === '\r') return false;
+		ClassicShapeCreateContext.madeHere = null;
+
+		const selected = GraphicSelection.selectedObjectIDs;
+		const part = RenderGeometrySection.currentPart();
+		const object = part?.objects.get(made.id);
+		const viewId = (
+			app.map._docLayer as unknown as cool.CanvasTileLayerInterface
+		)._viewId;
+		// what was done to the shape since it was made: its mapping now after the one it was
+		// made with undone
+		const now = cool.Matrix2D.fromArray(object?.transform);
+		const since = now ? made.madeAt?.invert()?.then(now) : null;
+		if (
+			selected.length !== 1 ||
+			selected[0] !== made.id ||
+			!part ||
+			part.partId !== made.partId ||
+			!object ||
+			!since ||
+			// a turned, slanted or mirrored text is laid out by the engine
+			Math.abs(since.b) > 1e-6 ||
+			Math.abs(since.c) > 1e-6 ||
+			since.a <= 0 ||
+			since.d <= 0 ||
+			viewId === undefined ||
+			!made.look.edit ||
+			// a shape that holds text since has its edit begun by the engine, from that text
+			ClassicShapeCreateContext.firstRunOf(object.primitives) !== undefined
+		)
+			return false;
+
+		// the text area of a shape grows with the shape, and the text in it keeps its size: the
+		// empty text moves to where the mapping takes its place and the middle of its line, and
+		// the room of its line grows with the width
+		const edit = made.look.edit;
+		const from = since.apply(made.box.minX, made.box.minY);
+		const to = since.apply(made.box.maxX, made.box.maxY);
+		const box = new cool.Range2D(from.x, from.y, to.x, to.y);
+		const mapping = ClassicCreateContext.mapping(made.look.box, box);
+		const run = ClassicShapeCreateContext.firstRunOf(edit.primitives);
+		const x = run?.matrix?.[4] ?? edit.x ?? 0;
+		const middle = (edit.y ?? 0) + (edit.height ?? 0) / 2;
+		const room = run?.textAreaWidth ?? 0;
+		const placed: cool.SlideObject = {
+			...ClassicCreateContext.moved(
+				edit,
+				mapping.a * x + mapping.e - x,
+				mapping.d * middle + mapping.f - middle,
+				room * (mapping.a - 1),
+				false,
+			),
+			id: -2 - viewId,
+			viewId: viewId,
+			parent: made.id,
+		};
+		return ClassicCreateContext.beginTheEdit(part.partId, made.id, placed);
+	}
+
+	/// The first run of text under those primitives, or undefined.
+	private static firstRunOf(
+		primitives: cool.Primitive[] | undefined,
+	): cool.TextSimplePortionPrimitive | undefined {
+		for (const primitive of primitives ?? []) {
+			if (primitive.type === cool.TextSimplePortionPrimitive.type)
+				return primitive as cool.TextSimplePortionPrimitive;
+			const below = ClassicShapeCreateContext.firstRunOf(primitive.children);
+			if (below) return below;
+		}
+		return undefined;
 	}
 }
 
@@ -1262,6 +1525,9 @@ class ClassicShapeCreateContext extends ClassicCreateContext {
 	which grows downwards with its text, and a click makes one at that point that grows in width
 	as well. Either goes into its text at once. An empty text box draws nothing, so the drag shows
 	its frame.
+	The engine tells how a new text looks with this view's edit just begun on it. Where that is
+	known, the text is made under an id reserved for this view and taken as created at once, in
+	its edit, so typing shows before the engine answers; the engine's report replaces it.
 */
 class ClassicTextCreateContext extends ClassicCreateContext {
 	/// Whether that command makes a text box.
@@ -1274,6 +1540,36 @@ class ClassicTextCreateContext extends ClassicCreateContext {
 
 	/// Whether the text box sent grows in width with its text.
 	private grows: boolean = false;
+
+	/// The look of a text the engine told last, or null.
+	private static told: ShapeLook | null = null;
+
+	/// Takes the look of a text the engine told, or forgets it with null.
+	public static takeTheLook(look: ShapeLook | null): void {
+		ClassicTextCreateContext.told = look;
+	}
+
+	/// The look of a text where it is known, from the engine or kept from before; where not, it
+	/// is asked for. The fonts it names are asked for too, so its text is measured in them.
+	private static look(): ShapeLook | undefined {
+		const look =
+			ClassicTextCreateContext.told ??
+			ClassicShapeCreateContext.knownLook(ClassicCreateContext.text);
+		if (look?.edit)
+			RenderManager.useResourcesOf('textlook', [look.entry, look.edit]);
+		return look;
+	}
+
+	/// Asks for the look of a text ahead of its use, where it is not known.
+	public static lookAhead(): void {
+		ClassicTextCreateContext.look();
+	}
+
+	/// The look is asked for when the mode starts, so it is there when the text is made.
+	public started(): void {
+		ReservedObjectIds.keepEnough();
+		ClassicTextCreateContext.look();
+	}
 
 	/// The office shows its text pointer while a text box is made.
 	public pointer(): string {
@@ -1315,7 +1611,80 @@ class ClassicTextCreateContext extends ClassicCreateContext {
 	}
 
 	protected moreArguments(): { [name: string]: { type: string; value: any } } {
-		return { Grow: { type: 'boolean', value: this.grows } };
+		return {
+			Grow: { type: 'boolean', value: this.grows },
+			...this.idArgument(),
+		};
+	}
+
+	/// A drag sets the width of a text, which grows down by itself, so a flat one is a drag too.
+	protected largeEnough(box: cool.Range2D, least: number): boolean {
+		return box.width >= least;
+	}
+
+	/// A dragged text is at least as high as one empty line, which it grows to in its edit.
+	private placed(box: cool.Range2D): cool.Range2D {
+		const look = ClassicTextCreateContext.look();
+		if (this.grows || !look || box.height >= look.box.height) return box;
+		return new cool.Range2D(
+			box.minX,
+			box.minY,
+			box.maxX,
+			box.minY + look.box.height,
+		);
+	}
+
+	protected placeArguments(box: cool.Range2D): {
+		[name: string]: { type: string; value: any };
+	} {
+		return super.placeArguments(this.placed(box));
+	}
+
+	/*
+		Where the text was given an id and its look is known, it is taken as created at once, in
+		the part and selected, with the entry of this view's edit after it and the caret at its
+		start, as the engine begins the edit. A click makes it as large as the look; a drag gives
+		it the dragged width. Where the engine never reports it, the edit goes with it.
+	*/
+	protected wasSent(box: cool.Range2D): void {
+		const id = this.givenId;
+		const told = ClassicTextCreateContext.look();
+		const look = this.grows ? told?.grows : told;
+		const part = RenderGeometrySection.currentPart();
+		const viewId = (
+			app.map._docLayer as unknown as cool.CanvasTileLayerInterface
+		)._viewId;
+		if (id === undefined || !look?.edit || !part || viewId === undefined)
+			return;
+
+		const made = look.box;
+		const placed =
+			this.grows ?
+				new cool.Range2D(
+					box.minX,
+					box.minY,
+					box.minX + made.width,
+					box.minY + made.height,
+				)
+			:	this.placed(box);
+		this.takeAsCreated(
+			ClassicCreateContext.entryOnto(look.entry, made, placed, id),
+		);
+
+		// the entry of an edit has the id the engine gives the edits of this view
+		const editId = -2 - viewId;
+		const edit: cool.SlideObject = {
+			...ClassicCreateContext.moved(
+				look.edit,
+				placed.minX - made.minX,
+				placed.minY - made.minY,
+				placed.width - made.width,
+			),
+			id: editId,
+			viewId: viewId,
+			parent: id,
+		};
+		ClassicCreateContext.beginTheEdit(part.partId, id, edit);
 	}
 
 	/// Calc makes a text box with its own command.

@@ -477,6 +477,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			partId: cool.VectorPartGuid;
 			object: cool.SlideObject;
 			timer: ReturnType<typeof setTimeout>;
+			dropped?: () => void;
 		}
 	>();
 
@@ -484,6 +485,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		partId: cool.VectorPartGuid,
 		object: cool.SlideObject,
 		wait: number,
+		dropped?: () => void,
 	): boolean {
 		const data = this._cache.get(partId);
 		const id = object.id;
@@ -496,6 +498,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			partId: partId,
 			object: object,
 			timer: setTimeout(() => this._dropProvisional(id), wait),
+			dropped: dropped,
 		});
 		this._fireChanged([]);
 		return true;
@@ -518,6 +521,39 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		data.objects.delete(id);
 		data.order = data.order.filter((one: number) => one !== id);
 		this._fireChanged([]);
+		held.dropped?.();
+	}
+
+	/*
+		The engine starts an edit by the entry of its text, the caret and the caret shown; here the
+		entry is in the part already, and the caret goes at the start of its first paragraph, as
+		where an edit of a new text starts.
+	*/
+	override beginLocalTextEdit(
+		partId: cool.VectorPartGuid,
+		entryId: number,
+	): boolean {
+		const data = this._cache.get(partId);
+		if (!data) return false;
+		const start: cool.LogicalCaret = { paragraph: 0, index: 0 };
+		const local = this._treeOf(data).caretIn(entryId, start)?.geometry();
+		const geometry = local ? this._inDocument(data, entryId, local) : null;
+		if (!geometry) return false;
+
+		const cursor = app.file.textCursor;
+		cursor.rectangle = new cool.SimpleRectangle(
+			geometry.x,
+			geometry.top,
+			0,
+			geometry.height,
+		);
+		cursor.logical = start;
+		cursor.anchor = null;
+		cursor.object = data.objects.get(entryId)?.parent ?? null;
+		(
+			this._docLayer as unknown as cool.CanvasTileLayerInterface
+		)._onCursorVisibleMsg('cursorvisible: true');
+		return true;
 	}
 
 	/*

@@ -2390,6 +2390,118 @@ describe('ImpressVectorManager', function () {
 			return values;
 		}
 
+		// A text made here with the entry of this view's edit after it, as the engine reports a
+		// text just made: the empty run of the edit starts 142 twips into the text's box.
+		function madeHere(
+			manager: ImpressVectorManager,
+			wait: number,
+			dropped?: () => void,
+		) {
+			manager.handleVectorPrimitivesResponse({
+				partId: 'S0',
+				version: 1,
+				objects: [],
+			});
+			nodeassert.ok(
+				manager.addProvisionalObject(
+					'S0',
+					{ id: 7, x: 1000, y: 1500, width: 4000, height: 546, primitives: [] },
+					wait,
+				),
+			);
+			nodeassert.ok(
+				manager.addProvisionalObject(
+					'S0',
+					{
+						id: -2,
+						kind: 'texteditoverlay',
+						viewId: 0,
+						parent: 7,
+						primitives: [
+							{
+								type: 'textSimplePortion',
+								text: '',
+								textPosition: 0,
+								textLength: 0,
+								matrix: [360, 0, 0, 360, 1142, 1897],
+								fontSize: 360,
+								familyname: 'Arial',
+								paragraph: 0,
+							},
+						],
+					} as any,
+					wait,
+					dropped,
+				),
+			);
+		}
+
+		function editedText(manager: ImpressVectorManager): string {
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			return data.objects.get(-2).primitives[0].text;
+		}
+
+		// The engine starts an edit by its entry, the caret and the caret shown, so a text made
+		// here is edited at once and takes what is typed before the engine has it.
+		it('edits a text made here at once, and shows what is typed into it', function () {
+			const manager = new TestManager();
+			madeHere(manager, 5000);
+			let shown = '';
+			(app as any).map._docLayer._onCursorVisibleMsg = (message: string) => {
+				shown = message;
+				app.file.textCursor.visible = message === 'cursorvisible: true';
+			};
+			app.file.textCursor.visible = false;
+
+			nodeassert.ok(manager.beginLocalTextEdit('S0', -2));
+			nodeassert.strictEqual(shown, 'cursorvisible: true');
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 0,
+			});
+			nodeassert.strictEqual(app.file.textCursor.object, 7);
+			nodeassert.strictEqual(app.file.textCursor.rectangle.x1, 1142);
+
+			nodeassert.ok(manager.predictTextInsert('Hi'));
+			nodeassert.strictEqual(editedText(manager), 'Hi');
+		});
+
+		// Where the engine never reports what was made here, it goes again, and the one who made
+		// it is told.
+		it('tells when a text made here goes again with no report of it', async function () {
+			const manager = new TestManager();
+			let dropped = 0;
+			madeHere(manager, 1, () => ++dropped);
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			nodeassert.strictEqual(dropped, 1);
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			nodeassert.strictEqual(data.objects.has(-2), false);
+		});
+
+		// What was typed into a text made here that the engine never reports is not shown again:
+		// the next page the engine sends has neither the text nor what was typed.
+		it('shows nothing of what was typed into a text made here that goes again', async function () {
+			const manager = new TestManager();
+			madeHere(manager, 1);
+			(app as any).map._docLayer._onCursorVisibleMsg = (message: string) => {
+				app.file.textCursor.visible = message === 'cursorvisible: true';
+			};
+			nodeassert.ok(manager.beginLocalTextEdit('S0', -2));
+			nodeassert.ok(manager.predictTextInsert('Hi'));
+			sendTheEdit();
+			await new Promise((resolve) => setTimeout(resolve, 20));
+
+			manager.handleVectorPrimitivesResponse({
+				partId: 'S0',
+				version: 2,
+				inputSequence: 11,
+				objects: [textBox('Other')],
+			});
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			nodeassert.strictEqual(data.objects.has(-2), false);
+			nodeassert.strictEqual(textOf(manager), 'Other');
+		});
+
 		// The typed character is input 11. A delta for input 10 does not
 		// include it, so the edit is replayed and the caret stays after it.
 		it('keeps a predicted character when a delta predates it', function () {

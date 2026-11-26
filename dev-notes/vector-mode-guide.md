@@ -135,8 +135,13 @@ and the shape is dragged out where it is to go, as in the office:
 | Shift | The shape is as wide as it is high. The square, the circle, the ring, the circle pie and the rounded square are made so anyway; for them Shift lets the drag go free, as in the office. |
 | Alt | The shape is dragged from its middle. |
 | Ctrl | Turns the snap over: with the grid on, it snaps to the edges of other objects instead. |
-| Let go | The shape is made where it was dragged and selected at once, with its handles, as one undo step, also before the engine has answered on a slow connection; a callout goes into its text. The mode is over. |
+| Let go | The shape is made where it was dragged and selected at once, with its handles, as one undo step, also before the engine has answered on a slow connection. The mode is over. |
 | Escape, a click without a drag, a command, a press elsewhere, another slide, a text edit that starts | End the mode without a shape. |
+
+Typing straight after letting go edits the text of the new shape at once, also before the engine
+has answered: the caret shows in the middle of the shape and what is typed shows there. This holds
+while the new shape is selected alone, also where it was moved or sized since; a shape turned or
+slanted since shows the text once the engine has answered.
 
 How a shape looks is asked of the engine when the mouse rests on it in the shapes grid, and kept
 for the session, so a drag shows it from the first move. The looks of shapes that were created
@@ -157,12 +162,16 @@ same mode for text, with the office's text pointer, a cross with a text cursor b
 
 | What | What happens |
 |---|---|
-| Drag | A text box of the dragged width, which grows downwards with its text. |
+| Drag | A text box of the dragged width, which grows downwards with its text; a drag only across is enough. |
 | Click on empty space | A text starts at that point and grows to the right while typing, without wrapping. |
 | Click on an object that holds text | The mode ends and the text of that object is edited, with the cursor where it was clicked. |
 
-Either new text is in text edit at once. A text left empty goes again when its edit ends, and the
-view is back in the selection; the mode does not stay on for another text.
+Either new text is in text edit at once, also before the engine has answered: the text shows
+selected with the caret in it, and what is typed shows at once. The engine tells how a new text
+looks when the mode starts, and that look is kept as the looks of shapes are. Where the engine never
+makes the text, it goes again after five seconds, and its edit with it. A text left empty goes
+again when its edit ends, and the view is back in the selection; the mode does not stay on for
+another text.
 
 ### Creating a line
 

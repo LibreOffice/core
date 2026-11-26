@@ -386,13 +386,25 @@ abstract class RenderManagerBase {
 	): void {}
 
 	/// Takes that object into the part as created here, until the engine reports it; answers
-	/// whether it could.
+	/// whether it could. dropped runs where it goes again with no report of it.
 	addProvisionalObject(
 		_partId: cool.VectorPartGuid,
 		_object: cool.SlideObject,
 		_wait: number,
+		_dropped?: () => void,
 	): boolean {
 		return false;
+	}
+
+	/// Starts this view's edit of the text in the entry with that id here, as the engine starts
+	/// it: the caret at the start of its first paragraph, shown. Answers whether it could.
+	beginLocalTextEdit(_partId: cool.VectorPartGuid, _entryId: number): boolean {
+		return false;
+	}
+
+	/// Asks for the images and fonts those objects name, for that owner, where they are not held.
+	useResourcesOf(_owner: string, _objects: cool.SlideObject[]): void {
+		// A view that draws no objects holds no images or fonts.
 	}
 
 	/// Takes those objects out of the part as deleted here, until the engine reports it; answers
