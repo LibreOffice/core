@@ -1051,8 +1051,13 @@ void ScModelObj::setTextSelection(COKitSetTextSelectionType eType, int nX, int n
 
         Point aPoint(convertTwipToMm100(nX), convertTwipToMm100(nY));
 
-        if (pTableView && pTableView->GetOutputArea().Contains(aPoint))
+        if (pTableView && !pTableView->GetOutputArea().IsEmpty())
         {
+            tools::Rectangle aTextArea = pTableView->GetOutputArea();
+            aTextArea.Normalize();
+            aPoint.setX(std::clamp(aPoint.X(), aTextArea.Left(), aTextArea.Right()));
+            aPoint.setY(std::clamp(aPoint.Y(), aTextArea.Top(), aTextArea.Bottom()));
+
             switch (eType)
             {
                 case COKitSetTextSelectionType::START:

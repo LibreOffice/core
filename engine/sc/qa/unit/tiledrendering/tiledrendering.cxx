@@ -59,6 +59,9 @@
 #include <globstr.hrc>
 #include <scresid.hxx>
 #include <gridwin.hxx>
+#include <inputhdl.hxx>
+#include <scmod.hxx>
+#include <editeng/editview.hxx>
 #include <sctestviewcallback.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <cstdlib>
@@ -3496,6 +3499,37 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testReferenceOnOtherSheetKeepsText)
     pModelObj->setTextSelection(COKitSetTextSelectionType::END, aB3.X(), aB3.Y());
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL("=$Sheet2.A1"_ostr, aView1.m_sCellFormula);
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testHandleDraggedPastCellKeepsTextSelection)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocSh = dynamic_cast<ScDocShell*>(SfxObjectShell::Current());
+    CPPUNIT_ASSERT(pDocSh);
+    ScTabViewShell* pViewShell = ScTabViewShell::GetActiveViewShell();
+    CPPUNIT_ASSERT(pViewShell);
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+
+    pDocSh->GetDocument().SetString(0, 2, 0, u"hello world"_ustr);
+    pViewShell->SetCursor(0, 2);
+    pressKey(pModelObj, awt::Key::F2);
+    pressKey(pModelObj, awt::Key::HOME);
+
+    ScInputHandler* pInputHandler = ScModule::get()->GetInputHdl(pViewShell);
+    CPPUNIT_ASSERT(pInputHandler);
+    CPPUNIT_ASSERT(pInputHandler->IsInputMode());
+
+    // Drag the end handle past the cell, to the middle of D5.
+    const Point aD5 = cellMiddleTwips(*pViewData, 3, 4);
+    pModelObj->setTextSelection(COKitSetTextSelectionType::END, aD5.X(), aD5.Y());
+    Scheduler::ProcessEventsToIdle();
+
+    CPPUNIT_ASSERT(pInputHandler->IsInputMode());
+    CPPUNIT_ASSERT(!pViewData->GetMarkData().IsMarked());
+    EditView* pTableView = pInputHandler->GetTableView();
+    CPPUNIT_ASSERT(pTableView);
+    CPPUNIT_ASSERT_EQUAL(u"hello world"_ustr, pTableView->GetSelected());
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSelectColumnCursorStaysInView)
