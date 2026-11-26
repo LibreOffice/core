@@ -37,6 +37,7 @@
 #include <Poco/SharedPtr.h>
 #include <Poco/URI.h>
 
+#include <atomic>
 #include <deque>
 #include <memory>
 #include <optional>
@@ -60,7 +61,7 @@ class ClientSession final : public Session
 public:
     /// The largest number of bytes that the queue of messages waiting to be sent to one client may
     /// hold.
-    static std::size_t MaxSenderQueueBytes;
+    static std::atomic<std::size_t> MaxSenderQueueBytes;
 
     ClientSession(const std::shared_ptr<ProtocolHandlerInterface>& ws, const std::string& id,
                   const std::shared_ptr<DocumentBroker>& docBroker, const Poco::URI& uriPublic,

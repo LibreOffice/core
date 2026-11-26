@@ -102,7 +102,7 @@ constexpr int SYNTHETIC_COOL_PID_OFFSET = 10000000;
 /// How many screenfuls beyond its visible area a client is taken to be preloading.
 constexpr int TILE_PRELOAD_SCREENS = 2;
 
-std::size_t ClientSession::MaxSenderQueueBytes = 400 * 1024 * 1024;
+std::atomic<std::size_t> ClientSession::MaxSenderQueueBytes = 400 * 1024 * 1024;
 
 /// The heap that each queued message takes whatever its size: the Message object, its list of
 /// tokens, the control block of its shared pointer and its slot in the queue. It came to about 520
@@ -6214,6 +6214,7 @@ void ClientSession::enqueueSendMessage(const std::shared_ptr<Message>& data)
     TileWireId droppedTileWireId = 0;
     const bool enqueued = _senderQueue.enqueue(data, &droppedTileWireId);
     const std::size_t queueBytes = _senderQueue.bytes(SenderQueueMessageOverheadBytes);
+    const std::size_t maxQueueBytes = MaxSenderQueueBytes;
 
     // A client whose queue grows past the limit is not reading. Its messages are dropped and it
     // is disconnected, and the broker removes its session, which saves the edits made in it. A
@@ -6221,14 +6222,14 @@ void ClientSession::enqueueSendMessage(const std::shared_ptr<Message>& data)
     // limit is for sessions with one. The check looks at the size of the queue only, not at
     // whether it drains, so a single message larger than the limit disconnects a client that is
     // reading too.
-    if (_protocol && queueBytes > MaxSenderQueueBytes)
+    if (_protocol && queueBytes > maxQueueBytes)
     {
         LOG_ERR("Send queue for session ["
                 << getId() << "] of doc [" << Anonymizer::hideAuthorization(getDocURL())
                 << "] has grown to "
                 << _senderQueue.size() << " messages taking " << queueBytes
                 << " bytes, over the limit of "
-                << MaxSenderQueueBytes << "; the client is not reading. Disconnecting it");
+                << maxQueueBytes << "; the client is not reading. Disconnecting it");
         _senderQueue.clear();
         closeFrame(); // Drop what comes next.
         shutdownGoingAway("send queue full");
@@ -6251,7 +6252,7 @@ void ClientSession::enqueueSendMessage(const std::shared_ptr<Message>& data)
 
     // Half the limit is logged once per crossing, so a client that falls behind shows in the logs
     // before it is disconnected.
-    const std::size_t warnBytes = MaxSenderQueueBytes / 2;
+    const std::size_t warnBytes = maxQueueBytes / 2;
     if (_protocol && queueBytesBefore <= warnBytes && queueBytes > warnBytes)
     {
         LOG_WRN("Send queue for session ["
@@ -6259,7 +6260,7 @@ void ClientSession::enqueueSendMessage(const std::shared_ptr<Message>& data)
                 << "] has grown to "
                 << _senderQueue.size() << " messages taking " << queueBytes
                 << " bytes, over half the limit of "
-                << MaxSenderQueueBytes << "; the client appears to be reading slowly");
+                << maxQueueBytes << "; the client appears to be reading slowly");
     }
 
     // If the new tile deduplicated a previously-queued tile, that older tile was
