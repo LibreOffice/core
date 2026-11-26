@@ -1754,11 +1754,19 @@ namespace cool {
 		): void {
 			if (!primitive.points?.length) return;
 
+			// Each point covers the one pixel of the target its place falls on, whatever the scale
+			// of the drawing.
+			const matrix = context.getTransform();
 			context.save();
 			// Points are line geometry, so they take the line color.
 			context.fillStyle = this._lineColor(primitive.color);
-			for (const point of primitive.points)
-				context.fillRect(point.x, point.y, 1, 1);
+			context.setTransform(1, 0, 0, 1, 0, 0);
+			context.beginPath();
+			for (const point of primitive.points) {
+				const target = matrix.transformPoint(point);
+				context.rect(Math.round(target.x), Math.round(target.y), 1, 1);
+			}
+			context.fill();
 			context.restore();
 		}
 

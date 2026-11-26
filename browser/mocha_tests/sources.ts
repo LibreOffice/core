@@ -229,6 +229,7 @@
 /// <reference path="../src/canvas/vector/prediction/TextPrediction.ts" />
 /// <reference path="../src/canvas/vector/prediction/CaretMove.ts" />
 /// <reference path="../src/canvas/vector/VectorContentSection.ts" />
+/// <reference path="../src/canvas/vector/VectorPageGrid.ts" />
 /// <reference path="../src/canvas/vector/calc/CalcVectorData.ts" />
 /// <reference path="../src/canvas/vector/calc/CalcTyping.ts" />
 /// <reference path="../src/canvas/vector/calc/CalcObjectView.ts" />

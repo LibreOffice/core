@@ -22,6 +22,11 @@
  */
 
 class ImpressVectorManager extends VectorPartManagerBase {
+	/// The entries that only the view shows on the page of the edit view, by the name of what
+	/// adds them. They are kept apart from the objects of the page, which the engine sends.
+	private _viewOnlyEntries = new Map<string, cool.SlideObject>();
+	private _viewOnlyVersion = 0;
+
 	override kind(): RenderManagerKind {
 		return 'slides';
 	}
@@ -390,11 +395,42 @@ class ImpressVectorManager extends VectorPartManagerBase {
 						this._renderer.renderPrimitive(context, primitive);
 					}
 			}
-			// The master lies between the page's own background and its objects.
-			if (obj.kind === 'page') this._renderMaster(context, data, options);
+			// The master lies between the page's own background and its objects, and so do the
+			// entries of the view that lie behind the objects.
+			if (obj.kind === 'page') {
+				this._renderMaster(context, data, options);
+				if (options?.editView) this._renderViewOnly(context, 'behindObjects');
+			}
 			options?.drawOver?.get(id)?.(context);
 		}
+		if (options?.editView) this._renderViewOnly(context, 'inFrontOfObjects');
 		this._renderer.notePage(null);
+	}
+
+	override setViewOnlyEntry(
+		name: string,
+		entry: cool.SlideObject | undefined,
+	): void {
+		if (this._viewOnlyEntries.get(name) === entry) return;
+		if (entry) this._viewOnlyEntries.set(name, entry);
+		else this._viewOnlyEntries.delete(name);
+		++this._viewOnlyVersion;
+	}
+
+	override viewOnlyVersion(): number {
+		return this._viewOnlyVersion;
+	}
+
+	/// Draw the entries that only the view shows at the given place among the objects.
+	private _renderViewOnly(
+		context: CanvasRenderingContext2D,
+		place: cool.ViewOnlyPlace,
+	): void {
+		for (const entry of this._viewOnlyEntries.values()) {
+			if (entry.viewOnly !== place) continue;
+			for (const primitive of entry.primitives ?? [])
+				this._renderer.renderPrimitive(context, primitive);
+		}
 	}
 
 	/// Draw one paragraph of an object's text alone, in the colors and text look given. The

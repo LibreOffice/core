@@ -473,6 +473,13 @@ abstract class RenderManagerBase {
 		return 0;
 	}
 
+	// eslint-disable-next-line @typescript-eslint/no-empty-function
+	setViewOnlyEntry(_name: string, _entry: cool.SlideObject | undefined): void {}
+
+	viewOnlyVersion(): number {
+		return 0;
+	}
+
 	isPartDrawable(_part: number, _mode: number): boolean {
 		return false;
 	}

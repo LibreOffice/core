@@ -53,6 +53,7 @@ namespace cool {
 			// the part is invalidated. Drop the cache key so the next draw
 			// re-renders the part.
 			RenderManager.onVectorChanged(this._onVectorChanged);
+			app.map.on('commandstatechanged', this._onCommandStateChanged, this);
 		}
 
 		private _onVectorChanged = (): void => {
@@ -64,8 +65,16 @@ namespace cool {
 			this._docLayer = app.map._docLayer;
 		}
 
+		// The grid of the page shows or hides with "Display Grid".
+		private _onCommandStateChanged(event: any): void {
+			if (event.commandName === '.uno:GridVisible')
+				app.sectionContainer.requestReDraw();
+		}
+
 		onRemove(): void {
 			RenderManager.offVectorChanged(this._onVectorChanged);
+			app.map.off('commandstatechanged', this._onCommandStateChanged, this);
+			cool.VectorPageGrid.forget();
 			VectorFormControlLayer.update(undefined, 0, 0, 0);
 		}
 
@@ -190,8 +199,10 @@ namespace cool {
 			// out of design mode the form controls work as controls and are not drawn into the page
 			const withoutFormControls = !app.map.isFormControlDesignMode();
 
-			// The objects drawn elsewhere are left out of the page, so the drawing is made again
-			// when they change.
+			cool.VectorPageGrid.update();
+
+			// The objects drawn elsewhere are left out of the page and the entries that only the
+			// view shows are added to it, so the drawing is made again when either changes.
 			const renderKey =
 				String(withoutFormControls) +
 				':' +
@@ -200,6 +211,8 @@ namespace cool {
 				String(activeInPlace?.area) +
 				':' +
 				RenderManager.drawnElsewhereVersion() +
+				':' +
+				RenderManager.viewOnlyVersion() +
 				':' +
 				cached.partId +
 				':' +

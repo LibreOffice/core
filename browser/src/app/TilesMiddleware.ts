@@ -621,6 +621,21 @@ class RenderManager {
 		return RenderManager.ensureInstance().drawnElsewhereVersion();
 	}
 
+	/// Put an entry that only the view shows on the page of the edit view, under a name that
+	/// stands for what adds it. An entry with the same name is replaced, and undefined removes
+	/// it.
+	static setViewOnlyEntry(
+		name: string,
+		entry: cool.SlideObject | undefined,
+	): void {
+		RenderManager.ensureInstance().setViewOnlyEntry(name, entry);
+	}
+
+	/// A count that changes whenever an entry that only the view shows changes.
+	static viewOnlyVersion(): number {
+		return RenderManager.ensureInstance().viewOnlyVersion();
+	}
+
 	static isPartDrawable(part: number, mode: number): boolean {
 		return RenderManager.ensureInstance().isPartDrawable(part, mode);
 	}

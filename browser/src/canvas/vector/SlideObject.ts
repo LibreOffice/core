@@ -331,6 +331,11 @@ namespace cool {
 		line?: { color: string; width: number; transparence?: number };
 	}
 
+	/// Where an entry that only the view shows lies among the objects of the page.
+	/// "behindObjects": over the background and the master page, behind the objects.
+	/// "inFrontOfObjects": in front of every object.
+	export type ViewOnlyPlace = 'behindObjects' | 'inFrontOfObjects';
+
 	export interface SlideObject {
 		/// Stable identity of the object: the engine's SdrObject unique
 		/// id, unchanged across edits to the same object.
@@ -577,5 +582,10 @@ namespace cool {
 		 * so its place on the object changes.
 		 */
 		primitives?: Primitive[];
+		/// Set on an entry that only the view shows, such as the grid of the page. The document
+		/// does not hold it and the engine never sends it. It is drawn in the edit view and
+		/// nowhere else, and it is not part of the order of the page. The value is where it lies
+		/// among the objects. Absent on every object of the document.
+		viewOnly?: ViewOnlyPlace;
 	}
 }

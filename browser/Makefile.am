@@ -722,6 +722,7 @@ COOL_JS_LST =\
 	src/canvas/vector/VectorPrimitivesRequest.ts \
 	src/canvas/vector/VectorChanges.ts \
 	src/canvas/vector/VectorContentSection.ts \
+	src/canvas/vector/VectorPageGrid.ts \
 	src/canvas/vector/calc/CalcVectorData.ts \
 	src/canvas/vector/calc/CalcTyping.ts \
 	src/canvas/vector/calc/CalcObjectView.ts \
