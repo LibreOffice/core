@@ -135,6 +135,51 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest3, testPlaceholderHTMLInsert)
         getProperty<float>(getRun(getParagraph(4), 1, u" test"_ustr), u"CharWeight"_ustr));
 }
 
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest3, testHTMLInsertPreKeepsStyleFontSize)
+{
+    createSwDoc();
+
+    // Given: the insert position has direct formatting
+    uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
+    uno::Reference<text::XTextCursor> xCursor{ xTextDocument->getText()->createTextCursor() };
+    uno::Reference<beans::XPropertySet> xCursorProps(xCursor, uno::UNO_QUERY);
+    xCursorProps->setPropertyValue(u"CharHeight"_ustr, uno::Any(float(17)));
+
+    sal_Int8 const html[] = "<meta http-equiv=\"content-type\" content=\"text/html; "
+                            "charset=utf-8\"><pre>AAA\nCCC</pre><p>BBB</p>";
+    uno::Reference<io::XInputStream> xStream{ new comphelper::MemoryInputStream{ html,
+                                                                                 sizeof(html) } };
+    uno::Sequence<beans::PropertyValue> aPropertyValues = comphelper::InitPropertySequence(
+        { { "InputStream", uno::Any(xStream) },
+          { "Hidden", uno::Any(true) },
+          { "FilterName", uno::Any(u"HTML (StarWriter)"_ustr) } });
+    uno::Reference<document::XDocumentInsertable> xDocInsert{ xCursor, uno::UNO_QUERY };
+
+    // When: Pasting HTML with <pre> element into position with direct formatting
+    xDocInsert->insertDocumentFromURL("private:stream", aPropertyValues);
+
+    uno::Reference<style::XStyleFamiliesSupplier> xSFS(mxComponent, uno::UNO_QUERY);
+    uno::Reference<container::XNameContainer> xStyles(
+        xSFS->getStyleFamilies()->getByName(u"ParagraphStyles"_ustr), uno::UNO_QUERY);
+    uno::Reference<beans::XPropertySet> xPre(xStyles->getByName(u"Preformatted Text"_ustr),
+                                             uno::UNO_QUERY);
+
+    // Then: The paste receives the font size of the "Preformatted Text" style,
+    // not of the target paragraph direct formatting
+    for (int nPara : { 1, 2 })
+    {
+        uno::Reference<text::XTextRange> xPara{ getParagraph(nPara) };
+        CPPUNIT_ASSERT_EQUAL(u"Preformatted Text"_ustr,
+                             getProperty<OUString>(xPara, u"ParaStyleName"_ustr));
+        CPPUNIT_ASSERT_EQUAL(getProperty<float>(xPre, u"CharHeight"_ustr),
+                             getProperty<float>(xPara, u"CharHeight"_ustr));
+    }
+    CPPUNIT_ASSERT_EQUAL(u"AAA"_ustr, getParagraph(1)->getString());
+    CPPUNIT_ASSERT_EQUAL(u"CCC"_ustr, getParagraph(2)->getString());
+    CPPUNIT_ASSERT_EQUAL(float(17),
+                         getProperty<float>(getParagraph(3, u"BBB"_ustr), u"CharHeight"_ustr));
+}
+
 CPPUNIT_TEST_FIXTURE(SwUiWriterTest3, testPlaceholderHTMLPasteStyleOverride)
 {
     {

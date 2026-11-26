@@ -143,6 +143,21 @@
 using editeng::SvxBorderLine;
 using namespace ::com::sun::star;
 
+namespace
+{
+// This helps deciding if existing formatting items should be kept or be overridden by
+// the pasted paragraph.
+// When pasting ordinary HTML (<p>) -> the spot where it's being pasted into wins
+// When pasting other elements like <pre> or <h1>, the paste source wins for every setting
+// it defines itself.
+bool lcl_CollOverridesTargetItem(const SwTextFormatColl& rColl, sal_uInt16 nWhich)
+{
+    SwPoolFormatId const nCollId{ rColl.GetPoolFormatId() };
+    return nCollId != SwPoolFormatId::COLL_STANDARD && nCollId != SwPoolFormatId::COLL_TEXT
+           && rColl.GetAttrSet().GetItemState(nWhich, false) == SfxItemState::SET;
+}
+}
+
 // <P ALIGN=xxx>, <Hn ALIGN=xxx>, <TD ALIGN=xxx> etc.
 HTMLOptionEnum<SvxAdjust> const aHTMLPAlignTable[] =
 {
@@ -799,7 +814,22 @@ void SwHTMLParser::Continue( HtmlTokenId nToken )
                 if (pTextNode->GetText().getLength())
                     pDelNd->FormatToTextAttr( pTextNode );
                 else
-                    pTextNode->ChgFormatColl( pDelNd->GetTextColl() );
+                {
+                    // Empty paragraph at insert position becomes the first pasted paragraph.
+                    // It takes the pasted paragraph style, and its direct formatting is
+                    // reset wherever the pasted paragraph style sets an item itself.
+                    SwTextFormatColl* const pColl{ pDelNd->GetTextColl() };
+                    pTextNode->ChgFormatColl(pColl);
+                    if (m_pTargetCharAttrs)
+                    {
+                        for (SfxItemIter it{ *m_pTargetCharAttrs }; !it.IsAtEnd(); it.Next())
+                        {
+                            sal_uInt16 const nWhich{ it.GetCurItem()->Which() };
+                            if (lcl_CollOverridesTargetItem(*pColl, nWhich))
+                                pTextNode->ResetAttr(nWhich);
+                        }
+                    }
+                }
                 pTextNode->JoinNext();
             }
         }
@@ -4853,7 +4883,11 @@ void SwHTMLParser::SetTextCollAttrs( HTMLAttrContext *pContext )
         for (SfxItemIter it{*pCharSet}; !it.IsAtEnd(); it.Next())
         {
             SfxPoolItem const& rItem{*it.GetCurItem()};
-            if (SfxPoolItem const*const pItem{pCollToSet->GetAttrSet().GetItem(rItem.Which(), true)})
+            if (lcl_CollOverridesTargetItem(*pCollToSet, rItem.Which()))
+            {
+                clear.emplace_back(rItem.Which());
+            }
+            else if (SfxPoolItem const*const pItem{pCollToSet->GetAttrSet().GetItem(rItem.Which(), true)})
             {
                 if (rItem == *pItem)
                 {
