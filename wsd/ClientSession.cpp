@@ -109,6 +109,24 @@ std::atomic<std::size_t> ClientSession::MaxSenderQueueBytes = 400 * 1024 * 1024;
 /// bytes on 64-bit Linux.
 constexpr std::size_t SenderQueueMessageOverheadBytes = 512;
 
+namespace
+{
+/// Closes a WebSocket at once, dropping what it had left to write, and without a close: message.
+/// It sends its Close frame with the reason and doesn't wait for the answer. Returns false, and
+/// leaves the connection as it is, for any other protocol.
+bool closeAtOnce(const std::shared_ptr<ProtocolHandlerInterface>& protocol,
+                 const std::string_view reason)
+{
+    const auto ws = std::dynamic_pointer_cast<WebSocketHandler>(protocol);
+    if (!ws)
+        return false;
+
+    ws->shutdown(WebSocketHandler::StatusCodes::ENDPOINT_GOING_AWAY, reason,
+                 /*hardShutdown=*/true);
+    return true;
+}
+} // namespace
+
 using Poco::Path;
 
 // rotates regularly
@@ -6232,7 +6250,11 @@ void ClientSession::enqueueSendMessage(const std::shared_ptr<Message>& data)
                 << maxQueueBytes << "; the client is not reading. Disconnecting it");
         _senderQueue.clear();
         closeFrame(); // Drop what comes next.
-        shutdownGoingAway("send queue full");
+
+        // A WebSocket is closed at once, as its client reads nothing. A client on another
+        // protocol, such as the proxy, gets a close: message with the reason.
+        if (!closeAtOnce(_protocol, "send queue full"))
+            shutdownGoingAway("send queue full");
 
         // The broker removes the session on the next pass of its poll.
         const std::weak_ptr<ClientSession> weakSession = client_from_this();
@@ -6470,9 +6492,7 @@ void ClientSession::unpark(const std::shared_ptr<ProtocolHandlerInterface>& ws,
         LOG_INF("Session [" << getId() << "] takes a new connection while its old one is open");
         const std::shared_ptr<ProtocolHandlerInterface> old = _protocol;
         park();
-        if (const auto oldWs = std::dynamic_pointer_cast<WebSocketHandler>(old))
-            oldWs->shutdown(WebSocketHandler::StatusCodes::ENDPOINT_GOING_AWAY,
-                            "replaced by a reconnect", /*hardShutdown=*/true);
+        closeAtOnce(old, "replaced by a reconnect");
     }
     else
     {

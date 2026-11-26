@@ -200,7 +200,7 @@ UnitBase::TestResult UnitClose::testAlertAllUsers()
     return TestResult::Ok;
 }
 
-/// A client whose send queue grows past the limit is told why and disconnected.
+/// A client whose send queue grows past the limit is disconnected.
 UnitBase::TestResult UnitClose::testSendQueueFull()
 {
     // Any message is over this limit. The test puts the limit back however it ends.
@@ -218,9 +218,6 @@ UnitBase::TestResult UnitClose::testSendQueueFull()
         socketPoll, Poco::URI(helpers::getTestServerURI()), documentURL, testname);
     helpers::sendTextFrame(socket, "load url=" + documentURL, testname);
 
-    const std::string closeMessage = helpers::getResponseString(socket, "close:", testname);
-
-    LOK_ASSERT_EQUAL(std::string("close: send queue full"), closeMessage);
     LOK_ASSERT_MESSAGE("Expected the client to be disconnected",
                        socket->waitForDisconnection(5s));
     return TestResult::Ok;
