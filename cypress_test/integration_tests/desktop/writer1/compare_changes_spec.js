@@ -511,4 +511,45 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 			expect(win.app.activeDocument.activeModes, 'render modes').to.deep.equal([0]);
 		});
 	});
+
+	it('Both sides of Changes and Original scroll together.', function() {
+		// Given a document of several pages, shown as Changes and Original:
+		loadDocument('track_changes.odt');
+		for (var page = 1; page <= 4; page++) {
+			helper.typeIntoDocument('Page ' + page + '{ctrl}{enter}');
+		}
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.file.writer.pageRectangleList.length, 'pages').to.be.at.least(4);
+		});
+		showTrackingButtons();
+		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+		cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', 'Changes and Original').click();
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+
+		// When scrolling down:
+		cy.getFrameWindow().then(function(win) {
+			win.app.sectionContainer.getSectionWithName('scroll').scrollVerticalWithOffset(1500);
+			helper.processToIdle(win);
+		});
+
+		// Then both sides show the same part of the document: the tiles in view sit at the same
+		// positions on the side with the changes and on the original, and all of them are drawn.
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeLayout.scrollProperties.viewY, 'scroll offset').to.be.greaterThan(0);
+			var positions = { 0: [], 1: [] };
+			var drawn = true;
+			win.RenderManager.getTiles().forEach(function(tile) {
+				var coords = tile.coords;
+				if (tile.distanceFromView === Number.MAX_SAFE_INTEGER || coords.z !== win.app.map.getZoom())
+					return;
+				if (coords.mode !== 0 && coords.mode !== 1)
+					return;
+				positions[coords.mode].push(coords.x + ',' + coords.y);
+				drawn = drawn && tile.hasContent();
+			});
+			expect(positions[0].length, 'tiles in view on the side with the changes').to.be.greaterThan(0);
+			expect(positions[0].sort(), 'tile positions on both sides').to.deep.equal(positions[1].sort());
+			expect(drawn, 'every tile in view is drawn').to.be.true;
+		});
+	});
 });
