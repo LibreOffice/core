@@ -647,7 +647,9 @@ void exportFormattedText( SvXMLExport& rExport, const uno::Reference< beans::XPr
                     rExport.EncodeStyleName(sStyle));
             }
 
-            SvXMLElementExport aSpan(rExport, !sStyle.isEmpty(), XML_NAMESPACE_TEXT, XML_SPAN, true, false);
+            std::optional<SvXMLElementExport> aSpan;
+            if (!sStyle.isEmpty())
+                aSpan.emplace(rExport, XML_NAMESPACE_TEXT, XML_SPAN, true, false);
             rExport.GetDocHandler()->characters(rxFS->getString());
         }
     }

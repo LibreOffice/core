@@ -670,7 +670,6 @@ class XMLOFF_DLLPUBLIC SvXMLElementExport
     SvXMLExport& mrExport;
     OUString maElementName;
     const bool mbIgnoreWhitespaceInside :1;
-    const bool mbDoSomething :1;
 
     SAL_DLLPRIVATE
     void StartElement(
@@ -692,12 +691,6 @@ public:
                         enum ::xmloff::token::XMLTokenEnum eName,
                         bool bIgnWSOutside, bool bIgnWSInside );
     SvXMLElementExport( SvXMLExport& rExp, const OUString& rQName,
-                        bool bIgnWSOutside, bool bIgnWSInside );
-
-    // These constructors do nothing if bDoSomething is not set
-    SvXMLElementExport( SvXMLExport& rExp, bool bDoSomething,
-                        sal_uInt16 nPrefix,
-                        enum ::xmloff::token::XMLTokenEnum eName,
                         bool bIgnWSOutside, bool bIgnWSInside );
 
     // The destructor prints an end tag.

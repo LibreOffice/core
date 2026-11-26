@@ -2299,8 +2299,12 @@ void XMLTextParagraphExport::exportParagraph(
     {
         enum XMLTokenEnum eElem =
             0 < nOutlineLevel ? XML_H : XML_P;
-        SvXMLElementExport aElem( GetExport(), !bAutoStyles, eExtensionNS == TextPNS::EXTENSION ? XML_NAMESPACE_LO_EXT : XML_NAMESPACE_TEXT, eElem,
-                                  true, false );
+        std::optional<SvXMLElementExport> aElem;
+        if (!bAutoStyles)
+        {
+            aElem.emplace( GetExport(), eExtensionNS == TextPNS::EXTENSION ? XML_NAMESPACE_LO_EXT : XML_NAMESPACE_TEXT, eElem,
+                           true, false );
+        }
         if( bHasContentEnum )
         {
             exportTextContentEnumeration(
@@ -2339,7 +2343,7 @@ void XMLTextParagraphExport::exportTextRangeEnumeration(
                 oTextA.reset();
                 if (aHyperlinkData.addHyperlinkAttributes(GetExport()))
                 {
-                    oTextA.emplace(GetExport(), true, XML_NAMESPACE_TEXT, XML_A, false, false);
+                    oTextA.emplace(GetExport(), XML_NAMESPACE_TEXT, XML_A, false, false);
                     aHyperlinkData.exportEvents(GetExport());
                 }
             }
@@ -2481,9 +2485,8 @@ void XMLTextParagraphExport::exportTextRangeEnumeration(
                             }
                             GetExport().AddAttribute(XML_NAMESPACE_TEXT, XML_NAME,
                                     sName);
-                            SvXMLElementExport aElem( GetExport(), !bAutoStyles,
-                                XML_NAMESPACE_TEXT, XML_BOOKMARK_START,
-                                false, false );
+                            SvXMLElementExport aElem( GetExport(), XML_NAMESPACE_TEXT, XML_BOOKMARK_START,
+                                                      false, false );
                             const OUString sFieldType = xFormField->getFieldType();
                             if (sFieldType ==  ODF_FORMTEXT)
                             {
@@ -2503,14 +2506,11 @@ void XMLTextParagraphExport::exportTextRangeEnumeration(
             }
             else if (sType == gsTextFieldSep)
             {
-                if (!bAutoStyles)
+                if (!bAutoStyles &&
+                    (GetExport().getSaneDefaultVersion() & SvtSaveOptions::ODFSVER_EXTENDED))
                 {
-                    if (GetExport().getSaneDefaultVersion() & SvtSaveOptions::ODFSVER_EXTENDED)
-                    {
-                        SvXMLElementExport aElem( GetExport(), !bAutoStyles,
-                            XML_NAMESPACE_FIELD, XML_FIELDMARK_SEPARATOR,
-                            false, false );
-                    }
+                    SvXMLElementExport aElem( GetExport(), XML_NAMESPACE_FIELD, XML_FIELDMARK_SEPARATOR,
+                                              false, false );
                 }
             }
             else if (sType == gsTextFieldEnd)
@@ -2521,7 +2521,7 @@ void XMLTextParagraphExport::exportTextRangeEnumeration(
 
                     if (GetExport().getSaneDefaultVersion() & SvtSaveOptions::ODFSVER_EXTENDED)
                     {
-                        SvXMLElementExport aElem( GetExport(), !bAutoStyles,
+                        SvXMLElementExport aElem( GetExport(),
                             XML_NAMESPACE_FIELD, XML_FIELDMARK_END,
                             false, false );
                     }
@@ -2544,7 +2544,8 @@ void XMLTextParagraphExport::exportTextRangeEnumeration(
                             }
                             GetExport().AddAttribute(XML_NAMESPACE_TEXT, XML_NAME,
                                     sName);
-                            SvXMLElementExport aElem( GetExport(), !bAutoStyles,
+
+                            SvXMLElementExport aElem( GetExport(),
                                 XML_NAMESPACE_TEXT, XML_BOOKMARK_END,
                                 false, false );
                         }
@@ -2638,8 +2639,8 @@ void XMLTextParagraphExport::exportTextFieldStartEnd(const Reference < XProperty
     {
         if (GetExport().getSaneDefaultVersion() & SvtSaveOptions::ODFSVER_EXTENDED)
         {
-            bool bHasStyle = false;
             Reference<XNamed> xBookmark(xPropSet->getPropertyValue(gsBookmark), UNO_QUERY);
+            std::optional<SvXMLElementExport> aSpan;
             if (xBookmark.is())
             {
                 Reference<XTextContent> xBookmarkContent(xPropSet->getPropertyValue(gsBookmark), UNO_QUERY);
@@ -2650,7 +2651,6 @@ void XMLTextParagraphExport::exportTextFieldStartEnd(const Reference < XProperty
                 bool bHasAutoStyle;
                 OUString sStyle = GetExport().GetTextParagraphExport()->
                     FindTextStyle( xRangePropSet, bIsUICharStyle, bHasAutoStyle, pStates );
-                bHasStyle = !sStyle.isEmpty();
                 Reference<XPropertySetInfo> xRangePropSetInfo;
                 XMLTextCharStyleNamesElementExport aCharStylesExport(
                     GetExport(), bIsUICharStyle &&
@@ -2659,16 +2659,16 @@ void XMLTextParagraphExport::exportTextFieldStartEnd(const Reference < XProperty
                                                 xRangePropSet, xRangePropSetInfo ), bHasAutoStyle,
                     xRangePropSet, gsPropertyCharStyleNames );
 
-                if( bHasStyle )
+                if( !sStyle.isEmpty() )
                 {
                     // export <text:span> element
                     GetExport().AddAttribute( XML_NAMESPACE_TEXT, XML_STYLE_NAME,
                                     GetExport().EncodeStyleName( sStyle ) );
+                    aSpan.emplace( GetExport(),
+                                   XML_NAMESPACE_TEXT, XML_SPAN,
+                                   false, false);
                 }
             }
-            SvXMLElementExport aSpan( GetExport(), bHasStyle,
-                                        XML_NAMESPACE_TEXT, XML_SPAN,
-                                        false, false);
             if (xBookmark.is())
             {
                 GetExport().AddAttribute(XML_NAMESPACE_TEXT, XML_NAME, xBookmark->getName());
@@ -2691,7 +2691,7 @@ void XMLTextParagraphExport::exportTextFieldStartEnd(const Reference < XProperty
             if (xBookmark.is())
             {
                 GetExport().AddAttribute(XML_NAMESPACE_TEXT, XML_NAME, xBookmark->getName());
-                SvXMLElementExport aElem( GetExport(), !bAutoStyles,
+                SvXMLElementExport aElem( GetExport(),
                     XML_NAMESPACE_TEXT, XML_BOOKMARK,
                     false, false );
             }
@@ -3213,39 +3213,40 @@ void XMLTextParagraphExport::exportAnyTextFrame(
                 bDoSomething ? *pRangePropSet : Reference<XPropertySet>(),
                 gsCharStyleNames );
 
+            std::optional<SvXMLElementExport> aElem;
             if( !sStyle.isEmpty() )
+            {
                 GetExport().AddAttribute( XML_NAMESPACE_TEXT, XML_STYLE_NAME,
                                   GetExport().EncodeStyleName( sStyle ) );
+                aElem.emplace( GetExport(), XML_NAMESPACE_TEXT, XML_SPAN, false, false );
+            }
+
+            std::optional<SvXMLElementExport> aElement;
+            if ( FrameType::Shape != eType &&
+                 HyperlinkData(xPropSet).addHyperlinkAttributes(GetExport()))
             {
-                SvXMLElementExport aElem( GetExport(), !sStyle.isEmpty(),
-                    XML_NAMESPACE_TEXT, XML_SPAN, false, false );
+                aElement.emplace(GetExport(), XML_NAMESPACE_DRAW, XML_A, false, false );
+            }
+            switch( eType )
+            {
+            case FrameType::Text:
+                _exportTextFrame( xPropSet, xPropSetInfo, bIsProgress );
+                break;
+            case FrameType::Graphic:
+                _exportTextGraphic( xPropSet, xPropSetInfo );
+                break;
+            case FrameType::Embedded:
+                _exportTextEmbedded( xPropSet, xPropSetInfo );
+                break;
+            case FrameType::Shape:
                 {
-                    SvXMLElementExport aElement( GetExport(),
-                        FrameType::Shape != eType &&
-                            HyperlinkData(xPropSet).addHyperlinkAttributes(GetExport()),
-                        XML_NAMESPACE_DRAW, XML_A, false, false );
-                    switch( eType )
-                    {
-                    case FrameType::Text:
-                        _exportTextFrame( xPropSet, xPropSetInfo, bIsProgress );
-                        break;
-                    case FrameType::Graphic:
-                        _exportTextGraphic( xPropSet, xPropSetInfo );
-                        break;
-                    case FrameType::Embedded:
-                        _exportTextEmbedded( xPropSet, xPropSetInfo );
-                        break;
-                    case FrameType::Shape:
-                        {
-                            Reference < XShape > xShape( rTxtCntnt, UNO_QUERY );
-                            XMLShapeExportFlags nFeatures =
-                                addTextFrameAttributes( xPropSet, true );
-                            GetExport().GetShapeExport()
-                                ->exportShape( xShape, nFeatures );
-                        }
-                        break;
-                    }
+                    Reference < XShape > xShape( rTxtCntnt, UNO_QUERY );
+                    XMLShapeExportFlags nFeatures =
+                        addTextFrameAttributes( xPropSet, true );
+                    GetExport().GetShapeExport()
+                        ->exportShape( xShape, nFeatures );
                 }
+                break;
             }
         }
     }
@@ -3704,19 +3705,20 @@ void XMLTextParagraphExport::exportTextRangeSpan(
             xPropSet,
             gsCharStyleNames );
 
+    std::optional<SvXMLElementExport> aElement;
+
     if ( !sStyle.isEmpty() )
     {
         GetExport().AddAttribute( XML_NAMESPACE_TEXT, XML_STYLE_NAME, GetExport().EncodeStyleName( sStyle ) );
+        aElement.emplace(GetExport(), XML_NAMESPACE_TEXT, XML_SPAN, false, false );
     }
-    {
-        SvXMLElementExport aElement( GetExport(), !sStyle.isEmpty(), XML_NAMESPACE_TEXT, XML_SPAN, false, false );
-        const OUString aText( rTextRange->getString() );
-        SvXMLElementExport aElem2( GetExport(), TEXT == openFieldMark,
-            XML_NAMESPACE_TEXT, XML_TEXT_INPUT,
-            false, false );
-        exportCharacterData(aText, rPrevCharIsSpace);
-        openFieldMark = NONE;
-    }
+
+    const OUString aText( rTextRange->getString() );
+    std::optional<SvXMLElementExport> aElem2;
+    if (TEXT == openFieldMark)
+        aElem2.emplace( GetExport(), XML_NAMESPACE_TEXT, XML_TEXT_INPUT, false, false );
+    exportCharacterData(aText, rPrevCharIsSpace);
+    openFieldMark = NONE;
 }
 
 void XMLTextParagraphExport::exportTextRange(
@@ -4061,6 +4063,8 @@ void XMLTextParagraphExport::exportMeta(
     const Reference< XEnumerationAccess > xEA( xTextContent, UNO_QUERY_THROW );
     const Reference< XEnumeration > xTextEnum( xEA->createEnumeration() );
 
+    std::optional<SvXMLElementExport> aElem;
+
     if (doExport)
     {
         const Reference<rdf::XMetadatable> xMeta(xTextContent, UNO_QUERY_THROW);
@@ -4071,10 +4075,9 @@ void XMLTextParagraphExport::exportMeta(
         // xml:id and RDFa for RDF metadata
         GetExport().AddAttributeXmlId(xMeta);
         GetExport().AddAttributesRDFa(xTextContent);
-    }
 
-    SvXMLElementExport aElem( GetExport(), doExport,
-        XML_NAMESPACE_TEXT, XML_META, false, false );
+        aElem.emplace( GetExport(), XML_NAMESPACE_TEXT, XML_META, false, false );
+    }
 
     // recurse to export content
     exportTextRangeEnumeration(xTextEnum, i_bAutoStyles, i_isProgress, rPrevCharIsSpace);
@@ -4243,11 +4246,12 @@ void XMLTextParagraphExport::ExportContentControl(
         }
     }
 
-    SvXMLElementExport aElem(GetExport(), bExport, XML_NAMESPACE_LO_EXT, XML_CONTENT_CONTROL, false,
-                             false);
+    std::optional<SvXMLElementExport> aElem;
 
     if (bExport)
     {
+        aElem.emplace(GetExport(), XML_NAMESPACE_LO_EXT, XML_CONTENT_CONTROL, false, false);
+
         // Export list items of dropdowns.
         uno::Sequence<beans::PropertyValues> aListItems;
         xPropertySet->getPropertyValue(u"ListItems"_ustr) >>= aListItems;
@@ -4267,7 +4271,7 @@ void XMLTextParagraphExport::ExportContentControl(
                 GetExport().AddAttribute(XML_NAMESPACE_LO_EXT, XML_VALUE, aValue);
             }
 
-            SvXMLElementExport aItem(GetExport(), bExport, XML_NAMESPACE_LO_EXT, XML_LIST_ITEM, false,
+            SvXMLElementExport aItem(GetExport(), XML_NAMESPACE_LO_EXT, XML_LIST_ITEM, false,
                     false);
         }
     }

@@ -1079,10 +1079,13 @@ void SvXMLExport::ImplExportSettings()
     nSettingsCount += GetDocumentSpecificSettings( aSettings );
 
     {
-        SvXMLElementExport aElem( *this,
-                                nSettingsCount != 0,
-                                XML_NAMESPACE_OFFICE, XML_SETTINGS,
-                                true, true );
+        std::optional<SvXMLElementExport> aElem;
+        if (nSettingsCount != 0)
+        {
+            aElem.emplace( *this,
+                           XML_NAMESPACE_OFFICE, XML_SETTINGS,
+                           true, true );
+        }
 
         SettingsExportFacade aSettingsExportContext( *this );
         XMLSettingsExportHelper aSettingsExportHelper( aSettingsExportContext );
@@ -1183,9 +1186,9 @@ void SvXMLExport::ImplExportContent()
                 eClass = XML_DRAWING;
             // <office:body ...>
             SetBodyAttributes();
-            SvXMLElementExport aElem( *this, meClass != XML_TOKEN_INVALID,
-                                      XML_NAMESPACE_OFFICE, eClass,
-                                        true, true );
+            std::optional<SvXMLElementExport> aElem;
+            if (meClass != XML_TOKEN_INVALID)
+                aElem.emplace( *this, XML_NAMESPACE_OFFICE, eClass, true, true );
 
             ExportContent_();
         }
@@ -2539,7 +2542,6 @@ SvXMLElementExport::SvXMLElementExport(
     bool bIWSInside )
     : mrExport( rExp )
     , mbIgnoreWhitespaceInside( bIWSInside )
-    , mbDoSomething( true )
 {
     StartElement( nPrefixKey, rLName, bIWSOutside );
 }
@@ -2552,24 +2554,8 @@ SvXMLElementExport::SvXMLElementExport(
     bool bIWSInside )
     : mrExport( rExp )
     , mbIgnoreWhitespaceInside( bIWSInside )
-    , mbDoSomething( true )
 {
     StartElement( nPrefixKey, GetXMLToken(eLName), bIWSOutside );
-}
-
-SvXMLElementExport::SvXMLElementExport(
-    SvXMLExport& rExp,
-    bool bDoSth,
-    sal_uInt16 nPrefixKey,
-    enum XMLTokenEnum eLName,
-    bool bIWSOutside,
-    bool bIWSInside )
-    : mrExport( rExp )
-    , mbIgnoreWhitespaceInside( bIWSInside )
-    , mbDoSomething( bDoSth )
-{
-    if ( mbDoSomething )
-        StartElement( nPrefixKey, GetXMLToken( eLName ), bIWSOutside );
 }
 
 SvXMLElementExport::SvXMLElementExport(
@@ -2579,7 +2565,6 @@ SvXMLElementExport::SvXMLElementExport(
     bool bIWSInside )
     : mrExport( rExp )
     , mbIgnoreWhitespaceInside( bIWSInside )
-    , mbDoSomething( true )
 {
     maElementName = rQName;
     rExp.StartElement( rQName, bIWSOutside );
@@ -2587,10 +2572,7 @@ SvXMLElementExport::SvXMLElementExport(
 
 SvXMLElementExport::~SvXMLElementExport()
 {
-    if ( mbDoSomething )
-    {
-        mrExport.EndElement( maElementName, mbIgnoreWhitespaceInside );
-    }
+    mrExport.EndElement( maElementName, mbIgnoreWhitespaceInside );
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

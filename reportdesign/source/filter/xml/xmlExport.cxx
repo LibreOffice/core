@@ -899,7 +899,7 @@ void ORptExport::handleEToken(const Reference<XReportControlModel>& xReportEleme
     if (eToken == XML_SUB_DOCUMENT && xReportDefinition.is())
     {
         SvXMLElementExport aOfficeElement( *this, XML_NAMESPACE_OFFICE, XML_BODY, true, true );
-        SvXMLElementExport aElem( *this, true,
+        SvXMLElementExport aElem( *this,
                                 XML_NAMESPACE_OFFICE, XML_REPORT,
                                   true, true );
 

@@ -1026,15 +1026,14 @@ void XMLTextFieldExport::ExportField(
 
         // export span with style (if necessary)
         // (except for combined characters field)
+        std::optional<SvXMLElementExport> aSpan;
         if( bHasStyle )
         {
             // export <text:span> element
             GetExport().AddAttribute( XML_NAMESPACE_TEXT, XML_STYLE_NAME,
                             GetExport().EncodeStyleName( sStyle ) );
+            aSpan.emplace(GetExport(), XML_NAMESPACE_TEXT, XML_SPAN, false, false);
         }
-        SvXMLElementExport aSpan( GetExport(), bHasStyle,
-                                  XML_NAMESPACE_TEXT, XML_SPAN,
-                                  false, false);
 
         // finally, export the field itself
         ExportFieldHelper( rTextField, xPropSet, xRangePropSet, nToken,
@@ -2392,6 +2391,8 @@ void XMLTextFieldExport::ExportMetaField(
     const Reference < XEnumerationAccess > xEA( i_xMeta, UNO_QUERY_THROW );
     const Reference < XEnumeration > xTextEnum( xEA->createEnumeration() );
 
+    std::optional<SvXMLElementExport> aElem;
+
     if (doExport)
     {
         const Reference<rdf::XMetadatable> xMeta( i_xMeta, UNO_QUERY_THROW );
@@ -2407,10 +2408,9 @@ void XMLTextFieldExport::ExportMetaField(
 
         // xml:id for RDF metadata
         GetExport().AddAttributeXmlId(xMeta);
-    }
 
-    SvXMLElementExport aElem( GetExport(), doExport,
-        XML_NAMESPACE_TEXT, XML_META_FIELD, false, false );
+        aElem.emplace(GetExport(), XML_NAMESPACE_TEXT, XML_META_FIELD, false, false);
+    }
 
     // recurse to export content
     GetExport().GetTextParagraphExport()->
