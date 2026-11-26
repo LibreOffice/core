@@ -156,6 +156,9 @@ abstract class JSDialogComponent {
 	public setTabs(tabs: any[]) {}
 
 	// eslint-disable-next-line @typescript-eslint/no-empty-function
+	public selectedTab(id: string) {}
+
+	// eslint-disable-next-line @typescript-eslint/no-empty-function
 	public showTabs() {}
 
 	// eslint-disable-next-line @typescript-eslint/no-empty-function

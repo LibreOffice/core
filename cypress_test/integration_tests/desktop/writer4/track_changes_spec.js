@@ -666,4 +666,20 @@ describe(['tagdesktop'], 'Manage Changes sidebar panel', function() {
 		// Then no change is left in the list:
 		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length', 0);
 	});
+
+	it('The Filter tab of the panel opens', function() {
+		// When opening the Manage Changes deck:
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:SidebarDeck.SwManageChangesDeck');
+		});
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length.greaterThan', 3);
+
+		// And opening the Filter tab:
+		cy.cGet('#sidebar-dock-wrapper #tabcontrol-2').click();
+
+		// Then the filter page shows in place of the list:
+		cy.cGet('#sidebar-dock-wrapper #filter').should('be.visible');
+		cy.cGet('#sidebar-dock-wrapper #RedlineFilterPage #datecond').should('be.visible');
+		cy.cGet('#sidebar-dock-wrapper #view').should('not.be.visible');
+	});
 });
