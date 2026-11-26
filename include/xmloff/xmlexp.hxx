@@ -679,6 +679,9 @@ class XMLOFF_DLLPUBLIC SvXMLElementExport
         const bool bIgnoreWhitespaceOutside );
 
 public:
+    // Copying an instance of this class would probably go wrong because the destructors would end
+    // up closing the tag twice so let’s disallow that.
+    SvXMLElementExport(const SvXMLElementExport&) = delete;
 
     // The constructor prints a start tag that has the common attributes
     // of the XMLExport instance attached.
