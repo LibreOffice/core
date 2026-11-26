@@ -242,6 +242,22 @@ function addSlide(numberOfSlides) {
 	cy.log('<< addSlide - end');
 }
 
+// Click the empty part of the slide sorter, 20 px below the last slide.
+function clickEmptyAreaOfSlideSorter() {
+	cy.log('>> clickEmptyAreaOfSlideSorter - start');
+
+	cy.cGet('#slide-sorter .preview-frame').last().then(function (frames) {
+		cy.cGet('#slide-sorter').then(function (sorter) {
+			var sorterRect = sorter[0].getBoundingClientRect();
+			var frameRect = frames[0].getBoundingClientRect();
+			expect(frameRect.bottom + 20, 'empty space below the last slide').to.be.below(sorterRect.bottom);
+			cy.cGet('#slide-sorter').click(sorterRect.width / 2, frameRect.bottom - sorterRect.top + 20);
+		});
+	});
+
+	cy.log('<< clickEmptyAreaOfSlideSorter - end');
+}
+
 //change multiple slides
 function changeSlide(changeNum,direction) {
 	cy.log('>> changeSlide - start');
@@ -361,6 +377,7 @@ module.exports.removeShapeSelection = removeShapeSelection;
 module.exports.selectTextOfShape = selectTextOfShape;
 module.exports.dblclickOnSelectedShape = dblclickOnSelectedShape;
 module.exports.addSlide = addSlide;
+module.exports.clickEmptyAreaOfSlideSorter = clickEmptyAreaOfSlideSorter;
 module.exports.changeSlide = changeSlide;
 module.exports.selectTableInTheCenter = selectTableInTheCenter;
 module.exports.getSlideShow = getSlideShow;

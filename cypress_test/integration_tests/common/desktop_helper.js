@@ -1019,6 +1019,25 @@ function shareDocumentAcrossTests(filePath, options) {
 	});
 }
 
+// Opens the backstage, the File view that covers the document. A browser run has no backstage
+// unless the integration asks for one, so the view is built here, as the app builds it.
+function openBackstage() {
+	cy.log('>> openBackstage - start');
+
+	cy.getFrameWindow().then(function (win) {
+		if (!win.app.map.backstageView)
+			win.app.map.backstageView = new win.L.Control.BackstageView(win.app.map);
+		win.app.map.backstageView.show();
+	});
+	cy.cGet('.backstage-view').should('be.visible');
+	cy.cGet('.backstage-view').should(function (backstage) {
+		expect(backstage[0].contains(backstage[0].ownerDocument.activeElement),
+			'the focus is in the backstage').to.be.true;
+	});
+
+	cy.log('<< openBackstage - end');
+}
+
 module.exports.showSidebar = showSidebar;
 module.exports.hideSidebar = hideSidebar;
 module.exports.hideSidebarImpress = hideSidebarImpress;
@@ -1074,3 +1093,4 @@ module.exports.getUndoCount = getUndoCount;
 module.exports.undoAll = undoAll;
 module.exports.closeAnyOpenDialogs = closeAnyOpenDialogs;
 module.exports.shareDocumentAcrossTests = shareDocumentAcrossTests;
+module.exports.openBackstage = openBackstage;

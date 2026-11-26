@@ -576,9 +576,35 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			}
 		}
 
+		if (this._passesShortcutToDocument(ev, comment) && this._isInsertSlideKey(ev)) {
+			this._insertPart(ev);
+			return;
+		}
+
 		if (this._slideSorterFocused()) {
 			this._handleSlideSorterKey(ev);
 		}
+	},
+
+	// _passesShortcutToDocument - the focus is outside the document, and the shortcuts of the
+	// document act on the document from there, as on desktop. A text field keeps the keys for its
+	// text, a widget that took the key acts on it itself, and a comment in editing and a slideshow
+	// on the full screen keep the keys. The backstage hides the document, so the shortcuts of the
+	// document do nothing while it is open. The document's own key handling covers the focus in
+	// the document.
+	// commentInEditing is the comment that is being edited, if there is one.
+	_passesShortcutToDocument: function (ev, commentInEditing) {
+		return !this._map.hasFocus() && !ev.altKey && !ev.defaultPrevented
+			&& !this._isTextField(document.activeElement)
+			&& !this._isSlideShowFullscreen()
+			&& !this._isBackstageOpen()
+			&& !commentInEditing;
+	},
+
+	// _isInsertSlideKey - Ctrl+M, the shortcut of New Slide in a presentation.
+	_isInsertSlideKey: function (ev) {
+		return this._map.getDocType() === 'presentation' && this._isCtrlKey(ev)
+			&& !ev.shiftKey && ev.keyCode === this.keyCodes.M;
 	},
 
 	// _handleSlideSorterKey - acts on the slides the sorter shows: the range of selected
@@ -720,6 +746,17 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		}
 	},
 
+	// _isSlideShowFullscreen - a slideshow fills the screen, and it takes the keys.
+	_isSlideShowFullscreen: function () {
+		return (this._map.slideShow && this._map.slideShow.fullscreen) ||
+			(this._map.slideShowPresenter && this._map.slideShowPresenter.isFullscreen());
+	},
+
+	// _isBackstageOpen - the backstage, the File view, covers the document.
+	_isBackstageOpen: function () {
+		return !!(this._map.backstageView && this._map.backstageView.isOpen());
+	},
+
 	// _handleKeyEvent - checks if the given keyboard event shall trigger
 	// a message to coolwsd, and calls the given keyEventFn(type, charcode, keycode)
 	// callback if so.
@@ -729,8 +766,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			return;
 
 		app.idleHandler.notifyActive();
-		if ((this._map.slideShow && this._map.slideShow.fullscreen) ||
-			(this._map.slideShowPresenter && this._map.slideShowPresenter.isFullscreen())) {
+		if (this._isSlideShowFullscreen()) {
 			return;
 		}
 
@@ -1216,6 +1252,17 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			keyCode === this.keyCodes.TAB ||
 			keyCode === this.keyCodes.A ||
 			(keyCode >= this.keyCodes.F1 && keyCode <= this.keyCodes.F12);
+	},
+
+	// _isTextField - the element takes typed text, and the browser undoes the typing in it.
+	_isTextField: function (element) {
+		if (!element)
+			return false;
+		if (element.isContentEditable || element.tagName === 'TEXTAREA')
+			return true;
+		return element.tagName === 'INPUT' && !element.readOnly &&
+			!['button', 'checkbox', 'color', 'file', 'image', 'radio', 'range', 'reset', 'submit']
+				.includes(element.type);
 	},
 
 	// Given a DOM keyboard event that happened while the Control key was depressed,

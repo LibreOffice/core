@@ -83,6 +83,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		this._partsPreviewCont.setAttribute('role', 'listbox');
 		this._partsPreviewCont.setAttribute('aria-multiselectable', 'true');
 		this._partsPreviewCont.onscroll = this._onScroll.bind(this);
+		this._partsPreviewCont.addEventListener('click', this._onEmptyAreaClick.bind(this));
 		this._idNum = 0;
 		this._width = 0;
 		this._height = 0;
@@ -148,7 +149,6 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		map.on('scrolltopart', this._scrollToPart, this);
 		map.on('beforerequestpreview', this._beforeRequestPreview, this);
 		map.on('updatesections', this._updateSections, this);
-		map.on('docloaded', this._focusCurrentSlideOnLoad, this);
 		app.events.on('slidelink:changed', this._onLinksChanged.bind(this));
 		map.on('addview', this._updateViewAvatars, this);
 		map.on('removeview', this._updateViewAvatars, this);
@@ -217,6 +217,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 					window.L.DomUtil.addClass(this._previewTiles[selectedPart], 'preview-img-currentpart');
 				this._ensureVisiblePreviews(); // Load previews.
 				this._previewInitialized = true;
+				this._focusCurrentSlideOnLoad();
 				this._updateSelectedSection();
 				// The link list may be known before the previews are.
 				this._updatePresentationHeaders(true);
@@ -4201,14 +4202,16 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		       this._previewTiles.indexOf(active) !== -1;
 	},
 
-	focusCurrentSlide: function () {
+	// With scrollToSlide false the sorter stays where it is.
+	focusCurrentSlide: function (scrollToSlide = true) {
 		var selectedPart = this._map._docLayer._selectedPart;
 		var img = this._previewTiles[selectedPart];
 		if (!img)
 			return;
 
 		img.focus({preventScroll: true});
-		this._scrollToPart(selectedPart);
+		if (scrollToSlide)
+			this._scrollToPart(selectedPart);
 
 		if (document.activeElement === img) {
 			this.partsFocused = true;
@@ -4216,14 +4219,27 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		}
 	},
 
-	// On load, move focus to the current slide preview so arrow keys
+	// A click on the empty part of the sorter, between or below the slides, leaves the keyboard
+	// with the sorter, as on desktop, so Ctrl+M, the arrows and Delete act on the slides. The
+	// current slide takes the focus where it is, and the sorter does not scroll to it. A click on a
+	// control in the sorter, such as a section header, keeps the focus on that control.
+	_onEmptyAreaClick: function () {
+		if (!window.mode.isDesktop() || !this._previewInitialized || app.file.fileBasedView)
+			return;
+		if (this._partsPreviewCont.contains(document.activeElement))
+			return;
+		this.focusCurrentSlide(false);
+	},
+
+	// On load on desktop, move focus to the current slide preview so arrow keys
 	// navigate the slides right away. Only take focus while it still rests
 	// on the document itself; if the user has already moved it to another
-	// control, leave it where they put it.
-	_focusCurrentSlideOnLoad: function (e) {
-		if (!e || !e.status)
-			return;
-		if (!this._previewInitialized)
+	// control, leave it where they put it. This runs once, when the previews
+	// are first built. Every status message fires 'docloaded', among them the
+	// one a new slide brings, so a focus taken there pulled the keyboard out
+	// of the document after the first Ctrl+M, and the sorter dropped the next.
+	_focusCurrentSlideOnLoad: function () {
+		if (!window.mode.isDesktop())
 			return;
 
 		var active = document.activeElement;
@@ -4232,7 +4248,6 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			return;
 
 		this.focusCurrentSlide();
-		this.partsFocused = true;
 	},
 });
 
