@@ -37,6 +37,7 @@
 #include <com/sun/star/drawing/ConnectorType.hpp>
 #include <com/sun/star/drawing/RectanglePoint.hpp>
 
+#include <sdpdffilter.hxx>
 #include <stlpool.hxx>
 
 #include <animations/animationnodehelper.hxx>
@@ -1183,6 +1184,17 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testDrawObjectLinkDeferred)
     CPPUNIT_ASSERT_MESSAGE("OLE placeholder should exist after import", pOleObj);
     CPPUNIT_ASSERT_MESSAGE("OLE link should be deferred, not created during import",
                            pOleObj->HasDeferredLink());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTest, testPDFImportTooManyPages)
+{
+    auto pPdfium = vcl::pdf::PDFiumLibrary::get();
+    if (!pPdfium)
+        return;
+
+    // The pdf declares 65665 pages, more than a Draw document can hold, so the import fails.
+    SvFileStream aFileStream(createFileURL(u"pdf/too-many-pages.pdf"), StreamMode::READ);
+    CPPUNIT_ASSERT(!TestFODGExportPDF(aFileStream));
 }
 
 CPPUNIT_TEST_FIXTURE(SdImportTest, testDrawImageRemoteNotFetched)
