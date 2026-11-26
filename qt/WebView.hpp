@@ -226,6 +226,8 @@ public:
     // The URIs of the files of the documents that are open, as strings.
     static std::set<std::string> openDocumentURIs();
     static const std::vector<WebView*>& getAllInstances() { return s_instances; }
+    /// Tells the backstage of every page that the stored provider file of an account changed.
+    static void tellPagesProviderFilesChanged();
     void activateWindow();
     /// True while a user-initiated save is in flight - see
     /// Bridge::isSaveInFlight.  Used by the close handler so that

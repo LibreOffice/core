@@ -1527,6 +1527,15 @@ void WebView::applyUIZoomToAll()
         instance->applyUIZoom();
 }
 
+void WebView::tellPagesProviderFilesChanged()
+{
+    // A discarded tab has no view, and reads the files when it loads again.
+    for (WebView* instance : s_instances)
+        if (instance->_webView)
+            instance->_webView->page()->runJavaScript(
+                QStringLiteral("window.app?.map?.backstageView?.onProviderFilesChanged();"));
+}
+
 void WebView::queryGnomeFontScalingUpdateZoom()
 {
     QDBusInterface portalInterface("org.freedesktop.portal.Desktop",

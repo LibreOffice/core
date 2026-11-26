@@ -209,6 +209,27 @@ describe('Backstage provider files', function () {
 		nodeassert.deepStrictEqual(tileLogos(), [logo]);
 	});
 
+	it('shows a file that arrived while the Open view is shown when the app says the files changed', async function () {
+		createBackstage();
+		await showOpenView();
+		await nextTask();
+		answers[getFilesCall] = () => replyWithFile({ server: { logo: logo } });
+		view.onProviderFilesChanged();
+		await page.waitFor(() => tileLogos().includes(logo), 'the server logo');
+		nodeassert.deepStrictEqual(tileLogos(), [logo]);
+	});
+
+	it('leaves the files alone when the app says the files changed on another view', async function () {
+		createBackstage();
+		view.show();
+		await page.waitFor(() => activeTab() === 'backstage-home', 'the Home view');
+		const askedBefore = timesAsked(getFilesCall);
+		view.onProviderFilesChanged();
+		await nextTask();
+		nodeassert.strictEqual(timesAsked(getFilesCall), askedBefore);
+		nodeassert.strictEqual(activeTab(), 'backstage-home');
+	});
+
 	it('draws the icon of the kind when the app cannot read the files', async function () {
 		answers[getFilesCall] = () => Promise.reject(new Error('no answer'));
 		createBackstage();

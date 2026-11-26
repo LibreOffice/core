@@ -108,6 +108,13 @@ class BackstageView extends window.L.Class {
 		if (this.isVisible && request === this.viewRequest) this.renderOpenView();
 	}
 
+	// Reads the provider files again when the view that shows them is open.
+	public onProviderFilesChanged(): void {
+		if (!this.isVisible || !this.hasAccountStore()) return;
+		const openTab = document.getElementById('backstage-open');
+		if (openTab?.classList.contains('active')) this.loadProviderFiles();
+	}
+
 	private applyProviderFiles(): void {
 		BackstageCloudKinds.replaceProviderFiles(
 			this.providerFilesReply,

@@ -950,6 +950,14 @@ std::optional<QByteArray> CloudAccountPage::receiveMessage(const QUrl& origin, c
         return callBridge(kind, whole);
 }
 
+/// Tells the pages when the provider file of the account has another text than textBefore.
+static void tellPagesIfProviderFileChanged(const AccountPresets& presets,
+                                           const std::optional<std::string>& textBefore)
+{
+    if (presets.providerFileText() != textBefore)
+        WebView::tellPagesProviderFilesChanged();
+}
+
 /// Removes the stored files of the account that the group of a settings list no longer names.
 /// Answers the uris of the entries whose file the account does not hold yet, as a JSON array.
 /// entriesJson is that group: a JSON array of objects with "uri" and "stamp".
@@ -966,7 +974,9 @@ static QByteArray applyAccountPresetList(const QString& accountId, const QString
             listed.push_back({ entry["uri"].toString().toStdString(),
                                entry["stamp"].toVariant().toString().toStdString() });
         }
+        const std::optional<std::string> providerFileBefore = presets->providerFileText();
         presets->removeUnlisted(list.toStdString(), group.toStdString(), listed);
+        tellPagesIfProviderFileChanged(*presets, providerFileBefore);
         for (const std::string& uri :
              presets->outdatedUris(list.toStdString(), group.toStdString(), listed))
             wanted.append(QString::fromStdString(uri));
@@ -1002,8 +1012,13 @@ static QByteArray finishAccountPresetFile(const QString& accountId, const QStrin
                                           const QString& stamp)
 {
     std::optional<AccountPresets> presets = Application::getAccountPresets(accountId);
-    const bool stored = presets && presets->finishFile(list.toStdString(), group.toStdString(),
-                                                       uri.toStdString(), stamp.toStdString());
+    if (!presets)
+        return QByteArrayLiteral("false");
+
+    const std::optional<std::string> providerFileBefore = presets->providerFileText();
+    const bool stored = presets->finishFile(list.toStdString(), group.toStdString(),
+                                            uri.toStdString(), stamp.toStdString());
+    tellPagesIfProviderFileChanged(*presets, providerFileBefore);
     return stored ? QByteArrayLiteral("true") : QByteArrayLiteral("false");
 }
 
