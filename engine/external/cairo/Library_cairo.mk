@@ -43,6 +43,11 @@ $(eval $(call gb_Library_use_static_libraries,cairo, \
 	freetype \
 ))
 
+# for the SBOM, which knows of static links only from externals
+$(foreach external,fontconfig freetype libexpat, \
+	$(eval $(call gb_Helper_LinkTarget_use_external,$(call gb_Library_get_linktarget,cairo),$(external))) \
+)
+
 $(eval $(call gb_Library_use_externals,cairo,\
 	pixman \
 	zlib \

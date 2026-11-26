@@ -1213,6 +1213,9 @@ $(call gb_LinkTarget_add_libs,$(1),\
 		-L$(gb_UnpackedTarball_workdir)/fontconfig/src/.libs -lfontconfig \
 	) \
 )
+ifeq ($(OS),WNT)
+$(call gb_Helper_LinkTarget_use_external,$(1),fontconfig)
+endif
 
 endef
 
