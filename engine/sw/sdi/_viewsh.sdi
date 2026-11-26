@@ -421,6 +421,11 @@ interface BaseTextEditView
     [
         ExecMethod = Execute;
     ]
+    FN_COMPARE_OPTIONS_DLG // status()
+    [
+        ExecMethod = Execute;
+        DisableFlags="SfxDisableFlags::SwOnMailboxEditor";
+    ]
     FN_UPDATE_TOX // status()
     [
         ExecMethod = Execute ;

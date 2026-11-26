@@ -35,6 +35,7 @@
           </menu:menupopup>
       </menu:menu>
       <menu:menuitem menu:id=".uno:CompareDocuments" menu:style="text"/>
+      <menu:menuitem menu:id=".uno:CompareDocumentsOptions" menu:style="text"/>
       <menu:menuitem menu:id=".uno:MergeDocuments" menu:style="text"/>
       <menu:menuseparator/>
       <menu:menuitem menu:id=".uno:Reload" menu:style="text"/>

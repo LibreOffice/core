@@ -2184,6 +2184,24 @@
         </info>
         <value>true</value>
       </prop>
+      <prop oor:name="CompareTables" oor:type="xs:boolean" oor:nillable="false">
+        <info>
+          <desc>Specifies whether comparing documents reports changes to the content of tables. When false, a table matches any table at the same place in the other document.</desc>
+        </info>
+        <value>true</value>
+      </prop>
+      <prop oor:name="CompareTextFrames" oor:type="xs:boolean" oor:nillable="false">
+        <info>
+          <desc>Specifies whether comparing documents reports changes to the text inside text frames.</desc>
+        </info>
+        <value>true</value>
+      </prop>
+      <prop oor:name="CompareHeadersFooters" oor:type="xs:boolean" oor:nillable="false">
+        <info>
+          <desc>Specifies whether comparing documents reports changes to the text of headers and footers.</desc>
+        </info>
+        <value>true</value>
+      </prop>
     </group>
     <group oor:name="Insert">
       <info>

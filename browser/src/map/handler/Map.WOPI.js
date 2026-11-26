@@ -335,7 +335,13 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		if (this.DisableInsertLocalImage) {
 			JSDialog.MenuDefinitions.set('InsertImageMenu', []);
 			JSDialog.MenuDefinitions.set('InsertMultimediaMenu', []);
-			JSDialog.MenuDefinitions.set('CompareDocumentsMenu', []);
+			// Comparison options stay available without the local file entry.
+			JSDialog.MenuDefinitions.set(
+				'CompareDocumentsMenu',
+				JSDialog.MenuDefinitions.get('CompareDocumentsMenu').filter(
+					(entry) => entry.action !== 'localcomparedocuments',
+				),
+			);
 		}
 
 		var menuEntriesImage = JSDialog.MenuDefinitions.get('InsertImageMenu');
@@ -351,6 +357,11 @@ window.L.Map.WOPI = window.L.Handler.extend({
 			menuEntriesMultimedia.push({action: 'remotemultimedia', text: _UNO('.uno:InsertAVMedia', '', true)});
 
 			menuEntriesCompare.unshift({action: 'remotecomparedocuments', text: _('Compare Document...')});
+		}
+
+		// The separator only divides the compare entries from the options.
+		if (menuEntriesCompare.length && menuEntriesCompare[0].type === 'separator') {
+			menuEntriesCompare.shift();
 		}
 
 		this._insertImageMenuSetupDone = true;

@@ -480,6 +480,9 @@ struct CmpOptionsContainer
     int nIgnoreLen;
     bool bUseRsid;
     bool bCompareFormatting;
+    bool bCompareTables;
+    bool bCompareTextFrames;
+    bool bCompareHeadersFooters;
 };
 
 }
@@ -1186,6 +1189,9 @@ sal_uLong SwCompareLine::GetHashValue() const
 
     case SwNodeType::Table:
         {
+            // All tables hash the same when their content is not compared.
+            if( !CmpOptions.bCompareTables )
+                break;
             const SwNode* pEndNd = m_pNode->EndOfSectionNode();
             SwNodeIndex aIdx( *m_pNode );
             while( &aIdx.GetNode() != pEndNd )
@@ -1515,6 +1521,13 @@ bool SwCompareLine::CompareNode( const SwNode& rDstNd, const SwNode& rSrcNd )
         {
             const SwTableNode& rTSrcNd = static_cast<const SwTableNode&>(rSrcNd);
             const SwTableNode& rTDstNd = static_cast<const SwTableNode&>(rDstNd);
+
+            // A table matches any other table when table content is not compared.
+            if( !CmpOptions.bCompareTables )
+            {
+                bRet = true;
+                break;
+            }
 
             bRet = ( rTSrcNd.EndOfSectionIndex() - rTSrcNd.GetIndex() ) ==
                    ( rTDstNd.EndOfSectionIndex() - rTDstNd.GetIndex() );
@@ -2258,7 +2271,7 @@ void CompareData::AddSameText( const SwNode& rDstNd, const SwNode& rSrcNd )
     // A table is one line. Its text is the same in both documents, so pair up its paragraphs.
     const SwNode* pDstStart = rDstNd.IsEndNode() ? rDstNd.StartOfSectionNode() : &rDstNd;
     const SwNode* pSrcStart = rSrcNd.IsEndNode() ? rSrcNd.StartOfSectionNode() : &rSrcNd;
-    if( !pDstStart->IsTableNode() || !pSrcStart->IsTableNode() )
+    if( !pDstStart->IsTableNode() || !pSrcStart->IsTableNode() || !CmpOptions.bCompareTables )
         return;
 
     const SwNodes& rDstNodes = pDstStart->GetNodes();
@@ -2970,7 +2983,7 @@ namespace
         //if we have the same number of frames then try to compare within them
         const sw::SpzFrameFormats* pSrcFrameFormats = rSrcDoc.GetSpzFrameFormats();
         const sw::SpzFrameFormats* pDestFrameFormats = rDestDoc.GetSpzFrameFormats();
-        if (pSrcFrameFormats->size() == pDestFrameFormats->size())
+        if (CmpOptions.bCompareTextFrames && pSrcFrameFormats->size() == pDestFrameFormats->size())
         {
             for(sw::FrameFormats<sw::SpzFrameFormat*>::size_type i = 0; i < pSrcFrameFormats->size(); ++i)
             {
@@ -3004,7 +3017,7 @@ namespace
                 return;
             addTextComparator(*pSrcIndex, *pDestIndex);
         };
-        for (size_t i = 0; i < rDestDoc.GetPageDescCnt(); ++i)
+        for (size_t i = 0; CmpOptions.bCompareHeadersFooters && i < rDestDoc.GetPageDescCnt(); ++i)
         {
             const SwPageDesc& rDestDesc = rDestDoc.GetPageDesc(i);
             if (!rDestDesc.IsUsed())
@@ -3173,6 +3186,10 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
         CmpOptions.nIgnoreLen = mod->IsIgnorePieces() ? mod->GetPieceLen() : 0;
     }
     CmpOptions.bCompareFormatting = officecfg::Office::Writer::Comparison::CompareFormatting::get();
+    CmpOptions.bCompareTables = officecfg::Office::Writer::Comparison::CompareTables::get();
+    CmpOptions.bCompareTextFrames = officecfg::Office::Writer::Comparison::CompareTextFrames::get();
+    CmpOptions.bCompareHeadersFooters
+        = officecfg::Office::Writer::Comparison::CompareHeadersFooters::get();
 
     GetIDocumentUndoRedo().StartUndo(SwUndoId::EMPTY, nullptr);
     bool bDocWasModified = getIDocumentState().IsModified();
@@ -3424,6 +3441,9 @@ tools::Long SwDoc::MergeDoc( const SwDoc& rDoc )
         return 0;
 
     tools::Long nRet = 0;
+
+    // Merging pairs up the main text including all tables, whatever the comparison options say.
+    CmpOptions.bCompareTables = true;
 
     GetIDocumentUndoRedo().StartUndo(SwUndoId::EMPTY, nullptr);
 

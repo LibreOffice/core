@@ -140,6 +140,7 @@ $(eval $(call gb_Library_add_exception_objects,swui,\
     sw/source/ui/seclabel/SwSecurityLabelTarget \
     sw/source/ui/index/swuiidxmrk \
     sw/source/ui/misc/bookmark \
+    sw/source/ui/misc/compareoptionsdlg \
     sw/source/ui/misc/contentcontroldlg \
     sw/source/ui/misc/contentcontrollistitemdlg \
     sw/source/ui/misc/pagenumberdlg \

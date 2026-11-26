@@ -3484,6 +3484,75 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testMakeRedlineParagraphFormatTwice)
     CPPUNIT_ASSERT_EQUAL(RedlineType::ParagraphFormat, rRedlines[0]->GetType());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTablesOff)
+{
+    // Given the setting to compare tables turned off:
+    {
+        auto pChanges = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Writer::Comparison::CompareTables::set(false, pChanges);
+        pChanges->commit();
+    }
+    comphelper::ScopeGuard aGuard([] {
+        auto pChanges = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Writer::Comparison::CompareTables::set(true, pChanges);
+        pChanges->commit();
+    });
+    // And a document where only the text in the cells of a table was reworded:
+    createSwDoc("compare-table-reworded-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-table-reworded-old.fodt");
+
+    // Then nothing is shown as changed:
+    CPPUNIT_ASSERT(getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable().empty());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsHeadersFootersOff)
+{
+    // Given the setting to compare headers and footers turned off:
+    {
+        auto pChanges = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Writer::Comparison::CompareHeadersFooters::set(false, pChanges);
+        pChanges->commit();
+    }
+    comphelper::ScopeGuard aGuard([] {
+        auto pChanges = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Writer::Comparison::CompareHeadersFooters::set(true, pChanges);
+        pChanges->commit();
+    });
+    // And a document where only the text of the header and the footer differs:
+    createSwDoc("compare-header-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-header-old.fodt");
+
+    // Then nothing is shown as changed:
+    CPPUNIT_ASSERT(getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable().empty());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTextFramesOff)
+{
+    // Given the setting to compare text frames turned off:
+    {
+        auto pChanges = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Writer::Comparison::CompareTextFrames::set(false, pChanges);
+        pChanges->commit();
+    }
+    comphelper::ScopeGuard aGuard([] {
+        auto pChanges = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Writer::Comparison::CompareTextFrames::set(true, pChanges);
+        pChanges->commit();
+    });
+    // And a document where only the text inside a text frame differs:
+    createSwDoc("compare-frame-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-frame-old.fodt");
+
+    // Then nothing is shown as changed:
+    CPPUNIT_ASSERT(getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable().empty());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

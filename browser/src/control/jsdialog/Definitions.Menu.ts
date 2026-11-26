@@ -1794,6 +1794,8 @@ menuDefinitions.set('CompareDocumentsMenu', [
 	{ action: 'localcomparedocuments', text: _('Compare Local Document') },
 	// local entry may be removed
 	// remote entries added in Map.WOPI
+	{ id: 'CompareDocumentsMenuSeparator', type: 'separator' },
+	{ text: _('Comparison Options...'), uno: '.uno:CompareDocumentsOptions' },
 ] as Array<MenuDefinition>);
 
 menuDefinitions.set('CharSpacingMenu', [

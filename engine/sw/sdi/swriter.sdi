@@ -3706,6 +3706,22 @@ SfxVoidItem LineNumberingDialog FN_LINE_NUMBERING_DLG
     GroupId = SfxGroupId::Format;
 ]
 
+SfxVoidItem CompareDocumentsOptions FN_COMPARE_OPTIONS_DLG
+()
+[
+    AutoUpdate = FALSE,
+    FastCall = FALSE,
+    ReadOnlyDoc = FALSE,
+    Toggle = FALSE,
+    Container = FALSE,
+    Asynchron;
+
+    AccelConfig = TRUE,
+    MenuConfig = TRUE,
+    ToolBoxConfig = TRUE,
+    GroupId = SfxGroupId::Edit;
+]
+
 SfxVoidItem LineUpSel FN_LINE_UP_SEL
 ()
 [

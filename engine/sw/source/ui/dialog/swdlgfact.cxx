@@ -73,6 +73,7 @@
 #include <javaedit.hxx>
 #include <linenum.hxx>
 #include <titlepage.hxx>
+#include <compareoptionsdlg.hxx>
 #include <mailmrge.hxx>
 #include <mergetbl.hxx>
 #include <multmrk.hxx>
@@ -914,6 +915,11 @@ VclPtr<AbstractInsFootNoteDlg> SwAbstractDialogFactory_Impl::CreateInsFootNoteDl
 VclPtr<VclAbstractDialog> SwAbstractDialogFactory_Impl::CreateTitlePageDlg(weld::Window *pParent)
 {
     return VclPtr<AbstractGenericDialog_Impl<SwTitlePageDlg>>::Create(pParent);
+}
+
+VclPtr<VclAbstractDialog> SwAbstractDialogFactory_Impl::CreateCompareOptionsDlg(weld::Window* pParent)
+{
+    return VclPtr<AbstractGenericDialog_Impl<SwCompareOptionsDlg>>::Create(pParent);
 }
 
 VclPtr<VclAbstractDialog> SwAbstractDialogFactory_Impl::CreateVclSwViewDialog(SwView& rView)

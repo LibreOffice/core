@@ -734,6 +734,15 @@ void SwView::Execute(SfxRequest &rReq)
             pDlg->StartExecuteAsync(aContext);
             break;
         }
+        case FN_COMPARE_OPTIONS_DLG:
+        {
+            SwAbstractDialogFactory* pFact = SwAbstractDialogFactory::Create();
+            ScopedVclPtr<VclAbstractDialog> pDlg(pFact->CreateCompareOptionsDlg(GetFrameWeld()));
+            VclAbstractDialog::AsyncContext aContext;
+            aContext.maEndDialogFn = [](sal_Int32){};
+            pDlg->StartExecuteAsync(aContext);
+            break;
+        }
         case FN_EDIT_LINK_DLG:
             EditLinkDlg();
             break;
