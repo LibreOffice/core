@@ -2744,22 +2744,36 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		start = Math.max(0, Math.min(start, maxIndex));
 		end = Math.max(0, Math.min(end, maxIndex));
 
-		//deselect all slides
-		this._map.deselectAll();
+		if (start !== this._map._docLayer._selectedPart) {
+			this._map.setPart(start);
+			// setPart deleselcts every slide in the engine so we need to
+			// mirror this in online.
+			for (const part of app.impress.partList)
+				part.selected = 0;
+		}
 
-		//reselect the first original selection
-		this._map.setPart(start);
-		this._map.selectPart(start, 1, false);
-
-		if (start < end) {
-			for (var id = start + 1; id <= end; ++id) {
-				this._map.selectPart(id, 1, false);
-			}
-		} else if (start > end) {
-			for (id = start - 1; id >= end; --id) {
-				this._map.selectPart(id, 1, false);
+		// Only the slides whose selection changes are sent to the server, so moving the end of
+		// the range by one slide sends one message. The slides of the range are selected
+		// before the others are deselected, so a slide stays selected all through.
+		const first = Math.min(start, end);
+		const last = Math.max(start, end);
+		const partList = app.impress.partList;
+		let changed = false;
+		for (let id = first; id <= last; ++id) {
+			if (!partList[id].selected) {
+				this._map.selectPart(id, 1, false, false);
+				changed = true;
 			}
 		}
+		for (let id = 0; id < partList.length; ++id) {
+			if ((id < first || id > last) && partList[id].selected) {
+				this._map.selectPart(id, 0, false, false);
+				changed = true;
+			}
+		}
+		if (changed)
+			this._map.fire('updateparts', {});
+
 		this._selectedPartRange = [start, end];
 		if (scrollToEnd)
 			this._scrollToPart(end);
