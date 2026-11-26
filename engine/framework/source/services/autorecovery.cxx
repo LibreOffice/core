@@ -1885,6 +1885,22 @@ void AutoRecovery::implts_readConfig()
     implts_updateTimer();
 }
 
+bool lc_isRecoveryCopyFilter(std::u16string_view sFilterName)
+{
+    return sFilterName == u"MS Word 2007 XML"
+        || sFilterName == u"MS Word 2007 XML Template"
+        || sFilterName == u"Office Open XML Text"
+        || sFilterName == u"Office Open XML Text Template"
+        || sFilterName == u"Calc MS Excel 2007 XML"
+        || sFilterName == u"Calc MS Excel 2007 XML Template"
+        || sFilterName == u"Calc Office Open XML"
+        || sFilterName == u"Calc Office Open XML Template"
+        || sFilterName == u"Impress MS PowerPoint 2007 XML"
+        || sFilterName == u"Impress MS PowerPoint 2007 XML Template"
+        || sFilterName == u"Impress Office Open XML"
+        || sFilterName == u"Impress Office Open XML Template";
+}
+
 void AutoRecovery::implts_specifyDefaultFilterAndExtension(AutoRecovery::TDocumentInfo& rInfo)
 {
     if (rInfo.AppModule.isEmpty())
@@ -1920,6 +1936,10 @@ void AutoRecovery::implts_specifyDefaultFilterAndExtension(AutoRecovery::TDocume
             cpo::uno::UNO_QUERY_THROW);
 
         xModuleProps->getByName(u"ooSetupFactoryActualFilter"_ustr) >>= rInfo.DefaultFilter;
+
+        // In the kit a document in an OOXML format keeps that format in its copy.
+        if (comphelper::COKit::isActive() && lc_isRecoveryCopyFilter(rInfo.RealFilter))
+            rInfo.DefaultFilter = rInfo.RealFilter;
 
         cpo::uno::Reference< css::container::XNameAccess > xFilterCFG(
                 m_xContext->getServiceManager()->createInstanceWithContext(
@@ -2504,8 +2524,8 @@ void AutoRecovery::implts_registerDocument(const cpo::uno::Reference< css::frame
     // By the way - get some information about the default format for saving!
     // and save an information about the real used filter by this document.
     // We save this document with DefaultFilter ... and load it with the RealFilter.
-    implts_specifyDefaultFilterAndExtension(aNew);
     aNew.RealFilter = lDescriptor.getUnpackedValueOrDefault(utl::MediaDescriptor::PROP_FILTERNAME, OUString());
+    implts_specifyDefaultFilterAndExtension(aNew);
 
     // Further we must know, if this document base on a template.
     // Then we must load it in a different way.
@@ -2728,6 +2748,9 @@ void AutoRecovery::implts_markDocumentAsSaved(const cpo::uno::Reference< css::fr
 
     comphelper::SequenceAsHashMap lDescriptor(aInfo.Document->getArgs());
     aInfo.RealFilter = lDescriptor.getUnpackedValueOrDefault(utl::MediaDescriptor::PROP_FILTERNAME, OUString());
+    // In the kit a Save As can change the format of the copy.
+    if (comphelper::COKit::isActive())
+        implts_specifyDefaultFilterAndExtension(aInfo);
 
     cpo::uno::Reference< css::frame::XTitle > xDocTitle(xDocument, cpo::uno::UNO_QUERY);
     if (xDocTitle.is ())
