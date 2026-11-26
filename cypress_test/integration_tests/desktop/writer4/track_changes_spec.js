@@ -149,6 +149,32 @@ describe(['tagdesktop', 'tagnextcloud'], 'Track Changes', function () {
 		});
 	});
 
+	it('Compare documents opens the changes next to the original', function () {
+		// Given a document:
+		desktopHelper.switchUIToNotebookbar();
+		cy.cGet('#Review-tab-label').click();
+
+		// When comparing it with an old version:
+		cy.cGet('#comparedocuments[type=file]').attachFile({ filePath: 'desktop/writer/track_changes_old.odt', encoding: 'binary' });
+
+		// Then Changes and Original shows the document with the changes next to the old version:
+		cy.cGet('#compare-changes-left-title').should(function($el) {
+			expect($el.text()).to.match(/: Changes$/);
+		});
+		cy.cGet('#compare-changes-right-title').should('have.text', 'track_changes_old.odt: Initial Version');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeModes, 'render modes of the two sides').to.deep.equal([0, 1]);
+		});
+
+		// And each title says who last edited that version:
+		cy.cGet('#compare-changes-left-subtitle').should(function($el) {
+			expect($el.text()).to.match(/^Last edited by /);
+		});
+		cy.cGet('#compare-changes-right-subtitle').should(function($el) {
+			expect($el.text()).to.match(/^Last edited by /);
+		});
+	});
+
 	it('Compare remote documents', function () {
 		// Given a document:
 		desktopHelper.switchUIToNotebookbar();

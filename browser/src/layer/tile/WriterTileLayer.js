@@ -39,6 +39,9 @@ window.L.WriterTileLayer = window.L.CanvasTileLayer.extend({
 		if (e.commandName === 'CompareDocumentsProperties') {
 			if (e.state) {
 				app.writer.compareDocumentProperties = e.state;
+				// A compare that this view ran has finished: show the document with the changes
+				// next to the original.
+				app.dispatcher.dispatch('viewchanges-changesandoriginal');
 			}
 		}
 	},
