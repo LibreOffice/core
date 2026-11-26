@@ -3641,6 +3641,35 @@ button.has-img img {
 	background-color: var(--color-background-lighter);
 }
 
+/* Background Video dialog: one step of the spacing scale between the text, the
+   cards and the buttons. The buttons carry a margin of 5px of their own. */
+#modal-dialog-VideoBackgroundDialog #info-modal-container {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-xl);
+	padding-block: var(--spacing-m);
+}
+
+/* The cards start at the edge of the content, so the content shows what is drawn outside it:
+   the focus ring of the first and of the last card. */
+#modal-dialog-VideoBackgroundDialog .root-container.jsdialog {
+	overflow: visible;
+}
+
+#modal-dialog-VideoBackgroundDialog .ui-button-box.end {
+	margin: -5px 0;
+}
+
+/* The buttons take the whole row, and the first one stays at the start side. */
+#modal-dialog-VideoBackgroundDialog .ui-button-box-right {
+	flex: 1;
+	margin-inline-end: -5px;
+}
+
+#modal-dialog-VideoBackgroundDialog #VideoBackgroundDialog-own {
+	margin-inline-end: auto;
+}
+
 /* progressdots: one dot per step, and the dot of the current step stretches
    into a pill in the colour of the document type. The colours are declared on
    the widget root, because --doc-type is declared on the body and a var() in a

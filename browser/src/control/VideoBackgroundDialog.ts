@@ -10,7 +10,7 @@
  */
 
 /*
- * VideoBackgroundDialog offers our sample videos, a video of the user's own, and removal, for the
+ * VideoBackgroundDialog offers no video, our sample videos and a video of the user's own, for the
  * background video of the master slide of the current slide.
  */
 
@@ -48,69 +48,104 @@ class VideoBackgroundDialog {
 		const dialogId = uiManager.generateModalId(id);
 		const samplesId = id + '-samples';
 		const ownId = id + '-own';
-		const removeId = id + '-remove';
+		const applyId = id + '-apply';
 		const cancelId = id + '-cancel';
+		const noneValue = 'none';
 		const samples = VideoBackgroundDialog.getSamples();
 		// The state is the file name of the background video, or "disabled" when there is none.
 		const videoState = app.map['stateChangeHandler'].getItemValue(
 			'.uno:RemoveVideoBackground',
 		);
-		const canRemove = videoState !== 'disabled';
-		const selectedIndex =
-			canRemove && typeof videoState === 'string' ?
-				VideoBackgroundDialog.sampleIndexOf(samples, videoState)
-			:	-1;
+		const hasVideo =
+			typeof videoState === 'string' && videoState !== 'disabled';
+		const sampleIndex =
+			hasVideo ? VideoBackgroundDialog.sampleIndexOf(samples, videoState) : -1;
+		// The card of the background the document has now. A video of the user's own has no
+		// card.
+		let currentValue = '';
+		if (!hasVideo) currentValue = noneValue;
+		else if (sampleIndex >= 0) currentValue = samples[sampleIndex].name;
+		let selectedValue = currentValue;
 
-		const json = uiManager._modalDialogJSON(id, _('Background Video'), true, [
-			{
-				id: id + '-info',
-				type: 'fixedtext',
-				text: _('All slides that use this master slide get this video.'),
-			},
-			{
-				id: samplesId,
-				type: 'iconview',
-				singleclickactivate: true,
-				textWithIconEnabled: true,
-				// A video of the user's own, or no video, matches none of the samples.
-				allowNoSelection: true,
-				entries: samples.map((sample, index) => ({
-					row: index,
-					text: sample.text,
-					tooltip: sample.text,
-					image: app.LOUtil.getURL(
-						'images/videobackgrounds/' + sample.name + '.png',
-					),
-					selected: index === selectedIndex,
-				})),
-			},
-			{
-				id: '',
-				type: 'buttonbox',
-				text: '',
-				enabled: true,
-				vertical: false,
-				layoutstyle: 'end',
-				children: [
-					{
-						id: removeId,
-						type: 'pushbutton',
-						text: _('Remove Background Video'),
-						hidden: !canRemove,
-					},
-					{
-						id: ownId,
-						type: 'pushbutton',
-						text: _('Choose Your Own Video...'),
-					},
-					{ id: cancelId, type: 'pushbutton', text: _('Cancel') },
-				],
-			},
-		]);
+		const json = uiManager._modalDialogJSON(
+			id,
+			_('Background Video'),
+			true,
+			[
+				{
+					id: id + '-info',
+					type: 'fixedtext',
+					text: _('All slides that use this master slide get this video.'),
+				},
+				{
+					id: samplesId,
+					type: 'cardview',
+					text: _('Background Video'),
+					entries: [
+						{
+							value: noneValue,
+							text: _('None'),
+							checked: currentValue === noneValue,
+						},
+						...samples.map((sample) => ({
+							value: sample.name,
+							text: sample.text,
+							image: app.LOUtil.getURL(
+								'images/videobackgrounds/' + sample.name + '.png',
+							),
+							checked: currentValue === sample.name,
+						})),
+					],
+				},
+				{
+					id: id + '-buttons',
+					type: 'buttonbox',
+					text: '',
+					enabled: true,
+					vertical: false,
+					layoutstyle: 'end',
+					children: [
+						{
+							id: ownId,
+							type: 'pushbutton',
+							text: _('Choose Your Own Video...'),
+						},
+						{ id: cancelId, type: 'pushbutton', text: _('Cancel') },
+						{
+							id: applyId,
+							type: 'pushbutton',
+							text: _('Apply'),
+							has_default: true,
+						},
+					],
+				},
+			],
+			currentValue ? samplesId + '-' + currentValue : applyId,
+		);
+
+		const apply = () => {
+			uiManager.closeModal(dialogId);
+			if (selectedValue === currentValue) return;
+			if (selectedValue === noneValue)
+				app.map.sendUnoCommand('.uno:RemoveVideoBackground');
+			else VideoBackgroundDialog.insertSample(selectedValue);
+		};
 
 		uiManager.showModal(
 			json,
 			[
+				{
+					id: samplesId,
+					type: 'change',
+					func: (
+						objectType: string,
+						eventType: string,
+						object: any,
+						value: string,
+					) => {
+						selectedValue = value;
+					},
+				},
 				{
 					id: samplesId,
 					type: 'activate',
@@ -118,24 +153,18 @@ class VideoBackgroundDialog {
 						objectType: string,
 						eventType: string,
 						object: any,
-						row: number,
+						value: string,
 					) => {
-						uiManager.closeModal(dialogId);
-						VideoBackgroundDialog.insertSample(samples[row].name);
+						// A card applies only once the user has selected it.
+						if (value === selectedValue) apply();
 					},
 				},
+				{ id: applyId, func: apply },
 				{
 					id: ownId,
 					func: () => {
 						uiManager.closeModal(dialogId);
 						app.LOUtil.openFilePicker('videobackground');
-					},
-				},
-				{
-					id: removeId,
-					func: () => {
-						uiManager.closeModal(dialogId);
-						app.map.sendUnoCommand('.uno:RemoveVideoBackground');
 					},
 				},
 			],
