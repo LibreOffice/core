@@ -717,6 +717,47 @@ describe(['tagdesktop'], 'Manage Changes sidebar panel', function() {
 			.and('have.id', id);
 	}
 
+	function clickOnFirstChangeSelectsIt() {
+		// Note where the cursor is drawn inside the first change, which starts the document.
+		helper.typeIntoDocument('{ctrl}{home}{rightarrow}');
+		helper.getBlinkingCursorPosition('inFirstChange');
+
+		// Select the second change, which is in a table, in the list. Then move the cursor with the
+		// keyboard, which leaves the list as it is, to the start of the table and up out of it.
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').filter(':visible').eq(1).click();
+		expectSelectedRow('writerchanges_1');
+		helper.typeIntoDocument('{ctrl}{home}{ctrl}{home}{uparrow}');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.map.context.context, 'context of the cursor').to.not.equal('Table');
+		});
+		expectSelectedRow('writerchanges_1');
+
+		// When clicking on the first change in the document:
+		helper.clickAt('inFirstChange');
+
+		// Then the list selects the first change:
+		expectSelectedRow('writerchanges_0');
+	}
+
+	it('A click on a change in the document selects it in the list', function() {
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:SidebarDeck.SwManageChangesDeck');
+		});
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length.greaterThan', 3);
+
+		// In the normal view:
+		clickOnFirstChangeSelectsIt();
+
+		// And in Changes and Original:
+		cy.getFrameWindow().then(function(win) {
+			win.app.dispatcher.dispatch('viewchanges-changesandoriginal');
+		});
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeLayout.type, 'layout').to.equal('ViewLayoutCompareChanges');
+		});
+		clickOnFirstChangeSelectsIt();
+	});
+
 	it('Next Change and Previous Change select the change in the list', function() {
 		cy.getFrameWindow().then(function(win) {
 			win.app.map.sendUnoCommand('.uno:SidebarDeck.SwManageChangesDeck');
