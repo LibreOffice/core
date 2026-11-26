@@ -56,6 +56,9 @@ class MouseControl extends CanvasSectionObject {
 	private static readonly selectionDragHoldTime = 300;
 	// Whether the press landed inside this view's selection.
 	private pressedInSelection: boolean = false;
+	/// Whether the button went down on the read-only side of the compare view. Such a press, its
+	/// drag and its release reach nothing in the document.
+	private pressOnReadOnlySide: boolean = false;
 	// When the button went down, and when the first drag move of this press arrived, both in
 	// milliseconds since the epoch. The second is zero until a drag move arrives.
 	private timeOfPress: number = 0;
@@ -156,10 +159,17 @@ class MouseControl extends CanvasSectionObject {
 		// the direction of the sheet taken in.
 		if (app.map.getDocType() === 'spreadsheet') return point.clone();
 
+		Util.ensureValue(app.activeDocument);
+		return app.activeDocument.activeLayout.canvasToDocumentPoint(
+			MouseControl.toCanvasPoint(point),
+		);
+	}
+
+	// The point on the canvas html element under a point of the mouse position.
+	private static toCanvasPoint(point: cool.SimplePoint): cool.SimplePoint {
 		const canvasPoint = point.clone();
 		Util.ensureValue(app.activeDocument);
 
-		// Convert to pure canvas html element coordinate.
 		canvasPoint.pX +=
 			-app.activeDocument.activeLayout.viewedRectangle.pX1 +
 			app.sectionContainer.getDocumentAnchor()[0];
@@ -167,7 +177,17 @@ class MouseControl extends CanvasSectionObject {
 			-app.activeDocument.activeLayout.viewedRectangle.pY1 +
 			app.sectionContainer.getDocumentAnchor()[1];
 
-		return app.activeDocument.activeLayout.canvasToDocumentPoint(canvasPoint);
+		return canvasPoint;
+	}
+
+	// Whether a point of the mouse position lies on the side of the compare view that only shows
+	// the original. Input there leaves the document as it is.
+	private static isOnReadOnlySide(point: cool.SimplePoint): boolean {
+		const layout = app.activeDocument?.activeLayout;
+		if (!layout || layout.type !== 'ViewLayoutCompareChanges') return false;
+		return (layout as ViewLayoutCompareChanges).isReadOnlyAt(
+			MouseControl.toCanvasPoint(point),
+		);
 	}
 
 	/*
@@ -197,6 +217,8 @@ class MouseControl extends CanvasSectionObject {
 		// We will remove below ones after we remove map HTML element.
 		e.stopPropagation();
 		e.stopImmediatePropagation();
+
+		if (MouseControl.isOnReadOnlySide(point)) return;
 
 		const buttons = app.LOButtons.right;
 		const modifier = MouseControl.readModifier(e);
@@ -561,6 +583,8 @@ class MouseControl extends CanvasSectionObject {
 			);
 			this.lastTouchDragPoint = point.clone();
 		} else {
+			if (this.pressOnReadOnlySide) return;
+
 			this.lastDragLocalPoint = point.clone();
 			this.lastDragModifier = modifier;
 
@@ -893,6 +917,16 @@ class MouseControl extends CanvasSectionObject {
 		// a drag selection whose release never arrived, let go outside the window, ends unused
 		this.stopTheDragSelect(false);
 		this.refreshPosition(point);
+
+		// A touch that moves scrolls the view on either side, so only a mouse press is held back here.
+		this.pressOnReadOnlySide =
+			e.type !== 'touchstart' && MouseControl.isOnReadOnlySide(point);
+		if (this.pressOnReadOnlySide) {
+			this.positionOnMouseDown = null;
+			this.pressedInSelection = false;
+			return;
+		}
+
 		this.positionOnMouseDown = this.currentPosition.clone();
 		this.modifierOnMouseDown = MouseControl.readModifier(e);
 		this.timeOfPress = Date.now();
@@ -915,6 +949,11 @@ class MouseControl extends CanvasSectionObject {
 
 	onMouseUp(point: cool.SimplePoint, e: MouseEvent): void {
 		this.refreshPosition(point);
+
+		if (this.pressOnReadOnlySide) {
+			this.pressOnReadOnlySide = false;
+			return;
+		}
 
 		this.stopCarrying(true);
 		this.stopTheDragSelect(true);
@@ -1355,6 +1394,8 @@ class MouseControl extends CanvasSectionObject {
 		app.map.fire('closepopups');
 		app.map.fire('editorgotfocus');
 
+		if (MouseControl.isOnReadOnlySide(point)) return;
+
 		this.refreshPosition(point);
 		this.clickCount++;
 
@@ -1482,6 +1523,8 @@ class MouseControl extends CanvasSectionObject {
 		e: MouseEvent,
 		openHyperlink: boolean,
 	): void {
+		if (MouseControl.isOnReadOnlySide(point)) return;
+
 		this.refreshPosition(point);
 
 		const modifier =
@@ -1560,6 +1603,8 @@ class MouseControl extends CanvasSectionObject {
 	}
 
 	onDrop(position: cool.SimplePoint, e: DragEvent): void {
+		if (MouseControl.isOnReadOnlySide(position)) return;
+
 		this.moveCursorToPoint(position, MouseControl.readModifier(e));
 
 		if (app.map._clip && e.dataTransfer) {

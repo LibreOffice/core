@@ -242,12 +242,23 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 		);
 	}
 
+	/// The render mode of the side under a point on the canvas.
+	private modeAt(point: cool.SimplePoint): RedlineRenderMode {
+		return point.pX < this.halfWidth ? this.pair.left : this.pair.right;
+	}
+
+	/// Whether a point on the canvas lies on the side that only shows a version of the document,
+	/// the side the user does not edit.
+	public isReadOnlyAt(point: cool.SimplePoint): boolean {
+		return this.modeAt(point) !== this.pair.edited;
+	}
+
 	public override canvasToDocumentPoint(
 		point: cool.SimplePoint,
 	): cool.SimplePoint {
 		const result = point.clone();
 
-		point.mode = point.pX < this.halfWidth ? this.pair.left : this.pair.right;
+		point.mode = this.modeAt(point);
 
 		// Remember which tile mode was used last.
 		this.lastTileMode = point.mode;

@@ -552,4 +552,57 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 			expect(drawn, 'every tile in view is drawn').to.be.true;
 		});
 	});
+
+	it('The original side of Changes and Original ignores the mouse.', function() {
+		// The canvas position, in CSS pixels, of the first line of the document on one side.
+		function firstLineOn(win, side) {
+			var layout = win.app.activeDocument.activeLayout;
+			var point = new win.cool.SimplePoint(2018, 1518);
+			point.mode = side === 'original' ? layout.pair.right : layout.pair.left;
+			return {
+				x: layout.documentToViewX(point) / win.app.dpiScale,
+				y: layout.documentToViewY(point) / win.app.dpiScale,
+			};
+		}
+
+		// Given Changes and Original, with the cursor at the end of the document:
+		loadDocument('manage_tracking_changes.odt');
+		helper.typeIntoDocument('{ctrl}{end}');
+		showTrackingButtons();
+		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+		cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', 'Changes and Original').click();
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+		var cursorAtEnd;
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+			cursorAtEnd = win.app.file.textCursor.rectangle.y1;
+		});
+
+		// When clicking, double-clicking and right-clicking the first line on the original side:
+		cy.getFrameWindow().then(function(win) {
+			var position = firstLineOn(win, 'original');
+			cy.cGet('#document-canvas').click(position.x, position.y);
+			helper.waitForTimers(win, 'clicktimer');
+			cy.cGet('#document-canvas').dblclick(position.x, position.y);
+			helper.waitForTimers(win, 'clicktimer');
+			cy.cGet('#document-canvas').rightclick(position.x, position.y);
+			helper.processToIdle(win);
+		});
+
+		// Then the cursor stays where it was, nothing is selected and no context menu opens:
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.file.textCursor.rectangle.y1, 'cursor line').to.equal(cursorAtEnd);
+			expect(win.TextSelections.isActive(), 'text selection').to.be.false;
+		});
+		cy.cGet('#jsd-context-menu-dropdown-overlay').should('not.exist');
+
+		// While a click on the same line on the side with the changes moves the cursor there:
+		cy.getFrameWindow().then(function(win) {
+			var position = firstLineOn(win, 'changes');
+			cy.cGet('#document-canvas').click(position.x, position.y);
+		});
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.file.textCursor.rectangle.y1, 'cursor line').to.be.lessThan(cursorAtEnd);
+		});
+	});
 });
