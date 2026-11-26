@@ -1127,14 +1127,12 @@ def app_layout(app, srcdir, builddir, engine_builddir):
                                            "executable.")
                 components.append((lambda path: False, component))
             coda_components.append(name)
-        printpdf_components = []
         for (name, version) in nuget_references(printpdf):
             dll = name + ".dll"
             component = nuget_component(name, version, provides=[dll])
             components.append((
                 lambda path, dll=dll: path.rsplit("/", 1)[-1] == dll,
                 component))
-            printpdf_components.append(name)
         return {
             # CODA.vcxproj's post-build step and the binaries it builds
             "files": ["cool/*", "templates/*", "program/translations/*",
@@ -1157,7 +1155,7 @@ def app_layout(app, srcdir, builddir, engine_builddir):
                  {"static": vcxproj_linked_externals(coconvert)}),
                 (lambda path: path.rsplit("/", 1)[-1] == "PrintPDFAndDelete.exe"
                     or path.rsplit("/", 1)[-1] == "PrintPDFAndDelete.dll",
-                 {"static": set(), "components": printpdf_components}),
+                 {"static": set()}),
             ],
             "components": components,
         }
@@ -1218,14 +1216,20 @@ def app_document(app, srcdir, builddir, engine_builddir, files, version,
             dist_prefix = file["instpath"][:index + 1] + dist_prefix
             break
     files = [dict(file) for file in files]
+    # the packages a single-file .NET executable carries inside it
+    bundled_into = {}
     if app == "windows":
         # the NuGet packages a .NET app ships, with the versions the build
         # resolved, in place of the PackageReferences they come from
+        file_names = {file["instpath"].rsplit("/", 1)[-1] for file in files}
         for file in files:
             if not file["instpath"].endswith(".deps.json"):
                 continue
+            executable = file["instpath"][:-len(".deps.json")] + ".exe"
             for (name, version, dlls) in nuget_runtime_packages(
                     file["abspath"]):
+                if not file_names.intersection(dlls):
+                    bundled_into.setdefault(executable, []).append(name)
                 layout["components"] = [
                     entry for entry in layout["components"]
                     if entry[1]["name"] != name]
@@ -1251,16 +1255,18 @@ def app_document(app, srcdir, builddir, engine_builddir, files, version,
                     "static": set(linkinfo["static"]) - dynamic,
                     "needed": needed,
                     "components": linkinfo.get("components", ()),
+                    "bundled": bundled_into.get(file["instpath"], ()),
                 }
                 break
     if not executables:
         raise Exception(f"no binary of the {app} app among its files")
 
     # a component is in the product if it owns a file of it, or is linked
-    # into a binary of it
+    # into or carried inside a binary of it
     present = {file["owner"][1] for file in files if "owner" in file}
     for linked in executables.values():
         present.update(linked["components"])
+        present.update(linked["bundled"])
     extra_components = [component for (_, component) in layout["components"]
                         if component["name"] in present]
 
@@ -1483,6 +1489,15 @@ def build_document(srcdir, builddir, version, branding_theme, files,
                     "relationshipType": "hasStaticLink",
                     "to": static_ids,
                     "completeness": "noAssertion",
+                })
+            if linked.get("bundled"):
+                graph.append({
+                    "type": "Relationship",
+                    "spdxId": next_rel_id(),
+                    "creationInfo": "_:creationinfo",
+                    "from": file_spdx_id,
+                    "relationshipType": "contains",
+                    "to": [extra_ids[name] for name in linked["bundled"]],
                 })
             sysdeps = []
             for soname in linked["needed"]:

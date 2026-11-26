@@ -1133,15 +1133,21 @@ def cyclonedx(product, spdx, image_sbom):
 
     platform_ids = {component.get("spdxId"): component
                     for component in product["platform_components"]}
-    # packages that ship files of their own; a NuGet package that does is a
-    # prebuilt binary, a header-only one is compiled into our executables
+    # A NuGet package that ships files of its own, or that a single-file
+    # executable carries inside it, is a prebuilt binary; a header-only one
+    # is compiled into our executables
     file_ids = {element["spdxId"] for element in graph
                 if element.get("type") == "software_File"}
-    with_files = {element["from"] for element in graph
-                  if element.get("type") == "Relationship"
-                  and element.get("relationshipType")
-                      in ("contains", "hasDistributionArtifact")
-                  and any(target in file_ids for target in element["to"])}
+    prebuilt = set()
+    for element in graph:
+        if element.get("type") != "Relationship" or element.get(
+                "relationshipType") not in ("contains",
+                                            "hasDistributionArtifact"):
+            continue
+        if any(target in file_ids for target in element["to"]):
+            prebuilt.add(element["from"])
+        if element["from"] in file_ids:
+            prebuilt.update(element["to"])
     components = {}
     for element in graph:
         if element.get("type") != "software_Package":
@@ -1159,7 +1165,7 @@ def cyclonedx(product, spdx, image_sbom):
         if platform:
             layer = platform["layer"]
         elif identifiers.get("packageUrl", "").startswith("pkg:nuget/") \
-                and ident in with_files:
+                and ident in prebuilt:
             layer = "bundled-binary"
         else:
             layer = "built"
