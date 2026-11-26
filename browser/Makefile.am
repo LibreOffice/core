@@ -499,6 +499,7 @@ COOL_JS_LST =\
 	src/core/TimerRegistry.ts \
 	src/core/DPIChangeListener.ts \
 	src/app/VectorSettings.ts \
+	src/app/PageGridSettings.ts \
 	src/app/SelectionSnap.ts \
 	src/app/HandleLook.ts \
 	src/app/HandleScaling.ts \

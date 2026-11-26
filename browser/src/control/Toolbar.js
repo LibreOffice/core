@@ -13,7 +13,7 @@
  * Toolbar handler
  */
 
-/* global app $ window brandProductName DocUtil GraphicSelection _ Interaction ClassicCreateContext ClassicLineCreateContext ClassicConnectorCreateContext ClassicPathCreateContext ClassicFormControlCreateContext */
+/* global app $ window brandProductName DocUtil GraphicSelection _ Interaction ClassicCreateContext ClassicLineCreateContext ClassicConnectorCreateContext ClassicPathCreateContext ClassicFormControlCreateContext PageGridSettings */
 
 window.L.Map.include({
 
@@ -324,6 +324,10 @@ window.L.Map.include({
 	},
 
 	sendUnoCommand: function (command, json, force) {
+		// in a view that draws from objects the grid is a setting of the user, not of the engine
+		if (PageGridSettings.toggle(command))
+			return;
+
 		// a command ends a mode one was put into, as creating a shape by a drag
 		Interaction.leaveMode();
 

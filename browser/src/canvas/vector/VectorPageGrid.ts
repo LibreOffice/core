@@ -68,10 +68,7 @@ namespace cool {
 		/// The grid of the page the view edits, or undefined while no grid shows on it.
 		static shown(): PageGridInfo | undefined {
 			if (app.file.fileBasedView) return undefined;
-			if (
-				app.map.stateChangeHandler.getItemValue('.uno:GridVisible') !== 'true'
-			)
-				return undefined;
+			if (!PageGridSettings.showsGrid()) return undefined;
 
 			Util.ensureValue(app.activeDocument);
 			// The part info describes the slides, and a master page has the size and margins of

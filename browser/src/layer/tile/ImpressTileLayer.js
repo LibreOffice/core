@@ -12,7 +12,7 @@
  * Impress tile layer is used to display a presentation document
  */
 
-/* global app $ cool RenderManager ViewLayoutVector ViewLayoutFileBased GraphicSelection */
+/* global app $ cool RenderManager ViewLayoutVector ViewLayoutFileBased GraphicSelection PageGridSettings */
 
 // Single source of truth for Impress view modes. Keyed by the core
 // 'contextchange' context. 'mode' is the persisted string, 'uno' enters the
@@ -681,30 +681,34 @@ window.L.ImpressTileLayer = window.L.CanvasTileLayer.extend({
 			// partdimensions is only included in statusJSON in case of current page resize or switching to a page having different size
 			// The following statements seems unnecessary in those cases
 			if (allPagesResized) {
-				// The status says whether the view snaps to the grid and shows it, either for the
-				// document or with its first part, and it can say no as well as yes. The engine
-				// tells only of a change to them, so the switches take their first state from here.
-				const firstPart =
-					statusJSON.parts.length > 0 ? statusJSON.parts[0] : {};
-				const gridSnapEnabled =
-					statusJSON.gridSnapEnabled !== undefined ?
-						statusJSON.gridSnapEnabled
-					:	firstPart.gridSnapEnabled;
-				if (gridSnapEnabled !== undefined)
-					app.map.fire('commandstatechanged', {
-						commandName: '.uno:GridUse',
-						state: gridSnapEnabled ? 'true' : 'false',
-					});
+				// A view that draws from objects keeps the grid settings of the user, and the
+				// status of the document is for a view that draws tiles.
+				if (!PageGridSettings.announce()) {
+					// The status says whether the view snaps to the grid and shows it, either for the
+					// document or with its first part, and it can say no as well as yes. The engine
+					// tells only of a change to them, so the switches take their first state from here.
+					const firstPart =
+						statusJSON.parts.length > 0 ? statusJSON.parts[0] : {};
+					const gridSnapEnabled =
+						statusJSON.gridSnapEnabled !== undefined ?
+							statusJSON.gridSnapEnabled
+						:	firstPart.gridSnapEnabled;
+					if (gridSnapEnabled !== undefined)
+						app.map.fire('commandstatechanged', {
+							commandName: '.uno:GridUse',
+							state: gridSnapEnabled ? 'true' : 'false',
+						});
 
-				const gridVisible =
-					statusJSON.gridVisible !== undefined ?
-						statusJSON.gridVisible
-					:	firstPart.gridVisible;
-				if (gridVisible !== undefined)
-					app.map.fire('commandstatechanged', {
-						commandName: '.uno:GridVisible',
-						state: gridVisible ? 'true' : 'false',
-					});
+					const gridVisible =
+						statusJSON.gridVisible !== undefined ?
+							statusJSON.gridVisible
+						:	firstPart.gridVisible;
+					if (gridVisible !== undefined)
+						app.map.fire('commandstatechanged', {
+							commandName: '.uno:GridVisible',
+							state: gridVisible ? 'true' : 'false',
+						});
+				}
 
 				app.impress.partList = Object.assign([], statusJSON.parts);
 				// A pick of a slide that is gone gets no confirmation, so it is dropped.

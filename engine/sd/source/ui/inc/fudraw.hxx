@@ -76,6 +76,7 @@ protected:
 
 private:
     void DoModifiers(const MouseEvent& rMEvt, bool bSnapModPressed);
+    bool IsGridSnapOfFrameView() const;
 
 };
 

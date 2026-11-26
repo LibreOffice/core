@@ -11,7 +11,7 @@
 /* global Cursor GraphicSelection TextSelections CellSelectionMarkers CSelections CReferences */
 /* global LocalCaret LocalCellCursor */
 /* global CPolyUtil CPolygon CStyleData CalcValidityDropDown FormFieldButton */
-/* global ShapeLockLabelSection ShapeLockCalloutSection DropCaretSection */
+/* global ShapeLockLabelSection ShapeLockCalloutSection DropCaretSection PageGridSettings */
 /* global ClassicTableContext InPlaceCellCursorSection */
 
 function clamp(num, min, max)
@@ -2621,7 +2621,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			// A command may only carry 'enabled' flag (.uno:DatabaseSettings).
 			if (json.commandName && (json.state !== undefined || json.enabled !== undefined)) {
 				// A state the view that draws from the objects gives itself is not taken from here.
-				if (GraphicSelection.givesTheState(json.commandName))
+				if (GraphicSelection.givesTheState(json.commandName) ||
+					PageGridSettings.givesTheState(json.commandName))
 					return;
 				this._map.fire('commandstatechanged', json);
 				if (window.ThisIsTheMacOSApp || window.ThisIsTheQtApp || window.ThisIsTheWindowsApp) {
@@ -2650,7 +2651,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			var commandName = index !== -1 ? textMsg.substr(0, index) : '';
 			var state = index !== -1 ? textMsg.substr(index + 1) : '';
 			// A state the view that draws from the objects gives itself is not taken from here.
-			if (GraphicSelection.givesTheState(commandName))
+			if (GraphicSelection.givesTheState(commandName) ||
+				PageGridSettings.givesTheState(commandName))
 				return;
 			const json = {commandName : commandName, state : state};
 			this._map.fire('commandstatechanged', json);

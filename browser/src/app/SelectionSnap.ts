@@ -113,8 +113,7 @@ class SelectionSnap {
 	public draw(section: CanvasSectionObject): void {
 		if (!this.found()) return;
 
-		if (app.map.stateChangeHandler.getItemValue('.uno:GridUse') === 'true')
-			this.drawGridHelperLines(section);
+		if (PageGridSettings.snapsToGrid()) this.drawGridHelperLines(section);
 		else this.drawShapeAlignmentHelperLines(section);
 	}
 
@@ -144,8 +143,7 @@ class SelectionSnap {
 		// Alt turns the snap over against how it is set, for every kind of snap and for every
 		// action that snaps, so a grid that is on is left alone while Alt is held and one that is
 		// off is snapped to.
-		const gridOn =
-			app.map.stateChangeHandler.getItemValue('.uno:GridUse') === 'true';
+		const gridOn = PageGridSettings.snapsToGrid();
 		if (gridOn !== snapKeyHeld) {
 			this.findClosestGridPoint(size, position, dragDistance);
 			return;

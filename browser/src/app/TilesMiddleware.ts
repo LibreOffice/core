@@ -140,6 +140,7 @@ class RenderManager {
 		// Drawing from the objects has a layout of its own, with the lawn round the page.
 		if (RenderManager.matchVectorSections())
 			ViewLayoutVector.switchTheRendering();
+		PageGridSettings.announce();
 	}
 
 	/*

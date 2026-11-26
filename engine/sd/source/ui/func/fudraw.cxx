@@ -39,6 +39,7 @@
 #include <sdmod.hxx>
 #include <fudraw.hxx>
 #include <ViewShell.hxx>
+#include <ViewShellBase.hxx>
 #include <FrameView.hxx>
 #include <View.hxx>
 #include <Window.hxx>
@@ -76,12 +77,24 @@ FuDraw::~FuDraw()
 
 
 /**
+ * The grid snap that a drag starts from. The client of a view that draws from the objects keeps
+ * the grid settings of its user, so a drag of such a view starts with the grid snap off. The
+ * frame view keeps its own value, which the document saves.
+ */
+bool FuDraw::IsGridSnapOfFrameView() const
+{
+    if (mrViewShell.GetViewShellBase().drawsFromObjects())
+        return false;
+    return mrViewShell.GetFrameView()->IsGridSnap();
+}
+
+/**
  * Code shared by MouseButtonDown and MouseMove
  */
 void FuDraw::DoModifiers(const MouseEvent& rMEvt, bool bSnapModPressed)
 {
     FrameView* pFrameView = mrViewShell.GetFrameView();
-    bool bGridSnap = pFrameView->IsGridSnap();
+    bool bGridSnap = IsGridSnapOfFrameView();
     bGridSnap = (bSnapModPressed != bGridSnap);
 
     if (mpView->IsGridSnap() != bGridSnap)

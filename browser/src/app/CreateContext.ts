@@ -514,8 +514,7 @@ abstract class ClassicCreateContext implements InteractionMode {
 		const point = new cool.SimplePoint(at.x, at.y);
 		const turnedOver =
 			(modifier & (app.UNOModifier.CTRL | app.UNOModifier.CTRLMAC)) !== 0;
-		const gridOn =
-			app.map.stateChangeHandler.getItemValue('.uno:GridUse') === 'true';
+		const gridOn = PageGridSettings.snapsToGrid();
 		this.snappedToTheGrid = gridOn !== turnedOver;
 		this.snap.look([0, 0], [point.pX, point.pY], [0, 0], turnedOver);
 		if (!this.snap.found()) return at;
