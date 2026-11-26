@@ -679,15 +679,16 @@ protected:
                 timeoutMaxMicroS
                     = std::min(timeoutMaxMicroS, int64_t((PingFrequencyMicroS - timeSincePingMicroS).count()));
 
-                // Wake when the oldest unanswered ping times out as well.
+                // Wake when the oldest unanswered ping times out as well. Once it has, the next
+                // pass comes at once, so a peer that had input to read first, but not the pong, is
+                // closed then.
                 if (isPongTimeoutEnabled() && hasUnansweredPing())
                 {
                     const auto untilPongTimeout =
                         std::chrono::duration_cast<std::chrono::microseconds>(
                             _unansweredPingTime + net::Defaults.pongTimeout - now);
-                    if (untilPongTimeout > std::chrono::microseconds::zero())
-                        timeoutMaxMicroS =
-                            std::min(timeoutMaxMicroS, int64_t(untilPongTimeout.count()));
+                    timeoutMaxMicroS = std::min(
+                        timeoutMaxMicroS, std::max<int64_t>(0, untilPongTimeout.count()));
                 }
             }
         }
