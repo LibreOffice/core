@@ -1,5 +1,7 @@
 //Microsoft Visual C++ generated resource script.
 //
+#include <windows.h>
+#include <commctrl.h>
 #include "Resource.h"
 // Only defines in here. Not config.h: the app's has typedefs and winsock2.h,
 // which rc.exe cannot read.
@@ -40,6 +42,17 @@ BEGIN
     BEGIN
         VALUE "Translation", 0x409, 1200
     END
+END
+
+IDD_RECOVERY DIALOGEX 0, 0, 364, 160
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT "", IDC_RECOVERY_TEXT, 7, 7, 350, 26
+    CONTROL "", IDC_RECOVERY_LIST, WC_LISTVIEW, LVS_REPORT | LVS_NOCOLUMNHEADER | LVS_SINGLESEL | WS_BORDER | WS_TABSTOP, 7, 36, 350, 96
+    DEFPUSHBUTTON "", IDOK, 159, 139, 106, 14
+    PUSHBUTTON "", IDC_RECOVERY_DISCARD_ALL, 271, 139, 86, 14
 END
 
 #endif

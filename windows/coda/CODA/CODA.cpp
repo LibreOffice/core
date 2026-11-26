@@ -32,6 +32,7 @@
 
 #include <Windows.h>
 #include <appmodel.h>
+#include <commctrl.h>
 #include <dwmapi.h>
 #include <ole2.h>
 #include <shellapi.h>
@@ -73,15 +74,19 @@
 #include <common/EditorFrameScripts.hpp>
 #include <common/FailurePage.hpp>
 #include <common/FileExtensions.hpp>
+#include <common/FileUtil.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/LangUtil.hpp>
 #include <common/Protocol.hpp>
 #include <common/Log.hpp>
 #include <common/MobileApp.hpp>
 #include <common/RecentFiles.hpp>
+#include <common/RecoveredCopy.hpp>
+#include <common/RecoveredDocuments.hpp>
 #include <common/SettingsStorage.hpp>
 #include <common/StringVector.hpp>
 #include <common/Uri.hpp>
+#include <common/Util.hpp>
 #include <common/WelcomeWindow.hpp>
 #include <net/FakeSocket.hpp>
 #include <wsd/Extensions.hpp>
@@ -745,6 +750,166 @@ static std::string fileUriToWindowsPath(const std::string& uri)
         return uri;
     }
 }
+
+static std::optional<RecoveredDocuments::Document> recoveredDocument(const std::string& uri)
+{
+    return RecoveredDocuments::Registry::instance().find(fileUriToWindowsPath(uri));
+}
+
+static INT_PTR CALLBACK RecoveryDialogProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    const HWND list = GetDlgItem(hWnd, IDC_RECOVERY_LIST);
+
+    switch (message)
+    {
+        case WM_INITDIALOG:
+        {
+            SetWindowLongPtrW(hWnd, DWLP_USER, lParam);
+            const auto& documents =
+                *reinterpret_cast<std::vector<RecoveredDocuments::Document>*>(lParam);
+
+            const std::wstring title =
+                fillPlaceholders(translate("QObject", "%1 Document Recovery"), { appName });
+            const std::wstring text = fillPlaceholders(
+                translate("QObject",
+                          "%1 could not finish recovering the documents you were working on. "
+                          "Click 'Recover Selected' to recover the selected documents and discard "
+                          "the others, or click 'Discard All' to discard all of them."),
+                { appName });
+            SetWindowTextW(hWnd, title.c_str());
+            SetDlgItemTextW(hWnd, IDC_RECOVERY_TEXT, text.c_str());
+            SetDlgItemTextW(hWnd, IDOK, translate("QObject", "Recover Selected").c_str());
+            SetDlgItemTextW(hWnd, IDC_RECOVERY_DISCARD_ALL,
+                            translate("QObject", "Discard All").c_str());
+
+            ListView_SetExtendedListViewStyle(list, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT);
+            RECT rect;
+            GetClientRect(list, &rect);
+            LVCOLUMNW column = {};
+            column.mask = LVCF_WIDTH;
+            column.cx = (rect.right - rect.left) / 2;
+            ListView_InsertColumn(list, 0, &column);
+            ListView_InsertColumn(list, 1, &column);
+
+            for (int i = 0; i < (int)documents.size(); i++)
+            {
+                std::wstring name =
+                    Util::string_to_wide_string(RecoveredDocuments::shownName(documents[i]));
+                std::wstring folder =
+                    Util::string_to_wide_string(fileUriToWindowsPath(documents[i].originalUri));
+                folder.resize(folder.find_last_of(L'\\') + 1);
+
+                LVITEMW item = {};
+                item.mask = LVIF_TEXT;
+                item.iItem = i;
+                item.pszText = name.data();
+                ListView_InsertItem(list, &item);
+                ListView_SetItemText(list, i, 1, folder.data());
+                ListView_SetCheckState(list, i, TRUE);
+            }
+            SetForegroundWindow(hWnd);
+            return TRUE;
+        }
+
+        case WM_COMMAND:
+            switch (LOWORD(wParam))
+            {
+                case IDOK:
+                case IDC_RECOVERY_DISCARD_ALL:
+                {
+                    auto& documents = *reinterpret_cast<std::vector<RecoveredDocuments::Document>*>(
+                        GetWindowLongPtrW(hWnd, DWLP_USER));
+                    std::vector<RecoveredDocuments::Document> picked;
+                    for (int i = 0; i < (int)documents.size(); i++)
+                    {
+                        if (LOWORD(wParam) == IDOK && ListView_GetCheckState(list, i))
+                            picked.push_back(documents[i]);
+                    }
+                    const std::wstring question =
+                        LOWORD(wParam) == IDC_RECOVERY_DISCARD_ALL
+                            ? translate("QObject",
+                                        "Are you sure you want to discard all the documents?")
+                            : translate("QObject", "Are you sure you want to discard the documents "
+                                                   "that are not selected?");
+                    if (picked.size() != documents.size() &&
+                        MessageBoxW(hWnd, question.c_str(),
+                                    translate("QObject", "Document Recovery").c_str(),
+                                    MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2) != IDOK)
+                        return TRUE;
+                    documents = std::move(picked);
+                    EndDialog(hWnd, IDOK);
+                    return TRUE;
+                }
+
+                case IDCANCEL:
+                    EndDialog(hWnd, IDCANCEL);
+                    return TRUE;
+            }
+            break;
+    }
+    return FALSE;
+}
+
+// The last run left recovered documents that the user has not decided on, or ended without a normal
+// exit while they were open. The user picks the documents that open now, and the others are
+// discarded. Nothing is returned when the user closes the dialog.
+static std::optional<std::vector<RecoveredDocuments::Document>>
+pickRecoveredFilesToReopen(const std::vector<RecoveredDocuments::Document>& documents)
+{
+    INITCOMMONCONTROLSEX controls = { sizeof(INITCOMMONCONTROLSEX), ICC_LISTVIEW_CLASSES };
+    InitCommonControlsEx(&controls);
+
+    std::vector<RecoveredDocuments::Document> picked = documents;
+    if (DialogBoxParamW(appInstance, MAKEINTRESOURCEW(IDD_RECOVERY), hiddenOwnerWindow,
+                        RecoveryDialogProc, (LPARAM)&picked) != IDOK)
+        return std::nullopt;
+    return picked;
+}
+
+/// The document broker of the Windows app ("CO" is Collabora Office). A document recovered after a
+/// crash loads from the copy of the emergency save as its own file, and nothing saves it until the
+/// user decides.
+class CODocumentBroker final : public DocumentBroker
+{
+public:
+    CODocumentBroker(ChildType type, const std::string& uri, const Poco::URI& uriPublic,
+                     const std::string& docKey, const std::string& configId,
+                     unsigned mobileAppDocId)
+        : DocumentBroker(type, uri, uriPublic, docKey, configId, mobileAppDocId)
+        , _recoveredCopy(uriPublic)
+    {
+    }
+
+    bool handleAppMessage(const std::shared_ptr<ClientSession>& session, const StringVector& tokens,
+                          const std::string& /*firstLine*/) override
+    {
+        return _recoveredCopy.handleAppMessage(*this, session, tokens);
+    }
+
+    bool handleInput(const std::shared_ptr<Message>& message) override
+    {
+        if (_recoveredCopy.handleInput(*this, message))
+            return true;
+        return DocumentBroker::handleInput(message);
+    }
+
+    void dumpState(std::ostream& os) override
+    {
+        DocumentBroker::dumpState(os);
+        _recoveredCopy.dumpState(os);
+    }
+
+    bool canWriteDocument() const override { return _recoveredCopy.canWriteDocument(); }
+
+    std::string shownFileName(const std::string& fileName) const override
+    {
+        return _recoveredCopy.shownFileName(fileName);
+    }
+
+private:
+    /// The copy of the emergency save while the document is a recovered one.
+    RecoveredCopy _recoveredCopy;
+};
 
 // COKit file save dialog callback.
 void output_file_dialog_from_core(const char* suggestedURI, char* result, size_t resultLen)
@@ -2496,7 +2661,12 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
                 destroyDropOverlay(*window);
                 // The kits drop the documents' data later, so count the windows.
                 if (windows.size() == 1)
+                {
                     stopServer();
+                    // A recovered document that the user has not decided on makes the next start
+                    // ask.
+                    RecoveredDocuments::endReopeningIfDecided();
+                }
             }
             break;
 
@@ -4656,6 +4826,7 @@ static void closeTab(WindowState& window, int tabId)
     tab->webView = nullptr;
 
     documentTabs.erase(tabId);
+    RecoveredDocuments::endReopeningIfDecided();
 
     removeTabFromWindow(window, tabId);
 }
@@ -4766,6 +4937,27 @@ static void saveEnded(DocumentTab& tab, bool saved)
     }
 
     PostMessageW(tab.hWnd, CODA_WM_CLOSETAB, (WPARAM)tab.tabId, 0);
+}
+
+// The live-view limit can wait for the save of the page, and by the time it ends the user can be
+// back on this tab, so the limit is asked again rather than the WebView2 going now.
+static void pageSaveEnded(DocumentTab& tab, bool saved)
+{
+    saveEnded(tab, saved);
+    if (!tab.dropWaitsForSave)
+        return;
+
+    tab.dropWaitsForSave = false;
+    if (WindowState* window = findWindow(tab.hWnd))
+        scheduleLiveViewLimit(*window, LIVE_VIEW_LIMIT_DELAY);
+}
+
+// The page is about to prompt, and a hidden page shows no prompt, so its tab comes to the front.
+static void showTabForPrompt(const DocumentTab& tab)
+{
+    WindowState* window = findWindow(tab.hWnd);
+    if (window && window->activeTabId != tab.tabId)
+        activateTab(*window, tab.tabId);
 }
 
 // Take a document out of the tab order of its window. If it was the one on show, the one that
@@ -5783,7 +5975,11 @@ static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mo
         tab.fakeClientFd = fakeSocketSocket();
         tab.appDocId = generate_new_app_doc_id();
     }
-    if (mode != DocumentMode::STARTER && mode != DocumentMode::WELCOME)
+    // A recovered document without an original loads from its copy, which is no file of the user.
+    const std::optional<RecoveredDocuments::Document> recovered =
+        recoveredDocument(filenameAndUri.uri);
+    const bool isRecoveredCopy = recovered && recovered->originalUri.empty();
+    if (mode != DocumentMode::STARTER && mode != DocumentMode::WELCOME && !isRecoveredCopy)
         recentFiles.add(filenameAndUri.uri);
 
     activateTab(*window, tab.tabId);
@@ -7327,6 +7523,11 @@ static void endLocalSession(DocumentTab& data)
         DocumentData::deallocate(data.appDocId);
 }
 
+static std::string remoteCopyPathPrefix()
+{
+    return FileUtil::getSysTempDirectoryPath() + "\\coda-remote-";
+}
+
 // Writes the remote document to a temporary file and returns its path.
 static void writeRemoteDocFile(DocumentTab& data, int id, const std::string& arguments)
 {
@@ -7369,8 +7570,7 @@ static void writeRemoteDocFile(DocumentTab& data, int id, const std::string& arg
         return;
     }
 
-    const std::string path = FileUtil::getSysTempDirectoryPath() + "\\coda-" +
-                             Util::rng::getFilename(6) + "." + extension;
+    const std::string path = remoteCopyPathPrefix() + Util::rng::getFilename(6) + "." + extension;
     const std::string bytes = Util::base64Decode(base64);
     std::ofstream stream;
 
@@ -7537,30 +7737,28 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
         }
         else if (s == L"SAVESTARTED" || s == L"SAVECOMPLETED" || s == L"SAVEFAILED")
         {
-            // The message does not go on to wsd. The live-view limit can wait for it, and by the
-            // time it comes the user can be back on this tab, so the limit is asked again rather
-            // than the WebView2 going now.
-            const bool saved = s == L"SAVECOMPLETED";
+            // The message does not go on to wsd.
             if (s == L"SAVESTARTED")
                 data.saveInFlight = true;
             else
-                saveEnded(data, saved);
-
-            if ((s == L"SAVECOMPLETED" || s == L"SAVEFAILED") && data.dropWaitsForSave)
-            {
-                data.dropWaitsForSave = false;
-                if (WindowState* window = findWindow(data.hWnd))
-                    scheduleLiveViewLimit(*window, LIVE_VIEW_LIMIT_DELAY);
-            }
+                pageSaveEnded(data, s == L"SAVECOMPLETED");
+        }
+        else if (s == L"RECOVEREDSAVED")
+        {
+            // The page saved a recovered document to its own file, and keeps it open.
+            RecoveredDocuments::endReopeningIfDecided();
+            pageSaveEnded(data, true);
         }
         else if (s == L"SAVEFAILED prompt")
         {
-            // The page is about to prompt about the failed save, and a hidden page shows no
-            // prompt.
+            // The page is about to prompt about the failed save.
             saveEnded(data, false);
-            WindowState* window = findWindow(data.hWnd);
-            if (window && window->activeTabId != data.tabId)
-                activateTab(*window, data.tabId);
+            showTabForPrompt(data);
+        }
+        else if (s == L"BRING_TO_FRONT")
+        {
+            // The page is about to prompt before the document closes.
+            showTabForPrompt(data);
         }
         else if (s == L"EXIT_TEST")
         {
@@ -7900,6 +8098,7 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             data.isModified = false;
             data.readyToClose = false;
             data.docUnloadingRetries = 0;
+            RecoveredDocuments::endReopeningIfDecided();
 
             // Connect to COOLWSD
             int rc = fakeSocketConnect(data.fakeClientFd, coolwsd_server_socket_fd);
@@ -7985,18 +8184,37 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             }
             auto filenameAndUri = fileSaveDialog(data.hWnd, currentName, "", formats, typeIndex);
 
-            if (filenameAndUri.filename != "")
+            const auto cancelled = [&data]
+            {
+                PostMessageW(data.hWnd, CODA_WM_EXECUTESCRIPT,
+                             (WPARAM)_strdup("window.app?.map?.fire('saveascancelled')"),
+                             (LPARAM)data.tabId);
+            };
+            if (filenameAndUri.filename == "")
+                cancelled();
+            else
             {
                 auto dot = filenameAndUri.filename.find_last_of('.');
                 if (dot == std::string::npos || dot == filenameAndUri.filename.length() - 1)
                 {
                     LOG_ERR("No file name extension in '" << filenameAndUri.filename << "'");
+                    cancelled();
                     return;
                 }
+                std::string saveUri = filenameAndUri.uri;
+                std::string saveOptions;
+                // A recovered document saved to its own file stays loaded.
+                if (recoveredDocument(data.filenameAndUri.uri) &&
+                    Util::iequal(fileUriToWindowsPath(saveUri),
+                                 fileUriToWindowsPath(data.filenameAndUri.uri)))
+                {
+                    saveUri = data.filenameAndUri.uri;
+                    saveOptions = "TakeOwnership";
+                }
                 // Send saveas command to COOLWSD with the selected format
-                std::string saveasCmd = "saveas url=" + filenameAndUri.uri +
+                std::string saveasCmd = "saveas url=" + saveUri +
                     " format=" + filenameAndUri.filename.substr(dot + 1) +
-                    " options=";
+                    " options=" + saveOptions;
                 fakeSocketWriteQueue(data.fakeClientFd, saveasCmd.c_str(), saveasCmd.size());
             }
         }
@@ -8556,6 +8774,39 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
 
     // Give AIChatSession a native HTTP transport (no server-side AI proxy here).
     registerAIHttpTransport();
+
+    // The engine starts with the first document, so the documents of the emergency save are read
+    // from its profile before that. Forced read-only mode could not save them, so they stay for the
+    // next normal run.
+    std::vector<RecoveredDocuments::Document> recovered;
+    if (!CODAConfig::instance().isForcedReadOnly())
+        recovered = RecoveredDocuments::takeOver(localAppData + "\\user", std::string(),
+                                                 remoteCopyPathPrefix(), localAppData);
+
+    // A document that the user does not pick is discarded. When the user closes the dialog, the
+    // app does not start, and the next start asks again.
+    const std::optional<std::vector<RecoveredDocuments::Document>> reopened =
+        RecoveredDocuments::documentsToReopen(std::move(recovered), pickRecoveredFilesToReopen);
+    if (!reopened)
+        return 0;
+    if (!reopened->empty())
+    {
+        for (auto it = reopened->rbegin(); it != reopened->rend(); ++it)
+            filenamesAndUrisToOpen.push_front(
+                { RecoveredDocuments::shownName(*it),
+                  pathToURI(Poco::Path(RecoveredDocuments::loadPath(*it))) });
+        if (mode == DocumentMode::STARTER)
+            mode = DocumentMode::EDIT;
+    }
+
+    DocumentBroker::setBrokerFactory(
+        [](DocumentBroker::ChildType type, const std::string& uri, const Poco::URI& uriPublic,
+           const std::string& docKey, const std::string& configId,
+           unsigned mobileAppDocId) -> std::shared_ptr<DocumentBroker>
+        {
+            return std::make_shared<CODocumentBroker>(type, uri, uriPublic, docKey, configId,
+                                                      mobileAppDocId);
+        });
 
     coolwsdThread = std::thread(
         []
