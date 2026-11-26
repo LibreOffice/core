@@ -185,6 +185,8 @@ class XMLOFF_DLLPUBLIC SvXMLExport : public cppu::WeakImplHelper<
     OUString embedFontFile(OUString const& rFileUrl, OUString const& rFamilyName);
     std::unordered_set<OUString> getUsedFontList();
 
+    void exportBasicScripts();
+
 protected:
     void setExportFlags( SvXMLExportFlags nExportFlags ) { mnExportFlags = nExportFlags; }
 

@@ -57,6 +57,7 @@
 #include <xmloff/xmlgrhlp.hxx>
 #include <xmloff/xmlnumfe.hxx>
 #include <xmloff/xmlmetae.hxx>
+#include <xmloff/xmlpythonexport.hxx>
 #include <xmloff/XMLSettingsExportContext.hxx>
 #include <xmloff/XMLEventExport.hxx>
 #include <xmloff/ProgressBarHelper.hxx>
@@ -1498,32 +1499,39 @@ void SvXMLExport::ExportMeta_()
     }
 }
 
+void SvXMLExport::exportBasicScripts()
+{
+    OUString aValue(GetNamespaceMap().GetPrefixByKey(XML_NAMESPACE_OOO) + ":Basic");
+    AddAttribute(XML_NAMESPACE_SCRIPT, XML_LANGUAGE, aValue);
+
+    SvXMLElementExport aElem(*this, XML_NAMESPACE_OFFICE, XML_SCRIPT, true, true);
+
+    // initialize Basic
+    if (mxModel.is())
+    {
+        Reference<beans::XPropertySet> xPSet(mxModel, UNO_QUERY);
+        if (xPSet.is())
+            xPSet->getPropertyValue(u"BasicLibraries"_ustr);
+    }
+
+    Reference<XDocumentHandler> xHdl(new XMLBasicExportFilter(mxHandler));
+    Reference<document::XXMLBasicExporter> xExporter
+        = document::XMLOasisBasicExporter::createWithHandler(m_xContext, xHdl);
+
+    xExporter->setSourceDocument(mxModel);
+    Sequence<PropertyValue> aMediaDesc(0);
+    xExporter->filter(aMediaDesc);
+}
+
 void SvXMLExport::ExportScripts_()
 {
     SvXMLElementExport aElement( *this, XML_NAMESPACE_OFFICE, XML_SCRIPTS, true, true );
 
-    // export Basic macros (only for FlatXML)
+    // export Basic and Python macros (only for FlatXML)
     if ( mnExportFlags & SvXMLExportFlags::EMBEDDED )
     {
-        OUString aValue( GetNamespaceMap().GetPrefixByKey( XML_NAMESPACE_OOO ) + ":Basic" );
-        AddAttribute( XML_NAMESPACE_SCRIPT, XML_LANGUAGE, aValue );
-
-        SvXMLElementExport aElem( *this, XML_NAMESPACE_OFFICE, XML_SCRIPT, true, true );
-
-        // initialize Basic
-        if ( mxModel.is() )
-        {
-            Reference< beans::XPropertySet > xPSet( mxModel, UNO_QUERY );
-            if ( xPSet.is() )
-                xPSet->getPropertyValue(u"BasicLibraries"_ustr);
-        }
-
-        Reference < XDocumentHandler > xHdl( new XMLBasicExportFilter( mxHandler ) );
-        Reference< document::XXMLBasicExporter > xExporter = document::XMLOasisBasicExporter::createWithHandler( m_xContext, xHdl );
-
-        xExporter->setSourceDocument( mxModel );
-        Sequence< PropertyValue > aMediaDesc( 0 );
-        xExporter->filter( aMediaDesc );
+        exportBasicScripts();
+        xmloff::exportPythonScripts(mxModel, *this);
     }
 
     // export document events

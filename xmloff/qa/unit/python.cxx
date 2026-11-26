@@ -28,17 +28,19 @@ public:
     }
 
 private:
+    void checkDocumentMacros();
+
     void testLoadDocument();
+    void testRoundtrip();
 
     CPPUNIT_TEST_SUITE(XmloffPythonTest);
     CPPUNIT_TEST(testLoadDocument);
+    CPPUNIT_TEST(testRoundtrip);
     CPPUNIT_TEST_SUITE_END();
 };
 
-void XmloffPythonTest::testLoadDocument()
+void XmloffPythonTest::checkDocumentMacros()
 {
-    loadFromFile(u"python-macro-flat.fodt");
-
     css::uno::Reference<css::frame::XModel> xModel(mxComponent, css::uno::UNO_QUERY_THROW);
 
     // Get the content URL for the document
@@ -97,6 +99,21 @@ void XmloffPythonTest::testLoadDocument()
                                                                 css::uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT_EQUAL(u"text from macro1𐑑𐑧𐑒𐑕𐑑 𐑓𐑮𐑪𐑥 𐑥𐑨𐑒𐑮𐑴2"_ustr,
                          xTextDocument->getText()->getString());
+}
+
+void XmloffPythonTest::testLoadDocument()
+{
+    loadFromFile(u"python-macro-flat.fodt");
+
+    checkDocumentMacros();
+}
+
+void XmloffPythonTest::testRoundtrip()
+{
+    loadFromFile(u"python-macro-flat.fodt");
+    saveAndReload(TestFilter::FODT);
+
+    checkDocumentMacros();
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(XmloffPythonTest);
