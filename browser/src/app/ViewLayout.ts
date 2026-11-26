@@ -1171,6 +1171,12 @@ class ViewLayoutBase {
 		].includes(this.type);
 	}
 
+	// The space this layout keeps between the top of the view and the page it opens on, in core
+	// pixels.
+	protected spaceAboveStartPage(): number {
+		return 0;
+	}
+
 	// Open this layout on the part of the document the replaced one was showing.
 	public setStartYPosition(): void {
 		if (!this.isWriterLayout()) return;
@@ -1183,7 +1189,9 @@ class ViewLayoutBase {
 
 			this.scroll(
 				0,
-				this.documentToViewY(target) - this._documentAnchorPosition[1],
+				this.documentToViewY(target) -
+					this._documentAnchorPosition[1] -
+					this.spaceAboveStartPage(),
 			);
 		});
 	}

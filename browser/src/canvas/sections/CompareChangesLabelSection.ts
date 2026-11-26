@@ -23,7 +23,8 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 	boundToSection: string = 'tiles';
 	anchor: string[] = ['top', 'left'];
 
-	private readonly labelHeight: number = 32;
+	/// The height of the label above each side, in CSS pixels.
+	public static readonly labelHeight: number = 32;
 
 	// Left and right labels, a title & optional subtitle inside each.
 	private leftLabel: HTMLDivElement;
@@ -83,7 +84,7 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 		title: HTMLDivElement,
 		subtitle: HTMLDivElement,
 	): void {
-		label.style.height = this.labelHeight + 'px';
+		label.style.height = CompareChangesLabelSection.labelHeight + 'px';
 		title.style.fontSize = '16px';
 		title.style.lineHeight = '16px';
 		subtitle.style.fontSize = '12px';
@@ -224,7 +225,8 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 		);
 		const leftX = layout.documentToViewX(leftOrigin) / app.dpiScale;
 		const topY =
-			layout.documentToViewY(leftOrigin) / app.dpiScale - this.labelHeight;
+			layout.documentToViewY(leftOrigin) / app.dpiScale -
+			CompareChangesLabelSection.labelHeight;
 
 		// Right page label position.
 		const rightOrigin = new cool.SimplePoint(
@@ -251,7 +253,8 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 
 		// We only have a subtitle right after comparing; so if we don't have a subtitle,
 		// center the title vertically.
-		const titleHeight = props ? this.labelHeight / 2 : this.labelHeight;
+		const labelHeight = CompareChangesLabelSection.labelHeight;
+		const titleHeight = props ? labelHeight / 2 : labelHeight;
 		this.leftTitle.style.lineHeight = titleHeight + 'px';
 		this.rightTitle.style.lineHeight = titleHeight + 'px';
 

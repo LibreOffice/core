@@ -53,7 +53,10 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 
 	private halfWidth = 0; // Half width of the view.
 	private viewGap = Math.round(20 / app.dpiScale); // The gap between the 2 views.
-	private yStart = Math.round(20 / app.dpiScale); // The space above the first page.
+	// The space above the first page, in core pixels. It holds the labels of the two sides.
+	private yStart = Math.round(
+		CompareChangesLabelSection.labelHeight * app.dpiScale,
+	);
 
 	constructor(pair: CompareChangesPair = CompareOriginalAndCurrent) {
 		super();
@@ -69,6 +72,10 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 			app.sectionContainer.reNewAllSections();
 			this.updateViewData();
 		});
+	}
+
+	protected override spaceAboveStartPage(): number {
+		return this.yStart;
 	}
 
 	public override dispose(): void {

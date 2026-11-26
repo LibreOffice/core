@@ -605,4 +605,32 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 			expect(win.app.file.textCursor.rectangle.y1, 'cursor line').to.be.lessThan(cursorAtEnd);
 		});
 	});
+
+	it('The labels of Changes and Original are in view when the view opens.', function() {
+		// Given a window wide enough that the view opens on the first page at a larger zoom:
+		cy.viewport(1600, 900);
+		helper.setupAndLoadDocument('writer/track_changes.odt', false, false, undefined, 'vector=false');
+		desktopHelper.switchUIToNotebookbar();
+		cy.cGet('#Review-tab-label').click();
+
+		// When opening Changes and Original:
+		showTrackingButtons();
+		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+		cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', 'Changes and Original').click();
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+
+		// Then both labels sit inside the document area, below the toolbar:
+		cy.cGet('#document-canvas').then(function($canvas) {
+			var canvasTop = $canvas[0].getBoundingClientRect().top;
+			cy.cGet('#compare-changes-left-label').should(function($label) {
+				expect($label[0].getBoundingClientRect().top, 'left label top').to.be.at.least(canvasTop);
+			});
+			cy.cGet('#compare-changes-right-label').should(function($label) {
+				expect($label[0].getBoundingClientRect().top, 'right label top').to.be.at.least(canvasTop);
+			});
+		});
+	});
 });

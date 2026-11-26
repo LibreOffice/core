@@ -134,6 +134,7 @@
 /// <reference path="../src/canvas/sections/InvalidationRectangleSection.ts" />
 /// <reference path="../src/app/ViewLayoutCompareChanges.ts" />
 /// <reference path="../src/canvas/sections/HTMLObjectSection.ts" />
+/// <reference path="../src/canvas/sections/CompareChangesLabelSection.ts" />
 /// <reference path="../src/canvas/sections/CommentMarkerSubSection.ts" />
 /// <reference path="../src/canvas/sections/CommentAnchorAreaSubSection.ts" />
 /// <reference path="../src/canvas/sections/CommentSection.ts" />

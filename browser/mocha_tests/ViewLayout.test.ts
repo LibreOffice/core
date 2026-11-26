@@ -600,7 +600,7 @@ describe('ViewLayout', function () {
 			// inline.  The margin, yStart and viewGap values match the
 			// class defaults when app.dpiScale === 1.
 			const margin = 15;
-			const yStart = 20;
+			const yStart = 32;
 			const viewGap = 20;
 			(layout as any)._viewedRectangle = cool.SimpleRectangle.fromCorePixels([
 				-margin,
@@ -1319,9 +1319,9 @@ describe('ViewLayout', function () {
 		// grid matches the production output.
 		//
 		// At pixelsToTwips=7.5 with _viewedRectangle from
-		// fromCorePixels([-15, -20, 1030, 768]):
+		// fromCorePixels([-15, -32, 1030, 768]):
 		//   startX = floor(-15/256)*256 = -256
-		//   startY = floor(-20/256)*256 = -256
+		//   startY = floor(-32/256)*256 = -256
 		//   columnCount = ceil(1030/256) = 5, rowCount = ceil(768/256) = 3
 		//   j=0..3 -> y = {-256, 0, 256, 512}; y=-256 invalid
 		//   isValidTile drops x<0, y<0, x>=1024 (1024*7.5=7680>=7500)
