@@ -217,6 +217,20 @@ img.sidebar.ui-image {
 	align-items: center;
 }
 
+/* A tab control shows its row of tabs above the selected page, which takes the full width of
+   the sidebar. */
+.sidebar.ui-grid.ui-grid-cell > div.ui-tabs-root:not(.vertical) {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+/* The buttons of a button box move to a new line when the sidebar is too narrow for all of
+   them in one row. */
+.sidebar.jsdialog.ui-button-box-right {
+	flex-wrap: wrap;
+	justify-content: end;
+}
+
 div.sidebar.ui-grid-cell.checkbutton,
 div.sidebar.ui-grid .checkbutton.sidebar,
 #ShadowPropertyPanel #SHOW_SHADOW,
@@ -460,6 +474,27 @@ button#button2.ui-pushbutton.jsdialog.sidebar {
 
 .sidebar#CustomAnimationsPanel #custom_animation_list {
 	overflow-x: auto;
+}
+
+/* The columns of the list of tracked changes share the width of the sidebar, and a cell shows
+   as much of its text as fits, ending with an ellipsis. */
+.sidebar#writerchanges .ui-treeview-headers > div,
+.sidebar#writerchanges .ui-treeview-entry > div {
+	min-width: 0;
+}
+
+/* The date condition of the filter of tracked changes sits above the dates it applies to. */
+.sidebar#RedlineFilterPage #box3 {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.sidebar#writerchanges .ui-treeview-header-button,
+.sidebar#writerchanges .ui-treeview-cell-text-content {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 100%;
 }
 
 /* Entries waiting for their rendered image do not widen the list. */

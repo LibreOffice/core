@@ -682,4 +682,33 @@ describe(['tagdesktop'], 'Manage Changes sidebar panel', function() {
 		cy.cGet('#sidebar-dock-wrapper #RedlineFilterPage #datecond').should('be.visible');
 		cy.cGet('#sidebar-dock-wrapper #view').should('not.be.visible');
 	});
+
+	it('The panel stays inside the sidebar', function() {
+		function expectPanelInsideSidebar(win) {
+			var dock = win.document.getElementById('sidebar-dock-wrapper');
+			var panel = dock.querySelector('#tabcontrol');
+			expect(dock.scrollLeft, 'sideways scroll of the sidebar').to.equal(0);
+			expect(panel.getBoundingClientRect().right, 'right edge of the panel')
+				.to.be.at.most(dock.getBoundingClientRect().right);
+		}
+
+		// When opening the Manage Changes deck:
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:SidebarDeck.SwManageChangesDeck');
+		});
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length.greaterThan', 3);
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+
+		// Then the whole panel is inside the sidebar:
+		cy.getFrameWindow().should(expectPanelInsideSidebar);
+
+		// When clicking a change in the list:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').filter(':visible').eq(1).click();
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry.selected').should('exist');
+
+		// Then the sidebar stays where it was:
+		cy.getFrameWindow().should(expectPanelInsideSidebar);
+	});
 });
