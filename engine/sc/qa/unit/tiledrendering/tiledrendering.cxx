@@ -3532,6 +3532,31 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testHandleDraggedPastCellKeepsTextSel
     CPPUNIT_ASSERT_EQUAL(u"hello world"_ustr, pTableView->GetSelected());
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testHandleDragUpdatesFormulabarSelection)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocSh = dynamic_cast<ScDocShell*>(SfxObjectShell::Current());
+    CPPUNIT_ASSERT(pDocSh);
+    ScTabViewShell* pViewShell = ScTabViewShell::GetActiveViewShell();
+    CPPUNIT_ASSERT(pViewShell);
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    ScTestViewCallback aView;
+
+    pDocSh->GetDocument().SetString(0, 2, 0, u"hello world"_ustr);
+    pViewShell->SetCursor(0, 2);
+    pressKey(pModelObj, awt::Key::F2);
+    pressKey(pModelObj, awt::Key::HOME);
+    CPPUNIT_ASSERT_EQUAL("0;0;0;0"_ostr, aView.m_sFormulabarSelection);
+
+    // Drag the end handle past the text, to the middle of D5.
+    const Point aD5 = cellMiddleTwips(*pViewData, 3, 4);
+    pModelObj->setTextSelection(COKitSetTextSelectionType::END, aD5.X(), aD5.Y());
+    Scheduler::ProcessEventsToIdle();
+
+    CPPUNIT_ASSERT_EQUAL("0;11;0;0"_ostr, aView.m_sFormulabarSelection);
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSelectColumnCursorStaysInView)
 {
     // Selecting a whole column the way a click on its header does put the cursor on row 1, so a

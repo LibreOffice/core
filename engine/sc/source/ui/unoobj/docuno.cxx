@@ -1073,6 +1073,9 @@ void ScModelObj::setTextSelection(COKitSetTextSelectionType eType, int nX, int n
                     assert(false);
                     break;
             }
+
+            pInputHandler->InputSelection(pTableView);
+
             bHandled = true;
         }
     }

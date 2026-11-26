@@ -396,6 +396,13 @@ void ScTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
                                                .get_child("separator")
                                                .get_value<std::string>();
                     }
+                    if (aTree.get_child("data").find("selection")
+                        != aTree.get_child("data").not_found())
+                    {
+                        m_sFormulabarSelection = OString(aTree.get_child("data")
+                                                             .get_child("selection")
+                                                             .get_value<std::string>());
+                    }
                 }
             }
         }

@@ -101,6 +101,8 @@ public:
     /// Every CellRangeMarker state change the view received, oldest first.
     std::vector<boost::property_tree::ptree> m_aCellRangeMarkers;
     std::string decimalSeparator;
+    /// The selection of the last formula bar update, as "start;end;startPara;endPara".
+    OString m_sFormulabarSelection;
     TestKitCallbackWrapper m_callbackWrapper;
 
     ScTestViewCallback(bool bDeleteListenerOnDestruct = true);
