@@ -25,6 +25,10 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST(testUnoFileArgumentRefused);
     CPPUNIT_TEST(testUnoFileArgumentWithEscapesRefused);
     CPPUNIT_TEST(testUnoTextWithEscapesAllowed);
+    CPPUNIT_TEST(testCannotReadStoredFiles);
+    CPPUNIT_TEST(testCannotClearStoredFiles);
+    CPPUNIT_TEST(testCanSendEditorCommands);
+    CPPUNIT_TEST(testCanCallTheAccountStore);
     CPPUNIT_TEST_SUITE_END();
 
     void testLinkUpdateRefused() {
@@ -48,6 +52,33 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(EditorFrameMessages::isAllowed(
             R"(uno .uno:InsertText {"Text":{"type":"string","value":"caf\u00e9 \u0041\u0042"}})"));
+    }
+
+    void testCannotReadStoredFiles() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("GETACCOUNTCLOUDPROVIDERS"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("GETACCOUNTTEMPLATES"));
+    }
+
+    void testCannotClearStoredFiles() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("CLEARACCOUNTPRESETS account=x"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("removecloudaccount account=x"));
+    }
+
+    void testCanSendEditorCommands() {
+        constexpr std::string_view testname = __func__;
+        // An app command from the list, and a command for the document session.
+        LOK_ASSERT(EditorFrameMessages::isAllowed("HULLO"));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("uno .uno:Bold"));
+    }
+
+    void testCanCallTheAccountStore() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(EditorFrameMessages::isAllowedCall("applyAccountPresetList"));
+        LOK_ASSERT(EditorFrameMessages::isAllowedCall("storeAccountPresetPart"));
+        LOK_ASSERT(EditorFrameMessages::isAllowedCall("finishAccountPresetFile"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowedCall("removeCloudAccount"));
     }
 };
 
