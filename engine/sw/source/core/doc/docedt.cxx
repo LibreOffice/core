@@ -211,7 +211,8 @@ void SaveFlyInRange( const SwPaM& rPam, const SwPosition& rInsPos,
 /// If there is a Fly at the SPoint, it is moved onto the Mark.
 void DelFlyInRange( SwNode& rMkNd,
                     SwNode& rPtNd,
-                    std::optional<sal_Int32> oMkContentIdx, std::optional<sal_Int32> oPtContentIdx)
+                    std::optional<sal_Int32> oMkContentIdx, std::optional<sal_Int32> oPtContentIdx,
+                    bool bKeepFlysOfWholeSection)
 {
     assert(oMkContentIdx.has_value() == oPtContentIdx.has_value());
     SwPosition const point(oPtContentIdx
@@ -223,6 +224,12 @@ void DelFlyInRange( SwNode& rMkNd,
     SwPosition const& rStart = mark <= point ? mark : point;
     SwPosition const& rEnd   = mark <= point ? point : mark;
 
+    DelContentType nDelContentType = DelContentType::AllMask | DelContentType::WriterfilterHack;
+    if (!oPtContentIdx)
+        nDelContentType |= DelContentType::CheckNoCntnt;
+    if (bKeepFlysOfWholeSection)
+        nDelContentType |= DelContentType::KeepFlysOfWholeSection;
+
     SwDoc& rDoc = rMkNd.GetDoc();
     sw::SpzFrameFormats& rTable = *rDoc.GetSpzFrameFormats();
     for ( auto i = rTable.size(); i; )
@@ -232,13 +239,9 @@ void DelFlyInRange( SwNode& rMkNd,
         SwPosition const*const pAPos = rAnch.GetContentAnchor();
         if (pAPos &&
             (((rAnch.GetAnchorId() == RndStdIds::FLY_AT_PARA)
-                && IsSelectFrameAnchoredAtPara(*pAPos, rStart, rEnd, oPtContentIdx
-                    ? DelContentType::AllMask|DelContentType::WriterfilterHack
-                    : DelContentType::AllMask|DelContentType::WriterfilterHack|DelContentType::CheckNoCntnt))
+                && IsSelectFrameAnchoredAtPara(*pAPos, rStart, rEnd, nDelContentType))
             || ((rAnch.GetAnchorId() == RndStdIds::FLY_AT_CHAR)
-                && IsDestroyFrameAnchoredAtChar(*pAPos, rStart, rEnd, oPtContentIdx
-                    ? DelContentType::AllMask|DelContentType::WriterfilterHack
-                    : DelContentType::AllMask|DelContentType::WriterfilterHack|DelContentType::CheckNoCntnt))))
+                && IsDestroyFrameAnchoredAtChar(*pAPos, rStart, rEnd, nDelContentType))))
         {
             // If the Fly is deleted, all Flys in its content have to be deleted too.
             const SwFormatContent &rContent = pFormat->GetContent();

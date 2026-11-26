@@ -4701,7 +4701,8 @@ bool DocumentContentOperationsManager::DeleteRangeImplImpl(SwPaM & rPam, SwDelet
     if (!(flags & SwDeleteFlags::ArtificialSelection))
     {
         DelFlyInRange(rPam.GetMark()->GetNode(), rPam.GetPoint()->GetNode(),
-            rPam.GetMark()->GetContentIndex(), rPam.GetPoint()->GetContentIndex());
+            rPam.GetMark()->GetContentIndex(), rPam.GetPoint()->GetContentIndex(),
+            bool(flags & SwDeleteFlags::KeepFlysOfWholeSection));
     }
     DelBookmarks(
         pStart->GetNode(),

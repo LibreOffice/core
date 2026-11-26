@@ -140,9 +140,12 @@ enum class DelContentType : sal_uInt16
     WriterfilterHack = 0x20,
     ExcludeFlyAtStartEnd = 0x40,
     CheckNoCntnt = 0x80,
+    /// a range that covers all the text of a section leaves the frames anchored at its start and
+    /// end in place
+    KeepFlysOfWholeSection = 0x100,
 };
 namespace o3tl {
-    template<> struct typed_flags<DelContentType> : is_typed_flags<DelContentType, 0xfb> {};
+    template<> struct typed_flags<DelContentType> : is_typed_flags<DelContentType, 0x1fb> {};
 }
 
 /// will DelContentIndex destroy a frame anchored at character at rAnchorPos?

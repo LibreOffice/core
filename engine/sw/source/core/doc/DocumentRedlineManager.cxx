@@ -821,7 +821,12 @@ namespace
 
                     if( pCSttNd && pCEndNd )
                     {
-                        rDoc.getIDocumentContentOperations().DeleteAndJoin( aPam );
+                        // An insertion inside one paragraph leaves the paragraph in place, so the
+                        // frames anchored at it stay, even when the insertion is all its text.
+                        const SwDeleteFlags eFlags = pCSttNd == pCEndNd
+                                                         ? SwDeleteFlags::KeepFlysOfWholeSection
+                                                         : SwDeleteFlags::Default;
+                        rDoc.getIDocumentContentOperations().DeleteAndJoin(aPam, eFlags);
                         lcl_DeleteTrackedTableRow( aPam.End() );
                     }
                     else if (pCSttNd && !pCEndNd)

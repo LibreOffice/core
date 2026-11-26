@@ -147,6 +147,16 @@ static void DelFullParaMoveFrames(SwDoc & rDoc, SwUndRng const& rRange,
     }
 }
 
+static DelContentType lcl_GetDelContentType(SwDeleteFlags const flags)
+{
+    DelContentType nType = DelContentType::AllMask;
+    if (flags & SwDeleteFlags::ArtificialSelection)
+        nType |= DelContentType::Replace;
+    if (flags & SwDeleteFlags::KeepFlysOfWholeSection)
+        nType |= DelContentType::KeepFlysOfWholeSection;
+    return nType;
+}
+
 // SwUndoDelete has to perform a deletion and to record anything that is needed
 // to restore the situation before the deletion. Unfortunately a part of the
 // deletion will be done after calling this Ctor, this has to be kept in mind!
@@ -229,8 +239,7 @@ SwUndoDelete::SwUndoDelete(
     else
     {
         DelContentIndex(*rPam.GetMark(), *rPam.GetPoint(),
-            DelContentType::AllMask
-            | ((m_DeleteFlags & SwDeleteFlags::ArtificialSelection) ? DelContentType::Replace : DelContentType(0)));
+            lcl_GetDelContentType(m_DeleteFlags));
         ::sw::UndoGuard const undoGuard(rDoc.GetIDocumentUndoRedo());
         if (m_nEndNode - m_nSttNode > SwNodeOffset(1)) // check for fully selected nodes
         {
@@ -1245,8 +1254,7 @@ void SwUndoDelete::RedoImpl(::sw::UndoRedoContext & rContext)
         else
         {
             DelContentIndex(*rPam.GetMark(), *rPam.GetPoint(),
-                DelContentType::AllMask
-                | ((m_DeleteFlags & SwDeleteFlags::ArtificialSelection) ? DelContentType::Replace : DelContentType(0)));
+                lcl_GetDelContentType(m_DeleteFlags));
         }
         m_nSetPos = m_pHistory ? m_pHistory->Count() : 0;
 
@@ -1265,8 +1273,7 @@ void SwUndoDelete::RedoImpl(::sw::UndoRedoContext & rContext)
         else
         {
             DelContentIndex(*rPam.GetMark(), *rPam.GetPoint(),
-                DelContentType::AllMask
-                | ((m_DeleteFlags & SwDeleteFlags::ArtificialSelection) ? DelContentType::Replace : DelContentType(0)));
+                lcl_GetDelContentType(m_DeleteFlags));
         }
         m_nSetPos = m_pHistory ? m_pHistory->Count() : 0;
     }

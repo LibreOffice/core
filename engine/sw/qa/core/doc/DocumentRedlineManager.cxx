@@ -23,6 +23,10 @@
 #include <strings.hrc>
 #include <fchrfmt.hxx>
 #include <ndtxt.hxx>
+#include <IDocumentContentOperations.hxx>
+#include <frameformats.hxx>
+#include <fmtcntnt.hxx>
+#include <fmtanchr.hxx>
 
 using namespace css;
 using namespace ::cpo::uno;
@@ -708,6 +712,56 @@ CPPUNIT_TEST_FIXTURE(Test, testFormatThenFormatAfterOtherFormat)
     // i.e. Alice's bold survived the reject.
     CPPUNIT_ASSERT_EQUAL(WEIGHT_NORMAL, aSet.Get(RES_CHRATR_WEIGHT).GetValue());
     CPPUNIT_ASSERT_EQUAL(ITALIC_NONE, aSet.Get(RES_CHRATR_POSTURE).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testRejectInsertKeepsImageAnchoredAtParagraph)
+{
+    // Given a document with a text frame whose only paragraph is empty and has an image anchored
+    // at it, with change tracking on:
+    createSwDoc("reject-insert-keeps-image.fodt");
+    SwDoc* pDoc = getSwDoc();
+    sw::SpzFrameFormats& rFlys = *pDoc->GetSpzFrameFormats();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), rFlys.size());
+    sw::SpzFrameFormat* pFrame = rFlys[0]->GetName() == UIName(u"Frame1"_ustr) ? rFlys[0] : rFlys[1];
+    SwTextNode* pParagraph
+        = pDoc->GetNodes()[pFrame->GetContent().GetContentIdx()->GetIndex() + 1]->GetTextNode();
+    CPPUNIT_ASSERT(pParagraph);
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+
+    // When typing text into that paragraph and rejecting the insertion:
+    SwPaM aPaM(*pParagraph, 0);
+    pDoc->getIDocumentContentOperations().InsertString(aPaM, u"text"_ustr);
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rIDRA.GetRedlineTable().size());
+    getSwDocShell()->GetWrtShell()->RejectRedline(0);
+
+    // Then the text is gone, but the image stays:
+    CPPUNIT_ASSERT(pParagraph->GetText().isEmpty());
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 2
+    // - Actual  : 1
+    // i.e. rejecting the text also deleted the image.
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), rFlys.size());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testRejectInsertDeletesImageAnchoredInside)
+{
+    // Given a document with the paragraph "xabcdefy", where "abcdef" is a tracked insertion and an
+    // image is anchored to the character between "abc" and "def":
+    createSwDoc("reject-insert-deletes-image.fodt");
+    SwDoc* pDoc = getSwDoc();
+    sw::SpzFrameFormats& rFlys = *pDoc->GetSpzFrameFormats();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rFlys.size());
+    CPPUNIT_ASSERT_EQUAL(RndStdIds::FLY_AT_CHAR, rFlys[0]->GetAnchor().GetAnchorId());
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rIDRA.GetRedlineTable().size());
+
+    // When rejecting the insertion:
+    getSwDocShell()->GetWrtShell()->RejectRedline(0);
+
+    // Then the image goes together with the inserted text:
+    CPPUNIT_ASSERT_EQUAL(u"xy"_ustr, getParagraph(1)->getString());
+    CPPUNIT_ASSERT(rFlys.empty());
 }
 }
 

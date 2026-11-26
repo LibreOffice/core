@@ -125,7 +125,8 @@ void SaveFlyInRange( const SwPaM& rPam, const SwPosition& rInsPos,
 void DelFlyInRange( SwNode& rMkNd,
                     SwNode& rPtNd,
                     std::optional<sal_Int32> nMkContentIdx = std::nullopt,
-                    std::optional<sal_Int32> pPtContentIdx = std::nullopt);
+                    std::optional<sal_Int32> pPtContentIdx = std::nullopt,
+                    bool bKeepFlysOfWholeSection = false);
 
 class SwDataChanged
 {
