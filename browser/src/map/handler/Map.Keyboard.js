@@ -576,9 +576,13 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			}
 		}
 
-		if (this._passesShortcutToDocument(ev, comment) && this._isInsertSlideKey(ev)) {
-			this._insertPart(ev);
-			return;
+		if (this._passesShortcutToDocument(ev, comment)) {
+			if (this._handleUndoRedoKey(ev))
+				return;
+			if (this._isInsertSlideKey(ev)) {
+				this._insertPart(ev);
+				return;
+			}
 		}
 
 		if (this._slideSorterFocused()) {
@@ -608,8 +612,8 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 	},
 
 	// _handleSlideSorterKey - acts on the slides the sorter shows: the range of selected
-	// slides, which slide is the current one, inserting a slide and deleting one, undo and
-	// redo, and the keys that hand the focus back to the document.
+	// slides, which slide is the current one, inserting a slide and deleting one, and the keys
+	// that hand the focus back to the document.
 	_handleSlideSorterKey: function (ev) {
 		if (this._isRangeExtendKeystroke(ev) && ev.type === 'keydown') {
 			this._extendPartRange(ev);
@@ -630,15 +634,6 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		else if (ev.ctrlKey && !ev.altKey && this.keyCodes.C.includes(ev.keyCode)) {
 			app.map._clip.clearSelection();
 			app.map._clip.setTextSelectionType('slide');
-		}
-		else if (this._isCtrlKey(ev) && !ev.altKey
-			&& (ev.keyCode === this.keyCodes.Y || (ev.shiftKey && ev.keyCode === this.keyCodes.Z))) {
-			app.socket.sendMessage('uno .uno:Redo');
-			ev.preventDefault();
-		}
-		else if (this._isCtrlKey(ev) && !ev.altKey && ev.keyCode === this.keyCodes.Z) {
-			app.socket.sendMessage('uno .uno:Undo');
-			ev.preventDefault();
 		}
 		else if (this._isNoModifier(ev)
 			&& ev.keyCode === this.keyCodes.enter && ev.type === 'keydown') {
@@ -1254,6 +1249,30 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			(keyCode >= this.keyCodes.F1 && keyCode <= this.keyCodes.F12);
 	},
 
+	// _handleUndoRedoKey - Ctrl+Y and Ctrl+Shift+Z redo, and Ctrl+Z undoes, the last change of
+	// the document. Returns true when the key was one of them. The key marks the user as active,
+	// because the socket sends nothing while the user counts as inactive.
+	_handleUndoRedoKey: function (e) {
+		if (
+			(this._isCtrlKey(e) && e.keyCode === this.keyCodes.Y) ||
+			(this._isCtrlKey(e) && e.shiftKey && e.keyCode === this.keyCodes.Z)
+		) {
+			app.idleHandler.notifyActive();
+			app.socket.sendMessage('uno .uno:Redo');
+			e.preventDefault();
+			return true;
+		}
+
+		if (this._isCtrlKey(e) && e.keyCode === this.keyCodes.Z) {
+			app.idleHandler.notifyActive();
+			app.socket.sendMessage('uno .uno:Undo');
+			e.preventDefault();
+			return true;
+		}
+
+		return false;
+	},
+
 	// _isTextField - the element takes typed text, and the browser undoes the typing in it.
 	_isTextField: function (element) {
 		if (!element)
@@ -1344,20 +1363,8 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			return true;
 		}
 
-		if (
-			(this._isCtrlKey(e) && e.keyCode === this.keyCodes.Y) ||
-			(this._isCtrlKey(e) && e.shiftKey && e.keyCode === this.keyCodes.Z)
-		) {
-			app.socket.sendMessage('uno .uno:Redo');
-			e.preventDefault();
+		if (this._handleUndoRedoKey(e))
 			return true;
-		}
-
-		if (this._isCtrlKey(e) && e.keyCode === this.keyCodes.Z) {
-			app.socket.sendMessage('uno .uno:Undo');
-			e.preventDefault();
-			return true;
-		}
 
 		if (e.altKey || e.shiftKey) {
 
