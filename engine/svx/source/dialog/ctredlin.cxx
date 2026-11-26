@@ -298,8 +298,8 @@ void SvxTPage::ActivatePage()
 {
 }
 
-SvxTPView::SvxTPView(weld::Container* pParent)
-    : SvxTPage(pParent, u"svx/ui/redlineviewpage.ui"_ustr, u"RedlineViewPage"_ustr)
+SvxTPView::SvxTPView(weld::Container* pParent, sal_uInt64 nKitWindowId)
+    : SvxTPage(pParent, u"svx/ui/redlineviewpage.ui"_ustr, u"RedlineViewPage"_ustr, nKitWindowId)
     , m_bEnableAccept(true)
     , m_bEnableAcceptAll(true)
     , m_bEnableReject(true)
@@ -458,14 +458,16 @@ IMPL_LINK( SvxTPView, PbClickHdl, weld::Button&, rPushB, void)
     }
 }
 
-SvxTPage::SvxTPage(weld::Container* pParent, const OUString& rUIXMLDescription, const OUString& rID)
-    : m_xBuilder(Application::CreateBuilder(pParent, rUIXMLDescription))
+SvxTPage::SvxTPage(weld::Container* pParent, const OUString& rUIXMLDescription, const OUString& rID,
+                   sal_uInt64 nKitWindowId)
+    : m_xBuilder(Application::CreateBuilder(pParent, rUIXMLDescription, false, nKitWindowId))
     , m_xContainer(m_xBuilder->weld_container(rID))
 {
 }
 
-SvxTPFilter::SvxTPFilter(weld::Container* pParent)
-    : SvxTPage(pParent, u"svx/ui/redlinefilterpage.ui"_ustr, u"RedlineFilterPage"_ustr)
+SvxTPFilter::SvxTPFilter(weld::Container* pParent, sal_uInt64 nKitWindowId)
+    : SvxTPage(pParent, u"svx/ui/redlinefilterpage.ui"_ustr, u"RedlineFilterPage"_ustr,
+               nKitWindowId)
     , m_bModified(false)
     , m_pRedlinTable(nullptr)
     , m_xCbDate(m_xBuilder->weld_check_button(u"date"_ustr))
@@ -950,15 +952,16 @@ IMPL_LINK_NOARG(SvxTPFilter, RefHandle, weld::Button&, void)
     m_aRefLink.Call(this);
 }
 
-SvxAcceptChgCtr::SvxAcceptChgCtr(weld::Container* pParent)
-    : m_xBuilder(Application::CreateBuilder(pParent, u"svx/ui/redlinecontrol.ui"_ustr))
+SvxAcceptChgCtr::SvxAcceptChgCtr(weld::Container* pParent, sal_uInt64 nKitWindowId)
+    : m_xBuilder(Application::CreateBuilder(pParent, u"svx/ui/redlinecontrol.ui"_ustr, false,
+                                            nKitWindowId))
     , m_xTabCtrl(m_xBuilder->weld_notebook(u"tabcontrol"_ustr))
 {
     m_xTabCtrl->connect_enter_page(LINK(this, SvxAcceptChgCtr, ActivatePageHdl));
     m_xTabCtrl->connect_leave_page(LINK(this, SvxAcceptChgCtr, DeactivatePageHdl));
 
-    m_xTPFilter.reset(new SvxTPFilter(m_xTabCtrl->get_page(u"filter"_ustr)));
-    m_xTPView.reset(new SvxTPView(m_xTabCtrl->get_page(u"view"_ustr)));
+    m_xTPFilter.reset(new SvxTPFilter(m_xTabCtrl->get_page(u"filter"_ustr), nKitWindowId));
+    m_xTPView.reset(new SvxTPView(m_xTabCtrl->get_page(u"view"_ustr), nKitWindowId));
     m_xTPFilter->SetRedlinTable(m_xTPView->GetTableControl());
     m_xTabCtrl->set_current_page(u"view"_ustr);
     m_xTabCtrl->set_help_id(HID_REDLINE_CTRL_VIEW);

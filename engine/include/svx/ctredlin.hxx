@@ -142,7 +142,9 @@ protected:
     std::unique_ptr<weld::Builder> m_xBuilder;
     std::unique_ptr<weld::Container> m_xContainer;
 public:
-    SvxTPage(weld::Container* pParent, const OUString& rUIXMLDescription, const OUString& rID);
+    /// nKitWindowId is the window id of the sidebar that shows the page, or 0 in a dialog.
+    SvxTPage(weld::Container* pParent, const OUString& rUIXMLDescription, const OUString& rID,
+             sal_uInt64 nKitWindowId = 0);
     virtual ~SvxTPage();
     virtual void ActivatePage();
     void Show() { m_xContainer->show(); }
@@ -196,7 +198,7 @@ class SAL_WARN_UNUSED SVX_DLLPUBLIC SvxTPFilter final : public SvxTPage
     void            EnableDateLine2(bool bFlag);
 
 public:
-    SvxTPFilter(weld::Container* pParent);
+    SvxTPFilter(weld::Container* pParent, sal_uInt64 nKitWindowId = 0);
     virtual ~SvxTPFilter() override;
 
     void            DeactivatePage();
@@ -286,7 +288,7 @@ private:
     DECL_DLLPRIVATE_LINK(SortByComboBoxChangedHdl, weld::ComboBox&, void);
 
 public:
-    SvxTPView(weld::Container* pParent);
+    SvxTPView(weld::Container* pParent, sal_uInt64 nKitWindowId = 0);
     virtual ~SvxTPView() override;
 
     SvxRedlinTable* GetTableControl() { return m_xViewData.get(); }
@@ -334,7 +336,8 @@ private:
     DECL_DLLPRIVATE_LINK(DeactivatePageHdl, const OUString&, bool);
 
 public:
-    SvxAcceptChgCtr(weld::Container* pParent);
+    /// nKitWindowId is the window id of the sidebar that shows the control, or 0 in a dialog.
+    SvxAcceptChgCtr(weld::Container* pParent, sal_uInt64 nKitWindowId = 0);
     ~SvxAcceptChgCtr();
 
     void            ShowFilterPage();

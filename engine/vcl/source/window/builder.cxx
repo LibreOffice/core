@@ -290,7 +290,14 @@ std::unique_ptr<weld::Builder> Application::CreateBuilder(weld::Widget* pParent,
         else if (jsdialog::isBuilderEnabledForQuickFind(rUIFile))
             return JSInstanceBuilder::CreateSidebarBuilder(pParent, AllSettings::GetUIRootDir(), rUIFile, u"quickfind"_ustr, nKitWindowId);
         else if (jsdialog::isBuilderEnabled(rUIFile, bMobile))
+        {
+            // A dialog page that a sidebar panel embeds gets the window id of the sidebar, so its
+            // widgets are part of the sidebar.
+            if (nKitWindowId)
+                return JSInstanceBuilder::CreateSidebarBuilder(
+                    pParent, AllSettings::GetUIRootDir(), rUIFile, u"sidebar"_ustr, nKitWindowId);
             return JSInstanceBuilder::CreateDialogBuilder(pParent, AllSettings::GetUIRootDir(), rUIFile);
+        }
         // this is notebookbar widget but converted from sidebar panel
         else if (jsdialog::isInterimBuilderEnabledForNotebookbar(rUIFile))
             return JSInstanceBuilder::CreateSidebarBuilder(pParent, AllSettings::GetUIRootDir(), rUIFile, u"notebookbar"_ustr, nKitWindowId);

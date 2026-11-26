@@ -625,3 +625,45 @@ describe(['tagdesktop'], 'Restricted user review mode and record menu', function
 		assertOpenMenuEntries(['Off', 'This user', 'All users']);
 	});
 });
+
+describe(['tagdesktop'], 'Manage Changes sidebar panel', function() {
+	beforeEach(function() {
+		cy.viewport(1600, 900);
+		helper.setupAndLoadDocument('writer/manage_tracking_changes.odt', false, false, undefined, 'vector=false');
+		desktopHelper.switchUIToNotebookbar();
+	});
+
+	it('The panel opens in the sidebar, selects a change and accepts all changes', function() {
+		// When opening the Manage Changes deck:
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:SidebarDeck.SwManageChangesDeck');
+		});
+
+		// Then the list of changes is in the sidebar, and no dialog opens with it:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length.greaterThan', 3);
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.map.jsdialog.hasDialogOpened(), 'a dialog is open').to.be.false;
+		});
+
+		// When clicking a change in the list while nothing is selected in the document:
+		helper.typeIntoDocument('{ctrl}{end}');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.TextSelections.isActive(), 'text selection').to.be.false;
+		});
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').filter(':visible').eq(1).click();
+
+		// Then the document selects that change:
+		cy.getFrameWindow().should(function(win) {
+			expect(win.TextSelections.isActive(), 'text selection').to.be.true;
+		});
+
+		// When accepting all changes from the panel:
+		cy.cGet('#sidebar-dock-wrapper #acceptall').click();
+
+		// Then no change is left in the list:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length', 0);
+	});
+});

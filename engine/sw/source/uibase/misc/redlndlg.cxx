@@ -196,7 +196,8 @@ void lcl_reselect(weld::TreeView& rTreeView, const SwRedlineData* pSelectedEntry
 
 SwRedlineAcceptDlg::SwRedlineAcceptDlg(std::shared_ptr<weld::Window> xParent,
                                        const SfxViewShell* pViewShell, weld::Builder* pBuilder,
-                                       weld::Container* pContentArea, bool bAutoFormat)
+                                       weld::Container* pContentArea, bool bAutoFormat,
+                                       sal_uInt64 nKitWindowId)
     : m_xParentDlg(std::move(xParent))
     , m_aSelectTimer("SwRedlineAcceptDlg m_aSelectTimer")
     , m_sInserted(SwResId(STR_REDLINE_INSERTED))
@@ -208,7 +209,7 @@ SwRedlineAcceptDlg::SwRedlineAcceptDlg(std::shared_ptr<weld::Window> xParent,
     , m_bRedlnAutoFormat(bAutoFormat)
     , m_bInhibitActivate(false)
     , m_bHasTrackedColumn(false)
-    , m_xTabPagesCTRL(new SvxAcceptChgCtr(pContentArea))
+    , m_xTabPagesCTRL(new SvxAcceptChgCtr(pContentArea, nKitWindowId))
     , m_xPopup(pBuilder->weld_menu(u"writermenu"_ustr))
     , m_xSortMenu(pBuilder->weld_menu(u"writersortmenu"_ustr))
     , m_nViewShellId(pViewShell ? pViewShell->GetViewShellId() : ViewShellId(-1))
@@ -1686,8 +1687,10 @@ SwRedlineAcceptPanel::SwRedlineAcceptPanel(weld::Widget* pParent, const SfxBindi
     : PanelLayout(pParent, u"ManageChangesPanel"_ustr, u"modules/swriter/ui/managechangessidebar.ui"_ustr)
     , mxContentArea(m_xBuilder->weld_container(u"content_area"_ustr))
 {
+    // The pages that list the changes are part of this panel, whose window id is the view.
     mpImplDlg.reset(new SwRedlineAcceptDlg(nullptr, lcl_GetViewShell(rBindings), m_xBuilder.get(),
-                                           mxContentArea.get()));
+                                           mxContentArea.get(), false,
+                                           reinterpret_cast<sal_uInt64>(SfxViewShell::Current())));
 
     mpImplDlg->Init();
 

@@ -118,9 +118,10 @@ class SW_DLLPUBLIC SwRedlineAcceptDlg final : public SfxListener
     SwRedlineAcceptDlg& operator=(SwRedlineAcceptDlg const&) = delete;
 
 public:
+    /// nKitWindowId is the window id of the sidebar that shows the changes, or 0 in a dialog.
     SwRedlineAcceptDlg(std::shared_ptr<weld::Window> xParent, const SfxViewShell* pViewShell,
                        weld::Builder* pBuilder, weld::Container* pContentArea,
-                       bool bAutoFormat = false);
+                       bool bAutoFormat = false, sal_uInt64 nKitWindowId = 0);
     ~SwRedlineAcceptDlg();
 
     DECL_LINK( FilterChangedHdl, SvxTPFilter*, void );
