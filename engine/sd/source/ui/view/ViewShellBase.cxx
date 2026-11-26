@@ -992,6 +992,10 @@ void ViewShellBase::textEditContentChanged()
 void ViewShellBase::KitReadOnlyViewChanged()
 {
     GetEventMultiplexer()->MultiplexEvent(EventMultiplexerEventId::KitReadOnlyViewChanged, nullptr);
+
+    SdrView* pView = GetDrawView();
+    if (pView && pView->GetMarkedObjectList().GetMarkCount())
+        pView->AdjustMarkHdl();
 }
 
 const SdViewOptions& ViewShellBase::GetViewOptions() const

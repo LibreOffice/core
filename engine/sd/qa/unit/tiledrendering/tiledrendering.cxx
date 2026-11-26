@@ -2030,6 +2030,26 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testResizeAfterReadOnlyView)
     CPPUNIT_ASSERT(pView->IsMoveAllowed());
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSelectionHandlesAfterReadOnlyView)
+{
+    // A shape selected in viewing mode shows its handles once the view can edit, without a new
+    // click on it.
+    SdXImpressDocument* pXImpressDocument = createDoc("shape.odp");
+    SdTestViewCallback aView;
+    int nView = KitHelper::getCurrentView();
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrObject* pObject = pViewShell->GetActualPage()->GetObj(0);
+    SdrView* pView = pViewShell->GetView();
+
+    KitHelper::setViewReadOnly(nView, true);
+    pView->MarkObj(pObject, pView->GetSdrPageView());
+    aView.m_bGraphicSelectionInvalidated = false;
+
+    KitHelper::setViewReadOnly(nView, false);
+    CPPUNIT_ASSERT(aView.m_bGraphicSelectionInvalidated);
+    CPPUNIT_ASSERT(aView.m_ShapeSelection != "EMPTY");
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTypeAfterReadOnlyView)
 {
     // A text edit started in viewing mode accepts typing only once the view can edit.
