@@ -21,6 +21,7 @@ SwCompareOptionsDlg::SwCompareOptionsDlg(weld::Window* pParent)
     , m_xTextFrames(m_xBuilder->weld_check_button(u"textframes"_ustr))
     , m_xHeadersFooters(m_xBuilder->weld_check_button(u"headersfooters"_ustr))
     , m_xFormatting(m_xBuilder->weld_check_button(u"formatting"_ustr))
+    , m_xAuthor(m_xBuilder->weld_entry(u"author"_ustr))
     , m_xOk(m_xBuilder->weld_button(u"ok"_ustr))
 {
     m_xTables->set_active(officecfg::Office::Writer::Comparison::CompareTables::get());
@@ -28,6 +29,7 @@ SwCompareOptionsDlg::SwCompareOptionsDlg(weld::Window* pParent)
     m_xHeadersFooters->set_active(
         officecfg::Office::Writer::Comparison::CompareHeadersFooters::get());
     m_xFormatting->set_active(officecfg::Office::Writer::Comparison::CompareFormatting::get());
+    m_xAuthor->set_text(officecfg::Office::Writer::Comparison::Author::get());
 
     m_xOk->connect_clicked(LINK(this, SwCompareOptionsDlg, OkHdl));
 }
@@ -43,6 +45,7 @@ IMPL_LINK_NOARG(SwCompareOptionsDlg, OkHdl, weld::Button&, void)
         m_xHeadersFooters->get_active(), pChanges);
     officecfg::Office::Writer::Comparison::CompareFormatting::set(m_xFormatting->get_active(),
                                                                   pChanges);
+    officecfg::Office::Writer::Comparison::Author::set(m_xAuthor->get_text().trim(), pChanges);
     pChanges->commit();
 
     m_xDialog->response(RET_OK);

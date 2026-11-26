@@ -483,6 +483,7 @@ struct CmpOptionsContainer
     bool bCompareTables;
     bool bCompareTextFrames;
     bool bCompareHeadersFooters;
+    OUString aAuthor;
 };
 
 }
@@ -2825,6 +2826,8 @@ void CompareData::SetRedlinesToDoc( bool bUseDocInfo,
             }
         }
     }
+    if( !CmpOptions.aAuthor.isEmpty() )
+        nAuthor = m_rDoc.getIDocumentRedlineAccess().InsertRedlineAuthor( CmpOptions.aAuthor );
 
     PrepareRedlineRanges();
 
@@ -3190,6 +3193,7 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
     CmpOptions.bCompareTextFrames = officecfg::Office::Writer::Comparison::CompareTextFrames::get();
     CmpOptions.bCompareHeadersFooters
         = officecfg::Office::Writer::Comparison::CompareHeadersFooters::get();
+    CmpOptions.aAuthor = officecfg::Office::Writer::Comparison::Author::get();
 
     GetIDocumentUndoRedo().StartUndo(SwUndoId::EMPTY, nullptr);
     bool bDocWasModified = getIDocumentState().IsModified();

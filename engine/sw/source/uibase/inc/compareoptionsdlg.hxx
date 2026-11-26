@@ -13,14 +13,16 @@
 
 #include <vcl/weld.hxx>
 
-/// Lets the user pick which kinds of content Compare Documents reports changes in. The choices
-/// are the Office.Writer/Comparison settings, written when the user presses OK.
+/// Lets the user pick which kinds of content Compare Documents reports changes in, and the author
+/// of those changes. The choices are the Office.Writer/Comparison settings, written when the user
+/// presses OK.
 class SwCompareOptionsDlg final : public weld::GenericDialogController
 {
     std::unique_ptr<weld::CheckButton> m_xTables;
     std::unique_ptr<weld::CheckButton> m_xTextFrames;
     std::unique_ptr<weld::CheckButton> m_xHeadersFooters;
     std::unique_ptr<weld::CheckButton> m_xFormatting;
+    std::unique_ptr<weld::Entry> m_xAuthor;
     std::unique_ptr<weld::Button> m_xOk;
 
     DECL_LINK(OkHdl, weld::Button&, void);

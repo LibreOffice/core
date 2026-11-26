@@ -3553,6 +3553,32 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTextFramesOff)
     CPPUNIT_ASSERT(getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable().empty());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsCustomAuthor)
+{
+    // Given a custom author for the changes of a comparison:
+    {
+        auto pChanges = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Writer::Comparison::Author::set(u"Comparison Author"_ustr, pChanges);
+        pChanges->commit();
+    }
+    comphelper::ScopeGuard aGuard([] {
+        auto pChanges = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Writer::Comparison::Author::set(OUString(), pChanges);
+        pChanges->commit();
+    });
+    // And a document where the text inside a text frame differs from an older version:
+    createSwDoc("compare-frame-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-frame-old.fodt");
+
+    // Then the changes have the custom author:
+    const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT(!rRedlines.empty());
+    for (const SwRangeRedline* pRedline : rRedlines)
+        CPPUNIT_ASSERT_EQUAL(u"Comparison Author"_ustr, pRedline->GetAuthorString());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -2202,6 +2202,12 @@
         </info>
         <value>true</value>
       </prop>
+      <prop oor:name="Author" oor:type="xs:string" oor:nillable="false">
+        <info>
+          <desc>Specifies the author of the changes that comparing documents records. When empty, the author comes from the document properties or from the user name.</desc>
+        </info>
+        <value/>
+      </prop>
     </group>
     <group oor:name="Insert">
       <info>
