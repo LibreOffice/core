@@ -22,6 +22,7 @@
 #include "sdfilter.hxx"
 
 class SfxMedium;
+class SvStream;
 namespace sd
 {
 class DrawDocShell;
@@ -37,5 +38,7 @@ public:
     bool Import();
     bool Export() override;
 };
+
+extern "C" SAL_DLLPUBLIC_EXPORT bool TestFODGExportPDF(SvStream& rStream);
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

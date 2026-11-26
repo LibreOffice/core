@@ -24,6 +24,7 @@
 #include <vcl/pdf/PDFAnnotationMarker.hxx>
 #include <vcl/pdf/PDFAnnotationSubType.hxx>
 #include <vcl/pdf/PDFPageObjectType.hxx>
+#include <o3tl/safeint.hxx>
 #include <sal/log.hxx>
 
 using namespace com::sun::star;
@@ -395,7 +396,7 @@ findLinks(const std::unique_ptr<vcl::pdf::PDFiumPage>& pPage,
 size_t
 ImportPDFUnloaded(SvStream& rStream, std::vector<PDFGraphicResult>& rGraphics,
                   const css::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler,
-                  const OUString& rPassword)
+                  const OUString& rPassword, size_t nMaxPageCount)
 {
     bool bEncrypted;
 
@@ -424,6 +425,12 @@ ImportPDFUnloaded(SvStream& rStream, std::vector<PDFGraphicResult>& rGraphics,
     const int nPageCount = pPdfDocument->getPageCount();
     if (nPageCount <= 0)
         return 0;
+
+    if (o3tl::make_unsigned(nPageCount) > nMaxPageCount)
+    {
+        SAL_WARN("vcl.filter", "ImportPDF: " << nPageCount << " pages are too many");
+        return 0;
+    }
 
     // A page pdfium cannot read still gets an entry, so the result keeps one page per page the
     // pdf declares and every entry knows its own page number. Such a page takes the size of the
