@@ -42,8 +42,10 @@
 #include <IDocumentLayoutAccess.hxx>
 #include <IDocumentStylePoolAccess.hxx>
 #include <docary.hxx>
+#include <ndhints.hxx>
 #include <ndtxt.hxx>
 #include <redline.hxx>
+#include <txtftn.hxx>
 #include <UndoCore.hxx>
 #include <hints.hxx>
 #include <pamtyp.hxx>
@@ -1909,6 +1911,21 @@ void SwRangeRedline::InvalidateRange(Invalidation const eWhy)
                 {
                     sw::RedlineUnDelText const hint(nStart, nLen);
                     pNd->CallSwClientNotify(hint);
+                }
+            }
+
+            // The number in the footnote area shows the redline at the anchor, and it is laid out
+            // with the text of the footnote, outside of this range.
+            if (SwpHints* pHints = pNd->GetpSwpHints())
+            {
+                sal_Int32 const nStart(n == nSttNd ? nSttCnt : 0);
+                sal_Int32 const nEnd(n == nEndNd ? nEndCnt : pNd->GetText().getLength());
+                for (size_t i = 0; i < pHints->Count(); ++i)
+                {
+                    SwTextAttr* pHint = pHints->Get(i);
+                    if (pHint->Which() == RES_TXTATR_FTN && nStart <= pHint->GetStart()
+                        && pHint->GetStart() < nEnd)
+                        static_cast<SwTextFootnote*>(pHint)->InvalidateNumberInLayout();
                 }
             }
         }

@@ -1951,6 +1951,36 @@ CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testFootnoteNumberFormatRedline)
     assertXPath(pXmlDoc, aNumberFont, "underline", u"0");
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testFootnoteNumberAcceptInsert)
+{
+    // Given a document where a footnote was inserted with change tracking on:
+    createSwDoc();
+    SwDocShell* pDocShell = getSwDocShell();
+    SwWrtShell* pWrtShell = pDocShell->GetWrtShell();
+    pWrtShell->Insert(u"Hello"_ustr);
+    pDocShell->SetChangeRecording(/*bActivate=*/true);
+    pWrtShell->InsertFootnote(OUString(), /*bEndNote=*/false, /*bEdit=*/false);
+    // The first "1" is the anchor in the body text, the second one is in the footnote area.
+    OString aNumberFont = "(//textarray[substring(text, @index + 1, @length) = '1'])[2]"
+                          "/preceding-sibling::font[1]"_ostr;
+    std::shared_ptr<GDIMetaFile> xMetaFile = pDocShell->GetPreviewMetaFile();
+    MetafileXmlDump aDumper;
+    xmlDocUniquePtr pXmlDoc = dumpAndParse(aDumper, *xMetaFile);
+    assertXPath(pXmlDoc, aNumberFont, "underline", u"1");
+
+    // When accepting only that change:
+    pWrtShell->AcceptRedline(0);
+
+    // Then the number in the footnote area loses the mark of an insertion:
+    xMetaFile = pDocShell->GetPreviewMetaFile();
+    pXmlDoc = dumpAndParse(aDumper, *xMetaFile);
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 0
+    // - Actual  : 1
+    // i.e. the number in the footnote area still looked inserted until the next reload.
+    assertXPath(pXmlDoc, aNumberFont, "underline", u"0");
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
