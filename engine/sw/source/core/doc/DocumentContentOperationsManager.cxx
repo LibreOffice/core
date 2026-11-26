@@ -4573,7 +4573,7 @@ bool DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl(SwPaM & rPam
 bool DocumentContentOperationsManager::DeleteAndJoinImpl(SwPaM & rPam, SwDeleteFlags const flags)
 {
     bool bJoinText, bJoinPrev;
-    ::sw_GetJoinFlags( rPam, bJoinText, bJoinPrev );
+    ::sw_GetJoinFlags(rPam, bJoinText, bJoinPrev, bool(flags & SwDeleteFlags::KeepEndParagraph));
 
     bool const bSuccess( DeleteRangeImpl(rPam, flags) );
     if (!bSuccess)

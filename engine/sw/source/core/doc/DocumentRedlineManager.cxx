@@ -822,10 +822,15 @@ namespace
                     if( pCSttNd && pCEndNd )
                     {
                         // An insertion inside one paragraph leaves the paragraph in place, so the
-                        // frames anchored at it stay, even when the insertion is all its text.
-                        const SwDeleteFlags eFlags = pCSttNd == pCEndNd
-                                                         ? SwDeleteFlags::KeepFlysOfWholeSection
-                                                         : SwDeleteFlags::Default;
+                        // frames anchored at it stay, even when the insertion is all its text. An
+                        // insertion from the start of a paragraph to the start of a later one is
+                        // whole paragraphs, so the paragraph at its end was there before and keeps
+                        // its attributes.
+                        SwDeleteFlags eFlags = SwDeleteFlags::Default;
+                        if (pCSttNd == pCEndNd)
+                            eFlags = SwDeleteFlags::KeepFlysOfWholeSection;
+                        else if (!aPam.Start()->GetContentIndex() && !aPam.End()->GetContentIndex())
+                            eFlags = SwDeleteFlags::KeepEndParagraph;
                         rDoc.getIDocumentContentOperations().DeleteAndJoin(aPam, eFlags);
                         lcl_DeleteTrackedTableRow( aPam.End() );
                     }

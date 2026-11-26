@@ -763,6 +763,32 @@ CPPUNIT_TEST_FIXTURE(Test, testRejectInsertDeletesImageAnchoredInside)
     CPPUNIT_ASSERT_EQUAL(u"xy"_ustr, getParagraph(1)->getString());
     CPPUNIT_ASSERT(rFlys.empty());
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testRejectInsertedParagraphKeepsEmptyParagraphAfter)
+{
+    // Given a document with a paragraph in the "Inserted" style that is a tracked insertion,
+    // including its paragraph break, and an empty paragraph after it:
+    createSwDoc("reject-insert-keeps-end-paragraph.fodt");
+    CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
+    CPPUNIT_ASSERT_EQUAL(u"Standard"_ustr,
+                         getProperty<OUString>(getParagraph(2), u"ParaStyleName"_ustr));
+    SwDoc* pDoc = getSwDoc();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1),
+                         pDoc->getIDocumentRedlineAccess().GetRedlineTable().size());
+
+    // When rejecting the insertion:
+    getSwDocShell()->GetWrtShell()->RejectRedline(0);
+
+    // Then only the empty paragraph is left, with its own style:
+    CPPUNIT_ASSERT_EQUAL(1, getParagraphs());
+    CPPUNIT_ASSERT_EQUAL(u""_ustr, getParagraph(1)->getString());
+    // Without the fix in place, this test would have failed with:
+    // - Expected: Standard
+    // - Actual  : Inserted
+    // i.e. the empty paragraph took the style of the rejected paragraph.
+    CPPUNIT_ASSERT_EQUAL(u"Standard"_ustr,
+                         getProperty<OUString>(getParagraph(1), u"ParaStyleName"_ustr));
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

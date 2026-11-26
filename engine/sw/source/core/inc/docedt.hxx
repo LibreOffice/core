@@ -24,7 +24,10 @@ class SwPaM;
 
 bool sw_JoinText(SwPaM& rPam, bool bJoinPrev);
 
-void sw_GetJoinFlags(SwPaM& rPam, bool& rJoinText, bool& rJoinPrev);
+/// bKeepEndParagraph: when rPam starts at the start of a paragraph, the paragraph at its end
+/// keeps its attributes, even when it is empty.
+void sw_GetJoinFlags(SwPaM& rPam, bool& rJoinText, bool& rJoinPrev,
+                     bool bKeepEndParagraph = false);
 
 #endif
 

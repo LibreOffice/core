@@ -330,7 +330,7 @@ static std::vector<sal_uInt16> lcl_RangesToVector(const WhichRangesContainer& pR
     return aResult;
 }
 
-void sw_GetJoinFlags( SwPaM& rPam, bool& rJoinText, bool& rJoinPrev )
+void sw_GetJoinFlags( SwPaM& rPam, bool& rJoinText, bool& rJoinPrev, bool bKeepEndParagraph )
 {
     rJoinText = false;
     rJoinPrev = false;
@@ -347,15 +347,18 @@ void sw_GetJoinFlags( SwPaM& rPam, bool& rJoinText, bool& rJoinPrev )
     if( !rJoinText )
         return;
 
+    // The start paragraph goes and the end paragraph stays when the start paragraph is fully
+    // selected and the end paragraph is not.
+    const bool bJoinPrev = !pStart->GetContentIndex()
+                           && (bKeepEndParagraph
+                               || pEndNd->GetText().getLength() != pEnd->GetContentIndex());
     bool bExchange = pStart == rPam.GetPoint();
-    if( !pStart->GetContentIndex() &&
-        pEndNd->GetText().getLength() != pEnd->GetContentIndex())
+    if (bJoinPrev)
         bExchange = !bExchange;
     if( bExchange )
         rPam.Exchange();
     rJoinPrev = rPam.GetPoint() == pStart;
-    OSL_ENSURE( !pStart->GetContentIndex() &&
-        pEndNd->GetText().getLength() != pEnd->GetContentIndex()
+    OSL_ENSURE( bJoinPrev
         ? (rPam.GetPoint()->GetNode() < rPam.GetMark()->GetNode())
         : (rPam.GetPoint()->GetNode() > rPam.GetMark()->GetNode()),
         "sw_GetJoinFlags");

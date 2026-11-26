@@ -86,11 +86,14 @@ enum class SwDeleteFlags
     DontCompressRedlines = (1<<1), ///< don't call compress redlines while we are loading document
     /// a range that covers all the text of a section leaves the frames anchored at its start and
     /// end in place
-    KeepFlysOfWholeSection = (1<<2)
+    KeepFlysOfWholeSection = (1<<2),
+    /// a range that starts at the start of a paragraph leaves the attributes of the paragraph at
+    /// its end, even when that paragraph is empty
+    KeepEndParagraph = (1<<3)
 };
 namespace o3tl
 {
-    template<> struct typed_flags<SwDeleteFlags> : is_typed_flags<SwDeleteFlags, 0x07> {};
+    template<> struct typed_flags<SwDeleteFlags> : is_typed_flags<SwDeleteFlags, 0x0f> {};
 }
 
 /** Text operation/manipulation interface
