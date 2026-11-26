@@ -24,11 +24,15 @@
 
 namespace drawinglayer::primitive2d
 {
+        double DiscreteMetricDependentPrimitive2D::discreteUnitOf(const geometry::ViewInformation2D& rViewInformation)
+        {
+            const basegfx::B2DVector aDiscreteVector(rViewInformation.getInverseObjectToViewTransformation() * basegfx::B2DVector(1.0, 1.0));
+            return std::min(fabs(aDiscreteVector.getX()), fabs(aDiscreteVector.getY()));
+        }
+
         void DiscreteMetricDependentPrimitive2D::get2DDecomposition(Primitive2DDecompositionVisitor& rVisitor, const geometry::ViewInformation2D& rViewInformation) const
         {
-            // get the current DiscreteUnit, look at X and Y and use the maximum
-            const basegfx::B2DVector aDiscreteVector(rViewInformation.getInverseObjectToViewTransformation() * basegfx::B2DVector(1.0, 1.0));
-            const double fDiscreteUnit(std::min(fabs(aDiscreteVector.getX()), fabs(aDiscreteVector.getY())));
+            const double fDiscreteUnit(discreteUnitOf(rViewInformation));
             if(basegfx::fTools::equalZero(fDiscreteUnit))
                 return;
 

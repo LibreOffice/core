@@ -44,6 +44,7 @@ $(eval $(call gb_CppunitTest_add_exception_objects,drawinglayer_processors, \
 	drawinglayer/qa/unit/ReflectionPrimitive2dTest \
 	drawinglayer/qa/unit/vclmetafileprocessor2d \
 	drawinglayer/qa/unit/vclpixelprocessor2d \
+	drawinglayer/qa/unit/WrongSpellPrimitive2DTest \
 ))
 
 $(eval $(call gb_CppunitTest_use_ure,drawinglayer_processors))

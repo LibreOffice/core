@@ -22,40 +22,45 @@
 #include <basegfx/curve/b2dcubicbezier.hxx>
 #include <drawinglayer/primitive2d/PolygonHairlinePrimitive2D.hxx>
 #include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
+#include <cmath>
+#include <optional>
 #include <utility>
 
 
 namespace drawinglayer::primitive2d
 {
-        Primitive2DReference WrongSpellPrimitive2D::create2DDecomposition(const geometry::ViewInformation2D& /*rViewInformation*/) const
+namespace
+{
+        /// The line a wave runs along, from its start to its stop, and the length of one wave.
+        struct WaveLine
         {
-            // This *was* a view-independent primitive before (see before this commit),
-            // but was never really used, but handled in various processors anyways.
-            // Since the current VCL primitive renderer and it's functions used in
-            // VCL do render this always in one discrete pixel size I decided to
-            // adapt this primitive to do that, too, but - due to being a primitive -
-            // with the correct invalidate/hit-ranges etc.
-            // I use here DiscreteMetricDependentPrimitive2D which already implements
-            // buffering and providing the discrete size using 'getDiscreteUnit()' plus
-            // the needed updates to buffering, what makes the rest simple.
-            // NOTE: If one day the (in my opinion) also good looking view-independent
-            // version should be needed again, just revert this change
-            if (basegfx::fTools::lessOrEqual(getStop(), getStart()))
+            basegfx::B2DPoint maStart;
+            basegfx::B2DPoint maStop;
+            double mfWaveLength;
+        };
+
+        /// The line of the wave for a discrete unit, or nothing when no wave is drawn.
+        std::optional<WaveLine> waveLineOf(const WrongSpellPrimitive2D& rPrimitive, double fDiscreteUnit)
+        {
+            if (basegfx::fTools::equalZero(fDiscreteUnit))
+                return std::nullopt;
+
+            if (basegfx::fTools::lessOrEqual(rPrimitive.getStop(), rPrimitive.getStart()))
             {
                 // stop smaller or equal to start, done
-                return nullptr;
+                return std::nullopt;
             }
 
             // get the font height (part of scale), so decompose the matrix
             basegfx::B2DVector aScale, aTranslate;
             double fRotate, fShearX;
-            getTransformation().decompose(aScale, aTranslate, fRotate, fShearX);
+            rPrimitive.getTransformation().decompose(aScale, aTranslate, fRotate, fShearX);
 
             constexpr double constMinimumFontHeight(5.0);
-            if (aScale.getY() / getDiscreteUnit() < constMinimumFontHeight)
+            if (aScale.getY() / fDiscreteUnit < constMinimumFontHeight)
             {
                 // font height smaller constMinimumFontHeight pixels -> decompose to empty
-                return nullptr;
+                return std::nullopt;
             }
 
             // calculate distances based on a static default (to allow testing in debugger)
@@ -69,16 +74,43 @@ namespace drawinglayer::primitive2d
 
             // get start/stop positions and WaveLength, base all calculations for discrete
             // waveline on these initial values
-            basegfx::B2DPoint aStart(getTransformation() * basegfx::B2DPoint(getStart(), fRelativeUnderlineDistance));
-            const basegfx::B2DPoint aStop(getTransformation() * basegfx::B2DPoint(getStop(), fRelativeUnderlineDistance));
-            const double fWaveLength(getDiscreteUnit() * 8);
+            WaveLine aLine{
+                rPrimitive.getTransformation() * basegfx::B2DPoint(rPrimitive.getStart(), fRelativeUnderlineDistance),
+                rPrimitive.getTransformation() * basegfx::B2DPoint(rPrimitive.getStop(), fRelativeUnderlineDistance),
+                fDiscreteUnit * 8 };
+
+            // tdf#169112 prevent us from creating enormous polygons
+            const double fLength(basegfx::B2DVector(aLine.maStop - aLine.maStart).getLength());
+            if (fLength == 0 || aLine.mfWaveLength == 0 || (fLength / aLine.mfWaveLength) > 1024)
+                return std::nullopt;
+
+            return aLine;
+        }
+}
+
+        Primitive2DReference WrongSpellPrimitive2D::create2DDecomposition(const geometry::ViewInformation2D& /*rViewInformation*/) const
+        {
+            // This *was* a view-independent primitive before (see before this commit),
+            // but was never really used, but handled in various processors anyways.
+            // Since the current VCL primitive renderer and it's functions used in
+            // VCL do render this always in one discrete pixel size I decided to
+            // adapt this primitive to do that, too, but - due to being a primitive -
+            // with the correct invalidate/hit-ranges etc.
+            // I use here DiscreteMetricDependentPrimitive2D which already implements
+            // buffering and providing the discrete size using 'getDiscreteUnit()' plus
+            // the needed updates to buffering, what makes the rest simple.
+            // NOTE: If one day the (in my opinion) also good looking view-independent
+            // version should be needed again, just revert this change
+            const std::optional<WaveLine> oLine(waveLineOf(*this, getDiscreteUnit()));
+            if (!oLine)
+                return nullptr;
+
+            basegfx::B2DPoint aStart(oLine->maStart);
+            const double fWaveLength(oLine->mfWaveLength);
 
             // get pre-calculated vector and controlPoint for one wave segment
-            basegfx::B2DVector aVector(aStop - aStart);
+            basegfx::B2DVector aVector(oLine->maStop - aStart);
             double fLength(aVector.getLength());
-            // tdf#169112 prevent us from creating enormous polygons
-            if (fLength == 0 || fWaveLength == 0 || (fLength / fWaveLength) > 1024)
-                return nullptr;
             aVector.normalize();
             basegfx::B2DVector aControl(basegfx::getPerpendicular(aVector));
             aVector *= fWaveLength;
@@ -149,6 +181,42 @@ namespace drawinglayer::primitive2d
             }
 
             return false;
+        }
+
+        basegfx::B2DRange WrongSpellPrimitive2D::getB2DRange(const geometry::ViewInformation2D& rViewInformation) const
+        {
+            const std::optional<WaveLine> oLine(waveLineOf(*this, discreteUnitOf(rViewInformation)));
+            if (!oLine)
+                return basegfx::B2DRange();
+
+            // Each wave segment is a Bezier curve whose control points lie half a wave length to
+            // either side of the line. Such a curve turns at a distance of 1 / (2 * sqrt(3)) of
+            // that from the line, so the wave stays inside the band of this half width around its
+            // line.
+            const double fHalfWidth(oLine->mfWaveLength * 0.5 / (2.0 * std::sqrt(3.0)));
+            basegfx::B2DVector aAlong(oLine->maStop - oLine->maStart);
+            aAlong.normalize();
+            const basegfx::B2DVector aSide(basegfx::getPerpendicular(aAlong) * fHalfWidth);
+
+            // The wave begins at the start. Its last segment is a whole segment cut at the curve
+            // parameter r, the rest of the line in wave lengths, and the cut segment reaches
+            // r * (r - 0.5) * (r - 1) of a wave length past the stop. That is at most sqrt(3) / 36
+            // of a wave length, at r = (3 - sqrt(3)) / 6, which is a third of the half width, so
+            // the band runs that far past the stop.
+            const basegfx::B2DPoint aBandStop(oLine->maStop + aAlong * (fHalfWidth / 3.0));
+
+            basegfx::B2DPolygon aBand;
+            aBand.append(oLine->maStart + aSide);
+            aBand.append(aBandStop + aSide);
+            aBand.append(aBandStop - aSide);
+            aBand.append(oLine->maStart - aSide);
+            aBand.setClosed(true);
+
+            // The wave is drawn as a hairline, so the range of the band grows by half a hairline
+            // width for the view, as the range of a hairline does.
+            const rtl::Reference<PolygonHairlinePrimitive2D> xBand(
+                new PolygonHairlinePrimitive2D(std::move(aBand), getColor()));
+            return xBand->getB2DRange(rViewInformation);
         }
 
         // provide unique ID

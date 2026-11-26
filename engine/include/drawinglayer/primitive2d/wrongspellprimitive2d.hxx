@@ -75,6 +75,10 @@ namespace drawinglayer::primitive2d
             /// compare operator
             virtual bool operator==(const BasePrimitive2D& rPrimitive) const override;
 
+            /// The box around the band along the line of the wave that holds the wave drawn for
+            /// the view, grown by half a hairline width.
+            virtual basegfx::B2DRange getB2DRange(const geometry::ViewInformation2D& rViewInformation) const override;
+
             /// provide unique ID
             virtual sal_uInt32 getPrimitive2DID() const override;
         };

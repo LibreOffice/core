@@ -53,6 +53,10 @@ namespace drawinglayer::primitive2d
             /// data read access
             double getDiscreteUnit() const { return mfDiscreteUnit; }
 
+            /// The size of one discrete unit, a pixel, in object coordinates for the view: the
+            /// smaller of its width and its height.
+            static double discreteUnitOf(const geometry::ViewInformation2D& rViewInformation);
+
             /// Override standard getDecomposition to be view-dependent here
             virtual void get2DDecomposition(Primitive2DDecompositionVisitor& rVisitor, const geometry::ViewInformation2D& rViewInformation) const override;
         };
