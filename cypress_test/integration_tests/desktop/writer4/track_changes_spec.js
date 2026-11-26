@@ -711,4 +711,43 @@ describe(['tagdesktop'], 'Manage Changes sidebar panel', function() {
 		// Then the sidebar stays where it was:
 		cy.getFrameWindow().should(expectPanelInsideSidebar);
 	});
+
+	function expectSelectedRow(id) {
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry.selected').should('have.length', 1)
+			.and('have.id', id);
+	}
+
+	it('Next Change and Previous Change select the change in the list', function() {
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:SidebarDeck.SwManageChangesDeck');
+		});
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length.greaterThan', 3);
+
+		// Given the second change, which is in a table, selected in the list and the cursor at the
+		// start of the document, moved there with the keyboard out of the table:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').filter(':visible').eq(1).click();
+		expectSelectedRow('writerchanges_1');
+		helper.typeIntoDocument('{ctrl}{home}{ctrl}{home}{uparrow}{ctrl}{home}');
+		expectSelectedRow('writerchanges_1');
+
+		// When going to the next change, the first one:
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:NextTrackedChange');
+		});
+
+		// Then the list selects the first change:
+		expectSelectedRow('writerchanges_0');
+
+		// When going to the next change and back again:
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:NextTrackedChange');
+		});
+		cy.cGet('#sidebar-dock-wrapper #writerchanges_0.selected').should('not.exist');
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:PreviousTrackedChange');
+		});
+
+		// Then the list selects the first change again:
+		expectSelectedRow('writerchanges_0');
+	});
 });

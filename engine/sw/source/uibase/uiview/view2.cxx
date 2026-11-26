@@ -1251,6 +1251,9 @@ void SwView::Execute(SfxRequest &rReq)
                 viewCallback(COKitCallbackType::STATE_CHANGED, aPayload);
 
                 m_pWrtShell->SetInSelect();
+
+                // The lists of changes select the change that is now selected in the document.
+                GetDocShell()->Broadcast(SfxHint(SfxHintId::SwRedlineContentAtPos));
             }
 
         }
@@ -1267,6 +1270,9 @@ void SwView::Execute(SfxRequest &rReq)
                 viewCallback(COKitCallbackType::STATE_CHANGED, aPayload);
 
                 m_pWrtShell->SetInSelect();
+
+                // The lists of changes select the change that is now selected in the document.
+                GetDocShell()->Broadcast(SfxHint(SfxHintId::SwRedlineContentAtPos));
             }
         }
         break;

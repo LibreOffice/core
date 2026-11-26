@@ -6123,6 +6123,81 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testManageChangesSelectWhileOtherView
 
 namespace
 {
+/// The row that the last update of the Manage Changes list in rDialogs selects, or an empty
+/// string when no update of the list is among them.
+OString lcl_selectedChangesRow(const std::vector<OString>& rDialogs)
+{
+    OString aSelectedRow;
+    for (const OString& rDialog : rDialogs)
+    {
+        if (rDialog.indexOf("writerchanges") == -1)
+            continue;
+        std::stringstream aStream{ std::string(rDialog) };
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        const auto oControl = aTree.get_child_optional("control");
+        if (!oControl || oControl->get<std::string>("id", "") != "writerchanges")
+            continue;
+        for (const auto& rEntry : oControl->get_child("entries"))
+        {
+            if (rEntry.second.get<bool>("selected", false))
+                aSelectedRow = OString(rEntry.second.get<std::string>("row"));
+        }
+    }
+    return aSelectedRow;
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testManageChangesListFollowsNextAndPreviousChange)
+{
+    // Given a document with two tracked insertions in separate paragraphs, the cursor at its end
+    // and the Manage Changes dialog open:
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"First"_ustr);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Plain"_ustr);
+    pWrtShell->SplitNode();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"Second"_ustr);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:AcceptTrackedChanges"_ustr, {});
+    pWrtShell->EndOfSection();
+    Scheduler::ProcessEventsToIdle();
+
+    // When going to the previous change, the second one:
+    aView.m_aJSDialogs.clear();
+    dispatchCommand(mxComponent, u".uno:PreviousTrackedChange"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the list of changes selects its second row.
+    // Without the fix in place, this test would have failed, because the list kept its selection
+    // and sent no update.
+    CPPUNIT_ASSERT_EQUAL(u"Second"_ustr, pWrtShell->GetSelText());
+    CPPUNIT_ASSERT_EQUAL("1"_ostr, lcl_selectedChangesRow(aView.m_aJSDialogs));
+
+    // When going to the previous change, the first one, and then to the next change, the second
+    // one again:
+    aView.m_aJSDialogs.clear();
+    dispatchCommand(mxComponent, u".uno:PreviousTrackedChange"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(u"First"_ustr, pWrtShell->GetSelText());
+    CPPUNIT_ASSERT_EQUAL("0"_ostr, lcl_selectedChangesRow(aView.m_aJSDialogs));
+    aView.m_aJSDialogs.clear();
+    dispatchCommand(mxComponent, u".uno:NextTrackedChange"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the list of changes selects its second row again.
+    CPPUNIT_ASSERT_EQUAL(u"Second"_ustr, pWrtShell->GetSelText());
+    CPPUNIT_ASSERT_EQUAL("1"_ostr, lcl_selectedChangesRow(aView.m_aJSDialogs));
+    pWrtShell->GetView().GetViewFrame().SetChildWindow(FN_REDLINE_ACCEPT, false);
+}
+
+namespace
+{
 /// The width and the height of a test tile in pixels.
 constexpr tools::Long nTilePixels = 512;
 
