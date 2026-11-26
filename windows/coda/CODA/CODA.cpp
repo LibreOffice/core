@@ -330,6 +330,14 @@ static const wchar_t hiddenOwnerWindowClass[] = L"CODAHiddenOwnerWindow";
 // The handle of that dummy window.
 static HWND hiddenOwnerWindow;
 
+// The name of the mutex that the instance holds, and the title of its hidden window.
+static std::wstring instanceName;
+
+// A WM_COPYDATA message with the URIs of the documents that another instance was started with.
+static const int COPYDATA_OPENDOCUMENTS = 1;
+
+static bool acceptsForwardedDocuments = false;
+
 // The tab whose web view the script or web message is meant for travels in the lParam of
 // CODA_WM_EXECUTESCRIPT and CODA_WM_POSTWEBMESSAGE, as several documents share one window.
 static const int CODA_WM_EXECUTESCRIPT = WM_APP + 1;
@@ -355,6 +363,8 @@ static const int CODA_WM_MOVETABTOWINDOW = WM_APP + 9;
 static const int CODA_WM_RETRYAFTERUNLOADING = WM_APP + 10;
 // Says why an account window stays empty, then closes it. The wParam owns the text.
 static const int CODA_WM_REFUSEREDIRECT = WM_APP + 11;
+// Opens a new window with the starter backstage. Posted to the hidden owner window.
+static const int CODA_WM_OPENSTARTERWINDOW = WM_APP + 12;
 
 // One file pick the engine asked for, posted as CODA_WM_SHOWFILEPICKER to the hidden owner
 // window; the wide strings own the dialog's title and filter text. A pick of where a new file
@@ -2063,10 +2073,38 @@ static void destroyDropOverlay(WindowState& data)
 // tools. The range 0x0000 to 0xBFFF is reserved for application hotkeys.
 static const int HOTKEY_ID_DEVTOOLS = 0x00DA;
 
+static void bringToFront(HWND hWnd)
+{
+    if (IsIconic(hWnd))
+        ShowWindow(hWnd, SW_RESTORE);
+    SetForegroundWindow(hWnd);
+}
+
+static void openStarterWindow();
+
+// No web view can be made while the message of the other instance is handled, so the rest is posted.
+static void openForwardedDocuments(const StringVector& uris)
+{
+    if (uris.empty())
+    {
+        PostMessageW(hiddenOwnerWindow, CODA_WM_OPENSTARTERWINDOW, 0, 0);
+        return;
+    }
+
+    // A queue that is not empty is being worked through, and gets to these documents too.
+    const bool queueIdle = filenamesAndUrisToOpen.empty();
+    for (std::size_t i = 0; i < uris.size(); i++)
+        filenamesAndUrisToOpen.push_back(
+            { Poco::Path(fileUriToWindowsPath(uris[i])).getFileName(), uris[i] });
+    if (queueIdle)
+        load_next_document();
+}
+
 // Window procedure for a hidden window used as clipboard owner. It lives for the whole app run, so
 // its delayed-render promise only has to be materialized (WM_RENDERALLFORMATS) once, when the app
 // exits, not when an individual document window closes. Also used as parent window for the file
-// open and save dialogs, and to open the documents waiting in filenamesAndUrisToOpen one at a time.
+// open and save dialogs, to open the documents waiting in filenamesAndUrisToOpen one at a time, and
+// to take the documents of another instance.
 static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -2141,6 +2179,20 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
                 filenamesAndUrisToOpen.pop_front();
                 openCOOLWindow(nextDocument, DocumentMode::EDIT, nullptr);
             }
+            return 0;
+
+        case WM_COPYDATA:
+        {
+            const auto data = reinterpret_cast<const COPYDATASTRUCT*>(lParam);
+            if (!acceptsForwardedDocuments || data->dwData != COPYDATA_OPENDOCUMENTS)
+                return FALSE;
+            openForwardedDocuments(
+                StringVector::tokenize(static_cast<const char*>(data->lpData), data->cbData));
+            return TRUE;
+        }
+
+        case CODA_WM_OPENSTARTERWINDOW:
+            openStarterWindow();
             return 0;
 
         case CODA_WM_RETRYAFTERUNLOADING:
@@ -3813,6 +3865,10 @@ static void pushTabsToStrip(WindowState& window)
 // when the click that got us here landed on a tab.
 static void focusActiveDocument(const WindowState& window)
 {
+    // Only the foreground window moves the focus to its document, so the other windows stay behind.
+    if (GetForegroundWindow() != window.hWnd)
+        return;
+
     DocumentTab* tab = activeTabOf(window);
     if (tab && tab->webViewController && tab->hasContent)
         tab->webViewController->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
@@ -5216,8 +5272,7 @@ static void createDocumentView(int tabId)
                                 return;
 
                             tab->webViewController->put_IsVisible(TRUE);
-                            tab->webViewController->MoveFocus(
-                                COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+                            focusActiveDocument(*tabWindow);
                         };
 
                         if (auto webView2 = data->webView.try_query<ICoreWebView2_2>())
@@ -5586,7 +5641,8 @@ static WindowState& createTabbedWindow(const POINT* titleBarPoint = nullptr)
 static WindowState& getOrCreateTabbedWindow()
 {
     WindowState* existing = findWindow(tabbedWindow);
-    if (existing)
+    // A presentation keeps its window to itself.
+    if (existing && !existing->isFullScreen)
         return *existing;
 
     return createTabbedWindow();
@@ -5693,8 +5749,13 @@ static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mo
         {
             if (WindowState* openWindow = findWindow(openTab->hWnd))
             {
-                SetForegroundWindow(openWindow->hWnd);
-                activateTab(*openWindow, openTab->tabId);
+                if (openWindow->isFullScreen && openWindow->activeTabId != openTab->tabId)
+                    moveTabToNewWindow(openWindow->hWnd, openTab->tabId);
+                else
+                {
+                    bringToFront(openWindow->hWnd);
+                    activateTab(*openWindow, openTab->tabId);
+                }
             }
             // Go on with the rest when several documents are opened at once.
             load_next_document();
@@ -5713,7 +5774,7 @@ static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mo
     {
         window = tabbedTarget ? tabbedTarget : &getOrCreateTabbedWindow();
         // The document the user just asked for comes to the front.
-        SetForegroundWindow(window->hWnd);
+        bringToFront(window->hWnd);
     }
 
     DocumentTab& tab = createTab(*window, filenameAndUri, mode);
@@ -5778,6 +5839,8 @@ static void openStarterTab(WindowState& window)
 
     openCOOLWindow({}, DocumentMode::STARTER, &window);
 }
+
+static void openStarterWindow() { openStarterTab(createTabbedWindow()); }
 
 /// 2 MiB. The form an integrator posts for a document is about 5 KB.
 constexpr size_t MAX_FORM_BYTES = 2 * 1024 * 1024;
@@ -8261,6 +8324,71 @@ Poco::Path Desktop::getConfigPath()
     return Poco::Path(localAppData);
 }
 
+static bool hasDocumentArguments()
+{
+    return __argc > 1 && wcscmp(__wargv[1], L"--disable-background-networking") != 0;
+}
+
+static bool isElevated()
+{
+    TOKEN_ELEVATION elevation = {};
+    DWORD size = 0;
+    return GetTokenInformation(GetCurrentProcessToken(), TokenElevation, &elevation,
+                               sizeof(elevation), &size) &&
+           elevation.TokenIsElevated;
+}
+
+// True when another instance runs, and this start ends.
+static bool tryForwardToExistingInstance()
+{
+    // Released when the process ends, also by a crash.
+    const HANDLE mutex =
+        CreateMutexExW(nullptr, (L"Local\\" + instanceName).c_str(), 0, SYNCHRONIZE);
+    if (!mutex)
+        return false;
+
+    std::string uris;
+    if (hasDocumentArguments())
+    {
+        for (int i = 1; i < __argc; i++)
+            uris += pathToURI(Poco::Path(Util::wide_string_to_string(__wargv[i]))) + ' ';
+    }
+    COPYDATASTRUCT data = { COPYDATA_OPENDOCUMENTS, static_cast<DWORD>(uris.size()), uris.data() };
+
+    // The other instance may be starting or ending.
+    constexpr UINT timeoutMilliseconds = 10000;
+    ULONGLONG deadline = GetTickCount64() + timeoutMilliseconds;
+    while (GetTickCount64() < deadline)
+    {
+        if (WaitForSingleObject(mutex, 100) != WAIT_TIMEOUT)
+            return false;
+
+        const HWND window = FindWindowW(hiddenOwnerWindowClass, instanceName.c_str());
+        if (!window)
+            continue;
+
+        DWORD processId = 0;
+        GetWindowThreadProcessId(window, &processId);
+        AllowSetForegroundWindow(processId);
+        DWORD_PTR accepted = FALSE;
+        if (SendMessageTimeoutW(window, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&data),
+                                SMTO_ABORTIFHUNG, timeoutMilliseconds, &accepted))
+        {
+            if (accepted)
+                return true;
+            deadline = GetTickCount64() + timeoutMilliseconds;
+        }
+        // An instance with higher rights takes no messages from this one.
+        else if (GetLastError() == ERROR_ACCESS_DENIED)
+            return false;
+    }
+
+    const std::wstring message =
+        appName + L" is already running, but it does not respond. Close it and try again.";
+    MessageBoxW(nullptr, message.c_str(), appName.c_str(), MB_OK | MB_ICONWARNING);
+    return true;
+}
+
 int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
 {
     appInstance = hInstance;
@@ -8325,6 +8453,16 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
 
     // Before COKit starts: it passes crashes on to the exception filter set before it.
     CrashReport::install(Util::string_to_wide_string(localAppData) + L"\\CrashDumps");
+
+    instanceName =
+        std::wstring(appUserModelId.c_str()) + L" " + Util::string_to_wide_string(localAppData);
+    std::replace(instanceName.begin(), instanceName.end(), L'\\', L'/');
+    // An instance run as administrator and one that is not run apart, so a document never gets the
+    // rights of the other one.
+    if (isElevated())
+        instanceName += L" administrator";
+    if (tryForwardToExistingInstance())
+        return 0;
 
     if (const wchar_t* testDocuments = _wgetenv(L"CODA_TEST_DOCUMENTS_DIR"))
         testDocumentsDir = testDocuments;
@@ -8392,7 +8530,7 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
             return 1;
         }
 
-        hiddenOwnerWindow = CreateWindowW(hiddenOwnerWindowClass, L"CODAHiddenOwnerWindow",
+        hiddenOwnerWindow = CreateWindowW(hiddenOwnerWindowClass, instanceName.c_str(),
                                           WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
                                           100, 100, NULL, NULL,
                                           hInstance, NULL);
@@ -8400,7 +8538,7 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     }
 
     DocumentMode mode = DocumentMode::EDIT;
-    if (__argc == 1 || wcscmp(__wargv[1], L"--disable-background-networking") == 0)
+    if (!hasDocumentArguments())
     {
         // No documents given on the command line, show the "Starter" "Backstage" dialog
         mode = DocumentMode::STARTER;
@@ -8515,6 +8653,8 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
         openCOOLWindow({ }, mode, nullptr);
     else
         load_next_document();
+
+    acceptsForwardedDocuments = true;
 
     MSG msg;
     while (GetMessage(&msg, NULL, 0, 0))
