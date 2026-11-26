@@ -664,6 +664,41 @@ CPPUNIT_TEST_FIXTURE(SwUibaseUiviewTest, testRedlineRenderModeInvalidate)
     pWrtShell->GetSfxViewShell()->setCOKitViewCallback(nullptr);
 }
 
+CPPUNIT_TEST_FIXTURE(SwUibaseUiviewTest, testRedlineRenderModeInvalidateStandard)
+{
+    // Set up COKit:
+    comphelper::COKit::setActive(true);
+
+    // Given a document that compares changes side by side, so its redline render mode is
+    // "omit deletes":
+    createSwDoc();
+    getSwTextDoc()->initializeForTiledRendering({});
+    SwDocShell* pDocShell = getSwDocShell();
+    SwWrtShell* pWrtShell = pDocShell->GetWrtShell();
+    ViewCallback aCallback;
+    TestKitCallbackWrapper aCallbackWrapper(&ViewCallback::callback, &aCallback);
+    pWrtShell->GetSfxViewShell()->setCOKitViewCallback(&aCallbackWrapper);
+    aCallbackWrapper.setKitViewId(KitHelper::getView(*pWrtShell->GetSfxViewShell()));
+    SwViewOption aOpt(*pWrtShell->GetViewOptions());
+    aOpt.SetRedlineRenderMode(SwRedlineRenderMode::OmitDeletes);
+    pWrtShell->ApplyViewOptions(aOpt);
+    Scheduler::ProcessEventsToIdle();
+    aCallback.m_aInvalidationModes.clear();
+
+    // When typing a key:
+    pWrtShell->Insert(u"x"_ustr);
+    pWrtShell->GetSfxViewShell()->flushPendingKitInvalidateTiles();
+
+    // Then make sure that the standard mode is invalidated too, as a side that shows the document
+    // with all changes marked is drawn in that mode:
+    // Without the accompanying fix in place, this test would have failed, the standard mode was
+    // not invalidated.
+    CPPUNIT_ASSERT(aCallback.m_aInvalidationModes.contains(SwRedlineRenderMode::Standard));
+
+    // Tear down COKit:
+    pWrtShell->GetSfxViewShell()->setCOKitViewCallback(nullptr);
+}
+
 CPPUNIT_TEST_FIXTURE(SwUibaseUiviewTest, testPrintPreviewPopsViewShells)
 {
     createSwDoc();

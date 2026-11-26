@@ -2358,10 +2358,14 @@ void SwView::viewInvalidateTilesCallback(const tools::Rectangle* pRect, int nPar
     SfxViewShell::viewInvalidateTilesCallback(pRect, nPart, nMode);
     if (static_cast<SwRedlineRenderMode>(nMode) == SwRedlineRenderMode::OmitDeletes)
     {
-        // If an "omit deletes" mode is invalidated, also invalidate the matching "omit inserts"
-        // mode.
+        // The "omit deletes" mode is on only while changes are compared side by side. Each side
+        // shows one render mode: "omit inserts" next to "omit deletes", or "omit inserts" next to
+        // the standard mode with all changes marked. Invalidate the area in the other two modes
+        // too, so both sides of either pair stay current.
         SfxViewShell::viewInvalidateTilesCallback(
             pRect, nPart, static_cast<int>(SwRedlineRenderMode::OmitInserts));
+        SfxViewShell::viewInvalidateTilesCallback(
+            pRect, nPart, static_cast<int>(SwRedlineRenderMode::Standard));
     }
 }
 
