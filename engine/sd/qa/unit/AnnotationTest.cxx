@@ -908,6 +908,45 @@ CPPUNIT_TEST_FIXTURE(AnnotationTest, testModernCommentPptxRoundtrip)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(AnnotationTest, testReplyToAReplyPptxRoundtrip)
+{
+    // A comment can answer a reply, which the PDF import makes of a chain of popup annotations.
+    // The newer comment part holds one level of replies, so such an answer keeps its text as a
+    // reply to the comment that starts the thread.
+    createSdImpressDoc();
+    for (const auto& rText : { u"Root"_ustr, u"First answer"_ustr, u"Second answer"_ustr })
+    {
+        dispatchCommand(mxComponent, u".uno:InsertAnnotation"_ustr,
+                        comphelper::InitPropertySequence({ { u"Text"_ustr, cpo::uno::Any(rText) } }));
+    }
+
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    SdPage* pPage = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard);
+    CPPUNIT_ASSERT_EQUAL(size_t(3), pPage->getAnnotations().size());
+    pPage->getAnnotations()[1]->SetParentId(pPage->getAnnotations()[0]->GetId());
+    pPage->getAnnotations()[2]->SetParentId(pPage->getAnnotations()[1]->GetId());
+
+    saveAndReload(TestFilter::PPTX);
+
+    auto pReloaded = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pReloaded);
+    SdPage* pReloadedPage = pReloaded->GetDoc()->GetSdPage(0, PageKind::Standard);
+
+    // Without the accompanying fix in place, this test would have failed with an expected 3 and
+    // an actual 2: an answer to a reply was written into no entry at all, so its text was in no
+    // part of the file.
+    auto const& rAnnotations = pReloadedPage->getAnnotations();
+    CPPUNIT_ASSERT_EQUAL(size_t(3), rAnnotations.size());
+    CPPUNIT_ASSERT_EQUAL(u"Root"_ustr, rAnnotations[0]->GetText());
+    CPPUNIT_ASSERT_EQUAL(u"First answer"_ustr, rAnnotations[1]->GetText());
+    CPPUNIT_ASSERT_EQUAL(u"Second answer"_ustr, rAnnotations[2]->GetText());
+
+    CPPUNIT_ASSERT_EQUAL(sal_uInt64(0), rAnnotations[0]->GetParentId());
+    CPPUNIT_ASSERT_EQUAL(rAnnotations[0]->GetId(), rAnnotations[1]->GetParentId());
+    CPPUNIT_ASSERT_EQUAL(rAnnotations[0]->GetId(), rAnnotations[2]->GetParentId());
+}
+
 CPPUNIT_TEST_FIXTURE(AnnotationTest, testReplyWithoutRootPptxRoundtrip)
 {
     // Deleting a comment leaves its replies on the page, each still naming the comment as its

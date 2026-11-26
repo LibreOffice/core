@@ -2426,16 +2426,34 @@ bool PowerPointExport::WriteModernComments(sal_uInt32 nPageNum, sal_uInt32 nSlid
         return rAnnotation.getInitials();
     };
 
-    std::unordered_set<sal_uInt64> aIds;
+    std::unordered_map<sal_uInt64, sdr::annotation::Annotation*> aById;
     for (auto const& xAnnotation : aAnnotations)
-        aIds.insert(xAnnotation->GetId());
+        aById.emplace(xAnnotation->GetId(), xAnnotation.get());
+
+    // The entry that starts the thread a given entry belongs to, found by following the chain of
+    // parents up. The part holds one level of replies, so an entry that answers a reply joins
+    // the same thread as the reply it answers. An entry whose parent is no longer on the page
+    // starts a thread of its own, and so does one whose chain of parents leads in a circle.
+    auto getThreadId = [&aById](sal_uInt64 nEntryId) -> sal_uInt64 {
+        sal_uInt64 nId = nEntryId;
+        for (std::size_t nStep = 0; nStep != aById.size(); ++nStep)
+        {
+            const auto aEntry = aById.find(nId);
+            if (aEntry == aById.end())
+                break;
+            const sal_uInt64 nParentId = aEntry->second->GetParentId();
+            if (nParentId == 0 || !aById.count(nParentId))
+                return nId;
+            nId = nParentId;
+        }
+        return nEntryId;
+    };
 
     for (auto const& xAnnotation : aAnnotations)
     {
-        // A reply is written inside the entry it answers, so only the roots start one here. A
-        // reply whose root is no longer on the page has nothing to be written inside of, so it
-        // becomes a root of its own.
-        if (xAnnotation->GetParentId() != 0 && aIds.count(xAnnotation->GetParentId()))
+        // A reply is written inside the entry that starts its thread, so only those entries
+        // start one here.
+        if (getThreadId(xAnnotation->GetId()) != xAnnotation->GetId())
             continue;
 
         const OUString aAuthor(
@@ -2468,11 +2486,11 @@ bool PowerPointExport::WriteModernComments(sal_uInt32 nPageNum, sal_uInt32 nSlid
             XML_y, OString::number(sal_Int64(std::round(
                        o3tl::convert(aPosition.Y, o3tl::Length::mm, o3tl::Length::emu)))));
 
-        const sal_uInt64 nRootId = xAnnotation->GetId();
+        const sal_uInt64 nThreadId = xAnnotation->GetId();
         bool bAnyReply = false;
         for (auto const& xReply : aAnnotations)
         {
-            if (xReply->GetParentId() != nRootId)
+            if (xReply->GetId() == nThreadId || getThreadId(xReply->GetId()) != nThreadId)
                 continue;
             if (!bAnyReply)
             {
