@@ -1920,6 +1920,37 @@ CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testTdf171555NonBreakingHyphen)
                          getXPath(pXmlDoc, "//txt[1]/SwParaPortion/SwLineLayout", "width"));
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testFootnoteNumberFormatRedline)
+{
+    // Given a document where a paragraph with a footnote was made bold with change tracking on:
+    createSwDoc();
+    SwDocShell* pDocShell = getSwDocShell();
+    SwWrtShell* pWrtShell = pDocShell->GetWrtShell();
+    pWrtShell->Insert(u"Hello"_ustr);
+    pWrtShell->InsertFootnote(OUString(), /*bEndNote=*/false, /*bEdit=*/false);
+    pWrtShell->SttPara(/*bSelect=*/false);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    pDocShell->SetChangeRecording(/*bActivate=*/true);
+    dispatchCommand(mxComponent, u".uno:Bold"_ustr, {});
+
+    // When the text is laid out again and the page is painted:
+    pWrtShell->Reformat();
+    std::shared_ptr<GDIMetaFile> xMetaFile = pDocShell->GetPreviewMetaFile();
+
+    // Then the number in the footnote area is painted without the mark of an insertion, because
+    // the footnote itself was not inserted:
+    MetafileXmlDump aDumper;
+    xmlDocUniquePtr pXmlDoc = dumpAndParse(aDumper, *xMetaFile);
+    // The first "1" is the anchor in the body text, the second one is in the footnote area.
+    OString aNumberFont = "(//textarray[substring(text, @index + 1, @length) = '1'])[2]"
+                          "/preceding-sibling::font[1]"_ostr;
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 0
+    // - Actual  : 1
+    // i.e. the number in the footnote area was underlined like inserted text.
+    assertXPath(pXmlDoc, aNumberFont, "underline", u"0");
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

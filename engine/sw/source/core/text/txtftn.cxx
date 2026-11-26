@@ -1007,16 +1007,24 @@ SwNumberPortion *SwTextFormatter::NewFootnoteNumPortion( SwTextFormatInfo const 
         SwRedlineTable::size_type nRedlinePos = 0;
         const SwRedlineTable& rTable = pDoc->getIDocumentRedlineAccess().GetRedlineTable();
         const SwRangeRedline* pRedline = rTable.FindAtPosition( *aPam.Start(), nRedlinePos );
+        // The number is marked only when the footnote itself was inserted or deleted. A format
+        // change on the anchor leaves the footnote text as it was.
+        sal_uInt16 nStackPos = 0;
         if (pRedline)
+        {
+            while (nStackPos < pRedline->GetStackCount()
+                   && pRedline->GetType(nStackPos) != RedlineType::Insert
+                   && pRedline->GetType(nStackPos) != RedlineType::Delete)
+                ++nStackPos;
+        }
+        if (pRedline && nStackPos < pRedline->GetStackCount())
         {
             SwAttrPool& rPool = pDoc->GetAttrPool();
             SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END-1> aSet(rPool);
 
-            std::size_t aAuthor = (1 < pRedline->GetStackCount())
-                    ? pRedline->GetAuthor( 1 )
-                    : pRedline->GetAuthor();
+            std::size_t aAuthor = pRedline->GetAuthor(nStackPos);
 
-            if ( RedlineType::Delete == pRedline->GetType() )
+            if (RedlineType::Delete == pRedline->GetType(nStackPos))
                 SwModule::get()->GetDeletedAuthorAttr(aAuthor, aSet, SwRedlineRenderMode::Standard);
             else
                 SwModule::get()->GetInsertAuthorAttr(aAuthor, aSet, SwRedlineRenderMode::Standard);
