@@ -3579,6 +3579,129 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsCustomAuthor)
         CPPUNIT_ASSERT_EQUAL(u"Comparison Author"_ustr, pRedline->GetAuthorString());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsCaptions)
+{
+    // Given a document where an image got a caption and the caption text of another image
+    // changed, compared to an older version. So the new version has one text frame more:
+    createSwDoc("compare-caption-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-caption-old.fodt");
+
+    // Then the new caption is one tracked insertion, and the changed caption has tracked changes:
+    auto aFrameStart = [pDoc](const OUString& rName) -> const SwNode* {
+        for (const sw::SpzFrameFormat* pFormat : *pDoc->GetSpzFrameFormats())
+        {
+            if (pFormat->GetName() == UIName(rName))
+                return &pFormat->GetContent().GetContentIdx()->GetNode();
+        }
+        return nullptr;
+    };
+    const SwNode* pNewCaption = aFrameStart(u"Frame2"_ustr);
+    const SwNode* pChangedCaption = aFrameStart(u"Frame1"_ustr);
+    CPPUNIT_ASSERT(pNewCaption);
+    CPPUNIT_ASSERT(pChangedCaption);
+    std::vector<const SwRangeRedline*> aNewCaptionRedlines;
+    bool bChangedCaptionRedline = false;
+    for (const SwRangeRedline* pRedline : pDoc->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        const SwNode* pFly = pRedline->Start()->GetNode().FindFlyStartNode();
+        if (pFly == pNewCaption)
+            aNewCaptionRedlines.push_back(pRedline);
+        bChangedCaptionRedline |= pFly == pChangedCaption;
+    }
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 0
+    // i.e. the new version had more frames, so no frame was compared.
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), aNewCaptionRedlines.size());
+    const SwRangeRedline* pRedline = aNewCaptionRedlines[0];
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Insert, pRedline->GetType());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), pRedline->Start()->GetContentIndex());
+    CPPUNIT_ASSERT_EQUAL(pRedline->End()->GetNode().GetTextNode()->Len(),
+                         pRedline->End()->GetContentIndex());
+    CPPUNIT_ASSERT(bChangedCaptionRedline);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsNestedFrame)
+{
+    // Given a document with the text frames A and B, compared to an older version where B was
+    // inside A. The text of both frames is the same in both versions:
+    createSwDoc("compare-nested-frame-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-nested-frame-old.fodt");
+
+    // Then the text of the frames has no tracked changes:
+    int nFrameRedlines = 0;
+    for (const SwRangeRedline* pRedline : pDoc->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        if (pRedline->Start()->GetNode().FindFlyStartNode())
+            ++nFrameRedlines;
+    }
+    // Without the fix in place, this test would have failed, because frame B of the new version
+    // was paired with frame A of the old version, and A with B.
+    CPPUNIT_ASSERT_EQUAL(0, nFrameRedlines);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsNewFrameEndingWithTable)
+{
+    // Given a document with a new text frame, which has a paragraph and then a table as its last
+    // content, compared to an older version without the frame:
+    createSwDoc("compare-frame-table-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    const SwNode& rFrameStart
+        = (*pDoc->GetSpzFrameFormats())[0]->GetContent().GetContentIdx()->GetNode();
+    CPPUNIT_ASSERT(pDoc->GetNodes()[rFrameStart.EndOfSectionIndex() - 1]->IsEndNode());
+
+    // When comparing it with the older version:
+    compareWith(u"compare-frame-table-old.fodt");
+
+    // Then all the text of the frame is tracked as inserted, and each tracked change starts and
+    // ends in a paragraph:
+    OUString aInserted;
+    for (const SwRangeRedline* pRedline : pDoc->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        CPPUNIT_ASSERT(pRedline->Start()->GetNode().IsTextNode());
+        CPPUNIT_ASSERT(pRedline->End()->GetNode().IsTextNode());
+        if (pRedline->Start()->GetNode().FindFlyStartNode() == &rFrameStart)
+        {
+            CPPUNIT_ASSERT_EQUAL(RedlineType::Insert, pRedline->GetType());
+            aInserted += pRedline->GetText();
+        }
+    }
+    CPPUNIT_ASSERT(aInserted.indexOf("Before") >= 0);
+    CPPUNIT_ASSERT(aInserted.indexOf("Cell") >= 0);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsRenamedFrame)
+{
+    // Given a document with the text frames Frame8 and Frame7, compared to an older version with
+    // only Frame11. Frame11 and Frame7 have the same caption, with a figure number field, and
+    // Frame8 is new:
+    createSwDoc("compare-renamed-frame-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-renamed-frame-old.fodt");
+
+    // Then only the text of the new frame is tracked as inserted:
+    std::vector<OUString> aFrameRedlines;
+    for (const SwRangeRedline* pRedline : pDoc->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        if (pRedline->Start()->GetNode().FindFlyStartNode())
+            aFrameRedlines.push_back(pRedline->GetText());
+    }
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 2
+    // i.e. the caption of Frame7 was tracked as inserted too.
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), aFrameRedlines.size());
+    CPPUNIT_ASSERT(aFrameRedlines[0].indexOf("Sidebar") >= 0);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

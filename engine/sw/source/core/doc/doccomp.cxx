@@ -38,6 +38,7 @@
 #include <section.hxx>
 #include <tox.hxx>
 #include <docsh.hxx>
+#include <fmtanchr.hxx>
 #include <fmtcntnt.hxx>
 #include <fmthdft.hxx>
 #include <modcfg.hxx>
@@ -67,6 +68,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <deque>
 #include <memory>
 #include <type_traits>
 #include <unordered_map>
@@ -192,6 +194,9 @@ public:
     sal_uLong CompareFormatting();
 
     void ShowInsert( sal_uLong nStt, sal_uLong nEnd );
+    /// Records all the text of the section as inserted, for a section that the other document
+    /// lacks. Returns false when the section has no text.
+    bool ShowAllInserted();
     void ShowDelete( const CompareData& rData, sal_uLong nStt,
                                 sal_uLong nEnd, sal_uLong nInsPos );
     void CheckForChangesInLine( const CompareData& rData,
@@ -1926,6 +1931,45 @@ void CompareData::ShowInsert( sal_uLong nStt, sal_uLong nEnd )
     // #i65201#: These SwPaMs are calculated smaller than needed, see comment below
 }
 
+bool CompareData::ShowAllInserted()
+{
+    // One range covers each run of consecutive paragraphs and ends at the end of the last one with
+    // text. So the start and end nodes of tables split the ranges, and each range starts and ends
+    // in a paragraph.
+    const SwNodes& rNodes = m_rDoc.GetNodes();
+    const SwNode& rEnd = GetEndOfContent();
+    bool bShown = false;
+    const SwTextNode* pRunStart = nullptr;
+    const SwTextNode* pRunEnd = nullptr;
+    auto addRun = [&]()
+    {
+        if (pRunStart && pRunEnd)
+        {
+            SwPaM* pTmp = new SwPaM(*pRunStart, 0, *pRunEnd, pRunEnd->Len(), m_pInsertRing.get());
+            if (!m_pInsertRing)
+                m_pInsertRing.reset(pTmp);
+            bShown = true;
+        }
+        pRunStart = nullptr;
+        pRunEnd = nullptr;
+    };
+    for (SwNodeOffset n = rEnd.StartOfSectionIndex() + 1; n < rEnd.GetIndex(); ++n)
+    {
+        const SwTextNode* pTextNode = rNodes[n]->GetTextNode();
+        if (!pTextNode)
+        {
+            addRun();
+            continue;
+        }
+        if (!pRunStart)
+            pRunStart = pTextNode;
+        if (pTextNode->Len() > 0)
+            pRunEnd = pTextNode;
+    }
+    addRun();
+    return bShown;
+}
+
 void CompareData::ShowDelete(
     const CompareData& rData,
     sal_uLong nStt,
@@ -2971,6 +3015,141 @@ namespace
             std::make_shared<CompareSectionText>(rDestDoc, rDestIndex.GetNode()));
     }
 
+    struct TextFrame
+    {
+        const SwNodeIndex* pIndex;
+        OUString aKey;
+    };
+
+    // The start of the text of rFormat, or nullptr when rFormat has no text, like a shape or an
+    // image.
+    const SwNodeIndex* getFrameText(const sw::SpzFrameFormat& rFormat)
+    {
+        const SwNodeIndex* pIndex = rFormat.GetContent().GetContentIdx();
+        // tdf#125660 don't redline GrfNode/OLENode
+        if (!pIndex || pIndex->GetNodes()[pIndex->GetIndex() + 1]->IsNoTextNode())
+            return nullptr;
+        return pIndex;
+    }
+
+    // The text of the paragraphs of the section that starts at rStart, one line for each paragraph.
+    // A field is one placeholder character, so it has the same text whatever its value is.
+    OUString getSectionText(const SwNodeIndex& rStart)
+    {
+        const SwNodes& rNodes = rStart.GetNodes();
+        OUStringBuffer aText;
+        for (SwNodeOffset n = rStart.GetIndex() + 1; n < rStart.GetNode().EndOfSectionIndex(); ++n)
+        {
+            if (const SwTextNode* pTextNode = rNodes[n]->GetTextNode())
+                aText.append(pTextNode->GetText() + "\n");
+        }
+        return aText.makeStringAndClear();
+    }
+
+    // The text frames of rDoc in the order of their formats, with the key that pairs them: the
+    // name of the first object without text anchored inside the frame, or else the name of the
+    // frame. So the key of a caption frame is the name of its image, and the key of a frame that
+    // holds only other text frames is its own name.
+    vector<TextFrame> getTextFrames(const SwDoc& rDoc)
+    {
+        const sw::SpzFrameFormats& rFormats = *rDoc.GetSpzFrameFormats();
+        std::unordered_map<const SwNode*, OUString> aInnerNames;
+        for (const sw::SpzFrameFormat* pFormat : rFormats)
+        {
+            if (getFrameText(*pFormat))
+                continue;
+            const SwNode* pAnchor = pFormat->GetAnchor().GetAnchorNode();
+            if (!pAnchor)
+                continue;
+            if (const SwStartNode* pFly = pAnchor->FindFlyStartNode())
+                aInnerNames.emplace(pFly, pFormat->GetName().toString());
+        }
+
+        vector<TextFrame> aFrames;
+        for (const sw::SpzFrameFormat* pFormat : rFormats)
+        {
+            const SwNodeIndex* pIndex = getFrameText(*pFormat);
+            if (!pIndex)
+                continue;
+            auto it = aInnerNames.find(&pIndex->GetNode());
+            aFrames.push_back({ pIndex, it != aInnerNames.end() ? it->second
+                                                                : pFormat->GetName().toString() });
+        }
+        return aFrames;
+    }
+
+    // Pairs the text frames of the two documents by their keys, then the frames left without a
+    // partner by their text. When both documents still have as many frames left without a
+    // partner, these are paired in order. A frame of rDestDoc that still
+    // has no partner is in the new document only, so its text is tracked as inserted.
+    void addTextFrameComparators(Comparators& rComparisons, SwDoc& rSrcDoc, SwDoc& rDestDoc)
+    {
+        const vector<TextFrame> aSrcFrames = getTextFrames(rSrcDoc);
+        const vector<TextFrame> aDestFrames = getTextFrames(rDestDoc);
+
+        std::unordered_map<OUString, std::deque<const SwNodeIndex*>> aSrcByKey;
+        for (const TextFrame& rFrame : aSrcFrames)
+            aSrcByKey[rFrame.aKey].push_back(rFrame.pIndex);
+        o3tl::sorted_vector<const SwNodeIndex*> aPairedSrc;
+        vector<const SwNodeIndex*> aPartners;
+        for (const TextFrame& rFrame : aDestFrames)
+        {
+            std::deque<const SwNodeIndex*>& rSrc = aSrcByKey[rFrame.aKey];
+            if (rSrc.empty())
+            {
+                aPartners.push_back(nullptr);
+                continue;
+            }
+            aPartners.push_back(rSrc.front());
+            aPairedSrc.insert(rSrc.front());
+            rSrc.pop_front();
+        }
+
+        std::unordered_map<OUString, std::deque<const SwNodeIndex*>> aSrcLeftByText;
+        for (const TextFrame& rFrame : aSrcFrames)
+        {
+            if (!aPairedSrc.contains(rFrame.pIndex))
+                aSrcLeftByText[getSectionText(*rFrame.pIndex)].push_back(rFrame.pIndex);
+        }
+        for (size_t i = 0; i < aDestFrames.size(); ++i)
+        {
+            if (aPartners[i])
+                continue;
+            auto it = aSrcLeftByText.find(getSectionText(*aDestFrames[i].pIndex));
+            if (it == aSrcLeftByText.end() || it->second.empty())
+                continue;
+            aPartners[i] = it->second.front();
+            aPairedSrc.insert(it->second.front());
+            it->second.pop_front();
+        }
+
+        vector<const SwNodeIndex*> aSrcLeft;
+        for (const TextFrame& rFrame : aSrcFrames)
+        {
+            if (!aPairedSrc.contains(rFrame.pIndex))
+                aSrcLeft.push_back(rFrame.pIndex);
+        }
+        if (aSrcLeft.size() == size_t(std::count(aPartners.begin(), aPartners.end(), nullptr)))
+        {
+            auto itSrc = aSrcLeft.begin();
+            for (const SwNodeIndex*& rpPartner : aPartners)
+            {
+                if (!rpPartner)
+                    rpPartner = *itSrc++;
+            }
+        }
+
+        for (size_t i = 0; i < aDestFrames.size(); ++i)
+        {
+            const SwNodeIndex& rDestIndex = *aDestFrames[i].pIndex;
+            if (aPartners[i])
+                addSectionComparator(rComparisons, rSrcDoc, *aPartners[i], rDestDoc, rDestIndex);
+            else
+                rComparisons.emplace_back(
+                    nullptr, std::make_shared<CompareSectionText>(rDestDoc, rDestIndex.GetNode()));
+        }
+    }
+
     Comparators buildComparators(SwDoc &rSrcDoc, SwDoc &rDestDoc)
     {
         Comparators aComparisons;
@@ -2983,30 +3162,8 @@ namespace
         aComparisons.emplace_back(std::make_shared<CompareMainText>(rSrcDoc, true),
                                   std::make_shared<CompareMainText>(rDestDoc, true));
 
-        //if we have the same number of frames then try to compare within them
-        const sw::SpzFrameFormats* pSrcFrameFormats = rSrcDoc.GetSpzFrameFormats();
-        const sw::SpzFrameFormats* pDestFrameFormats = rDestDoc.GetSpzFrameFormats();
-        if (CmpOptions.bCompareTextFrames && pSrcFrameFormats->size() == pDestFrameFormats->size())
-        {
-            for(sw::FrameFormats<sw::SpzFrameFormat*>::size_type i = 0; i < pSrcFrameFormats->size(); ++i)
-            {
-                const sw::SpzFrameFormat& rSrcFormat = *(*pSrcFrameFormats)[i];
-                const sw::SpzFrameFormat& rDestFormat = *(*pDestFrameFormats)[i];
-                const SwNodeIndex* pSrcIdx = rSrcFormat.GetContent().GetContentIdx();
-                const SwNodeIndex* pDestIdx = rDestFormat.GetContent().GetContentIdx();
-                if (!pSrcIdx && !pDestIdx)
-                    continue;
-                if (!pSrcIdx || !pDestIdx)
-                    break;
-                const SwNode* pSrcNode = pSrcIdx->GetNode().EndOfSectionNode();
-                const SwNode* pDestNode = pDestIdx->GetNode().EndOfSectionNode();
-                if (!pSrcNode && !pDestNode)
-                    continue;
-                if (!pSrcNode || !pDestNode)
-                    break;
-                addTextComparator(*pSrcIdx, *pDestIdx);
-            }
-        }
+        if (CmpOptions.bCompareTextFrames)
+            addTextFrameComparators(aComparisons, rSrcDoc, rDestDoc);
 
         // Pair headers and footers of the page styles in use by page style name. Shared content is
         // compared only once.
@@ -3211,8 +3368,15 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
         tools::Long nDiffs = 0;
         for (auto& a : rComparisons)
         {
-            CompareData& rD0 = *a.first;
             CompareData& rD1 = *a.second;
+            // Without an old section, all the text of the new section is inserted.
+            if (!a.first)
+            {
+                if (rD1.ShowAllInserted())
+                    nDiffs |= 1;
+                continue;
+            }
+            CompareData& rD0 = *a.first;
             rD1.CompareLines( rD0 );
             nDiffs |= rD1.ShowDiffs( rD0 );
             nDiffs |= rD1.CompareFormatting();
