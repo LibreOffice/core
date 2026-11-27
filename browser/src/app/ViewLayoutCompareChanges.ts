@@ -51,6 +51,10 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 	/// Last tile mode seen when converting from canvas to document coordinates.
 	public lastTileMode: RedlineRenderMode;
 
+	/// Whether the keyboard belongs to the read-only side. It does from a mouse press on that side
+	/// until a mouse press on the edited side, or until Escape gives it back to the edited side.
+	public keyboardOnReadOnlySide: boolean = false;
+
 	private halfWidth = 0; // Half width of the view.
 	private viewGap = Math.round(20 / app.dpiScale); // The gap between the 2 views.
 	// The space above the first page, in core pixels. It holds the labels of the two sides.
@@ -258,6 +262,28 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 	/// the side the user does not edit.
 	public isReadOnlyAt(point: cool.SimplePoint): boolean {
 		return this.modeAt(point) !== this.pair.edited;
+	}
+
+	/// Whether the left side is the read-only one.
+	public isLeftReadOnly(): boolean {
+		return this.pair.left !== this.pair.edited;
+	}
+
+	/// The compare changes view whose keyboard belongs to its read-only side, if that is the
+	/// active layout. Keys there do not edit the document.
+	public static withKeyboardOnReadOnlySide(): ViewLayoutCompareChanges | null {
+		const layout = app.activeDocument?.activeLayout;
+		if (layout?.type !== 'ViewLayoutCompareChanges') return null;
+		const compareLayout = layout as ViewLayoutCompareChanges;
+		return compareLayout.keyboardOnReadOnlySide ? compareLayout : null;
+	}
+
+	/// Gives the keyboard back to the edited side, where the cursor is.
+	public static giveKeyboardToEditedSide(): void {
+		const layout = ViewLayoutCompareChanges.withKeyboardOnReadOnlySide();
+		if (!layout) return;
+		layout.keyboardOnReadOnlySide = false;
+		app.map.focus();
 	}
 
 	public override canvasToDocumentPoint(

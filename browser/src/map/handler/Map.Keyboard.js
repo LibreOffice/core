@@ -7,7 +7,8 @@
  * at TextInput.
  */
 
-/* global app cool UNOKey RenderManager GraphicSelection JSDialog URLPopUpSection Interaction */
+/* global app cool UNOKey RenderManager GraphicSelection JSDialog URLPopUpSection Interaction
+   ViewLayoutCompareChanges */
 
 window.L.Map.mergeOptions({
 	keyboard: true,
@@ -476,6 +477,15 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		if (datePicker && datePicker.contains(ev.target))
 			return;
 
+		// the close buttons of the compare view, which the browser presses on Enter and Space
+		if (ev.target.closest && ev.target.closest('.compare-changes-close'))
+			return;
+
+		if (ViewLayoutCompareChanges.withKeyboardOnReadOnlySide() && this._isForDocument(ev)) {
+			this._keyOnReadOnlySide(ev);
+			return;
+		}
+
 		if (this._map._debug.logKeyboardEvents) {
 			window.app.console.log('keyboard handler:', ev.type, ev.key, ev.charCode, this._expectingInput, ev);
 		}
@@ -494,6 +504,31 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		}
 		if (completeEvent)
 			completeEvent.finish();
+	},
+
+	// _isForDocument - whether a key is aimed at the document itself, rather than at a control
+	// inside the document area, such as the text of a comment.
+	_isForDocument: function (ev) {
+		const target = ev.target;
+		return target === this._map._container ||
+			(this._map._textInput && target === this._map._textInput.activeElement()) ||
+			!!(target.closest && target.closest('.compare-changes-labels'));
+	},
+
+	// _keyOnReadOnlySide - the read-only side of the compare view leaves the document as it is.
+	// Escape gives the keyboard back to the edited side. Tab moves the focus on, and Copy copies the
+	// selection. The browser does nothing for any other key, so Paste and Cut do not run.
+	_keyOnReadOnlySide: function (ev) {
+		if (ev.type !== 'keydown')
+			return;
+		if (ev.keyCode === this.keyCodes.ESCAPE) {
+			ViewLayoutCompareChanges.giveKeyboardToEditedSide();
+			ev.preventDefault();
+			return;
+		}
+		const copies = (ev.ctrlKey || ev.metaKey) && !ev.altKey && this.keyCodes.C.includes(ev.keyCode);
+		if (ev.keyCode !== this.keyCodes.TAB && !copies)
+			ev.preventDefault();
 	},
 
 	// _updateAccessibilityOnKeyDown - lets the accessibility helpers of both
@@ -558,7 +593,9 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 
 		this._hideTooltipOnPaging(ev);
 
-		if (window.KeyboardShortcuts.processEvent(app.UI.language.fromURL, ev)) {
+		const onReadOnlySide =
+			!!ViewLayoutCompareChanges.withKeyboardOnReadOnlySide() && this._isForDocument(ev);
+		if (window.KeyboardShortcuts.processEvent(app.UI.language.fromURL, ev, onReadOnlySide)) {
 			return;
 		}
 		if (this._map.jsdialog

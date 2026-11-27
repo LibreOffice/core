@@ -3,7 +3,8 @@
  * window.L.Map is the central class of the API - it is used to create a map.
  */
 
-/* global app _ Cursor JSDialog RenderManager cool InternPointUtil SecurityLabelBanner DocPartChanged */
+/* global app _ Cursor JSDialog RenderManager cool InternPointUtil SecurityLabelBanner DocPartChanged
+   ViewLayoutCompareChanges CompareChangesLabelSection */
 
 window.L.Map = window.L.Evented.extend({
 
@@ -922,6 +923,12 @@ window.L.Map = window.L.Evented.extend({
 		// A control hands the focus back to the notes text, which the engine still edits.
 		if (JSDialog.focusEditEngineHoldingFocus && JSDialog.focusEditEngineHoldingFocus())
 			return;
+		// The read-only side of the compare view holds the focus while the keyboard belongs to it.
+		const compareLayout = ViewLayoutCompareChanges.withKeyboardOnReadOnlySide();
+		if (compareLayout) {
+			CompareChangesLabelSection.focusReadOnlySide(compareLayout);
+			return;
+		}
 		if (this._textInput)
 			this._textInput.focus(acceptInput);
 	},

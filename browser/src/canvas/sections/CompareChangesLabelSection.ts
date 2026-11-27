@@ -12,7 +12,8 @@
 /*
  * CompareChangesLabelSection - draws a label above the left and the right
  * pages in the compare changes view, naming what each side shows. Each label
- * has a close button, which leaves the compare changes view.
+ * has a close button, which leaves the compare changes view. The label of the
+ * read-only side holds the keyboard focus while the keyboard belongs to that side.
  */
 
 class CompareChangesLabelSection extends HTMLObjectSection {
@@ -121,6 +122,9 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 		title.style.lineHeight = '16px';
 		subtitle.style.fontSize = '12px';
 		subtitle.style.lineHeight = '16px';
+		label.tabIndex = -1;
+		label.setAttribute('role', 'region');
+		label.setAttribute('aria-labelledby', title.id);
 		closeButton.type = 'button';
 		closeButton.className = 'compare-changes-close';
 		closeButton.title = _('Close');
@@ -130,6 +134,15 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 		label.appendChild(subtitle);
 		label.appendChild(closeButton);
 		container.appendChild(label);
+	}
+
+	/// Puts the keyboard focus on the label of the read-only side of the given view.
+	public static focusReadOnlySide(layout: ViewLayoutCompareChanges): void {
+		const id =
+			layout.isLeftReadOnly() ?
+				'compare-changes-left-label'
+			:	'compare-changes-right-label';
+		document.getElementById(id)?.focus({ preventScroll: true });
 	}
 
 	private static setTextContent(element: HTMLElement, text: string): void {

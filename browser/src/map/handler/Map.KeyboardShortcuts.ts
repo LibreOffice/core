@@ -240,7 +240,7 @@ class KeyboardShortcuts {
     }
 
     /// returns true if handled action
-    private processEventImpl(language: string, event: KeyboardEvent) : boolean {
+    private processEventImpl(language: string, event: KeyboardEvent, onReadOnlySide: boolean) : boolean {
         const eventType = event.type;
         const ctrl = isCtrlKey(event);
         const shift = event.shiftKey;
@@ -266,11 +266,14 @@ class KeyboardShortcuts {
             const isExtensionAction =
                 !!shortcut.dispatchAction && shortcut.dispatchAction.startsWith('ext:');
 
-            if (!this.map.isEditMode() && (shortcut.unoAction || isExtensionAction) &&
+            // The read-only side of the compare view blocks the same shortcuts, without the notice
+            // about view mode, as the document itself is open for editing.
+            if ((!this.map.isEditMode() || onReadOnlySide) && (shortcut.unoAction || isExtensionAction) &&
                 shortcut.showViewModeAttention &&
                 shortcut.viewType !== ViewType.ReadOnly) {
                 event.preventDefault();
-                this.map.uiManager.showViewModeAttention();
+                if (!onReadOnlySide)
+                    this.map.uiManager.showViewModeAttention();
 
                 return true;
             }
@@ -305,7 +308,8 @@ class KeyboardShortcuts {
         }
     }
 
-    public processEvent(language: string, event: KeyboardEvent) : boolean {
+    /// onReadOnlySide: the key goes to the read-only side of the compare view
+    public processEvent(language: string, event: KeyboardEvent, onReadOnlySide: boolean = false) : boolean {
         if (!this.map) {
             throw 'KeyboardShortcuts not initialized';
         }
@@ -319,11 +323,11 @@ class KeyboardShortcuts {
             language = language.substring(0, dash);
         }
 
-        if (this.processEventImpl(language, event)) {
+        if (this.processEventImpl(language, event, onReadOnlySide)) {
             return true;
         }
 
-        return this.processEventImpl('default', event);
+        return this.processEventImpl('default', event, onReadOnlySide);
     }
 
     // True if a shortcut the editor already has would match a keydown with this exact modifier and

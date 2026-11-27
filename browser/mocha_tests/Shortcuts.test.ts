@@ -173,5 +173,46 @@ describe('KeyboardShortcuts', function () {
 			);
 			nodeassert.deepStrictEqual(dispatched, ['home-search']);
 		});
+
+		it('sends no command from the read-only side of the compare view', function () {
+			const sent: string[] = [];
+			let notices = 0;
+			(window as any).mode = { isChromebook: () => false };
+			(window as any).KeyboardShortcuts.initialize({
+				_docLayer: { _docType: 'text' },
+				isEditMode: () => true,
+				on: () => {},
+				sendUnoCommand: (command: string) => sent.push(command),
+				uiManager: { showViewModeAttention: () => notices++ },
+			});
+
+			let prevented = 0;
+			const ctrlB = {
+				type: 'keydown',
+				ctrlKey: true,
+				altKey: false,
+				shiftKey: false,
+				metaKey: false,
+				which: 66,
+				key: 'b',
+				preventDefault: () => prevented++,
+			} as unknown as KeyboardEvent;
+
+			// Ctrl+B on the read-only side is used up without making the text bold.
+			nodeassert.strictEqual(
+				(window as any).KeyboardShortcuts.processEvent('en-US', ctrlB, true),
+				true,
+			);
+			nodeassert.deepStrictEqual(sent, []);
+			nodeassert.strictEqual(prevented, 1);
+			nodeassert.strictEqual(notices, 0);
+
+			// On the edited side the same key makes the text bold.
+			nodeassert.strictEqual(
+				(window as any).KeyboardShortcuts.processEvent('en-US', ctrlB),
+				true,
+			);
+			nodeassert.deepStrictEqual(sent, ['.uno:Bold']);
+		});
 	});
 });

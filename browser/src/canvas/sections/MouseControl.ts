@@ -921,9 +921,15 @@ class MouseControl extends CanvasSectionObject {
 		// A touch that moves scrolls the view on either side, so only a mouse press is held back here.
 		this.pressOnReadOnlySide =
 			e.type !== 'touchstart' && MouseControl.isOnReadOnlySide(point);
+		// A mouse press gives the keyboard to the side under it.
+		const layout = app.activeDocument?.activeLayout;
+		if (e.type !== 'touchstart' && layout?.type === 'ViewLayoutCompareChanges')
+			(layout as ViewLayoutCompareChanges).keyboardOnReadOnlySide =
+				this.pressOnReadOnlySide;
 		if (this.pressOnReadOnlySide) {
 			this.positionOnMouseDown = null;
 			this.pressedInSelection = false;
+			app.map.focus();
 			return;
 		}
 

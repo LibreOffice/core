@@ -680,4 +680,78 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 		cy.cGet('#compare-changes-right-close').click();
 		expectNormalView('inline');
 	});
+
+	it('Typing after a click on the original side of Changes and Original edits nothing.', function() {
+		// Given Changes and Original, with the cursor at the end of the document:
+		loadDocument('manage_tracking_changes.odt');
+		helper.typeIntoDocument('{ctrl}{end}');
+		showTrackingButtons();
+		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+		cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', 'Changes and Original').click();
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+		var cursorAtEnd;
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+			var rectangle = win.app.file.textCursor.rectangle;
+			cursorAtEnd = {x1: rectangle.x1, y1: rectangle.y1};
+		});
+
+		function clickOriginalSide() {
+			cy.getFrameWindow().then(function(win) {
+				var layout = win.app.activeDocument.activeLayout;
+				var point = new win.cool.SimplePoint(2018, 1518);
+				point.mode = layout.pair.right;
+				cy.cGet('#document-canvas').click(
+					layout.documentToViewX(point) / win.app.dpiScale,
+					layout.documentToViewY(point) / win.app.dpiScale);
+				helper.waitForTimers(win, 'clicktimer');
+			});
+			cy.cGet('#compare-changes-right-label').should('have.focus');
+		}
+
+		function boldState(win) {
+			return win.app.map['stateChangeHandler'].getItemValue('.uno:Bold');
+		}
+
+		// When clicking the original side, typing and pressing Ctrl+B:
+		clickOriginalSide();
+		var boldBefore;
+		cy.getFrameWindow().then(function(win) {
+			boldBefore = boldState(win);
+		});
+		cy.cGet('#compare-changes-right-label').type('xyz{enter}{ctrl}b');
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+
+		// Then the document stays as it is, with the cursor where it was:
+		cy.getFrameWindow().should(function(win) {
+			var cursor = win.app.file.textCursor.rectangle;
+			expect(cursor.x1, 'cursor x').to.equal(cursorAtEnd.x1);
+			expect(cursor.y1, 'cursor y').to.equal(cursorAtEnd.y1);
+			expect(boldState(win), 'bold').to.equal(boldBefore);
+		});
+
+		// When pressing Escape, the keyboard goes back to the side with the changes, and typing
+		// edits the document there:
+		cy.cGet('#compare-changes-right-label').type('{esc}');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.map.hasFocus(), 'document has the keyboard').to.be.true;
+		});
+		helper.typeIntoDocument('xyz{ctrl}b');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.file.textCursor.rectangle.x1, 'cursor x').to.be.greaterThan(cursorAtEnd.x1);
+			expect(boldState(win), 'bold').to.not.equal(boldBefore);
+		});
+
+		// When the original side has the keyboard, its close button is reached with Tab and
+		// pressed with Enter, which leaves for the normal view with the changes inline:
+		clickOriginalSide();
+		cy.realPress('Tab');
+		cy.cGet('#compare-changes-right-close').should('have.focus');
+		cy.realPress('Enter');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeLayout.type, 'layout').to.equal('ViewLayoutWriter');
+		});
+	});
 });
