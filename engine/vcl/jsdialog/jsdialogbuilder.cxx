@@ -1731,6 +1731,19 @@ void JSDrawingArea::queue_draw_area(int x, int y, int width, int height)
     sendRedraw();
 }
 
+void JSDrawingArea::connect_size_allocate(const Link<const Size&, void>& rLink)
+{
+    m_aOwnerSizeAllocateHdl = rLink;
+    SalInstanceDrawingArea::connect_size_allocate(LINK(this, JSDrawingArea, SizeAllocateHdl));
+}
+
+IMPL_LINK(JSDrawingArea, SizeAllocateHdl, const Size&, rSize, void)
+{
+    m_aOwnerSizeAllocateHdl.Call(rSize);
+    // a desktop toolkit paints an area again at its new size, so the client gets it again too
+    sendRedraw();
+}
+
 JSToolbar::JSToolbar(JSDialogSender* pSender, ::ToolBox* pToolbox, SalInstanceBuilder* pBuilder,
                      bool bTakeOwnership)
     : JSWidget<SalInstanceToolbar, ::ToolBox>(pSender, pToolbox, pBuilder, bTakeOwnership)

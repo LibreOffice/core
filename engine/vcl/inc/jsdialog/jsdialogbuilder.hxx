@@ -715,7 +715,10 @@ public:
 
 class JSDrawingArea final : public JSWidget<SalInstanceDrawingArea, VclDrawingArea>
 {
+    Link<const Size&, void> m_aOwnerSizeAllocateHdl;
+
     void sendRedraw();
+    DECL_LINK(SizeAllocateHdl, const Size&, void);
 
 public:
     JSDrawingArea(JSDialogSender* pSender, VclDrawingArea* pDrawingArea,
@@ -725,6 +728,7 @@ public:
 
     virtual void queue_draw() override;
     virtual void queue_draw_area(int x, int y, int width, int height) override;
+    virtual void connect_size_allocate(const Link<const Size&, void>& rLink) override;
 };
 
 class JSToolbar final : public JSWidget<SalInstanceToolbar, ::ToolBox>
