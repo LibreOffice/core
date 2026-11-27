@@ -10,11 +10,14 @@ var helper = require('./helper');
  * @param {string} [opts.content='Mock AI response']  - assistant text
  * @param {boolean} [opts.success=true]                - whether the response succeeds
  * @param {string} [opts.error]                        - error text when success=false
+ * @param {string} [opts.imageData]                    - base64 of a generated image, which
+ *                                                       the response carries in place of text
  */
 function enableAIAndStubSocket(win, opts) {
 	var content = (opts && opts.content) || 'Mock AI response';
 	var success = opts && opts.success !== undefined ? opts.success : true;
 	var error   = (opts && opts.error) || '';
+	var imageData = (opts && opts.imageData) || '';
 
 	win.app.map.isAIConfigured = true;
 
@@ -25,7 +28,9 @@ function enableAIAndStubSocket(win, opts) {
 			var requestId = payload.requestId;
 			win.app.layoutingService.onDrain(function() {
 				var result = { requestId: requestId, success: success };
-				if (success) {
+				if (success && imageData) {
+					result.imageData = imageData;
+				} else if (success) {
 					result.content = content;
 				} else {
 					result.error = error || 'Mock error';

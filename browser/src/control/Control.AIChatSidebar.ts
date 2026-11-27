@@ -3785,16 +3785,39 @@ namespace cool {
 			return bytes;
 		}
 
+		// The media type and the file name extension of an image, from the bytes its file
+		// starts with. PNG and any format not listed here are named as PNG.
+		private imageFileType(bytes: Uint8Array): {
+			type: string;
+			extension: string;
+		} {
+			const startsWith = (offset: number, signature: number[]) =>
+				signature.every((value, index) => bytes[offset + index] === value);
+			if (startsWith(0, [0xff, 0xd8, 0xff]))
+				return { type: 'image/jpeg', extension: 'jpg' };
+			// "GIF8"
+			if (startsWith(0, [0x47, 0x49, 0x46, 0x38]))
+				return { type: 'image/gif', extension: 'gif' };
+			// "RIFF", the length of the file, then "WEBP"
+			if (
+				startsWith(0, [0x52, 0x49, 0x46, 0x46]) &&
+				startsWith(8, [0x57, 0x45, 0x42, 0x50])
+			)
+				return { type: 'image/webp', extension: 'webp' };
+			return { type: 'image/png', extension: 'png' };
+		}
+
+		// Inserts the image as a file with the bytes the provider sent, the way a local image
+		// is inserted. The engine keeps that file with the image, metadata included.
 		private insertImageAtCursor(base64Data: string): void {
-			const header = 'paste mimetype=image/png\n';
-			if (window.ThisIsAnApp) {
-				// The kit base64-decodes on the app builds, and the image is already
-				// base64.
-				app.socket.sendMessage(header + base64Data);
-			} else {
-				const bytes = this.base64ToUint8Array(base64Data);
-				app.socket.sendMessage(new Blob([header, bytes.buffer]));
-			}
+			const bytes = this.base64ToUint8Array(base64Data);
+			const fileType = this.imageFileType(bytes);
+			const file = new File([bytes], 'ai-image.' + fileType.extension, {
+				type: fileType.type,
+			});
+			// With the selection cleared, the image goes in as a new image at the cursor.
+			app.socket.sendMessage('resetselection');
+			app.map.fire('insertgraphic', { file: file });
 			app.map.fire('editorgotfocus');
 			app.map.focus();
 		}

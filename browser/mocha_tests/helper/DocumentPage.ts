@@ -19,6 +19,7 @@ interface DocumentPage {
 	errors: string[];
 	serverSays(message: string): void;
 	waitFor<T>(test: () => T, what: string, timeoutMs?: number): Promise<T>;
+	skipNotebookbarKeyboardHintsScan(): void;
 	close(): void;
 }
 
@@ -224,6 +225,14 @@ function documentPageGaps(pageWindow: any): void {
 		configurable: true,
 	});
 	pageWindow.HTMLElement.prototype.scrollIntoView = () => {};
+	pageWindow.HTMLElement.prototype.scrollTo = () => {};
+}
+
+/// The keyboard hints of the notebookbar are set up 3 s after it is shown, by a scan of the whole
+/// notebookbar that takes about 10 s in jsdom and holds up the test running then. For a test that
+/// does not use the hints, they count as set up already.
+function documentPageSkipNotebookbarKeyboardHintsScan(pageWindow: any): void {
+	pageWindow.app.UI.notebookbarAccessibility.initialized = true;
 }
 
 /// jsdom stops the page's timers on close, but requestAnimationFrame still works after it, so a
@@ -395,6 +404,8 @@ async function openDocumentPage(
 			errors,
 			serverSays,
 			waitFor: documentPageWait,
+			skipNotebookbarKeyboardHintsScan: () =>
+				documentPageSkipNotebookbarKeyboardHintsScan(pageWindow),
 			close: () => documentPageClose(pageWindow),
 		};
 	} catch (error) {
