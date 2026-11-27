@@ -65,10 +65,18 @@ void LineSpacingMigrator::migrate(SdDrawDocument* pDocument)
 
 void LineSpacingMigrator::handleSdrObject(SdrObject* pObject)
 {
+    // Laying the text out again makes a text frame grow, and a page answers a shape that grows
+    // by letting go of the placeholder it stands for, as it does when the user resizes one by
+    // hand. The shape keeps the page it listened to before.
+    SdrObjUserCall* pUserCall = pObject->GetUserCall();
+
     if (auto pTableObject = dynamic_cast<sdr::table::SdrTableObj*>(pObject))
         migrateTable(pTableObject);
     else if (SdrTextObj* pTextObject = DynCastSdrTextObj(pObject))
         migrateShape(pTextObject);
+
+    if (pUserCall && pObject->GetUserCall() != pUserCall)
+        pObject->SetUserCall(pUserCall);
 }
 
 double LineSpacingMigrator::getConversionFactor(const OUString& rFontName)

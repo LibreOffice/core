@@ -2394,6 +2394,25 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testFontIndependentLineSpacingMigrationTable)
         CPPUNIT_ASSERT_EQUAL(aLoaded[i], getLineSpacing(*pTable, aCells[i]));
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTest, testMigratedDocumentKeepsItsPlaceholders)
+{
+    // A presentation old enough to have its line spacing migrated keeps the placeholders of
+    // every slide tied to the layout they come from, so that they still follow the master and
+    // are not written out as shapes the user moved by hand.
+    createSdImpressDoc("odp/tdf149311.odp");
+
+    uno::Reference<drawing::XDrawPage> xPage(getPage(0));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), xPage->getCount());
+    for (sal_Int32 nShape = 0; nShape < xPage->getCount(); ++nShape)
+    {
+        uno::Reference<beans::XPropertySet> xShape(xPage->getByIndex(nShape), uno::UNO_QUERY_THROW);
+        // Without the accompanying fix in place, this test would have failed: growing a text
+        // frame while the line spacing was migrated counted as the user resizing it, and the
+        // slide let the placeholder go.
+        CPPUNIT_ASSERT(xShape->getPropertyValue(u"IsPlaceholderDependent"_ustr).get<bool>());
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTest, testLinkedOLEExport)
 {
     // Impress equivalent of Writer's testLinkedOLEExport: load a document
