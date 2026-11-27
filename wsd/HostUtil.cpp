@@ -244,6 +244,10 @@ void HostUtil::parseAliases(Poco::Util::LayeredConfiguration& conf)
     if (!conf.has("storage.wopi.alias_groups"))
     {
         conf.setString("storage.wopi.alias_groups[@mode]", "compat");
+        if (WopiEnabled)
+            LOG_WRN("coolwsd.xml has no alias_groups element, so a document opened through two "
+                    "names of one WOPI host is opened twice. Use alias_groups to give a host its "
+                    "aliases.");
         return;
     }
 
@@ -477,6 +481,8 @@ std::string HostUtil::getWopiHostAuditStatus()
 {
     if (!WopiEnabled)
         return std::string();
+    if (Util::iequal(ConfigUtil::getString("storage.wopi.alias_groups[@mode]", "first"), "compat"))
+        return "not_recommended_noaliasgroups";
     if (GroupsModeWithoutGroup)
         return "nogroups";
     if (GroupsIgnoredInFirstMode)

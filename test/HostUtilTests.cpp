@@ -371,6 +371,7 @@ void HostUtilTests::testHostsWithoutAliasGroupsGetTheirOwnKey()
     const Poco::URI uriB("https://b.example.com/wopi/files/1");
     LOK_ASSERT_EQUAL_STR("https://a.example.com:443/wopi/files/1", HostUtil::getNewUri(uriA));
     LOK_ASSERT_EQUAL_STR("https://b.example.com:443/wopi/files/1", HostUtil::getNewUri(uriB));
+    LOK_ASSERT_EQUAL_STR("not_recommended_noaliasgroups", HostUtil::getWopiHostAuditStatus());
 }
 
 void HostUtilTests::testHostListWithGaps()

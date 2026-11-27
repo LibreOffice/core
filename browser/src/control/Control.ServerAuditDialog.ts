@@ -122,6 +122,13 @@ class ServerAuditDialog {
 					'SDK: wopi-host',
 					'https://sdk.collaboraonline.com/docs/installation/Configuration.html#wopi-host',
 				],
+				not_recommended_noaliasgroups: [
+					_(
+						'coolwsd.xml has no alias_groups element, so a document opened through two names of one WOPI host is opened twice',
+					),
+					'SDK: wopi-host',
+					'https://sdk.collaboraonline.com/docs/installation/Configuration.html#wopi-host',
+				],
 				ok: [
 					_('The trusted WOPI hosts are configured'),
 					'SDK: wopi-host',
@@ -422,11 +429,12 @@ class ServerAuditDialog {
 		return entry.code.startsWith('info_');
 	}
 
-	/// Warning entries are marked with 'not_recommended'.
+	/// Warning entries are marked with 'not_recommended', or a 'not_recommended_'
+	/// status naming the cause.
 	/// This makes it flexible and allows for having a third
 	/// option, besides 'ok' and !'ok', independent of info.
 	private isWarnEntry(entry: AuditEntry): boolean {
-		return entry.status === 'not_recommended';
+		return entry.status.startsWith('not_recommended');
 	}
 
 	/// A status of 'ok', or an 'ok_' one naming the mechanism in use, is fine.

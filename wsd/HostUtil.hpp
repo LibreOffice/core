@@ -130,11 +130,11 @@ public:
     /// because no WOPI host is configured and alias_groups mode is "first".
     static bool isFirstHostTrusted() { return !FirstHost.empty(); }
 
-    /// The server audit status of the WOPI host configuration: "nogroups" when alias_groups mode
-    /// is "groups" with no group, so every host is refused, "groupsignored" when groups are defined
-    /// but mode is "first", so they are ignored, "not_recommended" when the mode is
-    /// "first" with no WOPI host configured, so the first host to connect is trusted, or empty when
-    /// neither applies.
+    /// The server audit status of the WOPI host configuration: "not_recommended_noaliasgroups"
+    /// when coolwsd.xml has no alias_groups element, "nogroups" when alias_groups mode is "groups" with no group, so
+    /// every host is refused, "groupsignored" when groups are defined but mode is "first", so they
+    /// are ignored, "not_recommended" when the mode is "first" with no WOPI host configured, so the
+    /// first host to connect is trusted, or empty when none applies.
     static std::string getWopiHostAuditStatus();
 
     static bool isWopiHostsEmpty();

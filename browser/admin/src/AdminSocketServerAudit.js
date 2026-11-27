@@ -55,6 +55,9 @@ var AdminSocketServerAudit = AdminSocketBase.extend({
 			groupsignored: _(
 				'The alias_groups groups are ignored because the mode is "first", not "groups"',
 			),
+			not_recommended_noaliasgroups: _(
+				'coolwsd.xml has no alias_groups element, so a document opened through two names of one WOPI host is opened twice',
+			),
 		},
 		hardwarewarning: {
 			lowresources: _(
@@ -99,7 +102,8 @@ var AdminSocketServerAudit = AdminSocketBase.extend({
 		empty.style.display = issues.length ? 'none' : '';
 
 		issues.forEach(function (entry) {
-			var isWarning = entry.status === 'not_recommended';
+			// 'not_recommended', or a 'not_recommended_' status naming the cause
+			var isWarning = entry.status.startsWith('not_recommended');
 
 			var status = document.createElement('td');
 			status.textContent = isWarning ? _('Warning') : _('Error');
