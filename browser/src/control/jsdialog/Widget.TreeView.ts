@@ -2436,7 +2436,7 @@ class TreeViewControl {
 			else {
 				var nextIndex = currIndex + 1;
 				while (
-					nextIndex < treeLength - 1 &&
+					nextIndex < treeLength &&
 					listElements[nextIndex].clientHeight <= 0
 				)
 					nextIndex++;

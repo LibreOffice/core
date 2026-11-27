@@ -257,3 +257,37 @@ describe(['tagdesktop'], 'Treeview keyboard navigation', { testIsolation: false 
 	});
 
 });
+
+describe(['tagdesktop'], 'Treeview keyboard navigation with hidden rows at the end', function () {
+	// In the Manage Changes list of this document the second row is collapsed and the
+	// rows nested in it are the last rows of the list, so the second row is the last
+	// visible one.
+	it('ArrowDown on the last visible row keeps the focus there', function () {
+		cy.viewport(2048, 1080);
+		helper.setupAndLoadDocument('writer/manage_tracking_changes.odt', false, false, undefined,
+			'vector=false');
+		cy.getFrameWindow().then(function (win) {
+			win.app.map.sendUnoCommand('.uno:AcceptTrackedChanges');
+		});
+		cy.cGet('#AcceptRejectChangesDialog').should('be.visible');
+		cy.getFrameWindow().then(function (win) {
+			return helper.processToIdle(win);
+		});
+
+		cy.cGet('#writerchanges .ui-treeview-entry').last().should('not.be.visible');
+		cy.cGet('#writerchanges .ui-treeview-entry:visible').last().as('lastVisible');
+		cy.get('@lastVisible').should('have.class', 'collapsed').click();
+		cy.getFrameWindow().then(function (win) {
+			return helper.processToIdle(win);
+		});
+		cy.get('@lastVisible').should('have.focus').and('have.class', 'selected');
+
+		cy.realPress('ArrowDown');
+		cy.getFrameWindow().then(function (win) {
+			return helper.processToIdle(win);
+		});
+
+		cy.get('@lastVisible').should('have.focus').and('have.class', 'selected');
+		cy.cGet('#writerchanges .ui-treeview-entry').last().should('not.have.class', 'selected');
+	});
+});
