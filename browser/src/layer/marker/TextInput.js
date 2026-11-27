@@ -1476,7 +1476,10 @@ window.L.TextInput = window.L.Layer.extend({
 		if (this.hasAccessibilitySupport()) {
 			if ((this._hasAnySelection && !this._isEditingInSelection && this._map.getDocType() !== 'spreadsheet') ||
 				(!this._hasAnySelection && this._map.getDocType() === 'presentation')) {
-				if (!window.L.Browser.cypressTest) {
+				// A Cypress test types with this filter off, unless it loads the document with
+				// a11ykeyfilter=true.
+				if (!window.L.Browser.cypressTest ||
+					window.coolParams.get('a11ykeyfilter') === 'true') {
 					var allowedKeyEvent =
 						this._map.keyboard.allowedKeyCodeWhenNotEditing[ev.keyCode] ||
 						ev.ctrlKey ||

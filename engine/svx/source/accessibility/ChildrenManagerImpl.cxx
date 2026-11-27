@@ -27,6 +27,8 @@
 #include <svx/AccessibleShape.hxx>
 #include <svx/AccessibleShapeInfo.hxx>
 #include <svx/IAccessibleViewForwarder.hxx>
+#include <svx/svdview.hxx>
+#include <sfx2/viewsh.hxx>
 #include <utility>
 #include <vcl/svapp.hxx>
 #include <com/sun/star/accessibility/AccessibleRole.hpp>
@@ -76,8 +78,12 @@ ChildrenManagerImpl::ChildrenManagerImpl (
       mpParent(std::move(pParent)),
       maShapeTreeInfo (rShapeTreeInfo),
       mrContext (rContext),
-      mpFocusedShape(nullptr)
+      mpFocusedShape(nullptr),
+      maEditEndIdle("svx::ChildrenManagerImpl maEditEndIdle")
 {
+    // At timer priority the scheduler runs the check even while input is waiting.
+    maEditEndIdle.SetPriority(TaskPriority::DEFAULT);
+    maEditEndIdle.SetInvokeHandler(LINK(this, ChildrenManagerImpl, EditEndHandler));
 }
 
 
@@ -697,6 +703,9 @@ void
 
 void ChildrenManagerImpl::impl_dispose()
 {
+    maEditEndIdle.Stop();
+    mxEditEndShape.clear();
+
     Reference<frame::XController> xController(maShapeTreeInfo.GetController());
     // Remove from broadcasters.
     try
@@ -1010,24 +1019,59 @@ void ChildrenManagerImpl::UpdateSelection()
     }
 
     // We need to know when text content is no more edited but shape is still selected.
-    // For instance when ESC is pressed.
-    // The only difference is provided by nSelectedChildCount: on editing is equal to 1.
-    // In the following a shape get selected, but it was already selected, anyway editing is no more active.
-    if (comphelper::COKit::isActive() && pNewFocusedShape && nAddSelect == 0)
+    // For instance when ESC is pressed, or when cells of a table get selected.
+    // A table moves its text edit to the next cell by ending it and starting it again while one
+    // key is handled, and the selection changes after each step. So the shape is selected once
+    // more only when the key is handled and its text edit has not started again.
+    if (comphelper::COKit::isActive() && pNewFocusedShape && nAddSelect == 0
+        && pNewFocusedShape->getAccessibleChildCount() > 0)
     {
-        sal_Int64 nChildCount = pNewFocusedShape->getAccessibleChildCount();
-        sal_Int64 nSelectedChildCount = pNewFocusedShape->getSelectedAccessibleChildCount();
-        if (nChildCount > 0 && nSelectedChildCount == 0)
+        if (IsTextEdited(*pNewFocusedShape))
         {
-            Reference< XAccessible > xShape(pNewFocusedShape);
-            cpo::uno::Any anyShape;
-            anyShape <<= xShape;
-            mrContext.CommitChange(AccessibleEventId::SELECTION_CHANGED,anyShape,cpo::uno::Any(), -1);
+            maEditEndIdle.Stop();
+            mxEditEndShape.clear();
         }
+        else
+        {
+            mxEditEndShape = pNewFocusedShape;
+            maEditEndIdle.Start();
+        }
+    }
+    else
+    {
+        maEditEndIdle.Stop();
+        mxEditEndShape.clear();
     }
 
     // Remember whether there is a shape that now has the focus.
     mpFocusedShape = pNewFocusedShape;
+}
+
+// The view is looked up through the controller, which finds no view shell once the view is gone.
+// Without a view shell, as in a chart, a shape being edited has its edited paragraph as its one
+// selected child.
+bool ChildrenManagerImpl::IsTextEdited(AccessibleShape& rShape) const
+{
+    const SfxViewShell* pViewShell = SfxViewShell::Get(maShapeTreeInfo.GetController());
+    if (const SdrView* pView = pViewShell ? pViewShell->GetDrawView() : nullptr)
+        return pView->IsTextEdit()
+               && pView->GetTextEditObject()
+                      == SdrObject::getSdrObjectFromXShape(rShape.GetXShape());
+    return rShape.getSelectedAccessibleChildCount() > 0;
+}
+
+IMPL_LINK_NOARG(ChildrenManagerImpl, EditEndHandler, Timer*, void)
+{
+    const rtl::Reference<AccessibleShape> xShape = std::move(mxEditEndShape);
+    if (m_bDisposed || !xShape.is() || xShape->IsDisposed() || xShape.get() != mpFocusedShape)
+        return;
+
+    if (IsTextEdited(*xShape))
+        return;
+
+    mrContext.CommitChange(AccessibleEventId::SELECTION_CHANGED,
+                           cpo::uno::Any(Reference<XAccessible>(xShape)), cpo::uno::Any(),
+                           -1);
 }
 
 

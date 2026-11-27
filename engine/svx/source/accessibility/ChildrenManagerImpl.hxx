@@ -27,6 +27,8 @@
 #include <editeng/AccessibleContextBase.hxx>
 #include <comphelper/compbase.hxx>
 #include <tools/gen.hxx>
+#include <tools/link.hxx>
+#include <vcl/idle.hxx>
 #include <vector>
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
@@ -324,6 +326,21 @@ private:
         there is no focused shape.
     */
     AccessibleShape* mpFocusedShape;
+
+    /** The selected shape whose text edit ended during the current event and has not
+        started again, or nothing.
+    */
+    rtl::Reference<AccessibleShape> mxEditEndShape;
+
+    /** Selects mxEditEndShape once more, once the current event is handled.
+    */
+    Idle maEditEndIdle;
+
+    DECL_LINK(EditEndHandler, Timer*, void);
+
+    /** Whether the text of rShape is being edited.
+    */
+    bool IsTextEdited(AccessibleShape& rShape) const;
 
     /** Three helper functions for the <member>Update</member> method.
     */

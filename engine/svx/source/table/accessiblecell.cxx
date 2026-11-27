@@ -74,16 +74,12 @@ void AccessibleCell::Init()
     if( !((pView != nullptr) && (pWindow != nullptr) && mxCell.is()))
         return;
 
-    // create AccessibleTextHelper to handle this shape's text
-    if( mxCell->CanCreateEditOutlinerParaObject() || mxCell->GetOutlinerParaObject() != nullptr )
-    {
-        // non-empty text -> use full-fledged edit source right away
-
-        mpText.reset( new AccessibleTextHelper( std::make_unique<SvxTextEditSource>(mxCell->GetObject(), mxCell.get(), *pView, *pWindow->GetOutDev()) ) );
-        if( mxCell.is() && mxCell->IsActiveCell() )
-            mpText->SetFocus();
-        mpText->SetEventSource(this);
-    }
+    // Every cell gets a text helper.
+    mpText.reset(new AccessibleTextHelper(std::make_unique<SvxTextEditSource>(
+        mxCell->GetObject(), mxCell.get(), *pView, *pWindow->GetOutDev())));
+    if( mxCell->IsActiveCell() )
+        mpText->SetFocus();
+    mpText->SetEventSource(this);
 }
 
 

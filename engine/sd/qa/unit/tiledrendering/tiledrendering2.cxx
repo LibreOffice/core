@@ -69,6 +69,7 @@
 #include <com/sun/star/sheet/XSpreadsheetDocument.hpp>
 #include <com/sun/star/table/XCellRange.hpp>
 #include <com/sun/star/table/XCell.hpp>
+#include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/textfield/Type.hpp>
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/string.hxx>
@@ -78,6 +79,7 @@
 #include <svx/sdtagitm.hxx>
 #include <svx/sdtaitm.hxx>
 #include <svx/svdoashp.hxx>
+#include <svx/svdotable.hxx>
 #include <svx/svdoutl.hxx>
 #include <svx/svdotext.hxx>
 #include <svx/xfillit0.hxx>
@@ -3527,6 +3529,263 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yNumberedParagraphPrefix)
                          aView.m_aA11yFocusedParagraph.get<std::string>("content"));
     // Without the fix, it was 6, the length of the first formatting run.
     CPPUNIT_ASSERT_EQUAL(0, aView.m_aA11yFocusedParagraph.get<int>("listPrefixLength", 0));
+}
+
+/// The payloads of the callbacks of type eType that rView was sent, in the order they arrived.
+static std::vector<boost::property_tree::ptree> callbackPayloads(const SdTestViewCallback& rView,
+                                                                 COKitCallbackType eType)
+{
+    std::vector<boost::property_tree::ptree> aPayloads;
+    for (const auto& [eCallbackType, aPayload] : rView.m_aCallbacks)
+    {
+        if (eCallbackType != eType)
+            continue;
+        std::stringstream aStream(aPayload.getStr());
+        boost::property_tree::read_json(aStream, aPayloads.emplace_back());
+    }
+    return aPayloads;
+}
+
+/// Clicks into the cell in column nColumn and row nRow of the first table on the first slide.
+static void clickIntoCell(SdXImpressDocument* pXImpressDocument, sal_Int32 nColumn, sal_Int32 nRow)
+{
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdPage* pPage = pViewShell->GetActualPage();
+    sdr::table::SdrTableObj* pTableObject = nullptr;
+    for (size_t nObject = 0; nObject < pPage->GetObjCount() && !pTableObject; ++nObject)
+        pTableObject = dynamic_cast<sdr::table::SdrTableObj*>(pPage->GetObj(nObject));
+    CPPUNIT_ASSERT(pTableObject);
+
+    tools::Rectangle aCell;
+    pTableObject->getCellBounds(sdr::table::CellPos(nColumn, nRow), aCell);
+    const int nX = o3tl::toTwips(aCell.Center().X(), o3tl::Length::mm100);
+    const int nY = o3tl::toTwips(aCell.Center().Y(), o3tl::Length::mm100);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 1, MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pViewShell->GetView()->IsTextEdit());
+}
+
+/// Turns screen reader support on and clicks into the first cell of the table on the first slide.
+static void clickIntoFirstCell(SdXImpressDocument* pXImpressDocument)
+{
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewShell()->SetKitAccessibilityState(true);
+    clickIntoCell(pXImpressDocument, 0, 0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditingInTableCell)
+{
+    // Given a slide with a table, with screen reader support on, when the user clicks into the
+    // first cell:
+    SdXImpressDocument* pXImpressDocument = createDoc("table.odp");
+    SdTestViewCallback aView;
+    clickIntoFirstCell(pXImpressDocument);
+    SdrView* pView = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+
+    // Then the view is told that text editing started inside the selected object, the same as for
+    // a text box. A cell of a slide table is not a spreadsheet cell, so "cell" is 0.
+    std::vector<boost::property_tree::ptree> aStates
+        = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
+    CPPUNIT_ASSERT_EQUAL(0, aStates.back().get<int>("cell", -1));
+
+    // When the user moves on to the next cell with Tab:
+    aView.m_aCallbacks.clear();
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_TAB);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_TAB);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+
+    // Then the view hears nothing about the selection or about editing, so text editing stays on
+    // for it, and a screen reader does not announce the table again. The view is told about the
+    // paragraph of the next cell, although both cells are empty.
+    CPPUNIT_ASSERT(callbackPayloads(aView, COKitCallbackType::A11Y_SELECTION_CHANGED).empty());
+    CPPUNIT_ASSERT(
+        callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE).empty());
+    std::vector<boost::property_tree::ptree> aParagraphs
+        = callbackPayloads(aView, COKitCallbackType::A11Y_FOCUS_CHANGED);
+    CPPUNIT_ASSERT(!aParagraphs.empty());
+    CPPUNIT_ASSERT_EQUAL(1, aParagraphs.back().get<int>("force", 0));
+
+    // When the user leaves the cell with Escape, the table staying selected:
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_ESCAPE);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_ESCAPE);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!pView->IsTextEdit());
+
+    // Then the view is told that text editing ended.
+    aStates = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(0, aStates.back().get<int>("enabled", 1));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yCellSelectionEndsTableEditing)
+{
+    // Given a table with screen reader support on, and text editing in its first cell:
+    SdXImpressDocument* pXImpressDocument = createDoc("table.odp");
+    SdTestViewCallback aView;
+    clickIntoFirstCell(pXImpressDocument);
+    SdrView* pView = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+
+    // When the user selects the first two cells with Shift+Down:
+    aView.m_aCallbacks.clear();
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_SHIFT | KEY_DOWN);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_SHIFT | KEY_DOWN);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!pView->IsTextEdit());
+
+    // Then the view is told that text editing ended.
+    std::vector<boost::property_tree::ptree> aStates
+        = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(0, aStates.back().get<int>("enabled", 1));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11ySelectedTableIsAnnounced)
+{
+    // Given a slide with a table whose first cell says "Hello", with screen reader support on:
+    SdXImpressDocument* pXImpressDocument = createDoc("table.odp");
+    SdTestViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewShell()->SetKitAccessibilityState(true);
+    SdrView* pView = pViewShell->GetView();
+    auto pTableObject
+        = dynamic_cast<sdr::table::SdrTableObj*>(pViewShell->GetActualPage()->GetObj(0));
+    CPPUNIT_ASSERT(pTableObject);
+    uno::Reference<text::XText> xCellText(pTableObject->getTable()->getCellByPosition(0, 0),
+                                          uno::UNO_QUERY_THROW);
+    xCellText->setString(u"Hello"_ustr);
+
+    // When the table gets selected:
+    pView->MarkObj(pTableObject, pView->GetSdrPageView());
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the view is told about the selected table and about the text in its cells.
+    std::vector<boost::property_tree::ptree> aSelections
+        = callbackPayloads(aView, COKitCallbackType::A11Y_SELECTION_CHANGED);
+    CPPUNIT_ASSERT(!aSelections.empty());
+    CPPUNIT_ASSERT_EQUAL(std::string("create"), aSelections.back().get<std::string>("action"));
+    CPPUNIT_ASSERT(aSelections.back().get<std::string>("text", "").starts_with("Hello"));
+
+    // When the selected table is deleted:
+    pView->DeleteMarkedObj();
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the view is told that the selected table was deleted.
+    aSelections = callbackPayloads(aView, COKitCallbackType::A11Y_SELECTION_CHANGED);
+    CPPUNIT_ASSERT(!aSelections.empty());
+    CPPUNIT_ASSERT_EQUAL(std::string("delete"), aSelections.back().get<std::string>("action"));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditingInNewTableRow)
+{
+    // Given a table of two rows with screen reader support on, and text editing in its first cell:
+    SdXImpressDocument* pXImpressDocument = createDoc("table.odp");
+    SdTestViewCallback aView;
+    clickIntoFirstCell(pXImpressDocument);
+
+    // When the user inserts a row below the first one, clicks off the table and then clicks into
+    // the cell of the new row:
+    dispatchCommand(mxComponent, u".uno:InsertRowsAfter"_ustr, {});
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, 100, 100, 1, MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, 100, 100, 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    aView.m_aCallbacks.clear();
+    clickIntoCell(pXImpressDocument, 0, 1);
+
+    // Then the view is told that text editing started, the same as for a cell that was there
+    // before, and it is told about the paragraph of the new cell.
+    std::vector<boost::property_tree::ptree> aStates
+        = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
+    CPPUNIT_ASSERT(!callbackPayloads(aView, COKitCallbackType::A11Y_FOCUS_CHANGED).empty());
+
+    // When the row is deleted, undo brings it back, and the user clicks into its cell again:
+    dispatchCommand(mxComponent, u".uno:DeleteRows"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, 100, 100, 1, MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, 100, 100, 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    aView.m_aCallbacks.clear();
+    clickIntoCell(pXImpressDocument, 0, 1);
+
+    // Then the view is told that text editing started.
+    aStates = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditingInLargeTable)
+{
+    // Given a slide with screen reader support on, and a table of 11 columns and 10 rows on it:
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdTestViewCallback aView;
+    pXImpressDocument->GetDocShell()->GetViewShell()->GetViewShell()->SetKitAccessibilityState(
+        true);
+    dispatchCommand(mxComponent, u".uno:InsertTable"_ustr,
+                    { comphelper::makePropertyValue(u"Columns"_ustr, sal_Int32(11)),
+                      comphelper::makePropertyValue(u"Rows"_ustr, sal_Int32(10)) });
+
+    // When the user clicks into the last cell, which is cell 110:
+    aView.m_aCallbacks.clear();
+    clickIntoCell(pXImpressDocument, 10, 9);
+
+    // Then the view is told that text editing started, the same as for the first cell.
+    // Without the accompanying fix in place, the view was told nothing for any cell after the
+    // first 100.
+    std::vector<boost::property_tree::ptree> aStates
+        = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
+
+    // When the user inserts a row below the last one, clicks off the table and then clicks into
+    // the last cell of the new row:
+    dispatchCommand(mxComponent, u".uno:InsertRowsAfter"_ustr, {});
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, 100, 100, 1, MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, 100, 100, 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    aView.m_aCallbacks.clear();
+    clickIntoCell(pXImpressDocument, 10, 10);
+
+    // Then the view is told that text editing started.
+    aStates = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditingAfterTextReplaced)
+{
+    // Given a text box with screen reader support on:
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/a11y/data/bulleted-runs.fodp"));
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdTestViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewShell()->SetKitAccessibilityState(true);
+    SdrView* pView = pViewShell->GetView();
+    SdrObject* pShape = pViewShell->GetActualPage()->GetObj(0);
+
+    // When its text is replaced with four paragraphs while nobody edits it, and the user then
+    // starts to edit it:
+    uno::Reference<text::XText> xText(pShape->getUnoShape(), uno::UNO_QUERY_THROW);
+    xText->setString(u"one\ntwo\nthree\nfour"_ustr);
+    Scheduler::ProcessEventsToIdle();
+    aView.m_aCallbacks.clear();
+    pView->MarkObj(pShape, pView->GetSdrPageView());
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_RETURN);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_RETURN);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+
+    // Then the view is told that text editing started.
+    std::vector<boost::property_tree::ptree> aStates
+        = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
 }
 
 // A view that shows the slide of another view's text edit keeps the cursor of its window. The
