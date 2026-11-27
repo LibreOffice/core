@@ -25,6 +25,7 @@
 #include <svl/itemset.hxx>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
+#include <algorithm>
 #include <memory>
 
 /*
@@ -54,19 +55,10 @@ SfxItemPropertyMap::~SfxItemPropertyMap()
 
 const SfxItemPropertyMapEntry* SfxItemPropertyMap::getByName( std::u16string_view rName ) const
 {
-    struct Compare
-    {
-        bool operator() ( const SfxItemPropertyMapEntry* lhs, std::u16string_view rhs ) const
-        {
-            return lhs->aName < rhs;
-        }
-        bool operator() ( std::u16string_view lhs, const SfxItemPropertyMapEntry* rhs ) const
-        {
-            return lhs < rhs->aName;
-        }
-    };
-    auto it = std::lower_bound(m_aMap.begin(), m_aMap.end(), rName, Compare());
-    if (it == m_aMap.end() || Compare()(rName, *it))
+    auto it = std::partition_point(m_aMap.begin(), m_aMap.end(),
+                                   [rName](const SfxItemPropertyMapEntry* pEntry)
+                                   { return pEntry->aName < rName; });
+    if (it == m_aMap.end() || rName < (*it)->aName)
         return nullptr;
     return *it;
 }
