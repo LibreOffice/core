@@ -389,12 +389,8 @@ void  DrawViewShell::ExecCtrl(SfxRequest& rReq)
                         xConfigurationController->getRequestedConfiguration() );
 
                     SfxChildWindow* pWindow = pFrame->GetChildWindow(nId);
-                    if(pWindow)
-                    {
-                        Svx3DWin* p3DWin = static_cast<Svx3DWin*>(pWindow->GetWindow());
-                        if(p3DWin)
-                            p3DWin->DocumentReload();
-                    }
+                    if (Svx3DEffects* p3DWin = Svx3DChildWindow::GetEffects(pWindow))
+                        p3DWin->DocumentReload();
 
                     // normal forwarding to ViewFrame for execution
                     GetViewFrame()->ExecuteSlot(rReq);

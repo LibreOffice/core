@@ -22,6 +22,8 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/form/FormComponentType.hpp>
 #include <svx/svdlayer.hxx>
+#include <svx/f3dchild.hxx>
+#include <vcl/jsdialog/executor.hxx>
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -10938,6 +10940,41 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testKeystrokeTellsEveryViewThePartCha
     }
 
     pViewShell1->GetView()->SdrEndTextEdit();
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testEffects3DOpenAsDialog)
+{
+    // the online client shows dialogs but no docking windows, so the 3D effects come as a dialog
+    // there, and the view reaches its controls as on the desktop
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdTestViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SfxViewFrame* pFrame = pViewShell->GetViewFrame();
+    const sal_uInt16 nId = Svx3DChildWindow::GetChildWindowId();
+
+    dispatchCommand(mxComponent, u".uno:Window3D"_ustr, {});
+    SfxChildWindow* pChildWindow = pFrame->GetChildWindow(nId);
+    CPPUNIT_ASSERT(pChildWindow);
+    CPPUNIT_ASSERT(pChildWindow->GetController());
+    CPPUNIT_ASSERT(!pChildWindow->GetWindow());
+    CPPUNIT_ASSERT(Svx3DChildWindow::GetEffects(pChildWindow));
+
+    // its page buttons are toggle buttons that act on a click: the light page shows its preview
+    const auto itWindowId = aView.m_aJSDialogWindowIds.find("Dialog3DEffects");
+    CPPUNIT_ASSERT(itWindowId != aView.m_aJSDialogWindowIds.end());
+    aView.m_aJSDialogActions.clear();
+    StringMap aToggle{ { u"type"_ustr, u"pushbutton"_ustr }, { u"cmd"_ustr, u"toggle"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(OUString::fromUtf8(itWindowId->second), u"light"_ustr,
+                                           aToggle));
+    Scheduler::ProcessEventsToIdle();
+    const std::pair<std::string, std::string> aPreviewShown("lightpreviewgrid", "show");
+    CPPUNIT_ASSERT(std::find(aView.m_aJSDialogActions.begin(), aView.m_aJSDialogActions.end(),
+                             aPreviewShown)
+                   != aView.m_aJSDialogActions.end());
+
+    // the same command closes it again
+    dispatchCommand(mxComponent, u".uno:Window3D"_ustr, {});
+    CPPUNIT_ASSERT(!pFrame->GetChildWindow(nId));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

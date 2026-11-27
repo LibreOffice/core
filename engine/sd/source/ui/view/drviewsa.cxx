@@ -178,12 +178,8 @@ void DrawViewShell::ImplDestroy()
     // (maybe do a listening sometime in Svx3DWin)
     sal_uInt16 nId = Svx3DChildWindow::GetChildWindowId();
     SfxChildWindow* pWindow = GetViewFrame() ? GetViewFrame()->GetChildWindow(nId) : nullptr;
-    if(pWindow)
-    {
-        Svx3DWin* p3DWin = static_cast< Svx3DWin* > (pWindow->GetWindow());
-        if(p3DWin)
-            p3DWin->DocumentReload();
-    }
+    if (Svx3DEffects* p3DWin = Svx3DChildWindow::GetEffects(pWindow))
+        p3DWin->DocumentReload();
 
     EndListening (*GetDoc());
     EndListening (*GetDocSh());

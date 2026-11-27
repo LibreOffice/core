@@ -386,6 +386,12 @@ void SdTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             std::stringstream aStream(pPayload);
             boost::property_tree::ptree aTree;
             boost::property_tree::read_json(aStream, aTree);
+            auto itKitWindowId = aTree.find("kitWindowId");
+            auto itDialogId = aTree.find("id");
+            if (itKitWindowId != aTree.not_found() && itDialogId != aTree.not_found())
+                m_aJSDialogWindowIds[itDialogId->second.get_value<std::string>()]
+                    = itKitWindowId->second.get_value<std::string>();
+
             auto itData = aTree.find("data");
             if (itData == aTree.not_found())
                 break;
@@ -395,6 +401,8 @@ void SdTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             if (itControlId == itData->second.not_found() || itActionType == itData->second.not_found())
                 break;
 
+            m_aJSDialogActions.emplace_back(itControlId->second.get_value<std::string>(),
+                                            itActionType->second.get_value<std::string>());
             if (itActionType->second.get_value<std::string>() == "select")
                 ++m_aJSDialogSelectCounts[itControlId->second.get_value<std::string>()];
         }

@@ -10,6 +10,8 @@ const allImpressDialogs = [
     '.uno:InsertTable',
     '.uno:PageSetup',
     '.uno:TableDialog',
+    // the 3D effects, a dialog that stays open; it opens without a 3D object, too
+    '.uno:Window3D',
 ];
 
 // 'common' dialogs that impress specifically does not support

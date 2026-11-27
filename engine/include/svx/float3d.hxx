@@ -20,6 +20,7 @@
 #ifndef INCLUDED_SVX_FLOAT3D_HXX
 #define INCLUDED_SVX_FLOAT3D_HXX
 
+#include <functional>
 #include <memory>
 #include <editeng/colritem.hxx>
 #include <sfx2/ctrlitem.hxx>
@@ -90,12 +91,13 @@ private:
     bool m_bButtonPrevActive;
 };
 
-class SAL_WARN_UNUSED SVX_DLLPUBLIC Svx3DWin final : public SfxDockingWindow
+/// The controls of the 3D effects and what they do, on the widgets of a builder that a docking
+/// window or a dialog holds
+class SAL_WARN_UNUSED SVX_DLLPUBLIC Svx3DEffects final
 {
-    friend class        Svx3DChildWindow;
-    friend class        Svx3DCtrlItem;
-
 private:
+    std::function<weld::Window*()> m_aFrameWeld;
+
     std::unique_ptr<weld::ToggleButton> m_xBtnGeo;
     std::unique_ptr<weld::ToggleButton> m_xBtnRepresentation;
     std::unique_ptr<weld::ToggleButton> m_xBtnLight;
@@ -247,13 +249,15 @@ private:
     SVX_DLLPRIVATE ColorListBox* GetCLbByButton( const LightButton* pBtn = nullptr );
     SVX_DLLPRIVATE LightButton* GetLbByButton( const weld::Button* pBtn );
 
-    virtual void    Resize() override;
-
 public:
-            Svx3DWin( SfxBindings* pBindings, SfxChildWindow *pCW,
-                        vcl::Window* pParent );
-            virtual ~Svx3DWin() override;
-    virtual void dispose() override;
+    Svx3DEffects(SfxBindings* pBindings, weld::Builder& rBuilder,
+                 std::function<weld::Window*()> aFrameWeld);
+    ~Svx3DEffects();
+
+    /// fills the controls, after the host has sized itself
+    void    Initialize();
+    /// shows the parts of the current view type again
+    void    ShowAgain();
 
     void    InitColorLB();
     bool    IsUpdateMode() const { return m_bUpdate; }
@@ -271,6 +275,22 @@ private:
                      TypedWhichId<SvxB3DVectorItem> nWhichLightDirection);
     void UpdateToggleButton(const SfxItemSet& rAttrs, TypedWhichId<SfxBoolItem> nWhich,
                             TriStateToggleButton& rButton);
+};
+
+/// The 3D effects as a docking window
+class SAL_WARN_UNUSED SVX_DLLPUBLIC Svx3DWin final : public SfxDockingWindow
+{
+    std::unique_ptr<Svx3DEffects> m_xEffects;
+
+    virtual void    Resize() override;
+
+public:
+            Svx3DWin( SfxBindings* pBindings, SfxChildWindow *pCW,
+                        vcl::Window* pParent );
+            virtual ~Svx3DWin() override;
+    virtual void dispose() override;
+
+    Svx3DEffects& GetEffects() { return *m_xEffects; }
 };
 
 /*************************************************************************

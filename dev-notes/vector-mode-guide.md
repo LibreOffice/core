@@ -649,6 +649,17 @@ Break in the context menu (done, not yet in master) takes objects apart as on th
   2D object on the slide; a scene left empty goes, and you stand on the slide again. Cubes and
   spheres cannot be broken, so a scene holding one offers no Break.
 
+Break also takes SVG and metafile pictures apart into drawing objects, as on the desktop. A
+bitmap picture offers no Break.
+
+### 3D Effects
+
+3D Effects in the context menu of a 3D scene or a 3D object (done, not yet in master) opens the
+desktop's 3D effects as a dialog that stays open: geometry, shading, light, textures and
+material, with the preview. The fields follow the selection while the update button is
+pressed; Assign puts the values on the selected 3D objects. The light is moved by dragging it on
+the ball or by the two sliders; dragging the ball elsewhere turns the ball, as on the desktop.
+
 ### Diagrams
 
 A diagram is a set of shapes laid out from data. It is never selected on its own, but through

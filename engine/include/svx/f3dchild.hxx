@@ -23,6 +23,8 @@
 #include <sfx2/childwin.hxx>
 #include <svx/svxdllapi.h>
 
+class Svx3DEffects;
+
 /*************************************************************************
 |*
 |* Derived from SfxChildWindow as "container" for 3D Window
@@ -35,6 +37,9 @@ public:
     Svx3DChildWindow(vcl::Window*, sal_uInt16, SfxBindings*, SfxChildWinInfo*);
 
     SFX_DECL_CHILDWINDOW_WITHID(Svx3DChildWindow);
+
+    /// the 3D effects that the child window shows, a docking window or a dialog
+    static Svx3DEffects* GetEffects(SfxChildWindow* pChildWindow);
 };
 
 #endif // INCLUDED_SVX_F3DCHILD_HXX

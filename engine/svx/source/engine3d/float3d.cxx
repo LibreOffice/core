@@ -19,6 +19,8 @@
 
 #include <sal/config.h>
 
+#include <comphelper/kit.hxx>
+#include <sfx2/basedlgs.hxx>
 #include <sfx2/dispatch.hxx>
 #include <sfx2/module.hxx>
 #include <sfx2/viewfrm.hxx>
@@ -47,13 +49,73 @@
 
 #include <svx/float3d.hxx>
 #include <vcl/ColorDialog.hxx>
+#include <vcl/svapp.hxx>
 #include <com/sun/star/drawing/TextureKind2.hpp>
 
 #include <bitmaps.hlst>
 
 using namespace com::sun::star;
 
-SFX_IMPL_DOCKINGWINDOW_WITHID( Svx3DChildWindow, SID_3D_WIN )
+SFX_IMPL_CHILDWINDOW_WITHID( Svx3DChildWindow, SID_3D_WIN )
+
+namespace {
+
+/// The 3D effects as a dialog that stays open, for a client that shows dialogs but no docking
+/// windows: the controls of the docking window, put into the dialog's content area
+class Svx3DDialog final : public SfxModelessDialogController
+{
+    std::unique_ptr<weld::Container> m_xContent;
+    std::unique_ptr<weld::Builder> m_xEffectsBuilder;
+    std::unique_ptr<Svx3DEffects> m_xEffects;
+
+public:
+    Svx3DDialog(SfxBindings* pBindings, SfxChildWindow* pChildWindow, weld::Window* pParent)
+        : SfxModelessDialogController(pBindings, pChildWindow, pParent,
+                                      u"svx/ui/dialog3deffects.ui"_ustr, u"Dialog3DEffects"_ustr)
+        , m_xContent(m_xBuilder->weld_container(u"content"_ustr))
+        , m_xEffectsBuilder(Application::CreateBuilder(m_xContent.get(),
+                                                       u"svx/ui/docking3deffects.ui"_ustr))
+        , m_xEffects(new Svx3DEffects(pBindings, *m_xEffectsBuilder,
+                                      [this] { return m_xDialog.get(); }))
+    {
+        m_xDialog->set_title(SvxResId(RID_SVXDLG_FLOAT3D_STR_TITLE));
+        m_xEffects->Initialize();
+    }
+
+    virtual void ChildWinDispose() override
+    {
+        // the controller items of the effects leave the bindings with them
+        GetBindings().EnterRegistrations();
+        m_xEffects.reset();
+        GetBindings().LeaveRegistrations();
+        SfxModelessDialogController::ChildWinDispose();
+    }
+
+    Svx3DEffects* GetEffects() { return m_xEffects.get(); }
+};
+
+}
+
+SfxChildWinInfo Svx3DChildWindow::GetInfo() const
+{
+    SfxChildWinInfo aInfo = SfxChildWindow::GetInfo();
+    if (GetController())
+        static_cast<const SfxModelessDialogController*>(GetController().get())->FillInfo(aInfo);
+    else
+        static_cast<SfxDockingWindow*>(GetWindow())->FillInfo(aInfo);
+    return aInfo;
+}
+
+Svx3DEffects* Svx3DChildWindow::GetEffects(SfxChildWindow* pChildWindow)
+{
+    if (!pChildWindow)
+        return nullptr;
+    if (pChildWindow->GetController())
+        return static_cast<Svx3DDialog*>(pChildWindow->GetController().get())->GetEffects();
+    if (Svx3DWin* pWindow = static_cast<Svx3DWin*>(pChildWindow->GetWindow()))
+        return &pWindow->GetEffects();
+    return nullptr;
+}
 
 struct Svx3DWinImpl
 {
@@ -81,112 +143,111 @@ namespace {
     }
 }
 
-Svx3DWin::Svx3DWin(SfxBindings* pInBindings, SfxChildWindow *pCW, vcl::Window* pParent)
-    : SfxDockingWindow(pInBindings, pCW, pParent,
-        u"Docking3DEffects"_ustr, u"svx/ui/docking3deffects.ui"_ustr)
+Svx3DEffects::Svx3DEffects(SfxBindings* pInBindings, weld::Builder& rBuilder,
+                           std::function<weld::Window*()> aFrameWeld)
+    : m_aFrameWeld(std::move(aFrameWeld))
+    , m_xBtnGeo(rBuilder.weld_toggle_button(u"geometry"_ustr))
+    , m_xBtnRepresentation(rBuilder.weld_toggle_button(u"representation"_ustr))
+    , m_xBtnLight(rBuilder.weld_toggle_button(u"light"_ustr))
+    , m_xBtnTexture(rBuilder.weld_toggle_button(u"texture"_ustr))
+    , m_xBtnMaterial(rBuilder.weld_toggle_button(u"material"_ustr))
+    , m_xBtnUpdate(rBuilder.weld_toggle_button(u"update"_ustr))
+    , m_xBtnAssign(rBuilder.weld_button(u"assign"_ustr))
 
-    , m_xBtnGeo(m_xBuilder->weld_toggle_button(u"geometry"_ustr))
-    , m_xBtnRepresentation(m_xBuilder->weld_toggle_button(u"representation"_ustr))
-    , m_xBtnLight(m_xBuilder->weld_toggle_button(u"light"_ustr))
-    , m_xBtnTexture(m_xBuilder->weld_toggle_button(u"texture"_ustr))
-    , m_xBtnMaterial(m_xBuilder->weld_toggle_button(u"material"_ustr))
-    , m_xBtnUpdate(m_xBuilder->weld_toggle_button(u"update"_ustr))
-    , m_xBtnAssign(m_xBuilder->weld_button(u"assign"_ustr))
+    , m_xFLGeometrie(rBuilder.weld_container(u"geoframe"_ustr))
+    , m_xFtPercentDiagonal(rBuilder.weld_label(u"diagonalft"_ustr))
+    , m_xMtrPercentDiagonal(rBuilder.weld_metric_spin_button(u"diagonal"_ustr, FieldUnit::PERCENT))
+    , m_xFtBackscale(rBuilder.weld_label(u"scaleddepthft"_ustr))
+    , m_xMtrBackscale(rBuilder.weld_metric_spin_button(u"scaleddepth"_ustr, FieldUnit::PERCENT))
+    , m_xFtEndAngle(rBuilder.weld_label(u"angleft"_ustr))
+    , m_xMtrEndAngle(rBuilder.weld_metric_spin_button(u"angle"_ustr, FieldUnit::DEGREE))
+    , m_xFtDepth(rBuilder.weld_label(u"depthft"_ustr))
+    , m_xMtrDepth(rBuilder.weld_metric_spin_button(u"depth"_ustr, FieldUnit::CM))
 
-    , m_xFLGeometrie(m_xBuilder->weld_container(u"geoframe"_ustr))
-    , m_xFtPercentDiagonal(m_xBuilder->weld_label(u"diagonalft"_ustr))
-    , m_xMtrPercentDiagonal(m_xBuilder->weld_metric_spin_button(u"diagonal"_ustr, FieldUnit::PERCENT))
-    , m_xFtBackscale(m_xBuilder->weld_label(u"scaleddepthft"_ustr))
-    , m_xMtrBackscale(m_xBuilder->weld_metric_spin_button(u"scaleddepth"_ustr, FieldUnit::PERCENT))
-    , m_xFtEndAngle(m_xBuilder->weld_label(u"angleft"_ustr))
-    , m_xMtrEndAngle(m_xBuilder->weld_metric_spin_button(u"angle"_ustr, FieldUnit::DEGREE))
-    , m_xFtDepth(m_xBuilder->weld_label(u"depthft"_ustr))
-    , m_xMtrDepth(m_xBuilder->weld_metric_spin_button(u"depth"_ustr, FieldUnit::CM))
+    , m_xFLSegments(rBuilder.weld_container(u"segmentsframe"_ustr))
+    , m_xNumHorizontal(rBuilder.weld_spin_button(u"hori"_ustr))
+    , m_xNumVertical(rBuilder.weld_spin_button(u"veri"_ustr))
 
-    , m_xFLSegments(m_xBuilder->weld_container(u"segmentsframe"_ustr))
-    , m_xNumHorizontal(m_xBuilder->weld_spin_button(u"hori"_ustr))
-    , m_xNumVertical(m_xBuilder->weld_spin_button(u"veri"_ustr))
+    , m_xFLNormals(rBuilder.weld_container(u"normals"_ustr))
+    , m_xBtnNormalsObj(rBuilder.weld_toggle_button(u"objspecific"_ustr))
+    , m_xBtnNormalsFlat(rBuilder.weld_toggle_button(u"flat"_ustr))
+    , m_xBtnNormalsSphere(rBuilder.weld_toggle_button(u"spherical"_ustr))
+    , m_xBtnNormalsInvert(new TriStateToggleButton(rBuilder.weld_toggle_button(u"invertnormals"_ustr)))
+    , m_xBtnTwoSidedLighting(new TriStateToggleButton(rBuilder.weld_toggle_button(u"doublesidedillum"_ustr)))
+    , m_xBtnDoubleSided(new TriStateToggleButton(rBuilder.weld_toggle_button(u"doublesided"_ustr)))
 
-    , m_xFLNormals(m_xBuilder->weld_container(u"normals"_ustr))
-    , m_xBtnNormalsObj(m_xBuilder->weld_toggle_button(u"objspecific"_ustr))
-    , m_xBtnNormalsFlat(m_xBuilder->weld_toggle_button(u"flat"_ustr))
-    , m_xBtnNormalsSphere(m_xBuilder->weld_toggle_button(u"spherical"_ustr))
-    , m_xBtnNormalsInvert(new TriStateToggleButton(m_xBuilder->weld_toggle_button(u"invertnormals"_ustr)))
-    , m_xBtnTwoSidedLighting(new TriStateToggleButton(m_xBuilder->weld_toggle_button(u"doublesidedillum"_ustr)))
-    , m_xBtnDoubleSided(new TriStateToggleButton(m_xBuilder->weld_toggle_button(u"doublesided"_ustr)))
+    , m_xFLRepresentation(rBuilder.weld_container(u"shadingframe"_ustr))
+    , m_xLbShademode(rBuilder.weld_combo_box(u"mode"_ustr))
 
-    , m_xFLRepresentation(m_xBuilder->weld_container(u"shadingframe"_ustr))
-    , m_xLbShademode(m_xBuilder->weld_combo_box(u"mode"_ustr))
+    , m_xFLShadow(rBuilder.weld_container(u"shadowframe"_ustr))
+    , m_xBtnShadow3d(new TriStateToggleButton(rBuilder.weld_toggle_button(u"shadow"_ustr)))
+    , m_xFtSlant(rBuilder.weld_label(u"slantft"_ustr))
+    , m_xMtrSlant(rBuilder.weld_metric_spin_button(u"slant"_ustr, FieldUnit::DEGREE))
 
-    , m_xFLShadow(m_xBuilder->weld_container(u"shadowframe"_ustr))
-    , m_xBtnShadow3d(new TriStateToggleButton(m_xBuilder->weld_toggle_button(u"shadow"_ustr)))
-    , m_xFtSlant(m_xBuilder->weld_label(u"slantft"_ustr))
-    , m_xMtrSlant(m_xBuilder->weld_metric_spin_button(u"slant"_ustr, FieldUnit::DEGREE))
+    , m_xFLCamera(rBuilder.weld_container(u"cameraframe"_ustr))
+    , m_xMtrDistance(rBuilder.weld_metric_spin_button(u"distance"_ustr, FieldUnit::CM))
+    , m_xMtrFocalLength(rBuilder.weld_metric_spin_button(u"focal"_ustr, FieldUnit::CM))
 
-    , m_xFLCamera(m_xBuilder->weld_container(u"cameraframe"_ustr))
-    , m_xMtrDistance(m_xBuilder->weld_metric_spin_button(u"distance"_ustr, FieldUnit::CM))
-    , m_xMtrFocalLength(m_xBuilder->weld_metric_spin_button(u"focal"_ustr, FieldUnit::CM))
+    , m_xFLLight(rBuilder.weld_container(u"illumframe"_ustr))
+    , m_xBtnLight1(new LightButton(rBuilder.weld_toggle_button(u"light1"_ustr)))
+    , m_xBtnLight2(new LightButton(rBuilder.weld_toggle_button(u"light2"_ustr)))
+    , m_xBtnLight3(new LightButton(rBuilder.weld_toggle_button(u"light3"_ustr)))
+    , m_xBtnLight4(new LightButton(rBuilder.weld_toggle_button(u"light4"_ustr)))
+    , m_xBtnLight5(new LightButton(rBuilder.weld_toggle_button(u"light5"_ustr)))
+    , m_xBtnLight6(new LightButton(rBuilder.weld_toggle_button(u"light6"_ustr)))
+    , m_xBtnLight7(new LightButton(rBuilder.weld_toggle_button(u"light7"_ustr)))
+    , m_xBtnLight8(new LightButton(rBuilder.weld_toggle_button(u"light8"_ustr)))
+    , m_xLbLight1(new ColorListBox(rBuilder.weld_menu_button(u"lightcolor1"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xLbLight2(new ColorListBox(rBuilder.weld_menu_button(u"lightcolor2"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xLbLight3(new ColorListBox(rBuilder.weld_menu_button(u"lightcolor3"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xLbLight4(new ColorListBox(rBuilder.weld_menu_button(u"lightcolor4"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xLbLight5(new ColorListBox(rBuilder.weld_menu_button(u"lightcolor5"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xLbLight6(new ColorListBox(rBuilder.weld_menu_button(u"lightcolor6"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xLbLight7(new ColorListBox(rBuilder.weld_menu_button(u"lightcolor7"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xLbLight8(new ColorListBox(rBuilder.weld_menu_button(u"lightcolor8"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xBtnLightColor(rBuilder.weld_button(u"colorbutton1"_ustr))
+    , m_xLbAmbientlight(new ColorListBox(rBuilder.weld_menu_button(u"ambientcolor"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xBtnAmbientColor(rBuilder.weld_button(u"colorbutton2"_ustr))
 
-    , m_xFLLight(m_xBuilder->weld_container(u"illumframe"_ustr))
-    , m_xBtnLight1(new LightButton(m_xBuilder->weld_toggle_button(u"light1"_ustr)))
-    , m_xBtnLight2(new LightButton(m_xBuilder->weld_toggle_button(u"light2"_ustr)))
-    , m_xBtnLight3(new LightButton(m_xBuilder->weld_toggle_button(u"light3"_ustr)))
-    , m_xBtnLight4(new LightButton(m_xBuilder->weld_toggle_button(u"light4"_ustr)))
-    , m_xBtnLight5(new LightButton(m_xBuilder->weld_toggle_button(u"light5"_ustr)))
-    , m_xBtnLight6(new LightButton(m_xBuilder->weld_toggle_button(u"light6"_ustr)))
-    , m_xBtnLight7(new LightButton(m_xBuilder->weld_toggle_button(u"light7"_ustr)))
-    , m_xBtnLight8(new LightButton(m_xBuilder->weld_toggle_button(u"light8"_ustr)))
-    , m_xLbLight1(new ColorListBox(m_xBuilder->weld_menu_button(u"lightcolor1"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xLbLight2(new ColorListBox(m_xBuilder->weld_menu_button(u"lightcolor2"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xLbLight3(new ColorListBox(m_xBuilder->weld_menu_button(u"lightcolor3"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xLbLight4(new ColorListBox(m_xBuilder->weld_menu_button(u"lightcolor4"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xLbLight5(new ColorListBox(m_xBuilder->weld_menu_button(u"lightcolor5"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xLbLight6(new ColorListBox(m_xBuilder->weld_menu_button(u"lightcolor6"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xLbLight7(new ColorListBox(m_xBuilder->weld_menu_button(u"lightcolor7"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xLbLight8(new ColorListBox(m_xBuilder->weld_menu_button(u"lightcolor8"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xBtnLightColor(m_xBuilder->weld_button(u"colorbutton1"_ustr))
-    , m_xLbAmbientlight(new ColorListBox(m_xBuilder->weld_menu_button(u"ambientcolor"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xBtnAmbientColor(m_xBuilder->weld_button(u"colorbutton2"_ustr))
+    , m_xFLTexture(rBuilder.weld_container(u"textureframe"_ustr))
+    , m_xBtnTexLuminance(rBuilder.weld_toggle_button(u"textype"_ustr))
+    , m_xBtnTexColor(rBuilder.weld_toggle_button(u"texcolor"_ustr))
+    , m_xBtnTexReplace(rBuilder.weld_toggle_button(u"texreplace"_ustr))
+    , m_xBtnTexModulate(rBuilder.weld_toggle_button(u"texmodulate"_ustr))
+    , m_xBtnTexObjectX(rBuilder.weld_toggle_button(u"texobjx"_ustr))
+    , m_xBtnTexParallelX(rBuilder.weld_toggle_button(u"texparallelx"_ustr))
+    , m_xBtnTexCircleX(rBuilder.weld_toggle_button(u"texcirclex"_ustr))
+    , m_xBtnTexObjectY(rBuilder.weld_toggle_button(u"texobjy"_ustr))
+    , m_xBtnTexParallelY(rBuilder.weld_toggle_button(u"texparallely"_ustr))
+    , m_xBtnTexCircleY(rBuilder.weld_toggle_button(u"texcircley"_ustr))
+    , m_xBtnTexFilter(new TriStateToggleButton(rBuilder.weld_toggle_button(u"texfilter"_ustr)))
 
-    , m_xFLTexture(m_xBuilder->weld_container(u"textureframe"_ustr))
-    , m_xBtnTexLuminance(m_xBuilder->weld_toggle_button(u"textype"_ustr))
-    , m_xBtnTexColor(m_xBuilder->weld_toggle_button(u"texcolor"_ustr))
-    , m_xBtnTexReplace(m_xBuilder->weld_toggle_button(u"texreplace"_ustr))
-    , m_xBtnTexModulate(m_xBuilder->weld_toggle_button(u"texmodulate"_ustr))
-    , m_xBtnTexObjectX(m_xBuilder->weld_toggle_button(u"texobjx"_ustr))
-    , m_xBtnTexParallelX(m_xBuilder->weld_toggle_button(u"texparallelx"_ustr))
-    , m_xBtnTexCircleX(m_xBuilder->weld_toggle_button(u"texcirclex"_ustr))
-    , m_xBtnTexObjectY(m_xBuilder->weld_toggle_button(u"texobjy"_ustr))
-    , m_xBtnTexParallelY(m_xBuilder->weld_toggle_button(u"texparallely"_ustr))
-    , m_xBtnTexCircleY(m_xBuilder->weld_toggle_button(u"texcircley"_ustr))
-    , m_xBtnTexFilter(new TriStateToggleButton(m_xBuilder->weld_toggle_button(u"texfilter"_ustr)))
+    , m_xFLMaterial(rBuilder.weld_container(u"materialframe"_ustr))
+    , m_xLbMatFavorites(rBuilder.weld_combo_box(u"favorites"_ustr))
+    , m_xLbMatColor(new ColorListBox(rBuilder.weld_menu_button(u"objcolor"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xBtnMatColor(rBuilder.weld_button(u"colorbutton3"_ustr))
+    , m_xLbMatEmission(new ColorListBox(rBuilder.weld_menu_button(u"illumcolor"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xBtnEmissionColor(rBuilder.weld_button(u"colorbutton4"_ustr))
 
-    , m_xFLMaterial(m_xBuilder->weld_container(u"materialframe"_ustr))
-    , m_xLbMatFavorites(m_xBuilder->weld_combo_box(u"favorites"_ustr))
-    , m_xLbMatColor(new ColorListBox(m_xBuilder->weld_menu_button(u"objcolor"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xBtnMatColor(m_xBuilder->weld_button(u"colorbutton3"_ustr))
-    , m_xLbMatEmission(new ColorListBox(m_xBuilder->weld_menu_button(u"illumcolor"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xBtnEmissionColor(m_xBuilder->weld_button(u"colorbutton4"_ustr))
-
-    , m_xFLMatSpecular(m_xBuilder->weld_container(u"specframe"_ustr))
-    , m_xLbMatSpecular(new ColorListBox(m_xBuilder->weld_menu_button(u"speccolor"_ustr), [this]{ return GetFrameWeld(); }))
-    , m_xBtnSpecularColor(m_xBuilder->weld_button(u"colorbutton5"_ustr))
-    , m_xMtrMatSpecularIntensity(m_xBuilder->weld_metric_spin_button(u"intensity"_ustr, FieldUnit::PERCENT))
+    , m_xFLMatSpecular(rBuilder.weld_container(u"specframe"_ustr))
+    , m_xLbMatSpecular(new ColorListBox(rBuilder.weld_menu_button(u"speccolor"_ustr), [this]{ return m_aFrameWeld(); }))
+    , m_xBtnSpecularColor(rBuilder.weld_button(u"colorbutton5"_ustr))
+    , m_xMtrMatSpecularIntensity(rBuilder.weld_metric_spin_button(u"intensity"_ustr, FieldUnit::PERCENT))
 
     , m_xCtlPreview(new Svx3DPreviewControl)
-    , m_xCtlPreviewWin(new weld::CustomWeld(*m_xBuilder, u"preview"_ustr, *m_xCtlPreview))
+    , m_xCtlPreviewWin(new weld::CustomWeld(rBuilder, u"preview"_ustr, *m_xCtlPreview))
 
-    , m_xLightPreviewGrid(m_xBuilder->weld_container(u"lightpreviewgrid"_ustr))
-    , m_xHoriScale(m_xBuilder->weld_scale(u"horiscale"_ustr))
-    , m_xVertScale(m_xBuilder->weld_scale(u"vertscale"_ustr))
-    , m_xBtn_Corner(m_xBuilder->weld_button(u"corner"_ustr))
+    , m_xLightPreviewGrid(rBuilder.weld_container(u"lightpreviewgrid"_ustr))
+    , m_xHoriScale(rBuilder.weld_scale(u"horiscale"_ustr))
+    , m_xVertScale(rBuilder.weld_scale(u"vertscale"_ustr))
+    , m_xBtn_Corner(rBuilder.weld_button(u"corner"_ustr))
     , m_xLightPreview(new Svx3DLightControl)
-    , m_xCtlLightPreviewWin(new weld::CustomWeld(*m_xBuilder, u"lightpreview"_ustr, *m_xLightPreview))
+    , m_xCtlLightPreviewWin(new weld::CustomWeld(rBuilder, u"lightpreview"_ustr, *m_xLightPreview))
     , m_xCtlLightPreview(new SvxLightCtl3D(*m_xLightPreview, *m_xHoriScale, *m_xVertScale, *m_xBtn_Corner)) // TODO might be other body widget as arg 1
 
-    , m_xBtnConvertTo3D(m_xBuilder->weld_button(u"to3d"_ustr))
-    , m_xBtnLatheObject(m_xBuilder->weld_button(u"tolathe"_ustr))
-    , m_xBtnPerspective(new TriStateToggleButton(m_xBuilder->weld_toggle_button(u"perspective"_ustr)))
+    , m_xBtnConvertTo3D(rBuilder.weld_button(u"to3d"_ustr))
+    , m_xBtnLatheObject(rBuilder.weld_button(u"tolathe"_ustr))
+    , m_xBtnPerspective(new TriStateToggleButton(rBuilder.weld_toggle_button(u"perspective"_ustr)))
 
     , m_bUpdate(false)
     , m_eViewType(ViewType3D::Geo)
@@ -194,8 +255,6 @@ Svx3DWin::Svx3DWin(SfxBindings* pInBindings, SfxChildWindow *pCW, vcl::Window* p
     , mpImpl(new Svx3DWinImpl)
     , m_ePoolUnit(MapUnit::MapMM)
 {
-    SetText(SvxResId(RID_SVXDLG_FLOAT3D_STR_TITLE));
-
     weld::DrawingArea* pDrawingArea = m_xCtlPreview->GetDrawingArea();
     Size aSize(pDrawingArea->get_ref_device().LogicToPixel(Size(83, 76), MapMode(MapUnit::MapAppFont)));
     pDrawingArea->set_size_request(aSize.Width(), aSize.Height());
@@ -218,17 +277,17 @@ Svx3DWin::Svx3DWin(SfxBindings* pInBindings, SfxChildWindow *pCW, vcl::Window* p
     m_pConvertTo3DItem.reset( new SvxConvertTo3DItem(SID_CONVERT_TO_3D, m_pBindings) );
     m_pConvertTo3DLatheItem.reset( new SvxConvertTo3DItem(SID_CONVERT_TO_3D_LATHE_FAST, m_pBindings) );
 
-    m_xBtnAssign->connect_clicked( LINK( this, Svx3DWin, ClickAssignHdl ) );
-    m_xBtnUpdate->connect_toggled( LINK( this, Svx3DWin, ClickUpdateHdl ) );
+    m_xBtnAssign->connect_clicked( LINK( this, Svx3DEffects, ClickAssignHdl ) );
+    m_xBtnUpdate->connect_toggled( LINK( this, Svx3DEffects, ClickUpdateHdl ) );
 
-    Link<weld::Button&,void> aLink( LINK( this, Svx3DWin, ClickViewTypeHdl ) );
+    Link<weld::Button&,void> aLink( LINK( this, Svx3DEffects, ClickViewTypeHdl ) );
     m_xBtnGeo->connect_clicked( aLink );
     m_xBtnRepresentation->connect_clicked( aLink );
     m_xBtnLight->connect_clicked( aLink );
     m_xBtnTexture->connect_clicked( aLink );
     m_xBtnMaterial->connect_clicked( aLink );
 
-    aLink = LINK( this, Svx3DWin, ClickHdl );
+    aLink = LINK( this, Svx3DEffects, ClickHdl );
     m_xBtnPerspective->connect_clicked( aLink );
     m_xBtnConvertTo3D->connect_clicked( aLink );
     m_xBtnLatheObject->connect_clicked( aLink );
@@ -268,7 +327,7 @@ Svx3DWin::Svx3DWin(SfxBindings* pInBindings, SfxChildWindow *pCW, vcl::Window* p
     m_xBtnTexFilter->connect_clicked( aLink );
 
     // Material
-    aLink = LINK( this, Svx3DWin, ClickColorHdl );
+    aLink = LINK( this, Svx3DEffects, ClickColorHdl );
     m_xBtnLightColor->connect_clicked( aLink );
     m_xBtnAmbientColor->connect_clicked( aLink );
     m_xBtnMatColor->connect_clicked( aLink );
@@ -276,8 +335,8 @@ Svx3DWin::Svx3DWin(SfxBindings* pInBindings, SfxChildWindow *pCW, vcl::Window* p
     m_xBtnSpecularColor->connect_clicked( aLink );
 
 
-    Link<weld::ComboBox&,void> aLink2 = LINK( this, Svx3DWin, SelectHdl );
-    Link<ColorListBox&,void> aLink4 = LINK( this, Svx3DWin, SelectColorHdl );
+    Link<weld::ComboBox&,void> aLink2 = LINK( this, Svx3DEffects, SelectHdl );
+    Link<ColorListBox&,void> aLink4 = LINK( this, Svx3DEffects, SelectColorHdl );
     m_xLbMatFavorites->connect_changed( aLink2 );
     m_xLbMatColor->SetSelectHdl( aLink4 );
     m_xLbMatEmission->SetSelectHdl( aLink4 );
@@ -293,19 +352,19 @@ Svx3DWin::Svx3DWin(SfxBindings* pInBindings, SfxChildWindow *pCW, vcl::Window* p
     m_xLbAmbientlight->SetSelectHdl( aLink4 );
     m_xLbShademode->connect_changed( aLink2 );
 
-    Link<weld::MetricSpinButton&,void> aLink3 = LINK( this, Svx3DWin, ModifyMetricHdl );
-    Link<weld::SpinButton&,void> aLink5 = LINK( this, Svx3DWin, ModifySpinHdl );
+    Link<weld::MetricSpinButton&,void> aLink3 = LINK( this, Svx3DEffects, ModifyMetricHdl );
+    Link<weld::SpinButton&,void> aLink5 = LINK( this, Svx3DEffects, ModifySpinHdl );
     m_xMtrMatSpecularIntensity->connect_value_changed( aLink3 );
     m_xNumHorizontal->connect_value_changed( aLink5 );
     m_xNumVertical->connect_value_changed( aLink5 );
     m_xMtrSlant->connect_value_changed( aLink3 );
 
     // Preview callback
-    m_xCtlLightPreview->SetUserSelectionChangeCallback(LINK( this, Svx3DWin, ChangeSelectionCallbackHdl ));
+    m_xCtlLightPreview->SetUserSelectionChangeCallback(LINK( this, Svx3DEffects, ChangeSelectionCallbackHdl ));
+}
 
-    aSize = GetOutputSizePixel();
-    SetMinOutputSizePixel( aSize );
-
+void Svx3DEffects::Initialize()
+{
     Construct();
 
     // Initiation of the initialization of the ColorLBs
@@ -318,6 +377,19 @@ Svx3DWin::Svx3DWin(SfxBindings* pInBindings, SfxChildWindow *pCW, vcl::Window* p
     }
 
     Reset();
+}
+
+Svx3DWin::Svx3DWin(SfxBindings* pInBindings, SfxChildWindow *pCW, vcl::Window* pParent)
+    : SfxDockingWindow(pInBindings, pCW, pParent,
+        u"Docking3DEffects"_ustr, u"svx/ui/docking3deffects.ui"_ustr)
+    , m_xEffects(new Svx3DEffects(pInBindings, *m_xBuilder, [this]{ return GetFrameWeld(); }))
+{
+    SetText(SvxResId(RID_SVXDLG_FLOAT3D_STR_TITLE));
+
+    Size aSize = GetOutputSizePixel();
+    SetMinOutputSizePixel( aSize );
+
+    m_xEffects->Initialize();
 
     //lock down the size of the initial largest default mode as the permanent size
     aSize = get_preferred_size();
@@ -331,6 +403,12 @@ Svx3DWin::~Svx3DWin()
 }
 
 void Svx3DWin::dispose()
+{
+    m_xEffects.reset();
+    SfxDockingWindow::dispose();
+}
+
+Svx3DEffects::~Svx3DEffects()
 {
     m_pModel.reset();
 
@@ -431,18 +509,16 @@ void Svx3DWin::dispose()
     m_xBtnConvertTo3D.reset();
     m_xBtnLatheObject.reset();
     m_xBtnPerspective.reset();
-
-    SfxDockingWindow::dispose();
 }
 
-void Svx3DWin::Construct()
+void Svx3DEffects::Construct()
 {
     m_xBtnGeo->set_active(true);
     ClickViewTypeHdl(*m_xBtnGeo);
     m_xLightPreviewGrid->hide();
 }
 
-void Svx3DWin::Reset()
+void Svx3DEffects::Reset()
 {
     // Various initializations, default is AllAttributes
     m_xLbShademode->set_active( 0 );
@@ -457,7 +533,7 @@ void Svx3DWin::Reset()
     m_xCtlLightPreview->CheckSelection();
 }
 
-void Svx3DWin::UpdateLight(const SfxItemSet& rAttrs, TypedWhichId<SvxColorItem> nWhichLightColor,
+void Svx3DEffects::UpdateLight(const SfxItemSet& rAttrs, TypedWhichId<SvxColorItem> nWhichLightColor,
                            ColorListBox& rColorListBox, TypedWhichId<SfxBoolItem> nWhichLightOn,
                            LightButton& rLightButton,
                            TypedWhichId<SvxB3DVectorItem> nWhichLightDirection)
@@ -510,7 +586,7 @@ void Svx3DWin::UpdateLight(const SfxItemSet& rAttrs, TypedWhichId<SvxColorItem> 
     }
 }
 
-void Svx3DWin::UpdateToggleButton(const SfxItemSet& rAttrs, TypedWhichId<SfxBoolItem> nWhich,
+void Svx3DEffects::UpdateToggleButton(const SfxItemSet& rAttrs, TypedWhichId<SfxBoolItem> nWhich,
                                   TriStateToggleButton& rButton)
 {
     SfxItemState eState = rAttrs.GetItemState(nWhich);
@@ -535,7 +611,7 @@ void Svx3DWin::UpdateToggleButton(const SfxItemSet& rAttrs, TypedWhichId<SfxBool
     }
 }
 
-void Svx3DWin::Update( SfxItemSet const & rAttrs )
+void Svx3DEffects::Update( SfxItemSet const & rAttrs )
 {
     // remember 2d attributes
     if(mpRemember2DAttributes)
@@ -1280,7 +1356,7 @@ void Svx3DWin::Update( SfxItemSet const & rAttrs )
 }
 
 
-void Svx3DWin::GetAttr( SfxItemSet& rAttrs )
+void Svx3DEffects::GetAttr( SfxItemSet& rAttrs )
 {
     // get remembered 2d attributes from the dialog
     if(mpRemember2DAttributes)
@@ -1773,50 +1849,53 @@ void Svx3DWin::Resize()
 {
     Size aWinSize( GetOutputSizePixel() ); // why rSize in Resizing()?
 
-    if( aWinSize.Height() >= GetMinOutputSizePixel().Height() &&
+    if( m_xEffects && aWinSize.Height() >= GetMinOutputSizePixel().Height() &&
         aWinSize.Width() >= GetMinOutputSizePixel().Width() )
-    {
-        // Hide
-        m_xBtnUpdate->hide();
-        m_xBtnAssign->hide();
-
-        m_xBtnConvertTo3D->hide();
-        m_xBtnLatheObject->hide();
-        m_xBtnPerspective->get_widget()->hide();
-
-        m_xCtlPreview->Hide();
-        m_xLightPreviewGrid->hide();
-
-        m_xFLGeometrie->hide();
-        m_xFLRepresentation->hide();
-        m_xFLLight->hide();
-        m_xFLTexture->hide();
-        m_xFLMaterial->hide();
-
-        // Show
-        m_xBtnUpdate->show();
-        m_xBtnAssign->show();
-
-        m_xBtnConvertTo3D->show();
-        m_xBtnLatheObject->show();
-        m_xBtnPerspective->get_widget()->show();
-
-        if( m_xBtnGeo->get_active() )
-            ClickViewTypeHdl(*m_xBtnGeo);
-        if( m_xBtnRepresentation->get_active() )
-            ClickViewTypeHdl(*m_xBtnRepresentation);
-        if( m_xBtnLight->get_active() )
-            ClickViewTypeHdl(*m_xBtnLight);
-        if( m_xBtnTexture->get_active() )
-            ClickViewTypeHdl(*m_xBtnTexture);
-        if( m_xBtnMaterial->get_active() )
-            ClickViewTypeHdl(*m_xBtnMaterial);
-    }
+        m_xEffects->ShowAgain();
 
     SfxDockingWindow::Resize();
 }
 
-IMPL_LINK_NOARG(Svx3DWin, ClickUpdateHdl, weld::Toggleable&, void)
+void Svx3DEffects::ShowAgain()
+{
+    // Hide
+    m_xBtnUpdate->hide();
+    m_xBtnAssign->hide();
+
+    m_xBtnConvertTo3D->hide();
+    m_xBtnLatheObject->hide();
+    m_xBtnPerspective->get_widget()->hide();
+
+    m_xCtlPreview->Hide();
+    m_xLightPreviewGrid->hide();
+
+    m_xFLGeometrie->hide();
+    m_xFLRepresentation->hide();
+    m_xFLLight->hide();
+    m_xFLTexture->hide();
+    m_xFLMaterial->hide();
+
+    // Show
+    m_xBtnUpdate->show();
+    m_xBtnAssign->show();
+
+    m_xBtnConvertTo3D->show();
+    m_xBtnLatheObject->show();
+    m_xBtnPerspective->get_widget()->show();
+
+    if( m_xBtnGeo->get_active() )
+        ClickViewTypeHdl(*m_xBtnGeo);
+    if( m_xBtnRepresentation->get_active() )
+        ClickViewTypeHdl(*m_xBtnRepresentation);
+    if( m_xBtnLight->get_active() )
+        ClickViewTypeHdl(*m_xBtnLight);
+    if( m_xBtnTexture->get_active() )
+        ClickViewTypeHdl(*m_xBtnTexture);
+    if( m_xBtnMaterial->get_active() )
+        ClickViewTypeHdl(*m_xBtnMaterial);
+}
+
+IMPL_LINK_NOARG(Svx3DEffects, ClickUpdateHdl, weld::Toggleable&, void)
 {
     m_bUpdate = m_xBtnUpdate->get_active();
 
@@ -1836,7 +1915,7 @@ IMPL_LINK_NOARG(Svx3DWin, ClickUpdateHdl, weld::Toggleable&, void)
     }
 }
 
-IMPL_LINK_NOARG(Svx3DWin, ClickAssignHdl, weld::Button&, void)
+IMPL_LINK_NOARG(Svx3DEffects, ClickAssignHdl, weld::Button&, void)
 {
     SfxDispatcher* pDispatcher = LocalGetDispatcher(m_pBindings);
     if (pDispatcher != nullptr)
@@ -1847,7 +1926,7 @@ IMPL_LINK_NOARG(Svx3DWin, ClickAssignHdl, weld::Button&, void)
     }
 }
 
-IMPL_LINK( Svx3DWin, ClickViewTypeHdl, weld::Button&, rBtn, void )
+IMPL_LINK( Svx3DEffects, ClickViewTypeHdl, weld::Button&, rBtn, void )
 {
     // Since the permanent updating of the preview would be too expensive
     bool bUpdatePreview = m_xBtnLight->get_active();
@@ -1941,7 +2020,7 @@ IMPL_LINK( Svx3DWin, ClickViewTypeHdl, weld::Button&, rBtn, void )
         UpdatePreview();
 }
 
-IMPL_LINK( Svx3DWin, ClickHdl, weld::Button&, rBtn, void )
+IMPL_LINK( Svx3DEffects, ClickHdl, weld::Button&, rBtn, void )
 {
     bool bUpdatePreview = false;
     sal_uInt16 nSId = 0;
@@ -2102,9 +2181,9 @@ IMPL_LINK( Svx3DWin, ClickHdl, weld::Button&, rBtn, void )
         UpdatePreview();
 }
 
-IMPL_LINK( Svx3DWin, ClickColorHdl, weld::Button&, rBtn, void)
+IMPL_LINK( Svx3DEffects, ClickColorHdl, weld::Button&, rBtn, void)
 {
-    ColorDialog aColorDlg(GetFrameWeld());
+    ColorDialog aColorDlg(m_aFrameWeld());
     ColorListBox* pLb;
 
     if( &rBtn == m_xBtnLightColor.get() )
@@ -2129,7 +2208,7 @@ IMPL_LINK( Svx3DWin, ClickColorHdl, weld::Button&, rBtn, void)
     }
 }
 
-IMPL_LINK( Svx3DWin, SelectHdl, weld::ComboBox&, rListBox, void )
+IMPL_LINK( Svx3DEffects, SelectHdl, weld::ComboBox&, rListBox, void )
 {
     bool bUpdatePreview = false;
 
@@ -2202,7 +2281,7 @@ IMPL_LINK( Svx3DWin, SelectHdl, weld::ComboBox&, rListBox, void )
         UpdatePreview();
 }
 
-IMPL_LINK( Svx3DWin, SelectColorHdl, ColorListBox&, rListBox, void )
+IMPL_LINK( Svx3DEffects, SelectColorHdl, ColorListBox&, rListBox, void )
 {
     bool bUpdatePreview = false;
 
@@ -2234,17 +2313,17 @@ IMPL_LINK( Svx3DWin, SelectColorHdl, ColorListBox&, rListBox, void )
         UpdatePreview();
 }
 
-IMPL_LINK_NOARG( Svx3DWin, ModifyMetricHdl, weld::MetricSpinButton&, void )
+IMPL_LINK_NOARG( Svx3DEffects, ModifyMetricHdl, weld::MetricSpinButton&, void )
 {
     UpdatePreview();
 }
 
-IMPL_LINK_NOARG( Svx3DWin, ModifySpinHdl, weld::SpinButton&, void )
+IMPL_LINK_NOARG( Svx3DEffects, ModifySpinHdl, weld::SpinButton&, void )
 {
     UpdatePreview();
 }
 
-void Svx3DWin::ClickLight(const LightButton& rBtn)
+void Svx3DEffects::ClickLight(const LightButton& rBtn)
 {
     sal_uInt16 nLightSource = GetLightSource( &rBtn );
     ColorListBox* pLb = GetCLbByButton( &rBtn );
@@ -2270,7 +2349,7 @@ void Svx3DWin::ClickLight(const LightButton& rBtn)
     m_xCtlLightPreview->CheckSelection();
 }
 
-IMPL_LINK_NOARG(Svx3DWin, ChangeSelectionCallbackHdl, SvxLightCtl3D*, void)
+IMPL_LINK_NOARG(Svx3DEffects, ChangeSelectionCallbackHdl, SvxLightCtl3D*, void)
 {
     const sal_uInt32 nLight(m_xCtlLightPreview->GetSvx3DLightControl().GetSelectedLight());
     weld::Button* pBtn = nullptr;
@@ -2354,13 +2433,13 @@ namespace
 }
 
 // Method to ensure that the LB is also associated with a color
-void Svx3DWin::LBSelectColor(ColorListBox& rLb, const Color& rColor)
+void Svx3DEffects::LBSelectColor(ColorListBox& rLb, const Color& rColor)
 {
     rLb.SetNoSelection();
     rLb.SelectEntry({ rColor, lcl_makeColorName(rColor) });
 }
 
-void Svx3DWin::UpdatePreview()
+void Svx3DEffects::UpdatePreview()
 {
     if(!m_pModel)
     {
@@ -2378,12 +2457,12 @@ void Svx3DWin::UpdatePreview()
 
 
 // document is to be reloaded, destroy remembered ItemSet
-void Svx3DWin::DocumentReload()
+void Svx3DEffects::DocumentReload()
 {
     mpRemember2DAttributes.reset();
 }
 
-void Svx3DWin::InitColorLB()
+void Svx3DEffects::InitColorLB()
 {
     // First...
     Color aColWhite( COL_WHITE );
@@ -2402,7 +2481,7 @@ void Svx3DWin::InitColorLB()
     m_xLbMatSpecular->SelectEntry( aColWhite );
 }
 
-sal_uInt16 Svx3DWin::GetLightSource( const LightButton* pBtn ) const
+sal_uInt16 Svx3DEffects::GetLightSource( const LightButton* pBtn ) const
 {
     sal_uInt16 nLight = 8;
 
@@ -2426,7 +2505,7 @@ sal_uInt16 Svx3DWin::GetLightSource( const LightButton* pBtn ) const
     return nLight;
 };
 
-ColorListBox* Svx3DWin::GetCLbByButton( const LightButton* pBtn )
+ColorListBox* Svx3DEffects::GetCLbByButton( const LightButton* pBtn )
 {
     ColorListBox* pLb = nullptr;
 
@@ -2471,7 +2550,7 @@ ColorListBox* Svx3DWin::GetCLbByButton( const LightButton* pBtn )
     return pLb;
 };
 
-LightButton* Svx3DWin::GetLbByButton( const weld::Button* pBtn )
+LightButton* Svx3DEffects::GetLbByButton( const weld::Button* pBtn )
 {
     LightButton* pLb = nullptr;
 
@@ -2502,6 +2581,14 @@ Svx3DChildWindow::Svx3DChildWindow( vcl::Window* _pParent,
                                                          SfxChildWinInfo* pInfo ) :
     SfxChildWindow( _pParent, nId )
 {
+    // the online client shows dialogs, not docking windows
+    if (comphelper::COKit::isActive())
+    {
+        SetController(std::make_shared<Svx3DDialog>(pBindings, this, _pParent->GetFrameWeld()));
+        static_cast<Svx3DDialog*>(GetController().get())->Initialize(pInfo);
+        return;
+    }
+
     VclPtr<Svx3DWin> pWin = VclPtr<Svx3DWin>::Create( pBindings, this, _pParent );
     SetWindow(pWin);
 

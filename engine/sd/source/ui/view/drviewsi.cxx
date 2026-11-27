@@ -53,12 +53,8 @@ void DrawViewShell::ExecEffectWin( SfxRequest& rReq )
         {
             sal_uInt16 nId = Svx3DChildWindow::GetChildWindowId();
             SfxChildWindow* pWindow = GetViewFrame()->GetChildWindow( nId );
-            if( pWindow )
-            {
-                Svx3DWin* p3DWin = static_cast<Svx3DWin*>( pWindow->GetWindow() );
-                if( p3DWin )
-                    p3DWin->InitColorLB();
-            }
+            if (Svx3DEffects* p3DWin = Svx3DChildWindow::GetEffects(pWindow))
+                p3DWin->InitColorLB();
         }
         break;
 
@@ -83,7 +79,7 @@ void DrawViewShell::Update3DWindow()
     SfxChildWindow* pWindow = GetViewFrame()->GetChildWindow( nId );
     if( pWindow )
     {
-        Svx3DWin* p3DWin = static_cast<Svx3DWin*>( pWindow->GetWindow() );
+        Svx3DEffects* p3DWin = Svx3DChildWindow::GetEffects(pWindow);
         if( p3DWin && p3DWin->IsUpdateMode() )
         {
             SfxItemSet aTmpItemSet = GetView()->Get3DAttributes();
@@ -101,7 +97,7 @@ void DrawViewShell::AssignFrom3DWindow()
     if( !pWin )
         return;
 
-    Svx3DWin* p3DWin = static_cast<Svx3DWin*>( pWin->GetWindow() );
+    Svx3DEffects* p3DWin = Svx3DChildWindow::GetEffects(pWin);
     if( !(p3DWin && GetView()) )
         return;
 

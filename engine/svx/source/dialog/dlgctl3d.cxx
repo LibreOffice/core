@@ -27,6 +27,7 @@
 #include <svx/sphere3d.hxx>
 #include <svx/cube3d.hxx>
 #include <svx/scene3d.hxx>
+#include <comphelper/kit.hxx>
 #include <vcl/svapp.hxx>
 #include <svx/helperhittest3d.hxx>
 #include <basegfx/polygon/b2dpolygontools.hxx>
@@ -270,7 +271,10 @@ void Svx3DLightControl::Construct2()
 {
     {
         // hide all page stuff, use control background (normally gray)
-        const Color aDialogColor(Application::GetSettings().GetStyleSettings().GetDialogColor());
+        Color aDialogColor(Application::GetSettings().GetStyleSettings().GetDialogColor());
+        // the online dialogs are white, where the yellow frame of the light hardly shows
+        if (comphelper::COKit::isActive() && !aDialogColor.IsDark())
+            aDialogColor = COL_GRAY;
         mp3DView->SetPageVisible(false);
         mp3DView->SetApplicationBackgroundColor(aDialogColor);
         mp3DView->SetApplicationDocumentColor(aDialogColor);

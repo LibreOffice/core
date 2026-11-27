@@ -446,6 +446,8 @@ constexpr auto OtherDialogList
         // svx
         { u"svx/ui/acceptrejectchangesdialog.ui" },
         { u"svx/ui/compressgraphicdialog.ui" },
+        { u"svx/ui/dialog3deffects.ui" },
+        { u"svx/ui/docking3deffects.ui" },
         { u"svx/ui/extrustiondepthdialog.ui" },
         { u"svx/ui/findreplacedialog.ui" },
         { u"svx/ui/fontworkgallerydialog.ui" },
@@ -1100,6 +1102,12 @@ std::vector<OUString> completeCommonDialogList(const o3tl::sorted_vector<OUStrin
                     entry == u"cui/ui/calloutpage.ui" ||
                     entry == u"cui/ui/connectordialog.ui" ||
                     entry == u"cui/ui/connectortabpage.ui")
+                {
+                    continue;
+                }
+                // The 3D effects are offered for the 3D objects of presentations and drawings.
+                if (entry == u"svx/ui/dialog3deffects.ui" ||
+                    entry == u"svx/ui/docking3deffects.ui")
                 {
                     continue;
                 }

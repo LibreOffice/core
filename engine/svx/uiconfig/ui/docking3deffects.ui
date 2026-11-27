@@ -860,6 +860,11 @@
                                 <property name="can-focus">True</property>
                                 <property name="round-digits">1</property>
                                 <property name="draw-value">False</property>
+                                <child internal-child="accessible">
+                                  <object class="AtkObject" id="horiscale-atkobject">
+                                    <property name="AtkObject::accessible-name" translatable="yes" context="docking3deffects|horiscale-atkobject">Horizontal angle</property>
+                                  </object>
+                                </child>
                               </object>
                               <packing>
                                 <property name="left-attach">0</property>
@@ -873,6 +878,11 @@
                                 <property name="orientation">vertical</property>
                                 <property name="round-digits">1</property>
                                 <property name="draw-value">False</property>
+                                <child internal-child="accessible">
+                                  <object class="AtkObject" id="vertscale-atkobject">
+                                    <property name="AtkObject::accessible-name" translatable="yes" context="docking3deffects|vertscale-atkobject">Vertical angle</property>
+                                  </object>
+                                </child>
                               </object>
                               <packing>
                                 <property name="left-attach">1</property>

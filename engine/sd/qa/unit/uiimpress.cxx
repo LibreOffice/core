@@ -79,6 +79,7 @@
 #include <svl/intitem.hxx>
 #include <svl/srchitem.hxx>
 #include <svx/EffectItems.hxx>
+#include <svx/f3dchild.hxx>
 #include <svx/hlnkitem.hxx>
 #include <svx/svxids.hrc>
 #include <svx/documentbullets.hxx>
@@ -9635,6 +9636,26 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSpellCheckPassesByHiddenObjects)
 
     xShape->setPropertyValue(u"Visible"_ustr, uno::Any(true));
     CPPUNIT_ASSERT(lclSpellCheckDocument(rDocument).indexOf("qwertzuiopx") >= 0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testEffects3DDockOnTheDesktop)
+{
+    // on the desktop the 3D effects are a docking window, and the view reaches its controls
+    createSdImpressDoc();
+    auto pImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pImpressDocument);
+    SfxViewFrame* pFrame = pImpressDocument->GetDocShell()->GetViewShell()->GetViewFrame();
+    const sal_uInt16 nId = Svx3DChildWindow::GetChildWindowId();
+
+    dispatchCommand(mxComponent, u".uno:Window3D"_ustr, {});
+    SfxChildWindow* pChildWindow = pFrame->GetChildWindow(nId);
+    CPPUNIT_ASSERT(pChildWindow);
+    CPPUNIT_ASSERT(pChildWindow->GetWindow());
+    CPPUNIT_ASSERT(!pChildWindow->GetController());
+    CPPUNIT_ASSERT(Svx3DChildWindow::GetEffects(pChildWindow));
+
+    dispatchCommand(mxComponent, u".uno:Window3D"_ustr, {});
+    CPPUNIT_ASSERT(!pFrame->GetChildWindow(nId));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
