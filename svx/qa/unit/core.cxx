@@ -115,6 +115,27 @@ CPPUNIT_TEST_FIXTURE(Test, testGraphicObjectResolverMissingRootStream)
         = xGraphicHelper->loadGraphic(u"./C:%5CLO_bug_erroneous_image_link%5Capples.gif"_ustr);
     CPPUNIT_ASSERT(!xGraphic.is());
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testGraphicObjectResolverFolderLink)
+{
+    // An image link that names a folder of the package results in no image instead of an error
+    OUString aURL = createFileURL(u"GraphicObjectResolverTest.zip");
+    uno::Reference<embed::XStorage> xStorage
+        = comphelper::OStorageHelper::GetStorageOfFormatFromURL(ZIP_STORAGE_FORMAT_STRING, aURL,
+                                                                embed::ElementModes::READ);
+    CPPUNIT_ASSERT(xStorage.is());
+
+    rtl::Reference<SvXMLGraphicHelper> xGraphicHelper
+        = SvXMLGraphicHelper::Create(xStorage, SvXMLGraphicHelperMode::Read);
+    CPPUNIT_ASSERT(xGraphicHelper.is());
+
+    // The package has a folder named Pictures and no stream of that name
+    for (const OUString& rLink : { u"Pictures/"_ustr, u"Pictures"_ustr, u"./Pictures/"_ustr })
+    {
+        uno::Reference<graphic::XGraphic> xGraphic = xGraphicHelper->loadGraphic(rLink);
+        CPPUNIT_ASSERT_MESSAGE(rLink.toUtf8().getStr(), !xGraphic.is());
+    }
+}
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
