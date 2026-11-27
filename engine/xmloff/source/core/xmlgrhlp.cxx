@@ -24,6 +24,7 @@
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/io/NotConnectedException.hpp>
+#include <com/sun/star/io/XSeekable.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/embed/XHierarchicalStorageAccess.hpp>
@@ -562,6 +563,46 @@ OUString SvXMLGraphicHelper::ImplGetGraphicMimeType( std::u16string_view rFileNa
     return OUString();
 }
 
+namespace
+{
+// A picture stream of the package has no seek support, and UcbStreamHelper copies such a stream
+// into a temporary file. The memory copy is read once, at the size that the package reports.
+std::unique_ptr<SvStream> readPictureStream(const uno::Reference<io::XStream>& xStream)
+{
+    uno::Reference<io::XInputStream> xInput = xStream->getInputStream();
+    if (!xInput.is() || uno::Reference<io::XSeekable>(xInput, uno::UNO_QUERY).is())
+        return utl::UcbStreamHelper::CreateStream(xStream);
+
+    sal_Int64 nSize = 0;
+    if (uno::Reference<beans::XPropertySet> xProps{ xStream, uno::UNO_QUERY })
+    {
+        try
+        {
+            xProps->getPropertyValue(u"Size"_ustr) >>= nSize;
+        }
+        catch (const uno::Exception&)
+        {
+        }
+    }
+
+    constexpr sal_Int32 nChunkSize = 1024 * 1024;
+    auto pMemory = std::make_unique<SvMemoryStream>(nSize > 0 ? nSize : nChunkSize, nChunkSize);
+    try
+    {
+        uno::Sequence<sal_Int8> aChunk;
+        while (sal_Int32 nRead = xInput->readBytes(aChunk, nChunkSize))
+            pMemory->WriteBytes(aChunk.getConstArray(), nRead);
+    }
+    catch (const uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("xmloff", "failed to read a picture stream");
+        return std::make_unique<SvMemoryStream>();
+    }
+    pMemory->Seek(0);
+    return pMemory;
+}
+}
+
 Graphic SvXMLGraphicHelper::ImplReadGraphic(const OUString& rPictureStorageName,
                                             const OUString& rPictureStreamName, sal_Int32 nPage)
 {
@@ -570,7 +611,7 @@ Graphic SvXMLGraphicHelper::ImplReadGraphic(const OUString& rPictureStorageName,
     if (aStream.xStream.is())
     {
         GraphicFilter& rGraphicFilter = GraphicFilter::GetGraphicFilter();
-        std::unique_ptr<SvStream> pStream(utl::UcbStreamHelper::CreateStream(aStream.xStream));
+        std::unique_ptr<SvStream> pStream = readPictureStream(aStream.xStream);
         Graphic aGraphic = rGraphicFilter.ImportUnloadedGraphic(*pStream, 0, nullptr, nPage);
         if (!aGraphic.IsNone())
             aReturnGraphic = std::move(aGraphic);
