@@ -9,9 +9,35 @@
  */
 
 import * as draft from '../lib/draft.js';
+import { copyFixture, openFixture } from '../lib/file-dialog.js';
 import * as webview from '../lib/webview.js';
 
 describe('Document lifecycle', () => {
+	// Set when the test has the blank document open.
+	let blankHandle: string | undefined;
+
+	after(async () => {
+		// The blank document is a draft, and the live-view limit never drops
+		// the page of a draft. Left open, that page is half of the
+		// accessibility tree that each native search of the later specs
+		// reads. A document that is not a draft opens first: the later specs
+		// post .uno:Open to the current page of the session, and with the
+		// draft closed and no other document that page is gone, so no file
+		// dialog opens. CODA-M and CODA-W run this spec too, and have no
+		// drafts.
+		if (process.env.CODA_PLATFORM !== 'qt' || !blankHandle) return;
+
+		const keptHandle = await openFixture(
+			browser.webEngine,
+			browser.native,
+			copyFixture('simple.odt'),
+		);
+		await browser.webEngine.switchToWindow(blankHandle);
+		await draft.requestClose(browser.webEngine);
+		await draft.waitGone(browser.webEngine, blankHandle);
+		await browser.webEngine.switchToWindow(keptHandle);
+	});
+
 	it('should open a blank document from backstage', async function () {
 		// The window of the Start page has a tab strip page too, and the
 		// session can begin there.
@@ -44,7 +70,10 @@ describe('Document lifecycle', () => {
 		});
 
 		// Wait for a new WebView to replace the backstage, then switch to it.
-		await webview.switchToNewWebView(browser.webEngine, beforeHandles);
+		blankHandle = await webview.switchToNewWebView(
+			browser.webEngine,
+			beforeHandles,
+		);
 
 		// Wait for the document editor to finish loading
 		await browser.webEngine.waitForCondition(
