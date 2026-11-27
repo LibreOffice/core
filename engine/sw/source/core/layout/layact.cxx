@@ -373,6 +373,7 @@ void SwLayAction::PopFormatLayout()
 
 void SwLayAction::Action(OutputDevice* pRenderContext)
 {
+    SwSortedObjsFreezeScope aKeysFrozenScope;
     m_bActionInProgress = true;
 
     //TurboMode? Hands-off during idle-format

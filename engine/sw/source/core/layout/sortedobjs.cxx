@@ -20,7 +20,10 @@
 #include <sortedobjs.hxx>
 
 #include <algorithm>
+#include <cassert>
 #include <anchoredobject.hxx>
+#include <dcontact.hxx>
+#include <formatflysplit.hxx>
 #include <flyfrm.hxx>
 #include <flyfrms.hxx>
 #include <fmtanchr.hxx>
@@ -35,7 +38,45 @@
 
 using namespace ::com::sun::star;
 
+namespace
+{
+// Layout runs with the SolarMutex held, so plain statics are enough.
+sal_uInt64 g_nNextFreezeEpoch = 1;
+sal_uInt64 g_nCurrentFreezeEpoch = 0;
+
+// Splittable flys and groups can change their sort keys during layout: whether a fly may
+// split depends on its place in the layout, and a group's layer on its children.
+bool lclCanChangeKeyDuringLayout(const SwAnchoredObject& rAnchoredObj)
+{
+    const SwFrameFormat* pFormat = rAnchoredObj.GetFrameFormat();
+    if (pFormat && pFormat->GetFlySplit().GetValue())
+        return true;
+    const SdrObject* pDrawObj = rAnchoredObj.GetDrawObj();
+    if (!pDrawObj)
+        return false;
+    if (pDrawObj->IsGroupObject())
+        return true;
+    const auto pVirtualObject = dynamic_cast<const SwDrawVirtObj*>(pDrawObj);
+    return pVirtualObject && pVirtualObject->GetReferencedObj().IsGroupObject();
+}
+}
+
+SwSortedObjsFreezeScope::SwSortedObjsFreezeScope()
+    : mnPreviousEpoch(g_nCurrentFreezeEpoch)
+{
+    g_nCurrentFreezeEpoch = g_nNextFreezeEpoch++;
+}
+
+SwSortedObjsFreezeScope::~SwSortedObjsFreezeScope()
+{
+    // A nested scope may have changed a list without inserting into it. Give the resumed
+    // outer scope a fresh epoch so its next insert rechecks that list.
+    g_nCurrentFreezeEpoch = mnPreviousEpoch ? g_nNextFreezeEpoch++ : 0;
+}
+
 SwSortedObjs::SwSortedObjs()
+    : mnLastFreezeEpoch(0)
+    , mbAlwaysCheckInFreezeEpoch(false)
 {
 }
 
@@ -272,13 +313,44 @@ bool SwSortedObjs::is_sorted() const
     return std::is_sorted(maSortedObjLst.begin(), maSortedObjLst.end(), ObjAnchorOrder());
 }
 
-bool SwSortedObjs::Insert( SwAnchoredObject& _rAnchoredObj )
+void SwSortedObjs::CheckSortedBeforeInsert(const SwAnchoredObject* pNewObject)
 {
-    if (!is_sorted())
+    bool bFullCheck = true;
+    if (g_nCurrentFreezeEpoch != 0)
+    {
+        if (mnLastFreezeEpoch != g_nCurrentFreezeEpoch)
+        {
+            // First insert in this scope: keys may have changed since the previous one.
+            mnLastFreezeEpoch = g_nCurrentFreezeEpoch;
+            mbAlwaysCheckInFreezeEpoch
+                = std::any_of(maSortedObjLst.begin(), maSortedObjLst.end(),
+                              [](const SwAnchoredObject* pObj)
+                              { return lclCanChangeKeyDuringLayout(*pObj); });
+        }
+        else
+            bFullCheck = mbAlwaysCheckInFreezeEpoch;
+
+        if (pNewObject && lclCanChangeKeyDuringLayout(*pNewObject))
+        {
+            mbAlwaysCheckInFreezeEpoch = true;
+            bFullCheck = true;
+        }
+    }
+
+    // Other keys must not change inside a scope; debug builds check that at every insert.
+    assert((bFullCheck || is_sorted())
+           && "SwSortedObjs changed sort order inside a keys-frozen scope");
+    if (bFullCheck && !is_sorted())
     {
         SAL_WARN("sw.core", "SwSortedObjs::Insert: object list is not sorted");
         UpdateAll();
     }
+}
+
+bool SwSortedObjs::Insert(SwAnchoredObject& _rAnchoredObj, bool bSortedAlreadyChecked)
+{
+    if (!bSortedAlreadyChecked)
+        CheckSortedBeforeInsert(&_rAnchoredObj);
 
     // #i51941#
     if ( Contains( _rAnchoredObj ) )

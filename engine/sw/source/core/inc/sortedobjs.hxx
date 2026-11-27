@@ -20,9 +20,25 @@
 #define INCLUDED_SW_SOURCE_CORE_INC_SORTEDOBJS_HXX
 
 #include <vector>
+#include <sal/types.h>
 #include <swdllapi.h>
 
 class SwAnchoredObject;
+
+/// While alive (during a layout action or initial frame creation), sort keys are assumed not to
+/// change, so SwSortedObjs::Insert() checks each list only before its first insert in the scope.
+class SW_DLLPUBLIC SwSortedObjsFreezeScope final
+{
+private:
+    sal_uInt64 mnPreviousEpoch;
+
+public:
+    SwSortedObjsFreezeScope();
+    ~SwSortedObjsFreezeScope();
+
+    SwSortedObjsFreezeScope(const SwSortedObjsFreezeScope&) = delete;
+    SwSortedObjsFreezeScope& operator=(const SwSortedObjsFreezeScope&) = delete;
+};
 
 /** class for collecting anchored objects
 
@@ -52,6 +68,8 @@ class SW_DLLPUBLIC SwSortedObjs
     private:
         std::vector< SwAnchoredObject* > maSortedObjLst;
         std::vector< SwAnchoredObject* > maObjectsNeedingAnchorFrameCheck;
+        sal_uInt64 mnLastFreezeEpoch;
+        bool mbAlwaysCheckInFreezeEpoch;
 
     public:
         typedef std::vector<SwAnchoredObject*>::const_iterator const_iterator;
@@ -74,7 +92,9 @@ class SW_DLLPUBLIC SwSortedObjs
         const std::vector<SwAnchoredObject*>& GetObjectsNeedingAnchorFrameCheck() const
             { return maObjectsNeedingAnchorFrameCheck; }
 
-        bool Insert( SwAnchoredObject& _rAnchoredObj );
+        // Check before frame-side assertions/operations that happen before Insert().
+        void CheckSortedBeforeInsert(const SwAnchoredObject* pNewObject = nullptr);
+        bool Insert(SwAnchoredObject& _rAnchoredObj, bool bSortedAlreadyChecked = false);
 
         void Remove( SwAnchoredObject& _rAnchoredObj );
 

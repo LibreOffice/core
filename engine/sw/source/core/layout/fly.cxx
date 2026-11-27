@@ -2964,16 +2964,24 @@ void SwFrame::RemoveFly( SwFlyFrame *pToRemove )
 
 void SwFrame::AppendDrawObj( SwAnchoredObject& _rNewObj )
 {
-    assert(!m_pDrawObjs || m_pDrawObjs->is_sorted());
-
     if ( dynamic_cast<const SwAnchoredDrawObject*>( &_rNewObj) ==  nullptr )
     {
         OSL_FAIL( "SwFrame::AppendDrawObj(..) - anchored object of unexpected type -> object not appended" );
         return;
     }
 
+    const bool bNeedsInsert = _rNewObj.GetAnchorFrame() != this;
+
+    // Check only when this call will add the object. Outside a layout scope this also repairs
+    // key changes made through the drawing API before the list is used for binary insertion.
+    if (bNeedsInsert && m_pDrawObjs)
+    {
+        m_pDrawObjs->CheckSortedBeforeInsert(&_rNewObj);
+        assert(m_pDrawObjs->is_sorted());
+    }
+
     if ( dynamic_cast<const SwDrawVirtObj*>(_rNewObj.GetDrawObj()) ==  nullptr &&
-         _rNewObj.GetAnchorFrame() && _rNewObj.GetAnchorFrame() != this )
+         _rNewObj.GetAnchorFrame() && bNeedsInsert )
     {
         assert(!m_pDrawObjs || m_pDrawObjs->is_sorted());
         // perform disconnect from layout, if 'master' drawing object is appended
@@ -2983,13 +2991,13 @@ void SwFrame::AppendDrawObj( SwAnchoredObject& _rNewObj )
         assert(!m_pDrawObjs || m_pDrawObjs->is_sorted());
     }
 
-    if ( _rNewObj.GetAnchorFrame() != this )
+    if ( bNeedsInsert )
     {
         if (!m_pDrawObjs)
         {
             m_pDrawObjs.reset(new SwSortedObjs());
         }
-        m_pDrawObjs->Insert(_rNewObj);
+        m_pDrawObjs->Insert(_rNewObj, /*bSortedAlreadyChecked=*/true);
         _rNewObj.ChgAnchorFrame( this );
     }
 

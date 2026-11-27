@@ -71,6 +71,25 @@ using namespace ::cpo;
 
 namespace
 {
+class CountingRect final : public SdrRectObj
+{
+    std::size_t& mrLayerReadCount;
+
+public:
+    CountingRect(SdrModel& rModel, const tools::Rectangle& rRect,
+                 std::size_t& rLayerReadCount)
+        : SdrRectObj(rModel, rRect)
+        , mrLayerReadCount(rLayerReadCount)
+    {
+    }
+
+    SdrLayerID GetLayer() const override
+    {
+        ++mrLayerReadCount;
+        return SdrObject::GetLayer();
+    }
+};
+
 /// Tests for svx/source/svdraw/ code.
 class SvdrawTest : public UnoApiXmlTest
 {
@@ -97,6 +116,43 @@ public:
 protected:
     SdrPage* getFirstDrawPageWithAssert();
 };
+
+CPPUNIT_TEST_FIXTURE(SvdrawTest, testGroupSetLayerScalesWithChildren)
+{
+    constexpr std::size_t nRectsPerGroup = 32;
+    constexpr std::size_t nRectCount = nRectsPerGroup * 2;
+    std::size_t nLayerReadCount = 0;
+    std::unique_ptr<SdrModel> pModel(new SdrModel(nullptr, nullptr, true));
+    rtl::Reference<SdrObjGroup> pOuter(new SdrObjGroup(*pModel));
+    rtl::Reference<SdrObjGroup> pFirstInner(new SdrObjGroup(*pModel));
+    rtl::Reference<SdrObjGroup> pSecondInner(new SdrObjGroup(*pModel));
+
+    for (std::size_t i = 0; i < nRectsPerGroup; ++i)
+    {
+        rtl::Reference<CountingRect> pRect(new CountingRect(
+            *pModel, tools::Rectangle(Point(100 * i, 0), Size(100, 100)), nLayerReadCount));
+        pRect->NbcSetLayer(SdrLayerID(1));
+        pFirstInner->InsertObject(pRect.get());
+    }
+    for (std::size_t i = 0; i < nRectsPerGroup; ++i)
+    {
+        rtl::Reference<CountingRect> pRect(new CountingRect(
+            *pModel, tools::Rectangle(Point(100 * i, 100), Size(100, 100)), nLayerReadCount));
+        pRect->NbcSetLayer(SdrLayerID(1));
+        pSecondInner->InsertObject(pRect.get());
+    }
+    pOuter->InsertObject(pFirstInner.get());
+    pOuter->InsertObject(pSecondInner.get());
+    pOuter->NbcSetLayer(SdrLayerID(1));
+
+    nLayerReadCount = 0;
+    pOuter->NbcSetLayer(SdrLayerID(2));
+
+    CPPUNIT_ASSERT(nLayerReadCount <= 16 * nRectCount);
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(2), static_cast<sal_Int16>(pOuter->GetLayer()));
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(2), static_cast<sal_Int16>(pFirstInner->GetLayer()));
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(2), static_cast<sal_Int16>(pSecondInner->GetLayer()));
+}
 
 void SvdrawTest::setUp()
 {

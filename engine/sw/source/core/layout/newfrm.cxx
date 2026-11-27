@@ -42,6 +42,7 @@
 #include <DocumentLayoutManager.hxx>
 #include <DocumentRedlineManager.hxx>
 #include <ndindex.hxx>
+#include <sortedobjs.hxx>
 
 SwLayVout     *SwRootFrame::s_pVout = nullptr;
 bool           SwRootFrame::s_isInPaint = false;
@@ -439,6 +440,7 @@ SwRootFrame::SwRootFrame( SwFrameFormat *pFormat, SwViewShell * pSh ) :
 
 void SwRootFrame::Init( SwFrameFormat* pFormat )
 {
+    SwSortedObjsFreezeScope aKeysFrozenScope;
     InitCurrShells( this );
 
     IDocumentTimerAccess& rTimerAccess = pFormat->getIDocumentTimerAccess();

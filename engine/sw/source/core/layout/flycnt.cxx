@@ -381,12 +381,19 @@ void SwFlyAtContentFrame::MakeAll(vcl::RenderContext* pRenderContext)
         {
             pFormat->LockModify();
             SwFormatSurround aMain( pFormat->GetSurround() );
-            if ( aMain.GetSurround() == css::text::WrapTextMode_NONE )
+            const bool bWrapChanged = aMain.GetSurround() == css::text::WrapTextMode_NONE;
+            if ( bWrapChanged )
             {
                 aMain.SetSurround( css::text::WrapTextMode_THROUGH );
                 pFormat->SetFormatAttr( aMain );
             }
             pFormat->UnlockModify();
+            if ( bWrapChanged )
+            {
+                // The wrap mode is a sort key of the object lists, and the
+                // locked change notifies nobody.
+                ReorderInSortedLists();
+            }
         }
     }
 
@@ -507,6 +514,9 @@ void SwFlyAtContentFrame::MakeAll(vcl::RenderContext* pRenderContext)
                         aSurround.SetSurround( css::text::WrapTextMode_THROUGH );
                         pFormat->SetFormatAttr( aSurround );
                         pFormat->UnlockModify();
+                        // The wrap mode is a sort key of the object lists, and the
+                        // locked change notifies nobody.
+                        ReorderInSortedLists();
                         bOsz = false;
                         OSL_FAIL( "<SwFlyAtContentFrame::MakeAll()> - special loop prevention for dedicated document of b6403541 applied" );
                     }
