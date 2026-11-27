@@ -6247,6 +6247,44 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickSelectsInManageChan
     CPPUNIT_ASSERT(!pWrtShell->GetView().GetViewFrame().GetChildWindow(FN_REDLINE_ACCEPT));
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickAfterPreviousChange)
+{
+    // Given a document with two tracked insertions in separate paragraphs, and the second change
+    // selected by Previous Change:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"First"_ustr);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Plain"_ustr);
+    pWrtShell->SplitNode();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"Second"_ustr);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    // The change bar is in the left margin, a quarter of a centimetre from the paragraph.
+    constexpr tools::Long CHANGE_BAR_DISTANCE = 567 / 4;
+    pWrtShell->StartOfSection();
+    const SwRect aFirstArea = pWrtShell->GetCurrFrame()->getFrameArea();
+    const Point aChangeBar(aFirstArea.Left() - CHANGE_BAR_DISTANCE, aFirstArea.Center().Y());
+    pWrtShell->EndOfSection();
+    dispatchCommand(mxComponent, u".uno:PreviousTrackedChange"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(u"Second"_ustr, pWrtShell->GetSelText());
+
+    // When clicking the change bar of the first change:
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aChangeBar.getX(),
+                                   aChangeBar.getY(), 1, MOUSE_LEFT, 0);
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, aChangeBar.getX(),
+                                   aChangeBar.getY(), 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the first change is selected.
+    // Without the fix in place, this test would have failed, because the click only removed the
+    // selection of the second change.
+    CPPUNIT_ASSERT_EQUAL(u"First"_ustr, pWrtShell->GetSelText());
+}
+
 namespace
 {
 /// The width and the height of a test tile in pixels.

@@ -3197,15 +3197,17 @@ void SwEditWin::MouseButtonDown(const MouseEvent& _rMEvt)
     m_aRszMvHdlPt.setX( 0 );
     m_aRszMvHdlPt.setY( 0 );
 
-    const bool bTmp = !rSh.IsDrawCreate() && !m_pApplyTempl && !rSh.IsInSelect()
-                      && aMEvt.GetClicks() == 1 && MOUSE_LEFT == aMEvt.GetButtons();
-    const SwTab nMouseTabCol = bTmp ? rSh.WhichMouseTabCol(aDocPos) : SwTab::COL_NONE;
+    const bool bSingleLeftClick = !rSh.IsDrawCreate() && !m_pApplyTempl && aMEvt.GetClicks() == 1
+                                  && MOUSE_LEFT == aMEvt.GetButtons();
+    const bool bTmp = bSingleLeftClick && !rSh.IsInSelect();
+    const SwTab nMouseTabCol = bSingleLeftClick ? rSh.WhichMouseTabCol(aDocPos) : SwTab::COL_NONE;
 
-    // A click on a change bar selects its tracked change and shows it in Manage Changes. The
-    // change bar of a table row is next to the edge of the table, where selecting and resizing
+    // A click on a change bar selects its tracked change and shows it in Manage Changes. It
+    // replaces a selected change, and it leaves a selection being extended or added to as it is.
+    // The change bar of a table row is next to the edge of the table, where selecting and resizing
     // the table come first.
-    if (bTmp && SwTab::COL_NONE == nMouseTabCol && !aMEvt.GetModifier()
-        && !rSh.IsSelFrameMode())
+    if (bSingleLeftClick && SwTab::COL_NONE == nMouseTabCol && !aMEvt.GetModifier()
+        && !rSh.IsSelFrameMode() && !rSh.IsExtMode() && !rSh.IsAddMode() && !rSh.IsBlockMode())
     {
         SwRedlineTable::size_type nRedline;
         if (rSh.GetRedlineAtChangeBar(aDocPos, nRedline))
