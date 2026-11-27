@@ -48,6 +48,8 @@
 #include <svx/sdgcpitm.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/gfxlink.hxx>
+#include <vcl/graphicfilter.hxx>
+#include <test/pngtesttools.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <sfx2/viewsh.hxx>
@@ -244,6 +246,46 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testTdf92375PreferredSize)
 CPPUNIT_TEST_FIXTURE(SvdrawTest, testTdf92375FlatPreferredSize)
 {
     checkCropResolution(TestFilter::FODP, true, true);
+}
+
+CPPUNIT_TEST_FIXTURE(SvdrawTest, testPngWithManifestKeepsBytesOnSave)
+{
+    // An image that carries a content credentials manifest is saved byte for byte unchanged.
+    for (TestFilter eFilter : { TestFilter::ODP, TestFilter::FODP })
+    {
+        loadFromFile(u"tdf92375-crop.odp");
+        SdrPage* pPage = getFirstDrawPageWithAssert();
+        auto* pImage = dynamic_cast<SdrGrafObj*>(pPage->GetObj(0));
+        CPPUNIT_ASSERT(pImage);
+        const GfxLink aOriginalLink = pImage->GetGraphic().GetGfxLink();
+        SvMemoryStream aOriginal(const_cast<sal_uInt8*>(aOriginalLink.GetData()),
+                                 aOriginalLink.GetDataSize(), StreamMode::READ);
+        std::vector<sal_uInt8> aWithManifest
+            = PngTestTools::insertChunkAfterHeader(aOriginal, "caBX", "synthetic manifest");
+        SvMemoryStream aWithManifestStream(aWithManifest.data(), aWithManifest.size(),
+                                           StreamMode::READ);
+        Graphic aGraphic;
+        CPPUNIT_ASSERT_EQUAL(ERRCODE_NONE, GraphicFilter::GetGraphicFilter().ImportGraphic(
+                                               aGraphic, u"", aWithManifestStream));
+        CPPUNIT_ASSERT_EQUAL(GfxLinkType::NativePng, aGraphic.GetGfxLink().GetType());
+        // The image has no pHYs chunk, which is the case where saving adds a physical size.
+        CPPUNIT_ASSERT_EQUAL(MapUnit::MapPixel, aGraphic.GetPrefMapMode().GetMapUnit());
+        pImage->SetGraphic(aGraphic);
+
+        save(eFilter);
+        mxComponent->dispose();
+        mxComponent.clear();
+        loadFromURL(maTempFile.GetURL());
+        pPage = getFirstDrawPageWithAssert();
+        pImage = dynamic_cast<SdrGrafObj*>(pPage->GetObj(0));
+        CPPUNIT_ASSERT(pImage);
+        const GfxLink aSavedLink = pImage->GetGraphic().GetGfxLink();
+        CPPUNIT_ASSERT_EQUAL(sal_uInt32(aWithManifest.size()), aSavedLink.GetDataSize());
+        CPPUNIT_ASSERT_EQUAL(
+            0, std::memcmp(aWithManifest.data(), aSavedLink.GetData(), aWithManifest.size()));
+        mxComponent->dispose();
+        mxComponent.clear();
+    }
 }
 
 CPPUNIT_TEST_FIXTURE(SvdrawTest, testSemiTransparentText)

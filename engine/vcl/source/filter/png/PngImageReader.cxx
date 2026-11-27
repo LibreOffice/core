@@ -784,6 +784,23 @@ bool ImportPNG(SvStream& rInputStream, ImportOutput& rImportOutput,
     return false;
 }
 
+bool PngImageReader::hasC2paManifest(SvStream& rStream)
+{
+    const sal_uInt64 nStart = rStream.Tell();
+    const SvStreamEndian eEndian = rStream.GetEndian();
+    comphelper::ScopeGuard aRestore([&rStream, nStart, eEndian] {
+        rStream.Seek(nStart);
+        rStream.SetEndian(eEndian);
+    });
+    bool bManifest = false;
+    const bool bComplete = walkPngChunks(rStream, [&bManifest](sal_uInt32 nType, sal_uInt32) {
+        if (nType == PNG_CABX_SIGNATURE)
+            bManifest = true;
+        return true;
+    });
+    return bComplete && bManifest;
+}
+
 bool PngImageReader::isAPng(SvStream& rStream)
 {
     auto nStmPos = rStream.Tell();

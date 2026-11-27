@@ -41,6 +41,7 @@
 #include <unotools/tempfile.hxx>
 #include <unotools/saveopt.hxx>
 #include <vcl/filter/SvmWriter.hxx>
+#include <vcl/filter/PngImageReader.hxx>
 #include <vcl/filter/PngImageWriter.hxx>
 #include <vcl/animate/Animation.hxx>
 #include <vcl/svapp.hxx>
@@ -96,16 +97,21 @@ void writeNativeGraphic(const Graphic& rGraphic, const GfxLink& rLink, SvStream&
     if (rLink.GetType() == GfxLinkType::NativePng
         && rGraphic.GetPrefMapMode().GetMapUnit() == MapUnit::MapPixel)
     {
+        SvMemoryStream aNative(const_cast<sal_uInt8*>(rLink.GetData()), rLink.GetDataSize(),
+                               StreamMode::READ);
         const Size aPixels = rGraphic.GetSizePixel();
         const Size aPhysical = Application::GetDefaultDevice()->PixelToLogic(
             rGraphic.GetPrefSize(), MapMode(MapUnit::Map100thMM));
-        if (aPhysical.Width() > 0 && aPhysical.Height() > 0)
+        // A PNG with a C2PA (Coalition for Content Provenance and Authenticity) manifest keeps its
+        // original bytes. The manifest is bound to the rest of the file, by a hash over its bytes
+        // or by a list of its chunks, so an added chunk makes it fail to validate. Such a PNG gets
+        // no physical size.
+        if (aPhysical.Width() > 0 && aPhysical.Height() > 0
+            && !vcl::PngImageReader::hasC2paManifest(aNative))
         {
             // Match PngImageWriter's conversion of a physical preferred size.
             const sal_uInt32 nPPMX = o3tl::convert(aPixels.Width(), 100000, aPhysical.Width());
             const sal_uInt32 nPPMY = o3tl::convert(aPixels.Height(), 100000, aPhysical.Height());
-            SvMemoryStream aNative(const_cast<sal_uInt8*>(rLink.GetData()),
-                                   rLink.GetDataSize(), StreamMode::READ);
             SvMemoryStream aWithResolution;
             if (vcl::PngImageWriter::writeWithResolution(aNative, aWithResolution, nPPMX, nPPMY))
             {

@@ -26,6 +26,7 @@ constexpr sal_uInt32 PNG_TRNS_SIGNATURE = 0x74524E53;
 constexpr sal_uInt32 PNG_ACTL_SIGNATURE = 0x6163544C;
 constexpr sal_uInt32 PNG_FCTL_SIGNATURE = 0x6663544C;
 constexpr sal_uInt32 PNG_FDAT_SIGNATURE = 0x66644154;
+constexpr sal_uInt32 PNG_CABX_SIGNATURE = 0x63614258;
 constexpr sal_uInt32 PNG_IEND_SIGNATURE = 0x49454E44;
 constexpr sal_uInt32 PNG_IEND_CRC = 0xAE426082;
 constexpr int PNG_SIGNATURE_SIZE = 8;
@@ -65,6 +66,12 @@ public:
     static BinaryDataContainer getMicrosoftGifChunk(SvStream& rStream);
 
     static bool isAPng(SvStream& rStream);
+
+    // Returns true if the PNG carries a C2PA (Coalition for Content Provenance and
+    // Authenticity) manifest, which is a chunk of type caBX. Returns false for a stream
+    // that is not a complete PNG with valid chunk framing. Leaves the position and the
+    // byte order of the stream as they were.
+    static bool hasC2paManifest(SvStream& rStream);
 };
 
 } // namespace vcl

@@ -24,6 +24,7 @@
 #include <tools/mapunit.hxx>
 
 #include <test/bootstrapfixture.hxx>
+#include <test/pngtesttools.hxx>
 #include <tools/stream.hxx>
 #include <vcl/filter/PngImageReader.hxx>
 #include <vcl/filter/PngImageWriter.hxx>
@@ -179,6 +180,7 @@ public:
     void testTdf153180MonochromeFilterPngExport();
     void testDump();
     void testNativeResolution();
+    void testC2paManifest();
 
     CPPUNIT_TEST_SUITE(PngFilterTest);
     CPPUNIT_TEST(testPng);
@@ -192,6 +194,7 @@ public:
     CPPUNIT_TEST(testPngWrite8BitRGBPalette);
     CPPUNIT_TEST(testDump);
     CPPUNIT_TEST(testNativeResolution);
+    CPPUNIT_TEST(testC2paManifest);
     CPPUNIT_TEST(testTdf153180MonochromeFilterPngExport);
     CPPUNIT_TEST_SUITE_END();
 };
@@ -281,6 +284,41 @@ void PngFilterTest::testNativeResolution()
                                   StreamMode::READ);
         SvMemoryStream aOutput;
         CPPUNIT_ASSERT(!vcl::PngImageWriter::writeWithResolution(aTruncated, aOutput, 3780, 3780));
+    }
+}
+
+void PngFilterTest::testC2paManifest()
+{
+    // A caBX chunk marks a PNG as carrying a manifest, whatever the chunk data holds.
+    SvFileStream aFile(getFullUrl(u"rect-1bit-pal.png"), StreamMode::READ);
+    std::vector<sal_uInt8> aWithManifest
+        = PngTestTools::insertChunkAfterHeader(aFile, "caBX", "synthetic manifest");
+    SvMemoryStream aManifestStream(aWithManifest.data(), aWithManifest.size(), StreamMode::READ);
+    aManifestStream.SetEndian(SvStreamEndian::LITTLE);
+    CPPUNIT_ASSERT(vcl::PngImageReader::hasC2paManifest(aManifestStream));
+    CPPUNIT_ASSERT_EQUAL(sal_uInt64(0), aManifestStream.Tell());
+    CPPUNIT_ASSERT_EQUAL(SvStreamEndian::LITTLE, aManifestStream.GetEndian());
+
+    // Another private chunk does not count as a manifest.
+    std::vector<sal_uInt8> aWithPrivate
+        = PngTestTools::insertChunkAfterHeader(aFile, "teSt", "synthetic data");
+    SvMemoryStream aPrivateStream(aWithPrivate.data(), aWithPrivate.size(), StreamMode::READ);
+    CPPUNIT_ASSERT(!vcl::PngImageReader::hasC2paManifest(aPrivateStream));
+
+    for (const auto aName : { u"rect-1bit-pal.png", u"basn6a08.png", u"ms-gif.png",
+                              u"apng_simple.apng", u"cdfn2c08.png" })
+    {
+        SvFileStream aPlain(getFullUrl(aName), StreamMode::READ);
+        CPPUNIT_ASSERT(!vcl::PngImageReader::hasC2paManifest(aPlain));
+    }
+
+    // The lengths end the file before the signature, right after it, inside the IHDR chunk, inside
+    // the caBX chunk and inside the IEND chunk.
+    for (sal_uInt64 nLength : { sal_uInt64(0), sal_uInt64(8), sal_uInt64(32), sal_uInt64(45),
+                                sal_uInt64(aWithManifest.size() - 1) })
+    {
+        SvMemoryStream aTruncated(aWithManifest.data(), nLength, StreamMode::READ);
+        CPPUNIT_ASSERT(!vcl::PngImageReader::hasC2paManifest(aTruncated));
     }
 }
 

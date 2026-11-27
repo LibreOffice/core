@@ -52,6 +52,7 @@ $(eval $(call gb_Library_add_exception_objects,test,\
     test/source/JsonTestTools \
     test/source/htmltesttools \
     test/source/pdftesttools \
+    test/source/pngtesttools \
     test/source/screenshot_test \
     test/source/unoapi_property_testers \
     test/source/kitcallback \
