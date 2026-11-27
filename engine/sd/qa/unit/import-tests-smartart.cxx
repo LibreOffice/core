@@ -4312,6 +4312,30 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSnakeCellIsOnStepsOfItsWidth)
     CPPUNIT_ASSERT_EQUAL(29.0, xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSnakeTriangleTakesTheLayoutTurnOnce)
+{
+    // The same Circular Bending Process: its triangles have rot 90 in the layout, which comes on
+    // top of the way the flow goes, down, right and up, once, and their boxes lie across.
+    createSdImpressDoc("pptx/smartart-snake-cell-steps.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    std::vector<uno::Reference<drawing::XShape>> aTriangles;
+    collectShapesWithGeometry(xDiagram, u"ooxml-triangle"_ustr, aTriangles);
+    std::vector<sal_Int32> aTurns;
+    for (const uno::Reference<drawing::XShape>& xTriangle : aTriangles)
+    {
+        aTurns.push_back(xTriangle->getPropertyValue(u"RotateAngle"_ustr).get<sal_Int32>());
+        // the unturned box lies across the flow
+        const awt::Size aSize(xTriangle->getSize());
+        CPPUNIT_ASSERT_GREATER(aSize.Height, aSize.Width);
+    }
+    std::sort(aTurns.begin(), aTurns.end());
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aTurns.size());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), aTurns[0]);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(18000), aTurns[1]);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(27000), aTurns[2]);
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArialWordsAreMeasuredAtTheirOwnWidth)
 {
     // A Trapezoid List in Arial shows its texts at 34 pt in the reference program. Its words are
@@ -4580,6 +4604,23 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testChildOfNoSizeKeepsTheFontOfItsGro
     {
         CPPUNIT_ASSERT_EQUAL(7.0, firstRunSize(findChildShapeByText(xDiagram, rText)));
     }
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testRingMiddleShrinksInSteps)
+{
+    // A Converging Radial whose middle may shrink to 0.27 of the ring: the middle goes down in 32
+    // steps to the first that stands in the frame, the 31st here, and the ring fills the rest.
+    createSdImpressDoc("pptx/smartart-ring-middle-steps.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<drawing::XShape> xMiddle(findChildShapeByText(xDiagram, u"One"_ustr));
+    CPPUNIT_ASSERT(xMiddle.is());
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0 - 31 * 0.73 / 32.0,
+                                 static_cast<double>(xMiddle->getSize().Width)
+                                     / xDiagram->getSize().Width,
+                                 0.001);
+
+    CPPUNIT_ASSERT_EQUAL(42.0, firstRunSize(findChildShapeByText(xDiagram, u"Eleven"_ustr)));
 }
 
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextsWithoutFontAreFittedOneByOne)

@@ -9231,8 +9231,10 @@ bool SnakeAlg::layoutBendingProcess(const AlgAtom& rAlg, const ShapePtr& rShape,
                               fBetweenLines, std::abs(rTo.fY - rFrom.fY) };
         }
         aPlace(rTransition, aCell);
-        if (rTransition->getCustomShapeProperties()->getShapePresetType() == XML_triangle)
-            fAngle += 90.0;
+        // the turn the layout gives the shape comes on top of the way the flow goes, and only
+        // here: Circular_Bending_Process's triangles of rot 90 point along the flow
+        fAngle += rTransition->getDiagramRotation() / static_cast<double>(PER_DEGREE);
+        rTransition->setDiagramRotation(0);
         rTransition->setRotation(static_cast<sal_Int32>(std::fmod(fAngle, 360.0) * PER_DEGREE));
     }
 
@@ -11276,18 +11278,25 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                                                      * rShape->getSize().Width);
                 }
             }
-            for (int nPass = 0; nPass < 4; ++nPass)
-                for (const Constraint& rConstraint : rConstraints)
-                {
-                    if (rConstraint.mnType != XML_w || rConstraint.mnRefType != XML_w
-                        || rConstraint.msForName.isEmpty() || rConstraint.msRefForName.isEmpty()
-                        || rConstraint.msForName == rConstraint.msRefForName
-                        || rConstraint.mfFactor <= 0.0)
-                        continue;
-                    const auto aBase = aWidthOf.find(rConstraint.msRefForName);
-                    aWidthOf[rConstraint.msForName]
-                        = (aBase == aWidthOf.end() ? 1.0 : aBase->second) * rConstraint.mfFactor;
-                }
+            // the widths stated as parts of another child's, followed through a chain; a name
+            // in rKeep keeps the width it has
+            const auto aFollowWidths = [&rConstraints, &aWidthOf](const std::set<OUString>& rKeep) {
+                for (int nPass = 0; nPass < 4; ++nPass)
+                    for (const Constraint& rConstraint : rConstraints)
+                    {
+                        if (rConstraint.mnType != XML_w || rConstraint.mnRefType != XML_w
+                            || rConstraint.msForName.isEmpty()
+                            || rConstraint.msRefForName.isEmpty()
+                            || rConstraint.msForName == rConstraint.msRefForName
+                            || rConstraint.mfFactor <= 0.0 || rKeep.count(rConstraint.msForName))
+                            continue;
+                        const auto aBase = aWidthOf.find(rConstraint.msRefForName);
+                        aWidthOf[rConstraint.msForName]
+                            = (aBase == aWidthOf.end() ? 1.0 : aBase->second)
+                              * rConstraint.mfFactor;
+                    }
+            };
+            aFollowWidths({});
 
             const auto aSizeOfChild = [&aHeightOfWidth, &aWidthOf](const OUString& rName,
                                                                    sal_Int32 nWidth,
@@ -11666,7 +11675,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                         aAcross = std::make_pair(fLeft, std::max(1.0, fRight));
                         return aAcross;
                     };
-                    const auto aRingFor = [&](double fScale) {
+                    const auto aRingFor = [&](double fScale, double fLeastRing = 0.0) {
                         const sal_Int32 nWidth(nPlainWidth * fScale);
                         const sal_Int32 nHeight(nPlainHeight * fScale);
                         const awt::Size aMiddle(
@@ -11735,6 +11744,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                                         / (2.0 * sin(fHalfStep)));
                             }
                         }
+                        aOut.fRing = std::max(aOut.fRing, fLeastRing);
                         nPlace = 0;
                         for (size_t nChild = 1; nChild < aCycleChildren.size(); ++nChild)
                         {
@@ -11788,40 +11798,96 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
 
                     // A rule may let a child's width go down to a part of what it refers to,
                     // "rule w for ch forName node fact 1" of Diverging_Radial, whose nodes are
-                    // stated 1.25 of the middle: where the ring does not stand in the room at
-                    // the stated sizes the width goes that far down before the whole is scaled,
-                    // and the drawing has the nodes as large as the middle.
+                    // stated 1.25 of the middle, or "rule w for ch forName centerShape fact 0.27"
+                    // of Converging_Radial, whose middle is stated as wide as the ring. Where
+                    // the ring does not stand in the room at the stated sizes the width goes
+                    // down in 32 even steps to that part, and the first step at which the ring
+                    // stands in the room is taken; the ring then grows until it fills the room
+                    // one way. Where no step does, the width stays at that part and the whole
+                    // is scaled.
+                    bool bStepFits(false);
                     {
-                        const double fWide(std::max(1.0, aRing.fRight - aRing.fLeft));
-                        const double fHigh(std::max(1.0, aRing.fBottom - aRing.fTop));
-                        const bool bOverflows(std::min(rShape->getSize().Width / fWide,
-                                                       rShape->getSize().Height / fHigh)
-                                              < 0.999);
-                        bool bChanged(false);
+                        const auto aOverflows = [&](const RingAndCover& rRing) {
+                            const double fWide(std::max(1.0, rRing.fRight - rRing.fLeft));
+                            const double fHigh(std::max(1.0, rRing.fBottom - rRing.fTop));
+                            return std::min(rShape->getSize().Width / fWide,
+                                            rShape->getSize().Height / fHigh)
+                                   < 0.999;
+                        };
+                        // each rule's name with its stated part and the part it may go down to,
+                        // both of the width it refers to (1 for the ring's own)
+                        struct Stepped
+                        {
+                            OUString aName, aOf;
+                            double fStated, fLeast;
+                        };
+                        std::vector<Stepped> aStepped;
                         for (const Rule& rRule : rRules)
                         {
-                            if (!bOverflows || rRule.mnType != XML_w || rRule.msForName.isEmpty()
-                                || !std::isfinite(rRule.mfFactor) || rRule.mfFactor <= 0.0)
+                            if (!aOverflows(aRing) || rRule.mnType != XML_w
+                                || rRule.msForName.isEmpty() || !std::isfinite(rRule.mfFactor)
+                                || rRule.mfFactor <= 0.0)
                                 continue;
                             for (const Constraint& rConstraint : rConstraints)
                             {
                                 if (rConstraint.mnType != XML_w || rConstraint.mnRefType != XML_w
                                     || rConstraint.msForName != rRule.msForName
-                                    || rConstraint.msRefForName.isEmpty()
                                     || rConstraint.mfFactor <= rRule.mfFactor)
                                     continue;
-                                const auto aBase = aWidthOf.find(rConstraint.msRefForName);
-                                aWidthOf[rRule.msForName]
-                                    = (aBase == aWidthOf.end() ? 1.0 : aBase->second)
-                                      * rRule.mfFactor;
-                                bChanged = true;
+                                aStepped.push_back({ rRule.msForName, rConstraint.msRefForName,
+                                                     rConstraint.mfFactor, rRule.mfFactor });
                                 break;
                             }
                         }
-                        if (bChanged)
-                            aRing = aRingFor(fScale);
+                        std::set<OUString> aKeep;
+                        for (const Stepped& rOne : aStepped)
+                            aKeep.insert(rOne.aName);
+                        const auto aSetPart = [&](const Stepped& rOne, double fPart) {
+                            // the ring's own width is four plain widths
+                            double fOf(4.0);
+                            if (!rOne.aOf.isEmpty())
+                            {
+                                const auto aBase = aWidthOf.find(rOne.aOf);
+                                fOf = aBase == aWidthOf.end() ? 1.0 : aBase->second;
+                            }
+                            aWidthOf[rOne.aName] = fOf * fPart;
+                            aFollowWidths(aKeep);
+                        };
+                        for (const Stepped& rOne : aStepped)
+                        {
+                            for (int nStep = 1; nStep <= 32 && !bStepFits; ++nStep)
+                            {
+                                aSetPart(rOne, rOne.fStated
+                                                   - nStep * (rOne.fStated - rOne.fLeast) / 32.0);
+                                aRing = aRingFor(fScale);
+                                bStepFits = !aOverflows(aRing);
+                            }
+                            if (bStepFits)
+                                break;
+                        }
+                        // the ring grows from its least until the whole fills the room one way;
+                        // the upper end doubles until the whole stands out of the room
+                        if (bStepFits && aRing.fRing > 0.0)
+                        {
+                            double fLow(aRing.fRing), fHigh(aRing.fRing * 2.0);
+                            for (int nRound = 0;
+                                 nRound < 16 && !aOverflows(aRingFor(fScale, fHigh)); ++nRound)
+                            {
+                                fLow = fHigh;
+                                fHigh *= 2.0;
+                            }
+                            for (int nRound = 0; nRound < 40; ++nRound)
+                            {
+                                const double fMiddle((fLow + fHigh) / 2.0);
+                                if (aOverflows(aRingFor(fScale, fMiddle)))
+                                    fHigh = fMiddle;
+                                else
+                                    fLow = fMiddle;
+                            }
+                            aRing = aRingFor(fScale, fLow);
+                        }
                     }
-                    for (int nRound = 0; nRound < 8; ++nRound)
+                    for (int nRound = 0; nRound < 8 && !bStepFits; ++nRound)
                     {
                         const double fWide(std::max(1.0, aRing.fRight - aRing.fLeft));
                         const double fHigh(std::max(1.0, aRing.fBottom - aRing.fTop));
