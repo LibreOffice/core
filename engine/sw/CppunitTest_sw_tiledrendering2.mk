@@ -58,6 +58,10 @@ $(eval $(call gb_CppunitTest_use_api,sw_tiledrendering2,\
     oovbaapi \
 ))
 
+$(eval $(call gb_CppunitTest_use_custom_headers,sw_tiledrendering2,\
+    officecfg/registry \
+))
+
 $(eval $(call gb_CppunitTest_use_ure,sw_tiledrendering2))
 $(eval $(call gb_CppunitTest_use_vcl,sw_tiledrendering2))
 

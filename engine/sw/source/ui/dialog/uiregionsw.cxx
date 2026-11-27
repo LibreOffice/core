@@ -780,6 +780,14 @@ IMPL_LINK_NOARG(SwEditRegionDlg, OkHdl, weld::Button&, void)
             size_t nNewPos = rDocFormats.GetPos(pFormat);
             if ( SIZE_MAX != nNewPos )
             {
+                // A section keeps its link as it is under COKit, which hides the link widgets:
+                if (comphelper::COKit::isActive()) {
+                    SwSection const & section = *pFormat->GetSection();
+                    pRepr->GetSectionData().SetType(section.GetType());
+                    pRepr->GetSectionData().SetLinkFileName(section.GetLinkFileName());
+                    pRepr->GetSectionData().SetLinkFilePassword(section.GetLinkFilePassword());
+                }
+
                 SwAttrSet aSet(pFormat->GetAttrSet().CloneAsValue( false ));
                 if( pFormat->GetCol() != pRepr->GetCol() )
                     aSet.Put( pRepr->GetCol() );
@@ -1556,7 +1564,8 @@ bool SwInsertSectionTabPage::FillItemSet( SfxItemSet* )
     const OUString sFileName = m_xFileNameED->get_text();
     const OUString sSubRegion = m_xSubRegionED->get_active_text();
     bool bDDe = m_xDDECB->get_active();
-    if (m_xFileCB->get_active() && (!sFileName.isEmpty() || !sSubRegion.isEmpty() || bDDe))
+    if (!comphelper::COKit::isActive() && m_xFileCB->get_active()
+        && (!sFileName.isEmpty() || !sSubRegion.isEmpty() || bDDe))
     {
         OUString aLinkFile;
         if( bDDe )

@@ -35,6 +35,7 @@
 #include <vcl/vclenum.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/propertysequence.hxx>
+#include <comphelper/configuration.hxx>
 #include <comphelper/dispatchcommand.hxx>
 #include <sfx2/kit/ParsedCommand.hxx>
 #include <sfx2/kit/helper.hxx>
@@ -125,6 +126,7 @@
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
+#include <officecfg/Office/Common.hxx>
 #include <com/sun/star/text/XTextEmbeddedObjectsSupplier.hpp>
 #include <com/sun/star/document/XEmbeddedObjectSupplier.hpp>
 #include <sfx2/ipclient.hxx>
@@ -6877,6 +6879,107 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testHyperlinkDocumentTabTargetsCurren
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL(u"#Mark"_ustr,
                          getProperty<OUString>(getRun(getParagraph(1), 1), u"HyperLinkURL"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testInsertSectionDialogMakesNoLink) {
+    // Given a document and the Insert Section dialog, whose link widgets COKit hides (with Asian
+    // and complex text layout off, so that the numbering types that the dialog lists need no font
+    // that the test lacks):
+    createDoc();
+    SwTestViewCallback view;
+    std::shared_ptr<comphelper::ConfigurationChanges> changes(
+        comphelper::ConfigurationChanges::create());
+    officecfg::Office::Common::I18N::CJK::CJKFont::set(false, changes);
+    officecfg::Office::Common::I18N::CTL::CTLFont::set(false, changes);
+    changes->commit();
+    comphelper::ScopeGuard scriptsGuard([] {
+        std::shared_ptr<comphelper::ConfigurationChanges> restore(
+            comphelper::ConfigurationChanges::create());
+        officecfg::Office::Common::I18N::CJK::CJKFont::set(true, restore);
+        officecfg::Office::Common::I18N::CTL::CTLFont::set(true, restore);
+        restore->commit();
+    });
+    dispatchCommand(mxComponent, u".uno:InsertSection"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    OUString dialogId;
+    for (vcl::Window * window = Application::GetFirstTopLevelWindow(); window;
+         window = Application::GetNextTopLevelWindow(window))
+    {
+        vcl::Window * dialog = window->GetWindow(GetWindowType::Client);
+        if (dialog && dialog->IsDialog()) {
+            dialogId = OUString::number(static_cast<sal_uInt64>(dialog->GetKitWindowId()));
+        }
+    }
+    CPPUNIT_ASSERT(!dialogId.isEmpty());
+
+    // When the hidden link checkbox is ticked, a file is named, and the dialog is confirmed:
+    StringMap tick{ { u"type"_ustr, u"checkbox"_ustr },
+                    { u"cmd"_ustr, u"change"_ustr },
+                    { u"data"_ustr, u"true"_ustr } };
+    jsdialog::ExecuteAction(dialogId, u"link"_ustr, tick);
+    StringMap file{ { u"type"_ustr, u"edit"_ustr },
+                    { u"cmd"_ustr, u"change"_ustr },
+                    { u"data"_ustr, createFileURL(u"master-chapter.odt") } };
+    jsdialog::ExecuteAction(dialogId, u"filename"_ustr, file);
+    StringMap click{ { u"type"_ustr, u"responsebutton"_ustr },
+                     { u"cmd"_ustr, u"click"_ustr },
+                     { u"data"_ustr, OUString::number(RET_OK) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(dialogId, u"ok"_ustr, click));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the inserted section links to no file:
+    uno::Reference<text::XTextSectionsSupplier> supplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexAccess> sections(
+        supplier->getTextSections(), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), sections->getCount());
+    uno::Reference<beans::XPropertySet> section(sections->getByIndex(0), uno::UNO_QUERY_THROW);
+    text::SectionFileLink link;
+    section->getPropertyValue(u"FileLink"_ustr) >>= link;
+    CPPUNIT_ASSERT_EQUAL(OUString(), link.FileURL);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testEditSectionsDialogKeepsNoLink) {
+    // Given a document with a section, and the Edit Sections dialog, whose link widgets COKit
+    // hides:
+    createDoc();
+    SwTestViewCallback view;
+    SwSectionData data(SectionType::Content, UIName(u"Section"_ustr));
+    getSwDocShell()->GetWrtShell()->InsertSection(data);
+    dispatchCommand(mxComponent, u".uno:EditRegion"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    OUString dialogId;
+    for (vcl::Window * window = Application::GetFirstTopLevelWindow(); window;
+         window = Application::GetNextTopLevelWindow(window))
+    {
+        vcl::Window * dialog = window->GetWindow(GetWindowType::Client);
+        if (dialog && dialog->IsDialog()) {
+            dialogId = OUString::number(static_cast<sal_uInt64>(dialog->GetKitWindowId()));
+        }
+    }
+    CPPUNIT_ASSERT(!dialogId.isEmpty());
+
+    // When the hidden link checkbox is ticked, a file is named, and the dialog is confirmed:
+    StringMap tick{ { u"type"_ustr, u"checkbox"_ustr },
+                    { u"cmd"_ustr, u"change"_ustr },
+                    { u"data"_ustr, u"true"_ustr } };
+    jsdialog::ExecuteAction(dialogId, u"link"_ustr, tick);
+    StringMap file{ { u"type"_ustr, u"edit"_ustr },
+                    { u"cmd"_ustr, u"change"_ustr },
+                    { u"data"_ustr, createFileURL(u"master-chapter.odt") } };
+    jsdialog::ExecuteAction(dialogId, u"filename"_ustr, file);
+    StringMap click{ { u"type"_ustr, u"responsebutton"_ustr },
+                     { u"cmd"_ustr, u"click"_ustr },
+                     { u"data"_ustr, OUString::number(RET_OK) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(dialogId, u"ok"_ustr, click));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the section still links to no file:
+    uno::Reference<text::XTextSectionsSupplier> supplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> section(
+        supplier->getTextSections()->getByName(u"Section"_ustr), uno::UNO_QUERY_THROW);
+    text::SectionFileLink link;
+    section->getPropertyValue(u"FileLink"_ustr) >>= link;
+    CPPUNIT_ASSERT_EQUAL(OUString(), link.FileURL);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
