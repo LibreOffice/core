@@ -1316,11 +1316,16 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		});
 	},
 
+	// Returns true if a group section was added.
 	_addRemoveGroupSections: function () {
+		let added = false;
+
 		// If there are row and column groups at the same time, add CornerGroup section.
 		if (this.sheetGeometry._rows._outlines._outlines.length > 0 && this.sheetGeometry._columns._outlines._outlines.length > 0) {
-			if (!app.sectionContainer.doesSectionExist(app.CSections.CornerGroup.name))
+			if (!app.sectionContainer.doesSectionExist(app.CSections.CornerGroup.name)) {
 				app.sectionContainer.addSection(new cool.CornerGroup());
+				added = true;
+			}
 		}
 		else { // If not, remove CornerGroup section.
 			app.sectionContainer.removeSection(app.CSections.CornerGroup.name);
@@ -1328,8 +1333,10 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 
 		// If there are row groups, add RowGroup section.
 		if (this.sheetGeometry._rows._outlines._outlines.length > 0) {
-			if (!app.sectionContainer.doesSectionExist(app.CSections.RowGroup.name))
+			if (!app.sectionContainer.doesSectionExist(app.CSections.RowGroup.name)) {
 				app.sectionContainer.addSection(new cool.RowGroup());
+				added = true;
+			}
 		}
 		else { // If not, remove RowGroup section.
 			app.sectionContainer.removeSection(app.CSections.RowGroup.name);
@@ -1340,12 +1347,15 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			if (!app.sectionContainer.doesSectionExist(app.CSections.ColumnGroup.name)) {
 				app.sectionContainer.addSection(new cool.ColumnGroup());
 				app.sectionContainer.canvas.style.border = '1px solid darkgrey';
+				added = true;
 			}
 		}
 		else { // If not, remove ColumnGroup section.
 			app.sectionContainer.removeSection(app.CSections.ColumnGroup.name);
 			app.sectionContainer.canvas.style.border = '0px solid darkgrey';
 		}
+
+		return added;
 	},
 
 	_setAnchor: function(name, section, value) {
@@ -1357,9 +1367,11 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		section.anchor = value;
 	},
 
-	_adjustCanvasSectionsForLayoutChange: function () {
+	// A new group section starts with left-to-right anchors. On a right-to-left sheet the
+	// right-to-left anchors are set again when groupSectionAdded is true.
+	_adjustCanvasSectionsForLayoutChange: function (groupSectionAdded) {
 		var sheetIsRTL = app.calc.isRTL();
-		if (sheetIsRTL && this._layoutIsRTL !== true) {
+		if (sheetIsRTL && (this._layoutIsRTL !== true || groupSectionAdded)) {
 			console.log('debug: in LTR -> RTL canvas section adjustments');
 			var sectionContainer = app.sectionContainer;
 
@@ -1489,11 +1501,11 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 				new cool.Point(app.activeDocument.activeLayout.viewedRectangle.width, app.activeDocument.activeLayout.viewedRectangle.height));
 		}
 
-		this._addRemoveGroupSections();
+		const groupSectionAdded = this._addRemoveGroupSections();
 
 		console.log('debug: got sheetGeometry: this._rtlParts = ' + this._rtlParts + ' this._selectedPart = ' + this._selectedPart);
 
-		this._adjustCanvasSectionsForLayoutChange();
+		this._adjustCanvasSectionsForLayoutChange(groupSectionAdded);
 
 		this._updateHeadersGridLines(undefined, true /* updateCols */,
 			true /* updateRows */);
