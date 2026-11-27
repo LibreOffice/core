@@ -195,6 +195,20 @@ Primitive2DContainer polyPolygonColorWithHole()
     return aPrimitives;
 }
 
+Primitive2DContainer polyPolygonColorNonzero()
+{
+    // The rings of polyPolygonColorWithHole, filled by the nonzero rule: the inner ring is no hole
+    basegfx::B2DPolyPolygon aPolyPolygon(
+        basegfx::utils::createPolygonFromRect(basegfx::B2DRange(0.0, 0.0, 100.0, 100.0)));
+    aPolyPolygon.append(
+        basegfx::utils::createPolygonFromRect(basegfx::B2DRange(25.0, 25.0, 75.0, 75.0)));
+
+    Primitive2DContainer aPrimitives;
+    aPrimitives.append(new PolyPolygonColorPrimitive2D(
+        aPolyPolygon, basegfx::BColor(0.0, 0.0, 1.0), basegfx::FillRule::Nonzero));
+    return aPrimitives;
+}
+
 Primitive2DContainer polyPolygonRGBA()
 {
     Primitive2DContainer aPrimitives;
@@ -768,6 +782,7 @@ const std::unordered_map<std::string_view, SampleBuilder>& samples()
         { "backgroundColorTransparent", backgroundColorTransparent },
         { "polyPolygonColor", polyPolygonColor },
         { "polyPolygonColorWithHole", polyPolygonColorWithHole },
+        { "polyPolygonColorNonzero", polyPolygonColorNonzero },
         { "polyPolygonRGBA", polyPolygonRGBA },
         { "polygonStroke", polygonStroke },
         { "polygonStrokeNoJoin", polygonStrokeNoJoin },

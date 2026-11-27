@@ -1536,7 +1536,10 @@ void Primitive2dJsonProcessor::processPrimitive(const BasePrimitive2D& rBasePrim
                 = static_cast<const PolyPolygonColorPrimitive2D&>(rBasePrimitive);
             mrWriter.put("type", "polyPolygonColor");
             mrWriter.put("color", colorToHex(rPrimitive.getBColor()));
-            writePathScaled(rPrimitive.getB2DPolyPolygon());
+            // the browser fills by either rule, so the path goes as given; even-odd is the default
+            if (rPrimitive.getFillRule() == basegfx::FillRule::Nonzero)
+                mrWriter.put("fillRule", "nonzero");
+            writePathScaled(rPrimitive.getB2DPolyPolygonForFillRule());
         }
         break;
 

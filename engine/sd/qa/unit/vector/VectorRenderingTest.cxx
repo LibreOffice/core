@@ -13,6 +13,7 @@
 #include <tools/JsonPath.hxx>
 
 #include <VectorPrimitivesJson.hxx>
+#include <drawinglayer/processor2d/VectorPrimitiveSamples.hxx>
 #include <tools/json_writer.hxx>
 #include <tools/color.hxx>
 #include <tools/degree.hxx>
@@ -600,6 +601,43 @@ void collectPaths(const boost::property_tree::ptree& rTree, std::string_view sTy
         rPaths.push_back(rTree.get<std::string>("path", ""));
     for (const auto& rChild : rTree)
         collectPaths(rChild.second, sType, rPaths);
+}
+
+/// The first primitive of the engine's primitive sample with the given name.
+tools::JsonPath firstPrimitiveOfSample(std::string_view sName)
+{
+    tools::JsonWriter aJsonWriter;
+    CPPUNIT_ASSERT(drawinglayer::writeVectorPrimitiveSample(aJsonWriter, sName));
+    const OString aJson = aJsonWriter.finishAndGetAsOString();
+    auto oJson = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+    CPPUNIT_ASSERT(oJson);
+    auto oPrimitive = oJson->at("primitives/0");
+    CPPUNIT_ASSERT(oPrimitive);
+    return *oPrimitive;
+}
+
+sal_Int32 subpathCount(const OString& rPath)
+{
+    sal_Int32 nCount = 0;
+    for (sal_Int32 i = 0; i < rPath.getLength(); ++i)
+        if (rPath[i] == 'M' || rPath[i] == 'm')
+            ++nCount;
+    return nCount;
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testNonzeroFillTravelsWithItsRule)
+{
+    // Two rings in the same direction: by the nonzero rule the inner one is no hole, so a path
+    // reshaped for the even-odd rule would be the outer ring alone
+    const tools::JsonPath aNonzero = firstPrimitiveOfSample("polyPolygonColorNonzero");
+    CPPUNIT_ASSERT_EQUAL("polyPolygonColor"_ostr, aNonzero.getString("type").value_or(""_ostr));
+    CPPUNIT_ASSERT_EQUAL("nonzero"_ostr, aNonzero.getString("fillRule").value_or(""_ostr));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), subpathCount(aNonzero.getString("path").value_or(""_ostr)));
+
+    // even-odd is what a fill without the rule means
+    const tools::JsonPath aEvenOdd = firstPrimitiveOfSample("polyPolygonColorWithHole");
+    CPPUNIT_ASSERT(!aEvenOdd.has("fillRule"));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), subpathCount(aEvenOdd.getString("path").value_or(""_ostr)));
 }
 
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testStrokeNoLineJoin)
