@@ -12,6 +12,7 @@
 #include <config.h>
 
 #include "ScreenInhibitor.hpp"
+#include "DBusDictionary.hpp"
 
 #include <common/Log.hpp>
 
@@ -24,7 +25,6 @@
 #include <QDBusPendingReply>
 #include <QPointer>
 #include <QVariantList>
-#include <QVariantMap>
 
 namespace
 {
@@ -99,11 +99,10 @@ void ScreenInhibitor::tryPortal(const QString& reason)
         QStringLiteral("/org/freedesktop/portal/desktop"),
         QStringLiteral("org.freedesktop.portal.Inhibit"), QStringLiteral("Inhibit"));
 
-    QVariantMap options;
-    options.insert(QStringLiteral("reason"), reason);
-
     // The window identifier is optional; an empty one means no parent window.
-    message.setArguments(QVariantList{ QString(), PORTAL_INHIBIT_IDLE, options });
+    message.setArguments(
+        QVariantList{ QString(), PORTAL_INHIBIT_IDLE,
+                      writeDBusDictionary({ { QStringLiteral("reason"), reason } }) });
 
     // Not parented to this object: a reply that arrives after it is destroyed
     // must still be handled, so the inhibit can be closed.

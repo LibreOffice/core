@@ -12,6 +12,7 @@
 #include <config.h>
 
 #include "PortalFileTransfer.hpp"
+#include "DBusDictionary.hpp"
 
 #include <common/Log.hpp>
 
@@ -21,7 +22,6 @@
 #include <QMimeData>
 #include <QString>
 #include <QVariantList>
-#include <QVariantMap>
 
 namespace
 {
@@ -47,7 +47,7 @@ QStringList filesFromPortalTransfer(const QMimeData* mimeData)
     QDBusMessage message = QDBusMessage::createMethodCall(
         "org.freedesktop.portal.Documents", "/org/freedesktop/portal/documents",
         "org.freedesktop.portal.FileTransfer", "RetrieveFiles");
-    message.setArguments(QVariantList{ key, QVariantMap{} });
+    message.setArguments(QVariantList{ key, writeDBusDictionary({}) });
 
     QDBusReply<QStringList> reply = QDBusConnection::sessionBus().call(message);
     if (!reply.isValid())
