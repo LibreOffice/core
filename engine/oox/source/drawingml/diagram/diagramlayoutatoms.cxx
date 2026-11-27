@@ -1741,7 +1741,8 @@ static std::optional<sal_Int32> resolveUserVariable(const SmartArtDiagram& rDgm,
 }
 
 static double fontOfGroup(const SmartArtDiagram& rDgm, const std::vector<Constraint>& rConstraints,
-                          const OUString& rName, OUString& rGroup);
+                          const OUString& rName, OUString& rGroup,
+                          const ShapePtr& rShape = ShapePtr());
 
 void CompositeAlg::applyConstraintToLayout(const SmartArtDiagram& rDgm, const ShapePtr& rShape,
                                            const std::vector<Constraint>& rAll,
@@ -2232,8 +2233,8 @@ static sal_Int64 measureWidestWord(const std::vector<OUString>& rParagraphs, dou
                                    const std::vector<double>& rFontOfParagraph = {},
                                    const std::vector<sal_Int32>& rLevelOfParagraph = {})
 {
-    // a line may break at a space and after a hyphen, so Twenty-one is two words here; a word
-    // keeps the size and the level of its paragraph
+    // a line may break at a space or a tab and after a hyphen, so Twenty-one is two words here;
+    // a word keeps the size and the level of its paragraph
     std::vector<OUString> aWords;
     std::vector<double> aFonts;
     std::vector<sal_Int32> aLevels;
@@ -2251,7 +2252,8 @@ static sal_Int64 measureWidestWord(const std::vector<OUString>& rParagraphs, dou
         for (sal_Int32 n = 0; n < rParagraph.getLength(); ++n)
         {
             const sal_Unicode c(rParagraph[n]);
-            if (c == ' ')
+            // a tab at the end of a line takes no room, as a space
+            if (c == ' ' || c == '\t')
             {
                 if (!aWord.isEmpty())
                     aTake(aWord);
@@ -2564,6 +2566,41 @@ static bool statesOneFontFor(const SmartArtDiagram& rDgm, std::u16string_view rN
     return bFound;
 }
 
+// Whether the layout of rDgm leaves the font of each node named rName to itself: no statement
+// on any of its layout nodes gives the nodes of that name a font, primFontSz or secFontSz by the
+// name or by the point type where bNode says the shape stands for a node, and no font refers to
+// the name.
+static bool fitsOnItsOwn(const SmartArtDiagram& rDgm, std::u16string_view rName, bool bNode)
+{
+    if (!rDgm.getLayout() || !rDgm.getLayout()->getNode())
+        return false;
+    bool bTied(false);
+    std::function<void(const LayoutAtom&)> aWalk = [&](const LayoutAtom& rAtom) {
+        for (const LayoutAtomPtr& pBelow : rAtom.getChildren())
+        {
+            if (bTied)
+                return;
+            if (const ConstraintAtom* pConstraint
+                = dynamic_cast<const ConstraintAtom*>(pBelow.get()))
+            {
+                const Constraint& rOne(pConstraint->getConstraint());
+                const bool bFont(rOne.mnType == XML_primFontSz || rOne.mnType == XML_secFontSz);
+                const bool bRefFont(rOne.mnRefType == XML_primFontSz
+                                    || rOne.mnRefType == XML_secFontSz);
+                if ((bFont
+                     && (rOne.msForName == rName
+                         || (bNode && rOne.msForName.isEmpty() && rOne.mnPointType == XML_node)))
+                    || (bRefFont && rOne.msRefForName == rName))
+                    bTied = true;
+            }
+            else
+                aWalk(*pBelow);
+        }
+    };
+    aWalk(*rDgm.getLayout()->getNode());
+    return !bTied;
+}
+
 // the names the font of rName is at most as large as, primFontSz with op lte, in the branches
 // the data takes, each with the part of it; a reference by point type, "refPtType node", names
 // the layout nodes that show nodes
@@ -2719,11 +2756,18 @@ static bool statesAnyFontFor(const SmartArtDiagram& rDgm,
 // first pass, 65 where a statement gives the node a font without a size, and 36 where nothing
 // gives it one, the reference program's start for such a text.
 static double fontOfGroup(const SmartArtDiagram& rDgm, const std::vector<Constraint>& rConstraints,
-                          const OUString& rName, OUString& rGroup)
+                          const OUString& rName, OUString& rGroup, const ShapePtr& rShape)
 {
     SmartArtDiagram& rMutable(const_cast<SmartArtDiagram&>(rDgm));
     double fPart(1.0);
     rGroup = fontGroupOf(rDgm, rConstraints, rName, &fPart);
+    // nodes of one name that no statement gives a font and no other font refers to are fitted
+    // one by one in the reference program, so each shape is a group of its own then; the group
+    // is named by the shape's node, which stays the same on every pass
+    if (rShape && !rShape->getDiagramDataModelID().isEmpty() && rGroup == rName
+        && !statesAnyFontFor(rDgm, rConstraints, rName)
+        && fitsOnItsOwn(rDgm, rName, rShape->getDataNodeType() == XML_node))
+        rGroup += u"#"_ustr + rShape->getDiagramDataModelID();
     auto aCandidate = rMutable.getFontCandidates().find(rGroup);
     if (aCandidate == rMutable.getFontCandidates().end())
     {
@@ -2786,7 +2830,7 @@ static double textFontOf(const SmartArtDiagram& rDgm, const std::vector<Constrai
         rGroup.clear();
         return *oOwn;
     }
-    return fontOfGroup(rDgm, rConstraints, rShape->getInternalName(), rGroup);
+    return fontOfGroup(rDgm, rConstraints, rShape->getInternalName(), rGroup, rShape);
 }
 
 // The part of the font the margins of the text node named rName add on one axis where the
@@ -3020,7 +3064,7 @@ static OUString textGroupOf(const SmartArtDiagram& rDgm,
                             const std::vector<Constraint>& rConstraints, const ShapePtr& rShape)
 {
     OUString aGroup;
-    fontOfGroup(rDgm, rConstraints, rShape->getInternalName(), aGroup);
+    fontOfGroup(rDgm, rConstraints, rShape->getInternalName(), aGroup, rShape);
     return aGroup;
 }
 
@@ -4019,9 +4063,13 @@ void CompositeAlg::layoutShapeChildren(const SmartArtDiagram& rDgm, AlgAtom& rAl
                 const sal_Int64 nWidth(aOwn->second.count(XML_w) ? aOwn->second.at(XML_w)
                                                                    : rParent[XML_w]);
                 bool bWordsFit(true);
-                const std::optional<sal_Int64> oNeed(textDrivenHeight(
-                    rDgm, rConstraints, *aChildNode->second, xChildPoint, aCurrShape, nWidth,
-                    bWordsFit, /*bGrowingOnly*/ false));
+                // a child of no size shows no text, the reference program creates no shape for
+                // it: Captioned_Pictures' child of a node without children
+                const std::optional<sal_Int64> oNeed(
+                    nWidth > 0 && aOwn->second.at(XML_h) > 0
+                        ? textDrivenHeight(rDgm, rConstraints, *aChildNode->second, xChildPoint,
+                                           aCurrShape, nWidth, bWordsFit, /*bGrowingOnly*/ false)
+                        : std::nullopt);
                 if (oNeed && *oNeed > aOwn->second.at(XML_h))
                     const_cast<SmartArtDiagram&>(rDgm).getGroupsThatDidNotFit().insert(
                         textGroupOf(rDgm, rConstraints, aCurrShape));
@@ -13811,7 +13859,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                     const double fFont(fFontGiven > 0.0 ? fFontGiven
                                                         : fontOfGroup(rDgm, rConstraints,
                                                                       pOne->getInternalName(),
-                                                                      aGroup));
+                                                                      aGroup, pOne));
                     // a text of a size of its own is measured at that size with its margins,
                     // what the layout states against the font stays at the group's
                     const std::optional<double> oOwnSize(ownTextSizeOf(rDgm, pOne));
@@ -16578,7 +16626,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                         /*bWidthInTextArea*/ true));
                     OUString aGroup;
                     const double fGroupFont(
-                        fontOfGroup(rDgm, rConstraints, rShape->getInternalName(), aGroup));
+                        fontOfGroup(rDgm, rConstraints, rShape->getInternalName(), aGroup, rShape));
                     // a text over its box by less than a thousandth still fits, the measure is
                     // not finer than that
                     if (oNeed && (*oNeed > fRoomHeight * 1.001 || !bWordsFit))

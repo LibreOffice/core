@@ -123,18 +123,22 @@ sal_Int32 countShapesByText(const uno::Reference<drawing::XShape>& xShape, const
 
     return nCount;
 }
+/// the font size of the first run of xShape, without the shape's autofit scale
+double firstRunSize(const uno::Reference<drawing::XShape>& xShape)
+{
+    uno::Reference<container::XEnumerationAccess> xParagraphs(xShape, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
+                                             uno::UNO_QUERY_THROW);
+    return xRun->getPropertyValue(u"CharHeight"_ustr).get<double>();
+}
 /// the size the first run of xShape is shown at, with the shape's autofit scale
 double shownTextSize(const uno::Reference<drawing::XShape>& xShape)
 {
     double fScale = 0;
     CPPUNIT_ASSERT(xShape->getPropertyValue(u"TextFitToSizeFontScale"_ustr) >>= fScale);
-    uno::Reference<text::XText> xText(xShape, uno::UNO_QUERY);
-    uno::Reference<container::XEnumerationAccess> xParagraphs(xText, uno::UNO_QUERY);
-    uno::Reference<container::XEnumerationAccess> xParagraph(
-        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY);
-    uno::Reference<beans::XPropertySet> xRun(xParagraph->createEnumeration()->nextElement(),
-                                             uno::UNO_QUERY);
-    const double fHeight(xRun->getPropertyValue(u"CharHeight"_ustr).get<double>());
+    const double fHeight(firstRunSize(xShape));
     return fScale > 0 ? fHeight * fScale / 100.0 : fHeight;
 }
 }
@@ -4214,6 +4218,19 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArialTextThatGrowsKeepsItsFirstLi
     CPPUNIT_ASSERT_DOUBLES_EQUAL(4908.0, double(xChildText->getSize().Height), 10.0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTrailingTabTakesNoRoomInTheFit)
+{
+    // A Hierarchy List in Arial shows its child texts at 54 pt in the reference program, one of
+    // them ends with a tab. At 55 pt a word is too wide for its box.
+    createSdImpressDoc("pptx/smartart-arial-trailing-tab.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    for (const OUString& rText : { u"ChildA1\t"_ustr, u"ChildA2"_ustr })
+    {
+        CPPUNIT_ASSERT_EQUAL(54.0, firstRunSize(findChildShapeByText(xDiagram, rText)));
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSnakeCellIsOnStepsOfItsWidth)
 {
     // A Circular Bending Process in Arial shows the text of its first circle at 29 pt in the
@@ -4491,6 +4508,35 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testSidewaysRowBranchBesideItsNode)
     CPPUNIT_ASSERT_DOUBLES_EQUAL(aOne.Top() + 0.75 * aOne.GetHeight(), double(aEleven.Top()), 5.0);
     CPPUNIT_ASSERT_GREATER(aOne.Right(), aEleven.Left());
     CPPUNIT_ASSERT_GREATER(aEleven.Right(), aTwelve.Left());
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testChildOfNoSizeKeepsTheFontOfItsGroup)
+{
+    // A Captioned Pictures whose third node has no children: its child text is laid out with no
+    // size and shows nothing, so the child texts of the other nodes still get their font.
+    createSdImpressDoc("pptx/smartart-zero-size-child.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    for (const OUString& rText : { u"Eleven\nTwelve\nThirteen"_ustr,
+                                   u"Twenty-one\nTwenty-two"_ustr, u"Forty-one\nForty-two"_ustr })
+    {
+        CPPUNIT_ASSERT_EQUAL(7.0, firstRunSize(findChildShapeByText(xDiagram, rText)));
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextsWithoutFontAreFittedOneByOne)
+{
+    // A Radial Cluster whose child texts have no font stated at all and no font refers to them:
+    // each one is fitted on its own, the longer word comes out smaller.
+    createSdImpressDoc("pptx/smartart-unstated-font-one-by-one.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    const auto aFontOf = [&xDiagram](const OUString& rText) {
+        return firstRunSize(findChildShapeByText(xDiagram, rText));
+    };
+    CPPUNIT_ASSERT_EQUAL(22.0, aFontOf(u"Eleven"_ustr));
+    CPPUNIT_ASSERT_EQUAL(22.0, aFontOf(u"Twelve"_ustr));
+    CPPUNIT_ASSERT_EQUAL(19.0, aFontOf(u"Thirteen"_ustr));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
