@@ -1354,6 +1354,9 @@ $(eval $(call gb_Library_add_generated_exception_objects,skia,\
 $(eval $(call gb_Library_add_ldflags,skia,\
 	-mlasx \
 ))
+$(eval $(call gb_Library_add_cxxflags,skia, \
+	-flax-vector-conversions \
+))
 
 # Apply --enable-lasx to compiling
 ifeq ($(ENABLE_LASX),TRUE)
