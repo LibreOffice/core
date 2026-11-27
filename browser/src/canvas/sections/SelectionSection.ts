@@ -2757,17 +2757,28 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	/*
-		Tells the drawing of the page which objects this section draws in its place: the picture
-		while a crop preview shows it as the crop leaves it, and none otherwise. The page is drawn
-		before this section, so it is told whenever the preview comes or goes rather than asked
-		while drawing.
+		Tells the drawing of the page which objects this section draws in its place. These are the
+		objects that a running move, scale, turn or shear draws as they would be, unless the drag
+		copies them, the picture while a crop preview shows it as the crop leaves it, the
+		connectors that wait for the engine's answer, and the objects that a copy the engine made
+		for a drag stands in for. The page is drawn before this section, so it is told whenever
+		the preview comes or goes rather than asked while drawing.
 	*/
 	public tellWhoStandsIn(): void {
-		const standsIn =
-			this.runningChange()?.cropOnly === true && GraphicSelection.cropping;
+		const running = this.runningChange();
+		const standsIn = running?.cropOnly === true && GraphicSelection.cropping;
 		const objectId = this.selectedObjects()[0];
 		const drawnHere = [...this.connectorsAwaitingAnswer];
 		if (standsIn && objectId !== undefined) drawnHere.push(objectId);
+		// A change that is no crop is drawn by the ghost while the interaction runs. A drag that
+		// copies leaves the objects where they stand, so the page keeps them.
+		if (
+			this.interaction &&
+			running?.cropOnly === false &&
+			RenderGeometrySection.currentPart() &&
+			!this.makesACopy(this.lastMoved?.event?.ctrlKey === true)
+		)
+			drawnHere.push(...this.theOnesTheGhostDraws());
 		// an object with a copy the engine answered is drawn from the copy alone
 		drawnHere.push(...(CloneInteraction.drawn()?.ids() ?? []));
 		RenderManager.drawnElsewhere(drawnHere);
@@ -2775,6 +2786,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 	/// The objects drawn from their copies when the page was told last, as a key.
 	private copiesStandingIn: string = '';
+
+	/// The objects that the ghost of a running interaction draws: the ones that draw for the
+	/// selection, without the tied connectors, which are routed anew as hairlines.
+	private theOnesTheGhostDraws(): number[] {
+		return RenderGeometrySection.theOnesThatDraw(
+			RenderGeometrySection.standingFor(this.selectedObjects()),
+		).filter((objectId: number) => !ObjectHandles.isATiedConnector(objectId));
+	}
 
 	/// The objects a change here moves: the selected ones, the groups above them and what they
 	/// draw, so a connector tied to any of them follows.
@@ -2935,11 +2954,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 		// whose copy the engine answered is drawn from the copy instead.
 		const context = this.context;
 		const copied = new Set(CloneInteraction.drawn()?.ids() ?? []);
-		const moved = RenderGeometrySection.theOnesThatDraw(
-			RenderGeometrySection.standingFor(this.selectedObjects()),
-		).filter(
-			(objectId: number) =>
-				!ObjectHandles.isATiedConnector(objectId) && !copied.has(objectId),
+		const moved = this.theOnesTheGhostDraws().filter(
+			(objectId: number) => !copied.has(objectId),
 		);
 		Util.ensureValue(app.activeDocument);
 		app.activeDocument.activeLayout.drawInTwips(context, () => {
@@ -3704,9 +3720,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	/*
-		Where the mouse last was during a drag, and the event that took it there. A change of
-		Shift or Alt while the mouse stands still is taken up from these: the drag is moved to
-		the same place again with the keys as they are now.
+		Where the mouse last was during a drag, and the keys held there: Shift, Alt and Ctrl, as
+		the last mouse move or the last change of a key while the mouse stood still left them.
 	*/
 	private lastMoved: { at: cool.SimplePoint; event?: MouseEvent } | null = null;
 
@@ -3728,11 +3743,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 		if (!['Shift', 'Alt', 'Control'].includes(e.key)) return false;
 		if (!this.lastMoved) return true;
 
-		this.interaction.move(this.lastMoved.at, {
+		const event = {
 			shiftKey: (modifier & app.UNOModifier.SHIFT) !== 0,
 			altKey: (modifier & app.UNOModifier.ALT) !== 0,
 			ctrlKey: (modifier & app.UNOModifier.CTRL) !== 0,
-		} as MouseEvent);
+		} as MouseEvent;
+		this.lastMoved = { at: this.lastMoved.at, event };
+		this.interaction.move(this.lastMoved.at, event);
 		return true;
 	}
 
@@ -4032,6 +4049,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 			// The press hid the buttons beside the bands as a drag does; a click brings them back.
 			this.interaction = null;
+			this.tellWhoStandsIn();
 			GraphicSelection.followTheGroupButtons();
 			return;
 		}
@@ -4039,16 +4057,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.stopPropagating();
 		e.stopPropagation();
 
-		/*
-			Ctrl held as the button goes up copies what a move or a scale changes, as in the
-			office; a turn and a slant take Ctrl for their snap. The objects themselves stay
-			where they are, the copies come with the engine's answer.
-		*/
-		SelectionSection.withCopy =
-			e.ctrlKey &&
-			(this.interaction instanceof MovingInteraction ||
-				(this.interaction instanceof ScalingInteraction &&
-					!this.interaction.isACrop()));
+		SelectionSection.withCopy = this.makesACopy(e.ctrlKey);
 		try {
 			this.interaction.finish(this.inTheDocument(point), e);
 		} finally {
@@ -4059,6 +4068,21 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 	/// Whether the change being sent goes to copies of the objects rather than the objects.
 	private static withCopy: boolean = false;
+
+	/*
+		Whether the running drag copies what it changes when the button goes up with Ctrl held
+		as given. Ctrl copies what a move or a scale changes, as in the office; a turn and a slant
+		take Ctrl for their snap. The objects themselves stay where they are, the copies come with
+		the engine's answer.
+	*/
+	private makesACopy(ctrlKey: boolean): boolean {
+		return (
+			ctrlKey &&
+			(this.interaction instanceof MovingInteraction ||
+				(this.interaction instanceof ScalingInteraction &&
+					!this.interaction.isACrop()))
+		);
+	}
 
 	/*
 		A press that was not a drag. It is handed to the engine as a press of its own, a moment

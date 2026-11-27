@@ -64,8 +64,9 @@ describe(['tagdesktop'], 'Scaling a turned shape on a vector slide', function() 
 		};
 	}
 
-	// Drags from that place on the page, in twips, by that many twips across and down, in steps.
-	function dragFrom(win, from, across, down) {
+	// Presses at that place on the page, in twips, and pulls by that many twips across and down,
+	// in steps, with the button still held.
+	function pressAndPull(win, from, across, down) {
 		cy.then(function() {
 			var start = onCanvas(win, from.x, from.y);
 			var drawing = cy.cGet('#document-canvas').trigger('mousedown', start.x, start.y,
@@ -74,12 +75,24 @@ describe(['tagdesktop'], 'Scaling a turned shape on a vector slide', function() 
 				var place = onCanvas(win, from.x + step / 10 * across, from.y + step / 10 * down);
 				drawing = drawing.trigger('mousemove', place.x, place.y, { button: 0, buttons: 1 });
 			}
-			var end = onCanvas(win, from.x + across, from.y + down);
-			drawing.trigger('mouseup', end.x, end.y, { button: 0, buttons: 0 });
+		});
+	}
+
+	// Lets the button go at that place on the page, in twips.
+	function release(win, at) {
+		cy.then(function() {
+			var end = onCanvas(win, at.x, at.y);
+			cy.cGet('#document-canvas').trigger('mouseup', end.x, end.y, { button: 0, buttons: 0 });
 		});
 		cy.then(function() {
 			return helper.processToIdle(win);
 		});
+	}
+
+	// Drags from that place on the page, in twips, by that many twips across and down, in steps.
+	function dragFrom(win, from, across, down) {
+		pressAndPull(win, from, across, down);
+		release(win, { x: from.x + across, y: from.y + down });
 	}
 
 	it('A pull on one side of a turned shape scales it in ratio, as the office does.', function() {
@@ -115,6 +128,42 @@ describe(['tagdesktop'], 'Scaling a turned shape on a vector slide', function() 
 			var down = after.down / before.down;
 			expect(across, 'grown across').to.be.above(1.1);
 			expect(Math.abs(across - down), 'the same factor both ways').to.be.below(0.02);
+		});
+	});
+
+	it('While the shape is pulled, only its preview is drawn, and the shape comes back after.', function() {
+		var win = this.win;
+		var shape;
+		// Whether the drawing of the page leaves the shape out.
+		var leftOut = function() {
+			return win.eval('RenderManager').ensureInstance()._drawnElsewhere.has(shape.id);
+		};
+		cy.wrap(null).should(function() {
+			shape = theShape(win);
+			expect(shape, 'the shape').to.not.equal(undefined);
+		});
+		cy.then(function() {
+			win.eval('GraphicSelection').selectObjects([shape.id]);
+		});
+		cy.wrap(null).should(function() {
+			expect(handleAt(win, '5.0.0'), 'the handle of the right side').to.not.equal(undefined);
+		});
+
+		// the right side is pressed and pulled, and not let go yet
+		var from;
+		cy.then(function() {
+			from = handleAt(win, '5.0.0');
+			pressAndPull(win, from, 1000, 0);
+		});
+		cy.wrap(null).should(function() {
+			expect(leftOut(), 'the page leaves the shape out during the pull').to.equal(true);
+		});
+
+		cy.then(function() {
+			release(win, { x: from.x + 1000, y: from.y });
+		});
+		cy.wrap(null).should(function() {
+			expect(leftOut(), 'the page draws the shape again after the pull').to.equal(false);
 		});
 	});
 });
