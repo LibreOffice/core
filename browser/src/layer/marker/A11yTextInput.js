@@ -125,6 +125,26 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._setA11yContext(this._slideContext());
 	},
 
+	// the editable is empty while an object is selected
+	_setSelectedObjectLabel: function(label, objectName) {
+		this._selectedObjectLabel = label;
+		this._selectedObjectName = objectName;
+		// a focused name change is read after the status
+		if (document.activeElement === this._textArea && document.hasFocus())
+			this._textArea.removeAttribute('aria-label');
+		else
+			this._applySelectedObjectLabel();
+	},
+
+	_applySelectedObjectLabel: function() {
+		const label = this._selectedObjectLabel;
+		// a group stands for the object by its role description, see _setA11yContext
+		if (label && this._textArea.isContentEditable)
+			this._textArea.setAttribute('aria-label', _('{0} selected').replace('{0}', label));
+		else
+			this._textArea.removeAttribute('aria-label');
+	},
+
 	// macOS only: this hands the announcing over to the assertive live region,
 	// which is itself macOS only, since a screen reader reads aria-description
 	// as part of announcing a form field and stops doing so once this is a plain div.
@@ -570,6 +590,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (ev.type === 'blur') {
 			this._cancelCaretDescription();
 			this._caretDescribed = false;
+			this._applySelectedObjectLabel(); // for the focus coming back
 		} else {
 			this._describeCaretState();
 		}
@@ -1926,6 +1947,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			if (typeof paragraph === 'string' && paragraph.length > 0)
 				eventDescription += paragraph;
 			if (!cell && !window.L.Browser.mac) { // as for an object selected
+				this._setSelectedObjectLabel(''); // the text is edited, not the object
 				this._setDescription('');
 				this._announce(eventDescription);
 				return;
@@ -1945,6 +1967,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (!this._isFormula())
 			this._emptyArea();
 		var eventDescription = '';
+		const objectName = name; // as a remove gives it
 		if (action === 'create' || action === 'add') {
 			if (control)
 				name = [this._getContentControlDescription(control), name].filter(Boolean).join(', ');
@@ -1971,6 +1994,12 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			// Orca skips a description too similar to the previous description, and Firefox on
 			// Linux passes a description change on only when the description is read
 			this._setDescription('');
+			if (action === 'create' || action === 'add') {
+				this._setSelectedObjectLabel(name, objectName);
+			} else if (objectName === this._selectedObjectName) {
+				// not of an object selected just before
+				this._setSelectedObjectLabel('');
+			}
 			if (eventDescription)
 				this._announce(eventDescription);
 			return;

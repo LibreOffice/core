@@ -131,4 +131,31 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 			expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
 		});
 	});
+
+	it('the focus back from the context menu of a selected image is on that image', function () {
+		helper.typeIntoDocument('{ctrl}{home}');
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+		cy.realPress(['Shift', 'F4']);
+		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
+		// a name given to the focused editable would be read after the status
+		cy.cGet('#clipboard-area').should('not.have.attr', 'aria-label');
+		cy.realPress(['Shift', 'F10']);
+		cy.cGet('[id^="jsd-context-menu-entry-"]').should(function () {
+			expect(win.document.activeElement.closest('[id^="jsd-context-menu-entry-"]'),
+				'the focus on a menu entry').to.not.equal(null);
+		});
+		cy.realPress('Escape');
+		// the editable stands for the image the focus comes back to
+		cy.cGet('#clipboard-area').should('have.focus')
+			.and('have.attr', 'aria-label', NAME + ' selected');
+		cy.then(function () {
+			return a11yHelper.getAXNodesWithin('#clipboard-area').then(function (nodes) {
+				expect(nodes[0].name, 'the name read').to.equal(NAME + ' selected');
+			});
+		});
+		cy.realPress('Escape');
+		cy.cGet('#clipboard-area').should('not.have.attr', 'aria-label');
+	});
 });
