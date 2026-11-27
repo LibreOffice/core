@@ -443,6 +443,15 @@ public:
 
 namespace {
 
+/// The net.post_allow network entry that holds just this address. A network entry matches an IPv4
+/// address in its IPv4-mapped IPv6 form too.
+std::string postAllowNetwork(std::string address)
+{
+    if (address.starts_with("::ffff:") && address.find('.') != std::string::npos)
+        address.erase(0, 7);
+    return address + (address.find(':') == std::string::npos ? "/32" : "/128");
+}
+
 class ConvertToAddressResolver : public std::enable_shared_from_this<ConvertToAddressResolver>
 {
     std::shared_ptr<ConvertToAddressResolver> _selfLifecycle;
@@ -608,10 +617,13 @@ bool ClientRequestDispatcher::allowConvertTo(const std::string& address,
                                              const Poco::Net::HTTPRequest& request,
                                              bool capabilityQuery, const AsyncFn& asyncCb)
 {
-    const bool allow = allowPostFrom(address) || HostUtil::allowedWopiHost(request.getHost());
-    if (!allow)
+    if (!allowPostFrom(address))
     {
-        LOG_WRN_S("convert-to: Requesting address is denied: " << address);
+        std::string hint;
+        if (HostUtil::allowedWopiHost(request.getHost()))
+            hint = ". If this is the address of the WOPI host, add the network " +
+                   postAllowNetwork(address) + " to net.post_allow";
+        LOG_WRN_S("convert-to: Requesting address is denied: " << address << hint);
         if (asyncCb)
             asyncCb(false);
         return false;
