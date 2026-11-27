@@ -3151,8 +3151,9 @@ void VclDrawingArea::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
 
     Bitmap aImage = pDevice->GetBitmap(Point(0,0), aRenderSize);
     aImage.Scale(aOutputSize);
-    rJsonWriter.put("imagewidth", aRenderSize.Width());
-    rJsonWriter.put("imageheight", aRenderSize.Height());
+    // the size of the picture as sent, in pixels; aRenderSize is in the units the area draws in
+    rJsonWriter.put("imagewidth", aOutputSize.Width());
+    rJsonWriter.put("imageheight", aOutputSize.Height());
 
     SvMemoryStream aOStm(65535, 65535);
     if(GraphicConverter::Export(aOStm, aImage, ConvertDataFormat::PNG) == ERRCODE_NONE)

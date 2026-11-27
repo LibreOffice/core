@@ -9,6 +9,7 @@
 
 #include <test/bootstrapfixture.hxx>
 
+#include <tools/JsonPath.hxx>
 #include <tools/json_writer.hxx>
 #include <vcl/builder.hxx>
 #include <vcl/wrkwin.hxx>
@@ -61,6 +62,28 @@ CPPUNIT_TEST_FIXTURE(DisposedDumpTest, testDumpDisposedWidgets)
         // text, size or parts that dispose had freed.
         aJsonWriter.finishAndGetAsOString();
     }
+}
+
+CPPUNIT_TEST_FIXTURE(DisposedDumpTest, testDrawingAreaPictureSizeIsInPixels)
+{
+    // a drawing area that draws in 1/100 mm, as the 3D preview does
+    ScopedVclPtrInstance<WorkWindow> xWindow(nullptr, WB_APP | WB_STDWORK);
+    VclBuilder aBuilder(xWindow.get(), m_directories.getURLFromSrc(u"/vcl/qa/cppunit/data/"),
+                        u"disposeddump.ui"_ustr, OUString(), {}, false);
+    VclPtr<vcl::Window> xArea = aBuilder.get(u"drawingarea");
+    CPPUNIT_ASSERT(xArea);
+    xArea->SetSizePixel(Size(170, 143));
+    xArea->GetOutDev()->SetMapMode(MapMode(MapUnit::Map100thMM));
+
+    tools::JsonWriter aJsonWriter;
+    xArea->DumpAsPropertyTree(aJsonWriter);
+    const OString aJson = aJsonWriter.finishAndGetAsOString();
+    auto oJson = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+    CPPUNIT_ASSERT(oJson);
+
+    // the picture goes out in pixels, so its size is told in pixels, not in 1/100 mm
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(170), oJson->getInt("imagewidth").value_or(0));
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(143), oJson->getInt("imageheight").value_or(0));
 }
 }
 
