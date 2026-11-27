@@ -3994,6 +3994,11 @@ button.has-img img {
 	grid-template-rows: auto 0px;
 }
 
+/* a hidden frame keeps its legend outside of its zero height, so the legend goes as well */
+.ui-grid > .hidden > .ui-legend {
+	display: none !important;
+}
+
 /* the minimum at the top, as on the desktop, as high as its row */
 .jsdialog.ui-slider.ui-slider-upright {
 	writing-mode: vertical-lr;
