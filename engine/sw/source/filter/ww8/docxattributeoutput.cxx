@@ -42,6 +42,7 @@
 
 #include <comphelper/processfactory.hxx>
 #include <comphelper/random.hxx>
+#include <comphelper/stl_types.hxx>
 #include <comphelper/string.hxx>
 #include <comphelper/flagguard.hxx>
 #include <comphelper/sequence.hxx>
@@ -7369,19 +7370,6 @@ bool DocxAttributeOutput::MaybeOutputBrushItem(SfxItemSet const& rSet)
     return true;
 }
 
-namespace {
-
-/// Functor to do case-insensitive ordering of OUString instances.
-struct OUStringIgnoreCase
-{
-    bool operator() (std::u16string_view lhs, std::u16string_view rhs) const
-    {
-        return o3tl::compareToIgnoreAsciiCase(lhs, rhs) < 0;
-    }
-};
-
-}
-
 /// Guesses if a style created in Writer (no grab-bag) should be qFormat or not.
 static bool lcl_guessQFormat(const OUString& rName, sal_uInt16 nWwId)
 {
@@ -7397,7 +7385,8 @@ static bool lcl_guessQFormat(const OUString& rName, sal_uInt16 nWwId)
             nWwId == ww::stiEmphasis )
         return true;
 
-    static o3tl::sorted_vector<std::u16string_view, OUStringIgnoreCase> const aAllowlist
+    static o3tl::sorted_vector<std::u16string_view, comphelper::compareIgnoreAsciiCaseLess> const
+        aAllowlist
     {
         u"No Spacing",
         u"List Paragraph",

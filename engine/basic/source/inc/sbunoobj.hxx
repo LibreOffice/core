@@ -30,8 +30,8 @@
 #include <com/sun/star/script/XInvocation.hpp>
 #include <cpo/reflection/XIdlClass.hpp>
 #include <cpo/reflection/XServiceTypeDescription2.hpp>
+#include <comphelper/stl_types.hxx>
 #include <rtl/ustring.hxx>
-#include <o3tl/string_view.hxx>
 
 #include <string_view>
 #include <unordered_map>
@@ -65,14 +65,8 @@ public:
 
 class SbUnoStructRefObject final : public SbxObject
 {
-    struct caseLessComp
-    {
-        bool operator() (std::u16string_view rProp, std::u16string_view rOtherProp ) const
-        {
-            return o3tl::compareToIgnoreAsciiCase( rProp, rOtherProp ) < 0;
-        }
-    };
-    typedef std::map< OUString, std::unique_ptr<StructRefInfo>, caseLessComp > StructFieldInfo;
+    using StructFieldInfo = std::map<OUString, std::unique_ptr<StructRefInfo>,
+                                     comphelper::compareIgnoreAsciiCaseLess>;
     StructFieldInfo maFields;
     StructRefInfo maMemberInfo;
     bool mbMemberCacheInit;

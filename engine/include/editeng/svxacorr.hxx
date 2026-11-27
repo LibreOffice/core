@@ -21,9 +21,9 @@
 #define INCLUDED_EDITENG_SVXACORR_HXX
 
 #include <config_options.h>
+#include <comphelper/stl_types.hxx>
 #include <o3tl/sorted_vector.hxx>
 #include <o3tl/typed_flags_set.hxx>
-#include <o3tl/string_view.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <rtl/ref.hxx>
 #include <tools/time.hxx>
@@ -45,16 +45,8 @@ class SfxObjectShell;
 namespace vcl { class Window; }
 namespace com::sun::star::embed { class XStorage; }
 
-struct CompareSvStringsISortDtor
-{
-    bool operator()( std::u16string_view lhs, std::u16string_view rhs ) const
-    {
-        return o3tl::compareToIgnoreAsciiCase( lhs, rhs ) < 0;
-    }
-};
-
 class SvStringsISortDtor
-    : public o3tl::sorted_vector<OUString, CompareSvStringsISortDtor>
+    : public o3tl::sorted_vector<OUString, comphelper::compareIgnoreAsciiCaseLess>
 {
 };
 

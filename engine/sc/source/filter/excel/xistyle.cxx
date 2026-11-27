@@ -78,8 +78,8 @@
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/frame/XModel.hpp>
+#include <comphelper/stl_types.hxx>
 #include <svl/numformat.hxx>
-#include <o3tl/string_view.hxx>
 
 using namespace ::com::sun::star;
 using namespace ::cpo;
@@ -1617,21 +1617,10 @@ const XclImpFont* XclImpXFBuffer::GetFont( sal_uInt16 nXFIndex ) const
     return GetFontBuffer().GetFont( GetFontIndex( nXFIndex ) );
 }
 
-namespace {
-
-/** Functor for case-insensitive string comparison, usable in maps etc. */
-struct IgnoreCaseCompare
-{
-    bool operator()( std::u16string_view rName1, std::u16string_view rName2 ) const
-        { return o3tl::compareToIgnoreAsciiCase( rName1, rName2 ) < 0; }
-};
-
-} // namespace
-
 void XclImpXFBuffer::CreateUserStyles()
 {
     // calculate final names of all styles
-    std::map< OUString, XclImpStyle*, IgnoreCaseCompare > aCellStyles;
+    std::map<OUString, XclImpStyle*, comphelper::compareIgnoreAsciiCaseLess> aCellStyles;
     std::vector< XclImpStyle* > aConflictNameStyles;
 
     /*  First, reserve style names that are built-in in Calc. This causes that

@@ -79,7 +79,6 @@
 #include <editutil.hxx>
 #include <editeng/editstat.hxx>
 #include <unotools/charclass.hxx>
-#include <o3tl/string_view.hxx>
 #include <ViewSettingsSequenceDefines.hxx>
 
 #include <memory>
@@ -99,12 +98,6 @@ using namespace ::com::sun::star::beans;
 using ::oox::core::FilterBase;
 using ::oox::core::FragmentHandler;
 using ::oox::core::XmlFilterBase;
-
-bool IgnoreCaseCompare::operator()( std::u16string_view rName1, std::u16string_view rName2 ) const
-{
-    // TODO: compare with collator
-    return o3tl::compareToIgnoreAsciiCase(rName1, rName2 ) < 0;
-}
 
 class WorkbookGlobals
 {

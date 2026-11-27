@@ -1371,7 +1371,7 @@ void SwWW8ReferencedFltEndStack::SetAttrInDoc( const SwPosition& rTmpPos,
             if ( pFltBookmark != nullptr && pFltBookmark->IsTOCBookmark() )
             {
                 const OUString& rName = pFltBookmark->GetName();
-                std::set< OUString, SwWW8::ltstr >::const_iterator aResult = m_aReferencedTOCBookmarks.find(rName);
+                const auto aResult = m_aReferencedTOCBookmarks.find(rName);
                 if ( aResult == m_aReferencedTOCBookmarks.end() )
                 {
                     bInsertBookmarkIntoDoc = false;

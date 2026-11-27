@@ -53,6 +53,7 @@
 #include <fmtornt.hxx>
 #include <fmtsrnd.hxx>
 #include <ndtxt.hxx>
+#include <comphelper/stl_types.hxx>
 #include <editeng/lrspitem.hxx>
 #include <o3tl/sorted_vector.hxx>
 #include <oox/ole/olehelper.hxx>
@@ -447,17 +448,6 @@ private:
 };
 
 
-namespace SwWW8
-{
-    struct ltstr
-    {
-        bool operator()(std::u16string_view r1, std::u16string_view r2) const
-        {
-            return o3tl::compareToIgnoreAsciiCase(r1, r2)<0;
-        }
-    };
-};
-
 class SwWW8ReferencedFltEndStack : public SwFltEndStack
 {
 public:
@@ -468,7 +458,7 @@ public:
 
     // Keep track of referenced TOC bookmarks in order to suppress the import
     // of unreferenced ones.
-    std::set<OUString, SwWW8::ltstr> m_aReferencedTOCBookmarks;
+    std::set<OUString, comphelper::compareIgnoreAsciiCaseLess> m_aReferencedTOCBookmarks;
 protected:
     virtual void SetAttrInDoc( const SwPosition& rTmpPos,
                                SwFltStackEntry& rEntry ) override;
@@ -486,7 +476,7 @@ public:
     //Keep track of variable names created with fields, and the bookmark
     //mapped to their position, hopefully the same, but very possibly
     //an additional pseudo bookmark
-    std::map<OUString, OUString, SwWW8::ltstr> m_aFieldVarNames;
+    std::map<OUString, OUString, comphelper::compareIgnoreAsciiCaseLess> m_aFieldVarNames;
 private:
     SwFltStackEntry *RefToVar(const SwField* pField,SwFltStackEntry& rEntry);
     virtual void SetAttrInDoc(const SwPosition& rTmpPos,

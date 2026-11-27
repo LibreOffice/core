@@ -1417,8 +1417,7 @@ SwFltStackEntry *SwWW8FltRefStack::RefToVar(const SwField* pField,
     {
         //Get the name of the ref field, and see if actually a variable
         const OUString sName = pField->GetPar1();
-        std::map<OUString, OUString, SwWW8::ltstr>::const_iterator
-            aResult = m_aFieldVarNames.find(sName);
+        const auto aResult = m_aFieldVarNames.find(sName);
 
         if (aResult != m_aFieldVarNames.end())
         {
@@ -1440,8 +1439,7 @@ OUString SwWW8ImplReader::GetMappedBookmark(std::u16string_view rOrigName)
 
     //See if there has been a variable set with this name, if so get
     //the pseudo bookmark name that was set with it.
-    std::map<OUString, OUString, SwWW8::ltstr>::const_iterator aResult =
-            m_xReffingStck->m_aFieldVarNames.find(sName);
+    const auto aResult = m_xReffingStck->m_aFieldVarNames.find(sName);
 
     return (aResult == m_xReffingStck->m_aFieldVarNames.end())
         ? sName : (*aResult).second;

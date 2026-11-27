@@ -23,6 +23,7 @@
 #include <string_view>
 #include <unordered_map>
 
+#include <comphelper/stl_types.hxx>
 #include <o3tl/hash_combine.hxx>
 #include <oox/helper/storagebase.hxx>
 #include <address.hxx>
@@ -82,10 +83,7 @@ namespace oox::xls {
 class ExcelFilter;
 
 /** Functor for case-insensitive string comparison, usable in maps etc. */
-struct IgnoreCaseCompare
-{
-    bool operator()( std::u16string_view rName1, std::u16string_view rName2 ) const;
-};
+using IgnoreCaseCompare = comphelper::compareIgnoreAsciiCaseLess; // TODO: compare with collator
 
 class AddressConverter;
 class ConnectionsBuffer;
