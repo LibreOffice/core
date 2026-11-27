@@ -21,7 +21,7 @@
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include <basegfx/numeric/ftools.hxx>
 #include <basegfx/polygon/b2dpolypolygoncutter.hxx>
-#include <b2dpolypolygonsweep.hxx>
+#include <b2dpolypolygongraph.hxx>
 #include <basegfx/polygon/b2dpolygoncutandtouch.hxx>
 #include <basegfx/polygon/b2dpolypolygontools.hxx>
 #include <basegfx/curve/b2dcubicbezier.hxx>
@@ -343,7 +343,7 @@ namespace basegfx::utils
                 if(bStroke)
                 {
                     // line clipping, the lines are cut where they cross the clip border
-                    aRetval = clipStrokeBySweep(rCandidate, rClip, SweepFillRule::EvenOdd, bInside,
+                    aRetval = clipStrokeByGraph(rCandidate, rClip, FillRule::EvenOdd, bInside,
                                                 pPointLimit);
                 }
                 else
@@ -393,9 +393,9 @@ namespace basegfx::utils
                     }
 
                     // area clipping, both filled even-odd
-                    aRetval = solvePolygonsBySweep(
-                        rCandidate, SweepFillRule::EvenOdd, rClip, SweepFillRule::EvenOdd,
-                        bInside ? SweepOperation::And : SweepOperation::Diff, pPointLimit);
+                    aRetval = solvePolygonsByGraph(
+                        rCandidate, FillRule::EvenOdd, rClip, FillRule::EvenOdd,
+                        bInside ? PolygonOperation::And : PolygonOperation::Diff, pPointLimit);
 
                     if (pPointLimit && !*pPointLimit)
                     {

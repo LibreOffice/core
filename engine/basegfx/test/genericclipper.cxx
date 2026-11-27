@@ -101,13 +101,13 @@ public:
 
     void validateOr()
     {
-        const char* const pValid="m0 0h100v150h-75v-50h-5v50h-20v-50zm25 100h50v-50h-50z";
+        const char* const pValid="m0 0h100v150h-75v-50h-5v50h-20v-50zm75 100v-50h-50v50z";
         validate("validateOr", pValid, &utils::solvePolygonOperationOr);
     }
 
     void validateXor()
     {
-        const char* const pValid="m0 0h100v150h-75v-50h-5v-10h-20zm25 100h50v-50h-50zm-25 0h20v50h-20z";
+        const char* const pValid="m0 0h100v150h-75v-50h-5v-10h-20zm0 100h20v50h-20zm75 0v-50h-50v50z";
         validate("validateXor", pValid, &utils::solvePolygonOperationXor);
     }
 
@@ -119,7 +119,7 @@ public:
 
     void validateDiff()
     {
-        const char* const pValid="m0 0h100v150h-75v-50h-5v-10h-20zm25 100h50v-50h-50z";
+        const char* const pValid="m0 0h100v150h-75v-50h-5v-10h-20zm75 100v-50h-50v50z";
         validate("validateDiff", pValid, &utils::solvePolygonOperationDiff);
     }
 
@@ -134,6 +134,12 @@ public:
         B2DPolyPolygon aA, aB;
         CPPUNIT_ASSERT(utils::importFromSvgD(aA, OUString::createFromAscii(pSvgA), false, nullptr));
         CPPUNIT_ASSERT(utils::importFromSvgD(aB, OUString::createFromAscii(pSvgB), false, nullptr));
+        checkOperations(pName, aA, aB);
+    }
+
+    static void checkOperations(const char* pName, const B2DPolyPolygon& aA,
+                                const B2DPolyPolygon& aB)
+    {
         B2DRange aRange(aA.getB2DRange());
         aRange.expand(aB.getB2DRange());
 
@@ -368,6 +374,31 @@ public:
         }
     }
 
+    void testEdgeThroughLowestPointOfCircle()
+    {
+        // an edge of the rectangle runs through the lowest point of the circle, where its two
+        // segments leave in opposite directions
+        checkOperations(
+            "edge through the lowest point of a circle",
+            B2DPolyPolygon(utils::createPolygonFromCircle(B2DPoint(2, 6), 1.79188119365011)),
+            B2DPolyPolygon(utils::createPolygonFromRect(B2DRange(2, 3, 3, 5))));
+    }
+
+    void testLineThroughAreaCorner()
+    {
+        // a line that only touches a corner of the area is outside of it
+        const B2DPolyPolygon aLine(B2DPolygon{ { 2, 6 }, { 4, 0 } });
+        B2DPolygon aTriangle{ { 2, 3 }, { 3, 3 }, { 1, 0 } };
+        aTriangle.setClosed(true);
+
+        CPPUNIT_ASSERT_EQUAL(sal_uInt32(0),
+                             utils::clipPolyPolygonOnPolyPolygon(aLine, B2DPolyPolygon(aTriangle),
+                                                                 true, true)
+                                 .count());
+        CPPUNIT_ASSERT_EQUAL(aLine, utils::clipPolyPolygonOnPolyPolygon(
+                                        aLine, B2DPolyPolygon(aTriangle), false, true));
+    }
+
     void testManyCrossingLines()
     {
         // lines that cross each other very often are clipped all the same
@@ -398,6 +429,8 @@ public:
     CPPUNIT_TEST(testLineOfNoLength);
     CPPUNIT_TEST(testLineNearCrossingOutlines);
     CPPUNIT_TEST(testAreasCrossingAtFlatAngle);
+    CPPUNIT_TEST(testEdgeThroughLowestPointOfCircle);
+    CPPUNIT_TEST(testLineThroughAreaCorner);
     CPPUNIT_TEST(testManyCrossingLines);
     CPPUNIT_TEST_SUITE_END();
 };

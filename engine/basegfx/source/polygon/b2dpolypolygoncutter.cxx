@@ -18,7 +18,7 @@
  */
 
 #include <basegfx/polygon/b2dpolypolygoncutter.hxx>
-#include <b2dpolypolygonsweep.hxx>
+#include <b2dpolypolygongraph.hxx>
 #include <basegfx/point/b2dpoint.hxx>
 #include <basegfx/vector/b2dvector.hxx>
 #include <basegfx/vector/b2enums.hxx>
@@ -66,8 +66,8 @@ namespace basegfx::utils
 
         B2DPolyPolygon createNonzeroConform(const B2DPolyPolygon& rCandidate)
         {
-            return solvePolygonsBySweep(rCandidate, SweepFillRule::Nonzero, B2DPolyPolygon(),
-                                        SweepFillRule::EvenOdd, SweepOperation::Fill);
+            return solvePolygonsByGraph(rCandidate, FillRule::Nonzero, B2DPolyPolygon(),
+                                        FillRule::EvenOdd, PolygonOperation::Fill);
         }
 
         B2DPolyPolygon stripDispensablePolygons(const B2DPolyPolygon& rCandidate, bool bKeepAboveZero)
@@ -179,11 +179,11 @@ namespace basegfx::utils
 
         B2DPolyPolygon prepareForPolygonOperation(const B2DPolyPolygon& rCandidate)
         {
-            // the area filled even-odd, without crossings; a polygon the sweep gives back as it
+            // the area filled even-odd, without crossings; a polygon the graph gives back as it
             // was can still be one without area or turned the wrong way
-            B2DPolyPolygon aRetval(solvePolygonsBySweep(rCandidate, SweepFillRule::EvenOdd,
-                                                        B2DPolyPolygon(), SweepFillRule::EvenOdd,
-                                                        SweepOperation::Fill));
+            B2DPolyPolygon aRetval(solvePolygonsByGraph(rCandidate, FillRule::EvenOdd,
+                                                        B2DPolyPolygon(), FillRule::EvenOdd,
+                                                        PolygonOperation::Fill));
             aRetval = stripNeutralPolygons(aRetval);
 
             return correctOrientations(aRetval);
@@ -209,8 +209,8 @@ namespace basegfx::utils
                     return aRetval;
                 }
 
-                return solvePolygonsBySweep(rCandidateA, SweepFillRule::EvenOdd, rCandidateB,
-                                            SweepFillRule::EvenOdd, SweepOperation::Or);
+                return solvePolygonsByGraph(rCandidateA, FillRule::EvenOdd, rCandidateB,
+                                            FillRule::EvenOdd, PolygonOperation::Or);
             }
         }
 
@@ -234,8 +234,8 @@ namespace basegfx::utils
                     return aRetval;
                 }
 
-                return solvePolygonsBySweep(rCandidateA, SweepFillRule::EvenOdd, rCandidateB,
-                                            SweepFillRule::EvenOdd, SweepOperation::Xor);
+                return solvePolygonsByGraph(rCandidateA, FillRule::EvenOdd, rCandidateB,
+                                            FillRule::EvenOdd, PolygonOperation::Xor);
             }
         }
 
@@ -293,8 +293,8 @@ namespace basegfx::utils
                     return B2DPolyPolygon();
                 }
 
-                return solvePolygonsBySweep(rCandidateA, SweepFillRule::EvenOdd, rCandidateB,
-                                            SweepFillRule::EvenOdd, SweepOperation::And);
+                return solvePolygonsByGraph(rCandidateA, FillRule::EvenOdd, rCandidateB,
+                                            FillRule::EvenOdd, PolygonOperation::And);
             }
         }
 
@@ -316,8 +316,8 @@ namespace basegfx::utils
                     return rCandidateA;
                 }
 
-                return solvePolygonsBySweep(rCandidateA, SweepFillRule::EvenOdd, rCandidateB,
-                                            SweepFillRule::EvenOdd, SweepOperation::Diff);
+                return solvePolygonsByGraph(rCandidateA, FillRule::EvenOdd, rCandidateB,
+                                            FillRule::EvenOdd, PolygonOperation::Diff);
             }
         }
 
