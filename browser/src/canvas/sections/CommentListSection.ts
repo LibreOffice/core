@@ -3662,9 +3662,31 @@ export class CommentSection extends CanvasSectionObject {
 
 			if (reLayout && app.map._docLayer._docType === 'text')
 				this.updateThreadInfoIndicator();
+
+			if (app.map._docLayer._docType === 'text' && app.map._textInput.setA11yComments)
+				app.map._textInput.setA11yComments(this.getA11yComments());
 		});
 
 		app.sectionContainer.requestReDraw();
+	}
+
+	private getA11yComments(): Array<any> {
+		return this.sectionProperties.commentList
+			.filter((comment: Comment) => comment.sectionProperties.data.id !== 'new'
+				&& !comment.pendingInit
+				&& !comment.sectionProperties.data.trackchange
+				&& comment.sectionProperties.data.layoutStatus !== CommentLayoutStatus.DELETED
+				&& Array.isArray(comment.sectionProperties.data.anchorPos)
+				&& (this.sectionProperties.showResolved
+					|| comment.sectionProperties.data.resolved !== 'true'))
+			.map((comment: Comment) => ({
+				id: comment.sectionProperties.data.id,
+				author: comment.sectionProperties.data.author,
+				text: comment.sectionProperties.contentText
+					? comment.sectionProperties.contentText.textContent
+					: comment.sectionProperties.data.text,
+				anchorPos: comment.sectionProperties.data.anchorPos,
+			}));
 	}
 
 	private updateThreadInfoIndicator(): void {

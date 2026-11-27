@@ -83,6 +83,13 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 	onRemove: function() {
 		this._cancelCaretDescription();
+		clearTimeout(this._commentRegionsTimer);
+		clearTimeout(this._headingJump);
+		this._commentRegionsTimer = null;
+		this._headingJump = null;
+		this._commentsListKey = null;
+		this._commentsKey = null;
+		this._commentLinks = null;
 		this._map.off('doclayerinit', this._bindCanvasFocusGuard, this);
 		this._map.off('doclayerinit', this._updateA11yEditableState, this);
 		this._map.off('updateparts', this._onA11yPartChanged, this);
@@ -721,11 +728,13 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		};
 
 		this._headingsAbove = createContextRegion('a11y-headings-above');
+		this._commentsAbove = createContextRegion('a11y-comments-above');
 		this._contextBefore = createContextRegion('a11y-context-before');
 		this._contextList = createContextRegion('a11y-context-list');
 		this._contextTable = createContextRegion('a11y-context-table');
 		this._contextAfter = createContextRegion('a11y-context-after');
 		this._headingsBelow = createContextRegion('a11y-headings-below');
+		this._commentsBelow = createContextRegion('a11y-comments-below');
 		for (const region of [this._contextBefore, this._contextAfter]) {
 			window.L.DomEvent.on(region, 'focusin', this._onContextFocus, this);
 			window.L.DomEvent.on(region, 'click auxclick contextmenu dragstart', this._onLinkEvent,
@@ -933,6 +942,113 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._headingJump = setTimeout(this._endHeadingJump.bind(this), 1000);
 	},
 
+	_jumpToComment: function(id) {
+		app.map.sendUnoCommand('.uno:GotoComment', { Id: { type: 'string', value: id } });
+		clearTimeout(this._headingJump);
+		this._headingJump = setTimeout(this._endHeadingJump.bind(this), 1000);
+	},
+
+	// comments: [{ id, author, text, anchorPos }] of the comments shown, anchorPos in twips
+	setA11yComments: function(comments) {
+		const key = JSON.stringify(comments);
+		if (key === this._commentsListKey)
+			return;
+		this._commentsListKey = key;
+		this._comments = comments;
+		this._initContextRegions();
+		this._scheduleCommentRegions();
+	},
+
+	_scheduleCommentRegions: function() {
+		clearTimeout(this._commentRegionsTimer);
+		this._commentRegionsTimer = setTimeout(() => {
+			this._commentRegionsTimer = null;
+			this._fillCommentRegions();
+		}, 300);
+	},
+
+	_commentLinkElement: function(comment) {
+		this._commentLinks = this._commentLinks || new Map();
+		const id = String(comment.id);
+		let element = this._commentLinks.get(id);
+		if (!element) {
+			element = document.createElement('div');
+			const link = document.createElement('a');
+			link.href = '#';
+			link.dataset.commentLink = id;
+			link.addEventListener('click', (event) => {
+				event.preventDefault();
+				this._jumpToComment(link.dataset.commentLink);
+			});
+			element.appendChild(link);
+			this._commentLinks.set(id, element);
+		}
+		const name = _('Comment by {0}: {1}').replace('{0}', () => comment.author)
+			.replace('{1}', () => comment.text);
+		if (element.firstChild.textContent !== name)
+			element.firstChild.textContent = name;
+		return element;
+	},
+
+	_fillCommentRegions: function() {
+		if (!this._commentsAbove || !this._comments || this._map.getDocType() !== 'text')
+			return;
+
+		const given = new Set();
+		for (const mark of this._container.querySelectorAll('[data-comment-id], [data-comment-anchor]'))
+			given.add(mark.dataset.commentId || mark.dataset.commentAnchor);
+		const caretY = app.file.textCursor.rectangle.y1;
+		const away = this._comments.filter((comment) => !given.has(String(comment.id)));
+		const split = away.findIndex((comment) => comment.anchorPos[1] >= caretY);
+		const above = split < 0 ? away : away.slice(0, split);
+		const below = split < 0 ? [] : away.slice(split);
+
+		const key = JSON.stringify([above, below].map((list) => list.map((comment) =>
+			[comment.id, comment.author, comment.text])));
+		if (key === this._commentsKey)
+			return;
+		this._commentsKey = key;
+
+		const focused = document.activeElement;
+		const focusedId = focused && (this._commentsAbove.contains(focused) || this._commentsBelow.contains(focused))
+			? focused.dataset.commentLink : undefined;
+		const listed = new Set(above.concat(below).map((comment) => String(comment.id)));
+		for (const [id, element] of this._commentLinks || []) {
+			if (!listed.has(id)) {
+				element.remove();
+				this._commentLinks.delete(id);
+			}
+		}
+		const place = (region, comments) => {
+			const wanted = comments.map((comment) => this._commentLinkElement(comment));
+			const set = new Set(wanted);
+			for (const child of Array.from(region.children)) {
+				if (!set.has(child))
+					child.remove();
+			}
+			wanted.forEach((element, index) => {
+				if (region.children[index] !== element)
+					region.insertBefore(element, region.children[index] || null);
+			});
+			if (!comments.length)
+				region.remove();
+			else if (!region.isConnected)
+				this._container.insertBefore(region, region === this._commentsAbove
+					? this._contextBefore : this._headingsBelow.nextSibling);
+		};
+		// an empty region next to the editable makes Chromium recreate the editable's accessible object
+		place(this._commentsAbove, above);
+		place(this._commentsBelow, below);
+		if (focusedId !== undefined && !this._container.contains(document.activeElement)) {
+			const same = this._commentLinks.get(focusedId);
+			if (same)
+				same.firstChild.focus();
+			else
+				this.focus();
+		}
+		this._placeContextRegions();
+	},
+
 	_endHeadingJump: function() {
 		if (!this._headingJump)
 			return;
@@ -1081,6 +1197,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._linkCommentDetails();
 		this._linkChangeDetails();
 		this._fillHeadingRegions();
+		this._scheduleCommentRegions();
 		this._placeContextRegions();
 		this._endHeadingJump();
 	},
@@ -1310,6 +1427,13 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			&& (this._headingsAbove.contains(active) || this._headingsBelow.contains(active))) {
 			window.L.DomEvent.stop(ev);
 			this._jumpToHeading(parseInt(active.dataset.index), active.dataset.target);
+			return;
+		}
+		const movesOn = ev.key.startsWith('Arrow') || (ev.key.length === 1 && !ev.ctrlKey && !ev.altKey && !ev.metaKey);
+		if (movesOn && active && active.dataset && active.dataset.commentLink
+			&& (this._commentsAbove.contains(active) || this._commentsBelow.contains(active))) {
+			window.L.DomEvent.stop(ev);
+			this._jumpToComment(active.dataset.commentLink);
 			return;
 		}
 		const inContext = active && (this._contextBefore.contains(active) || this._contextList.contains(active)

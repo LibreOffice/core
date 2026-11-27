@@ -375,7 +375,7 @@ window.L.Map.include({
 			'.uno:ToolbarMode?Mode:string=notebookbar_online.ui', '.uno:ToolbarMode?Mode:string=Default',
 			'.uno:ExportToEPUB', '.uno:ExportToPDF', '.uno:ExportDirectToPDF', '.uno:MoveKeepInsertMode', '.uno:ShowRuler',
 			'.uno:Navigator', '.uno:Navigator?Navigator:bool=true', '.uno:Navigator?Navigator:bool=false',
-			'.uno:GotoPage',
+			'.uno:GotoPage', '.uno:GotoComment',
 			// Selecting does not change the document, so a viewer may use it.
 			// Copy goes through the clipboard path and never reaches here.
 			'.uno:SelectAll'];
