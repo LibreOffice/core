@@ -50,6 +50,7 @@
 #include <svx/fillbitmaplink.hxx>
 #include <tools/urlobj.hxx>
 #include <unotools/charclass.hxx>
+#include <cassert>
 #include <utility>
 
 using namespace ::com::sun::star;
@@ -168,6 +169,7 @@ DocumentLinksAdministrationManager::DocumentLinksAdministrationManager( SwDoc& i
     , m_pLinkMgr( new sfx2::LinkManager(nullptr) )
     , m_pFillBitmapLinkTracker( new FillBitmapLinkTracker(*m_pLinkMgr) )
     , m_rDoc( i_rSwdoc )
+    , m_chosenLinks(nullptr)
 {
 }
 
@@ -274,6 +276,26 @@ DocumentLinksAdministrationManager::GetLinkUpdateOnLoad() const
     if (nLinkMode == AUTOMATIC && !bAskUpdate && !pShell->IsTrustedLocationForUpdatingLinks())
         bAskUpdate = true;
     return bAskUpdate ? LinkUpdateOnLoad::Ask : LinkUpdateOnLoad::Update;
+}
+
+void DocumentLinksAdministrationManager::SetChosenLinks(
+    std::vector<sfx2::SvBaseLink const *> & links)
+{
+    assert(m_chosenLinks == nullptr);
+    m_chosenLinks = &links;
+}
+
+void DocumentLinksAdministrationManager::ResetChosenLinks() {
+    assert(m_chosenLinks != nullptr);
+    m_chosenLinks = nullptr;
+}
+
+bool DocumentLinksAdministrationManager::AddChosenLink(sfx2::SvBaseLink const * link) {
+    if (m_chosenLinks == nullptr) {
+        return false;
+    }
+    m_chosenLinks->push_back(link);
+    return true;
 }
 
 bool DocumentLinksAdministrationManager::GetData( const OUString& rItem, const OUString& rMimeType,

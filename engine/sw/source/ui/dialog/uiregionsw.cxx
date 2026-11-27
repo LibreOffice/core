@@ -45,6 +45,7 @@
 #include <wdocsh.hxx>
 #include <view.hxx>
 #include <wrtsh.hxx>
+#include <chosenlinkfiles.hxx>
 #include <column.hxx>
 #include <fmtclbl.hxx>
 #include <fmtfsize.hxx>
@@ -765,6 +766,7 @@ IMPL_LINK_NOARG(SwEditRegionDlg, OkHdl, weld::Button&, void)
     m_rSh.StartAllAction();
     m_rSh.StartUndo();
     m_rSh.ResetSelect( nullptr,false, ScrollSizeMode::ScrollSizeDefault );
+    ChosenLinkFiles const chosen(m_rSh);
 
     std::unique_ptr<weld::TreeIter> xIter(m_xTree->make_iterator());
     if (m_xTree->get_iter_first(*xIter))
@@ -1449,6 +1451,7 @@ short SwInsertSectionTabDialog::Ok()
     short nRet = SfxTabDialogController::Ok();
     OSL_ENSURE(m_pSectionData, "SwInsertSectionTabDialog: no SectionData?");
     const SfxItemSet* pOutputItemSet = GetOutputItemSet();
+    ChosenLinkFiles const chosen(m_rWrtSh);
     m_rWrtSh.InsertSection(*m_pSectionData, pOutputItemSet);
     return nRet;
 }

@@ -325,6 +325,10 @@ public:
     virtual void PerformLinkUpdate() override;
     virtual bool HasUpdatableLinks() const override;
 
+    // Offers the user to allow the links of the document to be updated (in the infobar of the
+    // outermost document, which decides for an embedded one):
+    void OfferLinkUpdate();
+
     cpo::uno::Reference< css::frame::XController >
                                 GetController();
 

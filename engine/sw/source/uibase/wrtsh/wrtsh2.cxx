@@ -43,6 +43,7 @@
 #include <view.hxx>
 #include <swevent.hxx>
 #include <section.hxx>
+#include <chosenlinkfiles.hxx>
 #include <navicont.hxx>
 #include <txtinet.hxx>
 #include <cmdid.h>
@@ -872,6 +873,7 @@ void SwWrtShell::NavigatorPaste(const NaviContentBookmark& rBkmk)
                 + o3tl::getToken(rsURL, 1, '#');
         aSection.SetLinkFileName( aLinkFile );
         aSection.SetProtectFlag( true );
+        ChosenLinkFiles const chosen(*this);
         const SwSection* pIns = InsertSection( aSection );
         if (sInsert == "sectioncopy" && pIns)
         {

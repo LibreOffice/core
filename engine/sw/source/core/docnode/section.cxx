@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <hintids.hxx>
 #include <osl/diagnose.h>
+#include <o3tl/string_view.hxx>
 #include <sot/exchange.hxx>
 #include <svl/stritem.hxx>
 #include <sfx2/docfile.hxx>
@@ -1367,7 +1368,19 @@ void lcl_MarkBroken(SwDoc& rDoc, SwSection& rSection)
                 if ( pSrcDoc != &rDoc &&
                      rSection.IsProtectFlag() )
                 {
-                    pSrcDoc->getIDocumentLinksAdministration().GetLinkManager().UpdateAllLinks( false, u""_ustr );
+                    // That is done only while the user allows the links of the document to be
+                    // updated (also for a file that the user chose), and else offered:
+                    SwDocShell * const docShell = rDoc.GetDocShell();
+                    if (docShell != nullptr
+                        && docShell->getEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+                    {
+                        pSrcDoc->getIDocumentLinksAdministration().GetLinkManager().UpdateAllLinks( false, u""_ustr );
+                    } else if (docShell != nullptr
+                               && !pSrcDoc->getIDocumentLinksAdministration().GetLinkManager()
+                                       .GetLinks().empty())
+                    {
+                        docShell->OfferLinkUpdate();
+                    }
                 }
 
                 if( oCpyRg )
@@ -1571,7 +1584,30 @@ void SwSection::CreateLink( LinkCreateType eCreateType )
         break;
 
     case LinkCreateType::Update: // Connect Link and update
-        pLnk->Update();
+        {
+            // A new or changed link reads its file only when the user chose that file or allows the
+            // links of the document to be updated, and else offers that update (and a link that
+            // names no file, only a region of this document, reads no file):
+            SwDocShell * const docShell = pFormat->GetDoc().GetDocShell();
+            if (m_Data.GetType() == SectionType::FileLink
+                && o3tl::getToken(sCmd, 0, sfx2::cTokenSeparator).empty())
+            {
+                pLnk->Update();
+            } else if (pFormat->GetDoc().GetDocumentLinksAdministrationManager()
+                           .AddChosenLink(pLnk))
+            {
+                pLnk->Update();
+            } else if (docShell != nullptr
+                       && docShell->getEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+            {
+                pLnk->Update();
+            } else {
+                pLnk->Connect();
+                if (docShell != nullptr) {
+                    docShell->OfferLinkUpdate();
+                }
+            }
+        }
         break;
     case LinkCreateType::NONE: break;
     }

@@ -54,6 +54,7 @@
 #include <unotools/datetime.hxx>
 #include <unotools/tempfile.hxx>
 #include <osl/file.hxx>
+#include <vcl/graph.hxx>
 #include <vcl/virdev.hxx>
 #include <unotxdoc.hxx>
 #include <vcl/BitmapReadAccess.hxx>
@@ -74,6 +75,7 @@
 #include <com/sun/star/embed/Aspects.hpp>
 #include <com/sun/star/embed/EmbedStates.hpp>
 #include <com/sun/star/embed/XEmbeddedObject.hpp>
+#include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
@@ -89,6 +91,7 @@
 #include <svx/fillbitmaplink.hxx>
 #include <svx/xbtmpit.hxx>
 #include <svx/xdef.hxx>
+#include <chosenlinkfiles.hxx>
 #include <ndole.hxx>
 #include <ndtxt.hxx>
 #include <section.hxx>
@@ -1986,11 +1989,12 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorHidesInsertFile
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorInsertFile)
 {
     // Given a master document with its Navigator open, in an app whose file picker gives the
-    // picked file itself:
+    // picked file itself (and with the links of the document not allowed to be updated):
     createSwGlobalDoc("master-cached-sections.odm");
     getSwTextDoc()->initializeForTiledRendering({});
     SwTestViewCallback aView;
     SwView* pView = getSwDocShell()->GetView();
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
 
     static OString aPickedUrl;
     aPickedUrl = createFileURL(u"master-chapter.odt").toUtf8();
@@ -2031,6 +2035,9 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorInsertFile)
     text::SectionFileLink aLink;
     xSection->getPropertyValue(u"FileLink"_ustr) >>= aLink;
     CPPUNIT_ASSERT_EQUAL(createFileURL(u"master-chapter.odt"), aLink.FileURL);
+    // And the section shows the file, which the user picked:
+    uno::Reference<text::XTextContent> content(xSection, uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"Text of the chapter file"_ustr, content->getAnchor()->getString());
 
     pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, false);
     Scheduler::ProcessEventsToIdle();
@@ -6980,6 +6987,124 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testEditSectionsDialogKeepsNoLink) {
     text::SectionFileLink link;
     section->getPropertyValue(u"FileLink"_ustr) >>= link;
     CPPUNIT_ASSERT_EQUAL(OUString(), link.FileURL);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSectionLinkWaitsForLinkUpdates) {
+    // Given a document whose links are not allowed to be updated (as after loading it):
+    createDoc();
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
+
+    // When a section that links to a file is inserted with no dialog in which the user picks it:
+    SwSectionData data(SectionType::FileLink, UIName(u"Section"_ustr));
+    data.SetLinkFileName(createFileURL(u"master-chapter.odt"));
+    getSwDocShell()->GetWrtShell()->InsertSection(data);
+
+    // Then the section does not show the file:
+    uno::Reference<text::XTextSectionsSupplier> supplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextContent> section(
+        supplier->getTextSections()->getByName(u"Section"_ustr), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(OUString(), section->getAnchor()->getString());
+
+    // And when the user allows the links to be updated, then it shows the file:
+    getSwDocShell()->AllowLinkUpdate();
+    CPPUNIT_ASSERT_EQUAL(u"Text of the chapter file"_ustr, section->getAnchor()->getString());
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChosenLinkFileWaitsWithItsOwnLinks) {
+    // Given a document whose links are not allowed to be updated (as after loading it):
+    createDoc();
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
+
+    // When the user chooses a file that holds a linked image for a section to link to:
+    SwSectionData data(SectionType::FileLink, UIName(u"Section"_ustr));
+    data.SetLinkFileName(createFileURL(u"chapter-linked-image.fodt"));
+    {
+        ChosenLinkFiles const chosen(*getSwDocShell()->GetWrtShell());
+        getSwDocShell()->GetWrtShell()->InsertSection(data);
+    }
+
+    // Then the section shows the file:
+    uno::Reference<text::XTextSectionsSupplier> sections(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextContent> section(
+        sections->getTextSections()->getByName(u"Section"_ustr), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"Text of the chapter file"_ustr, section->getAnchor()->getString());
+
+    // And it does not show the image:
+    uno::Reference<text::XTextGraphicObjectsSupplier> supplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexAccess> images(
+        supplier->getGraphicObjects(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> image(images->getByIndex(0), uno::UNO_QUERY_THROW);
+    uno::Reference<graphic::XGraphic> graphic(
+        image->getPropertyValue(u"Graphic"_ustr), uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(GraphicType::Default, Graphic(graphic).GetType());
+
+    // And the infobar offers to allow the links to be updated:
+    CPPUNIT_ASSERT(SfxViewFrame::GetFirst(getSwDocShell())->HasInfoBarWithID(u"enablecontent"));
+
+    // And when the user allows that, then the section shows the image (in a frame that the update
+    // of the section made anew):
+    getSwDocShell()->AllowLinkUpdate();
+    image.set(images->getByIndex(0), uno::UNO_QUERY_THROW);
+    graphic.set(image->getPropertyValue(u"Graphic"_ustr), uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(GraphicType::Bitmap, Graphic(graphic).GetType());
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChosenProtectedLinkFileWaitsWithItsSectionLinks) {
+    // Given a document whose links are not allowed to be updated (as after loading it):
+    createDoc();
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
+
+    // When the user chooses a file that holds a linked section for a protected section to link to
+    // (as the Navigator of a master document makes):
+    SwSectionData data(SectionType::FileLink, UIName(u"Section"_ustr));
+    data.SetLinkFileName(createFileURL(u"chapter-linked-section.fodt"));
+    data.SetProtectFlag(true);
+    {
+        ChosenLinkFiles const chosen(*getSwDocShell()->GetWrtShell());
+        getSwDocShell()->GetWrtShell()->InsertSection(data);
+    }
+
+    // Then the section shows the file, but not the file that its own section links to:
+    uno::Reference<text::XTextSectionsSupplier> sections(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextContent> section(
+        sections->getTextSections()->getByName(u"Section"_ustr), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(
+        section->getAnchor()->getString().indexOf(u"Text of the outer chapter file") != -1);
+    CPPUNIT_ASSERT_EQUAL(
+        sal_Int32(-1), section->getAnchor()->getString().indexOf(u"Text of the chapter file"));
+
+    // And the infobar offers to allow the links to be updated:
+    CPPUNIT_ASSERT(SfxViewFrame::GetFirst(getSwDocShell())->HasInfoBarWithID(u"enablecontent"));
+
+    // And when the user allows that, then the section also shows the file that its own section
+    // links to:
+    getSwDocShell()->AllowLinkUpdate();
+    CPPUNIT_ASSERT(section->getAnchor()->getString().indexOf(u"Text of the chapter file") != -1);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSectionLinkToOwnRegionNeedsNoLinkUpdates) {
+    // Given a document with a section, whose links are not allowed to be updated (as after loading
+    // it):
+    createDoc("own-section.fodt");
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
+
+    // When a section that links to that section of the same document (naming no file) is inserted:
+    SwWrtShell * const shell = getSwDocShell()->GetWrtShell();
+    shell->SttEndDoc(/*bStt=*/false);
+    SwSectionData data(SectionType::FileLink, UIName(u"Section"_ustr));
+    data.SetLinkFileName(
+        OUStringChar(sfx2::cTokenSeparator) + OUStringChar(sfx2::cTokenSeparator)
+        + u"Source|region"_ustr);
+    shell->InsertSection(data);
+
+    // Then the section shows that section:
+    uno::Reference<text::XTextSectionsSupplier> sections(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextContent> section(
+        sections->getTextSections()->getByName(u"Section"_ustr), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"Text of the own section"_ustr, section->getAnchor()->getString());
+
+    // And the infobar does not offer to allow the links to be updated:
+    CPPUNIT_ASSERT(!SfxViewFrame::GetFirst(getSwDocShell())->HasInfoBarWithID(u"enablecontent"));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

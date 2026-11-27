@@ -38,6 +38,7 @@
 
 #include <wrtsh.hxx>
 #include <view.hxx>
+#include <chosenlinkfiles.hxx>
 #include <docsh.hxx>
 #include <edglbldc.hxx>
 #include <section.hxx>
@@ -1216,6 +1217,7 @@ void SwGlobalTree::InsertRegion( const SwGlblDocContent* _pContent, const Sequen
     const OUString* pFileNames = _rFiles.getConstArray();
     SwWrtShell& rSh = GetParentWindow()->GetCreateView()->GetWrtShell();
     rSh.StartAction();
+    ChosenLinkFiles const chosen(rSh);
     // after insertion of the first new content the 'pCont' parameter becomes invalid
     // find the index of the 'anchor' content to always use a current anchor content
     size_t nAnchorContent = m_pSwGlblDocContents->size() - 1;

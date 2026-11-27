@@ -1314,6 +1314,15 @@ bool SwDocShell::HasUpdatableLinks() const
            && !pDoc->getIDocumentLinksAdministration().GetLinkManager().GetLinks().empty();
 }
 
+void SwDocShell::OfferLinkUpdate() {
+    SfxViewFrame * const frame = SfxViewFrame::GetFirst(this);
+    if (&GetTopShell() != this || frame == nullptr) {
+        SetPendingLinkUpdateInfobar();
+    } else if (!frame->HasInfoBarWithID(u"enablecontent")) {
+        ShowLinkUpdateInfobar();
+    }
+}
+
 uno::Reference< frame::XController >
                                 SwDocShell::GetController()
 {

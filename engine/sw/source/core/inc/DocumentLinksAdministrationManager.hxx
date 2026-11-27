@@ -25,8 +25,10 @@
 #include <memory>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 namespace sfx2 { class LinkManager; }
+namespace sfx2 { class SvBaseLink; }
 class SwDoc;
 class SwContentNode;
 class SwFormat;
@@ -73,6 +75,14 @@ public:
     enum class LinkUpdateOnLoad { Never, Off, Ask, Update };
     LinkUpdateOnLoad GetLinkUpdateOnLoad() const;
 
+    void SetChosenLinks(std::vector<sfx2::SvBaseLink const *> & links);
+
+    void ResetChosenLinks();
+
+    // Records link as one whose file the user chose, while the user chooses such files, and returns
+    // whether it did:
+    bool AddChosenLink(sfx2::SvBaseLink const * link);
+
     //Non-Interface method
     bool SelectServerObj( std::u16string_view rStr, SwPaM*& rpPam, std::optional<SwNodeRange>& rpRange ) const;
 
@@ -91,6 +101,11 @@ private:
     std::unique_ptr<FillBitmapLinkTracker> m_pFillBitmapLinkTracker;
 
     SwDoc& m_rDoc;
+
+    // The links whose files the user chose (e.g., in the "Insert Section" dialog), which are read
+    // even while the links of the document are not allowed to be updated (or null while the user
+    // chooses no such file):
+    std::vector<sfx2::SvBaseLink const *> * m_chosenLinks;
 };
 
 }
