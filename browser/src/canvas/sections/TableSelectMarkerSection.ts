@@ -31,6 +31,21 @@ class TableSelectMarkerSection extends HTMLObjectSection {
 		this.sectionProperties.contextMenuActivated = false;
 	}
 
+	// Only a square around the icon in the middle of the marker takes the pointer. The rest of
+	// the marker lies over the document, often over the line above the table, and a press there
+	// reaches the text.
+	isHit(point: number[]): boolean {
+		if (!super.isHit(point)) return false;
+
+		if (this.sectionProperties.markerType === 'column') {
+			const middle = this.myTopLeft[0] + this.size[0] * 0.5;
+			return Math.abs(point[0] - middle) <= this.size[1] * 0.5;
+		}
+
+		const middle = this.myTopLeft[1] + this.size[1] * 0.5;
+		return Math.abs(point[1] - middle) <= this.size[0] * 0.5;
+	}
+
 	public onMouseEnter(point: cool.SimplePoint, e: MouseEvent): void {
 		this.getHTMLObject()?.classList.add('hovered');
 		this.context.canvas.style.cursor = 'pointer';

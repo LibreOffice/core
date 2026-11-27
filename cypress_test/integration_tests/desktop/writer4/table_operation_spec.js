@@ -358,3 +358,77 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Table operations', { testI
 		cy.cGet('#copy-paste-container tbody').find('tr').should('have.length.greaterThan', 0);
 	});
 });
+
+describe(['tagdesktop'], 'Table select markers', function() {
+	var win;
+
+	function settle() {
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+	}
+
+	function selectionShouldBeEmpty() {
+		cy.getFrameWindow().should(function(w) {
+			expect(w.eval('TextSelections.getStartRectangle()'), 'text selection').to.equal(null);
+		});
+	}
+
+	// The column markers stand above the table in a band of fixed height on the screen, over
+	// the line above the table, while the cursor is in the table.
+	it('A click on the line above the table under a column marker reaches the text', function() {
+		cy.viewport(1600, 900);
+		helper.setupAndLoadDocument('writer/context_leave_table.fodt', false, false, undefined, 'vector=false');
+		cy.getFrameWindow().then(function(w) {
+			win = w;
+		});
+
+		helper.typeIntoDocument('{ctrl}{home}{downarrow}');
+		settle();
+		helper.getBlinkingCursorPosition('lineAbove');
+
+		helper.typeIntoDocument('{downarrow}');
+		cy.cGet('.table-select-marker--column').should('have.length', 2);
+		settle();
+		helper.getBlinkingCursorPosition('inCell');
+
+		// A quarter of the way along the first column, away from the icon in its middle.
+		cy.cGet('.table-select-marker--column').first().then(function($marker) {
+			var rect = $marker[0].getBoundingClientRect();
+			cy.get('@lineAbove').then(function(lineAbove) {
+				cy.cGet('body').realClick({ x: rect.left + rect.width / 4, y: lineAbove.y });
+			});
+		});
+		settle();
+
+		helper.getBlinkingCursorPosition('afterClick');
+		cy.get('@inCell').then(function(inCell) {
+			cy.get('@lineAbove').then(function(lineAbove) {
+				cy.get('@afterClick').then(function(afterClick) {
+					expect(afterClick.y, 'cursor on the line above').to.be.closeTo(lineAbove.y, 3);
+					expect(afterClick.y, 'cursor left the cell').to.be.lessThan(inCell.y);
+				});
+			});
+		});
+		selectionShouldBeEmpty();
+		cy.cGet('.table-select-marker--column').should('not.exist');
+
+		// The icon in the middle of a column marker still selects the column.
+		helper.typeIntoDocument('{downarrow}');
+		cy.cGet('.table-select-marker--column').should('have.length', 2);
+		settle();
+		cy.cGet('.table-select-marker--column').first().then(function($marker) {
+			var rect = $marker[0].getBoundingClientRect();
+			cy.cGet('body').realClick({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+		});
+		settle();
+
+		// The selection of the column ends in its last cell.
+		helper.getBlinkingCursorPosition('afterIconClick');
+		cy.get('@inCell').then(function(inCell) {
+			cy.get('@afterIconClick').then(function(afterIconClick) {
+				expect(afterIconClick.y, 'cursor in the last row').to.be.greaterThan(inCell.y + 5);
+			});
+		});
+	});
+});
