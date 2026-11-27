@@ -15,7 +15,7 @@
  * This file is meant to be used for setting and getting the document states.
  */
 
-/* global app _ cool RenderManager */
+/* global app _ cool GraphicSelection RenderManager */
 
 window.addEventListener('load', function () {
 	app.calc.cellCursor.rectangle = new cool.SimpleRectangle(0, 0, 0, 0);
@@ -201,6 +201,15 @@ app.isFollowingUser = function () {
 
 app.isFollowingEditor = function () {
 	return app.following.mode === 'editor';
+};
+
+// Editing the text of a cell, not of a shape on the sheet.
+app.isACellBeingEdited = function () {
+	return (
+		app.map._docLayer.isCalc() &&
+		app.file.textCursor.visible &&
+		!GraphicSelection.hasActiveSelection()
+	);
 };
 
 // The cell cursor while it is visible, the text cursor otherwise.
