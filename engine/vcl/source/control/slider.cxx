@@ -908,6 +908,8 @@ void Slider::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     rJsonWriter.put("min", mnMinRange);
     rJsonWriter.put("max", mnMaxRange);
     rJsonWriter.put("step", mnLineSize);
+    if (GetStyle() & WB_VERT)
+        rJsonWriter.put("vertical", true);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -41,6 +41,7 @@ JSDialog.slider = function (
 	slider.max = String(data.max ?? 100);
 	slider.step = String(data.step ?? 1);
 	slider.value = String(data.value ?? 0);
+	if (data.vertical) slider.classList.add('ui-slider-upright');
 
 	JSDialog.SetupA11yLabelForLabelableElement(
 		parentContainer,

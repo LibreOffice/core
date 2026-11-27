@@ -85,6 +85,25 @@ CPPUNIT_TEST_FIXTURE(DisposedDumpTest, testDrawingAreaPictureSizeIsInPixels)
     CPPUNIT_ASSERT_EQUAL(sal_Int64(170), oJson->getInt("imagewidth").value_or(0));
     CPPUNIT_ASSERT_EQUAL(sal_Int64(143), oJson->getInt("imageheight").value_or(0));
 }
+
+CPPUNIT_TEST_FIXTURE(DisposedDumpTest, testSliderTellsItIsVertical)
+{
+    ScopedVclPtrInstance<WorkWindow> xWindow(nullptr, WB_APP | WB_STDWORK);
+    VclBuilder aBuilder(xWindow.get(), m_directories.getURLFromSrc(u"/vcl/qa/cppunit/data/"),
+                        u"disposeddump.ui"_ustr, OUString(), {}, false);
+    for (const bool bVertical : { false, true })
+    {
+        VclPtr<vcl::Window> xSlider = aBuilder.get(bVertical ? u"verticalscale" : u"scale");
+        CPPUNIT_ASSERT(xSlider);
+        tools::JsonWriter aJsonWriter;
+        xSlider->DumpAsPropertyTree(aJsonWriter);
+        const OString aJson = aJsonWriter.finishAndGetAsOString();
+        auto oJson = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+        CPPUNIT_ASSERT(oJson);
+        // a horizontal one leaves the field out
+        CPPUNIT_ASSERT_EQUAL(bVertical, oJson->getBool("vertical").value_or(false));
+    }
+}
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

@@ -3982,6 +3982,13 @@ button.has-img img {
 	grid-template-rows: auto 0px;
 }
 
+/* the minimum at the top, as on the desktop, as high as its row */
+.jsdialog.ui-slider.ui-slider-upright {
+	writing-mode: vertical-lr;
+	width: auto;
+	height: 100%;
+}
+
 /* handling show/hide state */
 .hidden {
 	display: none !important;

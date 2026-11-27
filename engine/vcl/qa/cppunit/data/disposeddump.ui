@@ -232,6 +232,12 @@
       </object>
     </child>
     <child>
+      <object class="GtkScale" id="verticalscale">
+        <property name="visible">True</property>
+        <property name="orientation">vertical</property>
+      </object>
+    </child>
+    <child>
       <object class="GtkCalendar" id="calendar">
         <property name="visible">True</property>
       </object>

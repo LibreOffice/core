@@ -447,6 +447,7 @@ interface SliderWidgetJSON extends WidgetJSON {
 	min?: number;
 	max?: number;
 	step?: number;
+	vertical?: boolean; // runs from top to bottom
 }
 
 // type: 'fixedtext'
