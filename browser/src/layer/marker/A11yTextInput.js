@@ -1106,8 +1106,27 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				element.setAttribute('aria-details', details);
 			return comment;
 		};
-		for (const mark of this._container.querySelectorAll('[data-comment-id]'))
-			link(mark, mark.dataset.commentId, 'a11y-comment-' + mark.dataset.commentId, true);
+		const lineDetails = new Map();
+		for (const mark of this._container.querySelectorAll('[data-comment-id]')) {
+			const id = mark.dataset.commentId;
+			const comment = link(mark, id, 'a11y-comment-' + id, true);
+			const line = window.L.Browser.win ? this._contextLineOf(mark) : null;
+			if (!comment || !line)
+				continue;
+			const details = 'a11y-comment-' + id + '-details';
+			copies.set(details, { comment: comment, named: false });
+			if (!lineDetails.has(line))
+				lineDetails.set(line, []);
+			lineDetails.get(line).push(details);
+		}
+		// NVDA+D in browse mode asks the line at its cursor; Orca would announce its details on entering and leaving it
+		for (const line of this._contextLines()) {
+			const details = (lineDetails.get(line) || []).join(' ');
+			if (!details)
+				line.removeAttribute('aria-details');
+			else if (line.getAttribute('aria-details') !== details)
+				line.setAttribute('aria-details', details);
+		}
 		const anchorDetails = [];
 		for (const anchor of this._container.querySelectorAll('[data-comment-anchor]')) {
 			const id = anchor.dataset.commentAnchor;
@@ -1127,6 +1146,31 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		else if (this._textArea.getAttribute('aria-details') !== editableDetails)
 			this._textArea.setAttribute('aria-details', editableDetails);
 		this._fillCommentCopies(copies);
+	},
+
+	_contextLines: function() {
+		if (!this._contextBefore)
+			return [];
+		return [...this._contextBefore.children, ...this._contextList.querySelectorAll('li'),
+			...this._contextTable.querySelectorAll('td'), ...this._contextAfter.children];
+	},
+
+	_contextLineOf: function(element) {
+		if (!this._contextBefore)
+			return null;
+		for (const region of [this._contextBefore, this._contextAfter]) {
+			if (region.contains(element)) {
+				let line = element;
+				while (line.parentNode !== region)
+					line = line.parentNode;
+				return line;
+			}
+		}
+		if (this._contextList.contains(element))
+			return element.closest('li');
+		if (this._contextTable.contains(element))
+			return element.closest('td');
+		return null;
 	},
 
 	// A reader takes U+FFFC for an embedded object, so outside the editable a comment anchor reads as nothing.

@@ -15,7 +15,7 @@ describe(['tagdesktop'], 'Writer comments in the list and table being edited', {
 		return target.innerText.replace(/\s+/g, ' ').trim();
 	}
 
-	function expectComment(selector, details) {
+	function expectComment(selector, lineSelector, details) {
 		cy.cGet(selector + ' [role="mark"]').should(function ($marks) {
 			expect($marks, 'the marks').to.have.length(1);
 			expect($marks.attr('aria-roledescription'), 'the role read').to.equal('Comment');
@@ -44,6 +44,20 @@ describe(['tagdesktop'], 'Writer comments in the list and table being edited', {
 			});
 			expect(names, 'the name a reader gives of the details').to.deep.equal([details]);
 		});
+		const line = selector + ' ' + lineSelector + ':has([role="mark"])';
+		a11yHelper.getAXNodesWithin(line).then(function (nodes) {
+			const ids = nodes[0].properties.details || [];
+			if (!win.L.Browser.win) {
+				expect(ids, 'the details of the line, which Orca would announce twice').to.have.length(0);
+				return;
+			}
+			expect(ids, 'the details of the line, which NVDA+D reads away from the mark').to.have.length(1);
+			cy.cGet('#' + ids[0]).should(function ($target) {
+				expect($target.attr('role'), 'the role of the target').to.equal('comment');
+				expect($target[0].innerText.replace(/\s+/g, ' ').trim(), 'the details of the line').to.equal(details);
+				expect($target.attr('aria-labelledby'), 'a name Orca would read again').to.equal(undefined);
+			});
+		});
 	}
 
 	function moveTo(keys, text) {
@@ -67,18 +81,38 @@ describe(['tagdesktop'], 'Writer comments in the list and table being edited', {
 		});
 	});
 
+	function onPlatforms(test) {
+		[false, true].forEach(function (onWindows) {
+			let platform;
+			cy.then(function () {
+				platform = win.L.Browser.win;
+				win.L.Browser.win = onWindows;
+			});
+			test();
+			cy.then(function () {
+				win.L.Browser.win = platform;
+			});
+		});
+	}
+
 	it('a comment in a paragraph around the caret is marked with its details', function () {
-		moveTo('{downarrow}', 'First item');
-		expectComment('#a11y-context-before', 'Dave About the first paragraph.');
+		onPlatforms(function () {
+			moveTo('{downarrow}', 'First item');
+			expectComment('#a11y-context-before', '>', 'Dave About the first paragraph.');
+		});
 	});
 
 	it('a comment in another item of the list is marked with its details', function () {
-		moveTo('{downarrow}', 'First item');
-		expectComment('#a11y-context-list', 'Alice About the second item.');
+		onPlatforms(function () {
+			moveTo('{downarrow}', 'First item');
+			expectComment('#a11y-context-list', 'li', 'Alice About the second item.');
+		});
 	});
 
 	it('a comment in another cell of the table is marked with its details', function () {
-		moveTo('{downarrow}{downarrow}{downarrow}', 'First cell');
-		expectComment('#a11y-context-table', 'Bob About the second cell.');
+		onPlatforms(function () {
+			moveTo('{downarrow}{downarrow}{downarrow}', 'First cell');
+			expectComment('#a11y-context-table', 'td', 'Bob About the second cell.');
+		});
 	});
 });
