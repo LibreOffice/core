@@ -446,4 +446,39 @@ describe(['tagdesktop'], 'Points of a polygon on a vector slide', function() {
 		waitForTheClick(win);
 		helper.waitForMapState('showgluepoints', 'false');
 	});
+
+	it('Edit Points in the context menu of a polygon switches its points, checked while they are shown.', function() {
+		var win = this.win;
+		selectByTab(win, 2);
+		cy.wrap(null).should(function() {
+			expect(pathPoints(win), 'points of the polygon').to.have.length(4);
+		});
+
+		var editPoints = '#jsd-context-menu-dropdown-overlay .ui-combobox-entry.editpathpoints';
+		// A right click in the fill of the polygon opens its context menu.
+		var openTheMenu = function() {
+			cy.then(function() {
+				return helper.processToIdle(win);
+			});
+			cy.then(function() {
+				var points = pathPoints(win);
+				var place = onCanvas(win, (points[0].x + points[2].x) / 2,
+					(points[0].y + points[2].y) / 2);
+				cy.cGet('#document-canvas').rightclick(place.x, place.y);
+			});
+			cy.cGet(editPoints).should('be.visible');
+		};
+
+		openTheMenu();
+		cy.cGet(editPoints).should('not.have.class', 'context-menu-checked');
+		cy.cGet(editPoints).click();
+		helper.waitForMapState('editpathpoints', 'true');
+		framingHandlesShown(win, false);
+
+		openTheMenu();
+		cy.cGet(editPoints).should('have.class', 'context-menu-checked');
+		cy.cGet(editPoints).click();
+		helper.waitForMapState('editpathpoints', 'false');
+		framingHandlesShown(win, true);
+	});
 });

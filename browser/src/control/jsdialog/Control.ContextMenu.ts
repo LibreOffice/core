@@ -158,6 +158,10 @@ class ContextMenuControl extends JSControl {
 			const insertCommentEntry = contextMenu['.uno:InsertAnnotation'];
 			if (insertCommentEntry && typeof insertCommentEntry !== 'string')
 				insertCommentEntry.callback = () => app.map.insertComment();
+			const editPointsEntry = contextMenu[SelectionSection.pathPointsCommand];
+			if (editPointsEntry && typeof editPointsEntry !== 'string')
+				editPointsEntry.callback = () =>
+					app.dispatcher.dispatch(SelectionSection.pathPointsCommand);
 			const menuData =
 				window.L.Control.JSDialogBuilder.getMenuStructureForMobileWizard(
 					contextMenu,
@@ -226,6 +230,12 @@ class ContextMenuControl extends JSControl {
 			}
 
 			if (key.startsWith('ext:')) {
+				app.dispatcher.dispatch(key);
+				this._map?.focus();
+				return false;
+			}
+
+			if (key === SelectionSection.pathPointsCommand) {
 				app.dispatcher.dispatch(key);
 				this._map?.focus();
 				return false;
@@ -421,6 +431,34 @@ class ContextMenuControl extends JSControl {
 			}
 		}
 
+		// On the canvas the client draws itself, the client edits the points of a path. The
+		// engine's Edit Points entry becomes the switch that shows them or hides them again, in
+		// its place. An entry hidden with the Hide_Command postmessage stays hidden, and an entry
+		// the engine disables stays disabled.
+		const engineEditPoints = '.uno:ToggleObjectBezierMode';
+		if (
+			cool.VectorRenderingConfig.isEnabled() &&
+			GraphicSelection.isOnePath() &&
+			!this._map?.uiManager.hiddenCommands[engineEditPoints]
+		) {
+			const menu: MenuEntry[] = obj.menu;
+			const editPoints = menu.findIndex(
+				(item: MenuEntry) => item.command === engineEditPoints,
+			);
+			if (editPoints !== -1) {
+				const shown = GraphicSelection.selectionSection?.pathPointsAreShown();
+				menu[editPoints] = {
+					text: _('Edit Points'),
+					type: 'command',
+					command: SelectionSection.pathPointsCommand,
+					enabled: menu[editPoints].enabled,
+					icon: 'lc_toggleobjectbeziermode.svg',
+					checktype: 'checkmark',
+					checked: shown ? 'true' : 'false',
+				};
+			}
+		}
+
 		// On the overview page a right click on a preview selects it; offer to fit that
 		// preview to the view.
 		if (
@@ -503,6 +541,14 @@ class ContextMenuControl extends JSControl {
 			});
 	}
 
+	/// Whether the entry is a checkmark or radio entry that is checked.
+	private static isChecked(item: MenuEntry): boolean {
+		return (
+			(item.checktype === 'checkmark' || item.checktype === 'radio') &&
+			item.checked === 'true'
+		);
+	}
+
 	private _createContextMenuStructure(obj: any): Record<string, CtxtValueType> {
 		Util.ensureValue(this._map);
 		const docType: string = this._map.getDocType();
@@ -572,6 +618,8 @@ class ContextMenuControl extends JSControl {
 						isHtmlName: false,
 					};
 					if (item.icon) contextMenu[item.command].icon = item.icon;
+					if (ContextMenuControl.isChecked(item))
+						contextMenu[item.command].checked = true;
 					isLastItemText = true;
 					continue;
 				}
@@ -655,10 +703,7 @@ class ContextMenuControl extends JSControl {
 				if (item.icon) contextMenu[item.command].icon = item.icon;
 
 				// A checked entry keeps its icon, the menu marks the state on it.
-				if (
-					(item.checktype === 'checkmark' || item.checktype === 'radio') &&
-					item.checked === 'true'
-				)
+				if (ContextMenuControl.isChecked(item))
 					contextMenu[item.command].checked = true;
 
 				isLastItemText = true;
