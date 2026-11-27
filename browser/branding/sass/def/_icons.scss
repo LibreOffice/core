@@ -439,7 +439,6 @@ $img-selectbackground: false !default;
 $img-duplicatepage: 'images/lc_duplicatepage_branding.svg' !default;
 $img-presentation: false !default;
 $img-presentinwindow: false !default;
-$img-presenterconsole: false !default;
 $img-grid: false !default;
 $img-griduse: false !default;
 $img-insertdatefieldfix: false !default;
@@ -532,7 +531,6 @@ $img-newsheetview: false !default;
 $img-removesheetview: false !default;
 $img-exitsheetview: false !default;
 $img-solverdialog: false !default;
-$img-presenttoall: false !default;
 $img-addtheme: false !default;
 $img-setoptimalcolumnwidth: false !default;
 $img-setoptimalrowheight: false !default;
@@ -1289,7 +1287,6 @@ $color-navigator-tab: false !default;
 	@if $img-duplicatepage {#{$notdark} .unoDuplicatePage .unobutton img, #{$notdark} .unoduplicatepage .unobutton img , #{$notdark} #duplicatepage img, #{$notdark} .ui-combobox-entry.unoDuplicatePage img {content: url($img-duplicatepage)}}
 	@if $img-presentation { #{$notdark} .unoPresentation .unobutton img , #{$notdark} .unopresentation .unobutton img , #{$notdark} #presentation img {background-image: url($img-presentation) !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-presentinwindow { #{$notdark} .presentinwindow .unobutton img, #{$notdark} #presentinwindow img, #{$notdark} .overflow-button-slide-present .unobutton img {background-image: url($img-presentinwindow) !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box; padding-left: $pad-l !important}}
-	@if $img-presenterconsole { #{$notdark} .presenterconsole .unobutton img {background-image: url($img-presenterconsole) !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-grid { #{$notdark} .unoGridVisible .unobutton img, #{$notdark} .overflow-button-view-grid .unobutton img {background-image: url($img-grid) !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-griduse { #{$notdark} .unoGridUse .unobutton img {background-image: url($img-griduse) !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-insertdatefieldfix { #{$notdark}.unoInsertCurrentDate .unobutton img, #{$notdark} .unoInsertDateFieldFix .unobutton img, #{$notdark} .overflow-button-insert-field .unobutton img {background-image: url($img-insertdatefieldfix); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
@@ -1361,7 +1358,6 @@ $color-navigator-tab: false !default;
 	@if $img-removesheetview {#{$notdark} .unoRemoveSheetView .unobutton img {background-image: url($img-removesheetview); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-exitsheetview {#{$notdark} .unoExitSheetView .unobutton img {background-image: url($img-exitsheetview); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-solverdialog {#{$notdark} .unoSolverDialog .unobutton img {background-image: url($img-solverdialog); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
-	@if $img-presenttoall {#{$notdark} .presenttoall .unobutton img {background-image: url($img-presenttoall); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-addtheme {#{$notdark} .unoAddTheme .unobutton img {background-image: url($img-addtheme); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-setoptimalcolumnwidth {#{$notdark} .unoSetOptimalColumnWidth .unobutton img {background-image: url($img-setoptimalcolumnwidth); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-setoptimalrowheight {#{$notdark} .unoSetOptimalRowHeight .unobutton img {background-image: url($img-setoptimalrowheight); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
