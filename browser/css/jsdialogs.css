@@ -817,6 +817,18 @@ algned to the bottom */
 	text-underline-offset: 6px;
 }
 
+/* a toggle button with a picture only has no text to underline, so it shows that it is pressed
+   by the frame of a selected tool button */
+.ui-toggle.checked button.has-img {
+	background-color: rgba(var(--doc-type), 0.1) !important;
+	border: 1px solid rgb(var(--doc-type)) !important;
+}
+
+[data-theme='dark'] .ui-toggle.checked button.has-img {
+	background-color: var(--color-background-darker) !important;
+	border-color: var(--color-border-darker) !important;
+}
+
 .ui-tab.jsdialog:focus-visible {
 	outline: 2px solid var(--color-primary-dark);
 	outline-offset: -2px;
