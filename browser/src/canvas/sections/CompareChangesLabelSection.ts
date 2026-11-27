@@ -11,7 +11,8 @@
 
 /*
  * CompareChangesLabelSection - draws a label above the left and the right
- * pages in the compare changes view, naming what each side shows.
+ * pages in the compare changes view, naming what each side shows. Each label
+ * has a close button, which leaves the compare changes view.
  */
 
 class CompareChangesLabelSection extends HTMLObjectSection {
@@ -33,6 +34,8 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 	private rightLabel: HTMLDivElement;
 	private rightTitle: HTMLDivElement;
 	private rightSubtitle: HTMLDivElement;
+	private leftCloseButton: HTMLButtonElement;
+	private rightCloseButton: HTMLButtonElement;
 
 	constructor() {
 		super(
@@ -48,6 +51,8 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 		this.rightLabel = document.createElement('div');
 		this.rightTitle = document.createElement('div');
 		this.rightSubtitle = document.createElement('div');
+		this.leftCloseButton = document.createElement('button');
+		this.rightCloseButton = document.createElement('button');
 		this.setupLabels();
 	}
 
@@ -64,17 +69,43 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 		this.rightLabel.id = 'compare-changes-right-label';
 		this.rightTitle.id = 'compare-changes-right-title';
 		this.rightSubtitle.id = 'compare-changes-right-subtitle';
+		this.leftCloseButton.id = 'compare-changes-left-close';
+		this.rightCloseButton.id = 'compare-changes-right-close';
 		this.setupLabel(
 			container,
 			this.leftLabel,
 			this.leftTitle,
 			this.leftSubtitle,
+			this.leftCloseButton,
 		);
 		this.setupLabel(
 			container,
 			this.rightLabel,
 			this.rightTitle,
 			this.rightSubtitle,
+			this.rightCloseButton,
+		);
+		this.leftCloseButton.addEventListener('click', () =>
+			CompareChangesLabelSection.closeSide(true),
+		);
+		this.rightCloseButton.addEventListener('click', () =>
+			CompareChangesLabelSection.closeSide(false),
+		);
+	}
+
+	/// Leaves the compare changes view for the normal view that is closest to the side that stays
+	/// open. The current version stays as the view without markup, and every other side becomes
+	/// the view with inline changes, because the normal view cannot show the initial version alone.
+	private static closeSide(closesLeft: boolean): void {
+		const layout = app.activeDocument?.activeLayout;
+		if (layout?.type !== 'ViewLayoutCompareChanges') return;
+
+		const pair = (layout as ViewLayoutCompareChanges).pair;
+		const keptMode = closesLeft ? pair.right : pair.left;
+		app.dispatcher.dispatch(
+			keptMode === RedlineRenderMode.OmitDeletes ?
+				'viewchanges-hidden'
+			:	'viewchanges-inline',
 		);
 	}
 
@@ -83,14 +114,21 @@ class CompareChangesLabelSection extends HTMLObjectSection {
 		label: HTMLDivElement,
 		title: HTMLDivElement,
 		subtitle: HTMLDivElement,
+		closeButton: HTMLButtonElement,
 	): void {
 		label.style.height = CompareChangesLabelSection.labelHeight + 'px';
 		title.style.fontSize = '16px';
 		title.style.lineHeight = '16px';
 		subtitle.style.fontSize = '12px';
 		subtitle.style.lineHeight = '16px';
+		closeButton.type = 'button';
+		closeButton.className = 'compare-changes-close';
+		closeButton.title = _('Close');
+		closeButton.setAttribute('aria-label', _('Close'));
+		closeButton.setAttribute('aria-describedby', title.id);
 		label.appendChild(title);
 		label.appendChild(subtitle);
+		label.appendChild(closeButton);
 		container.appendChild(label);
 	}
 

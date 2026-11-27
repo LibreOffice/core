@@ -633,4 +633,51 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 			});
 		});
 	});
+
+	it('The close button of a side leaves for the normal view closest to the other side.', function() {
+		loadDocument('track_changes.odt');
+
+		function openView(name) {
+			showTrackingButtons();
+			cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+			cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', name).click();
+			cy.cGet('.compare-changes-labels').should('not.have.css', 'display', 'none');
+			cy.getFrameWindow().then(function(win) {
+				helper.processToIdle(win);
+			});
+		}
+
+		function expectNormalView(viewName) {
+			cy.cGet('.compare-changes-labels').should('have.css', 'display', 'none');
+			cy.getFrameWindow().should(function(win) {
+				expect(win.app.activeDocument.activeLayout.type, 'layout').to.equal('ViewLayoutWriter');
+				expect(win.app.activeDocument.activeModes, 'render modes').to.deep.equal([0]);
+				var handler = win.app.map['stateChangeHandler'];
+				expect(handler.getItemValue('viewchanges-' + viewName), viewName).to.equal('true');
+			});
+			cy.getFrameWindow().then(function(win) {
+				helper.processToIdle(win);
+			});
+		}
+
+		// When closing the original next to the changes, the changes stay, marked inline:
+		openView('Changes and Original');
+		cy.cGet('#compare-changes-right-title').should('have.text', 'Initial Version');
+		cy.cGet('#compare-changes-right-close').should('have.attr', 'aria-label', 'Close').click();
+		expectNormalView('inline');
+
+		// When closing the initial version next to the current one, the current one stays, without
+		// markup:
+		openView('Side by Side');
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Initial Version');
+		cy.cGet('#compare-changes-left-close').click();
+		expectNormalView('hidden');
+
+		// When closing the current version, the normal view shows the changes inline, as it cannot
+		// show the initial version alone:
+		openView('Side by Side');
+		cy.cGet('#compare-changes-right-title').should('have.text', 'Current Version');
+		cy.cGet('#compare-changes-right-close').click();
+		expectNormalView('inline');
+	});
 });

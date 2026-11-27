@@ -2140,6 +2140,37 @@ body.slideshow-presenting-in-window .jsdialog-window.modalpopup {
 	color: var(--color-background-lighter);
 }
 
+/* The labels let the mouse through to the document; their close buttons take it. The icon is
+   drawn in the text colour of the label. The label ids make these rules apply over the generic
+   button rules. */
+:is(#compare-changes-left-label, #compare-changes-right-label) > .compare-changes-close {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: var(--border-radius);
+	background-color: transparent;
+	color: inherit;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+:is(#compare-changes-left-label, #compare-changes-right-label) > .compare-changes-close::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background-color: currentColor;
+	mask: url('images/closedoc.svg') no-repeat center / 20px;
+}
+
+:is(#compare-changes-left-label, #compare-changes-right-label) > .compare-changes-close:is(:hover, :focus-visible) {
+	background-color: rgba(127, 127, 127, 0.25);
+}
+
 /* Security label banner: a full-width strip above the document area. It is a
    flex item in the body column (before #main-document-content), so the document
    area reflows below it -- no overlap, and space is reclaimed when hidden.
