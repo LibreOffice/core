@@ -253,7 +253,7 @@ public:
         bool bJapaneseCandleSticks,
         bool bExportContent );
     void exportDataPoints(
-        const cpo::uno::Reference< css::beans::XPropertySet > & xSeriesProperties,
+        const cpo::uno::Reference< css::chart2::XDataSeries > & xSeriesProperties,
         sal_Int32 nSeriesLength,
         const cpo::uno::Reference< css::chart2::XDiagram > & xDiagram,
         bool bExportContent );
@@ -3465,7 +3465,7 @@ void SchXMLExportHelper_Impl::exportCandleStickSeries(
 }
 
 void SchXMLExportHelper_Impl::exportDataPoints(
-    const uno::Reference< beans::XPropertySet > & xSeriesProperties,
+    const uno::Reference< chart2::XDataSeries > & xSeries,
     sal_Int32 nSeriesLength,
     const uno::Reference< chart2::XDiagram > & xDiagram,
     bool bExportContent )
@@ -3486,23 +3486,21 @@ void SchXMLExportHelper_Impl::exportDataPoints(
     if (!mxExpPropMapper.is())
         return;
 
-    uno::Reference< chart2::XDataSeries > xSeries( xSeriesProperties, uno::UNO_QUERY );
-
     std::vector< XMLPropertyState > aPropertyStates;
     std::vector<XMLPropertyState> aDataLabelPropertyStates;
 
     bool bVaryColorsByPoint = false;
     Sequence< sal_Int32 > aDataPointSeq;
     Sequence<sal_Int32> deletedLegendEntriesSeq;
-    if( xSeriesProperties.is())
+    if( xSeries.is())
     {
-        xSeriesProperties->getPropertyValue(u"AttributedDataPoints"_ustr) >>= aDataPointSeq;
-        xSeriesProperties->getPropertyValue(u"VaryColorsByPoint"_ustr) >>= bVaryColorsByPoint;
+        xSeries->getPropertyValue(u"AttributedDataPoints"_ustr) >>= aDataPointSeq;
+        xSeries->getPropertyValue(u"VaryColorsByPoint"_ustr) >>= bVaryColorsByPoint;
 
         const SvtSaveOptions::ODFSaneDefaultVersion nCurrentODFVersion(
             mrExport.getSaneDefaultVersion());
         if (nCurrentODFVersion & SvtSaveOptions::ODFSVER_EXTENDED) // do not export to ODF 1.3 or older
-            xSeriesProperties->getPropertyValue(u"DeletedLegendEntries"_ustr) >>= deletedLegendEntriesSeq;
+            xSeries->getPropertyValue(u"DeletedLegendEntries"_ustr) >>= deletedLegendEntriesSeq;
     }
 
     sal_Int32 nSize = aDataPointSeq.getLength();
