@@ -199,7 +199,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 			SelectionSection.shearing = null;
 	}
 
-	/// The points to tie a connector to, shown for one selected object at a time.
+	/// The points to tie a connector to, switched on or off for all selections at once.
 	private static readonly tiePoints: ShownPoints = new ShownPoints(
 		'showgluepoints',
 	);
@@ -210,7 +210,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		'insertpathpoint',
 	);
 
-	/// The command whose state says whether the points to tie a connector to are shown.
+	/// The command whose state says whether the points to tie a connector to are switched on.
 	public static readonly tiePointsCommand: string =
 		SelectionSection.tiePoints.showCommand;
 
@@ -222,9 +222,22 @@ abstract class SelectionSection extends CanvasSectionObject {
 	public static readonly addPathPointCommand: string = SelectionSection
 		.pathPoints.addCommand as string;
 
-	/// Whether the points to tie a connector to are shown for this selection.
+	/*
+		Whether the points to tie a connector to are shown for this selection. They are shown
+		while they are switched on and one object is selected, unless that object is a connector.
+		While the points of the path or the crop marks of the object are shown, those take their
+		place, and the points to tie a connector to come back when those are hidden again.
+	*/
 	public tiePointsAreShown(): boolean {
-		return SelectionSection.tiePoints.areShownFor(this.keyOfTheSelection());
+		if (!SelectionSection.tiePoints.areSwitchedOn()) return false;
+
+		const selected = this.selectedObjects();
+		return (
+			selected.length === 1 &&
+			!ObjectHandles.isAConnector(selected[0]) &&
+			!this.pathPointsAreShown() &&
+			!CropHandles.areShownFor(this)
+		);
 	}
 
 	/// Whether the points of the path are shown for editing in this selection.
@@ -232,24 +245,36 @@ abstract class SelectionSection extends CanvasSectionObject {
 		return SelectionSection.pathPoints.areShownFor(this.keyOfTheSelection());
 	}
 
-	/// Shows the points to tie a connector to, or hides them again. They are shown for one
-	/// selected object only, since only one object at a time has its points drawn.
+	/*
+		Switches the points to tie a connector to on, or off again. While the points of the path
+		or the crop marks of this object are shown in their place, the switch brings them back
+		instead and hides those.
+	*/
 	public switchTheTiePoints(): void {
-		this.switchThePoints(
-			SelectionSection.tiePoints,
-			SelectionSection.pathPoints,
-			this.selectedObjects().length === 1,
-		);
+		const points = SelectionSection.tiePoints;
+		const steppedAside =
+			this.pathPointsAreShown() || CropHandles.areShownFor(this);
+		const on = !points.areSwitchedOn() || steppedAside;
+
+		points.showFor(on ? this.keyOfTheSelection() : null);
+		if (on) {
+			SelectionSection.pathPoints.showFor(null);
+			if (GraphicSelection.cropping) GraphicSelection.toggleCropping();
+		}
+
+		this.pointsChanged();
 	}
 
 	/// Shows the points of the path for editing, or hides them again. They are shown only when one
 	/// object is selected and its path can be edited.
 	public switchThePathPoints(): void {
-		this.switchThePoints(
-			SelectionSection.pathPoints,
-			SelectionSection.tiePoints,
-			this.editor !== null,
-		);
+		const points = SelectionSection.pathPoints;
+		const key = this.keyOfTheSelection();
+		const shown = points.areShownFor(key);
+		if (!shown && this.editor === null) return;
+
+		points.showFor(shown ? null : key);
+		this.pointsChanged();
 	}
 
 	/// The kind the drawing layer gives a table.
@@ -264,6 +289,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 		- Any other object: the object and its glue points. A click on its text switches nothing,
 		  so it still edits the text; a click beside the text, where the pointer is no text
 		  pointer, switches.
+		The glue points are switched on and off for all objects at once, so an object selected
+		while they are on starts in its glue points.
 		A connector, a table, a group, a selection of more than one object and an object whose
 		text is being edited switch nothing. Nothing where the click switches nothing, and then it
 		goes on as a click on the object.
@@ -297,11 +324,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 			CropHandles.thePictureOf(this) !== undefined &&
 			GraphicSelection.takesTheCropSwitch()
 		) {
-			if (GraphicSelection.cropping)
-				return () => {
-					GraphicSelection.toggleCropping();
-					this.switchTheTiePoints();
-				};
+			if (GraphicSelection.cropping) return () => this.switchTheTiePoints();
 			if (this.tiePointsAreShown()) return () => this.switchTheTiePoints();
 			return () => GraphicSelection.toggleCropping();
 		}
@@ -314,33 +337,12 @@ abstract class SelectionSection extends CanvasSectionObject {
 		return () => this.switchTheTiePoints();
 	}
 
-	/*
-		Shows these points, or hides them again. They are shown only when allowed. Showing them
-		hides the other kind of points, because both lie on the same object and a press could not
-		tell which one it meant.
-	*/
-	private switchThePoints(
-		points: ShownPoints,
-		other: ShownPoints,
-		canBeShown: boolean,
-	): void {
-		const key = this.keyOfTheSelection();
-		const shown = points.areShownFor(key);
-		if (!shown && !canBeShown) return;
-
-		points.showFor(shown ? null : key);
-		if (!shown) other.showFor(null);
-
+	/// Draws the handles again after points were shown or hidden, and tells the toolbars.
+	private pointsChanged(): void {
 		// The keyboard leaves the handles, since the ones it walks are not the same any more.
 		this.travel.leave();
 		this.refresh();
 		this.containerObject.requestReDraw();
-		SelectionSection.tellThePoints();
-	}
-
-	/// Hides the points to tie a connector to, as a new selection does.
-	public static hideTheTiePoints(): void {
-		SelectionSection.tiePoints.showFor(null);
 		SelectionSection.tellThePoints();
 	}
 
@@ -380,12 +382,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 		return true;
 	}
 
-	/// Tells the toolbars, for each kind of points, whether they are shown and whether one is
-	/// being added. Each state is told only when it changed.
+	/// Tells the toolbars whether the points to tie a connector to are switched on, and whether
+	/// the points of the path are shown and one is being added. Each state is told only when it
+	/// changed.
 	public static tellThePoints(): void {
 		const section = GraphicSelection.selectionSection;
 		SelectionSection.tiePoints.tell(
-			section?.tiePointsAreShown() ?? false,
+			SelectionSection.tiePoints.areSwitchedOn(),
 			false,
 		);
 		SelectionSection.pathPoints.tell(

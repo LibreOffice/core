@@ -11,12 +11,13 @@
 
 /*
 	Whether the points of one kind are shown, and whether the next press on the object adds one.
-	The points are shown for one selection, named by the key of its objects. A new selection
-	starts with them hidden. Whether they are shown is the state of a command, and so is whether
-	one is being added, for the kinds of points that have an adding command.
+	The points are switched on in one selection, named by the key of its objects. Whether they
+	are shown is the state of a command, and so is whether one is being added, for the kinds of
+	points that have an adding command.
 */
 class ShownPoints {
-	/// The key of the selection whose points are shown, or null when they are hidden.
+	/// The key of the selection the points were switched on in, or null while they are switched
+	/// off.
 	private shownFor: string | null = null;
 
 	/// Whether the next press on the object adds a point. It is always false when no points are
@@ -40,6 +41,11 @@ class ShownPoints {
 	/// Whether the points are shown for the selection of that key.
 	public areShownFor(key: string): boolean {
 		return this.shownFor === key;
+	}
+
+	/// Whether the points are switched on, for whichever selection.
+	public areSwitchedOn(): boolean {
+		return this.shownFor !== null;
 	}
 
 	/// Whether the next press on the object of that selection adds a point.

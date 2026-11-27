@@ -1281,7 +1281,7 @@ class Dispatcher {
 				app.map.sendUnoCommand('.uno:NormalMultiPaneGUI');
 		};
 
-		// Shows the points to tie a connector to on the selected shape, or hides them again.
+		// Switches the points to tie a connector to on, or off again, for all selections at once.
 		this.actionsMap[SelectionSection.tiePointsCommand] = () => {
 			GraphicSelection.selectionSection?.switchTheTiePoints();
 		};

@@ -367,4 +367,27 @@ describe(['tagdesktop'], 'Glue points of a shape on a vector slide', function() 
 				.to.equal('GluePoint.' + gluePoints(win)[1].id);
 		});
 	});
+
+	it('Once the button switches the points on, every object selected shows them until it switches them off.', function() {
+		var win = this.win;
+		selectByTab(win, 1);
+		showGluePoints(win);
+
+		// Escape leaves the rectangle, and the ellipse selected after it shows its points too.
+		selectByTab(win, 2);
+		helper.waitForMapState('showgluepoints', 'true');
+		cy.wrap(null).should(function() {
+			expect(selectionSection(win).tiePointsAreShown(), 'points of the ellipse shown')
+				.to.equal(true);
+		});
+
+		// The button switches them off, and the rectangle selected again shows none.
+		clickGluePointsButton(win);
+		helper.waitForMapState('showgluepoints', 'false');
+		selectByTab(win, 1);
+		cy.wrap(null).should(function() {
+			expect(selectionSection(win).tiePointsAreShown(), 'points of the rectangle shown')
+				.to.equal(false);
+		});
+	});
 });

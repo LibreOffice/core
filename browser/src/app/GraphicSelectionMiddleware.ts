@@ -1213,7 +1213,6 @@ class GraphicSelection {
 			this.selectionSection = null;
 			RenderManager.drawnElsewhere([]);
 			this.dropThePlayer();
-			SelectionSection.hideTheTiePoints();
 			SelectionSection.hideThePathPoints();
 		}
 
@@ -1236,9 +1235,7 @@ class GraphicSelection {
 			(this.selectionSection as MultiSelectionSection).setObjects(objectIds);
 		else this.selectionSection.refresh();
 
-		// Objects that came into the selection start with their points hidden.
-		if (!this.selectionSection.tiePointsAreShown())
-			SelectionSection.hideTheTiePoints();
+		// Objects that came into the selection start with the points of their path hidden.
 		if (!this.selectionSection.pathPointsAreShown())
 			SelectionSection.hideThePathPoints();
 	}
