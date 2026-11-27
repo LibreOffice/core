@@ -1714,7 +1714,7 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
 
         const SwPosition* pCaret = pCaretFrame ? GetCursor_()->GetPoint() : nullptr;
         const SdrObject* pLineBest = nullptr;
-        const SwPosition* pLineBestPos = nullptr;
+        std::optional<SwPosition> oLineBestPos;
         SdrObjListIter aObjIter( pList, bFlat ? SdrIterMode::Flat : SdrIterMode::DeepNoGroups );
         while ( aObjIter.IsMore() )
         {
@@ -1761,40 +1761,50 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
             else
                 aCurPos = pObj->GetSnapRect().TopLeft();
 
-            // caret's line: text order
-            bool bOnCaretLine = false;
+            // the caret's paragraph: text order
+            bool bTextOrder = false;
             const SwFrameFormat* pFormat = pCaret ? FindFrameFormat(pObj) : nullptr;
             const SwFormatAnchor* pAnchor = pFormat ? &pFormat->GetAnchor() : nullptr;
-            const SwPosition* pAnchorPos
-                = pAnchor && pAnchor->GetAnchorId() == RndStdIds::FLY_AS_CHAR
-                      ? pAnchor->GetContentAnchor()
-                      : nullptr;
-            if (pAnchorPos
+            const RndStdIds eAnchorId = pAnchor ? pAnchor->GetAnchorId() : RndStdIds::UNKNOWN;
+            if ((eAnchorId == RndStdIds::FLY_AS_CHAR || eAnchorId == RndStdIds::FLY_AT_CHAR
+                 || eAnchorId == RndStdIds::FLY_AT_PARA)
+                && pAnchor->GetContentAnchor()
                 && GetUserCall(pObj)->GetAnchoredObj(pObj)->GetAnchorFrameContainingAnchPos()
                        == pCaretFrame)
             {
-                const SwRectFnSet aRectFnSet(*pCaretFrame);
-                const SwRect aCurRect
-                    = pVirtO ? pVirtO->GetFlyFrame()->getFrameArea() : SwRect(pObj->GetSnapRect());
-                bOnCaretLine = aRectFnSet.YDiff(aRectFnSet.GetBottom(aCurRect),
-                                                aRectFnSet.GetTop(aCaretRect))
-                                   > 0
-                               && aRectFnSet.YDiff(aRectFnSet.GetBottom(aCaretRect),
-                                                   aRectFnSet.GetTop(aCurRect))
-                                      > 0;
-                if (bOnCaretLine
-                    && (bNext ? (*pAnchorPos >= *pCaret
-                                 && (!pLineBestPos || *pAnchorPos < *pLineBestPos))
-                              : (*pAnchorPos < *pCaret
-                                 && (!pLineBestPos || *pLineBestPos < *pAnchorPos))))
+                // the anchor of an object anchored to a paragraph is its start
+                std::optional<SwPosition> oAnchorPos;
+                if (eAnchorId != RndStdIds::FLY_AT_PARA)
+                    oAnchorPos = *pAnchor->GetContentAnchor();
+                else if (const SwContentNode* pNode = pAnchor->GetAnchorNode()->GetContentNode())
+                    oAnchorPos.emplace(*pNode, 0);
+                const bool bAhead
+                    = oAnchorPos && (bNext ? *oAnchorPos >= *pCaret : *oAnchorPos < *pCaret);
+                bTextOrder = bAhead;
+                if (!bAhead && eAnchorId == RndStdIds::FLY_AS_CHAR)
+                {
+                    // an object before the caret on its line is left to the wrap-around
+                    const SwRectFnSet aRectFnSet(*pCaretFrame);
+                    const SwRect aCurRect = pVirtO ? pVirtO->GetFlyFrame()->getFrameArea()
+                                                   : SwRect(pObj->GetSnapRect());
+                    bTextOrder = aRectFnSet.YDiff(aRectFnSet.GetBottom(aCurRect),
+                                                  aRectFnSet.GetTop(aCaretRect))
+                                     > 0
+                                 && aRectFnSet.YDiff(aRectFnSet.GetBottom(aCaretRect),
+                                                     aRectFnSet.GetTop(aCurRect))
+                                        > 0;
+                }
+                if (bAhead
+                    && (!oLineBestPos
+                        || (bNext ? *oAnchorPos < *oLineBestPos : *oLineBestPos < *oAnchorPos)))
                 {
                     pLineBest = pObj;
-                    pLineBestPos = pAnchorPos;
+                    oLineBestPos = oAnchorPos;
                 }
             }
 
             // Special case if another object is on same Y.
-            if( !bOnCaretLine &&            // caret's line handled above
+            if( !bTextOrder &&              // text order handled above
                 aCurPos != aPos &&          // only when it is not me
                 aCurPos.getY() == aPos.getY() &&  // Y positions equal
                 (bNext? (aCurPos.getX() > aPos.getX()) :  // lies next to me
@@ -1828,7 +1838,7 @@ const SdrObject* SwFEShell::GetBestObject(bool bNext, GotoObjFlags eType, bool b
                 break;
             }
 
-            if( !bOnCaretLine && ( (                              // caret's line handled above
+            if( !bTextOrder && ( (                                // text order handled above
                 (bNext? (aPos.getY() < aCurPos.getY()) :          // only below me
                         (aPos.getY() > aCurPos.getY())) &&        // " reverse
                 (bNext? (aBestPos.getY() > aCurPos.getY()) :      // closer below

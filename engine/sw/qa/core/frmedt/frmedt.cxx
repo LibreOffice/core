@@ -14,6 +14,7 @@
 
 #include <comphelper/kit.hxx>
 #include <svx/svdpage.hxx>
+#include <svx/svdview.hxx>
 
 #include <wrtsh.hxx>
 #include <fmtanchr.hxx>
@@ -505,6 +506,48 @@ CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testInsertShapeCaptionTracked)
     CPPUNIT_ASSERT(rTable.empty());
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), pDoc->GetSpzFrameFormats()->size());
     CPPUNIT_ASSERT(pCaption->GetText().isEmpty());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testGotoAnchoredObjFromCaretLine)
+{
+    // Given frames anchored to characters of the second and the fourth paragraph and to the third
+    // paragraph, with their tops at the tops of their paragraphs, one anchored as a character
+    // in the fourth, and one anchored to the fifth paragraph below its text:
+    createSwDoc("goto-obj-anchored-caret-line.fodt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    auto selectFromParagraph = [pWrtShell](int nParagraph, bool bAtEnd, bool bNext) {
+        pWrtShell->SttEndDoc(/*bStt=*/true);
+        for (int i = 0; i < nParagraph; ++i)
+            pWrtShell->FwdPara();
+        if (bAtEnd)
+            pWrtShell->EndPara();
+        CPPUNIT_ASSERT(pWrtShell->GotoObj(bNext, GotoObjFlags::Any));
+        const SdrMarkList& rMarks = pWrtShell->GetDrawView()->GetMarkedObjectList();
+        CPPUNIT_ASSERT_EQUAL(size_t(1), rMarks.GetMarkCount());
+        const SdrObject* pObject = rMarks.GetMark(0)->GetMarkedSdrObj();
+        OUString aName = FindFrameFormat(pObject)->GetName().toString();
+        pWrtShell->UnSelectFrame();
+        pWrtShell->LeaveSelFrameMode();
+        return aName;
+    };
+
+    // When selecting the next object from the start of the second paragraph, the frame anchored
+    // after the caret is selected, not ParaFrame below it:
+    CPPUNIT_ASSERT_EQUAL(u"CharFrame"_ustr, selectFromParagraph(1, /*bAtEnd=*/false, true));
+    // The previous object from the end of that paragraph is the same frame:
+    CPPUNIT_ASSERT_EQUAL(u"CharFrame"_ustr, selectFromParagraph(1, /*bAtEnd=*/true, false));
+    // The next object from the start of the third paragraph is the frame anchored to it:
+    CPPUNIT_ASSERT_EQUAL(u"ParaFrame"_ustr, selectFromParagraph(2, /*bAtEnd=*/false, true));
+    // The next object from the start of the fourth paragraph is the first one anchored in its
+    // second line, as a character:
+    CPPUNIT_ASSERT_EQUAL(u"InlineFrame"_ustr, selectFromParagraph(3, /*bAtEnd=*/false, true));
+    // The previous object from its end is the last one anchored in it, to a character:
+    CPPUNIT_ASSERT_EQUAL(u"LateFrame"_ustr, selectFromParagraph(3, /*bAtEnd=*/true, false));
+    // The previous object from the end of the fifth paragraph is the frame anchored to it, not
+    // LateFrame above:
+    CPPUNIT_ASSERT_EQUAL(u"BelowFrame"_ustr, selectFromParagraph(4, /*bAtEnd=*/true, false));
+    // The next object from there is still the frame drawn below the caret:
+    CPPUNIT_ASSERT_EQUAL(u"BelowFrame"_ustr, selectFromParagraph(4, /*bAtEnd=*/true, true));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
