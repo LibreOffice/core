@@ -105,6 +105,7 @@
 #include <PostItMgr.hxx>
 #include <postithelper.hxx>
 #include <docufld.hxx>
+#include <txtfld.hxx>
 #include <fmtinfmt.hxx>
 #include <rootfrm.hxx>
 #include <pagefrm.hxx>
@@ -7109,6 +7110,46 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSectionLinkToOwnRegionNeedsNoLink
 
     // And the infobar does not offer to allow the links to be updated:
     CPPUNIT_ASSERT(!SfxViewFrame::GetFirst(getSwDocShell())->HasInfoBarWithID(u"enablecontent"));
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testGotoComment)
+{
+    createDoc("dummy.fodt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Before after"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Next"_ustr);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 7, /*bBasicCall=*/false);
+    comphelper::dispatchCommand(u".uno:InsertAnnotation"_ustr,
+                                comphelper::InitPropertySequence({
+                                    { u"Text"_ustr, cpo::uno::Any(u"a comment"_ustr) },
+                                }));
+    Scheduler::ProcessEventsToIdle();
+    SwPostItMgr* pPostItMgr = getSwDocShell()->GetView()->GetPostItMgr();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), pPostItMgr->GetPostItFields().size());
+    const SwFormatField& rField = pPostItMgr->GetPostItFields()[0]->GetFormatField();
+    const sal_uInt32 nPostItId
+        = static_cast<const SwPostItField*>(rField.GetField())->GetPostItId();
+    const SwTextField* pAnchor = rField.GetTextField();
+    pPostItMgr->SetActiveSidebarWin(nullptr);
+    pWrtShell->SttEndDoc(/*bStt=*/false);
+    CPPUNIT_ASSERT(pAnchor->GetTextNode().GetIndex()
+                   != pWrtShell->GetCursor()->GetPoint()->GetNodeIndex());
+    pPostItMgr->SetActiveSidebarWin(pPostItMgr->GetPostItFields()[0]->mpPostIt);
+    CPPUNIT_ASSERT(pPostItMgr->HasActiveSidebarWin());
+
+    comphelper::dispatchCommand(u".uno:GotoComment"_ustr,
+                                comphelper::InitPropertySequence({
+                                    { u"Id"_ustr, cpo::uno::Any(OUString::number(nPostItId)) },
+                                }));
+    Scheduler::ProcessEventsToIdle();
+
+    CPPUNIT_ASSERT(!pPostItMgr->HasActiveSidebarWin());
+    CPPUNIT_ASSERT_EQUAL(pAnchor->GetTextNode().GetIndex(),
+                         pWrtShell->GetCursor()->GetPoint()->GetNodeIndex());
+    CPPUNIT_ASSERT_EQUAL(pAnchor->GetStart(),
+                         pWrtShell->GetCursor()->GetPoint()->GetContentIndex());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

@@ -131,6 +131,10 @@
 #include <svtools/svtresid.hxx>
 
 #include <PostItMgr.hxx>
+#include <postithelper.hxx>
+#include <fmtfld.hxx>
+#include <docufld.hxx>
+#include <svx/postattr.hxx>
 
 #include <comphelper/processfactory.hxx>
 #include <COKit/COKit.hxx>
@@ -1634,6 +1638,25 @@ void SwView::Execute(SfxRequest &rReq)
                 m_pWrtShell->GotoOutline(nIndex);
             else
                 m_pWrtShell->GotoOutline(pName->GetValue());
+        }
+        break;
+        case FN_GOTO_COMMENT:
+        {
+            const SvxPostItIdItem* pId = rReq.GetArg<SvxPostItIdItem>(SID_ATTR_POSTIT_ID);
+            if (!pId || pId->GetValue().isEmpty() || !GetPostItMgr())
+                break;
+            const sal_uInt32 nPostItId = pId->GetValue().toUInt32();
+            for (const auto& pSidebarItem : GetPostItMgr()->GetPostItFields())
+            {
+                const SwFormatField& rFormatField = pSidebarItem->GetFormatField();
+                if (static_cast<const SwPostItField*>(rFormatField.GetField())->GetPostItId()
+                    != nPostItId)
+                    continue;
+                GetPostItMgr()->SetActiveSidebarWin(nullptr);
+                m_pWrtShell->EnterStdMode();
+                m_pWrtShell->GotoFormatField(rFormatField);
+                break;
+            }
         }
         break;
         case SID_GALLERY :

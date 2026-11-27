@@ -810,6 +810,12 @@ interface BaseTextEditView
         StateMethod = NoState ;
     ]
 
+    FN_GOTO_COMMENT
+    [
+        ExecMethod = Execute ;
+        StateMethod = NoState ;
+    ]
+
     FN_SYNC_LABELS  // status(play)
     [
         ExecMethod = Execute ;

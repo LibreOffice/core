@@ -1610,6 +1610,18 @@ SfxVoidItem GotoOutlineIndex FN_GOTO_OUTLINE_INDEX
     GroupId = SfxGroupId::Navigator;
 ]
 
+SfxVoidItem GotoComment FN_GOTO_COMMENT
+(SvxPostItIdItem Id SID_ATTR_POSTIT_ID)
+[
+    AutoUpdate = FALSE,
+    FastCall = TRUE,
+    ReadOnlyDoc = TRUE,
+    Toggle = FALSE,
+    Container = FALSE,
+
+    GroupId = SfxGroupId::Navigator;
+]
+
 SfxVoidItem GotoNextObject FN_GOTO_NEXT_OBJ
 ()
 [
