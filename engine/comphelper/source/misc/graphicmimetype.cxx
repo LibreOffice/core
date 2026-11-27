@@ -21,7 +21,8 @@
 #include <comphelper/mediamimetype.hxx>
 
 #include <map>
-#include <set>
+#include <ranges>
+#include <unordered_set>
 
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
@@ -217,15 +218,10 @@ auto IsMediaMimeType(::std::string_view const rMimeType) -> bool
 
 auto IsMediaMimeType(OUString const& rMimeType) -> bool
 {
-    static std::set<OUString> mimes;
-    if (mimes.empty())
-    {
-        auto const& rMap(GetMediaMimes());
-        for (auto const& it : rMap)
-        {
-            mimes.insert(it.second);
-        }
-    }
+    static const std::unordered_set<OUString> mimes = [] {
+        const auto values(std::views::values(GetMediaMimes()));
+        return std::unordered_set(values.begin(), values.end());
+    }();
     return rMimeType == AVMEDIA_MIMETYPE_COMMON || mimes.find(rMimeType) != mimes.end();
 }
 
