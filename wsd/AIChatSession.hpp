@@ -147,6 +147,8 @@ struct AIToolLoopState
     int reasoningOnlyRetriesRemaining =
         1; // nudges when a turn ends with reasoning and no answer/tool call
     bool retriedWithoutTemperature = false; // one-shot retry when the model rejects temperature
+    // True once the provider has rejected the parameter reasoning_effort in this loop.
+    bool retriedWithReasoningOff = false;
     bool awaitingKitResponse = false;
     bool awaitingApproval = false;
     std::string pendingToolCallId;

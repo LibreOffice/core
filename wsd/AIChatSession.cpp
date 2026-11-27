@@ -1010,19 +1010,53 @@ void AIChatSession::postViaTransport(
 
 namespace
 {
-// True when the provider rejected the request specifically for the
-// "temperature" parameter (e.g. reasoning models that only allow the default).
-bool isUnsupportedTemperatureError(const std::string& body)
+// The name of the request parameter that the provider rejected, from the body of its error
+// response. Empty when the body names none.
+std::string rejectedParameter(const std::string& body)
 {
     Poco::JSON::Object::Ptr root;
     if (!JsonUtil::parseJSON(body, root) || !root)
-        return false;
+        return std::string();
     const Poco::JSON::Object::Ptr err = root->getObject("error");
     if (!err)
-        return false;
+        return std::string();
     std::string param;
     JsonUtil::findJSONValue(err, "param", param);
-    return param == "temperature";
+    return param;
+}
+
+// Sets the request parameters that some models reject, each as the loop state says.
+void setAdjustableParameters(Poco::JSON::Object& payload, const AIToolLoopState& loop)
+{
+    // Low temperature for deterministic, format-adherent output. Some reasoning models only
+    // accept the default temperature, so it is left out after such a rejection.
+    if (!loop.retriedWithoutTemperature)
+        payload.set("temperature", 0.1);
+    // Some reasoning models take function tools on the chat completions endpoint only with
+    // reasoning turned off, so it is turned off after such a rejection.
+    if (loop.retriedWithReasoningOff)
+        payload.set("reasoning_effort", "none");
+}
+
+// True when the provider rejected the request for a parameter that the request can change. The
+// loop state then holds the change, and the same request can be sent again. Each parameter is
+// changed once per loop.
+bool adjustForRejectedParameter(AIToolLoopState& loop, int statusCode, const std::string& body)
+{
+    if (statusCode != 400)
+        return false;
+
+    const std::string param = rejectedParameter(body);
+    if (param == "temperature" && !loop.retriedWithoutTemperature)
+        loop.retriedWithoutTemperature = true;
+    else if (param == "reasoning_effort" && !loop.retriedWithReasoningOff)
+        loop.retriedWithReasoningOff = true;
+    else
+        return false;
+
+    LOG_WRN("AIChat: provider rejected '" << param << "' for request [" << loop.requestId
+                                          << "]; sending it again with that changed");
+    return true;
 }
 } // namespace
 
@@ -1055,12 +1089,8 @@ void AIChatSession::callLLMAPI()
     payload->set("model", _toolLoop->model);
     payload->set("messages", _toolLoop->messages);
     payload->set("tools", buildToolDefinitions(_toolLoop->docType));
-    // Low temperature for deterministic, format-adherent output; explicit
-    // auto so the model still chooses between a tool call and a text answer.
-    // Some reasoning models only accept the default temperature and 400 on any
-    // explicit value, so omit it after such a rejection (see onResponse).
-    if (!_toolLoop->retriedWithoutTemperature)
-        payload->set("temperature", 0.1);
+    setAdjustableParameters(*payload, *_toolLoop);
+    // Explicit auto so the model still chooses between a tool call and a text answer.
     payload->set("tool_choice", "auto");
 
     std::ostringstream payloadStream;
@@ -1098,12 +1128,8 @@ void AIChatSession::callLLMAPI()
             return;
         }
 
-        if (statusCode == 400 && !self->_toolLoop->retriedWithoutTemperature &&
-            isUnsupportedTemperatureError(body))
+        if (adjustForRejectedParameter(*self->_toolLoop, statusCode, body))
         {
-            LOG_WRN("AIChat: model rejected 'temperature'; retrying without it ["
-                    << requestId << ']');
-            self->_toolLoop->retriedWithoutTemperature = true;
             self->callLLMAPI();
             return;
         }
@@ -2460,8 +2486,7 @@ void AIChatSession::expandNextSlide()
     payload->set("model", _toolLoop->model);
     payload->set("messages", messages);
     payload->set("tools", tools);
-    if (!_toolLoop->retriedWithoutTemperature)
-        payload->set("temperature", 0.1);
+    setAdjustableParameters(*payload, *_toolLoop);
     Poco::JSON::Object::Ptr toolChoice = new Poco::JSON::Object();
     toolChoice->set("type", "function");
     Poco::JSON::Object::Ptr toolChoiceFn = new Poco::JSON::Object();
@@ -2499,12 +2524,9 @@ void AIChatSession::handleExpansionResponse(int statusCode, const std::string& b
         failCurrentExpansionSlide("the model request timed out");
         return;
     }
-    if (statusCode == 400 && !_toolLoop->retriedWithoutTemperature &&
-        isUnsupportedTemperatureError(body))
+    if (adjustForRejectedParameter(*_toolLoop, statusCode, body))
     {
-        // A reasoning model that rejects an explicit temperature: re-issue the
-        // same slide with it omitted. This is not one of the slide's own retries.
-        _toolLoop->retriedWithoutTemperature = true;
+        // The same slide is sent again. This is not one of the slide's own retries.
         expandNextSlide();
         return;
     }
