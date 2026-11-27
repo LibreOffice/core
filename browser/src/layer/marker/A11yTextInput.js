@@ -183,6 +183,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 	// elements: cool.InlineElements of content
 	// kept: elements of the old content, from the paragraph down, left empty after the new one
+	// (a zero-width space on Windows)
 	setHTML: function(content, elements, kept) {
 		if (!kept) {
 			// Orca keeps focus mode on a line, as the content under its caret goes away
@@ -212,6 +213,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		const template = document.createElement('template');
 		// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
 		template.innerHTML = this._wrapContent(content, elements);
+		// Chrome refuses offset 0 of an empty element, where NVDA may still read the line
+		if (window.L.Browser.win)
+			kept[kept.length - 1].textContent = '\u200b';
 		kept[0].before(template.content); // the offsets of the new text stay
 		kept[0].after(kept[0].previousSibling); // the post-space stays last
 		this._keptElements = kept;
@@ -226,9 +230,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	},
 
 	_removeKeptElements: function() {
-		if (this._keptElements)
-			this._keptElements[0].remove();
+		if (!this._keptElements)
+			return;
+		this._keptElements[0].remove();
 		this._keptElements = null;
+		this.updateLastContent();
 	},
 
 	// the elements from the paragraph wrapper down to the one holding the caret, when they start
@@ -424,15 +430,21 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 		const current = this.getPlainTextContent();
 		this._pendingFocusedParagraph = null;
-		if (window.L.Browser.win || !this._lineNavigation || current === '' || content === '' || content === current) {
+		if (!this._lineNavigation || current === '' || content === '' || content === current) {
 			this._fillFocusedParagraph(content, pos, start, end, elements);
 			return;
 		}
 
-		// Orca leaves focus mode when the element with the caret goes away on Up or Down
+		// Orca leaves focus mode when the element with the caret goes away on Up or Down, and NVDA
+		// reads "blank" when it reads the line in that element after it has gone
 		const kept = this._getCaretElements();
 		if (kept.length) {
 			this._fillFocusedParagraph(content, pos, start, end, elements, kept);
+			return;
+		}
+
+		if (window.L.Browser.win) {
+			this._fillFocusedParagraph(content, pos, start, end, elements);
 			return;
 		}
 
@@ -456,8 +468,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this.setHTML(content, elements, kept);
 		this.updateLastContent();
 		this._updateSelection(pos, start, end, true);
-		if (kept) {
-			// once the caret move has been reported
+		// once the caret move has been reported; NVDA reads the line only after its own caret
+		// timeout, so on Windows it stays until the next key
+		if (kept && !window.L.Browser.win) {
 			requestAnimationFrame(() => requestAnimationFrame(() => {
 				if (this._keptElements === kept)
 					this._removeKeptElements();

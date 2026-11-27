@@ -5,6 +5,7 @@ const a11yHelper = require('../../common/a11y_helper');
 
 describe(['tagdesktop'], 'Writer spelling errors reach the reader', { testIsolation: false }, function () {
 	let win;
+	let wasWindows;
 
 	before(function () {
 		helper.setupAndLoadDocument('writer/spelling_context.fodt', false, false, undefined, 'vector=false');
@@ -25,8 +26,12 @@ describe(['tagdesktop'], 'Writer spelling errors reach the reader', { testIsolat
 	});
 
 	afterEach(function () {
-		if (win)
-			delete win.app.map._textInput.onAccessibilityCaretChanged;
+		if (!win)
+			return;
+		delete win.app.map._textInput.onAccessibilityCaretChanged;
+		if (wasWindows !== undefined)
+			win.L.Browser.win = wasWindows;
+		wasWindows = undefined;
 	});
 
 	// Chrome keeps aria-invalid on a span out of the CDP tree; IA2 and AT-SPI get it as a text attribute
@@ -103,6 +108,40 @@ describe(['tagdesktop'], 'Writer spelling errors reach the reader', { testIsolat
 		waitForErrorRanges('#clipboard-area', function (ranges) {
 			return ranges.length === 0;
 		});
+	});
+
+	it('on Windows a key typed after leaving a line that starts with an error deletes nothing', function () {
+		helper.typeIntoDocument('{ctrl}{home}{downarrow}{downarrow}{downarrow}');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.cGet('#readable-content').should('contain.text', 'Secondd item');
+		helper.typeIntoDocument('{rightarrow}');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.then(function () {
+			wasWindows = win.L.Browser.win;
+			win.L.Browser.win = true;
+		});
+		helper.typeIntoDocument('{uparrow}');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.cGet('#readable-content').should('contain.text', 'First item');
+		cy.then(function () {
+			expect(win.app.map._textInput._keptElements, 'the line left kept until the next key').to.not.equal(null);
+		});
+		helper.typeIntoDocument('Z');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.cGet('#readable-content').should('contain.text', 'FZirst item');
+		helper.typeIntoDocument('{ctrl}z');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.cGet('#readable-content').should('contain.text', 'First item').and('not.contain.text', 'FZirst');
 	});
 
 	it('a word corrected before the caret reports arrive is corrected in core', function () {
