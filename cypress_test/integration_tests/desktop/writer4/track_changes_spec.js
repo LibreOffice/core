@@ -791,4 +791,58 @@ describe(['tagdesktop'], 'Manage Changes sidebar panel', function() {
 		// Then the list selects the first change again:
 		expectSelectedRow('writerchanges_0');
 	});
+
+	function clickOnChangeBarOfFirstChangeSelectsIt() {
+		// Select the second change, which is in a table, in the list. Then move the cursor with the
+		// keyboard, out of the table, to the start of the document, which is in the first change.
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').filter(':visible').eq(1).click();
+		expectSelectedRow('writerchanges_1');
+		helper.typeIntoDocument('{ctrl}{home}{ctrl}{home}{uparrow}{ctrl}{home}');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.map.context.context, 'context of the cursor').to.not.equal('Table');
+		});
+		expectSelectedRow('writerchanges_1');
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+
+		// When clicking the change bar of the first change, a quarter of a centimetre left of the
+		// text:
+		var CHANGE_BAR_DISTANCE_TWIPS = 567 / 4;
+		cy.getFrameWindow().then(function(win) {
+			var cursor = win.app.file.textCursor.rectangle;
+			var layout = win.app.activeDocument.activeLayout;
+			var changeBar = new win.cool.SimplePoint(cursor.x1 - CHANGE_BAR_DISTANCE_TWIPS,
+				cursor.y1 + cursor.height / 2);
+			var x = layout.documentToViewX(changeBar) / win.app.dpiScale;
+			var y = layout.documentToViewY(changeBar) / win.app.dpiScale;
+			cy.cGet('#document-canvas').click(x, y);
+		});
+
+		// Then the list in the sidebar selects the first change, and no dialog opens with it:
+		expectSelectedRow('writerchanges_0');
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		cy.cGet('.jsdialog-window #writerchanges').should('not.exist');
+	}
+
+	it('A click on a change bar selects the change in the list of the sidebar', function() {
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:SidebarDeck.SwManageChangesDeck');
+		});
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length.greaterThan', 3);
+
+		// In the normal view:
+		clickOnChangeBarOfFirstChangeSelectsIt();
+
+		// And in Changes and Original, where the change bar is on the side with the changes:
+		cy.getFrameWindow().then(function(win) {
+			win.app.dispatcher.dispatch('viewchanges-changesandoriginal');
+		});
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeLayout.type, 'layout').to.equal('ViewLayoutCompareChanges');
+		});
+		clickOnChangeBarOfFirstChangeSelectsIt();
+	});
 });

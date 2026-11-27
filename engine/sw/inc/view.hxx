@@ -681,8 +681,8 @@ public:
 
     void ExecuteScan( SfxRequest& rReq );
 
-    /// Selects the tracked change at the cursor in the Manage Changes dialog, opening the dialog
-    /// when it is not open.
+    /// Selects the tracked change at the cursor in the Manage Changes deck of the sidebar when it
+    /// is shown, and otherwise in the Manage Changes dialog, which opens when it is not open.
     void ShowRedlineInManageChanges();
 
     SwPostItMgr* GetPostItMgr() { return m_pPostItMgr.get();}

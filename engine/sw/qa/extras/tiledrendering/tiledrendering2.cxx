@@ -48,6 +48,7 @@
 #include <comphelper/kit.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <sfx2/dispatch.hxx>
+#include <sfx2/sidebar/Sidebar.hxx>
 #include <sfx2/sfxsids.hrc>
 #include <svl/slstitm.hxx>
 #include <svl/srchitem.hxx>
@@ -6194,6 +6195,56 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testManageChangesListFollowsNextAndPr
     CPPUNIT_ASSERT_EQUAL(u"Second"_ustr, pWrtShell->GetSelText());
     CPPUNIT_ASSERT_EQUAL("1"_ostr, lcl_selectedChangesRow(aView.m_aJSDialogs));
     pWrtShell->GetView().GetViewFrame().SetChildWindow(FN_REDLINE_ACCEPT, false);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickSelectsInManageChangesPanel)
+{
+    // Given a document with two tracked insertions in separate paragraphs, the Manage Changes deck
+    // shown in the sidebar, and its list at the second change:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"First"_ustr);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Plain"_ustr);
+    pWrtShell->SplitNode();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"Second"_ustr);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    sfx2::sidebar::Sidebar::Setup(u"");
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:SidebarDeck.SwManageChangesDeck"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    // The change bar is in the left margin, a quarter of a centimetre from the paragraph.
+    constexpr tools::Long CHANGE_BAR_DISTANCE = 567 / 4;
+    pWrtShell->StartOfSection();
+    const SwRect aFirstArea = pWrtShell->GetCurrFrame()->getFrameArea();
+    const Point aChangeBar(aFirstArea.Left() - CHANGE_BAR_DISTANCE, aFirstArea.Center().Y());
+    pWrtShell->EndOfSection();
+    aView.m_aJSDialogs.clear();
+    dispatchCommand(mxComponent, u".uno:PreviousTrackedChange"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL("1"_ostr, lcl_selectedChangesRow(aView.m_aJSDialogs));
+    // Collapse the selection, which leaves the list as it is.
+    pWrtShell->EnterStdMode();
+
+    // When clicking the change bar of the first change:
+    aView.m_aJSDialogs.clear();
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aChangeBar.getX(),
+                                   aChangeBar.getY(), 1, MOUSE_LEFT, 0);
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, aChangeBar.getX(),
+                                   aChangeBar.getY(), 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the first change is selected, in the document and in the list of the sidebar:
+    CPPUNIT_ASSERT_EQUAL(u"First"_ustr, pWrtShell->GetSelText());
+    CPPUNIT_ASSERT_EQUAL("0"_ostr, lcl_selectedChangesRow(aView.m_aJSDialogs));
+    // And the Manage Changes dialog stays closed.
+    // Without the fix in place, this test would have failed, because the click opened the dialog
+    // as well.
+    CPPUNIT_ASSERT(!pWrtShell->GetView().GetViewFrame().GetChildWindow(FN_REDLINE_ACCEPT));
 }
 
 namespace

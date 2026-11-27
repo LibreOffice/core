@@ -148,6 +148,7 @@
 #include <wordcountdialog.hxx>
 #include <OnlineAccessibilityCheck.hxx>
 #include <sfx2/sidebar/Sidebar.hxx>
+#include <sfx2/sidebar/SidebarController.hxx>
 
 #include <vcl/GraphicNativeTransform.hxx>
 #include <vcl/GraphicNativeMetadata.hxx>
@@ -2668,8 +2669,12 @@ void SwView::InsFrameMode(sal_uInt16 nCols)
 void SwView::ShowRedlineInManageChanges()
 {
     // A newly created dialog selects the change at the cursor by itself. The hint makes an
-    // already open dialog follow the cursor.
-    GetViewFrame().ShowChildWindow(FN_REDLINE_ACCEPT);
+    // already open dialog, and the Manage Changes deck of the sidebar, follow the cursor. The
+    // dialog opens only when that deck is not shown, because the deck lists the same changes.
+    sfx2::sidebar::SidebarController* pSidebar
+        = sfx2::sidebar::SidebarController::GetSidebarControllerForView(this);
+    if (!pSidebar || !pSidebar->IsDeckVisible(u"SwManageChangesDeck"))
+        GetViewFrame().ShowChildWindow(FN_REDLINE_ACCEPT);
     if (SwDocShell* pDocShell = GetDocShell())
         pDocShell->Broadcast(SfxHint(SfxHintId::SwRedlineContentAtPos));
 }
