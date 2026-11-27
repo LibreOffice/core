@@ -9,7 +9,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-/* A self-labelling fidelity harness for the pptx filter.
+/* A self-labelling fidelity harness for the presentation filters.
  *
  * For every document of a corpus we take three model dumps:
  *
@@ -26,7 +26,8 @@
  *   SD_RT_RUN      run at all; without it, and without SD_RT_CORPUS, this is a no-op
  *   SD_RT_CORPUS   directory of documents to process (default sd/qa/unit/data/pptx)
  *                  A document is read and written in the format its name carries, so a folder
- *                  can hold both the current presentation format and the older binary one
+ *                  can hold the current presentation format, the older binary one and the
+ *                  open one together
  *   SD_RT_REPORT   report file, appended to and resumable (default sd-roundtrip.log)
  *   SD_RT_LIMIT    stop after that many documents
  *   SD_RT_DUMPDIR  if set, write the A, B and C dumps of every document there
@@ -1134,7 +1135,8 @@ std::vector<OUString> SdRoundtripDiffTest::collectCorpus(const OUString& rDirect
             continue;
         const OUString aFileName = aStatus.getFileName();
         if (!aFileName.endsWithIgnoreAsciiCase(u".pptx")
-            && !aFileName.endsWithIgnoreAsciiCase(u".ppt"))
+            && !aFileName.endsWithIgnoreAsciiCase(u".ppt")
+            && !aFileName.endsWithIgnoreAsciiCase(u".odp"))
             continue;
         aFiles.push_back(aStatus.getFileURL());
     }
@@ -1217,8 +1219,11 @@ void SdRoundtripDiffTest::testCorpus()
         {
             // A document is written in the format it was read in, so that each round trip
             // measures one pair of filters rather than two.
-            const TestFilter eFilter
-                = rUrl.endsWithIgnoreAsciiCase(u".ppt") ? TestFilter::PPT : TestFilter::PPTX;
+            TestFilter eFilter = TestFilter::PPTX;
+            if (rUrl.endsWithIgnoreAsciiCase(u".ppt"))
+                eFilter = TestFilter::PPT;
+            else if (rUrl.endsWithIgnoreAsciiCase(u".odp"))
+                eFilter = TestFilter::ODP;
 
             loadFromURL(rUrl);
             aFirst.dump(mxComponent);
