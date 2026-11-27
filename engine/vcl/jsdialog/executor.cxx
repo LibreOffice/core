@@ -303,6 +303,8 @@ bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const Str
                         pToggleable->set_active(!pToggleable->get_active());
                         KitTrigger::trigger_toggled(*pToggleable);
                     }
+                    // a click on a toggle button is a click as well, as on the desktop
+                    pButton->clicked();
                     return true;
                 }
                 else if (sAction == "keypress")
