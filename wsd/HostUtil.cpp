@@ -374,11 +374,6 @@ void HostUtil::parseAliases(Poco::Util::LayeredConfiguration& conf)
 
 std::string HostUtil::getNewUri(const Poco::URI& uri)
 {
-    if (Util::iequal(ConfigUtil::getString("storage.wopi.alias_groups[@mode]", "first"), "compat"))
-    {
-        return uri.getPath();
-    }
-
     Poco::URI newUri(uri);
     const std::string value = RegexUtil::getValue(AliasHosts, newUri.getAuthority());
     if (!value.empty())

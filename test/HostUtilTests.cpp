@@ -38,6 +38,7 @@ class HostUtilTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testGroupHostMatchesItsOwnName);
     CPPUNIT_TEST(testWrittenPortIsMatched);
     CPPUNIT_TEST(testGetNewUriBracketsIPv6Host);
+    CPPUNIT_TEST(testHostsWithoutAliasGroupsGetTheirOwnKey);
     CPPUNIT_TEST(testHostListWithGaps);
     CPPUNIT_TEST(testAliasGroupExtraHosts);
     CPPUNIT_TEST(testEveryAllowedKitHostIsAccepted);
@@ -53,6 +54,7 @@ class HostUtilTests : public CPPUNIT_NS::TestFixture
     void testGroupHostMatchesItsOwnName();
     void testWrittenPortIsMatched();
     void testGetNewUriBracketsIPv6Host();
+    void testHostsWithoutAliasGroupsGetTheirOwnKey();
     void testHostListWithGaps();
     void testAliasGroupExtraHosts();
     void testEveryAllowedKitHostIsAccepted();
@@ -344,6 +346,31 @@ void HostUtilTests::testGetNewUriBracketsIPv6Host()
     // An ordinary IPv4/hostname URI is unaffected.
     const Poco::URI uriV4("https://example.com:8443/wopi/files/1");
     LOK_ASSERT_EQUAL_STR("https://example.com:8443/wopi/files/1", HostUtil::getNewUri(uriV4));
+}
+
+void HostUtilTests::testHostsWithoutAliasGroupsGetTheirOwnKey()
+{
+    constexpr std::string_view testname = __func__;
+
+    // A coolwsd.xml from before alias_groups, listing two WOPI hosts
+    Poco::AutoPtr<Poco::Util::MapConfiguration> config(new Poco::Util::MapConfiguration);
+    config->setString("storage.wopi[@allow]", "true");
+    config->setString("storage.wopi.host", "a.example.com");
+    config->setString("storage.wopi.host[@allow]", "true");
+    config->setString("storage.wopi.host[1]", "b.example.com");
+    config->setString("storage.wopi.host[1][@allow]", "true");
+
+    const ScopedHostConfig scopedConfig(config.get());
+    Poco::AutoPtr<Poco::Util::LayeredConfiguration> layered(new Poco::Util::LayeredConfiguration);
+    // Writeable, because parseAliases records the compat mode in the config
+    layered->addWriteable(Poco::Util::AbstractConfiguration::Ptr(config.get(), true), 0);
+    resetHostState(true);
+    HostUtil::parseAliases(*layered);
+
+    const Poco::URI uriA("https://a.example.com/wopi/files/1");
+    const Poco::URI uriB("https://b.example.com/wopi/files/1");
+    LOK_ASSERT_EQUAL_STR("https://a.example.com:443/wopi/files/1", HostUtil::getNewUri(uriA));
+    LOK_ASSERT_EQUAL_STR("https://b.example.com:443/wopi/files/1", HostUtil::getNewUri(uriB));
 }
 
 void HostUtilTests::testHostListWithGaps()
