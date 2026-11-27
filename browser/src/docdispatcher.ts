@@ -736,50 +736,58 @@ class Dispatcher {
 
 	private addAICommands() {
 		// None of these can answer without a provider, so an unconfigured user
-		// gets the setup path instead of a sidebar that cannot reply.
-		const requireAIProvider = (run: (sidebar: any) => void) => {
+		// gets the setup path instead of a sidebar that cannot reply. The first
+		// use of the AI Assistant shows the first use notice, and the action
+		// runs once the user continues.
+		const requireAI = (run: (sidebar: any) => void) => {
 			return function () {
 				if (!app.map.isAIConfigured) {
 					Dispatcher.openAISetup();
 					return;
 				}
-				run(JSDialog.getAIChatSidebar());
+				const runAction = () => run(JSDialog.getAIChatSidebar());
+				const notice = JSDialog.AIFirstUseNotice;
+				if (notice.isDue()) notice.ask(runAction);
+				else runAction();
 			};
 		};
 
-		this.actionsMap['aichat'] = requireAIProvider((sidebar) =>
-			sidebar.toggle(),
-		);
+		const showAIChat = requireAI((sidebar) => sidebar.show());
+		this.actionsMap['aichat'] = function () {
+			// Closing the AI Assistant needs no notice.
+			if (JSDialog.AIChatSidebar?.isVisible()) JSDialog.AIChatSidebar.hide();
+			else showAIChat();
+		};
 
-		this.actionsMap['helpfixformulaerror'] = requireAIProvider((sidebar) => {
+		this.actionsMap['helpfixformulaerror'] = requireAI((sidebar) => {
 			if (!sidebar.isVisible()) sidebar.show();
 			sidebar.diagnoseFormulaError();
 		});
 
 		for (const action of JSDialog.AIAssistantTab?.getQuickActions() ?? []) {
 			if (!action.prompt) continue;
-			this.actionsMap['aichatquick-' + action.id] = requireAIProvider(
-				(sidebar) => sidebar.runOnSelection(action.prompt),
+			this.actionsMap['aichatquick-' + action.id] = requireAI((sidebar) =>
+				sidebar.runOnSelection(action.prompt),
 			);
 		}
 
-		this.actionsMap['aichatcreateslides'] = requireAIProvider((sidebar) =>
+		this.actionsMap['aichatcreateslides'] = requireAI((sidebar) =>
 			sidebar.createSlides(),
 		);
 
-		this.actionsMap['aichatgenerateimage'] = requireAIProvider((sidebar) =>
+		this.actionsMap['aichatgenerateimage'] = requireAI((sidebar) =>
 			sidebar.generateImage(),
 		);
 
-		this.actionsMap['aichatspeakernotes'] = requireAIProvider((sidebar) =>
+		this.actionsMap['aichatspeakernotes'] = requireAI((sidebar) =>
 			sidebar.generateSpeakerNotes(),
 		);
 
-		this.actionsMap['aichatcreateformula'] = requireAIProvider((sidebar) =>
+		this.actionsMap['aichatcreateformula'] = requireAI((sidebar) =>
 			sidebar.createFormula(),
 		);
 
-		this.actionsMap['aichatcleanupdata'] = requireAIProvider((sidebar) =>
+		this.actionsMap['aichatcleanupdata'] = requireAI((sidebar) =>
 			sidebar.sanityCheckData(),
 		);
 	}

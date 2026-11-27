@@ -2,6 +2,19 @@
 
 var helper = require('./helper');
 
+// The user setting that holds the version of the first use notice that the user has read.
+var firstUseNoticePreference = 'aichat.firstUseNotice';
+
+/**
+ * The user has read the notice that comes before the first use of the AI Assistant, so the
+ * AI Assistant opens and sends at once.
+ *
+ * @param {Window} win - the frame window (from cy.getFrameWindow())
+ */
+function acceptFirstUseNotice(win) {
+	win.prefs.set(firstUseNoticePreference, '1');
+}
+
 /**
  * Enable AI configuration and stub the socket to intercept aichat: messages.
  *
@@ -43,6 +56,19 @@ function enableAIAndStubSocket(win, opts) {
 			original(msg);
 		}
 	});
+	acceptFirstUseNotice(win);
+}
+
+/**
+ * Like enableAIAndStubSocket, but the user has not read the notice that comes before the first
+ * use of the AI Assistant, so the notice comes first.
+ *
+ * @param {Window} win  - the frame window (from cy.getFrameWindow())
+ * @param {object} opts - mock response options, as for enableAIAndStubSocket
+ */
+function enableAIBeforeFirstUse(win, opts) {
+	enableAIAndStubSocket(win, opts);
+	win.prefs.remove(firstUseNoticePreference);
 }
 
 /**
@@ -151,6 +177,7 @@ function enableAIWithCaptureSocket(win, opts) {
 			original(msg);
 		}
 	});
+	acceptFirstUseNotice(win);
 }
 
 /**
@@ -216,6 +243,7 @@ function enableAIWithOutlineSocket(win, opts) {
 			original(msg);
 		}
 	});
+	acceptFirstUseNotice(win);
 }
 
 /**
@@ -278,6 +306,7 @@ function resetAIChat(win) {
 }
 
 module.exports.enableAIAndStubSocket = enableAIAndStubSocket;
+module.exports.enableAIBeforeFirstUse = enableAIBeforeFirstUse;
 module.exports.resetAIChat = resetAIChat;
 module.exports.enableAIWithCaptureSocket = enableAIWithCaptureSocket;
 module.exports.enableAIWithOutlineSocket = enableAIWithOutlineSocket;

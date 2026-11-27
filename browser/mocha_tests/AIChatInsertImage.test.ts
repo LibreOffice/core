@@ -25,6 +25,9 @@ describe('Inserting an AI generated image in a document window', function () {
 		await page.waitFor(() => page.map.isEditMode(), 'edit mode');
 		page.skipNotebookbarKeyboardHintsScan();
 		answerUploads();
+		// The user has read the first use notice already, so a request goes out when it is
+		// sent.
+		page.window.prefs.set('aichat.firstUseNotice', '1');
 		page.map.isAIConfigured = true;
 		page.window.JSDialog.getAIChatSidebar().show();
 		await page.waitFor(

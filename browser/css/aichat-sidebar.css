@@ -328,6 +328,50 @@
 	background: #888;
 }
 
+/* -- First use notice -- */
+
+/* The notice is a column of paragraphs, so it has a reading width of its own. */
+#modal-dialog-ai-first-use-notice {
+	width: 480px;
+	max-width: calc(100vw - 32px);
+}
+
+#modal-dialog-ai-first-use-notice #info-modal-container {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-l);
+}
+
+/* Each text is a static label, which dialogs give the height of one form row.
+   Here it is a paragraph that wraps. */
+#modal-dialog-ai-first-use-notice .static-label {
+	display: block;
+	margin: 0;
+	line-height: 1.45;
+}
+
+/* The icon keeps its size, and the sentence beside it takes the rest of the
+   row. */
+#ai-first-use-notice-marking-row {
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: var(--spacing-m);
+}
+
+#ai-first-use-notice-icon {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+}
+
+/* One rating to a line, set in from the sentence that introduces them. */
+#ai-first-use-notice-ratings {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-s);
+	padding-inline-start: var(--spacing-xl);
+}
+
 /* -- Hint (transient inline warning) -- */
 
 #aichat-hint {

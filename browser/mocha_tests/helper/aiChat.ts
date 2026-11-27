@@ -121,6 +121,8 @@ function setUpAIChatPage(): any {
 	// With no host and no service root, image URLs are relative, as in the desktop app.
 	(window as any).host = '';
 	(window as any).serviceRoot = '';
+	// The user has read the first use notice already, so a request goes out when it is sent.
+	window.prefs.set('aichat.firstUseNotice', '1');
 
 	const wrapper = document.createElement('div');
 	wrapper.id = 'aichat-dock-wrapper';
@@ -134,6 +136,7 @@ function setUpAIChatPage(): any {
 
 function tearDownAIChatPage(): void {
 	document.getElementById('aichat-dock-wrapper')?.remove();
+	window.prefs.remove('aichat.firstUseNotice');
 	if (!aiChatSaved) return;
 	app.map = aiChatSaved.map;
 	app.layoutingService = aiChatSaved.layoutingService;

@@ -462,7 +462,7 @@ namespace cool {
 			}
 		}
 
-		private static ratingLabel(letter: string): string {
+		static ratingLabel(letter: string): string {
 			switch (letter) {
 				case 'A':
 					return _('Best');
@@ -2583,15 +2583,7 @@ namespace cool {
 			const exactActions: Record<string, () => void> = {
 				'aichat-send-btn': () => {
 					if (this.isProcessing) {
-						if (this.currentRequestId) {
-							app.socket.sendMessage('aichatcancel: ' + this.currentRequestId);
-						}
-						this.isProcessing = false;
-						this.currentRequestId = '';
-						this.hintText = '';
-						this.progressText = '';
-						this.updateLoadingDots();
-						this.updateInputArea();
+						this.stopRequest();
 					} else {
 						this.sendMessage();
 					}
@@ -3135,7 +3127,50 @@ namespace cool {
 			return apiMessages;
 		}
 
-		private dispatchRequest(): void {
+		// Stops the request in progress. The server is told to stop a request it has received.
+		private stopRequest(): void {
+			if (this.currentRequestId) {
+				app.socket.sendMessage('aichatcancel: ' + this.currentRequestId);
+			}
+			this.isProcessing = false;
+			this.currentRequestId = '';
+			this.hintText = '';
+			this.progressText = '';
+			this.updateLoadingDots();
+			this.updateInputArea();
+		}
+
+		// Ends a request that was never sent. The chat goes back to how it was before the
+		// request, and draft, the text the user typed for it, goes back in the input.
+		private abandonRequest(draft: string): void {
+			let index = this.messages.length - 1;
+			while (index >= 0 && this.messages[index].role !== 'user') index--;
+			if (index >= 0) {
+				// The selection of the request was not sent, so the next request sends it.
+				if (this.messages[index].selectedText) this.lastSentSelectedText = '';
+				this.messages.splice(index);
+			}
+			if (draft) this.inputText = draft;
+			this.stopRequest();
+			this.updateMessagesArea();
+			this.updateHeader();
+		}
+
+		// draft is the text the user typed for this request, or empty when the request did not
+		// come from the input.
+		private dispatchRequest(draft: string = ''): void {
+			// The notice comes before the first request reaches the AI model.
+			const notice = JSDialog.AIFirstUseNotice;
+			if (notice.isDue()) {
+				// No request is on its way yet, so there is none for the server to stop.
+				this.currentRequestId = '';
+				notice.ask(
+					() => this.dispatchRequest(),
+					() => this.abandonRequest(draft),
+				);
+				return;
+			}
+
 			this.currentRequestId = this.generateRequestId();
 			this.awaitingUserDecision = false;
 
@@ -3209,7 +3244,7 @@ namespace cool {
 			}
 			this.updateHint();
 
-			this.dispatchRequest();
+			this.dispatchRequest(prompt === undefined ? text : '');
 		}
 
 		private handleAIResponse(

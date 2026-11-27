@@ -448,6 +448,7 @@
 /// <reference path="../src/dom/NotebookbarAccessibilityDefinitions.js" />
 /// <reference path="../src/control/Control.Tooltip.js" />
 /// <reference path="../src/control/Control.AIChatSidebar.ts" />
+/// <reference path="../src/control/Control.AIFirstUseNotice.ts" />
 /// <reference path="../src/control/jsdialog/Util.ButtonType.ts" />
 /// <reference path="../src/control/jsdialog/Util.Dropdown.ts" />
 /// <reference path="../src/control/jsdialog/Util.PopoutWindow.ts" />
