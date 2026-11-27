@@ -282,7 +282,7 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		});
 
 		if (hasAITab && uiManager.shouldSelectAIAssistantTab() &&
-			this.map.isAIConfigured && uiManager.isTabVisible('AIAssistant'))
+			app.LOUtil.isAIAssistantOn(this.map) && uiManager.isTabVisible('AIAssistant'))
 			return aiTabId;
 
 		return this.HOME_TAB_ID;

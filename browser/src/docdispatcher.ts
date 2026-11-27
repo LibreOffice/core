@@ -741,6 +741,10 @@ class Dispatcher {
 		// runs once the user continues.
 		const requireAI = (run: (sidebar: any) => void) => {
 			return function () {
+				if (app.LOUtil.isAIAssistantTurnedOff()) {
+					app.map.uiManager.showAIAssistantTurnedOff();
+					return;
+				}
 				if (!app.map.isAIConfigured) {
 					Dispatcher.openAISetup();
 					return;
@@ -790,6 +794,14 @@ class Dispatcher {
 		this.actionsMap['aichatcleanupdata'] = requireAI((sidebar) =>
 			sidebar.sanityCheckData(),
 		);
+
+		this.actionsMap['aiassistantoff'] = function () {
+			app.map.uiManager.setAIAssistantTurnedOff(true);
+		};
+
+		this.actionsMap['aiassistanton'] = function () {
+			app.map.uiManager.setAIAssistantTurnedOff(false);
+		};
 	}
 
 	private addExportCommands() {

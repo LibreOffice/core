@@ -111,7 +111,7 @@ class ServerConnectionService {
 		// state, give them the payoff.
 		if (app.map._aiJustConfigured) {
 			app.map._aiJustConfigured = false;
-			if (app.map.isAIConfigured) {
+			if (app.LOUtil.isAIAssistantOn(app.map)) {
 				// On the desktop apps the Options dialog opens over the
 				// backstage, which covers the document. Close the backstage
 				// first so the user lands back on the document and sees the

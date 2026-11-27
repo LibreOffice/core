@@ -3127,8 +3127,13 @@ namespace cool {
 			return apiMessages;
 		}
 
+		// True from the moment the user sends a request until its answer arrives or it stops.
+		isRequestInProgress(): boolean {
+			return this.isProcessing;
+		}
+
 		// Stops the request in progress. The server is told to stop a request it has received.
-		private stopRequest(): void {
+		stopRequest(): void {
 			if (this.currentRequestId) {
 				app.socket.sendMessage('aichatcancel: ' + this.currentRequestId);
 			}

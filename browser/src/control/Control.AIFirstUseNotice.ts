@@ -48,9 +48,12 @@ namespace cool {
 
 		// Shows the notice. Continue stores the acknowledgement and runs onContinue.
 		// Cancel, Escape, the close button and a click outside the notice run onCancel and
-		// store nothing. The focus goes back to where it was before the notice. Each
-		// callback runs after the notice has closed and the focus has moved, so a callback
-		// can move the focus on.
+		// store nothing. Turn Off AI Assistant stores the acknowledgement, turns the AI
+		// Assistant off and runs onCancel, with the focus on the document. Otherwise the
+		// focus goes back to where it was before the notice. Each callback runs after the
+		// notice has closed and the focus has moved, so a callback can move the focus on.
+		// The notice offers Turn Off AI Assistant only when the page has the AI Assistant
+		// tab, because the tab holds the button that turns it on again.
 		ask(onContinue: () => void, onCancel?: () => void): void {
 			// A notice closed without its close callback, as closing every dialog can
 			// do, leaves a request that is no longer on screen. That request is
@@ -67,11 +70,12 @@ namespace cool {
 			this.request = { onContinue: onContinue, onCancel: onCancel };
 
 			const uiManager = app.map.uiManager;
+			const canTurnOff = uiManager.isAIAssistantTabOffered();
 			const json = uiManager._modalDialogJSON(
 				AIFirstUseNotice.modalId,
 				_('Using AI for the First Time'),
 				true,
-				this.buildWidgets(),
+				this.buildWidgets(canTurnOff),
 				'ai-first-use-notice-continue-button',
 			);
 			uiManager.showModal(json, [
@@ -85,6 +89,11 @@ namespace cool {
 					type: 'click',
 					func: () => this.cancel(),
 				},
+				{
+					id: 'ai-first-use-notice-turn-off',
+					type: 'click',
+					func: () => this.turnOff(),
+				},
 				// Escape, the close button of the title bar and a click on the
 				// overlay.
 				{ id: '__POPOVER__', type: 'close', func: () => this.cancel() },
@@ -93,7 +102,7 @@ namespace cool {
 			// The text is read with the title when the notice opens. This task runs
 			// after the one that attaches the notice to the page.
 			const dialogId = AIFirstUseNotice.dialogId();
-			const describedBy = this.describingIds().join(' ');
+			const describedBy = this.describingIds(canTurnOff).join(' ');
 			app.layoutingService.appendLayoutingTask(() => {
 				const form = document.getElementById(dialogId)?.querySelector('form');
 				if (form) form.setAttribute('aria-describedby', describedBy);
@@ -110,25 +119,34 @@ namespace cool {
 		}
 
 		// Closes the notice and hands back the request it was opened for, or null when
-		// there is none.
-		private close(): AIFirstUseRequest | null {
+		// there is none. With focusHandled, the focus stays where the caller puts it.
+		private close(focusHandled: boolean): AIFirstUseRequest | null {
 			const request = this.request;
 			this.request = null;
-			app.map.uiManager.closeModal(AIFirstUseNotice.dialogId());
+			app.map.uiManager.closeModal(AIFirstUseNotice.dialogId(), focusHandled);
 			return request;
 		}
 
 		private proceed(): void {
-			const request = this.close();
+			const request = this.close(false);
 			if (!request) return;
 			this.remember();
 			app.layoutingService.appendLayoutingTask(request.onContinue);
 		}
 
-		private cancel(): void {
-			const request = this.close();
+		private cancel(focusHandled: boolean = false): void {
+			const request = this.close(focusHandled);
 			if (request && request.onCancel)
 				app.layoutingService.appendLayoutingTask(request.onCancel);
+		}
+
+		// The notice counts as read, the request is cancelled and the AI Assistant is
+		// turned off. The focus goes to the document.
+		private turnOff(): void {
+			if (!this.request) return;
+			this.remember();
+			this.cancel(true);
+			app.map.uiManager.setAIAssistantTurnedOff(true);
 		}
 
 		private remember(): void {
@@ -141,8 +159,9 @@ namespace cool {
 			window.prefs.sendPendingBrowserSettingsUpdate();
 		}
 
-		// The ids of the paragraphs of the notice, in the order they are shown.
-		private describingIds(): string[] {
+		// The ids of the paragraphs of the notice, in the order they are shown. canTurnOff is
+		// true when the notice offers Turn Off AI Assistant.
+		private describingIds(canTurnOff: boolean): string[] {
 			const ids = [
 				'ai-first-use-notice-intro',
 				'ai-first-use-notice-data',
@@ -153,6 +172,7 @@ namespace cool {
 					'ai-first-use-notice-rating',
 					...AIFirstUseNotice.ratings().map((rating) => rating.id),
 				);
+			if (canTurnOff) ids.push('ai-first-use-notice-turn-off-text');
 			return ids;
 		}
 
@@ -188,7 +208,8 @@ namespace cool {
 			];
 		}
 
-		private buildWidgets(): WidgetJSON[] {
+		// canTurnOff is true when the notice offers Turn Off AI Assistant.
+		private buildWidgets(canTurnOff: boolean): WidgetJSON[] {
 			const model = app.map.aiModelName || '';
 			const sentToModel = _(
 				// TRANSLATORS: {0} is the name of the AI model, such as llama3.1
@@ -269,23 +290,42 @@ namespace cool {
 					} as ContainerWidgetJSON,
 				);
 
+			const buttons: PushButtonWidget[] = [];
+			if (canTurnOff) {
+				widgets.push({
+					id: 'ai-first-use-notice-turn-off-text',
+					type: 'fixedtext',
+					text: [
+						_('If you do not want to use AI, select Turn Off AI Assistant.'),
+						_('You can turn it on again at any time in the AI Assistant tab.'),
+					].join(' '),
+				} as TextWidget);
+				buttons.push({
+					id: 'ai-first-use-notice-turn-off',
+					type: 'pushbutton',
+					text: _('Turn Off AI Assistant'),
+				} as PushButtonWidget);
+			}
+
+			buttons.push(
+				{
+					id: 'ai-first-use-notice-cancel',
+					type: 'pushbutton',
+					text: _('Cancel'),
+				} as PushButtonWidget,
+				{
+					id: 'ai-first-use-notice-continue',
+					type: 'pushbutton',
+					text: _('Continue'),
+					has_default: true,
+				} as PushButtonWidget,
+			);
+
 			widgets.push({
 				id: 'ai-first-use-notice-buttons',
 				type: 'buttonbox',
 				layoutstyle: 'end',
-				children: [
-					{
-						id: 'ai-first-use-notice-cancel',
-						type: 'pushbutton',
-						text: _('Cancel'),
-					} as PushButtonWidget,
-					{
-						id: 'ai-first-use-notice-continue',
-						type: 'pushbutton',
-						text: _('Continue'),
-						has_default: true,
-					} as PushButtonWidget,
-				],
+				children: buttons,
 			} as ButtonBoxWidget);
 
 			return widgets;

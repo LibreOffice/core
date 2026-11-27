@@ -18,6 +18,7 @@ describe(['tagdesktop'], 'AI Assistant: the notice before the first use', { test
 		});
 		cy.getFrameWindow().then((win) => {
 			aichatHelper.enableAIBeforeFirstUse(win, {});
+			win.prefs.remove('aichat.turnedOff');
 			// The AI Assistant tab is built from the AI configuration, which the helper sets
 			// without a message from the server, so the tab is built again here.
 			win.app.map.uiManager.notebookbar.impl.refreshIfChanged();
@@ -65,5 +66,14 @@ describe(['tagdesktop'], 'AI Assistant: the notice before the first use', { test
 		cy.cGet('#ai-first-use-notice-continue-button').should('not.exist');
 		cy.cGet('#aichat-dock-wrapper.visible').should('exist');
 		cy.cGet('#aichat-input.ui-textarea').should('have.focus');
+	});
+
+	it('Turn Off AI Assistant is on screen at the end of the tab, and Turn On brings the tab back', function() {
+		cy.cGet('#AIAssistant-container .aiassistantoff > button.unobutton').should('be.visible').click();
+		cy.cGet('#AIAssistant-container .aichat').should('not.exist');
+
+		cy.cGet('#AIAssistant-container .aiassistanton > button.unobutton').should('be.visible').click();
+		cy.cGet('#AIAssistant-container .aiassistantoff > button.unobutton').should('be.visible');
+		aiAssistantButton().should('exist');
 	});
 });

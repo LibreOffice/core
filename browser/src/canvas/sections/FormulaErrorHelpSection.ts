@@ -112,7 +112,7 @@ class FormulaErrorHelpSection extends HTMLObjectSection {
 		});
 
 		// AI help (conditional)
-		if (app.map.isAIConfigured) {
+		if (app.LOUtil.isAIAssistantOn(app.map)) {
 			this.addMenuItem(menu, _('Help fix this error with AI'), () => {
 				app.dispatcher.dispatch('helpfixformulaerror');
 			});

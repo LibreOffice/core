@@ -70,6 +70,7 @@ describe('The notice before the first use of the AI Assistant', function () {
 		}
 		page.serverSays('textselection: ');
 		page.window.prefs.remove('aichat.firstUseNotice');
+		page.window.prefs.remove('aichat.turnedOff');
 		page.window.aiFirstUseNotice = true;
 		// The page has no value for the server settings, so this one takes the server's
 		// default.
@@ -156,6 +157,26 @@ describe('The notice before the first use of the AI Assistant', function () {
 			() => !service.hasTasksPending(),
 			'the layout to settle',
 		);
+	}
+
+	// Opens the AI Assistant, types text in its input and sends it.
+	async function openAndSend(text: string): Promise<void> {
+		page.window.JSDialog.getAIChatSidebar().show();
+		const input = await page.waitFor(
+			() => page.window.document.querySelector('#aichat-input.ui-textarea'),
+			'the AI chat input',
+		);
+		input.value = text;
+		for (const type of ['input', 'change'])
+			input.dispatchEvent(new page.window.Event(type, { bubbles: true }));
+		const send = await page.waitFor(
+			() =>
+				page.window.document.querySelector(
+					'#aichat-send-btn button:not([disabled])',
+				),
+			'send to be enabled',
+		);
+		send.click();
 	}
 
 	// Each way of leaving the notice without continuing.
@@ -345,25 +366,6 @@ describe('The notice before the first use of the AI Assistant', function () {
 	});
 
 	describe('the AI Assistant opened directly', function () {
-		async function openAndSend(text: string): Promise<void> {
-			page.window.JSDialog.getAIChatSidebar().show();
-			const input = await page.waitFor(
-				() => page.window.document.querySelector('#aichat-input.ui-textarea'),
-				'the AI chat input',
-			);
-			input.value = text;
-			for (const type of ['input', 'change'])
-				input.dispatchEvent(new page.window.Event(type, { bubbles: true }));
-			const send = await page.waitFor(
-				() =>
-					page.window.document.querySelector(
-						'#aichat-send-btn button:not([disabled])',
-					),
-				'send to be enabled',
-			);
-			send.click();
-		}
-
 		it('the first message shows the notice, and Continue sends it', async function () {
 			await openAndSend('Hello');
 			await waitForNotice();
@@ -477,5 +479,255 @@ describe('The notice before the first use of the AI Assistant', function () {
 		form.querySelector('#default-button').click();
 		await waitForNoticeToClose();
 		await page.waitFor(() => sidebarIsOpen(), 'the AI Assistant to open');
+	});
+
+	describe('turning the AI Assistant off', function () {
+		function turnedOff(): string | undefined {
+			return page.window.prefs.get('aichat.turnedOff');
+		}
+
+		it('Turn Off AI Assistant turns it off, leaves only Turn On in its tab and runs nothing', async function () {
+			dispatch('aichat');
+			await waitForNotice();
+
+			element('ai-first-use-notice-turn-off-button').click();
+			await waitForNoticeToClose();
+			await settle();
+
+			nodeassert.strictEqual(turnedOff(), 'true');
+			nodeassert.strictEqual(
+				acknowledgement(),
+				'1',
+				'the notice counts as read',
+			);
+			nodeassert.ok(!sidebarIsOpen(), 'the AI Assistant is still closed');
+			await page.waitFor(
+				() => element('aiassistant-turn-on'),
+				'the Turn On button',
+			);
+			nodeassert.strictEqual(element('aiassistant-open-sidebar'), null);
+			nodeassert.ok(
+				page.window.document.body.textContent.includes(
+					'You can turn it on again in the AI Assistant tab.',
+				),
+				'the user is told where to turn it on',
+			);
+		});
+
+		it('Turn On brings the tab back, and the AI Assistant opens without the notice', async function () {
+			dispatch('aichat');
+			await waitForNotice();
+			element('ai-first-use-notice-turn-off-button').click();
+			await waitForNoticeToClose();
+			await page.waitFor(
+				() => element('aiassistant-turn-on'),
+				'the Turn On button',
+			);
+
+			dispatch('aiassistanton');
+			await page.waitFor(
+				() => element('aiassistant-open-sidebar'),
+				'the AI Assistant button',
+			);
+			nodeassert.strictEqual(element('aiassistant-turn-on'), null);
+
+			dispatch('aichat');
+			await settle();
+			nodeassert.ok(sidebarIsOpen(), 'the AI Assistant opens');
+			nodeassert.ok(!noticeIsOpen(), 'without the notice');
+		});
+
+		it('the tab offers Turn Off AI Assistant, with and without a provider', async function () {
+			await page.waitFor(
+				() => element('aiassistant-turn-off'),
+				'Turn Off with a provider',
+			);
+
+			// Without a provider the tab is there only for a user who can open the
+			// settings to configure one.
+			const settingBaseUrl = page.window.wopiSettingBaseUrl;
+			page.window.wopiSettingBaseUrl = 'https://settings.test';
+			try {
+				configureAI(false);
+				await page.waitFor(
+					() => !page.map.isAIConfigured,
+					'AI to be unconfigured',
+				);
+				await page.waitFor(
+					() =>
+						element('aiassistant-turn-off') && !element('aiassistant-shorten'),
+					'Turn Off without a provider, and no actions',
+				);
+			} finally {
+				page.window.wopiSettingBaseUrl = settingBaseUrl;
+			}
+		});
+
+		it('a user who continued can turn the AI Assistant off from its tab, and the tab then holds only Turn On', async function () {
+			dispatch('aichat');
+			await waitForNotice();
+			element('ai-first-use-notice-continue-button').click();
+			await waitForNoticeToClose();
+			await page.waitFor(() => sidebarIsOpen(), 'the AI Assistant to open');
+
+			page.window.document
+				.querySelector('#aiassistant-turn-off button')
+				.click();
+
+			await page.waitFor(
+				() => element('aiassistant-turn-on'),
+				'the Turn On button',
+			);
+			nodeassert.strictEqual(turnedOff(), 'true');
+			nodeassert.ok(!sidebarIsOpen(), 'the AI Assistant closes');
+			nodeassert.strictEqual(element('aiassistant-open-sidebar'), null);
+			nodeassert.strictEqual(element('aiassistant-turn-off'), null);
+		});
+
+		it('no AI action runs for a user who turned the AI Assistant off', async function () {
+			dispatch('aiassistantoff');
+			await settle();
+			const actions = Object.keys(page.window.app.dispatcher.actionsMap).filter(
+				(action) => /^aichat|^helpfixformulaerror$/.test(action),
+			);
+
+			for (const action of actions) {
+				dispatch(action);
+				await settle();
+				nodeassert.ok(!noticeIsOpen(), action + ' shows no notice');
+				nodeassert.ok(
+					!sidebarIsOpen(),
+					action + ' leaves the AI Assistant closed',
+				);
+			}
+			nodeassert.deepEqual(requestsSent(), []);
+		});
+
+		it('turning the AI Assistant off stops the request in progress', async function () {
+			page.window.aiFirstUseNotice = false;
+			await openAndSend('Hello');
+			const request = await page.waitFor(
+				() => requestsSent()[0],
+				'the request',
+			);
+			const requestId = JSON.parse(
+				request.substring('aichat: '.length),
+			).requestId;
+
+			dispatch('aiassistantoff');
+			await settle();
+
+			nodeassert.ok(
+				page.sent.slice(sentBefore).includes('aichatcancel: ' + requestId),
+				'the server is told to stop the request',
+			);
+			nodeassert.ok(!sidebarIsOpen(), 'the AI Assistant closes');
+			nodeassert.ok(
+				page.window.document.querySelector(
+					'#aichat-input.ui-textarea:not([disabled])',
+				),
+				'the AI Assistant waits for a new message',
+			);
+		});
+
+		it('a user who turned the AI Assistant off opens the document on the Home tab, even where it would open on the AI Assistant tab', async function () {
+			const notebookbar = page.map.uiManager.notebookbar.impl;
+			const showAINotebookbar = page.window.showAINotebookbar;
+			page.window.showAINotebookbar = true;
+			try {
+				nodeassert.strictEqual(
+					notebookbar.getInitialTabId(),
+					'AIAssistant-tab-label',
+					'the AI Assistant tab while the AI Assistant is on',
+				);
+
+				dispatch('aiassistantoff');
+				await settle();
+
+				nodeassert.strictEqual(notebookbar.getInitialTabId(), 'Home-tab-label');
+			} finally {
+				page.window.showAINotebookbar = showAINotebookbar;
+			}
+		});
+
+		it('a user who turned the AI Assistant off does not get it opened with the document', async function () {
+			const uiManager = page.map.uiManager;
+			// Opens the AI Assistant the way the end of the load does, as a first time.
+			const openOnLoad = async () => {
+				uiManager.aiInitialStateApplied = false;
+				uiManager.initializeAIAssistant();
+				await settle();
+			};
+			const showAISidebar = page.window.showAISidebar;
+			const documentReadyForAI = uiManager.documentReadyForAI;
+			const aiInitialStateApplied = uiManager.aiInitialStateApplied;
+			page.window.showAISidebar = true;
+			// The test page does not play the step of the load that makes the document ready
+			// for the AI Assistant.
+			uiManager.documentReadyForAI = true;
+			try {
+				await openOnLoad();
+				nodeassert.ok(sidebarIsOpen(), 'the AI Assistant opens while it is on');
+				page.window.JSDialog.AIChatSidebar.hide();
+
+				dispatch('aiassistantoff');
+				await settle();
+				await openOnLoad();
+				nodeassert.ok(!sidebarIsOpen(), 'the AI Assistant stays closed');
+			} finally {
+				page.window.showAISidebar = showAISidebar;
+				uiManager.documentReadyForAI = documentReadyForAI;
+				uiManager.aiInitialStateApplied = aiInitialStateApplied;
+			}
+		});
+
+		it('the notice offers Turn Off AI Assistant only when the AI Assistant tab is there to turn it on again', async function () {
+			const turnOffText = 'ai-first-use-notice-turn-off-text';
+			const describedBy = () =>
+				element(noticeId())
+					.querySelector('form')
+					.getAttribute('aria-describedby')
+					.split(' ');
+
+			dispatch('aichat');
+			await waitForNotice();
+			nodeassert.ok(element('ai-first-use-notice-turn-off-button'), 'Turn Off');
+			nodeassert.ok(element(turnOffText), 'the text about turning it off');
+			nodeassert.ok(
+				describedBy().includes(turnOffText),
+				'is read with the title',
+			);
+			element('ai-first-use-notice-cancel-button').click();
+			await waitForNoticeToClose();
+			await settle();
+
+			// An integrator can hide the tab.
+			page.map.uiManager.showNotebookTab('AIAssistant', false);
+			try {
+				dispatch('aichat');
+				await waitForNotice();
+				nodeassert.strictEqual(
+					element('ai-first-use-notice-turn-off-button'),
+					null,
+					'no Turn Off',
+				);
+				nodeassert.strictEqual(
+					element(turnOffText),
+					null,
+					'no text about turning it off',
+				);
+				nodeassert.ok(
+					!describedBy().includes(turnOffText),
+					'nothing about turning it off is read with the title',
+				);
+				nodeassert.ok(element('ai-first-use-notice-cancel-button'), 'Cancel');
+				nodeassert.ok(
+					element('ai-first-use-notice-continue-button'),
+					'Continue',
+				);
+			} finally {
+				page.map.uiManager.showNotebookTab('AIAssistant', true);
+			}
+		});
 	});
 });

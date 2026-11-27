@@ -1496,7 +1496,8 @@ class UIManager extends window.L.Control {
 		this.aiInitialStateApplied = true;
 		this.notebookbar?.impl?.refreshIfChanged();
 
-		if (!this.shouldShowAISidebar()) return;
+		if (!this.shouldShowAISidebar() || app.LOUtil.isAIAssistantTurnedOff())
+			return;
 
 		const sidebar = JSDialog.getAIChatSidebar();
 		if (sidebar.isVisible()) return;
@@ -1514,6 +1515,45 @@ class UIManager extends window.L.Control {
 		}
 
 		sidebar.show();
+	}
+
+	/// Turns the AI Assistant off or on for this user. While it is off, the AI Assistant tab
+	/// holds only the button that turns it on again, and the AI Assistant is closed.
+	setAIAssistantTurnedOff(turnedOff: boolean): void {
+		window.prefs.set(
+			app.LOUtil.aiAssistantTurnedOffPreference,
+			turnedOff ? 'true' : 'false',
+		);
+		// The setting goes to the server at once, so the next document the user opens has it
+		// already.
+		window.prefs.sendPendingBrowserSettingsUpdate();
+		this.notebookbar?.impl?.refreshIfChanged();
+		if (turnedOff) {
+			// Turning the AI Assistant off also stops the request in progress.
+			const sidebar = JSDialog.AIChatSidebar;
+			if (sidebar?.isRequestInProgress()) sidebar.stopRequest();
+			if (sidebar?.isVisible()) sidebar.hide();
+			this.showAIAssistantTurnedOff();
+		}
+		this.map.focus();
+	}
+
+	/// Tells the user that the AI Assistant is turned off, and where to turn it on again.
+	showAIAssistantTurnedOff(): void {
+		this.showSnackbar(
+			_('The AI Assistant is turned off.') +
+				' ' +
+				_('You can turn it on again in the AI Assistant tab.'),
+		);
+	}
+
+	/// True when the page shows the notebookbar and the notebookbar has the AI Assistant tab.
+	isAIAssistantTabOffered(): boolean {
+		return (
+			this.getCurrentMode() === 'notebookbar' &&
+			this.isTabVisible('AIAssistant') &&
+			app.LOUtil.isAIAssistantAvailable(this.map)
+		);
 	}
 
 	/**

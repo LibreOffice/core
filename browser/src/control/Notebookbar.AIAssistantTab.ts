@@ -249,6 +249,20 @@ class AIAssistantTab implements NotebookbarTab {
 	}
 
 	public getContent(): NotebookbarTabContent {
+		// Turned off, the tab holds only the button that turns the AI Assistant on again.
+		if (app.LOUtil.isAIAssistantTurnedOff())
+			return this.pinned([
+				{
+					id: 'aiassistant-turn-on',
+					type: 'bigcustomtoolitem',
+					text: _('Turn On AI Assistant'),
+					tooltip: _('Turn On AI Assistant'),
+					command: 'aiassistanton',
+					icon: 'lc_ai_sidebar.svg',
+					accessibility: { focusBack: true, combination: 'TO', de: null },
+				} as ToolItemWidgetJSON,
+			]);
+
 		const content: WidgetJSON[] = [
 			{
 				id: 'aiassistant-open-sidebar',
@@ -261,15 +275,9 @@ class AIAssistantTab implements NotebookbarTab {
 			} as ToolItemWidgetJSON,
 		];
 
-		// Without a provider the tab is just the way in to the setup dialog;
-		// the actions show up once ServerConnectionService rebuilds us.
+		// Without a provider the AI Assistant button is the way in to the setup
+		// dialog, and the tab has no actions.
 		const groups = app.map.isAIConfigured ? this.getGroups() : [];
-		if (!groups.length) {
-			// The tab wrapper is only built for more than one child - same pin
-			// as Control.Notebookbar.js getExtensionsTab() needs.
-			content.push({ id: 'aiassistant-tail-pin', type: 'spacer' });
-			return content as NotebookbarTabContent;
-		}
 
 		content.push({
 			type: 'separator',
@@ -299,6 +307,30 @@ class AIAssistantTab implements NotebookbarTab {
 			} as OverflowGroupWidgetJSON);
 		});
 
+		// Turning the AI Assistant off is rare, so it comes last, apart from the actions.
+		if (groups.length)
+			content.push({
+				type: 'separator',
+				id: 'aiassistant-turn-off-break',
+				orientation: 'vertical',
+			} as SeparatorWidgetJSON);
+		content.push({
+			id: 'aiassistant-turn-off',
+			type: 'bigcustomtoolitem',
+			text: _('Turn Off AI Assistant'),
+			tooltip: _('Turn Off AI Assistant'),
+			command: 'aiassistantoff',
+			icon: 'lc_aichat_close.svg',
+			accessibility: { focusBack: true, combination: 'TF', de: null },
+		} as ToolItemWidgetJSON);
+
+		return content as NotebookbarTabContent;
+	}
+
+	// The tab wrapper is built only for more than one child, so a spacer goes in
+	// as the last child.
+	private pinned(content: WidgetJSON[]): NotebookbarTabContent {
+		content.push({ id: 'aiassistant-tail-pin', type: 'spacer' });
 		return content as NotebookbarTabContent;
 	}
 

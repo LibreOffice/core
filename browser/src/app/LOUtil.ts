@@ -1455,6 +1455,21 @@ class LOUtil {
 		return !wopi.DisableAISettings && LOUtil.canOpenSettings();
 	}
 
+	// The user setting that is 'true' when the user has turned the AI Assistant off.
+	public static readonly aiAssistantTurnedOffPreference = 'aichat.turnedOff';
+
+	public static isAIAssistantTurnedOff(): boolean {
+		return window.prefs.getBoolean(
+			LOUtil.aiAssistantTurnedOffPreference,
+			false,
+		);
+	}
+
+	// True when a provider is configured and the user has not turned the AI Assistant off.
+	public static isAIAssistantOn(map: any): boolean {
+		return !!map.isAIConfigured && !LOUtil.isAIAssistantTurnedOff();
+	}
+
 	public static containsDOMRect(
 		viewRect: RectangleLike,
 		rect: RectangleLike,
