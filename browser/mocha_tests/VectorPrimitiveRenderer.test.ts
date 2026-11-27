@@ -1836,6 +1836,43 @@ describe('VectorPrimitiveRenderer', function () {
 		});
 	});
 
+	describe('Fill rule', function () {
+		// an outer and an inner ring, both clockwise
+		const rings =
+			'M 0 0 L 100 0 L 100 100 L 0 100 Z M 25 25 L 75 25 L 75 75 L 25 75 Z';
+
+		it('fills a polygon without a rule by the even-odd rule', function () {
+			const recorder = new CanvasRecorder();
+			const primitive: any = {
+				type: 'polyPolygonColor',
+				path: rings,
+				color: '#112233',
+			};
+			new cool.VectorPrimitiveRenderer().renderPrimitive(
+				recorder as any,
+				primitive,
+			);
+			nodeassert.strictEqual(recorder.findCall('fill')?.args[1], 'evenodd');
+		});
+
+		it('fills a polygon by the nonzero rule when it carries that rule', function () {
+			const recorder = new CanvasRecorder();
+			const primitive: any = {
+				type: 'polyPolygonColor',
+				path: rings,
+				color: '#112233',
+				fillRule: 'nonzero',
+			};
+			new cool.VectorPrimitiveRenderer().renderPrimitive(
+				recorder as any,
+				primitive,
+			);
+			const fill = recorder.findCall('fill');
+			nodeassert.strictEqual((fill?.args[0] as Path2DRecorder).path, rings);
+			nodeassert.strictEqual(fill?.args[1], 'nonzero');
+		});
+	});
+
 	describe('Color override', function () {
 		const filledPolygon = {
 			type: 'polyPolygonColor',

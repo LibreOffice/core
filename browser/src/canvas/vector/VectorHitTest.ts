@@ -374,7 +374,7 @@ namespace cool {
 					const fill = VectorHitTest.pathOf(fields.path);
 					return VectorHitTest.fillResult(
 						walk,
-						VectorHitTest.hitFill(fill, position),
+						VectorHitTest.hitFill(fill, position, fields.fillRule),
 						fill,
 					);
 				}
@@ -641,16 +641,17 @@ namespace cool {
 		}
 
 		/// Where the point lies in a filled path: inside it, within the tolerance of its
-		/// boundary, or neither. The engine fills with the even-odd rule, so a subpath inside
-		/// another subpath is a hole there as well.
+		/// boundary, or neither. Inside is decided by the rule the path is filled with, even-odd
+		/// unless the primitive names another, as the engine does.
 		private static hitFill(
 			path: Path2D | undefined,
 			position: HitPosition,
+			rule: CanvasFillRule = 'evenodd',
 		): 'inside' | 'edge' | undefined {
 			const context = VectorHitTest.context();
 			if (!path || !context) return undefined;
 
-			if (context.isPointInPath(path, position.x, position.y, 'evenodd'))
+			if (context.isPointInPath(path, position.x, position.y, rule))
 				return 'inside';
 
 			return VectorHitTest.isAlongStrokedPath(path, position, 0) ? 'edge' : (
@@ -783,6 +784,7 @@ namespace cool {
 		matrix?: number[];
 		path?: string;
 		clip?: string;
+		fillRule?: CanvasFillRule;
 		bounds?: number[];
 		outputRange?: number[];
 		line?: {

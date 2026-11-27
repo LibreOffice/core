@@ -638,9 +638,12 @@ namespace cool {
 				context.globalAlpha = 1 - transparency;
 			}
 			context.fillStyle = this._fillColor(primitive.color);
-			// The engine fills polypolygons with the even-odd rule, so
-			// a subpath inside another subpath reads as a hole.
-			context.fill(path, 'evenodd');
+			// without a rule the engine means even-odd, where a subpath inside another one is a
+			// hole
+			context.fill(
+				path,
+				(primitive as PolyPolygonColorPrimitive).fillRule ?? 'evenodd',
+			);
 			if (needsAlphaBracket) context.restore();
 		}
 

@@ -576,6 +576,7 @@ describe('calcPlacedFields', function () {
 			'angle',
 			'border',
 			'fillBackground',
+			'fillRule',
 			'focalStep',
 			'hatch',
 			'line',

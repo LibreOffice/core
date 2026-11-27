@@ -15,6 +15,8 @@ namespace cool {
 		type: typeof PolyPolygonColorPrimitive.type;
 		color: string;
 		path: string;
+		/// The rule that decides what is inside the path; absent means 'evenodd'.
+		fillRule?: CanvasFillRule;
 		bounds?: [number, number, number, number]; // [minX, minY, maxX, maxY] in twips
 	}
 

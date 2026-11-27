@@ -67,6 +67,38 @@ describe('VectorHitTest', function () {
 		);
 	});
 
+	// An outer and an inner ring in the same direction: the inner one is a hole by the even-odd
+	// rule only.
+	function rings(fillRule?: string): any[] {
+		return [
+			{
+				type: cool.PolyPolygonColorPrimitive.type,
+				color: '#112233',
+				path: 'M 0 0 L 100 0 L 100 100 L 0 100 Z M 25 25 L 75 25 L 75 75 L 25 75 Z',
+				fillRule,
+			},
+		];
+	}
+
+	it('misses the inner ring of a fill without a rule, as even-odd leaves a hole', function () {
+		const range = new cool.Range2D(0, 0, 100, 100);
+		assert.ok(
+			cool.VectorHitTest.hit(rings(), at(10, 50), range),
+			'the ring itself missed',
+		);
+		assert.strictEqual(
+			cool.VectorHitTest.hit(rings(), at(50, 50), range),
+			undefined,
+		);
+	});
+
+	it('hits the inner ring of a fill by the nonzero rule', function () {
+		const range = new cool.Range2D(0, 0, 100, 100);
+		const inner = cool.VectorHitTest.hit(rings('nonzero'), at(50, 50), range);
+		assert.ok(inner, 'the inner ring missed');
+		assert.strictEqual(inner?.kind, 'fill');
+	});
+
 	// Two entries that overlap from (100, 100) to (200, 200), the second painted over the first.
 	function overlappingEntries(coordinates?: cool.VectorCoordinates): any {
 		const entry = (id: number, x: number, y: number): any => ({
