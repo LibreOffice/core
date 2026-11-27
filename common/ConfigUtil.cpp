@@ -76,6 +76,7 @@ const Util::UnorderedStringMap<std::string> DefAppConfig = {
     { "ai.deck_budgets.max_slides", "30" },
     { "ai.enabled", "false" },
     { "ai.ethical_rating_message", "true" },
+    { "ai.first_use_notice", "true" },
     { "ai.image_api_key", "" },
     { "ai.image_api_url", "" },
     { "ai.image_model", "" },

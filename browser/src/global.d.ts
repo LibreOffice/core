@@ -528,6 +528,7 @@ interface Window {
 
 	starterScreen: boolean;
 	aiEthicalRatingMessage: boolean;
+	aiFirstUseNotice: boolean;
 	showAISidebar: boolean;
 	showAINotebookbar: boolean;
 	allowUpdateNotification: boolean;

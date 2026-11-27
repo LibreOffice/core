@@ -305,6 +305,8 @@ class InitializerBase {
 		window.translationEnabled = false;
 		// Match COOL's ai.ethical_rating_message default (true).
 		window.aiEthicalRatingMessage = true;
+		// Match COOL's ai.first_use_notice default (true).
+		window.aiFirstUseNotice = true;
 		// Match COOL's ai.show_ai_sidebar default (false).
 		window.showAISidebar = false;
 		// Match COOL's ai.show_ai_notebookbar default (false).
@@ -608,6 +610,8 @@ class BrowserInitializer extends InitializerBase {
 		window.checkFileInfoOverride = element.dataset.checkFileInfoOverride;
 		window.translationEnabled = element.dataset.translationEnabled.toLowerCase().trim() === "true";
 		window.aiEthicalRatingMessage = element.dataset.aiEthicalRatingMessage.toLowerCase().trim() === "true";
+		// An empty value leaves the notice on.
+		window.aiFirstUseNotice = element.dataset.aiFirstUseNotice.toLowerCase().trim() !== "false";
 		window.showAISidebar = element.dataset.showAiSidebar.toLowerCase().trim() === "true";
 		window.showAINotebookbar = element.dataset.showAiNotebookbar.toLowerCase().trim() === "true";
 		window.zoteroEnabled = element.dataset.zoteroEnabled.toLowerCase().trim() === "true";

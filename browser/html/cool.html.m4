@@ -303,6 +303,7 @@ m4_ifelse(APP, [true],
       data-access-token = "%ACCESS_TOKEN%"
       data-access-token-ttl = "%ACCESS_TOKEN_TTL%"
       data-ai-ethical-rating-message = "%AI_ETHICAL_RATING_MESSAGE%"
+      data-ai-first-use-notice = "%AI_FIRST_USE_NOTICE%"
       data-show-ai-sidebar = "%SHOW_AI_SIDEBAR%"
       data-show-ai-notebookbar = "%SHOW_AI_NOTEBOOKBAR%"
       data-allow-update-notification = "%ENABLE_UPDATE_NOTIFICATION%"

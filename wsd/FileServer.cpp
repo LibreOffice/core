@@ -1820,6 +1820,7 @@ FileServerRequestHandler::ResourceAccessDetails FileServerRequestHandler::prepro
     Poco::replaceInPlace(preprocess, BUYPRODUCT_URL, urv[BUYPRODUCT_URL]);
 
     Poco::replaceInPlace(preprocess, std::string("%AI_ETHICAL_RATING_MESSAGE%"), boolToString(config.getBool("ai.ethical_rating_message", true)));
+    Poco::replaceInPlace(preprocess, std::string("%AI_FIRST_USE_NOTICE%"), boolToString(config.getBool("ai.first_use_notice", true)));
     Poco::replaceInPlace(preprocess, std::string("%SHOW_AI_SIDEBAR%"), boolToString(config.getBool("ai.show_ai_sidebar", false)));
     Poco::replaceInPlace(preprocess, std::string("%SHOW_AI_NOTEBOOKBAR%"), boolToString(config.getBool("ai.show_ai_notebookbar", false)));
     Poco::replaceInPlace(preprocess, std::string("%TRANSLATION_ENABLED%"),
