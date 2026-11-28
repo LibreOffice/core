@@ -1047,6 +1047,8 @@ void CollabSocketHandler::handleUpload(const std::string& stream, const std::str
         error = "Upload only supported for contents stream";
     else if (!_userCanWrite)
         error = "The host allows this user no writes";
+    else if (!_allowsCleanExport)
+        error = "User up-loading but has no download rights";
     else if (!versioned && !force)
         error = "The upload has neither lastModifiedTime nor force";
     else if (!force && !http::Header::hasOnlyValidFieldBytes(lastModifiedTime)) {
