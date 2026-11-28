@@ -89,8 +89,8 @@ CURL_TARBALL := curl-8.22.0.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-EBOOK_SHA256SUM := 104b7e791b6632745898e9b6a0037b7540235771a4d8c3bde2c764466ad912f1
-EBOOK_TARBALL := libe-book-0.1.4.tar.xz
+EBOOK_SHA256SUM := ca91df988c43a6742f0f5bd5c70b293b54d570f5b9b7eca7fa0d3bc76308f6f8
+EBOOK_TARBALL := libe-book-0.1.5.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
