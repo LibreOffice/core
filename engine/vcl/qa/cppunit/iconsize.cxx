@@ -14,6 +14,7 @@
 #include <rtl/bootstrap.hxx>
 #include <vcl/ImageTree.hxx>
 #include <vcl/bitmap.hxx>
+#include <vcl/graph.hxx>
 #include <vcl/image.hxx>
 #include <vcl/settings.hxx>
 #include <vcl/svapp.hxx>
@@ -24,8 +25,10 @@
 
 namespace
 {
-/// The file of the icon that testSizeWithoutDrawing asks for, which the other tests leave alone.
+/// The files of the icons that testSizeWithoutDrawing and testGraphicWithoutDrawing ask for,
+/// which the other tests leave alone.
 constexpr OUString aUndrawnIconFile = u"sd/cmd/transition-vortex.svg"_ustr;
+constexpr OUString aUndrawnGraphicIconFile = u"sd/cmd/transition-wheel.svg"_ustr;
 
 class IconSizeTest : public test::BootstrapFixture
 {
@@ -65,7 +68,8 @@ CPPUNIT_TEST_FIXTURE(IconSizeTest, testSizeOfEveryIcon)
     std::set<OUString> aUnknown;
     for (const OUString& rName : aNames)
     {
-        if (!rName.endsWith(".svg") || rName == aUndrawnIconFile)
+        if (!rName.endsWith(".svg") || rName == aUndrawnIconFile
+            || rName == aUndrawnGraphicIconFile)
             continue;
         ++nIcons;
 
@@ -122,6 +126,36 @@ CPPUNIT_TEST_FIXTURE(IconSizeTest, testSizeWithoutDrawing)
     // And its bitmap is drawn when it is asked for, at that size.
     CPPUNIT_ASSERT_EQUAL(aSize, aImage.GetBitmap().GetSizePixel());
     CPPUNIT_ASSERT(fileExists(aCacheUrl));
+}
+
+CPPUNIT_TEST_FIXTURE(IconSizeTest, testGraphicWithoutDrawing)
+{
+    // Given a graphic of an image of the icon theme that was never drawn, as the image manager
+    // gives one for a command to a toolbar:
+    static constexpr OUString aUndrawnGraphicIcon = u"sd/cmd/transition-wheel.png"_ustr;
+    const OUString aTheme = Application::GetSettings().GetStyleSettings().DetermineIconTheme();
+    const OUString aCacheUrl = diskCacheUrl(aTheme, aUndrawnGraphicIcon);
+    osl::File::remove(aCacheUrl);
+    const Graphic aGraphic{ Image(StockImage::Yes, aUndrawnGraphicIcon) };
+
+    // When the toolbar makes an image of it again, and asks for its size:
+    const Image aToolbarImage(aGraphic.GetXGraphic());
+    const Size aSize = aGraphic.GetSizePixel();
+
+    // Then the image is the one of the theme, and the icon is not drawn. Without the fix in place,
+    // the graphic drew the icon at once.
+    CPPUNIT_ASSERT_EQUAL(aUndrawnGraphicIcon, aToolbarImage.GetStock());
+    CPPUNIT_ASSERT(!aSize.IsEmpty());
+    CPPUNIT_ASSERT(!fileExists(aCacheUrl));
+
+    // And the icon is drawn when the bitmap of the graphic is asked for, at that size.
+    CPPUNIT_ASSERT_EQUAL(aSize, aGraphic.GetBitmap().GetSizePixel());
+    CPPUNIT_ASSERT(fileExists(aCacheUrl));
+
+    // And a graphic of an icon that the theme does not have is empty.
+    const Graphic aMissing{ Image(StockImage::Yes, u"cmd/sc_nosuchicon.png"_ustr) };
+    CPPUNIT_ASSERT_EQUAL(int(GraphicType::NONE), int(aMissing.GetType()));
+    CPPUNIT_ASSERT(!aMissing.GetXGraphic().is());
 }
 }
 

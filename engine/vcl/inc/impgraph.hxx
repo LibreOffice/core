@@ -71,6 +71,8 @@ private:
 
     std::optional<GraphicID>     mxGraphicID;
     GraphicExternalLink          maGraphicExternalLink;
+    /// An icon of the icon theme that is drawn when the bitmap is needed, while it is swapped out.
+    OUString                     maStockName;
 
     // atomic because it is touched in parallel from the drawinglayer parallel rendering stuff in ScenePrimitive2D::create2DDecomposition
     mutable std::atomic<std::chrono::high_resolution_clock::time_point> maLastUsed = std::chrono::high_resolution_clock::now();
@@ -83,6 +85,8 @@ public:
     ImpGraphic( GraphicExternalLink aExternalLink);
     ImpGraphic(std::shared_ptr<GfxLink> xGfxLink, sal_Int32 nPageIndex = 0);
     ImpGraphic( const Bitmap& rBmp );
+    /// A bitmap of the icon theme of that size, drawn when it is needed.
+    ImpGraphic(OUString aStockName, const Size& rSizePixel);
     ImpGraphic(const std::shared_ptr<VectorGraphicData>& rVectorGraphicDataPtr);
     ImpGraphic( const Animation& rAnimation );
     ImpGraphic( const GDIMetaFile& rMtf );

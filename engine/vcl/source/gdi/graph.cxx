@@ -196,10 +196,16 @@ Graphic::Graphic(const Bitmap& rBitmap)
 // We use XGraphic for passing toolbar images across app UNO aps
 // and we need to be able to see and preserve 'stock' images too.
 Graphic::Graphic(const Image& rImage)
-    // FIXME: should really defer the Bitmap load.
-    : mxImpGraphic(new ImpGraphic(rImage.GetBitmap()))
 {
+    // An icon of the theme is drawn when its bitmap is needed: a toolbar takes only the name of
+    // its image from a graphic, and its size. An icon that the theme does not have makes an empty
+    // graphic.
     const OUString& aStock = rImage.GetStock();
+    const Size aStockSize = aStock.isEmpty() ? Size() : rImage.GetSizePixel();
+    if (!aStockSize.IsEmpty())
+        mxImpGraphic = std::make_shared<ImpGraphic>(aStock, aStockSize);
+    else
+        mxImpGraphic = std::make_shared<ImpGraphic>(rImage.GetBitmap());
     if (aStock.getLength())
         mxImpGraphic->setOriginURL("private:graphicrepository/" + aStock);
 }

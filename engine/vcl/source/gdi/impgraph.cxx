@@ -38,6 +38,7 @@
 #include <vcl/gfxlink.hxx>
 #include <vcl/cvtgrf.hxx>
 #include <vcl/graph.hxx>
+#include <vcl/image.hxx>
 #include <vcl/metaact.hxx>
 #include <impgraph.hxx>
 #include <com/sun/star/graphic/XPrimitive2D.hpp>
@@ -102,6 +103,7 @@ ImpGraphic::ImpGraphic(const ImpGraphic& rImpGraphic)
     , mbSwapOut(rImpGraphic.mbSwapOut)
     , mbDummyContext(rImpGraphic.mbDummyContext)
     , maGraphicExternalLink(rImpGraphic.maGraphicExternalLink)
+    , maStockName(rImpGraphic.maStockName)
     , mbPrepared(rImpGraphic.mbPrepared)
 {
     updateCurrentSizeInBytes(mnSizeBytes);
@@ -129,6 +131,7 @@ ImpGraphic::ImpGraphic(ImpGraphic&& rImpGraphic) noexcept
     , mbSwapOut(rImpGraphic.mbSwapOut)
     , mbDummyContext(rImpGraphic.mbDummyContext)
     , maGraphicExternalLink(rImpGraphic.maGraphicExternalLink)
+    , maStockName(std::move(rImpGraphic.maStockName))
     , mbPrepared (rImpGraphic.mbPrepared)
 {
     updateCurrentSizeInBytes(mnSizeBytes);
@@ -166,6 +169,21 @@ ImpGraphic::ImpGraphic(const Bitmap& rBitmap)
     , mpBitmapContainer(new BitmapContainer(rBitmap))
     , meType(rBitmap.IsEmpty() ? GraphicType::NONE : GraphicType::Bitmap)
 {
+    ensureCurrentSizeInBytes();
+}
+
+ImpGraphic::ImpGraphic(OUString aStockName, const Size& rSizePixel)
+    : MemoryManaged(true)
+    , meType(GraphicType::Bitmap)
+    , mbSwapOut(true)
+    , maStockName(std::move(aStockName))
+{
+    // What the icon is like, as long as it is not drawn. Its preferred size is the one of its
+    // bitmap, which it is drawn for.
+    maSwapInfo.maSizePixel = rSizePixel;
+    maSwapInfo.mbIsTransparent = true;
+    maSwapInfo.mbIsAlpha = true;
+
     ensureCurrentSizeInBytes();
 }
 
@@ -230,6 +248,7 @@ ImpGraphic& ImpGraphic::operator=(const ImpGraphic& rImpGraphic)
         mbSwapOut = rImpGraphic.mbSwapOut;
         mpSwapFile = rImpGraphic.mpSwapFile;
         mbPrepared = rImpGraphic.mbPrepared;
+        maStockName = rImpGraphic.maStockName;
 
         mpGfxLink = rImpGraphic.mpGfxLink;
 
@@ -261,6 +280,7 @@ ImpGraphic& ImpGraphic::operator=(ImpGraphic&& rImpGraphic)
     maVectorGraphicData = std::move(rImpGraphic.maVectorGraphicData);
     maGraphicExternalLink = rImpGraphic.maGraphicExternalLink;
     mbPrepared = rImpGraphic.mbPrepared;
+    maStockName = std::move(rImpGraphic.maStockName);
     mbHasTransparentPixels = rImpGraphic.mbHasTransparentPixels;
 
     rImpGraphic.clear();
@@ -279,6 +299,11 @@ bool ImpGraphic::operator==( const ImpGraphic& rOther ) const
 
     if (mbPrepared && rOther.mbPrepared)
         return (*mpGfxLink == *rOther.mpGfxLink);
+
+    // An icon of the theme that is not drawn yet is the same as another one of that name, drawn
+    // or not.
+    if (!maStockName.isEmpty() || !rOther.maStockName.isEmpty())
+        return getOriginURL() == rOther.getOriginURL();
 
     if (!isAvailable() || !rOther.isAvailable())
         return false;
@@ -378,6 +403,10 @@ bool ImpGraphic::isVectorGraphic() const
     // The graphic is in memory already, so its own data answers the question exactly.
     if (isAvailable())
         return bool(maVectorGraphicData);
+
+    // An icon of the theme is drawn to a bitmap.
+    if (!maStockName.isEmpty())
+        return false;
 
     // The link type alone settles the common formats, which keeps the graphic swapped out.
     if (mpGfxLink)
@@ -532,6 +561,7 @@ void ImpGraphic::clear()
     mpSwapFile.reset();
     mbSwapOut = false;
     mbPrepared = false;
+    maStockName.clear();
 
     // cleanup
     clearGraphics();
@@ -863,6 +893,10 @@ Size ImpGraphic::getPrefSize() const
 {
     Size aSize;
 
+    // An icon of the theme has the preferred size of the bitmap that it is drawn to.
+    if (!maStockName.isEmpty())
+        ensureAvailable();
+
     if (isSwappedOut())
     {
         aSize = maSwapInfo.maPrefSize;
@@ -983,6 +1017,9 @@ void ImpGraphic::setPrefSize(const Size& rPrefSize)
 MapMode ImpGraphic::getPrefMapMode() const
 {
     MapMode aMapMode;
+
+    if (!maStockName.isEmpty())
+        ensureAvailable();
 
     if (isSwappedOut())
     {
@@ -1648,7 +1685,22 @@ bool ImpGraphic::swapIn()
 
     bool bReturn = false;
 
-    if (mbPrepared)
+    if (!maStockName.isEmpty())
+    {
+        const Bitmap aBitmap(Image(StockImage::Yes, maStockName).GetBitmap());
+        maStockName.clear();
+        mpBitmapContainer = std::make_shared<BitmapContainer>(aBitmap);
+        // An icon that draws nothing makes an empty graphic, as a bitmap that is empty does.
+        if (aBitmap.IsEmpty())
+            meType = GraphicType::NONE;
+        mnSizeBytes = 0;
+        mnChecksum = 0;
+        mbSwapOut = false;
+
+        resetLastUsed();
+        bReturn = true;
+    }
+    else if (mbPrepared)
     {
         Graphic aGraphic;
         if (!mpGfxLink->LoadNative(aGraphic, getPageNumber()))
