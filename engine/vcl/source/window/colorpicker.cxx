@@ -23,6 +23,8 @@
 #include <vcl/event.hxx>
 #include <vcl/svapp.hxx>
 #include <basegfx/color/bcolortools.hxx>
+#include <comphelper/kit.hxx>
+#include <tools/poly.hxx>
 #include <cmath>
 #include <o3tl/typed_flags_set.hxx>
 
@@ -508,6 +510,10 @@ void ColorSliderControl::ChangePosition(tools::Long nY)
     else if (nY > nHeight)
         nY = nHeight;
 
+    // in COKit the markers are drawn here, see Paint
+    if (comphelper::COKit::isActive() && mnLevel != nY)
+        Invalidate();
+
     mnLevel = nY;
     mdValue = double(nHeight - nY) / double(nHeight);
 }
@@ -550,11 +556,29 @@ void ColorSliderControl::Paint(vcl::RenderContext& rRenderContext, const tools::
         rRenderContext.DrawOutDev(aPos, aSize, Point(0,0), aSize, *mxBitmap);
         aPos.AdjustX(1);
     }
+
+    // jsdialog does not move the marker images by their margins, so in COKit we draw the
+    // markers ourselves, pointing in from both sides at the level
+    if (comphelper::COKit::isActive())
+    {
+        constexpr tools::Long nMarker(5);
+        const tools::Long nRight(aSize.Width() - 1);
+        rRenderContext.SetLineColor(COL_WHITE);
+        rRenderContext.SetFillColor(COL_BLACK);
+        const Point aLeft[]{ Point(0, mnLevel - nMarker), Point(nMarker, mnLevel),
+                             Point(0, mnLevel + nMarker) };
+        const Point aRight[]{ Point(nRight, mnLevel - nMarker), Point(nRight - nMarker, mnLevel),
+                              Point(nRight, mnLevel + nMarker) };
+        rRenderContext.DrawPolygon(tools::Polygon(3, aLeft));
+        rRenderContext.DrawPolygon(tools::Polygon(3, aRight));
+    }
 }
 
 void ColorSliderControl::Resize()
 {
     CustomWidgetController::Resize();
+    // the value may come before the size, so the level follows the new height
+    mnLevel = static_cast<sal_Int16>((1.0 - mdValue) * GetOutputSizePixel().Height());
     UpdateBitmap();
 }
 
@@ -611,6 +635,13 @@ ColorPickerDialog::ColorPickerDialog(weld::Window* pParent, const Color& rColor,
     int nMargin = (m_xFISliderLeft->get_preferred_size().Height() + 1) / 2;
     m_xColorSlider->set_margin_top(nMargin);
     m_xColorSlider->set_margin_bottom(nMargin);
+
+    // the slider draws its markers itself in COKit
+    if (comphelper::COKit::isActive())
+    {
+        m_xFISliderLeft->hide();
+        m_xFISliderRight->hide();
+    }
 
     Link<weld::MetricSpinButton&,void> aLink3( LINK( this, ColorPickerDialog, ColorModifyMetricHdl ) );
     m_xMFCyan->connect_value_changed( aLink3 );
