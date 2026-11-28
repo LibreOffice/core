@@ -1055,10 +1055,32 @@ private:
                                      const std::shared_ptr<ClientSession>& session);
 
     /// Get the session that can write the document for save / locking / uploading.
-    /// Note that if there is no loaded and writable session, the first will be returned.
+    /// Note that if there is no loaded and writable session, the first will be returned. A removed
+    /// session is returned only when no other session can save.
     std::shared_ptr<ClientSession> getWriteableSession() const;
 
-    /// Get the first session that has a valid authorization.
+    /// True when the session can save the document: its view is loaded, it can edit, and its
+    /// token is valid.
+    static bool canSaveWith(const ClientSession& session);
+
+    /// The session that autosaves the document: the last editing one, while it can edit, has its
+    /// view loaded and is not removed, else the writable one.
+    std::shared_ptr<ClientSession> getSavingSession() const;
+
+    /// The session that saves the document when the given session leaves as the last that can
+    /// edit: the given session when it can save, else the saving session when that one can, else
+    /// the given session.
+    std::shared_ptr<ClientSession>
+    getExitSavingSession(const std::shared_ptr<ClientSession>& session) const;
+
+    /// Save the document through the given session, or through getSavingSession() when it is
+    /// null, if the document is modified. The other parameters and the result are those of the
+    /// public overload.
+    bool autoSave(std::shared_ptr<ClientSession> savingSession, bool force,
+                  bool dontSaveIfUnmodified, bool finalWrite);
+
+    /// Get the first session that has a valid authorization. A removed session is returned only
+    /// when no other session has one.
     std::shared_ptr<ClientSession> getFirstAuthorizedSession() const;
 
     void refreshLock();

@@ -1090,13 +1090,164 @@ public:
     }
 };
 
+/// The view that leaves last saves the document on its way out through its own session, not
+/// through a view that left before it and waits for its upload. The first view edits and closes,
+/// and the second view loads and closes while the exit upload of the first runs.
+class UnitExitSaveThroughLeavingView : public HeldSecondLoadTest
+{
+    STATE_ENUM(Phase, LoadFirst, WaitFirstLoaded, Modify, WaitModified, LoadSecond,
+               WaitSecondHeld, WaitSecondLoaded, WaitSecondSaved, Done)
+    _phase;
+
+    /// The number of save results from the Kit. Touched on the broker's thread only.
+    int _saveResults;
+    /// The second save, the one of the second view on its way out, has its result.
+    std::atomic<bool> _secondSaveDone;
+
+public:
+    UnitExitSaveThroughLeavingView()
+        : HeldSecondLoadTest("UnitExitSaveThroughLeavingView")
+        , _phase(Phase::LoadFirst)
+        , _saveResults(0)
+        , _secondSaveDone(false)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        // The second view has no edits of its own, and still saves on its way out.
+        config.setBool("per_document.always_save_on_exit", true);
+    }
+
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (HeldSecondLoadTest::onFilterLOKitMessage(message))
+            return true;
+
+        if (message->firstTokenMatches("unocommandresult:") &&
+            message->contains("\".uno:Save\"") && ++_saveResults == 2)
+        {
+            TST_LOG("The exit save of the second view came through ["
+                    << message->forwardToken() << ']');
+            LOK_ASSERT_EQUAL_MESSAGE("Expected the leaving view to save through its own session",
+                                     "client-" + _secondSessionId, message->forwardToken());
+            TRANSITION_STATE(_phase, Phase::Done);
+            _secondSaveDone = true;
+            passTest("The leaving view saved through its own session");
+        }
+
+        return false;
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        if (getCountPutFile() == 1)
+        {
+            // The first view is gone, and its edits are being uploaded. The second view loads
+            // now, and closes, and the upload goes on once the second view has saved.
+            TST_LOG("The second view loads during the exit upload of the first");
+            releaseSecondLoad();
+            LOK_ASSERT_MESSAGE("Expected the second view to save on its way out",
+                               waitForFlag(_secondSaveDone));
+        }
+
+        return nullptr;
+    }
+
+    void onDocBrokerViewLoaded(const std::string& docKey,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        HeldSecondLoadTest::onDocBrokerViewLoaded(docKey, session);
+        if (_phase == Phase::WaitFirstLoaded)
+            TRANSITION_STATE(_phase, Phase::Modify);
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("onDocumentModified: [" << message << ']');
+        if (_phase == Phase::WaitModified)
+            TRANSITION_STATE(_phase, Phase::LoadSecond);
+
+        return true;
+    }
+
+    void onDocBrokerDestroy(const std::string& /*docKey*/) override
+    {
+        TST_LOG("Destroyed in phase " << name(_phase));
+        LOK_ASSERT_STATE(_phase, Phase::Done);
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::LoadFirst:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitFirstLoaded);
+                loadFirstView("alice");
+                break;
+            }
+            case Phase::Modify:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitModified);
+                WSD_CMD_BY_CONNECTION_INDEX(0, "key type=input char=97 key=0");
+                WSD_CMD_BY_CONNECTION_INDEX(0, "key type=up char=0 key=512");
+                break;
+            }
+            case Phase::LoadSecond:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitSecondHeld);
+
+                // The second view, with a token of its own, comes first in the list.
+                holdSecondLoad();
+                loadFirstView("carol");
+                break;
+            }
+            case Phase::WaitSecondHeld:
+            {
+                if (isSecondLoadHeld())
+                {
+                    // The first view closes while the second still loads, so it is saved on its
+                    // way out.
+                    TRANSITION_STATE(_phase, Phase::WaitSecondLoaded);
+                    deleteSocketAt(1);
+                }
+                break;
+            }
+            case Phase::WaitSecondLoaded:
+            {
+                if (_secondViewLoaded)
+                {
+                    // The second view is the last that can edit, and closes during the upload.
+                    TRANSITION_STATE(_phase, Phase::WaitSecondSaved);
+                    deleteSocketAt(0);
+                }
+                break;
+            }
+            case Phase::WaitFirstLoaded:
+            case Phase::WaitModified:
+            case Phase::WaitSecondSaved:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[9]{ new SecondJoinQuitNormal(),      new SecondJoinQuitEarly(),
-                             new SecondJoinWhileFirstQuit(),  new UnitRemoveSessionOnce(),
-                             new UnitSendQueueFullSaves(),    new UnitLeaveDuringUpload(),
-                             new UnitRemoveView(),            new UnitLoadDuringExitUpload(),
-                             nullptr };
+    return new UnitBase*[10]{ new SecondJoinQuitNormal(),
+                              new SecondJoinQuitEarly(),
+                              new SecondJoinWhileFirstQuit(),
+                              new UnitRemoveSessionOnce(),
+                              new UnitSendQueueFullSaves(),
+                              new UnitLeaveDuringUpload(),
+                              new UnitRemoveView(),
+                              new UnitLoadDuringExitUpload(),
+                              new UnitExitSaveThroughLeavingView(),
+                              nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

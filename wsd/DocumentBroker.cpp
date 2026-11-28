@@ -4946,48 +4946,73 @@ std::shared_ptr<ClientSession> DocumentBroker::getFirstAuthorizedSession() const
 {
     ASSERT_CORRECT_THREAD();
 
+    std::shared_ptr<ClientSession> removedSession;
     for (const auto& sessionIt : _sessions)
     {
         const auto& session = sessionIt.second;
-        if (session->getAuthorization().isValid())
-        {
+        if (!session->getAuthorization().isValid())
+            continue;
+
+        // A removed session is used only when no other has a valid token, as its token may
+        // expire, or be rejected, before it is gone.
+        if (!session->isRemoved())
             return session;
-        }
+
+        if (!removedSession)
+            removedSession = session;
     }
 
-    return std::shared_ptr<ClientSession>();
+    return removedSession;
+}
+
+bool DocumentBroker::canSaveWith(const ClientSession& session)
+{
+    // Note that isViewLoaded() precludes inWaitDisconnected(). An owner that has not entered the
+    // document's edit password is not editable, as it has no changes of its own.
+    return session.isViewLoaded() && session.isEditable() && session.getAuthorization().isValid();
 }
 
 std::shared_ptr<ClientSession> DocumentBroker::getWriteableSession() const
 {
     ASSERT_CORRECT_THREAD();
 
+    // Save the document using a session that can save, else a removed session that can save, else
+    // the first session.
     std::shared_ptr<ClientSession> savingSession;
+    std::shared_ptr<ClientSession> removedSession;
+    std::shared_ptr<ClientSession> firstSession;
     for (const auto& sessionIt : _sessions)
     {
         const auto& session = sessionIt.second;
+        const bool canSave = canSaveWith(*session);
 
-        // Save the document using a session that is loaded, editable, and
-        // with a valid authorization token, or the first.
-        // Note that isViewLoaded() precludes inWaitDisconnected().
-        // An owner that has not entered the document's edit password is not
-        // editable, as it has no changes of its own.
-        const bool canSave = session->isViewLoaded() && session->isEditable() &&
-                             session->getAuthorization().isValid();
-        if (!savingSession || canSave)
+        // A removed session saves only when no other session can, as its token may have expired
+        // since it left.
+        if (canSave && session->isRemoved())
         {
-            savingSession = session;
+            if (!removedSession)
+                removedSession = session;
+            continue;
         }
 
-        // Among the sessions that can save, the document owner comes first. An owner whose view
-        // is read-only, or whose token the host has rejected, is passed over like any other.
-        if (canSave && session->isDocumentOwner())
+        if (!firstSession)
+            firstSession = session;
+
+        if (canSave)
         {
-            break;
+            savingSession = session;
+
+            // Among the sessions that can save, the document owner comes first. An owner whose
+            // view is read-only, or whose token the host has rejected, is passed over like any
+            // other.
+            if (session->isDocumentOwner())
+                break;
         }
     }
 
-    return savingSession;
+    if (savingSession)
+        return savingSession;
+    return removedSession ? removedSession : firstSession;
 }
 
 void DocumentBroker::refreshLock()
@@ -5085,8 +5110,43 @@ bool DocumentBroker::isBackgroundSaveWorking(bool canBackground) const
     return canBackground && !_anySaveEverFailed;
 }
 
+std::shared_ptr<ClientSession> DocumentBroker::getSavingSession() const
+{
+    // Prefer the last editing view, if still valid, otherwise, find the first writable sessionId.
+    // A removed view is passed over, as its token may have expired since it left. Note: a loaded
+    // view cannot be disconnecting.
+    const auto itLastEditingSession = _sessions.find(_lastEditingSessionId);
+    if (itLastEditingSession != _sessions.end())
+    {
+        const std::shared_ptr<ClientSession>& lastEditingSession = itLastEditingSession->second;
+        if (lastEditingSession->isEditable() && lastEditingSession->isViewLoaded() &&
+            !lastEditingSession->isRemoved())
+            return lastEditingSession;
+    }
+
+    return getWriteableSession();
+}
+
+std::shared_ptr<ClientSession>
+DocumentBroker::getExitSavingSession(const std::shared_ptr<ClientSession>& session) const
+{
+    if (canSaveWith(*session))
+        return session;
+
+    // Another session saves for it when it can, as when the token of the leaving one has expired.
+    // Otherwise the leaving one still tries, rather than a session that can't save at all.
+    const std::shared_ptr<ClientSession> savingSession = getSavingSession();
+    return savingSession && canSaveWith(*savingSession) ? savingSession : session;
+}
+
 bool DocumentBroker::autoSave(const bool force, const bool dontSaveIfUnmodified,
                               const bool finalWrite)
+{
+    return autoSave(nullptr, force, dontSaveIfUnmodified, finalWrite);
+}
+
+bool DocumentBroker::autoSave(std::shared_ptr<ClientSession> savingSession, const bool force,
+                              const bool dontSaveIfUnmodified, const bool finalWrite)
 {
     ASSERT_CORRECT_THREAD();
 
@@ -5118,15 +5178,8 @@ bool DocumentBroker::autoSave(const bool force, const bool dontSaveIfUnmodified,
         return false;
     }
 
-    // Which session to use when auto saving ?
-    // Prefer the last editing view, if still valid, otherwise, find the first writable sessionId.
-    // Note: a loaded view cannot be disconnecting.
-    const auto itLastEditingSession = _sessions.find(_lastEditingSessionId);
-    const std::shared_ptr<ClientSession> savingSession =
-        (itLastEditingSession != _sessions.end() && itLastEditingSession->second->isEditable() &&
-         itLastEditingSession->second->isViewLoaded())
-            ? itLastEditingSession->second
-            : getWriteableSession();
+    if (!savingSession)
+        savingSession = getSavingSession();
 
     if (!savingSession)
     {
@@ -5923,7 +5976,8 @@ std::size_t DocumentBroker::removeSession(const std::shared_ptr<ClientSession>& 
         }
         else if (isDetached() || !lastEditableSession ||
                  (!_saveManager.isSaving() &&
-                  !autoSave(/*force=*/_alwaysSaveOnExit || isPossiblyModified(),
+                  !autoSave(getExitSavingSession(session),
+                            /*force=*/_alwaysSaveOnExit || isPossiblyModified(),
                             dontSaveIfUnmodified, /*finalWrite=*/true)))
         {
             disconnectSessionInternal(session);
