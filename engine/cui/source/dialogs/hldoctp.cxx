@@ -85,14 +85,19 @@ SvxHyperlinkDocTp::~SvxHyperlinkDocTp()
 |************************************************************************/
 void SvxHyperlinkDocTp::FillDlgFields(const OUString& rStrURL)
 {
-    sal_Int32 nPos = rStrURL.indexOf(sHash);
+    // With COKit this tab links to a target in the current document, so it takes only a link that
+    // starts with the hash.
+    const OUString aStrURL = comphelper::COKit::isActive() && !rStrURL.startsWith(sHash)
+                                 ? OUString()
+                                 : rStrURL;
+    sal_Int32 nPos = aStrURL.indexOf(sHash);
     // path
-    m_xCbbPath->set_entry_text( rStrURL.copy( 0, ( nPos == -1 ? rStrURL.getLength() : nPos ) ) );
+    m_xCbbPath->set_entry_text( aStrURL.copy( 0, ( nPos == -1 ? aStrURL.getLength() : nPos ) ) );
 
     // set target in document at editfield
     OUString aStrMark;
-    if ( nPos != -1 && nPos < rStrURL.getLength()-1 )
-        aStrMark = rStrURL.copy( nPos+1 );
+    if ( nPos != -1 && nPos < aStrURL.getLength()-1 )
+        aStrMark = aStrURL.copy( nPos+1 );
     m_xEdTarget->set_text( aStrMark );
 
     ModifiedPathHdl_Impl(*m_xCbbPath->getWidget());
@@ -107,7 +112,9 @@ OUString SvxHyperlinkDocTp::GetCurrentURL () const
 {
     // get data from dialog-controls
     OUString aStrURL;
-    OUString aStrPath( m_xCbbPath->get_active_text() );
+    // With COKit the path field is hidden, and the URL names a target in the current document.
+    const OUString aStrPath
+        = comphelper::COKit::isActive() ? OUString() : m_xCbbPath->get_active_text();
     OUString aStrMark( m_xEdTarget->get_text() );
 
     if ( !aStrPath.isEmpty() )

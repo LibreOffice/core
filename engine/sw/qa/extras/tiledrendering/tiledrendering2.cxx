@@ -29,6 +29,8 @@
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/msgpool.hxx>
 #include <vcl/scheduler.hxx>
+#include <vcl/svapp.hxx>
+#include <vcl/vclenum.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/dispatchcommand.hxx>
@@ -6655,6 +6657,106 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSaveRaisesParagraphClassification
                        "/office:document-meta/office:meta/meta:user-defined[@meta:name='"
                        "urn:bails:IntellectualProperty:BusinessAuthorizationCategory:Name']",
                        u"Confidential");
+}
+
+namespace
+{
+/// The id of the first widget in a dialog tree with the given type and an id that starts with the
+/// given prefix, or an empty string. A dialog adds a number to the id of a widget when another of
+/// its widgets already has that id.
+OUString findWidgetId(const boost::property_tree::ptree& rWidget, std::string_view aType,
+                      std::string_view aIdPrefix)
+{
+    const std::string aId = rWidget.get<std::string>("id", "");
+    if (rWidget.get<std::string>("type", "") == aType && o3tl::starts_with(aId, aIdPrefix))
+        return OUString::fromUtf8(aId);
+    if (const auto oChildren = rWidget.get_child_optional("children"))
+    {
+        for (const auto& rChild : *oChildren)
+        {
+            OUString aFound = findWidgetId(rChild.second, aType, aIdPrefix);
+            if (!aFound.isEmpty())
+                return aFound;
+        }
+    }
+    return OUString();
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testHyperlinkDocumentTabTargetsCurrentDocument)
+{
+    // Given a document with a bookmark and a link to a web page, with the link selected.
+    // Nothing listens on port 9, so a load of the page fails at once.
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Link"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->SetBookmark(vcl::KeyCode(), SwMarkName(u"Mark"_ustr));
+    pWrtShell->StartOfSection(/*bSelect=*/false);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 4, /*bBasicCall=*/false);
+    pWrtShell->SetAttrItem(SwFormatINetFormat(u"https://127.0.0.1:9/page.html"_ustr, OUString()));
+    Scheduler::ProcessEventsToIdle();
+
+    // When the hyperlink dialog is opened and its Document tab is chosen:
+    dispatchCommand(mxComponent, u".uno:HyperlinkDialog"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    OUString sDialogId;
+    for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
+         pWindow = Application::GetNextTopLevelWindow(pWindow))
+    {
+        vcl::Window* pDialog = pWindow->GetWindow(GetWindowType::Client);
+        if (pDialog && pDialog->IsDialog())
+            sDialogId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+    }
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    // The tabs are Internet, Mail and Document.
+    StringMap aSelectTab{ { u"type"_ustr, u"tabcontrol"_ustr },
+                          { u"cmd"_ustr, u"selecttab"_ustr },
+                          { u"data"_ustr, u"2"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"tabcontrol"_ustr, aSelectTab));
+    Scheduler::ProcessEventsToIdle();
+    // The Internet tab has a widget with the id "target" too, so the entry of the Document tab
+    // has a number added to its id.
+    OUString sTargetId;
+    for (const OString& rDialog : aView.m_aJSDialogs)
+    {
+        boost::property_tree::ptree aTree;
+        std::stringstream aStream((std::string(rDialog)));
+        boost::property_tree::read_json(aStream, aTree);
+        sTargetId = findWidgetId(aTree, "edit", "target");
+        if (!sTargetId.isEmpty())
+            break;
+    }
+    CPPUNIT_ASSERT(!sTargetId.isEmpty());
+
+    // Then the Target in Document button lists the bookmark of the current document:
+    aView.m_aJSDialogs.clear();
+    StringMap aClickBrowse{ { u"type"_ustr, u"pushbutton"_ustr },
+                            { u"cmd"_ustr, u"click"_ustr },
+                            { u"data"_ustr, u"undefined"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"browse"_ustr, aClickBrowse));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(std::any_of(aView.m_aJSDialogs.begin(), aView.m_aJSDialogs.end(),
+                               [](const OString& rDialog) {
+                                   return rDialog.indexOf("\"TreeListBox\"") >= 0
+                                          && rDialog.indexOf("\"Mark\"") >= 0;
+                               }));
+
+    // And when the bookmark is typed as the target and the dialog is accepted, the link points
+    // to the bookmark in the current document:
+    StringMap aTypeTarget{ { u"type"_ustr, u"edit"_ustr },
+                           { u"cmd"_ustr, u"change"_ustr },
+                           { u"data"_ustr, u"Mark"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, sTargetId, aTypeTarget));
+    Scheduler::ProcessEventsToIdle();
+    StringMap aClickOk{ { u"type"_ustr, u"responsebutton"_ustr },
+                        { u"cmd"_ustr, u"click"_ustr },
+                        { u"data"_ustr, OUString::number(RET_OK) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"ok"_ustr, aClickOk));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(u"#Mark"_ustr,
+                         getProperty<OUString>(getRun(getParagraph(1), 1), u"HyperLinkURL"_ustr));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
