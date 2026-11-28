@@ -1760,14 +1760,11 @@ bool DocumentBroker::doDownloadDocument(const Authorization& auth,
     _docState.setStatus(DocumentState::Status::Loading); // Done downloading.
 
     const std::string localFilePath =
-#if !MOBILEAPP
         // Without capabilities there is no chroot, so the storage gives a
         // local path that is already usable.
-        COOLWSD::NoCapsForKit
+        !Util::isMobileApp() && COOLWSD::NoCapsForKit
             ? localPath
-            :
-#endif
-              Poco::Path(FileUtil::buildLocalPathToJail(COOLWSD::EnableMountNamespaces,
+            : Poco::Path(FileUtil::buildLocalPathToJail(COOLWSD::EnableMountNamespaces,
                                                         getJailRoot(), localPath))
                   .toString();
 
@@ -4790,23 +4787,18 @@ void DocumentBroker::handleDocumentConflict(std::string details)
     else if (activeClients == 0)
     {
         // No clients were contacted; we will never resolve this conflict.
+        std::string recovery = ". ";
 #if !MOBILEAPP
-        LOG_WRN(
-            "The document [" << _docKey
-                             << "] could not be uploaded to storage because there is a newer "
-                                "version there, and no active clients exist to resolve the conflict"
-                             << (_storage && _quarantine && Quarantine::isEnabled()
-                                     ? ". The document should be recoverable from the quarantine. "
-                                     : ", but Quarantine is disabled. ")
-                             << "Stopping.");
-#else
-        LOG_WRN(
-            "The document [" << _docKey
-                             << "] could not be uploaded to storage because there is a newer "
-                                "version there, and no active clients exist to resolve the conflict"
-                             << ". "
-                             << "Stopping.");
-#endif // !MOBILEAPP
+        if (!Util::isMobileApp())
+            recovery = _storage && _quarantine && Quarantine::isEnabled()
+                           ? ". The document should be recoverable from the quarantine. "
+                           : ", but Quarantine is disabled. ";
+#endif
+        LOG_WRN("The document ["
+                << _docKey
+                << "] could not be uploaded to storage because there is a newer version there, "
+                   "and no active clients exist to resolve the conflict"
+                << recovery << "Stopping.");
 
         // Nothing more to do.
         stop("conflict");
@@ -5553,19 +5545,17 @@ void DocumentBroker::sendDocumentSettingsLive()
     }
 }
 
-bool DocumentBroker::isDocumentSettingsLive(
-    [[maybe_unused]] const std::shared_ptr<ClientSession>& session) const
+bool DocumentBroker::isDocumentSettingsLive(const std::shared_ptr<ClientSession>& session) const
 {
-#if MOBILEAPP
     // One person, one document, and the shell applies the file as it writes
     // it, so a change is always felt here.
-    return true;
-#else
+    if (Util::isMobileApp())
+        return true;
+
     // A change is felt here only when this user's configuration is the one the
     // document is running with, and they are the only one on it: with anyone
     // else here it stays as whoever opened it left it.
     return _sessions.size() == 1 && session->areUserPresetsApplied();
-#endif
 }
 
 std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& session,
@@ -7881,7 +7871,7 @@ bool DocumentBroker::handlePersistentClipboardRequest(ClipboardRequest type,
     LOG_TRC("Clipboard request " << tag << " not for a live session - check cache.");
 #if !MOBILEAPP
     std::shared_ptr<FileUtil::OwnedFile> clipFile;
-    if (type != ClipboardRequest::CLIP_REQUEST_SET)
+    if (!Util::isMobileApp() && type != ClipboardRequest::CLIP_REQUEST_SET)
         clipFile = COOLWSD::SavedClipboards->getClipboard(tag);
     if (clipFile)
     {
@@ -9539,10 +9529,10 @@ std::string DocumentBroker::getEmbeddedMediaPath(const std::string& id, const st
 std::string DocumentBroker::getAbsoluteMediaPath(std::string localPath)
 {
 #if !MOBILEAPP
-    return findFileInJail(std::move(localPath));
-#else // MOBILEAPP
+    if (!Util::isMobileApp())
+        return findFileInJail(std::move(localPath));
+#endif
     return getJailRoot() + "/" + localPath;
-#endif // MOBILEAPP
 }
 
 void DocumentBroker::onUrpMessage(const char* data, size_t len)
