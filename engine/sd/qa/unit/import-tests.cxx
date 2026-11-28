@@ -2413,6 +2413,19 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testMigratedDocumentKeepsItsPlaceholders)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTest, testPptKeepsItsTabDistance)
+{
+    // A presentation written as ppt counts a tab as an inch, and the document takes that
+    // distance from the file rather than from the setting the application starts with.
+    createSdImpressDoc("ppt/FillPatterns.ppt");
+
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xSettings(
+        xFactory->createInstance(u"com.sun.star.document.Settings"_ustr), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2540),
+                         xSettings->getPropertyValue(u"DefaultTabStop"_ustr).get<sal_Int32>());
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTest, testMigratedDocumentKeepsItsParagraphAttributes)
 {
     // A presentation old enough to have its line spacing migrated keeps the attributes of a

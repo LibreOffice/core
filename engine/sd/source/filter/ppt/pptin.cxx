@@ -17,6 +17,8 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <algorithm>
+
 #include <osl/file.hxx>
 #include <sal/log.hxx>
 #include <comphelper/configuration.hxx>
@@ -48,6 +50,7 @@
 #include <strings.hxx>
 #include "pptin.hxx"
 #include <drawdoc.hxx>
+#include <tools/UnitConversion.hxx>
 #include <sdpage.hxx>
 #include <sdresid.hxx>
 #include <pres.hxx>
@@ -241,6 +244,23 @@ bool ImplSdPPTImport::Import()
 
     SdrLayerAdmin& rAdmin = mrDoc.GetLayerAdmin();
     mnBackgroundObjectsLayerID = rAdmin.GetLayerID( sUNO_LayerName_background_objects );
+
+    // A presentation keeps one tab distance for the whole document, and the file keeps one for
+    // each level of each text style. The distance of the first level of the text in a shape
+    // stands for the document.
+    if ( m_pPPTStyleSheet && m_pPPTStyleSheet->mpParaSheet[ TSS_Type::TextInShape ] )
+    {
+        const sal_uInt16 nDefaultTab
+            = m_pPPTStyleSheet->mpParaSheet[ TSS_Type::TextInShape ]->maParaLevel[ 0 ].mnDefaultTab;
+        if ( nDefaultTab )
+        {
+            // A document holds the distance in hundredths of a millimetre and in sixteen bits,
+            // which a file naming a distance above 25.8 inches does not fit into.
+            const sal_Int64 nDistance = convertMasterUnitToMm100( sal_Int64( nDefaultTab ) );
+            mrDoc.SetDefaultTabulator(
+                static_cast<sal_uInt16>( std::min<sal_Int64>( nDistance, SAL_MAX_UINT16 ) ) );
+        }
+    }
 
     ::sd::DrawDocShell* pDocShell = mrDoc.GetDocSh();
     if ( pDocShell )
