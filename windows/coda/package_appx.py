@@ -401,13 +401,24 @@ def main():
         linkTarget = os.path.join(args.builddir, 'workdir/LinkTarget')
         with ZipFile(appxsymName, 'w') as myzip:
             filelist = glob.glob(os.path.join(args.files, '**/*.*'), recursive=True)
+            added = set()
             for target in ['Executable', 'Library']:
                 pdbPath = os.path.join(linkTarget, target)
                 for pdb in filterPDBs([f.lower() for f in os.listdir(pdbPath) if f.lower().endswith('.pdb')], filelist):
                     pdbFile = os.path.join(pdbPath, pdb)
                     # print('adding ' + pdbFile)
                     myzip.write(pdbFile, pdb, ZIP_DEFLATED)
+                    added.add(pdb.lower())
                     #os.system('pdbcopy.exe "{0}" "{1}" -p'.format(pathOld, pathNew))
+            # The app's own executables (Collabora Office.exe, COConvert.exe) have their PDBs next
+            # to them in the app tree, which the package itself leaves out.
+            for pdbFile in glob.glob(os.path.join(args.files, '**/*.pdb'), recursive=True):
+                base = os.path.splitext(pdbFile)[0]
+                pdb = os.path.basename(pdbFile)
+                if pdb.lower() not in added and any(os.path.exists(base + ext) for ext in ('.exe', '.dll')):
+                    myzip.write(pdbFile, pdb, ZIP_DEFLATED)
+                    added.add(pdb.lower())
+            print('{} PDBs in {}'.format(len(added), os.path.basename(appxsymName)))
 
     # create appxupload
     print('Creating appxupload...')

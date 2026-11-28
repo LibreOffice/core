@@ -5,6 +5,9 @@
             <Files>
                 <File DestinationPath="**" SourcePath="%FILES/**"/>
                 <File ExcludePath="%FILES/program/bootstrap.ini"/>
+                <!-- symbols go into the .appxsym, import libraries nowhere -->
+                <File ExcludePath="%FILES/**/*.pdb"/>
+                <File ExcludePath="%FILES/**/*.lib"/>
                 <File DestinationPath="program/bootstrap.ini" SourcePath="%BOOTSTRAP"/>
                 <File DestinationPath="Assets/*" SourcePath="%ASSETS/*"/>
                 <File DestinationPath="resources.pri" SourcePath="%PRI"/>
