@@ -121,8 +121,12 @@ bool XMLOpacityPropertyHdl::importXML(
     }
     else
     {
-        nValue = sal_Int32( rStrImpValue.toDouble() * 100.0 );
-        bRet = true;
+        const double fOpacity = rStrImpValue.toDouble();
+        if (!std::isnan(fOpacity))
+        {
+            nValue = std::round(std::clamp(fOpacity, 0.0, 1.0) * 100.0);
+            bRet = true;
+        }
     }
 
     if( bRet )
