@@ -846,8 +846,14 @@ void UnitTimeoutStall::invokeWSDTest()
     LOK_ASSERT_MESSAGE("The document's poll did not stall",
                        helpers::waitForFlag(_stallOver, std::chrono::seconds(90)));
 
-    // The client answered the ping during the stall, and the poll reads that pong now.
-    std::this_thread::sleep_for(std::chrono::seconds(5));
+    // The client answered the ping during the stall, and the poll reads that pong now. A client
+    // that is dropped is dropped on the first pass after the stall, before its input is read, so
+    // the answer to a ping sent after the stall shows that the client was kept. Nothing else sends
+    // the client a pong.
+    session->sendMessage("ping");
+    LOK_ASSERT_MESSAGE("The client got no answer after the stall",
+                       !session->waitForMessage("pong", std::chrono::seconds(10), testname)
+                            .empty());
     LOK_ASSERT_MESSAGE("The client was dropped after the stall", session->isConnected());
 
     session->shutdownWS();
