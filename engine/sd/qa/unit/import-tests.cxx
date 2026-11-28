@@ -2413,6 +2413,24 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testMigratedDocumentKeepsItsPlaceholders)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTest, testMigratedDocumentKeepsItsParagraphAttributes)
+{
+    // A presentation old enough to have its line spacing migrated keeps the attributes of a
+    // paragraph on that paragraph. The shape stands for its whole text, so it answers for the
+    // list state with the default even when its only paragraph is a list header.
+    createSdImpressDoc("odp/tdf149311.odp");
+
+    uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(1, 0));
+    uno::Reference<beans::XPropertySet> xParagraph(getParagraphFromShape(0, xShape),
+                                                   uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(!xParagraph->getPropertyValue(u"NumberingIsNumber"_ustr).get<bool>());
+
+    // Without the accompanying fix in place, this test would have failed: migrating the line
+    // spacing copied the attributes of the first paragraph onto the shape, so the shape read
+    // as a list header too.
+    CPPUNIT_ASSERT(xShape->getPropertyValue(u"NumberingIsNumber"_ustr).get<bool>());
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTest, testLinkedOLEExport)
 {
     // Impress equivalent of Writer's testLinkedOLEExport: load a document

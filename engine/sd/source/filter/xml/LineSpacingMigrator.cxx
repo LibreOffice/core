@@ -19,6 +19,7 @@
 #include <editeng/lspcitem.hxx>
 #include <editeng/outlobj.hxx>
 
+#include <svx/sdr/properties/properties.hxx>
 #include <svx/sdtfchim.hxx>
 #include <svx/svddef.hxx>
 #include <svx/svdotable.hxx>
@@ -128,7 +129,11 @@ void LineSpacingMigrator::migrateShape(SdrTextObj* pTextObject)
     std::optional<OutlinerParaObject> oMigrated = migrateText(*pOutlinerParaObject, rShapeFont);
     if (oMigrated)
     {
-        pTextObject->SetMergedItem(SdrTextFixedCellHeightItem(true));
+        // The font independent line spacing flag belongs to the shape alone, so it goes
+        // straight into the shape's own attributes. A shape that is told about an attribute
+        // change copies the attributes of its first paragraph onto itself, and those belong
+        // to that paragraph.
+        pTextObject->GetProperties().SetObjectItemDirect(SdrTextFixedCellHeightItem(true));
         pTextObject->SetOutlinerParaObject(std::move(oMigrated));
     }
 }
