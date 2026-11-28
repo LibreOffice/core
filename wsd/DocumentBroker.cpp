@@ -7937,6 +7937,8 @@ bool DocumentBroker::handlePersistentClipboardRequest(ClipboardRequest type,
 
 std::shared_ptr<ClientSession> DocumentBroker::getSessionFromClipboardTag(const std::string &viewId, const std::string &tag)
 {
+    ASSERT_CORRECT_THREAD();
+
     for (const auto& it : _sessions)
     {
         if (it.second->matchesClipboardKeys(viewId, tag))

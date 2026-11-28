@@ -2268,15 +2268,7 @@ bool ClientRequestDispatcher::handleClipboardRequest(const Poco::Net::HTTPReques
         std::shared_ptr<FileUtil::OwnedFile> stagedClipFile;
         if (type == DocumentBroker::CLIP_REQUEST_SET)
         {
-            if (!docBroker->getSessionFromClipboardTag(viewId, tag))
-            {
-                LOG_ERR_S("Unknown tag [" << tag << "] for view [" << viewId << "] on request to URL: " << request.getURI());
-                // we got the wrong tag.
-                HttpHelper::sendErrorAndShutdown(http::StatusCode::BadRequest, socket, "wrong tag");
-                return true;
-            }
-
-            const std::string clipName = "setclipboard." + tag + '.' + Util::rng::getFilename(16);
+            const std::string clipName = "setclipboard." + Util::rng::getFilename(16);
 
 #if !MOBILEAPP
             // Kept outside the jail until it is processed, then moved in.
