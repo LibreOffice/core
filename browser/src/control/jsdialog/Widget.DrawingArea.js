@@ -316,6 +316,9 @@ function _setupDrawingAreaMouseEvents (imageElement, container, builder) {
 
 	var moveTimer = null;
 	var moveFunc = null;
+	// whether the press went out as mousedown, so that its mouseup ends it and the click the
+	// browser fires after it is not a press of its own
+	var pressSent = false;
 
 	window.L.DomEvent.on(imageElement, 'dblclick', function(e) {
 		var pos = getCoordinatesFromEvent(e);
@@ -335,6 +338,10 @@ function _setupDrawingAreaMouseEvents (imageElement, container, builder) {
 		moveTimer = null;
 		moveFunc = null;
 
+		if (pressSent) {
+			pressSent = false;
+			return;
+		}
 		builder.callback('drawingarea', 'click', container.getCurrent(), coordinates, builder);
 	}, this);
 
@@ -365,9 +372,11 @@ function _setupDrawingAreaMouseEvents (imageElement, container, builder) {
 	};
 
 	imageElement.addEventListener('mousedown', function (e) {
+		pressSent = false;
 		moveFunc = function () {
 			var pos = getCoordinatesFromEvent(e);
 			var coordinates = pos[0] + ';' + pos[1];
+			pressSent = true;
 			builder.callback('drawingarea', 'mousedown', container.getCurrent(), coordinates, builder);
 		};
 
