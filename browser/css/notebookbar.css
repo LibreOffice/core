@@ -1058,8 +1058,10 @@ label.notebookbar.ui-checkbox-label {
 	scroll-snap-align: start;
 }
 
-[data-theme='dark'] .notebookbar #transitions_icons.ui-iconview .ui-iconview-entry img {
-	filter: invert(1);
+/* The transitions have icons for the dark theme, unlike the previews of the other galleries. */
+[data-theme='dark'] .notebookbar#transitions_icons {
+	background-color: var(--color-background-lighter);
+	filter: none;
 }
 
 /* Animation Tab */
