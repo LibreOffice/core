@@ -338,7 +338,8 @@ void OSharedConnectionManager::addEventListener(const Reference<XConnection>& _r
 namespace
 {
     Sequence< PropertyValue > lcl_filterDriverProperties( const Reference< XDriver >& _xDriver, const OUString& _sUrl,
-        const Sequence< PropertyValue >& _rDataSourceSettings, bool bTrustedLocation )
+        const Sequence< PropertyValue >& _rDataSourceSettings, bool bTrustedLocation,
+        bool bJavaClassPathAllowed )
     {
         if ( _xDriver.is() )
         {
@@ -350,6 +351,8 @@ namespace
             {
                 // Additional driver options follow the same rule as updating links.
                 if (!bTrustedLocation && dataSourceSetting.Name == INFO_ADDITIONALOPTIONS)
+                    continue;
+                if (!bJavaClassPathAllowed && dataSourceSetting.Name == "JavaDriverClassPath")
                     continue;
                 auto knownSettings = dbaccess::ODatabaseModelImpl::getDefaultDataSourceSettings();
                 bool isSettingKnown = std::any_of(knownSettings.begin(), knownSettings.end(),
@@ -651,11 +654,16 @@ Reference< XConnection > ODatabaseSource::buildLowLevelConnection(const OUString
         }
         else
         {
+            const bool bJavaClassPathAllowed
+                = SvtSecurityOptions::GetMacroSecurityLevel() == 0
+                  || SvtSecurityOptions::isTrustedLocationUri(m_pImpl->getDocFileLocation())
+                  || m_pImpl->m_bDocumentMacrosAllowed;
             Sequence< PropertyValue > aDriverInfo = lcl_filterDriverProperties(
                 xDriver,
                 m_pImpl->m_sConnectURL,
                 m_pImpl->m_xSettings->getPropertyValues(),
-                bTrustedLocation
+                bTrustedLocation,
+                bJavaClassPathAllowed
             );
 
             if ( m_pImpl->isEmbeddedDatabase() )

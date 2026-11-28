@@ -238,6 +238,9 @@ public:
     bool                                            m_bDocumentReadOnly : 1;
     bool                                            m_bMacroCallsSeenWhileLoading : 1;
     bool                                            m_bAskPassword;
+    /// The document was loaded with macros, and checkMacrosOnLoading allowed them to run,
+    /// not because of a macro signature
+    bool m_bDocumentMacrosAllowed = false;
     css::uno::Reference< css::beans::XPropertyBag >
                                                         m_xSettings;
     css::uno::Sequence< OUString >                      m_aTableFilter;
