@@ -33,9 +33,9 @@
 #include <unicode/uversion.h>
 
 namespace com::sun::star::i18n { class XBreakIterator; }
-namespace com::sun::star::i18n { class XExtendedTransliteration; }
 namespace cpo::uno { class XComponentContext; }
 namespace i18npool { class CharacterClassification; }
+namespace i18npool { class TransliterationImpl; }
 
 
 class WLevDistance;
@@ -56,8 +56,8 @@ class TextSearch: public cppu::WeakImplHelper
 
     mutable rtl::Reference< i18npool::CharacterClassification > xCharClass;
 
-    cpo::uno::Reference< css::i18n::XExtendedTransliteration > xTranslit;
-    cpo::uno::Reference< css::i18n::XExtendedTransliteration > xTranslit2;
+    rtl::Reference< i18npool::TransliterationImpl > xTranslit;
+    rtl::Reference< i18npool::TransliterationImpl > xTranslit2;
 
     // define a function pointer for the different search methods
     typedef css::util::SearchResult

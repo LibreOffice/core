@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include "textsearch.hxx"
+#include <i18npool/textsearch.hxx>
 #include "levdis.hxx"
 #include <com/sun/star/i18n/BreakIterator.hpp>
 #include <com/sun/star/util/SearchAlgorithms2.hpp>
@@ -34,6 +34,7 @@
 #include <i18npool/characterclassification.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <sal/log.hxx>
+#include <transliterationImpl.hxx>
 
 #include <unicode/regex.h>
 
@@ -175,7 +176,7 @@ void TextSearch::setOptions2( const SearchOptions2& rOptions )
     if( isSimpleTrans( transliterateFlags) )
     {
         if( !xTranslit.is() )
-            xTranslit.set( Transliteration::create( m_xContext ) );
+            xTranslit = new i18npool::TransliterationImpl( m_xContext );
         xTranslit->loadModule(
              static_cast<TransliterationModules>(maskSimpleTrans(transliterateFlags)),
              aSrchPara.Locale);
@@ -187,7 +188,7 @@ void TextSearch::setOptions2( const SearchOptions2& rOptions )
     if ( isComplexTrans( transliterateFlags) )
     {
         if( !xTranslit2.is() )
-            xTranslit2.set( Transliteration::create( m_xContext ) );
+            xTranslit2 = new i18npool::TransliterationImpl( m_xContext );
         // Load transliteration module
         xTranslit2->loadModule(
              static_cast<TransliterationModules>(maskComplexTrans(transliterateFlags)),

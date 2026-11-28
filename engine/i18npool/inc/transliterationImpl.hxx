@@ -22,13 +22,14 @@
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <sal/types.h>
+#include <i18npool/i18npooldllapi.h>
 
 namespace com::sun::star::i18n { class XLocaleData; }
 namespace cpo::uno { class XComponentContext; }
 
 namespace i18npool {
 
-class TransliterationImpl final : public cppu::WeakImplHelper
+class I18NPOOL_DLLPUBLIC TransliterationImpl final : public cppu::WeakImplHelper
 <
     css::i18n::XExtendedTransliteration,
     css::lang::XServiceInfo
