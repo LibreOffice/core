@@ -584,7 +584,8 @@ void ScDocument::FillInfo(
                         const ScCondFormatIndexes& rCondFormats = pPattern->GetItem(ATTR_CONDITIONAL).GetCondFormatData();
                         bool bContainsCondFormat = !rCondFormats.empty();
 
-                        do
+                        // The loop fills the visible rows of this entry, up to nYExtra.
+                        while (nCurRow <= nThisRow && nCurRow <= nYExtra)
                         {
                             SCROW nLastHiddenRow = -1;
                             bool bRowHidden = RowHidden(nCurRow, nTab, nullptr, &nLastHiddenRow);
@@ -693,7 +694,6 @@ void ScDocument::FillInfo(
                             }
                             ++nCurRow;
                         }
-                        while (nCurRow <= nThisRow && nCurRow <= nYExtra);
                         ++nIndex;
                     }
                     while ( nIndex < pThisAttrArr->Count() && nThisRow < nYExtra );
