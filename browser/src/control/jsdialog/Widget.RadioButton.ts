@@ -46,10 +46,7 @@ function radiobuttonControl(
 
 	// The image goes into the label, before its text, so a click on it selects the radio
 	// button, too.
-	const iconName =
-		app.LOUtil.getIconNameOfIconPath(data.iconpath) ||
-		app.LOUtil.getIconNameOfIcon(data.icon);
-	if (iconName || data.image) {
+	if (app.LOUtil.hasEngineImage(data)) {
 		const image = window.L.DomUtil.create(
 			'img',
 			'ui-radiobutton-image',
@@ -58,26 +55,12 @@ function radiobuttonControl(
 		// An image without text names the choice; the tooltip says what it shows.
 		image.alt = labelText ? '' : builder._cleanText(data.tooltip || '');
 		// The icon takes the place of the bitmap, at its size.
-		const bitmapSize = app.LOUtil.getPngDataUriSize(data.image || '');
-		if (bitmapSize) {
-			image.style.width = bitmapSize.width + 'px';
-			image.style.height = bitmapSize.height + 'px';
+		const iconSize = app.LOUtil.getEngineImageSize(data);
+		if (iconSize) {
+			image.style.width = iconSize.width + 'px';
+			image.style.height = iconSize.height + 'px';
 		}
-		// What a bitmap of the engine stands for, when it is an icon of its icon theme.
-		const engineIconSource = data.iconpath || data.icon;
-		if (iconName) {
-			app.LOUtil.setImage(image, iconName, builder.map);
-			app.LOUtil.setEngineBitmapFallback(image, data.image, engineIconSource);
-		} else if (engineIconSource) {
-			app.LOUtil.showEngineBitmap(
-				image,
-				data.image as string,
-				engineIconSource,
-			);
-		} else {
-			// a picture that the engine rendered
-			image.src = data.image as string;
-		}
+		app.LOUtil.showEngineImage(image, data, builder.map);
 		window.L.DomUtil.addClass(container, 'has-image');
 	}
 

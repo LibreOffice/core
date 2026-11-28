@@ -20,7 +20,6 @@
 #include <tools/poly.hxx>
 
 #include <vcl/builder.hxx>
-#include <vcl/cvtgrf.hxx>
 #include <vcl/image.hxx>
 #include <vcl/bitmap.hxx>
 #include <vcl/decoview.hxx>
@@ -46,13 +45,11 @@
 #include <vclstatuslistener.hxx>
 #include <osl/diagnose.h>
 
-#include <comphelper/base64.hxx>
 #include <comphelper/dispatchcommand.hxx>
 #include <comphelper/kit.hxx>
 #include <officecfg/Office/Common.hxx>
 #include <boost/property_tree/ptree.hpp>
 #include <tools/json_writer.hxx>
-#include <tools/stream.hxx>
 
 
 using namespace css;
@@ -621,24 +618,17 @@ void Button::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     rJsonWriter.put("text", GetText());
     if (HasImage())
     {
-        // Emit the icon name first so COOL can resolve it as a local SVG; the
-        // base64 bitmap below is the fallback when it ships no such icon.
-        const OUString sIconPath = GetModeImage().GetStock();
+        // Emit the icon name so COOL can resolve it as a local SVG, and the path, by which it
+        // asks the icon theme when it ships no such icon.
+        const Image aImage = GetModeImage();
+        const OUString sIconPath = aImage.GetStock();
         const OUString sIconName = vcl::kit::svgIconName(sIconPath);
         if (!sIconName.isEmpty())
             rJsonWriter.put("icon", sIconName);
         // The icon name drops the folder of the path, which tells the modules apart.
         if (!sIconPath.isEmpty())
             rJsonWriter.put("iconpath", sIconPath);
-
-        SvMemoryStream aOStm(6535, 6535);
-        if(GraphicConverter::Export(aOStm, GetModeImage().GetBitmap(), ConvertDataFormat::PNG) == ERRCODE_NONE)
-        {
-            cpo::uno::Sequence<sal_Int8> aSeq( static_cast<sal_Int8 const *>(aOStm.GetData()), aOStm.Tell());
-            OStringBuffer aBuffer("data:image/png;base64,");
-            ::comphelper::Base64::encode(aBuffer, aSeq);
-            rJsonWriter.put("image", aBuffer);
-        }
+        vcl::kit::dumpImageContent(rJsonWriter, aImage);
     }
 
     if (GetStyle() & WB_DEFBUTTON)
@@ -3029,22 +3019,14 @@ void RadioButton::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     if (!!maImage)
     {
         // As for the image of a button: the client can show an icon of its own for an image of
-        // the icon theme, the bitmap below is the fallback.
+        // the icon theme, or the icon of the theme.
         const OUString sIconPath = maImage.GetStock();
         const OUString sIconName = vcl::kit::svgIconName(sIconPath);
         if (!sIconName.isEmpty())
             rJsonWriter.put("icon", sIconName);
         if (!sIconPath.isEmpty())
             rJsonWriter.put("iconpath", sIconPath);
-
-        SvMemoryStream aOStm(6535, 6535);
-        if(GraphicConverter::Export(aOStm, maImage.GetBitmap(), ConvertDataFormat::PNG) == ERRCODE_NONE)
-        {
-            cpo::uno::Sequence<sal_Int8> aSeq( static_cast<sal_Int8 const *>(aOStm.GetData()), aOStm.Tell());
-            OStringBuffer aBuffer("data:image/png;base64,");
-            ::comphelper::Base64::encode(aBuffer, aSeq);
-            rJsonWriter.put("image", aBuffer);
-        }
+        vcl::kit::dumpImageContent(rJsonWriter, maImage);
     }
 }
 

@@ -469,7 +469,9 @@ interface PushButtonWidget extends WidgetJSON {
 	text?: string;
 	icon?: string; // icon theme link name, resolved to one of our own SVGs
 	iconpath?: string; // path of the icon in the icon theme of the engine
-	image?: string; // base64 bitmap, the fallback when we ship no such icon
+	iconwidth?: number; // size of the icon of the theme, in pixels
+	iconheight?: number;
+	image?: string; // base64 bitmap of an image drawn by the engine, not of its icon theme
 	isToggle?: boolean;
 	checked?: boolean;
 	command?: string;
@@ -500,6 +502,9 @@ interface MenuButtonWidgetJSON extends WidgetJSON {
 interface ImageWidgetJSON extends WidgetJSON {
 	// the picture itself, either a base64 bitmap or the address of one of our SVGs
 	image?: string;
+	iconpath?: string; // path of the image in the icon theme of the engine
+	iconwidth?: number; // size of the icon of the theme, in pixels
+	iconheight?: number;
 }
 
 // type: 'buttonbox'
@@ -518,7 +523,9 @@ interface RadioButtonWidget extends WidgetJSON {
 	text: string;
 	icon?: string; // icon theme link name of the image, resolved to one of our own SVGs
 	iconpath?: string; // path of the image in the icon theme of the engine
-	image?: string; // base64 bitmap of the image, the fallback when we ship no such icon
+	iconwidth?: number; // size of the icon of the theme, in pixels
+	iconheight?: number;
+	image?: string; // base64 bitmap of an image drawn by the engine, not of its icon theme
 	group?: string; // identifier of radio group
 	checked?: boolean;
 	hidden?: boolean;

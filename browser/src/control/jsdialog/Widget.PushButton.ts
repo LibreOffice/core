@@ -67,8 +67,8 @@ JSDialog.pushButton = function (
 		:	builder._cleanText(data.text ? data.text : '');
 
 	// An icon name lets us use our own SVG, which is crisp at any DPI and has a
-	// dark variant; the base64 image the engine sends alongside is the fallback
-	// for icons we do not ship.
+	// dark variant; for an icon we do not ship, the icon theme of the engine is
+	// asked for the path.
 	const iconName =
 		app.LOUtil.getIconNameOfIconPath(data.iconpath) ||
 		app.LOUtil.getIconNameOfIcon(data.icon);
@@ -118,6 +118,19 @@ JSDialog.pushButton = function (
 			);
 		} else {
 			showBitmap(image, data.image);
+		}
+	} else if (app.LOUtil.isThemeIconPath(data.iconpath)) {
+		// An icon of the theme of the engine that we have no icon of our own for.
+		window.L.DomUtil.addClass(
+			pushbutton,
+			'has-img d-flex align-content-center justify-content-center align-items-center',
+		);
+		image = window.L.DomUtil.create('img', '', pushbutton);
+		app.LOUtil.showThemeIcon(image, data.iconpath as string);
+		if (pushbuttonText !== '') {
+			const text = window.L.DomUtil.create('span', '', pushbutton);
+			text.innerText = pushbuttonText;
+			builder._stressAccessKey(text, pushbutton.accessKey);
 		}
 	} else if (data.symbol) {
 		window.L.DomUtil.addClass(

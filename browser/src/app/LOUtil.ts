@@ -27,6 +27,13 @@ interface IconNameMap {
 	[key: string]: string;
 }
 
+// What a widget of the engine says of its image.
+interface EngineImageData {
+	icon?: string; // icon theme link name, resolved to one of our own SVGs
+	iconpath?: string; // path of the icon in the icon theme of the engine
+	image?: string | boolean; // base64 bitmap of an image drawn by the engine
+}
+
 interface ThemedIcon {
 	element: WeakRef<HTMLImageElement | HTMLElement>;
 	name: string;
@@ -630,6 +637,62 @@ class LOUtil {
 		img.src = bitmap;
 	}
 
+	// Whether a widget of the engine has an image to show: an icon of ours or of the theme of the
+	// engine for the icon that it names, or a bitmap that it sent.
+	public static hasEngineImage(data: EngineImageData): boolean {
+		return (
+			!!LOUtil.getIconNameOfEngineImage(data) ||
+			typeof data.image === 'string' ||
+			LOUtil.isThemeIconPath(data.iconpath)
+		);
+	}
+
+	// Show the image of a widget of the engine. An icon of ours comes first, as it follows the
+	// theme of the user and the browser keeps it. A bitmap that the engine sent is a picture that
+	// code drew, which an icon path that comes along does not show. The icon of the theme of the
+	// engine is for an icon of the theme that we have no icon of our own for.
+	public static showEngineImage(
+		img: HTMLImageElement,
+		data: EngineImageData,
+		map: any,
+	): void {
+		const iconName = LOUtil.getIconNameOfEngineImage(data);
+		const bitmap = typeof data.image === 'string' ? data.image : undefined;
+		// What a bitmap of the engine stands for, when it is an icon of its icon theme.
+		const source = data.iconpath || data.icon;
+		if (iconName) {
+			LOUtil.setImage(img, iconName, map);
+			LOUtil.setEngineBitmapFallback(img, bitmap, source);
+		} else if (bitmap && source) {
+			LOUtil.showEngineBitmap(img, bitmap, source);
+		} else if (bitmap) {
+			img.src = bitmap;
+		} else if (data.iconpath && LOUtil.isThemeIconPath(data.iconpath)) {
+			LOUtil.showThemeIcon(img, data.iconpath);
+		}
+	}
+
+	private static getIconNameOfEngineImage(data: EngineImageData): string {
+		return (
+			LOUtil.getIconNameOfIconPath(data.iconpath) ||
+			LOUtil.getIconNameOfIcon(data.icon)
+		);
+	}
+
+	// The size that an image of the engine takes: the one of the bitmap it sent, or of the icon of
+	// its theme that it names, or null.
+	public static getEngineImageSize(data: {
+		image?: string;
+		iconwidth?: number;
+		iconheight?: number;
+	}): { width: number; height: number } | null {
+		const bitmapSize = LOUtil.getPngDataUriSize(data.image || '');
+		if (bitmapSize) return bitmapSize;
+		if (data.iconwidth && data.iconheight)
+			return { width: data.iconwidth, height: data.iconheight };
+		return null;
+	}
+
 	// The size of a PNG image in a base64 data URI, as its header says, or null.
 	public static getPngDataUriSize(
 		uri: string,
@@ -854,7 +917,7 @@ class LOUtil {
 		// Skip icon lookup for numeric-only IDs (JSDialog artifacts like 1, 5, 65535),
 		// core sr*/sc* resource IDs (like sr20006, sc20177), and JSDialog submenu
 		// placeholder IDs (submenu1, submenu2, ...). We ship no icon under those
-		// names, the engine sends a base64 image for them.
+		// names; the engine sends the path of the icon of its theme for them.
 		if (
 			/^\d+$/.test(cleanName) ||
 			/^sr\d+$/.test(cleanName) ||

@@ -19,18 +19,16 @@
 
 #include <accessibility/vclxaccessiblefixedtext.hxx>
 
-#include <vcl/cvtgrf.hxx>
 #include <vcl/decoview.hxx>
 #include <vcl/font.hxx>
 #include <vcl/event.hxx>
 #include <vcl/toolkit/fixed.hxx>
+#include <vcl/kit.hxx>
 #include <vcl/settings.hxx>
 
-#include <comphelper/base64.hxx>
 #include <comphelper/string.hxx>
 #include <sal/log.hxx>
 #include <tools/json_writer.hxx>
-#include <tools/stream.hxx>
 #include <com/sun/star/accessibility/AccessibleRole.hpp>
 
 
@@ -1013,17 +1011,7 @@ void FixedImage::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     // The client may have an icon of its own for an image of the icon theme.
     if (!maImage.GetStock().isEmpty())
         rJsonWriter.put("iconpath", maImage.GetStock());
-    if (!!maImage)
-    {
-        SvMemoryStream aOStm(6535, 6535);
-        if(GraphicConverter::Export(aOStm, maImage.GetBitmap(), ConvertDataFormat::PNG) == ERRCODE_NONE)
-        {
-            cpo::uno::Sequence<sal_Int8> aSeq( static_cast<sal_Int8 const *>(aOStm.GetData()), aOStm.Tell());
-            OStringBuffer aBuffer("data:image/png;base64,");
-            ::comphelper::Base64::encode(aBuffer, aSeq);
-            rJsonWriter.put("image", aBuffer);
-        }
-    }
+    vcl::kit::dumpImageContent(rJsonWriter, maImage);
 }
 
 

@@ -219,36 +219,14 @@ function _menubuttonControl(
 
 		jsdialog.SetupA11yLabelForNonLabelableElement(button, data, builder);
 
-		const iconName =
-			app.LOUtil.getIconNameOfIconPath(data.iconpath) ||
-			app.LOUtil.getIconNameOfIcon(data.icon);
-		if (iconName || data.image) {
+		if (app.LOUtil.hasEngineImage(data)) {
 			const image = window.L.DomUtil.create(
 				'img',
 				'',
 				button,
 			) as HTMLImageElement;
 			image.setAttribute('alt', '');
-			// What a bitmap of the engine stands for, when it is an icon of its icon theme.
-			const engineIconSource = data.iconpath || data.icon;
-			if (iconName) {
-				app.LOUtil.setImage(image, iconName, builder.map);
-				if (typeof data.image === 'string')
-					app.LOUtil.setEngineBitmapFallback(
-						image,
-						data.image,
-						engineIconSource,
-					);
-			} else if (engineIconSource) {
-				app.LOUtil.showEngineBitmap(
-					image,
-					data.image as string,
-					engineIconSource,
-				);
-			} else {
-				// a picture that the engine rendered
-				image.src = data.image as string;
-			}
+			app.LOUtil.showEngineImage(image, data, builder.map);
 		}
 		const label = window.L.DomUtil.create(
 			'span',

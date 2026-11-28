@@ -895,6 +895,37 @@ describe('LOUtil', function () {
 				nodeassert.ok(image.src.includes('x6'));
 			});
 
+			it('a widget image drawn by code shows its bitmap, not its icon path', function () {
+				const image = dom.window.document.createElement('img');
+				const bitmap = 'data:image/png;base64,AAAA';
+
+				LOUtil.showEngineImage(
+					image,
+					{ iconpath: 'sd/cmd/transition-x7.png', image: bitmap },
+					app.map,
+				);
+
+				nodeassert.strictEqual(image.src, bitmap);
+				nodeassert.deepStrictEqual(sent, []);
+			});
+
+			it('a widget image of the theme that we have no icon for is asked for', function () {
+				const image = dom.window.document.createElement('img');
+				const data = { iconpath: 'sd/cmd/transition-x8.png' };
+				nodeassert.ok(LOUtil.hasEngineImage(data));
+
+				LOUtil.showEngineImage(image, data, app.map);
+
+				nodeassert.deepStrictEqual(sent, [
+					'commandvalues command=.uno:ThemeIcon?path=sd%2Fcmd%2Ftransition-x8.png',
+				]);
+			});
+
+			it('a widget without an image has none to show', function () {
+				nodeassert.ok(!LOUtil.hasEngineImage({}));
+				nodeassert.ok(!LOUtil.hasEngineImage({ icon: 'lc_sc20177.svg' }));
+			});
+
 			it('an icon name of ours is not asked for', function () {
 				const image = dom.window.document.createElement('img');
 				LOUtil.checkIfImageExists(image);

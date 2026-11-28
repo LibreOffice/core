@@ -45,6 +45,7 @@ $(eval $(call gb_CppunitTest_use_vcl,vcl_button))
 $(eval $(call gb_CppunitTest_use_components,vcl_button,\
 	configmgr/source/configmgr \
 	i18npool/util/i18npool \
+	package/util/package2 \
 	ucb/source/core/ucb1 \
 	ucb/source/ucp/file/ucpfile1 \
 	framework/util/fwk \
@@ -52,6 +53,10 @@ $(eval $(call gb_CppunitTest_use_components,vcl_button,\
 ))
 
 $(eval $(call gb_CppunitTest_use_configuration,vcl_button))
+
+$(eval $(call gb_CppunitTest_use_packages,vcl_button, \
+    postprocess_images \
+))
 
 $(eval $(call gb_CppunitTest_use_uiconfigs,vcl_button, \
     vcl \

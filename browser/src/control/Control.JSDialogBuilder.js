@@ -1398,21 +1398,26 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 		image.alt = data.text;
 		const bitmap = data.image ? data.image.replace(/\\/g, '') : '';
 		// An image of the icon theme of the engine that we have an icon of our own
-		// for shows that, in the theme of the user; the bitmap stays the fallback.
+		// for shows that, in the theme of the user; the icon of the theme of the
+		// engine is the fallback.
 		const iconName = app.LOUtil.getIconNameOfIconPath(data.iconpath);
-		if (iconName) {
+		if (iconName || data.iconpath) {
 			window.L.DomUtil.addClass(image, 'ui-image-icon');
 			// The icon takes the place of the bitmap, at its size; the class gives the size of
 			// the common case.
-			const bitmapSize = app.LOUtil.getPngDataUriSize(bitmap);
-			if (bitmapSize) {
-				image.style.width = bitmapSize.width + 'px';
-				image.style.height = bitmapSize.height + 'px';
+			const iconSize = app.LOUtil.getEngineImageSize(data);
+			if (iconSize) {
+				image.style.width = iconSize.width + 'px';
+				image.style.height = iconSize.height + 'px';
 			}
+		}
+		if (iconName) {
 			app.LOUtil.setImage(image, iconName, builder.map);
 			app.LOUtil.setEngineBitmapFallback(image, bitmap, data.iconpath);
 		} else if (data.iconpath && bitmap) {
 			app.LOUtil.showEngineBitmap(image, bitmap, data.iconpath);
+		} else if (data.iconpath) {
+			app.LOUtil.showThemeIcon(image, data.iconpath);
 		} else {
 			// A picture that the engine rendered.
 			image.src = bitmap;
@@ -1572,7 +1577,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 				var isIconURL = data.icon && this._isStringCloseToURL(data.icon);
 				// The engine sends the icon theme link name, map it to the icon
 				// we ship under that name, so that we don't request a file that
-				// is not there and fall back to the base64 image below instead.
+				// is not there and fall back to the icon theme of the engine instead.
 				var coreIconName = !isIconURL ?
 					app.LOUtil.getIconNameOfIconPath(data.iconpath) ||
 					app.LOUtil.getIconNameOfIcon(data.icon) : '';
@@ -1594,6 +1599,10 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 						app.LOUtil.showEngineBitmap(buttonImage, data.image, engineIconSource);
 					else // a picture that the engine rendered
 						buttonImage.src = data.image;
+				}
+				else if (app.LOUtil.isThemeIconPath(data.iconpath)) {
+					buttonImage = createButtonImage();
+					app.LOUtil.showThemeIcon(buttonImage, data.iconpath);
 				}
 				else {
 					var iconName = app.LOUtil.getIconNameOfCommand(data.command);

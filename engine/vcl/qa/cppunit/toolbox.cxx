@@ -11,6 +11,7 @@
 
 #include <boost/property_tree/json_parser.hpp>
 #include <tools/json_writer.hxx>
+#include <vcl/bitmap.hxx>
 #include <vcl/image.hxx>
 #include <vcl/toolbox.hxx>
 #include <vcl/wrkwin.hxx>
@@ -70,6 +71,25 @@ CPPUNIT_TEST_FIXTURE(ToolBoxTest, testIconPathTellsModulesApart)
     // of Calc as well.
     CPPUNIT_ASSERT_EQUAL(std::string("lc_sf01.svg"), dumpedIconName(*xToolBox));
     CPPUNIT_ASSERT_EQUAL(std::string("sw/res/sf01.png"), dumpedItemProperty(*xToolBox, "iconpath"));
+}
+
+CPPUNIT_TEST_FIXTURE(ToolBoxTest, testBitmapOnlyOfImageDrawnByCode)
+{
+    // Given a toolbox item with an image of the icon theme:
+    ScopedVclPtrInstance<WorkWindow> xWindow(nullptr, WB_APP | WB_STDWORK);
+    ScopedVclPtrInstance<ToolBox> xToolBox(xWindow.get());
+    const ToolBoxItemId nId(1);
+    xToolBox->InsertItem(nId, Image(StockImage::Yes, u"sw/res/sf01.png"_ustr), u"Styles"_ustr);
+
+    // Then the client gets the size of the icon, and no bitmap. Without the fix in place, the
+    // bitmap went along, which the client shows only when it has no icon for the path.
+    CPPUNIT_ASSERT_EQUAL(std::string("16"), dumpedItemProperty(*xToolBox, "iconwidth"));
+    CPPUNIT_ASSERT_EQUAL(std::string(), dumpedItemProperty(*xToolBox, "image"));
+
+    // When code shows an image that it drew, then that goes as a bitmap.
+    xToolBox->SetItemImage(nId, Image(Bitmap(Size(8, 8), vcl::PixelFormat::N24_BPP)));
+    CPPUNIT_ASSERT(dumpedItemProperty(*xToolBox, "image").starts_with("data:image/png;base64,"));
+    CPPUNIT_ASSERT_EQUAL(std::string(), dumpedItemProperty(*xToolBox, "iconwidth"));
 }
 }
 

@@ -41,6 +41,8 @@
 #include <vcl/toolkit/dialog.hxx>
 #include <vcl/dialoghelper.hxx>
 #include <vcl/kit.hxx>
+#include <vcl/image.hxx>
+#include <vcl/filter/PngImageWriter.hxx>
 #include <vcl/toolkit/floatwin.hxx>
 #include <vcl/settings.hxx>
 #include <vcl/keycod.hxx>
@@ -1785,6 +1787,26 @@ OUString svgIconName(std::u16string_view rIconPath)
         aName = aName.copy(3);
 
     return "lc_" + aName;
+}
+
+void dumpImageContent(tools::JsonWriter& rJsonWriter, const Image& rImage)
+{
+    if (!rImage.GetStock().isEmpty())
+    {
+        const Size aSize = rImage.GetSizePixel();
+        if (!aSize.IsEmpty())
+        {
+            rJsonWriter.put("iconwidth", aSize.Width());
+            rJsonWriter.put("iconheight", aSize.Height());
+        }
+        return;
+    }
+
+    if (!rImage)
+        return;
+    const OString aDataUri = vcl::encodeBitmapAsPngDataUri(rImage.GetBitmap());
+    if (!aDataUri.isEmpty())
+        rJsonWriter.put("image", aDataUri);
 }
 
 } // namespace kit, namespace vcl

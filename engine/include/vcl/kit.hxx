@@ -17,8 +17,13 @@
 
 #include <string_view>
 
+class Image;
 class MouseEvent;
 enum class VclEventId;
+namespace tools
+{
+class JsonWriter;
+}
 namespace vcl
 {
 class Window;
@@ -64,6 +69,12 @@ bool VCL_DLLPUBLIC isExpectedReentry();
    bitmap lets the client pick its light or dark variant and stay crisp at any
    DPI. Returns an empty string if there is no name to send. */
 OUString VCL_DLLPUBLIC svgIconName(std::u16string_view rIconPath);
+
+/* Puts what the client needs to show the image of a widget into its JSON, besides the name and
+   the path of its icon. An image of the icon theme goes by its size, "iconwidth" and
+   "iconheight": the client shows an icon of its own in its place, or the icon of the theme, which
+   it asks for by the path. Another image, drawn by code, goes as a PNG data URI, "image". */
+void VCL_DLLPUBLIC dumpImageContent(tools::JsonWriter& rJsonWriter, const Image& rImage);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

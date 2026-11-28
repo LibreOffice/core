@@ -48,6 +48,12 @@ CPPUNIT_TEST_FIXTURE(ButtonTest, testIconPathOfThemeImage)
     // name was sent.
     CPPUNIT_ASSERT_EQUAL(std::string("lc_sf01.svg"), aTree.get<std::string>("icon", ""));
     CPPUNIT_ASSERT_EQUAL(std::string("sc/res/sf01.png"), aTree.get<std::string>("iconpath", ""));
+
+    // And the size that the icon takes, instead of its bitmap. Without the fix in place, the
+    // bitmap went along, which the client shows only when it has no icon for the path.
+    CPPUNIT_ASSERT_EQUAL(16, aTree.get<int>("iconwidth", 0));
+    CPPUNIT_ASSERT_EQUAL(16, aTree.get<int>("iconheight", 0));
+    CPPUNIT_ASSERT(!aTree.count("image"));
 }
 
 CPPUNIT_TEST_FIXTURE(ButtonTest, testIconPathOfRadioImage)
@@ -72,6 +78,8 @@ CPPUNIT_TEST_FIXTURE(ButtonTest, testIconPathOfRadioImage)
     CPPUNIT_ASSERT_EQUAL(std::string("chart2/res/errorup_30.png"),
                          aTree.get<std::string>("iconpath", ""));
     CPPUNIT_ASSERT_EQUAL(std::string("lc_errorup_30.svg"), aTree.get<std::string>("icon", ""));
+    CPPUNIT_ASSERT_EQUAL(30, aTree.get<int>("iconwidth", 0));
+    CPPUNIT_ASSERT(!aTree.count("image"));
 }
 }
 

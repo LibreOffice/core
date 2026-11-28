@@ -22,11 +22,9 @@
 #include <vcl/uitest/logger.hxx>
 #include <sal/log.hxx>
 
-#include <comphelper/base64.hxx>
 #include <comphelper/processfactory.hxx>
 #include <boost/property_tree/ptree.hpp>
 
-#include <vcl/cvtgrf.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/idle.hxx>
 #include <vcl/bitmap.hxx>
@@ -1790,7 +1788,7 @@ void ToolBox::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
             {
                 // Emit icon name so COOL can resolve it as a local SVG
                 // (crisp at any DPI). COOL checks "icon" first; if the SVG
-                // is not available it falls back to the base64 "image" below.
+                // is not available it asks the icon theme for the "iconpath".
                 // e.g. "chart2/res/dataeditor_icon05.png" -> "lc_dataeditor_icon05.svg"
                 // e.g. "cmd/sc_paste.png"                 -> "lc_paste.svg"
                 // Code may set another image than the one the .ui file names, e.g. one per
@@ -1806,23 +1804,9 @@ void ToolBox::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
                 if (!sIconPath.isEmpty())
                     rJsonWriter.put("iconpath", sIconPath);
 
-                // Always emit base64 PNG as fallback for COOL instances
-                // that don't have the corresponding SVG in browser/images/
-                Image aImage = GetItemImage(nId);
-                if (!!aImage)
-                {
-                    SvMemoryStream aOStm(6535, 6535);
-                    if (GraphicConverter::Export(aOStm, aImage.GetBitmap(),
-                                                 ConvertDataFormat::PNG)
-                        == ERRCODE_NONE)
-                    {
-                        cpo::uno::Sequence<sal_Int8> aSeq(
-                            static_cast<sal_Int8 const*>(aOStm.GetData()), aOStm.Tell());
-                        OStringBuffer aBuffer("data:image/png;base64,");
-                        ::comphelper::Base64::encode(aBuffer, aSeq);
-                        rJsonWriter.put("image", aBuffer);
-                    }
-                }
+                // An image of the icon theme goes by its size, as COOL shows its own icon or
+                // the one of the theme; an image drawn by code goes as a PNG.
+                vcl::kit::dumpImageContent(rJsonWriter, GetItemImage(nId));
             }
         }
     }

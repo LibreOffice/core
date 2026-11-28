@@ -46,6 +46,12 @@ CPPUNIT_TEST_FIXTURE(FixedImageTest, testIconPathOfThemeImage)
     // the fix in place, only the bitmap was sent.
     CPPUNIT_ASSERT_EQUAL(std::string("svx/res/symphony/spacing1.png"),
                          aTree.get<std::string>("iconpath", ""));
+
+    // And its size, but not the bitmap, which the client shows only when it has no icon for the
+    // path, and then it asks for the icon of the theme.
+    CPPUNIT_ASSERT_EQUAL(16, aTree.get<int>("iconwidth", 0));
+    CPPUNIT_ASSERT_EQUAL(16, aTree.get<int>("iconheight", 0));
+    CPPUNIT_ASSERT(!aTree.count("image"));
 }
 }
 
