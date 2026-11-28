@@ -301,6 +301,9 @@ std::string app_installation_uri;
 
 std::string localAppData;
 
+// The dump of the last crash while the "closed unexpectedly" prompt is up.
+static std::wstring pendingCrashDump;
+
 static std::wstring appUserModelId;
 
 static std::string uiLanguage = "en-US";
@@ -7402,6 +7405,15 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
         {
             do_welcome_handling_things(data, s != L"WELCOME");
         }
+        else if (s == L"crashReportDone" || s == L"crashReportDone dontask")
+        {
+            // The prompt is closed: the dump goes with the handled ones (a sent one already has).
+            if (!pendingCrashDump.empty())
+                CrashReport::markHandled(pendingCrashDump);
+            pendingCrashDump.clear();
+            if (s == L"crashReportDone dontask")
+                CrashReport::setDontAsk();
+        }
         else if (s == L"FILEDRAGENTER")
         {
             // A drag carrying files has arrived over the web view. Take the drop away from the web
@@ -8015,6 +8027,58 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
         if (s == L"GETRECENTDOCS")
         {
             do_getrecentdocs(data, id);
+        }
+        else if (s == L"crashReportStatus")
+        {
+            // Asked once per window load; only the first one in a run gets the pending crash.
+            const CrashReport::Pending pending = CrashReport::takePending();
+            if (!pending.dumpPath.empty())
+                pendingCrashDump = pending.dumpPath;
+            Poco::JSON::Object::Ptr reply = new Poco::JSON::Object();
+            reply->set("pending", !pending.dumpPath.empty());
+            reply->set("time", pending.crashTime);
+            reply->set("canSend", pending.canSend);
+            postReplyToCall(data.hWnd, data.tabId, id, reply);
+        }
+        else if (s == L"crashReportSend")
+        {
+            // The upload takes a moment: not on the thread of the window.
+            const std::wstring dump = pendingCrashDump;
+            const HWND hWnd = data.hWnd;
+            const int tabId = data.tabId;
+            std::thread(
+                [dump, hWnd, tabId, id]()
+                {
+                    std::string result = "There is no crash report to send.";
+                    const bool sent = !dump.empty() && CrashReport::send(dump, result);
+                    if (sent)
+                        CrashReport::markHandled(dump);
+                    Poco::JSON::Object::Ptr reply = new Poco::JSON::Object();
+                    reply->set("sent", sent);
+                    reply->set("result", result);
+                    postReplyToCall(hWnd, tabId, id, reply);
+                })
+                .detach();
+        }
+        else if (s == L"crashReportSave")
+        {
+            std::string saved;
+            if (!pendingCrashDump.empty())
+            {
+                const FilenameAndUri target = fileSaveDialog(
+                    data.hWnd, Util::wide_string_to_string(CrashReport::copyFileName(pendingCrashDump)),
+                    std::string(), { { L"Crash report", L"*.dmp" } }, 0);
+                if (!target.uri.empty())
+                {
+                    const std::string path = fileUriToWindowsPath(target.uri);
+                    if (CopyFileW(pendingCrashDump.c_str(), Util::string_to_wide_string(path).c_str(),
+                                  FALSE))
+                        saved = path;
+                    else
+                        LOG_WRN("Saving a copy of the crash report to " << path << " failed");
+                }
+            }
+            postReplyToCall(data.hWnd, data.tabId, id, saved);
         }
         else if (s.starts_with(L"FETCHSETTINGSFILE "))
         {

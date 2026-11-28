@@ -5046,6 +5046,14 @@
         </info>
         <value>false</value>
       </prop>
+      <prop oor:name="CrashReport" oor:type="xs:boolean" oor:nillable="false">
+        <info>
+          <desc>Allow sending crash reports to the crash report server. The Windows app reads
+          it from the policy (SOFTWARE\Policies\LibreOffice\org.openoffice.Office.Common\Misc\CrashReport):
+          when false, its crash report dialog only offers to save a copy.</desc>
+        </info>
+        <value>true</value>
+      </prop>
       <prop oor:name="UseOpenCL" oor:type="xs:boolean" oor:nillable="false">
         <info>
           <desc>Determines whether OpenCL can be used, when available, to speed up

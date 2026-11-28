@@ -12,7 +12,7 @@
 
 /* global globalThis UIManager */
 /* global errorMessages accessToken accessTokenTTL noAuthHeader accessHeader createOnlineModule */
-/* global app $ host idleTimeoutSecs outOfFocusTimeoutSecs _ LocaleService LayoutingService DropFileOverlay */
+/* global app $ host idleTimeoutSecs outOfFocusTimeoutSecs _ LocaleService LayoutingService DropFileOverlay CrashReportPrompt */
 /* global ServerConnectionService syncAccountPresets */
 /*eslint indent: [error, "tab", { "outerIIFEBody": 0 }]*/
 
@@ -118,8 +118,17 @@ if (window.coolParams.get('starterMode')) {
 		}, { once: true });
 	} else {
 		map.uiManager.initializeBackstageView();
+		// the Windows app asks about a crash of its last run
+		CrashReportPrompt.check(map);
 	}
 	return;
+}
+
+// Opened straight into a document: ask once it is there.
+if (window.ThisIsTheWindowsApp) {
+	map.once('docloaded', function () {
+		CrashReportPrompt.check(map);
+	});
 }
 
 var initEmscriptenModule = function(docKind, docDescriptor) {
