@@ -59,5 +59,16 @@ JSDialog.slider = function (
 		builder.callback('slider', 'change', slider, slider.value, builder);
 	});
 
+	// While the thumb is dragged the core gets the value as well, at most every 100 ms, so
+	// what depends on it follows the drag, as on the desktop.
+	let lastSent = 0;
+	slider.addEventListener('input', () => {
+		if (slider.disabled) return;
+		const now = Date.now();
+		if (now - lastSent < 100) return;
+		lastSent = now;
+		builder.callback('slider', 'change', slider, slider.value, builder);
+	});
+
 	return false;
 };

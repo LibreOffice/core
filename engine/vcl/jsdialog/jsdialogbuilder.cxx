@@ -2496,6 +2496,9 @@ void JSScale::set_value(int nValue)
     sendUpdate();
 }
 
+// the value comes from the client, which already shows it
+void JSScale::set_value_without_update(int nValue) { SalInstanceScale::set_value(nValue); }
+
 void JSScale::set_range(int nMin, int nMax)
 {
     SalInstanceScale::set_range(nMin, nMax);

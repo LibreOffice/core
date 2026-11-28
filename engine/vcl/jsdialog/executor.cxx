@@ -495,10 +495,10 @@ bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const Str
         }
         else if (sControlType == "slider")
         {
-            auto pScale = dynamic_cast<weld::Scale*>(pWidget);
+            auto pScale = dynamic_cast<JSScale*>(pWidget);
             if (pScale && sAction == "change")
             {
-                pScale->set_value(rData.at(u"data"_ustr).toInt32());
+                pScale->set_value_without_update(rData.at(u"data"_ustr).toInt32());
                 KitTrigger::trigger_value_changed(*pScale);
                 return true;
             }

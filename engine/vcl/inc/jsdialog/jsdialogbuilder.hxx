@@ -1022,6 +1022,7 @@ public:
     virtual void set_value(int nValue) override;
     virtual void set_range(int nMin, int nMax) override;
     virtual void set_increments(int nStep, int nPage) override;
+    void set_value_without_update(int nValue);
 };
 
 class JSCalendar : public JSWidget<SalInstanceCalendar, ::Calendar>
