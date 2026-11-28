@@ -12,6 +12,7 @@
 #include <o3tl/untaint.hxx>
 #include <rtl/math.hxx>
 #include <cmath>
+#include <compare>
 
 class KahanSum;
 namespace sc::op
@@ -223,25 +224,11 @@ public:
 
     inline KahanSum operator/(double fDivides) const { return get() / fDivides; }
 
-    inline bool operator<(const KahanSum& fSum) const { return get() < fSum.get(); }
+    auto operator<=>(const KahanSum& fSum) const { return get() <=> fSum.get(); }
 
-    inline bool operator<(double fSum) const { return get() < fSum; }
-
-    inline bool operator>(const KahanSum& fSum) const { return get() > fSum.get(); }
-
-    inline bool operator>(double fSum) const { return get() > fSum; }
-
-    inline bool operator<=(const KahanSum& fSum) const { return get() <= fSum.get(); }
-
-    inline bool operator<=(double fSum) const { return get() <= fSum; }
-
-    inline bool operator>=(const KahanSum& fSum) const { return get() >= fSum.get(); }
-
-    inline bool operator>=(double fSum) const { return get() >= fSum; }
+    auto operator<=>(double fSum) const { return get() <=> fSum; }
 
     inline bool operator==(const KahanSum& fSum) const { return get() == fSum.get(); }
-
-    inline bool operator!=(const KahanSum& fSum) const { return get() != fSum.get(); }
 
 public:
     /**

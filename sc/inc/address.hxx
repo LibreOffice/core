@@ -27,6 +27,7 @@
 #include <limits>
 #include <ostream>
 #include <tuple>
+#include <compare>
 
 #include "scdllapi.h"
 #include "types.hxx"
@@ -645,10 +646,8 @@ public:
         be called before adjusting the start row. */
     void IncEndRowSticky( const ScDocument& rDoc, SCROW nDelta );
 
-    inline bool operator==( const ScRange& rRange ) const;
-    inline bool operator!=( const ScRange& rRange ) const;
-    inline bool operator<( const ScRange& rRange ) const;
-    inline bool operator<=( const ScRange& rRange ) const;
+    /// Sort on upper left corner tab,col,row, if equal then use lower right too.
+    auto operator<=>( const ScRange& rRange ) const = default;
 
     /// Hash 2D area ignoring table number.
     inline size_t hashArea() const;
@@ -680,27 +679,6 @@ inline void ScRange::GetVars( SCCOL& nCol1, SCROW& nRow1, SCTAB& nTab1,
 {
     aStart.GetVars( nCol1, nRow1, nTab1 );
     aEnd.GetVars( nCol2, nRow2, nTab2 );
-}
-
-inline bool ScRange::operator==( const ScRange& rRange ) const
-{
-    return ( (aStart == rRange.aStart) && (aEnd == rRange.aEnd) );
-}
-
-inline bool ScRange::operator!=( const ScRange& rRange ) const
-{
-    return !operator==( rRange );
-}
-
-/// Sort on upper left corner tab,col,row, if equal then use lower right too.
-inline bool ScRange::operator<( const ScRange& r ) const
-{
-    return aStart < r.aStart || (aStart == r.aStart && aEnd < r.aEnd) ;
-}
-
-inline bool ScRange::operator<=( const ScRange& rRange ) const
-{
-    return operator<( rRange ) || operator==( rRange );
 }
 
 inline bool ScRange::Contains( const ScAddress& rAddress ) const
