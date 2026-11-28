@@ -42,6 +42,7 @@
 #include <com/sun/star/awt/Rectangle.hpp>
 #include <com/sun/star/awt/FontDescriptor.hpp>
 #include <com/sun/star/frame/XModel.hpp>
+#include <com/sun/star/container/XNamed.hpp>
 #include <com/sun/star/style/TabStop.hpp>
 #include <com/sun/star/drawing/CircleKind.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
@@ -1627,6 +1628,28 @@ void PPTWriter::ImplCreateTextShape( EscherPropertyContainer& rPropOpt, EscherSo
         ImplWriteTextAnchor( rPropOpt );
 }
 
+namespace
+{
+/// The name the shape carries, empty when it has none.
+OUString implShapeName( const uno::Reference<drawing::XShape>& rXShape )
+{
+    uno::Reference<container::XNamed> xNamed( rXShape, uno::UNO_QUERY );
+    return xNamed.is() ? xNamed->getName() : OUString();
+}
+
+/** Give the shape the name it carries, so that it is named again when the file is read.
+
+    A shape that has no name of its own leaves the slot empty.
+ */
+void implWriteShapeName( EscherPropertyContainer& rPropOpt,
+                         const uno::Reference<drawing::XShape>& rXShape )
+{
+    const OUString aName( implShapeName( rXShape ) );
+    if ( !aName.isEmpty() )
+        rPropOpt.AddOpt( ESCHER_Prop_wzName, aName );
+}
+}
+
 void PPTWriter::ImplWritePage( const PHLayout& rLayout, EscherSolverContainer& aSolverContainer, PageType ePageType, bool bMasterPage, int nPageNumber )
 {
     // #i119551# PPT does not support groups of polygons and text (MS patch KB2289187)
@@ -1711,7 +1734,8 @@ void PPTWriter::ImplWritePage( const PHLayout& rLayout, EscherSolverContainer& a
                         pTmp.reset(new SvMemoryStream(0x200, 0x200));
                         ImplWriteClickAction( *pTmp, eCa, bMediaClickAction );
                     }
-                    sal_uInt32 nShapeId = mpPptEscherEx->EnterGroup(&maRect, pTmp.get());
+                    sal_uInt32 nShapeId
+                        = mpPptEscherEx->EnterGroup( &maRect, pTmp.get(), implShapeName( mXShape ) );
                     aSolverContainer.AddShape( mXShape, nShapeId );
                 }
             }
@@ -2906,6 +2930,7 @@ void PPTWriter::ImplWritePage( const PHLayout& rLayout, EscherSolverContainer& a
             maRect.Normalize();
             if ( mnAngle )
                 ImplFlipBoundingBox( aPropOpt );
+            implWriteShapeName( aPropOpt, mXShape );
             aPropOpt.CreateShapeProperties( mXShape );
             aPropOpt.Commit( *mpStrm );
             if ( GetCurrentGroupLevel() > 0 )
@@ -2981,6 +3006,8 @@ void PPTWriter::ImplWritePage( const PHLayout& rLayout, EscherSolverContainer& a
             SvMemoryStream  aExtBu( 0x200, 0x200 );
             ImplWriteTextStyleAtom( *pClientTextBox, EPP_TEXTTYPE_Other, 0, nullptr, aExtBu, &aPropOpt );
 
+            // The text of a line or a polygon is written as a shape of its own beside it, and
+            // the name belongs to the shape the name was given to, which is the one above.
             aPropOpt.CreateShapeProperties( mXShape );
             aPropOpt.Commit( *mpStrm );
             if ( GetCurrentGroupLevel() > 0 )
@@ -3186,6 +3213,7 @@ void PPTWriter::ImplCreateTable( uno::Reference< drawing::XShape > const & rXSha
             aPropOpt.AddOpt( ESCHER_Prop_LockAgainstGrouping, 0x1000100 );
             aPropOpt2.AddOpt( ESCHER_Prop_tableProperties, 1 );
             aPropOpt2.AddOpt(ESCHER_Prop_tableRowProperties, true, 0, aMemStrm);
+            implWriteShapeName( aPropOpt, rXShape );
             aPropOpt.CreateShapeProperties( rXShape );
             aPropOpt.Commit( *mpStrm );
             aPropOpt2.Commit( *mpStrm, 3, ESCHER_UDefProp );

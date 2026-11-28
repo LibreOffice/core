@@ -7747,6 +7747,9 @@ rtl::Reference<SdrObject> SdrPowerPointImport::CreateTable(
         }
         pTable->uno_unlock();
         pTable->SetSnapRect( pGroup->GetSnapRect() );
+        // A table is read from a group of shapes and takes the place of that group, so it also
+        // takes the name the group carries.
+        pTable->SetName( pGroup->GetName() );
         pRet = pTable;
 
         //Remove Objects from shape map

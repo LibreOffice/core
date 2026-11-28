@@ -18,6 +18,8 @@
  */
 
 #pragma once
+#include <string_view>
+
 #include <filter/msfilter/escherex.hxx>
 
 /// Values for the sal_uLong in PPT_PST_TextHeaderAtom.
@@ -53,7 +55,8 @@ class PptEscherEx : public EscherEx
         void    OpenContainer( sal_uInt16 n_EscherContainer, int nRecInstance = 0 ) override;
         void    CloseContainer() override;
 
-        sal_uInt32 EnterGroup( ::tools::Rectangle const * pBoundRect, SvMemoryStream* pClientData );
+        sal_uInt32 EnterGroup( ::tools::Rectangle const * pBoundRect, SvMemoryStream* pClientData,
+                               std::u16string_view rShapeName = {} );
 
         sal_uInt32  DrawingGroupContainerSize();
         void    WriteDrawingGroupContainer( SvStream& rSt );

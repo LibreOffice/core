@@ -15,6 +15,7 @@
 #include <com/sun/star/presentation/XPresentationPage.hpp>
 #include <sdtiledrenderingtest.hxx>
 
+#include <comphelper/processfactory.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/sequence.hxx>
@@ -37,6 +38,8 @@
 #include <com/sun/star/drawing/TextVerticalAdjust.hpp>
 #include <com/sun/star/drawing/XDrawPage.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
+#include <com/sun/star/drawing/ShapeCollection.hpp>
+#include <com/sun/star/drawing/XShapeGrouper.hpp>
 #include <com/sun/star/drawing/XMasterPagesSupplier.hpp>
 #include <com/sun/star/drawing/EnhancedCustomShapeAdjustmentValue.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
@@ -598,6 +601,131 @@ CPPUNIT_TEST_FIXTURE(SdExportTest1, testEmptyMasterPlaceholderStatesNoText)
     // Without the fix in place, the prompt that such a placeholder shows was saved as text of
     // the document, in the language of whoever saved the file.
     assertXPath(pStyles, aOutlinePlaceholders + "//text:p", 0);
+}
+
+// A shape keeps the name it was given.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testShapeNameKeptInPpt)
+{
+    // Given a slide that holds a shape the user has named:
+    createSdImpressDoc();
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XShape> xRectangle(
+        xFactory->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr), uno::UNO_QUERY_THROW);
+    xRectangle->setPosition(awt::Point(1000, 1000));
+    xRectangle->setSize(awt::Size(5000, 3000));
+    getPage(0)->add(xRectangle);
+    uno::Reference<container::XNamed>(xRectangle, uno::UNO_QUERY_THROW)
+        ->setName(u"The one to animate"_ustr);
+
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the saved file held no name for the shape, so the
+    // shape came back without one and could no longer be found by it.
+    uno::Reference<drawing::XDrawPage> xPage(getPage(0));
+    OUString aName;
+    for (sal_Int32 nShape = 0; nShape < xPage->getCount(); ++nShape)
+    {
+        uno::Reference<container::XNamed> xNamed(xPage->getByIndex(nShape), uno::UNO_QUERY_THROW);
+        if (!xNamed->getName().isEmpty())
+            aName = xNamed->getName();
+    }
+    CPPUNIT_ASSERT_EQUAL(u"The one to animate"_ustr, aName);
+}
+
+// A group keeps the name it was given.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testGroupNameKeptInPpt)
+{
+    // Given a slide that holds a group of two shapes, which the user has named:
+    createSdImpressDoc();
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XShapes> xToGroup
+        = drawing::ShapeCollection::create(comphelper::getProcessComponentContext());
+    for (sal_Int32 nShape = 0; nShape < 2; ++nShape)
+    {
+        uno::Reference<drawing::XShape> xRectangle(
+            xFactory->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr),
+            uno::UNO_QUERY_THROW);
+        xRectangle->setPosition(awt::Point(1000 + nShape * 6000, 1000));
+        xRectangle->setSize(awt::Size(5000, 3000));
+        getPage(0)->add(xRectangle);
+        xToGroup->add(xRectangle);
+    }
+    uno::Reference<drawing::XShapeGrouper> xGrouper(getPage(0), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XNamed>(xGrouper->group(xToGroup), uno::UNO_QUERY_THROW)
+        ->setName(u"The pair"_ustr);
+
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the saved file held no name for the group, so the
+    // group came back without one.
+    uno::Reference<drawing::XDrawPage> xPage(getPage(0));
+    OUString aNameOfTheGroup;
+    for (sal_Int32 nShape = 0; nShape < xPage->getCount(); ++nShape)
+    {
+        uno::Reference<drawing::XShapes> xShapes(xPage->getByIndex(nShape), uno::UNO_QUERY);
+        if (xShapes.is())
+            aNameOfTheGroup
+                = uno::Reference<container::XNamed>(xShapes, uno::UNO_QUERY_THROW)->getName();
+    }
+    CPPUNIT_ASSERT_EQUAL(u"The pair"_ustr, aNameOfTheGroup);
+}
+
+// A line that holds text carries its name once.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testNamedLineWithTextKeepsOneName)
+{
+    // Given a slide that holds a line with text on it, which the user has named:
+    createSdImpressDoc();
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XShape> xLine(
+        xFactory->createInstance(u"com.sun.star.drawing.LineShape"_ustr), uno::UNO_QUERY_THROW);
+    xLine->setPosition(awt::Point(1000, 1000));
+    xLine->setSize(awt::Size(5000, 0));
+    getPage(0)->add(xLine);
+    uno::Reference<container::XNamed>(xLine, uno::UNO_QUERY_THROW)->setName(u"The arrow"_ustr);
+    uno::Reference<text::XText>(xLine, uno::UNO_QUERY_THROW)->setString(u"Here"_ustr);
+
+    saveAndReload(TestFilter::PPT);
+
+    // The text of a line is written as a shape of its own beside it, and the name belongs to
+    // the line, so exactly one shape carries it. Without the accompanying fix in place the
+    // line came back without its name.
+    uno::Reference<drawing::XDrawPage> xPage(getPage(0));
+    sal_Int32 nNamed = 0;
+    for (sal_Int32 nShape = 0; nShape < xPage->getCount(); ++nShape)
+    {
+        uno::Reference<container::XNamed> xNamed(xPage->getByIndex(nShape), uno::UNO_QUERY_THROW);
+        if (xNamed->getName() == u"The arrow")
+            ++nNamed;
+    }
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), nNamed);
+}
+
+// A table keeps the name it was given.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testTableNameKeptInPpt)
+{
+    // Given a slide that holds a table the user has named:
+    createSdImpressDoc();
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XShape> xTable(
+        xFactory->createInstance(u"com.sun.star.drawing.TableShape"_ustr), uno::UNO_QUERY_THROW);
+    xTable->setPosition(awt::Point(1000, 1000));
+    xTable->setSize(awt::Size(8000, 4000));
+    getPage(0)->add(xTable);
+    uno::Reference<container::XNamed>(xTable, uno::UNO_QUERY_THROW)->setName(u"The figures"_ustr);
+
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the saved file held no name for the table, so the
+    // table came back without one.
+    uno::Reference<drawing::XDrawPage> xPage(getPage(0));
+    OUString aName;
+    for (sal_Int32 nShape = 0; nShape < xPage->getCount(); ++nShape)
+    {
+        uno::Reference<container::XNamed> xNamed(xPage->getByIndex(nShape), uno::UNO_QUERY_THROW);
+        if (!xNamed->getName().isEmpty())
+            aName = xNamed->getName();
+    }
+    CPPUNIT_ASSERT_EQUAL(u"The figures"_ustr, aName);
 }
 
 // Text keeps the language of its east asian part.

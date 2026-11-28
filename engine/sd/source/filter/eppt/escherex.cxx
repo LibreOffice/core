@@ -203,7 +203,8 @@ void PptEscherEx::CloseContainer()
     mpOutStrm->Seek( nPos );
 }
 
-sal_uInt32 PptEscherEx::EnterGroup( ::tools::Rectangle const * pBoundRect, SvMemoryStream* pClientData )
+sal_uInt32 PptEscherEx::EnterGroup( ::tools::Rectangle const * pBoundRect, SvMemoryStream* pClientData,
+                                    std::u16string_view rShapeName )
 {
     sal_uInt32 nShapeId = 0;
     /* SJ: #Issue 26747#
@@ -231,6 +232,13 @@ sal_uInt32 PptEscherEx::EnterGroup( ::tools::Rectangle const * pBoundRect, SvMem
         else
         {
             AddShape( ESCHER_ShpInst_Min, ShapeFlag::HaveAnchor | ShapeFlag::Group, nShapeId );
+            // A group carries the name it was given like any other shape does.
+            if ( !rShapeName.empty() )
+            {
+                EscherPropertyContainer aPropOpt;
+                aPropOpt.AddOpt( ESCHER_Prop_wzName, rShapeName );
+                aPropOpt.Commit( *mpOutStrm );
+            }
             if ( mnGroupLevel == 1 )
             {
                 AddAtom( 8, ESCHER_ClientAnchor );
