@@ -1782,6 +1782,34 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testODFValidityErrorActionSetsLoadFlag)
     CPPUNIT_ASSERT(getScDocShell()->GetMacroCallsSeenWhileLoading());
 }
 
+CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testOverlappingCellStylesPaintEveryRow)
+{
+    // The file styles cells of A1:A13 more than once, with eight fills whose row ranges overlap.
+    // Each row of A1:A13 has at least one of them.
+    createScDoc("xlsx/overlapping-cell-styles.xlsx");
+    ScDocument* pDoc = getScDoc();
+
+    // The painted rows end inside the overlapping ranges.
+    ScTableInfo aTabInfo(0, 8, false);
+    pDoc->FillInfo(aTabInfo, 0, 0, 0, 8, 0, 1, 1, false, false);
+
+    for (SCROW nRow = 0; nRow <= 8; ++nRow)
+    {
+        const SvxBrushItem* pBrush = static_cast<const SvxBrushItem*>(
+            aTabInfo.mpRowInfo[nRow + 1].cellInfo(0).maBackground.getItem());
+        CPPUNIT_ASSERT(pBrush);
+        CPPUNIT_ASSERT_MESSAGE(
+            OString("row " + OString::number(nRow + 1) + " paints a fill").getStr(),
+            !pBrush->GetColor().IsTransparent());
+    }
+    for (SCROW nRow = 0; nRow <= 12; ++nRow)
+    {
+        const SvxBrushItem& rBrush = pDoc->GetPattern(0, nRow, 0)->GetItem(ATTR_BACKGROUND);
+        CPPUNIT_ASSERT_MESSAGE(OString("A" + OString::number(nRow + 1) + " has a fill").getStr(),
+                               !rBrush.GetColor().IsTransparent());
+    }
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -21,6 +21,7 @@
 #include <patterncache.hxx>
 
 #include <algorithm>
+#include <tuple>
 #include <com/sun/star/sheet/XArrayFormulaTokens.hpp>
 #include <com/sun/star/sheet/XSpreadsheetDocument.hpp>
 #include <com/sun/star/util/DateTime.hpp>
@@ -360,22 +361,28 @@ void SheetDataBuffer::addColXfStyles()
     for( auto& rowStyles : tmpStylesPerColumn )
     {
         TmpRowStyles& s = rowStyles.second;
-        std::sort( s.begin(), s.end(), StyleRowRangeComp());
-        s.erase( std::unique( s.begin(), s.end(),
-                    [](const RowRangeStyle& lhs, const RowRangeStyle& rhs)
-                        // Synthetize operator== from operator < . Do not create an actual operator==
-                        // as operator< is somewhat specific (see StyleRowRangeComp).
-                        { return !StyleRowRangeComp()(lhs,rhs) && !StyleRowRangeComp()(rhs,lhs); } ),
-            s.end());
-        // Broken documents may have overlapping ranges that cause problems, repeat once more.
-        if(!std::is_sorted(s.begin(), s.end(), StyleRowRangeComp()))
+        std::sort(s.begin(), s.end(), [](const RowRangeStyle& lhs, const RowRangeStyle& rhs) {
+            return std::tie(lhs.mnStartRow, lhs.mnNumFmt, lhs.mnEndRow)
+                   < std::tie(rhs.mnStartRow, rhs.mnNumFmt, rhs.mnEndRow);
+        });
+        // A cell that the file styles more than once gives ranges that overlap. The ranges are
+        // sorted by first row, then by style index, and each range keeps only its rows after the
+        // range before it. So the range that starts first keeps the shared rows, then the one with
+        // the lower style index, and a range that lies inside an earlier one is dropped. The ranges
+        // end up in row order without overlaps.
+        size_t nKept = 0;
+        for (RowRangeStyle& rStyle : s)
         {
-            std::sort( s.begin(), s.end(), StyleRowRangeComp());
-            s.erase( std::unique( s.begin(), s.end(),
-                        [](const RowRangeStyle& lhs, const RowRangeStyle& rhs)
-                            { return !StyleRowRangeComp()(lhs,rhs) && !StyleRowRangeComp()(rhs,lhs); } ),
-                s.end());
+            if (nKept > 0)
+            {
+                const sal_Int32 nPreviousEndRow = s[nKept - 1].mnEndRow;
+                if (rStyle.mnEndRow <= nPreviousEndRow)
+                    continue;
+                rStyle.mnStartRow = std::max(rStyle.mnStartRow, nPreviousEndRow + 1);
+            }
+            s[nKept++] = rStyle;
         }
+        s.resize(nKept);
         maStylesPerColumn[ rowStyles.first ].insert_sorted_unique_vector( std::move( s ));
     }
 }
