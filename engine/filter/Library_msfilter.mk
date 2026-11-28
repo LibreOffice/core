@@ -36,6 +36,7 @@ $(eval $(call gb_Library_add_defs,msfilter,\
 $(eval $(call gb_Library_use_libraries,msfilter,\
 	svxcore \
 	editeng \
+	i18nlangtag \
 	sfx \
 	xo \
 	sb \

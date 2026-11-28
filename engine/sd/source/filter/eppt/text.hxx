@@ -130,6 +130,8 @@ class PortionObj final : public PropStateValue
         css::beans::PropertyState  meAsianOrComplexFont;
         css::beans::PropertyState  meCharEscapement;
         css::lang::Locale          meCharLocale;
+        /// The language text of the other script would be in, empty when the portion has none.
+        css::lang::Locale          meOtherCharLocale;
         sal_uInt16      mnCharAttrHard;
 
         sal_uInt32      mnCharColor;

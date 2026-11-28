@@ -59,6 +59,7 @@
 #include <com/sun/star/table/XCellRange.hpp>
 #include <oox/ole/olehelper.hxx>
 #include <i18nlangtag/languagetag.hxx>
+#include <i18nlangtag/mslangid.hxx>
 #include <unomodel.hxx>
 
 using namespace ::com::sun::star;
@@ -3403,11 +3404,25 @@ void TextObjBinary::WriteTextSpecInfo( SvStream* pStrm )
             sal_Int32 nPortionSize = rPortion.mnTextSize >= nCharactersLeft ? nCharactersLeft : rPortion.mnTextSize;
             sal_Int32 const nFlags = 7;
             nCharactersLeft -= nPortionSize;
+            const LanguageType nLanguage
+                = LanguageTag( rPortion.meCharLocale ).makeFallback().getLanguageType();
+            // The second language is the one text of the other script would be in, so it is
+            // written when it is of another script than the text itself. A portion that has
+            // none keeps the slot empty, and the reader then takes the language of the
+            // application.
+            sal_uInt16 nOtherLanguage = 0;
+            if ( !rPortion.meOtherCharLocale.Language.isEmpty() )
+            {
+                const LanguageType nOther
+                    = LanguageTag( rPortion.meOtherCharLocale ).makeFallback().getLanguageType();
+                if ( MsLangId::getScriptType( nOther ) != MsLangId::getScriptType( nLanguage ) )
+                    nOtherLanguage = static_cast<sal_uInt16>( nOther );
+            }
             pStrm ->WriteUInt32( nPortionSize )
                    .WriteInt32( nFlags )
                    .WriteInt16( 1 )    // spellinfo -> needs rechecking
-                   .WriteInt16( static_cast<sal_uInt16>(LanguageTag( rPortion.meCharLocale ).makeFallback().getLanguageType()) )
-                   .WriteInt16( 0 );   // alt language
+                   .WriteInt16( static_cast<sal_uInt16>( nLanguage ) )
+                   .WriteInt16( nOtherLanguage );
         }
     }
     if ( nCharactersLeft )

@@ -29,6 +29,8 @@
 #include <comphelper/storagehelper.hxx>
 #include <tools/debug.hxx>
 #include <tools/UnitConversion.hxx>
+#include <i18nlangtag/mslangid.hxx>
+#include <com/sun/star/i18n/ScriptType.hpp>
 #include <editeng/eeitem.hxx>
 #include <editeng/editdata.hxx>
 #include <sot/storage.hxx>
@@ -4779,34 +4781,56 @@ bool PPTTextSpecInfoAtomInterpreter::Read( SvStream& rIn, const DffRecordHeader&
             aEntry.nLanguage[ 1 ] = pTextSpecDefault->nLanguage[ 1 ];
             aEntry.nLanguage[ 2 ] = pTextSpecDefault->nLanguage[ 2 ];
         }
+        sal_uInt16 nLang = 0;
+        sal_uInt16 nOtherLang = 0;
         for (sal_uInt32 i = 1; nFlags && i ; i <<= 1)
         {
-            sal_uInt16 nLang = 0;
             switch( nFlags & i )
             {
                 case 0 : break;
                 case 1 : rIn.ReadUInt16( aEntry.nDontKnow ); break;
                 case 2 : rIn.ReadUInt16( nLang ); break;
-                case 4 : rIn.ReadUInt16( nLang ); break;
+                case 4 : rIn.ReadUInt16( nOtherLang ); break;
                 default :
                 {
                     rIn.SeekRel( 2 );
                 }
             }
-            if ( nLang )
+            nFlags &= ~i;
+        }
+        if ( nLang )
+        {
+            // #i119985#, we could probably handle this better if we have a
+            // place to override the final language for weak
+            // characters/fields to fallback to, rather than the current
+            // application locale. Assuming that we can determine what the
+            // default fallback language for a given .ppt, etc is during
+            // load time.
+            aEntry.nLanguage[ 0 ] = aEntry.nLanguage[ 1 ] = aEntry.nLanguage[ 2 ] = LanguageType(nLang);
+        }
+        // The first language is the one of the text itself and stands for latin, east asian and
+        // complex text alike. The second one is the language text of another script would be in,
+        // so it belongs to the text of the script it is written in itself, and it is taken when
+        // that script is another one than the first language is written in.
+        if ( nLang && nOtherLang )
+        {
+            const LanguageType nLanguage( nOtherLang );
+            const sal_Int16 nScript = MsLangId::getScriptType( nLanguage );
+            if ( nScript != MsLangId::getScriptType( LanguageType( nLang ) ) )
             {
-                // #i119985#, we could probably handle this better if we have a
-                // place to override the final language for weak
-                // characters/fields to fallback to, rather than the current
-                // application locale. Assuming that we can determine what the
-                // default fallback language for a given .ppt, etc is during
-                // load time.
-                if (i == 2)
+                switch ( nScript )
                 {
-                    aEntry.nLanguage[ 0 ] = aEntry.nLanguage[ 1 ] = aEntry.nLanguage[ 2 ] = LanguageType(nLang);
+                    case css::i18n::ScriptType::ASIAN :
+                        aEntry.nLanguage[ 1 ] = nLanguage;
+                        break;
+                    case css::i18n::ScriptType::COMPLEX :
+                        aEntry.nLanguage[ 2 ] = nLanguage;
+                        break;
+                    default :
+                        aEntry.nLanguage[ 0 ] = nLanguage;
+                        break;
                 }
             }
-            nFlags &= ~i;
         }
         aList.push_back( aEntry );
     }

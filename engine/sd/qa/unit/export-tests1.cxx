@@ -600,6 +600,126 @@ CPPUNIT_TEST_FIXTURE(SdExportTest1, testEmptyMasterPlaceholderStatesNoText)
     assertXPath(pStyles, aOutlinePlaceholders + "//text:p", 0);
 }
 
+// Text keeps the language of its east asian part.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testEastAsianLanguageKeptInPpt)
+{
+    // Given a slide whose text is in English and whose east asian text is in Chinese:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xSlideProperties(getPage(0), uno::UNO_QUERY_THROW);
+    xSlideProperties->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(0)));
+    uno::Reference<text::XText>(getPage(0)->getByIndex(0), uno::UNO_QUERY_THROW)
+        ->setString(u"The title"_ustr);
+
+    auto aRun = [this]() -> uno::Reference<beans::XPropertySet> {
+        return uno::Reference<beans::XPropertySet>(
+            getRunFromParagraph(0, getParagraphFromShape(0, getShapeFromPage(0, 0))),
+            uno::UNO_QUERY_THROW);
+    };
+    aRun()->setPropertyValue(u"CharLocale"_ustr,
+                             uno::Any(lang::Locale(u"en"_ustr, u"US"_ustr, OUString())));
+    aRun()->setPropertyValue(u"CharLocaleAsian"_ustr,
+                             uno::Any(lang::Locale(u"zh"_ustr, u"CN"_ustr, OUString())));
+
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the file held one language for the whole text and
+    // the reader gave it to the east asian part as well, so the Chinese read as English.
+    CPPUNIT_ASSERT_EQUAL(
+        u"zh"_ustr,
+        aRun()->getPropertyValue(u"CharLocaleAsian"_ustr).get<lang::Locale>().Language);
+    CPPUNIT_ASSERT_EQUAL(
+        u"en"_ustr, aRun()->getPropertyValue(u"CharLocale"_ustr).get<lang::Locale>().Language);
+}
+
+// East asian text keeps its own language and the language of latin text beside it.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testEastAsianTextKeepsBothItsLanguages)
+{
+    // Given a slide whose title is Japanese text, with Japanese as the east asian language and
+    // English as the latin one:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xSlideProperties(getPage(0), uno::UNO_QUERY_THROW);
+    xSlideProperties->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(0)));
+    uno::Reference<text::XText>(getPage(0)->getByIndex(0), uno::UNO_QUERY_THROW)
+        ->setString(u"\u3053\u3093\u306B\u3061\u306F"_ustr);
+
+    auto aRun = [this]() -> uno::Reference<beans::XPropertySet> {
+        return uno::Reference<beans::XPropertySet>(
+            getRunFromParagraph(0, getParagraphFromShape(0, getShapeFromPage(0, 0))),
+            uno::UNO_QUERY_THROW);
+    };
+    aRun()->setPropertyValue(u"CharLocale"_ustr,
+                             uno::Any(lang::Locale(u"en"_ustr, u"US"_ustr, OUString())));
+    aRun()->setPropertyValue(u"CharLocaleAsian"_ustr,
+                             uno::Any(lang::Locale(u"ja"_ustr, u"JP"_ustr, OUString())));
+
+    saveAndReload(TestFilter::PPT);
+
+    // The file names the language of the text first, which is the Japanese one here, and the
+    // language of the latin text second.
+    CPPUNIT_ASSERT_EQUAL(
+        u"ja"_ustr,
+        aRun()->getPropertyValue(u"CharLocaleAsian"_ustr).get<lang::Locale>().Language);
+    CPPUNIT_ASSERT_EQUAL(
+        u"en"_ustr, aRun()->getPropertyValue(u"CharLocale"_ustr).get<lang::Locale>().Language);
+}
+
+// Text keeps its own language when the other language of its portion is of the same script.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testTextKeepsItsLanguageBesideOneOfTheSameScript)
+{
+    // Given a slide whose title is German text, with English as the language of its east asian
+    // text, which is written in a latin script just as the German is:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xSlideProperties(getPage(0), uno::UNO_QUERY_THROW);
+    xSlideProperties->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(0)));
+    uno::Reference<text::XText>(getPage(0)->getByIndex(0), uno::UNO_QUERY_THROW)
+        ->setString(u"Der Titel"_ustr);
+
+    auto aRun = [this]() -> uno::Reference<beans::XPropertySet> {
+        return uno::Reference<beans::XPropertySet>(
+            getRunFromParagraph(0, getParagraphFromShape(0, getShapeFromPage(0, 0))),
+            uno::UNO_QUERY_THROW);
+    };
+    aRun()->setPropertyValue(u"CharLocale"_ustr,
+                             uno::Any(lang::Locale(u"de"_ustr, u"DE"_ustr, OUString())));
+    aRun()->setPropertyValue(u"CharLocaleAsian"_ustr,
+                             uno::Any(lang::Locale(u"en"_ustr, u"US"_ustr, OUString())));
+
+    saveAndReload(TestFilter::PPT);
+
+    // The German text is still in German, and spell checking still has a language to work with.
+    CPPUNIT_ASSERT_EQUAL(
+        u"de"_ustr, aRun()->getPropertyValue(u"CharLocale"_ustr).get<lang::Locale>().Language);
+}
+
+// Text in a complex script keeps its language.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testComplexScriptLanguageKeptInPpt)
+{
+    // Given a slide whose title is Arabic text, with English as the latin language and Arabic as
+    // the language of complex text:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xSlideProperties(getPage(0), uno::UNO_QUERY_THROW);
+    xSlideProperties->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(0)));
+    uno::Reference<text::XText>(getPage(0)->getByIndex(0), uno::UNO_QUERY_THROW)
+        ->setString(u"\u0645\u0631\u062D\u0628\u0627"_ustr);
+
+    auto aRun = [this]() -> uno::Reference<beans::XPropertySet> {
+        return uno::Reference<beans::XPropertySet>(
+            getRunFromParagraph(0, getParagraphFromShape(0, getShapeFromPage(0, 0))),
+            uno::UNO_QUERY_THROW);
+    };
+    aRun()->setPropertyValue(u"CharLocale"_ustr,
+                             uno::Any(lang::Locale(u"en"_ustr, u"US"_ustr, OUString())));
+    aRun()->setPropertyValue(u"CharLocaleComplex"_ustr,
+                             uno::Any(lang::Locale(u"ar"_ustr, u"SA"_ustr, OUString())));
+
+    saveAndReload(TestFilter::PPT);
+
+    // The Arabic text is still in Arabic after the round trip, not in English.
+    CPPUNIT_ASSERT_EQUAL(
+        u"ar"_ustr,
+        aRun()->getPropertyValue(u"CharLocaleComplex"_ustr).get<lang::Locale>().Language);
+}
+
 // A slide that the user arranges by hand keeps its placeholders.
 CPPUNIT_TEST_FIXTURE(SdExportTest1, testSlideArrangedByHandKeepsItsPlaceholders)
 {

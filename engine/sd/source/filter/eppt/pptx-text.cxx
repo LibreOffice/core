@@ -306,7 +306,11 @@ void PortionObj::ImplGetPortionValues( FontCollection& rFontCollection, bool bGe
         }
     }
 
+    /* The file names the language of the text of a portion and one other language the portion
+       also holds, so the first is the language of the script the portion is written in and the
+       second is the one text of the other script would be in. */
     OUString aCharHeightName, aCharWeightName, aCharLocaleName, aCharPostureName;
+    OUString aOtherCharLocaleName;
     switch( nScriptType )
     {
         case css::i18n::ScriptType::ASIAN :
@@ -315,6 +319,7 @@ void PortionObj::ImplGetPortionValues( FontCollection& rFontCollection, bool bGe
             aCharWeightName  = u"CharWeightAsian"_ustr;
             aCharLocaleName  = u"CharLocaleAsian"_ustr;
             aCharPostureName = u"CharPostureAsian"_ustr;
+            aOtherCharLocaleName = u"CharLocale"_ustr;
             break;
         }
         case css::i18n::ScriptType::COMPLEX :
@@ -323,6 +328,7 @@ void PortionObj::ImplGetPortionValues( FontCollection& rFontCollection, bool bGe
             aCharWeightName  = u"CharWeightComplex"_ustr;
             aCharLocaleName  = u"CharLocaleComplex"_ustr;
             aCharPostureName = u"CharPostureComplex"_ustr;
+            aOtherCharLocaleName = u"CharLocale"_ustr;
             break;
         }
         default:
@@ -331,6 +337,7 @@ void PortionObj::ImplGetPortionValues( FontCollection& rFontCollection, bool bGe
             aCharWeightName  = u"CharWeight"_ustr;
             aCharLocaleName  = u"CharLocale"_ustr;
             aCharPostureName = u"CharPosture"_ustr;
+            aOtherCharLocaleName = u"CharLocaleAsian"_ustr;
             break;
         }
     }
@@ -361,6 +368,12 @@ void PortionObj::ImplGetPortionValues( FontCollection& rFontCollection, bool bGe
         css::lang::Locale aLocale;
         if ( mAny >>= aLocale )
             meCharLocale = std::move(aLocale);
+    }
+    if ( GetPropertyValue( mAny, mXPropSet, aOtherCharLocaleName ) )
+    {
+        css::lang::Locale aLocale;
+        if ( mAny >>= aLocale )
+            meOtherCharLocale = std::move(aLocale);
     }
     if ( GetPropertyValue( mAny, mXPropSet, aCharPostureName ) )
     {
@@ -451,6 +464,7 @@ void PortionObj::ImplConstruct( const PortionObj& rPortionObj )
     meAsianOrComplexFont = rPortionObj.meAsianOrComplexFont;
     meCharEscapement = rPortionObj.meCharEscapement;
     meCharLocale = rPortionObj.meCharLocale;
+    meOtherCharLocale = rPortionObj.meOtherCharLocale;
     mnCharAttrHard = rPortionObj.mnCharAttrHard;
 
     mbLastPortion = rPortionObj.mbLastPortion;
