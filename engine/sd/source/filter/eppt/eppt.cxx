@@ -21,6 +21,7 @@
 #include "epptdef.hxx"
 #include "pptexanimations.hxx"
 #include <sdpage.hxx>
+#include <xmloff/autolayout.hxx>
 #include <o3tl/any.hxx>
 #include <tools/globname.hxx>
 #include <rtl/ustring.hxx>
@@ -159,12 +160,59 @@ void PPTWriter::exportPPTPost( )
     mbStatus = true;
 };
 
+/* The layout written with a slide names the places the slide keeps for the title and for the
+   outline of the presentation, and a shape is written as one of those places only when the layout
+   has room for it. A slide that the user arranges by hand carries no layout of its own and still
+   holds both, so the layout named for such a slide is the one that fits what it holds. A slide
+   that does carry a layout keeps it, whatever shapes it holds. */
+sal_Int32 PPTWriter::ImplGetSlideLayoutOffset()
+{
+    const sal_Int32 nOffset = GetLayoutOffsetFixed( mXPagePropSet );
+    if ( nOffset != AUTOLAYOUT_NONE )
+        return nOffset;
+
+    bool bTitle = false;
+    bool bOutliner = false;
+    bool bSubtitle = false;
+    const sal_Int32 nShapes = mXShapes.is() ? mXShapes->getCount() : 0;
+    for ( sal_Int32 nShape = 0; nShape < nShapes; ++nShape )
+    {
+        Reference< css::drawing::XShape > xShape( mXShapes->getByIndex( nShape ), UNO_QUERY );
+        Reference< XPropertySet > xPropSet( xShape, UNO_QUERY );
+        if ( !xShape.is() || !xPropSet.is() )
+            continue;
+
+        Any aAny;
+        bool bPresObj = false;
+        if ( !GetPropertyValue( aAny, xPropSet, u"IsPresentationObject"_ustr )
+             || !( aAny >>= bPresObj ) || !bPresObj )
+            continue;
+
+        const OUString aShapeType( xShape->getShapeType() );
+        if ( aShapeType == "com.sun.star.presentation.TitleTextShape" )
+            bTitle = true;
+        else if ( aShapeType == "com.sun.star.presentation.OutlinerShape" )
+            bOutliner = true;
+        else if ( aShapeType == "com.sun.star.presentation.SubtitleShape" )
+            bSubtitle = true;
+    }
+
+    if ( bTitle && bSubtitle )
+        return AUTOLAYOUT_TITLE;
+    if ( bTitle && bOutliner )
+        return AUTOLAYOUT_TITLE_CONTENT;
+    if ( bTitle )
+        return AUTOLAYOUT_TITLE_ONLY;
+
+    return nOffset;
+}
+
 void PPTWriter::ImplWriteSlide( sal_uInt32 nPageNum, sal_uInt32 nMasterNum, sal_uInt16 nMode,
                                 bool bHasBackground, Reference< XPropertySet > const & aXBackgroundPropSet )
 {
     Any aAny;
 
-    const PHLayout& rLayout = GetLayout( mXPagePropSet );
+    const PHLayout& rLayout = GetLayout( ImplGetSlideLayoutOffset() );
     mpPptEscherEx->PtReplaceOrInsert( EPP_Persist_Slide | nPageNum, mpStrm->Tell() );
     mpPptEscherEx->OpenContainer( EPP_Slide );
     mpPptEscherEx->AddAtom( 24, EPP_SlideAtom, 2 );

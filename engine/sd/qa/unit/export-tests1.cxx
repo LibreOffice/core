@@ -600,6 +600,66 @@ CPPUNIT_TEST_FIXTURE(SdExportTest1, testEmptyMasterPlaceholderStatesNoText)
     assertXPath(pStyles, aOutlinePlaceholders + "//text:p", 0);
 }
 
+// A slide that the user arranges by hand keeps its placeholders.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testSlideArrangedByHandKeepsItsPlaceholders)
+{
+    // Given a slide that holds the title and the subtitle of the presentation and is arranged by
+    // hand rather than by one of the layouts:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xSlideProperties(getPage(0), uno::UNO_QUERY_THROW);
+    xSlideProperties->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(0)));
+    uno::Reference<text::XText>(getPage(0)->getByIndex(0), uno::UNO_QUERY_THROW)
+        ->setString(u"The title"_ustr);
+    uno::Reference<text::XText>(getPage(0)->getByIndex(1), uno::UNO_QUERY_THROW)
+        ->setString(u"The subtitle"_ustr);
+    xSlideProperties->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(20)));
+
+    auto aShapeType = [this](sal_Int32 nShape) -> OUString {
+        uno::Reference<drawing::XShape> xShape(getPage(0)->getByIndex(nShape),
+                                               uno::UNO_QUERY_THROW);
+        return xShape->getShapeType();
+    };
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), getPage(0)->getCount());
+    CPPUNIT_ASSERT_EQUAL(u"com.sun.star.presentation.TitleTextShape"_ustr, aShapeType(0));
+    CPPUNIT_ASSERT_EQUAL(u"com.sun.star.presentation.SubtitleShape"_ustr, aShapeType(1));
+
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the saved slide named a layout with no room for
+    // either one, so both came back as plain shapes that no longer follow the master.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), getPage(0)->getCount());
+    CPPUNIT_ASSERT_EQUAL(u"com.sun.star.presentation.TitleTextShape"_ustr, aShapeType(0));
+    CPPUNIT_ASSERT_EQUAL(u"com.sun.star.presentation.SubtitleShape"_ustr, aShapeType(1));
+}
+
+// A slide that carries a layout of its own keeps it.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testSlideKeepsTheLayoutItCarries)
+{
+    // Given a slide that carries the layout holding a title and four contents, with each of the
+    // five filled in:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xSlideProperties(getPage(0), uno::UNO_QUERY_THROW);
+    xSlideProperties->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(18)));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(5), getPage(0)->getCount());
+    for (sal_Int32 nShape = 0; nShape < 5; ++nShape)
+    {
+        uno::Reference<text::XText>(getPage(0)->getByIndex(nShape), uno::UNO_QUERY_THROW)
+            ->setString(u"Some text"_ustr);
+    }
+
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the four contents did not fit the layout the slide
+    // carries, so the slide was saved with the layout for a single content and came back with
+    // the other three contents as plain shapes.
+    sal_Int16 nLayout = 0;
+    uno::Reference<beans::XPropertySet>(getPage(0), uno::UNO_QUERY_THROW)
+            ->getPropertyValue(u"Layout"_ustr)
+        >>= nLayout;
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(18), nLayout);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(5), getPage(0)->getCount());
+}
+
 CPPUNIT_TEST_FIXTURE(SdExportTest1, testImpressPasswordExport)
 {
     std::vector<TestFilter> vFormat{ TestFilter::ODP, TestFilter::PPTX };

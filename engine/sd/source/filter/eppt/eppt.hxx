@@ -213,6 +213,8 @@ class PPTWriter final : public PPTWriterBase, public PPTExBulletProvider
         void                ImplCreateTable( cpo::uno::Reference< css::drawing::XShape > const & rXShape, EscherSolverContainer& aSolverContainer,
                                 EscherPropertyContainer& aPropOpt );
 
+        sal_Int32           ImplGetSlideLayoutOffset();
+
         bool                ImplCloseDocument();        // we write the font, hyper and sound list
 
         void                ImplExportComments(const cpo::uno::Reference<css::drawing::XDrawPage>& xPage,
