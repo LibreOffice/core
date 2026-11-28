@@ -446,7 +446,48 @@ public:
 namespace
 {
 using helpers::waitForFlag;
+
+/// An upload that the host holds until the test releases it.
+struct HeldUpload
+{
+    /// The upload reached the host and waits there.
+    std::atomic<bool> held{ false };
+    /// The test lets the upload go on.
+    std::atomic<bool> released{ false };
+
+    /// Holds the upload until it is released, for up to 30 seconds. Returns whether it was.
+    bool hold()
+    {
+        held = true;
+        return waitForFlag(released);
+    }
+};
 } // namespace
+
+/// A test of two views that can edit the document, on connections 0 and 1.
+class TwoEditorsTest : public WopiTestServer
+{
+protected:
+    explicit TwoEditorsTest(const std::string& name)
+        : WopiTestServer(name)
+    {
+    }
+
+    /// Connects a view, with the given access token, as the first connection of the list, and loads
+    /// the document in it.
+    void loadFirstView(const std::string& accessToken = "anything")
+    {
+        initWebsocket("/wopi/files/0?access_token=" + accessToken);
+        WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+    }
+
+    /// Connects the second view, after the first, and loads the document in it.
+    void loadSecondView()
+    {
+        addWebSocket();
+        WSD_CMD_BY_CONNECTION_INDEX(1, "load url=" + getWopiSrc());
+    }
+};
 
 /// A client that is disconnected for a full send queue leaves the way a closing view does: the
 /// edits it made after the last upload are saved and uploaded on its way out. Its queue fills up as
@@ -457,10 +498,9 @@ class UnitSendQueueFullSaves : public WopiTestServer
                WaitExitUpload, Done)
     _phase;
 
-    /// The first upload reached the host, which holds it until the document has an edit that the
-    /// upload does not carry.
-    std::atomic<bool> _uploadHeld;
-    std::atomic<bool> _releaseUpload;
+    /// The first upload, which the host holds until the document has an edit that the upload does
+    /// not carry.
+    HeldUpload _firstUpload;
 
     /// The limit on the send queue that the test found, and puts back when it ends.
     const std::size_t _defaultLimit;
@@ -469,8 +509,6 @@ public:
     UnitSendQueueFullSaves()
         : WopiTestServer("UnitSendQueueFullSaves")
         , _phase(Phase::Load)
-        , _uploadHeld(false)
-        , _releaseUpload(false)
         , _defaultLimit(ClientSession::MaxSenderQueueBytes)
     {
     }
@@ -484,9 +522,8 @@ public:
         {
             TST_LOG("Holding the first upload until the document is modified again");
             LOK_ASSERT_STATE(_phase, Phase::WaitUpload);
-            _uploadHeld = true;
             LOK_ASSERT_MESSAGE("Expected the document to be modified during the upload",
-                               waitForFlag(_releaseUpload));
+                               _firstUpload.hold());
             return nullptr;
         }
 
@@ -519,7 +556,7 @@ public:
         else if (_phase == Phase::WaitModifiedAgain)
         {
             TRANSITION_STATE(_phase, Phase::WaitUploaded);
-            _releaseUpload = true;
+            _firstUpload.released = true;
         }
 
         return true;
@@ -560,7 +597,7 @@ public:
             }
             case Phase::WaitUpload:
             {
-                if (_uploadHeld)
+                if (_firstUpload.held)
                 {
                     TRANSITION_STATE(_phase, Phase::WaitModifiedAgain);
                     WSD_CMD("key type=input char=98 key=0");
@@ -582,16 +619,15 @@ public:
 /// A view that leaves while another stays leaves the document loaded for the other. Here the second
 /// view removes the first, and the socket of the first closes while an upload is running, which
 /// removes it a second time.
-class UnitLeaveDuringUpload : public WopiTestServer
+class UnitLeaveDuringUpload : public TwoEditorsTest
 {
     STATE_ENUM(Phase, LoadFirst, WaitFirstLoaded, LoadSecond, WaitSecondLoaded, WaitModified,
                WaitUpload, WaitRemoved, CloseFirst, WaitDropped, WaitUploaded, ModifyAgain,
                WaitModifiedAgain, Done)
     _phase;
 
-    /// The first upload reached the host, which holds it until the first view is gone.
-    std::atomic<bool> _uploadHeld;
-    std::atomic<bool> _releaseUpload;
+    /// The first upload, which the host holds until the first view is gone.
+    HeldUpload _firstUpload;
 
     /// The number of views loaded. Touched on the broker's thread only.
     std::size_t _viewCount;
@@ -607,20 +643,12 @@ class UnitLeaveDuringUpload : public WopiTestServer
 
 public:
     UnitLeaveDuringUpload()
-        : WopiTestServer("UnitLeaveDuringUpload")
+        : TwoEditorsTest("UnitLeaveDuringUpload")
         , _phase(Phase::LoadFirst)
-        , _uploadHeld(false)
-        , _releaseUpload(false)
         , _viewCount(0)
         , _firstViewId(-1)
         , _firstViewRemoving(false)
     {
-    }
-
-    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
-                             Poco::JSON::Object::Ptr& fileInfo) override
-    {
-        fileInfo->set("UserCanWrite", "true");
     }
 
     std::unique_ptr<http::Response>
@@ -630,9 +658,8 @@ public:
         {
             TST_LOG("Holding the first upload until the first view is gone");
             LOK_ASSERT_STATE(_phase, Phase::WaitUpload);
-            _uploadHeld = true;
             LOK_ASSERT_MESSAGE("Expected the first view to be gone during the upload",
-                               waitForFlag(_releaseUpload));
+                               _firstUpload.hold());
         }
 
         return nullptr;
@@ -709,7 +736,7 @@ public:
         if (_phase == Phase::WaitDropped && session->getId() == _firstViewSessionId)
         {
             TRANSITION_STATE(_phase, Phase::WaitUploaded);
-            _releaseUpload = true;
+            _firstUpload.released = true;
         }
     }
 
@@ -736,22 +763,18 @@ public:
             case Phase::LoadFirst:
             {
                 TRANSITION_STATE(_phase, Phase::WaitFirstLoaded);
-
-                initWebsocket("/wopi/files/0?access_token=anything");
-                WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+                loadFirstView();
                 break;
             }
             case Phase::LoadSecond:
             {
                 TRANSITION_STATE(_phase, Phase::WaitSecondLoaded);
-
-                addWebSocket();
-                WSD_CMD_BY_CONNECTION_INDEX(1, "load url=" + getWopiSrc());
+                loadSecondView();
                 break;
             }
             case Phase::WaitUpload:
             {
-                if (_uploadHeld)
+                if (_firstUpload.held)
                 {
                     // The second view removes the first, which the broker does at once.
                     TRANSITION_STATE(_phase, Phase::WaitRemoved);
@@ -787,7 +810,7 @@ public:
 };
 
 /// A view that asks to remove another view removes that view, not itself.
-class UnitRemoveView : public WopiTestServer
+class UnitRemoveView : public TwoEditorsTest
 {
     STATE_ENUM(Phase, LoadFirst, WaitFirstLoaded, LoadSecond, WaitSecondLoaded, WaitRemoved, Done)
     _phase;
@@ -800,16 +823,10 @@ class UnitRemoveView : public WopiTestServer
 
 public:
     UnitRemoveView()
-        : WopiTestServer("UnitRemoveView")
+        : TwoEditorsTest("UnitRemoveView")
         , _phase(Phase::LoadFirst)
         , _viewCount(0)
     {
-    }
-
-    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
-                             Poco::JSON::Object::Ptr& fileInfo) override
-    {
-        fileInfo->set("UserCanWrite", "true");
     }
 
     void onDocBrokerViewLoaded(const std::string& /*docKey*/,
@@ -852,17 +869,13 @@ public:
             case Phase::LoadFirst:
             {
                 TRANSITION_STATE(_phase, Phase::WaitFirstLoaded);
-
-                initWebsocket("/wopi/files/0?access_token=anything");
-                WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+                loadFirstView();
                 break;
             }
             case Phase::LoadSecond:
             {
                 TRANSITION_STATE(_phase, Phase::WaitSecondLoaded);
-
-                addWebSocket();
-                WSD_CMD_BY_CONNECTION_INDEX(1, "load url=" + getWopiSrc());
+                loadSecondView();
                 break;
             }
             case Phase::WaitFirstLoaded:
