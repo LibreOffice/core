@@ -485,7 +485,8 @@ void LayoutMenu::Fill()
         {
             Image aImg(StockImage::Yes, elem.msBmpResId);
 
-            if (bRightToLeft && (WritingMode_TB_RL != elem.meWritingMode))
+            const bool bMirror = bRightToLeft && (WritingMode_TB_RL != elem.meWritingMode);
+            if (bMirror)
             { // FIXME: avoid interpolating RTL layouts.
                 Bitmap aRTL = aImg.GetBitmap();
                 aRTL.Mirror(BmpMirrorFlags::Horizontal);
@@ -495,18 +496,18 @@ void LayoutMenu::Fill()
             if (aImg.GetSizePixel().Width() > 0)
             {
                 OUString sId = OUString::number(static_cast<int>(elem.maAutoLayout));
-                auto aVDev = GetVirtualDevice(aImg);
                 OUString sLayoutName = SdResId(elem.mpStrResId);
-                if (!mxLayoutIconView->get_id(id).isEmpty())
+                if (bMirror)
                 {
-                    mxLayoutIconView->set_image(id, *aVDev);
-                    mxLayoutIconView->set_id(id, sId);
-                    mxLayoutIconView->set_text(id, sLayoutName);
+                    ScopedVclPtr<VirtualDevice> aVDev = GetVirtualDevice(aImg);
+                    Bitmap aScaledBmp = aVDev->GetBitmap(Point(0,0), aVDev->GetOutputSizePixel());
+                    mxLayoutIconView->insert(id, &sLayoutName, &sId, &aScaledBmp, nullptr);
                 }
                 else
                 {
-                    Bitmap aScaledBmp = aVDev->GetBitmap(Point(0,0), aVDev->GetOutputSizePixel());
-                    mxLayoutIconView->insert(id, &sLayoutName, &sId, &aScaledBmp, nullptr);
+                    // The image of the icon theme, which is drawn only when it is shown, and
+                    // which a client can show from icons of its own.
+                    mxLayoutIconView->insert(id, &sLayoutName, &sId, &elem.msBmpResId, nullptr);
                 }
                 maLayoutToStringMap[elem.maAutoLayout] = elem.mpStrResId;
 

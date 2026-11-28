@@ -1212,6 +1212,21 @@ class LOUtil {
 	// paths name the icon by a resource id, which says nothing about its
 	// purpose, and some differ only in the folder of their module.
 	private static readonly engineIconPaths: IconNameMap = {
+		// Impress Layouts panel, the same pictures as the layout menus show
+		'sd/res/layout_empty.png': 'layout00',
+		'sd/res/layout_head03.png': 'layout01',
+		'sd/res/layout_head02.png': 'layout02',
+		'sd/res/layout_head02a.png': 'layout03',
+		'sd/res/layout_head01.png': 'layout04',
+		'sd/res/layout_textonly.png': 'layout05',
+		'sd/res/layout_head03b.png': 'layout06',
+		'sd/res/layout_head03c.png': 'layout07',
+		'sd/res/layout_head03a.png': 'layout08',
+		'sd/res/layout_head02b.png': 'layout09',
+		'sd/res/layout_head04.png': 'layout10',
+		'sd/res/layout_head06.png': 'layout11',
+		'sd/res/layout_vertical02.png': 'layout12',
+		'sd/res/layout_vertical01.png': 'layout13',
 		// Writer Navigator, master document and headings toolbars
 		'sw/res/sc20171.png': 'movedown',
 		'sw/res/sc20174.png': 'moveup',
