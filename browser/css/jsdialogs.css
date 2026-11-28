@@ -4006,6 +4006,13 @@ button.has-img img {
 	height: 100%;
 }
 
+/* the light preview of the 3D effects is as wide as its ball and stands at the end, as the
+   preview of the other pages does */
+#Dialog3DEffects #lightpreviewgrid {
+	width: max-content !important;
+	margin-inline-start: auto;
+}
+
 /* handling show/hide state */
 .hidden {
 	display: none !important;

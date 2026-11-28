@@ -18,6 +18,8 @@
  */
 
 
+#include <algorithm>
+
 #include <svx/dlgctl3d.hxx>
 #include <svx/strings.hrc>
 #include <svx/view3d.hxx>
@@ -27,6 +29,8 @@
 #include <svx/sphere3d.hxx>
 #include <svx/cube3d.hxx>
 #include <svx/scene3d.hxx>
+#include <svx/sdr/contact/viewcontactofe3dscene.hxx>
+#include <basegfx/numeric/ftools.hxx>
 #include <comphelper/kit.hxx>
 #include <vcl/svapp.hxx>
 #include <svx/helperhittest3d.hxx>
@@ -150,8 +154,21 @@ void Svx3DPreviewControl::Resize()
     aSize = GetDrawingArea()->get_ref_device().PixelToLogic(aSize);
     mxFmPage->SetSize(aSize);
 
-    // set size
-    Size aObjSize( aSize.Width()*5/6, aSize.Height()*5/6 );
+    // set size: the scene stretches what it shows to its rectangle, so the rectangle takes the
+    // shape of what it shows, and a sphere stays round
+    const tools::Long nSide(std::min(aSize.Width(), aSize.Height()) * 5 / 6);
+    const basegfx::B3DHomMatrix& rProjection(
+        static_cast<const sdr::contact::ViewContactOfE3dScene&>(mpScene->GetViewContact())
+            .getViewInformation3D()
+            .getProjection());
+    const double fWidthByHeight(rProjection.get(0, 0) > 0.0
+                                    ? rProjection.get(1, 1) / rProjection.get(0, 0)
+                                    : 1.0);
+    Size aObjSize(nSide, nSide);
+    if (fWidthByHeight > 1.0)
+        aObjSize.setHeight(basegfx::fround(nSide / fWidthByHeight));
+    else
+        aObjSize.setWidth(basegfx::fround(nSide * fWidthByHeight));
     Point aObjPoint( (aSize.Width() - aObjSize.Width()) / 2,
         (aSize.Height() - aObjSize.Height()) / 2);
     tools::Rectangle aRect( aObjPoint, aObjSize);
@@ -683,8 +700,10 @@ void Svx3DLightControl::Resize()
     const Size aSize(GetDrawingArea()->get_ref_device().PixelToLogic(GetOutputSizePixel()));
     mxFmPage->SetSize(aSize);
 
-    // set position and size of scene
-    mpScene->SetSnapRect(tools::Rectangle(Point(0, 0), aSize));
+    // set position and size of scene, a square in the middle so that the sphere stays round
+    const tools::Long nSide(std::min(aSize.Width(), aSize.Height()));
+    mpScene->SetSnapRect(tools::Rectangle(
+        Point((aSize.Width() - nSide) / 2, (aSize.Height() - nSide) / 2), Size(nSide, nSide)));
 }
 
 void Svx3DLightControl::SetObjectType(SvxPreviewObjectType nType)

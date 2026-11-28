@@ -256,13 +256,19 @@ Svx3DEffects::Svx3DEffects(SfxBindings* pInBindings, weld::Builder& rBuilder,
     , m_ePoolUnit(MapUnit::MapMM)
 {
     weld::DrawingArea* pDrawingArea = m_xCtlPreview->GetDrawingArea();
-    Size aSize(pDrawingArea->get_ref_device().LogicToPixel(Size(83, 76), MapMode(MapUnit::MapAppFont)));
+    // square in pixels, as the previews show a sphere or a cube
+    const tools::Long nSide(pDrawingArea->get_ref_device()
+                                .LogicToPixel(Size(76, 76), MapMode(MapUnit::MapAppFont))
+                                .Height());
+    Size aSize(nSide, nSide);
     pDrawingArea->set_size_request(aSize.Width(), aSize.Height());
     m_xCtlPreview->SetOutputSizePixel(aSize);
 
-    m_xLightPreviewGrid->set_size_request(aSize.Width(), aSize.Height());
+    // the light preview square as well, the sliders beside and below it
+    m_xLightPreviewGrid->set_size_request(nSide + m_xVertScale->get_preferred_size().Width(),
+                                          nSide + m_xHoriScale->get_preferred_size().Height());
     pDrawingArea = m_xLightPreview->GetDrawingArea();
-    pDrawingArea->set_size_request(42, 42); // small to fit to m_xLightPreviewGrid
+    pDrawingArea->set_size_request(nSide, nSide);
 
     mpImpl->pPool = nullptr;
 
