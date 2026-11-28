@@ -1013,6 +1013,11 @@ int forkit_main(int argc, char** argv)
         // Already set by COOLWSD.cpp in kit in process
         SigUtil::setFatalSignals("forkit startup of " + Util::getCoolVersion() + ' ' +
                                  Util::getCoolVersionHash());
+#if defined(__GLIBC__)
+        // The forkit and its kits allocate from the main heap only, so a kit thread leaves no
+        // dirty pages in an arena of its own. Set before any thread, as kits inherit it.
+        mallopt(M_ARENA_MAX, 1);
+#endif
     }
     else
     {
