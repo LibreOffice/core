@@ -2063,6 +2063,14 @@ IMPL_LINK( Svx3DEffects, ClickHdl, weld::Button&, rBtn, void )
 
         ColorListBox* pLb = GetCLbByButton(pToggleBtn);
         pLb->show();
+        // with the geometry selected the list of the last light stays shown, so we hide all others
+        for (ColorListBox* pOtherLb : { m_xLbLight1.get(), m_xLbLight2.get(), m_xLbLight3.get(),
+                                        m_xLbLight4.get(), m_xLbLight5.get(), m_xLbLight6.get(),
+                                        m_xLbLight7.get(), m_xLbLight8.get() })
+        {
+            if (pOtherLb != pLb)
+                pOtherLb->hide();
+        }
 
         bool bIsChecked = pToggleBtn->get_prev_active();
 
@@ -2070,49 +2078,41 @@ IMPL_LINK( Svx3DEffects, ClickHdl, weld::Button&, rBtn, void )
         {
             m_xBtnLight1->set_active( false );
             m_xBtnLight1->set_prev_active(false);
-            m_xLbLight1->hide();
         }
         if (pToggleBtn != m_xBtnLight2.get() && m_xBtnLight2->get_active())
         {
             m_xBtnLight2->set_active( false );
             m_xBtnLight2->set_prev_active(false);
-            m_xLbLight2->hide();
         }
         if( pToggleBtn != m_xBtnLight3.get() && m_xBtnLight3->get_active() )
         {
             m_xBtnLight3->set_active( false );
             m_xBtnLight3->set_prev_active(false);
-            m_xLbLight3->hide();
         }
         if( pToggleBtn != m_xBtnLight4.get() && m_xBtnLight4->get_active() )
         {
             m_xBtnLight4->set_active( false );
             m_xBtnLight4->set_prev_active(false);
-            m_xLbLight4->hide();
         }
         if( pToggleBtn != m_xBtnLight5.get() && m_xBtnLight5->get_active() )
         {
             m_xBtnLight5->set_active( false );
             m_xBtnLight5->set_prev_active(false);
-            m_xLbLight5->hide();
         }
         if( pToggleBtn != m_xBtnLight6.get() && m_xBtnLight6->get_active() )
         {
             m_xBtnLight6->set_active( false );
             m_xBtnLight6->set_prev_active(false);
-            m_xLbLight6->hide();
         }
         if( pToggleBtn != m_xBtnLight7.get() && m_xBtnLight7->get_active() )
         {
             m_xBtnLight7->set_active( false );
             m_xBtnLight7->set_prev_active(false);
-            m_xLbLight7->hide();
         }
         if( pToggleBtn != m_xBtnLight8.get() && m_xBtnLight8->get_active() )
         {
             m_xBtnLight8->set_active( false );
             m_xBtnLight8->set_prev_active(false);
-            m_xLbLight8->hide();
         }
 
         //update light button
@@ -2381,41 +2381,49 @@ IMPL_LINK_NOARG(Svx3DEffects, ChangeSelectionCallbackHdl, SvxLightCtl3D*, void)
         if( m_xBtnLight1->get_active() )
         {
             m_xBtnLight1->set_active( false );
+            m_xBtnLight1->set_prev_active(false);
             m_xLbLight1->set_sensitive( false );
         }
         else if( m_xBtnLight2->get_active() )
         {
             m_xBtnLight2->set_active( false );
+            m_xBtnLight2->set_prev_active(false);
             m_xLbLight2->set_sensitive( false );
         }
         else if( m_xBtnLight3->get_active() )
         {
             m_xBtnLight3->set_active( false );
+            m_xBtnLight3->set_prev_active(false);
             m_xLbLight3->set_sensitive( false );
         }
         else if( m_xBtnLight4->get_active() )
         {
             m_xBtnLight4->set_active( false );
+            m_xBtnLight4->set_prev_active(false);
             m_xLbLight4->set_sensitive( false );
         }
         else if( m_xBtnLight5->get_active() )
         {
             m_xBtnLight5->set_active( false );
+            m_xBtnLight5->set_prev_active(false);
             m_xLbLight5->set_sensitive( false );
         }
         else if( m_xBtnLight6->get_active() )
         {
             m_xBtnLight6->set_active( false );
+            m_xBtnLight6->set_prev_active(false);
             m_xLbLight6->set_sensitive( false );
         }
         else if( m_xBtnLight7->get_active() )
         {
             m_xBtnLight7->set_active( false );
+            m_xBtnLight7->set_prev_active(false);
             m_xLbLight7->set_sensitive( false );
         }
         else if( m_xBtnLight8->get_active() )
         {
             m_xBtnLight8->set_active( false );
+            m_xBtnLight8->set_prev_active(false);
             m_xLbLight8->set_sensitive( false );
         }
         m_xBtnLightColor->set_sensitive( false );
