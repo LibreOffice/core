@@ -175,6 +175,7 @@ enum SwDocumentSettingsPropertyHandles
     HANDLE_FORCE_TOP_ALIGNMENT_IN_CELL_WITH_FLOATING_ANCHOR,
     HANDLE_ADJUST_TABLE_LINE_HEIGHTS_TO_GRID_HEIGHT,
     HANDLE_LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION,
+    HANDLE_HIDE_EMPTY_LINES_AT_PAGE_START,
 };
 
 }
@@ -296,6 +297,7 @@ static rtl::Reference<MasterPropertySetInfo> lcl_createSettingsInfo()
         { u"ForceTopAlignmentInCellWithFloatingAnchor"_ustr, HANDLE_FORCE_TOP_ALIGNMENT_IN_CELL_WITH_FLOATING_ANCHOR, cppu::UnoType<bool>::get(), 0 },
         { u"AdjustTableLineHeightsToGridHeight"_ustr, HANDLE_ADJUST_TABLE_LINE_HEIGHTS_TO_GRID_HEIGHT, cppu::UnoType<bool>::get(), 0 },
         { u"ListLabelAlignmentIgnoresDirection"_ustr, HANDLE_LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION, cppu::UnoType<bool>::get(), 0 },
+        { u"HideEmptyLinesAtPageStart"_ustr, HANDLE_HIDE_EMPTY_LINES_AT_PAGE_START, cppu::UnoType<bool>::get(), 0 },
 
 /*
  * As OS said, we don't have a view when we need to set this, so I have to
@@ -1287,6 +1289,13 @@ void SwXDocumentSettings::_setSingleValue( const comphelper::PropertyInfo & rInf
                     DocumentSettingId::LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION, bTmp);
             }
             break;
+        case HANDLE_HIDE_EMPTY_LINES_AT_PAGE_START:
+            if (bool bTmp; rValue >>= bTmp)
+            {
+                mpDoc->getIDocumentSettingAccess().set(
+                    DocumentSettingId::HIDE_EMPTY_LINES_AT_PAGE_START, bTmp);
+            }
+            break;
         default:
             throw UnknownPropertyException(OUString::number(rInfo.mnHandle));
     }
@@ -1942,6 +1951,12 @@ void SwXDocumentSettings::_getSingleValue( const comphelper::PropertyInfo & rInf
         case HANDLE_LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION:
         {
             rValue <<= mpDoc->getIDocumentSettingAccess().get(DocumentSettingId::LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION);
+        }
+        break;
+        case HANDLE_HIDE_EMPTY_LINES_AT_PAGE_START:
+        {
+            rValue <<= mpDoc->getIDocumentSettingAccess().get(
+                DocumentSettingId::HIDE_EMPTY_LINES_AT_PAGE_START);
         }
         break;
         default:

@@ -103,6 +103,7 @@ private:
 private:
     /* -------- Document Parsing --------- */
     void makeMeta();
+    void makeSettings(); // Related tdf#174536: use empty-line-hide flag
     void makeStyles();
     void makeDrawMiscStyle(HWPDrawingObject*);
     void makeAutoStyles();

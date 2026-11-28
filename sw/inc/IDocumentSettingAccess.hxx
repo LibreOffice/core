@@ -156,6 +156,8 @@ enum class DocumentSettingId
     ADJUST_TABLE_LINE_HEIGHTS_TO_GRID_HEIGHT,
     // tdf#72640 treat list label alignment as literal left/right, rather than start/end
     LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION,
+    // Related tdf#174536: treat empty-line-hide flag of HWP (Hangul Word Processor) 3.X
+    HIDE_EMPTY_LINES_AT_PAGE_START,
 };
 
 /** Provides access to settings of a document

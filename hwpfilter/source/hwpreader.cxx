@@ -161,11 +161,21 @@ bool HwpReader::importHStream(std::unique_ptr<HStream> stream)
                          u"http://openoffice.org/2000/form"_ustr);
     mxList->addAttribute(u"xmlns:script"_ustr, u"CDATA"_ustr,
                          u"http://openoffice.org/2000/script"_ustr);
+    if (hwpfile.GetHWPInfo().empty_line_hide)
+    {
+        mxList->addAttribute(u"xmlns:config"_ustr, u"CDATA"_ustr,
+                             u"urn:oasis:names:tc:opendocument:xmlns:config:1.0"_ustr);
+        mxList->addAttribute(u"xmlns:ooo"_ustr, u"CDATA"_ustr,
+                             u"http://openoffice.org/2004/office"_ustr);
+        mxList->addAttribute(u"xmlns:office1"_ustr, u"CDATA"_ustr,
+                             u"urn:oasis:names:tc:opendocument:xmlns:office:1.0"_ustr);
+    }
 
     startEl(u"office:document"_ustr);
     mxList->clear();
 
     makeMeta();
+    makeSettings();
     makeStyles();
     makeAutoStyles();
     makeMasterStyles();
@@ -670,6 +680,27 @@ void HwpReader::makeDrawMiscStyle(HWPDrawingObject* hdo)
         }
         hdo = hdo->next.get();
     }
+}
+
+// Related tdf#174536: indicate to sw that we need to hide up to 2 empty lines at the beginning of each page
+// only if the flag empty_line_hide is at true
+void HwpReader::makeSettings()
+{
+    if (!hwpfile.GetHWPInfo().empty_line_hide)
+        return;
+
+    startEl(u"office1:settings"_ustr);
+    mxList->addAttribute(u"config:name"_ustr, sXML_CDATA, u"ooo:configuration-settings"_ustr);
+    startEl(u"config:config-item-set"_ustr);
+    mxList->clear();
+    mxList->addAttribute(u"config:name"_ustr, sXML_CDATA, u"HideEmptyLinesAtPageStart"_ustr);
+    mxList->addAttribute(u"config:type"_ustr, sXML_CDATA, u"boolean"_ustr);
+    startEl(u"config:config-item"_ustr);
+    mxList->clear();
+    chars(u"true"_ustr);
+    endEl(u"config:config-item"_ustr);
+    endEl(u"config:config-item-set"_ustr);
+    endEl(u"office1:settings"_ustr);
 }
 
 void HwpReader::makeStyles()

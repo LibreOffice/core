@@ -424,7 +424,38 @@ bool SwTextFrame::FormatEmpty()
     OSL_ENSURE( ! IsVertical() || ! IsSwapped(),"SwTextFrame::FormatEmpty with swapped frame" );
 
     SwTwips nHeight = EmptyHeight();
-    bool bCollapse = nHeight == 1 && IsCollapse();
+    bool bHideEmptyLineAtPageStart = false;
+    // In HWP 3.X (Hangul Word Processor), there's a flag which indicates if we must hide
+    // until 2 empty lines (in body content, not in header/footer, table cell) at the beginning of the page
+    if (GetDoc().getIDocumentSettingAccess().get(DocumentSettingId::HIDE_EMPTY_LINES_AT_PAGE_START)
+        && GetText().isEmpty() && IsInDocBody() && !IsInTab())
+    {
+        const SwPageFrame* pPage = FindPageFrame();
+        // we must start from the beginning of the page (in the body part)
+        const SwContentFrame* pContent = pPage ? pPage->FindFirstBodyContent() : nullptr;
+        sal_uInt16 nEmptyParagraphs = 0;
+        // check previous content before current one
+        while (pContent && pContent != this && pContent->FindPageFrame() == pPage)
+        {
+            if (!pContent->IsTextFrame() || pContent->IsInTab())
+                break;
+
+            const auto& rTextFrame = static_cast<const SwTextFrame&>(*pContent);
+            if (!rTextFrame.GetText().isEmpty())
+                break;
+
+            ++nEmptyParagraphs;
+            // we must hide up to 2 empty lines not more
+            if (nEmptyParagraphs == 2)
+                break;
+            pContent = pContent->GetNextContentFrame();
+        }
+
+        bHideEmptyLineAtPageStart = pContent == this;
+        if (bHideEmptyLineAtPageStart)
+            nHeight = 0;
+    }
+    bool bCollapse = (nHeight == 1 && IsCollapse()) || bHideEmptyLineAtPageStart;
 
     // sw_redlinehide: just disable FormatEmpty optimisation for now
     // Split fly frames: non-last parts of the anchor want this optimization to clear the old
@@ -438,7 +469,7 @@ bool SwTextFrame::FormatEmpty()
         bHasNonLastSplitFlyDrawObj = false;
     }
 
-    if ((HasFollow() && !bHasNonLastSplitFlyDrawObj) || GetMergedPara() || (GetTextNodeFirst()->GetpSwpHints() && !bHasNonLastSplitFlyDrawObj) ||
+    if ((HasFollow() && !bHasNonLastSplitFlyDrawObj && !bHideEmptyLineAtPageStart) || GetMergedPara() || (GetTextNodeFirst()->GetpSwpHints() && !bHasNonLastSplitFlyDrawObj) ||
         nullptr != GetTextNodeForParaProps()->GetNumRule() ||
         GetTextNodeFirst()->HasHiddenCharAttribute(true) ||
          IsInFootnote() || ( HasPara() && GetPara()->IsPrepMustFit() ) )
@@ -487,7 +518,7 @@ bool SwTextFrame::FormatEmpty()
         }
     }
 
-    if (aSet.GetParaGrid().GetValue() &&
+    if (!bHideEmptyLineAtPageStart && aSet.GetParaGrid().GetValue() &&
             IsInDocBody() )
     {
         SwTextGridItem const*const pGrid(GetGridItem(FindPageFrame()));
@@ -520,6 +551,9 @@ bool SwTextFrame::FormatEmpty()
     if( !nChg )
         SetUndersized( false );
     AdjustFrame( nChg );
+    // the layout must be recalculated since we hid some lines
+    if (bHideEmptyLineAtPageStart)
+        getRootFrame()->SetSuperfluous();
 
     if (GetHasRotatedPortions())
     {
