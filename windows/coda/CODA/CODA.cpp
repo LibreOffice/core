@@ -89,6 +89,7 @@
 #include <wsd/DocumentBroker.hpp>
 #include <wsd/RequestDetails.hpp>
 
+#include "CrashReport.hpp"
 #include "Resource.h"
 #include "windows.hpp"
 
@@ -8232,6 +8233,9 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
         std::filesystem::create_directories(testDataDir, ec);
         localAppData = Util::wide_string_to_string(testDataDir);
     }
+
+    // Before COKit starts: it passes crashes on to the exception filter set before it.
+    CrashReport::install(Util::string_to_wide_string(localAppData) + L"\\CrashDumps");
 
     if (const wchar_t* testDocuments = _wgetenv(L"CODA_TEST_DOCUMENTS_DIR"))
         testDocumentsDir = testDocuments;
