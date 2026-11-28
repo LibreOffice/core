@@ -117,6 +117,9 @@ class SW_DLLPUBLIC SwContentControl final : public sw::BroadcastingModify
     /// Can be nullptr if not in a document for undo purposes.
     SwTextNode* m_pTextNode;
 
+    /// The multiline property (only for PlainText controls): just remembered.
+    bool m_bMultiLine = false;
+
     /// Current content is placeholder text.
     bool m_bShowingPlaceHolder = false;
 
@@ -192,9 +195,6 @@ class SW_DLLPUBLIC SwContentControl final : public sw::BroadcastingModify
     /// The control and content locks: mostly just remembered.
     OUString m_aLock;
 
-    /// The multiline property: just remembered.
-    OUString m_aMultiLine;
-
     /// Stores a list item index, in case the doc model is not yet updated.
     // i.e. temporarily store the selected item until the text is inserted by GotoContentControl.
     std::optional<size_t> m_oSelectedListItem;
@@ -232,6 +232,10 @@ public:
     explicit SwContentControl(SwFormatContentControl* pFormat);
 
     virtual ~SwContentControl() override;
+
+    void SetMultiLine(bool bSet) { m_bMultiLine = bSet; }
+
+    bool GetMultiLine() const { return m_bMultiLine && GetPlainText(); }
 
     void SetShowingPlaceHolder(bool bShowingPlaceHolder)
     {
@@ -403,10 +407,6 @@ public:
 
     // At the implementation level, define whether the user can directly modify the contents.
     bool GetReadWrite() const { return m_bReadWrite; }
-
-    void SetMultiLine(const OUString& rMultiline) { m_aMultiLine = rMultiline; }
-
-    const OUString& GetMultiLine() const { return m_aMultiLine; }
 
     SwContentControlType GetType() const;
 

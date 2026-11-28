@@ -1502,7 +1502,12 @@ void DomainMapper::lcl_attribute(Id nName, const Value & val)
             m_pImpl->GetSdtHelper().SetAppearance(sStringValue);
         break;
         case NS_ooxml::LN_CT_SdtText_multiLine:
-            m_pImpl->appendGrabBag(m_pImpl->m_aInteropGrabBag, u"ooxml:CT_SdtText_multiLine"_ustr, sStringValue);
+            if (m_pImpl->GetSdtStarts().empty())
+            {
+                m_pImpl->appendGrabBag(m_pImpl->m_aInteropGrabBag,
+                                       u"ooxml:CT_SdtText_multiLine"_ustr,
+                                       uno::Any(bool(nIntValue)));
+            }
             break;
         case NS_ooxml::LN_CT_PTab_leader:
         case NS_ooxml::LN_CT_PTab_relativeTo:

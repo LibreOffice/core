@@ -203,6 +203,7 @@ SwContentControl::SwContentControl(SwFormatContentControl* pFormat)
         return;
     }
 
+    SetMultiLine(pOther->m_bMultiLine);
     SetShowingPlaceHolder(pOther->m_bShowingPlaceHolder);
     SetTemporary(pOther->m_bTemporary);
     SetCheckbox(pOther->m_bCheckbox);
@@ -229,7 +230,6 @@ SwContentControl::SwContentControl(SwFormatContentControl* pFormat)
     SetId(pOther->m_nId);
     SetTabIndex(pOther->m_nTabIndex);
     SetLock(pOther->m_aLock);
-    SetMultiLine(pOther->m_aMultiLine);
 }
 
 SwContentControl::~SwContentControl() {}
@@ -574,6 +574,8 @@ void SwContentControl::dumpAsXml(xmlTextWriterPtr pWriter) const
 {
     (void)xmlTextWriterStartElement(pWriter, BAD_CAST("SwContentControl"));
     (void)xmlTextWriterWriteFormatAttribute(pWriter, BAD_CAST("ptr"), "%p", this);
+    (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("multi-line"),
+                                      BAD_CAST(OString::boolean(m_bMultiLine).getStr()));
     (void)xmlTextWriterWriteFormatAttribute(
         pWriter, BAD_CAST("showing-place-holder"), "%s",
         BAD_CAST(OString::boolean(m_bShowingPlaceHolder).getStr()));
@@ -624,8 +626,6 @@ void SwContentControl::dumpAsXml(xmlTextWriterPtr pWriter) const
                                       BAD_CAST(OString::number(m_nTabIndex).getStr()));
     (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("lock"),
                                       BAD_CAST(m_aLock.toUtf8().getStr()));
-    (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("multiline"),
-                                      BAD_CAST(m_aMultiLine.toUtf8().getStr()));
 
     if (!m_aListItems.empty())
     {

@@ -1017,8 +1017,8 @@ void SdtBlockHelper::GetSdtParamsFromGrabBag(const cpo::uno::Sequence<beans::Pro
                 for (const auto& rProp : aGrabBag)
                 {
                     if (rProp.Name == "ooxml:CT_SdtText_multiLine")
-                        DocxAttributeOutput::AddToAttrList(m_pTextAttrs,
-                            FSNS(XML_w, XML_multiLine), rProp.Value.get<OUString>());
+                        DocxAttributeOutput::AddToAttrList(m_pTextAttrs, FSNS(XML_w, XML_multiLine),
+                                                           rProp.Value.get<bool>() ? "1" : "0");
                 }
             }
             else
@@ -2953,13 +2953,12 @@ void DocxAttributeOutput::WriteContentControlStart()
         m_pSerializer->endElementNS(XML_w, XML_date);
     }
 
-    if (!m_pContentControl->GetMultiLine().isEmpty())
+    if (m_pContentControl->GetPlainText())
     {
-        m_pSerializer->singleElementNS(XML_w, XML_text, FSNS(XML_w, XML_multiLine), m_pContentControl->GetMultiLine());
-    }
-    else if (m_pContentControl->GetPlainText())
-    {
-        m_pSerializer->singleElementNS(XML_w, XML_text);
+        if (m_pContentControl->GetMultiLine())
+            m_pSerializer->singleElementNS(XML_w, XML_text, FSNS(XML_w, XML_multiLine), "1");
+        else
+            m_pSerializer->singleElementNS(XML_w, XML_text);
     }
 
     m_pSerializer->endElementNS(XML_w, XML_sdtPr);

@@ -130,7 +130,7 @@ service ContentControl
 
     /** Indicates if the control accepts soft breaks.
     */
-    [optional, property] string MultiLine;
+    [optional, property] boolean MultiLine;
 
     /** Indicates if the control should be removed when it is edited (leaving the raw text behind).
     */

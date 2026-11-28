@@ -948,8 +948,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf81507)
     // Ensure that we have <w:text w:multiLine="1"/>
     assertXPath(pXmlDoc, "/w:document/w:body/w:p[1]/w:sdt/w:sdtPr/w:text", "multiLine", u"1");
 
-    // Ensure that we have <w:text w:multiLine="0"/>
-    assertXPath(pXmlDoc, "/w:document/w:body/w:p[2]/w:sdt/w:sdtPr/w:text", "multiLine", u"0");
+    // Ensure that we have only <w:text/> [ MS Word does not write multiLine="0" ]
+    assertXPathNoAttribute(pXmlDoc, "/w:document/w:body/w:p[2]/w:sdt/w:sdtPr/w:text", "multiLine");
 
     // Ensure that we have <w:text/>
     assertXPath(pXmlDoc, "/w:document/w:body/w:p[3]/w:sdt/w:sdtPr/w:text");

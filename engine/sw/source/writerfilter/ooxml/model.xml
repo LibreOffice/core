@@ -14134,7 +14134,7 @@
       </define>
       <define name="CT_SdtText">
         <attribute name="multiLine">
-          <data type="string"/>
+          <ref name="ST_OnOff"/>
         </attribute>
       </define>
       <define name="CT_DataBinding">

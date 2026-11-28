@@ -10559,6 +10559,15 @@ void DomainMapper_Impl::appendGrabBag(std::vector<beans::PropertyValue>& rIntero
     rInteropGrabBag.push_back(aProperty);
 }
 
+void DomainMapper_Impl::appendGrabBag(std::vector<beans::PropertyValue>& rInteropGrabBag,
+                                      const OUString& rKey, const uno::Any& rValue)
+{
+    if (m_aInteropGrabBagName.isEmpty())
+        return;
+
+    rInteropGrabBag.push_back(comphelper::makePropertyValue(rKey, rValue));
+}
+
 void DomainMapper_Impl::appendGrabBag(std::vector<beans::PropertyValue>& rInteropGrabBag, const OUString& aKey, std::vector<beans::PropertyValue>& rValue)
 {
     if (m_aInteropGrabBagName.isEmpty())

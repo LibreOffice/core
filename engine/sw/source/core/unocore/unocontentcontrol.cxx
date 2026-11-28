@@ -152,6 +152,7 @@ public:
     cpo::uno::Reference<SwXText> m_xParentText;
     rtl::Reference<SwXContentControlText> m_xText;
     SwContentControl* m_pContentControl;
+    bool m_bMultiLine;
     bool m_bShowingPlaceHolder;
     bool m_bTemporary;
     bool m_bCheckbox;
@@ -178,7 +179,6 @@ public:
     sal_Int32 m_nId;
     sal_uInt32 m_nTabIndex;
     OUString m_aLock;
-    OUString m_aMultiLine;
 
     Impl(SwXContentControl& rThis, SwDoc& rDoc, SwContentControl* pContentControl,
          cpo::uno::Reference<SwXText> xParentText, std::unique_ptr<const TextRangeList_t> pPortions)
@@ -188,6 +188,7 @@ public:
         , m_xParentText(std::move(xParentText))
         , m_xText(new SwXContentControlText(rDoc, rThis))
         , m_pContentControl(pContentControl)
+        , m_bMultiLine(false)
         , m_bShowingPlaceHolder(false)
         , m_bTemporary(false)
         , m_bCheckbox(false)
@@ -452,6 +453,7 @@ void SwXContentControl::AttachImpl(const uno::Reference<text::XTextRange>& xText
 
     auto pContentControl = std::make_shared<SwContentControl>(nullptr);
 
+    pContentControl->SetMultiLine(m_pImpl->m_bMultiLine);
     pContentControl->SetShowingPlaceHolder(m_pImpl->m_bShowingPlaceHolder);
     pContentControl->SetTemporary(m_pImpl->m_bTemporary);
     pContentControl->SetCheckbox(m_pImpl->m_bCheckbox);
@@ -478,7 +480,6 @@ void SwXContentControl::AttachImpl(const uno::Reference<text::XTextRange>& xText
     pContentControl->SetId(m_pImpl->m_nId);
     pContentControl->SetTabIndex(m_pImpl->m_nTabIndex);
     pContentControl->SetLock(m_pImpl->m_aLock);
-    pContentControl->SetMultiLine(m_pImpl->m_aMultiLine);
 
     SwFormatContentControl aContentControl(pContentControl, nWhich);
     bool bSuccess
@@ -1030,16 +1031,16 @@ void SwXContentControl::setPropertyValue(const OUString& rPropertyName,
     }
     else if (rPropertyName == UNO_NAME_MULTILINE)
     {
-        OUString aValue;
-        if (rValue >>= aValue)
+        bool bValue;
+        if (rValue >>= bValue)
         {
             if (m_pImpl->m_bIsDescriptor)
             {
-                m_pImpl->m_aMultiLine = aValue;
+                m_pImpl->m_bMultiLine = bValue;
             }
             else
             {
-                m_pImpl->m_pContentControl->SetMultiLine(aValue);
+                m_pImpl->m_pContentControl->SetMultiLine(bValue);
             }
         }
     }
@@ -1353,7 +1354,7 @@ cpo::uno::Any SwXContentControl::getPropertyValue(const OUString& rPropertyName)
     {
         if (m_pImpl->m_bIsDescriptor)
         {
-            aRet <<= m_pImpl->m_aMultiLine;
+            aRet <<= m_pImpl->m_bMultiLine && m_pImpl->m_bPlainText;
         }
         else
         {

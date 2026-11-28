@@ -527,16 +527,9 @@ void SwVbaContentControl::setLockContents(bool bSet)
     m_pCC->SetReadWrite(bSet);
 }
 
-bool SwVbaContentControl::getMultiLine()
-{
-    SAL_INFO("sw.vba", "SwVbaContentControl::getMultiLine stub");
-    return false;
-}
+bool SwVbaContentControl::getMultiLine() { return m_pCC->GetMultiLine(); }
 
-void SwVbaContentControl::setMultiLine(bool /*bSet*/)
-{
-    SAL_INFO("sw.vba", "SwVbaContentControl::setMultiLine stub");
-}
+void SwVbaContentControl::setMultiLine(bool bSet) { m_pCC->SetMultiLine(bSet); }
 
 OUString SwVbaContentControl::getPlaceholderText()
 {

@@ -1047,6 +1047,7 @@ std::span<const SfxItemPropertyMapEntry> SwUnoPropertyMapProvider::GetContentCon
 {
     static SfxItemPropertyMapEntry const aContentControlMap_Impl[] =
     {
+        { UNO_NAME_MULTILINE, 0, cppu::UnoType<bool>::get(), PROPERTY_NONE, 0 },
         { UNO_NAME_SHOWING_PLACE_HOLDER, 0, cppu::UnoType<bool>::get(), PROPERTY_NONE, 0 },
         { UNO_NAME_TEMPORARY, 0, cppu::UnoType<bool>::get(), PROPERTY_NONE, 0 },
         { UNO_NAME_CHECKBOX, 0, cppu::UnoType<bool>::get(), PROPERTY_NONE, 0 },
@@ -1073,7 +1074,6 @@ std::span<const SfxItemPropertyMapEntry> SwUnoPropertyMapProvider::GetContentCon
         { UNO_NAME_ID, 0, cppu::UnoType<sal_Int32>::get(), PROPERTY_NONE, 0 },
         { UNO_NAME_TAB_INDEX, 0, cppu::UnoType<sal_uInt32>::get(), PROPERTY_NONE, 0 },
         { UNO_NAME_LOCK, 0, cppu::UnoType<OUString>::get(), PROPERTY_NONE, 0 },
-        { UNO_NAME_MULTILINE, 0, cppu::UnoType<OUString>::get(), PROPERTY_NONE, 0 },
         { UNO_NAME_DATE_STRING, 0, cppu::UnoType<OUString>::get(), PropertyAttribute::READONLY, 0 },
     };
 
