@@ -78,8 +78,14 @@ const Size & SvLBoxButtonData::GetSize()
 
 void SvLBoxButtonData::SetWidthAndHeight()
 {
-    m_aSize = aBmps.at(SvBmp::UNCHECKED).GetSizePixel();
+    m_aSize = GetImage(SvBmp::UNCHECKED).GetSizePixel();
     bDataOk = true;
+}
+
+Image& SvLBoxButtonData::GetImage(SvBmp eIndex)
+{
+    EnsureImages();
+    return aBmps.at(eIndex);
 }
 
 void SvLBoxButtonData::StoreButtonState(SvTreeListEntry* pActEntry, SvLBoxButton* pActBox)
@@ -118,7 +124,18 @@ SvLBoxButton* SvLBoxButtonData::GetActBox() const
 
 void SvLBoxButtonData::SetDefaultImages(const Control& rCtrl)
 {
-    const AllSettings& rSettings = rCtrl.GetSettings();
+    // Every tree view has the data of its buttons, and few show buttons, so the images are made
+    // when they are first needed.
+    m_pImageSettings = std::make_unique<AllSettings>(rCtrl.GetSettings());
+}
+
+void SvLBoxButtonData::EnsureImages()
+{
+    if (!m_pImageSettings)
+        return;
+
+    const std::unique_ptr<AllSettings> pSettings(std::move(m_pImageSettings));
+    const AllSettings& rSettings = *pSettings;
 
     if (m_bShowRadioButton)
     {

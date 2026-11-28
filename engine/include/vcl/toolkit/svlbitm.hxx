@@ -31,6 +31,7 @@
 #include <vcl/toolkit/treelistbox.hxx>
 #include <o3tl/typed_flags_set.hxx>
 
+class AllSettings;
 class SvTreeListEntry;
 class SvLBoxButton;
 
@@ -65,12 +66,15 @@ private:
     Size                    m_aSize;
     bool                    bDataOk;
     std::map<SvBmp, Image> aBmps;
+    /// The settings that the images are made for, until they are made.
+    std::unique_ptr<AllSettings> m_pImageSettings;
 
     SvTreeListEntry* m_pEntry;
     SvLBoxButton* m_pBox;
     bool m_bShowRadioButton;
 
     void                    SetWidthAndHeight();
+    void                    EnsureImages();
 public:
                             // include creating default images (CheckBox or RadioButton)
                             SvLBoxButtonData(const Control& rControlForSettings, bool _bRadioBtn);
@@ -90,7 +94,7 @@ public:
     SvTreeListEntry*        GetActEntry() const;
     SvLBoxButton*           GetActBox() const;
 
-    Image&                  GetImage(SvBmp eIndex) { return aBmps.at(eIndex); }
+    Image&                  GetImage(SvBmp eIndex);
 
     void                    SetDefaultImages(const Control& rControlForSettings);
                                 // set images according to the color scheme of the Control
