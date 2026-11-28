@@ -52,11 +52,15 @@ std::wstring dumpDir;
 // How many handled dumps are kept for the support to ask for.
 constexpr size_t KeepHandled = 5;
 
-void writeDump(EXCEPTION_POINTERS* exceptionPointers)
+// The dump is written by a thread started at install time, as Breakpad does: the crashing thread
+// may have run out of stack or hold the heap lock. It hands over what it knows and waits.
+HANDLE dumpRequested = nullptr;
+HANDLE dumpDone = nullptr;
+EXCEPTION_POINTERS* requestedPointers = nullptr;
+DWORD requestedThreadId = 0;
+
+void writeDumpNow(EXCEPTION_POINTERS* exceptionPointers, DWORD crashedThreadId)
 {
-    // one dump per process: a crash while writing the dump must not start another one
-    if (InterlockedExchange(&dumpWritten, 1) != 0)
-        return;
 
     SYSTEMTIME now;
     GetSystemTime(&now);
@@ -71,7 +75,7 @@ void writeDump(EXCEPTION_POINTERS* exceptionPointers)
         return;
 
     MINIDUMP_EXCEPTION_INFORMATION exceptionInfo;
-    exceptionInfo.ThreadId = GetCurrentThreadId();
+    exceptionInfo.ThreadId = crashedThreadId;
     exceptionInfo.ExceptionPointers = exceptionPointers;
     exceptionInfo.ClientPointers = FALSE;
 
@@ -82,6 +86,32 @@ void writeDump(EXCEPTION_POINTERS* exceptionPointers)
     MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), file, type,
                       exceptionPointers ? &exceptionInfo : nullptr, nullptr, nullptr);
     CloseHandle(file);
+}
+
+DWORD WINAPI dumpThread(LPVOID /*parameter*/)
+{
+    WaitForSingleObject(dumpRequested, INFINITE);
+    writeDumpNow(requestedPointers, requestedThreadId);
+    SetEvent(dumpDone);
+    return 0;
+}
+
+void writeDump(EXCEPTION_POINTERS* exceptionPointers)
+{
+    // one dump per process: a crash while writing the dump must not start another one
+    if (InterlockedExchange(&dumpWritten, 1) != 0)
+        return;
+
+    if (dumpRequested && dumpDone)
+    {
+        requestedPointers = exceptionPointers;
+        requestedThreadId = GetCurrentThreadId();
+        SetEvent(dumpRequested);
+        // A minidump of a large process takes a few seconds; do not hang for ever.
+        WaitForSingleObject(dumpDone, 60000);
+        return;
+    }
+    writeDumpNow(exceptionPointers, GetCurrentThreadId());
 }
 
 LONG WINAPI unhandledExceptionFilter(EXCEPTION_POINTERS* exceptionPointers)
@@ -210,6 +240,24 @@ void CrashReport::install(const std::wstring& directory)
     std::error_code ec;
     std::filesystem::create_directories(directory, ec);
     wcsncpy_s(dumpDirectory, directory.c_str(), _TRUNCATE);
+
+    dumpRequested = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    dumpDone = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    HANDLE thread = (dumpRequested && dumpDone)
+                        ? CreateThread(nullptr, 0, dumpThread, nullptr, 0, nullptr)
+                        : nullptr;
+    if (thread)
+        CloseHandle(thread);
+    else
+    {
+        // the crashing thread writes the dump itself then
+        LOG_WRN("Could not start the crash dump thread");
+        if (dumpRequested)
+            CloseHandle(dumpRequested);
+        if (dumpDone)
+            CloseHandle(dumpDone);
+        dumpRequested = dumpDone = nullptr;
+    }
 
     SetUnhandledExceptionFilter(unhandledExceptionFilter);
     std::signal(SIGABRT, abortHandler);
