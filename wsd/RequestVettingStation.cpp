@@ -146,6 +146,23 @@ void RequestVettingStation::sendUnauthorizedErrorAndShutdown()
 
 #if !MOBILEAPP
 
+void RequestVettingStation::sendCheckFileInfoErrorAndShutdown()
+{
+    // A host that gave no answer, or a transient error, is unavailable, and the user is told so. A
+    // host that refused the user, or whose certificate we refused, is reported as unauthorized,
+    // with the reason.
+    const CheckFileInfo::State state =
+        _checkFileInfo ? _checkFileInfo->state() : CheckFileInfo::State::None;
+    if ((state == CheckFileInfo::State::NoAnswer || state == CheckFileInfo::State::Transient) &&
+        _checkFileInfo->getSslVerifyMessage().empty())
+    {
+        sendErrorAndShutdown("error: cmd=internal kind=storageunavailable",
+                             WebSocketHandler::StatusCodes::UNEXPECTED_CONDITION);
+    }
+    else
+        sendUnauthorizedErrorAndShutdown();
+}
+
 void RequestVettingStation::launchInstallPresets()
 {
     SharedSettings sharedSettings(_checkFileInfo->wopiInfo());
@@ -327,7 +344,7 @@ void RequestVettingStation::handleRequest(const std::string& id,
                           << (_checkFileInfo ? CheckFileInfo::name(_checkFileInfo->state())
                                              : "no CheckFileInfo"));
 
-                sendUnauthorizedErrorAndShutdown();
+                sendCheckFileInfoErrorAndShutdown();
             }
             break;
 #endif //!MOBILEAPP
@@ -390,19 +407,7 @@ void RequestVettingStation::checkFileInfo(const Poco::URI& uri, int redirectLimi
             if (_ws)
             {
                 LOG_DBG("WOPI::CheckFileInfo failed, sending error and closing connection now");
-                // A host that gave no answer, or a transient error, is unavailable, and the user is
-                // told so. A host whose certificate we refused is reported as unauthorized, with
-                // the reason.
-                const CheckFileInfo::State state = checkFileInfo.state();
-                if ((state == CheckFileInfo::State::NoAnswer ||
-                     state == CheckFileInfo::State::Transient) &&
-                    checkFileInfo.getSslVerifyMessage().empty())
-                {
-                    sendErrorAndShutdown("error: cmd=internal kind=storageunavailable",
-                                         WebSocketHandler::StatusCodes::UNEXPECTED_CONDITION);
-                }
-                else
-                    sendUnauthorizedErrorAndShutdown();
+                sendCheckFileInfoErrorAndShutdown();
             }
             else
             {

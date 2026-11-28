@@ -114,6 +114,11 @@ private:
     void sendErrorAndShutdown(std::string_view msg, WebSocketHandler::StatusCodes statusCode);
 
 #if !MOBILEAPP
+    /// Send the error of a failed CheckFileInfo to the client and disconnect the socket: the
+    /// storage is unavailable when the host gave no answer or a transient error, and the user is
+    /// unauthorized otherwise.
+    void sendCheckFileInfoErrorAndShutdown();
+
     void launchInstallPresets();
 
     void checkFileInfo(const Poco::URI& uri, int redirectionLimit);
