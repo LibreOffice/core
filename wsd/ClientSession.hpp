@@ -105,6 +105,9 @@ public:
     /// from either the client or the Kit.
     bool isLive() const { return _state == SessionState::LIVE && !isCloseFrame(); }
 
+    /// Returns true when the view is live and the broker has not started to remove it.
+    bool isLiveAndNotRemoved() const { return isLive() && !isRemoved(); }
+
     /// Handle kit-to-client message.
     bool handleKitToClientMessage(const std::shared_ptr<Message>& payload);
 

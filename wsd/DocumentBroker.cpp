@@ -6373,7 +6373,7 @@ std::shared_ptr<ClientSession> DocumentBroker::createNewClientSession(
             if (ws) {
                 std::set<std::string> userNames;
                 for (auto const & pair: _sessions) {
-                    if (pair.second->isLive() && !pair.second->isRemoved()) {
+                    if (pair.second->isLiveAndNotRemoved()) {
                         userNames.insert(pair.second->getUserName());
                     }
                 }
@@ -7426,8 +7426,8 @@ std::string DocumentBroker::stageUpload(const std::string& credential,
     for (const auto& it : _sessions)
     {
         const std::shared_ptr<ClientSession>& candidate = it.second;
-        if (candidate->getAuthorization().matchesCredential(credential) && candidate->isLive() &&
-            !candidate->isRemoved() && !candidate->isParked() && !candidate->isReadOnly())
+        if (candidate->getAuthorization().matchesCredential(credential) &&
+            candidate->isLiveAndNotRemoved() && !candidate->isParked() && !candidate->isReadOnly())
         {
             session = candidate;
             break;
@@ -8401,7 +8401,7 @@ std::size_t DocumentBroker::countActiveSessions() const
     std::size_t count = 0;
     for (const auto& it : _sessions)
     {
-        if (it.second->isLive() && !it.second->isRemoved())
+        if (it.second->isLiveAndNotRemoved())
         {
             ++count;
         }
