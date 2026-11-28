@@ -19,6 +19,7 @@
 #include <Unit.hpp>
 #include <WopiTestServer.hpp>
 #include <common/Log.hpp>
+#include <common/Message.hpp>
 #include <helpers.hpp>
 #include <wsd/ClientSession.hpp>
 
@@ -489,6 +490,83 @@ protected:
     }
 };
 
+/// A test of two views that can edit, where the Kit's message that the second view loaded is held
+/// back until the test hands it on.
+class HeldSecondLoadTest : public TwoEditorsTest
+{
+    /// The broker of the document, which the held message is handed to.
+    std::weak_ptr<DocumentBroker> _docBroker;
+
+    /// While set, the Kit's message that a view other than the first loaded is held back.
+    std::atomic<bool> _holdSecondLoad{ false };
+    /// The held message. Set on the broker's thread, before _secondLoadHeld.
+    std::shared_ptr<Message> _secondLoaded;
+    std::atomic<bool> _secondLoadHeld{ false };
+
+protected:
+    /// The sessions of the first and the second view, in the order their views loaded. Touched on
+    /// the broker's thread only.
+    std::string _firstSessionId;
+    std::string _secondSessionId;
+
+    /// The second view loaded, after its message was handed on.
+    std::atomic<bool> _secondViewLoaded{ false };
+
+    explicit HeldSecondLoadTest(const std::string& name)
+        : TwoEditorsTest(name)
+    {
+    }
+
+    /// Holds back the next message that a view other than the first loaded.
+    void holdSecondLoad() { _holdSecondLoad = true; }
+
+    /// Whether the message that the second view loaded is held back.
+    bool isSecondLoadHeld() const { return _secondLoadHeld; }
+
+    /// Hands the held message to the broker, which handles it on its own thread.
+    void releaseSecondLoad()
+    {
+        const std::shared_ptr<DocumentBroker> docBroker = _docBroker.lock();
+        LOK_ASSERT_MESSAGE("Expected the document's broker", docBroker);
+        docBroker->addCallback([docBroker, message = _secondLoaded]()
+                               { docBroker->handleInput(message); });
+    }
+
+    void onDocBrokerAddSession(const std::string& /*docKey*/,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        _docBroker = session->getDocumentBroker();
+    }
+
+    void onDocBrokerViewLoaded(const std::string& /*docKey*/,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        TST_LOG("View [" << session->getId() << "] loaded");
+        if (_firstSessionId.empty())
+            _firstSessionId = session->getId();
+        else if (session->getId() != _firstSessionId)
+        {
+            _secondSessionId = session->getId();
+            _secondViewLoaded = true;
+        }
+    }
+
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (_holdSecondLoad && message->firstTokenMatches("loaded:") &&
+            message->forwardToken() != "client-" + _firstSessionId)
+        {
+            TST_LOG("Holding back the message that the second view loaded");
+            _holdSecondLoad = false;
+            _secondLoaded = message;
+            _secondLoadHeld = true;
+            return true;
+        }
+
+        return false;
+    }
+};
+
 /// A client that is disconnected for a full send queue leaves the way a closing view does: the
 /// edits it made after the last upload are saved and uploaded on its way out. Its queue fills up as
 /// an upload finishes, right before the broker disconnects the views that left during the upload.
@@ -887,12 +965,138 @@ public:
     }
 };
 
+/// A view that finishes loading while the last other view leaves with an exit save keeps the
+/// document. The first view edits and closes while the second view loads, and the second view
+/// loads while the exit upload of the first runs.
+class UnitLoadDuringExitUpload : public HeldSecondLoadTest
+{
+    STATE_ENUM(Phase, LoadFirst, WaitFirstLoaded, Modify, WaitModified, LoadSecond,
+               WaitSecondHeld, WaitUploaded, ModifySecond, WaitSecondModified, Done)
+    _phase;
+
+public:
+    UnitLoadDuringExitUpload()
+        : HeldSecondLoadTest("UnitLoadDuringExitUpload")
+        , _phase(Phase::LoadFirst)
+    {
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        if (getCountPutFile() == 1)
+        {
+            // The first view is gone, and its edits are being uploaded. The second view loads
+            // now, and the upload goes on once it has.
+            TST_LOG("The second view loads during the exit upload of the first");
+            LOK_ASSERT_STATE(_phase, Phase::WaitUploaded);
+            releaseSecondLoad();
+            LOK_ASSERT_MESSAGE("Expected the second view to load during the upload",
+                               waitForFlag(_secondViewLoaded));
+        }
+
+        return nullptr;
+    }
+
+    void onDocBrokerViewLoaded(const std::string& docKey,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        HeldSecondLoadTest::onDocBrokerViewLoaded(docKey, session);
+        if (_phase == Phase::WaitFirstLoaded)
+            TRANSITION_STATE(_phase, Phase::Modify);
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("onDocumentModified: [" << message << ']');
+        if (_phase == Phase::WaitModified)
+        {
+            TRANSITION_STATE(_phase, Phase::LoadSecond);
+        }
+        else if (_phase == Phase::WaitSecondModified)
+        {
+            TRANSITION_STATE(_phase, Phase::Done);
+            passTest("The view that loaded during the exit upload still edits the document");
+        }
+
+        return true;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("onDocumentUploaded: " << (success ? "success" : "failure"));
+        if (_phase == Phase::WaitUploaded)
+        {
+            LOK_ASSERT_MESSAGE("Expected the exit upload to succeed", success);
+            TRANSITION_STATE(_phase, Phase::ModifySecond);
+        }
+    }
+
+    void onDocBrokerDestroy(const std::string& /*docKey*/) override
+    {
+        TST_LOG("Destroyed in phase " << name(_phase));
+        LOK_ASSERT_STATE(_phase, Phase::Done);
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::LoadFirst:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitFirstLoaded);
+                loadFirstView();
+                break;
+            }
+            case Phase::Modify:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitModified);
+                WSD_CMD_BY_CONNECTION_INDEX(0, "key type=input char=97 key=0");
+                WSD_CMD_BY_CONNECTION_INDEX(0, "key type=up char=0 key=512");
+                break;
+            }
+            case Phase::LoadSecond:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitSecondHeld);
+                holdSecondLoad();
+                loadSecondView();
+                break;
+            }
+            case Phase::WaitSecondHeld:
+            {
+                if (isSecondLoadHeld())
+                {
+                    // The first view closes while the second still loads, so it is saved on its
+                    // way out.
+                    TRANSITION_STATE(_phase, Phase::WaitUploaded);
+                    deleteSocketAt(0);
+                }
+                break;
+            }
+            case Phase::ModifySecond:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitSecondModified);
+                WSD_CMD_BY_CONNECTION_INDEX(1, "key type=input char=98 key=0");
+                WSD_CMD_BY_CONNECTION_INDEX(1, "key type=up char=0 key=512");
+                break;
+            }
+            case Phase::WaitFirstLoaded:
+            case Phase::WaitModified:
+            case Phase::WaitUploaded:
+            case Phase::WaitSecondModified:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[8]{ new SecondJoinQuitNormal(), new SecondJoinQuitEarly(),
-                             new SecondJoinWhileFirstQuit(), new UnitRemoveSessionOnce(),
-                             new UnitSendQueueFullSaves(), new UnitLeaveDuringUpload(),
-                             new UnitRemoveView(), nullptr };
+    return new UnitBase*[9]{ new SecondJoinQuitNormal(),      new SecondJoinQuitEarly(),
+                             new SecondJoinWhileFirstQuit(),  new UnitRemoveSessionOnce(),
+                             new UnitSendQueueFullSaves(),    new UnitLeaveDuringUpload(),
+                             new UnitRemoveView(),            new UnitLoadDuringExitUpload(),
+                             nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

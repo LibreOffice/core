@@ -1387,6 +1387,10 @@ private:
     /// Returns the number of sessions still loading.
     std::size_t countLoadingSessions() const;
 
+    /// Clears the request to unload the document once its save and upload are done, and logs the
+    /// reason when there was such a request.
+    void keepLoaded(std::string_view reason);
+
     /// Notify and remove the loading sessions that we're unloading.
     void failLoadingSessions(bool remove);
 

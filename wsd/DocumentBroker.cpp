@@ -4916,8 +4916,22 @@ void DocumentBroker::onHybridPDFLoaded(const std::shared_ptr<ClientSession>& ses
     forwardToChild(session, "setviewreadonly value=false");
 }
 
+void DocumentBroker::keepLoaded(std::string_view reason)
+{
+    if (_docState.isUnloadRequested())
+    {
+        LOG_DBG("Unload was requested after uploading, but " << reason << ". Recovering");
+        _docState.resetUnloadRequested();
+    }
+}
+
 void DocumentBroker::onViewLoaded(const std::shared_ptr<ClientSession>& session)
 {
+    // A view that loads while the document waits to unload after its save and upload keeps the
+    // document loaded, unless the view has left already.
+    if (!session->isRemoved())
+        keepLoaded("a view has loaded");
+
     // Only lock the document on storage for editing sessions.
     lockIfEditing(session);
 
@@ -6360,13 +6374,7 @@ std::shared_ptr<ClientSession> DocumentBroker::createNewClientSession(
         auto session = std::make_shared<ClientSession>(ws, id, shared_from_this(), uriPublic, isReadOnly, requestDetails);
         session->construct();
 
-        if (_docState.isUnloadRequested())
-        {
-            // A new client has connected; recover.
-            LOG_DBG(
-                "Unload was requested after uploading, but new clients have joined. Recovering");
-            _docState.resetUnloadRequested();
-        }
+        keepLoaded("a new client has connected");
 
         return session;
     }
