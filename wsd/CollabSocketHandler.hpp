@@ -140,6 +140,9 @@ public:
     /// Called when the connection is closed
     void onDisconnect() override;
 
+    /// Append the WebSocket state and the handler state to os, each line starting with indent.
+    void dumpState(std::ostream& os, const std::string& indent) const override;
+
     /// The fields that hold a stored secret in the file at url, when stream is the fetch stream
     /// of a settings file. Empty for every other stream, and for a file that holds no secret.
     static std::span<const std::string_view> settingsSecretFields(const std::string& stream,

@@ -4542,6 +4542,9 @@ void COOLWSDServer::dumpState(std::ostream& os) const
     }
 
 #if !MOBILEAPP
+    os << '\n';
+    dumpCollabState(os);
+
     os << "\nConverter count: " << ConvertToBroker::getInstanceCount() << '\n';
 #endif
 

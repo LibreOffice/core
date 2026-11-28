@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <ostream>
 #include <sstream>
 
 #include <Poco/URI.h>
@@ -632,6 +633,47 @@ void CollabBroker::startExternalEditing(std::string const & sessionId) {
     }
 }
 
+void CollabBroker::dumpState(std::ostream& os) const
+{
+    const auto now = std::chrono::steady_clock::now();
+    std::lock_guard<std::mutex> lock(_mutex);
+
+    os << "\nCollabBroker [" << _docKey << "]:";
+    os << "\n  wopiSrc: " << Anonymizer::anonymizeUrl(_wopiSrc);
+    os << "\n  editingStarted: " << _editingStarted;
+    os << "\n  editingUserIds [" << _editingUserIds.size() << "]:";
+    for (const std::string& userId : _editingUserIds)
+        os << ' ' << Anonymizer::anonymize(userId);
+    os << "\n  disconnectedEditors [" << _disconnectedEditors.size() << "]:";
+    for (const auto& [userId, editor] : _disconnectedEditors)
+        os << "\n    " << Anonymizer::anonymize(userId) << ": username "
+           << Anonymizer::anonymize(editor.username) << ", since "
+           << Util::getTimeForLog(now, editor.since);
+    os << "\n  idleSince: " << Util::getTimeForLog(now, _idleSince);
+    os << "\n  gracefulClose: " << _gracefulClose;
+    os << "\n  wopiInfo: " << (_wopiInfo ? "set" : "none");
+    os << "\n  accessToken:";
+    _accessToken.dumpState(os, "\n    ");
+    os << "\n  avatars [" << _avatars.size() << "]:";
+    for (const auto& [userId, avatar] : _avatars)
+        os << "\n    " << Anonymizer::anonymize(userId) << ": "
+           << Anonymizer::anonymizeUrl(avatar.url);
+    os << "\n  externalSessions [" << _externalSessions.size() << "]:";
+    for (const auto& [sessionId, session] : _externalSessions)
+        os << "\n    " << sessionId << ": userId " << Anonymizer::anonymize(session.userId)
+           << ", username " << Anonymizer::anonymize(session.username) << ", editing "
+           << session.editing << ", connection " << session.connection;
+    os << "\n  handlers [" << _handlers.size() << "]:";
+    for (const auto& weakHandler : _handlers)
+    {
+        os << "\n    handler: ";
+        if (const auto handler = weakHandler.lock())
+            os << handler->getHandlerId();
+        else
+            os << "expired";
+    }
+}
+
 std::shared_ptr<CollabBroker> findOrCreateCollabBroker(const std::string& docKey,
                                                         const std::string& wopiSrc)
 {
@@ -792,6 +834,20 @@ bool consumeCollabFetchRequest(const std::string& token, CollabFetchRequest& req
     return true;
 }
 
+void CollabFetchRequest::dumpState(std::ostream& os, const std::string& indent) const
+{
+    os << indent << "streamUrl: " << Anonymizer::anonymizeUrl(streamUrl);
+    os << indent << "wopiContents: " << wopiContents;
+    os << indent << "accessToken set: " << !accessToken.empty();
+    os << indent << "wopiSrc: " << Anonymizer::anonymizeUrl(wopiSrc);
+    os << indent << "docKey: " << docKey;
+    os << indent << "brokerTag: " << Util::abbreviateToken(brokerTag);
+    os << indent << "requestId: " << requestId;
+    os << indent << "stream: " << stream;
+    os << indent << "handlerId: " << handlerId;
+    os << indent << "expiry: " << Util::getTimeForLog(std::chrono::steady_clock::now(), expiry);
+}
+
 void cleanupCollabFetchRequests()
 {
     std::lock_guard<std::mutex> lock(CollabFetchRequestsMutex);
@@ -869,6 +925,20 @@ bool consumeCollabUploadRequest(const std::string& token, CollabUploadRequest& r
     return true;
 }
 
+void CollabUploadRequest::dumpState(std::ostream& os, const std::string& indent) const
+{
+    os << indent << "targetUrl: " << Anonymizer::anonymizeUrl(targetUrl);
+    os << indent << "accessToken set: " << !accessToken.empty();
+    os << indent << "wopiSrc: " << Anonymizer::anonymizeUrl(wopiSrc);
+    os << indent << "docKey: " << docKey;
+    os << indent << "brokerTag: " << Util::abbreviateToken(brokerTag);
+    os << indent << "requestId: " << requestId;
+    os << indent << "lastModifiedTime: " << lastModifiedTime;
+    os << indent << "handlerId: " << handlerId;
+    os << indent << "supportsLocks: " << supportsLocks;
+    os << indent << "expiry: " << Util::getTimeForLog(std::chrono::steady_clock::now(), expiry);
+}
+
 void cleanupCollabUploadRequests()
 {
     std::lock_guard<std::mutex> lock(CollabUploadRequestsMutex);
@@ -886,6 +956,43 @@ void cleanupCollabUploadRequests()
             ++it;
         }
     }
+}
+
+void dumpCollabState(std::ostream& os)
+{
+    {
+        std::lock_guard<std::mutex> lock(CollabBrokersMutex);
+        os << "Collab brokers [ " << CollabBrokers.size() << " ]:";
+        for (const auto& [docKey, broker] : CollabBrokers)
+        {
+            if (broker)
+                broker->dumpState(os);
+            else
+                os << "\nCollabBroker [" << docKey << "]: null";
+        }
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(CollabFetchRequestsMutex);
+        os << "\nCollab fetch requests [ " << CollabFetchRequests.size() << " ]:";
+        for (const auto& [token, request] : CollabFetchRequests)
+        {
+            os << "\n  token " << Util::abbreviateToken(token) << ':';
+            request.dumpState(os, "\n    ");
+        }
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(CollabUploadRequestsMutex);
+        os << "\nCollab upload requests [ " << CollabUploadRequests.size() << " ]:";
+        for (const auto& [token, request] : CollabUploadRequests)
+        {
+            os << "\n  token " << Util::abbreviateToken(token) << ':';
+            request.dumpState(os, "\n    ");
+        }
+    }
+
+    os << '\n';
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

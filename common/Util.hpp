@@ -1014,6 +1014,15 @@ int main(int argc, char**argv)
         return getSteadyClockAsString(time);
     }
 
+    /// Returns the first four characters of a secret token followed by "...", enough to tell
+    /// tokens apart in a log or a state dump without revealing them. An empty token gives "".
+    inline std::string abbreviateToken(const std::string& token)
+    {
+        if (token.empty())
+            return std::string();
+        return token.substr(0, 4) + "...";
+    }
+
     /// Stringify the given time and print the difference from 'now' in
     /// a human-friendly format. E.g. Thu Oct 09 02:15:25.682 2025 (4h 43m 32s 211ms ago)
     template <typename U, typename T> std::string getTimeForLog(const U& now, const T& time)

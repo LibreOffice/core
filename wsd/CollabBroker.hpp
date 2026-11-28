@@ -16,6 +16,7 @@
 #include <Poco/JSON/Object.h>
 
 #include <chrono>
+#include <iosfwd>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -53,6 +54,9 @@ struct CollabFetchRequest
     std::string stream;          ///< Stream name (contents)
     std::string handlerId;       // The ID of the /cool/collab connection that asked for the fetch
     std::chrono::steady_clock::time_point expiry;  ///< When this token expires
+
+    /// Append the request to os, each line starting with indent.
+    void dumpState(std::ostream& os, const std::string& indent) const;
 };
 
 /// Details for a pending upload request (for HTTP upload via PutFile)
@@ -68,6 +72,9 @@ struct CollabUploadRequest
     std::string handlerId;       // The ID of the /cool/collab connection that asked for the upload
     bool supportsLocks = false;  ///< Whether CheckFileInfo said the host takes LOCK and UNLOCK
     std::chrono::steady_clock::time_point expiry;  ///< When this token expires
+
+    /// Append the request to os, each line starting with indent.
+    void dumpState(std::ostream& os, const std::string& indent) const;
 };
 
 // The names of the users who edit a local copy of a document, and when they change at the end of a
@@ -264,6 +271,9 @@ public:
     /// user_left.  Pushed in from DocumentBroker::removeSession.
     void removeExternalSession(const std::string& sessionId);
 
+    /// Append the broker state, with the state of each connected handler, to os.
+    void dumpState(std::ostream& os) const;
+
 private:
     /// Generate a unique ID for a handler
     static std::string generateHandlerId();
@@ -346,5 +356,9 @@ bool consumeCollabUploadRequest(const std::string& token, CollabUploadRequest& r
 
 /// Clean up expired upload requests
 void cleanupCollabUploadRequests();
+
+/// Append the state of the whole /cool/collab end-point to os: every broker with its handlers,
+/// and the pending fetch and upload requests.
+void dumpCollabState(std::ostream& os);
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

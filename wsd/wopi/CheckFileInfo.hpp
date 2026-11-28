@@ -88,6 +88,9 @@ public:
         return std::string();
     }
 
+    /// Append the request state to os, each line starting with indent.
+    void dumpState(std::ostream& os, const std::string& indent = "\n  ") const;
+
 private:
     void logPrefix(std::ostream& os) const
     {

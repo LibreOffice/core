@@ -13,6 +13,7 @@
 
 #include "CheckFileInfo.hpp"
 
+#include <common/Anonymizer.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/Log.hpp>
 #include <common/TraceEvent.hpp>
@@ -23,6 +24,21 @@
 #include <wsd/DocumentBroker.hpp>
 #include <wsd/Exceptions.hpp>
 #include <wsd/RequestDetails.hpp>
+
+void CheckFileInfo::dumpState(std::ostream& os, const std::string& indent) const
+{
+    os << indent << "url: " << Anonymizer::anonymizeUrl(_url.toString());
+    os << indent << "urlFromRedirect: " << _urlFromRedirect;
+    os << indent << "auth: " << (_auth ? "own" : "from url");
+    os << indent << "httpSession: ";
+    if (_httpSession)
+        os << '#' << _httpSession->getFD();
+    else
+        os << "none";
+    os << indent << "docKey: " << _docKey;
+    os << indent << "state: " << name(_state.load());
+    os << indent << "wopiInfo: " << (_wopiInfo ? "set" : "none");
+}
 
 bool CheckFileInfo::checkFileInfo(int redirectLimit)
 {

@@ -106,6 +106,66 @@ CollabSocketHandler::CollabSocketHandler(const std::string& wopiSrc, const std::
 {
 }
 
+void CollabSocketHandler::dumpState(std::ostream& os, const std::string& indent) const
+{
+    WebSocketHandler::dumpState(os, indent);
+
+    // The WebSocket state above ends its line, so the heading starts on the line that follows it
+    // without the newline of indent.
+    std::string_view heading = indent;
+    if (heading.starts_with('\n'))
+        heading.remove_prefix(1);
+    os << heading << "CollabSocketHandler [" << _handlerId << "]:";
+    os << indent << "\twopiSrc: " << Anonymizer::anonymizeUrl(_wopiSrc);
+    os << indent << "\twopiUri: " << Anonymizer::anonymizeUrl(_wopiUri.toString());
+    os << indent << "\taccessToken set: " << !_accessToken.empty();
+    os << indent << "\tisAuthenticated: " << _isAuthenticated;
+    os << indent << "\tisValidating: " << _isValidating;
+    os << indent << "\tcheckFileInfoRetried: " << _checkFileInfoRetried;
+    os << indent << "\tcheckFileInfo:";
+    if (_checkFileInfo)
+        _checkFileInfo->dumpState(os, indent + "\t\t");
+    else
+        os << " none";
+    os << indent << "\trenewalCheckFileInfo:";
+    if (_renewalCheckFileInfo)
+        _renewalCheckFileInfo->dumpState(os, indent + "\t\t");
+    else
+        os << " none";
+    os << indent << "\tpendingAccessToken set: " << _pendingAccessToken.has_value();
+    os << indent << "\tsocket: " << (_socketWeak.expired() ? "none" : "live");
+    os << indent << "\tprotocolAccepted: " << _protocolAccepted;
+    os << indent << "\tdocKey: " << _docKey;
+    os << indent << "\tuserId: " << Anonymizer::anonymize(_userId);
+    os << indent << "\tusername: " << Anonymizer::anonymize(_username);
+    os << indent << "\tavatar: " << Anonymizer::anonymizeUrl(_avatar);
+    os << indent << "\tuserCanWrite: " << _userCanWrite;
+    os << indent << "\tsupportsLocks: " << _supportsLocks;
+    os << indent << "\tallowsCleanExport: " << _allowsCleanExport;
+    os << indent << "\tuserCanOnlyCommentOrManageRedlines: "
+       << _userCanOnlyCommentOrManageRedlines;
+    // _userIsRestricted has a value only once _wopiInfo is set:
+    if (_wopiInfo) {
+        os << indent << "\tuserIsRestricted: " << _userIsRestricted;
+    }
+    os << indent << "\twopiInfo: " << (_wopiInfo ? "set" : "none");
+    os << indent << "\tbroker: " << (_broker.expired() ? "none" : "live");
+    os << indent << "\tbyeReceived: " << _byeReceived;
+    os << indent << "\tfetchSessions: " << _fetchSessions.size();
+    os << indent << "\tsettingsLists [" << _settingsLists.size() << "]:";
+    for (const auto& [list, settings] : _settingsLists)
+        os << ' ' << list;
+    os << indent << "\tpendingSettingsFiles [" << _pendingSettingsFiles.size() << "]:";
+    for (const auto& [list, pending] : _pendingSettingsFiles)
+    {
+        os << indent << "\t\t" << list << " [" << pending.size() << "]:";
+        for (const PendingSettingsFile& file : pending)
+            os << indent << "\t\t\trequestId " << file.requestId << ", group " << file.group
+               << ", uri " << Anonymizer::anonymizeUrl(file.uri);
+    }
+    os << '\n';
+}
+
 void CollabSocketHandler::handleMessage(const std::vector<char>& payload)
 {
     if (_isValidating)
