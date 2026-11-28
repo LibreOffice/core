@@ -14,16 +14,15 @@
 #include <common/Util.hpp>
 
 #include <chrono>
-#include <mutex>
 #include <string>
 #include <string_view>
 
 /// A rotating access token with current and previous values.
 /// Supports automatic time-based rotation and graceful validation of both tokens.
+/// An instance belongs to one thread, the thread of the poll that owns its holder, and has no
+/// locking of its own.
 class RotatingToken
 {
-    mutable std::mutex _mutex;
-
     /// Token values: [0] is current, [1] is previous
     std::string _tokens[2];
 
@@ -52,23 +51,20 @@ public:
     }
 
     /// Get the current token value.
-    std::string getCurrent() const
+    const std::string& getCurrent() const
     {
-        std::lock_guard<std::mutex> lock(_mutex);
         return _tokens[0];
     }
 
     /// Get the previous token value.
-    std::string getPrevious() const
+    const std::string& getPrevious() const
     {
-        std::lock_guard<std::mutex> lock(_mutex);
         return _tokens[1];
     }
 
     /// Rotate the token: current becomes previous, new current is generated.
     void rotate()
     {
-        std::lock_guard<std::mutex> lock(_mutex);
         _tokens[1] = _tokens[0];
         _tokens[0] = Util::rng::getHexString(_tokenLengthBytes);
         _lastRotation = std::chrono::steady_clock::now();
@@ -83,7 +79,6 @@ public:
         if (_rotationInterval.count() <= 0)
             return false;
 
-        std::lock_guard<std::mutex> lock(_mutex);
         return (now - _lastRotation) >= _rotationInterval;
     }
 
@@ -93,21 +88,16 @@ public:
     bool rotateIfNeeded(
         std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now())
     {
-        if (_rotationInterval.count() <= 0)
+        if (!needsRotation(now))
             return false;
 
-        std::lock_guard<std::mutex> lock(_mutex);
-        if ((now - _lastRotation) >= _rotationInterval)
-        {
-            // A value stays valid for at most two intervals from the start of the interval in which
-            // it became current:
-            auto const intervals = (now - _lastRotation) / _rotationInterval;
-            _tokens[1] = intervals == 1 ? _tokens[0] : Util::rng::getHexString(_tokenLengthBytes);
-            _tokens[0] = Util::rng::getHexString(_tokenLengthBytes);
-            _lastRotation += intervals * _rotationInterval;
-            return true;
-        }
-        return false;
+        // A value stays valid for at most two intervals from the start of the interval in which it
+        // became current:
+        auto const intervals = (now - _lastRotation) / _rotationInterval;
+        _tokens[1] = intervals == 1 ? _tokens[0] : Util::rng::getHexString(_tokenLengthBytes);
+        _tokens[0] = Util::rng::getHexString(_tokenLengthBytes);
+        _lastRotation += intervals * _rotationInterval;
+        return true;
     }
 
     /// Check if a tag matches either the current or previous token.
@@ -118,14 +108,12 @@ public:
         if (tag.empty())
             return false;
 
-        std::lock_guard<std::mutex> lock(_mutex);
         return _tokens[0] == tag || _tokens[1] == tag;
     }
 
     /// Get the time since the last rotation.
     std::chrono::milliseconds timeSinceRotation() const
     {
-        std::lock_guard<std::mutex> lock(_mutex);
         return std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now() - _lastRotation);
     }
