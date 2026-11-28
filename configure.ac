@@ -77,6 +77,11 @@ AC_SUBST([COOLWSD_VERSION])
 
 AC_DEFINE_UNQUOTED([COOLWSD_VERSION],[["$COOLWSD_VERSION"]],[Collabora Online WebSocket server version])
 
+# The same as numbers, e.g. 26,4,7,0, for the version resource of the Windows app. Leading zeros go:
+# 08 is not a number in C.
+COOLWSD_FILEVERSION=`echo "$COOLWSD_VERSION_MAJOR.$COOLWSD_VERSION_MINOR.$COOLWSD_VERSION_MICRO.$COOLWSD_VERSION_NANO" | awk -F. '{printf "%d,%d,%d,%d", $1, $2, $3, $4}'`
+AC_DEFINE_UNQUOTED([COOLWSD_FILEVERSION],[$COOLWSD_FILEVERSION],[Collabora Online version as numbers, for the Windows version resource])
+
 # try to add a git hash for a version if we're developing
 COOLWSD_VERSION_HASH="$COOLWSD_VERSION"
 git_hash=`cd ${srcdir} && ( cat dist_git_hash 2> /dev/null || git log -1 --format=%h --abbrev=10 2> /dev/null )`
@@ -1283,6 +1288,7 @@ if test -n "$with_app_name"; then
    APP_NAME="$with_app_name"
 fi
 AC_DEFINE_UNQUOTED([APP_NAME],["$APP_NAME"],[The user-visible name of the app you build.])
+AC_DEFINE_UNQUOTED([COOLWSD_PRODUCT_NAME],["$APP_NAME"],[The user-visible name of the app, for the Windows version resource])
 AC_SUBST(APP_NAME)
 
 VENDOR=

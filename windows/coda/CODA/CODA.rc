@@ -1,6 +1,9 @@
 //Microsoft Visual C++ generated resource script.
 //
 #include "Resource.h"
+// Only defines in here. Not config.h: the app's has typedefs and winsock2.h,
+// which rc.exe cannot read.
+#include <config_version.h>
 
 #if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
 LANGUAGE 9, 1
@@ -9,5 +12,34 @@ LANGUAGE 9, 1
 // remains consistent on all systems.
 
 IDI_CODA ICON "CODA.ico"
+
+// The version Windows Error Reporting, Partner Center and minidumps show for the executable.
+// 1 is VS_VERSION_INFO; winres.h, which defines it, includes C runtime headers.
+1 VERSIONINFO
+ FILEVERSION COOLWSD_FILEVERSION
+ PRODUCTVERSION COOLWSD_FILEVERSION
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Collabora Productivity Ltd."
+            VALUE "FileDescription", COOLWSD_PRODUCT_NAME
+            VALUE "FileVersion", COOLWSD_VERSION
+            VALUE "ProductName", COOLWSD_PRODUCT_NAME
+            VALUE "ProductVersion", COOLWSD_VERSION " (" COOLWSD_VERSION_HASH ")"
+            VALUE "LegalCopyright", "Copyright the Collabora Office contributors"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
 
 #endif
