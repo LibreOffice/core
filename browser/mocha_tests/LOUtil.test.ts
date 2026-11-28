@@ -769,6 +769,144 @@ describe('LOUtil', function () {
 				nodeassert.strictEqual(image.style.display, 'none');
 			});
 		});
+
+		describe('with an icon of the theme of the engine', function () {
+			let originalWarn: any;
+			let originalSocket: any;
+			let originalMap: any;
+			let warnings: string[];
+			let sent: string[];
+			let listeners: Array<(event: any) => void>;
+
+			// The engine answers a request for an icon of its theme.
+			function answer(values: any): void {
+				listeners.forEach((listener) =>
+					listener({ commandName: '.uno:ThemeIcon', commandValues: values }),
+				);
+			}
+
+			beforeEach(function () {
+				warnings = [];
+				sent = [];
+				listeners = [];
+				originalWarn = app.console.warn;
+				originalSocket = app.socket;
+				originalMap = app.map;
+				app.console.warn = (message: string) => warnings.push(message);
+				app.socket = {
+					sendMessage: (message: string) => sent.push(message),
+				} as any;
+				app.map = {
+					on: (name: string, listener: (event: any) => void) => {
+						if (name === 'commandvalues') listeners.push(listener);
+					},
+				} as any;
+			});
+
+			afterEach(function () {
+				app.console.warn = originalWarn;
+				app.socket = originalSocket;
+				app.map = originalMap;
+			});
+
+			it('an icon missing in both themes is asked for once, and shown', function () {
+				const first = dom.window.document.createElement('img');
+				const second = dom.window.document.createElement('img');
+				LOUtil.setEngineBitmapFallback(
+					first,
+					undefined,
+					'sd/cmd/transition-x1.png',
+				);
+				LOUtil.setEngineBitmapFallback(
+					second,
+					undefined,
+					'sd/cmd/transition-x1.png',
+				);
+				first.src = 'http://host/images/lc_x1.svg';
+				second.src = 'http://host/images/lc_x1.svg';
+
+				first.dispatchEvent(new dom.window.Event('error'));
+				second.dispatchEvent(new dom.window.Event('error'));
+				answer({ path: 'sd/cmd/transition-x1.png', svg: '<svg width="8"/>' });
+
+				nodeassert.deepStrictEqual(sent, [
+					'commandvalues command=.uno:ThemeIcon?path=sd%2Fcmd%2Ftransition-x1.png',
+				]);
+				const url =
+					'data:image/svg+xml;charset=utf-8,' +
+					encodeURIComponent('<svg width="8"/>');
+				nodeassert.strictEqual(first.src, url);
+				nodeassert.strictEqual(second.src, url);
+				nodeassert.deepStrictEqual(warnings, [
+					'engine icon used for sd/cmd/transition-x1.png',
+					'engine icon used for sd/cmd/transition-x1.png',
+				]);
+			});
+
+			it('an icon that came is shown at once', function () {
+				const first = dom.window.document.createElement('img');
+				LOUtil.setEngineBitmapFallback(
+					first,
+					undefined,
+					'sd/cmd/transition-x4.png',
+				);
+				first.src = 'http://host/images/lc_x4.svg';
+				first.dispatchEvent(new dom.window.Event('error'));
+				answer({ path: 'sd/cmd/transition-x4.png', svg: '<svg/>' });
+
+				const second = dom.window.document.createElement('img');
+				LOUtil.setEngineBitmapFallback(
+					second,
+					undefined,
+					'sd/cmd/transition-x4.png',
+				);
+				second.src = 'http://host/images/lc_x4.svg';
+				second.dispatchEvent(new dom.window.Event('error'));
+
+				nodeassert.strictEqual(sent.length, 1);
+				nodeassert.strictEqual(second.src, first.src);
+				nodeassert.ok(second.src.startsWith('data:image/svg+xml'));
+			});
+
+			it('an icon the engine does not have either hides the image', function () {
+				const image = dom.window.document.createElement('img');
+				LOUtil.setEngineBitmapFallback(
+					image,
+					undefined,
+					'sd/cmd/transition-x2.png',
+				);
+				image.src = 'http://host/images/lc_x2.svg';
+
+				image.dispatchEvent(new dom.window.Event('error'));
+				answer({ path: 'sd/cmd/transition-x2.png' });
+
+				nodeassert.strictEqual(image.style.display, 'none');
+			});
+
+			it('an image that asked for another icon since keeps that', function () {
+				const image = dom.window.document.createElement('img');
+				LOUtil.showThemeIcon(image, 'sd/cmd/transition-x5.png');
+				LOUtil.showThemeIcon(image, 'sd/cmd/transition-x6.png');
+
+				answer({ path: 'sd/cmd/transition-x5.png', svg: '<svg id="x5"/>' });
+				nodeassert.strictEqual(image.src, '');
+
+				answer({ path: 'sd/cmd/transition-x6.png', svg: '<svg id="x6"/>' });
+				nodeassert.ok(image.src.includes('x6'));
+			});
+
+			it('an icon name of ours is not asked for', function () {
+				const image = dom.window.document.createElement('img');
+				LOUtil.checkIfImageExists(image);
+				LOUtil.setEngineBitmapFallback(image, undefined, 'lc_x3.svg');
+				image.src = 'http://host/images/lc_x3.svg';
+
+				image.dispatchEvent(new dom.window.Event('error'));
+
+				nodeassert.deepStrictEqual(sent, []);
+				nodeassert.strictEqual(image.style.display, 'none');
+			});
+		});
 	});
 
 	describe('getPngDataUriSize()', function () {

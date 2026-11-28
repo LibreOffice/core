@@ -279,6 +279,7 @@ public:
     void testSaveDispatchForwarding();
     void testWriterComments();
     void testTranslationProviders();
+    void testThemeIcon();
     void testAutoCorrectListFromHost();
     void testSharedPresetThemes();
     void testUserSettingsPersistedCallback();
@@ -434,6 +435,7 @@ public:
     CPPUNIT_TEST(testSaveDispatchForwarding);
     CPPUNIT_TEST(testWriterComments);
     CPPUNIT_TEST(testTranslationProviders);
+    CPPUNIT_TEST(testThemeIcon);
     CPPUNIT_TEST(testAutoCorrectListFromHost);
     CPPUNIT_TEST(testSharedPresetThemes);
     CPPUNIT_TEST(testUserSettingsPersistedCallback);
@@ -4158,6 +4160,34 @@ void DesktopKitTest::testTranslationProviders()
     boost::property_tree::read_json(aStream2, aTree);
     CPPUNIT_ASSERT_EQUAL(std::string("deepl"), aTree.get<std::string>("commandValues.provider"));
     CPPUNIT_ASSERT_EQUAL(std::string(), aTree.get<std::string>("commandValues.active"));
+}
+
+void DesktopKitTest::testThemeIcon()
+{
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+
+    // When the client asks for an icon of the theme that it has no icon of its own for:
+    std::string aJSON
+        = pDocument->getCommandValues(".uno:ThemeIcon?path=sd%2Fcmd%2Ftransition-box.png");
+
+    // Then it gets the text of the SVG file that the theme has for that path.
+    std::stringstream aStream(aJSON);
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    CPPUNIT_ASSERT_EQUAL(std::string(".uno:ThemeIcon"), aTree.get<std::string>("commandName"));
+    const boost::property_tree::ptree& rValues = aTree.get_child("commandValues");
+    CPPUNIT_ASSERT_EQUAL(std::string("sd/cmd/transition-box.png"),
+                         rValues.get<std::string>("path"));
+    CPPUNIT_ASSERT(rValues.get<std::string>("svg", "").starts_with("<svg"));
+
+    // And for a path that the theme has no icon for, the path alone.
+    aJSON = pDocument->getCommandValues(".uno:ThemeIcon?path=cmd%2Fsc_nosuchicon.png");
+    std::stringstream aMissing(aJSON);
+    boost::property_tree::read_json(aMissing, aTree);
+    CPPUNIT_ASSERT_EQUAL(std::string("cmd/sc_nosuchicon.png"),
+                         aTree.get_child("commandValues").get<std::string>("path"));
+    CPPUNIT_ASSERT(!aTree.get_child("commandValues").count("svg"));
+    CPPUNIT_ASSERT(!aTree.get_child("commandValues").count("image"));
 }
 
 void DesktopKitTest::testCommentsWriter()

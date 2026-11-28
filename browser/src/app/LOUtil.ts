@@ -500,11 +500,118 @@ class LOUtil {
 	private static imagesWithFallback = new WeakMap<HTMLImageElement, boolean>();
 
 	// The bitmaps of the engine to show when the icon of ours of an image fails to load, with
-	// what to name in the report.
+	// what to name in the report. Without a bitmap, a source that is a path of the icon theme of
+	// the engine has the icon of that theme asked for.
 	private static engineBitmapFallbacks = new WeakMap<
 		HTMLImageElement,
-		{ bitmap: string; source: string }
+		{ bitmap?: string; source: string }
 	>();
+
+	// The icons of the theme of the engine by their path: the data URL of one that came, or the
+	// images that wait for it. failed: the engine has no such icon.
+	private static themeIcons = new Map<
+		string,
+		{ url?: string; failed?: boolean; waiting: HTMLImageElement[] }
+	>();
+
+	// The map that the answers with the icons of the theme are listened to on.
+	private static themeIconMap: any = null;
+
+	// The path of the icon of the theme that each image asked for last.
+	private static themeIconWanted = new WeakMap<HTMLImageElement, string>();
+
+	// Whether the engine can give the icon of its theme that a widget names by this path, such as
+	// 'sd/cmd/transition-wipe.png'. An icon name of ours or a URL is not such a path.
+	public static isThemeIconPath(source: string | undefined): boolean {
+		return (
+			!!source &&
+			source.includes('/') &&
+			!source.startsWith('data:') &&
+			!source.includes(':/')
+		);
+	}
+
+	// Show the icon of the theme of the engine with that path, where we have no icon of our own.
+	// The engine sends its file, once per path.
+	public static showThemeIcon(img: HTMLImageElement, iconPath: string): void {
+		LOUtil.reportEngineIcon(iconPath);
+		// An icon that the engine does not have hides the image, or leaves its place.
+		if (!LOUtil.imagesWithFallback.has(img)) LOUtil.checkIfImageExists(img);
+		LOUtil.themeIconWanted.set(img, iconPath);
+		const entry = LOUtil.themeIcons.get(iconPath);
+		if (entry && entry.url) {
+			img.src = entry.url;
+			return;
+		}
+		if (entry && entry.failed) {
+			img.dispatchEvent(new Event('error'));
+			return;
+		}
+		if (entry) {
+			entry.waiting.push(img);
+			return;
+		}
+		if (!LOUtil.listenToThemeIcons()) {
+			img.dispatchEvent(new Event('error'));
+			return;
+		}
+		LOUtil.themeIcons.set(iconPath, { waiting: [img] });
+		app.socket.sendMessage(
+			'commandvalues command=.uno:ThemeIcon?path=' +
+				encodeURIComponent(iconPath),
+		);
+	}
+
+	// Whether the answers with the icons of the theme are listened to. The map gets one listener:
+	// the first request adds it, and the later ones find the map they added it to.
+	private static listenToThemeIcons(): boolean {
+		if (!app.map) return false;
+		if (LOUtil.themeIconMap === app.map) return true;
+		LOUtil.themeIconMap = app.map;
+		app.map.on('commandvalues', function (event: any) {
+			if (event.commandName === '.uno:ThemeIcon')
+				LOUtil.onThemeIcon(event.commandValues);
+		});
+		return true;
+	}
+
+	private static onThemeIcon(values: {
+		path?: string;
+		svg?: string;
+		image?: string;
+	}): void {
+		if (!values || !values.path) return;
+		const path = values.path;
+		const entry = LOUtil.themeIcons.get(path);
+		if (!entry) return;
+		if (values.svg)
+			entry.url =
+				'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(values.svg);
+		else if (values.image && values.image.startsWith('data:image/png;base64,'))
+			entry.url = values.image;
+		else entry.failed = true;
+		const waiting = entry.waiting;
+		entry.waiting = [];
+		waiting.forEach(function (img) {
+			// An image that shows something else since it asked keeps that.
+			if (LOUtil.themeIconWanted.get(img) !== path) {
+				app.console.debug(
+					'engine icon ' +
+						path +
+						' came for an image that shows another one now',
+				);
+				return;
+			}
+			if (entry.url) img.src = entry.url;
+			else img.dispatchEvent(new Event('error'));
+		});
+	}
+
+	// An icon of the engine on screen means that we lack an icon of our own: report it, so the
+	// icon can be added.
+	private static reportEngineIcon(source: string): void {
+		app.console.warn('engine icon used for ' + source);
+	}
 
 	// A bitmap of the engine on screen means that we lack an icon of our own: report it, so
 	// the icon can be added.
@@ -548,14 +655,15 @@ class LOUtil {
 	}
 
 	// Show the bitmap that the engine sent, when the icon of ours that the image was given
-	// with setImage fails to load, in the light theme as well as in the dark one.
+	// with setImage fails to load, in the light theme as well as in the dark one. Without a
+	// bitmap, the icon of the theme of the engine that source names as its path.
 	// source: the icon name, path or widget id that the bitmap stands for.
 	public static setEngineBitmapFallback(
 		img: HTMLImageElement,
 		bitmap: string | undefined,
 		source: string | undefined,
 	): void {
-		if (!bitmap) return;
+		if (!bitmap && !LOUtil.isThemeIconPath(source)) return;
 		LOUtil.engineBitmapFallbacks.set(img, { bitmap, source: source || '' });
 		if (!LOUtil.imagesWithFallback.has(img)) LOUtil.checkIfImageExists(img);
 	}
@@ -618,6 +726,8 @@ class LOUtil {
 		map: any,
 		imageIsLayoutCritical?: boolean,
 	): void {
+		if (element instanceof HTMLImageElement)
+			LOUtil.themeIconWanted.delete(element);
 		LOUtil.showIcon(element, name, imageIsLayoutCritical);
 
 		let iconSet = LOUtil.themedIconSets.get(map);
@@ -1228,13 +1338,33 @@ class LOUtil {
 				return;
 			}
 
-			// Neither theme has the icon: show the bitmap of the engine, unless that is
-			// what failed.
+			// Neither theme has the icon: show the bitmap of the engine, or the icon of its
+			// theme, unless that is what failed.
 			const engineBitmap = LOUtil.engineBitmapFallbacks.get(imageElement);
-			if (engineBitmap && imageElement.src !== engineBitmap.bitmap) {
+			if (
+				engineBitmap &&
+				engineBitmap.bitmap &&
+				imageElement.src !== engineBitmap.bitmap
+			) {
 				LOUtil.reportEngineBitmap(engineBitmap.source);
 				imageElement.src = engineBitmap.bitmap;
 				imageElement.style.display = '';
+				e.loUtilProcessed = true;
+				return;
+			}
+			const themeIcon =
+				engineBitmap && !engineBitmap.bitmap ?
+					LOUtil.themeIcons.get(engineBitmap.source)
+				:	undefined;
+			if (
+				engineBitmap &&
+				!engineBitmap.bitmap &&
+				LOUtil.isThemeIconPath(engineBitmap.source) &&
+				!(themeIcon && themeIcon.failed) &&
+				!(themeIcon && imageElement.src === themeIcon.url)
+			) {
+				imageElement.style.display = '';
+				LOUtil.showThemeIcon(imageElement, engineBitmap.source);
 				e.loUtilProcessed = true;
 				return;
 			}

@@ -9336,6 +9336,41 @@ static std::string getDocHasPasswordToModify(COKitDocument* pThis)
     return aStream.str();
 }
 
+/// The file of an icon of the icon theme, for a client that has no icon of its own in the place of
+/// the image that a widget names by that path. An SVG goes as its text, a bitmap as a PNG data
+/// URI, and an icon that the theme does not have as the path alone.
+static std::string getThemeIcon(const OUString& rPath)
+{
+    tools::JsonWriter aJson;
+    aJson.put("commandName", ".uno:ThemeIcon");
+    {
+        tools::JsonWriter::ScopedJsonWriterNode<'}'> aValues = aJson.startNode("commandValues");
+        aJson.put("path", rPath);
+
+        const AllSettings& rSettings = Application::GetSettings();
+        const std::shared_ptr<SvMemoryStream> pStream = ImageTree::get().getImageStream(
+            rPath, rSettings.GetStyleSettings().DetermineIconTheme(),
+            rSettings.GetUILanguageTag().getBcp47());
+        if (pStream)
+        {
+            const std::string_view aData(static_cast<const char*>(pStream->GetData()),
+                                         pStream->GetSize());
+            static constexpr std::string_view aPngSignature = "\x89PNG";
+            if (aData.starts_with(aPngSignature))
+            {
+                const cpo::uno::Sequence<sal_Int8> aSeq(
+                    reinterpret_cast<const sal_Int8*>(aData.data()), aData.size());
+                OStringBuffer aBuffer("data:image/png;base64,");
+                comphelper::Base64::encode(aBuffer, aSeq);
+                aJson.put("image", aBuffer);
+            }
+            else if (aData.find("<svg") != std::string_view::npos)
+                aJson.put("svg", aData);
+        }
+    }
+    return aJson.finishAndGetAsStdString();
+}
+
 static std::string getExportRaisesDialog(COKitDocument* pThis, std::u16string_view rFormat)
 {
     ITiledRenderable* pDoc = getTiledRenderable(pThis);
@@ -10126,6 +10161,20 @@ std::string COKitDocumentImpl::getCommandValues(const char* pCommand)
         }
 
         return getExportRaisesDialog(this, OUString::fromUtf8(aCommand.substr(aPrefix.size())));
+    }
+    else if (aCommand.starts_with(".uno:ThemeIcon"))
+    {
+        // The path parameter is URL-encoded.
+        static constexpr std::string_view aPrefix = ".uno:ThemeIcon?path=";
+        if (!aCommand.starts_with(aPrefix))
+        {
+            SetLastExceptionMsg(u"Missing path parameter for .uno:ThemeIcon"_ustr);
+            return {};
+        }
+
+        const OUString sEncoded = OUString::fromUtf8(aCommand.substr(aPrefix.size()));
+        return getThemeIcon(
+            rtl::Uri::decode(sEncoded, rtl_UriDecodeWithCharset, RTL_TEXTENCODING_UTF8));
     }
     else if (aCommand.starts_with(".uno:VerifyPasswordToModify"))
     {
