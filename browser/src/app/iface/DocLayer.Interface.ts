@@ -75,6 +75,9 @@ interface DocLayerInterface {
 
 	removeAllViews(): void;
 	_resetClientVisArea(): void;
+	/// Forgets the requests for toolbar command values in flight, so each command is asked for
+	/// again next time.
+	_forgetToolbarCommandsRequests(): void;
 
 	_onMessage(textMsg: string, img?: CoolHTMLImageElement): void;
 	_resetCanonicalIdStatus(): void;

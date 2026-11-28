@@ -138,6 +138,7 @@
 /// <reference path="./ExportFormats.test.ts" />
 /// <reference path="./Tooltip.test.ts" />
 /// <reference path="./CollabNotices.test.ts" />
+/// <reference path="./ToolbarCommandValues.test.ts" />
 /// <reference path="./AppDarkThemeOrder.test.ts" />
 /// <reference path="./CommentInsertion.test.ts" />
 /// <reference path="./CollabProtocol.test.ts" />

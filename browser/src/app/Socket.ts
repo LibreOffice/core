@@ -1196,6 +1196,7 @@ class Socket {
 			// sent before the connection dropped get no answer, so they are
 			// forgotten first.
 			RenderManager.forgetRequestsInFlight();
+			this._map._docLayer._forgetToolbarCommandsRequests();
 			RenderManager.revalidateCachedParts();
 			this._map.fire('statusindicator', { statusType: 'reconnected' });
 

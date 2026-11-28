@@ -301,6 +301,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 
 		this._msgQueue = [];
 		this._toolbarCommandValues = {};
+		// The toolbar commands whose values were asked for and have not arrived yet.
+		this._pendingToolbarCommandValues = new Set();
 		this._previewInvalidations = [];
 
 		this._editorId = -1;
@@ -629,10 +631,17 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 	},
 
 	_getToolbarCommandsValues: function() {
-		for (var i = 0; i < this._map.unoToolbarCommands.length; i++) {
-			var command = this._map.unoToolbarCommands[i];
+		for (const command of this._map.unoToolbarCommands) {
+			// The answer to the request in flight brings the current values.
+			if (this._pendingToolbarCommandValues.has(command))
+				continue;
+			this._pendingToolbarCommandValues.add(command);
 			app.socket.sendMessage('commandvalues command=' + command);
 		}
+	},
+
+	_forgetToolbarCommandsRequests: function() {
+		this._pendingToolbarCommandValues.clear();
 	},
 
 	/**
@@ -1465,6 +1474,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 				this._map._textInput.setA11yHeadings(obj.commandValues);
 		}
 		else if (this._map.unoToolbarCommands.indexOf(obj.commandName) !== -1) {
+			this._pendingToolbarCommandValues.delete(obj.commandName);
 			this._toolbarCommandValues[obj.commandName] = obj.commandValues;
 			this._map.fire('updatetoolbarcommandvalues', {
 				commandName: obj.commandName,
@@ -4668,7 +4678,6 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			app.sectionContainer.addSection(this._cellCursorSection);
 		}
 
-		this._getToolbarCommandsValues();
 		this._oleCSelections = new CSelections(undefined, this._canvasOverlay,
 			this._selectionsDataDiv, this._map, false /* isView */, undefined, 'ole');
 		this._references = new CReferences(this._canvasOverlay);
