@@ -1672,13 +1672,13 @@ class Dispatcher {
 		// an action ends a mode one was put into, as creating a shape by a drag
 		Interaction.leaveMode();
 
-		// Don't allow to execute new actions while any dialog is visible.
+		// Don't allow to execute new actions while a dialog that blocks is visible.
 		// It prevents launching multiple instances of the same dialog.
 		// Exception: validatedialogsa11y needs to run when dialogs are open.
 		if (
 			action !== 'validatedialogsa11y' &&
 			(app.map.dialog.hasOpenedDialog() ||
-				(app.map.jsdialog && app.map.jsdialog.hasDialogOpened()))
+				(app.map.jsdialog && app.map.jsdialog.hasBlockingDialogOpened()))
 		) {
 			app.map.dialog.blinkOpenDialog();
 			console.debug('Cannot dispatch: ' + action + ' when dialog is opened.');

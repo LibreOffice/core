@@ -79,6 +79,20 @@ window.L.Control.JSDialog = window.L.Control.extend({
 			.length > 0;
 	},
 
+	// A dialog that stays open, as Find and Replace, lets the document and the rest of the
+	// interface be used meanwhile, as on the desktop; the engine keeps it to one instance.
+	hasBlockingDialogOpened: function() {
+		var dialogs = this.dialogs;
+		return Object.keys(dialogs)
+			.filter((key) => {
+				return key != 'snackbar'
+					&& dialogs[key].isDropdown !== true
+					&& dialogs[key].isModeless !== true
+					&& !this.isAutoCompleteId(key);
+			})
+			.length > 0;
+	},
+
 	hasDropdownOpened: function() {
 		return Object.values(this.dialogs)
 			.filter(function (dialog) { return dialog.isDropdown === true; })
@@ -1266,6 +1280,7 @@ window.L.Control.JSDialog = window.L.Control.extend({
 		instance.isDropdown = e.data.type === 'dropdown';
 		instance.isModalPopUp = e.data.type === 'modalpopup' || instance.isDropdown;
 		instance.isMessageBox = e.data.type === 'messagebox';
+		instance.isModeless = e.data.type === 'modelessdialog';
 		instance.snackbarTimeout = e.data.timeout;
 		instance.isOnlyChild = false;
 		instance.that = this;

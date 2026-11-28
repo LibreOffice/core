@@ -22,6 +22,7 @@ function makeDialogMap(): any {
 	map.stateChangeHandler = { getItemValue: (): any => undefined };
 	map.isLockedItem = () => false;
 	map.uiManager.isUIBlocked = () => false;
+	map.uiManager.isBusyPopupShownOrPending = () => false;
 	return map;
 }
 

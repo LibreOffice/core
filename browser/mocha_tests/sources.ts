@@ -352,6 +352,7 @@
 /// <reference path="../src/control/jsdialog/Definitions.DialogModification.ts" />
 /// <reference path="../src/control/jsdialog/Definitions.WindowId.ts" />
 /// <reference path="../src/control/jsdialog/Util.Accessibility.ts" />
+/// <reference path="../src/control/jsdialog/Util.FitListsToDialog.ts" />
 /// <reference path="../src/control/jsdialog/Util.Events.ts" />
 /// <reference path="../src/control/jsdialog/Util.KeyboardTabNavigation.ts" />
 /// <reference path="../src/control/jsdialog/Util.KeyboardGridNavigation.ts" />

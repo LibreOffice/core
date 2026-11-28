@@ -430,7 +430,7 @@ window.L.Map.include({
 
 		if (this.uiManager.isUIBlocked())
 			return;
-		if ((this.dialog.hasOpenedDialog() || (this.jsdialog && this.jsdialog.hasDialogOpened()))
+		if ((this.dialog.hasOpenedDialog() || (this.jsdialog && this.jsdialog.hasBlockingDialogOpened()))
 			&& !command.startsWith('.uno:ToolbarMode') && !force) {
 			console.debug('Cannot execute: ' + command + ' when dialog is opened.');
 			this.dialog.blinkOpenDialog();
