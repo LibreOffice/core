@@ -276,26 +276,15 @@ describe('Backstage provider files', function () {
 	it('keeps the address and the files of an account that still has open documents', async function () {
 		answers[getFilesCall] = () => replyWithFile({ server: { logo: logo } });
 		answers['CLEARACCOUNTPRESETS'] = () => 'refused';
-		const shownModals: string[] = [];
-		const uiManager = page.map.uiManager;
-		const originalShowInfoModal = uiManager.showInfoModal;
-		uiManager.showInfoModal = (id: string) => {
-			shownModals.push(id);
-		};
-		try {
-			createBackstage();
-			await showOpenView();
-			await page.waitFor(() => tileLogos().includes(logo), 'the server logo');
+		createBackstage();
+		await showOpenView();
+		await page.waitFor(() => tileLogos().includes(logo), 'the server logo');
 
-			saveAccount(editAccount(), 'https://other.example.com', account.name);
-			await page.waitFor(
-				() => shownModals.length > 0,
-				'the Account in use message',
-			);
-		} finally {
-			uiManager.showInfoModal = originalShowInfoModal;
-		}
-		nodeassert.deepStrictEqual(shownModals, ['cloud-account-in-use']);
+		saveAccount(editAccount(), 'https://other.example.com', account.name);
+		await page.waitFor(
+			() => !!view.container.querySelector('#backstage-account-in-use-title'),
+			'the Account in use message',
+		);
 		nodeassert.ok(view.container.querySelector('.backstage-modal-form'));
 		nodeassert.deepStrictEqual(
 			JSON.parse(page.window.localStorage.getItem('coda.cloudProviders')),

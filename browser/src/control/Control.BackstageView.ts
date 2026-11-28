@@ -794,12 +794,8 @@ class BackstageView extends window.L.Class {
 	}
 
 	private showAccountInUse(message: string): void {
-		this.map.uiManager.showInfoModal(
-			'cloud-account-in-use',
-			_('Account in use'),
-			message,
-			'',
-			_('OK'),
+		this.mountDialog((close) =>
+			BackstageTemplates.accountInUseDialog({ message, onClose: close }),
 		);
 	}
 

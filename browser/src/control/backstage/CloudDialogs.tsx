@@ -12,9 +12,9 @@
 /* global _ */
 
 /*
- * Modal dialogs for the cloud-provider flow: add/edit, the post-add
- * success dialog, and the remove confirmation. Each function returns the
- * overlay element; the caller appends it and calls .remove() to dismiss.
+ * Modal dialogs for the cloud-provider flow: add/edit, the post-add success dialog, the remove
+ * confirmation, and the message that an account is in use. Each function returns the overlay
+ * element; the caller appends it and calls .remove() to dismiss.
  * Also exports the custom kind dropdown widget.
  */
 
@@ -371,6 +371,43 @@ namespace BackstageTemplates {
         </>
       ),
     });
+    return overlay;
+  }
+
+  // ---- Account in use dialog ----
+
+  export interface AccountInUseDialogProps {
+    message: string;
+    onClose: () => void;
+  }
+
+  export function accountInUseDialog(
+    props: AccountInUseDialogProps,
+  ): HTMLElement {
+    let okButton: HTMLButtonElement;
+    const overlay = modalShell({
+      titleId: 'backstage-account-in-use-title',
+      title: _('Account in use'),
+      onDismiss: props.onClose,
+      children: (
+        <>
+          <p class="backstage-modal-subtitle">{props.message}</p>
+          <div class="backstage-modal-actions">
+            <button
+              type="button"
+              class="button button-primary"
+              onClick={props.onClose}
+              ref={(element: HTMLButtonElement) => {
+                okButton = element;
+              }}
+            >
+              {_('OK')}
+            </button>
+          </div>
+        </>
+      ),
+    });
+    setTimeout(() => okButton?.focus(), 0);
     return overlay;
   }
 
