@@ -179,6 +179,10 @@ private:
     /// Return name of a real .png according to links.txt.
     OUString const & getRealImageName(OUString const & rName);
 
+    // Return the name of the file an icon is drawn from: the name after links.txt, without its
+    // extension. The names that link to one file, with either extension, give the same key.
+    OUString getIconCacheKey(OUString const & rName);
+
 
     /** Return name of the fallback style for the provided one.
 

@@ -171,6 +171,7 @@ $(eval $(call gb_Module_add_check_targets,vcl,\
     CppunitTest_vcl_toolbox \
     CppunitTest_vcl_fixedimage \
     CppunitTest_vcl_iconsize \
+    CppunitTest_vcl_imagetree \
     CppunitTest_vcl_button \
     CppunitTest_vcl_disposeddump \
     CppunitTest_vcl_bitmap_test \

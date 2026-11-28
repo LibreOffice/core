@@ -582,7 +582,9 @@ bool ImplImageTree::doLoadImage(ImageRequestParameters& rParameters)
         {
             cacheBitmapToDisk(aVariant, rParameters);
         }
-        getIconCache(rParameters)[rParameters.msName] = std::make_pair(rParameters.mbLocalized, rParameters.mrBitmap);
+        // The names that link to one file share one bitmap.
+        getIconCache(rParameters)[getIconCacheKey(rParameters.msName)]
+            = std::make_pair(rParameters.mbLocalized, rParameters.mrBitmap);
     }
 
     return bFound;
@@ -791,7 +793,7 @@ bool ImplImageTree::iconCacheLookup(ImageRequestParameters& rParameters)
 {
     IconCache& rIconCache = getIconCache(rParameters);
 
-    IconCache::iterator i(rIconCache.find(getRealImageName(rParameters.msName)));
+    IconCache::iterator i(rIconCache.find(getIconCacheKey(rParameters.msName)));
     if (i != rIconCache.end() && i->second.first == rParameters.mbLocalized)
     {
         rParameters.mrBitmap = i->second.second;
@@ -897,6 +899,11 @@ OUString const & ImplImageTree::getRealImageName(OUString const & rIconName)
 
     // neither was found so just return the original name
     return rIconName;
+}
+
+OUString ImplImageTree::getIconCacheKey(OUString const & rName)
+{
+    return getNameNoExtension(getRealImageName(rName));
 }
 
 namespace {
