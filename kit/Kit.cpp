@@ -139,6 +139,7 @@ Util::LoadTimings KitLoadTimings;
 #endif
 
 #ifdef _WIN32
+#include <intrin.h>
 #include "windows.hpp"
 #endif
 
@@ -2810,6 +2811,28 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
         const auto duration = std::chrono::steady_clock::now() - start;
         const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(duration);
         LOG_DBG("Returned lokit::documentLoad(" << anonymizeUrl(url) << ") in " << elapsed);
+#if defined(_WIN32) && MOBILEAPP
+        // For testing crash reporting of the Windows app: crash right after a
+        // document has loaded. CODA_TEST_CRASH=av (access violation), abort,
+        // or fastfail.
+        if (_loKitDocument)
+        {
+            if (const char* testCrash = std::getenv("CODA_TEST_CRASH"))
+            {
+                const std::string_view kind(testCrash);
+                LOG_WRN("CODA_TEST_CRASH=" << kind << ": crashing on purpose");
+                if (kind == "abort")
+                    std::abort();
+                else if (kind == "fastfail")
+                    __fastfail(7); // FAST_FAIL_FATAL_APP_EXIT
+                else if (kind == "av")
+                {
+                    volatile int* nowhere = nullptr;
+                    *nowhere = 1;
+                }
+            }
+        }
+#endif
 #if DOCS_SHARE_PROCESS
         DocumentData::get(_mobileAppDocId).loKitDocument = _loKitDocument.get();
         {
