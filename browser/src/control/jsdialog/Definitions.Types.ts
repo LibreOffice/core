@@ -624,6 +624,8 @@ interface IconViewEntry {
 	tooltip?: string; // tooltip of an entry
 	ondemand?: boolean; // if true then we ignore image property and request it on demand (when shown)
 	command?: string; // uno command whose icon the client draws itself
+	iconpath?: string; // path of the image in the icon theme of the engine
+	icon?: string; // icon theme link name of the image, resolved to one of our own SVGs
 }
 
 // Payload of the iconview 'contextmenu' callback.

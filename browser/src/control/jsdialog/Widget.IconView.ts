@@ -18,7 +18,8 @@
  *     type: 'iconview',
  *     singleclickactivate: true,
  *     entries: [
- *         { text: 'some text', tooltip: 'some tooltip', image: 'encoded png', selected: false }
+ *         { text: 'some text', tooltip: 'some tooltip', image: 'encoded png', selected: false },
+ *         { text: 'some text', iconpath: 'sd/cmd/transition-wipe.png', icon: 'lc_transition-wipe.svg' }
  *     ]
  * }
  */
@@ -65,6 +66,36 @@ function _createEntryImageFromCommand(
 		app.LOUtil.getIconNameOfCommand(command),
 		builder.map,
 	);
+}
+
+/// An entry with an image of the icon theme of the engine shows an icon of ours for it, or the
+/// icon of that theme.
+function _createEntryImageFromIconPath(
+	parent: HTMLElement,
+	builder: JSBuilder,
+	entryData: IconViewEntry,
+	iconPath: string,
+	hasText: boolean,
+) {
+	const img = window.L.DomUtil.create(
+		'img',
+		builder.options.cssClass,
+		parent,
+	) as HTMLImageElement;
+
+	img.alt = hasText ? '' : entryData.text || entryData.tooltip || '';
+	_setEntryTooltip(img, builder, entryData);
+	setupSize(entryData, img);
+
+	const iconName =
+		app.LOUtil.getIconNameOfIconPath(iconPath) ||
+		app.LOUtil.getIconNameOfIcon(entryData.icon);
+	if (iconName) {
+		app.LOUtil.setImage(img, iconName, builder.map);
+		app.LOUtil.setEngineBitmapFallback(img, undefined, iconPath);
+	} else {
+		app.LOUtil.showThemeIcon(img, iconPath);
+	}
 }
 
 /// What the pointer shows on an entry. The placeholder carries it while the
@@ -249,6 +280,14 @@ function _iconViewEntry(
 			builder,
 			entry,
 			entry.command,
+			hasText,
+		);
+	} else if (entry.iconpath) {
+		_createEntryImageFromIconPath(
+			entryContainer,
+			builder,
+			entry,
+			entry.iconpath,
 			hasText,
 		);
 	} else if (entry.ondemand) {

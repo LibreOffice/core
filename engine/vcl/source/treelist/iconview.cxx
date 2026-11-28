@@ -24,6 +24,7 @@
 #include "iconviewimpl.hxx"
 #include <vcl/uitest/uiobject.hxx>
 #include <tools/json_writer.hxx>
+#include <vcl/kit.hxx>
 #include <vcl/toolkit/svlbitm.hxx>
 #include <vcl/cvtgrf.hxx>
 
@@ -324,19 +325,27 @@ void IconView::DumpEntryAndSiblings(tools::JsonWriter& rJsonWriter, SvTreeListEn
         if (pIt)
         {
             const SvLBoxContextBmp* pBmpItem = static_cast<const SvLBoxContextBmp*>(pIt);
-            Size i = pBmpItem->GetBitmap1().GetSizePixel();
-            if (pBmpItem)
-            {
-                rJsonWriter.put("width", i.getWidth());
-                rJsonWriter.put("height", i.getHeight());
+            const Image& rImage = pBmpItem->GetBitmap1();
+            Size i = rImage.GetSizePixel();
+            rJsonWriter.put("width", i.getWidth());
+            rJsonWriter.put("height", i.getHeight());
 
-                // The client draws a command's icon itself.
-                const OUString* pId = static_cast<const OUString*>(pEntry->GetUserData());
-                if (pId && pId->startsWith(".uno:"))
-                    rJsonWriter.put("command", *pId);
-                else
-                    rJsonWriter.put("ondemand", true);
+            // The client draws a command's icon itself, and shows an icon of its own or the one
+            // of the icon theme for an image of the theme. It asks for the others, and for the
+            // images that code draws.
+            const OUString* pId = static_cast<const OUString*>(pEntry->GetUserData());
+            const OUString& rIconPath = rImage.GetStock();
+            if (pId && pId->startsWith(".uno:"))
+                rJsonWriter.put("command", *pId);
+            else if (!rIconPath.isEmpty() && !maDumpImageHdl.IsSet())
+            {
+                const OUString sIconName = vcl::kit::svgIconName(rIconPath);
+                if (!sIconName.isEmpty())
+                    rJsonWriter.put("icon", sIconName);
+                rJsonWriter.put("iconpath", rIconPath);
             }
+            else
+                rJsonWriter.put("ondemand", true);
         }
 
         if (const OUString tooltip = GetEntryTooltip(pEntry); !tooltip.isEmpty())
