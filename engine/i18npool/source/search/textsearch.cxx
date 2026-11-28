@@ -37,6 +37,8 @@
 #include <transliterationImpl.hxx>
 
 #include <unicode/regex.h>
+#include <unicode/unistr.h>
+#include <unicode/uversion.h>
 
 using namespace ::com::sun::star::util;
 using namespace ::cpo::uno;
@@ -121,6 +123,9 @@ OUString replacePunctuation( const OUString &rStr )
                .replace(u'\u201F', '"');
 }
 };
+
+namespace i18npool
+{
 
 TextSearch::TextSearch(const Reference < XComponentContext > & rxContext)
         : m_xContext( rxContext )
@@ -1566,11 +1571,13 @@ TextSearch::getSupportedServiceNames()
     return { u"com.sun.star.util.TextSearch"_ustr, u"com.sun.star.util.TextSearch2"_ustr };
 }
 
+} // namespace i18npool
+
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*
 i18npool_TextSearch_get_implementation(
     cpo::uno::XComponentContext* context , cpo::uno::Sequence<cpo::uno::Any> const&)
 {
-    return cppu::acquire(new TextSearch(context));
+    return cppu::acquire(new i18npool::TextSearch(context));
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

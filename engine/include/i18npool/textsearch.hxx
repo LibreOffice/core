@@ -19,29 +19,30 @@
 
 #pragma once
 
+#include "i18npooldllapi.h"
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/util/XTextSearch2.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <rtl/ref.hxx>
+#include <unicode/uversion.h>
 
 #include <map>
 #include <memory>
 #include <mutex>
 
-#include <unicode/regex.h>
-#include <unicode/unistr.h>
-#include <unicode/uversion.h>
-
 namespace com::sun::star::i18n { class XBreakIterator; }
 namespace cpo::uno { class XComponentContext; }
 namespace i18npool { class CharacterClassification; }
 namespace i18npool { class TransliterationImpl; }
-
+namespace U_ICU_NAMESPACE { class RegexMatcher; }
 
 class WLevDistance;
 typedef ::std::map< sal_Unicode, sal_Int32 > TextSearchJumpTable;
 
-class TextSearch: public cppu::WeakImplHelper
+namespace i18npool
+{
+
+class I18NPOOL_DLLPUBLIC TextSearch final : public cppu::WeakImplHelper
 <
     css::util::XTextSearch2,
     css::lang::XServiceInfo
@@ -90,7 +91,7 @@ class TextSearch: public cppu::WeakImplHelper
                                 sal_Int32 startPos, sal_Int32 endPos );
 
     // Members and methods for the regular expression search
-    std::unique_ptr<icu::RegexMatcher> pRegexMatcher;
+    std::unique_ptr<U_ICU_NAMESPACE::RegexMatcher> pRegexMatcher;
     /// @throws cpo::uno::RuntimeException
     css::util::SearchResult
         RESrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
@@ -155,5 +156,7 @@ public:
     virtual bool supportsService(const OUString& ServiceName) override;
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 };
+
+} // namespace i18npool
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

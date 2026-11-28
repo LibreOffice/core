@@ -22,6 +22,7 @@
 
 #include <unotools/unotoolsdllapi.h>
 #include <i18nlangtag/lang.h>
+#include <rtl/ref.hxx>
 #include <rtl/ustring.hxx>
 #include <cpo/uno/Reference.h>
 
@@ -33,7 +34,7 @@
 class CharClass;
 
 namespace com::sun::star::lang { struct Locale; }
-namespace com::sun::star::util { class XTextSearch2; }
+namespace i18npool { class TextSearch; }
 namespace com::sun::star::util { struct SearchResult; }
 namespace i18nutil {
     struct SearchOptions2;
@@ -154,11 +155,10 @@ inline std::basic_ostream<charT, traits> & operator <<(std::basic_ostream<charT,
 
 class UNOTOOLS_DLLPUBLIC TextSearch
 {
-    static cpo::uno::Reference< css::util::XTextSearch2 >
+    static rtl::Reference< i18npool::TextSearch >
         getXTextSearch( const i18nutil::SearchOptions2& rPara );
 
-    cpo::uno::Reference < css::util::XTextSearch2 >
-            xTextSearch;
+    rtl::Reference < i18npool::TextSearch > xTextSearch;
 
     void Init( const SearchParam & rParam,
                const css::lang::Locale& rLocale );

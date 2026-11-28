@@ -14,6 +14,9 @@ $(eval $(call gb_Library_Library,utl))
 $(eval $(call gb_Library_use_externals,utl,\
 	boost_headers \
 	boost_locale \
+	icui18n \
+	icuuc \
+	icu_headers \
 ))
 
 ifeq ($(USE_LIBINTL),TRUE)

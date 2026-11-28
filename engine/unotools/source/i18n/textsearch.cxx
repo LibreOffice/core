@@ -25,6 +25,7 @@
 #include <i18nlangtag/languagetag.hxx>
 #include <i18nutil/searchopt.hxx>
 #include <i18nutil/transliteration.hxx>
+#include <i18npool/textsearch.hxx>
 #include <com/sun/star/util/TextSearch2.hpp>
 #include <com/sun/star/util/SearchAlgorithms2.hpp>
 #include <com/sun/star/util/SearchFlags.hpp>
@@ -93,11 +94,11 @@ namespace
     {
         std::mutex mutex;
         i18nutil::SearchOptions2 Options;
-        cpo::uno::Reference< css::util::XTextSearch2 > xTextSearch;
+        rtl::Reference< i18npool::TextSearch > xTextSearch;
     };
 }
 
-Reference<XTextSearch2> TextSearch::getXTextSearch( const i18nutil::SearchOptions2& rPara )
+rtl::Reference<i18npool::TextSearch> TextSearch::getXTextSearch( const i18nutil::SearchOptions2& rPara )
 {
     static CachedTextSearch theCachedTextSearch;
 
@@ -107,7 +108,7 @@ Reference<XTextSearch2> TextSearch::getXTextSearch( const i18nutil::SearchOption
         return theCachedTextSearch.xTextSearch;
 
     const Reference< cpo::uno::XComponentContext >& xContext = ::comphelper::getProcessComponentContext();
-    theCachedTextSearch.xTextSearch.set( ::TextSearch2::create(xContext) );
+    theCachedTextSearch.xTextSearch = new i18npool::TextSearch(xContext);
     theCachedTextSearch.xTextSearch->setOptions2( rPara.toUnoSearchOptions2() );
     theCachedTextSearch.Options = rPara;
 
