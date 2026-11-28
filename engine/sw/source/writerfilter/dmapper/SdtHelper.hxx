@@ -89,6 +89,9 @@ class SdtHelper
     /// The last stored SDT element is outside paragraphs.
     bool m_bOutsideAParagraph;
 
+    /// Current content is a plainText control that allows line breaks.
+    bool m_bMultiLine = false;
+
     /// Current contents are placeholder text.
     bool m_bShowingPlcHdr = false;
 
@@ -198,6 +201,9 @@ public:
 
     void setHasUnusedText(bool bHasUnusedText) { m_bHasUnusedText = bHasUnusedText; }
     bool hasUnusedText() const { return m_bHasUnusedText; }
+
+    void SetMultiLine();
+    bool GetMultiLine() const;
 
     void SetShowingPlcHdr();
     bool GetShowingPlcHdr() const;

@@ -941,19 +941,27 @@ DECLARE_OOXMLEXPORT_TEST(TestTdf73499, "tdf73499.docx")
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf81507)
 {
+    // Given a file with 4 BlockSdt plainText controls (where the first two have multiLine=...)
+
+    auto verify = [this]() {
+        xmlDocUniquePtr pXmlDoc = parseExport(u"word/document.xml"_ustr);
+
+        // Ensure that we have <w:text w:multiLine="1"/>
+        assertXPath(pXmlDoc, "//w:body/w:p[1]/w:sdt/w:sdtPr/w:text", "multiLine", u"1");
+
+        // Ensure that we have only <w:text/> [ MS Word does not write multiLine="0" ]
+        assertXPathNoAttribute(pXmlDoc, "//w:body/w:p[2]/w:sdt/w:sdtPr/w:text", "multiLine");
+
+        // Ensure that we have <w:text/>
+        assertXPath(pXmlDoc, "//w:body/w:p[3]/w:sdt/w:sdtPr/w:text");
+        assertXPath(pXmlDoc, "//w:body/w:p[4]/w:sdt/w:sdtPr/w:text");
+    };
+
     createSwDoc("tdf81507.docx");
+    saveAndReload(TestFilter::DOCX);
+    verify();
     save(TestFilter::DOCX);
-    xmlDocUniquePtr pXmlDoc = parseExport(u"word/document.xml"_ustr);
-
-    // Ensure that we have <w:text w:multiLine="1"/>
-    assertXPath(pXmlDoc, "/w:document/w:body/w:p[1]/w:sdt/w:sdtPr/w:text", "multiLine", u"1");
-
-    // Ensure that we have only <w:text/> [ MS Word does not write multiLine="0" ]
-    assertXPathNoAttribute(pXmlDoc, "/w:document/w:body/w:p[2]/w:sdt/w:sdtPr/w:text", "multiLine");
-
-    // Ensure that we have <w:text/>
-    assertXPath(pXmlDoc, "/w:document/w:body/w:p[3]/w:sdt/w:sdtPr/w:text");
-    assertXPath(pXmlDoc, "/w:document/w:body/w:p[4]/w:sdt/w:sdtPr/w:text");
+    verify();
 }
 
 DECLARE_OOXMLEXPORT_TEST(testTdf139948, "tdf139948.docx")

@@ -1508,6 +1508,8 @@ void DomainMapper::lcl_attribute(Id nName, const Value & val)
                                        u"ooxml:CT_SdtText_multiLine"_ustr,
                                        uno::Any(bool(nIntValue)));
             }
+            else if (nIntValue)
+                m_pImpl->GetSdtHelper().SetMultiLine();
             break;
         case NS_ooxml::LN_CT_PTab_leader:
         case NS_ooxml::LN_CT_PTab_relativeTo:
@@ -3463,6 +3465,7 @@ void DomainMapper::sprmWithProps( Sprm& rSprm, const PropertyMapPtr& rContext )
         if (m_pImpl->GetSdtHelper().GetSdtType() == NS_ooxml::LN_CT_SdtRun_sdtContent)
         {
             m_pImpl->GetSdtHelper().getInteropGrabBagAndClear();
+            resolveSprmProps(*this, rSprm);
             break;
         }
         enableInteropGrabBag(u"ooxml:CT_SdtPr_text"_ustr);

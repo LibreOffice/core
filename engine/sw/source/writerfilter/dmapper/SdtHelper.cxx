@@ -451,6 +451,10 @@ bool SdtHelper::containedInInteropGrabBag(const OUString& rValueName)
         [&rValueName](const beans::PropertyValue& i) { return i.Name == rValueName; });
 }
 
+void SdtHelper::SetMultiLine() { m_bMultiLine = true; }
+
+bool SdtHelper::GetMultiLine() const { return m_bMultiLine; }
+
 void SdtHelper::SetShowingPlcHdr() { m_bShowingPlcHdr = true; }
 
 bool SdtHelper::GetShowingPlcHdr() const { return m_bShowingPlcHdr; }
@@ -485,6 +489,7 @@ void SdtHelper::clear()
     m_sDataBindingStoreItemID.clear();
     m_aGrabBag.clear();
     m_bHasUnusedText = false;
+    m_bMultiLine = false;
     m_bShowingPlcHdr = false;
     m_bTemporary = false;
     m_bChecked = false;

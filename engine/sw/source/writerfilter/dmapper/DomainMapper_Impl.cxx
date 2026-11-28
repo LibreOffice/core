@@ -1164,6 +1164,11 @@ void DomainMapper_Impl::PopSdt()
     }
 
     rtl::Reference<SwXContentControl> xContentControl( m_xTextDocument->createContentControl());
+    if (GetSdtHelper().GetMultiLine())
+    {
+        xContentControl->setPropertyValue(u"MultiLine"_ustr, uno::Any(true));
+    }
+
     if (GetSdtHelper().GetShowingPlcHdr())
     {
         xContentControl->setPropertyValue(u"ShowingPlaceHolder"_ustr,
