@@ -249,8 +249,8 @@ const sal_Int32 g_nInteractionStartDistance = 5 * 5 * 2;
 Svx3DLightControl::Svx3DLightControl()
 :   maSelectedLight(NO_LIGHT_SELECTED),
     maLightObjects(MAX_NUMBER_LIGHTS, nullptr),
-    mfRotateX(-20.0),
-    mfRotateY(45.0),
+    mfRotateX(basegfx::deg2rad(-20.0)),
+    mfRotateY(basegfx::deg2rad(45.0)),
     mfRotateZ(0.0),
     mfSaveActionStartHor(0.0),
     mfSaveActionStartVer(0.0),
@@ -760,11 +760,14 @@ void Svx3DLightControl::SetPosition(double fHor, double fVer)
     if(!IsGeometrySelected())
         return;
 
+    fVer = basegfx::deg2rad(fVer);
+    fHor = basegfx::deg2rad(fHor);
+
     if(mfRotateX == fVer && mfRotateY == fHor)
         return;
 
-    mfRotateX = basegfx::deg2rad(fVer);
-    mfRotateY = basegfx::deg2rad(fHor);
+    mfRotateX = fVer;
+    mfRotateY = fHor;
 
     if(mp3DObj)
     {
