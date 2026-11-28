@@ -102,28 +102,41 @@ bool ImplImage::loadStockAtScale(SalGraphics* pGraphics, Bitmap &rBitmap)
     return true;
 }
 
+void ImplImage::loadStock()
+{
+    if (!isStock() || !maBitmap.IsEmpty())
+        return;
+
+    // An icon that draws nothing keeps the size that its file gives.
+    if (loadStockAtScale(nullptr, maBitmap) && isSizeEmpty())
+    {
+        assert(maDisabledBitmap.IsEmpty());
+        assert(maBitmapChecksum == 0);
+        maSizePixel = maBitmap.GetSizePixel();
+    }
+}
+
 Size ImplImage::getSizePixel()
 {
-    Size aRet;
-    if (!isSizeEmpty())
-        aRet = maSizePixel;
-    else if (isStock())
+    if (isSizeEmpty() && isStock())
     {
-        if (loadStockAtScale(nullptr, maBitmap))
-        {
-            assert(maDisabledBitmap.IsEmpty());
-            assert(maBitmapChecksum == 0);
-            maSizePixel = maBitmap.GetSizePixel();
-            aRet = maSizePixel;
-        }
+        // Layout asks for the size of many images that it never draws, so the size comes from
+        // the file of the icon where it can.
+        const OUString aIconTheme
+            = Application::GetSettings().GetStyleSettings().DetermineIconTheme();
+        Size aSize;
+        if (ImageTree::get().getImageSize(maStockName, aIconTheme, aSize, true))
+            maSizePixel = aSize;
+        else
+            loadStock();
     }
-    return aRet;
+    return maSizePixel;
 }
 
 /// non-HiDPI compatibility method.
 Bitmap const & ImplImage::getBitmap(bool bDisabled)
 {
-    getSizePixel(); // force load, and at unity scale.
+    loadStock(); // at unity scale.
     if (bDisabled)
     {
         // Changed since we last generated this.

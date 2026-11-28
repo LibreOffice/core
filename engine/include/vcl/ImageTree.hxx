@@ -49,6 +49,7 @@ namespace com::sun::star::io {
 
 class ImplImageTree;
 class Bitmap;
+class Size;
 class SvMemoryStream;
 
 class ImageTree
@@ -79,6 +80,15 @@ public:
         OUString const & name, OUString const & style,
         Bitmap & bitmap, bool localized,
         sal_Int32 nScalePercentage,
+        const ImageLoadFlags eFlags = ImageLoadFlags::NONE);
+
+    /// The size of the bitmap that loadImage gives, without drawing an SVG icon whose file
+    /// tells it; a bitmap in another format is decoded. False when the file does not tell, then
+    /// only loading the image tells the size.
+    VCL_DLLPUBLIC bool getImageSize(
+        OUString const & name, OUString const & style,
+        Size & rSize, bool localized,
+        sal_Int32 nScalePercentage = -1,
         const ImageLoadFlags eFlags = ImageLoadFlags::NONE);
 
     VCL_DLLPUBLIC cpo::uno::Reference<css::container::XNameAccess> const & getNameAccess();

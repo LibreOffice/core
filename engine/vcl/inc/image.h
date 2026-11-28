@@ -42,6 +42,8 @@ private:
     bool bOptional = false;
 
     bool loadStockAtScale(SalGraphics* pGraphics, Bitmap &rBitmap);
+    /// Draws the stock image at the unity scale, unless it is drawn already.
+    void loadStock();
 
 public:
     ImplImage(const Bitmap& rBitmap);

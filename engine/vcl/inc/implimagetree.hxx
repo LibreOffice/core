@@ -86,6 +86,16 @@ public:
         const ImageLoadFlags eFlags,
         sal_Int32 nScalePercentage = -1);
 
+    /// The size of the bitmap that loadImage gives for the same arguments: read from the root
+    /// element of an SVG icon where it says so, without drawing the icon, or the size of a
+    /// bitmap in another format, which is decoded. False when the SVG does not say, then the
+    /// caller has to load the image to know.
+    bool getImageSize(
+        OUString const & name, OUString const & style,
+        Size & rSize, bool localized,
+        const ImageLoadFlags eFlags,
+        sal_Int32 nScalePercentage = -1);
+
     /** a crude form of life cycle control (called from DeInitVCL; otherwise,
      *  if the ImplImageTree singleton were destroyed during exit that would
      *  be too late for the destructors of the bitmaps in maIconCache)*/
@@ -99,6 +109,8 @@ private:
 
     typedef std::unordered_map<OUString, std::pair<bool,Bitmap>> IconCache;
     typedef std::unordered_map<sal_Int32, IconCache> ScaledIconCache;
+    typedef std::unordered_map<OUString, std::pair<bool,Size>> SizeCache;
+    typedef std::unordered_map<sal_Int32, SizeCache> ScaledSizeCache;
     typedef std::unordered_map<OUString, OUString> IconLinkHash;
 
     struct IconSet
@@ -106,6 +118,8 @@ private:
         OUString maURL;
         cpo::uno::Reference<css::container::XNameAccess> maNameAccess;
         ScaledIconCache maScaledIconCaches;
+        /// The sizes of the icons that were asked for and not drawn yet
+        ScaledSizeCache maScaledSizeCaches;
         IconLinkHash maLinkHash;
 
         IconSet()
@@ -133,6 +147,16 @@ private:
     }
 
     bool doLoadImage(ImageRequestParameters& rParameters);
+
+    /// What the file of an icon of the current style says of its size.
+    enum class SizeLookup
+    {
+        NotFound, ///< the style has no such icon
+        Unknown, ///< the SVG icon has to be drawn to know its size
+        Found
+    };
+
+    SizeLookup doGetImageSize(ImageRequestParameters& rParameters, Size& rSize);
 
     std::vector<OUString> getPaths(OUString const & name, LanguageTag const & rLanguageTag);
 

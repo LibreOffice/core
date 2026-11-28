@@ -46,6 +46,7 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <tools/stream.hxx>
 #include <tools/urlobj.hxx>
+#include <tools/XmlWalker.hxx>
 #include <implimagetree.hxx>
 
 #include <utility>
@@ -59,6 +60,10 @@
 #include <vcl/outdev.hxx>
 #include <vcl/filter/PngImageWriter.hxx>
 #include <o3tl/string_view.hxx>
+#include <o3tl/unit_conversion.hxx>
+#include <basegfx/numeric/ftools.hxx>
+#include <rtl/character.hxx>
+#include <rtl/math.hxx>
 #include <bitmap/BitmapLightenFilter.hxx>
 
 using namespace css;
@@ -169,6 +174,130 @@ std::shared_ptr<SvMemoryStream> wrapStream(uno::Reference<io::XInputStream> cons
     return aMemoryStream;
 }
 
+// The scaling factor that an icon in SVG is drawn with.
+double svgScalingFactor([[maybe_unused]] std::u16string_view rPath, sal_Int32 nScalePercentage)
+{
+#ifdef _WIN32
+    // tdf#153421. Do not scale, individual crop handles are created from it using pixel unit.
+    if (o3tl::ends_with(rPath, u"cropmarkers.svg"))
+        return 1.0;
+#endif
+    return nScalePercentage / 100.0;
+}
+
+// A number that is all of the value.
+bool readSvgNumber(std::string_view aValue, double& rNumber)
+{
+    aValue = o3tl::trim(aValue);
+    if (aValue.empty())
+        return false;
+    rtl_math_ConversionStatus eStatus;
+    sal_Int32 nParsedEnd;
+    rNumber = rtl::math::stringToDouble(aValue, '.', 0, &eStatus, &nParsedEnd);
+    return eStatus == rtl_math_ConversionStatus_Ok
+           && nParsedEnd == static_cast<sal_Int32>(aValue.size());
+}
+
+// A length of the root element of an icon, in px: a number without a unit or in px. False for
+// other units, which the caller leaves to the SVG reader.
+bool readSvgLength(std::string_view aValue, double& rLength)
+{
+    aValue = o3tl::trim(aValue);
+    if (aValue.ends_with("px"))
+        aValue = aValue.substr(0, aValue.size() - 2);
+    return readSvgNumber(aValue, rLength);
+}
+
+bool isSvgSpace(char c) { return rtl::isAsciiWhiteSpace(static_cast<unsigned char>(c)); }
+
+// The four numbers of a viewBox attribute, separated by white space or commas.
+bool readSvgViewBox(std::string_view aValue, double (&rNumbers)[4])
+{
+    std::size_t nPos = 0;
+    for (double& rNumber : rNumbers)
+    {
+        while (nPos < aValue.size() && (isSvgSpace(aValue[nPos]) || aValue[nPos] == ','))
+            ++nPos;
+        std::size_t nEnd = nPos;
+        while (nEnd < aValue.size() && !isSvgSpace(aValue[nEnd]) && aValue[nEnd] != ',')
+            ++nEnd;
+        if (!readSvgNumber(aValue.substr(nPos, nEnd - nPos), rNumber))
+            return false;
+        nPos = nEnd;
+    }
+    return true;
+}
+
+// The size of the canvas of an icon in px, as the SVG reader takes it from the attributes of
+// the root element: its width and height, or the size of its viewBox for what they leave out.
+// False where the reader would take the size from the content, or where the icon has no element
+// to draw, which the reader draws at a size of its own.
+bool readSvgCanvasSize(SvStream& rStream, double& rWidth, double& rHeight)
+{
+    tools::XmlWalker aWalker;
+    if (!aWalker.open(&rStream) || aWalker.name() != "svg")
+        return false;
+
+    const OString aWidth = aWalker.attribute("width"_ostr);
+    const OString aHeight = aWalker.attribute("height"_ostr);
+    const OString aViewBox = aWalker.attribute("viewBox"_ostr);
+
+    bool bContent = false;
+    aWalker.children();
+    while (aWalker.isValid() && !bContent)
+    {
+        bContent = aWalker.isElement();
+        aWalker.next();
+    }
+    if (!bContent)
+        return false;
+
+    double fWidth = 0.0, fHeight = 0.0;
+    if (!aWidth.isEmpty() && !readSvgLength(aWidth, fWidth))
+        return false;
+    if (!aHeight.isEmpty() && !readSvgLength(aHeight, fHeight))
+        return false;
+    if (aWidth.isEmpty() || aHeight.isEmpty())
+    {
+        double aViewBoxNumbers[4];
+        if (aViewBox.isEmpty() || !readSvgViewBox(aViewBox, aViewBoxNumbers)
+            || aViewBoxNumbers[2] <= 0.0 || aViewBoxNumbers[3] <= 0.0)
+            return false;
+        const double fRatio = aViewBoxNumbers[2] / aViewBoxNumbers[3];
+        if (!aWidth.isEmpty())
+            fHeight = fWidth / fRatio;
+        else if (!aHeight.isEmpty())
+            fWidth = fHeight * fRatio;
+        else
+        {
+            fWidth = aViewBoxNumbers[2];
+            fHeight = aViewBoxNumbers[3];
+        }
+    }
+    if (fWidth <= 0.0 || fHeight <= 0.0)
+        return false;
+    rWidth = fWidth;
+    rHeight = fHeight;
+    return true;
+}
+
+// The size in pixels of the bitmap that vcl::bitmap::loadFromSvg draws of a canvas of that size
+// in px, computed the way the primitive renderer does it. False for a bitmap that the renderer
+// would shrink to its limit of pixels.
+bool getSvgBitmapSize(double fWidth, double fHeight, double fScalingFactor, Size& rSize)
+{
+    const sal_uInt32 nDPI = 96 * fScalingFactor;
+    constexpr double fPxTo100thmm(o3tl::convert(1.0, o3tl::Length::px, o3tl::Length::mm100));
+    const sal_uInt32 nWidth(basegfx::fround(
+        o3tl::convert(fWidth * fPxTo100thmm, o3tl::Length::mm100, o3tl::Length::in) * nDPI));
+    const sal_uInt32 nHeight(basegfx::fround(
+        o3tl::convert(fHeight * fPxTo100thmm, o3tl::Length::mm100, o3tl::Length::in) * nDPI));
+    if (nWidth == 0 || nHeight == 0 || sal_uInt64(nWidth) * nHeight > 256 * 256)
+        return false;
+    rSize = Size(nWidth, nHeight);
+    return true;
+}
+
 void loadImageFromStream(std::shared_ptr<SvStream> const & xStream, OUString const & rPath, ImageRequestParameters& rParameters)
 {
     bool bConvertToDarkTheme = rParameters.convertToDarkTheme();
@@ -185,13 +314,7 @@ void loadImageFromStream(std::shared_ptr<SvStream> const & xStream, OUString con
     {
         rParameters.mbWriteImageToCache = true; // We always want to cache a SVG image
         Bitmap aTmp;
-        #ifdef _WIN32
-           // tdf#153421. Do not scale, individual crop handles are created from it using pixel unit.
-           if (rPath.endsWith("cropmarkers.svg"))
-               vcl::bitmap::loadFromSvg(*xStream, rPath, aTmp, 1.0);
-           else
-        #endif
-        vcl::bitmap::loadFromSvg(*xStream, rPath, aTmp, aScalePercentage / 100.0);
+        vcl::bitmap::loadFromSvg(*xStream, rPath, aTmp, svgScalingFactor(rPath, aScalePercentage));
         rParameters.mrBitmap = std::move(aTmp);
 
         if (bConvertToDarkTheme)
@@ -463,6 +586,115 @@ bool ImplImageTree::doLoadImage(ImageRequestParameters& rParameters)
     }
 
     return bFound;
+}
+
+bool ImplImageTree::getImageSize(OUString const & rName, OUString const & rStyle, Size & rSize,
+                                 bool localized, const ImageLoadFlags eFlags,
+                                 sal_Int32 nScalePercentage)
+{
+    OUString aCurrentStyle(rStyle);
+    while (!aCurrentStyle.isEmpty())
+    {
+        try
+        {
+            Bitmap aBitmap;
+            ImageRequestParameters aParameters(rName, aCurrentStyle, aBitmap, localized, eFlags,
+                                               nScalePercentage);
+            switch (doGetImageSize(aParameters, rSize))
+            {
+                case SizeLookup::Found:
+                    return true;
+                case SizeLookup::Unknown:
+                    return false;
+                case SizeLookup::NotFound:
+                    break;
+            }
+        }
+        catch (cpo::uno::RuntimeException &)
+        {}
+
+        aCurrentStyle = fallbackStyle(aCurrentStyle);
+    }
+    return false;
+}
+
+ImplImageTree::SizeLookup ImplImageTree::doGetImageSize(ImageRequestParameters& rParameters,
+                                                        Size& rSize)
+{
+    setStyle(rParameters.msStyle);
+
+    // An icon that is drawn already has the size of its bitmap.
+    if (iconCacheLookup(rParameters))
+    {
+        rSize = rParameters.mrBitmap.GetSizePixel();
+        return SizeLookup::Found;
+    }
+
+    SizeCache& rSizeCache = getCurrentIconSet().maScaledSizeCaches[rParameters.mnScalePercentage];
+    const OUString& rRealName = getRealImageName(rParameters.msName);
+    auto it = rSizeCache.find(rRealName);
+    if (it != rSizeCache.end() && it->second.first == rParameters.mbLocalized)
+    {
+        rSize = it->second.second;
+        return SizeLookup::Found;
+    }
+
+    // A desktop profile keeps the drawn icon, and doLoadImage takes it from there.
+    if (!comphelper::COKit::isActive()
+        && urlExists(getIconCacheUrl(createVariant(rParameters), rParameters)))
+        return SizeLookup::Unknown;
+
+    if (!checkPathAccess())
+        return SizeLookup::NotFound;
+
+    // The file that doLoadImage would draw.
+    const LanguageTag aLanguageTag = Application::GetSettings().GetUILanguageTag();
+    const uno::Reference<container::XNameAccess>& rNameAccess = getCurrentIconSet().maNameAccess;
+    for (OUString const & rPath : getPaths(rParameters.msName, aLanguageTag))
+    {
+        if (!rNameAccess->hasByName(rPath))
+            continue;
+
+        // A bitmap in another format is cheap to decode, and it has the size of the decoded
+        // bitmap, which is kept with the other icons.
+        if (!rPath.endsWith(".svg"))
+        {
+            if (!doLoadImage(rParameters))
+                return SizeLookup::Unknown;
+            rSize = rParameters.mrBitmap.GetSizePixel();
+            return SizeLookup::Found;
+        }
+
+        std::shared_ptr<SvMemoryStream> pStream;
+        try
+        {
+            uno::Reference<io::XInputStream> xStream;
+            if (!(rNameAccess->getByName(rPath) >>= xStream) || !xStream.is())
+                return SizeLookup::Unknown;
+            pStream = wrapStream(xStream);
+        }
+        catch (const uno::RuntimeException&)
+        {
+            throw;
+        }
+        catch (const uno::Exception&)
+        {
+            // doLoadImage tells what is wrong with the file when it draws it.
+            return SizeLookup::Unknown;
+        }
+        double fWidth, fHeight;
+        Size aSize;
+        if (!readSvgCanvasSize(*pStream, fWidth, fHeight)
+            || !getSvgBitmapSize(fWidth, fHeight,
+                                 svgScalingFactor(rPath, rParameters.scalePercentage()), aSize))
+            return SizeLookup::Unknown;
+
+        rSizeCache[rRealName] = std::make_pair(rParameters.mbLocalized, aSize);
+        rSize = aSize;
+        return SizeLookup::Found;
+    }
+
+    return SizeLookup::NotFound;
 }
 
 void ImplImageTree::shutdown()

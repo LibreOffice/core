@@ -54,6 +54,15 @@ bool ImageTree::loadImage(OUString const & rName, OUString const & rStyle,
     return loadImage(rName, rStyle, rBitmap, bLocalized, -1, eFlags);
 }
 
+bool ImageTree::getImageSize(OUString const & rName, OUString const & rStyle,
+                             Size & rSize, bool bLocalized,
+                             sal_Int32 nScalePercentage,
+                             const ImageLoadFlags eFlags)
+{
+    return mpImplImageTree->getImageSize(rName, rStyle, rSize, bLocalized, eFlags,
+                                         nScalePercentage);
+}
+
 cpo::uno::Reference<css::container::XNameAccess> const & ImageTree::getNameAccess()
 {
     return mpImplImageTree->getNameAccess();
