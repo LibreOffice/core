@@ -5245,6 +5245,29 @@ static void createDocumentView(int tabId)
                                 .Get(),
                             &readyToken);
 
+                        // A renderer of the web view that crashed or hangs leaves a white window:
+                        // load the page again. An open document lives in the engine and rejoins its
+                        // session (see HULLO). When the browser process exits, the whole web view is
+                        // gone; that is only logged.
+                        EventRegistrationToken processFailedToken;
+                        webView->add_ProcessFailed(
+                            Microsoft::WRL::Callback<ICoreWebView2ProcessFailedEventHandler>(
+                                [](ICoreWebView2* sender, ICoreWebView2ProcessFailedEventArgs* args)
+                                    -> HRESULT
+                                {
+                                    COREWEBVIEW2_PROCESS_FAILED_KIND kind;
+                                    if (FAILED(args->get_ProcessFailedKind(&kind)))
+                                        return S_OK;
+                                    LOG_ERR("WebView2 process failed, kind " << static_cast<int>(kind));
+                                    if (kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
+                                        || kind
+                                               == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE)
+                                        sender->Reload();
+                                    return S_OK;
+                                })
+                                .Get(),
+                            &processFailedToken);
+
                         EventRegistrationToken token;
                         HRESULT hr;
 
