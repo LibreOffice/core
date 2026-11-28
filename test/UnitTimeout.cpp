@@ -843,10 +843,8 @@ void UnitTimeoutStall::invokeWSDTest()
     session->asyncRequest(request, poller);
     session->sendMessage("load url=" + documentURL);
 
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(90);
-    while (!_stallOver && std::chrono::steady_clock::now() < deadline)
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    LOK_ASSERT_MESSAGE("The document's poll did not stall", _stallOver.load());
+    LOK_ASSERT_MESSAGE("The document's poll did not stall",
+                       helpers::waitForFlag(_stallOver, std::chrono::seconds(90)));
 
     // The client answered the ping during the stall, and the poll reads that pong now.
     std::this_thread::sleep_for(std::chrono::seconds(5));

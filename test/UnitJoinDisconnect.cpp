@@ -445,14 +445,7 @@ public:
 
 namespace
 {
-/// Waits until the flag is set, for up to 30 seconds. Returns whether it was set.
-bool waitForFlag(const std::atomic<bool>& flag)
-{
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
-    while (!flag && std::chrono::steady_clock::now() < deadline)
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    return flag;
-}
+using helpers::waitForFlag;
 } // namespace
 
 /// A client that is disconnected for a full send queue leaves the way a closing view does: the

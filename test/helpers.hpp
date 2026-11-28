@@ -39,6 +39,7 @@
 #include <Poco/Path.h>
 #include <Poco/URI.h>
 
+#include <atomic>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -87,6 +88,10 @@ public:
 };
 
 std::vector<char> genRandomData(const size_t size);
+
+/// Waits until the flag is set, for up to the given time. Returns whether it was set.
+bool waitForFlag(const std::atomic<bool>& flag,
+                 std::chrono::milliseconds timeout = std::chrono::seconds(30));
 
 std::string genRandomString(const size_t size);
 

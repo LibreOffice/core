@@ -15,6 +15,8 @@
 
 #include <zstd.h>
 
+#include <thread>
+
 namespace helpers
 {
 
@@ -79,6 +81,14 @@ void MultipartFormBody::applyTo(http::Request& request) const
     body += "--" + _boundary + "--\r\n";
 
     request.setBody(std::move(body), "multipart/form-data; boundary=" + _boundary);
+}
+
+bool waitForFlag(const std::atomic<bool>& flag, std::chrono::milliseconds timeout)
+{
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    while (!flag && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    return flag;
 }
 
 std::vector<char> genRandomData(const size_t size)
