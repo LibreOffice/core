@@ -127,6 +127,15 @@ static oslSignalAction VCLExceptionSignal_impl( void* /*pData*/, oslSignalInfo* 
     if ( bIn  || g_bIsLeanException)
         return osl_Signal_ActCallNextHdl;
 
+#ifdef _WIN32
+    // In COKit there is no UI to show and no document to rescue here, and the
+    // abort below would end the process with exit(255). Pass the crash on to
+    // Windows Error Reporting instead: it keeps a local dump for the app and
+    // reports crashes of the Store package to Partner Center.
+    if (comphelper::COKit::isActive())
+        return osl_Signal_ActCallNextHdl;
+#endif
+
     ExceptionCategory nVCLException = ExceptionCategory::NONE;
 
     // UAE

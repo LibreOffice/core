@@ -139,6 +139,10 @@ long WINAPI signalHandlerFunction(LPEXCEPTION_POINTERS lpEP)
     switch (action)
     {
         case osl_Signal_ActCallNextHdl:
+            // a filter set before ours (e.g. by the hosting app) comes next;
+            // without one, Windows Error Reporting gets the crash
+            if (pPreviousHandler)
+                return pPreviousHandler(lpEP);
             return EXCEPTION_CONTINUE_SEARCH;
 
         case osl_Signal_ActAbortApp:
