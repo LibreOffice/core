@@ -482,6 +482,56 @@ Package* Lightproof::getPackage(const lang::Locale& rLocale)
     return pResult;
 }
 
+void Lightproof::compilePattern(const RuleFile& rFile, sal_uInt32 nRuleIndex,
+                                CompiledRule& rCompiled)
+{
+    const Rule& rRule = rFile.getRule(nRuleIndex);
+    rCompiled.bCompiled = true;
+    rCompiled.aIdentifier = rFile.getString(rRule.nPattern);
+    UErrorCode nStatus = U_ZERO_ERROR;
+    UParseError aParseError;
+    // A rule written "(?iu)" had the i taken out of it before the
+    // pattern was compiled, and the patterns are written to match
+    // both cases themselves ("[Aa] [Aa]"). The flag stays on the rule
+    // because the suggestion for such a rule is capitalised to match
+    // what was found, which is the only thing it ever meant.
+    const sal_uInt32 nPatternFlags
+        = rRule.nFlags & ~static_cast<sal_uInt32>(UREGEX_CASE_INSENSITIVE);
+    rCompiled.pPattern.reset(icu::RegexPattern::compile(toIcu(rCompiled.aIdentifier),
+                                                        nPatternFlags, aParseError, nStatus));
+    if (U_FAILURE(nStatus))
+    {
+        SAL_WARN("lingucomponent.lightproof",
+                 "rule " << nRuleIndex << " of " << rFile.getPackage() << " does not compile");
+        rCompiled.pPattern.reset();
+    }
+}
+
+void Lightproof::initialize(const cpo::uno::Sequence<cpo::uno::Any>& rArguments)
+{
+    OUString aMode;
+    if (rArguments.getLength() != 1 || !(rArguments[0] >>= aMode) || aMode != "preload")
+        return;
+
+    osl::MutexGuard aGuard(linguistic::GetLinguMutex());
+    discoverPackages();
+    // A document compiles the rules without a filter word on its first check, whatever its text,
+    // so they are compiled here once for every document that follows.
+    for (const lang::Locale& rLocale : m_aSupportedLocales)
+    {
+        Package* pPackage = getPackage(rLocale);
+        if (pPackage == nullptr)
+            continue;
+        const RuleFile& rFile = *pPackage->pFile;
+        for (sal_uInt32 nRuleIndex = 0; nRuleIndex < rFile.getRuleCount(); ++nRuleIndex)
+        {
+            CompiledRule& rCompiled = pPackage->aRules[nRuleIndex];
+            if (rFile.getRule(nRuleIndex).nFilter == 0 && !rCompiled.bCompiled)
+                compilePattern(rFile, nRuleIndex, rCompiled);
+        }
+    }
+}
+
 cpo::uno::Sequence<lang::Locale> Lightproof::getLocales()
 {
     osl::MutexGuard aGuard(linguistic::GetLinguMutex());
@@ -546,32 +596,16 @@ ProofreadingResult Lightproof::doProofreading(
         CompiledRule& rCompiled = pPackage->aRules[nRuleIndex];
 
         if (!rCompiled.bCompiled)
+            compilePattern(rFile, nRuleIndex, rCompiled);
+        if (rCompiled.pPattern && !rCompiled.pMatcher)
         {
-            rCompiled.bCompiled = true;
-            rCompiled.aIdentifier = rFile.getString(rRule.nPattern);
             UErrorCode nStatus = U_ZERO_ERROR;
-            UParseError aParseError;
-            // A rule written "(?iu)" had the i taken out of it before the
-            // pattern was compiled, and the patterns are written to match
-            // both cases themselves ("[Aa] [Aa]"). The flag stays on the rule
-            // because the suggestion for such a rule is capitalised to match
-            // what was found, which is the only thing it ever meant.
-            const sal_uInt32 nPatternFlags
-                = rRule.nFlags & ~static_cast<sal_uInt32>(UREGEX_CASE_INSENSITIVE);
-            rCompiled.pPattern.reset(icu::RegexPattern::compile(
-                toIcu(rCompiled.aIdentifier), nPatternFlags, aParseError, nStatus));
+            rCompiled.pMatcher.reset(rCompiled.pPattern->matcher(nStatus));
+            // A rule whose matcher cannot be made is dropped, so it is not tried again.
             if (U_FAILURE(nStatus))
             {
-                SAL_WARN("lingucomponent.lightproof", "rule " << nRuleIndex << " of "
-                                                              << rFile.getPackage()
-                                                              << " does not compile");
+                rCompiled.pMatcher.reset();
                 rCompiled.pPattern.reset();
-            }
-            else
-            {
-                rCompiled.pMatcher.reset(rCompiled.pPattern->matcher(nStatus));
-                if (U_FAILURE(nStatus))
-                    rCompiled.pMatcher.reset();
             }
         }
         if (!rCompiled.pMatcher)

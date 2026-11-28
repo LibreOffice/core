@@ -15,6 +15,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/configuration/theDefaultProvider.hpp>
 #include <com/sun/star/lang/Locale.hpp>
+#include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceDisplayName.hpp>
 #include <com/sun/star/linguistic2/LinguServiceEvent.hpp>
 #include <com/sun/star/linguistic2/LinguServiceEventFlags.hpp>
@@ -180,6 +181,25 @@ CPPUNIT_TEST_FIXTURE(LightproofTest, testRussianEllipsis)
     CPPUNIT_ASSERT_EQUAL(u"…"_ustr, aErrors[0].aSuggestions[0]);
     CPPUNIT_ASSERT_EQUAL(u"Символ многоточия."_ustr,
                          aErrors[0].aShortComment);
+}
+
+// A checker that compiled its rules ahead of use reports the same errors as one that compiles
+// them on first use, for a rule without a filter word and for a rule with one.
+CPPUNIT_TEST_FIXTURE(LightproofTest, testPreload)
+{
+    uno::Reference<lang::XInitialization> xInit(getProofreader(), uno::UNO_QUERY_THROW);
+    xInit->initialize({ uno::Any(u"preload"_ustr) });
+
+    const Sequence<linguistic2::SingleProofreadingError> aEllipsis
+        = check(u"Вот так ... и всё."_ustr);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aEllipsis.getLength());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(8), aEllipsis[0].nErrorStart);
+    CPPUNIT_ASSERT_EQUAL(u"…"_ustr, aEllipsis[0].aSuggestions[0]);
+
+    const Sequence<linguistic2::SingleProofreadingError> aWord = check(u"Here foo is."_ustr);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aWord.getLength());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(5), aWord[0].nErrorStart);
+    CPPUNIT_ASSERT_EQUAL(u"bar"_ustr, aWord[0].aSuggestions[0]);
 }
 
 // A rule whose condition is an option that defaults on fires.

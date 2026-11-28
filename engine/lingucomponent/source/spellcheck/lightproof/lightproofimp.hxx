@@ -10,6 +10,7 @@
 
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/lang/Locale.hpp>
+#include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceDisplayName.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/linguistic2/ProofreadingResult.hpp>
@@ -34,15 +35,15 @@
 
 namespace lightproof
 {
-// A rule with its ICU pattern built. Patterns are compiled on a rule's first
-// use rather than at load, because most rules in a package are never reached
-// by a given document.
+// A rule with its ICU pattern built on first use, or by the preload for a rule without a filter
+// word. The matcher holds the state of a search, so it is made on its first use, after the pattern.
 struct CompiledRule
 {
     std::unique_ptr<icu::RegexPattern> pPattern;
     std::unique_ptr<icu::RegexMatcher> pMatcher;
     // The pattern text, which is also the rule's identifier for ignoreRule().
     OUString aIdentifier;
+    // Whether the pattern was compiled, which leaves pPattern empty when it does not compile.
     bool bCompiled = false;
 };
 
@@ -61,7 +62,8 @@ struct Package
 class Lightproof final
     : public cppu::WeakImplHelper<css::linguistic2::XProofreader,
                                   css::linguistic2::XLinguServiceEventBroadcaster,
-                                  css::lang::XServiceDisplayName, css::lang::XServiceInfo>,
+                                  css::lang::XServiceDisplayName, css::lang::XInitialization,
+                                  css::lang::XServiceInfo>,
       public Host
 {
 public:
@@ -96,6 +98,10 @@ public:
     // XServiceDisplayName
     OUString getServiceDisplayName(const css::lang::Locale& rLocale) override;
 
+    // XInitialization: the single argument "preload" compiles the patterns of the rules without
+    // a filter word, in every package of an allowed language.
+    void initialize(const cpo::uno::Sequence<cpo::uno::Any>& rArguments) override;
+
     // Host
     bool spell(const css::lang::Locale& rLocale, const OUString& rWord) override;
     OUString morph(const css::lang::Locale& rLocale, const OUString& rWord,
@@ -126,6 +132,9 @@ private:
     void loadOptions(Package& rPackage);
     // Rereads every loaded package's options.
     void reloadOptions();
+    // Compiles the pattern of a rule, and leaves no pattern when it does not compile.
+    static void compilePattern(const RuleFile& rFile, sal_uInt32 nRuleIndex,
+                               CompiledRule& rCompiled);
     // Asks the documents to check again.
     void broadcastProofreadAgain();
 

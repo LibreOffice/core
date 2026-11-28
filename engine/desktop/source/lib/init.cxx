@@ -11856,6 +11856,20 @@ static void preloadData()
     }
     std::cerr << "\n";
 
+    std::cerr << "Preload Lightproof rules\n";
+    try
+    {
+        uno::Reference<lang::XInitialization> xLightproof(
+            comphelper::getProcessServiceFactory()->createInstance(u"cpo.lingu.Lightproof"_ustr),
+            uno::UNO_QUERY);
+        if (xLightproof.is())
+            xLightproof->initialize({ uno::Any(u"preload"_ustr) });
+    }
+    catch (const cpo::uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("kit", "cannot preload the Lightproof rules");
+    }
+
     std::cerr << "Preloading breakiterator\n";
     if (aLocales.getLength())
     {
