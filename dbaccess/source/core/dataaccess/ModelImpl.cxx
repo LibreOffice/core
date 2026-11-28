@@ -1139,12 +1139,19 @@ bool ODatabaseModelImpl::checkMacrosOnLoading()
     xInteraction = m_aMediaDescriptor.getOrDefault( u"InteractionHandler"_ustr, xInteraction );
     const bool bHasMacros = m_aMacroMode.hasMacros();
     // Since Base does not support document signatures, we always assume that the content signature is valid.
-    return m_aMacroMode.checkMacrosOnLoading(xInteraction, true /*HasValidContentSignature*/, bHasMacros);
+    const bool bAllowed = m_aMacroMode.checkMacrosOnLoading(
+        xInteraction, true /*HasValidContentSignature*/, bHasMacros);
+    const SignatureState nSignatureState = getScriptingSignatureState();
+    m_bDocumentMacrosAllowed = bAllowed && documentStorageHasMacros()
+                               && nSignatureState != SignatureState::OK
+                               && nSignatureState != SignatureState::NOTVALIDATED;
+    return bAllowed;
 }
 
 void ODatabaseModelImpl::resetMacroExecutionMode()
 {
     m_aMacroMode = ::sfx2::DocumentMacroMode( *this );
+    m_bDocumentMacrosAllowed = false;
 }
 
 Reference< XStorageBasedLibraryContainer > ODatabaseModelImpl::getLibraryContainer( bool _bScript )
