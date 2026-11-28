@@ -23,6 +23,7 @@
 #include <utility>
 #include <vcl/bitmap.hxx>
 #include <vcl/customweld.hxx>
+#include <vcl/image.hxx>
 #include <vcl/outdev.hxx>
 #include <vcl/ptrstyle.hxx>
 
@@ -35,7 +36,8 @@ namespace sfx2::sidebar {
 class GripWidget : public weld::CustomWidgetController
 {
 private:
-    Bitmap maGrip;
+    // The icon is drawn when the grip is painted, its size is known before.
+    Image maGrip;
 public:
     virtual void SetDrawingArea(weld::DrawingArea* pDrawingArea) override
     {
@@ -45,7 +47,7 @@ public:
 
     virtual void StyleUpdated() override
     {
-        maGrip = Bitmap(u"sfx2/res/grip.png"_ustr);
+        maGrip = Image(StockImage::Yes, u"sfx2/res/grip.png"_ustr);
         Size aGripSize(maGrip.GetSizePixel());
         set_size_request(aGripSize.Width(), aGripSize.Height());
         weld::CustomWidgetController::StyleUpdated();
@@ -55,7 +57,7 @@ public:
     {
         rRenderContext.SetBackground(Theme::GetColor(Theme::Color_DeckTitleBarBackground));
         rRenderContext.Erase();
-        rRenderContext.DrawBitmap(Point(0, 0), maGrip);
+        rRenderContext.DrawBitmap(Point(0, 0), maGrip.GetBitmap());
     }
 };
 
