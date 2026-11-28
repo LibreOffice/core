@@ -28,6 +28,7 @@
 import argparse
 import ast
 import os
+import re
 import struct
 import sys
 
@@ -274,9 +275,32 @@ def translate_regex(pattern):
         out.append(c)
         i += 1
 
-    icu_pattern = "".join(out)
+    icu_pattern = split_word_class("".join(out))
     check_icu_classes(icu_pattern)
     return icu_pattern, flags, names
+
+
+# A negative lookbehind or lookahead around one class that is not negated, as in the word
+# boundaries that the rule generator puts on every rule: (?<![-\w\u2013.,\u00AD]).
+SPLIT_WORD_LOOKAROUND = re.compile(r"\(\?(<?)!\[(?!\^)((?:\\.|[^\]\\])*)\]\)")
+
+
+def split_word_class(pattern):
+    """Take \\w out of the class of each negative lookaround into a lookaround of its own.
+
+    (?<![S\\w]) matches where (?<!\\w)(?<![S]) does. ICU compiles a class that holds \\w into
+    a set of its own for every pattern, and a large one, while a bare \\w uses one set that all
+    patterns share: the 3293 Brazilian rules that always run took 70 MB instead of 33 MB.
+    """
+    def split(match):
+        tokens = re.findall(r"\\.|[^\\]", match.group(2))
+        if "\\w" not in tokens:
+            return match.group(0)
+        rest = "".join(token for token in tokens if token != "\\w")
+        look = "(?" + match.group(1) + "!"
+        return look + "\\w)" + (look + "[" + rest + "])" if rest else "")
+
+    return SPLIT_WORD_LOOKAROUND.sub(split, pattern)
 
 
 def check_icu_classes(pattern):
