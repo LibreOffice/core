@@ -19,6 +19,7 @@
 
 #include <sal/config.h>
 
+#include <cmath>
 #include <string_view>
 
 #include <xmloff/autolayout.hxx>
@@ -2737,11 +2738,11 @@ void SdXMLExport::exportAnnotations( const Reference<XDrawPage>& xDrawPage )
                 RealPoint2D aPosition( xAnnotation->getPosition() );
 
                 GetMM100UnitConverter().convertMeasureToXML(sStringBuffer,
-                        static_cast<sal_Int32>( aPosition.X * 100 ) );
+                        std::round( aPosition.X * 100 ) );
                 AddAttribute(XML_NAMESPACE_SVG, XML_X, sStringBuffer.makeStringAndClear());
 
                 GetMM100UnitConverter().convertMeasureToXML(sStringBuffer,
-                        static_cast<sal_Int32>( aPosition.Y * 100 ) );
+                        std::round( aPosition.Y * 100 ) );
                 AddAttribute(XML_NAMESPACE_SVG, XML_Y, sStringBuffer.makeStringAndClear());
 
                 RealSize2D aSize( xAnnotation->getSize() );
@@ -2749,10 +2750,10 @@ void SdXMLExport::exportAnnotations( const Reference<XDrawPage>& xDrawPage )
                 if( aSize.Width || aSize.Height )
                 {
                     GetMM100UnitConverter().convertMeasureToXML(sStringBuffer,
-                            static_cast<sal_Int32>( aSize.Width * 100 ) );
+                            std::round( aSize.Width * 100 ) );
                     AddAttribute(XML_NAMESPACE_SVG, XML_WIDTH, sStringBuffer.makeStringAndClear());
                     GetMM100UnitConverter().convertMeasureToXML(sStringBuffer,
-                            static_cast<sal_Int32>( aSize.Height * 100 ) );
+                            std::round( aSize.Height * 100 ) );
                     AddAttribute(XML_NAMESPACE_SVG, XML_HEIGHT, sStringBuffer.makeStringAndClear());
                 }
 
