@@ -363,7 +363,7 @@ sal_Int32 InternalData::appendRow()
 
 void InternalData::ensureRowCount( sal_Int32 nRowCount )
 {
-    if (nRowCount <= 0)
+    if (nRowCount == 0)
         return;
     if (o3tl::make_unsigned(nRowCount) > m_aRowLabels.size())
         m_aRowLabels.resize(nRowCount);
