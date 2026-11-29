@@ -758,6 +758,8 @@ public:
         const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText) const override;
     virtual std::vector<SfxParagraphContentControl> getKitParagraphContentControls(
         const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText) const override;
+    virtual std::vector<SfxParagraphObject> getKitParagraphAnchoredObjects(
+        const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText) const override;
     virtual std::optional<SfxContentControl> getKitObjectContentControl(
         const cpo::uno::Reference<css::accessibility::XAccessibleContext>& xContext) const override;
     virtual void flushPendingKitInvalidateTiles() override;

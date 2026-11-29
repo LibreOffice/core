@@ -46,6 +46,7 @@ enum class SfxParagraphArea;
 struct SfxParagraphComment;
 struct SfxContentControl;
 struct SfxParagraphContentControl;
+struct SfxParagraphObject;
 
 namespace com::sun::star {
     namespace i18n { struct Boundary; }
@@ -172,6 +173,9 @@ public:
     SfxParagraphArea GetArea() const;
     /// the content controls in this paragraph, by positions in its accessible text
     std::vector<SfxParagraphContentControl> GetContentControls();
+    /// the frames anchored to this paragraph or to its characters, by the positions of their
+    /// anchors in its accessible text
+    std::vector<SfxParagraphObject> GetAnchoredObjects();
     /// a content control, as the client of the Kit reads it
     static SfxContentControl GetContentControl(const SwContentControl& rControl);
 

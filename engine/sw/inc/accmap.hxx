@@ -61,6 +61,7 @@ enum class SfxParagraphArea;
 struct SfxParagraphComment;
 struct SfxContentControl;
 struct SfxParagraphContentControl;
+struct SfxParagraphObject;
 
 enum class AccessibleStates
 {
@@ -197,6 +198,10 @@ public:
     /// The content controls in an accessible paragraph, see
     /// SfxViewShell::getKitParagraphContentControls()
     static std::vector<SfxParagraphContentControl> GetParagraphContentControls(
+        const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText);
+    /// The objects anchored to an accessible paragraph or to its characters, see
+    /// SfxViewShell::getKitParagraphAnchoredObjects()
+    static std::vector<SfxParagraphObject> GetParagraphAnchoredObjects(
         const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText);
     /// The content control holding an accessible frame, see
     /// SfxViewShell::getKitObjectContentControl()

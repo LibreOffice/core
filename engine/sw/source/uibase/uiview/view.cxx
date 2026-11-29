@@ -2191,6 +2191,12 @@ std::vector<SfxParagraphContentControl> SwView::getKitParagraphContentControls(
     return SwAccessibleMap::GetParagraphContentControls(xText);
 }
 
+std::vector<SfxParagraphObject> SwView::getKitParagraphAnchoredObjects(
+    const uno::Reference<css::accessibility::XAccessibleText>& xText) const
+{
+    return SwAccessibleMap::GetParagraphAnchoredObjects(xText);
+}
+
 std::optional<SfxContentControl> SwView::getKitObjectContentControl(
     const uno::Reference<css::accessibility::XAccessibleContext>& xContext) const
 {

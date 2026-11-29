@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.4" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:font-face-decls>
+  <style:font-face style:name="Liberation Serif" svg:font-family="'Liberation Serif'"/>
+ </office:font-face-decls>
+ <office:styles>
+  <style:default-style style:family="paragraph">
+   <style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt"/>
+  </style:default-style>
+ </office:styles>
+ <office:body>
+  <office:text>
+   <text:p>First paragraph</text:p>
+   <text:p>Tied <draw:frame draw:name="Image1" text:anchor-type="char" svg:x="5in" svg:y="0in" svg:width="0.2in" svg:height="0.2in"><draw:image draw:mime-type="image/png"><office:binary-data>iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR42mNkYPjPQApgYiARjGoY1TB0NAAAPjABHxw3M2AAAAAASUVORK5CYII=</office:binary-data></draw:image><svg:title>A blue square</svg:title><svg:desc>A small square filled with blue</svg:desc></draw:frame>here.</text:p>
+   <text:p><draw:frame draw:name="Image2" text:anchor-type="paragraph" svg:x="5in" svg:y="0in" svg:width="0.2in" svg:height="0.2in"><draw:image draw:mime-type="image/png"><office:binary-data>iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGElEQVR42mNkWMBAEmBiYBjVMKphuGoAABzuAMDCiMROAAAAAElFTkSuQmCC</office:binary-data></draw:image><svg:title>A green square</svg:title></draw:frame>Beside a square.</text:p>
+   <text:p>Ends with a square<draw:frame draw:name="Image3" text:anchor-type="char" svg:x="5in" svg:y="0in" svg:width="0.2in" svg:height="0.2in"><draw:image draw:mime-type="image/png"><office:binary-data>iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGElEQVR42mP8f4eBJMDEwDCqYVTDcNUAAOBUAfv37w+pAAAAAElFTkSuQmCC</office:binary-data></draw:image><svg:title>A yellow square</svg:title></draw:frame></text:p>
+   <text:p>Last paragraph</text:p>
+  </office:text>
+ </office:body>
+</office:document>

@@ -1049,6 +1049,7 @@ struct ParagraphImage
     OUString aDescription;
     std::string_view aKind; // empty for an image
     OUString aShapeType; // e.g. "Rectangle", for a shape
+    bool bAnchored = false; // to the paragraph or to a character, not as a character
 
     bool operator==(const ParagraphImage&) const = default;
 };
@@ -1174,6 +1175,31 @@ collectImages(const uno::Reference<css::accessibility::XAccessibleText>& xAccTex
     return aResult;
 }
 
+// The images anchored as characters, and those anchored to the paragraph or to its characters
+std::vector<ParagraphImage>
+collectAllImages(const SfxViewShell* pViewShell,
+                 const uno::Reference<css::accessibility::XAccessibleText>& xAccText)
+{
+    std::vector<ParagraphImage> aResult = collectImages(xAccText);
+    if (!pViewShell)
+        return aResult;
+    for (const SfxParagraphObject& rObject : pViewShell->getKitParagraphAnchoredObjects(xAccText))
+    {
+        if (!rObject.xContext.is())
+            continue;
+        aResult.push_back({ .nPosition = rObject.nPosition,
+                            .aName = rObject.xContext->getAccessibleName(),
+                            .aDescription = rObject.xContext->getAccessibleDescription(),
+                            .aKind = getImageKind(rObject.xContext),
+                            .aShapeType = getShapeType(rObject.xContext),
+                            .bAnchored = true });
+    }
+    // an image anchored as a character comes first, for an older client taking the first image at
+    // a U+FFFC
+    std::ranges::stable_sort(aResult, {}, &ParagraphImage::nPosition);
+    return aResult;
+}
+
 // U+FFFC replaced by its object's name, dropped where no object matches
 OUString getTextWithObjectNames(const uno::Reference<css::accessibility::XAccessibleText>& xAccText)
 {
@@ -1260,6 +1286,8 @@ boost::property_tree::ptree makeImagesTree(const std::vector<ParagraphImage>& rI
             aImage.put("kind", std::string(rImage.aKind));
         if (!rImage.aShapeType.isEmpty())
             aImage.put("shapeType", rImage.aShapeType.toUtf8().getStr());
+        if (rImage.bAnchored)
+            aImage.put("anchored", true);
         aImages.push_back(std::make_pair("", aImage));
     }
     return aImages;
@@ -1375,7 +1403,7 @@ ContextParagraph contextParagraph(const SfxViewShell* pViewShell,
         aParagraph.aLinks = collectLinks(xText);
         aParagraph.aFormats = collectFormats(xText);
         aParagraph.aChanges = collectChanges(xText);
-        aParagraph.aImages = collectImages(xText);
+        aParagraph.aImages = collectAllImages(pViewShell, xText);
         aParagraph.aErrors = collectErrors(xText);
         if (pViewShell)
         {
@@ -3236,7 +3264,7 @@ bool KitDocumentFocusListener::updateParagraphInfo(const uno::Reference<css::acc
         std::vector<ParagraphLink> aLinks = collectLinks(xAccText);
         std::vector<ParagraphFormat> aFormats = collectFormats(xAccText);
         std::vector<ParagraphChange> aChanges = collectChanges(xAccText);
-        std::vector<ParagraphImage> aImages = collectImages(xAccText);
+        std::vector<ParagraphImage> aImages = collectAllImages(m_pViewShell, xAccText);
         std::vector<SfxParagraphComment> aComments
             = m_pViewShell ? m_pViewShell->getKitParagraphComments(xAccText)
                            : std::vector<SfxParagraphComment>();

@@ -21,6 +21,10 @@
 #include <numeric>
 #include <txtfrm.hxx>
 #include <flyfrm.hxx>
+#include <flyfrms.hxx>
+#include <fmtanchr.hxx>
+#include <frmfmt.hxx>
+#include <sortedobjs.hxx>
 #include <ftnfrm.hxx>
 #include <txtftn.hxx>
 #include <fmtftn.hxx>
@@ -3510,6 +3514,63 @@ std::vector<SfxParagraphContentControl> SwAccessibleParagraph::GetContentControl
         return rControl.nStart >= rControl.nEnd;
     });
     return aControls;
+}
+
+std::vector<SfxParagraphObject> SwAccessibleParagraph::GetAnchoredObjects()
+{
+    SolarMutexGuard aGuard;
+
+    const SwTextFrame* const pFrame = GetTextFrame();
+    if (!pFrame)
+        return {};
+
+    // a paragraph split across pages has a frame, and an accessible paragraph, per page
+    const TextFrameIndex nFrameStart = pFrame->GetOffset();
+    const SwTextFrame* const pFollow = pFrame->GetFollow();
+    const TextFrameIndex nFrameEnd
+        = pFollow ? pFollow->GetOffset() : TextFrameIndex(pFrame->GetText().getLength());
+    SwAccessiblePortionData& rPortions = GetPortionData();
+
+    // an object of a later page may be registered at the first frame
+    const SwTextFrame* pMaster = pFrame;
+    while (pMaster->IsFollow())
+        pMaster = pMaster->FindMaster();
+    std::vector<SfxParagraphObject> aObjects;
+    for (const SwTextFrame* pChain = pMaster; pChain; pChain = pChain->GetFollow())
+    {
+        const SwSortedObjs* pObjs = pChain->GetDrawObjs();
+        if (!pObjs)
+            continue;
+        for (SwAnchoredObject* pObj : *pObjs)
+        {
+            // shapes: not yet
+            const SwFlyFrame* pFly = pObj->DynCastFlyFrame();
+            if (!pFly || pObj->GetAnchorFrameContainingAnchPos() != pFrame)
+                continue;
+            // a floating table split across pages: its first piece only
+            if (pFly->IsFlyAtContentFrame()
+                && static_cast<const SwFlyAtContentFrame*>(pFly)->IsFollow())
+                continue;
+            const SwFormatAnchor& rAnchor = pFly->GetFormat()->GetAnchor();
+            const SwNode* pAnchorNode = rAnchor.GetAnchorNode();
+            TextFrameIndex nAnchor;
+            if (rAnchor.GetAnchorId() == RndStdIds::FLY_AT_CHAR && rAnchor.GetContentAnchor())
+                nAnchor = pFrame->MapModelToViewPos(*rAnchor.GetContentAnchor());
+            // in a paragraph merged over a deletion, the start of its own node
+            else if (rAnchor.GetAnchorId() == RndStdIds::FLY_AT_PARA && pAnchorNode
+                     && pAnchorNode->IsTextNode())
+                nAnchor = pFrame->MapModelToView(pAnchorNode->GetTextNode(), 0);
+            else
+                continue;
+            nAnchor = std::clamp(nAnchor, nFrameStart, nFrameEnd);
+            const uno::Reference<XAccessible> xAccessible = GetMap()->GetContext(pFly);
+            if (!xAccessible.is())
+                continue;
+            aObjects.push_back({ .nPosition = rPortions.GetAccessiblePosition(nAnchor),
+                                 .xContext = xAccessible->getAccessibleContext() });
+        }
+    }
+    return aObjects;
 }
 
 SfxContentControl SwAccessibleParagraph::GetContentControl(const SwContentControl& rControl)

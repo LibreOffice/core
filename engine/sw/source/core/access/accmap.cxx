@@ -1869,6 +1869,14 @@ SwAccessibleMap::GetParagraphContentControls(const uno::Reference<XAccessibleTex
     return {};
 }
 
+std::vector<SfxParagraphObject>
+SwAccessibleMap::GetParagraphAnchoredObjects(const uno::Reference<XAccessibleText>& xText)
+{
+    if (auto pParagraph = dynamic_cast<SwAccessibleParagraph*>(xText.get()))
+        return pParagraph->GetAnchoredObjects();
+    return {};
+}
+
 std::optional<SfxContentControl>
 SwAccessibleMap::GetObjectContentControl(const uno::Reference<XAccessibleContext>& xContext)
 {

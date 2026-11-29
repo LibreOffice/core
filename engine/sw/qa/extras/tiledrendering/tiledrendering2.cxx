@@ -3103,6 +3103,46 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphImage)
     CPPUNIT_ASSERT(!rImage.get_child_optional("kind"));
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphAnchoredImages)
+{
+    // Given an image anchored to a character of the second paragraph, and one anchored to the
+    // third paragraph:
+    createDoc("a11y-anchored-image.fodt");
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+    pWrtShell->Down(/*bSelect=*/false);
+    pWrtShell->Up(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // When the cursor moves into the second paragraph:
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then its image is reported at its anchor, which takes no character of the text:
+    CPPUNIT_ASSERT_EQUAL(std::string("Tied here."),
+                         aView.m_aA11yFocusedParagraph.get<std::string>("content"));
+    auto oImages = aView.m_aA11yFocusedParagraph.get_child_optional("images");
+    // Without the fix, there was no "images" node.
+    CPPUNIT_ASSERT(oImages);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), oImages->size());
+    const boost::property_tree::ptree& rImage = oImages->begin()->second;
+    CPPUNIT_ASSERT_EQUAL(5, rImage.get<int>("position"));
+    CPPUNIT_ASSERT_EQUAL(std::string("A blue square"), rImage.get<std::string>("name"));
+    CPPUNIT_ASSERT_EQUAL(std::string("A small square filled with blue"),
+                         rImage.get<std::string>("description"));
+    CPPUNIT_ASSERT(rImage.get<bool>("anchored"));
+
+    // And the paragraph after it reports the image anchored to it, at its start:
+    const boost::property_tree::ptree& rAfter
+        = aView.m_aA11yFocusedParagraph.get_child("afterImages").begin()->second;
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rAfter.size());
+    const boost::property_tree::ptree& rParaImage = rAfter.begin()->second;
+    CPPUNIT_ASSERT_EQUAL(0, rParaImage.get<int>("position"));
+    CPPUNIT_ASSERT_EQUAL(std::string("A green square"), rParaImage.get<std::string>("name"));
+    CPPUNIT_ASSERT(rParaImage.get<bool>("anchored"));
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphComments)
 {
     // Given a comment without a range, a range comment, and a range over two paragraphs:
@@ -3321,10 +3361,16 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphTextFrame)
     pWrtShell->Down(/*bSelect=*/false);
     Scheduler::ProcessEventsToIdle();
 
-    // Then that frame is not reported, as it stands for no character of the text:
+    // Then that frame is reported at the start of the paragraph, taking no character of the text:
     CPPUNIT_ASSERT_EQUAL(std::string("Ending with a frame."),
                          aView.m_aA11yFocusedParagraph.get<std::string>("content"));
-    CPPUNIT_ASSERT(!aView.m_aA11yFocusedParagraph.get_child_optional("images"));
+    boost::property_tree::ptree aParaImages = aView.m_aA11yFocusedParagraph.get_child("images");
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aParaImages.size());
+    const boost::property_tree::ptree& rParaFrame = aParaImages.begin()->second;
+    CPPUNIT_ASSERT_EQUAL(0, rParaFrame.get<int>("position"));
+    CPPUNIT_ASSERT_EQUAL(std::string("Frame2"), rParaFrame.get<std::string>("name"));
+    CPPUNIT_ASSERT_EQUAL(std::string("frame"), rParaFrame.get<std::string>("kind", ""));
+    CPPUNIT_ASSERT(rParaFrame.get<bool>("anchored"));
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yRenamedFrames)

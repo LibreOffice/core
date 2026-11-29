@@ -207,6 +207,14 @@ struct SfxParagraphContentControl : SfxContentControl
     bool operator==(const SfxParagraphContentControl&) const = default;
 };
 
+/// An object anchored to a paragraph or to one of its characters, not as a character, by the
+/// position of its anchor in the accessible text of the paragraph
+struct SfxParagraphObject
+{
+    sal_Int32 nPosition;
+    cpo::uno::Reference<css::accessibility::XAccessibleContext> xContext;
+};
+
 /// A cell of a sheet, by its column and row index
 struct SfxCellPosition
 {
@@ -623,6 +631,13 @@ public:
     /// The content controls in an accessible paragraph of this view, which the accessibility API
     /// lacks
     virtual std::vector<SfxParagraphContentControl> getKitParagraphContentControls(
+        const cpo::uno::Reference<css::accessibility::XAccessibleText>&) const
+    {
+        return {};
+    }
+    /// The objects anchored to an accessible paragraph of this view or to its characters, which
+    /// the accessibility tree has as children of the document, not of the paragraph
+    virtual std::vector<SfxParagraphObject> getKitParagraphAnchoredObjects(
         const cpo::uno::Reference<css::accessibility::XAccessibleText>&) const
     {
         return {};
