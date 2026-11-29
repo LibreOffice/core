@@ -793,6 +793,10 @@ public:
                             const std::string& tag, const std::string& mediaKey,
                             const std::string& field);
 
+    /// Answers 404 when the id or its file is unknown.
+    void handleDownloadRequest(const std::shared_ptr<Socket>& socket,
+                               const std::string& downloadId, bool serveAsAttachment);
+
     /// True if any flag to close, terminate, or to unload is set.
     bool isUnloading() const { return isUnloadingUnrecoverably() || _docState.isUnloadRequested(); }
 

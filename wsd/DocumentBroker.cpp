@@ -51,6 +51,7 @@
 #include <wsd/COOLWSD.hpp>
 #include <wsd/CacheUtil.hpp>
 #include <wsd/ClientSession.hpp>
+#include <wsd/ContentType.hpp>
 #if !MOBILEAPP
 #include <wsd/CollabBroker.hpp>
 #include <wsd/PreviewSession.hpp>
@@ -7946,6 +7947,79 @@ void DocumentBroker::handleClipboardRequest(ClipboardRequest type, const std::sh
 
     if (!handlePersistentClipboardRequest(type, socket, tag, true))
         LOG_ERR("Could not find matching session to handle clipboard request for " << viewId << " tag: " << tag);
+}
+
+void DocumentBroker::handleDownloadRequest(const std::shared_ptr<Socket>& socket,
+                                           const std::string& downloadId, bool serveAsAttachment)
+{
+    ASSERT_CORRECT_THREAD();
+
+    auto streamSocket = std::static_pointer_cast<StreamSocket>(socket);
+    const std::string url = getDownloadURL(downloadId);
+    const bool converted = isConvertedDownload(downloadId);
+    unregisterDownloadId(downloadId);
+
+    bool foundDownloadId = !url.empty();
+
+    const std::string decoded = Uri::decode(url);
+
+    const std::string jailRoot = COOLWSD::ChildRoot + _jailId;
+    const Poco::Path filePath(FileUtil::findFileInJail(COOLWSD::EnableMountNamespaces, jailRoot,
+                                                       JAILED_DOCUMENT_ROOT + decoded));
+    const std::string filePathAnonym = Anonymizer::anonymizeUrl(filePath.toString());
+
+    if (foundDownloadId && filePath.isAbsolute() && Poco::File(filePath).exists())
+    {
+        LOG_INF("HTTP request for: " << filePathAnonym);
+
+        const std::string& fileName = filePath.getFileName();
+        http::Response response(http::StatusCode::OK);
+        FileServerRequestHandler::hstsHeaders(response);
+
+        const std::string_view contentType = ContentType::fromFileName(fileName);
+        response.setContentType(std::string(contentType));
+        response.set("X-Content-Type-Options", "nosniff");
+        if (serveAsAttachment)
+            response.set("Content-Disposition",
+                         FileServerRequestHandler::attachmentDisposition(fileName));
+
+        // The slideshow is shown as an inline SVG with its own script.
+        if (serveAsAttachment || !converted || contentType != "image/svg+xml")
+            response.set("Content-Security-Policy", "sandbox");
+
+        if (COOLWSD::WASMEnabled)
+        {
+            response.add("Cross-Origin-Opener-Policy", "same-origin");
+            response.add("Cross-Origin-Embedder-Policy", "require-corp");
+            response.add("Cross-Origin-Resource-Policy", "cross-origin");
+        }
+
+        try
+        {
+            http::InputFile file(FileUtil::openLocalFileInJail(
+                COOLWSD::EnableMountNamespaces, jailRoot, filePath.toString()));
+            HttpHelper::sendFileAndShutdown(streamSocket, file, response);
+        }
+        catch (const Poco::Exception& exc)
+        {
+            LOG_ERR("Error sending file to client: "
+                    << exc.displayText()
+                    << (exc.nested() ? " (" + exc.nested()->displayText() + ")" : ""));
+            HttpHelper::sendErrorAndShutdown(http::StatusCode::InternalServerError, streamSocket);
+        }
+
+        FileUtil::removeLocalFileInJail(COOLWSD::EnableMountNamespaces, jailRoot,
+                                        filePath.toString());
+    }
+    else
+    {
+        if (foundDownloadId)
+            LOG_ERR("Download file [" << filePathAnonym << "] not found.");
+        else
+            LOG_ERR("Download with id [" << downloadId << "] not found.");
+
+        HttpHelper::sendErrorAndShutdown(http::StatusCode::NotFound, streamSocket);
+    }
 }
 
 void DocumentBroker::handleMediaRequest(const std::string_view range,

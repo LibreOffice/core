@@ -3241,93 +3241,30 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
 
         std::unique_lock<std::mutex> docBrokersLock(DocBrokersMutex);
         auto docBrokerIt = DocBrokers.find(docKey);
-        if (docBrokerIt == DocBrokers.end())
+        if (docBrokerIt == DocBrokers.end() || !docBrokerIt->second->isAlive())
         {
             throw BadRequestException("DocKey [" + docKey + "] is invalid.");
         }
-
-        std::string downloadId = requestDetails[3];
-        std::string url = docBrokerIt->second->getDownloadURL(downloadId);
-        const bool converted = docBrokerIt->second->isConvertedDownload(downloadId);
-        docBrokerIt->second->unregisterDownloadId(downloadId);
-        std::string jailId = docBrokerIt->second->getJailId();
-
+        std::shared_ptr<DocumentBroker> docBroker = docBrokerIt->second;
         docBrokersLock.unlock();
 
-        bool foundDownloadId = !url.empty();
+        const Poco::URI postRequestUri(request.getURI());
+        const Poco::URI::QueryParameters postRequestQueryParams =
+            postRequestUri.getQueryParameters();
+        bool serveAsAttachment = true;
+        const auto attachmentIt =
+            std::find_if(postRequestQueryParams.begin(), postRequestQueryParams.end(),
+                         [](const std::pair<std::string, std::string>& element)
+                         { return element.first == "attachment"; });
+        if (attachmentIt != postRequestQueryParams.end())
+            serveAsAttachment = attachmentIt->second != "0";
 
-        const std::string decoded = Uri::decode(url);
-
-        const std::string jailRoot = COOLWSD::ChildRoot + jailId;
-        const Poco::Path filePath(FileUtil::findFileInJail(COOLWSD::EnableMountNamespaces, jailRoot,
-                                                           JAILED_DOCUMENT_ROOT + decoded));
-        const std::string filePathAnonym = Anonymizer::anonymizeUrl(filePath.toString());
-
-        if (foundDownloadId && filePath.isAbsolute() && Poco::File(filePath).exists())
-        {
-            LOG_INF("HTTP request for: " << filePathAnonym);
-
-            const std::string& fileName = filePath.getFileName();
-            const Poco::URI postRequestUri(request.getURI());
-            const Poco::URI::QueryParameters postRequestQueryParams =
-                postRequestUri.getQueryParameters();
-
-            bool serveAsAttachment = true;
-            const auto attachmentIt =
-                std::find_if(postRequestQueryParams.begin(), postRequestQueryParams.end(),
-                             [](const std::pair<std::string, std::string>& element)
-                             { return element.first == "attachment"; });
-            if (attachmentIt != postRequestQueryParams.end())
-                serveAsAttachment = attachmentIt->second != "0";
-
-            http::Response response(http::StatusCode::OK);
-            FileServerRequestHandler::hstsHeaders(response);
-
-            const std::string_view contentType = ContentType::fromFileName(fileName);
-            response.setContentType(std::string(contentType));
-            response.set("X-Content-Type-Options", "nosniff");
-            if (serveAsAttachment)
-                response.set("Content-Disposition",
-                             FileServerRequestHandler::attachmentDisposition(fileName));
-
-            // The slideshow is shown as an inline SVG with its own script.
-            if (serveAsAttachment || !converted || contentType != "image/svg+xml")
-                response.set("Content-Security-Policy", "sandbox");
-
-            if (COOLWSD::WASMEnabled)
-            {
-                response.add("Cross-Origin-Opener-Policy", "same-origin");
-                response.add("Cross-Origin-Embedder-Policy", "require-corp");
-                response.add("Cross-Origin-Resource-Policy", "cross-origin");
-            }
-
-            try
-            {
-                http::InputFile file(FileUtil::openLocalFileInJail(
-                    COOLWSD::EnableMountNamespaces, jailRoot, filePath.toString()));
-                HttpHelper::sendFile(socket, file, response);
-            }
-            catch (const Poco::Exception& exc)
-            {
-                LOG_ERR("Error sending file to client: "
-                        << exc.displayText()
-                        << (exc.nested() ? " (" + exc.nested()->displayText() + ")" : ""));
-            }
-
-            FileUtil::removeLocalFileInJail(COOLWSD::EnableMountNamespaces, jailRoot,
-                                            filePath.toString());
-        }
-        else
-        {
-            if (foundDownloadId)
-                LOG_ERR("Download file [" << filePathAnonym << "] not found.");
-            else
-                LOG_ERR("Download with id [" << downloadId << "] not found.");
-
-            HttpHelper::sendErrorAndShutdown(http::StatusCode::NotFound, socket);
-            return true;
-        }
-        return false;
+        docBroker->setupTransfer(
+            disposition,
+            [docBroker, downloadId = requestDetails[3],
+             serveAsAttachment](const std::shared_ptr<Socket>& moveSocket)
+            { docBroker->handleDownloadRequest(moveSocket, downloadId, serveAsAttachment); });
+        return false; // async
     }
     else if (requestDetails.equals(1, "render-search-result"))
     {

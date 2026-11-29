@@ -366,8 +366,8 @@ UnitBase::TestResult UnitSession::testSlideShow()
             dlSession->syncRequest(requestSVG, *dlSocketPoller);
         // TST_LOG("Response (SVG): " << responseSVG->header().toString());
         LOK_ASSERT_EQUAL(http::StatusCode::OK, responseSVG->statusCode());
-        LOK_ASSERT_EQUAL(true, dlSession->isConnected());
-        LOK_ASSERT(http::Header::ConnectionToken::None ==
+        LOK_ASSERT_EQUAL(false, dlSession->isConnected());
+        LOK_ASSERT(http::Header::ConnectionToken::Close ==
                    responseSVG->header().getConnectionToken());
 
         LOK_ASSERT_EQUAL_STR("image/svg+xml", responseSVG->header().getContentType());
@@ -440,12 +440,10 @@ UnitBase::TestResult UnitSession::testSlideShowMultiDL()
 
         for (dlIter = 0; dlIter < dlCount; ++dlIter)
         {
-            // Still connected on sub-sequent commands and downloads?
+            // The websocket stays connected across downloads. The server ends the http
+            // connection after each download, and dlSession connects again for the next request.
             if (dlIter > 0)
-            {
                 LOK_ASSERT_EQUAL(true, wsdSession->isConnected());
-                LOK_ASSERT_EQUAL(true, dlSession->isConnected());
-            }
 
             // download favicon
             {
@@ -499,8 +497,8 @@ UnitBase::TestResult UnitSession::testSlideShowMultiDL()
                 const std::shared_ptr<const http::Response> responseSVG = dlSession->syncRequest(requestSVG, *dlSocketPoller);
                 // TST_LOG("Response (SVG): " << responseSVG->header().toString());
                 LOK_ASSERT_EQUAL(http::StatusCode::OK, responseSVG->statusCode());
-                LOK_ASSERT_EQUAL(true, dlSession->isConnected());
-                LOK_ASSERT(http::Header::ConnectionToken::None ==
+                LOK_ASSERT_EQUAL(false, dlSession->isConnected());
+                LOK_ASSERT(http::Header::ConnectionToken::Close ==
                            responseSVG->header().getConnectionToken());
 
                 LOK_ASSERT_EQUAL_STR("image/svg+xml", responseSVG->header().getContentType());
