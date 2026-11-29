@@ -740,7 +740,10 @@ void ImplPolygonPointFilter::Input( const Point& rPoint )
     {
         mnSize++;
         if ( mnSize > maPoly.mnPoints )
-            maPoly.ImplSetSize( mnSize );
+        {
+            const sal_uInt16 nGrown = std::min<sal_uInt32>(2 * maPoly.mnPoints, SAL_MAX_UINT16);
+            maPoly.ImplSetSize(std::max(mnSize, nGrown));
+        }
         maPoly.mxPointAry[mnSize-1] = rPoint;
     }
 }
