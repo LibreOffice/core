@@ -51,6 +51,10 @@
     "browser": true,
     "es6": true
   },
+  "settings": {
+    /// js/polyfills-android.js fills these in for older Android WebViews
+    "polyfills": ["structuredClone"]
+  },
   "parserOptions": {
     "ecmaVersion": 2017
   },

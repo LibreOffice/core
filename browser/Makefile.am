@@ -427,6 +427,16 @@ COOL_LIBS_JS +=\
 	l10n.js
 endif
 
+if ENABLE_ANDROIDAPP
+# For older system WebViews, see js/polyfills-android.js, which loads the script of
+# css-has-pseudo itself, only where :has() is missing
+COOL_LIBS_JS +=\
+	polyfills-android.js
+ON_DEMAND_NODE_MODULES_JS =\
+	node_modules/css-has-pseudo/dist/browser-global.js
+endif
+ON_DEMAND_NODE_MODULES_JS_DST = $(patsubst %.js,$(DIST_FOLDER)/%.js,$(ON_DEMAND_NODE_MODULES_JS))
+
 NODE_MODULES_JS_SRC = $(patsubst %.js,$(builddir)/%.js,$(NODE_MODULES_JS))
 NODE_MODULES_JS_DST = $(patsubst %.js,$(DIST_FOLDER)/%.js,$(NODE_MODULES_JS))
 
@@ -434,7 +444,7 @@ NODE_MODULES_JS_DST = $(patsubst %.js,$(DIST_FOLDER)/%.js,$(NODE_MODULES_JS))
 # dependency closure in the SBOM (consumed by scripts/create-sbom.py).
 sbom-shipped-js.txt: Makefile
 	@rm -f $@
-	@for f in $(NODE_MODULES_JS) $(WORKER_NODE_MODULES_JS); do echo "$$f"; done | sort -u > $@
+	@for f in $(NODE_MODULES_JS) $(WORKER_NODE_MODULES_JS) $(ON_DEMAND_NODE_MODULES_JS); do echo "$$f"; done | sort -u > $@
 
 COOL_LIBS_JS_SRC = $(patsubst %.js,$(srcdir)/js/%.js,$(COOL_LIBS_JS))
 COOL_LIBS_JS_DST = $(patsubst %.js,$(DIST_FOLDER)/%.js,$(COOL_LIBS_JS))
@@ -1355,6 +1365,7 @@ build-cool: \
 	eslint.done \
 	prettier.done \
 	$(WEBVIEW_SYNTAX_STAMP) \
+	$(ON_DEMAND_NODE_MODULES_JS_DST) \
 	$(L10N_MAPS_STAMP) \
 	$(UNO_L10N_STAMP) \
 	$(L10N_JSON) \
@@ -1455,7 +1466,7 @@ eslint.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC)
 	@touch $@
 
 prettier.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC)
-	$(call run_prettier_check,--debug-check $(srcdir)/src $(srcdir)/js/global.js $(srcdir)/js/plural.js $(srcdir)/js/app-dark-theme.js)
+	$(call run_prettier_check,--debug-check $(srcdir)/src $(srcdir)/js/global.js $(srcdir)/js/plural.js $(srcdir)/js/app-dark-theme.js $(srcdir)/js/polyfills-android.js)
 	@touch $@
 
 # Generate the localization map files from Langs.conf (the single source of
