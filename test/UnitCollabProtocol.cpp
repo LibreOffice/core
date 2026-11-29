@@ -15,6 +15,7 @@
 #include <common/JsonUtil.hpp>
 #include <common/Log.hpp>
 #include <helpers.hpp>
+#include <wsd/COOLWSD.hpp>
 #include <wsd/CollabSocketHandler.hpp>
 #include <wsd/ContentSecurityPolicy.hpp>
 
@@ -2052,6 +2053,144 @@ private:
     std::string getFileToken_;
 };
 
+// New access tokens that the client sends while an earlier one is still checked wait for that
+// check, and of them only the newest is checked after it:
+class UnitCollabTokenRenewalBurst: public WopiTestServer {
+public:
+    UnitCollabTokenRenewalBurst():
+        WopiTestServer("UnitCollabTokenRenewalBurst"), phase_(Phase::Connect),
+        releaseHeld_(false) {}
+
+    void configure(Poco::Util::LayeredConfiguration & config) override {
+        WopiTestServer::configure(config);
+        config.setBool("client_document_loading.enable", true);
+    }
+
+    bool handleCheckFileInfoRequest(
+        Poco::Net::HTTPRequest const & request, std::shared_ptr<StreamSocket> const & socket)
+        override
+    {
+        std::string token;
+        for (auto const & [name, value]: Poco::URI(request.getURI()).getQueryParameters()) {
+            if (name == "access_token") {
+                token = value;
+            }
+        }
+        checkedTokens_.push_back(token);
+        // The host answers the check of the token "one" only once the test lets it:
+        if (token == "one" && !releaseHeld_) {
+            heldSocket_ = socket;
+            heldResponse_ = makeCheckFileInfoResponse(request);
+            return true;
+        }
+        return WopiTestServer::handleCheckFileInfoRequest(request, socket);
+    }
+
+    std::unique_ptr<http::Response>
+    assertGetFileRequest(Poco::Net::HTTPRequest const & request) override
+    {
+        for (auto const & [name, value]: Poco::URI(request.getURI()).getQueryParameters()) {
+            if (name == "access_token") {
+                getFileToken_ = value;
+            }
+        }
+        return nullptr;
+    }
+
+    void invokeWSDTest() override {
+        switch (phase_) {
+        case Phase::Connect:
+            TRANSITION_STATE(phase_, Phase::WaitAuth);
+            collabWs_ = startCollabConnection(
+                socketPoll(),
+                Uri::encode(
+                    getWopiHostURI() + "/wopi/files/0?testname=UnitCollabTokenRenewalBurst")
+                    + "&testname=UnitCollabTokenRenewalBurst",
+                "first");
+            break;
+        case Phase::WaitAuth:
+            if (!pollCollabMessage(collabWs_, "user_list")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitHeldFetchUrl);
+            collabWs_->sendMessage(R"({"type":"access_token","token":"one"})");
+            collabWs_->sendMessage(R"({"type":"access_token","token":"two"})");
+            collabWs_->sendMessage(R"({"type":"access_token","token":"three"})");
+            // The answer to this fetch shows that the server got the three tokens before it:
+            collabWs_->sendMessage(R"({"type":"fetch","stream":"contents","requestId":"f1"})");
+            break;
+        case Phase::WaitHeldFetchUrl: {
+            if (!pollCollabMessage(collabWs_, "fetch_url")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitOneAccepted);
+            // The thread of the host answers the held check of the token "one", or else that check
+            // when it comes in later:
+            COOLWSD::getWebServerPoll()->addCallback([this] {
+                releaseHeld_ = true;
+                if (std::shared_ptr<StreamSocket> const socket = heldSocket_.lock()) {
+                    socket->sendAndShutdown(*heldResponse_);
+                }
+            });
+            break;
+        }
+        case Phase::WaitOneAccepted: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(collabWs_, "access_token");
+            if (!msg) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(true, msg->getValue<bool>("accepted"));
+            TRANSITION_STATE(phase_, Phase::WaitThreeAccepted);
+            break;
+        }
+        case Phase::WaitThreeAccepted: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(collabWs_, "access_token");
+            if (!msg) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(true, msg->getValue<bool>("accepted"));
+            TRANSITION_STATE(phase_, Phase::WaitFetchUrl);
+            collabWs_->sendMessage(R"({"type":"fetch","stream":"contents","requestId":"f2"})");
+            break;
+        }
+        case Phase::WaitFetchUrl: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(collabWs_, "fetch_url");
+            if (!msg) {
+                break;
+            }
+            std::shared_ptr<http::Response const> const response = http::get(
+                helpers::getTestServerURI(),
+                msg->getValue<std::string>("url") + "&testname=UnitCollabTokenRenewalBurst");
+            LOK_ASSERT_EQUAL(http::StatusCode::OK, response->statusLine().statusCode());
+            LOK_ASSERT_EQUAL(std::string("three"), getFileToken_);
+            LOK_ASSERT(
+                std::find(checkedTokens_.begin(), checkedTokens_.end(), "two")
+                == checkedTokens_.end());
+            TRANSITION_STATE(phase_, Phase::Done);
+            collabWs_->asyncShutdown();
+            passTest("Of the tokens sent during a check, only the newest was checked after it");
+            break;
+        }
+        case Phase::Done:
+            break;
+        }
+    }
+
+private:
+    STATE_ENUM(
+        Phase, Connect, WaitAuth, WaitHeldFetchUrl, WaitOneAccepted, WaitThreeAccepted,
+        WaitFetchUrl, Done)
+        phase_;
+
+    std::shared_ptr<http::WebSocketSession> collabWs_;
+    std::vector<std::string> checkedTokens_;
+    // The members that the thread of the host uses for the held check:
+    std::weak_ptr<StreamSocket> heldSocket_;
+    std::unique_ptr<http::Response> heldResponse_;
+    bool releaseHeld_;
+    std::string getFileToken_;
+};
+
 // A user who opens the document on /cool/ws, and can edit it, hears of the users who edit a local
 // copy of it (and not of those who only view it, also while one whose connection closed without a
 // "bye" can come back, and also when opening the document then), can ask them to edit together,
@@ -4071,7 +4210,7 @@ private:
 
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [41] { new UnitCollabProtocol(),
+    return new UnitBase* [42] { new UnitCollabProtocol(),
                                 new UnitCollabCheckFileInfoTransient(),
                                 new UnitCollabCheckFileInfoRetry(),
                                 new UnitCollabUploadRetry(), new UnitCollabUploadLanded(),
@@ -4107,6 +4246,7 @@ UnitBase** unit_create_wsd_multi(void)
                                 new UnitCollabConnections(), new UnitCollabClosedConnection(),
                                 new UnitCollabTokenRenewal(),
                                 new UnitCollabTokenRenewalDuringSignIn(),
+                                new UnitCollabTokenRenewalBurst(),
                                 new UnitCollabLocalEditors(),
                                 new UnitCollabLocalEditorConnections(),
                                 new UnitCollabExternalEditing(),

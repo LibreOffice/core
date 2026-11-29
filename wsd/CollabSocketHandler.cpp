@@ -406,6 +406,12 @@ void CollabSocketHandler::renewAccessToken(std::string const & token) {
         sendTextMessage(R"({"type":"access_token","accepted":false})");
         return;
     }
+    // One new token is checked at a time, and of those that arrive meanwhile only the newest is
+    // checked after it:
+    if (_renewalCheckFileInfo) {
+        _pendingAccessToken = token;
+        return;
+    }
     Poco::URI wopiUri(_wopiUri);
     wopiUri.addQueryParameter("access_token", token);
 
@@ -435,6 +441,13 @@ void CollabSocketHandler::onRenewalCheckFileInfoFinished(
     sendTextMessage(
         std::string(R"({"type":"access_token","accepted":)") + (accepted ? "true" : "false")
         + '}');
+
+    _renewalCheckFileInfo.reset();
+    if (_pendingAccessToken) {
+        std::string const next = *_pendingAccessToken;
+        _pendingAccessToken.reset();
+        renewAccessToken(next);
+    }
 }
 
 void CollabSocketHandler::onDisconnect()

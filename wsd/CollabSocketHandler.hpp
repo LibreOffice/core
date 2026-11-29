@@ -51,7 +51,8 @@ class CollabSocketHandler : public WebSocketHandler
     bool _checkFileInfoRetried = false;
     // The CheckFileInfo that a new access token from the client has to pass:
     std::shared_ptr<CheckFileInfo> _renewalCheckFileInfo;
-    // A new access token that the client sent while the sign-in was still running:
+    // A new access token that the client sent while the sign-in or the check of an earlier one was
+    // still running (the newest one):
     std::optional<std::string> _pendingAccessToken;
     std::weak_ptr<StreamSocket> _socketWeak;
     // Whether the server can speak to the client, given the client's protocol number:
