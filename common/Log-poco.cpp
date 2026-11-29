@@ -655,7 +655,7 @@ namespace Log
             Poco::FastMutex::ScopedLock lock(_rotateMutex);
 
             while (_compressingCount > 0)
-                _compressingComplete.wait(_rotateMutex, 1000);
+                _compressingComplete.tryWait(_rotateMutex, 1000);
 
             try
             {
@@ -673,7 +673,7 @@ namespace Log
             Poco::FastMutex::ScopedLock lock(_rotateMutex);
 
             while (_compressingCount > 0)
-                _compressingComplete.wait(_rotateMutex, 1000);
+                _compressingComplete.tryWait(_rotateMutex, 1000);
 
             const std::string path = file->path();
             delete file;
@@ -685,7 +685,7 @@ namespace Log
                 archiveCopy(path);
                 // The copy left behind is compressed before the numbers move on
                 while (_compressingCount > 0)
-                    _compressingComplete.wait(_rotateMutex, 1000);
+                    _compressingComplete.tryWait(_rotateMutex, 1000);
                 result = copyAndTruncate(path, path + ".copy", problem);
             }
             catch (const std::exception& exc)
