@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-22 20:33+0000\n"
+"PO-Revision-Date: 2026-11-26 10:44+0000\n"
 "Last-Translator: bittin1ddc447d824349b2 "
 "<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/collabora-online/"
@@ -3835,7 +3835,7 @@ msgstr "Hem"
 #: src/control/Control.NotebookbarImpress.js:974
 #: src/control/Control.NotebookbarImpress.js:1591
 msgid "New"
-msgstr "Nytt"
+msgstr "Ny"
 
 #: src/control/Control.BackstageView.ts:144
 #: src/control/backstage/OpenView.tsx:42
