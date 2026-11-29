@@ -259,7 +259,9 @@ var NotebookbarAccessibility = function() {
 						this.setTabItemDescription(element);
 						this.accessibilityInputElement.blur();
 						listbox.focus();
-						listbox.showPicker();
+						// HTMLSelectElement.showPicker() is new in Chromium 121
+						if (typeof listbox.showPicker === 'function')
+							listbox.showPicker();
 						this.filteredItem = null;
 						return true;
 					}
@@ -298,7 +300,8 @@ var NotebookbarAccessibility = function() {
 					if (selectTarget) {
 						this.setTabItemDescription(element);
 						selectTarget.focus();
-						selectTarget.showPicker();
+						if (typeof selectTarget.showPicker === 'function')
+							selectTarget.showPicker();
 					} else {
 						var clickTarget = element.querySelector('button.unobutton') || element;
 						const doFocusToMap = this.filteredItem && this.filteredItem.focusBack === true;
