@@ -413,7 +413,55 @@ public class LOActivity extends AppCompatActivity {
 
         startWatchingForHardwareKeyboard();
 
+        if (!checkWebViewVersion())
+            return;
+
         init();
+    }
+
+    /**
+     * The document UI runs in the system WebView. An older one than the browser code supports
+     * cannot even parse that code and shows just a blank document, so tell the user instead.
+     *
+     * @return true when the WebView is recent enough to load the document
+     */
+    private boolean checkWebViewVersion() {
+        final WebViewVersion webView = WebViewVersion.detect(this);
+        Log.i(TAG, "WebView: " + (webView.provider != null
+                ? webView.provider.packageName + " " + webView.provider.versionName : "unknown")
+                + ", Chromium " + webView.chromiumMajor
+                + ", required " + BuildConfig.MIN_WEBVIEW_VERSION);
+        if (webView.isSupported())
+            return true;
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(getString(R.string.webview_too_old_title));
+        builder.setMessage(getString(R.string.webview_too_old_message,
+                getString(R.string.app_name), webView.providerLabel(this),
+                webView.chromiumMajor, BuildConfig.MIN_WEBVIEW_VERSION));
+        builder.setCancelable(false);
+
+        if (webView.provider != null) {
+            final Intent update = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("market://details?id=" + webView.provider.packageName));
+            // The store (or the chooser between several stores) must not run in this task, which
+            // is removed when this activity finishes.
+            update.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (!getPackageManager().queryIntentActivities(update, 0).isEmpty()) {
+                builder.setPositiveButton(getString(R.string.webview_update), (dialog, which) -> {
+                    try {
+                        startActivity(update);
+                    } catch (ActivityNotFoundException e) {
+                        Log.w(TAG, "Cannot open the app store for the WebView", e);
+                    }
+                    finishAndRemoveTask();
+                });
+            }
+        }
+        builder.setNegativeButton(getString(R.string.webview_too_old_close),
+                (dialog, which) -> finishAndRemoveTask());
+        builder.show();
+        return false;
     }
 
     @Override

@@ -1,4 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- To find an app store to update the WebView from, when it is too old -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
+    </queries>
     <application>
         <provider
             android:name="org.libreoffice.androidlib.ClipboardFileProvider"

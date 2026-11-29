@@ -21,6 +21,11 @@
     <string name="exiting">Exiting...</string>
     <string name="restarting">Restarting...</string>
     <string name="cant_open_the_document">Couldn\'t open the document</string>
+    <!-- Shown instead of the document when the system WebView is too old -->
+    <string name="webview_too_old_title">WebView update needed</string>
+    <string name="webview_too_old_message">%1$s shows documents using the WebView component of this device, but its version is too old.\n\nInstalled: %2$s, version %3$d\nRequired: version %4$d or newer\n\nCheck whether an update is available for it. If there is none, this device cannot open documents with %1$s.</string>
+    <string name="webview_update">Check for update</string>
+    <string name="webview_too_old_close">Close</string>
     <!-- saveAs dialog strings -->
     <string name="view_only">View only</string>
     <string name="edit_copy">Edit a copy</string>
