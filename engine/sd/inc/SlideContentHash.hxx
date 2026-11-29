@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <string_view>
 #include <vector>
 
 #include <rtl/ustring.hxx>
@@ -26,9 +27,17 @@ struct SlideContentHash
 {
     /// The identifier of the slide, in braced form.
     OUString maGuid;
-    /// 32 hexadecimal digits.
+    /// 64 hexadecimal digits. The first 32 change with anything the slide shows. The last 32
+    /// change only with the master page the slide uses and what that master page names.
     OUString maHash;
 };
+
+/// The part of the content hash rHash that covers the master page of the slide alone, or empty
+/// for a hash that holds no such part.
+inline std::u16string_view GetDesignHash(std::u16string_view rHash)
+{
+    return rHash.size() == 64 ? rHash.substr(32) : std::u16string_view();
+}
 
 /** The content hash of every slide of rDoc, in slide order.
 

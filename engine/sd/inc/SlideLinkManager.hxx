@@ -76,7 +76,7 @@ struct SlideLinkRecord
     /// integrator reported it. Empty when no time was reported.
     OUString maLastModifiedTime;
     /// The content hash the source slide had when it was last read, as ComputeSlideContentHashes
-    /// makes it: 32 hexadecimal digits. Empty when the source reported none, and for a section
+    /// makes it: 64 hexadecimal digits. Empty when the source reported none, and for a section
     /// and a presentation.
     OUString maSourceHash;
     /// The identifiers of the slides of this document the link spans, in slide order: the one page

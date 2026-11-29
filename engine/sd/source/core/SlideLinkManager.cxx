@@ -139,10 +139,11 @@ OUString getRefreshedName(const SlideLinkRecord& rRecord, const OUString& rReadN
     return getOwnRecordableName(rReadName);
 }
 
-/// Whether rHash has the shape of a content hash: 32 hexadecimal digits.
+/// Whether rHash has the shape of a content hash: 64 hexadecimal digits, or the 32 of a hash
+/// with no part for the master page.
 bool isContentHash(std::u16string_view rHash)
 {
-    return rHash.size() == 32
+    return (rHash.size() == 64 || rHash.size() == 32)
            && std::all_of(rHash.begin(), rHash.end(),
                           [](sal_Unicode c) { return rtl::isAsciiHexDigit(c); });
 }

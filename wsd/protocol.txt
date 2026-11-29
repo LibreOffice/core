@@ -1426,7 +1426,8 @@ getslidecontenthashes
     slide order.
     Response: slidecontenthashes: {"slides":[{"guid":"<id>","hash":"<hash>",
                                               "section":"<section id>"},...]}
-    <id> is the identifier of the slide and <hash> is 32 hexadecimal digits.
+    <id> is the identifier of the slide and <hash> is 64 hexadecimal digits,
+    of which the last 32 change only with the master page of the slide.
     <section id> is the identifier of the section that holds the slide, empty
     for a slide outside any section, and left out when the section has no
     identifier.

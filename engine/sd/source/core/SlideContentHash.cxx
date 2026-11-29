@@ -337,9 +337,22 @@ public:
             add(aHash, "slide-content-1");
             add(aHash, aUnnamed);
             add(aHash, hashUnit(*pSlide));
-            // Half of the digest is plenty to tell the slides of a presentation apart.
+
+            // The master page the slide uses is hashed once more on its own, with what it names.
+            comphelper::Hash aDesignHash(comphelper::HashType::SHA256);
+            add(aDesignHash, "slide-design-1");
+            for (const auto& [rName, rValue] : pSlide->maRoot.maAttributes)
+            {
+                const auto aMaster = rName == "draw:master-page-name" ? maNamed.find(rValue)
+                                                                      : maNamed.end();
+                if (aMaster != maNamed.end())
+                    add(aDesignHash, hashUnits(aMaster->second));
+            }
+
+            // Half of each digest is plenty to tell the slides of a presentation apart.
             aHashes.push_back(
-                OUString::fromUtf8(comphelper::hashToString(aHash.finalize()).substr(0, 32)));
+                OUString::fromUtf8(comphelper::hashToString(aHash.finalize()).substr(0, 32)
+                                   + comphelper::hashToString(aDesignHash.finalize()).substr(0, 32)));
         }
         return aHashes;
     }

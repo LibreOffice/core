@@ -114,7 +114,7 @@ std::vector<OUString> SlideContentHashTest::getHashes()
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(pDoc->GetSdPageCount(PageKind::Standard)),
                          aHashes.size());
     for (const OUString& rHash : aHashes)
-        CPPUNIT_ASSERT_EQUAL(sal_Int32(32), rHash.getLength());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(64), rHash.getLength());
     return aHashes;
 }
 
@@ -262,7 +262,7 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshLeavesUnchangedSlides)
     {
         const sd::SlideLinkRecord* pLink = rLinks.Find(sd::SlideLinkKind::Slide, aIds[nSlide]);
         CPPUNIT_ASSERT(pLink);
-        CPPUNIT_ASSERT_EQUAL(sal_Int32(32), pLink->maSourceHash.getLength());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(64), pLink->maSourceHash.getLength());
     }
 
     // The update reads every slide of the source and replaces the one that changed. A replaced
