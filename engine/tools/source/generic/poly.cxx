@@ -738,6 +738,8 @@ void ImplPolygonPointFilter::Input( const Point& rPoint )
 {
     if ( !mnSize || (rPoint != maPoly.mxPointAry[mnSize-1]) )
     {
+        if (mnSize == SAL_MAX_UINT16)
+            return;
         mnSize++;
         if ( mnSize > maPoly.mnPoints )
         {
@@ -1148,7 +1150,8 @@ void Polygon::Optimize( PolyOptimizeFlags nOptimizeFlags )
     if( nSize > 1 )
     {
         if( ( nOptimizeFlags & PolyOptimizeFlags::CLOSE ) &&
-            ( mpImplPolygon->mxPointAry[ 0 ] != mpImplPolygon->mxPointAry[ nSize - 1 ] ) )
+            ( mpImplPolygon->mxPointAry[ 0 ] != mpImplPolygon->mxPointAry[ nSize - 1 ] ) &&
+            nSize < SAL_MAX_UINT16 )
         {
             SetSize( mpImplPolygon->mnPoints + 1 );
             mpImplPolygon->mxPointAry[ mpImplPolygon->mnPoints - 1 ] = mpImplPolygon->mxPointAry[ 0 ];
