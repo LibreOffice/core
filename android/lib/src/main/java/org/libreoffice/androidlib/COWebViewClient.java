@@ -16,6 +16,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
@@ -77,11 +78,62 @@ public class COWebViewClient extends WebViewClient {
         String path = request.getUrl().getPath();
         if (Objects.equals(path, "/cool/media")) {
             return handleMediaRequest(request);
+        } else if (path != null && path.startsWith("/cool/asset/")) {
+            return handleAssetRequest(view, request);
         } else if (path != null && path.startsWith("/cool/mobilesocket/")) {
             return handleMobileSocketRequest(request);
         } else {
             return response(404, "Not Found");
         }
+    }
+
+    /** The type of a file of the page that handleAssetRequest() serves, null for other files. */
+    private static String assetMimeType(String path) {
+        if (path.endsWith(".css"))
+            return "text/css";
+        if (path.endsWith(".svg"))
+            return "image/svg+xml";
+        if (path.endsWith(".png"))
+            return "image/png";
+        return null;
+    }
+
+    /**
+     * A stylesheet next to the page, or an image it uses, for the :has() polyfill on WebViews before
+     * Chromium 105. A page from file:// may not read the rules of its stylesheets, but it may read
+     * those it loads from here with CORS. Like the AssetsPathHandler of
+     * androidx.webkit.WebViewAssetLoader, for the stylesheets of the page and their images only.
+     */
+    private WebResourceResponse handleAssetRequest(WebView view, WebResourceRequest request) {
+        // this'll be something like [ 'cool', 'asset', 'images', 'lc_save.svg' ]
+        List<String> segments = request.getUrl().getPathSegments();
+        if (segments.size() < 3)
+            return response(404, "Not Found");
+
+        List<String> names = segments.subList(2, segments.size());
+        // Stay inside dist/. The segments are decoded, so %2F or %5C in the URL may put a separator
+        // inside one of them.
+        for (String name : names) {
+            if (name.isEmpty() || name.equals(".") || name.equals("..") || name.contains("/")
+                || name.contains("\\"))
+                return response(404, "Not Found");
+        }
+        String path = String.join("/", names);
+        String mimeType = assetMimeType(path);
+        if (mimeType == null)
+            return response(404, "Not Found");
+
+        InputStream data;
+        try {
+            // the page is file:///android_asset/dist/cool.html
+            data = view.getContext().getAssets().open("dist/" + path);
+        } catch (IOException e) {
+            return response(404, "Not Found");
+        }
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Access-Control-Allow-Origin", "null"); // Yes, the origin really is 'null' for 'file:' origins
+        return new WebResourceResponse(mimeType, mimeType.startsWith("text/") ? "UTF-8" : null,
+                200, "OK", headers, data);
     }
 
     private WebResourceResponse handleMediaRequest(WebResourceRequest request) {

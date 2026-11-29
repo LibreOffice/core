@@ -119,17 +119,49 @@
 		hasSupported = false;
 	}
 	if (!hasSupported) {
-		const start = function () {
-			// Attributes in :has() rules that it does not observe by default
-			cssHasPseudo(document, {
-				observedAttributes: [
-					'aria-level',
-					'aria-pressed',
-					'data-doctype',
-					'data-theme',
-					'role',
-				],
+		// cssHasPseudo() reads the rules of the stylesheets, which a page from file:// may not.
+		// It may read those it loads with CORS from the cool: scheme of the app, which serves
+		// the stylesheets next to the page and the images they use. So load each stylesheet
+		// from there and drop its link once the copy is in place.
+		const reloadStylesheet = function (link) {
+			return new Promise(function (resolve) {
+				const href = link.getAttribute('href');
+				if (!href || /^([a-z][a-z0-9+.-]*:|\/)/i.test(href)) {
+					resolve();
+					return;
+				}
+				const copy = document.createElement('link');
+				copy.rel = 'stylesheet';
+				copy.crossOrigin = 'anonymous';
+				if (link.media) copy.media = link.media;
+				copy.onload = function () {
+					link.remove();
+					resolve();
+				};
+				copy.onerror = function () {
+					copy.remove();
+					resolve();
+				};
+				copy.href = 'cool:/cool/asset/' + href;
+				link.parentNode.insertBefore(copy, link);
 			});
+		};
+		const start = function () {
+			const links = document.querySelectorAll('link[rel="stylesheet"]');
+			Promise.all(Array.prototype.map.call(links, reloadStylesheet)).then(
+				function () {
+					// Attributes in :has() rules that it does not observe by default
+					cssHasPseudo(document, {
+						observedAttributes: [
+							'aria-level',
+							'aria-pressed',
+							'data-doctype',
+							'data-theme',
+							'role',
+						],
+					});
+				},
+			);
 		};
 		const script = document.createElement('script');
 		// browser/Makefile.am ships it next to the page in the Android app
