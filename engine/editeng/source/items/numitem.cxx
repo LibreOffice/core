@@ -82,11 +82,11 @@ static cpo::uno::Reference<css::text::XNumberingFormatter> lcl_createDefaultForm
     return nullptr;
 }
 
-static const cpo::uno::Reference<css::text::XNumberingFormatter> & lcl_getFormatter()
+static cpo::uno::Reference<css::text::XNumberingFormatter> lcl_getFormatter()
 {
-    static tools::DeleteOnDeinit<cpo::uno::Reference<css::text::XNumberingFormatter>> gxFormatter(lcl_createDefaultFormatter());
+    static tools::DeleteUnoReferenceOnDeinit<css::text::XNumberingFormatter> gxFormatter(lcl_createDefaultFormatter());
 
-    return *gxFormatter.get();
+    return gxFormatter.get();
 }
 
 SvxNumberType::SvxNumberType(SvxNumType nType) :
@@ -117,8 +117,8 @@ static bool isArabicNumberingType(SvxNumType t)
 
 OUString SvxNumberType::GetNumStr( sal_Int32 nNo, const css::lang::Locale& rLocale, bool bIsLegal ) const
 {
-    auto & rDefaultFormatter = lcl_getFormatter();
-    if(!rDefaultFormatter.is())
+    const auto xFormatter = lcl_getFormatter();
+    if(!xFormatter.is())
         return OUString();
 
     if(bShowSymbol)
@@ -146,7 +146,7 @@ OUString SvxNumberType::GetNumStr( sal_Int32 nNo, const css::lang::Locale& rLoca
 
                         try
                         {
-                            return rDefaultFormatter->makeNumberingString( aProperties, rLocale );
+                            return xFormatter->makeNumberingString( aProperties, rLocale );
                         }
                         catch(const Exception&)
                         {
