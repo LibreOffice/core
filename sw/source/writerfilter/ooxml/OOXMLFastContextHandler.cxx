@@ -2163,7 +2163,9 @@ void SAL_CALL OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element
                         sal_Int32 nElement = callDataIt->getElement();
                         css::uno::Reference<css::xml::sax::XFastAttributeList> rAttrs
                             = callDataIt->getAttributes();
-                        uno::Reference< xml::sax::XFastContextHandler > newContext = aLocalHandlers.back()->createFastChildContext(nElement, rAttrs);
+                        uno::Reference< xml::sax::XFastContextHandler > newContext;
+                        if (aLocalHandlers.back().is())
+                            newContext = aLocalHandlers.back()->createFastChildContext(nElement, rAttrs);
                         if (nElement == Token_t(NMSP_vml | XML_textbox))
                         {
                             if (OOXMLFastContextHandlerWrapper* pWrapper = dynamic_cast<OOXMLFastContextHandlerWrapper*>(newContext.get()))
@@ -2178,7 +2180,9 @@ void SAL_CALL OOXMLFastContextHandlerWrapper::endFastElement(::sal_Int32 Element
                         const ::rtl::OUString& rElement = callDataIt->getUnknownElement();
                         css::uno::Reference<css::xml::sax::XFastAttributeList> rAttrs
                             = callDataIt->getAttributes();
-                        uno::Reference< xml::sax::XFastContextHandler > newContext = aLocalHandlers.back()->createUnknownChildContext(rNameSpace, rElement, rAttrs);
+                        uno::Reference< xml::sax::XFastContextHandler > newContext;
+                        if (aLocalHandlers.back().is())
+                            newContext = aLocalHandlers.back()->createUnknownChildContext(rNameSpace, rElement, rAttrs);
                         aLocalHandlers.push_back(newContext);
                     }
                     break;
