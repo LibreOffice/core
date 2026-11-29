@@ -625,7 +625,7 @@ namespace sw
 
                 for( auto const& rCandidate : rPolyPoly )
                 {
-                    for(sal_uInt16 b(0); nAppendIndex <= nPointCount && b < rCandidate.GetSize(); b++)
+                    for(sal_uInt16 b(0); nAppendIndex < nPointCount && b < rCandidate.GetSize(); b++)
                     {
                         aRetval[o3tl::narrowing<sal_uInt16>(nAppendIndex++)] = rCandidate[b];
                     }
