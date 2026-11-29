@@ -56,7 +56,7 @@ git clone https://gerrit.collaboraoffice.com/translations engine/translations
 `autogen.input`:
 
     # See footnote [0]
-    PKG_CONFIG=/opt/homebrew/bin/pkg-config
+    PKG_CONFIG=/opt/homebrew/bin/pkgconf
     # See footnote [1]
     GNUMAKE=gmake
     # Distro
