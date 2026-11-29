@@ -255,9 +255,10 @@ namespace desktop {
         std::string getSlideLinks() override;
         int refreshSlideLink(const char* pUnit, const char* pId, const char* pSourceName,
                              const char* pUrl, const char* pLastModifiedTime, const char* pName,
-                             std::string* pNotUpdated) override;
+                             std::string* pNotUpdated, bool bKeepUnits = false) override;
         int refreshSlideLinks(const char* pSourceName, const char* pUrl,
-                              const char* pLastModifiedTime, std::string* pNotUpdated) override;
+                              const char* pLastModifiedTime, std::string* pNotUpdated,
+                              bool bKeepUnits = false) override;
         bool breakSlideLink(const char* pUnit, const char* pId, bool bDeep) override;
         std::string getLinkedFiles() override;
         int setLinkedFileSource(const char* pId, const char* pUrl) override;

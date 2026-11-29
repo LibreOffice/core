@@ -1267,6 +1267,9 @@ struct COKitDocument
      * @param pNotUpdated when given, takes a JSON array of the slides the file held nothing for,
      *        by the identifier of each one, in document order: ["{...}","{...}"]. It is an empty
      *        array when every slide was read, and empty when the refresh did not run.
+     * @param bKeepUnits a section and a presentation keep the slides and the sections they hold,
+     *        and each slide link they span is read from the file as a slide link is. The file
+     *        then holds the source slides that changed and no other slide.
      * @return the number of slides replaced, or -1 when no such link holds or it is not linked to
      *         that source document, when the URL is not a file on this machine, when the time or
      *         the name is longer than 128 characters or holds a control character, when the view
@@ -1274,7 +1277,8 @@ struct COKitDocument
      */
     virtual int refreshSlideLink(const char* pUnit, const char* pId, const char* pSourceName,
                                  const char* pUrl, const char* pLastModifiedTime,
-                                 const char* pName, std::string* pNotUpdated) = 0;
+                                 const char* pName, std::string* pNotUpdated,
+                                 bool bKeepUnits = false) = 0;
 
     /**
      * Refresh every link to one source document that is under no other link, from one file.
@@ -1284,12 +1288,15 @@ struct COKitDocument
      *        out, read as refreshSlideLink reads it for each link.
      * @param pLastModifiedTime the time the source document was last modified now.
      * @param pNotUpdated as for refreshSlideLink.
+     * @param bKeepUnits every slide link to the source is read, under another link or not, and
+     *        every section and presentation stays as it is.
      * @return the number of slides replaced, or -1 when no link to that source document holds,
      *         when the URL is not a file on this machine, when the view cannot edit, or when the
      *         file could not be read.
      */
     virtual int refreshSlideLinks(const char* pSourceName, const char* pUrl,
-                                  const char* pLastModifiedTime, std::string* pNotUpdated) = 0;
+                                  const char* pLastModifiedTime, std::string* pNotUpdated,
+                                  bool bKeepUnits = false) = 0;
 
     /**
      * Take one link off.

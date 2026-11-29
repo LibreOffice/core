@@ -8497,26 +8497,26 @@ sal_Int32 SdXImpressDocument::refreshSlideLink(const OUString& rUnit, const OUSt
                                                const OUString& rFileUrl,
                                                const OUString& rLastModifiedTime,
                                                const OUString& rName,
-                                               std::vector<OString>* pNotUpdated)
+                                               std::vector<OString>* pNotUpdated, bool bKeepUnits)
 {
     const std::optional<sd::SlideLinkKind> oKind = sd::ParseSlideLinkKind(rUnit);
     if (!mpDoc || !oKind)
         return -1;
 
     return mpDoc->GetSlideLinkManager().Refresh(*oKind, rId, rSourceName, rFileUrl,
-                                                rLastModifiedTime, rName, pNotUpdated);
+                                                rLastModifiedTime, rName, pNotUpdated, bKeepUnits);
 }
 
 sal_Int32 SdXImpressDocument::refreshSlideLinks(const OUString& rSourceName,
                                                 const OUString& rFileUrl,
                                                 const OUString& rLastModifiedTime,
-                                                std::vector<OString>* pNotUpdated)
+                                                std::vector<OString>* pNotUpdated, bool bKeepUnits)
 {
     if (!mpDoc)
         return -1;
 
     return mpDoc->GetSlideLinkManager().RefreshSource(rSourceName, rFileUrl, rLastModifiedTime,
-                                                      pNotUpdated);
+                                                      pNotUpdated, bKeepUnits);
 }
 
 bool SdXImpressDocument::breakSlideLink(const OUString& rUnit, const OUString& rId, bool bDeep)

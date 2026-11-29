@@ -255,6 +255,10 @@ public:
         unit the file holds nothing for, or whose slides could not be read, keeps the slides it
         holds. One undo step.
 
+        With bKeepUnits a section and a presentation keep the slides and the sections they
+        hold, and each slide link to rSourceName they span is read as a slide link is. The file
+        then holds the source slides that changed and no other slide.
+
         @param pNotUpdated takes the identifier of every slide the file held nothing for or
                could not read.
         @return the number of slides replaced, or -1 for a link that does not hold or is not
@@ -263,17 +267,19 @@ public:
     */
     sal_Int32 Refresh(SlideLinkKind eKind, std::u16string_view rId, const OUString& rSourceName,
                       const OUString& rFileUrl, const OUString& rLastModifiedTime,
-                      const OUString& rName, std::vector<OString>* pNotUpdated = nullptr);
+                      const OUString& rName, std::vector<OString>* pNotUpdated = nullptr,
+                      bool bKeepUnits = false);
 
     /** Refresh for every link of rSourceName that is under no other link, from one file, in one
-        undo step.
+        undo step. With bKeepUnits it is Refresh for every slide link of rSourceName, under
+        another link or not, and every section and presentation stays as it is.
 
         @return the number of slides replaced, or -1 when no link of the source holds, when the
                 file is no local file, or when it could not be read.
     */
     sal_Int32 RefreshSource(const OUString& rSourceName, const OUString& rFileUrl,
                             const OUString& rLastModifiedTime,
-                            std::vector<OString>* pNotUpdated = nullptr);
+                            std::vector<OString>* pNotUpdated = nullptr, bool bKeepUnits = false);
 
     /** Takes the link of kind eKind to the unit rId off. The unit keeps its slides and its
         sections and becomes the document's own. With bDeep, every link beneath comes off as

@@ -1039,7 +1039,7 @@ SlideLinkManager::GetSectionReadNames(const SlideLinkRecord& rRecord, SdDrawDocu
 sal_Int32 SlideLinkManager::Refresh(SlideLinkKind eKind, std::u16string_view rId,
                                     const OUString& rSourceName, const OUString& rFileUrl,
                                     const OUString& rLastModifiedTime, const OUString& rName,
-                                    std::vector<OString>* pNotUpdated)
+                                    std::vector<OString>* pNotUpdated, bool bKeepUnits)
 {
     const SlideLinkRecord* pRecord = Find(eKind, rId);
     if (!pRecord || pRecord->maSource != rSourceName)
@@ -1067,23 +1067,38 @@ sal_Int32 SlideLinkManager::Refresh(SlideLinkKind eKind, std::u16string_view rId
             pUndoName = STR_UNDO_UPDATE_LINKED_PRESENTATION;
             break;
     }
+    if (bKeepUnits && eKind != SlideLinkKind::Slide)
+    {
+        // The unit stays as it is, and the slide links it spans are read one by one.
+        aSections.clear();
+        aPresentations.clear();
+        for (const SlideLinkRecord& rLink : GetLinks())
+        {
+            if (rLink.meKind == SlideLinkKind::Slide && rLink.maSource == rSourceName
+                && contains(pRecord->maSlides, rLink.maId))
+                aSlides.push_back(rLink);
+        }
+    }
     return RefreshRecords(aSlides, aSections, aPresentations, rFileUrl, rLastModifiedTime, rName,
                           pUndoName, pNotUpdated);
 }
 
 sal_Int32 SlideLinkManager::RefreshSource(const OUString& rSourceName, const OUString& rFileUrl,
                                           const OUString& rLastModifiedTime,
-                                          std::vector<OString>* pNotUpdated)
+                                          std::vector<OString>* pNotUpdated, bool bKeepUnits)
 {
     // The links under no other link: every presentation, every section outside a linked
     // presentation, and every slide outside a linked section or presentation. A link brings the
-    // links it spans along.
+    // links it spans along. When the sections and the presentations stay as they are, the links
+    // are every slide link, wherever it sits.
     std::vector<SlideLinkRecord> aSlides;
     std::vector<SlideLinkRecord> aSections;
     std::vector<SlideLinkRecord> aPresentations;
     for (const SlideLinkRecord& rRecord : GetLinks())
     {
-        if (rRecord.maSource != rSourceName || !GetParent(rRecord).isEmpty())
+        if (rRecord.maSource != rSourceName
+            || (bKeepUnits ? rRecord.meKind != SlideLinkKind::Slide
+                           : !GetParent(rRecord).isEmpty()))
             continue;
 
         switch (rRecord.meKind)
