@@ -60,6 +60,7 @@ describe('SlideLinks', function () {
 			sourceId: sourceId,
 			name: name,
 			lastModifiedTime: '',
+			sourceHash: '',
 			slides: [part],
 		};
 	}
@@ -119,6 +120,15 @@ describe('SlideLinks', function () {
 			'remotedoccommand source=' +
 			encodeURIComponent(source) +
 			' getpresentationinfo'
+		);
+	}
+
+	// The command that asks one source for the content hash of each slide.
+	function hashesOf(source: string): string {
+		return (
+			'remotedoccommand source=' +
+			encodeURIComponent(source) +
+			' getslidecontenthashes'
 		);
 	}
 
@@ -380,6 +390,7 @@ describe('SlideLinks', function () {
 			sourceId: outlookGuid,
 			name: 'Outlook',
 			lastModifiedTime: '',
+			sourceHash: '',
 			slides: [outlookPart],
 		});
 		nodeassert.equal(links.getLink(ticketsPart).source, 'Support deck.odp');
@@ -576,7 +587,9 @@ describe('SlideLinks', function () {
 		// the refresh in hand names for its pages.
 		nodeassert.deepEqual(sent.slice(1), [
 			infoOf('Sales deck.odp'),
+			hashesOf('Sales deck.odp'),
 			infoOf('Support deck.odp'),
+			hashesOf('Support deck.odp'),
 			salesExport,
 		]);
 	});
@@ -604,6 +617,7 @@ describe('SlideLinks', function () {
 		nodeassert.ok(told[0].indexOf('could not be read') >= 0);
 		nodeassert.deepEqual(sent.slice(1), [
 			infoOf('Support deck.odp'),
+			hashesOf('Support deck.odp'),
 			supportExport,
 		]);
 	});

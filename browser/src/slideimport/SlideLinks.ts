@@ -60,15 +60,19 @@ interface SlideLink {
 	// The time the source was last modified when the unit was last read,
 	// empty when none was recorded.
 	lastModifiedTime: string;
+	// The content hash the source slide had when a slide link was last read,
+	// empty when none was recorded.
+	sourceHash: string;
 	// The parts the link spans, in slide order.
 	slides: string[];
 }
 
 // How far a refresh has come. "waiting": the source is not connected yet, or
-// went down, and nothing has been asked of it. "export": the source was asked
+// went down, and nothing has been asked of it. "hashes": the source was asked
+// for the content hashes its slides have now. "export": the source was asked
 // to write out the slides. "updating": the slides the source wrote were handed
 // to the document, so the answer awaited is the document's own.
-type SlideLinkRefreshStep = 'waiting' | 'export' | 'updating';
+type SlideLinkRefreshStep = 'waiting' | 'hashes' | 'export' | 'updating';
 
 // What a refresh is asked for: one link of a source, or every link of the
 // source that sits under no other link.
@@ -88,6 +92,9 @@ interface SlideLinkRefresh extends SlideLinkRefreshRequest {
 	byIdentifier: boolean;
 	// Whether a subscription this run opened has been recorded by the server.
 	subscribed?: boolean;
+	// The links the source was not asked to write out, by identifier, because
+	// their source slides report the content hash the links recorded.
+	upToDate?: Set<string>;
 }
 
 // The state of a link as its mark shows it: '' for no link, 'broken' when the
@@ -113,7 +120,8 @@ class SlideLinks {
 	// The slides a source reports, by the identifier of each one, the
 	// identifiers of its sections, and the time that source was last modified
 	// when they were read. A null set stands for a source that has been asked
-	// and has not answered yet.
+	// and has not answered yet. The hashes are the content hash of each slide,
+	// by the identifier of the slide, or null until the source reports them.
 	private sourceSlides: Map<
 		string,
 		{
@@ -121,6 +129,7 @@ class SlideLinks {
 			guids: Set<string> | null;
 			names: Map<string, string>;
 			sections: Set<string> | null;
+			hashes: Map<string, string> | null;
 		}
 	> = new Map();
 	// Whether the link list of this load has been asked for.
@@ -187,12 +196,29 @@ class SlideLinks {
 		return (slides && slides.names.get(link.sourceId)) || '';
 	}
 
-	// Whether the source was modified since the link was last read from it.
+	// Whether the source changed what the link holds since it was last read.
+	// A slide link whose source slide reports a content hash is out of date
+	// when that hash is another one than the link recorded. Any other link
+	// is out of date when the source was modified since it was read.
 	public isOutdated(id: string): boolean {
 		const link = this.links.get(id);
-		if (!link || !link.lastModifiedTime) return false;
+		if (!link) return false;
+		const sourceHash = this.currentSourceHash(link);
+		if (sourceHash !== null) return sourceHash !== link.sourceHash;
+		if (!link.lastModifiedTime) return false;
 		const current = this.currentSourceTime(link.source);
 		return current !== null && current !== link.lastModifiedTime;
+	}
+
+	// The content hash the source slide of a slide link reports now, or null
+	// when the link recorded none, follows a position, or its source has not
+	// reported the hash of that slide.
+	private currentSourceHash(link: SlideLink): string | null {
+		if (link.unit !== 'slide' || !link.sourceHash) return null;
+		const known = this.sourceSlides.get(link.source);
+		if (!known || known.hashes === null) return null;
+		const hash = known.hashes.get(link.sourceId);
+		return hash === undefined ? null : hash;
 	}
 
 	// Whether the source was read and no longer holds the unit the link was
@@ -689,6 +715,7 @@ class SlideLinks {
 				sourceId: entry.sourceId || '',
 				name: entry.name || '',
 				lastModifiedTime: entry.lastModifiedTime || '',
+				sourceHash: entry.sourceHash || '',
 				slides: entry.slides.filter((part: any) => typeof part === 'string'),
 			};
 			this.links.set(link.id, link);
@@ -855,8 +882,34 @@ class SlideLinks {
 	private askForPages(): void {
 		const refresh = this.running;
 		if (refresh === null) return;
-		refresh.step = 'export';
+
+		// The hashes a source reported earlier say nothing about what was
+		// changed in it since and not saved yet, so a refresh that leaves out
+		// the slides that are up to date asks for the hashes anew first.
+		if (refresh.step !== 'hashes' && this.comparesHashes(refresh)) {
+			refresh.step = 'hashes';
+			SlideImportSession.sendRemoteCommand(
+				refresh.source,
+				'getslidecontenthashes',
+			);
+			return;
+		}
+
 		const guids = this.sourceGuids(refresh);
+		// Every link the refresh reads holds what its source slide holds, so
+		// there is nothing to write out and nothing to read.
+		if (guids !== null && guids.length === 0) {
+			this.running = null;
+			this.say(
+				_('The slides of {0} are up to date.').replace(
+					'{0}',
+					() => refresh.source,
+				),
+			);
+			this.sendNext();
+			return;
+		}
+		refresh.step = 'export';
 		refresh.byIdentifier = guids !== null;
 		SlideImportSession.sendRemoteCommand(
 			refresh.source,
@@ -867,14 +920,42 @@ class SlideLinks {
 	// The identifiers of the source slides the links a refresh reads were
 	// made from, or null when one of those links is no slide link that
 	// follows an identifier.
+	// A refresh of every link of a source leaves out the slides whose source
+	// slide reports the content hash the link recorded, and remembers them, so
+	// the list is empty when every link is up to date. A refresh of one link
+	// reads that link whatever its hash.
 	private sourceGuids(refresh: SlideLinkRefresh): string[] | null {
+		const links = this.refreshedLinks(refresh);
+		if (links.length === 0) return null;
+
 		const guids: string[] = [];
-		for (const link of this.refreshedLinks(refresh)) {
+		const upToDate = new Set<string>();
+		for (const link of links) {
 			if (link.unit !== 'slide' || !SlideLinks.isGuid(link.sourceId))
 				return null;
-			guids.push(link.sourceId);
+			if (
+				refresh.id === undefined &&
+				this.currentSourceHash(link) === link.sourceHash
+			)
+				upToDate.add(link.id);
+			else guids.push(link.sourceId);
 		}
-		return guids.length > 0 ? guids : null;
+		refresh.upToDate = upToDate;
+		return guids;
+	}
+
+	// Whether a refresh leaves out the slides that are up to date: it reads
+	// every link of its source, each is a slide link that follows an
+	// identifier, and one of them recorded a content hash.
+	private comparesHashes(refresh: SlideLinkRefresh): boolean {
+		const links = this.refreshedLinks(refresh);
+		return (
+			refresh.id === undefined &&
+			links.every(
+				(link) => link.unit === 'slide' && SlideLinks.isGuid(link.sourceId),
+			) &&
+			links.some((link) => link.sourceHash !== '')
+		);
 	}
 
 	// The links a refresh reads: the one it names, or every link of its
@@ -948,6 +1029,13 @@ class SlideLinks {
 			);
 			return;
 		}
+		if (textMsg.startsWith('slidecontenthashes:')) {
+			this.onSourceHashes(
+				e.source || '',
+				textMsg.substring('slidecontenthashes:'.length),
+			);
+			return;
+		}
 
 		const refresh = this.running;
 		if (refresh === null || refresh.step !== 'export') return;
@@ -1018,7 +1106,14 @@ class SlideLinks {
 			refresh.source,
 			typeof message.count === 'number' ? message.count : 0,
 		);
-		this.sayNotUpdated(message.notUpdated);
+		// A slide the source was not asked for is up to date, and the file
+		// holds nothing for it by design.
+		const left = refresh.upToDate;
+		this.sayNotUpdated(
+			Array.isArray(message.notUpdated) && left ?
+				message.notUpdated.filter((part: string) => !left.has(part))
+			:	message.notUpdated,
+		);
 		this.sendNext();
 	}
 
@@ -1045,8 +1140,10 @@ class SlideLinks {
 				guids: null,
 				names: new Map(),
 				sections: null,
+				hashes: null,
 			});
 			SlideImportSession.sendRemoteCommand(source, 'getpresentationinfo');
+			SlideImportSession.sendRemoteCommand(source, 'getslidecontenthashes');
 		}
 	}
 
@@ -1083,8 +1180,39 @@ class SlideLinks {
 			guids: guids,
 			names: names,
 			sections: sections,
+			hashes: asked.hashes,
 		});
 		app.events.fire('slidelink:changed', {});
+	}
+
+	// The content hash of each slide of a source, as it reports them. Only a
+	// source that was asked takes them.
+	private onSourceHashes(source: string, json: string): void {
+		const asked = this.sourceSlides.get(source);
+		if (asked) {
+			// An answer that cannot be read leaves the source with no hashes,
+			// so every slide of it is read.
+			asked.hashes = null;
+			try {
+				const hashes = new Map<string, string>();
+				const answer = JSON.parse(json);
+				for (const slide of Array.isArray(answer.slides) ? answer.slides : [])
+					if (slide && slide.guid && slide.hash)
+						hashes.set(slide.guid, slide.hash);
+				asked.hashes = hashes;
+			} catch {
+				// Nothing to keep.
+			}
+			app.events.fire('slidelink:changed', {});
+		}
+
+		// The refresh that waited for these hashes goes on with them.
+		if (
+			this.running !== null &&
+			this.running.step === 'hashes' &&
+			this.running.source === source
+		)
+			this.askForPages();
 	}
 
 	// The slides a refresh left as they were not available.
