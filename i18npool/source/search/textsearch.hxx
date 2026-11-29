@@ -23,9 +23,10 @@
 #include <com/sun/star/util/XTextSearch2.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
-#include <map>
+#include <unordered_map>
 #include <memory>
 #include <mutex>
+#include <optional>
 
 #include <unicode/regex.h>
 #include <unicode/unistr.h>
@@ -38,7 +39,7 @@ namespace com::sun::star::uno { class XComponentContext; }
 
 
 class WLevDistance;
-typedef ::std::map< sal_Unicode, sal_Int32 > TextSearchJumpTable;
+typedef ::std::unordered_map< sal_Unicode, sal_Int32 > TextSearchJumpTable;
 
 class TextSearch: public cppu::WeakImplHelper
 <
@@ -70,8 +71,8 @@ class TextSearch: public cppu::WeakImplHelper
     bool bSearchApostrophe;
 
     // Members and methods for the normal (Boyer-Moore) search
-    std::unique_ptr<TextSearchJumpTable> pJumpTable;
-    std::unique_ptr<TextSearchJumpTable> pJumpTable2;
+    std::optional<TextSearchJumpTable> pJumpTable;
+    std::optional<TextSearchJumpTable> pJumpTable2;
     bool bIsForwardTab;
     bool bUsePrimarySrchStr;
     void MakeForwardTab();
