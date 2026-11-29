@@ -19,6 +19,7 @@
 #include <wsd/Storage.hpp>
 #include <wsd/HostUtil.hpp>
 #include <common/Anonymizer.hpp>
+#include <common/CommandControl.hpp>
 #include <common/FileUtil.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/SettingsSecrets.hpp>
@@ -394,6 +395,10 @@ void CollabSocketHandler::takeRights(CheckFileInfo & cfi) {
                 _userCanOnlyCommentOrManageRedlines = fileInfo
                     && (fileInfo->getUserCanOnlyComment()
                         || fileInfo->getUserCanOnlyManageRedlines());
+                // A restricted user loses only the commands that restricted_commands lists (which a
+                // local copy cannot block):
+                _userIsRestricted = fileInfo && fileInfo->getIsUserRestricted()
+                    && !CommandControl::RestrictionManager::getRestrictedCommandList().empty();
 }
 
 void CollabSocketHandler::renewAccessToken(std::string const & token) {
@@ -658,12 +663,13 @@ void CollabSocketHandler::handleFetch(const std::string& stream, const std::stri
     // Build the URL for the requested stream
     std::string url;
     bool wopiContents = false;
-    if (stream == "contents" && (!_allowsCleanExport || _userCanOnlyCommentOrManageRedlines))
+    if (stream == "contents"
+        && (!_allowsCleanExport || _userCanOnlyCommentOrManageRedlines || _userIsRestricted))
     {
         LOG_WRN(
             "Collab: refusing " << stream
             << " fetch, the host allows no clean export, or only comments or tracked"
-               " changes");
+               " changes, or restricts the user");
         std::ostringstream oss;
         oss << "{\"type\":\"fetch_error\",\"stream\":\"" << JsonUtil::escapeJSONValue(stream) << "\"";
         if (!requestId.empty()) {

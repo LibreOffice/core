@@ -66,6 +66,7 @@ class CollabSocketHandler : public WebSocketHandler
     bool _supportsLocks = false;
     bool _allowsCleanExport = false;
     bool _userCanOnlyCommentOrManageRedlines = false;
+    bool _userIsRestricted;
     Poco::JSON::Object::Ptr _wopiInfo;
 
     /// The CollabBroker managing this handler (set after authentication)

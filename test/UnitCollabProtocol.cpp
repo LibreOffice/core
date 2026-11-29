@@ -1308,7 +1308,8 @@ private:
     std::shared_ptr<http::WebSocketSession> collabWs_;
 };
 
-// A collab client of a user who may only comment, or only manage tracked changes, gets no document
+// A collab client of a user who may only comment, or only manage tracked changes, or who is
+// restricted (by a server that restricts some commands), gets no document
 // bytes, and learns that it can only open the document through the server:
 class UnitCollabRestrictedEditing: public WopiTestServer {
 public:
@@ -1318,6 +1319,7 @@ public:
     void configure(Poco::Util::LayeredConfiguration & config) override {
         WopiTestServer::configure(config);
         config.setBool("client_document_loading.enable", true);
+        config.setString("restricted_commands", ".uno:Save");
     }
 
     void configCheckFileInfo(
@@ -1325,6 +1327,8 @@ public:
     {
         if (request.getURI().find("access_token=comment") != std::string::npos) {
             fileInfo->set("UserCanOnlyComment", true);
+        } else if (request.getURI().find("access_token=restricted") != std::string::npos) {
+            fileInfo->set("IsUserRestricted", true);
         } else {
             fileInfo->set("UserCanOnlyManageRedlines", true);
         }
@@ -1386,9 +1390,38 @@ public:
             LOK_ASSERT_EQUAL(
                 std::string("Restricted editing"), msg->getValue<std::string>("error"));
             LOK_ASSERT_EQUAL(false, msg->getValue<bool>("cleanExport"));
+            collabWs_->asyncShutdown();
+            TRANSITION_STATE(phase_, Phase::WaitRestrictedAuth);
+            Poco::URI const wopiURL(
+                getWopiHostURI()
+                + "/wopi/files/0?access_token=anything"
+                  "&testname=UnitCollabRestrictedEditing");
+            collabWs_ = startCollabConnection(
+                socketPoll(), Uri::encode(wopiURL.toString()), "restricted");
+            break;
+        }
+        case Phase::WaitRestrictedAuth: {
+            if (!pollCollabMessage(collabWs_, "user_list")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitRestrictedRefused);
+            collabWs_->sendMessage(R"({"type":"fetch","stream":"contents","requestId":"f3"})");
+            break;
+        }
+        case Phase::WaitRestrictedRefused: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(collabWs_, "fetch_error");
+            if (!msg) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(std::string("f3"), msg->getValue<std::string>("requestId"));
+            LOK_ASSERT_EQUAL(
+                std::string("Restricted editing"), msg->getValue<std::string>("error"));
+            LOK_ASSERT_EQUAL(false, msg->getValue<bool>("cleanExport"));
             TRANSITION_STATE(phase_, Phase::Done);
             collabWs_->asyncShutdown();
-            passTest("Users who may only comment or manage tracked changes got no document bytes");
+            passTest(
+                "Users who may only comment or manage tracked changes, or who are restricted, got"
+                " no document bytes");
             break;
         }
         case Phase::Done:
@@ -1399,7 +1432,7 @@ public:
 private:
     STATE_ENUM(
         Phase, ConnectComment, WaitCommentAuth, WaitCommentRefused, WaitRedlinesAuth,
-        WaitRedlinesRefused, Done) phase_;
+        WaitRedlinesRefused, WaitRestrictedAuth, WaitRestrictedRefused, Done) phase_;
 
     std::shared_ptr<http::WebSocketSession> collabWs_;
 };
