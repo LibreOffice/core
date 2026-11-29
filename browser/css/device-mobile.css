@@ -718,7 +718,7 @@ div#fontstyletoolbox + div#style.mobile-wizard {
 }
 
 /* Hide non-critical toolbars if height is too small (e.g. landscape mode...) */
-@media screen and (height <=150px) {
+@media screen and (max-height: 150px) {
 	html:has(#document-and-notes:focus-within) {
 		#toolbar-down {
 			display: none !important;
@@ -740,7 +740,7 @@ div#fontstyletoolbox + div#style.mobile-wizard {
 
 /* Calc has more toolbars than the other apps (the formula bar and the sheet
    tabs), so 150px is not enough space to edit the document there */
-@media screen and (height <= 230px) {
+@media screen and (max-height: 230px) {
 	html:has(#document-and-notes:focus-within):has(body[data-docType='spreadsheet']) {
 		#toolbar-down {
 			display: none !important;
