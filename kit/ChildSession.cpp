@@ -779,6 +779,7 @@ bool ChildSession::_handleInput(const char *buffer, int length)
                tokens.equals(0, "executescript") ||
                tokens.equals(0, "proxyreturn") ||
                tokens.equals(0, "getslidesections") ||
+               tokens.equals(0, "getslidecontenthashes") ||
                tokens.equals(0, "createvectorthumbnail"));
 
         ProfileZone pz("ChildSession::_handleInput:" + tokens[0]);
@@ -1322,6 +1323,10 @@ bool ChildSession::_handleInput(const char *buffer, int length)
         else if (tokens.equals(0, "getslidesections"))
         {
             return getSlideSections();
+        }
+        else if (tokens.equals(0, "getslidecontenthashes"))
+        {
+            return getSlideContentHashes();
         }
         else if (tokens.equals(0, "createvectorthumbnail"))
         {
@@ -7273,6 +7278,16 @@ bool ChildSession::createVectorThumbnail(const StringVector& tokens)
     if (sendZstdFrame("zstdvectorthumbnail: " + request + '\n', json.data(), json.size()))
         return true;
     return sendTextFrame("vectorthumbnail: " + request + ' ' + json);
+}
+
+bool ChildSession::getSlideContentHashes()
+{
+    getLOKitDocument()->setView(_viewId);
+
+    // A document that reports nothing is answered with no slide.
+    const std::string hashes(getLOKitDocument()->getCommandValues(".uno:SlideContentHashes"));
+    return sendTextFrame("slidecontenthashes: " +
+                         (hashes.empty() ? std::string("{\"slides\":[]}") : hashes));
 }
 
 bool ChildSession::getSlideSections()

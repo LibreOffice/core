@@ -2547,6 +2547,7 @@ bool ClientSession::_handleInput(const char *buffer, int length)
              tokens.equals(0, "seta11ycaretincell") ||
              tokens.equals(0, "getpresentationinfo") ||
              tokens.equals(0, "getslidesections") ||
+             tokens.equals(0, "getslidecontenthashes") ||
              tokens.equals(0, "slideshowfollow"))
     {
 #if !MOBILEAPP
@@ -4983,7 +4984,7 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
     {
         return handlePresentationInfo(payload, docBroker);
     }
-    else if (tokens.equals(0, "slidesections:"))
+    else if (tokens.equals(0, "slidesections:") || tokens.equals(0, "slidecontenthashes:"))
     {
         return forwardToClient(payload);
     }

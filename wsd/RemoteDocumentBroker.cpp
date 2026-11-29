@@ -59,11 +59,11 @@ const std::vector<std::string> allowedRequests = {
     "status", "commandvalues", "setclientpart", "selectclientpart",
     "clientvisiblearea", "clientzoom", "ping",
     "getslidesections", "getpresentationinfo", "getthumbnail", "tile", "tilecombine",
-    "exportslides"
+    "exportslides", "getslidecontenthashes"
 };
 
 const std::vector<std::string> allowedResults = {
-    "presentationinfo:", "slidesections:", "tile:", "exportslides:"
+    "presentationinfo:", "slidesections:", "tile:", "exportslides:", "slidecontenthashes:"
 };
 }
 

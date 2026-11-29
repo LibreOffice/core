@@ -444,6 +444,7 @@ private:
     bool executeScript(char const * buffer, int length, StringVector const & tokens);
     bool proxyReturn(char const * buffer, int length);
     bool getSlideSections();
+    bool getSlideContentHashes();
     bool createVectorThumbnail(const StringVector& tokens);
 
     void rememberEventsForInactiveUser(COKitCallbackType type, const std::string& payload);

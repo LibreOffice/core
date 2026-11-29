@@ -4274,7 +4274,8 @@ bool SdXImpressDocument::supportsCommand(const KitParsedCommand& rParsed)
     if (rCommand == "VectorThumbnail" || rCommand == "ExtractDocumentStructure"
         || rCommand == "GetDesignTemplates" || rCommand == "GetDesignTemplateDesigns"
         || rCommand == "SecurityLabel" || rCommand == "ShapeGhost"
-        || rCommand == "ReserveObjectIds" || rCommand == "ShapeStyleKey")
+        || rCommand == "ReserveObjectIds" || rCommand == "ShapeStyleKey"
+        || rCommand == "SlideContentHashes")
         return true;
     return false;
 }
@@ -4562,6 +4563,22 @@ void SdXImpressDocument::getCommandValues(::tools::JsonWriter& rJsonWriter,
         sd::DrawViewShell* pShell
             = mpDocShell ? dynamic_cast<sd::DrawViewShell*>(mpDocShell->GetViewShell()) : nullptr;
         rJsonWriter.put("styleKey", pShell ? shapeStyleKeyOf(*pShell) : OString());
+        return;
+    }
+
+    if (o3tl::starts_with(rCommand, ".uno:SlideContentHashes"))
+    {
+        // The content hash of every slide, each with the identifier of its slide, in slide
+        // order. No slide is listed when the hashes could not be made.
+        auto aSlides = rJsonWriter.startArray("slides");
+        if (!mpDoc)
+            return;
+        for (const sd::SlideContentHash& rSlide : sd::ComputeSlideContentHashes(*mpDoc))
+        {
+            auto aSlide = rJsonWriter.startStruct();
+            rJsonWriter.put("guid", rSlide.maGuid);
+            rJsonWriter.put("hash", rSlide.maHash);
+        }
         return;
     }
 
