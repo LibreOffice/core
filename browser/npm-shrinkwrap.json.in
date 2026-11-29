@@ -27,6 +27,7 @@
         "autoprefixer": "^10.4.20",
         "browserify": "16.5.1",
         "browserify-css": "0.15.0",
+        "css-has-pseudo": "^7.0.3",
         "d3": "7.9.0",
         "dompurify": "3.4.14",
         "esbuild-wasm": "^0.28.1",
@@ -44,6 +45,7 @@
         "mocha": "8.2.1",
         "postcss": "^8.4.49",
         "postcss-cli": "^11.0.0",
+        "postcss-nesting": "^13.0.2",
         "prettier": "^3.1.1",
         "sass": "1.89.2",
         "shrinkpack": "0.20.0",
@@ -2777,6 +2779,70 @@
         "source-map": "^0.6.1",
         "source-map-resolve": "^0.5.2",
         "urix": "^0.1.0"
+      }
+    },
+    "node_modules/css-has-pseudo": {
+      "version": "7.0.3",
+      "resolved": "file:node_shrinkpack/css-has-pseudo-7.0.3.tar",
+      "integrity": "sha512-oG+vKuGyqe/xvEMoxAQrhi7uY16deJR3i7wwhBerVrGQKSqUC5GiOVxTpM9F9B9hw0J+eKeOWLH7E9gZ1Dr5rA== sha512-9BNbt5zXPcyeIpl+21CaHM+Y0gO6+bVjbG1pHUYF58jEvoBNp4hGH7FhcM3ikMqf+7W7UoN6Rkh9kL8zt1i/IQ==",
+      "dev": true,
+      "funding": [
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/csstools"
+        },
+        {
+          "type": "opencollective",
+          "url": "https://opencollective.com/csstools"
+        }
+      ],
+      "license": "MIT-0",
+      "dependencies": {
+        "@csstools/selector-specificity": "^5.0.0",
+        "postcss-selector-parser": "^7.0.0",
+        "postcss-value-parser": "^4.2.0"
+      },
+      "engines": {
+        "node": ">=18"
+      },
+      "peerDependencies": {
+        "postcss": "^8.4"
+      }
+    },
+    "node_modules/css-has-pseudo/node_modules/@csstools/selector-specificity": {
+      "version": "5.0.0",
+      "resolved": "file:node_shrinkpack/@csstools_selector-specificity-5.0.0.tar",
+      "integrity": "sha512-PCqQV3c4CoVm3kdPhyeZ07VmBRdH2EpMFA/pd9OASpOEC3aXNGoqPDAZ80D0cLpMBxnmk0+yNhGsEx31hq7Gtw== sha512-S4I8zdASgFyzAG627zIvy4EaMyrncadN1N2RwHhScL2rePOCxSH4NHm/Zu5R6CWPdsJOXdwYm++F2A6nO5F5wA==",
+      "dev": true,
+      "funding": [
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/csstools"
+        },
+        {
+          "type": "opencollective",
+          "url": "https://opencollective.com/csstools"
+        }
+      ],
+      "license": "MIT-0",
+      "engines": {
+        "node": ">=18"
+      },
+      "peerDependencies": {
+        "postcss-selector-parser": "^7.0.0"
+      }
+    },
+    "node_modules/css-has-pseudo/node_modules/postcss-selector-parser": {
+      "version": "7.2.1",
+      "resolved": "file:node_shrinkpack/postcss-selector-parser-7.2.1.tar",
+      "integrity": "sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ== sha512-eE45upd2vRa5SvTMxd6MZqbnHx2cO3rQ+M0ZYMQV75+XlkkGUhq/JIJaJvlJrPLgV3eHsDtY308rVdTMSABDCQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "util-deprecate": "^1.0.2"
+      },
+      "engines": {
+        "node": ">=4"
       }
     },
     "node_modules/cssom": {
@@ -7889,6 +7955,93 @@
       "integrity": "sha512-3sOlxmbKcSHMjlUXQZKQ06jOswE7oVkXPxmZdoB1r5l0q6gTFTQSHxNxOrCccElbW7dxNytifNEo8qidX2Vsig== sha512-gxD654VlVX+bDxwWlPa3/N0A/Utq/1MYotKPQuGf+SmiWBKqxGRNPgqkJz4GyyQltyEKYyeSdQQfM1o+52ukjQ==",
       "dev": true,
       "license": "MIT"
+    },
+    "node_modules/postcss-nesting": {
+      "version": "13.0.2",
+      "resolved": "file:node_shrinkpack/postcss-nesting-13.0.2.tar",
+      "integrity": "sha512-1YCI290TX+VP0U/K/aFxzHzQWHWURL+CtHMSbex1lCdpXD1SoR2sYuxDu5aNI9lPoXpKTCggFZiDJbwylU0LEQ== sha512-yioTBzOqyCM7GRFiXyQeB/MQoZC8t+MufUaUAC36CxbXU7Htj+b+keD5ZR1LlkEhHQN8nJiW85QLOxXVgKMdSw==",
+      "dev": true,
+      "funding": [
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/csstools"
+        },
+        {
+          "type": "opencollective",
+          "url": "https://opencollective.com/csstools"
+        }
+      ],
+      "license": "MIT-0",
+      "dependencies": {
+        "@csstools/selector-resolve-nested": "^3.1.0",
+        "@csstools/selector-specificity": "^5.0.0",
+        "postcss-selector-parser": "^7.0.0"
+      },
+      "engines": {
+        "node": ">=18"
+      },
+      "peerDependencies": {
+        "postcss": "^8.4"
+      }
+    },
+    "node_modules/postcss-nesting/node_modules/@csstools/selector-resolve-nested": {
+      "version": "3.1.0",
+      "resolved": "file:node_shrinkpack/@csstools_selector-resolve-nested-3.1.0.tar",
+      "integrity": "sha512-mf1LEW0tJLKfWyvn5KdDrhpxHyuxpbNwTIwOYLIvsTffeyOf85j5oIzfG0yosxDgx/sswlqBnESYUcQH0vgZ0g== sha512-qoHGF+4jlsW4WcEUj4sUupEAxuuOc4pK/9FpU82s1mYbGL++cdx4wOnFDyNX3IEYNEoutpCNuT73IrYfU7EqRw==",
+      "dev": true,
+      "funding": [
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/csstools"
+        },
+        {
+          "type": "opencollective",
+          "url": "https://opencollective.com/csstools"
+        }
+      ],
+      "license": "MIT-0",
+      "engines": {
+        "node": ">=18"
+      },
+      "peerDependencies": {
+        "postcss-selector-parser": "^7.0.0"
+      }
+    },
+    "node_modules/postcss-nesting/node_modules/@csstools/selector-specificity": {
+      "version": "5.0.0",
+      "resolved": "file:node_shrinkpack/@csstools_selector-specificity-5.0.0.tar",
+      "integrity": "sha512-PCqQV3c4CoVm3kdPhyeZ07VmBRdH2EpMFA/pd9OASpOEC3aXNGoqPDAZ80D0cLpMBxnmk0+yNhGsEx31hq7Gtw== sha512-S4I8zdASgFyzAG627zIvy4EaMyrncadN1N2RwHhScL2rePOCxSH4NHm/Zu5R6CWPdsJOXdwYm++F2A6nO5F5wA==",
+      "dev": true,
+      "funding": [
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/csstools"
+        },
+        {
+          "type": "opencollective",
+          "url": "https://opencollective.com/csstools"
+        }
+      ],
+      "license": "MIT-0",
+      "engines": {
+        "node": ">=18"
+      },
+      "peerDependencies": {
+        "postcss-selector-parser": "^7.0.0"
+      }
+    },
+    "node_modules/postcss-nesting/node_modules/postcss-selector-parser": {
+      "version": "7.2.1",
+      "resolved": "file:node_shrinkpack/postcss-selector-parser-7.2.1.tar",
+      "integrity": "sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ== sha512-eE45upd2vRa5SvTMxd6MZqbnHx2cO3rQ+M0ZYMQV75+XlkkGUhq/JIJaJvlJrPLgV3eHsDtY308rVdTMSABDCQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "util-deprecate": "^1.0.2"
+      },
+      "engines": {
+        "node": ">=4"
+      }
     },
     "node_modules/postcss-reporter": {
       "version": "7.1.0",
