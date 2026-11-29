@@ -79,6 +79,9 @@ protected:
     static FileType GetFileType( const OUString& );
 
     virtual void   ClearDoc();          // Delete Doc content
+    // Returns the document that holds the current block, creating it if needed, or nullptr when
+    // it cannot be created.
+    virtual SwDoc* EnsureDoc() = 0;
     std::unique_ptr<SwPaM> MakePaM();   // Span PaM over Doc
     virtual void   AddName( const OUString&, const OUString&, bool bOnlyText = false );
     bool   IsFileChanged() const;

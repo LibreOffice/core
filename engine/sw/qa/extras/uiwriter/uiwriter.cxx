@@ -1023,6 +1023,18 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest, testDOCXAutoTextGallery)
     CPPUNIT_ASSERT_EQUAL(u"Multiple"_ustr, pGlossary->GetLongName(0));
 }
 
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest, testDOCXAutoTextFirstEntryClearedDoc)
+{
+    // The only AutoText entry of the file is the first one put into the block list.
+    std::unique_ptr<SwTextBlocks> pGlossary = readDOCXAutotext(u"autotext-gallery.dotx");
+    SwDoc* pDoc = pGlossary->GetDoc();
+    CPPUNIT_ASSERT(pDoc != nullptr);
+
+    // The import clears the document before the first entry, when it does not exist yet: the
+    // entry must still get a cleared document, without the Heading style of a new one.
+    CPPUNIT_ASSERT(!pDoc->FindTextFormatCollByName(UIName(u"Heading"_ustr)));
+}
+
 CPPUNIT_TEST_FIXTURE(SwUiWriterTest, testWatermarkDOCX)
 {
     createSwDoc("watermark.docx");

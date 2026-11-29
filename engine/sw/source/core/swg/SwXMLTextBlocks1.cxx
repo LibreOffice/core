@@ -69,7 +69,10 @@ ErrCode SwXMLTextBlocks::GetDoc( sal_uInt16 nIdx )
         {
             m_xRoot = m_xBlkRoot->openStorageElement( aFolderName, embed::ElementModes::READ );
             m_xMedium = new SfxMedium( m_xRoot, GetBaseURL(), u"writer8"_ustr );
-            SwReader aReader( *m_xMedium, aFolderName, m_xDoc.get() );
+            SwDoc* pDoc = EnsureDoc();
+            if (!pDoc)
+                return ERR_SWG_READ_ERROR;
+            SwReader aReader( *m_xMedium, aFolderName, pDoc );
             ReadXML->SetBlockMode( true );
             aReader.Read( *ReadXML );
             ReadXML->SetBlockMode( false );
@@ -78,7 +81,7 @@ ErrCode SwXMLTextBlocks::GetDoc( sal_uInt16 nIdx )
             OUString sObjReplacements( u"ObjectReplacements"_ustr );
             if ( m_xRoot->hasByName( sObjReplacements ) )
             {
-                if (SwDocShell* pShell = m_xDoc->GetDocShell())
+                if (SwDocShell* pShell = pDoc->GetDocShell())
                 {
                     uno::Reference< document::XStorageBasedDocument > xDocStor( pShell->GetModel(), uno::UNO_QUERY );
                     if (xDocStor)
@@ -503,7 +506,8 @@ ErrCode SwXMLTextBlocks::SetMacroTable(
     const uno::Reference< cpo::uno::XComponentContext >& xContext =
         comphelper::getProcessComponentContext();
 
-    SwDocShell* pShell = m_xDoc->GetDocShell();
+    SwDoc* pDoc = EnsureDoc();
+    SwDocShell* pShell = pDoc ? pDoc->GetDocShell() : nullptr;
     if (!pShell)
         return ERR_SWG_WRITE_ERROR;
 

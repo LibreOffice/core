@@ -77,7 +77,9 @@ bool SwAutoCorrect::PutText( const uno::Reference < embed::XStorage >&  rStg,
 
     // mba: relative URLs don't make sense here
     SwXMLTextBlocks aBlk( rStg, rFileName );
-    SwDoc* pDoc = aBlk.GetDoc();
+    SwDoc* pDoc = aBlk.EnsureDoc();
+    if (!pDoc)
+        return false;
 
     nRet = aBlk.BeginPutDoc( rShort, rShort );
     if( ! nRet.IsError() )

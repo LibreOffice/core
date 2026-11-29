@@ -101,7 +101,8 @@ SwImpBlocks::~SwImpBlocks()
  */
 void SwImpBlocks::ClearDoc()
 {
-    m_xDoc->ClearDoc();
+    if (m_xDoc)
+        m_xDoc->ClearDoc();
 }
 
 /**
@@ -109,7 +110,7 @@ void SwImpBlocks::ClearDoc()
  */
 std::unique_ptr<SwPaM> SwImpBlocks::MakePaM()
 {
-    std::unique_ptr<SwPaM> pPam(new SwPaM( m_xDoc->GetNodes().GetEndOfContent() ));
+    std::unique_ptr<SwPaM> pPam(new SwPaM( EnsureDoc()->GetNodes().GetEndOfContent() ));
     pPam->Move( fnMoveBackward, GoInDoc );
     pPam->SetMark();
     pPam->Move( fnMoveForward, GoInDoc );
@@ -481,7 +482,7 @@ sal_uInt16 SwTextBlocks::PutText( const OUString& rShort, const OUString& rName,
 SwDoc* SwTextBlocks::GetDoc()
 {
     if( m_pImp )
-        return m_pImp->m_xDoc.get();
+        return m_pImp->EnsureDoc();
     return nullptr;
 }
 

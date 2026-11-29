@@ -43,6 +43,8 @@ class SwXMLTextBlocks final : public SwImpBlocks
 {
     rtl::Reference<SwDocShell> m_xDocShellRef;
     SwXmlFlags              m_nFlags;
+    // A ClearDoc() before the document exists clears it once it is created.
+    bool                    m_bClearOnCreate = false;
     OUString                m_aPackageName;
     tools::SvRef<SfxMedium> m_xMedium;
     cpo::uno::Reference < css::embed::XStorage > m_xBlkRoot;
@@ -64,6 +66,7 @@ public:
     virtual ErrCode Rename( sal_uInt16, const OUString& ) override;
     virtual ErrCode CopyBlock( SwImpBlocks& rImp, OUString& rShort, const OUString& rLong) override;
     virtual void  ClearDoc() override;
+    virtual SwDoc* EnsureDoc() override;
     virtual ErrCode GetDoc( sal_uInt16 ) override;
     virtual ErrCode BeginPutDoc( const OUString&, const OUString& ) override;
     virtual ErrCode PutDoc() override;
@@ -87,7 +90,6 @@ public:
                                  const SvxMacroTableDtor& rMacroTable ) override;
     virtual bool PutMuchEntries( bool bOn ) override;
 
-    SwDoc* GetDoc() const { return m_xDoc.get(); }
     //void  SetDoc( SwDoc * pNewDoc);
     ErrCode StartPutBlock( const OUString& rShort, const OUString& rPackageName );
     ErrCode PutBlock();

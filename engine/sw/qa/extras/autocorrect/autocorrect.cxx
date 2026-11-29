@@ -162,6 +162,24 @@ CPPUNIT_TEST_FIXTURE(SwAutoCorrectTest, testTdf106164)
     CPPUNIT_ASSERT_EQUAL(u"We\u2019re "_ustr, getParagraph(1)->getString());
 }
 
+// A replacement from the word list is plain text, which the autocorrection reads without a
+// document, so the document typed into stays the only Writer document.
+CPPUNIT_TEST_FIXTURE(SwAutoCorrectTest, testWordListReplacementOpensNoOtherDocument)
+{
+    createSwDoc(); // Default lang is en-US
+
+    emulateTyping(u"we're ");
+    CPPUNIT_ASSERT_EQUAL(u"We\u2019re "_ustr, getParagraph(1)->getString());
+
+    const auto isWriterDocument
+        = [](const SfxObjectShell* pShell) { return dynamic_cast<const SwDocShell*>(pShell); };
+    int nWriterDocuments = 0;
+    for (SfxObjectShell* pShell = SfxObjectShell::GetFirst(isWriterDocument, false); pShell;
+         pShell = SfxObjectShell::GetNext(*pShell, isWriterDocument, false))
+        ++nWriterDocuments;
+    CPPUNIT_ASSERT_EQUAL(1, nWriterDocuments);
+}
+
 CPPUNIT_TEST_FIXTURE(SwAutoCorrectTest, testTdf59666)
 {
     createSwDoc(); // Default lang is en-US

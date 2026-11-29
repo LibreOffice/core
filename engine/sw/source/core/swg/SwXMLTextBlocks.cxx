@@ -33,6 +33,8 @@
 #include <unotools/ucbstreamhelper.hxx>
 #include <o3tl/string_view.hxx>
 
+#include <utility>
+
 #include <comphelper/storagehelper.hxx>
 #include <doc.hxx>
 #include <IDocumentUndoRedo.hxx>
@@ -65,13 +67,7 @@ SwXMLTextBlocks::SwXMLTextBlocks( const OUString& rFile )
     : SwImpBlocks(rFile)
     , m_nFlags(SwXmlFlags::NONE)
 {
-    m_xDocShellRef = new SwDocShell(SfxObjectCreateMode::INTERNAL);
-    if (!m_xDocShellRef->DoInitNew(SfxNewDocumentMacros::Disallow))
-        return;
     m_bReadOnly = true;
-    m_xDoc = m_xDocShellRef->GetDoc();
-    m_xDoc->SetOle2Link( Link<bool,void>() );
-    m_xDoc->GetIDocumentUndoRedo().DoUndo(false);
     uno::Reference< embed::XStorage > refStg;
     if( !m_aDateModified.GetDate() || !m_aTimeModified.GetTime() )
         Touch(); // If it's created anew -> get a new timestamp
@@ -107,13 +103,7 @@ SwXMLTextBlocks::SwXMLTextBlocks( const uno::Reference < embed::XStorage >& rStg
     : SwImpBlocks( rName )
     , m_nFlags(SwXmlFlags::NONE)
 {
-    m_xDocShellRef = new SwDocShell(SfxObjectCreateMode::INTERNAL);
-    if (!m_xDocShellRef->DoInitNew(SfxNewDocumentMacros::Disallow))
-        return;
     m_bReadOnly = false;
-    m_xDoc = m_xDocShellRef->GetDoc();
-    m_xDoc->SetOle2Link( Link<bool,void>() );
-    m_xDoc->GetIDocumentUndoRedo().DoUndo(false);
 
     InitBlockMode ( rStg );
     ReadInfo();
@@ -130,8 +120,35 @@ SwXMLTextBlocks::~SwXMLTextBlocks()
     m_xDocShellRef = nullptr;
 }
 
+SwDoc* SwXMLTextBlocks::EnsureDoc()
+{
+    if (!m_xDoc)
+    {
+        rtl::Reference<SwDocShell> xDocShell = new SwDocShell(SfxObjectCreateMode::INTERNAL);
+        if (!xDocShell->DoInitNew(SfxNewDocumentMacros::Disallow))
+        {
+            xDocShell->DoClose();
+            return nullptr;
+        }
+        m_xDocShellRef = std::move(xDocShell);
+        m_xDoc = m_xDocShellRef->GetDoc();
+        m_xDoc->SetOle2Link( Link<bool,void>() );
+        m_xDoc->GetIDocumentUndoRedo().DoUndo(false);
+        if (std::exchange(m_bClearOnCreate, false))
+            ClearDoc();
+    }
+    return m_xDoc.get();
+}
+
 void SwXMLTextBlocks::ClearDoc()
 {
+    // Clear the document once it is created, as the caller expects to fill a cleared one.
+    if (!m_xDoc)
+    {
+        m_bClearOnCreate = true;
+        return;
+    }
+
     SwDocShell * pDocShell = m_xDoc->GetDocShell();
     pDocShell->InvalidateModel();
     pDocShell->ReactivateModel();
@@ -325,13 +342,16 @@ ErrCode SwXMLTextBlocks::PutBlock()
 
     WriterRef xWrt;
     ::GetXMLWriter ( std::u16string_view(), GetBaseURL(), xWrt);
-    SwWriter aWriter (m_xRoot, *m_xDoc );
+    SwDoc* pDoc = EnsureDoc();
+    if (!pDoc)
+        return ERR_SWG_WRITE_ERROR;
+    SwWriter aWriter (m_xRoot, *pDoc );
 
     xWrt->m_bBlock = true;
     nRes = aWriter.Write ( xWrt );
     xWrt->m_bBlock = false;
     // Save OLE objects if there are some
-    SwDocShell *pDocSh = m_xDoc->GetDocShell();
+    SwDocShell *pDocSh = pDoc->GetDocShell();
 
     bool bHasChildren = pDocSh && pDocSh->GetEmbeddedObjectContainer().HasEmbeddedObjects();
     if( !nRes && bHasChildren )
@@ -557,10 +577,13 @@ ErrCode SwXMLTextBlocks::PutText( const OUString& rShort, const OUString& rName,
 
 void SwXMLTextBlocks::MakeBlockText( std::u16string_view rText )
 {
-    SwTextNode* pTextNode = m_xDoc->GetNodes()[ m_xDoc->GetNodes().GetEndOfContent().
+    SwDoc* pDoc = EnsureDoc();
+    if (!pDoc)
+        return;
+    SwTextNode* pTextNode = pDoc->GetNodes()[ pDoc->GetNodes().GetEndOfContent().
                                         GetIndex() - 1 ]->GetTextNode();
-    if( pTextNode->GetTextColl() == m_xDoc->GetDfltTextFormatColl() )
-        pTextNode->ChgFormatColl( m_xDoc->getIDocumentStylePoolAccess().GetTextCollFromPool( SwPoolFormatId::COLL_STANDARD ));
+    if( pTextNode->GetTextColl() == pDoc->GetDfltTextFormatColl() )
+        pTextNode->ChgFormatColl( pDoc->getIDocumentStylePoolAccess().GetTextCollFromPool( SwPoolFormatId::COLL_STANDARD ));
 
     sal_Int32 nPos = 0;
     do
