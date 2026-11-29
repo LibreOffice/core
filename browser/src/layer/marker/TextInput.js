@@ -405,7 +405,9 @@ window.L.TextInput = window.L.Layer.extend({
 		const wrappedContent = this.hasAccessibilitySupport()
 			? '<span id="readable-content" role="presentation">' + escapedContent + '</span>'
 			: escapedContent;
-		return content.length === 0
+		// an empty paragraph may still have an image anchored to it
+		const images = elements && elements.images;
+		return content.length === 0 && !(images || []).some(this._isAnchoredImage)
 			? this._initialContent
 			: this._preSpaceChar + wrappedContent + this._postSpaceChar;
 	},
@@ -413,7 +415,6 @@ window.L.TextInput = window.L.Layer.extend({
 	// elements: the inline elements of content, see cool.InlineElements
 	_createLinkedNodes: function(content, elements) {
 		const links = elements ? elements.links : undefined;
-		const images = elements ? elements.images : undefined;
 		const comments = elements ? elements.comments : undefined;
 		const controls = elements ? elements.contentControls : undefined;
 		const formats = elements ? elements.formats : undefined;
@@ -421,6 +422,7 @@ window.L.TextInput = window.L.Layer.extend({
 		const errors = elements ? elements.errors : undefined;
 		const nodes = [];
 		let pos = 0;
+		let images = elements ? elements.images : undefined;
 		for (const link of links || []) {
 			const start = parseInt(link.start);
 			const end = parseInt(link.end);
@@ -428,6 +430,7 @@ window.L.TextInput = window.L.Layer.extend({
 				continue;
 			nodes.push(...this._createCommentNodes(content, pos, start, images, comments, controls,
 				formats, changes, errors));
+			images = this._takeAnchoredImages(images, start, nodes);
 			const anchor = document.createElement('a');
 			anchor.setAttribute('href', window.sanitizeUrl(link.url));
 			anchor.append(...this._createCommentNodes(content, start, end, images, comments,
@@ -437,6 +440,7 @@ window.L.TextInput = window.L.Layer.extend({
 		}
 		nodes.push(...this._createCommentNodes(content, pos, content.length, images, comments,
 			controls, formats, changes, errors));
+		nodes.push(...this._createEndImageNodes(content, images));
 		return nodes;
 	},
 
@@ -481,6 +485,7 @@ window.L.TextInput = window.L.Layer.extend({
 			}
 			nodes.push(...this._createChangeNodes(content, pos, range.start, images, formats,
 				changes));
+			images = this._takeAnchoredImages(images, range.start, nodes);
 			const anchor = this._createCommentAnchor(content, range, images);
 			if (anchor && range.start === range.anchor) {
 				nodes.push(anchor);
@@ -523,6 +528,7 @@ window.L.TextInput = window.L.Layer.extend({
 				continue;
 			if (from > pos)
 				nodes.push(...this._createImageNodes(content, pos, from, images, formats));
+			images = this._takeAnchoredImages(images, from, nodes);
 			const element = this._createChangeElement(change);
 			element.append(...this._createImageNodes(content, from, to, images, formats));
 			nodes.push(element);
@@ -660,37 +666,68 @@ window.L.TextInput = window.L.Layer.extend({
 		return null;
 	},
 
-	// the text between start and end, with its images; the character stays in the text
+	// the text between start and end, with its images; an anchored image takes no character
 	_createImageNodes: function(content, start, end, images, formats) {
 		const nodes = [];
 		let pos = start;
-		for (const image of images || []) {
+		const sorted = [...(images || [])].sort((a, b) =>
+			parseInt(a.position) - parseInt(b.position)
+			|| this._isAnchoredImage(b) - this._isAnchoredImage(a));
+		for (const image of sorted) {
 			const position = parseInt(image.position);
+			const anchored = this._isAnchoredImage(image);
 			if (!Number.isInteger(position) || position < pos || position >= end
-				|| content.charAt(position) !== '\ufffc')
+				|| (!anchored && content.charAt(position) !== '\ufffc'))
 				continue;
 			if (position > pos)
 				nodes.push(...this._createFormatNodes(content, pos, position, formats));
-			const node = document.createElement('span');
-			// one unit for the caret, so a reader announces it entered and left, as for <img>
-			node.setAttribute('contenteditable', 'false');
-			node.setAttribute('role', 'img');
-			// a shape is read by its type when the engine sends one, unless that is its name already
-			const type = image.kind === 'shape' && image.shapeType;
-			const kind = type && type !== (image.name || '').trim()
-				? type : this._getImageKindLabel(image.kind);
-			if (kind)
-				node.setAttribute('aria-roledescription', kind);
-			node.setAttribute('aria-label', image.name);
-			if (image.description && image.description !== image.name)
-				node.setAttribute('aria-description', image.description);
-			node.textContent = content.charAt(position);
-			nodes.push(node);
-			pos = position + 1;
+			nodes.push(this._createImageNode(image, anchored ? '' : content.charAt(position)));
+			pos = anchored ? position : position + 1;
 		}
 		if (pos < end)
 			nodes.push(...this._createFormatNodes(content, pos, end, formats));
 		return nodes;
+	},
+
+	// appends to nodes the images anchored at pos, so that an element starting there does not hold
+	// them, and returns the other images
+	_takeAnchoredImages: function(images, pos, nodes) {
+		const taken = (images || []).filter((image) => {
+			return this._isAnchoredImage(image) && parseInt(image.position) === pos;
+		});
+		nodes.push(...taken.map((image) => this._createImageNode(image, '')));
+		return (images || []).filter((image) => !taken.includes(image));
+	},
+
+	// the images anchored after the last character, which no range of the text holds
+	_createEndImageNodes: function(content, images) {
+		return (images || []).filter((image) => {
+			return this._isAnchoredImage(image) && parseInt(image.position) === content.length;
+		}).map((image) => this._createImageNode(image, ''));
+	},
+
+	_isAnchoredImage: function(image) {
+		return String(image.anchored) === 'true';
+	},
+
+	_createImageNode: function(image, character) {
+		const node = document.createElement('span');
+		// one unit for the caret, so a reader announces it entered and left, as for <img>
+		node.setAttribute('contenteditable', 'false');
+		node.setAttribute('role', 'img');
+		// a shape is read by its type when the engine sends one, unless that is its name already
+		const type = image.kind === 'shape' && image.shapeType;
+		const kind = type && type !== (image.name || '').trim()
+			? type : this._getImageKindLabel(image.kind);
+		if (kind)
+			node.setAttribute('aria-roledescription', kind);
+		node.setAttribute('aria-label', image.name);
+		if (image.description && image.description !== image.name)
+			node.setAttribute('aria-description', image.description);
+		if (!character)
+			node.dataset.anchored = 'true';
+		node.textContent = character;
+		return node;
 	},
 
 	// the text between start and end, its formatted runs in elements whose computed style the
@@ -1465,7 +1502,10 @@ window.L.TextInput = window.L.Layer.extend({
 				if (this._isLeftRightArrow) {
 					if (this._listPrefixLength > 0) {
 						var cursorPosition = this._getSelectionEnd();
-						if (cursorPosition === this._listPrefixLength && this._isLeftRightArrow < 0) {
+						// a plain Left after an image anchored at the prefix steps over it first
+						const plain = !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey;
+						if (cursorPosition === this._listPrefixLength && this._isLeftRightArrow < 0
+							&& !(plain && this._countAnchoredImagesBeforeCaret(cursorPosition))) {
 							// if caret is at begin of list entry content: "1. |Item 1" and shift+left arrow is pressed,
 							// then caret is moved at the end of previous paragraph, if any; or it's not moved at all
 							// if we are at the document beginning; so we only need to prevent default behaviour
@@ -1572,6 +1612,9 @@ window.L.TextInput = window.L.Layer.extend({
 							this._isLeftRightArrow = 0;
 							this._updateFocusedParagraph();
 						}
+						// after a report held back until now
+						if (this._anchoredImageStop && this._anchoredImageStop.fromRight)
+							this._anchoredImageStop = null;
 					}.bind(this), 1000);
 			}
 			else if (ev.key === 'Shift') {
@@ -1955,6 +1998,9 @@ window.L.TextInput = window.L.Layer.extend({
 			range.setEnd(this._textArea, offset);
 		}
 
+		if (start === end)
+			this._placeBesideAnchoredImages(range, start);
+
 		// Get the selection object and add the range to it
 		if (backward) // the caret at the start
 			selection.setBaseAndExtent(range.endContainer, range.endOffset, range.startContainer,
@@ -1963,6 +2009,106 @@ window.L.TextInput = window.L.Layer.extend({
 			selection.addRange(range);
 		window.console.log(msg);
 		this._statusLog('_setSelectionRange ]');
+	},
+
+	// the images anchored to the text at pos, in their order
+	_getAnchoredImagesAt: function(pos) {
+		return [...this._textArea.querySelectorAll('[data-anchored="true"]')].filter((image) => {
+			const before = document.createRange();
+			before.setStart(this._textArea, 0);
+			before.setEndBefore(image);
+			return before.toString().length === pos;
+		});
+	},
+
+	// one document position for the images at pos and the text: the caret goes before them,
+	// after them when it came from the right, or to the stop it stepped to
+	_placeBesideAnchoredImages: function(range, pos) {
+		const images = this._getAnchoredImagesAt(pos);
+		if (!images.length) {
+			this._anchoredImageStop = null; // the caret left it
+			return;
+		}
+		const index = this._chooseAnchoredImageStop(pos, images);
+		this._anchoredImageStop = { pos: pos, index: index, count: images.length };
+		this._setRangeAmongAnchoredImages(range, images, index);
+	},
+
+	_chooseAnchoredImageStop: function(pos, images) {
+		const stop = this._anchoredImageStop;
+		if (stop && stop.pos === pos)
+			return Math.min(stop.index, images.length);
+		return stop && stop.fromRight ? images.length : 0;
+	},
+
+	// of the images anchored at pos
+	_countAnchoredImagesBeforeCaret: function(pos) {
+		const selection = window.getSelection();
+		if (!selection.rangeCount)
+			return 0;
+		const caret = selection.getRangeAt(0);
+		return this._getAnchoredImagesAt(pos).filter((image) => {
+			return caret.comparePoint(image, 0) < 0;
+		}).length;
+	},
+
+	// over an image anchored at the caret, which has no document position of its own
+	stepOverAnchoredImage: function(step) {
+		const selection = window.getSelection();
+		if (!selection.isCollapsed || !selection.rangeCount || !this.hasFocus())
+			return false;
+		const pos = this._getSelectionStart();
+		if (typeof pos !== 'number' || pos < 0)
+			return false;
+		const images = this._getAnchoredImagesAt(pos);
+		const index = this._countAnchoredImagesBeforeCaret(pos) + step;
+		if (!images.length || index < 0 || index > images.length)
+			return false;
+		this._selectAmongAnchoredImages(images, index);
+		this._anchoredImageStop = { pos: pos, index: index, count: images.length };
+		return true;
+	},
+
+	// so that the browser deletes the character beyond them, as the document does
+	moveCaretPastAnchoredImages: function(forward) {
+		const selection = window.getSelection();
+		if (!selection.isCollapsed || !selection.rangeCount)
+			return;
+		const pos = this._getSelectionStart();
+		if (typeof pos !== 'number' || pos < 0)
+			return;
+		const images = this._getAnchoredImagesAt(pos);
+		if (images.length)
+			this._selectAmongAnchoredImages(images, forward ? images.length : 0);
+	},
+
+	_selectAmongAnchoredImages: function(images, index) {
+		const range = document.createRange();
+		this._setRangeAmongAnchoredImages(range, images, index);
+		const selection = window.getSelection();
+		selection.removeAllRanges();
+		selection.addRange(range);
+	},
+
+	// collapsed after index of the images
+	_setRangeAmongAnchoredImages: function(range, images, index) {
+		// Firefox reports no caret move to the point between the text and the image
+		const text = index === 0 ? this._getTextEndingBefore(images[0]) : null;
+		if (text)
+			range.setStart(text, text.length);
+		else if (index === 0)
+			range.setStartBefore(images[0]);
+		else
+			range.setStartAfter(images[index - 1]);
+		range.collapse(true);
+	},
+
+	// the text node ending right before node, outside any non-editable element
+	_getTextEndingBefore: function(node) {
+		let last = node.previousSibling;
+		while (last && last.nodeType === Node.ELEMENT_NODE && last.contentEditable !== 'false')
+			last = last.lastChild;
+		return last && last.nodeType === Node.TEXT_NODE && last.length ? last : null;
 	},
 
 	_logCharCodeSequence: function(text) {

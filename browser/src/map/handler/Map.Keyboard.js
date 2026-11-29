@@ -1181,9 +1181,9 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		return true;
 	},
 
-	// Moves the caret here for an arrow key, in a document drawn from vector primitives. Left
-	// and Right with the word modifier move one word, and with Shift the keys select text to
-	// the caret. True when the caret moved.
+	// Moves the caret here for an arrow key, in a document drawn from vector primitives, or over
+	// an image anchored to the text. Left and Right with the word modifier move one word, and
+	// with Shift the keys select text to the caret. True when the caret moved here.
 	_moveCaretHere: function (ev, keyCode) {
 		if (ev.type !== 'keydown' || ev.isComposing)
 			return false;
@@ -1194,6 +1194,11 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		const others = this.modifier & ~shift;
 		if (others && others !== wordModifier)
 			return false;
+		// the document has no caret position beside an image anchored to the text
+		const textInput = this._map._textInput;
+		if (textInput.hasAccessibilitySupport() && !others && !extend && this._map.getWinId() === 0
+			&& (keyCode === this.keyCodes.LEFT || keyCode === this.keyCodes.RIGHT))
+			return textInput.stepOverAnchoredImage(keyCode === this.keyCodes.LEFT ? -1 : 1, ev);
 		if (!RenderManager.drawsFromPrimitives() || this._map.getWinId() !== 0)
 			return false;
 		// With accessibility support the browser moves the caret of the text area on these

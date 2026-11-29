@@ -48,13 +48,15 @@ namespace cool {
 	}
 
 	// a U+FFFC (OBJECT REPLACEMENT CHARACTER) standing for an image, or a shape, an object or a
-	// text frame read like one
+	// text frame read like one; or such an object anchored at a position of the text
 	export interface InlineImage {
 		position: MessageNumber;
 		name: string;
 		description: string;
 		kind?: 'shape' | 'formula' | 'chart' | 'object' | 'frame';
 		shapeType?: string; // as the engine sends it, e.g. "Rectangle"
+		// to the paragraph or to a character: position is that of its anchor
+		anchored?: boolean | 'true';
 	}
 
 	// a range of the paragraph text, ending after the U+FFFC of its anchor

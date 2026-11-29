@@ -58,6 +58,12 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 		this._updateA11yEditableStateBound = this._updateA11yEditableState.bind(this);
 		this._onStrayKeyDownBound = this._onStrayKeyDown.bind(this);
+		// a click places the caret, not a step among anchored images
+		this._forgetAnchoredImageStopBound = (ev) => {
+			const canvas = document.getElementById('document-canvas');
+			if (ev.button === 0 && (ev.target === canvas || this._textArea.contains(ev.target)))
+				this._anchoredImageStop = null;
+		};
 		// for a jump that moved nothing
 		this._endCommentJumpBound = () => {
 			this._commentJump = false;
@@ -77,6 +83,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		document.addEventListener('keydown', this._onStrayKeyDownBound, true);
 		for (const type of ['pointerdown', 'keydown', 'wheel'])
 			document.addEventListener(type, this._endCommentJumpBound, true);
+		document.addEventListener('pointerdown', this._forgetAnchoredImageStopBound, true);
 		window.L.DomEvent.on(this._textArea, 'click auxclick contextmenu dragstart',
 			this._onLinkEvent, this);
 	},
@@ -98,6 +105,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		document.removeEventListener('keydown', this._onStrayKeyDownBound, true);
 		for (const type of ['pointerdown', 'keydown', 'wheel'])
 			document.removeEventListener(type, this._endCommentJumpBound, true);
+		document.removeEventListener('pointerdown', this._forgetAnchoredImageStopBound, true);
 		window.L.DomEvent.off(this._textArea, 'click auxclick contextmenu dragstart',
 			this._onLinkEvent, this);
 		var canvas = document.getElementById('document-canvas');
@@ -215,7 +223,8 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (!kept) {
 			// Orca keeps focus mode on a line, as the content under its caret goes away
 			const lineBreak = content.length === 0 && this._lineNavigation
-				&& !window.L.Browser.win && this._textArea.childNodes.length > 2;
+				&& !window.L.Browser.win && this._textArea.childNodes.length > 2
+				&& !(elements && (elements.images || []).some(this._isAnchoredImage));
 			// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
 			this._textArea.innerHTML = lineBreak ? this._preSpaceChar + '<br>' + this._postSpaceChar
 				: this._wrapContent(content, elements);
@@ -490,9 +499,18 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._focusedChanges = Array.isArray(elements.changes) ? elements.changes : [];
 		this._focusedControls = Array.isArray(elements.contentControls)
 			? elements.contentControls : [];
-		if (content !== this.getPlainTextContent())
+		const changed = content !== this.getPlainTextContent();
+		if (changed)
 			this._lastArrow = null; // another paragraph
 		this.setHTML(content, elements, kept);
+		// another user's edit moves the stop with its images, or takes them
+		const stop = this._anchoredImageStop;
+		if (stop && !stop.fromRight) {
+			if (this._getAnchoredImagesAt(pos).length !== stop.count)
+				this._anchoredImageStop = null;
+			else if (changed)
+				stop.pos = pos;
+		}
 		this.updateLastContent();
 		this._updateSelection(pos, start, end, true);
 		// once the caret move has been reported; NVDA reads the line only after its own caret
@@ -546,6 +564,13 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._lastArrow = null;
 		}
 		this._caretBeforeKey = before;
+		// an image anchored at the caret has no character to delete
+		// Shift+Delete cuts, Shift+Backspace deletes; the document puts typed text after them
+		const typed = [...ev.key].length === 1 && !ev.isComposing && !this._hasAnySelection;
+		const altGraph = ev.getModifierState && ev.getModifierState('AltGraph');
+		if ((ev.key === 'Backspace' || (ev.key === 'Delete' && !ev.shiftKey) || typed)
+			&& before.collapsed && (altGraph || (!ev.ctrlKey && !ev.altKey)) && !ev.metaKey)
+			this.moveCaretPastAnchoredImages(ev.key !== 'Backspace');
 		window.L.TextInput.prototype._onKeyDown.call(this, ev);
 	},
 
@@ -955,6 +980,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	// NVDA puts its browse cursor where the focus lands, so the paragraphs around must be there first.
 	// Headings without numbering share their target, so the index tells them apart.
 	_jumpToHeading: function(index, target) {
+		this._anchoredImageStop = null;
 		app.map.sendUnoCommand('.uno:GotoOutlineIndex', {
 			Index: { type: 'unsigned long', value: index },
 			Name: { type: 'string', value: target },
@@ -1542,6 +1568,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	},
 
 	_jumpToContext: function(element) {
+		this._anchoredImageStop = null;
 		if (element.tagName === 'TD')
 			this._jumpToCell(element, false);
 		else if (element.dataset.twips)
@@ -1655,6 +1682,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._caretBeforeKey = null;
 		const key = unoKeyCode % app.UNOModifier.SHIFT;
 		const isArrow = key === UNOKey.LEFT || key === UNOKey.RIGHT;
+		// the document moves the caret: a stop among anchored images is placed anew, unless the
+		// arrow placed it already, or held at a control's edge moves nothing
+		if (type === 'input' && !before.placed && !before.held)
+			this._anchoredImageStop = null;
 		// Home and End: also a Mac's Cmd+Left and Cmd+Right, which move the caret here
 		const isCaretKey = isArrow || key === UNOKey.HOME || key === UNOKey.END;
 		if (type !== 'input' || !isCaretKey) {
@@ -1664,6 +1695,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		}
 		const left = key === UNOKey.LEFT;
 		const shift = (unoKeyCode & app.UNOModifier.SHIFT) !== 0;
+		// a Left into the previous paragraph puts the caret after its anchored images; a Left
+		// that moves nothing brings no report, and its mark ends with the navigation
+		if (left && !shift && before.collapsed && !before.held && before.end === 0
+			&& (unoKeyCode & (app.UNOModifier.CTRL | app.UNOModifier.ALT)) === 0)
+			this._anchoredImageStop = { fromRight: true };
 		const prefix = this._listPrefixLength;
 		// steps the client takes itself: over a list prefix, or out of a selection
 		const ownStep = (prefix > 0 && (left ? before.end <= prefix : before.end === 0))
@@ -1679,6 +1715,43 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._remoteSelectionStart = undefined;
 			this._remoteSelectionEnd = undefined;
 		}
+	},
+
+	stepOverAnchoredImage: function(step, ev) {
+		// a held arrow enters or leaves a control; a step taken already is the whole move
+		const before = this._caretBeforeKey;
+		if (!before || before.held || !before.collapsed || this._getSelectionEnd() !== before.end)
+			return false;
+		if (!window.L.TextInput.prototype.stepOverAnchoredImage.call(this, step)) {
+			this._arriveBesideAnchoredImages(step, ev);
+			return false;
+		}
+		// the key goes nowhere: no note of it, and the caret stays at the same document position
+		this._caretBeforeKey = null;
+		if (this._lastArrow)
+			this._lastArrow = Object.assign({}, this._lastArrow, { pos: before.end });
+		return true;
+	},
+
+	// on the side an arrow comes from, where the browser might put it; the key still goes on
+	_arriveBesideAnchoredImages: function(step, ev) {
+		if (!ev || !window.getSelection().isCollapsed || !this.hasFocus())
+			return;
+		const pos = this._getSelectionStart();
+		if (typeof pos !== 'number' || pos < 0)
+			return;
+		// over a whole emoji or letter with its marks
+		const boundary = cool.graphemeBoundary(this.getPlainTextContent(), pos, step);
+		const target = boundary !== null ? boundary : pos + step;
+		const images = this._getAnchoredImagesAt(target);
+		if (!images.length)
+			return;
+		ev.preventDefault();
+		const index = step < 0 ? images.length : 0;
+		this._selectAmongAnchoredImages(images, index);
+		this._anchoredImageStop = { pos: target, index: index, count: images.length };
+		if (this._caretBeforeKey)
+			this._caretBeforeKey.placed = true;
 	},
 
 	_isAtControlEdge: function(pos) {
@@ -1756,10 +1829,20 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			&& this.hasFocus() && !this._isComposing && !this._hasFormulaBarFocus()) {
 			if (!window.getSelection().isCollapsed)
 				return; // a caret report has no selection anchor
-			if (nPos !== this._getSelectionEnd())
-				this._updateCursorPosition(nPos); // the caret here missed a move, as of Home
-			else
+			// a move missed, as of Home, or the wrong side of anchored images
+			const images = this._getAnchoredImagesAt(nPos);
+			if (nPos !== this._getSelectionEnd() || (images.length
+				&& this._chooseAnchoredImageStop(nPos, images)
+					!== this._countAnchoredImagesBeforeCaret(nPos)))
+				this._updateCursorPosition(nPos);
+			else {
 				this._setLastCursorPosition(nPos); // the native moves took it there
+				this._anchoredImageStop = images.length ? {
+					pos: nPos,
+					index: this._countAnchoredImagesBeforeCaret(nPos),
+					count: images.length,
+				} : null;
+			}
 			return;
 		}
 		if (this._isLeftRightArrow || !this.hasFocus() || this._isComposing) {
