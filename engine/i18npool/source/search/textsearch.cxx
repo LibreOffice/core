@@ -622,18 +622,14 @@ void TextSearch::MakeForwardTab()
     bIsForwardTab = true;
 
     sal_Int32 n, nLen = sSrchStr.getLength();
-    pJumpTable.reset( new TextSearchJumpTable );
+    pJumpTable.emplace();
 
     for( n = 0; n < nLen - 1; ++n )
     {
         sal_Unicode cCh = sSrchStr[n];
         sal_Int32 nDiff = nLen - n - 1;
-        TextSearchJumpTable::value_type aEntry( cCh, nDiff );
 
-        ::std::pair< TextSearchJumpTable::iterator, bool > aPair =
-            pJumpTable->insert( aEntry );
-        if ( !aPair.second )
-            (*(aPair.first)).second = nDiff;
+        pJumpTable->insert_or_assign( cCh, nDiff );
     }
 }
 
@@ -647,18 +643,14 @@ void TextSearch::MakeForwardTab2()
     bIsForwardTab = true;
 
     sal_Int32 n, nLen = sSrchStr2.getLength();
-    pJumpTable2.reset( new TextSearchJumpTable );
+    pJumpTable2.emplace();
 
     for( n = 0; n < nLen - 1; ++n )
     {
         sal_Unicode cCh = sSrchStr2[n];
         sal_Int32 nDiff = nLen - n - 1;
 
-        TextSearchJumpTable::value_type aEntry( cCh, nDiff );
-        ::std::pair< TextSearchJumpTable::iterator, bool > aPair =
-            pJumpTable2->insert( aEntry );
-        if ( !aPair.second )
-            (*(aPair.first)).second = nDiff;
+        pJumpTable2->insert_or_assign( cCh, nDiff );
     }
 }
 
@@ -672,16 +664,12 @@ void TextSearch::MakeBackwardTab()
     bIsForwardTab = false;
 
     sal_Int32 n, nLen = sSrchStr.getLength();
-    pJumpTable.reset( new TextSearchJumpTable );
+    pJumpTable.emplace();
 
     for( n = nLen-1; n > 0; --n )
     {
         sal_Unicode cCh = sSrchStr[n];
-        TextSearchJumpTable::value_type aEntry( cCh, n );
-        ::std::pair< TextSearchJumpTable::iterator, bool > aPair =
-            pJumpTable->insert( aEntry );
-        if ( !aPair.second )
-            (*(aPair.first)).second = n;
+        pJumpTable->insert_or_assign( cCh, n );
     }
 }
 
@@ -695,29 +683,25 @@ void TextSearch::MakeBackwardTab2()
     bIsForwardTab = false;
 
     sal_Int32 n, nLen = sSrchStr2.getLength();
-    pJumpTable2.reset( new TextSearchJumpTable );
+    pJumpTable2.emplace();
 
     for( n = nLen-1; n > 0; --n )
     {
         sal_Unicode cCh = sSrchStr2[n];
-        TextSearchJumpTable::value_type aEntry( cCh, n );
-        ::std::pair< TextSearchJumpTable::iterator, bool > aPair =
-            pJumpTable2->insert( aEntry );
-        if ( !aPair.second )
-            (*(aPair.first)).second = n;
+        pJumpTable2->insert_or_assign( cCh, n );
     }
 }
 
 sal_Int32 TextSearch::GetDiff( const sal_Unicode cChr ) const
 {
-    TextSearchJumpTable *pJump;
+    const TextSearchJumpTable *pJump;
     OUString sSearchKey;
 
     if ( bUsePrimarySrchStr ) {
-        pJump = pJumpTable.get();
+        pJump = &*pJumpTable;
         sSearchKey = sSrchStr;
     } else {
-        pJump = pJumpTable2.get();
+        pJump = &*pJumpTable2;
         sSearchKey = sSrchStr2;
     }
 

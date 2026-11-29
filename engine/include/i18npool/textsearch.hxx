@@ -26,9 +26,10 @@
 #include <rtl/ref.hxx>
 #include <unicode/uversion.h>
 
-#include <map>
+#include <unordered_map>
 #include <memory>
 #include <mutex>
+#include <optional>
 
 namespace com::sun::star::i18n { class XBreakIterator; }
 namespace cpo::uno { class XComponentContext; }
@@ -37,7 +38,7 @@ namespace i18npool { class TransliterationImpl; }
 namespace U_ICU_NAMESPACE { class RegexMatcher; }
 
 class WLevDistance;
-typedef ::std::map< sal_Unicode, sal_Int32 > TextSearchJumpTable;
+typedef ::std::unordered_map< sal_Unicode, sal_Int32 > TextSearchJumpTable;
 
 namespace i18npool
 {
@@ -72,8 +73,8 @@ class I18NPOOL_DLLPUBLIC TextSearch final : public cppu::WeakImplHelper
     bool bSearchApostrophe;
 
     // Members and methods for the normal (Boyer-Moore) search
-    std::unique_ptr<TextSearchJumpTable> pJumpTable;
-    std::unique_ptr<TextSearchJumpTable> pJumpTable2;
+    std::optional<TextSearchJumpTable> pJumpTable;
+    std::optional<TextSearchJumpTable> pJumpTable2;
     bool bIsForwardTab;
     bool bUsePrimarySrchStr;
     void MakeForwardTab();
