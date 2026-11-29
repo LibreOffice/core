@@ -899,9 +899,6 @@ public:
     void sendLocalEditors(ClientSession & session);
 #endif
 
-    /// Estimate memory usage / bytes
-    std::size_t getMemorySize() const;
-
     /// Get URL for corresponding download id if registered, or empty string otherwise
     std::string getDownloadURL(const std::string& downloadId);
 

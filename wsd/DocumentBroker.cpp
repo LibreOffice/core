@@ -7564,13 +7564,6 @@ bool DocumentBroker::handleInput(const std::shared_ptr<Message>& message)
     return true;
 }
 
-std::size_t DocumentBroker::getMemorySize() const
-{
-    return sizeof(DocumentBroker) +
-        (!!_tileCache ? _tileCache->getMemorySize() : 0) +
-        _sessions.size() * sizeof(ClientSession);
-}
-
 // Expected to be legacy, ~all new requests are tilecombinedRequests
 void DocumentBroker::handleTileRequest(const StringVector &tokens, bool forceKeyframe,
                                        const std::shared_ptr<ClientSession>& session)
