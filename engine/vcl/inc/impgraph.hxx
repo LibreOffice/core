@@ -181,6 +181,8 @@ private:
     bool swapInContent(SvStream& rStream);
     bool swapOutContent(SvStream& rStream);
     bool swapOutGraphic(SvStream& rStream);
+    // Whether the content is a bitmap with no vector data and no animation.
+    bool drawsFromPixelsOnly() const;
     // end swapping
 
     Bitmap getBitmap(const GraphicConversionParameters& rParameters) const;

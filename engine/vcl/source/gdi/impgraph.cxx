@@ -1560,7 +1560,12 @@ void ImpGraphic::updateFromLoadedGraphic(const ImpGraphic* pGraphic)
         GraphicExternalLink aLink = maGraphicExternalLink;
         Size aPrefSize = maSwapInfo.maPrefSize;
         MapMode aPrefMapMode = maSwapInfo.maPrefMapMode;
+        std::shared_ptr<GfxLink> pGfxLink = mpGfxLink;
         *this = *pGraphic;
+        // The import copies the encoded bytes into a link of its own, which vector data shares. A
+        // bitmap keeps the link of this graphic, whose bytes can already be in the temporary file.
+        if (pGfxLink && drawsFromPixelsOnly())
+            mpGfxLink = std::move(pGfxLink);
         if (aPrefSize.getWidth() && aPrefSize.getHeight() && aPrefMapMode == getPrefMapMode())
         {
             // Use custom preferred size if it was set when the graphic was still unloaded.
@@ -1600,9 +1605,19 @@ void ImpGraphic::updateFromLoadedGraphic(const ImpGraphic* pGraphic)
         mbSwapOut = false;
     }
 
+    // A bitmap draws from its pixels, so the encoded bytes of its link wait in the temporary file
+    // until they are read.
+    if (mpGfxLink && drawsFromPixelsOnly())
+        mpGfxLink->getDataContainer().swapOut();
+
     // The loaded content is measured while it is in memory, so the graphic still knows its size
     // after it is swapped out again.
     ensureCurrentSizeInBytes();
+}
+
+bool ImpGraphic::drawsFromPixelsOnly() const
+{
+    return meType == GraphicType::Bitmap && !maVectorGraphicData && !mpAnimationContainer;
 }
 
 void ImpGraphic::dumpState(rtl::OStringBuffer &rState)

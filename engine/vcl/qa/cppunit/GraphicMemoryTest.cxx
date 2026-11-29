@@ -359,6 +359,62 @@ CPPUNIT_TEST_FIXTURE(GraphicMemoryTest, testReadingTheLinkLeavesTheGraphicSwappe
     CPPUNIT_ASSERT_EQUAL(sal_Int64(rContainer.getSize()), rManager.getTotalSize());
 }
 
+// A loaded bitmap draws from its pixels, and its encoded data is in the temporary file. The
+// graphic keeps the same link through each load, and the encoded data comes back when read.
+CPPUNIT_TEST_FIXTURE(GraphicMemoryTest, testLoadedBitmapKeepsItsEncodedDataOnDisk)
+{
+    KitModeScope aKitMode;
+
+    Graphic aGraphic = makeUnloadedGraphic(u"png", Size(300, 300));
+    std::shared_ptr<GfxLink> pLink = aGraphic.GetSharedGfxLink();
+    const size_t nEncodedSize = pLink->getDataContainer().getSize();
+    CPPUNIT_ASSERT(nEncodedSize > 0);
+
+    CPPUNIT_ASSERT_EQUAL(true, aGraphic.makeAvailable());
+    CPPUNIT_ASSERT_EQUAL(pLink, aGraphic.GetSharedGfxLink());
+    CPPUNIT_ASSERT_EQUAL(size_t(0), pLink->getSizeBytes());
+
+    ImpGraphic* pImpGraphic = aGraphic.ImplGetImpGraphic();
+    CPPUNIT_ASSERT_EQUAL(true, pImpGraphic->swapOut());
+    CPPUNIT_ASSERT_EQUAL(true, aGraphic.makeAvailable());
+    CPPUNIT_ASSERT_EQUAL(pLink, aGraphic.GetSharedGfxLink());
+    CPPUNIT_ASSERT_EQUAL(size_t(0), pLink->getSizeBytes());
+
+    CPPUNIT_ASSERT(pLink->GetData() != nullptr);
+    CPPUNIT_ASSERT_EQUAL(nEncodedSize, pLink->getSizeBytes());
+}
+
+// Loading several graphics at once on threads leaves each bitmap with its own link, and the
+// encoded data of that link in the temporary file.
+CPPUNIT_TEST_FIXTURE(GraphicMemoryTest, testBitmapsLoadedOnThreadsKeepTheirEncodedDataOnDisk)
+{
+    KitModeScope aKitMode;
+
+    Graphic aGraphic = makeUnloadedGraphic(u"png", Size(300, 300));
+    std::shared_ptr<GfxLink> pLink = aGraphic.GetSharedGfxLink();
+
+    std::vector<Graphic*> aGraphics{ &aGraphic };
+    GraphicFilter::GetGraphicFilter().MakeGraphicsAvailableThreaded(aGraphics);
+
+    CPPUNIT_ASSERT_EQUAL(true, aGraphic.isAvailable());
+    CPPUNIT_ASSERT_EQUAL(pLink, aGraphic.GetSharedGfxLink());
+    CPPUNIT_ASSERT_EQUAL(size_t(0), pLink->getSizeBytes());
+}
+
+// A loaded SVG draws from its encoded data, which stays in memory.
+CPPUNIT_TEST_FIXTURE(GraphicMemoryTest, testLoadedSvgKeepsItsEncodedDataInMemory)
+{
+    KitModeScope aKitMode;
+
+    Graphic aGraphic = loadUnloadedGraphic(u"SimpleExample.svg");
+    CPPUNIT_ASSERT_EQUAL(true, aGraphic.makeAvailable());
+
+    CPPUNIT_ASSERT(aGraphic.getVectorGraphicData());
+    const std::shared_ptr<GfxLink> pLink = aGraphic.GetSharedGfxLink();
+    CPPUNIT_ASSERT_EQUAL(pLink->getDataContainer().getSize(), pLink->getSizeBytes());
+    CPPUNIT_ASSERT(pLink->getSizeBytes() > 0);
+}
+
 namespace
 {
 class TestManaged : public vcl::graphic::MemoryManaged
