@@ -1,0 +1,71 @@
+/*
+ * Copyright the Collabora Office contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/*
+ * Only in the Android app, which runs in the system WebView: devices without Google services
+ * never update it. Each rule stands in for a feature such a WebView lacks where the layout
+ * would otherwise break, so it applies only there. This file comes last, so that the same
+ * selectors win over the rules they stand in for.
+ */
+
+/* Chromium 117: without subgrid the rows and the headers of a list cannot share its columns.
+   Give them equal columns instead, so that they still line up. */
+@supports not (grid-template-columns: subgrid) {
+	.ui-treeview:not(.ui-treeview-tree) .ui-treeview-entry,
+	.ui-treeview:not(.ui-treeview-tree) > .ui-treeview-headers {
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+	}
+
+	.ui-treeview:not(.ui-treeview-tree) .ui-treeview-expanded-content {
+		grid-auto-columns: minmax(0, 1fr);
+	}
+}
+
+/* Chromium 111: a color-mix() of custom properties leaves no background at all where it is
+   missing. */
+@supports not (color: color-mix(in srgb, red, red)) {
+	.spreadsheet-tab.spreadsheet-tab-colored.spreadsheet-tab-selected {
+		background: var(--color-main-background) !important;
+	}
+
+	#spreadsheet-tab-scroll button.spreadsheet-tab-colored.spreadsheet-tab-selected:hover,
+	#spreadsheet-tab-scroll button.spreadsheet-tab-colored.spreadsheet-tab-selected:focus-visible {
+		background: var(--color-background-darker) !important;
+	}
+
+	/* 88% of the tab colour and 12% black, as the color-mix() */
+	#spreadsheet-tab-scroll button.spreadsheet-tab-colored:hover,
+	#spreadsheet-tab-scroll button.spreadsheet-tab-colored:focus-visible {
+		background: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), var(--tab-color) !important;
+	}
+
+	.current-font-missing #fontnamecombobox > .ui-combobox-content {
+		background-color: var(--color-warning);
+	}
+}
+
+/* Chromium 104: the arrows of a scrolling toolbar would both point down. */
+@supports not (rotate: 90deg) {
+	.ui-scroll-left::before {
+		transform: rotate(90deg);
+	}
+
+	.ui-scroll-right::after {
+		transform: rotate(270deg);
+	}
+}
+
+/* Chromium 114: the labels of an icon view would wrap. */
+@supports not (text-wrap: nowrap) {
+	.ui-iconview-entry {
+		white-space: nowrap;
+	}
+}

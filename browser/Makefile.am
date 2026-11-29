@@ -381,6 +381,12 @@ COOL_CSS =\
 	$(srcdir)/css/progressbar.css \
 	$(srcdir)/css/settings.css
 
+if ENABLE_ANDROIDAPP
+# Last, so that its rules win over the ones they stand in for
+COOL_CSS +=\
+	$(srcdir)/css/webview-fallbacks.css
+endif
+
 COOL_CSS_DST = $(foreach file,$(COOL_CSS),$(DIST_FOLDER)/$(notdir $(file)))
 COOL_CSS_M4 = $(strip $(foreach file,$(COOL_CSS),$(notdir $(file))))
 
