@@ -826,7 +826,8 @@ private:
 };
 
 /// An upload by a collab client with the version that it got is refused once the document changed
-/// in storage, one without a version is refused unless the client forces it:
+/// in storage, one without a version (or with a blank one) is refused unless the client forces it,
+/// and one with a version that cannot go into a header is refused:
 class UnitCollabUploadTimestamp: public WopiTestServer {
 public:
     UnitCollabUploadTimestamp():
@@ -947,7 +948,7 @@ public:
                 break;
             }
 
-            PHASE_TRANSITION(Done);
+            PHASE_TRANSITION(WaitInvalidVersionRefused);
             http::Request request(msg->getValue<std::string>("url"), http::Request::VERB_POST);
             request.setBody("Forced by the collab client", "application/octet-stream");
             std::shared_ptr<http::Response const> const response
@@ -955,8 +956,36 @@ public:
             LOK_ASSERT_EQUAL(http::StatusCode::OK, response->statusLine().statusCode());
             LOK_ASSERT_EQUAL(std::string("Forced by the collab client"), getFileContent());
 
+            _collabWs->sendMessage(
+                R"({"type":"upload","stream":"contents","requestId":"r5","lastModifiedTime":")"
+                + _lastModifiedTime + R"(\n"})");
+            break;
+        }
+        case Phase::WaitInvalidVersionRefused: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(_collabWs, "upload_error");
+            if (!msg) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(std::string("r5"), msg->getValue<std::string>("requestId"));
+
+            PHASE_TRANSITION(WaitBlankVersionRefused);
+            _collabWs->sendMessage(
+                R"({"type":"upload","stream":"contents","requestId":"r6",)"
+                R"("lastModifiedTime":" \t"})");
+            break;
+        }
+        case Phase::WaitBlankVersionRefused: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(_collabWs, "upload_error");
+            if (!msg) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(std::string("r6"), msg->getValue<std::string>("requestId"));
+
+            PHASE_TRANSITION(Done);
             _collabWs->asyncShutdown();
-            passTest("A stale collab upload was refused, and a forced one was not");
+            passTest(
+                "A stale collab upload and one with an invalid or a blank version were refused, and"
+                " a forced one was not");
             break;
         }
         case Phase::Done:
@@ -967,7 +996,8 @@ public:
 private:
     enum class Phase {
         ConnectCollab, WaitCollabAuth, WaitFetchURL, WaitUploadURL, WaitStaleUploadURL,
-        WaitUnversionedRefused, WaitForcedUploadURL, Done
+        WaitUnversionedRefused, WaitForcedUploadURL, WaitInvalidVersionRefused,
+        WaitBlankVersionRefused, Done
     } _phase;
 
     std::shared_ptr<http::WebSocketSession> _collabWs;

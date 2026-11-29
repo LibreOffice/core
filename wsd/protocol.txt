@@ -3084,7 +3084,8 @@ server -> client messages on /cool/collab/ws
 
     Reply to a client-sent {"type":"upload"} that cannot be served ("Upload only supported for
     contents stream", "The host allows this user no writes", "The upload has neither
-    lastModifiedTime nor force", "Session expired", "Server shutting down").
+    lastModifiedTime nor force", "The upload has a lastModifiedTime that cannot go into a header",
+    "Session expired", "Server shutting down").
 
 {"type":"access_token","accepted":<bool>}
 

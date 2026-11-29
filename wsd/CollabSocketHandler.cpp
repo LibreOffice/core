@@ -931,13 +931,19 @@ void CollabSocketHandler::handleUpload(const std::string& stream, const std::str
         return;
     }
 
+    // A version of only spaces and tabs counts as none (a header carries it as an empty value):
+    bool const versioned = lastModifiedTime.find_first_not_of(" \t") != std::string::npos;
+
     std::string error;
     if (stream != "contents")
         error = "Upload only supported for contents stream";
     else if (!_userCanWrite)
         error = "The host allows this user no writes";
-    else if (lastModifiedTime.empty() && !force)
+    else if (!versioned && !force)
         error = "The upload has neither lastModifiedTime nor force";
+    else if (!force && !http::Header::hasOnlyValidFieldBytes(lastModifiedTime)) {
+        error = "The upload has a lastModifiedTime that cannot go into a header";
+    }
     if (!error.empty())
     {
         LOG_WRN("Collab: refusing upload of stream " << stream << ": " << error);
