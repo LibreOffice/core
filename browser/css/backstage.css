@@ -588,8 +588,8 @@ body:not([data-doctype]) .backstage-view {
 }
 
 /* In the dark theme a template preview is dimmed, so its white page is less bright next to the
-   dark background. */
-[data-theme='dark'] .template-thumbnail img:not(.is-type-icon) {
+   dark background. A blank document has a dark preview of its own. */
+[data-theme='dark'] .backstage-template-card:not(.is-blank) .template-thumbnail img:not(.is-type-icon) {
 	filter: brightness(0.8);
 }
 

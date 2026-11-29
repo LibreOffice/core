@@ -45,7 +45,7 @@ namespace BackstageTemplates {
             }),
           )}
           {props.blankTemplates.map((t) =>
-            templateCard(t, () => props.onTemplateClick(t)),
+            templateCard(t, () => props.onTemplateClick(t), { isBlank: true }),
           )}
         </div>
         <div class="backstage-home-more-templates">
