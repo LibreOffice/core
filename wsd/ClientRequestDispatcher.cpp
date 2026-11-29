@@ -1699,13 +1699,7 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
             }
 
             auto broker = findCollabBroker(RequestDetails::getDocKey(wopiSrc));
-            if (!broker)
-            {
-                HttpHelper::sendErrorAndShutdown(
-                    http::StatusCode::Gone, socket);
-                return MessageResult::Ignore;
-            }
-            if (!broker->matchesAccessToken(token))
+            if (!broker || !broker->matchesAccessToken(token))
             {
                 HttpHelper::sendErrorAndShutdown(
                     http::StatusCode::Unauthorized, socket);

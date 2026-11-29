@@ -1538,10 +1538,26 @@ public:
             LOK_ASSERT_EQUAL(http::StatusCode::OK, response->statusLine().statusCode());
             LOK_ASSERT_EQUAL(AvatarBytes, response->getBody());
             LOK_ASSERT_EQUAL(std::string("image/png"), response->get("Content-Type"));
+            // An address with a wrong token, and one for a document that is not open, are refused
+            // alike:
+            std::string const query = avatar.substr(0, avatar.rfind("&WOPISrc="));
+            std::shared_ptr<http::Response const> const wrongToken = http::get(
+                helpers::getTestServerURI(),
+                query.substr(0, query.rfind("&token=")) + "&token=wrong&WOPISrc="
+                    + Uri::encode(getWopiHostURI() + "/wopi/files/0")
+                    + "&testname=UnitCollabAvatar");
+            LOK_ASSERT_EQUAL(http::StatusCode::Unauthorized, wrongToken->statusLine().statusCode());
+            std::shared_ptr<http::Response const> const notOpen = http::get(
+                helpers::getTestServerURI(),
+                query + "&WOPISrc=" + Uri::encode(getWopiHostURI() + "/wopi/files/1")
+                    + "&testname=UnitCollabAvatar");
+            LOK_ASSERT_EQUAL(http::StatusCode::Unauthorized, notOpen->statusLine().statusCode());
             TRANSITION_STATE(phase_, Phase::Done);
             first_->asyncShutdown();
             second_->asyncShutdown();
-            passTest("The avatar of a user who joined loaded from its address");
+            passTest(
+                "The avatar of a user who joined loaded from its address, and other addresses were"
+                " refused alike");
             break;
         }
         case Phase::Done:

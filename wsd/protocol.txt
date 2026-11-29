@@ -3210,6 +3210,6 @@ Clients use the addresses as they get them, so a later server can change their f
     <access-token> is the access token of the document's /cool/collab connections, which changes
     every 5 minutes (the previous one stays valid until the next change), and the client gets the
     whole URL as "avatar" in a <user> object.  No message renews that URL, so it stops working
-    after the second change.  The reply is 400 when a parameter is missing, 410 when no /cool/collab
-    connection to the document is open, 401 for an access token that is no longer valid, and 404
+    after the second change.  The reply is 400 when a parameter is missing, 401 for an access token
+    that is no longer valid or when no /cool/collab connection to the document is open, and 404
     when the user has no avatar.  A request with another method than GET gets 405.
