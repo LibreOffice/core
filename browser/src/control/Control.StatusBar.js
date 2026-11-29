@@ -124,7 +124,7 @@ class StatusBar extends JSDialog.Toolbar {
 			const targetBtn = document.getElementById('menuoverflow-button') || document.getElementById('menuoverflow');
 			// :focus-visible tells a keyboard press of the button from a mouse click.
 			const keyboardInitiated = !!targetBtn
-				&& targetBtn.matches(':focus-visible, :has(:focus-visible)');
+				&& (targetBtn.matches(':focus-visible') || !!targetBtn.querySelector(':focus-visible'));
 			this._openConfigMenu(targetBtn, !keyboardInitiated);
 			return;
 		}
