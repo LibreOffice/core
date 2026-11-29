@@ -55,16 +55,12 @@ typedef struct _xmlTextWriter* xmlTextWriterPtr;
 
 class EDITENG_DLLPUBLIC SvxNumberType
 {
-    static sal_Int32 nRefCount;
-    static cpo::uno::Reference<css::text::XNumberingFormatter> xFormatter;
-
     SvxNumType      nNumType;
     bool            bShowSymbol;        // Also show Symbol ?
 
 public:
     explicit SvxNumberType(SvxNumType nType = SVX_NUM_ARABIC);
     SvxNumberType(const SvxNumberType& rType);
-    ~SvxNumberType();
     SvxNumberType & operator =(SvxNumberType const &) = default;
 
     OUString        GetNumStr( sal_Int32 nNo ) const;

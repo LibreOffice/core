@@ -42,6 +42,7 @@
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <comphelper/fileformat.h>
 #include <comphelper/processfactory.hxx>
+#include <tools/lazydelete.hxx>
 #include <tools/mapunit.hxx>
 #include <tools/stream.hxx>
 #include <tools/debug.hxx>
@@ -67,43 +68,37 @@ using namespace ::com::sun::star::text;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::style;
 
-sal_Int32 SvxNumberType::nRefCount = 0;
-cpo::uno::Reference<css::text::XNumberingFormatter> SvxNumberType::xFormatter;
-static void lcl_getFormatter(cpo::uno::Reference<css::text::XNumberingFormatter>& _xFormatter)
+static cpo::uno::Reference<css::text::XNumberingFormatter> lcl_createDefaultFormatter()
 {
-    if(_xFormatter.is())
-        return;
-
     try
     {
-        const Reference<XComponentContext>&         xContext( ::comphelper::getProcessComponentContext() );
-        Reference<XDefaultNumberingProvider> xRet = text::DefaultNumberingProvider::create(xContext);
-        _xFormatter.set(xRet, UNO_QUERY);
+        const Reference<XComponentContext>& xContext( ::comphelper::getProcessComponentContext() );
+        return cpo::uno::Reference<css::text::XNumberingFormatter>(text::DefaultNumberingProvider::create(xContext), UNO_QUERY);
     }
     catch(const Exception&)
     {
         SAL_WARN("editeng", "service missing: \"com.sun.star.text.DefaultNumberingProvider\"");
     }
+    return nullptr;
+}
+
+static const cpo::uno::Reference<css::text::XNumberingFormatter> & lcl_getFormatter()
+{
+    static tools::DeleteOnDeinit<cpo::uno::Reference<css::text::XNumberingFormatter>> gxFormatter(lcl_createDefaultFormatter());
+
+    return *gxFormatter.get();
 }
 
 SvxNumberType::SvxNumberType(SvxNumType nType) :
     nNumType(nType),
     bShowSymbol(true)
 {
-    nRefCount++;
 }
 
 SvxNumberType::SvxNumberType(const SvxNumberType& rType) :
     nNumType(rType.nNumType),
     bShowSymbol(rType.bShowSymbol)
 {
-    nRefCount++;
-}
-
-SvxNumberType::~SvxNumberType()
-{
-    if(!--nRefCount)
-        xFormatter = nullptr;
 }
 
 OUString SvxNumberType::GetNumStr( sal_Int32 nNo ) const
@@ -122,8 +117,8 @@ static bool isArabicNumberingType(SvxNumType t)
 
 OUString SvxNumberType::GetNumStr( sal_Int32 nNo, const css::lang::Locale& rLocale, bool bIsLegal ) const
 {
-    lcl_getFormatter(xFormatter);
-    if(!xFormatter.is())
+    auto & rDefaultFormatter = lcl_getFormatter();
+    if(!rDefaultFormatter.is())
         return OUString();
 
     if(bShowSymbol)
@@ -151,7 +146,7 @@ OUString SvxNumberType::GetNumStr( sal_Int32 nNo, const css::lang::Locale& rLoca
 
                         try
                         {
-                            return xFormatter->makeNumberingString( aProperties, rLocale );
+                            return rDefaultFormatter->makeNumberingString( aProperties, rLocale );
                         }
                         catch(const Exception&)
                         {
