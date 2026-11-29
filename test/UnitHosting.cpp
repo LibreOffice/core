@@ -222,7 +222,7 @@ UnitBase::TestResult UnitHosting::testActionUrlsAreReplaced()
                                          ? static_cast<Poco::XML::Element*>(elem->parentNode())
                                          : nullptr;
 
-        const auto parentName = parent ? parent->getAttribute("name") : nullptr;
+        const auto parentName = parent ? parent->getAttribute("name") : "";
         if (parentName == "Capabilities" || parentName == "Settings")
             continue;
 
