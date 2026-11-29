@@ -161,4 +161,9 @@
       constructor="com_sun_star_text_DefaultNumberingProvider_get_implementation">
     <service name="com.sun.star.text.DefaultNumberingProvider"/>
   </implementation>
+  <implementation name="com.sun.star.util.TextSearch_i18n"
+    constructor="i18npool_TextSearch_get_implementation">
+    <service name="com.sun.star.util.TextSearch"/>
+    <service name="com.sun.star.util.TextSearch2"/>
+  </implementation>
 </component>

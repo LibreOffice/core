@@ -296,7 +296,6 @@ core_constructor_list = [
     ("i18npool_NumToTextLower_zh_TW_get_implementation", "#if WITH_LOCALE_ALL || WITH_LOCALE_zh"),
     ("i18npool_NumToTextUpper_zh_CN_get_implementation", "#if WITH_LOCALE_ALL || WITH_LOCALE_zh"),
     ("i18npool_NumToTextUpper_zh_TW_get_implementation", "#if WITH_LOCALE_ALL || WITH_LOCALE_zh"),
-# i18nsearch/sourceh/search/i18nsearch.component
     "i18npool_TextSearch_get_implementation",
 # io/source/io.component
     "io_Pump_get_implementation",

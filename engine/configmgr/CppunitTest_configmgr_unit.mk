@@ -68,7 +68,6 @@ $(call gb_CppunitTest_get_target,configmgr_unit) : CONFIGURATION_LAYERS += user:
 
 $(eval $(call gb_CppunitTest_use_components,configmgr_unit,\
     i18npool/util/i18npool \
-    i18npool/source/search/i18nsearch \
     sax/source/expatwrap/expwrap \
     ucb/source/core/ucb1 \
     ucb/source/ucp/file/ucpfile1 \

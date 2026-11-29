@@ -630,7 +630,6 @@ int main()
     line("i18npool_NumToTextUpper_zh_CN_get_implementation");
     line("i18npool_NumToTextUpper_zh_TW_get_implementation");
     line("com_sun_star_text_DefaultNumberingProvider_get_implementation");
-    // i18nsearch/source/search/i18nsearch.component
     line("i18npool_TextSearch_get_implementation");
     // io/source/io.component
     line("io_Pump_get_implementation");

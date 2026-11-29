@@ -16,7 +16,6 @@ $(eval $(call gb_Module_add_targets,i18npool,\
 	CustomTarget_localedata \
 	CustomTarget_textconversion \
 	Library_i18npool \
-	Library_i18nsearch \
 	Library_localedata_en \
 	Library_localedata_es \
 	Library_localedata_euro \

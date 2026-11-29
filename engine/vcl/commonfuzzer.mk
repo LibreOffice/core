@@ -127,7 +127,6 @@ fuzzer_core_libraries = \
     stocservices \
     lnth \
     hyphen \
-    i18nsearch \
     embobj \
     evtatt \
     unordf \

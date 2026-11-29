@@ -553,4 +553,9 @@
   <implementation name="com.sun.star.i18n.Transliteration.ignoreKashida_CTL">
     <service name="com.sun.star.i18n.Transliteration.l10n"/>
   </implementation>
+  <implementation name="com.sun.star.util.TextSearch_i18n"
+    constructor="i18npool_TextSearch_get_implementation">
+    <service name="com.sun.star.util.TextSearch"/>
+    <service name="com.sun.star.util.TextSearch2"/>
+  </implementation>
 </component>

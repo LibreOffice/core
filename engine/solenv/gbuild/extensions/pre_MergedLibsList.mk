@@ -71,7 +71,6 @@ gb_MERGE_LIBRARY_LIST := \
 	hwp \
 	hyphen \
 	i18nlangtag \
-	i18nsearch \
 	i18npool \
 	i18nutil \
 	icg \

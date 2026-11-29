@@ -312,7 +312,6 @@ $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 	fsstorage \
 	fwk \
 	i18npool \
-	i18nsearch \
 	$(call gb_Helper_optional,QUICKJS,jsuno) \
 	$(if $(filter WNT,$(OS)),jumplist) \
 	$(if $(filter WNT,$(OS)),WinUserInfoBe) \

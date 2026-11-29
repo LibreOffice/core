@@ -78,7 +78,6 @@ gb_UNITED_LIBRARY_LIST := \
 	hyphen \
 	i18nlangtag \
 	i18npool \
-	i18nsearch \
 	i18nutil \
 	icg \
 	introspection \

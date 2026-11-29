@@ -111,7 +111,6 @@ $(eval $(call gb_CppunitTest_use_vcl,sc_ucalc$(1)))
 $(eval $(call gb_CppunitTest_use_components,sc_ucalc$(1),\
     configmgr/source/configmgr \
     framework/util/fwk \
-    i18npool/source/search/i18nsearch \
     i18npool/util/i18npool \
     sax/source/expatwrap/expwrap \
     scaddins/source/analysis/analysis \

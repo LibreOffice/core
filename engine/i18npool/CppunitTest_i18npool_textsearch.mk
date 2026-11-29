@@ -18,7 +18,6 @@ $(eval $(call gb_CppunitTest_add_exception_objects,i18npool_textsearch,\
 ))
 
 $(eval $(call gb_CppunitTest_use_components,i18npool_textsearch,\
-	i18npool/source/search/i18nsearch \
 	i18npool/util/i18npool \
 ))
 

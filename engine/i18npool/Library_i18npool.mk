@@ -78,6 +78,8 @@ $(eval $(call gb_Library_add_exception_objects,i18npool,\
 	i18npool/source/numberformatcode/numberformatcode \
 	i18npool/source/ordinalsuffix/ordinalsuffix \
 	i18npool/source/registerservices/registerservices \
+	i18npool/source/search/levdis \
+	i18npool/source/search/textsearch \
 	i18npool/source/textconversion/textconversion \
 	i18npool/source/textconversion/textconversionImpl \
 	i18npool/source/textconversion/textconversion_ko \
