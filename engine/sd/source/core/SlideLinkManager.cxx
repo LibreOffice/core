@@ -148,6 +148,61 @@ bool isContentHash(std::u16string_view rHash)
                           [](sal_Unicode c) { return rtl::isAsciiHexDigit(c); });
 }
 
+/// Lets the slide rSlide go from the master page it uses when the source changed the master page
+/// of its source slide rSourceSlide since the slide was read: the content hash rRecordedHash of
+/// the slide and rSourceHash of its source slide then differ in the part for the master page.
+/// A master page of the slide or of its notes that carries the identifier of the source master
+/// page was brought over by an earlier read and holds the design as it was, so it takes an
+/// identifier of its own, and a slide read from the source after that brings the design of the
+/// source as it is now. rReleased takes the identifier of the master page the slide uses.
+void releaseChangedDesign(SdDrawDocument& rDoc, const SdPage& rSlide, const SdPage& rSourceSlide,
+                          std::u16string_view rRecordedHash, std::u16string_view rSourceHash,
+                          std::vector<OUString>& rReleased)
+{
+    const std::u16string_view aRecorded = GetDesignHash(rRecordedHash);
+    const std::u16string_view aNow = GetDesignHash(rSourceHash);
+    if (aRecorded.empty() || aNow.empty() || aRecorded == aNow)
+        return;
+
+    const SdDrawDocument& rSource
+        = static_cast<const SdDrawDocument&>(rSourceSlide.getSdrModelFromSdrPage());
+    const SdPage* pNotes = rDoc.GetSdPage((rSlide.GetPageNum() - 1) / 2, PageKind::Notes);
+    const SdPage* pSourceNotes
+        = rSource.GetSdPage((rSourceSlide.GetPageNum() - 1) / 2, PageKind::Notes);
+    for (const auto& [pPage, pSourcePage] :
+         { std::pair(&rSlide, &rSourceSlide), std::pair(pNotes, pSourceNotes) })
+    {
+        if (!pPage || !pSourcePage || !pPage->TRG_HasMasterPage()
+            || !pSourcePage->TRG_HasMasterPage())
+            continue;
+
+        SdrPage& rMaster = pPage->TRG_GetMasterPage();
+        if (rMaster.GetGuid() == pSourcePage->TRG_GetMasterPage().GetGuid())
+            rMaster.SetGuid(tools::Guid(tools::Guid::Generate));
+        if (pPage == &rSlide)
+            rReleased.push_back(rMaster.GetGuid().getOUString());
+    }
+}
+
+/// Takes each of the master pages rReleased out of rDoc when no slide uses it any more and it
+/// is not marked to be kept while unused.
+void removeReleasedDesigns(SdDrawDocument& rDoc, const std::vector<OUString>& rReleased)
+{
+    for (const OUString& rGuid : rReleased)
+    {
+        for (sal_uInt16 nMaster = rDoc.GetMasterSdPageCount(PageKind::Standard); nMaster > 0;
+             --nMaster)
+        {
+            SdPage* pMaster = rDoc.GetMasterSdPage(nMaster - 1, PageKind::Standard);
+            if (pMaster->GetGuid().getOUString() == rGuid)
+            {
+                rDoc.RemoveUnnecessaryMasterPages(pMaster);
+                break;
+            }
+        }
+    }
+}
+
 /// The key the announced list keeps for one link.
 OUString makeKey(const SlideLinkRecord& rRecord)
 {
@@ -1199,6 +1254,7 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
     std::vector<Target> aTargets;
     // The slides whose source slide holds what it held when they were last read.
     std::vector<OUString> aUnchanged;
+    std::vector<OUString> aReleasedDesigns;
     for (const SlideLinkRecord& rRecord : rRecords)
     {
         const sal_Int32 nIndex = SlideLink::GetPageIndex(mrDoc, rRecord.maId);
@@ -1225,6 +1281,9 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
             continue;
         }
 
+        releaseChangedDesign(mrDoc,
+                             *mrDoc.GetSdPage(static_cast<sal_uInt16>(nIndex), PageKind::Standard),
+                             *pSourcePage, rRecord.maSourceHash, aSourceHash, aReleasedDesigns);
         aTargets.push_back({ static_cast<sal_uInt16>(nIndex), rRecord.maId, pSourcePage->GetName(),
                              getRefreshedName(rRecord, pSourcePage->GetName()), aSourceHash });
     }
@@ -1302,6 +1361,7 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
 
         nFirst = nPast;
     }
+    removeReleasedDesigns(mrDoc, aReleasedDesigns);
 
     if (nRefreshed > 0)
     {
@@ -1374,6 +1434,7 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
     // that stay are in the order they stand in now.
     std::vector<sal_Int32> aKept(rReadNames.size(), -1);
     std::vector<bool> aStays(nOldCount, false);
+    std::vector<OUString> aReleasedDesigns;
     sal_Int32 nNextOld = 0;
     bool bAnyKept = false;
     bool bAllFound = true;
@@ -1391,9 +1452,16 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
         }
 
         const OUString aGuid = pPage->GetGuid().getOUString();
+        const OUString aSourceHash = rSource.GetSlideLinkManager().GetOriginHash(aGuid);
         const auto itHeld = aHeld.find(aGuid);
+        if (itHeld != aHeld.end())
+            releaseChangedDesign(mrDoc,
+                                 *mrDoc.GetSdPage(static_cast<sal_uInt16>(
+                                                      nStart + itHeld->second.first),
+                                                  PageKind::Standard),
+                                 *pPage, itHeld->second.second, aSourceHash, aReleasedDesigns);
         if (itHeld != aHeld.end() && itHeld->second.first >= nNextOld
-            && itHeld->second.second == rSource.GetSlideLinkManager().GetOriginHash(aGuid))
+            && itHeld->second.second == aSourceHash)
         {
             aKept[nRead] = itHeld->second.first;
             aStays[itHeld->second.first] = true;
@@ -1415,6 +1483,7 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
 
         for (sal_Int32 nSlide = nEnd - 1; nSlide >= nStart; --nSlide)
             aRemove(nSlide);
+        removeReleasedDesigns(mrDoc, aReleasedDesigns);
         return rSlideCount;
     }
 
@@ -1460,6 +1529,7 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
         if (pPage && contains(aGone, pPage->GetGuid().getOUString()))
             aRemove(nSlide);
     }
+    removeReleasedDesigns(mrDoc, aReleasedDesigns);
 
     // The slides that stayed hold what their source slides hold, as of this read.
     rSlideCount = static_cast<sal_Int32>(rReadNames.size());
