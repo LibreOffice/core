@@ -3719,6 +3719,12 @@ bool ChildSession::insertFile(const StringVector& tokens)
         }
         else
         {
+            // An app inserts only the data that comes with the message, not a URL:
+            if (type == "graphicurl" || type == "multimediaurl" || type == "comparedocumentsurl") {
+                sendTextFrameAndLogError("error: cmd=insertfile kind=syntax");
+                return false;
+            }
+
             assert(type == "graphic" || type == "multimedia" || type == "selectbackground" ||
                    type == "videobackground" || type == "comparedocuments");
             std::string binaryData;
