@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0200\n"
-"PO-Revision-Date: 2026-11-03 20:15+0000\n"
-"Last-Translator: Andras Timar <timar@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-26 10:43+0000\n"
+"Last-Translator: Méven Car <meven@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/collabora-online/"
 "help/fr/>\n"
 "Language: fr\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -25,6 +25,11 @@ msgid ""
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fn</kbd><span "
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F10</kbd>."
 msgstr ""
+"Sur certains claviers, les touches <kbd>F1</kbd> à <kbd>F12</kbd> "
+"nécessitent aussi de maintenir la touche <kbd>Fn</kbd> enfoncée, par exemple "
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fn</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F10</kbd>"
+"."
 
 #: html/cool-help.html%2Bdiv.div.h2:13-9
 msgid "General Keyboard Shortcuts"
@@ -89,13 +94,12 @@ msgid "Open"
 msgstr "Ouvrir"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:21-79
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>O</kbd>"
 msgstr ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"0</kbd>"
+"O</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:22-72
 msgid "Print (Download as PDF)"
@@ -152,16 +156,17 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:30-38
 msgid "Open the context menu at the cursor or the selected cell"
-msgstr "Ouvrez le menu contextuel au curseur ou à la cellule sélectionnée"
+msgstr ""
+"Ouvrez le menu contextuel à l'emplacement du curseur ou sur la cellule "
+"sélectionnée"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:30-121
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F10</kbd>"
 msgstr ""
 "<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"End</kbd>"
+"F10</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:31-38
 msgid ""
@@ -181,13 +186,12 @@ msgid "Move focus to the previous area of the application"
 msgstr "Déplacer le focus sur la zone précédente de l'application"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:32-115
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F6</kbd>"
 msgstr ""
 "<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"End</kbd>"
+"F6</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:37-9
 msgid "Text formatting"
@@ -1245,26 +1249,24 @@ msgid "Selects the entire column of the current cell."
 msgstr "Sélectionne la colonne entière de la cellule actuelle."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-111
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Space</kbd>"
 msgstr ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"Tab</kbd>"
+"Espace</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-38
 msgid "Selects the entire row of the current cell."
 msgstr "Sélectionne la ligne entière de la cellule actuelle."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-108
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Space</kbd>"
 msgstr ""
 "<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
-"Tab</kbd>"
+"Espace</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:167-38
 msgid ""
@@ -1277,10 +1279,12 @@ msgstr ""
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-38
 msgid "Renames the focused sheet tab, the same as double-clicking it."
 msgstr ""
+"Renomme l'onglet de feuille qui a le focus, comme un double-clic sur celui-"
+"ci."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-127
 msgid "F2"
-msgstr ""
+msgstr "F2"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:169-38
 msgid ""
@@ -1611,11 +1615,12 @@ msgid ""
 "collaboratively as part of a team.</span>"
 msgstr ""
 "<span class=\"productname\">{productname}</span> vous permet de créer et de "
-"modifier des documents de bureau, des documents de texte, des feuilles de "
-"calcul et des présentations, <span class=\"webBasedCOOLOnly\">directement "
-"dans votre navigateur,</span> de manière simple et simple. <span "
-"class=\"webBasedCOOLOnly\">Vous pouvez travailler seul sur un document ou en "
-"collaboration dans le cadre d'une équipe.</span>"
+"modifier des documents bureautiques courants, c'est-à-dire des documents "
+"texte, des feuilles de calcul et des présentations, <span "
+"class=\"webBasedCOOLOnly\">directement dans votre navigateur,</span> de "
+"manière simple et directe. <span class=\"webBasedCOOLOnly\">Vous pouvez "
+"travailler seul sur un document, ou en collaboration au sein d'une équipe.</"
+"span>"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:388-7
 msgid ""
@@ -1647,17 +1652,16 @@ msgstr ""
 "entre ou lorsqu'un utilisateur quitte."
 
 #: html/cool-help.html%2Bdiv.div.div.p:397-7
-#, fuzzy
 msgid ""
 "<span class=\"webBasedCOOLOnly\"> <span class=\"productname\">{productname}"
 "</span> uses modern browser resources to adapt the user interface to the "
 "size of the viewing area, including small screens found in mobile devices.</"
 "span> The interface is composed of:"
 msgstr ""
-"<span class=\"productname\">{productname}</span> utilise les ressources des "
-"navigateurs modernes pour adapter l'interface utilisateur à la taille de la "
-"zone d'affichage, incluant les petits écrans des périphériques mobiles. "
-"L'interface est composée de :"
+"<span class=\"webBasedCOOLOnly\"> <span class=\"productname\">{productname}</"
+"span> utilise les ressources des navigateurs modernes pour adapter "
+"l'interface utilisateur à la taille de la zone d'affichage, y compris les "
+"petits écrans des appareils mobiles.</span> L'interface est composée de :"
 
 #: html/cool-help.html%2Bdiv.div.div.p:404-5
 msgid ""
@@ -1707,6 +1711,8 @@ msgid ""
 "Status bar showing the page number, the word count, the language, the view "
 "buttons and the zoom"
 msgstr ""
+"Barre d'état affichant le numéro de page, le nombre de mots, la langue, les "
+"boutons d'affichage et le zoom"
 
 #: html/cool-help.html%2Bdiv.div.div.p:417-5
 msgid ""
@@ -1719,13 +1725,23 @@ msgid ""
 "go to it. In spreadsheets, presentations and drawings the <span "
 "class=\"ui\">Find and Replace</span> dialog opens."
 msgstr ""
+"<span class=\"def\">Recherche :</span> choisissez <span class=\"ui\">"
+"Rechercher</span> dans l'onglet <span class=\"ui\">Accueil</span>, ou "
+"appuyez sur <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
+"span><kbd>F</kbd>. Dans les documents texte, le focus passe à la zone de "
+"recherche du volet <span class=\"ui\">Navigation</span> : tapez le texte et "
+"appuyez sur <kbd>Entrée</kbd> pour afficher les résultats dans l'onglet "
+"<span class=\"ui\">Résultats</span>, puis cliquez sur un résultat pour y "
+"accéder. Dans les classeurs, les présentations et les dessins, la boîte de "
+"dialogue <span class=\"ui\">Rechercher et remplacer</span> s'ouvre."
 
 #: html/cool-help.html%2Bdiv.div.div.p:418-5
 msgid "On a phone, the search bar has buttons next to the search box:"
 msgstr ""
+"Sur un téléphone, la barre de recherche comporte des boutons à côté de la "
+"zone de recherche :"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:420-7
-#, fuzzy
 msgid "Search backwards"
 msgstr "Rechercher en arrière"
 
@@ -1739,18 +1755,16 @@ msgstr ""
 "Annuler la recherche (apparaît uniquement lorsqu'un texte a été recherché)"
 
 #: html/cool-help.html%2Bdiv.div.div.p:426-5
-#, fuzzy
 msgid ""
 "<span class=\"def\">The zoom bar:</span> The zoom bar includes buttons to "
 "reset zoom to 100%, zoom out and zoom in. The zoom applies to the document "
 "area, the user interface is not affected. The current level of zoom is "
 "shown in this area."
 msgstr ""
-"<span class=\"def\">La barre de zoom :</span> à la droite de la barre "
-"d'état, il y a un ensemble de boutons qui permettent de zoomer à 100%, de "
-"diminuer ou d'augmenter le zoom. Le zoom s'applique à la zone du document, "
-"l'interface utilisateur n'est pas affectée. Le niveau de zoom actif est "
-"affiché dans cette zone."
+"<span class=\"def\">La barre de zoom :</span> elle comporte des boutons pour "
+"revenir au zoom de 100 %, réduire et agrandir le zoom. Le zoom s'applique à "
+"la zone du document, l'interface utilisateur n'est pas affectée. Le niveau "
+"de zoom actuel est affiché dans cette zone."
 
 #: html/cool-help.html%2Bdiv.div.div.p:427-5
 msgid ""
@@ -1847,6 +1861,13 @@ msgid ""
 "(the pencil) in the bottom right corner instead. New documents and "
 "documents created from a template open ready to edit."
 msgstr ""
+"Un document existant s'ouvre en mode lecture, pour que vous puissiez le lire "
+"sans le modifier par mégarde. Pour commencer à l'éditer, cliquez sur <span "
+"class=\"ui\">Visualisation</span> en haut à droite et choisissez <span "
+"class=\"ui\">Mode édition</span>. Sur un téléphone ou une tablette, touchez "
+"plutôt le bouton d'édition (le crayon) en bas à droite. Les nouveaux "
+"documents et les documents créés à partir d'un modèle s'ouvrent directement "
+"en édition."
 
 #: html/cool-help.html%2Bdiv.div.div.p:456-7
 msgid ""
@@ -1971,13 +1992,12 @@ msgstr ""
 "de ramener le document à un état antérieur."
 
 #: html/cool-help.html%2Bdiv.div.div.p:494-5
-#, fuzzy
 msgid ""
 "To jump back to the selected state, select it with the mouse and hit <span "
 "class=\"ui\">OK</span>."
 msgstr ""
-"Pour revenir à l'état sélectionné, sélectionnez-le avec la souris et appuyez "
-"sur <span class=\"ui\">Aller à l'état</span>."
+"Pour revenir à l'état sélectionné, sélectionnez-le avec la souris et cliquez "
+"sur <span class=\"ui\">OK</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:495-55
 msgid ""
@@ -2005,7 +2025,6 @@ msgid "Idle document"
 msgstr "Document sans activité"
 
 #: html/cool-help.html%2Bdiv.div.div.p:500-5
-#, fuzzy
 msgid ""
 "When <span class=\"productname\">{productname}</span> detects that there "
 "has not been any activity in the browser for a while, it puts the document "
@@ -2015,9 +2034,9 @@ msgid ""
 msgstr ""
 "Lorsque <span class=\"productname\">{productname}</span> détecte qu'il n'y a "
 "pas eu d'activité dans le navigateur depuis un certain temps, il place le "
-"document dans un état \"inactif\". Le document est affiché avec une "
-"superposition grise transparente, avec le message «Document inactif - "
-"veuillez cliquer pour reprendre l'édition»."
+"document dans un état « inactif ». Le document est affiché sous un voile "
+"gris transparent, avec le message « Document inactif – veuillez cliquer pour "
+"le recharger et reprendre l'édition »."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:501-57
 msgid ""
@@ -2114,13 +2133,12 @@ msgstr ""
 "calcul ou un tableau dans une présentation."
 
 #: html/cool-help.html%2Bdiv.div.div.ol.li:520-7
-#, fuzzy
 msgid ""
 "Choose <span class=\"ui\">Insert</span> → <span class=\"ui\">Chart</span>. "
 "Customize your chart on the sidebar:"
 msgstr ""
 "Choisissez <span class=\"ui\">Insertion</span> → <span class=\"ui\">"
-"Graphiques</span>. Personnalisez le graphique dans le volet latéral :"
+"Graphique</span>. Personnalisez le graphique dans le volet latéral :"
 
 #: html/cool-help.html%2Bdiv.div.div.ol.div.img[alt]:523-53
 msgid ""
@@ -2272,14 +2290,13 @@ msgid "Text with a red wavy underline beneath a misspelled word"
 msgstr "Texte avec un rouge ondulé sous un mot mal épelé"
 
 #: html/cool-help.html%2Bdiv.div.div.p:548-5
-#, fuzzy
 msgid ""
 "To systematically spell-check the whole document use <span "
 "class=\"ui\">Spelling</span> on the <span class=\"ui\">Review</span> tab."
 msgstr ""
 "Pour vérifier systématiquement l'orthographe de tout le document, utilisez "
-"l'option <span class=\"ui\">Orthographe</span> du menu <span class=\"ui\">"
-"Outils</span>."
+"<span class=\"ui\">Orthographe</span> dans l'onglet <span class=\"ui\">"
+"Révision</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:556-5
 msgid ""
@@ -2313,6 +2330,14 @@ msgid ""
 "kbd> will move the cursor to the next cell to the right, and with an "
 "<kbd>Enter</kbd> to the cell below for easy further data entry."
 msgstr ""
+"La saisie de données et la sélection de plages, de colonnes, de lignes ou de "
+"feuilles fonctionnent comme dans les autres tableurs. Utilisez le clavier, "
+"les onglets ou les menus contextuels pour effectuer des actions dans le "
+"classeur. Vous pouvez aussi faire glisser le contenu de cellules pour "
+"remplir des cellules. Les commandes copier, couper et coller sont "
+"disponibles dans le menu contextuel. Après une saisie, <kbd>Tab</kbd> "
+"déplace le curseur vers la cellule de droite, et <kbd>Entrée</kbd> vers la "
+"cellule du dessous, pour enchaîner facilement les saisies."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:563-5
 msgid ""
@@ -2475,12 +2500,11 @@ msgstr ""
 "une cellule seront rejetées. Pour activer la validation des données :"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:596-7
-#, fuzzy
 msgid ""
 "Choose <span class=\"ui\">Validity</span> on the <span class=\"ui\">Data</"
 "span> tab. The <span class=\"ui\">Validity</span> dialog opens."
 msgstr ""
-"Choisissez <span class=\"ui\">Validité</span> à partir du menu <span "
+"Choisissez <span class=\"ui\">Validité</span> dans l'onglet <span "
 "class=\"ui\">Données</span>. La boîte de dialogue <span class=\"ui\">"
 "Validité</span> s'ouvre."
 
@@ -2554,7 +2578,6 @@ msgstr ""
 "l'auteur, la date, le texte du commentaire et les boutons Sauvegarder/Annuler"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:613-5
-#, fuzzy
 msgid ""
 "<span class=\"def\">Conditional formatting:</span> <span "
 "class=\"productname\">{productname}</span> adds symbols to each cell of a "
@@ -2562,11 +2585,11 @@ msgid ""
 "class=\"ui\">Conditional</span> on the <span class=\"ui\">Home</span> tab. "
 "Select the symbol set to apply on the range."
 msgstr ""
-"<span class=\"def\">Formatage conditionnel :</span> <span "
+"<span class=\"def\">Formatage conditionnel :</span> <span "
 "class=\"productname\">{productname}</span> ajoute des symboles à chaque "
-"cellule d'une plage basés sur des conditions de cellules. Sélectionnez la "
-"plage de cellules et cliquez sur l'icône <span class=\"ui\">Formatage "
-"conditionnel</span> dans la barre d'outils. Sélectionnez l'ensemble de "
+"cellule d'une plage en fonction de conditions sur les cellules. Sélectionnez "
+"la plage de cellules et cliquez sur <span class=\"ui\">Conditionnel</span> "
+"dans l'onglet <span class=\"ui\">Accueil</span>. Sélectionnez le jeu de "
 "symboles à appliquer à la plage."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:614-62
@@ -2608,6 +2631,14 @@ msgid ""
 "work as in other word processors. Use the keyboard, the tabs and the "
 "context menus to interact with your document."
 msgstr ""
+"<span class=\"productname\">{productname}</span> offre une mise en page "
+"WYSIWYG (What You See Is What You Get, « ce que vous voyez est ce que vous "
+"obtenez ») qui montre le document tel qu'il sera imprimé. La saisie de "
+"texte, couper, copier et coller, la sélection de texte, l'insertion, le "
+"redimensionnement et l'ancrage d'images, ainsi que l'ajout et la "
+"manipulation de tableaux et de graphiques fonctionnent comme dans les autres "
+"traitements de texte. Utilisez le clavier, les onglets et les menus "
+"contextuels pour interagir avec votre document."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:629-30
 msgid ""
@@ -2670,18 +2701,16 @@ msgstr ""
 "actif sélectionné."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:639-5
-#, fuzzy
 msgid ""
 "<span class=\"def\">Style formatting:</span> <span "
 "class=\"productname\">{productname}</span> supports paragraph styles. You "
 "can apply an existing paragraph style to a paragraph. Select the style in "
 "the style list on the <span class=\"ui\">Home</span> tab."
 msgstr ""
-"<span class=\"def\">Formatage de Style :</span><span class=\"productname\">"
+"<span class=\"def\">Formatage de style :</span> <span class=\"productname\">"
 "{productname}</span> prend en charge les styles de paragraphe. Vous pouvez "
-"appliquer un style de paragraphe existant à un paragraphe. Choisissez le "
-"menu <span class=\"ui\">Édition</span> → <span class=\"ui\">Éditer les "
-"styles</span> pour modifier le style."
+"appliquer un style de paragraphe existant à un paragraphe. Sélectionnez le "
+"style dans la liste des styles de l'onglet <span class=\"ui\">Accueil</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:640-56
 msgid ""
@@ -2697,7 +2726,6 @@ msgid "Handling Tables"
 msgstr "Gestion des tableaux"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:647-5
-#, fuzzy
 msgid ""
 "Insert tables with <span class=\"ui\">Insert</span> → <span "
 "class=\"ui\">Table</span>. Select the initial number of rows and columns. "
@@ -2705,11 +2733,12 @@ msgid ""
 "class=\"ui\">Table</span> tab. The default paragraph style inside cells is "
 "“Table contents”."
 msgstr ""
-"Insérez des tableaux à l'aide de l'icône correspondante de la barre "
-"d'outils. Sélectionnez le nombre initial de lignes et de colonnes. Ajoutez "
-"des lignes et des colonne avec le menu contextuel de la cellule. Fusionnez "
-"les cellule avec le menu <span class=\"ui\">Tableau</span>. Le style de "
-"paragraphe par défaut dans les cellules est \"Contenu de tableau\"."
+"Insérez des tableaux avec <span class=\"ui\">Insertion</span> → <span "
+"class=\"ui\">Tableau</span>. Sélectionnez le nombre initial de lignes et de "
+"colonnes. Ajoutez des lignes et des colonnes avec le menu contextuel de la "
+"cellule. Fusionnez des cellules depuis l'onglet <span class=\"ui\">Tableau</"
+"span>. Le style de paragraphe par défaut dans les cellules est « Contenu de "
+"tableau »."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:648-52
 msgid ""
@@ -2720,16 +2749,15 @@ msgstr ""
 "nombre de lignes et de colonnes, montrant actuellement 5 par 3"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:651-5
-#, fuzzy
 msgid ""
 "<span class=\"def\">Formatting cells:</span> Click in the cell or range of "
 "cells, open the context menu and choose <span class=\"ui\">Table "
 "Properties</span>. Fine tune the table with the properties dialog."
 msgstr ""
-"<span class=\"def\">Formatage des cellules :</span> cliquez dans la cellule "
-"ou sur une plage de cellules et choisissez le menu <span class=\"ui\">"
-"Tableau</span> → <span class=\"ui\">Propriétés</span>. Affinez le tableau "
-"avec la boîte de dialogue des propriétés."
+"<span class=\"def\">Formatage des cellules :</span> cliquez dans la cellule "
+"ou la plage de cellules, ouvrez le menu contextuel et choisissez <span "
+"class=\"ui\">Propriétés du tableau</span>. Affinez le tableau avec la boîte "
+"de dialogue des propriétés."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:654-5
 msgid "Track changes"
@@ -2750,6 +2778,8 @@ msgid ""
 "Tooltip over an inserted text showing the kind of change, the author and "
 "the date"
 msgstr ""
+"Info-bulle sur un texte inséré, affichant le type de modification, l'auteur "
+"et la date"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:657-5
 msgid ""
@@ -2758,6 +2788,11 @@ msgid ""
 "click it and choose <span class=\"ui\">Accept Change</span> or <span "
 "class=\"ui\">Reject Change</span>."
 msgstr ""
+"Les modifications faites par différentes personnes sont affichées dans des "
+"couleurs différentes. Placez le pointeur sur une modification pour voir qui "
+"l'a faite et quand. Pour accepter ou rejeter une modification, cliquez "
+"dessus avec le bouton droit et choisissez <span class=\"ui\">Accepter la "
+"modification</span> ou <span class=\"ui\">Rejeter la modification</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:658-5
 msgid ""
@@ -2765,6 +2800,9 @@ msgid ""
 "the right of the document, like comments, with icons to accept or reject "
 "them. You can also add a comment there."
 msgstr ""
+"Si l'administrateur l'a activé, les modifications sont aussi affichées dans "
+"des cadres à droite du document, comme les commentaires, avec des icônes "
+"pour les accepter ou les rejeter. Vous pouvez aussi y ajouter un commentaire."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:659-78
 msgid ""
@@ -2854,6 +2892,11 @@ msgid ""
 "presentation applications. Use the keyboard, the tabs and the context menus "
 "to perform actions in your presentation."
 msgstr ""
+"La saisie de texte, couper, copier et coller, la sélection de texte, "
+"l'insertion, le redimensionnement et l'ancrage d'images, ainsi que l'ajout "
+"et la manipulation de tableaux fonctionnent comme dans les autres logiciels "
+"de présentation. Utilisez le clavier, les onglets et les menus contextuels "
+"pour effectuer des actions dans votre présentation."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:684-5
 msgid ""
@@ -3066,16 +3109,14 @@ msgid "How can I check spelling in my language?"
 msgstr "Comment puis-je vérifier l'orthographe dans ma langue ?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:737-5
-#, fuzzy
 msgid ""
 "Choose <span class=\"ui\">Review</span> → <span class=\"ui\">Language</"
 "span> and select the language for the whole document. Optionally you can "
 "set languages for the selected text and for the current paragraph."
 msgstr ""
-"Choisissez le menu <span class=\"ui\">Outils</span> → <span class=\"ui\">"
-"Langues</span> et sélectionnez la langue pour l'intégralité du document. "
-"Facultativement vous pouvez définir les langues pour le texte sélectionné ou "
-"le paragraphe actif."
+"Choisissez <span class=\"ui\">Révision</span> → <span class=\"ui\">Langue</"
+"span> et sélectionnez la langue de l'ensemble du document. Vous pouvez aussi "
+"définir la langue du texte sélectionné et celle du paragraphe actif."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:740-5
 msgid "How can I remove the red wavy lines in my document?"
@@ -3113,15 +3154,14 @@ msgid "Is there a thesaurus?"
 msgstr "Y-a-t'il un dictionnaire des synonymes ?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:749-5
-#, fuzzy
 msgid ""
 "Yes. Click in the word you want and choose <span class=\"ui\">Review</span> "
 "→ <span class=\"ui\">Thesaurus</span>. A dialog opens with many suggestions "
 "for replacements."
 msgstr ""
-"Oui. Cliquez sur le mot souhaité et choisissez <span class=\"ui\">Outils</"
+"Oui. Cliquez dans le mot souhaité et choisissez <span class=\"ui\">Révision</"
 "span> → <span class=\"ui\">Dictionnaire des synonymes</span>. Une boîte de "
-"dialogue s'ouvre comportant plusieurs suggestions de remplacement."
+"dialogue s'ouvre avec de nombreuses suggestions de remplacement."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:750-49
 msgid ""
@@ -3141,33 +3181,30 @@ msgstr ""
 "supprimer du texte ?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:754-5
-#, fuzzy
 msgid ""
 "The <span class=\"blue\">¶</span> symbol is a formatting mark. It is used "
 "to help text alignment and editing and is not printed. To toggle it in the "
 "document display, choose <span class=\"ui\">View</span> → <span "
 "class=\"ui\">Formatting Marks</span>."
 msgstr ""
-"Le symbole <span class=\"blue\">¶</span> est une marque de formatage. Il est "
-"utilisé pour aider à l'alignement et l'édition du texte et n'est pas "
-"imprimé. Pour basculer son affichage dans le document, choisissez <span "
-"class=\"ui\">Affichage</span> → <span class=\"ui\">Marques de formatage</"
-"span>."
+"Le symbole <span class=\"blue\">¶</span> est une marque de formatage. Il "
+"aide à l'alignement et à l'édition du texte et n'est pas imprimé. Pour "
+"l'afficher ou le masquer dans le document, choisissez <span class=\"ui\">"
+"Affichage</span> → <span class=\"ui\">Marques de formatage</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:761-5
 msgid "How do I get a word count of my document?"
 msgstr "Comment obtenir le nombre de mots de mon document ?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:762-5
-#, fuzzy
 msgid ""
 "Word count is available in <span class=\"ui\">Review</span> → <span "
 "class=\"ui\">Word Count</span>. A dialog shows word counts for selection "
 "and for the whole document."
 msgstr ""
-"Le comptage des mots est disponible dans <span class=\"ui\">Outils</span> → "
-"<span class=\"ui\">Nombre de mots</span>. Une boîte de dialogue s'affiche et "
-"montre le nombre de mots pour la sélection et pour l'ensemble du document."
+"Le nombre de mots est disponible dans <span class=\"ui\">Révision</span> → "
+"<span class=\"ui\">Nombre de mots</span>. Une boîte de dialogue affiche le "
+"nombre de mots de la sélection et de l'ensemble du document."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:763-50
 msgid ""
@@ -3249,7 +3286,6 @@ msgid "Why can't I delete text? It just gets a strike-through?"
 msgstr "Pourquoi ne puis-je pas supprimer du texte ? Il est juste barré ?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:781-5
-#, fuzzy
 msgid ""
 "You have the Track Changes feature enabled for the document. Track Changes "
 "records all changes in the text and shows the edits for later revision. "
@@ -3257,13 +3293,12 @@ msgid ""
 "enabled choosing <span class=\"ui\">Review</span> → <span "
 "class=\"ui\">Record</span>."
 msgstr ""
-"Ceci signifie que le suivi des modifications est activé dans le document. Le "
-"suivi des modifications enregistre toutes les modifications effectuées dans "
-"le texte et affiche les éditions pour les révisions futures. Cela est très "
-"utile pour marquer les modifications dans les textes et les feuilles de "
-"calcul. Le suivi des modifications est activé en choisissant <span "
-"class=\"ui\">Édition</span> → <span class=\"ui\">Suivi des modifications</"
-"span> → <span class=\"ui\">Enregistrer</span>."
+"Le suivi des modifications est activé pour ce document. Le suivi des "
+"modifications enregistre toutes les modifications du texte et affiche les "
+"éditions pour une révision ultérieure. C'est utile pour marquer les "
+"modifications dans les textes et les feuilles de calcul. Le suivi des "
+"modifications s'active avec <span class=\"ui\">Révision</span> → <span "
+"class=\"ui\">Enregistrer</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:782-5
 msgid ""
@@ -3281,17 +3316,18 @@ msgid "Additions are marked with colored underlined characters."
 msgstr "Les ajouts sont marqués par des caractères soulignés en couleur."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ul.li:786-7
-#, fuzzy
 msgid "All changed lines are marked with a vertical bar in the left margin."
 msgstr ""
-"Toutes les modifications sont marquées avec une barre verticale dans la "
-"marge de droite."
+"Toutes les lignes modifiées sont marquées par une barre verticale dans la "
+"marge de gauche."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ul.li:787-7
 msgid ""
 "If the administrator turned it on, changes are also shown as boxes on the "
 "right of the document area."
 msgstr ""
+"Si l'administrateur l'a activé, les modifications sont aussi affichées dans "
+"des cadres à droite de la zone du document."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:790-5
 msgid ""
@@ -3302,7 +3338,6 @@ msgstr ""
 "le document."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:791-5
-#, fuzzy
 msgid ""
 "To hide the changes choose <span class=\"ui\">Review</span> → <span "
 "class=\"ui\">View Changes</span> → <span class=\"ui\">Hidden</span>, and "
@@ -3310,12 +3345,12 @@ msgid ""
 "changes are enabled but hidden, you still record changes and may "
 "inadvertently leave unwanted text available in the document."
 msgstr ""
-"Pour afficher ou masquer le suivi des modifications, choisissez <span "
-"class=\"ui\">Édition</span> → <span class=\"ui\">Suivi des modifications</"
-"span> → <span class=\"ui\">Afficher</span>. Notez que si le suivi des "
-"modifications est activé, mais masqué, vous enregistrez toujours les "
-"modifications et pouvez par inadvertance laisser du texte indésirable dans "
-"le document."
+"Pour masquer les modifications, choisissez <span class=\"ui\">Révision</"
+"span> → <span class=\"ui\">Voir les Changements</span> → <span class=\"ui\">"
+"Masqué</span>, et <span class=\"ui\">En-ligne</span> pour les afficher de "
+"nouveau. Attention : si le suivi des modifications est activé mais masqué, "
+"vous enregistrez toujours les modifications et risquez de laisser par "
+"mégarde du texte indésirable dans le document."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:792-5
 msgid ""
@@ -3329,6 +3364,16 @@ msgid ""
 "A dialog shows a list of all tracked changes. Use the dialog buttons "
 "accordingly."
 msgstr ""
+"Les modifications peuvent être acceptées ou rejetées. Pour accepter ou "
+"rejeter une modification, cliquez dessus avec le bouton droit et choisissez "
+"<span class=\"ui\">Accepter la modification</span> ou <span class=\"ui\">"
+"Rejeter la modification</span>. Vous pouvez aussi placer le curseur dans la "
+"modification et choisir <span class=\"ui\">Révision</span> → <span "
+"class=\"ui\">Accepter</span> ou <span class=\"ui\">Rejeter</span>. Pour "
+"filtrer les modifications avant de les accepter ou de les rejeter, "
+"choisissez <span class=\"ui\">Révision</span> → <span class=\"ui\">Gérer</"
+"span>. Une boîte de dialogue affiche la liste de toutes les modifications "
+"suivies. Utilisez ses boutons en conséquence."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:793-54
 msgid ""
@@ -3357,13 +3402,12 @@ msgid "Using the page style"
 msgstr "Utilisation du style de page"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:800-7
-#, fuzzy
 msgid ""
 "Choose <span class=\"ui\">Format</span> → <span class=\"ui\">Page Style</"
 "span> and select the <span class=\"ui\">Page</span> tab"
 msgstr ""
-"Choisissez <span class=\"ui\">Format</span> → <span class=\"ui\">Page</span> "
-"et sélectionnez l'onglet <span class=\"ui\">Page</span>"
+"Choisissez <span class=\"ui\">Format</span> → <span class=\"ui\">Style de "
+"page</span> et sélectionnez l'onglet <span class=\"ui\">Page</span>"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:801-7
 msgid "Set the page margins in the dialog."
@@ -3374,6 +3418,8 @@ msgid ""
 "Page Style dialog on the Page tab with the paper format, orientation, "
 "margins and layout settings"
 msgstr ""
+"Boîte de dialogue Style de page sur l'onglet Page, avec les paramètres de "
+"format du papier, d'orientation, de marges et de mise en page"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:806-5
 msgid "How do I change the page orientation to landscape inside my document?"
@@ -3584,7 +3630,6 @@ msgid "What is “Clear Direct Formatting” icon?"
 msgstr "Qu'est-ce que l'icône \"Supprimer le formatage direct\" ?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:869-5
-#, fuzzy
 msgid ""
 "Direct formatting is formatting applied directly to the selected contents "
 "of a paragraph or a spreadsheet cell, and overlaps its assigned style "
@@ -3592,13 +3637,12 @@ msgid ""
 "text or spreadsheet cell and choose <span class=\"ui\">Home</span> → <span "
 "class=\"ui\">Clear Direct Formatting</span>."
 msgstr ""
-"Le formatage direct est la mise en forme appliquée directement au contenu "
-"sélectionné d'un paragraphe ou d'une cellule de feuille de calcul et "
-"chevauche la mise en forme de style qui lui est affectée. Pour restaurer la "
-"mise en forme des paramètres de style, sélectionnez la cellule de texte ou "
-"de feuille de calcul et choisissez <span class=\"ui\">Format</span> → <span "
-"class=\"ui\">Effacer le formatage direct</span> ou utilisez le bouton dans "
-"la barre d'outils."
+"Le formatage direct est une mise en forme appliquée directement au contenu "
+"sélectionné d'un paragraphe ou d'une cellule de feuille de calcul, et qui se "
+"superpose à la mise en forme du style qui lui est affecté. Pour revenir aux "
+"paramètres du style, sélectionnez le texte ou la cellule et choisissez <span "
+"class=\"ui\">Accueil</span> → <span class=\"ui\">Effacer le formatage "
+"direct</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:872-5
 msgid "How do I rename a sheet?"
@@ -3625,20 +3669,18 @@ msgstr ""
 "Ouvrez la présentation dans <span class=\"productname\">{productname}</span>"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:884-7
-#, fuzzy
 msgid ""
 "Either choose <span class=\"ui\">Slide Show</span> → <span "
 "class=\"ui\">From Beginning</span> or click on the left-most icon in the "
 "bottom of the slide panel:"
 msgstr ""
-"Choisissez <span class=\"ui\">Diaporama</span> → <span class=\"ui\">"
-"Présentation plein écran</span>, ou cliquez sur l'icône à gauche en bas du "
-"panneau de diapositives :"
+"Choisissez <span class=\"ui\">Diaporama</span> → <span class=\"ui\">Depuis "
+"le début</span>, ou cliquez sur l'icône la plus à gauche en bas du panneau "
+"des diapositives :"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li.img[alt]:884-187
-#, fuzzy
 msgid "slide show"
-msgstr "Diaporama"
+msgstr "diaporama"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:888-5
 msgid "How can I change the line, area and position of a shape in my slides?"

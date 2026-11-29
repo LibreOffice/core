@@ -5,13 +5,14 @@
 # Louis Morel <louismorel03@outlook.fr>, 2021.
 # "David D." <david.ducassou@free.fr>, 2024.
 # Anael Mobilia <contrib@anael.eu>, 2025.
+# Méven Car <meven@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0200\n"
-"PO-Revision-Date: 2025-07-08 11:02+0000\n"
-"Last-Translator: Anael Mobilia <contrib@anael.eu>\n"
+"PO-Revision-Date: 2026-11-26 10:43+0000\n"
+"Last-Translator: Méven Car <meven@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/collabora-online/"
 "app-store-descriptions/fr/>\n"
 "Language: fr\n"
@@ -19,7 +20,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -32,8 +33,8 @@ msgid ""
 "LibreOffice based editor for Microsoft Office, LibreOffice and OpenOffice "
 "docs."
 msgstr ""
-"Éditeur basé sur LibreOffice pour les documents Office, LibreOffice et "
-"OpenOffice."
+"Éditeur basé sur LibreOffice pour les documents Microsoft Office, "
+"LibreOffice et OpenOffice."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:13-1
@@ -45,7 +46,7 @@ msgid ""
 msgstr ""
 "Collabora Office est un éditeur de texte, un tableur et un logiciel de "
 "présentation basé sur LibreOffice, la suite bureautique Open Source la plus "
-"populaire au monde - et maintenant il est sur Android, améliorant vos "
+"populaire au monde – et maintenant il est sur Android, améliorant vos "
 "possibilités de travail sur mobile et de collaboration."
 
 #. Long description

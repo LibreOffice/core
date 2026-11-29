@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-25 10:44+0000\n"
+"PO-Revision-Date: 2026-11-26 19:09+0000\n"
 "Last-Translator: Méven Car <meven@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/fr/>\n"
@@ -974,8 +974,8 @@ msgid ""
 "Upload a packaged extension as a .zip; its contents (manifest.json, ...) "
 "are unpacked on the server."
 msgstr ""
-"Envoyer une extension compresser en tant que .zip, son contenu "
-"(manifest.json, ...) sera décompressé sur le serveur."
+"Envoyez une extension empaquetée au format .zip ; son contenu "
+"(manifest.json, ...) est décompressé sur le serveur."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1693
 msgid "Upload Extension"
@@ -2287,7 +2287,7 @@ msgstr ""
 
 #: src/control/CalcNotifications.ts:66
 msgid "Find First"
-msgstr "Aller à la première"
+msgstr "Aller à la première erreur"
 
 #: src/control/ColorPicker.ts:269
 msgid "No color"
@@ -2586,7 +2586,7 @@ msgstr "Ajouter un ton de voix customisé"
 
 #: src/control/Control.AIChatSidebar.ts:1285
 msgid "Emojify"
-msgstr "« Emojifier »"
+msgstr "Ajouter des émojis"
 
 #: src/control/Control.AIChatSidebar.ts:1291
 #: src/control/Control.StatusBar.js:189
@@ -2601,7 +2601,7 @@ msgstr "Arrêt"
 
 #: src/control/Control.AIChatSidebar.ts:1294
 msgid "Toggle emojify"
-msgstr "Activer/désactiver « emojifier »"
+msgstr "Activer/désactiver l'ajout d'émojis"
 
 #: src/control/Control.AIChatSidebar.ts:1313
 msgid "Add Prompts"
@@ -2727,7 +2727,7 @@ msgstr "Vous n'avez pas encore d'invite enregistrée."
 
 #: src/control/Control.AIChatSidebar.ts:2057
 msgid "Use icon"
-msgstr "Utiliser une icône"
+msgstr "Utiliser l'icône"
 
 #: src/control/Control.AIChatSidebar.ts:2067
 msgid "Pick another emoji"
@@ -5691,7 +5691,7 @@ msgstr "Résumer"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:166
 msgid "Summarize the key points of the selected text."
-msgstr "Résumer les points clés de ce texte"
+msgstr "Résumer les points clés de ce texte."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:171
 msgid "Expand"
