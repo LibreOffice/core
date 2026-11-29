@@ -861,6 +861,11 @@ IMPL_LINK(FontNameBox, CustomRenderHdl, weld::ComboBox::render_args, aPayload, v
 
     sal_uInt32 nIndex = rId.toUInt32();
 
+    // The font list is filled on demand, so the box can be asked to draw an entry before the
+    // list holds its font. That entry is drawn empty.
+    if (!mpFontList || nIndex >= mpFontList->size())
+        return;
+
     Point aDestPoint(rRect.TopLeft());
     auto nMargin = (rRect.GetHeight() - gUserItemSz.Height()) / 2;
     aDestPoint.AdjustY(nMargin);
