@@ -38,6 +38,7 @@
 #include <cmdid.h>
 #include <unomid.h>
 #include <memory>
+#include <algorithm>
 #include <utility>
 #include <cntfrm.hxx>
 #include <doc.hxx>
@@ -1440,10 +1441,16 @@ void SwXFrame::setPropertyValue(const OUString& rPropertyName, const ::cpo::uno:
                         pNoText->SetContour(nullptr);
                     else if(aValue >>= aParam)
                     {
-                        tools::PolyPolygon aPoly(o3tl::narrowing<sal_uInt16>(aParam.getLength()));
-                        for (const ::drawing::PointSequence& rPointSeq : aParam)
+                        const sal_Int32 nPolygons
+                            = std::min<sal_Int32>(aParam.getLength(), SAL_MAX_UINT16);
+                        tools::PolyPolygon aPoly(o3tl::narrowing<sal_uInt16>(nPolygons));
+                        for (sal_Int32 i = 0; i < nPolygons; ++i)
                         {
-                            sal_Int32 nPoints = rPointSeq.getLength();
+                            const ::drawing::PointSequence& rPointSeq = aParam[i];
+                            const sal_Int32 nPoints
+                                = std::min<sal_Int32>(rPointSeq.getLength(), SAL_MAX_UINT16);
+                            SAL_WARN_IF(nPoints < rPointSeq.getLength(), "sw.uno",
+                                        "contour polygon truncated to " << nPoints << " points");
                             const ::awt::Point* pPoints = rPointSeq.getConstArray();
                             tools::Polygon aSet( o3tl::narrowing<sal_uInt16>(nPoints) );
                             for(sal_Int32 j = 0; j < nPoints; j++)
