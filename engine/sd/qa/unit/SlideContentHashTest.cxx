@@ -19,6 +19,7 @@
 #include <com/sun/star/awt/Point.hpp>
 #include <com/sun/star/awt/Size.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/container/XNamed.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/drawing/XMasterPageTarget.hpp>
@@ -296,6 +297,107 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshLeavesUnchangedSlides)
                          getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
                                                          u"2026-11-03T09:00:00Z"_ustr));
     CPPUNIT_ASSERT(std::ranges::equal(aRefreshedIds, getSlideIds()));
+}
+
+// An update that keeps the units reads a linked presentation from a file that holds the one
+// source slide that changed: that slide is replaced, and the presentation and its other slides
+// stay as they are
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshKeepsPresentation)
+{
+    // The source writes its four slides out, has the text of its third slide changed, and writes
+    // that slide alone out.
+    createDeck();
+    const OUString aFirstUrl = exportSlides();
+    setBoxText(getPage(getSlides(), 2), u"Slide 3, revised"_ustr);
+    const OUString aChangedUrl = newFile();
+    CPPUNIT_ASSERT(getDocument().exportPages({ 2 }, aChangedUrl));
+
+    // Another presentation links the whole source after the one slide of its own.
+    newPresentation();
+    CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
+        aFirstUrl, "{\"link\":true,\"as\":\"presentation\",\"source\":\"Source.odp\","
+                   "\"sourceName\":\"Source.odp\","
+                   "\"lastModifiedTime\":\"2026-11-01T09:00:00Z\"}"_ostr));
+    const std::vector<OUString> aIds = getSlideIds();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(5), aIds.size());
+    sd::SlideLinkManager& rLinks = getDocument().GetDoc()->GetSlideLinkManager();
+    OUString aPresentationId;
+    for (const sd::SlideLinkRecord& rLink : rLinks.GetLinks())
+    {
+        if (rLink.meKind == sd::SlideLinkKind::Presentation)
+            aPresentationId = rLink.maId;
+    }
+    CPPUNIT_ASSERT(!aPresentationId.isEmpty());
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), getDocument().refreshSlideLink(
+                                           u"presentation"_ustr, aPresentationId,
+                                           u"Source.odp"_ustr, aChangedUrl,
+                                           u"2026-11-02T09:00:00Z"_ustr, OUString(), nullptr,
+                                           /*bKeepUnits=*/true));
+    const std::vector<OUString> aRefreshedIds = getSlideIds();
+    CPPUNIT_ASSERT_EQUAL(aIds.size(), aRefreshedIds.size());
+    for (size_t nSlide = 0; nSlide < aIds.size(); ++nSlide)
+    {
+        const std::string aMessage = "slide " + std::to_string(nSlide);
+        if (nSlide == 3)
+            CPPUNIT_ASSERT_MESSAGE(aMessage, aIds[nSlide] != aRefreshedIds[nSlide]);
+        else
+            CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage, aIds[nSlide], aRefreshedIds[nSlide]);
+    }
+
+    // The presentation is still linked, and spans the slide that was read in place of the old
+    // one.
+    const sd::SlideLinkRecord* pPresentation
+        = rLinks.Find(sd::SlideLinkKind::Presentation, aPresentationId);
+    CPPUNIT_ASSERT(pPresentation);
+    CPPUNIT_ASSERT(std::equal(aRefreshedIds.begin() + 1, aRefreshedIds.end(),
+                              pPresentation->maSlides.begin(), pPresentation->maSlides.end()));
+
+    // The same file read for every link of the source finds every slide up to date.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), getDocument().refreshSlideLinks(
+                                           u"Source.odp"_ustr, aChangedUrl,
+                                           u"2026-11-03T09:00:00Z"_ustr, nullptr,
+                                           /*bKeepUnits=*/true));
+    CPPUNIT_ASSERT(std::ranges::equal(aRefreshedIds, getSlideIds()));
+}
+
+// A linked slide whose source slide the file leaves out stays as it is when another slide of
+// the file has taken the name its source slide had
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshFollowsIdentifierNotName)
+{
+    const auto setName = [this](sal_Int32 nSlide, const OUString& rName)
+    {
+        uno::Reference<container::XNamed>(getPage(getSlides(), nSlide), uno::UNO_QUERY_THROW)
+            ->setName(rName);
+    };
+
+    // The second slide of the source is named. Once the slides are written out, it gets another
+    // name, the third slide takes the name it had and a new text, and the third slide alone is
+    // written out.
+    createDeck();
+    setName(1, u"Title"_ustr);
+    const OUString aFirstUrl = exportSlides();
+    setName(1, u"Agenda"_ustr);
+    setName(2, u"Title"_ustr);
+    setBoxText(getPage(getSlides(), 2), u"Slide 3, revised"_ustr);
+    const OUString aChangedUrl = newFile();
+    CPPUNIT_ASSERT(getDocument().exportPages({ 2 }, aChangedUrl));
+
+    newPresentation();
+    CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
+        aFirstUrl, "{\"link\":true,\"source\":\"Source.odp\","
+                   "\"lastModifiedTime\":\"2026-11-01T09:00:00Z\"}"_ostr));
+    const std::vector<OUString> aIds = getSlideIds();
+
+    // The link of the second slide finds no slide of its identifier in the file, and the slide
+    // named as its source slide was is another slide.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr));
+    const std::vector<OUString> aRefreshedIds = getSlideIds();
+    CPPUNIT_ASSERT_EQUAL(aIds.size(), aRefreshedIds.size());
+    CPPUNIT_ASSERT_EQUAL(aIds[2], aRefreshedIds[2]);
+    CPPUNIT_ASSERT(aIds[3] != aRefreshedIds[3]);
 }
 }
 

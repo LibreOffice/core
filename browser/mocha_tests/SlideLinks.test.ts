@@ -133,19 +133,23 @@ describe('SlideLinks', function () {
 	}
 
 	// The command that has the document read the links of one source from a
-	// staged file, or the one link it names.
+	// staged file, or the one link it names. A file of slides written by
+	// identifier leaves the sections and the presentations as they are, and a
+	// file of the whole deck does not.
 	function updateOf(
 		source: string,
 		staged: string,
 		unit?: string,
 		id?: string,
+		wholeDeck: boolean = false,
 	): string {
 		return (
 			'slidelink update source=' +
 			encodeURIComponent(source) +
 			' file=' +
 			encodeURIComponent(staged) +
-			(unit ? ' unit=' + unit + ' id=' + encodeURIComponent(id) : '')
+			(unit ? ' unit=' + unit + ' id=' + encodeURIComponent(id) : '') +
+			(wholeDeck ? '' : ' keep=1')
 		);
 	}
 
@@ -1131,7 +1135,7 @@ describe('SlideLinks', function () {
 		pagesStaged('staged.odp');
 		nodeassert.equal(
 			sent[1],
-			updateOf('Sales deck.odp', 'staged.odp', 'section', openingSection),
+			updateOf('Sales deck.odp', 'staged.odp', 'section', openingSection, true),
 		);
 
 		// The answer for another section is not the answer of this update.
@@ -1145,6 +1149,135 @@ describe('SlideLinks', function () {
 
 		refreshEnded('Sales deck.odp', 2, 'section', openingSection);
 		nodeassert.deepEqual(told, ['2 slides updated from Sales deck.odp.']);
+	});
+
+	// The document holds the section "Opening" with both of its slides linked
+	// to the slides of the source section, under the hashes they had when
+	// they were read, and the source reports the slides it holds now: one
+	// outside any section, then those of "Opening" with the hashes given.
+	function openingSectionReportsHashes(hashes: string[]): void {
+		(app as any).remoteLinks = remoteLinks();
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+		deliver('slidelinks', {
+			message: {
+				links: [
+					sectionLink(openingSection, [openingFirst, openingSecond]),
+					{
+						...slideLink(openingFirst, 'Sales deck.odp', numbersGuid, ''),
+						parent: openingSection,
+						sourceHash: numbersHash,
+					},
+					{
+						...slideLink(openingSecond, 'Sales deck.odp', outlookGuid, ''),
+						parent: openingSection,
+						sourceHash: outlookHash,
+					},
+				],
+			},
+		});
+		openingSectionAnswersHashes(hashes);
+		sent = [];
+		told = [];
+	}
+
+	// The sales deck answers with the hashes of the slides of "Opening", in
+	// the order it holds them, after one slide outside any section.
+	function openingSectionAnswersHashes(hashes: string[]): void {
+		const guids = [numbersGuid, outlookGuid, ticketsGuid];
+		deliver('remotedoccommandresult', {
+			source: 'Sales deck.odp',
+			textMsg:
+				'slidecontenthashes: ' +
+				JSON.stringify({
+					slides: [
+						{ guid: 'g0', hash: revisedHash, section: '' },
+						...hashes.map((hash, index) => ({
+							guid: guids[index],
+							hash: hash,
+							section: sourceOpening,
+						})),
+					],
+				}),
+		});
+	}
+
+	it('reads only the changed slide of a section that holds the slides of its source section', function () {
+		openingSectionReportsHashes([numbersHash, revisedHash]);
+		nodeassert.equal(links.isOutdated(openingSection), true);
+
+		links.update(openingSection);
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+		openingSectionAnswersHashes([numbersHash, revisedHash]);
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Sales deck.odp', [outlookGuid]),
+		]);
+
+		// The section keeps its slides, and the file is read for the slides
+		// linked under it.
+		pagesStaged('staged.odp');
+		nodeassert.equal(
+			sent[2],
+			updateOf('Sales deck.odp', 'staged.odp', 'section', openingSection),
+		);
+
+		// The file holds nothing for the slide that was left out.
+		refreshEnded('Sales deck.odp', 1, 'section', openingSection, [
+			openingFirst,
+		]);
+		nodeassert.deepEqual(told, ['1 slide updated from Sales deck.odp.']);
+	});
+
+	it('counts a section as up to date when its slides are, whatever the time of its source', function () {
+		openingSectionReportsHashes([numbersHash, outlookHash]);
+		(app as any).remoteLinks = [
+			{ ...linkOf('Sales deck.odp', 'connected'), lastModifiedTime: 'later' },
+		];
+		deliver('slidelinks', {
+			message: {
+				links: [
+					{
+						...sectionLink(openingSection, [openingFirst, openingSecond]),
+						lastModifiedTime: 'earlier',
+					},
+					{
+						...slideLink(openingFirst, 'Sales deck.odp', numbersGuid, ''),
+						parent: openingSection,
+						sourceHash: numbersHash,
+					},
+					{
+						...slideLink(openingSecond, 'Sales deck.odp', outlookGuid, ''),
+						parent: openingSection,
+						sourceHash: outlookHash,
+					},
+				],
+			},
+		});
+		openingSectionAnswersHashes([numbersHash, outlookHash]);
+		sent = [];
+
+		nodeassert.equal(links.isOutdated(openingSection), false);
+
+		// An update asks for the hashes anew and has nothing to read.
+		links.update(openingSection);
+		openingSectionAnswersHashes([numbersHash, outlookHash]);
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+		nodeassert.deepEqual(told, [
+			'The slides of Sales deck.odp are up to date.',
+		]);
+	});
+
+	it('reads the whole deck for a section whose source section holds another slide now', function () {
+		openingSectionReportsHashes([numbersHash, outlookHash]);
+
+		links.update(openingSection);
+		openingSectionAnswersHashes([numbersHash, outlookHash, revisedHash]);
+		nodeassert.deepEqual(sent.slice(1), [exportOf('Sales deck.odp')]);
+
+		pagesStaged('staged.odp');
+		nodeassert.equal(
+			sent[2],
+			updateOf('Sales deck.odp', 'staged.odp', 'section', openingSection, true),
+		);
 	});
 
 	it('asks nothing when the slides of a section go in with the source', function () {
@@ -1166,7 +1299,10 @@ describe('SlideLinks', function () {
 		refreshEnded('Support deck.odp', 1);
 		nodeassert.equal(sent[2], exportOf('Sales deck.odp'));
 		pagesStaged('staged.odp');
-		nodeassert.equal(sent[3], updateOf('Sales deck.odp', 'staged.odp'));
+		nodeassert.equal(
+			sent[3],
+			updateOf('Sales deck.odp', 'staged.odp', undefined, undefined, true),
+		);
 	});
 
 	it('asks no second time about a section already waiting for its update', function () {
@@ -1401,10 +1537,67 @@ describe('SlideLinks', function () {
 				'staged.odp',
 				'presentation',
 				deckPresentation,
+				true,
 			),
 		);
 		refreshEnded('Sales deck.odp', 3, 'presentation', deckPresentation);
 		nodeassert.deepEqual(told, ['3 slides updated from Sales deck.odp.']);
+	});
+
+	it('reads only the changed slide of a presentation that holds the slides and sections of its source', function () {
+		// Every slide of the presentation is linked to its source slide, in
+		// the section it has in the source.
+		(app as any).remoteLinks = remoteLinks();
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+		const linked = (part: string, guid: string, section: string): any => ({
+			...slideLink(part, 'Sales deck.odp', guid, '', section),
+			sourceHash: numbersHash,
+		});
+		deliver('slidelinks', {
+			message: {
+				links: [
+					...presentationList.links.slice(0, 3),
+					linked(loosePart, ticketsGuid, looseSection),
+					linked(openingFirst, numbersGuid, openingSection),
+					linked(openingSecond, outlookGuid, openingSection),
+				],
+			},
+		});
+		const sourceAnswers = (): void =>
+			deliver('remotedoccommandresult', {
+				source: 'Sales deck.odp',
+				textMsg:
+					'slidecontenthashes: ' +
+					JSON.stringify({
+						slides: [
+							{ guid: ticketsGuid, hash: revisedHash, section: '' },
+							{ guid: numbersGuid, hash: numbersHash, section: sourceOpening },
+							{ guid: outlookGuid, hash: numbersHash, section: sourceOpening },
+						],
+					}),
+			});
+		sourceAnswers();
+		sent = [];
+
+		nodeassert.equal(links.isOutdated(deckPresentation), true);
+		nodeassert.equal(links.isOutdated(openingSection), false);
+
+		links.update(deckPresentation);
+		sourceAnswers();
+		nodeassert.deepEqual(sent, [
+			hashesOf('Sales deck.odp'),
+			exportOf('Sales deck.odp', [ticketsGuid]),
+		]);
+		pagesStaged('staged.odp');
+		nodeassert.equal(
+			sent[2],
+			updateOf(
+				'Sales deck.odp',
+				'staged.odp',
+				'presentation',
+				deckPresentation,
+			),
+		);
 	});
 
 	it('asks once for a presentation, its sections included', function () {
