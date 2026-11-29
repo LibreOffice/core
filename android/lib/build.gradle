@@ -5,12 +5,12 @@ apply from: 'libSettings.gradle'
 
 layout.buildDirectory.set(rootProject.layout.buildDirectory.dir("lib"))
 
-// The oldest WebView the document UI supports: the "ChromeAndroid >= N" floor of the browser
-// code's browserslist, so the two cannot get out of sync.
+// The oldest WebView the document UI supports: the "ChromeAndroid >= N" floor of the "android-app"
+// browserslist environment of the browser code, so the two cannot get out of sync.
 def browserslist = new groovy.json.JsonSlurper().parse(rootProject.file('../browser/package.json')).browserslist
-def chromeAndroidFloor = browserslist.find { it ==~ /ChromeAndroid >= \d+/ }
+def chromeAndroidFloor = browserslist['android-app']?.find { it ==~ /ChromeAndroid >= \d+/ }
 if (chromeAndroidFloor == null)
-    throw new GradleException('No "ChromeAndroid >= N" entry in the browserslist of browser/package.json')
+    throw new GradleException('No "ChromeAndroid >= N" entry in the "android-app" browserslist of browser/package.json')
 def minWebViewVersion = chromeAndroidFloor.replaceAll(/\D/, '')
 
 android {
