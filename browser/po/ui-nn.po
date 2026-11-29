@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-24 08:14+0000\n"
+"PO-Revision-Date: 2026-11-26 10:44+0000\n"
 "Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Norwegian Nynorsk <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/nn/>\n"
@@ -3977,7 +3977,7 @@ msgstr "Tomt dokument"
 
 #: src/control/Control.BackstageView.ts:1555
 msgid "Untitled"
-msgstr "Utan namn"
+msgstr "Namnlaus"
 
 #: src/control/backstage/Common.tsx:48
 msgid "Loading templates…"

@@ -3,16 +3,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 09:42+0100\n"
-"PO-Revision-Date: 2026-10-17 17:50+0000\n"
+"PO-Revision-Date: 2026-11-26 10:47+0000\n"
 "Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
-"collabora-online/collabora-office-macos-app/nb/>\n"
+"collabora-online/desktop-apps/collabora-office-macos-app/nb/>\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -206,7 +206,7 @@ msgstr "Kopier"
 #. Window title of a further view of an open document; %1$@ is the document's name, %2$d the number of the view
 #, objc-format
 msgid "%1$@ (view %2$d)"
-msgstr ""
+msgstr "%1$@ (visning %2$d)"
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -215,6 +215,10 @@ msgid ""
 "own editor. To edit documents from %1$@ in %2$@, ask the server's "
 "administrator to allow that (client_document_loading.enable in coolwsd.xml)."
 msgstr ""
+"%1$@ tillater ikke redigering i %2$@, så dokumentet er åpnet i tjenerens "
+"eget redigeringsprogram. For å redigere dokumenter fra %1$@ i %2$@ må du be "
+"administratoren av tjeneren om å tillate det (client_document_loading.enable "
+"i coolwsd.xml)."
 
 #. Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to
 #, objc-format
@@ -222,6 +226,8 @@ msgid ""
 "%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
 "within the same site is followed."
 msgstr ""
+"%1$@ videresendte til %2$@, så kontoen ble ikke åpnet. Bare videresending "
+"innenfor samme nettsted blir fulgt."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -229,62 +235,58 @@ msgid ""
 "%1$@ runs a version of Collabora Online that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
+"%1$@ kjører en versjon av Collabora Online som ikke støtter redigering i "
+"%2$@, så dokumentet er åpnet i tjenerens eget redigeringsprogram."
 
 #. Title of the alert when a cloud account's address redirects elsewhere
 msgid "Account not opened"
-msgstr ""
+msgstr "Kontoen ble ikke åpnet"
 
 #. Folder access panel button
 msgid "Allow Access"
-msgstr ""
+msgstr "Gi tilgang"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
-msgstr ""
+msgstr "Kan ikke åpne dokumentet på tjeneren"
 
 #. The button that hides the notice that says why the server's own editor is shown
-#, fuzzy
-#| msgctxt "DVo-aG-piG.title"
-#| msgid "Close"
 msgid "Close"
 msgstr "Lukk"
 
 #. %@ is the server's address
 #, objc-format
 msgid "Could not open the document from %@."
-msgstr ""
+msgstr "Kunne ikke åpne dokumentet fra %@."
 
 #. %@ is an error message
 #, objc-format
 msgid "Details: %@"
-msgstr ""
+msgstr "Detaljer: %@"
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
-msgstr ""
+msgstr "Ikke vis igjen"
 
 #. About panel
 msgid "License Information"
-msgstr ""
+msgstr "Lisensinformasjon"
 
 #. Toolbar button that opens a new document
-#, fuzzy
-#| msgctxt "Was-JA-tGl.title"
-#| msgid "New"
 msgid "New"
 msgstr "Ny"
 
 #. Error when the template of a new document is missing from the app
 msgid "Template not found."
-msgstr ""
+msgstr "Fant ikke malen."
 
 #. Stands in for the address of a cloud account that has none, in the alert that the account was not opened
 msgid "The account address"
-msgstr ""
+msgstr "Kontoadressen"
 
 #. Stands in for the name of a server that has no host name, in the notices that say why the server's own editor is shown
 msgid "The server"
-msgstr ""
+msgstr "Tjeneren"
 
 #. Folder access panel for the files a document links to
 #, objc-format
@@ -292,6 +294,8 @@ msgid ""
 "This document links to files the app may not read yet: %@. Choose the folder "
 "that holds them."
 msgstr ""
+"Dette dokumentet lenker til filer som appen kanskje ikke kan lese ennå: %@. "
+"Velg mappen der de ligger."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -300,23 +304,26 @@ msgid ""
 "is open in the server's own editor. To edit documents from %1$@ in %2$@, "
 "update your copy of %2$@."
 msgstr ""
+"Denne versjonen av %2$@ er for gammel til å redigere dokumenter fra %1$@, så "
+"dokumentet er åpnet i tjenerens eget redigeringsprogram. For å redigere "
+"dokumenter fra %1$@ i %2$@ må du oppdatere %2$@."
 
 #. Internal error when a document is not of the app's own kind
 msgid "Unexpected document class"
-msgstr ""
+msgstr "Uventet dokumentklasse"
 
 #. File name of a document that has not been saved yet; it has to be valid as a file name
 msgid "Untitled"
-msgstr ""
+msgstr "Navnløs"
 
 #. About panel
 msgid "View source revision"
-msgstr ""
+msgstr "Vis kilderevisjon"
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"
-msgstr ""
+msgstr "fil"
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
 msgid "the Collabora Online server"
-msgstr ""
+msgstr "Collabora Online-tjeneren"

@@ -21,7 +21,7 @@
     </message>
     <message>
         <source>This folder holds the drafts and is cleaned up automatically. Choose another location.</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne mappa inneheld kladdane og vert rydda automatisk. Vel ein annan stad.</translation>
     </message>
     <message>
         <source>Cannot open remote document</source>
@@ -193,7 +193,7 @@
     </message>
     <message>
         <source>%1 (Draft)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (kladd)</translation>
     </message>
     <message>
         <source>Account not opened</source>
@@ -224,7 +224,7 @@
     <message>
         <source>Draft</source>
         <extracomment>Badge in a tab whose document is a draft, not yet saved to a file of its own</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Kladd</translation>
     </message>
     <message>
         <source>Close</source>
