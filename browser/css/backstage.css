@@ -3,6 +3,7 @@
 .backstage-view {
 	/* Backstage accent color: the document type color, or purple when no document is open. */
 	--doc-type-color: rgb(var(--doc-type));
+	--doc-type-fill-color: rgb(var(--doc-type-fill));
 	--color-on-primary: #ffffff;
 	/* A page preview is 126x176, a landscape preview is 170x128. */
 	--template-preview-height: 176px;
@@ -32,6 +33,7 @@
 
 body:not([data-doctype]) .backstage-view {
 	--doc-type: 92, 41, 131;
+	--doc-type-fill: 92, 41, 131;
 }
 
 /* Fills for the classes in the embedded icons, which take theme colours here. In an icon
@@ -53,7 +55,7 @@ body:not([data-doctype]) .backstage-view {
 }
 
 [data-theme='dark'] .backstage-view {
-	--color-accent-background: var(--doc-type-color);
+	--color-accent-background: var(--doc-type-fill-color);
 	--icon-primary-color: rgb(138, 138, 138);
 }
 
@@ -83,7 +85,7 @@ body:not([data-doctype]) .backstage-view {
 
 .backstage-header {
 	height: 48px;
-	background-color: var(--doc-type-color);
+	background-color: var(--doc-type-fill-color);
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -669,8 +671,8 @@ body:not([data-doctype]) .backstage-view {
 }
 
 #backstage-view .template-type-button.active {
-	background-color: var(--doc-type-color) !important;
-	border-color: var(--doc-type-color);
+	background-color: var(--doc-type-fill-color) !important;
+	border-color: var(--doc-type-fill-color);
 	color: var(--color-on-primary) !important;
 }
 
@@ -892,11 +894,15 @@ body:not([data-doctype]) .backstage-view {
 	color: var(--doc-type-color);
 }
 
+/* In the dark theme these buttons sit on --doc-type-fill, which keeps white text above 4.5:1 for
+   every app. */
 [data-theme='dark'] #backstage-view .backstage-home-more-button,
+[data-theme='dark'] #backstage-view .backstage-open-add-cloud-button,
 [data-theme='dark'] #backstage-view .backstage-manage-add-template-button,
 [data-theme='dark'] #backstage-view .backstage-manage-templates-button,
 [data-theme='dark'] #backstage-view .backstage-rename-template-button {
 	--doc-type-color: var(--color-main-text);
+	color: var(--color-on-primary);
 }
 
 .backstage-template-action-icon {

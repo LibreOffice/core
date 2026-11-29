@@ -122,7 +122,10 @@ html[data-bg-theme='light'] {
 	--color-calc-grid: #c0c0c0;
 }
 
-[data-doctype='text'] {--doc-type: 3, 105, 163;}
-[data-doctype='spreadsheet'] {--doc-type: 16, 104, 2;}
-[data-doctype='presentation'] {--doc-type: 163, 62, 3;}
-[data-doctype='drawing'] {--doc-type: 135, 105, 0;}
+/* --doc-type is the accent of each app. --doc-type-fill is the same accent as a fill under white
+   text. The fill keeps these values in the dark palette, where they sit between 5.2:1 and 6.4:1
+   against white. */
+[data-doctype='text'] {--doc-type: 3, 105, 163; --doc-type-fill: 3, 105, 163;}
+[data-doctype='spreadsheet'] {--doc-type: 16, 104, 2; --doc-type-fill: 16, 104, 2;}
+[data-doctype='presentation'] {--doc-type: 163, 62, 3; --doc-type-fill: 163, 62, 3;}
+[data-doctype='drawing'] {--doc-type: 135, 105, 0; --doc-type-fill: 135, 105, 0;}
