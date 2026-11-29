@@ -46,7 +46,7 @@ namespace sd {
 bool DrawViewShell::RenameSlide( sal_uInt16 nPageId, const OUString & rName  )
 {
     bool   bOutDummy;
-    if( GetDoc()->GetPageByName( rName, bOutDummy ) != SDRPAGE_NOTFOUND )
+    if( !rName.isEmpty() && GetDoc()->GetPageByName( rName, bOutDummy ) != SDRPAGE_NOTFOUND )
         return false;
 
     SdPage* pPageToRename = nullptr;
@@ -92,12 +92,15 @@ bool DrawViewShell::RenameSlide( sal_uInt16 nPageId, const OUString & rName  )
         GetDoc()->RenameLayoutTemplate(aOldPageLayoutName, rName);
     }
 
-    bool bSuccess = (rName == pPageToRename->GetName());
+    // An empty name restores the automatically generated page name.
+    bool bSuccess = rName.isEmpty()
+                        ? pPageToRename->GetRealName().isEmpty()
+                        : rName == pPageToRename->GetName();
 
     if( bSuccess )
     {
         // user edited page names may be changed by the page so update control
-        maTabControl->SetPageText( nPageId, rName );
+        maTabControl->SetPageText( nPageId, pPageToRename->GetName() );
 
         // set document to modified state
         GetDoc()->SetChanged();
@@ -116,7 +119,7 @@ bool DrawViewShell::RenameSlide( sal_uInt16 nPageId, const OUString & rName  )
         if (pSlideSorterViewShell != nullptr)
         {
             pSlideSorterViewShell->GetSlideSorter().GetController().PageNameHasChanged(
-                maTabControl->GetPagePos(nPageId), rName);
+                maTabControl->GetPagePos(nPageId), pPageToRename->GetName());
         }
     }
 
@@ -129,7 +132,9 @@ IMPL_LINK(DrawViewShell, RenameSlideHdl, SvxNameDialog&, rDialog, bool)
 
     SdPage* pCurrentPage = GetDoc()->GetSdPage( maTabControl->GetCurPagePos(), GetPageKind() );
 
-    return pCurrentPage && ( aNewName == pCurrentPage->GetName() || GetDocSh()->IsNewPageNameValid( aNewName ) );
+    return pCurrentPage && ( aNewName.isEmpty()
+                             || aNewName == pCurrentPage->GetName()
+                             || GetDocSh()->IsNewPageNameValid( aNewName ) );
 }
 
 void DrawViewShell::ModifyLayer (

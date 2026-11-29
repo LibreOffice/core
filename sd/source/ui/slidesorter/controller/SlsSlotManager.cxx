@@ -1047,7 +1047,7 @@ void SlotManager::RenameSlide(const SfxRequest& rRequest)
     // Tell the slide sorter about the name change (necessary for
     // accessibility.)
     mrSlideSorter.GetController().PageNameHasChanged(
-            (pSelectedPage->GetPageNum()-1)/2, aPageName);
+            (pSelectedPage->GetPageNum()-1)/2, pSelectedPage->GetName());
 }
 
 IMPL_LINK(SlotManager, RenameSlideHdl, SvxNameDialog&, rDialog, bool)
@@ -1060,8 +1060,10 @@ IMPL_LINK(SlotManager, RenameSlideHdl, SvxNameDialog&, rDialog, bool)
     if (pDescriptor)
         pCurrentPage = pDescriptor->GetPage();
 
-    return (pCurrentPage!=nullptr && aNewName == pCurrentPage->GetName())
-        || (mrSlideSorter.GetViewShell().GetDocSh()->IsNewPageNameValid( aNewName ) );
+    return pCurrentPage
+           && (aNewName.isEmpty()
+               || aNewName == pCurrentPage->GetName()
+               || mrSlideSorter.GetViewShell().GetDocSh()->IsNewPageNameValid(aNewName));
 }
 
 IMPL_STATIC_LINK_NOARG(SlotManager, RenameSlideTooltipHdl, SvxNameDialog&, OUString)
@@ -1073,7 +1075,7 @@ bool SlotManager::RenameSlideFromDrawViewShell( sal_uInt16 nPageId, const OUStri
 {
     bool   bOutDummy;
     SdDrawDocument* pDocument = mrSlideSorter.GetModel().GetDocument();
-    if( pDocument->GetPageByName( rName, bOutDummy ) != SDRPAGE_NOTFOUND )
+    if ( !rName.isEmpty() && pDocument->GetPageByName( rName, bOutDummy ) != SDRPAGE_NOTFOUND )
         return false;
 
     SdPage* pPageToRename = nullptr;
@@ -1124,7 +1126,9 @@ bool SlotManager::RenameSlideFromDrawViewShell( sal_uInt16 nPageId, const OUStri
         }
     }
 
-    bool bSuccess = pPageToRename!=nullptr && ( rName == pPageToRename->GetName() );
+    bool bSuccess = pPageToRename != nullptr
+                    && (rName.isEmpty() ? pPageToRename->GetRealName().isEmpty()
+                                        : rName == pPageToRename->GetName());
 
     if( bSuccess )
     {
