@@ -5864,6 +5864,65 @@ AC_SUBST([HELP_OMINDEX_PAGE])
 AC_SUBST([HELP_ONLINE])
 # WITH_HELPPACKS is used only in configure
 
+dnl whether to find & fetch external tarballs?
+dnl ===================================================================
+if test -z "$TARFILE_LOCATION" -a -n "$LODE_HOME" ; then
+   if test "$GNUMAKE_WIN_NATIVE" = "TRUE" ; then
+       TARFILE_LOCATION="`cygpath -m $LODE_HOME/ext_tar`"
+   else
+       TARFILE_LOCATION="$LODE_HOME/ext_tar"
+   fi
+fi
+# In a linked git worktree with no explicit tarball location, reuse the main
+# worktree's tarball directory rather than downloading the large external
+# tarballs again for every worktree. The main worktree is the parent of the
+# shared git directory; the tarballs sit at the same subdirectory offset below
+# it that the source root sits below the git top level (the engine subtree in
+# the combined tree, or the top level itself in a standalone checkout).
+if test -z "$TARFILE_LOCATION" && git -C "$SRC_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    tarballs_gitdir=`git -C "$SRC_ROOT" rev-parse --absolute-git-dir 2>/dev/null`
+    tarballs_commondir=`git -C "$SRC_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null`
+    if test -n "$tarballs_commondir" -a "x$tarballs_gitdir" != "x$tarballs_commondir"; then
+        tarballs_main_root=`dirname "$tarballs_commondir"`
+        tarballs_toplevel=`git -C "$SRC_ROOT" rev-parse --show-toplevel 2>/dev/null`
+        tarballs_offset=${SRC_ROOT#"$tarballs_toplevel"}
+        if test -d "$tarballs_main_root$tarballs_offset/external/tarballs"; then
+            TARFILE_LOCATION="$tarballs_main_root$tarballs_offset/external/tarballs"
+            AC_MSG_NOTICE([reusing main git worktree tarballs at $TARFILE_LOCATION])
+        fi
+    fi
+fi
+if test -z "$TARFILE_LOCATION"; then
+    if test -d "$SRC_ROOT/src" ; then
+        mv "$SRC_ROOT/src" "$SRC_ROOT/external/tarballs"
+        ln -s "$SRC_ROOT/external/tarballs" "$SRC_ROOT/src"
+    fi
+    TARFILE_LOCATION="$SRC_ROOT/external/tarballs"
+else
+    AbsolutePath "$TARFILE_LOCATION"
+    PathFormat "${absolute_path}"
+    TARFILE_LOCATION="${formatted_path_unix}"
+    if test "$build_os" = "cygwin" -o "$build_os" = "wsl" -o -n "$UNIX_ONLY_AS_HELPER"; then
+        reject_awkward_characters "$TARFILE_LOCATION" "tarball"
+    fi
+fi
+AC_SUBST(TARFILE_LOCATION)
+
+AC_MSG_CHECKING([whether we want to fetch tarballs])
+if test "$enable_fetch_external" != "no"; then
+    if test "$with_all_tarballs" = "yes"; then
+        AC_MSG_RESULT([yes, all of them])
+        DO_FETCH_TARBALLS="ALL"
+    else
+        AC_MSG_RESULT([yes, if we use them])
+        DO_FETCH_TARBALLS="TRUE"
+    fi
+else
+    AC_MSG_RESULT([no])
+    DO_FETCH_TARBALLS=
+fi
+AC_SUBST(DO_FETCH_TARBALLS)
+
 dnl ===================================================================
 dnl Set up a different compiler to produce tools to run on the build
 dnl machine when doing cross-compilation
@@ -6320,65 +6379,6 @@ fi
 AC_SUBST(ENABLE_CUPS)
 
 libo_CHECK_SYSTEM_MODULE([fontconfig],[FONTCONFIG],[fontconfig >= 2.12.0],,system,TRUE)
-
-dnl whether to find & fetch external tarballs?
-dnl ===================================================================
-if test -z "$TARFILE_LOCATION" -a -n "$LODE_HOME" ; then
-   if test "$GNUMAKE_WIN_NATIVE" = "TRUE" ; then
-       TARFILE_LOCATION="`cygpath -m $LODE_HOME/ext_tar`"
-   else
-       TARFILE_LOCATION="$LODE_HOME/ext_tar"
-   fi
-fi
-# In a linked git worktree with no explicit tarball location, reuse the main
-# worktree's tarball directory rather than downloading the large external
-# tarballs again for every worktree. The main worktree is the parent of the
-# shared git directory; the tarballs sit at the same subdirectory offset below
-# it that the source root sits below the git top level (the engine subtree in
-# the combined tree, or the top level itself in a standalone checkout).
-if test -z "$TARFILE_LOCATION" && git -C "$SRC_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    tarballs_gitdir=`git -C "$SRC_ROOT" rev-parse --absolute-git-dir 2>/dev/null`
-    tarballs_commondir=`git -C "$SRC_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null`
-    if test -n "$tarballs_commondir" -a "x$tarballs_gitdir" != "x$tarballs_commondir"; then
-        tarballs_main_root=`dirname "$tarballs_commondir"`
-        tarballs_toplevel=`git -C "$SRC_ROOT" rev-parse --show-toplevel 2>/dev/null`
-        tarballs_offset=${SRC_ROOT#"$tarballs_toplevel"}
-        if test -d "$tarballs_main_root$tarballs_offset/external/tarballs"; then
-            TARFILE_LOCATION="$tarballs_main_root$tarballs_offset/external/tarballs"
-            AC_MSG_NOTICE([reusing main git worktree tarballs at $TARFILE_LOCATION])
-        fi
-    fi
-fi
-if test -z "$TARFILE_LOCATION"; then
-    if test -d "$SRC_ROOT/src" ; then
-        mv "$SRC_ROOT/src" "$SRC_ROOT/external/tarballs"
-        ln -s "$SRC_ROOT/external/tarballs" "$SRC_ROOT/src"
-    fi
-    TARFILE_LOCATION="$SRC_ROOT/external/tarballs"
-else
-    AbsolutePath "$TARFILE_LOCATION"
-    PathFormat "${absolute_path}"
-    TARFILE_LOCATION="${formatted_path_unix}"
-    if test "$build_os" = "cygwin" -o "$build_os" = "wsl" -o -n "$UNIX_ONLY_AS_HELPER"; then
-        reject_awkward_characters "$TARFILE_LOCATION" "tarball"
-    fi
-fi
-AC_SUBST(TARFILE_LOCATION)
-
-AC_MSG_CHECKING([whether we want to fetch tarballs])
-if test "$enable_fetch_external" != "no"; then
-    if test "$with_all_tarballs" = "yes"; then
-        AC_MSG_RESULT([yes, all of them])
-        DO_FETCH_TARBALLS="ALL"
-    else
-        AC_MSG_RESULT([yes, if we use them])
-        DO_FETCH_TARBALLS="TRUE"
-    fi
-else
-    AC_MSG_RESULT([no])
-    DO_FETCH_TARBALLS=
-fi
-AC_SUBST(DO_FETCH_TARBALLS)
 
 dnl Test whether to include MySpell dictionaries
 dnl ===================================================================
