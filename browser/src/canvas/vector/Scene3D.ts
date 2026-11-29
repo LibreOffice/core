@@ -95,7 +95,7 @@ namespace cool {
 		/// own and holds 3D objects of the kinds made here only.
 		static takes(data: VectorPrimitivesData, sceneId: number): boolean {
 			const scene = data.objects.get(sceneId);
-			if (scene?.objectKind !== Scene3D.sceneKind || !scene.scene3D)
+			if (!scene || scene.objectKind !== Scene3D.sceneKind || !scene.scene3D)
 				return false;
 
 			const members = Scene3D.membersOf(data, sceneId);

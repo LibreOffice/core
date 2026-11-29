@@ -3619,7 +3619,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 			(
 				!handle &&
 				this.isAddingAPathPoint() &&
-				pathGroup?.takesAPress(onCanvas[0], onCanvas[1])
+				pathGroup !== undefined &&
+				pathGroup.takesAPress(onCanvas[0], onCanvas[1])
 			) ?
 				pathGroup.addForADrag(at)
 			:	null;
