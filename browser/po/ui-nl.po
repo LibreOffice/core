@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-22 15:54+0000\n"
+"PO-Revision-Date: 2026-11-26 10:44+0000\n"
 "Last-Translator: Stephan Paternotte <stephan-"
 "p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
@@ -910,8 +910,8 @@ msgid ""
 "Upload reusable text snippets (.bau). To insert the text in your document, "
 "type the shortcut for an AutoText entry and press F3."
 msgstr ""
-"Upload herbruikbare tekstfragmenten (.bau). Om de tekst in je document in te "
-"voegen, typ je de sneltoets voor een AutoText-item en druk je op F3."
+"Herbruikbare tekstfragmenten (.bau) uploaden. Typ de sneltoets voor een "
+"AutoText-item en druk op F3 om de tekst in het document in te voegen."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1651
 msgid "Upload Autotext"
@@ -1310,7 +1310,7 @@ msgstr "Ophalen van modellen is mislukt"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4355
 msgid "Invalid provider configuration"
-msgstr "Ongeldige aanbiederconfiguratie"
+msgstr "Ongeldige configuratie van de aanbieder"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4492
 msgid "None (disable image generation)"
@@ -1519,7 +1519,7 @@ msgstr "Ingeschakeld op deze server, maar niet ingesteld."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5251
 msgid "Use the default settings"
-msgstr "Gebruik de standaardinstellingen"
+msgstr "Standaardinstellingen gebruiken"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5252
 msgid "Use the settings set on the server"
@@ -1688,8 +1688,7 @@ msgid ""
 "The system is currently adjusting resources. Please wait a moment while we "
 "retry your request..."
 msgstr ""
-"Het systeem past momenteel de middelen aan. Een ogenblik geld terwijl we het "
-"opnieuw proberen…"
+"Het systeem past momenteel de middelen aan. Even geduld, opnieuw proberen…"
 
 #: js/global.js:2325
 msgid "The document is being migrated to a new server. Retrying shortly..."
@@ -2049,7 +2048,7 @@ msgid ""
 "Another user has updated the comment. Would you like to overwrite those "
 "changes?"
 msgstr ""
-"Een andere gebruiker heeft de opmerking bijgewerkt. Wil je deze wijziging "
+"Een andere gebruiker heeft de opmerking bijgewerkt. Wilt u deze wijziging "
 "overschrijven?"
 
 #: src/canvas/sections/CommentListSection.ts:2316
@@ -2070,7 +2069,7 @@ msgstr "Opmerking bewerken"
 
 #: src/canvas/sections/CommentSection.ts:46
 msgid "Reply comment"
-msgstr "Reageer op opmerking"
+msgstr "Reageren op opmerking"
 
 #: src/canvas/sections/CommentSection.ts:47
 msgid "Open menu"
@@ -2557,7 +2556,7 @@ msgstr "Toon van de stem opnieuw instellen"
 
 #: src/control/Control.AIChatSidebar.ts:1237
 msgid "Your tones"
-msgstr "Je tonen"
+msgstr "Uw tonen"
 
 #: src/control/Control.AIChatSidebar.ts:1254
 #: src/control/Control.AIChatSidebar.ts:1255
@@ -2888,7 +2887,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2897
 msgid "Network error - please check your connection"
-msgstr "Netwerkfout – controleer je verbinding"
+msgstr "Netwerkfout – controleer de verbinding"
 
 #: src/control/Control.AIChatSidebar.ts:2899
 msgid "Could not connect to the AI provider"
@@ -4024,7 +4023,7 @@ msgstr "Blanco document"
 
 #: src/control/Control.BackstageView.ts:1555
 msgid "Untitled"
-msgstr "Zonder titel"
+msgstr "Geen titel"
 
 #: src/control/backstage/Common.tsx:48
 msgid "Loading templates…"

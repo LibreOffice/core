@@ -65,7 +65,7 @@
     <string name="sort_smallest">Kleinste eerst</string>
     <string name="sort">Sorteren op</string>
     <string name="filter">Filteren op</string>
-    <string name="default_document_name">naamloos</string>
+    <string name="default_document_name">geen titel</string>
     <string name="new_spreadsheet">Nieuw werkblad</string>
     <string name="new_presentation">Nieuwe presentatie</string>
     <string name="new_textdocument">Nieuw tekstdocument</string>

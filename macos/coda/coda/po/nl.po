@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 09:42+0100\n"
-"PO-Revision-Date: 2026-11-12 07:46+0000\n"
-"Last-Translator: Sebastiaan Veld <notify@virtfields.nl>\n"
+"PO-Revision-Date: 2026-11-26 10:44+0000\n"
+"Last-Translator: Stephan Paternotte <stephan-"
+"p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
 "desktop-apps/collabora-office-macos-app/nl/>\n"
 "Language: nl\n"
@@ -12,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.2.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -206,7 +207,7 @@ msgstr "Kopiëren"
 #. Window title of a further view of an open document; %1$@ is the document's name, %2$d the number of the view
 #, objc-format
 msgid "%1$@ (view %2$d)"
-msgstr ""
+msgstr "%1$@ (weergave %2$d)"
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -215,6 +216,10 @@ msgid ""
 "own editor. To edit documents from %1$@ in %2$@, ask the server's "
 "administrator to allow that (client_document_loading.enable in coolwsd.xml)."
 msgstr ""
+"%1$@ staat geen bewerkingen toe in %2$@ en daarom is het document geopend in "
+"de eigen editor van de server. Vraag de serverbeheerder toestemming om "
+"documenten van %1$@ in %2$@ te bewerken (client_document_loading.enable in "
+"coolwsd.xml)."
 
 #. Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to
 #, objc-format
@@ -222,6 +227,8 @@ msgid ""
 "%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
 "within the same site is followed."
 msgstr ""
+"%1$@ is doorgestuurd naar %2$@ en daarom is het account niet geopend. Alleen "
+"een doorgestuurde link binnen dezelfde site wordt gevolgd."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -229,62 +236,59 @@ msgid ""
 "%1$@ runs a version of Collabora Online that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
+"%1$@ draait een versie van Collabora Online die geen bewerking in %2$@ "
+"ondersteunt en daarom is het document geopend in de eigen editor van de "
+"server."
 
 #. Title of the alert when a cloud account's address redirects elsewhere
 msgid "Account not opened"
-msgstr ""
+msgstr "Account niet geopend"
 
 #. Folder access panel button
 msgid "Allow Access"
-msgstr ""
+msgstr "Toegang verlenen"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
-msgstr ""
+msgstr "Kan extern document niet openen"
 
 #. The button that hides the notice that says why the server's own editor is shown
-#, fuzzy
-#| msgctxt "DVo-aG-piG.title"
-#| msgid "Close"
 msgid "Close"
 msgstr "Sluiten"
 
 #. %@ is the server's address
 #, objc-format
 msgid "Could not open the document from %@."
-msgstr ""
+msgstr "Kan het document niet openen van %@."
 
 #. %@ is an error message
 #, objc-format
 msgid "Details: %@"
-msgstr ""
+msgstr "Details: %@"
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
-msgstr ""
+msgstr "Niet meer tonen"
 
 #. About panel
 msgid "License Information"
-msgstr ""
+msgstr "Licentie-informatie"
 
 #. Toolbar button that opens a new document
-#, fuzzy
-#| msgctxt "Was-JA-tGl.title"
-#| msgid "New"
 msgid "New"
 msgstr "Nieuw"
 
 #. Error when the template of a new document is missing from the app
 msgid "Template not found."
-msgstr ""
+msgstr "Sjabloon niet aangetroffen."
 
 #. Stands in for the address of a cloud account that has none, in the alert that the account was not opened
 msgid "The account address"
-msgstr ""
+msgstr "Het account-adres"
 
 #. Stands in for the name of a server that has no host name, in the notices that say why the server's own editor is shown
 msgid "The server"
-msgstr ""
+msgstr "De server"
 
 #. Folder access panel for the files a document links to
 #, objc-format
@@ -292,6 +296,8 @@ msgid ""
 "This document links to files the app may not read yet: %@. Choose the folder "
 "that holds them."
 msgstr ""
+"Dit document verwijst naar bestanden die de app misschien nog niet kan "
+"lezen: %@. Kies de map waarin ze staan."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -300,23 +306,26 @@ msgid ""
 "is open in the server's own editor. To edit documents from %1$@ in %2$@, "
 "update your copy of %2$@."
 msgstr ""
+"Deze versie van %2$@ is te oud om documenten van %1$@ te bewerken en daarom "
+"is het document geopend in de eigen editor van de server. Om documenten van "
+"%1$@ te kunnen bewerken in %2$@, moet de kopie van %2$@ worden bijgewerkt."
 
 #. Internal error when a document is not of the app's own kind
 msgid "Unexpected document class"
-msgstr ""
+msgstr "Onverwachte documentklasse"
 
 #. File name of a document that has not been saved yet; it has to be valid as a file name
 msgid "Untitled"
-msgstr ""
+msgstr "Geen titel"
 
 #. About panel
 msgid "View source revision"
-msgstr ""
+msgstr "Bronrevisie weergeven"
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"
-msgstr ""
+msgstr "bestand"
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
 msgid "the Collabora Online server"
-msgstr ""
+msgstr "de Collabora Online-server"
