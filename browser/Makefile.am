@@ -42,6 +42,18 @@ export NODE_PATH=$(call node_module_dir,$(abs_builddir)/node_modules)
 # caniuse-lite data does not change the output. browserslist stays quiet about that age.
 export BROWSERSLIST_IGNORE_OLD_DATA=1
 
+if ENABLE_ANDROIDAPP
+# The Android app runs in the system WebView, which devices without Google services never
+# update. The page must work down to the Chromium of the "android-app" browserslist environment.
+ANDROID_WEBVIEW_FLOOR := $(shell $(NODE) -p "((require('$(abs_srcdir)/package.json').browserslist['android-app'] || []).join(' ').match(/ChromeAndroid >= (\d+)/) || [])[1] || ''")
+$(if $(ANDROID_WEBVIEW_FLOOR),,$(error No "ChromeAndroid >= N" in the "android-app" browserslist of package.json))
+# From ES2022 on, TypeScript emits each static property as a class static block (Chromium 94).
+TSC_TARGET = --target es2021
+# esbuild wrongly lists class static blocks as supported from Chromium 92.
+ESBUILD_TARGET = --target=chrome$(ANDROID_WEBVIEW_FLOOR) --supported:class-static-blocks=false
+SYNTAX_CHECK_FLAGS = --chromium=$(ANDROID_WEBVIEW_FLOOR)
+endif
+
 L10N_JSON =
 
 if ENABLE_SERVER
@@ -1150,6 +1162,16 @@ SPACE := $(EMPTY) $(EMPTY)
 COOL_VERSION = $(shell cd $(srcdir) && git log -1 --format=%h --abbrev=10)
 INTERMEDIATE_DIR ?= $(if $(IS_SEPARATE),$(abs_builddir)/debug,$(abs_builddir)/release)
 
+if ENABLE_ANDROIDAPP
+# Check the syntax of each file against the WebView floor, so that the separate files of a
+# debug build are covered too, not only the bundle.
+WEBVIEW_SYNTAX_STAMP = $(INTERMEDIATE_DIR)/webview-syntax.done
+$(WEBVIEW_SYNTAX_STAMP): $(COOL_JS_DST)
+	@mkdir -p $(dir $@)
+	@$(NODE) $(srcdir)/scripts/check-bundle-syntax.js $(SYNTAX_CHECK_FLAGS) $?
+	@touch $@
+endif
+
 # Don't use EXTRA_DIST with $(shell find) as it causes "Argument list too long" errors
 # Instead, use dist-hook to copy files
 EXTRA_DIST =
@@ -1210,10 +1232,10 @@ define bundle_all
 			-DCOOL_JS=$(INTERMEDIATE_DIR)/cool-src.js \
 			$(srcdir)/bundle.js.m4 > $(INTERMEDIATE_DIR)/bundle.js
 		@echo "Sanity-check: parsing bundle at ES2022..."
-		@$(NODE) $(srcdir)/scripts/check-bundle-syntax.js $(INTERMEDIATE_DIR)/bundle.js
+		@$(NODE) $(srcdir)/scripts/check-bundle-syntax.js $(SYNTAX_CHECK_FLAGS) $(INTERMEDIATE_DIR)/bundle.js
 		@echo "Minify cool js files..."
 		@$(NODE) node_modules/esbuild-wasm/bin/esbuild \
-			--minify --charset=utf8 \
+			--minify --charset=utf8 $(ESBUILD_TARGET) \
 			--line-limit=100 \
 			--outfile=$@ \
 			$(INTERMEDIATE_DIR)/bundle.js)
@@ -1228,7 +1250,7 @@ define global_file
 	$(if $(IS_SEPARATE),
 		@cp $< $@,
 		@echo "Minify global.js file..."
-		@$(NODE) node_modules/esbuild-wasm/bin/esbuild --minify --charset=utf8 --outfile=$@ $<)
+		@$(NODE) node_modules/esbuild-wasm/bin/esbuild --minify --charset=utf8 $(ESBUILD_TARGET) --outfile=$@ $<)
 endef
 
 define run_eslint_check
@@ -1325,6 +1347,7 @@ $(COOL_ADMIN_TS_JS): admin-tsc.done
 build-cool: \
 	eslint.done \
 	prettier.done \
+	$(WEBVIEW_SYNTAX_STAMP) \
 	$(L10N_MAPS_STAMP) \
 	$(UNO_L10N_STAMP) \
 	$(L10N_JSON) \
@@ -1708,7 +1731,7 @@ SourceMap=--sourceMap true --inlineSources true
 endif
 
 tsc-emit.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC)
-	$(QUIET_TSC) $(NODE) $(builddir)/node_modules/typescript/bin/tsc --typeRoots $(builddir)/node_modules/@types --outDir $(DIST_FOLDER)/src --rootDir $(srcdir)/src --checkJs false --project $(srcdir)/tsconfig.json $(AllowJs) $(SourceMap)
+	$(QUIET_TSC) $(NODE) $(builddir)/node_modules/typescript/bin/tsc --typeRoots $(builddir)/node_modules/@types --outDir $(DIST_FOLDER)/src --rootDir $(srcdir)/src --checkJs false --project $(srcdir)/tsconfig.json $(AllowJs) $(SourceMap) $(TSC_TARGET)
 	@touch $@
 
 # tsc-strict spawns a bare "tsc"; keep the local one first
