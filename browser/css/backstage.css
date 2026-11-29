@@ -587,6 +587,12 @@ body:not([data-doctype]) .backstage-view {
 	object-position: right top;
 }
 
+/* In the dark theme a template preview is dimmed, so its white page is less bright next to the
+   dark background. */
+[data-theme='dark'] .template-thumbnail img:not(.is-type-icon) {
+	filter: brightness(0.8);
+}
+
 /* The icon of the document type stands in for a missing preview, on a box of page size. */
 .template-thumbnail img.is-type-icon {
 	width: var(--template-page-preview-width);
