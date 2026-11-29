@@ -20,6 +20,7 @@
 #include <com/sun/star/awt/Size.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XNamed.hpp>
+#include <com/sun/star/drawing/XDrawPageDuplicator.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/drawing/XMasterPageTarget.hpp>
@@ -358,6 +359,67 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshKeepsPresentation)
                                            u"Source.odp"_ustr, aChangedUrl,
                                            u"2026-11-03T09:00:00Z"_ustr, nullptr,
                                            /*bKeepUnits=*/true));
+    CPPUNIT_ASSERT(std::ranges::equal(aRefreshedIds, getSlideIds()));
+}
+
+// A linked presentation whose source gained a slide, lost one and had one changed keeps every
+// slide that did not change, in the order the source has them now
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshPresentationKeepsUnchangedSlides)
+{
+    // The source writes its four slides out. Then its second slide goes, its third one gets a
+    // new text and a copy of itself after it, and the source writes every slide out again.
+    createDeck();
+    const OUString aFirstUrl = exportSlides();
+    uno::Reference<drawing::XDrawPages> xSlides = getSlides();
+    xSlides->remove(getPage(xSlides, 1));
+    setBoxText(getPage(xSlides, 1), u"Slide 3, revised"_ustr);
+    uno::Reference<drawing::XDrawPageDuplicator>(mxComponent, uno::UNO_QUERY_THROW)
+        ->duplicate(getPage(xSlides, 1));
+    const OUString aChangedUrl = exportSlides();
+
+    newPresentation();
+    CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
+        aFirstUrl, "{\"link\":true,\"as\":\"presentation\",\"source\":\"Source.odp\","
+                   "\"sourceName\":\"Source.odp\","
+                   "\"lastModifiedTime\":\"2026-11-01T09:00:00Z\"}"_ostr));
+    const std::vector<OUString> aIds = getSlideIds();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(5), aIds.size());
+    sd::SlideLinkManager& rLinks = getDocument().GetDoc()->GetSlideLinkManager();
+    OUString aPresentationId;
+    for (const sd::SlideLinkRecord& rLink : rLinks.GetLinks())
+    {
+        if (rLink.meKind == sd::SlideLinkKind::Presentation)
+            aPresentationId = rLink.maId;
+    }
+
+    // The changed slide and the new one are read. The first and the last slide of the source
+    // did not change, so they stay the pages they are, around the two that were read.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), getDocument().refreshSlideLink(
+                                           u"presentation"_ustr, aPresentationId,
+                                           u"Source.odp"_ustr, aChangedUrl,
+                                           u"2026-11-02T09:00:00Z"_ustr, OUString()));
+    const std::vector<OUString> aRefreshedIds = getSlideIds();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(5), aRefreshedIds.size());
+    CPPUNIT_ASSERT_EQUAL(aIds[0], aRefreshedIds[0]);
+    CPPUNIT_ASSERT_EQUAL(aIds[1], aRefreshedIds[1]);
+    CPPUNIT_ASSERT_EQUAL(aIds[4], aRefreshedIds[4]);
+    for (size_t nSlide = 2; nSlide < 4; ++nSlide)
+        CPPUNIT_ASSERT_EQUAL(std::ptrdiff_t(0), std::ranges::count(aIds, aRefreshedIds[nSlide]));
+
+    // The presentation is still linked, over the slides it holds now, each linked on its own.
+    const sd::SlideLinkRecord* pPresentation
+        = rLinks.Find(sd::SlideLinkKind::Presentation, aPresentationId);
+    CPPUNIT_ASSERT(pPresentation);
+    CPPUNIT_ASSERT(std::equal(aRefreshedIds.begin() + 1, aRefreshedIds.end(),
+                              pPresentation->maSlides.begin(), pPresentation->maSlides.end()));
+    for (size_t nSlide = 1; nSlide < aRefreshedIds.size(); ++nSlide)
+        CPPUNIT_ASSERT(rLinks.Find(sd::SlideLinkKind::Slide, aRefreshedIds[nSlide]));
+
+    // The same file read again finds nothing to read.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), getDocument().refreshSlideLink(
+                                           u"presentation"_ustr, aPresentationId,
+                                           u"Source.odp"_ustr, aChangedUrl,
+                                           u"2026-11-03T09:00:00Z"_ustr, OUString()));
     CPPUNIT_ASSERT(std::ranges::equal(aRefreshedIds, getSlideIds()));
 }
 
