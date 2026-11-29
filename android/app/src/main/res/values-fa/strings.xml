@@ -74,4 +74,14 @@
     <string name="local_documents">شاخه اسناد</string>
     <string name="loading">بار کردن…</string>
     <string name="share_document">همرسانی سند</string>
+    <string name="app_version_and_hash">نگارش: %1$s\ngit-hash: %2$s</string>
+    <string name="pref_enable_chrome_debugger_info">به‌کار انداختن استفاده از ابزار اشکال‌زدایی کروم در سند</string>
+    <string name="otg_file_system">دستگاه OTG (آزمایشی)</string>
+    <string name="usb_connected_configure">USB متصل است، دستگاه خود را پیکربندی کنید.</string>
+    <string name="owncloud_wrong_connection">نمی‌توان به کارساز ابری متصل شد. پیکربندی خود را بررسی کنید.</string>
+    <string name="owncloud_unauthorized">نمی‌توان به کارساز ابری وارد شد. پیکربندی خود را بررسی کنید.</string>
+    <string name="owncloud_unspecified_error">خطای نامشخص در اتصال به کارساز ابری. پیکربندی خود را بررسی کنید و/یا بعداً امتحان کنید.</string>
+    <string name="ext_document_provider_error">پرونده ریشه نامعتبر است. پیکربندی کارت SD خود را بررسی کنید.</string>
+    <string name="user_name">نام کاربری</string>
+    <string name="password">گذرواژه</string>
 </resources>
