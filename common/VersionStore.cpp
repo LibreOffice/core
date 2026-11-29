@@ -572,7 +572,7 @@ SnapshotResult snapshotSync(const std::string& docPath, bool bypassMergeWindow)
     const std::string displayName = fileNameOf(docKey);
     const auto now = std::chrono::system_clock::now();
 
-    const auto newestName = [&dirName]()
+    const auto newestName = [&dirName]() -> std::string
     {
         const auto it = Index.find(dirName);
         return it == Index.end() || it->second.versions.empty()

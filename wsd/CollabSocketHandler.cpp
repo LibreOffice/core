@@ -747,7 +747,9 @@ std::string settingsFileName(const std::string& uri)
         return std::string();
     }
 
-    return FileUtil::isPlainFileName(name) ? name : std::string();
+    if (!FileUtil::isPlainFileName(name))
+        return std::string();
+    return name;
 }
 } // namespace
 

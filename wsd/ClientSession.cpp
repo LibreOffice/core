@@ -3716,7 +3716,7 @@ bool ClientSession::loadDocument(const char* /*buffer*/, int /*length*/,
 
         if (!loadPart.empty())
         {
-            command.set(LoadOption::Part, loadPart);
+            command.set(LoadOption::Part, std::move(loadPart));
         }
 
         if (getHaveDocPassword())
@@ -3819,7 +3819,7 @@ bool ClientSession::loadDocument(const char* /*buffer*/, int /*length*/,
                 sizes += size;
                 separator = ",";
             }
-            command.set(LoadOption::ThumbnailSizes, sizes);
+            command.set(LoadOption::ThumbnailSizes, std::move(sizes));
         }
 
         if (!getBatchMode().empty())

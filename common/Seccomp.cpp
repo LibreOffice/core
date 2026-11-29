@@ -288,7 +288,7 @@ static void setRLimit(rlim_t confLim, int resource, const std::string& resourceT
     rlim_t lim = confLim;
     if (lim <= 0)
         lim = RLIM_INFINITY;
-    const auto toText = [&unitText](rlim_t value)
+    const auto toText = [&unitText](rlim_t value) -> std::string
     {
         return value == RLIM_INFINITY ? std::string("unlimited")
                                       : std::to_string(value) + ' ' + unitText;

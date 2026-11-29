@@ -117,7 +117,7 @@ McpTools::ResolvedInput resolveFromFileId(const std::string& fileId, const std::
     const std::string copyPath = McpTools::linkIncomingDocument(filename, uploadedPath);
     if (copyPath.empty())
         return failure("The server could not store the document.");
-    return success(copyPath, filename);
+    return success(copyPath, std::move(filename));
 }
 }
 

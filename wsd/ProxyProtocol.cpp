@@ -84,7 +84,7 @@ void DocumentBroker::handleProxyRequest(
         return;
     }
 
-    socket->setHandler(protocol);
+    socket->setHandler(std::move(protocol));
 
     // this DocumentBroker's poll handles reading & writing
     addSocketToPoll(socket);

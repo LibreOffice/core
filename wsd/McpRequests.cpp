@@ -288,7 +288,7 @@ McpServer::McpToolResult makeProducedDocumentResult(const std::string& downloadB
         result = makeInlineDocumentResult(std::move(bytes), filename);
     }
     if (!result.isError)
-        result.note = resultNote;
+        result.note = std::move(resultNote);
     return result;
 }
 
@@ -444,7 +444,7 @@ bool startMcpPresentation(const Poco::JSON::Object::Ptr& arguments,
     brokerRequest.format = arguments->optValue<std::string>("format", std::string());
     if (brokerRequest.format.empty())
         brokerRequest.format = "odp";
-    brokerRequest.transformJSON = encodedTransform;
+    brokerRequest.transformJSON = std::move(encodedTransform);
 
     const McpResponderInstaller installResponder =
         makeProducedDocumentResponders(complete, downloadBase, asLink, /*withSlideSheet=*/true,
@@ -949,7 +949,7 @@ bool McpRequests::handleMcpRequest(const Poco::Net::HTTPRequest& request,
                     filter += ",target:" + Uri::encode(target, "%|,/?:@&=+$#");
 
                 return runWithDocument(arguments, complete,
-                                       [&disposition, sessionId, filter,
+                                       [&disposition, sessionId, filter = std::move(filter),
                                         complete](const McpTools::ResolvedInput& input)
                                        {
                                            return startMcpExtraction("extract-document-structure",
@@ -1034,7 +1034,8 @@ bool McpRequests::handleMcpRequest(const Poco::Net::HTTPRequest& request,
 
                 return runWithDocument(
                     arguments, complete,
-                    [&disposition, sessionId, format, encodedTransform, downloadBase, asLink,
+                    [&disposition, sessionId, format,
+                     encodedTransform = std::move(encodedTransform), downloadBase, asLink,
                      complete](const McpTools::ResolvedInput& input)
                     {
                         return startMcpConversion("transform-document-structure", format,

@@ -53,7 +53,9 @@ std::string fileStemForName(const std::string& name)
 std::string lowerCaseExtension(const std::string& fileName)
 {
     std::string extension = filesystem::path(fileName).extension().string<char>();
-    return extension.empty() ? extension : Util::toLower(extension.substr(1));
+    if (extension.empty())
+        return extension;
+    return Util::toLower(extension.substr(1));
 }
 
 std::string typeOfExtension(const std::map<std::string, std::string>& types,
