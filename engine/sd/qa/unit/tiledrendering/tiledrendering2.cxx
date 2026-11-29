@@ -2631,13 +2631,16 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkRefreshSource)
     SfxUndoManager* pUndoManager = pDoc->GetDocSh()->GetUndoManager();
     const size_t nUndoActions = pUndoManager->GetUndoActionCount();
 
-    // The slide reads the slide it follows, and the section the three slides the file lists under
-    // its source section, which count once.
-    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(4),
+    // The slide it follows holds in the file what it held before, so the slide is left as it is.
+    // The section reads the three slides the file lists under its source section, which count
+    // once.
+    const OUString aSlideId = getSlideId(*pDoc, 0);
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(3),
                          pXImpressDocument->refreshSlideLinks(u"Q3 deck.odp"_ustr,
                                                               aUpdatedDeck.GetURL(),
                                                               u"2026-10-22T10:00:00Z"_ustr));
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(6), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(aSlideId, getSlideId(*pDoc, 0));
     CPPUNIT_ASSERT_EQUAL(u"Source one"_ustr, getSlideText(*pDoc, 0));
     CPPUNIT_ASSERT_EQUAL(u"Source two, revised"_ustr, getSlideText(*pDoc, 3));
     CPPUNIT_ASSERT_EQUAL(u"Source four"_ustr, getSlideText(*pDoc, 4));

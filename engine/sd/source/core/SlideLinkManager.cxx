@@ -1173,8 +1173,11 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
         OUString maId;
         OUString maSourcePage;
         OUString maRecordedName;
+        OUString maSourceHash;
     };
     std::vector<Target> aTargets;
+    // The slides whose source slide holds what it held when they were last read.
+    std::vector<OUString> aUnchanged;
     for (const SlideLinkRecord& rRecord : rRecords)
     {
         const sal_Int32 nIndex = SlideLink::GetPageIndex(mrDoc, rRecord.maId);
@@ -1190,14 +1193,36 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
             continue;
         }
 
+        // A slide whose source slide still has the content hash the link recorded holds that
+        // content already. It stays the page it is, with the identifier it has, and the link
+        // records that the source was read.
+        const OUString aSourceHash
+            = rSource.GetSlideLinkManager().GetOriginHash(pSourcePage->GetGuid().getOUString());
+        if (!aSourceHash.isEmpty() && aSourceHash == rRecord.maSourceHash)
+        {
+            aUnchanged.push_back(rRecord.maId);
+            continue;
+        }
+
         aTargets.push_back({ static_cast<sal_uInt16>(nIndex), rRecord.maId, pSourcePage->GetName(),
-                             getRefreshedName(rRecord, pSourcePage->GetName()) });
+                             getRefreshedName(rRecord, pSourcePage->GetName()), aSourceHash });
     }
     std::sort(aTargets.begin(), aTargets.end(), [](const Target& rOne, const Target& rOther)
               { return rOne.mnIndex < rOther.mnIndex; });
 
     std::vector<SlideLinkRecord> aOldLinks = maLinks;
     sal_Int32 nRefreshed = 0;
+
+    bool bTimeRecorded = false;
+    for (SlideLinkRecord& rLink : maLinks)
+    {
+        if (rLink.meKind == SlideLinkKind::Slide && contains(aUnchanged, rLink.maId)
+            && rLink.maLastModifiedTime != rLastModifiedTime)
+        {
+            rLink.maLastModifiedTime = rLastModifiedTime;
+            bTimeRecorded = true;
+        }
+    }
 
     // One resolution reads a run of slides into the pages from the position of its first one, so
     // the pages that sit next to each other are resolved together. Every resolution of its own
@@ -1245,6 +1270,7 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
                     rLink.maSlides = { aNewId };
                     rLink.maName = rTarget.maRecordedName;
                     rLink.maLastModifiedTime = rLastModifiedTime;
+                    rLink.maSourceHash = rTarget.maSourceHash;
                 }
                 else if (rLink.meKind != SlideLinkKind::Slide)
                     std::replace(rLink.maSlides.begin(), rLink.maSlides.end(), rTarget.maId,
@@ -1259,6 +1285,12 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
     if (nRefreshed > 0)
     {
         AddUndo(std::move(aOldLinks), SdResId(STR_UNDO_UPDATE_LINKED_SLIDES));
+        mrDoc.SetChanged();
+    }
+    else if (bTimeRecorded)
+    {
+        // The time of a read that changed no slide is kept with the document, and is no step to
+        // undo.
         mrDoc.SetChanged();
     }
     NotifyLinksIfChanged();

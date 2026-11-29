@@ -584,7 +584,9 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     whole refresh is one undo step.
 
     A slide is read from the file by the identifier of its source slide, or by
-    its position when the link follows one. A section is read by the identifier
+    its position when the link follows one. A slide whose source slide has in
+    the file the content hash the link recorded is left as it is, with the
+    part it holds, and records the time. A section is read by the identifier
     of its source section, which the file lists among the sections of its
     pages, and holds a fresh copy of each slide of that section and no other
     slide, in that order, so slides added to the source section come in, slides
@@ -610,8 +612,8 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
                     "unit":"<slide|section|presentation>","id":"<id>",
                     "count":<K>,"notUpdated":["<part>",...]}
     where unit and id are those of the command and are left out when it named
-    none, <K> counts the slides refreshed, and notUpdated lists the parts of
-    the slides the file held nothing for.
+    none, <K> counts the slides that were replaced, and notUpdated lists the
+    parts of the slides the file held nothing for.
 
     Errors are reported as
         error: cmd=slidelink kind=<syntax|notlinked|failed>
