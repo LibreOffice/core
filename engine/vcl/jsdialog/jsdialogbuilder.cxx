@@ -1454,6 +1454,14 @@ void JSComboBox::notifyChangedByDirectPick()
 
 void JSComboBox::render_entry(int pos, int dpiscale, int /*maxwidth*/)
 {
+    if (pos < 0 || pos >= get_count())
+    {
+        // The entries can change while a render request is in flight, for example when the
+        // widget is built again and is not filled yet. Send the current state of the widget.
+        sendUpdate(true);
+        return;
+    }
+
     ScopedVclPtrInstance<VirtualDevice> pDevice(DeviceFormat::WITH_ALPHA);
     pDevice->SetDPIX(96.0 * dpiscale / 100);
     pDevice->SetDPIY(96.0 * dpiscale / 100);

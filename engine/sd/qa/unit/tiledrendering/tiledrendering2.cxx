@@ -4660,6 +4660,65 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkKeptSourceUndoLeavesOthe
     CPPUNIT_ASSERT_EQUAL(u"library/icons"_ustr, rLinks.GetSources()[0].maSource);
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarComboBoxRenderEntryPastEnd)
+{
+    // Given a selected shape, so that the sidebar has the line panel with its arrow style list,
+    // whose entries the client asks for as images. The sidebar has the line panel on a phone, and
+    // a view takes its form factor when it is created.
+    KitHelper::setDeviceFormFactor(u"mobile");
+    comphelper::ScopeGuard aFormFactorGuard([] { KitHelper::setDeviceFormFactor(u""); });
+    createDoc("dummy.odp");
+    SdTestViewCallback aView;
+    sfx2::sidebar::Sidebar::Setup(u"");
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:BasicShapes.quadrat"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    // The bindings send the state of the shape to the sidebar on a timer, and the arrow style
+    // list is filled from that state. Update the bindings now, so that the list has its entries.
+    SfxViewShell::Current()->GetViewFrame().GetBindings().Update();
+    Scheduler::ProcessEventsToIdle();
+    const OUString sSidebarId
+        = OUString::number(reinterpret_cast<sal_uInt64>(SfxViewShell::Current())) + "sidebar";
+    const std::string aControlId("startarrowstyle");
+
+    auto aRenderEntry = [&](const OUString& rPos) {
+        aView.m_aJSDialogMessages.clear();
+        StringMap aRender{ { u"type"_ustr, u"combobox"_ustr },
+                           { u"cmd"_ustr, u"render_entry"_ustr },
+                           { u"data"_ustr, OUString(rPos + ";100;100") } };
+        CPPUNIT_ASSERT(
+            jsdialog::ExecuteAction(sSidebarId, OUString::fromUtf8(aControlId), aRender));
+        Scheduler::ProcessEventsToIdle();
+    };
+    auto aHasImage = [&](const std::string& rPos) {
+        return std::any_of(aView.m_aJSDialogMessages.begin(), aView.m_aJSDialogMessages.end(),
+                           [&](const boost::property_tree::ptree& rMessage) {
+                               return rMessage.get("data.control_id", "") == aControlId
+                                      && rMessage.get("data.action_type", "") == "rendered_entry"
+                                      && rMessage.get("data.pos", "") == rPos;
+                           });
+    };
+    auto aHasUpdate = [&]() {
+        return std::any_of(aView.m_aJSDialogMessages.begin(), aView.m_aJSDialogMessages.end(),
+                           [&](const boost::property_tree::ptree& rMessage) {
+                               return rMessage.get("action", "") == "update"
+                                      && rMessage.get("control.id", "") == aControlId;
+                           });
+    };
+
+    // When the client asks for the first entry, it gets its image:
+    aRenderEntry(u"0"_ustr);
+    CPPUNIT_ASSERT(aHasImage("0"));
+
+    // When the client asks for an entry past the end of the list, as it does when the list
+    // changed while the request was on its way:
+    aRenderEntry(u"1000"_ustr);
+
+    // Then it gets the current state of the list, to ask again from, and no image.
+    CPPUNIT_ASSERT(!aHasImage("1000"));
+    CPPUNIT_ASSERT(aHasUpdate());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -410,6 +410,7 @@ void SdTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             std::stringstream aStream(pPayload);
             boost::property_tree::ptree aTree;
             boost::property_tree::read_json(aStream, aTree);
+            m_aJSDialogMessages.push_back(aTree);
             auto itKitWindowId = aTree.find("kitWindowId");
             auto itDialogId = aTree.find("id");
             if (itKitWindowId != aTree.not_found() && itDialogId != aTree.not_found())
