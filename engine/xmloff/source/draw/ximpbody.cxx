@@ -424,6 +424,7 @@ class SdXMLSlideLinkContext : public SvXMLImportContext
     OUString maSourceId;
     OUString maName;
     OUString maLastModifiedTime;
+    OUString maSourceHash;
     std::vector<OUString> maSlides;
 
 public:
@@ -453,6 +454,9 @@ public:
                 case XML_ELEMENT(CO_EXT, XML_SOURCE_MODIFIED_TIME):
                     maLastModifiedTime = aIter.toString();
                     break;
+                case XML_ELEMENT(CO_EXT, XML_SOURCE_CONTENT_HASH):
+                    maSourceHash = aIter.toString();
+                    break;
             }
         }
     }
@@ -481,6 +485,7 @@ public:
                  comphelper::makePropertyValue(u"SourceId"_ustr, maSourceId),
                  comphelper::makePropertyValue(u"Name"_ustr, maName),
                  comphelper::makePropertyValue(u"LastModifiedTime"_ustr, maLastModifiedTime),
+                 comphelper::makePropertyValue(u"SourceHash"_ustr, maSourceHash),
                  comphelper::makePropertyValue(u"Slides"_ustr,
                                                comphelper::containerToSequence(maSlides)) };
     }

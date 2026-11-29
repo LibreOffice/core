@@ -73,6 +73,10 @@ struct SlideLinkRecord
     /// The time the source document was last modified when the unit was last read, as the
     /// integrator reported it. Empty when no time was reported.
     OUString maLastModifiedTime;
+    /// The content hash the source slide had when it was last read, as ComputeSlideContentHashes
+    /// makes it: 32 hexadecimal digits. Empty when the source reported none, and for a section
+    /// and a presentation.
+    OUString maSourceHash;
     /// The identifiers of the slides of this document the link spans, in slide order: the one page
     /// of a slide, the pages of the section, the pages of every section of the presentation.
     std::vector<OUString> maSlides;
@@ -119,7 +123,7 @@ struct SlideLinkSource
 
     The links are saved with the document as the SlideLinks property of the model, a sequence of
     one property value sequence per link that holds, with the fields of SlideLinkRecord under
-    the names Unit, Id, Source, SourceId, Name, LastModifiedTime and Slides.
+    the names Unit, Id, Source, SourceId, Name, LastModifiedTime, SourceHash and Slides.
 
     The manager also keeps a list of source documents, each recorded once by its persistent
     link with the name it had then. A kept source stands on its own: it needs no link that
@@ -169,7 +173,8 @@ public:
 
         {"links":[{"unit":"<slide|section|presentation>","id":"<id>","parent":"<id>",
                    "source":"<source>","sourceId":"<id>","name":"<name>",
-                   "lastModifiedTime":"<time>","slides":["<part>",...]},...],
+                   "lastModifiedTime":"<time>","sourceHash":"<hash>",
+                   "slides":["<part>",...]},...],
          "sources":[{"source":"<source>","name":"<name>"},...]}
 
         The links are one flat array in document order, a presentation before its sections and

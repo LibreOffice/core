@@ -497,7 +497,7 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
         slidelinks: {"links":[{"unit":"<slide|section|presentation>","id":"<id>",
                                "parent":"<id>","source":"<source document>",
                                "sourceId":"<id>","name":"<name>",
-                               "lastModifiedTime":"<time>",
+                               "lastModifiedTime":"<time>","sourceHash":"<hash>",
                                "slides":["<part>",...]},...],
                      "sources":[{"source":"<source document>","name":"<name>"},...]}
     The links are one flat array in document order: a presentation, then the
@@ -519,7 +519,11 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     the source document for a presentation and for that section.
     lastModifiedTime is the time the source was last modified when the unit
     was last read, empty when none was recorded; comparing it with the
-    source's current time tells whether the link is out of date. slides lists
+    source's current time tells whether the link is out of date. sourceHash
+    is the content hash the source slide had when a slide link was last read,
+    as slidecontenthashes: reports it, empty when none was recorded and for a
+    section and a presentation; a slide link is out of date when its source
+    slide reports another hash. slides lists
     the parts the link spans, in slide order. A page linked to a file by its
     path is no link of this list, since a refresh has no way to reach it. A
     document that links to nothing reports an empty array.

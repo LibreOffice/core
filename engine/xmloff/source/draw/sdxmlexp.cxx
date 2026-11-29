@@ -1910,6 +1910,7 @@ void SdXMLExport::exportSlideLinks()
             OUString sSourceId;
             OUString sName;
             OUString sLastModifiedTime;
+            OUString sSourceHash;
             cpo::uno::Sequence<OUString> aSlides;
             for (const auto& rProperty : aLinkProperties)
             {
@@ -1925,6 +1926,8 @@ void SdXMLExport::exportSlideLinks()
                     rProperty.Value >>= sName;
                 else if (rProperty.Name == "LastModifiedTime")
                     rProperty.Value >>= sLastModifiedTime;
+                else if (rProperty.Name == "SourceHash")
+                    rProperty.Value >>= sSourceHash;
                 else if (rProperty.Name == "Slides")
                     rProperty.Value >>= aSlides;
             }
@@ -1938,6 +1941,8 @@ void SdXMLExport::exportSlideLinks()
                 AddAttribute(XML_NAMESPACE_CO_EXT, XML_SOURCE_NAME, sName);
             if (!sLastModifiedTime.isEmpty())
                 AddAttribute(XML_NAMESPACE_CO_EXT, XML_SOURCE_MODIFIED_TIME, sLastModifiedTime);
+            if (!sSourceHash.isEmpty())
+                AddAttribute(XML_NAMESPACE_CO_EXT, XML_SOURCE_CONTENT_HASH, sSourceHash);
             SvXMLElementExport aLinkElem(*this, XML_NAMESPACE_CO_EXT, XML_SLIDE_LINK, true, true);
 
             for (const OUString& rSlide : aSlides)

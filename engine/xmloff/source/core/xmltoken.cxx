@@ -3638,6 +3638,7 @@ namespace xmloff::token {
         TOKEN( "guid",                            XML_GUID ),
         TOKEN( "date-utc",                        XML_DATE_UTC ),
         TOKEN( "source-modified-time",            XML_SOURCE_MODIFIED_TIME ),
+        TOKEN( "source-content-hash",             XML_SOURCE_CONTENT_HASH ),
         TOKEN( "source-document",                 XML_SOURCE_DOCUMENT ),
         TOKEN( "source-identifier",               XML_SOURCE_IDENTIFIER ),
         TOKEN( "slide-link-list",                 XML_SLIDE_LINK_LIST ),

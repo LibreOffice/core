@@ -22,12 +22,14 @@
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/sequence.hxx>
+#include <rtl/character.hxx>
 #include <sal/log.hxx>
 #include <svl/undo.hxx>
 #include <tools/Guid.hxx>
 #include <tools/json_writer.hxx>
 
 #include <DrawDocShell.hxx>
+#include <SlideContentHash.hxx>
 #include <SlideLink.hxx>
 #include <SlideSectionManager.hxx>
 #include <UndoSlideLink.hxx>
@@ -132,6 +134,14 @@ OUString getRefreshedName(const SlideLinkRecord& rRecord, const OUString& rReadN
     return getOwnRecordableName(rReadName);
 }
 
+/// Whether rHash has the shape of a content hash: 32 hexadecimal digits.
+bool isContentHash(std::u16string_view rHash)
+{
+    return rHash.size() == 32
+           && std::all_of(rHash.begin(), rHash.end(),
+                          [](sal_Unicode c) { return rtl::isAsciiHexDigit(c); });
+}
+
 /// The key the announced list keeps for one link.
 OUString makeKey(const SlideLinkRecord& rRecord)
 {
@@ -220,6 +230,7 @@ cpo::uno::Sequence<beans::PropertyValue> SlideLinkManager::GetLinksAsPropertyVal
             comphelper::makePropertyValue(u"SourceId"_ustr, rRecord.maSourceId),
             comphelper::makePropertyValue(u"Name"_ustr, rRecord.maName),
             comphelper::makePropertyValue(u"LastModifiedTime"_ustr, rRecord.maLastModifiedTime),
+            comphelper::makePropertyValue(u"SourceHash"_ustr, rRecord.maSourceHash),
             comphelper::makePropertyValue(u"Slides"_ustr,
                                           comphelper::containerToSequence(rRecord.maSlides))
         };
@@ -298,6 +309,8 @@ void SlideLinkManager::SetLinksFromPropertyValues(
                 rProp.Value >>= aRecord.maName;
             else if (rProp.Name == "LastModifiedTime")
                 rProp.Value >>= aRecord.maLastModifiedTime;
+            else if (rProp.Name == "SourceHash")
+                rProp.Value >>= aRecord.maSourceHash;
             else if (rProp.Name == "Slides")
                 rProp.Value >>= aSlides;
         }
@@ -448,6 +461,11 @@ std::optional<SlideLinkRecord> SlideLinkManager::Validate(const SlideLinkRecord&
     aRecord.maId = SlideLink::NormaliseGuid(rRecord.maId);
     if (aRecord.maId.isEmpty())
         return std::nullopt;
+
+    // A hash of another shape says nothing about the source slide, so the link keeps none and
+    // its slide is read again at the next refresh.
+    if (!isContentHash(aRecord.maSourceHash))
+        aRecord.maSourceHash.clear();
 
     for (OUString& rSlide : aRecord.maSlides)
     {
@@ -604,6 +622,7 @@ void SlideLinkManager::WriteLinks(tools::JsonWriter& rJsonWriter) const
             rJsonWriter.put("sourceId", rRecord.maSourceId);
             rJsonWriter.put("name", rRecord.maName);
             rJsonWriter.put("lastModifiedTime", rRecord.maLastModifiedTime);
+            rJsonWriter.put("sourceHash", rRecord.maSourceHash);
             auto aSlidesArray = rJsonWriter.startArray("slides");
             for (const OUString& rSlide : rRecord.maSlides)
                 rJsonWriter.putSimpleValue(rSlide);
