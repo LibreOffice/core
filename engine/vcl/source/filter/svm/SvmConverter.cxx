@@ -131,7 +131,15 @@ static bool ImplReadMapMode(SvStream& rIStm, MapMode& rMapMode)
         return false;
     }
 
-    rMapMode = MapMode(static_cast<MapUnit>(nUnit), aOrg, double(nXNum) / nXDenom, double(nYNum) / nYDenom);
+    const double fScaleX = double(nXNum) / nXDenom;
+    const double fScaleY = double(nYNum) / nYDenom;
+    if (fScaleX < constMinimumMapModeScale || fScaleY < constMinimumMapModeScale)
+    {
+        SAL_WARN("vcl.gdi", "Parsing error: invalid mapmode scale");
+        return false;
+    }
+
+    rMapMode = MapMode(static_cast<MapUnit>(nUnit), aOrg, fScaleX, fScaleY);
 
     return true;
 }

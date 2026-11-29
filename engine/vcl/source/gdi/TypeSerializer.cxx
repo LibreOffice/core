@@ -439,7 +439,7 @@ static bool UselessScaleForMapMode(const Fraction& rScale)
 {
     if (!rScale.IsValid())
         return true;
-    if (static_cast<double>(rScale) <= 0.0)
+    if (static_cast<double>(rScale) < constMinimumMapModeScale)
         return true;
     return false;
 }

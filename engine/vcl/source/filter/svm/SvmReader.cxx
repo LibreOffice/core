@@ -1082,6 +1082,8 @@ bool SvmReader::CheckMapScale(const MapMode& rMapMode)
 
     if (std::abs(fX) > fMaxMapScale || std::abs(fY) > fMaxMapScale)
         return false;
+    if (std::abs(fX) < constMinimumMapModeScale || std::abs(fY) < constMinimumMapModeScale)
+        return false;
 
     mfCumulativeMapScaleX = fX;
     mfCumulativeMapScaleY = fY;

@@ -37,6 +37,9 @@ constexpr sal_uInt32 constWmfMagic = createMagic('w', 'm', 'f', '0');
 constexpr sal_uInt32 constEmfMagic = createMagic('e', 'm', 'f', '0');
 constexpr sal_uInt32 constPdfMagic = createMagic('p', 'd', 'f', '0');
 
+// The smallest MapMode scale accepted from a file. At 1/100 mm a logic unit is then 10 picometres.
+constexpr double constMinimumMapModeScale = 1e-6;
+
 class VCL_DLLPUBLIC TypeSerializer : public tools::GenericTypeSerializer
 {
 public:
