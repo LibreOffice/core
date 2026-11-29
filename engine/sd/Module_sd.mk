@@ -81,6 +81,13 @@ $(eval $(call gb_Module_add_slowcheck_targets,sd,\
 ))
 endif
 
+ifeq ($(OS),LINUX)
+$(eval $(call gb_Module_add_slowcheck_targets,sd,\
+    CppunitTest_sd_slide_content_hash \
+    CppunitTest_sd_slide_link_benchmark \
+))
+endif
+
 # screenshots
 $(eval $(call gb_Module_add_screenshot_targets,sd, \
     CppunitTest_sd_dialogs_test \

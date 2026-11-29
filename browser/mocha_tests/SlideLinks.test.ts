@@ -622,6 +622,121 @@ describe('SlideLinks', function () {
 		]);
 	});
 
+	// The content hashes two slides had when they were linked, and another one.
+	const numbersHash = '11111111111111111111111111111111';
+	const outlookHash = '22222222222222222222222222222222';
+	const revisedHash = '33333333333333333333333333333333';
+
+	// The document holds the links above with the hashes the slides of the
+	// sales deck had when they were read, and that source reports the hashes
+	// its slides have now.
+	function salesDeckReportsHashes(numbers: string, outlook: string): void {
+		(app as any).remoteLinks = remoteLinks();
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+		deliver('slidelinks', {
+			message: {
+				links: [
+					{ ...list.links[0], sourceHash: numbersHash },
+					{ ...list.links[1], sourceHash: outlookHash },
+					list.links[2],
+				],
+			},
+		});
+		salesDeckAnswersHashes(numbers, outlook);
+		sent = [];
+		told = [];
+	}
+
+	it('counts a slide as out of date only when its source slide reports another hash', function () {
+		salesDeckReportsHashes(numbersHash, revisedHash);
+
+		nodeassert.equal(links.isOutdated(numbersPart), false);
+		nodeassert.equal(links.isOutdated(outlookPart), true);
+	});
+
+	// The sales deck answers an update that asked for its hashes anew.
+	function salesDeckAnswersHashes(numbers: string, outlook: string): void {
+		deliver('remotedoccommandresult', {
+			source: 'Sales deck.odp',
+			textMsg:
+				'slidecontenthashes: ' +
+				JSON.stringify({
+					slides: [
+						{ guid: numbersGuid, hash: numbers },
+						{ guid: outlookGuid, hash: outlook },
+					],
+				}),
+		});
+	}
+
+	it('asks a source only for the slides whose hash changed', function () {
+		salesDeckReportsHashes(numbersHash, revisedHash);
+		links.updateSource('Sales deck.odp');
+
+		// The hashes are asked for anew before anything is written out.
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+		salesDeckAnswersHashes(numbersHash, revisedHash);
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Sales deck.odp', [outlookGuid]),
+		]);
+	});
+
+	it('goes by the hashes a source reports at the update, not by earlier ones', function () {
+		// Nothing had changed when the source last reported its hashes, and
+		// a slide was changed in it since.
+		salesDeckReportsHashes(numbersHash, outlookHash);
+		links.updateSource('Sales deck.odp');
+		salesDeckAnswersHashes(revisedHash, outlookHash);
+
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Sales deck.odp', [numbersGuid]),
+		]);
+	});
+
+	it('reads every slide when a source answers with no hashes', function () {
+		salesDeckReportsHashes(numbersHash, outlookHash);
+		links.updateSource('Sales deck.odp');
+		deliver('remotedoccommandresult', {
+			source: 'Sales deck.odp',
+			textMsg: 'slidecontenthashes: {"slides":[]}',
+		});
+
+		nodeassert.deepEqual(sent.slice(1), [salesExport]);
+	});
+
+	it('says nothing about a slide it left out of an update because it is up to date', function () {
+		salesDeckReportsHashes(numbersHash, revisedHash);
+		links.updateSource('Sales deck.odp');
+		salesDeckAnswersHashes(numbersHash, revisedHash);
+		deliver('remotedoccommandresult', {
+			source: 'Sales deck.odp',
+			textMsg: 'exportslides: {"status":"staged","name":"staged.odp"}',
+		});
+		// The file holds nothing for the slide that was left out, so the
+		// document lists it among the slides it did not update.
+		deliver('slidelink', {
+			message: {
+				status: 'updated',
+				source: 'Sales deck.odp',
+				count: 1,
+				notUpdated: [numbersPart],
+			},
+		});
+
+		nodeassert.equal(told.length, 1);
+		nodeassert.ok(told[0].indexOf('1 slide updated') >= 0);
+	});
+
+	it('asks nothing of a source whose slides are all up to date', function () {
+		salesDeckReportsHashes(numbersHash, outlookHash);
+		links.updateSource('Sales deck.odp');
+		salesDeckAnswersHashes(numbersHash, outlookHash);
+
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+		nodeassert.equal(told.length, 1);
+		nodeassert.ok(told[0].indexOf('up to date') >= 0);
+	});
+
 	it('refreshes a source once however often the update is asked for', function () {
 		documentHoldsLinks();
 		links.updateAll();
