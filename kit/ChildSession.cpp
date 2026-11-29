@@ -4425,8 +4425,11 @@ struct SlideLinkOptions
     bool haveTime = false;
     bool haveName = false;
     bool haveDeep = false;
+    bool haveKeep = false;
     /// Whether every link beneath the unit comes off with it.
     bool deep = false;
+    /// Whether the sections and the presentations keep the slides they hold in an update.
+    bool keep = false;
 
     /// What every answer names the unit by: unit= and id= as the command spelled them, once the
     /// command carries both.
@@ -4478,6 +4481,12 @@ bool readSlideLinkOptions(const StringVector& tokens, std::size_t first,
             if (std::exchange(options.haveDeep, true))
                 return false;
             options.deep = number != 0;
+        }
+        else if (getTokenInteger(tokens[i], "keep", number) && (number == 0 || number == 1))
+        {
+            if (std::exchange(options.haveKeep, true))
+                return false;
+            options.keep = number != 0;
         }
         else
         {
@@ -4604,13 +4613,15 @@ bool ChildSession::slideLinkUpdate(const StringVector& tokens)
     // The other tokens are optional, in any order: time= names the time the source was last
     // modified now, which the refreshed links record. unit= and id= name the one link to
     // refresh, where no unit refreshes every link of the source that is under no other link,
-    // and name= the name that unit has in the source now.
+    // and name= the name that unit has in the source now. keep=1 says the file holds single
+    // slides, so a section and a presentation keep the slides they hold and the slide links
+    // they span are read.
     SlideLinkOptions options;
     const bool wellFormed = readSlideLinkOptions(tokens, 4, options);
     named += options.named();
 
     // A unit is named by both of its tokens, a name goes with a unit, and deep is a matter of
-    // a break alone.
+    // a break alone, as keep is a matter of an update alone.
     std::string unit;
     std::string id;
     if (!wellFormed || options.haveDeep || options.haveUnit != options.haveId ||
@@ -4682,10 +4693,11 @@ bool ChildSession::slideLinkUpdate(const StringVector& tokens)
     const int count =
         unit.empty()
             ? getLOKitDocument()->refreshSlideLinks(source.c_str(), url.c_str(),
-                                                    lastModifiedTime.c_str(), &notUpdated)
+                                                    lastModifiedTime.c_str(), &notUpdated,
+                                                    options.keep)
             : getLOKitDocument()->refreshSlideLink(unit.c_str(), id.c_str(), source.c_str(),
                                                    url.c_str(), lastModifiedTime.c_str(),
-                                                   name.c_str(), &notUpdated);
+                                                   name.c_str(), &notUpdated, options.keep);
 
     if (count < 0)
     {
@@ -4861,7 +4873,7 @@ bool ChildSession::slideLinkBreak(const StringVector& tokens)
 
     std::string unit;
     std::string id;
-    if (!wellFormed || options.haveTime || options.haveName ||
+    if (!wellFormed || options.haveTime || options.haveName || options.haveKeep ||
         !decodeSlideLinkUnit(options, unit, id))
     {
         sendTextFrameAndLogError("error: cmd=slidelink kind=syntax" + named);

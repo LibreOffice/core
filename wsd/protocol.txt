@@ -464,6 +464,7 @@ slidelink list
 slidelink break unit=<slide|section|presentation> id=<id> [deep=<0|1>]
 slidelink update source=<source name> file=<staged name> [time=<source time>]
                  [unit=<slide|section|presentation> id=<id>] [name=<unit name>]
+                 [keep=<0|1>]
 
     Reads the links the document holds to the slides, the sections and the
     whole decks of other documents, refreshes them from a source, and takes a
@@ -596,6 +597,10 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     lists is read again in place and keeps its identifier here, a section new
     to the file comes in, one the file no longer lists goes, and the pages
     outside any section stay in the section named after the source document.
+    With keep=1 the file holds single slides of the source and not its deck:
+    a section and a presentation keep the slides and the sections they hold,
+    and each slide link they span is read as a slide link is. A client sends
+    it when the unit holds the slides its source unit holds now, in that order.
     The slides keep the design of the source, as a refreshed page does. <unit
     name> is the name the unit has in the source now, percent-encoded, and
     goes with a unit; for a presentation it is the name of the source
