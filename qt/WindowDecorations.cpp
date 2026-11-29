@@ -341,8 +341,8 @@ void WindowDecorations::toggleMaximize()
 
 void WindowDecorations::updateMargins()
 {
-    QWindow* handle = _window->windowHandle();
 #ifdef CODA_WAYLAND_WINDOW_MARGINS
+    QWindow* handle = _window->windowHandle();
     auto* waylandWindow =
         handle ? handle->nativeInterface<QNativeInterface::Private::QWaylandWindow>() : nullptr;
     _drawShadow = waylandWindow != nullptr;
