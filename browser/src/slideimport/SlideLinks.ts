@@ -92,9 +92,10 @@ interface SlideLinkRefresh extends SlideLinkRefreshRequest {
 	byIdentifier: boolean;
 	// Whether a subscription this run opened has been recorded by the server.
 	subscribed?: boolean;
-	// The links the source was not asked to write out, by identifier, because
-	// their source slides report the content hash the links recorded.
-	upToDate?: Set<string>;
+	// The slide links whose source slides the source was asked to write out,
+	// by identifier, when it was asked for slides and not for its whole deck.
+	// The other slide links report the content hash the links recorded.
+	asked?: Set<string>;
 }
 
 // The state of a link as its mark shows it: '' for no link, 'broken' when the
@@ -117,19 +118,23 @@ class SlideLinks {
 	// The sources the document keeps on its own, whether or not a link reads
 	// from one, by persistent link.
 	private kept: Set<string> = new Set();
-	// The slides a source reports, by the identifier of each one, the
-	// identifiers of its sections, and the time that source was last modified
-	// when they were read. A null set stands for a source that has been asked
-	// and has not answered yet. The hashes are the content hash of each slide,
-	// by the identifier of the slide, or null until the source reports them.
+	// The slides a source reports, by the identifier of each one, the names
+	// of its sections by their identifiers, and the time that source was last
+	// modified when they were read. A null set stands for a source that has
+	// been asked and has not answered yet. The hashes are the content hash of
+	// each slide, by the identifier of the slide, and the order is the slides
+	// in slide order, each with the identifier of the section that holds it,
+	// which is empty outside any section and undefined for a section with no
+	// identifier. Both are null until the source reports them.
 	private sourceSlides: Map<
 		string,
 		{
 			time: string;
 			guids: Set<string> | null;
 			names: Map<string, string>;
-			sections: Set<string> | null;
+			sections: Map<string, string> | null;
 			hashes: Map<string, string> | null;
+			order: { guid: string; section?: string }[] | null;
 		}
 	> = new Map();
 	// Whether the link list of this load has been asked for.
@@ -198,13 +203,22 @@ class SlideLinks {
 
 	// Whether the source changed what the link holds since it was last read.
 	// A slide link whose source slide reports a content hash is out of date
-	// when that hash is another one than the link recorded. Any other link
-	// is out of date when the source was modified since it was read.
+	// when that hash is another one than the link recorded. A section and a
+	// presentation that hold the slides of their source unit, each of which
+	// reports a content hash, are out of date when one of those slides is.
+	// Any other link is out of date when the source was modified since it
+	// was read.
 	public isOutdated(id: string): boolean {
 		const link = this.links.get(id);
 		if (!link) return false;
 		const sourceHash = this.currentSourceHash(link);
 		if (sourceHash !== null) return sourceHash !== link.sourceHash;
+		const slides = link.unit === 'slide' ? null : this.slideLinksUnder(link);
+		if (
+			slides !== null &&
+			slides.every((slide) => this.currentSourceHash(slide) !== null)
+		)
+			return slides.some((slide) => this.isOutdated(slide.id));
 		if (!link.lastModifiedTime) return false;
 		const current = this.currentSourceTime(link.source);
 		return current !== null && current !== link.lastModifiedTime;
@@ -219,6 +233,55 @@ class SlideLinks {
 		if (!known || known.hashes === null) return null;
 		const hash = known.hashes.get(link.sourceId);
 		return hash === undefined ? null : hash;
+	}
+
+	// The slide links a section or a presentation holds its slides by, in
+	// slide order, when it holds the slides its unit of the source holds now:
+	// every slide of the source for a presentation, and the slides of the
+	// source section for a section, each linked on its own to that source
+	// slide, in the same order, and under a presentation in the section of the
+	// same name it has in the source. Null when the unit holds other slides,
+	// or when the source has not reported its slides.
+	private slideLinksUnder(unit: SlideLink): SlideLink[] | null {
+		const known = this.sourceSlides.get(unit.source);
+		if (!known || known.order === null) return null;
+		const sections = known.sections;
+		// Whether a section link is to the section of the given identifier,
+		// under the name that section has now. The section of the slides
+		// outside any section names no section of the source.
+		const follows = (section: SlideLink, sourceId?: string): boolean =>
+			section.unit === 'section' &&
+			section.sourceId === sourceId &&
+			(!sourceId ||
+				sections === null ||
+				sections.get(sourceId) === section.name);
+
+		if (unit.unit === 'section' && !follows(unit, unit.sourceId)) return null;
+		const held =
+			unit.unit === 'presentation' ?
+				known.order
+			:	known.order.filter((slide) => slide.section === unit.sourceId);
+		if (held.length !== unit.slides.length) return null;
+
+		const slides: SlideLink[] = [];
+		for (let i = 0; i < held.length; i++) {
+			const chain = this.linksOf(unit.slides[i]);
+			const slide = chain[0];
+			if (
+				!slide ||
+				slide.unit !== 'slide' ||
+				slide.source !== unit.source ||
+				slide.sourceId !== held[i].guid
+			)
+				return null;
+			if (
+				unit.unit === 'presentation' &&
+				(!chain[1] || !follows(chain[1], held[i].section))
+			)
+				return null;
+			slides.push(slide);
+		}
+		return slides;
 	}
 
 	// Whether the source was read and no longer holds the unit the link was
@@ -878,7 +941,9 @@ class SlideLinks {
 	// the slides the links were made from when every one of them is known by
 	// identifier, and the whole deck otherwise, since the document finds a
 	// section in the file by its identifier and reads the slide a position
-	// link follows from wherever it stands.
+	// link follows from wherever it stands. A section and a presentation that
+	// hold the slides their source unit holds now are read by the slide links
+	// they span, and keep the slides whose source slide did not change.
 	private askForPages(): void {
 		const refresh = this.running;
 		if (refresh === null) return;
@@ -918,43 +983,62 @@ class SlideLinks {
 	}
 
 	// The identifiers of the source slides the links a refresh reads were
-	// made from, or null when one of those links is no slide link that
-	// follows an identifier.
-	// A refresh of every link of a source leaves out the slides whose source
-	// slide reports the content hash the link recorded, and remembers them, so
-	// the list is empty when every link is up to date. A refresh of one link
-	// reads that link whatever its hash.
+	// made from, or null when one of those links is a slide link that follows
+	// a position, or a section or a presentation that holds other slides than
+	// its source unit holds now.
+	// The slides whose source slide reports the content hash the link recorded
+	// are left out, so the list is empty when every link is up to date. A
+	// refresh of one slide link reads that link whatever its hash.
 	private sourceGuids(refresh: SlideLinkRefresh): string[] | null {
-		const links = this.refreshedLinks(refresh);
-		if (links.length === 0) return null;
-
-		const guids: string[] = [];
-		const upToDate = new Set<string>();
-		for (const link of links) {
-			if (link.unit !== 'slide' || !SlideLinks.isGuid(link.sourceId))
-				return null;
+		refresh.asked = undefined;
+		const slides: SlideLink[] = [];
+		for (const link of this.refreshedLinks(refresh)) {
+			// What a section or a presentation holds is compared with the
+			// slides the source reported for this refresh, and with no
+			// earlier report.
+			const read =
+				link.unit === 'slide' ? [link]
+				: refresh.step === 'hashes' ? this.slideLinksUnder(link)
+				: null;
 			if (
-				refresh.id === undefined &&
-				this.currentSourceHash(link) === link.sourceHash
+				read === null ||
+				!read.every((slide) => SlideLinks.isGuid(slide.sourceId))
 			)
-				upToDate.add(link.id);
-			else guids.push(link.sourceId);
+				return null;
+			slides.push(...read);
 		}
-		refresh.upToDate = upToDate;
-		return guids;
+		if (slides.length === 0) return null;
+
+		const changed = slides.filter(
+			(link) =>
+				refresh.unit === 'slide' ||
+				this.currentSourceHash(link) !== link.sourceHash,
+		);
+		refresh.asked = new Set(changed.map((link) => link.id));
+		return changed.map((link) => link.sourceId);
 	}
 
 	// Whether a refresh leaves out the slides that are up to date: it reads
-	// every link of its source, each is a slide link that follows an
-	// identifier, and one of them recorded a content hash.
+	// no slide link on its own and none that follows a position, and a slide
+	// one of its links spans is linked to the source with a content hash on
+	// record.
 	private comparesHashes(refresh: SlideLinkRefresh): boolean {
 		const links = this.refreshedLinks(refresh);
 		return (
-			refresh.id === undefined &&
+			refresh.unit !== 'slide' &&
 			links.every(
-				(link) => link.unit === 'slide' && SlideLinks.isGuid(link.sourceId),
+				(link) => link.unit !== 'slide' || SlideLinks.isGuid(link.sourceId),
 			) &&
-			links.some((link) => link.sourceHash !== '')
+			links.some((link) =>
+				link.slides.some((part) => {
+					const slide = this.linksOf(part)[0];
+					return (
+						slide.unit === 'slide' &&
+						slide.source === link.source &&
+						slide.sourceHash !== ''
+					);
+				}),
+			)
 		);
 	}
 
@@ -1065,7 +1149,9 @@ class SlideLinks {
 		// The slides read now match the source as it is, so they record the
 		// source time the remote links list reports for it. A refresh of one
 		// link names it, and the document leaves the other links of the
-		// source as they are.
+		// source as they are. A file of slides written by identifier holds no
+		// whole section, so the sections and the presentations keep the
+		// slides they hold.
 		const current = this.currentSourceTime(refresh.source);
 		refresh.step = 'updating';
 		app.socket.sendMessage(
@@ -1076,7 +1162,8 @@ class SlideLinks {
 				(current ? ' time=' + encodeURIComponent(current) : '') +
 				(refresh.id !== undefined ?
 					' unit=' + refresh.unit + ' id=' + encodeURIComponent(refresh.id)
-				:	''),
+				:	'') +
+				(refresh.byIdentifier ? ' keep=1' : ''),
 		);
 	}
 
@@ -1108,10 +1195,10 @@ class SlideLinks {
 		);
 		// A slide the source was not asked for is up to date, and the file
 		// holds nothing for it by design.
-		const left = refresh.upToDate;
+		const asked = refresh.asked;
 		this.sayNotUpdated(
-			Array.isArray(message.notUpdated) && left ?
-				message.notUpdated.filter((part: string) => !left.has(part))
+			Array.isArray(message.notUpdated) && asked ?
+				message.notUpdated.filter((part: string) => asked.has(part))
 			:	message.notUpdated,
 		);
 		this.sendNext();
@@ -1141,6 +1228,7 @@ class SlideLinks {
 				names: new Map(),
 				sections: null,
 				hashes: null,
+				order: null,
 			});
 			SlideImportSession.sendRemoteCommand(source, 'getpresentationinfo');
 			SlideImportSession.sendRemoteCommand(source, 'getslidecontenthashes');
@@ -1155,7 +1243,7 @@ class SlideLinks {
 
 		const guids = new Set<string>();
 		const names = new Map<string, string>();
-		const sections = new Set<string>();
+		const sections = new Map<string, string>();
 		try {
 			const info = JSON.parse(json);
 			const slides = Array.isArray(info.slides) ? info.slides : [];
@@ -1170,7 +1258,7 @@ class SlideLinks {
 			}
 			// A source with no sections reports none.
 			for (const section of Array.isArray(info.sections) ? info.sections : [])
-				if (section && section.id) sections.add(section.id);
+				if (section && section.id) sections.set(section.id, section.name || '');
 		} catch {
 			return;
 		}
@@ -1181,6 +1269,7 @@ class SlideLinks {
 			names: names,
 			sections: sections,
 			hashes: asked.hashes,
+			order: asked.order,
 		});
 		app.events.fire('slidelink:changed', {});
 	}
@@ -1193,13 +1282,18 @@ class SlideLinks {
 			// An answer that cannot be read leaves the source with no hashes,
 			// so every slide of it is read.
 			asked.hashes = null;
+			asked.order = null;
 			try {
 				const hashes = new Map<string, string>();
+				const order: { guid: string; section?: string }[] = [];
 				const answer = JSON.parse(json);
 				for (const slide of Array.isArray(answer.slides) ? answer.slides : [])
-					if (slide && slide.guid && slide.hash)
+					if (slide && slide.guid && slide.hash) {
 						hashes.set(slide.guid, slide.hash);
+						order.push({ guid: slide.guid, section: slide.section });
+					}
 				asked.hashes = hashes;
+				asked.order = order;
 			} catch {
 				// Nothing to keep.
 			}
