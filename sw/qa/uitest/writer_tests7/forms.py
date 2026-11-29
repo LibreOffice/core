@@ -201,4 +201,18 @@ class Forms(UITestCase):
 
                     self.xUITest.executeCommand(".uno:ControlProperties")
 
+    def test_tdf119988_scale_mode_embedded_image(self):
+
+        with self.ui_test.load_file(get_url_for_data_file("tdf119988_scale_mode_embedded_image.odt")):
+
+            self.xUITest.executeCommand(".uno:JumpToNextFrame")
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:ControlProperties", close_button=""):
+                xScale = self.ui_test.wait_until_child_is_available('listbox-Scale')
+
+                # Without the fix in place, this test would have failed with
+                # AssertionError: 'true' != 'false'
+                # i.e. the scale mode was disabled for an embedded image without an url
+                self.assertEqual("true", get_state_as_dict(xScale)['Enabled'])
+
 # vim: set shiftwidth=4 softtabstop=4 expandtab:
