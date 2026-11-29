@@ -137,15 +137,15 @@
     </message>
     <message>
         <source>Add Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Vorlage hinzufügen</translation>
     </message>
     <message>
         <source>Templates and documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Vorlagen und Dokumente</translation>
     </message>
     <message>
         <source>All Files (*);;Text Documents (*.odt *.ott *.doc *.docx *.rtf *.txt);;Spreadsheets (*.ods *.ots *.xls *.xlsx *.csv);;Presentations (*.odp *.otp *.ppt *.pptx);;PDF Documents (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle Dateien (*);;Textdokumente (*.odt *.ott *.doc *.docx *.rtf *.txt);;Tabellendokumente (*.ods *.ots *.xls *.xlsx *.csv);;Präsentationen (*.odp *.otp *.ppt *.pptx);;PDF-Dokumente (*.pdf)</translation>
     </message>
     <message>
         <source>Save File</source>
@@ -173,7 +173,7 @@
     </message>
     <message>
         <source>%1 (Draft)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (Entwurf)</translation>
     </message>
     <message>
         <source>Template Error</source>
@@ -197,7 +197,7 @@
     </message>
     <message>
         <source>Account not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Konto nicht geöffnet</translation>
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened. Only a redirect within the same site is followed.</source>
@@ -214,17 +214,17 @@
     <message>
         <source>New</source>
         <extracomment>Tooltip of the + button at the end of the tab strip</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Neu</translation>
     </message>
     <message>
         <source>(untitled)</source>
         <extracomment>The name in a tab whose document has no name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>(unbenannt)</translation>
     </message>
     <message>
         <source>Draft</source>
         <extracomment>Badge in a tab whose document is a draft, not yet saved to a file of its own</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Entwurf</translation>
     </message>
     <message>
         <source>Close</source>

@@ -12,8 +12,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-20 19:49+0000\n"
-"Last-Translator: Rooming <iroomingi@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-27 22:28+0000\n"
+"Last-Translator: Ettore Atalan <atalanttore@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: German <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/de/>\n"
 "Language: de\n"
@@ -2457,34 +2458,28 @@ msgid "What would you like to do with this document?"
 msgstr "Was möchten Sie mit diesem Dokument machen?"
 
 #: src/control/Control.AIChatSidebar.ts:838
-#, fuzzy
 msgid "Good morning, {0}"
-msgstr "Guten Morgen, {0}!"
+msgstr "Guten Morgen, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:839
-#, fuzzy
 msgid "Good morning"
-msgstr "Guten Morgen!"
+msgstr "Guten Morgen"
 
 #: src/control/Control.AIChatSidebar.ts:841
-#, fuzzy
 msgid "Good afternoon, {0}"
-msgstr "Guten Nachmittag, {0}!"
+msgstr "Guten Nachmittag, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:842
-#, fuzzy
 msgid "Good afternoon"
-msgstr "Guten Nachmittag!"
+msgstr "Guten Nachmittag"
 
 #: src/control/Control.AIChatSidebar.ts:844
-#, fuzzy
 msgid "Good evening, {0}"
-msgstr "Guten Abend, {0}!"
+msgstr "Guten Abend, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:845
-#, fuzzy
 msgid "Good evening"
-msgstr "Guten Abend!"
+msgstr "Guten Abend"
 
 #: src/control/Control.AIChatSidebar.ts:896
 #: src/control/Control.AIChatSidebar.ts:2962
@@ -4085,7 +4080,6 @@ msgid "Back to document"
 msgstr "Zurück zum Dokument"
 
 #: src/control/backstage/HomeView.tsx:57 src/control/backstage/HomeView.tsx:60
-#, fuzzy
 msgid "More templates"
 msgstr "Weitere Vorlagen"
 
@@ -4138,18 +4132,16 @@ msgid "Spreadsheet template"
 msgstr "Tabellendokumentvorlage"
 
 #: src/control/backstage/MyTemplatesView.tsx:77
-#, fuzzy
 msgid "Presentation template"
-msgstr "Präsentationsvorlagen"
+msgstr "Präsentationsvorlage"
 
 #: src/control/backstage/MyTemplatesView.tsx:78
 msgid "Drawing template"
 msgstr "Zeichnungsvorlage"
 
 #: src/control/backstage/MyTemplatesView.tsx:103
-#, fuzzy
 msgid "My templates"
-msgstr "Weitere Vorlagen"
+msgstr "Meine Vorlagen"
 
 #: src/control/backstage/MyTemplatesView.tsx:109
 msgid "Manage"
@@ -4168,9 +4160,8 @@ msgid "Back"
 msgstr "Zurück"
 
 #: src/control/backstage/MyTemplatesView.tsx:161
-#, fuzzy
 msgid "Manage templates"
-msgstr "Weitere Vorlagen"
+msgstr "Vorlagen verwalten"
 
 #: src/control/backstage/MyTemplatesView.tsx:174
 msgid ""
@@ -4185,9 +4176,8 @@ msgid "Templates you add will appear here and in New."
 msgstr "Vorlagen, die du hinzufügst, werden hier und in Neu erscheinen."
 
 #: src/control/backstage/MyTemplatesView.tsx:183
-#, fuzzy
 msgid "Search my templates"
-msgstr "Vorlagen suchen"
+msgstr "Meine Vorlagen durchsuchen"
 
 #: src/control/backstage/MyTemplatesView.tsx:193
 msgid "No templates yet"
@@ -4374,9 +4364,8 @@ msgid "Dismiss"
 msgstr "Verwerfen"
 
 #: src/control/onboarding/OnboardingSteps.ts:26
-#, fuzzy
 msgid "Welcome to Collabora Office"
-msgstr "Willkommen bei Collabora Online"
+msgstr "Willkommen bei Collabora Office"
 
 #: src/control/onboarding/OnboardingSteps.ts:27
 msgid "Welcome to Collabora Online"
@@ -5099,9 +5088,8 @@ msgid "Language"
 msgstr "Sprache"
 
 #: src/control/Control.Mention.ts:193
-#, fuzzy
 msgid "No search results found"
-msgstr "Keine Suchergebnisse gefunden!"
+msgstr "Keine Suchergebnisse gefunden"
 
 #: src/control/Control.Menubar.ts:57
 msgid "PDF Document (.pdf) as..."
@@ -6561,9 +6549,8 @@ msgstr "Absatz"
 #: src/control/Control.NotebookbarDraw.js:1675
 #: src/control/Control.NotebookbarImpress.js:1740
 #: src/control/Control.TopToolbar.js:284
-#, fuzzy
 msgid "Lines"
-msgstr "Linie"
+msgstr "Linien"
 
 #: src/control/Control.NotebookbarDraw.js:1695
 #: src/control/Control.NotebookbarImpress.js:1760
@@ -7014,32 +7001,28 @@ msgid "Close Panel"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2294
-#, fuzzy
 msgid "Collapse Presentation"
-msgstr "Präsentation schließen"
+msgstr "Präsentation einklappen"
 
 #: src/control/Control.PartsPreview.js:2294
-#, fuzzy
 msgid "Expand Presentation"
-msgstr "Präsentation beenden"
+msgstr "Präsentation aufklappen"
 
 #: src/control/Control.PartsPreview.js:2301
 msgid "Open in Panel"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2309
-#, fuzzy
 msgid "Update Presentation"
-msgstr "Präsentationen filtern"
+msgstr "Präsentation aktualisieren"
 
 #: src/control/Control.PartsPreview.js:2317
-#, fuzzy
 msgid "Unlink Presentation"
-msgstr "Leere Präsentation"
+msgstr "Präsentation entlinken"
 
 #: src/control/Control.PartsPreview.js:2324
 msgid "Unlink Presentation & Contents"
-msgstr ""
+msgstr "Präsentation & Inhalte entlinken"
 
 #: src/control/Control.PartsPreview.js:2379
 msgid "Enter new section name:"
@@ -7134,11 +7117,11 @@ msgstr "Diese Datei konnte dieses Mal nicht gelesen werden."
 
 #: src/control/Control.SlideImportPane.tsx:974
 msgid "Choose file…"
-msgstr ""
+msgstr "Datei auswählen …"
 
 #: src/control/Control.SlideImportPane.tsx:982
 msgid "Try again"
-msgstr ""
+msgstr "Erneut versuchen"
 
 #: src/control/Control.SlideImportPane.tsx:994
 #: src/control/Control.SlideImportPane.tsx:1613
@@ -7285,7 +7268,7 @@ msgstr "Alle Folien auswählen"
 
 #: src/control/Control.SlideImportPane.tsx:1634
 msgid "Link whole presentation"
-msgstr ""
+msgstr "Gesamte Präsentation verlinken"
 
 #: src/control/Control.SlideImportPane.tsx:1642
 msgid "Update the slides linked to this file"
@@ -7318,6 +7301,8 @@ msgstr "Originaldesign beibehalten"
 #: src/control/Control.SlideImportPane.tsx:1805
 msgid "Not supported in PPTX, please save as ODP to use links"
 msgstr ""
+"Wird in PPTX nicht unterstützt, bitte als ODP speichern, um Links nutzen zu "
+"können"
 
 #: src/control/Control.SlideImportPane.tsx:1820
 msgid "Stay linked to the source file"
@@ -7348,9 +7333,8 @@ msgid "In a section linked to {0}"
 msgstr "In einem Abschnitt, der mit {0} verlinkt ist"
 
 #: src/control/Control.SlideLinkToolbar.tsx:131
-#, fuzzy
 msgid "In a presentation linked to {0}"
-msgstr "In einem Abschnitt, der mit {0} verlinkt ist"
+msgstr "In einer Präsentation, die mit {0} verlinkt ist"
 
 #: src/control/Control.SlideLinkToolbar.tsx:154
 msgid "Hide the actions for this linked slide"
@@ -7371,9 +7355,8 @@ msgstr "Abschnitt aktualisieren"
 
 #: src/control/Control.SlideLinkToolbar.tsx:195
 #: src/slideimport/SlideLinks.ts:492
-#, fuzzy
 msgid "Update presentation"
-msgstr "Präsentationen filtern"
+msgstr "Präsentation aktualisieren"
 
 #: src/control/Control.SlideLinkToolbar.tsx:209
 msgid "Not available"
@@ -7385,29 +7368,27 @@ msgstr "Abschnitt %1 umschalten"
 
 #: src/control/SlideLinkPanel.tsx:26
 msgid "Close the linked presentation"
-msgstr ""
+msgstr "Verlinkte Präsentation schließen"
 
 #: src/control/SlideLinkPanel.tsx:31
-#, fuzzy
 msgid "Linked presentation %1"
-msgstr "Präsentationen filtern"
+msgstr "Verlinkte Präsentation %1"
 
 #: src/control/SlideLinkPanel.tsx:54
 msgid "Slides of %1"
-msgstr ""
+msgstr "Folien von %1"
 
 #: src/control/SlidePresentationsRow.tsx:34 src/control/LinkedViewRow.tsx:52
-#, fuzzy
 msgid "Linked presentations"
-msgstr "Präsentationen filtern"
+msgstr "Verlinkte Präsentationen"
 
 #: src/control/SlidePresentationsRow.tsx:44
 msgid "Expand all linked presentations"
-msgstr ""
+msgstr "Alle verlinkten Präsentationen aufklappen"
 
 #: src/control/SlidePresentationsRow.tsx:54
 msgid "Collapse all linked presentations"
-msgstr ""
+msgstr "Alle verlinkten Präsentationen einklappen"
 
 #: src/slideimport/SlideImportSession.ts:352
 msgid "The slides of the source could not be read."
@@ -7439,14 +7420,12 @@ msgid "Cannot update the slide: {0} no longer holds its source slide."
 msgstr ""
 
 #: src/slideimport/SlideLinks.ts:489
-#, fuzzy
 msgid "Update links"
 msgstr "Links aktualisieren"
 
 #: src/slideimport/SlideLinks.ts:493
-#, fuzzy
 msgid "Update presentations"
-msgstr "Präsentationen filtern"
+msgstr "Präsentationen aktualisieren"
 
 #: src/slideimport/SlideLinks.ts:494
 msgid "Update sections"
@@ -7536,9 +7515,8 @@ msgid "Unlinking the section failed."
 msgstr "Das Entlinken des Abschnitts ist fehlgeschlagen."
 
 #: src/slideimport/SlideLinks.ts:1095
-#, fuzzy
 msgid "Unlinking the presentation failed."
-msgstr "Das Entlinken des Abschnitts ist fehlgeschlagen."
+msgstr "Das Entlinken der Präsentation ist fehlgeschlagen."
 
 #: src/slideimport/SlideLinks.ts:1109
 msgid "Updating the slides of {0} failed."
@@ -8157,7 +8135,7 @@ msgstr "Tabulator löschen"
 #. links to this one.
 #: src/control/LinkedViewRow.tsx:26
 msgid "%1 - linked presentation"
-msgstr ""
+msgstr "%1 - verlinkte Präsentation"
 
 #: src/control/Parts.js:636 src/control/Parts.js:640
 msgid "Show sheets"
@@ -8244,7 +8222,7 @@ msgstr ""
 
 #: src/control/Permission.js:757
 msgid "Close without saving"
-msgstr ""
+msgstr "Schließen, ohne zu speichern"
 
 #: src/control/Permission.js:766
 msgid ""
@@ -8254,11 +8232,11 @@ msgstr ""
 
 #: src/control/Permission.js:770
 msgid "Cannot Save Document"
-msgstr ""
+msgstr "Dokument kann nicht gespeichert werden"
 
 #: src/control/Permission.js:784
 msgid "{0} wants to edit together"
-msgstr ""
+msgstr "{0} möchte gemeinsam bearbeiten"
 
 #: src/control/Permission.js:785 src/control/Permission.js:808
 #: src/control/Permission.js:824
@@ -8706,7 +8684,7 @@ msgstr "Markdown kopieren"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1840
 msgid "Merge Formatting"
-msgstr ""
+msgstr "Formatierung zusammenführen"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1853
 msgid "Inline"
@@ -8866,11 +8844,11 @@ msgstr "Wasserzeichen"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2469
 msgid "Show"
-msgstr ""
+msgstr "Anzeigen"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2474
 msgid "Add New"
-msgstr ""
+msgstr "Neu hinzufügen"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2546
 msgid "Insert comment"
@@ -9710,21 +9688,19 @@ msgstr "Kommentar von {0}: {1}"
 #. {1} its text
 #: src/layer/marker/A11yTextInput.js:363
 msgid "{0}: {1}"
-msgstr ""
+msgstr "{0}: {1}"
 
 #: src/layer/marker/A11yTextInput.js:533
 msgid "Heading level {0}"
 msgstr "Überschriftenebene {0}"
 
 #: src/layer/marker/A11yTextInput.js:570
-#, fuzzy
 msgid "Footnote"
-msgstr "Fußnoten"
+msgstr "Fußnote"
 
 #: src/layer/marker/A11yTextInput.js:572
-#, fuzzy
 msgid "Endnote"
-msgstr "Endnoten"
+msgstr "Endnote"
 
 #: src/layer/marker/A11yTextInput.js:580
 msgid "Out of header"
@@ -9802,15 +9778,15 @@ msgstr "{0} gelöscht"
 
 #: src/layer/marker/TextInput.js:532 src/layer/marker/TextInput.js:542
 msgid "Formatting changed"
-msgstr ""
+msgstr "Formatierung geändert"
 
 #: src/layer/marker/TextInput.js:541
 msgid "Insertion"
-msgstr ""
+msgstr "Einfügung"
 
 #: src/layer/marker/TextInput.js:542
 msgid "Deletion"
-msgstr ""
+msgstr "Löschung"
 
 #: src/layer/marker/TextInput.js:598
 msgid "Placeholder"
@@ -9876,7 +9852,7 @@ msgstr ""
 
 #: src/layer/tile/CanvasTileLayer.js:1491
 msgid "Allow access"
-msgstr ""
+msgstr "Zugriff zulassen"
 
 #: src/layer/tile/CanvasTileLayer.js:1517
 msgid "%1 started recording changes for all users."
@@ -9905,10 +9881,12 @@ msgstr "Keine Kommentare"
 #: src/main.js:357
 msgid "This server is too old for %APP, so some features may not work."
 msgstr ""
+"Dieser Server ist für %APP zu alt, daher funktionieren einige Funktionen "
+"möglicherweise nicht."
 
 #: src/main.js:358
 msgid "Please ask the administrator to update it."
-msgstr ""
+msgstr "Bitte fragen Sie den Administrator, ob er ihn aktualisieren kann."
 
 #: src/main.js:451
 msgid "Warning! The browser you are using is not supported."
@@ -9942,9 +9920,8 @@ msgid "Failed to upload the clipboard"
 msgstr "Hochladen der Zwischenablage fehlgeschlagen"
 
 #: src/map/Clipboard.js:1141
-#, fuzzy
 msgid "Copying to clipboard"
-msgstr "In Zwischenablage kopieren"
+msgstr "Wird in die Zwischenablage kopiert"
 
 #: src/map/Clipboard.js:1673
 msgid ""
@@ -10001,9 +9978,8 @@ msgid "Last saved:"
 msgstr "Zuletzt gespeichert:"
 
 #: src/map/Map.js:1170
-#, fuzzy
 msgid "Please wait..."
-msgstr "Bitte warten!"
+msgstr "Bitte warten ..."
 
 #: src/map/handler/Map.Feedback.js:102
 msgid "Please send us your feedback"
@@ -10060,9 +10036,8 @@ msgstr "Leere Diashow"
 
 #: src/map/handler/Map.SlideShow.js:60
 #: src/slideshow/SlideShowPresenter.ts:1453
-#, fuzzy
 msgid "All slides are hidden."
-msgstr "Alle Folien sind ausgeblendet!"
+msgstr "Alle Folien sind ausgeblendet."
 
 #: src/map/handler/Map.SlideShow.js:175
 #: src/slideshow/SlideShowPresenter.ts:1480
