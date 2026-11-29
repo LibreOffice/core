@@ -465,6 +465,7 @@ shared_headers = \
                  common/Png.hpp \
                  common/Prefs.hpp \
                  common/ProcUtil.hpp \
+                 common/ThreadRole.hpp \
                  common/Protocol.hpp \
                  common/RecentFiles.hpp \
                  common/Rectangle.hpp \

@@ -23,6 +23,7 @@
 #include <common/Rectangle.hpp>
 #include <common/Session.hpp>
 #include <common/SigUtil.hpp>
+#include <common/ThreadRole.hpp>
 #include <common/Util.hpp>
 #include <net/Socket.hpp>
 #include <wsd/QuarantineUtil.hpp>
@@ -524,10 +525,10 @@ public:
 
     /// Are we running in either shutdown, or the polling thread.
     /// Asserts in the debug builds, otherwise just logs.
-    void assertCorrectThread(LOG_CAPTURE_CALLER_DECLARATION) const;
+    void assertCorrectThread(LOG_CAPTURE_CALLER_DECLARATION) const ASSERTS_THREAD(_pollThread);
 
     /// Pretty print internal state to a stream.
-    virtual void dumpState(std::ostream& os);
+    virtual void dumpState(std::ostream& os) NO_THREAD_CHECK;
 
     std::string getJailRoot() const;
 
@@ -778,7 +779,9 @@ public:
         CLIP_REQUEST_GET_MARKDOWN_ONLY,
     };
 
-    std::shared_ptr<ClientSession> getSessionFromClipboardTag(const std::string &viewId, const std::string &tag);
+    std::shared_ptr<ClientSession> getSessionFromClipboardTag(const std::string& viewId,
+                                                              const std::string& tag)
+        REQUIRES_THREAD(_pollThread);
 
     /// stagedClipFile owns clipFile when it was staged outside the jail, and is null otherwise.
     void handleClipboardRequest(ClipboardRequest type,  const std::shared_ptr<StreamSocket> &socket,
@@ -894,7 +897,7 @@ public:
     void setInitialSetting(const std::string& name);
 
     /// For testing only [!]
-    std::vector<std::shared_ptr<ClientSession>> getSessionsTestOnlyUnsafe();
+    std::vector<std::shared_ptr<ClientSession>> getSessionsTestOnlyUnsafe() NO_THREAD_CHECK;
 
     /// Push the current ClientSessions into the matching /cool/collab
     /// CollabBroker (if any) as external sessions, so a /cool/collab
@@ -914,12 +917,12 @@ public:
 #endif
 
     /// Get URL for corresponding download id if registered, or empty string otherwise
-    std::string getDownloadURL(const std::string& downloadId);
+    std::string getDownloadURL(const std::string& downloadId) REQUIRES_THREAD(_pollThread);
 
-    bool isConvertedDownload(const std::string& downloadId) const;
+    bool isConvertedDownload(const std::string& downloadId) const REQUIRES_THREAD(_pollThread);
 
     /// Remove download id mapping
-    void unregisterDownloadId(const std::string& downloadId);
+    void unregisterDownloadId(const std::string& downloadId) REQUIRES_THREAD(_pollThread);
 
     /// Add embedded media objects. Returns json with external URL.
     void addEmbeddedMedia(const std::string& id, const std::string& json);
@@ -1232,7 +1235,7 @@ private:
 
     /// Returns the state of whether saving is possible.
     /// (regardless of whether we need to or not).
-    CanSave canSaveToDisk() const
+    CanSave canSaveToDisk() const REQUIRES_THREAD(_pollThread)
     {
         if (_docState.isKitDisconnected() || getPid() <= 0)
         {
@@ -2308,7 +2311,7 @@ private:
     StorageManager _storageManager;
 
     /// All session of this DocBroker by ID.
-    SessionMap<ClientSession> _sessions;
+    SessionMap<ClientSession> _sessions OWNED_BY(_pollThread);
 
     ServerAuditUtil _serverAudit;
 
@@ -2319,7 +2322,7 @@ private:
         bool converted = false;
     };
 
-    std::map<std::string, RegisteredDownload> _registeredDownloadLinks;
+    std::map<std::string, RegisteredDownload> _registeredDownloadLinks OWNED_BY(_pollThread);
 
     /// The remote links this document may subscribe to, with their
     /// subscriptions and the client-facing view of them.
@@ -2429,6 +2432,9 @@ private:
     std::shared_ptr<PresetsInstallTask> _asyncInstallTask;
 
     std::shared_ptr<DocumentBrokerPoll> _poll;
+
+    /// Held by the thread that runs _poll.
+    ThreadRole _pollThread;
 
     /// The current upload request, if any.
     /// For now we can only have one at a time.

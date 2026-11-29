@@ -424,6 +424,8 @@ void DocumentBroker::clearCaches()
 // The inner heart of the DocumentBroker - our poll loop.
 void DocumentBroker::pollThread()
 {
+    ASSERT_CORRECT_THREAD();
+
     std::chrono::steady_clock::time_point threadStart = std::chrono::steady_clock::now();
 
     LOG_INF("Starting docBroker polling thread for docKey [" << _docKey << ']' << " and configId [" << _configId << ']');
@@ -2037,6 +2039,8 @@ DocumentBroker::updateSessionWithWopiInfo(const std::shared_ptr<ClientSession>& 
                                           WopiStorage* wopiStorage,
                                           std::unique_ptr<WopiStorage::WOPIFileInfo> wopiFileInfo)
 {
+    ASSERT_CORRECT_THREAD();
+
     const std::string sessionId = session->getId();
 
     const std::string userId = wopiFileInfo->getUserId();
@@ -2856,6 +2860,8 @@ void DocumentBroker::asyncInstallPresets(const std::shared_ptr<ClientSession>& s
         if (!selfLifecycle)
             return;
 
+        ASSERT_CORRECT_THREAD();
+
         loadTimings().record("presetsInstallEnd");
 
         // The fetch went to the host and came back, and a view can have joined
@@ -3274,6 +3280,8 @@ std::string DocumentBroker::handleRenameFileCommand(std::string sessionId,
 
 void DocumentBroker::startRenameFileCommand()
 {
+    ASSERT_CORRECT_THREAD();
+
     LOG_DBG("Starting renamefile command execution");
 
     if (_renameSessionId.empty() || _renameFilename.empty())
@@ -3828,6 +3836,8 @@ void DocumentBroker::onTokenRefreshed(const std::shared_ptr<ClientSession>& sess
 void DocumentBroker::checkAndUploadToStorage(const std::shared_ptr<ClientSession>& session,
                                              bool justSaved)
 {
+    ASSERT_CORRECT_THREAD();
+
     const std::string sessionId = session->getId();
     LOG_TRC("checkAndUploadToStorage with session [" << sessionId << "], justSaved: " << justSaved);
 
@@ -4187,6 +4197,8 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
     StorageBase::AsyncUploadCallback asyncUploadCallback =
         [this](const StorageBase::AsyncUpload& asyncUp)
     {
+        ASSERT_CORRECT_THREAD();
+
         // asyncUploadCallback called twice, 2nd time with onHandshakeFail/callOnConnectFail
         if (!_uploadRequest)
         {
@@ -4290,6 +4302,8 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
 
 void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadResult& uploadResult)
 {
+    ASSERT_CORRECT_THREAD();
+
     assert(_uploadRequest && "Expected to have a valid UploadRequest instance");
     LOG_DBG("Last upload result: OK");
 
@@ -4554,6 +4568,8 @@ void DocumentBroker::removeFailedSaveAsThumbnails()
 
 void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult& uploadResult)
 {
+    ASSERT_CORRECT_THREAD();
+
     assert(uploadResult.getResult() != StorageBase::UploadResult::Result::OK &&
            "Expected upload failure");
     assert(_uploadRequest && "Expected to have a valid UploadRequest instance");
@@ -5248,6 +5264,8 @@ bool DocumentBroker::autoSave(std::shared_ptr<ClientSession> savingSession, cons
 
 void DocumentBroker::autoSaveAndStop(const std::string_view reason)
 {
+    ASSERT_CORRECT_THREAD();
+
     if (_saveManager.isSaving() || isAsyncUploading())
     {
         LOG_TRC("autoSaveAndStop ["
@@ -5634,6 +5652,8 @@ void DocumentBroker::sendDocumentSettingsLive()
 
 bool DocumentBroker::isDocumentSettingsLive(const std::shared_ptr<ClientSession>& session) const
 {
+    ASSERT_CORRECT_THREAD();
+
     // One person, one document, and the shell applies the file as it writes
     // it, so a change is always felt here.
     if (Util::isMobileApp())
@@ -6105,6 +6125,8 @@ void DocumentBroker::pushSessionsToCollabBroker()
 
 void DocumentBroker::disconnectRemovedSessions()
 {
+    ASSERT_CORRECT_THREAD();
+
     // Disconnecting a session can drop sessions from the map, so the ones to disconnect are
     // collected first.
     std::vector<std::shared_ptr<ClientSession>> removed;
@@ -6266,6 +6288,7 @@ void DocumentBroker::finalRemoveSession(const std::shared_ptr<ClientSession>& se
                            << " session(s): " <<
                 [&](auto& log)
                 {
+                    ASSERT_CORRECT_THREAD();
                     for (const auto& pair : _sessions)
                         log << pair.second->getId() << ' ';
                 });
@@ -7482,6 +7505,8 @@ void DocumentBroker::handleUploadRequest(const std::shared_ptr<Socket>& socket,
 
 bool DocumentBroker::handleInput(const std::shared_ptr<Message>& message)
 {
+    ASSERT_CORRECT_THREAD();
+
     LOG_TRC("DocumentBroker handling child message: [" << message->abbr() << ']');
 
     if (!Util::isMobileApp())
@@ -8075,6 +8100,8 @@ void DocumentBroker::handleClipboardRequest(ClipboardRequest type, const std::sh
                                             const std::string &clipFile,
                                             const std::shared_ptr<FileUtil::OwnedFile>& stagedClipFile)
 {
+    ASSERT_CORRECT_THREAD();
+
     if (std::shared_ptr<ClientSession> session = getSessionFromClipboardTag(viewId, tag))
     {
         session->handleClipboardRequest(type, socket, tag, clipFile, stagedClipFile);
@@ -8465,6 +8492,8 @@ std::size_t DocumentBroker::countActiveSessions() const
 
 std::size_t DocumentBroker::countLoadingSessions() const
 {
+    ASSERT_CORRECT_THREAD();
+
     std::size_t count = 0;
     for (const auto& session : _sessions)
     {
@@ -8532,6 +8561,8 @@ void DocumentBroker::applySignViewSettings(LoadCommand& command,
 
 void DocumentBroker::applyBrowserAccessibility(LoadCommand& command, const std::string& viewId)
 {
+    ASSERT_CORRECT_THREAD();
+
     bool accessibilityEnabled = false;
     bool lockAccessibilityOn = false;
     const auto it = _sessions.find(viewId);
@@ -8819,6 +8850,8 @@ void DocumentBroker::disconnectedFromKit(bool unexpected)
 
 void DocumentBroker::failLoadingSessions(bool remove)
 {
+    ASSERT_CORRECT_THREAD();
+
     // All the sessions waiting to load need to be notified and removed.
     LOG_TRC("Failing any loading sessions with" << (remove ? "" : "out") << " removal");
     for (auto it = _sessions.rbegin(); it != _sessions.rend();)
@@ -9182,6 +9215,8 @@ void DocumentBroker::saveForSecurityLabel()
 
 void DocumentBroker::startAccessChecks()
 {
+    ASSERT_CORRECT_THREAD();
+
     LOG_INF("Uploaded security label change #"
             << _labelGenerationChecked << " of docKey [" << _docKey << "]. Asking the host whether "
             << _sessions.size() << " view(s) may still access it");
@@ -9202,6 +9237,8 @@ void DocumentBroker::startAccessChecks()
 
 void DocumentBroker::processAccessChecks(std::chrono::steady_clock::time_point now)
 {
+    ASSERT_CORRECT_THREAD();
+
     // Requests that got no answer, or a transient one, are tried this many times in all.
     constexpr unsigned MaxAccessCheckAttempts = 5;
 
@@ -9765,6 +9802,8 @@ void DocumentBroker::onUrpMessage(const char* data, size_t len)
 void DocumentBroker::switchMode(const std::shared_ptr<ClientSession>& session,
                                 const std::string& mode)
 {
+    ASSERT_CORRECT_THREAD();
+
     if (mode == "online")
     {
         //TODO: Sanity check that we aren't running in WASM, otherwise we can't do anything.
@@ -9843,6 +9882,8 @@ void DocumentBroker::startSwitchingToOnline()
 
 void DocumentBroker::switchToOffline()
 {
+    ASSERT_CORRECT_THREAD();
+
     // We should end SwitchingToOffline if the conditions change.
     LOG_ASSERT_MSG(_sessions.size() == 1,
                    "Unexpected number of sessions for SwitchingToOffline in post-upload");

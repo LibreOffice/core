@@ -39,6 +39,8 @@ void DocumentBroker::handleProxyRequest(
     const RequestDetails &requestDetails,
     const std::shared_ptr<StreamSocket> &socket)
 {
+    ASSERT_CORRECT_THREAD();
+
     std::shared_ptr<ClientSession> clientSession;
     if (requestDetails.equals(RequestDetails::Field::Command, "open"))
     {
