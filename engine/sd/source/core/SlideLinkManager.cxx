@@ -82,7 +82,7 @@ int getKindRank(SlideLinkKind eKind)
 
 /// The slide of rSourceDoc that the slide link rRecord follows: by the identifier of the source
 /// slide, by its position, or by its name. Nothing when the file holds no slide for it.
-const SdPage* findSourcePage(const SdDrawDocument& rSourceDoc, const SlideLinkRecord& rRecord)
+const SdPage* findSourcePage(SdDrawDocument& rSourceDoc, const SlideLinkRecord& rRecord)
 {
     const sal_uInt16 nCount = rSourceDoc.GetSdPageCount(PageKind::Standard);
 
@@ -101,12 +101,17 @@ const SdPage* findSourcePage(const SdDrawDocument& rSourceDoc, const SlideLinkRe
                                                           PageKind::Standard)
                                    : nullptr;
 
+    // The name finds a slide in a file that keeps no identifiers. A slide the file records a
+    // content hash for keeps its identifier there, so it is the slide of that identifier and of
+    // no other, whatever its name.
     if (!rRecord.maName.isEmpty())
     {
+        const SlideLinkManager& rSourceLinks = rSourceDoc.GetSlideLinkManager();
         for (sal_uInt16 nIndex = 0; nIndex < nCount; ++nIndex)
         {
             const SdPage* pSourcePage = rSourceDoc.GetSdPage(nIndex, PageKind::Standard);
-            if (pSourcePage && pSourcePage->GetName() == rRecord.maName)
+            if (pSourcePage && pSourcePage->GetName() == rRecord.maName
+                && rSourceLinks.GetOriginHash(pSourcePage->GetGuid().getOUString()).isEmpty())
                 return pSourcePage;
         }
     }
