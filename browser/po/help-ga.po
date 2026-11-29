@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0200\n"
-"PO-Revision-Date: 2026-11-19 23:06+0000\n"
+"PO-Revision-Date: 2026-11-26 10:43+0000\n"
 "Last-Translator: Aindriú Mac Giolla Eoin "
 "<aindriu80@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Irish <https://hosted.weblate.org/projects/collabora-online/"
@@ -14,14 +14,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=5; plural=n==1 ? 0 : n==2 ? 1 : (n>2 && n<7) ? 2 :(n>"
 "6 && n<11) ? 3 : 4;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
 msgstr "Aicearraí Méarchláir"
 
 #: html/cool-help.html%2Bdiv.p:11-5
-#, fuzzy
 msgid ""
 "On some keyboards, the keys <kbd>F1</kbd> to <kbd>F12</kbd> need the "
 "<kbd>Fn</kbd> key held down as well, for example <kbd>Shift</kbd><span "
