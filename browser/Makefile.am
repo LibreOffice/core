@@ -52,7 +52,14 @@ TSC_TARGET = --target es2021
 # esbuild wrongly lists class static blocks as supported from Chromium 92.
 ESBUILD_TARGET = --target=chrome$(ANDROID_WEBVIEW_FLOOR) --supported:class-static-blocks=false
 SYNTAX_CHECK_FLAGS = --chromium=$(ANDROID_WEBVIEW_FLOOR)
+# Flatten nested CSS rules (Chromium 112), and add attribute selector twins of :has() rules
+# (Chromium 105), whose attributes a script sets on WebViews without :has().
+POSTCSS_PLUGINS = postcss-nesting css-has-pseudo autoprefixer
+POSTCSS_ENV = BROWSERSLIST_ENV=android-app
+else
+POSTCSS_PLUGINS = autoprefixer
 endif
+POSTCSS = $(POSTCSS_ENV) $(NODE) node_modules/postcss-cli/index.js --use $(POSTCSS_PLUGINS) --no-map
 
 L10N_JSON =
 
@@ -204,7 +211,7 @@ COOL_ADMIN_TEMPLATE_DST = $(patsubst $(srcdir)/admin/%,$(ADMIN_TEMPLATE_FOLDER)/
 define css_file_target
 $(1): $(2) $(srcdir)/package.json
 	@mkdir -p $$(dir $$@)
-	@$(NODE) node_modules/postcss-cli/index.js --use autoprefixer --no-map -o $$@ $$<
+	@$(POSTCSS) -o $$@ $$<
 
 endef
 
@@ -1380,6 +1387,13 @@ build-cool: \
 	@echo "build cool completed"
 if APP_HAS_BRANDING
 	@if test -d "$(APP_BRANDING_DIR)" ; then cp -a "$(APP_BRANDING_DIR)"/branding* $(DIST_FOLDER)/ ; fi
+if ENABLE_ANDROIDAPP
+	@if test -d "$(APP_BRANDING_DIR)" ; then \
+		for f in "$(APP_BRANDING_DIR)"/branding*.css ; do \
+			if test -f "$$f" ; then $(POSTCSS) --replace $(DIST_FOLDER)/`basename "$$f"` || exit 1 ; fi ; \
+		done ; \
+	fi
+endif
 	@if test -d "$(APP_BRANDING_DIR)" ; then cp -a "$(APP_BRANDING_DIR)"/images/*.svg $(DIST_FOLDER)/images/ ; fi
 	@if test -d "$(APP_BRANDING_DIR)" ; then cp -a "$(APP_BRANDING_DIR)/images/toolbar-bg-logo.svg" $(DIST_FOLDER)/images/toolbar-bg.svg ; fi
 	@echo
@@ -1646,7 +1660,15 @@ update-shrinkpack:
 	cp npm-shrinkwrap.json npm-shrinkwrap.json.in
 	@echo "Done. Remember to commit node_shrinkpack/ and npm-shrinkwrap.json.in"
 
-$(DIST_FOLDER)/device-%.css: $(srcdir)/css/device-%.css
+if ENABLE_ANDROIDAPP
+# device-*.css are only minified, but the Android app needs them through postcss first
+DEVICE_CSS_DIR = $(INTERMEDIATE_DIR)/css
+$(eval $(call css_file_target,$(DEVICE_CSS_DIR)/device-%.css,$(srcdir)/css/device-%.css))
+else
+DEVICE_CSS_DIR = $(srcdir)/css
+endif
+
+$(DIST_FOLDER)/device-%.css: $(DEVICE_CSS_DIR)/device-%.css
 	@mkdir -p $(dir $@)
 	@if test -z '$(ENABLE_BROWSERSYNC)'; then \
 		$(NODE) node_modules/uglifycss/uglifycss $< > $@.tmp && mv $@.tmp $@ ; \
@@ -1797,6 +1819,9 @@ $(BRANDING_OUT)/branding.css: $(BRANDING_SRC) $(COOL_IMAGES_DST) $(COOL_IMAGES_C
 	@echo "Applying the $(BRANDING_THEME) theme from browser/branding"
 	@PATH="$(dir $(NODE)):$$PATH" SASS="$(abs_builddir)/node_modules/.bin/sass" SASS_FLAGS=--quiet \
 		$(srcdir)/branding/brand.sh $(BRANDING_OUT) $(BRANDING_THEME)
+if ENABLE_ANDROIDAPP
+	@$(POSTCSS) --replace $(BRANDING_OUT)/branding*.css
+endif
 if ENABLE_BRANDING_APP_JS
 	@cp $(srcdir)/branding/themes/CODA/branding.js $(DIST_FOLDER)/branding-app.js
 endif
