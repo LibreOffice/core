@@ -21,6 +21,7 @@
 #include <config_options.h>
 
 #include <o3tl/safeint.hxx>
+#include <algorithm>
 #include <utility>
 #include <vcl/fontcharmap.hxx>
 
@@ -829,7 +830,8 @@ bool FreetypeFont::GetGlyphOutline(sal_GlyphId nId, basegfx::B2DPolyPolygon& rB2
         return true;
     }
 
-    tools::Long nMaxPoints = 1 + rOutline.n_points * 3;
+    const sal_uInt16 nMaxPoints
+        = std::min<sal_uInt32>(1 + sal_uInt32(rOutline.n_points) * 3, SAL_MAX_UINT16);
     tools::PolyPolygon aToolPolyPolygon;
     PolyArgs aPolyArg( aToolPolyPolygon, nMaxPoints );
 
