@@ -1422,8 +1422,12 @@ getslidecontenthashes
 
     Returns the content hash of every slide of an Impress presentation, in
     slide order.
-    Response: slidecontenthashes: {"slides":[{"guid":"<id>","hash":"<hash>"},...]}
+    Response: slidecontenthashes: {"slides":[{"guid":"<id>","hash":"<hash>",
+                                              "section":"<section id>"},...]}
     <id> is the identifier of the slide and <hash> is 32 hexadecimal digits.
+    <section id> is the identifier of the section that holds the slide, empty
+    for a slide outside any section, and left out when the section has no
+    identifier.
     Two slides of the same content have the same hash. The hash covers the
     shapes, the text, the notes, the transition and the animations of the
     slide, its master page and the styles they name, and leaves out the name,

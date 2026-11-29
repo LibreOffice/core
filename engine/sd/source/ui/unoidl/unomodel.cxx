@@ -4573,11 +4573,20 @@ void SdXImpressDocument::getCommandValues(::tools::JsonWriter& rJsonWriter,
         auto aSlides = rJsonWriter.startArray("slides");
         if (!mpDoc)
             return;
+        const sd::SlideSectionManager& rSections = mpDoc->GetSectionManager();
+        sal_Int32 nSlide = 0;
         for (const sd::SlideContentHash& rSlide : sd::ComputeSlideContentHashes(*mpDoc))
         {
             auto aSlide = rJsonWriter.startStruct();
             rJsonWriter.put("guid", rSlide.maGuid);
             rJsonWriter.put("hash", rSlide.maHash);
+            // The section that holds the slide, by its identifier, empty for a slide outside
+            // any section. A slide in a section with no identifier names none.
+            const sal_Int32 nSection = rSections.GetSectionIndexForSlide(nSlide++);
+            if (nSection < 0)
+                rJsonWriter.put("section", OUString());
+            else if (!rSections.GetSection(nSection).maId.isEmpty())
+                rJsonWriter.put("section", rSections.GetSection(nSection).maId);
         }
         return;
     }
