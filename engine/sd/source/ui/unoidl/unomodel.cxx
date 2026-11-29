@@ -242,6 +242,7 @@
 #include <Window.hxx>
 #include <optsitem.hxx>
 #include <SlideLink.hxx>
+#include <SlideContentHash.hxx>
 #include <SlideLinkManager.hxx>
 #include <SlideshowLayerRenderer.hxx>
 
@@ -8820,6 +8821,10 @@ bool SdXImpressDocument::exportPages(const std::vector<sal_Int32>& rPages, const
         if (!aWrittenSections.empty())
             pTarget->GetSectionManager().RestoreSectionsSnapshot(aWrittenSections);
     }
+
+    // Each written slide records the content hash it has in this document. A page keeps its
+    // identifier in the written presentation, so the hash is recorded under it.
+    pTarget->GetSlideLinkManager().SetOriginHashes(sd::ComputeSlideContentHashes(*mpDoc));
 
     try
     {

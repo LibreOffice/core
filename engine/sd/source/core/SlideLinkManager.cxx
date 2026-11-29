@@ -638,6 +638,33 @@ void SlideLinkManager::WriteLinks(tools::JsonWriter& rJsonWriter) const
     }
 }
 
+void SlideLinkManager::SetOriginHashes(const std::vector<SlideContentHash>& rHashes)
+{
+    std::vector<SlideLinkRecord> aRecords;
+    for (const SlideContentHash& rSlide : rHashes)
+    {
+        if (SlideLink::GetPageIndex(mrDoc, rSlide.maGuid) < 0 || !isContentHash(rSlide.maHash))
+            continue;
+
+        SlideLinkRecord aRecord;
+        aRecord.meKind = SlideLinkKind::Slide;
+        aRecord.maId = rSlide.maGuid;
+        aRecord.maSource = SlideLink::OriginReference();
+        aRecord.maSourceId = rSlide.maGuid;
+        aRecord.maSourceHash = rSlide.maHash;
+        aRecord.maSlides = { rSlide.maGuid };
+        aRecords.push_back(std::move(aRecord));
+    }
+    Put(std::move(aRecords));
+}
+
+OUString SlideLinkManager::GetOriginHash(std::u16string_view rGuid) const
+{
+    const SlideLinkRecord* pRecord = Find(SlideLinkKind::Slide, rGuid);
+    return pRecord && pRecord->maSource == SlideLink::OriginReference() ? pRecord->maSourceHash
+                                                                         : OUString();
+}
+
 bool SlideLinkManager::AddSource(const OUString& rSource, const OUString& rName)
 {
     if (!SlideLink::IsReadablePersistentLink(rSource))
@@ -828,6 +855,7 @@ std::vector<SlideLinkRecord> SlideLinkManager::MakeSlideRecords(
         const OUString aSourceSlideName = aOriginPage.isEmpty() ? rReadNames[nSlide] : aOriginPage;
         aRecord.maSourceId = pReadPage->GetGuid().getOUString();
         aRecord.maName = getOwnRecordableName(aSourceSlideName);
+        aRecord.maSourceHash = rSource.GetSlideLinkManager().GetOriginHash(aRecord.maSourceId);
         aRecords.push_back(std::move(aRecord));
     }
     return aRecords;

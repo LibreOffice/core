@@ -32,6 +32,8 @@ class SdDrawDocument;
 
 namespace sd
 {
+struct SlideContentHash;
+
 /// The unit of a source document a link holds a copy of.
 enum class SlideLinkKind
 {
@@ -280,6 +282,18 @@ public:
         @return true when the link held and is off now.
     */
     bool Break(SlideLinkKind eKind, std::u16string_view rId, bool bDeep);
+
+    /** Records, in a presentation written out of another document, the content hash each of its
+        slides had in that document. rHashes may list slides this presentation does not hold. A
+        reader of the file learns from it whether a slide still holds what it held at an earlier
+        read. Each hash is kept as a link of its slide to the origin reference, with no undo
+        action.
+    */
+    void SetOriginHashes(const std::vector<SlideContentHash>& rHashes);
+
+    /// The content hash the slide rGuid of a written presentation had in the document it was
+    /// written from, or empty when the file records none.
+    OUString GetOriginHash(std::u16string_view rGuid) const;
 
     /// The kept sources, in the order they were recorded.
     const std::vector<SlideLinkSource>& GetSources() const { return maSources; }
