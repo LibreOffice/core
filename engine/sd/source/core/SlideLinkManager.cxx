@@ -1162,8 +1162,8 @@ sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& r
         // reported with the slides.
         const std::optional<std::vector<OUString>> oNames = GetSectionReadNames(rSection, *pSource);
         const sal_Int32 nCount
-            = oNames ? RefreshSection(rSection, *pSource, *oNames, rLastModifiedTime, rName) : 0;
-        if (nCount > 0)
+            = oNames ? RefreshSection(rSection, *pSource, *oNames, rLastModifiedTime, rName) : -1;
+        if (nCount >= 0)
             nRefreshed += nCount;
         else
             addNotUpdated(pNotUpdated, rSection.maSlides);
@@ -1173,7 +1173,7 @@ sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& r
         // A presentation whose pages could not be read keeps its slides, reported the same way.
         const sal_Int32 nCount
             = RefreshPresentation(rPresentation, *pSource, rLastModifiedTime, rName);
-        if (nCount > 0)
+        if (nCount >= 0)
             nRefreshed += nCount;
         else
             addNotUpdated(pNotUpdated, rPresentation.maSlides);
@@ -1317,6 +1317,164 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
     return nRefreshed;
 }
 
+sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
+                                           SdDrawDocument& rSource,
+                                           const std::vector<OUString>& rReadNames,
+                                           const OUString& rSourceName,
+                                           const OUString& rLastModifiedTime,
+                                           std::vector<SlideLinkRecord>& rSlideRecords,
+                                           sal_Int32& rSlideCount)
+{
+    rtl::Reference<SdXImpressDocument> xModel(mrDoc.getUnoModel());
+    if (!xModel.is())
+        return -1;
+    rtl::Reference<SdDrawPagesAccess> xPages = xModel->getSdDrawPages();
+    const InsertBookmarkOptions aOptions
+        = InsertBookmarkOptions::ForSlideImport(/*bKeepDesign=*/true);
+    // Reads the slides rNames in after the slide at nSlide, and links them. The slides keep the
+    // design of the source, as a refreshed slide does.
+    const auto aReadAfter
+        = [&](const std::vector<OUString>& rNames, sal_Int32 nSlide) -> sal_Int32
+    {
+        const sal_Int32 nCount = SlideLink::InsertPages(
+            mrDoc, rSource, rNames, aOptions,
+            nSlide + 1 < mrDoc.GetSdPageCount(PageKind::Standard)
+                ? static_cast<sal_uInt16>(2 * (nSlide + 1) + 1)
+                : 0xFFFF);
+        if (nCount > 0)
+        {
+            std::vector<SlideLinkRecord> aRecords = MakeSlideRecords(
+                rSource, rNames, nSlide + 1, nCount, {}, rSourceName, rLastModifiedTime);
+            rSlideRecords.insert(rSlideRecords.end(), aRecords.begin(), aRecords.end());
+        }
+        return nCount;
+    };
+    const auto aRemove = [&xPages](sal_Int32 nSlide)
+    {
+        cpo::uno::Reference<css::drawing::XDrawPage> xPage(xPages->getDrawPageByIndex(nSlide));
+        xPages->remove(xPage);
+    };
+
+    // The slide that holds each source slide already, by the identifier of the source slide: a
+    // slide linked to it under a content hash.
+    const sal_Int32 nOldCount = nEnd - nStart;
+    std::map<OUString, std::pair<sal_Int32, OUString>> aHeld;
+    for (sal_Int32 nOld = 0; nOld < nOldCount; ++nOld)
+    {
+        const SdPage* pPage
+            = mrDoc.GetSdPage(static_cast<sal_uInt16>(nStart + nOld), PageKind::Standard);
+        const SlideLinkRecord* pLink
+            = pPage ? Find(SlideLinkKind::Slide, pPage->GetGuid().getOUString()) : nullptr;
+        if (pLink && pLink->maSource == rSourceName && !pLink->maSourceHash.isEmpty())
+            aHeld[pLink->maSourceId] = { nOld, pLink->maSourceHash };
+    }
+
+    // For each source slide, the slide that stays for it, or -1 for a slide to read. The slides
+    // that stay are in the order they stand in now.
+    std::vector<sal_Int32> aKept(rReadNames.size(), -1);
+    std::vector<bool> aStays(nOldCount, false);
+    sal_Int32 nNextOld = 0;
+    bool bAnyKept = false;
+    bool bAllFound = true;
+    for (size_t nRead = 0; nRead < rReadNames.size(); ++nRead)
+    {
+        bool bIsMasterPage = false;
+        const sal_uInt16 nPage = rSource.GetPageByName(rReadNames[nRead], bIsMasterPage);
+        const SdPage* pPage = nPage == SDRPAGE_NOTFOUND || bIsMasterPage
+                                  ? nullptr
+                                  : dynamic_cast<const SdPage*>(rSource.GetPage(nPage));
+        if (!pPage)
+        {
+            bAllFound = false;
+            break;
+        }
+
+        const OUString aGuid = pPage->GetGuid().getOUString();
+        const auto itHeld = aHeld.find(aGuid);
+        if (itHeld != aHeld.end() && itHeld->second.first >= nNextOld
+            && itHeld->second.second == rSource.GetSlideLinkManager().GetOriginHash(aGuid))
+        {
+            aKept[nRead] = itHeld->second.first;
+            aStays[itHeld->second.first] = true;
+            nNextOld = itHeld->second.first + 1;
+            bAnyKept = true;
+        }
+    }
+
+    // The slides stay only when every source slide was found, so that no read fails once the
+    // first one is done.
+    if (!bAllFound || !bAnyKept || (aKept.front() < 0 && aStays.front()))
+    {
+        // The fresh slides go in after the old ones, so they join the section the old ones are
+        // in and the run always holds slides. Then the old slides go.
+        rSlideCount = aReadAfter(rReadNames, nEnd - 1);
+        // A read that brought no slide in replaces nothing.
+        if (rSlideCount <= 0)
+            return -1;
+
+        for (sal_Int32 nSlide = nEnd - 1; nSlide >= nStart; --nSlide)
+            aRemove(nSlide);
+        return rSlideCount;
+    }
+
+    // Each run of source slides to read goes in before the slide that stays after it, or after
+    // the last slide when none does. The runs are read from the last one back, so the slides
+    // before a run stand where they stood.
+    std::vector<OUString> aGone;
+    for (sal_Int32 nOld = 0; nOld < nOldCount; ++nOld)
+    {
+        if (!aStays[nOld])
+            aGone.push_back(mrDoc.GetSdPage(static_cast<sal_uInt16>(nStart + nOld),
+                                            PageKind::Standard)
+                                ->GetGuid()
+                                .getOUString());
+    }
+    sal_Int32 nReadCount = 0;
+    sal_Int32 nBefore = nOldCount;
+    for (size_t nPast = rReadNames.size(); nPast > 0;)
+    {
+        if (aKept[nPast - 1] >= 0)
+        {
+            nBefore = aKept[nPast - 1];
+            --nPast;
+            continue;
+        }
+
+        size_t nFirst = nPast - 1;
+        while (nFirst > 0 && aKept[nFirst - 1] < 0)
+            --nFirst;
+        const std::vector<OUString> aNames(rReadNames.begin() + nFirst, rReadNames.begin() + nPast);
+        if (aReadAfter(aNames, nStart + nBefore - 1) != static_cast<sal_Int32>(aNames.size()))
+        {
+            SAL_WARN("sd", "slide link refresh: a slide of the file could not be read");
+            return -1;
+        }
+        nReadCount += static_cast<sal_Int32>(aNames.size());
+        nPast = nFirst;
+    }
+
+    for (sal_Int32 nSlide = nStart + nOldCount + nReadCount - 1; nSlide >= nStart; --nSlide)
+    {
+        const SdPage* pPage = mrDoc.GetSdPage(static_cast<sal_uInt16>(nSlide), PageKind::Standard);
+        if (pPage && contains(aGone, pPage->GetGuid().getOUString()))
+            aRemove(nSlide);
+    }
+
+    // The slides that stayed hold what their source slides hold, as of this read.
+    rSlideCount = static_cast<sal_Int32>(rReadNames.size());
+    for (sal_Int32 nSlide = nStart; nSlide < nStart + rSlideCount; ++nSlide)
+    {
+        const SdPage* pPage = mrDoc.GetSdPage(static_cast<sal_uInt16>(nSlide), PageKind::Standard);
+        for (SlideLinkRecord& rLink : maLinks)
+        {
+            if (pPage && rLink.meKind == SlideLinkKind::Slide
+                && rLink.maId == pPage->GetGuid().getOUString())
+                rLink.maLastModifiedTime = rLastModifiedTime;
+        }
+    }
+    return nReadCount;
+}
+
 sal_Int32 SlideLinkManager::RefreshSection(const SlideLinkRecord& rRecord, SdDrawDocument& rSource,
                                            const std::vector<OUString>& rReadNames,
                                            const OUString& rLastModifiedTime, const OUString& rName)
@@ -1330,30 +1488,15 @@ sal_Int32 SlideLinkManager::RefreshSection(const SlideLinkRecord& rRecord, SdDra
     std::vector<SlideLinkRecord> aOldLinks = maLinks;
     const OUString aPresentation = GetParent(rRecord);
 
-    // The fresh slides go in after the old ones, so they join the section and the section always
-    // holds slides. Then the old slides go. The slides keep the design of the source, as a
-    // refreshed slide does.
     const sal_Int32 nStart = rSections.GetSection(nSection).mnStartIndex;
     const sal_Int32 nEnd = nStart + rSections.GetSectionSlideCount(nSection);
-    const sal_uInt16 nInsertPosition = nEnd < mrDoc.GetSdPageCount(PageKind::Standard)
-                                           ? static_cast<sal_uInt16>(2 * nEnd + 1)
-                                           : 0xFFFF;
-    const sal_Int32 nInsertedCount = SlideLink::InsertPages(
-        mrDoc, rSource, rReadNames, InsertBookmarkOptions::ForSlideImport(/*bKeepDesign=*/true),
-        nInsertPosition);
-    // A read that brought no slide in replaces nothing.
-    if (nInsertedCount <= 0)
+    std::vector<SlideLinkRecord> aSlideRecords;
+    sal_Int32 nSlideCount = 0;
+    const sal_Int32 nInsertedCount
+        = ReadUnitSlides(nStart, nEnd, rSource, rReadNames, rRecord.maSource, rLastModifiedTime,
+                         aSlideRecords, nSlideCount);
+    if (nInsertedCount < 0)
         return -1;
-
-    std::vector<SlideLinkRecord> aSlideRecords = MakeSlideRecords(
-        rSource, rReadNames, nEnd, nInsertedCount, {}, rRecord.maSource, rLastModifiedTime);
-
-    rtl::Reference<SdDrawPagesAccess> xPages = xModel->getSdDrawPages();
-    for (sal_Int32 nSlide = nEnd - 1; nSlide >= nStart; --nSlide)
-    {
-        cpo::uno::Reference<css::drawing::XDrawPage> xPage(xPages->getDrawPageByIndex(nSlide));
-        xPages->remove(xPage);
-    }
 
     const sal_Int32 nUpdated = rSections.GetSectionIndexForId(rRecord.maId);
     if (nUpdated < 0)
@@ -1442,30 +1585,17 @@ sal_Int32 SlideLinkManager::RefreshPresentation(const SlideLinkRecord& rRecord,
     std::vector<SlideLinkRecord> aOldLinks = maLinks;
     const std::vector<SlideSection> aOldSections = rSections.GetSectionsSnapshot();
 
-    // The fresh slides go in after the old ones, so they join the last section of the
-    // presentation and the run always holds slides. Then the old slides go, which empties the
-    // other sections of the presentation, and the sections of the file are built over the fresh
-    // slides. The slides keep the design of the source, as a refreshed slide does.
+    // The slides of the presentation are made the slides of the file, and the sections of the
+    // file are built over them afterwards.
     const sal_Int32 nStart = rSections.GetSection(nFirstSection).mnStartIndex;
     const sal_Int32 nEnd = nStart + static_cast<sal_Int32>(rRecord.maSlides.size());
-    const sal_uInt16 nInsertPosition = nEnd < mrDoc.GetSdPageCount(PageKind::Standard)
-                                           ? static_cast<sal_uInt16>(2 * nEnd + 1)
-                                           : 0xFFFF;
-    const sal_Int32 nInsertedCount = SlideLink::InsertPages(
-        mrDoc, rSource, aReadNames, InsertBookmarkOptions::ForSlideImport(/*bKeepDesign=*/true),
-        nInsertPosition);
-    if (nInsertedCount <= 0)
+    std::vector<SlideLinkRecord> aSlideRecords;
+    sal_Int32 nSlideCount = 0;
+    const sal_Int32 nInsertedCount
+        = ReadUnitSlides(nStart, nEnd, rSource, aReadNames, rRecord.maSource, rLastModifiedTime,
+                         aSlideRecords, nSlideCount);
+    if (nInsertedCount < 0)
         return -1;
-
-    std::vector<SlideLinkRecord> aSlideRecords = MakeSlideRecords(
-        rSource, aReadNames, nEnd, nInsertedCount, {}, rRecord.maSource, rLastModifiedTime);
-
-    rtl::Reference<SdDrawPagesAccess> xPages = xModel->getSdDrawPages();
-    for (sal_Int32 nSlide = nEnd - 1; nSlide >= nStart; --nSlide)
-    {
-        cpo::uno::Reference<css::drawing::XDrawPage> xPage(xPages->getDrawPageByIndex(nSlide));
-        xPages->remove(xPage);
-    }
 
     // A section of the file that is linked under the presentation keeps the identifier it has
     // here, the section of the pages outside any section among them, which names no section of
@@ -1541,7 +1671,7 @@ sal_Int32 SlideLinkManager::RefreshPresentation(const SlideLinkRecord& rRecord,
     }
     for (const SlideSection& rSection : aSectionsBetween)
     {
-        if (rSection.mnStartIndex >= nStart + nInsertedCount)
+        if (rSection.mnStartIndex >= nStart + nSlideCount)
             aNewSections.push_back(rSection);
     }
     rSections.RestoreSectionsSnapshot(aNewSections);

@@ -2350,8 +2350,10 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateSectionInMiddle)
     CPPUNIT_ASSERT(findSectionLink(*pDoc, nSection));
     CPPUNIT_ASSERT_EQUAL(SdResId(STR_DEFAULT_SLIDE_SECTION_NAME), sectionStartingAt(*pDoc, 4));
 
+    // The same file read again holds nothing the section does not hold already, so no slide is
+    // read.
     const sal_uInt16 nMasters = pDoc->GetMasterSdPageCount(PageKind::Standard);
-    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(3),
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(0),
                          pXImpressDocument->refreshSlideLink(
                              u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
                              aUpdatedDeck.GetURL(), OUString(), OUString()));
@@ -2565,8 +2567,9 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkRefreshSectionByIdentifi
     sd::SlideSectionManager& rSections = pDoc->GetSectionManager();
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), rSections.GetSectionSlideCount(0));
 
-    // The refresh takes the one slide the file lists under the section, out of the two it holds.
-    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1),
+    // The refresh leaves the section the one slide the file lists under it, out of the two it
+    // holds. That slide did not change, so it stays the page it is and no slide is read.
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(0),
                          pXImpressDocument->refreshSlideLink(
                              u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr, aWholeDeck.GetURL(),
                              OUString(), OUString()));

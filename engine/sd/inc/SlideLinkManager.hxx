@@ -247,8 +247,10 @@ public:
         every page and every section of the file: a section linked under the presentation
         already, the one of the pages outside any section among them, is read again in place and
         keeps its identifier here, a section new to the file comes in, and a section the file no
-        longer lists goes. Each page read is a page of its own, so the identifiers of the slides
-        change, and a section and a presentation keep their own identifiers. A section takes the
+        longer lists goes. A slide of a section or a presentation that is linked to its source
+        slide under the content hash the file records for that slide stays the page it is. Each
+        page read is a page of its own with an identifier of its own, and a section and a
+        presentation keep their own identifiers. A section takes the
         name rName when its own name is still the name the source section had, a presentation
         records rName as the name of the source document and gives it to the section of the
         pages outside any section the same way, and rLastModifiedTime is recorded either way. A
@@ -442,16 +444,32 @@ private:
     sal_Int32 RefreshSlides(const std::vector<SlideLinkRecord>& rRecords, SdDrawDocument& rSource,
                             const OUString& rLastModifiedTime, std::vector<OString>* pNotUpdated);
 
+    /** Makes the slides from nStart up to nEnd hold what the slides rReadNames of rSource hold,
+        in that order. A slide that is linked to one of those source slides under the content
+        hash the file records for it stays the page it is, when it stands in the same order
+        among the slides that stay. Every other source slide is read into a new page, linked to
+        rSourceName in rSlideRecords, and every other slide goes. When no slide can stay, or a
+        new page would come before the first slide, every source slide is read and every slide
+        goes.
+
+        @param rSlideCount takes the number of slides the run holds afterwards.
+        @return the number of slides read, or -1 when the slides could not be read.
+    */
+    sal_Int32 ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd, SdDrawDocument& rSource,
+                             const std::vector<OUString>& rReadNames, const OUString& rSourceName,
+                             const OUString& rLastModifiedTime,
+                             std::vector<SlideLinkRecord>& rSlideRecords, sal_Int32& rSlideCount);
+
     /// Gives the section of rRecord the slides rReadNames of rSource, and the name rName, or the
-    /// name rSource lists for the section when rName is empty. Returns how many slides it holds
-    /// afterwards, or -1 when the slides could not be read.
+    /// name rSource lists for the section when rName is empty. Returns how many slides were
+    /// read, or -1 when the slides could not be read.
     sal_Int32 RefreshSection(const SlideLinkRecord& rRecord, SdDrawDocument& rSource,
                              const std::vector<OUString>& rReadNames,
                              const OUString& rLastModifiedTime, const OUString& rName);
 
     /// Gives the presentation of rRecord every page and every section of rSource, and the name
-    /// rName, or the name it recorded when rName is empty. Returns how many slides it holds
-    /// afterwards, or -1 when the pages could not be read.
+    /// rName, or the name it recorded when rName is empty. Returns how many slides were read, or
+    /// -1 when the pages could not be read.
     sal_Int32 RefreshPresentation(const SlideLinkRecord& rRecord, SdDrawDocument& rSource,
                                   const OUString& rLastModifiedTime, const OUString& rName);
 

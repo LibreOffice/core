@@ -589,10 +589,12 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     the file the content hash the link recorded is left as it is, with the
     part it holds, and records the time. A section is read by the identifier
     of its source section, which the file lists among the sections of its
-    pages, and holds a fresh copy of each slide of that section and no other
-    slide, in that order, so slides added to the source section come in, slides
-    taken out of it go, and a slide edited in this document is replaced as
-    well; a client asks the user before it sends this. A presentation is read
+    pages, and holds the slides of that section and no other slide, in that
+    order, so slides added to the source section come in, slides taken out of
+    it go, and a slide edited in this document is replaced as well; a client
+    asks the user before it sends this. A slide of a section or a presentation
+    that is left as a slide link is, by its content hash, keeps its part, and
+    count is the number of slides that were read. A presentation is read
     whole, every page and every section of the file: a section the file still
     lists is read again in place and keeps its identifier here, a section new
     to the file comes in, one the file no longer lists goes, and the pages

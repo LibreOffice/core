@@ -1252,12 +1252,14 @@ struct COKitDocument
      * @param pUrl a file: URL of a file on this machine holding a presentation the source wrote
      *        out. A slide link reads the slide it follows from it. A section link reads the
      *        slides the file lists under the identifier of the source section, in order; the
-     *        section then holds a fresh copy of each of those slides and no other slide, so a
-     *        slide edited in this document is replaced as well. A presentation link reads every
-     *        page and every section of the file: a section linked under the presentation already
-     *        keeps its identifier here, a section new to the file comes in, and one the file no
-     *        longer lists goes. Each page read is a page of its own, so the parts of the link
-     *        change and a caller holding them asks for the list again.
+     *        section then holds those slides and no other slide, so a slide edited in this
+     *        document is replaced as well. A presentation link reads every page and every
+     *        section of the file: a section linked under the presentation already keeps its
+     *        identifier here, a section new to the file comes in, and one the file no longer
+     *        lists goes. A slide of a section or a presentation whose source slide has in the
+     *        file the content hash its link recorded stays the page it is. Each page read is a
+     *        page of its own, so the parts of the link change and a caller holding them asks
+     *        for the list again.
      * @param pLastModifiedTime the time the source document was last modified now, recorded on
      *        the link so a later comparison can tell whether it is up to date.
      * @param pName the name the unit has in the source now. A section takes it when the section
