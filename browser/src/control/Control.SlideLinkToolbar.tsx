@@ -119,17 +119,18 @@ class SlideLinkToolbar {
     // The label describes the link the way the slide's thumbnail does.
     const sourceSlide =
       link ? links.getSourceSlideName(link.id) || link.name : '';
+    const sourceName = links.getSourceName(chain[0].source);
     const description =
       link ?
         sourceSlide ?
           _('Linked to {0} in {1}')
             .replace('{0}', () => sourceSlide)
-            .replace('{1}', () => link.source)
-        : _('Linked to {0}').replace('{0}', () => link.source)
+            .replace('{1}', () => sourceName)
+        : _('Linked to {0}').replace('{0}', () => sourceName)
       : (chain[0].unit === 'section' ?
           _('In a section linked to {0}')
         : _('In a presentation linked to {0}')
-        ).replace('{0}', () => chain[0].source);
+        ).replace('{0}', () => sourceName);
 
     const element = (
       <div

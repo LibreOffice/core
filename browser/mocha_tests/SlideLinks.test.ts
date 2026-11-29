@@ -928,6 +928,56 @@ describe('SlideLinks', function () {
 		nodeassert.deepEqual(told, ['1 slide updated from Sales deck.odp.']);
 	});
 
+	it('names a source by its file name and never by its link', function () {
+		const source = 'https://cloud.example/files/Quarterly%20plan.odp?token=1';
+		const linked = {
+			links: [
+				{
+					unit: 'slide',
+					id: outlookPart,
+					source: source,
+					sourceId: outlookGuid,
+					name: 'Outlook',
+					slides: [outlookPart],
+				},
+			],
+		};
+
+		// The storage reports a name for the source.
+		(app as any).remoteLinks = [
+			{ name: 'Plan.odp', persistentLink: source, state: 'connected' },
+		];
+		deliver('slidelinks', { message: linked });
+		sent = [];
+		nodeassert.equal(links.getSourceName(source), 'Plan.odp');
+
+		links.update(outlookPart);
+		pagesStaged('sourceslides-1.odp');
+		refreshEnded(source, 1, 'slide', outlookPart);
+		nodeassert.deepEqual(told, ['1 slide updated from Plan.odp.']);
+
+		// The storage reports no name, so the file name at the end of the link
+		// stands for the source.
+		(app as any).remoteLinks = [{ persistentLink: source, state: 'connected' }];
+		nodeassert.equal(links.getSourceName(source), 'Quarterly plan.odp');
+
+		// A presentation linked to the source recorded the name of its file.
+		deliver('slidelinks', {
+			message: {
+				links: [
+					{
+						unit: 'presentation',
+						id: 'presentation-1',
+						source: source,
+						name: 'Recorded plan.odp',
+						slides: [outlookPart],
+					},
+				],
+			},
+		});
+		nodeassert.equal(links.getSourceName(source), 'Recorded plan.odp');
+	});
+
 	it('leaves the answers of another document alone', function () {
 		documentHoldsLinks();
 		links.update(outlookPart);

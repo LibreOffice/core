@@ -1077,7 +1077,8 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			// names no slide of the source, so %2 is the source then.
 			const sourceSlide =
 				this._map.slideLinks.getSourceSlideName(img._part) || link.name;
-			const values = { '%2': sourceSlide || link.source, '%3': link.source };
+			const sourceName = this._map.slideLinks.getSourceName(link.source);
+			const values = { '%2': sourceSlide || sourceName, '%3': sourceName };
 			const labels = this._linkLabels(img, sourceSlide);
 			values['%1'] = altSlide;
 			img.setAttribute('alt', withPeople(fill(labels[0], values)));
@@ -1533,7 +1534,8 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		}
 
 		const state = this._setLinkMark(badge, id);
-		const label = this._linkMarkLabel(link, state).replace('%1', () => link.source);
+		const sourceName = links.getSourceName(link.source);
+		const label = this._linkMarkLabel(link, state).replace('%1', () => sourceName);
 		badge.setAttribute('aria-label', label);
 		badge.title = label;
 	},

@@ -213,6 +213,28 @@ describe('SlideImportSession', function () {
 		]);
 	});
 
+	it('names a remote link by its file name when the storage gave no name', function () {
+		const link = 'https://cloud.example/files/Quarterly%20plan.odp?token=1#top';
+		nodeassert.equal(
+			SlideImportSession.documentName({
+				name: 'Plan.odp',
+				persistentLink: link,
+			}),
+			'Plan.odp',
+		);
+		nodeassert.equal(
+			SlideImportSession.documentName({ persistentLink: link }),
+			'Quarterly plan.odp',
+		);
+		// A name that does not decode stays as the link spells it.
+		nodeassert.equal(
+			SlideImportSession.fileNameOfLink(
+				'https://cloud.example/files/100%.odp/',
+			),
+			'100%.odp',
+		);
+	});
+
 	it('keeps the pick once the whole source is in', function () {
 		sourceShown();
 		session.setSelection([0, 2]);

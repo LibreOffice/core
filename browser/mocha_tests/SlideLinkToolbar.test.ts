@@ -141,6 +141,7 @@ describe('SlideLinkToolbar', function () {
 				currentPart: () => current,
 				linksOf: linksOf,
 				getSourceSlideName: () => '',
+				getSourceName: (source: string) => source,
 				isOutdated: (id: string) => outdated.has(id),
 				getSourceState: () => sourceState,
 				isUpdatable: () => readable(),

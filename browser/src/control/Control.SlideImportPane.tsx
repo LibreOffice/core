@@ -1236,7 +1236,11 @@ class SlideImportPane {
           <span class="slide-import-section-choice-note">
             {_(
               'Linked to its section in {0}. Update Links brings in later changes.',
-            ).replace('{0}', () => (source ? source.name : session.fileName))}
+            ).replace('{0}', () =>
+              source ?
+                source.name
+              : SlideImportSession.fileNameOfLink(session.fileName),
+            )}
           </span>
         )}
       </div>

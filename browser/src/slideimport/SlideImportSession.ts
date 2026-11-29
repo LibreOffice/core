@@ -464,12 +464,25 @@ class SlideImportSession {
 	}
 
 	// The remote link as the user knows it: the name the server gave it, or
-	// its persistent link when the server gave none.
+	// the file name at the end of its persistent link when the server gave
+	// none.
 	public static documentName(doc: {
 		name?: string;
 		persistentLink: string;
 	}): string {
-		return doc.name || doc.persistentLink;
+		return doc.name || SlideImportSession.fileNameOfLink(doc.persistentLink);
+	}
+
+	// The file name a persistent link ends in: its last path segment, decoded,
+	// with the query and the fragment left out.
+	public static fileNameOfLink(persistentLink: string): string {
+		const path = persistentLink.split(/[?#]/)[0].replace(/\/+$/, '');
+		const last = path.substring(path.lastIndexOf('/') + 1);
+		try {
+			return decodeURIComponent(last);
+		} catch {
+			return last;
+		}
 	}
 
 	// Whether a remote link is the one a source names.
