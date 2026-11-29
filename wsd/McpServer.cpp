@@ -174,17 +174,17 @@ std::string makeInitializeResult(const Poco::Dynamic::Var& id, const std::string
 }
 
 // Add a string property to a schema properties object.
-void addStringProperty(Poco::JSON::Object::Ptr properties, const std::string& name,
+void addStringProperty(Poco::JSON::Object& properties, const std::string& name,
                        const std::string& description)
 {
     Poco::JSON::Object::Ptr property = new Poco::JSON::Object();
     property->set("type", "string");
     property->set("description", description);
-    properties->set(name, property);
+    properties.set(name, property);
 }
 
 // Add a string property whose value must be one of the given names.
-void addEnumProperty(Poco::JSON::Object::Ptr properties, const std::string& name,
+void addEnumProperty(Poco::JSON::Object& properties, const std::string& name,
                      const std::string& description, const std::vector<std::string>& allowed)
 {
     Poco::JSON::Object::Ptr property = new Poco::JSON::Object();
@@ -194,12 +194,12 @@ void addEnumProperty(Poco::JSON::Object::Ptr properties, const std::string& name
     for (const std::string& value : allowed)
         values->add(value);
     property->set("enum", values);
-    properties->set(name, property);
+    properties.set(name, property);
 }
 
 // Add the properties that say which document to work on. Every tool shares these, so they are
 // described in one place.
-void addInputProperties(Poco::JSON::Object::Ptr properties)
+void addInputProperties(Poco::JSON::Object& properties)
 {
     addStringProperty(properties, "data",
                       "The document bytes encoded as base64. Pass exactly one of data or "
@@ -224,7 +224,7 @@ const std::string OutputDescription =
     "MB comes as a download_url even with \"inline\".";
 
 // Add the output property that says how a produced document is returned.
-void addOutputProperty(Poco::JSON::Object::Ptr properties)
+void addOutputProperty(Poco::JSON::Object& properties)
 {
     addEnumProperty(properties, "output",
                     "How the produced document is returned. \"inline\" returns the document in "
@@ -244,23 +244,23 @@ Poco::JSON::Object::Ptr makeObjectSchema(const Poco::JSON::Object::Ptr& properti
 Poco::JSON::Object::Ptr makeExtractDocumentStructureSchema()
 {
     Poco::JSON::Object::Ptr properties = new Poco::JSON::Object();
-    addInputProperties(properties);
+    addInputProperties(*properties);
     addStringProperty(
-        properties, "filter",
+        *properties, "filter",
         "Which view of the document to return. For a text document: \"text\" (the body as "
         "markdown), \"contentcontrol\", \"charts\", \"docprops\" (the document properties) "
         "or \"trackchanges\". For a spreadsheet: \"text\" only. For a presentation: \"text\" "
         "(the text and speaker notes of every slide) or \"slides\" (the layout, master, objects "
         "and speaker notes of every slide). Left out, a text document gives every view except "
         "\"text\", and a presentation gives \"slides\".");
-    addStringProperty(properties, "range",
+    addStringProperty(*properties, "range",
                       "For a spreadsheet, the cell range the text view is limited to, such as "
                       "\"A1:D100\".");
-    addStringProperty(properties, "sheet",
+    addStringProperty(*properties, "sheet",
                       "For a spreadsheet, the name of the sheet the text view shows. Left out, it "
                       "shows the active sheet. The text view lists the name of every sheet under "
                       "Sheets.");
-    addStringProperty(properties, "target",
+    addStringProperty(*properties, "target",
                       "For a text document, the link target the text view is limited to, copied "
                       "exactly as extract_link_targets gives it, such as "
                       "\"1.Introduction|outline\".");
@@ -270,7 +270,7 @@ Poco::JSON::Object::Ptr makeExtractDocumentStructureSchema()
 Poco::JSON::Object::Ptr makeExtractLinkTargetsSchema()
 {
     Poco::JSON::Object::Ptr properties = new Poco::JSON::Object();
-    addInputProperties(properties);
+    addInputProperties(*properties);
     return makeObjectSchema(properties);
 }
 
@@ -291,45 +291,45 @@ std::string makeExtractLinkTargetsDescription()
 }
 
 // Mark the named properties as required in a schema.
-void setRequired(Poco::JSON::Object::Ptr schema, const std::vector<std::string>& names)
+void setRequired(Poco::JSON::Object& schema, const std::vector<std::string>& names)
 {
     Poco::JSON::Array::Ptr required = new Poco::JSON::Array();
     for (const std::string& name : names)
         required->add(name);
-    schema->set("required", required);
+    schema.set("required", required);
 }
 
 Poco::JSON::Object::Ptr makeConvertDocumentSchema()
 {
     Poco::JSON::Object::Ptr properties = new Poco::JSON::Object();
-    addInputProperties(properties);
-    addStringProperty(properties, "format",
+    addInputProperties(*properties);
+    addStringProperty(*properties, "format",
                       "The target file format as an extension, for example \"pdf\", \"odt\" or "
                       "\"docx\".");
-    addStringProperty(properties, "options",
+    addStringProperty(*properties, "options",
                       "Filter options passed to the document engine, in the same form the "
                       "convert-to endpoint accepts.");
-    addStringProperty(properties, "lang",
+    addStringProperty(*properties, "lang",
                       "The language to load the document in, as a language tag such as \"en-US\".");
-    addOutputProperty(properties);
+    addOutputProperty(*properties);
     Poco::JSON::Object::Ptr schema = makeObjectSchema(properties);
-    setRequired(schema, { "format" });
+    setRequired(*schema, { "format" });
     return schema;
 }
 
 Poco::JSON::Object::Ptr makeTransformDocumentStructureSchema()
 {
     Poco::JSON::Object::Ptr properties = new Poco::JSON::Object();
-    addInputProperties(properties);
-    addStringProperty(properties, "transform",
+    addInputProperties(*properties);
+    addStringProperty(*properties, "transform",
                       "A JSON string describing the changes to make, following the transform "
                       "grammar.");
-    addStringProperty(properties, "format",
+    addStringProperty(*properties, "format",
                       "The file format the changed document is returned in, as an extension. When "
                       "it is left out the document is returned in the format it came in.");
-    addOutputProperty(properties);
+    addOutputProperty(*properties);
     Poco::JSON::Object::Ptr schema = makeObjectSchema(properties);
-    setRequired(schema, { "transform" });
+    setRequired(*schema, { "transform" });
     return schema;
 }
 
@@ -386,7 +386,7 @@ std::string makeListDesignTemplatesDescription()
 Poco::JSON::Object::Ptr makeSlideBlockSchema()
 {
     Poco::JSON::Object::Ptr properties = new Poco::JSON::Object();
-    addEnumProperty(properties, "kind", "What the block holds: bullet items, or a run of text.",
+    addEnumProperty(*properties, "kind", "What the block holds: bullet items, or a run of text.",
                     { "bullets", "text" });
 
     Poco::JSON::Object::Ptr itemText = new Poco::JSON::Object();
@@ -397,10 +397,10 @@ Poco::JSON::Object::Ptr makeSlideBlockSchema()
     items->set("description", "The bullet items of a \"bullets\" block, one string for each.");
     properties->set("items", items);
 
-    addStringProperty(properties, "heading",
+    addStringProperty(*properties, "heading",
                       "The label above the items of a \"bullets\" block, on a two-column or "
                       "comparison slide.");
-    addStringProperty(properties, "text", "The text of a \"text\" block.");
+    addStringProperty(*properties, "text", "The text of a \"text\" block.");
     return makeObjectSchema(properties);
 }
 
@@ -414,23 +414,23 @@ Poco::JSON::Object::Ptr makeSlideSchema()
     blocks->set("description", "The content of the slide, in the order it appears.");
 
     Poco::JSON::Object::Ptr imageProperties = new Poco::JSON::Object();
-    addStringProperty(imageProperties, "brief", "What the picture on the slide shows.");
-    addStringProperty(imageProperties, "alt", "The text that stands in for the picture.");
+    addStringProperty(*imageProperties, "brief", "What the picture on the slide shows.");
+    addStringProperty(*imageProperties, "alt", "The text that stands in for the picture.");
     Poco::JSON::Object::Ptr image = makeObjectSchema(imageProperties);
     image->set("description", "The picture the slide carries.");
 
     Poco::JSON::Object::Ptr properties = new Poco::JSON::Object();
-    addEnumProperty(properties, "part", "Where the slide sits in the deck.",
+    addEnumProperty(*properties, "part", "Where the slide sits in the deck.",
                     DeckSpec::partNames());
-    addEnumProperty(properties, "intent", "What the slide is for, which settles its layout.",
+    addEnumProperty(*properties, "intent", "What the slide is for, which settles its layout.",
                     DeckSpec::intentNames());
-    addStringProperty(properties, "title", "The title of the slide.");
+    addStringProperty(*properties, "title", "The title of the slide.");
     properties->set("blocks", blocks);
-    addStringProperty(properties, "notes", "The speaker notes of the slide.");
+    addStringProperty(*properties, "notes", "The speaker notes of the slide.");
     properties->set("image", image);
 
     Poco::JSON::Object::Ptr slide = makeObjectSchema(properties);
-    setRequired(slide, { "part", "intent", "title" });
+    setRequired(*slide, { "part", "intent", "title" });
     return slide;
 }
 
@@ -447,20 +447,20 @@ Poco::JSON::Object::Ptr makeCreatePresentationSchema()
     Poco::JSON::Object::Ptr specProperties = new Poco::JSON::Object();
     specProperties->set("slides", slides);
     spec->set("properties", specProperties);
-    setRequired(spec, { "slides" });
+    setRequired(*spec, { "slides" });
 
     Poco::JSON::Object::Ptr properties = new Poco::JSON::Object();
     properties->set("spec", spec);
-    addStringProperty(properties, "design",
+    addStringProperty(*properties, "design",
                       "The name of a design template from list_design_templates. Leave it out to "
                       "build the deck unstyled.");
-    addStringProperty(properties, "format",
+    addStringProperty(*properties, "format",
                       "The file format of the produced presentation, as an extension. Defaults to "
                       "\"odp\".");
-    addOutputProperty(properties);
+    addOutputProperty(*properties);
 
     Poco::JSON::Object::Ptr schema = makeObjectSchema(properties);
-    setRequired(schema, { "spec" });
+    setRequired(*schema, { "spec" });
     return schema;
 }
 
