@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.librelogo\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 11:57+0000\n"
-"PO-Revision-Date: 2026-11-25 10:44+0000\n"
+"PO-Revision-Date: 2026-11-28 07:21+0000\n"
 "Last-Translator: Rob Pearson <rob.dunedin@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "collabora-online/extensions/librelogo/en_GB/>\n"
@@ -125,59 +125,59 @@ msgstr "LibreLogo"
 
 #: index.html:55
 msgid "Load an example…"
-msgstr ""
+msgstr "Load an example…"
 
 #: panel.js:458
 msgid "Loaded the document text."
-msgstr ""
+msgstr "Loaded the document text."
 
 #: panel.js:448
 msgid "Loaded the program from %1."
-msgstr ""
+msgstr "Loaded the program from %1."
 
 #: panel.js:458
 msgid "Loaded the selected text."
-msgstr ""
+msgstr "Loaded the selected text."
 
 #: ui.json:notebookbar.tab
 msgid "Logo"
-msgstr ""
+msgstr "Logo"
 
 #: index.html:34
 msgid "Logo language: commands are read in this language and in English"
-msgstr ""
+msgstr "Logo language: commands are read in this language and in English"
 
 #: panel.js:188
 msgid "No LibreLogo drawing in the document."
-msgstr ""
+msgstr "No LibreLogo drawing in the document."
 
 #: index.html:65
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: index.html:71
 msgid "Options"
-msgstr ""
+msgstr "Options"
 
 #: index.html:73
 msgid "Place it"
-msgstr ""
+msgstr "Place it"
 
 #: ui.json:notebookbar.group.logoProgram index.html:44
 msgid "Program"
-msgstr ""
+msgstr "Program"
 
 #: panel.js:472
 msgid "Program written to the document."
-msgstr ""
+msgstr "Program written to the document."
 
 #: index.html:48
 msgid "Recover the program embedded in an exported .svg file"
-msgstr ""
+msgstr "Recover the program embedded in an exported .svg file"
 
 #: index.html:80
 msgid "Remove the drawing from the document"
-msgstr ""
+msgstr "Remove the drawing from the document"
 
 #: ui.json:commands.right
 msgid "Right"
@@ -185,91 +185,93 @@ msgstr "Right"
 
 #: panel.js:411
 msgid "Rosette"
-msgstr ""
+msgstr "Rosette"
 
 #: index.html:20
 msgid "Run"
-msgstr ""
+msgstr "Run"
 
 #: ui.json:commands.run
 msgid "Run Logo Program"
-msgstr ""
+msgstr "Run Logo Program"
 
 #: index.html:20
 msgid "Run the Logo program (Ctrl+Enter)"
-msgstr ""
+msgstr "Run the Logo program (Ctrl+Enter)"
 
 #: panel.js:255
 msgid "Running the document text."
-msgstr ""
+msgstr "Running the document text."
 
 #: panel.js:255
 msgid "Running the selected text."
-msgstr ""
+msgstr "Running the selected text."
 
 #: panel.js:387
 msgid "Saved %1"
-msgstr ""
+msgstr "Saved %1"
 
 #: index.html:79
 msgid "Show the turtle in the inserted drawing"
-msgstr ""
+msgstr "Show the turtle in the inserted drawing"
 
 #: panel.js:410
 msgid "Square spiral"
-msgstr ""
+msgstr "Square spiral"
 
 #: panel.js:409
 msgid "Star"
-msgstr ""
+msgstr "Star"
 
 #: ui.json:commands.stop index.html:21
 msgid "Stop"
-msgstr ""
+msgstr "Stop"
 
 #: index.html:21
 msgid "Stop the program"
-msgstr ""
+msgstr "Stop the program"
 
 #: panel.js:252
 msgid ""
 "The document is empty. Type a program in the editor or in the document."
-msgstr ""
+msgstr "The document is empty. Type a program in the editor or in the document."
 
 #: panel.js:467
 msgid "The editor is empty, so there is no program to write to the document."
-msgstr ""
+msgstr "The editor is empty, so there is no program to write to the document."
 
 #: index.html:47
 msgid "To document"
-msgstr ""
+msgstr "To document"
 
 #: panel.js:412
 msgid "Tree"
-msgstr ""
+msgstr "Tree"
 
 #: ui.json:notebookbar.group.logoTurtle
 msgid "Turtle"
-msgstr ""
+msgstr "Turtle"
 
 #: index.html:33
 msgid "Turtle canvas"
-msgstr ""
+msgstr "Turtle canvas"
 
 #: panel.js:90
 msgid "Using A4 page size: %1"
-msgstr ""
+msgstr "Using A4 page size: %1"
 
 #: index.html:47
 msgid ""
 "Write the editor's program into the document, over the selection or at the "
 "cursor"
 msgstr ""
+"Write the editor's program into the document, over the selection or at the "
+"cursor"
 
 #: index.html:76
 msgid "at the cursor, as an inline image"
-msgstr ""
+msgstr "at the cursor, as an inline image"
 
 #: index.html:75
 msgid "on the page where the turtle drew"
-msgstr ""
+msgstr "on the page where the turtle drew"

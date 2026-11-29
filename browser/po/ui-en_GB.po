@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-25 10:44+0000\n"
+"PO-Revision-Date: 2026-11-29 02:35+0000\n"
 "Last-Translator: Rob Pearson <rob.dunedin@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/en_GB/>\n"
@@ -3389,10 +3389,12 @@ msgid ""
 "Describe the image you want to generate. For example: \"A watercolour of a "
 "mountain lake at sunrise\"."
 msgstr ""
+"Describe the image you want to generate. For example: \"A watercolour of a "
+"mountain lake at sunrise\"."
 
 #: src/control/Control.AIChatSidebar.ts:4868
 msgid "Write speaker notes for the current slide."
-msgstr ""
+msgstr "Write speaker notes for the current slide."
 
 #: src/control/Control.AIChatSidebar.ts:4901
 msgid ""
@@ -3431,6 +3433,8 @@ msgid ""
 "The table shows what each cell displays. The \"Formulas:\" list below it "
 "gives the formula of each cell that has one."
 msgstr ""
+"The table shows what each cell displays. The \"Formulas:\" list below it "
+"gives the formula of each cell that has one."
 
 #: src/control/Control.AIChatSidebar.ts:4926
 msgid ""
@@ -3476,19 +3480,19 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:204
 msgid "Images stored with more detail than a slide can show"
-msgstr ""
+msgstr "Images stored with more detail than a slide can show"
 
 #: src/control/Control.CleanupSidebar.ts:207
 msgid "Images stored at more than %1 DPI, more detail than a slide can show"
-msgstr ""
+msgstr "Images stored at more than %1 DPI, more detail than a slide can show"
 
 #: src/control/Control.CleanupSidebar.ts:224
 msgid "High-resolution images"
-msgstr ""
+msgstr "High-resolution images"
 
 #: src/control/Control.CleanupSidebar.ts:230
 msgid "Cropped images"
-msgstr ""
+msgstr "Cropped images"
 
 #: src/control/Control.CleanupSidebar.ts:236
 #: src/control/Control.BackstageView.ts:1261
@@ -3500,43 +3504,40 @@ msgid "Slides"
 msgstr "Slides"
 
 #: src/control/Control.CleanupSidebar.ts:241
-#, fuzzy
 msgid "Hidden slides"
-msgstr "Hide slides"
+msgstr "Hidden slides"
 
 #: src/control/Control.CleanupSidebar.ts:246
-#, fuzzy
 msgid "Unused master slides"
-msgstr "Unused master slides (%1)"
+msgstr "Unused master slides"
 
 #: src/control/Control.CleanupSidebar.ts:252
 msgid "For sharing"
-msgstr ""
+msgstr "For sharing"
 
 #: src/control/Control.CleanupSidebar.ts:254
 msgid "Speaker notes"
-msgstr ""
+msgstr "Speaker notes"
 
 #: src/control/Control.CleanupSidebar.ts:258
-#, fuzzy
 msgid "Embedded objects"
-msgstr "Embedded objects (%1)"
+msgstr "Embedded objects"
 
 #: src/control/Control.CleanupSidebar.ts:359
 msgid "images left alone"
-msgstr ""
+msgstr "images left alone"
 
 #: src/control/Control.CleanupSidebar.ts:361
 msgid "%1 DPI, quality %2 %"
-msgstr ""
+msgstr "%1 DPI, quality %2 %"
 
 #: src/control/Control.CleanupSidebar.ts:374
 msgid "%1 can be cleaned up"
-msgstr ""
+msgstr "%1 can be cleaned up"
 
 #: src/control/Control.CleanupSidebar.ts:376
 msgid "%1 (%2%) can be cleaned up"
-msgstr ""
+msgstr "%1 (%2%) can be cleaned up"
 
 #: src/control/Control.CleanupSidebar.ts:384
 msgid "Fix"
@@ -3558,7 +3559,7 @@ msgstr "%1 MB"
 
 #: src/control/Control.CleanupSidebar.ts:487
 msgid "Remove %1"
-msgstr ""
+msgstr "Remove %1"
 
 #: src/control/Control.CleanupSidebar.ts:489
 msgid "Fix %1"
@@ -3612,11 +3613,11 @@ msgstr "%1 at %2 DPI"
 #: src/control/Control.CleanupSidebar.ts:594
 #, javascript-format
 msgid "%1% cropped away"
-msgstr ""
+msgstr "%1% cropped away"
 
 #: src/control/Control.CleanupSidebar.ts:596
 msgid "%1, %2% cropped away"
-msgstr ""
+msgstr "%1, %2% cropped away"
 
 #: src/control/Control.CleanupSidebar.ts:663
 msgid "Leave images alone"
@@ -3682,9 +3683,8 @@ msgid "Image resolution"
 msgstr "Image resolution"
 
 #: src/control/Control.CleanupSidebar.ts:813
-#, fuzzy
 msgid "JPEG quality (%)"
-msgstr "JPEG quality in %"
+msgstr "JPEG quality (%)"
 
 #: src/control/Control.CleanupSidebar.ts:838
 msgid "Prepare for sharing"
@@ -3700,12 +3700,11 @@ msgstr "Cleanup progress"
 
 #: src/control/Control.CleanupSidebar.ts:913
 msgid "Stop Cleanup"
-msgstr ""
+msgstr "Stop Cleanup"
 
 #: src/control/Control.CleanupSidebar.ts:934
-#, fuzzy
 msgid "Scan presentation"
-msgstr "Blank Presentation"
+msgstr "Scan presentation"
 
 #: src/control/Control.CleanupSidebar.ts:970
 msgid "Fix all"
@@ -3717,7 +3716,7 @@ msgstr "This document cannot be changed here, so there is nothing to clean up."
 
 #: src/control/Control.CleanupSidebar.ts:1021
 msgid "Find what makes this presentation large, and clean it up here."
-msgstr ""
+msgstr "Find what makes this presentation large, and clean it up here."
 
 #: src/control/Control.CleanupSidebar.ts:1085
 msgid "saves %1"
@@ -3737,7 +3736,7 @@ msgstr "Clean Up"
 
 #: src/control/Control.CleanupSidebar.ts:2447
 msgid "The cleanup did not answer. Please try again."
-msgstr ""
+msgstr "The cleanup did not answer. Please try again."
 
 #: src/control/Control.AlertDialog.js:67
 msgid "External link"
@@ -3857,7 +3856,7 @@ msgstr "Quit"
 
 #: src/control/Control.BackstageView.ts:299
 msgid "Start something new, or continue where you left off."
-msgstr ""
+msgstr "Start something new, or continue where you left off."
 
 #: src/control/Control.BackstageView.ts:332
 #: src/control/jsdialog/Widget.ColorPicker.ts:476
@@ -3866,19 +3865,19 @@ msgstr "Recent"
 
 #: src/control/Control.BackstageView.ts:718
 msgid "Account in use"
-msgstr ""
+msgstr "Account in use"
 
 #: src/control/Control.BackstageView.ts:720
 msgid "Close the windows and documents of this account before you remove it."
-msgstr ""
+msgstr "Close the windows and documents of this account before you remove it."
 
 #: src/control/Control.BackstageView.ts:873
 msgid "Template removed from favorites"
-msgstr ""
+msgstr "Template removed from favorites"
 
 #: src/control/Control.BackstageView.ts:874
 msgid "Template added to favorites"
-msgstr ""
+msgstr "Template added to favorites"
 
 #: src/control/Control.BackstageView.ts:1188
 msgid "Document Info"
@@ -3890,7 +3889,7 @@ msgstr "View document properties and information"
 
 #: src/control/Control.BackstageView.ts:1219
 msgid "Master document, a document per chapter"
-msgstr ""
+msgstr "Master document, a document per chapter"
 
 #: src/control/Control.BackstageView.ts:1226
 msgid "Export Document"
@@ -3980,9 +3979,8 @@ msgid "Back to document"
 msgstr "Back to document"
 
 #: src/control/backstage/HomeView.tsx:57 src/control/backstage/HomeView.tsx:60
-#, fuzzy
 msgid "More templates"
-msgstr "More Templates"
+msgstr "More templates"
 
 #: src/control/backstage/HomeView.tsx:77
 msgid "Modified Date"
@@ -3990,15 +3988,15 @@ msgstr "Modified Date"
 
 #: src/control/backstage/TemplatesView.tsx:106
 msgid "Remove from favorites"
-msgstr ""
+msgstr "Remove from favorites"
 
 #: src/control/backstage/TemplatesView.tsx:107
 msgid "Add to favorites"
-msgstr ""
+msgstr "Add to favorites"
 
 #: src/control/backstage/TemplatesView.tsx:138
 msgid "Templates"
-msgstr ""
+msgstr "Templates"
 
 #: src/control/backstage/TemplatesView.tsx:142
 msgid "Search templates"
@@ -4012,7 +4010,7 @@ msgstr "All"
 
 #: src/control/backstage/TemplatesView.tsx:243
 msgid "Built-in templates"
-msgstr ""
+msgstr "Built-in templates"
 
 #: src/control/backstage/TemplatesView.tsx:265
 #: src/control/backstage/MyTemplatesView.tsx:212
@@ -4022,40 +4020,37 @@ msgstr "No templates match your search."
 #: src/control/backstage/TemplatesView.tsx:266
 #: src/control/backstage/MyTemplatesView.tsx:213
 msgid "No templates of this type."
-msgstr ""
+msgstr "No templates of this type."
 
 #: src/control/backstage/MyTemplatesView.tsx:75
 msgid "Document template"
-msgstr ""
+msgstr "Document template"
 
 #: src/control/backstage/MyTemplatesView.tsx:76
 msgid "Spreadsheet template"
-msgstr ""
+msgstr "Spreadsheet template"
 
 #: src/control/backstage/MyTemplatesView.tsx:77
-#, fuzzy
 msgid "Presentation template"
-msgstr "Presentation Templates"
+msgstr "Presentation template"
 
 #: src/control/backstage/MyTemplatesView.tsx:78
 msgid "Drawing template"
-msgstr ""
+msgstr "Drawing template"
 
 #: src/control/backstage/MyTemplatesView.tsx:103
-#, fuzzy
 msgid "My templates"
-msgstr "No template"
+msgstr "My templates"
 
 #: src/control/backstage/MyTemplatesView.tsx:109
 msgid "Manage"
-msgstr ""
+msgstr "Manage"
 
 #: src/control/backstage/MyTemplatesView.tsx:141
 #: src/control/backstage/MyTemplatesView.tsx:168
 #: src/control/backstage/MyTemplatesView.tsx:330
-#, fuzzy
 msgid "Add template"
-msgstr "No template"
+msgstr "Add template"
 
 #: src/control/backstage/MyTemplatesView.tsx:155
 #: src/control/backstage/MyTemplatesView.tsx:156
@@ -4064,36 +4059,36 @@ msgid "Back"
 msgstr "Back"
 
 #: src/control/backstage/MyTemplatesView.tsx:161
-#, fuzzy
 msgid "Manage templates"
-msgstr "More Templates"
+msgstr "Manage templates"
 
 #: src/control/backstage/MyTemplatesView.tsx:174
 msgid ""
 "Rename or remove the templates you added. Built-in templates can't be "
 "changed."
 msgstr ""
+"Rename or remove the templates you added. Built-in templates can't be "
+"changed."
 
 #: src/control/backstage/MyTemplatesView.tsx:176
 msgid "Templates you add will appear here and in New."
-msgstr ""
+msgstr "Templates you add will appear here and in New."
 
 #: src/control/backstage/MyTemplatesView.tsx:183
-#, fuzzy
 msgid "Search my templates"
-msgstr "Search templates"
+msgstr "Search my templates"
 
 #: src/control/backstage/MyTemplatesView.tsx:193
 msgid "No templates yet"
-msgstr ""
+msgstr "No templates yet"
 
 #: src/control/backstage/MyTemplatesView.tsx:196
 msgid "Add a template to start new documents from your own layout."
-msgstr ""
+msgstr "Add a template to start new documents from your own layout."
 
 #: src/control/backstage/MyTemplatesView.tsx:224
 msgid "Actions"
-msgstr ""
+msgstr "Actions"
 
 #: src/control/backstage/MyTemplatesView.tsx:257
 #: src/control/backstage/MyTemplatesView.tsx:451
@@ -4107,23 +4102,23 @@ msgstr "Rename"
 
 #: src/control/backstage/MyTemplatesView.tsx:302
 msgid "This type of file cannot be added as a template."
-msgstr ""
+msgstr "This type of file cannot be added as a template."
 
 #: src/control/backstage/MyTemplatesView.tsx:323
 msgid "The template could not be added."
-msgstr ""
+msgstr "The template could not be added."
 
 #: src/control/backstage/MyTemplatesView.tsx:341
 msgid "Drop a file here, or"
-msgstr ""
+msgstr "Drop a file here, or"
 
 #: src/control/backstage/MyTemplatesView.tsx:343
 msgid "Browse"
-msgstr ""
+msgstr "Browse"
 
 #: src/control/backstage/MyTemplatesView.tsx:359
 msgid "Template name"
-msgstr ""
+msgstr "Template name"
 
 #: src/control/backstage/MyTemplatesView.tsx:403
 #: src/control/Control.NotebookbarCalc.js:1128
@@ -4135,19 +4130,19 @@ msgstr "Replace"
 
 #: src/control/backstage/MyTemplatesView.tsx:419
 msgid "The template could not be renamed."
-msgstr ""
+msgstr "The template could not be renamed."
 
 #: src/control/backstage/MyTemplatesView.tsx:424
 msgid "Rename template"
-msgstr ""
+msgstr "Rename template"
 
 #: src/control/backstage/MyTemplatesView.tsx:471
 msgid "Remove this template?"
-msgstr ""
+msgstr "Remove this template?"
 
 #: src/control/backstage/MyTemplatesView.tsx:476
 msgid "\"%1\" will be removed from My templates."
-msgstr ""
+msgstr "\"%1\" will be removed from My templates."
 
 #: src/control/backstage/InfoView.tsx:31 src/control/Control.Menubar.ts:434
 #: src/control/Control.Menubar.ts:1497
@@ -4188,7 +4183,7 @@ msgstr "Edit account"
 
 #: src/control/backstage/CloudDialogs.tsx:135
 msgid "Enter a web address, such as %1."
-msgstr ""
+msgstr "Enter a web address, such as %1."
 
 #: src/control/backstage/CloudDialogs.tsx:152
 msgid "Add new account"
@@ -4267,115 +4262,124 @@ msgstr "Dismiss"
 
 #: src/control/onboarding/OnboardingSteps.ts:26
 msgid "Welcome to Collabora Office"
-msgstr ""
+msgstr "Welcome to Collabora Office"
 
 #: src/control/onboarding/OnboardingSteps.ts:27
 msgid "Welcome to Collabora Online"
-msgstr ""
+msgstr "Welcome to Collabora Online"
 
 #: src/control/onboarding/OnboardingSteps.ts:29
 msgid "This short tour points out the parts of the screen you will use most."
-msgstr ""
+msgstr "This short tour points out the parts of the screen you will use most."
 
 #: src/control/onboarding/OnboardingSteps.ts:34
 msgid "The document name"
-msgstr ""
+msgstr "The document name"
 
 #: src/control/onboarding/OnboardingSteps.ts:36
 msgid ""
 "Select the name to rename the document. Every change is saved as you work."
 msgstr ""
+"Select the name to rename the document. Every change is saved as you work."
 
 #: src/control/onboarding/OnboardingSteps.ts:43
 msgid "The tabs"
-msgstr ""
+msgstr "The tabs"
 
 #: src/control/onboarding/OnboardingSteps.ts:45
 msgid ""
 "Each tab gathers the tools for one kind of work, such as inserting or "
 "reviewing."
 msgstr ""
+"Each tab gathers the tools for one kind of work, such as inserting or "
+"reviewing."
 
 #: src/control/onboarding/OnboardingSteps.ts:52
 msgid "The menus"
-msgstr ""
+msgstr "The menus"
 
 #: src/control/onboarding/OnboardingSteps.ts:53
 msgid "Every command of the editor is in one of these menus."
-msgstr ""
+msgstr "Every command of the editor is in one of these menus."
 
 #: src/control/onboarding/OnboardingSteps.ts:59
 msgid "The tools"
-msgstr ""
+msgstr "The tools"
 
 #: src/control/onboarding/OnboardingSteps.ts:60
 msgid "The buttons of the tab you selected appear along this row."
-msgstr ""
+msgstr "The buttons of the tab you selected appear along this row."
 
 #: src/control/onboarding/OnboardingSteps.ts:66
 msgid "The toolbar"
-msgstr ""
+msgstr "The toolbar"
 
 #: src/control/onboarding/OnboardingSteps.ts:67
 msgid "The buttons you need most often sit here, under the menus."
-msgstr ""
+msgstr "The buttons you need most often sit here, under the menus."
 
 #: src/control/onboarding/OnboardingSteps.ts:73
 msgid "The formula bar"
-msgstr ""
+msgstr "The formula bar"
 
 #: src/control/onboarding/OnboardingSteps.ts:75
 msgid ""
 "The contents of the selected cell appear here. Type an equals sign to start "
 "a formula."
 msgstr ""
+"The contents of the selected cell appear here. Type an equals sign to start "
+"a formula."
 
 #: src/control/onboarding/OnboardingSteps.ts:82
 msgid "The slide panel"
-msgstr ""
+msgstr "The slide panel"
 
 #: src/control/onboarding/OnboardingSteps.ts:84
 msgid ""
 "Every slide or page of the document is listed here. Select one to work on "
 "it."
 msgstr ""
+"Every slide or page of the document is listed here. Select one to work on it."
 
 #: src/control/onboarding/OnboardingSteps.ts:92
 msgid "The sidebar"
-msgstr ""
+msgstr "The sidebar"
 
 #: src/control/onboarding/OnboardingSteps.ts:94
 msgid ""
 "The sidebar holds the settings for whatever you have selected, such as "
 "text, a shape or a cell."
 msgstr ""
+"The sidebar holds the settings for whatever you have selected, such as text, "
+"a shape or a cell."
 
 #: src/control/onboarding/OnboardingSteps.ts:101
 msgid "The people in the document"
-msgstr ""
+msgstr "The people in the document"
 
 #: src/control/onboarding/OnboardingSteps.ts:102
 msgid "See who else is editing and share the document."
-msgstr ""
+msgstr "See who else is editing and share the document."
 
 #: src/control/onboarding/OnboardingSteps.ts:112
-#, fuzzy
 msgid "The status bar"
-msgstr "Show status bar"
+msgstr "The status bar"
 
 #: src/control/onboarding/OnboardingSteps.ts:114
 msgid ""
 "The state of the document, the language of the text and the zoom level are "
 "along the bottom."
 msgstr ""
+"The state of the document, the language of the text and the zoom level are "
+"along the bottom."
 
 #: src/control/onboarding/OnboardingSteps.ts:121
 msgid "You are ready to work"
-msgstr ""
+msgstr "You are ready to work"
 
 #: src/control/onboarding/OnboardingSteps.ts:122
 msgid "You can walk through this tour again from the Help menu."
-msgstr ""
+msgstr "You can walk through this tour again from the Help menu."
 
 #: src/control/onboarding/Control.OnboardingTour.ts:300
 #: src/slideshow/engine/SlideShowHandler.ts:116
@@ -4383,9 +4387,8 @@ msgid "Skip"
 msgstr "Skip"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:313
-#, fuzzy
 msgid "Done"
-msgstr "None"
+msgstr "Done"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:313
 #: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
@@ -4967,9 +4970,8 @@ msgid "Language"
 msgstr "Language"
 
 #: src/control/Control.Mention.ts:193
-#, fuzzy
 msgid "No search results found"
-msgstr "No search results found!"
+msgstr "No search results found"
 
 #: src/control/Control.Menubar.ts:57
 msgid "PDF Document (.pdf) as..."
@@ -4991,7 +4993,7 @@ msgstr "Export as"
 
 #: src/control/Control.Menubar.ts:151
 msgid "Create Master Document..."
-msgstr ""
+msgstr "Create Master Document..."
 
 #: src/control/Control.Menubar.ts:152 src/control/Control.Menubar.ts:498
 #: src/control/Control.Menubar.ts:714 src/control/Control.Menubar.ts:891
@@ -5194,7 +5196,7 @@ msgstr "Online Help"
 #: src/control/Control.Menubar.ts:866 src/control/Control.Menubar.ts:1195
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
-msgstr ""
+msgstr "Show Tour"
 
 #: src/control/Control.Menubar.ts:475 src/control/Control.Menubar.ts:695
 #: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1197
@@ -5290,7 +5292,7 @@ msgstr "Local Multimedia..."
 
 #: src/control/Control.Menubar.ts:569
 msgid "Background Video..."
-msgstr ""
+msgstr "Background Video..."
 
 #: src/control/Control.Menubar.ts:610 src/control/Control.Menubar.ts:803
 #: src/control/Control.NotebookbarDraw.js:1425
@@ -5551,47 +5553,47 @@ msgstr "Type in the search box to find anything in your document"
 #: src/control/Notebookbar.AIAssistantTab.ts:79
 #: src/control/Notebookbar.AIAssistantTab.ts:122
 msgid "Text Tools"
-msgstr ""
+msgstr "Text Tools"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:93
 msgid "Slide Tools"
-msgstr ""
+msgstr "Slide Tools"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:106
 msgid "Formula Tools"
-msgstr ""
+msgstr "Formula Tools"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:116
 msgid "Data Tools"
-msgstr ""
+msgstr "Data Tools"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:143
 msgid "Shorten"
-msgstr ""
+msgstr "Shorten"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:145
 msgid "Rewrite the selected text so it is shorter."
-msgstr ""
+msgstr "Rewrite the selected text so it is shorter."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:150
 msgid "Formalize"
-msgstr ""
+msgstr "Formalise"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:152
 msgid "Rewrite the selected text in a formal tone."
-msgstr ""
+msgstr "Rewrite the selected text in a formal tone."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:157
 msgid "Casualize"
-msgstr ""
+msgstr "Casualise"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:159
 msgid "Rewrite the selected text in a casual, friendly tone."
-msgstr ""
+msgstr "Rewrite the selected text in a casual, friendly tone."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:164
 msgid "Summarize"
-msgstr ""
+msgstr "Summarise"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:166
 msgid "Summarize the key points of the selected text."
@@ -5599,70 +5601,67 @@ msgstr "Summarize the key points of the selected text."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:171
 msgid "Expand"
-msgstr ""
+msgstr "Expand"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:173
 msgid "Expand the selected text and add more detail."
-msgstr ""
+msgstr "Expand the selected text and add more detail."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:178
 msgid "Fix Grammar"
-msgstr ""
+msgstr "Fix Grammar"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:181
 msgid "Fix grammar, spelling, and punctuation errors in the selected text."
-msgstr ""
+msgstr "Fix grammar, spelling, and punctuation errors in the selected text."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:187
 msgid "Make Bullets"
-msgstr ""
+msgstr "Make Bullets"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:189
 msgid "Rewrite the selected text as short bullet points."
-msgstr ""
+msgstr "Rewrite the selected text as short bullet points."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:194
-#, fuzzy
 msgid "Create Slides"
-msgstr "Create slides"
+msgstr "Create Slides"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:201
-#, fuzzy
 msgid "Generate Image"
-msgstr "Generated image"
+msgstr "Generate Image"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:208
 msgid "Generate Speaker Notes"
-msgstr ""
+msgstr "Generate Speaker Notes"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:215
-#, fuzzy
 msgid "Create Formula"
-msgstr "Create a formula"
+msgstr "Create Formula"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:222
 msgid "Explain Formula"
-msgstr ""
+msgstr "Explain Formula"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:224
 msgid "Explain the formula in the selected cell."
-msgstr ""
+msgstr "Explain the formula in the selected cell."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:229
 msgid "Fix Formula Error"
-msgstr ""
+msgstr "Fix Formula Error"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:236
 msgid "Clean Up Data"
-msgstr ""
+msgstr "Clean Up Data"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:243
 msgid "Suggest Chart"
-msgstr ""
+msgstr "Suggest Chart"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:245
 msgid "Suggest a chart for the selected data."
-msgstr ""
+msgstr "Suggest a chart for the selected data."
 
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
@@ -5864,16 +5863,15 @@ msgstr "Animations"
 #: src/control/Control.Notebookbar.js:669
 #: src/control/Control.NotebookbarWriter.js:3170
 msgid "Fill Color (Transparent Pictures Only)"
-msgstr ""
+msgstr "Fill Colour (Transparent Pictures Only)"
 
 #: src/control/Control.Notebookbar.js:679
 msgid "Area"
-msgstr ""
+msgstr "Area"
 
 #: src/control/Control.Notebookbar.js:694
-#, fuzzy
 msgid "Line"
-msgstr "Link"
+msgstr "Line"
 
 #: src/control/Control.Notebookbar.js:737
 msgid "Line Width"
@@ -5881,11 +5879,11 @@ msgstr "Line Width"
 
 #: src/control/Control.Notebookbar.js:770
 msgid "Transparency:"
-msgstr ""
+msgstr "Transparency:"
 
 #: src/control/Control.Notebookbar.js:789
 msgid "Thickness:"
-msgstr ""
+msgstr "Thickness:"
 
 #: src/control/Control.NotebookbarBuilder.js:204
 #: src/control/Control.NotebookbarBuilder.js:636
@@ -6421,15 +6419,14 @@ msgstr "Paragraph"
 #: src/control/Control.NotebookbarDraw.js:1675
 #: src/control/Control.NotebookbarImpress.js:1740
 #: src/control/Control.TopToolbar.js:284
-#, fuzzy
 msgid "Lines"
-msgstr "Link"
+msgstr "Lines"
 
 #: src/control/Control.NotebookbarDraw.js:1695
 #: src/control/Control.NotebookbarImpress.js:1760
 #: src/control/Control.TopToolbar.js:285
 msgid "Curves"
-msgstr ""
+msgstr "Curves"
 
 #: src/control/Control.NotebookbarImpress.js:110
 #: src/slideshow/SlideShowPresenter.ts:1205
@@ -6491,7 +6488,7 @@ msgstr "Present to All"
 
 #: src/control/Control.NotebookbarImpress.js:647
 msgid "Show your slideshow on every viewer's screen when you start it"
-msgstr ""
+msgstr "Show your slideshow on every viewer's screen when you start it"
 
 #: src/control/Control.NotebookbarImpress.js:767
 msgid "Slide Views"
@@ -6503,7 +6500,7 @@ msgstr "Snap to Grid"
 
 #: src/control/Control.NotebookbarImpress.js:862
 msgid "Shapes Sidebar"
-msgstr ""
+msgstr "Shapes Sidebar"
 
 #: src/control/Control.NotebookbarImpress.js:963
 #: src/control/Control.NotebookbarImpress.js:2053
@@ -6559,7 +6556,7 @@ msgstr "Background Image"
 
 #: src/control/Control.NotebookbarImpress.js:3007
 msgid "Edit Points"
-msgstr ""
+msgstr "Edit Points"
 
 #: src/control/Control.NotebookbarImpress.js:3067
 msgid "Effects"
@@ -6633,14 +6630,13 @@ msgstr "View Changes"
 
 #: src/control/Control.NotebookbarWriter.js:2749
 msgid "Element Categories"
-msgstr ""
+msgstr "Element Categories"
 
 #: src/control/Control.ContextToolbar.ts:186
 msgid "Switch to Editing"
 msgstr "Switch to Editing"
 
 #: src/control/Control.HyperlinkWizard.ts:67
-#, fuzzy
 msgid "Link"
 msgstr "Link"
 
@@ -6664,7 +6660,7 @@ msgstr "Add Section"
 
 #: src/control/Control.PartsPreview.js:893
 msgid "Start Slideshow from This Slide"
-msgstr ""
+msgstr "Start Slideshow from This Slide"
 
 #: src/control/Control.PartsPreview.js:1026
 msgid "with 1 other"
@@ -6688,71 +6684,67 @@ msgstr "preview of page %1"
 
 #: src/control/Control.PartsPreview.js:1100
 msgid "preview of page %1, %3 is missing"
-msgstr ""
+msgstr "preview of page %1, %3 is missing"
 
 #: src/control/Control.PartsPreview.js:1101
 msgid "%1, %3 is missing"
-msgstr ""
+msgstr "%1, %3 is missing"
 
 #: src/control/Control.PartsPreview.js:1105
-#, fuzzy
 msgid "preview of page %1, not found in %3"
-msgstr "preview of page %1, linked to %2 in %3"
+msgstr "preview of page %1, not found in %3"
 
 #: src/control/Control.PartsPreview.js:1106
 msgid "%1, not found in %3"
-msgstr ""
+msgstr "%1, not found in %3"
 
 #: src/control/Control.PartsPreview.js:1110
 msgid "preview of page %1, no access to %3"
-msgstr ""
+msgstr "preview of page %1, no access to %3"
 
 #: src/control/Control.PartsPreview.js:1111
 msgid "%1, no access to %3"
-msgstr ""
+msgstr "%1, no access to %3"
 
 #: src/control/Control.PartsPreview.js:1115
 msgid "preview of page %1, could not open %3"
-msgstr ""
+msgstr "preview of page %1, could not open %3"
 
 #: src/control/Control.PartsPreview.js:1116
 msgid "%1, could not open %3"
-msgstr ""
+msgstr "%1, could not open %3"
 
 #: src/control/Control.PartsPreview.js:1121
-#, fuzzy
 msgid "preview of page %1, %2 changed in %3"
-msgstr "preview of page %1, linked to %2"
+msgstr "preview of page %1, %2 changed in %3"
 
 #: src/control/Control.PartsPreview.js:1122
 msgid "%1, %2 changed in %3"
-msgstr ""
+msgstr "%1, %2 changed in %3"
 
 #: src/control/Control.PartsPreview.js:1125
-#, fuzzy
 msgid "preview of page %1, changed in %3"
-msgstr "preview of page %1, linked to %2"
+msgstr "preview of page %1, changed in %3"
 
 #: src/control/Control.PartsPreview.js:1126
 msgid "%1, changed in %3"
-msgstr ""
+msgstr "%1, changed in %3"
 
 #: src/control/Control.PartsPreview.js:1130
 msgid "preview of page %1, %3 is disconnected"
-msgstr ""
+msgstr "preview of page %1, %3 is disconnected"
 
 #: src/control/Control.PartsPreview.js:1131
 msgid "%1, %3 is disconnected"
-msgstr ""
+msgstr "%1, %3 is disconnected"
 
 #: src/control/Control.PartsPreview.js:1135
 msgid "preview of page %1, linked to %2 in %3"
 msgstr "preview of page %1, linked to %2 in %3"
 
 #: src/control/Control.PartsPreview.js:1136
-#, fuzzy
 msgid "%1, linked to %2 in %3"
-msgstr "Slide %1, linked to %2 in %3"
+msgstr "%1, linked to %2 in %3"
 
 #: src/control/Control.PartsPreview.js:1139
 msgid "preview of page %1, linked to %2"
@@ -6760,65 +6752,65 @@ msgstr "preview of page %1, linked to %2"
 
 #: src/control/Control.PartsPreview.js:1140
 msgid "%1, linked to %2"
-msgstr ""
+msgstr "%1, linked to %2"
 
 #: src/control/Control.PartsPreview.js:1396
 msgid "Linked to the presentation %1 that is missing"
-msgstr ""
+msgstr "Linked to the presentation %1 that is missing"
 
 #: src/control/Control.PartsPreview.js:1398
 msgid "Linked to the presentation %1 that has changed"
-msgstr ""
+msgstr "Linked to the presentation %1 that has changed"
 
 #: src/control/Control.PartsPreview.js:1400
 msgid "Linked to the presentation %1, disconnected"
-msgstr ""
+msgstr "Linked to the presentation %1, disconnected"
 
 #: src/control/Control.PartsPreview.js:1401
 msgid "Linked to the presentation %1"
-msgstr ""
+msgstr "Linked to the presentation %1"
 
 #: src/control/Control.PartsPreview.js:1406
 msgid "Linked to the slides outside the sections of %1, which is missing"
-msgstr ""
+msgstr "Linked to the slides outside the sections of %1, which is missing"
 
 #: src/control/Control.PartsPreview.js:1409
 msgid "Linked to the slides outside the sections of %1, which has changed"
-msgstr ""
+msgstr "Linked to the slides outside the sections of %1, which has changed"
 
 #: src/control/Control.PartsPreview.js:1412
 msgid "Linked to the slides outside the sections of %1, disconnected"
-msgstr ""
+msgstr "Linked to the slides outside the sections of %1, disconnected"
 
 #: src/control/Control.PartsPreview.js:1413
 msgid "Linked to the slides outside the sections of %1"
-msgstr ""
+msgstr "Linked to the slides outside the sections of %1"
 
 #: src/control/Control.PartsPreview.js:1416
 msgid "Linked to a section of %1 that is missing"
-msgstr ""
+msgstr "Linked to a section of %1 that is missing"
 
 #: src/control/Control.PartsPreview.js:1418
 msgid "Linked to a section of %1 that has changed"
-msgstr ""
+msgstr "Linked to a section of %1 that has changed"
 
 #: src/control/Control.PartsPreview.js:1420
 msgid "Linked to a section of %1, disconnected"
-msgstr ""
+msgstr "Linked to a section of %1, disconnected"
 
 #: src/control/Control.PartsPreview.js:1421
 msgid "Linked to a section of %1"
-msgstr ""
+msgstr "Linked to a section of %1"
 
 #: src/control/Control.PartsPreview.js:1661
 msgid "%n slide"
 msgid_plural "%n slides"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n slide"
+msgstr[1] "%n slides"
 
 #: src/control/Control.PartsPreview.js:1662
 msgid "Toggle presentation %1"
-msgstr ""
+msgstr "Toggle presentation %1"
 
 #: src/control/Control.PartsPreview.js:2111
 #: src/control/Control.PartsPreview.js:2378
@@ -6843,15 +6835,15 @@ msgstr "Move Section Down"
 
 #: src/control/Control.PartsPreview.js:2155
 msgid "Update Section"
-msgstr ""
+msgstr "Update Section"
 
 #: src/control/Control.PartsPreview.js:2163
 msgid "Unlink Section"
-msgstr ""
+msgstr "Unlink Section"
 
 #: src/control/Control.PartsPreview.js:2170
 msgid "Unlink Section & Slides"
-msgstr ""
+msgstr "Unlink Section & Slides"
 
 #: src/control/Control.PartsPreview.js:2179
 msgid "Collapse All Sections"
@@ -6869,35 +6861,31 @@ msgstr[1] "Delete section \"%1\" and its %n slides?"
 
 #: src/control/Control.PartsPreview.js:2285
 msgid "Close Panel"
-msgstr ""
+msgstr "Close Panel"
 
 #: src/control/Control.PartsPreview.js:2294
-#, fuzzy
 msgid "Collapse Presentation"
-msgstr "Close Presentation"
+msgstr "Collapse Presentation"
 
 #: src/control/Control.PartsPreview.js:2294
-#, fuzzy
 msgid "Expand Presentation"
-msgstr "End Presentation"
+msgstr "Expand Presentation"
 
 #: src/control/Control.PartsPreview.js:2301
 msgid "Open in Panel"
-msgstr ""
+msgstr "Open in Panel"
 
 #: src/control/Control.PartsPreview.js:2309
-#, fuzzy
 msgid "Update Presentation"
-msgstr "Filter presentations"
+msgstr "Update Presentation"
 
 #: src/control/Control.PartsPreview.js:2317
-#, fuzzy
 msgid "Unlink Presentation"
-msgstr "Blank Presentation"
+msgstr "Unlink Presentation"
 
 #: src/control/Control.PartsPreview.js:2324
 msgid "Unlink Presentation & Contents"
-msgstr ""
+msgstr "Unlink Presentation & Contents"
 
 #: src/control/Control.PartsPreview.js:2379
 msgid "Enter new section name:"
@@ -6932,7 +6920,7 @@ msgstr "{0} changed"
 
 #: src/control/Control.SlideImportPane.tsx:897
 msgid "Disconnected"
-msgstr ""
+msgstr "Disconnected"
 
 #: src/control/Control.SlideImportPane.tsx:898
 #: src/control/Control.SlideLinkToolbar.tsx:143
@@ -6951,25 +6939,30 @@ msgstr "Reading the slides..."
 
 #: src/control/Control.SlideImportPane.tsx:946
 msgid "Looking for the file..."
-msgstr ""
+msgstr "Looking for the file..."
 
 #: src/control/Control.SlideImportPane.tsx:949
 msgid ""
 "The slides are in this presentation. You do not have permission to open the "
 "file they came from."
 msgstr ""
+"The slides are in this presentation. You do not have permission to open the "
+"file they came from."
 
 #: src/control/Control.SlideImportPane.tsx:953
 msgid ""
 "The slides are in this presentation. Looking for the file they came from "
 "did not work this time."
 msgstr ""
+"The slides are in this presentation. Looking for the file they came from did "
+"not work this time."
 
 #: src/control/Control.SlideImportPane.tsx:956
 msgid ""
 "Original file can't be found. Choose it again to keep your slides up to "
 "date."
 msgstr ""
+"Original file can't be found. Choose it again to keep your slides up to date."
 
 #: src/control/Control.SlideImportPane.tsx:960
 msgid "This file is here. You do not have permission to open it."
@@ -6980,6 +6973,8 @@ msgid ""
 "Slides cannot be linked from this file: the link would lead back to this "
 "presentation."
 msgstr ""
+"Slides cannot be linked from this file: the link would lead back to this "
+"presentation."
 
 #: src/control/Control.SlideImportPane.tsx:966
 msgid "This file could not be read this time."
@@ -6987,11 +6982,11 @@ msgstr "This file could not be read this time."
 
 #: src/control/Control.SlideImportPane.tsx:974
 msgid "Choose file…"
-msgstr ""
+msgstr "Choose file…"
 
 #: src/control/Control.SlideImportPane.tsx:982
 msgid "Try again"
-msgstr ""
+msgstr "Try again"
 
 #: src/control/Control.SlideImportPane.tsx:994
 #: src/control/Control.SlideImportPane.tsx:1613
@@ -7016,7 +7011,7 @@ msgstr "Insert slides"
 
 #: src/control/Control.SlideImportPane.tsx:1094
 msgid "Insert section \"{0}\""
-msgstr ""
+msgstr "Insert section \"{0}\""
 
 #: src/control/Control.SlideImportPane.tsx:1102
 msgid "Insert {0} from {1}"
@@ -7032,19 +7027,19 @@ msgstr "Insert {0} slides"
 
 #: src/control/Control.SlideImportPane.tsx:1162
 msgid "How the section goes in"
-msgstr ""
+msgstr "How the section goes in"
 
 #: src/control/Control.SlideImportPane.tsx:1167
 msgid "Insert as section \"{0}\""
-msgstr ""
+msgstr "Insert as section \"{0}\""
 
 #: src/control/Control.SlideImportPane.tsx:1173
 msgid "Insert as separate slides"
-msgstr ""
+msgstr "Insert as separate slides"
 
 #: src/control/Control.SlideImportPane.tsx:1179
 msgid "Linked to its section in {0}. Update Links brings in later changes."
-msgstr ""
+msgstr "Linked to its section in {0}. Update Links brings in later changes."
 
 #: src/control/Control.SlideImportPane.tsx:1228
 msgid "{0} of {1}"
@@ -7136,7 +7131,7 @@ msgstr "Select all slides"
 
 #: src/control/Control.SlideImportPane.tsx:1634
 msgid "Link whole presentation"
-msgstr ""
+msgstr "Link whole presentation"
 
 #: src/control/Control.SlideImportPane.tsx:1642
 msgid "Update the slides linked to this file"
@@ -7168,7 +7163,7 @@ msgstr "Keep original design"
 
 #: src/control/Control.SlideImportPane.tsx:1805
 msgid "Not supported in PPTX, please save as ODP to use links"
-msgstr ""
+msgstr "Not supported in PPTX, please save as ODP to use links"
 
 #: src/control/Control.SlideImportPane.tsx:1820
 msgid "Stay linked to the source file"
@@ -7192,15 +7187,15 @@ msgstr "Linked to {0} in {1}"
 
 #: src/control/Control.SlideLinkToolbar.tsx:128
 msgid "Linked to {0}"
-msgstr ""
+msgstr "Linked to {0}"
 
 #: src/control/Control.SlideLinkToolbar.tsx:130
 msgid "In a section linked to {0}"
-msgstr ""
+msgstr "In a section linked to {0}"
 
 #: src/control/Control.SlideLinkToolbar.tsx:131
 msgid "In a presentation linked to {0}"
-msgstr ""
+msgstr "In a presentation linked to {0}"
 
 #: src/control/Control.SlideLinkToolbar.tsx:154
 msgid "Hide the actions for this linked slide"
@@ -7217,13 +7212,12 @@ msgstr "Unlink"
 #: src/control/Control.SlideLinkToolbar.tsx:185
 #: src/slideimport/SlideLinks.ts:494
 msgid "Update section"
-msgstr ""
+msgstr "Update section"
 
 #: src/control/Control.SlideLinkToolbar.tsx:195
 #: src/slideimport/SlideLinks.ts:492
-#, fuzzy
 msgid "Update presentation"
-msgstr "Filter presentations"
+msgstr "Update presentation"
 
 #: src/control/Control.SlideLinkToolbar.tsx:209
 msgid "Not available"
@@ -7235,29 +7229,27 @@ msgstr "Toggle section %1"
 
 #: src/control/SlideLinkPanel.tsx:26
 msgid "Close the linked presentation"
-msgstr ""
+msgstr "Close the linked presentation"
 
 #: src/control/SlideLinkPanel.tsx:31
-#, fuzzy
 msgid "Linked presentation %1"
-msgstr "Filter presentations"
+msgstr "Linked presentation %1"
 
 #: src/control/SlideLinkPanel.tsx:54
 msgid "Slides of %1"
-msgstr ""
+msgstr "Slides of %1"
 
 #: src/control/SlidePresentationsRow.tsx:34 src/control/LinkedViewRow.tsx:52
-#, fuzzy
 msgid "Linked presentations"
-msgstr "Filter presentations"
+msgstr "Linked presentations"
 
 #: src/control/SlidePresentationsRow.tsx:44
 msgid "Expand all linked presentations"
-msgstr ""
+msgstr "Expand all linked presentations"
 
 #: src/control/SlidePresentationsRow.tsx:54
 msgid "Collapse all linked presentations"
-msgstr ""
+msgstr "Collapse all linked presentations"
 
 #: src/slideimport/SlideImportSession.ts:352
 msgid "The slides of the source could not be read."
@@ -7282,43 +7274,47 @@ msgstr "This slide is not linked to another file."
 
 #: src/slideimport/SlideLinks.ts:382
 msgid "Cannot update the section: {0} no longer holds its source section."
-msgstr ""
+msgstr "Cannot update the section: {0} no longer holds its source section."
 
 #: src/slideimport/SlideLinks.ts:384
 msgid "Cannot update the slide: {0} no longer holds its source slide."
-msgstr ""
+msgstr "Cannot update the slide: {0} no longer holds its source slide."
 
 #: src/slideimport/SlideLinks.ts:489
-#, fuzzy
 msgid "Update links"
-msgstr "Update Links"
+msgstr "Update links"
 
 #: src/slideimport/SlideLinks.ts:493
-#, fuzzy
 msgid "Update presentations"
-msgstr "Filter presentations"
+msgstr "Update presentations"
 
 #: src/slideimport/SlideLinks.ts:494
 msgid "Update sections"
-msgstr ""
+msgstr "Update sections"
 
 #: src/slideimport/SlideLinks.ts:504
 msgid ""
 "The linked presentation will hold the slides and sections that {0} holds "
 "now. Changes made to these slides in this presentation will be lost."
 msgstr ""
+"The linked presentation will hold the slides and sections that {0} holds "
+"now. Changes made to these slides in this presentation will be lost."
 
 #: src/slideimport/SlideLinks.ts:508
 msgid ""
 "The section will hold the slides that {0} keeps outside its sections now. "
 "Changes made to these slides in this presentation will be lost."
 msgstr ""
+"The section will hold the slides that {0} keeps outside its sections now. "
+"Changes made to these slides in this presentation will be lost."
 
 #: src/slideimport/SlideLinks.ts:511
 msgid ""
 "The section will hold the slides that its section in {0} holds now. Changes "
 "made to these slides in this presentation will be lost."
 msgstr ""
+"The section will hold the slides that its section in {0} holds now. Changes "
+"made to these slides in this presentation will be lost."
 
 #: src/slideimport/SlideLinks.ts:527
 msgid ""
@@ -7326,6 +7322,9 @@ msgid ""
 "files hold now. Changes made to these slides in this presentation will be "
 "lost."
 msgstr ""
+"{0} linked sections will hold the slides that their sections in the source "
+"files hold now. Changes made to these slides in this presentation will be "
+"lost."
 
 #: src/slideimport/SlideLinks.ts:531
 msgid ""
@@ -7333,6 +7332,9 @@ msgid ""
 "source files hold now. Changes made to these slides in this presentation "
 "will be lost."
 msgstr ""
+"{0} linked presentations will hold the slides and sections that their source "
+"files hold now. Changes made to these slides in this presentation will be "
+"lost."
 
 #: src/slideimport/SlideLinks.ts:534
 msgid ""
@@ -7340,6 +7342,9 @@ msgid ""
 "source files hold now. Changes made to these slides in this presentation "
 "will be lost."
 msgstr ""
+"{0} linked sections and presentations will hold the slides that their source "
+"files hold now. Changes made to these slides in this presentation will be "
+"lost."
 
 #: src/slideimport/SlideLinks.ts:768
 msgid ""
@@ -7350,9 +7355,8 @@ msgstr ""
 "read it."
 
 #: src/slideimport/SlideLinks.ts:779
-#, fuzzy
 msgid "You do not have access to {0}, so its slides cannot be updated."
-msgstr "You do not have access to {0}, so its pages cannot be refreshed."
+msgstr "You do not have access to {0}, so its slides cannot be updated."
 
 #: src/slideimport/SlideLinks.ts:780
 msgid "{0} could not be read."
@@ -7375,14 +7379,12 @@ msgid "Unlinking the slide failed."
 msgstr "Unlinking the slide failed."
 
 #: src/slideimport/SlideLinks.ts:1094
-#, fuzzy
 msgid "Unlinking the section failed."
-msgstr "Unlinking the slide failed."
+msgstr "Unlinking the section failed."
 
 #: src/slideimport/SlideLinks.ts:1095
-#, fuzzy
 msgid "Unlinking the presentation failed."
-msgstr "Unlinking the slide failed."
+msgstr "Unlinking the presentation failed."
 
 #: src/slideimport/SlideLinks.ts:1109
 msgid "Updating the slides of {0} failed."
@@ -7407,7 +7409,7 @@ msgstr "Maximise to grid"
 
 #: src/control/Control.PaneExpander.ts:115
 msgid "Exit grid"
-msgstr ""
+msgstr "Exit grid"
 
 #: src/control/Control.PaneSplitter.tsx:70
 msgid "Resize panels"
@@ -7443,7 +7445,7 @@ msgstr "System call security filtering enabled"
 
 #: src/control/Control.ServerAuditDialog.ts:119
 msgid "The trusted WOPI hosts are configured"
-msgstr ""
+msgstr "The trusted WOPI hosts are configured"
 
 #: src/control/Control.ServerAuditDialog.ts:135
 msgid "Hardware resources are sufficient for optimal performance"
@@ -7699,7 +7701,7 @@ msgstr "Document recalculated in %1 ms"
 
 #: src/control/Control.TopToolbar.js:131 src/control/Control.TopToolbar.js:135
 msgid "Show Menu Bar"
-msgstr ""
+msgstr "Show Menu Bar"
 
 #: src/control/Control.TopToolbar.js:204 templates/templates.js:46
 #: templates/templates.js:50
@@ -7993,7 +7995,7 @@ msgstr "Delete tabstop"
 #. links to this one.
 #: src/control/LinkedViewRow.tsx:26
 msgid "%1 - linked presentation"
-msgstr ""
+msgstr "%1 - linked presentation"
 
 #: src/control/Parts.js:636 src/control/Parts.js:640
 msgid "Show sheets"
@@ -8077,26 +8079,28 @@ msgstr ""
 
 #: src/control/Permission.js:757
 msgid "Close without saving"
-msgstr ""
+msgstr "Close without saving"
 
 #: src/control/Permission.js:766
 msgid ""
 "\"%FILENAME\" could not be written. The file may be read-only or in use by "
 "another program. You can save your changes to a different file."
 msgstr ""
+"\"%FILENAME\" could not be written. The file may be read-only or in use by "
+"another program. You can save your changes to a different file."
 
 #: src/control/Permission.js:770
 msgid "Cannot Save Document"
-msgstr ""
+msgstr "Cannot Save Document"
 
 #: src/control/Permission.js:784
 msgid "{0} wants to edit together"
-msgstr ""
+msgstr "{0} wants to edit together"
 
 #: src/control/Permission.js:785 src/control/Permission.js:808
 #: src/control/Permission.js:824
 msgid "Choose how you'd like to continue:"
-msgstr ""
+msgstr "Choose how you'd like to continue:"
 
 #: src/control/Permission.js:796 src/control/Permission.js:850
 msgid "How would you like to edit?"
@@ -8110,11 +8114,11 @@ msgstr ""
 
 #: src/control/Permission.js:806
 msgid "opened this document"
-msgstr ""
+msgstr "opened this document"
 
 #: src/control/Permission.js:807
 msgid "{0} opened this document"
-msgstr ""
+msgstr "{0} opened this document"
 
 #: src/control/Permission.js:818
 msgid "started editing"
@@ -8267,7 +8271,7 @@ msgstr "Block selection"
 
 #: src/control/Toolbar.js:70
 msgid "The current font is not available and will be substituted."
-msgstr ""
+msgstr "The current font is not available and will be substituted."
 
 #: src/control/Toolbar.js:205 src/control/Toolbar.js:218
 msgid "Downloading..."
@@ -8314,7 +8318,7 @@ msgstr "Editing Mode"
 
 #: src/control/PermissionMode.ts:295
 msgid "Review Mode"
-msgstr ""
+msgstr "Review Mode"
 
 #: src/control/PermissionMode.ts:310 src/control/PermissionMode.ts:510
 #: src/control/PermissionMode.ts:516 src/control/PermissionMode.ts:522
@@ -8323,7 +8327,7 @@ msgstr "Viewing"
 
 #: src/control/PermissionMode.ts:506
 msgid "Reviewing"
-msgstr ""
+msgstr "Reviewing"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:394
 msgid "Save Image to Server"
@@ -8331,7 +8335,7 @@ msgstr "Save Image to Server"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:413
 msgid "Fit slide to view"
-msgstr ""
+msgstr "Fit slide to view"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:513
 msgid "Paste Special"
@@ -8536,7 +8540,7 @@ msgstr "Copy Markdown"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1840
 msgid "Merge Formatting"
-msgstr ""
+msgstr "Merge Formatting"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1853
 msgid "Inline"
@@ -8696,11 +8700,11 @@ msgstr "Watermark"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2469
 msgid "Show"
-msgstr ""
+msgstr "Show"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2474
 msgid "Add New"
-msgstr ""
+msgstr "Add New"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2546
 msgid "Insert comment"
@@ -8835,11 +8839,11 @@ msgstr "Column {index}"
 
 #: src/control/jsdialog/Widget.EditEngine.ts:697
 msgid "%1 is editing"
-msgstr ""
+msgstr "%1 is editing"
 
 #: src/control/jsdialog/Widget.EditEngine.ts:698
 msgid "Another user is editing"
-msgstr ""
+msgstr "Another user is editing"
 
 #: src/control/jsdialog/Widget.FormulabarEdit.js:460 src/map/Clipboard.js:1713
 msgid "Cut"
@@ -8847,7 +8851,7 @@ msgstr "Cut"
 
 #: src/control/jsdialog/Widget.FormulabarEdit.js:519
 msgid "Formula bar"
-msgstr ""
+msgstr "Formula bar"
 
 #: src/control/jsdialog/Widget.EmojiPicker.ts:54
 msgid "Smileys"
@@ -9021,7 +9025,7 @@ msgstr "Select range"
 
 #: src/control/jsdialog/Widget.ProgressDots.tsx:57
 msgid "Step %1 of %2"
-msgstr ""
+msgstr "Step %1 of %2"
 
 #: src/control/jsdialog/Widget.Comment.ts:151
 msgid "reply"
@@ -9132,6 +9136,8 @@ msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
 msgstr ""
+"This file cannot be written, so the document opened read-only. Use Save As "
+"to keep your changes in a new file."
 
 #: src/app/Socket.ts:2469
 msgid "Document is getting migrated"
@@ -9142,6 +9148,8 @@ msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
 msgstr ""
+"Waiting for %USERS to decide which version of this document to keep. The "
+"document opens here once they decide."
 
 #: src/app/Socket.ts:2834
 msgid "Document requires password to view."
@@ -9201,12 +9209,11 @@ msgstr "AI is not configured, contact your administrator"
 
 #: src/docdispatcher.ts:1081
 msgid "Delete section"
-msgstr ""
+msgstr "Delete section"
 
 #: src/docdispatcher.ts:1088
-#, fuzzy
 msgid "Delete slides"
-msgstr "delete %n slide"
+msgstr "Delete slides"
 
 #: src/docdispatcher.ts:1089
 msgid "Delete %n slide?"
@@ -9216,7 +9223,7 @@ msgstr[1] "Delete %n slides?"
 
 #: src/docdispatcher.ts:1093
 msgid "Delete pages"
-msgstr ""
+msgstr "Delete pages"
 
 #: src/docdispatcher.ts:1094
 msgid "Delete %n page?"
@@ -9304,12 +9311,15 @@ msgstr ""
 msgid ""
 "You no longer have access to this document. Its security label was changed."
 msgstr ""
+"You no longer have access to this document. Its security label was changed."
 
 #: src/errormessages.ts:38
 msgid ""
 "You can no longer edit this document. Its security label was changed. "
 "Please open it again to view it."
 msgstr ""
+"You can no longer edit this document. Its security label was changed. Please "
+"open it again to view it."
 
 #: src/errormessages.ts:40
 msgid "Authorization error was: '{errormessage}'."
@@ -9442,7 +9452,7 @@ msgstr "Document cannot be saved."
 
 #: src/errormessages.ts:90 src/errormessages.ts:109
 msgid "The storage refused to save the document."
-msgstr ""
+msgstr "The storage refused to save the document."
 
 #: src/errormessages.ts:91
 msgid "Document cannot be renamed."
@@ -9498,43 +9508,41 @@ msgstr "Slide"
 
 #: src/layer/marker/A11yTextInput.js:334
 msgid "Comment by {0}: {1}"
-msgstr ""
+msgstr "Comment by {0}: {1}"
 
 #. TRANSLATORS: {0} is the type, the author and the time of a tracked change,
 #. {1} its text
 #: src/layer/marker/A11yTextInput.js:363
 msgid "{0}: {1}"
-msgstr ""
+msgstr "{0}: {1}"
 
 #: src/layer/marker/A11yTextInput.js:533
 msgid "Heading level {0}"
-msgstr ""
+msgstr "Heading level {0}"
 
 #: src/layer/marker/A11yTextInput.js:570
-#, fuzzy
 msgid "Footnote"
-msgstr "Footnotes"
+msgstr "Footnote"
 
 #: src/layer/marker/A11yTextInput.js:572
-#, fuzzy
 msgid "Endnote"
-msgstr "Endnotes"
+msgstr "Endnote"
 
 #: src/layer/marker/A11yTextInput.js:580
 msgid "Out of header"
-msgstr ""
+msgstr "Out of header"
 
 #: src/layer/marker/A11yTextInput.js:582
 msgid "Out of footer"
-msgstr ""
+msgstr "Out of footer"
 
 #: src/layer/marker/A11yTextInput.js:584
 msgid "Out of footnote"
-msgstr ""
+msgstr "Out of footnote"
 
 #: src/layer/marker/A11yTextInput.js:586
 msgid "Out of endnote"
-msgstr ""
+msgstr "Out of endnote"
 
 #: src/layer/marker/A11yTextInput.js:1600
 msgid "Out of table"
@@ -9596,41 +9604,39 @@ msgstr "{0} deleted"
 
 #: src/layer/marker/TextInput.js:532 src/layer/marker/TextInput.js:542
 msgid "Formatting changed"
-msgstr ""
+msgstr "Formatting changed"
 
 #: src/layer/marker/TextInput.js:541
 msgid "Insertion"
-msgstr ""
+msgstr "Insertion"
 
 #: src/layer/marker/TextInput.js:542
 msgid "Deletion"
-msgstr ""
+msgstr "Deletion"
 
 #: src/layer/marker/TextInput.js:598
-#, fuzzy
 msgid "Placeholder"
-msgstr "Placeholders"
+msgstr "Placeholder"
 
 #: src/layer/marker/TextInput.js:606
 msgid "Drop-down list"
-msgstr ""
+msgstr "Drop-down list"
 
 #: src/layer/marker/TextInput.js:608
 msgid "Combo box"
-msgstr ""
+msgstr "Combo box"
 
 #: src/layer/marker/TextInput.js:614
 msgid "Content control"
-msgstr ""
+msgstr "Content control"
 
 #: src/layer/marker/TextInput.js:627
-#, fuzzy
 msgid "Object"
-msgstr "Objects"
+msgstr "Object"
 
 #: src/layer/marker/TextInput.js:629
 msgid "Frame"
-msgstr ""
+msgstr "Frame"
 
 #: src/layer/marker/TextInput.js:822
 msgid "Screen reader support for text content is disabled. "
@@ -9662,23 +9668,23 @@ msgstr "Online Editor"
 
 #: src/layer/tile/CanvasTileLayer.js:1490
 msgid "This document links to files in a folder the app may not read."
-msgstr ""
+msgstr "This document links to files in a folder the app may not read."
 
 #: src/layer/tile/CanvasTileLayer.js:1491
 msgid "Allow access"
-msgstr ""
+msgstr "Allow access"
 
 #: src/layer/tile/CanvasTileLayer.js:1517
 msgid "%1 started recording changes for all users."
-msgstr ""
+msgstr "%1 started recording changes for all users."
 
 #: src/layer/tile/CanvasTileLayer.js:1518
 msgid "Recording changes was started for all users."
-msgstr ""
+msgstr "Recording changes was started for all users."
 
 #: src/layer/tile/CanvasTileLayer.js:1520
 msgid "Your changes are tracked now."
-msgstr ""
+msgstr "Your changes are tracked now."
 
 #: src/layer/tile/CanvasTileLayer.js:1606
 msgid "Functions"
@@ -9694,11 +9700,11 @@ msgstr "No Comments"
 
 #: src/main.js:357
 msgid "This server is too old for %APP, so some features may not work."
-msgstr ""
+msgstr "This server is too old for %APP, so some features may not work."
 
 #: src/main.js:358
 msgid "Please ask the administrator to update it."
-msgstr ""
+msgstr "Please ask the administrator to update it."
 
 #: src/main.js:451
 msgid "Warning! The browser you are using is not supported."
@@ -9716,7 +9722,7 @@ msgstr "Copying from the document has been disabled by your administrator"
 
 #: src/map/Clipboard.js:222
 msgid "Copying from {productname}, please paste again in a moment"
-msgstr ""
+msgstr "Copying from {productname}, please paste again in a moment"
 
 #: src/map/Clipboard.js:335
 msgid "warning: copy/paste request timed out"
@@ -9731,9 +9737,8 @@ msgid "Failed to upload the clipboard"
 msgstr "Failed to upload the clipboard"
 
 #: src/map/Clipboard.js:1141
-#, fuzzy
 msgid "Copying to clipboard"
-msgstr "Copy to clipboard"
+msgstr "Copying to clipboard"
 
 #: src/map/Clipboard.js:1673
 msgid ""
@@ -9788,9 +9793,8 @@ msgid "Last saved:"
 msgstr "Last saved:"
 
 #: src/map/Map.js:1170
-#, fuzzy
 msgid "Please wait..."
-msgstr "Please wait!"
+msgstr "Please wait..."
 
 #: src/map/handler/Map.Feedback.js:102
 msgid "Please send us your feedback"
@@ -9843,9 +9847,8 @@ msgstr "Empty Slide Show"
 
 #: src/map/handler/Map.SlideShow.js:60
 #: src/slideshow/SlideShowPresenter.ts:1453
-#, fuzzy
 msgid "All slides are hidden."
-msgstr "All slides are hidden!"
+msgstr "All slides are hidden."
 
 #: src/map/handler/Map.SlideShow.js:175
 #: src/slideshow/SlideShowPresenter.ts:1480
@@ -9907,7 +9910,7 @@ msgstr "Presentation mode has been disabled for this document"
 
 #: src/map/handler/Map.StateChanges.js:215
 msgid "Editing slide %1 - click outside or press Esc to finish"
-msgstr ""
+msgstr "Editing slide %1 - click outside or press Esc to finish"
 
 #: src/map/handler/Map.VersionBar.js:50
 msgid "Your Collabora Online server needs updating. Version {0} is available."
@@ -10108,11 +10111,11 @@ msgstr "Extension command failed: %1"
 
 #: src/control/Control.Extension.ts:1981
 msgid "Yes"
-msgstr ""
+msgstr "Yes"
 
 #: src/control/Control.Extension.ts:1982
 msgid "No"
-msgstr ""
+msgstr "No"
 
 #: templates/templates.js:6 templates/templates.js:10
 msgid "Business Letter"
@@ -10120,7 +10123,7 @@ msgstr "Business Letter"
 
 #: templates/templates.js:16 templates/templates.js:20
 msgid "Classic Business Letter"
-msgstr ""
+msgstr "Classic Business Letter"
 
 #: templates/templates.js:26 templates/templates.js:30
 msgid "CV"

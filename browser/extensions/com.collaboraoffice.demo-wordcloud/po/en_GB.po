@@ -4,74 +4,75 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.demo-wordcloud\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 11:57+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-11-28 07:21+0000\n"
+"Last-Translator: Rob Pearson <rob.dunedin@users.noreply.hosted.weblate.org>\n"
+"Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
+"collabora-online/extensions/demo-wordcloud/en_GB/>\n"
 "Language: en_GB\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #: index.html:36
 msgid "Generate & insert"
-msgstr ""
+msgstr "Generate & insert"
 
 #: index.html:33
 msgid "Insert width (cm):"
-msgstr ""
+msgstr "Insert width (cm):"
 
 #: index.html:30
 msgid "Maximum words:"
-msgstr ""
+msgstr "Maximum words:"
 
 #: index.html:27
 msgid "Selection"
-msgstr ""
+msgstr "Selection"
 
 #: index.html:24
 msgid "Source:"
-msgstr ""
+msgstr "Source:"
 
 #: index.html:26
 msgid "Whole document"
-msgstr ""
+msgstr "Whole document"
 
 #: manifest.json:name
 msgid "Word cloud"
-msgstr ""
+msgstr "Word cloud"
 
 #: index.html:167
 msgid "document is empty"
-msgstr ""
+msgstr "document is empty"
 
 #: index.html:161
 msgid "gathering text..."
-msgstr ""
+msgstr "gathering text..."
 
 #: index.html:197
 msgid "inserted %1 word"
 msgid_plural "inserted %1 words"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "inserted %1 word"
+msgstr[1] "inserted %1 words"
 
 #: index.html:187
 msgid "inserting %1 / %2 words..."
-msgstr ""
+msgstr "inserting %1 / %2 words..."
 
 #: index.html:38
 msgid "no cloud yet"
-msgstr ""
+msgstr "no cloud yet"
 
 #: index.html:166
 msgid "no text selected"
-msgstr ""
+msgstr "no text selected"
 
 #: index.html:174
 msgid "no words left after filtering"
-msgstr ""
+msgstr "no words left after filtering"
 
 #: index.html:181
 msgid "nothing fit on the canvas"
-msgstr ""
+msgstr "nothing fit on the canvas"
