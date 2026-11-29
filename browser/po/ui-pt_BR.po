@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-20 19:49+0000\n"
+"PO-Revision-Date: 2026-11-29 02:35+0000\n"
 "Last-Translator: H2Oufoe <regularwater@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/pt_BR/>\n"
@@ -463,6 +463,8 @@ msgid ""
 "No WOPI host is allowed: alias_groups mode is \"groups\" but no group is "
 "defined"
 msgstr ""
+"Nenhum host WOPI está permitido: o modo alias_groups é \"grupos\", mas "
+"nenhum grupo foi definido"
 
 #: admin/src/AdminSocketServerAudit.js:58
 #: src/control/Control.ServerAuditDialog.ts:129
@@ -627,7 +629,7 @@ msgstr "Leitor de tela no documento"
 #: src/control/Control.NotebookbarImpress.js:837
 #: src/control/Control.NotebookbarWriter.js:1956
 msgid "Dark Mode"
-msgstr "Modo escuro"
+msgstr "Modo Escuro"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:823
 msgid "Automatic Spell Checking"
@@ -671,7 +673,7 @@ msgstr "Mostrar marcas de formatação"
 #: src/control/Control.NotebookbarWriter.js:2518
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
 msgid "Show Comments"
-msgstr "Mostrar Comentários"
+msgstr "Mostrar comentários"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:833
 msgid "Accessibility Checker"
@@ -2015,7 +2017,7 @@ msgstr "Nuvens no anoitecer"
 
 #: src/control/VideoBackgroundDialog.ts:26
 msgid "Bokeh"
-msgstr ""
+msgstr "Bokeh"
 
 #: src/control/VideoBackgroundDialog.ts:64
 #: src/control/Control.NotebookbarImpress.js:2112
@@ -2512,7 +2514,7 @@ msgstr "Usando o texto selecionado como contexto"
 
 #: src/control/Control.AIChatSidebar.ts:1088
 msgid "Ask AI, or type / for a saved prompt..."
-msgstr ""
+msgstr "Pergunte a IA, ou digite / para um prompt salvo..."
 
 #: src/control/Control.AIChatSidebar.ts:1091
 msgid "Message input"
@@ -2594,64 +2596,66 @@ msgstr "Alternar emojify"
 
 #: src/control/Control.AIChatSidebar.ts:1313
 msgid "Add Prompts"
-msgstr ""
+msgstr "Adicionar Prompts"
 
 #: src/control/Control.AIChatSidebar.ts:1316
 msgid "Saved prompts"
-msgstr ""
+msgstr "Prompts salvos"
 
 #: src/control/Control.AIChatSidebar.ts:1345
 msgid "My prompts"
-msgstr ""
+msgstr "Meus prompts"
 
 #: src/control/Control.AIChatSidebar.ts:1354
 msgid "Type / in the message box to run a prompt."
-msgstr ""
+msgstr "Digite / na caixa de mensagem para executar um prompt."
 
 #: src/control/Control.AIChatSidebar.ts:1363
 msgid "Run prompt {0}"
-msgstr ""
+msgstr "Executar prompt {0}"
 
 #: src/control/Control.AIChatSidebar.ts:1368
 #: src/control/Control.AIChatSidebar.ts:1369
 #: src/control/Control.AIChatSidebar.ts:1424
 msgid "Edit prompt"
-msgstr ""
+msgstr "Editar prompt"
 
 #: src/control/Control.AIChatSidebar.ts:1385
 msgid ""
 "Save instructions you use often and run them on the selected text. Type / "
 "in the message box to run a prompt."
 msgstr ""
+"Salve as instruções que você usa com frequência e execute no texto "
+"selecionado. Digite / na caixa de mensagem para executar um prompt."
 
 #: src/control/Control.AIChatSidebar.ts:1394
 #: src/control/Control.AIChatSidebar.ts:1769
 msgid "+ Add a prompt"
-msgstr ""
+msgstr "+ Adicionar um prompt"
 
 #: src/control/Control.AIChatSidebar.ts:1398
 #: src/control/Control.AIChatSidebar.ts:1772
 msgid "Add a prompt"
-msgstr ""
+msgstr "Adicionar um prompt"
 
 #: src/control/Control.AIChatSidebar.ts:1418
 msgid "Back to prompts"
-msgstr ""
+msgstr "Voltar para prompts"
 
 #: src/control/Control.AIChatSidebar.ts:1424
 msgid "New prompt"
-msgstr ""
+msgstr "Novo prompt"
 
 #: src/control/Control.AIChatSidebar.ts:1434
 #: src/control/Control.AIChatSidebar.ts:1519
 #: src/control/Control.AIChatSidebar.ts:1545
 msgid "Delete prompt"
-msgstr ""
+msgstr "Excluir prompt"
 
 #: src/control/Control.AIChatSidebar.ts:1449
 #: src/control/Control.AIChatSidebar.ts:1451
 msgid "Save prompt"
-msgstr ""
+msgstr "Salvar prompt"
 
 #: src/control/Control.AIChatSidebar.ts:1469
 #: src/control/backstage/HomeView.tsx:75
@@ -2664,15 +2668,15 @@ msgstr "Nome"
 
 #: src/control/Control.AIChatSidebar.ts:1476
 msgid "e.g. Meeting minutes"
-msgstr ""
+msgstr "ex. Ata de reunião"
 
 #: src/control/Control.AIChatSidebar.ts:1478
 msgid "Prompt name"
-msgstr ""
+msgstr "Nome do prompt"
 
 #: src/control/Control.AIChatSidebar.ts:1483
 msgid "What should AI do with the selected text?"
-msgstr ""
+msgstr "O que a IA deve fazer com o texto selecionado?"
 
 #: src/control/Control.AIChatSidebar.ts:1491
 msgid ""
@@ -7428,9 +7432,9 @@ msgstr ""
 "portanto o servidor não pode lê-lo."
 
 #: src/slideimport/SlideLinks.ts:779
-#, fuzzy
 msgid "You do not have access to {0}, so its slides cannot be updated."
-msgstr "Você não tem acesso a {0}, portanto, a seção não pode ser atualizada."
+msgstr ""
+"Você não tem acesso a {0}, portanto, seus slides não podem ser atualizados."
 
 #: src/slideimport/SlideLinks.ts:780
 msgid "{0} could not be read."
@@ -7454,20 +7458,19 @@ msgstr ""
 
 #: src/slideimport/SlideLinks.ts:1092
 msgid "Unlinking the slide failed."
-msgstr "Desvincular o slide falhou."
+msgstr "Falhou ao desvincular o slide."
 
 #: src/slideimport/SlideLinks.ts:1094
 msgid "Unlinking the section failed."
-msgstr "Desvincular a seção falhou."
+msgstr "Falhou ao desvincular a seção."
 
 #: src/slideimport/SlideLinks.ts:1095
-#, fuzzy
 msgid "Unlinking the presentation failed."
-msgstr "Desvincular a seção falhou."
+msgstr "Falha ao desvincular a apresentação."
 
 #: src/slideimport/SlideLinks.ts:1109
 msgid "Updating the slides of {0} failed."
-msgstr "Atualizando os slides de {0} falhou."
+msgstr "Falha ao atualizar os slides de {0}."
 
 #: src/slideimport/SlideLinks.ts:1121
 msgid "No slide of {0} was updated."
@@ -8189,11 +8192,9 @@ msgid "How would you like to edit?"
 msgstr ""
 
 #: src/control/Permission.js:797
-#, fuzzy
 msgid ""
 "Other users are editing this document. Choose how you'd like to continue:"
-msgstr ""
-"Outros usuários estão visualizando este documento. Escolha como prosseguir:"
+msgstr "Outros usuários estão editando esse documento. Escolha como prosseguir:"
 
 #: src/control/Permission.js:806
 msgid "opened this document"
@@ -8204,9 +8205,8 @@ msgid "{0} opened this document"
 msgstr ""
 
 #: src/control/Permission.js:818
-#, fuzzy
 msgid "started editing"
-msgstr "{0} começou a editar"
+msgstr "começou a editar"
 
 #: src/control/Permission.js:819
 msgid "{0} started editing"
@@ -8313,14 +8313,12 @@ msgid "Title, Content over Content"
 msgstr ""
 
 #: src/control/Styles.js:29 src/control/jsdialog/Definitions.Menu.ts:2304
-#, fuzzy
 msgid "Title, 4 Content"
-msgstr "Título, Conteúdo"
+msgstr "Título, 4 Conteúdos"
 
 #: src/control/Styles.js:30 src/control/jsdialog/Definitions.Menu.ts:2305
-#, fuzzy
 msgid "Title, 6 Content"
-msgstr "Título, Conteúdo"
+msgstr "Título, 6 Conteúdos"
 
 #: src/control/Styles.js:31 src/control/jsdialog/Definitions.Menu.ts:2306
 msgid "Vertical Title, Text, Chart"
@@ -9594,14 +9592,12 @@ msgid "Heading level {0}"
 msgstr ""
 
 #: src/layer/marker/A11yTextInput.js:570
-#, fuzzy
 msgid "Footnote"
-msgstr "Notas de rodapé"
+msgstr "Nota de rodapé"
 
 #: src/layer/marker/A11yTextInput.js:572
-#, fuzzy
 msgid "Endnote"
-msgstr "Notas de fim"
+msgstr "Nota do final"
 
 #: src/layer/marker/A11yTextInput.js:580
 msgid "Out of header"
@@ -9811,9 +9807,8 @@ msgid "Failed to upload the clipboard"
 msgstr "Falha ao fazer upload da área de transferência"
 
 #: src/map/Clipboard.js:1141
-#, fuzzy
 msgid "Copying to clipboard"
-msgstr "Copiar para a área de transferência"
+msgstr "Copiando para a área de transferência"
 
 #: src/map/Clipboard.js:1673
 msgid ""
@@ -10037,9 +10032,8 @@ msgid "Skip All"
 msgstr ""
 
 #: src/slideshow/engine/SlideShowHandler.ts:119
-#, fuzzy
 msgid "First Slide"
-msgstr "Primeira linha"
+msgstr "Primeiro slide"
 
 #: src/slideshow/engine/SlideShowHandler.ts:120
 #: src/slideshow/PresenterConsole.js:32
