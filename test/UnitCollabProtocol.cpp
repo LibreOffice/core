@@ -895,6 +895,8 @@ public:
                 = http::Session::create(helpers::getTestServerURI())->syncRequest(request);
             LOK_ASSERT_EQUAL(http::StatusCode::OK, response->statusLine().statusCode());
             LOK_ASSERT_EQUAL(std::string("Uploaded by the collab client"), getFileContent());
+            LOK_ASSERT_EQUAL(std::string("nosniff"), response->get("X-Content-Type-Options"));
+            LOK_ASSERT_EQUAL(std::string("sandbox"), response->get("Content-Security-Policy"));
             Poco::JSON::Object::Ptr result;
             LOK_ASSERT(JsonUtil::parseJSON(response->getBody(), result));
             _lastModifiedTime = result->optValue<std::string>("LastModifiedTime", std::string());

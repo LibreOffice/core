@@ -82,6 +82,13 @@ std::string clientContentType(std::string const & upstream) {
     }
 }
 
+// The headers that keep a browser from taking a body that comes from the host as a script or as a
+// page in the origin of coolwsd:
+void setNoScriptHeaders(http::Response & response) {
+    response.set("X-Content-Type-Options", "nosniff");
+    response.set("Content-Security-Policy", "sandbox");
+}
+
 Poco::URI fileUriOf(Poco::URI const & uploadUri)
 {
     // The address of the upload is that of the file with "/contents" appended:
@@ -530,8 +537,7 @@ void CollabFileProxy::doDownload(const std::shared_ptr<TerminatingPoll>& poll,
                              : SettingsSecrets::redactSettingSecrets(httpResponse->getBody(),
                                                                      _secretFields),
                          clientContentType(httpResponse->header().get("Content-Type")));
-        response.set("X-Content-Type-Options", "nosniff");
-        response.set("Content-Security-Policy", "sandbox");
+        setNoScriptHeaders(response);
         response.set("Content-Disposition", "attachment");
         socket->sendAndShutdown(response);
     };
@@ -734,6 +740,7 @@ void CollabFileProxy::answer(std::shared_ptr<TerminatingPoll> const & poll,
 
         http::Response response(statusCode);
         response.setBody(*body, "application/json; charset=utf-8");
+        setNoScriptHeaders(response);
         socket->sendAndShutdown(response);
     };
 
