@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sort_za">Z-A</string>
-    <string name="sort_az">A-Z</string>
+    <string name="sort_za">Я-А</string>
+    <string name="sort_az">А-Я</string>
     <string name="sort_largest">Наибольшие первые</string>
     <string name="sort_smallest">Наименьшие первые</string>
     <string name="sort">Сортировать по</string>
@@ -79,7 +79,7 @@
     <string name="local_file_system">Локальная файловая система</string>
     <string name="local_documents">Директория с документами</string>
     <string name="close_document_locations">Закрыть расположение документов</string>
-    <string name="document_locations">Расоположение документов</string>
+    <string name="document_locations">Расположение документов</string>
     <string name="filter_presentations">Презентации</string>
     <string name="filter_spreadsheets">Таблицы</string>
     <string name="filter_documents">Документы</string>

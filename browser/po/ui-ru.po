@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-22 15:54+0000\n"
-"Last-Translator: Valdemar <valdemar1st@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-27 22:28+0000\n"
+"Last-Translator: Valdemar Ischeryakov "
+"<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/ru/>\n"
 "Language: ru\n"
@@ -144,7 +145,7 @@ msgstr "Хост WOPI"
 
 #: admin/admin.strings.js:44
 msgid "Kill"
-msgstr "Удалить"
+msgstr "Завершить"
 
 #: admin/admin.strings.js:45
 msgid "Graphs"
@@ -3855,7 +3856,7 @@ msgstr "Домой"
 #: src/control/Control.NotebookbarImpress.js:974
 #: src/control/Control.NotebookbarImpress.js:1591
 msgid "New"
-msgstr "Новый"
+msgstr "Создать"
 
 #: src/control/Control.BackstageView.ts:144
 #: src/control/backstage/OpenView.tsx:42
@@ -4021,7 +4022,7 @@ msgstr "Недавно открытые документы появятся зд
 
 #: src/control/backstage/Sidebar.tsx:89 src/control/backstage/Sidebar.tsx:90
 msgid "Close backstage"
-msgstr "Закрыть"
+msgstr "Закрыть начальную страницу"
 
 #: src/control/backstage/Sidebar.tsx:117 src/control/backstage/Sidebar.tsx:118
 msgid "Back to document"
@@ -4310,7 +4311,7 @@ msgstr "Заявление о доступности"
 #: src/control/jsdialog/Util.SnackbarController.ts:182
 #: src/control/jsdialog/Util.SnackbarController.ts:187
 msgid "Dismiss"
-msgstr "Закрыть"
+msgstr "Скрыть"
 
 #: src/control/onboarding/OnboardingSteps.ts:26
 msgid "Welcome to Collabora Office"
