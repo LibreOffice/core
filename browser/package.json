@@ -81,8 +81,8 @@
       "Samsung >= 21"
     ],
     "android-app": [
-      "ChromeAndroid >= 120",
-      "Chrome >= 120"
+      "ChromeAndroid >= 92",
+      "Chrome >= 92"
     ]
   }
 }

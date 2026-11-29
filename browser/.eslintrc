@@ -52,6 +52,9 @@
     "es6": true
   },
   "settings": {
+    /// The Android app runs down to the Chromium of the "android-app" browserslist environment
+    /// in package.json; check the browser APIs against it too
+    "browsers": ["Chrome >= 92"],
     /// js/polyfills-android.js fills these in for older Android WebViews
     "polyfills": ["structuredClone"]
   },
