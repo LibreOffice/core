@@ -3198,6 +3198,11 @@ bool SfxObjectShell::PreDoSaveAs_Impl(const OUString& rFileName, const OUString&
             xMergedParams->ClearItem(SID_ENCRYPTIONDATA);
         }
     }
+    else if (xMergedParams->HasItem(SID_PASSWORD))
+    {
+            // Clear password when there is no encryption data
+            xMergedParams->ClearItem(SID_PASSWORD);
+    }
 
     xMergedParams->ClearItem( SID_DOCINFO_TITLE );
 
