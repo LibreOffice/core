@@ -342,6 +342,7 @@ interface OverflowGroupWidgetJSON extends ContainerWidgetJSON {
 	icon?: string; // Optional icon name. Otherwise it will be guessed.
 	more?: MoreOptions;
 	nofold?: boolean; // for widgets which use overflowgroup just for the label
+	foldedNoLabel?: boolean; // the button of the folded group shows only its icon
 }
 interface MoreOptions {
 	command: string;

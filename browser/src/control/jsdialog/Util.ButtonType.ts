@@ -196,6 +196,7 @@ function getDropdownButtons() {
 		'MenuRowHeight',
 		'Menu Statistic',
 		'MoreFunctionsMenu',
+		'notebookbar-layout',
 		'saveas',
 		'StateTableCellMenu',
 		'TextFunctionsMenu',

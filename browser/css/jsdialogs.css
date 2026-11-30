@@ -784,8 +784,7 @@ td.jsdialog > [id^='table-box']:not(.sidebar) {
 .ui-overflow-manager > .notebookbar:not(.ui-separator),
 .ui-overflow-manager:not(:has(.ui-overflow-group)) {
 	box-sizing: border-box;
-	/* same height as .hasnotebookbar > #toolbar-row */
-	height: 82px;
+	height: var(--notebookbar-height);
 }
 
 /* ATTENTION the following declaration is targetting containers and childreen
@@ -799,7 +798,7 @@ algned to the bottom */
 .notebookbar.ui-overflow-group:not(.ui-overflow-group-container-with-label) {
 	align-content: center;
 	height: var(--notebookbar-element-height) !important;
-	margin-bottom: 14px;
+	margin-bottom: var(--notebookbar-label-space);
 }
 
 .ui-overflow-manager > .notebookbar.ui-iconview,
@@ -810,13 +809,13 @@ algned to the bottom */
 
 .ui-overflow-manager > .notebookbar:not(.ui-separator):not(.ui-overflow-group):not(:has(.ui-overflow-group-container-with-label)) {
 	height: var(--notebookbar-element-height);
-	/* 14px extra margin for containers without label */
-	margin-bottom: 14px;
+	/* containers without a group name keep its space */
+	margin-bottom: var(--notebookbar-label-space);
 }
 
 .ui-overflow-manager > .notebookbar.vertical:not(.ui-separator) {
 	height: var(--notebookbar-element-height) !important;
-	margin-bottom: 14px !important;
+	margin-bottom: var(--notebookbar-label-space) !important;
 }
 
 #table-options .notebookbar.ui-overflow-group-inner,

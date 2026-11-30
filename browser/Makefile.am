@@ -1052,6 +1052,7 @@ COOL_JS_LST =\
 	src/control/Notebookbar.WriterTableTab.ts \
 	src/control/Notebookbar.TableDesignTabBase.ts \
 	src/control/Notebookbar.WriterTableDesignTab.ts \
+	src/control/NotebookbarLayoutSection.tsx \
 	src/control/Control.Notebookbar.js \
 	src/control/Control.NotebookbarWriter.js \
 	src/control/Control.NotebookbarCalc.js \

@@ -356,7 +356,7 @@ function setupGalleryFold(
 	) as HTMLElement;
 
 	const noLabels = builder.options.noLabelsForUnoButtons;
-	builder.options.noLabelsForUnoButtons = false;
+	builder.options.noLabelsForUnoButtons = data.foldedNoLabel === true;
 	const control = builder._unoToolButton(
 		overflowGroupInnerContainer,
 		{
@@ -571,7 +571,7 @@ JSDialog.OverflowGroup = function (
 				// The button opens the group and runs no command of its own, so it has
 				// no state, shortcut or enabled state to take from the first item.
 				command: id,
-				noLabel: !data.name,
+				noLabel: !data.name || data.foldedNoLabel === true,
 				menu: builtMenu,
 			} as MenuButtonWidgetJSON,
 		],

@@ -13,7 +13,7 @@
  * window.L.Control.Notebookbar - container for tabbed menu on the top of application
  */
 
-/* global $ _ _UNO JSDialog app */
+/* global $ _ _UNO JSDialog app buildNotebookbarLayoutSection */
 window.L.Control.Notebookbar = window.L.Control.extend({
 
 	_showNotebookbar: false,
@@ -101,6 +101,7 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		}
 
 		$('#toolbar-wrapper').addClass('hasnotebookbar');
+		this.map.uiManager.showNotebookbarLayoutClass();
 		$('.main-nav').addClass('hasnotebookbar');
 		this.floatingNavIcon = document.querySelector('.navigator-btn-wrapper');
 		if (this.floatingNavIcon)
@@ -143,13 +144,14 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		app.events.off('updatepermission', this._onUpdatePermissionBound);
 		$('.main-nav #document-header').remove();
 		$('.main-nav').removeClass('hasnotebookbar');
-		$('#toolbar-wrapper').removeClass('hasnotebookbar');
+		$('#toolbar-wrapper').removeClass('hasnotebookbar notebookbar-layout-one-row');
 		if (this.floatingNavIcon)
 			this.floatingNavIcon.classList.remove('hasnotebookbar');
 		$('.main-nav #document-header').remove();
 		this.clearNotebookbar();
 		$('.main-nav > #shareas').remove();
 		$('.notebookbar-options-section').remove();
+		$('.notebookbar-layout-section').remove();
 		this.setInitialized(false);
 		$(this.container).remove();
 		this.container = null;
@@ -248,8 +250,10 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		if (this._showNotebookbar === false)
 			this.hideTabs();
 
-		if (window.mode.desktopView() || window.mode.tabletView())
+		if (window.mode.desktopView() || window.mode.tabletView()) {
 			this.createOptionsSection();
+			this.createLayoutSection();
+		}
 
 		JSDialog.RefreshScrollables();
 	},
@@ -870,6 +874,37 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		}
 	},
 
+	// In the one-row layout every item is a small button, stacked items stand side by side, and
+	// menu buttons and folded groups show only the icon. The text stays in the tooltip.
+	_tabPagesForLayout: function(tabPages) {
+		if (this.map.uiManager.getNotebookbarLayout() !== 'one-row')
+			return tabPages;
+		return this._toOneRow(tabPages);
+	},
+
+	_toOneRow: function(items) {
+		return items.map(function(item) {
+			if (!item || typeof item !== 'object')
+				return item;
+
+			const oneRowItem = Object.assign({}, item);
+			if (item.type === 'bigtoolitem')
+				oneRowItem.type = 'toolitem';
+			else if (item.type === 'bigcustomtoolitem')
+				oneRowItem.type = 'customtoolitem';
+			else if (item.type === 'menubutton' || item.type === 'exportmenubutton')
+				oneRowItem.noLabel = true;
+			else if (item.type === 'overflowgroup')
+				oneRowItem.foldedNoLabel = true;
+
+			if (item.vertical === true || item.vertical === 'true')
+				oneRowItem.vertical = false;
+			if (Array.isArray(item.children))
+				oneRowItem.children = this._toOneRow(item.children);
+			return oneRowItem;
+		}, this);
+	},
+
 	_rebuild: function(json) {
 		this._lastLayout = this._layoutToString(json);
 		this.model.fullUpdateKeepingEntries(json);
@@ -1351,6 +1386,16 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 			toolboxRow.appendChild(viewMode);
 	},
 
+	// The builder of the items outside the tabs.
+	_createSectionBuilder: function() {
+		return new window.L.control.notebookbarBuilder({
+			mobileWizard: this,
+			map: this.map,
+			cssClass: 'notebookbar',
+			suffix: 'notebookbar',
+		});
+	},
+
 	createOptionsSection: function(childrenArray) {
 		// First detach viewMode and shareas to avoid them being removed with the options section
 		this._detachViewModeAndShareAs();
@@ -1361,19 +1406,34 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		var optionsSection = window.L.DomUtil.create('div', 'notebookbar-options-section');
 		$(optionsSection).insertBefore('#closebuttonwrapperseparator');
 
-		var builderOptions = {
-			mobileWizard: this,
-			map: this.map,
-			cssClass: 'notebookbar',
-			suffix: 'notebookbar',
-		};
-
-		var builder = new window.L.control.notebookbarBuilder(builderOptions);
+		const builder = this._createSectionBuilder();
 		if (childrenArray === undefined)
 			childrenArray = this.getOptionsSectionData();
 		builder.build(optionsSection, childrenArray);
 
 		this._moveViewModeIntoOptionsToolbox();
+	},
+
+	// The button with the menu of the notebookbar layouts stands at the end of the bar, beside the
+	// part that scrolls, so it stays in view however wide the tab is.
+	createLayoutSection: function() {
+		$('.notebookbar-layout-section').remove();
+		const layoutSection = buildNotebookbarLayoutSection();
+		this.container.after(layoutSection);
+
+		this._createSectionBuilder().build(layoutSection, [{
+			'id': 'notebookbar-layout-toolbox',
+			'type': 'toolbox',
+			'children': [{
+				'id': 'notebookbar-layout:NotebookbarLayoutMenu',
+				'type': 'menubutton',
+				'text': _('Toolbar Layout'),
+				'command': 'notebookbar-layout',
+				'image': false,
+				'noLabel': true,
+				'accessibility': { focusBack: false, combination: 'ZY', de: null }
+			}]
+		}]);
 	},
 
 	// dynamically show/hide items

@@ -3,7 +3,7 @@
    without a visible scrollbar, so the whole row height stays with the icons. A
    narrow screen shows the bar again, through the media query below. */
 .notebookbar-scroll-wrapper {
-	height: 82px;
+	height: var(--notebookbar-height);
 	display: flex;
 	overflow-x: auto;
 	overflow-y: hidden;
@@ -109,7 +109,7 @@ span.notebookbar.static-label,
 }
 
 .notebookbar#NotebookBar {
-	height: 82px;
+	height: var(--notebookbar-height);
 }
 
 button.ui-tab.notebookbar {
@@ -302,7 +302,7 @@ html[data-theme='dark'] .savemodified.unotoolbutton:not(.notebookbar) .unobutton
 }
 
 .hasnotebookbar > #toolbar-row {
-	height: 82px;
+	height: var(--notebookbar-height);
 }
 
 .vertical.notebookbar {
@@ -1433,4 +1433,85 @@ label.notebookbar.ui-checkbox-label {
 	width: auto;
 	height: 1px;
 	margin: var(--spacing-xs) 0;
+}
+
+/* The button with the menu of the notebookbar layouts stands at the end of the bar, and the part
+   that scrolls takes the rest of the width. */
+#toolbar-up:has(> .notebookbar-layout-section) {
+	display: flex;
+}
+
+#toolbar-up > .notebookbar-scroll-wrapper {
+	flex: 1;
+	min-width: 0;
+}
+
+.notebookbar-layout-section {
+	display: flex;
+	flex: none;
+	align-items: flex-end;
+	padding-inline: var(--spacing-xs);
+	padding-block-end: var(--spacing-xs);
+}
+
+/* The button shows only its arrow. The button and the arrow share one cell, so the whole square
+   takes the click and the focus, and the arrow is drawn in its middle. */
+#notebookbar-layout.unotoolbutton.has-dropdown {
+	grid-template: 1fr / 1fr;
+}
+
+#notebookbar-layout .unobutton,
+#notebookbar-layout .arrowbackground {
+	grid-area: 1 / 1;
+	width: var(--btn-size-s);
+	height: var(--btn-size-s);
+}
+
+#notebookbar-layout .arrowbackground {
+	justify-content: center;
+	align-items: center;
+	pointer-events: none;
+}
+
+#notebookbar-layout .unoarrow {
+	margin: 0;
+}
+
+.notebookbar-scroll-wrapper.hidden + .notebookbar-layout-section {
+	display: none;
+}
+
+/* In the one-row layout each tab is one row of small buttons, with no group names. */
+#toolbar-wrapper.notebookbar-layout-one-row {
+	--notebookbar-element-height: 32px;
+	--notebookbar-height: 36px;
+	--notebookbar-label-space: 0px;
+}
+
+/* The strip under a group keeps only its button for more options, at the end of the group.
+   The popup of a folded group keeps the name. */
+#toolbar-wrapper.notebookbar-layout-one-row .notebookbar.ui-overflow-group {
+	flex-flow: row;
+	align-items: center;
+}
+
+#toolbar-wrapper.notebookbar-layout-one-row .ui-overflow-group > .notebookbar.ui-overflow-group-bottom {
+	width: auto;
+	padding: 0;
+	align-self: flex-end;
+}
+
+#toolbar-wrapper.notebookbar-layout-one-row .ui-overflow-group > .ui-overflow-group-bottom > .ui-overflow-group-label {
+	display: none;
+}
+
+/* The label is in the tooltip. A popup opened from the bar keeps it. */
+#toolbar-wrapper.notebookbar-layout-one-row .unotoolbutton.notebookbar.has-label:not(.inline):not(.jsdialog-window *) > .unolabel {
+	display: none;
+}
+
+/* The buttons that scroll and open a gallery stand side by side. */
+#toolbar-wrapper.notebookbar-layout-one-row .ui-iconview-buttons-container {
+	flex-direction: row;
+	align-items: center;
 }

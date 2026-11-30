@@ -54,6 +54,7 @@ describe('Notebookbar tabs', function () {
 				// The choices of the Present From and View dropdowns of the Slide Show tab.
 				getPresentFrom: () => PresentFrom.Beginning,
 				getPresentView: () => PresentView.FullScreen,
+				getNotebookbarLayout: () => 'standard',
 			},
 		};
 		map.uiManager.map = map;
@@ -86,21 +87,6 @@ describe('Notebookbar tabs', function () {
 
 	function impress(): any {
 		return notebookbar('NotebookbarImpress', 'presentation', 'help_dialog.odp');
-	}
-
-	// Every node of a notebookbar JSON tree.
-	function allNodes(tree: any): any[] {
-		const found: any[] = [];
-		(function walk(node: any) {
-			if (Array.isArray(node)) {
-				node.forEach(walk);
-				return;
-			}
-			if (!node || typeof node !== 'object') return;
-			found.push(node);
-			if (node.children) walk(node.children);
-		})(tree);
-		return found;
 	}
 
 	it('Impress has a Transition tab that offers Apply to All Slides', function () {

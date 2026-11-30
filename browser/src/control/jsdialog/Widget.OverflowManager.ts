@@ -23,6 +23,12 @@ class OverflowManager {
 	lastContentWidth: number = -1;
 	// visible width (offsetWidth) of the container at the end of the last fold pass
 	lastContainerWidth: number = -1;
+	// the notebookbar that scrolls sideways around the container, null until the first fold pass
+	// finds it and outside the notebookbar
+	scrollArea: HTMLElement | null = null;
+	// visible width (clientWidth) of the scroll area at the end of the last fold pass, -1 without
+	// one
+	lastScrollAreaWidth: number = -1;
 	scheduledRefresh: TaskId = '';
 	sizeObserver: ResizeObserver | null = null;
 	contentObserver: MutationObserver | null = null;
@@ -81,7 +87,7 @@ class OverflowManager {
 
 	// Runs the fold decision again when the current widths differ from the
 	// ones recorded at the end of the last onRefresh, or when force is set.
-	// When nothing changed this is three property reads and no DOM
+	// When nothing changed this is four property reads and no DOM
 	// modification, so it is cheap enough to call from the observers on every
 	// content change.
 	verifyFoldState(force: boolean = false) {
@@ -95,11 +101,28 @@ class OverflowManager {
 			!force &&
 			this.lastContentWidth === this.parentContainer.scrollWidth &&
 			this.lastContainerWidth === this.parentContainer.offsetWidth &&
+			this.lastScrollAreaWidth === this.scrollAreaWidth() &&
 			this.lastMaxWidth === window.innerWidth
 		)
 			return;
 
 		this.onRefresh({ force: true } as Event & { force?: boolean });
+	}
+
+	// Finds the scroll area once the container is in the page. Its width limits the fold decision,
+	// so the size observer watches it too.
+	findScrollArea(): HTMLElement | null {
+		if (!this.scrollArea) {
+			this.scrollArea = this.parentContainer.closest(
+				'.notebookbar-scroll-wrapper',
+			);
+			if (this.scrollArea) this.sizeObserver?.observe(this.scrollArea);
+		}
+		return this.scrollArea;
+	}
+
+	scrollAreaWidth(): number {
+		return this.scrollArea ? this.scrollArea.clientWidth : -1;
 	}
 
 	calculateMaxWidth(): number {
@@ -117,8 +140,20 @@ class OverflowManager {
 			nextElementPosition = window.innerWidth;
 
 		const startPosition = this.parentContainer.offsetLeft;
+		const maxWidth = nextElementPosition - startPosition - margin;
 
-		return nextElementPosition - startPosition - margin;
+		// The notebookbar scrolls sideways and can be narrower than the window, so the content
+		// fits only in the width from its start to the visible end of the bar.
+		const scrollArea = this.findScrollArea();
+		if (!scrollArea) return maxWidth;
+
+		const area = scrollArea.getBoundingClientRect();
+		const content = this.parentContainer.getBoundingClientRect();
+		const visibleWidth =
+			document.documentElement.dir === 'rtl' ?
+				content.right - area.left + scrollArea.scrollLeft
+			:	area.right - content.left - scrollArea.scrollLeft;
+		return Math.min(maxWidth, visibleWidth - margin);
 	}
 
 	hasOverflow(maxWidth: number): boolean {
@@ -275,6 +310,7 @@ class OverflowManager {
 		// remember the widths this fold decision was computed from
 		this.lastContentWidth = this.parentContainer.scrollWidth;
 		this.lastContainerWidth = this.parentContainer.offsetWidth;
+		this.lastScrollAreaWidth = this.scrollAreaWidth();
 	}
 }
 

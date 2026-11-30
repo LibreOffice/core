@@ -101,6 +101,9 @@
 
 	/* Notebookbar */
 	--notebookbar-element-height: 64px;
+	/* The height of the bar under the tabs, and the space for a group name under it. */
+	--notebookbar-height: 82px;
+	--notebookbar-label-space: 14px;
 
 	/* Dialogs */
 	--dialog-tab-rail-width: 150px;

@@ -258,7 +258,9 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Slide operations', { testI
 		desktopHelper.getNbIcon('ModifyPage').click();
 		desktopHelper.insertComment();
 		cy.cGet('[id^=annotation-content-area-]').should('include.text', 'some text0');
-		desktopHelper.getNbIcon('DuplicatePage', 'Insert').click();
+		// The Slides group folds in a narrow window.
+		desktopHelper.clickWidgetButtonInOverflowGroup(this.win, 'insert-duplicate-slide',
+			'overflow-button-insert-slide');
 
 		impressHelper.assertSlidePreviewCountAfterIdle(this.win, 2);
 		cy.cGet('#SlideStatus').should('have.text', 'Slide 2 of 2');

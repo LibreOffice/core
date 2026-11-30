@@ -134,3 +134,19 @@ function closeAllDialogs(): void {
 	dialogSaved = null;
 	nodeassert.deepStrictEqual(dialogErrors, []);
 }
+
+// Every node of a JSDialog JSON tree, such as the one of a notebookbar, each node before its
+// children.
+function allNodes(tree: any): any[] {
+	const found: any[] = [];
+	(function walk(node: any) {
+		if (Array.isArray(node)) {
+			node.forEach(walk);
+			return;
+		}
+		if (!node || typeof node !== 'object') return;
+		found.push(node);
+		if (node.children) walk(node.children);
+	})(tree);
+	return found;
+}

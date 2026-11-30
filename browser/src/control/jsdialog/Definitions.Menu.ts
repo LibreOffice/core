@@ -1868,6 +1868,21 @@ menuDefinitions.set('PasteMenu', [
 	},
 ] as Array<MenuDefinition>);
 
+menuDefinitions.set('NotebookbarLayoutMenu', [
+	{
+		id: 'notebookbar-layout-standard',
+		text: _('Standard'),
+		action: 'notebookbar-layout-standard',
+		checked: false,
+	},
+	{
+		id: 'notebookbar-layout-one-row',
+		text: _('One Row'),
+		action: 'notebookbar-layout-one-row',
+		checked: false,
+	},
+] as Array<MenuDefinition>);
+
 menuDefinitions.set('ViewChangesMenu', [
 	{
 		id: 'viewchanges-inline',

@@ -38,6 +38,9 @@ enum PresentView {
 	Window = 'window',
 }
 
+// 'standard' shows group names, and 'one-row' shows each tab as one row of small buttons.
+type NotebookbarLayout = 'standard' | 'one-row';
+
 interface UIModeCommand {
 	force?: boolean;
 	mode: UIMode;
@@ -169,6 +172,7 @@ class UIManager extends window.L.Control {
 
 		this.map['stateChangeHandler'].setItemValue('toggledarktheme', 'false');
 		this.map['stateChangeHandler'].setItemValue('invertbackground', 'false');
+		this.showNotebookbarLayoutState();
 		this.map['stateChangeHandler'].setItemValue('showannotations', 'true');
 		this.map['stateChangeHandler'].setItemValue('presenterconsole', 'false');
 		this.map['stateChangeHandler'].setItemValue('presenttoall', 'false');
@@ -1771,6 +1775,52 @@ class UIManager extends window.L.Control {
 			this.showNotebookbarUI(selectedTab);
 			if (collapsed)
 				this.collapseNotebookbar();
+		}
+	}
+
+	getNotebookbarLayout(): NotebookbarLayout {
+		// The read has no default, so a layout kept only in the browser is found when the server's
+		// settings lack it. The fallback to standard comes after the read.
+		const layout = window.prefs.get('notebookbarLayout');
+		return layout === 'one-row' ? 'one-row' : 'standard';
+	}
+
+	/**
+	 * Switches the notebookbar layout and keeps it for the next documents.
+	 */
+	setNotebookbarLayout(layout: NotebookbarLayout): void {
+		const oldLayout = this.getNotebookbarLayout();
+		window.prefs.set('notebookbarLayout', layout);
+		this.showNotebookbarLayoutState();
+		if (layout === oldLayout) return;
+
+		if (this.isNotebookbarShown()) this.showNotebookbarLayoutClass();
+		// The one-row layout builds the tabs from other items.
+		this.refreshNotebookbarLayouts();
+	}
+
+	showNotebookbarLayoutClass(): void {
+		document
+			.getElementById('toolbar-wrapper')
+			?.classList.toggle(
+				'notebookbar-layout-one-row',
+				this.getNotebookbarLayout() === 'one-row',
+			);
+	}
+
+	/**
+	 * Checks the menu entry of the current notebookbar layout.
+	 */
+	private showNotebookbarLayoutState(): void {
+		const layout = this.getNotebookbarLayout();
+		for (const name of ['standard', 'one-row']) {
+			const command = 'notebookbar-layout-' + name;
+			const state = name === layout ? 'true' : 'false';
+			this.map['stateChangeHandler'].setItemValue(command, state);
+			this.map.fire('commandstatechanged', {
+				commandName: command,
+				state: state,
+			});
 		}
 	}
 

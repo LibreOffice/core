@@ -3679,7 +3679,7 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 							'text': '',
 							'enabled': 'true',
 							'selected': selectedPage,
-							'children': tabPages
+							'children': this._tabPagesForLayout(tabPages)
 						}
 					]
 				}

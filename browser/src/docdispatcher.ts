@@ -432,6 +432,13 @@ class Dispatcher {
 			app.map.setAccessibilityState(!prevAccessibilityState);
 		};
 
+		this.actionsMap['notebookbar-layout-standard'] = () => {
+			app.map.uiManager.setNotebookbarLayout('standard');
+		};
+		this.actionsMap['notebookbar-layout-one-row'] = () => {
+			app.map.uiManager.setNotebookbarLayout('one-row');
+		};
+
 		this.actionsMap['toggleuimode'] = () => {
 			if (app.map.uiManager.shouldUseNotebookbarMode()) {
 				app.map.uiManager.onChangeUIMode({ mode: 'classic', force: true });

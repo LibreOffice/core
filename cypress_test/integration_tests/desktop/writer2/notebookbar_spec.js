@@ -183,6 +183,85 @@ describe(['tagdesktop'], 'Notebookbar tests.', function() {
 	});
 });
 
+describe(['tagdesktop'], 'Notebookbar layouts.', function() {
+	var newFilePath;
+
+	beforeEach(function() {
+		newFilePath = helper.setupAndLoadDocument('writer/notebookbar.odt', false, false, undefined, 'vector=false');
+		desktopHelper.switchUIToNotebookbar();
+		cy.viewport(1920, 1080);
+		cy.getFrameWindow().then(function(win) {
+			this.win = win;
+		}.bind(this));
+	});
+
+	// Chooses a layout from the Toolbar Layout menu at the end of the notebookbar.
+	function chooseLayout(name) {
+		// The button runs no uno command, so its id is the way to find it.
+		cy.cGet('#notebookbar-layout').should('be.visible').click();
+		desktopHelper.getDropdown('notebookbar-layout').contains('.ui-combobox-entry', name).click();
+		desktopHelper.getDropdown('notebookbar-layout').should('not.exist');
+	}
+
+	// No button of the Home tab reaches below the bar.
+	function homeButtonsFitInBar() {
+		cy.cGet('#Home-container .unotoolbutton:visible').should('have.length.greaterThan', 0);
+		cy.cGet('#toolbar-row').should(function($row) {
+			const barBottom = Math.ceil($row[0].getBoundingClientRect().bottom);
+			$row[0].querySelectorAll('#Home-container .unotoolbutton').forEach(function(button) {
+				const rectangle = button.getBoundingClientRect();
+				// a button of a folded group is not displayed
+				if (rectangle.height === 0)
+					return;
+				expect(rectangle.bottom, button.id + ' ends inside the bar').to.be.at.most(barBottom);
+			});
+		});
+	}
+
+	// The tab fits in the bar, so the bar does not scroll.
+	function barDoesNotScroll() {
+		cy.cGet('.notebookbar-scroll-wrapper').should(function($wrapper) {
+			expect($wrapper[0].scrollWidth, 'content width').to.be.at.most($wrapper[0].clientWidth);
+		});
+	}
+
+	it('One Row makes the bar one row of small buttons, and the choice stays after a reload', function() {
+		cy.cGet('#toolbar-row').should('have.css', 'height', '82px');
+
+		chooseLayout('One Row');
+		helper.processToIdle(this.win);
+		cy.cGet('#toolbar-row').should('have.css', 'height', '36px');
+		homeButtonsFitInBar();
+
+		helper.reloadDocument(newFilePath, 'vector=false');
+		cy.cGet('#toolbar-row').should('have.css', 'height', '36px');
+
+		chooseLayout('Standard');
+		cy.cGet('#toolbar-row').should('have.css', 'height', '82px');
+	});
+
+	it('The groups fold to the part of the bar beside the Toolbar Layout button', function() {
+		[1600, 1400, 1200, 1000].forEach(function(width) {
+			cy.viewport(width, 600);
+			helper.processToIdle(this.win);
+			barDoesNotScroll();
+		}.bind(this));
+	});
+
+	it('The groups fold again when the bar gets narrower and the window does not', function() {
+		cy.viewport(1200, 600);
+		helper.processToIdle(this.win);
+		barDoesNotScroll();
+
+		// A wider section at the end of the bar leaves less room for the part that scrolls.
+		cy.cGet('.notebookbar-layout-section').then(function($section) {
+			$section[0].style.paddingInlineStart = '300px';
+		});
+		helper.processToIdle(this.win);
+		barDoesNotScroll();
+	});
+});
+
 describe(['tagdesktop'], 'Notebookbar checkbox widgets', function() {
 	var newFilePath;
 
