@@ -71,7 +71,7 @@ public:
 
     void SetDepth( sal_uInt16 nDepth ) { m_nDeep = nDepth; }
     sal_uInt16 GetDepth() const { return m_nDeep; }
-    void IncDepth() { ++m_nDeep; }
+    void IncDepth() { if (m_nDeep!=USHRT_MAX) ++m_nDeep; }
     void DecDepth() { if (m_nDeep!=0) --m_nDeep; }
     inline sal_uInt8 GetLevel() const;
 
