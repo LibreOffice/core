@@ -161,6 +161,11 @@ class CollabReconnectRig {
 		this.waitingTries.shift().start();
 	}
 
+	// The timers of all the tries that wait fire.
+	startWaitingTries(): void {
+		while (this.waitingTries.length) this.startWaitingTry();
+	}
+
 	// The messages that the page sent on socket, without the sign-in line.
 	sentMessages(socket: any): any[] {
 		return socket.sent
@@ -469,5 +474,70 @@ describe('The /cool/collab connection of a page after the computer sleeps', func
 		nodeassert.equal(rig.sockets.length, 1);
 		rig.sockets[0].close();
 		await nodeassert.rejects(signIn, /closed before authentication/);
+	});
+});
+
+describe('The save of a remote document while its /cool/collab connection is down', function () {
+	let page: DocumentPage;
+	let rig: CollabReconnectRig;
+
+	before(async function () {
+		this.timeout(60000);
+		// A remote page of CODA uploads each save of the engine. The bridge gives it the bytes
+		// of the document.
+		page = await openDocumentPage('text', (pageWindow: any) => {
+			pageWindow.codaRemotePage = {};
+			pageWindow.bridgeReady = true;
+			pageWindow.bridge = {
+				getRemoteInfo: (reply: (info: string) => void) => reply(''),
+				readLocalDocBytes: (reply: (bytes: string) => void) => reply('eA=='),
+			};
+		});
+	});
+
+	after(function () {
+		page?.close();
+	});
+
+	beforeEach(async function () {
+		rig = new CollabReconnectRig(page);
+		// The connection drops, and the sign-in of the reconnect fails, so a try waits.
+		await rig.signIn();
+		rig.drop(rig.sockets[0]);
+		rig.sockets[1].close();
+		await rig.wait(0);
+	});
+
+	afterEach(async function () {
+		await rig.remove();
+	});
+
+	// The engine reports a save, and the page uploads the document.
+	const save = async function (): Promise<void> {
+		page.map.fire('commandresult', { commandName: '.uno:Save', success: true });
+		await rig.wait(0);
+	};
+
+	it('signs in once for two saves and then uploads both', async function () {
+		await save();
+		await save();
+		nodeassert.equal(rig.sockets.length, 3);
+		rig.authenticate(rig.sockets[2]);
+		await rig.wait(0);
+		nodeassert.deepEqual(
+			rig
+				.sentMessages(rig.sockets[2])
+				.filter((message: any) => message.requestId === 'wasm-save')
+				.map((message: any) => message.type),
+			['upload', 'upload'],
+		);
+	});
+
+	it('plans the next try when its sign-in fails', async function () {
+		await save();
+		rig.startWaitingTries();
+		rig.sockets[2].close();
+		await rig.wait(0);
+		nodeassert.equal(rig.waitingTries.length, 1);
 	});
 });

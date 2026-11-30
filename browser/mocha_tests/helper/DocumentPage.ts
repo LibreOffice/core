@@ -310,8 +310,12 @@ function documentPageStatus(docType: string): any {
 }
 
 /// Loads the page for a document of the given type, as getDocType() names it, and plays the
-/// server's side of the load. Resolves once the map has its document layer.
-async function openDocumentPage(docType: string): Promise<DocumentPage> {
+/// server's side of the load. Resolves once the map has its document layer. setupPage, when given,
+/// gets the window of the page before its scripts run.
+async function openDocumentPage(
+	docType: string,
+	setupPage?: (pageWindow: any) => void,
+): Promise<DocumentPage> {
 	const jsdom = require('jsdom');
 	const dist = documentPageDist();
 	const errors: string[] = [];
@@ -349,6 +353,7 @@ async function openDocumentPage(docType: string): Promise<DocumentPage> {
 				socket = this;
 			};
 			pageWindow.WebSocket.OPEN = 1;
+			if (setupPage) setupPage(pageWindow);
 		},
 	});
 	const pageWindow = dom.window;
