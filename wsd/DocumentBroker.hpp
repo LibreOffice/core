@@ -887,6 +887,12 @@ public:
     void broadcastMessageToOthers(const std::string& message,
                                   const std::shared_ptr<ClientSession>& session) const;
 
+#if !MOBILEAPP
+    /// The files the document links to changed in session, which read one anew or relinked one:
+    /// the other sessions tell their clients how the files are now.
+    void linkedFilesChanged(const std::shared_ptr<ClientSession>& session);
+#endif // !MOBILEAPP
+
     /// Broadcasts 'blockui' command to all users with an optional message.
     void blockUI(const std::string& msg) const { broadcastMessage("blockui: " + msg); }
 

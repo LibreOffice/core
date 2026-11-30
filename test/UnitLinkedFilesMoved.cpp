@@ -61,6 +61,8 @@ class UnitLinkedFilesMoved : public WopiTestServer
     std::chrono::steady_clock::time_point _chapterServed;
     int _listsAsked = 0;
     bool _loadSent = false;
+    /// The file was asked for at its new path, to relink the section to it.
+    bool _relinkCopyAsked = false;
     /// The messages the client sends next, one per call of invokeWSDTest().
     std::vector<std::string> _commandsDue;
     std::mutex _commandsDueMutex;
@@ -133,6 +135,24 @@ public:
                 return true;
             }
 
+            if (kind == "relative" && _phase == Phase::WaitRelinked)
+            {
+                // The user links the section to where the file is now, which is downloaded from
+                // there for it.
+                const Poco::JSON::Array::Ptr paths = object->getArray("RelativePaths");
+                LOK_ASSERT_MESSAGE("The question names the new path", paths && paths->size() == 1);
+                LOK_ASSERT_EQUAL(std::string(NewPath), paths->getElement<std::string>(0));
+                Poco::JSON::Object::Ptr found = new Poco::JSON::Object();
+                found->set("RelativePath", std::string(NewPath));
+                found->set("WOPISrc", getWopiHostURI() + std::string(ChapterWopiPath));
+                found->set("AccessToken", std::string(ChapterToken));
+                found->set("PersistentLink", std::string(ChapterReference));
+                links->add(found);
+                _relinkCopyAsked = true;
+                sendJson(socket, answer);
+                return true;
+            }
+
             if (kind == "relative")
             {
                 // The file is asked for by its path, where the storage has nothing.
@@ -173,9 +193,14 @@ public:
         if (path == std::string(ChapterWopiPath) + "/contents")
         {
             TST_LOG("The moved file is downloaded: " << request.getURI());
-            LOK_ASSERT_STATE(_phase, Phase::WaitChapter);
-            _chapterServed = std::chrono::steady_clock::now();
-            TRANSITION_STATE(_phase, Phase::WaitRegistered);
+            if (_phase == Phase::WaitRelinked)
+                LOK_ASSERT_MESSAGE("The new path was asked for first", _relinkCopyAsked);
+            else
+            {
+                LOK_ASSERT_STATE(_phase, Phase::WaitChapter);
+                _chapterServed = std::chrono::steady_clock::now();
+                TRANSITION_STATE(_phase, Phase::WaitRegistered);
+            }
 
             const std::vector<char> chapter = helpers::readDataFromFile("master-chapter.odt");
             http::Response httpResponse(http::StatusCode::OK);

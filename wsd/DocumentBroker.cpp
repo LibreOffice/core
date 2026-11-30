@@ -8933,6 +8933,19 @@ void DocumentBroker::broadcastMessageToOthers(const std::string& message,
     }
 }
 
+#if !MOBILEAPP
+void DocumentBroker::linkedFilesChanged(const std::shared_ptr<ClientSession>& session)
+{
+    ASSERT_CORRECT_THREAD();
+
+    for (const auto& sessionIt : _sessions)
+    {
+        if (sessionIt.second != session)
+            sessionIt.second->refreshLinkedFileStatus(shared_from_this());
+    }
+}
+#endif // !MOBILEAPP
+
 void DocumentBroker::processBatchUpdates()
 {
 #if !MOBILEAPP

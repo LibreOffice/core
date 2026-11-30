@@ -993,6 +993,23 @@ bool isValidLinkedFileTime(std::string_view time)
                         [](unsigned char c) { return c <= 0x20 || c == 0x7f; });
 }
 
+/// The state of a linked file the storage answered for with status.
+std::string linkedFileState(const unsigned status)
+{
+    switch (static_cast<http::StatusCode>(status))
+    {
+        case http::StatusCode::OK:
+            return "available";
+        case http::StatusCode::NotFound:
+            return "missing";
+        case http::StatusCode::Unauthorized:
+        case http::StatusCode::Forbidden:
+            return "noaccess";
+        default:
+            return "failed";
+    }
+}
+
 /// Whether the storage is asked for a linked file by this path: one relative to the document, as
 /// the storage resolves it against the folder of the document. A path from the root, and a URL or
 /// a drive, which name a file wherever the document is, are not asked for.
@@ -1040,9 +1057,27 @@ bool ClientSession::forwardWithoutJailUrls(const std::shared_ptr<Message>& paylo
     return forwardToClient(std::make_shared<Message>(oss.str(), Message::Dir::Out));
 }
 
-void ClientSession::requestLinkedFiles(const std::shared_ptr<Message>& payload,
-                                       const std::shared_ptr<DocumentBroker>& docBroker,
-                                       const bool refresh)
+void ClientSession::askLinkedFilesList(LinkedFilesListRequest request,
+                                       const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    // A request the server makes that is still waiting for the same list is not made twice, so
+    // a client that repeats a check or a refresh does not make the storage asked again and again.
+    if (request.purpose != LinkedFilesListPurpose::Client)
+    {
+        for (const LinkedFilesListRequest& waiting : _linkedFilesLists)
+        {
+            if (waiting.purpose == request.purpose && waiting.ids == request.ids &&
+                waiting.unreadable == request.unreadable)
+                return;
+        }
+    }
+    if (forwardToChild("linkedfile list", docBroker))
+        _linkedFilesLists.push_back(std::move(request));
+}
+
+void ClientSession::handleLinkedFilesList(const std::shared_ptr<Message>& payload,
+                                          const std::shared_ptr<DocumentBroker>& docBroker,
+                                          const LinkedFilesListRequest& request)
 {
     const std::string message(payload->data().data(), payload->size());
     const std::size_t jsonStart = message.find('{');
@@ -1053,6 +1088,65 @@ void ClientSession::requestLinkedFiles(const std::shared_ptr<Message>& payload,
     const Poco::JSON::Array::Ptr links = root->getArray("links");
     if (!links)
         return;
+
+    // The files are the ones the document links to now, with what it keeps of each; what the
+    // storage said of a file stays with it.
+    std::map<std::string, LinkedFileStatus> status;
+    bool anyModifiedTime = false;
+    for (std::size_t i = 0; i < links->size() && status.size() < MaxLinkedFiles; ++i)
+    {
+        const Poco::JSON::Object::Ptr link = links->getObject(i);
+        const std::string id =
+            link ? JsonUtil::getJSONValue<std::string>(link, "id") : std::string();
+        if (!isRelativeLinkPath(id) || status.count(id))
+            continue;
+
+        const std::map<std::string, LinkedFileStatus>::const_iterator itKnown =
+            _linkedFileStatus.find(id);
+        LinkedFileStatus& file = status[id];
+        if (itKnown != _linkedFileStatus.end())
+            file = itKnown->second;
+        const std::string source = JsonUtil::getJSONValue<std::string>(link, "source");
+        const std::string time = JsonUtil::getJSONValue<std::string>(link, "sourceModifiedTime");
+        const std::string documentModifiedTime = isValidLinkedFileTime(time) ? time : std::string();
+        // The document read the file anew, in this view or another one: when the storage told
+        // this view another time, the storage has a time this view does not know.
+        if (documentModifiedTime != file.documentModifiedTime &&
+            file.lastModifiedTime != documentModifiedTime)
+            file.lastModifiedTime.clear();
+        file.documentSource = RemoteLink::isValidPersistentLink(source) ? source : std::string();
+        file.documentModifiedTime = documentModifiedTime;
+        anyModifiedTime = anyModifiedTime || !file.documentModifiedTime.empty();
+    }
+    _linkedFileStatus = std::move(status);
+    // A file the document no longer links to, as another view relinked it, moved nowhere.
+    for (std::map<std::string, std::string>::iterator it = _linkedFileMoves.begin();
+         it != _linkedFileMoves.end();)
+    {
+        if (_linkedFileStatus.count(it->first))
+            ++it;
+        else
+            it = _linkedFileMoves.erase(it);
+    }
+
+    // Only a document that keeps when its files were last modified can tell that one changed
+    // since it was loaded; the storage is not asked about the files of any other.
+    if ((request.purpose != LinkedFilesListPurpose::LoadCheck || anyModifiedTime) &&
+        requestLinkedFiles(links, docBroker, request))
+        return;
+    // A document that links to no file, and never did in this view, tells nothing.
+    sendLinkedFileStatus();
+}
+
+bool ClientSession::requestLinkedFiles(const Poco::JSON::Array::Ptr& links,
+                                       const std::shared_ptr<DocumentBroker>& docBroker,
+                                       const LinkedFilesListRequest& request)
+{
+    const bool metadataOnly = request.purpose == LinkedFilesListPurpose::Check ||
+                              request.purpose == LinkedFilesListPurpose::LoadCheck;
+    if (!metadataOnly && request.purpose != LinkedFilesListPurpose::Fetch &&
+        request.purpose != LinkedFilesListPurpose::Refresh)
+        return false;
 
     // A file the kit reads already, from where it is or from a copy, is not asked for, unless the
     // user asked to read the files anew: the copy is what the storage had when it was made.
@@ -1069,7 +1163,11 @@ void ClientSession::requestLinkedFiles(const std::shared_ptr<Message>& payload,
         bool readable = false;
         JsonUtil::findJSONValue(link, "readable", readable);
         const std::string id = JsonUtil::getJSONValue<std::string>(link, "id");
-        if ((readable && !refresh) || !isRelativeLinkPath(id) ||
+        bool wanted = metadataOnly || !readable;
+        if (request.purpose == LinkedFilesListPurpose::Refresh)
+            wanted =
+                request.ids.empty() || request.ids.count(id) || (request.unreadable && !readable);
+        if (!wanted || !isRelativeLinkPath(id) ||
             std::find(asked.begin(), asked.end(), id) != asked.end())
             continue;
 
@@ -1079,43 +1177,186 @@ void ClientSession::requestLinkedFiles(const std::shared_ptr<Message>& payload,
             references[id] = reference;
     }
     if (asked.empty())
-        return;
+        return false;
 
     // Each copy is given to the kit as the file it reads for the links to its path.
-    fetchLinkedFiles(asked, references, docBroker,
-                     [this, docBroker](const std::string& relativePath, const std::string& stagedName)
+    fetchLinkedFiles(asked, references, docBroker, metadataOnly,
+                     [this, docBroker](const std::string& relativePath,
+                                       const std::string& stagedName)
                      {
                          if (stagedName.empty())
-                             return;
-                         ++_linkedFileSourcesPending;
-                         // With what the storage said about the file, which the document keeps.
-                         std::string command = "linkedfile source id=" +
-                                               Uri::encode(relativePath) +
-                                               " file=" + Uri::encode(stagedName);
-                         const std::map<std::string, LinkedFileOrigin>::const_iterator
-                             itOrigin = _linkedFileOrigins.find(relativePath);
-                         if (itOrigin != _linkedFileOrigins.end())
                          {
-                             if (!itOrigin->second.persistentLink.empty())
-                                 command += " source=" +
-                                            Uri::encode(itOrigin->second.persistentLink);
-                             if (!itOrigin->second.lastModifiedTime.empty())
-                                 command += " time=" +
-                                            Uri::encode(itOrigin->second.lastModifiedTime);
+                             // The storage had the file, but no copy of it came.
+                             const std::map<std::string, LinkedFileStatus>::iterator itStatus =
+                                 _linkedFileStatus.find(relativePath);
+                             if (itStatus != _linkedFileStatus.end() &&
+                                 (itStatus->second.state == "available" ||
+                                  itStatus->second.state == "moved"))
+                             {
+                                 itStatus->second.state = "failed";
+                                 sendLinkedFileStatus();
+                             }
+                             return;
                          }
-                         forwardToChild(command, docBroker);
+                         giveLinkedFileSource(relativePath, relativePath, stagedName, docBroker);
                      });
+    return true;
+}
+
+bool ClientSession::giveLinkedFileSource(const std::string& id, const std::string& originPath,
+                                         const std::string& stagedName,
+                                         const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    // With what the storage said about the file, which the document keeps.
+    std::string command =
+        "linkedfile source id=" + Uri::encode(id) + " file=" + Uri::encode(stagedName);
+    const std::map<std::string, LinkedFileOrigin>::const_iterator itOrigin =
+        _linkedFileOrigins.find(originPath);
+    if (itOrigin != _linkedFileOrigins.end())
+    {
+        if (!itOrigin->second.persistentLink.empty())
+            command += " source=" + Uri::encode(itOrigin->second.persistentLink);
+        if (!itOrigin->second.lastModifiedTime.empty())
+            command += " time=" + Uri::encode(itOrigin->second.lastModifiedTime);
+    }
+    if (!forwardToChild(command, docBroker))
+        return false;
+    ++_linkedFileSourcesPending;
+    return true;
+}
+
+void ClientSession::noteLinkedFileAnswer(const std::string& relativePath,
+                                         const StorageLinkAccess::Entry& entry)
+{
+    // An answer that comes after the document stopped linking to the file is for no file.
+    const std::map<std::string, LinkedFileStatus>::iterator itStatus =
+        _linkedFileStatus.find(relativePath);
+    if (itStatus == _linkedFileStatus.end())
+        return;
+    LinkedFileStatus& file = itStatus->second;
+    file.state = linkedFileState(entry.status);
+    file.persistentLink.clear();
+    file.lastModifiedTime.clear();
+    if (!entry.object || entry.status != static_cast<unsigned>(http::StatusCode::OK))
+        return;
+
+    // What is not of the expected syntax is left out.
+    RemoteLink origin;
+    origin.readFrom(entry.object);
+    if (RemoteLink::isValidPersistentLink(origin.persistentLink))
+        file.persistentLink = origin.persistentLink;
+    if (isValidLinkedFileTime(origin.lastModifiedTime))
+        file.lastModifiedTime = origin.lastModifiedTime;
+}
+
+void ClientSession::sendLinkedFileStatus()
+{
+    Poco::JSON::Array::Ptr files = new Poco::JSON::Array();
+    for (const std::pair<const std::string, LinkedFileStatus>& status : _linkedFileStatus)
+    {
+        const LinkedFileStatus& file = status.second;
+        Poco::JSON::Object::Ptr entry = new Poco::JSON::Object();
+        entry->set("id", status.first);
+        entry->set("state", file.state);
+        entry->set("sourceModifiedTime", file.documentModifiedTime);
+        entry->set("lastModifiedTime", file.lastModifiedTime);
+        entry->set("persistentLink",
+                   file.persistentLink.empty() ? file.documentSource : file.persistentLink);
+        const std::map<std::string, std::string>::const_iterator itMove =
+            _linkedFileMoves.find(status.first);
+        if (file.state == "moved" && itMove != _linkedFileMoves.end())
+            entry->set("newPath", itMove->second);
+        files->add(entry);
+    }
+    Poco::JSON::Object::Ptr root = new Poco::JSON::Object();
+    root->set("files", files);
+    std::ostringstream oss;
+    root->stringify(oss);
+    // The client is told only what it was not told yet, so the files a pick or a relink fetches
+    // send nothing when they change nothing.
+    if (oss.str() == _linkedFileStatusSent)
+        return;
+    _linkedFileStatusSent = oss.str();
+    sendTextFrame("linkedfilestatus: " + _linkedFileStatusSent);
+}
+
+void ClientSession::refreshLinkedFileStatus(const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    if (_linkedFileStatus.empty() || !_linkedFilesEnabled || !canChangeDocument())
+        return;
+    askLinkedFilesList({ LinkedFilesListPurpose::Status, {}, false }, docBroker);
+}
+
+bool ClientSession::handleLinkedFileRequest(const StringVector& tokens,
+                                            const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    // linkedfile refresh [id=<path>]: read one linked file anew, or every one.
+    // linkedfile check: ask the storage what it has of the linked files, without their contents.
+    const bool refresh = tokens.equals(1, "refresh");
+    std::set<std::string> ids;
+    if (refresh && tokens.size() == 3)
+    {
+        std::string encodedId;
+        std::string id;
+        bool wellFormed = getTokenString(tokens[2], "id", encodedId);
+        try
+        {
+            Poco::URI::decode(encodedId, id);
+        }
+        catch (const Poco::Exception&)
+        {
+            wellFormed = false;
+        }
+        if (!wellFormed || !isRelativeLinkPath(id))
+        {
+            sendTextFrameAndLogError("error: cmd=linkedfile kind=syntax");
+            return false;
+        }
+        ids.insert(id);
+    }
+
+    if (!_isTextDocument || !_linkedFilesEnabled || !canChangeDocument())
+    {
+        LOG_WRN("Not asking the storage for the linked files of [" << docBroker->getDocKey()
+                                                                   << "] for this view");
+        sendTextFrameAndLogError("error: cmd=linkedfile kind=notallowed");
+        return false;
+    }
+
+    if (!refresh)
+    {
+        askLinkedFilesList({ LinkedFilesListPurpose::Check, {}, false }, docBroker);
+        return true;
+    }
+
+    // Reading a file anew is updating its links, which the user allows with this, and so the
+    // files the kit cannot read are fetched as well, as after an allowlinkupdate.
+    LinkedFilesListRequest request{ LinkedFilesListPurpose::Refresh, std::move(ids), false };
+    if (!_linkedFilesAsked)
+    {
+        if (!forwardToChild("allowlinkupdate", docBroker))
+            return false;
+        _linkedFilesAsked = true;
+        request.unreadable = true;
+    }
+    askLinkedFilesList(std::move(request), docBroker);
+    return true;
 }
 
 void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePaths,
                                      const std::map<std::string, std::string>& references,
                                      const std::shared_ptr<DocumentBroker>& docBroker,
-                                     const LinkedFileStaged& onStaged)
+                                     const bool metadataOnly, const LinkedFileStaged& onStaged)
 {
-    const std::function<void()> noCopies = [&relativePaths, &onStaged]()
+    const std::function<void()> noCopies = [this, &relativePaths, metadataOnly, &onStaged]()
     {
         for (const std::string& relativePath : relativePaths)
-            onStaged(relativePath, std::string());
+        {
+            noteLinkedFileAnswer(relativePath, { Poco::JSON::Object::Ptr(), 0 });
+            if (!metadataOnly)
+                onStaged(relativePath, std::string());
+        }
+        sendLinkedFileStatus();
     };
 
     Poco::JSON::Object::Ptr body = new Poco::JSON::Object();
@@ -1124,18 +1365,22 @@ void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePat
     for (const std::string& relativePath : relativePaths)
         paths->add(relativePath);
     body->set("RelativePaths", paths);
+    // The storage says what it has of each file, which is not downloaded.
+    if (metadataOnly)
+        body->set("MetadataOnly", true);
 
     // A storage that cannot be reached answers with status 0 and gives no file.
     const bool asked = StorageLinkAccess::ask(
         *this, *docBroker, body, std::to_string(relativePaths.size()) + " linked files",
-        [selfWeak = weak_from_this(), this, relativePaths, references,
+        [selfWeak = weak_from_this(), this, relativePaths, references, metadataOnly,
          onStaged](const unsigned statusCode, const std::string& answer)
         {
             std::shared_ptr<MessageHandlerInterface> selfLifecycle = selfWeak.lock();
             if (!selfLifecycle || SigUtil::getShutdownRequestFlag())
                 return;
 
-            completeLinkedFiles(relativePaths, references, statusCode, answer, onStaged);
+            completeLinkedFiles(relativePaths, references, metadataOnly, statusCode, answer,
+                                onStaged);
         });
     if (!asked)
         noCopies();
@@ -1143,7 +1388,8 @@ void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePat
 
 void ClientSession::fetchLinkedFilesByReference(
     const std::map<std::string, std::string>& references,
-    const std::shared_ptr<DocumentBroker>& docBroker, const LinkedFileStaged& onStaged)
+    const std::shared_ptr<DocumentBroker>& docBroker, const bool metadataOnly,
+    const LinkedFileStaged& onStaged)
 {
     Poco::JSON::Object::Ptr body = new Poco::JSON::Object();
     body->set("Kind", "persistent");
@@ -1152,39 +1398,63 @@ void ClientSession::fetchLinkedFilesByReference(
     for (const std::pair<const std::string, std::string>& reference : references)
         links->add(reference.second);
     body->set("PersistentLinks", links);
+    if (metadataOnly)
+        body->set("MetadataOnly", true);
 
     const bool asked = StorageLinkAccess::ask(
         *this, *docBroker, body, std::to_string(references.size()) + " moved linked files",
-        [selfWeak = weak_from_this(), this, references,
+        [selfWeak = weak_from_this(), this, references, metadataOnly,
          onStaged](const unsigned statusCode, const std::string& answer)
         {
             std::shared_ptr<MessageHandlerInterface> selfLifecycle = selfWeak.lock();
             if (!selfLifecycle || SigUtil::getShutdownRequestFlag())
                 return;
 
-            completeLinkedFilesByReference(references, statusCode, answer, onStaged);
+            completeLinkedFilesByReference(references, metadataOnly, statusCode, answer, onStaged);
         });
     if (!asked)
     {
+        // The file is still missing where the document links to it.
         for (const std::pair<const std::string, std::string>& reference : references)
-            onStaged(reference.first, std::string());
+        {
+            if (!metadataOnly)
+                onStaged(reference.first, std::string());
+        }
+        sendLinkedFileStatus();
     }
 }
 
 void ClientSession::completeLinkedFilesByReference(
-    const std::map<std::string, std::string>& references, const unsigned statusCode,
-    const std::string& body, const LinkedFileStaged& onStaged)
+    const std::map<std::string, std::string>& references, const bool metadataOnly,
+    const unsigned statusCode, const std::string& body, const LinkedFileStaged& onStaged)
 {
     const Poco::JSON::Object::Ptr object = StorageLinkAccess::readAnswer(statusCode, body);
     const Poco::JSON::Array::Ptr links = object ? object->getArray("Links") : nullptr;
-    for (const std::pair<const std::string, std::string>& reference : references)
+    // A storage that answers for one reference at a time answers with the file itself, for the
+    // first reference asked, PersistentLink of the question; the others are asked for again.
+    std::map<std::string, std::string> answered = references;
+    std::map<std::string, std::string> rest;
+    // A 401 is about the access of the session, not about one file: it answers for all.
+    const bool answersFirst = object ||
+                              statusCode == static_cast<unsigned>(http::StatusCode::NotFound) ||
+                              statusCode == static_cast<unsigned>(http::StatusCode::Forbidden);
+    if (!links && answersFirst && references.size() > 1)
+    {
+        rest = references;
+        rest.erase(references.begin()->first);
+        answered = { *references.begin() };
+    }
+    for (const std::pair<const std::string, std::string>& reference : answered)
     {
         const std::string& relativePath = reference.first;
-        // A storage that answers for one reference at a time answers with the file itself.
-        StorageLinkAccess::Entry entry{ Poco::JSON::Object::Ptr(), statusCode };
+        // An answer of 200 that cannot be read is no answer.
+        StorageLinkAccess::Entry entry{
+            Poco::JSON::Object::Ptr(),
+            object || statusCode != static_cast<unsigned>(http::StatusCode::OK) ? statusCode : 0
+        };
         if (links)
             entry = StorageLinkAccess::findEntry(links, "PersistentLink", reference.second);
-        else if (object && references.size() == 1)
+        else if (object)
             entry.object = object;
 
         // The storage may say where the file is now, relative to the document, which the user
@@ -1192,29 +1462,56 @@ void ClientSession::completeLinkedFilesByReference(
         std::string newPath;
         if (entry.object)
             JsonUtil::findJSONValue(entry.object, "RelativePath", newPath);
-        if (!newPath.empty() && newPath != relativePath && isRelativeLinkPath(newPath))
+        const bool moved =
+            !newPath.empty() && newPath != relativePath && isRelativeLinkPath(newPath);
+        if (moved)
             _linkedFileMoves[relativePath] = newPath;
         else
             _linkedFileMoves.erase(relativePath);
 
-        stageLinkedFile(relativePath, entry, onStaged);
+        if (metadataOnly)
+            noteLinkedFileAnswer(relativePath, entry);
+        else
+            stageLinkedFile(relativePath, entry, onStaged);
+        const std::map<std::string, LinkedFileStatus>::iterator itStatus =
+            _linkedFileStatus.find(relativePath);
+        if (moved && itStatus != _linkedFileStatus.end() && itStatus->second.state == "available")
+            itStatus->second.state = "moved";
     }
+    if (!rest.empty())
+    {
+        const std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker();
+        if (docBroker)
+        {
+            fetchLinkedFilesByReference(rest, docBroker, metadataOnly, onStaged);
+            return;
+        }
+    }
+    sendLinkedFileStatus();
 }
 
 void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
                                         const std::map<std::string, std::string>& references,
-                                        const unsigned statusCode, const std::string& body,
-                                        const LinkedFileStaged& onStaged)
+                                        const bool metadataOnly, const unsigned statusCode,
+                                        const std::string& body, const LinkedFileStaged& onStaged)
 {
     const std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker();
     if (!docBroker)
         return;
 
     // A file the storage gives no copy of is answered as such.
-    const std::function<void()> noCopies = [&asked, &onStaged]()
+    const std::function<void()> noCopies = [this, &asked, metadataOnly, statusCode, &onStaged]()
     {
+        // An answer of 200 without a Links array is no answer for any file.
+        const unsigned status =
+            statusCode == static_cast<unsigned>(http::StatusCode::OK) ? 0 : statusCode;
         for (const std::string& relativePath : asked)
-            onStaged(relativePath, std::string());
+        {
+            noteLinkedFileAnswer(relativePath, { Poco::JSON::Object::Ptr(), status });
+            if (!metadataOnly)
+                onStaged(relativePath, std::string());
+        }
+        sendLinkedFileStatus();
     };
 
     const Poco::JSON::Object::Ptr object = StorageLinkAccess::readAnswer(statusCode, body);
@@ -1243,10 +1540,23 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
             continue;
         }
         _linkedFileMoves.erase(relativePath);
-        stageLinkedFile(relativePath, entry, onStaged);
+        if (metadataOnly)
+            noteLinkedFileAnswer(relativePath, entry);
+        else
+            stageLinkedFile(relativePath, entry, onStaged);
     }
     if (!moved.empty())
-        fetchLinkedFilesByReference(moved, docBroker, onStaged);
+    {
+        // Until the storage says otherwise, the files are missing where the document links to
+        // them.
+        for (const std::pair<const std::string, std::string>& reference : moved)
+            noteLinkedFileAnswer(
+                reference.first,
+                { Poco::JSON::Object::Ptr(), static_cast<unsigned>(http::StatusCode::NotFound) });
+        fetchLinkedFilesByReference(moved, docBroker, metadataOnly, onStaged);
+    }
+    else
+        sendLinkedFileStatus();
 }
 
 void ClientSession::stageLinkedFile(const std::string& relativePath,
@@ -1265,9 +1575,15 @@ void ClientSession::stageLinkedFile(const std::string& relativePath,
         link ? JsonUtil::getJSONValue<std::string>(link, "AccessToken") : std::string();
     const std::string pathAnonym = Anonymizer::anonymize(relativePath);
     _linkedFileOrigins.erase(relativePath);
+    noteLinkedFileAnswer(relativePath, entry);
     if (status != static_cast<unsigned>(http::StatusCode::OK) || wopiSrc.empty() ||
         accessToken.empty())
     {
+        const std::map<std::string, LinkedFileStatus>::iterator itStatus =
+            _linkedFileStatus.find(relativePath);
+        if (status == static_cast<unsigned>(http::StatusCode::OK) &&
+            itStatus != _linkedFileStatus.end())
+            itStatus->second.state = "failed";
         LOG_INF("The storage has no file [" << pathAnonym << "] linked from ["
                                             << docBroker->getDocKey() << "], status " << status);
         onStaged(relativePath, std::string());
@@ -1339,6 +1655,14 @@ bool ClientSession::relinkLinkedFile(const StringVector& tokens,
         return false;
     }
 
+    // A relink the user asked for again while the first one is under way is the same one.
+    if (_linkedFileRelinks.count(id))
+    {
+        LOG_DBG("Already relinking [" << Anonymizer::anonymize(id) << "] of ["
+                                      << docBroker->getDocKey() << ']');
+        return true;
+    }
+
     const std::map<std::string, std::string>::iterator itMove = _linkedFileMoves.find(id);
     if (!_linkedFilesEnabled || !canChangeDocument() || itMove == _linkedFileMoves.end() ||
         itMove->second != path || !isRelativeLinkPath(path))
@@ -1349,20 +1673,72 @@ bool ClientSession::relinkLinkedFile(const StringVector& tokens,
         sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=notmoved");
         return false;
     }
-    _linkedFileMoves.erase(itMove);
 
-    // The file is the same: what the storage said about it stays with it.
-    std::string command = "linkedfile relink id=" + Uri::encode(id) + " path=" + Uri::encode(path);
-    const std::map<std::string, LinkedFileOrigin>::iterator itOrigin = _linkedFileOrigins.find(id);
-    if (itOrigin != _linkedFileOrigins.end())
+    // The kit links the sections to the new path reading a copy of the file, which it has only
+    // when the file was downloaded: a check of the files downloads none. So the file is
+    // downloaded from where it is now, given to the kit for the path the sections link to, and
+    // then the sections are linked to the new path. What the server knows of the file changes
+    // once the kit says it relinked them.
+    _linkedFileRelinks.insert(id);
+    fetchLinkedFiles(
+        { path }, {}, docBroker, /*metadataOnly=*/false,
+        [this, docBroker, id](const std::string& newPath, const std::string& stagedName)
+        {
+            if (stagedName.empty())
+            {
+                LOG_WRN("Not relinking [" << Anonymizer::anonymize(id) << "] of ["
+                                          << docBroker->getDocKey()
+                                          << "]: the storage gave no copy of the file");
+                _linkedFileRelinks.erase(id);
+                sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=failed");
+                return;
+            }
+
+            // The copy is read with the time the storage gave, so the sections show it once.
+            if (!giveLinkedFileSource(id, newPath, stagedName, docBroker))
+            {
+                _linkedFileRelinks.erase(id);
+                return;
+            }
+            std::string command =
+                "linkedfile relink id=" + Uri::encode(id) + " path=" + Uri::encode(newPath);
+            const std::map<std::string, LinkedFileOrigin>::const_iterator itOrigin =
+                _linkedFileOrigins.find(newPath);
+            if (itOrigin != _linkedFileOrigins.end() && !itOrigin->second.lastModifiedTime.empty())
+                command += " time=" + Uri::encode(itOrigin->second.lastModifiedTime);
+            // A relink the kit never got is not under way.
+            if (!forwardToChild(command, docBroker))
+                _linkedFileRelinks.erase(id);
+        });
+    return true;
+}
+
+void ClientSession::linkedFileRelinked(const std::string& firstLine,
+                                       const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    Poco::JSON::Object::Ptr object;
+    const std::size_t jsonStart = firstLine.find('{');
+    if (jsonStart == std::string::npos || !JsonUtil::parseJSON(firstLine.substr(jsonStart), object))
+        return;
+    const std::string id = JsonUtil::getJSONValue<std::string>(object, "id");
+    const std::string path = JsonUtil::getJSONValue<std::string>(object, "path");
+
+    // The file is the same: what the storage said about it stays with it, under its new path.
+    _linkedFileRelinks.erase(id);
+    _linkedFileMoves.erase(id);
+    _linkedFileOrigins.erase(id);
+    _linkedFileOrigins.erase(path);
+    const std::map<std::string, LinkedFileStatus>::iterator itStatus = _linkedFileStatus.find(id);
+    if (itStatus != _linkedFileStatus.end())
     {
-        if (!itOrigin->second.lastModifiedTime.empty())
-            command += " time=" + Uri::encode(itOrigin->second.lastModifiedTime);
-        const LinkedFileOrigin origin = itOrigin->second;
-        _linkedFileOrigins.erase(itOrigin);
-        _linkedFileOrigins[path] = origin;
+        LinkedFileStatus status = itStatus->second;
+        status.state = "available";
+        _linkedFileStatus.erase(itStatus);
+        _linkedFileStatus[path] = status;
     }
-    return forwardToChild(command, docBroker);
+    // The clients are told how the files are, with the link the document has now.
+    askLinkedFilesList({ LinkedFilesListPurpose::Status, {}, false }, docBroker);
+    docBroker->linkedFilesChanged(client_from_this());
 }
 
 void ClientSession::downloadLinkedFile(const std::string& relativePath, const Poco::URI& uri,
@@ -1517,7 +1893,7 @@ bool ClientSession::linkPickerResult(const StringVector& tokens,
         return forwardToChild(answer, docBroker);
 
     // The kit gets the file the storage keeps under that path, or no file.
-    fetchLinkedFiles({ std::move(relativePath) }, {}, docBroker,
+    fetchLinkedFiles({ std::move(relativePath) }, {}, docBroker, /*metadataOnly=*/false,
                      [this, docBroker, answer](const std::string& path,
                                                const std::string& stagedName)
                      {
@@ -2261,8 +2637,7 @@ bool ClientSession::_handleInput(const char *buffer, int length)
         if (_isTextDocument && _linkedFilesEnabled && !_linkedFilesAsked)
         {
             _linkedFilesAsked = true;
-            _linkedFilesListPending = true;
-            forwardToChild("linkedfile list", docBroker);
+            askLinkedFilesList({ LinkedFilesListPurpose::Fetch, {}, false }, docBroker);
         }
 #endif // !MOBILEAPP
         return true;
@@ -2546,6 +2921,10 @@ bool ClientSession::_handleInput(const char *buffer, int length)
 #if !MOBILEAPP
         if (tokens.size() == 4 && tokens.equals(1, "relink"))
             return relinkLinkedFile(tokens, docBroker);
+        if ((tokens.size() == 2 || tokens.size() == 3) && tokens.equals(1, "refresh"))
+            return handleLinkedFileRequest(tokens, docBroker);
+        if (tokens.size() == 2 && tokens.equals(1, "check"))
+            return handleLinkedFileRequest(tokens, docBroker);
 #endif // !MOBILEAPP
         if (!listsFiles && !givesSource)
         {
@@ -2554,6 +2933,13 @@ bool ClientSession::_handleInput(const char *buffer, int length)
             return false;
         }
 
+#if !MOBILEAPP
+        if (listsFiles)
+        {
+            askLinkedFilesList({ LinkedFilesListPurpose::Client, {}, false }, docBroker);
+            return true;
+        }
+#endif // !MOBILEAPP
         return forwardToChild(firstLine, docBroker);
     }
     else if (tokens.equals(0, "slidelink"))
@@ -5202,12 +5588,17 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
     else if (tokens.equals(0, "linkedfiles:"))
     {
 #if !MOBILEAPP
-        // The list this session asked for is the server's business, not the client's.
-        if (_linkedFilesListPending)
+        // The kit answers the lists in the order they were asked for. A list the server asked
+        // for is the server's business, not the client's.
+        if (!_linkedFilesLists.empty())
         {
-            _linkedFilesListPending = false;
-            requestLinkedFiles(payload, docBroker, /*refresh=*/false);
-            return true;
+            const LinkedFilesListRequest request = std::move(_linkedFilesLists.front());
+            _linkedFilesLists.pop_front();
+            if (request.purpose != LinkedFilesListPurpose::Client)
+            {
+                handleLinkedFilesList(payload, docBroker, request);
+                return true;
+            }
         }
         return forwardWithoutJailUrls(payload);
 #else
@@ -5240,21 +5631,66 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
 #if !MOBILEAPP
         // The user asked to read the linked files anew, which the storage gives fresh copies of.
         if (_linkedFilesEnabled && canChangeDocument())
-            requestLinkedFiles(payload, docBroker, /*refresh=*/true);
+        {
+            const std::string message(payload->data().data(), payload->size());
+            const std::size_t jsonStart = message.find('{');
+            Poco::JSON::Object::Ptr root;
+            const Poco::JSON::Array::Ptr links =
+                jsonStart != std::string::npos &&
+                        JsonUtil::parseJSON(message.substr(jsonStart), root)
+                    ? root->getArray("links")
+                    : Poco::JSON::Array::Ptr();
+            if (links)
+                requestLinkedFiles(links, docBroker,
+                                   { LinkedFilesListPurpose::Refresh, {}, false });
+        }
         return true;
 #else
         return forwardToClient(payload);
 #endif // !MOBILEAPP
     }
+#if !MOBILEAPP
+    else if (tokens.equals(0, "linkedfile:") &&
+             firstLine.find("\"status\":\"relinked\"") != std::string::npos)
+    {
+        linkedFileRelinked(firstLine, docBroker);
+        return forwardToClient(payload);
+    }
+    else if (tokens.equals(0, "error:") && tokens.equals(1, "cmd=linkedfilerelink"))
+    {
+        // The kit relinks one file at a time, in order: the one that failed is under way no
+        // longer, and the user may ask again.
+        _linkedFileRelinks.clear();
+        return forwardToClient(payload);
+    }
+    else if (tokens.equals(0, "error:") && tokens.equals(1, "cmd=linkedfile") &&
+             tokens.equals(2, "kind=nodocloaded") && !_linkedFilesLists.empty())
+    {
+        // A list asked for before the document was loaded is answered with this, in its place.
+        const LinkedFilesListPurpose purpose = _linkedFilesLists.front().purpose;
+        _linkedFilesLists.pop_front();
+        if (purpose == LinkedFilesListPurpose::Client)
+            return forwardToClient(payload);
+        return true;
+    }
+#endif // !MOBILEAPP
     else if ((tokens.equals(0, "linkedfile:") ||
               (tokens.equals(0, "error:") && tokens.equals(1, "cmd=linkedfile"))) &&
              _linkedFileSourcesPending > 0 &&
              firstLine.find("\"status\":\"relinked\"") == std::string::npos)
     {
-        // The kit answers for a linked file the server gave it.
+        // The kit answers for a linked file the server gave it. Once it answered for every one,
+        // the client is told how the files are, with what the document keeps of them now.
         --_linkedFileSourcesPending;
         LOG_DBG("The kit answered for a linked file of [" << docBroker->getDocKey()
                                                           << "]: " << firstLine);
+#if !MOBILEAPP
+        if (_linkedFileSourcesPending == 0)
+        {
+            askLinkedFilesList({ LinkedFilesListPurpose::Status, {}, false }, docBroker);
+            docBroker->linkedFilesChanged(client_from_this());
+        }
+#endif // !MOBILEAPP
         return true;
     }
     else if (tokens.equals(0, "clipboardcontent:"))
@@ -5576,6 +6012,14 @@ ClientSession::handleOpenDocKitToClientMessage(const std::shared_ptr<Message>& p
         {
             _linkPicksEnabled = true;
             forwardToChild("linkedfile enablepick", docBroker);
+        }
+        // Once the view is loaded, the storage says what it has of the files the document links
+        // to, without their contents, so the user sees which ones changed or moved.
+        if (_isTextDocument && _linkedFilesEnabled && !_linkedFilesLoadChecked &&
+            canChangeDocument())
+        {
+            _linkedFilesLoadChecked = true;
+            askLinkedFilesList({ LinkedFilesListPurpose::LoadCheck, {}, false }, docBroker);
         }
 #endif // !MOBILEAPP
         if (statusJsonObject->has("viewid"))

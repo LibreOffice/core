@@ -43,6 +43,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <utility>
 
 class DocumentBroker;
@@ -444,6 +445,43 @@ public:
     bool publishAnimatedGifs(const Poco::JSON::Array::Ptr& gifs,
                              const std::shared_ptr<DocumentBroker>& docBroker);
 
+    /// What a list of the linked files the kit answers is for: the client asked for it, or the
+    /// server, to fetch the files the kit cannot read, to read the files anew, to ask the storage
+    /// what it has of them without their contents, as the user asked or once the view is loaded,
+    /// or to tell the client how they are.
+    enum class LinkedFilesListPurpose
+    {
+        Client,
+        Fetch,
+        Refresh,
+        Check,
+        LoadCheck,
+        Status
+    };
+
+    /// A list of the linked files asked of the kit, for its purpose. A refresh reads the files
+    /// with the paths in ids anew, or every file when there are none, and with unreadable, the
+    /// files the kit cannot read as well.
+    struct LinkedFilesListRequest
+    {
+        LinkedFilesListPurpose purpose;
+        std::set<std::string> ids;
+        bool unreadable = false;
+    };
+
+    /// How a linked file is, for the client. The state is one of available, moved, missing,
+    /// noaccess, failed and notchecked, as far as the storage said. The document keeps the
+    /// storage's reference for the file and when the file was last modified as its section read
+    /// it; the storage gives its reference and says when the file was last modified now.
+    struct LinkedFileStatus
+    {
+        std::string state = "notchecked";
+        std::string documentSource;
+        std::string documentModifiedTime;
+        std::string persistentLink;
+        std::string lastModifiedTime;
+    };
+
 #if !MOBILEAPP
     /// Takes the source documents named by the slide links the document reports, so that a
     /// source the storage listed no remote link for is still known by its name.
@@ -459,25 +497,62 @@ public:
     /// name the files in the jail.
     bool forwardWithoutJailUrls(const std::shared_ptr<Message>& payload);
 
-    /// Asks the storage for the linked files the linkedfiles: answer of the kit names as not
-    /// readable, or for every one with refresh, as the kit reads a copy of one it was given.
-    void requestLinkedFiles(const std::shared_ptr<Message>& payload,
-                            const std::shared_ptr<DocumentBroker>& docBroker, bool refresh);
+    /// Takes a linkedfiles: answer of the kit to a list the server asked for, for what request
+    /// says, and tells the client how the linked files are.
+    void handleLinkedFilesList(const std::shared_ptr<Message>& payload,
+                               const std::shared_ptr<DocumentBroker>& docBroker,
+                               const LinkedFilesListRequest& request);
+
+    /// Asks the storage for the linked files in links, the links array of a linkedfiles:
+    /// answer of the kit, that request is for: to fetch the ones the kit cannot read, as the kit
+    /// reads a copy of one it was given, to read them anew, or to only say what it has of each
+    /// one, which is not downloaded. Returns whether the storage is asked, which then tells the
+    /// client how the files are.
+    bool requestLinkedFiles(const Poco::JSON::Array::Ptr& links,
+                            const std::shared_ptr<DocumentBroker>& docBroker,
+                            const LinkedFilesListRequest& request);
+
+    /// Asks the kit for the list of the linked files, for request.
+    void askLinkedFilesList(LinkedFilesListRequest request,
+                            const std::shared_ptr<DocumentBroker>& docBroker);
+
+    /// Gives the kit the copy stagedName for the linked file with the path id, with what the
+    /// storage said about the file at originPath. Returns whether it was given.
+    bool giveLinkedFileSource(const std::string& id, const std::string& originPath,
+                              const std::string& stagedName,
+                              const std::shared_ptr<DocumentBroker>& docBroker);
+
+    /// Takes what the storage answered in entry for the linked file with the path relativePath
+    /// into its status.
+    void noteLinkedFileAnswer(const std::string& relativePath,
+                              const StorageLinkAccess::Entry& entry);
+
+    /// Sends the client how each linked file is, see LinkedFileStatus.
+    void sendLinkedFileStatus();
+
+    /// Another session read a linked file anew or relinked one: a client that was told how the
+    /// files are is told again, with what the document keeps of them now.
+    void refreshLinkedFileStatus(const std::shared_ptr<DocumentBroker>& docBroker);
+
+    /// The client asks to read linked files anew, or what the storage has of them.
+    bool handleLinkedFileRequest(const StringVector& tokens,
+                                 const std::shared_ptr<DocumentBroker>& docBroker);
 
     /// Asks the storage of the document for the files with the paths relativePaths, relative
     /// to the document, and stages a copy of each one in the jail. A file the storage knows
     /// nothing of at its path is asked for by its reference in references, by its path, when
-    /// there is one.
+    /// there is one. With metadataOnly, the storage only says what it has of each file, nothing
+    /// is staged and onStaged is not called.
     void fetchLinkedFiles(const std::vector<std::string>& relativePaths,
                           const std::map<std::string, std::string>& references,
-                          const std::shared_ptr<DocumentBroker>& docBroker,
+                          const std::shared_ptr<DocumentBroker>& docBroker, bool metadataOnly,
                           const LinkedFileStaged& onStaged);
 
     /// Takes the answer of the storage for the linked files in asked, and downloads each file
     /// it names.
     void completeLinkedFiles(const std::vector<std::string>& asked,
                              const std::map<std::string, std::string>& references,
-                             unsigned statusCode, const std::string& body,
+                             bool metadataOnly, unsigned statusCode, const std::string& body,
                              const LinkedFileStaged& onStaged);
 
     /// Asks the storage for the linked files by the references it gave for them, the values of
@@ -485,16 +560,20 @@ public:
     /// in the jail for its path.
     void fetchLinkedFilesByReference(const std::map<std::string, std::string>& references,
                                      const std::shared_ptr<DocumentBroker>& docBroker,
-                                     const LinkedFileStaged& onStaged);
+                                     bool metadataOnly, const LinkedFileStaged& onStaged);
 
     /// Takes the answer of the storage for the linked files asked for by their references.
     void completeLinkedFilesByReference(const std::map<std::string, std::string>& references,
-                                        unsigned statusCode, const std::string& body,
-                                        const LinkedFileStaged& onStaged);
+                                        bool metadataOnly, unsigned statusCode,
+                                        const std::string& body, const LinkedFileStaged& onStaged);
 
     /// Relinks a linked file that moved to where the storage said it is now, as the client asks.
     bool relinkLinkedFile(const StringVector& tokens,
                           const std::shared_ptr<DocumentBroker>& docBroker);
+
+    /// Takes the answer of the kit that it relinked a linked file, firstLine.
+    void linkedFileRelinked(const std::string& firstLine,
+                            const std::shared_ptr<DocumentBroker>& docBroker);
 
     /// Downloads the file the storage named in entry for the linked file with the path
     /// relativePath, or tells onStaged that there is no copy.
@@ -1000,8 +1079,17 @@ private:
     /// The linked files were asked for in this view, once the user allowed the links to be
     /// updated.
     bool _linkedFilesAsked = false;
-    /// The list of linked files the kit answers next is the one this session asked for.
-    bool _linkedFilesListPending = false;
+    /// What each list of the linked files asked of the kit and not answered yet is for, in the
+    /// order they were asked: the kit answers them in that order.
+    std::deque<LinkedFilesListRequest> _linkedFilesLists;
+    /// The linked files were checked with the storage once the view was loaded.
+    bool _linkedFilesLoadChecked = false;
+    /// How each linked file is, by its path relative to the document, see LinkedFileStatus.
+    std::map<std::string, LinkedFileStatus> _linkedFileStatus;
+    /// The last linkedfilestatus: the client was sent, without its prefix.
+    std::string _linkedFileStatusSent = "{\"files\":[]}";
+    /// The linked files being relinked, by the path the document links to them with.
+    std::set<std::string> _linkedFileRelinks;
     /// The kit was told that the storage gives the file the user picks for a new link.
     bool _linkPicksEnabled = false;
     /// The number of linked files given to the kit that it did not answer for yet.
