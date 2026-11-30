@@ -407,6 +407,21 @@ div#autoFillPreviewTooltip .lokdialog.ui-dialog-content.ui-widget-content {
 	max-height: calc(0.9 * var(--dialog-available-height) - 352px);
 }
 
+/* The Standard Filter dialog shows five condition rows, as on the desktop, and the list scrolls
+   for the others. Five rows are 278px tall. Add Condition and the closed Options expander below
+   the list are about as tall as the sibling in the allowance of #SortKeyWindow, so the list takes
+   that allowance. On a short screen the list keeps the height of the first row with its headers,
+   and it scrolls whenever its rows do not fit. The widget sets overflow-y inline from the scroll
+   policy of the desktop list, which has no scroll bar up to five rows, hence the !important. The
+   Add Condition button starts under the first column. */
+#StandardFilterDialog #scrollbar.ui-scrollwindow {
+	max-height: max(80px, min(280px, calc(0.9 * var(--dialog-available-height) - 352px)));
+	overflow-y: auto !important;
+}
+#StandardFilterDialog #addcondition.ui-pushbutton-wrapper {
+	justify-content: flex-start;
+}
+
 .jsdialog-container .ui-dialog-content > div:not(.ui-scrollwindow) {
 	overflow: hidden; /* don't inherit scrollbar from parent */
 }
