@@ -361,7 +361,10 @@ bool SvxShapeGroup::getPropertyValueImpl( const OUString& rName, const SfxItemPr
         // get DiagramData if available. Format is a uno::Sequence< OUString >
         // with exactly four entries in a defined order. The entries are
         // OUString representationms of the needed DomTrees. The Data one is
-        // a reduced version of data.xml, the others are unchanged/original
+        // a reduced version of data.xml, the Layout one is unchanged/original.
+        // The colour list and the quick style keep only the style labels the
+        // Diagram uses where Save/ODF/ReduceDiagramStyleData is set, else they
+        // are unchanged/original too
         cpo::uno::Sequence< OUString > aRetval;
         auto* pGroup = dynamic_cast<SdrObjGroup*>(GetSdrObject());
 

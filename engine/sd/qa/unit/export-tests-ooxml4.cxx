@@ -365,6 +365,48 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDataKeepsOwnFillThroughOdp)
     assertXPath(pXmlDoc, "//dgm:pt/dgm:spPr/a:ln", 0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtStyleDataInOdf)
+{
+    // A Radial Cluster saved as ODP: its colour list and quick style keep the two style labels
+    // its layout and its data use, and the Diagram is still coloured by them when written to
+    // PPTX again; with the configuration off they keep all of them.
+    AdvancedDiagramFeatures aFeatures;
+    const auto aLabelsIn = [this](const char* pPath) {
+        xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+        const OUString aText(getXPathContent(pXmlDoc, pPath));
+        sal_Int32 nLabels(0);
+        for (sal_Int32 nAt = aText.indexOf("<dgm:styleLbl "); nAt >= 0;
+             nAt = aText.indexOf("<dgm:styleLbl ", nAt + 1))
+            ++nLabels;
+        return nLabels;
+    };
+    {
+        ScopedConfigValue<officecfg::Office::Common::Save::ODF::ReduceDiagramStyleData> aReduce(
+            true);
+        createSdImpressDoc("pptx/smartart-unstated-font-starts-at-36.pptx");
+        saveAndReload(TestFilter::ODP);
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aLabelsIn("//coext:diagram/coext:colors"));
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aLabelsIn("//coext:diagram/coext:quickstyle"));
+
+        // read again, its data written from the model: the style colours stay with the style
+        uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+        SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
+        CPPUNIT_ASSERT(pDiagram);
+        CPPUNIT_ASSERT(pDiagram->isDiagram());
+        pDiagram->getDiagramHelper()->TextInformationChange();
+        save(TestFilter::PPTX);
+        xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/diagrams/data1.xml"_ustr);
+        assertXPath(pXmlDoc, "//dgm:pt/dgm:spPr/a:solidFill", 0);
+    }
+    {
+        ScopedConfigValue<officecfg::Office::Common::Save::ODF::ReduceDiagramStyleData> aReduce(
+            false);
+        createSdImpressDoc("pptx/smartart-unstated-font-starts-at-36.pptx");
+        save(TestFilter::ODP);
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(49), aLabelsIn("//coext:diagram/coext:colors"));
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDataLeavesSpreadFillsToStyle)
 {
     // A Horizontal Bullet List whose colour list spreads a tinted, transparent colour over the

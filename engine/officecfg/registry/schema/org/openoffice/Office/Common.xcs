@@ -1784,6 +1784,21 @@
         <info>
           <desc>Specifies ODF settings.</desc>
         </info>
+        <prop oor:name="ReduceDiagramStyleData" oor:type="xs:boolean" oor:nillable="false">
+          <info>
+            <desc>Specifies if a Diagram read from OOXML (SmartArt) keeps only the parts of its
+            colour list and quick style that its layout and its data use when the document is
+            saved as ODF. The colour list and the quick style of such a file hold the
+            definitions for some fifty style labels, of which a Diagram uses a few, and the rest
+            only make the file larger. Without them the Diagram lays out and exports to OOXML
+            in the same way; the producer of OOXML writes the complete definitions again as
+            soon as another colour variant or quick style is chosen there. Set this to false to
+            keep the complete definitions as they were read, for instance to write them to
+            OOXML unchanged after a round trip through ODF.</desc>
+            <label>Reduce the style data of Diagrams in ODF</label>
+          </info>
+          <value>true</value>
+        </prop>
         <prop oor:name="DefaultVersion" oor:type="xs:short" oor:nillable="false">
           <!-- UIHints: Tools - Options - Load/Save - General - ODF version -->
           <info>

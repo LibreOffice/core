@@ -47,6 +47,11 @@
 #include <unotools/streamwrap.hxx>
 #include <com/sun/star/xml/sax/XSAXSerializable.hpp>
 #include <com/sun/star/xml/sax/Writer.hpp>
+#include <com/sun/star/xml/dom/XElement.hpp>
+#include <com/sun/star/xml/dom/XNodeList.hpp>
+#include <comphelper/diagnose_ex.hxx>
+#include <officecfg/Office/Common.hxx>
+#include <set>
 #include <utility>
 
 #ifdef DBG_UTIL
@@ -1255,6 +1260,81 @@ bool DiagramHelper_oox::isTextNodeModelID(const OUString& rModelID) const
     return false;
 }
 
+namespace
+{
+// the DomTree written to a string, as it goes into an ODF document
+OUString serializeDomTree(const uno::Reference<xml::dom::XDocument>& rDomTree)
+{
+    SvMemoryStream aStream(1024, 1024);
+    rtl::Reference<utl::OStreamWrapper> pStreamWrapper = new utl::OStreamWrapper(aStream);
+    uno::Reference<xml::sax::XSAXSerializable> serializer(rDomTree, uno::UNO_QUERY);
+    uno::Reference<xml::sax::XWriter> writer
+        = xml::sax::Writer::create(comphelper::getProcessComponentContext());
+    writer->setOutputStream(pStreamWrapper->getOutputStream());
+    serializer->serialize(uno::Reference<xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
+                          cpo::uno::Sequence<beans::StringPair>());
+    return OUString(static_cast<const char*>(aStream.GetData()), aStream.TellEnd(),
+                    RTL_TEXTENCODING_UTF8);
+}
+
+// The style labels a Diagram may use: those its layout gives a layout node, in every branch so
+// that a node added later finds its label, and those the presentation points of its data name.
+std::set<OUString> usedStyleLabels(const uno::Reference<xml::dom::XDocument>& rLayout,
+                                   const svx::diagram::DiagramData_svx& rData)
+{
+    std::set<OUString> aLabels;
+    if (rLayout)
+    {
+        const uno::Reference<xml::dom::XNodeList> xNodes(
+            rLayout->getElementsByTagNameNS(u"*"_ustr, u"layoutNode"_ustr));
+        for (sal_Int32 n = 0; xNodes && n < xNodes->getLength(); ++n)
+        {
+            const uno::Reference<xml::dom::XElement> xNode(xNodes->item(n), uno::UNO_QUERY);
+            if (xNode && xNode->hasAttribute(u"styleLbl"_ustr))
+                aLabels.insert(xNode->getAttribute(u"styleLbl"_ustr));
+        }
+    }
+    for (const rtl::Reference<svx::diagram::Point>& rPoint : rData.getPoints())
+        if (!rPoint->getPresentation().msPresentationLayoutStyleLabel.isEmpty())
+            aLabels.insert(rPoint->getPresentation().msPresentationLayoutStyleLabel);
+    return aLabels;
+}
+
+// rDomTree, a colour list or a quick style, written with only the style labels in rLabels and
+// the rest of it as it is; the whole of it where the copy cannot be made
+OUString keepStyleLabels(const uno::Reference<xml::dom::XDocument>& rDomTree,
+                         const std::set<OUString>& rLabels)
+{
+    try
+    {
+        const uno::Reference<xml::dom::XDocument> xCopy(rDomTree->cloneNode(true),
+                                                        uno::UNO_QUERY);
+        const uno::Reference<xml::dom::XElement> xRoot(
+            xCopy ? xCopy->getDocumentElement() : uno::Reference<xml::dom::XElement>());
+        if (xRoot)
+        {
+            std::vector<uno::Reference<xml::dom::XNode>> aUnused;
+            for (uno::Reference<xml::dom::XNode> xChild(xRoot->getFirstChild()); xChild;
+                 xChild = xChild->getNextSibling())
+            {
+                const uno::Reference<xml::dom::XElement> xLabel(xChild, uno::UNO_QUERY);
+                if (xLabel && xLabel->getLocalName() == "styleLbl"
+                    && !rLabels.count(xLabel->getAttribute(u"name"_ustr)))
+                    aUnused.push_back(xChild);
+            }
+            for (const uno::Reference<xml::dom::XNode>& rUnused : aUnused)
+                xRoot->removeChild(rUnused);
+            return serializeDomTree(xCopy);
+        }
+    }
+    catch (const uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("oox", "the style labels of a Diagram could not be reduced");
+    }
+    return serializeDomTree(rDomTree);
+}
+}
+
 OUString DiagramHelper_oox::getDiagramModelData(svx::diagram::DomMapFlag aId) const
 {
     if (!checkMinimalDataDoms())
@@ -1301,21 +1381,19 @@ OUString DiagramHelper_oox::getDiagramModelData(svx::diagram::DomMapFlag aId) co
 
     if (aDomTree)
     {
-        // serialize existing DomTree to a MemoryStream
-        SvMemoryStream aStream(1024, 1024);
-        rtl::Reference<utl::OStreamWrapper> pStreamWrapper = new utl::OStreamWrapper(aStream);
-        uno::Reference<xml::sax::XSAXSerializable> serializer;
-        uno::Reference<xml::sax::XWriter> writer
-            = xml::sax::Writer::create(comphelper::getProcessComponentContext());
-        serializer.set(aDomTree, uno::UNO_QUERY);
-        writer->setOutputStream(pStreamWrapper->getOutputStream());
-        serializer->serialize(
-            uno::Reference<xml::sax::XDocumentHandler>(writer, uno::UNO_QUERY_THROW),
-            cpo::uno::Sequence<beans::StringPair>());
-
-        // create & return as string
-        return OUString(static_cast<const char*>(aStream.GetData()), aStream.TellEnd(),
-                        RTL_TEXTENCODING_UTF8);
+        // the colour list and the quick style keep only the style labels the Diagram may use,
+        // where the configuration asks for that; the DomTree itself stays complete
+        if ((svx::diagram::DomMapFlag::OOXColor == aId
+             || svx::diagram::DomMapFlag::OOXStyle == aId)
+            && officecfg::Office::Common::Save::ODF::ReduceDiagramStyleData::get())
+        {
+            uno::Reference<xml::dom::XDocument> aLayout;
+            getOOXDomValue(svx::diagram::DomMapFlag::OOXLayout) >>= aLayout;
+            const std::set<OUString> aLabels(usedStyleLabels(aLayout, *mpDiagramPtr->getData()));
+            if (!aLabels.empty())
+                return keepStyleLabels(aDomTree, aLabels);
+        }
+        return serializeDomTree(aDomTree);
     }
 
     return EMPTY_OUSTRING;
