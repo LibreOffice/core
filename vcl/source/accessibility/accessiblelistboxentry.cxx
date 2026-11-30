@@ -422,8 +422,7 @@ sal_Int64 SAL_CALL AccessibleListBoxEntry::getAccessibleStateSet(  )
                 nStateSet |= AccessibleStateType::ENABLED;
                 nStateSet |= AccessibleStateType::FOCUSABLE;
                 nStateSet |= AccessibleStateType::SELECTABLE;
-                SvViewDataEntry& rViewDataNewCur = m_pTreeListBox->GetViewDataEntry(*pEntry);
-                if (rViewDataNewCur.HasFocus())
+                if (m_pTreeListBox->HasFocus() && m_pTreeListBox->GetCurEntry() == pEntry)
                     nStateSet |= AccessibleStateType::FOCUSED;
             }
         }
