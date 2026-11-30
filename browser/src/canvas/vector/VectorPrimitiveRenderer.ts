@@ -81,6 +81,10 @@ namespace cool {
 		// through it.
 		private _pageBackdrop: string | undefined = undefined;
 		private _pageBackdropTransparency = 0;
+		// The background fill the page entry holds, and where the page lies on the context
+		// while a part is drawn, for a shape filled with the slide background.
+		private _pageFills: Primitive[] = [];
+		private _pageTransform: DOMMatrix | null = null;
 		// Whether fills and lines keep the colors the document gives them,
 		// whatever the theme of the view. Every entry point sets it.
 		private _authoredColors = false;
@@ -170,6 +174,19 @@ namespace cool {
 		setUpPageColors(page: SlideObject | undefined): void {
 			this.setDocumentBackground(VectorColors.documentBackground());
 			this.setPageBackdrop(page?.backdrop, page?.backdropTransparency);
+			// the background fill of the page, or of its master, without the document
+			// background of the view, which a background without a color stands for
+			this._pageFills = (page?.primitives ?? []).filter(
+				(primitive: Primitive) =>
+					primitive.type !== BackgroundColorPrimitive.type ||
+					(primitive as BackgroundColorPrimitive).color !== undefined,
+			);
+		}
+
+		/// Notes where the page lies on the context, while a part or objects of it are drawn,
+		/// or forgets it with null.
+		notePage(context: CanvasRenderingContext2D | null): void {
+			this._pageTransform = context ? context.getTransform() : null;
 		}
 
 		/// Draw the fills and lines in the colors the document gives them,
@@ -291,6 +308,8 @@ namespace cool {
 			objectIds: number[],
 			matrix: Matrix2D,
 		): void {
+			const before = this._pageTransform;
+			this.notePage(context);
 			for (const id of objectIds) {
 				const object = objects.get(id);
 				if (!object?.primitives) continue;
@@ -300,6 +319,7 @@ namespace cool {
 					children: CaptionTail.changedBy(object, matrix) ?? object.primitives,
 				} as TransformPrimitive);
 			}
+			this._pageTransform = before;
 		}
 
 		// A paragraph drawn alone is drawn without its object.
@@ -559,6 +579,17 @@ namespace cool {
 					// recursion below descends into it only there.
 					if (!this._editViewContentVisible) return;
 					break;
+				case SlideBackgroundFillPrimitive.type:
+					// drawn from the page; where the page is not known, the children are the
+					// fill as the engine cut it for the shape
+					if (
+						this._renderSlideBackgroundFill(
+							context,
+							primitive as SlideBackgroundFillPrimitive,
+						)
+					)
+						return;
+					break;
 				default:
 					VectorPrimitiveRenderer._reportUnknownType(primitive.type);
 					break;
@@ -566,6 +597,83 @@ namespace cool {
 
 			if (primitive.children)
 				this._renderPrimitives(context, primitive.children);
+		}
+
+		/*
+			A shape filled with the slide background shows the background fill of the page under
+			its outline, where that fill lies on the page: the outline is taken as the context has
+			it, moved or turned by a drag, and the fill is drawn where the page lies. The fill
+			reaches beyond the page as its own definition lets it, so the fills are drawn over an
+			area larger than the page. Answers false where the page is not known.
+		*/
+		private _renderSlideBackgroundFill(
+			context: CanvasRenderingContext2D,
+			primitive: SlideBackgroundFillPrimitive,
+		): boolean {
+			if (!this._pageTransform || typeof primitive.path !== 'string')
+				return false;
+			if (!this._pageFills.length) return true;
+
+			context.save();
+			context.clip(new Path2D(primitive.path));
+			context.setTransform(this._pageTransform);
+			const width = this._slideWidth;
+			const height = this._slideHeight;
+			const area =
+				'M ' +
+				-width +
+				' ' +
+				-height +
+				' L ' +
+				2 * width +
+				' ' +
+				-height +
+				' L ' +
+				2 * width +
+				' ' +
+				2 * height +
+				' L ' +
+				-width +
+				' ' +
+				2 * height +
+				' Z';
+			for (const fill of this._pageFills)
+				this.renderPrimitive(
+					context,
+					VectorPrimitiveRenderer._overTheArea(fill, area, [
+						-width,
+						-height,
+						2 * width,
+						2 * height,
+					]),
+				);
+			context.restore();
+			return true;
+		}
+
+		// The fill drawn over that area instead of its own geometry, its definition kept: a
+		// background of one color becomes a fill of that color.
+		private static _overTheArea(
+			primitive: Primitive,
+			area: string,
+			range: number[],
+		): Primitive {
+			if (primitive.type === BackgroundColorPrimitive.type) {
+				const background = primitive as BackgroundColorPrimitive;
+				return {
+					type: PolyPolygonColorPrimitive.type,
+					path: area,
+					color: background.color,
+				} as PolyPolygonColorPrimitive;
+			}
+			const widened: any = { ...primitive };
+			if (typeof widened.path === 'string') widened.path = area;
+			if (Array.isArray(widened.outputRange)) widened.outputRange = range;
+			if (primitive.children)
+				widened.children = primitive.children.map((child: Primitive) =>
+					VectorPrimitiveRenderer._overTheArea(child, area, range),
+				);
+			return widened as Primitive;
 		}
 
 		// The unknown types reported so far, each reported once.

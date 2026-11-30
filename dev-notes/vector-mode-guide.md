@@ -743,6 +743,9 @@ color of their own, since they are the object's defaults and not points someone 
   the 3D picture hides. The shape comes from the engine, so it follows the mouse a moment later,
   on a slow connection less often; the handle itself stays under the mouse. Where the engine
   needs longer than a second to answer, the drag goes on with the handle alone.
+- A shape filled with the slide background shows the background that lies under it on the page,
+  also while it is dragged: moved, turned or scaled, it shows the piece of the background at its
+  new place. Beyond the edge of the page the background runs on as its own fill allows.
 - A scale or a shear of an object with a visible line width, text, a gradient, a picture fill,
   a shadow, 3D or a custom shape, and a turn of one with a shadow or 3D, shows the object as the
   engine makes it: the line keeps its width, the text flows anew in the new size, the 3D

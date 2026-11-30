@@ -332,6 +332,8 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			options?.authoredColors === true,
 		);
 		const textEdits = this._textEditEntriesToDraw(data);
+		// a shape filled with the slide background draws the fill where the page lies
+		this._renderer.notePage(context);
 		// an object active in place covers its upright window, not its own box
 		const window = options?.activeInPlace?.area;
 		const edited =
@@ -392,6 +394,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			if (obj.kind === 'page') this._renderMaster(context, data, options);
 			options?.drawOver?.get(id)?.(context);
 		}
+		this._renderer.notePage(null);
 	}
 
 	/// Draw one paragraph of an object's text alone, in the colors and text look given. The

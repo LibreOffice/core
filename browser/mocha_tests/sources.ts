@@ -136,6 +136,7 @@
 /// <reference path="../src/canvas/sections/CalcRTLAwareDocumentPosition.ts" />
 /// <reference path="../src/canvas/vector/primitive/Primitive.ts" />
 /// <reference path="../src/canvas/vector/primitive/BackgroundColorPrimitive.ts" />
+/// <reference path="../src/canvas/vector/primitive/SlideBackgroundFillPrimitive.ts" />
 /// <reference path="../src/canvas/vector/primitive/BitmapAlphaPrimitive.ts" />
 /// <reference path="../src/canvas/vector/primitive/BitmapPrimitive.ts" />
 /// <reference path="../src/canvas/vector/primitive/CaptionTailPrimitive.ts" />

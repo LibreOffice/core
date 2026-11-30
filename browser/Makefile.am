@@ -578,6 +578,7 @@ COOL_JS_LST =\
 	src/canvas/vector/SlideObject.ts \
 	src/canvas/vector/VectorRenderOptions.ts \
 	src/canvas/vector/primitive/BackgroundColorPrimitive.ts \
+	src/canvas/vector/primitive/SlideBackgroundFillPrimitive.ts \
 	src/canvas/vector/primitive/BitmapAlphaPrimitive.ts \
 	src/canvas/vector/primitive/BitmapPrimitive.ts \
 	src/canvas/vector/primitive/CaptionTailPrimitive.ts \
