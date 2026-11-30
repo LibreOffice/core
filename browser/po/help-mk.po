@@ -3,19 +3,20 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 07:37+0200\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-11-30 11:53+0000\n"
+"Last-Translator: stojkovskistefan <stefanstojkovski@gmail.com>\n"
+"Language-Team: Macedonian <https://hosted.weblate.org/projects/collabora-"
+"online/help/mk/>\n"
 "Language: mk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n==1 || n%10==1 ? 0 : 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Кратенки на тастатурата"
 
 #: html/cool-help.html%2Bdiv.p:11-5
 msgid ""
@@ -24,26 +25,30 @@ msgid ""
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fn</kbd><span "
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F10</kbd>."
 msgstr ""
+"На некои тастатури, за копчињата <kbd>F1</kbd> до <kbd>F12</kbd> треба да се "
+"држи притиснато и копчето <kbd>Fn</kbd>, на пример <kbd>Shift</kbd><span "
+"class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fn</kbd><span "
+"class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F10</kbd>."
 
 #: html/cool-help.html%2Bdiv.div.h2:13-9
 msgid "General Keyboard Shortcuts"
-msgstr ""
+msgstr "Општи кратенки на тастатурата"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:15-59
 msgid "Undo"
-msgstr ""
+msgstr "Врати"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:16-59
 msgid "Redo"
-msgstr ""
+msgstr "Повтори"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:17-58
 msgid "Cut"
-msgstr ""
+msgstr "Исечи"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:18-38
 msgid "Copy"
-msgstr ""
+msgstr "Копирај"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:18-69
 msgid ""
@@ -51,10 +56,13 @@ msgid ""
 "span><kbd>C</kbd>,<br /><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-"
 "hidden=\"true\">+</span><kbd>Insert</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"C</kbd>,<br /><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">"
+"+</span><kbd>Insert</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:19-38
 msgid "Paste as unformatted text"
-msgstr ""
+msgstr "Вметни како неформатиран текст"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:19-90
 msgid ""
@@ -62,10 +70,13 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>V</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:20-38
 msgid "Paste special"
-msgstr ""
+msgstr "Специјално вметнување"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:20-78
 msgid ""
@@ -74,40 +85,45 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>V</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Shift</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:21-48
 msgid "Open"
-msgstr ""
+msgstr "Отвори"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:21-79
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>O</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"O</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:22-72
 msgid "Print (Download as PDF)"
-msgstr ""
+msgstr "Печати (симни како PDF)"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:23-70
 msgid "Print"
-msgstr ""
+msgstr "Печати"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:24-54
 msgid "Find"
-msgstr ""
+msgstr "Најди"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:25-67
 msgid "Find and Replace"
-msgstr ""
+msgstr "Најди и замени"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:26-72
 msgid "Display the Keyboard shortcuts help"
-msgstr ""
+msgstr "Прикажи ја помошта за кратенките на тастатурата"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:27-38
 msgid "Focus to notebookbar menu"
-msgstr ""
+msgstr "Фокус на менито во лентата со јазичиња"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:27-90
 msgid ""
@@ -115,210 +131,237 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F1</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F1</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:28-38
 msgid "Focus to document from menu"
-msgstr ""
+msgstr "Фокус од менито назад на документот"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:28-92
 msgid "ESC"
-msgstr ""
+msgstr "ESC"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:29-38
 msgid "Focus to selected comment's menu"
-msgstr ""
+msgstr "Фокус на менито на избраниот коментар"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:29-97
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>C</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>C</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:30-38
 msgid "Open the context menu at the cursor or the selected cell"
-msgstr ""
+msgstr "Отвори го контекстното мени кај курсорот или кај избраната ќелија"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:30-121
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F10</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"F10</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:31-38
 msgid ""
 "Move focus to the next area of the application (menu bar, formula bar, "
 "document, sidebar, sheet tabs, status bar)"
 msgstr ""
+"Премести го фокусот во следниот дел од апликацијата (лента со менија, лента "
+"за формули, документ, странична лента, јазичиња на листовите, статусна лента)"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:31-178
 msgid "F6"
-msgstr ""
+msgstr "F6"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:32-38
 msgid "Move focus to the previous area of the application"
-msgstr ""
+msgstr "Премести го фокусот во претходниот дел од апликацијата"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:32-115
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F6</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"F6</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:37-9
 msgid "Text formatting"
-msgstr ""
+msgstr "Форматирање текст"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:39-59
 msgid "Bold"
-msgstr ""
+msgstr "Задебелено"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:40-61
 msgid "Italic"
-msgstr ""
+msgstr "Курзив"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:41-64
 msgid "Underline"
-msgstr ""
+msgstr "Подвлечено"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:42-70
 msgid "Double Underline"
-msgstr ""
+msgstr "Двојно подвлечено"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:43-64
 msgid "Strikethrough"
-msgstr ""
+msgstr "Прецртано"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:44-66
 msgid "Superscript"
-msgstr ""
+msgstr "Горен индекс"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:45-64
 msgid "Subscript"
-msgstr ""
+msgstr "Долен индекс"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:46-70
 msgid "Remove direct formatting"
-msgstr ""
+msgstr "Отстрани директно форматирање"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:50-9
 msgid "Paragraph formatting"
-msgstr ""
+msgstr "Форматирање пасус"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:52-76
 msgid "Align Center"
-msgstr ""
+msgstr "Порамни во средина"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:53-64
 msgid "Align Left"
-msgstr ""
+msgstr "Порамни лево"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:54-65
 msgid "Align Right"
-msgstr ""
+msgstr "Порамни десно"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:55-65
 msgid "Justify"
-msgstr ""
+msgstr "Порамни двострано"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:56-38
 msgid "Apply Default paragraph style"
-msgstr ""
+msgstr "Примени го стандардниот стил на пасус"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:56-94
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>0</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"0</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:57-38
 msgid "Apply Heading 1 paragraph style"
-msgstr ""
+msgstr "Примени го стилот на пасус Наслов 1"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:57-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>1</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"1</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:58-38
 msgid "Apply Heading 2 paragraph style"
-msgstr ""
+msgstr "Примени го стилот на пасус Наслов 2"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:58-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>2</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"2</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:59-38
 msgid "Apply Heading 3 paragraph style"
-msgstr ""
+msgstr "Примени го стилот на пасус Наслов 3"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:59-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>3</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"3</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:60-38
 msgid "Apply Heading 4 paragraph style"
-msgstr ""
+msgstr "Примени го стилот на пасус Наслов 4"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:60-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>4</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"4</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:61-38
 msgid "Apply Heading 5 paragraph style"
-msgstr ""
+msgstr "Примени го стилот на пасус Наслов 5"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:61-96
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>5</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"5</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:65-9
 msgid "Text selection and navigation in document"
-msgstr ""
+msgstr "Избирање текст и движење низ документот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:67-64
 msgid "Select All"
-msgstr ""
+msgstr "Избери сè"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:68-38
 msgid "Move cursor to the left"
-msgstr ""
+msgstr "Помести го курсорот налево"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:68-88
 msgid "Arrow Left"
-msgstr ""
+msgstr "Стрелка лево"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:69-38
 msgid "Move cursor with selection to the left"
-msgstr ""
+msgstr "Помести го курсорот налево со избирање"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:69-103
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Left</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка лево</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:70-38
 msgid "Go to beginning of a word"
-msgstr ""
+msgstr "Оди на почетокот на зборот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:70-90
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Left</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка лево</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:71-38
 msgid "Select to the left word by word"
-msgstr ""
+msgstr "Избирај налево збор по збор"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:71-96
 msgid ""
@@ -326,38 +369,45 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Left</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка лево</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:72-38
 msgid "Move cursor to the right"
-msgstr ""
+msgstr "Помести го курсорот надесно"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:72-89
 msgid "Arrow Right"
-msgstr ""
+msgstr "Стрелка десно"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:73-38
 msgid "Move cursor with selection to the right"
-msgstr ""
+msgstr "Помести го курсорот надесно со избирање"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:73-104
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Right</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка десно</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:74-38
 msgid "Go to start of the next word"
-msgstr ""
+msgstr "Оди на почетокот на следниот збор"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:74-93
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Right</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка десно</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:75-38
 msgid "Select to the right word by word"
-msgstr ""
+msgstr "Избирај надесно збор по збор"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:75-97
 msgid ""
@@ -365,38 +415,45 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Right</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка десно</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:76-38
 msgid "Move cursor up one line"
-msgstr ""
+msgstr "Помести го курсорот еден ред нагоре"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:76-88
 msgid "Arrow Up"
-msgstr ""
+msgstr "Стрелка горе"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:77-38
 msgid "Select lines in upwards direction"
-msgstr ""
+msgstr "Избирај редови нагоре"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:77-98
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Up</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка горе</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:78-38
 msgid "Move cursor to beginning of the previous paragraph"
-msgstr ""
+msgstr "Помести го курсорот на почетокот на претходниот пасус"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:78-115
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Up</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка горе</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:79-38
 msgid "Select to beginning of paragraph"
-msgstr ""
+msgstr "Избери до почетокот на пасусот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:79-97
 msgid ""
@@ -404,38 +461,45 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Up</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка горе</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:80-38
 msgid "Move cursor down one line"
-msgstr ""
+msgstr "Помести го курсорот еден ред надолу"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:80-90
 msgid "Arrow Down"
-msgstr ""
+msgstr "Стрелка долу"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:81-38
 msgid "Select lines in downwards direction"
-msgstr ""
+msgstr "Избирај редови надолу"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:81-100
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Down</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка долу</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:82-38
 msgid "Move cursor to beginning of the next paragraph"
-msgstr ""
+msgstr "Помести го курсорот на почетокот на следниот пасус"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:82-111
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Down</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка долу</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:83-38
 msgid "Select to end of paragraph"
-msgstr ""
+msgstr "Избери до крајот на пасусот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:83-91
 msgid ""
@@ -443,38 +507,45 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Down</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка долу</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-38
 msgid "Go to beginning of line"
-msgstr ""
+msgstr "Оди на почетокот на редот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-88
 msgid "Home"
-msgstr ""
+msgstr "Home"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-38
 msgid "Go and select to the beginning of a line"
-msgstr ""
+msgstr "Оди и избери до почетокот на редот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-105
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Home</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Home</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:86-38
 msgid "Go to start of document"
-msgstr ""
+msgstr "Оди на почетокот на документот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:86-88
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Home</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Home</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:87-38
 msgid "Go and select text to start of document"
-msgstr ""
+msgstr "Оди и избери текст до почетокот на документот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:87-104
 msgid ""
@@ -482,38 +553,45 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Home</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Home</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:88-38
 msgid "Go to end of line"
-msgstr ""
+msgstr "Оди на крајот на редот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:88-82
 msgid "End"
-msgstr ""
+msgstr "End"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:89-38
 msgid "Go and select to the end of a line"
-msgstr ""
+msgstr "Оди и избери до крајот на редот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:89-99
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>End</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"End</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:90-38
 msgid "Go to end of document"
-msgstr ""
+msgstr "Оди на крајот на документот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:90-86
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>End</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"End</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:91-38
 msgid "Go and select text to end of document"
-msgstr ""
+msgstr "Оди и избери текст до крајот на документот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:91-102
 msgid ""
@@ -521,86 +599,101 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>End</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>End</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:92-38
 msgid "Move the view up one page"
-msgstr ""
+msgstr "Помести го приказот една страница нагоре"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:92-90
 msgid "PageUp"
-msgstr ""
+msgstr "PageUp"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:93-38
 msgid "Switch cursor between text and header"
-msgstr ""
+msgstr "Префрли го курсорот меѓу текстот и заглавието"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:93-102
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageUp</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"PageUp</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:94-38
 msgid "Extend the selection up one page"
-msgstr ""
+msgstr "Прошири го изборот една страница нагоре"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:94-97
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageUp</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"PageUp</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:95-38
 msgid "Move the view down one page"
-msgstr ""
+msgstr "Помести го приказот една страница надолу"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:95-92
 msgid "PageDown"
-msgstr ""
+msgstr "PageDown"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:96-38
 msgid "Switch cursor between text and footer"
-msgstr ""
+msgstr "Префрли го курсорот меѓу текстот и подножјето"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:96-102
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageDown</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"PageDown</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:97-38
 msgid "Extend the selection down one page"
-msgstr ""
+msgstr "Прошири го изборот една страница надолу"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:97-99
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageDown</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"PageDown</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:98-38
 msgid "Delete to beginning of word"
-msgstr ""
+msgstr "Избриши до почетокот на зборот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:98-92
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Backspace</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Backspace</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:99-38
 msgid "Delete to end of word"
-msgstr ""
+msgstr "Избриши до крајот на зборот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:99-86
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Del</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:100-38
 msgid "Delete to beginning of sentence"
-msgstr ""
+msgstr "Избриши до почетокот на реченицата"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:100-96
 msgid ""
@@ -608,10 +701,13 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Backspace</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Backspace</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:101-38
 msgid "Delete to end of sentence"
-msgstr ""
+msgstr "Избриши до крајот на реченицата"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:101-90
 msgid ""
@@ -619,22 +715,30 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Del</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:105-9
 msgid "Shortcut Keys for Tables"
-msgstr ""
+msgstr "Кратенки за табели"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:107-38
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>A</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"A</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:107-144
 msgid ""
 "If the active cell is empty: selects the whole table. Otherwise: selects "
 "the contents of the active cell. Pressing again selects the entire table."
 msgstr ""
+"Ако активната ќелија е празна: ја избира целата табела. Инаку: ја избира "
+"содржината на активната ќелија. Со повторно притискање се избира целата "
+"табела."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:108-147
 msgid ""
@@ -642,6 +746,9 @@ msgid ""
 "first press goes to beginning of the active cell, second press goes to "
 "beginning of the current table, third press goes to beginning of document."
 msgstr ""
+"Ако активната ќелија е празна: оди на почетокот на табелата. Инаку: првото "
+"притискање оди на почетокот на активната ќелија, второто на почетокот на "
+"тековната табела, а третото на почетокот на документот."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:109-146
 msgid ""
@@ -649,12 +756,17 @@ msgid ""
 "press goes to the end of the active cell, second press goes to the end of "
 "the current table, third press goes to the end of the document."
 msgstr ""
+"Ако активната ќелија е празна: оди на крајот на табелата. Инаку: првото "
+"притискање оди на крајот на активната ќелија, второто на крајот на тековната "
+"табела, а третото на крајот на документот."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:110-38
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Tab</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Tab</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:110-146
 msgid ""
@@ -662,17 +774,24 @@ msgid ""
 "use, <kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Tab</kbd> may be used instead."
 msgstr ""
+"Вметнува табулатор (само во табели). Зависно од управувачот со прозорци што "
+"се користи, наместо тоа може да се користи <kbd>Alt</kbd><span class=\"kbd--"
+"plus\" aria-hidden=\"true\">+</span><kbd>Tab</kbd>."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:111-38
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелки</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:111-152
 msgid ""
 "Increases/decreases the size of the column/row on the right/bottom cell edge"
 msgstr ""
+"Ја зголемува/намалува големината на колоната/редот кај десниот/долниот раб "
+"на ќелијата"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:112-38
 msgid ""
@@ -680,10 +799,15 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелки</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:112-219
 msgid "Increase/decrease the size of the column/row on the left/top cell edge"
 msgstr ""
+"Ја зголемува/намалува големината на колоната/редот кај левиот/горниот раб на "
+"ќелијата"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:113-38
 msgid ""
@@ -691,10 +815,13 @@ msgid ""
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелки</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:113-218
 msgid "Like Alt, but only the active cell is modified"
-msgstr ""
+msgstr "Како Alt, но се менува само активната ќелија"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:114-38
 msgid ""
@@ -703,12 +830,17 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Shift</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Стрелки</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:115-38
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Insert</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Insert</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:115-148
 msgid ""
@@ -716,12 +848,17 @@ msgid ""
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Arrow Key</"
 "kbd> inserts cell"
 msgstr ""
+"3 секунди во режим Вметни, стрелката вметнува ред/колона, <kbd>Ctrl</kbd>"
+"<span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Стрелка</kbd> "
+"вметнува ќелија"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:116-38
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Del</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:116-145
 msgid ""
@@ -729,6 +866,9 @@ msgid ""
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Arrow key</"
 "kbd> merges cell with neighboring cell"
 msgstr ""
+"3 секунди во режим Бриши, стрелката брише ред/колона, <kbd>Ctrl</kbd><span "
+"class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Стрелка</kbd> ја "
+"спојува ќелијата со соседната ќелија"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:117-38
 msgid ""
@@ -736,6 +876,9 @@ msgid ""
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Del</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:117-235
 msgid ""
@@ -743,6 +886,9 @@ msgid ""
 "current sentence is deleted. If the cursor is at the end of a cell, and no "
 "whole cell is selected, the contents of the next cell are deleted."
 msgstr ""
+"Ако не е избрана цела ќелија, се брише текстот од курсорот до крајот на "
+"тековната реченица. Ако курсорот е на крајот на ќелијата и не е избрана цела "
+"ќелија, се брише содржината на следната ќелија."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:118-1
 msgid ""
@@ -750,6 +896,9 @@ msgid ""
 "paragraph following the table will be deleted, unless it is the last "
 "paragraph in the document."
 msgstr ""
+"Ако не е избрана цела ќелија и курсорот е на крајот на табелата, ќе се "
+"избрише пасусот по табелата, освен ако тоа не е последниот пасус во "
+"документот."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:119-1
 msgid ""
@@ -757,123 +906,143 @@ msgid ""
 "will be deleted. If all rows are selected completely or partially, the "
 "entire table will be deleted."
 msgstr ""
+"Ако се избрани една или повеќе ќелии, ќе се избришат целите редови што го "
+"содржат изборот. Ако сите редови се избрани целосно или делумно, ќе се "
+"избрише целата табела."
 
 #: html/cool-help.html%2Bdiv.div.div.h2:124-9
 msgid "Word processor functions"
-msgstr ""
+msgstr "Функции на уредувачот на текст"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:126-69
 msgid "Insert footnote"
-msgstr ""
+msgstr "Вметни фуснота"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:127-68
 msgid "Insert endnote"
-msgstr ""
+msgstr "Вметни крајна белешка"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:128-71
 msgid "Insert comment"
-msgstr ""
+msgstr "Вметни коментар"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:130-71
 msgid "Insert soft hyphen"
-msgstr ""
+msgstr "Вметни меко делење на збор"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:131-71
 msgid "Insert non-breaking hyphen"
-msgstr ""
+msgstr "Вметни нераздвојлива цртичка"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:133-77
 msgid "Insert non-breaking space"
-msgstr ""
+msgstr "Вметни нераздвојливо празно место"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:134-38
 msgid "Insert line break"
-msgstr ""
+msgstr "Вметни прекин на ред"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:134-82
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Enter</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:135-70
 msgid "Manual page break"
-msgstr ""
+msgstr "Рачен прекин на страница"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:136-72
 msgid "Column break (in multicolumnar text)"
-msgstr ""
+msgstr "Прекин на колона (во текст со повеќе колони)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:137-38
 msgid ""
 "Insert new paragraph directly before or after a section, or before a table"
-msgstr ""
+msgstr "Вметни нов пасус непосредно пред или по оддел, или пред табела"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:137-139
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Enter</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:138-38
 msgid ""
 "Insert new paragraph without numbering inside a list. Does not work when "
 "the cursor is at the end of the list."
 msgstr ""
+"Вметни нов пасус без нумерирање во листа. Не работи кога курсорот е на "
+"крајот на листата."
 
 #: html/cool-help.html%2Bdiv.div.div.h2:144-9
 msgid "Navigating in Spreadsheets"
-msgstr ""
+msgstr "Движење низ табеларни пресметки"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:146-38
 msgid "Moves the cursor to the first cell in the sheet (A1)."
-msgstr ""
+msgstr "Го поместува курсорот во првата ќелија на листот (A1)."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:147-38
 msgid "Moves the cursor to the last cell on the sheet that contains data."
 msgstr ""
+"Го поместува курсорот во последната ќелија на листот што содржи податоци."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:148-38
 msgid "Moves the cursor to the first cell of the current row."
-msgstr ""
+msgstr "Го поместува курсорот во првата ќелија на тековниот ред."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:149-38
 msgid "Moves the cursor to the last cell of the current row."
-msgstr ""
+msgstr "Го поместува курсорот во последната ќелија на тековниот ред."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:150-38
 msgid ""
 "Selects cells from the current cell to the first cell of the current row."
 msgstr ""
+"Ги избира ќелиите од тековната ќелија до првата ќелија на тековниот ред."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:151-38
 msgid ""
 "Selects cells from the current cell to the last cell of the current row."
 msgstr ""
+"Ги избира ќелиите од тековната ќелија до последната ќелија на тековниот ред."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:152-38
 msgid ""
 "Selects cells from the current cell up to one page in the current column or "
 "extends the existing selection one page up."
 msgstr ""
+"Избира ќелии од тековната ќелија нагоре до една страница во тековната колона "
+"или го проширува постојниот избор една страница нагоре."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:152-184
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Page Up</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:153-38
 msgid ""
 "Selects cells from the current cell down to one page in the current column "
 "or extends the existing selection one page down."
 msgstr ""
+"Избира ќелии од тековната ќелија надолу до една страница во тековната колона "
+"или го проширува постојниот избор една страница надолу."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:153-188
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Page Down</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:154-38
 msgid ""
@@ -881,12 +1050,17 @@ msgid ""
 "to the left of the cell that contains the cursor is empty, the cursor moves "
 "to the next column to the left that contains data"
 msgstr ""
+"Го поместува курсорот на левиот раб на тековниот опсег на податоци. Ако "
+"колоната лево од ќелијата со курсорот е празна, курсорот се поместува на "
+"следната колона налево што содржи податоци"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:154-265
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Left Arrow</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка лево</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:155-38
 msgid ""
@@ -894,12 +1068,17 @@ msgid ""
 "to the right of the cell that contains the cursor is empty, the cursor "
 "moves to the next column to the right that contains data."
 msgstr ""
+"Го поместува курсорот на десниот раб на тековниот опсег на податоци. Ако "
+"колоната десно од ќелијата со курсорот е празна, курсорот се поместува на "
+"следната колона надесно што содржи податоци."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:155-269
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Right Arrow</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка десно</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:156-38
 msgid ""
@@ -907,12 +1086,17 @@ msgid ""
 "above the cell that contains the cursor is empty, the cursor moves up to "
 "the next row that contains data."
 msgstr ""
+"Го поместува курсорот на горниот раб на тековниот опсег на податоци. Ако "
+"редот над ќелијата со курсорот е празен, курсорот се поместува нагоре до "
+"следниот ред што содржи податоци."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:156-241
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Up Arrow</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка горе</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:157-38
 msgid ""
@@ -920,16 +1104,21 @@ msgid ""
 "below the cell that contains the cursor is empty, the cursor moves down to "
 "the next row that contains data."
 msgstr ""
+"Го поместува курсорот на долниот раб на тековниот опсег на податоци. Ако "
+"редот под ќелијата со курсорот е празен, курсорот се поместува надолу до "
+"следниот ред што содржи податоци."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:157-246
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Down Arrow</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка долу</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:158-38
 msgid "Go to next sheet."
-msgstr ""
+msgstr "Оди на следниот лист."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:158-82
 msgid ""
@@ -937,10 +1126,13 @@ msgid ""
 "span><kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Page "
+"Down</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:159-38
 msgid "Go to previous sheet."
-msgstr ""
+msgstr "Оди на претходниот лист."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:159-86
 msgid ""
@@ -948,6 +1140,9 @@ msgid ""
 "span><kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Page "
+"Up</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:160-38
 msgid ""
@@ -956,6 +1151,10 @@ msgid ""
 "used to select rows and columns together, a rectangular cell range is "
 "selected."
 msgstr ""
+"Ги избира сите ќелии со податоци од тековната ќелија до крајот на "
+"непрекинатиот опсег ќелии со податоци, во насоката на притиснатата стрелка. "
+"Ако се користи за истовремено избирање редови и колони, се избира "
+"правоаголен опсег ќелии."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:160-292
 msgid ""
@@ -963,26 +1162,33 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Стрелка</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:161-38
 msgid "Moves one sheet to the left."
-msgstr ""
+msgstr "Се поместува еден лист налево."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:161-93
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Page Up</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:162-38
 msgid "Moves one screen page to the right."
-msgstr ""
+msgstr "Се поместува еден екран надесно."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:162-100
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
 msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Page Down</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:163-38
 msgid ""
@@ -990,6 +1196,9 @@ msgid ""
 "sheets in a spreadsheet are selected, this shortcut key combination only "
 "selects the previous sheet. Makes the previous sheet the current sheet."
 msgstr ""
+"Го додава претходниот лист во тековниот избор листови. Ако се избрани сите "
+"листови во табеларната пресметка, оваа комбинација ја избира само "
+"претходниот лист. Претходниот лист станува тековен."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:163-280
 msgid ""
@@ -997,6 +1206,9 @@ msgid ""
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Page "
+"Up</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:164-38
 msgid ""
@@ -1004,6 +1216,9 @@ msgid ""
 "in a spreadsheet are selected, this shortcut key combination only selects "
 "the next sheet. Makes the next sheet the current sheet."
 msgstr ""
+"Го додава следниот лист во тековниот избор листови. Ако се избрани сите "
+"листови во табеларната пресметка, оваа комбинација го избира само следниот "
+"лист. Следниот лист станува тековен."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:164-268
 msgid ""
@@ -1011,46 +1226,59 @@ msgid ""
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Page "
+"Down</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-38
 msgid "Selects the entire column of the current cell."
-msgstr ""
+msgstr "Ја избира целата колона на тековната ќелија."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-111
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Space</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Space</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-38
 msgid "Selects the entire row of the current cell."
-msgstr ""
+msgstr "Го избира целиот ред на тековната ќелија."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-108
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Space</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Space</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:167-38
 msgid ""
 "Opens the context menu of the focused sheet tab (insert, rename, delete, "
 "hide, move, and more)."
 msgstr ""
+"Го отвора контекстното мени на фокусираното јазиче на листот (вметни, "
+"преименувај, избриши, скриј, премести и друго)."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-38
 msgid "Renames the focused sheet tab, the same as double-clicking it."
 msgstr ""
+"Го преименува фокусираното јазиче на листот, исто како со двоен клик на него."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-127
 msgid "F2"
-msgstr ""
+msgstr "F2"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:169-38
 msgid ""
 "With a whole column or row selected, opens the matching column or row "
 "header context menu (insert, delete, width or height, hide, and more)."
 msgstr ""
+"Кога е избрана цела колона или цел ред, го отвора соодветното контекстно "
+"мени на заглавието на колоната или редот (вметни, избриши, ширина или "
+"висина, скриј и друго)."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:170-38
 msgid ""
@@ -1058,280 +1286,308 @@ msgid ""
 "data range that contains the cursor. A range is a contiguous cell range "
 "that contains data and is bounded by empty row and columns."
 msgstr ""
+"каде што (*) е знакот за множење на нумеричката тастатура. Го избира опсегот "
+"на податоци што го содржи курсорот. Опсег е непрекинат опсег ќелии со "
+"податоци, ограничен со празни редови и колони."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:170-269
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>*</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"*</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:171-38
 msgid ""
 "where (/) is the division sign on the numeric key pad. Selects the matrix "
 "formula range that contains the cursor."
 msgstr ""
+"каде што (/) е знакот за делење на нумеричката тастатура. Го избира опсегот "
+"на матричната формула што го содржи курсорот."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:171-178
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>/"
 "</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>/"
+"</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-38
 msgid "Insert cells (as in menu Insert - Cells)"
-msgstr ""
+msgstr "Вметни ќелии (како во менито Вметни - Ќелии)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-105
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Plus key</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Плус</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:173-38
 msgid "Delete cells (as in menu Edit - Delete Cells)"
-msgstr ""
+msgstr "Избриши ќелии (како во менито Уреди - Избриши ќелии)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:173-110
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Minus key</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Минус</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:177-9
 msgid "Cell formatting"
-msgstr ""
+msgstr "Форматирање ќелии"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:185-38
 msgid "Display comment"
-msgstr ""
+msgstr "Прикажи коментар"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:185-80
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F1</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"F1</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:186-38
 msgid "Fill Down"
-msgstr ""
+msgstr "Пополни надолу"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:186-74
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>D</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"D</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:192-38
 msgid "Set Optimal Column Width"
-msgstr ""
+msgstr "Постави оптимална ширина на колона"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:193-74
 msgid "Two decimal places, thousands separator"
-msgstr ""
+msgstr "Две децимални места, одделувач за илјадници"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:194-77
 msgid "Standard exponential format"
-msgstr ""
+msgstr "Стандарден експоненцијален формат"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:195-71
 msgid "Standard date format"
-msgstr ""
+msgstr "Стандарден формат за датум"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:196-75
 msgid "Standard currency format"
-msgstr ""
+msgstr "Стандарден формат за валута"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:197-74
 msgid "Standard percentage format (two decimal places)"
-msgstr ""
+msgstr "Стандарден формат за проценти (две децимални места)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:198-75
 msgid "Standard format"
-msgstr ""
+msgstr "Стандарден формат"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:202-9
 msgid "Insert"
-msgstr ""
+msgstr "Insert"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-38
 msgid "Insert date"
-msgstr ""
+msgstr "Вметни датум"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-76
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>;"
 "</kbd> or <kbd>,</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+";</kbd> или <kbd>,</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:228-38
 msgid "Demote list item (list item has to be selected)"
-msgstr ""
+msgstr "Спушти ја ставката од листата за едно ниво (ставката мора да е избрана)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:228-112
 msgid "Tab"
-msgstr ""
+msgstr "Tab"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:229-38
 msgid "Promote list item (list item has to be selected)"
 msgstr ""
+"Подигни ја ставката од листата за едно ниво (ставката мора да е избрана)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:229-113
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Tab</kbd>"
 msgstr ""
+"<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Tab</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:233-9
 msgid "Text selection and navigation in a textbox"
-msgstr ""
+msgstr "Избирање текст и движење во поле за текст"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:255-38
 msgid "Go and select text to start of textbox"
-msgstr ""
+msgstr "Оди и избери текст до почетокот на полето за текст"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:259-38
 msgid "Go and select text to end of textbox"
-msgstr ""
+msgstr "Оди и избери текст до крајот на полето за текст"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:263-9
 msgid "Slide keyboard shortcuts"
-msgstr ""
+msgstr "Кратенки на тастатурата за слајдови"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:265-38
 msgid ""
 "Escape current mode, i.e. from edit mode switch to object selection mode, "
 "from object selection mode switch to view mode."
 msgstr ""
+"Излези од тековниот режим, т.е. од режим на уредување премини во режим на "
+"избирање објекти, а од режим на избирање објекти премини во режим на приказ."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:265-186
 msgid "Esc"
-msgstr ""
+msgstr "Esc"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:266-38
 msgid "Select objects in the order in which they were created"
-msgstr ""
+msgstr "Избирај објекти по редоследот по кој се создадени"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:267-38
 msgid "Select objects in the reverse order in which they were created"
-msgstr ""
+msgstr "Избирај објекти по обратен редослед од оној по кој се создадени"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:268-38
 msgid "Move to next text object on slide"
-msgstr ""
+msgstr "Премести се на следниот текстуален објект на слајдот"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:268-98
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Enter</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:269-38
 msgid "Select all in slide"
-msgstr ""
+msgstr "Избери сè на слајдот"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:328-9
 msgid "Draw page keyboard shortcuts"
-msgstr ""
+msgstr "Кратенки на тастатурата за страница за цртање"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:333-38
 msgid "Move to next text object on drawing page"
-msgstr ""
+msgstr "Премести се на следниот текстуален објект на страницата за цртање"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:334-38
 msgid "Select all in drawing page"
-msgstr ""
+msgstr "Избери сè на страницата за цртање"
 
 #: html/cool-help.html%2Bdiv.h2:340-5
 msgid "<span class=\"productname\">{productname}</span> Help"
-msgstr ""
+msgstr "Помош за <span class=\"productname\">{productname}</span>"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:343-13
 msgid "Collaborative editing"
-msgstr ""
+msgstr "Заедничко уредување"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:344-13
 msgid "<span class=\"productname\">{productname}</span> user interface"
 msgstr ""
+"Кориснички интерфејс на <span class=\"productname\">{productname}</span>"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:345-13
 msgid "Opening, closing, saving, printing and downloading documents"
-msgstr ""
+msgstr "Отворање, затворање, зачувување, печатење и симнување документи"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:346-13
 msgid "Opening, closing, saving and printing documents"
-msgstr ""
+msgstr "Отворање, затворање, зачувување и печатење документи"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:347-13
 msgid "Editing documents"
-msgstr ""
+msgstr "Уредување документи"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:348-13
 msgid "Advanced features"
-msgstr ""
+msgstr "Напредни функции"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:350-13
 msgid "<span class=\"productname\">{productname}</span> spreadsheets"
-msgstr ""
+msgstr "Табеларни пресметки во <span class=\"productname\">{productname}</span>"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:351-13
 msgid "Editing spreadsheets"
-msgstr ""
+msgstr "Уредување табеларни пресметки"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:352-13
 msgid "Formulas"
-msgstr ""
+msgstr "Формули"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:353-13
 msgid "Formatting spreadsheets"
-msgstr ""
+msgstr "Форматирање табеларни пресметки"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:355-13
 msgid "Spreadsheets"
-msgstr ""
+msgstr "Табеларни пресметки"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:357-13
 msgid "<span class=\"productname\">{productname}</span> text documents"
 msgstr ""
+"Текстуални документи во <span class=\"productname\">{productname}</span>"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:358-13
 msgid "Editing text documents"
-msgstr ""
+msgstr "Уредување текстуални документи"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:359-13
 msgid "Context menus"
-msgstr ""
+msgstr "Контекстни менија"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:360-13
 msgid "Advanced text document editor features"
-msgstr ""
+msgstr "Напредни функции на уредувачот на текстуални документи"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:361-13
 msgid "Text documents"
-msgstr ""
+msgstr "Текстуални документи"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:363-13
 msgid "<span class=\"productname\">{productname}</span> presentations"
-msgstr ""
+msgstr "Презентации во <span class=\"productname\">{productname}</span>"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:364-13
 msgid "Editing presentations"
-msgstr ""
+msgstr "Уредување презентации"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:365-13
 msgid "Slide show"
-msgstr ""
+msgstr "Прикажување слајдови"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:366-13
 msgid "Slide pane"
-msgstr ""
+msgstr "Окно со слајдови"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:368-13
 msgid "Presentations"
-msgstr ""
+msgstr "Презентации"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:370-13
 msgid "Frequently Asked Questions"
-msgstr ""
+msgstr "Најчести прашања"
 
 #: html/cool-help.html%2Bdiv.div.p:375-7
 msgid ""
@@ -1342,6 +1598,12 @@ msgid ""
 "class=\"webBasedCOOLOnly\">You can work alone on a document, or "
 "collaboratively as part of a team.</span>"
 msgstr ""
+"<span class=\"productname\">{productname}</span> ви овозможува да создавате "
+"и уредувате вообичаени канцелариски документи, односно текстуални документи, "
+"табеларни пресметки и презентации, <span class=\"webBasedCOOLOnly\">директно "
+"во прелистувачот,</span> на едноставен и непосреден начин. <span "
+"class=\"webBasedCOOLOnly\">Можете да работите сами на документ или "
+"заеднички, како дел од тим.</span>"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:388-7
 msgid ""
@@ -1349,18 +1611,26 @@ msgid ""
 "the assigned color. Note: you will see your cursor as black, blinking "
 "cursor, although others will see you with a different color."
 msgstr ""
+"На секој корисник му се доделува боја. Курсорот на секој корисник се "
+"прикажува во неговата боја. Забелешка: вашиот курсор ќе го гледате како црн, "
+"трепкачки курсор, иако другите ќе ве гледаат во друга боја."
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:389-7
 msgid ""
 "You can jump to the cursor of a user by clicking on the name (or avatar) of "
 "the user. It is possible to follow the editor."
 msgstr ""
+"Можете да скокнете до курсорот на некој корисник ако кликнете на неговото "
+"име (или аватар). Можно е и да го следите уредникот."
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:390-7
 msgid ""
 "<span class=\"productname\">{productname}</span> notifies you with a small "
 "notification in the footer when a new user enters or when a user leaves."
 msgstr ""
+"<span class=\"productname\">{productname}</span> ве известува со мало "
+"известување во подножјето кога ќе влезе нов корисник или кога некој корисник "
+"ќе излезе."
 
 #: html/cool-help.html%2Bdiv.div.div.p:397-7
 msgid ""
@@ -1369,12 +1639,19 @@ msgid ""
 "size of the viewing area, including small screens found in mobile devices.</"
 "span> The interface is composed of:"
 msgstr ""
+"<span class=\"webBasedCOOLOnly\"> <span class=\"productname\">{productname}</"
+"span> користи современи можности на прелистувачот за да го прилагоди "
+"корисничкиот интерфејс на големината на површината за приказ, вклучително и "
+"малите екрани на мобилните уреди.</span> Интерфејсот се состои од:"
 
 #: html/cool-help.html%2Bdiv.div.div.p:404-5
 msgid ""
 "<span class=\"def\">The document area:</span> The application area shows "
 "the document contents, either spreadsheets, presentations or text documents."
 msgstr ""
+"<span class=\"def\">Површина на документот:</span> Површината на "
+"апликацијата ја прикажува содржината на документот, било да е табеларна "
+"пресметка, презентација или текстуален документ."
 
 #: html/cool-help.html%2Bdiv.div.div.p:407-5
 msgid ""
@@ -1385,24 +1662,37 @@ msgid ""
 "the selected tab again to collapse the tab bar and gain space for the "
 "document. Click any tab to expand it again."
 msgstr ""
+"<span class=\"def\">Јазичиња:</span> Командите се групирани во јазичиња на "
+"врвот: <span class=\"ui\">Датотека</span>, <span class=\"ui\">Почетна</span>"
+", <span class=\"ui\">Вметни</span>, <span class=\"ui\">Преглед</span>, <span "
+"class=\"ui\">Приказ</span> и други, зависно од типот на документот. Кликнете "
+"повторно на избраното јазиче за да ја соберете лентата со јазичиња и да "
+"добиете простор за документот. Кликнете на кое било јазиче за повторно да ја "
+"проширите."
 
 #: html/cool-help.html%2Bdiv.div.div.p:410-5
 msgid ""
 "<span class=\"def\">Context menus:</span> On clicking with the right mouse "
 "button, a menu appears with commands associated with the underlying object."
 msgstr ""
+"<span class=\"def\">Контекстни менија:</span> Со клик на десното копче на "
+"глувчето се појавува мени со команди поврзани со објектот под курсорот."
 
 #: html/cool-help.html%2Bdiv.div.div.p:413-5
 msgid ""
 "<span class=\"def\">The status bar:</span> The status bar is shown in the "
 "bottom, and contains several useful options and features."
 msgstr ""
+"<span class=\"def\">Статусна лента:</span> Статусната лента се прикажува на "
+"дното и содржи неколку корисни опции и функции."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:414-49
 msgid ""
 "Status bar showing the page number, the word count, the language, the view "
 "buttons and the zoom"
 msgstr ""
+"Статусна лента со бројот на страницата, бројот на зборови, јазикот, "
+"копчињата за приказ и зумот"
 
 #: html/cool-help.html%2Bdiv.div.div.p:417-5
 msgid ""
@@ -1415,22 +1705,32 @@ msgid ""
 "go to it. In spreadsheets, presentations and drawings the <span "
 "class=\"ui\">Find and Replace</span> dialog opens."
 msgstr ""
+"<span class=\"def\">Пребарување:</span> Изберете <span class=\"ui\">"
+"Пребарај</span> во јазичето <span class=\"ui\">Почетна</span> или притиснете "
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"F</kbd>. Во текстуалните документи фокусот оди во полето за пребарување во "
+"окното <span class=\"ui\">Навигатор</span>: внесете го текстот и притиснете "
+"<kbd>Enter</kbd> за да се наведат совпаѓањата во јазичето <span class=\"ui\">"
+"Резултати</span>, а потоа кликнете на совпаѓање за да отидете до него. Во "
+"табеларните пресметки, презентациите и цртежите се отвора дијалогот <span "
+"class=\"ui\">Најди и замени</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:418-5
 msgid "On a phone, the search bar has buttons next to the search box:"
 msgstr ""
+"На телефон, лентата за пребарување има копчиња покрај полето за пребарување:"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:420-7
 msgid "Search backwards"
-msgstr ""
+msgstr "Пребарај наназад"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:421-7
 msgid "Search forward"
-msgstr ""
+msgstr "Пребарај нанапред"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:422-7
 msgid "Cancel the search (appears only when a text has been searched)"
-msgstr ""
+msgstr "Откажи го пребарувањето (се појавува само откако ќе се пребара текст)"
 
 #: html/cool-help.html%2Bdiv.div.div.p:426-5
 msgid ""
@@ -1439,22 +1739,32 @@ msgid ""
 "area, the user interface is not affected. The current level of zoom is "
 "shown in this area."
 msgstr ""
+"<span class=\"def\">Лента за зумирање:</span> Лентата за зумирање содржи "
+"копчиња за враќање на зумот на 100%, оддалечување и приближување. Зумот важи "
+"за површината на документот, а корисничкиот интерфејс не се менува. "
+"Тековното ниво на зумот се прикажува во овој дел."
 
 #: html/cool-help.html%2Bdiv.div.div.p:427-5
 msgid ""
 "Text, charts, shapes and svg images will stay sharp, when zooming in, you "
 "will only see pixels appear at inserted images, such as jpg’s or png’s."
 msgstr ""
+"Текстот, дијаграмите, облиците и SVG-сликите остануваат остри при "
+"приближување, а пиксели ќе гледате само кај вметнатите слики, како JPG или "
+"PNG."
 
 #: html/cool-help.html%2Bdiv.div.div.p:428-5
 msgid "Using the browser zoom affects the document and user interface areas."
 msgstr ""
+"Зумот на прелистувачот влијае и на документот и на корисничкиот интерфејс."
 
 #: html/cool-help.html%2Bdiv.div.p:433-5
 msgid ""
 "Your documents are stored and managed in the cloud storage that is "
 "integrated with <span class=\"productname\">{productname}</span>."
 msgstr ""
+"Вашите документи се чуваат во складиштето во облак што е интегрирано со "
+"<span class=\"productname\">{productname}</span>, и таму се управува со нив."
 
 #: html/cool-help.html%2Bdiv.div.div.p:434-30
 msgid ""
@@ -1463,6 +1773,10 @@ msgid ""
 "class=\"ui\">File</span> menu. The download formats available depends on "
 "the application. All applications exports documents in PDF format."
 msgstr ""
+"За да симнете документ, симнете го од менито <span class=\"ui\">Датотека</"
+"span> во апликацијата <span class=\"productname\">{productname}</span>. "
+"Достапните формати за симнување зависат од апликацијата. Сите апликации "
+"извезуваат документи во формат PDF."
 
 #: html/cool-help.html%2Bdiv.div.div.p:435-30
 msgid ""
@@ -1470,6 +1784,9 @@ msgid ""
 "class=\"productname\">{productname}</span> module associated to the "
 "document format."
 msgstr ""
+"За да отворите документ, кликнете на датотеката и ќе се отвори модулот на "
+"<span class=\"productname\">{productname}</span> поврзан со форматот на "
+"документот."
 
 #: html/cool-help.html%2Bdiv.div.div.p:436-30
 msgid ""
@@ -1478,6 +1795,10 @@ msgid ""
 "quickly as possible you can also force saving using the <span "
 "class=\"ui\">File</span> menu’s <span class=\"ui\">Save</span> entry."
 msgstr ""
+"Документите во <span class=\"productname\">{productname}</span> се "
+"зачувуваат автоматски, но ако сакате документот да се синхронизира што "
+"побрзо, можете и рачно да го зачувате со ставката <span class=\"ui\">"
+"Зачувај</span> од менито <span class=\"ui\">Датотека</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:437-30
 msgid ""
@@ -1485,11 +1806,14 @@ msgid ""
 "or a “Download PDF export?” popup appears. You can print this PDF in your "
 "favorite PDF reader."
 msgstr ""
+"Зависно од можностите на прелистувачот, може да се појави прозорецот за "
+"печатење или скокачкиот прозорец „Да се симне извезениот PDF?“. Овој PDF "
+"можете да го испечатите во омилениот читач на PDF."
 
 #: html/cool-help.html%2Bdiv.div.div.p:438-30
 msgid ""
 "When closing a document, it is automatically saved if it has been changed."
-msgstr ""
+msgstr "Кога ќе затворите документ, тој автоматски се зачувува ако е променет."
 
 #: html/cool-help.html%2Bdiv.div.div.p:444-7
 msgid ""
@@ -1498,6 +1822,10 @@ msgid ""
 "manager or use <span class=\"ui\">Open</span> on the <span "
 "class=\"ui\">File</span> tab."
 msgstr ""
+"За да отворите документ, отворете го во <span class=\"productname\">"
+"{productname}</span> од управувачот со датотеки на вашата платформа или "
+"користете <span class=\"ui\">Отвори</span> во јазичето <span class=\"ui\">"
+"Датотека</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:450-7
 msgid ""
@@ -1508,17 +1836,28 @@ msgid ""
 "(the pencil) in the bottom right corner instead. New documents and "
 "documents created from a template open ready to edit."
 msgstr ""
+"Постојниот документ се отвора во режим на прегледување, за да можете да го "
+"читате без случајно да го промените. За да почнете со уредување, кликнете на "
+"<span class=\"ui\">Прегледување</span> во горниот десен агол и изберете "
+"<span class=\"ui\">Режим на уредување</span>. На телефон или таблет, наместо "
+"тоа допрете го копчето за уредување (моливот) во долниот десен агол. Новите "
+"документи и документите создадени од шаблон се отвораат подготвени за "
+"уредување."
 
 #: html/cool-help.html%2Bdiv.div.div.p:456-7
 msgid ""
 "If the document is locked by another application, it stays in view mode."
 msgstr ""
+"Ако документот е заклучен од друга апликација, тој останува во режим на "
+"прегледување."
 
 #: html/cool-help.html%2Bdiv.div.div.p:460-7
 msgid ""
 "To save the document in a different format use <span class=\"ui\">Save As</"
 "span> on the <span class=\"ui\">File</span> tab."
 msgstr ""
+"За да го зачувате документот во друг формат, користете <span class=\"ui\">"
+"Зачувај како</span> во јазичето <span class=\"ui\">Датотека</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:465-7
 msgid ""
@@ -1526,22 +1865,29 @@ msgid ""
 "to be saved right away you can use <span class=\"ui\">Save</span> on the "
 "<span class=\"ui\">File</span> tab."
 msgstr ""
+"Документите автоматски се зачувуваат во редовни интервали, но ако сакате "
+"документот веднаш да се зачува, можете да користите <span class=\"ui\">"
+"Зачувај</span> во јазичето <span class=\"ui\">Датотека</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:471-7
 msgid ""
 "To print the document, use <span class=\"ui\">Print</span> on the <span "
 "class=\"ui\">File</span> tab."
 msgstr ""
+"За да го испечатите документот, користете <span class=\"ui\">Печати</span> "
+"во јазичето <span class=\"ui\">Датотека</span>."
 
 #: html/cool-help.html%2Bdiv.div.p:483-5
 msgid ""
 "Document editing should be familiar to everyone that has used an office "
 "application before, but here are some distinctive features:"
 msgstr ""
+"Уредувањето документи ќе им биде познато на сите што порано користеле "
+"канцелариска апликација, но еве неколку особености:"
 
 #: html/cool-help.html%2Bdiv.div.div.h4:485-5
 msgid "Copy and Paste"
-msgstr ""
+msgstr "Копирање и вметнување"
 
 #: html/cool-help.html%2Bdiv.div.div.p:486-5
 msgid ""
@@ -1553,6 +1899,13 @@ msgid ""
 "On Android or iOS selecting text by double tapping, and using a long-tap to "
 "access copy/cut/paste via the context menu is required."
 msgstr ""
+"Поддржано е копирање/сечење и вметнување богата содржина, вклучително слики "
+"и мешана содржина, со кратенките на тастатурата (<kbd>Ctrl</kbd><span "
+"class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>X</kbd>, <kbd>Ctrl</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>C</kbd>, "
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"V</kbd>). На Android или iOS текстот се избира со двоен допир, а до копирање/"
+"сечење/вметнување се стигнува со долг допир преку контекстното мени."
 
 #: html/cool-help.html%2Bdiv.div.div.p:487-5
 msgid ""
@@ -1561,6 +1914,10 @@ msgid ""
 "content that comes from outside the document, but context menus can be used "
 "for cut and copy."
 msgstr ""
+"Од безбедносни причини, за вметнување содржина што доаѓа надвор од "
+"документот мора да се користи <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-"
+"hidden=\"true\">+</span><kbd>V</kbd>, но за сечење и копирање може да се "
+"користат контекстните менија."
 
 #: html/cool-help.html%2Bdiv.div.div.p:488-5
 msgid ""
@@ -1571,10 +1928,16 @@ msgid ""
 "class=\"productname\">{productname}</span>. This step also converts complex "
 "object types into static images."
 msgstr ""
+"Кога копирате избор што содржи слики или други објекти, во долниот десен "
+"агол се појавува елементот <span class=\"ui\">Симни избор</span>. Притиснете "
+"<span class=\"ui\">Симни</span>, а потоа копирајте повторно, за содржината "
+"да биде достапна за апликации надвор од <span class=\"productname\">"
+"{productname}</span>. Со овој чекор сложените типови објекти се претвораат и "
+"во статични слики."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:491-5
 msgid "Document repair"
-msgstr ""
+msgstr "Поправка на документ"
 
 #: html/cool-help.html%2Bdiv.div.div.p:492-5
 msgid ""
@@ -1583,6 +1946,10 @@ msgid ""
 "Document Repair function allows users to undo other editor’s changes to the "
 "document to a previous state."
 msgstr ""
+"Кога повеќе луѓе истовремено уредуваат ист документ, нивните промени може да "
+"се судрат, а тоа може да создаде забуна. Функцијата Поправка на документ им "
+"овозможува на корисниците да ги поништат промените на другите уредници и да "
+"го вратат документот во претходна состојба."
 
 #: html/cool-help.html%2Bdiv.div.div.p:493-5
 msgid ""
@@ -1590,18 +1957,25 @@ msgid ""
 "lists the recent changes to the document and lets you take the document "
 "back to an earlier state."
 msgstr ""
+"<span class=\"ui\">Поправи</span> во јазичето <span class=\"ui\">Датотека</"
+"span> ги наведува неодамнешните промени во документот и ви овозможува да го "
+"вратите документот во претходна состојба."
 
 #: html/cool-help.html%2Bdiv.div.div.p:494-5
 msgid ""
 "To jump back to the selected state, select it with the mouse and hit <span "
 "class=\"ui\">OK</span>."
 msgstr ""
+"За да се вратите во избраната состојба, изберете ја со глувчето и притиснете "
+"<span class=\"ui\">OK</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:495-55
 msgid ""
 "Repair Document dialog listing past document states with columns for action "
 "type, author, and timestamp"
 msgstr ""
+"Дијалогот Поправка на документ со листа на претходни состојби на документот "
+"и колони за тип на дејство, автор и време"
 
 #: html/cool-help.html%2Bdiv.div.div.p:496-5
 msgid ""
@@ -1610,10 +1984,14 @@ msgid ""
 "hidden=\"true\">+</span><kbd>A</kbd> and proceeded to type over it "
 "destroying it – while you were concurrently editing."
 msgstr ""
+"Ова е особено корисно кога, на пример, колега случајно го избрал целиот "
+"текст во документот со <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-"
+"hidden=\"true\">+</span><kbd>A</kbd> и почнал да пишува преку него и го "
+"уништил, додека вие истовремено сте уредувале."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:499-5
 msgid "Idle document"
-msgstr ""
+msgstr "Неактивен документ"
 
 #: html/cool-help.html%2Bdiv.div.div.p:500-5
 msgid ""
@@ -1623,12 +2001,19 @@ msgid ""
 "with the message “Idle document – please click to reload and resume "
 "editing”."
 msgstr ""
+"Кога <span class=\"productname\">{productname}</span> ќе забележи дека некое "
+"време немало активност во прелистувачот, го става документот во состојба „"
+"Неактивен“. Документот се прикажува под проѕирен сив слој, со пораката „"
+"Неактивен документ – кликнете за повторно вчитување и продолжување со "
+"уредувањето“."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:501-57
 msgid ""
 "Idle document overlay with the message: Idle document - please click to "
 "reload and resume editing"
 msgstr ""
+"Слој над неактивен документ со пораката: Неактивен документ - кликнете за "
+"повторно вчитување и продолжување со уредувањето"
 
 #: html/cool-help.html%2Bdiv.div.div.p:502-5
 msgid ""
@@ -1636,10 +2021,13 @@ msgid ""
 "disappear. Any changes that may have been made by other users – while "
 "collaboratively editing the document – are re-loaded."
 msgstr ""
+"За да продолжите со уредувањето, кликнете на документот и слојот и пораката "
+"ќе исчезнат. Сите промени што можеби ги направиле другите корисници додека "
+"заеднички се уредувал документот се вчитуваат повторно."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:505-5
 msgid "Pasting"
-msgstr ""
+msgstr "Вметнување"
 
 #: html/cool-help.html%2Bdiv.div.div.p:506-5
 msgid ""
@@ -1648,6 +2036,10 @@ msgid ""
 "or browser window, or from outside of the browser, the pasted content will "
 "preserve rich text."
 msgstr ""
+"Кога вметнувате содржина копирана од истиот документ, форматот и елементите "
+"се задржуваат. Ако копирате од друг документ, во друго јазиче или прозорец "
+"на прелистувачот или надвор од прелистувачот, вметнатата содржина ќе го "
+"задржи богатиот текст."
 
 #: html/cool-help.html%2Bdiv.div.div.p:507-5
 msgid ""
@@ -1655,6 +2047,9 @@ msgid ""
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Shift</"
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd>"
 msgstr ""
+"Можете да вметнете како неформатиран текст со кратенката: <kbd>Ctrl</kbd>"
+"<span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Shift</kbd><span "
+"class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.p:508-5
 msgid ""
@@ -1662,56 +2057,74 @@ msgid ""
 "You can also paste objects, such as images, if they are copied from the "
 "document you are working in."
 msgstr ""
+"Кога вметнувате текст од истиот документ, форматирањето се почитува. Можете "
+"да вметнувате и објекти, како слики, ако се копирани од документот во кој "
+"работите."
 
 #: html/cool-help.html%2Bdiv.div.div.p:509-5
 msgid ""
 "When you paste text from outside of the document (another browser window or "
 "a desktop application), it will be pasted as rich text."
 msgstr ""
+"Кога вметнувате текст надвор од документот (од друг прозорец на "
+"прелистувачот или од апликација на компјутерот), тој ќе се вметне како богат "
+"текст."
 
 #: html/cool-help.html%2Bdiv.div.div.p:510-5
 msgid ""
 "When you have internal cut or copied content, you can paste this content "
 "using the context menu."
 msgstr ""
+"Кога имате внатрешно исечена или копирана содржина, можете да ја вметнете "
+"преку контекстното мени."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:516-5
 msgid "Adding charts"
-msgstr ""
+msgstr "Додавање дијаграми"
 
 #: html/cool-help.html%2Bdiv.div.div.p:517-5
 msgid ""
 "<span class=\"productname\">{productname}</span> supports inserting and "
 "visualization of charts in documents. To add a chart:"
 msgstr ""
+"<span class=\"productname\">{productname}</span> поддржува вметнување и "
+"прикажување дијаграми во документите. За да додадете дијаграм:"
 
 #: html/cool-help.html%2Bdiv.div.div.ol.li:519-7
 msgid ""
 "Select a table in text document, a range in a spreadsheet or a table in a "
 "presentation."
 msgstr ""
+"Изберете табела во текстуален документ, опсег во табеларна пресметка или "
+"табела во презентација."
 
 #: html/cool-help.html%2Bdiv.div.div.ol.li:520-7
 msgid ""
 "Choose <span class=\"ui\">Insert</span> → <span class=\"ui\">Chart</span>. "
 "Customize your chart on the sidebar:"
 msgstr ""
+"Изберете <span class=\"ui\">Вметни</span> → <span class=\"ui\">Дијаграм</"
+"span>. Прилагодете го дијаграмот во страничната лента:"
 
 #: html/cool-help.html%2Bdiv.div.div.ol.div.img[alt]:523-53
 msgid ""
 "Chart Wizard dialog with chart type list on the left, chart style previews, "
 "3D and shape options"
 msgstr ""
+"Дијалогот Волшебник за дијаграми со листа на типови дијаграми лево, прегледи "
+"на стилови на дијаграми и опции за 3D и облик"
 
 #: html/cool-help.html%2Bdiv.div.div.ol.li:524-7
 msgid "If no table or range was selected, a prototype chart is displayed."
-msgstr ""
+msgstr "Ако не е избрана табела или опсег, се прикажува пример-дијаграм."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:526-51
 msgid ""
 "Column chart with grouped bars showing data for four rows across three "
 "columns"
 msgstr ""
+"Столбест дијаграм со групирани столбови што прикажува податоци за четири "
+"реда во три колони"
 
 #: html/cool-help.html%2Bdiv.div.div.p:528-28
 msgid ""
@@ -1720,22 +2133,32 @@ msgid ""
 "Choose <span class=\"ui\">Data Range</span> and <span class=\"ui\">Chart "
 "Type</span> to edit chart data and select chart type."
 msgstr ""
+"<span class=\"def\">Уредување дијаграм:</span> Кликнете двапати на "
+"дијаграмот за да го изберете. Користете ги контекстните менија за да "
+"додадете елементи на дијаграмот, како наслов, оска и други. Изберете <span "
+"class=\"ui\">Опсег на податоци</span> и <span class=\"ui\">Тип на дијаграм</"
+"span> за да ги уредите податоците и да го изберете типот на дијаграмот."
 
 #: html/cool-help.html%2Bdiv.div.div.p:529-28
 msgid ""
 "<span class=\"def\">Chart formatting:</span> The same context menu brings "
 "you to chart data table and chart type selection."
 msgstr ""
+"<span class=\"def\">Форматирање дијаграм:</span> Истото контекстно мени ве "
+"носи до табелата со податоци на дијаграмот и до изборот на тип на дијаграм."
 
 #: html/cool-help.html%2Bdiv.div.div.p:530-28
 msgid ""
 "<span class=\"def\">Data series formatting:</span> Open the context menu "
 "and choose <span class=\"ui\">Format data series</span>."
 msgstr ""
+"<span class=\"def\">Форматирање серија податоци:</span> Отворете го "
+"контекстното мени и изберете <span class=\"ui\">Форматирај серија податоци</"
+"span>."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:532-5
 msgid "Handling images"
-msgstr ""
+msgstr "Работа со слики"
 
 #: html/cool-help.html%2Bdiv.div.div.p:533-5
 msgid ""
@@ -1743,6 +2166,9 @@ msgid ""
 "document from your local computer or from your cloud storage. Inserted "
 "images are always embedded in the document."
 msgstr ""
+"<span class=\"productname\">{productname}</span> вметнува слики во "
+"текстуалниот документ од вашиот компјутер или од складиштето во облак. "
+"Вметнатите слики секогаш се вградени во документот."
 
 #: html/cool-help.html%2Bdiv.div.div.p:534-5
 msgid ""
@@ -1750,6 +2176,9 @@ msgid ""
 "class=\"ui\">Insert image</span> icon allows you to choose an image from "
 "the cloud storage's folders and shares."
 msgstr ""
+"<span class=\"def\">Вметни слика:</span> Со клик на иконата <span "
+"class=\"ui\">Вметни слика</span> можете да изберете слика од папките и "
+"споделените папки во складиштето во облак."
 
 #: html/cool-help.html%2Bdiv.div.div.p:535-5
 msgid ""
@@ -1757,6 +2186,9 @@ msgid ""
 "class=\"ui\">Insert</span> → <span class=\"ui\">Image</span> to pick an "
 "image from your computer and insert it into the document."
 msgstr ""
+"<span class=\"def\">Вметни локална слика:</span> Изберете <span class=\"ui\">"
+"Вметни</span> → <span class=\"ui\">Слика</span> за да изберете слика од "
+"компјутерот и да ја вметнете во документот."
 
 #: html/cool-help.html%2Bdiv.div.div.p:536-5
 msgid ""
@@ -1764,10 +2196,14 @@ msgid ""
 "image. Select the image and open the context menu. Use the images handles "
 "to resize the image with the mouse."
 msgstr ""
+"Сликите може да се менуваат по големина, да се ротираат и да се закотвуваат. "
+"Текстот може да се прелева околу сликата. Изберете ја сликата и отворете го "
+"контекстното мени. Со рачките на сликата менувајте ѝ ја големината со "
+"глувчето."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:539-5
 msgid "Comments in documents"
-msgstr ""
+msgstr "Коментари во документите"
 
 #: html/cool-help.html%2Bdiv.div.div.p:540-5
 msgid ""
@@ -1775,22 +2211,30 @@ msgid ""
 "places that need special reader attention. Comments are displayed on the "
 "right and carry the name and date of the issuer."
 msgstr ""
+"Вметнувајте коментари во <span class=\"productname\">{productname}</span> на "
+"места на кои читателот треба посебно да внимава. Коментарите се прикажуваат "
+"десно и го носат името на авторот и датумот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:541-51
 msgid ""
 "Comment box showing author name, date, and the comment text, displayed "
 "beside the document"
 msgstr ""
+"Поле за коментар со името на авторот, датумот и текстот на коментарот, "
+"прикажано покрај документот"
 
 #: html/cool-help.html%2Bdiv.div.div.p:542-5
 msgid ""
 "Click on the submenu (<span class=\"cool-annotation-menu icon-size\"></"
 "span>) icon to reply, move and delete comments."
 msgstr ""
+"Кликнете на иконата за подмени (<span class=\"cool-annotation-menu icon-"
+"size\"></span>) за да одговорите на коментарите, да ги преместите или "
+"избришете."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:545-5
 msgid "Spellchecking"
-msgstr ""
+msgstr "Проверка на правописот"
 
 #: html/cool-help.html%2Bdiv.div.div.p:546-5
 msgid ""
@@ -1799,16 +2243,23 @@ msgid ""
 "misspelled words. Click on the right mouse button to open a context menu "
 "with suggested misspelling corrections."
 msgstr ""
+"<span class=\"productname\">{productname}</span> може да го проверува "
+"правописот во текстуални документи, табеларни пресметки и презентации. "
+"Црвена брановидна линија под зборот означува погрешно напишан збор. Кликнете "
+"со десното копче на глувчето за да отворите контекстно мени со предложени "
+"поправки."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:547-54
 msgid "Text with a red wavy underline beneath a misspelled word"
-msgstr ""
+msgstr "Текст со црвена брановидна линија под погрешно напишан збор"
 
 #: html/cool-help.html%2Bdiv.div.div.p:548-5
 msgid ""
 "To systematically spell-check the whole document use <span "
 "class=\"ui\">Spelling</span> on the <span class=\"ui\">Review</span> tab."
 msgstr ""
+"За систематска проверка на правописот во целиот документ, користете <span "
+"class=\"ui\">Правопис</span> во јазичето <span class=\"ui\">Преглед</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:556-5
 msgid ""
@@ -1821,6 +2272,15 @@ msgid ""
 "cursor to the next cell to the right, and with an <kbd>Enter</kbd> to the "
 "cell below for easy further data entry."
 msgstr ""
+"Табеларна пресметка на интернет се уредува исто како табеларна пресметка на "
+"компјутер. Операциите како внесување податоци и избирање опсези, колони, "
+"редови или листови се исти. Користете ја тастатурата, менијата или лентата "
+"со алатки за да задавате дејства во табеларната пресметка. Поддржано е и "
+"пополнување ќелии со влечење на содржината на ќелиите. Командите за "
+"копирање, сечење и вметнување се достапни во контекстното мени. Ако по "
+"внесувањето податоци притиснете <kbd>Tab</kbd>, курсорот ќе премине во "
+"следната ќелија надесно, а со <kbd>Enter</kbd> во ќелијата подолу, за "
+"полесно понатамошно внесување."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:557-5
 msgid ""
@@ -1832,21 +2292,33 @@ msgid ""
 "kbd> will move the cursor to the next cell to the right, and with an "
 "<kbd>Enter</kbd> to the cell below for easy further data entry."
 msgstr ""
+"Внесувањето податоци и избирањето опсези, колони, редови или листови "
+"функционираат како во другите апликации за табеларни пресметки. Користете ја "
+"тастатурата, јазичињата или контекстните менија за да задавате дејства во "
+"табеларната пресметка. Поддржано е и пополнување ќелии со влечење на "
+"содржината на ќелиите. Командите за копирање, сечење и вметнување се "
+"достапни во контекстното мени. Ако по внесувањето податоци притиснете <kbd>"
+"Tab</kbd>, курсорот ќе премине во следната ќелија надесно, а со <kbd>Enter</"
+"kbd> во ќелијата подолу, за полесно понатамошно внесување."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:563-5
 msgid ""
 "Formulas are entered in the formula bar. Enter '=' and insert the formula."
 msgstr ""
+"Формулите се внесуваат во лентата за формули. Внесете '=' и вметнете ја "
+"формулата."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:564-5
 msgid "All spreadsheets functions and mathematical rules applies."
-msgstr ""
+msgstr "Важат сите функции на табеларните пресметки и математички правила."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:565-50
 msgid ""
 "Formula bar showing cell reference B1, function wizard icon, and the "
 "formula =SIN(PI()*A1/10)"
 msgstr ""
+"Лента за формули со референца на ќелија B1, иконата на волшебникот за "
+"функции и формулата =SIN(PI()*A1/10)"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:566-5
 msgid ""
@@ -1856,6 +2328,11 @@ msgid ""
 "target=\"_blank\" rel=\"noopener noreferrer\">OASIS OpenFormula "
 "specification</a>."
 msgstr ""
+"Јазикот на формулите би требало да му е многу познат на секој корисник на "
+"табеларни пресметки и е опишан во големи детали во <a href=\"https://"
+"www.oasis-open.org/committees/download.php/16826/openformula-spec-"
+"20060221.html\" target=\"_blank\" rel=\"noopener noreferrer\">"
+"спецификацијата OASIS OpenFormula</a>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:572-5
 msgid ""
@@ -1867,12 +2344,22 @@ msgid ""
 "The dialog allows complex and custom number formatting, as well as font, "
 "complex border, background, cell protection and other options."
 msgstr ""
+"<span class=\"def\">Директно форматирање:</span> Ќелиите, колоните, редовите "
+"и листовите во табеларната пресметка можете да ги форматирате директно од "
+"менијата, лентата со алатки или контекстните менија. Директното форматирање "
+"се применува само на тековно избраниот објект. За да форматирате ќелија, "
+"користете го менито или притиснете <kbd>Ctrl</kbd><span class=\"kbd--plus\" "
+"aria-hidden=\"true\">+</span><kbd>1</kbd>. Дијалогот овозможува сложено и "
+"прилагодено форматирање на броеви, како и фонт, сложени рабови, позадина, "
+"заштита на ќелии и други опции."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:573-51
 msgid ""
 "Format Cells dialog on the Numbers tab with category list, format options, "
 "decimal places, and format code"
 msgstr ""
+"Дијалогот Форматирај ќелии во јазичето Броеви со листа на категории, опции "
+"за формат, децимални места и код на форматот"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:578-30
 msgid ""
@@ -1881,6 +2368,10 @@ msgid ""
 "span> automatically detects cells that are headers, and adjoining columns, "
 "to extend the selection."
 msgstr ""
+"<span class=\"def\">Подредување податоци:</span> Листа од броеви или текст "
+"можете да подредите растечки или опаѓачки. <span class=\"productname\">"
+"{productname}</span> автоматски ги препознава ќелиите што се заглавија и "
+"соседните колони за да го прошири изборот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:579-30
 msgid ""
@@ -1889,18 +2380,26 @@ msgid ""
 "the spreadsheets in <span class=\"productname\">{productname}</span> there "
 "are various possibilities for applying filters."
 msgstr ""
+"<span class=\"def\">Филтрирање податоци:</span> Филтрите и напредните филтри "
+"ви овозможуваат да работите со одредени филтрирани редови (записи) од "
+"опсегот на податоци. Во табеларните пресметки во <span class=\"productname\">"
+"{productname}</span> има различни можности за примена на филтри."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:581-7
 msgid ""
 "One use for the <span class=\"ui\">AutoFilter</span> function is to quickly "
 "restrict the display to records with identical entries in a data field."
 msgstr ""
+"Една од намените на функцијата <span class=\"ui\">Автофилтер</span> е брзо "
+"да се ограничи приказот на записи со исти вредности во едно поле."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li.div.img[alt]:583-55
 msgid ""
 "AutoFilter dropdown menu on a spreadsheet column with sort, filter by "
 "color, filter by condition, and checkboxes for individual values"
 msgstr ""
+"Паѓачко мени Автофилтер на колона во табеларна пресметка со подредување, "
+"филтер по боја, филтер по услов и полиња за избор за поединечни вредности"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:585-7
 msgid ""
@@ -1909,6 +2408,10 @@ msgid ""
 "use the standard filter to connect the conditions with either a logical AND "
 "or a logical OR operator."
 msgstr ""
+"Во дијалогот <span class=\"ui\">Стандарден филтер</span> можете да "
+"дефинирате и опсези што ги содржат вредностите во одредени полиња. Со "
+"стандардниот филтер можете да ги поврзувате условите со логички оператор И "
+"или со логички оператор ИЛИ."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:586-7
 msgid ""
@@ -1916,6 +2419,8 @@ msgid ""
 "filter conditions. With advanced filters you enter the conditions directly "
 "into the sheet."
 msgstr ""
+"<span class=\"ui\">Напреден филтер</span> дозволува најмногу осум услови за "
+"филтрирање. Кај напредните филтри условите ги внесувате директно во листот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:590-5
 msgid ""
@@ -1924,12 +2429,17 @@ msgid ""
 "expand the groups with a single click making it easy to represent "
 "hierarchical data."
 msgstr ""
+"<span class=\"def\">Структурирање:</span> Можете да создадете структура на "
+"податоците и да групирате редови и колони, за групите да ги собирате и "
+"проширувате со еден клик, што го олеснува прикажувањето хиерархиски податоци."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:591-49
 msgid ""
 "Spreadsheet with row and column grouping controls showing outline level "
 "buttons and collapse/expand toggles"
 msgstr ""
+"Табеларна пресметка со контроли за групирање редови и колони, со копчиња за "
+"ниво на структура и прекинувачи за собирање/проширување"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:594-5
 msgid ""
@@ -1937,18 +2447,25 @@ msgid ""
 "entries to be valid. Invalid entries to a cell will be rejected. To enable "
 "data validation:"
 msgstr ""
+"<span class=\"def\">Проверка на податоци:</span> За секоја ќелија можете да "
+"дефинирате кои внесувања се валидни. Невалидните внесувања во ќелијата ќе "
+"бидат одбиени. За да вклучите проверка на податоци:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:596-7
 msgid ""
 "Choose <span class=\"ui\">Validity</span> on the <span class=\"ui\">Data</"
 "span> tab. The <span class=\"ui\">Validity</span> dialog opens."
 msgstr ""
+"Изберете <span class=\"ui\">Валидност</span> во јазичето <span class=\"ui\">"
+"Податоци</span>. Се отвора дијалогот <span class=\"ui\">Валидност</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:599-57
 msgid ""
 "Validity dialog on the Criteria tab with Allow set to List, showing options "
 "for empty cells, selection list, and entry values"
 msgstr ""
+"Дијалогот Валидност во јазичето Критериуми, со Дозволи поставено на Листа, "
+"со опции за празни ќелии, листа за избор и вредности за внесување"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:600-7
 msgid ""
@@ -1956,6 +2473,9 @@ msgid ""
 "box list. Depending on the criterion, more options show. Fill the required "
 "data."
 msgstr ""
+"Изберете го критериумот за валидност во паѓачката листа <span class=\"ui\">"
+"Дозволи</span>. Зависно од критериумот, се прикажуваат дополнителни опции. "
+"Пополнете ги потребните податоци."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:601-7
 msgid ""
@@ -1963,18 +2483,25 @@ msgid ""
 "Alert</span> tabs to enhance the user interactions. Click <span "
 "class=\"ui\">OK</span> to close the dialog."
 msgstr ""
+"Користете ги јазичињата <span class=\"ui\">Помош при внес</span> и <span "
+"class=\"ui\">Порака за грешка</span> за подобра интеракција со корисникот. "
+"Кликнете <span class=\"ui\">OK</span> за да го затворите дијалогот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:604-56
 msgid ""
 "Cell dropdown list showing validated entries such as Apple, Pear, Banana, "
 "Kiwi, and Lemon"
 msgstr ""
+"Паѓачка листа во ќелија со проверени вредности, како Јаболко, Круша, Банана, "
+"Киви и Лимон"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:605-7
 msgid ""
 "To remove the validity of the cell, open the dialog and set the <span "
 "class=\"ui\">Allow</span> list to “All values”."
 msgstr ""
+"За да ја отстраните валидноста на ќелијата, отворете го дијалогот и "
+"поставете ја листата <span class=\"ui\">Дозволи</span> на „Сите вредности“."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:609-5
 msgid ""
@@ -1984,12 +2511,20 @@ msgid ""
 "dot shows on the top right corner of the cell when it has a comment. Hover "
 "the mouse on the cell to display comments."
 msgstr ""
+"<span class=\"def\">Коментари:</span> Во табеларна пресметка можете да "
+"вметнете по еден коментар во секоја ќелија. Кога ќе изберете <span "
+"class=\"ui\">Вметни коментар</span>, се појавува скокачки прозорец во кој "
+"можете да ја напишете содржината на коментарот. Кога ќелијата има коментар, "
+"во нејзиниот горен десен агол се прикажува црвена точка. Поставете го "
+"глувчето над ќелијата за да се прикажат коментарите."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:610-52
 msgid ""
 "Spreadsheet cell with a comment popup showing the author, date, comment "
 "text, and Save/Cancel buttons"
 msgstr ""
+"Ќелија во табеларна пресметка со скокачки прозорец за коментар со авторот, "
+"датумот, текстот на коментарот и копчињата Зачувај/Откажи"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:613-5
 msgid ""
@@ -1999,12 +2534,19 @@ msgid ""
 "class=\"ui\">Conditional</span> on the <span class=\"ui\">Home</span> tab. "
 "Select the symbol set to apply on the range."
 msgstr ""
+"<span class=\"def\">Условно форматирање:</span> <span class=\"productname\">"
+"{productname}</span> додава симболи во секоја ќелија од опсегот според "
+"условите на ќелиите. Изберете го опсегот ќелии и кликнете <span class=\"ui\">"
+"Условно</span> во јазичето <span class=\"ui\">Почетна</span>. Изберете го "
+"сетот симболи што ќе се примени на опсегот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:614-62
 msgid ""
 "Conditional formatting icon set picker showing arrows, circles, traffic "
 "lights, stars, smiley faces, and bar chart symbol sets"
 msgstr ""
+"Избор на сетови икони за условно форматирање со стрелки, кругови, семафори, "
+"ѕвезди, насмевки и столбести симболи"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:623-5
 msgid ""
@@ -2016,6 +2558,14 @@ msgid ""
 "handling tables and charts, are similar to a desktop word processor. Use "
 "the keyboard, menus and toolbars to interact with your document."
 msgstr ""
+"<span class=\"productname\">{productname}</span> ги уредува текстуалните "
+"документи исто како што уредувате документ на компјутер. Нуди распоред „Што "
+"гледате, тоа го добивате“ (WYSIWYG), кој документот го прикажува онака како "
+"што ќе биде испечатен. Операциите како пишување текст, сечење, копирање и "
+"вметнување содржина, избирање текст, вметнување, менување големина и "
+"закотвување слики, додавање и работа со табели и дијаграми се слични како во "
+"уредувач на текст на компјутер. Користете ја тастатурата, менијата и лентите "
+"со алатки за работа со документот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:624-5
 msgid ""
@@ -2026,6 +2576,13 @@ msgid ""
 "work as in other word processors. Use the keyboard, the tabs and the "
 "context menus to interact with your document."
 msgstr ""
+"<span class=\"productname\">{productname}</span> нуди распоред „Што гледате, "
+"тоа го добивате“ (WYSIWYG), кој документот го прикажува онака како што ќе "
+"биде испечатен. Пишувањето текст, сечењето, копирањето и вметнувањето, "
+"избирањето текст, вметнувањето, менувањето големина и закотвувањето слики, "
+"како и додавањето и работата со табели и дијаграми функционираат како во "
+"другите уредувачи на текст. Користете ја тастатурата, јазичињата и "
+"контекстните менија за работа со документот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:629-30
 msgid ""
@@ -2033,10 +2590,13 @@ msgid ""
 "commands available in the context menu are related - not extensively - to "
 "the underlying object in the document."
 msgstr ""
+"Контекстните менија се достапни со клик на десното копче на глувчето. "
+"Командите во контекстното мени се поврзани, иако не исцрпно, со објектот под "
+"курсорот во документот."
 
 #: html/cool-help.html%2Bdiv.div.div.h3:632-5
 msgid "Formatting text"
-msgstr ""
+msgstr "Форматирање текст"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:634-5
 msgid ""
@@ -2049,6 +2609,13 @@ msgid ""
 "the same style change formatting as well, simplifying the effort of "
 "formatting many paragraphs individually."
 msgstr ""
+"<span class=\"productname\">{productname}</span> поддржува современи начини "
+"на форматирање пасуси преку стилови. Стил е збир својства на текстот (фонт, "
+"боја, позадина и многу други) означен со име, името на стилот. Користете "
+"стил за да го примените истиот збир својства на многу пасуси во документот и "
+"да добиете уеднаначен, професионален изглед. Освен тоа, ако смените некое од "
+"својствата за форматирање на стилот, форматирањето се менува и во сите "
+"пасуси со истиот стил, па не мора да форматирате многу пасуси поединечно."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:635-5
 msgid ""
@@ -2057,6 +2624,10 @@ msgid ""
 "applied in every text excerpt, turning text formatting a long task, subject "
 "to errors and delays."
 msgstr ""
+"Наспроти тоа, директното форматирање се применува на избрани делови од "
+"содржината на документот. Во долг документ, директното форматирање мора да "
+"се примени на секој дел од текстот, па форматирањето станува долга работа, "
+"подложна на грешки и доцнења."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:637-30
 msgid ""
@@ -2064,6 +2635,10 @@ msgid ""
 "objects by formatting directly from the menus, toolbar or context menus. "
 "Direct formatting applies only to the current object selected."
 msgstr ""
+"<span class=\"def\">Директно форматирање:</span> Објектите во текстуалниот "
+"документ можете да ги форматирате директно од менијата, лентата со алатки "
+"или контекстните менија. Директното форматирање се применува само на тековно "
+"избраниот објект."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:639-5
 msgid ""
@@ -2072,16 +2647,22 @@ msgid ""
 "can apply an existing paragraph style to a paragraph. Select the style in "
 "the style list on the <span class=\"ui\">Home</span> tab."
 msgstr ""
+"<span class=\"def\">Форматирање со стилови:</span> <span "
+"class=\"productname\">{productname}</span> поддржува стилови на пасус. На "
+"пасус можете да примените постоен стил на пасус. Изберете го стилот во "
+"листата со стилови во јазичето <span class=\"ui\">Почетна</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:640-56
 msgid ""
 "Paragraph dialog on the Indents and Spacing tab with settings for indent, "
 "spacing, and line spacing, and a preview on the right"
 msgstr ""
+"Дијалогот Пасус во јазичето Вовлекување и проред, со поставки за "
+"вовлекување, растојание и проред, и преглед десно"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:646-5
 msgid "Handling Tables"
-msgstr ""
+msgstr "Работа со табели"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:647-5
 msgid ""
@@ -2091,12 +2672,19 @@ msgid ""
 "class=\"ui\">Table</span> tab. The default paragraph style inside cells is "
 "“Table contents”."
 msgstr ""
+"Вметнувајте табели со <span class=\"ui\">Вметни</span> → <span class=\"ui\">"
+"Табела</span>. Изберете го почетниот број редови и колони. Додавајте редови "
+"и колони преку контекстното мени на ќелијата. Спојувајте ќелии од јазичето "
+"<span class=\"ui\">Табела</span>. Стандардниот стил на пасус во ќелиите е „"
+"Содржина на табела“."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:648-52
 msgid ""
 "Insert Table picker showing a grid to select the number of rows and "
 "columns, currently showing 5 by 3"
 msgstr ""
+"Избор за вметнување табела со мрежа за избирање број редови и колони, во "
+"моментов 5 на 3"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:651-5
 msgid ""
@@ -2104,10 +2692,13 @@ msgid ""
 "cells, open the context menu and choose <span class=\"ui\">Table "
 "Properties</span>. Fine tune the table with the properties dialog."
 msgstr ""
+"<span class=\"def\">Форматирање ќелии:</span> Кликнете во ќелијата или "
+"опсегот ќелии, отворете го контекстното мени и изберете <span class=\"ui\">"
+"Својства на табела</span>. Дотерајте ја табелата во дијалогот за својства."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:654-5
 msgid "Track changes"
-msgstr ""
+msgstr "Следење промени"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:655-5
 msgid ""
@@ -2115,12 +2706,17 @@ msgid ""
 "span> marks up new changes made to the document. Select this option again "
 "to turn it off."
 msgstr ""
+"Кога ќе го вклучите Следењето промени, <span class=\"productname\">"
+"{productname}</span> ги означува новите промени во документот. Изберете ја "
+"оваа опција повторно за да го исклучите."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:656-61
 msgid ""
 "Tooltip over an inserted text showing the kind of change, the author and "
 "the date"
 msgstr ""
+"Совет над вметнат текст што ги прикажува видот на промената, авторот и "
+"датумот"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:657-5
 msgid ""
@@ -2129,6 +2725,11 @@ msgid ""
 "click it and choose <span class=\"ui\">Accept Change</span> or <span "
 "class=\"ui\">Reject Change</span>."
 msgstr ""
+"Промените на различни луѓе се прикажуваат во различни бои. Поставете го "
+"покажувачот на промена за да видите кој и кога ја направил. За да прифатите "
+"или одбиете промена, кликнете со десното копче на неа и изберете <span "
+"class=\"ui\">Прифати промена</span> или <span class=\"ui\">Одбиј промена</"
+"span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:658-5
 msgid ""
@@ -2136,22 +2737,29 @@ msgid ""
 "the right of the document, like comments, with icons to accept or reject "
 "them. You can also add a comment there."
 msgstr ""
+"Ако администраторот го вклучил тоа, промените се прикажуваат и во полиња "
+"десно од документот, како коментари, со икони за прифаќање или одбивање. "
+"Таму можете да додадете и коментар."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:659-78
 msgid ""
 "Tracked change shown as a comment box beside the document with author name, "
 "date, and change description"
 msgstr ""
+"Следена промена прикажана како поле за коментар покрај документот, со името "
+"на авторот, датумот и описот на промената"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:662-5
 msgid "Other advanced features"
-msgstr ""
+msgstr "Други напредни функции"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:663-5
 msgid ""
 "<span class=\"def\">Comments:</span> Comments are inserted in the text and "
 "displayed on the right side of the screen."
 msgstr ""
+"<span class=\"def\">Коментари:</span> Коментарите се вметнуваат во текстот и "
+"се прикажуваат на десната страна од екранот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:664-5
 msgid ""
@@ -2159,18 +2767,25 @@ msgid ""
 "unbreakable spaces are shown as marks to assist text alignment, editing and "
 "formatting."
 msgstr ""
+"<span class=\"def\">Ознаки за форматирање:</span> Пасусите, страниците и "
+"нераздвојливите празни места се прикажуваат како ознаки што помагаат при "
+"порамнување, уредување и форматирање на текстот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:665-5
 msgid ""
 "<span class=\"def\">Fields:</span> A basic set of fields is available to "
 "insert in the document."
 msgstr ""
+"<span class=\"def\">Полиња:</span> За вметнување во документот е достапен "
+"основен сет полиња."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:666-5
 msgid ""
 "<span class=\"def\">Alphabetical index:</span> Existing alphabetical index "
 "can be updated with new entries."
 msgstr ""
+"<span class=\"def\">Азбучен индекс:</span> Постојниот азбучен индекс може да "
+"се ажурира со нови ставки."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:667-5
 msgid ""
@@ -2178,12 +2793,17 @@ msgid ""
 "available for the existing page style applied in the document at the cursor "
 "position."
 msgstr ""
+"<span class=\"def\">Заглавие и подножје на страница:</span> Заглавијата и "
+"подножјата се достапни за постојниот стил на страница што е применет во "
+"документот на позицијата на курсорот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:668-5
 msgid ""
 "<span class=\"def\">Footnotes and endnotes:</span> Footnotes and endnotes "
 "are supported."
 msgstr ""
+"<span class=\"def\">Фусноти и крајни белешки:</span> Поддржани се фусноти и "
+"крајни белешки."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:677-5
 msgid ""
@@ -2194,6 +2814,12 @@ msgid ""
 "desktop presentation application. Use the keyboard, menus and toolbars to "
 "perform actions in your document."
 msgstr ""
+"<span class=\"productname\">{productname}</span> Impress ги уредува "
+"презентациите на начин што би требало да им е познат на луѓето. Операциите "
+"како пишување текст, сечење, копирање и вметнување содржина, избирање текст, "
+"вметнување, менување големина и закотвување слики, додавање и работа со "
+"табели се слични како во апликација за презентации на компјутер. Користете "
+"ја тастатурата, менијата и лентите со алатки за дејства во документот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:678-5
 msgid ""
@@ -2202,6 +2828,11 @@ msgid ""
 "presentation applications. Use the keyboard, the tabs and the context menus "
 "to perform actions in your presentation."
 msgstr ""
+"Пишувањето текст, сечењето, копирањето и вметнувањето, избирањето текст, "
+"вметнувањето, менувањето големина и закотвувањето слики, како и додавањето и "
+"работата со табели функционираат како во другите апликации за презентации. "
+"Користете ја тастатурата, јазичињата и контекстните менија за дејства во "
+"презентацијата."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:684-5
 msgid ""
@@ -2210,24 +2841,36 @@ msgid ""
 "Choose the slide show from the menu or click on the icon in the bottom left "
 "toolbar in the slide pane."
 msgstr ""
+"<span class=\"productname\">{productname}</span> прикажува презентации како "
+"низа слајдови, вклучително и дел од премините меѓу слајдовите и анимациите "
+"на објектите. Изберете прикажување слајдови од менито или кликнете на "
+"иконата во долната лева лента со алатки во окното со слајдови."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:685-5
 msgid ""
 "To exit a <span class=\"productname\">{productname}</span> slide show, "
 "press the <kbd>Esc</kbd> key to return to the presentation edit mode."
 msgstr ""
+"За да излезете од прикажувањето слајдови во <span class=\"productname\">"
+"{productname}</span>, притиснете го копчето <kbd>Esc</kbd> и ќе се вратите "
+"во режимот на уредување на презентацијата."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:691-5
 msgid ""
 "Click on any slide thumbnail in the pane to switch to this slide to view or "
 "edit it."
 msgstr ""
+"Кликнете на која било минијатура на слајд во окното за да се префрлите на "
+"тој слајд и да го прегледате или уредите."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:692-5
 msgid ""
 "Use the slide pane toolbar in the bottom to start the slideshow, add slide, "
 "duplicate or delete the current slide."
 msgstr ""
+"Користете ја лентата со алатки на дното од окното со слајдови за да го "
+"започнете прикажувањето слајдови, да додадете слајд или да го удвоите или "
+"избришете тековниот слајд."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:698-5
 msgid ""
@@ -2235,18 +2878,26 @@ msgid ""
 "class=\"productname\">{productname}</span> Impress lets you change the "
 "slide layout. Select the desired slide layout in the drop-down layout list."
 msgstr ""
+"<span class=\"def\">Распореди на слајдот:</span> <span class=\"productname\">"
+"{productname}</span> Impress ви овозможува да го смените распоредот на "
+"слајдот. Изберете го саканиот распоред во паѓачката листа со распореди."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:699-53
 msgid ""
 "Slide properties panel showing format, orientation, background, and master "
 "slide settings, with a layout gallery of thumbnail options below"
 msgstr ""
+"Панел со својства на слајдот со поставки за формат, ориентација, позадина и "
+"главен слајд, и галерија со минијатури на распореди подолу"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:701-30
 msgid ""
 "<span class=\"def\">Master slide:</span> Select the master slide associated "
 "to the current slide. Format and arrange slide elements in the master slide."
 msgstr ""
+"<span class=\"def\">Главен слајд:</span> Изберете го главниот слајд поврзан "
+"со тековниот слајд. Форматирајте ги и распоредете ги елементите на слајдот "
+"во главниот слајд."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:702-30
 msgid ""
@@ -2256,6 +2907,11 @@ msgid ""
 "property of the slide, use the side bar to set the slide transition when in "
 "edit mode."
 msgstr ""
+"<span class=\"def\">Премини меѓу слајдови:</span> <span "
+"class=\"productname\">{productname}</span> Impress нуди визуелни ефекти при "
+"прикажување нов слајд во текот на прикажувањето слајдови. Преминот е "
+"својство на слајдот, а го поставувате во страничната лента додека сте во "
+"режим на уредување."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:703-30
 msgid ""
@@ -2263,62 +2919,79 @@ msgid ""
 "slide can have animations. Use the side bar to configure the slide "
 "transition for a selected object or set of objects."
 msgstr ""
+"<span class=\"def\">Анимација на објекти:</span> Поединечните објекти на "
+"слајдот може да имаат анимации. Користете ја страничната лента за да ја "
+"поставите анимацијата за избран објект или група објекти."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:704-30
 msgid ""
 "<span class=\"def\">Tables:</span> Insert tables in the presentation. Use "
 "the sidebar to select the table theme."
 msgstr ""
+"<span class=\"def\">Табели:</span> Вметнувајте табели во презентацијата. "
+"Користете ја страничната лента за да ја изберете темата на табелата."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:710-5
 msgid ""
 "What are the document file formats supported by <span "
 "class=\"productname\">{productname}</span>?"
 msgstr ""
+"Кои формати на датотеки поддржува <span class=\"productname\">{productname}</"
+"span>?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:711-5
 msgid ""
 "<span class=\"productname\">{productname}</span> supports both reading and "
 "writing for the following file formats:"
 msgstr ""
+"<span class=\"productname\">{productname}</span> поддржува и читање и "
+"запишување на следните формати на датотеки:"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:713-7
 msgid ""
 "Text documents: Microsoft formats DOC, DOCX, RTF. OpenDocument Format ODT. "
 "Plain text TXT and Markdown MD"
 msgstr ""
+"Текстуални документи: формати на Microsoft DOC, DOCX, RTF. OpenDocument "
+"Format ODT. Обичен текст TXT и Markdown MD"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:714-7
 msgid ""
 "Spreadsheets: Microsoft formats XLS, XLSX, OpenDocument Format ODS. Comma "
 "separated values CSV"
 msgstr ""
+"Табеларни пресметки: формати на Microsoft XLS, XLSX, OpenDocument Format "
+"ODS. Вредности одделени со запирка CSV"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:715-7
 msgid "Presentations: Microsoft formats PPT, PPTX, OpenDocument Format ODP"
-msgstr ""
+msgstr "Презентации: формати на Microsoft PPT, PPTX, OpenDocument Format ODP"
 
 #: html/cool-help.html%2Bdiv.div.div.h4:719-5
 msgid "How do I save a document with another name?"
-msgstr ""
+msgstr "Како да зачувам документ под друго име?"
 
 #: html/cool-help.html%2Bdiv.div.div.ol.li:721-7
 msgid "Hover the mouse on the document name in the menu bar."
-msgstr ""
+msgstr "Поставете го глувчето над името на документот во лентата со менија."
 
 #: html/cool-help.html%2Bdiv.div.div.ol.li:722-7
 msgid "Type the new file name in the text box and press <kbd>Enter</kbd>."
 msgstr ""
+"Внесете го новото име на датотеката во полето за текст и притиснете <kbd>"
+"Enter</kbd>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:724-5
 msgid "A copy of the document is saved with the new name in the same folder."
-msgstr ""
+msgstr "Копија од документот се зачувува под новото име во истата папка."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:727-5
 msgid ""
 "How can I quit <span class=\"productname\">{productname}</span> without "
 "saving my edits?"
 msgstr ""
+"Како да излезам од <span class=\"productname\">{productname}</span> без да "
+"ги зачувам промените?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:728-5
 msgid ""
@@ -2328,6 +3001,11 @@ msgid ""
 "class=\"ui\">Revision History </span> in the <span class=\"ui\">File</span> "
 "menu."
 msgstr ""
+"<span class=\"productname\">{productname}</span> редовно го зачувува "
+"документот во позадина, па не можете едноставно да го затворите без "
+"зачувување. За да се откажете од промените, мора да ги вратите или да ја "
+"користите <span class=\"ui\">Историја на ревизии </span> во менито <span "
+"class=\"ui\">Датотека</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.p:729-5
 msgid ""
@@ -2335,12 +3013,17 @@ msgid ""
 "background regularly, you can't just close without saving it. To abandon "
 "your changes, undo them."
 msgstr ""
+"<span class=\"productname\">{productname}</span> редовно го зачувува "
+"документот во позадина, па не можете едноставно да го затворите без "
+"зачувување. За да се откажете од промените, вратете ги."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:732-5
 msgid ""
 "Can <span class=\"productname\">{productname}</span> open a password-"
 "protected document?"
 msgstr ""
+"Може ли <span class=\"productname\">{productname}</span> да отвори документ "
+"заштитен со лозинка?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:733-5
 msgid ""
@@ -2348,10 +3031,13 @@ msgid ""
 "protected documents, but it is necessary to supply the password in the "
 "“Enter password” prompt at load time."
 msgstr ""
+"Да. <span class=\"productname\">{productname}</span> отвора документи "
+"заштитени со лозинка, но при вчитувањето мора да ја внесете лозинката во "
+"барањето „Внесете лозинка“."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:736-5
 msgid "How can I check spelling in my language?"
-msgstr ""
+msgstr "Како да го проверам правописот на мојот јазик?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:737-5
 msgid ""
@@ -2359,10 +3045,13 @@ msgid ""
 "span> and select the language for the whole document. Optionally you can "
 "set languages for the selected text and for the current paragraph."
 msgstr ""
+"Изберете <span class=\"ui\">Преглед</span> → <span class=\"ui\">Јазик</span> "
+"и изберете го јазикот за целиот документ. Ако сакате, можете да поставите "
+"јазици и за избраниот текст и за тековниот пасус."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:740-5
 msgid "How can I remove the red wavy lines in my document?"
-msgstr ""
+msgstr "Како да ги отстранам црвените брановидни линии во документот?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:741-5
 msgid ""
@@ -2370,10 +3059,13 @@ msgid ""
 "class=\"ui\">Spelling</span> and uncheck <span class=\"ui\">Auto Spell "
 "Check</span>."
 msgstr ""
+"Во јазичето <span class=\"ui\">Преглед</span>, отворете <span class=\"ui\">"
+"Правопис</span> и исклучете <span class=\"ui\">Автоматска проверка на "
+"правопис</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:744-5
 msgid "What is the blue wavy underline in some words in the text?"
-msgstr ""
+msgstr "Што е сината брановидна линија под некои зборови во текстот?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:745-5
 msgid ""
@@ -2382,10 +3074,14 @@ msgid ""
 "suggestions to correct the grammar error and the offending grammar rules. "
 "Select the right suggestion to change the text."
 msgstr ""
+"Граматичките грешки во текстот се означуваат со сина брановидна линија. "
+"Кликнете со десното копче на глувчето на подвлечениот текст за да отворите "
+"мени со предлози за поправка на граматичката грешка и прекршените граматички "
+"правила. Изберете го точниот предлог за да се смени текстот."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:748-5
 msgid "Is there a thesaurus?"
-msgstr ""
+msgstr "Има ли речник на синоними?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:749-5
 msgid ""
@@ -2393,18 +3089,25 @@ msgid ""
 "→ <span class=\"ui\">Thesaurus</span>. A dialog opens with many suggestions "
 "for replacements."
 msgstr ""
+"Да. Кликнете во саканиот збор и изберете <span class=\"ui\">Преглед</span> → "
+"<span class=\"ui\">Речник на синоними</span>. Се отвора дијалог со многу "
+"предлози за замена."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:750-49
 msgid ""
 "Thesaurus dialog for the word company, listing alternatives such as "
 "institution, establishment, and troupe, with a Replace with field"
 msgstr ""
+"Дијалогот Речник на синоними за зборот company, со алтернативи како "
+"institution, establishment и troupe, и полето Замени со"
 
 #: html/cool-help.html%2Bdiv.div.div.h4:753-5
 msgid ""
 "What are the blue <span class=\"blue\">¶</span> symbols and how can I "
 "remove them from my text document?"
 msgstr ""
+"Што се сините симболи <span class=\"blue\">¶</span> и како да ги отстранам "
+"од текстуалниот документ?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:754-5
 msgid ""
@@ -2413,10 +3116,14 @@ msgid ""
 "document display, choose <span class=\"ui\">View</span> → <span "
 "class=\"ui\">Formatting Marks</span>."
 msgstr ""
+"Симболот <span class=\"blue\">¶</span> е ознака за форматирање. Служи како "
+"помош при порамнување и уредување на текстот и не се печати. За да го "
+"вклучите или исклучите во приказот на документот, изберете <span "
+"class=\"ui\">Приказ</span> → <span class=\"ui\">Ознаки за форматирање</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:761-5
 msgid "How do I get a word count of my document?"
-msgstr ""
+msgstr "Како да го дознаам бројот на зборови во документот?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:762-5
 msgid ""
@@ -2424,12 +3131,17 @@ msgid ""
 "class=\"ui\">Word Count</span>. A dialog shows word counts for selection "
 "and for the whole document."
 msgstr ""
+"Бројот на зборови е достапен во <span class=\"ui\">Преглед</span> → <span "
+"class=\"ui\">Број на зборови</span>. Дијалогот го прикажува бројот на "
+"зборови за изборот и за целиот документ."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:763-50
 msgid ""
 "Word Count dialog showing word and character counts for the current "
 "selection and for the whole document"
 msgstr ""
+"Дијалогот Број на зборови со бројот на зборови и знаци за тековниот избор и "
+"за целиот документ"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:764-5
 msgid ""
@@ -2437,27 +3149,35 @@ msgid ""
 "word count is for the whole document. Otherwise the word count is for the "
 "selected text."
 msgstr ""
+"Бројот на зборови се прикажува и во статусната лента. Ако не е избран текст, "
+"бројот на зборови е за целиот документ. Инаку, бројот е за избраниот текст."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:767-5
 msgid ""
 "How can I insert a currency, copyright or trademark symbol in the document?"
 msgstr ""
+"Како да вметнам симбол за валута, авторско право или заштитен знак во "
+"документот?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:768-5
 msgid ""
 "You can insert these special characters in the document using the <span "
 "class=\"ui\">Special Character</span> dialog."
 msgstr ""
+"Овие посебни знаци можете да ги вметнете во документот преку дијалогот <span "
+"class=\"ui\">Посебен знак</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:770-7
 msgid "Place the cursor in the position to insert the character."
-msgstr ""
+msgstr "Поставете го курсорот на местото каде што сакате да го вметнете знакот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:771-7
 msgid ""
 "Choose <span class=\"ui\">Insert</span> → <span class=\"ui\">Special "
 "Character</span>. A dialog opens."
 msgstr ""
+"Изберете <span class=\"ui\">Вметни</span> → <span class=\"ui\">Посебен знак</"
+"span>. Се отвора дијалог."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:774-59
 msgid ""
@@ -2465,6 +3185,9 @@ msgid ""
 "hexadecimal and decimal code inputs, and recent and favorite characters at "
 "the bottom"
 msgstr ""
+"Дијалогот Посебни знаци со мрежа од знаци, полиња за пребарување и фонт, "
+"полиња за хексадецимален и децимален код и неодамнешни и омилени знаци на "
+"дното"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:775-7
 msgid ""
@@ -2473,16 +3196,22 @@ msgid ""
 "Unicode numeric code of the special character, enter in the boxes on the "
 "right."
 msgstr ""
+"Можете да ги разгледувате прикажаните знаци преку паѓачките листи или да "
+"внесете поим за пребарување во полето <span class=\"ui\">Пребарај</span>. "
+"Ако го знаете нумеричкиот код на посебниот знак во Unicode, внесете го во "
+"полињата десно."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:776-7
 msgid ""
 "Press <span class=\"ui\">Insert</span> button. To close the dialog, press "
 "<span class=\"ui\">Cancel</span>."
 msgstr ""
+"Притиснете го копчето <span class=\"ui\">Вметни</span>. За да го затворите "
+"дијалогот, притиснете <span class=\"ui\">Откажи</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:780-5
 msgid "Why can't I delete text? It just gets a strike-through?"
-msgstr ""
+msgstr "Зошто не можам да бришам текст? Само се прецртува?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:781-5
 msgid ""
@@ -2492,35 +3221,43 @@ msgid ""
 "enabled choosing <span class=\"ui\">Review</span> → <span "
 "class=\"ui\">Record</span>."
 msgstr ""
+"Во документот ви е вклучена функцијата Следење промени. Следењето промени ги "
+"бележи сите промени во текстот и ги прикажува за подоцнежен преглед. Корисно "
+"е за означување промени во текстот и во табеларните пресметки. Следењето "
+"промени се вклучува со <span class=\"ui\">Преглед</span> → <span "
+"class=\"ui\">Снимај</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:782-5
 msgid ""
 "With track changes enabled your document is shown in the following manner:"
-msgstr ""
+msgstr "Кога е вклучено следење промени, документот се прикажува вака:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ul.li:784-7
 msgid "Deletions are marked with colored strike-through characters."
-msgstr ""
+msgstr "Бришењата се означени со обоени прецртани знаци."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ul.li:785-7
 msgid "Additions are marked with colored underlined characters."
-msgstr ""
+msgstr "Додавањата се означени со обоени подвлечени знаци."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ul.li:786-7
 msgid "All changed lines are marked with a vertical bar in the left margin."
 msgstr ""
+"Сите променети редови се означени со вертикална линија на левата маргина."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ul.li:787-7
 msgid ""
 "If the administrator turned it on, changes are also shown as boxes on the "
 "right of the document area."
 msgstr ""
+"Ако администраторот го вклучил тоа, промените се прикажуваат и како полиња "
+"десно од површината на документот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:790-5
 msgid ""
 "The color assigned to the changes depends on the user that changes the "
 "document."
-msgstr ""
+msgstr "Бојата на промените зависи од корисникот што го менува документот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:791-5
 msgid ""
@@ -2530,6 +3267,12 @@ msgid ""
 "changes are enabled but hidden, you still record changes and may "
 "inadvertently leave unwanted text available in the document."
 msgstr ""
+"За да ги скриете промените, изберете <span class=\"ui\">Преглед</span> → "
+"<span class=\"ui\">Прикажи промени</span> → <span class=\"ui\">Скриени</span>"
+", а <span class=\"ui\">Во текстот</span> за повторно да ги прикажете. "
+"Внимавајте: ако следењето промени е вклучено, а промените се скриени, "
+"промените и понатаму се снимаат и може ненамерно да оставите несакан текст "
+"во документот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:792-5
 msgid ""
@@ -2543,6 +3286,15 @@ msgid ""
 "A dialog shows a list of all tracked changes. Use the dialog buttons "
 "accordingly."
 msgstr ""
+"Промените може да се прифатат или одбијат. За да прифатите или одбиете "
+"промена, кликнете со десното копче на неа и изберете <span class=\"ui\">"
+"Прифати промена</span> или <span class=\"ui\">Одбиј промена</span>. Друг "
+"начин е да го поставите курсорот во промената и да изберете <span "
+"class=\"ui\">Преглед</span> → <span class=\"ui\">Прифати</span> или <span "
+"class=\"ui\">Одбиј</span>. Ако пак треба да ги филтрирате промените пред да "
+"ги прифатите или одбиете, изберете <span class=\"ui\">Преглед</span> → <span "
+"class=\"ui\">Управувај</span>. Дијалогот прикажува листа на сите следени "
+"промени. Користете ги копчињата во дијалогот соодветно."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:793-54
 msgid ""
@@ -2550,84 +3302,103 @@ msgid ""
 "author, date, and comment columns, and Accept, Reject, Accept All, Reject "
 "All buttons"
 msgstr ""
+"Дијалогот Управувај со промени со листа на следени промени со колони за "
+"дејство, автор, датум и коментар, и копчињата Прифати, Одбиј, Прифати ги "
+"сите, Одбиј ги сите"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:796-5
 msgid "How do I set the margins of the document?"
-msgstr ""
+msgstr "Како да ги поставам маргините на документот?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:797-5
 msgid ""
 "Using the ruler drag the leftmost edge of the ruler to adjust the left "
 "margin, or the rightmost for the right margin."
 msgstr ""
+"Со линијарот: повлечете го најлевиот раб на линијарот за да ја прилагодите "
+"левата маргина, или најдесниот за десната маргина."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:798-5
 msgid "Using the page style"
-msgstr ""
+msgstr "Со стилот на страница"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:800-7
 msgid ""
 "Choose <span class=\"ui\">Format</span> → <span class=\"ui\">Page Style</"
 "span> and select the <span class=\"ui\">Page</span> tab"
 msgstr ""
+"Изберете <span class=\"ui\">Формат</span> → <span class=\"ui\">Стил на "
+"страница</span> и изберете го јазичето <span class=\"ui\">Страница</span>"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:801-7
 msgid "Set the page margins in the dialog."
-msgstr ""
+msgstr "Поставете ги маргините на страницата во дијалогот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:803-50
 msgid ""
 "Page Style dialog on the Page tab with the paper format, orientation, "
 "margins and layout settings"
 msgstr ""
+"Дијалогот Стил на страница во јазичето Страница, со поставки за формат на "
+"хартија, ориентација, маргини и распоред"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:806-5
 msgid "How do I change the page orientation to landscape inside my document?"
 msgstr ""
+"Како да ја сменам ориентацијата на страницата во пејзажна во рамките на "
+"документот?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:808-7
 msgid ""
 "Place the cursor at the place where the page orientation is to change. Add "
 "an empty paragraph."
 msgstr ""
+"Поставете го курсорот на местото каде што треба да се смени ориентацијата на "
+"страницата. Додајте празен пасус."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:809-7
 msgid ""
 "Choose <span class=\"ui\">Format</span> → <span class=\"ui\">Paragraph</"
 "span>, <span class=\"ui\">Text Flow </span> tab"
 msgstr ""
+"Изберете <span class=\"ui\">Формат</span> → <span class=\"ui\">Пасус</span>, "
+"јазичето <span class=\"ui\">Тек на текстот </span>"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:810-7
 msgid ""
 "In the <span class=\"ui\">Breaks</span> area, mark Insert, Type: Page "
 "Break, Position: Before."
 msgstr ""
+"Во делот <span class=\"ui\">Прекини</span>, означете Вметни, Тип: Прекин на "
+"страница, Позиција: Пред."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:811-7
 msgid "Select Landscape in “With Page Style”"
-msgstr ""
+msgstr "Изберете Пејзажно во „Со стил на страница“"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:812-7
 msgid "Select if you want to change page numbering."
-msgstr ""
+msgstr "Изберете дали сакате да го смените нумерирањето на страниците."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:814-5
 msgid ""
 "To return to portrait orientation, repeat the procedure, choosing Portrait "
 "in “With page style”."
 msgstr ""
+"За да се вратите на портретна ориентација, повторете ја постапката и "
+"изберете Портретно во „Со стил на страница“."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:817-5
 msgid "How can I make the new text look like other existing text?"
-msgstr ""
+msgstr "Како новиот текст да изгледа како друг постоен текст?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:818-5
 msgid "Directly:"
-msgstr ""
+msgstr "Директно:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:820-7
 msgid "Select the text with the existing format"
-msgstr ""
+msgstr "Изберете го текстот со постојниот формат"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:821-7
 msgid ""
@@ -2636,29 +3407,36 @@ msgid ""
 "lc_formatpaintbrush.svg\" /> on the <span class=\"ui\">Home</span> tab. The "
 "mouse pointer turns to a paint bucket."
 msgstr ""
+"Кликнете на иконата <span class=\"ui\">Клонирај форматирање</span> <img "
+"alt=\"format paintbrush\" class=\"icon-size\" src=\"images/"
+"lc_formatpaintbrush.svg\" /> во јазичето <span class=\"ui\">Почетна</span>. "
+"Покажувачот на глувчето се претвора во канта со боја."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:822-7
 msgid "Select the text you want to apply the new format."
-msgstr ""
+msgstr "Изберете го текстот на кој сакате да го примените новиот формат."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:826-5
 msgid "Applying a paragraph style:"
-msgstr ""
+msgstr "Примена на стил на пасус:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:828-7
 msgid "Place the cursor at the paragraph to be formatted"
-msgstr ""
+msgstr "Поставете го курсорот во пасусот што треба да се форматира"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:829-7
 msgid ""
 "Select the style to apply in the style dropdown list. The paragraph "
 "displays the styles attributes."
 msgstr ""
+"Изберете го стилот што ќе се примени во паѓачката листа со стилови. Пасусот "
+"ги добива својствата на стилот."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:833-5
 msgid ""
 "Why did the text I just typed change automatically? How can I revert it?"
 msgstr ""
+"Зошто текстот што штотуку го напишав се смени автоматски? Како да го вратам?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:834-5
 msgid ""
@@ -2668,32 +3446,44 @@ msgid ""
 "class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Z</kbd> right after "
 "it was applied."
 msgstr ""
+"Ви е вклучена Автоматската поправка. Автоматската поправка го споредува "
+"штотуку напишаниот текст со внатрешна табела на текст. Во повеќето случаи, "
+"Автоматската поправка ги поправа грешките при пишување додека пишувате. За "
+"да вратите поправка, притиснете <kbd>Ctrl</kbd><span class=\"kbd--plus\" "
+"aria-hidden=\"true\">+</span><kbd>Z</kbd> веднаш откако ќе се примени."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:842-5
 msgid "How can I select data to print?"
-msgstr ""
+msgstr "Како да изберам податоци за печатење?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:843-5
 msgid ""
 "Insert column and row breaks in the spreadsheet to narrow the print range. "
 "When printing, select the pages of interest."
 msgstr ""
+"Вметнете прекини на колони и редови во табеларната пресметка за да го "
+"стесните опсегот за печатење. При печатењето, изберете ги страниците што ви "
+"требаат."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:846-5
 msgid "How can I import CSV data?"
-msgstr ""
+msgstr "Како да увезам податоци од CSV?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:848-7
 msgid ""
 "Load your CSV data in some native tool to your platform, select and copy it "
 "to the clipboard"
 msgstr ""
+"Вчитајте ги податоците од CSV во некоја алатка на вашата платформа, изберете "
+"ги и копирајте ги во меѓумеморијата"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:849-7
 msgid ""
 "Activate the <span class=\"productname\">{productname}</span> spreadsheet "
 "window."
 msgstr ""
+"Активирајте го прозорецот со табеларната пресметка во <span "
+"class=\"productname\">{productname}</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:850-7
 msgid ""
@@ -2701,45 +3491,56 @@ msgid ""
 "span><kbd>V</kbd>. The <span class=\"ui\">Text Import</span> dialog opens "
 "to let you describe the precise format of the CSV data."
 msgstr ""
+"Притиснете <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
+"span><kbd>V</kbd>. Се отвора дијалогот <span class=\"ui\">Увоз на текст</"
+"span>, во кој можете точно да го опишете форматот на податоците од CSV."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:853-53
 msgid ""
 "Text Import dialog with character set, locale, separator options, and a "
 "preview of the imported CSV data"
 msgstr ""
+"Дијалогот Увоз на текст со поставки за збир знаци, локалитет и одделувачи, и "
+"преглед на увезените податоци од CSV"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:854-7
 msgid ""
 "Select the character set, language and separator options for the CSV file."
-msgstr ""
+msgstr "Изберете ги збирот знаци, јазикот и одделувачите за CSV-датотеката."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:856-5
 msgid ""
 "The CSV data is loaded into the selected cell where you pasted, according "
 "to these settings."
 msgstr ""
+"Податоците од CSV се вчитуваат во избраната ќелија каде што ги вметнавте, "
+"според овие поставки."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:859-5
 msgid "How can I copy the formatting of existing cells to new ones?"
-msgstr ""
+msgstr "Како да го копирам форматирањето на постојни ќелии во нови?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:860-5
 msgid ""
 "This is easy to do using <span class=\"ui\">Clone Formatting</span> on the "
 "<span class=\"ui\">Home</span> tab."
 msgstr ""
+"Ова лесно се прави со <span class=\"ui\">Клонирај форматирање</span> во "
+"јазичето <span class=\"ui\">Почетна</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:862-7
 msgid "Format the source cell with the font, color background and more."
-msgstr ""
+msgstr "Форматирајте ја изворната ќелија со фонт, боја, позадина и друго."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:864-7
 msgid "Select the cells you want to format. Release the mouse button."
 msgstr ""
+"Изберете ги ќелиите што сакате да ги форматирате. Пуштете го копчето на "
+"глувчето."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:868-5
 msgid "What is “Clear Direct Formatting” icon?"
-msgstr ""
+msgstr "Што е иконата „Исчисти директно форматирање“?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:869-5
 msgid ""
@@ -2749,10 +3550,16 @@ msgid ""
 "text or spreadsheet cell and choose <span class=\"ui\">Home</span> → <span "
 "class=\"ui\">Clear Direct Formatting</span>."
 msgstr ""
+"Директното форматирање е форматирање применето директно на избраната "
+"содржина на пасус или ќелија во табеларна пресметка, и тоа има предност пред "
+"форматирањето од доделениот стил. За да го вратите форматирањето на "
+"поставките на стилот, изберете го текстот или ќелијата и изберете <span "
+"class=\"ui\">Почетна</span> → <span class=\"ui\">Исчисти директно "
+"форматирање</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:872-5
 msgid "How do I rename a sheet?"
-msgstr ""
+msgstr "Како да преименувам лист?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:873-5
 msgid ""
@@ -2760,15 +3567,20 @@ msgid ""
 "the right mouse button) over the sheet tab in the bottom. Enter the new "
 "sheet name in the dialog that follows."
 msgstr ""
+"Лист во табеларната пресметка се преименува преку контекстното мени (со "
+"десното копче на глувчето) на јазичето на листот на дното. Внесете го новото "
+"име на листот во дијалогот што ќе се отвори."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:881-5
 msgid "How can I run my slide show?"
-msgstr ""
+msgstr "Како да го пуштам прикажувањето слајдови?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:883-7
 msgid ""
 "Open the presentation in <span class=\"productname\">{productname}</span>"
 msgstr ""
+"Отворете ја презентацијата во <span class=\"productname\">{productname}</"
+"span>"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:884-7
 msgid ""
@@ -2776,18 +3588,22 @@ msgid ""
 "class=\"ui\">From Beginning</span> or click on the left-most icon in the "
 "bottom of the slide panel:"
 msgstr ""
+"Изберете <span class=\"ui\">Прикажување слајдови</span> → <span class=\"ui\">"
+"Од почеток</span> или кликнете на најлевата икона на дното од панелот со "
+"слајдови:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li.img[alt]:884-187
 msgid "slide show"
-msgstr ""
+msgstr "прикажување слајдови"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:888-5
 msgid "How can I change the line, area and position of a shape in my slides?"
 msgstr ""
+"Како да ги сменам линијата, површината и позицијата на облик во слајдовите?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:890-7
 msgid "Select the shape in your slide. A set of handles shows."
-msgstr ""
+msgstr "Изберете го обликот на слајдот. Се прикажуваат рачки."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:891-7
 msgid ""
@@ -2795,13 +3611,18 @@ msgid ""
 "(or <span class=\"ui\">Area</span>, or <span class=\"ui\">Position and "
 "Size</span>). A dialog opens."
 msgstr ""
+"Изберете <span class=\"ui\">Формат</span> → <span class=\"ui\">Линија</span> "
+"(или <span class=\"ui\">Површина</span>, или <span class=\"ui\">Позиција и "
+"големина</span>). Се отвора дијалог."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:894-53
 msgid ""
 "Area dialog on the Color tab with a color palette, active and new color "
 "previews, RGB value fields, and a custom palette section"
 msgstr ""
+"Дијалогот Површина во јазичето Боја, со палета на бои, прегледи на активната "
+"и новата боја, полиња за RGB-вредности и дел за прилагодена палета"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:895-7
 msgid "Set the properties of the element of the object."
-msgstr ""
+msgstr "Поставете ги својствата на елементот на објектот."
