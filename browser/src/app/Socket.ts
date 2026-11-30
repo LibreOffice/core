@@ -2919,6 +2919,11 @@ class Socket {
 					this.ReconnectCount = 1;
 				} else if (this.ReconnectCount++ >= 10) {
 					this._map.fire('error', { msg: errorMessages.docunloadinggiveup });
+					if (!this._map._docLoadedOnce)
+						this._postLoadFailure(
+							'docunloadinggiveup',
+							errorMessages.docunloadinggiveup,
+						);
 					// Give up.
 					return true; // caller should exit immediately.
 				}
