@@ -298,6 +298,10 @@ private:
     /// Answers .uno:ShapeGhost for Shape=Text: the entries of the text the text tool makes, with
     /// the edit of the view of rShell just begun on it, as dragged out and as made by a click.
     void writeTextGhost(tools::JsonWriter& rJsonWriter, sd::DrawViewShell& rShell);
+    /// Answers .uno:BeginInteraction, .uno:InteractionGhost and .uno:EndInteraction: a drag of
+    /// the client run on copies of the objects, see SdrView::BeginCloneInteraction().
+    void writeInteraction(tools::JsonWriter& rJsonWriter, std::string_view aCommand,
+                          const std::map<OUString, OUString>& rParameters);
 
     /// The keys of the attributes new shapes take, see sd::DrawViewShell::GetShapeStyleKey(), one
     /// for each style new shapes took so far; each style is listened to while its key is held.

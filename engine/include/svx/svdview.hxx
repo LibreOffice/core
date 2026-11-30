@@ -29,6 +29,7 @@
 #include <unotools/options.hxx>
 #include <basegfx/polygon/b2dpolypolygon.hxx>
 #include <string_view>
+#include <vector>
 
 #include <COKit/COKitTypes.hxx>
 
@@ -256,9 +257,26 @@ public:
     /// The handle of the marked objects carrying the given name, or nothing when they have none.
     SAL_RET_MAYBENULL SdrHdl* GetHandleByName(std::u16string_view rHandleName) const;
 
+    /** The copies of objects a drag in the client of this view runs on, made when the drag
+        begins and dropped when it ends. They lie on no page, so the model, its undo and the
+        other views know nothing of them. Each copy carries the id of its object, so it is written
+        as that object would be. Only objects of the page this view shows and can mark are
+        copied; a begin while copies are held drops those first. */
+    void BeginCloneInteraction(const std::vector<sal_uInt64>& rObjectIds);
+    void EndCloneInteraction() { maInteractionClones.clear(); }
+    /// The copy of that object while a drag runs on copies, nothing otherwise.
+    SAL_RET_MAYBENULL SdrObject* GetInteractionClone(sal_uInt64 nObjectId) const;
+    const std::vector<rtl::Reference<SdrObject>>& GetInteractionClones() const
+    {
+        return maInteractionClones;
+    }
+
 private:
     /// Sends what the shape would look like if the drag that runs now ended here.
     void SendShapeDragPreview();
+
+    /// the copies a drag of the client runs on, empty while none runs
+    std::vector<rtl::Reference<SdrObject>> maInteractionClones;
 };
 
 // First of all the app creates a SdrModel.

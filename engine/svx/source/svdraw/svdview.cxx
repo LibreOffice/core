@@ -23,6 +23,7 @@
 
 #include <svx/strings.hrc>
 #include <svx/dialmgr.hxx>
+#include <svx/svdpage.hxx>
 #include <svx/svdpagv.hxx>
 #include <svx/svdmrkv.hxx>
 #include <svx/svdedxv.hxx>
@@ -163,6 +164,34 @@ SdrView::SdrView(
 
 SdrView::~SdrView()
 {
+}
+
+void SdrView::BeginCloneInteraction(const std::vector<sal_uInt64>& rObjectIds)
+{
+    maInteractionClones.clear();
+    SdrPageView* pPageView = GetSdrPageView();
+    const SdrPage* pPage = pPageView ? pPageView->GetPage() : nullptr;
+    if (!pPage)
+        return;
+
+    for (const sal_uInt64 nObjectId : rObjectIds)
+    {
+        SdrObject* pObject = pPage->FindObjectByUniqueID(nObjectId);
+        if (!pObject || !pPageView->IsObjMarkable(pObject))
+            continue;
+        rtl::Reference<SdrObject> xClone(
+            pObject->CloneSdrObject(pObject->getSdrModelFromSdrObject()));
+        xClone->TakeUniqueIDOf(*pObject);
+        maInteractionClones.push_back(std::move(xClone));
+    }
+}
+
+SdrObject* SdrView::GetInteractionClone(sal_uInt64 nObjectId) const
+{
+    for (const rtl::Reference<SdrObject>& rClone : maInteractionClones)
+        if (rClone->GetUniqueID() == nObjectId)
+            return rClone.get();
+    return nullptr;
 }
 
 bool SdrView::KeyInput(const KeyEvent& rKEvt, vcl::Window* pWin)

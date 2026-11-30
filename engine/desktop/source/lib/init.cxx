@@ -7413,7 +7413,6 @@ void COKitDocumentImpl::setObjectControlPoint(unsigned long long nObjectId,
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectControlPoint");
 
     SolarMutexGuard aGuard;
-    AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -7421,6 +7420,25 @@ void COKitDocumentImpl::setObjectControlPoint(unsigned long long nObjectId,
 
     SfxViewShell* pViewShell = SfxViewShell::Current();
     SdrView* pView = pViewShell ? pViewShell->GetDrawView() : nullptr;
+
+    // while a drag of the client runs on copies, the point moves on the copy and the object stays
+    // as it is; the client asks for the copy itself
+    if (SdrObject* pClone = pView ? pView->GetInteractionClone(nObjectId) : nullptr)
+    {
+        auto* pCloneShape = dynamic_cast<SdrObjCustomShape*>(pClone);
+        if (!pCloneShape || nAt < 0)
+            return;
+        const Point aCloneTo(
+            o3tl::convert(tools::Long(nX), o3tl::Length::twip, o3tl::Length::mm100),
+            o3tl::convert(tools::Long(nY), o3tl::Length::twip, o3tl::Length::mm100));
+        pCloneShape->DragMoveCustomShapeHdl(aCloneTo, static_cast<sal_uInt16>(nAt), bWithTheShape);
+        pCloneShape->SetBoundAndSnapRectsDirty();
+        pCloneShape->InvalidateRenderGeometry();
+        pCloneShape->ActionChanged();
+        return;
+    }
+
+    AnswerForTheObjects aAnswer(this, nObjectId);
     SdrPageView* pPageView = pView ? pView->GetSdrPageView() : nullptr;
     const SdrPage* pPage = pPageView ? pPageView->GetPage() : nullptr;
 

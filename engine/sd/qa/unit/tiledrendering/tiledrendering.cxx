@@ -22,6 +22,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/form/FormComponentType.hpp>
 #include <svx/svdlayer.hxx>
+#include <svx/svdoashp.hxx>
 #include <svx/f3dchild.hxx>
 #include <vcl/jsdialog/executor.hxx>
 #include <algorithm>
@@ -9935,6 +9936,75 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testShapeGhost)
     // the document does not know of it
     CPPUNIT_ASSERT_EQUAL(nObjectCount, pSlide->GetObjCount());
     CPPUNIT_ASSERT_EQUAL(nUndoCount, pDocument->GetUndoManager()->GetUndoActionCount());
+}
+
+namespace
+{
+/// The values the document answers to that command.
+boost::property_tree::ptree commandValuesOf(SdXImpressDocument& rDocument,
+                                            std::string_view aCommand)
+{
+    tools::JsonWriter aWriter;
+    rDocument.getCommandValues(aWriter, KitParsedCommand::parse(aCommand));
+    std::stringstream aStream((std::string(aWriter.finishAndGetAsOString())));
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    return aTree.get_child("commandValues");
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testInteractionGhostIsTheCopy)
+{
+    // a drag of the client runs on a copy of the shape: the copy is answered as the shape with
+    // its flat outline, marked as interaction data, and the shape and its undo stay as they are
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdDrawDocument* pDocument = pXImpressDocument->GetDoc();
+    SdPage* pSlide = pDocument->GetSdPage(0, PageKind::Standard);
+    cpo::uno::Sequence<css::beans::PropertyValue> aArgs(comphelper::InitPropertySequence({
+        { u"X"_ustr, cpo::uno::Any(sal_Int32(1000)) },
+        { u"Y"_ustr, cpo::uno::Any(sal_Int32(1000)) },
+        { u"Width"_ustr, cpo::uno::Any(sal_Int32(4000)) },
+        { u"Height"_ustr, cpo::uno::Any(sal_Int32(3000)) },
+    }));
+    dispatchCommand(mxComponent, u".uno:BasicShapes.round-rectangle"_ustr, aArgs);
+    auto* pShape = dynamic_cast<SdrObjCustomShape*>(pSlide->GetObj(pSlide->GetObjCount() - 1));
+    CPPUNIT_ASSERT(pShape);
+    const sal_uInt64 nId = pShape->GetUniqueID();
+    const basegfx::B2DPolyPolygon aWas = pShape->GetLineGeometry(true);
+    const size_t nUndoCount = pDocument->GetUndoManager()->GetUndoActionCount();
+
+    const boost::property_tree::ptree aBegun = commandValuesOf(
+        *pXImpressDocument,
+        rtl::Concat2View(".uno:BeginInteraction?Ids=" + OString::number(nId) + "&Generation=7"));
+    CPPUNIT_ASSERT_EQUAL(nId, aBegun.get_child("ids").front().second.get_value<sal_uInt64>());
+
+    // the corner point taken far into the copy rounds it more
+    sd::View* pView = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+    auto* pClone = dynamic_cast<SdrObjCustomShape*>(pView->GetInteractionClone(nId));
+    CPPUNIT_ASSERT(pClone);
+    const css::awt::Point aPoint = pClone->GetInteractionHandles().front().aPosition;
+    pClone->DragMoveCustomShapeHdl(Point(aPoint.X + 2000, aPoint.Y + 2000), 0, true);
+    pClone->InvalidateRenderGeometry();
+
+    const boost::property_tree::ptree aGhost
+        = commandValuesOf(*pXImpressDocument, ".uno:InteractionGhost?Generation=7");
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(7), aGhost.get<sal_Int64>("generation"));
+    CPPUNIT_ASSERT(aGhost.get<bool>("interaction"));
+    const boost::property_tree::ptree& rEntry = aGhost.get_child("objects").front().second;
+    CPPUNIT_ASSERT_EQUAL(nId, rEntry.get<sal_uInt64>("id"));
+    CPPUNIT_ASSERT(!rEntry.get_child("primitives").empty());
+    const boost::property_tree::ptree& rOutline = aGhost.get_child("outlines").front().second;
+    CPPUNIT_ASSERT_EQUAL(nId, rOutline.get<sal_uInt64>("id"));
+    CPPUNIT_ASSERT(!rOutline.get_child("outline").front().second.get_child("points").empty());
+
+    // the shape and its undo did not change
+    CPPUNIT_ASSERT(aWas.operator==(pShape->GetLineGeometry(true)));
+    CPPUNIT_ASSERT(aWas != pClone->GetLineGeometry(true));
+    CPPUNIT_ASSERT_EQUAL(nUndoCount, pDocument->GetUndoManager()->GetUndoActionCount());
+
+    // the end drops the copy
+    commandValuesOf(*pXImpressDocument, ".uno:EndInteraction?Generation=7");
+    CPPUNIT_ASSERT(!pView->GetInteractionClone(nId));
 }
 
 namespace

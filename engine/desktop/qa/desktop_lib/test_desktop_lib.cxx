@@ -105,6 +105,7 @@
 #include <vcl/ITiledRenderable.hxx>
 #include <svx/ColorSets.hxx>
 #include <svx/svxids.hrc>
+#include <svx/svdoashp.hxx>
 #include <svx/svdobj.hxx>
 #include <svx/svdpage.hxx>
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
@@ -373,6 +374,7 @@ public:
     void testGetInsertableFileWildcards();
     void testInsertFiles();
     void testObjectCommandsLeaveAReadOnlyViewAlone();
+    void testShapePointMovesTheCopyWhileADragRuns();
     void testObjectCommandsKeepTheObjectsProtection();
     void testTurnIn3D();
     void testTurnIn3DMovesTheInnerScene();
@@ -526,6 +528,7 @@ public:
     CPPUNIT_TEST(testGetInsertableFileWildcards);
     CPPUNIT_TEST(testInsertFiles);
     CPPUNIT_TEST(testObjectCommandsLeaveAReadOnlyViewAlone);
+    CPPUNIT_TEST(testShapePointMovesTheCopyWhileADragRuns);
     CPPUNIT_TEST(testObjectCommandsKeepTheObjectsProtection);
     CPPUNIT_TEST(testTurnIn3D);
     CPPUNIT_TEST(testTurnIn3DMovesTheInnerScene);
@@ -6872,6 +6875,40 @@ void DesktopKitTest::testObjectCommandsLeaveAReadOnlyViewAlone()
     KitHelper::setViewReadOnly(pDocument->getView(), false);
     pDocument->setObjectTransform(aMoved.getStr(), "move");
     CPPUNIT_ASSERT(pObject->GetSnapRect().Left() > aWas.Left());
+}
+
+void DesktopKitTest::testShapePointMovesTheCopyWhileADragRuns()
+{
+    // while a drag of the client runs on copies, a point of a custom shape moves on the copy and
+    // the shape stays as it is; once the drag ended, the point moves the shape
+    COKitDocumentImpl* pDocument = loadDoc("blank_presentation.odp");
+    pDocument->initializeForRendering("{}");
+    Scheduler::ProcessEventsToIdle();
+    pDocument->postUnoCommand(".uno:BasicShapes.round-rectangle", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+
+    SdrPageView* pPageView = nullptr;
+    firstObjectOfThePage(pPageView);
+    SdrPage* pPage = pPageView->GetPage();
+    auto* pShape = dynamic_cast<SdrObjCustomShape*>(pPage->GetObj(pPage->GetObjCount() - 1));
+    CPPUNIT_ASSERT(pShape);
+    SdrView& rView = pPageView->GetView();
+    const basegfx::B2DPolyPolygon aWas(pShape->GetLineGeometry(true));
+    const css::awt::Point aPoint = pShape->GetInteractionHandles().front().aPosition;
+    const int nX = o3tl::convert(aPoint.X, o3tl::Length::mm100, o3tl::Length::twip) + 1500;
+    const int nY = o3tl::convert(aPoint.Y, o3tl::Length::mm100, o3tl::Length::twip) + 1500;
+
+    rView.BeginCloneInteraction({ pShape->GetUniqueID() });
+    SdrObject* pClone = rView.GetInteractionClone(pShape->GetUniqueID());
+    CPPUNIT_ASSERT(pClone);
+    pDocument->setObjectControlPoint(pShape->GetUniqueID(), 0, nX, nY, true);
+    CPPUNIT_ASSERT(aWas.operator==(pShape->GetLineGeometry(true)));
+    CPPUNIT_ASSERT(aWas != static_cast<SdrObjCustomShape*>(pClone)->GetLineGeometry(true));
+
+    rView.EndCloneInteraction();
+    CPPUNIT_ASSERT(!rView.GetInteractionClone(pShape->GetUniqueID()));
+    pDocument->setObjectControlPoint(pShape->GetUniqueID(), 0, nX, nY, true);
+    CPPUNIT_ASSERT(aWas != pShape->GetLineGeometry(true));
 }
 
 namespace

@@ -4311,6 +4311,8 @@ bool SdXImpressDocument::supportsCommand(const KitParsedCommand& rParsed)
     if (rCommand == "VectorThumbnail" || rCommand == "ExtractDocumentStructure"
         || rCommand == "GetDesignTemplates" || rCommand == "GetDesignTemplateDesigns"
         || rCommand == "SecurityLabel" || rCommand == "ShapeGhost"
+        || rCommand == "BeginInteraction" || rCommand == "InteractionGhost"
+        || rCommand == "EndInteraction"
         || rCommand == "ReserveObjectIds" || rCommand == "ShapeStyleKey"
         || rCommand == "SlideContentHashes")
         return true;
@@ -4641,6 +4643,123 @@ std::string SdXImpressDocument::getVectorResource(std::string_view rCommand)
     return svx::vector::answerResourceCommand(rCommand, maVectorResources);
 }
 
+namespace
+{
+/// The flat outline of a custom shape in twips, as a path of the vector content names its points.
+void writeFlatOutline(::tools::JsonWriter& rJsonWriter, const SdrObjCustomShape& rShape)
+{
+    basegfx::B2DPolyPolygon aOutline(rShape.GetLineGeometry(true));
+    const double fTwips(o3tl::convert(1.0, o3tl::Length::mm100, o3tl::Length::twip));
+    aOutline.transform(basegfx::utils::createScaleB2DHomMatrix(fTwips, fTwips));
+
+    auto aPolygons = rJsonWriter.startArray("outline");
+    for (const basegfx::B2DPolygon& rPolygon : aOutline)
+    {
+        auto aPolygon = rJsonWriter.startStruct();
+        if (rPolygon.isClosed())
+            rJsonWriter.put("closed", true);
+        auto aPoints = rJsonWriter.startArray("points");
+        for (sal_uInt32 nPoint = 0; nPoint < rPolygon.count(); ++nPoint)
+        {
+            auto aPointNode = rJsonWriter.startStruct();
+            const basegfx::B2DPoint aPoint(rPolygon.getB2DPoint(nPoint));
+            rJsonWriter.put("x", basegfx::fround<sal_Int64>(aPoint.getX()));
+            rJsonWriter.put("y", basegfx::fround<sal_Int64>(aPoint.getY()));
+            if (rPolygon.isPrevControlPointUsed(nPoint))
+            {
+                const basegfx::B2DPoint aBehind(rPolygon.getPrevControlPoint(nPoint));
+                rJsonWriter.put("behindX", basegfx::fround<sal_Int64>(aBehind.getX()));
+                rJsonWriter.put("behindY", basegfx::fround<sal_Int64>(aBehind.getY()));
+            }
+            if (rPolygon.isNextControlPointUsed(nPoint))
+            {
+                const basegfx::B2DPoint aAhead(rPolygon.getNextControlPoint(nPoint));
+                rJsonWriter.put("aheadX", basegfx::fround<sal_Int64>(aAhead.getX()));
+                rJsonWriter.put("aheadY", basegfx::fround<sal_Int64>(aAhead.getY()));
+            }
+        }
+    }
+}
+}
+
+/*
+    A drag of the client that runs on copies of the objects: .uno:BeginInteraction?Ids=12,15
+    makes the copies for the view, .uno:EndInteraction drops them. While they are held, the
+    setters of that view change the copies instead of the objects, and .uno:InteractionGhost
+    answers the copies as the vector content writes objects, with their own ids, marked as
+    interaction data, so the client draws them during the drag and never takes them as the page.
+    A custom shape adds its flat outline, which is all a point of it acts on, also where the shape
+    shows an extrusion. Each answer repeats the Generation the client asked with, which tells an
+    answer to an older drag from one to the running one.
+*/
+void SdXImpressDocument::writeInteraction(::tools::JsonWriter& rJsonWriter,
+                                          std::string_view aCommand,
+                                          const std::map<OUString, OUString>& rParameters)
+{
+    const auto aParameter = rParameters.find(u"Generation"_ustr);
+    const sal_Int64 nGeneration(aParameter == rParameters.end() ? 0
+                                                                : aParameter->second.toInt64());
+    sd::DrawViewShell* pShell
+        = mpDocShell ? dynamic_cast<sd::DrawViewShell*>(mpDocShell->GetViewShell()) : nullptr;
+    ::sd::View* pView = pShell ? pShell->GetView() : nullptr;
+
+    const OString aName(aCommand.substr(0, aCommand.find('?')));
+    rJsonWriter.put("commandName", aName);
+    auto aValues = rJsonWriter.startNode("commandValues");
+    rJsonWriter.put("generation", nGeneration);
+    if (!pView || SfxViewShell::IsCurrentKitViewReadOnly())
+        return;
+
+    if (aName == ".uno:BeginInteraction")
+    {
+        std::vector<sal_uInt64> aIds;
+        const auto aIdsParameter = rParameters.find(u"Ids"_ustr);
+        if (aIdsParameter != rParameters.end())
+        {
+            sal_Int32 nIndex = 0;
+            do
+            {
+                const std::u16string_view aId(
+                    o3tl::getToken(aIdsParameter->second, 0, ',', nIndex));
+                if (!aId.empty())
+                    aIds.push_back(static_cast<sal_uInt64>(o3tl::toInt64(aId)));
+            } while (nIndex >= 0);
+        }
+        pView->BeginCloneInteraction(aIds);
+        auto aCopied = rJsonWriter.startArray("ids");
+        for (const rtl::Reference<SdrObject>& rClone : pView->GetInteractionClones())
+            rJsonWriter.putSimpleValue(static_cast<sal_Int64>(rClone->GetUniqueID()));
+        return;
+    }
+
+    if (aName == ".uno:EndInteraction")
+    {
+        pView->EndCloneInteraction();
+        return;
+    }
+
+    SdPage* pPage = pShell->GetActualPage();
+    if (!pPage)
+        return;
+    rJsonWriter.put("interaction", true);
+    {
+        auto aObjects = rJsonWriter.startArray("objects");
+        VectorContentWriter aWriter(mpDoc, this, OString());
+        for (const rtl::Reference<SdrObject>& rClone : pView->GetInteractionClones())
+            aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *rClone);
+    }
+    auto aOutlines = rJsonWriter.startArray("outlines");
+    for (const rtl::Reference<SdrObject>& rClone : pView->GetInteractionClones())
+    {
+        const auto* pShape = dynamic_cast<const SdrObjCustomShape*>(rClone.get());
+        if (!pShape)
+            continue;
+        auto aOutline = rJsonWriter.startStruct();
+        rJsonWriter.put("id", static_cast<sal_Int64>(pShape->GetUniqueID()));
+        writeFlatOutline(rJsonWriter, *pShape);
+    }
+}
+
 void SdXImpressDocument::getCommandValues(::tools::JsonWriter& rJsonWriter,
                                           const KitParsedCommand& rParsed)
 {
@@ -4696,6 +4815,14 @@ void SdXImpressDocument::getCommandValues(::tools::JsonWriter& rJsonWriter,
     if (o3tl::starts_with(rCommand, ".uno:ShapeGhost"))
     {
         writeShapeGhost(rJsonWriter, aMap[u"Shape"_ustr]);
+        return;
+    }
+
+    if (o3tl::starts_with(rCommand, ".uno:BeginInteraction")
+        || o3tl::starts_with(rCommand, ".uno:InteractionGhost")
+        || o3tl::starts_with(rCommand, ".uno:EndInteraction"))
+    {
+        writeInteraction(rJsonWriter, rCommand, aMap);
         return;
     }
 
