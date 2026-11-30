@@ -91,28 +91,28 @@
         "dest-filename": "@COINOR_CBC_TARBALL@"
     },
     {
-        "url": "https://gerrit.collaboraoffice.com/src/@COINOR_CGL_TARBALL@",
+        "url": "https://dev-www.libreoffice.org/src/@COINOR_CGL_TARBALL@",
         "sha256": "@COINOR_CGL_SHA256SUM@",
         "type": "file",
         "dest": "external/tarballs",
         "dest-filename": "@COINOR_CGL_TARBALL@"
     },
     {
-        "url": "https://gerrit.collaboraoffice.com/src/@COINOR_CLP_TARBALL@",
+        "url": "https://dev-www.libreoffice.org/src/@COINOR_CLP_TARBALL@",
         "sha256": "@COINOR_CLP_SHA256SUM@",
         "type": "file",
         "dest": "external/tarballs",
         "dest-filename": "@COINOR_CLP_TARBALL@"
     },
     {
-        "url": "https://gerrit.collaboraoffice.com/src/@COINOR_COINUTILS_TARBALL@",
+        "url": "https://dev-www.libreoffice.org/src/@COINOR_COINUTILS_TARBALL@",
         "sha256": "@COINOR_COINUTILS_SHA256SUM@",
         "type": "file",
         "dest": "external/tarballs",
         "dest-filename": "@COINOR_COINUTILS_TARBALL@"
     },
     {
-        "url": "https://gerrit.collaboraoffice.com/src/@COINOR_OSI_TARBALL@",
+        "url": "https://dev-www.libreoffice.org/src/src/@COINOR_OSI_TARBALL@",
         "sha256": "@COINOR_OSI_SHA256SUM@",
         "type": "file",
         "dest": "external/tarballs",
