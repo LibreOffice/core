@@ -338,6 +338,60 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 		});
 	});
 
+	it('Changes and Original shows the changes marked after Hidden.', function() {
+		loadDocument('manage_tracking_changes.odt');
+
+		function chooseView(name) {
+			showTrackingButtons();
+			cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+			cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', name).click();
+		}
+
+		function marksShown(win) {
+			return win.app.map['stateChangeHandler'].getItemValue('.uno:ShowTrackedChanges');
+		}
+
+		// Given Hidden, which turns the marks of the changes off:
+		chooseView('Hidden');
+		cy.getFrameWindow().should(function(win) {
+			expect(marksShown(win), 'marks shown').to.equal('false');
+		});
+
+		// When choosing Changes and Original:
+		chooseView('Changes and Original');
+		cy.cGet('.compare-changes-labels').should('not.have.css', 'display', 'none');
+
+		// Then the marks are shown again, so the left side shows every change marked:
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.activeDocument.activeModes, 'render modes of the two sides').to.deep.equal([0, 1]);
+			expect(marksShown(win), 'marks shown').to.equal('true');
+		});
+	});
+	it('Side by Side shows the marks of changes before their state is known.', function() {
+		loadDocument('manage_tracking_changes.odt');
+		// Given a view that has not heard the state of the marks of changes yet, as when the view
+		// opens with the document:
+		var sent = [];
+		cy.getFrameWindow().then(function(win) {
+			delete win.app.map['stateChangeHandler']._items['.uno:ShowTrackedChanges'];
+			var sendMessage = win.app.socket.sendMessage.bind(win.app.socket);
+			cy.stub(win.app.socket, 'sendMessage').callsFake(function(message) {
+				if (String(message).indexOf('.uno:ShowTrackedChanges') !== -1)
+					sent.push(String(message));
+				return sendMessage.apply(null, arguments);
+			});
+		});
+		// When choosing Side by Side:
+		cy.getFrameWindow().then(function(win) {
+			win.app.dispatcher.dispatch('viewchanges-sidebyside');
+		});
+		// Then the view asks for the marks to be shown, and does not toggle them blind:
+		cy.wrap(sent).should(function(messages) {
+			expect(messages, 'commands about the marks').to.have.length(1);
+			expect(messages[0], 'command').to.contain('"value":true');
+		});
+	});
+
 	it('An edit in Side by Side reaches the cached tiles of Changes and Original.', function() {
 		function chooseView(name) {
 			showTrackingButtons();

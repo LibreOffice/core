@@ -1570,24 +1570,32 @@ class Dispatcher {
 			}
 		};
 
+		// Turns the marks of tracked changes on or off. Hidden turns them off, and every other view
+		// of the changes shows them. The command carries the wanted value, so it is right also
+		// before the state of the marks has arrived, as when the view opens with the document.
+		const showTrackedChanges = function (show: boolean) {
+			const state = app.map['stateChangeHandler'].getItemValue(
+				'.uno:ShowTrackedChanges',
+			);
+			if (state === String(show)) return;
+			app.map.sendUnoCommand('.uno:ShowTrackedChanges', {
+				ShowTrackedChanges: { type: 'boolean', value: show },
+			});
+		};
+
 		this.actionsMap['viewchanges-inline'] = function () {
 			if (!app.activeDocument?.activeLayout) return;
 
 			switchToWriterLayout();
-
-			// Ensure inline tracked changes are visible.
-			const showState = app.map['stateChangeHandler'].getItemValue(
-				'.uno:ShowTrackedChanges',
-			);
-			if (showState !== 'true')
-				app.map.sendUnoCommand('.uno:ShowTrackedChanges');
-
+			showTrackedChanges(true);
 			updateViewChangesState('inline');
 		};
 
 		const switchToSideBySide = function (pair: CompareChangesPair) {
 			Util.ensureValue(app.activeDocument);
 			const layout = app.activeDocument.activeLayout;
+
+			showTrackedChanges(true);
 
 			if (layout.type === 'ViewLayoutCompareChanges') {
 				// Already side by side: the core render mode is the side-by-side
@@ -1625,14 +1633,7 @@ class Dispatcher {
 			if (!app.activeDocument?.activeLayout) return;
 
 			switchToWriterLayout();
-
-			// Ensure inline tracked changes are hidden.
-			const showState = app.map['stateChangeHandler'].getItemValue(
-				'.uno:ShowTrackedChanges',
-			);
-			if (showState === 'true')
-				app.map.sendUnoCommand('.uno:ShowTrackedChanges');
-
+			showTrackedChanges(false);
 			updateViewChangesState('hidden');
 		};
 	}
