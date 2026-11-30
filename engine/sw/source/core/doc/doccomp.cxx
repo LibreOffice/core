@@ -26,8 +26,10 @@
 #include <i18nutil/unicode.hxx>
 #include <swmodule.hxx>
 #include <doc.hxx>
+#include <IDocumentLayoutAccess.hxx>
 #include <IDocumentUndoRedo.hxx>
 #include <DocumentContentOperationsManager.hxx>
+#include <DocumentRedlineManager.hxx>
 #include <IDocumentRedlineAccess.hxx>
 #include <IDocumentState.hxx>
 #include <docary.hxx>
@@ -68,9 +70,11 @@
 #include <com/sun/star/frame/XModel.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <deque>
 #include <memory>
+#include <span>
 #include <type_traits>
 #include <unordered_map>
 #include <vector>
@@ -3028,15 +3032,19 @@ namespace
         return pFormat->GetContent().GetContentIdx();
     }
 
+    // Whether the section starts with a graphic or an OLE object, which have no text to track
+    // (tdf#125660).
+    bool startsWithNoTextNode(const SwNodeIndex& rIndex)
+    {
+        return rIndex.GetNodes()[rIndex.GetIndex() + 1]->IsNoTextNode();
+    }
+
     void addSectionComparator(Comparators& rComparisons, SwDoc& rSrcDoc,
                               const SwNodeIndex& rSrcIndex, SwDoc& rDestDoc,
                               const SwNodeIndex& rDestIndex)
     {
-        if (rSrcIndex.GetNodes()[rSrcIndex.GetIndex() + 1]->IsNoTextNode()
-            || rDestIndex.GetNodes()[rDestIndex.GetIndex() + 1]->IsNoTextNode())
-        {
-            return; // tdf#125660 don't redline GrfNode/OLENode
-        }
+        if (startsWithNoTextNode(rSrcIndex) || startsWithNoTextNode(rDestIndex))
+            return;
         rComparisons.emplace_back(
             std::make_shared<CompareSectionText>(rSrcDoc, rSrcIndex.GetNode()),
             std::make_shared<CompareSectionText>(rDestDoc, rDestIndex.GetNode()));
@@ -3053,8 +3061,7 @@ namespace
     const SwNodeIndex* getFrameText(const sw::SpzFrameFormat& rFormat)
     {
         const SwNodeIndex* pIndex = rFormat.GetContent().GetContentIdx();
-        // tdf#125660 don't redline GrfNode/OLENode
-        if (!pIndex || pIndex->GetNodes()[pIndex->GetIndex() + 1]->IsNoTextNode())
+        if (!pIndex || startsWithNoTextNode(*pIndex))
             return nullptr;
         return pIndex;
     }
@@ -3177,6 +3184,135 @@ namespace
         }
     }
 
+    // The page formats of rDesc: right pages, left pages, the first right page and the first left
+    // page.
+    std::array<const SwFrameFormat*, 4> getPageFormats(const SwPageDesc& rDesc)
+    {
+        return { &rDesc.GetMaster(), &rDesc.GetLeft(), &rDesc.GetFirstMaster(),
+                 &rDesc.GetFirstLeft() };
+    }
+
+    // A page style that the new version uses, by its index, and the page style of the old version
+    // with the same name.
+    struct PageDescPair
+    {
+        size_t nDestPageDesc;
+        const SwPageDesc* pSrcDesc;
+    };
+
+    // The page styles that the new version uses and that the old version has too.
+    std::vector<PageDescPair> getPairedPageDescs(const SwDoc& rSrcDoc, const SwDoc& rDestDoc)
+    {
+        std::vector<PageDescPair> aPairs;
+        for (size_t i = 0; i < rDestDoc.GetPageDescCnt(); ++i)
+        {
+            const SwPageDesc& rDestDesc = rDestDoc.GetPageDesc(i);
+            if (!rDestDesc.IsUsed())
+                continue;
+            if (const SwPageDesc* pSrcDesc = rSrcDoc.FindPageDesc(rDestDesc.GetName()))
+                aPairs.push_back({ i, pSrcDesc });
+        }
+        return aPairs;
+    }
+
+    // The headers (bHeader true) and the footers (bFooter true) that were switched on in the page
+    // style at index nPageDesc.
+    struct HeaderFooterChange
+    {
+        size_t nPageDesc;
+        bool bHeader;
+        bool bFooter;
+    };
+
+    // Switches on the headers and the footers that only the old version has, in the page styles
+    // that the new version uses. Each one gets the frame attributes of the old one and an empty
+    // paragraph, so comparing it with the old one tracks all the old text as deleted. Returns the
+    // changes, one for each page style that changed.
+    std::vector<HeaderFooterChange> addOldHeadersFooters(const SwDoc& rSrcDoc, SwDoc& rDestDoc)
+    {
+        std::vector<HeaderFooterChange> aChanges;
+        for (const auto& [i, pSrcDesc] : getPairedPageDescs(rSrcDoc, rDestDoc))
+        {
+            const SwPageDesc& rDestDesc = rDestDoc.GetPageDesc(i);
+            const SwFrameFormat& rSrcMaster = pSrcDesc->GetMaster();
+            const SwFrameFormat& rDestMaster = rDestDesc.GetMaster();
+            const SwFrameFormat* pSrcHeader = rSrcMaster.GetHeader().IsActive()
+                                                  ? rSrcMaster.GetHeader().GetHeaderFormat()
+                                                  : nullptr;
+            const SwFrameFormat* pSrcFooter = rSrcMaster.GetFooter().IsActive()
+                                                  ? rSrcMaster.GetFooter().GetFooterFormat()
+                                                  : nullptr;
+            const bool bAddHeader = pSrcHeader && !rDestMaster.GetHeader().IsActive();
+            const bool bAddFooter = pSrcFooter && !rDestMaster.GetFooter().IsActive();
+            if (!bAddHeader && !bAddFooter)
+                continue;
+
+            SwPageDesc aDesc(rDestDesc);
+            SwFrameFormat& rMaster = aDesc.GetMaster();
+            IDocumentLayoutAccess& rLayoutAccess = rDestDoc.getIDocumentLayoutAccess();
+            // Makes a header or a footer with the frame attributes of rSrcFormat and an empty
+            // paragraph.
+            auto makeFormat = [&rLayoutAccess](const SwFrameFormat& rSrcFormat, RndStdIds eRequest)
+            {
+                SfxItemSet aSet(rSrcFormat.GetAttrSet());
+                aSet.ClearItem(RES_CNTNT);
+                return rLayoutAccess.MakeLayoutFormat(eRequest, &aSet);
+            };
+            if (bAddHeader)
+                rMaster.SetFormatAttr(SwFormatHeader(makeFormat(*pSrcHeader, RndStdIds::HEADER)));
+            if (bAddFooter)
+                rMaster.SetFormatAttr(SwFormatFooter(makeFormat(*pSrcFooter, RndStdIds::FOOTER)));
+            rDestDoc.ChgPageDesc(i, aDesc);
+            aChanges.push_back({ i, bAddHeader, bAddFooter });
+        }
+        return aChanges;
+    }
+
+    // Whether the headers (bHeader true) or the footers of aPageFormats hold a tracked change.
+    bool hasRedlineInHeadersFooters(const SwDoc& rDoc,
+                                    std::span<const SwFrameFormat* const> aPageFormats,
+                                    bool bHeader)
+    {
+        const sw::DocumentRedlineManager& rRedlineManager = rDoc.GetDocumentRedlineManager();
+        for (const SwFrameFormat* pPageFormat : aPageFormats)
+        {
+            const SwNodeIndex* pIndex = bHeader ? getContentIndex(pPageFormat->GetHeader())
+                                                : getContentIndex(pPageFormat->GetFooter());
+            if (pIndex && rRedlineManager.HasRedlineInSection(*pIndex->GetNode().GetStartNode()))
+                return true;
+        }
+        return false;
+    }
+
+    // Puts back each change of addOldHeadersFooters whose headers or footers hold no tracked
+    // change, because the old version had no text there that differs from the new version. For
+    // example, an old footer that holds only an empty paragraph does not come back.
+    void putBackUntrackedHeadersFooters(SwDoc& rDoc,
+                                        const std::vector<HeaderFooterChange>& rChanges)
+    {
+        auto hasRedline = [&rDoc](std::span<const SwFrameFormat* const> aPageFormats, bool bHeader)
+        { return hasRedlineInHeadersFooters(rDoc, aPageFormats, bHeader); };
+        for (const HeaderFooterChange& rChange : rChanges)
+        {
+            const SwPageDesc& rDesc = rDoc.GetPageDesc(rChange.nPageDesc);
+            const std::array<const SwFrameFormat*, 4> aAll = getPageFormats(rDesc);
+            SwPageDesc aDesc(rDesc);
+            bool bPutBack = false;
+            if (rChange.bHeader && !hasRedline(aAll, true))
+            {
+                aDesc.GetMaster().SetFormatAttr(SwFormatHeader(false));
+                bPutBack = true;
+            }
+            if (rChange.bFooter && !hasRedline(aAll, false))
+            {
+                aDesc.GetMaster().SetFormatAttr(SwFormatFooter(false));
+                bPutBack = true;
+            }
+            if (bPutBack)
+                rDoc.ChgPageDesc(rChange.nPageDesc, aDesc);
+        }
+    }
+
     Comparators buildComparators(SwDoc &rSrcDoc, SwDoc &rDestDoc)
     {
         Comparators aComparisons;
@@ -3193,37 +3329,38 @@ namespace
             addTextFrameComparators(aComparisons, rSrcDoc, rDestDoc);
 
         // Pair headers and footers of the page styles in use by page style name. Shared content is
-        // compared only once.
+        // compared only once. A header that only the new version has is compared with no text.
         o3tl::sorted_vector<const SwNode*> aComparedDestNodes;
         auto addHeaderFooterComparator
             = [&](const SwNodeIndex* pSrcIndex, const SwNodeIndex* pDestIndex)
         {
-            if (!pSrcIndex || !pDestIndex)
+            if (!pDestIndex)
                 return;
             if (!aComparedDestNodes.insert(&pDestIndex->GetNode()).second)
                 return;
-            addTextComparator(*pSrcIndex, *pDestIndex);
-        };
-        for (size_t i = 0; CmpOptions.bCompareHeadersFooters && i < rDestDoc.GetPageDescCnt(); ++i)
-        {
-            const SwPageDesc& rDestDesc = rDestDoc.GetPageDesc(i);
-            if (!rDestDesc.IsUsed())
-                continue;
-            const SwPageDesc* pSrcDesc = rSrcDoc.FindPageDesc(rDestDesc.GetName());
-            if (!pSrcDesc)
-                continue;
-            const std::pair<const SwFrameFormat*, const SwFrameFormat*> aFormats[] = {
-                { &pSrcDesc->GetMaster(), &rDestDesc.GetMaster() },
-                { &pSrcDesc->GetLeft(), &rDestDesc.GetLeft() },
-                { &pSrcDesc->GetFirstMaster(), &rDestDesc.GetFirstMaster() },
-                { &pSrcDesc->GetFirstLeft(), &rDestDesc.GetFirstLeft() },
-            };
-            for (const auto& [pSrcFormat, pDestFormat] : aFormats)
+            if (pSrcIndex)
             {
-                addHeaderFooterComparator(getContentIndex(pSrcFormat->GetHeader()),
-                                          getContentIndex(pDestFormat->GetHeader()));
-                addHeaderFooterComparator(getContentIndex(pSrcFormat->GetFooter()),
-                                          getContentIndex(pDestFormat->GetFooter()));
+                addTextComparator(*pSrcIndex, *pDestIndex);
+                return;
+            }
+            if (startsWithNoTextNode(*pDestIndex))
+                return;
+            aComparisons.emplace_back(
+                nullptr, std::make_shared<CompareSectionText>(rDestDoc, pDestIndex->GetNode()));
+        };
+        if (!CmpOptions.bCompareHeadersFooters)
+            return aComparisons;
+        for (const auto& [i, pSrcDesc] : getPairedPageDescs(rSrcDoc, rDestDoc))
+        {
+            const std::array<const SwFrameFormat*, 4> aSrcFormats = getPageFormats(*pSrcDesc);
+            const std::array<const SwFrameFormat*, 4> aDestFormats
+                = getPageFormats(rDestDoc.GetPageDesc(i));
+            for (size_t n = 0; n < aDestFormats.size(); ++n)
+            {
+                addHeaderFooterComparator(getContentIndex(aSrcFormats[n]->GetHeader()),
+                                          getContentIndex(aDestFormats[n]->GetHeader()));
+                addHeaderFooterComparator(getContentIndex(aSrcFormats[n]->GetFooter()),
+                                          getContentIndex(aDestFormats[n]->GetFooter()));
             }
         }
         return aComparisons;
@@ -3443,10 +3580,14 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
     for (const SwTextFootnote* pNote : GetFootnoteIdxs())
         aKeptNotes.insert(pNote);
     o3tl::sorted_vector<const SwTextFootnote*> aShownNotes, aInsertedNotes;
+    std::vector<HeaderFooterChange> aHeaderFooterChanges;
+    if (CmpOptions.bCompareHeadersFooters)
+        aHeaderFooterChanges = addOldHeadersFooters(rSrcDoc, *this);
     nRet |= compare(buildComparators(rSrcDoc, *this), &aShownNotes, &aInsertedNotes);
     // The deletions in the main text stay shown, so the copies of the old notes stay in place.
     nRet |= compare(buildNoteComparators(rSrcDoc, *this, aKeptNotes, aShownNotes, aInsertedNotes),
                     nullptr, nullptr);
+    putBackUntrackedHeadersFooters(*this, aHeaderFooterChanges);
     if( nRet )
         getIDocumentState().SetModified();
 

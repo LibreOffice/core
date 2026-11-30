@@ -160,6 +160,9 @@ public:
     void HideAll(bool bDeletion);
     void ShowAll();
 
+    /// Whether a tracked change is in the section that starts at rSection, for example a header.
+    bool HasRedlineInSection(const SwStartNode& rSection) const;
+
     virtual ~DocumentRedlineManager() override;
 
 private:

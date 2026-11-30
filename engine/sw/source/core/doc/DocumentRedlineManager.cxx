@@ -4170,6 +4170,21 @@ bool DocumentRedlineManager::RejectRedline( const SwPaM& rPam, bool bCallDelete,
     // #TODO - add 'SwExtraRedlineTable' also ?
 }
 
+bool DocumentRedlineManager::HasRedlineInSection(const SwStartNode& rSection) const
+{
+    const SwPosition aStart(rSection);
+    const SwPosition aEnd(*rSection.EndOfSectionNode());
+    // The table is sorted by the start of each redline.
+    for (const SwRangeRedline* pRedline : maRedlineTable)
+    {
+        if (*pRedline->Start() >= aEnd)
+            break;
+        if (*pRedline->End() > aStart)
+            return true;
+    }
+    return false;
+}
+
 void DocumentRedlineManager::AcceptAllRedline(bool bAccept)
 {
     bool bSuccess = true;

@@ -4454,6 +4454,58 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareTableFootnoteAdded)
     CPPUNIT_ASSERT(countRedlines(RedlineType::Insert) > 0);
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsHeaderFooterInOneVersion)
+{
+    // Given a document with a header that an older version lacks, and without the footer that
+    // the older version has:
+    createSwDoc("compare-header-added-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-header-added-old.fodt");
+
+    // Then the header text is tracked as inserted, and the old footer is back with its text
+    // tracked as deleted:
+    const SwPageDesc& rDesc = pDoc->GetPageDesc(0);
+    // Without the fix in place, this test would have failed, because the page style still had no
+    // footer.
+    CPPUNIT_ASSERT(rDesc.GetMaster().GetFooter().IsActive());
+    const SwRedlineTable& rRedlines = pDoc->getIDocumentRedlineAccess().GetRedlineTable();
+    OUString aInsertedHeaderText;
+    OUString aDeletedFooterText;
+    for (const SwRangeRedline* pRedline : rRedlines)
+    {
+        const SwNode& rNode = pRedline->Start()->GetNode();
+        if (rNode.FindHeaderStartNode() && pRedline->GetType() == RedlineType::Insert)
+            aInsertedHeaderText += pRedline->GetText();
+        if (rNode.FindFooterStartNode() && pRedline->GetType() == RedlineType::Delete)
+            aDeletedFooterText += pRedline->GetText();
+    }
+    CPPUNIT_ASSERT_EQUAL(u"Header text"_ustr, aInsertedHeaderText);
+    CPPUNIT_ASSERT_EQUAL(u"Footer text"_ustr, aDeletedFooterText);
+    // The old footer has its red background too:
+    CPPUNIT_ASSERT_EQUAL(
+        COL_LIGHTRED,
+        rDesc.GetMaster().GetFooter().GetFooterFormat()->makeBackgroundBrushItem()->GetColor());
+
+    // And when undoing the comparison, the page style has no footer again:
+    pDoc->GetUndoManager().Undo();
+    CPPUNIT_ASSERT(!pDoc->GetPageDesc(0).GetMaster().GetFooter().IsActive());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsEmptyFooterInOldVersion)
+{
+    // Given a document without a footer, and an older version with a footer that holds no text:
+    createSwDoc("compare-header-added-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-footer-empty-old.fodt");
+
+    // Then the page style still has no footer, because the footer has no text to track:
+    CPPUNIT_ASSERT(!pDoc->GetPageDesc(0).GetMaster().GetFooter().IsActive());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
