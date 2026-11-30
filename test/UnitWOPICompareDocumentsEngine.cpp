@@ -13,7 +13,7 @@
  * Integration test for comparing the open document against another one at a URL on the WOPI
  * host, through to the result in the engine. The URL has no extension and the server names no
  * file, so the engine works out the type of the downloaded file from its content. A comparison
- * that finds differences opens the dialog to manage the changes.
+ * that finds differences shows the Manage Changes deck in the sidebar.
  */
 
 #include <config.h>
@@ -40,7 +40,7 @@ constexpr std::string_view ComparePath = "/compare/once";
 
 class UnitWOPICompareDocumentsEngine : public WopiTestServer
 {
-    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitDownload, WaitChangesDialog)
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitDownload, WaitChangesDeck)
     _phase;
 
     /// The file in the test data that the WOPI host serves to compare against.
@@ -64,7 +64,7 @@ public:
 
         TST_LOG("The WOPI host serves [" << _baseline << "] to compare against");
         LOK_ASSERT_STATE(_phase, Phase::WaitDownload);
-        TRANSITION_STATE(_phase, Phase::WaitChangesDialog);
+        TRANSITION_STATE(_phase, Phase::WaitChangesDeck);
 
         const std::vector<char> data = helpers::readDataFromFile(_baseline);
         LOK_ASSERT_MESSAGE("The document to compare against is missing", !data.empty());
@@ -90,10 +90,12 @@ public:
     bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /* code */,
                                       const bool /* flush */, int& /* unitReturn */) override
     {
-        if (!isFinished() && message.starts_with("jsdialog:") &&
-            message.find("\"id\": \"AcceptRejectChangesDialog\"") != std::string_view::npos)
+        // The sidebar reports the deck that it shows as the state of the command for that deck.
+        if (!isFinished() && message.starts_with("statechanged:") &&
+            message.find("\".uno:SidebarDeck.SwManageChangesDeck\"") != std::string_view::npos &&
+            message.find("\"state\": \"true\"") != std::string_view::npos)
         {
-            LOK_ASSERT_STATE(_phase, Phase::WaitChangesDialog);
+            LOK_ASSERT_STATE(_phase, Phase::WaitChangesDeck);
             passTest("compared-and-found-changes");
         }
 

@@ -1323,17 +1323,7 @@ void SwView::Execute(SfxRequest &rReq)
                     rReq.SetReturnValue( SfxInt32Item( nSlot, nFound ));
 
                     if (nFound > 0 && !bNoAcceptDialog) // show Redline browser
-                    {
-                        SfxViewFrame& rVFrame = GetViewFrame();
-                        rVFrame.ShowChildWindow(FN_REDLINE_ACCEPT);
-
-                        // re-initialize the Redline dialog
-                        const sal_uInt16 nId = SwRedlineAcceptChild::GetChildWindowId();
-                        SwRedlineAcceptChild *pRed = static_cast<SwRedlineAcceptChild*>(
-                                                rVFrame.GetChildWindow(nId));
-                        if (pRed)
-                            pRed->ReInitDlg();
-                    }
+                        ShowManageChangesForNewChanges();
                 }
                 else
                     bIgnore = true;
@@ -2687,6 +2677,26 @@ void SwView::ShowRedlineInManageChanges()
         pDocShell->Broadcast(SfxHint(SfxHintId::SwRedlineContentAtPos));
 }
 
+void SwView::ShowManageChangesForNewChanges()
+{
+    // The deck reads its list anew whenever the document changes. The sidebar opens for the
+    // current view, which is this one while it handles the command.
+    if (comphelper::COKit::isActive())
+    {
+        sfx2::sidebar::Sidebar::Setup(u"SwManageChangesDeck");
+        return;
+    }
+
+    SfxViewFrame& rVFrame = GetViewFrame();
+
+    rVFrame.ShowChildWindow(FN_REDLINE_ACCEPT);
+    // An open dialog keeps the list that it read before the new changes, so read it anew.
+    const sal_uInt16 nId = SwRedlineAcceptChild::GetChildWindowId();
+    auto pRed = static_cast<SwRedlineAcceptChild*>(rVFrame.GetChildWindow(nId));
+    if (pRed)
+        pRed->ReInitDlg();
+}
+
 /// show "edit link" dialog
 void SwView::EditLinkDlg()
 {
@@ -3380,16 +3390,7 @@ IMPL_LINK( SwView, DialogClosedHdl, sfx2::FileDialogHelper*, _pFileDlg, void )
         m_pViewImpl->GetRequest()->SetReturnValue( SfxInt32Item( nSlot, nFound ) );
 
         if ( nFound > 0 ) // show Redline browser
-        {
-            SfxViewFrame& rVFrame = GetViewFrame();
-            rVFrame.ShowChildWindow(FN_REDLINE_ACCEPT);
-
-            // re-initialize Redline dialog
-            sal_uInt16 nId = SwRedlineAcceptChild::GetChildWindowId();
-            SwRedlineAcceptChild* pRed = static_cast<SwRedlineAcceptChild*>(rVFrame.GetChildWindow( nId ));
-            if ( pRed )
-                pRed->ReInitDlg();
-        }
+            ShowManageChangesForNewChanges();
     }
 }
 

@@ -685,6 +685,11 @@ public:
     /// is shown, and otherwise in the Manage Changes dialog, which opens when it is not open.
     void ShowRedlineInManageChanges();
 
+    /// Shows the list of tracked changes after a compare, a merge or an inserted document added
+    /// changes: the Manage Changes deck of the sidebar in COKit, and otherwise the Manage Changes
+    /// dialog, with its list read anew.
+    void ShowManageChangesForNewChanges();
+
     SwPostItMgr* GetPostItMgr() { return m_pPostItMgr.get();}
     const SwPostItMgr* GetPostItMgr() const { return m_pPostItMgr.get();}
 

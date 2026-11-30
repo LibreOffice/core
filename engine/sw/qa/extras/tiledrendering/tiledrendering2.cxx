@@ -7035,6 +7035,32 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickShowsManageChanges)
     CPPUNIT_ASSERT(!pWrtShell->GetView().GetViewFrame().GetChildWindow(FN_REDLINE_ACCEPT));
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testCompareShowsManageChangesDeck)
+{
+    // Given a document with a paragraph of its own, and no sidebar:
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Hello"_ustr);
+    Scheduler::ProcessEventsToIdle();
+
+    // When comparing it with a document of different text:
+    cpo::uno::Sequence<beans::PropertyValue> aArgs = {
+        comphelper::makePropertyValue(u"URL"_ustr, createFileURL(u"dummy.fodt")),
+    };
+    dispatchCommand(mxComponent, u".uno:CompareDocuments"_ustr, aArgs);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the differences are tracked changes, and the sidebar opens and lists them in the Manage
+    // Changes deck, while the Manage Changes dialog stays closed.
+    // Without the fix in place, this test would have failed, because the compare opened the
+    // dialog.
+    CPPUNIT_ASSERT(pWrtShell->GetRedlineCount() > 0);
+    CPPUNIT_ASSERT(
+        lcl_sidebarSwitchedToDeck(aView.m_aStateChanges, ".uno:SidebarDeck.SwManageChangesDeck"));
+    CPPUNIT_ASSERT(!pWrtShell->GetView().GetViewFrame().GetChildWindow(FN_REDLINE_ACCEPT));
+}
+
 namespace
 {
 /// The images that getCommandValues(".uno:AnimatedImages") lists.

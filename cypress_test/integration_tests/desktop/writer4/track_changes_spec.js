@@ -133,12 +133,12 @@ describe(['tagdesktop', 'tagnextcloud'], 'Track Changes', function () {
 		cy.cGet('#Review-container .unoCompareDocuments').filter(':visible').click();
 		cy.cGet('#comparedocuments[type=file]').attachFile({ filePath: 'desktop/writer/track_changes_old.odt', encoding: 'binary' });
 
-		// Then make sure the manage changes dialog finds a deletion:
-		cy.cGet('#AcceptRejectChangesDialog img.swresredline_deletedimg').should('be.visible');
-
-		// And when closing the dialog and entering doc compare mode:
-		cy.cGet('#AcceptRejectChangesDialog').parents('.jsdialog-window').find('.ui-dialog-titlebar-close').click();
+		// Then make sure the Manage Changes panel in the sidebar finds a deletion, and no dialog
+		// opens:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges img.swresredline_deletedimg').should('be.visible');
 		cy.cGet('#AcceptRejectChangesDialog').should('not.exist');
+
+		// And when entering doc compare mode:
 		desktopHelper.openOverflowGroup('overflow-button-review-tracking');
 		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
 		cy.cGet('#compare-tracked-change-entry-1').click();
@@ -481,10 +481,11 @@ describe(['tagdesktop', 'tagnextcloud'], 'Track Changes', function () {
 		// When comparing it with an old version where the same text has a bold word:
 		cy.cGet('#comparedocuments[type=file]').attachFile({ filePath: 'desktop/writer/track_changes_format_old.odt', encoding: 'binary' });
 
-		// Then the manage changes dialog lists one formatting change and no text change:
-		cy.cGet('#AcceptRejectChangesDialog img.swresredline_formattedimg').should('have.length', 1);
-		cy.cGet('#AcceptRejectChangesDialog img.swresredline_insertedimg').should('not.exist');
-		cy.cGet('#AcceptRejectChangesDialog img.swresredline_deletedimg').should('not.exist');
+		// Then the Manage Changes panel in the sidebar lists one formatting change and no text
+		// change:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges img.swresredline_formattedimg').should('have.length', 1);
+		cy.cGet('#sidebar-dock-wrapper #writerchanges img.swresredline_insertedimg').should('not.exist');
+		cy.cGet('#sidebar-dock-wrapper #writerchanges img.swresredline_deletedimg').should('not.exist');
 	});
 });
 
