@@ -330,7 +330,7 @@ document, the one to scan, and the same content as one SPDX 3.0.1 document.
 | --- | --- | --- | --- |
 | Windows (Microsoft Store, sideload `.appx`) | `windows/coda/build/orchestrator.mk` `sbom`, before `package_appx.py` | `sbom\collabora-office.cdx.json` in the install directory | `CollaboraOffice_<version>-<build>.cdx.json` |
 | macOS (App Store, `.dmg`) | `macos/add-sbom.sh`, on the universal bundle before it is exported | `Contents/Resources/sbom/` | `CollaboraOffice_<version>-<build>.cdx.json` |
-| Flatpak (Flathub, bundle) | `qt/flatpak/com.collaboraoffice.Office.json` | `/app/share/sbom/` | next to `CODA-Q.flatpak` |
+| Flatpak (Flathub, bundle) | `qt/flatpak/com.collaboraoffice.Office.json.in` | `/app/share/sbom/` | next to `CODA-Q.flatpak` |
 | Snap (Snap Store) | the `sbom` part of `snap/snapcraft.yaml` | `$SNAP/usr/share/sbom/` | archived with the `.snap` |
 | FreeBSD (port, pkg) | `post-install` of `qt/freebsd/editors/collabora-office` | `/usr/local/share/collabora-office/sbom/` | — |
 

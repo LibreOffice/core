@@ -167,7 +167,7 @@ migrated to the engine workdir:
   prebuilt `ENGINE_ASSETS` tarball instead of building the engine, that tarball
   must now also contain `workdir/UnpackedTarball/poco/include` and
   `workdir/LinkTarget/StaticLibrary/libPoco*.a`.
-+ **flatpak** (`qt/flatpak/com.collaboraoffice.Office.json`): the engine and
++ **flatpak** (`qt/flatpak/com.collaboraoffice.Office.json.in`): the engine and
   COOL are built in a single `collabora-office` module (engine in-tree first,
   then COOL), so the engine build dir is visible and POCO is found via
   `--with-lo-builddir=$(pwd)/engine` -- no `/app/core` staging. The flatpak

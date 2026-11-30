@@ -198,8 +198,9 @@ flatpak install org.kde.Sdk//6.10 \
 
 Build and export to a local repo:
 ```bash
+engine/solenv/bin/generate-flatpak-manifest.sh > com.collaboraoffice.Office.json
 flatpak-builder --repo=repo --force-clean --ccache build-dir \
-    qt/flatpak/com.collaboraoffice.Office.json
+    com.collaboraoffice.Office.json
 ```
 
 Create a `.flatpak` bundle from the repo:
@@ -217,8 +218,9 @@ flatpak --user install co-local com.collaboraoffice.Office
 
 To include debug symbols in the build, add `--keep-build-dirs` and export the debug extension:
 ```bash
+engine/solenv/bin/generate-flatpak-manifest.sh > com.collaboraoffice.Office.json
 flatpak-builder --repo=repo --force-clean --ccache --keep-build-dirs build-dir \
-    qt/flatpak/com.collaboraoffice.Office.json
+    com.collaboraoffice.Office.json
 flatpak build-bundle repo CollaboraOffice.Debug.flatpak \
     com.collaboraoffice.Office.Debug --runtime
 ```

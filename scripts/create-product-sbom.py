@@ -425,8 +425,15 @@ def system_library_components(engine_builddir, provided_by):
 
 
 def flatpak_platform(args, product_files):
-    with open(args.flatpak_manifest, encoding="utf-8") as f:
-        manifest = json.load(f)
+    if args.flatpak_manifest:
+        with open(args.flatpak_manifest, encoding="utf-8") as f:
+            manifest = json.load(f)
+    else:
+        generator = os.path.join(os.path.dirname(SCRIPT_DIR), "engine", "solenv",
+                                 "bin", "generate-flatpak-manifest.sh")
+        manifest = json.loads(subprocess.run([generator], check=True,
+                                             capture_output=True,
+                                             text=True).stdout)
     runtime = f"{manifest['runtime']}//{manifest['runtime-version']}"
     components = [{
         "name": manifest["runtime"],
@@ -1391,9 +1398,10 @@ def main():
         sub.add_argument("--hash-basis",
                          help="pre-signing: binaries are signed afterwards")
         sub.add_argument("--vex-url", default=DEFAULT_VEX_URL)
-        sub.add_argument("--flatpak-manifest", default=os.path.join(
-            os.path.dirname(SCRIPT_DIR), "qt", "flatpak",
-            "com.collaboraoffice.Office.json"))
+        sub.add_argument("--flatpak-manifest",
+                         help="the flatpak manifest; without it, the output "
+                              "of engine/solenv/bin/"
+                              "generate-flatpak-manifest.sh")
         sub.add_argument("--snap-stage-packages", action="append",
                          default=[],
                          help="a directory of the .debs a snap part stages")

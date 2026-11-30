@@ -1,0 +1,1002 @@
+{
+  "id": "com.collaboraoffice.Office",
+  "runtime": "org.kde.Platform",
+  "runtime-version": "6.11",
+  "sdk": "org.kde.Sdk",
+  "base": "io.qt.qtwebengine.BaseApp",
+  "base-version": "6.11",
+  "base-extensions": [
+    "io.qt.qtwebengine.BaseApp.Debug"
+  ],
+  "separate-locales": false,
+  "sdk-extensions": [
+    "org.freedesktop.Sdk.Extension.node20"
+  ],
+  "command": "coda-qt",
+  "finish-args": [
+    "--share=network",
+    "--share=ipc",
+    "--socket=fallback-x11",
+    "--socket=wayland",
+    "--socket=pulseaudio",
+    "--socket=cups",
+    "--env=LIBO_FLATPAK=1",
+    "--device=dri"
+  ],
+  "cleanup-commands": [
+    "/app/cleanup-BaseApp.sh"
+  ],
+  "cleanup": [
+    "/share/man"
+  ],
+  "build-options": {
+    "append-path": "/usr/lib/sdk/node20/bin:/usr/lib/libexec",
+    "no-debuginfo-compression": true
+  },
+  "modules": [
+    {
+      "name": "python3-lxml",
+      "buildsystem": "simple",
+      "build-commands": [
+        "pip3 install --verbose --exists-action=i --no-index --find-links=\"file://${PWD}\" --prefix=${FLATPAK_DEST} \"lxml==5.2.2\" --no-build-isolation"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "url": "https://gerrit.collaboraoffice.com/src/lxml-5.2.2.tar.gz",
+          "sha256": "bb2dc4898180bea79863d5487e5f9c7c34297414bad54bcd0f0852aee9cfdb87"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "python3-polib",
+      "buildsystem": "simple",
+      "build-commands": [
+        "pip3 install --verbose --exists-action=i --no-index --find-links=\"file://${PWD}\" --prefix=${FLATPAK_DEST} \"polib>=1.2,<1.3\" --no-build-isolation"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "url": "https://gerrit.collaboraoffice.com/src/polib-1.2.0-py2.py3-none-any.whl",
+          "sha256": "1c77ee1b81feb31df9bca258cbc58db1bbb32d10214b173882452c73af06d62d"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "cppunit",
+      "buildsystem": "autotools",
+      "config-opts": [
+        "--disable-static",
+        "--enable-shared",
+        "--disable-doxygen"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/CollaboraOnline/cppunit.git",
+          "tag": "cppunit-1.15.1",
+          "commit": "7e1c90fa717eb2253ca1901d4065f06b2469cfa2"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "rsync",
+      "buildsystem": "autotools",
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://gerrit.collaboraoffice.com/src/rsync-3.4.1.tar.gz",
+          "sha256": "2924bcb3a1ed8b551fc101f740b9f0fe0a202b115027647cf69850d65fd88c52"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "dbus",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dsystemd=disabled"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://gitlab.freedesktop.org/dbus/dbus.git",
+          "tag": "dbus-1.16.2",
+          "commit": "958bf9db2100553bcd2fe2a854e1ebb42e886054"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "at-spi2-core",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Ddbus_daemon=/app/bin/dbus-daemon"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://gitlab.gnome.org/GNOME/at-spi2-core.git",
+          "tag": "2.58.3",
+          "commit": "06ff5b19f6ec5b504267dbb8f0dad484fe7c8a16"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "libseat",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dlibseat-builtin=enabled"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://git.sr.ht/~kennylevinsen/seatd",
+          "tag": "0.9.3",
+          "commit": "daa8196e10b180b8b0caeafa8e5f860eb1bd6706"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "mtdev",
+      "buildsystem": "autotools",
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://gerrit.collaboraoffice.com/src/mtdev-1.1.7.tar.gz",
+          "sha256": "a55bd02a9af4dd266c0042ec608744fff3a017577614c057da09f1f4566ea32c"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "libevdev",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dtests=disabled"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://gitlab.freedesktop.org/libevdev/libevdev.git",
+          "tag": "libevdev-1.13.6",
+          "commit": "139b58e135184f66a35c2401771f3d8134f097ad"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "libinput",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dlibwacom=false",
+        "-Dtests=false"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://gitlab.freedesktop.org/libinput/libinput.git",
+          "tag": "1.19.4",
+          "commit": "6062273489fb49c6c01946f1c32d0bba0b485b90"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "hwdata",
+      "buildsystem": "simple",
+      "build-commands": [
+        "./configure --prefix=${FLATPAK_DEST} --disable-blacklist",
+        "make install"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/vcrhonek/hwdata.git",
+          "tag": "v0.393",
+          "commit": "2b7f8370a5b3b1552d8264b8665ed99ddfea0b57"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "libdisplay-info",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://gitlab.freedesktop.org/emersion/libdisplay-info.git",
+          "tag": "0.3.0",
+          "commit": "47a5590e9c4eb35d67651b8c05a55f1a48259329"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "wayland-protocols",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://gitlab.freedesktop.org/wayland/wayland-protocols.git",
+          "tag": "1.47",
+          "commit": "88223018d1b578d0d8869866da66d9608e05f928"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "weston",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dbackend-default=headless",
+        "-Dbackend-rdp=false",
+        "-Dbackend-vnc=false",
+        "-Dshell-lua=false"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://gitlab.freedesktop.org/wayland/weston.git",
+          "tag": "15.0.0",
+          "commit": "c9c305121cfb3427182eaf3761961094b1196b99"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "pycairo",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/pygobject/pycairo.git",
+          "tag": "v1.29.0",
+          "commit": "f2c40870be2d5e9d15ecee339e1d5e30d82c7959"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "pygobject",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://gerrit.collaboraoffice.com/src/pygobject-3.56.1.tar.gz",
+          "sha256": "2ec1cc8c55c7ffeebb97e58a9bba7aa1e74611f1173628084685446804a8881a"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "python3-test-deps",
+      "buildsystem": "simple",
+      "build-options": {
+        "build-args": [ "--share=network" ]
+      },
+      "build-commands": [
+        "pip3 install --prefix=${FLATPAK_DEST} numpy==2.2.4 Flask==3.0.0"
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "pyatspi",
+      "buildsystem": "meson",
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://gitlab.gnome.org/GNOME/pyatspi2.git",
+          "tag": "2.58.1",
+          "commit": "25badea274e4891a93e5c4255370e28fd7d4f7fd"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "selenium-webdriver-at-spi",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -Dm755 selenium-webdriver-at-spi.py ${FLATPAK_DEST}/lib/selenium-webdriver-at-spi/selenium-webdriver-at-spi.py",
+        "install -Dm644 app_roles.py ${FLATPAK_DEST}/lib/selenium-webdriver-at-spi/app_roles.py"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://invent.kde.org/sdk/selenium-webdriver-at-spi.git",
+          "commit": "48435224b551f3f65666688a560d770e92d7cbab"
+        }
+      ],
+      "cleanup": [ "*" ]
+    },
+    {
+      "name": "collabora-office",
+      "buildsystem": "simple",
+      "build-options": {
+        "arch": {
+          "x86_64": {
+            "prepend-pkg-config-path": "/app/lib/x86_64-linux-gnu/pkgconfig"
+          },
+          "aarch64": {
+            "prepend-pkg-config-path": "/app/lib/aarch64-linux-gnu/pkgconfig"
+          }
+        },
+        "build-args": [
+          "--share=network"
+        ],
+        "test-args": [
+          "--share=network",
+          "--env=QTWEBENGINEPROCESS_PATH=/app/lib/libexec/QtWebEngineProcess",
+          "--env=QTWEBENGINE_DISABLE_SANDBOX=1"
+        ]
+      },
+      "run-tests": true,
+      "test-commands": [
+        "make check-qtapp"
+      ],
+      "build-commands": [
+        "python3 scripts/create-product-sbom.py snapshot --tree /app --output sbom-preexisting.txt",
+        "cd engine && ./autogen.sh --with-distro=CPLinuxQtFlatpak --prefix=$(pwd)/inst && make && make distro-pack-install && make cmd cmd='$(SRCDIR)/solenv/bin/assemble-flatpak.sh com.collaboraoffice.Office'",
+        "autoreconf -vfi",
+        "./configure --prefix=/app --enable-qtapp --disable-server --enable-qtapp-tests --with-atspi-driver-path=/app/lib/selenium-webdriver-at-spi/selenium-webdriver-at-spi.py --enable-ld --with-lo-builddir=$(pwd)/engine --with-lokit-path=$(pwd)/engine/include --with-lo-path=/app/collaboraoffice --with-vendor=\"Collabora Productivity Limited\" --with-app-name=\"Collabora Office\" --with-info-url=https://collaboraoffice.com/",
+        "make",
+        "rm -rf /app/bin/collaboraoffice",
+        "make install"
+      ],
+      "ensure-writable": [
+        "/collaboraoffice/LICENSE.html"
+      ],
+      "post-install": [
+        "python3 scripts/insert-coda-license.py /app/collaboraoffice/LICENSE.html CODA-THIRDPARTYLICENSES.html",
+        "make product-sbom PRODUCT_SBOM_STEP=stage PRODUCT_SBOM_ARGS=\"--platform flatpak --tree /app --staging /app/share/sbom/.staging --engine-root collaboraoffice/ --preexisting $(pwd)/sbom-preexisting.txt --exclude 'lib/debug/*' --exclude 'share/man/*'\""
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "../../"
+        },
+        {
+          "type": "git",
+          "url": "https://gerrit.collaboraoffice.com/translations",
+          "branch": "main",
+          "dest": "engine/translations"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@CAIRO_TARBALL@",
+          "sha256": "@CAIRO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@CAIRO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@PIXMAN_TARBALL@",
+          "sha256": "@PIXMAN_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@PIXMAN_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@LIBJPEG_TURBO_TARBALL@",
+          "sha256": "@LIBJPEG_TURBO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@LIBJPEG_TURBO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@MD4C_TARBALL@",
+          "sha256": "@MD4C_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@MD4C_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_KARLA_TARBALL@",
+          "sha256": "@FONT_KARLA_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_KARLA_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_OPEN_SANS_TARBALL@",
+          "sha256": "@FONT_OPEN_SANS_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_OPEN_SANS_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@QUICKJS_TARBALL@",
+          "sha256": "@QUICKJS_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@QUICKJS_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@PDFIUM_TARBALL@",
+          "sha256": "@PDFIUM_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@PDFIUM_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@POCO_TARBALL@",
+          "sha256": "@POCO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@POCO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@AFDKO_TARBALL@",
+          "sha256": "@AFDKO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@AFDKO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ANTLR4CPPRUNTIME_TARBALL@",
+          "sha256": "@ANTLR4CPPRUNTIME_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ANTLR4CPPRUNTIME_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@XMLSEC_TARBALL@",
+          "sha256": "@XMLSEC_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@XMLSEC_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_CALADEA_TARBALL@",
+          "sha256": "@FONT_CALADEA_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_CALADEA_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_CARLITO_TARBALL@",
+          "sha256": "@FONT_CARLITO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_CARLITO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_DEJAVU_TARBALL@",
+          "sha256": "@FONT_DEJAVU_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_DEJAVU_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_GENTIUM_TARBALL@",
+          "sha256": "@FONT_GENTIUM_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_GENTIUM_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_LIBERATION_NARROW_TARBALL@",
+          "sha256": "@FONT_LIBERATION_NARROW_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_LIBERATION_NARROW_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_LIBERATION_TARBALL@",
+          "sha256": "@FONT_LIBERATION_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_LIBERATION_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_LINLIBERTINEG_TARBALL@",
+          "sha256": "@FONT_LINLIBERTINEG_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_LINLIBERTINEG_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_SOURCESANS_TARBALL@",
+          "sha256": "@FONT_SOURCESANS_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_SOURCESANS_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@BOOST_TARBALL@",
+          "sha256": "@BOOST_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@BOOST_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@COINOR_CBC_TARBALL@",
+          "sha256": "@COINOR_CBC_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@COINOR_CBC_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@COINOR_CGL_TARBALL@",
+          "sha256": "@COINOR_CGL_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@COINOR_CGL_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@COINOR_CLP_TARBALL@",
+          "sha256": "@COINOR_CLP_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@COINOR_CLP_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@COINOR_COINUTILS_TARBALL@",
+          "sha256": "@COINOR_COINUTILS_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@COINOR_COINUTILS_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@COINOR_OSI_TARBALL@",
+          "sha256": "@COINOR_OSI_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@COINOR_OSI_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@GLM_TARBALL@",
+          "sha256": "@GLM_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@GLM_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ABW_TARBALL@",
+          "sha256": "@ABW_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ABW_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@CDR_TARBALL@",
+          "sha256": "@CDR_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@CDR_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@EBOOK_TARBALL@",
+          "sha256": "@EBOOK_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@EBOOK_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ETONYEK_TARBALL@",
+          "sha256": "@ETONYEK_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ETONYEK_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@LIBEXTTEXTCAT_TARBALL@",
+          "sha256": "@LIBEXTTEXTCAT_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@LIBEXTTEXTCAT_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FREEHAND_TARBALL@",
+          "sha256": "@FREEHAND_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FREEHAND_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@LANGTAGREG_TARBALL@",
+          "sha256": "@LANGTAGREG_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@LANGTAGREG_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@LIBLANGTAG_TARBALL@",
+          "sha256": "@LIBLANGTAG_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@LIBLANGTAG_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@MSPUB_TARBALL@",
+          "sha256": "@MSPUB_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@MSPUB_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@MWAW_TARBALL@",
+          "sha256": "@MWAW_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@MWAW_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ODFGEN_TARBALL@",
+          "sha256": "@ODFGEN_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ODFGEN_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@PAGEMAKER_TARBALL@",
+          "sha256": "@PAGEMAKER_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@PAGEMAKER_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@REVENGE_TARBALL@",
+          "sha256": "@REVENGE_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@REVENGE_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@STAROFFICE_TARBALL@",
+          "sha256": "@STAROFFICE_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@STAROFFICE_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@VISIO_TARBALL@",
+          "sha256": "@VISIO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@VISIO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@WPD_TARBALL@",
+          "sha256": "@WPD_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@WPD_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@WPG_TARBALL@",
+          "sha256": "@WPG_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@WPG_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@WPS_TARBALL@",
+          "sha256": "@WPS_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@WPS_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ZMF_TARBALL@",
+          "sha256": "@ZMF_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ZMF_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@MDDS_TARBALL@",
+          "sha256": "@MDDS_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@MDDS_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_KUFI_ARABIC_TARBALL@",
+          "sha256": "@FONT_NOTO_KUFI_ARABIC_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_KUFI_ARABIC_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SANS_TARBALL@",
+          "sha256": "@FONT_NOTO_SANS_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SANS_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SERIF_TARBALL@",
+          "sha256": "@FONT_NOTO_SERIF_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SERIF_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SANS_ARABIC_TARBALL@",
+          "sha256": "@FONT_NOTO_SANS_ARABIC_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SANS_ARABIC_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_NASKH_ARABIC_TARBALL@",
+          "sha256": "@FONT_NOTO_NASKH_ARABIC_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_NASKH_ARABIC_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SANS_HEBREW_TARBALL@",
+          "sha256": "@FONT_NOTO_SANS_HEBREW_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SANS_HEBREW_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SERIF_HEBREW_TARBALL@",
+          "sha256": "@FONT_NOTO_SERIF_HEBREW_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SERIF_HEBREW_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SANS_ARMENIAN_TARBALL@",
+          "sha256": "@FONT_NOTO_SANS_ARMENIAN_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SANS_ARMENIAN_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SERIF_ARMENIAN_TARBALL@",
+          "sha256": "@FONT_NOTO_SERIF_ARMENIAN_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SERIF_ARMENIAN_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SANS_GEORGIAN_TARBALL@",
+          "sha256": "@FONT_NOTO_SANS_GEORGIAN_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SANS_GEORGIAN_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SERIF_GEORGIAN_TARBALL@",
+          "sha256": "@FONT_NOTO_SERIF_GEORGIAN_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SERIF_GEORGIAN_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SANS_LAO_TARBALL@",
+          "sha256": "@FONT_NOTO_SANS_LAO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SANS_LAO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SERIF_LAO_TARBALL@",
+          "sha256": "@FONT_NOTO_SERIF_LAO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SERIF_LAO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_NOTO_SANS_LISU_TARBALL@",
+          "sha256": "@FONT_NOTO_SANS_LISU_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_NOTO_SANS_LISU_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ORCUS_TARBALL@",
+          "sha256": "@ORCUS_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ORCUS_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@RAPTOR_TARBALL@",
+          "sha256": "@RAPTOR_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@RAPTOR_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@RASQAL_TARBALL@",
+          "sha256": "@RASQAL_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@RASQAL_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@REDLAND_TARBALL@",
+          "sha256": "@REDLAND_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@REDLAND_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_REEM_TARBALL@",
+          "sha256": "@FONT_REEM_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_REEM_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@EPUBGEN_TARBALL@",
+          "sha256": "@EPUBGEN_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@EPUBGEN_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@QXP_TARBALL@",
+          "sha256": "@QXP_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@QXP_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_ALEF_TARBALL@",
+          "sha256": "@FONT_ALEF_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_ALEF_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_AMIRI_TARBALL@",
+          "sha256": "@FONT_AMIRI_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_AMIRI_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_LIBRE_HEBREW_TARBALL@",
+          "sha256": "@FONT_LIBRE_HEBREW_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_LIBRE_HEBREW_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_SCHEHERAZADE_TARBALL@",
+          "sha256": "@FONT_SCHEHERAZADE_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_SCHEHERAZADE_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_AGDASIMA_TARBALL@",
+          "sha256": "@FONT_AGDASIMA_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_AGDASIMA_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_BACASIME_ANTIQUE_TARBALL@",
+          "sha256": "@FONT_BACASIME_ANTIQUE_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_BACASIME_ANTIQUE_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_BELANOSIMA_TARBALL@",
+          "sha256": "@FONT_BELANOSIMA_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_BELANOSIMA_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_CAPRASIMO_TARBALL@",
+          "sha256": "@FONT_CAPRASIMO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_CAPRASIMO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_LUGRASIMO_TARBALL@",
+          "sha256": "@FONT_LUGRASIMO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_LUGRASIMO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_LUMANOSIMO_TARBALL@",
+          "sha256": "@FONT_LUMANOSIMO_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_LUMANOSIMO_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_LUNASIMA_TARBALL@",
+          "sha256": "@FONT_LUNASIMA_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_LUNASIMA_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@LIBNUMBERTEXT_TARBALL@",
+          "sha256": "@LIBNUMBERTEXT_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@LIBNUMBERTEXT_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@DRAGONBOX_TARBALL@",
+          "sha256": "@DRAGONBOX_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@DRAGONBOX_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FAST_FLOAT_TARBALL@",
+          "sha256": "@FAST_FLOAT_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FAST_FLOAT_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ZXING_TARBALL@",
+          "sha256": "@ZXING_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ZXING_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FROZEN_TARBALL@",
+          "sha256": "@FROZEN_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FROZEN_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ZXCVBN_C_TARBALL@",
+          "sha256": "@ZXCVBN_C_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ZXCVBN_C_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@ARGON2_TARBALL@",
+          "sha256": "@ARGON2_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@ARGON2_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@LIBEOT_TARBALL@",
+          "sha256": "@LIBEOT_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@LIBEOT_TARBALL@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/extern/@OPENSYMBOL_TTF@",
+          "sha256": "@OPENSYMBOL_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@OPENSYMBOL_TTF@"
+        },
+        {
+          "url": "https://gerrit.collaboraoffice.com/src/@FONT_OPENDYSLEXIC_TARBALL@",
+          "sha256": "@FONT_OPENDYSLEXIC_SHA256SUM@",
+          "type": "file",
+          "dest": "engine/external/tarballs",
+          "dest-filename": "@FONT_OPENDYSLEXIC_TARBALL@"
+        }
+      ]
+    },
+    {
+      "name": "collabora-office-sbom",
+      "buildsystem": "simple",
+      "build-commands": [
+        "python3 /app/share/sbom/.staging/create-product-sbom.py finalize --tree /app --staging /app/share/sbom/.staging"
+      ]
+    }
+  ]
+}

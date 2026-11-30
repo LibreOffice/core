@@ -44,9 +44,6 @@ is no longer referenced:
 engine/download.lst
     OPENSYMBOL_SHA256SUM and OPENSYMBOL_TTF
 
-qt/flatpak/com.collaboraoffice.Office.json
-    the url, sha256 and dest-filename of the opens___.ttf source
-
 qt/freebsd/editors/collabora-office/Makefile
     the DISTFILES entry, then re-run makesum in the port
 
