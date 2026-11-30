@@ -280,6 +280,11 @@ class Sidebar extends SidebarBase {
 
 					this.markOverlayDeckCloseButton(sidebarData, activeDeckId);
 
+					// Core opens the Manage Changes deck by itself, for a click on a change bar
+					// and after a compare. That deck becomes the deck asked for, so it stays.
+					if (activeDeckId === 'SwManageChangesDeck')
+						this.setupTargetDeck('.uno:SidebarDeck.SwManageChangesDeck');
+
 					const target = this.deckState.targetDeckCommand;
 					if (target) {
 						var stateHandler = this.map['stateChangeHandler'];
