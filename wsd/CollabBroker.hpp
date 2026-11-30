@@ -158,6 +158,7 @@ class CollabBroker : public std::enable_shared_from_this<CollabBroker>
         std::string username;
         bool editing;
         std::string connection;
+        bool hasAvatar; ///< Whether the user's WOPI UserExtraInfo gave an avatar.
     };
     std::map<std::string, ExternalSession> _externalSessions;
 
@@ -264,9 +265,11 @@ public:
     /// user_list, and broadcast user_joined (plus editing_started
     /// if editing) to existing handlers.  Pushed in from
     /// DocumentBroker::addSession via a WebServerPoll callback.
+    /// The avatar is the address in the user's WOPI UserExtraInfo, or empty if there is none.
     void addExternalSession(const std::string& sessionId,
                             const std::string& userId,
                             const std::string& username,
+                            const std::string& avatar,
                             bool editing);
 
     // Broadcast editing_started for that /cool/ws session once it starts editing:

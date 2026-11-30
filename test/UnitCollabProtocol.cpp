@@ -1699,6 +1699,33 @@ private:
     std::shared_ptr<http::WebSocketSession> collabWs_;
 };
 
+// The test WOPI host's avatar address, which the tests give as the avatar in UserExtraInfo:
+static constexpr std::string_view AvatarPath = "/wopi/avatar/user.png";
+
+// The bytes that the test WOPI host answers with for its avatar address:
+static std::string const AvatarBytes = "avatar bytes";
+
+// Answers a request for the test WOPI host's avatar address with the avatar, as a host gives it
+// without the access token or other authorization. Returns false for any other address.
+static bool serveAvatar(Poco::Net::HTTPRequest const & request,
+                        std::shared_ptr<StreamSocket> const & socket)
+{
+    constexpr std::string_view testname = __func__;
+
+    Poco::URI const uri(request.getURI());
+    if (uri.getPath() != AvatarPath) {
+        return false;
+    }
+    for (auto const & param: uri.getQueryParameters()) {
+        LOK_ASSERT_MESSAGE("The avatar request has no access token", param.first != "access_token");
+    }
+    LOK_ASSERT_MESSAGE("The avatar request has no Authorization", !request.has("Authorization"));
+    http::Response response(http::StatusCode::OK);
+    response.setBody(AvatarBytes, "image/png");
+    socket->sendAndShutdown(response);
+    return true;
+}
+
 // The avatar of a user who joins reaches the other users as an address under /cool/collab/avatar
 // that carries the WOPISrc of the document, and that address answers with the avatar:
 class UnitCollabAvatar: public WopiTestServer {
@@ -1714,7 +1741,8 @@ public:
         Poco::Net::HTTPRequest const &, Poco::JSON::Object::Ptr & fileInfo) override
     {
         Poco::JSON::Object::Ptr extra = new Poco::JSON::Object();
-        extra->set("avatar", getWopiHostURI() + "/wopi/avatar/user.png?testname=UnitCollabAvatar");
+        extra->set(
+            "avatar", getWopiHostURI() + std::string(AvatarPath) + "?testname=UnitCollabAvatar");
         fileInfo->set("UserExtraInfo", extra);
     }
 
@@ -1722,20 +1750,8 @@ public:
         Poco::Net::HTTPRequest const & request, std::shared_ptr<StreamSocket> const & socket)
         override
     {
-        Poco::URI const uri(request.getURI());
-        if (uri.getPath() != "/wopi/avatar/user.png") {
-            return WopiTestServer::handleHttpGetRequest(request, socket);
-        }
-        for (auto const & param: uri.getQueryParameters()) {
-            LOK_ASSERT_MESSAGE(
-                "The avatar request has no access token", param.first != "access_token");
-        }
-        LOK_ASSERT_MESSAGE(
-            "The avatar request has no Authorization", !request.has("Authorization"));
-        http::Response response(http::StatusCode::OK);
-        response.setBody(AvatarBytes, "image/png");
-        socket->sendAndShutdown(response);
-        return true;
+        return serveAvatar(request, socket)
+               || WopiTestServer::handleHttpGetRequest(request, socket);
     }
 
     void invokeWSDTest() override {
@@ -1800,8 +1816,6 @@ private:
         return Uri::encode(
             getWopiHostURI() + "/wopi/files/0?access_token=anything&testname=UnitCollabAvatar");
     }
-
-    static inline std::string const AvatarBytes = "avatar bytes";
 
     STATE_ENUM(Phase, ConnectFirst, WaitFirstAuth, WaitJoined, Done) phase_;
 
@@ -2791,6 +2805,83 @@ private:
 
     std::shared_ptr<http::WebSocketSession> firstWs_;
     std::shared_ptr<http::WebSocketSession> secondWs_;
+};
+
+// A user who opens the document on /cool/ws reaches the users on /cool/collab with the avatar from
+// that user's UserExtraInfo, as an address under /cool/collab/avatar that answers with it:
+class UnitCollabExternalAvatar: public WopiTestServer {
+public:
+    UnitCollabExternalAvatar():
+        WopiTestServer("UnitCollabExternalAvatar"), phase_(Phase::Connect) {}
+
+    void configure(Poco::Util::LayeredConfiguration & config) override {
+        WopiTestServer::configure(config);
+        config.setBool("client_document_loading.enable", true);
+    }
+
+    void configCheckFileInfo(
+        Poco::Net::HTTPRequest const &, Poco::JSON::Object::Ptr & fileInfo) override
+    {
+        Poco::JSON::Object::Ptr extra = new Poco::JSON::Object();
+        extra->set("avatar", getWopiHostURI() + std::string(AvatarPath)
+                                 + "?testname=UnitCollabExternalAvatar");
+        fileInfo->set("UserExtraInfo", extra);
+    }
+
+    bool handleHttpGetRequest(
+        Poco::Net::HTTPRequest const & request, std::shared_ptr<StreamSocket> const & socket)
+        override
+    {
+        return serveAvatar(request, socket)
+               || WopiTestServer::handleHttpGetRequest(request, socket);
+    }
+
+    void invokeWSDTest() override {
+        switch (phase_) {
+        case Phase::Connect:
+            TRANSITION_STATE(phase_, Phase::WaitAuth);
+            // The WOPISrc of a document of its own, followed by the test name for the request to
+            // coolwsd:
+            collabWs_ = startCollabConnection(
+                socketPoll(),
+                Uri::encode(getWopiHostURI() + "/wopi/files/7?testname=UnitCollabExternalAvatar")
+                    + "&testname=UnitCollabExternalAvatar",
+                "anything");
+            break;
+        case Phase::WaitAuth:
+            if (!pollCollabMessage(collabWs_, "user_list")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitJoined);
+            initWebsocket("/wopi/files/7?access_token=anything");
+            WSD_CMD("load url=" + getWopiSrc());
+            break;
+        case Phase::WaitJoined: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(collabWs_, "user_joined");
+            if (!msg) {
+                break;
+            }
+            std::string const avatar = msg->getObject("user")->optValue<std::string>("avatar", "");
+            LOK_ASSERT_MESSAGE("The avatar is at " + avatar,
+                               avatar.starts_with("/cool/collab/avatar?"));
+            std::shared_ptr<http::Response const> const response = http::get(
+                helpers::getTestServerURI(), avatar + "&testname=UnitCollabExternalAvatar");
+            LOK_ASSERT_EQUAL(http::StatusCode::OK, response->statusLine().statusCode());
+            LOK_ASSERT_EQUAL(AvatarBytes, response->getBody());
+            TRANSITION_STATE(phase_, Phase::Done);
+            collabWs_->asyncShutdown();
+            passTest("The user on /cool/ws reached the users on /cool/collab with an avatar");
+            break;
+        }
+        case Phase::Done:
+            break;
+        }
+    }
+
+private:
+    STATE_ENUM(Phase, Connect, WaitAuth, WaitJoined, Done) phase_;
+
+    std::shared_ptr<http::WebSocketSession> collabWs_;
 };
 
 // The fetch address answers only GET, and the upload address only POST, and a request with
@@ -4484,6 +4575,7 @@ UnitBase** unit_create_wsd_multi(void)
                                 new UnitCollabLocalEditors(),
                                 new UnitCollabLocalEditorConnections(),
                                 new UnitCollabExternalEditing(),
+                                new UnitCollabExternalAvatar(),
                                 new UnitCollabMethods(), new UnitCollabRouting(),
                                 new UnitCollabFetchRedirect(),
                                 new UnitCollabFetchRelativeRedirect(),

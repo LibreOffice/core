@@ -223,6 +223,18 @@ namespace
 {
 DocumentBroker::BrokerFactory GlobalBrokerFactory;
 
+#if !MOBILEAPP
+/// The address of the avatar in the WOPI UserExtraInfo of a user, or empty if it gives none.
+std::string getAvatarOfUser(const std::string& userExtraInfo)
+{
+    Poco::JSON::Object::Ptr extra;
+    if (userExtraInfo.empty() || !JsonUtil::parseJSON(userExtraInfo, extra) || !extra)
+        return std::string();
+
+    return extra->optValue<std::string>("avatar", std::string());
+}
+#endif
+
 /// How long to wait before asking again, when a host is too busy to refresh a
 /// lock we already hold. Used only when the host doesn't say in Retry-After.
 constexpr std::chrono::seconds LockRetryDelay(30);
@@ -5682,14 +5694,15 @@ std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& ses
             const std::string sessionId = id;
             const std::string userId = session->getUserId();
             const std::string username = session->getUserName();
+            const std::string avatar = getAvatarOfUser(session->getUserExtraInfo());
             const bool editing = session->getClientEditMode().value_or(false);
             const std::string docKey = _docKey;
             poll->addCallback(
-                [sessionId, userId, username, editing, docKey]
+                [sessionId, userId, username, avatar, editing, docKey]
                 {
                     if (auto cb = findCollabBroker(docKey))
                         cb->addExternalSession(sessionId, userId,
-                                               username, editing);
+                                               username, avatar, editing);
                 });
         }
 
@@ -5989,6 +6002,7 @@ void DocumentBroker::pushSessionsToCollabBroker()
         std::string sessionId;
         std::string userId;
         std::string username;
+        std::string avatar;
         bool editing;
     };
     std::vector<Snapshot> snapshot;
@@ -5999,6 +6013,7 @@ void DocumentBroker::pushSessionsToCollabBroker()
             continue;
         snapshot.push_back({session->getId(), session->getUserId(),
                             session->getUserName(),
+                            getAvatarOfUser(session->getUserExtraInfo()),
                             session->getClientEditMode().value_or(false)});
     }
     if (snapshot.empty())
@@ -6015,7 +6030,7 @@ void DocumentBroker::pushSessionsToCollabBroker()
             return;
         for (const auto& s : snapshot)
             cb->addExternalSession(s.sessionId, s.userId,
-                                   s.username, s.editing);
+                                   s.username, s.avatar, s.editing);
     });
 #endif
 }

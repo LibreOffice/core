@@ -312,26 +312,25 @@ void CollabBroker::askLocalEditorsToJoin(std::string const & userId, std::string
 
 namespace
 {
-/// Serialize a handler's user info as a JSON object (fields: id,
-/// name, and avatar if present).
+/// Serialize a user's info as a JSON object (fields: id, name,
+/// connection, and avatar if the user has one).
 ///
 /// The avatar URL is rewritten to a server-hosted proxy
 /// (/cool/collab/avatar?...) which returns the cached image bytes.
 /// This avoids two problems with forwarding the raw WOPI avatar
 /// URL: cross-origin fetches from cool.html don't carry the
 /// integrator's session cookies, and CSP may block them.
-void appendUserJson(std::ostringstream& oss,
-                    const std::string& wopiSrc,
-                    const std::string& brokerTag,
-                    const std::shared_ptr<CollabSocketHandler>& h)
+void appendUserJson(std::ostringstream& oss, const std::string& wopiSrc,
+                    const std::string& brokerTag, const std::string& userId,
+                    const std::string& username, const std::string& connection, bool hasAvatar)
 {
-    oss << "{\"id\":\"" << JsonUtil::escapeJSONValue(h->getUserId()) << "\""
-           ",\"name\":\"" << JsonUtil::escapeJSONValue(h->getUsername()) << "\""
-           ",\"connection\":\"" << JsonUtil::escapeJSONValue(h->getHandlerId()) << "\"";
-    if (!h->getAvatar().empty())
+    oss << "{\"id\":\"" << JsonUtil::escapeJSONValue(userId) << "\""
+           ",\"name\":\"" << JsonUtil::escapeJSONValue(username) << "\""
+           ",\"connection\":\"" << JsonUtil::escapeJSONValue(connection) << "\"";
+    if (hasAvatar)
     {
         std::string proxy = "/cool/collab/avatar?userId="
-            + Uri::encode(h->getUserId())
+            + Uri::encode(userId)
             + "&token=" + brokerTag + collabRoutingParameters(wopiSrc);
         oss << ",\"avatar\":\""
             << JsonUtil::escapeJSONValue(proxy) << "\"";
@@ -339,18 +338,22 @@ void appendUserJson(std::ostringstream& oss,
     oss << '}';
 }
 
-/// Serialize an ExternalSession as a JSON user object.  No avatar
-/// field: we don't carry the avatar URL from the /cool/ws session
-/// over, so the cool.html renderer falls back to the default icon.
-std::string externalUserJson(const std::string& userId,
-                             const std::string& username,
-                             std::string const & connection)
+void appendUserJson(std::ostringstream& oss,
+                    const std::string& wopiSrc,
+                    const std::string& brokerTag,
+                    const std::shared_ptr<CollabSocketHandler>& h)
+{
+    appendUserJson(oss, wopiSrc, brokerTag, h->getUserId(), h->getUsername(), h->getHandlerId(),
+                   !h->getAvatar().empty());
+}
+
+/// Serialize a plain-COOL (/cool/ws) session's user as a JSON user object.
+std::string externalUserJson(const std::string& wopiSrc, const std::string& brokerTag,
+                             const std::string& userId, const std::string& username,
+                             const std::string& connection, bool hasAvatar)
 {
     std::ostringstream oss;
-    oss << "{\"id\":\"" << JsonUtil::escapeJSONValue(userId) << "\""
-           ",\"name\":\"" << JsonUtil::escapeJSONValue(username) << "\""
-           ",\"connection\":\"" << JsonUtil::escapeJSONValue(connection) << "\"";
-    oss << '}';
+    appendUserJson(oss, wopiSrc, brokerTag, userId, username, connection, hasAvatar);
     return oss.str();
 }
 } // namespace
@@ -381,8 +384,8 @@ std::string CollabBroker::getUserListJson(const std::shared_ptr<CollabSocketHand
         if (!first)
             oss << ',';
         first = false;
-        oss << externalUserJson(
-            ext.userId, ext.username, ext.connection);
+        oss << externalUserJson(_wopiSrc, tag, ext.userId, ext.username, ext.connection,
+                                ext.hasAvatar);
     }
 
     oss << "],\"editingActive\":" << (_editingStarted ? "true" : "false")
@@ -553,11 +556,12 @@ CollabBroker::lookupAvatar(const std::string& userId) const
 void CollabBroker::addExternalSession(const std::string& sessionId,
                                       const std::string& userId,
                                       const std::string& username,
+                                      const std::string& avatar,
                                       bool editing)
 {
     std::string const connection = generateHandlerId();
     const std::string userJson = externalUserJson(
-        userId, username, connection);
+        _wopiSrc, getCurrentAccessToken(), userId, username, connection, !avatar.empty());
     const std::string joined =
         "{\"type\":\"user_joined\",\"user\":" + userJson + "}";
     const std::string editStarted = editing
@@ -566,9 +570,13 @@ void CollabBroker::addExternalSession(const std::string& sessionId,
 
     std::lock_guard<std::mutex> lock(_mutex);
     auto [it, inserted] = _externalSessions.emplace(
-        sessionId, ExternalSession{userId, username, editing, connection});
+        sessionId, ExternalSession{userId, username, editing, connection, !avatar.empty()});
     if (!inserted)
         return;
+
+    // The /cool/collab/avatar address in the user JSON gives the image at this address:
+    if (!avatar.empty())
+        _avatars[userId] = UserAvatar{avatar};
 
     LOG_INF("CollabBroker [" << _docKey << "]: external session ["
             << sessionId << "] joined, editing: " << editing);
@@ -589,13 +597,15 @@ void CollabBroker::addExternalSession(const std::string& sessionId,
 
 void CollabBroker::removeExternalSession(const std::string& sessionId)
 {
+    const std::string tag = getCurrentAccessToken();
     std::lock_guard<std::mutex> lock(_mutex);
     auto it = _externalSessions.find(sessionId);
     if (it == _externalSessions.end())
         return;
 
-    const std::string userJson = externalUserJson(
-        it->second.userId, it->second.username, it->second.connection);
+    const std::string userJson
+        = externalUserJson(_wopiSrc, tag, it->second.userId, it->second.username,
+                           it->second.connection, it->second.hasAvatar);
     _externalSessions.erase(it);
     updateEditingStarted();
 
@@ -626,6 +636,7 @@ bool CollabBroker::isUploadedTime(std::string const & time) const {
 }
 
 void CollabBroker::startExternalEditing(std::string const & sessionId) {
+    std::string const tag = getCurrentAccessToken();
     std::scoped_lock const lock(_mutex);
     auto const it = _externalSessions.find(sessionId);
     if (it == _externalSessions.end() || it->second.editing) {
@@ -635,7 +646,9 @@ void CollabBroker::startExternalEditing(std::string const & sessionId) {
     _editingStarted = true;
     std::string const message
         = "{\"type\":\"editing_started\",\"user\":"
-        + externalUserJson(it->second.userId, it->second.username, it->second.connection) + "}";
+        + externalUserJson(_wopiSrc, tag, it->second.userId, it->second.username,
+                           it->second.connection, it->second.hasAvatar)
+        + "}";
     for (auto const & weakHandler: _handlers) {
         if (auto const h = weakHandler.lock()) {
             h->sendTextMessage(message);
@@ -672,7 +685,8 @@ void CollabBroker::dumpState(std::ostream& os) const
     for (const auto& [sessionId, session] : _externalSessions)
         os << "\n    " << sessionId << ": userId " << Anonymizer::anonymize(session.userId)
            << ", username " << Anonymizer::anonymize(session.username) << ", editing "
-           << session.editing << ", connection " << session.connection;
+           << session.editing << ", connection " << session.connection << ", hasAvatar "
+           << session.hasAvatar;
     os << "\n  uploadedTimes [" << _uploadedTimes.size() << "]:";
     for (std::string const & time: _uploadedTimes) {
         os << ' ' << time;
