@@ -153,6 +153,9 @@ private:
     void            UpdateValueList ( size_t nList );
     void            UpdateHdrInValueList( size_t nList );
     void            ClearValueList  ( size_t nList );
+    void            SetRowSensitive ( size_t nRow, bool bSensitive );
+    void            ClearRowsFrom   ( size_t nRow );
+    void            ClearEntriesFrom( size_t nEntry );
     void            UpdateColorList ( size_t nList );
     size_t          GetFieldSelPos  ( SCCOL nField );
     ScQueryItem*    GetOutputItem   ();
@@ -161,7 +164,10 @@ private:
                                       OUString& rValStr );
 
     // Handler:
-    DECL_LINK( LbSelectHdl,  weld::ComboBox&, void );
+    DECL_LINK( ConnectSelectHdl, weld::ComboBox&, void );
+    DECL_LINK( FieldSelectHdl, weld::ComboBox&, void );
+    DECL_LINK( CondSelectHdl, weld::ComboBox&, void );
+    DECL_LINK( ColorSelectHdl, weld::ComboBox&, void );
     DECL_LINK( ValModifyHdl, weld::ComboBox&, void );
     DECL_LINK( CheckBoxHdl,  weld::Toggleable&, void );
     DECL_LINK( BtnClearHdl,  weld::Button&, void );
