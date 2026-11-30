@@ -1804,7 +1804,7 @@ WW8TabDesc::WW8TabDesc(SwWW8ImplReader* pIoClass, WW8_CP nStartCp) :
         WW8_TablePos *pTabPos  = nullptr;
 
         // search end of a tab row
-        if(!(m_pIo->SearchRowEnd(pPap, nStartCp, m_pIo->m_nInTable)))
+        if (m_nRows == SAL_MAX_INT16 || !(m_pIo->SearchRowEnd(pPap, nStartCp, m_pIo->m_nInTable)))
         {
             m_bOk = false;
             break;
