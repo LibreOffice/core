@@ -37,6 +37,7 @@
 #include <editeng/outliner.hxx>
 #include <editeng/unoforou.hxx>
 #include <editeng/unoviwou.hxx>
+#include <editeng/editobj.hxx>
 #include <editeng/outlobj.hxx>
 #include <svx/svdotext.hxx>
 #include <svx/svdpage.hxx>
@@ -787,6 +788,20 @@ void SvxTextEditSourceImpl::UpdateData()
             if (bEmptyText && mpObject->IsEmptyPresObj())
                 return;
 
+            // On a master page the forwarder hands out the text an empty placeholder holds, which
+            // is the prompt it shows, so formatting applied to the placeholder comes back here as
+            // that whole prompt. The characters are the ones the object already holds, so the
+            // placeholder keeps the formatting and stays empty.
+            bool bHoldsItsOwnPrompt = false;
+            if (mpObject->IsEmptyPresObj() && mpObject->getSdrPageFromSdrObject()
+                && mpObject->getSdrPageFromSdrObject()->IsMasterPage())
+            {
+                const OutlinerParaObject* pHeld = mpText->GetOutlinerParaObject();
+                bHoldsItsOwnPrompt = pHeld
+                                     && pHeld->GetTextObject().GetText()
+                                            == mpOutliner->GetEditEngine().GetText();
+            }
+
             SdrTextObj* pTextObj = DynCastSdrTextObj( mpObject );
             if( pTextObj )
             {
@@ -800,7 +815,7 @@ void SvxTextEditSourceImpl::UpdateData()
                 }
             }
 
-            if( mpObject->IsEmptyPresObj() )
+            if( mpObject->IsEmptyPresObj() && !bHoldsItsOwnPrompt )
                 mpObject->SetEmptyPresObj(false);
         }
     }

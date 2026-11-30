@@ -580,6 +580,26 @@ CPPUNIT_TEST_FIXTURE(SdExportTest1, testEmptyShapeKeepsWhereItsTextSits)
                              .get<drawing::TextVerticalAdjust>());
 }
 
+// A master page states no text for a placeholder that the document left empty.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testEmptyMasterPlaceholderStatesNoText)
+{
+    // Given a presentation whose masters hold outline placeholders with no text of their own:
+    createSdImpressDoc("pptx/bnc887230.pptx");
+
+    save(TestFilter::ODP);
+
+    // Each of them is saved as a placeholder waiting for text.
+    xmlDocUniquePtr pStyles = parseExport(u"styles.xml"_ustr);
+    static constexpr OString aOutlinePlaceholders
+        = "/office:document-styles/office:master-styles/style:master-page"
+          "/draw:frame[@presentation:class='outline']"_ostr;
+    assertXPath(pStyles, aOutlinePlaceholders + "[@presentation:placeholder='true']", 24);
+
+    // Without the fix in place, the prompt that such a placeholder shows was saved as text of
+    // the document, in the language of whoever saved the file.
+    assertXPath(pStyles, aOutlinePlaceholders + "//text:p", 0);
+}
+
 CPPUNIT_TEST_FIXTURE(SdExportTest1, testImpressPasswordExport)
 {
     std::vector<TestFilter> vFormat{ TestFilter::ODP, TestFilter::PPTX };
