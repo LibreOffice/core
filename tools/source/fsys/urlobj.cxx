@@ -4866,6 +4866,15 @@ bool isExoticNestedProtocol(const OUString& rURL, sal_Int32 nStart)
 
 }
 
+bool INetURLObject::IsLocalFile() const
+{
+    if (m_eScheme != INetProtocol::File || !GetHost().isEmpty())
+        return false;
+    // On Windows a path that starts with two separators names a network share.
+    OUString aPath(GetURLPath(DecodeMechanism::WithCharset));
+    return !aPath.startsWith("//") && !aPath.startsWith("/\\");
+}
+
 bool INetURLObject::IsExoticProtocol() const
 {
     if (m_eScheme == INetProtocol::Slot ||

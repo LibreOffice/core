@@ -912,6 +912,9 @@ public:
     // be accepted from an outside controlled source
     bool IsExoticProtocol() const;
 
+    // A file URL with no host, whose path is not a network share name.
+    bool IsLocalFile() const;
+
 private:
     // General Structure:
 
