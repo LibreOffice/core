@@ -144,6 +144,61 @@ function _findPlaceAtPoint(textLayer, clientX, clientY, afterTheCharacter) {
 	return null;
 }
 
+function _lineTexts(textLayer) {
+	const lines = [''];
+	for (const child of textLayer.children) {
+		if (child.tagName === 'BR')
+			lines.push('');
+		else
+			lines[lines.length - 1] += child.textContent;
+	}
+
+	return lines;
+}
+
+// The word the column stands on, or null on whitespace, on punctuation and past the text.
+function _wordAround(text, column) {
+	if (column < 0 || column >= text.length)
+		return null;
+
+	const word = cool.segmenter('word').segment(text).containing(column);
+	return word && word.isWordLike
+		? { start: word.index, end: word.index + word.segment.length }
+		: null;
+}
+
+// The last tap, kept outside the control so a rebuild of the field does not lose the count.
+// answered is true once that tap has chosen a word of its own.
+let _lastTap = null;
+
+function _goesWithLastTap(point) {
+	return (
+		_lastTap !== null &&
+		Date.now() - _lastTap.time < app.LOUtil.tapsTogetherTime &&
+		Math.abs(point.clientX - _lastTap.x) < app.LOUtil.tapsTogetherDistance &&
+		Math.abs(point.clientY - _lastTap.y) < app.LOUtil.tapsTogetherDistance
+	);
+}
+
+// A fourth tap starts the count again from one.
+function _countTap(point) {
+	const count = _goesWithLastTap(point) && _lastTap.count < 3 ? _lastTap.count + 1 : 1;
+	_lastTap = {
+		x: point.clientX,
+		y: point.clientY,
+		time: Date.now(),
+		count: count,
+		answered: false,
+	};
+	return count;
+}
+
+// True when the mouse event comes from a tap that has chosen a word already. The browser makes
+// those events a moment after the touch ends, at the place the finger left.
+function _answeredTap(event) {
+	return _lastTap !== null && _lastTap.answered && _goesWithLastTap(event);
+}
+
 function _appendText(cursorLayer, text, style) {
 	var span = window.L.DomUtil.create('span', style);
 	span.innerText = text;
@@ -397,16 +452,9 @@ function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, te
 }
 
 function _selectAllText(textLayer, builder, id) {
-	let endX = 0;
-	let endY = 0;
-	for (const child of textLayer.children) {
-		if (child.tagName === 'BR') {
-			endX = 0;
-			endY++;
-		} else {
-			endX++;
-		}
-	}
+	const lines = _lineTexts(textLayer);
+	const endY = lines.length - 1;
+	const endX = lines[endY].length;
 
 	builder.callback(
 		'edit',
@@ -639,24 +687,62 @@ function _formulabarEditControl(parentContainer, data, builder) {
 		builder.map._textInput.focus(true);
 	};
 
-	// Sends the selection made in the layer to the document and gives it the keyboard.
-	const handFieldOver = function () {
+	// Gives the field over to the document, which takes the keyboard. sendSelection sends the
+	// selection standing in the layer along with it.
+	const handFieldOver = function (sendSelection) {
 		pointerFocus = false;
 		buttonHeld = false;
 		window.removeEventListener('mouseup', textSelectionHandler);
-		grabEditFocus(true);
+		grabEditFocus(sendSelection);
 	};
+
+	// The selection the taps stand for, as "startX;endX;startY;endY", or null for a caret.
+	const selectionByTaps = function (point, count) {
+		const place = _findPlaceAtPoint(textLayer, point.clientX, point.clientY, false);
+		if (!place)
+			return null;
+
+		const text = _lineTexts(textLayer)[place.line];
+		const range = count === 2
+			? _wordAround(text, place.column)
+			: { start: 0, end: text.length };
+		if (!range)
+			return null;
+
+		return range.start + ';' + range.end + ';' + place.line + ';' + place.line;
+	};
+
+	// A quick second tap gets no click from WebKit, so the taps are counted on the touch end,
+	// which always arrives. A single tap waits for its click, since the caret it sends is the
+	// one the browser puts in the layer once the touch is over.
+	textLayer.addEventListener('touchend', function (event) {
+		if (isInactive() || event.touches.length > 0 || event.changedTouches.length !== 1)
+			return;
+
+		const finger = event.changedTouches[0];
+		const taps = _countTap(finger);
+		const selection = taps > 1 ? selectionByTaps(finger, taps) : null;
+		if (selection === null)
+			return;
+
+		_lastTap.answered = true;
+		handFieldOver(false);
+		builder.callback('edit', 'textselection', {id: container.id}, selection, builder);
+
+		// This touch is spent, so the browser makes no mouse events out of it.
+		event.preventDefault();
+	}, { passive: false });
 
 	var textSelectionHandler = function(event) {
 		pointerFocus = false;
 		buttonHeld = false;
 
-		if (isInactive()) {
+		if (isInactive() || _answeredTap(event)) {
 			event.preventDefault();
 			return;
 		}
 
-		handFieldOver();
+		handFieldOver(true);
 
 		event.preventDefault();
 	};
@@ -706,7 +792,7 @@ function _formulabarEditControl(parentContainer, data, builder) {
 		if (event.ctrlKey || event.metaKey || event.altKey || STATE_KEYS.includes(event.key))
 			return;
 
-		handFieldOver();
+		handFieldOver(true);
 
 		builder.map._textInput._onKeyDown(event);
 		builder.map.keyboard._onKeyDown(event);

@@ -19,38 +19,7 @@
  */
 
 namespace cool {
-	// The part of Intl.Segmenter that the caret moves use, typed here for older type libraries.
-	interface Segment {
-		index: number;
-		segment: string;
-		/// With word granularity, true for a word and false for whitespace or punctuation.
-		isWordLike?: boolean;
-	}
-
-	interface Segmenter {
-		segment(
-			text: string,
-		): Iterable<Segment> & { containing(index: number): Segment | undefined };
-	}
-
-	// One segmenter for each granularity, made on first use, or null without Intl.Segmenter.
-	const segmenters = new Map<string, Segmenter | null>();
-
-	function segmenter(granularity: 'grapheme' | 'word'): Segmenter | null {
-		let found = segmenters.get(granularity);
-		if (found === undefined) {
-			const Segmenter = (Intl as any).Segmenter;
-			found =
-				typeof Segmenter === 'function' ?
-					(new Segmenter(undefined, { granularity }) as Segmenter)
-				:	null;
-			segmenters.set(granularity, found);
-		}
-		return found;
-	}
-
-	// The boundary one grapheme cluster from index, or null at the edge of the text. Without
-	// grapheme support, a step goes over one code point.
+	// The boundary one grapheme cluster from index, or null at the edge of the text.
 	export function graphemeBoundary(
 		text: string,
 		index: number,
@@ -58,22 +27,11 @@ namespace cool {
 	): number | null {
 		if (step > 0 ? index >= text.length : index <= 0) return null;
 
-		const graphemes = segmenter('grapheme');
-		if (graphemes) {
-			const segment = graphemes
-				.segment(text)
-				.containing(step > 0 ? index : index - 1);
-			if (!segment) return null;
-			return step > 0 ? segment.index + segment.segment.length : segment.index;
-		}
-
-		const next = index + step;
-		const splitsPair =
-			next > 0 &&
-			next < text.length &&
-			isHighSurrogate(text.charCodeAt(next - 1)) &&
-			isLowSurrogate(text.charCodeAt(next));
-		return splitsPair ? next + step : next;
+		const segment = segmenter('grapheme')
+			.segment(text)
+			.containing(step > 0 ? index : index - 1);
+		if (!segment) return null;
+		return step > 0 ? segment.index + segment.segment.length : segment.index;
 	}
 
 	// The runs of a paragraph that a caret can move in, or null when the paragraph has no runs,
@@ -91,12 +49,11 @@ namespace cool {
 		return textRuns.some((run) => index >= run.start && index <= run.end);
 	}
 
-	// The offsets where words start in the text, or null without word support. Punctuation
-	// counts as a word and whitespace does not, as in the engine.
-	function wordStarts(text: string): number[] | null {
-		const words = segmenter('word');
-		if (!words) return null;
+	// The offsets where words start in the text. Punctuation counts as a word and whitespace
+	// does not, as in the engine.
+	function wordStarts(text: string): number[] {
 		const starts: number[] = [];
+		const words = segmenter('word');
 		for (const segment of words.segment(text))
 			if (segment.segment.trim() !== '') starts.push(segment.index);
 		return starts;
@@ -123,9 +80,9 @@ namespace cool {
 	): CaretSpan | null {
 		const textRuns = movableRuns(position.objectRuns, logical.paragraph);
 		if (!textRuns) return null;
-		const words = segmenter('word');
-		if (!words) return null;
-		const segment = words.segment(textRuns[0].text).containing(logical.index);
+		const segment = segmenter('word')
+			.segment(textRuns[0].text)
+			.containing(logical.index);
 		if (!segment) return null;
 		const whitespace = segment.segment.trim() === '';
 		if (!whitespace && !segment.isWordLike) return null;
@@ -172,7 +129,6 @@ namespace cool {
 		if (!textRuns) return null;
 		const text = textRuns[0].text;
 		const starts = wordStarts(text);
-		if (!starts) return null;
 
 		let index: number;
 		if (step > 0) {

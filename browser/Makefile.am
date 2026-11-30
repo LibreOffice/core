@@ -572,6 +572,7 @@ COOL_JS_LST =\
 	src/app/Events.ts \
 	src/app/Rectangle.ts \
 	src/app/Util.ts \
+	src/app/TextSegmenter.ts \
 	src/app/LOUtil.ts \
 	src/app/SlideAvatars.ts \
 	src/app/iface/DocLayer.Interface.ts \

@@ -23,6 +23,7 @@
 /// <reference path="../src/app/DocUtil.ts" />
 /// <reference path="../src/app/SlideAvatars.ts" />
 /// <reference path="../src/app/LocaleService.ts" />
+/// <reference path="../src/app/TextSegmenter.ts" />
 /// <reference path="../src/app/LayoutingService.ts" />
 /// <reference path="../src/control/jsdialog/Util.GenerateTableIcon.ts" />
 /// <reference path="../src/app/TableStylesService.ts" />

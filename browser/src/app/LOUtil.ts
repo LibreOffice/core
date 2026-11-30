@@ -193,6 +193,10 @@ class LOUtil {
 	// Time in milliseconds a touch has to stay down to count as a long press.
 	public static readonly longPressTime = 550;
 
+	// Taps this close together, in milliseconds and in CSS pixels, go together as one gesture.
+	public static readonly tapsTogetherTime = 400;
+	public static readonly tapsTogetherDistance = 30;
+
 	// Whether the integration offers a file chooser of its own, which is the
 	// way a file other than the open document can be picked at all. wopi is
 	// the CheckFileInfo property set of the document.

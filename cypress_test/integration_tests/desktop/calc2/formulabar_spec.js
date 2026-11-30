@@ -4,6 +4,55 @@
 var helper = require('../../common/helper');
 var calcHelper = require('../../common/calc_helper');
 
+var textLayer = '#sc_input_window .ui-custom-textarea-text-layer';
+var selectionSpan = '#sc_input_window .ui-custom-textarea-cursor-layer .selection';
+
+// Taps the character of the formula bar at an index of its first line, counting from zero. The
+// layer holds one span per character. A touch screen gives a quick second tap no mouse event at
+// all, so the tap here is touches alone.
+function tapCharacter(win, index) {
+	var layer = win.document.querySelector(textLayer);
+	var rectangle = layer.children[index].getBoundingClientRect();
+	var touch = new win.Touch({
+		identifier: 1,
+		target: layer,
+		clientX: rectangle.left + rectangle.width / 2,
+		clientY: rectangle.top + rectangle.height / 2,
+	});
+
+	layer.dispatchEvent(new win.TouchEvent('touchstart', {
+		bubbles: true,
+		cancelable: true,
+		touches: [touch],
+		targetTouches: [touch],
+		changedTouches: [touch],
+	}));
+	layer.dispatchEvent(new win.TouchEvent('touchend', {
+		bubbles: true,
+		cancelable: true,
+		touches: [],
+		targetTouches: [],
+		changedTouches: [touch],
+	}));
+}
+
+function showInFormulabar(text) {
+	cy.getFrameWindow().then(function(win) {
+		calcHelper.enterCellAddressAndConfirm(win, 'A1');
+	});
+	helper.typeIntoDocument(text + '{enter}');
+	cy.getFrameWindow().then(function(win) {
+		calcHelper.enterCellAddressAndConfirm(win, 'A1');
+	});
+	cy.cGet(textLayer).should('have.text', text);
+}
+
+function waitForCore() {
+	cy.getFrameWindow().then(function(win) {
+		return helper.processToIdle(win);
+	});
+}
+
 describe(['tagdesktop'], 'Formulabar in readonly mode', function() {
 
 	beforeEach(function() {
@@ -66,7 +115,6 @@ describe(['tagdesktop'], 'Formulabar tests', function() {
 			calcHelper.enterCellAddressAndConfirm(win, 'A1');
 		});
 
-		var textLayer = '#sc_input_window .ui-custom-textarea-text-layer';
 		cy.cGet(textLayer).should('have.text', 'ONE TWO THREE');
 
 		// Press before the "T" of "TWO", drag left to select "ONE " and release the mouse
@@ -103,7 +151,6 @@ describe(['tagdesktop'], 'Formulabar tests', function() {
 			calcHelper.enterCellAddressAndConfirm(win, 'A1');
 		});
 
-		var textLayer = '#sc_input_window .ui-custom-textarea-text-layer';
 		cy.cGet(textLayer).should('have.text', 'ONE TWO THREE');
 
 		// Press on the text and select "ONE " by dragging, with the button still held.
@@ -131,6 +178,58 @@ describe(['tagdesktop'], 'Formulabar tests', function() {
 			calcHelper.enterCellAddressAndConfirm(win, 'A1');
 		});
 		cy.cGet(textLayer).should('have.text', 'TWO THREE');
+	});
+
+	it('A double tap highlights the word under the finger', function() {
+		showInFormulabar('ONE TWO THREE');
+
+		cy.getFrameWindow().then(function(win) {
+			tapCharacter(win, 5);
+			tapCharacter(win, 5);
+		});
+
+		waitForCore();
+		cy.cGet(selectionSpan).should('have.text', 'TWO');
+	});
+
+	it('A third tap highlights the whole line', function() {
+		showInFormulabar('ONE TWO THREE');
+
+		cy.getFrameWindow().then(function(win) {
+			tapCharacter(win, 5);
+			tapCharacter(win, 5);
+			tapCharacter(win, 5);
+		});
+
+		waitForCore();
+		cy.cGet(selectionSpan).should('have.text', 'ONE TWO THREE');
+	});
+
+	it('A double tap on a space highlights nothing', function() {
+		showInFormulabar('ONE TWO THREE');
+
+		// The space between "ONE" and "TWO".
+		cy.getFrameWindow().then(function(win) {
+			tapCharacter(win, 3);
+			tapCharacter(win, 3);
+		});
+
+		waitForCore();
+		cy.cGet(selectionSpan).should('not.exist');
+
+		// Longer than tapsTogetherTime in LOUtil, so the taps below start a new count. There
+		// is no state to wait on here, the field is counting wall clock time.
+		cy.wait(500);
+
+		// The same pair of taps on a word does highlight it, so the gesture was live for the
+		// space as well.
+		cy.getFrameWindow().then(function(win) {
+			tapCharacter(win, 5);
+			tapCharacter(win, 5);
+		});
+
+		waitForCore();
+		cy.cGet(selectionSpan).should('have.text', 'TWO');
 	});
 
 	// FIXME: need to stabilize
