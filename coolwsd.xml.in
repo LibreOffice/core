@@ -487,7 +487,7 @@
     </indirection_endpoint>
 
     <remote_links desc="Live links from open documents to documents open on this or another server">
-      <enable desc="Enable remote links" type="bool" default="false">false</enable>
+      <enable desc="Enable remote links. When empty this defaults to following the experimental_features setting" type="bool"></enable>
       <max_links_per_document desc="The maximum number of remote documents one document may subscribe to. 0 for unlimited." type="uint" default="0">0</max_links_per_document>
       <max_chain_depth desc="The maximum length of a chain of documents linked to each other" type="uint" default="3">3</max_chain_depth>
       <reconnect_attempts desc="How many times a lost connection to a remote document is retried" type="uint" default="5">5</reconnect_attempts>

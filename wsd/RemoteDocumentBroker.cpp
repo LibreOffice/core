@@ -635,7 +635,10 @@ RemoteDocumentBroker::RemoteDocumentBroker()
 
 bool RemoteDocumentBroker::isEnabled()
 {
-    static const bool enabled = ConfigUtil::getBool("remote_links.enable", false);
+    // An empty or missing value follows experimental_features.
+    static const bool enabled = ConfigUtil::getString("remote_links.enable", "").empty()
+                                    ? EnableExperimental
+                                    : ConfigUtil::getBool("remote_links.enable", false);
     return enabled;
 }
 

@@ -254,7 +254,7 @@ class RemoteDocumentBroker final : public SocketPoll
     static std::unique_ptr<RemoteDocumentBroker> Instance;
 
 public:
-    /// The remote_links.enable configuration value.
+    /// The remote_links.enable configuration value, or experimental_features when that is empty.
     static bool isEnabled();
 
     /// The base URL to dial remote documents through, in the ws(s) scheme

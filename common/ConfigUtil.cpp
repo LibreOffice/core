@@ -227,7 +227,7 @@ const Util::UnorderedStringMap<std::string> DefAppConfig = {
     { "remote_asset_config.url", "" },
     { "remote_config.remote_url", "" },
     { "remote_font_config.url", "" },
-    { "remote_links.enable", "false" },
+    // { "remote_links.enable" - deliberately not set; it follows experimental_features
     { "remote_links.max_chain_depth", "3" },
     { "remote_links.max_links_per_document", "0" },
     { "remote_links.max_remote_docs", "0" },
