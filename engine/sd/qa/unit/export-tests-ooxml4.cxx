@@ -2171,6 +2171,31 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testViewSettingsAreDiscardedInStrict)
     assertXPath(pRels, "/rels:Relationships/rels:Relationship[@Target='viewProps.xml']", 0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testTextBoxAttributeRoundtrip)
+{
+    // The slide has three rectangles: "Rectangle 3" is a plain shape (<p:cNvSpPr/>), while
+    // "TextBox 4" and the vertical "TextBox 5" are text boxes (<p:cNvSpPr txBox="1"/>)
+    createSdImpressDoc("pptx/textboxes.pptx");
+    save(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pXmlDoc, "/p:sld/p:cSld/p:spTree/p:sp", 3);
+
+    assertXPathNoAttribute(pXmlDoc,
+                           "/p:sld/p:cSld/p:spTree/p:sp[p:nvSpPr/p:cNvPr/@name='Rectangle 3']"
+                           "/p:nvSpPr/p:cNvSpPr",
+                           "txBox");
+
+    assertXPath(pXmlDoc,
+                "/p:sld/p:cSld/p:spTree/p:sp[p:nvSpPr/p:cNvPr/@name='TextBox 4']"
+                "/p:nvSpPr/p:cNvSpPr",
+                "txBox", u"1");
+    assertXPath(pXmlDoc,
+                "/p:sld/p:cSld/p:spTree/p:sp[p:nvSpPr/p:cNvPr/@name='TextBox 5']"
+                "/p:nvSpPr/p:cNvSpPr",
+                "txBox", u"1");
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testDrapeTransition)
 {
     // Given a document with a drape slide transition on its second slide:

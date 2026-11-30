@@ -106,6 +106,7 @@ ContextHandlerRef ShapeContext::onCreateContext( sal_Int32 aElementToken, const 
     }
         break;
     case XML_cNvSpPr:
+        mpShapePtr->setMarkedAsTextBox(rAttribs.getBool(XML_txBox, false));
         break;
     case XML_spLocks:
         break;

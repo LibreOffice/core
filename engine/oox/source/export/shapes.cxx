@@ -1081,7 +1081,16 @@ ShapeExport& ShapeExport::WriteCustomShape( const Reference< XShape >& xShape )
         }
         AddExtLst(pFS, xShape);
         pFS->endElementNS(mnXmlNamespace, XML_cNvPr);
-        pFS->singleElementNS(mnXmlNamespace, XML_cNvSpPr);
+
+        // export txBox attribute of <cNvSpPr> element
+        bool bTextBox = false;
+        for (auto const& it : aGrabBagProps)
+        {
+            if (it.Name == u"mso-sp-txBox"_ustr)
+                it.Value >>= bTextBox;
+        }
+        pFS->singleElementNS(mnXmlNamespace, XML_cNvSpPr, XML_txBox,
+                             sax_fastparser::UseIf("1", bTextBox));
         WriteNonVisualProperties( xShape );
         pFS->endElementNS( mnXmlNamespace, XML_nvSpPr );
     }

@@ -1832,6 +1832,10 @@ Reference< XShape > const & Shape::createAndInsert(
         {
             putPropertyToGrabBag(u"mso-pic-noChangeAspect"_ustr, Any(mbNoChangeAspect));
         }
+        if (mbMarkedAsTextBox)
+        {
+            putPropertyToGrabBag(u"mso-sp-txBox"_ustr, Any(mbMarkedAsTextBox));
+        }
         if (!msTitle.isEmpty())
         {
             mxShape->setPropertyValue(u"Title"_ustr, Any(msTitle));

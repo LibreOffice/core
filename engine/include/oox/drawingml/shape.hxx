@@ -200,6 +200,8 @@ public:
     void                            setFPublished(bool bFPublished) { mbFPublished = bFPublished; }
     void                            setNoChangeAspect(bool bNoChangeAspect)
                                         { mbNoChangeAspect = bNoChangeAspect; }
+    void                            setMarkedAsTextBox(bool bMarkedAsTextBox)
+                                        { mbMarkedAsTextBox = bMarkedAsTextBox; }
     void                            setTitle(const OUString& rTitle) { msTitle = rTitle; }
     void                            setHidden( bool bHidden ) { mbHidden = bHidden; }
     /** Reads what the file says about the shape beside how it is drawn: the identifier it is
@@ -433,6 +435,9 @@ protected:
     /* indicates whether a picture keeps its aspect ratio when it is resized.
        "noChangeAspect" attribute for <picLocks> element */
     bool                        mbNoChangeAspect = false;
+    /* indicates whether the producer treats the shape as a text box.
+       "txBox" attribute for <cNvSpPr> element */
+    bool                        mbMarkedAsTextBox = false;
 
     sal_Int32                   mnSubType;      // if this type is not zero, then the shape is a placeholder
     std::optional< sal_Int32 >  moSubTypeIndex;
