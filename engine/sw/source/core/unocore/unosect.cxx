@@ -77,6 +77,8 @@ struct SwTextSectionProperties_Impl
     OUString  m_sLinkFileName;
     OUString  m_sSectionFilter;
     OUString  m_sSectionRegion;
+    OUString  m_sLinkSourceDocument;
+    OUString  m_sLinkSourceModifiedTime;
 
     std::unique_ptr<SwFormatCol>                 m_pColItem;
     std::unique_ptr<SvxBrushItem>             m_pBrushItem;
@@ -334,6 +336,8 @@ SwXTextSection::attach(const uno::Reference< text::XTextRange > & xTextRange)
         m_pImpl->m_pProps->m_sSectionFilter +
         OUStringChar(sfx2::cTokenSeparator) +
         m_pImpl->m_pProps->m_sSectionRegion);
+    aSect.SetLinkSourceDocument(m_pImpl->m_pProps->m_sLinkSourceDocument);
+    aSect.SetLinkSourceModifiedTime(m_pImpl->m_pProps->m_sLinkSourceModifiedTime);
 
     aSect.SetHidden(m_pImpl->m_pProps->m_bHidden);
     aSect.SetProtectFlag(m_pImpl->m_pProps->m_bProtect);
@@ -701,6 +705,32 @@ void SwXTextSection::Impl::SetPropertyValues_Impl(
                 }
             }
             break;
+            case WID_SECT_LINK_SOURCE_DOCUMENT:
+            case WID_SECT_LINK_SOURCE_MODIFIED_TIME:
+            {
+                OUString sValue;
+                if (!(pValues[nProperty] >>= sValue))
+                {
+                    throw lang::IllegalArgumentException();
+                }
+                const bool bDocument = pEntry->nWID == WID_SECT_LINK_SOURCE_DOCUMENT;
+                if (m_bIsDescriptor)
+                {
+                    if (bDocument)
+                        m_pProps->m_sLinkSourceDocument = sValue;
+                    else
+                        m_pProps->m_sLinkSourceModifiedTime = sValue;
+                }
+                else if (bDocument)
+                {
+                    pSectionData->SetLinkSourceDocument(sValue);
+                }
+                else
+                {
+                    pSectionData->SetLinkSourceModifiedTime(sValue);
+                }
+            }
+            break;
             case WID_SECT_REGION:
             {
                 OUString sLink;
@@ -1033,6 +1063,18 @@ SwXTextSection::Impl::GetPropertyValues_Impl(
                         sRet.getToken(0, sfx2::cTokenSeparator, nIndex);
                 }
                 pRet[nProperty] <<= aLink;
+            }
+            break;
+            case WID_SECT_LINK_SOURCE_DOCUMENT:
+            {
+                pRet[nProperty] <<= m_bIsDescriptor ? m_pProps->m_sLinkSourceDocument
+                                                    : pSect->GetLinkSourceDocument();
+            }
+            break;
+            case WID_SECT_LINK_SOURCE_MODIFIED_TIME:
+            {
+                pRet[nProperty] <<= m_bIsDescriptor ? m_pProps->m_sLinkSourceModifiedTime
+                                                    : pSect->GetLinkSourceModifiedTime();
             }
             break;
             case WID_SECT_REGION :
@@ -1382,6 +1424,8 @@ SwXTextSection::getPropertyStates(
             case WID_SECT_DDE_AUTOUPDATE:
             case WID_SECT_LINK:
             case WID_SECT_REGION :
+            case WID_SECT_LINK_SOURCE_DOCUMENT:
+            case WID_SECT_LINK_SOURCE_MODIFIED_TIME:
             case WID_SECT_VISIBLE:
             case WID_SECT_PROTECTED:
             case WID_SECT_EDIT_IN_READONLY:
@@ -1503,6 +1547,30 @@ SwXTextSection::setPropertyToDefault(const OUString& rPropertyName)
                 bLinkModeChanged = true;
             }
         break;
+        case WID_SECT_LINK_SOURCE_DOCUMENT:
+        {
+            if (m_pImpl->m_bIsDescriptor)
+            {
+                m_pImpl->m_pProps->m_sLinkSourceDocument.clear();
+            }
+            else
+            {
+                pSectionData->SetLinkSourceDocument(OUString());
+            }
+        }
+        break;
+        case WID_SECT_LINK_SOURCE_MODIFIED_TIME:
+        {
+            if (m_pImpl->m_bIsDescriptor)
+            {
+                m_pImpl->m_pProps->m_sLinkSourceModifiedTime.clear();
+            }
+            else
+            {
+                pSectionData->SetLinkSourceModifiedTime(OUString());
+            }
+        }
+        break;
         case WID_SECT_VISIBLE   :
         {
             if (m_pImpl->m_bIsDescriptor)
@@ -1595,6 +1663,8 @@ SwXTextSection::getPropertyDefault(const OUString& rPropertyName)
         case WID_SECT_DDE_FILE      :
         case WID_SECT_DDE_ELEMENT   :
         case WID_SECT_REGION :
+        case WID_SECT_LINK_SOURCE_DOCUMENT:
+        case WID_SECT_LINK_SOURCE_MODIFIED_TIME:
         case FN_PARAM_LINK_DISPLAY_NAME:
             aRet <<= OUString();
         break;

@@ -163,6 +163,8 @@ class SfxItemPropertySet;
 #define WID_SECT_PASSWORD    8011
 #define WID_SECT_CURRENTLY_VISIBLE 8012
 #define WID_SECT_EDIT_IN_READONLY 8013
+#define WID_SECT_LINK_SOURCE_DOCUMENT 8014
+#define WID_SECT_LINK_SOURCE_MODIFIED_TIME 8015
 
 // Indices/Tables of content
 #define WID_PRIMARY_KEY                         1000

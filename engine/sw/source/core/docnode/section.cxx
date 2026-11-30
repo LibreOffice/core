@@ -65,6 +65,8 @@
 #include <calbck.hxx>
 #include <fmtclds.hxx>
 #include <tools/hostfilter.hxx>
+#include <tools/urlobj.hxx>
+#include <o3tl/string_view.hxx>
 #include <algorithm>
 #include <utility>
 #include "ndsect.hxx"
@@ -118,6 +120,8 @@ SwSectionData::SwSectionData(SwSection const& rSection)
     , m_sCondition(rSection.GetCondition())
     , m_sLinkFileName(rSection.GetLinkFileName())
     , m_sLinkFilePassword(rSection.GetLinkFilePassword())
+    , m_sLinkSourceDocument(rSection.GetLinkSourceDocument())
+    , m_sLinkSourceModifiedTime(rSection.GetLinkSourceModifiedTime())
     , m_Password(rSection.GetPassword())
     , m_nPage(rSection.GetPageNum())
     , m_bHiddenFlag(rSection.IsHiddenFlag())
@@ -137,6 +141,8 @@ SwSectionData::SwSectionData(SwSectionData const& rOther)
     , m_sCondition(rOther.m_sCondition)
     , m_sLinkFileName(rOther.m_sLinkFileName)
     , m_sLinkFilePassword(rOther.m_sLinkFilePassword)
+    , m_sLinkSourceDocument(rOther.m_sLinkSourceDocument)
+    , m_sLinkSourceModifiedTime(rOther.m_sLinkSourceModifiedTime)
     , m_Password(rOther.m_Password)
     , m_nPage(rOther.GetPageNum())
     , m_bHiddenFlag(rOther.m_bHiddenFlag)
@@ -157,6 +163,8 @@ SwSectionData & SwSectionData::operator= (SwSectionData const& rOther)
     m_sCondition = rOther.m_sCondition;
     m_sLinkFileName = rOther.m_sLinkFileName;
     m_sLinkFilePassword = rOther.m_sLinkFilePassword;
+    m_sLinkSourceDocument = rOther.m_sLinkSourceDocument;
+    m_sLinkSourceModifiedTime = rOther.m_sLinkSourceModifiedTime;
     m_bConnectFlag = rOther.m_bConnectFlag;
     m_Password = rOther.m_Password;
     m_nPage = rOther.m_nPage;
@@ -183,6 +191,8 @@ bool SwSectionData::operator==(SwSectionData const& rOther) const
         && (m_bEditInReadonlyFlag == rOther.m_bEditInReadonlyFlag)
         && (m_sLinkFileName == rOther.m_sLinkFileName)
         && (m_sLinkFilePassword == rOther.m_sLinkFilePassword)
+        && (m_sLinkSourceDocument == rOther.m_sLinkSourceDocument)
+        && (m_sLinkSourceModifiedTime == rOther.m_sLinkSourceModifiedTime)
         && (m_Password == rOther.m_Password)
         && (m_nPage == rOther.m_nPage);
     // FIXME: old code ignored m_bCondHiddenFlag m_bHiddenFlag m_bConnectFlag
@@ -193,6 +203,8 @@ void SwSectionData::dumpAsXml(xmlTextWriterPtr pWriter) const
     (void)xmlTextWriterStartElement(pWriter, BAD_CAST("SwSectionData"));
     (void)xmlTextWriterWriteFormatAttribute(pWriter, BAD_CAST("ptr"), "%p", this);
     (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("section-name"), BAD_CAST(m_sSectionName.toString().toUtf8().getStr()));
+    (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("link-source-document"), BAD_CAST(m_sLinkSourceDocument.toUtf8().getStr()));
+    (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("link-source-modified-time"), BAD_CAST(m_sLinkSourceModifiedTime.toUtf8().getStr()));
     (void)xmlTextWriterEndElement(pWriter);
 }
 
@@ -262,11 +274,39 @@ SwSection::~SwSection()
     }
 }
 
+namespace
+{
+/// Whether two link names of sections name different files, whatever their filters and regions.
+bool lcl_LinksOtherFile(std::u16string_view rOld, std::u16string_view rNew)
+{
+    const OUString aOld(o3tl::getToken(rOld, 0, sfx2::cTokenSeparator));
+    const OUString aNew(o3tl::getToken(rNew, 0, sfx2::cTokenSeparator));
+    if (aNew.isEmpty() || aOld == aNew)
+        return false;
+    const INetURLObject aOldUrl(aOld);
+    const INetURLObject aNewUrl(aNew);
+    if (!aOldUrl.HasError() && !aNewUrl.HasError())
+        return aOldUrl != aNewUrl;
+    return true;
+}
+}
+
 void SwSection::SetSectionData(SwSectionData const& rData)
 {
     bool const bOldHidden( m_Data.IsHidden() );
     bool const bOldCondHidden{m_Data.IsCondHidden()};
+    const OUString aOldLinkFileName(GetLinkFileName());
+    const OUString aOldSourceDocument(m_Data.GetLinkSourceDocument());
     m_Data = rData;
+    // A section that links to another file now does not keep what the storage said about the
+    // file it linked to, unless it was told about the new one: the reference would find the old
+    // file once the new one is missing.
+    if (lcl_LinksOtherFile(aOldLinkFileName, m_Data.GetLinkFileName())
+        && m_Data.GetLinkSourceDocument() == aOldSourceDocument)
+    {
+        m_Data.SetLinkSourceDocument(OUString());
+        m_Data.SetLinkSourceModifiedTime(OUString());
+    }
     // The next two may actually overwrite the m_Data.m_bProtect or EditInReadonly Flag
     // in Modify, which should result in same flag value as the old code!
     SetProtect(m_Data.IsProtectFlag());
@@ -1640,6 +1680,8 @@ void SwSection::BreakLink()
     // reset linked file data
     SetLinkFileName( OUString() );
     SetLinkFilePassword( OUString() );
+    SetLinkSourceDocument(OUString());
+    SetLinkSourceModifiedTime(OUString());
 }
 
 void SwSection::dumpAsXml(xmlTextWriterPtr pWriter) const

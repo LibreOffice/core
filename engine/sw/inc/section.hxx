@@ -66,6 +66,11 @@ private:
     OUString m_sCondition; ///< Hide condition
     OUString m_sLinkFileName;
     OUString m_sLinkFilePassword; // Must be changed to Sequence.
+    /// The reference the storage of the linked file gave for it, which finds it also after it
+    /// was moved or renamed, and the time the storage said the file was last modified when its
+    /// content was read the last time. Both empty when not known.
+    OUString m_sLinkSourceDocument;
+    OUString m_sLinkSourceModifiedTime;
     cpo::uno::Sequence <sal_Int8> m_Password;
     sal_uInt16 m_nPage; // loaded meta page count for page anchored flys in master document
 
@@ -123,6 +128,11 @@ public:
 
     const OUString& GetLinkFilePassword() const        { return m_sLinkFilePassword; }
     void SetLinkFilePassword(OUString const& rS){ m_sLinkFilePassword = rS; }
+
+    const OUString& GetLinkSourceDocument() const { return m_sLinkSourceDocument; }
+    void SetLinkSourceDocument(OUString const& rNew) { m_sLinkSourceDocument = rNew; }
+    const OUString& GetLinkSourceModifiedTime() const { return m_sLinkSourceModifiedTime; }
+    void SetLinkSourceModifiedTime(OUString const& rNew) { m_sLinkSourceModifiedTime = rNew; }
 
     cpo::uno::Sequence<sal_Int8> const& GetPassword() const
                                             { return m_Password; }
@@ -212,6 +222,16 @@ public:
         { return m_Data.GetLinkFilePassword(); }
     void SetLinkFilePassword(OUString const& rS)
         { m_Data.SetLinkFilePassword(rS); }
+
+    // What the storage said about the linked file, see SwSectionData
+    OUString const & GetLinkSourceDocument() const
+        { return m_Data.GetLinkSourceDocument(); }
+    void SetLinkSourceDocument(OUString const& rNew)
+        { m_Data.SetLinkSourceDocument(rNew); }
+    OUString const & GetLinkSourceModifiedTime() const
+        { return m_Data.GetLinkSourceModifiedTime(); }
+    void SetLinkSourceModifiedTime(OUString const& rNew)
+        { m_Data.SetLinkSourceModifiedTime(rNew); }
 
     // Get / set password of this section
     cpo::uno::Sequence<sal_Int8> const& GetPassword() const

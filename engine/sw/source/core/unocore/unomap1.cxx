@@ -755,6 +755,8 @@ std::span<const SfxItemPropertyMapEntry> SwUnoPropertyMapProvider::GetSectionPro
         { UNO_NAME_IS_PROTECTED, WID_SECT_PROTECTED, cppu::UnoType<bool>::get(),              PROPERTY_NONE,     0},
         { UNO_NAME_EDIT_IN_READONLY, WID_SECT_EDIT_IN_READONLY,    cppu::UnoType<bool>::get(),         PROPERTY_NONE, 0},
         { UNO_NAME_LINK_REGION, WID_SECT_REGION   , cppu::UnoType<OUString>::get()  ,        PROPERTY_NONE,     0},
+        { UNO_NAME_LINK_SOURCE_DOCUMENT, WID_SECT_LINK_SOURCE_DOCUMENT, cppu::UnoType<OUString>::get(), PROPERTY_NONE, 0},
+        { UNO_NAME_LINK_SOURCE_MODIFIED_TIME, WID_SECT_LINK_SOURCE_MODIFIED_TIME, cppu::UnoType<OUString>::get(), PROPERTY_NONE, 0},
         { UNO_NAME_TEXT_COLUMNS, RES_COL,                cppu::UnoType<css::text::XTextColumns>::get(),    PROPERTY_NONE, MID_COLUMNS},
         { UNO_NAME_BACK_GRAPHIC_URL, RES_BACKGROUND,      cppu::UnoType<OUString>::get(), PROPERTY_NONE ,MID_GRAPHIC_URL    },
         { UNO_NAME_BACK_GRAPHIC, RES_BACKGROUND, cppu::UnoType<graphic::XGraphic>::get(), PROPERTY_NONE, MID_GRAPHIC },

@@ -9,6 +9,8 @@
 
 #include <swmodeltestbase.hxx>
 
+#include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/text/SectionFileLink.hpp>
 #include <com/sun/star/text/XTextSectionsSupplier.hpp>
 
 #include <comphelper/kit.hxx>
@@ -215,6 +217,40 @@ CPPUNIT_TEST_FIXTURE(Test, testLinkedFileReadFromCopy)
     xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
     CPPUNIT_ASSERT(getXPath(pXmlDoc, "(//text:section-source)[2]", "href")
                        .endsWith("/master-missing-chapter.odt"));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testLinkedSectionSource)
+{
+    // Given a master document whose first section links to a file next to it:
+    createSwGlobalDoc("master-cached-sections.odm");
+    cpo::uno::Reference<css::text::XTextSectionsSupplier> xSupplier(mxComponent,
+                                                                    cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference<css::beans::XPropertySet> xSection(
+        xSupplier->getTextSections()->getByName(u"Present"_ustr), cpo::uno::UNO_QUERY_THROW);
+
+    // When the section is told what the storage said about its file:
+    xSection->setPropertyValue(u"LinkSourceDocument"_ustr, cpo::uno::Any(u"storage-id-1"_ustr));
+    xSection->setPropertyValue(u"LinkSourceModifiedTime"_ustr,
+                               cpo::uno::Any(u"2026-11-30T10:00:00Z"_ustr));
+
+    // Then it keeps both. Without the fix in place, a section had no such properties.
+    CPPUNIT_ASSERT_EQUAL(u"storage-id-1"_ustr,
+                         getProperty<OUString>(xSection, u"LinkSourceDocument"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"2026-11-30T10:00:00Z"_ustr,
+                         getProperty<OUString>(xSection, u"LinkSourceModifiedTime"_ustr));
+
+    // And when it is linked to the same file again, it keeps them:
+    css::text::SectionFileLink aLink
+        = getProperty<css::text::SectionFileLink>(xSection, u"FileLink"_ustr);
+    xSection->setPropertyValue(u"FileLink"_ustr, cpo::uno::Any(aLink));
+    CPPUNIT_ASSERT_EQUAL(u"storage-id-1"_ustr,
+                         getProperty<OUString>(xSection, u"LinkSourceDocument"_ustr));
+
+    // But when it is linked to another file, it forgets them, as they name the old file:
+    aLink.FileURL = createFileURL(u"master-missing-chapter.odt");
+    xSection->setPropertyValue(u"FileLink"_ustr, cpo::uno::Any(aLink));
+    CPPUNIT_ASSERT(getProperty<OUString>(xSection, u"LinkSourceDocument"_ustr).isEmpty());
+    CPPUNIT_ASSERT(getProperty<OUString>(xSection, u"LinkSourceModifiedTime"_ustr).isEmpty());
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testLinkedFileIdOfAbsoluteLink)
