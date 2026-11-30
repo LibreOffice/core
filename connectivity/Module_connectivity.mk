@@ -108,6 +108,9 @@ $(eval $(call gb_Module_add_targets,connectivity,\
 	Package_postgresql-sdbc \
 	Rdb_postgresql-sdbc \
 ))
+$(eval $(call gb_Module_add_check_targets,connectivity,\
+    CppunitTest_connectivity_postgresql_test \
+))
 endif
 
 ifneq (,$(filter DESKTOP,$(BUILD_TYPE)))

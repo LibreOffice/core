@@ -87,25 +87,6 @@ static Any isCurrency( std::u16string_view typeName )
 //         typeName.equalsIgnoreAsciiCase("bigserial");
 // }
 
-static Any isAutoIncrement( std::u16string_view defaultValue )
-{
-    bool ret = o3tl::starts_with( defaultValue, u"nextval(" );
-//     printf( "%s %d\n",
-//             OUStringToOString(defaultValue, RTL_TEXTENCODING_ASCII_US).getStr(),
-//             ret );
-//     {
-//     static const char  * const serials[] =
-//         {
-//             "serial", "serial4", "serial8", "bigserial", 0
-//         };
-// s    sal_Bool b = sal_False;
-//     for( int i = 0; !b && serials[i] ; i ++ )
-//     {
-//         b = b || typeName.equalsIgnoreAsciiCaseAscii( serials[i] );
-//     }
-    return Any ( ret );
-}
-
 Columns::Columns(
         const ::rtl::Reference< comphelper::RefCountedMutex > & refMutex,
         const css::uno::Reference< css::sdbc::XConnection >  & origin,
@@ -181,6 +162,7 @@ OUString columnMetaData2SDBCX(
     static const int IS_NULLABLE = 11;
     static const int DESCRIPTION = 12;
     static const int DEFAULT_VALUE = 13;
+    static const int IS_AUTOINCREMENT = 19;
 
     OUString name = xRow->getString( COLUMN_NAME );
     OUString typeName  = xRow->getString( TYPE_NAME );
@@ -217,9 +199,8 @@ OUString columnMetaData2SDBCX(
             st.DESCRIPTION, Any( xRow->getString( DESCRIPTION ) ) );
 
 
-    // maybe a better criterion than the type name can be found in future
     pBase->setPropertyValue_NoBroadcast_public(
-        st.IS_AUTO_INCREMENT, isAutoIncrement(xRow->getString( DEFAULT_VALUE )) );
+        st.IS_AUTO_INCREMENT, Any( xRow->getString( IS_AUTOINCREMENT ) == st.YES ) );
 
     pBase->setPropertyValue_NoBroadcast_public(
         st.IS_CURRENCY, isCurrency( typeName));
