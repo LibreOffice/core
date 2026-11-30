@@ -250,14 +250,13 @@ void Window::dispose()
     {
         OStringBuffer aErrorStr;
         bool        bError = false;
-        vcl::Window*     pTempWin;
 
         if ( mpWindowImpl->mpFirstChild )
         {
             OStringBuffer aTempStr = "Window (" +
                 lcl_createWindowInfo(this) +
                 ") with live children destroyed: ";
-            pTempWin = mpWindowImpl->mpFirstChild;
+            vcl::Window* pTempWin = mpWindowImpl->mpFirstChild;
             while ( pTempWin )
             {
                 aTempStr.append(lcl_createWindowInfo(pTempWin));
@@ -269,7 +268,7 @@ void Window::dispose()
 
         if (mpWindowImpl->mpFrameData != nullptr)
         {
-            pTempWin = mpWindowImpl->mpFrameData->mpFirstOverlap;
+            vcl::Window* pTempWin = mpWindowImpl->mpFrameData->mpFirstOverlap;
             while ( pTempWin )
             {
                 if ( ImplIsRealParentPath( pTempWin ) )
@@ -292,7 +291,7 @@ void Window::dispose()
         }
 
         bError = false;
-        pTempWin = pSVData->maFrameData.mpFirstFrame;
+        vcl::Window* pTempWin = pSVData->maFrameData.mpFirstFrame;
         while ( pTempWin )
         {
             if ( ImplIsRealParentPath( pTempWin ) )
@@ -317,11 +316,11 @@ void Window::dispose()
             OStringBuffer aTempStr = "Window (" +
                 lcl_createWindowInfo(this) +
                 ") with live SystemWindows destroyed: ";
-            pTempWin = mpWindowImpl->mpFirstOverlap;
-            while ( pTempWin )
+            vcl::Window* pWin = mpWindowImpl->mpFirstOverlap;
+            while (pWin)
             {
-                aTempStr.append(lcl_createWindowInfo(pTempWin));
-                pTempWin = pTempWin->mpWindowImpl->mpNext;
+                aTempStr.append(lcl_createWindowInfo(pWin));
+                pWin = pWin->mpWindowImpl->mpNext;
             }
             OSL_FAIL( aTempStr.getStr() );
             Application::Abort(OStringToOUString(aTempStr, RTL_TEXTENCODING_UTF8));
