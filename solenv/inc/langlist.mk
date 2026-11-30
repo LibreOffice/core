@@ -113,6 +113,7 @@ sr-Latn \
 si \
 sid \
 sk \
+skr \
 sl \
 sq \
 sr \

@@ -142,6 +142,7 @@ sd       0  1113   # Sindhi
 si       0  1115   # Sinhala
 sid      0  1669   # Sidama, fake LCID
 sk       0  1051   # Slovak
+skr      0  1717   # Saraiki, fake LCID
 sl       0  1060   # Slovenian
 sq       0  1052   # Albanian
 sr       0  3098   # Serbian Cyrillic

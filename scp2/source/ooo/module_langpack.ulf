@@ -196,6 +196,12 @@ en-US = "Slovak"
 [STR_DESC_MODULE_LANGPACK_SK]
 en-US = "Installs the Slovak user interface"
 
+[STR_NAME_MODULE_LANGPACK_SKR]
+en-US = "Saraiki"
+
+[STR_DESC_MODULE_LANGPACK_SKR]
+en-US = "Installs the Saraiki user interface"
+
 [STR_NAME_MODULE_LANGPACK_HR]
 en-US = "Croatian"
 
