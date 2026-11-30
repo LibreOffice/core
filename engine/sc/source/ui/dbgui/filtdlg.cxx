@@ -860,6 +860,7 @@ IMPL_LINK(ScFilterDlg, LbSelectHdl, weld::ComboBox&, rLb, void)
         m_xLbField1->set_sensitive(true);
         m_xLbCond1->set_sensitive(true);
         m_xEdVal1->set_sensitive(true);
+        m_xLbColor1->set_sensitive(true);
         m_xBtnRemove1->set_sensitive(true);
 
         const sal_Int32 nConnect1 = m_xLbConnect1->get_active();
@@ -874,6 +875,7 @@ IMPL_LINK(ScFilterDlg, LbSelectHdl, weld::ComboBox&, rLb, void)
         m_xLbField2->set_sensitive(true);
         m_xLbCond2->set_sensitive(true);
         m_xEdVal2->set_sensitive(true);
+        m_xLbColor2->set_sensitive(true);
         m_xBtnRemove2->set_sensitive(true);
 
         const sal_Int32 nConnect2 = m_xLbConnect2->get_active();
@@ -888,6 +890,7 @@ IMPL_LINK(ScFilterDlg, LbSelectHdl, weld::ComboBox&, rLb, void)
         m_xLbField3->set_sensitive(true);
         m_xLbCond3->set_sensitive(true);
         m_xEdVal3->set_sensitive(true);
+        m_xLbColor3->set_sensitive(true);
         m_xBtnRemove3->set_sensitive(true);
 
         const sal_Int32 nConnect3 = m_xLbConnect3->get_active();
