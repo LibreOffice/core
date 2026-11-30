@@ -243,6 +243,45 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 		});
 	});
 
+	it('The pages stay on screen when the zoom fits again after a change of the toolbar.', function() {
+		// Given compare mode at 200%, scrolled down to the end of the document:
+		loadDocument('track_changes.odt');
+		enterCompareChangesMode();
+		desktopHelper.selectZoomLevel('200');
+		cy.getFrameWindow().then(function(win) {
+			win.app.sectionContainer.getSectionWithName('scroll').scrollVerticalWithOffset(100000);
+			helper.processToIdle(win);
+		});
+
+		// When the compact toolbar takes the place of the tabbed one, so the view fits its zoom
+		// to the new size:
+		var zoomAt200;
+		cy.getFrameWindow().then(function(win) {
+			zoomAt200 = win.app.map.getZoom();
+		});
+		desktopHelper.switchUIToCompact();
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.map.getZoom(), 'zoom').to.be.lessThan(zoomAt200);
+		});
+
+		// Then the view stays inside the document and the pages are drawn:
+		cy.getFrameWindow().then(function(win) {
+			cy.wrap(null).should(function() {
+				var layout = win.app.activeDocument.activeLayout;
+				var frameHeight = win.app.sectionContainer.getSectionWithName(win.app.CSections.Tiles.name).size[1];
+				// Without the accompanying fix in place, this test would have failed with:
+				// scroll position: expected 1840 to be at most 172
+				expect(layout.scrollProperties.viewY, 'scroll position').to.be.at.most(layout.viewSize.pY - frameHeight);
+				var drawnTiles = 0;
+				win.RenderManager.getTiles().forEach(function(tile) {
+					if (tile.distanceFromView === 0 && tile.hasContent())
+						drawnTiles++;
+				});
+				expect(drawnTiles, 'drawn tiles in view').to.be.greaterThan(0);
+			});
+		});
+	});
+
 	it('Comment does not overlap when sidebar is enabled in compare mode.', function() {
 		// Given a document with a comment, sidebar hidden, in doc compare mode:
 		loadDocument('track_changes_comment.docx');

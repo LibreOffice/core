@@ -62,6 +62,10 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 		CompareChangesLabelSection.labelHeight * app.dpiScale,
 	);
 
+	// The height in the document, in twips, that a zoom keeps on screen, and its distance from
+	// the top of the frame, in core pixels. Set only while a zoom is applied.
+	private pendingZoomAnchor: { y: number; pivotY: number } | undefined;
+
 	constructor(pair: CompareChangesPair = CompareOriginalAndCurrent) {
 		super();
 
@@ -103,7 +107,37 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 		});
 	}
 
+	// The anchor is read before the scale changes. It is the given anchor, or the document point
+	// at the centre of the frame.
+	public override applyZoom(
+		targetZoom: number,
+		anchorTwips?: cool.SimplePoint,
+		anchorOnCanvas?: cool.SimplePoint,
+	): void {
+		const pivotY =
+			anchorTwips && anchorOnCanvas ?
+				anchorOnCanvas.pY - this._documentAnchorPosition[1]
+			:	this.frameSize.pY / 2;
+		const y =
+			anchorTwips ?
+				anchorTwips.y
+			:	(this.scrollProperties.viewY - this.yStart + pivotY) / app.twipsToPixels;
+		this.pendingZoomAnchor = { y: y, pivotY: pivotY };
+		super.applyZoom(targetZoom, anchorTwips, anchorOnCanvas);
+		this.pendingZoomAnchor = undefined;
+	}
+
+	// After a zoom the anchor goes back to its distance from the top of the frame. The scroll
+	// position stays inside the document, which the new scale may have made shorter.
 	private onZoomEnd(): void {
+		const zoomAnchor = this.pendingZoomAnchor;
+		if (zoomAnchor) {
+			this.updateViewSize();
+			this.setScrollPosition(
+				this.scrollProperties.viewX,
+				zoomAnchor.y * app.twipsToPixels + this.yStart - zoomAnchor.pivotY,
+			);
+		}
 		this.refreshView();
 	}
 
@@ -181,6 +215,13 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 	}
 
 	protected updateViewData() {
+		this.updateViewSize();
+		this.commitVisibleAreaAndRequestTiles();
+	}
+
+	// Sets the size of the view for the current scale: the two pages side by side, and the space
+	// above them.
+	private updateViewSize(): void {
 		Util.ensureValue(app.activeDocument);
 
 		const anchorSection = this.getDocumentAnchorSection();
@@ -200,8 +241,6 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 		// ensureViewSizeCoversComments; page positioning (getDeflectionX) reads this
 		// base so a comment-inflated viewSize does not shift the pages.
 		this._baseViewSize = this._viewSize.clone();
-
-		this.commitVisibleAreaAndRequestTiles();
 	}
 
 	protected override getBaseViewSize(): cool.SimplePoint {
