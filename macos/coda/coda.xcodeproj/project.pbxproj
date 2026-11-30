@@ -59,6 +59,7 @@
 		BE70D2792FC4F13200FA34B7 /* DocumentController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE70D2052FC4F13200FA34B7 /* DocumentController.swift */; };
 		BE70D27A2FC4F13200FA34B7 /* macos.mm in Sources */ = {isa = PBXBuildFile; fileRef = BE70D2082FC4F13200FA34B7 /* macos.mm */; };
 		BE70D27B2FC4F13200FA34B7 /* RecentFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE70D23A2FC4F13200FA34B7 /* RecentFiles.swift */; };
+		BE70D2A22FC4F13200FA34B7 /* TabHoverCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE70D2A12FC4F13200FA34B7 /* TabHoverCard.swift */; };
 		BE70D27C2FC4F13200FA34B7 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE70D23B2FC4F13200FA34B7 /* ViewController.swift */; };
 		BE70D27E2FC4F13200FA34B7 /* WebDriverManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE70D23D2FC4F13200FA34B7 /* WebDriverManager.swift */; };
 		BE70D27F2FC4F13200FA34B7 /* WebDriverServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE70D23E2FC4F13200FA34B7 /* WebDriverServer.swift */; };
@@ -243,6 +244,7 @@
 		BE70D2082FC4F13200FA34B7 /* macos.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = macos.mm; sourceTree = "<group>"; };
 		BE70D2092FC4F13200FA34B7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = Base; path = Base.lproj/Main.strings; sourceTree = "<group>"; };
 		BE70D23A2FC4F13200FA34B7 /* RecentFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentFiles.swift; sourceTree = "<group>"; };
+		BE70D2A12FC4F13200FA34B7 /* TabHoverCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabHoverCard.swift; sourceTree = "<group>"; };
 		BE70D23B2FC4F13200FA34B7 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		BE70D23D2FC4F13200FA34B7 /* WebDriverManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDriverManager.swift; sourceTree = "<group>"; };
 		BE70D23E2FC4F13200FA34B7 /* WebDriverServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDriverServer.swift; sourceTree = "<group>"; };
@@ -462,6 +464,7 @@
 				BE70D2082FC4F13200FA34B7 /* macos.mm */,
 				BE70D2392FC4F13200FA34B7 /* Main.storyboard */,
 				BE70D23A2FC4F13200FA34B7 /* RecentFiles.swift */,
+				BE70D2A12FC4F13200FA34B7 /* TabHoverCard.swift */,
 				BE70D23B2FC4F13200FA34B7 /* ViewController.swift */,
 				BE70D2812FC4F1E400FA34B7 /* WebDriverHTTPServerBase.swift */,
 				BE70D23D2FC4F13200FA34B7 /* WebDriverManager.swift */,
@@ -935,6 +938,7 @@
 				BE70D2792FC4F13200FA34B7 /* DocumentController.swift in Sources */,
 				BE70D27A2FC4F13200FA34B7 /* macos.mm in Sources */,
 				BE70D27B2FC4F13200FA34B7 /* RecentFiles.swift in Sources */,
+				BE70D2A22FC4F13200FA34B7 /* TabHoverCard.swift in Sources */,
 				BE70D27C2FC4F13200FA34B7 /* ViewController.swift in Sources */,
 				BE70D27E2FC4F13200FA34B7 /* WebDriverManager.swift in Sources */,
 				BE70D27F2FC4F13200FA34B7 /* WebDriverServer.swift in Sources */,

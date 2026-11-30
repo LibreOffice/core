@@ -40,6 +40,9 @@
 /* Toolbar button that opens a new document */
 "New" = "New";
 
+/* Accessible name of the card that appears while the pointer rests on a document tab, read by screen readers and not shown on screen; %@ is the document's name */
+"Preview of %@" = "Preview of %@";
+
 /* Error when the template of a new document is missing from the app */
 "Template not found." = "Template not found.";
 

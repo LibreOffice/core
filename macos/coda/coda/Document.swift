@@ -75,6 +75,10 @@ class Document: NSDocument {
     /// new one is established. The document stays loaded in the engine throughout.
     var isDetached = false
 
+    /// An image of what the document shows, in a 240 x 135 frame, for the card on its tab. Nil
+    /// until the page has sent one.
+    private(set) var tabThumbnail: NSImage?
+
     /// The URL of the temporary directory where the document's working files are stored.
     private var tempDirectoryURL: URL?
 
@@ -351,7 +355,8 @@ class Document: NSDocument {
                 win.standardWindowButton(.documentIconButton)?.image = icon
 
                 // Show the icon at the right side of the tab in the tabbed view too
-                let view = PassthroughImageView(image: icon)
+                let view = TabAccessoryView(image: icon)
+                view.document = self
                 NSLayoutConstraint.activate([
                     view.widthAnchor.constraint(equalToConstant: 24), // add some breathing space to the left and right, it's centered inside that
                     view.heightAnchor.constraint(equalToConstant: 16),
@@ -985,6 +990,18 @@ class Document: NSDocument {
         }
     }
 
+    /// Keep the image in a PNG data URL as the tab thumbnail. Any other string is ignored.
+    func setTabThumbnail(fromDataURL dataURL: String) {
+        let prefix = "data:image/png;base64,"
+        guard dataURL.hasPrefix(prefix),
+              let data = Data(base64Encoded: String(dataURL.dropFirst(prefix.count))),
+              let image = NSImage(data: data) else { return }
+        tabThumbnail = image
+        // The card on the tab shows the name above the image, so the tab needs no tooltip of
+        // its own.
+        windowControllers.first?.window?.tab.toolTip = ""
+    }
+
     /// Returns the correct icon for a document type
     static func iconForType(typeName: String) -> NSImage? {
         // Use branded icons from Assets catalog
@@ -1031,19 +1048,6 @@ class Document: NSDocument {
 
         // Fallback to app icon
         return NSApp.applicationIconImage
-    }
-}
-
-/**
- * A decorative image view that stays out of mouse event routing.
- *
- * Ignore the mouse events, this is just a decoration. When we have the events
- * enabled, the scrolling using mouse wheel stops any time the mouse pointer
- * appears over the icon.
- */
-private class PassthroughImageView: NSImageView {
-    override func hitTest(_ point: NSPoint) -> NSView? {
-        return nil
     }
 }
 

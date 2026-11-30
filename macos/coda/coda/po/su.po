@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 09:42+0100\n"
+"POT-Creation-Date: 2026-11-30 16:11+0200\n"
 "PO-Revision-Date: 2026-07-07 23:28+0000\n"
 "Last-Translator: Rizal Muttaqin <riz_17_oke@yahoo.co.id>\n"
 "Language-Team: Sundanese <https://hosted.weblate.org/projects/collabora-"
@@ -269,6 +269,11 @@ msgstr ""
 
 #. Toolbar button that opens a new document
 msgid "New"
+msgstr ""
+
+#. Accessible name of the card that appears while the pointer rests on a document tab, read by screen readers and not shown on screen; %@ is the document's name
+#, objc-format
+msgid "Preview of %@"
 msgstr ""
 
 #. Error when the template of a new document is missing from the app

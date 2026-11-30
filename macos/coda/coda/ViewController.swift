@@ -533,6 +533,10 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             COWrapper.setDarkMode(body == "SETDARKMODE true")
             return (nil, nil)
         }
+        else if body.hasPrefix("TABTHUMBNAIL ") {
+            document.setTabThumbnail(fromDataURL: String(body.dropFirst("TABTHUMBNAIL ".count)))
+            return (nil, nil)
+        }
         // Other Options dialog native backend, shared with the Backstage
         // web view (see handleSettingsMessage).
         else if let settingsResult = ViewController.handleSettingsMessage(body) {

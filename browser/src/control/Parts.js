@@ -355,7 +355,7 @@ window.L.Map.include({
 	// tab. The document canvas is cropped from its centre to the thumbnail's 240 x 135 shape.
 	requestTabThumbnail: function () {
 		const docLayer = this._docLayer;
-		if (!(window.ThisIsTheQtApp || window.ThisIsTheWindowsApp))
+		if (!(window.ThisIsTheQtApp || window.ThisIsTheWindowsApp || window.ThisIsTheMacOSApp))
 			return;
 		if (!docLayer || !(docLayer.isWriter() || docLayer.isCalc()))
 			return;
