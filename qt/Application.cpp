@@ -155,6 +155,8 @@ void Application::initialize()
         // what controls actual access).
         globalProfile->settings()->setAttribute(
             QWebEngineSettings::LocalContentCanAccessRemoteUrls, true);
+        globalProfile->settings()->setAttribute(
+            QWebEngineSettings::LocalContentCanAccessFileUrls, true);
     }
 
     // Initialize recent files

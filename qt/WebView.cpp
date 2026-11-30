@@ -837,6 +837,7 @@ void WebView::createWebEngineView()
     // blocked (Zotero queries api.zotero.org directly from the page; the
     // COOL server's /cool/collab/avatar endpoint is fetched for user avatars).
     page->settings()->setAttribute(QWebEngineSettings::LocalContentCanAccessRemoteUrls, true);
+    page->settings()->setAttribute(QWebEngineSettings::LocalContentCanAccessFileUrls, true);
     // Our own browser, so let slide-show video start with sound on slide
     // entry, without a click.
     page->settings()->setAttribute(QWebEngineSettings::PlaybackRequiresUserGesture, false);
