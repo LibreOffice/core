@@ -21,13 +21,17 @@
 #include <com/sun/star/i18n/XExtendedTransliteration.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
+#include <rtl/ref.hxx>
 #include <sal/types.h>
 #include <i18npool/i18npooldllapi.h>
+#include <boost/container/small_vector.hpp>
 
 namespace com::sun::star::i18n { class XLocaleData; }
 namespace cpo::uno { class XComponentContext; }
 
 namespace i18npool {
+
+class transliteration_commonclass;
 
 class I18NPOOL_DLLPUBLIC TransliterationImpl final : public cppu::WeakImplHelper
 <
@@ -41,6 +45,9 @@ public:
     // Destructor
     virtual ~TransliterationImpl() override;
 
+    TransliterationImpl& operator=(TransliterationImpl const &) = delete; //MSVC workaround
+    TransliterationImpl( TransliterationImpl const&) = delete; //MSVC workaround
+  
     // Methods
     virtual OUString getName(  ) override ;
     virtual sal_Int16 getType(  ) override ;
@@ -82,24 +89,27 @@ public:
     virtual bool supportsService(const OUString& ServiceName) override;
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 
+    OUString transliterate( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
+        boost::container::small_vector< sal_Int32, 64 >& offset );
+
 private:
 #define maxCascade 27
-    cpo::uno::Reference< css::i18n::XExtendedTransliteration > bodyCascade[maxCascade];
+    rtl::Reference< transliteration_commonclass > bodyCascade[maxCascade];
     sal_Int16 numCascade;
     bool caseignoreOnly;
     cpo::uno::Reference< cpo::uno::XComponentContext > mxContext;
     cpo::uno::Reference< css::i18n::XLocaleData > mxLocaledata;
-    cpo::uno::Reference< css::i18n::XExtendedTransliteration > caseignore;
+    rtl::Reference< transliteration_commonclass > caseignore;
 
     /// @throws cpo::uno::RuntimeException
     bool loadModuleByName( std::u16string_view implName,
-        cpo::uno::Reference<css::i18n::XExtendedTransliteration> & body, const css::lang::Locale& rLocale);
+        rtl::Reference<transliteration_commonclass> & body, const css::lang::Locale& rLocale);
 
     void clear();
 
     /// @throws cpo::uno::RuntimeException
     void loadBody( OUString const &implName,
-        cpo::uno::Reference< css::i18n::XExtendedTransliteration >& body );
+        rtl::Reference< transliteration_commonclass >& body );
 
     /// @throws cpo::uno::RuntimeException
     cpo::uno::Sequence< OUString > getRange(

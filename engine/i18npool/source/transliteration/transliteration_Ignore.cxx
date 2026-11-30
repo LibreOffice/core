@@ -81,7 +81,7 @@ transliteration_Ignore::getType()
 
 OUString
 transliteration_Ignore::transliterateImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
-        Sequence< sal_Int32 >* pOffset)
+        boost::container::small_vector< sal_Int32, 64 >* pOffset)
 {
     // The method folding is defined in a sub class.
     return foldingImpl( inStr, startPos, nCount, pOffset);
@@ -108,7 +108,7 @@ transliteration_Ignore::transliterateRange( const OUString& str1, const OUString
 
 OUString
 transliteration_Ignore::foldingImpl( const OUString& inStr, sal_Int32 startPos,
-    sal_Int32 nCount, Sequence< sal_Int32 >* pOffset)
+    sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset)
 {
     // Create a string buffer which can hold nCount + 1 characters.
     // The reference count is 1 now.
@@ -120,8 +120,8 @@ transliteration_Ignore::foldingImpl( const OUString& inStr, sal_Int32 startPos,
     sal_Int32 *p = nullptr;
     sal_Int32 position = 0;
     if (pOffset) {
-        pOffset->realloc( nCount );
-        p = pOffset->getArray();
+        pOffset->resize( nCount );
+        p = pOffset->data();
         position = startPos;
     }
 
@@ -180,7 +180,7 @@ transliteration_Ignore::foldingImpl( const OUString& inStr, sal_Int32 startPos,
     }
     newStr->length = sal_Int32(dst - newStr->buffer);
     if (pOffset)
-      pOffset->realloc(newStr->length);
+      pOffset->resize(newStr->length);
     *dst = u'\0';
 
     return OUString(newStr, SAL_NO_ACQUIRE); // take ownership

@@ -38,7 +38,7 @@ sal_Int16 transliteration_OneToOne::getType()
 
 OUString
 transliteration_OneToOne::foldingImpl( const OUString& /*inStr*/, sal_Int32 /*startPos*/,
-        sal_Int32 /*nCount*/, Sequence< sal_Int32 >* /*pOffset*/)
+        sal_Int32 /*nCount*/, boost::container::small_vector< sal_Int32, 64 >* /*pOffset*/)
 {
         throw RuntimeException();
 }
@@ -58,7 +58,7 @@ transliteration_OneToOne::transliterateRange( const OUString& /*str1*/, const OU
 
 OUString
 transliteration_OneToOne::transliterateImpl( const OUString& inStr, sal_Int32 startPos,
-    sal_Int32 nCount, Sequence< sal_Int32 >* pOffset)
+    sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset)
 {
     // Create a string buffer which can hold nCount + 1 characters.
     // The reference count is 1 now.
@@ -68,9 +68,8 @@ transliteration_OneToOne::transliterateImpl( const OUString& inStr, sal_Int32 st
 
     // Allocate nCount length to offset argument.
     if (pOffset) {
-        pOffset->realloc( nCount );
-        auto [begin, end] = asNonConstRange(*pOffset);
-        std::iota(begin, end, startPos);
+        pOffset->resize( nCount );
+        std::iota(std::begin(*pOffset), std::end(*pOffset), startPos);
     }
 
     // Translation

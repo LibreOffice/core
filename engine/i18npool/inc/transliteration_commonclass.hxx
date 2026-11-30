@@ -22,6 +22,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ustring.hxx>
+#include <boost/container/small_vector.hpp>
 
 namespace i18npool {
 
@@ -55,12 +56,13 @@ public:
         virtual sal_Int16 getType(  ) override = 0;
 
         virtual OUString
-        transliterate( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >& offset ) override final
-            { return transliterateImpl( inStr, startPos, nCount, &offset ); }
+        transliterate( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >& offset ) override final;
+
+        OUString
+        transliterate( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >& offset );
 
         virtual OUString
-        folding( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >& offset) override final
-            { return foldingImpl( inStr, startPos, nCount, &offset ); }
+        folding( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >& offset) override final;
 
         // Methods in XExtendedTransliteration
         virtual OUString
@@ -88,10 +90,10 @@ public:
         virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
 protected:
         virtual OUString
-        transliterateImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >* pOffset ) = 0;
+        transliterateImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset ) = 0;
 
         virtual OUString
-        foldingImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >* pOffset ) = 0;
+        foldingImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset ) = 0;
 
         css::lang::Locale   aLocale;
         const char*         transliterationName;

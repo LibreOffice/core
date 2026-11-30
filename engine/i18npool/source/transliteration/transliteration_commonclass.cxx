@@ -18,6 +18,7 @@
  */
 
 #include <transliteration_commonclass.hxx>
+#include <comphelper/sequence.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
 using namespace ::cpo::uno;
@@ -102,6 +103,30 @@ sal_Int32
 transliteration_commonclass::compareString( const OUString& str1, const OUString& str2 )
 {
     return compareSubstring(str1, 0, str1.getLength(), str2, 0, str2.getLength());
+}
+
+OUString
+transliteration_commonclass::transliterate( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >& offset )
+{
+    boost::container::small_vector<sal_Int32, 64> aTmp(offset.begin(), offset.end());
+    OUString sRet = transliterate(inStr, startPos, nCount, aTmp);
+    offset = comphelper::containerToSequence(aTmp);
+    return sRet;
+}
+
+OUString
+transliteration_commonclass::transliterate( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >& offset )
+{
+    return transliterateImpl(inStr, startPos, nCount, &offset);
+}
+
+OUString
+transliteration_commonclass::folding( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >& offset)
+{
+    boost::container::small_vector<sal_Int32, 64> aTmp(offset.begin(), offset.end());
+    OUString sRet = foldingImpl(inStr, startPos, nCount, &aTmp);
+    offset = comphelper::containerToSequence(aTmp);
+    return sRet;
 }
 
 OUString

@@ -49,7 +49,7 @@ ignoreDiacritics_CTL::transliterateChar2Char(sal_Unicode nInChar)
 
 OUString
 ignoreDiacritics_CTL::foldingImpl(const OUString& rInStr, sal_Int32 nStartPos,
-    sal_Int32 nCount, cpo::uno::Sequence<sal_Int32>* pOffset)
+    sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset)
 {
     if (!m_transliterator)
         throw cpo::uno::RuntimeException();
@@ -61,8 +61,8 @@ ignoreDiacritics_CTL::foldingImpl(const OUString& rInStr, sal_Int32 nStartPos,
     {
         OUStringBuffer aOutBuf(nCount);
 
-        std::vector<sal_Int32> aOffset;
-        aOffset.reserve(nCount);
+        pOffset->reserve(nCount);
+        pOffset->clear();
 
         sal_Int32 nPosition = nStartPos;
         while (nPosition < nStartPos + nCount)
@@ -74,12 +74,11 @@ ignoreDiacritics_CTL::foldingImpl(const OUString& rInStr, sal_Int32 nStartPos,
 
             aOutBuf.append(reinterpret_cast<const sal_Unicode*>(aUStr.getBuffer()), aUStr.length());
 
-            std::fill_n(std::back_inserter(aOffset), aUStr.length(), nPosition);
+            std::fill_n(std::back_inserter(*pOffset), aUStr.length(), nPosition);
 
             nPosition = nIndex;
         }
 
-        *pOffset = comphelper::containerToSequence(aOffset);
         return aOutBuf.makeStringAndClear();
     }
     else

@@ -323,7 +323,7 @@ void TextSearch::setOptions( const SearchOptions& rOptions )
     setOptions2( aOptions2);
 }
 
-static sal_Int32 FindPosInSeq_Impl( const Sequence <sal_Int32>& rOff, sal_Int32 nPos )
+static sal_Int32 FindPosInSeq_Impl( const boost::container::small_vector<sal_Int32, 64>& rOff, sal_Int32 nPos )
 {
     auto pOff = std::find_if(rOff.begin(), rOff.end(),
         [nPos](const sal_Int32 nOff) { return nOff >= nPos; });
@@ -368,7 +368,7 @@ SearchResult TextSearch::searchForward( const OUString& searchStr, sal_Int32 sta
             nInEndPos += std::min(nMaxTrailingLen, searchStr.getLength() - endPos);
         }
 
-        cpo::uno::Sequence<sal_Int32> offset(nInEndPos - nInStartPos);
+        boost::container::small_vector<sal_Int32, 64> offset(nInEndPos - nInStartPos);
         in_str = xTranslit->transliterate(searchStr, nInStartPos, nInEndPos - nInStartPos, offset);
 
         if ( bReplaceApostrophe )
@@ -385,7 +385,7 @@ SearchResult TextSearch::searchForward( const OUString& searchStr, sal_Int32 sta
         sres = (this->*fnForward)( g, in_str, newStartPos, newEndPos );
 
         // Map offsets back to untransliterated string.
-        const sal_Int32 nOffsets = offset.getLength();
+        const sal_Int32 nOffsets = offset.size();
         if (nOffsets)
         {
             auto sres_startOffsetRange = asNonConstRange(sres.startOffset);
@@ -428,7 +428,7 @@ SearchResult TextSearch::searchForward( const OUString& searchStr, sal_Int32 sta
         SearchResult sres2;
 
         in_str = searchStr;
-        cpo::uno::Sequence <sal_Int32> offset( in_str.getLength());
+        boost::container::small_vector<sal_Int32, 64> offset( in_str.getLength());
 
         in_str = xTranslit2->transliterate( searchStr, 0, in_str.getLength(), offset );
 
@@ -486,7 +486,7 @@ SearchResult TextSearch::searchBackward( const OUString& searchStr, sal_Int32 st
     if ( xTranslit.is() )
     {
         // apply only simple 1<->1 transliteration here
-        cpo::uno::Sequence<sal_Int32> offset(startPos - endPos);
+        boost::container::small_vector<sal_Int32, 64> offset(startPos - endPos);
         in_str = xTranslit->transliterate( searchStr, endPos, startPos - endPos, offset );
 
         if ( bReplaceApostrophe )
@@ -507,7 +507,7 @@ SearchResult TextSearch::searchBackward( const OUString& searchStr, sal_Int32 st
         sres = (this->*fnBackward)( g, in_str, newStartPos, newEndPos );
 
         // Map offsets back to untransliterated string.
-        const sal_Int32 nOffsets = offset.getLength();
+        const sal_Int32 nOffsets = offset.size();
         if (nOffsets)
         {
             auto sres_startOffsetRange = asNonConstRange(sres.startOffset);
@@ -550,7 +550,7 @@ SearchResult TextSearch::searchBackward( const OUString& searchStr, sal_Int32 st
         SearchResult sres2;
 
         in_str = searchStr;
-        cpo::uno::Sequence <sal_Int32> offset( in_str.getLength());
+        boost::container::small_vector<sal_Int32, 64> offset( in_str.getLength());
 
         in_str = xTranslit2->transliterate(searchStr, 0, in_str.getLength(), offset);
 

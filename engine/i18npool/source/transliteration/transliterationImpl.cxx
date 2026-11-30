@@ -20,6 +20,7 @@
 
 #include <transliterationImpl.hxx>
 #include <servicename.hxx>
+#include <transliteration_commonclass.hxx>
 
 #include <com/sun/star/i18n/LocaleData.hpp>
 #include <com/sun/star/i18n/TransliterationType.hpp>
@@ -300,7 +301,7 @@ TransliterationImpl::getAvailableModules( const Locale& rLocale, sal_Int16 sType
     const Sequence<OUString> translist = mxLocaledata->getTransliterations(rLocale);
     std::vector<OUString> r;
     r.reserve(translist.getLength());
-    Reference<XExtendedTransliteration> body;
+    rtl::Reference<transliteration_commonclass> body;
     for (const auto& rTrans : translist)
     {
         if (loadModuleByName(rTrans, body, rLocale)) {
@@ -360,6 +361,51 @@ TransliterationImpl::transliterate( const OUString& inStr, sal_Int32 startPos, s
     }
 }
 
+OUString
+TransliterationImpl::transliterate( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
+                    boost::container::small_vector< sal_Int32, 64 >& offset )
+{
+    if (numCascade == 0)
+        return inStr;
+
+    if (numCascade == 1)
+    {
+        if ( startPos == 0 && nCount == inStr.getLength() )
+            return bodyCascade[0]->transliterate( inStr, 0, nCount, offset);
+        else
+        {
+            OUString tmpStr = inStr.copy(startPos, nCount);
+            tmpStr = bodyCascade[0]->transliterate(tmpStr, 0, nCount, offset);
+            if ( startPos )
+            {
+                for (sal_Int32 & j : offset)
+                    j += startPos;
+            }
+            return tmpStr;
+        }
+    }
+    else
+    {
+        OUString tmpStr = inStr.copy(startPos, nCount);
+
+        std::iota(std::begin(offset), std::end(offset), startPos);
+
+        boost::container::small_vector<sal_Int32, 64> from(nCount);
+        boost::container::small_vector<sal_Int32, 64> to = offset;
+        for (sal_Int32 i = 0; i < numCascade; i++) {
+            tmpStr = bodyCascade[i]->transliterate(tmpStr, 0, nCount, from);
+
+            nCount = tmpStr.getLength();
+
+            assert(static_cast<sal_Int32>(from.size()) == nCount);
+            from.swap(to);
+            for (sal_Int32& ix : to)
+                ix = from[ix];
+        }
+        offset = std::move(to);
+        return tmpStr;
+    }
+}
 
 OUString
 TransliterationImpl::folding( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
@@ -604,11 +650,11 @@ namespace
     struct TransBody
     {
         OUString Name;
-        cpo::uno::Reference< css::i18n::XExtendedTransliteration > Body;
+        rtl::Reference< transliteration_commonclass > Body;
     };
 }
 
-void TransliterationImpl::loadBody( OUString const &implName, Reference<XExtendedTransliteration>& body )
+void TransliterationImpl::loadBody( OUString const &implName, rtl::Reference<transliteration_commonclass>& body )
 {
     assert(!implName.isEmpty());
     static std::mutex transBodyMutex;
@@ -616,8 +662,9 @@ void TransliterationImpl::loadBody( OUString const &implName, Reference<XExtende
     static TransBody lastTransBody;
     if (implName != lastTransBody.Name)
     {
-        lastTransBody.Body.set(
-            mxContext->getServiceManager()->createInstanceWithContext(implName, mxContext), UNO_QUERY_THROW);
+        lastTransBody.Body = dynamic_cast<transliteration_commonclass*>(
+            mxContext->getServiceManager()->createInstanceWithContext(implName, mxContext).get());
+        assert(lastTransBody.Body);
         lastTransBody.Name = implName;
     }
     body = lastTransBody.Body;
@@ -625,7 +672,7 @@ void TransliterationImpl::loadBody( OUString const &implName, Reference<XExtende
 
 bool
 TransliterationImpl::loadModuleByName( std::u16string_view implName,
-        Reference<XExtendedTransliteration>& body, const Locale& rLocale)
+        rtl::Reference<transliteration_commonclass>& body, const Locale& rLocale)
 {
     OUString cname = OUString::Concat(TRLT_IMPLNAME_PREFIX) + implName;
     loadBody(cname, body);

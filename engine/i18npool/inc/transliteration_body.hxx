@@ -32,7 +32,7 @@ public:
     sal_Int16 getType() override;
 
     OUString transliterateImpl(const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
-        cpo::uno::Sequence< sal_Int32 >* pOffset) override;
+        boost::container::small_vector< sal_Int32, 64 >* pOffset) override;
 
         OUString
         transliterateChar2String( sal_Unicode inChar) override;
@@ -41,7 +41,7 @@ public:
         transliterateChar2Char( sal_Unicode inChar) override;
 
     OUString foldingImpl(const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
-        cpo::uno::Sequence< sal_Int32 >* pOffset) override;
+        boost::container::small_vector< sal_Int32, 64 >* pOffset) override;
 
     bool equals(
         const OUString& str1, sal_Int32 pos1, sal_Int32 nCount1, sal_Int32& nMatch1,
@@ -94,7 +94,7 @@ public:
     Transliteration_titlecase();
 
     virtual OUString transliterateImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
-                                        cpo::uno::Sequence< sal_Int32 >* pOffset ) override;
+                                        boost::container::small_vector< sal_Int32, 64 >* pOffset ) override;
 };
 
 class Transliteration_sentencecase final : public Transliteration_body
@@ -103,7 +103,7 @@ public:
     Transliteration_sentencecase();
 
     virtual OUString transliterateImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
-                                        cpo::uno::Sequence< sal_Int32 >* pOffset ) override;
+                                        boost::container::small_vector< sal_Int32, 64 >* pOffset ) override;
 };
 
 }

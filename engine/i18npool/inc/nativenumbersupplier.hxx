@@ -23,6 +23,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <rtl/ref.hxx>
+#include <boost/container/small_vector.hpp>
 
 namespace i18npool { class CharacterClassification; }
 
@@ -68,7 +69,7 @@ public:
         OUString getNativeNumberString(const OUString& rNumberString,
                                        const css::lang::Locale& rLocale,
                                        sal_Int16 nNativeNumberMode,
-                                       cpo::uno::Sequence<sal_Int32>* pOffset,
+                                       boost::container::small_vector< sal_Int32, 64 >* pOffset,
                                        std::u16string_view rNativeNumberParams = std::u16string_view());
         /// @throws cpo::uno::RuntimeException
         static sal_Unicode getNativeNumberChar( const sal_Unicode inChar,

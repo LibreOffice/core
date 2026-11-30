@@ -85,13 +85,13 @@ static OUString getCyrillicNativeNumberString(const OUString& aNumberString);
 
 /// @throws RuntimeException
 static OUString AsciiToNativeChar( const OUString& inStr, sal_Int32 nCount,
-        Sequence< sal_Int32 >* pOffset, sal_Int16 number )
+        boost::container::small_vector< sal_Int32, 64 >* pOffset, sal_Int16 number )
 {
     const sal_Unicode *src = inStr.getStr();
     rtl_uString *newStr = rtl_uString_alloc(nCount);
     if (pOffset)
-        pOffset->realloc(nCount);
-    auto ppOffset = pOffset ? pOffset->getArray() : nullptr;
+        pOffset->resize(nCount);
+    auto ppOffset = pOffset ? pOffset->data() : nullptr;
 
     for (sal_Int32 i = 0; i < nCount; i++)
     {
@@ -114,11 +114,11 @@ static OUString AsciiToNativeChar( const OUString& inStr, sal_Int32 nCount,
 }
 
 static bool AsciiToNative_numberMaker(const sal_Unicode *str, sal_Int32 begin, sal_Int32 len,
-        sal_Unicode *dst, sal_Int32& count, sal_Int16 multiChar_index, Sequence< sal_Int32 >* pOffset, sal_Int32 startPos,
+        sal_Unicode *dst, sal_Int32& count, sal_Int16 multiChar_index, boost::container::small_vector< sal_Int32, 64 >* pOffset, sal_Int32 startPos,
  const Number *number, const sal_Unicode* numberChar)
 {
     sal_Unicode multiChar = (multiChar_index == -1 ? 0 : number->multiplierChar[multiChar_index]);
-    auto ppOffset = pOffset ? pOffset->getArray() : nullptr;
+    auto ppOffset = pOffset ? pOffset->data() : nullptr;
     if ( len <= number->multiplierExponent[number->exponentCount-1] ) {
         if (number->multiplierExponent[number->exponentCount-1] > 1) {
             bool bNotZero = false;
@@ -187,7 +187,7 @@ static bool AsciiToNative_numberMaker(const sal_Unicode *str, sal_Int32 begin, s
 
 /// @throws RuntimeException
 static OUString AsciiToNative( const OUString& inStr, sal_Int32 nCount,
-        Sequence< sal_Int32 >* pOffset, const Number* number )
+        boost::container::small_vector< sal_Int32, 64 >* pOffset, const Number* number )
 {
     OUString aRet;
 
@@ -205,8 +205,8 @@ static OUString AsciiToNative( const OUString& inStr, sal_Int32 nCount,
         sal_Int32 i, len = 0, count = 0;
 
         if (pOffset)
-            pOffset->realloc( nCount * 2 );
-        auto ppOffset = pOffset ? pOffset->getArray() : nullptr;
+            pOffset->resize( nCount * 2 );
+        auto ppOffset = pOffset ? pOffset->data() : nullptr;
         bool bDoDecimal = false;
 
         for (i = 0; i <= nCount; i++)
@@ -267,7 +267,7 @@ static OUString AsciiToNative( const OUString& inStr, sal_Int32 nCount,
         }
 
         if (pOffset)
-            pOffset->realloc(count);
+            pOffset->resize(count);
         aRet = OUString(newStr.get(), count);
     }
     return aRet;
@@ -276,10 +276,10 @@ static OUString AsciiToNative( const OUString& inStr, sal_Int32 nCount,
 namespace
 {
 void NativeToAscii_numberMaker(sal_Int16 max, sal_Int16 prev, const sal_Unicode *str,
-        sal_Int32& i, sal_Int32 nCount, sal_Unicode *dst, sal_Int32& count, Sequence< sal_Int32 >* pOffset,
+        sal_Int32& i, sal_Int32 nCount, sal_Unicode *dst, sal_Int32& count, boost::container::small_vector< sal_Int32, 64 >* pOffset,
         OUString& numberChar, OUString& multiplierChar)
 {
-    auto ppOffset = pOffset ? pOffset->getArray() : nullptr;
+    auto ppOffset = pOffset ? pOffset->data() : nullptr;
     sal_Int16 curr = 0, num = 0, end = 0, shift = 0;
     while (++i < nCount) {
         if ((curr = sal::static_int_cast<sal_Int16>( numberChar.indexOf(str[i]) )) >= 0) {
@@ -327,7 +327,7 @@ void NativeToAscii_numberMaker(sal_Int16 max, sal_Int16 prev, const sal_Unicode 
 
 /// @throws RuntimeException
 OUString NativeToAscii(const OUString& inStr,
-        sal_Int32 nCount, Sequence< sal_Int32 >* pOffset )
+        sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset )
 {
     OUString aRet;
 
@@ -340,8 +340,8 @@ OUString NativeToAscii(const OUString& inStr,
         const sal_Unicode *str = inStr.getStr();
         std::unique_ptr<sal_Unicode[]> newStr(new sal_Unicode[nCount * MultiplierExponent_7_CJK[0] + 2]);
         if (pOffset)
-            pOffset->realloc( nCount * MultiplierExponent_7_CJK[0] + 1 );
-        auto ppOffset = pOffset ? pOffset->getArray() : nullptr;
+            pOffset->resize( nCount * MultiplierExponent_7_CJK[0] + 1 );
+        auto ppOffset = pOffset ? pOffset->data() : nullptr;
         sal_Int32 count = 0, index;
         sal_Int32 i;
 
@@ -394,7 +394,7 @@ OUString NativeToAscii(const OUString& inStr,
         }
 
         if (pOffset) {
-            pOffset->realloc(count);
+            pOffset->resize(count);
         }
         aRet = OUString(newStr.get(), count);
     }
@@ -638,7 +638,7 @@ NativeNumberSupplierService::NativeNumberSupplierService() {}
 
 OUString NativeNumberSupplierService::getNativeNumberString(const OUString& aNumberString, const Locale& rLocale,
                                                             sal_Int16 nNativeNumberMode,
-                                                            Sequence<sal_Int32>* pOffset,
+                                                            boost::container::small_vector< sal_Int32, 64 >* pOffset,
                                                             std::u16string_view rNativeNumberParams)
 {
     if (!isValidNatNumImpl(rLocale, nNativeNumberMode))

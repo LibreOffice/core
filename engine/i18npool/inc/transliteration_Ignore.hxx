@@ -32,7 +32,7 @@ class transliteration_Ignore : public transliteration_commonclass
 {
 public:
         virtual OUString
-        foldingImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >* pOffset ) override;
+        foldingImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset ) override;
 
         // This method is shared.
         bool
@@ -48,7 +48,7 @@ public:
         sal_Int16 getType(  ) override;
 
         OUString
-        transliterateImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, cpo::uno::Sequence< sal_Int32 >* pOffset ) override;
+        transliterateImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset ) override;
 
         virtual sal_Unicode
         transliterateChar2Char( sal_Unicode inChar) override;
@@ -97,7 +97,7 @@ public:
     ignoreDiacritics_CTL();
 
     OUString
-    foldingImpl(const OUString& rInStr, sal_Int32 nStartPos, sal_Int32 nCount, cpo::uno::Sequence<sal_Int32>* pOffset) override;
+    foldingImpl(const OUString& rInStr, sal_Int32 nStartPos, sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset) override;
 
     sal_Unicode
     transliterateChar2Char(sal_Unicode nInChar) override;
@@ -116,7 +116,7 @@ public:\
             implementationName = "com.sun.star.i18n.Transliteration.ignore"#name;\
         };\
         OUString foldingImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, \
-                cpo::uno::Sequence< sal_Int32 >* pOffset) override; \
+                boost::container::small_vector< sal_Int32, 64 >* pOffset) override; \
 };
 
 TRANSLITERATION_IGNORE(KiKuFollowedBySa_ja_JP)
@@ -137,7 +137,7 @@ public:\
             implementationName = "com.sun.star.i18n.Transliteration." implname;\
         };\
         OUString foldingImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, \
-                cpo::uno::Sequence< sal_Int32 >* pOffset) override; \
+                boost::container::small_vector< sal_Int32, 64 >* pOffset) override; \
         using transliteration_Ignore::transliterateRange;\
         cpo::uno::Sequence< OUString > transliterateRange( const OUString& str1, \
                 const OUString& str2 ) override; \

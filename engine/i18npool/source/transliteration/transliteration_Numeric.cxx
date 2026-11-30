@@ -38,7 +38,7 @@ sal_Int16 transliteration_Numeric::getType()
 }
 
 OUString
-    transliteration_Numeric::foldingImpl( const OUString& /*inStr*/, sal_Int32 /*startPos*/, sal_Int32 /*nCount*/, Sequence< sal_Int32 >* /*pOffset*/ )
+    transliteration_Numeric::foldingImpl( const OUString& /*inStr*/, sal_Int32 /*startPos*/, sal_Int32 /*nCount*/, boost::container::small_vector< sal_Int32, 64 >* /*pOffset*/ )
 {
     throw RuntimeException();
 }
@@ -60,7 +60,7 @@ Sequence< OUString >
 
 OUString
 transliteration_Numeric::transliterateBullet( std::u16string_view inStr, sal_Int32 startPos, sal_Int32 nCount,
-        Sequence< sal_Int32 >* pOffset ) const
+        boost::container::small_vector< sal_Int32, 64 >* pOffset ) const
 {
     sal_Int32 number = -1, j = 0, endPos = startPos + nCount;
 
@@ -71,8 +71,8 @@ transliteration_Numeric::transliterateBullet( std::u16string_view inStr, sal_Int
     sal_Unicode* out = pStr->buffer;
 
     if (pOffset)
-        pOffset->realloc(nCount);
-    auto ppOffset = pOffset ? pOffset->getArray() : nullptr;
+        pOffset->resize(nCount);
+    auto ppOffset = pOffset ? pOffset->data() : nullptr;
 
     for (sal_Int32 i = startPos; i < endPos; i++) {
         if (rtl::isAsciiDigit(inStr[i]))
@@ -109,14 +109,14 @@ transliteration_Numeric::transliterateBullet( std::u16string_view inStr, sal_Int
     out[j] = 0;
 
     if (pOffset)
-        pOffset->realloc(j);
+        pOffset->resize(j);
 
     return OUString( pStr, SAL_NO_ACQUIRE );
 }
 
 OUString
 transliteration_Numeric::transliterateImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount,
-        Sequence< sal_Int32 >* pOffset )
+        boost::container::small_vector< sal_Int32, 64 >* pOffset )
 {
     if (tableSize)
         return transliterateBullet( inStr, startPos, nCount, pOffset);

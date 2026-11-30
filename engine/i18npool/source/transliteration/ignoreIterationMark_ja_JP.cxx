@@ -82,7 +82,7 @@ i18nutil::OneToOneMappingTable_t const ignoreIterationMark_ja_JP_mappingTable[] 
 
 
 OUString
-ignoreIterationMark_ja_JP::foldingImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, Sequence< sal_Int32 >* pOffset )
+ignoreIterationMark_ja_JP::foldingImpl( const OUString& inStr, sal_Int32 startPos, sal_Int32 nCount, boost::container::small_vector< sal_Int32, 64 >* pOffset )
 {
     i18nutil::oneToOneMapping aTable(ignoreIterationMark_ja_JP_mappingTable, sizeof(ignoreIterationMark_ja_JP_mappingTable));
 
@@ -94,9 +94,8 @@ ignoreIterationMark_ja_JP::foldingImpl( const OUString& inStr, sal_Int32 startPo
 
     if (pOffset) {
         // Allocate nCount length to offset argument.
-        pOffset->realloc( nCount );
-        auto [begin, end] = asNonConstRange(*pOffset);
-        std::iota(begin, end, startPos);
+        pOffset->resize( nCount );
+        std::iota(std::begin(*pOffset), std::end(*pOffset), startPos);
     }
 
 
@@ -130,7 +129,7 @@ ignoreIterationMark_ja_JP::foldingImpl( const OUString& inStr, sal_Int32 startPo
 
     newStr->length = sal_Int32(dst - newStr->buffer);
     if (pOffset)
-        pOffset->realloc(newStr->length);
+        pOffset->resize(newStr->length);
     return OUString(newStr, SAL_NO_ACQUIRE); // take ownership
 }
 
