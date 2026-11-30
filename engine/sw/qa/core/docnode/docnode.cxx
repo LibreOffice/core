@@ -30,6 +30,7 @@
 #include <IDocumentLinksAdministration.hxx>
 #include <IDocumentRedlineAccess.hxx>
 #include <IDocumentState.hxx>
+#include <IDocumentUndoRedo.hxx>
 #include <redline.hxx>
 #include <doc.hxx>
 #include <docary.hxx>
@@ -239,6 +240,88 @@ CPPUNIT_TEST_FIXTURE(Test, testLinkedFileReadFromCopy)
     assertXPath(pXmlDoc, "(//text:section-source)[2]", "source-document", u"storage-id-2");
     assertXPath(pXmlDoc, "(//text:section-source)[2]", "source-modified-time",
                 u"2026-11-30T10:00:00Z");
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testLinkedFileRelink)
+{
+    // Given a master document whose linked files may not be read where they are, whose links the
+    // user did not allow to be updated, whose second file moved, and which kept the reference the
+    // storage gave for that file:
+    comphelper::ScopeGuard g([]() { HostFilter::resetAllowedExtRefPaths(); });
+    HostFilter::setAllowedExtRefPaths("");
+    createSwGlobalDoc("master-cached-sections.odm");
+    cpo::uno::Reference<css::text::XTextSectionsSupplier> xSupplier(mxComponent,
+                                                                    cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference<css::beans::XPropertySet> xMissing(
+        xSupplier->getTextSections()->getByName(u"Missing"_ustr), cpo::uno::UNO_QUERY_THROW);
+    xMissing->setPropertyValue(u"LinkSourceDocument"_ustr, cpo::uno::Any(u"storage-id-2"_ustr));
+
+    // When the user links the section to where its file is now: the host gives a copy of the
+    // file from there, a path with a space, and the section is to link to it there:
+    CPPUNIT_ASSERT_EQUAL(
+        sal_Int32(1),
+        getSwTextDoc()->setLinkedFileSource(
+            u"master-missing-chapter.odt"_ustr, createFileURL(u"master-chapter.odt"),
+            u"{\"relinkTo\":\"chapters/new chapter.odt\",\"sourceModifiedTime\":\"T1\"}"_ustr));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the section links to the file at its new path, shows the copy the user chose, and
+    // keeps the reference for the file and the time of the copy. Without the fix in place, a
+    // section could not be linked to the new path of its file, a path that is encoded in the link
+    // did not find its copy, and the copy was not read while the links were not allowed to be
+    // updated.
+    css::text::SectionFileLink aLink
+        = getProperty<css::text::SectionFileLink>(xMissing, u"FileLink"_ustr);
+    CPPUNIT_ASSERT(aLink.FileURL.endsWith("/chapters/new%20chapter.odt"));
+    CPPUNIT_ASSERT_EQUAL(u"Text of the chapter file"_ustr, getSectionText(u"Missing"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"storage-id-2"_ustr,
+                         getProperty<OUString>(xMissing, u"LinkSourceDocument"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"T1"_ustr, getProperty<OUString>(xMissing, u"LinkSourceModifiedTime"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testLinkedFileRelinkUndo)
+{
+    // Given a master document whose second file moved, and which kept the reference the storage
+    // gave for that file:
+    comphelper::ScopeGuard g([]() { HostFilter::resetAllowedExtRefPaths(); });
+    HostFilter::setAllowedExtRefPaths("");
+    createSwGlobalDoc("master-cached-sections.odm");
+    getSwDocShell()->AllowLinkUpdate();
+    Scheduler::ProcessEventsToIdle();
+    cpo::uno::Reference<css::text::XTextSectionsSupplier> xSupplier(mxComponent,
+                                                                    cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference<css::beans::XPropertySet> xMissing(
+        xSupplier->getTextSections()->getByName(u"Missing"_ustr), cpo::uno::UNO_QUERY_THROW);
+    xMissing->setPropertyValue(u"LinkSourceDocument"_ustr, cpo::uno::Any(u"storage-id-2"_ustr));
+    xMissing->setPropertyValue(u"LinkSourceModifiedTime"_ustr, cpo::uno::Any(u"T0"_ustr));
+
+    // When the section is linked to the new path of its file, with a copy that cannot be read,
+    // which leaves the undo history as it is, and the relink is undone:
+    CPPUNIT_ASSERT_EQUAL(
+        sal_Int32(1),
+        getSwTextDoc()->setLinkedFileSource(
+            u"master-missing-chapter.odt"_ustr, createFileURL(u"no-such-copy.odt"),
+            u"{\"relinkTo\":\"chapters/new-chapter.odt\",\"sourceModifiedTime\":\"T1\"}"_ustr));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(getProperty<css::text::SectionFileLink>(xMissing, u"FileLink"_ustr)
+                       .FileURL.endsWith("/chapters/new-chapter.odt"));
+    getSwDoc()->GetIDocumentUndoRedo().Undo();
+
+    // Then the section links to its old path again, and still keeps the reference and the time.
+    // Without the fix in place, the undo forgot both.
+    CPPUNIT_ASSERT(getProperty<css::text::SectionFileLink>(xMissing, u"FileLink"_ustr)
+                       .FileURL.endsWith("/master-missing-chapter.odt"));
+    CPPUNIT_ASSERT_EQUAL(u"storage-id-2"_ustr,
+                         getProperty<OUString>(xMissing, u"LinkSourceDocument"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"T0"_ustr,
+                         getProperty<OUString>(xMissing, u"LinkSourceModifiedTime"_ustr));
+
+    // And when the relink is redone, it links to the new path, still with the reference.
+    getSwDoc()->GetIDocumentUndoRedo().Redo();
+    CPPUNIT_ASSERT(getProperty<css::text::SectionFileLink>(xMissing, u"FileLink"_ustr)
+                       .FileURL.endsWith("/chapters/new-chapter.odt"));
+    CPPUNIT_ASSERT_EQUAL(u"storage-id-2"_ustr,
+                         getProperty<OUString>(xMissing, u"LinkSourceDocument"_ustr));
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testLinkedSectionSource)

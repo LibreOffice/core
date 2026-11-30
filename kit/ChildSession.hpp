@@ -339,6 +339,7 @@ private:
     std::string getSlideLinksJson();
     bool linkedFile(const StringVector& tokens);
     bool linkedFileSource(const StringVector& tokens);
+    bool linkedFileRelink(const StringVector& tokens);
     /// The files that sections of the document link to, as the JSON body of a linkedfiles:
     /// message. A document that reports none gives an empty list.
     std::string getLinkedFilesJson();

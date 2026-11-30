@@ -4753,6 +4753,8 @@ bool ChildSession::linkedFile(const StringVector& tokens)
         return sendTextFrame("linkedfiles: " + getLinkedFilesJson());
     if (tokens.size() >= 4 && tokens.size() <= 6 && tokens.equals(1, "source"))
         return linkedFileSource(tokens);
+    if (tokens.size() >= 4 && tokens.size() <= 5 && tokens.equals(1, "relink"))
+        return linkedFileRelink(tokens);
 #if !defined(MACOSAPP) && !defined(QTAPP) && !defined(_WIN32) && !defined(IOS) && !defined(__ANDROID__)
     if (tokens.size() == 2 && tokens.equals(1, "enablepick"))
     {
@@ -4917,6 +4919,65 @@ bool ChildSession::linkedFileSource(const StringVector& tokens)
     return sendTextFrame("linkedfile: {\"status\":\"registered\",\"id\":\"" +
                          JsonUtil::escapeJSONValue(id) + "\",\"count\":" + std::to_string(count) +
                          '}');
+}
+
+bool ChildSession::linkedFileRelink(const StringVector& tokens)
+{
+    // linkedfile relink id=<path> path=<new path> [time=<time>]: the sections that link to the
+    // file with the path id link to it at its new path from now on, read from the copy the
+    // server gave for it. All percent-encoded.
+    std::string encodedId;
+    std::string encodedPath;
+    std::string encodedTime;
+    std::string id;
+    std::string path;
+    std::string time;
+    bool wellFormed = getTokenString(tokens[2], "id", encodedId) &&
+                      getTokenString(tokens[3], "path", encodedPath) &&
+                      (tokens.size() == 4 || getTokenString(tokens[4], "time", encodedTime));
+    try
+    {
+        URI::decode(encodedId, id);
+        URI::decode(encodedPath, path);
+        URI::decode(encodedTime, time);
+    }
+    catch (const Poco::Exception&)
+    {
+        wellFormed = false;
+    }
+    if (!wellFormed || id.empty() || path.empty())
+    {
+        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=syntax");
+        return false;
+    }
+
+    // Linking to another path changes the document, which is an edit.
+    const std::string copy = _docManager->linkedFileCopy(id);
+    if (isReadOnly() || copy.empty())
+    {
+        LOG_ERR("linkedfile relink: no copy of [" << id << "] to read, or a read-only view");
+        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=failed");
+        return false;
+    }
+
+    getLOKitDocument()->setView(_viewId);
+    const std::string url = Poco::URI(Poco::Path(copy)).toString();
+    const std::string options = "{\"relinkTo\":\"" + JsonUtil::escapeJSONValue(path) +
+                                "\",\"sourceModifiedTime\":\"" +
+                                JsonUtil::escapeJSONValue(time) + "\"}";
+    const int count = getLOKitDocument()->setLinkedFileSource(id.c_str(), url.c_str(),
+                                                              options.c_str());
+    if (count < 0)
+    {
+        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=notlinked");
+        return false;
+    }
+    _docManager->renameLinkedFileCopy(id, path);
+
+    return sendTextFrame("linkedfile: {\"status\":\"relinked\",\"id\":\"" +
+                         JsonUtil::escapeJSONValue(id) + "\",\"path\":\"" +
+                         JsonUtil::escapeJSONValue(path) + "\",\"count\":" +
+                         std::to_string(count) + '}');
 }
 
 bool ChildSession::slideLinkBreak(const StringVector& tokens)

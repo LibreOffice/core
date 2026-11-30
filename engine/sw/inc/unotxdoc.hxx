@@ -22,6 +22,8 @@
 #include "swdllapi.h"
 #include <sfx2/sfxbasemodel.hxx>
 
+#include <vector>
+
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
 #include <com/sun/star/style/XAutoStylesSupplier.hpp>
 #include <com/sun/star/document/XLinkTargetSupplier.hpp>
@@ -72,6 +74,7 @@
 
 class SwDoc;
 class SwDocShell;
+class SwSection;
 class SwXBodyText;
 class SwFmDrawPage;
 class SwUnoCursor;
@@ -563,6 +566,11 @@ public:
     /// @see vcl::ITiledRenderable::setLinkedFileSource().
     sal_Int32 setLinkedFileSource(const OUString& rId, const OUString& rFileUrl,
                                   const OUString& rOptions) override;
+    /// Links rSections to the file they linked to at its new path rRelinkTo, relative to the
+    /// document, reading it from the copy rFileUrl.
+    sal_Int32 relinkLinkedFile(const std::vector<SwSection*>& rSections,
+                               const OUString& rFileUrl, const OUString& rRelinkTo,
+                               const OUString& rSourceModifiedTime);
 
     void                        Invalidate();
     void                        Reactivate(SwDocShell* pNewDocShell);

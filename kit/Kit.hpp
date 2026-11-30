@@ -459,6 +459,12 @@ public:
     /// file the engine reads, and removes the copy of that file it kept before.
     void keepLinkedFileCopy(const std::string& id, const std::string& path);
 
+    /// The copy the server staged for the linked file with the given id, or an empty path.
+    std::string linkedFileCopy(const std::string& id) const;
+
+    /// Keeps the copy of the linked file with the given id for the file's new id.
+    void renameLinkedFileCopy(const std::string& id, const std::string& newId);
+
     /// Answers the file pick with the given request id, from the view that was asked. An empty
     /// url means the user cancelled. An answer from any other view is ignored.
     void completeFilePick(unsigned id, int viewId, const std::string& url);

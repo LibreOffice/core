@@ -640,9 +640,11 @@ public:
         rFileUrl from now on, while the links keep the URL they name. When the user already
         allowed the links to be updated, the sections that show the file are updated from it at
         once. rOptions is empty or JSON with what the storage said about the file:
-        {"source":"<reference>","sourceModifiedTime":"<time>"}; the sections keep the reference
-        at once, and the time once they read the copy. Returns the number of sections that link
-        to the file, -1 when none does (Writer only function) */
+        {"source":"<reference>","sourceModifiedTime":"<time>","relinkTo":"<path>"}; the
+        sections keep the reference at once, and the time once they read the copy; with
+        relinkTo, a path relative to the document, they link to the file there and read the copy
+        at once. Returns the number of sections that link to the file, -1 when none does (Writer
+        only function) */
     virtual sal_Int32 setLinkedFileSource(const OUString& /*rId*/, const OUString& /*rFileUrl*/,
                                           const OUString& /*rOptions*/)
     {

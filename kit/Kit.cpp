@@ -2422,6 +2422,22 @@ void Document::keepLinkedFileCopy(const std::string& id, const std::string& path
     kept = path;
 }
 
+std::string Document::linkedFileCopy(const std::string& id) const
+{
+    const std::map<std::string, std::string>::const_iterator it = _linkedFileCopies.find(id);
+    return it == _linkedFileCopies.end() ? std::string() : it->second;
+}
+
+void Document::renameLinkedFileCopy(const std::string& id, const std::string& newId)
+{
+    const std::map<std::string, std::string>::iterator it = _linkedFileCopies.find(id);
+    if (it == _linkedFileCopies.end() || id == newId)
+        return;
+    const std::string path = it->second;
+    _linkedFileCopies.erase(it);
+    keepLinkedFileCopy(newId, path);
+}
+
 void Document::completeFilePick(unsigned id, int viewId, const std::string& url)
 {
     const auto it = _pendingFilePicks.find(id);

@@ -492,6 +492,10 @@ public:
                                         unsigned statusCode, const std::string& body,
                                         const LinkedFileStaged& onStaged);
 
+    /// Relinks a linked file that moved to where the storage said it is now, as the client asks.
+    bool relinkLinkedFile(const StringVector& tokens,
+                          const std::shared_ptr<DocumentBroker>& docBroker);
+
     /// Downloads the file the storage named in entry for the linked file with the path
     /// relativePath, or tells onStaged that there is no copy.
     void stageLinkedFile(const std::string& relativePath, const StorageLinkAccess::Entry& entry,

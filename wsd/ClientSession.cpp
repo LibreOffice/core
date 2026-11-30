@@ -1313,6 +1313,58 @@ void ClientSession::stageLinkedFile(const std::string& relativePath,
     downloadLinkedFile(relativePath, uri, accessToken, CompareRedirectLimit, onStaged);
 }
 
+bool ClientSession::relinkLinkedFile(const StringVector& tokens,
+                                     const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    // linkedfile relink id=<path> path=<new path>: the user links the sections that link to a
+    // file that moved to it where it is now, which only the storage may say.
+    std::string encodedId;
+    std::string encodedPath;
+    std::string id;
+    std::string path;
+    bool wellFormed =
+        getTokenString(tokens[2], "id", encodedId) && getTokenString(tokens[3], "path", encodedPath);
+    try
+    {
+        Poco::URI::decode(encodedId, id);
+        Poco::URI::decode(encodedPath, path);
+    }
+    catch (const Poco::Exception&)
+    {
+        wellFormed = false;
+    }
+    if (!wellFormed)
+    {
+        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=syntax");
+        return false;
+    }
+
+    const std::map<std::string, std::string>::iterator itMove = _linkedFileMoves.find(id);
+    if (!_linkedFilesEnabled || !canChangeDocument() || itMove == _linkedFileMoves.end() ||
+        itMove->second != path || !isRelativeLinkPath(path))
+    {
+        LOG_WRN("Not relinking [" << Anonymizer::anonymize(id) << "] of ["
+                                  << docBroker->getDocKey()
+                                  << "]: the storage did not say the file is there");
+        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=notmoved");
+        return false;
+    }
+    _linkedFileMoves.erase(itMove);
+
+    // The file is the same: what the storage said about it stays with it.
+    std::string command = "linkedfile relink id=" + Uri::encode(id) + " path=" + Uri::encode(path);
+    const std::map<std::string, LinkedFileOrigin>::iterator itOrigin = _linkedFileOrigins.find(id);
+    if (itOrigin != _linkedFileOrigins.end())
+    {
+        if (!itOrigin->second.lastModifiedTime.empty())
+            command += " time=" + Uri::encode(itOrigin->second.lastModifiedTime);
+        const LinkedFileOrigin origin = itOrigin->second;
+        _linkedFileOrigins.erase(itOrigin);
+        _linkedFileOrigins[path] = origin;
+    }
+    return forwardToChild(command, docBroker);
+}
+
 void ClientSession::downloadLinkedFile(const std::string& relativePath, const Poco::URI& uri,
                                        const std::string& accessToken, int redirectLimit,
                                        const LinkedFileStaged& onStaged)
@@ -2488,6 +2540,10 @@ bool ClientSession::_handleInput(const char *buffer, int length)
         // for the server to say, and in an app for the app, which is where its client runs.
         const bool listsFiles = tokens.size() == 2 && tokens.equals(1, "list");
         const bool givesSource = Util::isMobileApp() && tokens.size() == 4 && tokens.equals(1, "source");
+#if !MOBILEAPP
+        if (tokens.size() == 4 && tokens.equals(1, "relink"))
+            return relinkLinkedFile(tokens, docBroker);
+#endif // !MOBILEAPP
         if (!listsFiles && !givesSource)
         {
             LOG_ERR("Bad syntax for: " << firstLine);
@@ -5189,7 +5245,8 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
     }
     else if ((tokens.equals(0, "linkedfile:") ||
               (tokens.equals(0, "error:") && tokens.equals(1, "cmd=linkedfile"))) &&
-             _linkedFileSourcesPending > 0)
+             _linkedFileSourcesPending > 0 &&
+             firstLine.find("\"status\":\"relinked\"") == std::string::npos)
     {
         // The kit answers for a linked file the server gave it.
         --_linkedFileSourcesPending;

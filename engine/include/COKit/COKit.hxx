@@ -1348,6 +1348,8 @@ struct COKitDocument
      * the reference at once, an absent or empty one keeping what they have, and the time once
      * they read the copy, so that the document says how old the content it shows is; a copy
      * read with no time leaves the sections with none.
+     * With "relinkTo":"<path>", a path relative to the document where the file is now, the
+     * sections link to the file there instead, keep its reference, and read the copy at once.
      * Returns the number of sections that link to the file, or -1 when none does, when the URL
      * is not a file on this machine or when the view cannot edit.
      */

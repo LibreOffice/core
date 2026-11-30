@@ -508,6 +508,10 @@ void SwUndoUpdateSection::UndoImpl(::sw::UndoRedoContext & rContext)
     // swap stored section data with live section data
     SwSectionData *const pOld( new SwSectionData(rNdSect) );
     rNdSect.SetSectionData(*m_pSectionData);
+    // What the storage said about the file comes back with the link, also when the live section
+    // links to another file under the same reference, which SetSectionData would forget.
+    rNdSect.SetLinkSourceDocument(m_pSectionData->GetLinkSourceDocument());
+    rNdSect.SetLinkSourceModifiedTime(m_pSectionData->GetLinkSourceModifiedTime());
     m_pSectionData.reset(pOld);
 
     if( bUpdate )

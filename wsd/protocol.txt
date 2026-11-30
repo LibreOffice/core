@@ -433,7 +433,25 @@ linkedfile list
     text:section-source, is asked for again by that reference, when
     CheckFileInfo also says SupportsLinkAccess: a question of the persistent
     kind. The copy of the file it names is given to the kit for the path the
-    document links to, which stays as it was.
+    document links to, which stays as it was. When the answer says where the
+    file is now, RelativePath, the user may link to it there with linkedfile
+    relink.
+
+linkedfile relink id=<path> path=<new path>
+
+    Sent by a client of a view that may change the document: the sections
+    that link to the file with the path <path>, which the storage found
+    again by its reference, link to it at <new path> from now on. Both are
+    relative to the document and percent-encoded. The server takes it only
+    for the new path the storage gave for that file, and answers anything
+    else with error: cmd=linkedfilerelink kind=notmoved. It gives the kit
+        linkedfile relink id=<path> path=<new path> [time=<time>]
+    which links the sections there, reading the copy it has, and replies
+        linkedfile: {"status":"relinked","id":"<path>","path":"<new path>",
+                     "count":<sections>}
+    to the client, or error: cmd=linkedfilerelink kind=<syntax|failed|notlinked>.
+    Reading the file anew, as any update of a link does, clears the undo
+    history.
 
     The content of a copy, fetched with
     the access of one user, becomes content of the document: every view of

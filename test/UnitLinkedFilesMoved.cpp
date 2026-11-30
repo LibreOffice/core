@@ -14,7 +14,8 @@
  * section to a file by its path relative to it, and kept the reference the storage gave for the
  * file. The storage knows no file at that path any more, so the server asks it again by the
  * reference, downloads the file the storage names into the jail and gives it to the kit for the
- * path the document links to.
+ * path the document links to. Then the user links the section to the file where the storage said
+ * it is now, and to nowhere else.
  */
 
 #include <config.h>
@@ -33,9 +34,11 @@
 #include <chrono>
 #include <iterator>
 #include <memory>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace
 {
@@ -52,13 +55,31 @@ constexpr std::string_view ChapterToken = "chaptertoken";
 class UnitLinkedFilesMoved : public WopiTestServer
 {
     STATE_ENUM(Phase, Load, WaitLinkAccess, WaitReferenceAccess, WaitChapter, WaitRegistered,
-               WaitList, Done)
+               WaitList, WaitRelinkRefused, WaitRelinked, WaitRelinkedList, Done)
     _phase;
 
     std::chrono::steady_clock::time_point _chapterServed;
     int _listsAsked = 0;
     bool _loadSent = false;
-    bool _allowDue = false;
+    /// The messages the client sends next, one per call of invokeWSDTest().
+    std::vector<std::string> _commandsDue;
+    std::mutex _commandsDueMutex;
+
+    void queueCommand(const std::string& command)
+    {
+        std::lock_guard<std::mutex> lock(_commandsDueMutex);
+        _commandsDue.push_back(command);
+    }
+
+    bool takeCommand(std::string& command)
+    {
+        std::lock_guard<std::mutex> lock(_commandsDueMutex);
+        if (_commandsDue.empty())
+            return false;
+        command = _commandsDue.front();
+        _commandsDue.erase(_commandsDue.begin());
+        return true;
+    }
 
     /// Answers with the given JSON.
     static void sendJson(const std::shared_ptr<StreamSocket>& socket,
@@ -170,6 +191,48 @@ public:
     bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
                                       const bool /*flush*/, int& /*unitReturn*/) override
     {
+        // A section is not linked to a path the storage did not give for its file.
+        if (_phase == Phase::WaitRelinkRefused &&
+            message.starts_with("error: cmd=linkedfilerelink"))
+        {
+            LOK_ASSERT_MESSAGE("The relink is refused",
+                               message.find("kind=notmoved") != std::string_view::npos);
+            TRANSITION_STATE(_phase, Phase::WaitRelinked);
+            queueCommand("linkedfile relink id=" + std::string(OldPath) +
+                         " path=" + std::string(NewPath));
+            return false;
+        }
+
+        // It is linked to where the storage said the file is now.
+        if (_phase == Phase::WaitRelinked && message.starts_with("linkedfile:"))
+        {
+            LOK_ASSERT_MESSAGE("The section is relinked",
+                               message.find("\"status\":\"relinked\"") != std::string_view::npos);
+            TRANSITION_STATE(_phase, Phase::WaitRelinkedList);
+            queueCommand("linkedfile list");
+            return false;
+        }
+
+        if (_phase == Phase::WaitRelinkedList && message.starts_with("linkedfiles:"))
+        {
+            Poco::JSON::Object::Ptr object;
+            LOK_ASSERT_MESSAGE("The list is JSON",
+                               JsonUtil::parseJSON(std::string(message.substr(message.find('{'))),
+                                                   object));
+            const Poco::JSON::Array::Ptr links = object->getArray("links");
+            LOK_ASSERT_MESSAGE("The list has one link", links && links->size() == 1);
+            const Poco::JSON::Object::Ptr link = links->getObject(0);
+            // Then the section links to the new path, still reads the copy, and keeps the
+            // reference. Without the fix in place, a moved file could not be linked again.
+            LOK_ASSERT_EQUAL(std::string(NewPath), link->getValue<std::string>("id"));
+            LOK_ASSERT(link->getValue<bool>("readable"));
+            LOK_ASSERT_EQUAL(std::string(ChapterReference),
+                             link->getValue<std::string>("source"));
+            TRANSITION_STATE(_phase, Phase::Done);
+            passTest("moved-file-relinked");
+            return false;
+        }
+
         if (_phase != Phase::WaitList || !message.starts_with("linkedfiles:"))
             return false;
 
@@ -191,8 +254,10 @@ public:
         // Without the fix in place, the file was not asked for by its reference.
         LOK_ASSERT_EQUAL(std::string(OldPath), link->getValue<std::string>("id"));
         LOK_ASSERT_EQUAL(std::string(ChapterReference), link->getValue<std::string>("source"));
-        TRANSITION_STATE(_phase, Phase::Done);
-        passTest("moved-file-found");
+
+        // The user tries to link the section to another file than the storage gave.
+        TRANSITION_STATE(_phase, Phase::WaitRelinkRefused);
+        queueCommand("linkedfile relink id=" + std::string(OldPath) + " path=elsewhere.odt");
         return false;
     }
 
@@ -201,7 +266,7 @@ public:
         TST_LOG("onDocumentLoaded: [" << message << ']');
         LOK_ASSERT_STATE(_phase, Phase::Load);
         TRANSITION_STATE(_phase, Phase::WaitLinkAccess);
-        _allowDue = true;
+        queueCommand("allowlinkupdate");
         return true;
     }
 
@@ -215,10 +280,10 @@ public:
             return;
         }
 
-        if (_allowDue)
+        std::string command;
+        if (takeCommand(command))
         {
-            _allowDue = false;
-            WSD_CMD("allowlinkupdate");
+            WSD_CMD(command);
             return;
         }
 

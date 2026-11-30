@@ -59,6 +59,7 @@
 #include <swtypes.hxx>
 #include <wdocsh.hxx>
 #include <wrtsh.hxx>
+#include <chosenlinkfiles.hxx>
 #include <pview.hxx>
 #include <viewsh.hxx>
 #include <pvprtdat.hxx>
@@ -185,6 +186,7 @@
 #include <comphelper/interfacecontainer4.hxx>
 #include <comphelper/servicehelper.hxx>
 #include <memory>
+#include <optional>
 #include <redline.hxx>
 #include <DocumentRedlineManager.hxx>
 #include <xmloff/odffields.hxx>
@@ -3593,6 +3595,7 @@ sal_Int32 SwXTextDocument::setLinkedFileSource(const OUString& rId, const OUStri
     // What the storage said about the file: its reference and when it was last modified.
     OUString aSource;
     OUString aSourceModifiedTime;
+    OUString aRelinkTo;
     if (!rOptions.isEmpty())
     {
         try
@@ -3603,6 +3606,7 @@ sal_Int32 SwXTextDocument::setLinkedFileSource(const OUString& rId, const OUStri
             aSource = OUString::fromUtf8(aTree.get<std::string>("source", ""));
             aSourceModifiedTime
                 = OUString::fromUtf8(aTree.get<std::string>("sourceModifiedTime", ""));
+            aRelinkTo = OUString::fromUtf8(aTree.get<std::string>("relinkTo", ""));
         }
         catch (const boost::property_tree::ptree_error&)
         {
@@ -3630,6 +3634,9 @@ sal_Int32 SwXTextDocument::setLinkedFileSource(const OUString& rId, const OUStri
     if (aSections.empty())
         return -1;
 
+    if (!aRelinkTo.isEmpty())
+        return relinkLinkedFile(aSections, rFileUrl, aRelinkTo, aSourceModifiedTime);
+
     // A copy that comes after the user allowed the links to be updated is shown at once.
     if (m_pDocShell->getEmbeddedObjectContainer().getUserAllowsLinkUpdate())
     {
@@ -3637,6 +3644,59 @@ sal_Int32 SwXTextDocument::setLinkedFileSource(const OUString& rId, const OUStri
             pSection->UpdateNow();
     }
     return aSections.size();
+}
+
+sal_Int32 SwXTextDocument::relinkLinkedFile(const std::vector<SwSection*>& rSections,
+                                            const OUString& rFileUrl, const OUString& rRelinkTo,
+                                            const OUString& rSourceModifiedTime)
+{
+    // The file moved: the sections link to it by its path relative to the document where it is
+    // now, keep its filter and region, and read it from the copy at once.
+    SfxMedium* pMedium = m_pDocShell->GetMedium();
+    const OUString aBaseUrl = pMedium ? pMedium->GetBaseURL() : OUString();
+    if (aBaseUrl.isEmpty() || !INetURLObject(rRelinkTo).HasError())
+    {
+        SAL_WARN("sw.uno", "relinkLinkedFile: the new path is no path relative to the document");
+        return -1;
+    }
+    const OUString aNewUrl
+        = INetURLObject::GetAbsURL(aBaseUrl, rRelinkTo, INetURLObject::EncodeMechanism::All,
+                                   INetURLObject::DecodeMechanism::NONE);
+
+    // The copy is found by the URL as the sections will link to it.
+    SwDoc& rDoc = *m_pDocShell->GetDoc();
+    rDoc.getIDocumentLinksAdministration().GetLinkManager().SetLinkReadURL(aNewUrl, rFileUrl);
+    rDoc.GetDocumentLinksAdministrationManager().SetLinkReadModifiedTime(aNewUrl,
+                                                                         rSourceModifiedTime);
+
+    // The user chose the file at its new path, so the sections read it also while the links of
+    // the document are not allowed to be updated.
+    std::optional<ChosenLinkFiles> oChosen;
+    if (SwWrtShell* pWrtShell = m_pDocShell->GetWrtShell())
+        oChosen.emplace(*pWrtShell);
+
+    const SwSectionFormats& rFormats = rDoc.GetSections();
+    for (SwSection* pSection : rSections)
+    {
+        const OUString& rOldLink = pSection->GetLinkFileName();
+        // The file is the same, so is the storage's reference for it.
+        const OUString aReference = pSection->GetLinkSourceDocument();
+        SwSectionData aData(*pSection);
+        aData.SetLinkFileName(aNewUrl + OUStringChar(sfx2::cTokenSeparator)
+                              + o3tl::getToken(rOldLink, 1, sfx2::cTokenSeparator)
+                              + OUStringChar(sfx2::cTokenSeparator)
+                              + o3tl::getToken(rOldLink, 2, sfx2::cTokenSeparator));
+        for (size_t i = 0; i < rFormats.size(); ++i)
+        {
+            if (rFormats[i]->GetSection() == pSection)
+            {
+                rDoc.UpdateSection(i, aData);
+                break;
+            }
+        }
+        pSection->SetLinkSourceDocument(aReference);
+    }
+    return rSections.size();
 }
 
 void SwXTextDocument::setPart(int nPart, bool /*bAllowChangeFocus*/)
