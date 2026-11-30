@@ -383,6 +383,7 @@ class PermissionViewMode extends JSDialogComponent {
 		}
 
 		this.map.uiManager.closeSnackbar();
+		this.map.fire('modeselected', { mode: mode });
 
 		if (mode === 'review') {
 			if (editing) {

@@ -3812,6 +3812,11 @@ bool ClientSession::loadDocument(const char* /*buffer*/, int /*length*/,
             command.set(LoadOption::OriginalDocumentUrl, getOriginalDocUrl());
         }
 
+        if (!getRecoveredFrom().empty())
+        {
+            command.set(LoadOption::RecoveredFrom, getRecoveredFrom());
+        }
+
         if (ConfigUtil::getConfigValue<bool>("accessibility.enable", Util::isMobileApp()))
         {
             command.set(LoadOption::AccessibilityState, getAccessibilityState());

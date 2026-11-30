@@ -382,6 +382,11 @@ public:
     const std::string& getOriginalDocUrl() const { return _originalDocUrl; }
     void setOriginalDocUrl(const std::string& url) { _originalDocUrl = url; }
 
+    // The file URI of the copy that the emergency save wrote, for a document recovered after a
+    // crash in the desktop apps. Empty otherwise.
+    const std::string& getRecoveredFrom() const { return _recoveredFrom; }
+    void setRecoveredFrom(const std::string& uri) { _recoveredFrom = uri; }
+
     bool getAccessibilityState() const { return _accessibilityState; }
 
     void setAccessibilityState(bool val) { _accessibilityState = val; }
@@ -557,6 +562,8 @@ protected:
     std::string _initialClientVisibleArea;
 
     std::string _originalDocUrl;
+
+    std::string _recoveredFrom;
 
     // The url of the template file used to create the document
     std::string _docTemplate;

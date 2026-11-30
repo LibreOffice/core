@@ -820,6 +820,12 @@ public:
 
     virtual bool handleInput(const std::shared_ptr<Message>& message);
 
+    /// False while nothing may save the document to its file.
+    virtual bool canWriteDocument() const { return true; }
+
+    /// The name that the views show for the document whose file is named fileName.
+    virtual std::string shownFileName(const std::string& fileName) const { return fileName; }
+
     /// Forward a message from client session to its respective child session.
     bool forwardToChild(const std::shared_ptr<ClientSession>& session, const std::string& message,
                         bool binary = false);

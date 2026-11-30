@@ -44,6 +44,12 @@
     <ClCompile Include="..\..\..\common\Protocol.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\common\RecoveredCopy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\common\RecoveredDocuments.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\common\RecentFiles.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

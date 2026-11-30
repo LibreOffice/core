@@ -91,6 +91,12 @@ inline void setupKitEnvironment(const std::string& userInterface)
 
     options += ":sc_print_twips_msgs";
 
+#if defined(QTAPP) || defined(_WIN32)
+    // The app and the engine share one process. A crash saves the open documents when its
+    // handler gets the lock of the engine without waiting.
+    options += ":emergency_save";
+#endif
+
     ::setenv("SAL_KIT_OPTIONS", options.c_str(), 0);
 }
 

@@ -167,6 +167,9 @@ window.L.Map.include({
 		if (window.coolParams.get('startreadonly') === 'true') {
 			return true;
 		}
+		// A recovered document stays read-only until its changes are saved.
+		if (this._recovered)
+			return true;
 		var fileName = this['wopi'].BaseFileName;
 		// use this feature for only integration.
 		if (!fileName) return false;
@@ -803,6 +806,12 @@ window.L.Map.include({
 		const closeWindow = function () { window.postMobileMessage('CLOSE_WINDOW'); };
 		this._finishClose = finishClose || closeWindow;
 
+		// A recovered draft is settled like any other draft.
+		if (this._recovered && !this._isDraft) {
+			this._showRecoveredClosePrompt();
+			return;
+		}
+
 		var prompt = this._saveFailedPrompt;
 		if (prompt) {
 			if (window.ThisIsTheQtApp)
@@ -918,10 +927,114 @@ window.L.Map.include({
 			false, buttons, callbacks, errorDetail);
 	},
 
+	// True while the document is the copy recovered after a crash, and the user
+	// has neither saved nor discarded it.
+	_recovered: false,
+
+	_recoveredBarText: function () {
+		return _('Document recovered after a crash. Save to keep the recovered changes.');
+	},
+
+	_hideRecoveredBar: function () {
+		this.uiManager.closeSnackbarWithLabel(this._recoveredBarText());
+	},
+
+	_showRecoveredBar: function () {
+		if (!this._recovered)
+			return;
+		// One bar at a time. The one on screen may be fading out already, so the new one
+		// waits in the queue and shows once it is gone.
+		this._hideRecoveredBar();
+		this.uiManager.showSnackbar(
+			this._recoveredBarText(),
+			_('Save'),
+			() => { this.save(false /* dontTerminateEdit */, false /* dontSaveIfUnmodified */); },
+			-1 /* timeout */,
+			false /* hasProgress */,
+			false /* withDismiss */);
+	},
+
+	_closeAfterRecoveredSave: false,
+
+	_onRecoveredSaved: function (e) {
+		this._recovered = false;
+		this._hideRecoveredBar();
+		// A document saved to its own file is not loaded again, so the save ends here and
+		// the view turns editable.
+		if (e.inPlace) {
+			window.postMobileMessage('RECOVEREDSAVED');
+			if (!this._closeAfterRecoveredSave)
+				this.setPermission('edit');
+		}
+		if (this._closeAfterRecoveredSave) {
+			this._closeAfterRecoveredSave = false;
+			this._finishClose();
+		}
+	},
+
+	_onRecovered: function (e) {
+		if (e.saveAs) {
+			// The save that the page asked for wrote nothing, and a Save As takes its place.
+			window.postMobileMessage('SAVEFAILED');
+			window.postMobileMessage('uno .uno:SaveAs');
+			return;
+		}
+		this._recovered = true;
+	},
+
+	// A recovered document that the user has neither saved nor discarded asks
+	// before it closes. Save writes it over the file it had before the crash,
+	// and the document closes after that.
+	_showRecoveredClosePrompt: function () {
+		const that = this;
+		// While the prompt is open, it is the only place to decide, so the bar is closed.
+		this._hideRecoveredBar();
+		if (window.ThisIsTheQtApp || window.ThisIsTheWindowsApp)
+			window.postMobileMessage('BRING_TO_FRONT');
+		const keepOpen = function () { window.postMobileMessage('CLOSE_CANCELLED'); };
+		const cancel = function () {
+			keepOpen();
+			that._showRecoveredBar();
+		};
+		const buttons = [
+			{ id: 'recovered-cancel', text: _('Cancel') },
+			{ id: 'recovered-discard', text: _('Discard') },
+			{ id: 'recovered-save', text: _('Save'), 'has_default': true },
+		];
+		const callbacks = [
+			{ id: 'recovered-cancel', func_: cancel },
+			{ id: '__POPOVER__', func: cancel },
+			// The X of the title bar.
+			{ id: '__DIALOG__', func: cancel },
+			{
+				id: 'recovered-discard',
+				func_: function () {
+					that._recovered = false;
+					app.socket.sendMessage('discardrecovered');
+					that._finishClose();
+				},
+			},
+			{
+				id: 'recovered-save',
+				func_: function () {
+					keepOpen();
+					that._closeAfterRecoveredSave = true;
+					that.save(false /* dontTerminateEdit */, false /* dontSaveIfUnmodified */);
+				},
+			},
+		];
+		this.uiManager.showModalWithCustomButtons('recoveredclose',
+			_('Document has been recovered'),
+			_('Document was recovered after a crash. What would you like to do with the recovered changes?'),
+			false, buttons, callbacks, undefined, 'recovered-save');
+	},
+
 	// The desktop apps write the user's own file, which can be read-only
 	// or held open by another program. fileName names the file a Save As
 	// failed to write. With closing, the user's choice ends a close.
 	_showSaveFailedPrompt: function (errorDetail, fileName, closing) {
+		// A failed save keeps the recovered document open.
+		this._closeAfterRecoveredSave = false;
 		var dialogId = this.uiManager.generateModalId('savefailed');
 		if (this._saveFailedPrompt)
 			this.uiManager.closeModal(dialogId, true);
@@ -937,6 +1050,7 @@ window.L.Map.include({
 			that._saveFailedPrompt = null;
 			if (closing)
 				window.postMobileMessage(closeMessage);
+			that._showRecoveredBar();
 		};
 		var cancel = function () { decided('CLOSE_CANCELLED'); };
 		var closeWithoutSaving = function () {
@@ -988,11 +1102,17 @@ window.L.Map.include({
 	// comes before a prompt, because a page at the back does not draw one.
 	// Only CODA-Q handles it.
 	_closeDraft: function () {
+		const that = this;
 		var discard = function () {
+			// The changes of a draft recovered after a crash go with it.
+			if (that._recovered) {
+				that._recovered = false;
+				app.socket.sendMessage('discardrecovered');
+			}
 			window.postMobileMessage('DISCARD_DRAFT');
 			window.postMobileMessage('CLOSE_WINDOW');
 		};
-		if (!this._everModified && !this._isRecoveredDraft) {
+		if (!this._everModified && !this._isRecoveredDraft && !this._recovered) {
 			discard();
 			return;
 		}
@@ -1099,6 +1219,12 @@ window.L.Map.include({
 
 	// from read-only to edit mode
 	_switchToEditMode: function () {
+		// A recovered document stays read-only until its changes are saved.
+		if (this._recovered) {
+			this._showRecoveredBar();
+			return;
+		}
+
 		this._sendEditingStarted();
 
 		// With other collab users present, offer the choice between
@@ -1253,4 +1379,29 @@ window.L.Map.include({
 	isEditMode: function() {
 		return this._permission === 'edit';
 	}
+});
+
+// The server marks the copy of a document recovered after a crash. Its bar shows while the
+// document is neither saved nor discarded.
+window.L.Map.addInitHook(function () {
+	this.on('recovered', this._onRecovered, this);
+	this.on('recoveredsaved', this._onRecoveredSaved, this);
+	// A load that failed, or waits for a password, has no document to save yet.
+	this.on('docloaded', function (event) {
+		if (event.status)
+			this._showRecoveredBar();
+	}, this);
+	// A pick of viewing in the mode menu closes every snackbar, so the bar comes back. The
+	// other picks go through the switch to editing, which shows it.
+	this.on('modeselected', function (event) {
+		if (event.mode === 'view')
+			this._showRecoveredBar();
+	}, this);
+	// The bar belongs to the document, so it is away while the File view covers it.
+	this.on('backstageshow', this._hideRecoveredBar, this);
+	this.on('backstagehide', this._showRecoveredBar, this);
+	this.on('saveascancelled', function () {
+		this._closeAfterRecoveredSave = false;
+		this._showRecoveredBar();
+	}, this);
 });

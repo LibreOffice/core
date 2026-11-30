@@ -1445,6 +1445,9 @@ void ChildSession::parseLoadCommand(const StringVector& tokens, std::string& par
             case LoadOption::OriginalDocumentUrl:
                 _originalDocUrl = std::move(value);
                 break;
+            case LoadOption::RecoveredFrom:
+                setRecoveredFrom(value);
+                break;
             case LoadOption::VerifyHost:
                 _disableVerifyHost = value == "false";
                 break;

@@ -2724,6 +2724,7 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
     const std::string& userPrivateInfo = session->getUserPrivateInfo();
     const std::string& docTemplate = session->getDocTemplate();
     const std::string& originalDocUrl = session->getOriginalDocUrl();
+    const std::string& recoveredFrom = session->getRecoveredFrom();
     const std::string& filterOption = session->getInFilterOption();
 
     if (!Util::isMobileApp())
@@ -2735,6 +2736,9 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
     std::string encodedOriginalDocUrl;
     if (!originalDocUrl.empty())
         Poco::URI::encode(originalDocUrl, "%,", encodedOriginalDocUrl);
+    std::string encodedRecoveredFrom;
+    if (!recoveredFrom.empty())
+        Poco::URI::encode(recoveredFrom, "%,", encodedRecoveredFrom);
 
     // Server-controlled load options. The client cannot set these, so they are
     // also stripped from the incoming filter options below.
@@ -2746,6 +2750,7 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
         { "MacroSecurityLevel", macroSecurityLevel },
         { "ClientVisibleArea", clientVisibleArea },
         { "OriginalDocumentUrl", std::move(encodedOriginalDocUrl) },
+        { "RecoveredFrom", std::move(encodedRecoveredFrom) },
         { "Timezone", userTimezone },
         { "VectorRendering", vectorRendering },
     };

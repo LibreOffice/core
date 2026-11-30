@@ -217,6 +217,8 @@
     <ClCompile Include="..\..\..\common\ProcUtil.cpp" />
     <ClCompile Include="..\..\..\common\Protocol.cpp" />
     <ClCompile Include="..\..\..\common\RecentFiles.cpp" />
+    <ClCompile Include="..\..\..\common\RecoveredCopy.cpp" />
+    <ClCompile Include="..\..\..\common\RecoveredDocuments.cpp" />
     <ClCompile Include="..\..\..\common\RegexUtil.cpp" />
     <ClCompile Include="..\..\..\common\Session.cpp" />
     <ClCompile Include="..\..\..\common\SettingsSecrets.cpp" />

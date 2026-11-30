@@ -181,6 +181,10 @@ interface MapInterface extends Evented {
 	_docHasPasswordToModify: boolean;
 	_modifyPasswordProvided: boolean;
 
+	// True while the document is the copy recovered after a crash, and the user has neither
+	// saved nor discarded it.
+	_recovered: boolean;
+
 	toolbarUpTemplate: any;
 	menubar: Menubar;
 	userList: UserList;

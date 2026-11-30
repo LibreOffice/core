@@ -1406,6 +1406,13 @@ class Socket {
 			return;
 		} else if (textMsg.startsWith('filemode:')) {
 			this._onFileModeMsg(textMsg);
+		} else if (textMsg.startsWith('recovered:')) {
+			if (textMsg === 'recovered: saved')
+				this._map.fire('recoveredsaved', { inPlace: true });
+			else
+				this._map.fire('recovered', {
+					saveAs: textMsg === 'recovered: saveas',
+				});
 		} else if (textMsg.startsWith('haspasswordtomodify:')) {
 			this._map._docHasPasswordToModify = true;
 			this._map._modifyPasswordProvided = false;
@@ -2161,6 +2168,8 @@ class Socket {
 					this._map.options.docParams = {};
 				}
 
+				if (this._map._recovered) this._map.fire('recoveredsaved');
+
 				// if this is save-as, we need to load the document with
 				// edit permission otherwise the user has to close the
 				// doc then re-open it again in order to be able to
@@ -2907,6 +2916,7 @@ class Socket {
 				passwordNeeded = true;
 				msg = _('Wrong password provided. Please try again.');
 			} else if (errorKind.startsWith('faileddocloading')) {
+				this._map._recovered = false;
 				this._map._fatal = true;
 				this._map.fire('error', {
 					msg: errorMessages.faileddocloading,

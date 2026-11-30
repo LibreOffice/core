@@ -253,6 +253,7 @@ void Session::dumpState(std::ostream& os)
        << "\n\t\tisEditable: " << isEditable()
        << "\n\t\tdocURL: " << _docURL
        << "\n\t\tjailedFilePath: " << Anonymizer::anonymizeUrl(_jailedFilePath)
+       << "\n\t\trecoveredFrom: " << Anonymizer::anonymizeUrl(_recoveredFrom)
        << "\n\t\tdocPwd: " << _docPassword
        << "\n\t\thaveDocPwd: " << _haveDocPassword
        << "\n\t\tisDocPwdProtected: " << _isDocPasswordProtected

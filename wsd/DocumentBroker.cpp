@@ -1540,7 +1540,8 @@ bool DocumentBroker::download(
                 session->setUserName(localfileinfo->getUsername());
 
                 Object::Ptr wopiInfo = new Object();
-                wopiInfo->set("BaseFileName", localStorage->getFileInfo().getFilename());
+                wopiInfo->set("BaseFileName",
+                              shownFileName(localStorage->getFileInfo().getFilename()));
                 wopiInfo->set("UserCanWrite", !session->isReadOnly());
                 std::ostringstream ossWopiInfo;
                 wopiInfo->stringify(ossWopiInfo);
@@ -5347,6 +5348,9 @@ bool DocumentBroker::sendUnoSave(const std::shared_ptr<ClientSession>& session,
                                  const std::string& extendedData)
 {
     ASSERT_CORRECT_THREAD();
+
+    if (!canWriteDocument())
+        return false;
 
     LOG_ASSERT_MSG(session, "Got null ClientSession");
     const std::string sessionId = session->getId();

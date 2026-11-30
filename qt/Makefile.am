@@ -36,6 +36,8 @@ cmake_list= \
             ../common/Util-mobile.cpp \
             ../common/RecentFiles.cpp \
             ../common/AccountPresets.cpp \
+            ../common/RecoveredDocuments.cpp \
+            ../common/RecoveredCopy.cpp \
             ../common/UserTemplates.cpp \
             ../kit/ChildSession.cpp \
             ../kit/DeltaSimd.c \
