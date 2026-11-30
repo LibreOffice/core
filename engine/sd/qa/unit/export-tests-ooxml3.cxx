@@ -1313,6 +1313,46 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testNegativeTimeAnimateValue)
     assertXPath(pXmlDoc, sPath + "[@tm]", 0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testAnimationZeroValuesAreWritten)
+{
+    // A single slide has three effects on click: a Fly In, whose motion starts at
+    // the time 0, an Appear, whose sub type is 0, and a custom motion path, whose
+    // preset is 0:
+    createSdImpressDoc("pptx/animation-zero-values.pptx");
+
+    save(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    static constexpr OString sMainSeq(
+        "/p:sld/p:timing/p:tnLst/p:par/p:cTn/p:childTnLst/p:seq"_ostr);
+    auto aEffect = [](sal_Int32 nClick)
+    {
+        return OString(sMainSeq + "/p:cTn/p:childTnLst/p:par[" + OString::number(nClick)
+                       + "]/p:cTn/p:childTnLst/p:par/p:cTn/p:childTnLst/p:par/p:cTn");
+    };
+
+    // Without the fix in place, the first key value of the Fly In had no tm, which means the
+    // time "indefinite", not 0
+    const OString sFlyInY(aEffect(1) + "/p:childTnLst/p:anim[2]");
+    assertXPathContent(pXmlDoc, sFlyInY + "/p:cBhvr/p:attrNameLst/p:attrName", u"ppt_y");
+    assertXPath(pXmlDoc, sFlyInY + "/p:tavLst/p:tav[1]", "tm", u"0");
+    assertXPath(pXmlDoc, sFlyInY + "/p:tavLst/p:tav[2]", "tm", u"100000");
+
+    // Without the fix in place, Appear animation lost presetSubtype="0"
+    assertXPath(pXmlDoc, aEffect(2), "presetID", u"1");
+    assertXPath(pXmlDoc, aEffect(2), "presetSubtype", u"0");
+
+    // Without the fix in place, the custom path was imported with no preset name, so it lost
+    // both presetID="0" and presetSubtype="0"
+    assertXPath(pXmlDoc, aEffect(3), "presetClass", u"path");
+    assertXPath(pXmlDoc, aEffect(3), "presetID", u"0");
+    assertXPath(pXmlDoc, aEffect(3), "presetSubtype", u"0");
+
+    // Without the fix in place, the conditions of the main sequence had no delay set
+    assertXPath(pXmlDoc, sMainSeq + "/p:prevCondLst/p:cond", "delay", u"0");
+    assertXPath(pXmlDoc, sMainSeq + "/p:nextCondLst/p:cond", "delay", u"0");
+}
+
 // A link that was coloured by hand keeps that colour.
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testLinkKeepsTheColourOfItsText)
 {

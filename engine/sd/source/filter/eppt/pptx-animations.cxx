@@ -229,12 +229,15 @@ void WriteAnimateValues(const FSHelperPtr& pFS, const Reference<XAnimate>& rXAni
         SAL_INFO("sd.eppt", "animate value " << i << ": " << aKeyTimes[i]);
         if (aValues[i].hasValue())
         {
-            // ST_TLTimeAnimateValueTime can't be negative ([ISO/IEC 29500-1] 19.7.39)
+            // ST_TLTimeAnimateValueTime can't be negative ([ISO/IEC 29500-1] 19.7.39), so a
+            // negative time is written as a key value without tm, which has the time
+            // "indefinite". A time of 0 or more is written.
+            const bool bHasTime = aKeyTimes[i] >= 0.0;
             sal_uInt32 nTime = static_cast<sal_uInt32>(std::max(0.0, aKeyTimes[i] * 100000.0));
 
             pFS->startElementNS(XML_p, XML_tav, XML_fmla,
                                 sax_fastparser::UseIf(sFormula, !sFormula.isEmpty()), XML_tm,
-                                sax_fastparser::UseIf(OString::number(nTime), nTime != 0));
+                                sax_fastparser::UseIf(OString::number(nTime), bHasTime));
             pFS->startElementNS(XML_p, XML_val);
             ValuePair aPair;
             if (aValues[i] >>= aPair)
@@ -262,7 +265,7 @@ void WriteAnimationCondListForSeq(const FSHelperPtr& pFS, sal_Int32 nToken)
     const char* pEvent = (nToken == XML_prevCondLst) ? "onPrev" : "onNext";
 
     pFS->startElementNS(XML_p, nToken);
-    pFS->startElementNS(XML_p, XML_cond, XML_evt, pEvent);
+    pFS->startElementNS(XML_p, XML_cond, XML_evt, pEvent, XML_delay, "0");
     pFS->startElementNS(XML_p, XML_tgtEl);
     pFS->singleElementNS(XML_p, XML_sldTgt);
     pFS->endElementNS(XML_p, XML_tgtEl);
@@ -882,8 +885,9 @@ void PPTXAnimationExport::WriteAnimationNodeCommonPropsStart()
         bPresetId = true;
     }
 
+    // A preset effect always writes a subtype, 0 being an effect without one.
     sal_uInt32 nPresetSubType = 0;
-    bool bPresetSubType = false;
+    bool bPresetSubType = bPresetId;
     const OUString& sPresetSubType = mpContext->getEffectPresetSubType();
     if (sPresetSubType.getLength() > 0)
     {

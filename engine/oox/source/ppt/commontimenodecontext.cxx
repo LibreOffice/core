@@ -528,8 +528,26 @@ OUString getConvertedSubType( sal_Int16 nPresetClass, sal_Int32 nPresetId, sal_I
                 while( p->mpStrPresetId && ((p->mnPresetClass != nEffectPresetClass) || (p->mnPresetId != nPresetId )) )
                     p++;
 
-                aUserData[ u"preset-id"_ustr ]
-                    <<= OUString::createFromAscii( p->mpStrPresetId );
+                // A preset that has no name of its own, keeps its class and number
+                // in the form "ppt_<class>_<number>"
+                if( p->mpStrPresetId )
+                    aUserData[ u"preset-id"_ustr ]
+                        <<= OUString::createFromAscii( p->mpStrPresetId );
+                else
+                {
+                    OUString aClass;
+                    switch( nEffectPresetClass )
+                    {
+                        case css::presentation::EffectPresetClass::ENTRANCE: aClass = u"entrance_"_ustr; break;
+                        case css::presentation::EffectPresetClass::EXIT: aClass = u"exit_"_ustr; break;
+                        case css::presentation::EffectPresetClass::EMPHASIS: aClass = u"emphasis_"_ustr; break;
+                        case css::presentation::EffectPresetClass::MOTIONPATH: aClass = u"motionpath_"_ustr; break;
+                        case css::presentation::EffectPresetClass::OLEACTION: aClass = u"oleaction_"_ustr; break;
+                        case css::presentation::EffectPresetClass::MEDIACALL: aClass = u"mediacall_"_ustr; break;
+                    }
+                    aUserData[ u"preset-id"_ustr ]
+                        <<= "ppt_" + aClass + OUString::number( nPresetId );
+                }
                 sal_Int32 nPresetSubType = attribs.getInteger( XML_presetSubtype, 0 );
                 if( nPresetSubType )
                 {
