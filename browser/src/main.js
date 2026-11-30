@@ -195,6 +195,15 @@ var _codaUploadOnSave = function(fileBytes, tag, force) {
 	});
 };
 
+// The address of the server with its service root, which is what comes before /browser/ in
+// the path of its editor page.
+const _codaServerWithServiceRoot = function(info) {
+	const coolPath = info.coolPath || '';
+	const browserPathIndex = coolPath.indexOf('/browser/');
+	const serviceRoot = browserPathIndex > 0 ? coolPath.slice(0, browserPathIndex) : '';
+	return info.coolServer + serviceRoot;
+};
+
 // The wait before the next reconnect, zero until a try fails.
 let _codaReconnectDelay = 0;
 
@@ -241,7 +250,8 @@ const _codaReconnect = function() {
 			'collab-reconnect', _codaReconnect, _codaReconnectDelay);
 	};
 
-	_codaSigningIn = global.collab.connect(info.wopiSrc, info.accessToken, info.coolServer);
+	_codaSigningIn = global.collab.connect(
+		info.wopiSrc, info.accessToken, _codaServerWithServiceRoot(info));
 	_codaSigningIn.then(rejoin, retryLater);
 };
 
@@ -467,12 +477,7 @@ if (window.ThisIsTheEmscriptenApp) {
 			// values (in an app that cannot show the server's own editor instead).
 			window._codaRemoteInfo = info;
 			window.app.console.log('CODA: remote doc, wopiSrc=' + info.wopiSrc);
-			// The server's service root is what comes before /browser/ in the path of
-			// its editor page:
-			const coolPath = info.coolPath || '';
-			const browserAt = coolPath.indexOf('/browser/');
-			const serviceRoot = browserAt > 0 ? coolPath.slice(0, browserAt) : '';
-			const coolServer = info.coolServer + serviceRoot;
+			const coolServer = _codaServerWithServiceRoot(info);
 			global.collab.fetchFile(info.wopiSrc, info.accessToken, coolServer).then(function(result) {
 				if (!result.filename)
 					throw new Error('CheckFileInfo returned an empty BaseFileName');
