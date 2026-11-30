@@ -2227,6 +2227,8 @@ void FormulaCompiler::Factor()
             if (eFacOpCode == ocLambda)
             {
                 PutCode(pFacToken);
+                if (pFacToken->GetOpCode() == ocStop)
+                    nJumpMax = 0;
                 if (++nJumpCount <= nJumpMax)
                     static_cast<FormulaJumpToken*>(&*pFacToken)->GetJump()[ nJumpCount ] = mnPC-1;
             }
@@ -2268,7 +2270,11 @@ void FormulaCompiler::Factor()
                 // ocSep or ocClose terminate the subexpression
                 PutCode(mpToken);
             else
+            {
                 PutCode(pFacToken);
+                if (pFacToken->GetOpCode() == ocStop)
+                    nJumpMax = 0;
+            }
             while ( (nJumpCount < (FORMULA_MAXPARAMS - 1)) && (eOp == ocSep)
                     && (mpArr->GetCodeError() == FormulaError::NONE || !mbStopOnError))
             {
