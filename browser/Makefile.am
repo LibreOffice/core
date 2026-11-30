@@ -231,6 +231,7 @@ BACKSTAGE_SVG_NAMES = \
 	lc_signature.svg \
 	lc_printlayout.svg \
 	lc_exportto.svg \
+	lc_rev-history.svg \
 	lc_edit.svg
 
 BACKSTAGE_SVGS = $(addprefix $(icons_dir)/,$(BACKSTAGE_SVG_NAMES))

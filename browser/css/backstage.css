@@ -129,6 +129,10 @@ body:not([data-doctype]) .backstage-view {
 	height: var(--btn-img-size);
 }
 
+.backstage-sidebar-icon {
+	flex-shrink: 0;
+}
+
 .backstage-header-title::before,
 .backstage-sidebar-back-icon::before,
 .backstage-header-close-icon::before {
