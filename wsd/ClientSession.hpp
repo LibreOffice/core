@@ -24,6 +24,7 @@
 #include <common/Util.hpp>
 #include <wsd/ConvertResponders.hpp>
 #include <wsd/DocumentBroker.hpp>
+#include <wsd/LinkAccess.hpp>
 #include <wsd/SenderQueue.hpp>
 #include <wsd/ServerURL.hpp>
 #include <wsd/Storage.hpp>
@@ -464,15 +465,37 @@ public:
                             const std::shared_ptr<DocumentBroker>& docBroker, bool refresh);
 
     /// Asks the storage of the document for the files with the paths relativePaths, relative
-    /// to the document, and stages a copy of each one in the jail.
+    /// to the document, and stages a copy of each one in the jail. A file the storage knows
+    /// nothing of at its path is asked for by its reference in references, by its path, when
+    /// there is one.
     void fetchLinkedFiles(const std::vector<std::string>& relativePaths,
+                          const std::map<std::string, std::string>& references,
                           const std::shared_ptr<DocumentBroker>& docBroker,
                           const LinkedFileStaged& onStaged);
 
     /// Takes the answer of the storage for the linked files in asked, and downloads each file
     /// it names.
-    void completeLinkedFiles(const std::vector<std::string>& asked, unsigned statusCode,
-                             const std::string& body, const LinkedFileStaged& onStaged);
+    void completeLinkedFiles(const std::vector<std::string>& asked,
+                             const std::map<std::string, std::string>& references,
+                             unsigned statusCode, const std::string& body,
+                             const LinkedFileStaged& onStaged);
+
+    /// Asks the storage for the linked files by the references it gave for them, the values of
+    /// references, as the file is no longer at its path, the key, and stages a copy of each one
+    /// in the jail for its path.
+    void fetchLinkedFilesByReference(const std::map<std::string, std::string>& references,
+                                     const std::shared_ptr<DocumentBroker>& docBroker,
+                                     const LinkedFileStaged& onStaged);
+
+    /// Takes the answer of the storage for the linked files asked for by their references.
+    void completeLinkedFilesByReference(const std::map<std::string, std::string>& references,
+                                        unsigned statusCode, const std::string& body,
+                                        const LinkedFileStaged& onStaged);
+
+    /// Downloads the file the storage named in entry for the linked file with the path
+    /// relativePath, or tells onStaged that there is no copy.
+    void stageLinkedFile(const std::string& relativePath, const StorageLinkAccess::Entry& entry,
+                         const LinkedFileStaged& onStaged);
 
     /// Downloads the file with the path relativePath from a URL on the WOPI host of the
     /// document into the jail. Follows up to redirectLimit redirects on that host.
@@ -535,6 +558,10 @@ public:
     /// to, by their path relative to the document, so the files the kit cannot read are copied
     /// into the jail for it.
     void enableLinkedFiles() { _linkedFilesEnabled = true; }
+
+    /// The storage of the document also answers for the files that sections of a text document
+    /// link to by the references it gave for them, so a file that moved is found again.
+    void enableLinkedFilesByReference() { _linkedFilesByReference = true; }
 
     /// True when the given token is this view's current link POST
     /// token, and not empty.
@@ -983,6 +1010,11 @@ private:
         std::string lastModifiedTime;
     };
     std::map<std::string, LinkedFileOrigin> _linkedFileOrigins;
+    /// See enableLinkedFilesByReference().
+    bool _linkedFilesByReference = false;
+    /// Where a linked file found by its reference is now, relative to the document, by the path
+    /// the document links to it with, when the storage said so.
+    std::map<std::string, std::string> _linkedFileMoves;
     /// The id of the pick of a file to link to that the kit asked the client for and the client
     /// did not answer yet, or -1. The client keeps one such request at a time.
     int _openLinkPick = -1;

@@ -94,6 +94,7 @@ all_la_unit_tests = \
 	unit-quarantine-protected.la \
 	unit-remote-document.la \
 	unit-linked-files.la \
+	unit-linked-files-moved.la \
 	unit-link-post-disabled.la \
 	unit-preview-endpoint.la \
 	unit-wopi.la \
@@ -387,6 +388,8 @@ unit_remote_document_la_SOURCES = UnitRemoteDocument.cpp
 unit_remote_document_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_linked_files_la_SOURCES = UnitLinkedFiles.cpp
 unit_linked_files_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
+unit_linked_files_moved_la_SOURCES = UnitLinkedFilesMoved.cpp
+unit_linked_files_moved_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_link_post_disabled_la_SOURCES = UnitLinkPostDisabled.cpp
 unit_link_post_disabled_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_preview_endpoint_la_SOURCES = UnitPreviewEndpoint.cpp

@@ -1057,6 +1057,9 @@ void ClientSession::requestLinkedFiles(const std::shared_ptr<Message>& payload,
     // A file the kit reads already, from where it is or from a copy, is not asked for, unless the
     // user asked to read the files anew: the copy is what the storage had when it was made.
     std::vector<std::string> asked;
+    // The storage's reference for a file the document kept, which finds the file when its path
+    // does not, after it was moved or renamed.
+    std::map<std::string, std::string> references;
     for (std::size_t i = 0; i < links->size() && asked.size() < MaxLinkedFiles; ++i)
     {
         const Poco::JSON::Object::Ptr link = links->getObject(i);
@@ -1071,12 +1074,15 @@ void ClientSession::requestLinkedFiles(const std::shared_ptr<Message>& payload,
             continue;
 
         asked.push_back(id);
+        const std::string reference = JsonUtil::getJSONValue<std::string>(link, "source");
+        if (!reference.empty() && RemoteLink::isValidPersistentLink(reference))
+            references[id] = reference;
     }
     if (asked.empty())
         return;
 
     // Each copy is given to the kit as the file it reads for the links to its path.
-    fetchLinkedFiles(asked, docBroker,
+    fetchLinkedFiles(asked, references, docBroker,
                      [this, docBroker](const std::string& relativePath, const std::string& stagedName)
                      {
                          if (stagedName.empty())
@@ -1102,6 +1108,7 @@ void ClientSession::requestLinkedFiles(const std::shared_ptr<Message>& payload,
 }
 
 void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePaths,
+                                     const std::map<std::string, std::string>& references,
                                      const std::shared_ptr<DocumentBroker>& docBroker,
                                      const LinkedFileStaged& onStaged)
 {
@@ -1121,20 +1128,81 @@ void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePat
     // A storage that cannot be reached answers with status 0 and gives no file.
     const bool asked = StorageLinkAccess::ask(
         *this, *docBroker, body, std::to_string(relativePaths.size()) + " linked files",
-        [selfWeak = weak_from_this(), this, relativePaths,
+        [selfWeak = weak_from_this(), this, relativePaths, references,
          onStaged](const unsigned statusCode, const std::string& answer)
         {
             std::shared_ptr<MessageHandlerInterface> selfLifecycle = selfWeak.lock();
             if (!selfLifecycle || SigUtil::getShutdownRequestFlag())
                 return;
 
-            completeLinkedFiles(relativePaths, statusCode, answer, onStaged);
+            completeLinkedFiles(relativePaths, references, statusCode, answer, onStaged);
         });
     if (!asked)
         noCopies();
 }
 
+void ClientSession::fetchLinkedFilesByReference(
+    const std::map<std::string, std::string>& references,
+    const std::shared_ptr<DocumentBroker>& docBroker, const LinkedFileStaged& onStaged)
+{
+    Poco::JSON::Object::Ptr body = new Poco::JSON::Object();
+    body->set("Kind", "persistent");
+    body->set("PersistentLink", references.begin()->second);
+    Poco::JSON::Array::Ptr links = new Poco::JSON::Array();
+    for (const std::pair<const std::string, std::string>& reference : references)
+        links->add(reference.second);
+    body->set("PersistentLinks", links);
+
+    const bool asked = StorageLinkAccess::ask(
+        *this, *docBroker, body, std::to_string(references.size()) + " moved linked files",
+        [selfWeak = weak_from_this(), this, references,
+         onStaged](const unsigned statusCode, const std::string& answer)
+        {
+            std::shared_ptr<MessageHandlerInterface> selfLifecycle = selfWeak.lock();
+            if (!selfLifecycle || SigUtil::getShutdownRequestFlag())
+                return;
+
+            completeLinkedFilesByReference(references, statusCode, answer, onStaged);
+        });
+    if (!asked)
+    {
+        for (const std::pair<const std::string, std::string>& reference : references)
+            onStaged(reference.first, std::string());
+    }
+}
+
+void ClientSession::completeLinkedFilesByReference(
+    const std::map<std::string, std::string>& references, const unsigned statusCode,
+    const std::string& body, const LinkedFileStaged& onStaged)
+{
+    const Poco::JSON::Object::Ptr object = StorageLinkAccess::readAnswer(statusCode, body);
+    const Poco::JSON::Array::Ptr links = object ? object->getArray("Links") : nullptr;
+    for (const std::pair<const std::string, std::string>& reference : references)
+    {
+        const std::string& relativePath = reference.first;
+        // A storage that answers for one reference at a time answers with the file itself.
+        StorageLinkAccess::Entry entry{ Poco::JSON::Object::Ptr(), statusCode };
+        if (links)
+            entry = StorageLinkAccess::findEntry(links, "PersistentLink", reference.second);
+        else if (object && references.size() == 1)
+            entry.object = object;
+
+        // The storage may say where the file is now, relative to the document, which the user
+        // can link to instead.
+        std::string newPath;
+        if (entry.object)
+            JsonUtil::findJSONValue(entry.object, "RelativePath", newPath);
+        if (!newPath.empty() && newPath != relativePath && isRelativeLinkPath(newPath))
+            _linkedFileMoves[relativePath] = newPath;
+        else
+            _linkedFileMoves.erase(relativePath);
+
+        stageLinkedFile(relativePath, entry, onStaged);
+    }
+}
+
 void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
+                                        const std::map<std::string, std::string>& references,
                                         const unsigned statusCode, const std::string& body,
                                         const LinkedFileStaged& onStaged)
 {
@@ -1159,67 +1227,90 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
         return;
     }
 
-    // Each entry names its file by the path it was asked for.
+    // Each entry names its file by the path it was asked for. A file the storage knows no file
+    // for at that path is asked for by its reference, when the document kept one.
+    std::map<std::string, std::string> moved;
     for (const std::string& relativePath : asked)
     {
         const StorageLinkAccess::Entry entry =
             StorageLinkAccess::findEntry(links, "RelativePath", relativePath);
-        const Poco::JSON::Object::Ptr link = entry.object;
-        const unsigned status = entry.status;
-        const std::string wopiSrc =
-            link ? JsonUtil::getJSONValue<std::string>(link, "WOPISrc") : std::string();
-        const std::string accessToken =
-            link ? JsonUtil::getJSONValue<std::string>(link, "AccessToken") : std::string();
-        const std::string pathAnonym = Anonymizer::anonymize(relativePath);
-        _linkedFileOrigins.erase(relativePath);
-        if (status != static_cast<unsigned>(http::StatusCode::OK) || wopiSrc.empty() ||
-            accessToken.empty())
+        const std::map<std::string, std::string>::const_iterator itReference =
+            references.find(relativePath);
+        if (entry.status == static_cast<unsigned>(http::StatusCode::NotFound) &&
+            _linkedFilesByReference && itReference != references.end())
         {
-            LOG_INF("The storage has no file [" << pathAnonym << "] linked from ["
-                                                << docBroker->getDocKey() << "], status "
-                                                << status);
-            onStaged(relativePath, std::string());
+            moved.insert(*itReference);
             continue;
         }
-
-        Poco::URI uri;
-        try
-        {
-            uri = Poco::URI(wopiSrc);
-            uri.setPath(uri.getPath() + "/contents");
-            uri.addQueryParameter("access_token", accessToken);
-        }
-        catch (const Poco::Exception& exc)
-        {
-            LOG_ERR("The storage named the file [" << pathAnonym << "] linked from ["
-                                                   << docBroker->getDocKey()
-                                                   << "] by a malformed URL: " << exc.displayText());
-            onStaged(relativePath, std::string());
-            continue;
-        }
-
-        // The file comes from the storage of the document and from nowhere else.
-        if (!isCompareDownloadUrl(uri, getPublicUri()))
-        {
-            LOG_WRN("Not downloading the file [" << pathAnonym << "] linked from ["
-                                                 << docBroker->getDocKey()
-                                                 << "]: it is not on the WOPI host of the document");
-            onStaged(relativePath, std::string());
-            continue;
-        }
-
-        // What the storage says about the file goes to the document with the copy; what is
-        // not of the expected syntax is left out.
-        RemoteLink origin;
-        origin.readFrom(link);
-        LinkedFileOrigin& kept = _linkedFileOrigins[relativePath];
-        if (RemoteLink::isValidPersistentLink(origin.persistentLink))
-            kept.persistentLink = origin.persistentLink;
-        if (isValidLinkedFileTime(origin.lastModifiedTime))
-            kept.lastModifiedTime = origin.lastModifiedTime;
-
-        downloadLinkedFile(relativePath, uri, accessToken, CompareRedirectLimit, onStaged);
+        _linkedFileMoves.erase(relativePath);
+        stageLinkedFile(relativePath, entry, onStaged);
     }
+    if (!moved.empty())
+        fetchLinkedFilesByReference(moved, docBroker, onStaged);
+}
+
+void ClientSession::stageLinkedFile(const std::string& relativePath,
+                                    const StorageLinkAccess::Entry& entry,
+                                    const LinkedFileStaged& onStaged)
+{
+    const std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker();
+    if (!docBroker)
+        return;
+
+    const Poco::JSON::Object::Ptr link = entry.object;
+    const unsigned status = entry.status;
+    const std::string wopiSrc =
+        link ? JsonUtil::getJSONValue<std::string>(link, "WOPISrc") : std::string();
+    const std::string accessToken =
+        link ? JsonUtil::getJSONValue<std::string>(link, "AccessToken") : std::string();
+    const std::string pathAnonym = Anonymizer::anonymize(relativePath);
+    _linkedFileOrigins.erase(relativePath);
+    if (status != static_cast<unsigned>(http::StatusCode::OK) || wopiSrc.empty() ||
+        accessToken.empty())
+    {
+        LOG_INF("The storage has no file [" << pathAnonym << "] linked from ["
+                                            << docBroker->getDocKey() << "], status " << status);
+        onStaged(relativePath, std::string());
+        return;
+    }
+
+    Poco::URI uri;
+    try
+    {
+        uri = Poco::URI(wopiSrc);
+        uri.setPath(uri.getPath() + "/contents");
+        uri.addQueryParameter("access_token", accessToken);
+    }
+    catch (const Poco::Exception& exc)
+    {
+        LOG_ERR("The storage named the file [" << pathAnonym << "] linked from ["
+                                               << docBroker->getDocKey()
+                                               << "] by a malformed URL: " << exc.displayText());
+        onStaged(relativePath, std::string());
+        return;
+    }
+
+    // The file comes from the storage of the document and from nowhere else.
+    if (!isCompareDownloadUrl(uri, getPublicUri()))
+    {
+        LOG_WRN("Not downloading the file [" << pathAnonym << "] linked from ["
+                                             << docBroker->getDocKey()
+                                             << "]: it is not on the WOPI host of the document");
+        onStaged(relativePath, std::string());
+        return;
+    }
+
+    // What the storage says about the file goes to the document with the copy; what is not of
+    // the expected syntax is left out.
+    RemoteLink origin;
+    origin.readFrom(link);
+    LinkedFileOrigin& kept = _linkedFileOrigins[relativePath];
+    if (RemoteLink::isValidPersistentLink(origin.persistentLink))
+        kept.persistentLink = origin.persistentLink;
+    if (isValidLinkedFileTime(origin.lastModifiedTime))
+        kept.lastModifiedTime = origin.lastModifiedTime;
+
+    downloadLinkedFile(relativePath, uri, accessToken, CompareRedirectLimit, onStaged);
 }
 
 void ClientSession::downloadLinkedFile(const std::string& relativePath, const Poco::URI& uri,
@@ -1374,7 +1465,7 @@ bool ClientSession::linkPickerResult(const StringVector& tokens,
         return forwardToChild(answer, docBroker);
 
     // The kit gets the file the storage keeps under that path, or no file.
-    fetchLinkedFiles({ std::move(relativePath) }, docBroker,
+    fetchLinkedFiles({ std::move(relativePath) }, {}, docBroker,
                      [this, docBroker, answer](const std::string& path,
                                                const std::string& stagedName)
                      {

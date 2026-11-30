@@ -5728,7 +5728,10 @@ std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& ses
             session->rotateLinkToken(/*notifyClient=*/true);
 
         if (supportsLinkAccess)
+        {
             _remoteLinks.enableViewLinkAccess(*this, id);
+            session->enableLinkedFilesByReference();
+        }
         if (supportsRelativeLinkAccess)
             session->enableLinkedFiles();
 #endif

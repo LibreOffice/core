@@ -428,6 +428,13 @@ linkedfile list
     document that asks. A storage that predates Kind tells the two by their
     other fields.
 
+    A file the storage knows nothing of at its path (Status 404, or no
+    entry) that the document kept a reference for, coext:source-document of
+    text:section-source, is asked for again by that reference, when
+    CheckFileInfo also says SupportsLinkAccess: a question of the persistent
+    kind. The copy of the file it names is given to the kit for the path the
+    document links to, which stays as it was.
+
     The content of a copy, fetched with
     the access of one user, becomes content of the document: every view of
     the document shows it, and a master document that saves the content of
