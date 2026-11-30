@@ -1006,7 +1006,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // CODA puts its own editor into the iframe, so coolwsd's scripts, style sheets, images and
     // fonts must not load there. WebKit checks these rules before it looks in its caches, so
     // cached copies are refused too. A worker's script counts as "other", not "script".
-    // Fetches and WebSockets stay open, for /cool/collab.
+    // Fetches and WebSockets stay open, for /cool/collab, and so do its images of the users.
     private func blockCoolServerFiles(of url: URL, then proceed: @escaping () -> Void) {
         guard let origin = Self.coolServerOrigin(of: url) else {
             COWrapper.LOG_ERR("coolwsd's files were not blocked: the editor's address has no host")
@@ -1019,12 +1019,23 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return
         }
 
+        let originPattern = "^" + NSRegularExpression.escapedPattern(for: origin + "/")
         let trigger: [String: Any] = [
-            "url-filter": "^" + NSRegularExpression.escapedPattern(for: origin + "/"),
+            "url-filter": originPattern,
             "resource-type": ["script", "style-sheet", "image", "font", "other"],
         ]
 
-        let rules = [["trigger": trigger, "action": ["type": "block"]]]
+        // The avatars of the other users come from coolwsd, which keeps a copy of each, under
+        // /cool/collab/avatar after the service root, if any. A later rule overrides the earlier.
+        let avatarTrigger: [String: Any] = [
+            "url-filter": originPattern + ".*cool/collab/avatar\\?",
+            "resource-type": ["image"],
+        ]
+
+        let rules = [
+            ["trigger": trigger, "action": ["type": "block"]],
+            ["trigger": avatarTrigger, "action": ["type": "ignore-previous-rules"]],
+        ]
         let json = String(data: try! JSONSerialization.data(withJSONObject: rules), encoding: .utf8)!
 
         // The navigation waits for the rules, so they are in place before the iframe loads.
