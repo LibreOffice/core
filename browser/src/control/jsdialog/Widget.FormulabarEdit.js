@@ -106,6 +106,44 @@ function _sendSelection(edit, builder, id) {
 	builder.callback('edit', 'textselection', {id: id}, selection, builder);
 }
 
+// The line and the column under a point, or null off the text. The layer holds one span per
+// character and a br per line break. afterTheCharacter counts the character under the point.
+function _findPlaceAtPoint(textLayer, clientX, clientY, afterTheCharacter) {
+	let node;
+	if (document.caretPositionFromPoint) {
+		const position = document.caretPositionFromPoint(clientX, clientY);
+		node = position ? position.offsetNode : null;
+	} else {
+		const range = document.caretRangeFromPoint(clientX, clientY);
+		node = range ? range.startContainer : null;
+	}
+
+	if (!node || !textLayer.contains(node) || textLayer === node)
+		return null;
+
+	if (node instanceof Text)
+		node = node.parentElement;
+
+	let line = 0;
+	let column = 0;
+	for (const child of textLayer.children) {
+		if (child === node && !afterTheCharacter)
+			return { line: line, column: column };
+
+		if (child.tagName === 'BR') {
+			line++;
+			column = 0;
+		} else {
+			column++;
+		}
+
+		if (child === node)
+			return { line: line, column: column };
+	}
+
+	return null;
+}
+
 function _appendText(cursorLayer, text, style) {
 	var span = window.L.DomUtil.create('span', style);
 	span.innerText = text;
@@ -166,56 +204,17 @@ function _onSelectionHandleDragEnd(
 			newX = cursorLayerPosition.left + point.x;
 		}
 
-		let node;
-		if (document.caretPositionFromPoint) {
-			const position = document.caretPositionFromPoint(newX, newY);
+		// The start handle stands before the character it is on and the end handle after it,
+		// so the character the handle is on falls inside the selection either way.
+		const place = _findPlaceAtPoint(textLayer, newX, newY, !start);
 
-			if (!position) {
-				resetSelection();
-				return;
-			}
-
-			node = position.offsetNode;
-		} else {
-			const range = document.caretRangeFromPoint(newX, newY);
-
-			if (!range) {
-				resetSelection();
-				return;
-			}
-
-			node = range.startContainer;
-		}
-
-		if (!textLayer.contains(node) || textLayer === node) {
+		if (!place) {
 			resetSelection();
 			return;
 		}
 
-		if (node instanceof Text) {
-			node = node.parentElement;
-		}
-
-		let newCharX = 0;
-		let newCharY = 0;
-		for (const child of textLayer.children) {
-			if (child === node && start) {
-				// The start selection should include the character you're highlighting by being *before* it
-				break;
-			}
-
-			if (child.tagName === "BR") {
-				newCharX = 0;
-				newCharY++;
-			} else {
-				newCharX++;
-			}
-
-			if (child === node) {
-				// The end selection should include the character you're highlighting by being *after* it
-				break;
-			}
-		}
+		const newCharX = place.column;
+		const newCharY = place.line;
 
 		let selection;
 		if (start) {
