@@ -29,10 +29,6 @@ class ShapingInteraction extends SelectionInteraction {
 	/// The steps a handle of a measurement snaps to while Ctrl or Alt is held, or nothing.
 	private snap: 'whole' | 'tenth' | null = null;
 
-	/// The copies the engine holds while a point of a custom shape is dragged, so the ghost shows
-	/// the shape as the point leaves it; null before the first move and for other handles.
-	private clones: CloneInteraction | null = null;
-
 	constructor(selection: SelectionSection, handle: SelectionHandle) {
 		super(selection);
 
@@ -114,10 +110,6 @@ class ShapingInteraction extends SelectionInteraction {
 		// the copies go first, so the change handed over goes to the object
 		this.clones?.end();
 		this.selection.handOverTheDrag(this.handle, this.shownAt(), this.ortho);
-	}
-
-	public cancel(): void {
-		this.clones?.cancel();
 	}
 
 	public handles(known: SelectionHandle[]): SelectionHandle[] {

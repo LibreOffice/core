@@ -194,6 +194,13 @@ class ScalingInteraction extends SelectionInteraction {
 			this.applyTheSnap(led, event);
 		}
 
+		this.clones = CloneInteraction.followTheMapping(
+			this.clones,
+			this.selection.selectedObjects(),
+			this.transformation(),
+			'scale',
+			() => this.selection.redraw(),
+		);
 		this.selection.redraw();
 	}
 
@@ -249,6 +256,9 @@ class ScalingInteraction extends SelectionInteraction {
 		// The snap has been applied all through the drag, so letting go only hands over what is
 		// drawn.
 		this.move(to, event);
+
+		// the copies go first, so the change handed over goes to the objects
+		this.clones?.end();
 
 		const matrix = this.transformation();
 		if (matrix)

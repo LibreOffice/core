@@ -465,6 +465,10 @@ namespace cool {
 		cannotBeMirrored?: boolean;
 		/// True where the object cannot hold a shear at all, a text frame for one.
 		cannotBeSheared?: boolean;
+		/// The changes of a drag after which the object looks different than its picture turned,
+		/// scaled or sheared, so a drag of such a change is shown from copies the engine changes:
+		/// a shadow, 3D, fat lines, text, a custom shape. Absent where it has none.
+		engineGhostFor?: ('turn' | 'scale' | 'shear')[];
 		/// True where the object may not be turned over across or down as a whole, a text frame or
 		/// a caption for one.
 		cannotBeFlipped?: boolean;

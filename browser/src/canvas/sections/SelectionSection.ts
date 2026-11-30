@@ -2851,13 +2851,18 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.context.scale(app.twipsToPixels, app.twipsToPixels);
 		this.context.globalAlpha = 0.5;
 
-		// A tied connector is not moved as a whole. It is routed below, as a hairline.
+		// A tied connector is not moved as a whole. It is routed below, as a hairline. An object
+		// whose copy the engine answered is drawn from the copy instead.
+		const copied = new Set(CloneInteraction.drawn()?.ids() ?? []);
 		RenderManager.renderObjectsWith(
 			this.context,
 			data,
 			RenderGeometrySection.theOnesThatDraw(
 				RenderGeometrySection.standingFor(this.selectedObjects()),
-			).filter((objectId: number) => !ObjectHandles.isATiedConnector(objectId)),
+			).filter(
+				(objectId: number) =>
+					!ObjectHandles.isATiedConnector(objectId) && !copied.has(objectId),
+			),
 			matrix,
 		);
 
@@ -2869,9 +2874,10 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	/*
-		Draws the copies a drag runs on in the engine, as the engine answered them last: half
-		see-through like any ghost, and the flat outline of a custom shape over them as a thin
-		line, which shows the shape the drag acts on also where the copy shows an extrusion.
+		Draws the copies a drag runs on in the engine, as the engine answered them last and with
+		what the drag did since then laid over them, so they follow the mouse: half see-through
+		like any ghost, and the flat outline of a custom shape over them as a thin line, which
+		shows the shape the drag acts on also where the copy shows an extrusion.
 	*/
 	private drawTheCopies(): void {
 		const clones = CloneInteraction.drawn();
@@ -2888,7 +2894,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 			this.context,
 			clones.withTheCopies(data),
 			clones.ids(),
-			cool.Matrix2D.IDENTITY,
+			clones.sinceTheAnswer(),
 		);
 		this.context.restore();
 
@@ -3441,6 +3447,19 @@ abstract class SelectionSection extends CanvasSectionObject {
 		if (!from) ShearingInteraction.forgetTheKeys();
 		TurningInteraction.forgetTheKeys();
 
+		return SelectionSection.sendMappings(
+			SelectionSection.mappingsFor(objectIds, matrix, from),
+			what,
+		);
+	}
+
+	/// The mapping each object the change names is to be drawn by: the change laid over what it
+	/// is drawn by now, or over the mapping given for it.
+	public static mappingsFor(
+		objectIds: number[],
+		matrix: cool.Matrix2D,
+		from?: Map<number, cool.Matrix2D>,
+	): Map<number, cool.Matrix2D> {
 		// which objects the change is named by is up to where one stands
 		const reached = new Map<number, cool.Matrix2D>();
 		for (const objectId of Interaction.context().theOnesAChangeNames(
@@ -3452,8 +3471,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 			// The change the drag stands for, laid over what the object is drawn by now.
 			if (mapping) reached.set(objectId, mapping.then(matrix));
 		}
-
-		return SelectionSection.sendMappings(reached, what);
+		return reached;
 	}
 
 	/*
@@ -3470,6 +3488,19 @@ abstract class SelectionSection extends CanvasSectionObject {
 		reached: Map<number, cool.Matrix2D>,
 		what: string,
 	): cool.InputTicket | null {
+		const message = SelectionSection.mappingsMessage(
+			reached,
+			what + (SelectionSection.withCopy ? '+copy' : ''),
+		);
+		return message ? ChangeOutbox.sendAChange(message) : null;
+	}
+
+	/// The message that hands the engine those mappings as one change named by the last word,
+	/// or null where there are none.
+	public static mappingsMessage(
+		reached: Map<number, cool.Matrix2D>,
+		what: string,
+	): string | null {
 		const mappings: string[] = [];
 		for (const [objectId, mapping] of reached)
 			mappings.push(
@@ -3483,13 +3514,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 		if (!mappings.length) return null;
 
-		return ChangeOutbox.sendAChange(
-			'setobjecttransform to=' +
-				mappings.join(';') +
-				' as=' +
-				what +
-				(SelectionSection.withCopy ? '+copy' : ''),
-		);
+		return 'setobjecttransform to=' + mappings.join(';') + ' as=' + what;
 	}
 
 	/*

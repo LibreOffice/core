@@ -64,6 +64,22 @@ class CloneInteraction {
 	/// the flat outlines of the copies that are custom shapes, by object id
 	private outlines: Map<number, cool.ObjectPathPolygon[]> = new Map();
 
+	/*
+		For a drag that changes the objects by a mapping: the change of the newest step, of the
+		change waiting and of the change on its way, and of the copies drawn the mapping one of
+		them has and the one its object had at the start. The copies are drawn mapped from their
+		own mapping onto the one the newest step gives, so they follow the mouse and only their
+		look comes later.
+	*/
+	private newest: cool.Matrix2D | null = null;
+	private waitingFor: cool.Matrix2D | null = null;
+	private sentFor: cool.Matrix2D | null = null;
+	private answered: CopyMapping | null = null;
+
+	/// the newest answer while it waits for its pictures, and the timer that looks again
+	private incoming: Incoming | null = null;
+	private pictureTimer: ReturnType<typeof setTimeout> | null = null;
+
 	private constructor(objectIds: number[], redraw: () => void) {
 		this.generation = ++CloneInteraction.generations;
 		this.objectIds = objectIds;
@@ -101,6 +117,40 @@ class CloneInteraction {
 		return running;
 	}
 
+	/*
+		Follows a drag that changes the objects by a mapping, a turn, a scale or a shear: where one
+		of the objects the change names looks different after it than its picture turned or
+		stretched, the drag runs on copies, begun at the first step, and each step sends the
+		mappings the objects would get. Answers the drag on copies, or null where none runs.
+	*/
+	public static followTheMapping(
+		running: CloneInteraction | null,
+		objectIds: number[],
+		matrix: cool.Matrix2D | null,
+		what: 'turn' | 'scale' | 'shear',
+		redraw: () => void,
+	): CloneInteraction | null {
+		if (!matrix || !CloneInteraction.enabled()) return running;
+		if (!SelectionSection.withinReason(objectIds, matrix)) return running;
+
+		const reached = SelectionSection.mappingsFor(objectIds, matrix);
+		const message = SelectionSection.mappingsMessage(reached, what);
+		if (!message) return running;
+
+		if (!running) {
+			const named = Array.from(reached.keys());
+			const wanted = named.some((objectId: number) =>
+				RenderGeometrySection.objectOf(objectId)?.engineGhostFor?.includes(
+					what,
+				),
+			);
+			if (!wanted) return null;
+			running = CloneInteraction.begin(named, redraw);
+		}
+		running.change(message, matrix);
+		return running;
+	}
+
 	/// The drag whose copies are drawn now, running or ended and not answered yet, or null.
 	public static drawn(): CloneInteraction | null {
 		return CloneInteraction.shown;
@@ -108,10 +158,12 @@ class CloneInteraction {
 
 	/// Sends the change for the newest state of the drag, or keeps it until the one on its way
 	/// is answered.
-	public change(message: string): void {
+	public change(message: string, matrix: cool.Matrix2D | null = null): void {
 		if (this.ended || this.givenUp) return;
+		this.newest = matrix;
 		if (message === (this.waiting ?? this.lastMessage)) return;
 		this.waiting = message;
+		this.waitingFor = matrix;
 		if (!this.sentAt) {
 			this.sendAfterTheGap();
 			return;
@@ -149,10 +201,11 @@ class CloneInteraction {
 
 	private send(message: string): void {
 		this.waiting = null;
+		this.sentFor = this.waitingFor;
 		this.sentAt = Date.now();
 		this.lastSent = this.sentAt;
 		this.lastMessage = message;
-		app.socket.sendMessage(message);
+		ChangeOutbox.sendPast(message);
 		app.socket.sendMessage(
 			'commandvalues command=.uno:InteractionGhost?Generation=' +
 				String(this.generation),
@@ -205,9 +258,41 @@ class CloneInteraction {
 		return { ...data, objects: objects };
 	}
 
-	/// The flat outlines of the copies that are custom shapes, or null where there are none.
+	/// What the drag did since the state the copies were answered for, to draw them with.
+	public sinceTheAnswer(): cool.Matrix2D {
+		const back = this.answered?.copy.invert();
+		return back && this.answered && this.newest ?
+				back.then(this.answered.start.then(this.newest))
+			:	cool.Matrix2D.IDENTITY;
+	}
+
+	/// The flat outlines of the copies that are custom shapes, where the drag has them now, or
+	/// null where there are none.
 	public outline(): cool.ObjectPathPolygon[] | null {
-		const polygons = Array.from(this.outlines.values()).flat();
+		const since = this.sinceTheAnswer();
+		const polygons = Array.from(this.outlines.values())
+			.flat()
+			.map((polygon: cool.ObjectPathPolygon) => ({
+				...polygon,
+				points: polygon.points.map((point: cool.ObjectPathPoint) => {
+					const moved = since.apply(point.x, point.y);
+					const behind =
+						point.behindX !== undefined && point.behindY !== undefined ?
+							since.apply(point.behindX, point.behindY)
+						:	null;
+					const ahead =
+						point.aheadX !== undefined && point.aheadY !== undefined ?
+							since.apply(point.aheadX, point.aheadY)
+						:	null;
+					return {
+						...point,
+						x: moved.x,
+						y: moved.y,
+						...(behind ? { behindX: behind.x, behindY: behind.y } : {}),
+						...(ahead ? { aheadX: ahead.x, aheadY: ahead.y } : {}),
+					};
+				}),
+			}));
 		return polygons.length ? polygons : null;
 	}
 
@@ -241,19 +326,97 @@ class CloneInteraction {
 
 		const copies: cool.SlideObject[] =
 			Array.isArray(values.objects) ? values.objects : [];
-		this.copies = new Map();
+		const incoming: Incoming = {
+			copies: new Map(),
+			outlines: new Map(),
+			mapping: CloneInteraction.mappingOf(copies, this.sentFor),
+		};
 		for (const copy of copies)
 			if (copy.id !== undefined && this.objectIds.includes(copy.id))
-				this.copies.set(copy.id, copy);
+				incoming.copies.set(copy.id, copy);
+		// copies of a drag by a mapping are drawn only with the mapping they show
+		const usable = this.sentFor === null || incoming.mapping !== null;
 		RenderManager.useResourcesOf('interaction', copies);
-
-		this.outlines = new Map();
 		for (const one of Array.isArray(values.outlines) ? values.outlines : [])
 			if (this.objectIds.includes(one?.id) && Array.isArray(one.outline))
-				this.outlines.set(one.id, one.outline);
+				incoming.outlines.set(one.id, one.outline);
+		if (usable) {
+			this.incoming = incoming;
+			this.takeWhatCanBeDrawn();
+		}
 
 		this.sentAt = 0;
 		if (!this.ended) this.sendAfterTheGap();
 		this.redraw();
 	}
+
+	/*
+		The mapping one of the copies has, which comes with its picture, and the one its object had
+		at the start: an answer can come before the engine took the change sent just before it, so
+		the copies are mapped from what they show, never from what was sent. Null where no copy
+		tells it, and for a drag that changes no mapping.
+	*/
+	private static mappingOf(
+		copies: cool.SlideObject[],
+		sent: cool.Matrix2D | null,
+	): CopyMapping | null {
+		if (!sent) return null;
+		for (const copy of copies) {
+			const start =
+				copy.id !== undefined ?
+					RenderGeometrySection.transformOf(copy.id)
+				:	null;
+			const mapping = cool.Matrix2D.fromArray(copy.transform);
+			if (start && mapping && mapping.invert())
+				return { copy: mapping, start: start };
+		}
+		return null;
+	}
+
+	/*
+		An answer takes the place of the copies drawn once every picture it draws has arrived, a
+		3D picture for one: until then the copies drawn before stay, or the objects as the client
+		draws them, which looks better than nothing at all.
+	*/
+	private takeWhatCanBeDrawn(): void {
+		const incoming = this.incoming;
+		if (!incoming) return;
+
+		const checksums = new Set<number>();
+		new cool.VectorResourceWalker(checksums, new Set()).walkObjects(
+			Array.from(incoming.copies.values()),
+		);
+		const ready = Array.from(checksums).every((checksum: number) => {
+			const image = RenderManager.imageFor(checksum);
+			return !!image && image.complete && image.naturalWidth > 0;
+		});
+		if (!ready) {
+			if (!this.pictureTimer)
+				this.pictureTimer = setTimeout(() => {
+					this.pictureTimer = null;
+					if (this.incoming !== incoming) return;
+					this.takeWhatCanBeDrawn();
+					this.redraw();
+				}, CloneInteraction.gap);
+			return;
+		}
+
+		this.copies = incoming.copies;
+		this.outlines = incoming.outlines;
+		this.answered = incoming.mapping;
+		this.incoming = null;
+	}
+}
+
+/// An answer of the engine that waits for its pictures before it is drawn.
+interface Incoming {
+	copies: Map<number, cool.SlideObject>;
+	outlines: Map<number, cool.ObjectPathPolygon[]>;
+	mapping: CopyMapping | null;
+}
+
+/// The mapping a copy has, and the one its object had when the drag began.
+interface CopyMapping {
+	copy: cool.Matrix2D;
+	start: cool.Matrix2D;
 }

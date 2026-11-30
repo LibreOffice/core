@@ -743,6 +743,11 @@ color of their own, since they are the object's defaults and not points someone 
   the 3D picture hides. The shape comes from the engine, so it follows the mouse a moment later,
   on a slow connection less often; the handle itself stays under the mouse. Where the engine
   needs longer than a second to answer, the drag goes on with the handle alone.
+- A scale or a shear of an object with a visible line width, text, a gradient, a picture fill,
+  a shadow, 3D or a custom shape, and a turn of one with a shadow or 3D, shows the object as the
+  engine makes it: the line keeps its width, the text flows anew in the new size, the 3D
+  picture is drawn anew. Until the engine's first answer, and for every other object, the
+  object is shown stretched or turned as a picture, which is all it needs.
 - Dragging past the edge of the view scrolls it: the further out the mouse is, the faster,
   starting gently and growing up to a fast scroll. The drag goes on under the mouse while the
   view moves, so you can drag an object to a place that was out of view.
@@ -1062,7 +1067,7 @@ steps from where the object stood.
 | vectorHoldBackSeen | 700 | How long that notice is fully seen, in milliseconds. |
 | vectorHoldBackFading | 400 | How long it then takes to fade away, in milliseconds, 1 or more. |
 | vectorCaretRestDelay | 300 | How long the caret moved in a text rests before the engine is told where it is, in milliseconds. The engine then shows it to the toolbar and the other views. |
-| vectorEngineGhosts | 1000 | While a yellow handle of a custom shape is dragged, the engine draws the shape as the handle leaves it, as long as it answers within this many milliseconds; a drag whose answer takes longer goes on with the handle alone. 0 switches it off. |
+| vectorEngineGhosts | 1000 | While a yellow handle of a custom shape is dragged, or an object that does not just stretch is scaled, sheared or turned, the engine draws the object as the drag leaves it, as long as it answers within this many milliseconds; a drag whose answer takes longer goes on as the client draws it. 0 switches it off. |
 
 ### Editing inside a group
 

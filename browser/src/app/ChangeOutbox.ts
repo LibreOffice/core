@@ -210,6 +210,21 @@ class ChangeOutbox {
 		deletions that show before the engine answers, whose numbers went to a ticket. A change
 		of objects that it takes gets a ticket, which is added to the given tickets.
 	*/
+	/*
+		Sends a message past the outbox, in the order it is sent in. A change of the copies a drag
+		runs on in the engine changes nothing of the document and no delta answers it, so there is
+		nothing to pace; held here it would reach the engine after the requests sent beside it.
+	*/
+	public static sendPast(message: string): void {
+		const was = ChangeOutbox.sending;
+		ChangeOutbox.sending = true;
+		try {
+			app.socket.sendMessage(message);
+		} finally {
+			ChangeOutbox.sending = was;
+		}
+	}
+
 	public static take(message: string, tickets?: cool.InputTicket[]): boolean {
 		// What the outbox sends itself comes through here too, and is not a new offer.
 		if (ChangeOutbox.sending) return false;

@@ -115,6 +115,13 @@ class TurningInteraction extends SelectionInteraction {
 			this.marks(),
 			to,
 		);
+		this.clones = CloneInteraction.followTheMapping(
+			this.clones,
+			this.selection.selectedObjects(),
+			this.transformation(),
+			'turn',
+			() => this.selection.redraw(),
+		);
 		this.selection.redraw();
 	}
 
@@ -207,6 +214,9 @@ class TurningInteraction extends SelectionInteraction {
 		event?: { ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean },
 	): void {
 		this.move(to, event);
+
+		// the copies go first, so the change handed over goes to the objects
+		this.clones?.end();
 
 		// The canvas counts an angle with the clock, the engine against it.
 		const sent = TurningInteraction.turnObjects(

@@ -44,6 +44,10 @@ interface SentChange {
 	Both are worked out in the client, so nothing is asked of the engine until the end.
 */
 abstract class SelectionInteraction {
+	/// The copies the engine holds while the drag runs, where the drag shows the objects from
+	/// them; null where it shows them by itself.
+	protected clones: CloneInteraction | null = null;
+
 	/// What is selected: it knows the objects, their handles and the middle of them.
 	protected selection: SelectionSection;
 
@@ -85,8 +89,9 @@ abstract class SelectionInteraction {
 	public abstract finish(to: cool.SimplePoint, event?: MouseEvent): void;
 
 	/// Ends it with nothing done, so the selection stands as it stood.
-	// eslint-disable-next-line @typescript-eslint/no-empty-function
-	public cancel(): void {}
+	public cancel(): void {
+		this.clones?.cancel();
+	}
 
 	/*
 		The transformation it stands for now, laid over the objects as they are drawn. Nothing while

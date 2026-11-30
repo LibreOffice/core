@@ -302,6 +302,13 @@ class ShearingInteraction extends SelectionInteraction {
 		}
 
 		this.slantTo = SelectionInteraction.heldToTheMarks(slant, this.marks(), to);
+		this.clones = CloneInteraction.followTheMapping(
+			this.clones,
+			this.selection.selectedObjects(),
+			this.transformation(),
+			'shear',
+			() => this.selection.redraw(),
+		);
 		this.selection.redraw();
 	}
 
@@ -328,6 +335,9 @@ class ShearingInteraction extends SelectionInteraction {
 		event?: { ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean },
 	): void {
 		this.move(to, event);
+
+		// the copies go first, so the change handed over goes to the objects
+		this.clones?.end();
 
 		const matrix = this.transformation();
 		if (matrix)
