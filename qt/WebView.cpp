@@ -32,6 +32,7 @@
 #include <common/LangUtil.hpp>
 #include <common/Log.hpp>
 #include <common/MobileApp.hpp>
+#include <common/RecoveredDocuments.hpp>
 #include <common/UserTemplates.hpp>
 #include <qt/qt.hpp>
 
@@ -899,6 +900,7 @@ void WebView::createWebEngineView()
 
 WebView::~WebView() {
     std::erase(s_instances, this);
+    recoveredDocumentClosed();
 
     // The secondary views of the document go with the first, which owns the document.
     for (const QPointer<QMainWindow>& window : _secondaryViewWindows)
@@ -1262,8 +1264,12 @@ void WebView::load(const Poco::URI& fileURL, bool isStarterMode, bool asDraft,
     }
     else
     {
+        const std::optional<RecoveredDocuments::Document> recovered =
+            RecoveredDocuments::Registry::instance().find(_document._fileURL.getPath());
         Poco::Path uriPath(_document._fileURL.getPath());
-        updateTitle(QString::fromStdString(uriPath.getFileName()));
+        updateTitle(QString::fromStdString(recovered && recovered->originalUri.empty()
+                                               ? RecoveredDocuments::nameWithoutOriginal(*recovered)
+                                               : uriPath.getFileName()));
     }
 
     _webView->load(pageUrl());
@@ -1405,6 +1411,11 @@ WebView* WebView::openTemplateAsNewDocument(QWebEngineProfile* profile,
     TabbedWindow* window = TabbedWindow::getOrCreate(profile);
     const int tabId = window->manager()->addDocumentTab(workingCopyURI, /*asDraft*/ true);
     return window->manager()->webViewForTab(tabId);
+}
+
+void WebView::recoveredDocumentClosed()
+{
+    RecoveredDocuments::endReopeningIfDecided();
 }
 
 WebView* WebView::findOpenDocument(const Poco::URI& documentURI)

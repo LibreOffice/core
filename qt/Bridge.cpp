@@ -27,6 +27,7 @@
 #include <common/Log.hpp>
 #include <common/MobileApp.hpp>
 #include <common/Protocol.hpp>
+#include <common/RecoveredDocuments.hpp>
 #include <common/Uri.hpp>
 #include <qt/QtClipboard.hpp>
 #include <qt/qt.hpp>
@@ -570,6 +571,11 @@ QString Bridge::getRemoteInfo()
         QJsonDocument(obj).toJson(QJsonDocument::Compact));
 }
 
+QString Bridge::remoteCopyPathPrefix()
+{
+    return QDir::tempPath() + QStringLiteral("/coda-remote-");
+}
+
 QString Bridge::writeRemoteDocFile(const QString& filename,
                                    const QString& base64Bytes)
 {
@@ -585,7 +591,7 @@ QString Bridge::writeRemoteDocFile(const QString& filename,
 
     const QString ext = QString::fromStdString(extension);
     // The version store excludes this prefix (see initializeVersionStore).
-    QTemporaryFile tmp(QDir::tempPath() + "/coda-remote-XXXXXX." + ext);
+    QTemporaryFile tmp(remoteCopyPathPrefix() + "XXXXXX." + ext);
     if (!tmp.open())
     {
         LOG_ERR("writeRemoteDocFile: cannot open temp file");
@@ -649,13 +655,20 @@ void Bridge::promptSaveLocation(std::function<void(const std::string&, const std
         return;
     }
 
-    // Get document info for suggested filename
+    // Get document info for suggested filename. A recovered document without an original loads
+    // from the copy of the emergency save, and is offered under its title.
+    const std::optional<RecoveredDocuments::Document> recovered =
+        RecoveredDocuments::Registry::instance().find(_document._fileURL.getPath());
+    const bool recoveredWithoutOriginal = recovered && recovered->originalUri.empty();
     const QUrl docUrl(QString::fromStdString(_document._fileURL.toString()));
     const QString docPath = docUrl.isLocalFile() ? docUrl.toLocalFile() : docUrl.toString();
     const QFileInfo docInfo(docPath);
-    const QString baseName = docInfo.completeBaseName().isEmpty()
-                               ? QStringLiteral("document")
-                               : docInfo.completeBaseName();
+    QString baseName = docInfo.completeBaseName().isEmpty() ? QStringLiteral("document")
+                                                            : docInfo.completeBaseName();
+    if (recoveredWithoutOriginal)
+        baseName = QFileInfo(QString::fromStdString(
+                                 RecoveredDocuments::nameWithoutOriginal(*recovered)))
+                       .completeBaseName();
 
     const bool isDraft = _owner && _owner->isDraft();
     const QString docSuffix = isDraft ? QString() : docInfo.suffix();
@@ -687,15 +700,17 @@ void Bridge::promptSaveLocation(std::function<void(const std::string&, const std
     const QString suggestedName =
         baseName + QStringLiteral(".") + (docSuffix.isEmpty() ? defaultExtension : docSuffix);
 
+    // The folder of the copy belongs to the engine, so its save starts elsewhere.
     QString startFolder = QDir::homePath();
-    if (docUrl.isLocalFile() && !isDraft)
+    if (docUrl.isLocalFile() && !isDraft && !recoveredWithoutOriginal)
     {
         const QString hostUri = QString::fromStdString(coda::hostDisplayUriForPath(docPath));
         const QString docFolder = hostUri.isEmpty()
                                       ? docInfo.absolutePath()
                                       : QFileInfo(QUrl(hostUri).toLocalFile()).absolutePath();
         const QString tempFolder = QDir::tempPath();
-        if (docFolder != tempFolder && !docFolder.startsWith(tempFolder + '/'))
+        if (docFolder != tempFolder && !docFolder.startsWith(tempFolder + '/') &&
+            QFileInfo(docFolder).isDir())
             startFolder = docFolder;
     }
 
@@ -734,6 +749,14 @@ void Bridge::promptSaveLocation(std::function<void(const std::string&, const std
                                  break;
                              }
                          }
+                     });
+
+    QObject::connect(dialog, &QDialog::rejected,
+                     [self = QPointer<Bridge>(this)]()
+                     {
+                         if (self)
+                             self->evalJS("if (window.app && window.app.map) "
+                                          "window.app.map.fire('saveascancelled');");
                      });
 
     QObject::connect(dialog, &QFileDialog::fileSelected,
@@ -974,6 +997,16 @@ void Bridge::saveDocumentAs()
             if (FileUtil::hostPathOfTarget(destUri.getPath())
                 == FileUtil::hostPath(currentUri.getPath()))
             {
+                if (RecoveredDocuments::Registry::instance().find(currentUri.getPath()))
+                {
+                    // The save of a recovered document asked for a file, and the user picked
+                    // its own, so this save names the file.
+                    const std::string saveasCmd = "saveas url=" + currentUri.toString() +
+                                                  " format=" + format + " options=TakeOwnership";
+                    fakeSocketWriteQueue(fakeClientFd, saveasCmd.c_str(), saveasCmd.size());
+                    return;
+                }
+
                 // No loaddocument follows a plain save; its SAVECOMPLETED ends it instead.
                 if (self)
                 {
@@ -1109,6 +1142,7 @@ QVariant Bridge::cool(const QString& messageStr)
         coda::registerBridge(_document._appDocId, this);
         // Update the file URL
         _document._fileURL = Poco::URI(newFileUrl);
+        WebView::recoveredDocumentClosed();
 
         LOG_TRC_NOFILE("loaddocument: created new appDocId=" << _document._appDocId);
 
@@ -1912,6 +1946,13 @@ QVariant Bridge::cool(const QString& messageStr)
         // Clear _saveInFlight and release any close that has been
         // waiting on us.
         saveCompleted();
+    }
+    else if (tokens.equals(0, "RECOVEREDSAVED"))
+    {
+        // The page saved a recovered document to its own file, and keeps it open.
+        WebView::recoveredDocumentClosed();
+        saveCompleted();
+        finishSaveAs(true);
     }
     else if (tokens.equals(0, "SAVEFAILED"))
     {

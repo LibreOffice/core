@@ -116,6 +116,9 @@ public:
 
     ~Bridge() override;
 
+    // The start of the path of the working copy of a document opened from a server.
+    static QString remoteCopyPathPrefix();
+
     // Run the page's JavaScript in frame instead of the page's main frame.
     void setFrame(const QWebEngineFrame& frame) { _frame = frame; }
 

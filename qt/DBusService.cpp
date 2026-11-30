@@ -16,12 +16,14 @@
 #include <qt/TabManager.hpp>
 #include <qt/WebView.hpp>
 #include <qt/WindowUtils.hpp>
+#include <qt/bridge.hpp>
 #include <common/CODAConfig.hpp>
 #include <common/DraftStore.hpp>
 #include <common/FileUtil.hpp>
 #include <common/Log.hpp>
 #include <common/Prefs.hpp>
 #include <common/VersionSettings.hpp>
+#include <common/RecoveredDocuments.hpp>
 #include <COKit/COKit.hxx>
 #include <qt/qt.hpp>
 #include <Poco/URI.h>
@@ -103,6 +105,25 @@ namespace coda
             surfaceWindow(tw);
     }
 
+    bool openRecoveredFiles(const std::vector<RecoveredDocuments::Document>& documents)
+    {
+        TabbedWindow* tw = nullptr;
+        for (const RecoveredDocuments::Document& document : documents)
+        {
+            // A draft opens with the other drafts, and loads from its copy there.
+            const std::string path = RecoveredDocuments::loadPath(document);
+            if (drafts::contains(path))
+                continue;
+            if (!tw)
+                tw = TabbedWindow::getOrCreate(Application::getProfile());
+            tw->openFile(Poco::URI(Poco::Path(path)));
+        }
+        if (!tw)
+            return false;
+        surfaceWindow(tw);
+        return true;
+    }
+
     bool openNewDocument(const std::string& templateType, const std::string& templatePath,
                          const std::string& basename)
     {
@@ -142,7 +163,7 @@ namespace coda
         const QString appData =
             QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
         std::vector<std::string> excluded;
-        excluded.push_back((QDir::tempPath() + QStringLiteral("/coda-remote-")).toStdString());
+        excluded.push_back(Bridge::remoteCopyPathPrefix().toStdString());
         excluded.push_back(getDataDir());
 
         versioning::initializeForApp(appData.toStdString(), Application::getPrefs(),

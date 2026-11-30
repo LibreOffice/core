@@ -16,6 +16,7 @@
 #include <memory>
 #include <string>
 
+#include <common/RecoveredCopy.hpp>
 #include <wsd/DocumentBroker.hpp>
 
 /// The document broker of the Qt app ("CO" is Collabora Office). It handles
@@ -38,6 +39,10 @@ public:
 
     void setLoaded() override;
 
+    bool canWriteDocument() const override;
+
+    std::string shownFileName(const std::string& fileName) const override;
+
     bool hasLoaded() const { return _hasLoaded; }
 
 private:
@@ -52,6 +57,9 @@ private:
 
     /// True once the document has loaded. Read from the app's own thread.
     std::atomic<bool> _hasLoaded = false;
+
+    /// The copy of the emergency save while the document is a recovered one.
+    RecoveredCopy _recoveredCopy;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

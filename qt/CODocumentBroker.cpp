@@ -29,12 +29,16 @@ CODocumentBroker::CODocumentBroker(ChildType type, const std::string& uri,
                                    const Poco::URI& uriPublic, const std::string& docKey,
                                    const std::string& configId, unsigned mobileAppDocId)
     : DocumentBroker(type, uri, uriPublic, docKey, configId, mobileAppDocId)
+    , _recoveredCopy(uriPublic)
 {
 }
 
 bool CODocumentBroker::handleAppMessage(const std::shared_ptr<ClientSession>& session,
                                         const StringVector& tokens, const std::string& firstLine)
 {
+    if (_recoveredCopy.handleAppMessage(*this, session, tokens))
+        return true;
+
     if (tokens.equals(0, "PRINT"))
     {
         // The id in the reply picks the dialog that opens on completion.
@@ -84,6 +88,9 @@ void CODocumentBroker::startExport(const std::shared_ptr<ClientSession>& session
 
 bool CODocumentBroker::handleInput(const std::shared_ptr<Message>& message)
 {
+    if (_recoveredCopy.handleInput(*this, message))
+        return true;
+
     if (COOLProtocol::getFirstToken(message->forwardToken(), '-') == "client")
     {
         if (_exportInProgress && message->firstTokenMatches("downloadas:"))
@@ -150,9 +157,17 @@ void CODocumentBroker::setLoaded()
     _hasLoaded = true;
 }
 
+bool CODocumentBroker::canWriteDocument() const { return _recoveredCopy.canWriteDocument(); }
+
+std::string CODocumentBroker::shownFileName(const std::string& fileName) const
+{
+    return _recoveredCopy.shownFileName(fileName);
+}
+
 void CODocumentBroker::dumpState(std::ostream& os)
 {
     DocumentBroker::dumpState(os);
+    _recoveredCopy.dumpState(os);
 
     os << "  export in progress: " << _exportInProgress;
     if (_exportInProgress)

@@ -19,11 +19,14 @@
 #include <qt/DBusService.hpp>
 #include <net/FakeSocket.hpp>
 #include <common/DraftStore.hpp>
+#include <common/FileUtil.hpp>
 #include <common/Log.hpp>
+#include <common/RecoveredDocuments.hpp>
 #include <common/SettingsStorage.hpp>
 #include <common/Util.hpp>
 #include <qt/TabManager.hpp>
 #include <qt/TabbedWindow.hpp>
+#include <qt/bridge.hpp>
 #include <qt/qt.hpp>
 
 #include <Poco/File.h>
@@ -36,12 +39,19 @@
 #include <QCommandLineParser>
 #include <QDBusConnection>
 #include <QDBusReply>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
+#include <QLabel>
+#include <QListWidget>
 #include <QLocale>
 #include <QLoggingCategory>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QStandardPaths>
 #include <QString>
 #include <QTranslator>
+#include <QVBoxLayout>
 #include <QWebEngineProfile>
 #include <QWebEngineUrlScheme>
 
@@ -49,9 +59,11 @@
 
 #include <unistd.h>
 
+#include <algorithm>
 #include <clocale>
 #include <cstring>
 #include <langinfo.h>
+#include <optional>
 
 const char* user_name = nullptr;
 
@@ -143,6 +155,79 @@ namespace
         if (!a11y || std::strcmp(a11y, "1") != 0)
             val = "--disable-renderer-accessibility --force-renderer-accessibility=false " + val;
         setenv(varName, val.c_str(), 1);
+    }
+
+    // The last run left recovered documents that the user has not decided on, or ended without
+    // a normal exit while they were open. The user picks the documents that open now, and
+    // the others are discarded. Nothing is returned when the user closes the dialog.
+    std::optional<std::vector<RecoveredDocuments::Document>>
+    pickRecoveredFilesToReopen(const std::vector<RecoveredDocuments::Document>& documents)
+    {
+        QDialog dialog;
+        dialog.setWindowTitle(
+            QObject::tr("%1 Document Recovery").arg(QApplication::applicationName()));
+        dialog.setMinimumWidth(680);
+        QVBoxLayout* layout = new QVBoxLayout(&dialog);
+
+        QLabel* label = new QLabel(QObject::tr("%1 could not finish recovering the documents "
+                                               "you were working on. Click 'Recover Selected' to "
+                                               "recover the selected documents and discard the "
+                                               "others, or click 'Discard All' to discard all of "
+                                               "them.")
+                                       .arg(QApplication::applicationName()),
+                                   &dialog);
+        label->setWordWrap(true);
+        layout->addWidget(label);
+
+        QListWidget* list = new QListWidget(&dialog);
+        for (const RecoveredDocuments::Document& document : documents)
+        {
+            const std::string originalPath = document.originalUri.empty()
+                                                 ? std::string()
+                                                 : Poco::URI(document.originalUri).getPath();
+            QListWidgetItem* item = new QListWidgetItem(
+                QString::fromStdString(RecoveredDocuments::shownName(document)), list);
+            item->setToolTip(QString::fromStdString(originalPath));
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+            item->setCheckState(Qt::Checked);
+        }
+        layout->addWidget(list);
+
+        QDialogButtonBox* buttons = new QDialogButtonBox(&dialog);
+        buttons->addButton(QObject::tr("Recover Selected"), QDialogButtonBox::AcceptRole)
+            ->setDefault(true);
+        QPushButton* discardAllButton =
+            buttons->addButton(QObject::tr("Discard All"), QDialogButtonBox::DestructiveRole);
+        bool discardAll = false;
+        QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+        QObject::connect(discardAllButton, &QPushButton::clicked, &dialog,
+                         [&dialog, &discardAll]
+                         {
+                             discardAll = true;
+                             dialog.accept();
+                         });
+        layout->addWidget(buttons);
+
+        while (dialog.exec() == QDialog::Accepted)
+        {
+            std::vector<RecoveredDocuments::Document> picked;
+            for (int row = 0; row < list->count(); ++row)
+            {
+                if (!discardAll && list->item(row)->checkState() == Qt::Checked)
+                    picked.push_back(documents[row]);
+            }
+            const QString question =
+                discardAll ? QObject::tr("Are you sure you want to discard all the documents?")
+                           : QObject::tr("Are you sure you want to discard the documents that "
+                                         "are not selected?");
+            discardAll = false;
+            if (picked.size() == documents.size() ||
+                QMessageBox::warning(&dialog, QObject::tr("Document Recovery"), question,
+                                     QMessageBox::Discard | QMessageBox::Cancel,
+                                     QMessageBox::Cancel) == QMessageBox::Discard)
+                return picked;
+        }
+        return std::nullopt;
     }
 } // namespace
 
@@ -383,6 +468,38 @@ int main(int argc, char** argv)
 
     coda::initializeVersionStore();
 
+    // The engine starts with the first document, so the documents of the emergency save are read
+    // from its profile before any document opens. Forced read-only mode could not save them, and
+    // an instance that does not own the drafts shares the profile with the one that does, so
+    // in both cases they stay for the next normal run.
+    std::vector<RecoveredDocuments::Document> recovered;
+    if (!CODAConfig::instance().isForcedReadOnly() && drafts::isOwner())
+    {
+        const std::string configPath = Desktop::getConfigPath().toString();
+        recovered = RecoveredDocuments::takeOver(configPath + "/user",
+                                                 QDir::tempPath().toStdString(),
+                                                 Bridge::remoteCopyPathPrefix().toStdString(),
+                                                 configPath);
+    }
+
+    // A document that the user does not pick is discarded, and so is its draft. When the user
+    // closes the dialog, the app does not start, and the next start asks again.
+    const std::optional<std::vector<RecoveredDocuments::Document>> reopened =
+        RecoveredDocuments::documentsToReopen(
+            std::move(recovered), pickRecoveredFilesToReopen,
+            [](const RecoveredDocuments::Document& document)
+            {
+                const std::string path = RecoveredDocuments::loadPath(document);
+                if (drafts::contains(path))
+                    drafts::discard(path);
+            });
+    if (!reopened)
+    {
+        stopServer();
+        return 0;
+    }
+    const bool openedRecovered = !reopened->empty() && coda::openRecoveredFiles(*reopened);
+
     // Forced read-only mode could not save the drafts; the files stay for
     // the next normal run.
     bool recoveredDrafts = false;
@@ -397,7 +514,7 @@ int main(int argc, char** argv)
     {
         coda::openNewDocument(templateType.toStdString(), {}, {});
     }
-    else if (!recoveredDrafts)
+    else if (!recoveredDrafts && !openedRecovered)
     {
         // The start page is the first tab of a window, and a document opened from it takes its
         // place in that window.
@@ -406,6 +523,8 @@ int main(int argc, char** argv)
 
     auto const ret = app.exec();
     stopServer();
+    // A recovered document that the user has not decided on makes the next start ask.
+    RecoveredDocuments::endReopeningIfDecided();
     return ret;
 }
 

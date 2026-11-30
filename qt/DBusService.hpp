@@ -16,11 +16,17 @@
 #include <QString>
 
 #include <string>
+#include <vector>
+
+namespace RecoveredDocuments { struct Document; }
 
 namespace coda
 {
     // displayUris are used in a flatpak sandbox which contains real host locations
     void openFiles(const QStringList& files, const QStringList& displayUris = {});
+    // Opens the documents of the last crash as tabs, each from its recovered copy if it has one,
+    // otherwise from its own file. A draft gets no tab here. Returns whether a tab opened.
+    bool openRecoveredFiles(const std::vector<RecoveredDocuments::Document>& documents);
     // Creates the document file, then opens it as a tab. Returns false (and
     // opens no window) if the file could not be created.
     bool openNewDocument(const std::string& templateType, const std::string& templatePath,

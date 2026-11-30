@@ -225,6 +225,9 @@ public:
     static WebView* findOpenDocument(const Poco::URI& documentURI);
     // The URIs of the files of the documents that are open, as strings.
     static std::set<std::string> openDocumentURIs();
+
+    // Ends the reopening of the recovered documents once the user has decided on all of them.
+    static void recoveredDocumentClosed();
     static const std::vector<WebView*>& getAllInstances() { return s_instances; }
     /// Tells the backstage of every page that the stored provider file of an account changed.
     static void tellPagesProviderFilesChanged();
