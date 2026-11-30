@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-29 02:35+0000\n"
+"PO-Revision-Date: 2026-11-30 06:34+0000\n"
 "Last-Translator: Rob Pearson <rob.dunedin@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/en_GB/>\n"
@@ -182,7 +182,7 @@ msgstr "Save"
 
 #: admin/admin.strings.js:50
 msgid "Cache size of memory statistics"
-msgstr "Cache size of memory statistics"
+msgstr "…Cache size of memory statistics"
 
 #: admin/admin.strings.js:51
 msgid "Time interval of memory statistics (in ms)"
@@ -4921,7 +4921,7 @@ msgstr "Toggle dropdown"
 
 #: src/control/Control.JSDialogBuilder.js:1807
 msgid "Dialog dropdown"
-msgstr "Dialog dropdown"
+msgstr "Dialogue dropdown"
 
 #: src/control/Control.JSDialogBuilder.js:1809
 #: src/control/Control.NotebookbarWriter.js:1733
@@ -5597,7 +5597,7 @@ msgstr "Summarise"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:166
 msgid "Summarize the key points of the selected text."
-msgstr "Summarize the key points of the selected text."
+msgstr "Summarise the key points of the selected text."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:171
 msgid "Expand"
@@ -6580,7 +6580,7 @@ msgstr "Validate Sidebar"
 
 #: src/control/Control.NotebookbarWriter.js:674
 msgid "Validate Dialog"
-msgstr "Validate Dialog"
+msgstr "Validate Dialogue"
 
 #: src/control/Control.NotebookbarWriter.js:1068
 #: src/control/Control.Zotero.js:829
