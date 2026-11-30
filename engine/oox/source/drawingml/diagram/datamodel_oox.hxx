@@ -35,6 +35,8 @@
 namespace oox::drawingml {
 
 class DrawingML;
+struct DiagramColor;
+struct DiagramStyle;
 
 class DiagramData_oox : public svx::diagram::DiagramData_svx
 {
@@ -62,7 +64,13 @@ public:
 
     // helpers to write some specific DiagramDoms
     void writeDiagramReplacement(DrawingML& rOriginalDrawingML, sax_fastparser::FSHelperPtr& rTarget);
-    void writeDiagramData(DrawingML& rOriginalDrawingML, sax_fastparser::FSHelperPtr& rTarget, std::u16string_view rDrawingRelId, bool bReducedData);
+    // pColors is the colour list of the Diagram, where given a fill and a line that are still
+    // the ones it gives a node are left to it; pStyles is its quick style, where given a gradient
+    // that is still the one it gives a node is left to it too
+    void writeDiagramData(DrawingML& rOriginalDrawingML, sax_fastparser::FSHelperPtr& rTarget,
+                          std::u16string_view rDrawingRelId, bool bReducedData,
+                          const std::map<OUString, DiagramColor>* pColors = nullptr,
+                          const std::map<OUString, DiagramStyle>* pStyles = nullptr);
 
 private:
     // The model definition, the parts *only* available in oox. Also look for already

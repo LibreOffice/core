@@ -11,6 +11,8 @@
 #include <test/unoapi_test.hxx>
 #include <tools/color.hxx>
 #include <tools/stream.hxx>
+#include <com/sun/star/awt/Gradient2.hpp>
+#include <com/sun/star/rendering/RGBColor.hpp>
 #include <com/sun/star/document/UpdateDocMode.hpp>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
@@ -21,6 +23,7 @@
 #include <docmodel/theme/FormatScheme.hxx>
 #include <docmodel/uno/UnoGradientTools.hxx>
 #include <officecfg/Office/Common.hxx>
+#include <osl/process.h>
 #include <test/commontesttools.hxx>
 
 #include <svx/xlineit0.hxx>
@@ -50,12 +53,62 @@
 #include <com/sun/star/text/WritingMode2.hpp>
 
 #include <sdpage.hxx>
+#include <com/sun/star/text/XText.hpp>
+#include <com/sun/star/drawing/XShapes.hpp>
+#include <svx/diagram/DiagramHelper_svx.hxx>
+#include <svx/svdobj.hxx>
 #include <SlideSectionManager.hxx>
 #include <unomodel.hxx>
 
 using namespace css;
 using namespace ::cpo;
 using namespace ::cpo::uno;
+
+namespace
+{
+/// the shape below xShape whose text is rText, empty where there is none
+uno::Reference<beans::XPropertySet> findShapeWithText(const uno::Reference<drawing::XShape>& xShape,
+                                                      std::u16string_view rText)
+{
+    uno::Reference<drawing::XShapes> xGroup(xShape, uno::UNO_QUERY);
+    if (xGroup.is())
+    {
+        for (sal_Int32 n = 0; n < xGroup->getCount(); ++n)
+            if (uno::Reference<beans::XPropertySet> xFound = findShapeWithText(
+                    uno::Reference<drawing::XShape>(xGroup->getByIndex(n), uno::UNO_QUERY_THROW),
+                    rText))
+                return xFound;
+        return {};
+    }
+    uno::Reference<text::XText> xText(xShape, uno::UNO_QUERY);
+    if (xText.is() && xText->getString() == rText)
+        return uno::Reference<beans::XPropertySet>(xShape, uno::UNO_QUERY_THROW);
+    return {};
+}
+
+/// the advanced Diagram features are on while this lives, and as they were before after that
+class AdvancedDiagramFeatures
+{
+public:
+    AdvancedDiagramFeatures()
+        : mbWasSet(osl_getEnvironment(maName.pData, &maOldValue.pData) == osl_Process_E_None)
+    {
+        osl_setEnvironment(maName.pData, u"1"_ustr.pData);
+    }
+    ~AdvancedDiagramFeatures()
+    {
+        if (mbWasSet)
+            osl_setEnvironment(maName.pData, maOldValue.pData);
+        else
+            osl_clearEnvironment(maName.pData);
+    }
+
+private:
+    const OUString maName{ u"ACTIVATE_ADVANCED_DIAGRAM_FEATURES"_ustr };
+    OUString maOldValue;
+    const bool mbWasSet;
+};
+}
 
 class SdOOXMLExportTest4 : public SdModelTestBase
 {
@@ -227,6 +280,108 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtPreserve)
         pXmlContentType,
         "/ContentType:Types/ContentType:Override[@PartName='/ppt/diagrams/quickStyle1.xml']",
         "ContentType", u"application/vnd.openxmlformats-officedocument.drawingml.diagramStyle+xml");
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDataKeepsOnlyOwnFills)
+{
+    // A Radial Cluster whose data is written again from the model: the fills its style label and
+    // colour list give the nodes are left to the style, only the one the user changed is written.
+    AdvancedDiagramFeatures aFeatures;
+    createSdImpressDoc("pptx/smartart-unstated-font-starts-at-36.pptx");
+    uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+    SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
+    CPPUNIT_ASSERT(pDiagram);
+    CPPUNIT_ASSERT(pDiagram->isDiagram());
+    // a change of the text drops the data as read, so it is written from the model
+    pDiagram->getDiagramHelper()->TextInformationChange();
+    xDiagram.set(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+
+    uno::Reference<beans::XPropertySet> xEleven(findShapeWithText(xDiagram, u"Eleven"));
+    CPPUNIT_ASSERT(xEleven.is());
+    xEleven->setPropertyValue(u"FillStyle"_ustr, uno::Any(drawing::FillStyle_SOLID));
+    xEleven->setPropertyValue(u"FillColor"_ustr, uno::Any(sal_Int32(0xFF0000)));
+
+    save(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/diagrams/data1.xml"_ustr);
+    assertXPath(pXmlDoc, "//dgm:pt/dgm:spPr/a:solidFill", 1);
+    assertXPath(pXmlDoc, "//dgm:pt[dgm:t//a:t='Eleven']/dgm:spPr/a:solidFill/a:srgbClr", "val",
+                u"FF0000");
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDataLeavesStyleGradientsToStyle)
+{
+    // A Radial Venn whose quick style fills the circles with a gradient of the theme, its data
+    // written again from the model: only the gradient the user changed is written.
+    AdvancedDiagramFeatures aFeatures;
+    createSdImpressDoc("pptx/smartart-gradient-fill-transparency-over-half.pptx");
+    uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+    SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
+    CPPUNIT_ASSERT(pDiagram);
+    CPPUNIT_ASSERT(pDiagram->isDiagram());
+    // a change of the text drops the data as read, so it is written from the model
+    pDiagram->getDiagramHelper()->TextInformationChange();
+    xDiagram.set(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+
+    uno::Reference<beans::XPropertySet> xBelow(findShapeWithText(xDiagram, u"Below"));
+    CPPUNIT_ASSERT(xBelow.is());
+    awt::Gradient2 aGradient;
+    CPPUNIT_ASSERT(xBelow->getPropertyValue(u"FillGradient"_ustr) >>= aGradient);
+    CPPUNIT_ASSERT(aGradient.ColorStops.hasElements());
+    aGradient.ColorStops.getArray()[0].StopColor = rendering::RGBColor(1.0, 0.0, 0.0);
+    xBelow->setPropertyValue(u"FillGradient"_ustr, uno::Any(aGradient));
+
+    save(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/diagrams/data1.xml"_ustr);
+    assertXPath(pXmlDoc, "//dgm:pt/dgm:spPr/a:gradFill", 1);
+    assertXPath(pXmlDoc, "//dgm:pt[dgm:t//a:t='Below']/dgm:spPr/a:gradFill", 1);
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDataKeepsOwnFillThroughOdp)
+{
+    // The same Radial Cluster with one node coloured by the user, saved as ODP and read again:
+    // the colour list keeps the style colours away from the data, the user's colour stays.
+    AdvancedDiagramFeatures aFeatures;
+    createSdImpressDoc("pptx/smartart-unstated-font-starts-at-36.pptx");
+    uno::Reference<beans::XPropertySet> xEleven(findShapeWithText(
+        uno::Reference<drawing::XShape>(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW), u"Eleven"));
+    CPPUNIT_ASSERT(xEleven.is());
+    xEleven->setPropertyValue(u"FillStyle"_ustr, uno::Any(drawing::FillStyle_SOLID));
+    xEleven->setPropertyValue(u"FillColor"_ustr, uno::Any(sal_Int32(0xFF0000)));
+
+    saveAndReload(TestFilter::ODP);
+    uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+    SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
+    CPPUNIT_ASSERT(pDiagram);
+    CPPUNIT_ASSERT(pDiagram->isDiagram());
+    // a change of the text drops the data as read, so it is written from the model
+    pDiagram->getDiagramHelper()->TextInformationChange();
+
+    save(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/diagrams/data1.xml"_ustr);
+    assertXPath(pXmlDoc, "//dgm:pt/dgm:spPr/a:solidFill", 1);
+    assertXPath(pXmlDoc, "//dgm:pt[dgm:t//a:t='Eleven']/dgm:spPr/a:solidFill/a:srgbClr", "val",
+                u"FF0000");
+    // the lines are the colour list's too
+    assertXPath(pXmlDoc, "//dgm:pt/dgm:spPr/a:ln", 0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDataLeavesSpreadFillsToStyle)
+{
+    // A Horizontal Bullet List whose colour list spreads a tinted, transparent colour over the
+    // child texts, its shapes read from the drawing: the spread works out to the colour of each
+    // shape within its rounding, so no fill is written.
+    AdvancedDiagramFeatures aFeatures;
+    createSdImpressDoc("pptx/smartart-spread-fill-drawn.pptx");
+    uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+    SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
+    CPPUNIT_ASSERT(pDiagram);
+    CPPUNIT_ASSERT(pDiagram->isDiagram());
+    // a change of the text drops the data as read, so it is written from the model
+    pDiagram->getDiagramHelper()->TextInformationChange();
+
+    save(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/diagrams/data1.xml"_ustr);
+    assertXPath(pXmlDoc, "//dgm:pt/dgm:spPr/a:solidFill", 0);
 }
 
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testTdf168755_anim_on_SmartArt)

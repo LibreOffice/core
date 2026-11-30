@@ -498,7 +498,8 @@ void SmartArtDiagram::writeDiagramOOXData(DrawingML& rOriginalDrawingML, uno::Re
 
     // re-create OOXData DomFile from model data
     sax_fastparser::FSHelperPtr aFS = std::make_shared<sax_fastparser::FastSerializerHelper>(xOutputStream, true);
-    getData()->writeDiagramData(rOriginalDrawingML, aFS, rDrawingRelId, false);
+    getData()->writeDiagramData(rOriginalDrawingML, aFS, rDrawingRelId, false, &maColors,
+                                &maStyles);
 
     // this call is *important*, without it xDocBuilder->parse below fails and some strange
     // and wrong assertion gets thrown in ~FastSerializerHelper that  shall get called

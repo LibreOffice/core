@@ -18,6 +18,18 @@
  */
 
 #include "datamodel_oox.hxx"
+#include "diagram.hxx"
+#include <comphelper/processfactory.hxx>
+#include <docmodel/theme/ColorSet.hxx>
+#include <docmodel/theme/Theme.hxx>
+#include <oox/drawingml/color.hxx>
+#include <oox/helper/graphichelper.hxx>
+#include <oox/helper/modelobjecthelper.hxx>
+#include <oox/drawingml/shapepropertymap.hxx>
+#include <com/sun/star/awt/Gradient2.hpp>
+#include <svx/svdobj.hxx>
+#include <svx/svdpage.hxx>
+#include <optional>
 
 #include <rtl/ustrbuf.hxx>
 #include <sal/log.hxx>
@@ -189,7 +201,284 @@ void DiagramData_oox::writeDiagramReplacement(DrawingML& rOriginalDrawingML, sax
     rTarget->endDocument();
 }
 
-void DiagramData_oox::writeDiagramData(DrawingML& rOriginalDrawingML, sax_fastparser::FSHelperPtr& rTarget, std::u16string_view rDrawingRelId, bool bReducedData)
+namespace
+{
+// scheme colours from the colours of the document's theme, the one of the page the shape is on
+class ThemeColorHelper final : public GraphicHelper
+{
+public:
+    explicit ThemeColorHelper(const model::ColorSet& rColors)
+        : GraphicHelper(comphelper::getProcessComponentContext(), nullptr, StorageRef())
+        , mrColors(rColors)
+    {
+    }
+
+    ::Color getSchemeColor(sal_Int32 nToken) const override
+    {
+        const model::ThemeColorType eType(schemeTokenToThemeColorType(nToken));
+        return eType == model::ThemeColorType::Unknown ? API_RGB_TRANSPARENT
+                                                       : mrColors.getColor(eType);
+    }
+
+private:
+    const model::ColorSet& mrColors;
+};
+
+// the theme of the master page of the page the shape is on, or of that page itself
+std::shared_ptr<model::Theme> themeOf(const uno::Reference<drawing::XShape>& rShape)
+{
+    const SdrObject* pObject(SdrObject::getSdrObjectFromXShape(rShape));
+    const SdrPage* pPage(pObject ? pObject->getSdrPageFromSdrObject() : nullptr);
+    if (!pPage)
+        return {};
+    if (!pPage->IsMasterPage() && pPage->TRG_HasMasterPage())
+        if (const std::shared_ptr<model::Theme>& pTheme
+            = pPage->TRG_GetMasterPage().getSdrPageProperties().getTheme())
+            return pTheme;
+    return pPage->getSdrPageProperties().getTheme();
+}
+
+// the colour a list of the Diagram's colour list gives the shape at its place in its run, the
+// spread worked out from the colours of the document's theme
+std::optional<::Color> listColorOf(const DiagramColorList& rList, sal_Int32 nIndex,
+                                   sal_Int32 nCount, const GraphicHelper& rHelper)
+{
+    if (rList.maColors.empty())
+        return std::nullopt;
+    DiagramColorList aList(rList);
+    aList.maResolvedColors.clear();
+    if ((aList.mnMethod == XML_span || aList.mnMethod == XML_cycle) && aList.maColors.size() >= 2)
+        for (const Color& rColor : aList.maColors)
+            aList.maResolvedColors.push_back(rColor.getColor(rHelper));
+    return DiagramColor::getColorByIndex(aList, nIndex, nCount).getColor(rHelper);
+}
+
+// Whether the colour of a shape's property is the colour worked out for it. The import worked out
+// a spread colour once with its own theme colours, so a channel may differ by the rounding of the
+// spread.
+bool isColorOf(const uno::Reference<beans::XPropertySet>& rProps, const OUString& rProperty,
+               ::Color aWorkedOut)
+{
+    const ::Color aOwn(ColorTransparency, rProps->getPropertyValue(rProperty).get<sal_Int32>());
+    return std::abs(aOwn.GetRed() - aWorkedOut.GetRed()) <= 2
+           && std::abs(aOwn.GetGreen() - aWorkedOut.GetGreen()) <= 2
+           && std::abs(aOwn.GetBlue() - aWorkedOut.GetBlue()) <= 2;
+}
+
+// the token of the colour transformation eType of the theme model, 0 for none
+sal_Int32 tokenOfTransformation(model::TransformationType eType)
+{
+    for (const sal_Int32 nToken :
+         { XML_red, XML_redMod, XML_redOff, XML_green, XML_greenMod, XML_greenOff, XML_blue,
+           XML_blueMod, XML_blueOff, XML_alpha, XML_alphaMod, XML_alphaOff, XML_hue, XML_hueMod,
+           XML_hueOff, XML_sat, XML_satMod, XML_satOff, XML_lum, XML_lumMod, XML_lumOff, XML_shade,
+           XML_tint, XML_gray, XML_comp, XML_inv, XML_gamma, XML_invGamma })
+        if (Color::getTransformationType(nToken) == eType)
+            return nToken;
+    return 0;
+}
+
+// the scheme token of the theme colour eType, 0 for none
+sal_Int32 tokenOfThemeColor(model::ThemeColorType eType)
+{
+    for (const sal_Int32 nToken :
+         { XML_dk1, XML_lt1, XML_dk2, XML_lt2, XML_accent1, XML_accent2, XML_accent3, XML_accent4,
+           XML_accent5, XML_accent6, XML_hlink, XML_folHlink })
+        if (schemeTokenToThemeColorType(nToken) == eType)
+            return nToken;
+    return 0;
+}
+
+// a colour of the theme model as the import reads it from the theme
+Color colorOf(const model::ComplexColor& rComplex)
+{
+    Color aColor;
+    switch (rComplex.getType())
+    {
+        case model::ColorType::Placeholder:
+            aColor.setSchemeClr(XML_phClr);
+            break;
+        case model::ColorType::Theme:
+            if (const sal_Int32 nToken = tokenOfThemeColor(rComplex.getThemeColorType()))
+                aColor.setSchemeClr(nToken);
+            else
+                return aColor;
+            break;
+        case model::ColorType::RGB:
+            aColor.setSrgbClr(rComplex.getRGBColor());
+            break;
+        default:
+            return aColor;
+    }
+    // the theme model keeps a value in a tenth of what the file states
+    for (const model::Transformation& rTransformation : rComplex.getTransformations())
+        if (const sal_Int32 nToken = tokenOfTransformation(rTransformation.meType))
+            aColor.addTransformation(nToken, rTransformation.mnValue * 10);
+    return aColor;
+}
+
+// the gradient that the theme's fill style nThemedIdx gives a shape with the colour aPhClr, as
+// the import makes it; nothing where that style is no gradient
+std::optional<awt::Gradient2> styleGradientOf(const model::Theme& rTheme, sal_Int32 nThemedIdx,
+                                              ::Color aPhClr, const GraphicHelper& rHelper)
+{
+    // 1 to 3 are the fill styles, from 1001 on the background fill styles
+    const bool bBackground(nThemedIdx > 1000);
+    const std::vector<model::FillStyle>& rStyles(
+        bBackground ? rTheme.getFormatScheme().getBackgroundFillStyleList()
+                    : rTheme.getFormatScheme().getFillStyleList());
+    const sal_Int32 nIndex(nThemedIdx - (bBackground ? 1001 : 1));
+    if (nThemedIdx < 1 || nIndex < 0 || o3tl::make_unsigned(nIndex) >= rStyles.size()
+        || !rStyles[nIndex].mpFill || rStyles[nIndex].mpFill->meType != model::FillType::Gradient)
+        return std::nullopt;
+    const model::GradientFill& rTheirs(
+        static_cast<const model::GradientFill&>(*rStyles[nIndex].mpFill));
+
+    FillProperties aFill;
+    aFill.moFillType = XML_gradFill;
+    for (const model::GradientStop& rStop : rTheirs.maGradientStops)
+        aFill.maGradientProps.maGradientStops.emplace(rStop.mfPosition, colorOf(rStop.maColor));
+    aFill.maGradientProps.moRotateWithShape = rTheirs.mbRotateWithShape;
+    const auto aRectangle = [](const model::RelativeRectangle& rRectangle) {
+        return geometry::IntegerRectangle2D(rRectangle.mnLeft, rRectangle.mnTop,
+                                            rRectangle.mnRight, rRectangle.mnBottom);
+    };
+    switch (rTheirs.meGradientType)
+    {
+        case model::GradientType::Linear:
+            aFill.maGradientProps.moShadeAngle = rTheirs.maLinearGradient.mnAngle;
+            aFill.maGradientProps.moShadeScaled = rTheirs.maLinearGradient.mbScaled;
+            break;
+        case model::GradientType::Circle:
+            aFill.maGradientProps.moGradientPath = XML_circle;
+            break;
+        case model::GradientType::Rectangle:
+            aFill.maGradientProps.moGradientPath = XML_rect;
+            break;
+        case model::GradientType::Shape:
+            aFill.maGradientProps.moGradientPath = XML_shape;
+            break;
+        default:
+            break;
+    }
+    if (aFill.maGradientProps.moGradientPath)
+        aFill.maGradientProps.moFillToRect = aRectangle(rTheirs.maFillToRectangle);
+    if (!rTheirs.maTileRectangle.isZero())
+        aFill.maGradientProps.moTileRect = aRectangle(rTheirs.maTileRectangle);
+
+    // the transparency of the gradient is left out, it would go into a table of the document
+    static const ShapePropertyIds aIds([] {
+        ShapePropertyIds aOut(ShapePropertyInfo::DEFAULT.mrPropertyIds);
+        aOut[ShapeProperty::GradientTransparency] = -1;
+        return aOut;
+    }());
+    static const ShapePropertyInfo aInfo(aIds, true, false, false, false, false);
+    ModelObjectHelper aNoTables{ uno::Reference<lang::XMultiServiceFactory>() };
+    ShapePropertyMap aMap(aNoTables, aInfo);
+    aFill.pushToPropMap(aMap, rHelper, 0, aPhClr);
+    awt::Gradient2 aGradient;
+    if (!(aMap.getProperty(PROP_FillGradient) >>= aGradient))
+        return std::nullopt;
+    return aGradient;
+}
+
+// Whether the gradient of a shape is the one worked out for it: the same form and the same
+// colours where they change, each within the rounding of the spread as for a solid fill.
+bool isGradientOf(const uno::Reference<beans::XPropertySet>& rProps,
+                  const awt::Gradient2& rWorkedOut)
+{
+    awt::Gradient2 aOwn;
+    if (!(rProps->getPropertyValue(u"FillGradient"_ustr) >>= aOwn))
+        return false;
+    if (aOwn.Style != rWorkedOut.Style || aOwn.Angle != rWorkedOut.Angle
+        || aOwn.Border != rWorkedOut.Border || aOwn.XOffset != rWorkedOut.XOffset
+        || aOwn.YOffset != rWorkedOut.YOffset
+        || aOwn.ColorStops.getLength() != rWorkedOut.ColorStops.getLength())
+        return false;
+    for (sal_Int32 n = 0; n < aOwn.ColorStops.getLength(); ++n)
+    {
+        const awt::ColorStop& rOwn(aOwn.ColorStops[n]);
+        const awt::ColorStop& rTheirs(rWorkedOut.ColorStops[n]);
+        if (std::abs(rOwn.StopOffset - rTheirs.StopOffset) > 0.001
+            || std::abs(rOwn.StopColor.Red - rTheirs.StopColor.Red) > 2.5 / 255.0
+            || std::abs(rOwn.StopColor.Green - rTheirs.StopColor.Green) > 2.5 / 255.0
+            || std::abs(rOwn.StopColor.Blue - rTheirs.StopColor.Blue) > 2.5 / 255.0)
+            return false;
+    }
+    return true;
+}
+
+// What the style label of the shape's presentation point gives it, as the import does: the fill
+// colour and the line colour of its place in the colour list, and the gradient of the style
+// where its fill is one. Nothing where the shape or the label is unknown.
+struct StyleLook
+{
+    std::optional<::Color> moFill;
+    std::optional<::Color> moLine;
+    std::optional<awt::Gradient2> moGradient;
+};
+
+// The looks the style labels give the shapes of one Diagram. Its shapes are on one page, so the
+// theme and the helper for its colours are made once, with the first shape that has a theme.
+class StyleLooks
+{
+public:
+    StyleLooks(const DiagramData_oox& rData, const std::map<OUString, DiagramColor>* pColors,
+               const std::map<OUString, DiagramStyle>* pStyles)
+        : mrData(rData)
+        , mpColors(pColors)
+        , mpStyles(pStyles)
+    {
+    }
+
+    StyleLook of(const uno::Reference<drawing::XShape>& rShape)
+    {
+        StyleLook aLook;
+        const SdrObject* pObject(SdrObject::getSdrObjectFromXShape(rShape));
+        if (!mpColors || !pObject)
+            return aLook;
+        const rtl::Reference<svx::diagram::Point> xPoint(
+            mrData.getPointByModelID(pObject->getDiagramDataModelID()));
+        if (!xPoint.is())
+            return aLook;
+        if (!mpTheme)
+        {
+            mpTheme = themeOf(rShape);
+            if (mpTheme && mpTheme->getColorSet())
+                mpHelper = std::make_unique<ThemeColorHelper>(*mpTheme->getColorSet());
+        }
+        if (!mpHelper)
+            return aLook;
+        const svx::diagram::PresentationValues& rPresentation(xPoint->getPresentation());
+        const auto aColor = mpColors->find(rPresentation.msPresentationLayoutStyleLabel);
+        if (aColor == mpColors->end())
+            return aLook;
+        const sal_Int32 nIndex(rPresentation.mnLayoutStyleIndex);
+        const sal_Int32 nCount(rPresentation.mnLayoutStyleCount);
+        aLook.moFill = listColorOf(aColor->second.maFillColors, nIndex, nCount, *mpHelper);
+        aLook.moLine = listColorOf(aColor->second.maLineColors, nIndex, nCount, *mpHelper);
+        if (mpStyles && aLook.moFill)
+            if (const auto aStyle = mpStyles->find(rPresentation.msPresentationLayoutStyleLabel);
+                aStyle != mpStyles->end())
+                aLook.moGradient = styleGradientOf(
+                    *mpTheme, aStyle->second.maFillStyle.mnThemedIdx, *aLook.moFill, *mpHelper);
+        return aLook;
+    }
+
+private:
+    const DiagramData_oox& mrData;
+    const std::map<OUString, DiagramColor>* mpColors;
+    const std::map<OUString, DiagramStyle>* mpStyles;
+    std::shared_ptr<model::Theme> mpTheme;
+    std::unique_ptr<ThemeColorHelper> mpHelper;
+};
+}
+
+void DiagramData_oox::writeDiagramData(DrawingML& rOriginalDrawingML,
+                                       sax_fastparser::FSHelperPtr& rTarget,
+                                       std::u16string_view rDrawingRelId, bool bReducedData,
+                                       const std::map<OUString, DiagramColor>* pColors,
+                                       const std::map<OUString, DiagramStyle>* pStyles)
 {
     if (!rTarget)
         return;
@@ -210,6 +499,8 @@ void DiagramData_oox::writeDiagramData(DrawingML& rOriginalDrawingML, sax_fastpa
         aShapeExport.reset(new ShapeExport(XML_dsp, rTarget, nullptr, pOriginalFB, rOriginalDrawingML.GetDocumentType(), rOriginalDrawingML.GetTextExport(), true));
         aShapeExport->setDiagaramExport(true);
     }
+
+    StyleLooks aStyleLooks(*this, pColors, pStyles);
 
     // write PointList
     rTarget->startElementNS(XML_dgm, XML_ptLst);
@@ -286,6 +577,31 @@ void DiagramData_oox::writeDiagramData(DrawingML& rOriginalDrawingML, sax_fastpa
                     // check for line.
                     bWriteLine = xProps->getPropertyValue(u"LineStyle"_ustr) != drawing::LineStyle_NONE;
                 }
+            }
+
+            // a solid fill, a gradient and a solid line that are still what the style label gives
+            // the shape are left to it, the reference program colours the node by its place in
+            // the colour list then; what the user changed is written
+            if ((bWriteFill || bWriteLine) && xAssociatedShape)
+            {
+                const StyleLook aLook(aStyleLooks.of(xAssociatedShape));
+                if (bWriteFill && aLook.moFill
+                    && xProps->getPropertyValue(u"FillStyle"_ustr).get<drawing::FillStyle>()
+                           == drawing::FillStyle_SOLID
+                    && isColorOf(xProps, u"FillColor"_ustr, *aLook.moFill))
+                    bWriteFill = false;
+                if (bWriteFill && aLook.moGradient
+                    && xProps->getPropertyValue(u"FillStyle"_ustr).get<drawing::FillStyle>()
+                           == drawing::FillStyle_GRADIENT
+                    && isGradientOf(xProps, *aLook.moGradient))
+                    bWriteFill = false;
+                // the width of the theme's line is not compared, ODF keeps no line styles of
+                // the theme and a document read from it has the default ones
+                if (bWriteLine && aLook.moLine
+                    && xProps->getPropertyValue(u"LineStyle"_ustr).get<drawing::LineStyle>()
+                           == drawing::LineStyle_SOLID
+                    && isColorOf(xProps, u"LineColor"_ustr, *aLook.moLine))
+                    bWriteLine = false;
             }
 
             // write <spPr> element if bWriteFill or bWriteLine, it's before <t> element
