@@ -27,7 +27,6 @@
 
 SalFrame::SalFrame()
     : m_pWindow(nullptr)
-    , m_pProc(nullptr)
 {
 }
 
@@ -36,11 +35,7 @@ SalFrame::SalFrame()
 
 SalFrame::~SalFrame() {}
 
-void SalFrame::SetWindow(vcl::Window* pWindow)
-{
-    m_pWindow = pWindow;
-    m_pProc = m_pWindow ? ImplWindowFrameProc : nullptr;
-}
+void SalFrame::SetWindow(vcl::Window* pWindow) { m_pWindow = pWindow; }
 
 // default to full-frame flushes
 // on ports where partial-flushes are much cheaper this method should be overridden
@@ -111,6 +106,11 @@ weld::Window* SalFrame::GetFrameWeld() const
 }
 
 void SalFrame::SimulateKeyPress(sal_uInt16) {}
+
+bool SalFrame::CallCallback(SalEvent nEvent, const void* pEvent) const
+{
+    return m_pWindow && ImplWindowFrameProc(m_pWindow, nEvent, pEvent);
+}
 
 Selection SalFrame::CalcDeleteSurroundingSelection(std::u16string_view rSurroundingText,
                                                    sal_Int32 nCursorIndex, int nOffset, int nChars)

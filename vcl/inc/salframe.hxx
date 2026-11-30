@@ -115,7 +115,6 @@ class VCL_PLUGIN_PUBLIC SalFrame
 private:
     // the VCL window corresponding to this frame
     VclPtr<vcl::Window>     m_pWindow;
-    SALFRAMEPROC            m_pProc;
     Link<bool, void>        m_aModalHierarchyHdl;
 protected:
     // subclasses need to either keep this up to date
@@ -305,11 +304,10 @@ public:
     virtual bool            GetUseDarkMode() const { return false; }
     virtual bool            GetUseReducedAnimation() const { return false; };
 
-    // Call the callback set; this sometimes necessary for implementation classes
+    // Call window callback; this sometimes necessary for implementation classes
     // that should not know more than necessary about the SalFrame implementation
     // (e.g. input methods, printer update handlers).
-    bool                    CallCallback( SalEvent nEvent, const void* pEvent ) const
-        { return m_pProc && m_pProc( m_pWindow, nEvent, pEvent ); }
+    bool CallCallback(SalEvent nEvent, const void* pEvent) const;
 
     // Helper method for input method handling: Calculate cursor index in (UTF-16) OUString,
     // starting at nCursorIndex, moving number of characters (not UTF-16 codepoints) specified

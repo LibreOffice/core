@@ -225,8 +225,6 @@ struct SalQueryCharPositionEvent
     bool            mbVertical;             // The text is vertical or not.
 };
 
-typedef bool (*SALFRAMEPROC)( vcl::Window* pInst, SalEvent nEvent, const void* pEvent );
-
 enum class SalObjEvent {
     GetFocus           = 1,
     LoseFocus          = 2,
