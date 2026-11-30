@@ -220,6 +220,20 @@ class TableResizeMarkerSection extends HTMLObjectSection {
 		);
 	}
 
+	// A click that does not move the marker goes to the document at the same place, so that it
+	// reaches what lies under the marker, such as the change bar of the line above the table.
+	public onClick(point: cool.SimplePoint, e: MouseEvent): void {
+		const control = app.sectionContainer.getSectionWithName(
+			app.CSections.MouseControl.name,
+		);
+		if (!control) return;
+		const at = cool.SimplePoint.fromCorePixels([
+			point.pX + this.myTopLeft[0] - control.myTopLeft[0],
+			point.pY + this.myTopLeft[1] - control.myTopLeft[1],
+		]);
+		control.onClick(at, e);
+	}
+
 	public onMouseUp(point: cool.SimplePoint, e: MouseEvent): void {
 		this.sectionProperties.dragStartPosition = null;
 

@@ -74,3 +74,45 @@ describe(['tagdesktop'], 'Change bar click', function () {
 		expectChangeInPanel();
 	});
 });
+
+describe(['tagdesktop'], 'Change bar click above a table', function () {
+
+	beforeEach(function () {
+		cy.viewport(1600, 900);
+		helper.setupAndLoadDocument('writer/manage_tracking_changes.odt', false, false, undefined, 'vector=false');
+		cy.getFrameWindow().then(function (win) {
+			this.win = win;
+		}.bind(this));
+	});
+
+	it('The change bar of the line above a table takes a click while the cursor is in the table', function () {
+		// Given the first change on the line right above a table, and the cursor in the table, so the
+		// resize marker of the left table border stands over the change bar of that line:
+		var changeBar;
+		helper.typeIntoDocument('{ctrl}{home}');
+		helper.processToIdle(this.win);
+		cy.getFrameWindow().then(function (win) {
+			var cursor = win.app.file.textCursor.rectangle;
+			var CHANGE_BAR_DISTANCE_TWIPS = 567 / 4;
+			changeBar = new win.cool.SimplePoint(cursor.x1 - CHANGE_BAR_DISTANCE_TWIPS,
+				cursor.y1 + cursor.height / 2);
+		});
+		// The document ends with an empty paragraph below the table.
+		helper.typeIntoDocument('{ctrl}{end}{uparrow}');
+		helper.processToIdle(this.win);
+		cy.cGet('.table-column-resize-marker').should('exist');
+
+		// When clicking that change bar:
+		cy.getFrameWindow().then(function (win) {
+			var layout = win.app.activeDocument.activeLayout;
+			cy.cGet('#document-canvas').click(layout.documentToViewX(changeBar) / win.app.dpiScale,
+				layout.documentToViewY(changeBar) / win.app.dpiScale);
+		});
+		helper.processToIdle(this.win);
+
+		// Then the change on that line is selected, and the cursor has left the table, which takes
+		// the resize markers away:
+		helper.textSelectionShouldExist();
+		cy.cGet('.table-column-resize-marker').should('not.exist');
+	});
+});
