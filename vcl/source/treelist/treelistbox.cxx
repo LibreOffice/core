@@ -814,14 +814,6 @@ bool SvTreeListBox::IsSelected(const SvTreeListEntry* pEntry) const
     return itr->second.IsSelected();
 }
 
-void SvTreeListBox::SetEntryFocus(SvTreeListEntry* pEntry, bool bFocus)
-{
-    DBG_ASSERT(pEntry, "SetEntryFocus:No Entry");
-    SvDataTable::iterator itr = m_DataTable.find(pEntry);
-    assert(itr != m_DataTable.end() && "Entry not in Table");
-    itr->second.SetFocus(bFocus);
-}
-
 const SvViewDataEntry& SvTreeListBox::GetViewData(const SvTreeListEntry* pEntry) const
 {
     SvDataTable::const_iterator itr = m_DataTable.find(const_cast<SvTreeListEntry*>(pEntry));

@@ -52,7 +52,6 @@ class SvViewDataEntry
     bool mbSelected:1;
     bool mbHighlighted:1;
     bool mbExpanded:1;
-    bool mbFocused:1;
     bool mbSelectable:1;
     bool mbDragTarget:1;
 
@@ -68,10 +67,8 @@ public:
     bool IsSelected() const { return mbSelected;}
     bool IsHighlighted() const { return mbHighlighted;}
     bool IsExpanded() const { return mbExpanded;}
-    bool HasFocus() const { return mbFocused;}
     bool IsSelectable() const { return mbSelectable;}
     bool IsDragTarget() const { return mbDragTarget;}
-    void SetFocus( bool bFocus );
     void SetSelected( bool bSelected );
     void SetExpanded( bool bExpanded );
     void SetSelectable( bool bSelectable );

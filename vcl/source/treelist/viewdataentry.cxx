@@ -24,7 +24,6 @@ SvViewDataEntry::SvViewDataEntry() :
     mbSelected(false),
     mbHighlighted(false),
     mbExpanded(false),
-    mbFocused(false),
     mbSelectable(true),
     mbDragTarget(false)
 {
@@ -35,11 +34,6 @@ SvViewDataEntry::~SvViewDataEntry()
 #ifdef DBG_UTIL
     nVisPos = 0x12345678;
 #endif
-}
-
-void SvViewDataEntry::SetFocus( bool bFocus )
-{
-    mbFocused = bFocus;
 }
 
 void SvViewDataEntry::SetSelected( bool bSelected )
