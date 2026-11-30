@@ -16,11 +16,13 @@
 
 #include <COKit/COKit.hxx>
 #include <comphelper/kit.hxx>
+#include <comphelper/propertyvalue.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <svx/svdobj.hxx>
 #include <svx/svdview.hxx>
 #include <test/kitcallback.hxx>
 #include <vcl/event.hxx>
+#include <vcl/ptrstyle.hxx>
 #include <vcl/scheduler.hxx>
 
 #include <docsh.hxx>
@@ -381,6 +383,112 @@ CPPUNIT_TEST_FIXTURE(Test, testResizeAfterTextEdit)
     CPPUNIT_ASSERT_EQUAL(aPosition.X, xShape->getPosition().X);
     CPPUNIT_ASSERT_EQUAL(aPosition.Y, xShape->getPosition().Y);
     CPPUNIT_ASSERT_GREATER(sal_Int32(5000), xShape->getSize().Width);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testClickOnEdgeOfFrameAroundTable)
+{
+    // Given a table wrapped in a frame, as Insert > Frame does with a selected table, so the table
+    // fills the frame:
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    dispatchCommand(mxComponent, u".uno:InsertTable"_ustr,
+                    { comphelper::makePropertyValue(u"Columns"_ustr, sal_Int16(2)),
+                      comphelper::makePropertyValue(u"Rows"_ustr, sal_Int16(3)) });
+    dispatchCommand(mxComponent, u".uno:SelectTable"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:InsertFrame"_ustr,
+                    { comphelper::makePropertyValue(u"AnchorType"_ustr, sal_uInt16(0)) });
+    auto& rSpzFormats = *pDoc->GetSpzFrameFormats();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rSpzFormats.size());
+    auto pFrameFormat = dynamic_cast<SwFlyFrameFormat*>(rSpzFormats[0]);
+    CPPUNIT_ASSERT(pFrameFormat);
+    SwFlyFrame* pFlyFrame = pFrameFormat->GetFrame();
+    CPPUNIT_ASSERT(pFlyFrame->Lower());
+    CPPUNIT_ASSERT(pFlyFrame->Lower()->IsTabFrame());
+
+    // When clicking 3 pixels inside each edge of the frame, where the mouse pointer already says
+    // that the frame is there:
+    vcl::Window& rEditWin = getSwDocShell()->GetView()->GetEditWin();
+    const SwRect& rFly = pFlyFrame->getFrameArea();
+    Point aTopLeft = rEditWin.LogicToPixel(rFly.TopLeft());
+    Point aBottomRight = rEditWin.LogicToPixel(rFly.BottomRight());
+    Point aCenter = rEditWin.LogicToPixel(rFly.Center());
+    const std::pair<const char*, Point> aEdges[] = {
+        { "top", Point(aCenter.X(), aTopLeft.Y() + 3) },
+        { "left", Point(aTopLeft.X() + 3, aCenter.Y()) },
+        { "right", Point(aBottomRight.X() - 3, aCenter.Y()) },
+        { "bottom", Point(aCenter.X(), aBottomRight.Y() - 3) },
+    };
+    for (const auto& [pEdge, aPoint] : aEdges)
+    {
+        pWrtShell->EnterStdMode();
+        if (pWrtShell->IsFrameSelected())
+            pWrtShell->UnSelectFrame();
+        pWrtShell->SttEndDoc(/*bStt=*/true);
+        rEditWin.MouseMove(MouseEvent(aPoint, 0, MouseEventModifiers::SIMPLEMOVE));
+        MouseEvent aClickEvent(aPoint, 1, MouseEventModifiers::SIMPLECLICK, MOUSE_LEFT);
+        rEditWin.MouseButtonDown(aClickEvent);
+        rEditWin.MouseButtonUp(aClickEvent);
+
+        // Then make sure that the frame is selected:
+        // Without the accompanying fix in place, this test would have failed on each edge, the
+        // click put the cursor into the table: ShouldObjectBeSelected() picked with a smaller
+        // tolerance than the one that had already turned the pointer into an arrow.
+        CPPUNIT_ASSERT_MESSAGE(pEdge, pWrtShell->IsFrameSelected());
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testClickBesideInlineImageFollowsPointer)
+{
+    // Given an image anchored as character between two pieces of text:
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    uno::Reference<lang::XMultiServiceFactory> xMSF(mxComponent, uno::UNO_QUERY);
+    uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
+    uno::Reference<text::XText> xText = xTextDocument->getText();
+    xText->setString(u"abcd"_ustr);
+    uno::Reference<text::XTextCursor> xCursor = xText->createTextCursor();
+    xCursor->gotoStart(/*bExpand=*/false);
+    xCursor->goRight(2, /*bExpand=*/false);
+    uno::Reference<beans::XPropertySet> xTextGraphic(
+        xMSF->createInstance(u"com.sun.star.text.TextGraphicObject"_ustr), uno::UNO_QUERY);
+    xTextGraphic->setPropertyValue(u"AnchorType"_ustr,
+                                   cpo::uno::Any(text::TextContentAnchorType_AS_CHARACTER));
+    xTextGraphic->setPropertyValue(u"Size"_ustr, cpo::uno::Any(awt::Size(5000, 5000)));
+    uno::Reference<text::XTextContent> xTextContent(xTextGraphic, uno::UNO_QUERY);
+    xText->insertTextContent(xCursor, xTextContent, false);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+
+    // When clicking 3 and 7 pixels right of the image:
+    auto& rSpzFormats = *pDoc->GetSpzFrameFormats();
+    auto pFrameFormat = dynamic_cast<SwFlyFrameFormat*>(rSpzFormats[0]);
+    CPPUNIT_ASSERT(pFrameFormat);
+    SwFlyFrame* pFlyFrame = pFrameFormat->GetFrame();
+    vcl::Window& rEditWin = getSwDocShell()->GetView()->GetEditWin();
+    const SwRect& rFly = pFlyFrame->getFrameArea();
+    for (tools::Long nDistance : { 3, 7 })
+    {
+        pWrtShell->EnterStdMode();
+        if (pWrtShell->IsFrameSelected())
+            pWrtShell->UnSelectFrame();
+        pWrtShell->SttEndDoc(/*bStt=*/true);
+        Point aPoint(rEditWin.LogicToPixel(rFly.BottomRight()).X() + nDistance,
+                     rEditWin.LogicToPixel(rFly.Center()).Y());
+        rEditWin.MouseMove(MouseEvent(aPoint, 0, MouseEventModifiers::SIMPLEMOVE));
+        const bool bArrow = rEditWin.GetPointer() == PointerStyle::Arrow;
+        MouseEvent aClickEvent(aPoint, 1, MouseEventModifiers::SIMPLECLICK, MOUSE_LEFT);
+        rEditWin.MouseButtonDown(aClickEvent);
+        rEditWin.MouseButtonUp(aClickEvent);
+
+        // Then make sure that the click selects the image where the pointer is an arrow, and
+        // places the text cursor where the pointer is the text cursor:
+        // Without the fix in place, this test would have failed at 3 pixels, the click placed the
+        // text cursor while the pointer was an arrow.
+        OString aMessage = "distance: " + OString::number(nDistance);
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage.getStr(), nDistance == 3, bArrow);
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage.getStr(), bArrow, pWrtShell->IsFrameSelected());
+    }
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
