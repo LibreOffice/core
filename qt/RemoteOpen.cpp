@@ -27,17 +27,22 @@
 #include <qt/qt.hpp>
 
 #include <QApplication>
+#include <QAuthenticator>
 #include <QBuffer>
 #include <QByteArray>
 #include <QCloseEvent>
 #include <QDesktopServices>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFile>
+#include <QFormLayout>
 #include <QHBoxLayout>
 #include <QIODevice>
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMainWindow>
 #include <QMessageBox>
 #include <QNetworkAccessManager>
@@ -254,6 +259,7 @@ protected:
 
 private:
     void openNewWindow(QWebEngineNewWindowRequest& request);
+    void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
     void refuseRedirect(const QUrl& target);
     void readProviderReplies(const QUrl& accountUrl, QNetworkAccessManager* network,
                              const std::vector<QNetworkReply*>& replies);
@@ -272,6 +278,8 @@ private:
     QUrl _integratorOrigin; ///< The origin of the account's first page.
     QString _accountId; ///< The id of the cloud account, or empty when the window has none.
     bool _firstPageLoaded = false;
+    bool _loginDialogOpen = false; ///< A login dialog for one of the page's requests is open.
+    bool _isLoginRefused = false; ///< A first page login was cancelled, so the window closes.
     EditorForm _keptForm;
     QTimer _editorCheck;
     int _editorChecksLeft = 0;
@@ -520,6 +528,104 @@ CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* pr
     connect(&_editorCheck, &QTimer::timeout, this, &CloudAccountPage::findEditorFrame);
     connect(this, &QWebEnginePage::loadFinished, this, [this](bool ok) { _firstPageLoaded |= ok; });
     connect(this, &QWebEnginePage::newWindowRequested, this, &CloudAccountPage::openNewWindow);
+    connect(this, &QWebEnginePage::authenticationRequired, this, &CloudAccountPage::askCredentials);
+}
+
+/// Asks for a user name and password when the account's server wants them, as a browser does.
+void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator)
+{
+    if (originOf(requestUrl) != _integratorOrigin)
+    {
+        LOG_WRN("account window: login refused: the request is not on the account's site");
+        *authenticator = QAuthenticator();
+        return;
+    }
+
+    if (_loginDialogOpen)
+    {
+        LOG_WRN("account window: login refused: a login dialog is open");
+        *authenticator = QAuthenticator();
+        return;
+    }
+
+    if (_isLoginRefused)
+    {
+        LOG_DBG("account window: login refused: the window closes after a cancelled login");
+        *authenticator = QAuthenticator();
+        return;
+    }
+
+    const QPointer<CloudAccountPage> self(this);
+    QWebEngineView* view = QWebEngineView::forPage(this);
+    const QString host = requestUrl.host();
+
+    // The page stays empty until the login is done, so the view says what it waits for.
+    const QPointer<QLabel> waiting = new QLabel(QObject::tr("Signing in to %1...").arg(host), view);
+    waiting->setAlignment(Qt::AlignCenter);
+    waiting->setAutoFillBackground(true);
+    waiting->setGeometry(view->rect());
+    waiting->show();
+
+    QString question = QObject::tr("%1 asks for a user name and password.").arg(host);
+    if (requestUrl.scheme() != "https")
+        question += '\n' + QObject::tr("Not secure: the connection is not encrypted.");
+
+    const QPointer<QDialog> dialog = new QDialog(view);
+    dialog->setWindowTitle(QObject::tr("Sign in - %1").arg(host));
+
+    QLabel* explanation = new QLabel(question);
+    explanation->setTextFormat(Qt::PlainText);
+
+    QLineEdit* userName = new QLineEdit;
+    QLineEdit* password = new QLineEdit;
+    password->setEchoMode(QLineEdit::Password);
+    QDialogButtonBox* buttons = new QDialogButtonBox;
+    buttons->setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+
+    connect(buttons, &QDialogButtonBox::accepted, dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+
+    QFormLayout* form = new QFormLayout(dialog);
+    form->addRow(explanation);
+    form->addRow(QObject::tr("User name:"), userName);
+    form->addRow(QObject::tr("Password:"), password);
+    form->addRow(buttons);
+
+    _loginDialogOpen = true;
+    const int result = dialog->exec();
+    const bool accepted = dialog && result == QDialog::Accepted;
+    const QString user = accepted ? userName->text() : QString();
+    const QString secret = accepted ? password->text() : QString();
+
+    if (dialog)
+        dialog->deleteLater();
+    if (waiting)
+        waiting->deleteLater();
+
+    // Closing the account window during exec() deletes this page, and the login with it.
+    if (!self)
+    {
+        LOG_DBG("account window: closed while it asked for a login");
+        return;
+    }
+
+    _loginDialogOpen = false;
+
+    if (!accepted)
+    {
+        LOG_DBG("account window: login cancelled by the user");
+        *authenticator = QAuthenticator();
+        if (!_firstPageLoaded)
+        {
+            _isLoginRefused = true;
+            QTimer::singleShot(0, this, &CloudAccountPage::closeAfterCancelledSignIn);
+        }
+
+        return;
+    }
+
+    authenticator->setUser(user);
+    authenticator->setPassword(secret);
 }
 
 CloudAccountPage::~CloudAccountPage()
