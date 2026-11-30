@@ -1492,7 +1492,14 @@ css::uno::Reference< XResultSet > DatabaseMetaData::getColumns(
     //                            allow NULL values. An empty string means
     //                            nobody knows.
     //               => pg_attribute.attnotnull
+    //  19. IS_AUTOINCREMENT string => "YES" if the column gets its values
+    //                                 automatically, "NO" otherwise
+    //               => a nextval() default (serial) or pg_attribute.attidentity
     OUString strDefaultValue = getColExprForDefaultSettingVal(m_pSettings);
+    // identity columns exist since PostgreSQL 10, they have no default
+    const OUString strIdentity = PQserverVersion(m_pSettings->pConnection) < 100000
+                                     ? u"''"_ustr
+                                     : u"pg_attribute.attidentity"_ustr;
     Reference< XPreparedStatement > statement = m_origin->prepareStatement(
             "SELECT pg_namespace.nspname, "  // 1
             "pg_class.relname, "             // 2
@@ -1505,8 +1512,9 @@ css::uno::Reference< XResultSet > DatabaseMetaData::getColumns(
             + strDefaultValue +              // 9
             ",pg_description.description, "   // 10
             "pg_type.typbasetype, "          // 11
-            "pg_attribute.attnum "           // 12
-            "FROM pg_class, "
+            "pg_attribute.attnum, "          // 12
+            + strIdentity +                  // 13
+            " FROM pg_class, "
                  "pg_attribute LEFT JOIN pg_attrdef ON pg_attribute.attrelid = pg_attrdef.adrelid AND pg_attribute.attnum = pg_attrdef.adnum "
                               "LEFT JOIN pg_description ON pg_attribute.attrelid = pg_description.objoid AND pg_attribute.attnum=pg_description.objsubid,"
                  " pg_type, pg_namespace "
@@ -1552,7 +1560,7 @@ css::uno::Reference< XResultSet > DatabaseMetaData::getColumns(
             else
                 ++colNum;
             sal_Int32 precision, scale, type;
-            std::vector< Any > row( 18 );
+            std::vector< Any > row( 19 );
             row[0] <<= m_pSettings->catalog;
             row[1] <<= sNewSchema;
             row[2] <<= sNewTable;
@@ -1590,6 +1598,9 @@ css::uno::Reference< XResultSet > DatabaseMetaData::getColumns(
             // row[14] SQL_DATETIME_SUB not used
             row[15] <<= precision;
             row[16] <<= colNum ;
+            const bool bAutoIncrement = xRow->getString( 9 ).startsWith( "nextval(" )
+                                        || !xRow->getString( 13 ).isEmpty();
+            row[18] <<= bAutoIncrement ? statics.YES : statics.NO;
 
             vec.push_back(std::move(row));
         }

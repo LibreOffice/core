@@ -477,7 +477,7 @@ Statics & getStatics()
                 u"DATA_TYPE"_ustr, u"TYPE_NAME"_ustr, u"COLUMN_SIZE"_ustr, u"BUFFER_LENGTH"_ustr,
                 u"DECIMAL_DIGITS"_ustr, u"NUM_PREC_RADIX"_ustr, u"NULLABLE"_ustr, u"REMARKS"_ustr,
                 u"COLUMN_DEF"_ustr, u"SQL_DATA_TYPE"_ustr, u"SQL_DATETIME_SUB"_ustr, u"CHAR_OCTET_LENGTH"_ustr,
-                u"ORDINAL_POSITION"_ustr, u"IS_NULLABLE"_ustr
+                u"ORDINAL_POSITION"_ustr, u"IS_NULLABLE"_ustr, u"IS_AUTOINCREMENT"_ustr
             };
 
             statics.typeinfoColumnNames =
