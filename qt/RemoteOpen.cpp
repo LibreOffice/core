@@ -311,6 +311,7 @@ public:
     explicit CloudAccountWindow(QWidget * parent);
 
     void setPage(CloudAccountPage * page) { _page = page; }
+    CloudAccountPage* page() const { return _page; }
     void setView(QWebEngineView * view);
     void showNotice(QString const & text, std::function<void()> const & dontShowAgain);
     void hideNotice() { _notice->hide(); }
@@ -345,6 +346,25 @@ private:
 
 /// The pages with an editor frame, by the session of the frame.
 std::map<QString, CloudAccountPage*> PagesBySession;
+
+CloudAccountWindow* makeAccountWindow(const QUrl& accountUrl, QWebEngineProfile* profile,
+                                      const QString& accountId)
+{
+    // The account window has no parent, so that it outlives the window it was opened from, and is
+    // always asked before it closes:
+    auto* window = new CloudAccountWindow(nullptr);
+    window->setAttribute(Qt::WA_DeleteOnClose);
+    window->resize(ACCOUNT_WINDOW_SIZE);
+
+    auto* view = new QWebEngineView(window);
+    auto * page = new CloudAccountPage(accountUrl, profile, accountId, view);
+    view->setPage(page);
+    window->setPage(page);
+    window->setView(view);
+    QObject::connect(view, &QWebEngineView::titleChanged, window, &QWidget::setWindowTitle);
+
+    return window;
+}
 
 /// The scheme, host and port of url. Chromium leaves out the scheme's default port, so we do too.
 QUrl originOf(const QUrl& url)
@@ -1325,20 +1345,8 @@ void receiveEditorFrameMessage(QWebEngineUrlRequestJob* job, const QString& sess
 void openRemoteFile(const QString& serverUrl, QWidget* /*parent*/, QWebEngineProfile* /*profile*/,
                     QWebEngineProfile* pickerProfile, const QString& accountId)
 {
-    // The account window has no parent, so that it outlives the window it was opened from, and is
-    // always asked before it closes:
-    auto* window = new CloudAccountWindow(nullptr);
-    window->setAttribute(Qt::WA_DeleteOnClose);
-    window->resize(ACCOUNT_WINDOW_SIZE);
-
-    auto* view = new QWebEngineView(window);
-    auto * page = new CloudAccountPage(QUrl(serverUrl), pickerProfile, accountId, view);
-    view->setPage(page);
-    window->setPage(page);
-    window->setView(view);
-    QObject::connect(view, &QWebEngineView::titleChanged, window, &QWidget::setWindowTitle);
-
-    page->open(QUrl(serverUrl));
+    CloudAccountWindow* window = makeAccountWindow(QUrl(serverUrl), pickerProfile, accountId);
+    window->page()->open(QUrl(serverUrl));
     window->show();
 }
 
