@@ -500,12 +500,19 @@ private:
                         {
                             // Peer-initiated shutdown must be echoed.
                             // Otherwise, this is the echo to _our_ shutdown message, which we should ignore.
-                            if (ctrlPayload.size())
+                            if (!ctrlPayload.empty())
                             {
+                                if (ctrlPayload.size() < 2)
+                                {
+                                    LOG_ERR("The payload of a Close frame must be empty or hold a "
+                                            "status code of 2 bytes");
+                                    shutdown(StatusCodes::PROTOCOL_ERROR);
+                                    return true;
+                                }
+
                                 statusCode = static_cast<StatusCodes>((uint64_t(static_cast<unsigned char>(ctrlPayload[0])) << 8) +
                                                                     (uint64_t(static_cast<unsigned char>(ctrlPayload[1])) << 0));
-                                if (ctrlPayload.size() > 2)
-                                    message.assign(&ctrlPayload[2], &ctrlPayload[2] + ctrlPayload.size() - 2);
+                                message.assign(ctrlPayload.begin() + 2, ctrlPayload.end());
                             }
 
                             _closeOrigin = statusCode == StatusCodes::USER_EXIT
