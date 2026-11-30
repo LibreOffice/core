@@ -96,6 +96,7 @@ class DebugManager {
 	/// True once the user has changed the vector switch in the panel.
 	private _vectorSwitched: boolean = false;
 	public predictedCaretOn: boolean;
+	public vectorCacheOff: boolean = false;
 	public localCellCursorOn: boolean;
 
 	public tileInvalidationsOn: boolean;
@@ -618,6 +619,24 @@ class DebugManager {
 				},
 				onRemove: function () {
 					self.predictedCaretOn = false;
+				},
+			});
+
+		// Every redraw draws the pages in view from their primitives.
+		if (vectorText)
+			this._addDebugTool({
+				name: 'Disable cache',
+				category: 'Display',
+				startsOn: self.vectorCacheOff,
+				dependsOn: 'Vector',
+				keepOnClose: true,
+				onAdd: function () {
+					self.vectorCacheOff = true;
+					app.sectionContainer.requestReDraw();
+				},
+				onRemove: function () {
+					self.vectorCacheOff = false;
+					app.sectionContainer.requestReDraw();
 				},
 			});
 

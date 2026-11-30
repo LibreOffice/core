@@ -312,6 +312,11 @@ namespace cool {
 				return;
 			}
 
+			// With the cache off in the debug panel, no page keeps pixels, and every page in
+			// view is drawn from its primitives.
+			const keepsPixels = !app.map?._debug?.vectorCacheOff;
+			if (!keepsPixels) this._kept.clear();
+
 			const inView = new Set<string>();
 			for (const index of origins.keys()) {
 				const pageId = manager.partIdAt(index);
@@ -334,7 +339,10 @@ namespace cool {
 				const data =
 					pageId === undefined ? undefined : manager.requestTextPage(pageId);
 				if (!data || pageId === undefined) continue;
-				if (!this._drawKeptPage(pageId, data, origin, rectangle, scale, inView))
+				if (
+					!keepsPixels ||
+					!this._drawKeptPage(pageId, data, origin, rectangle, scale, inView)
+				)
 					this._renderPage(
 						this.context,
 						pageId,
