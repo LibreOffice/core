@@ -10204,16 +10204,19 @@ void DomainMapper_Impl::ExecuteFrameConversion()
         try
         {
             rtl::Reference< SwXText > xTextAppendAndConvert = dynamic_cast<SwXText*>( GetTopTextAppend().get() );
-            // convert redline ranges to cursor movement and character length
-            sal_Int32 redIdx;
-            lcl_CopyRedlines(GetTopTextAppend(), m_aStoredRedlines[StoredRedlines::FRAME], redPos, redLen, redIdx);
+            if (xTextAppendAndConvert.is())
+            {
+                // convert redline ranges to cursor movement and character length
+                sal_Int32 redIdx;
+                lcl_CopyRedlines(GetTopTextAppend(), m_aStoredRedlines[StoredRedlines::FRAME], redPos, redLen, redIdx);
 
-            const rtl::Reference< SwXTextFrame > xTextContent = xTextAppendAndConvert->convertToSwTextFrame(
-                m_xFrameStartRange,
-                m_xFrameEndRange,
-                m_aFrameProperties );
+                const rtl::Reference< SwXTextFrame > xTextContent = xTextAppendAndConvert->convertToSwTextFrame(
+                    m_xFrameStartRange,
+                    m_xFrameEndRange,
+                    m_aFrameProperties );
 
-            lcl_PasteRedlines(xTextContent, m_aStoredRedlines[StoredRedlines::FRAME], redPos, redLen, redIdx);
+                lcl_PasteRedlines(xTextContent, m_aStoredRedlines[StoredRedlines::FRAME], redPos, redLen, redIdx);
+            }
         }
         catch( const cpo::uno::Exception&)
         {
