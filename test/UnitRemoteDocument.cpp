@@ -3284,6 +3284,8 @@ struct LinkAccessRequest
     std::string persistentLink;
     /// The PersistentLinks of the body, in order.
     std::vector<std::string> persistentLinks;
+    /// The Kind of the body.
+    std::string kind;
 };
 
 /// A fake WOPI host that lists no remote links and answers link access requests instead,
@@ -3461,6 +3463,7 @@ protected:
         if (JsonUtil::parseJSON(body, object))
         {
             JsonUtil::findJSONValue(object, "PersistentLink", record.persistentLink);
+            JsonUtil::findJSONValue(object, "Kind", record.kind);
             if (const auto links = object->getArray("PersistentLinks"))
             {
                 for (std::size_t i = 0; i < links->size(); ++i)
@@ -3494,6 +3497,9 @@ protected:
         LOK_ASSERT_EQUAL(std::string("/wopi/files/1") + LinkAccessSuffix, request.path);
         LOK_ASSERT_EQUAL(accessToken, request.accessToken);
         LOK_ASSERT_EQUAL("Bearer " + accessToken, request.authorization);
+        // The request says what it names its files by, as the sections of a text document name
+        // them by paths relative to it.
+        LOK_ASSERT_EQUAL(std::string("persistent"), request.kind);
         LOK_ASSERT_EQUAL(persistentLinks.front(), request.persistentLink);
         LOK_ASSERT_EQUAL(persistentLinks.size(), request.persistentLinks.size());
         for (std::size_t i = 0; i < persistentLinks.size() && i < request.persistentLinks.size();

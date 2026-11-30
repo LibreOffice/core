@@ -24,6 +24,9 @@
 #include <Poco/Path.h>
 #include <Poco/URI.h>
 
+#include <filesystem>
+#include <sys/stat.h>
+
 #if !defined(ENABLE_DEBUG) || ENABLE_DEBUG == 0
 #error This file should be excluded from non-debug builds
 #endif
@@ -199,6 +202,57 @@ std::string listedDocumentPath(const std::string& name)
     return std::string();
 }
 
+// A reference to a document of this server that stays the same when the file is renamed: its
+// inode number, as a storage gives a persistent link of its own for a file.
+std::string persistentLinkOf(const std::string& path)
+{
+    struct stat fileStat;
+    if (::stat(path.c_str(), &fileStat) != 0)
+        return std::string();
+    return "inode:" + std::to_string(fileStat.st_ino);
+}
+
+// The document a persistent link names: a document the documents page lists, by its name or by
+// the reference persistentLinkOf gives for it.
+std::string persistentLinkPath(const std::string& persistentLink)
+{
+    if (!persistentLink.starts_with("inode:"))
+        return listedDocumentPath(persistentLink);
+
+    for (const std::string& directory :
+         { uploadedDocumentDirectory(), std::string(SampleDocumentDirectory) })
+    {
+        std::error_code error;
+        for (const std::filesystem::directory_entry& entry :
+             std::filesystem::directory_iterator(directory, error))
+        {
+            if (entry.is_regular_file(error) &&
+                persistentLinkOf(entry.path().string()) == persistentLink)
+                return entry.path().string();
+        }
+    }
+    return std::string();
+}
+
+// The path of the document whose linkaccess request this is.
+std::string linkAccessDocumentPath(const Poco::Net::HTTPRequest& request)
+{
+    static constexpr std::string_view prefix = "/wopi/files";
+    static constexpr std::string_view suffix = "/linkaccess";
+    const std::string uriPath = Poco::URI(request.getURI()).getPath();
+    if (uriPath.size() < prefix.size() + suffix.size())
+        return std::string();
+    return uriPath.substr(prefix.size(), uriPath.size() - prefix.size() - suffix.size());
+}
+
+// The path of a file relative to the folder of a document, with / between its folders.
+std::string relativePathOf(const std::string& documentPath, const std::string& filePath)
+{
+    return std::filesystem::path(filePath)
+        .lexically_relative(std::filesystem::path(documentPath).parent_path())
+        .generic_string();
+}
+
 // The WOPISrc where this server serves a local document.
 std::string localWopiSrc(const RequestDetails& requestDetails, const std::string& path)
 {
@@ -239,14 +293,9 @@ void handleLinkAccessRequest(const Poco::Net::HTTPRequest& request,
     std::string kind;
     if (object)
         JsonUtil::findJSONValue(object, "Kind", kind);
+    const std::string documentPath = linkAccessDocumentPath(request);
     if (kind == "relative")
     {
-        static constexpr std::string_view prefix = "/wopi/files";
-        static constexpr std::string_view suffix = "/linkaccess";
-        const std::string uriPath = Poco::URI(request.getURI()).getPath();
-        const std::string documentPath =
-            uriPath.substr(prefix.size(), uriPath.size() - prefix.size() - suffix.size());
-
         std::string accessToken = requestDetails.getParam("access_token");
         if (accessToken.empty())
             accessToken = "test";
@@ -268,9 +317,61 @@ void handleLinkAccessRequest(const Poco::Net::HTTPRequest& request,
                 link->set("WOPISrc", localWopiSrc(requestDetails, filePath));
                 link->set("AccessToken", accessToken);
                 link->set("BaseFileName", path.getFileName());
+                link->set("PersistentLink", persistentLinkOf(filePath));
+                link->set("LastModifiedTime", Util::getIso8601FracformatTime(
+                                                  FileUtil::Stat(filePath).modifiedTimepoint()));
             }
             else
                 link->set("Status", 404);
+            links->add(link);
+        }
+
+        Poco::JSON::Object::Ptr answer = new Poco::JSON::Object();
+        answer->set("Links", links);
+        std::ostringstream jsonStream;
+        answer->stringify(jsonStream);
+
+        http::Response httpResponse(http::StatusCode::OK);
+        FileServerRequestHandler::hstsHeaders(httpResponse);
+        httpResponse.setBody(jsonStream.str(), "application/json; charset=utf-8");
+        socket->send(httpResponse);
+        return;
+    }
+
+    std::string accessToken = requestDetails.getParam("access_token");
+    if (accessToken.empty())
+        accessToken = "test";
+
+    // A request of persistent links names them all in PersistentLinks and is answered with one
+    // entry for each, with the path of the document relative to the one that asks too.
+    const Poco::JSON::Array::Ptr persistentLinks =
+        object ? object->getArray("PersistentLinks") : nullptr;
+    if (persistentLinks)
+    {
+        Poco::JSON::Array::Ptr links = new Poco::JSON::Array();
+        for (std::size_t i = 0; i < persistentLinks->size(); ++i)
+        {
+            const std::string askedLink = persistentLinks->getElement<std::string>(i);
+            if (askedLink == "DEFAULTS")
+                continue;
+
+            Poco::JSON::Object::Ptr link = new Poco::JSON::Object();
+            link->set("PersistentLink", askedLink);
+            const std::string filePath = persistentLinkPath(askedLink);
+            if (filePath.empty())
+            {
+                link->set("Status", 404);
+                links->add(link);
+                continue;
+            }
+            link->set("Status", 200);
+            link->set("WOPISrc", localWopiSrc(requestDetails, filePath));
+            link->set("BaseFileName", Poco::Path(filePath).getFileName());
+            link->set("LastModifiedTime",
+                      Util::getIso8601FracformatTime(FileUtil::Stat(filePath).modifiedTimepoint()));
+            link->set("AccessToken", accessToken);
+            if (!documentPath.empty())
+                link->set("RelativePath", relativePathOf(documentPath, filePath));
             links->add(link);
         }
 
@@ -293,17 +394,13 @@ void handleLinkAccessRequest(const Poco::Net::HTTPRequest& request,
         return;
     }
 
-    const std::string path = listedDocumentPath(persistentLink);
+    const std::string path = persistentLinkPath(persistentLink);
     if (path.empty())
     {
         LOG_INF("No listed document for the persistent link [" << persistentLink << ']');
         answerWithStatus(http::StatusCode::NotFound);
         return;
     }
-
-    std::string accessToken = requestDetails.getParam("access_token");
-    if (accessToken.empty())
-        accessToken = "test";
 
     Poco::JSON::Object::Ptr link = new Poco::JSON::Object();
     link->set("WOPISrc", localWopiSrc(requestDetails, path));

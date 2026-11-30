@@ -400,8 +400,12 @@ linkedfile list
     Only relative paths are asked for: not one from the root, a URL or a
     drive. The storage answers
         {"Links":[{"RelativePath":"<path>","Status":<status>,
-                   "WOPISrc":"<WOPISrc>","AccessToken":"<token>"},...]}
-    resolving each path against the folder of the document. The path comes
+                   "WOPISrc":"<WOPISrc>","AccessToken":"<token>",
+                   "PersistentLink":"<reference>",
+                   "LastModifiedTime":"<time>"},...]}
+    resolving each path against the folder of the document; PersistentLink,
+    the storage's own reference for the file, and LastModifiedTime are
+    optional. The path comes
     out of the content of the document, so the storage gives a file only when
     the user may read it, and decides whether a path that leads out of the
     folder of the document by .. is answered. An entry whose
@@ -412,7 +416,19 @@ linkedfile list
     with linkedfile source. The kit reads the file from the copy for the rest
     of the session, and the document keeps linking to the path it had. The
     question, the copies and the answers of the kit to them are the server's
-    own and are not sent to the client. The content of a copy, fetched with
+    own and are not sent to the client.
+
+    The same endpoint answers the slides of a presentation, which name their
+    sources by persistent links: the server POSTs
+        {"Kind":"persistent","PersistentLink":"<first>",
+         "PersistentLinks":["<link>",...]}
+    and reads the entries of a Links array by their PersistentLink, each
+    with a Status, WOPISrc, AccessToken, BaseFileName and LastModifiedTime,
+    and optionally RelativePath, the path of the file relative to the
+    document that asks. A storage that predates Kind tells the two by their
+    other fields.
+
+    The content of a copy, fetched with
     the access of one user, becomes content of the document: every view of
     the document shows it, and a master document that saves the content of
     its links as well keeps it.

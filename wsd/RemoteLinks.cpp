@@ -418,8 +418,10 @@ void RemoteLinks::requestLinkAccess(DocumentBroker& docBroker, const std::string
     };
 
     // The first source is named on its own too, so a storage that answers for one source at a
-    // time answers for that one.
+    // time answers for that one. The kind tells the question from one for paths relative to the
+    // document; a storage that predates it does not read it.
     Poco::JSON::Object::Ptr body = new Poco::JSON::Object();
+    body->set("Kind", "persistent");
     body->set("PersistentLink", persistentLinks.front());
     Poco::JSON::Array::Ptr links = new Poco::JSON::Array();
     for (const std::string& persistentLink : persistentLinks)
