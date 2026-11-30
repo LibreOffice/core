@@ -91,6 +91,7 @@
 #include <unotxdoc.hxx>
 #include <UndoManager.hxx>
 #include <IDocumentRedlineAccess.hxx>
+#include <IDocumentContentOperations.hxx>
 #include <frmmgr.hxx>
 #include <formatflysplit.hxx>
 #include <IDocumentLayoutAccess.hxx>
@@ -249,6 +250,15 @@ public:
             comphelper::makePropertyValue(u"NoAcceptDialog"_ustr, true),
         };
         dispatchCommand(mxComponent, u".uno:CompareDocuments"_ustr, aArgs);
+    }
+
+    /// The first text node of the header (bHeader true) or the footer of rPageFormat.
+    SwTextNode* getHeaderFooterTextNode(const SwFrameFormat& rPageFormat, bool bHeader)
+    {
+        const SwFrameFormat* pFormat = bHeader ? rPageFormat.GetHeader().GetHeaderFormat()
+                                               : rPageFormat.GetFooter().GetFooterFormat();
+        const SwNodeIndex* pIndex = pFormat->GetContent().GetContentIdx();
+        return getSwDoc()->GetNodes()[pIndex->GetIndex() + 1]->GetTextNode();
     }
 
     /// Counts the tracked changes of the document that have the type eType.
@@ -4504,6 +4514,127 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsEmptyFooterInOldVersion)
 
     // Then the page style still has no footer, because the footer has no text to track:
     CPPUNIT_ASSERT(!pDoc->GetPageDesc(0).GetMaster().GetFooter().IsActive());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsSeparateHeaderInOldVersion)
+{
+    // Given a document whose first page and whose left pages show the right-page header, while
+    // an older version has a separate first-page header "First" and a separate left-page header
+    // "Left":
+    createSwDoc("compare-header-shared-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-header-shared-old.fodt");
+
+    // Then the first-page header and the left-page header are separate again, each with the old
+    // text tracked as deleted and the right-page text tracked as inserted:
+    const SwPageDesc& rStandard = pDoc->GetPageDesc(0);
+    const SwPageDesc* pMirrored = pDoc->FindPageDesc(UIName(u"Mirrored"_ustr));
+    CPPUNIT_ASSERT(pMirrored);
+    // Without the fix in place, this test would have failed, because the first-page header was
+    // still shared, and the old "First" text was not compared at all.
+    CPPUNIT_ASSERT(!rStandard.IsFirstShared());
+    CPPUNIT_ASSERT(!pMirrored->IsHeaderShared());
+
+    const SwRedlineTable& rRedlines = pDoc->getIDocumentRedlineAccess().GetRedlineTable();
+    auto getTrackedText = [&rRedlines](const SwFrameFormat& rPageFormat, RedlineType eType)
+    {
+        const SwNode& rHeader
+            = rPageFormat.GetHeader().GetHeaderFormat()->GetContent().GetContentIdx()->GetNode();
+        OUString aText;
+        for (const SwRangeRedline* pRedline : rRedlines)
+        {
+            if (pRedline->Start()->GetNode().FindHeaderStartNode() == &rHeader
+                && pRedline->GetType() == eType)
+                aText += pRedline->GetText();
+        }
+        return aText;
+    };
+    CPPUNIT_ASSERT_EQUAL(u"First"_ustr,
+                         getTrackedText(rStandard.GetFirstMaster(), RedlineType::Delete));
+    CPPUNIT_ASSERT_EQUAL(u"Right"_ustr,
+                         getTrackedText(rStandard.GetFirstMaster(), RedlineType::Insert));
+    CPPUNIT_ASSERT_EQUAL(u"Left"_ustr, getTrackedText(pMirrored->GetLeft(), RedlineType::Delete));
+    CPPUNIT_ASSERT_EQUAL(u"Right"_ustr, getTrackedText(pMirrored->GetLeft(), RedlineType::Insert));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsSameTextSeparateHeaderInOldVersion)
+{
+    // Given a document whose first page and whose left pages show the right-page header, while
+    // an older version has a separate first-page header and a separate left-page header with the
+    // same text as the right-page one:
+    createSwDoc("compare-header-shared-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-header-shared-same-text-old.fodt");
+
+    // Then the first page and the left pages still show the right-page header, because there is
+    // no text difference to track:
+    const SwPageDesc* pMirrored = pDoc->FindPageDesc(UIName(u"Mirrored"_ustr));
+    CPPUNIT_ASSERT(pMirrored);
+    CPPUNIT_ASSERT(pDoc->GetPageDesc(0).IsFirstShared());
+    CPPUNIT_ASSERT(pMirrored->IsHeaderShared());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsKeepsStashedFirstHeader)
+{
+    // Given a document whose first page shows the right-page header, and whose page style keeps
+    // the text "Stashed" of an earlier separate first-page header:
+    createSwDoc("compare-header-shared-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    SwPageDesc aDesc(pDoc->GetPageDesc(0));
+    aDesc.ChgFirstShare(false);
+    pDoc->ChgPageDesc(0, aDesc);
+    SwTextNode* pFirstHeader = getHeaderFooterTextNode(pDoc->GetPageDesc(0).GetFirstMaster(), true);
+    SwPaM aFirstHeaderPaM(*pFirstHeader, 0, *pFirstHeader, pFirstHeader->Len());
+    pDoc->getIDocumentContentOperations().ReplaceRange(aFirstHeaderPaM, u"Stashed"_ustr, false);
+    aDesc = pDoc->GetPageDesc(0);
+    aDesc.ChgFirstShare(true);
+    pDoc->ChgPageDesc(0, aDesc);
+    CPPUNIT_ASSERT(pDoc->GetPageDesc(0).HasStashedFormat(true, false, true));
+
+    // When comparing it with an older version whose separate first-page header has the same text
+    // as the right-page one:
+    compareWith(u"compare-header-shared-same-text-old.fodt");
+
+    // Then the page style still keeps the text of the earlier first-page header:
+    const SwPageDesc& rDesc = pDoc->GetPageDesc(0);
+    CPPUNIT_ASSERT(rDesc.IsFirstShared());
+    const SwFrameFormat* pStashed = rDesc.GetStashedFrameFormat(true, false, true);
+    CPPUNIT_ASSERT(pStashed);
+    CPPUNIT_ASSERT_EQUAL(u"Stashed"_ustr, getHeaderFooterTextNode(*pStashed, true)->GetText());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsHiddenFirstHeaderInOldVersion)
+{
+    // Given a document whose first page shows the right-page header, while an older version
+    // shows no header on its first page:
+    createSwDoc("compare-header-shared-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-header-first-hidden-old.fodt");
+
+    // Then the first-page header is separate, and all its text is tracked as inserted:
+    const SwPageDesc& rDesc = pDoc->GetPageDesc(0);
+    CPPUNIT_ASSERT(!rDesc.IsFirstShared());
+    const SwFrameFormat* pFirstHeaderFormat = rDesc.GetFirstMaster().GetHeader().GetHeaderFormat();
+    const SwNode* pFirstHeader = &pFirstHeaderFormat->GetContent().GetContentIdx()->GetNode();
+    OUString aInserted;
+    OUString aDeleted;
+    for (const SwRangeRedline* pRedline : pDoc->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        if (pRedline->Start()->GetNode().FindHeaderStartNode() != pFirstHeader)
+            continue;
+        if (pRedline->GetType() == RedlineType::Insert)
+            aInserted += pRedline->GetText();
+        else
+            aDeleted += pRedline->GetText();
+    }
+    CPPUNIT_ASSERT_EQUAL(u"Right"_ustr, aInserted);
+    CPPUNIT_ASSERT(aDeleted.isEmpty());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

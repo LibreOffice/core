@@ -3215,19 +3215,25 @@ namespace
         return aPairs;
     }
 
-    // The headers (bHeader true) and the footers (bFooter true) that were switched on in the page
-    // style at index nPageDesc.
+    // The changes made to the page style at index nPageDesc. bHeader and bFooter are true for a
+    // header or a footer that was switched on. The other members are true for a first-page setting,
+    // a left-page header or a left-page footer that was made separate.
     struct HeaderFooterChange
     {
         size_t nPageDesc;
         bool bHeader;
         bool bFooter;
+        bool bFirstSeparate;
+        bool bLeftHeaderSeparate;
+        bool bLeftFooterSeparate;
     };
 
     // Switches on the headers and the footers that only the old version has, in the page styles
     // that the new version uses. Each one gets the frame attributes of the old one and an empty
-    // paragraph, so comparing it with the old one tracks all the old text as deleted. Returns the
-    // changes, one for each page style that changed.
+    // paragraph, so comparing it with the old one tracks all the old text as deleted. A first-page
+    // or left-page header or footer that only the old version keeps separate becomes separate in
+    // the new version too, starting as a copy of the right-page one, so that it is compared with
+    // the old separate one. Returns the changes, one for each page style that changed.
     std::vector<HeaderFooterChange> addOldHeadersFooters(const SwDoc& rSrcDoc, SwDoc& rDestDoc)
     {
         std::vector<HeaderFooterChange> aChanges;
@@ -3244,7 +3250,14 @@ namespace
                                                   : nullptr;
             const bool bAddHeader = pSrcHeader && !rDestMaster.GetHeader().IsActive();
             const bool bAddFooter = pSrcFooter && !rDestMaster.GetFooter().IsActive();
-            if (!bAddHeader && !bAddFooter)
+            const bool bSplitFirst = (pSrcHeader || pSrcFooter) && !pSrcDesc->IsFirstShared()
+                                     && rDestDesc.IsFirstShared();
+            const bool bSplitLeftHeader
+                = pSrcHeader && !pSrcDesc->IsHeaderShared() && rDestDesc.IsHeaderShared();
+            const bool bSplitLeftFooter
+                = pSrcFooter && !pSrcDesc->IsFooterShared() && rDestDesc.IsFooterShared();
+            if (!bAddHeader && !bAddFooter && !bSplitFirst && !bSplitLeftHeader
+                && !bSplitLeftFooter)
                 continue;
 
             SwPageDesc aDesc(rDestDesc);
@@ -3262,8 +3275,42 @@ namespace
                 rMaster.SetFormatAttr(SwFormatHeader(makeFormat(*pSrcHeader, RndStdIds::HEADER)));
             if (bAddFooter)
                 rMaster.SetFormatAttr(SwFormatFooter(makeFormat(*pSrcFooter, RndStdIds::FOOTER)));
+
+            // aDesc holds no stashed format for a slot that becomes separate, so the slot starts
+            // as a copy of the right-page header or footer. The page style in the document keeps
+            // its stashed formats, which hold the text of an earlier separate header or footer.
+            // So undoing the comparison, or sharing the slot again, finds that text as before.
+            // While the slot stays separate after the comparison, its stashed format holds that
+            // earlier text and not the text the comparison tracks.
+            auto removeStashedFormat = [&aDesc](bool bHeader, bool bLeft, bool bFirst)
+            {
+                if (aDesc.HasStashedFormat(bHeader, bLeft, bFirst))
+                    aDesc.RemoveStashedFormat(bHeader, bLeft, bFirst);
+            };
+            if (bSplitFirst)
+            {
+                aDesc.ChgFirstShare(false);
+                for (bool bHeader : { true, false })
+                {
+                    removeStashedFormat(bHeader, false, true);
+                    removeStashedFormat(bHeader, true, true);
+                }
+            }
+            if (bSplitLeftHeader)
+            {
+                aDesc.ChgHeaderShare(false);
+                removeStashedFormat(true, true, false);
+                removeStashedFormat(true, true, true);
+            }
+            if (bSplitLeftFooter)
+            {
+                aDesc.ChgFooterShare(false);
+                removeStashedFormat(false, true, false);
+                removeStashedFormat(false, true, true);
+            }
             rDestDoc.ChgPageDesc(i, aDesc);
-            aChanges.push_back({ i, bAddHeader, bAddFooter });
+            aChanges.push_back(
+                { i, bAddHeader, bAddFooter, bSplitFirst, bSplitLeftHeader, bSplitLeftFooter });
         }
         return aChanges;
     }
@@ -3296,6 +3343,9 @@ namespace
         {
             const SwPageDesc& rDesc = rDoc.GetPageDesc(rChange.nPageDesc);
             const std::array<const SwFrameFormat*, 4> aAll = getPageFormats(rDesc);
+            const SwFrameFormat* const aFirst[]
+                = { &rDesc.GetFirstMaster(), &rDesc.GetFirstLeft() };
+            const SwFrameFormat* const aLeft[] = { &rDesc.GetLeft(), &rDesc.GetFirstLeft() };
             SwPageDesc aDesc(rDesc);
             bool bPutBack = false;
             if (rChange.bHeader && !hasRedline(aAll, true))
@@ -3306,6 +3356,21 @@ namespace
             if (rChange.bFooter && !hasRedline(aAll, false))
             {
                 aDesc.GetMaster().SetFormatAttr(SwFormatFooter(false));
+                bPutBack = true;
+            }
+            if (rChange.bFirstSeparate && !hasRedline(aFirst, true) && !hasRedline(aFirst, false))
+            {
+                aDesc.ChgFirstShare(true);
+                bPutBack = true;
+            }
+            if (rChange.bLeftHeaderSeparate && !hasRedline(aLeft, true))
+            {
+                aDesc.ChgHeaderShare(true);
+                bPutBack = true;
+            }
+            if (rChange.bLeftFooterSeparate && !hasRedline(aLeft, false))
+            {
+                aDesc.ChgFooterShare(true);
                 bPutBack = true;
             }
             if (bPutBack)
