@@ -299,7 +299,9 @@ SwXFootnote::attach(const uno::Reference< text::XTextRange > & xTextRange)
     ::sw::XTextRangeToSwPaM(aPam, xTextRange);
 
     UnoActionContext aCont(pNewDoc);
-    pNewDoc->getIDocumentContentOperations().DeleteAndJoin(aPam);
+    // The footnote replaces the selected text, but nothing to replace if selection is empty
+    if (aPam.HasMark() && *aPam.GetPoint() != *aPam.GetMark())
+        pNewDoc->getIDocumentContentOperations().DeleteAndJoin(aPam);
     aPam.DeleteMark();
     SwFormatFootnote aFootNote(m_pImpl->m_bIsEndnote);
     if (!m_pImpl->m_sLabel.isEmpty())

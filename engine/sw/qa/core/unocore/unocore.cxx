@@ -11,7 +11,9 @@
 
 #include <com/sun/star/text/BibliographyDataType.hpp>
 #include <com/sun/star/text/XTextAppend.hpp>
+#include <com/sun/star/text/XFootnotesSupplier.hpp>
 #include <com/sun/star/text/XTextFrame.hpp>
+#include <com/sun/star/text/XTextFramesSupplier.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/text/XDependentTextField.hpp>
 #include <com/sun/star/document/XDocumentInsertable.hpp>
@@ -1143,6 +1145,21 @@ CPPUNIT_TEST_FIXTURE(SwCoreUnocoreTest, testEmptyHeader)
     bIsContentEmpty = true;
     xHeaderText->getPropertyValue(u"IsContentEmpty"_ustr) >>= bIsContentEmpty;
     CPPUNIT_ASSERT(!bIsContentEmpty);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreUnocoreTest, testCool16456_footnoteAtFlyAnchorImport)
+{
+    // A frame that refers to the footnote starting its anchor paragraph must still exist
+    // when the footnote is read, otherwise loading the document fails
+    createSwDoc("footnote-at-fly-anchor.fodt");
+
+    uno::Reference<text::XTextFramesSupplier> const xFramesSupplier(mxComponent,
+                                                                    uno::UNO_QUERY_THROW);
+    uno::Reference<container::XNameAccess> const xFrames = xFramesSupplier->getTextFrames();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xFrames->getElementNames().getLength());
+    uno::Reference<text::XFootnotesSupplier> const xFootnotesSupplier(mxComponent,
+                                                                      uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xFootnotesSupplier->getFootnotes()->getCount());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
