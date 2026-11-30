@@ -32,7 +32,6 @@ typedef const void* StringEntryIdentifier;
 
 //= ISearchableStringList
 
-// TODO: consolidate this with vcl::IMnemonicEntryList
 class SAL_NO_VTABLE VCL_DLLPUBLIC ISearchableStringList
 {
 public:
