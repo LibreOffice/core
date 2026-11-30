@@ -4529,13 +4529,9 @@ bool SwTextNode::HasAttrListLevel() const
 
 int SwTextNode::GetAttrListLevel() const
 {
-    int nAttrListLevel = 0;
-
     const SfxInt16Item& aListLevelItem =
         GetAttr( RES_PARATR_LIST_LEVEL );
-    nAttrListLevel = static_cast<int>(aListLevelItem.GetValue());
-
-    return nAttrListLevel;
+    return std::min<int>(aListLevelItem.GetValue(), MAXLEVEL - 1);
 }
 
 int SwTextNode::GetActualListLevel(SwListRedlineType eRedline) const
