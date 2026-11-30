@@ -343,6 +343,10 @@ class RenderManager {
 		RenderManager.ensureInstance().requestVisibleTiles(currentCoordList);
 	}
 
+	static showVisibleTiles(currentCoordList: TileCoordData[]): void {
+		RenderManager.ensureInstance().showVisibleTiles(currentCoordList);
+	}
+
 	static updateFileBasedView(
 		checkOnly: boolean = false,
 		zoomFrameBounds: any = null,

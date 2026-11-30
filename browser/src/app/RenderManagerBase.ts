@@ -217,6 +217,8 @@ abstract class RenderManagerBase {
 	}
 	// eslint-disable-next-line @typescript-eslint/no-empty-function
 	requestVisibleTiles(_currentCoordList: TileCoordData[]): void {}
+	// eslint-disable-next-line @typescript-eslint/no-empty-function
+	showVisibleTiles(_currentCoordList: TileCoordData[]): void {}
 
 	// -- message handling --
 	// eslint-disable-next-line @typescript-eslint/no-empty-function

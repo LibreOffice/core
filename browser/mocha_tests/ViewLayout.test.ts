@@ -678,6 +678,18 @@ describe('ViewLayout', function () {
 			(app.map as any).getSplitPanesContext = function () {
 				return null;
 			};
+			// The visible area message carries the split position in twips. With no split
+			// panes the position is the origin.
+			docLayer._corePixelsToTwips = function (point: cool.Point) {
+				return new cool.Point(
+					point.x * app.pixelsToTwips,
+					point.y * app.pixelsToTwips,
+				);
+			};
+
+			// A scroll that lands soon after the previous one arms a timer to send the area
+			// where the scroll settles.
+			app.timerRegistry = new TimerRegistry();
 
 			(app.CSections as any).RowHeader = { name: 'row header' };
 			(app.CSections as any).ColumnHeader = { name: 'column header' };
@@ -2175,6 +2187,106 @@ describe('ViewLayout', function () {
 			assertTilesBelowTheViewFetchedSoon(
 				rowsFetchedSoonAfterScrollDown(layout),
 			);
+		});
+
+		// Record the visible area messages a test sends, and let it set the time the code
+		// under test reads, so the interval between two scrolls does not depend on how fast
+		// the test runs.
+		function captureVisibleAreaMessages(): {
+			sentAreas: string[];
+			setTime: (milliseconds: number) => void;
+			restore: () => void;
+		} {
+			const sentAreas: string[] = [];
+			(app.socket as any).sendMessage = function (message: string) {
+				if (message.startsWith('clientvisiblearea')) sentAreas.push(message);
+			};
+			(app.socket as any).connected = function () {
+				return true;
+			};
+			(app.map as any)._docLoaded = true;
+
+			const realNow = performance.now;
+			let time = 0;
+			(performance as any).now = function () {
+				return time;
+			};
+
+			return {
+				sentAreas,
+				setTime: (milliseconds: number) => {
+					time = milliseconds;
+				},
+				restore: () => {
+					(performance as any).now = realNow;
+				},
+			};
+		}
+
+		it('Calc: a single scroll sends its visible area once', function () {
+			const { layout } = setupCalcForTest();
+			allowPreFetch();
+			const areas = captureVisibleAreaMessages();
+			const timers = captureTimers();
+			try {
+				RenderManager.clearPreFetch();
+
+				areas.setTime(1000);
+				layout.scrollTo(0, 400);
+				const area = (layout as any).clientVisibleAreaMessage();
+
+				areas.setTime(2000);
+				runCapturedTimers(timers.pending);
+
+				nodeassert.deepStrictEqual(areas.sentAreas, [area]);
+			} finally {
+				timers.restore();
+				areas.restore();
+				RenderManager.clearPreFetch();
+			}
+		});
+
+		// While the view scrolls, the visible area goes out at most once per interval. The
+		// area where the scroll settles goes out once the interval has passed, even when no
+		// scroll follows.
+		it('Calc: a quick run of scrolls sends the first area and the area where it settles', function () {
+			const { layout } = setupCalcForTest();
+			allowPreFetch();
+			const areas = captureVisibleAreaMessages();
+			const timers = captureTimers();
+			try {
+				RenderManager.clearPreFetch();
+
+				areas.setTime(1000);
+				layout.scrollTo(0, 400);
+				const firstArea = (layout as any).clientVisibleAreaMessage();
+
+				areas.setTime(1050);
+				layout.scrollTo(0, 800);
+
+				areas.setTime(1100);
+				layout.scrollTo(0, 1200);
+				const settledArea = (layout as any).clientVisibleAreaMessage();
+
+				nodeassert.deepStrictEqual(
+					areas.sentAreas,
+					[firstArea],
+					'the scrolls inside the interval send nothing at once',
+				);
+
+				areas.setTime(1300);
+				runCapturedTimers(timers.pending);
+
+				nodeassert.deepStrictEqual(
+					areas.sentAreas,
+					[firstArea, settledArea],
+					'the area where the scroll settles goes out, and the one between does not',
+				);
+			} finally {
+				timers.restore();
+				areas.restore();
+				RenderManager.clearPreFetch();
+			}
 		});
 
 		it('The visible area is sent again after a reset, changed or not', function () {

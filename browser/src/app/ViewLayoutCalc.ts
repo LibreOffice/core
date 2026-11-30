@@ -12,6 +12,16 @@
 class ViewLayoutCalc extends ViewLayoutBase {
 	public readonly type: string = 'ViewLayoutCalc';
 
+	// The shortest time between two visible area messages sent while the view scrolls.
+	private static readonly visibleAreaRequestIntervalMs: number = 200;
+
+	// The time of the last visible area message, in performance.now() milliseconds.
+	private lastVisibleAreaRequestTime: number = -Infinity;
+
+	// Runs after a scroll that sent no visible area message, until the interval has passed.
+	// Null otherwise.
+	private visibleAreaRequestTimer: ReturnType<typeof setTimeout> | null = null;
+
 	constructor() {
 		super();
 	}
@@ -415,17 +425,56 @@ class ViewLayoutCalc extends ViewLayoutBase {
 		// 'move' event; drive it from the layout instead.
 		this.refreshTextCursor();
 
-		this.sendClientVisibleArea();
-
-		// Request the tiles that cover the new visible area and mark the
-		// already-loaded ones current.
-		this.refreshTiles();
-
-		// Then request the tiles ahead of the view in the direction it moved.
-		RenderManager.initPreFetchAdjacentTiles();
+		// The last scroll of a run can land inside the interval and send nothing. The timer runs
+		// out just after the interval has passed, so the area where the scroll settles goes out
+		// then.
+		if (this.visibleAreaRequestTimer !== null) {
+			app.timerRegistry.clearTimeout(this.visibleAreaRequestTimer);
+			this.visibleAreaRequestTimer = null;
+		}
+		if (!this.requestVisibleArea())
+			this.visibleAreaRequestTimer = app.timerRegistry.setTimeout(
+				'calc-visible-area-request',
+				() => {
+					this.visibleAreaRequestTimer = null;
+					// The document can have changed its layout while the time ran.
+					if (app.activeDocument?.activeLayout === this)
+						this.requestVisibleArea();
+				},
+				this.lastVisibleAreaRequestTime +
+					ViewLayoutCalc.visibleAreaRequestIntervalMs -
+					performance.now() +
+					5,
+			);
 
 		this.onViewMoved();
 		return true;
+	}
+
+	// Tell the server about the visible area and ask for its tiles at most once per
+	// visibleAreaRequestIntervalMs. A call that lands inside that time shows the tiles the
+	// browser already holds. Returns whether the area was sent.
+	private requestVisibleArea(): boolean {
+		const now = performance.now();
+		if (
+			now - this.lastVisibleAreaRequestTime <
+			ViewLayoutCalc.visibleAreaRequestIntervalMs
+		) {
+			this.refreshCurrentCoordList();
+			RenderManager.showVisibleTiles(this.currentCoordList);
+			return false;
+		} else {
+			this.lastVisibleAreaRequestTime = now;
+			this.sendClientVisibleArea();
+
+			// Request the tiles that cover the new visible area and mark the
+			// already-loaded ones current.
+			this.refreshTiles();
+
+			// Then request the tiles ahead of the view in the direction it moved.
+			RenderManager.initPreFetchAdjacentTiles();
+			return true;
+		}
 	}
 
 	// Refresh the visible-tile list from the viewed rectangle and hand it to

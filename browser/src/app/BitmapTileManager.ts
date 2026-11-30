@@ -2354,22 +2354,41 @@ class BitmapTileManager extends RenderManagerBase {
 
 			if (!tile) tile = this.createTile(currentCoordList[i]);
 
-			if (tile.needsFetch()) {
-				tileCombineQueue.push(currentCoordList[i]);
-				// Show the last content of the tile until the new one arrives, and keep its
-				// request wait.
-				this.rehydrateTile(tile, false);
-			} else {
-				// Up to date, so decode it too and clear its request wait: no request is waiting
-				// for this tile.
-				this.makeTileCurrent(tile);
-			}
+			const needsFetch = tile.needsFetch();
+			if (needsFetch) tileCombineQueue.push(currentCoordList[i]);
+			this.showHeldTileContent(tile, needsFetch);
 		}
 
 		// Prefetching algorithm etc doesn't need this function to send tile combine request.
 		if (sendTileCombine) this.sendTileCombineRequest(tileCombineQueue);
 
 		return tileCombineQueue;
+	}
+
+	// Show the content the browser already holds for the visible tiles. Nothing is asked of the
+	// server and no tile is created for a position that has none.
+	public showVisibleTiles(currentCoordList: TileCoordData[]): void {
+		this.updateAllTileDistances();
+		this.beginTransaction();
+		for (const coords of currentCoordList) {
+			const tile = this.get(coords);
+			if (tile) this.showHeldTileContent(tile, tile.needsFetch());
+		}
+		this.endTransaction(null);
+	}
+
+	// Decode the content the browser holds for a visible tile. needsFetch is the value of
+	// tile.needsFetch(): true when newer content has to come from the server.
+	private showHeldTileContent(tile: Tile, needsFetch: boolean): void {
+		if (needsFetch) {
+			// Show the last content of the tile until the new one arrives, and keep its
+			// request wait.
+			this.rehydrateTile(tile, false);
+		} else {
+			// Up to date, so decode it too and clear its request wait: no request is waiting
+			// for this tile.
+			this.makeTileCurrent(tile);
+		}
 	}
 
 	// Refresh distances for the current view, then request the visible tiles.
