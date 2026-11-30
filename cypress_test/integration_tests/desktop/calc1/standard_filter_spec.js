@@ -47,6 +47,13 @@ describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 			});
 		});
 
+		// Add Condition starts at the same edge as the operator above it.
+		cy.cGet('#StandardFilterDialog #addcondition-button').should(function(button) {
+			var operator = button[0].ownerDocument.getElementById('connect2');
+			expect(button[0].getBoundingClientRect().left, 'Add Condition starts under the operator')
+				.to.be.closeTo(operator.getBoundingClientRect().left, 1);
+		});
+
 		cy.cGet('#remove2-button').click();
 		helper.processToIdle(this.win);
 

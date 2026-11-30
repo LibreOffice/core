@@ -421,6 +421,9 @@ div#autoFillPreviewTooltip .lokdialog.ui-dialog-content.ui-widget-content {
 #StandardFilterDialog #addcondition.ui-pushbutton-wrapper {
 	justify-content: flex-start;
 }
+#StandardFilterDialog #addcondition-button {
+	margin-inline-start: 0;
+}
 /* Each condition row is a grid of its own. The list is one grid, and each row is a subgrid of
    it, so the columns of all rows share one width and line up under the headers of the first
    row. The value column takes the free width. The builder puts the columns inline, hence the
