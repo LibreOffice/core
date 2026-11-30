@@ -153,6 +153,12 @@ private:
     /// @return New message to put into the queue. If empty, use what we got.
     std::string combineRemoveText(const StringVector& tokens);
 
+    /// Overwrite the newest queued message of the session with value, when that message is a
+    /// clientvisiblearea too. Only the last visible area of a run of them is worth applying.
+    ///
+    /// @return Whether value took the place of a queued message.
+    bool replaceQueuedVisibleArea(const Payload& value, const std::string& session);
+
     /// Search the queue for a duplicate callback and remove it (if present).
     ///
     /// This removes also callbacks that are made invalid by the current

@@ -61,6 +61,17 @@ namespace {
         return false;
     }
 
+    /// Whether the message, after its leading session token, is a clientvisiblearea message.
+    bool visibleAreaItem(const KitQueue::Payload& value, const std::string& firstToken)
+    {
+        static constexpr std::string_view command = "clientvisiblearea ";
+        const size_t offset = firstToken.size() + 1;
+        if (value.size() < offset + command.size())
+            return false;
+
+        return std::string_view(value.data() + offset, command.size()) == command;
+    }
+
     /// A combined message carries the sequence number of the newest input it merges. That is the
     /// number of the message being combined in, or the number of the queued message where the one
     /// being combined in has none.
@@ -107,8 +118,33 @@ void KitQueue::put(const Payload& value)
         else
             _queue.emplace_back(value);
     }
+    else if (visibleAreaItem(value, firstToken))
+    {
+        if (!replaceQueuedVisibleArea(value, firstToken))
+            _queue.emplace_back(value);
+    }
     else // not so special
         _queue.emplace_back(value);
+}
+
+bool KitQueue::replaceQueuedVisibleArea(const Payload& value, const std::string& session)
+{
+    // Only the newest message of the session is looked at, so the new area takes the place of an
+    // older one only when nothing else of that session was queued after it. The session's other
+    // messages keep the visible area they were sent with.
+    for (auto it = _queue.rbegin(); it != _queue.rend(); ++it)
+    {
+        if (COOLProtocol::getFirstToken(*it) != session)
+            continue;
+
+        if (!visibleAreaItem(*it, session))
+            return false;
+
+        *it = value;
+        return true;
+    }
+
+    return false;
 }
 
 std::vector<TileDesc>& KitQueue::ensureTileQueue(CanonicalViewId viewid)

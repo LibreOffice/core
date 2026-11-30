@@ -66,6 +66,8 @@ class KitQueueTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testPutEmptyPayload);
     CPPUNIT_TEST(testTextInputBlockedByKeyMessage);
     CPPUNIT_TEST(testTextInputBlockedByMouse);
+    CPPUNIT_TEST(testVisibleAreaKeepsNewest);
+    CPPUNIT_TEST(testVisibleAreaKeepsOrderAfterOtherInput);
     CPPUNIT_TEST(testTextInputBlockedByRemoveText);
     CPPUNIT_TEST(testTextInputBlockedByTextCursor);
     CPPUNIT_TEST(testTextInputBlockedByObjectChange);
@@ -127,6 +129,8 @@ class KitQueueTests : public CPPUNIT_NS::TestFixture
     void testPutEmptyPayload();
     void testTextInputBlockedByKeyMessage();
     void testTextInputBlockedByMouse();
+    void testVisibleAreaKeepsNewest();
+    void testVisibleAreaKeepsOrderAfterOtherInput();
     void testTextInputBlockedByRemoveText();
     void testTextInputBlockedByTextCursor();
     void testTextInputBlockedByObjectChange();
@@ -1414,6 +1418,50 @@ void KitQueueTests::testTextInputBlockedByMouse()
     queue.put("sess textinput id=0 text=b");
 
     LOK_ASSERT_EQUAL(static_cast<size_t>(3), queue.size());
+}
+
+void KitQueueTests::testVisibleAreaKeepsNewest()
+{
+    constexpr std::string_view testname = __func__;
+
+    TilePrioritizer dummy;
+    KitQueue queue(dummy);
+
+    // A run of visible areas from one session leaves only the newest. The other session's area
+    // stays.
+    queue.put("sess clientvisiblearea x=0 y=0 width=100 height=100");
+    queue.put("other clientvisiblearea x=0 y=50 width=100 height=100");
+    queue.put("sess clientvisiblearea x=0 y=200 width=100 height=100");
+    queue.put("sess clientvisiblearea x=0 y=400 width=100 height=100");
+
+    LOK_ASSERT_EQUAL(static_cast<size_t>(2), queue.size());
+
+    KitQueue::Payload p = queue.pop();
+    LOK_ASSERT_EQUAL_STR("sess clientvisiblearea x=0 y=400 width=100 height=100",
+                         std::string_view(p.data(), p.size()));
+
+    p = queue.pop();
+    LOK_ASSERT_EQUAL_STR("other clientvisiblearea x=0 y=50 width=100 height=100",
+                         std::string_view(p.data(), p.size()));
+}
+
+void KitQueueTests::testVisibleAreaKeepsOrderAfterOtherInput()
+{
+    constexpr std::string_view testname = __func__;
+
+    TilePrioritizer dummy;
+    KitQueue queue(dummy);
+
+    // A message of the same session in between keeps the area it was sent with.
+    queue.put("sess clientvisiblearea x=0 y=0 width=100 height=100");
+    queue.put("sess mouse type=buttondown x=1 y=2");
+    queue.put("sess clientvisiblearea x=0 y=200 width=100 height=100");
+
+    LOK_ASSERT_EQUAL(static_cast<size_t>(3), queue.size());
+
+    KitQueue::Payload p = queue.pop();
+    LOK_ASSERT_EQUAL_STR("sess clientvisiblearea x=0 y=0 width=100 height=100",
+                         std::string_view(p.data(), p.size()));
 }
 
 void KitQueueTests::testTextInputBlockedByRemoveText()
