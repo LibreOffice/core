@@ -18,6 +18,7 @@ $(eval $(call gb_CppunitTest_add_exception_objects,sc_tiledrendering2, \
 ))
 
 $(eval $(call gb_CppunitTest_use_libraries,sc_tiledrendering2, \
+    basegfx \
     comphelper \
     cppu \
     cppuhelper \

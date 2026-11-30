@@ -145,9 +145,11 @@ void ScTabViewShell::ExecDraw(SfxRequest& rReq)
                 sStringItemValue = pStringItem->GetValue();
     }
     bool bSwitchCustom = ( !sStringItemValue.isEmpty() && !sDrawCustom.isEmpty() && sStringItemValue != sDrawCustom );
-    // The rectangle of an object that the client dragged out or clicked. Such an object is a new
-    // one, never a click on the active tool that turns it off, as in Impress.
+    // The rectangle of an object that the client dragged out or clicked, or the two points of a
+    // line it dragged out. Such an object is a new one, never a click on the active tool that
+    // turns it off, as in Impress.
     const std::optional<tools::Rectangle> oRequestedRectangle = svx::getRequestedRectangle(pArgs);
+    const std::optional<std::pair<Point, Point>> oRequestedLine = svx::getRequestedLine(pArgs);
 
     if (nNewId == SID_INSERT_FRAME)                     // from Tbx button
         nNewId = SID_DRAW_TEXT;
@@ -167,7 +169,7 @@ void ScTabViewShell::ExecDraw(SfxRequest& rReq)
     }
     else if ( nNewId == nDrawSfxId && ( nNewId != SID_FM_CREATE_CONTROL ||
                                     eNewFormObjKind == eFormObjKind || eNewFormObjKind == SdrObjKind::NONE ) && !bSwitchCustom
-              && !oRequestedRectangle )
+              && !oRequestedRectangle && !oRequestedLine )
     {
         // #i52871# if a different custom shape is selected, the slot id can be the same,
         // so the custom shape type string has to be compared, too.
@@ -250,6 +252,8 @@ void ScTabViewShell::ExecDraw(SfxRequest& rReq)
     // whether the object is made in the requested rectangle, instead of the middle of what the
     // client shows
     bool bInRequestedRectangle = false;
+    // whether the object is a line made between the requested points
+    bool bInRequestedLine = false;
     // whether a text made at once grows in width too
     bool bTextGrows = false;
 
@@ -303,6 +307,12 @@ void ScTabViewShell::ExecDraw(SfxRequest& rReq)
         case SID_CONNECTOR_LINES_CIRCLES:
             pTabView->SetDrawFuncPtr(new FuConstRectangle(*this, pWin, pView, rModel, aNewReq));
             bCreateDirectly = comphelper::COKit::isActive();
+            // a line dragged out in the client is made at once between its points
+            if (oRequestedLine)
+            {
+                bCreateDirectly = true;
+                bInRequestedLine = true;
+            }
             break;
 
         case SID_DRAW_CAPTION:
@@ -446,6 +456,9 @@ void ScTabViewShell::ExecDraw(SfxRequest& rReq)
     tools::Rectangle aNewObjectRectangle(aInsertPos, Size(nDefaultObjectSizeWidth, nDefaultObjectSizeHeight));
     if (bInRequestedRectangle)
         aNewObjectRectangle = *oRequestedRectangle;
+    else if (bInRequestedLine)
+        aNewObjectRectangle
+            = tools::Rectangle::Normalize(oRequestedLine->first, oRequestedLine->second);
 
     ScDrawView* pDrView = GetScDrawView();
 
@@ -462,6 +475,9 @@ void ScTabViewShell::ExecDraw(SfxRequest& rReq)
 
     if(!pObj)
         return;
+
+    if (bInRequestedLine)
+        svx::setRequestedLine(*pObj, *oRequestedLine);
 
     if (bTextGrows)
     {

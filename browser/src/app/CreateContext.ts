@@ -170,24 +170,25 @@ abstract class ClassicCreateContext implements InteractionMode {
 		};
 	}
 
-	/// The rectangle as the engine reads it. A sheet is placed by tile twips here, while Calc
-	/// reads print twips, as for a shape moved by its handles; the sign of a right-to-left sheet
-	/// stays.
+	/// The rectangle as the engine reads it, see pointInTheEngine().
 	protected static inTheEngine(box: cool.Range2D): cool.Range2D {
+		return cool.Range2D.fromPoints([
+			ClassicCreateContext.pointInTheEngine(new cool.Point(box.minX, box.minY)),
+			ClassicCreateContext.pointInTheEngine(new cool.Point(box.maxX, box.maxY)),
+		]);
+	}
+
+	/// The point as the engine reads it. A sheet is placed by tile twips here, while Calc reads
+	/// print twips, as for a shape moved by its handles; the sign of a right-to-left sheet stays.
+	protected static pointInTheEngine(point: cool.Point): cool.Point {
 		const sheetGeometry = app.map._docLayer.sheetGeometry;
 		if (app.map._docLayer._docType !== 'spreadsheet' || !sheetGeometry)
-			return box;
-		const inPrintTwips = (x: number, y: number): cool.Point => {
-			const sign = x < 0 ? -1 : 1;
-			const print = sheetGeometry.getPrintTwipsPointFromTile(
-				new cool.Point(Math.abs(x), y),
-			);
-			return new cool.Point(sign * print.x, print.y);
-		};
-		return cool.Range2D.fromPoints([
-			inPrintTwips(box.minX, box.minY),
-			inPrintTwips(box.maxX, box.maxY),
-		]);
+			return point;
+		const sign = point.x < 0 ? -1 : 1;
+		const print = sheetGeometry.getPrintTwipsPointFromTile(
+			new cool.Point(Math.abs(point.x), point.y),
+		);
+		return new cool.Point(sign * print.x, print.y);
 	}
 
 	/// What is written beside the mouse while it drags, of that size of the drag.
@@ -1775,8 +1776,9 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 	protected placeArguments(_box: cool.Range2D): {
 		[name: string]: { type: string; value: any };
 	} {
-		const start = this.start ?? new cool.Point(0, 0);
-		const end = this.end ?? start;
+		const from = this.start ?? new cool.Point(0, 0);
+		const start = ClassicCreateContext.pointInTheEngine(from);
+		const end = ClassicCreateContext.pointInTheEngine(this.end ?? from);
 		return {
 			StartX: ClassicCreateContext.twipsArgument(start.x),
 			StartY: ClassicCreateContext.twipsArgument(start.y),

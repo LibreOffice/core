@@ -10,6 +10,8 @@
 #include <sctiledrenderingtest.hxx>
 
 #include <algorithm>
+#include <tuple>
+#include <utility>
 
 #include <com/sun/star/awt/Key.hpp>
 #include <com/sun/star/datatransfer/XTransferable2.hpp>
@@ -51,9 +53,11 @@
 #include <svl/itemset.hxx>
 #include <svx/svdpage.hxx>
 #include <editeng/outliner.hxx>
+#include <basegfx/polygon/b2dpolypolygon.hxx>
 #include <svx/sdtagitm.hxx>
 #include <svx/svddef.hxx>
 #include <svx/svdmark.hxx>
+#include <svx/svdopath.hxx>
 #include <svx/svdview.hxx>
 #include <svx/svdoutl.hxx>
 #include <svx/xfillit0.hxx>
@@ -1782,6 +1786,56 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testShapeTextEditTakesNoGridOffsetFro
     // stands in its middle. Without the fix the edit was 88 left and 34 above.
     CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aShape.Left()), double(aEdit.Left()), 2.0);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aShape.Center().Y()), double(aEdit.Center().Y()), 2.0);
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCreateLineBetweenPoints)
+{
+    // A line dragged out in the client is made between its two points, not in the default size in
+    // the middle of what the client shows. A second line right after it is made too, and the
+    // start of an arrow stays at its start.
+    createDoc("empty.ods");
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    SdrPage* pDrawPage = nullptr;
+
+    auto lineArgs = [](sal_Int32 nStartX, sal_Int32 nStartY, sal_Int32 nEndX, sal_Int32 nEndY) {
+        return comphelper::InitPropertySequence({
+            { u"StartX"_ustr, cpo::uno::Any(nStartX) },
+            { u"StartY"_ustr, cpo::uno::Any(nStartY) },
+            { u"EndX"_ustr, cpo::uno::Any(nEndX) },
+            { u"EndY"_ustr, cpo::uno::Any(nEndY) },
+        });
+    };
+    auto inMm100 = [](sal_Int32 nTwips) {
+        return double(o3tl::convert(nTwips, o3tl::Length::twip, o3tl::Length::mm100));
+    };
+    // The start and the end of the line the object makes.
+    auto pointsOf = [&pDrawPage](size_t nObject) {
+        auto pPath = dynamic_cast<SdrPathObj*>(pDrawPage->GetObj(nObject));
+        CPPUNIT_ASSERT(pPath);
+        const basegfx::B2DPolygon aLine = pPath->GetPathPoly().getB2DPolygon(0);
+        CPPUNIT_ASSERT_EQUAL(sal_uInt32(2), aLine.count());
+        return std::make_pair(aLine.getB2DPoint(0), aLine.getB2DPoint(1));
+    };
+
+    dispatchCommand(mxComponent, u".uno:Line"_ustr, lineArgs(1500, 1000, 4500, 3000));
+    pDrawPage = pViewData->GetDocument().GetDrawLayer()->GetPage(0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), pDrawPage->GetObjCount());
+    auto [aStart, aEnd] = pointsOf(0);
+    CPPUNIT_ASSERT_EQUAL(inMm100(1500), aStart.getX());
+    CPPUNIT_ASSERT_EQUAL(inMm100(1000), aStart.getY());
+    CPPUNIT_ASSERT_EQUAL(inMm100(4500), aEnd.getX());
+    CPPUNIT_ASSERT_EQUAL(inMm100(3000), aEnd.getY());
+
+    dispatchCommand(mxComponent, u".uno:Line"_ustr, lineArgs(1500, 4000, 4500, 4000));
+    CPPUNIT_ASSERT_EQUAL(size_t(2), pDrawPage->GetObjCount());
+
+    // An arrow drawn from the right to the left keeps its start on the right.
+    dispatchCommand(mxComponent, u".uno:LineArrowEnd"_ustr, lineArgs(4500, 5000, 1500, 5000));
+    CPPUNIT_ASSERT_EQUAL(size_t(3), pDrawPage->GetObjCount());
+    std::tie(aStart, aEnd) = pointsOf(2);
+    CPPUNIT_ASSERT_EQUAL(inMm100(4500), aStart.getX());
+    CPPUNIT_ASSERT_EQUAL(inMm100(1500), aEnd.getX());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

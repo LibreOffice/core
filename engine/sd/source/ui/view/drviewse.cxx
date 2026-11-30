@@ -162,40 +162,6 @@ static std::optional<::tools::Rectangle> lcl_getRequestedRectangle(SfxRequest co
     return svx::getRequestedRectangle(rReq.GetArgs());
 }
 
-// the two points a line or a connector is to be created between, given with the request in twips
-// on the slide; FN_PARAM_4 is left out, as the rectangle function reads it as IsSticky for every
-// slot
-static std::optional<std::pair<Point, Point>> lcl_getRequestedLine(SfxRequest const& rReq)
-{
-    const SfxItemSet* pArgs = rReq.GetArgs();
-    if (!pArgs)
-        return std::nullopt;
-
-    const SfxInt32Item* pStartXItem = pArgs->GetItem<SfxInt32Item>(FN_PARAM_2, false);
-    const SfxInt32Item* pStartYItem = pArgs->GetItem<SfxInt32Item>(FN_PARAM_3, false);
-    const SfxInt32Item* pEndXItem = pArgs->GetItem<SfxInt32Item>(FN_PARAM_5, false);
-    const SfxInt32Item* pEndYItem = pArgs->GetItem<SfxInt32Item>(FN_PARAM_6, false);
-    if (!pStartXItem || !pStartYItem || !pEndXItem || !pEndYItem)
-        return std::nullopt;
-
-    constexpr sal_Int32 nMostTwips = 10000000;
-    const sal_Int32 aCoordinates[] = { pStartXItem->GetValue(), pStartYItem->GetValue(),
-                                       pEndXItem->GetValue(), pEndYItem->GetValue() };
-    for (sal_Int32 nCoordinate : aCoordinates)
-        if (std::abs(nCoordinate) > nMostTwips)
-            return std::nullopt;
-
-    auto toMm100 = [](sal_Int32 nTwips) {
-        return static_cast<::tools::Long>(
-            o3tl::convert(nTwips, o3tl::Length::twip, o3tl::Length::mm100));
-    };
-    const Point aStart(toMm100(aCoordinates[0]), toMm100(aCoordinates[1]));
-    const Point aEnd(toMm100(aCoordinates[2]), toMm100(aCoordinates[3]));
-    if (aStart == aEnd)
-        return std::nullopt;
-    return std::make_pair(aStart, aEnd);
-}
-
 /*
     A path given in twips in the form the path of an object goes out to the client: {"path":
     [{"closed": true, "points": [{"x", "y", "behindX", "behindY", "aheadX", "aheadY",
@@ -851,7 +817,7 @@ void DrawViewShell::FuPermanent(SfxRequest& rReq)
                 case SID_CONNECTOR_LINES_CIRCLE_START:
                 case SID_CONNECTOR_LINES_CIRCLE_END:
                 case SID_CONNECTOR_LINES_CIRCLES:
-                    oRequestedLine = lcl_getRequestedLine(rReq);
+                    oRequestedLine = svx::getRequestedLine(rReq.GetArgs());
                     break;
             }
             if (oRequestedLine)
@@ -1126,29 +1092,8 @@ void DrawViewShell::FuPermanent(SfxRequest& rReq)
         }
     }
 
-    // the default line lies across the middle of its rectangle; a requested one goes from its
-    // start to its end, so the arrow of the start stays at the start
     if (oRequestedLine)
-    {
-        const auto& [aStart, aEnd] = *oRequestedLine;
-        if (auto pPath = dynamic_cast<SdrPathObj*>(pObj.get()))
-        {
-            basegfx::B2DPolygon aLine;
-            aLine.append(basegfx::B2DPoint(aStart.X(), aStart.Y()));
-            aLine.append(basegfx::B2DPoint(aEnd.X(), aEnd.Y()));
-            pPath->SetPathPoly(basegfx::B2DPolyPolygon(aLine));
-        }
-        else if (auto pMeasure = dynamic_cast<SdrMeasureObj*>(pObj.get()))
-        {
-            pMeasure->SetPoint(aStart, 0);
-            pMeasure->SetPoint(aEnd, 1);
-        }
-        else if (auto pConnector = dynamic_cast<SdrEdgeObj*>(pObj.get()))
-        {
-            pConnector->SetTailPoint(true, aStart);
-            pConnector->SetTailPoint(false, aEnd);
-        }
-    }
+        svx::setRequestedLine(*pObj, *oRequestedLine);
 
     if (bTextGrows)
         lcl_letTextGrow(*pObj);
