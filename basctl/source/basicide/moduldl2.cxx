@@ -46,6 +46,7 @@
 #include <vcl/weld/weldutils.hxx>
 
 #include <com/sun/star/io/Pipe.hpp>
+#include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/ui/dialogs/XFilePicker3.hpp>
 #include <com/sun/star/ui/dialogs/XFolderPicker2.hpp>
 #include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
@@ -115,6 +116,14 @@ namespace
                 return i;
         }
         return -1;
+    }
+
+    void ShowReferenceNotPossible(weld::Window* pParent, std::u16string_view rLibName)
+    {
+        std::unique_ptr<weld::MessageDialog> xErrorBox(Application::CreateMessageDialog(
+            pParent, VclMessageType::Warning, VclButtonsType::Ok,
+            IDEResId(RID_STR_REFNOTPOSSIBLE).replaceAll("XX", rLibName)));
+        xErrorBox->run();
     }
 }
 
@@ -847,7 +856,15 @@ void ImportLib(const ScriptDocument& rDocument, weld::Dialog* pDialog,
                             OUString aModStorageURL( aModStorageURLObj.GetMainURL( INetURLObject::DecodeMechanism::NONE ) );
 
                             // create library link
-                            xModLib.set( xModLibContainer->createLibraryLink( aLibName, aModStorageURL, true ), UNO_QUERY);
+                            try
+                            {
+                                xModLib.set( xModLibContainer->createLibraryLink( aLibName, aModStorageURL, true ), UNO_QUERY);
+                            }
+                            catch (const lang::IllegalArgumentException&)
+                            {
+                                ShowReferenceNotPossible(pDialog, aLibName);
+                                continue;
+                            }
                         }
                         else
                         {
@@ -911,7 +928,15 @@ void ImportLib(const ScriptDocument& rDocument, weld::Dialog* pDialog,
                             OUString aDlgStorageURL( aDlgStorageURLObj.GetMainURL( INetURLObject::DecodeMechanism::NONE ) );
 
                             // create library link
-                            xDlgLib.set( xDlgLibContainer->createLibraryLink( aLibName, aDlgStorageURL, true ), UNO_QUERY);
+                            try
+                            {
+                                xDlgLib.set( xDlgLibContainer->createLibraryLink( aLibName, aDlgStorageURL, true ), UNO_QUERY);
+                            }
+                            catch (const lang::IllegalArgumentException&)
+                            {
+                                ShowReferenceNotPossible(pDialog, aLibName);
+                                continue;
+                            }
                         }
                         else
                         {
