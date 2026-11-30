@@ -17,6 +17,8 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
+#include <com/sun/star/beans/XPropertySet.hpp>
 #include <comphelper/string.hxx>
 #include <tools/fldunit.hxx>
 #include <vcl/svapp.hxx>
@@ -277,11 +279,25 @@ SfxManageStyleSheetPage::SfxManageStyleSheetPage(weld::Container* pPage, weld::D
 
         SfxStyleSheetBase* pPoolStyle = pPool->First(pStyle->GetFamily());
 
-        while ( pPoolStyle )
+        // tdf#173130 - Prevent pseudo CS "No Character Style" from being edited
+        OUString sNoCharStyleName;
+        if (pStyle->GetFamily() == SfxStyleFamily::Char)
+        {
+            css::uno::Reference<css::style::XStyleFamiliesSupplier> xModel(pDocShell->GetModel(),
+                                                                           css::uno::UNO_QUERY);
+            css::uno::Reference<css::container::XNameAccess> xStyles;
+            css::uno::Reference<css::container::XNameAccess> xCont = xModel->getStyleFamilies();
+            xCont->getByName(u"CharacterStyles"_ustr) >>= xStyles;
+            css::uno::Reference<css::beans::XPropertySet> xInfo;
+            xStyles->getByName(u"Standard"_ustr) >>= xInfo;
+            xInfo->getPropertyValue(u"DisplayName"_ustr) >>= sNoCharStyleName;
+        }
+
+        while (pPoolStyle)
         {
             const OUString aStr( pPoolStyle->GetName() );
             // own name as base template
-            if ( aStr != aName )
+            if ((aStr != aName) && (aStr != sNoCharStyleName))
                 m_xBaseLb->append_text(aStr);
             pPoolStyle = pPool->Next();
         }
