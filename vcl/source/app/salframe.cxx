@@ -19,6 +19,7 @@
 
 #include <salframe.hxx>
 #include <salvtables.hxx>
+#include <window.h>
 
 #include <o3tl/string_view.hxx>
 #include <rtl/ustrbuf.hxx>
@@ -35,10 +36,10 @@ SalFrame::SalFrame()
 
 SalFrame::~SalFrame() {}
 
-void SalFrame::SetCallback(vcl::Window* pWindow, SALFRAMEPROC pProc)
+void SalFrame::SetWindow(vcl::Window* pWindow)
 {
     m_pWindow = pWindow;
-    m_pProc = pProc;
+    m_pProc = m_pWindow ? ImplWindowFrameProc : nullptr;
 }
 
 // default to full-frame flushes

@@ -535,7 +535,7 @@ void Window::dispose()
         }
         if (mpWindowImpl->mpFrame) // otherwise exception during init
         {
-            mpWindowImpl->mpFrame->SetCallback( nullptr, nullptr );
+            mpWindowImpl->mpFrame->SetWindow(nullptr);
             pSVData->mpDefInst->DestroyFrame( mpWindowImpl->mpFrame );
         }
         assert (mpWindowImpl->mpFrameData->mnFocusId == nullptr);
@@ -1065,7 +1065,7 @@ void Window::ImplInit( vcl::Window* pParent, WinBits nStyle, SystemParentData* p
                 Reference< XInterface >() );
         }
 
-        pFrame->SetCallback( this, ImplWindowFrameProc );
+        pFrame->SetWindow(this);
 
         // set window frame data
         mpWindowImpl->mpFrameData     = new ImplFrameData( this );

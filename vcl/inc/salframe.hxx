@@ -292,9 +292,8 @@ public:
 
     virtual weld::Window*   GetFrameWeld() const;
 
-    // Callbacks (independent part in vcl/source/window/winproc.cxx)
-    // for default message handling return 0
-    void                    SetCallback( vcl::Window* pWindow, SALFRAMEPROC pProc );
+    // set Window, also used for callbacks
+    void SetWindow(vcl::Window* pWindow);
 
     // returns the instance set
     vcl::Window*            GetWindow() const { return m_pWindow; }
