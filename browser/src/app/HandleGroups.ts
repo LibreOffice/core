@@ -1707,23 +1707,44 @@ class ShapingHandles extends HandlesMovedOneByOne {
 			return;
 		}
 
-		const at = Number(handle.name.split('.')[2]);
-		if (!(at >= 0)) return;
+		const message = ShapingHandles.controlPointMessage(
+			this.selection.selectedObjects()[0],
+			handle,
+			to,
+		);
+		if (!message) return;
 
 		HeldSteps.hold(this.selection, handle, to, ortho);
+		app.socket.sendMessage(message);
+	}
 
-		app.socket.sendMessage(
+	/// Whether the handle is a point a custom shape is shaped by.
+	public static isACustomShapePoint(handle: SelectionHandle): boolean {
+		return handle.kind === ShapingHandles.shapingPointKind;
+	}
+
+	/// The message that moves that point of the custom shape to the place given, or null where
+	/// the handle names no point.
+	public static controlPointMessage(
+		objectId: number | undefined,
+		handle: SelectionHandle,
+		to: cool.Point,
+	): string | null {
+		const at = Number(handle.name.split('.')[2]);
+		if (objectId === undefined || !(at >= 0)) return null;
+
+		return (
 			'setobjectcontrolpoint id=' +
-				String(this.selection.selectedObjects()[0]) +
-				' at=' +
-				String(at) +
-				' x=' +
-				String(Math.round(to.x)) +
-				' y=' +
-				String(Math.round(to.y)) +
-				// The tail of a callout carries the shape along, which a drag says by having no
-				// modifier held down. Nothing here holds one yet.
-				' withtheshape=1',
+			String(objectId) +
+			' at=' +
+			String(at) +
+			' x=' +
+			String(Math.round(to.x)) +
+			' y=' +
+			String(Math.round(to.y)) +
+			// The tail of a callout carries the shape along, which a drag says by having no
+			// modifier held down. Nothing here holds one yet.
+			' withtheshape=1'
 		);
 	}
 

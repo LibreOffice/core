@@ -29,6 +29,10 @@ class ShapingInteraction extends SelectionInteraction {
 	/// The steps a handle of a measurement snaps to while Ctrl or Alt is held, or nothing.
 	private snap: 'whole' | 'tenth' | null = null;
 
+	/// The copies the engine holds while a point of a custom shape is dragged, so the ghost shows
+	/// the shape as the point leaves it; null before the first move and for other handles.
+	private clones: CloneInteraction | null = null;
+
 	constructor(selection: SelectionSection, handle: SelectionHandle) {
 		super(selection);
 
@@ -72,7 +76,31 @@ class ShapingInteraction extends SelectionInteraction {
 				: event.altKey ? 'tenth'
 				: null;
 		}
+		this.askForTheCopies();
 		this.selection.redraw();
+	}
+
+	/// Sends the point of a custom shape where the drag has taken it, for the copies the engine
+	/// holds; the first move begins the drag on copies.
+	private askForTheCopies(): void {
+		if (
+			!ShapingHandles.isACustomShapePoint(this.handle) ||
+			!CloneInteraction.enabled()
+		)
+			return;
+		const objectIds = this.selection.selectedObjects();
+		const message = ShapingHandles.controlPointMessage(
+			objectIds[0],
+			this.handle,
+			this.shownAt(),
+		);
+		if (objectIds.length !== 1 || !message) return;
+
+		if (!this.clones)
+			this.clones = CloneInteraction.begin([objectIds[0]], () =>
+				this.selection.redraw(),
+			);
+		this.clones.change(message);
 	}
 
 	/*
@@ -83,7 +111,13 @@ class ShapingInteraction extends SelectionInteraction {
 	public finish(to: cool.SimplePoint, event?: MouseEvent): void {
 		this.move(to, event);
 
+		// the copies go first, so the change handed over goes to the object
+		this.clones?.end();
 		this.selection.handOverTheDrag(this.handle, this.shownAt(), this.ortho);
+	}
+
+	public cancel(): void {
+		this.clones?.cancel();
 	}
 
 	public handles(known: SelectionHandle[]): SelectionHandle[] {

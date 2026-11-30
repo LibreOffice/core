@@ -737,6 +737,12 @@ color of their own, since they are the object's defaults and not points someone 
 - While a path point or a weight is dragged, the path is shown as it will be, with thin lines
   to the weights.
 - While a picture is cropped, the part of the graphic outside the window is shown faded.
+- While a yellow handle of a custom shape is dragged, the shape is shown as the handle leaves
+  it, with fat lines, fills and text as they will be, and a thin line along its flat outline over
+  it. For a shape with 3D on (extrusion) that line is the flat shape the handle acts on, which
+  the 3D picture hides. The shape comes from the engine, so it follows the mouse a moment later,
+  on a slow connection less often; the handle itself stays under the mouse. Where the engine
+  needs longer than a second to answer, the drag goes on with the handle alone.
 - Dragging past the edge of the view scrolls it: the further out the mouse is, the faster,
   starting gently and growing up to a fast scroll. The drag goes on under the mouse while the
   view moves, so you can drag an object to a place that was out of view.
@@ -885,7 +891,7 @@ in the sections above.
 | Freehand line | Drawn by hand and fitted with curves (see Creating a polygon or a curve) | As a curve | - |
 | Text box, title, outline | As in the office | As a rectangle; double click, typing, F2 or Return edits the text | - |
 | Callout | As in the office | As a rectangle, plus the tail end; the tail is laid out live | - |
-| Custom shape, Fontwork | As in the office | As a rectangle, plus the yellow handles on their rails | No live shape while a yellow handle is dragged |
+| Custom shape, Fontwork | As in the office | As a rectangle, plus the yellow handles on their rails; the shape and its flat outline follow a yellow handle while it is dragged | - |
 | Dimension line | As in the office | Its ends, help lines and the line itself (see Dimension lines) | - |
 | Connector | As in the office | Ends and middle handles, tied to glue points (see section 4) | - |
 | Group, diagram | As in the office, with a band | Enter, leave, the band's buttons (see section 3) | - |
@@ -1056,6 +1062,7 @@ steps from where the object stood.
 | vectorHoldBackSeen | 700 | How long that notice is fully seen, in milliseconds. |
 | vectorHoldBackFading | 400 | How long it then takes to fade away, in milliseconds, 1 or more. |
 | vectorCaretRestDelay | 300 | How long the caret moved in a text rests before the engine is told where it is, in milliseconds. The engine then shows it to the toolbar and the other views. |
+| vectorEngineGhosts | 1000 | While a yellow handle of a custom shape is dragged, the engine draws the shape as the handle leaves it, as long as it answers within this many milliseconds; a drag whose answer takes longer goes on with the handle alone. 0 switches it off. |
 
 ### Editing inside a group
 

@@ -694,6 +694,7 @@ COOL_JS_LST =\
 	src/canvas/sections/TurningInteraction.ts \
 	src/canvas/sections/ShearingInteraction.ts \
 	src/canvas/sections/MovingInteraction.ts \
+	src/canvas/sections/CloneInteraction.ts \
 	src/canvas/sections/ShapingInteraction.ts \
 	src/canvas/sections/PolygonDrag.ts \
 	src/canvas/sections/SelectionSection.ts \

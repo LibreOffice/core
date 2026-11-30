@@ -2152,6 +2152,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.tellTheStatusBar();
 		this.drawTheMotionPaths();
 		this.drawTheInteraction();
+		this.drawTheCopies();
 		this.drawTheConnectorsAwaitingAnswer();
 		this.drawTheOutline();
 
@@ -2865,6 +2866,39 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.drawTheTiedConnectors(data, matrix);
 
 		this.context.restore();
+	}
+
+	/*
+		Draws the copies a drag runs on in the engine, as the engine answered them last: half
+		see-through like any ghost, and the flat outline of a custom shape over them as a thin
+		line, which shows the shape the drag acts on also where the copy shows an extrusion.
+	*/
+	private drawTheCopies(): void {
+		const clones = CloneInteraction.drawn();
+		const data = clones ? RenderGeometrySection.currentPart() : null;
+		if (!clones || !data) return;
+
+		this.context.save();
+		this.context.setTransform(1, 0, 0, 1, 0, 0);
+		const origin = new cool.SimplePoint(0, 0);
+		this.context.translate(origin.vX, origin.vY);
+		this.context.scale(app.twipsToPixels, app.twipsToPixels);
+		this.context.globalAlpha = 0.5;
+		RenderManager.renderObjectsWith(
+			this.context,
+			clones.withTheCopies(data),
+			clones.ids(),
+			cool.Matrix2D.IDENTITY,
+		);
+		this.context.restore();
+
+		const outline = clones.outline();
+		if (outline)
+			SelectionSection.strokeOutline(
+				this.context,
+				outline,
+				HandleLook.outlineOfADrag,
+			);
 	}
 
 	/// Which objects the selection holds, so that an interaction can draw them.

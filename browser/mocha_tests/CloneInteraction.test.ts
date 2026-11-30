@@ -1,0 +1,149 @@
+/* -*- js-indent-level: 8; fill-column: 100 -*- */
+/*
+ * Copyright the Collabora Office contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+describe('A drag on copies in the engine', function () {
+	let sent: string[];
+	let savedSend: any;
+	let savedNow: () => number;
+	let savedPrefs: any;
+	let limit: number;
+
+	// the answers of the engine reach every listener the drag registered, once for all tests
+	const listeners: ((event: any) => void)[] = [];
+	before(function () {
+		app.map = Object.assign({}, app.map, {
+			on: (name: string, listener: (event: any) => void) => {
+				if (name === 'commandvalues') listeners.push(listener);
+			},
+		});
+	});
+
+	beforeEach(function () {
+		installFakeClock();
+		savedNow = Date.now;
+		Date.now = () => clockNow;
+		sent = [];
+		savedSend = app.socket.sendMessage;
+		app.socket.sendMessage = (message: string) => sent.push(message);
+		savedPrefs = window.prefs;
+		limit = 1000;
+		(window as any).prefs = { getNumber: () => limit };
+	});
+
+	afterEach(function () {
+		app.socket.sendMessage = savedSend;
+		Date.now = savedNow;
+		(window as any).prefs = savedPrefs;
+		restoreClock();
+	});
+
+	function generationOf(message: string): number {
+		return Number(/Generation=(\d+)/.exec(message)?.[1]);
+	}
+
+	function answer(generation: number): void {
+		for (const listener of listeners)
+			listener({
+				commandName: '.uno:InteractionGhost',
+				commandValues: {
+					generation: generation,
+					interaction: true,
+					objects: [{ id: 5, primitives: [] }],
+					outlines: [{ id: 5, outline: [{ points: [{ x: 0, y: 0 }] }] }],
+				},
+			});
+	}
+
+	function changesSent(): string[] {
+		return sent.filter((message) => message.startsWith('move '));
+	}
+
+	it('asks at most every 50 ms, and for the newest place only', function () {
+		const drag = CloneInteraction.begin([5], () => {});
+		const generation = generationOf(sent[0]);
+		drag.change('move 1');
+		drag.change('move 2');
+		drag.change('move 3');
+		nodeassert.deepStrictEqual(changesSent(), ['move 1']);
+
+		// the answer comes quickly, the next place waits for the gap
+		advanceClock(10);
+		answer(generation);
+		nodeassert.deepStrictEqual(changesSent(), ['move 1']);
+		advanceClock(40);
+		nodeassert.deepStrictEqual(changesSent(), ['move 1', 'move 3']);
+		drag.cancel();
+	});
+
+	it('does not ask again for the place asked last', function () {
+		const drag = CloneInteraction.begin([5], () => {});
+		const generation = generationOf(sent[0]);
+		drag.change('move 1');
+		advanceClock(60);
+		answer(generation);
+		drag.change('move 1');
+		advanceClock(60);
+		nodeassert.deepStrictEqual(changesSent(), ['move 1']);
+		drag.cancel();
+	});
+
+	it('draws the copies the engine answered', function () {
+		const drag = CloneInteraction.begin([5], () => {});
+		drag.change('move 1');
+		answer(generationOf(sent[0]));
+		nodeassert.deepStrictEqual(drag.ids(), [5]);
+		nodeassert.strictEqual(drag.outline()?.length, 1);
+		drag.cancel();
+		nodeassert.strictEqual(CloneInteraction.drawn(), null);
+	});
+
+	it('goes without copies once an answer takes longer than the setting', function () {
+		limit = 1000;
+		const drag = CloneInteraction.begin([5], () => {});
+		const generation = generationOf(sent[0]);
+		drag.change('move 1');
+		advanceClock(1500);
+		answer(generation);
+		nodeassert.deepStrictEqual(drag.ids(), []);
+
+		// the rest of this drag asks nothing more
+		drag.change('move 2');
+		advanceClock(100);
+		nodeassert.deepStrictEqual(changesSent(), ['move 1']);
+		drag.cancel();
+	});
+
+	it('runs no drag on copies with the setting at 0', function () {
+		limit = 0;
+		nodeassert.strictEqual(CloneInteraction.enabled(), false);
+	});
+
+	it('takes no answer of an earlier drag', function () {
+		const first = CloneInteraction.begin([5], () => {});
+		const earlier = generationOf(sent[0]);
+		first.cancel();
+		const drag = CloneInteraction.begin([5], () => {});
+		drag.change('move 1');
+		answer(earlier);
+		nodeassert.deepStrictEqual(drag.ids(), []);
+		drag.cancel();
+	});
+
+	it('ends with a message of its own', function () {
+		const drag = CloneInteraction.begin([5], () => {});
+		drag.end();
+		nodeassert.ok(
+			sent[sent.length - 1].startsWith(
+				'commandvalues command=.uno:EndInteraction?Generation=',
+			),
+		);
+	});
+});
