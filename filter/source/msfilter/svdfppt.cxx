@@ -5918,7 +5918,7 @@ void PPTPortionObj::ApplyTo(  SfxItemSet& rSet, SdrPowerPointImport& rManager, T
                         BitmapScopedReadAccess pAcc(aBmp);
                         if( pAcc )
                         {
-                            sal_uLong nRt = 0, nGn = 0, nBl = 0;
+                            sal_uInt32 nRt = 0, nGn = 0, nBl = 0;
                             const tools::Long nWidth = aSize.Width();
                             const tools::Long nHeight = aSize.Height();
 
