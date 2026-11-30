@@ -25,7 +25,7 @@ scripts/make-source-tarball.sh coda-26.04.4.1-1 /tmp/out
 The tag's product prefix is dropped for the version, so the example gives
 `collabora-office-26.04.4.1-1.tar.xz`, and the port's `DISTVERSION` is
 `26.04.4.1-1`. Publish the tarball under
-`https://www.collaboraoffice.com/downloads/collabora-office/src/`, the
+`https://pkgs.collaboraoffice.com/downloads/collabora-office/src/`, the
 `MASTER_SITES` entry the port fetches from.
 
 ## Branding

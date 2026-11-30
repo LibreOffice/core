@@ -33,7 +33,7 @@ The port fetches two kinds of files: the release source tarball from the Collabo
 ## 3. Deliverables of a release, in one list
 
 - A release tag, the same name in the online repository and in the translations repository, for example `coda-26.04.4.1-1`.
-- `collabora-office-<version>.tar.xz`, made by `scripts/make-source-tarball.sh` from that tag and published at `https://www.collaboraoffice.com/downloads/collabora-office/src/`. The version is the tag without its product prefix, so `coda-26.04.4.1-1` gives `collabora-office-26.04.4.1-1.tar.xz`.
+- `collabora-office-<version>.tar.xz`, made by `scripts/make-source-tarball.sh` from that tag and published at `https://pkgs.collaboraoffice.com/downloads/collabora-office/src/`. The version is the tag without its product prefix, so `coda-26.04.4.1-1` gives `collabora-office-26.04.4.1-1.tar.xz`.
 - An updated port: `Makefile` with the new `DISTVERSION`; regenerated `distinfo`; regenerated `pkg-plist` if the installed file set changed.
 - A `poudriere testport` log showing a clean build.
 - A Bugzilla report with the patch, or for the first release the new port directory.
@@ -106,7 +106,7 @@ scripts/make-source-tarball.sh coda-26.04.4.1-1 /tmp/out
 
 Expected result: the script prints the path and the SHA256 of `/tmp/out/collabora-office-26.04.4.1-1.tar.xz`. The tarball is about 400 MB and takes three minutes; the script works with GNU and BSD tar, so it runs on the FreeBSD machine as well as on Linux; it contains the monorepo tree at the tag, including the engine sources and the npm shrinkpack, plus the translations under `engine/translations`. The script refuses to run if the tag is missing in either repository.
 
-Publish the file at `https://www.collaboraoffice.com/downloads/collabora-office/src/collabora-office-26.04.4.1-1.tar.xz`. The URL must be permanent: the FreeBSD builders fetch it every time they rebuild the package, which happens whenever a dependency changes, for years.
+Publish the file at `https://pkgs.collaboraoffice.com/downloads/collabora-office/src/collabora-office-26.04.4.1-1.tar.xz`. The URL must be permanent: the FreeBSD builders fetch it every time they rebuild the package, which happens whenever a dependency changes, for years.
 
 ### 5.3 Port Makefile
 

@@ -5,7 +5,7 @@ PORTNAME=	collabora-office
 # it for every release, together with distinfo; see qt/freebsd/RELEASE.md.
 DISTVERSION=	26.04.4.1-1
 CATEGORIES=	editors
-MASTER_SITES=	https://www.collaboraoffice.com/downloads/collabora-office/src/ \
+MASTER_SITES=	https://pkgs.collaboraoffice.com/downloads/collabora-office/src/ \
 		https://gerrit.collaboraoffice.com/src/:src \
 		https://gerrit.collaboraoffice.com/extern/:extern \
 		https://gerrit.collaboraoffice.com/src/:poco

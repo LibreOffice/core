@@ -251,7 +251,7 @@ If you just want a pre-built package instead of compiling:
     sudo snap install collabora-office --channel=latest/edge
     ```
 * **Flatpak** — download the **Collabora Office Linux Flatpak snapshots**:
-    👉 https://www.collaboraoffice.com/downloads/Collabora-Office-Linux-Snapshot/
+    👉 https://pkgs.collaboraoffice.com/downloads/Collabora-Office-Linux-Snapshot/
 
 # Release helpers
 
