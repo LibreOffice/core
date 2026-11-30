@@ -480,7 +480,7 @@ bool FileServerRequestHandler::authenticateAdmin(const Poco::Net::HTTPBasicCrede
     cookie.setPath(COOLWSD::ServiceRoot + "/browser/dist/");
     cookie.setSecure(ConfigUtil::isSslEnabled());
     cookie.setHttpOnly(true);
-    if (!response.addCookie(cookie.toString()))
+    if (!response.add("Set-Cookie", cookie.toString()))
     {
         // The console session lives in this cookie, so the login only counts once it is on the
         // response.

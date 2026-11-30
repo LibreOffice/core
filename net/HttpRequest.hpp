@@ -1363,10 +1363,6 @@ public:
     /// Set the Content-Length header. Returns false when the field could not be set.
     bool setContentLength(int64_t length) { return _header.setContentLength(length); }
 
-    /// Adds a new "Cookie" header entry with the given content. Returns false, and adds nothing,
-    /// when the content holds a byte a field cannot carry.
-    bool addCookie(const std::string& cookie) { return _header.addCookie(cookie); }
-
     /// Get a header entry value by key, if found, defaulting to @def, if missing.
     [[nodiscard]] std::string get(const std::string& key,
                                   const std::string& def = std::string()) const
