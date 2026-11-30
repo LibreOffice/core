@@ -13,11 +13,13 @@
 
 #include "RequestDetails.hpp"
 
+#include <common/FileUtil.hpp>
 #include <net/HttpRequest.hpp>
 #include <net/Socket.hpp>
 
 #include <Poco/URI.h>
 
+#include <cstddef>
 #include <functional>
 #include <istream>
 #include <memory>
@@ -64,8 +66,7 @@ private:
     void doLock(const std::shared_ptr<TerminatingPoll>& poll, const Poco::URI& uri);
     void handleLockResponse(const std::shared_ptr<TerminatingPoll>& poll, const Poco::URI& uri,
                             const std::shared_ptr<http::Session>& session);
-    void doUpload(const std::shared_ptr<TerminatingPoll>& poll, const Poco::URI& uri,
-                  const std::string& body);
+    void doUpload(const std::shared_ptr<TerminatingPoll>& poll, const Poco::URI& uri);
     void answerUploaded(std::shared_ptr<TerminatingPoll> const & poll,
                         std::string const & wopiResponse);
     /// Unlocks the file, unless an editor on /cool/ws holds the lock, then runs afterUnlock.
@@ -84,7 +85,10 @@ private:
     /// The fields of the downloaded body that hold a stored secret. The lists have static
     /// storage duration.
     std::span<const std::string_view> _secretFields;
-    std::string _uploadBody;
+    // The upload, in the file _uploadPath of a directory of its own that goes away with this proxy:
+    std::unique_ptr<FileUtil::OwnedFile> _uploadDir;
+    std::string _uploadPath;
+    std::size_t _uploadSize;
     std::string _uploadLastModifiedTime;
     // Whether the upload was tried again, or checked in storage, after a temporary error or no
     // answer from the host:

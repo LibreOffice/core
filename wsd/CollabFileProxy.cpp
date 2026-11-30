@@ -17,6 +17,7 @@
 #include <wsd/COOLWSD.hpp>
 #include <wsd/ClientRequestDispatcher.hpp>
 #include <Common.hpp>
+#include <common/JailUtil.hpp>
 #include <common/SettingsSecrets.hpp>
 #include <wsd/DocumentBroker.hpp>
 #include <HttpHelper.hpp>
@@ -31,11 +32,12 @@
 #include <wsd/wopi/StorageConnectionManager.hpp>
 
 #include <algorithm>
+#include <fstream>
 #include <string_view>
 
 #include <Poco/Exception.h>
 #include <Poco/JSON/Parser.h>
-#include <Poco/SHA2Engine.h>
+#include <Poco/StreamCopier.h>
 #include <Poco/URI.h>
 
 #include <atomic>
@@ -330,8 +332,24 @@ void CollabFileProxy::handleUploadRequest(const std::string& targetUrl,
         return;
     }
 
-    // Read the POST body
-    _uploadBody = std::string(std::istreambuf_iterator<char>(message), {});
+    // The upload goes to a file in a directory of its own (which createRandomTmpDir could not make
+    // when it returns its root), so that memory holds no more than a part of it at a time:
+    std::string const root = COOLWSD::ChildRoot + JailUtil::CHILDROOT_TMP_INCOMING_PATH;
+    std::string const uploadDir = FileUtil::createRandomTmpDir(root);
+    bool written = false;
+    if (uploadDir != root) {
+        _uploadDir = std::make_unique<FileUtil::OwnedFile>(uploadDir, true);
+        _uploadPath = uploadDir + "/upload";
+        std::ofstream file(_uploadPath, std::ios::binary);
+        _uploadSize = Poco::StreamCopier::copyStream(message, file);
+        file.close();
+        written = !file.fail();
+    }
+    if (!written) {
+        LOG_ERR("CollabFileProxy: cannot store the upload in [" << uploadDir << ']');
+        HttpHelper::sendErrorAndShutdown(http::StatusCode::InternalServerError, socket);
+        return;
+    }
     _uploadLastModifiedTime = lastModifiedTime;
 
     // Parse the target URL and add access token; the URL may already
@@ -351,7 +369,7 @@ void CollabFileProxy::handleUploadRequest(const std::string& targetUrl,
             if (supportsLocks)
                 doLock(poll, uri);
             else
-                doUpload(poll, uri, _uploadBody);
+                doUpload(poll, uri);
         });
 }
 
@@ -419,7 +437,7 @@ void CollabFileProxy::handleLockResponse(const std::shared_ptr<TerminatingPoll>&
         LOG_WRN("CollabFileProxy: LOCK returned " << statusCode << ", uploading unlocked");
     }
 
-    doUpload(poll, uri, _uploadBody);
+    doUpload(poll, uri);
 }
 
 void CollabFileProxy::doDownload(const std::shared_ptr<TerminatingPoll>& poll,
@@ -548,10 +566,10 @@ void CollabFileProxy::doDownload(const std::shared_ptr<TerminatingPoll>& poll,
 }
 
 void CollabFileProxy::doUpload(const std::shared_ptr<TerminatingPoll>& poll,
-                               const Poco::URI& uri, const std::string& body)
+                               const Poco::URI& uri)
 {
     const std::string uriAnonym = Anonymizer::anonymizeUrl(uri.toString());
-    LOG_DBG("CollabFileProxy: uploading " << body.size()
+    LOG_DBG("CollabFileProxy: uploading " << _uploadSize
             << " bytes to [" << uriAnonym << ']');
 
     // The poll keeps the session alive until it finishes, and the session's callback keeps this
@@ -564,8 +582,7 @@ void CollabFileProxy::doUpload(const std::shared_ptr<TerminatingPoll>& poll,
     httpRequest.setVerb(http::Request::VERB_POST);
     httpRequest.set("X-WOPI-Override", "PUT");
     httpRequest.setContentType("application/octet-stream");
-    httpRequest.setContentLength(body.size());
-    httpRequest.setBody(body);
+    httpRequest.setBodyFile(_uploadPath);
     // Have the WOPI host refuse the upload if storage no longer has the version that the client
     // edited:
     if (!_uploadLastModifiedTime.empty()) {
@@ -579,7 +596,7 @@ void CollabFileProxy::doUpload(const std::shared_ptr<TerminatingPoll>& poll,
     const auto startTime = std::chrono::steady_clock::now();
 
     http::Session::FinishedCallback finishedCallback =
-        [this, poll, uri, startTime, uriAnonym, bodySize = body.size(),
+        [this, poll, uri, startTime, uriAnonym, bodySize = _uploadSize,
          keepalive = shared_from_this()](const std::shared_ptr<http::Session>& session)
     {
         if (SigUtil::getShutdownRequestFlag())
@@ -651,7 +668,7 @@ void CollabFileProxy::doUpload(const std::shared_ptr<TerminatingPoll>& poll,
             _uploadRetried = true;
             if (_uploadLastModifiedTime.empty()) {
                 LOG_WRN("CollabFileProxy: repeating the forced PutFile after " << statusCode);
-                doUpload(poll, uri, _uploadBody);
+                doUpload(poll, uri);
             } else {
                 checkUploadOutcome(poll, uri);
             }
@@ -792,7 +809,7 @@ void CollabFileProxy::checkUploadOutcome(
             JsonUtil::findJSONValue(info, "LastModifiedTime", lastModifiedTime);
             if (lastModifiedTime == _uploadLastModifiedTime) {
                 LOG_WRN("CollabFileProxy: the PutFile did not land, repeating it");
-                doUpload(poll, uri, _uploadBody);
+                doUpload(poll, uri);
                 return;
             }
 
@@ -804,11 +821,9 @@ void CollabFileProxy::checkUploadOutcome(
             if (storageHash.empty()) {
                 std::size_t size = 0;
                 JsonUtil::findJSONValue(info, "Size", size);
-                isUploaded = size == _uploadBody.size();
+                isUploaded = size == _uploadSize;
             } else {
-                Poco::SHA2Engine engine(Poco::SHA2Engine::SHA_256);
-                engine.update(_uploadBody.data(), _uploadBody.size());
-                isUploaded = storageHash == Util::base64Encode(engine.digest());
+                isUploaded = storageHash == FileUtil::sha256Base64(_uploadPath);
             }
 
             if (isUploaded) {
