@@ -2579,6 +2579,22 @@ class Socket {
 		}
 	}
 
+	// Tells the user why the document reloaded, once the new version has loaded.
+	private _explainConflictReload(e: { status: boolean }): void {
+		if (!e.status) return;
+		this._map.off('docloaded', this._explainConflictReload, this);
+		this._map.uiManager.showSnackbar(
+			_(
+				'Document has been changed in storage, so it was reloaded with the new version.',
+			),
+			null,
+			null,
+			-1,
+			false,
+			true,
+		);
+	}
+
 	// 'close: ' message.
 	private _onCloseMsg(textMsg: string): void {
 		textMsg = textMsg.substring('close: '.length);
@@ -2623,6 +2639,8 @@ class Socket {
 			}, timeoutMs);
 		} else if (textMsg.startsWith('documentconflict')) {
 			showMsgAndReload = true;
+			// The map holds a listener with the same context only once.
+			this._map.on('docloaded', this._explainConflictReload, this);
 		} else if (textMsg.startsWith('versionrestore:')) {
 			textMsg = textMsg.substring('versionrestore:'.length).trim();
 			if (textMsg === 'prerestore_ack') {
