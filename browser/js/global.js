@@ -2075,6 +2075,9 @@ function showWelcomeSVG() {
 	// The /cool/collab protocol number that this client speaks (see wsd/protocol.txt):
 	global.collab.protocol = 1;
 
+	// One ID for the life of this page, sent on every connect and reconnect.
+	global.collab.pageId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+
 	// Open the /cool/collab/ws WebSocket and sign in with accessToken.
 	// The arguments are as for collab.fetchFile above.
 	// It resolves with the file properties that coolwsd sends with authenticated.
@@ -2086,18 +2089,19 @@ function showWelcomeSVG() {
 		// socket close.
 		global.collab.coolServer = coolServer || global.serviceRoot || '';
 		const protocol = '&protocol=' + global.collab.protocol;
+		const page = '&page=' + global.collab.pageId;
 		return new Promise(function(resolve, reject) {
 			var wsUrl;
 			if (coolServer) {
 				wsUrl = coolServer.replace(/^https?:/, function(s) {
 					return s === 'https:' ? 'wss:' : 'ws:';
 				}) + '/cool/collab/ws?WOPISrc=' + encodeURIComponent(wopiSrc)
-					+ protocol;
+					+ protocol + page;
 			} else {
 				var wsProtocol = global.location.protocol === 'https:' ? 'wss:' : 'ws:';
 				wsUrl = wsProtocol + '//' + global.location.host +
 					global.serviceRoot + '/cool/collab/ws?WOPISrc='
-					+ encodeURIComponent(wopiSrc) + protocol;
+					+ encodeURIComponent(wopiSrc) + protocol + page;
 			}
 
 			global.app.console.log('Connecting to collab endpoint: ' + wsUrl);
