@@ -213,7 +213,6 @@ const _codaReconnect = function() {
 	}
 
 	const info = window._codaRemoteInfo;
-	const ws = global.collab.ws;
 
 	const isRemoteDocument = !!info;
 	const isClosing = global.collab.left;
@@ -221,8 +220,9 @@ const _codaReconnect = function() {
 	if (!isRemoteDocument || isClosing || isOnServer)
 		return;
 
-	const isConnectedOrConnecting = ws && ws.readyState !== WebSocket.CLOSED;
-	if (isConnectedOrConnecting)
+	// A socket that failed its sign-in can still be closing, so the sign-in state decides.
+	const isSignedInOrSigningIn = global.collab.signedIn || _codaSigningIn !== null;
+	if (isSignedInOrSigningIn)
 		return;
 
 	const rejoin = function() {
