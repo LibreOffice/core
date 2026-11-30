@@ -236,17 +236,17 @@ public:
                                         // resp. next biggest value
     bool SeekPosExact(tools::Long nPos);
     sal_Int32 Where() const
-        { return ( m_nIdx >= m_nIMax ) ? SAL_MAX_INT32 : m_pPLCF_PosArray[m_nIdx]; }
+        { return ( m_nIdx < 0 || m_nIdx >= m_nIMax ) ? SAL_MAX_INT32 : m_pPLCF_PosArray[m_nIdx]; }
     bool Get(WW8_CP& rStart, void*& rpValue) const;
     bool GetData(tools::Long nIdx, WW8_CP& rPos, void*& rpValue) const;
 
     const void* GetData( tools::Long nInIdx ) const
     {
-        return ( nInIdx >= m_nIMax ) ? nullptr
+        return ( nInIdx < 0 || nInIdx >= m_nIMax ) ? nullptr
             : static_cast<const void*>(&m_pPLCF_Contents[nInIdx * m_nStru]);
     }
     sal_Int32 GetPos( tools::Long nInIdx ) const
-        { return ( nInIdx >= m_nIMax ) ? SAL_MAX_INT32 : m_pPLCF_PosArray[nInIdx]; }
+        { return ( nInIdx < 0 || nInIdx >= m_nIMax ) ? SAL_MAX_INT32 : m_pPLCF_PosArray[nInIdx]; }
 
     void advance()
     {
@@ -328,7 +328,7 @@ public:
 
     const void* GetData( sal_Int32 nInIdx ) const
     {
-        return ( nInIdx >= m_nIMax ) ? nullptr :
+        return ( nInIdx < 0 || nInIdx >= m_nIMax ) ? nullptr :
             static_cast<const void*>(&m_pPLCF_Contents[nInIdx * m_nStru]);
     }
 };

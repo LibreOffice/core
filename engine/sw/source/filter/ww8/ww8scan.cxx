@@ -2245,7 +2245,7 @@ bool WW8PLCFspecial::Get(WW8_CP& rPos, void*& rpValue) const
 
 bool WW8PLCFspecial::GetData(tools::Long nInIdx, WW8_CP& rPos, void*& rpValue) const
 {
-    if ( nInIdx >= m_nIMax )
+    if ( nInIdx < 0 || nInIdx >= m_nIMax )
     {
         rPos = WW8_CP_MAX;
         return false;
@@ -2501,7 +2501,7 @@ bool WW8PLCF::SeekPos(WW8_CP nPos)
 
 bool WW8PLCF::Get(WW8_CP& rStart, WW8_CP& rEnd, void*& rpValue) const
 {
-    if ( m_nIdx >= m_nIMax )
+    if ( m_nIdx < 0 || m_nIdx >= m_nIMax )
     {
         rStart = rEnd = WW8_CP_MAX;
         return false;
@@ -2514,7 +2514,7 @@ bool WW8PLCF::Get(WW8_CP& rStart, WW8_CP& rEnd, void*& rpValue) const
 
 WW8_CP WW8PLCF::Where() const
 {
-    if ( m_nIdx >= m_nIMax )
+    if ( m_nIdx < 0 || m_nIdx >= m_nIMax )
         return WW8_CP_MAX;
 
     return m_pPLCF_PosArray[m_nIdx];
@@ -2596,7 +2596,7 @@ bool WW8PLCFpcd_Iter::SeekPos(tools::Long nPos)
 
 bool WW8PLCFpcd_Iter::Get(WW8_CP& rStart, WW8_CP& rEnd, void*& rpValue) const
 {
-    if( m_nIdx >= m_rPLCF.m_nIMax )
+    if( m_nIdx < 0 || m_nIdx >= m_rPLCF.m_nIMax )
     {
         rStart = rEnd = WW8_CP_MAX;
         return false;
@@ -2609,7 +2609,7 @@ bool WW8PLCFpcd_Iter::Get(WW8_CP& rStart, WW8_CP& rEnd, void*& rpValue) const
 
 sal_Int32 WW8PLCFpcd_Iter::Where() const
 {
-    if ( m_nIdx >= m_rPLCF.m_nIMax )
+    if ( m_nIdx < 0 || m_nIdx >= m_rPLCF.m_nIMax )
         return SAL_MAX_INT32;
 
     return m_rPLCF.m_pPLCF_PosArray[m_nIdx];
