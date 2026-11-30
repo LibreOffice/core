@@ -88,9 +88,6 @@ public:
     /// The index in the standard page list of rDoc of the page holding rGuid, or -1 for none.
     static sal_Int32 GetPageIndex(const SdDrawDocument& rDoc, std::u16string_view rGuid);
 
-    /// Whether rUrl names a file on this machine: a file URL with no host.
-    static bool IsLocalFile(std::u16string_view rUrl);
-
     /** The file the pages linked to the file rFileName are read from, or empty when nothing reads
         them.
 

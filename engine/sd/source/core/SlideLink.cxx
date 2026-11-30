@@ -38,13 +38,6 @@ constexpr OUString gOriginReference = u"vnd.collabora.slide-origin:self"_ustr;
 
 /// The name ODF keeps for a slide of no name of its own, before the position of the slide.
 constexpr OUString gPositionNamePrefix = u"page"_ustr;
-
-/// Whether rUrl names a file on this machine.
-bool isLocalFile(std::u16string_view rUrl)
-{
-    const INetURLObject aUrl(rUrl);
-    return aUrl.GetProtocol() == INetProtocol::File && aUrl.GetHost().isEmpty();
-}
 }
 
 OUString SlideLink::OriginReference() { return gOriginReference; }
@@ -88,7 +81,6 @@ OUString SlideLink::NormaliseGuid(std::u16string_view rGuid)
     return aGuid.isEmpty() ? OUString() : aGuid.getOUString();
 }
 
-bool SlideLink::IsLocalFile(std::u16string_view rUrl) { return isLocalFile(rUrl); }
 
 bool SlideLink::IsReadableSourceString(std::u16string_view rValue)
 {
@@ -125,7 +117,7 @@ OUString SlideLink::GetSourceFile(std::u16string_view rFileName)
         return OUString();
 
     // A document served by a kit holds no capability to reach anything but this machine.
-    if (comphelper::COKit::isActive() && !isLocalFile(rFileName))
+    if (comphelper::COKit::isActive() && !INetURLObject(rFileName).IsLocalFile())
         return OUString();
 
     return OUString(rFileName);

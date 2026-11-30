@@ -27,6 +27,7 @@
 #include <svl/undo.hxx>
 #include <tools/Guid.hxx>
 #include <tools/json_writer.hxx>
+#include <tools/urlobj.hxx>
 
 #include <DrawDocShell.hxx>
 #include <SlideContentHash.hxx>
@@ -1188,7 +1189,7 @@ sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& r
         return -1;
 
     // The slides come from a file on this machine, so that a refresh needs no network.
-    if (!SlideLink::IsLocalFile(rFileUrl))
+    if (!INetURLObject(rFileUrl).IsLocalFile())
     {
         SAL_WARN("sd", "slide link refresh: the slides are not staged in a file on this machine");
         return -1;

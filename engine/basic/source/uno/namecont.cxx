@@ -2696,10 +2696,7 @@ bool SfxLibraryContainer::isAllowedLibraryLink( std::u16string_view rStorageURL 
     if (o3tl::starts_with(rStorageURL, sUserBasicVariablePrefix)
         || o3tl::starts_with(rStorageURL, sInstBasicVariablePrefix))
         return true;
-    INetURLObject aURL(rStorageURL);
-    // On Windows a path that starts with // names a network share.
-    return aURL.GetProtocol() == INetProtocol::File && aURL.GetHost().isEmpty()
-           && !aURL.GetURLPath(INetURLObject::DecodeMechanism::WithCharset).startsWith("//");
+    return INetURLObject(rStorageURL).IsLocalFile();
 }
 
 OUString SfxLibraryContainer::expand_url( const OUString& url )
