@@ -853,6 +853,54 @@ $color-navigator-tab: false !default;
 	@if $img-grow { #{$notdark} .unoGrow .unobutton img, #{$notdark} .overflow-button-home-font .unobutton img, #{$notdark} .overflow-button-home-character .unobutton img {background-image: url($img-grow); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-shrink { #{$notdark} .unoShrink .unobutton img {background-image: url($img-shrink); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-graphicdialog { #{$notdark} .ui-combobox-entry.unoGraphicDialog img {content: url($img-graphicdialog)}}
+	/// Context menu entries of commands that have a variable already
+	@if $img-wrapoff { #{$notdark} .ui-combobox-entry.unoWrapOff img {content: url($img-wrapoff)}}
+	@if $img-wrapon { #{$notdark} .ui-combobox-entry.unoWrapOn img {content: url($img-wrapon)}}
+	@if $img-wrapideal { #{$notdark} .ui-combobox-entry.unoWrapIdeal img {content: url($img-wrapideal)}}
+	@if $img-wrapleft { #{$notdark} .ui-combobox-entry.unoWrapLeft img {content: url($img-wrapleft)}}
+	@if $img-wrapright { #{$notdark} .ui-combobox-entry.unoWrapRight img {content: url($img-wrapright)}}
+	@if $img-wrapthrough { #{$notdark} .ui-combobox-entry.unoWrapThrough img {content: url($img-wrapthrough)}}
+	@if $img-formatgroup { #{$notdark} .ui-combobox-entry.unoFormatGroup img {content: url($img-formatgroup)}}
+	@if $img-formatungroup { #{$notdark} .ui-combobox-entry.unoFormatUngroup img {content: url($img-formatungroup)}}
+	@if $img-reinstatetrackedchange { #{$notdark} .ui-combobox-entry.unoReinstateTrackedChange img {content: url($img-reinstatetrackedchange)}}
+	@if $img-insertrowsbefore { #{$notdark} .ui-combobox-entry.unoInsertRowsBefore img {content: url($img-insertrowsbefore)}}
+	@if $img-insertrowsafter { #{$notdark} .ui-combobox-entry.unoInsertRowsAfter img {content: url($img-insertrowsafter)}}
+	@if $img-insertcolumnsbefore { #{$notdark} .ui-combobox-entry.unoInsertColumnsBefore img {content: url($img-insertcolumnsbefore)}}
+	@if $img-insertcolumnsafter { #{$notdark} .ui-combobox-entry.unoInsertColumnsAfter img {content: url($img-insertcolumnsafter)}}
+	@if $img-deletetable { #{$notdark} .ui-combobox-entry.unoDeleteTable img {content: url($img-deletetable)}}
+	@if $img-mergecells { #{$notdark} .ui-combobox-entry.unoMergeCells img {content: url($img-mergecells)}}
+	@if $img-setoptimalcolumnwidth { #{$notdark} .ui-combobox-entry.unoSetOptimalColumnWidth img {content: url($img-setoptimalcolumnwidth)}}
+	@if $img-setoptimalrowheight { #{$notdark} .ui-combobox-entry.unoSetOptimalRowHeight img {content: url($img-setoptimalrowheight)}}
+	@if $img-distributerows { #{$notdark} .ui-combobox-entry.unoDistributeRows img {content: url($img-distributerows)}}
+	@if $img-distributecolumns { #{$notdark} .ui-combobox-entry.unoDistributeColumns img {content: url($img-distributecolumns)}}
+	@if $img-updatecurindex { #{$notdark} .ui-combobox-entry.unoUpdateCurIndex img {content: url($img-updatecurindex)}}
+	@if $img-spellingandgrammardialog { #{$notdark} .ui-combobox-entry.unoSpellingAndGrammarDialog img {content: url($img-spellingandgrammardialog)}}
+	@if $img-fontdialog { #{$notdark} .ui-combobox-entry.unoFontDialog img {content: url($img-fontdialog)}}
+	@if $img-tabledialog { #{$notdark} .ui-combobox-entry.unoTableDialog img {content: url($img-tabledialog)}}
+	@if $img-contentcontrolproperties { #{$notdark} .ui-combobox-entry.unoContentControlProperties img {content: url($img-contentcontrolproperties)}}
+	@if $img-splitcell { #{$notdark} .ui-combobox-entry.unoSplitCell img {content: url($img-splitcell)}}
+	@if $img-recalcpivottable { #{$notdark} .ui-combobox-entry.unoRecalcPivotTable img {content: url($img-recalcpivottable)}}
+	@if $img-pivottable { #{$notdark} .ui-combobox-entry.unoDataDataPilotRun img {content: url($img-pivottable)}}
+	@if $img-deletepivottable { #{$notdark} .ui-combobox-entry.unoDeletePivotTable img {content: url($img-deletepivottable)}}
+	@if $img-functiondialog { #{$notdark} .ui-combobox-entry.unoCalculatedFieldRun img {content: url($img-functiondialog)}}
+	@if $img-inserttable { #{$notdark} .ui-combobox-entry.unoInsertCalcTable img {content: url($img-inserttable)}}
+	@if $img-removecalctable { #{$notdark} .ui-combobox-entry.unoRemoveCalcTable img {content: url($img-removecalctable)}}
+	@if $img-summarizewithpivot { #{$notdark} .ui-combobox-entry.unoSummarizeWithPivot img {content: url($img-summarizewithpivot)}}
+	@if $img-sparkline { #{$notdark} .ui-combobox-entry.unoInsertSparkline img {content: url($img-sparkline)}}
+	@if $img-groupsparklines { #{$notdark} .ui-combobox-entry.unoGroupSparklines img {content: url($img-groupsparklines)}}
+	@if $img-ungroupsparklines { #{$notdark} .ui-combobox-entry.unoUngroupSparklines img {content: url($img-ungroupsparklines)}}
+	@if $img-objectalignleft { #{$notdark} .ui-combobox-entry.unoObjectAlignLeft img {content: url($img-objectalignleft)}}
+	@if $img-aligncenter { #{$notdark} .ui-combobox-entry.unoAlignCenter img {content: url($img-aligncenter)}}
+	@if $img-objectalignright { #{$notdark} .ui-combobox-entry.unoObjectAlignRight img {content: url($img-objectalignright)}}
+	@if $img-alignup { #{$notdark} .ui-combobox-entry.unoAlignUp img {content: url($img-alignup)}}
+	@if $img-alignmiddle { #{$notdark} .ui-combobox-entry.unoAlignMiddle img {content: url($img-alignmiddle)}}
+	@if $img-aligndown { #{$notdark} .ui-combobox-entry.unoAlignDown img {content: url($img-aligndown)}}
+	@if $img-animationeffect { #{$notdark} .ui-combobox-entry.unoAnimationEffects img {content: url($img-animationeffect)}}
+	@if $img-rejecttrackedchange { #{$notdark} .ui-combobox-entry.unoRejectTrackedChange img {content: url($img-rejecttrackedchange)}}
+	@if $img-accepttrackedchange { #{$notdark} .ui-combobox-entry.unoAcceptTrackedChange img {content: url($img-accepttrackedchange)}}
+	@if $img-deleteallnotes { #{$notdark} .ui-combobox-entry.unoDeleteAllNotes img {content: url($img-deleteallnotes)}}
+	@if $img-formatcelldialog { #{$notdark} .ui-combobox-entry.unoFormatCellDialog img {content: url($img-formatcelldialog)}}
+	@if $img-deletenote { #{$notdark} .ui-combobox-entry.unoDeleteNote img {content: url($img-deletenote)}}
 	@if $img-bold {
 		#{$notdark} .unoBold:not(.mobile-wizard) .unobutton img , #{$notdark} #bold img {background-image: url($img-bold) !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box; padding-left: $pad-l !important}
 		#{$notdark} .mobile-wizard.unoBold .unobutton img {content: url($img-bold)}
