@@ -1,0 +1,88 @@
+/* global describe it cy beforeEach require expect */
+
+var helper = require('../../common/helper');
+
+describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
+
+	beforeEach(function() {
+		helper.setupAndLoadDocument('calc/standard_filter.fods');
+		cy.getFrameWindow().then(function(win) {
+			this.win = win;
+		}.bind(this));
+		cy.then(function() {
+			this.win.app.map.sendUnoCommand('.uno:DataFilterStandardFilter');
+		}.bind(this));
+		cy.cGet('#StandardFilterDialog').should('be.visible');
+	});
+
+	function addOrCondition(win, row) {
+		cy.cGet('#addcondition-button').should('not.be.disabled').click();
+		helper.processToIdle(win);
+		// The list scrolls after five conditions, and a new one starts below its visible part.
+		cy.cGet('#connect' + row + '-input').scrollIntoView().should('be.visible').select('OR');
+		helper.processToIdle(win);
+		cy.cGet('#field' + row + '-input').should('not.be.disabled').select('n');
+		helper.processToIdle(win);
+	}
+
+	it('starts with one condition, adds a second and removes it again', function() {
+		cy.cGet('#StandardFilterDialog #field1').should('exist');
+		cy.cGet('#StandardFilterDialog #field2').should('not.exist');
+
+		cy.cGet('#addcondition-button').should('not.be.disabled').click();
+		helper.processToIdle(this.win);
+
+		// The new condition waits for its operator, and can be removed before that.
+		cy.cGet('#field2-input').should('be.disabled');
+		cy.cGet('#connect2-input').should('not.be.disabled');
+		cy.cGet('#remove2-button').should('not.be.disabled');
+		cy.cGet('#addcondition-button').should('be.disabled');
+
+		cy.cGet('#remove2-button').click();
+		helper.processToIdle(this.win);
+
+		cy.cGet('#StandardFilterDialog #field2').should('not.exist');
+		cy.cGet('#addcondition-button').should('not.be.disabled');
+	});
+
+	it('lets the user scroll to the fifth condition', function() {
+		for (var row = 2; row <= 5; row++)
+			addOrCondition(this.win, row);
+
+		// Five conditions fit only in a tall window, and in a shorter one the list scrolls.
+		cy.cGet('#StandardFilterDialog #scrollbar').should(function(list) {
+			var fits = list[0].scrollHeight <= list[0].clientHeight;
+			var style = list[0].ownerDocument.defaultView.getComputedStyle(list[0]);
+			var scrolls = style.overflowY === 'auto';
+			expect(fits || scrolls, 'the fifth condition is shown or can be scrolled to').to.be.true;
+		});
+	});
+
+	it('shows five conditions whole in a tall window', function() {
+		cy.viewport(1400, 1100);
+		for (var row = 2; row <= 5; row++)
+			addOrCondition(this.win, row);
+
+		cy.cGet('#StandardFilterDialog #scrollbar').should(function(list) {
+			expect(list[0].scrollHeight, 'the list has nothing to scroll').to.be.at.most(list[0].clientHeight);
+		});
+	});
+
+	it('shows about five conditions and scrolls for the others', function() {
+		for (var row = 2; row <= 7; row++)
+			addOrCondition(this.win, row);
+
+		cy.cGet('#StandardFilterDialog #field7').should('exist');
+		cy.cGet('#StandardFilterDialog #scrollbar').should(function(list) {
+			var firstRowTop = list[0].querySelector('#field1').getBoundingClientRect().top;
+			var lastRowBottom = list[0].querySelector('#field7').getBoundingClientRect().bottom;
+			expect(list[0].clientHeight, 'the list is shorter than its seven conditions')
+				.to.be.lessThan(lastRowBottom - firstRowTop);
+		});
+		// The dialog buttons stay on screen under the list.
+		cy.cGet('#StandardFilterDialog #ok-button').should(function(button) {
+			var bottom = button[0].getBoundingClientRect().bottom;
+			expect(bottom, 'the OK button is inside the window').to.be.at.most(button[0].ownerDocument.defaultView.innerHeight);
+		});
+	});
+});
