@@ -11,7 +11,7 @@ describe(['tagdesktop'], 'Change bar click', function () {
 		}.bind(this));
 	});
 
-	it('Clicking a change bar shows the change in the Manage Changes dialog', function () {
+	it('Clicking a change bar shows the change in the Manage Changes panel', function () {
 		// Given a paragraph typed while changes are recorded, so it has a change bar in the left
 		// margin, and the cursor at the start of that paragraph:
 		cy.getFrameWindow().then(function (win) {
@@ -36,10 +36,12 @@ describe(['tagdesktop'], 'Change bar click', function () {
 		});
 		helper.processToIdle(this.win);
 
-		// Then the change is selected in the document and in the list of the Manage Changes dialog:
-		cy.cGet('.jsdialog-window #writerchanges').should('be.visible');
-		cy.cGet('.jsdialog-window #writerchanges [aria-selected="true"]')
+		// Then the change is selected in the document and in the list of the Manage Changes panel
+		// in the sidebar, and no dialog opens:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges').should('be.visible');
+		cy.cGet('#sidebar-dock-wrapper #writerchanges [aria-selected="true"]')
 			.should('have.length', 1);
 		helper.textSelectionShouldExist();
+		cy.cGet('#AcceptRejectChangesDialog').should('not.exist');
 	});
 });

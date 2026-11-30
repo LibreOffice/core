@@ -2668,13 +2668,21 @@ void SwView::InsFrameMode(sal_uInt16 nCols)
 
 void SwView::ShowRedlineInManageChanges()
 {
-    // A newly created dialog selects the change at the cursor by itself. The hint makes an
-    // already open dialog, and the Manage Changes deck of the sidebar, follow the cursor. The
-    // dialog opens only when that deck is not shown, because the deck lists the same changes.
+    // A newly created dialog or deck selects the change at the cursor by itself. The hint makes
+    // an already open dialog, and the Manage Changes deck of the sidebar, follow the cursor. When
+    // that deck is not shown, COKit shows it, opening the sidebar if needed, and the desktop opens
+    // the dialog, which lists the same changes. The sidebar opens for the current view, which is
+    // this one while it handles the click. A read-only view in COKit has no sidebar, so it opens
+    // the dialog too.
     sfx2::sidebar::SidebarController* pSidebar
         = sfx2::sidebar::SidebarController::GetSidebarControllerForView(this);
     if (!pSidebar || !pSidebar->IsDeckVisible(u"SwManageChangesDeck"))
-        GetViewFrame().ShowChildWindow(FN_REDLINE_ACCEPT);
+    {
+        if (comphelper::COKit::isActive() && !IsKitReadOnlyView())
+            sfx2::sidebar::Sidebar::Setup(u"SwManageChangesDeck");
+        else
+            GetViewFrame().ShowChildWindow(FN_REDLINE_ACCEPT);
+    }
     if (SwDocShell* pDocShell = GetDocShell())
         pDocShell->Broadcast(SfxHint(SfxHintId::SwRedlineContentAtPos));
 }

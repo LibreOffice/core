@@ -6147,6 +6147,25 @@ OString lcl_selectedChangesRow(const std::vector<OString>& rDialogs)
     }
     return aSelectedRow;
 }
+
+/// Whether rStateChanges report that the sidebar switched to the deck with the command
+/// rDeckCommand.
+bool lcl_sidebarSwitchedToDeck(const std::vector<OString>& rStateChanges,
+                               std::string_view rDeckCommand)
+{
+    for (const OString& rStateChange : rStateChanges)
+    {
+        if (!rStateChange.startsWith("{"))
+            continue;
+        std::stringstream aStream{ std::string(rStateChange) };
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        if (aTree.get<std::string>("commandName", "") == rDeckCommand
+            && aTree.get<std::string>("state", "") == "true")
+            return true;
+    }
+    return false;
+}
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testManageChangesListFollowsNextAndPreviousChange)
@@ -6937,11 +6956,52 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testUpDownKeepsColumnOverTilePaint)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(5), pWrtShell->GetCursor()->GetPoint()->GetContentIndex());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickInReadOnlyViewShowsDialog)
+{
+    // Given a document with a plain paragraph, then a paragraph that is a tracked insertion, the
+    // cursor in the plain paragraph, and a read-only view that may manage the changes:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Plain"_ustr);
+    pWrtShell->SplitNode();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"Inserted"_ustr);
+    Scheduler::ProcessEventsToIdle();
+    // The change bar is in the left margin, a quarter of a centimetre from the paragraph.
+    constexpr tools::Long CHANGE_BAR_DISTANCE = 567 / 4;
+    const SwRect aInsertedArea = pWrtShell->GetCurrFrame()->getFrameArea();
+    const Point aChangeBar(aInsertedArea.Left() - CHANGE_BAR_DISTANCE, aInsertedArea.Center().Y());
+    pWrtShell->StartOfSection();
+    SwView& rView = pWrtShell->GetView();
+    rView.SetKitReadOnlyView(true);
+    rView.SetAllowManageRedlines(true);
+
+    // When clicking the change bar:
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aChangeBar.getX(),
+                                   aChangeBar.getY(), 1, MOUSE_LEFT, 0);
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, aChangeBar.getX(),
+                                   aChangeBar.getY(), 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the Manage Changes dialog opens, because a read-only view has no sidebar, and the
+    // sidebar does not switch to the Manage Changes deck.
+    // Without the fix in place, this test would have failed, because the click switched the
+    // sidebar to the deck and left the dialog closed.
+    SfxViewFrame& rViewFrame = rView.GetViewFrame();
+    CPPUNIT_ASSERT(rViewFrame.GetChildWindow(FN_REDLINE_ACCEPT));
+    CPPUNIT_ASSERT(
+        !lcl_sidebarSwitchedToDeck(aView.m_aStateChanges, ".uno:SidebarDeck.SwManageChangesDeck"));
+    rViewFrame.SetChildWindow(FN_REDLINE_ACCEPT, false);
+    rView.SetKitReadOnlyView(false);
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickShowsManageChanges)
 {
-    // Given a document with a plain paragraph, then a paragraph that is a tracked insertion, and
-    // the cursor in the plain paragraph:
+    // Given a document with a plain paragraph, then a paragraph that is a tracked insertion, the
+    // cursor in the plain paragraph, and no sidebar:
     SwXTextDocument* pXTextDocument = createDoc();
+    SwTestViewCallback aView;
     SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
     pWrtShell->Insert(u"Plain"_ustr);
     pWrtShell->SplitNode();
@@ -6967,10 +7027,12 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickShowsManageChanges)
     // - Actual  :
     // because the click only moved the cursor to the start of the line.
     CPPUNIT_ASSERT_EQUAL(u"Inserted"_ustr, pWrtShell->GetSelText());
-    // And the Manage Changes dialog is open.
-    SfxViewFrame& rViewFrame = pWrtShell->GetView().GetViewFrame();
-    CPPUNIT_ASSERT(rViewFrame.GetChildWindow(FN_REDLINE_ACCEPT));
-    rViewFrame.SetChildWindow(FN_REDLINE_ACCEPT, false);
+    // And the sidebar opens with the Manage Changes deck, while the Manage Changes dialog stays
+    // closed.
+    // Without the fix in place, this test would have failed, because the click opened the dialog.
+    CPPUNIT_ASSERT(
+        lcl_sidebarSwitchedToDeck(aView.m_aStateChanges, ".uno:SidebarDeck.SwManageChangesDeck"));
+    CPPUNIT_ASSERT(!pWrtShell->GetView().GetViewFrame().GetChildWindow(FN_REDLINE_ACCEPT));
 }
 
 namespace
