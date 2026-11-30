@@ -790,4 +790,20 @@ class standardFilter(UITestCase):
                 self.assertEqual("true", get_state_as_dict(xcond1)["Enabled"])
                 self.assertEqual("", get_state_as_dict(xval1)["Text"])
 
+    def test_standard_filter_operator_keeps_condition_for_empty(self):
+        with self.ui_test.create_doc_in_start_center("calc"):
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 3)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter", close_button="cancel") as xDialog:
+                select_by_text(xDialog.getChild("field1"), "n")
+                xDialog.getChild("val1").executeAction("TYPE", mkPropertyValues({"TEXT": "1"}))
+                self._add_or_condition(xDialog, 2, "Empty")
+                xcond2 = xDialog.getChild("cond2")
+                self.assertEqual("false", get_state_as_dict(xcond2)["Enabled"])
+
+                # The value Empty goes with "=" only, whatever the operator is.
+                select_by_text(xDialog.getChild("connect2"), "AND")
+                self.assertEqual("false", get_state_as_dict(xcond2)["Enabled"])
+
 # vim: set shiftwidth=4 softtabstop=4 expandtab:
