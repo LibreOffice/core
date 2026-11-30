@@ -16482,9 +16482,13 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
             {
                 if (rConstr.mnRefType == XML_w)
                 {
-                    // the node's own statement, or the one of the node above for it by its name
+                    // the node's own statement, or the one of the node above for it by its name;
+                    // a part of another node's width is worked out with the margins below
                     if (!rConstr.msForName.isEmpty()
                         && rConstr.msForName != rShape->getInternalName())
+                        continue;
+                    if (!rConstr.msRefForName.isEmpty()
+                        && rConstr.msRefForName != rShape->getInternalName())
                         continue;
 
                     sal_Int32 nProperty = getPropertyFromConstraint(rConstr.mnType);
@@ -16548,10 +16552,21 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                                        }))
                         continue;
                     // for a text that took its font from a row or grows, only the parts of the
-                    // font: what is stated otherwise is set where it is stated, a part of another
-                    // shape's size, Vertical_Picture_Accent_List's lMarg as a part of the
-                    // picture's width, when the composite lays the two out
-                    if (bOnlyFontParts && aMargin.mfPartOfFont <= 0.0)
+                    // font and the parts of another node's size, Vertical_Curved_List's lMarg as
+                    // a part of its accent's width: what is stated otherwise is set where it is
+                    // stated
+                    const bool bOfAnotherNode(std::any_of(
+                        rConstraints.begin(), rConstraints.end(),
+                        [&rShape, nSide](const Constraint& rConstraint) {
+                            return (rConstraint.msForName.isEmpty()
+                                    || rConstraint.msForName == rShape->getInternalName())
+                                   && rConstraint.mnType == nSide
+                                   && (rConstraint.mnRefType == XML_w
+                                       || rConstraint.mnRefType == XML_h)
+                                   && !rConstraint.msRefForName.isEmpty()
+                                   && rConstraint.msRefForName != rShape->getInternalName();
+                        }));
+                    if (bOnlyFontParts && aMargin.mfPartOfFont <= 0.0 && !bOfAnotherNode)
                         continue;
                     const double fEmu(aMargin.mfPartOfFont * fFont * 12700.0
                                       + aMargin.mnLengthEmu
@@ -16677,6 +16692,9 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                     rDgm, rShape, pTextBody->getParagraphs().size()));
                 const bool bMeasuredLevels(textParagraphsOf(rDgm, rShape).size()
                                            == pTextBody->getParagraphs().size());
+                // the space after goes with the level the fit measured with, before the
+                // levels count from the first paragraph
+                const std::vector<sal_Int32> aSpacingLevels(aMeasuredLevels);
                 if (bFitted && !aMeasuredLevels.empty())
                 {
                     const sal_Int32 nFirst(aMeasuredLevels.front());
@@ -16695,6 +16713,8 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                         bMeasuredLevels
                             ? aMeasuredLevels[nParagraph]
                             : aParagraph->getProperties().getLevel() - nShallowest + 1);
+                    const sal_Int32 nSpacingLevel(bMeasuredLevels ? aSpacingLevels[nParagraph]
+                                                                  : nLevel);
                     const double fOwnFont(fontOfLevel(fFontSize, nLevel, fSecondPart));
                     // a paragraph with no spacing of its own takes what the fit measured with: a
                     // line of 90 percent, the space after of its level, none after the last
@@ -16713,7 +16733,8 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                         TextSpacing& rAfter(rProperties.getParaBottomMargin());
                         rAfter.nUnit = TextSpacing::Unit::Percent;
                         rAfter.nValue = static_cast<sal_Int32>(
-                            std::round((nLevel <= 1 ? aSpaceAfter.first : aSpaceAfter.second)
+                            std::round((nSpacingLevel <= 1 ? aSpaceAfter.first
+                                                           : aSpaceAfter.second)
                                        * 100000.0));
                         rAfter.bHasValue = true;
                     }
@@ -16809,12 +16830,21 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                     // the bullet indent goes with the font of the paragraph; a paragraph we
                     // indented on a pass before takes the indent of this pass, the text body is
                     // the same on every pass
-                    const double fOwnFont(
+                    double fOwnFont(
                         fFontSize > 0.0 ? fontOfLevel(fFontSize, nLevel + 1,
                                                       secondFontPartOf(rConstraints,
                                                                        getLayoutNode(),
                                                                        rShape->getInternalName()))
                                         : 0.0);
+                    // a size given by hand to the paragraph's run is the font of the indent
+                    if (!aParagraph->getRuns().empty())
+                    {
+                        const TextRunPtr& rRun(aParagraph->getRuns().front());
+                        if (rRun->getTextCharacterProperties().moHeight.has_value()
+                            && !const_cast<SmartArtDiagram&>(rDgm).getRunsSizedByLayout().count(
+                                rRun.get()))
+                            fOwnFont = *rRun->getTextCharacterProperties().moHeight / 100.0;
+                    }
                     const sal_Int64 nIndent(fOwnFont > 0.0 ? bulletIndentFor(fOwnFont)
                                                            : sal_Int64(285750));
                     std::set<const TextParagraph*>& rIndentedByLayout(
@@ -16822,16 +16852,17 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                     const bool bOurs(rIndentedByLayout.count(aParagraph.get()));
                     if (bOurs || !aParagraph->getProperties().getParaLeftMargin().has_value())
                     {
-                        sal_Int32 nLeftMargin
-                            = o3tl::convert(nIndent * (nLevel - nStartBulletsAtLevel + 1),
-                                            o3tl::Length::emu, o3tl::Length::mm100);
+                        // whole hundredths of a millimetre, rounded down so that the indent is
+                        // never wider than the one stated: 114300 is 317, not 318
+                        sal_Int32 nLeftMargin(static_cast<sal_Int32>(
+                            nIndent * (nLevel - nStartBulletsAtLevel + 1) / 360));
                         aParagraph->getProperties().getParaLeftMargin() = nLeftMargin;
                         rIndentedByLayout.insert(aParagraph.get());
                     }
 
                     if (bOurs || !aParagraph->getProperties().getFirstLineIndentation().has_value())
                         aParagraph->getProperties().getFirstLineIndentation()
-                            = o3tl::convert(-nIndent, o3tl::Length::emu, o3tl::Length::mm100);
+                            = -static_cast<sal_Int32>(nIndent / 360);
 
                     // It is not possible to change the bullet style for text.
                     aParagraph->getProperties().getBulletList().setBulletChar(u"•"_ustr);

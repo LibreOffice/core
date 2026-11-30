@@ -3222,6 +3222,25 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextMarginOfAnotherNodesWidth)
     CPPUNIT_ASSERT_GREATER(5.5, shownTextSize(xText));
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testGrowingTextMarginOfAnotherNodesWidth)
+{
+    // The same texts with a height that grows: the left side stays 1.8 of the accent circle's
+    // width, and is no part of the text's own width.
+    createSdImpressDoc("pptx/smartart-text-margin-of-another-node-grows.pptx");
+    uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY);
+    uno::Reference<drawing::XShape> xText(findChildShapeByText(xDiagram, u"One"_ustr));
+    CPPUNIT_ASSERT(xText.is());
+    std::vector<uno::Reference<drawing::XShape>> aCircles;
+    collectShapesWithGeometry(xDiagram, u"ooxml-ellipse"_ustr, aCircles);
+    CPPUNIT_ASSERT(!aCircles.empty());
+
+    // a point is 2540 / 72 hundredths of a millimetre
+    const double fCircleMm(aCircles.front()->getSize().Width / 100.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(
+        1.8 * fCircleMm * 2540.0 / 72.0,
+        double(xText->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>()), 5.0);
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testThirdLevelHasTheSecondLevelsFont)
 {
     // the children's text shows a child and its children, Level 3a one level further down
@@ -4075,6 +4094,29 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextWithItsOwnSizeHasMarginsOfTha
                                  double(nLeft), 5.0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testBulletIndentGoesWithOwnSize)
+{
+    // The same Horizontal Bullet List: the bullet indent of the child texts goes with the 24 pt
+    // given by hand, so "Forty-one" has room for itself on its line.
+    createSdImpressDoc("pptx/smartart-own-size-margins.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"Forty-one\nForty-two"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexAccess> xRules(
+        xParagraph->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY_THROW);
+    uno::Sequence<beans::PropertyValue> aLevel;
+    xRules->getByIndex(0) >>= aLevel;
+    sal_Int32 nLeftMargin(0);
+    for (const beans::PropertyValue& rProperty : aLevel)
+        if (rProperty.Name == "LeftMargin")
+            rProperty.Value >>= nLeftMargin;
+    // 228600 EMU, the indent of a 24 pt bullet, in whole hundredths of a millimetre rounded down
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(635), nLeftMargin);
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextWithoutStatedFontStartsAt36)
 {
     // A Radial Cluster with one node in the middle: the layout states no font for the middle, so
@@ -4216,6 +4258,22 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArialTextThatGrowsKeepsItsFirstLi
         findChildShapeByText(xDiagram, u"Eleven\nTwelve\nThirteen"_ustr));
     CPPUNIT_ASSERT(xChildText.is());
     CPPUNIT_ASSERT_DOUBLES_EQUAL(4908.0, double(xChildText->getSize().Height), 10.0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testChildTextsTakeTheChildSpaceAfter)
+{
+    // The same Bracket List: its child texts have the space after of a child, 15 percent of the
+    // font, which the fit measured with, and not the 35 percent of a parent.
+    createSdImpressDoc("pptx/smartart-arial-growing-first-line.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    uno::Reference<container::XEnumerationAccess> xParagraphs(
+        findChildShapeByText(xDiagram, u"Eleven\nTwelve\nThirteen"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xFirst(xParagraphs->createEnumeration()->nextElement(),
+                                               uno::UNO_QUERY_THROW);
+    // 15 percent of 34 pt in mm100
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(
+        180.0, double(xFirst->getPropertyValue(u"ParaBottomMargin"_ustr).get<sal_Int32>()), 5.0);
 }
 
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTrailingTabTakesNoRoomInTheFit)
