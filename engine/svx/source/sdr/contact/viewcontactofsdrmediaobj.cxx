@@ -115,10 +115,9 @@ void ViewContactOfSdrMediaObj::createViewIndependentPrimitive2DSequence(drawingl
     // and/or BoundRect
     const basegfx::BColor aBackgroundColor(51.0 / 255.0, 51.0 / 255.0, 51.0 / 255.0);
     const OUString& rURL(GetSdrMediaObj().getURL());
-    const sal_uInt32 nPixelBorder(4);
     const drawinglayer::primitive2d::Primitive2DReference xRetval(
         new drawinglayer::primitive2d::MediaPrimitive2D(
-            aTransform, rURL, aBackgroundColor, nPixelBorder,
+            aTransform, rURL, aBackgroundColor,
             GetSdrMediaObj().getSnapshot()));
 
     rVisitor.visit(xRetval);

@@ -33,10 +33,9 @@ namespace drawinglayer::primitive2d
 
             This is a unified primitive for Media visualisation, e.g. animations
             or sounds. It's geometry is defined by Transform. For convenience,
-            it also contains a discrete border size (aka Pixels) which will be added
-            if used. This makes it a view-dependent primitive. It also gets a filled
-            background and the decomposition will try to create a graphic representation
-            if the content (defined by the URL), e.g. a still frame for animated stuff.
+            it gets a filled background, and the decomposition will try to create a graphic
+            representation of the content (defined by the URL), e.g. a still frame for
+            animated stuff. Background and graphic both fill the whole geometry.
          */
         class DRAWINGLAYER_DLLPUBLIC MediaPrimitive2D final : public BufferedDecompositionPrimitive2D
         {
@@ -50,9 +49,6 @@ namespace drawinglayer::primitive2d
             /// style: background color
             basegfx::BColor                             maBackgroundColor;
 
-            /// discrete border (in 'pixels')
-            sal_uInt32                                  mnDiscreteBorder;
-
             const Graphic                               maSnapshot;
 
             /// local decomposition
@@ -64,13 +60,11 @@ namespace drawinglayer::primitive2d
                 basegfx::B2DHomMatrix aTransform,
                 OUString aURL,
                 const basegfx::BColor& rBackgroundColor,
-                sal_uInt32 nDiscreteBorder,
                 Graphic aSnapshot);
 
             /// data read access
             const basegfx::B2DHomMatrix& getTransform() const { return maTransform; }
             const basegfx::BColor& getBackgroundColor() const { return maBackgroundColor; }
-            sal_uInt32 getDiscreteBorder() const { return mnDiscreteBorder; }
 
             /// compare operator
             virtual bool operator==(const BasePrimitive2D& rPrimitive) const override;

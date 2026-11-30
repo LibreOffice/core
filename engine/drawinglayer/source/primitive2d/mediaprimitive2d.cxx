@@ -27,10 +27,8 @@
 #include <vcl/bitmap.hxx>
 #include <vcl/checksum.hxx>
 #include <drawinglayer/primitive2d/graphicprimitive2d.hxx>
-#include <drawinglayer/geometry/viewinformation2d.hxx>
-#include <drawinglayer/primitive2d/transformprimitive2d.hxx>
+#include <drawinglayer/primitive2d/groupprimitive2d.hxx>
 #include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
-#include <drawinglayer/primitive2d/hiddengeometryprimitive2d.hxx>
 
 
 namespace drawinglayer::primitive2d
@@ -95,14 +93,13 @@ namespace drawinglayer::primitive2d
             }
         }
 
-        Primitive2DReference MediaPrimitive2D::create2DDecomposition(const geometry::ViewInformation2D& rViewInformation) const
+        Primitive2DReference MediaPrimitive2D::create2DDecomposition(const geometry::ViewInformation2D& /*rViewInformation*/) const
         {
             Primitive2DContainer xRetval;
             xRetval.resize(1);
 
             // A generic media placeholder has only a dark background and a small centered
-            // fallback icon. It gets no frame border, so the dark background covers the whole
-            // media object rather than being inset by the border.
+            // fallback icon.
             const bool bIsGenericPlaceholder(isGenericMediaPlaceholder(maSnapshot));
 
             // create background object
@@ -132,41 +129,6 @@ namespace drawinglayer::primitive2d
                 }
             }
 
-            if(getDiscreteBorder() && !bIsGenericPlaceholder)
-            {
-                const basegfx::B2DVector aDiscreteInLogic(rViewInformation.getInverseObjectToViewTransformation() *
-                    basegfx::B2DVector(static_cast<double>(getDiscreteBorder()), static_cast<double>(getDiscreteBorder())));
-                const double fDiscreteSize(aDiscreteInLogic.getX() + aDiscreteInLogic.getY());
-
-                basegfx::B2DRange aSourceRange(0.0, 0.0, 1.0, 1.0);
-                aSourceRange.transform(getTransform());
-
-                basegfx::B2DRange aDestRange(aSourceRange);
-                aDestRange.grow(-0.5 * fDiscreteSize);
-
-                if(basegfx::fTools::equalZero(aDestRange.getWidth()) || basegfx::fTools::equalZero(aDestRange.getHeight()))
-                {
-                    // shrunk primitive has no content (zero size in X or Y), nothing to display. Still create
-                    // invisible content for HitTest and BoundRect
-                    const Primitive2DReference xHiddenLines(new HiddenGeometryPrimitive2D(std::move(xRetval)));
-
-                    xRetval = Primitive2DContainer { xHiddenLines, };
-                }
-                else
-                {
-                    // create transformation matrix from original range to shrunk range
-                    basegfx::B2DHomMatrix aTransform;
-                    aTransform.translate(-aSourceRange.getMinX(), -aSourceRange.getMinY());
-                    aTransform.scale(aDestRange.getWidth() / aSourceRange.getWidth(), aDestRange.getHeight() / aSourceRange.getHeight());
-                    aTransform.translate(aDestRange.getMinX(), aDestRange.getMinY());
-
-                    // add transform primitive
-                    xRetval = Primitive2DContainer {
-                        new TransformPrimitive2D(aTransform, std::move(xRetval)) // Scaled
-                    };
-                }
-            }
-
             return new GroupPrimitive2D(std::move(xRetval));
         }
 
@@ -174,12 +136,10 @@ namespace drawinglayer::primitive2d
             basegfx::B2DHomMatrix aTransform,
             OUString aURL,
             const basegfx::BColor& rBackgroundColor,
-            sal_uInt32 nDiscreteBorder,
             Graphic aSnapshot)
         :   maTransform(std::move(aTransform)),
             maURL(std::move(aURL)),
             maBackgroundColor(rBackgroundColor),
-            mnDiscreteBorder(nDiscreteBorder),
             maSnapshot(std::move(aSnapshot))
         {
         }
@@ -193,29 +153,16 @@ namespace drawinglayer::primitive2d
                 return (getTransform() == rCompare.getTransform()
                     && maURL == rCompare.maURL
                     && getBackgroundColor() == rCompare.getBackgroundColor()
-                    && getDiscreteBorder() == rCompare.getDiscreteBorder()
                     && maSnapshot == rCompare.maSnapshot);
             }
 
             return false;
         }
 
-        basegfx::B2DRange MediaPrimitive2D::getB2DRange(const geometry::ViewInformation2D& rViewInformation) const
+        basegfx::B2DRange MediaPrimitive2D::getB2DRange(const geometry::ViewInformation2D& /*rViewInformation*/) const
         {
             basegfx::B2DRange aRetval(0.0, 0.0, 1.0, 1.0);
             aRetval.transform(getTransform());
-
-            // A generic placeholder is drawn without the frame border, so its range stays the
-            // full media object range and is not shrunk here either.
-            if(getDiscreteBorder() && !isGenericMediaPlaceholder(maSnapshot))
-            {
-                const basegfx::B2DVector aDiscreteInLogic(rViewInformation.getInverseObjectToViewTransformation() *
-                    basegfx::B2DVector(static_cast<double>(getDiscreteBorder()), static_cast<double>(getDiscreteBorder())));
-                const double fDiscreteSize(aDiscreteInLogic.getX() + aDiscreteInLogic.getY());
-
-                aRetval.grow(-0.5 * fDiscreteSize);
-            }
-
             return aRetval;
         }
 
