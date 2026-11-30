@@ -4751,7 +4751,7 @@ bool ChildSession::linkedFile(const StringVector& tokens)
 {
     if (tokens.size() == 2 && tokens.equals(1, "list"))
         return sendTextFrame("linkedfiles: " + getLinkedFilesJson());
-    if (tokens.size() == 4 && tokens.equals(1, "source"))
+    if (tokens.size() >= 4 && tokens.size() <= 6 && tokens.equals(1, "source"))
         return linkedFileSource(tokens);
 #if !defined(MACOSAPP) && !defined(QTAPP) && !defined(_WIN32) && !defined(IOS) && !defined(__ANDROID__)
     if (tokens.size() == 2 && tokens.equals(1, "enablepick"))
@@ -4831,6 +4831,37 @@ bool ChildSession::linkedFileSource(const StringVector& tokens)
         return false;
     }
 
+    // What the storage said about the file: its reference for it, source=, and when it was last
+    // modified, time=, both percent-encoded and optional.
+    std::string source;
+    std::string time;
+    for (std::size_t i = 4; i < tokens.size(); ++i)
+    {
+        std::string encoded;
+        std::string* value = nullptr;
+        if (getTokenString(tokens[i], "source", encoded) && source.empty())
+            value = &source;
+        else if (getTokenString(tokens[i], "time", encoded) && time.empty())
+            value = &time;
+        try
+        {
+            if (value)
+                URI::decode(encoded, *value);
+        }
+        catch (const Poco::Exception&)
+        {
+            value = nullptr;
+        }
+        const std::size_t maxLength = value == &time ? 64 : 1024;
+        if (!value || value->empty() || value->size() > maxLength ||
+            std::any_of(value->begin(), value->end(),
+                        [](unsigned char c) { return c < 0x20 || c == 0x7f; }))
+        {
+            sendTextFrameAndLogError("error: cmd=linkedfile kind=syntax");
+            return false;
+        }
+    }
+
     // On a server the copy is picked out of the staging area by name, so the name is a plain file
     // name: no path separator and not a directory reference. In an app, the app itself names its
     // copy, or the file where it may read it, by a file URL.
@@ -4865,7 +4896,14 @@ bool ChildSession::linkedFileSource(const StringVector& tokens)
 
     getLOKitDocument()->setView(_viewId);
     const std::string url = appFile ? std::move(file) : Poco::URI(Poco::Path(path)).toString();
-    const int count = getLOKitDocument()->setLinkedFileSource(id.c_str(), url.c_str());
+    std::string options;
+    if (!source.empty() || !time.empty())
+    {
+        options = "{\"source\":\"" + JsonUtil::escapeJSONValue(source) +
+                  "\",\"sourceModifiedTime\":\"" + JsonUtil::escapeJSONValue(time) + "\"}";
+    }
+    const int count = getLOKitDocument()->setLinkedFileSource(
+        id.c_str(), url.c_str(), options.empty() ? nullptr : options.c_str());
     if (count < 0)
     {
         if (!appFile)

@@ -57,6 +57,7 @@
 #if !MOBILEAPP
 #include <wsd/HostUtil.hpp>
 #include <wsd/LinkAccess.hpp>
+#include <wsd/RemoteLink.hpp>
 #include <wsd/RemoteDocumentBroker.hpp>
 #endif
 #if !MOBILEAPP || defined(QTAPP) || defined(MACOSAPP) || defined(_WIN32)
@@ -982,6 +983,16 @@ namespace
 constexpr std::size_t MaxLinkedFiles = 64;
 constexpr std::size_t MaxLinkedFilePathLength = 1024;
 
+/// Whether a time the storage gave for a linked file is of the expected syntax: short, and no
+/// space or control character, as the time goes to the kit in a command.
+bool isValidLinkedFileTime(std::string_view time)
+{
+    constexpr std::size_t MaxLength = 64;
+    return time.size() <= MaxLength &&
+           std::none_of(time.begin(), time.end(),
+                        [](unsigned char c) { return c <= 0x20 || c == 0x7f; });
+}
+
 /// Whether the storage is asked for a linked file by this path: one relative to the document, as
 /// the storage resolves it against the folder of the document. A path from the root, and a URL or
 /// a drive, which name a file wherever the document is, are not asked for.
@@ -1071,9 +1082,22 @@ void ClientSession::requestLinkedFiles(const std::shared_ptr<Message>& payload,
                          if (stagedName.empty())
                              return;
                          ++_linkedFileSourcesPending;
-                         forwardToChild("linkedfile source id=" + Uri::encode(relativePath) +
-                                            " file=" + Uri::encode(stagedName),
-                                        docBroker);
+                         // With what the storage said about the file, which the document keeps.
+                         std::string command = "linkedfile source id=" +
+                                               Uri::encode(relativePath) +
+                                               " file=" + Uri::encode(stagedName);
+                         const std::map<std::string, LinkedFileOrigin>::const_iterator
+                             itOrigin = _linkedFileOrigins.find(relativePath);
+                         if (itOrigin != _linkedFileOrigins.end())
+                         {
+                             if (!itOrigin->second.persistentLink.empty())
+                                 command += " source=" +
+                                            Uri::encode(itOrigin->second.persistentLink);
+                             if (!itOrigin->second.lastModifiedTime.empty())
+                                 command += " time=" +
+                                            Uri::encode(itOrigin->second.lastModifiedTime);
+                         }
+                         forwardToChild(command, docBroker);
                      });
 }
 
@@ -1147,6 +1171,7 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
         const std::string accessToken =
             link ? JsonUtil::getJSONValue<std::string>(link, "AccessToken") : std::string();
         const std::string pathAnonym = Anonymizer::anonymize(relativePath);
+        _linkedFileOrigins.erase(relativePath);
         if (status != static_cast<unsigned>(http::StatusCode::OK) || wopiSrc.empty() ||
             accessToken.empty())
         {
@@ -1182,6 +1207,16 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
             onStaged(relativePath, std::string());
             continue;
         }
+
+        // What the storage says about the file goes to the document with the copy; what is
+        // not of the expected syntax is left out.
+        RemoteLink origin;
+        origin.readFrom(link);
+        LinkedFileOrigin& kept = _linkedFileOrigins[relativePath];
+        if (RemoteLink::isValidPersistentLink(origin.persistentLink))
+            kept.persistentLink = origin.persistentLink;
+        if (isValidLinkedFileTime(origin.lastModifiedTime))
+            kept.lastModifiedTime = origin.lastModifiedTime;
 
         downloadLinkedFile(relativePath, uri, accessToken, CompareRedirectLimit, onStaged);
     }

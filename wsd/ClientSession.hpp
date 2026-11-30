@@ -39,6 +39,7 @@
 
 #include <atomic>
 #include <deque>
+#include <map>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -974,6 +975,14 @@ private:
     bool _linkPicksEnabled = false;
     /// The number of linked files given to the kit that it did not answer for yet.
     int _linkedFileSourcesPending = 0;
+    /// What the storage said about each linked file it gave a copy of, by its path relative to
+    /// the document: its reference for the file and when the file was last modified.
+    struct LinkedFileOrigin
+    {
+        std::string persistentLink;
+        std::string lastModifiedTime;
+    };
+    std::map<std::string, LinkedFileOrigin> _linkedFileOrigins;
     /// The id of the pick of a file to link to that the kit asked the client for and the client
     /// did not answer yet, or -1. The client keeps one such request at a time.
     int _openLinkPick = -1;

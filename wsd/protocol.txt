@@ -454,11 +454,17 @@ linkedfile list
     it, so that the Navigator of a master document offers Insert > File: the
     user picks the file in the storage, see 'linkpicker:'.
 
-linkedfile source id=<path> file=<staged name>
+linkedfile source id=<path> file=<staged name> [source=<reference>] [time=<time>]
 
     Sent by the server alone, never by a client: the kit reads the linked file
-    with the path <path> from the file staged as <staged name>. Both are
-    percent-encoded. The reply is
+    with the path <path> from the file staged as <staged name>. source= is the
+    storage's own reference for the file, its PersistentLink, and time= when
+    the file was last modified, its LastModifiedTime, from the linkaccess
+    answer. All are percent-encoded. The document keeps the reference at once
+    and the time once the sections read the copy, and saves both as
+    coext:source-document and coext:source-modified-time of
+    text:section-source; linkedfiles: reports them as source and
+    sourceModifiedTime of each entry. The reply is
         linkedfile: {"status":"registered","id":"<path>","count":<sections>}
     or error: cmd=linkedfile kind=<syntax|failed|notlinked>.
 

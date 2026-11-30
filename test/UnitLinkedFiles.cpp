@@ -52,6 +52,9 @@ constexpr std::string_view MissingPath = "master-missing-chapter.odt";
 /// The file of PresentPath on the WOPI host, and the token the storage gives for it.
 constexpr std::string_view ChapterWopiPath = "/wopi/files/chapter";
 constexpr std::string_view ChapterToken = "chaptertoken";
+/// What the storage says about the chapter: its reference for it, and when it was last modified.
+constexpr std::string_view ChapterReference = "chapter-reference-1";
+constexpr std::string_view ChapterModifiedTime = "2026-11-30T10:00:00.000000Z";
 }
 
 class UnitLinkedFiles : public WopiTestServer
@@ -222,6 +225,8 @@ public:
         present->set("Status", 200);
         present->set("WOPISrc", getWopiHostURI() + std::string(ChapterWopiPath));
         present->set("AccessToken", std::string(ChapterToken));
+        present->set("PersistentLink", std::string(ChapterReference));
+        present->set("LastModifiedTime", std::string(ChapterModifiedTime));
         Poco::JSON::Array::Ptr links = new Poco::JSON::Array();
         links->add(present);
         if (withMissing)
@@ -339,6 +344,13 @@ public:
 
         if (presentReadable)
         {
+            // The document keeps what the storage said about the chapter it read: its reference
+            // and when it was last modified. Without the fix in place, the server kept neither.
+            LOK_ASSERT_EQUAL(std::string(ChapterReference),
+                             links->getObject(0)->getValue<std::string>("source"));
+            LOK_ASSERT_EQUAL(std::string(ChapterModifiedTime),
+                             links->getObject(0)->getValue<std::string>("sourceModifiedTime"));
+
             // The user opens the Navigator, to insert a file into the master document.
             TRANSITION_STATE(_phase, Phase::WaitNavigator);
             queueCommand("uno .uno:Navigator?Navigator:bool=true");
