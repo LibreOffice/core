@@ -140,7 +140,6 @@ struct ImplFrameData
     VclPtr<vcl::Window> mpMouseDownWin;         //< last window, where MouseButtonDown() called
     VclPtr<vcl::Window> mpTrackWin;             //< window, that is in tracking mode
     std::vector<VclPtr<vcl::Window> > maOwnerDrawList;    //< List of system windows with owner draw decoration
-    std::shared_ptr<ImplFontCache> mxFontCache; //< Font-Cache for this frame
     sal_Int32           mnDPIX;                 //< Original Screen Resolution
     sal_Int32           mnDPIY;                 //< Original Screen Resolution
     ImplSVEvent *       mnFocusId;              //< FocusId for PostUserLink

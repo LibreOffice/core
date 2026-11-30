@@ -776,7 +776,6 @@ ImplFrameData::ImplFrameData( vcl::Window *pWindow )
     mpMouseMoveWin     = nullptr;
     mpMouseDownWin     = nullptr;
     mpTrackWin         = nullptr;
-    mxFontCache        = pSVData->maGDIData.mxScreenFontCache;
     mnFocusId          = nullptr;
     mnMouseMoveId      = nullptr;
     mnLastMouseX       = -32767;
@@ -1085,7 +1084,7 @@ void Window::ImplInit( vcl::Window* pParent, WinBits nStyle, SystemParentData* p
 
     // #99318: make sure fontcache and list is available before call to SetSettings
     mpWindowImpl->mxOutDev->mxFontCollection = pSVData->maGDIData.mxScreenFontList;
-    mpWindowImpl->mxOutDev->mxFontCache = mpWindowImpl->mpFrameData->mxFontCache;
+    mpWindowImpl->mxOutDev->mxFontCache = pSVData->maGDIData.mxScreenFontCache;
 
     if ( mpWindowImpl->mbFrame )
     {
