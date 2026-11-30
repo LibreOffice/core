@@ -2159,7 +2159,11 @@ XMLTextImportHelper::popFieldCtx()
 
 void XMLTextImportHelper::addFieldParam( const OUString& name, const OUString& value )
 {
-    assert(!m_xImpl->m_FieldStack.empty());
+    if (m_xImpl->m_FieldStack.empty())
+    {
+        SAL_WARN("xmloff.text", "field param outside of a fieldmark ignored");
+        return;
+    }
     Impl::field_stack_item_t & FieldStackItem(m_xImpl->m_FieldStack.top());
     std::get<1>(FieldStackItem).emplace_back( name, value );
 }

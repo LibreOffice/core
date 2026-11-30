@@ -177,7 +177,11 @@ void XMLTextMarkImportContext::startFastElement( sal_Int32 nElement,
 static auto InsertFieldmark(SvXMLImport & rImport,
         XMLTextImportHelper & rHelper, bool const isFieldmarkSeparatorMissing) -> void
 {
-    assert(rHelper.hasCurrentFieldCtx()); // was set up in StartElement()
+    if (!rHelper.hasCurrentFieldCtx())
+    {
+        SAL_WARN("xmloff.text", "fieldmark-separator without fieldmark-start ignored");
+        return;
+    }
 
     // fdo#86795 check if it's actually a checkbox first
     auto const [ name, type ] = rHelper.getCurrentFieldType();
