@@ -1478,17 +1478,15 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const shape = cool.Scene3D.outlineOf(data, objectId);
 		if (!shape) return false;
 
-		this.context.save();
-		this.context.setTransform(1, 0, 0, 1, 0, 0);
-		const origin = new cool.SimplePoint(0, 0);
-		this.context.translate(origin.vX, origin.vY);
-		this.context.scale(app.twipsToPixels, app.twipsToPixels);
-		this.context.strokeStyle =
-			app.map.uiManager.isBackgroundDark() ? 'white' : 'black';
-		this.context.lineWidth = app.pixelsToTwips;
-		this.context.setLineDash([3 * app.pixelsToTwips, 3 * app.pixelsToTwips]);
-		this.context.stroke(shape);
-		this.context.restore();
+		const context = this.context;
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			context.strokeStyle =
+				app.map.uiManager.isBackgroundDark() ? 'white' : 'black';
+			context.lineWidth = app.pixelsToTwips;
+			context.setLineDash([3 * app.pixelsToTwips, 3 * app.pixelsToTwips]);
+			context.stroke(shape);
+		});
 		return true;
 	}
 
@@ -2108,16 +2106,17 @@ abstract class SelectionSection extends CanvasSectionObject {
 		dashes?: number[],
 		width: number = 1,
 	): void {
-		context.save();
-		SelectionSection.layOutline(context, polygons);
-		context.strokeStyle = colour;
-		context.lineWidth = width * app.pixelsToTwips;
-		if (dashes)
-			context.setLineDash(
-				dashes.map((length: number) => length * app.pixelsToTwips),
-			);
-		context.stroke();
-		context.restore();
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			SelectionSection.layOutline(context, polygons);
+			context.strokeStyle = colour;
+			context.lineWidth = width * app.pixelsToTwips;
+			if (dashes)
+				context.setLineDash(
+					dashes.map((length: number) => length * app.pixelsToTwips),
+				);
+			context.stroke();
+		});
 	}
 
 	/*
@@ -2130,26 +2129,20 @@ abstract class SelectionSection extends CanvasSectionObject {
 		polygons: cool.ObjectPathPolygon[],
 		colour: string,
 	): void {
-		context.save();
-		SelectionSection.layOutline(context, polygons);
-		context.fillStyle = colour;
-		context.fill('evenodd');
-		context.restore();
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			SelectionSection.layOutline(context, polygons);
+			context.fillStyle = colour;
+			context.fill('evenodd');
+		});
 	}
 
-	/// Lays those polygons in twips into a new path of the context, with the context set to
-	/// twips on the canvas, curves where the polygons have weights.
+	/// Lays those polygons in twips into a new path of the context, which is set to twips, curves
+	/// where the polygons have weights.
 	private static layOutline(
 		context: CanvasRenderingContext2D,
 		polygons: cool.ObjectPathPolygon[],
 	): void {
-		context.setTransform(1, 0, 0, 1, 0, 0);
-
-		// The point at the very start of the document says where the drawing of the part begins
-		// on the canvas, and a twip is that many pixels wide.
-		const origin = new cool.SimplePoint(0, 0);
-		context.translate(origin.vX, origin.vY);
-		context.scale(app.twipsToPixels, app.twipsToPixels);
 		context.beginPath();
 
 		for (const polygon of polygons) {
@@ -2875,19 +2868,18 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const objects = new Map(data.objects);
 		objects.set(connector.id, { ...connector, primitives: [stroke] });
 
-		this.context.save();
-		this.context.setTransform(1, 0, 0, 1, 0, 0);
-		const origin = new cool.SimplePoint(0, 0);
-		this.context.translate(origin.vX, origin.vY);
-		this.context.scale(app.twipsToPixels, app.twipsToPixels);
-		this.context.globalAlpha = 0.5;
-		RenderManager.renderObjectsWith(
-			this.context,
-			{ ...data, objects: objects },
-			[connector.id],
-			cool.Matrix2D.IDENTITY,
-		);
-		this.context.restore();
+		const context = this.context;
+		const connectorId = connector.id;
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			context.globalAlpha = 0.5;
+			RenderManager.renderObjectsWith(
+				context,
+				{ ...data, objects: objects },
+				[connectorId],
+				cool.Matrix2D.IDENTITY,
+			);
+		});
 	}
 
 	/// The first stroke among those primitives, however deep, or null where there is none.
@@ -2936,13 +2928,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const data = RenderGeometrySection.currentPart();
 		if (!data) return;
 
-		this.context.save();
-		this.context.setTransform(1, 0, 0, 1, 0, 0);
-		const origin = new cool.SimplePoint(0, 0);
-		this.context.translate(origin.vX, origin.vY);
-		this.context.scale(app.twipsToPixels, app.twipsToPixels);
 		this.drawTheTiedConnectors(data, null, this.connectorsAwaitingAnswer);
-		this.context.restore();
 	}
 
 	/*
@@ -2957,36 +2943,24 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const data = RenderGeometrySection.currentPart();
 		if (!data) return;
 
-		this.context.save();
-		this.context.setTransform(1, 0, 0, 1, 0, 0);
-
-		// The point at the very start of the document says where the drawing of the part begins
-		// on the canvas, and a twip is that many pixels wide.
-		const origin = new cool.SimplePoint(0, 0);
-		this.context.translate(origin.vX, origin.vY);
-		this.context.scale(app.twipsToPixels, app.twipsToPixels);
-		this.context.globalAlpha = 0.5;
-
 		// A tied connector is not moved as a whole. It is routed below, as a hairline. An object
 		// whose copy the engine answered is drawn from the copy instead.
+		const context = this.context;
 		const copied = new Set(CloneInteraction.drawn()?.ids() ?? []);
-		RenderManager.renderObjectsWith(
-			this.context,
-			data,
-			RenderGeometrySection.theOnesThatDraw(
-				RenderGeometrySection.standingFor(this.selectedObjects()),
-			).filter(
-				(objectId: number) =>
-					!ObjectHandles.isATiedConnector(objectId) && !copied.has(objectId),
-			),
-			matrix,
+		const moved = RenderGeometrySection.theOnesThatDraw(
+			RenderGeometrySection.standingFor(this.selectedObjects()),
+		).filter(
+			(objectId: number) =>
+				!ObjectHandles.isATiedConnector(objectId) && !copied.has(objectId),
 		);
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			context.globalAlpha = 0.5;
+			RenderManager.renderObjectsWith(context, data, moved, matrix);
+		});
 
 		// The connectors tied to what moves go along, as hairlines.
-		this.context.globalAlpha = 1;
 		this.drawTheTiedConnectors(data, matrix);
-
-		this.context.restore();
 	}
 
 	/*
@@ -3007,18 +2981,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const data = clones ? RenderGeometrySection.currentPart() : null;
 		if (!clones || !data) return;
 
-		this.context.save();
-		this.context.setTransform(1, 0, 0, 1, 0, 0);
-		const origin = new cool.SimplePoint(0, 0);
-		this.context.translate(origin.vX, origin.vY);
-		this.context.scale(app.twipsToPixels, app.twipsToPixels);
-		RenderManager.renderObjectsWith(
-			this.context,
-			clones.withTheCopies(data),
-			clones.ids(),
-			clones.sinceTheAnswer(),
+		const context = this.context;
+		const copies = clones.withTheCopies(data);
+		const ids = clones.ids();
+		const sinceTheAnswer = clones.sinceTheAnswer();
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () =>
+			RenderManager.renderObjectsWith(context, copies, ids, sinceTheAnswer),
 		);
-		this.context.restore();
 
 		const outline = clones.outline();
 		if (outline)

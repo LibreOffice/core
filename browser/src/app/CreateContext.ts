@@ -1362,22 +1362,19 @@ class ClassicShapeCreateContext extends ClassicCreateContext {
 		const data = RenderGeometrySection.currentPart();
 		if (!this.ghost || !data) return false;
 
-		context.save();
-		// the point at the very start of the document says where the part begins on the canvas,
-		// and a twip is that many pixels wide
-		const origin = new cool.SimplePoint(0, 0);
-		context.translate(origin.vX, origin.vY);
-		context.scale(app.twipsToPixels, app.twipsToPixels);
-		if (!whole) context.globalAlpha = 0.5;
+		const primitives = this.ghost.primitives;
 		const mapping = this.mappingOnto(box);
-		RenderManager.renderPrimitives(context, data, [
-			{
-				type: cool.TransformPrimitive.type,
-				matrix: mapping.toArray(),
-				children: this.ghost.primitives,
-			} as cool.TransformPrimitive,
-		]);
-		context.restore();
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			if (!whole) context.globalAlpha = 0.5;
+			RenderManager.renderPrimitives(context, data, [
+				{
+					type: cool.TransformPrimitive.type,
+					matrix: mapping.toArray(),
+					children: primitives,
+				} as cool.TransformPrimitive,
+			]);
+		});
 		return true;
 	}
 
@@ -2648,16 +2645,13 @@ class ClassicFormControlCreateContext extends ClassicCreateContext {
 		const data = RenderGeometrySection.currentPart();
 		if (!data) return false;
 
-		context.save();
-		// the point at the very start of the document says where the part begins on the canvas,
-		// and a twip is that many pixels wide
-		const origin = new cool.SimplePoint(0, 0);
-		context.translate(origin.vX, origin.vY);
-		context.scale(app.twipsToPixels, app.twipsToPixels);
-		if (!whole) context.globalAlpha = 0.5;
 		const control = this.controlIn(context, box);
-		if (control) this.pictures.render(context, control);
-		context.restore();
+		if (!control) return true;
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			if (!whole) context.globalAlpha = 0.5;
+			this.pictures.render(context, control);
+		});
 		return true;
 	}
 

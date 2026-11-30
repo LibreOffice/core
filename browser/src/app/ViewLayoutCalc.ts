@@ -63,6 +63,61 @@ class ViewLayoutCalc extends ViewLayoutBase {
 		return offset + this._documentAnchorPosition[1];
 	}
 
+	/// The view in core pixels of the document, and the panes of it that a split shows; the view
+	/// alone is the one pane without a split.
+	private viewAndPanes(): { view: cool.Bounds; panes: cool.Bounds[] } {
+		const r = this._viewedRectangle;
+		const view = new cool.Bounds(
+			new cool.Point(r.pX1, r.pY1),
+			new cool.Point(r.pX1 + r.pWidth, r.pY1 + r.pHeight),
+		);
+		const split = app.map._docLayer.getSplitPanesContext();
+		return { view: view, panes: split ? split.getPxBoundList(view) : [view] };
+	}
+
+	/*
+		A frozen pane does not scroll while the rest of the sheet does, so the drawing is made
+		once in each pane and cut to it, with the panes that the cells are drawn in. The start of
+		the sheet can be out of view, and each pane counts from where it would lie. The panes
+		follow the view as it is, also while a zoom runs, as the drawing of other documents does.
+		Sheets from right to left are not drawn in vector mode yet.
+	*/
+	public override drawInTwips(
+		context: CanvasRenderingContext2D,
+		draw: () => void,
+	): void {
+		if (this.isRTL()) {
+			super.drawInTwips(context, draw);
+			return;
+		}
+
+		const { view: viewBounds, panes: paneBoundsList } = this.viewAndPanes();
+		viewBounds.round();
+		const anchor = this._documentAnchorPosition;
+		for (const paneBounds of paneBoundsList) {
+			// The pane offset in canvas pixels, computed as in the tiles section.
+			paneBounds.round();
+			const offset = paneBounds.getTopLeft();
+			offset.x = Math.min(offset.x, viewBounds.min.x);
+			offset.y = Math.min(offset.y, viewBounds.min.y);
+
+			context.save();
+			context.setTransform(1, 0, 0, 1, 0, 0);
+			context.beginPath();
+			context.rect(
+				anchor[0] + paneBounds.min.x - offset.x,
+				anchor[1] + paneBounds.min.y - offset.y,
+				paneBounds.max.x - paneBounds.min.x,
+				paneBounds.max.y - paneBounds.min.y,
+			);
+			context.clip();
+			context.translate(anchor[0] - offset.x, anchor[1] - offset.y);
+			context.scale(app.twipsToPixels, app.twipsToPixels);
+			draw();
+			context.restore();
+		}
+	}
+
 	public override canvasToDocumentPoint(
 		point: cool.SimplePoint,
 	): cool.SimplePoint {
@@ -420,7 +475,6 @@ class ViewLayoutCalc extends ViewLayoutBase {
 		const zoom = Math.round(app.map.getZoom());
 		const tileSize = RenderManager.tileSize;
 		const part = app.map._docLayer.getSelectedPart();
-		const r = this._viewedRectangle;
 
 		// With frozen rows/columns the fixed panes show cells at fixed document
 		// positions that lie outside the scrolled rectangle, so the list covers
@@ -428,16 +482,7 @@ class ViewLayoutCalc extends ViewLayoutBase {
 		// returns the single viewport rectangle when no split is active, and only
 		// ever returns visible pane regions, so the list holds on-screen tiles
 		// only.
-		const docLayer: any = app.map._docLayer;
-		const splitPanesContext = docLayer.getSplitPanesContext();
-		const viewport = new cool.Bounds(
-			new cool.Point(r.pX1, r.pY1),
-			new cool.Point(r.pX1 + r.pWidth, r.pY1 + r.pHeight),
-		);
-		const boundList =
-			splitPanesContext ?
-				splitPanesContext.getPxBoundList(viewport)
-			:	[viewport];
+		const boundList = this.viewAndPanes().panes;
 
 		const added = new Set<string>();
 		for (const bounds of boundList) {

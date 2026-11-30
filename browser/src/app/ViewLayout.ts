@@ -159,6 +159,27 @@ class ViewLayoutBase {
 		);
 	}
 
+	/*
+		Calls draw with the context set to twips of the document, each twip where the view shows
+		it, and restores the context after. A layout that shows parts of the document in panes of
+		their own calls draw once for each pane.
+	*/
+	public drawInTwips(
+		context: CanvasRenderingContext2D,
+		draw: () => void,
+	): void {
+		context.save();
+		context.setTransform(1, 0, 0, 1, 0, 0);
+
+		// The point at the very start of the document says where the drawing of the part begins
+		// on the canvas, and a twip is that many pixels wide.
+		const origin = new cool.SimplePoint(0, 0);
+		context.translate(origin.vX, origin.vY);
+		context.scale(app.twipsToPixels, app.twipsToPixels);
+		draw();
+		context.restore();
+	}
+
 	// point: Unmodified canvas coordinate, no scroll included.
 	public canvasToDocumentPoint(point: cool.SimplePoint): cool.SimplePoint {
 		const result = point.clone();

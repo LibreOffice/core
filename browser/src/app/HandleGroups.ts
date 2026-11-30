@@ -999,67 +999,59 @@ class CropHandles extends HandleGroup {
 		} as unknown as cool.Primitive;
 
 		const context = section.context;
-		context.save();
-		context.setTransform(1, 0, 0, 1, 0, 0);
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			RenderManager.renderPrimitives(context, data, [preview]);
 
-		// The point at the very start of the document says where the drawing of the part begins
-		// on the canvas, and a twip is that many pixels wide.
-		const origin = new cool.SimplePoint(0, 0);
-		context.translate(origin.vX, origin.vY);
-		context.scale(app.twipsToPixels, app.twipsToPixels);
+			/*
+				While a crop runs, the picture is drawn here in place of the page's own drawing of
+				it, as the crop leaves it: the picture as it is inside the new window, the whole
+				graphic where the new window reaches beyond the old one, and what the new window
+				leaves outside of the old one half see-through, so that what is taken away fades
+				and what lies under it stays as it is.
+			*/
+			if (running?.cropOnly && picture.id !== undefined) {
+				const everything = CropHandles.quadBeyondEverything();
+				const identity = cool.Matrix2D.IDENTITY;
 
-		RenderManager.renderPrimitives(context, data, [preview]);
+				context.save();
+				context.clip(new Path2D(CropHandles.quadOf(window)));
+				RenderManager.renderObjectsWith(context, data, [picture.id], identity);
+				context.restore();
 
-		/*
-			While a crop runs, the picture is drawn here in place of the page's own drawing of it,
-			as the crop leaves it: the picture as it is inside the new window, the whole graphic
-			where the new window reaches beyond the old one, and what the new window leaves
-			outside of the old one half see-through, so that what is taken away fades and what
-			lies under it stays as it is.
-		*/
-		if (running?.cropOnly && picture.id !== undefined) {
-			const everything = CropHandles.quadBeyondEverything();
-			const identity = cool.Matrix2D.IDENTITY;
+				RenderManager.renderPrimitives(context, data, [
+					{
+						type: cool.MaskPrimitive.type,
+						clip: CropHandles.quadOf(window),
+						children: [
+							{
+								// Outside the old window: the second mask takes everything but it.
+								type: cool.MaskPrimitive.type,
+								clip: everything + ' ' + CropHandles.quadOf(square),
+								children: [
+									{
+										type: cool.GraphicPrimitive.type,
+										checksum: picture.graphicChecksum,
+										matrix: whole.toArray(),
+										mirror: picture.graphicMirror,
+									},
+								],
+							},
+						],
+					} as unknown as cool.Primitive,
+				]);
 
-			context.save();
-			context.clip(new Path2D(CropHandles.quadOf(window)));
-			RenderManager.renderObjectsWith(context, data, [picture.id], identity);
-			context.restore();
-
-			RenderManager.renderPrimitives(context, data, [
-				{
-					type: cool.MaskPrimitive.type,
-					clip: CropHandles.quadOf(window),
-					children: [
-						{
-							// Outside the old window: the second mask takes everything but it.
-							type: cool.MaskPrimitive.type,
-							clip: everything + ' ' + CropHandles.quadOf(square),
-							children: [
-								{
-									type: cool.GraphicPrimitive.type,
-									checksum: picture.graphicChecksum,
-									matrix: whole.toArray(),
-									mirror: picture.graphicMirror,
-								},
-							],
-						},
-					],
-				} as unknown as cool.Primitive,
-			]);
-
-			context.save();
-			context.clip(new Path2D(CropHandles.quadOf(square)));
-			context.clip(
-				new Path2D(everything + ' ' + CropHandles.quadOf(window)),
-				'evenodd',
-			);
-			context.globalAlpha = 0.5;
-			RenderManager.renderObjectsWith(context, data, [picture.id], identity);
-			context.restore();
-		}
-
-		context.restore();
+				context.save();
+				context.clip(new Path2D(CropHandles.quadOf(square)));
+				context.clip(
+					new Path2D(everything + ' ' + CropHandles.quadOf(window)),
+					'evenodd',
+				);
+				context.globalAlpha = 0.5;
+				RenderManager.renderObjectsWith(context, data, [picture.id], identity);
+				context.restore();
+			}
+		});
 	}
 
 	/// A quad far larger than any page, for a mask that is to take everything but its other path.

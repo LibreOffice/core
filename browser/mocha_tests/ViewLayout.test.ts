@@ -1630,6 +1630,62 @@ describe('ViewLayout', function () {
 			});
 		});
 
+		// The overlays of objects are drawn in twips, once in each pane that the cells are drawn
+		// in: a frozen pane counts from the start of the sheet, and the pane beside it from where
+		// the view starts.
+		it('Calc: twips are drawn once in each pane', function () {
+			onAScrolledSheet((layout, freezeRows) => {
+				const anchor = (layout as any)._documentAnchorPosition;
+				const calls: string[] = [];
+				const context: any = {
+					save: () => calls.push('save'),
+					restore: () => calls.push('restore'),
+					setTransform: () => {},
+					beginPath: () => {},
+					clip: () => {},
+					scale: () => {},
+					rect: (x: number, y: number, width: number, height: number) =>
+						calls.push(
+							`clip ${x - anchor[0]} ${y - anchor[1]} ${width} ${height}`,
+						),
+					translate: (x: number, y: number) =>
+						calls.push(`origin ${x - anchor[0]} ${y - anchor[1]}`),
+				};
+				const draw = () => calls.push('draw');
+				const width = layout.viewedRectangle.pWidth;
+				const height = layout.viewedRectangle.pHeight;
+
+				// Without frozen panes, the drawing scrolls with the view, also where the start
+				// of the sheet is out of view.
+				layout.drawInTwips(context, draw);
+				nodeassert.deepStrictEqual(calls, [
+					'save',
+					`clip 0 0 ${width} ${height}`,
+					'origin -30 -1000',
+					'draw',
+					'restore',
+				]);
+
+				// With the rows above 200 pixels frozen, the frozen pane does not scroll, and
+				// each pane is cut at the split.
+				calls.length = 0;
+				freezeRows(200);
+				layout.drawInTwips(context, draw);
+				nodeassert.deepStrictEqual(calls, [
+					'save',
+					`clip 0 0 ${width} 200`,
+					'origin -30 0',
+					'draw',
+					'restore',
+					'save',
+					`clip 0 200 ${width} ${height - 200}`,
+					'origin -30 -1000',
+					'draw',
+					'restore',
+				]);
+			});
+		});
+
 		// The viewport bounds say which part of the document is on screen, in
 		// document core pixels, so they have to move as the view scrolls.
 		it('Calc: the viewport follows the scroll position', function () {
