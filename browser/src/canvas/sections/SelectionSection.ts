@@ -245,16 +245,23 @@ abstract class SelectionSection extends CanvasSectionObject {
 		return SelectionSection.pathPoints.areShownFor(this.keyOfTheSelection());
 	}
 
+	/// Whether objects in this document have points to tie a connector to. Only presentations and
+	/// drawings have connectors.
+	private static tiePointsBelongHere(): boolean {
+		return app.map.isPresentationOrDrawing();
+	}
+
 	/*
 		Switches the points to tie a connector to on, or off again. While the points of the path
 		or the crop marks of this object are shown in their place, the switch brings them back
-		instead and hides those.
+		instead and hides those. They are switched on only in a presentation or a drawing.
 	*/
 	public switchTheTiePoints(): void {
 		const points = SelectionSection.tiePoints;
 		const steppedAside =
 			this.pathPointsAreShown() || CropHandles.areShownFor(this);
 		const on = !points.areSwitchedOn() || steppedAside;
+		if (on && !SelectionSection.tiePointsBelongHere()) return;
 
 		points.showFor(on ? this.keyOfTheSelection() : null);
 		if (on) {
@@ -292,8 +299,9 @@ abstract class SelectionSection extends CanvasSectionObject {
 		The glue points are switched on and off for all objects at once, so an object selected
 		while they are on starts in its glue points.
 		A connector, a table, a group, a selection of more than one object and an object whose
-		text is being edited switch nothing. Nothing where the click switches nothing, and then it
-		goes on as a click on the object.
+		text is being edited switch nothing. Outside a presentation or a drawing there are no glue
+		points, so the turn leaves them out and any other object switches nothing. Nothing where
+		the click switches nothing, and then it goes on as a click on the object.
 	*/
 	private switchByAClickAt(at: cool.SimplePoint): (() => void) | null {
 		const selected = this.selectedObjects();
@@ -312,10 +320,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 		const place = new cool.Point(at.x, at.y);
 		const reach = HandleGroup.lineReach();
+		const withTiePoints = SelectionSection.tiePointsBelongHere();
 
 		if (this.editor) {
 			if (this.editor.polygonAt(place, reach) === null) return null;
-			if (this.pathPointsAreShown()) return () => this.switchTheTiePoints();
+			if (this.pathPointsAreShown())
+				return withTiePoints ?
+						() => this.switchTheTiePoints()
+					:	() => this.switchThePathPoints();
 			if (this.tiePointsAreShown()) return () => this.switchTheTiePoints();
 			return () => this.switchThePathPoints();
 		}
@@ -324,10 +336,15 @@ abstract class SelectionSection extends CanvasSectionObject {
 			CropHandles.thePictureOf(this) !== undefined &&
 			GraphicSelection.takesTheCropSwitch()
 		) {
-			if (GraphicSelection.cropping) return () => this.switchTheTiePoints();
+			if (GraphicSelection.cropping)
+				return withTiePoints ?
+						() => this.switchTheTiePoints()
+					:	() => GraphicSelection.toggleCropping();
 			if (this.tiePointsAreShown()) return () => this.switchTheTiePoints();
 			return () => GraphicSelection.toggleCropping();
 		}
+
+		if (!withTiePoints) return null;
 
 		// the hit test says where text lies, as the pointer does: 'text' there, or 'pointer' over a
 		// link
