@@ -364,7 +364,7 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
 
         case "lok":
             if let body = message.body as? String {
-                COWrapper.LOG_DBG("To Online: '\(message.body)'")
+                COWrapper.LOG_DBG("To Online: '\(COWrapper.abbreviatedMessage(body))'")
 
                 if isUITesting, let log = testMessageLog {
                     log.string += body + "\n"

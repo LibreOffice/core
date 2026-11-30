@@ -900,6 +900,12 @@ void install_filepicker_provider(COKit &rOffice)
     return COOLProtocol::isBinaryMessage(buffer, static_cast<size_t>(length));
 }
 
++ (NSString *)abbreviatedMessage:(NSString *)message {
+    const std::string abbreviated =
+        COOLProtocol::getAbbreviatedMessage(std::string([message UTF8String]));
+    return [NSString stringWithUTF8String:abbreviated.c_str()] ?: @"";
+}
+
 /**
  * We keep a running count of opening documents here. This is not necessarily in sync with the
  * DocBrokerId in DocumentBroker due to potential parallelism when opening multiple documents in

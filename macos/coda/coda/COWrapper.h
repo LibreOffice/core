@@ -65,6 +65,8 @@
 + (BOOL)pasteboardOwnedByUs;
 
 + (bool)isBinaryMessage:(const char *_Nonnull)buffer length:(NSInteger)length;
+// The first line of a message, cut at 500 bytes, for the log.
++ (NSString *_Nonnull)abbreviatedMessage:(NSString *_Nonnull)message NS_SWIFT_NAME(abbreviatedMessage(_:));
 
 + (int)generateNewAppDocId;
 + (void)setInEditorFrame:(int)appDocId;

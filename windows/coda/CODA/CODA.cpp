@@ -7394,7 +7394,7 @@ static void getBundledFile(const DocumentTab& data, int id, const std::string& a
 static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& message)
 {
     std::wstring s(message.get());
-    LOG_TRC(Util::wide_string_to_string(s));
+    LOG_TRC(COOLProtocol::getAbbreviatedMessage(Util::wide_string_to_string(s)));
     if (s.starts_with(L"MSG "))
     {
         s = s.substr(4);
