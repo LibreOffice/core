@@ -294,6 +294,7 @@ protected:
         OUString& aStorageURL,
         OUString& aUnexpandedStorageURL
     );
+    bool isAllowedLibraryLink( std::u16string_view rStorageURL ) const;
     /// @throws cpo::uno::RuntimeException
     OUString expand_url( const OUString& url );
 

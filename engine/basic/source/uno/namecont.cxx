@@ -851,6 +851,12 @@ void SfxLibraryContainer::init_Impl( const OUString& rInitialDocumentURL,
                 {
                     continue;
                 }
+                if( rLib.bLink && !isAllowedLibraryLink( rLib.aStorageURL ) )
+                {
+                    SAL_WARN("basic", "ignoring link of library " << aLibName << " to "
+                                                                  << rLib.aStorageURL);
+                    continue;
+                }
                 SfxLibrary* pImplLib;
                 if( rLib.bLink )
                 {
@@ -2091,6 +2097,9 @@ SfxLibraryContainer::createLibraryLink_Impl(const OUString& Name, const OUString
     //{
     //}
 
+    if (!isAllowedLibraryLink(StorageURL))
+        throw IllegalArgumentException(u"library link must be a local path"_ustr, getXWeak(), 2);
+
     OUString aLibInfoFileURL;
     OUString aLibDirURL;
     OUString aUnexpandedStorageURL;
@@ -2678,6 +2687,19 @@ void SfxLibraryContainer::exportLibrary( const OUString& Name, const OUString& U
     aLibDesc.aElementNames = pImplLib->getElementNames();
 
     implStoreLibraryIndexFile( pImplLib, aLibDesc, xDummyStor, URL, xToUseSFI );
+}
+
+bool SfxLibraryContainer::isAllowedLibraryLink( std::u16string_view rStorageURL ) const
+{
+    if (!Reference<XModel>(mxOwnerDocument).is() && meInitMode != OFFICE_DOCUMENT)
+        return true;
+    if (o3tl::starts_with(rStorageURL, sUserBasicVariablePrefix)
+        || o3tl::starts_with(rStorageURL, sInstBasicVariablePrefix))
+        return true;
+    INetURLObject aURL(rStorageURL);
+    // On Windows a path that starts with // names a network share.
+    return aURL.GetProtocol() == INetProtocol::File && aURL.GetHost().isEmpty()
+           && !aURL.GetURLPath(INetURLObject::DecodeMechanism::WithCharset).startsWith("//");
 }
 
 OUString SfxLibraryContainer::expand_url( const OUString& url )
