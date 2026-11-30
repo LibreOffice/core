@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 07:37+0100\n"
+"POT-Creation-Date: 2026-11-30 17:23+0100\n"
 "PO-Revision-Date: 2026-04-07 21:32+0000\n"
 "Last-Translator: Michael Bauer <teanga@igaidhlig.net>\n"
 "Language-Team: Gaelic <https://hosted.weblate.org/projects/collabora-online/"
@@ -257,9 +257,9 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:5118
 #: admin/src/integrator/AdminIntegratorSettings.ts:5149
 #: src/app/HandleGroups.ts:2078 src/app/TableStylesService.ts:286
-#: src/app/TableStylesService.ts:519
+#: src/app/TableStylesService.ts:519 src/control/VideoBackgroundDialog.ts:87
 #: src/control/Control.CleanupSidebar.ts:1177
-#: src/control/Control.JSDialogBuilder.js:438
+#: src/control/Control.JSDialogBuilder.js:439
 #: src/control/Control.StatusBar.js:250 src/control/Control.StatusBar.js:255
 msgid "None"
 msgstr "Chan eil gin"
@@ -280,7 +280,7 @@ msgstr ""
 #: src/control/Control.MobileWizardWindow.js:248
 #: src/control/Control.UIManager.ts:3656 src/control/Control.Zotero.js:191
 #: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1057
-#: src/app/Socket.ts:2662 src/app/Socket.ts:3079 src/app/Socket.ts:3090
+#: src/app/Socket.ts:2656 src/app/Socket.ts:3073 src/app/Socket.ts:3084
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.div.button:52-8
 msgid "Close"
 msgstr "Dùin"
@@ -343,12 +343,14 @@ msgstr ""
 #: src/control/Control.AboutDialog.ts:259
 #: src/control/Control.AlertDialog.js:68
 #: src/control/backstage/CloudDialogs.tsx:404
+#: src/control/CrashReportPrompt.ts:132 src/control/CrashReportPrompt.ts:151
+#: src/control/CrashReportPrompt.ts:159
 #: src/control/Control.DocumentNameInput.js:68
 #: src/control/Control.DocumentRepair.js:77
 #: src/control/Control.ESignatureDialog.ts:132
 #: src/control/Control.LanguageDialog.js:120
-#: src/control/Control.PartsPreview.js:2377
-#: src/control/Control.PartsPreview.js:2531
+#: src/control/Control.PartsPreview.js:2378
+#: src/control/Control.PartsPreview.js:2532
 #: src/control/Control.ServerAuditDialog.ts:397
 #: src/control/Control.TableStylesDialog.ts:83 src/control/Control.Tabs.js:724
 #: src/control/Control.Tabs.js:733 src/control/Control.Tabs.js:772
@@ -356,9 +358,9 @@ msgstr ""
 #: src/control/Control.Zotero.js:411 src/control/Parts.js:684
 #: src/control/Permission.js:145 src/control/Permission.js:155
 #: src/control/Permission.js:416 src/control/Toolbar.js:859
-#: src/app/Socket.ts:1123 src/app/Socket.ts:2086 src/app/Socket.ts:2255
-#: src/app/Socket.ts:2978 src/app/Socket.ts:2993 src/app/Socket.ts:3136
-#: src/main.js:140 src/main.js:143 src/main.js:540 src/map/Clipboard.js:1660
+#: src/app/Socket.ts:1123 src/app/Socket.ts:2080 src/app/Socket.ts:2249
+#: src/app/Socket.ts:2972 src/app/Socket.ts:2987 src/app/Socket.ts:3130
+#: src/main.js:149 src/main.js:152 src/main.js:584 src/map/Clipboard.js:1660
 #: src/map/handler/Map.Feedback.js:103 src/map/handler/Map.SlideShow.js:60
 #: src/map/handler/Map.SlideShow.js:177 src/map/handler/Map.SlideShow.js:305
 #: src/map/handler/Map.SlideShow.js:316 src/map/handler/Map.WOPI.js:962
@@ -373,7 +375,7 @@ msgstr ""
 #: admin/src/AdminClusterOverview.js:561 admin/src/AdminSocketOverview.js:109
 #: admin/src/AdminSocketOverview.js:435 admin/src/AdminSocketSettings.js:48
 #: admin/src/integrator/WordBook.ts:386
-#: src/control/VideoBackgroundDialog.ts:106
+#: src/control/VideoBackgroundDialog.ts:113
 #: src/canvas/sections/CommentListSection.ts:969
 #: src/canvas/sections/CommentSection.ts:206
 #: src/canvas/sections/CommentSection.ts:209
@@ -401,7 +403,7 @@ msgstr ""
 #: src/control/Control.UIManager.ts:3620 src/control/Control.Zotero.js:360
 #: src/control/Parts.js:679 src/control/Permission.js:886
 #: src/control/Permission.js:951 src/control/Permission.js:1016
-#: src/app/Socket.ts:2017 src/map/handler/Map.Settings.ts:238
+#: src/app/Socket.ts:2011 src/map/handler/Map.Settings.ts:238
 #: src/control/Control.Extension.ts:1985
 msgid "Cancel"
 msgstr "Sguir dheth"
@@ -1102,7 +1104,7 @@ msgstr ""
 #: src/control/Control.AIChatSidebar.ts:2248
 #: src/control/backstage/CloudDialogs.tsx:273
 #: src/control/Control.VersionHistory.js:254
-#: src/control/Control.PartsPreview.js:2374
+#: src/control/Control.PartsPreview.js:2375
 #: src/control/jsdialog/Control.ContextMenu.ts:376
 #: src/control/jsdialog/Definitions.DialogModification.ts:185
 #: src/docdispatcher.ts:1102
@@ -1990,7 +1992,7 @@ msgid "Dark"
 msgstr ""
 
 #: src/app/TableStylesService.ts:112
-#: src/control/jsdialog/Widget.ColorPicker.ts:370
+#: src/control/jsdialog/Widget.ColorPicker.ts:378
 msgid "Custom"
 msgstr ""
 
@@ -2061,21 +2063,22 @@ msgstr ""
 msgid "Bokeh"
 msgstr ""
 
-#: src/control/VideoBackgroundDialog.ts:64
+#: src/control/VideoBackgroundDialog.ts:72
+#: src/control/VideoBackgroundDialog.ts:83
 #: src/control/Control.NotebookbarImpress.js:2112
 msgid "Background Video"
 msgstr ""
 
-#: src/control/VideoBackgroundDialog.ts:68
+#: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
 msgstr ""
 
-#: src/control/VideoBackgroundDialog.ts:98
-msgid "Remove Background Video"
+#: src/control/VideoBackgroundDialog.ts:111
+msgid "Choose Your Own Video..."
 msgstr ""
 
-#: src/control/VideoBackgroundDialog.ts:104
-msgid "Choose Your Own Video..."
+#: src/control/VideoBackgroundDialog.ts:117
+msgid "Apply"
 msgstr ""
 
 #: src/canvas/sections/CommentListSection.ts:2323
@@ -2095,7 +2098,7 @@ msgstr ""
 
 #: src/canvas/sections/CommentListSection.ts:2338
 #: src/control/Permission.js:888 src/control/Styles.js:39
-#: src/app/Socket.ts:2021
+#: src/app/Socket.ts:2015
 msgid "Overwrite"
 msgstr "Sgrìobh thairis"
 
@@ -2160,8 +2163,8 @@ msgstr "Thoir air falbh"
 #: src/canvas/sections/CommentSection.ts:1358
 #: src/control/jsdialog/Widget.Comment.ts:177
 #: src/layer/marker/TextInput.js:584 src/layer/marker/TextInput.js:600
-#: src/layer/tile/CanvasTileLayer.js:4230
-#: src/layer/tile/CanvasTileLayer.js:4241
+#: src/layer/tile/CanvasTileLayer.js:4277
+#: src/layer/tile/CanvasTileLayer.js:4288
 msgid "Comment"
 msgstr "Beachd"
 
@@ -2516,7 +2519,7 @@ msgid "AI generated image"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:993
-#: src/control/Control.SlideImportPane.tsx:1518
+#: src/control/Control.SlideImportPane.tsx:1552
 msgid "Retry"
 msgstr ""
 
@@ -3223,6 +3226,7 @@ msgid "Reject action"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3523
+#: src/control/CrashReportPrompt.ts:98
 #, fuzzy
 msgid "Send"
 msgstr "Air a chur"
@@ -3632,7 +3636,7 @@ msgid "Master slide, image %1"
 msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:557
-#: src/control/Control.PartsPreview.js:1073 src/slideimport/SlideLinks.ts:1070
+#: src/control/Control.PartsPreview.js:1074 src/slideimport/SlideLinks.ts:1070
 msgid "Slide %1"
 msgstr ""
 
@@ -3733,7 +3737,7 @@ msgstr[3] ""
 #: src/control/Control.NotebookbarDraw.js:439
 #: src/control/Control.NotebookbarImpress.js:512
 #: src/control/Control.NotebookbarWriter.js:502
-#: src/control/Control.SlideImportPane.tsx:1916 src/control/IFrameDialog.js:39
+#: src/control/Control.SlideImportPane.tsx:1950 src/control/IFrameDialog.js:39
 #: src/map/handler/Map.Settings.ts:234
 msgid "Options"
 msgstr ""
@@ -3784,7 +3788,7 @@ msgid "saves %1"
 msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:1177
-#: src/control/Control.SlideImportPane.tsx:910
+#: src/control/Control.SlideImportPane.tsx:944
 msgid "Not checked"
 msgstr ""
 
@@ -3917,7 +3921,7 @@ msgid "Start something new, or continue where you left off."
 msgstr ""
 
 #: src/control/Control.BackstageView.ts:382
-#: src/control/jsdialog/Widget.ColorPicker.ts:477
+#: src/control/jsdialog/Widget.ColorPicker.ts:485
 msgid "Recent"
 msgstr ""
 
@@ -4312,6 +4316,60 @@ msgstr ""
 msgid "Drop file to open"
 msgstr ""
 
+#: src/control/CrashReportPrompt.ts:50
+msgid "The app closed unexpectedly on %1."
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:57
+msgid ""
+"A crash report was saved. You can help to fix the problem by sending it to "
+"the developers, or save a copy and give it to your support contact."
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:60
+msgid ""
+"A crash report was saved. You can help to fix the problem by saving a copy "
+"and giving it to your support contact."
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:65
+msgid "%1 closed unexpectedly"
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:77
+msgid "Do not ask again"
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:88
+msgid "Don't Send"
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:92
+msgid "Save a Copy..."
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:129
+msgid "Crash report saved"
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:130
+msgid "The crash report was saved to %1."
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:146
+msgid "Crash report sent"
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:148
+msgid ""
+"Thank you. If you contact your support about this crash, give them this "
+"crash ID:"
+msgstr ""
+
+#: src/control/CrashReportPrompt.ts:156
+msgid "Crash report not sent"
+msgstr ""
+
 #: src/control/AccessibilityNotice.tsx:34
 #: src/control/AccessibilityNotice.tsx:64
 msgid "This mobile view is not fully accessible."
@@ -4465,7 +4523,7 @@ msgstr ""
 msgid "A document name cannot contain a slash or a backslash."
 msgstr ""
 
-#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2817
+#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2811
 msgid "Please enter a valid document name."
 msgstr ""
 
@@ -4531,8 +4589,8 @@ msgstr ""
 
 #: src/control/Control.DownloadProgress.js:87
 #: src/control/Control.DownloadProgress.js:112
-#: src/control/Control.PartsPreview.js:772
-#: src/control/Control.PartsPreview.js:1169
+#: src/control/Control.PartsPreview.js:773
+#: src/control/Control.PartsPreview.js:1170
 #: src/control/jsdialog/Widget.FormulabarEdit.js:461 src/map/Clipboard.js:1712
 msgid "Copy"
 msgstr ""
@@ -4948,62 +5006,62 @@ msgstr ""
 msgid "Close dialog"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:441
+#: src/control/Control.JSDialogBuilder.js:442
 msgid "Solid"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:444
+#: src/control/Control.JSDialogBuilder.js:445
 msgid "Linear"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:447
+#: src/control/Control.JSDialogBuilder.js:448
 msgid "Axial"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:450
+#: src/control/Control.JSDialogBuilder.js:451
 msgid "Radial"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:453
+#: src/control/Control.JSDialogBuilder.js:454
 msgid "Ellipsoid"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:457
+#: src/control/Control.JSDialogBuilder.js:458
 msgid "Quadratic"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:460
+#: src/control/Control.JSDialogBuilder.js:461
 msgid "Square"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:463
+#: src/control/Control.JSDialogBuilder.js:464
 msgid "Fixed size"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1267
+#: src/control/Control.JSDialogBuilder.js:1268
 msgid "From"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1270
+#: src/control/Control.JSDialogBuilder.js:1271
 msgid "To"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1273
-#: src/control/jsdialog/Widget.ColorPicker.ts:259
+#: src/control/Control.JSDialogBuilder.js:1274
+#: src/control/jsdialog/Widget.ColorPicker.ts:265
 msgid "Color"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1315
+#: src/control/Control.JSDialogBuilder.js:1316
 #, fuzzy
 msgid "Font Name"
 msgstr "Cruth-clò"
 
-#: src/control/Control.JSDialogBuilder.js:1317
+#: src/control/Control.JSDialogBuilder.js:1318
 #, fuzzy
 msgid "Font Size"
 msgstr "Gun soidhneadh"
 
-#: src/control/Control.JSDialogBuilder.js:1319
+#: src/control/Control.JSDialogBuilder.js:1320
 #: src/control/Control.NotebookbarCalc.js:1027
 #: src/control/Control.NotebookbarCalc.js:2990
 #: src/control/Control.NotebookbarDraw.js:1907
@@ -5012,41 +5070,41 @@ msgstr "Gun soidhneadh"
 msgid "Style"
 msgstr "Stoidhle"
 
-#: src/control/Control.JSDialogBuilder.js:1805
+#: src/control/Control.JSDialogBuilder.js:1806
 msgid "Toggle dropdown"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1807
+#: src/control/Control.JSDialogBuilder.js:1808
 msgid "Dialog dropdown"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1809
+#: src/control/Control.JSDialogBuilder.js:1810
 #: src/control/Control.NotebookbarWriter.js:1733
 msgid "Dropdown"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:1811
+#: src/control/Control.JSDialogBuilder.js:1812
 msgid "Apply action dropdown"
 msgstr ""
 
 #. TRANSLATORS: keep {name} as it is, untranslated: it is replaced with the
 #. name of the control
-#: src/control/Control.JSDialogBuilder.js:1838
+#: src/control/Control.JSDialogBuilder.js:1839
 #: src/control/jsdialog/Widget.Combobox.js:303
 msgid "Open {name}"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:2151
+#: src/control/Control.JSDialogBuilder.js:2152
 #: src/control/Control.Menubar.ts:1087
 msgid "Rows"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:2152
+#: src/control/Control.JSDialogBuilder.js:2153
 #: src/control/Control.Menubar.ts:1090
 msgid "Columns"
 msgstr ""
 
-#: src/control/Control.JSDialogBuilder.js:2172
+#: src/control/Control.JSDialogBuilder.js:2173
 #, fuzzy
 msgid "Insert Table"
 msgstr "Cuir a-steach clàr"
@@ -5645,7 +5703,7 @@ msgid "Find and Replace"
 msgstr ""
 
 #: src/control/Control.NavigatorPanel.ts:674
-#: src/control/jsdialog/Widget.Combobox.js:517
+#: src/control/jsdialog/Widget.Combobox.js:520
 #: src/control/jsdialog/Widget.TreeView.ts:2721
 msgid "Search..."
 msgstr ""
@@ -6504,7 +6562,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarDraw.js:82
 #: src/control/Control.NotebookbarWriter.js:87
-#: src/control/Control.PartsPreview.js:836
+#: src/control/Control.PartsPreview.js:837
 msgid "Layout"
 msgstr ""
 
@@ -6762,30 +6820,30 @@ msgstr ""
 msgid "Link"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:523
+#: src/control/Control.PartsPreview.js:524
 msgid "Show everyone on this slide"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:702
-#: src/control/Control.PartsPreview.js:781
-#: src/control/Control.PartsPreview.js:1180
+#: src/control/Control.PartsPreview.js:703
+#: src/control/Control.PartsPreview.js:782
+#: src/control/Control.PartsPreview.js:1181
 #: src/control/jsdialog/Widget.FormulabarEdit.js:462 src/map/Clipboard.js:1712
 msgid "Paste"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:868
+#: src/control/Control.PartsPreview.js:869
 msgid "Unlink Slide"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:890
+#: src/control/Control.PartsPreview.js:891
 msgid "Add Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:901
+#: src/control/Control.PartsPreview.js:902
 msgid "Start Slideshow from This Slide"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1034
+#: src/control/Control.PartsPreview.js:1035
 msgid "with 1 other"
 msgid_plural "with %n others"
 msgstr[0] ""
@@ -6793,11 +6851,11 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
-#: src/control/Control.PartsPreview.js:1044
+#: src/control/Control.PartsPreview.js:1045
 msgid "with %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1045
+#: src/control/Control.PartsPreview.js:1046
 msgid "with %1 and 1 other"
 msgid_plural "with %1 and %n others"
 msgstr[0] ""
@@ -6805,139 +6863,139 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
-#: src/control/Control.PartsPreview.js:1089
+#: src/control/Control.PartsPreview.js:1090
 msgid "preview of page %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1108
+#: src/control/Control.PartsPreview.js:1109
 msgid "preview of page %1, %3 is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1109
+#: src/control/Control.PartsPreview.js:1110
 msgid "%1, %3 is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1113
+#: src/control/Control.PartsPreview.js:1114
 msgid "preview of page %1, not found in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1114
+#: src/control/Control.PartsPreview.js:1115
 msgid "%1, not found in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1118
+#: src/control/Control.PartsPreview.js:1119
 msgid "preview of page %1, no access to %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1119
+#: src/control/Control.PartsPreview.js:1120
 msgid "%1, no access to %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1123
+#: src/control/Control.PartsPreview.js:1124
 msgid "preview of page %1, could not open %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1124
+#: src/control/Control.PartsPreview.js:1125
 msgid "%1, could not open %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1129
+#: src/control/Control.PartsPreview.js:1130
 msgid "preview of page %1, %2 changed in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1130
+#: src/control/Control.PartsPreview.js:1131
 msgid "%1, %2 changed in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1133
+#: src/control/Control.PartsPreview.js:1134
 msgid "preview of page %1, changed in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1134
+#: src/control/Control.PartsPreview.js:1135
 msgid "%1, changed in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1138
+#: src/control/Control.PartsPreview.js:1139
 msgid "preview of page %1, %3 is disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1139
+#: src/control/Control.PartsPreview.js:1140
 msgid "%1, %3 is disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1143
+#: src/control/Control.PartsPreview.js:1144
 msgid "preview of page %1, linked to %2 in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1144
+#: src/control/Control.PartsPreview.js:1145
 msgid "%1, linked to %2 in %3"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1147
+#: src/control/Control.PartsPreview.js:1148
 msgid "preview of page %1, linked to %2"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1148
+#: src/control/Control.PartsPreview.js:1149
 msgid "%1, linked to %2"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1189
+#: src/control/Control.PartsPreview.js:1190
 msgid "New Master"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1414
+#: src/control/Control.PartsPreview.js:1415
 msgid "Added section %1, starting at slide %2"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1546
+#: src/control/Control.PartsPreview.js:1547
 msgid "Linked to the presentation %1 that is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1548
+#: src/control/Control.PartsPreview.js:1549
 msgid "Linked to the presentation %1 that has changed"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1550
+#: src/control/Control.PartsPreview.js:1551
 msgid "Linked to the presentation %1, disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1551
+#: src/control/Control.PartsPreview.js:1552
 msgid "Linked to the presentation %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1556
+#: src/control/Control.PartsPreview.js:1557
 msgid "Linked to the slides outside the sections of %1, which is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1559
+#: src/control/Control.PartsPreview.js:1560
 msgid "Linked to the slides outside the sections of %1, which has changed"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1562
+#: src/control/Control.PartsPreview.js:1563
 msgid "Linked to the slides outside the sections of %1, disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1563
+#: src/control/Control.PartsPreview.js:1564
 msgid "Linked to the slides outside the sections of %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1566
+#: src/control/Control.PartsPreview.js:1567
 msgid "Linked to a section of %1 that is missing"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1568
+#: src/control/Control.PartsPreview.js:1569
 msgid "Linked to a section of %1 that has changed"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1570
+#: src/control/Control.PartsPreview.js:1571
 msgid "Linked to a section of %1, disconnected"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1571
+#: src/control/Control.PartsPreview.js:1572
 msgid "Linked to a section of %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:1811
+#: src/control/Control.PartsPreview.js:1812
 msgid "%n slide"
 msgid_plural "%n slides"
 msgstr[0] ""
@@ -6945,52 +7003,52 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
-#: src/control/Control.PartsPreview.js:1812
+#: src/control/Control.PartsPreview.js:1813
 msgid "Toggle presentation %1"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2261
-#: src/control/Control.PartsPreview.js:2528
+#: src/control/Control.PartsPreview.js:2262
+#: src/control/Control.PartsPreview.js:2529
 msgid "Rename Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2268
+#: src/control/Control.PartsPreview.js:2269
 msgid "Remove Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2276
+#: src/control/Control.PartsPreview.js:2277
 msgid "Remove Section & Slides"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2285
+#: src/control/Control.PartsPreview.js:2286
 msgid "Move Section Up"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2294
+#: src/control/Control.PartsPreview.js:2295
 msgid "Move Section Down"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2305
+#: src/control/Control.PartsPreview.js:2306
 msgid "Update Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2313
+#: src/control/Control.PartsPreview.js:2314
 msgid "Unlink Section"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2320
+#: src/control/Control.PartsPreview.js:2321
 msgid "Unlink Section & Slides"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2329
+#: src/control/Control.PartsPreview.js:2330
 msgid "Collapse All Sections"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2337
+#: src/control/Control.PartsPreview.js:2338
 msgid "Expand All Sections"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2368 src/docdispatcher.ts:1083
+#: src/control/Control.PartsPreview.js:2369 src/docdispatcher.ts:1083
 msgid "Delete section \"%1\" and its %n slide?"
 msgid_plural "Delete section \"%1\" and its %n slides?"
 msgstr[0] ""
@@ -6998,38 +7056,38 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
-#: src/control/Control.PartsPreview.js:2435
+#: src/control/Control.PartsPreview.js:2436
 msgid "Close Panel"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2444
+#: src/control/Control.PartsPreview.js:2445
 #, fuzzy
 msgid "Collapse Presentation"
 msgstr "Comhair an teacsa"
 
-#: src/control/Control.PartsPreview.js:2444
+#: src/control/Control.PartsPreview.js:2445
 #, fuzzy
 msgid "Expand Presentation"
 msgstr "Comhair an teacsa"
 
-#: src/control/Control.PartsPreview.js:2451
+#: src/control/Control.PartsPreview.js:2452
 msgid "Open in Panel"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2459
+#: src/control/Control.PartsPreview.js:2460
 msgid "Update Presentation"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2467
+#: src/control/Control.PartsPreview.js:2468
 #, fuzzy
 msgid "Unlink Presentation"
 msgstr "Comhair an teacsa"
 
-#: src/control/Control.PartsPreview.js:2474
+#: src/control/Control.PartsPreview.js:2475
 msgid "Unlink Presentation & Contents"
 msgstr ""
 
-#: src/control/Control.PartsPreview.js:2529
+#: src/control/Control.PartsPreview.js:2530
 msgid "Enter new section name:"
 msgstr ""
 
@@ -7038,320 +7096,320 @@ msgstr ""
 msgid "Import your slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:892
+#: src/control/Control.SlideImportPane.tsx:926
 msgid "Checking..."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:894
+#: src/control/Control.SlideImportPane.tsx:928
 #: src/control/Control.SlideLinkToolbar.tsx:213
 msgid "Missing"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:896
+#: src/control/Control.SlideImportPane.tsx:930
 #: src/control/Control.SlideLinkToolbar.tsx:211
 msgid "No access"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:898
+#: src/control/Control.SlideImportPane.tsx:932
 msgid "Could not open"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:904
+#: src/control/Control.SlideImportPane.tsx:938
 msgid "{0} changed"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:907
+#: src/control/Control.SlideImportPane.tsx:941
 msgid "Disconnected"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:908
+#: src/control/Control.SlideImportPane.tsx:942
 #: src/control/Control.SlideLinkToolbar.tsx:143
 msgid "Linked"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:911
-#: src/control/Control.SlideImportPane.tsx:1838
+#: src/control/Control.SlideImportPane.tsx:945
+#: src/control/Control.SlideImportPane.tsx:1872
 msgid "Not linked"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:954
-#: src/control/Control.SlideImportPane.tsx:992
+#: src/control/Control.SlideImportPane.tsx:988
+#: src/control/Control.SlideImportPane.tsx:1026
 msgid "Reading the slides..."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:956
+#: src/control/Control.SlideImportPane.tsx:990
 msgid "Looking for the file..."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:962
+#: src/control/Control.SlideImportPane.tsx:996
 msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:966
+#: src/control/Control.SlideImportPane.tsx:1000
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:969
+#: src/control/Control.SlideImportPane.tsx:1003
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:974
+#: src/control/Control.SlideImportPane.tsx:1008
 msgid ""
 "The slides are in this presentation. You do not have permission to open the "
 "file they came from."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:978
+#: src/control/Control.SlideImportPane.tsx:1012
 msgid ""
 "The slides are in this presentation. Looking for the file they came from "
 "did not work this time."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:981
+#: src/control/Control.SlideImportPane.tsx:1015
 msgid ""
 "Original file can't be found. Choose it again to keep your slides up to "
 "date."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:985
+#: src/control/Control.SlideImportPane.tsx:1019
 msgid "This file is here. You do not have permission to open it."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:988
+#: src/control/Control.SlideImportPane.tsx:1022
 msgid ""
 "Slides cannot be linked from this file: the link would lead back to this "
 "presentation."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:991
+#: src/control/Control.SlideImportPane.tsx:1025
 msgid "This file could not be read this time."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:999
+#: src/control/Control.SlideImportPane.tsx:1033
 msgid "Choose file…"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1007
+#: src/control/Control.SlideImportPane.tsx:1041
 msgid "Try again"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1019
-#: src/control/Control.SlideImportPane.tsx:1692
+#: src/control/Control.SlideImportPane.tsx:1053
+#: src/control/Control.SlideImportPane.tsx:1726
 msgid "Reload slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1103
+#: src/control/Control.SlideImportPane.tsx:1137
 msgid "1 slide inserted"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1104
+#: src/control/Control.SlideImportPane.tsx:1138
 msgid "{0} slides inserted"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1111
+#: src/control/Control.SlideImportPane.tsx:1145
 msgid "Slide {0}"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1116
+#: src/control/Control.SlideImportPane.tsx:1150
 #, fuzzy
 msgid "Insert slides"
 msgstr "Cuir a-steach cruthan"
 
-#: src/control/Control.SlideImportPane.tsx:1119
+#: src/control/Control.SlideImportPane.tsx:1153
 msgid "Insert section \"{0}\""
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1127
+#: src/control/Control.SlideImportPane.tsx:1161
 msgid "Insert {0} from {1}"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1130
+#: src/control/Control.SlideImportPane.tsx:1164
 #, fuzzy
 msgid "Insert 1 slide"
 msgstr "Cuir a-steach cruthan"
 
-#: src/control/Control.SlideImportPane.tsx:1131
+#: src/control/Control.SlideImportPane.tsx:1165
 #, fuzzy
 msgid "Insert {0} slides"
 msgstr "Cuir a-steach cruthan"
 
-#: src/control/Control.SlideImportPane.tsx:1187
+#: src/control/Control.SlideImportPane.tsx:1221
 msgid "How the section goes in"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1192
+#: src/control/Control.SlideImportPane.tsx:1226
 msgid "Insert as section \"{0}\""
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1198
+#: src/control/Control.SlideImportPane.tsx:1232
 msgid "Insert as separate slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1204
+#: src/control/Control.SlideImportPane.tsx:1238
 msgid "Linked to its section in {0}. Update Links brings in later changes."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1253
+#: src/control/Control.SlideImportPane.tsx:1287
 msgid "{0} of {1}"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1256
-#: src/control/Control.SlideImportPane.tsx:2093
+#: src/control/Control.SlideImportPane.tsx:1290
+#: src/control/Control.SlideImportPane.tsx:2127
 msgid "{0} slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1263
+#: src/control/Control.SlideImportPane.tsx:1297
 msgid "Inserts at the end"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1264
+#: src/control/Control.SlideImportPane.tsx:1298
 msgid "Inserts after slide {0}"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1268
+#: src/control/Control.SlideImportPane.tsx:1302
 msgid "Opening file..."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1269
+#: src/control/Control.SlideImportPane.tsx:1303
 msgid "Inserting slides..."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1354
+#: src/control/Control.SlideImportPane.tsx:1388
 #, fuzzy
 msgid "Import slides"
 msgstr "Cuir a-steach cruthan"
 
-#: src/control/Control.SlideImportPane.tsx:1360
-#: src/control/Control.SlideImportPane.tsx:1361
+#: src/control/Control.SlideImportPane.tsx:1394
+#: src/control/Control.SlideImportPane.tsx:1395
 msgid "Close slide import"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1376
+#: src/control/Control.SlideImportPane.tsx:1410
 #, fuzzy
 msgid "Add presentation…"
 msgstr "Comhair an teacsa"
 
-#: src/control/Control.SlideImportPane.tsx:1391
+#: src/control/Control.SlideImportPane.tsx:1425
 msgid "No presentations yet"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1395
+#: src/control/Control.SlideImportPane.tsx:1429
 msgid ""
 "Add a presentation to browse its slides and insert them into this deck."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1428
+#: src/control/Control.SlideImportPane.tsx:1462
 msgid "Hide all slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1428
+#: src/control/Control.SlideImportPane.tsx:1462
 msgid "Show all slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1460
-#: src/control/Control.SlideImportPane.tsx:1461
+#: src/control/Control.SlideImportPane.tsx:1494
+#: src/control/Control.SlideImportPane.tsx:1495
 msgid "Filter presentations"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1489
+#: src/control/Control.SlideImportPane.tsx:1523
 msgid "Slide sources"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1497
+#: src/control/Control.SlideImportPane.tsx:1531
 msgid "Presentations to import from"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1573
+#: src/control/Control.SlideImportPane.tsx:1607
 msgid "Kept in this presentation because it is linked"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1574
+#: src/control/Control.SlideImportPane.tsx:1608
 msgid "Keep in this presentation"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1578
+#: src/control/Control.SlideImportPane.tsx:1612
 msgid "Anyone who opens this presentation will find it under Slide sources."
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1585
+#: src/control/Control.SlideImportPane.tsx:1619
 msgid "Keep {0} in this presentation"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1620
+#: src/control/Control.SlideImportPane.tsx:1654
 msgid "{0} picked"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1658
+#: src/control/Control.SlideImportPane.tsx:1692
 msgid "Actions for {0}"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1683
+#: src/control/Control.SlideImportPane.tsx:1717
 msgid "Hide slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1683
+#: src/control/Control.SlideImportPane.tsx:1717
 msgid "Show slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1699
+#: src/control/Control.SlideImportPane.tsx:1733
 msgid "Select all slides"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1714
+#: src/control/Control.SlideImportPane.tsx:1748
 msgid "Link whole presentation"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1722
+#: src/control/Control.SlideImportPane.tsx:1756
 msgid "Update the slides linked to this file"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1729
+#: src/control/Control.SlideImportPane.tsx:1763
 msgid "Remove from list"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1823
+#: src/control/Control.SlideImportPane.tsx:1857
 msgid "Slides in {0}"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1837
+#: src/control/Control.SlideImportPane.tsx:1871
 msgid "Original design"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1840
+#: src/control/Control.SlideImportPane.tsx:1874
 msgid "Linked, follows the slide number"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1841
+#: src/control/Control.SlideImportPane.tsx:1875
 msgid "Linked, follows the slide"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1878
+#: src/control/Control.SlideImportPane.tsx:1912
 msgid "Keep original design"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1884
+#: src/control/Control.SlideImportPane.tsx:1918
 msgid "Not supported in PPTX, please save as ODP to use links"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1900
+#: src/control/Control.SlideImportPane.tsx:1934
 msgid "Stay linked to the source file"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1938
+#: src/control/Control.SlideImportPane.tsx:1972
 msgid "Follow the slide, wherever it moves"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:1940
+#: src/control/Control.SlideImportPane.tsx:1974
 msgid "Follow the slide number"
 msgstr ""
 
-#: src/control/Control.SlideImportPane.tsx:2099
+#: src/control/Control.SlideImportPane.tsx:2133
 msgid "Select the slides of {0}"
 msgstr ""
 
@@ -7990,7 +8048,7 @@ msgid ""
 "API. It may cause some problems while editing citations or bibliography."
 msgstr ""
 
-#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3377
+#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3341
 msgid "Loading..."
 msgstr "’Ga luchdadh..."
 
@@ -8215,7 +8273,7 @@ msgstr ""
 msgid "Nobody edits a local copy any more"
 msgstr ""
 
-#: src/control/Permission.js:394 src/app/Socket.ts:2899
+#: src/control/Permission.js:394 src/app/Socket.ts:2893
 msgid "Wrong password provided. Please try again."
 msgstr "Tha am facal-faire cearr. Feuch ris a-rithist."
 
@@ -8249,19 +8307,19 @@ msgid "Waiting for changes to be saved..."
 msgstr ""
 
 #: src/control/Permission.js:887 src/control/Permission.js:1017
-#: src/app/Socket.ts:2020
+#: src/app/Socket.ts:2014
 msgid "Discard"
 msgstr "Tilg air falbh"
 
-#: src/control/Permission.js:889 src/app/Socket.ts:2038
+#: src/control/Permission.js:889 src/app/Socket.ts:2032
 msgid "Save to new file"
 msgstr "Sàbhail ann am faidhle ùr"
 
-#: src/control/Permission.js:914 src/app/Socket.ts:2051
+#: src/control/Permission.js:914 src/app/Socket.ts:2045
 msgid "Document has been changed"
 msgstr ""
 
-#: src/control/Permission.js:915 src/app/Socket.ts:2053
+#: src/control/Permission.js:915 src/app/Socket.ts:2047
 msgid ""
 "Document has been changed in storage. What would you like to do with your "
 "unsaved changes?"
@@ -8483,7 +8541,7 @@ msgid "Downloading..."
 msgstr "'Ga luchdadh a-nuas ..."
 
 #: src/control/Toolbar.js:234 src/control/jsdialog/Widget.HTMLContent.ts:257
-#: src/main.js:166
+#: src/main.js:178
 msgid "Saving..."
 msgstr "’Ga shàbhaladh..."
 
@@ -8984,23 +9042,23 @@ msgid "%1, %2% Darker"
 msgstr ""
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:79
-#: src/control/jsdialog/Widget.ColorPicker.ts:186
+#: src/control/jsdialog/Widget.ColorPicker.ts:192
 msgid "Unknown color"
 msgstr ""
 
-#: src/control/jsdialog/Widget.ColorPicker.ts:266
+#: src/control/jsdialog/Widget.ColorPicker.ts:272
 msgid "No fill"
 msgstr ""
 
-#: src/control/jsdialog/Widget.ColorPicker.ts:266
+#: src/control/jsdialog/Widget.ColorPicker.ts:272
 msgid "Automatic"
 msgstr ""
 
-#: src/control/jsdialog/Widget.ColorPicker.ts:288
+#: src/control/jsdialog/Widget.ColorPicker.ts:294
 msgid "Palette"
 msgstr ""
 
-#: src/control/jsdialog/Widget.ColorPicker.ts:303
+#: src/control/jsdialog/Widget.ColorPicker.ts:309
 msgid "Color palette"
 msgstr ""
 
@@ -9009,7 +9067,7 @@ msgstr ""
 msgid "Open list"
 msgstr "Fosgail an ceangal"
 
-#: src/control/jsdialog/Widget.Combobox.js:518
+#: src/control/jsdialog/Widget.Combobox.js:521
 msgid "Filter entries"
 msgstr ""
 
@@ -9306,107 +9364,107 @@ msgstr ""
 msgid "Successfully exported: "
 msgstr ""
 
-#: src/app/Socket.ts:1287
+#: src/app/Socket.ts:1288
 msgid "This document has links to external content."
 msgstr ""
 
-#: src/app/Socket.ts:1288
+#: src/app/Socket.ts:1289
 msgid "Allow"
 msgstr ""
 
-#: src/app/Socket.ts:2213
+#: src/app/Socket.ts:2207
 msgid "Server is now reachable. We have to refresh the page now."
 msgstr ""
 
-#: src/app/Socket.ts:2216
+#: src/app/Socket.ts:2210
 msgid "Server is now reachable..."
 msgstr ""
 
-#: src/app/Socket.ts:2224
+#: src/app/Socket.ts:2218
 msgid "RELOAD"
 msgstr ""
 
-#: src/app/Socket.ts:2252
+#: src/app/Socket.ts:2246
 msgid "Cluster configuration warning"
 msgstr ""
 
-#: src/app/Socket.ts:2261
+#: src/app/Socket.ts:2255
 msgid "Wrong server, reconnecting..."
 msgstr ""
 
-#: src/app/Socket.ts:2284
+#: src/app/Socket.ts:2278
 msgid "Unsupported version."
 msgstr ""
 
-#: src/app/Socket.ts:2285
+#: src/app/Socket.ts:2279
 msgid "Unsupported server version."
 msgstr "Chan eil taic ri tionndadh an fhrithealaiche."
 
-#: src/app/Socket.ts:2375
+#: src/app/Socket.ts:2369
 msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
 msgstr ""
 
-#: src/app/Socket.ts:2523
+#: src/app/Socket.ts:2517
 msgid "Document is getting migrated"
 msgstr ""
 
-#: src/app/Socket.ts:2659
+#: src/app/Socket.ts:2653
 msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
 msgstr ""
 
-#: src/app/Socket.ts:2891
+#: src/app/Socket.ts:2885
 msgid "Document requires password to view."
 msgstr "Feumar facal-faire mus fhaicear an sgrìobhainn."
 
-#: src/app/Socket.ts:2893
+#: src/app/Socket.ts:2887
 msgid "Document requires password to modify."
 msgstr "Feumar facal-faire mus urrainnear an sgrìobhainn atharrachadh."
 
-#: src/app/Socket.ts:2895
+#: src/app/Socket.ts:2889
 msgid "Hit Cancel to open in view-only mode."
 msgstr "Briog air “Sguir dheth” airson a shealltainn a-mhàin."
 
-#: src/app/Socket.ts:2977
+#: src/app/Socket.ts:2971
 msgid "Only the document owner can change the password."
 msgstr ""
 
-#: src/app/Socket.ts:2991
+#: src/app/Socket.ts:2985
 msgid "You do not have permission to edit this document."
 msgstr ""
 
-#: src/app/Socket.ts:2992
+#: src/app/Socket.ts:2986
 msgid "The document could not be made editable."
 msgstr ""
 
-#: src/app/Socket.ts:3076 src/app/Socket.ts:3087
+#: src/app/Socket.ts:3070 src/app/Socket.ts:3081
 msgid "Missing Fonts"
 msgstr ""
 
-#: src/app/Socket.ts:3125
+#: src/app/Socket.ts:3119
 msgid "Someone"
 msgstr ""
 
-#: src/app/Socket.ts:3127
+#: src/app/Socket.ts:3121
 msgid "{username} saved this document as {filename}. Do you want to join?"
 msgstr ""
 
-#: src/app/Socket.ts:3150
+#: src/app/Socket.ts:3144
 msgid "The document is being renamed and will reload shortly"
 msgstr ""
 
-#: src/app/Socket.ts:3153
+#: src/app/Socket.ts:3147
 msgid "The document is switching to Offline mode and will reload shortly"
 msgstr ""
 
-#: src/app/Socket.ts:3377
+#: src/app/Socket.ts:3341
 msgid "Connecting..."
 msgstr "A’ dèanamh ceangal..."
 
-#: src/app/Socket.ts:3393
+#: src/app/Socket.ts:3357
 msgid "Server is shutting down"
 msgstr ""
 
@@ -9442,15 +9500,15 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
-#: src/docstate.ts:181
+#: src/docstate.ts:181 src/layer/tile/CanvasTileLayer.js:683
 msgid "Standard"
 msgstr ""
 
-#: src/docstate.ts:326
+#: src/docstate.ts:182 src/layer/tile/CanvasTileLayer.js:701
 msgid "Theme colors"
 msgstr ""
 
-#: src/docstate.ts:327
+#: src/docstate.ts:183 src/layer/tile/CanvasTileLayer.js:702
 msgid "Document colors"
 msgstr ""
 
@@ -9853,45 +9911,45 @@ msgstr ""
 msgid "the View menu"
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:348
+#: src/layer/tile/CanvasTileLayer.js:350
 msgid "Online Editor"
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1498
+#: src/layer/tile/CanvasTileLayer.js:1542
 msgid "This document links to files in a folder the app may not read."
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1499
+#: src/layer/tile/CanvasTileLayer.js:1543
 msgid "Allow access"
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1525
+#: src/layer/tile/CanvasTileLayer.js:1569
 msgid "%1 started recording changes for all users."
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1526
+#: src/layer/tile/CanvasTileLayer.js:1570
 msgid "Recording changes was started for all users."
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1528
+#: src/layer/tile/CanvasTileLayer.js:1572
 msgid "Your changes are tracked now."
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:1614
+#: src/layer/tile/CanvasTileLayer.js:1658
 #, fuzzy
 msgid "Functions"
 msgstr "Foincsean"
 
-#: src/layer/tile/CanvasTileLayer.js:1998
+#: src/layer/tile/CanvasTileLayer.js:2042
 msgid "Named Range"
 msgstr ""
 
-#: src/layer/tile/CanvasTileLayer.js:4258
+#: src/layer/tile/CanvasTileLayer.js:4305
 #, fuzzy
 msgid "No Comments"
 msgstr "Beachd"
 
-#: src/main.js:539
+#: src/main.js:583
 msgid "Warning! The browser you are using is not supported."
 msgstr ""
 
