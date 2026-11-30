@@ -176,6 +176,9 @@
     <ClCompile Include="CODA.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="CrashReport.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\wsd\dumpWsdState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
