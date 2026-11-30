@@ -258,6 +258,10 @@ bool DocumentSettings::LoadList( XPropertyListType t, const OUString &rInPath,
                                  const OUString &rReferer,
                                  const uno::Reference< embed::XStorage > &xStorage )
 {
+    // A list is read from the package of the document, which a relative path names.
+    if (!xStorage.is() || INetURLObject(rInPath).GetProtocol() != INetProtocol::NotValid)
+        return false;
+
     SdDrawDocument* pDoc = mxModel->GetDoc();
 
     sal_Int32 nSlash = rInPath.lastIndexOf('/');
