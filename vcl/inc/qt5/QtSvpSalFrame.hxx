@@ -45,7 +45,7 @@ class VCLPLUG_QT_PUBLIC QtSvpSalFrame final : public QtFrame
     DamageHandler m_aDamageHandler;
 
 public:
-    QtSvpSalFrame(QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle);
+    QtSvpSalFrame(vcl::Window* pWindow, QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle);
     virtual ~QtSvpSalFrame() override;
 
 protected:

@@ -310,10 +310,10 @@ static void UpdateAutoAccel()
     pSVData->maNWFData.mbAutoAccel = !bUnderline;
 }
 
-SalFrame* ImplSalCreateFrame( WinSalInstance* pInst,
-                              HWND hWndParent, SalFrameStyleFlags nSalFrameStyle )
+SalFrame* ImplSalCreateFrame(WinSalInstance* pInst, vcl::Window* pWindow, HWND hWndParent,
+                             SalFrameStyleFlags nSalFrameStyle)
 {
-    WinSalFrame*   pFrame = new WinSalFrame;
+    WinSalFrame* pFrame = new WinSalFrame(pWindow);
     HWND        hWnd;
     DWORD       nSysStyle = 0;
     DWORD       nExSysStyle = 0;
@@ -855,7 +855,8 @@ void SetForegroundWindow_Impl(HWND hwnd)
 
 }
 
-WinSalFrame::WinSalFrame()
+WinSalFrame::WinSalFrame(vcl::Window* pWindow)
+    : SalFrame(pWindow)
 {
     SalData* pSalData = GetSalData();
 

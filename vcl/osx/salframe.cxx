@@ -54,7 +54,9 @@ const int nMinBlinkCursorDelay = 500;
 AquaSalFrame* AquaSalFrame::s_pCaptureFrame = nullptr;
 AquaSalFrame* AquaSalFrame::s_pHeadlessFocusFrame = nullptr;
 
-AquaSalFrame::AquaSalFrame( SalFrame* pParent, SalFrameStyleFlags salFrameStyle ) :
+AquaSalFrame::AquaSalFrame(vcl::Window* pWindow, SalFrame* pParent,
+                           SalFrameStyleFlags salFrameStyle)
+    : SalFrame(pWindow),
     mpNSWindow(nil),
     mpNSView(nil),
     mpDockMenuEntry(nil),

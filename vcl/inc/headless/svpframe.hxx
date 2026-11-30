@@ -58,9 +58,8 @@ class SvpSalFrame : public SalFrame
     OUString m_sTitle;
 
 public:
-    SvpSalFrame( SvpSalInstance& rInstance,
-                 SalFrame* pParent,
-                 SalFrameStyleFlags nSalFrameStyle );
+    SvpSalFrame(SvpSalInstance& rInstance, vcl::Window* pWindow, SalFrame* pParent,
+                SalFrameStyleFlags nSalFrameStyle);
     virtual ~SvpSalFrame() override;
 
     void GetFocus();

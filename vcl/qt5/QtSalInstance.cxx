@@ -50,9 +50,10 @@ std::unique_ptr<SalVirtualDevice> QtSalInstance::CreateVirtualDevice(SalGraphics
     return pVD;
 }
 
-QtFrame* QtSalInstance::DoCreateFrame(SalFrameStyleFlags nStyle, QtFrame* pParent)
+QtFrame* QtSalInstance::DoCreateFrame(vcl::Window* pWindow, SalFrameStyleFlags nStyle,
+                                      QtFrame* pParent)
 {
-    return new QtSalFrame(pParent, nStyle);
+    return new QtSalFrame(pWindow, pParent, nStyle);
 }
 
 std::shared_ptr<SalBitmap> QtSalInstance::CreateSalBitmap() { return std::make_shared<QtBitmap>(); }

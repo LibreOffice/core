@@ -42,7 +42,8 @@ public:
     virtual std::shared_ptr<SalBitmap> CreateSalBitmap() override;
 
 protected:
-    virtual QtFrame* DoCreateFrame(SalFrameStyleFlags nStyle, QtFrame* pParent) override;
+    virtual QtFrame* DoCreateFrame(vcl::Window* pWindow, SalFrameStyleFlags nStyle,
+                                   QtFrame* pParent) override;
     virtual OUString getRenderingBackendName() const override;
 };
 

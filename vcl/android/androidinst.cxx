@@ -98,10 +98,9 @@ std::unique_ptr<SalSystem> AndroidSalInstance::CreateSalSystem()
 class AndroidSalFrame : public SvpSalFrame
 {
 public:
-    AndroidSalFrame( AndroidSalInstance& rInstance,
-                     SalFrame           *pParent,
-                     SalFrameStyleFlags  nSalFrameStyle )
-        : SvpSalFrame(rInstance, pParent, nSalFrameStyle)
+    AndroidSalFrame(AndroidSalInstance& rInstance, vcl::Window* pWindow, SalFrame* pParent,
+                    SalFrameStyleFlags nSalFrameStyle)
+        : SvpSalFrame(rInstance, pWindow, pParent, nSalFrameStyle)
     {
         if (!pParent && viewWidth > 1 && viewHeight > 1)
             SetPosSize(0, 0, viewWidth, viewHeight, SAL_FRAME_POSSIZE_WIDTH | SAL_FRAME_POSSIZE_HEIGHT);
@@ -134,14 +133,16 @@ public:
     }
 };
 
-SalFrame *AndroidSalInstance::CreateChildFrame( SystemParentData* /*pParent*/, SalFrameStyleFlags nStyle )
+SalFrame* AndroidSalInstance::CreateChildFrame(vcl::Window* pWindow, SystemParentData* /*pParent*/,
+                                               SalFrameStyleFlags nStyle)
 {
-    return new AndroidSalFrame(*this, nullptr, nStyle);
+    return new AndroidSalFrame(*this, pWindow, nullptr, nStyle);
 }
 
-SalFrame *AndroidSalInstance::CreateFrame( SalFrame* pParent, SalFrameStyleFlags nStyle )
+SalFrame* AndroidSalInstance::CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                          SalFrameStyleFlags nStyle)
 {
-    return new AndroidSalFrame(*this, pParent, nStyle);
+    return new AndroidSalFrame(*this, pWindow, pParent, nStyle);
 }
 
 // This is our main entry point:

@@ -489,6 +489,13 @@ bool WinSalInstance::DoYield(bool bWait, bool bHandleAllCurrentEvents)
     return bDidWork;
 }
 
+struct CreateFrameParams
+{
+    vcl::Window* pWindow;
+    HWND hWndParent;
+    SalFrameStyleFlags nSalFrameStyle;
+};
+
 LRESULT CALLBACK SalComWndProc( HWND, UINT nMsg, WPARAM wParam, LPARAM lParam, bool& rDef )
 {
     LRESULT nRet = 0;
@@ -530,10 +537,13 @@ LRESULT CALLBACK SalComWndProc( HWND, UINT nMsg, WPARAM wParam, LPARAM lParam, b
             break;
 
         case SAL_MSG_CREATEFRAME:
+        {
+            const CreateFrameParams* pParams = reinterpret_cast<CreateFrameParams*>(wParam);
             nRet = reinterpret_cast<LRESULT>(
-                ImplSalCreateFrame(GetWinSalInstance(), reinterpret_cast<HWND>(lParam),
-                                   static_cast<SalFrameStyleFlags>(wParam)));
+                ImplSalCreateFrame(GetWinSalInstance(), pParams->pWindow, pParams->hWndParent,
+                                   pParams->nSalFrameStyle));
             break;
+        }
         case SAL_MSG_RECREATEHWND:
             nRet = reinterpret_cast<LRESULT>(ImplSalReCreateHWND(
                 reinterpret_cast<HWND>(wParam), reinterpret_cast<HWND>(lParam), false));
@@ -684,21 +694,31 @@ LRESULT WinSalInstance::SendComWndMessage(UINT Msg, WPARAM wParam, LPARAM lParam
     return SendWndMessage_impl(mhComWnd, Msg, wParam, lParam);
 }
 
-SalFrame* WinSalInstance::CreateChildFrame( SystemParentData* pSystemParentData, SalFrameStyleFlags nSalFrameStyle )
+SalFrame* WinSalInstance::CreateChildFrame(vcl::Window* pWindow,
+                                           SystemParentData* pSystemParentData,
+                                           SalFrameStyleFlags nSalFrameStyle)
 {
     // to switch to Main-Thread
-    return reinterpret_cast<SalFrame*>(static_cast<sal_IntPtr>(SendComWndMessage( SAL_MSG_CREATEFRAME, static_cast<WPARAM>(nSalFrameStyle), reinterpret_cast<LPARAM>(pSystemParentData->hWnd) )));
+    const CreateFrameParams aParams{
+        .pWindow = pWindow,
+        .hWndParent = pSystemParentData->hWnd,
+        .nSalFrameStyle = nSalFrameStyle,
+    };
+    return reinterpret_cast<SalFrame*>(static_cast<sal_IntPtr>(
+        SendComWndMessage(SAL_MSG_CREATEFRAME, reinterpret_cast<WPARAM>(&aParams), 0)));
 }
 
-SalFrame* WinSalInstance::CreateFrame( SalFrame* pParent, SalFrameStyleFlags nSalFrameStyle )
+SalFrame* WinSalInstance::CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                      SalFrameStyleFlags nSalFrameStyle)
 {
     // to switch to Main-Thread
-    HWND hWndParent;
-    if ( pParent )
-        hWndParent = static_cast<WinSalFrame*>(pParent)->mhWnd;
-    else
-        hWndParent = nullptr;
-    return reinterpret_cast<SalFrame*>(static_cast<sal_IntPtr>(SendComWndMessage( SAL_MSG_CREATEFRAME, static_cast<WPARAM>(nSalFrameStyle), reinterpret_cast<LPARAM>(hWndParent) )));
+    const CreateFrameParams aParams{
+        .pWindow = pWindow,
+        .hWndParent = pParent ? static_cast<WinSalFrame*>(pParent)->mhWnd : nullptr,
+        .nSalFrameStyle = nSalFrameStyle,
+    };
+    return reinterpret_cast<SalFrame*>(static_cast<sal_IntPtr>(
+        SendComWndMessage(SAL_MSG_CREATEFRAME, reinterpret_cast<WPARAM>(&aParams), 0)));
 }
 
 void WinSalInstance::DestroyFrame( SalFrame* pFrame )

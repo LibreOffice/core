@@ -44,8 +44,10 @@ public:
     virtual ~WinSalInstance() override;
 
     virtual void AfterAppInit() override;
-    virtual SalFrame*       CreateChildFrame( SystemParentData* pParent, SalFrameStyleFlags nStyle ) override;
-    virtual SalFrame*       CreateFrame( SalFrame* pParent, SalFrameStyleFlags nStyle ) override;
+    virtual SalFrame* CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParent,
+                                       SalFrameStyleFlags nStyle) override;
+    virtual SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                  SalFrameStyleFlags nStyle) override;
     virtual void            DestroyFrame( SalFrame* pFrame ) override;
     virtual SalObject* CreateObject(SalFrame* pParent, SystemWindowData* pWindowData) override;
     virtual void            DestroyObject( SalObject* pObject ) override;
@@ -93,7 +95,8 @@ private:
 
 inline WinSalInstance* GetWinSalInstance() { return static_cast<WinSalInstance*>(GetSalInstance()); }
 
-SalFrame* ImplSalCreateFrame( WinSalInstance* pInst, HWND hWndParent, SalFrameStyleFlags nSalFrameStyle );
+SalFrame* ImplSalCreateFrame(WinSalInstance* pInst, vcl::Window* pWindow, HWND hWndParent,
+                             SalFrameStyleFlags nSalFrameStyle);
 SalObject* ImplSalCreateObject( WinSalInstance* pInst, WinSalFrame* pParent );
 HWND ImplSalReCreateHWND( HWND hWndParent, HWND oldhWnd, bool bAsChild );
 

@@ -511,8 +511,9 @@ bool GtkSalFrame::doKeyCallback( guint state,
     return bStopProcessingKey;
 }
 
-GtkSalFrame::GtkSalFrame( SalFrame* pParent, SalFrameStyleFlags nStyle )
-    : m_pHeaderBar(nullptr)
+GtkSalFrame::GtkSalFrame(vcl::Window* pWindow, SalFrame* pParent, SalFrameStyleFlags nStyle)
+    : SalFrame(pWindow)
+    , m_pHeaderBar(nullptr)
     , m_bGraphics(false)
     , m_nSetFocusSignalId(0)
 #if !GTK_CHECK_VERSION(4, 0, 0)
@@ -525,8 +526,9 @@ GtkSalFrame::GtkSalFrame( SalFrame* pParent, SalFrameStyleFlags nStyle )
     Init( pParent, nStyle );
 }
 
-GtkSalFrame::GtkSalFrame( SystemParentData* pSysData )
-    : m_pHeaderBar(nullptr)
+GtkSalFrame::GtkSalFrame(vcl::Window* pWindow, SystemParentData* pSysData)
+    : SalFrame(pWindow)
+    , m_pHeaderBar(nullptr)
     , m_bGraphics(false)
     , m_nSetFocusSignalId(0)
 #if !GTK_CHECK_VERSION(4, 0, 0)

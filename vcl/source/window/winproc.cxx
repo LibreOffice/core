@@ -2808,6 +2808,8 @@ bool ImplWindowFrameProc( vcl::Window* _pWindow, SalEvent nEvent, const void* pE
 
         case SalEvent::Resize:
             {
+            if (!pWindow->ImplGetWindowImpl()->mpFrame)
+                break;
             const Size aNewSize = pWindow->ImplGetWindowImpl()->mpFrame->GetClientSize();
             ImplHandleResize( pWindow, aNewSize.Width(), aNewSize.Height());
             }
@@ -2815,6 +2817,8 @@ bool ImplWindowFrameProc( vcl::Window* _pWindow, SalEvent nEvent, const void* pE
 
         case SalEvent::MoveResize:
             {
+            if (!pWindow->ImplGetWindowImpl()->mpFrame)
+                break;
             SalFrameGeometry g = pWindow->ImplGetWindowImpl()->mpFrame->GetGeometry();
             ImplHandleMoveResize(pWindow, g.width(), g.height());
             }

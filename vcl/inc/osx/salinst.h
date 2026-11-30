@@ -73,8 +73,10 @@ public:
     virtual void AfterAppInit() override;
     virtual int SVMainRun() override;
 
-    virtual SalFrame*       CreateChildFrame( SystemParentData* pParent, SalFrameStyleFlags nStyle ) override;
-    virtual SalFrame*       CreateFrame( SalFrame* pParent, SalFrameStyleFlags nStyle ) override;
+    virtual SalFrame* CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParent,
+                                       SalFrameStyleFlags nStyle) override;
+    virtual SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                  SalFrameStyleFlags nStyle) override;
     virtual void            DestroyFrame( SalFrame* pFrame ) override;
     virtual SalObject* CreateObject(SalFrame* pParent, SystemWindowData* pWindowData) override;
     virtual void            DestroyObject( SalObject* pObject ) override;

@@ -147,7 +147,7 @@ protected:
     virtual SalGraphics* DoAcquireGraphics(const QSize& rSize) = 0;
     virtual void DoHandleResizeEvent(int nWidth, int nHeight) = 0;
 
-    QtFrame(QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle);
+    QtFrame(vcl::Window* pWindow, QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle);
 
 public:
     virtual ~QtFrame() override;

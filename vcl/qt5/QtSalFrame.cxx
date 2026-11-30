@@ -23,8 +23,8 @@
 #include <QtSalFrame.hxx>
 #include <QtSalFrame.moc>
 
-QtSalFrame::QtSalFrame(QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle)
-    : QtFrame(pParent, nSalFrameStyle)
+QtSalFrame::QtSalFrame(vcl::Window* pWindow, QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle)
+    : QtFrame(pWindow, pParent, nSalFrameStyle)
 {
 }
 

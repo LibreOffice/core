@@ -441,8 +441,8 @@ public:
 #endif
     int                             m_nGrabLevel;
     bool                            m_bSalObjectSetPosSize;
-    GtkSalFrame( SalFrame* pParent, SalFrameStyleFlags nStyle );
-    GtkSalFrame( SystemParentData* pSysData );
+    GtkSalFrame(vcl::Window* pWindow, SalFrame* pParent, SalFrameStyleFlags nStyle);
+    GtkSalFrame(vcl::Window* pWindow, SystemParentData* pSysData);
 
     guint                           m_nMenuExportId;
     guint                           m_nActionGroupExportId;

@@ -1054,9 +1054,10 @@ void Window::ImplInit( vcl::Window* pParent, WinBits nStyle, SystemParentData* p
             pParentFrame = pParent->mpWindowImpl->mpFrame;
         SalFrame* pFrame;
         if ( pSystemParentData )
-            pFrame = pSVData->mpDefInst->CreateChildFrame( pSystemParentData, nFrameStyle | SalFrameStyleFlags::PLUG );
+            pFrame = pSVData->mpDefInst->CreateChildFrame(this, pSystemParentData,
+                                                          nFrameStyle | SalFrameStyleFlags::PLUG);
         else
-            pFrame = pSVData->mpDefInst->CreateFrame( pParentFrame, nFrameStyle );
+            pFrame = pSVData->mpDefInst->CreateFrame(this, pParentFrame, nFrameStyle);
         if ( !pFrame )
         {
             // do not abort but throw an exception, may be the current thread terminates anyway (plugin-scenario)
@@ -1064,8 +1065,6 @@ void Window::ImplInit( vcl::Window* pParent, WinBits nStyle, SystemParentData* p
                 u"Could not create system window!"_ustr,
                 Reference< XInterface >() );
         }
-
-        pFrame->SetWindow(this);
 
         // set window frame data
         mpWindowImpl->mpFrameData     = new ImplFrameData( this );

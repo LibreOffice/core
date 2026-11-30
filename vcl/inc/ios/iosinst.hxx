@@ -42,8 +42,10 @@ public:
     std::unique_ptr<SalSystem> CreateSalSystem() override;
 
     void GetWorkArea(AbsoluteScreenPixelRectangle& rRect);
-    SalFrame* CreateFrame(SalFrame* pParent, SalFrameStyleFlags nStyle) override;
-    SalFrame* CreateChildFrame(SystemParentData* pParent, SalFrameStyleFlags nStyle) override;
+    SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                          SalFrameStyleFlags nStyle) override;
+    SalFrame* CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParent,
+                               SalFrameStyleFlags nStyle) override;
 };
 
 class SalData

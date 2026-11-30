@@ -160,7 +160,8 @@ class X11SalFrame final : public SalFrame
 
     void            updateWMClass();
 public:
-    X11SalFrame( SalFrame* pParent, SalFrameStyleFlags nSalFrameStyle, SystemParentData const * pSystemParent = nullptr );
+    X11SalFrame(vcl::Window* pWindow, SalFrame* pParent, SalFrameStyleFlags nSalFrameStyle,
+                SystemParentData const* pSystemParent = nullptr);
     virtual ~X11SalFrame() override;
 
     bool            Dispatch( XEvent *pEvent );

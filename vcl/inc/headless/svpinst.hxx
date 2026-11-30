@@ -119,8 +119,11 @@ public:
     SAL_DLLPRIVATE bool     CheckTimeout( bool bExecuteTimers = true );
 
     // Frame
-    SAL_DLLPRIVATE virtual SalFrame* CreateChildFrame( SystemParentData* pParent, SalFrameStyleFlags nStyle ) override;
-    SAL_DLLPRIVATE virtual SalFrame* CreateFrame( SalFrame* pParent, SalFrameStyleFlags nStyle ) override;
+    SAL_DLLPRIVATE virtual SalFrame* CreateChildFrame(vcl::Window* pWindow,
+                                                      SystemParentData* pParent,
+                                                      SalFrameStyleFlags nStyle) override;
+    SAL_DLLPRIVATE virtual SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                                 SalFrameStyleFlags nStyle) override;
     virtual void            DestroyFrame( SalFrame* pFrame ) override;
 
     // Object (System Child Window)

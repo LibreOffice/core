@@ -384,15 +384,17 @@ void QtInstance::localeChanged()
 
 void QtInstance::deleteObjectLater(QObject* pObject) { pObject->deleteLater(); }
 
-SalFrame* QtInstance::CreateChildFrame(SystemParentData* /*pParent*/, SalFrameStyleFlags nStyle)
+SalFrame* QtInstance::CreateChildFrame(vcl::Window* pWindow, SystemParentData* /*pParent*/,
+                                       SalFrameStyleFlags nStyle)
 {
-    return CreateFrame(nStyle, nullptr);
+    return CreateFrame(pWindow, nStyle, nullptr);
 }
 
-SalFrame* QtInstance::CreateFrame(SalFrame* pParent, SalFrameStyleFlags nStyle)
+SalFrame* QtInstance::CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                  SalFrameStyleFlags nStyle)
 {
     assert(!pParent || dynamic_cast<QtFrame*>(pParent));
-    return CreateFrame(nStyle, static_cast<QtFrame*>(pParent));
+    return CreateFrame(pWindow, nStyle, static_cast<QtFrame*>(pParent));
 }
 
 void QtInstance::DestroyFrame(SalFrame* pFrame)
@@ -757,12 +759,12 @@ void QtInstance::colorSchemeChanged() { UpdateStyle(false); }
 
 void QtInstance::virtualGeometryChanged(const QRect&) { notifyDisplayChanged(); }
 
-QtFrame* QtInstance::CreateFrame(SalFrameStyleFlags nStyle, QtFrame* pParent)
+QtFrame* QtInstance::CreateFrame(vcl::Window* pWindow, SalFrameStyleFlags nStyle, QtFrame* pParent)
 {
     SolarMutexGuard aGuard;
 
     QtFrame* pFrame = nullptr;
-    RunInMainThread([&]() { pFrame = DoCreateFrame(nStyle, pParent); });
+    RunInMainThread([&]() { pFrame = DoCreateFrame(pWindow, nStyle, pParent); });
 
     return pFrame;
 }

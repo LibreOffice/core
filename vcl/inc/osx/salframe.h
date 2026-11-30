@@ -117,7 +117,7 @@ public:
 
         @throws std::runtime_error in case window creation fails
     */
-    AquaSalFrame( SalFrame* pParent, SalFrameStyleFlags salFrameStyle );
+    AquaSalFrame(vcl::Window* pWindow, SalFrame* pParent, SalFrameStyleFlags salFrameStyle);
 
     virtual ~AquaSalFrame() override;
 

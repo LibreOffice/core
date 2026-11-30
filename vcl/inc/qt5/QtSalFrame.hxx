@@ -33,7 +33,7 @@ class VCLPLUG_QT_PUBLIC QtSalFrame final : public QtFrame
     std::unique_ptr<QtGraphics> m_pQtGraphics;
 
 public:
-    QtSalFrame(QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle);
+    QtSalFrame(vcl::Window* pWindow, QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle);
     virtual ~QtSalFrame() override;
 
 protected:

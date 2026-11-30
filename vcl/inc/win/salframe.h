@@ -90,7 +90,7 @@ private:
     void ImplSetParentFrame( HWND hNewParentWnd, bool bAsChild );
 
 public:
-    WinSalFrame();
+    WinSalFrame(vcl::Window* pWindow);
     virtual ~WinSalFrame() override;
 
     virtual SalGraphics*        AcquireGraphics() override;

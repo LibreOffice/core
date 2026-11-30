@@ -32,8 +32,9 @@ static void SvpDamageHandler(void* handle, sal_Int32 nExtentsX, sal_Int32 nExten
     pThis->Damage(nExtentsX, nExtentsY, nExtentsWidth, nExtentsHeight);
 }
 
-QtSvpSalFrame::QtSvpSalFrame(QtFrame* pParent, SalFrameStyleFlags nSalFrameStyle)
-    : QtFrame(pParent, nSalFrameStyle)
+QtSvpSalFrame::QtSvpSalFrame(vcl::Window* pWindow, QtFrame* pParent,
+                             SalFrameStyleFlags nSalFrameStyle)
+    : QtFrame(pWindow, pParent, nSalFrameStyle)
 {
     m_aDamageHandler.handle = this;
     m_aDamageHandler.damaged = ::SvpDamageHandler;

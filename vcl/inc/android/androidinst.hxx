@@ -39,8 +39,9 @@ public:
 
     // frame management
     void GetWorkArea(AbsoluteScreenPixelRectangle& rRect);
-    virtual SalFrame* CreateFrame(SalFrame* pParent, SalFrameStyleFlags nStyle) override;
-    virtual SalFrame* CreateChildFrame(SystemParentData* pParent,
+    virtual SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                  SalFrameStyleFlags nStyle) override;
+    virtual SalFrame* CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParent,
                                        SalFrameStyleFlags nStyle) override;
 
     // mainloop pieces

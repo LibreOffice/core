@@ -108,8 +108,10 @@ public:
     virtual int             SVMainRun() { return ImplSVMainRun(); };
 
     // Frame
-    virtual SalFrame*       CreateChildFrame( SystemParentData* pParent, SalFrameStyleFlags nStyle ) = 0;
-    virtual SalFrame*       CreateFrame( SalFrame* pParent, SalFrameStyleFlags nStyle ) = 0;
+    virtual SalFrame* CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParent,
+                                       SalFrameStyleFlags nStyle) = 0;
+    virtual SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                  SalFrameStyleFlags nStyle) = 0;
     virtual void            DestroyFrame( SalFrame* pFrame ) = 0;
 
     // Object (System Child Window)

@@ -40,9 +40,9 @@ SvpSalFrame* SvpSalFrame::s_pFocusFrame = nullptr;
 #define SvpSalGraphics AquaSalGraphics
 #endif
 
-SvpSalFrame::SvpSalFrame( SvpSalInstance& rInstance,
-                          SalFrame* pParent,
-                          SalFrameStyleFlags nSalFrameStyle ) :
+SvpSalFrame::SvpSalFrame(SvpSalInstance& rInstance, vcl::Window* pWindow, SalFrame* pParent,
+                         SalFrameStyleFlags nSalFrameStyle)
+    : SalFrame(pWindow),
     m_rInstance(rInstance),
     m_pParent( static_cast<SvpSalFrame*>(pParent) ),
     m_nStyle( nSalFrameStyle ),

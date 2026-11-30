@@ -123,7 +123,7 @@ protected:
 
     mutable std::unique_ptr<weld::Window> m_xFrameWeld;
 public:
-                            SalFrame();
+    SalFrame(vcl::Window* pWindow);
     virtual                 ~SalFrame() override;
 
     // SalGeometryProvider

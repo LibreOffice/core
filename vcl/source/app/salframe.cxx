@@ -25,8 +25,8 @@
 #include <rtl/ustrbuf.hxx>
 #include <vcl/weld/Window.hxx>
 
-SalFrame::SalFrame()
-    : m_pWindow(nullptr)
+SalFrame::SalFrame(vcl::Window* pWindow)
+    : m_pWindow(pWindow)
 {
 }
 

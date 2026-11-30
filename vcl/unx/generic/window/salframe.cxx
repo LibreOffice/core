@@ -704,10 +704,11 @@ void X11SalFrame::Init( SalFrameStyleFlags nSalFrameStyle, SalX11Screen nXScreen
     SetPointer( PointerStyle::Arrow );
 }
 
-X11SalFrame::X11SalFrame( SalFrame *pParent, SalFrameStyleFlags nSalFrameStyle,
-                          SystemParentData const * pSystemParent ) :
-    m_nXScreen( 0 ),
-    maAlwaysOnTopRaiseTimer( "vcl::X11SalFrame maAlwaysOnTopRaiseTimer" )
+X11SalFrame::X11SalFrame(vcl::Window* pWindow, SalFrame* pParent, SalFrameStyleFlags nSalFrameStyle,
+                         SystemParentData const* pSystemParent)
+    : SalFrame(pWindow)
+    , m_nXScreen(0)
+    , maAlwaysOnTopRaiseTimer("vcl::X11SalFrame maAlwaysOnTopRaiseTimer")
 {
     mpParent                    = static_cast< X11SalFrame* >( pParent );
 

@@ -62,8 +62,9 @@
 #include <QtX11Extras/QX11Info>
 #endif
 
-QtFrame::QtFrame(QtFrame* pParent, SalFrameStyleFlags nStyle)
-    : m_pTopLevel(nullptr)
+QtFrame::QtFrame(vcl::Window* pWindow, QtFrame* pParent, SalFrameStyleFlags nStyle)
+    : SalFrame(pWindow)
+    , m_pTopLevel(nullptr)
     , m_bNullRegion(true)
     , m_bGraphicsInUse(false)
     , m_ePointerStyle(PointerStyle::Arrow)

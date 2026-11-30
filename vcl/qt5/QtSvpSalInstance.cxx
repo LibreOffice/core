@@ -60,9 +60,10 @@ QtSvpSalInstance::CreateVirtualDevice(SalGraphics& rGraphics, tools::Long& nDX, 
     return pVD;
 }
 
-QtFrame* QtSvpSalInstance::DoCreateFrame(SalFrameStyleFlags nStyle, QtFrame* pParent)
+QtFrame* QtSvpSalInstance::DoCreateFrame(vcl::Window* pWindow, SalFrameStyleFlags nStyle,
+                                         QtFrame* pParent)
 {
-    return new QtSvpSalFrame(pParent, nStyle);
+    return new QtSvpSalFrame(pWindow, pParent, nStyle);
 }
 
 std::shared_ptr<SalBitmap> QtSvpSalInstance::CreateSalBitmap()

@@ -684,15 +684,16 @@ bool AquaSalInstance::AnyInput( VclInputFlags nType )
     return (pEvent != nullptr);
 }
 
-SalFrame* AquaSalInstance::CreateChildFrame( SystemParentData*, SalFrameStyleFlags /*nSalFrameStyle*/ )
+SalFrame* AquaSalInstance::CreateChildFrame(vcl::Window*, SystemParentData*, SalFrameStyleFlags)
 {
     return nullptr;
 }
 
-SalFrame* AquaSalInstance::CreateFrame( SalFrame* pParent, SalFrameStyleFlags nSalFrameStyle )
+SalFrame* AquaSalInstance::CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
+                                       SalFrameStyleFlags nSalFrameStyle)
 {
-    OSX_RUNINMAIN_POINTER(CreateFrame(pParent, nSalFrameStyle), SalFrame*)
-    return new AquaSalFrame( pParent, nSalFrameStyle );
+    OSX_RUNINMAIN_POINTER(CreateFrame(pWindow, pParent, nSalFrameStyle), SalFrame*)
+    return new AquaSalFrame(pWindow, pParent, nSalFrameStyle);
 }
 
 void AquaSalInstance::DestroyFrame( SalFrame* pFrame )
