@@ -26,6 +26,7 @@
 #include <com/sun/star/lang/Locale.hpp>
 #include <com/sun/star/container/XIndexReplace.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/beans/PropertyValues.hpp>
 #include <com/sun/star/text/XTextSection.hpp>
@@ -57,6 +58,7 @@ using namespace ::cpo::uno;
 using namespace ::xmloff::token;
 
 using ::com::sun::star::beans::XPropertySet;
+using ::com::sun::star::beans::XPropertySetInfo;
 using ::com::sun::star::beans::PropertyValue;
 using ::com::sun::star::beans::PropertyValues;
 using ::com::sun::star::container::XIndexReplace;
@@ -447,6 +449,26 @@ void XMLSectionExport::ExportRegularSectionStart(
         {
             GetExport().AddAttribute(XML_NAMESPACE_TEXT, XML_SECTION_NAME,
                                      sRegionName);
+        }
+
+        // What the storage said about the linked file: its reference, which finds the file also
+        // after it moved, and when it was last modified as the section read it.
+        if (!aFileLink.FileURL.isEmpty()
+            && (GetExport().getSaneDefaultVersion() & SvtSaveOptions::ODFSVER_EXTENDED))
+        {
+            const Reference<XPropertySetInfo> xInfo(xPropSet->getPropertySetInfo());
+            OUString sSourceDocument;
+            OUString sSourceModifiedTime;
+            if (xInfo->hasPropertyByName(u"LinkSourceDocument"_ustr))
+                xPropSet->getPropertyValue(u"LinkSourceDocument"_ustr) >>= sSourceDocument;
+            if (xInfo->hasPropertyByName(u"LinkSourceModifiedTime"_ustr))
+                xPropSet->getPropertyValue(u"LinkSourceModifiedTime"_ustr) >>= sSourceModifiedTime;
+            if (!sSourceDocument.isEmpty())
+                GetExport().AddAttribute(XML_NAMESPACE_CO_EXT, XML_SOURCE_DOCUMENT,
+                                         sSourceDocument);
+            if (!sSourceModifiedTime.isEmpty())
+                GetExport().AddAttribute(XML_NAMESPACE_CO_EXT, XML_SOURCE_MODIFIED_TIME,
+                                         sSourceModifiedTime);
         }
 
         SvXMLElementExport aElem(GetExport(),

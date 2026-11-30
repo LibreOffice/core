@@ -4808,6 +4808,21 @@ xmlns:coext="urn:com:collaboraoffice:names:experimental:office:xmlns:coext:1.0"
   </rng:define>
 
     <!-- TODO: no proposal -->
+    <!-- what the storage said about the file a linked section reads -->
+    <rng:define name="text-section-source-attr" combine="interleave">
+      <rng:optional>
+        <rng:attribute name="coext:source-document">
+          <rng:ref name="string"/>
+        </rng:attribute>
+      </rng:optional>
+      <rng:optional>
+        <rng:attribute name="coext:source-modified-time">
+          <rng:ref name="string"/>
+        </rng:attribute>
+      </rng:optional>
+    </rng:define>
+
+    <!-- TODO: no proposal -->
     <!-- enables empty header/footer on first page -->
     <rng:define name="style-master-page-attlist" combine="interleave">
       <rng:optional>

@@ -25,9 +25,11 @@
 #include <xmloff/xmltoken.hxx>
 #include <cpo/uno/Reference.h>
 #include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/beans/XPropertySetInfo.hpp>
 
 
 using ::com::sun::star::beans::XPropertySet;
+using ::com::sun::star::beans::XPropertySetInfo;
 using ::cpo::uno::Reference;
 
 using namespace ::cpo::uno;
@@ -54,6 +56,8 @@ void XMLSectionSourceImportContext::startFastElement( sal_Int32 /*nElement*/,
     OUString sURL;
     OUString sFilterName;
     OUString sSectionName;
+    OUString sSourceDocument;
+    OUString sSourceModifiedTime;
 
     for( auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList) )
     {
@@ -70,6 +74,14 @@ void XMLSectionSourceImportContext::startFastElement( sal_Int32 /*nElement*/,
 
             case XML_ELEMENT(TEXT, XML_SECTION_NAME):
                 sSectionName = sValue;
+                break;
+
+            case XML_ELEMENT(CO_EXT, XML_SOURCE_DOCUMENT):
+                sSourceDocument = sValue;
+                break;
+
+            case XML_ELEMENT(CO_EXT, XML_SOURCE_MODIFIED_TIME):
+                sSourceModifiedTime = sValue;
                 break;
 
             default:
@@ -91,6 +103,16 @@ void XMLSectionSourceImportContext::startFastElement( sal_Int32 /*nElement*/,
     {
         rSectionPropertySet->setPropertyValue(u"LinkRegion"_ustr, Any(sSectionName));
     }
+
+    // After the link, as a section that links to another file forgets what it knew of the old one.
+    if (sURL.isEmpty() || (sSourceDocument.isEmpty() && sSourceModifiedTime.isEmpty()))
+        return;
+    const Reference<XPropertySetInfo> xInfo(rSectionPropertySet->getPropertySetInfo());
+    if (!sSourceDocument.isEmpty() && xInfo->hasPropertyByName(u"LinkSourceDocument"_ustr))
+        rSectionPropertySet->setPropertyValue(u"LinkSourceDocument"_ustr, Any(sSourceDocument));
+    if (!sSourceModifiedTime.isEmpty() && xInfo->hasPropertyByName(u"LinkSourceModifiedTime"_ustr))
+        rSectionPropertySet->setPropertyValue(u"LinkSourceModifiedTime"_ustr,
+                                              Any(sSourceModifiedTime));
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

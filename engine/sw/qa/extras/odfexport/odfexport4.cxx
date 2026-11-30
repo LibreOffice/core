@@ -36,9 +36,11 @@
 #include <com/sun/star/util/XRefreshable.hpp>
 #include <tools/urlobj.hxx>
 #include <unotools/localedatawrapper.hxx>
+#include <unotools/saveopt.hxx>
 #include <comphelper/configuration.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/sequenceashashmap.hxx>
+#include <comphelper/scopeguard.hxx>
 #include <wrtsh.hxx>
 #include <rootfrm.hxx>
 #include <docsh.hxx>
@@ -2012,6 +2014,45 @@ CPPUNIT_TEST_FIXTURE(Test, testLinkedSectionSourceXlinkType)
     assertXPath(pXmlDoc, "//text:section-source", "type", u"simple");
     CPPUNIT_ASSERT(
         getXPath(pXmlDoc, "//text:section-source", "href").endsWith("/linked-section-target.odt"));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testLinkedSectionSourceDocument)
+{
+    // Given a section linked to another file, which knows what the storage said about the file:
+    createSwDoc("linked-section.fodt");
+    uno::Reference<text::XTextSectionsSupplier> xSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xSection(
+        xSupplier->getTextSections()->getByName(u"Linked"_ustr), uno::UNO_QUERY_THROW);
+    xSection->setPropertyValue(u"LinkSourceDocument"_ustr, uno::Any(u"storage-id-1"_ustr));
+    xSection->setPropertyValue(u"LinkSourceModifiedTime"_ustr,
+                               uno::Any(u"2026-11-30T10:00:00Z"_ustr));
+
+    // When it is saved and loaded again:
+    saveAndReload(TestFilter::ODT);
+
+    // Then the link is still the relative path, and the reference and the time are kept next to
+    // it. Without the fix in place, neither was saved.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    CPPUNIT_ASSERT(
+        getXPath(pXmlDoc, "//text:section-source", "href").endsWith("/linked-section-target.odt"));
+    assertXPath(pXmlDoc, "//text:section-source", "source-document", u"storage-id-1");
+    assertXPath(pXmlDoc, "//text:section-source", "source-modified-time",
+                u"2026-11-30T10:00:00Z");
+    xSupplier.set(mxComponent, uno::UNO_QUERY_THROW);
+    xSection.set(xSupplier->getTextSections()->getByName(u"Linked"_ustr), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"storage-id-1"_ustr,
+                         getProperty<OUString>(xSection, u"LinkSourceDocument"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"2026-11-30T10:00:00Z"_ustr,
+                         getProperty<OUString>(xSection, u"LinkSourceModifiedTime"_ustr));
+
+    // And when it is saved as plain ODF, the link is all there is:
+    comphelper::ScopeGuard g([] { SetODFDefaultVersion(SvtSaveOptions::ODFVER_LATEST); });
+    SetODFDefaultVersion(SvtSaveOptions::ODFDefaultVersion::ODFVER_013);
+    skipValidation();
+    save(TestFilter::ODT);
+    pXmlDoc = parseExport(u"content.xml"_ustr);
+    assertXPathNoAttribute(pXmlDoc, "//text:section-source", "source-document");
+    assertXPathNoAttribute(pXmlDoc, "//text:section-source", "source-modified-time");
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testMasterDocHeadingPlaceholders)
