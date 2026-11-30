@@ -3690,7 +3690,9 @@ bool DrawingML::WriteParagraphNumbering(const Reference< XPropertySet >& rXPropS
     // bullet only where the level says so, because a level that counts its lines keeps a picture
     // of the level it was made from.
     Graphic aGraphic(xGraphic);
-    if (nNumberingType == SVX_NUM_BITMAP && xGraphic.is() && aGraphic.GetType() != GraphicType::NONE)
+    if (nNumberingType == SVX_NUM_BITMAP && xGraphic.is() && aGraphic.GetType() != GraphicType::NONE
+        // A picture without a size gives no size to the bullet, which then becomes a character:
+        && aGraphicSize.Width > 0 && aGraphicSize.Height > 0)
     {
         tools::Long nFirstCharHeightMm = TransformMetric(fFirstCharHeight * 100.f, FieldUnit::POINT, FieldUnit::MM);
         float fBulletSizeRel = aGraphicSize.Height / static_cast<float>(nFirstCharHeightMm) / OOX_BULLET_LIST_SCALE_FACTOR;
