@@ -4595,7 +4595,7 @@ PPTTextRulerInterpreter::PPTTextRulerInterpreter( sal_uInt32 nFileOfs, DffRecord
             {
                 mxImplRuler->nTabCount = nTabCount;
                 mxImplRuler->pTab.reset( new PPTTabEntry[ mxImplRuler->nTabCount ] );
-                for ( i = 0; i < nTCount; i++ )
+                for ( i = 0; i < nTabCount; i++ )
                 {
                     rIn.ReadUInt16( mxImplRuler->pTab[ i ].nOffset )
                        .ReadUInt16( mxImplRuler->pTab[ i ].nStyle );
