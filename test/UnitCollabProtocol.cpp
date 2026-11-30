@@ -2023,6 +2023,114 @@ private:
     std::string secondConnection_;
 };
 
+// editing_started is announced once per page of a user: a second page of the same user is
+// announced, and a page that reconnects is not announced again.
+class UnitCollabEditingPages: public WopiTestServer {
+public:
+    UnitCollabEditingPages()
+        : WopiTestServer("UnitCollabEditingPages")
+        , phase_(Phase::ConnectFirst)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration & config) override {
+        WopiTestServer::configure(config);
+        config.setBool("client_document_loading.enable", true);
+    }
+
+    void invokeWSDTest() override {
+        switch (phase_) {
+        case Phase::ConnectFirst:
+            TRANSITION_STATE(phase_, Phase::WaitFirst);
+            first_ = connect("pageA");
+            break;
+        case Phase::WaitFirst:
+            if (!pollCollabMessage(first_, "user_list"))
+                break;
+
+            TRANSITION_STATE(phase_, Phase::WaitSecond);
+            second_ = connect("pageB");
+            break;
+        case Phase::WaitSecond:
+            if (!pollCollabMessage(second_, "user_list"))
+                break;
+
+            TRANSITION_STATE(phase_, Phase::WaitFirstAnnounced);
+            first_->sendMessage(R"({"type":"editing_started"})");
+            break;
+        case Phase::WaitFirstAnnounced:
+            if (!pollCollabMessage(second_, "editing_started"))
+                break;
+
+            TRANSITION_STATE(phase_, Phase::WaitSecondAnnounced);
+            second_->sendMessage(R"({"type":"editing_started"})");
+            break;
+        case Phase::WaitSecondAnnounced:
+            // The same user on another page.
+            if (!pollCollabMessage(first_, "editing_started"))
+                break;
+
+            TRANSITION_STATE(phase_, Phase::WaitReconnected);
+            first_->asyncShutdown();
+            reconnected_ = connect("pageA");
+            break;
+        case Phase::WaitReconnected: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(second_, "user_joined");
+            if (!msg)
+                break;
+
+            reconnectedConnection_ = msg->getObject("user")->getValue<std::string>("connection");
+            TRANSITION_STATE(phase_, Phase::WaitThird);
+            reconnected_->sendMessage(R"({"type":"editing_started"})");
+            third_ = connect("pageC");
+            break;
+        }
+        case Phase::WaitThird:
+            if (!pollCollabMessage(third_, "user_list"))
+                break;
+
+            TRANSITION_STATE(phase_, Phase::WaitThirdAnnounced);
+            third_->sendMessage(R"({"type":"editing_started"})");
+            break;
+        case Phase::WaitThirdAnnounced: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(second_, "editing_started");
+            if (!msg)
+                break;
+
+            const std::string connection =
+                msg->getObject("user")->getValue<std::string>("connection");
+            LOK_ASSERT_MESSAGE("The reconnected page was announced again",
+                               connection != reconnectedConnection_);
+            TRANSITION_STATE(phase_, Phase::Done);
+            second_->asyncShutdown();
+            reconnected_->asyncShutdown();
+            third_->asyncShutdown();
+            passTest("Each page was announced once");
+            break;
+        }
+        case Phase::Done:
+            break;
+        }
+    }
+
+private:
+    std::shared_ptr<http::WebSocketSession> connect(const std::string& page) {
+        const std::string wopiSrc =
+            Uri::encode(getWopiHostURI() + "/wopi/files/2?testname=UnitCollabEditingPages")
+            + "&testname=UnitCollabEditingPages&page=" + page;
+        return startCollabConnection(socketPoll(), wopiSrc, "anything");
+    }
+
+    STATE_ENUM(Phase, ConnectFirst, WaitFirst, WaitSecond, WaitFirstAnnounced, WaitSecondAnnounced,
+               WaitReconnected, WaitThird, WaitThirdAnnounced, Done) phase_;
+
+    std::shared_ptr<http::WebSocketSession> first_;
+    std::shared_ptr<http::WebSocketSession> second_;
+    std::shared_ptr<http::WebSocketSession> reconnected_;
+    std::shared_ptr<http::WebSocketSession> third_;
+    std::string reconnectedConnection_;
+};
+
 // The fetch and upload addresses that a connection got stop working when that connection closes,
 // also while another connection keeps the document open:
 class UnitCollabClosedConnection: public WopiTestServer {
@@ -2762,10 +2870,11 @@ public:
         std::string const wopiSrc
             = Uri::encode(getWopiHostURI() + "/wopi/files/7?testname=UnitCollabDroppedEditor")
             + "&testname=UnitCollabDroppedEditor";
+        std::string const editorWopiSrc = wopiSrc + "&page=editor-page";
         switch (phase_) {
         case Phase::Connect:
             TRANSITION_STATE(phase_, Phase::WaitEditorAuth);
-            editorWs_ = startCollabConnection(socketPoll(), wopiSrc, "editor");
+            editorWs_ = startCollabConnection(socketPoll(), editorWopiSrc, "editor");
             break;
         case Phase::WaitEditorAuth:
             if (!pollCollabMessage(editorWs_, "user_list")) {
@@ -2799,23 +2908,39 @@ public:
                 break;
             }
             LOK_ASSERT_EQUAL(false, userList->optValue<bool>("editingActive", true));
-            TRANSITION_STATE(phase_, Phase::Done);
-            passTest("The dropped editor stopped counting while another user stayed connected");
+            TRANSITION_STATE(phase_, Phase::WaitEditorBack);
+            editorBackWs_ = startCollabConnection(socketPoll(), editorWopiSrc, "editor");
             break;
         }
+        case Phase::WaitEditorBack:
+            if (!pollCollabMessage(editorBackWs_, "user_list")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitEditingAnnounced);
+            editorBackWs_->sendMessage(R"({"type":"editing_started"})");
+            break;
+        case Phase::WaitEditingAnnounced:
+            // The same page edits again after its grace period ended.
+            if (!pollCollabMessage(viewerWs_, "editing_started")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::Done);
+            passTest("The dropped editor stopped counting and was announced when it came back");
+            break;
         case Phase::Done:
             break;
         }
     }
 
 private:
-    STATE_ENUM(
-        Phase, Connect, WaitEditorAuth, WaitViewerAuth, WaitEditingStopped, WaitLateAuth, Done)
+    STATE_ENUM(Phase, Connect, WaitEditorAuth, WaitViewerAuth, WaitEditingStopped, WaitLateAuth,
+               WaitEditorBack, WaitEditingAnnounced, Done)
     phase_;
 
     std::shared_ptr<http::WebSocketSession> editorWs_;
     std::shared_ptr<http::WebSocketSession> viewerWs_;
     std::shared_ptr<http::WebSocketSession> lateWs_;
+    std::shared_ptr<http::WebSocketSession> editorBackWs_;
 };
 
 // A user who opens the document on /cool/ws counts as editing for the users on /cool/collab only
@@ -4660,7 +4785,8 @@ UnitBase** unit_create_wsd_multi(void)
                                 new UnitCollabSettingsStreams(), new UnitCollabSettingsFile(),
                                 new UnitCollabSettingsListUnreachable(),
                                 new UnitCollabAvatar(), new UnitCollabFetchType(),
-                                new UnitCollabConnections(), new UnitCollabClosedConnection(),
+                                new UnitCollabConnections(), new UnitCollabEditingPages(),
+                                new UnitCollabClosedConnection(),
                                 new UnitCollabTokenRenewal(),
                                 new UnitCollabTokenRenewalDuringSignIn(),
                                 new UnitCollabTokenRenewalBurst(),

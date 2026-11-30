@@ -117,6 +117,9 @@ class CollabBroker : public std::enable_shared_from_this<CollabBroker>
     };
     std::map<std::string, DisconnectedEditor> _disconnectedEditors;
 
+    /// The pages, by user ID and page ID, whose editing_started went out to the others.
+    std::set<std::pair<std::string, std::string>> _announcedPages;
+
     /// When the broker last became idle (no handlers).  Used by
     /// cleanupCollabBrokers() to keep an idle broker alive for a
     /// short grace period so a transient client disconnect can
@@ -318,8 +321,8 @@ private:
     /// Clean up expired weak pointers
     void cleanupExpiredHandlers();
 
-    /// Remove the users whose grace period is over at that time from _disconnectedEditors and
-    /// _editingUserIds.  Called with _mutex held.
+    /// Remove the users whose grace period is over at that time from _disconnectedEditors,
+    /// _editingUserIds and _announcedPages.  Called with _mutex held.
     void expireDisconnectedEditors(std::chrono::steady_clock::time_point now);
 
     /// Set _editingStarted from the users and /cool/ws sessions that still edit.  Called with

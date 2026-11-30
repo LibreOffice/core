@@ -136,7 +136,10 @@ void CollabBroker::removeHandler(const std::shared_ptr<CollabSocketHandler>& han
     expireDisconnectedEditors(now);
 
     if (handler->isGracefulClose())
+    {
+        _announcedPages.erase({handler->getUserId(), handler->getPageId()});
         updateEditingStarted();
+    }
 
     if (_handlers.empty())
     {
@@ -151,6 +154,7 @@ void CollabBroker::removeHandler(const std::shared_ptr<CollabSocketHandler>& han
             // the broker on its next pass.
             _editingStarted = false;
             _editingUserIds.clear();
+            _announcedPages.clear();
             _gracefulClose = true;
         }
         // Otherwise (accidental disconnect): keep _editingStarted
@@ -487,9 +491,11 @@ void CollabBroker::notifyEditingStarted(const std::shared_ptr<CollabSocketHandle
 
     std::lock_guard<std::mutex> lock(_mutex);
     _editingStarted = true;
-    if (!_editingUserIds.insert(handler->getUserId()).second)
+    const bool newEditor = _editingUserIds.insert(handler->getUserId()).second;
+    const bool newPage = _announcedPages.emplace(handler->getUserId(), handler->getPageId()).second;
+    if (!newEditor && !newPage)
     {
-        LOG_DBG("CollabBroker [" << _docKey << "]: the user already edits, not notifying again");
+        LOG_DBG("CollabBroker [" << _docKey << "]: editing by this page was announced before");
         return;
     }
 
@@ -532,7 +538,11 @@ void CollabBroker::expireDisconnectedEditors(std::chrono::steady_clock::time_poi
     const bool expired = std::erase_if(_disconnectedEditors, [&](auto const & entry) {
         if (entry.second.since + COLLAB_BROKER_GRACE > now)
             return false;
+
+        auto const isUserPage = [&](auto const & page) { return page.first == entry.first; };
+
         _editingUserIds.erase(entry.first);
+        std::erase_if(_announcedPages, isUserPage);
         return true;
     }) != 0;
     if (expired)
@@ -804,6 +814,9 @@ void CollabBroker::dumpState(std::ostream& os) const
     os << "\n  editingUserIds [" << _editingUserIds.size() << "]:";
     for (const std::string& userId : _editingUserIds)
         os << ' ' << Anonymizer::anonymize(userId);
+    os << "\n  announcedPages [" << _announcedPages.size() << "]:";
+    for (const auto& [userId, pageId] : _announcedPages)
+        os << ' ' << Anonymizer::anonymize(userId) << '/' << pageId;
     os << "\n  disconnectedEditors [" << _disconnectedEditors.size() << "]:";
     for (const auto& [userId, editor] : _disconnectedEditors)
         os << "\n    " << Anonymizer::anonymize(userId) << ": username "

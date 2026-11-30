@@ -3194,14 +3194,17 @@ brokers all messages for that document.
 
 Connection:
 
-    wss://<host><service-root>/cool/collab/ws?WOPISrc=<wopi-url>&protocol=<number>
+    wss://<host><service-root>/cool/collab/ws?WOPISrc=<wopi-url>&protocol=<number>[&page=<id>]
 
     <wopi-url> is the WOPISrc of the document, as for /cool/ws, without an access token (which
     the client sends in its first message, and which is what authenticates the connection, so that
     the server takes the upgrade from any Origin).
     "protocol" is the number of the protocol that the client speaks (see "Protocol numbers"
-    below).  The server refuses the upgrade with 400 when WOPISrc is missing, or when
-    client_document_loading.enable in coolwsd.xml is off.  The first message from the client is
+    below).  "page", which a client may leave out, is an ID of up to 64 letters, digits and hyphens
+    that the client's page keeps over its reconnects.  The server announces the editing of a page
+    once (see {"type":"editing_started"} below).  The server refuses the upgrade with 400 when
+    WOPISrc is missing, or when client_document_loading.enable in coolwsd.xml is off.
+    The first message from the client is
 
         access_token <token>
 
@@ -3296,7 +3299,7 @@ server -> client messages on /cool/collab/ws
 
 {"type":"editing_started","user":<user>}
 
-    Some peer transitioned from viewing to editing.  Sent each time a client sends
+    Some peer transitioned from viewing to editing.  Sent when a page sends its first
     {"type":"editing_started"}, and when a /cool/ws session starts editing.  The broker
     tracks an "editing started" flag, so a late-joining client gets the same information through
     user_list's "editingActive".
@@ -3408,9 +3411,13 @@ client -> server messages on /cool/collab/ws
 
     This view has just transitioned from viewing to editing.  Broadcast as
     {"type":"editing_started","user":<self>} to every other client and sticks the "editingActive"
-    flag in subsequent user_list snapshots.  The flag is cleared again once no such user still
-    counts as editing (see {"type":"bye"}) and every /cool/ws session that edited has left or
-    switched to viewing.  A client that connects again and still edits sends this message again.
+    flag in subsequent user_list snapshots.  The broadcast goes out once per user and page, by the
+    "page" of the connection, or by the connection itself for a client that gives none, so a page
+    that reconnects is not announced again, while another page of the same user is.  After a bye,
+    the page's next editing_started is announced again.  A client that connects again and still
+    edits sends this message again.  The flag is cleared again once no such user still counts as
+    editing (see {"type":"bye"}) and every /cool/ws session that edited has left or switched to
+    viewing.  One user can have several pages, such as one on each machine.
 
 {"type":"switch_to_collab"}
 {"type":"saved_and_switching"}

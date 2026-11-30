@@ -57,6 +57,8 @@ class CollabSocketHandler : public WebSocketHandler
     std::weak_ptr<StreamSocket> _socketWeak;
     // Whether the server can speak to the client, given the client's protocol number:
     bool _protocolAccepted;
+    // The ID that the client's page keeps across its reconnects, empty when it sends none.
+    std::string _pageId;
 
     // Stored from successful CheckFileInfo validation
     std::string _docKey;
@@ -131,6 +133,9 @@ public:
 
     /// Sets the handler ID (called by CollabBroker::addHandler)
     void setHandlerId(const std::string& id) { _handlerId = id; }
+
+    /// The client's page ID, kept across reconnects, or the connection ID if it sent none.
+    const std::string& getPageId() const { return _pageId.empty() ? _handlerId : _pageId; }
 
     /// True iff the client has announced via {"type":"bye"} that it
     /// is leaving voluntarily; CollabBroker::removeHandler uses this

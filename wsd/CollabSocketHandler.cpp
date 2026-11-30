@@ -39,6 +39,7 @@
 #include <Poco/URI.h>
 
 #include <algorithm>
+#include <cctype>
 #include <charconv>
 #include <optional>
 #include <sstream>
@@ -53,6 +54,9 @@ const std::string TemplateGroup = "template";
 
 /// A group whose files that stream gives from the shared list only.
 const std::string ProviderGroup = "cloudproviders";
+
+/// The most characters a page ID may have.
+constexpr std::size_t MaxPageIdLength = 64;
 
 // Whether this server can speak to a client, given the client's "protocol" query parameter (the
 // number of the protocol that the client speaks, which only a broken client leaves out or garbles):
@@ -84,6 +88,28 @@ bool acceptsProtocol(Poco::Net::HTTPRequest const & request) {
     return true;
 }
 
+// A page ID holds no underscore, so it never equals a connection ID such as "collab_7".
+std::string pageIdOf(Poco::Net::HTTPRequest const & request) {
+    for (auto const & [name, value]: Poco::URI(request.getURI()).getQueryParameters()) {
+        if (name != "page")
+            continue;
+
+        const auto isIdCharacter = [](unsigned char c) {
+            return c < 0x80 && (std::isalnum(c) || c == '-');
+        };
+
+        const bool lengthFits = !value.empty() && value.size() <= MaxPageIdLength;
+        if (lengthFits && std::all_of(value.begin(), value.end(), isIdCharacter))
+            return value;
+
+        LOG_WRN("Collab: the client's page ID is not up to " << MaxPageIdLength
+                << " letters, digits and hyphens");
+        return {};
+    }
+
+    return {};
+}
+
 }
 
 CollabSocketHandler::CollabSocketHandler(const std::shared_ptr<StreamSocket>& socket,
@@ -94,6 +120,7 @@ CollabSocketHandler::CollabSocketHandler(const std::shared_ptr<StreamSocket>& so
     , _wopiSrc(wopiSrc)
     , _socketWeak(socket)
     , _protocolAccepted(acceptsProtocol(request))
+    , _pageId(pageIdOf(request))
 {
 }
 
@@ -138,6 +165,7 @@ void CollabSocketHandler::dumpState(std::ostream& os, const std::string& indent)
     os << indent << "\tprotocolAccepted: " << _protocolAccepted;
     os << indent << "\tdocKey: " << _docKey;
     os << indent << "\tuserId: " << Anonymizer::anonymize(_userId);
+    os << indent << "\tpageId: " << _pageId;
     os << indent << "\tusername: " << Anonymizer::anonymize(_username);
     os << indent << "\tavatar: " << Anonymizer::anonymizeUrl(_avatar);
     os << indent << "\tuserCanWrite: " << _userCanWrite;
