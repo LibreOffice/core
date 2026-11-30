@@ -548,6 +548,7 @@ $img-autoformatredlineapply: false !default;
 $img-autoformatapply: false !default;
 $img-autocorrectdlg: false !default;
 $img-overflow-review-autocorrect: false !default;
+$img-aichat: false !default;
 $img-tracechangemode: false !default;
 $img-acceptchanges: false !default;
 $img-updateslidelinks: false !default;
@@ -1376,6 +1377,7 @@ $color-navigator-tab: false !default;
 	@if $img-autoformatapply {#{$notdark} .unoAutoFormatApply .unobutton img {background-image: url($img-autoformatapply); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-autocorrectdlg {#{$notdark} .unoAutoCorrectDlg .unobutton img {background-image: url($img-autocorrectdlg); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-overflow-review-autocorrect {#{$notdark} .overflow-button-review-AutoCorrect .unobutton img {background-image: url($img-overflow-review-autocorrect); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
+	@if $img-aichat {#{$notdark} .aichat .unobutton img {background-image: url($img-aichat); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-tracechangemode {#{$notdark} .unoTraceChangeMode .unobutton img {background-image: url($img-tracechangemode); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-acceptchanges {#{$notdark} .unoAcceptChanges .unobutton img {background-image: url($img-acceptchanges); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
 	@if $img-updateslidelinks {#{$notdark} .updateslidelinks .unobutton img {background-image: url($img-updateslidelinks); background-repeat: no-repeat; background-position: center; box-sizing: border-box; padding-left: $pad-l !important}}
