@@ -638,16 +638,7 @@ class Socket {
 				id: 4,
 				errorDetail: errorDetail,
 			});
-			const postMessageObj = {
-				errorType: errorType,
-				success: false,
-				errorMsg: errorMsg,
-				result: '',
-			};
-			this._map.fire('postMessage', {
-				msgId: 'Action_Load_Resp',
-				args: postMessageObj,
-			});
+			this._postLoadFailure(errorType, errorMsg);
 			return;
 		}
 		if (this.ReconnectCount > 0) return;
@@ -1994,6 +1985,18 @@ class Socket {
 		return null;
 	}
 
+	private _postLoadFailure(errorType: string, errorMsg: string): void {
+		this._map.fire('postMessage', {
+			msgId: 'Action_Load_Resp',
+			args: {
+				errorType: errorType,
+				success: false,
+				errorMsg: errorMsg,
+				result: '',
+			},
+		});
+	}
+
 	public manualReconnect(timeout: number): void {
 		if (this._map._docLayer) {
 			this._map._docLayer.removeAllViews();
@@ -2857,16 +2860,7 @@ class Socket {
 			} else {
 				const loadError = this._buildLoadError(command);
 				if (loadError) {
-					const postMessageObj = {
-						errorType: loadError.errorType,
-						success: false,
-						errorMsg: loadError.errorMsg,
-						result: '',
-					};
-					this._map.fire('postMessage', {
-						msgId: 'Action_Load_Resp',
-						args: postMessageObj,
-					});
+					this._postLoadFailure(loadError.errorType, loadError.errorMsg);
 				}
 			}
 
