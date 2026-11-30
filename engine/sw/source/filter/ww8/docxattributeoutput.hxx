@@ -190,7 +190,6 @@ public:
     // MS Word (silently) creates a random Id for an Sdt with a missing/zero/non-unique Id
     std::optional<sal_Int32> m_oId;
     rtl::Reference<sax_fastparser::FastAttributeList> m_pTokenChildren;
-    rtl::Reference<sax_fastparser::FastAttributeList> m_pTokenAttributes;
     rtl::Reference<sax_fastparser::FastAttributeList> m_pTextAttrs;
     rtl::Reference<sax_fastparser::FastAttributeList> m_pDataBindingAttrs;
     OUString m_aColor;

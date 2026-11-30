@@ -855,12 +855,7 @@ void SdtBlockHelper::WriteSdtBlock(const ::sax_fastparser::FSHelperPtr& pSeriali
     if (m_oSdtPrToken.has_value() && *m_oSdtPrToken && m_pTokenChildren.is())
     {
         assert((!bForceRichText || m_oSdtPrToken != FSNS(XML_w14, XML_checkbox)) && "This document will probably be reported as corrupt by MS Word");
-        if (!m_pTokenAttributes.is())
-            pSerializer->startElement(*m_oSdtPrToken);
-        else
-        {
-            pSerializer->startElement(*m_oSdtPrToken, detachFrom(m_pTokenAttributes));
-        }
+        pSerializer->startElement(*m_oSdtPrToken);
 
         assert(m_oSdtPrToken != FSNS(XML_w, XML_date) && "date is never grabbagged, so SdtPrToken is never set to date");
         if (/* m_oSdtPrToken == FSNS(XML_w, XML_date) ||*/ m_oSdtPrToken == FSNS(XML_w, XML_docPartObj) || m_oSdtPrToken == FSNS(XML_w, XML_docPartList) || m_oSdtPrToken == FSNS(XML_w14, XML_checkbox)) {
@@ -874,12 +869,7 @@ void SdtBlockHelper::WriteSdtBlock(const ::sax_fastparser::FSHelperPtr& pSeriali
     }
     else if (m_oSdtPrToken.has_value() && *m_oSdtPrToken && !bForceRichText)
     {
-        if (!m_pTokenAttributes.is())
-            pSerializer->singleElement(*m_oSdtPrToken);
-        else
-        {
-            pSerializer->singleElement(*m_oSdtPrToken, detachFrom(m_pTokenAttributes));
-        }
+        pSerializer->singleElement(*m_oSdtPrToken);
     }
 
     pSerializer->endElementNS(XML_w, XML_sdtPr);
