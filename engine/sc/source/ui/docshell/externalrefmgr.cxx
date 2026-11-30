@@ -3198,6 +3198,20 @@ void ScExternalRefManager::setRelativeFileName(sal_uInt16 nFileId, const OUStrin
     maSrcFiles[nFileId].maRelativeName = rRelUrl;
 }
 
+OUString ScExternalRefManager::getTarget(sal_uInt16 nFileId) const
+{
+    if (nFileId >= maSrcFiles.size())
+        return OUString();
+    return maSrcFiles[nFileId].maTarget;
+}
+
+void ScExternalRefManager::setTarget(sal_uInt16 nFileId, const OUString& rTarget)
+{
+    if (nFileId >= maSrcFiles.size())
+        return;
+    maSrcFiles[nFileId].maTarget = rTarget;
+}
+
 void ScExternalRefManager::setFilterData(sal_uInt16 nFileId, const OUString& rFilterName, const OUString& rOptions)
 {
     if (nFileId >= maSrcFiles.size())

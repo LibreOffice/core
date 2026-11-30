@@ -29,6 +29,7 @@
 #include <svl/zforlist.hxx>
 #include <sal/log.hxx>
 #include <tools/urlobj.hxx>
+#include <docsh.hxx>
 #include <document.hxx>
 #include <scextopt.hxx>
 #include <externalrefmgr.hxx>
@@ -367,6 +368,7 @@ private:
     XclSupbookType      meType;         /// Type of this SUPBOOK record.
     sal_uInt16          mnXclTabCount;  /// Number of internal sheets.
     sal_uInt16          mnFileId;       /// 1-based external reference file ID for OOXML
+    OUString            maTarget;       /// Target as read from an xlsx file.
 
     bool                mbPathMissing = false;  /// true if external relation is xlPathMissing.
     bool                mbXlStartup = false;    /// true if path is relative to XLSTART folder.
@@ -1544,6 +1546,7 @@ XclExpSupbook::XclExpSupbook( const XclExpRoot& rRoot, const OUString& rUrl ) :
     mnFileId = nFileId + 1;
     mbPathMissing = pRefMgr->isPathMissing(nFileId);
     mbXlStartup = pRefMgr->isXlStartup(nFileId);
+    maTarget = pRefMgr->getTarget(nFileId);
     ScfStringVec aTabNames;
     pRefMgr->getAllCachedTableNames( nFileId, aTabNames );
     size_t nTabIndex = 0;
@@ -1688,6 +1691,14 @@ void XclExpSupbook::SaveXml( XclExpXmlStream& rStrm )
         sRelType = oox::getRelationship(Relationship::MISSINGEXTERNALLINKPATH);
     else if (mbXlStartup)
         sRelType = oox::getRelationship(Relationship::XLSTARTUPEXTERNALLINKPATH);
+    else if (!maTarget.isEmpty()
+             && ScGlobal::GetAbsDocName(rStrm.getAbsoluteUrl(maTarget), GetDocShell()) == maUrl)
+    {
+        // Write the Target as read while it still names this source from here: our URL loses
+        // the drive of a path from the root of a drive, and the spelling of a server or drive.
+        sFile = maTarget;
+        sRelType = oox::getRelationship(Relationship::EXTERNALLINKPATH);
+    }
     else
     {
         sal_uInt16 nLevel = 0;

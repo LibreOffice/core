@@ -562,7 +562,10 @@ void ExternalLink::setExternalTargetUrl( const OUString& rTargetUrl, const OUStr
         else if (meLinkType == ExternalLinkType::XlStartup)
             mxDocLink = xDocLinks->addSpecialDocLink(maTargetUrl, ExternalLinkRelType::XL_STARTUP);
         else
+        {
             mxDocLink = xDocLinks->addDocLink(maTargetUrl);
+            getScDocument().GetExternalRefManager()->setTarget(getDocumentLinkIndex(), rTargetUrl);
+        }
     }
     catch( cpo::uno::Exception& )
     {

@@ -14,6 +14,7 @@
 #include <scitems.hxx>
 #include <attrib.hxx>
 #include <formulacell.hxx>
+#include <externalrefmgr.hxx>
 #include <markdata.hxx>
 #include <stlpool.hxx>
 #include <validat.hxx>
@@ -899,17 +900,52 @@ CPPUNIT_TEST_FIXTURE(ScExportTest4, testCool14390_ChartExternalRefPath)
     createScDoc("xlsx/cool14390_chart_external_ref.xlsx");
     save(TestFilter::XLSX);
 
-    // The linked workbook lives on a disk of its own, in a directory that has nothing above
-    // it in common with the directory this file is written to. The saved link has to name it
-    // by a whole URL, because a relative path would only say how deep this one save went.
+    // The linked workbook is named from the root of the drive, which Excel resolves itself.
+    // Our URL for it would lose the drive, so the saved link keeps the form it was read in.
     xmlDocUniquePtr pExtRel
         = parseExport(u"xl/externalLinks/_rels/externalLink1.xml.rels"_ustr);
     CPPUNIT_ASSERT(pExtRel);
     OUString aTarget = getXPath(pExtRel, "/rels:Relationships/rels:Relationship", "Target");
     CPPUNIT_ASSERT_MESSAGE(OUStringToOString(aTarget, RTL_TEXTENCODING_UTF8).getStr(),
-                           aTarget.startsWith("file:///"));
-    CPPUNIT_ASSERT_MESSAGE(OUStringToOString(aTarget, RTL_TEXTENCODING_UTF8).getStr(),
-                           aTarget.indexOf("/Desktop/") > 0);
+                           aTarget.startsWith(u"\\Users\\QYW00200\\Desktop\\"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScExportTest4, testExternalLinkKeepsTarget)
+{
+    createScDoc("xlsx/external-link-targets.xlsx");
+    save(TestFilter::XLSX);
+
+    // Another drive and a server come back as Excel wrote them.
+    xmlDocUniquePtr pRels = parseExport(u"xl/externalLinks/_rels/externalLink1.xml.rels"_ustr);
+    assertXPath(pRels, "/rels:Relationships/rels:Relationship", "Target",
+                u"file:///G:\\Finances\\source.xlsx");
+    pRels = parseExport(u"xl/externalLinks/_rels/externalLink2.xml.rels"_ustr);
+    assertXPath(pRels, "/rels:Relationships/rels:Relationship", "Target",
+                u"file:///\\\\srv\\partage\\source.xlsx");
+
+    // So does a path from the root of the drive.
+    pRels = parseExport(u"xl/externalLinks/_rels/externalLink4.xml.rels"_ustr);
+    assertXPath(pRels, "/rels:Relationships/rels:Relationship", "Target",
+                u"/Finances/Budget/source.xlsx");
+
+    // Saved elsewhere, a relative Target is worked out again from where the file is saved.
+    pRels = parseExport(u"xl/externalLinks/_rels/externalLink3.xml.rels"_ustr);
+    OUString aTarget = getXPath(pRels, "/rels:Relationships/rels:Relationship", "Target");
+    CPPUNIT_ASSERT_MESSAGE(aTarget.toUtf8().getStr(),
+                           aTarget.endsWith("/xlsx/services/source.xlsx"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScExportTest4, testExternalLinkChangedSourceDropsTarget)
+{
+    createScDoc("xlsx/external-link-targets.xlsx");
+    getScDoc()->GetExternalRefManager()->switchSrcFile(
+        0, createFileURL(u"xlsx/elsewhere/source.xlsx"), u"Calc Office Open XML"_ustr);
+    save(TestFilter::XLSX);
+
+    // The link names another workbook now, which the Target read from the file is not.
+    xmlDocUniquePtr pRels = parseExport(u"xl/externalLinks/_rels/externalLink1.xml.rels"_ustr);
+    OUString aTarget = getXPath(pRels, "/rels:Relationships/rels:Relationship", "Target");
+    CPPUNIT_ASSERT_MESSAGE(aTarget.toUtf8().getStr(), aTarget.endsWith("/xlsx/elsewhere/source.xlsx"));
 }
 
 CPPUNIT_TEST_FIXTURE(ScExportTest4, testTdf51022_lostPrintRange)

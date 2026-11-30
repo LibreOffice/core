@@ -433,6 +433,7 @@ public:
         OUString maFileName;      /// original file name as loaded from the file.
         OUString maRealFileName;  /// file name created from the relative name.
         OUString maRelativeName;
+        OUString maTarget;        /// Target as read from an xlsx file.
         OUString maFilterName;
         OUString maFilterOptions;
         bool mbPathMissing = false;  /// true if external relation is (xlPathMissing).
@@ -641,7 +642,7 @@ public:
     void clearCache(sal_uInt16 nFileId);
     bool refreshSrcDocument(sal_uInt16 nFileId);
     void breakLink(sal_uInt16 nFileId);
-    void switchSrcFile(sal_uInt16 nFileId, const OUString& rNewFile, const OUString& rNewFilter);
+    SC_DLLPUBLIC void switchSrcFile(sal_uInt16 nFileId, const OUString& rNewFile, const OUString& rNewFilter);
 
     /**
      * Set a relative file path for the specified file ID.  Note that the
@@ -651,6 +652,9 @@ public:
      * @param rRelUrl relative URL
      */
     void setRelativeFileName(sal_uInt16 nFileId, const OUString& rRelUrl);
+
+    SC_DLLPUBLIC OUString getTarget(sal_uInt16 nFileId) const;
+    SC_DLLPUBLIC void setTarget(sal_uInt16 nFileId, const OUString& rTarget);
 
     /**
      * Set the filter name and options if any for a given source document.
