@@ -267,14 +267,14 @@ class BackstageView extends window.L.Class {
 				type: 'separator',
 				id: 'sidebar-horizontal-break',
 				label: '',
-				visible: !this.isStarterMode,
+				visible: !this.isStarterMode || window.mode.isCODesktop(),
 			},
 			{
 				id: 'quit',
 				label: _('Quit'),
 				type: 'action',
 				actionType: 'quit',
-				visible: !this.isStarterMode && window.mode.isCODesktop(),
+				visible: window.mode.isCODesktop(),
 			},
 			{
 				id: 'options',
@@ -1645,8 +1645,12 @@ class BackstageView extends window.L.Class {
 	}
 
 	private executeQuit(): void {
-		// .uno:Quit is answered by the desktop shell and never reaches the document.
-		this.sendUnoCommand('.uno:Quit');
+		if (this.isStarterMode) {
+			window.postMobileMessage('uno .uno:Quit');
+		} else {
+			// .uno:Quit is answered by the desktop shell and never reaches the document.
+			this.sendUnoCommand('.uno:Quit');
+		}
 	}
 
 	private executeDocumentProperties(): void {
