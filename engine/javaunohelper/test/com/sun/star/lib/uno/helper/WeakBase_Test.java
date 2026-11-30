@@ -18,7 +18,7 @@
 
 package com.sun.star.lib.uno.helper;
 
-import com.sun.star.bridge.XBridgeSupplier2;
+import cpo.bridge.XBridgeSupplier2;
 import com.sun.star.lang.XTypeProvider;
 import cpo.uno.XAdapter;
 import cpo.uno.Type;

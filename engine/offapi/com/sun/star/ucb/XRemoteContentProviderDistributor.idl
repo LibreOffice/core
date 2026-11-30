@@ -32,7 +32,7 @@ published interface XRemoteContentProviderDistributor: cpo::uno::XInterface
     /** Offer the local content broker to a remote content provider acceptor.
 
         <p> The Uno Url is handed to the
-        com::sun::star::bridge::UnoUrlResolver service,
+        cpo::bridge::UnoUrlResolver service,
         which is responsible for raising any of the advertised exceptions. </p>
 
         @param Url  A Uno Url to address the

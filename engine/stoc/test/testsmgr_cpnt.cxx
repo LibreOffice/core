@@ -148,7 +148,7 @@ Sequence< OUString > Test_Manager_Impl::getSupportedServiceNames() throw ()
 
 Sequence< OUString > Test_Manager_Impl::getSupportedServiceNames_Static() throw ()
 {
-    return { SERVICE_NAME, "com.sun.star.bridge.Bridge" };
+    return { SERVICE_NAME, "cpo.bridge.Bridge" };
 }
 
 

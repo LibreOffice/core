@@ -21,7 +21,7 @@
 #include <sal/macros.h>
 
 #include <com/sun/star/beans/XPropertySet.hpp>
-#include <com/sun/star/bridge/oleautomation/Date.hpp>
+#include <cpo/bridge/oleautomation/Date.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
 #include <com/sun/star/frame/XLayoutManager.hpp>
@@ -386,7 +386,7 @@ void VbaApplicationBase::OnTime( const cpo::uno::Any& aEarliestTime, const OUStr
     {
         if (double nTime; aTime >>= nTime)
             return nTime;
-        if (css::bridge::oleautomation::Date date; aTime >>= date)
+        if (cpo::bridge::oleautomation::Date date; aTime >>= date)
             return date.Value;
         throw cpo::uno::RuntimeException(u"Invalid type of argument"_ustr);
     };

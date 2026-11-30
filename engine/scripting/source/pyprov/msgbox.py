@@ -209,7 +209,7 @@ if __name__ == '__main__':
 
     # create the UnoUrlResolver
     resolver = localContext.ServiceManager.createInstanceWithContext(
-                    "com.sun.star.bridge.UnoUrlResolver", localContext )
+                    "cpo.bridge.UnoUrlResolver", localContext )
 
     # connect to the running office
     # LibO has to be launched in listen mode as

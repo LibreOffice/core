@@ -29,7 +29,7 @@
 #include <cppuhelper/implbase.hxx>
 
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/bridge/oleautomation/XAutomationObject.hpp>
+#include <cpo/bridge/oleautomation/XAutomationObject.hpp>
 #include <com/sun/star/script/XAutomationInvocation.hpp>
 #include <rtl/ustring.hxx>
 
@@ -48,9 +48,9 @@ typedef std::unordered_multimap<OUString, unsigned int> TLBFuncIndexMap;
 // This class wraps an IDispatch and maps XInvocation calls to IDispatch calls on the wrapped object.
 // If m_TypeDescription is set then this class represents a UNO interface implemented in a COM component.
 // The interface is not a real interface in terms of an abstract class but is realized through IDispatch.
-class IUnknownWrapper : public cppu::WeakImplHelper< css::bridge::XBridgeSupplier2,
+class IUnknownWrapper : public cppu::WeakImplHelper< cpo::bridge::XBridgeSupplier2,
                                   css::lang::XInitialization,
-                                  css::bridge::oleautomation::XAutomationObject,
+                                  cpo::bridge::oleautomation::XAutomationObject,
                                   css::script::XDefaultProperty,
                                   css::script::XDefaultMethod,
                                   css::script::XDirectInvocation,
@@ -186,7 +186,7 @@ protected:
     /** Returns a FUNCDESC structure which contains type information about the
         current XInvocation::invoke call. The FUNCDESC either describes a method,
         a property put or a property get operation.
-        It uses the types  com.sun.star.bridge.oleautomation.PropertyPutArgument
+        It uses the types  cpo.bridge.oleautomation.PropertyPutArgument
         which can be
         contained in the sequence of in-arguments of invoke to determine if the call is
         a property put or property get operation.

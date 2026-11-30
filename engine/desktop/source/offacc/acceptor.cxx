@@ -20,7 +20,7 @@
 #include <sal/config.h>
 
 #include "acceptor.hxx"
-#include <com/sun/star/bridge/BridgeFactory.hpp>
+#include <cpo/bridge/BridgeFactory.hpp>
 #include <com/sun/star/connection/Acceptor.hpp>
 #include <com/sun/star/connection/ConnectionSetupException.hpp>
 #include <cpo/uno/XNamingService.hpp>
@@ -30,7 +30,7 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <o3tl/string_view.hxx>
 
-using namespace css::bridge;
+using namespace cpo::bridge;
 using namespace css::connection;
 using namespace css::lang;
 using namespace ::cpo::uno;
@@ -81,7 +81,7 @@ Acceptor::~Acceptor()
         std::unique_lock g(m_aMutex);
     }
     for (;;) {
-        cpo::uno::Reference< css::bridge::XBridge > b(m_bridges.remove());
+        cpo::uno::Reference< cpo::bridge::XBridge > b(m_bridges.remove());
         if (!b.is()) {
             break;
         }

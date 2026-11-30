@@ -21,7 +21,7 @@
 
 #include <cassert>
 
-#include <com/sun/star/bridge/BridgeExistsException.hpp>
+#include <cpo/bridge/BridgeExistsException.hpp>
 #include <com/sun/star/connection/XConnection.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/uno/Exception.hpp>
@@ -41,7 +41,7 @@
 namespace binaryurp {
 
 void BridgeFactory::removeBridge(
-    cpo::uno::Reference< css::bridge::XBridge > const & bridge)
+    cpo::uno::Reference< cpo::bridge::XBridge > const & bridge)
 {
     assert(bridge.is());
     OUString n(bridge->getName());
@@ -77,13 +77,13 @@ bool BridgeFactory::supportsService(OUString const & ServiceName)
 
 cpo::uno::Sequence< OUString > BridgeFactory::getSupportedServiceNames()
 {
-    return { u"com.sun.star.bridge.BridgeFactory"_ustr };
+    return { u"cpo.bridge.BridgeFactory"_ustr };
 }
 
-cpo::uno::Reference< css::bridge::XBridge > BridgeFactory::createBridge(
+cpo::uno::Reference< cpo::bridge::XBridge > BridgeFactory::createBridge(
     OUString const & sName, OUString const & sProtocol,
     cpo::uno::Reference< css::connection::XConnection > const & aConnection,
-    cpo::uno::Reference< css::bridge::XInstanceProvider > const &
+    cpo::uno::Reference< cpo::bridge::XInstanceProvider > const &
         anInstanceProvider)
 {
     rtl::Reference< Bridge > b;
@@ -95,7 +95,7 @@ cpo::uno::Reference< css::bridge::XBridge > BridgeFactory::createBridge(
                 getXWeak());
         }
         if (named_.find(sName) != named_.end()) {
-            throw css::bridge::BridgeExistsException(
+            throw cpo::bridge::BridgeExistsException(
                 sName, getXWeak());
         }
         if (sProtocol != "urp" || !aConnection.is()) {
@@ -115,16 +115,16 @@ cpo::uno::Reference< css::bridge::XBridge > BridgeFactory::createBridge(
     return b;
 }
 
-cpo::uno::Reference< css::bridge::XBridge > BridgeFactory::getBridge(
+cpo::uno::Reference< cpo::bridge::XBridge > BridgeFactory::getBridge(
     OUString const & sName)
 {
     osl::MutexGuard g(m_aMutex);
     BridgeMap::iterator i(named_.find(sName));
     return i == named_.end()
-        ? cpo::uno::Reference< css::bridge::XBridge >() : i->second;
+        ? cpo::uno::Reference< cpo::bridge::XBridge >() : i->second;
 }
 
-cpo::uno::Sequence< cpo::uno::Reference< css::bridge::XBridge > >
+cpo::uno::Sequence< cpo::uno::Reference< cpo::bridge::XBridge > >
 BridgeFactory::getExistingBridges() {
     osl::MutexGuard g(m_aMutex);
     if (unnamed_.size() > SAL_MAX_INT32) {
@@ -139,7 +139,7 @@ BridgeFactory::getExistingBridges() {
             getXWeak());
     }
     n = static_cast< sal_Int32 >(n + named_.size());
-    cpo::uno::Sequence< cpo::uno::Reference< css::bridge::XBridge > > s(n);
+    cpo::uno::Sequence< cpo::uno::Reference< cpo::bridge::XBridge > > s(n);
     auto r = asNonConstRange(s);
     sal_Int32 i = 0;
     for (auto const& item : unnamed_)

@@ -53,7 +53,7 @@
 #include <cppuhelper/compbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
-#include <com/sun/star/bridge/UnoUrlResolver.hpp>
+#include <cpo/bridge/UnoUrlResolver.hpp>
 #include <com/sun/star/container/XHierarchicalNameAccess.hpp>
 #include <cpo/loader/XImplementationLoader.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -192,8 +192,8 @@ Reference<XComponentContext> raise_uno_process(
         throw cpo::uno::RuntimeException(sMsg.makeStringAndClear());
     }
     try {
-        Reference<css::bridge::XUnoUrlResolver> const xUnoUrlResolver(
-            css::bridge::UnoUrlResolver::create(xContext) );
+        Reference<cpo::bridge::XUnoUrlResolver> const xUnoUrlResolver(
+            cpo::bridge::UnoUrlResolver::create(xContext) );
 
         for (int i = 0; i <= 40; ++i) // 20 seconds
         {

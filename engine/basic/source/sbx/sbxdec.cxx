@@ -26,7 +26,7 @@
 #include <basic/sberrors.hxx>
 #include "sbxconv.hxx"
 
-#include <com/sun/star/bridge/oleautomation/Decimal.hpp>
+#include <cpo/bridge/oleautomation/Decimal.hpp>
 
 // Implementation SbxDecimal
 SbxDecimal::SbxDecimal()
@@ -46,7 +46,7 @@ SbxDecimal::SbxDecimal( const SbxDecimal& rDec )
 }
 
 SbxDecimal::SbxDecimal
-    ( const css::bridge::oleautomation::Decimal& rAutomationDec )
+    ( const cpo::bridge::oleautomation::Decimal& rAutomationDec )
     : mnRefCount(0)
 {
 #ifdef _WIN32
@@ -61,7 +61,7 @@ SbxDecimal::SbxDecimal
 }
 
 void SbxDecimal::fillAutomationDecimal
-    ( css::bridge::oleautomation::Decimal& rAutomationDec )
+    ( cpo::bridge::oleautomation::Decimal& rAutomationDec )
 {
 #ifdef _WIN32
     rAutomationDec.Scale = maDec.scale;

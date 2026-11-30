@@ -21,6 +21,6 @@
     xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.bridge.UnoUrlResolver"
     constructor="remotebridges_ResolverImpl_get_implementation">
-    <service name="com.sun.star.bridge.UnoUrlResolver"/>
+    <service name="cpo.bridge.UnoUrlResolver"/>
   </implementation>
 </component>

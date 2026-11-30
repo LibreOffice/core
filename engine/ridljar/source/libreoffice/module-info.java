@@ -18,8 +18,8 @@ module org.libreoffice.uno
     exports com.sun.star.awt.tab;
     exports com.sun.star.awt.tree;
     exports com.sun.star.beans;
-    exports com.sun.star.bridge;
-    exports com.sun.star.bridge.oleautomation;
+    exports cpo.bridge;
+    exports cpo.bridge.oleautomation;
     exports com.sun.star.chart;
     exports com.sun.star.chart2;
     exports com.sun.star.chart2.data;

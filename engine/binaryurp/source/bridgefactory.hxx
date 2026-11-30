@@ -24,7 +24,7 @@
 #include <vector>
 #include <map>
 
-#include <com/sun/star/bridge/XBridgeFactory2.hpp>
+#include <cpo/bridge/XBridgeFactory2.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <cppuhelper/basemutex.hxx>
@@ -39,14 +39,14 @@ namespace binaryurp {
 typedef
     cppu::WeakComponentImplHelper<
         css::lang::XServiceInfo,
-        css::bridge::XBridgeFactory2 >
+        cpo::bridge::XBridgeFactory2 >
     BridgeFactoryBase;
 
 class BridgeFactory : private cppu::BaseMutex, public BridgeFactoryBase
 {
 public:
     void removeBridge(
-        cpo::uno::Reference< css::bridge::XBridge >
+        cpo::uno::Reference< cpo::bridge::XBridge >
             const & bridge);
 
     using BridgeFactoryBase::acquire;
@@ -67,31 +67,31 @@ private:
     virtual cpo::uno::Sequence< OUString >
     getSupportedServiceNames() override;
 
-    virtual cpo::uno::Reference< css::bridge::XBridge >
+    virtual cpo::uno::Reference< cpo::bridge::XBridge >
     createBridge(
         OUString const & sName, OUString const & sProtocol,
         cpo::uno::Reference< css::connection::XConnection > const & aConnection,
-        cpo::uno::Reference< css::bridge::XInstanceProvider > const &
+        cpo::uno::Reference< cpo::bridge::XInstanceProvider > const &
                 anInstanceProvider) override;
 
-    virtual cpo::uno::Reference< css::bridge::XBridge >
+    virtual cpo::uno::Reference< cpo::bridge::XBridge >
     getBridge(
         OUString const & sName) override;
 
     virtual
-    cpo::uno::Sequence< cpo::uno::Reference< css::bridge::XBridge > >
+    cpo::uno::Sequence< cpo::uno::Reference< cpo::bridge::XBridge > >
     getExistingBridges() override;
 
     void disposing() override;
 
     typedef
-        std::vector< cpo::uno::Reference< css::bridge::XBridge > >
+        std::vector< cpo::uno::Reference< cpo::bridge::XBridge > >
         BridgeVector;
 
     typedef
         std::map<
             OUString,
-            cpo::uno::Reference< css::bridge::XBridge > >
+            cpo::uno::Reference< cpo::bridge::XBridge > >
         BridgeMap;
 
     BridgeVector unnamed_;

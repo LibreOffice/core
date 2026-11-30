@@ -601,7 +601,7 @@ void SbxValue::PutNull()
 
 
 // Special decimal methods
-void SbxValue::PutDecimal( css::bridge::oleautomation::Decimal const & rAutomationDec )
+void SbxValue::PutDecimal( cpo::bridge::oleautomation::Decimal const & rAutomationDec )
 {
     SbxValue::Clear();
     aData.pDecimal = new SbxDecimal( rAutomationDec );
@@ -610,7 +610,7 @@ void SbxValue::PutDecimal( css::bridge::oleautomation::Decimal const & rAutomati
 }
 
 void SbxValue::fillAutomationDecimal
-    ( css::bridge::oleautomation::Decimal& rAutomationDec ) const
+    ( cpo::bridge::oleautomation::Decimal& rAutomationDec ) const
 {
     SbxDecimal* pDecimal = GetDecimal();
     if( pDecimal != nullptr )

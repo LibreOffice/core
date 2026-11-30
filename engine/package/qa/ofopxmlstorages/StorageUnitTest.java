@@ -22,7 +22,7 @@ import com.sun.star.lang.XMultiComponentFactory;
 import com.sun.star.connection.XConnector;
 import com.sun.star.connection.XConnection;
 
-import com.sun.star.bridge.XUnoUrlResolver;
+import cpo.bridge.XUnoUrlResolver;
 import com.sun.star.uno.UnoRuntime;
 import cpo.uno.XInterface;
 import cpo.uno.XNamingService;

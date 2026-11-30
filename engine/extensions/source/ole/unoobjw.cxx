@@ -104,7 +104,7 @@ using namespace com::sun::star::beans;
 using namespace com::sun::star::container;
 using namespace com::sun::star::script;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::bridge::ModelDependent;
+using namespace cpo::bridge::ModelDependent;
 using namespace ::cpo::reflection;
 
 std::unordered_map<sal_uIntPtr, WeakReference<XInterface> > UnoObjToWrapperMap;

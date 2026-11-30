@@ -66,7 +66,7 @@ def main():
         smgrLocal = ctxLocal.ServiceManager
 
         resolver = smgrLocal.createInstanceWithContext(
-                 "com.sun.star.bridge.UnoUrlResolver", ctxLocal)
+                 "cpo.bridge.UnoUrlResolver", ctxLocal)
         ctx = resolver.resolve(url)
         smgr = ctx.ServiceManager
 

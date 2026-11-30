@@ -43,8 +43,8 @@
 #include <cpo/registry/XRegistryKey.hpp>
 #include <com/sun/star/connection/Acceptor.hpp>
 #include <com/sun/star/connection/XConnection.hpp>
-#include <com/sun/star/bridge/XBridgeFactory.hpp>
-#include <com/sun/star/bridge/XBridge.hpp>
+#include <cpo/bridge/XBridgeFactory.hpp>
+#include <cpo/bridge/XBridge.hpp>
 #include <utility>
 
 using namespace osl;
@@ -55,7 +55,7 @@ using namespace com::sun::star::lang;
 using namespace ::cpo::loader;
 using namespace ::cpo::registry;
 using namespace com::sun::star::connection;
-using namespace com::sun::star::bridge;
+using namespace ::cpo::bridge;
 using namespace com::sun::star::container;
 
 namespace unoexe
@@ -476,7 +476,7 @@ SAL_IMPLEMENT_MAIN()
                 Reference< XBridgeFactory > xBridgeFactory;
                 createInstance(
                     xBridgeFactory, xContext,
-                    u"com.sun.star.bridge.BridgeFactory"_ustr );
+                    u"cpo.bridge.BridgeFactory"_ustr );
 
                 // bridge
                 Reference< XBridge > xBridge( xBridgeFactory->createBridge(

@@ -29,10 +29,10 @@ from JScript, VBScript, etc.
 
 <https://www.openoffice.org/udk/common/man/spec/ole_bridge.html>
 
-See `udkapi/com/sun/star/bridge/oleautomation/ApplicationRegistration.idl`
+See `udkapi/cpo/bridge/oleautomation/ApplicationRegistration.idl`
 
 This is initialized in `Desktop::Main()` in `Desktop::OpenClients_Impl()`
-by creating the service `com.sun.star.bridge.OleApplicationRegistration`,
+by creating the service `cpo.bridge.OleApplicationRegistration`,
 which is implemented by `OleServer_Impl`.
 
 See `extensions/source/ole/`

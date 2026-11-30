@@ -17,8 +17,8 @@
  */
 
 
-import com.sun.star.bridge.UnoUrlResolver;
-import com.sun.star.bridge.XUnoUrlResolver;
+import cpo.bridge.UnoUrlResolver;
+import cpo.bridge.XUnoUrlResolver;
 import com.sun.star.comp.helper.Bootstrap;
 import com.sun.star.connection.XConnection;
 import com.sun.star.connection.XConnector;

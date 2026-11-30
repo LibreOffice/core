@@ -28,7 +28,7 @@ import com.sun.star.lang.XMultiComponentFactory;
 import com.sun.star.connection.XConnector;
 import com.sun.star.connection.XConnection;
 
-import com.sun.star.bridge.XUnoUrlResolver;
+import cpo.bridge.XUnoUrlResolver;
 import com.sun.star.uno.UnoRuntime;
 import cpo.uno.XInterface;
 import cpo.uno.XNamingService;
@@ -115,7 +115,7 @@ public class EmbedContFrame extends Frame
         XMultiComponentFactory xLocalServiceManager = xComponentContext.getServiceManager();
 
         // create a connector, so that it can contact the office
-        Object  oUrlResolver  = xLocalServiceManager.createInstanceWithContext( "com.sun.star.bridge.UnoUrlResolver",
+        Object  oUrlResolver  = xLocalServiceManager.createInstanceWithContext( "cpo.bridge.UnoUrlResolver",
                                                                                 xComponentContext );
         XUnoUrlResolver xUrlResolver = (XUnoUrlResolver)UnoRuntime.queryInterface( XUnoUrlResolver.class, oUrlResolver );
 

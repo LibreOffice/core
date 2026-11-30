@@ -59,7 +59,7 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <cpo/loader/XImplementationLoader.hpp>
 #include <cpo/registry/XRegistryKey.hpp>
-#include <com/sun/star/bridge/XUnoUrlResolver.hpp>
+#include <cpo/bridge/XUnoUrlResolver.hpp>
 #include <com/sun/star/container/XSet.hpp>
 #include <com/sun/star/test/performance/XPerformanceTest.hpp>
 
@@ -72,7 +72,7 @@ using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace ::cpo::loader;
 using namespace ::cpo::registry;
-using namespace com::sun::star::bridge;
+using namespace ::cpo::bridge;
 using namespace com::sun::star::container;
 using namespace com::sun::star::test::performance;
 
@@ -349,7 +349,7 @@ static void createInstance( Reference< T > & rxOut,
                     // iiop bridge
                     xSet->insert( makeAny( loadLibComponentFactory(
                         OUString("remotebridge"),
-                        OUString("com.sun.star.bridge.Bridge.various"),
+                        OUString("cpo.bridge.Bridge.various"),
                         xMgr, Reference< XRegistryKey >() ) ) );
                     // bridge factory
                     xSet->insert( makeAny( loadLibComponentFactory(
@@ -477,7 +477,7 @@ Reference< XInterface > TestImpl::resolveObject( const OUString & rUnoUrl )
     Reference< XUnoUrlResolver > xResolver;
     createInstance(
         xResolver, _xSMgr,
-        OUString("com.sun.star.bridge.UnoUrlResolver") );
+        OUString("cpo.bridge.UnoUrlResolver") );
 
     Reference< XInterface > xResolvedObject( xResolver->resolve( rUnoUrl ) );
 

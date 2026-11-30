@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/bridge/XBridgeSupplier2.hpp>
+#include <cpo/bridge/XBridgeSupplier2.hpp>
 #include <com/sun/star/beans/XExactName.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/script/InvocationInfo.hpp>
@@ -70,7 +70,7 @@ typedef std::unordered_map
 // An InterfaceOleWrapper object can wrap either a UNO struct or a UNO
 // interface as a COM IDispatchEx and IUnoObjectWrapper.
 
-class InterfaceOleWrapper : public cppu::WeakImplHelper<css::bridge::XBridgeSupplier2, css::lang::XInitialization>,
+class InterfaceOleWrapper : public cppu::WeakImplHelper<cpo::bridge::XBridgeSupplier2, css::lang::XInitialization>,
                             public IDispatchEx,
                             public IProvideClassInfo,
                             public IConnectionPointContainer,
@@ -210,7 +210,7 @@ protected:
 
     UnoObjectWrapperRemoteOpt = Uno Object Wrapper Remote Optimized
 
-    This is the UNO wrapper used in the service com.sun.star.bridge.OleBridgeSupplierVar1.
+    This is the UNO wrapper used in the service cpo.bridge.OleBridgeSupplierVar1.
     Key features:
     DISPIDs are passed out blindly. That is in GetIDsOfNames is no name checking carried out.
     Only if Invoke fails the name is being checked. Moreover Invoke tries to figure out

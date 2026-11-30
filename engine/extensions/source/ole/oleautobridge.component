@@ -20,18 +20,18 @@
 <component loader="cpo.loader.SharedLibrary" environment="@CPPU_ENV@"
     prefix="oleautobridge" xmlns="http://openoffice.org/2010/uno-components">
   <implementation name="com.sun.star.comp.ole.OleClient">
-    <service name="com.sun.star.bridge.OleObjectFactory"/>
-    <service name="com.sun.star.bridge.oleautomation.Factory"/>
+    <service name="cpo.bridge.OleObjectFactory"/>
+    <service name="cpo.bridge.oleautomation.Factory"/>
   </implementation>
   <implementation name="com.sun.star.comp.ole.OleConverter2">
-    <service name="com.sun.star.bridge.OleBridgeSupplier2"/>
-    <service name="com.sun.star.bridge.oleautomation.BridgeSupplier"/>
+    <service name="cpo.bridge.OleBridgeSupplier2"/>
+    <service name="cpo.bridge.oleautomation.BridgeSupplier"/>
   </implementation>
   <implementation name="com.sun.star.comp.ole.OleConverterVar1">
-    <service name="com.sun.star.bridge.OleBridgeSupplierVar1"/>
+    <service name="cpo.bridge.OleBridgeSupplierVar1"/>
   </implementation>
   <implementation name="com.sun.star.comp.ole.OleServer">
-    <service name="com.sun.star.bridge.OleApplicationRegistration"/>
-    <service name="com.sun.star.bridge.oleautomation.ApplicationRegistration"/>
+    <service name="cpo.bridge.OleApplicationRegistration"/>
+    <service name="cpo.bridge.oleautomation.ApplicationRegistration"/>
   </implementation>
 </component>

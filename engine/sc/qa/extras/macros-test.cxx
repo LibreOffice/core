@@ -1090,7 +1090,7 @@ CPPUNIT_TEST_FIXTURE(ScMacrosTest, testTdf81003_DateCellToVbaUDF)
     // - loading failed: file://.../vba-date.fods
     // because there was a failure evaluating the function at the loading time, and loading failed.
     // The reason was that the variable representing the cell as a VBA-compatibility object, with a
-    // css::bridge::oleautomation::Date as its value, didn't convert to Basic's Date when passed to
+    // cpo::bridge::oleautomation::Date as its value, didn't convert to Basic's Date when passed to
     // the user-defined function:
     createScDoc("vba-date.fods");
     ScDocument* pDoc = getScDoc();

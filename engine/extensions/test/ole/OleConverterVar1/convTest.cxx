@@ -29,8 +29,8 @@ extern CComModule _Module;
 #include <atlcom.h>
 
 #include <stdio.h>
-#include <com/sun/star/bridge/ModelDependent.hpp>
-#include <com/sun/star/bridge/XBridgeSupplier2.hpp>
+#include <cpo/bridge/ModelDependent.hpp>
+#include <cpo/bridge/XBridgeSupplier2.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
@@ -48,8 +48,8 @@ BEGIN_OBJECT_MAP(ObjectMap)
 END_OBJECT_MAP()
 
 #include "smartarray.h"
-using namespace com::sun::star::bridge;
-using namespace com::sun::star::bridge::ModelDependent;
+using namespace ::cpo::bridge;
+using namespace cpo::bridge::ModelDependent;
 using namespace com::sun::star::lang;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
@@ -122,7 +122,7 @@ HRESULT doTest()
 
     Reference< XMultiComponentFactory > mgr = xContext->getServiceManager();//createRegistryServiceFactory( OUString(L"services.rdb"));
     Reference< XInterface > xIntSupplier= mgr->createInstanceWithContext(
-        "com.sun.star.bridge.OleBridgeSupplierVar1", xContext);
+        "cpo.bridge.OleBridgeSupplierVar1", xContext);
     Reference< XBridgeSupplier2 > xSuppl( xIntSupplier, UNO_QUERY);
     Reference <XInterface> xOletest= mgr->createInstanceWithContext(
         "oletest.OleTest", xContext);

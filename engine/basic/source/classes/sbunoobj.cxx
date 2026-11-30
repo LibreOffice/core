@@ -67,11 +67,11 @@
 #include <cpo/reflection/XServiceConstructorDescription.hpp>
 #include <cpo/reflection/XSingletonTypeDescription.hpp>
 #include <cpo/reflection/theCoreReflection.hpp>
-#include <com/sun/star/bridge/oleautomation/NamedArgument.hpp>
-#include <com/sun/star/bridge/oleautomation/Date.hpp>
-#include <com/sun/star/bridge/oleautomation/Decimal.hpp>
-#include <com/sun/star/bridge/oleautomation/Currency.hpp>
-#include <com/sun/star/bridge/oleautomation/XAutomationObject.hpp>
+#include <cpo/bridge/oleautomation/NamedArgument.hpp>
+#include <cpo/bridge/oleautomation/Date.hpp>
+#include <cpo/bridge/oleautomation/Decimal.hpp>
+#include <cpo/bridge/oleautomation/Currency.hpp>
+#include <cpo/bridge/oleautomation/XAutomationObject.hpp>
 #include <com/sun/star/script/XAutomationInvocation.hpp>
 
 #include <rtlproto.hxx>
@@ -99,7 +99,7 @@ using namespace ::cpo::reflection;
 using namespace com::sun::star::beans;
 using namespace com::sun::star::script;
 using namespace com::sun::star::container;
-using namespace com::sun::star::bridge;
+using namespace ::cpo::bridge;
 using namespace cppu;
 
 
@@ -244,7 +244,7 @@ SbUnoObject* createOLEObject_Impl( const OUString& aType )
         {
             Reference<XMultiComponentFactory> xSMgr = xContext->getServiceManager();
             xFactory.set(
-                xSMgr->createInstanceWithContext( u"com.sun.star.bridge.OleObjectFactory"_ustr, xContext ),
+                xSMgr->createInstanceWithContext( u"cpo.bridge.OleObjectFactory"_ustr, xContext ),
                 UNO_QUERY );
         }
         return xFactory;
@@ -1703,7 +1703,7 @@ bool checkUnoObjectType(SbUnoObject& rUnoObj, const OUString& rClass)
                 break;
             }
             OUString aInterfaceName = xClass->getName();
-            if ( aInterfaceName == "com.sun.star.bridge.oleautomation.XAutomationObject" )
+            if ( aInterfaceName == "cpo.bridge.oleautomation.XAutomationObject" )
             {
                 // there is a hack in the extensions/source/ole/oleobj.cxx
                 // to return the typename of the automation object, let's
@@ -2839,7 +2839,7 @@ double SbUnoObject::GetDate() const
     // to the wanted data type in the base method.
     if (maStructInfo)
     {
-        if (css::bridge::oleautomation::Date date; maTmpUnoObj >>= date)
+        if (cpo::bridge::oleautomation::Date date; maTmpUnoObj >>= date)
             return date.Value;
     }
 

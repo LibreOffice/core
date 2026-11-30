@@ -26,7 +26,7 @@
 #include <mutex>
 #include <vector>
 
-#include <com/sun/star/bridge/XBridge.hpp>
+#include <cpo/bridge/XBridge.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -49,10 +49,10 @@ namespace binaryurp {
     class Reader;
 }
 namespace com::sun::star {
-    namespace bridge { class XInstanceProvider; }
     namespace connection { class XConnection; }
     namespace lang { class XEventListener; }
 }
+namespace cpo::bridge { class XInstanceProvider; }
 namespace cpo::uno {
     class Any;
     class UnoInterfaceReference;
@@ -62,14 +62,14 @@ namespace binaryurp {
 
 class Bridge:
     public cppu::WeakImplHelper<
-        css::bridge::XBridge, com::sun::star::lang::XComponent >
+        cpo::bridge::XBridge, com::sun::star::lang::XComponent >
 {
 public:
     Bridge(
         rtl::Reference< BridgeFactory > const & factory,
         OUString name,
         cpo::uno::Reference< css::connection::XConnection > const & connection,
-        cpo::uno::Reference< css::bridge::XInstanceProvider > provider);
+        cpo::uno::Reference< cpo::bridge::XInstanceProvider > provider);
 
     void start();
 
@@ -83,7 +83,7 @@ public:
     const cpo::uno::Reference< css::connection::XConnection >&
     getConnection() const { return connection_;}
 
-    const cpo::uno::Reference< css::bridge::XInstanceProvider >&
+    const cpo::uno::Reference< cpo::bridge::XInstanceProvider >&
     getProvider() const { return provider_;}
 
     cpo::uno::Mapping & getCppToBinaryMapping() { return cppToBinaryMapping_;}
@@ -234,7 +234,7 @@ private:
     OUString name_;
     cpo::uno::Reference< css::connection::XConnection >
         connection_;
-    cpo::uno::Reference< css::bridge::XInstanceProvider >
+    cpo::uno::Reference< cpo::bridge::XInstanceProvider >
         provider_;
     cpo::uno::Environment binaryUno_;
     cpo::uno::Mapping cppToBinaryMapping_;

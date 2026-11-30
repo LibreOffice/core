@@ -21,9 +21,9 @@
 
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/bridge/BridgeFactory.hpp>
-#include <com/sun/star/bridge/XBridgeFactory.hpp>
-#include <com/sun/star/bridge/XUnoUrlResolver.hpp>
+#include <cpo/bridge/BridgeFactory.hpp>
+#include <cpo/bridge/XBridgeFactory.hpp>
+#include <cpo/bridge/XUnoUrlResolver.hpp>
 #include <com/sun/star/connection/XConnector.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
@@ -34,7 +34,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::connection;
-using namespace com::sun::star::bridge;
+using namespace ::cpo::bridge;
 
 namespace unourl_resolver
 {
@@ -78,7 +78,7 @@ bool ResolverImpl::supportsService( const OUString & rServiceName )
 
 Sequence< OUString > ResolverImpl::getSupportedServiceNames()
 {
-    return { u"com.sun.star.bridge.UnoUrlResolver"_ustr };
+    return { u"cpo.bridge.UnoUrlResolver"_ustr };
 }
 
 // XUnoUrlResolver

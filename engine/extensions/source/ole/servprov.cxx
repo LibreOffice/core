@@ -43,8 +43,8 @@ using namespace com::sun::star::lang;
 using namespace ::cpo::uno;
 using namespace com::sun::star::script;
 using namespace cpo::uno;
-using namespace com::sun::star::bridge;
-using namespace com::sun::star::bridge::ModelDependent;
+using namespace ::cpo::bridge;
+using namespace cpo::bridge::ModelDependent;
 
 #include <initguid.h>
 
@@ -68,7 +68,7 @@ OneInstanceOleWrapper::OneInstanceOleWrapper(  const Reference<XMultiServiceFact
     , m_factoryHandle(0)
     , m_smgr(smgr)
 {
-    m_bridgeSupplier.set(m_smgr->createInstance(u"com.sun.star.bridge.oleautomation.BridgeSupplier"_ustr), UNO_QUERY);
+    m_bridgeSupplier.set(m_smgr->createInstance(u"cpo.bridge.oleautomation.BridgeSupplier"_ustr), UNO_QUERY);
 }
 
 OneInstanceOleWrapper::~OneInstanceOleWrapper()
@@ -303,10 +303,10 @@ cpo::uno::Sequence<OUString> OleConverter::getSupportedServiceNames()
     if (m_nUnoWrapperClass == INTERFACE_OLE_WRAPPER_IMPL)
     {
         return cpo::uno::Sequence<OUString>{
-            u"com.sun.star.bridge.OleBridgeSupplier2"_ustr,
-            u"com.sun.star.bridge.oleautomation.BridgeSupplier"_ustr};
+            u"cpo.bridge.OleBridgeSupplier2"_ustr,
+            u"cpo.bridge.oleautomation.BridgeSupplier"_ustr};
     }
-    return {u"com.sun.star.bridge.OleBridgeSupplierVar1"_ustr};
+    return {u"cpo.bridge.OleBridgeSupplierVar1"_ustr};
 }
 
 // XInitialize ------------------------------------------------------------------------------
@@ -351,7 +351,7 @@ Reference< XInterface > OleConverter::createComWrapperInstance()
 OleClient::OleClient( const Reference<XMultiServiceFactory>& smgr):
     UnoConversionUtilities<OleClient>( smgr)
 {
-    // m_bridgeSupplier.set(m_smgr->createInstance(L"com.sun.star.bridge.OleBridgeSupplier2", UNO_QUERY);
+    // m_bridgeSupplier.set(m_smgr->createInstance(L"cpo.bridge.OleBridgeSupplier2", UNO_QUERY);
 }
 
 OleClient::~OleClient()
@@ -378,8 +378,8 @@ bool OleClient::supportsService(OUString const & ServiceName)
 cpo::uno::Sequence<OUString> OleClient::getSupportedServiceNames()
 {
     return cpo::uno::Sequence<OUString>{
-        u"com.sun.star.bridge.OleObjectFactory"_ustr,
-        u"com.sun.star.bridge.oleautomation.Factory"_ustr};
+        u"cpo.bridge.OleObjectFactory"_ustr,
+        u"cpo.bridge.oleautomation.Factory"_ustr};
 }
 
 Reference<XInterface> OleClient::createInstance(const OUString& ServiceSpecifier)
@@ -437,7 +437,7 @@ Reference< XInterface > OleClient::createComWrapperInstance( )
 OleServer::OleServer( const Reference<XMultiServiceFactory>& smgr):
     m_smgr( smgr)
 {
-    m_bridgeSupplier.set(m_smgr->createInstance(u"com.sun.star.bridge.oleautomation.BridgeSupplier"_ustr), UNO_QUERY);
+    m_bridgeSupplier.set(m_smgr->createInstance(u"cpo.bridge.oleautomation.BridgeSupplier"_ustr), UNO_QUERY);
 
     (void) provideInstance( [&]
                             {
@@ -493,8 +493,8 @@ bool OleServer::supportsService(OUString const & ServiceName)
 cpo::uno::Sequence<OUString> OleServer::getSupportedServiceNames()
 {
     return cpo::uno::Sequence<OUString>{
-        u"com.sun.star.bridge.OleApplicationRegistration"_ustr,
-        u"com.sun.star.bridge.oleautomation.ApplicationRegistration"_ustr};
+        u"cpo.bridge.OleApplicationRegistration"_ustr,
+        u"cpo.bridge.oleautomation.ApplicationRegistration"_ustr};
 }
 
 bool OleServer::provideInstance(std::function<const Reference<XInterface>()> xInstFunction, GUID const * guid)

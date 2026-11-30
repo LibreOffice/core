@@ -27,15 +27,15 @@
 #include <com/sun/star/util/DateTime.hpp>
 #include <resource/sharedresources.hxx>
 #include <strings.hrc>
-#include <com/sun/star/bridge/oleautomation/Date.hpp>
-#include <com/sun/star/bridge/oleautomation/Currency.hpp>
-#include <com/sun/star/bridge/oleautomation/SCode.hpp>
-#include <com/sun/star/bridge/oleautomation/Decimal.hpp>
+#include <cpo/bridge/oleautomation/Date.hpp>
+#include <cpo/bridge/oleautomation/Currency.hpp>
+#include <cpo/bridge/oleautomation/SCode.hpp>
+#include <cpo/bridge/oleautomation/Decimal.hpp>
 
 using namespace com::sun::star::beans;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace com::sun::star::bridge::oleautomation;
+using namespace cpo::bridge::oleautomation;
 using namespace connectivity::ado;
 
 OLEVariant::OLEVariant()

@@ -26,7 +26,7 @@
 #include <oleauto.h>
 #endif
 
-#include <com/sun/star/bridge/oleautomation/Decimal.hpp>
+#include <cpo/bridge/oleautomation/Decimal.hpp>
 
 
 // Decimal support
@@ -44,12 +44,12 @@ class SbxDecimal
 public:
     SbxDecimal();
     SbxDecimal( const SbxDecimal& rDec );
-    explicit SbxDecimal( const css::bridge::oleautomation::Decimal& rAutomationDec );
+    explicit SbxDecimal( const cpo::bridge::oleautomation::Decimal& rAutomationDec );
 
     void addRef()
         { mnRefCount++; }
 
-    void fillAutomationDecimal( css::bridge::oleautomation::Decimal& rAutomationDec );
+    void fillAutomationDecimal( cpo::bridge::oleautomation::Decimal& rAutomationDec );
 
     void setChar( sal_Unicode val );
     void setByte( sal_uInt8 val );

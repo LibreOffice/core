@@ -72,14 +72,14 @@ protected:
     oslInterlockedCount m_refCount;
     std::function<const cpo::uno::Reference<cpo::uno::XInterface>()> m_xInstFunction;
     DWORD               m_factoryHandle;
-    cpo::uno::Reference<css::bridge::XBridgeSupplier2> m_bridgeSupplier;
+    cpo::uno::Reference<cpo::bridge::XBridgeSupplier2> m_bridgeSupplier;
     cpo::uno::Reference<css::lang::XMultiServiceFactory> m_smgr;
 };
 
-// Implementation of the UNO service com.sun.star.bridge.OleBridgeSupplier2.
+// Implementation of the UNO service cpo.bridge.OleBridgeSupplier2.
 
-// This class realizes the service com.sun.star.bridge.OleBridgeSupplier2 and
-// com.sun.star.bridge.OleBridgeSupplierVar1. The class implements XBridgeSupplier2 which
+// This class realizes the service cpo.bridge.OleBridgeSupplier2 and
+// cpo.bridge.OleBridgeSupplierVar1. The class implements XBridgeSupplier2 which
 // interface does not need a Machine Id in its createBridge function anymore,
 // If a UNO interface is to be converted then the member m_nUnoWrapperClass determines
 // what wrapper class is to be used. There are currently InterfaceOleWrapper and
@@ -87,7 +87,7 @@ protected:
 // latter for OleBridgeSupplierVar1.
 // The m_nComWrapperClass specifies the class which is used as wrapper for COM interfaces.
 // Currently there is only one class available (IUnknownWrapper).
-class OleConverter : public cppu::WeakImplHelper<css::bridge::XBridgeSupplier2, css::lang::XInitialization, css::lang::XServiceInfo>,
+class OleConverter : public cppu::WeakImplHelper<cpo::bridge::XBridgeSupplier2, css::lang::XInitialization, css::lang::XServiceInfo>,
                             public UnoConversionUtilities<OleConverter>
 {
 public:
@@ -118,7 +118,7 @@ protected:
 
 };
 
-// Implementation of the UNO service com.sun.star.bridge.OleObjectFactory.
+// Implementation of the UNO service cpo.bridge.OleObjectFactory.
 
 class OleClient : public cppu::WeakImplHelper<css::lang::XMultiServiceFactory, css::lang::XServiceInfo>,
                   public UnoConversionUtilities<OleClient>
@@ -143,14 +143,14 @@ public:
     cpo::uno::Reference< cpo::uno::XInterface > createComWrapperInstance() override;
 
 protected:
-    cpo::uno::Reference<css::bridge::XBridgeSupplier2> m_bridgeSupplier;
+    cpo::uno::Reference<cpo::bridge::XBridgeSupplier2> m_bridgeSupplier;
 };
 
 /*****************************************************************************
 
     OleServer
 
-    Implementation of the UNO service com.sun.star.bridge.OleApplicationRegistration.
+    Implementation of the UNO service cpo.bridge.OleApplicationRegistration.
     Register the calling application as OLE automation server for
     standard OLE object. The objects will be registered while instantiating
     this implementation and deregistered, if this implementation is destroyed.
@@ -173,7 +173,7 @@ protected:
     bool provideInstance(std::function<const cpo::uno::Reference<cpo::uno::XInterface>()> xInstFunction, GUID const * guid);
 
     std::list< OneInstanceOleWrapper* > m_wrapperList;
-    cpo::uno::Reference< css::bridge::XBridgeSupplier2 >   m_bridgeSupplier;
+    cpo::uno::Reference< cpo::bridge::XBridgeSupplier2 >   m_bridgeSupplier;
 
     cpo::uno::Reference<css::lang::XMultiServiceFactory> m_smgr;
 };

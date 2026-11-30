@@ -155,7 +155,7 @@ def bootstrap(soffice=None, delays=(1, 3, 5, 7), report=lambda *args: None):
         # Connect to a started office instance
         xLocalContext = uno.getComponentContext()
         resolver = xLocalContext.ServiceManager.createInstanceWithContext(
-            "com.sun.star.bridge.UnoUrlResolver", xLocalContext)
+            "cpo.bridge.UnoUrlResolver", xLocalContext)
         sConnect = "".join(['uno:', connect_string, 'StarOffice.ComponentContext'])
         @retry(delays=delays,
                exception=NoConnectException,

@@ -36,8 +36,8 @@
 #include <cppuhelper/bootstrap.hxx>
 #include <cppuhelper/findsofficepath.h>
 
-#include <com/sun/star/bridge/UnoUrlResolver.hpp>
-#include <com/sun/star/bridge/XUnoUrlResolver.hpp>
+#include <cpo/bridge/UnoUrlResolver.hpp>
+#include <cpo/bridge/XUnoUrlResolver.hpp>
 
 #include "macro_expander.hxx"
 
@@ -190,8 +190,8 @@ Reference< XComponentContext > bootstrap()
         }
 
         // create a URL resolver
-        Reference< bridge::XUnoUrlResolver > xUrlResolver(
-            bridge::UnoUrlResolver::create( xLocalContext ) );
+        Reference< cpo::bridge::XUnoUrlResolver > xUrlResolver(
+            cpo::bridge::UnoUrlResolver::create( xLocalContext ) );
 
         // connection string
         OUString sConnectString( "uno:pipe,name=" + sPipeName + ";urp;StarOffice.ComponentContext" );

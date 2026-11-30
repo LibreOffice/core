@@ -111,7 +111,7 @@ class OfficeConnection:
     def connect(self, socket):
         xLocalContext = uno.getComponentContext()
         xUnoResolver = xLocalContext.ServiceManager.createInstanceWithContext(
-                "com.sun.star.bridge.UnoUrlResolver", xLocalContext)
+                "cpo.bridge.UnoUrlResolver", xLocalContext)
         url = "uno:" + socket + ";urp;StarOffice.ComponentContext"
         log("OfficeConnection: connecting to: " + url)
         while True:

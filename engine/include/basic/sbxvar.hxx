@@ -32,7 +32,7 @@
 #include <memory>
 
 
-namespace com::sun::star::bridge::oleautomation { struct Decimal; }
+namespace cpo::bridge::oleautomation { struct Decimal; }
 
 class SbxDecimal;
 enum class SfxHintId;
@@ -177,9 +177,9 @@ public:
     SAL_DLLPRIVATE void PutNull();
 
             // Special methods
-    SAL_DLLPRIVATE void PutDecimal( css::bridge::oleautomation::Decimal const & rAutomationDec );
+    SAL_DLLPRIVATE void PutDecimal( cpo::bridge::oleautomation::Decimal const & rAutomationDec );
     SAL_DLLPRIVATE bool PutDecimal( SbxDecimal* pDecimal ); // This function is needed for Windows build, don't remove
-    SAL_DLLPRIVATE void fillAutomationDecimal( css::bridge::oleautomation::Decimal& rAutomationDec ) const;
+    SAL_DLLPRIVATE void fillAutomationDecimal( cpo::bridge::oleautomation::Decimal& rAutomationDec ) const;
     SAL_DLLPRIVATE bool PutCurrency( sal_Int64 );
             // Interface for CDbl in Basic
     SAL_DLLPRIVATE static ErrCode ScanNumIntnl( const OUString& rSrc, double& nVal, bool bSingle = false );

@@ -27,9 +27,9 @@
 #include <utility>
 #include <vector>
 
-#include <com/sun/star/bridge/InvalidProtocolChangeException.hpp>
-#include <com/sun/star/bridge/XInstanceProvider.hpp>
-#include <com/sun/star/bridge/XProtocolProperties.hpp>
+#include <cpo/bridge/InvalidProtocolChangeException.hpp>
+#include <cpo/bridge/XInstanceProvider.hpp>
+#include <cpo/bridge/XProtocolProperties.hpp>
 #include <com/sun/star/connection/XConnection.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
@@ -170,7 +170,7 @@ struct Bridge::SubStub {
 Bridge::Bridge(
     rtl::Reference< BridgeFactory > const & factory, OUString name,
     cpo::uno::Reference< css::connection::XConnection > const & connection,
-    cpo::uno::Reference< css::bridge::XInstanceProvider > provider):
+    cpo::uno::Reference< cpo::bridge::XInstanceProvider > provider):
     factory_(factory), name_(std::move(name)), connection_(connection),
     provider_(std::move(provider)),
     binaryUno_(u"" UNO_LB_UNO ""_ustr),
@@ -182,9 +182,9 @@ Bridge::Bridge(
     protPropOid_(u"UrpProtocolProperties"_ustr),
     protPropType_(
         cppu::UnoType<
-            cpo::uno::Reference< css::bridge::XProtocolProperties > >::get()),
-    protPropRequest_(u"com.sun.star.bridge.XProtocolProperties::requestChange"_ustr),
-    protPropCommit_(u"com.sun.star.bridge.XProtocolProperties::commitChange"_ustr),
+            cpo::uno::Reference< cpo::bridge::XProtocolProperties > >::get()),
+    protPropRequest_(u"cpo.bridge.XProtocolProperties::requestChange"_ustr),
+    protPropCommit_(u"cpo.bridge.XProtocolProperties::commitChange"_ustr),
     state_(STATE_INITIAL), threadPool_(nullptr), currentContextMode_(false),
     proxies_(0), calls_(0), normalCall_(false), activeCalls_(0),
     mode_(MODE_REQUESTED)
@@ -694,7 +694,7 @@ void Bridge::handleCommitChangeReply(
     bool bCcMode = true;
     try {
         throwException(exception, returnValue);
-    } catch (const css::bridge::InvalidProtocolChangeException &) {
+    } catch (const cpo::bridge::InvalidProtocolChangeException &) {
         bCcMode = false;
     }
     if (bCcMode) {
@@ -764,7 +764,7 @@ void Bridge::handleCommitChangeRequest(
     bool bExc = false;
     BinaryAny ret;
     assert(inArguments.size() == 1);
-    cpo::uno::Sequence< css::bridge::ProtocolProperty > s;
+    cpo::uno::Sequence< cpo::bridge::ProtocolProperty > s;
     [[maybe_unused]] bool ok = (mapBinaryToCppAny(inArguments[0]) >>= s);
     assert(ok);
     for (const auto & pp : s) {
@@ -775,7 +775,7 @@ void Bridge::handleCommitChangeRequest(
             bExc = true;
             ret = mapCppToBinaryAny(
                 cpo::uno::Any(
-                    css::bridge::InvalidProtocolChangeException(
+                    cpo::bridge::InvalidProtocolChangeException(
                         u"InvalidProtocolChangeException"_ustr,
                         cpo::uno::Reference< cpo::uno::XInterface >(), pp,
                         1)));
@@ -946,7 +946,7 @@ void Bridge::removeEventListener(
 
 void Bridge::sendCommitChangeRequest() {
     assert(mode_ == MODE_REQUESTED || mode_ == MODE_REPLY_1);
-    cpo::uno::Sequence< css::bridge::ProtocolProperty > s(1);
+    cpo::uno::Sequence< cpo::bridge::ProtocolProperty > s(1);
     s.getArray()[0].Name = u"CurrentContext"_ustr;
     std::vector< BinaryAny > a { mapCppToBinaryAny(cpo::uno::Any(s)) };
     sendProtPropRequest(OutgoingRequest::KIND_COMMIT_CHANGE, a);

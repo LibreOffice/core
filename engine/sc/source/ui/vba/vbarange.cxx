@@ -154,7 +154,7 @@
 #include <vector>
 #include <vbahelper/vbacollectionimpl.hxx>
 
-#include <com/sun/star/bridge/oleautomation/Date.hpp>
+#include <cpo/bridge/oleautomation/Date.hpp>
 #include <tokenarray.hxx>
 #include <tokenuno.hxx>
 
@@ -744,7 +744,7 @@ CellValueSetter::processValue( const cpo::uno::Any& aValue, const uno::Reference
             cellFormat.setNumberFormat(u"General"_ustr);
         xCell->setValue(nDouble);
     }
-    else if (css::bridge::oleautomation::Date aDate; aValue >>= aDate)
+    else if (cpo::bridge::oleautomation::Date aDate; aValue >>= aDate)
     {
         uno::Reference<table::XCellRange> xRange(xCell, uno::UNO_QUERY_THROW);
         NumFormatHelper cellFormat(xRange);

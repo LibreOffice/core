@@ -23,7 +23,7 @@
 #include <utility>
 #include <vector>
 
-#include <com/sun/star/bridge/XInstanceProvider.hpp>
+#include <cpo/bridge/XInstanceProvider.hpp>
 #include <com/sun/star/container/NoSuchElementException.hpp>
 #include <cppuhelper/exc_hlp.hxx>
 #include <o3tl/runtimetooustring.hxx>
@@ -140,7 +140,7 @@ bool IncomingRequest::execute_throw(
     case SPECIAL_FUNCTION_ID_QUERY_INTERFACE:
         if (!object_.is()) {
             cpo::uno::Reference< cpo::uno::XInterface > ifc;
-            cpo::uno::Reference< css::bridge::XInstanceProvider > prov(
+            cpo::uno::Reference< cpo::bridge::XInstanceProvider > prov(
                 bridge_->getProvider());
             if (prov.is()) {
                 try {

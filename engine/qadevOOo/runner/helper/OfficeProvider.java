@@ -18,7 +18,7 @@
 package helper;
 
 import com.sun.star.beans.XFastPropertySet;
-import com.sun.star.bridge.XUnoUrlResolver;
+import cpo.bridge.XUnoUrlResolver;
 import com.sun.star.container.XEnumeration;
 import com.sun.star.container.XEnumerationAccess;
 import com.sun.star.frame.XDesktop;
@@ -321,7 +321,7 @@ public class OfficeProvider implements AppProvider
         final XMultiComponentFactory xLocalServiceManager = xcomponentcontext.getServiceManager();
 
         // create a connector, so that it can contact the office
-        final Object xUrlResolver = xLocalServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", xcomponentcontext);
+        final Object xUrlResolver = xLocalServiceManager.createInstanceWithContext("cpo.bridge.UnoUrlResolver", xcomponentcontext);
         final XUnoUrlResolver urlResolver = UnoRuntime.queryInterface(XUnoUrlResolver.class, xUrlResolver);
 
         final Object rInitialObject = urlResolver.resolve(connectStr);

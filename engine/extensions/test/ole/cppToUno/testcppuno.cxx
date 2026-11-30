@@ -27,8 +27,8 @@
 #include <atlbase.h>
 #include <atlcom.h>
 #include <stdio.h>
-#include <com/sun/star/bridge/ModelDependent.hpp>
-#include <com/sun/star/bridge/XBridgeSupplier2.hpp>
+#include <cpo/bridge/ModelDependent.hpp>
+#include <cpo/bridge/XBridgeSupplier2.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <oletest/XCallback.hpp>
 #include <rtl/process.h>
@@ -38,8 +38,8 @@
 
 using namespace com::sun::star::lang;
 using namespace ::cpo::uno;
-using namespace com::sun::star::bridge;
-using namespace com::sun::star::bridge::ModelDependent;
+using namespace ::cpo::bridge;
+using namespace cpo::bridge::ModelDependent;
 using namespace cppu;
 
 HRESULT doTest();

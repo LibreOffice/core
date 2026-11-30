@@ -1692,7 +1692,7 @@ void OComponent::testInterface(  const Reference< XCallback >& xCallback, sal_In
     // ############################################################################
     case 300:
         {
-            Reference<XInterface> xIntFact = m_rFactory->createInstance(L"com.sun.star.bridge.oleautomation.Factory");
+            Reference<XInterface> xIntFact = m_rFactory->createInstance(L"cpo.bridge.oleautomation.Factory");
 
             Reference<XMultiServiceFactory> oleFact(xIntFact, UNO_QUERY);
 
@@ -1736,7 +1736,7 @@ void OComponent::testInterface(  const Reference< XCallback >& xCallback, sal_In
     case 301:
         // in / out parameter
         {
-            Reference<XInterface> xIntFact = m_rFactory->createInstance(L"com.sun.star.bridge.oleautomation.Factory");
+            Reference<XInterface> xIntFact = m_rFactory->createInstance(L"cpo.bridge.oleautomation.Factory");
 
             Reference<XMultiServiceFactory> oleFact(xIntFact, UNO_QUERY);
 
@@ -1831,7 +1831,7 @@ void OComponent::testInterface(  const Reference< XCallback >& xCallback, sal_In
     case 303:
         {
             Reference<XInterface> xIntFact = m_rFactory->createInstance(
-                L"com.sun.star.bridge.oleautomation.Factory");
+                L"cpo.bridge.oleautomation.Factory");
 
             Reference<XMultiServiceFactory> oleFact(xIntFact, UNO_QUERY);
 

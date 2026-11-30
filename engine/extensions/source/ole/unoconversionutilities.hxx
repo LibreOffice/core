@@ -23,12 +23,12 @@
 #include <com/sun/star/script/XInvocationAdapterFactory.hpp>
 #include <com/sun/star/script/XTypeConverter.hpp>
 #include <com/sun/star/script/FailReason.hpp>
-#include <com/sun/star/bridge/ModelDependent.hpp>
-#include <com/sun/star/bridge/XBridgeSupplier2.hpp>
-#include <com/sun/star/bridge/oleautomation/Date.hpp>
-#include <com/sun/star/bridge/oleautomation/Currency.hpp>
-#include <com/sun/star/bridge/oleautomation/SCode.hpp>
-#include <com/sun/star/bridge/oleautomation/Decimal.hpp>
+#include <cpo/bridge/ModelDependent.hpp>
+#include <cpo/bridge/XBridgeSupplier2.hpp>
+#include <cpo/bridge/oleautomation/Date.hpp>
+#include <cpo/bridge/oleautomation/Currency.hpp>
+#include <cpo/bridge/oleautomation/SCode.hpp>
+#include <cpo/bridge/oleautomation/Decimal.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <typelib/typedescription.hxx>
 #include <o3tl/any.hxx>
@@ -226,14 +226,14 @@ protected:
     const sal_uInt8 m_nComWrapperClass;
 
     // The servicemanager is either a local smgr or remote when the service
-    // com.sun.star.bridge.OleBridgeSupplierVar1 is used. This service can be
+    // cpo.bridge.OleBridgeSupplierVar1 is used. This service can be
     // created by createInstanceWithArguments where one can supply a service
     // manager that is to be used.
     // Local service manager as supplied by the loader when the creator function
     // of the service is being called.
     cpo::uno::Reference<css::lang::XMultiServiceFactory> m_smgr;
     // An explicitly supplied service manager when the service
-    // com.sun.star.bridge.OleBridgeSupplierVar1 is used. That can be a remote
+    // cpo.bridge.OleBridgeSupplierVar1 is used. That can be a remote
     // manager.
     cpo::uno::Reference<css::lang::XMultiServiceFactory> m_smgrRemote;
     cpo::uno::Reference<css::lang::XSingleServiceFactory> m_xInvocationFactoryLocal;
@@ -257,7 +257,7 @@ bool convertSelfToCom( T& unoInterface, VARIANT * pVar)
     cpo::uno::Reference< cpo::uno::XInterface > xInt( unoInterface, cpo::uno::UNO_QUERY);
     if( xInt.is())
     {
-        cpo::uno::Reference< css::bridge::XBridgeSupplier2 > xSupplier( xInt, cpo::uno::UNO_QUERY);
+        cpo::uno::Reference< cpo::bridge::XBridgeSupplier2 > xSupplier( xInt, cpo::uno::UNO_QUERY);
         if( xSupplier.is())
         {
             sal_Int8 arId[16];
@@ -266,8 +266,8 @@ bool convertSelfToCom( T& unoInterface, VARIANT * pVar)
             cpo::uno::Any anySource;
             anySource <<= xInt;
             cpo::uno::Any anyDisp = xSupplier->createBridge(
-                anySource, seqId, css::bridge::ModelDependent::UNO,
-                css::bridge::ModelDependent::OLE);
+                anySource, seqId, cpo::bridge::ModelDependent::UNO,
+                cpo::bridge::ModelDependent::OLE);
 
             // due to global-process-id check this must be in-process pointer
             if (auto v = o3tl::tryAccess<sal_uIntPtr>(anyDisp))
@@ -729,9 +729,9 @@ void UnoConversionUtilities<T>::anyToVariant(VARIANT* pVariant, const cpo::uno::
         }
         case cpo::uno::TypeClass_STRUCT:
         {
-            if (rAny.getValueType() == cppu::UnoType<css::bridge::oleautomation::Date>::get() )
+            if (rAny.getValueType() == cppu::UnoType<cpo::bridge::oleautomation::Date>::get() )
             {
-                css::bridge::oleautomation::Date d;
+                cpo::bridge::oleautomation::Date d;
                 if (rAny >>= d)
                 {
                     pVariant->vt = VT_DATE;
@@ -742,9 +742,9 @@ void UnoConversionUtilities<T>::anyToVariant(VARIANT* pVariant, const cpo::uno::
                     bIllegal = true;
                 }
             }
-            else if(rAny.getValueType() == cppu::UnoType<css::bridge::oleautomation::Decimal>::get())
+            else if(rAny.getValueType() == cppu::UnoType<cpo::bridge::oleautomation::Decimal>::get())
             {
-                css::bridge::oleautomation::Decimal d;
+                cpo::bridge::oleautomation::Decimal d;
                 if (rAny >>= d)
                 {
                     pVariant->vt = VT_DECIMAL;
@@ -759,9 +759,9 @@ void UnoConversionUtilities<T>::anyToVariant(VARIANT* pVariant, const cpo::uno::
                     bIllegal = true;
                 }
             }
-            else if (rAny.getValueType() == cppu::UnoType<css::bridge::oleautomation::Currency>::get())
+            else if (rAny.getValueType() == cppu::UnoType<cpo::bridge::oleautomation::Currency>::get())
             {
-                css::bridge::oleautomation::Currency c;
+                cpo::bridge::oleautomation::Currency c;
                 if (rAny >>= c)
                 {
                     pVariant->vt = VT_CY;
@@ -772,9 +772,9 @@ void UnoConversionUtilities<T>::anyToVariant(VARIANT* pVariant, const cpo::uno::
                     bIllegal = true;
                 }
             }
-            else if(rAny.getValueType() == cppu::UnoType<css::bridge::oleautomation::SCode>::get())
+            else if(rAny.getValueType() == cppu::UnoType<cpo::bridge::oleautomation::SCode>::get())
             {
-                css::bridge::oleautomation::SCode s;
+                cpo::bridge::oleautomation::SCode s;
                 if (rAny >>= s)
                 {
                     pVariant->vt = VT_ERROR;
@@ -1524,13 +1524,13 @@ void UnoConversionUtilities<T>::variantToAny( const VARIANT* pVariant, cpo::uno:
                     break;
                 case VT_CY:
                 {
-                    css::bridge::oleautomation::Currency cy(var.cyVal.int64);
+                    cpo::bridge::oleautomation::Currency cy(var.cyVal.int64);
                     rAny <<= cy;
                     break;
                 }
                 case VT_DATE:
                 {
-                    css::bridge::oleautomation::Date d(var.date);
+                    cpo::bridge::oleautomation::Date d(var.date);
                     rAny <<= d;
                     break;
                 }
@@ -1571,7 +1571,7 @@ void UnoConversionUtilities<T>::variantToAny( const VARIANT* pVariant, cpo::uno:
                 }
                 case VT_ERROR:
                 {
-                    css::bridge::oleautomation::SCode scode(var.scode);
+                    cpo::bridge::oleautomation::SCode scode(var.scode);
                     rAny <<= scode;
                     break;
                 }
@@ -1603,7 +1603,7 @@ void UnoConversionUtilities<T>::variantToAny( const VARIANT* pVariant, cpo::uno:
                     break;
                 case VT_DECIMAL:
                 {
-                    css::bridge::oleautomation::Decimal dec;
+                    cpo::bridge::oleautomation::Decimal dec;
                     dec.Scale = var.decVal.scale;
                     dec.Sign = var.decVal.sign;
                     dec.LowValue = var.decVal.Lo32;

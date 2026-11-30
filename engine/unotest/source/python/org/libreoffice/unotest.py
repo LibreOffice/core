@@ -96,7 +96,7 @@ class OfficeConnection(object):
     def connect(self, channel):
         xLocalContext = uno.getComponentContext()
         xUnoResolver = xLocalContext.ServiceManager.createInstanceWithContext(
-                "com.sun.star.bridge.UnoUrlResolver", xLocalContext)
+                "cpo.bridge.UnoUrlResolver", xLocalContext)
         url = ("uno:%s;urp;StarOffice.ComponentContext" % channel)
         if self.verbose:
             print("Connecting to: ", url)

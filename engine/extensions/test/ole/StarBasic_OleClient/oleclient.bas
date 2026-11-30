@@ -42,11 +42,11 @@ Dim inVariant, inVariant2
 Dim inAr, inAr2
 Dim inDate As Date,inDate2 As Date, outDate As Date
 Dim inCurrency As Currency, inCurrency2 As Currency, outCurrency As Currency
-Dim inSCode As New com.sun.star.bridge.oleautomation.SCode
-Dim inSCode2 As New com.sun.star.bridge.oleautomation.SCode
+Dim inSCode As New cpo.bridge.oleautomation.SCode
+Dim inSCode2 As New cpo.bridge.oleautomation.SCode
 Dim inDecimal As Variant, inDecimal2 As Variant, outDecimal As Variant
 Dim inrefDecimal As Variant, outrefDecimal As Variant
-Dim outSCode As New com.sun.star.bridge.oleautomation.SCode
+Dim outSCode As New cpo.bridge.oleautomation.SCode
 Dim outByte As Integer
 Dim outShort As Integer
 Dim outLong, outLong2 As Long
@@ -66,7 +66,7 @@ arString(0)= "String one"
 arString(1)= "String two"
 
 Dim factory As Object
-factory= createUnoService("com.sun.star.bridge.OleObjectFactory")
+factory= createUnoService("cpo.bridge.OleObjectFactory")
 Dim obj As Object
 obj= factory.createInstance("AxTestComponents.Basic")
 
@@ -479,7 +479,7 @@ If inLong <> outLong Or inLong2 <> outLong2 _
 End If
 
 'mixed positional and named args with omitted args
-Dim scode_paramNotFound As New com.sun.star.bridge.oleautomation.SCode
+Dim scode_paramNotFound As New cpo.bridge.oleautomation.SCode
 scode_paramNotFound.Value = &h80020004
 
 obj.optional6(0, 0, 0, 0)
@@ -588,7 +588,7 @@ End If
 ' Test Automation object with dual interfaces ------------------------------------
 dim dispatcher as object
 dim oExplorer as object
-dispatcher = createUnoService("com.sun.star.bridge.OleObjectFactory")
+dispatcher = createUnoService("cpo.bridge.OleObjectFactory")
 oExplorer = dispatcher.createInstance("InternetExplorer.Application")
 If Not IsNull(oExplorer) Then
 	oExplorer.visible = true

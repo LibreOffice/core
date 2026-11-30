@@ -34,7 +34,7 @@ def insertTextIntoCell( table, cellName, text, color ):
 localContext = uno.getComponentContext()
 
 resolver = localContext.ServiceManager.createInstanceWithContext(
-           "com.sun.star.bridge.UnoUrlResolver", localContext )
+           "cpo.bridge.UnoUrlResolver", localContext )
 
 smgr = resolver.resolve( "uno:socket,host=localhost,port=2002;urp;StarOffice.ServiceManager" )
 remoteContext = smgr.getPropertyValue( "DefaultContext" )

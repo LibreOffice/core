@@ -42,8 +42,8 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XMain.hpp>
 #include <com/sun/star/lang/XSingleComponentFactory.hpp>
-#include <com/sun/star/bridge/UnoUrlResolver.hpp>
-#include <com/sun/star/bridge/XUnoUrlResolver.hpp>
+#include <cpo/bridge/UnoUrlResolver.hpp>
+#include <cpo/bridge/XUnoUrlResolver.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 #include <cpo/uno/Type.hxx>
 
@@ -64,7 +64,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace ::cpo::registry;
-using namespace com::sun::star::bridge;
+using namespace ::cpo::bridge;
 using namespace test::testtools::bridgetest;
 
 

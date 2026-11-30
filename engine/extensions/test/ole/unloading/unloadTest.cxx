@@ -59,14 +59,14 @@ int main(int, char**)
 
 bool test1()
 {
-    printf("\n Test1:  com.sun.star.bridge.oleautomation.BridgeSupplier\n");
+    printf("\n Test1:  cpo.bridge.oleautomation.BridgeSupplier\n");
     Reference<XSimpleRegistry> xreg= createSimpleRegistry();
     xreg->open( OUString("services.rdb"),
                                false, false );
 
     Reference< XComponentContext > context= bootstrap_InitialComponentContext(xreg);
     Reference<XMultiComponentFactory> fac= context->getServiceManager();
-    OUString sService1("com.sun.star.bridge.oleautomation.BridgeSupplier");
+    OUString sService1("cpo.bridge.oleautomation.BridgeSupplier");
     Reference<XInterface> xint1= fac->createInstanceWithContext( sService1, context);
 
     OUString sModule("oleautobridge.uno" SAL_DLLEXTENSION);
@@ -93,14 +93,14 @@ bool test1()
 
 bool test2()
 {
-    printf("Test2:  com.sun.star.bridge.OleBridgeSupplierVar1\n");
+    printf("Test2:  cpo.bridge.OleBridgeSupplierVar1\n");
     Reference<XSimpleRegistry> xreg= createSimpleRegistry();
     xreg->open( OUString("services.rdb"),
                                false, false );
 
     Reference< XComponentContext > context= bootstrap_InitialComponentContext(xreg);
     Reference<XMultiComponentFactory> fac= context->getServiceManager();
-    OUString sService2("com.sun.star.bridge.OleBridgeSupplierVar1");
+    OUString sService2("cpo.bridge.OleBridgeSupplierVar1");
     Reference<XInterface> xint= fac->createInstanceWithContext( sService2, context);
 
     OUString sModule("oleautobridge.uno" SAL_DLLEXTENSION);
@@ -125,7 +125,7 @@ bool test2()
 
 bool test3()
 {
-    printf("Test3:  com.sun.star.bridge.oleautomation.Factory\n");
+    printf("Test3:  cpo.bridge.oleautomation.Factory\n");
     Reference<XSimpleRegistry> xreg= createSimpleRegistry();
     xreg->open( OUString("services.rdb"),
                 false, false );
@@ -133,7 +133,7 @@ bool test3()
     Reference< XComponentContext > context= bootstrap_InitialComponentContext(xreg);
 
     Reference<XMultiComponentFactory> fac= context->getServiceManager();
-      OUString sService("com.sun.star.bridge.oleautomation.Factory");
+      OUString sService("cpo.bridge.oleautomation.Factory");
     Reference<XInterface> xint= fac->createInstanceWithContext( sService, context);
 
 
@@ -167,14 +167,14 @@ bool test4()
     OUString sModule("oleautobridge.uno" SAL_DLLEXTENSION);
     OUString sFactoryFunc("component_getFactory");
     {
-    printf("Test4:  com.sun.star.bridge.oleautomation.ApplicationRegistration\n");
+    printf("Test4:  cpo.bridge.oleautomation.ApplicationRegistration\n");
        Reference<XSimpleRegistry> xreg= createSimpleRegistry();
     xreg->open( OUString("services.rdb"),
                                false, false );
 
     Reference< XComponentContext > context= bootstrap_InitialComponentContext(xreg);
     Reference<XMultiComponentFactory> fac= context->getServiceManager();
-    OUString sService4("com.sun.star.bridge.oleautomation.ApplicationRegistration");
+    OUString sService4("cpo.bridge.oleautomation.ApplicationRegistration");
     Reference<XInterface> xint= fac->createInstanceWithContext( sService4, context);
 
     hMod= osl_loadModule( sModule.pData, 0);

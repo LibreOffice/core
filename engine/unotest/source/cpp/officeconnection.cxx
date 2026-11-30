@@ -17,8 +17,8 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <com/sun/star/bridge/UnoUrlResolver.hpp>
-#include <com/sun/star/bridge/XUnoUrlResolver.hpp>
+#include <cpo/bridge/UnoUrlResolver.hpp>
+#include <cpo/bridge/XUnoUrlResolver.hpp>
 #include <com/sun/star/connection/NoConnectException.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
@@ -40,8 +40,8 @@ OfficeConnection::OfficeConnection(): process_(nullptr) {}
 OfficeConnection::~OfficeConnection() {}
 
 void OfficeConnection::setUp() {
-    cpo::uno::Reference< css::bridge::XUnoUrlResolver > resolver(
-        css::bridge::UnoUrlResolver::create(
+    cpo::uno::Reference< cpo::bridge::XUnoUrlResolver > resolver(
+        cpo::bridge::UnoUrlResolver::create(
             cppu::defaultBootstrap_InitialComponentContext()));
     OUString desc;
     OUString argSoffice;

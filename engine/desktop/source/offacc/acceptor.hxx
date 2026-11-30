@@ -25,8 +25,8 @@
 #include <cpo/uno/Reference.h>
 #include <com/sun/star/connection/XAcceptor.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/bridge/XInstanceProvider.hpp>
-#include <com/sun/star/bridge/XBridgeFactory2.hpp>
+#include <cpo/bridge/XInstanceProvider.hpp>
+#include <cpo/bridge/XBridgeFactory2.hpp>
 #include <cppuhelper/implbase.hxx>
 
 #include <comphelper/weakbag.hxx>
@@ -46,13 +46,13 @@ private:
     std::mutex m_aMutex;
 
     oslThread m_thread;
-    comphelper::WeakBag< css::bridge::XBridge > m_bridges;
+    comphelper::WeakBag< cpo::bridge::XBridge > m_bridges;
 
     ::osl::Condition m_cEnable;
 
     cpo::uno::Reference< cpo::uno::XComponentContext >     m_rContext;
     cpo::uno::Reference< css::connection::XAcceptor >      m_rAcceptor;
-    cpo::uno::Reference< css::bridge::XBridgeFactory2 >    m_rBridgeFactory;
+    cpo::uno::Reference< cpo::bridge::XBridgeFactory2 >    m_rBridgeFactory;
 
     OUString m_aAcceptString;
     OUString m_aConnectString;
@@ -76,7 +76,7 @@ public:
     virtual void initialize( const cpo::uno::Sequence<cpo::uno::Any>& aArguments ) override;
 };
 
-class AccInstanceProvider : public ::cppu::WeakImplHelper<css::bridge::XInstanceProvider>
+class AccInstanceProvider : public ::cppu::WeakImplHelper<cpo::bridge::XInstanceProvider>
 {
 private:
     cpo::uno::Reference<cpo::uno::XComponentContext> m_rContext;

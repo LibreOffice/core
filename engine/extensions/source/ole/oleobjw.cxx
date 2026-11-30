@@ -32,10 +32,10 @@
 #include <com/sun/star/beans/XMaterialHolder.hpp>
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <com/sun/star/script/XInvocation.hpp>
-#include <com/sun/star/bridge/ModelDependent.hpp>
+#include <cpo/bridge/ModelDependent.hpp>
 
-#include <com/sun/star/bridge/oleautomation/NamedArgument.hpp>
-#include <com/sun/star/bridge/oleautomation/PropertyPutArgument.hpp>
+#include <cpo/bridge/oleautomation/NamedArgument.hpp>
+#include <cpo/bridge/oleautomation/PropertyPutArgument.hpp>
 #include <cppuhelper/exc_hlp.hxx>
 
 #include <typelib/typedescription.hxx>
@@ -51,9 +51,9 @@ using namespace osl;
 using namespace cppu;
 using namespace com::sun::star::script;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::bridge;
-using namespace com::sun::star::bridge::oleautomation;
-using namespace com::sun::star::bridge::ModelDependent;
+using namespace ::cpo::bridge;
+using namespace cpo::bridge::oleautomation;
+using namespace cpo::bridge::ModelDependent;
 using namespace ::com::sun::star;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::beans;
@@ -1683,7 +1683,7 @@ Any  IUnknownWrapper::invokeWithDispIdComTlb(FuncDesc& aFuncDesc,
     //In a property put operation a property value is a named argument (DISPID_PROPERTYPUT).
     //Therefore the number of named arguments is increased by one.
     //Although named, the argument is not named in an actual language, such as Basic,
-    //therefore it is never a com.sun.star.bridge.oleautomation.NamedArgument
+    //therefore it is never a cpo.bridge.oleautomation.NamedArgument
     if (aFuncDesc->invkind == DISPATCH_PROPERTYPUT
         || aFuncDesc->invkind == DISPATCH_PROPERTYPUTREF)
         dispparams.cNamedArgs ++;

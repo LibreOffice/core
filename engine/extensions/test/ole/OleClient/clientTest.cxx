@@ -28,12 +28,12 @@ CComModule _Module;
 
 #include <stdio.h>
 #include "typelib/typedescription.hxx"
-#include <com/sun/star/bridge/oleautomation/Date.hpp>
-#include <com/sun/star/bridge/oleautomation/Currency.hpp>
-#include <com/sun/star/bridge/oleautomation/Decimal.hpp>
-#include <com/sun/star/bridge/oleautomation/SCode.hpp>
-#include <com/sun/star/bridge/oleautomation/NamedArgument.hpp>
-#include <com/sun/star/bridge/oleautomation/PropertyPutArgument.hpp>
+#include <cpo/bridge/oleautomation/Date.hpp>
+#include <cpo/bridge/oleautomation/Currency.hpp>
+#include <cpo/bridge/oleautomation/Decimal.hpp>
+#include <cpo/bridge/oleautomation/SCode.hpp>
+#include <cpo/bridge/oleautomation/NamedArgument.hpp>
+#include <cpo/bridge/oleautomation/PropertyPutArgument.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/script/XInvocation.hpp>
 #include <cpo/uno/Reference.h>
@@ -47,7 +47,7 @@ using namespace com::sun::star::lang;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::script;
-using namespace com::sun::star::bridge::oleautomation;
+using namespace cpo::bridge::oleautomation;
 using namespace cppu;
 
 

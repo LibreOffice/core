@@ -28,7 +28,7 @@ def main():
     localCtx = uno.getComponentContext()
     localSmgr = localCtx.ServiceManager
     resolver = localSmgr.createInstanceWithContext(
-        "com.sun.star.bridge.UnoUrlResolver", localCtx)
+        "cpo.bridge.UnoUrlResolver", localCtx)
     ctx = resolver.resolve(url)
     smgr = ctx.ServiceManager
 

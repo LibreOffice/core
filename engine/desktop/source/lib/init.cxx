@@ -199,9 +199,9 @@
 #include <com/sun/star/document/XRedlinesSupplier.hpp>
 #include <com/sun/star/ui/GlobalAcceleratorConfiguration.hpp>
 #include <com/sun/star/ui/theModuleUIConfigurationManagerSupplier.hpp>
-#include <com/sun/star/bridge/BridgeFactory.hpp>
-#include <com/sun/star/bridge/XBridgeFactory.hpp>
-#include <com/sun/star/bridge/XBridge.hpp>
+#include <cpo/bridge/BridgeFactory.hpp>
+#include <cpo/bridge/XBridgeFactory.hpp>
+#include <cpo/bridge/XBridge.hpp>
 #include <cpo/uno/XNamingService.hpp>
 
 #include <com/sun/star/xml/crypto/SEInitializer.hpp>
@@ -357,7 +357,7 @@ using namespace css;
 using namespace vcl;
 using namespace desktop;
 using namespace utl;
-using namespace bridge;
+using namespace ::cpo::bridge;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace lang;
@@ -2207,7 +2207,7 @@ void COKitImpl::trimMemory(int nTarget)
 namespace
 {
 class FunctionBasedURPInstanceProvider
-    : public ::cppu::WeakImplHelper<css::bridge::XInstanceProvider>
+    : public ::cppu::WeakImplHelper<cpo::bridge::XInstanceProvider>
 {
 private:
     cpo::uno::Reference<cpo::uno::XComponentContext> m_rContext;
@@ -2348,7 +2348,7 @@ lo_startURP(COKit* /* pThis */, void* pRecieveFromEngineContext, void* pSendToEn
         new FunctionBasedURPConnection(pRecieveFromEngineContext, fnReceiveURPFromEngine,
                                        pSendToEngineContext, fnSendURPToEngine));
 
-    Reference<XBridgeFactory> xBridgeFactory = css::bridge::BridgeFactory::create(xContext);
+    Reference<XBridgeFactory> xBridgeFactory = cpo::bridge::BridgeFactory::create(xContext);
 
     Reference<XInstanceProvider> xInstanceProvider(new FunctionBasedURPInstanceProvider(xContext));
 

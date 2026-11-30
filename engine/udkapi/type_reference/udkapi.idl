@@ -372,6 +372,10 @@ module com {
     };
     published singleton theIntrospection: ::com::sun::star::beans::XIntrospection;
    };
+  };
+ };
+};
+module cpo {
    module bridge {
     published interface XBridge {
      interface ::cpo::uno::XInterface;
@@ -380,6 +384,10 @@ module com {
      string getDescription();
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module lang {
     published interface XComponent {
      interface ::cpo::uno::XInterface;
@@ -481,38 +489,42 @@ module cpo {
      string getResolvedName([in] string aKeyName) raises (::cpo::registry::InvalidRegistryException);
     };
    };
-};
-module com {
- module sun {
-  module star {
    module bridge {
     published service Bridge {
      interface ::com::sun::star::lang::XInitialization;
-     interface ::com::sun::star::bridge::XBridge;
+     interface ::cpo::bridge::XBridge;
      interface ::com::sun::star::lang::XComponent;
     };
     published exception BridgeExistsException: ::cpo::uno::Exception {
     };
     published interface XInstanceProvider;
    };
+};
+module com {
+ module sun {
+  module star {
    module connection {
     published interface XConnection;
    };
+  };
+ };
+};
+module cpo {
    module bridge {
     published interface XBridgeFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::bridge::XBridge createBridge([in] string sName, [in] string sProtocol, [in] ::com::sun::star::connection::XConnection aConnection, [in] ::com::sun::star::bridge::XInstanceProvider anInstanceProvider) raises (::com::sun::star::bridge::BridgeExistsException, ::com::sun::star::lang::IllegalArgumentException);
-     ::com::sun::star::bridge::XBridge getBridge([in] string sName);
-     sequence< ::com::sun::star::bridge::XBridge > getExistingBridges();
+     ::cpo::bridge::XBridge createBridge([in] string sName, [in] string sProtocol, [in] ::com::sun::star::connection::XConnection aConnection, [in] ::cpo::bridge::XInstanceProvider anInstanceProvider) raises (::cpo::bridge::BridgeExistsException, ::com::sun::star::lang::IllegalArgumentException);
+     ::cpo::bridge::XBridge getBridge([in] string sName);
+     sequence< ::cpo::bridge::XBridge > getExistingBridges();
     };
     published interface XBridgeFactory2 {
-     interface ::com::sun::star::bridge::XBridgeFactory;
+     interface ::cpo::bridge::XBridgeFactory;
      interface ::com::sun::star::lang::XComponent;
     };
-    published service BridgeFactory: ::com::sun::star::bridge::XBridgeFactory2;
+    published service BridgeFactory: ::cpo::bridge::XBridgeFactory2;
     published service IiopBridge {
      interface ::com::sun::star::lang::XInitialization;
-     interface ::com::sun::star::bridge::XBridge;
+     interface ::cpo::bridge::XBridge;
      interface ::com::sun::star::lang::XComponent;
     };
     published struct ProtocolProperty {
@@ -520,7 +532,7 @@ module com {
      any Value;
     };
     published exception InvalidProtocolChangeException: ::cpo::uno::Exception {
-     ::com::sun::star::bridge::ProtocolProperty invalidProperty;
+     ::cpo::bridge::ProtocolProperty invalidProperty;
      long reason;
     };
     published constants ModelDependent {
@@ -539,12 +551,16 @@ module com {
      any createBridge([in] any aModelDepObject, [in] sequence< byte > aProcessId, [in] short nSourceModelType, [in] short nDestModelType) raises (::com::sun::star::lang::IllegalArgumentException);
     };
     /** @deprecated */ published service OleBridgeSupplier2 {
-     interface ::com::sun::star::bridge::XBridgeSupplier2;
+     interface ::cpo::bridge::XBridgeSupplier2;
     };
     /** @deprecated */ published service OleBridgeSupplierVar1 {
-     service ::com::sun::star::bridge::OleBridgeSupplier2;
+     service ::cpo::bridge::OleBridgeSupplier2;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module lang {
     published interface XMultiServiceFactory {
      interface ::cpo::uno::XInterface;
@@ -553,26 +569,38 @@ module com {
      sequence< string > getAvailableServiceNames();
     };
    };
+  };
+ };
+};
+module cpo {
    module bridge {
     /** @deprecated */ published service OleObjectFactory {
      interface ::com::sun::star::lang::XMultiServiceFactory;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module connection {
     published exception ConnectionSetupException: ::cpo::uno::Exception {
     };
     published exception NoConnectException: ::cpo::uno::Exception {
     };
    };
+  };
+ };
+};
+module cpo {
    module bridge {
     published interface XUnoUrlResolver {
      interface ::cpo::uno::XInterface;
      ::cpo::uno::XInterface resolve([in] string sUnoUrl) raises (::com::sun::star::connection::NoConnectException, ::com::sun::star::connection::ConnectionSetupException, ::com::sun::star::lang::IllegalArgumentException);
     };
-    published service UnoUrlResolver: ::com::sun::star::bridge::XUnoUrlResolver;
+    published service UnoUrlResolver: ::cpo::bridge::XUnoUrlResolver;
     published service UrpBridge {
      interface ::com::sun::star::lang::XInitialization;
-     interface ::com::sun::star::bridge::XBridge;
+     interface ::cpo::bridge::XBridge;
      interface ::com::sun::star::lang::XComponent;
     };
     published interface XInstanceProvider {
@@ -581,11 +609,15 @@ module com {
     };
     published interface XProtocolProperties {
      interface ::cpo::uno::XInterface;
-     sequence< ::com::sun::star::bridge::ProtocolProperty > getProperties();
+     sequence< ::cpo::bridge::ProtocolProperty > getProperties();
      long requestChange([in] long nRandomNumber);
-     void commitChange([in] sequence< ::com::sun::star::bridge::ProtocolProperty > newValues) raises (::com::sun::star::bridge::InvalidProtocolChangeException);
+     void commitChange([in] sequence< ::cpo::bridge::ProtocolProperty > newValues) raises (::cpo::bridge::InvalidProtocolChangeException);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module connection {
     published exception AlreadyAcceptingException: ::cpo::uno::Exception {
     };

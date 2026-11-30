@@ -24,8 +24,8 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 #include <cpo/registry/XRegistryKey.hpp>
-#include <com/sun/star/bridge/XBridgeSupplier2.hpp>
-#include <com/sun/star/bridge/ModelDependent.hpp>
+#include <cpo/bridge/XBridgeSupplier2.hpp>
+#include <cpo/bridge/ModelDependent.hpp>
 #include <cpo/reflection/InvocationTargetException.hpp>
 #include <cpo/uno/Exception.hpp>
 #include <com/sun/star/beans/UnknownPropertyException.hpp>

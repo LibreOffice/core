@@ -20,8 +20,8 @@
 
 package com.sun.star.comp.helper;
 
-import com.sun.star.bridge.UnoUrlResolver;
-import com.sun.star.bridge.XUnoUrlResolver;
+import cpo.bridge.UnoUrlResolver;
+import cpo.bridge.XUnoUrlResolver;
 import com.sun.star.comp.loader.JavaLoader;
 import com.sun.star.comp.servicemanager.ServiceManager;
 import com.sun.star.container.XSet;

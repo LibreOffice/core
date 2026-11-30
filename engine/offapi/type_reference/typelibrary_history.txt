@@ -22,7 +22,7 @@
     OO_20/types_doc.rdb <- OO_11/types_doc.rdb 1.8
   Changed accumulation-based services to single-interface--based ones
   (types_doc.rdb only):
-    com.sun.star.bridge.UnoUrlResolver
+    cpo.bridge.UnoUrlResolver
     com.sun.star.connection.Acceptor
     com.sun.star.connection.Connector
 

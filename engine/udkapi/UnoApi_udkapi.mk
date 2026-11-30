@@ -23,7 +23,7 @@ $(eval $(call gb_UnoApi_UnoApi,udkapi))
 $(eval $(call gb_UnoApi_add_idlfiles_noheader,udkapi,com/sun/star/beans,\
 	PropertySet \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,udkapi,com/sun/star/bridge,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,udkapi,cpo/bridge,\
 	Bridge \
 	IiopBridge \
 	OleApplicationRegistration \
@@ -32,7 +32,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_noheader,udkapi,com/sun/star/bridge,\
 	OleObjectFactory \
 	UrpBridge \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,udkapi,com/sun/star/bridge/oleautomation,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,udkapi,cpo/bridge/oleautomation,\
 	ApplicationRegistration \
 	BridgeSupplier \
 	Factory \
@@ -74,7 +74,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,com/sun/star/beans,\
 	Introspection \
 	theIntrospection \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,com/sun/star/bridge,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,cpo/bridge,\
 	BridgeFactory \
 	UnoUrlResolver \
 ))
@@ -180,7 +180,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/beans,\
 	XTolerantMultiPropertySet \
 	XVetoableChangeListener \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/bridge,\
+$(eval $(call gb_UnoApi_add_idlfiles,udkapi,cpo/bridge,\
 	BridgeExistsException \
 	InvalidProtocolChangeException \
 	ModelDependent \
@@ -193,7 +193,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/bridge,\
 	XProtocolProperties \
 	XUnoUrlResolver \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/bridge/oleautomation,\
+$(eval $(call gb_UnoApi_add_idlfiles,udkapi,cpo/bridge/oleautomation,\
 	Currency \
 	Date \
 	Decimal \

@@ -210,7 +210,7 @@ void VBATest::testMiscOLEStuff()
     if( xContext.is() )
     {
         uno::Reference<lang::XMultiComponentFactory> xSMgr = xContext->getServiceManager();
-        xOLEFactory.set( xSMgr->createInstanceWithContext( u"com.sun.star.bridge.OleObjectFactory"_ustr, xContext ),
+        xOLEFactory.set( xSMgr->createInstanceWithContext( u"cpo.bridge.OleObjectFactory"_ustr, xContext ),
                          uno::UNO_QUERY );
     }
     bool bOk = false;

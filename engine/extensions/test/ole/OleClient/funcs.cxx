@@ -24,22 +24,22 @@
 #include "rtl/process.h"
 #include "typelib/typedescription.hxx"
 
-#include "com/sun/star/bridge/ModelDependent.hpp"
-#include "com/sun/star/bridge/XBridgeSupplier2.hpp"
+#include "cpo/bridge/ModelDependent.hpp"
+#include "cpo/bridge/XBridgeSupplier2.hpp"
 #include "cpo/uno/TypeClass.hpp"
 #include "com/sun/star/script/XInvocation.hpp"
 #include "com/sun/star/lang/XMultiServiceFactory.hpp"
 #include "cpo/uno/XComponentContext.hpp"
-#include <com/sun/star/bridge/oleautomation/NamedArgument.hpp>
+#include <cpo/bridge/oleautomation/NamedArgument.hpp>
 #include "rtl/ustring.hxx"
 
-using namespace com::sun::star::bridge;
-using namespace com::sun::star::bridge::ModelDependent;
+using namespace ::cpo::bridge;
+using namespace cpo::bridge::ModelDependent;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::script;
-using namespace com::sun::star::bridge::oleautomation;
+using namespace cpo::bridge::oleautomation;
 using namespace cppu;
 
 
@@ -69,7 +69,7 @@ Reference<XInvocation> getComObject( OUString progId)
     if(  ! objectFactory.is())
     {   Reference<XMultiServiceFactory> mgr= getMultiServiceFactory();
         Reference<XInterface> xInt= mgr->createInstance(
-            "com.sun.star.bridge.oleautomation.Factory");
+            "cpo.bridge.oleautomation.Factory");
         objectFactory.set(xInt, UNO_QUERY);
     }
 
@@ -88,7 +88,7 @@ Reference<XInvocation> getComObject( OUString progId)
 Reference<XInvocation> convertComObject( IUnknown* pUnk)
 {
     Reference< XMultiServiceFactory > mgr= getMultiServiceFactory();
-    Reference< XInterface > xIntSupplier= mgr->createInstance("com.sun.star.bridge.OleBridgeSupplier2");
+    Reference< XInterface > xIntSupplier= mgr->createInstance("cpo.bridge.OleBridgeSupplier2");
     Reference< XBridgeSupplier2 > xSuppl( xIntSupplier, UNO_QUERY);
 
     Any any;

@@ -17,9 +17,9 @@
  */
 package com.sun.star.comp.bridge;
 
-import com.sun.star.bridge.XBridge;
-import com.sun.star.bridge.XBridgeFactory;
-import com.sun.star.bridge.XInstanceProvider;
+import cpo.bridge.XBridge;
+import cpo.bridge.XBridgeFactory;
+import cpo.bridge.XInstanceProvider;
 
 import cpo.uno.XComponentContext;
 import com.sun.star.lang.EventObject;
@@ -108,7 +108,7 @@ public class TestComponentMain
 
             XBridgeFactory xBridgeFactory = UnoRuntime.queryInterface(
                 XBridgeFactory.class,
-                smgr.createInstanceWithContext("com.sun.star.bridge.BridgeFactory",ctx));
+                smgr.createInstanceWithContext("cpo.bridge.BridgeFactory",ctx));
 
             XBridge xBridge = xBridgeFactory.createBridge(
                 "", protDcp, xConnection, new InstanceProvider(ctx));

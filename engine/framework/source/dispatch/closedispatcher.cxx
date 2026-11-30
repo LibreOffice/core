@@ -22,8 +22,8 @@
 #include <framework/framelistanalyzer.hxx>
 #include <services.h>
 
-#include <com/sun/star/bridge/BridgeFactory.hpp>
-#include <com/sun/star/bridge/XBridgeFactory2.hpp>
+#include <cpo/bridge/BridgeFactory.hpp>
+#include <cpo/bridge/XBridgeFactory2.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/DispatchResultState.hpp>
 #include <com/sun/star/frame/XController.hpp>
@@ -290,7 +290,7 @@ IMPL_LINK_NOARG(CloseDispatcher, impl_asyncCallback, LinkParamNone*, void)
     // Check for existing UNO connections.
     // NOTE: There is a race between checking this and connections being created/destroyed before
     //       we close the frame / terminate the app.
-    cpo::uno::Reference<css::bridge::XBridgeFactory2> bridgeFac( css::bridge::BridgeFactory::create(xContext) );
+    cpo::uno::Reference<cpo::bridge::XBridgeFactory2> bridgeFac( cpo::bridge::BridgeFactory::create(xContext) );
     bool bHasActiveConnections = bridgeFac->getExistingBridges().hasElements();
 
     // a) If the current frame (where the close dispatch was requested for) does not have

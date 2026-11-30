@@ -62,7 +62,7 @@
 #include <com/sun/star/script/XErrorQuery.hpp>
 #include <ooo/vba/VbStrConv.hpp>
 #include <ooo/vba/VbTriState.hpp>
-#include <com/sun/star/bridge/oleautomation/XAutomationObject.hpp>
+#include <cpo/bridge/oleautomation/XAutomationObject.hpp>
 #include <memory>
 #include <random>
 #include <string_view>

@@ -59,7 +59,7 @@ SAL_IMPLEMENT_MAIN()
         Reference< XContentEnumerationAccess > xCtAccess( rComp->getServiceManager(), UNO_QUERY );
 
         Reference< XEnumeration > rEnum =
-            xCtAccess->createContentEnumeration( OUString( "com.sun.star.bridge.Bridge" ) );
+            xCtAccess->createContentEnumeration( OUString( "cpo.bridge.Bridge" ) );
 
         sal_Int32 n = 0;
         while( rEnum->hasMoreElements() )
