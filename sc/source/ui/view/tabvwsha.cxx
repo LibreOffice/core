@@ -53,6 +53,7 @@
 #include <svx/zoomslideritem.hxx>
 #include <vcl/ptrstyle.hxx>
 #include <vcl/weld/Window.hxx>
+#include <vcl/svapp.hxx>
 
 #include <global.hxx>
 #include <appoptio.hxx>
@@ -195,6 +196,7 @@ void ScTabViewShell::GetState( SfxItemSet& rSet )
     SCCOL       nPosX       = rViewData.GetCurX();
     SCROW       nPosY       = rViewData.GetCurY();
     SCTAB       nTab        = rViewData.CurrentTabForData();
+    SCTAB       nTabSelCount = rMark.GetSelectCount();
 
     SfxViewFrame& rThisFrame = GetViewFrame();
     bool bOle = GetViewFrame().GetFrame().IsInPlace();
@@ -459,7 +461,9 @@ void ScTabViewShell::GetState( SfxItemSet& rSet )
                     }
                     else
                     {
-                        rSet.Put( SfxBoolItem( nWhich, rDoc.IsTabProtected( nTab ) ) );
+                        OUString aTabSelCount = Application::GetSettings().GetUILocaleDataWrapper().getNum(nTabSelCount,0);
+                        OUString sLabel = ScResId(STR_RCLICK_PROTECT_SHEET, nTabSelCount).replaceAll("%d", aTabSelCount);
+                        rSet.Put(SfxStringItem(nWhich, sLabel));
                     }
                 }
                 break;

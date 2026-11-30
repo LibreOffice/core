@@ -103,7 +103,7 @@
                 <property name="spacing">6</property>
                 <child>
                   <object class="GtkCheckButton" id="protect">
-                    <property name="label" translatable="yes" context="protectsheetdlg|protect">P_rotect this sheet and the contents of protected cells</property>
+                    <property name="label" translatable="yes" context="protectsheetdlg|protect">P_rotect sheet(s) and the contents of protected cells</property>
                     <property name="visible">True</property>
                     <property name="can-focus">True</property>
                     <property name="receives-default">False</property>

@@ -496,6 +496,15 @@ void ScTabViewShell::GetStateTable( SfxItemSet& rSet )
                             ++nVis;
                     if ( nVis<=nTabSelCount || !rDoc.IsDocEditable() )
                         rSet.DisableItem( nWhich );
+                    else
+                    {
+                        OUString aTabSelCount
+                        = Application::GetSettings().GetUILocaleDataWrapper().getNum(nTabSelCount,
+                                                                                     0);
+                        OUString sLabel = ScResId(STR_RCLICK_HIDE_SHEET, nTabSelCount)
+                                          .replaceAll("%d", aTabSelCount);
+                        rSet.Put(SfxStringItem(nWhich, sLabel));
+                    }
                 }
                 break;
 
@@ -545,11 +554,28 @@ void ScTabViewShell::GetStateTable( SfxItemSet& rSet )
                 break;
 
             case FID_TAB_MOVE:
+                if (   !rDoc.IsDocEditable()
+                    || rDoc.GetChangeTrack() != nullptr
+                    || nTabCount > MAXTAB)
+                    rSet.DisableItem( nWhich );
+                else
+                {
+                    OUString aTabSelCount = Application::GetSettings().GetUILocaleDataWrapper().getNum(nTabSelCount, 0);
+                    OUString sLabel = ScResId(STR_RCLICK_MOVE_COPY_SHEET, nTabSelCount).replaceAll("%d", aTabSelCount);
+                    rSet.Put(SfxStringItem(nWhich, sLabel));
+                }
+                break;
             case FID_TAB_DUPLICATE:
                 if (   !rDoc.IsDocEditable()
                     || rDoc.GetChangeTrack() != nullptr
                     || nTabCount > MAXTAB)
                     rSet.DisableItem( nWhich );
+                else
+                {
+                    OUString aTabSelCount = Application::GetSettings().GetUILocaleDataWrapper().getNum(nTabSelCount, 0);
+                    OUString sLabel = ScResId(STR_RCLICK_DUPLICATE_SHEET, nTabSelCount).replaceAll("%d", aTabSelCount);
+                    rSet.Put(SfxStringItem(nWhich, sLabel));
+                }
                 break;
 
             //  FID_TAB_MENU_RENAME - "rename" from Menu
