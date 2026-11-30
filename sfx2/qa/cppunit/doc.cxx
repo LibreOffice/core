@@ -148,6 +148,37 @@ CPPUNIT_TEST_FIXTURE(Test, testSetDocumentPropertiesUpdate)
 }
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testEmptyPassword_storeAsURL)
+{
+    // load an unencrypted document, providing an empty password
+    loadFromFile(u"tdf137926.csv", { comphelper::makePropertyValue("Password", u""_ustr),
+                                     comphelper::makePropertyValue("Hidden", true) });
+
+    uno::Reference<frame::XStorable> xStorable(mxComponent, uno::UNO_QUERY_THROW);
+
+    // Without fix in place, crashes (SIGABRT) in SfxBaseModel::storeAsURL()
+    // even after disabling assert(aEncryptionData.getLength() != 0)
+    // in objstor.cxx, which itself causes assertion failure
+    xStorable->storeAsURL(maTempFile.GetURL(), {});
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testPasswordUnencrypted_storeAsURL)
+{
+    // load an unencrypted document, providing a password
+    loadFromFile(u"tdf137926.csv", { comphelper::makePropertyValue("Password", u"secret"_ustr),
+                                     comphelper::makePropertyValue("Hidden", true) });
+
+    uno::Reference<frame::XStorable> xStorable(mxComponent, uno::UNO_QUERY_THROW);
+    xStorable->storeAsURL(maTempFile.GetURL(), {});
+
+    dispose();
+
+    // Without fix in place, this expression leads to assertion failure
+    // with the message: "loading failed: file:///....tmp" as the document
+    // was stored encrypted
+    loadFromURL(maTempFile.GetURL(), { comphelper::makePropertyValue("Hidden", true) });
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
