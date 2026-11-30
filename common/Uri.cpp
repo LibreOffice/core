@@ -131,6 +131,11 @@ int Uri::originPort(const std::string& url)
     return isDefaultHttpsPort || isDefaultHttpPort ? -1 : uri.getPort();
 }
 
+bool Uri::isEmptyAddress(const std::string& url)
+{
+    return url.empty() || url.starts_with("about:");
+}
+
 bool Uri::isWithinSite(const std::string& from, const std::string& to)
 {
     try

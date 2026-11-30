@@ -83,6 +83,9 @@ public:
     /// The account address can redirect within its site: from http to https, or to and from www.
     static bool isWithinSite(const std::string& from, const std::string& to);
 
+    /// Whether url is empty or an about: address, as in a window that a page opened empty.
+    static bool isEmptyAddress(const std::string& url);
+
     /// Whether url is a sign-in request for the account at accountOrigin: a SAMLRequest, or a
     /// redirect_uri (OpenID Connect) or service (CAS) on the account's site.
     static bool isSignInRequest(const std::string& url, const std::string& accountOrigin);

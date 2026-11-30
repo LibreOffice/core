@@ -180,6 +180,9 @@ constexpr qsizetype MAX_JS_STRING_UNITS = 536'870'888;
 /// A message from the frame is one JS string, and a UTF-16 unit is at most 3 bytes of UTF-8.
 constexpr qsizetype MAX_MESSAGE_BYTES = 3 * MAX_JS_STRING_UNITS;
 
+/// How long a refused new window stays, hidden, before it closes.
+constexpr std::chrono::seconds REFUSED_WINDOW_CLOSE_DELAY(5);
+
 void answer(QWebEngineUrlRequestJob* job, const QByteArray& text)
 {
     auto* buffer = new QBuffer(job);
@@ -259,6 +262,7 @@ protected:
 
 private:
     void openNewWindow(QWebEngineNewWindowRequest& request);
+    void closeWindowLater();
     void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
     void refuseRedirect(const QUrl& target);
     void readProviderReplies(const QUrl& accountUrl, QNetworkAccessManager* network,
@@ -278,6 +282,7 @@ private:
     QUrl _integratorOrigin; ///< The origin of the account's first page.
     QString _accountId; ///< The id of the cloud account, or empty when the window has none.
     bool _firstPageLoaded = false;
+    bool _isNewWindow = false; ///< The page was opened by another page's window.open or link.
     bool _loginDialogOpen = false; ///< A login dialog for one of the page's requests is open.
     bool _isLoginRefused = false; ///< A first page login was cancelled, so the window closes.
     EditorForm _keptForm;
@@ -547,9 +552,15 @@ CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* pr
     setUrlRequestInterceptor(new EditorFormInterceptor(*this));
     registerEmptyCoolPageScript();
 
+    // An empty window loads about:blank before its opener gives it an address.
+    const auto countFirstPage = [this](bool ok) {
+        const bool isEmpty = Uri::isEmptyAddress(url().toString().toStdString());
+        _firstPageLoaded |= ok && !isEmpty;
+    };
+
     _editorCheck.setInterval(EDITOR_CHECK_INTERVAL);
     connect(&_editorCheck, &QTimer::timeout, this, &CloudAccountPage::findEditorFrame);
-    connect(this, &QWebEnginePage::loadFinished, this, [this](bool ok) { _firstPageLoaded |= ok; });
+    connect(this, &QWebEnginePage::loadFinished, this, countFirstPage);
     connect(this, &QWebEnginePage::newWindowRequested, this, &CloudAccountPage::openNewWindow);
     connect(this, &QWebEnginePage::authenticationRequired, this, &CloudAccountPage::askCredentials);
 }
@@ -763,6 +774,8 @@ bool CloudAccountPage::acceptNavigationRequest(const QUrl& url, NavigationType t
     const bool isProvider = !_signIn.provider.isEmpty() && target == _signIn.provider;
     const bool isSignInRedirect = isRedirect && !isWithinSite && isSignIn;
     const bool isProviderNavigation = !isRedirect && isProvider;
+    const bool openedEmpty = Uri::isEmptyAddress(this->url().toString().toStdString());
+    const bool isFirstRedirectAway = isRedirect && !isWithinSite && !_firstPageLoaded;
     if (isSignInRedirect || isProviderNavigation)
     {
         LOG_INF("account window: a sign-in on another site opens in a sign-in window");
@@ -770,7 +783,15 @@ bool CloudAccountPage::acceptNavigationRequest(const QUrl& url, NavigationType t
         goto refuse;
     }
 
-    if (isRedirect && !isWithinSite && !_firstPageLoaded)
+    if (isFirstRedirectAway && _isNewWindow)
+    {
+        LOG_INF("account window: a new window redirects to another site, opening the browser");
+        openInSystemBrowser(url);
+        closeWindowLater();
+        return false;
+    }
+
+    if (isFirstRedirectAway)
     {
         LOG_WRN("account window: refused: the account address redirects to another site");
         QTimer::singleShot(0, this, [this, target]() { refuseRedirect(target); });
@@ -793,6 +814,12 @@ bool CloudAccountPage::acceptNavigationRequest(const QUrl& url, NavigationType t
 
     LOG_INF("account window: opening a link in the system browser");
     openInSystemBrowser(url);
+
+    if (!_firstPageLoaded && openedEmpty)
+    {
+        LOG_INF("account window: closing the empty window whose address went to the browser");
+        closeWindowLater();
+    }
 
 refuse:
     // Qt WebEngine drops the page's scripts after it refuses a link click, which includes a
@@ -988,11 +1015,94 @@ void CloudAccountPage::registerEmptyCoolPageScript()
     scripts().insert(emptyCoolPage);
 }
 
-/// The request is never opened in a page, so the app shows no new window.
+/// A window opened on a click, on the account's site or empty from a page there,
+/// opens as an account window. Others with an address go to the system browser.
 void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
 {
-    LOG_INF("account window: opening in the system browser");
-    openInSystemBrowser(request.requestedUrl());
+    const QUrl requested = request.requestedUrl();
+    const bool isEmpty = Uri::isEmptyAddress(requested.toString().toStdString());
+    const bool isOtherSite = originOf(requested) != _integratorOrigin;
+    if (!isEmpty && isOtherSite)
+    {
+        LOG_INF("account window: opening in the system browser");
+        openInSystemBrowser(requested);
+        return;
+    }
+
+    const bool isUserInitiated = request.isUserInitiated();
+    if (!isUserInitiated && isEmpty)
+    {
+        LOG_WRN("account window: refused: a page opened an empty window without a click");
+        return;
+    }
+
+    if (!isUserInitiated)
+    {
+        LOG_INF("account window: a window opened without a click goes to the system browser");
+        openInSystemBrowser(requested);
+        return;
+    }
+
+    LOG_INF("account window: opening a new account window, as a browser opens a tab");
+    CloudAccountWindow* window = makeAccountWindow(_integratorOrigin, profile(), _accountId);
+    window->page()->_isNewWindow = true;
+    // As in a browser, only a window that a page opened closes on window.close.
+    connect(window->page(), &QWebEnginePage::windowCloseRequested, window, &QWidget::close);
+    request.openIn(window->page());
+
+    // A new window has the origin of the frame that opened it until a page commits there. It
+    // stays hidden until the page reports its origin, in a world its scripts cannot change.
+    const QPointer<CloudAccountWindow> pending(window);
+    const auto showIfOpenedBySite = [pending](const QVariant& origin) {
+        if (!pending)
+        {
+            LOG_DBG("account window: the new window closed before its origin was known");
+            return;
+        }
+
+        if (!origin.isValid())
+        {
+            // The page can be going away with the window, so the close waits for the event loop.
+            LOG_WRN("account window: refused: the new window's origin is not known");
+            QTimer::singleShot(0, pending.data(), &QWidget::close);
+            return;
+        }
+
+        if (originOf(QUrl(origin.toString())) != pending->page()->_integratorOrigin)
+        {
+            LOG_WRN("account window: refused: a frame from another site filled a new window");
+
+            // Qt can still post a download that points to the window's page,
+            // so the page stays for a few seconds before the window closes.
+            QTimer::singleShot(REFUSED_WINDOW_CLOSE_DELAY, pending.data(), &QWidget::close);
+            return;
+        }
+
+        pending->show();
+    };
+
+    const QString originScript = QStringLiteral("self.origin");
+    const quint32 world = QWebEngineScript::ApplicationWorld;
+    const auto checkOrigin = [pending, originScript, world, showIfOpenedBySite]() {
+        pending->page()->runJavaScript(originScript, world, showIfOpenedBySite);
+    };
+
+    // An address can answer 204 and leave the empty document, with the opener's origin, in the
+    // window, so the check waits for the first load to end.
+    if (!isEmpty)
+    {
+        connect(window->page(), &QWebEnginePage::loadFinished, window, checkOrigin,
+                Qt::SingleShotConnection);
+        return;
+    }
+
+    checkOrigin();
+}
+
+void CloudAccountPage::closeWindowLater()
+{
+    QWidget* window = QWebEngineView::forPage(this)->window();
+    QTimer::singleShot(0, window, &QWidget::close);
 }
 
 bool CloudAccountPage::opensInServerEditor(QUrl const & origin) const {
