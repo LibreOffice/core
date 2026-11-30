@@ -49,6 +49,8 @@
 #include <o3tl/safeint.hxx>
 #include <osl/diagnose.h>
 
+#include <limits>
+
 // TODO : Threaded pivot cache operation is disabled until we can figure out
 // ways to make the edit engine and number formatter codes thread-safe in a
 // proper fashion.
@@ -709,7 +711,7 @@ bool ScDPCache::InitFromColumns(std::vector<SourceColumn>&& rColumns)
 {
     Clear();
 
-    if (rColumns.empty())
+    if (rColumns.empty() || rColumns.size() > o3tl::make_unsigned(std::numeric_limits<SCCOL>::max()))
         return false;
 
     const size_t nRecordCount = rColumns[0].maData.size();
