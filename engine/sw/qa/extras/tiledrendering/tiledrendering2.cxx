@@ -5921,6 +5921,12 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testManageChangesSelectWhileOtherView
     SwTestViewCallback aView2;
     SwWrtShell* pWrtShell2 = getSwDocShell()->GetView()->GetWrtShellPtr();
     CPPUNIT_ASSERT(pWrtShell2 != pWrtShell1);
+    // A view that joins starts at the start of the document, so move the second view into the plain
+    // paragraph too:
+    pWrtShell2->SttEndDoc(/*bStt=*/true);
+    pWrtShell2->Down(/*bSelect=*/false);
+    pWrtShell2->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
+    Scheduler::ProcessEventsToIdle();
     dispatchCommand(mxComponent, u".uno:AcceptTrackedChanges"_ustr, {});
     Scheduler::ProcessEventsToIdle();
     OUString sDialogId;
