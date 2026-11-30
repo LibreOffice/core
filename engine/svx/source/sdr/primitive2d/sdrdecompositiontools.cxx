@@ -59,6 +59,9 @@
 
 // for SlideBackgroundFillPrimitive2D
 #include <svx/sdr/primitive2d/svx_primitivetypes2d.hxx>
+#include <svx/VectorObjectContent.hxx>
+#include <basegfx/matrix/b2dhommatrixtools.hxx>
+#include <tools/json_writer.hxx>
 #include <svx/unoapi.hxx>
 #include <svx/svdpage.hxx>
 #include <sdr/primitive2d/sdrattributecreator.hxx>
@@ -313,10 +316,6 @@ Primitive2DReference SlideBackgroundFillPrimitive2D::create2DDecomposition(
 
     // Get PageRange
     const basegfx::B2DRange aPageRange(0.0, 0.0, aPageSize.getX(), aPageSize.getY());
-
-    // if local geometry does not overlap with PageRange, nothing will be shown, we are done
-    if(!aPageRange.overlaps(aPolygonRange))
-        return nullptr;
 
     // create FillPrimitive2D with the geometry (the PolyPolygon) and
     // the page's definitonRange to:
@@ -991,5 +990,21 @@ sal_uInt32 SlideBackgroundFillPrimitive2D::getPrimitive2DID() const
         }
 
 } // end of namespace
+
+bool svx::vector::writeSvxPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPrimitive,
+                                     tools::JsonWriter& rWriter, double fScaleFactor)
+{
+    if (rPrimitive.getPrimitive2DID() != PRIMITIVE2D_ID_SLIDEBACKGROUNDFILLPRIMITIVE2D)
+        return false;
+
+    // the outline alone travels; the page's own fill is what shows through it
+    basegfx::B2DPolyPolygon aPath(
+        static_cast<const drawinglayer::primitive2d::SlideBackgroundFillPrimitive2D&>(rPrimitive)
+            .getB2DPolyPolygon());
+    aPath.transform(basegfx::utils::createScaleB2DHomMatrix(fScaleFactor, fScaleFactor));
+    rWriter.put("type", "slideBackgroundFill");
+    rWriter.put("path", basegfx::utils::exportToSvgD(aPath, true, true, false));
+    return true;
+}
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -52,6 +52,11 @@ namespace drawinglayer::geometry
 class ViewInformation2D;
 }
 
+namespace drawinglayer::primitive2d
+{
+class BasePrimitive2D;
+}
+
 namespace tools
 {
 class JsonWriter;
@@ -783,6 +788,15 @@ SVXCORE_DLLPUBLIC basegfx::B2DHomMatrix boxTransformation(const tools::Rectangle
 /// x' = a * x + c * y + e and y' = b * x + d * y + f.
 SVXCORE_DLLPUBLIC void writeEntryBox(tools::JsonWriter& rWriter, const tools::Rectangle& rBox,
                                      const basegfx::B2DHomMatrix& rTransformation);
+
+/** Writes the type and fields of a primitive svx defines, for the writer of the vector content,
+    and returns false for one it does not know. A shape filled with the slide background is
+    written as "slideBackgroundFill" with its outline as "path", scaled by fScaleFactor: what it
+    shows is the background fill of the page under the outline, which the client draws from the
+    page it has. */
+SVXCORE_DLLPUBLIC bool
+writeSvxPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPrimitive,
+                  tools::JsonWriter& rWriter, double fScaleFactor);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

@@ -75,6 +75,7 @@
 #include <svx/sdtagitm.hxx>
 #include <svx/sdtfsitm.hxx>
 #include <svx/xfillit0.hxx>
+#include <svx/xfilluseslidebackgrounditem.hxx>
 #include <svx/xflclit.hxx>
 #include <svx/xfltrit.hxx>
 #include <svx/xlnedit.hxx>
@@ -10113,6 +10114,54 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testEngineGhostForNamesWhatLooksItsOw
     CPPUNIT_ASSERT_EQUAL(size_t(2), aFat.size());
     CPPUNIT_ASSERT_EQUAL(std::string("scale"), aFat[0]);
     CPPUNIT_ASSERT_EQUAL(std::string("shear"), aFat[1]);
+}
+
+namespace
+{
+/// Whether a primitive of that type is among the primitives of the tree, however deep.
+bool holdsPrimitive(const boost::property_tree::ptree& rPrimitives, std::string_view aType,
+                    boost::property_tree::ptree& rFound)
+{
+    for (const auto& rPrimitive : rPrimitives)
+    {
+        if (rPrimitive.second.get<std::string>("type", "") == aType)
+        {
+            rFound = rPrimitive.second;
+            return true;
+        }
+        if (const auto oChildren = rPrimitive.second.get_child_optional("children"))
+            if (holdsPrimitive(*oChildren, aType, rFound))
+                return true;
+    }
+    return false;
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideBackgroundFillTravelsAsItsOutline)
+{
+    // a shape filled with the slide background shows the page's background fill under it, which
+    // the client draws from the page itself, so the shape names its outline only
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdDrawDocument* pDocument = pXImpressDocument->GetDoc();
+    SdPage* pSlide = pDocument->GetSdPage(0, PageKind::Standard);
+    rtl::Reference<SdrRectObj> xRectangle
+        = new SdrRectObj(*pDocument, ::tools::Rectangle(1000, 1000, 6000, 3000));
+    // the mode is read where the shape has no fill of its own
+    xRectangle->SetMergedItem(XFillStyleItem(css::drawing::FillStyle_NONE));
+    xRectangle->SetMergedItem(XFillUseSlideBackgroundItem(true));
+    pSlide->InsertObject(xRectangle.get());
+
+    const boost::property_tree::ptree aReply = vectorReplyOf(pXImpressDocument, pSlide);
+    boost::property_tree::ptree aFill;
+    bool bFound = false;
+    for (const auto& rEntry : aReply.get_child("objects"))
+        if (rEntry.second.get<sal_uInt64>("id", 0) == xRectangle->GetUniqueID())
+            bFound = holdsPrimitive(rEntry.second.get_child("primitives"), "slideBackgroundFill",
+                                    aFill);
+    CPPUNIT_ASSERT(bFound);
+    // the outline in twips: the shape is 5000 wide in the model's unit
+    const std::string aPath = aFill.get<std::string>("path");
+    CPPUNIT_ASSERT_MESSAGE(aPath, aPath.find("2834.64566929134") != std::string::npos);
 }
 
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetMotionPath)

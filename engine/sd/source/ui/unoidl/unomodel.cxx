@@ -3523,6 +3523,8 @@ private:
     {
         moProcessor.emplace(rWriter);
         moProcessor->setScaleFactor(constTwipConversionFactor);
+        // the primitives svx defines, a shape filled with the slide background for one
+        moProcessor->setExternalPrimitiveWriter(&svx::vector::writeSvxPrimitive);
         mpModel->getVectorResources().attachTo(*moProcessor);
 
         maViewInformation = viewInformationFor(pPage);
