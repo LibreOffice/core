@@ -550,6 +550,27 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest4, testTdf148148_5)
     CPPUNIT_ASSERT_EQUAL(u"   -1"_ustr, lcl_translitTest(*pDoc, *pCursor, TF::UPPERCASE_LOWERCASE));
 }
 
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest4, testTdf173153_half_to_full_width_conversion)
+{
+    using TF = TransliterationFlags;
+
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->SttEndDoc(/*bStt=*/false);
+    pWrtShell->Insert(u"ﾌﾟﾛﾊﾟﾃｨ"_ustr);
+    pWrtShell->SelAll();
+
+    SwShellCursor* pCursor = pWrtShell->getShellCursor(false);
+
+    // ﾌﾟﾛﾊﾟﾃｨ should convert to プロパティ
+    // Without fix, fails with:
+    // - Expected: プロパティ
+    // - Actual  : ﾌﾟﾛﾊﾟﾃｨ
+    CPPUNIT_ASSERT_EQUAL(u"プロパティ"_ustr,
+                         lcl_translitTest(*pDoc, *pCursor, TF::HALFWIDTH_FULLWIDTH));
+}
+
 CPPUNIT_TEST_FIXTURE(SwUiWriterTest4, testTdf96943)
 {
     // Enable hide whitespace mode.
