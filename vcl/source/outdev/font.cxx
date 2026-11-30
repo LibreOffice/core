@@ -471,7 +471,7 @@ void OutputDevice::ImplClearAllFontData(bool bNewFontLists)
     {
         OutputDevice *pDevice = pFrame->GetOutDev();
         pDevice->mpGraphics->ClearDevFontCache();
-        pDevice->mpGraphics->GetDevFontList(pFrame->mpWindowImpl->mpFrameData->mxFontCollection.get());
+        pDevice->mpGraphics->GetDevFontList(pSVData->maGDIData.mxScreenFontList.get());
     }
 }
 
