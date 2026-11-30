@@ -26,65 +26,58 @@
 
 class KeyEvent;
 
-
 namespace vcl
 {
+typedef const void* StringEntryIdentifier;
 
+//= ISearchableStringList
 
-    typedef const void* StringEntryIdentifier;
+// TODO: consolidate this with vcl::IMnemonicEntryList
+class SAL_NO_VTABLE VCL_DLLPUBLIC ISearchableStringList
+{
+public:
+    /** returns the current entry in the list of searchable strings.
 
+        Search operations will start with this entry.
+    */
+    virtual StringEntryIdentifier CurrentEntry(OUString& _out_entryText) const = 0;
 
-    //= ISearchableStringList
+    /** returns the next entry in the list.
 
-    // TODO: consolidate this with vcl::IMnemonicEntryList
-    class SAL_NO_VTABLE VCL_DLLPUBLIC ISearchableStringList
-    {
-    public:
-        /** returns the current entry in the list of searchable strings.
+        The implementation is expected to wrap around. That is, if the given entry denotes the last
+        entry in the list, then NextEntry should return the first entry.
+    */
+    virtual StringEntryIdentifier NextEntry(StringEntryIdentifier _currentEntry,
+                                            OUString& _out_entryText) const = 0;
 
-            Search operations will start with this entry.
-        */
-        virtual StringEntryIdentifier   CurrentEntry( OUString& _out_entryText ) const = 0;
+    /** selects a given entry */
+    virtual void SelectEntry(StringEntryIdentifier _entry) = 0;
 
-        /** returns the next entry in the list.
+protected:
+    ~ISearchableStringList() {}
+};
 
-            The implementation is expected to wrap around. That is, if the given entry denotes the last
-            entry in the list, then NextEntry should return the first entry.
-        */
-        virtual StringEntryIdentifier   NextEntry( StringEntryIdentifier _currentEntry, OUString& _out_entryText ) const = 0;
+//= QuickSelectionEngine
 
-        /** selects a given entry
-        */
-        virtual void                    SelectEntry( StringEntryIdentifier _entry ) = 0;
+struct QuickSelectionEngine_Data;
+class VCL_DLLPUBLIC QuickSelectionEngine
+{
+public:
+    QuickSelectionEngine(ISearchableStringList& _entryList);
+    ~QuickSelectionEngine();
 
-    protected:
-        ~ISearchableStringList() {}
-    };
+    bool HandleKeyEvent(const KeyEvent& _rKEvt);
+    void Reset();
 
+private:
+    ::std::unique_ptr<QuickSelectionEngine_Data> m_pData;
 
-    //= QuickSelectionEngine
-
-    struct QuickSelectionEngine_Data;
-    class VCL_DLLPUBLIC QuickSelectionEngine
-    {
-    public:
-        QuickSelectionEngine( ISearchableStringList& _entryList );
-        ~QuickSelectionEngine();
-
-        bool    HandleKeyEvent( const KeyEvent& _rKEvt );
-        void    Reset();
-
-    private:
-        ::std::unique_ptr< QuickSelectionEngine_Data >    m_pData;
-
-    private:
-        QuickSelectionEngine( const QuickSelectionEngine& ) = delete;
-        QuickSelectionEngine& operator=( const QuickSelectionEngine& ) = delete;
-    };
-
+private:
+    QuickSelectionEngine(const QuickSelectionEngine&) = delete;
+    QuickSelectionEngine& operator=(const QuickSelectionEngine&) = delete;
+};
 
 } // namespace vcl
-
 
 #endif // INCLUDED_VCL_QUICKSELECTIONENGINE_HXX
 
