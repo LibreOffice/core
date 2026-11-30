@@ -770,4 +770,24 @@ class standardFilter(UITestCase):
             for i in range(3, 9):
                 self.assertTrue(is_row_hidden(calc_doc, i))
 
+    def test_standard_filter_clear_resets_first_condition(self):
+        with self.ui_test.create_doc_in_start_center("calc"):
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 3)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter", close_button="cancel") as xDialog:
+                xfield1 = xDialog.getChild("field1")
+                xcond1 = xDialog.getChild("cond1")
+                xval1 = xDialog.getChild("val1")
+                select_by_text(xfield1, "n")
+                xval1.executeAction("TYPE", mkPropertyValues({"TEXT": "Empty"}))
+                self.assertEqual("false", get_state_as_dict(xcond1)["Enabled"])
+
+                # Clear sets the whole first condition back, and its condition can be picked again.
+                xDialog.getChild("clear").executeAction("CLICK", tuple())
+                self.assertEqual("- none -", get_state_as_dict(xfield1)["SelectEntryText"])
+                self.assertEqual("=", get_state_as_dict(xcond1)["SelectEntryText"])
+                self.assertEqual("true", get_state_as_dict(xcond1)["Enabled"])
+                self.assertEqual("", get_state_as_dict(xval1)["Text"])
+
 # vim: set shiftwidth=4 softtabstop=4 expandtab:

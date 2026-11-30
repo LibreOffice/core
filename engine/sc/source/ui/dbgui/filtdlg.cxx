@@ -443,6 +443,13 @@ void ScFilterDlg::SetRowSensitive(size_t nRow, bool bSensitive)
     maRows[nRow]->m_xBtnRemove->set_sensitive(bSensitive || nRow > 0);
 }
 
+void ScFilterDlg::ClearFirstRow()
+{
+    theQueryData.GetEntry(0).Clear();
+    FillRow(0, 0, false);
+    SetRowSensitive(0, true);
+}
+
 void ScFilterDlg::ClearEntriesFrom(size_t nEntry)
 {
     SCSIZE nCount = theQueryData.GetEntryCount();
@@ -731,15 +738,8 @@ IMPL_LINK( ScFilterDlg, BtnClearHdl, weld::Button&, rBtn, void )
         return;
 
     RemoveRowsFrom(1);
-    RefreshRows();
-
-    // clear the first condition
-    maRows[0]->m_xLbField->set_active(0);
-    maRows[0]->m_xLbCond->set_active(0);
-    ClearValueList(1);
-
-    // clear query data objects
     ClearEntriesFrom(0);
+    ClearFirstRow();
     UpdateAddCondition();
 }
 
@@ -1016,13 +1016,7 @@ IMPL_LINK( ScFilterDlg, BtnRemoveHdl, weld::Button&, rBtn, void )
 
     // Special handling if the very first row was cleared
     if (!theQueryData.GetEntry(0).bDoQuery)
-    {
-        maRows[0]->m_xLbField->set_active(0);
-        maRows[0]->m_xLbField->set_sensitive(true);
-        maRows[0]->m_xLbCond->set_active(0);
-        maRows[0]->m_xLbCond->set_sensitive(true);
-        ClearValueList(1);
-    }
+        ClearFirstRow();
     UpdateAddCondition();
 }
 
