@@ -195,10 +195,12 @@ bool TextSearch::SearchForward( const OUString &rStr,
                     sal_Int32* pStart, sal_Int32* pEnd,
                     css::util::SearchResult* pRes)
 {
+    if( !xTextSearch.is() )
+        return false;
     bool bRet = false;
     try
     {
-        if( xTextSearch.is() )
+        if (pRes)
         {
             SearchResult aRet( xTextSearch->searchForward( rStr, *pStart, *pEnd ));
             if( aRet.subRegExpressions > 0 )
@@ -210,8 +212,24 @@ bool TextSearch::SearchForward( const OUString &rStr,
                 // lower pos. and end
                 *pStart = aRet.startOffset[ 0 ];
                 *pEnd = aRet.endOffset[ 0 ];
-                if( pRes )
-                    *pRes = std::move(aRet);
+                *pRes = std::move(aRet);
+            }
+        }
+        else
+        {
+            sal_Int32 subRegExpressions = 0;
+            boost::container::small_vector<sal_Int32, 4> startOffset;
+            boost::container::small_vector<sal_Int32, 4> endOffset;
+            xTextSearch->searchForward2( rStr, *pStart, *pEnd, subRegExpressions, startOffset, endOffset );
+            if( subRegExpressions > 0 )
+            {
+                bRet = true;
+                // the XTextsearch returns in startOffset the higher position
+                // and the endposition is always exclusive.
+                // The caller of this function will have in startPos the
+                // lower pos. and end
+                *pStart = startOffset[ 0 ];
+                *pEnd = endOffset[ 0 ];
             }
         }
     }
@@ -225,10 +243,12 @@ bool TextSearch::SearchForward( const OUString &rStr,
 bool TextSearch::SearchBackward( const OUString & rStr, sal_Int32* pStart,
                                 sal_Int32* pEnd, SearchResult* pRes )
 {
+    if( !xTextSearch.is() )
+        return false;
     bool bRet = false;
     try
     {
-        if( xTextSearch.is() )
+        if (pRes)
         {
             SearchResult aRet( xTextSearch->searchBackward( rStr, *pStart, *pEnd ));
             if( aRet.subRegExpressions )
@@ -242,6 +262,23 @@ bool TextSearch::SearchBackward( const OUString & rStr, sal_Int32* pStart,
                 *pStart = aRet.endOffset[ 0 ];
                 if( pRes )
                     *pRes = std::move(aRet);
+            }
+        }
+        else
+        {
+            sal_Int32 subRegExpressions = 0;
+            boost::container::small_vector<sal_Int32, 4> startOffset;
+            boost::container::small_vector<sal_Int32, 4> endOffset;
+            xTextSearch->searchBackward2( rStr, *pStart, *pEnd, subRegExpressions, startOffset, endOffset );
+            if( subRegExpressions )
+            {
+                bRet = true;
+                // the XTextsearch returns in startOffset the higher position
+                // and the endposition is always exclusive.
+                // The caller of this function will have in startPos the
+                // lower pos. and end
+                *pEnd = startOffset[ 0 ];
+                *pStart = endOffset[ 0 ];
             }
         }
     }

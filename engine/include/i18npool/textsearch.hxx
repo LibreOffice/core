@@ -25,6 +25,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <rtl/ref.hxx>
 #include <unicode/uversion.h>
+#include <boost/container/small_vector.hpp>
 
 #include <unordered_map>
 #include <memory>
@@ -62,9 +63,12 @@ class I18NPOOL_DLLPUBLIC TextSearch final : public cppu::WeakImplHelper
     rtl::Reference< i18npool::TransliterationImpl > xTranslit2;
 
     // define a function pointer for the different search methods
-    typedef css::util::SearchResult
+    typedef void
         (TextSearch::*FnSrch)( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
 
     FnSrch fnForward;
     FnSrch fnBackward;
@@ -83,24 +87,32 @@ class I18NPOOL_DLLPUBLIC TextSearch final : public cppu::WeakImplHelper
     void MakeBackwardTab2();
     sal_Int32 GetDiff( const sal_Unicode ) const;
     /// @throws cpo::uno::RuntimeException
-    css::util::SearchResult
-        NSrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+    void NSrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
     /// @throws cpo::uno::RuntimeException
-    css::util::SearchResult
-        NSrchBkwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+    void NSrchBkwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
 
     // Members and methods for the regular expression search
     std::unique_ptr<U_ICU_NAMESPACE::RegexMatcher> pRegexMatcher;
     /// @throws cpo::uno::RuntimeException
-    css::util::SearchResult
-        RESrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+    void RESrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
     /// @throws cpo::uno::RuntimeException
-    css::util::SearchResult
-        RESrchBkwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+    void RESrchBkwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
     void RESrchPrepare( const css::util::SearchOptions2&);
 
     // Members and methods for the "Weight Levenshtein-Distance" search
@@ -108,13 +120,17 @@ class I18NPOOL_DLLPUBLIC TextSearch final : public cppu::WeakImplHelper
     std::unique_ptr<WLevDistance> pWLD;
     cpo::uno::Reference < css::i18n::XBreakIterator > xBreak;
     /// @throws cpo::uno::RuntimeException
-    css::util::SearchResult
-        ApproxSrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+    void ApproxSrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
     /// @throws cpo::uno::RuntimeException
-    css::util::SearchResult
-        ApproxSrchBkwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+    void ApproxSrchBkwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
 
     // Members and methods for the wildcard search
     OUString    maWildcardReversePattern;
@@ -122,13 +138,17 @@ class I18NPOOL_DLLPUBLIC TextSearch final : public cppu::WeakImplHelper
     sal_uInt32  mcWildcardEscapeChar;
     bool        mbWildcardAllowSubstring;
     /// @throws cpo::uno::RuntimeException
-    css::util::SearchResult
-        WildcardSrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+    void WildcardSrchFrwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
     /// @throws cpo::uno::RuntimeException
-    css::util::SearchResult
-        WildcardSrchBkwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
-                                sal_Int32 startPos, sal_Int32 endPos );
+    void WildcardSrchBkwrd( std::unique_lock<std::mutex>& rGuard, const OUString& searchStr,
+                                sal_Int32 startPos, sal_Int32 endPos,
+                                sal_Int32& rSubRegExpressions,
+                                boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                boost::container::small_vector<sal_Int32, 4>& rEndOffset );
 
     bool IsDelimiter( const OUString& rStr, sal_Int32 nPos ) const;
 
@@ -156,6 +176,15 @@ public:
     virtual OUString getImplementationName() override;
     virtual bool supportsService(const OUString& ServiceName) override;
     virtual cpo::uno::Sequence< OUString > getSupportedServiceNames() override;
+
+    void searchForward2( const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos,
+                        sal_Int32& rSubRegExpressions,
+                        boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                        boost::container::small_vector<sal_Int32, 4>& rEndOffset);
+    void searchBackward2( const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos,
+                        sal_Int32& rSubRegExpressions,
+                        boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                        boost::container::small_vector<sal_Int32, 4>& rEndOffset);
 };
 
 } // namespace i18npool

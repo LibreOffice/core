@@ -28,6 +28,7 @@
 #include <com/sun/star/i18n/CharacterClassification.hpp>
 #include <com/sun/star/i18n/KCharacterType.hpp>
 #include <com/sun/star/i18n/Transliteration.hpp>
+#include <comphelper/sequence.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <cppuhelper/weak.hxx>
 #include <i18nutil/transliteration.hxx>
@@ -332,9 +333,21 @@ static sal_Int32 FindPosInSeq_Impl( const boost::container::small_vector<sal_Int
 
 SearchResult TextSearch::searchForward( const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos )
 {
-    std::unique_lock g(m_aMutex);
+    SearchResult aRes;
+    boost::container::small_vector<sal_Int32, 4> aStartOffset;
+    boost::container::small_vector<sal_Int32, 4> aEndOffset;
+    searchForward2(searchStr, startPos, endPos, aRes.subRegExpressions, aStartOffset, aEndOffset);
+    aRes.startOffset = comphelper::containerToSequence(aStartOffset);
+    aRes.endOffset = comphelper::containerToSequence(aEndOffset);
+    return aRes;
+}
 
-    SearchResult sres;
+void TextSearch::searchForward2( const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos,
+                        sal_Int32& rSubRegExpressions,
+                        boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                        boost::container::small_vector<sal_Int32, 4>& rEndOffset )
+{
+    std::unique_lock g(m_aMutex);
 
     OUString in_str(searchStr);
 
@@ -382,35 +395,33 @@ SearchResult TextSearch::searchForward( const OUString& searchStr, sal_Int32 sta
             ? FindPosInSeq_Impl( offset, endPos )
             : in_str.getLength();
 
-        sres = (this->*fnForward)( g, in_str, newStartPos, newEndPos );
+        (this->*fnForward)( g, in_str, newStartPos, newEndPos, rSubRegExpressions, rStartOffset, rEndOffset );
 
         // Map offsets back to untransliterated string.
         const sal_Int32 nOffsets = offset.size();
         if (nOffsets)
         {
-            auto sres_startOffsetRange = asNonConstRange(sres.startOffset);
-            auto sres_endOffsetRange = asNonConstRange(sres.endOffset);
             // For regex nGroups is the number of groups+1 with group 0 being
             // the entire match.
-            const sal_Int32 nGroups = sres.startOffset.getLength();
+            const sal_Int32 nGroups = rStartOffset.size();
             for ( sal_Int32 k = 0; k < nGroups; k++ )
             {
-                const sal_Int32 nStart = sres.startOffset[k];
+                const sal_Int32 nStart = rStartOffset[k];
                 // Result offsets are negative (-1) if a group expression was
                 // not matched.
                 if (nStart >= 0)
-                    sres_startOffsetRange[k] = (nStart < nOffsets ? offset[nStart] : (offset[nOffsets - 1] + 1));
+                    rStartOffset[k] = (nStart < nOffsets ? offset[nStart] : (offset[nOffsets - 1] + 1));
                 // JP 20.6.2001: end is ever exclusive and then don't return
                 //               the position of the next character - return the
                 //               next position behind the last found character!
                 //               "a b c" find "b" must return 2,3 and not 2,4!!!
-                const sal_Int32 nStop = sres.endOffset[k];
+                const sal_Int32 nStop = rEndOffset[k];
                 if (nStop >= 0)
                 {
                     if (nStop > 0)
-                        sres_endOffsetRange[k] = offset[(nStop <= nOffsets ? nStop : nOffsets) - 1] + 1;
+                        rEndOffset[k] = offset[(nStop <= nOffsets ? nStop : nOffsets) - 1] + 1;
                     else
-                        sres_endOffsetRange[k] = offset[0];
+                        rEndOffset[k] = offset[0];
                 }
             }
         }
@@ -420,12 +431,14 @@ SearchResult TextSearch::searchForward( const OUString& searchStr, sal_Int32 sta
         if ( bReplaceApostrophe )
             in_str = in_str.replace(u'\u2019', '\'');
 
-        sres = (this->*fnForward)( g, in_str, startPos, endPos );
+        (this->*fnForward)( g, in_str, startPos, endPos, rSubRegExpressions, rStartOffset, rEndOffset );
     }
 
     if ( xTranslit2.is() && aSrchPara.AlgorithmType2 != SearchAlgorithms2::REGEXP)
     {
-        SearchResult sres2;
+        sal_Int32 aSubRegExpressions2 = 0;
+        boost::container::small_vector<sal_Int32, 4> aStartOffset2;
+        boost::container::small_vector<sal_Int32, 4> aEndOffset2;
 
         in_str = searchStr;
         boost::container::small_vector<sal_Int32, 64> offset( in_str.getLength());
@@ -441,39 +454,56 @@ SearchResult TextSearch::searchForward( const OUString& searchStr, sal_Int32 sta
             endPos = in_str.getLength();
 
         bUsePrimarySrchStr = false;
-        sres2 = (this->*fnForward)( g, in_str, startPos, endPos );
-        auto sres2_startOffsetRange = asNonConstRange(sres2.startOffset);
-        auto sres2_endOffsetRange = asNonConstRange(sres2.endOffset);
+        (this->*fnForward)( g, in_str, startPos, endPos, aSubRegExpressions2, aStartOffset2, aEndOffset2 );
 
-        for ( int k = 0; k < sres2.startOffset.getLength(); k++ )
+        for ( size_t k = 0; k < aStartOffset2.size(); k++ )
         {
-            if (sres2.startOffset[k])
-                sres2_startOffsetRange[k] = offset[sres2.startOffset[k]-1] + 1;
-            if (sres2.endOffset[k])
-                sres2_endOffsetRange[k] = offset[sres2.endOffset[k]-1] + 1;
+            if (aStartOffset2[k])
+                aStartOffset2[k] = offset[aStartOffset2[k]-1] + 1;
+            if (aEndOffset2[k])
+                aEndOffset2[k] = offset[aEndOffset2[k]-1] + 1;
         }
 
         // pick first and long one
-        if ( sres.subRegExpressions == 0)
-            return sres2;
-        if ( sres2.subRegExpressions == 1)
+        if ( rSubRegExpressions == 0)
         {
-            if ( sres.startOffset[0] > sres2.startOffset[0])
-                return sres2;
-            else if ( sres.startOffset[0] == sres2.startOffset[0] &&
-                    sres.endOffset[0] < sres2.endOffset[0])
-                return sres2;
+            rSubRegExpressions = aSubRegExpressions2;
+            rStartOffset = std::move(aStartOffset2);
+            rEndOffset = std::move(aEndOffset2);
+            return;
+        }
+        if ( aSubRegExpressions2 == 1)
+        {
+            if (( rStartOffset[0] > aStartOffset2[0])
+                || ( rStartOffset[0] == aStartOffset2[0] &&
+                     rEndOffset[0] < aEndOffset2[0]))
+            {
+                rSubRegExpressions = aSubRegExpressions2;
+                rStartOffset = std::move(aStartOffset2);
+                rEndOffset = std::move(aEndOffset2);
+                return;
+            }
         }
     }
-
-    return sres;
 }
 
 SearchResult TextSearch::searchBackward( const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos )
 {
-    std::unique_lock g(m_aMutex);
+    SearchResult aRes;
+    boost::container::small_vector<sal_Int32, 4> aStartOffset;
+    boost::container::small_vector<sal_Int32, 4> aEndOffset;
+    searchBackward2(searchStr, startPos, endPos, aRes.subRegExpressions, aStartOffset, aEndOffset);
+    aRes.startOffset = comphelper::containerToSequence(aStartOffset);
+    aRes.endOffset = comphelper::containerToSequence(aEndOffset);
+    return aRes;
+}
 
-    SearchResult sres;
+void TextSearch::searchBackward2( const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos,
+                        sal_Int32& rSubRegExpressions,
+                        boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                        boost::container::small_vector<sal_Int32, 4>& rEndOffset )
+{
+    std::unique_lock g(m_aMutex);
 
     OUString in_str(searchStr);
 
@@ -504,36 +534,34 @@ SearchResult TextSearch::searchBackward( const OUString& searchStr, sal_Int32 st
         // if (pRegexMatcher && startPos < searchStr.getLength())
         // but that appears to be impossible with ICU regex
 
-        sres = (this->*fnBackward)( g, in_str, newStartPos, newEndPos );
+        (this->*fnBackward)( g, in_str, newStartPos, newEndPos, rSubRegExpressions, rStartOffset, rEndOffset );
 
         // Map offsets back to untransliterated string.
         const sal_Int32 nOffsets = offset.size();
         if (nOffsets)
         {
-            auto sres_startOffsetRange = asNonConstRange(sres.startOffset);
-            auto sres_endOffsetRange = asNonConstRange(sres.endOffset);
             // For regex nGroups is the number of groups+1 with group 0 being
             // the entire match.
-            const sal_Int32 nGroups = sres.startOffset.getLength();
+            const sal_Int32 nGroups = rStartOffset.size();
             for ( sal_Int32 k = 0; k < nGroups; k++ )
             {
-                const sal_Int32 nStart = sres.startOffset[k];
+                const sal_Int32 nStart = rStartOffset[k];
                 // Result offsets are negative (-1) if a group expression was
                 // not matched.
                 if (nStart >= 0)
                 {
                     if (nStart > 0)
-                        sres_startOffsetRange[k] = offset[(nStart <= nOffsets ? nStart : nOffsets) - 1] + 1;
+                        rStartOffset[k] = offset[(nStart <= nOffsets ? nStart : nOffsets) - 1] + 1;
                     else
-                        sres_startOffsetRange[k] = offset[0];
+                        rStartOffset[k] = offset[0];
                 }
                 // JP 20.6.2001: end is ever exclusive and then don't return
                 //               the position of the next character - return the
                 //               next position behind the last found character!
                 //               "a b c" find "b" must return 2,3 and not 2,4!!!
-                const sal_Int32 nStop = sres.endOffset[k];
+                const sal_Int32 nStop = rEndOffset[k];
                 if (nStop >= 0)
-                    sres_endOffsetRange[k] = (nStop < nOffsets ? offset[nStop] : (offset[nOffsets - 1] + 1));
+                    rEndOffset[k] = (nStop < nOffsets ? offset[nStop] : (offset[nOffsets - 1] + 1));
             }
         }
     }
@@ -542,12 +570,14 @@ SearchResult TextSearch::searchBackward( const OUString& searchStr, sal_Int32 st
         if ( bReplaceApostrophe )
             in_str = replacePunctuation(in_str);
 
-        sres = (this->*fnBackward)( g, in_str, startPos, endPos );
+        (this->*fnBackward)( g, in_str, startPos, endPos, rSubRegExpressions, rStartOffset, rEndOffset );
     }
 
     if ( xTranslit2.is() && aSrchPara.AlgorithmType2 != SearchAlgorithms2::REGEXP )
     {
-        SearchResult sres2;
+        sal_Int32 aSubRegExpressions2 = 0;
+        boost::container::small_vector<sal_Int32, 4> aStartOffset2;
+        boost::container::small_vector<sal_Int32, 4> aEndOffset2;
 
         in_str = searchStr;
         boost::container::small_vector<sal_Int32, 64> offset( in_str.getLength());
@@ -563,32 +593,37 @@ SearchResult TextSearch::searchBackward( const OUString& searchStr, sal_Int32 st
             endPos = FindPosInSeq_Impl( offset, endPos );
 
         bUsePrimarySrchStr = false;
-        sres2 = (this->*fnBackward)( g, in_str, startPos, endPos );
-        auto sres2_startOffsetRange = asNonConstRange(sres2.startOffset);
-        auto sres2_endOffsetRange = asNonConstRange(sres2.endOffset);
+        (this->*fnBackward)( g, in_str, startPos, endPos, aSubRegExpressions2, aStartOffset2, aEndOffset2 );
 
-        for( int k = 0; k < sres2.startOffset.getLength(); k++ )
+        for( size_t k = 0; k < aStartOffset2.size(); k++ )
         {
-            if (sres2.startOffset[k])
-                sres2_startOffsetRange[k] = offset[sres2.startOffset[k]-1]+1;
-            if (sres2.endOffset[k])
-                sres2_endOffsetRange[k] = offset[sres2.endOffset[k]-1]+1;
+            if (aStartOffset2[k])
+                aStartOffset2[k] = offset[aStartOffset2[k]-1]+1;
+            if (aEndOffset2[k])
+                aEndOffset2[k] = offset[aEndOffset2[k]-1]+1;
         }
 
         // pick last and long one
-        if ( sres.subRegExpressions == 0 )
-            return sres2;
-        if ( sres2.subRegExpressions == 1 )
+        if ( rSubRegExpressions == 0 )
         {
-            if ( sres.startOffset[0] < sres2.startOffset[0] )
-                return sres2;
-            if ( sres.startOffset[0] == sres2.startOffset[0] &&
-                    sres.endOffset[0] > sres2.endOffset[0] )
-                return sres2;
+            rSubRegExpressions = aSubRegExpressions2;
+            rStartOffset = std::move(aStartOffset2);
+            rEndOffset = std::move(aEndOffset2);
+            return;
+        }
+        if ( aSubRegExpressions2 == 1 )
+        {
+            if (( rStartOffset[0] < aStartOffset2[0] )
+                || ( rStartOffset[0] == aStartOffset2[0] &&
+                     rEndOffset[0] > aEndOffset2[0] ))
+            {
+                rSubRegExpressions = aSubRegExpressions2;
+                rStartOffset = std::move(aStartOffset2);
+                rEndOffset = std::move(aEndOffset2);
+                return;
+            }
         }
     }
-
-    return sres;
 }
 
 
@@ -712,21 +747,23 @@ sal_Int32 TextSearch::GetDiff( const sal_Unicode cChr ) const
 }
 
 
-SearchResult TextSearch::NSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos )
+void TextSearch::NSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos,
+                        sal_Int32& rSubRegExpressions,
+                        boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                        boost::container::small_vector<sal_Int32, 4>& rEndOffset)
 {
-    SearchResult aRet;
-    aRet.subRegExpressions = 0;
+    rSubRegExpressions = 0;
 
     OUString sSearchKey = bUsePrimarySrchStr ? sSrchStr : sSrchStr2;
 
     sal_Int32 nSuchIdx = searchStr.getLength();
     sal_Int32 nEnd = endPos;
     if( !nSuchIdx || !sSearchKey.getLength() || sSearchKey.getLength() > nSuchIdx )
-        return aRet;
+        return;
 
 
     if( nEnd < sSearchKey.getLength() )   // position inside the search region ?
-        return aRet;
+        return;
 
     nEnd -= sSearchKey.getLength();
 
@@ -762,30 +799,31 @@ SearchResult TextSearch::NSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, c
                         break;
                 }
 
-                aRet.subRegExpressions = 1;
-                aRet.startOffset = { nCmpIdx };
-                aRet.endOffset = { nCmpIdx + sSearchKey.getLength() };
+                rSubRegExpressions = 1;
+                rStartOffset = { nCmpIdx };
+                rEndOffset = { nCmpIdx + sSearchKey.getLength() };
 
-                return aRet;
+                return;
             }
             else
                 nSuchIdx--;
         }
     }
-    return aRet;
 }
 
-SearchResult TextSearch::NSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/,const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos )
+void TextSearch::NSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/,const OUString& searchStr, sal_Int32 startPos, sal_Int32 endPos,
+                             sal_Int32& rSubRegExpressions,
+                             boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                             boost::container::small_vector<sal_Int32, 4>& rEndOffset)
 {
-    SearchResult aRet;
-    aRet.subRegExpressions = 0;
+    rSubRegExpressions = 0;
 
     OUString sSearchKey = bUsePrimarySrchStr ? sSrchStr : sSrchStr2;
 
     sal_Int32 nSuchIdx = searchStr.getLength();
     sal_Int32 nEnd = endPos;
     if( nSuchIdx == 0 || sSearchKey.isEmpty() || sSearchKey.getLength() > nSuchIdx)
-        return aRet;
+        return;
 
     if (bUsePrimarySrchStr)
         MakeBackwardTab();                  // create the jumptable
@@ -824,26 +862,25 @@ SearchResult TextSearch::NSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/,co
                         ( bAtEnd && bDelimBefore ) ||       // 3
                         ( bDelimBefore && bDelimBehind ))   // 4
                 {
-                    aRet.subRegExpressions = 1;
-                    aRet.startOffset = { nCmpIdx };
-                    aRet.endOffset = { nCmpIdx - sSearchKey.getLength() };
-                    return aRet;
+                    rSubRegExpressions = 1;
+                    rStartOffset = { nCmpIdx };
+                    rEndOffset = { nCmpIdx - sSearchKey.getLength() };
+                    return;
                 }
             }
             else
             {
-                aRet.subRegExpressions = 1;
-                aRet.startOffset = { nCmpIdx };
-                aRet.endOffset = { nCmpIdx - sSearchKey.getLength() };
-                return aRet;
+                rSubRegExpressions = 1;
+                rStartOffset = { nCmpIdx };
+                rEndOffset = { nCmpIdx - sSearchKey.getLength() };
+                return;
             }
         }
         nSuchIdx = GetDiff( searchStr[nCmpIdx - sSearchKey.getLength()] );
         if( nCmpIdx < nSuchIdx )
-            return aRet;
+            return;
         nCmpIdx -= nSuchIdx;
     }
-    return aRet;
 }
 
 void TextSearch::RESrchPrepare( const css::util::SearchOptions2& rOptions)
@@ -935,13 +972,15 @@ static bool lcl_findRegex(std::unique_ptr<icu::RegexMatcher> const& pRegexMatche
     return true;
 }
 
-SearchResult TextSearch::RESrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr,
-                                      sal_Int32 startPos, sal_Int32 endPos )
+void TextSearch::RESrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr,
+                              sal_Int32 startPos, sal_Int32 endPos,
+                              sal_Int32& rSubRegExpressions,
+                              boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                              boost::container::small_vector<sal_Int32, 4>& rEndOffset)
 {
-    SearchResult aRet;
-    aRet.subRegExpressions = 0;
+    rSubRegExpressions = 0;
     if( !pRegexMatcher)
-        return aRet;
+        return;
 
     if( endPos > searchStr.getLength())
         endPos = searchStr.getLength();
@@ -952,33 +991,31 @@ SearchResult TextSearch::RESrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, 
                                         searchStr.getLength());
     pRegexMatcher->reset( aSearchTargetStr);
     if (!lcl_findRegex( pRegexMatcher, startPos, endPos, nIcuErr))
-        return aRet;
+        return;
 
     // extract the result of the search
     const int nGroupCount = pRegexMatcher->groupCount();
-    aRet.subRegExpressions = nGroupCount + 1;
-    aRet.startOffset.realloc( aRet.subRegExpressions);
-    auto pstartOffset = aRet.startOffset.getArray();
-    aRet.endOffset.realloc( aRet.subRegExpressions);
-    auto pendOffset = aRet.endOffset.getArray();
-    pstartOffset[0] = pRegexMatcher->start( nIcuErr);
-    pendOffset[0]   = pRegexMatcher->end( nIcuErr);
+    rSubRegExpressions = nGroupCount + 1;
+    rStartOffset.resize( rSubRegExpressions);
+    rEndOffset.resize( rSubRegExpressions);
+    rStartOffset[0] = pRegexMatcher->start( nIcuErr);
+    rEndOffset[0]   = pRegexMatcher->end( nIcuErr);
     for( int i = 1; i <= nGroupCount; ++i) {
-        pstartOffset[i] = pRegexMatcher->start( i, nIcuErr);
-        pendOffset[i]   = pRegexMatcher->end( i, nIcuErr);
+        rStartOffset[i] = pRegexMatcher->start( i, nIcuErr);
+        rEndOffset[i]   = pRegexMatcher->end( i, nIcuErr);
     }
-
-    return aRet;
 }
 
-SearchResult TextSearch::RESrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr,
-                                      sal_Int32 startPos, sal_Int32 endPos )
+void TextSearch::RESrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr,
+                              sal_Int32 startPos, sal_Int32 endPos,
+                              sal_Int32& rSubRegExpressions,
+                              boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                              boost::container::small_vector<sal_Int32, 4>& rEndOffset)
 {
     // NOTE: for backwards search callers provide startPos/endPos inverted!
-    SearchResult aRet;
-    aRet.subRegExpressions = 0;
+    rSubRegExpressions = 0;
     if( !pRegexMatcher)
-        return aRet;
+        return;
 
     if( startPos > searchStr.getLength())
         startPos = searchStr.getLength();
@@ -991,7 +1028,7 @@ SearchResult TextSearch::RESrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, 
                                         searchStr.getLength());
     pRegexMatcher->reset( aSearchTargetStr);
     if (!lcl_findRegex( pRegexMatcher, endPos, startPos, nIcuErr))
-        return aRet;
+        return;
 
     // find the last match
     int nLastPos = 0;
@@ -1020,7 +1057,7 @@ SearchResult TextSearch::RESrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, 
         if (bFirst && nLastPos == startPos)
             nGoodPos = nLastPos;
         else
-            return aRet;
+            return;
     }
 
     // find last match again to get its details
@@ -1028,32 +1065,30 @@ SearchResult TextSearch::RESrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, 
 
     // fill in the details of the last match
     const int nGroupCount = pRegexMatcher->groupCount();
-    aRet.subRegExpressions = nGroupCount + 1;
-    aRet.startOffset.realloc( aRet.subRegExpressions);
-    auto pstartOffset = aRet.startOffset.getArray();
-    aRet.endOffset.realloc( aRet.subRegExpressions);
-    auto pendOffset = aRet.endOffset.getArray();
+    rSubRegExpressions = nGroupCount + 1;
+    rStartOffset.resize( rSubRegExpressions);
+    rEndOffset.resize( rSubRegExpressions);
     // NOTE: existing users of backward search seem to expect startOfs/endOfs being inverted!
-    pstartOffset[0] = pRegexMatcher->end( nIcuErr);
-    pendOffset[0]   = pRegexMatcher->start( nIcuErr);
+    rStartOffset[0] = pRegexMatcher->end( nIcuErr);
+    rEndOffset[0]   = pRegexMatcher->start( nIcuErr);
     for( int i = 1; i <= nGroupCount; ++i) {
-        pstartOffset[i] = pRegexMatcher->end( i, nIcuErr);
-        pendOffset[i]   = pRegexMatcher->start( i, nIcuErr);
+        rStartOffset[i] = pRegexMatcher->end( i, nIcuErr);
+        rEndOffset[i]   = pRegexMatcher->start( i, nIcuErr);
     }
-
-    return aRet;
 }
 
 
 // search for words phonetically
-SearchResult TextSearch::ApproxSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr,
-                                          sal_Int32 startPos, sal_Int32 endPos )
+void TextSearch::ApproxSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr,
+                                  sal_Int32 startPos, sal_Int32 endPos,
+                                  sal_Int32& rSubRegExpressions,
+                                  boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                  boost::container::small_vector<sal_Int32, 4>& rEndOffset)
 {
-    SearchResult aRet;
-    aRet.subRegExpressions = 0;
+    rSubRegExpressions = 0;
 
     if( !xBreak.is() )
-        return aRet;
+        return;
 
     sal_Int32 nStt, nEnd;
 
@@ -1071,9 +1106,9 @@ SearchResult TextSearch::ApproxSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard
         if( nStt < nEnd &&
                 pWLD->WLD( searchStr.getStr() + nStt, nEnd - nStt ) <= nLimit )
         {
-            aRet.subRegExpressions = 1;
-            aRet.startOffset = { nStt };
-            aRet.endOffset = { nEnd };
+            rSubRegExpressions = 1;
+            rStartOffset = { nStt };
+            rEndOffset = { nEnd };
             break;
         }
 
@@ -1085,17 +1120,18 @@ SearchResult TextSearch::ApproxSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard
     // #i50244# aWBnd.endPos != nEnd : in case there is _no_ word (only
     // whitespace) in searchStr, getWordBoundary() returned startPos,startPos
     // and nextWord() does also => don't loop forever.
-    return aRet;
 }
 
-SearchResult TextSearch::ApproxSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr,
-                                          sal_Int32 startPos, sal_Int32 endPos )
+void TextSearch::ApproxSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr,
+                                  sal_Int32 startPos, sal_Int32 endPos,
+                                  sal_Int32& rSubRegExpressions,
+                                  boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                  boost::container::small_vector<sal_Int32, 4>& rEndOffset)
 {
-    SearchResult aRet;
-    aRet.subRegExpressions = 0;
+    rSubRegExpressions = 0;
 
     if( !xBreak.is() )
-        return aRet;
+        return;
 
     sal_Int32 nStt, nEnd;
 
@@ -1113,9 +1149,9 @@ SearchResult TextSearch::ApproxSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard
         if( nStt < nEnd &&
                 pWLD->WLD( searchStr.getStr() + nStt, nEnd - nStt ) <= nLimit )
         {
-            aRet.subRegExpressions = 1;
-            aRet.startOffset = { nEnd };
-            aRet.endOffset = { nStt };
+            rSubRegExpressions = 1;
+            rStartOffset = { nEnd };
+            rEndOffset = { nStt };
             break;
         }
         if( !nStt )
@@ -1124,23 +1160,27 @@ SearchResult TextSearch::ApproxSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard
         aWBnd = xBreak->previousWord( searchStr, nStt, aSrchPara.Locale,
                 WordType::ANYWORD_IGNOREWHITESPACES);
     } while( aWBnd.startPos != aWBnd.endPos || aWBnd.endPos != searchStr.getLength() );
-    return aRet;
 }
 
 
 namespace {
-void setWildcardMatch( css::util::SearchResult& rRes, sal_Int32 nStartOffset, sal_Int32 nEndOffset )
+void setWildcardMatch( sal_Int32& rSubRegExpressions,
+                       boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                       boost::container::small_vector<sal_Int32, 4>& rEndOffset,
+                       sal_Int32 nStartOffset, sal_Int32 nEndOffset )
 {
-    rRes.subRegExpressions = 1;
-    rRes.startOffset = { nStartOffset };
-    rRes.endOffset = { nEndOffset };
+    rSubRegExpressions = 1;
+    rStartOffset = { nStartOffset };
+    rEndOffset = { nEndOffset };
 }
 }
 
-SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr, sal_Int32 nStartPos, sal_Int32 nEndPos )
+void TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr, sal_Int32 nStartPos, sal_Int32 nEndPos,
+                                    sal_Int32& rSubRegExpressions,
+                                    boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                    boost::container::small_vector<sal_Int32, 4>& rEndOffset)
 {
-    SearchResult aRes;
-    aRes.subRegExpressions = 0;     // no match
+    rSubRegExpressions = 0;     // no match
     sal_Int32 nStartOffset = nStartPos;
     sal_Int32 nEndOffset = nEndPos;
 
@@ -1150,7 +1190,7 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
     // string match with [0,0).
     if (nStartPos < 0 || nEndPos > nStringLen || nEndPos < nStartPos ||
             (nStartPos == nStringLen && (nStringLen != 0 || nStartPos != nEndPos)))
-        return aRes;
+        return;
 
     const OUString& rPattern = (bUsePrimarySrchStr ? sSrchStr : sSrchStr2);
     const sal_Int32 nPatternLen = rPattern.getLength();
@@ -1163,13 +1203,13 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
         while (i < nPatternLen && rPattern[i] == '*')
             ++i;
         if (i == nPatternLen)
-            setWildcardMatch( aRes, nStartOffset, nEndOffset);
-        return aRes;
+            setWildcardMatch( rSubRegExpressions, rStartOffset, rEndOffset, nStartOffset, nEndOffset);
+        return;
     }
 
     // Empty pattern does not match any non-empty string.
     if (!nPatternLen)
-        return aRes;
+        return;
 
     bool bRewind = false;
     sal_uInt32 cPattern = 0;
@@ -1218,8 +1258,8 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
             if (mbWildcardAllowSubstring)
             {
                 // If the pattern is consumed and substring match allowed we're good.
-                setWildcardMatch( aRes, nStartOffset, nString);
-                return aRes;
+                setWildcardMatch( rSubRegExpressions, rStartOffset, rEndOffset, nStartOffset, nString);
+                return;
             }
             else if (nString < nEndPos && nLastAsterisk >= 0)
             {
@@ -1228,7 +1268,7 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
                 continue;   // do
             }
             else
-                return aRes;
+                return;
         }
 
         if (cPattern == '*' && !bEscaped)
@@ -1240,8 +1280,8 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
             if (nPattern >= nPatternLen)
             {
                 // Last pattern is '*', remaining string matches.
-                setWildcardMatch( aRes, nStartOffset, nEndOffset);
-                return aRes;
+                setWildcardMatch( rSubRegExpressions, rStartOffset, rEndOffset, nStartOffset, nEndOffset);
+                return;
             }
 
             nLastAsterisk = nPattern;   // Remember last encountered '*'.
@@ -1263,7 +1303,7 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
 
         if (nString >= nEndPos)
             // Whatever follows in pattern, string will not match.
-            return aRes;
+            return;
 
         // nString will be incremented by iterateCodePoints().
         sal_uInt32 cString = searchStr.iterateCodePoints( &nString);
@@ -1272,7 +1312,7 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
         {
             if (nPat == -1)
                 // Non-match already without any '*' pattern.
-                return aRes;
+                return;
 
             bRewind = true;
             nPattern = nPat;                    // Rewind pattern to character behind '*', already incremented.
@@ -1296,7 +1336,7 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
     while (nString < nEndPos);
 
     if (bRewind)
-        return aRes;
+        return;
 
     // Eat trailing '*' pattern that matches anything, including nothing.
     // '*' is one code unit, so not using iterateCodePoints() is ok.
@@ -1304,14 +1344,15 @@ SearchResult TextSearch::WildcardSrchFrwrd( std::unique_lock<std::mutex>& /*rGua
         ++nPattern;
 
     if (nPattern == nPatternLen)
-        setWildcardMatch( aRes, nStartOffset, nEndOffset);
-    return aRes;
+        setWildcardMatch( rSubRegExpressions, rStartOffset, rEndOffset, nStartOffset, nEndOffset);
 }
 
-SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr, sal_Int32 nStartPos, sal_Int32 nEndPos )
+void TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGuard*/, const OUString& searchStr, sal_Int32 nStartPos, sal_Int32 nEndPos,
+                                    sal_Int32& rSubRegExpressions,
+                                    boost::container::small_vector<sal_Int32, 4>& rStartOffset,
+                                    boost::container::small_vector<sal_Int32, 4>& rEndOffset)
 {
-    SearchResult aRes;
-    aRes.subRegExpressions = 0;     // no match
+    rSubRegExpressions = 0;     // no match
 
     sal_Int32 nStartOffset = nStartPos;
     sal_Int32 nEndOffset = nEndPos;
@@ -1322,7 +1363,7 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
     // string match with (0,0].
     if (nStartPos > nStringLen || nEndPos < 0 || nStartPos < nEndPos ||
             (nEndPos == nStringLen && (nStringLen != 0 || nStartPos != nEndPos)))
-        return aRes;
+        return;
 
     const OUString& rPattern = (bUsePrimarySrchStr ? sSrchStr : sSrchStr2);
     sal_Int32 nPatternLen = rPattern.getLength();
@@ -1335,13 +1376,13 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
         while (i < nPatternLen && rPattern[i] == '*')
             ++i;
         if (i == nPatternLen)
-            setWildcardMatch( aRes, nStartOffset, nEndOffset);
-        return aRes;
+            setWildcardMatch( rSubRegExpressions, rStartOffset, rEndOffset, nStartOffset, nEndOffset);
+        return;
     }
 
     // Empty pattern does not match any non-empty string.
     if (!nPatternLen)
-        return aRes;
+        return;
 
     // Reverse escaped patterns to ease the handling of escapes, keeping escape
     // and following character as one sequence in backward direction.
@@ -1447,8 +1488,8 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
             if (mbWildcardAllowSubstring)
             {
                 // If the pattern is consumed and substring match allowed we're good.
-                setWildcardMatch( aRes, nStartOffset, nString);
-                return aRes;
+                setWildcardMatch( rSubRegExpressions, rStartOffset, rEndOffset, nStartOffset, nString);
+                return;
             }
             else if (nString > nEndPos && nLastAsterisk >= 0)
             {
@@ -1457,7 +1498,7 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
                 continue;   // do
             }
             else
-                return aRes;
+                return;
         }
 
         if (cPattern == '*' && !bEscaped)
@@ -1469,8 +1510,8 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
             if (nPattern <= 0)
             {
                 // First pattern is '*', remaining string matches.
-                setWildcardMatch( aRes, nStartOffset, nEndOffset);
-                return aRes;
+                setWildcardMatch( rSubRegExpressions, rStartOffset, rEndOffset, nStartOffset, nEndOffset);
+                return;
             }
 
             nLastAsterisk = nPattern;   // Remember last encountered '*'.
@@ -1492,7 +1533,7 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
 
         if (nString <= nEndPos)
             // Whatever leads in pattern, string will not match.
-            return aRes;
+            return;
 
         // nString will be decremented by iterateCodePoints().
         sal_uInt32 cString = searchStr.iterateCodePoints( &nString, -1);
@@ -1501,7 +1542,7 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
         {
             if (nPat == -1)
                 // Non-match already without any '*' pattern.
-                return aRes;
+                return;
 
             bRewind = true;
             nPattern = nPat;                    // Rewind pattern to character before '*', already decremented.
@@ -1525,7 +1566,7 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
     while (nString > nEndPos);
 
     if (bRewind)
-        return aRes;
+        return;
 
     // Eat leading '*' pattern that matches anything, including nothing.
     // '*' is one code unit, so not using iterateCodePoints() is ok.
@@ -1533,8 +1574,7 @@ SearchResult TextSearch::WildcardSrchBkwrd( std::unique_lock<std::mutex>& /*rGua
         --nPattern;
 
     if (nPattern == 0)
-        setWildcardMatch( aRes, nStartOffset, nEndOffset);
-    return aRes;
+        setWildcardMatch( rSubRegExpressions, rStartOffset, rEndOffset, nStartOffset, nEndOffset);
 }
 
 
