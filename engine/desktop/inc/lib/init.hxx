@@ -261,7 +261,8 @@ namespace desktop {
                               bool bKeepUnits = false) override;
         bool breakSlideLink(const char* pUnit, const char* pId, bool bDeep) override;
         std::string getLinkedFiles() override;
-        int setLinkedFileSource(const char* pId, const char* pUrl) override;
+        int setLinkedFileSource(const char* pId, const char* pUrl,
+                                const char* pOptions = nullptr) override;
         bool addSlideLinkSource(const char* pSourceName, const char* pName) override;
         bool removeSlideLinkSource(const char* pSourceName) override;
         bool exportPages(const char* pParts, const char* pUrl) override;

@@ -464,6 +464,22 @@ void DocumentLinksAdministrationManager::onFillBitmapURLChanged(SwContentNode& r
     m_rDoc.SetHasFillBitmapLinks(m_pFillBitmapLinkTracker->hasLinks());
 }
 
+void DocumentLinksAdministrationManager::SetLinkReadModifiedTime(const OUString& rLinkURL,
+                                                                 const OUString& rTime)
+{
+    if (rTime.isEmpty())
+        m_aLinkReadModifiedTimes.erase(rLinkURL);
+    else
+        m_aLinkReadModifiedTimes[rLinkURL] = rTime;
+}
+
+OUString DocumentLinksAdministrationManager::GetLinkReadModifiedTime(const OUString& rLinkURL) const
+{
+    std::unordered_map<OUString, OUString>::const_iterator it
+        = m_aLinkReadModifiedTimes.find(rLinkURL);
+    return it == m_aLinkReadModifiedTimes.end() ? OUString() : it->second;
+}
+
 DocumentLinksAdministrationManager::~DocumentLinksAdministrationManager()
 {
 }

@@ -1297,6 +1297,12 @@ void lcl_MarkBroken(SwDoc& rDoc, SwSection& rSection)
                 rSection.SetConnectFlag();
                 if (!bWasConnected)
                     lcl_BroadcastConnectChanged(rDoc);
+                // The section shows the file as it was when the host made the copy it reads, and
+                // keeps that time; a file read with no time given leaves the section with none,
+                // as an older time would no longer be the one of the content.
+                rSection.SetLinkSourceModifiedTime(
+                    rDoc.GetDocumentLinksAdministrationManager().GetLinkReadModifiedTime(
+                        sFileName));
 
                 SwNodeIndex aSave( pPam->GetPoint()->GetNode(), -1 );
                 std::optional<SwNodeRange> oCpyRg;

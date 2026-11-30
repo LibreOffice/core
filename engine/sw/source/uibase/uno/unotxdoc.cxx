@@ -152,6 +152,9 @@
 #include <editeng/langitem.hxx>
 #include <docary.hxx>
 #include <section.hxx>
+#include <DocumentLinksAdministrationManager.hxx>
+#include <boost/property_tree/json_parser.hpp>
+#include <sstream>
 #include <i18nlangtag/languagetag.hxx>
 #include <i18nutil/searchopt.hxx>
 
@@ -3573,23 +3576,55 @@ bool SwXTextDocument::getLinkedFiles(tools::JsonWriter& rJsonWriter)
         rJsonWriter.put("filter",
                         rSection.GetLinkFileName().getToken(1, sfx2::cTokenSeparator));
         rJsonWriter.put("readable", bReadable);
+        rJsonWriter.put("source", rSection.GetLinkSourceDocument());
+        rJsonWriter.put("sourceModifiedTime", rSection.GetLinkSourceModifiedTime());
+        rJsonWriter.put("connected", rSection.IsConnectFlag());
     });
     return true;
 }
 
-sal_Int32 SwXTextDocument::setLinkedFileSource(const OUString& rId, const OUString& rFileUrl)
+sal_Int32 SwXTextDocument::setLinkedFileSource(const OUString& rId, const OUString& rFileUrl,
+                                               const OUString& rOptions)
 {
     SolarMutexGuard aGuard;
     if (!m_pDocShell)
         return -1;
 
+    // What the storage said about the file: its reference and when it was last modified.
+    OUString aSource;
+    OUString aSourceModifiedTime;
+    if (!rOptions.isEmpty())
+    {
+        try
+        {
+            std::stringstream aStream((std::string(rOptions.toUtf8())));
+            boost::property_tree::ptree aTree;
+            boost::property_tree::read_json(aStream, aTree);
+            aSource = OUString::fromUtf8(aTree.get<std::string>("source", ""));
+            aSourceModifiedTime
+                = OUString::fromUtf8(aTree.get<std::string>("sourceModifiedTime", ""));
+        }
+        catch (const boost::property_tree::ptree_error&)
+        {
+            SAL_WARN("sw.uno", "setLinkedFileSource: the options are no JSON object");
+            return -1;
+        }
+    }
+
     SwDoc& rDoc = *m_pDocShell->GetDoc();
     sfx2::LinkManager& rLinkManager = rDoc.getIDocumentLinksAdministration().GetLinkManager();
+    sw::DocumentLinksAdministrationManager& rLinksManager
+        = rDoc.GetDocumentLinksAdministrationManager();
     std::vector<SwSection*> aSections;
     lcl_ForEachLinkedFile(rDoc, [&](SwSection& rSection, const OUString& rURL) {
         if (m_pDocShell->GetLinkedFileId(rURL) != rId)
             return;
         rLinkManager.SetLinkReadURL(rURL, rFileUrl);
+        // The time belongs to this copy: a section takes it once it read the copy.
+        rLinksManager.SetLinkReadModifiedTime(rURL, aSourceModifiedTime);
+        // The reference names the file whatever the section shows.
+        if (!aSource.isEmpty())
+            rSection.SetLinkSourceDocument(aSource);
         aSections.push_back(&rSection);
     });
     if (aSections.empty())

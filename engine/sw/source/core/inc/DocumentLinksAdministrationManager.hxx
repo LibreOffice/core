@@ -22,9 +22,12 @@
 
 #include <IDocumentLinksAdministration.hxx>
 
+#include <rtl/ustring.hxx>
+
 #include <memory>
 #include <optional>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace sfx2 { class LinkManager; }
@@ -83,6 +86,12 @@ public:
     // whether it did:
     bool AddChosenLink(sfx2::SvBaseLink const * link);
 
+    /// The time the storage said the file a link URL names was last modified, for the copy the
+    /// link reads in its place (sfx2::LinkManager::SetLinkReadURL). A section takes it once it
+    /// read that copy. An empty time forgets it.
+    void SetLinkReadModifiedTime(const OUString& rLinkURL, const OUString& rTime);
+    OUString GetLinkReadModifiedTime(const OUString& rLinkURL) const;
+
     //Non-Interface method
     bool SelectServerObj( std::u16string_view rStr, SwPaM*& rpPam, std::optional<SwNodeRange>& rpRange ) const;
 
@@ -99,6 +108,7 @@ private:
     // Tracker owns SvBaseLinks held by m_pLinkMgr and removes them on its
     // own destruction, so it must be destroyed before the LinkManager.
     std::unique_ptr<FillBitmapLinkTracker> m_pFillBitmapLinkTracker;
+    std::unordered_map<OUString, OUString> m_aLinkReadModifiedTimes;
 
     SwDoc& m_rDoc;
 

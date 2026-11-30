@@ -1940,7 +1940,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorShowsBrokenLink
     aView.m_aJSDialogs.clear();
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), getSwTextDoc()->setLinkedFileSource(
                                            u"master-missing-chapter.odt"_ustr,
-                                           createFileURL(u"master-chapter.odt")));
+                                           createFileURL(u"master-chapter.odt"), OUString()));
     Scheduler::ProcessEventsToIdle();
 
     // Then the section is no longer shown as a broken link, without the user doing anything in

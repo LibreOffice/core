@@ -1322,12 +1322,16 @@ struct COKitDocument
      * document for example.
      *
      * Returns JSON of the form {"links":[{"id":"<id>","url":"<url>","section":"<name>",
-     * "filter":"<filter>","readable":<bool>},...]}, one entry per linked section: the id is the
-     * path of the file relative to the document, as plain text and not percent-encoded,
-     * chapter1.odt or ../shared/chapter2.odt, the url
-     * is where the document resolves it, the section the section that shows it, the filter the
-     * filter that reads it, and readable whether it can be read, from a copy given with
-     * setLinkedFileSource or from where it is. Empty for anything but a text document.
+     * "filter":"<filter>","readable":<bool>,"source":"<reference>",
+     * "sourceModifiedTime":"<time>","connected":<bool>},...]}, one entry per linked section: the
+     * id is the path of the file relative to the document, as plain text and not
+     * percent-encoded, chapter1.odt or ../shared/chapter2.odt, the url is where the document
+     * resolves it, the section the section that shows it, the filter the filter that reads it,
+     * readable whether it can be read, from a copy given with setLinkedFileSource or from where
+     * it is, source the reference the storage gave for the file and sourceModifiedTime the time
+     * the file was last modified when the section read it, both empty when not known, and
+     * connected whether the section could read the file the last time it tried. Empty for
+     * anything but a text document.
      */
     virtual std::string getLinkedFiles() = 0;
 
@@ -1339,11 +1343,16 @@ struct COKitDocument
      * are updated from the copy at once; otherwise they are when the user allows it.
      *
      * pId names the file by the identifier getLinkedFiles reports for it, and pUrl is a file:
-     * URL of the copy on this machine. Returns the number of sections that link to the file, or
-     * -1 when none does, when the URL is not a file on this machine or when the view cannot
-     * edit.
+     * URL of the copy on this machine. pOptions is nullptr or JSON with what the storage said
+     * about the file, {"source":"<reference>","sourceModifiedTime":"<time>"}: the sections keep
+     * the reference at once, an absent or empty one keeping what they have, and the time once
+     * they read the copy, so that the document says how old the content it shows is; a copy
+     * read with no time leaves the sections with none.
+     * Returns the number of sections that link to the file, or -1 when none does, when the URL
+     * is not a file on this machine or when the view cannot edit.
      */
-    virtual int setLinkedFileSource(const char* pId, const char* pUrl) = 0;
+    virtual int setLinkedFileSource(const char* pId, const char* pUrl,
+                                    const char* pOptions = nullptr) = 0;
 
     /**
      * Keep a source document in the document, whether or not a link reads from it.

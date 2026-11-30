@@ -1282,11 +1282,22 @@ void DesktopKitTest::testLinkedFiles()
     CPPUNIT_ASSERT_EQUAL(-1, pDocument->setLinkedFileSource("master-chapter.odt",
                                                            "https://example.org/chapter.odt"));
     CPPUNIT_ASSERT_EQUAL(-1, pDocument->setLinkedFileSource("no-such-file.odt", aCopy.getStr()));
-    CPPUNIT_ASSERT_EQUAL(1, pDocument->setLinkedFileSource("master-chapter.odt", aCopy.getStr()));
+    CPPUNIT_ASSERT_EQUAL(1, pDocument->setLinkedFileSource("master-chapter.odt", aCopy.getStr(),
+                                                           "{\"source\":\"storage-id-1\"}"));
 
+    // And the API reports the copy as readable, and the reference the storage gave for the file.
+    // Without the fix in place, the reference was not reported.
     std::stringstream aStream2(pDocument->getLinkedFiles());
     boost::property_tree::read_json(aStream2, aTree);
-    CPPUNIT_ASSERT(aTree.get_child("links").front().second.get<bool>("readable"));
+    const boost::property_tree::ptree& rFirst = aTree.get_child("links").front().second;
+    CPPUNIT_ASSERT(rFirst.get<bool>("readable"));
+    CPPUNIT_ASSERT_EQUAL(std::string("storage-id-1"), rFirst.get<std::string>("source"));
+    CPPUNIT_ASSERT_EQUAL(std::string(), rFirst.get<std::string>("sourceModifiedTime"));
+    CPPUNIT_ASSERT(rFirst.get<bool>("connected"));
+
+    // And options that are no JSON are refused.
+    CPPUNIT_ASSERT_EQUAL(-1, pDocument->setLinkedFileSource("master-chapter.odt", aCopy.getStr(),
+                                                            "not json"));
 }
 
 void DesktopKitTest::testOriginalDocumentUrlOption()

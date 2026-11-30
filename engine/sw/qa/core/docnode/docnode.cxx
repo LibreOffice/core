@@ -189,15 +189,30 @@ CPPUNIT_TEST_FIXTURE(Test, testLinkedFileReadFromCopy)
     CPPUNIT_ASSERT_EQUAL(std::string("master-missing-chapter.odt"), std::get<0>(aLinks[1]));
     CPPUNIT_ASSERT(!std::get<2>(aLinks[1]));
 
-    // When the host gives a copy of the missing file, which is read in its place:
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), pTextDoc->setLinkedFileSource(u"no-such-file.odt"_ustr,
-                                                                      createFileURL(u"master-chapter.odt")));
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(1),
-                         pTextDoc->setLinkedFileSource(u"master-missing-chapter.odt"_ustr,
-                                                       createFileURL(u"master-chapter.odt")));
+    // When the host gives a copy of the missing file, which is read in its place, with what the
+    // storage said about the file:
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1),
+                         pTextDoc->setLinkedFileSource(u"no-such-file.odt"_ustr,
+                                                       createFileURL(u"master-chapter.odt"),
+                                                       OUString()));
+    CPPUNIT_ASSERT_EQUAL(
+        sal_Int32(1),
+        pTextDoc->setLinkedFileSource(
+            u"master-missing-chapter.odt"_ustr, createFileURL(u"master-chapter.odt"),
+            u"{\"source\":\"storage-id-2\",\"sourceModifiedTime\":\"2026-11-30T10:00:00Z\"}"_ustr));
     aLinks = getLinks();
     CPPUNIT_ASSERT(!std::get<2>(aLinks[0]));
     CPPUNIT_ASSERT(std::get<2>(aLinks[1]));
+    // Then the section knows the reference of the file at once, and the time only once it read
+    // the copy, as the time is that of the content it shows. Without the fix in place, it knew
+    // neither.
+    cpo::uno::Reference<css::text::XTextSectionsSupplier> xSupplier(mxComponent,
+                                                                    cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference<css::beans::XPropertySet> xMissing(
+        xSupplier->getTextSections()->getByName(u"Missing"_ustr), cpo::uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"storage-id-2"_ustr,
+                         getProperty<OUString>(xMissing, u"LinkSourceDocument"_ustr));
+    CPPUNIT_ASSERT(getProperty<OUString>(xMissing, u"LinkSourceModifiedTime"_ustr).isEmpty());
 
     // And the user allows the links to be updated:
     getSwDocShell()->AllowLinkUpdate();
@@ -211,12 +226,19 @@ CPPUNIT_TEST_FIXTURE(Test, testLinkedFileReadFromCopy)
     // And only the section without a copy is a broken link.
     CPPUNIT_ASSERT(!isSectionConnected(u"Present"));
     CPPUNIT_ASSERT(isSectionConnected(u"Missing"));
+    // And the section that read the copy has the time of the copy.
+    CPPUNIT_ASSERT_EQUAL(u"2026-11-30T10:00:00Z"_ustr,
+                         getProperty<OUString>(xMissing, u"LinkSourceModifiedTime"_ustr));
 
-    // And the document is saved with the link it had, not with the copy.
+    // And the document is saved with the link it had, not with the copy, and with what the
+    // storage said about the file.
     save(TestFilter::ODM_GLOBAL);
     xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
     CPPUNIT_ASSERT(getXPath(pXmlDoc, "(//text:section-source)[2]", "href")
                        .endsWith("/master-missing-chapter.odt"));
+    assertXPath(pXmlDoc, "(//text:section-source)[2]", "source-document", u"storage-id-2");
+    assertXPath(pXmlDoc, "(//text:section-source)[2]", "source-modified-time",
+                u"2026-11-30T10:00:00Z");
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testLinkedSectionSource)

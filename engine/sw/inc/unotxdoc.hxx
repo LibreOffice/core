@@ -561,7 +561,8 @@ public:
     /// @see vcl::ITiledRenderable::getLinkedFiles().
     bool getLinkedFiles(tools::JsonWriter& rJsonWriter) override;
     /// @see vcl::ITiledRenderable::setLinkedFileSource().
-    sal_Int32 setLinkedFileSource(const OUString& rId, const OUString& rFileUrl) override;
+    sal_Int32 setLinkedFileSource(const OUString& rId, const OUString& rFileUrl,
+                                  const OUString& rOptions) override;
 
     void                        Invalidate();
     void                        Reactivate(SwDocShell* pNewDocShell);

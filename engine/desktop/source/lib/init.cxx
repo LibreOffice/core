@@ -8491,7 +8491,8 @@ std::string COKitDocumentImpl::getLinkedFiles()
     return convertOStringToStdString(aLinks);
 }
 
-int COKitDocumentImpl::setLinkedFileSource(const char* pId, const char* pUrl)
+int COKitDocumentImpl::setLinkedFileSource(const char* pId, const char* pUrl,
+                                           const char* pOptions)
 {
     SolarMutexGuard aGuard;
     SetLastExceptionMsg();
@@ -8513,7 +8514,7 @@ int COKitDocumentImpl::setLinkedFileSource(const char* pId, const char* pUrl)
         return -1;
     }
 
-    return pDoc->setLinkedFileSource(getUString(pId), getUString(pUrl));
+    return pDoc->setLinkedFileSource(getUString(pId), getUString(pUrl), getUString(pOptions));
 }
 
 bool COKitDocumentImpl::breakSlideLink(const char* pUnit, const char* pId, bool bDeep)

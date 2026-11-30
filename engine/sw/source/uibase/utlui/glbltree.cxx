@@ -66,6 +66,7 @@
 #include <iodetect.hxx>
 #include <numrule.hxx>
 #include <IDocumentLinksAdministration.hxx>
+#include <DocumentLinksAdministrationManager.hxx>
 
 using namespace ::cpo::uno;
 using namespace ::cpo::uno;
@@ -1122,9 +1123,14 @@ void SwGlobalTree::InsertLinkTarget(std::optional<SwGlblDocContent> oDocContent)
                                                     INetURLObject::DecodeMechanism::NONE);
             INetURLObject aSectionUrl;
             aSectionUrl.SetSmartURL(aLinkUrl);
-            m_pActiveShell->GetDoc()->getIDocumentLinksAdministration().GetLinkManager().SetLinkReadURL(
-                aSectionUrl.GetMainURL(INetURLObject::DecodeMechanism::WithCharset),
-                roTarget->sReadUrl);
+            const OUString aReadKey
+                = aSectionUrl.GetMainURL(INetURLObject::DecodeMechanism::WithCharset);
+            SwDoc* pDoc = m_pActiveShell->GetDoc();
+            pDoc->getIDocumentLinksAdministration().GetLinkManager().SetLinkReadURL(
+                aReadKey, roTarget->sReadUrl);
+            // The picked copy comes with no time; one of an earlier copy is not its time.
+            pDoc->GetDocumentLinksAdministrationManager().SetLinkReadModifiedTime(aReadKey,
+                                                                                  OUString());
             InsertRegion(oDocContent ? &*oDocContent : nullptr, &aLinkUrl);
         });
 }

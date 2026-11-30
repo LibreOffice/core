@@ -626,18 +626,25 @@ public:
     }
 
     /** Writes the files that sections of the document link to, as
-        {"links":[{"id","url","section","filter","readable"},...]}: the id is the path of the file
-        relative to the document, the URL is where the document resolves it, the section is the
-        section that shows it, the filter is the filter that reads it, and readable tells whether
-        it can be read, from a copy the host gave or from where it is (Writer only function) */
+        {"links":[{"id","url","section","filter","readable","source","sourceModifiedTime",
+        "connected"},...]}: the id is the path of the file relative to the document, the URL is
+        where the document resolves it, the section is the section that shows it, the filter is
+        the filter that reads it, readable tells whether it can be read, from a copy the host
+        gave or from where it is, source is the reference the storage gave for the file and
+        sourceModifiedTime the time the file was last modified when the section read it, both
+        empty when not known, and connected tells whether the section could read the file the
+        last time it tried (Writer only function) */
     virtual bool getLinkedFiles(tools::JsonWriter& /*rJsonWriter*/) { return false; }
 
     /** Reads the file with the identifier rId, as getLinkedFiles reports it, from the local file
         rFileUrl from now on, while the links keep the URL they name. When the user already
         allowed the links to be updated, the sections that show the file are updated from it at
-        once. Returns the number of sections that link to the file, -1 when none does (Writer
-        only function) */
-    virtual sal_Int32 setLinkedFileSource(const OUString& /*rId*/, const OUString& /*rFileUrl*/)
+        once. rOptions is empty or JSON with what the storage said about the file:
+        {"source":"<reference>","sourceModifiedTime":"<time>"}; the sections keep the reference
+        at once, and the time once they read the copy. Returns the number of sections that link
+        to the file, -1 when none does (Writer only function) */
+    virtual sal_Int32 setLinkedFileSource(const OUString& /*rId*/, const OUString& /*rFileUrl*/,
+                                          const OUString& /*rOptions*/)
     {
         return -1;
     }
