@@ -5,12 +5,12 @@ msgstr ""
 "Project-Id-Version: Collabora Online UI\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 12:57+0100\n"
-"PO-Revision-Date: 2026-11-13 09:51+0000\n"
+"PO-Revision-Date: 2026-11-30 06:34+0000\n"
 "Last-Translator: Martin Srebotnjak <filmsi@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/sl/>\n"
-"Language: \n"
+"Language: sl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -449,7 +449,6 @@ msgstr ""
 
 #: admin/src/AdminSocketServerAudit.js:50
 #: src/control/Control.ServerAuditDialog.ts:107
-#, fuzzy
 msgid "No WOPI host configured: trusting the first host that connects"
 msgstr ""
 "Noben gostitelj WOPI ni nastavljen: zaupanje velja prvemu povezanemu "
@@ -1144,6 +1143,7 @@ msgid ""
 "Credentials for the electronic signature service. They are shared by "
 "everyone on this server."
 msgstr ""
+"Poverilnice za storitev e-podpisovanja. Delijo se z vsemi na tem strežniku."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3362
 #: admin/src/integrator/AdminIntegratorSettings.ts:5760
@@ -1319,18 +1319,20 @@ msgstr "Izberite, kaj naj pregleduje med vnosom besedila preverjalnik povedi."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4738
 msgid "Remote Sentence Checkers"
-msgstr ""
+msgstr "Oddaljeni preverjalniki povedi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4742
 msgid ""
 "Checkers that run on a server. The text of the document is sent there to be "
 "checked."
 msgstr ""
+"Preverjalniki, ki tečejo na strežniku. Besedilo dokumenta je poslano tja v "
+"preverjanje."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4777
 #: admin/src/integrator/AdminIntegratorSettings.ts:5127
 msgid "Enabled"
-msgstr ""
+msgstr "Omogočeno"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4789
 #: admin/src/integrator/AdminIntegratorSettings.ts:5164
@@ -1339,18 +1341,17 @@ msgid "Server URL"
 msgstr "URL strežnika"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4801
-#, fuzzy
 msgid "Username"
 msgstr "Uporabniško ime"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4823
 #: admin/src/integrator/AdminIntegratorSettings.ts:5183
 msgid "Verify the server certificate"
-msgstr ""
+msgstr "Preveri potrdilo strežnika"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4831
 msgid "Enabled on this server for: {0}"
-msgstr ""
+msgstr "Omogočeno na tem strežniku za: {0}"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4846
 msgid "Checking level"
@@ -1358,15 +1359,15 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4849
 msgid "Single words"
-msgstr ""
+msgstr "Posamezne besede"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4850
 msgid "Spelling"
-msgstr ""
+msgstr "Črkovanje"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4851
 msgid "Spelling and grammar"
-msgstr ""
+msgstr "Črkovanje in slovnica"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4861
 msgid "German spelling"
@@ -1390,11 +1391,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4867
 msgid "Press agencies"
-msgstr ""
+msgstr "Tiskovne agencije"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4877
 msgid "Explanations"
-msgstr ""
+msgstr "Razlage"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4880
 #: src/control/Control.AIChatSidebar.ts:187
@@ -1416,7 +1417,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4902
 msgid "Dictionaries"
-msgstr ""
+msgstr "Slovarji"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4909
 msgid "Foreign words with a German equivalent"
@@ -1455,9 +1456,8 @@ msgid "Style checks (German only)"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5062
-#, fuzzy
 msgid "Translation"
-msgstr "Prehod"
+msgstr "Prevod"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5066
 msgid ""
@@ -1471,7 +1471,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5101
 msgid "Translating with {0}."
-msgstr ""
+msgstr "Prevajanje z {0}."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5102
 msgid "No provider is set up: the Translate command is not offered."
@@ -1479,27 +1479,27 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5142
 msgid "API URL"
-msgstr ""
+msgstr "URL API-ja"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5151
 msgid "Authentication key"
-msgstr ""
+msgstr "Overitveni ključ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5193
 msgid "Set up on this server."
-msgstr ""
+msgstr "Nastavite na tem strežniku."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5194
 msgid "Enabled on this server, but not set up."
-msgstr ""
+msgstr "Omogočeno na tem strežniku, vendar ni vzpostavljeno."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5251
 msgid "Use the default settings"
-msgstr ""
+msgstr "Uporabi privzete nastavitve"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5252
 msgid "Use the settings set on the server"
-msgstr ""
+msgstr "Uporabi nastavitve, nastavljene na strežniku"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5260
 msgid "Your own settings are dropped when you save."
@@ -1819,9 +1819,8 @@ msgid "Center"
 msgstr ""
 
 #: src/app/HandleGroups.ts:1860 src/app/HandleGroups.ts:1997
-#, fuzzy
 msgid "Right"
-msgstr "Svetlo"
+msgstr "Desno"
 
 #: src/app/HandleGroups.ts:1861
 msgid "Bottom Left"
@@ -2679,7 +2678,7 @@ msgstr "Prekliči brisanje"
 #: src/control/Control.AIChatSidebar.ts:1635
 #, fuzzy
 msgid "You have reached the maximum of {0} saved prompts."
-msgstr "Dosegli ste največje število {0} zvenov po meri."
+msgstr "Dosegli ste največje število {0} shranjenih promptov."
 
 #: src/control/Control.AIChatSidebar.ts:1753
 msgid "No saved prompt matches this name."
@@ -3176,9 +3175,8 @@ msgid "Reject action"
 msgstr "Zavrni dejanje"
 
 #: src/control/Control.AIChatSidebar.ts:3519
-#, fuzzy
 msgid "Send"
-msgstr "poslano"
+msgstr "Pošlji"
 
 #: src/control/Control.AIChatSidebar.ts:3521
 msgid "Send these cells"
@@ -3337,9 +3335,8 @@ msgstr "Sklicane celice"
 #. TRANSLATORS: Sent to the AI model. {0} is a Calc error code such
 #. TRANSLATORS: as #DIV/0!
 #: src/control/Control.AIChatSidebar.ts:4641
-#, fuzzy
 msgid "Please diagnose why this formula produces the {0} error."
-msgstr "Diagnosticiraj, zakaj ta formula povzroči"
+msgstr "Diagnosticiraj, zakaj ta formula povzroči napako {0}."
 
 #: src/control/Control.AIChatSidebar.ts:4645
 msgid "Explain the root cause and suggest how to fix it."
@@ -3744,7 +3741,7 @@ msgstr ""
 #: src/control/Control.CleanupSidebar.ts:934
 #, fuzzy
 msgid "Scan presentation"
-msgstr "Prazna predstavitev"
+msgstr "Preglej predstavitev"
 
 #: src/control/Control.CleanupSidebar.ts:970
 msgid "Fix all"
@@ -4019,7 +4016,6 @@ msgid "Back to document"
 msgstr "Nazaj na dokument"
 
 #: src/control/backstage/HomeView.tsx:57 src/control/backstage/HomeView.tsx:60
-#, fuzzy
 msgid "More templates"
 msgstr "Dodatne predloge"
 
@@ -4072,18 +4068,16 @@ msgid "Spreadsheet template"
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:77
-#, fuzzy
 msgid "Presentation template"
-msgstr "Predloge predstavitev"
+msgstr "Predloga predstavitve"
 
 #: src/control/backstage/MyTemplatesView.tsx:78
 msgid "Drawing template"
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:103
-#, fuzzy
 msgid "My templates"
-msgstr "Brez predloge"
+msgstr "Moje predloge"
 
 #: src/control/backstage/MyTemplatesView.tsx:109
 msgid "Manage"
@@ -4092,9 +4086,8 @@ msgstr ""
 #: src/control/backstage/MyTemplatesView.tsx:141
 #: src/control/backstage/MyTemplatesView.tsx:168
 #: src/control/backstage/MyTemplatesView.tsx:330
-#, fuzzy
 msgid "Add template"
-msgstr "Brez predloge"
+msgstr "Dodaj predlogo"
 
 #: src/control/backstage/MyTemplatesView.tsx:155
 #: src/control/backstage/MyTemplatesView.tsx:156
@@ -4103,9 +4096,8 @@ msgid "Back"
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:161
-#, fuzzy
 msgid "Manage templates"
-msgstr "Dodatne predloge"
+msgstr "Upravljaj predloge"
 
 #: src/control/backstage/MyTemplatesView.tsx:174
 msgid ""
@@ -5005,9 +4997,8 @@ msgid "Language"
 msgstr "Jezik"
 
 #: src/control/Control.Mention.ts:193
-#, fuzzy
 msgid "No search results found"
-msgstr "Ni zadetkov iskanja!"
+msgstr "Ni zadetkov iskanja"
 
 #: src/control/Control.Menubar.ts:57
 msgid "PDF Document (.pdf) as..."
@@ -6677,9 +6668,8 @@ msgid "Switch to Editing"
 msgstr "Preklopi na urejanje"
 
 #: src/control/Control.HyperlinkWizard.ts:67
-#, fuzzy
 msgid "Link"
-msgstr "Črta"
+msgstr "Povezava"
 
 #: src/control/Control.PartsPreview.js:523
 msgid "Show everyone on this slide"
@@ -6913,14 +6903,12 @@ msgid "Close Panel"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2294
-#, fuzzy
 msgid "Collapse Presentation"
-msgstr "Zapri predstavitev"
+msgstr "Strni predstavitev"
 
 #: src/control/Control.PartsPreview.js:2294
-#, fuzzy
 msgid "Expand Presentation"
-msgstr "Končaj predstavitev"
+msgstr "Razširi predstavitev"
 
 #: src/control/Control.PartsPreview.js:2301
 msgid "Open in Panel"
@@ -7326,7 +7314,6 @@ msgid "Cannot update the slide: {0} no longer holds its source slide."
 msgstr ""
 
 #: src/slideimport/SlideLinks.ts:489
-#, fuzzy
 msgid "Update links"
 msgstr "Posodobi povezave"
 
@@ -9243,9 +9230,8 @@ msgid "Delete section"
 msgstr ""
 
 #: src/docdispatcher.ts:1088
-#, fuzzy
 msgid "Delete slides"
-msgstr "izbriši %n prosojnic"
+msgstr "Izbriši prosojnice"
 
 #: src/docdispatcher.ts:1089
 #, fuzzy
@@ -9558,14 +9544,12 @@ msgid "Heading level {0}"
 msgstr ""
 
 #: src/layer/marker/A11yTextInput.js:570
-#, fuzzy
 msgid "Footnote"
-msgstr "Sprotne opombe"
+msgstr "Sprotna opomba"
 
 #: src/layer/marker/A11yTextInput.js:572
-#, fuzzy
 msgid "Endnote"
-msgstr "Končne opombe"
+msgstr "Končna opomba"
 
 #: src/layer/marker/A11yTextInput.js:580
 msgid "Out of header"
@@ -9658,9 +9642,8 @@ msgid "Deletion"
 msgstr ""
 
 #: src/layer/marker/TextInput.js:598
-#, fuzzy
 msgid "Placeholder"
-msgstr "Ograde"
+msgstr "Ograda"
 
 #: src/layer/marker/TextInput.js:606
 msgid "Drop-down list"
@@ -9675,9 +9658,8 @@ msgid "Content control"
 msgstr ""
 
 #: src/layer/marker/TextInput.js:627
-#, fuzzy
 msgid "Object"
-msgstr "Predmeti"
+msgstr "Predmet"
 
 #: src/layer/marker/TextInput.js:629
 msgid "Frame"
@@ -9783,9 +9765,8 @@ msgid "Failed to upload the clipboard"
 msgstr "Nalaganje na odložišče je spodletelo"
 
 #: src/map/Clipboard.js:1141
-#, fuzzy
 msgid "Copying to clipboard"
-msgstr "Kopiraj v odložišče"
+msgstr "Kopiranje v odložišče"
 
 #: src/map/Clipboard.js:1673
 msgid ""
@@ -9840,9 +9821,8 @@ msgid "Last saved:"
 msgstr "Nazadnje shranjeno:"
 
 #: src/map/Map.js:1170
-#, fuzzy
 msgid "Please wait..."
-msgstr "Prosimo, počakajte!"
+msgstr "Prosimo, počakajte ..."
 
 #: src/map/handler/Map.Feedback.js:102
 msgid "Please send us your feedback"
@@ -9896,9 +9876,8 @@ msgstr "Prazna projekcija"
 
 #: src/map/handler/Map.SlideShow.js:60
 #: src/slideshow/SlideShowPresenter.ts:1453
-#, fuzzy
 msgid "All slides are hidden."
-msgstr "Vse prosojnice so skrite!"
+msgstr "Vse prosojnice so skrite."
 
 #: src/map/handler/Map.SlideShow.js:175
 #: src/slideshow/SlideShowPresenter.ts:1480
