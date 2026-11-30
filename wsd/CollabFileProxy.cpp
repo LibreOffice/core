@@ -32,8 +32,10 @@
 #include <wsd/wopi/StorageConnectionManager.hpp>
 
 #include <algorithm>
+#include <cstdint>
 #include <fstream>
 #include <string_view>
+#include <utility>
 
 #include <Poco/Exception.h>
 #include <Poco/JSON/Parser.h>
@@ -350,6 +352,17 @@ void CollabFileProxy::handleUploadRequest(const std::string& targetUrl,
         HttpHelper::sendErrorAndShutdown(http::StatusCode::InternalServerError, socket);
         return;
     }
+
+    // An upload gets the same limit as a document that /cool/ws loads from storage:
+    if (std::int64_t const maxFileSize = StorageConnectionManager::getMaxFileSize();
+        maxFileSize > 0 && std::cmp_greater(_uploadSize, maxFileSize))
+    {
+        LOG_WRN("CollabFileProxy: refusing an upload of " << _uploadSize
+                << " bytes, over storage.wopi.max_file_size");
+        HttpHelper::sendErrorAndShutdown(http::StatusCode::PayloadTooLarge, socket);
+        return;
+    }
+
     _uploadLastModifiedTime = lastModifiedTime;
 
     // Parse the target URL and add access token; the URL may already

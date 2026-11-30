@@ -1247,6 +1247,80 @@ private:
     std::size_t _putFileCount;
 };
 
+// An upload that is larger than storage.wopi.max_file_size allows does not reach the host:
+class UnitCollabUploadTooLarge: public WopiTestServer {
+public:
+    UnitCollabUploadTooLarge():
+        WopiTestServer("UnitCollabUploadTooLarge"), phase_(Phase::Connect), putFiles_(0) {}
+
+    void configure(Poco::Util::LayeredConfiguration & config) override {
+        WopiTestServer::configure(config);
+        config.setBool("client_document_loading.enable", true);
+        config.setInt64("storage.wopi.max_file_size", 10);
+        config_ = &config;
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(Poco::Net::HTTPRequest const &) override
+    {
+        ++putFiles_;
+        return nullptr;
+    }
+
+    void invokeWSDTest() override {
+        switch (phase_) {
+        case Phase::Connect: {
+            TRANSITION_STATE(phase_, Phase::WaitAuth);
+            Poco::URI const wopiURL(
+                getWopiHostURI()
+                + "/wopi/files/0?access_token=anything&testname=UnitCollabUploadTooLarge");
+            collabWs_ = startCollabConnection(
+                socketPoll(), Uri::encode(wopiURL.toString()), "anything");
+            break;
+        }
+        case Phase::WaitAuth:
+            if (!pollCollabMessage(collabWs_, "user_list")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitUploadUrl);
+            collabWs_->sendMessage(
+                R"({"type":"upload","stream":"contents","requestId":"r1","force":true})");
+            break;
+        case Phase::WaitUploadUrl: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(collabWs_, "upload_url");
+            if (!msg) {
+                break;
+            }
+            http::Request request(msg->getValue<std::string>("url"), http::Request::VERB_POST);
+            request.setBody("Uploaded by the collab client", "application/octet-stream");
+            std::shared_ptr<http::Response const> const response
+                = http::Session::create(helpers::getTestServerURI())->syncRequest(request);
+            LOK_ASSERT_EQUAL(
+                http::StatusCode::PayloadTooLarge, response->statusLine().statusCode());
+            LOK_ASSERT_EQUAL(0, putFiles_);
+            // The tests that follow run with the configuration as this one leaves it:
+            config_->setInt64("storage.wopi.max_file_size", 0);
+            TRANSITION_STATE(phase_, Phase::Done);
+            collabWs_->asyncShutdown();
+            passTest("The upload was refused for its size");
+            break;
+        }
+        case Phase::Done:
+            break;
+        }
+    }
+
+private:
+    STATE_ENUM(Phase, Connect, WaitAuth, WaitUploadUrl, Done) phase_;
+
+    Poco::Util::LayeredConfiguration * config_;
+
+    // The PutFile requests that the host got:
+    int putFiles_;
+
+    std::shared_ptr<http::WebSocketSession> collabWs_;
+};
+
 /// A collab client whose host allows no export and no writes gets neither the document bytes nor an
 /// upload URL, and learns that it can only open the document through the server:
 class UnitCollabNoCleanExport: public WopiTestServer {
@@ -4210,13 +4284,14 @@ private:
 
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [42] { new UnitCollabProtocol(),
+    return new UnitBase* [43] { new UnitCollabProtocol(),
                                 new UnitCollabCheckFileInfoTransient(),
                                 new UnitCollabCheckFileInfoRetry(),
                                 new UnitCollabUploadRetry(), new UnitCollabUploadLanded(),
                                 new UnitCollabUploadReplaced(),
                                 new UnitCollabUploadTimestamp(), new UnitCollabUploadConflict(),
                                 new UnitCollabUploadConflictModified(),
+                                new UnitCollabUploadTooLarge(),
                                 new UnitCollabUploadLock(
                                     { .name = "UnitCollabUploadLocked",
                                       .expectedRequests = { "LOCK", "PUT", "UNLOCK" } }),
