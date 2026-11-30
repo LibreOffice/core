@@ -716,10 +716,10 @@ void OKeySet::executeInsert( const ORowSetRow& _rInsertRow,const OUString& i_sSQ
         if(!sMaxStmt.isEmpty())
         {
             sMaxStmt[sMaxStmt.getLength()-1] = ' ';
-            OUString sStmt = "SELECT " + sMaxStmt + "FROM ";
-            OUString sCatalog,sSchema,sTable;
-            ::dbtools::qualifiedNameComponents(m_xConnection->getMetaData(),m_sUpdateTableName,sCatalog,sSchema,sTable,::dbtools::EComposeRule::InDataManipulation);
-            sStmt += ::dbtools::composeTableNameForSelect( m_xConnection, sCatalog, sSchema, sTable );
+            // the name of the update table in the query may be an alias, so take the table itself
+            OUString sStmt = "SELECT " + sMaxStmt + "FROM "
+                + ::dbtools::composeTableNameForSelect(m_xConnection,
+                                                       Reference<XPropertySet>(m_xTable, UNO_QUERY));
             try
             {
                 // now fetch the autoincrement values
