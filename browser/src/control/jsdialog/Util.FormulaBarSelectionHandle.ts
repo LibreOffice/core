@@ -50,6 +50,16 @@ class FormulaBarSelectionHandle {
 		this.wrapper = wrapper;
 		this.wrapper.addEventListener('scroll', () => this.requestVisible());
 
+		// Claim the touch. The browser then delivers touchmove from the first pixel
+		// (even inside the tap slop) and synthesizes no mouse events on release, so a
+		// short drag still moves the handle and the selection it made survives the
+		// finger lifting off the text.
+		this.element.addEventListener(
+			'touchstart',
+			(event) => event.preventDefault(),
+			{ passive: false },
+		);
+
 		this.draggable = new window.L.Draggable(
 			this.element,
 			this.element,
