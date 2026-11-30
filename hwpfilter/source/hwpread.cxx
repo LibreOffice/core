@@ -138,6 +138,7 @@ bool Bookmark::Read(HWPFile & hwpf)
     }
 
     hwpf.Read2b(id, BMK_COMMENT_LEN + 1);
+    id[BMK_COMMENT_LEN] = 0;
     hwpf.Read2b(&type, 1);
     return true;
 }
