@@ -288,18 +288,29 @@ class MouseControl extends CanvasSectionObject {
 	}
 
 	private refreshPosition(point: cool.SimplePoint) {
+		const [x, y] = MouseControl.viewToDocument(point.pX, point.pY);
+		this.currentPosition.pX = x;
+		this.currentPosition.pY = y;
+	}
+
+	/// Whether a point of the view, which counts from the document anchor, lies in a frozen pane
+	/// of a sheet, across and down.
+	public static frozenAt(x: number, y: number): boolean[] {
+		if (app.map.getDocType() !== 'spreadsheet') return [false, false];
+		return [app.isXOrdinateInFrozenPane(x), app.isYOrdinateInFrozenPane(y)];
+	}
+
+	/// The place on the page, in core pixels, of a point of the view, which counts from the
+	/// document anchor. The view scrolls, except in a frozen pane of a sheet: the one that the
+	/// point lies in, or the one given across and down.
+	public static viewToDocument(
+		x: number,
+		y: number,
+		frozen: boolean[] = MouseControl.frozenAt(x, y),
+	): number[] {
 		Util.ensureValue(app.activeDocument);
-		let topLeftX = app.activeDocument.activeLayout.viewedRectangle.pX1;
-		let topLeftY = app.activeDocument.activeLayout.viewedRectangle.pY1;
-
-		if (app.map.getDocType() === 'spreadsheet') {
-			if (app.isXOrdinateInFrozenPane(point.pX)) topLeftX = 0;
-
-			if (app.isYOrdinateInFrozenPane(point.pY)) topLeftY = 0;
-		}
-
-		this.currentPosition.pX = point.pX + topLeftX;
-		this.currentPosition.pY = point.pY + topLeftY;
+		const viewed = app.activeDocument.activeLayout.viewedRectangle;
+		return [x + (frozen[0] ? 0 : viewed.pX1), y + (frozen[1] ? 0 : viewed.pY1)];
 	}
 
 	/*

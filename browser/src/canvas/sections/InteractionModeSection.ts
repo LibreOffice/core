@@ -144,6 +144,7 @@ class InteractionModeSection extends WholePageSection {
 	onMouseDown(point: cool.SimplePoint, e: MouseEvent): void {
 		const mode = Interaction.modeOn();
 		if (!mode) return;
+		this.holdThePane(point);
 		mode.mouseDown(this.inTheDocument(point), MouseControl.readModifier(e));
 		this.containerObject.requestReDraw();
 	}
@@ -179,9 +180,11 @@ class InteractionModeSection extends WholePageSection {
 	onMouseUp(point: cool.SimplePoint, e: MouseEvent): void {
 		const mode = Interaction.modeOn();
 		app.map.fire('scrollvelocity', { vx: 0, vy: 0 });
+		const at = this.inTheDocument(point);
+		this.releaseThePane();
 		if (!mode) return;
 		mode.mouseUp(
-			this.inTheDocument(point),
+			at,
 			MouseControl.readModifier(e),
 			this.containerObject.isDraggingSomething(),
 		);
@@ -194,6 +197,7 @@ class InteractionModeSection extends WholePageSection {
 	}
 
 	onDragCancel(): void {
+		this.releaseThePane();
 		app.map.fire('scrollvelocity', { vx: 0, vy: 0 });
 		Interaction.modeOn()?.dragCancelled();
 		this.containerObject.requestReDraw();

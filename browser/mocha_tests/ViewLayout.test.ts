@@ -1516,6 +1516,120 @@ describe('ViewLayout', function () {
 		// Scroll position (scrollProperties.viewX / viewY)
 		// ================================================================
 
+		// A sheet scrolled to (30, 1000), one canvas pixel to a CSS pixel, for the test, which
+		// can freeze the rows above a height. Everything is put back after.
+		function onAScrolledSheet(
+			test: (
+				layout: ViewLayoutCalc,
+				freezeRows: (height: number) => void,
+			) => void,
+		): void {
+			const { layout } = setupCalcForTest();
+			layout.scrollTo(30, 1000);
+			const map: any = app.map;
+			map.getDocType = function () {
+				return 'spreadsheet';
+			};
+			const docLayer: any = map._docLayer;
+			const calc: any = app.calc;
+			const savedSplitPanes = docLayer.getSplitPanesContext;
+			const savedSplit = calc.splitCoordinate;
+			const savedDpiScale = app.dpiScale;
+			app.dpiScale = 1;
+
+			// The split context tells the mouse, the cells and the overlays where the panes are.
+			const freezeRows = (height: number) => {
+				const split: any = Object.create(cool.SplitPanesContext.prototype);
+				split._splitPos = new cool.Point(0, height);
+				docLayer._splitPanesContext = split;
+				docLayer.getSplitPanesContext = () => split;
+				calc.splitCoordinate = new cool.SimplePoint(0, 0);
+				calc.splitCoordinate.pY = height;
+			};
+			try {
+				docLayer._splitPanesContext = null;
+				test(layout, freezeRows);
+			} finally {
+				docLayer._splitPanesContext = null;
+				docLayer.getSplitPanesContext = savedSplitPanes;
+				calc.splitCoordinate = savedSplit;
+				app.dpiScale = savedDpiScale;
+			}
+		}
+
+		// The mouse of the cells and the modes that drag objects out turn a point of the view
+		// into a place on the sheet the same way: the view scrolls, except in a frozen pane.
+		it('Calc: a point of the view in a frozen pane does not scroll', function () {
+			onAScrolledSheet((_layout, freezeRows) => {
+				// Without frozen panes, every point scrolls.
+				nodeassert.deepStrictEqual(
+					MouseControl.viewToDocument(50, 100),
+					[80, 1100],
+				);
+
+				// With the rows above 200 pixels frozen, a point in them stays, while a point
+				// below them scrolls.
+				freezeRows(200);
+				nodeassert.deepStrictEqual(
+					MouseControl.viewToDocument(50, 100),
+					[80, 100],
+				);
+				nodeassert.deepStrictEqual(
+					MouseControl.viewToDocument(50, 400),
+					[80, 1400],
+				);
+			});
+		});
+
+		// A mode that drags out an object lies over the whole page, placed at the start of the
+		// view. With frozen rows that start is shown at the split, under the frozen rows, so a
+		// point on the section has to count from the document anchor to land under the mouse.
+		it('Calc: an object dragged out below frozen rows lands under the mouse', function () {
+			onAScrolledSheet((layout, freezeRows) => {
+				freezeRows(200);
+
+				const anchor = (layout as any)._documentAnchorPosition;
+				const section: any = Object.create(InteractionModeSection.prototype);
+				section.documentObject = true;
+				section.position = [0, 0];
+				section.myTopLeft = [0, 0];
+				section.size = [1024, 768];
+				section.containerObject = {
+					testing: false,
+					isDocumentObjectVisible: () => true,
+					getDocumentAnchor: () => anchor,
+				};
+				section.onNewDocumentTopLeft();
+
+				// The point on the section of that point of the view, which counts from the
+				// document anchor, and the place on the sheet that a mode reads there.
+				const onTheSection = (x: number, y: number) =>
+					cool.SimplePoint.fromCorePixels([
+						anchor[0] + x - section.myTopLeft[0],
+						anchor[1] + y - section.myTopLeft[1],
+					]);
+				const atTheMouse = (x: number, y: number): number[] => {
+					const at = section.inTheDocument(onTheSection(x, y));
+					return [at.x, at.y];
+				};
+				const inTwips = (x: number, y: number): number[] => {
+					const point = cool.SimplePoint.fromCorePixels([x, y]);
+					return [point.x, point.y];
+				};
+
+				// Below the frozen rows the sheet is scrolled; in them it is not.
+				nodeassert.deepStrictEqual(atTheMouse(50, 400), inTwips(80, 1400));
+				nodeassert.deepStrictEqual(atTheMouse(50, 100), inTwips(80, 100));
+
+				// A drag that begins below the frozen rows keeps to the scrolled pane, also
+				// where the mouse goes up over the frozen rows, until it ends.
+				section.holdThePane(onTheSection(50, 400));
+				nodeassert.deepStrictEqual(atTheMouse(50, 100), inTwips(80, 1100));
+				section.releaseThePane();
+				nodeassert.deepStrictEqual(atTheMouse(50, 100), inTwips(80, 100));
+			});
+		});
+
 		// The viewport bounds say which part of the document is on screen, in
 		// document core pixels, so they have to move as the view scrolls.
 		it('Calc: the viewport follows the scroll position', function () {
