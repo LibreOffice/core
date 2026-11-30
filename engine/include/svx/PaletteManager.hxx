@@ -95,6 +95,8 @@ public:
     void generateColorNamesJSON(tools::JsonWriter& aTree);
     /// Appends the palettes loaded from the palette directories (*.soc, *.gpl, *.ase)
     void generatePalettesJSON(tools::JsonWriter& aTree);
+    /// Reads the palettes of the color picker, so that the kits forked afterwards have them.
+    static void preloadPalettes();
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

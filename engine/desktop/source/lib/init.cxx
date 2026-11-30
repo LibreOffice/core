@@ -267,6 +267,7 @@
 #include <svx/svditer.hxx>
 #include <svx/svxids.hrc>
 #include <svx/ucsubset.hxx>
+#include <svx/PaletteManager.hxx>
 #include <vcl/vclevent.hxx>
 #include <vcl/event.hxx>
 #include <vcl/GestureEventPan.hxx>
@@ -12117,6 +12118,10 @@ static void preloadData()
 
     std::cerr << "Preload short cut accelerators\n";
     preLoadShortCutAccelerators();
+
+    // Each document sends the palettes of the color picker to its first view.
+    std::cerr << "Preload color palettes\n";
+    PaletteManager::preloadPalettes();
 
     std::cerr << "Preload languages\n";
 

@@ -53,6 +53,7 @@
 #include <memory>
 #include <array>
 #include <stack>
+#include <tuple>
 #include <utility>
 
 PaletteManager::PaletteManager() :
@@ -611,18 +612,48 @@ OUString lcl_getPaletteId(Palette& rPalette)
     return INetURLObject(rPalette.GetPath()).GetBase();
 }
 
-/// The colors of a palette file. The files only change on restart, so each file is read once
-/// per process and UI language. Loading translates the color names to the UI language.
+/// Whether the palette is offered in the color picker. chart-palettes holds the colors of chart
+/// data series, and libreoffice the LibreOffice brand colors.
+bool lcl_isPickerPalette(std::u16string_view aId)
+{
+    return aId != u"chart-palettes" && aId != u"libreoffice";
+}
+
+/// The colors of a palette file, read once per process and UI language. A kit sees the
+/// installation under another path than forkit, so the key is the file name, size and time.
 const std::vector<NamedColor>& lcl_getPaletteColors(Palette& rPalette)
 {
-    static std::map<std::pair<OUString, OUString>, std::vector<NamedColor>> aColorsByFile;
-    const std::pair<OUString, OUString> aKey(rPalette.GetPath(),
-                                             SvtSysLocale().GetUILanguageTag().getBcp47());
+    using Key = std::tuple<OUString, sal_uInt64, sal_uInt32, OUString>;
+    static std::map<Key, std::vector<NamedColor>> aColorsByFile;
+
+    Key aKey(INetURLObject(rPalette.GetPath())
+                 .getName(INetURLObject::LAST_SEGMENT, true,
+                          INetURLObject::DecodeMechanism::WithCharset),
+             0, 0, SvtSysLocale().GetUILanguageTag().getBcp47());
+    osl::DirectoryItem aItem;
+    osl::FileStatus aStatus(osl_FileStatus_Mask_FileSize | osl_FileStatus_Mask_ModifyTime);
+    if (osl::DirectoryItem::get(rPalette.GetPath(), aItem) == osl::FileBase::E_None
+        && aItem.getFileStatus(aStatus) == osl::FileBase::E_None)
+    {
+        std::get<1>(aKey) = aStatus.getFileSize();
+        std::get<2>(aKey) = aStatus.getModifyTime().Seconds;
+    }
+
     auto it = aColorsByFile.find(aKey);
     if (it == aColorsByFile.end())
         it = aColorsByFile.emplace(aKey, rPalette.GetColorList()).first;
     return it->second;
 }
+}
+
+void PaletteManager::preloadPalettes()
+{
+    PaletteManager aPaletteManager;
+    for (const auto& pPalette : aPaletteManager.m_Palettes)
+    {
+        if (lcl_isPickerPalette(lcl_getPaletteId(*pPalette)))
+            lcl_getPaletteColors(*pPalette);
+    }
 }
 
 void PaletteManager::generateColorNamesJSON(tools::JsonWriter& aTree)
@@ -654,9 +685,7 @@ void PaletteManager::generatePalettesJSON(tools::JsonWriter& aTree)
     {
         // The file name is the stable id, the name shown to the user is translated.
         const OUString aId = lcl_getPaletteId(*pPalette);
-        // Colors of chart data series, not a palette to pick colors from, and the palette
-        // with the LibreOffice brand colors.
-        if (aId == "chart-palettes" || aId == "libreoffice")
+        if (!lcl_isPickerPalette(aId))
             continue;
 
         const std::vector<NamedColor>& rColors = lcl_getPaletteColors(*pPalette);
