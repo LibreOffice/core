@@ -38,6 +38,15 @@ describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 		cy.cGet('#remove2-button').should('not.be.disabled');
 		cy.cGet('#addcondition-button').should('be.disabled');
 
+		// The columns of the second condition line up with those of the first.
+		cy.cGet('#StandardFilterDialog #conditions').should(function(list) {
+			['field', 'cond', 'val'].forEach(function(column) {
+				var first = list[0].querySelector('#' + column + '1').getBoundingClientRect().left;
+				var second = list[0].querySelector('#' + column + '2').getBoundingClientRect().left;
+				expect(second, column + '2 starts under ' + column + '1').to.be.closeTo(first, 1);
+			});
+		});
+
 		cy.cGet('#remove2-button').click();
 		helper.processToIdle(this.win);
 

@@ -421,6 +421,19 @@ div#autoFillPreviewTooltip .lokdialog.ui-dialog-content.ui-widget-content {
 #StandardFilterDialog #addcondition.ui-pushbutton-wrapper {
 	justify-content: flex-start;
 }
+/* Each condition row is a grid of its own. The list is one grid, and each row is a subgrid of
+   it, so the columns of all rows share one width and line up under the headers of the first
+   row. The value column takes the free width. The builder puts the columns inline, hence the
+   !important */
+#StandardFilterDialog #conditions {
+	display: grid;
+	grid-template-columns: max-content max-content max-content auto max-content;
+	column-gap: 12px;
+}
+#StandardFilterDialog #conditions > .ui-grid {
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid !important;
+}
 
 .jsdialog-container .ui-dialog-content > div:not(.ui-scrollwindow) {
 	overflow: hidden; /* don't inherit scrollbar from parent */
