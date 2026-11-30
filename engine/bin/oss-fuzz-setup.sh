@@ -121,14 +121,18 @@ mkdir -p afl-testcases && cd afl-testcases/ && tar xf $SRC/afl_testcases.tgz && 
 mkdir -p $SRC/sample-sft-fonts/adobe
 curl --no-progress-meter -S --fail \
     -C - -o $SRC/sample-sft-fonts/adobe/AdobeVFPrototype.otf https://github.com/adobe-fonts/adobe-variable-font-prototype/releases/download/1.005a/AdobeVFPrototype.otf
-git clone --depth 1 --filter=blob:none --no-checkout https://github.com/khaledhosny/ots.git
-git -C ots checkout HEAD -- tests/fonts
-cp -r ots/tests/fonts $SRC/sample-sft-fonts/ots
-rm -rf ots
-git clone --depth 1 --filter=blob:none --no-checkout https://github.com/harfbuzz/harfbuzz.git
-git -C harfbuzz checkout HEAD -- test/shape/data/in-house/fonts
-cp -r harfbuzz/test/shape/data/in-house/fonts $SRC/sample-sft-fonts/harfbuzz
-rm -rf harfbuzz
+# fetch the directory $2 of the GitHub repository $1 into $3, from one source tarball
+fetch_github_dir()
+{
+    local strip
+    strip=$(echo "$2" | awk -F/ '{print NF+1}')
+    mkdir -p "$3"
+    curl --no-progress-meter -S --fail -L -o fetch_github_dir.tar.gz "https://github.com/$1/archive/HEAD.tar.gz"
+    tar xzf fetch_github_dir.tar.gz -C "$3" --strip-components="$strip" --wildcards "*/$2/*"
+    rm fetch_github_dir.tar.gz
+}
+fetch_github_dir khaledhosny/ots tests/fonts $SRC/sample-sft-fonts/ots
+fetch_github_dir harfbuzz/harfbuzz test/shape/data/in-house/fonts $SRC/sample-sft-fonts/harfbuzz
 # exclude very large fonts that are slow to process under sanitizers
 find $SRC/sample-sft-fonts -size +1M -delete
 zip -qr $SRC/eotfuzzer_seed_corpus.zip $SRC/sample-sft-fonts
