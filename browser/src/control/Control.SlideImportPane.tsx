@@ -926,12 +926,8 @@ class SlideImportPane {
     label: string;
   } {
     if (source.opening) return { kind: 'checking', label: _('Checking...') };
-    if (source.state === 'missing')
-      return { kind: 'missing', label: _('Missing') };
-    if (source.state === 'noaccess')
-      return { kind: 'missing', label: _('No access') };
-    if (source.state === 'failed')
-      return { kind: 'missing', label: _('Could not open') };
+    const problem = LinkStatus.problemBadge(source.state);
+    if (problem) return problem;
     if (source.state === 'idle') return { kind: 'idle', label: _('Closed') };
     if (this.linkedSource(source)) {
       const changed = this.outdatedCount(source);

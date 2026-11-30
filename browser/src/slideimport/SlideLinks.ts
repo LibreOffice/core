@@ -220,9 +220,8 @@ class SlideLinks {
 			slides.every((slide) => this.currentSourceHash(slide) !== null)
 		)
 			return slides.some((slide) => this.isOutdated(slide.id));
-		if (!link.lastModifiedTime) return false;
 		const current = this.currentSourceTime(link.source);
-		return current !== null && current !== link.lastModifiedTime;
+		return LinkStatus.isOutdated(link.lastModifiedTime, current || '');
 	}
 
 	// The content hash the source slide of a slide link reports now, or null
@@ -385,7 +384,7 @@ class SlideLinks {
 		return (
 			this.links.has(id) &&
 			!this.isMissing(id) &&
-			SlideLinks.isReadable(this.getSourceState(id))
+			LinkStatus.isReadable(this.getSourceState(id))
 		);
 	}
 
@@ -412,19 +411,6 @@ class SlideLinks {
 			for (const part of link.slides) parts.add(part);
 		});
 		return parts;
-	}
-
-	// Whether a source in the given state can be read: the storage named it,
-	// this view holds a token for it, and reading it has not failed. A source
-	// the server closed after a time without use is idle, and a subscription
-	// to it loads it again, so it can be read.
-	private static isReadable(state: string): boolean {
-		return (
-			state !== '' &&
-			state !== 'noaccess' &&
-			state !== 'missing' &&
-			state !== 'failed'
-		);
 	}
 
 	// Whether a source identifier names a slide by its identifier, a braced
@@ -899,7 +885,7 @@ class SlideLinks {
 			return _(
 				'{0} is not one of the documents this one is related to, so the server cannot read it.',
 			).replace('{0}', () => this.getSourceName(source));
-		return SlideLinks.isReadable(remoteLink.state) ? '' : (
+		return LinkStatus.isReadable(remoteLink.state) ? '' : (
 				this.unreadableMessage(source, remoteLink.state)
 			);
 	}
@@ -1117,7 +1103,7 @@ class SlideLinks {
 				(remoteLink.state === 'available' || remoteLink.state === 'idle') &&
 				this.running.subscribed === true);
 
-		if (remoteLink && !dead && SlideLinks.isReadable(remoteLink.state)) return;
+		if (remoteLink && !dead && LinkStatus.isReadable(remoteLink.state)) return;
 
 		const refresh = this.running;
 		this.running = null;

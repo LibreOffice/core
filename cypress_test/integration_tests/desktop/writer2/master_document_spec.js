@@ -54,4 +54,44 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Master document', { testIs
 		cy.cGet('#__MENU___updateall').should('be.visible');
 		cy.cGet('body').type('{esc}');
 	});
+
+	it('shows how the files of the chapters are on the storage', function() {
+		// a storage that answers for the files tells the view how each one is
+		cy.getFrameWindow().then(function(win) {
+			// the commands for the files stay here, as this server has no storage to ask
+			const send = win.app.socket.sendMessage.bind(win.app.socket);
+			cy.stub(win.app.socket, 'sendMessage').callsFake(function(message) {
+				if (typeof message !== 'string' || !message.startsWith('linkedfile '))
+					send.apply(null, arguments);
+			}).as('sent');
+			win.app.socket._onMessage({ textMsg: 'linkedfilestatus: ' + JSON.stringify({ files: [
+				{ id: 'present.odt', state: 'available', sourceModifiedTime: '2026-11-01T08:00:00Z',
+				  lastModifiedTime: '2026-11-30T10:00:00.000000Z', persistentLink: 'reference-1' },
+				{ id: 'missing.odt', state: 'moved', sourceModifiedTime: '', lastModifiedTime: '',
+				  persistentLink: 'reference-2', newPath: 'chapters/missing.odt' },
+			] }) });
+		});
+
+		// the list is under the chapters of the Master View tab only
+		cy.cGet('#tab-navigator').click();
+		cy.cGet('#linked-chapters').should('not.be.visible');
+		cy.cGet('#tab-master').click();
+		cy.cGet('#linked-chapters').should('be.visible');
+
+		// a chapter that changed on the storage can be read anew
+		cy.cGet('#linked-chapters li[data-id="present.odt"] .slide-import-source-badge.outdated')
+			.should('contain.text', 'Changed');
+		cy.cGet('#linked-chapters li[data-id="present.odt"] .linked-chapter-update').click();
+		cy.get('@sent').should('have.been.calledWith', 'linkedfile refresh id=present.odt');
+
+		// a chapter whose file moved can be linked to where it is now
+		cy.cGet('#linked-chapters li[data-id="missing.odt"] .slide-import-source-badge')
+			.should('contain.text', 'Moved');
+		cy.cGet('#linked-chapters li[data-id="missing.odt"] .linked-chapter-relink').click();
+		cy.get('@sent').should('have.been.calledWith',
+			'linkedfile relink id=missing.odt path=chapters%2Fmissing.odt');
+
+		cy.cGet('#linked-chapters .linked-chapters-check').click();
+		cy.get('@sent').should('have.been.calledWith', 'linkedfile check');
+	});
 });

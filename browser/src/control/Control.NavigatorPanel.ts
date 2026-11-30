@@ -19,6 +19,8 @@ class NavigatorPanel extends SidebarBase {
 	floatingNavIcon: HTMLElement;
 	presentationControlsWrapper: HTMLElement;
 	navigatorDockWrapper: HTMLElement;
+	// How the files of the chapters of a master document are, see LinkedChapters.
+	linkedChapters: LinkedChapters | null = null;
 	quickFindWrapper: HTMLElement;
 	closeNavButton: HTMLElement;
 	expandButton: HTMLElement;
@@ -242,8 +244,15 @@ class NavigatorPanel extends SidebarBase {
 				const masterTab = window.L.DomUtil.create('button', 'tab', navOptions);
 				masterTab.id = 'tab-master';
 				masterTab.textContent = _('Master View');
-				if (this.navigatorDockWrapper)
+				if (this.navigatorDockWrapper) {
 					masterTab.setAttribute('aria-controls', 'navigator-dock-wrapper');
+					// Above the chapters, how their files are on the storage.
+					if (!this.linkedChapters)
+						this.linkedChapters = new LinkedChapters(
+							this.map,
+							this.navigatorDockWrapper,
+						);
+				}
 				navigationTabs.push(masterTab);
 			}
 

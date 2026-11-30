@@ -357,6 +357,8 @@ interface AppInterface {
 		persistentLink: string;
 		access?: string;
 	}>;
+	// How the files a text document links to are, see LinkedChapters.
+	linkedFileStatus: Array<LinkedFileStatus>;
 	// One-time token authorizing this view to call a POST to /cool/links
 	linkToken: string;
 	events: DocEvents;

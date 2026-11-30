@@ -1607,6 +1607,14 @@ class Socket {
 			this._map.fire('remotelinks', {
 				documents: app.remoteLinks,
 			});
+		} else if (textMsg.startsWith('linkedfilestatus:')) {
+			const status = JSON.parse(
+				textMsg.substring('linkedfilestatus:'.length + 1),
+			);
+			app.linkedFileStatus = status.files || [];
+			this._map.fire('linkedfilestatus', {
+				files: app.linkedFileStatus,
+			});
 		} else if (textMsg.startsWith('linktoken:')) {
 			app.linkToken = textMsg.substring('linktoken:'.length).trim();
 			this._map.fire('linktoken', {
