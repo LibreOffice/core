@@ -148,6 +148,7 @@
 #include <editeng/escapementitem.hxx>
 #include <editeng/unonrule.hxx>
 #include <docmodel/theme/ThemeStyleRef.hxx>
+#include <docmodel/theme/Theme.hxx>
 #include <docmodel/uno/UnoComplexColor.hxx>
 #include <svx/svdobj.hxx>
 #include <docmodel/uno/UnoBlurEffect.hxx>
@@ -9839,6 +9840,48 @@ static sal_Int32 lcl_CalculateDir(const double dX, const double dY)
 
 namespace
 {
+/** The effects that the effect style of a shape gives it, or none where it takes a style that
+    the theme does not state. */
+const model::EffectStyle* styleEffectsOf(const Reference<XPropertySet>& rxShapeProperties)
+{
+    const model::ThemeStyleRefs* pStyleRefs = themeStyleRefsOf(rxShapeProperties);
+    if (!pStyleRefs || pStyleRefs->maEffect.mnIndex <= 0)
+        return nullptr;
+
+    Reference<drawing::XShape> xShape(rxShapeProperties, UNO_QUERY);
+    const SdrObject* pObject = SdrObject::getSdrObjectFromXShape(xShape);
+    const SdrPage* pPage = pObject ? pObject->getSdrPageFromSdrObject() : nullptr;
+    if (!pPage)
+        return nullptr;
+
+    const std::shared_ptr<model::Theme>& pTheme = pPage->getSdrPageProperties().getTheme();
+    if (!pTheme)
+        return nullptr;
+
+    // The format counts the styles of a list from one.
+    const std::vector<model::EffectStyle>& rStyles = pTheme->getFormatScheme().getEffectStyleList();
+    const size_t nStyle = pStyleRefs->maEffect.mnIndex - 1;
+    return nStyle < rStyles.size() ? &rStyles[nStyle] : nullptr;
+}
+
+/** A shadow as the model is able to hold it.
+
+    The model keeps an offset in hundredths of a millimetre where the format states a distance
+    and a direction, so a shadow that has been through the model comes back as this. */
+model::OuterShadowEffect asTheModelHoldsIt(model::OuterShadowEffect const& rShadow)
+{
+    model::OuterShadowEffect aShadow(rShadow);
+    const double fAngle = aShadow.mnDirection.get() * M_PI / 10800000.0;
+    const double fDistance = aShadow.maDistance.as_hmm();
+    const double fX = std::round(std::cos(fAngle) * fDistance);
+    const double fY = std::round(std::sin(fAngle) * fDistance);
+
+    aShadow.maDistance = gfx::Length::emu(lcl_CalculateDist(fX, fY));
+    aShadow.mnDirection = Degree60000(lcl_CalculateDir(fX, fY));
+    aShadow.maBlurRadius = gfx::Length::hmm(aShadow.maBlurRadius.as_hmm<sal_Int64>());
+    return aShadow;
+}
+
 /// The effect of the shape from its UNO object, or none when the shape has no such property.
 template <class Interface, class Effect>
 std::optional<Effect> getShapeEffect(const Reference<XPropertySet>& rXPropSet,
@@ -9917,7 +9960,8 @@ void addTransformAttributes(rtl::Reference<sax_fastparser::FastAttributeList> co
 }
 }
 
-void DrawingML::WriteShapeEffects( const Reference< XPropertySet >& rXPropSet )
+void DrawingML::WriteShapeEffects( const Reference< XPropertySet >& rXPropSet,
+                                   bool bStatesItsStyle )
 {
     bool bHasShadow = false;
     if (GetProperty(rXPropSet, u"Shadow"_ustr))
@@ -9948,6 +9992,20 @@ void DrawingML::WriteShapeEffects( const Reference< XPropertySet >& rXPropSet )
         if (hasStyleEffects(rXPropSet))
             mpFS->singleElementNS(XML_a, XML_effectLst);
         return;
+    }
+
+    // A shape whose only effect is the shadow of its effect style states no effects of its own,
+    // so that the shadow stays the one the theme gives and follows a change of theme. This is
+    // open only to a shape that is written with the style it takes, since the style is where
+    // the shadow then comes from.
+    if (bStatesItsStyle && bHasShadow && !oBlur && !oGlow && !oInnerShadow && !oReflection
+        && !oSoftEdge)
+    {
+        const model::EffectStyle* pStyle = styleEffectsOf(rXPropSet);
+        if (pStyle && pStyle->moOuterShadow && !pStyle->moBlur && !pStyle->moGlow
+            && !pStyle->moInnerShadow && !pStyle->moReflection && !pStyle->moSoftEdge
+            && asTheModelHoldsIt(*pStyle->moOuterShadow) == GetShadowEffect(rXPropSet))
+            return;
     }
 
     // tdf#132201: the order of effects is important. Effects order (CT_EffectList in ECMA-376):
@@ -10038,6 +10096,11 @@ void DrawingML::WriteOuterShadowEffect(model::OuterShadowEffect const& rShadow)
 
 void DrawingML::WriteShadowEffect(const Reference<XPropertySet>& rXPropSet)
 {
+    WriteOuterShadowEffect(GetShadowEffect(rXPropSet));
+}
+
+model::OuterShadowEffect DrawingML::GetShadowEffect(const Reference<XPropertySet>& rXPropSet)
+{
     // The shadow distances are an offset, which DrawingML has as a distance and a direction.
     double dX = +0.0, dY = +0.0;
     sal_Int32 nBlur = 0;
@@ -10084,7 +10147,7 @@ void DrawingML::WriteShadowEffect(const Reference<XPropertySet>& rXPropSet)
         aShadow.maColor.addTransformation(
             { model::TransformationType::Alpha, (100 - nTransparency) * 100 });
 
-    WriteOuterShadowEffect(aShadow);
+    return aShadow;
 }
 
 bool DrawingML::WriteTextGlowEffect(const Reference< XPropertySet >& rXPropSet)

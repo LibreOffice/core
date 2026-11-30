@@ -401,6 +401,9 @@ protected:
         phClr, is written as its final color. */
     void WriteEffectColor(model::ComplexColor const& rColor);
     void WriteShadowEffect(const cpo::uno::Reference<css::beans::XPropertySet>& rXPropSet);
+    /// The shadow a shape is drawn with, which is none of the shape's own where it has no shadow.
+    model::OuterShadowEffect
+    GetShadowEffect(const cpo::uno::Reference<css::beans::XPropertySet>& rXPropSet);
     bool WriteTextGlowEffect(const cpo::uno::Reference<css::beans::XPropertySet>& rXPropSet);
     /** Writes an outer shadow for shadowed text, and nothing for text that is not shadowed. */
     bool WriteTextShadowEffect(const cpo::uno::Reference<css::beans::XPropertySet>& rXPropSet);
@@ -639,7 +642,10 @@ public:
         is read back as text of a colour the shape never stated. */
     static bool HasShapeStyle( const cpo::uno::Reference< css::beans::XPropertySet >& rXPropSet );
     void WriteShapeStyle( const cpo::uno::Reference< css::beans::XPropertySet >& rXPropSet );
-    OOX_DLLPUBLIC void WriteShapeEffects( const cpo::uno::Reference< css::beans::XPropertySet >& rXPropSet );
+    /** @param bStatesItsStyle true where the caller writes the style the shape takes, so that
+        effects the style gives can be left to it. */
+    OOX_DLLPUBLIC void WriteShapeEffects( const cpo::uno::Reference< css::beans::XPropertySet >& rXPropSet,
+                                          bool bStatesItsStyle = false );
     void WriteShapeEffect( std::u16string_view sName, const cpo::uno::Sequence< css::beans::PropertyValue >& aEffectProps );
     /** Populates scene3d tag
         @param rXPropSet Prop set

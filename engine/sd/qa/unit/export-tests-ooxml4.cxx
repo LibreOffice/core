@@ -737,6 +737,45 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testTextEffectListOnlyWithEffects)
     assertXPath(pXmlDoc, sShadowAndGlowRun + "/a:effectLst/a:outerShdw", 1);
 }
 
+// A shape drawn with the shadow of its effect style keeps taking it from there.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testShapeTakesItsShadowFromTheEffectStyle)
+{
+    // Given a presentation whose shape takes the third effect style of its theme, which states a
+    // shadow, and states no effects of its own:
+    createSdImpressDoc("pptx/tdf154858.pptx");
+
+    saveAndReload(TestFilter::PPTX);
+
+    // The shape is drawn with a shadow.
+    uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(0, 0));
+    CPPUNIT_ASSERT(xShape->getPropertyValue(u"Shadow"_ustr).get<bool>());
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    static constexpr OString sShape = "/p:sld/p:cSld/p:spTree/p:sp"_ostr;
+    assertXPath(pXmlDoc, sShape + "/p:style/a:effectRef", "idx", u"3");
+
+    // Without the fix in place, the shadow of the style was written on the shape as well. The
+    // shape then carries that shadow itself and keeps it when the theme states another.
+    assertXPath(pXmlDoc, sShape + "/p:spPr/a:effectLst", 0);
+}
+
+// Fontwork text keeps the shadow that its shape takes from the theme.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testFontworkStatesTheShadowOfItsEffectStyle)
+{
+    // Given a presentation whose Fontwork shape takes the third effect style of its theme,
+    // which states a shadow:
+    createSdImpressDoc("pptx/fontwork-shadow-from-style.pptx");
+
+    save(TestFilter::PPTX);
+
+    // The effects of Fontwork text travel with the text, where the style a shape takes does not
+    // reach. Without the fix in place, the shadow was left to a style that is not written for
+    // such a shape, so the text came back with none.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pXmlDoc,
+                "/p:sld/p:cSld/p:spTree/p:sp/p:txBody/a:p/a:r/a:rPr/a:effectLst/a:outerShdw", 1);
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testTdf119087)
 {
     createSdImpressDoc("pptx/tdf119087.pptx");

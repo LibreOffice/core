@@ -1309,7 +1309,7 @@ ShapeExport& ShapeExport::WriteCustomShape( const Reference< XShape >& xShape )
     {
         WriteFill(xShape, xShape->getSize());
         WriteOutline( xShape );
-        WriteShapeEffects( xShape );
+        WriteShapeEffects( xShape, /*bStatesItsStyle*/ true );
 
         // an extrusion the shape has is written from the shape; the 3D effects a file brought
         // along are replayed when the shape has none
@@ -2107,7 +2107,7 @@ ShapeExport& ShapeExport::WriteConnectorShape( const Reference< XShape >& xShape
         WriteOutline( xShape );
     // A connector states its effects the same way every other shape does. A connector without
     // any states an empty list, which is what keeps it from taking the effects of its style.
-    WriteShapeEffects( xShape );
+    WriteShapeEffects( xShape, /*bStatesItsStyle*/ true );
     pFS->endElementNS( mnXmlNamespace, XML_spPr );
 
     // A connector carries the style that names the theme its colors come from, the same way
