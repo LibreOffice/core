@@ -55,6 +55,8 @@
 #include <svx/svdedxv.hxx>
 #include <svx/svdglue.hxx>
 #include <svx/svdhdl.hxx>
+#include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
+#include <drawinglayer/primitive2d/PolygonStrokePrimitive2D.hxx>
 #include <svx/svditer.hxx>
 #include <svx/svdmodel.hxx>
 #include <svx/svdoashp.hxx>
@@ -663,6 +665,114 @@ void decomposeForComparison(ObjectContent& rContent,
                             const drawinglayer::geometry::ViewInformation2D& rViewInformation)
 {
     decomposeForComparison(rContent.maPrimitives, rContent.maDrawn, rViewInformation);
+}
+
+namespace
+{
+/// Looks through what is drawn for what a turn or a stretch of the whole picture shows wrong.
+void looksOfThePrimitives(const drawinglayer::primitive2d::Primitive2DContainer& rPrimitives,
+                          const drawinglayer::geometry::ViewInformation2D& rViewInformation,
+                          bool& rTurn, bool& rScale)
+{
+    for (const auto& rPrimitive : rPrimitives)
+    {
+        if (rTurn && rScale)
+            return;
+        if (!rPrimitive)
+            continue;
+
+        switch (rPrimitive->getPrimitive2DID())
+        {
+            // hairlines, fills of one colour and pictures turn and stretch as their picture does
+            case PRIMITIVE2D_ID_POLYGONHAIRLINEPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYPOLYGONHAIRLINEPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYPOLYGONCOLORPRIMITIVE2D:
+            case PRIMITIVE2D_ID_HIDDENGEOMETRYPRIMITIVE2D:
+            case PRIMITIVE2D_ID_BITMAPPRIMITIVE2D:
+            case PRIMITIVE2D_ID_BITMAPALPHAPRIMITIVE2D:
+            case PRIMITIVE2D_ID_GRAPHICPRIMITIVE2D:
+            case PRIMITIVE2D_ID_METAFILEPRIMITIVE2D:
+                continue;
+            // a line without width and without dashes is a hairline
+            case PRIMITIVE2D_ID_POLYGONSTROKEPRIMITIVE2D:
+            {
+                const auto& rStroke(
+                    static_cast<const drawinglayer::primitive2d::PolygonStrokePrimitive2D&>(
+                        *rPrimitive));
+                if (rStroke.getLineAttribute().getWidth() <= 0.0
+                    && rStroke.getStrokeAttribute().getDotDashArray().empty())
+                    continue;
+                rScale = true;
+                continue;
+            }
+            // a shadow keeps its offset on the page, a 3D picture its light and viewpoint
+            case PRIMITIVE2D_ID_SHADOWPRIMITIVE2D:
+            case PRIMITIVE2D_ID_DISCRETESHADOWPRIMITIVE2D:
+            case PRIMITIVE2D_ID_SCENEPRIMITIVE2D:
+                rTurn = true;
+                rScale = true;
+                continue;
+            // text flows anew, and line widths, arrows, gradient angles, hatch steps, tiled
+            // pictures, glows and soft edges keep their size or their angle
+            case PRIMITIVE2D_ID_TEXTSIMPLEPORTIONPRIMITIVE2D:
+            case PRIMITIVE2D_ID_TEXTDECORATEDPORTIONPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYGONSTROKEARROWPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYPOLYGONSTROKEPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYPOLYGONSTROKEARROWPRIMITIVE2D:
+            case PRIMITIVE2D_ID_FILLGRADIENTPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYPOLYGONGRADIENTPRIMITIVE2D:
+            case PRIMITIVE2D_ID_FILLHATCHPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYPOLYGONHATCHPRIMITIVE2D:
+            case PRIMITIVE2D_ID_FILLGRAPHICPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYPOLYGONGRAPHICPRIMITIVE2D:
+            case PRIMITIVE2D_ID_GLOWPRIMITIVE2D:
+            case PRIMITIVE2D_ID_SOFTEDGEPRIMITIVE2D:
+            case PRIMITIVE2D_ID_WALLPAPERBITMAPPRIMITIVE2D:
+            // marks and points keep their size on the screen
+            case PRIMITIVE2D_ID_POINTARRAYPRIMITIVE2D:
+            case PRIMITIVE2D_ID_MARKERARRAYPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYGONMARKERPRIMITIVE2D:
+            case PRIMITIVE2D_ID_POLYPOLYGONMARKERPRIMITIVE2D:
+            case PRIMITIVE2D_ID_DISCRETEBITMAPPRIMITIVE2D:
+                rScale = true;
+                continue;
+            default:
+                break;
+        }
+
+        // anything else is looked into; one that comes to nothing, as a text without text, draws
+        // nothing
+        drawinglayer::primitive2d::Primitive2DContainer aDecomposed;
+        rPrimitive->get2DDecomposition(aDecomposed, rViewInformation);
+        looksOfThePrimitives(aDecomposed, rViewInformation, rTurn, rScale);
+    }
+}
+
+void looksOfTheChanges(const SdrObject& rObject, ObjectContent& rContent,
+                       const drawinglayer::geometry::ViewInformation2D& rViewInformation)
+{
+    bool bTurn(false);
+    bool bScale(false);
+
+    // a custom shape is laid out anew for its size, a rounded corner keeps its radius, and the
+    // text of a measurement stays upright; a group looks as its members do
+    SdrObjListIter aMembers(rObject, SdrIterMode::DeepNoGroups, false);
+    for (const SdrObject* pOne = rObject.IsGroupObject() ? aMembers.Next() : &rObject; pOne;
+         pOne = rObject.IsGroupObject() ? aMembers.Next() : nullptr)
+    {
+        if (dynamic_cast<const SdrObjCustomShape*>(pOne))
+            bScale = true;
+        else if (const auto* pText = DynCastSdrTextObj(pOne);
+                 pText && pText->GetEckenradius() != 0)
+            bScale = true;
+        else if (pOne->GetObjIdentifier() == SdrObjKind::Measure)
+            bTurn = bScale = true;
+    }
+
+    looksOfThePrimitives(rContent.maPrimitives, rViewInformation, bTurn, bScale);
+    rContent.mbTurnLooksOwn = bTurn;
+    rContent.mbScaleLooksOwn = bScale;
+}
 }
 
 namespace
@@ -1472,6 +1582,7 @@ void describeObject(SdrObject& rObject, ObjectContent& rContent,
             rContent.mnControlModelChanges = pControl->getModelChangeCount();
 
         decomposeForComparison(rContent, rViewInformation);
+        looksOfTheChanges(rObject, rContent, rViewInformation);
     }
 
     /*
@@ -1863,6 +1974,19 @@ void writeEntryGeometry(tools::JsonWriter& rWriter, const ObjectContent& rConten
         rWriter.put("cannotBeChangedToCurves", true);
     if (rContent.mbHandlesOfItsOwnOnly)
         rWriter.put("handlesOfItsOwnOnly", true);
+    // the changes a drag shows from copies the engine changes, where a turned or stretched
+    // picture of the object would not look as the result does
+    if (rContent.mbTurnLooksOwn || rContent.mbScaleLooksOwn)
+    {
+        auto aChanges = rWriter.startArray("engineGhostFor");
+        if (rContent.mbTurnLooksOwn)
+            rWriter.putSimpleValue(u"turn");
+        if (rContent.mbScaleLooksOwn)
+        {
+            rWriter.putSimpleValue(u"scale");
+            rWriter.putSimpleValue(u"shear");
+        }
+    }
 
     if (rContent.mbTiedAtStart)
         rWriter.put("tiedAtStart", true);

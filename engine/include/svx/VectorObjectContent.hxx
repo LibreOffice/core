@@ -208,6 +208,13 @@ struct ObjectContent
     /// True where the object, selected on its own, is shaped by its own handles alone and
     /// has no frame of eight around it, a measurement for one.
     bool mbHandlesOfItsOwnOnly = false;
+    /** True where a turn of the object, or a scale or shear, looks different on the page than
+        what the object draws turned, or stretched, as a whole: a shadow keeps its offset on the
+        page, a 3D picture its light, fat lines, text, gradients at an angle and tiled pictures
+        keep their size or their angle, and a custom shape or a rounded corner is laid out anew.
+        Where a check cannot tell, the answer is true. */
+    bool mbTurnLooksOwn = false;
+    bool mbScaleLooksOwn = false;
 
     /** True where the object is a diagram, which is a set of shapes the office lays out
         from data it holds beside them, and the file name ending of the picture an object
@@ -595,6 +602,8 @@ struct ObjectContent
                && mbCanBeSheared == rOther.mbCanBeSheared && mbCanBeFlipped == rOther.mbCanBeFlipped
                && mbCanBeChangedToCurves == rOther.mbCanBeChangedToCurves
                && mbHandlesOfItsOwnOnly == rOther.mbHandlesOfItsOwnOnly
+               && mbTurnLooksOwn == rOther.mbTurnLooksOwn
+               && mbScaleLooksOwn == rOther.mbScaleLooksOwn
                && mbTiedAtStart == rOther.mbTiedAtStart && mbTiedAtEnd == rOther.mbTiedAtEnd
                && mnTiedToAtStart == rOther.mnTiedToAtStart && mnTiedToAtEnd == rOther.mnTiedToAtEnd
                && moRouting == rOther.moRouting && maOwnGluePoints == rOther.maOwnGluePoints

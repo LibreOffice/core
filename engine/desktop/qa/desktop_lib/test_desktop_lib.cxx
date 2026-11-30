@@ -375,6 +375,7 @@ public:
     void testInsertFiles();
     void testObjectCommandsLeaveAReadOnlyViewAlone();
     void testShapePointMovesTheCopyWhileADragRuns();
+    void testMappingMovesTheCopyWhileADragRuns();
     void testObjectCommandsKeepTheObjectsProtection();
     void testTurnIn3D();
     void testTurnIn3DMovesTheInnerScene();
@@ -529,6 +530,7 @@ public:
     CPPUNIT_TEST(testInsertFiles);
     CPPUNIT_TEST(testObjectCommandsLeaveAReadOnlyViewAlone);
     CPPUNIT_TEST(testShapePointMovesTheCopyWhileADragRuns);
+    CPPUNIT_TEST(testMappingMovesTheCopyWhileADragRuns);
     CPPUNIT_TEST(testObjectCommandsKeepTheObjectsProtection);
     CPPUNIT_TEST(testTurnIn3D);
     CPPUNIT_TEST(testTurnIn3DMovesTheInnerScene);
@@ -6909,6 +6911,33 @@ void DesktopKitTest::testShapePointMovesTheCopyWhileADragRuns()
     CPPUNIT_ASSERT(!rView.GetInteractionClone(pShape->GetUniqueID()));
     pDocument->setObjectControlPoint(pShape->GetUniqueID(), 0, nX, nY, true);
     CPPUNIT_ASSERT(aWas != pShape->GetLineGeometry(true));
+}
+
+void DesktopKitTest::testMappingMovesTheCopyWhileADragRuns()
+{
+    // while a drag of the client runs on copies, a mapping goes to the copy and the object and
+    // its undo stay as they are; once the drag ended, the mapping changes the object
+    COKitDocumentImpl* pDocument = loadDoc("2slides.odp");
+    pDocument->initializeForRendering("{}");
+    SdrPageView* pPageView = nullptr;
+    SdrObject* pObject = firstObjectOfThePage(pPageView);
+    SdrView& rView = pPageView->GetView();
+    const tools::Rectangle aWas(pObject->GetSnapRect());
+    const OString aWider(mappingOf(*pObject, 0.0, 2.0));
+    SfxUndoManager* pUndo = pObject->getSdrModelFromSdrObject().GetSdrUndoManager();
+    const size_t nUndoCount = pUndo ? pUndo->GetUndoActionCount() : 0;
+
+    rView.BeginCloneInteraction({ pObject->GetUniqueID() });
+    SdrObject* pCopy = rView.GetInteractionClone(pObject->GetUniqueID());
+    CPPUNIT_ASSERT(pCopy);
+    pDocument->setObjectTransform(aWider.getStr(), "scale");
+    CPPUNIT_ASSERT_EQUAL(aWas, pObject->GetSnapRect());
+    CPPUNIT_ASSERT(pCopy->GetSnapRect().GetWidth() > aWas.GetWidth());
+    CPPUNIT_ASSERT_EQUAL(nUndoCount, pUndo ? pUndo->GetUndoActionCount() : 0);
+
+    rView.EndCloneInteraction();
+    pDocument->setObjectTransform(aWider.getStr(), "scale");
+    CPPUNIT_ASSERT(pObject->GetSnapRect().GetWidth() > aWas.GetWidth());
 }
 
 namespace

@@ -79,6 +79,8 @@
 #include <svx/xfltrit.hxx>
 #include <svx/xlnedit.hxx>
 #include <svx/xlnstit.hxx>
+#include <svx/xlineit0.hxx>
+#include <svx/xlnwtit.hxx>
 #include <com/sun/star/animations/XAnimateMotion.hpp>
 #include <com/sun/star/animations/XAnimationNode.hpp>
 #include <com/sun/star/animations/XAnimationNodeSupplier.hpp>
@@ -10063,6 +10065,54 @@ void forEachMotion(const uno::Reference<animations::XAnimationNode>& xNode,
             uno::Reference<animations::XAnimationNode>(xChildren->nextElement(), uno::UNO_QUERY),
             rDo);
 }
+}
+
+namespace
+{
+/// The changes that entry of the vector content names for engine copies, empty where none.
+std::vector<std::string> engineGhostForOf(const boost::property_tree::ptree& rReply,
+                                          sal_uInt64 nId)
+{
+    std::vector<std::string> aChanges;
+    for (const auto& rEntry : rReply.get_child("objects"))
+    {
+        if (rEntry.second.get<sal_uInt64>("id", 0) != nId)
+            continue;
+        if (const auto oChanges = rEntry.second.get_child_optional("engineGhostFor"))
+            for (const auto& rChange : *oChanges)
+                aChanges.push_back(rChange.second.get_value<std::string>());
+    }
+    return aChanges;
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testEngineGhostForNamesWhatLooksItsOwn)
+{
+    // a hairline rectangle with a fill of one colour looks the same scaled as its picture
+    // stretched, so a drag of it needs no copies; with a fat line the line keeps its width, so
+    // a scale and a shear want copies, and a turn does not
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdDrawDocument* pDocument = pXImpressDocument->GetDoc();
+    SdPage* pSlide = pDocument->GetSdPage(0, PageKind::Standard);
+    const auto aRectangle = [&](sal_Int32 nLineWidth) {
+        rtl::Reference<SdrRectObj> xRectangle
+            = new SdrRectObj(*pDocument, ::tools::Rectangle(1000, 1000, 6000, 3000));
+        xRectangle->SetMergedItem(XFillStyleItem(css::drawing::FillStyle_SOLID));
+        xRectangle->SetMergedItem(XFillColorItem(OUString(), COL_LIGHTBLUE));
+        xRectangle->SetMergedItem(XLineStyleItem(css::drawing::LineStyle_SOLID));
+        xRectangle->SetMergedItem(XLineWidthItem(nLineWidth));
+        pSlide->InsertObject(xRectangle.get());
+        return xRectangle->GetUniqueID();
+    };
+    const sal_uInt64 nHairline = aRectangle(0);
+    const sal_uInt64 nFat = aRectangle(200);
+
+    const boost::property_tree::ptree aReply = vectorReplyOf(pXImpressDocument, pSlide);
+    CPPUNIT_ASSERT(engineGhostForOf(aReply, nHairline).empty());
+    const std::vector<std::string> aFat = engineGhostForOf(aReply, nFat);
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aFat.size());
+    CPPUNIT_ASSERT_EQUAL(std::string("scale"), aFat[0]);
+    CPPUNIT_ASSERT_EQUAL(std::string("shear"), aFat[1]);
 }
 
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetMotionPath)

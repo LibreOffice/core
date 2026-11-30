@@ -6909,6 +6909,20 @@ static void lcl_turnIn3D(const SdrPage& rPage, const SdrPageView& rPageView,
     }
 }
 
+/// The object is laid out again: a copy a drag runs on is drawn anew, and whoever holds an object
+/// of the model is told that it changed.
+static void lcl_tellItChanged(SdrObject& rObject, bool bACopy)
+{
+    if (bACopy)
+    {
+        rObject.SetBoundAndSnapRectsDirty();
+        rObject.ActionChanged();
+        return;
+    }
+    rObject.SetChanged();
+    rObject.BroadcastObjectChange();
+}
+
 void COKitDocumentImpl::setObjectTransform(const char* pMappings,
                                            const char* pWhat)
 {
@@ -6962,6 +6976,8 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
     bool bBegun = false;
     // a part of an object active in place, which that object changes itself
     bool bPartChanged = false;
+    // a mapping went to a copy a drag of the client runs on
+    bool bOnCopies = false;
     // a shape added to an object active in place, changed here
     const SdrObject* pChanged = nullptr;
 
@@ -7070,7 +7086,16 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
             if (pObject && !lcl_viewReaches(*pPageView, *pObject))
                 continue;
         }
-        if (pObject && bCopy)
+        // while a drag of the client runs on copies, the mapping goes to the copy, which no undo,
+        // no answer and no other view knows of
+        SdrObject* pDragCopy = pObject ? pView->GetInteractionClone(aId.toUInt64()) : nullptr;
+        const bool bOnACopy(pDragCopy != nullptr);
+        if (bOnACopy)
+        {
+            pObject = pDragCopy;
+            bOnCopies = true;
+        }
+        if (pObject && bCopy && !bOnACopy)
         {
             // an object without a copy, a connector tied to what is copied for one, is laid out
             // by the copies it is tied to
@@ -7079,7 +7104,8 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
         }
         if (!pObject)
             continue;
-        aAnswer.add(pObject->GetUniqueID());
+        if (!bOnACopy)
+            aAnswer.add(pObject->GetUniqueID());
 
         const basegfx::B2DHomMatrix aWanted(
             aOntoTheChart
@@ -7261,19 +7287,22 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
                 aOutline.transform(basegfx::utils::createScaleB2DHomMatrix(fAcross, fDown));
         }
 
-        if (!bBegun)
+        if (!bOnACopy)
         {
-            pModel = &pObject->getSdrModelFromSdrObject();
-            pModel->BegUndo(SvxResId(aStep));
-            bBegun = true;
+            if (!bBegun)
+            {
+                pModel = &pObject->getSdrModelFromSdrObject();
+                pModel->BegUndo(SvxResId(aStep));
+                bBegun = true;
+            }
+
+            pModel->AddUndo(pModel->GetSdrUndoFactory().CreateUndoGeoObject(*pObject));
+
+            // The way a shape says it faces is kept among its attributes rather than in its
+            // geometry, so putting it back takes an undo of its own.
+            if (nullptr != dynamic_cast<const SdrObjCustomShape*>(pObject))
+                pModel->AddUndo(pModel->GetSdrUndoFactory().CreateUndoAttrObject(*pObject));
         }
-
-        pModel->AddUndo(pModel->GetSdrUndoFactory().CreateUndoGeoObject(*pObject));
-
-        // The way a shape says it faces is kept among its attributes rather than in its
-        // geometry, so putting it back takes an undo of its own.
-        if (nullptr != dynamic_cast<const SdrObjCustomShape*>(pObject))
-            pModel->AddUndo(pModel->GetSdrUndoFactory().CreateUndoAttrObject(*pObject));
 
         /*
             A shape keeps the way it faces apart from its mapping, and being given a mapping does
@@ -7351,8 +7380,7 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
                 pConnector->ForgetUserDefinedEdgeTrack();
                 pConnector->SetEdgeTrackDirty();
 
-                pObject->SetChanged();
-                pObject->BroadcastObjectChange();
+                lcl_tellItChanged(*pObject, bOnACopy);
                 continue;
             }
         }
@@ -7377,17 +7405,21 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
         const basegfx::B2DVector aMissing(aWantedMiddle - aEndedMiddle);
 
         if (!aMissing.equalZero())
-            pObject->Move(Size(basegfx::fround<tools::Long>(aMissing.getX()),
-                               basegfx::fround<tools::Long>(aMissing.getY())));
+        {
+            const Size aBy(basegfx::fround<tools::Long>(aMissing.getX()),
+                           basegfx::fround<tools::Long>(aMissing.getY()));
+            if (bOnACopy)
+                pObject->NbcMove(aBy);
+            else
+                pObject->Move(aBy);
+        }
 
-        // The object is laid out again, and whoever holds it is told that it changed.
-        pObject->SetChanged();
-        pObject->BroadcastObjectChange();
+        lcl_tellItChanged(*pObject, bOnACopy);
     }
 
     if (bBegun)
         pModel->EndUndo();
-    else if (!bPartChanged)
+    else if (!bPartChanged && !bOnCopies)
         SetLastExceptionMsg(u"No object of those ids is on the page"_ustr);
 
     // the object that holds a shape changed here is told it changed, so it is kept and its parts
