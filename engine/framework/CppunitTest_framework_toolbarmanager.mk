@@ -18,6 +18,7 @@ $(eval $(call gb_CppunitTest_use_sdk_api,framework_toolbarmanager))
 $(eval $(call gb_CppunitTest_use_libraries,framework_toolbarmanager, \
 	comphelper \
 	cppu \
+	cppuhelper \
 	sal \
 	subsequenttest \
 	test \
