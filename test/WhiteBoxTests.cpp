@@ -33,6 +33,7 @@
 #include <wsd/COOLWSD.hpp>
 #include <wsd/TileCache.hpp>
 #include <wsd/TileDesc.hpp>
+#include <wsd/LinkAccess.hpp>
 #include <wsd/wopi/WopiStorage.hpp>
 
 #include <test/SavedEnvironmentVariable.hpp>
@@ -65,6 +66,7 @@ class WhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST_SUITE(WhiteBoxTests);
     CPPUNIT_TEST(testCOOLProtocolFunctions);
     CPPUNIT_TEST(testInputSequence);
+    CPPUNIT_TEST(testLinkAccessAnswer);
     CPPUNIT_TEST(testSplitting);
     CPPUNIT_TEST(testMessage);
     CPPUNIT_TEST(testPathPrefixTrimming);
@@ -113,6 +115,7 @@ class WhiteBoxTests : public CPPUNIT_NS::TestFixture
 
     void testCOOLProtocolFunctions();
     void testInputSequence();
+    void testLinkAccessAnswer();
     void testSplitting();
     void testMessage();
     void testPathPrefixTrimming();
@@ -306,6 +309,41 @@ void WhiteBoxTests::testCOOLProtocolFunctions()
     LOK_ASSERT(!COOLProtocol::isSetModifiedCommand(".uno:ModifiedStatus"));
     LOK_ASSERT(!COOLProtocol::isSetModifiedCommand(".uno:fakeModified"));
     LOK_ASSERT(!COOLProtocol::isSetModifiedCommand(".uno:Save"));
+}
+
+void WhiteBoxTests::testLinkAccessAnswer()
+{
+    constexpr std::string_view testname = __func__;
+
+    // Only a 200 answer of JSON is read.
+    LOK_ASSERT(!StorageLinkAccess::readAnswer(404, "{}"));
+    LOK_ASSERT(!StorageLinkAccess::readAnswer(200, "not json"));
+    LOK_ASSERT(!StorageLinkAccess::readAnswer(
+        200, std::string(StorageLinkAccess::MaxAnswerSize + 1, ' ')));
+
+    // A file is answered by the entry that names it, by its persistent link or by its path.
+    const Poco::JSON::Object::Ptr answer = StorageLinkAccess::readAnswer(
+        200, R"({"Links":[{"PersistentLink":"a","WOPISrc":"https://host/wopi/files/1"},)"
+             R"({"PersistentLink":"b","Status":403},{"RelativePath":"c.odt","Status":200}]})");
+    LOK_ASSERT(answer);
+    const Poco::JSON::Array::Ptr links = answer->getArray("Links");
+
+    // An entry without a Status is a 200 one.
+    const StorageLinkAccess::Entry first =
+        StorageLinkAccess::findEntry(links, "PersistentLink", "a");
+    LOK_ASSERT_EQUAL(200u, first.status);
+    LOK_ASSERT_EQUAL(std::string("https://host/wopi/files/1"),
+                     JsonUtil::getJSONValue<std::string>(first.object, "WOPISrc"));
+    LOK_ASSERT_EQUAL(403u, StorageLinkAccess::findEntry(links, "PersistentLink", "b").status);
+    LOK_ASSERT_EQUAL(200u, StorageLinkAccess::findEntry(links, "RelativePath", "c.odt").status);
+
+    // A file without an entry is one the storage knows nothing of.
+    const StorageLinkAccess::Entry missing =
+        StorageLinkAccess::findEntry(links, "RelativePath", "d.odt");
+    LOK_ASSERT(!missing.object);
+    LOK_ASSERT_EQUAL(404u, missing.status);
+    // A path is not taken for a persistent link of the same text.
+    LOK_ASSERT_EQUAL(404u, StorageLinkAccess::findEntry(links, "PersistentLink", "c.odt").status);
 }
 
 void WhiteBoxTests::testInputSequence()

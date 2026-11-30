@@ -56,6 +56,7 @@
 #include <wsd/FileServer.hpp>
 #if !MOBILEAPP
 #include <wsd/HostUtil.hpp>
+#include <wsd/LinkAccess.hpp>
 #include <wsd/RemoteDocumentBroker.hpp>
 #endif
 #if !MOBILEAPP || defined(QTAPP) || defined(MACOSAPP) || defined(_WIN32)
@@ -1086,75 +1087,27 @@ void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePat
             onStaged(relativePath, std::string());
     };
 
-    // The question goes to the storage of this document, authorized the way every other WOPI
-    // request of this view is.
-    const Authorization& auth = getAuthorization();
-    Poco::URI uri(getPublicUri());
-    uri.setPath(uri.getPath() + "/linkaccess");
-    auth.authorizeURI(uri);
-    const std::string uriAnonym = Anonymizer::anonymizeUrl(uri.toString());
-    if (uri.isRelative())
-    {
-        LOG_WRN("Not asking for the files linked from [" << docBroker->getDocKey()
-                                                         << "]: the WOPI URL [" << uriAnonym
-                                                         << "] is relative");
-        noCopies();
-        return;
-    }
-
     Poco::JSON::Object::Ptr body = new Poco::JSON::Object();
     body->set("Kind", "relative");
     Poco::JSON::Array::Ptr paths = new Poco::JSON::Array();
     for (const std::string& relativePath : relativePaths)
         paths->add(relativePath);
     body->set("RelativePaths", paths);
-    std::ostringstream bodyStream;
-    body->stringify(bodyStream);
 
-    http::Request request = StorageConnectionManager::createHttpRequest(uri, auth);
-    request.setVerb(http::Request::VERB_POST);
-    request.setBody(bodyStream.str(), "application/json; charset=utf-8");
-
-    std::shared_ptr<http::Session> httpSession = StorageConnectionManager::getWopiHttpSession(uri);
-    if (!httpSession)
-    {
-        LOG_WRN("Not asking for the files linked from ["
-                << docBroker->getDocKey() << "]: no HTTP session to [" << uriAnonym << ']');
-        noCopies();
-        return;
-    }
-
-    httpSession->setFinishedHandler(
+    // A storage that cannot be reached answers with status 0 and gives no file.
+    const bool asked = StorageLinkAccess::ask(
+        *this, *docBroker, body, std::to_string(relativePaths.size()) + " linked files",
         [selfWeak = weak_from_this(), this, relativePaths,
-         onStaged](const std::shared_ptr<http::Session>& finished)
+         onStaged](const unsigned statusCode, const std::string& answer)
         {
             std::shared_ptr<MessageHandlerInterface> selfLifecycle = selfWeak.lock();
             if (!selfLifecycle || SigUtil::getShutdownRequestFlag())
                 return;
 
-            const std::shared_ptr<const http::Response> response = finished->response();
-            completeLinkedFiles(
-                relativePaths,
-                response ? static_cast<unsigned>(response->statusLine().statusCode()) : 0,
-                response ? response->getBody() : std::string(), onStaged);
+            completeLinkedFiles(relativePaths, statusCode, answer, onStaged);
         });
-    // A storage that cannot be reached gives no file, which every waiting request is told.
-    httpSession->setConnectFailHandler(
-        [selfWeak = weak_from_this(), this, relativePaths, onStaged,
-         uriAnonym](const std::shared_ptr<http::Session>&)
-        {
-            std::shared_ptr<MessageHandlerInterface> selfLifecycle = selfWeak.lock();
-            if (!selfLifecycle || SigUtil::getShutdownRequestFlag())
-                return;
-
-            LOG_WRN("Cannot connect to [" << uriAnonym << "] to ask for linked files");
-            for (const std::string& relativePath : relativePaths)
-                onStaged(relativePath, std::string());
-        });
-
-    LOG_INF("Asking [" << uriAnonym << "] for " << relativePaths.size() << " files linked from ["
-                       << docBroker->getDocKey() << ']');
-    httpSession->asyncRequest(request, docBroker->getPoll());
+    if (!asked)
+        noCopies();
 }
 
 void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
@@ -1165,18 +1118,16 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
     if (!docBroker)
         return;
 
-    // A file the storage gives no copy of is answered as such, once the answer is read.
-    std::vector<std::string> unanswered = asked;
-    const std::function<void()> noCopies = [&unanswered, &onStaged]()
+    // A file the storage gives no copy of is answered as such.
+    const std::function<void()> noCopies = [&asked, &onStaged]()
     {
-        for (const std::string& relativePath : unanswered)
+        for (const std::string& relativePath : asked)
             onStaged(relativePath, std::string());
     };
 
-    constexpr std::size_t MaxAnswerSize = 256 * 1024;
-    Poco::JSON::Object::Ptr object;
-    if (statusCode != static_cast<unsigned>(http::StatusCode::OK) || body.size() > MaxAnswerSize ||
-        !JsonUtil::parseJSON(body, object))
+    const Poco::JSON::Object::Ptr object = StorageLinkAccess::readAnswer(statusCode, body);
+    const Poco::JSON::Array::Ptr links = object ? object->getArray("Links") : nullptr;
+    if (!links)
     {
         LOG_WRN("The storage gave no answer for the files linked from ["
                 << docBroker->getDocKey() << "], status " << statusCode);
@@ -1184,35 +1135,19 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
         return;
     }
 
-    // Each entry names its file by the path it was asked for, and carries a Status, 200 when
-    // absent. A file without an entry is one the storage knows nothing of.
-    const Poco::JSON::Array::Ptr links = object->getArray("Links");
-    if (!links)
+    // Each entry names its file by the path it was asked for.
+    for (const std::string& relativePath : asked)
     {
-        noCopies();
-        return;
-    }
-
-    std::vector<std::string> answered;
-    for (std::size_t i = 0; i < links->size(); ++i)
-    {
-        const Poco::JSON::Object::Ptr link = links->getObject(i);
-        if (!link)
-            continue;
-
-        const std::string relativePath = JsonUtil::getJSONValue<std::string>(link, "RelativePath");
-        if (std::find(asked.begin(), asked.end(), relativePath) == asked.end() ||
-            std::find(answered.begin(), answered.end(), relativePath) != answered.end())
-            continue;
-        answered.push_back(relativePath);
-        unanswered.erase(std::find(unanswered.begin(), unanswered.end(), relativePath));
-
-        int status = static_cast<int>(http::StatusCode::OK);
-        JsonUtil::findJSONValue(link, "Status", status);
-        const std::string wopiSrc = JsonUtil::getJSONValue<std::string>(link, "WOPISrc");
-        const std::string accessToken = JsonUtil::getJSONValue<std::string>(link, "AccessToken");
+        const StorageLinkAccess::Entry entry =
+            StorageLinkAccess::findEntry(links, "RelativePath", relativePath);
+        const Poco::JSON::Object::Ptr link = entry.object;
+        const unsigned status = entry.status;
+        const std::string wopiSrc =
+            link ? JsonUtil::getJSONValue<std::string>(link, "WOPISrc") : std::string();
+        const std::string accessToken =
+            link ? JsonUtil::getJSONValue<std::string>(link, "AccessToken") : std::string();
         const std::string pathAnonym = Anonymizer::anonymize(relativePath);
-        if (status != static_cast<int>(http::StatusCode::OK) || wopiSrc.empty() ||
+        if (status != static_cast<unsigned>(http::StatusCode::OK) || wopiSrc.empty() ||
             accessToken.empty())
         {
             LOG_INF("The storage has no file [" << pathAnonym << "] linked from ["
@@ -1250,7 +1185,6 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
 
         downloadLinkedFile(relativePath, uri, accessToken, CompareRedirectLimit, onStaged);
     }
-    noCopies();
 }
 
 void ClientSession::downloadLinkedFile(const std::string& relativePath, const Poco::URI& uri,

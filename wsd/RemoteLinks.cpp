@@ -26,10 +26,10 @@
 #include <wsd/ClientSession.hpp>
 #include <wsd/DocumentBroker.hpp>
 #include <wsd/HostUtil.hpp>
+#include <wsd/LinkAccess.hpp>
 #include <wsd/RemoteDocumentBroker.hpp>
 #include <wsd/RemoteLinkPrefetcher.hpp>
 #include <wsd/RequestDetails.hpp>
-#include <wsd/wopi/StorageConnectionManager.hpp>
 
 #include <Poco/JSON/Array.h>
 #include <Poco/JSON/Object.h>
@@ -417,26 +417,6 @@ void RemoteLinks::requestLinkAccess(DocumentBroker& docBroker, const std::string
             view.linkAccess[persistentLink] = access;
     };
 
-    // The question goes to the storage of this document.
-    // Is authorized the way every other WOPI request of this view is.
-    const Authorization& auth = session->getAuthorization();
-    Poco::URI uri(session->getPublicUri());
-    uri.setPath(uri.getPath() + "/linkaccess");
-    auth.authorizeURI(uri);
-
-    const std::string uriAnonym = Anonymizer::anonymizeUrl(uri.toString());
-    const std::string linkAnonym = Anonymizer::anonymize(persistentLinks.front());
-
-    // A relative URI has no host to send the request to.
-    if (uri.isRelative())
-    {
-        LOG_WRN("Not asking for the " << persistentLinks.size() << " sources from [" << linkAnonym
-                                      << "] of [" << docBroker.getDocKey() << "]: the WOPI URL ["
-                                      << uriAnonym << "] is relative");
-        markAll(LinkAccess::Failed);
-        return;
-    }
-
     // The first source is named on its own too, so a storage that answers for one source at a
     // time answers for that one.
     Poco::JSON::Object::Ptr body = new Poco::JSON::Object();
@@ -445,22 +425,6 @@ void RemoteLinks::requestLinkAccess(DocumentBroker& docBroker, const std::string
     for (const std::string& persistentLink : persistentLinks)
         links->add(persistentLink);
     body->set("PersistentLinks", links);
-    std::ostringstream bodyStream;
-    body->stringify(bodyStream);
-
-    http::Request request = StorageConnectionManager::createHttpRequest(uri, auth);
-    request.setVerb(http::Request::VERB_POST);
-    request.setBody(bodyStream.str(), "application/json; charset=utf-8");
-
-    std::shared_ptr<http::Session> httpSession = StorageConnectionManager::getWopiHttpSession(uri);
-    if (!httpSession)
-    {
-        LOG_WRN("Not asking for the " << persistentLinks.size() << " sources from [" << linkAnonym
-                                      << "] of [" << docBroker.getDocKey()
-                                      << "]: no HTTP session to [" << uriAnonym << ']');
-        markAll(LinkAccess::Failed);
-        return;
-    }
 
     std::weak_ptr<DocumentBroker> weakBroker = docBroker.weak_from_this();
     const auto complete =
@@ -475,21 +439,14 @@ void RemoteLinks::requestLinkAccess(DocumentBroker& docBroker, const std::string
 
         broker->completeRemoteDocumentLinkAccess(tag, persistentLinks, statusCode, answer);
     };
-    httpSession->setFinishedHandler(
-        [complete](const std::shared_ptr<http::Session>& finishedSession)
-        {
-            const std::shared_ptr<const http::Response> response = finishedSession->response();
-            complete(response ? static_cast<unsigned>(response->statusLine().statusCode()) : 0,
-                     response ? response->getBody() : std::string());
-        });
-    httpSession->setConnectFailHandler([complete](const std::shared_ptr<http::Session>&)
-                                       { complete(0, std::string()); });
 
+    // Pending before the question goes, as an answer that comes at once takes only pending ones.
     markAll(LinkAccess::Pending);
-    LOG_INF("Asking [" << uriAnonym << "] for " << persistentLinks.size() << " sources from ["
-                       << linkAnonym << "] of [" << docBroker.getDocKey() << "] for view [" << tag
-                       << ']');
-    httpSession->asyncRequest(request, docBroker.getPoll());
+    const std::string what = std::to_string(persistentLinks.size()) + " sources from [" +
+                             Anonymizer::anonymize(persistentLinks.front()) + "] for view [" +
+                             tag + ']';
+    if (!StorageLinkAccess::ask(*session, docBroker, body, what, complete))
+        markAll(LinkAccess::Failed);
 }
 
 void RemoteLinks::completeLinkAccess(DocumentBroker& docBroker, const std::string& tag,
@@ -523,23 +480,7 @@ void RemoteLinks::completeLinkAccess(DocumentBroker& docBroker, const std::strin
     };
 
     // Only a 200 answer carries a body to read; any other status is the whole answer.
-    constexpr std::size_t MaxAnswerSize = 256 * 1024;
-    Poco::JSON::Object::Ptr object;
-    if (statusCode == static_cast<unsigned>(http::StatusCode::OK))
-    {
-        if (body.size() > MaxAnswerSize)
-        {
-            LOG_ERR("The storage answered the question for " << asked.size() << " sources of ["
-                                                             << docBroker.getDocKey() << "] with "
-                                                             << body.size() << " bytes, too many");
-        }
-        else if (!JsonUtil::parseJSON(body, object))
-        {
-            LOG_ERR("The storage answered the question for " << asked.size() << " sources of ["
-                                                             << docBroker.getDocKey()
-                                                             << "] with a body that is not JSON");
-        }
-    }
+    const Poco::JSON::Object::Ptr object = StorageLinkAccess::readAnswer(statusCode, body);
 
     // A Links array answers for every source asked for. Each entry names its source in
     // PersistentLink and carries a Status, 200 when absent; a source without an entry is one
@@ -552,25 +493,9 @@ void RemoteLinks::completeLinkAccess(DocumentBroker& docBroker, const std::strin
             if (persistentLink == RemoteLink::DefaultsPersistentLink)
                 continue;
 
-            unsigned entryStatus = static_cast<unsigned>(http::StatusCode::NotFound);
-            Poco::JSON::Object::Ptr entry;
-            for (std::size_t i = 0; i < links->size(); ++i)
-            {
-                const Poco::JSON::Object::Ptr candidate = links->getObject(i);
-                std::string answeredLink;
-                if (candidate)
-                    JsonUtil::findJSONValue(candidate, "PersistentLink", answeredLink);
-                if (answeredLink != persistentLink)
-                    continue;
-
-                entry = candidate;
-                int status = static_cast<int>(http::StatusCode::OK);
-                JsonUtil::findJSONValue(entry, "Status", status);
-                entryStatus = status < 0 ? 0 : static_cast<unsigned>(status);
-                break;
-            }
-
-            applyLinkAccessAnswer(docBroker, tag, persistentLink, entryStatus, entry);
+            const StorageLinkAccess::Entry entry =
+                StorageLinkAccess::findEntry(links, "PersistentLink", persistentLink);
+            applyLinkAccessAnswer(docBroker, tag, persistentLink, entry.status, entry.object);
         }
 
         // The entries for persistent links added by the storage itself
