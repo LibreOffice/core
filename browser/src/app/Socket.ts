@@ -578,6 +578,12 @@ class Socket {
 			let errorDetail: string | undefined;
 			if (reason && reason.startsWith('error:')) {
 				var command = this.parseServerCmd(reason);
+				// The server sends this error as a message too, and the load is retried from there.
+				if (
+					command.errorCmd === 'load' &&
+					command.errorKind?.startsWith('docunloading')
+				)
+					return;
 				errorDetail = command.errorDetail;
 				const loadError =
 					command.errorCmd === 'internal' ?
