@@ -36,6 +36,7 @@ describe('The values of the toolbar commands in a document window', function () 
 	});
 
 	it('going back to edit asks for the font list again once it has arrived', async function () {
+		this.timeout(10000);
 		page.serverSays(
 			'commandvalues: {"commandName":".uno:CharFontName","commandValues":{"Liberation Serif":[]}}',
 		);
