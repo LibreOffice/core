@@ -1468,18 +1468,23 @@ bool SocketPoll::transferSocketTo(const std::weak_ptr<Socket>& socket,
 bool SocketPoll::addCallback(CallbackFn fn)
 {
     bool wasEmpty = false;
-    const bool alive = isAlive();
-    if (alive)
+    bool queued = false;
     {
+        // The stop state is read under the lock of the queue. A mobile app build keeps its queue
+        // when it stops, so it takes the callback then too.
         std::lock_guard<std::mutex> lock(_mutex);
-        wasEmpty = taskQueuesEmpty();
-        _newCallbacks.emplace_back(std::move(fn));
+        queued = isAlive() && (!_stop || Util::isMobileApp());
+        if (queued)
+        {
+            wasEmpty = taskQueuesEmpty();
+            _newCallbacks.emplace_back(std::move(fn));
+        }
     }
 
     if (wasEmpty)
         wakeup();
 
-    return alive;
+    return queued;
 }
 
 bool SocketPoll::runOnClientThread()

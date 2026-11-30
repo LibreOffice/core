@@ -29,7 +29,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <atomic>
 #include <chrono>
+#include <future>
 #include <memory>
 #include <vector>
 
@@ -57,6 +59,7 @@ class NetUtilWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testSameOrigin);
     CPPUNIT_TEST(testIpNetwork);
     CPPUNIT_TEST(testStreamSocketBufferBloatClose);
+    CPPUNIT_TEST(testCallbackRefusedAfterStop);
     CPPUNIT_TEST_SUITE_END();
 
     void testBufferClass();
@@ -66,6 +69,7 @@ class NetUtilWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testSameOrigin();
     void testIpNetwork();
     void testStreamSocketBufferBloatClose();
+    void testCallbackRefusedAfterStop();
 };
 
 void NetUtilWhiteBoxTests::testBufferClass()
@@ -556,6 +560,60 @@ void NetUtilWhiteBoxTests::testStreamSocketBufferBloatClose()
     }
 
     ::close(fds[1]);
+}
+
+/// A poll refuses a callback once stop() was called, while its thread still runs. The caller learns
+/// that the callback will not run, and the callback is released at once.
+void NetUtilWhiteBoxTests::testCallbackRefusedAfterStop()
+{
+    constexpr std::string_view testname = __func__;
+
+    // The poll is declared after these, so it joins its thread while they are still alive.
+    std::atomic<bool> lateCallbackRan(false);
+    std::promise<bool> lateCallbackQueued;
+    std::promise<void> restartCallbackRan;
+
+    const std::shared_ptr<SocketPoll> poll = std::make_shared<SocketPoll>("refuse-after-stop");
+    poll->startThread();
+
+    // The late callback holds the only reference to this, so it expires when the callback is
+    // released.
+    std::shared_ptr<int> heldByLateCallback = std::make_shared<int>(0);
+    const std::weak_ptr<int> lateCallbackAlive = heldByLateCallback;
+
+    SocketPoll* const pollPointer = poll.get();
+    const bool firstQueued = poll->addCallback(
+        [pollPointer, held = std::move(heldByLateCallback), &lateCallbackRan,
+         &lateCallbackQueued]() mutable
+        {
+            pollPointer->stop();
+            const bool queued = pollPointer->addCallback(
+                [held = std::move(held), &lateCallbackRan]() { lateCallbackRan = true; });
+            lateCallbackQueued.set_value(queued);
+        });
+    LOK_ASSERT(firstQueued);
+
+    std::future<bool> queued = lateCallbackQueued.get_future();
+    const std::future_status lateStatus = queued.wait_for(std::chrono::seconds(10));
+    LOK_ASSERT(lateStatus == std::future_status::ready);
+    const bool lateQueued = queued.get();
+    LOK_ASSERT(!lateQueued);
+    LOK_ASSERT(lateCallbackAlive.expired());
+
+    poll->joinThread();
+
+    // A poll that starts again takes callbacks again, and runs only the new one.
+    poll->startThread();
+    const bool restartQueued =
+        poll->addCallback([&restartCallbackRan]() { restartCallbackRan.set_value(); });
+    LOK_ASSERT(restartQueued);
+
+    const std::future_status restartStatus =
+        restartCallbackRan.get_future().wait_for(std::chrono::seconds(10));
+    LOK_ASSERT(restartStatus == std::future_status::ready);
+
+    poll->joinThread();
+    LOK_ASSERT(!lateCallbackRan);
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(NetUtilWhiteBoxTests);

@@ -962,7 +962,7 @@ public:
     using CallbackFn = std::function<void()>;
 
     /// Add a callback to be invoked in the polling thread, if we're running.
-    /// Returns true iff we've scheduled the callback (i.e. we're running).
+    /// Returns true only when the callback is queued.
     bool addCallback(CallbackFn fn);
 
     virtual void dumpState(std::ostream& os) const;
