@@ -1583,6 +1583,14 @@ class Dispatcher {
 			});
 		};
 
+		// Writer lists the tracked changes in the Manage Changes deck of the sidebar. A document in
+		// read-only mode lists them in the Manage Changes dialog.
+		this.actionsMap['managetrackedchanges'] = function () {
+			if (app.map.isReadOnlyMode())
+				app.map.sendUnoCommand('.uno:AcceptTrackedChanges');
+			else app.map.sendUnoCommand('.uno:SidebarDeck.SwManageChangesDeck');
+		};
+
 		this.actionsMap['viewchanges-inline'] = function () {
 			if (!app.activeDocument?.activeLayout) return;
 

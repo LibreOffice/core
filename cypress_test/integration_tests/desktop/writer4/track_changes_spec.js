@@ -491,10 +491,9 @@ describe(['tagdesktop', 'tagnextcloud'], 'Track Changes', function () {
 describe(['tagdesktop'], 'Restricted user tracked changes dialog button state', function() {
 	function openManageChangesDialog() {
 		desktopHelper.switchUIToNotebookbar();
-		// Wide enough for the Review tab not to fold the Tracking group into a menu.
-		cy.viewport(2048, 1080);
-		cy.cGet('.notebookbar #Review-tab-label').click();
-		desktopHelper.getNbIcon('AcceptTrackedChanges', 'Review').click();
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:AcceptTrackedChanges');
+		});
 		cy.cGet('#AcceptRejectChangesDialog').should('be.visible');
 		cy.getFrameWindow().then((win) => helper.processToIdle(win));
 		cy.cGet('#writerchanges .ui-treeview-entry').should('have.length.at.least', 1);
@@ -566,7 +565,7 @@ describe(['tagdesktop'], 'Restricted user review mode and record menu', function
 	it('Review Mode is not offered to a restricted user', function() {
 		loadDocument('review_mode_restricted.odt', true);
 		desktopHelper.selectNotebookbarTab('Review');
-		desktopHelper.getNbItem('AcceptTrackedChanges', 'Review').should('exist');
+		cy.cGet('#Review-container.notebookbar #review-accept-tracked-changes:visible').should('exist');
 		desktopHelper.getNbItem('TrackChanges', 'Review').should('not.exist');
 		openModeMenu('Editing');
 		assertOpenMenuEntries(['Viewing Mode', 'Editing Mode']);
@@ -631,6 +630,55 @@ describe(['tagdesktop'], 'Manage Changes sidebar panel', function() {
 		cy.viewport(1600, 900);
 		helper.setupAndLoadDocument('writer/manage_tracking_changes.odt', false, false, undefined, 'vector=false');
 		desktopHelper.switchUIToNotebookbar();
+	});
+
+	it('Manage in the Review tab shows the panel in the sidebar, and hides it again', function() {
+		// Clicks Manage, which a folded Tracking group shows only in its popup.
+		function clickManage() {
+			cy.getFrameWindow().then(function(win) {
+				helper.processToIdle(win);
+				cy.then(function() {
+					var manage = win.document.querySelector('#review-accept-tracked-changes');
+					if (!manage || !manage.checkVisibility())
+						desktopHelper.openOverflowGroup('overflow-button-review-tracking');
+				});
+			});
+			cy.cGet('#review-accept-tracked-changes').filter(':visible').click();
+		}
+
+		// When clicking Manage in the Review tab:
+		desktopHelper.selectNotebookbarTab('Review');
+		clickManage();
+
+		// Then the list of changes is in the sidebar, and no dialog opens with it:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length.greaterThan', 3);
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.map.jsdialog.hasDialogOpened(), 'a dialog is open').to.be.false;
+		});
+
+		// When clicking Manage again:
+		clickManage();
+
+		// Then the sidebar with the panel is hidden:
+		cy.cGet('#sidebar-dock-wrapper').should('not.be.visible');
+	});
+
+	it('Manage in the Edit menu shows the panel in the sidebar', function() {
+		// When choosing Edit > Track Changes > Manage in the compact view:
+		desktopHelper.switchUIToCompact();
+		cy.cGet('#menu-editmenu').click();
+		cy.cGet('#menu-changesmenu').click();
+		cy.cGet('#menu-managetrackedchanges').click();
+
+		// Then the list of changes is in the sidebar, and no dialog opens with it:
+		cy.cGet('#sidebar-dock-wrapper #writerchanges .ui-treeview-entry').should('have.length.greaterThan', 3);
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		cy.cGet('#AcceptRejectChangesDialog').should('not.exist');
 	});
 
 	it('The panel opens in the sidebar, selects a change and accepts all changes', function() {

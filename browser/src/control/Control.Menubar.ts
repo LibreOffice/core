@@ -184,7 +184,7 @@ class Menubar extends window.L.Control {
 						{name: _('Hidden'), id: 'viewchanges-hidden', type: 'action'},
 					]},
 					{type: 'separator'},
-					{uno: '.uno:AcceptTrackedChanges'},
+					{name: _UNO('.uno:AcceptTrackedChanges'), id: 'managetrackedchanges', type: 'action'},
 					{uno: '.uno:AcceptTrackedChange'},
 					{uno: '.uno:AcceptTrackedChangeToNext'},
 					{type: 'action', id: 'acceptalltrackedchanges', uno: '.uno:AcceptAllTrackedChanges'},
@@ -1625,6 +1625,7 @@ class Menubar extends window.L.Control {
 		],
 
 		allowedRedlineManagementModeActions: [
+			'managetrackedchanges',
 			'acceptalltrackedchanges',
 			'rejectalltrackedchanges',
 			'viewchanges-inline',
@@ -2752,6 +2753,7 @@ class Menubar extends window.L.Control {
 			|| id === 'importslides'
 			|| id === 'updateslidelinks'
 			|| id === 'createmasterdocument'
+			|| id === 'managetrackedchanges'
 			|| id === 'onboardingtour'
 			|| id === 'recordcamera'
 			|| id === 'recordaudio') {

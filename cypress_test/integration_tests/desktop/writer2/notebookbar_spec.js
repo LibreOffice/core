@@ -383,7 +383,7 @@ describe(['tagdesktop'], 'HideChangeTrackingControls mode tests.', function() {
 		cy.cGet('.notebookbar .unoAcceptTrackedChangeToNext').should('not.exist');
 		cy.cGet('.notebookbar .unoRejectTrackedChangeToNext').should('not.exist');
 		cy.cGet('.notebookbar .unoReinstateTrackedChange').should('not.exist');
-		cy.cGet('.notebookbar .unoAcceptTrackedChanges').should('not.exist');
+		cy.cGet('.notebookbar #review-accept-tracked-changes').should('not.exist');
 	});
 });
 

@@ -14,9 +14,11 @@ describe(['tagdesktop', 'tagnextcloud', 'tagscreenshot'], 'Manage Changes Dialog
 	});
 
 	it('Manage changes dialog visual test', function () {
-		cy.cGet('.notebookbar #Review-tab-label').click();
-		desktopHelper.openOverflowGroup('overflow-button-review-tracking');
-		desktopHelper.getNbIcon('AcceptTrackedChanges', 'Review').click();
+		// The Manage Changes dialog opens through its command; Manage in the Review tab shows the
+		// list in the sidebar.
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:AcceptTrackedChanges');
+		});
 		cy.cGet('#AcceptRejectChangesDialog').should('be.visible');
 		cy.cGet('#writerchanges .ui-treeview-entry.ui-treeview-expandable[aria-level="1"] .ui-treeview-expander-column').click();
 		helper.processToIdle(this.win);
@@ -46,9 +48,11 @@ describe(['tagdesktop'], 'Manage Changes Dialog comments', function () {
 	});
 
 	it('A change comment of several paragraphs shows on one line', function () {
-		cy.cGet('.notebookbar #Review-tab-label').click();
-		desktopHelper.openOverflowGroup('overflow-button-review-tracking');
-		desktopHelper.getNbIcon('AcceptTrackedChanges', 'Review').click();
+		// The Manage Changes dialog opens through its command; Manage in the Review tab shows the
+		// list in the sidebar.
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.sendUnoCommand('.uno:AcceptTrackedChanges');
+		});
 		cy.cGet('#AcceptRejectChangesDialog').should('be.visible');
 		helper.processToIdle(this.win);
 

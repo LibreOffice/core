@@ -2632,9 +2632,10 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 								'children': [
 									{
 										'id': 'review-accept-tracked-changes',
-										'type': 'toolitem',
+										'type': 'customtoolitem',
 										'text': _UNO('.uno:AcceptTrackedChanges', 'text'),
-										'command': '.uno:AcceptTrackedChanges',
+										'icon': 'lc_acceptchanges.svg',
+										'command': 'managetrackedchanges',
 										'accessibility': { focusBack: false, combination: 'AA', de: null }
 									}
 								]
