@@ -42,8 +42,6 @@
 class FixedText;
 class VclSizeGroup;
 class VirtualDevice;
-namespace vcl::font { class PhysicalFontCollection; }
-class ImplFontCache;
 class VCLXWindow;
 namespace vcl { class WindowData; }
 class SalFrame;
