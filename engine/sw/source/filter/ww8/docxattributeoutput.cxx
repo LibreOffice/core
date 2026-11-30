@@ -869,7 +869,10 @@ void SdtBlockHelper::WriteSdtBlock(const ::sax_fastparser::FSHelperPtr& pSeriali
     }
     else if (m_oSdtPrToken.has_value() && *m_oSdtPrToken && !bForceRichText)
     {
-        pSerializer->singleElement(*m_oSdtPrToken);
+        if (m_pTextAttrs.is() && m_oSdtPrToken == FSNS(XML_w, XML_text))
+            pSerializer->singleElement(*m_oSdtPrToken, detachFrom(m_pTextAttrs));
+        else
+            pSerializer->singleElement(*m_oSdtPrToken);
     }
 
     pSerializer->endElementNS(XML_w, XML_sdtPr);
@@ -933,11 +936,6 @@ void SdtBlockHelper::WriteExtraParams(const ::sax_fastparser::FSHelperPtr& pSeri
     {
         pSerializer->singleElementNS(XML_w15, XML_appearance, FSNS(XML_w15, XML_val), m_aAppearance);
     }
-
-    if (m_pTextAttrs.is())
-    {
-        pSerializer->singleElementNS(XML_w, XML_text, detachFrom(m_pTextAttrs));
-    }
 }
 
 void SdtBlockHelper::EndSdtBlock(const ::sax_fastparser::FSHelperPtr& pSerializer)
@@ -1000,21 +998,15 @@ void SdtBlockHelper::GetSdtParamsFromGrabBag(const cpo::uno::Sequence<beans::Pro
         }
         else if (aPropertyValue.Name == "ooxml:CT_SdtPr_text")
         {
+            m_oSdtPrToken = FSNS(XML_w, XML_text);
+
             cpo::uno::Sequence<beans::PropertyValue> aGrabBag;
             aPropertyValue.Value >>= aGrabBag;
-            if (aGrabBag.hasElements())
+            for (const auto& rProp : aGrabBag)
             {
-                for (const auto& rProp : aGrabBag)
-                {
-                    if (rProp.Name == "ooxml:CT_SdtText_multiLine")
-                        DocxAttributeOutput::AddToAttrList(m_pTextAttrs, FSNS(XML_w, XML_multiLine),
-                                                           rProp.Value.get<bool>() ? "1" : "0");
-                }
-            }
-            else
-            {
-                // We still have w:text, but no attrs
-                m_oSdtPrToken = FSNS(XML_w, XML_text);
+                if (rProp.Name == "ooxml:CT_SdtText_multiLine")
+                    DocxAttributeOutput::AddToAttrList(m_pTextAttrs, FSNS(XML_w, XML_multiLine),
+                                                       rProp.Value.get<bool>() ? "1" : "0");
             }
         }
         else if (aPropertyValue.Name == "ooxml:CT_SdtPlaceholder_docPart")
@@ -2722,7 +2714,10 @@ void DocxAttributeOutput::WriteSdtPlainText(const OUString & sValue, const cpo::
         if (aSdtBlock.m_oSdtPrToken.has_value() && *aSdtBlock.m_oSdtPrToken)
         {
             // Write <w:text/> or whatsoever from grabbag
-            m_pSerializer->singleElement(*aSdtBlock.m_oSdtPrToken);
+            if (aSdtBlock.m_pTextAttrs.is() && aSdtBlock.m_oSdtPrToken == FSNS(XML_w, XML_text))
+                m_pSerializer->singleElement(*aSdtBlock.m_oSdtPrToken, aSdtBlock.m_pTextAttrs);
+            else
+                m_pSerializer->singleElement(*aSdtBlock.m_oSdtPrToken);
         }
 
         // Store databindings data for later writing to corresponding XMLs
