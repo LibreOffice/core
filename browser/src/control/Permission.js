@@ -524,7 +524,9 @@ window.L.Map.include({
 					{
 						id: c.id + '-card-icon',
 						type: 'image',
-						image: c.icon + iconSuffix,
+						// In the apps the icon is the app's own copy, also in the editor frame
+						// of a cloud account's server, which does not have to have it.
+						image: app.LOUtil.getURL(c.icon + iconSuffix),
 						text: ''
 					},
 					{
