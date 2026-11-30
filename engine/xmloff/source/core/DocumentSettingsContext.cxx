@@ -673,7 +673,7 @@ void XMLConfigItemMapIndexedContext::endFastElement(sal_Int32 )
 
             formula::SymbolDescriptor *pDescriptor = aSymbolList.getArray();
 
-            sal_Int16 nNumFullEntries = 0;
+            sal_Int32 nNumFullEntries = 0;
 
             for ( sal_Int32 i = 0; i < nCount; i++ )
             {
