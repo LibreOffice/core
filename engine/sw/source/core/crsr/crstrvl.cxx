@@ -67,6 +67,7 @@
 #include <charfmt.hxx>
 #include <charformats.hxx>
 #include <fmturl.hxx>
+#include <tabfrm.hxx>
 #include <txtfrm.hxx>
 #include <wrong.hxx>
 #include <calbck.hxx>
@@ -2861,35 +2862,22 @@ const SwRangeRedline* SwCursorShell::GotoRedline( SwRedlineTable::size_type nArr
     return pFnd;
 }
 
-const SwRangeRedline* SwCursorShell::GetRedlineAtChangeBar(const Point& rDocPos,
-                                                           SwRedlineTable::size_type& rPos) const
+namespace
+{
+/// The first tracked change on the line of rFrame whose change bar is at rDocPos, or nullptr.
+const SwRangeRedline* lcl_GetRedlineOnChangeBarLine(const SwTextFrame& rFrame, const Point& rDocPos,
+                                                    const IDocumentRedlineAccess& rIDRA,
+                                                    SwRedlineTable::size_type& rPos)
 {
     // About 7 pixels at 100% zoom, and less than the gap between the bar and the text.
     constexpr SwTwips CHANGE_BAR_HIT_TOLERANCE = 100;
 
-    const IDocumentRedlineAccess& rIDRA = GetDoc()->getIDocumentRedlineAccess();
+    SwPosition aLineStart(*rFrame.GetTextNodeFirst());
+    SwPosition aLineEnd(aLineStart);
+    if (!rFrame.GetChangeBarLine(rDocPos, CHANGE_BAR_HIT_TOLERANCE, aLineStart, aLineEnd))
+        return nullptr;
+
     const SwRedlineTable& rTable = rIDRA.GetRedlineTable();
-    if (rTable.empty())
-        return nullptr;
-
-    SwPosition aPos(GetDoc()->GetNodes());
-    Point aPoint(rDocPos);
-    if (!GetLayout()->GetModelPositionForViewPoint(&aPos, aPoint))
-        return nullptr;
-
-    const SwTextNode* pTextNode = aPos.GetNode().GetTextNode();
-    if (!pTextNode)
-        return nullptr;
-
-    std::pair<Point, bool> const aViewPosition(rDocPos, false);
-    const SwTextFrame* pFrame = static_cast<const SwTextFrame*>(
-        pTextNode->getLayoutFrame(GetLayout(), &aPos, &aViewPosition));
-    SwPosition aLineStart(aPos);
-    SwPosition aLineEnd(aPos);
-    if (!pFrame
-        || !pFrame->GetChangeBarLine(rDocPos, CHANGE_BAR_HIT_TOLERANCE, aLineStart, aLineEnd))
-        return nullptr;
-
     SwRedlineTable::size_type n = rIDRA.GetRedlinePos(aLineStart.GetNode(), RedlineType::Any);
     for (; n < rTable.size(); ++n)
     {
@@ -2902,6 +2890,56 @@ const SwRangeRedline* SwCursorShell::GetRedlineAtChangeBar(const Point& rDocPos,
             rPos = n;
             return rTable[n];
         }
+    }
+    return nullptr;
+}
+}
+
+const SwRangeRedline* SwCursorShell::GetRedlineAtChangeBar(const Point& rDocPos,
+                                                           SwRedlineTable::size_type& rPos) const
+{
+    const IDocumentRedlineAccess& rIDRA = GetDoc()->getIDocumentRedlineAccess();
+    if (rIDRA.GetRedlineTable().empty())
+        return nullptr;
+
+    SwPosition aPos(GetDoc()->GetNodes());
+    Point aPoint(rDocPos);
+    // The result is false when the point is not over text, as beside a table, but aPos is still
+    // the nearest position.
+    GetLayout()->GetModelPositionForViewPoint(&aPos, aPoint);
+
+    const SwTextNode* pTextNode = aPos.GetNode().GetTextNode();
+    if (!pTextNode)
+        return nullptr;
+
+    std::pair<Point, bool> const aViewPosition(rDocPos, false);
+    const SwTextFrame* pFrame = static_cast<const SwTextFrame*>(
+        pTextNode->getLayoutFrame(GetLayout(), &aPos, &aViewPosition));
+    if (!pFrame)
+        return nullptr;
+
+    if (const SwRangeRedline* pRedline
+        = lcl_GetRedlineOnChangeBarLine(*pFrame, rDocPos, rIDRA, rPos))
+        return pRedline;
+
+    // The change bars of a table are beside the whole table, so the change can be in any cell of
+    // the row.
+    const SwTabFrame* pTable = pFrame->FindTabFrame();
+    if (!pTable)
+        return nullptr;
+
+    const SwFrame* pRow = pFrame;
+    while (pRow->GetUpper() != pTable)
+        pRow = pRow->GetUpper();
+    const SwLayoutFrame& rRow = static_cast<const SwLayoutFrame&>(*pRow);
+    for (const SwContentFrame* pContent = rRow.ContainsContent();
+         pContent && rRow.IsAnLower(pContent); pContent = pContent->GetNextContentFrame())
+    {
+        if (pContent == pFrame || !pContent->IsTextFrame())
+            continue;
+        if (const SwRangeRedline* pRedline = lcl_GetRedlineOnChangeBarLine(
+                *static_cast<const SwTextFrame*>(pContent), rDocPos, rIDRA, rPos))
+            return pRedline;
     }
     return nullptr;
 }

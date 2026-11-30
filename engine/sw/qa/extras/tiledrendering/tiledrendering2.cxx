@@ -99,6 +99,7 @@
 #include <ndtxt.hxx>
 #include <SwGrammarMarkUp.hxx>
 #include <section.hxx>
+#include <tabfrm.hxx>
 #include <txtfrm.hxx>
 #include <viscrs.hxx>
 #include <view.hxx>
@@ -7282,6 +7283,44 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testContextMenuKeyBesideImageKeepsCar
     pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_CONTEXTMENU);
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL(u" ,"_ustr, pWrtShell->GetSelText());
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickInTableCell)
+{
+    // Given a document with a table of one row and two columns, where the second cell has a
+    // tracked insertion, and the cursor at the start of the document:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->InsertTable(SwInsertTableOptions(SwInsertTableFlags::DefaultBorder, 0), /*nRows=*/1,
+                           /*nCols=*/2);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->GoNextCell();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"Inserted"_ustr);
+    Scheduler::ProcessEventsToIdle();
+    // The change bar of a cell is a quarter of a centimetre left of the whole table.
+    constexpr tools::Long CHANGE_BAR_DISTANCE = 567 / 4;
+    const SwFrame* pCellText = pWrtShell->GetCurrFrame();
+    const SwRect aTableArea = pCellText->FindTabFrame()->getFrameArea();
+    const Point aChangeBar(aTableArea.Left() - CHANGE_BAR_DISTANCE,
+                           pCellText->getFrameArea().Center().Y());
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+
+    // When clicking the change bar:
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aChangeBar.getX(),
+                                   aChangeBar.getY(), 1, MOUSE_LEFT, 0);
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, aChangeBar.getX(),
+                                   aChangeBar.getY(), 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the tracked change in the second cell is selected.
+    // Without the fix in place, this test would have failed with:
+    // - Expected: Inserted
+    // - Actual  :
+    // because a click beside a table did not find the change, and only moved the cursor.
+    CPPUNIT_ASSERT_EQUAL(u"Inserted"_ustr, pWrtShell->GetSelText());
+    SfxViewFrame& rViewFrame = pWrtShell->GetView().GetViewFrame();
+    rViewFrame.SetChildWindow(FN_REDLINE_ACCEPT, false);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

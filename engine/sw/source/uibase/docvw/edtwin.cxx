@@ -3197,12 +3197,15 @@ void SwEditWin::MouseButtonDown(const MouseEvent& _rMEvt)
     m_aRszMvHdlPt.setX( 0 );
     m_aRszMvHdlPt.setY( 0 );
 
-    SwTab nMouseTabCol = SwTab::COL_NONE;
     const bool bTmp = !rSh.IsDrawCreate() && !m_pApplyTempl && !rSh.IsInSelect()
                       && aMEvt.GetClicks() == 1 && MOUSE_LEFT == aMEvt.GetButtons();
+    const SwTab nMouseTabCol = bTmp ? rSh.WhichMouseTabCol(aDocPos) : SwTab::COL_NONE;
 
-    // A click on a change bar selects its tracked change and shows it in Manage Changes.
-    if (bTmp && !aMEvt.GetModifier() && !rSh.IsSelFrameMode())
+    // A click on a change bar selects its tracked change and shows it in Manage Changes. The
+    // change bar of a table row is next to the edge of the table, where selecting and resizing
+    // the table come first.
+    if (bTmp && SwTab::COL_NONE == nMouseTabCol && !aMEvt.GetModifier()
+        && !rSh.IsSelFrameMode())
     {
         SwRedlineTable::size_type nRedline;
         if (rSh.GetRedlineAtChangeBar(aDocPos, nRedline))
@@ -3215,7 +3218,7 @@ void SwEditWin::MouseButtonDown(const MouseEvent& _rMEvt)
     }
 
     if (  bTmp &&
-         SwTab::COL_NONE != (nMouseTabCol = rSh.WhichMouseTabCol( aDocPos ) ) &&
+         SwTab::COL_NONE != nMouseTabCol &&
          ( !rSh.IsObjSelectable( aDocPos ) ||
              // allow resizing row height, if the image is anchored as character in the cell
              !( SwTab::COL_VERT == nMouseTabCol || SwTab::COL_HORI == nMouseTabCol ) ) )

@@ -18,6 +18,7 @@
 #include <comphelper/kit.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/viewfrm.hxx>
 #include <svx/svdobj.hxx>
 #include <svx/svdview.hxx>
 #include <test/kitcallback.hxx>
@@ -25,12 +26,16 @@
 #include <vcl/ptrstyle.hxx>
 #include <vcl/scheduler.hxx>
 
+#include <cmdid.h>
+#include <cntfrm.hxx>
 #include <docsh.hxx>
 #include <edtwin.hxx>
 #include <flyfrm.hxx>
 #include <fmtinfmt.hxx>
 #include <frameformats.hxx>
 #include <IDocumentRedlineAccess.hxx>
+#include <itabenum.hxx>
+#include <tabfrm.hxx>
 #include <unotxdoc.hxx>
 #include <view.hxx>
 #include <viscrs.hxx>
@@ -489,6 +494,56 @@ CPPUNIT_TEST_FIXTURE(Test, testClickBesideInlineImageFollowsPointer)
         CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage.getStr(), nDistance == 3, bArrow);
         CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage.getStr(), bArrow, pWrtShell->IsFrameSelected());
     }
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testClickBesideTableRowWithChangeBarFollowsPointer)
+{
+    // Given a document with a table of one row and two columns, where the second cell has a
+    // tracked insertion, so the row has a change bar left of the table:
+    createSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->InsertTable(SwInsertTableOptions(SwInsertTableFlags::DefaultBorder, 0), /*nRows=*/1,
+                           /*nCols=*/2);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->GoNextCell();
+    pWrtShell->SetRedlineFlagsAndCheckInsMode(RedlineFlags::On | RedlineFlags::ShowMask);
+    pWrtShell->Insert(u"Inserted"_ustr);
+    const SwFrame* pCellText = pWrtShell->GetCurrFrame();
+    const SwTabFrame* pTable = pCellText->FindTabFrame();
+    const SwTwips nTableLeft = pTable->getFrameArea().Left();
+
+    // When clicking 1 to 20 pixels left of the table:
+    vcl::Window& rEditWin = getSwDocShell()->GetView()->GetEditWin();
+    const Point aTableLeft
+        = rEditWin.LogicToPixel(Point(nTableLeft, pCellText->getFrameArea().Center().Y()));
+    bool bRowSelected = false;
+    bool bChangeSelected = false;
+    for (tools::Long nDistance = 1; nDistance <= 20; ++nDistance)
+    {
+        pWrtShell->EnterStdMode();
+        pWrtShell->SttEndDoc(/*bStt=*/true);
+        Point aPoint(aTableLeft.X() - nDistance, aTableLeft.Y());
+        rEditWin.MouseMove(MouseEvent(aPoint, 0, MouseEventModifiers::SIMPLEMOVE));
+        const bool bRowSelectPointer = rEditWin.GetPointer() == PointerStyle::TabSelectE;
+        MouseEvent aClickEvent(aPoint, 1, MouseEventModifiers::SIMPLECLICK, MOUSE_LEFT);
+        rEditWin.MouseButtonDown(aClickEvent);
+        rEditWin.MouseButtonUp(aClickEvent);
+        getSwDocShell()->GetView()->GetViewFrame().SetChildWindow(FN_REDLINE_ACCEPT, false);
+
+        // Then make sure that the click selects the row where the pointer is the row selection
+        // arrow:
+        // Without the fix in place, this test would have failed at a distance of 4 pixels,
+        // because the click selected the tracked change while the pointer was the row selection
+        // arrow.
+        OString aMessage = "distance: " + OString::number(nDistance);
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage.getStr(), bRowSelectPointer,
+                                     pWrtShell->IsTableMode());
+        bRowSelected |= pWrtShell->IsTableMode();
+        bChangeSelected |= pWrtShell->GetSelText() == "Inserted";
+    }
+    // Both the row and the tracked change can be selected by a click beside the table.
+    CPPUNIT_ASSERT(bRowSelected);
+    CPPUNIT_ASSERT(bChangeSelected);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
