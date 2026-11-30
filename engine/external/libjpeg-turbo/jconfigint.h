@@ -6,6 +6,8 @@
 /* How to hide global symbols. */
 #if defined __GNUC__
 #define HIDDEN  __attribute__((visibility("hidden")))
+#else
+#define HIDDEN
 #endif
 
 /* Compiler's inline keyword */
@@ -24,7 +26,7 @@
 #define PACKAGE_NAME  "libjpeg-turbo"
 
 /* Version number of package */
-#define VERSION  "3.1.0"
+#define VERSION  "3.2.1"
 
 /* The size of `size_t', as computed by sizeof. */
 /* #undef SIZEOF_SIZE_T */
