@@ -987,7 +987,7 @@ window.L.Map.include({
 		let map = this;
 		map._saveImageToWopi = saveImageToWopi;
 		// A format with no card, e.g. an export format, is not a Save As.
-		if (window.ThisIsTheQtApp && map.backstageView
+		if (window.detect(window.features.saveAsFormatChooser) && map.backstageView
 			&& (!format || map.backstageView.hasSaveAsCard(format))) {
 			map.backstageView.saveAs(format);
 			return;

@@ -192,6 +192,13 @@ const features = {
 	 */
 	welcomeSlideshow:
 		Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+
+	/**
+	 * Environments where Save As starts on a backstage view that picks the format
+	 *
+	 * The file dialog then opens with one filter and a name in that format
+	 */
+	saveAsFormatChooser: Platform.APP_LINUX,
 } as const;
 
 interface Window {

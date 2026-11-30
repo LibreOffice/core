@@ -242,7 +242,10 @@ class BackstageView extends window.L.Class {
 				// The Qt app picks the format on a backstage view before its file
 				// dialog, which cannot change the proposed name with the filter
 				// (the portal picker under flatpak). The others keep the action.
-				type: window.ThisIsTheQtApp ? 'view' : 'action',
+				type:
+					window.detect(window.features.saveAsFormatChooser) ? 'view' : (
+						'action'
+					),
 				actionType: 'saveas',
 				viewType: 'saveas',
 				icon: 'lc_saveacopy.svg',

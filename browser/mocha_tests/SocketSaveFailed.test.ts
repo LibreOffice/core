@@ -448,14 +448,15 @@ describe('Saves of a draft', function () {
 });
 
 describe('Save As entries in the Qt app', function () {
-	let savedQtApp: any;
+	let savedFeature: any;
 	let chosen: any[];
 	let fired: string[];
 	let map: any;
 
 	beforeEach(function () {
-		savedQtApp = (window as any).ThisIsTheQtApp;
-		(window as any).ThisIsTheQtApp = true;
+		// The mocha globals have no features, so the cases set this one.
+		savedFeature = window.features.saveAsFormatChooser;
+		window.features.saveAsFormatChooser = window.Platform.ALL;
 		chosen = [];
 		fired = [];
 
@@ -476,7 +477,7 @@ describe('Save As entries in the Qt app', function () {
 	});
 
 	afterEach(function () {
-		(window as any).ThisIsTheQtApp = savedQtApp;
+		window.features.saveAsFormatChooser = savedFeature;
 	});
 
 	it('hands a format entry to the Save As view', function () {

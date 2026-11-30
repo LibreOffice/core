@@ -1419,7 +1419,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 
 		// CTRL + SHIFT + S in the Qt app goes to its Save As view, where the format is
 		// chosen. The core's own Save As would pick a name without a format.
-		if (window.ThisIsTheQtApp && this._isCtrlKey(e) && e.shiftKey && !e.altKey && e.keyCode === this.keyCodes.S) {
+		if (window.detect(window.features.saveAsFormatChooser) && this._isCtrlKey(e) && e.shiftKey && !e.altKey && e.keyCode === this.keyCodes.S) {
 			app.socket.sendMessage('uno .uno:SaveAs');
 			e.preventDefault();
 			return true;

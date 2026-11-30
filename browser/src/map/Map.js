@@ -530,7 +530,7 @@ window.L.Map = window.L.Evented.extend({
 	sendInitUNOCommands: function() {
 		// TODO: remove duplicated init code
 		this.sendInitNotebookbarCommands();
-		if (window.ThisIsTheQtApp) {
+		if (window.detect(window.features.saveAsFormatChooser)) {
 			app.socket.sendMessage('commandvalues command=.uno:DocumentFormat');
 			// The same list for every document, so once per page.
 			if (!this.filterExtensions)
