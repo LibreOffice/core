@@ -73,12 +73,9 @@
 #include <svl/urihelper.hxx>
 #include <sfx2/docfile.hxx>
 #include <osl/diagnose.h>
-#include <osl/file.hxx>
-#include <osl/module.hxx>
 #include <svl/cryptosign.hxx>
 #include <tools/debug.hxx>
 #include <tools/UniqueID.hxx>
-#include <drawinglayer/processor2d/Primitive2dJsonProcessor.hxx>
 #include <svx/svdoashp.hxx>
 #include <o3tl/string_view.hxx>
 #include <o3tl/unit_conversion.hxx>
@@ -132,12 +129,12 @@
 #include <controller/SlsClipboard.hxx>
 #include <svl/srchitem.hxx>
 #include <svx/RequestedRectangle.hxx>
+#include <svx/ShapeLook.hxx>
 #include <svx/srchdlg.hxx>
 
 #include <algorithm>
 #include <array>
 #include <functional>
-#include <libxml/xmlwriter.h>
 #include <rtl/strbuf.hxx>
 #include <optional>
 #include <sstream>
@@ -155,8 +152,8 @@ namespace sd {
 
 // Permanent Functions
 
-// the rectangle a shape is to be created in, given with the request in twips on the slide; it
-// stays a function of this library, as lcl_getShapeBuild finds the library by its address
+// The rectangle a shape is to be created in, given with the request in twips on the slide.
+// It must stay a function of this library: the style key finds the library by its address.
 static std::optional<::tools::Rectangle> lcl_getRequestedRectangle(SfxRequest const& rReq)
 {
     return svx::getRequestedRectangle(rReq.GetArgs());
@@ -1222,41 +1219,6 @@ rtl::Reference<SdrObject> DrawViewShell::MakeDefaultTextObject(bool bGrows)
     return xText;
 }
 
-// when the libraries that make a shape and write how it looks were built, as the times they were
-// last changed; a new build changes it, so looks kept from another build are not taken
-static const OString& lcl_getShapeBuild()
-{
-    static const OString aBuild = []() {
-        const oslGenericFunction aInLibraries[] = {
-            reinterpret_cast<oslGenericFunction>(&lcl_getRequestedRectangle),
-            reinterpret_cast<oslGenericFunction>(&SdrObjCustomShape::doConstructOrthogonal),
-            reinterpret_cast<oslGenericFunction>(
-                &drawinglayer::Primitive2dJsonProcessor::writeGraphicBase64),
-        };
-        std::set<OUString> aLibraries;
-        for (oslGenericFunction pFunction : aInLibraries)
-        {
-            OUString aUrl;
-            if (osl::Module::getUrlFromAddress(pFunction, aUrl))
-                aLibraries.insert(aUrl);
-        }
-        OStringBuffer aTimes;
-        for (const OUString& rUrl : aLibraries)
-        {
-            osl::DirectoryItem aItem;
-            osl::FileStatus aStatus(osl_FileStatus_Mask_ModifyTime);
-            if (osl::DirectoryItem::get(rUrl, aItem) != osl::FileBase::E_None
-                || aItem.getFileStatus(aStatus) != osl::FileBase::E_None)
-                continue;
-            const TimeValue aTime(aStatus.getModifyTime());
-            aTimes.append(OString::number(aTime.Seconds) + "." + OString::number(aTime.Nanosec)
-                          + " ");
-        }
-        return aTimes.makeStringAndClear();
-    }();
-    return aBuild;
-}
-
 SfxStyleSheet* DrawViewShell::GetNewShapeStyle()
 {
     SfxStyleSheet* pStyle
@@ -1266,38 +1228,8 @@ SfxStyleSheet* DrawViewShell::GetNewShapeStyle()
 
 OString DrawViewShell::GetShapeStyleKey(SfxStyleSheet* pStyle)
 {
-    xmlBufferPtr pBuffer = xmlBufferCreate();
-    xmlTextWriterPtr pWriter = xmlNewTextWriterMemory(pBuffer, 0);
-    (void)xmlTextWriterStartDocument(pWriter, nullptr, nullptr, nullptr);
-    for (const SfxItemSet* pSet = pStyle ? &pStyle->GetItemSet() : nullptr; pSet;
-         pSet = pSet->GetParent())
-        pSet->dumpAsXml(pWriter);
-    (void)xmlTextWriterEndDocument(pWriter);
-    xmlFreeTextWriter(pWriter);
-    OString aDump(reinterpret_cast<const char*>(xmlBufferContent(pBuffer)));
-    xmlBufferFree(pBuffer);
-
-    // the items name their place in memory, which differs from run to run
-    OStringBuffer aKeyed(aDump.getLength());
-    for (sal_Int32 nAt = 0; nAt < aDump.getLength();)
-    {
-        const sal_Int32 nPointer = aDump.indexOf(" ptr=\"", nAt);
-        const sal_Int32 nEnd = nPointer < 0 ? -1 : aDump.indexOf('"', nPointer + 6);
-        if (nEnd < 0)
-        {
-            aKeyed.append(aDump.subView(nAt));
-            break;
-        }
-        aKeyed.append(aDump.subView(nAt, nPointer - nAt));
-        nAt = nEnd + 1;
-    }
-
-    aKeyed.append(lcl_getShapeBuild());
-    // the key only tells one set of attributes from another, so a plain hash of 64 bits makes it,
-    // computed in this process without the security library
-    const size_t nHash(
-        std::hash<std::string_view>()(std::string_view(aKeyed.getStr(), aKeyed.getLength())));
-    return OString::number(static_cast<sal_uInt64>(nHash), 16);
+    return svx::vector::shapeStyleKeyOf(
+        pStyle, reinterpret_cast<oslGenericFunction>(&lcl_getRequestedRectangle));
 }
 
 rtl::Reference<SdrObject> DrawViewShell::MakeDefaultLineObject(sal_uInt16 nSlotId)

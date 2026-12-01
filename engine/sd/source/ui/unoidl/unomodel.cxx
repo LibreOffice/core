@@ -127,6 +127,7 @@
 #include <o3tl/string_view.hxx>
 #include <o3tl/test_info.hxx>
 #include <o3tl/unit_conversion.hxx>
+#include <svx/ShapeLook.hxx>
 #include <svx/UnoNamespaceMap.hxx>
 #include <svx/svdlayer.hxx>
 #include <svx/svdsob.hxx>
@@ -4411,20 +4412,10 @@ void SdXImpressDocument::writeReservedObjectIds(::tools::JsonWriter& rJsonWriter
 void SdXImpressDocument::writeShapeGhost(::tools::JsonWriter& rJsonWriter,
                                          std::u16string_view aShape)
 {
-    static constexpr std::pair<std::u16string_view, sal_uInt16> aGroups[] = {
-        { u"BasicShapes", SID_DRAWTBX_CS_BASIC },
-        { u"SymbolShapes", SID_DRAWTBX_CS_SYMBOL },
-        { u"ArrowShapes", SID_DRAWTBX_CS_ARROW },
-        { u"StarShapes", SID_DRAWTBX_CS_STAR },
-        { u"CalloutShapes", SID_DRAWTBX_CS_CALLOUT },
-        { u"FlowChartShapes", SID_DRAWTBX_CS_FLOWCHART },
-    };
-
     rJsonWriter.put("commandName", ".uno:ShapeGhost");
     auto aValues = rJsonWriter.startNode("commandValues");
     rJsonWriter.put("shape", OUString(aShape));
 
-    const size_t nDot = aShape.find(u'.');
     sd::DrawViewShell* pShell
         = mpDocShell ? dynamic_cast<sd::DrawViewShell*>(mpDocShell->GetViewShell()) : nullptr;
     if (!pShell)
@@ -4436,23 +4427,19 @@ void SdXImpressDocument::writeShapeGhost(::tools::JsonWriter& rJsonWriter,
         return;
     }
 
-    const auto pGroup
-        = nDot == std::u16string_view::npos
-              ? std::end(aGroups)
-              : std::find_if(std::begin(aGroups), std::end(aGroups),
-                             [aGroup = aShape.substr(0, nDot)](const auto& rGroup)
-                             { return rGroup.first == aGroup; });
+    const std::optional<std::pair<sal_uInt16, OUString>> oShape
+        = svx::vector::customShapeOf(aShape);
 
     // a dimension line or a connector is no custom shape; its look carries the measurement it
     // lays out, or the numbers its run is worked out from, and its command names its slot
-    const bool bShape(pGroup != std::end(aGroups));
+    const bool bShape(oShape.has_value());
     const SfxSlot* pSlot
         = bShape ? nullptr
                  : SfxSlotPool::GetSlotPool(pShell->GetViewFrame()).GetUnoSlot(OUString(aShape));
 
-    const OUString aType(bShape ? aShape.substr(nDot + 1) : std::u16string_view());
+    const OUString aType(bShape ? oShape->second : OUString());
     const rtl::Reference<SdrObject> xDescribed(
-        bShape ? pShell->MakeDefaultShape(pGroup->second, aType)
+        bShape ? pShell->MakeDefaultShape(oShape->first, aType)
                : pSlot ? pShell->MakeDefaultLineObject(pSlot->GetSlotId())
                        : rtl::Reference<SdrObject>());
     SdrObject* pObject = xDescribed.get();
