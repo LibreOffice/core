@@ -87,6 +87,13 @@ inline bool isAllowed(const std::string& message)
     }
 
     const std::string command = tokens[0];
+    // Only a plain ASCII command is allowed (as the macOS app compares strings by canonical
+    // equivalence, under which e.g. the Kelvin sign is the letter K):
+    if (std::any_of(command.begin(), command.end(), [](char c) { return (c & 0x80) != 0; })) {
+        LOG_WRN("editor frame: refused: " << command << " is not plain ASCII");
+        return false;
+    }
+
     const bool isRefused = std::find(std::begin(REFUSED_COMMANDS), std::end(REFUSED_COMMANDS),
                                      command) != std::end(REFUSED_COMMANDS);
     if (isRefused)

@@ -22,6 +22,7 @@
 class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST_SUITE(EditorFrameMessagesTests);
     CPPUNIT_TEST(testLinkUpdateRefused);
+    CPPUNIT_TEST(testCommandWithKelvinSignRefused);
     CPPUNIT_TEST(testUnoFileArgumentRefused);
     CPPUNIT_TEST(testUnoFileArgumentWithEscapesRefused);
     CPPUNIT_TEST(testUnoTextWithEscapesAllowed);
@@ -34,6 +35,11 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     void testLinkUpdateRefused() {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(!EditorFrameMessages::isAllowed("allowlinkupdate"));
+    }
+
+    void testCommandWithKelvinSignRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("HYPERLIN\u212A file:///Applications/Calc.app"));
     }
 
     void testUnoFileArgumentRefused() {
