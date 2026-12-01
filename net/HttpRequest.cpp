@@ -659,6 +659,15 @@ int64_t RequestParser::readData(const char* p, const int64_t len)
 
     if (stage() == Stage::Header)
     {
+        // A header line that starts with whitespace continues the field before it, and the first
+        // header line has no field before it.
+        if (available > 0 && (p[0] == ' ' || p[0] == '\t'))
+        {
+            LOG_DBG("RequestParser::readData: the line after the request line starts with "
+                    "whitespace");
+            return -1;
+        }
+
         // The number of header bytes up to and including the LF of the blank line that ends the
         // header, or 0 while that line has not arrived.
         int64_t headerSize = 0;

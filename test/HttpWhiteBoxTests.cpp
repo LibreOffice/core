@@ -59,6 +59,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testRequestParserShortLineBeforeBlankLine);
     CPPUNIT_TEST(testRequestParserBareLineBreakInHeader);
     CPPUNIT_TEST(testRequestParserNoHeaderFields);
+    CPPUNIT_TEST(testRequestParserWhitespaceBeforeFirstField);
     CPPUNIT_TEST(testClipboardIsOwnFormat);
     CPPUNIT_TEST(testMultiPartDataParser);
     CPPUNIT_TEST(testMultipartFormDataSource);
@@ -89,6 +90,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testRequestParserShortLineBeforeBlankLine();
     void testRequestParserBareLineBreakInHeader();
     void testRequestParserNoHeaderFields();
+    void testRequestParserWhitespaceBeforeFirstField();
     void testClipboardIsOwnFormat();
     void testMultiPartDataParser();
     void testMultipartFormDataSource();
@@ -663,6 +665,27 @@ void HttpWhiteBoxTests::testRequestParserNoHeaderFields()
             LOK_ASSERT_EQUAL(http::Request::Stage::Finished, req.stage());
             LOK_ASSERT_EQUAL_STR("/path/to/data", req.getUrl());
             LOK_ASSERT_EQUAL(0UL, req.header().size());
+        }
+    }
+}
+
+void HttpWhiteBoxTests::testRequestParserWhitespaceBeforeFirstField()
+{
+    constexpr std::string_view testname = __func__;
+
+    // A request whose first header line starts with a space or a tab is an error.
+    for (const std::string space : { " ", "\t" })
+    {
+        const std::string data = "GET /path/to/data HTTP/1.1\r\n" + space
+                                 + "X-Field: yes\r\n"
+                                   "Host: localhost.com\r\n"
+                                   "\r\n";
+
+        for (const std::size_t step : { 1, 2, 3, 7, 1024 })
+        {
+            http::RequestParser req;
+            LOK_ASSERT_EQUAL_MESSAGE("step " << step, static_cast<int64_t>(-1),
+                                     readInSteps(req, data, step));
         }
     }
 }
