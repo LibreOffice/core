@@ -7015,6 +7015,17 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     makeAccountWindow(account->accountOrigin, openIn);
 }
 
+static void finishAccountNavigation(int accountTabId,
+                                    ICoreWebView2NavigationCompletedEventArgs* args)
+{
+    BOOL isSuccess = FALSE;
+    args->get_IsSuccess(&isSuccess);
+
+    DocumentTab* account = findTab(accountTabId);
+    if (account && isSuccess)
+        account->isFirstPageLoaded = true;
+}
+
 // onReady gets the window before its web view loads, or null when it fails to open.
 static void makeAccountWindow(const std::string& origin, const std::function<void(DocumentTab*)>& onReady)
 {
@@ -7089,12 +7100,7 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                                                ICoreWebView2NavigationCompletedEventArgs* args)
                                     -> HRESULT
                                 {
-                                    BOOL isSuccess = FALSE;
-                                    args->get_IsSuccess(&isSuccess);
-
-                                    DocumentTab* account = findTab(accountTabId);
-                                    if (account && isSuccess)
-                                        account->isFirstPageLoaded = true;
+                                    finishAccountNavigation(accountTabId, args);
                                     return S_OK;
                                 })
                                 .Get(),
