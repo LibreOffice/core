@@ -68,6 +68,7 @@
 #include <svx/svdopage.hxx>
 #include <svx/svdoedge.hxx>
 #include <svx/svdopath.hxx>
+#include <basegfx/polygon/b2dpolygontools.hxx>
 #include <svx/svdorect.hxx>
 #include <svx/svdotable.hxx>
 #include <svx/svdouno.hxx>
@@ -10220,6 +10221,66 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testEngineGhostForNamesWhatLooksItsOw
     CPPUNIT_ASSERT_EQUAL(size_t(2), aFat.size());
     CPPUNIT_ASSERT_EQUAL(std::string("scale"), aFat[0]);
     CPPUNIT_ASSERT_EQUAL(std::string("shear"), aFat[1]);
+}
+
+namespace
+{
+/// The object entry of that id in a reply of the vector content.
+boost::property_tree::ptree entryOf(const boost::property_tree::ptree& rReply, sal_uInt64 nId)
+{
+    for (const auto& rEntry : rReply.get_child("objects"))
+        if (rEntry.second.get<sal_uInt64>("id", 0) == nId)
+            return rEntry.second;
+    return {};
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testObjectsTellWhatTheyCanBeTakenApartInto)
+{
+    // the client enables combine, split, break and the conversions from what each selected
+    // object tells of itself, as the office's view reads it from the objects
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdDrawDocument* pDocument = pXImpressDocument->GetDoc();
+    SdPage* pSlide = pDocument->GetSdPage(0, PageKind::Standard);
+    rtl::Reference<SdrRectObj> xRectangle
+        = new SdrRectObj(*pDocument, ::tools::Rectangle(1000, 1000, 3000, 3000));
+    pSlide->InsertObject(xRectangle.get());
+    basegfx::B2DPolyPolygon aTwoSquares;
+    aTwoSquares.append(
+        basegfx::utils::createPolygonFromRect(basegfx::B2DRange(0, 0, 1000, 1000)));
+    aTwoSquares.append(
+        basegfx::utils::createPolygonFromRect(basegfx::B2DRange(2000, 0, 3000, 1000)));
+    rtl::Reference<SdrPathObj> xPath
+        = new SdrPathObj(*pDocument, SdrObjKind::Polygon, std::move(aTwoSquares));
+    pSlide->InsertObject(xPath.get());
+    Bitmap aBitmap(Size(4, 4), vcl::PixelFormat::N24_BPP);
+    aBitmap.Erase(COL_LIGHTBLUE);
+    rtl::Reference<SdrGrafObj> xPicture = new SdrGrafObj(
+        *pDocument, Graphic(aBitmap), ::tools::Rectangle(Point(5000, 1000), Size(2000, 2000)));
+    pSlide->InsertObject(xPicture.get());
+    rtl::Reference<SdrPageObj> xThumbnail = new SdrPageObj(
+        *pDocument, ::tools::Rectangle(Point(8000, 1000), Size(2000, 2000)), pSlide);
+    pSlide->InsertObject(xThumbnail.get());
+
+    const boost::property_tree::ptree aReply = vectorReplyOf(pXImpressDocument, pSlide);
+    const boost::property_tree::ptree aRectangle = entryOf(aReply, xRectangle->GetUniqueID());
+    CPPUNIT_ASSERT(!aRectangle.get_optional<bool>("cannotBeCombined").has_value());
+    CPPUNIT_ASSERT(!aRectangle.get_optional<bool>("canBeSplit").has_value());
+    CPPUNIT_ASSERT(!aRectangle.get_optional<bool>("holdsBitmap").has_value());
+
+    const boost::property_tree::ptree aPath = entryOf(aReply, xPath->GetUniqueID());
+    CPPUNIT_ASSERT(aPath.get<bool>("canBeSplit", false));
+    CPPUNIT_ASSERT(aPath.get<bool>("canBeBrokenIntoLines", false));
+
+    // a bitmap holds no shapes to take apart
+    const boost::property_tree::ptree aPicture = entryOf(aReply, xPicture->GetUniqueID());
+    CPPUNIT_ASSERT(aPicture.get<bool>("holdsBitmap", false));
+    CPPUNIT_ASSERT(!aPicture.get_optional<bool>("holdsMetafile").has_value());
+    CPPUNIT_ASSERT(!aPicture.get_optional<bool>("breaksIntoShapes").has_value());
+
+    // a picture of a slide cannot be made a path or a polygon
+    const boost::property_tree::ptree aThumbnail = entryOf(aReply, xThumbnail->GetUniqueID());
+    CPPUNIT_ASSERT(aThumbnail.get<bool>("cannotBeCombined", false));
 }
 
 namespace

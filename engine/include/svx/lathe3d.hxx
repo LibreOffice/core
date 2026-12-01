@@ -113,7 +113,7 @@ public:
     const basegfx::B2DPolyPolygon& GetPolyPoly2D() const { return maPolyPoly2D; }
 
     // break up
-    virtual bool IsBreakObjPossible() override;
+    virtual bool IsBreakObjPossible() const override;
     virtual rtl::Reference<SdrAttrObj> GetBreakObj() override;
 };
 

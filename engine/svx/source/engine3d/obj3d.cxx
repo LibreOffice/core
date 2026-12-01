@@ -90,7 +90,7 @@ void E3dObject::SetSelected(bool bNew)
 }
 
 // Break, default implementations
-bool E3dObject::IsBreakObjPossible()
+bool E3dObject::IsBreakObjPossible() const
 {
     return false;
 }

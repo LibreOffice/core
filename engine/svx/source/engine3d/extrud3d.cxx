@@ -149,7 +149,7 @@ OUString E3dExtrudeObj::TakeObjNamePlural() const
     return SvxResId(STR_ObjNamePluralExtrude3d);
 }
 
-bool E3dExtrudeObj::IsBreakObjPossible()
+bool E3dExtrudeObj::IsBreakObjPossible() const
 {
     return true;
 }

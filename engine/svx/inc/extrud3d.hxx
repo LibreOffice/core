@@ -103,7 +103,7 @@ public:
     void SetExtrudePolygon(const basegfx::B2DPolyPolygon &rNew);
     const basegfx::B2DPolyPolygon &GetExtrudePolygon() const { return maExtrudePolygon; }
 
-    virtual bool IsBreakObjPossible() override;
+    virtual bool IsBreakObjPossible() const override;
     virtual rtl::Reference<SdrAttrObj> GetBreakObj() override;
 };
 

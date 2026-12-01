@@ -210,6 +210,29 @@ struct ObjectContent
     bool mbCanBeFlipped = true;
     /// False where the object cannot be changed into curves, a measurement for one.
     bool mbCanBeChangedToCurves = true;
+    /// False where the object cannot be changed into polygons, a picture for one.
+    bool mbCanBeChangedToPolygons = true;
+    /// False where the object cannot be changed into its contour.
+    bool mbCanBeChangedToContour = true;
+    /// False where the object, or a member of it, cannot be made a path or a polygon, so it
+    /// cannot be combined, merged, subtracted, intersected or connected with others.
+    bool mbCanBeCombined = true;
+    /// True where the object is a path of two or more polygons, or a group of such paths.
+    bool mbCanBeSplit = false;
+    /// True where the object can be broken into its lines, a path of three points or more for
+    /// one.
+    bool mbCanBeBrokenIntoLines = false;
+    /// True where the object draws a picture of shapes that can be taken apart into them, a
+    /// metafile, an SVG or an OLE object.
+    bool mbBreaksIntoShapes = false;
+    /// True where the object is a 3D object that can be broken into flat shapes.
+    bool mbCanBeBrokenIn3D = false;
+    /// True where the object is or holds a 3D object.
+    bool mbHolds3D = false;
+    /// True where the object is a picture held as a bitmap, and true where it is held as a
+    /// metafile or as vector data; an OLE object is both.
+    bool mbHoldsBitmap = false;
+    bool mbHoldsMetafile = false;
     /// True where the object, selected on its own, is shaped by its own handles alone and
     /// has no frame of eight around it, a measurement for one.
     bool mbHandlesOfItsOwnOnly = false;
@@ -606,6 +629,13 @@ struct ObjectContent
                && mbCanBeMirrored == rOther.mbCanBeMirrored
                && mbCanBeSheared == rOther.mbCanBeSheared && mbCanBeFlipped == rOther.mbCanBeFlipped
                && mbCanBeChangedToCurves == rOther.mbCanBeChangedToCurves
+               && mbCanBeChangedToPolygons == rOther.mbCanBeChangedToPolygons
+               && mbCanBeChangedToContour == rOther.mbCanBeChangedToContour
+               && mbCanBeCombined == rOther.mbCanBeCombined && mbCanBeSplit == rOther.mbCanBeSplit
+               && mbCanBeBrokenIntoLines == rOther.mbCanBeBrokenIntoLines
+               && mbBreaksIntoShapes == rOther.mbBreaksIntoShapes
+               && mbCanBeBrokenIn3D == rOther.mbCanBeBrokenIn3D && mbHolds3D == rOther.mbHolds3D
+               && mbHoldsBitmap == rOther.mbHoldsBitmap && mbHoldsMetafile == rOther.mbHoldsMetafile
                && mbHandlesOfItsOwnOnly == rOther.mbHandlesOfItsOwnOnly
                && mbTurnLooksOwn == rOther.mbTurnLooksOwn
                && mbScaleLooksOwn == rOther.mbScaleLooksOwn

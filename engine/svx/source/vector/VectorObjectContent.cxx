@@ -64,6 +64,7 @@
 #include <svx/svdocapt.hxx>
 #include <svx/svdocirc.hxx>
 #include <svx/svdoedge.hxx>
+#include <svx/svdedtv.hxx>
 #include <svx/svdograf.hxx>
 #include <svx/svdomeas.hxx>
 #include <svx/svdouno.hxx>
@@ -748,6 +749,39 @@ void looksOfThePrimitives(const drawinglayer::primitive2d::Primitive2DContainer&
         drawinglayer::primitive2d::Primitive2DContainer aDecomposed;
         rPrimitive->get2DDecomposition(aDecomposed, rViewInformation);
         looksOfThePrimitives(aDecomposed, rViewInformation, rTurn, rScale);
+    }
+}
+
+/// what the object can be taken apart into and what it is made of, as the office's view reads
+/// it for combine, split, break and the conversions
+void takeInWhatItBreaksInto(const SdrObject& rObject, ObjectContent& rContent)
+{
+    const bool bScene(nullptr != DynCastE3dScene(&rObject));
+    rContent.mbCanBeCombined = !bScene && SdrEditView::ImpCanConvertForCombine(&rObject);
+    rContent.mbCanBeSplit = SdrEditView::ImpCanDismantle(&rObject, false);
+    rContent.mbCanBeBrokenIntoLines = SdrEditView::ImpCanDismantle(&rObject, true);
+    if (const auto* p3D = DynCastE3dObject(&rObject))
+        rContent.mbCanBeBrokenIn3D = p3D->IsBreakObjPossible();
+
+    rContent.mbHolds3D = nullptr != DynCastE3dObject(&rObject);
+    if (rObject.IsGroupObject())
+        for (SdrObjListIter aMembers(rObject, SdrIterMode::DeepNoGroups);
+             aMembers.IsMore() && !rContent.mbHolds3D;)
+            rContent.mbHolds3D = nullptr != DynCastE3dObject(aMembers.Next());
+
+    if (const auto* pPicture = dynamic_cast<const SdrGrafObj*>(&rObject))
+    {
+        const bool bVector(pPicture->isEmbeddedVectorGraphicData());
+        rContent.mbHoldsBitmap = GraphicType::Bitmap == pPicture->GetGraphicType();
+        rContent.mbHoldsMetafile
+            = GraphicType::GdiMetafile == pPicture->GetGraphicType() || bVector;
+        rContent.mbBreaksIntoShapes
+            = (pPicture->HasGDIMetaFile() && !pPicture->IsEPS()) || bVector;
+    }
+    else if (const auto* pOle = dynamic_cast<const SdrOle2Obj*>(&rObject))
+    {
+        rContent.mbHoldsBitmap = rContent.mbHoldsMetafile = true;
+        rContent.mbBreaksIntoShapes = pOle->GetObjRef().is();
     }
 }
 
@@ -1625,6 +1659,9 @@ void describeObject(SdrObject& rObject, ObjectContent& rContent,
         = aWhatItAllows.bShearAllowed && !bSizeHeldFast && !bLineLike && !bScene;
     rContent.mbCanBeFlipped = aWhatItAllows.bMirror90Allowed && !bPlaceHeldFast;
     rContent.mbCanBeChangedToCurves = aWhatItAllows.bCanConvToPath;
+    rContent.mbCanBeChangedToPolygons = aWhatItAllows.bCanConvToPoly;
+    rContent.mbCanBeChangedToContour = aWhatItAllows.bCanConvToContour;
+    takeInWhatItBreaksInto(rObject, rContent);
     // a line is shaped by its two ends only, as a measurement is
     rContent.mbHandlesOfItsOwnOnly = bLineLike;
 
@@ -1975,6 +2012,26 @@ void writeEntryGeometry(tools::JsonWriter& rWriter, const ObjectContent& rConten
         rWriter.put("cannotBeFlipped", true);
     if (!rContent.mbCanBeChangedToCurves)
         rWriter.put("cannotBeChangedToCurves", true);
+    if (!rContent.mbCanBeChangedToPolygons)
+        rWriter.put("cannotBeChangedToPolygons", true);
+    if (!rContent.mbCanBeChangedToContour)
+        rWriter.put("cannotBeChangedToContour", true);
+    if (!rContent.mbCanBeCombined)
+        rWriter.put("cannotBeCombined", true);
+    if (rContent.mbCanBeSplit)
+        rWriter.put("canBeSplit", true);
+    if (rContent.mbCanBeBrokenIntoLines)
+        rWriter.put("canBeBrokenIntoLines", true);
+    if (rContent.mbBreaksIntoShapes)
+        rWriter.put("breaksIntoShapes", true);
+    if (rContent.mbCanBeBrokenIn3D)
+        rWriter.put("canBeBrokenIn3D", true);
+    if (rContent.mbHolds3D)
+        rWriter.put("holds3D", true);
+    if (rContent.mbHoldsBitmap)
+        rWriter.put("holdsBitmap", true);
+    if (rContent.mbHoldsMetafile)
+        rWriter.put("holdsMetafile", true);
     if (rContent.mbHandlesOfItsOwnOnly)
         rWriter.put("handlesOfItsOwnOnly", true);
     // the changes a drag shows from copies the engine changes, where a turned or stretched

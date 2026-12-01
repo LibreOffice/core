@@ -176,7 +176,7 @@ OUString E3dLatheObj::TakeObjNamePlural() const
     return SvxResId(STR_ObjNamePluralLathe3d);
 }
 
-bool E3dLatheObj::IsBreakObjPossible()
+bool E3dLatheObj::IsBreakObjPossible() const
 {
     return true;
 }

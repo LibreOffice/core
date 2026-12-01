@@ -656,7 +656,7 @@ void E3dScene::RecalcSnapRect()
     }
 }
 
-bool E3dScene::IsBreakObjPossible()
+bool E3dScene::IsBreakObjPossible() const
 {
     // Break scene, if all members are able to break
     SdrObjListIter a3DIterator(GetSubList(), SdrIterMode::DeepWithGroups);

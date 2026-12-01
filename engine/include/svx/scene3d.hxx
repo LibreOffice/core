@@ -141,7 +141,7 @@ public:
     const B3dCamera& GetCameraSet() const { return m_aCameraSet; }
 
     // break up
-    virtual bool IsBreakObjPossible() override;
+    virtual bool IsBreakObjPossible() const override;
 
     // polygon which is built during creation
     virtual basegfx::B2DPolyPolygon TakeCreatePoly(const SdrDragStat& rDrag) const override;

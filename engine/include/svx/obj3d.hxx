@@ -136,7 +136,7 @@ public:
     virtual void SetSelected(bool bNew);
 
     // break up
-    virtual bool IsBreakObjPossible();
+    virtual bool IsBreakObjPossible() const;
     virtual rtl::Reference<SdrAttrObj> GetBreakObj();
 };
 

@@ -143,14 +143,12 @@ protected:
 
     // for CombineMarkedObjects
     SAL_DLLPRIVATE static bool ImpCanConvertForCombine1(const SdrObject* pObj);
-    SAL_DLLPRIVATE static bool ImpCanConvertForCombine(const SdrObject* pObj);
     SAL_DLLPRIVATE static basegfx::B2DPolyPolygon ImpGetPolyPolygon1(const SdrObject* pObj);
     SAL_DLLPRIVATE static basegfx::B2DPolyPolygon ImpGetPolyPolygon(const SdrObject* pObj);
     SAL_DLLPRIVATE static basegfx::B2DPolygon ImpCombineToSinglePolygon(const basegfx::B2DPolyPolygon& rPolyPolygon);
 
     // for DismantleMarkedObjects
     SAL_DLLPRIVATE static bool ImpCanDismantle(const basegfx::B2DPolyPolygon& rPpolyPpolygon, bool bMakeLines);
-    SAL_DLLPRIVATE static bool ImpCanDismantle(const SdrObject* pObj, bool bMakeLines);
     SAL_DLLPRIVATE void ImpDismantleOneObject(const SdrObject* pObj, SdrObjList& rOL, size_t& rPos, SdrPageView* pPV, bool bMakeLines);
     SAL_DLLPRIVATE static void ImpCrookObj(SdrObject* pO, const Point& rRef, const Point& rRad, SdrCrookMode eMode,
         bool bVertical, bool bNoContortion, bool bRotate, const tools::Rectangle& rMarkRect);
@@ -183,6 +181,12 @@ protected:
     SAL_DLLPRIVATE virtual ~SdrEditView() override;
 
 public:
+    // whether the object can be combined with others: it, or every member of it, can be made a
+    // path or a polygon
+    SAL_DLLPRIVATE static bool ImpCanConvertForCombine(const SdrObject* pObj);
+    // whether the object can be split into its polygons, or with bMakeLines into its lines
+    SAL_DLLPRIVATE static bool ImpCanDismantle(const SdrObject* pObj, bool bMakeLines);
+
     // each call of an undo-capable method from its view, generates an undo action.
     // If one wishes to group method calls into one, these calls should be put
     // between BegUndo() and EndUndo() calls (unlimited).
