@@ -174,9 +174,14 @@ namespace cool {
 		};
 		if (samePlacing(placing, calcIdentityPlacing)) return object;
 
-		if (object.x !== undefined) object.x = placedX(placing, object.x);
+		// A placing that mirrors the X takes the right edge of the box to its left edge.
+		if (object.x !== undefined)
+			object.x = placedX(
+				placing,
+				placing.scaleX < 0 ? object.x + (object.width ?? 0) : object.x,
+			);
 		if (object.y !== undefined) object.y = placedY(placing, object.y);
-		if (object.width !== undefined) object.width *= placing.scaleX;
+		if (object.width !== undefined) object.width *= Math.abs(placing.scaleX);
 		if (object.height !== undefined) object.height *= placing.scaleY;
 		if (content.transform && content.transform.length >= 6)
 			object.transform = calcPlacedMatrix(placing, content.transform);
@@ -237,16 +242,18 @@ namespace cool {
 
 	/// The line along one axis through the two edges of a box: each edge in print twips of the
 	/// sheet goes to its place in tile twips, and the inside is stretched evenly. A box without
-	/// extent keeps the scale of one.
+	/// extent keeps the scale of one, or of minus one where the axis is mirrored.
 	function fittedAxis(
 		map: CalcTwipsMap,
 		anchorPrint: number,
 		start: number,
 		extent: number,
+		direction: number = 1,
 	): { scale: number; move: number } {
 		const near = anchorPrint + start;
 		const nearTile = map(near);
-		if (extent < 1) return { scale: 1, move: nearTile - start };
+		if (extent < 1)
+			return { scale: direction, move: nearTile - direction * start };
 		const scale = (map(near + extent) - nearTile) / extent;
 		return { scale, move: nearTile - scale * start };
 	}
@@ -278,14 +285,23 @@ namespace cool {
 			};
 		}
 
-		/// An unchanged object keeps its old view object and the edits made to it.
-		update(sheet: CalcSheetData, geometry: SheetGeometry): void {
+		/// An unchanged object keeps its old view object and the edits made to it. On a sheet laid
+		/// out right to left the engine writes the objects on a page that grows to the left from
+		/// the first column, with negative X. Such a sheet is placed mirrored, so its objects land
+		/// in the tile twips of the cells, from the left.
+		update(
+			sheet: CalcSheetData,
+			geometry: SheetGeometry,
+			rightToLeft: boolean = false,
+		): void {
 			const placed: Map<number, CalcPlacedEntry> = new Map();
 			const order: number[] = [];
 			const objects: Map<number, SlideObject> = new Map();
 			const columns = geometry.getColumnsGeometry();
 			const rows = geometry.getRowsGeometry();
-			const mapX = calcTwipsMap(columns);
+			const mapColumns = calcTwipsMap(columns);
+			const mapX: CalcTwipsMap =
+				rightToLeft ? (position) => mapColumns(-position) : mapColumns;
 			const mapY = calcTwipsMap(rows);
 			for (const id of sheet.drawOrder) {
 				const entry = sheet.objects.get(id);
@@ -301,13 +317,19 @@ namespace cool {
 				);
 				// An anchor cell the geometry does not reach places nothing.
 				if (!columnPrint || !rowPrint) continue;
-				const anchorX = columnPrint.startpos;
+				// The anchor is the left edge of the cell on the page the engine writes, which is
+				// the end of the column on a sheet laid out right to left.
+				const anchorX =
+					rightToLeft ?
+						-(columnPrint.startpos + columnPrint.size)
+					:	columnPrint.startpos;
 				const anchorY = rowPrint.startpos;
 				const horizontal = fittedAxis(
 					mapX,
 					anchorX,
 					content.x ?? 0,
 					content.width ?? 0,
+					rightToLeft ? -1 : 1,
 				);
 				const vertical = fittedAxis(
 					mapY,
@@ -335,7 +357,8 @@ namespace cool {
 								moveX: placing.moveX - placing.scaleX * anchorX,
 								moveY: placing.moveY - placing.scaleY * anchorY,
 							},
-							object: calcPlacedObject(content, placing),
+							// The engine names the object on its entry, not in its content.
+							object: { ...calcPlacedObject(content, placing), id: id },
 						};
 				placed.set(id, one);
 				objects.set(id, one.object);

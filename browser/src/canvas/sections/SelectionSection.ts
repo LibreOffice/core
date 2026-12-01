@@ -1080,9 +1080,18 @@ abstract class SelectionSection extends CanvasSectionObject {
 	/// The point on the page, in twips, that a place on the canvas stands for.
 	public inDocumentFromCanvas(x: number, y: number): cool.SimplePoint {
 		return cool.SimplePoint.fromCorePixels([
-			x - this.myTopLeft[0] + this.position[0],
+			this.documentXFromCanvas(x),
 			y - this.myTopLeft[1] + this.position[1],
 		]);
+	}
+
+	/// The X on the page, in core pixels, that a place on the canvas stands for. The page of a
+	/// sheet laid out right to left is shown mirrored, with the start of the section at its right
+	/// edge on the canvas.
+	private documentXFromCanvas(x: number): number {
+		if (app.map._docLayer.isCalcRTL())
+			return this.position[0] + this.myTopLeft[0] - x;
+		return x - this.myTopLeft[0] + this.position[0];
 	}
 
 	/*
@@ -3112,7 +3121,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 	private inTheDocument(point: cool.SimplePoint): cool.SimplePoint {
 		const inDocument = point.clone();
 
-		inDocument.pX += this.position[0];
+		inDocument.pX = this.documentXFromCanvas(this.myTopLeft[0] + point.pX);
 		inDocument.pY += this.position[1];
 
 		return inDocument;

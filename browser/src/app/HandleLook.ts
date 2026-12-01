@@ -267,10 +267,11 @@ class HandleLook {
 		const wide = size * 0.9;
 		const high = size * 0.75;
 		const slant = high * Math.tan(Math.PI / 6);
+		Util.ensureValue(app.activeDocument);
 		const corners = cool.Matrix2D.IDENTITY.rotateAround(
 			0,
 			0,
-			turnedBy,
+			app.activeDocument.activeLayout.documentToViewAngle(turnedBy),
 		).translate(at.vX, at.vY);
 
 		[
@@ -304,7 +305,10 @@ class HandleLook {
 			// they were laid once the transform is put back.
 			context.save();
 			context.translate(at.vX, at.vY);
-			context.rotate(turnedBy);
+			Util.ensureValue(app.activeDocument);
+			context.rotate(
+				app.activeDocument.activeLayout.documentToViewAngle(turnedBy),
+			);
 			context.rect(-across * 0.5, -across * 0.5, across, across);
 			context.restore();
 		} else

@@ -288,16 +288,21 @@ class RenderGeometrySection extends CanvasSectionObject {
 	}
 
 	/*
-		Where the page sits in this section's own coordinates: the document anchor less the part of
-		the document that is scrolled out of sight. Both the drawing and the hit test go through it.
+		The point of the page, in core pixels, under a point of the canvas. A frozen pane of a
+		sheet does not scroll, and the page of a sheet laid out right to left is shown mirrored
+		across the document area.
 	*/
-	private documentOffset(): number[] | undefined {
+	private documentPointOf(point: number[]): number[] | undefined {
 		if (!app.activeDocument || !this.containerObject) return undefined;
 
 		const anchor: number[] = this.containerObject.getDocumentAnchor();
+		const viewed = app.activeDocument.activeLayout.viewedRectangle;
+		let x = point[0] - anchor[0];
+		const y = point[1] - anchor[1];
+		if (this.mirrorsTheSheet()) x = this.size[0] - x;
 		return [
-			anchor[0] - app.activeDocument.activeLayout.viewedRectangle.pX1,
-			anchor[1] - app.activeDocument.activeLayout.viewedRectangle.pY1,
+			x + (app.isXOrdinateInFrozenPane(x) ? 0 : viewed.pX1),
+			y + (app.isYOrdinateInFrozenPane(y) ? 0 : viewed.pY1),
 		];
 	}
 
@@ -313,13 +318,18 @@ class RenderGeometrySection extends CanvasSectionObject {
 	 * layer the view hides.
 	 */
 	public hitObject(point: number[]): RenderGeometryHit | undefined {
-		const offset = this.documentOffset();
-		if (!offset) return undefined;
+		const inDocument = this.documentPointOf(point);
+		if (!inDocument) return undefined;
 
 		return this.hitObjectInDocument(
-			(point[0] - offset[0]) * app.pixelsToTwips,
-			(point[1] - offset[1]) * app.pixelsToTwips,
+			inDocument[0] * app.pixelsToTwips,
+			inDocument[1] * app.pixelsToTwips,
 		);
+	}
+
+	/// Whether the page is shown mirrored left to right, as a sheet laid out right to left is.
+	private mirrorsTheSheet(): boolean {
+		return app.map._docLayer.isCalcRTL();
 	}
 
 	/// The same answer for a point in document coordinates, in twips. The point asked about
@@ -1177,9 +1187,12 @@ class RenderGeometrySection extends CanvasSectionObject {
 		// while a selection is drawn by a drag it is what the pointer shows, not the object under
 		// it, and while a mode is on the pointer draws and marks no object
 		const dragSelect = RenderGeometrySection.dragSelect;
-		if (dragSelect) dragSelect.draw(this.context, xDiff, yDiff);
-		else if (!Interaction.modeOn())
-			this.outlineHitUnderMouse(data, xDiff, yDiff);
+		if (dragSelect) {
+			this.context.save();
+			this.mirrorTheContext();
+			dragSelect.draw(this.context, xDiff, yDiff);
+			this.context.restore();
+		} else if (!Interaction.modeOn()) this.outlineHitUnderMouse(data);
 
 		// The rectangles and the name of the hit are feedback about the geometry the client holds,
 		// so they follow the debug panel's "Vector Overlays" tool.
@@ -1193,6 +1206,7 @@ class RenderGeometrySection extends CanvasSectionObject {
 		}
 
 		this.context.save();
+		this.mirrorTheContext();
 		this.context.lineWidth = 1;
 		// Four fifths see-through: these describe every object at once, so they stay in the
 		// background of what the pointer is being told about.
@@ -1218,9 +1232,17 @@ class RenderGeometrySection extends CanvasSectionObject {
 			this.context.setLineDash([]);
 		}
 
-		this.nameHitUnderMouse(data, xDiff, yDiff);
-
 		this.context.restore();
+
+		this.nameHitUnderMouse(data, xDiff, yDiff);
+	}
+
+	/// Mirrors the context across the document area where the page is shown mirrored. The
+	/// container has translated the context to the document anchor.
+	private mirrorTheContext(): void {
+		if (!this.mirrorsTheSheet()) return;
+		this.context.translate(this.size[0], 0);
+		this.context.scale(-1, 1);
 	}
 
 	/*
@@ -1286,11 +1308,7 @@ class RenderGeometrySection extends CanvasSectionObject {
 		draws no geometry, the geometry the hit test answered with, and else the object's unit
 		rectangle through its transformation.
 	*/
-	private outlineHitUnderMouse(
-		data: cool.VectorPrimitivesData,
-		xDiff: number,
-		yDiff: number,
-	): void {
+	private outlineHitUnderMouse(data: cool.VectorPrimitivesData): void {
 		const mouse = this.containerObject.getMousePosition();
 		const hit = mouse ? this.hitObject(mouse) : undefined;
 		RenderGeometrySection._drawnHitKey =
@@ -1332,23 +1350,19 @@ class RenderGeometrySection extends CanvasSectionObject {
 			);
 		if (!shape) return;
 
-		// The geometry is in document twips, the drawing is in this section's pixels.
-		const outline = new Path2D();
-		outline.addPath(shape, {
-			a: app.twipsToPixels,
-			b: 0,
-			c: 0,
-			d: app.twipsToPixels,
-			e: xDiff,
-			f: yDiff,
+		// The geometry is in document twips, and the line is one pixel wide.
+		const context = this.context;
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			context.strokeStyle = RenderGeometrySection.hoverColor();
+			context.lineWidth = app.pixelsToTwips;
+			context.setLineDash(
+				RenderGeometrySection.hoverDashes.map(
+					(length: number) => length * app.pixelsToTwips,
+				),
+			);
+			context.stroke(shape);
 		});
-
-		this.context.save();
-		this.context.strokeStyle = RenderGeometrySection.hoverColor();
-		this.context.lineWidth = 1;
-		this.context.setLineDash(RenderGeometrySection.hoverDashes);
-		this.context.stroke(outline);
-		this.context.restore();
 	}
 
 	/*
@@ -1375,17 +1389,23 @@ class RenderGeometrySection extends CanvasSectionObject {
 		if (hit.hit.editView) flags.push('editview');
 		if (hit.hit.edge) flags.push('edge');
 
+		this.context.save();
 		this.context.globalAlpha = 1;
 		this.context.fillStyle = RenderGeometrySection.colorOfObject(hit.id);
 		this.context.font = '11px sans-serif';
+		// On a mirrored page the text stays readable and ends at the corner of the object.
+		const corner = xDiff + Math.round(object.x * app.twipsToPixels);
+		const mirrored = this.mirrorsTheSheet();
+		if (mirrored) this.context.textAlign = 'right';
 		this.context.fillText(
 			hit.hit.kind +
 				' id=' +
 				String(hit.id) +
 				(flags.length ? ' (' + flags.join(', ') + ')' : ''),
-			xDiff + Math.round(object.x * app.twipsToPixels) + 2,
+			mirrored ? this.size[0] - corner - 2 : corner + 2,
 			yDiff + Math.round(object.y * app.twipsToPixels) - 3,
 		);
+		this.context.restore();
 	}
 
 	private strokeUnitRectangle(

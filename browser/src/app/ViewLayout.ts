@@ -180,6 +180,16 @@ class ViewLayoutBase {
 		context.restore();
 	}
 
+	/// The direction on the canvas of a direction in the document.
+	public documentToViewDirection(direction: cool.Point): cool.Point {
+		return direction;
+	}
+
+	/// The angle on the canvas of an angle in the document, in radians as the canvas counts them.
+	public documentToViewAngle(angle: number): number {
+		return angle;
+	}
+
 	// point: Unmodified canvas coordinate, no scroll included.
 	public canvasToDocumentPoint(point: cool.SimplePoint): cool.SimplePoint {
 		const result = point.clone();

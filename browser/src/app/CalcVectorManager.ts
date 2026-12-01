@@ -23,6 +23,14 @@
  * kept under its id, and the index of the sheet is looked up in the status.
  */
 
+/// What the object view of a sheet was last placed for.
+interface CalcObjectViewPlacement {
+	/// The count of content and geometry changes at the time.
+	count: number;
+	/// Whether the sheet was laid out right to left.
+	rightToLeft: boolean;
+}
+
 class CalcVectorManager extends VectorManagerBase {
 	/// The most blocks kept for one sheet. Blocks out of view go first.
 	private static readonly maxBlocks = 512;
@@ -124,9 +132,10 @@ class CalcVectorManager extends VectorManagerBase {
 
 	// The drawing objects of each sheet in tile twips, keyed by the id of the sheet.
 	private _objectViews: Map<string, cool.CalcObjectView> = new Map();
-	// Counts changes of content and geometry. Older object views get rebuilt.
+	// Counts changes of content and geometry. Older object views get rebuilt, and so do views
+	// placed for the other direction of the sheet.
 	private _changeCount = 0;
-	private _viewCounts: Map<string, number> = new Map();
+	private _viewsPlacedFor: Map<string, CalcObjectViewPlacement> = new Map();
 	private _listensToGeometry = false;
 	// Counts up on every change of the sheet geometry, the zoom among them.
 	private _geometryCount = 0;
@@ -398,11 +407,14 @@ class CalcVectorManager extends VectorManagerBase {
 				),
 			placingAt: (id: number, point: cool.Point) => {
 				const print = geometry.getPrintTwipsPointFromTile(point);
+				// The engine writes the objects of a sheet laid out right to left with
+				// negative X.
+				const printX = docLayer.isCalcRTL() ? -print.x : print.x;
 				const scale = view.placingOf(id) ?? cool.calcIdentityPlacing;
 				return {
 					scaleX: scale.scaleX,
 					scaleY: scale.scaleY,
-					moveX: point.x - scale.scaleX * print.x,
+					moveX: point.x - scale.scaleX * printX,
 					moveY: point.y - scale.scaleY * print.y,
 				};
 			},
@@ -440,9 +452,18 @@ class CalcVectorManager extends VectorManagerBase {
 			view = new cool.CalcObjectView(sheet.id);
 			this._objectViews.set(sheet.id, view);
 		}
-		if (this._viewCounts.get(sheet.id) !== this._changeCount) {
-			view.update(sheet, geometry);
-			this._viewCounts.set(sheet.id, this._changeCount);
+		const rightToLeft = !!docLayer.isCalcRTL();
+		const placedFor = this._viewsPlacedFor.get(sheet.id);
+		if (
+			!placedFor ||
+			placedFor.count !== this._changeCount ||
+			placedFor.rightToLeft !== rightToLeft
+		) {
+			view.update(sheet, geometry, rightToLeft);
+			this._viewsPlacedFor.set(sheet.id, {
+				count: this._changeCount,
+				rightToLeft,
+			});
 		}
 		return view;
 	}
@@ -911,7 +932,7 @@ class CalcVectorManager extends VectorManagerBase {
 		this._sheets.delete(sheetKey);
 		this._forgetPlaced(sheetKey);
 		this._objectViews.delete(sheetKey);
-		this._viewCounts.delete(sheetKey);
+		this._viewsPlacedFor.delete(sheetKey);
 		// The server pushes the changes of a sheet that was asked for until it hears that the
 		// sheet is held no more. A later request for the sheet asks for it whole.
 		if (this._sheetRequested.has(sheetKey))
@@ -961,7 +982,7 @@ class CalcVectorManager extends VectorManagerBase {
 		this._sheets.clear();
 		this._placedBlocks.clear();
 		this._objectViews.clear();
-		this._viewCounts.clear();
+		this._viewsPlacedFor.clear();
 		this._requests.forgetAll();
 		this._queue = null;
 		this._sheetRequested.clear();

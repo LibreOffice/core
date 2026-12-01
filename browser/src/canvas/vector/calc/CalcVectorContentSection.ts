@@ -1123,11 +1123,6 @@ namespace cool {
 			const renderer = this._manager.renderer;
 			const context = this.context;
 			context.save();
-			// The mirror of the pane is undone, so objects keep their place in tile twips.
-			if (pane.mirrored) {
-				context.scale(-1, 1);
-				context.translate(-this.size[0], 0);
-			}
 			context.translate(-pane.offset.x, -pane.offset.y);
 			context.scale(1 / twipsPerPixel, 1 / twipsPerPixel);
 			context.translate(placing.moveX, placing.moveY);

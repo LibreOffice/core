@@ -80,42 +80,59 @@ class ViewLayoutCalc extends ViewLayoutBase {
 		once in each pane and cut to it, with the panes that the cells are drawn in. The start of
 		the sheet can be out of view, and each pane counts from where it would lie. The panes
 		follow the view as it is, also while a zoom runs, as the drawing of other documents does.
-		Sheets from right to left are not drawn in vector mode yet.
+		The start of the document sits at the right edge in RTL, and the X of the document grows
+		to the left from there.
 	*/
 	public override drawInTwips(
 		context: CanvasRenderingContext2D,
 		draw: () => void,
 	): void {
-		if (this.isRTL()) {
-			super.drawInTwips(context, draw);
-			return;
-		}
-
 		const { view: viewBounds, panes: paneBoundsList } = this.viewAndPanes();
 		viewBounds.round();
 		const anchor = this._documentAnchorPosition;
+		const width = this.getDocumentAnchorSection().size[0];
+		const rightToLeft = this.isRTL();
 		for (const paneBounds of paneBoundsList) {
 			// The pane offset in canvas pixels, computed as in the tiles section.
 			paneBounds.round();
 			const offset = paneBounds.getTopLeft();
 			offset.x = Math.min(offset.x, viewBounds.min.x);
 			offset.y = Math.min(offset.y, viewBounds.min.y);
+			const left =
+				rightToLeft ?
+					anchor[0] + width - (paneBounds.max.x - offset.x)
+				:	anchor[0] + paneBounds.min.x - offset.x;
 
 			context.save();
 			context.setTransform(1, 0, 0, 1, 0, 0);
 			context.beginPath();
 			context.rect(
-				anchor[0] + paneBounds.min.x - offset.x,
+				left,
 				anchor[1] + paneBounds.min.y - offset.y,
 				paneBounds.max.x - paneBounds.min.x,
 				paneBounds.max.y - paneBounds.min.y,
 			);
 			context.clip();
-			context.translate(anchor[0] - offset.x, anchor[1] - offset.y);
-			context.scale(app.twipsToPixels, app.twipsToPixels);
+			context.translate(
+				rightToLeft ? anchor[0] + width + offset.x : anchor[0] - offset.x,
+				anchor[1] - offset.y,
+			);
+			context.scale(
+				rightToLeft ? -app.twipsToPixels : app.twipsToPixels,
+				app.twipsToPixels,
+			);
 			draw();
 			context.restore();
 		}
+	}
+
+	// The X of the document grows to the left in RTL.
+	public override documentToViewDirection(direction: cool.Point): cool.Point {
+		return this.isRTL() ? new cool.Point(-direction.x, direction.y) : direction;
+	}
+
+	public override documentToViewAngle(angle: number): number {
+		return this.isRTL() ? Math.PI - angle : angle;
 	}
 
 	public override canvasToDocumentPoint(

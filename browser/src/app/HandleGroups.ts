@@ -1098,7 +1098,12 @@ class CropHandles extends HandleGroup {
 		const square = this.selection.squareNow();
 		if (!square) return color;
 
-		const [across, down] = CropHandles.axesOf(square);
+		// The mark is drawn on the canvas, so it takes the axes as the view shows them.
+		Util.ensureValue(app.activeDocument);
+		const layout = app.activeDocument.activeLayout;
+		const [across, down] = CropHandles.axesOf(square).map((axis: cool.Point) =>
+			layout.documentToViewDirection(axis),
+		);
 
 		/*
 			The handle in the middle shows the drag marker, the one a border marker of a table
