@@ -17,6 +17,10 @@ $(eval $(call gb_Module_Module,gbuild))
 # ONLINE.SRCDIR, the same way it passes ONLINE.BUILDDIR.
 online_srcdir := $(or $(ONLINE.SRCDIR),$(SRCDIR)/..)
 
+# gbuild finds a precompiled header source only by its path from the engine sources, so the
+# libraries use one only when the online sources are right above the engine sources.
+online_pch_dir := $(if $(filter $(realpath $(SRCDIR)/..),$(realpath $(online_srcdir))),../gbuild/pch)
+
 # Poco static libraries that get linked whole-archive, to keep Poco's static
 # initialisers and factory registrations:
 online_poco_whole_libs := \

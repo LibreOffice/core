@@ -630,6 +630,10 @@ EXTRA_DIST = \
              gbuild/StaticLibrary_simd.mk \
              gbuild/StaticLibrary_wsd.mk \
              gbuild/StaticLibrary_wsdglobals.mk \
+             gbuild/pch/precompiled_shared.cxx \
+             gbuild/pch/precompiled_shared.hxx \
+             gbuild/pch/precompiled_wsd.cxx \
+             gbuild/pch/precompiled_wsd.hxx \
              scripts/create-product-sbom.py \
              scripts/create-sbom.py \
              scripts/sbom-externals.json \

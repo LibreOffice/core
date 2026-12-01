@@ -19,6 +19,10 @@ $(eval $(call gb_StaticLibrary_set_generated_cxx_base,wsd,$(online_srcdir)))
 
 $(eval $(call gb_StaticLibrary_set_generated_warnings_as_errors,wsd))
 
+ifneq ($(online_pch_dir),)
+$(eval $(call gb_StaticLibrary_set_precompiled_header,wsd,$(online_pch_dir)/precompiled_wsd))
+endif
+
 $(eval $(call gb_StaticLibrary_set_include,wsd, \
     -I$(or $(ONLINE.BUILDDIR),$(realpath $(BUILDDIR)/..)) \
     -I$(online_srcdir) \
