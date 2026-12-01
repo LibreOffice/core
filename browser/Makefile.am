@@ -887,11 +887,13 @@ COOL_JS_LST =\
 	src/slideimport/SlideImportSession.ts \
 	src/slideimport/VectorThumbnail.tsx \
 	src/slideimport/LinkStatus.ts \
+	src/slideimport/LinkUpdate.ts \
 	src/slideimport/SlideLinks.ts \
 	src/control/SlideDragGhost.tsx \
 	src/control/SlideSectionHeader.tsx \
 	src/control/SlideLinkPanel.tsx \
 	src/control/SlidePresentationsRow.tsx \
+	src/control/LinkSourceRow.tsx \
 	src/control/Control.SlideImportPane.tsx \
 	src/control/Control.SlideLinkToolbar.tsx \
 	src/control/LinkedChapters.tsx \
@@ -2086,12 +2088,14 @@ pot:
 		src/control/Control.SlideImportPane.tsx \
 		src/control/Control.SlideLinkToolbar.tsx \
 		src/control/LinkedChapters.tsx \
+		src/control/LinkSourceRow.tsx \
 		src/control/SlideDragGhost.tsx \
 		src/control/SlideSectionHeader.tsx \
 		src/control/SlideLinkPanel.tsx \
 		src/control/SlidePresentationsRow.tsx \
 		src/slideimport/SlideImportSession.ts \
 		src/slideimport/LinkStatus.ts \
+		src/slideimport/LinkUpdate.ts \
 		src/slideimport/SlideLinks.ts \
 		src/control/Control.PaneExpander.ts \
 		src/control/Control.PaneSplitter.tsx \

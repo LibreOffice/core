@@ -12,7 +12,7 @@
  * window.L.Control.PartsPreview
  */
 
-/* global _ _n app $ Hammer _UNO cool JSDialog buildSlideSectionHeader buildSlideDragGhost
+/* global _ _n app $ Hammer _UNO cool JSDialog buildSlideSectionHeader buildSlideDragGhost LinkUpdate
    buildSlideLinkPanel buildSlidePresentationsRow DPIChangeListener */
 
 // Drag data type that marks a drag as carrying slides to import from another
@@ -2389,7 +2389,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 				break;
 			}
 			case 'updateSection':
-				that._map.slideLinks.update(section.id);
+				LinkUpdate.update(that._map, { kind: 'slides', id: section.id });
 				break;
 			case 'unlinkSection':
 				that._map.slideLinks.breakLink(section.id, false);
@@ -2498,7 +2498,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 				that._setPresentationExpanded(link.id, false);
 				break;
 			case 'updatePresentation':
-				that._map.slideLinks.update(link.id);
+				LinkUpdate.update(that._map, { kind: 'slides', id: link.id });
 				break;
 			case 'unlinkPresentation':
 				that._map.slideLinks.breakLink(link.id, false);

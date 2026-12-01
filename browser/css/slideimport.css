@@ -221,7 +221,8 @@
 	outline: none;
 }
 
-#slide-import-panel .slide-import-source-main {
+#slide-import-panel .slide-import-source-main,
+.linked-chapters .slide-import-source-main {
 	flex: 1;
 	min-width: 0;
 	width: auto;

@@ -1652,25 +1652,46 @@ class SlideImportPane {
   private renderSourceRow(source: SlideImportPaneSource): HTMLElement {
     const badge = this.sourceBadge(source);
     const panelId = 'slide-import-panel-' + source.id;
-    const chip = (
-      <span class={'slide-import-source-badge ' + badge.kind}>
-        <span class="slide-import-source-badge-icon" aria-hidden="true" />
-        {badge.label}
-      </span>
-    );
-    const inside = [
-      <span class="slide-import-source-chevron" aria-hidden="true" />,
-      <span class="slide-import-source-name">{source.name}</span>,
-      <span class="slide-import-source-count">
-        {this.slideCountText(source)}
-      </span>,
-      this.pickedCount(source) ?
-        <span class="slide-import-source-picked">
-          {_('{0} picked').replace('{0}', String(this.pickedCount(source)))}
-        </span>
-      : '',
-      chip,
-    ];
+    const row = buildLinkSourceRow({
+      name: source.name,
+      badge: badge,
+      leading: (
+        <span class="slide-import-source-chevron" aria-hidden="true" />
+      ) as HTMLElement,
+      details: [
+        <span class="slide-import-source-count">
+          {this.slideCountText(source)}
+        </span>,
+        this.pickedCount(source) ?
+          <span class="slide-import-source-picked">
+            {_('{0} picked').replace('{0}', String(this.pickedCount(source)))}
+          </span>
+        : '',
+      ],
+      mainButton: {
+        'aria-expanded': source.expanded ? 'true' : 'false',
+        'aria-controls': panelId,
+        'aria-describedby':
+          this.degraded(source) ? 'slide-import-why-' + source.id : undefined,
+        onClick: () => this.toggleSource(source),
+      },
+      trailing: [
+        this.degraded(source) && (
+          <span class="visuallyhidden" id={'slide-import-why-' + source.id}>
+            {this.sourceMessage(source)}
+          </span>
+        ),
+        this.renderKeepButton(source),
+        source.state !== 'missing' && (
+          <button
+            class="slide-import-source-menu"
+            aria-label={_('Actions for {0}').replace('{0}', source.name)}
+            aria-haspopup="true"
+            onClick={(e: MouseEvent) => this.openSourceMenu(e, source)}
+          />
+        ),
+      ],
+    });
     return (
       <li
         class={
@@ -1681,35 +1702,7 @@ class SlideImportPane {
         data-state={source.state}
         data-key={source.key}
       >
-        <div class="slide-import-source-row">
-          <button
-            class="slide-import-source-main"
-            aria-expanded={source.expanded ? 'true' : 'false'}
-            aria-controls={panelId}
-            aria-describedby={
-              this.degraded(source) ?
-                'slide-import-why-' + source.id
-              : undefined
-            }
-            onClick={() => this.toggleSource(source)}
-          >
-            {inside}
-          </button>
-          {this.degraded(source) && (
-            <span class="visuallyhidden" id={'slide-import-why-' + source.id}>
-              {this.sourceMessage(source)}
-            </span>
-          )}
-          {this.renderKeepButton(source)}
-          {source.state !== 'missing' && (
-            <button
-              class="slide-import-source-menu"
-              aria-label={_('Actions for {0}').replace('{0}', source.name)}
-              aria-haspopup="true"
-              onClick={(e: MouseEvent) => this.openSourceMenu(e, source)}
-            />
-          )}
-        </div>
+        {row}
         <div
           id={panelId}
           class="slide-import-source-panel"
@@ -1811,7 +1804,7 @@ class SlideImportPane {
           this.session.insertWhole(source.name);
           break;
         case 'update':
-          this.map.slideLinks.updateSource(linked);
+          LinkUpdate.update(this.map, { kind: 'source', source: linked });
           break;
         case 'remove':
           this.removeFromList(source);

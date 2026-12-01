@@ -13,11 +13,12 @@
 /*
  * LinkedChapters - the files a master document links to, as the storage says
  * they are, on the Master View tab of the navigator above the chapters the
- * document lists, so they are seen without scrolling. Each file has the badge a source of linked slides has, and
- * the user can read a chapter, or every one, anew, ask the storage again, and
- * link a chapter to where its file moved. The server tells how the files are
- * in the remote links list, next to the sources of slides, to a view that may
- * change the document, when the storage answers for them.
+ * document lists, so they are seen without scrolling. Each file is a row as a
+ * source of linked slides is, with its badge, and the user can read a chapter,
+ * or every one, anew, the way every link is read anew, ask the storage again,
+ * and link a chapter to where its file moved. The server tells how the files
+ * are in the remote links list, next to the sources of slides, to a view that
+ * may change the document, when the storage answers for them.
  */
 
 /* global app _ */
@@ -70,10 +71,6 @@ class LinkedChapters {
     );
   }
 
-  private send(command: string): void {
-    app.socket.sendMessage(command);
-  }
-
   public refresh(): void {
     if (this.element) {
       this.element.remove();
@@ -98,14 +95,14 @@ class LinkedChapters {
           <button
             type="button"
             class="ui-linkbutton linked-chapters-check"
-            onClick={() => this.send('linkedfile check')}
+            onClick={() => LinkUpdate.checkFiles()}
           >
             {_('Look again')}
           </button>
           <button
             type="button"
             class="ui-linkbutton linked-chapters-update-all"
-            onClick={() => this.send('linkedfile refresh')}
+            onClick={() => LinkUpdate.updateAll(this.map)}
           >
             {_('Update all')}
           </button>
@@ -118,49 +115,48 @@ class LinkedChapters {
   }
 
   private buildRow(file: LinkedFileStatus): HTMLElement {
-    const badge = LinkedChapters.badge(file);
     const name = LinkedChapters.fileName(file.id);
     return (
       <li class="linked-chapter" data-id={file.id} data-state={file.state}>
-        <span class="linked-chapter-name" title={file.id}>
-          {name}
-        </span>
-        <span class={'slide-import-source-badge ' + badge.kind}>
-          <span class="slide-import-source-badge-icon" aria-hidden="true" />
-          {badge.label}
-        </span>
-        {LinkedChapters.isUpdatable(file) && (
-          <button
-            type="button"
-            class="ui-linkbutton linked-chapter-update"
-            aria-label={_('Update {0}').replace('{0}', name)}
-            onClick={() =>
-              this.send('linkedfile refresh id=' + encodeURIComponent(file.id))
-            }
-          >
-            {_('Update')}
-          </button>
-        )}
-        {file.state === 'moved' && file.newPath && (
-          <button
-            type="button"
-            class="ui-linkbutton linked-chapter-relink"
-            aria-label={_('Link {0} to {1}')
-              .replace('{0}', name)
-              .replace('{1}', file.newPath)}
-            data-cooltip={file.newPath}
-            onClick={() =>
-              this.send(
-                'linkedfile relink id=' +
-                  encodeURIComponent(file.id) +
-                  ' path=' +
-                  encodeURIComponent(file.newPath),
-              )
-            }
-          >
-            {_('Link to new place')}
-          </button>
-        )}
+        {buildLinkSourceRow({
+          name: name,
+          title: file.id,
+          badge: LinkedChapters.badge(file),
+          trailing: [
+            LinkedChapters.isUpdatable(file) && (
+              <button
+                type="button"
+                class="ui-linkbutton linked-chapter-update"
+                aria-label={_('Update {0}').replace('{0}', name)}
+                onClick={() =>
+                  LinkUpdate.update(this.map, { kind: 'chapter', id: file.id })
+                }
+              >
+                {_('Update')}
+              </button>
+            ),
+            file.state === 'moved' && file.newPath && (
+              <button
+                type="button"
+                class="ui-linkbutton linked-chapter-relink"
+                aria-label={_('Link {0} to {1}')
+                  .replace('{0}', name)
+                  .replace('{1}', file.newPath)}
+                data-cooltip={file.newPath}
+                onClick={() =>
+                  app.socket.sendMessage(
+                    'linkedfile relink id=' +
+                      encodeURIComponent(file.id) +
+                      ' path=' +
+                      encodeURIComponent(file.newPath),
+                  )
+                }
+              >
+                {_('Link to new place')}
+              </button>
+            ),
+          ],
+        })}
       </li>
     ) as HTMLElement;
   }

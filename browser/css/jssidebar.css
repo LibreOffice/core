@@ -601,20 +601,18 @@ button#button2.ui-pushbutton.jsdialog.sidebar {
 	padding: 0;
 }
 
+/* A chapter is a row as a source of linked slides is, in a list that does not
+   scroll its rows under each other. */
 .linked-chapter {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 6px;
-	padding-block: 4px;
+	padding-block: 2px;
 }
 
-.linked-chapter-name {
-	flex: 1;
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+.linked-chapters .slide-import-source-row {
+	position: static;
+}
+
+.linked-chapters .slide-import-source-main {
+	cursor: default;
 }
 
 #NavigatorPanel #contentbox,

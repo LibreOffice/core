@@ -237,12 +237,13 @@ class Dispatcher {
 			if (app.map.slideImportPane) app.map.slideImportPane.close();
 		};
 		this.actionsMap['updateslidelinks'] = function () {
-			if (app.map.slideLinks) app.map.slideLinks.updateAll();
+			LinkUpdate.updateAll(app.map);
 		};
 		// These act on the slide on show, or on the section that holds it.
 		this.actionsMap['updatelinkedslide'] = function () {
 			const links = app.map.slideLinks;
-			if (links) links.update(links.currentPart());
+			if (links)
+				LinkUpdate.update(app.map, { kind: 'slides', id: links.currentPart() });
 		};
 		this.actionsMap['updatelinkedsection'] = function () {
 			const links = app.map.slideLinks;
@@ -250,7 +251,8 @@ class Dispatcher {
 			const section = links
 				.linksOf(links.currentPart())
 				.find((link: SlideLink) => link.unit === 'section');
-			if (section) links.update(section.id);
+			if (section)
+				LinkUpdate.update(app.map, { kind: 'slides', id: section.id });
 		};
 		this.actionsMap['updatelinkedpresentation'] = function () {
 			const links = app.map.slideLinks;
@@ -258,7 +260,8 @@ class Dispatcher {
 			const presentation = links
 				.linksOf(links.currentPart())
 				.find((link: SlideLink) => link.unit === 'presentation');
-			if (presentation) links.update(presentation.id);
+			if (presentation)
+				LinkUpdate.update(app.map, { kind: 'slides', id: presentation.id });
 		};
 		this.actionsMap['unlinkslide'] = function () {
 			const links = app.map.slideLinks;

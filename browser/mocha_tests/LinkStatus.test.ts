@@ -162,6 +162,7 @@ describe('LinkedChapters', function () {
 				listeners.set(name, callback.bind(context));
 			},
 			isEditMode: () => editable,
+			isText: () => true,
 		};
 		new LinkedChapters(map, container);
 	});
@@ -193,7 +194,7 @@ describe('LinkedChapters', function () {
 		const found = rows();
 		nodeassert.equal(found.length, 5);
 		nodeassert.equal(
-			found[0].querySelector('.linked-chapter-name').textContent,
+			found[0].querySelector('.slide-import-source-name').textContent,
 			'intro.odt',
 		);
 		nodeassert.equal(badgeOf(found[0]), 'Up to date');
@@ -232,5 +233,125 @@ describe('LinkedChapters', function () {
 		editable = false;
 		told([chapter('available')]);
 		nodeassert.equal(container.querySelector('#linked-chapters'), null);
+	});
+});
+
+describe('LinkUpdate', function () {
+	let sent: string[];
+	let called: string[];
+	let savedSocket: any;
+	let savedStatus: any;
+	let text: boolean;
+	let map: any;
+
+	beforeEach(function () {
+		sent = [];
+		called = [];
+		text = false;
+		savedSocket = app.socket;
+		savedStatus = app.linkedFileStatus;
+		(app as any).socket = {
+			sendMessage: (message: string) => sent.push(message),
+		};
+		app.linkedFileStatus = [];
+		map = {
+			isText: () => text,
+			isEditMode: () => true,
+			slideLinks: {
+				update: (id: string) => called.push('update ' + id),
+				updateSource: (source: string) => called.push('source ' + source),
+				updateAll: () => called.push('all'),
+			},
+		};
+	});
+
+	afterEach(function () {
+		app.socket = savedSocket;
+		app.linkedFileStatus = savedStatus;
+	});
+
+	it('reads linked slides anew from their source', function () {
+		LinkUpdate.update(map, { kind: 'slides', id: 'link-1' });
+		LinkUpdate.update(map, { kind: 'source', source: 'Sales deck.odp' });
+		LinkUpdate.updateAll(map);
+		nodeassert.deepEqual(called, [
+			'update link-1',
+			'source Sales deck.odp',
+			'all',
+		]);
+		nodeassert.deepEqual(sent, []);
+	});
+
+	it('reads the chapters of a text document anew from their files', function () {
+		text = true;
+		// A document the server told of no files has nothing to read anew.
+		LinkUpdate.updateAll(map);
+		nodeassert.deepEqual(sent, []);
+		app.linkedFileStatus = [
+			{
+				id: 'chapters/intro.odt',
+				state: 'available',
+				sourceModifiedTime: '',
+				lastModifiedTime: '',
+				persistentLink: '',
+			},
+		];
+		LinkUpdate.update(map, { kind: 'chapter', id: 'chapters/intro.odt' });
+		LinkUpdate.updateAll(map);
+		LinkUpdate.checkFiles();
+		nodeassert.deepEqual(sent, [
+			'linkedfile refresh id=chapters%2Fintro.odt',
+			'linkedfile refresh',
+			'linkedfile check',
+		]);
+		nodeassert.deepEqual(called, []);
+	});
+});
+
+describe('LinkSourceRow', function () {
+	before(function () {
+		if (typeof (globalThis as any).Node === 'undefined')
+			(globalThis as any).Node = (window as any).Node;
+	});
+
+	it('puts the name and the badge on a button when the row does something', function () {
+		let clicks = 0;
+		const row = buildLinkSourceRow({
+			name: 'Sales deck.odp',
+			badge: { kind: 'outdated', label: '2 changed' },
+			details: ['12 slides'],
+			mainButton: { 'aria-expanded': 'false', onClick: () => ++clicks },
+			trailing: [false],
+		});
+		const main = row.querySelector('.slide-import-source-main') as HTMLElement;
+		nodeassert.equal(main.tagName, 'BUTTON');
+		nodeassert.equal(main.getAttribute('aria-expanded'), 'false');
+		nodeassert.equal(
+			row.querySelector('.slide-import-source-name').textContent,
+			'Sales deck.odp',
+		);
+		const badge = row.querySelector('.slide-import-source-badge');
+		nodeassert.ok(badge.classList.contains('outdated'));
+		nodeassert.equal(badge.textContent, '2 changed');
+		main.click();
+		nodeassert.equal(clicks, 1);
+	});
+
+	it('keeps the name and the badge off a button otherwise, with the actions after them', function () {
+		const action = document.createElement('button');
+		action.className = 'linked-chapter-update';
+		const row = buildLinkSourceRow({
+			name: 'intro.odt',
+			title: 'chapters/intro.odt',
+			badge: { kind: 'linked', label: 'Up to date' },
+			trailing: [action],
+		});
+		const main = row.querySelector('.slide-import-source-main') as HTMLElement;
+		nodeassert.equal(main.tagName, 'SPAN');
+		nodeassert.equal(
+			row.querySelector('.slide-import-source-name').getAttribute('title'),
+			'chapters/intro.odt',
+		);
+		nodeassert.equal(row.lastElementChild, action);
 	});
 });
