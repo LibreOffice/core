@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.demo-commands\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 16:23+0000\n"
-"PO-Revision-Date: 2026-12-01 01:57+0000\n"
+"PO-Revision-Date: 2026-12-01 08:49+0000\n"
 "Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
 "extensions/demo-commands/da/>\n"
@@ -33,7 +33,7 @@ msgstr "Demonstration af kommandoer"
 
 #: ui.json:notebookbar.group.dateGroup
 msgid "Date & Time"
-msgstr "Dato & tidspunkt"
+msgstr "Dato og klokkeslæt"
 
 #: ui.json:notebookbar.menu
 msgid "Formats"
@@ -85,7 +85,7 @@ msgstr "Langt format"
 
 #: ui.json:commands.makeUnderline
 msgid "Underline"
-msgstr "Understreg"
+msgstr "Understregning"
 
 #: ui.json:commands.insertWordCount
 msgid "Word Count"
