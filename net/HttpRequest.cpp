@@ -122,6 +122,39 @@ inline int64_t findBlankLine(const char* p, int64_t off, int64_t len)
     return len;
 }
 
+/// Finds the blank line that ends a header, looking at each LF from off onwards and at the
+/// bytes that follow it. A line that starts with a bare LF, or with a CR that no LF follows, is
+/// not a valid header line. Returns the offset of the LF that ends the blank line, len when more
+/// data is needed, or -1 for such a line.
+inline int64_t findHeaderEnd(const char* p, int64_t off, int64_t len)
+{
+    while (off < len)
+    {
+        const void* lineFeed = std::memchr(p + off, '\n', len - off);
+        if (lineFeed == nullptr)
+            return len;
+
+        off = static_cast<const char*>(lineFeed) - p;
+        if (off + 1 >= len)
+            return len; // The next line has not started yet.
+
+        if (p[off + 1] == '\n')
+            return -1; // LF LF.
+
+        if (p[off + 1] == '\r')
+        {
+            if (off + 2 >= len)
+                return len;
+
+            return p[off + 2] == '\n' ? off + 2 : -1; // LF CR LF, or a bare CR.
+        }
+
+        ++off;
+    }
+
+    return len;
+}
+
 /// Find the end of text.
 /// Returns the offset to the first whitespace or
 /// line-break character if found, otherwise, len.
@@ -626,7 +659,45 @@ int64_t RequestParser::readData(const char* p, const int64_t len)
 
     if (stage() == Stage::Header)
     {
-        const int64_t read = editHeader().parse(p, available);
+        // The number of header bytes up to and including the LF of the blank line that ends the
+        // header, or 0 while that line has not arrived.
+        int64_t headerSize = 0;
+        if (available > 0 && (p[0] == '\r' || p[0] == '\n'))
+        {
+            // The first line starts with CR or LF. A CR LF there is the blank line of a header
+            // without fields. A bare LF or a bare CR is not a valid header line.
+            if (p[0] == '\n' || (available > 1 && p[1] != '\n'))
+            {
+                LOG_DBG("RequestParser::readData: the request header starts with a bare LF or a "
+                        "bare CR");
+                return -1;
+            }
+
+            if (available > 1)
+                headerSize = 2;
+        }
+        else
+        {
+            const int64_t blankLineEnd = findHeaderEnd(p, 0, available);
+            if (blankLineEnd < 0)
+            {
+                LOG_DBG("RequestParser::readData: a line in the request header starts with a bare "
+                        "LF or a bare CR");
+                return -1;
+            }
+
+            if (blankLineEnd < static_cast<int64_t>(available))
+                headerSize = blankLineEnd + 1;
+        }
+
+        // The field parser gets the header up to its blank line. A header without fields has no
+        // field to parse.
+        int64_t read = 0;
+        if (headerSize == 2)
+            read = 2;
+        else if (headerSize > 0)
+            read = editHeader().parse(p, headerSize);
+
         if (read < 0)
         {
             return read;
