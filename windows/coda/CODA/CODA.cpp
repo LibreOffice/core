@@ -6774,21 +6774,6 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
     openInSystemBrowser(account->hWnd, address.get());
 }
 
-// No window opens; the address goes to the system browser instead.
-static void openNewWindowInBrowser(int accountTabId, ICoreWebView2NewWindowRequestedEventArgs* args)
-{
-    args->put_Handled(TRUE);
-
-    DocumentTab* account = findTab(accountTabId);
-    if (!account)
-        return;
-
-    wil::unique_cotaskmem_string address;
-    args->get_Uri(&address);
-    LOG_INF("Opening a new window of an account window in the system browser");
-    openInSystemBrowser(account->hWnd, address.get());
-}
-
 // Asks for a user name and password when the account's site wants them, as a browser
 // does. A login that another site asks for is refused.
 static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationRequestedEventArgs* args)
@@ -6972,8 +6957,66 @@ static void filterAccountRequests(DocumentTab& account)
     account.webView->add_WebResourceRequested(handler.Get(), &token);
 }
 
-// onReady gets the window before its web view loads.
-static void makeAccountWindow(const std::string& origin, const std::function<void(DocumentTab&)>& onReady)
+static void makeAccountWindow(const std::string& origin, const std::function<void(DocumentTab*)>& onReady);
+
+// A new window on the account's site opens as an account window, as a browser opens a
+// tab. One on another site opens in the system browser.
+static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEventArgs* args)
+{
+    // Unless the event is handled, WebView2 opens a plain popup window.
+    args->put_Handled(TRUE);
+
+    DocumentTab* account = findTab(accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The account window closed before its new window opened");
+        return;
+    }
+
+    wil::unique_cotaskmem_string address;
+    args->get_Uri(&address);
+    if (originOf(address.get()) != account->accountOrigin)
+    {
+        LOG_INF("Opening a new window of an account window in the system browser");
+        openInSystemBrowser(account->hWnd, address.get());
+        return;
+    }
+
+    wil::com_ptr<ICoreWebView2Deferral> deferral;
+    if (FAILED(args->GetDeferral(&deferral)))
+    {
+        LOG_ERR("The new window of an account window got no deferral");
+        return;
+    }
+
+    // put_NewWindow needs the scripts added before it, and the request filters added after it.
+    const auto openIn = [args = wil::com_ptr(args), deferral](DocumentTab* opened)
+    {
+        if (!opened)
+        {
+            LOG_WRN("The new account window did not open");
+            deferral->Complete();
+            return;
+        }
+
+        if (FAILED(args->put_NewWindow(opened->webView.get())))
+        {
+            LOG_WRN("The new account window was not given to the page that opened it");
+            PostMessageW(opened->hWnd, WM_CLOSE, 0, 0);
+            deferral->Complete();
+            return;
+        }
+
+        filterAccountRequests(*opened);
+        deferral->Complete();
+    };
+
+    LOG_INF("Opening a new account window, as a browser opens a tab");
+    makeAccountWindow(account->accountOrigin, openIn);
+}
+
+// onReady gets the window before its web view loads, or null when it fails to open.
+static void makeAccountWindow(const std::string& origin, const std::function<void(DocumentTab*)>& onReady)
 {
     int width, height;
     defaultWindowSize(width, height);
@@ -6993,6 +7036,7 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
             if (!tab)
             {
                 LOG_DBG("The account window closed before its web view was made");
+                onReady(nullptr);
                 return;
             }
 
@@ -7006,6 +7050,7 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                         if (!controller || !window)
                         {
                             LOG_WRN("The account window got no web view");
+                            onReady(nullptr);
                             return E_FAIL;
                         }
 
@@ -7019,6 +7064,7 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                         if (!webView22)
                         {
                             LOG_ERR("The account window's web view cannot filter requests");
+                            onReady(nullptr);
                             return E_FAIL;
                         }
 
@@ -7061,7 +7107,7 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                                                ICoreWebView2NewWindowRequestedEventArgs* args)
                                     -> HRESULT
                                 {
-                                    openNewWindowInBrowser(accountTabId, args);
+                                    openNewWindow(accountTabId, args);
                                     return S_OK;
                                 })
                                 .Get(),
@@ -7099,15 +7145,24 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                                 .c_str(),
                             Microsoft::WRL::Callback<
                                 ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>(
-                                [](HRESULT result, LPCWSTR) -> HRESULT
+                                [accountTabId, onReady](HRESULT result, LPCWSTR) -> HRESULT
                                 {
                                     if (FAILED(result))
                                         LOG_ERR("The script that empties coolwsd's page is not in");
+
+                                    DocumentTab* account = findTab(accountTabId);
+                                    if (!account)
+                                    {
+                                        LOG_DBG("The account window closed before it loaded");
+                                        onReady(nullptr);
+                                        return S_OK;
+                                    }
+
+                                    onReady(account);
                                     return S_OK;
                                 })
                                 .Get());
 
-                        onReady(*account);
                         return S_OK;
                     })
                     .Get());
@@ -7122,10 +7177,13 @@ static void openAccountWindow(const std::string& url)
         return;
     }
 
-    const auto load = [url](DocumentTab& account)
+    const auto load = [url](DocumentTab* account)
     {
-        filterAccountRequests(account);
-        account.webView->Navigate(Util::string_to_wide_string(url).c_str());
+        if (!account)
+            return;
+
+        filterAccountRequests(*account);
+        account->webView->Navigate(Util::string_to_wide_string(url).c_str());
     };
 
     makeAccountWindow(originOf(Poco::URI(url)), load);
