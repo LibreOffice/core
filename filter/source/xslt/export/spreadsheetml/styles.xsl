@@ -67,7 +67,7 @@
 
         <!-- only row styles used by cells are exported,
             as usual row style properties are already exported as row attributes -->
-        <xsl:if test="not(@style:family='table-row') or @style:family='table-row' and key('getCellByStyle', '.')">
+        <xsl:if test="not(@style:family='graphic') and (not(@style:family='table-row') or key('getCellByStyle', '.'))">
             <xsl:element name="Style">
                 <xsl:attribute name="ss:ID">
                     <!-- neglecting that a style is only unique in conjunction with its family name -->
