@@ -65,6 +65,7 @@
 #include <QVBoxLayout>
 #include <QWebEngineDownloadRequest>
 #include <QWebEngineFrame>
+#include <QWebEngineLoadingInfo>
 #include <QWebEngineNewWindowRequest>
 #include <QWebEnginePage>
 #include <QWebEnginePermission>
@@ -83,6 +84,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -274,6 +276,7 @@ private:
     void saveDownload(QWebEngineDownloadRequest* download);
     void closeWindowLater();
     void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
+    void finishLoad(const QWebEngineLoadingInfo& info);
     void refuseRedirect(const QUrl& target);
     void readProviderReplies(const QUrl& accountUrl, QNetworkAccessManager* network,
                              const std::vector<QNetworkReply*>& replies);
@@ -298,6 +301,8 @@ private:
     bool _saveDialogOpen = false; ///< A save dialog for one of the page's downloads is open.
     bool _loginDialogOpen = false; ///< A login dialog for one of the page's requests is open.
     QDeadlineTimer _downloadPause; ///< The page's downloads are refused until this expires.
+    /// True from a login accepted during the first page's load until that load ends.
+    bool _loadingAfterLogin = false;
     bool _isLoginRefused = false; ///< A first page login was cancelled, so the window closes.
     EditorForm _keptForm;
     QTimer _editorCheck;
@@ -566,15 +571,9 @@ CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* pr
     setUrlRequestInterceptor(new EditorFormInterceptor(*this));
     registerEmptyCoolPageScript();
 
-    // An empty window loads about:blank before its opener gives it an address.
-    const auto countFirstPage = [this](bool ok) {
-        const bool isEmpty = Uri::isEmptyAddress(url().toString().toStdString());
-        _firstPageLoaded |= ok && !isEmpty;
-    };
-
     _editorCheck.setInterval(EDITOR_CHECK_INTERVAL);
     connect(&_editorCheck, &QTimer::timeout, this, &CloudAccountPage::findEditorFrame);
-    connect(this, &QWebEnginePage::loadFinished, this, countFirstPage);
+    connect(this, &QWebEnginePage::loadingChanged, this, &CloudAccountPage::finishLoad);
     connect(this, &QWebEnginePage::newWindowRequested, this, &CloudAccountPage::openNewWindow);
     connect(this, &QWebEnginePage::authenticationRequired, this, &CloudAccountPage::askCredentials);
     connect(profile, &QWebEngineProfile::downloadRequested, this,
@@ -661,6 +660,8 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
 
     _loginDialogOpen = false;
 
+    _loadingAfterLogin = accepted && !_firstPageLoaded && isLoading();
+
     if (!accepted)
     {
         LOG_DBG("account window: login cancelled by the user");
@@ -676,6 +677,31 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
 
     authenticator->setUser(user);
     authenticator->setPassword(secret);
+}
+
+void CloudAccountPage::finishLoad(const QWebEngineLoadingInfo& info)
+{
+    if (info.status() == QWebEngineLoadingInfo::LoadStartedStatus)
+        return;
+
+    const bool isAfterLogin = std::exchange(_loadingAfterLogin, false);
+    const bool isFailed = info.status() == QWebEngineLoadingInfo::LoadFailedStatus;
+    const bool isHttpStatus = info.errorDomain() == QWebEngineLoadingInfo::HttpStatusCodeDomain;
+
+    // Chromium can send the NTLM login on a spare HTTP/2 connection, which IIS resets.
+    // The page then fails once, and a second load goes over HTTP/1.1 and works.
+    if (isAfterLogin && isFailed && !isHttpStatus)
+    {
+        LOG_WRN("account window: the page failed after a login with error "
+                << info.errorDomain() << "/" << info.errorCode() << ", loading it again");
+        triggerAction(QWebEnginePage::Reload);
+        return;
+    }
+
+    // An empty window loads about:blank before its opener gives it an address.
+    const bool isSucceeded = info.status() == QWebEngineLoadingInfo::LoadSucceededStatus;
+    const bool isEmpty = Uri::isEmptyAddress(info.url().toString().toStdString());
+    _firstPageLoaded |= isSucceeded && !isEmpty;
 }
 
 CloudAccountPage::~CloudAccountPage()
