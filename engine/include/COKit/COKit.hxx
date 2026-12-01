@@ -444,8 +444,19 @@ struct COKitDocument
      *        changes to the provided pUrl - meaning that '.uno:ModifiedStatus'
      *        is triggered as with the "Save As..." in the UI.
      *        "TakeOwnership" mode must not be used when saving to PNG or PDF.
+     * @param pArguments JSON object of typed arguments for the save itself, such as
+     *        {"TakeOwnership":{"type":"boolean","value":"true"}}, or nullptr. The names are:
+     *        TakeOwnership (boolean): the document identity changes to pUrl, as above.
+     *        FromTemplate (boolean): with TakeOwnership, the creation date is set to now.
+     *        AddStream (boolean): a PDF export embeds the document, giving a hybrid PDF.
+     *        Watermark (string): a PDF export has this text as a tiled watermark.
+     *        Password (string): the password to open the saved document.
+     *        PasswordToModify (string): the password to edit the saved document.
+     *        PDFVer (string): the PDF version, such as "PDF/A-2b" or "PDF-1.7".
+     *        FullSheetPreview (boolean): each sheet is exported as one page.
      */
-    virtual bool saveAs(const char* pUrl, const char* pFormat, const char* pFilterOptions) = 0;
+    virtual bool saveAs(const char* pUrl, const char* pFormat, const char* pFilterOptions,
+                        const char* pArguments = nullptr) = 0;
 
     /**
      * Get document type.

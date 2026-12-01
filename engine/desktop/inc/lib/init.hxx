@@ -139,7 +139,8 @@ namespace desktop {
         void updateViewsForPaintedTile(int nOrigViewId, const OString& rPart, int nMode,
                                        const tools::Rectangle& rRectangle);
 
-        bool saveAs(const char* pUrl, const char* pFormat, const char* pFilterOptions) override;
+        bool saveAs(const char* pUrl, const char* pFormat, const char* pFilterOptions,
+                    const char* pArguments = nullptr) override;
         COKitDocumentType getDocumentType() override;
         int getParts() override;
         std::string getWriterPageRectangles() override;

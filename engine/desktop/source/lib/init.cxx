@@ -1075,7 +1075,8 @@ OUString desktop::extractParameter(OUString& rOptions, std::u16string_view rName
     return aValue;
 }
 
-static bool doc_saveAs(COKitDocument* pThis, const char* pUrl, const char* pFormat, const char* pFilterOptions);
+static bool doc_saveAs(COKitDocument* pThis, const char* pUrl, const char* pFormat,
+                       const char* pFilterOptions, const char* pArguments);
 static COKitDocumentType doc_getDocumentType(COKitDocument* pThis);
 static void doc_paintTile(COKitDocument* pThis,
                           std::span<unsigned char> aBuffer,
@@ -1283,9 +1284,10 @@ COKitDocumentImpl::COKitDocumentImpl(uno::Reference <css::lang::XComponent> xCom
     forceSetClipboardForCurrentView(this);
 }
 
-bool COKitDocumentImpl::saveAs(const char* pUrl, const char* pFormat, const char* pFilterOptions)
+bool COKitDocumentImpl::saveAs(const char* pUrl, const char* pFormat, const char* pFilterOptions,
+                               const char* pArguments)
 {
-    return doc_saveAs(this, pUrl, pFormat, pFilterOptions);
+    return doc_saveAs(this, pUrl, pFormat, pFilterOptions, pArguments);
 }
 
 COKitDocumentType COKitDocumentImpl::getDocumentType()
@@ -1816,7 +1818,9 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
                     && !pLoadedFilter->GetWildcard().Matches(aURL))
                 {
                     OString aURLUtf8 = OUStringToOString(aURL, RTL_TEXTENCODING_UTF8);
-                    doc_saveAs(pDocument, aURLUtf8.getStr(), nullptr, "TakeOwnership,FromTemplate");
+                    doc_saveAs(pDocument, aURLUtf8.getStr(), nullptr, nullptr,
+                               R"({"TakeOwnership":{"type":"boolean","value":"true"},)"
+                               R"("FromTemplate":{"type":"boolean","value":"true"}})");
                 }
             }
         }
@@ -2567,7 +2571,36 @@ static OUString getFilterNameForFormat(COKitDocument* pThis, std::u16string_view
     return {};
 }
 
-static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pFormat, const char* pFilterOptions)
+/// Returns the SelectPdfVersion value for a PDF version name, or 0 for an unknown name.
+static sal_Int32 getPdfVersion(std::u16string_view sPdfVer)
+{
+    if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF/A-1b"))
+        return 1;
+    if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF/A-2b"))
+        return 2;
+    if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF/A-3b"))
+        return 3;
+    if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF/A-4"))
+        return 4;
+    if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF-1.5"))
+        return 15;
+    if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF-1.6"))
+        return 16;
+    if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF-1.7"))
+        return 17;
+    if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF-2.0"))
+        return 20;
+    return 0;
+}
+
+static bool isTrue(const uno::Any& rValue)
+{
+    bool bValue = false;
+    return (rValue >>= bValue) && bValue;
+}
+
+static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pFormat,
+                       const char* pFilterOptions, const char* pArguments)
 {
     comphelper::ProfileZone aZone("doc_saveAs");
 
@@ -2656,25 +2689,8 @@ static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pForm
         if ((aIndex = aFilterOptions.indexOf(",PDFVer=")) >= 0)
         {
             int bIndex = aFilterOptions.indexOf("PDFVEREND");
-            std::u16string_view sPdfVer = aFilterOptions.subView(aIndex+8, bIndex-(aIndex+8));
-
-            if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF/A-1b"))
-                pdfVer = 1;
-            else if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF/A-2b"))
-                pdfVer = 2;
-            else if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF/A-3b"))
-                pdfVer = 3;
-            else if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF/A-4"))
-                pdfVer = 4;
-            else if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF-1.5"))
-                pdfVer = 15;
-            else if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF-1.6"))
-                pdfVer = 16;
-            else if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF-1.7"))
-                pdfVer = 17;
-            else if (o3tl::equalsIgnoreAsciiCase(sPdfVer, u"PDF-2.0"))
-                pdfVer = 20;
-            else
+            pdfVer = getPdfVersion(aFilterOptions.subView(aIndex + 8, bIndex - (aIndex + 8)));
+            if (!pdfVer)
             {
                 SetLastExceptionMsg(u"wrong PDF version"_ustr);
                 return false;
@@ -2727,6 +2743,35 @@ static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pForm
                 }
             } while (nIndex >= 0);
             aFilterOptions = aFilteredBuf.makeStringAndClear();
+        }
+
+        for (const beans::PropertyValue& rArgument : jsonToPropertyValuesVector(pArguments))
+        {
+            if (rArgument.Name == "TakeOwnership")
+                bTakeOwnership = isTrue(rArgument.Value);
+            else if (rArgument.Name == "FromTemplate")
+                bCreateFromTemplate = isTrue(rArgument.Value);
+            else if (rArgument.Name == "AddStream")
+                bAddStream = isTrue(rArgument.Value);
+            else if (rArgument.Name == "Watermark")
+                rArgument.Value >>= watermarkText;
+            else if (rArgument.Name == "Password")
+                rArgument.Value >>= filePassword;
+            else if (rArgument.Name == "PasswordToModify")
+                rArgument.Value >>= filePasswordToModify;
+            else if (rArgument.Name == "PDFVer")
+            {
+                OUString sPdfVer;
+                rArgument.Value >>= sPdfVer;
+                pdfVer = getPdfVersion(sPdfVer);
+                if (!pdfVer)
+                {
+                    SetLastExceptionMsg(u"wrong PDF version"_ustr);
+                    return false;
+                }
+            }
+            else if (rArgument.Name == "FullSheetPreview")
+                bFullSheetPreview = isTrue(rArgument.Value);
         }
 
         if (bCreateFromTemplate && bTakeOwnership)
@@ -4986,8 +5031,9 @@ void COKitDocumentImpl::postUnoCommand(const char* pCommand, const char* pArgume
             uno::Reference<frame::XStorable> xStorable(mxComponent, uno::UNO_QUERY_THROW);
             OUString aURL = xStorable->getLocation();
             OString aURLUtf8 = OUStringToOString(aURL, RTL_TEXTENCODING_UTF8);
-            bool bResult = doc_saveAs(this, aURLUtf8.getStr(), "pdf",
-                                      bHybridPDF ? "AddStream" : nullptr);
+            bool bResult = doc_saveAs(
+                this, aURLUtf8.getStr(), "pdf", nullptr,
+                bHybridPDF ? R"({"AddStream":{"type":"boolean","value":"true"}})" : nullptr);
 
             // The hybrid PDF now holds the document as it is, the same as after a save in an
             // own format.
