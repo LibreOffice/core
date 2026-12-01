@@ -2435,7 +2435,7 @@ SwHTMLWriter& OutHTML_SwTextNode( SwHTMLWriter& rWrt, const SwContentNode& rNode
         bool bCompoundBased = rAdj.GetCompoundBased();
         const SvxHyphenZoneItem& rHyphZone = pNd->GetSwAttrSet().Get(RES_PARATR_HYPHENZONE);
         ::css::uno::Sequence< ::css::beans::PropertyValue > aHyphProperties(6);
-        if( bCompoundBased && rHyphZone.IsHyphen() )
+        if( bCompoundBased )
         {
             xHyph = ::GetHyphenator();
             ::css::beans::PropertyValue *pVal = aHyphProperties.getArray();
@@ -2457,11 +2457,17 @@ SwHTMLWriter& OutHTML_SwTextNode( SwHTMLWriter& rWrt, const SwContentNode& rNode
 
             pVal[4].Name    = UPN_HYPH_COMPOUND_MIN_LEADING;
             pVal[4].Handle  = UPH_HYPH_COMPOUND_MIN_LEADING;
-            pVal[4].Value   <<= sal_Int16(rHyphZone.GetCompoundMinLead());
+            pVal[4].Value   <<= sal_Int16( rHyphZone.IsHyphen()
+                            ? rHyphZone.GetCompoundMinLead()
+                            // only splitting compound words
+                            : 99 );
 
             pVal[5].Name    = UPN_HYPH_COMPOUND_MIN_TRAILING;
             pVal[5].Handle  = UPH_HYPH_COMPOUND_MIN_TRAILING;
-            pVal[5].Value   <<= sal_Int16(rHyphZone.GetCompoundMinTrail());
+            pVal[5].Value   <<= sal_Int16( rHyphZone.IsHyphen()
+                            ? rHyphZone.GetCompoundMinTrail()
+                            // only splitting compound words
+                            : 99);
         }
 
         // Tabs are leading till there is a non-tab since the start of the paragraph.

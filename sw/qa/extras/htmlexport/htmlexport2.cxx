@@ -1788,6 +1788,45 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testHTML_174717_compoundmin)
                          aContent);
 }
 
+CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testHTML_174718)
+{
+    createSwDoc("tdf174718.fodt");
+    save(TestFilter::HTML_WRITER);
+
+    htmlDocUniquePtr pHtmlDoc = parseHtml(maTempFile);
+    CPPUNIT_ASSERT(pHtmlDoc);
+
+    // enabled loext:compound-based results in manual hyphenation
+    // and automatic insertion of soft hyphens
+
+    OUString aPath = getXPath(pHtmlDoc, "/html/body/p[1]", "style");
+    CPPUNIT_ASSERT(aPath.indexOf("hyphens: manual") != -1);
+
+    // check hyphenator
+
+    uno::Reference<linguistic2::XHyphenator> xHyphenator = LinguMgr::GetHyphenator();
+    if (!xHyphenator->hasLocale(lang::Locale(u"de"_ustr, u"DE"_ustr, OUString())))
+        return;
+
+    // compound-based hyphenation needs Hunspell morphological analysis
+
+    uno::Reference<linguistic2::XSpellChecker1> xSpell = LinguMgr::GetSpellChecker();
+    LanguageType eLang
+        = LanguageTag::convertToLanguageType(lang::Locale(u"de"_ustr, u"DE"_ustr, OUString()));
+    if (!xSpell.is() || !xSpell->hasLanguage(static_cast<sal_uInt16>(eLang)))
+        return;
+
+    // check compound-based hyphenation
+
+    auto aContent = getXPathContent(pHtmlDoc, "/html/body/p[1]");
+    CPPUNIT_ASSERT_EQUAL(u"\nArtikel 4 Niemand darf in\n"
+                         "Sklaverei oder Leibeigenschaft gehalten werden; Sklaverei und\n"
+                         "Sklaven­handel sind in allen ihren Formen verboten. Artikel 5\n"
+                         "Niemand darf der Folter oder grausamer, unmenschlicher oder\n"
+                         "erniedrigender Behandlung oder Strafe unterworfen werden."_ustr,
+                         aContent);
+}
+
 CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testHTML_174717_compoundmin_remain)
 {
     createSwDoc("tdf174717_compoundmin_remain.fodt");
