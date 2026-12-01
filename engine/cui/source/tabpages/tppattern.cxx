@@ -322,7 +322,8 @@ IMPL_LINK_NOARG(SvxPatternTabPage, ChangePatternHdl_Impl, weld::IconView&, void)
 
     Color aBackColor;
     Color aPixelColor;
-    bool bIs8x8(vcl::bitmap::isHistorical8x8(pGraphicObject->GetGraphic().GetBitmap(), aBackColor, aPixelColor));
+    bool bIs8x8(
+        vcl::bitmap::isHistorical8x8(pGraphicObject->GetGraphic(), aBackColor, aPixelColor));
 
     m_xLbColor->SetNoSelection();
     m_xLbBackgroundColor->SetNoSelection();

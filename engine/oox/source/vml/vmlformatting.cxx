@@ -871,8 +871,8 @@ void FillModel::pushToPropMap( ShapePropertyMap& rPropMap, const GraphicHelper& 
                             const Graphic aGraphic(aFillProps.maBlipProps.mxFillGraphic);
                             ::Color nBackColor;
                             ::Color nPixelColor;
-                            bool bIs8x8 = vcl::bitmap::isHistorical8x8(aGraphic.GetBitmap(),
-                                                                       nBackColor, nPixelColor);
+                            bool bIs8x8
+                                = vcl::bitmap::isHistorical8x8(aGraphic, nBackColor, nPixelColor);
                             if (bIs8x8)
                             {
                                 nBackColor

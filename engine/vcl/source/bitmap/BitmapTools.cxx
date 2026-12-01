@@ -30,6 +30,7 @@
 #include <com/sun/star/geometry/IntegerRectangle2D.hpp>
 
 #include <vcl/dibtools.hxx>
+#include <vcl/graph.hxx>
 #include <vcl/settings.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/virdev.hxx>
@@ -646,6 +647,17 @@ cpo::uno::Sequence< sal_Int8 > GetMaskDIB(Bitmap const & aBmp)
         }
 
         return bRet;
+    }
+
+    bool isHistorical8x8(const Graphic& rGraphic, Color& o_rBack, Color& o_rFront)
+    {
+        if (rGraphic.GetType() == GraphicType::Bitmap)
+        {
+            const Size aSize = rGraphic.GetSizePixel();
+            if (!aSize.IsEmpty() && aSize != Size(8, 8))
+                return false;
+        }
+        return isHistorical8x8(rGraphic.GetBitmap(), o_rBack, o_rFront);
     }
 
 #if ENABLE_WASM_STRIP_PREMULTIPLY

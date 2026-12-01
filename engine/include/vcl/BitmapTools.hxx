@@ -23,6 +23,7 @@
 #include <vcl/RawBitmap.hxx>
 
 class BitmapWriteAccess;
+class Graphic;
 class SvStream;
 namespace basegfx { class B2DHomMatrix; }
 namespace com::sun::star::geometry { struct IntegerRectangle2D; }
@@ -107,6 +108,8 @@ VCL_DLLPUBLIC cpo::uno::Sequence< sal_Int8 > GetMaskDIB(Bitmap const & aBmp);
 
 Bitmap VCL_DLLPUBLIC createHistorical8x8FromArray(std::array<sal_uInt8,64> const & pArray, Color aColorPix, Color aColorBack);
 bool VCL_DLLPUBLIC isHistorical8x8(const Bitmap& rBitmap, Color& o_rBack, Color& o_rFront);
+/// decodes an unloaded graphic only when the header of its file gives 8x8
+bool VCL_DLLPUBLIC isHistorical8x8(const Graphic& rGraphic, Color& o_rBack, Color& o_rFront);
 
 /** Retrieve downsampled and cropped bitmap
 
