@@ -627,7 +627,8 @@ void DiagramData_oox::writeDiagramData(DrawingML& rOriginalDrawingML,
             {
                 rTarget->startElementNS(XML_dgm, XML_t);
                 aShapeExport->setDiagramModelTextExport(true, nTextParagraph,
-                                                        rPoint->mnParagraphCount);
+                                                        rPoint->mnParagraphCount,
+                                                        rPoint->mbCustomText);
                 aShapeExport->WriteText(xAssociatedShape, false, true, XML_a);
                 aShapeExport->setDiagramModelTextExport(false);
                 rTarget->endElementNS(XML_dgm, XML_t);

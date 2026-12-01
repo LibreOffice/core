@@ -346,8 +346,20 @@ protected:
     bool mbDiagaramExport;
     bool mbDiagaramReplacementExport;
     bool mbDiagramModelTextExport;
+    /// The transformation last written in a Diagram's drawing, offset, size and turn in EMU and
+    /// 60000ths of a degree
+    sal_Int32 mnDiagramShapeX = 0;
+    sal_Int32 mnDiagramShapeY = 0;
+    sal_Int32 mnDiagramShapeCx = 0;
+    sal_Int32 mnDiagramShapeCy = 0;
+    sal_Int32 mnDiagramShapeRotation = 0;
+    /// True from the writing of that transformation until the frame of the shape's text is
+    /// written from it
+    bool mbDiagramShapeTransformationWritten = false;
     sal_Int32 mnDiagramModelTextParagraph;
     sal_Int32 mnDiagramModelTextParagraphCount;
+    /// True where the Point whose text is written had its text set by hand (custT)
+    bool mbDiagramModelCustomText = false;
 
     bool mbEmbedFonts = false;
 
@@ -454,11 +466,14 @@ public:
     // True while the text of the data model of a Diagram is written
     // nParagraph gives the first of the nCount paragraphs of the shape that represent the Point
     // being written, and -1 that the shape represents the Point with all its paragraphs.
-    void setDiagramModelTextExport(bool bNew, sal_Int32 nParagraph = -1, sal_Int32 nCount = 1)
+    // bCustomText says the Point had its text set by hand (custT).
+    void setDiagramModelTextExport(bool bNew, sal_Int32 nParagraph = -1, sal_Int32 nCount = 1,
+                                   bool bCustomText = false)
     {
         mbDiagramModelTextExport = bNew;
         mnDiagramModelTextParagraph = nParagraph;
         mnDiagramModelTextParagraphCount = nCount;
+        mbDiagramModelCustomText = bCustomText;
     }
     bool isDiagramModelTextExport() const { return mbDiagramModelTextExport; }
 

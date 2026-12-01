@@ -426,6 +426,68 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDataLeavesSpreadFillsToStyl
     assertXPath(pXmlDoc, "//dgm:pt/dgm:spPr/a:solidFill", 0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDataKeepsSizeSetByHand)
+{
+    // A Horizontal Bullet List whose texts were set to 24 pt by hand (custT): the data written
+    // from the model keeps that size, the layout gives such a text none of its own.
+    AdvancedDiagramFeatures aFeatures;
+    createSdImpressDoc("pptx/smartart-own-size-margins.pptx");
+    uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+    SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
+    CPPUNIT_ASSERT(pDiagram);
+    CPPUNIT_ASSERT(pDiagram->isDiagram());
+    // a change of the text drops the data as read, so it is written from the model
+    pDiagram->getDiagramHelper()->TextInformationChange();
+
+    save(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/diagrams/data1.xml"_ustr);
+    assertXPath(pXmlDoc, "//dgm:pt[dgm:prSet/@custT='1']//a:r/a:rPr[not(@sz)]", 0);
+    assertXPath(pXmlDoc, "(//dgm:pt[dgm:prSet/@custT='1']//a:r/a:rPr)[1]", "sz", u"2400");
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testSmartArtDrawingStatesTextFrames)
+{
+    // A Radial Cluster whose drawing is written from the model: every shape with text states the
+    // frame of that text after it, the producer of the format does not read the file without.
+    AdvancedDiagramFeatures aFeatures;
+    createSdImpressDoc("pptx/smartart-unstated-font-starts-at-36.pptx");
+    uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+    SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
+    CPPUNIT_ASSERT(pDiagram);
+    CPPUNIT_ASSERT(pDiagram->isDiagram());
+    // a change of the text drops the drawing as read, so it is written from the model
+    pDiagram->getDiagramHelper()->TextInformationChange();
+    xDiagram.set(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xEleven(findShapeWithText(xDiagram, u"Eleven"));
+    CPPUNIT_ASSERT(xEleven.is());
+    const sal_Int32 nLeft(xEleven->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>());
+    const sal_Int32 nUpper(xEleven->getPropertyValue(u"TextUpperDistance"_ustr).get<sal_Int32>());
+
+    saveAndReload(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/diagrams/drawing1.xml"_ustr);
+    // the drawing namespace of the producer is not one the test knows a prefix for
+    const int nWithText(
+        countXPathNodes(pXmlDoc, "//*[local-name()='sp'][*[local-name()='txBody']]"));
+    CPPUNIT_ASSERT_GREATER(0, nWithText);
+    assertXPath(pXmlDoc,
+                "//*[local-name()='sp']/*[local-name()='txBody']"
+                "/following-sibling::*[1][local-name()='txXfrm']",
+                nWithText);
+    // the text turns with its shape
+    assertXPath(pXmlDoc, "//*[local-name()='txXfrm'][@rot]", 0);
+
+    // read again from that drawing, the text keeps its place in its shape
+    xEleven = findShapeWithText(
+        uno::Reference<drawing::XShape>(getShapeFromPage(0, 0), uno::UNO_QUERY_THROW), u"Eleven");
+    CPPUNIT_ASSERT(xEleven.is());
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(
+        double(nLeft), double(xEleven->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>()),
+        2.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(
+        double(nUpper),
+        double(xEleven->getPropertyValue(u"TextUpperDistance"_ustr).get<sal_Int32>()), 2.0);
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testTdf168755_anim_on_SmartArt)
 {
     createSdImpressDoc("pptx/tdf168755_anim_on_SmartArt.pptx");

@@ -85,7 +85,9 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <oox/export/chartexport.hxx>
 #include <oox/mathml/imexport.hxx>
+#include <basegfx/matrix/b2dhommatrixtools.hxx>
 #include <basegfx/numeric/ftools.hxx>
+#include <basegfx/point/b2dpoint.hxx>
 #include <oox/export/DMLPresetShapeExport.hxx>
 
 #include <frozen/bits/defines.h>
@@ -2477,6 +2479,52 @@ ShapeExport& ShapeExport::WriteTextBox( const Reference< cpo::uno::XInterface >&
                 WriteTextLines(aStatedText);
         }
         pFS->endElementNS( nXmlNamespace, (GetDocumentType() != DOCUMENT_DOCX || mbUserShapes ? XML_txBody : XML_txbx) );
+        // A shape of a Diagram's drawing that has text states the frame of that text too, the
+        // producer of the format does not read such a drawing without it. The frame is the text
+        // area of the shape's geometry, the body properties above hold the insets within it. Its
+        // centre turns with the shape around the shape's centre, its own turn is the shape's, so
+        // it states none.
+        if (nXmlNamespace == XML_dsp && isDiagaramReplacementExport()
+            && mbDiagramShapeTransformationWritten)
+        {
+            double fX(mnDiagramShapeX), fY(mnDiagramShapeY);
+            double fWidth(mnDiagramShapeCx), fHeight(mnDiagramShapeCy);
+            if (const SdrObjCustomShape* pCustomShape = dynamic_cast<const SdrObjCustomShape*>(
+                    SdrObject::getSdrObjectFromXShape(Reference<XShape>(xIface, UNO_QUERY))))
+            {
+                const tools::Rectangle& rLogic(pCustomShape->GetLogicRect());
+                tools::Rectangle aText;
+                if (pCustomShape->GetTextBounds(aText) && rLogic.GetWidth() > 0
+                    && rLogic.GetHeight() > 0)
+                {
+                    const double fScaleX(fWidth / rLogic.GetWidth());
+                    const double fScaleY(fHeight / rLogic.GetHeight());
+                    fX += (aText.Left() - rLogic.Left()) * fScaleX;
+                    fY += (aText.Top() - rLogic.Top()) * fScaleY;
+                    fWidth = aText.GetWidth() * fScaleX;
+                    fHeight = aText.GetHeight() * fScaleY;
+                }
+            }
+            if (mnDiagramShapeRotation % 21600000 != 0)
+            {
+                const basegfx::B2DPoint aShapeCenter(mnDiagramShapeX + mnDiagramShapeCx / 2.0,
+                                                     mnDiagramShapeY + mnDiagramShapeCy / 2.0);
+                const basegfx::B2DPoint aTextCenter(fX + fWidth / 2.0, fY + fHeight / 2.0);
+                const basegfx::B2DPoint aTurnedCenter(
+                    basegfx::utils::createRotateAroundPoint(
+                        aShapeCenter, basegfx::deg2rad(mnDiagramShapeRotation / 60000.0))
+                    * aTextCenter);
+                fX += aTurnedCenter.getX() - aTextCenter.getX();
+                fY += aTurnedCenter.getY() - aTextCenter.getY();
+            }
+            pFS->startElementNS(XML_dsp, XML_txXfrm);
+            pFS->singleElementNS(XML_a, XML_off, XML_x, OString::number(std::lround(fX)), XML_y,
+                                 OString::number(std::lround(fY)));
+            pFS->singleElementNS(XML_a, XML_ext, XML_cx, OString::number(std::lround(fWidth)),
+                                 XML_cy, OString::number(std::lround(fHeight)));
+            pFS->endElementNS(XML_dsp, XML_txXfrm);
+            mbDiagramShapeTransformationWritten = false;
+        }
         if (GetDocumentType() == DOCUMENT_DOCX && !mbUserShapes)
             WriteText( xIface, /*bBodyPr=*/true, /*bText=*/false, /*nXmlNamespace=*/nXmlNamespace );
     }

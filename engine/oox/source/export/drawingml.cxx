@@ -2485,6 +2485,15 @@ void DrawingML::WriteTransformation(const Reference< XShape >& xShape, const too
     mpFS->singleElementNS(XML_a, XML_off, XML_x, OString::number(nX), XML_y, OString::number(nY));
     mpFS->singleElementNS(XML_a, XML_ext, XML_cx, OString::number(nCx), XML_cy,
                           OString::number(nCy));
+    if (isDiagaramReplacementExport())
+    {
+        mnDiagramShapeX = nX;
+        mnDiagramShapeY = nY;
+        mnDiagramShapeCx = nCx;
+        mnDiagramShapeCy = nCy;
+        mnDiagramShapeRotation = nRotation;
+        mbDiagramShapeTransformationWritten = true;
+    }
 
     if (bIsGroupShape && (GetDocumentType() != DOCUMENT_DOCX || IsTopGroupObj(xShape)))
     {
@@ -2973,13 +2982,18 @@ void DrawingML::WriteRunProperties(const Reference<XPropertySet>& rRun, sal_Int3
 
     assert(nSize >= 100 && "Minimum accepted value for fontsize(ST_TextFontSize) is 100");
 
-    // The data model of a Diagram defines the language, also holds no paragraph properties
+    // The data model of a Diagram defines the language, also holds no paragraph properties; a
+    // run of a text set by hand (custT) keeps the size given to it, the layout gives such a text
+    // none
     if (isDiagramModelTextExport())
     {
+        const bool bOwnSize(mbDiagramModelCustomText
+                            && GetDirectProperty(rXPropSet, rXPropState, u"CharHeight"_ustr));
         mpFS->singleElementNS(
             XML_a, nElement, XML_lang,
             sax_fastparser::UseIf(usLanguage, !usLanguage.isEmpty()), XML_altLang,
-            sax_fastparser::UseIf(usAltLanguage, !usAltLanguage.isEmpty()));
+            sax_fastparser::UseIf(usAltLanguage, !usAltLanguage.isEmpty()), XML_sz,
+            sax_fastparser::UseIf(OString::number(nSize), bOwnSize));
         return;
     }
 
