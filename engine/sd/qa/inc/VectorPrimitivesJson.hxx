@@ -48,17 +48,19 @@ inline std::optional<tools::JsonPath> findEntryOfKind(const tools::JsonPath& rJs
     return aEntries.front();
 }
 
-/// The first text portion anywhere under the node whose text contains rText, or nothing.
-inline std::optional<tools::JsonPath> findTextPortionUnder(const tools::JsonPath& rNode,
-                                                           const OString& rText)
+/// The first text portion anywhere under the node whose text contains rText, or with bExact, whose
+/// text is rText. Nothing when there is none.
+inline std::optional<tools::JsonPath>
+findTextPortionUnder(const tools::JsonPath& rNode, const OString& rText, bool bExact = false)
 {
     const OString sType = rNode.getString("type").value_or(OString());
+    const OString sText = rNode.getString("text").value_or(OString());
     if ((sType == "textSimplePortion" || sType == "textDecoratedPortion")
-        && rNode.getString("text").value_or(OString()).indexOf(rText) >= 0)
+        && (bExact ? sText == rText : sText.indexOf(rText) >= 0))
         return rNode;
     for (const auto& rChild : rNode.tree())
     {
-        auto oFound = findTextPortionUnder(rNode.sub(rChild.second), rText);
+        auto oFound = findTextPortionUnder(rNode.sub(rChild.second), rText, bExact);
         if (oFound)
             return oFound;
     }

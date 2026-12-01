@@ -31,6 +31,11 @@
   <style:style style:name="gr1" style:family="graphic">
    <style:graphic-properties draw:fill="none" draw:stroke="none"/>
   </style:style>
+  <!-- The same with the text anchored in the middle of the box. -->
+  <style:style style:name="gr2" style:family="graphic">
+   <style:graphic-properties draw:fill="none" draw:stroke="none"
+                             draw:textarea-vertical-align="middle"/>
+  </style:style>
   <style:style style:name="P1" style:family="paragraph">
    <style:text-properties fo:font-family="'Liberation Sans'" fo:font-size="18pt"/>
   </style:style>
@@ -75,6 +80,9 @@
     <draw:frame draw:style-name="CenteredByStyle" svg:x="19cm" svg:y="0.5cm" svg:width="8cm"
                 svg:height="2cm">
      <draw:text-box><text:p>Centered by its style</text:p></draw:text-box>
+    </draw:frame>
+    <draw:frame draw:style-name="gr2" svg:x="19cm" svg:y="4cm" svg:width="8cm" svg:height="3cm">
+     <draw:text-box><text:p text:style-name="P1">Anchored in the middle</text:p></draw:text-box>
     </draw:frame>
    </draw:page>
   </office:presentation>

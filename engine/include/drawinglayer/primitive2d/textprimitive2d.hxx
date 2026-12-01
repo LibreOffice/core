@@ -53,9 +53,20 @@ enum class TextPortionAlign
     Block
 };
 
+/// The edge of its box that a block of text keeps when it gains or loses lines. Unknown means the
+/// text is not a block of laid-out paragraphs in a box.
+enum class TextPortionVerticalAnchor
+{
+    Unknown,
+    Top,
+    Middle,
+    Bottom
+};
+
 /** Where a text portion lies in the text it was laid out in: its paragraph and the alignment of
-    that, the line it sits on, and the area the text wraps in. The lengths are in the units of the
-    portion, and a length of zero is one that is not known.
+    that, the line it sits on, the area the text wraps in, and the edge of the box that the text
+    keeps. The lengths are in the units of the portion, and a length of zero is one that is not
+    known.
  */
 struct TextPortionLayout
 {
@@ -74,6 +85,7 @@ struct TextPortionLayout
     /// The size of the area that the lines wrap in.
     double mfTextAreaWidth = 0.0;
     double mfTextAreaHeight = 0.0;
+    TextPortionVerticalAnchor meVerticalAnchor = TextPortionVerticalAnchor::Unknown;
     /// Whether the text is a string of blanks of its own in place of a range of the paragraph
     /// text. Such blanks are there for what is drawn along them, which is an underline, an
     /// overline, a strikeout or a background, and the position of the portion counts in that

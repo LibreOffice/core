@@ -392,8 +392,85 @@ namespace cool {
 	}
 
 	/// Applies the deletion, then the insertion at the caret looked up again after it. The
-	/// result has no text when the insertion was not predicted. Null when nothing changed.
+	/// result has no text when the insertion was not predicted. Null when nothing changed. The
+	/// paragraphs of the object move when the change gives its paragraph more or fewer lines.
 	export function applyPredictedChange(
+		tree: PredictionTree,
+		position: CaretPosition,
+		logical: LogicalCaret | null,
+		change: PredictedChange,
+	): AppliedChange | null {
+		const objectId = position.objectId;
+		const run = position.run;
+		const paragraph = run.paragraph;
+		const linesBefore = paragraphLineCount(tree, objectId, paragraph);
+		const applied = applyChangeAtCaret(tree, position, logical, change);
+		if (applied) {
+			const addedLines =
+				paragraphLineCount(tree, objectId, paragraph) - linesBefore;
+			if (addedLines !== 0)
+				moveParagraphsForLines(tree, objectId, paragraph, addedLines, run);
+		}
+		return applied;
+	}
+
+	// The number of lines that the runs of the paragraph of the object lie on.
+	function paragraphLineCount(
+		tree: PredictionTree,
+		objectId: number | undefined,
+		paragraph: number | undefined,
+	): number {
+		const object =
+			objectId === undefined ? undefined : tree.data.objects.get(objectId);
+		if (!object || paragraph === undefined) return 0;
+		const baselines = new Set<number>();
+		for (const run of TextRun.collect(object.primitives))
+			if (run.paragraph === paragraph) baselines.add(run.baseline);
+		return baselines.size;
+	}
+
+	/*
+		After a paragraph gains addedLines lines, or loses them when negative, moves the
+		paragraphs below it down by their height, and the whole text up by the share that
+		the vertical anchor gives: none at the top, half in the middle, all at the bottom.
+		The run gives the line height and the anchor.
+	*/
+	function moveParagraphsForLines(
+		tree: PredictionTree,
+		objectId: number | undefined,
+		paragraph: number | undefined,
+		addedLines: number,
+		run: TextRun,
+	): void {
+		const anchor = run.primitive.verticalAnchor;
+		const lineHeight = run.primitive.lineHeight;
+		const object =
+			objectId === undefined ? undefined : tree.data.objects.get(objectId);
+		if (!anchor || !lineHeight || !object || paragraph === undefined) return;
+		const nodes = TextHierarchyParagraphPrimitive.collect(object.primitives);
+		if (paragraph >= nodes.length) return;
+
+		// The paragraph nodes hold their lines in the space of the runs, where the line
+		// height is given.
+		const height = addedLines * lineHeight;
+		const share =
+			anchor === 'middle' ? 0.5
+			: anchor === 'bottom' ? 1
+			: 0;
+		nodes.forEach((node, index) => {
+			const offset = (index > paragraph ? height : 0) - height * share;
+			if (offset === 0 || !node.children?.length) return;
+			const moved: TransformPrimitive = {
+				type: TransformPrimitive.type,
+				matrix: [1, 0, 0, 1, 0, offset],
+				children: node.children,
+			};
+			node.children = [moved];
+		});
+	}
+
+	// Applies the deletion, then the insertion at the caret looked up again after it.
+	function applyChangeAtCaret(
 		tree: PredictionTree,
 		position: CaretPosition,
 		logical: LogicalCaret | null,

@@ -49,6 +49,7 @@
 #include <editeng/flditem.hxx>
 #include <editeng/adjustitem.hxx>
 #include <drawinglayer/primitive2d/texthierarchyprimitive2d.hxx>
+#include <drawinglayer/primitive2d/textprimitive2d.hxx>
 #include <drawinglayer/primitive2d/graphicprimitive2d.hxx>
 #include <drawinglayer/primitive2d/textlayoutdevice.hxx>
 #include <drawinglayer/primitive2d/transformprimitive2d.hxx>
@@ -83,6 +84,21 @@ void impResolveAutomaticOutlinerBg(::Outliner& rOutliner,
         return;
 
     rOutliner.SetBackgroundColor(rViewInformation.getResolvedAutoColor());
+}
+
+/// The edge of its box that text with the vertical adjustment keeps when it gains or loses lines.
+drawinglayer::primitive2d::TextPortionVerticalAnchor
+toVerticalAnchor(SdrTextVertAdjust eVerticalAdjust)
+{
+    switch (eVerticalAdjust)
+    {
+        case SDRTEXTVERTADJUST_CENTER:
+            return drawinglayer::primitive2d::TextPortionVerticalAnchor::Middle;
+        case SDRTEXTVERTADJUST_BOTTOM:
+            return drawinglayer::primitive2d::TextPortionVerticalAnchor::Bottom;
+        default:
+            return drawinglayer::primitive2d::TextPortionVerticalAnchor::Top;
+    }
 }
 }
 
@@ -695,6 +711,12 @@ void SdrTextObj::impDecomposeBlockTextPrimitive(
         aNewTransformA,
         aNewTransformB,
         aClipRange);
+    // Vertical writing grows sideways, so it names no anchor. Text taller than the shape starts
+    // at the top whatever its adjustment, as placed above.
+    if (!bVerticalWriting)
+        aBreakup.setVerticalAnchor(bTextTallerThanShape
+                                       ? drawinglayer::primitive2d::TextPortionVerticalAnchor::Top
+                                       : toVerticalAnchor(eVAdj));
     rOutliner.StripPortions(aBreakup);
     rTarget = aBreakup.getTextPortionPrimitives();
 

@@ -80,6 +80,9 @@ namespace cool {
 		/// Size of the area the text wraps within, in twips.
 		textAreaWidth?: number;
 		textAreaHeight?: number;
+		/// The edge of its box that the text keeps when it gains or loses lines. Missing
+		/// when the text is not a block in a box.
+		verticalAnchor?: 'top' | 'middle' | 'bottom';
 		/// Where this portion's line starts in the text area before alignment,
 		/// and the width it wraps at, in twips. The indent is the paragraph
 		/// indent, plus the first-line indent or the bullet on a first line.

@@ -59,6 +59,7 @@
 #include <svx/obj3d.hxx>
 #include <svx/scene3d.hxx>
 #include <svx/sdr/contact/viewcontact.hxx>
+#include <svx/sdtaitm.hxx>
 #include <svx/svditer.hxx>
 #include <svx/svdoashp.hxx>
 #include <svx/svdobjkind.hxx>
@@ -267,6 +268,13 @@ protected:
         }
         for (const auto& rChild : rNode.tree())
             collectNodesOfType(rNode.sub(rChild.second), rType, rFound);
+    }
+
+    /// The text portion under rNode whose text is rText, or nothing.
+    static std::optional<tools::JsonPath> findTextPortion(const tools::JsonPath& rNode,
+                                                          const OString& rText)
+    {
+        return findTextPortionUnder(rNode, rText, true);
     }
 
     /// True when a node of the type with the given color is anywhere under rNode.
@@ -2233,6 +2241,29 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testTextPortionNamesTheAlignmentOfItsS
     const auto oPortion = findNodeOfType(*oEntry, "textSimplePortion"_ostr);
     CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oPortion.has_value());
     CPPUNIT_ASSERT_EQUAL("center"_ostr, oPortion->getString("align").value_or(OString()));
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testTextPortionNamesTheVerticalAnchorOfItsBox)
+{
+    // A text portion names the edge of its box that the text keeps when it gains or loses lines:
+    // the top by default, and the middle or the bottom by the vertical adjustment of the object.
+    createBlankDoc();
+    addTextBox(tools::Rectangle(Point(1000, 1000), Size(6000, 3000)), u"Top"_ustr);
+    addTextBox(tools::Rectangle(Point(1000, 5000), Size(6000, 3000)), u"Middle"_ustr);
+    addTextBox(tools::Rectangle(Point(1000, 9000), Size(6000, 3000)), u"Bottom"_ustr);
+    page(1)->GetObj(1)->SetMergedItem(SdrTextVertAdjustItem(SDRTEXTVERTADJUST_CENTER));
+    page(1)->GetObj(2)->SetMergedItem(SdrTextVertAdjustItem(SDRTEXTVERTADJUST_BOTTOM));
+
+    auto aJson = getVectorPrimitives(u"testTextPortionNamesTheVerticalAnchorOfItsBox");
+    const std::pair<OString, OString> aExpected[] = { { "Top"_ostr, "top"_ostr },
+                                                      { "Middle"_ostr, "middle"_ostr },
+                                                      { "Bottom"_ostr, "bottom"_ostr } };
+    for (const auto& [rText, rAnchor] : aExpected)
+    {
+        const auto oPortion = findTextPortion(aJson, rText);
+        CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oPortion.has_value());
+        CPPUNIT_ASSERT_EQUAL(rAnchor, oPortion->getString("verticalAnchor").value_or(OString()));
+    }
 }
 
 // Each entry names the layer the object is on, and a placeholder that holds

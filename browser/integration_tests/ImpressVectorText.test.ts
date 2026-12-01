@@ -56,6 +56,15 @@ describe('Integration: vector primitives of slide text', function () {
 		nodeassert.strictEqual(portion('Centered by its style').align, 'center');
 	});
 
+	/// A text portion names the edge of its box that the text keeps, the top by default.
+	it('names the edge of the box that the text keeps', function () {
+		nodeassert.strictEqual(portion('First paragraph').verticalAnchor, 'top');
+		nodeassert.strictEqual(
+			portion('Anchored in the middle').verticalAnchor,
+			'middle',
+		);
+	});
+
 	/// Each advance is the step from the glyph before it, not the distance from the start of
 	/// the run, so the numbers stay small however long the run is.
 	it('gives each advance from the glyph before it', function () {

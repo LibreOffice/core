@@ -1100,6 +1100,25 @@ void Primitive2dJsonProcessor::writeTextPortionScaled(
     if (pAlign)
         mrWriter.put("align", pAlign);
 
+    // The edge of its box that the text keeps when it gains or loses lines.
+    const char* pVerticalAnchor = nullptr;
+    switch (rLayout.meVerticalAnchor)
+    {
+        case drawinglayer::primitive2d::TextPortionVerticalAnchor::Top:
+            pVerticalAnchor = "top";
+            break;
+        case drawinglayer::primitive2d::TextPortionVerticalAnchor::Middle:
+            pVerticalAnchor = "middle";
+            break;
+        case drawinglayer::primitive2d::TextPortionVerticalAnchor::Bottom:
+            pVerticalAnchor = "bottom";
+            break;
+        case drawinglayer::primitive2d::TextPortionVerticalAnchor::Unknown:
+            break;
+    }
+    if (pVerticalAnchor)
+        mrWriter.put("verticalAnchor", pVerticalAnchor);
+
     // The height and ascent of the line this portion sits on.
     if (rLayout.mfLineHeight > 0.0)
         mrWriter.put("lineHeight", rLayout.mfLineHeight * mfScaleFactor);

@@ -638,6 +638,79 @@ describe('text prediction text edits', function () {
 		nodeassert.strictEqual(deleted.caretShift, -100);
 	});
 
+	// A box at (1000, 2000) with the text anchored as given and two paragraphs in the paragraph
+	// nodes the engine sends: "aaa bbb", which fills the 700 wide area, and "ccc" on the line
+	// below.
+	function anchoredBox(verticalAnchor: string): cool.VectorPrimitivesData {
+		const options = { width: 700, lineHeight: 400, align: 'left' };
+		const paragraphNode = (run: any): any => ({
+			type: 'textHierarchyParagraph',
+			children: [{ type: 'textHierarchyLine', children: [run] }],
+		});
+		const first = { ...wrapRun('aaa bbb', 0, 0, options), verticalAnchor };
+		const second = {
+			...wrapRun('ccc', 0, 400, options),
+			paragraph: 1,
+			verticalAnchor,
+		};
+		return predictionTest.partOf({
+			objects: [
+				{
+					primitives: [
+						{
+							type: 'transform',
+							matrix: [1, 0, 0, 1, 1000, 2000],
+							children: [
+								{
+									type: 'textHierarchyBlock',
+									children: [paragraphNode(first), paragraphNode(second)],
+								},
+							],
+						},
+					],
+				},
+			],
+		});
+	}
+
+	// Types the text at the end of "aaa bbb", which wraps it to a second line.
+	function typeAtTheEndOfTheFirstParagraph(
+		data: cool.VectorPrimitivesData,
+		text: string,
+	): void {
+		const tree = predictionTest.treeOf(data);
+		const logical = { paragraph: 0, index: 7 };
+		const position = tree.caretAt(1700, 1800, 2050, logical);
+		nodeassert.ok(position);
+		nodeassert.ok(cool.applyPredictedChange(tree, position, logical, { text }));
+	}
+
+	// How far the paragraph at the index was moved down, in the twips of the box.
+	function paragraphMove(
+		data: cool.VectorPrimitivesData,
+		index: number,
+	): number {
+		const block = objectAt(data, 0).primitives[0].children[0];
+		const first = block.children[index].children[0];
+		return first.type === 'transform' ? first.matrix[5] : 0;
+	}
+
+	it('moves the text of a box anchored in the middle up by half the line a paragraph gains', function () {
+		const data = anchoredBox('middle');
+		typeAtTheEndOfTheFirstParagraph(data, 'x');
+		// The first paragraph now takes two lines of 400, and the text stays centered in
+		// the box, so the second paragraph moves down by the other half.
+		nodeassert.strictEqual(paragraphMove(data, 0), -200);
+		nodeassert.strictEqual(paragraphMove(data, 1), 200);
+	});
+
+	it('moves the paragraphs below down by the line a paragraph gains in a box anchored at the top', function () {
+		const data = anchoredBox('top');
+		typeAtTheEndOfTheFirstParagraph(data, 'x');
+		nodeassert.strictEqual(paragraphMove(data, 0), 0);
+		nodeassert.strictEqual(paragraphMove(data, 1), 400);
+	});
+
 	it('keeps a right-aligned line at its right edge when a character is typed or deleted', function () {
 		const data = alignedLine('ab', 'right');
 		const typed = predictionTest.predictTextInsert(

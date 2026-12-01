@@ -36,6 +36,7 @@
 namespace drawinglayer::primitive2d
 {
 enum class TextPortionAlign;
+enum class TextPortionVerticalAnchor;
 }
 
 namespace com::sun::star::lang
@@ -150,6 +151,7 @@ class EDITENG_DLLPUBLIC TextHierarchyBreakup : public StripPortionsHelper
     drawinglayer::primitive2d::Primitive2DContainer maParagraphPrimitives;
     basegfx::B2DHomMatrix maNewTransformA;
     basegfx::B2DHomMatrix maNewTransformB;
+    drawinglayer::primitive2d::TextPortionVerticalAnchor meVerticalAnchor;
 
 protected:
     void flushTextPortionPrimitivesToLinePrimitives();
@@ -173,6 +175,13 @@ public:
                          const basegfx::B2DHomMatrix& rNewTransformB);
 
     const drawinglayer::primitive2d::Primitive2DContainer& getTextPortionPrimitives();
+
+    /// The edge of its box that the text keeps when it gains or loses lines, given to every
+    /// text portion made after this call. Unknown until set.
+    void setVerticalAnchor(drawinglayer::primitive2d::TextPortionVerticalAnchor eVerticalAnchor)
+    {
+        meVerticalAnchor = eVerticalAnchor;
+    }
 };
 
 class EDITENG_DLLPUBLIC TextHierarchyBreakupOutliner : public TextHierarchyBreakup

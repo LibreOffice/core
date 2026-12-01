@@ -113,7 +113,8 @@ namespace predictionTest {
 	// numbered from one.
 	export function partOf(fixture: any): cool.VectorPrimitivesData {
 		const objects = fixture.objects as cool.SlideObject[];
-		const ids = objects.map((object, index) => object.id ?? index + 1);
+		// Each object carries its id, as the objects of the engine do.
+		const ids = objects.map((object, index) => (object.id ??= index + 1));
 		return {
 			...fixture,
 			objects: new Map(

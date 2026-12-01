@@ -49,6 +49,7 @@
 #include <vcl/window.hxx>
 #include <comphelper/kit.hxx>
 #include <sdr/primitive2d/sdrtextprimitive2d.hxx>
+#include <drawinglayer/primitive2d/textprimitive2d.hxx>
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include <drawinglayer/processor2d/baseprocessor2d.hxx>
 #include <drawinglayer/primitive2d/maskprimitive2d.hxx>
@@ -551,10 +552,30 @@ namespace
 class TextEditFrameOverlayObject;
 class TextEditHighContrastOverlaySelection;
 
-/// The text of an outliner laid out in an edit showing it in rOutArea, scrolled to rVisArea.
+/// The edge of its box that text in an edit with the anchor mode keeps when it gains or loses
+/// lines.
+drawinglayer::primitive2d::TextPortionVerticalAnchor toVerticalAnchor(EEAnchorMode eAnchorMode)
+{
+    switch (eAnchorMode)
+    {
+        case EEAnchorMode::VCenterLeft:
+        case EEAnchorMode::VCenterHCenter:
+        case EEAnchorMode::VCenterRight:
+            return drawinglayer::primitive2d::TextPortionVerticalAnchor::Middle;
+        case EEAnchorMode::BottomLeft:
+        case EEAnchorMode::BottomHCenter:
+        case EEAnchorMode::BottomRight:
+            return drawinglayer::primitive2d::TextPortionVerticalAnchor::Bottom;
+        default:
+            return drawinglayer::primitive2d::TextPortionVerticalAnchor::Top;
+    }
+}
+
+/// The text of an outliner laid out in an edit showing it in rOutArea, scrolled to rVisArea,
+/// with the anchor mode of that edit.
 drawinglayer::primitive2d::Primitive2DContainer
 createTextEditTextPrimitives(SdrOutliner& rOutliner, const tools::Rectangle& rOutArea,
-                             const tools::Rectangle& rVisArea)
+                             const tools::Rectangle& rVisArea, EEAnchorMode eAnchorMode)
 {
     drawinglayer::primitive2d::Primitive2DContainer aTextPrimitives;
 
@@ -580,6 +601,9 @@ createTextEditTextPrimitives(SdrOutliner& rOutliner, const tools::Rectangle& rOu
     // content if needed. For now, get and compare
     TextHierarchyBreakupBlockText aBreakup(rOutliner, aNewTransformA, aNewTransformB,
                                            aClipRange);
+    // Vertical writing grows sideways, so it names no anchor.
+    if (!bVerticalWriting)
+        aBreakup.setVerticalAnchor(toVerticalAnchor(eAnchorMode));
     rOutliner.StripPortions(aBreakup);
     aTextPrimitives.append(aBreakup.getTextPortionPrimitives());
 
@@ -594,7 +618,7 @@ createTextEditTextPrimitives(const OutlinerView& rOutlinerView)
     if (!pSdrOutliner)
         return drawinglayer::primitive2d::Primitive2DContainer();
     return createTextEditTextPrimitives(*pSdrOutliner, rOutlinerView.GetOutputArea(),
-                                        rOutlinerView.GetVisArea());
+                                        rOutlinerView.GetVisArea(), rOutlinerView.GetAnchorMode());
 }
 
 /// The text being edited wrapped in the same block the text of rObject gets, which carries the
@@ -1050,7 +1074,8 @@ SdrObjEditView::getEmptyTextEditPrimitives(SdrTextObj& rObject)
 
     // a new edit is not scrolled
     drawinglayer::primitive2d::Primitive2DContainer aText(createTextEditTextPrimitives(
-        *pOutliner, aTextRect, tools::Rectangle(Point(), aTextRect.GetSize())));
+        *pOutliner, aTextRect, tools::Rectangle(Point(), aTextRect.GetSize()),
+        rObject.GetOutlinerViewAnchorMode()));
     rObject.EndTextEdit(*pOutliner);
     return inTextBlock(std::move(aText), &rObject);
 }

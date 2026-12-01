@@ -736,6 +736,7 @@ describe('calcPlacedFields', function () {
 			'underline',
 			'underlineAbove',
 			'upright',
+			'verticalAnchor',
 			'weight',
 			'wordLineMode',
 		],
