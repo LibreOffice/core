@@ -121,15 +121,18 @@ class WriterVectorManager extends VectorPartManagerBase {
 	}
 
 	/// Draw the entries of a text document page in paint order, each where its primitives
-	/// start on the page. What printing leaves out is not drawn.
+	/// start on the page. What printing leaves out is not drawn. If drawsEntry is given, only
+	/// the entries it accepts are drawn.
 	renderTextPage(
 		context: CanvasRenderingContext2D,
 		data: cool.VectorPrimitivesData,
+		drawsEntry?: (entry: cool.SlideObject) => boolean,
 	): void {
 		this._setUpRenderer(data, /*editView=*/ false, /*authoredColors=*/ false);
 		for (const id of data.order) {
 			const entry = data.objects.get(id);
 			if (!entry?.primitives || entry.printed === false) continue;
+			if (drawsEntry && !drawsEntry(entry)) continue;
 			const origin = VectorPartManagerBase.entryOrigin(data, entry);
 			if (!origin) continue;
 			// The context comes back as it was, also when a primitive throws.

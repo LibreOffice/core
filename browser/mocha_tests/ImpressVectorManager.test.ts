@@ -2637,6 +2637,39 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(app.file.textCursor.rectangle.x1, 1300);
 		});
 
+		// Typing edits an entry in place, so the object identity alone can't
+		// be used to identify changes. Edits are counted and used in conjunction.
+		it('counts the changes typing makes in place, including replayed', function () {
+			const manager = managerWith('Hi');
+			const entry = (): any =>
+				(manager.requestPart(0, cool.VectorMode.Slides) as any).objects.get(5);
+			const typedInto = entry();
+			nodeassert.strictEqual(manager.entryEdits(typedInto), 0);
+			manager.predictTextInsert('a');
+			sendTheEdit();
+			nodeassert.strictEqual(manager.entryEdits(typedInto), 1);
+
+			// A delta from before the edit replaces the entry, and the edit is replayed on it.
+			sendDelta(manager, 10, 'Hi');
+			nodeassert.notStrictEqual(entry(), typedInto);
+			nodeassert.strictEqual(manager.entryEdits(entry()), 1);
+		});
+
+		it('counts the images and fonts that loaded for each part', function () {
+			const manager: any = managerWith('Hi');
+			// Only the counts matter here, not the redraw the loads ask for.
+			manager._redrawPartsUsing = () => {};
+			const before = manager.resourceLoadsFor('S0');
+			manager._resourcesLoaded(new Set(['S1']));
+			nodeassert.strictEqual(manager.resourceLoadsFor('S0'), before);
+			manager._resourcesLoaded(new Set(['S0']));
+			nodeassert.notStrictEqual(manager.resourceLoadsFor('S0'), before);
+			// One that names no part may be on any of them.
+			const named = manager.resourceLoadsFor('S1');
+			manager._resourcesLoaded(undefined);
+			nodeassert.notStrictEqual(manager.resourceLoadsFor('S1'), named);
+		});
+
 		// Content for the edit's own input includes it, so the edit is dropped
 		// and later content stands as it is.
 		it('shows later content unchanged once the server includes the edit', function () {

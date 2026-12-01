@@ -18,8 +18,9 @@
  * budget.
  *
  * Other sections ask for a redraw often, so the pixels of each page in view are kept on a canvas
- * of its own, and a redraw of a page that did not change copies them. A page too large for the
- * pixel budget, as at a high zoom, is drawn from its primitives at each redraw.
+ * of its own, and a redraw of a page that did not change copies them. Where entries changed, only
+ * their old and new regions are drawn again. A page too large for the pixel budget, as at a high
+ * zoom, is drawn from its primitives at each redraw.
  */
 
 namespace cool {
@@ -32,6 +33,18 @@ namespace cool {
 		/// The pixels of the page with a margin around it, or null for a page that is drawn
 		/// from its primitives at each redraw.
 		canvas: HTMLCanvasElement | null;
+		/// The entries drawn, their paint order, and the changes announced when they were drawn.
+		drawn: Map<number, DrawnEntry>;
+		order: string;
+		changesSeen: number;
+	}
+
+	/// An entry as it was drawn: the object, its count of edits in place, and its extent in
+	/// twips of the page as [left, top, right, bottom], null where not known.
+	interface DrawnEntry {
+		entry: SlideObject;
+		edits: number;
+		extent: number[] | null;
 	}
 
 	export class TextPageVectorSection extends CanvasSectionObject {
@@ -52,7 +65,7 @@ namespace cool {
 			RenderManager.onVectorChanged(this._onVectorChanged);
 			// Text drawn in a font of the browser that was still loading is drawn again in
 			// that font.
-			document.fonts?.addEventListener('loadingdone', this._onVectorChanged);
+			document.fonts?.addEventListener('loadingdone', this._onFontsLoaded);
 		}
 
 		/// The margin kept around a page, in pixels, for what an entry draws beyond its box.
@@ -64,26 +77,32 @@ namespace cool {
 		// The kept pixels of the pages, by page id.
 		private _kept = new Map<string, KeptTextPage>();
 
-		// How many changes of the vector content were announced. Kept pixels made before the
-		// newest one are drawn anew.
+		// Changes announced, and those that may have changed anything, such as the colors of
+		// the view.
 		private _changes = 0;
+		private _changesOfAll = 0;
 
-		// A change of a page, a picture or a font that loaded and a change of the colors of
-		// the view all arrive here, and none of them names the page it changed.
-		private _onVectorChanged = (): void => {
+		// Changes of vector content arrive here and none name the page they changed. answered
+		// contains the ids of the objects the engine replaced, or an empty list for a change
+		// made locally (i.e. predicted typing). If answered is null, anything may have
+		// changed, so every page is redrawn in full.
+		private _onVectorChanged = (answered?: number[]): void => {
 			++this._changes;
+			if (answered === undefined) ++this._changesOfAll;
 			if (app.sectionContainer) app.sectionContainer.requestReDraw();
 		};
 
+		private _onFontsLoaded = (): void => this._onVectorChanged();
+
 		onRemove(): void {
 			RenderManager.offVectorChanged(this._onVectorChanged);
-			document.fonts?.removeEventListener('loadingdone', this._onVectorChanged);
+			document.fonts?.removeEventListener('loadingdone', this._onFontsLoaded);
 			this._kept.clear();
 		}
 
 		// Draw the page from its primitives with its top left at (x, y), in pixels of the
-		// context. A page that cannot be drawn is reported, and the other pages and sections
-		// still draw. True when the whole page was drawn.
+		// context, or only the entries drawsEntry accepts. A page that cannot be drawn is
+		// reported, and the other pages and sections still draw. True when it was drawn.
 		private _renderPage(
 			context: CanvasRenderingContext2D,
 			pageId: string,
@@ -91,12 +110,13 @@ namespace cool {
 			x: number,
 			y: number,
 			scale: number,
+			drawsEntry?: (entry: SlideObject) => boolean,
 		): boolean {
 			context.save();
 			try {
 				context.translate(x, y);
 				context.scale(scale, scale);
-				this._manager.renderTextPage(context, data);
+				this._manager.renderTextPage(context, data, drawsEntry);
 				return true;
 			} catch (error) {
 				app.console.error(
@@ -197,8 +217,8 @@ namespace cool {
 			const height = Math.ceil(y + rectangle[3] * scale) + margin;
 			const paper = cool.VectorColors.documentBackground();
 			const key = [
-				this._changes,
-				data.version,
+				this._changesOfAll,
+				this._manager.resourceLoadsFor(data.partId),
 				scale,
 				x,
 				y,
@@ -210,7 +230,13 @@ namespace cool {
 			].join(':');
 
 			let kept = this._kept.get(pageId);
-			if (!kept || kept.data !== data || kept.key !== key) {
+			const paperRect = [x, y, rectangle[2] * scale, rectangle[3] * scale];
+			if (
+				!kept ||
+				kept.data !== data ||
+				kept.key !== key ||
+				(kept.canvas && !this._redrawChanged(kept, scale, paperRect))
+			) {
 				// An entry may draw beyond its box by half the margin and still be whole.
 				const canvas =
 					(
@@ -224,22 +250,236 @@ namespace cool {
 						this._canvasFor(pageId, width, height, inView)
 					:	null;
 				const context = canvas?.getContext('2d') ?? null;
-				kept = { data, key, canvas: context ? canvas : null };
+				kept = {
+					data,
+					key,
+					canvas: context ? canvas : null,
+					drawn: this._drawnEntries(data),
+					order: data.order.join(),
+					changesSeen: this._changes,
+				};
 				this._kept.set(pageId, kept);
-				if (context) {
-					context.setTransform(1, 0, 0, 1, 0, 0);
-					context.clearRect(0, 0, width, height);
-					// The page draws on its paper here as it does in the section.
-					context.fillStyle = paper;
-					context.fillRect(x, y, rectangle[2] * scale, rectangle[3] * scale);
-					// A page that was not drawn whole is drawn again at the next redraw.
-					if (!this._renderPage(context, pageId, data, x, y, scale))
-						kept.key = '';
-				}
+				// A page that was not drawn whole is drawn again at the next redraw.
+				if (context && !this._drawOn(context, pageId, data, scale, paperRect))
+					kept.key = '';
 			}
 			if (!kept.canvas) return false;
 			this.context.drawImage(kept.canvas, left - margin, top - margin);
 			return true;
+		}
+
+		// Clear the context and draw the page on its paper, as it is drawn in the section.
+		private _drawOn(
+			context: CanvasRenderingContext2D,
+			pageId: string,
+			data: VectorPrimitivesData,
+			scale: number,
+			paperRect: number[],
+			drawsEntry?: (entry: SlideObject) => boolean,
+		): boolean {
+			context.setTransform(1, 0, 0, 1, 0, 0);
+			context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+			context.fillStyle = cool.VectorColors.documentBackground();
+			context.fillRect(paperRect[0], paperRect[1], paperRect[2], paperRect[3]);
+			const [x, y] = paperRect;
+			return this._renderPage(context, pageId, data, x, y, scale, drawsEntry);
+		}
+
+		// Where the entry draws. Text typed here changes an entry in place and can reach past
+		// the box the engine gave it, so such an entry takes in the lines of its text.
+		private _extentOf(
+			data: VectorPrimitivesData,
+			entry: SlideObject,
+		): number[] | null {
+			const { x, y, width, height } = entry;
+			if (
+				x === undefined ||
+				y === undefined ||
+				width === undefined ||
+				height === undefined
+			)
+				return null;
+
+			const extent = [x, y, x + width, y + height];
+			if (!this._manager.entryEdits(entry)) return extent;
+
+			const origin = VectorPartManagerBase.entryOrigin(data, entry);
+			if (!origin) return null;
+
+			// moved: the text is in a container that may move it, so its place is not known.
+			const grow = (primitives: Primitive[], moved: boolean): boolean =>
+				primitives.every((primitive) => {
+					const type = primitive.type ?? '';
+					if (
+						type === TextSimplePortionPrimitive.type ||
+						type === TextDecoratedPortionPrimitive.type
+					) {
+						const { matrix, advances, lineAscent, lineHeight } =
+							primitive as TextSimplePortionPrimitive;
+						if (moved || !matrix || matrix[1] || matrix[2] || !advances)
+							return false;
+						if (lineAscent === undefined || lineHeight === undefined)
+							return false;
+
+						const left = origin.x + matrix[4];
+						const top = origin.y + matrix[5] - lineAscent;
+						const right =
+							left + advances.reduce((sum, advance) => sum + advance, 0);
+						extent[0] = Math.min(extent[0], left);
+						extent[1] = Math.min(extent[1], top);
+						extent[2] = Math.max(extent[2], right);
+						extent[3] = Math.max(extent[3], top + lineHeight);
+					}
+
+					const plain = TextPageVectorSection._plainContainer(type);
+					return (
+						!primitive.children || grow(primitive.children, moved || !plain)
+					);
+				});
+			return grow(entry.primitives ?? [], false) ? extent : null;
+		}
+
+		private _drawnEntries(data: VectorPrimitivesData): Map<number, DrawnEntry> {
+			const drawn = new Map<number, DrawnEntry>();
+			for (const id of data.order) {
+				const entry = data.objects.get(id);
+				if (!entry?.primitives?.length || entry.printed === false) continue;
+
+				const edits = this._manager.entryEdits(entry);
+				drawn.set(id, { entry, edits, extent: this._extentOf(data, entry) });
+			}
+			return drawn;
+		}
+
+		// Rectangles as [left, top, right, bottom]: whether they overlap, and their bounds.
+		private static _overlap(a: number[], b: number[]): boolean {
+			return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+		}
+
+		private static _union(a: number[], b: number[]): number[] {
+			return [0, 1]
+				.map((i) => Math.min(a[i], b[i]))
+				.concat([2, 3].map((i) => Math.max(a[i], b[i])));
+		}
+
+		// Redraw kept pixels where entries changed since they were last drawn. Done in one
+		// rectangle around where each entry drew and where it draws now, half the margin around,
+		// as an entry may draw that far past its box. False when the page should be drawn whole:
+		// when the paint order changed, an extent is not known, an entry reaches past the page,
+		// or the redraw rectangle covers half the page.
+		private _redrawChanged(
+			kept: KeptTextPage,
+			scale: number,
+			paperRect: number[],
+		): boolean {
+			if (kept.changesSeen === this._changes) return true;
+			kept.changesSeen = this._changes;
+
+			const { data, canvas } = kept;
+			if (!canvas || kept.order !== data.order.join()) return false;
+
+			const reach = TextPageVectorSection.keptMargin / 2;
+			const pixels = (e: number[]) => [
+				Math.floor(paperRect[0] + e[0] * scale) - reach,
+				Math.floor(paperRect[1] + e[1] * scale) - reach,
+				Math.ceil(paperRect[0] + e[2] * scale) + reach,
+				Math.ceil(paperRect[1] + e[3] * scale) + reach,
+			];
+
+			const drawn = this._drawnEntries(data);
+			const changed: number[][] = [];
+			for (const [id, is] of drawn) {
+				const was = kept.drawn.get(id);
+				if (was && was.entry === is.entry && was.edits === is.edits) continue;
+				if (!was?.extent || !is.extent) return false;
+				changed.push(pixels(was.extent), pixels(is.extent));
+			}
+			kept.drawn = drawn;
+			if (!changed.length) return true;
+
+			const [pageWidth, pageHeight] = [
+				paperRect[2] / scale,
+				paperRect[3] / scale,
+			];
+			if (
+				!TextPageVectorSection._staysOnPage(
+					data,
+					pageWidth,
+					pageHeight,
+					reach / scale,
+				)
+			)
+				return false;
+
+			// Text cut by a clip comes out the same but a path does not, nor a path in any non-
+			// rectangular clip, so the rectangle grows to take in any non-text entry it reaches.
+			let bounds = changed.reduce(TextPageVectorSection._union);
+			for (let grown = true; grown;) {
+				grown = false;
+				for (const { entry, extent } of drawn.values()) {
+					if (TextPageVectorSection._plainText(entry.primitives)) continue;
+					if (!extent) return false;
+
+					const at = pixels(extent);
+					if (!TextPageVectorSection._overlap(at, bounds)) continue;
+
+					const wider = TextPageVectorSection._union(bounds, at);
+					grown ||= wider.some((value, i) => value !== bounds[i]);
+					bounds = wider;
+				}
+			}
+
+			const [left, top, right, bottom] = bounds;
+			const context = canvas.getContext('2d');
+			if (
+				!context ||
+				(right - left) * (bottom - top) > (canvas.width * canvas.height) / 2
+			)
+				return false;
+
+			context.save();
+			context.beginPath();
+			context.rect(left, top, right - left, bottom - top);
+			context.clip();
+			const drawsEntry = (entry: SlideObject) => {
+				const extent = drawn.get(entry.id ?? -1)?.extent;
+				return (
+					!extent || TextPageVectorSection._overlap(pixels(extent), bounds)
+				);
+			};
+			const done = this._drawOn(
+				context,
+				data.partId,
+				data,
+				scale,
+				paperRect,
+				drawsEntry,
+			);
+			context.restore();
+			return done;
+		}
+
+		// Whether the primitive type draws its children where they are: a group, the text
+		// hierarchy, or what the engine sends decomposed.
+		private static _plainContainer(type: string): boolean {
+			return (
+				type.includes(':') ||
+				type.startsWith('textHierarchy') ||
+				['group', 'objectInfo', 'exclusiveEditView'].includes(type)
+			);
+		}
+
+		// Whether the primitives draw nothing but text, in plain containers.
+		private static _plainText(primitives: Primitive[] | undefined): boolean {
+			return (primitives ?? []).every((primitive) => {
+				const type = primitive.type ?? '';
+				if (type === TextSimplePortionPrimitive.type)
+					return !primitive.children;
+				return (
+					TextPageVectorSection._plainContainer(type) &&
+					TextPageVectorSection._plainText(primitive.children)
+				);
+			});
 		}
 
 		// Keep the pixels of the wanted pages only. A page that was drawn from its primitives

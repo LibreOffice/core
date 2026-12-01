@@ -18,8 +18,13 @@ describe('TextPageVectorSection kept pixels', function () {
 
 	let section: any;
 	let view: CanvasRecorder;
-	// The contexts the pages were drawn into from their primitives, in order.
+	// The contexts the pages were drawn into from their primitives, in order, and which
+	// entries each draw took, undefined for all of them.
 	let drawnInto: any[];
+	let drawnEntries: any[];
+	// How often each entry was changed in place, and the resource loads of every page.
+	let edits: Map<any, number>;
+	let resourceLoads: string;
 	let savedSectionContainer: any;
 
 	// A page with one entry that draws, whose box is given in twips of the page.
@@ -38,14 +43,23 @@ describe('TextPageVectorSection kept pixels', function () {
 			slideWidth: rectangle[2],
 			slideHeight: rectangle[3],
 			objects: new Map([
-				[1, { x, y, width, height, primitives: [{ type: 'group' }] }],
+				[1, { id: 1, x, y, width, height, primitives: [{ type: 'group' }] }],
 			]),
+			order: [1],
 		};
 	}
 
 	// A page whose entry lies well inside it.
 	function page(partId: string): any {
 		return pageWithEntry(partId, 100, 100, 1000, 1000);
+	}
+
+	// The section is made without its constructor, so it has no change listener. This does
+	// what that listener would: answered is the ids of the objects an engine answer
+	// replaced, an empty list for a local change, or nothing when anything may have changed.
+	function announce(answered?: number[]): void {
+		++section._changes;
+		if (answered === undefined) ++section._changesOfAll;
 	}
 
 	function draw(
@@ -71,16 +85,25 @@ describe('TextPageVectorSection kept pixels', function () {
 		app.sectionContainer = undefined as any;
 
 		drawnInto = [];
+		drawnEntries = [];
+		edits = new Map();
+		resourceLoads = '0.0';
 		view = new CanvasRecorder(1000, 800);
 		// The section is made without its constructor, so it adds no listeners, which need the
 		// whole view.
 		section = Object.create(cool.TextPageVectorSection.prototype);
 		section._kept = new Map();
+		section._changesOfAll = 0;
 		section._changes = 0;
 		section.size = [1000, 800];
 		section.context = view;
 		section._manager = {
-			renderTextPage: (context: any) => drawnInto.push(context),
+			renderTextPage: (context: any, _data: any, drawsEntry: any) => {
+				drawnInto.push(context);
+				drawnEntries.push(drawsEntry);
+			},
+			entryEdits: (entry: any) => edits.get(entry) ?? 0,
+			resourceLoadsFor: () => resourceLoads,
 		};
 	});
 
@@ -127,14 +150,13 @@ describe('TextPageVectorSection kept pixels', function () {
 		draw(data);
 		nodeassert.strictEqual(drawnInto.length, 1);
 
-		// A change of the vector content was announced: a delta, a picture or a font.
-		++section._changes;
+		// A change was announced that may have changed anything, such as a font that loaded.
+		++section._changesOfAll;
 		draw(data);
 		nodeassert.strictEqual(drawnInto.length, 2);
 
-		// The page has other content.
+		// The page arrived anew.
 		const changed = page('p1');
-		changed.version = 2;
 		draw(changed);
 		nodeassert.strictEqual(drawnInto.length, 3);
 
@@ -213,6 +235,166 @@ describe('TextPageVectorSection kept pixels', function () {
 		draw(page('p1'), [0, 0], ['p1', 'p2', 'p3']);
 		draw(page('p2'), [0, 0], ['p1', 'p2', 'p3']);
 		nodeassert.strictEqual(draw(page('p3'), [0, 0], ['p1', 'p2', 'p3']), false);
+	});
+
+	describe('a page whose entries changed', function () {
+		// Two entries, the first above the second, as two paragraphs.
+		function twoEntries(): any {
+			const data = pageWithEntry('p1', 100, 100, 1000, 1000);
+			data.objects.set(2, {
+				id: 2,
+				x: 100,
+				y: 3000,
+				width: 1000,
+				height: 500,
+				primitives: [{ type: 'group' }],
+			});
+			data.order = [1, 2];
+			return data;
+		}
+
+		// The rectangles the kept canvas was clipped to, as [x, y, width, height] in its pixels.
+		function clippedTo(): number[][] {
+			return ScratchCanvasStub.recorder(0)
+				.callsOf('rect')
+				.map((call: any) => call.args);
+		}
+
+		it('draws again only where a replaced entry drew and draws now', function () {
+			const data = twoEntries();
+			draw(data);
+			nodeassert.strictEqual(drawnInto.length, 1);
+
+			// An answer of the engine moved the second entry 200 twips down.
+			data.objects.set(2, { ...data.objects.get(2), y: 3200 });
+			announce([2]);
+			nodeassert.strictEqual(draw(data), true);
+
+			// The second entry alone was drawn again on the kept canvas, clipped to one
+			// rectangle around where it drew and where it draws, half the margin around.
+			nodeassert.strictEqual(ScratchCanvasStub.created.length, 1);
+			nodeassert.strictEqual(drawnInto.length, 2);
+			nodeassert.strictEqual(drawnInto[1], ScratchCanvasStub.recorder(0));
+			const drawsEntry = drawnEntries[1];
+			nodeassert.strictEqual(drawsEntry(data.objects.get(1)), false);
+			nodeassert.strictEqual(drawsEntry(data.objects.get(2)), true);
+			nodeassert.deepStrictEqual(clippedTo(), [[18, 308, 116, 86]]);
+			nodeassert.strictEqual(view.callsOf('drawImage').length, 2);
+		});
+
+		it('grows to take in a shape it reaches, but not text', function () {
+			const data = twoEntries();
+			// A shape over the bottom of the second entry and below it, and text right above
+			// the second entry.
+			data.objects.set(3, {
+				id: 3,
+				x: 500,
+				y: 3400,
+				width: 500,
+				height: 1000,
+				primitives: [{ type: 'polygonHairline' }],
+			});
+			data.objects.set(4, {
+				id: 4,
+				x: 100,
+				y: 2500,
+				width: 1000,
+				height: 480,
+				primitives: [{ type: 'textSimplePortion' }],
+			});
+			data.order = [1, 2, 3, 4];
+			draw(data);
+
+			data.objects.set(2, { ...data.objects.get(2) });
+			announce([2]);
+			draw(data);
+			// Down to the bottom of the shape, 4400 twips; the text above is cut.
+			nodeassert.deepStrictEqual(clippedTo(), [[18, 308, 116, 156]]);
+			const drawsEntry = drawnEntries[1];
+			nodeassert.strictEqual(drawsEntry(data.objects.get(3)), true);
+			nodeassert.strictEqual(drawsEntry(data.objects.get(4)), true);
+			nodeassert.strictEqual(drawsEntry(data.objects.get(1)), false);
+		});
+
+		it('copies the pixels when no entry changed', function () {
+			const data = twoEntries();
+			draw(data);
+			draw(data);
+			nodeassert.strictEqual(drawnInto.length, 1);
+		});
+
+		it('compares the entries only after a change was announced', function () {
+			const data = twoEntries();
+			draw(data);
+			// The redraws that other sections ask for copy the pixels without comparing.
+			data.objects.set(2, { ...data.objects.get(2), y: 3200 });
+			draw(data);
+			nodeassert.strictEqual(drawnInto.length, 1);
+			announce([2]);
+			draw(data);
+			nodeassert.strictEqual(drawnInto.length, 2);
+		});
+
+		it('draws the page whole when entries changed places', function () {
+			const data = twoEntries();
+			draw(data);
+			data.order = [2, 1];
+			announce([2]);
+			draw(data);
+			nodeassert.strictEqual(drawnInto.length, 2);
+			nodeassert.strictEqual(drawnEntries[1], undefined);
+		});
+
+		it('draws again where an entry changed in place, with its typed text', function () {
+			const data = twoEntries();
+			// A line of text 700 twips below the top of the entry, beyond its box of 500.
+			data.objects.get(2).primitives = [
+				{
+					type: 'textSimplePortion',
+					matrix: [1, 0, 0, 1, 0, 700],
+					advances: [100, 100],
+					lineAscent: 200,
+					lineHeight: 300,
+				},
+			];
+			draw(data);
+
+			// Typing predicted here changed the entry in place.
+			edits.set(data.objects.get(2), 1);
+			announce([]);
+			draw(data);
+			nodeassert.strictEqual(drawnInto.length, 2);
+			// Where the entry draws now, which takes in the line down to 3800 twips.
+			nodeassert.deepStrictEqual(clippedTo(), [[18, 308, 116, 96]]);
+		});
+
+		it('draws the page whole when typed text is rotated', function () {
+			const data = twoEntries();
+			data.objects.get(2).primitives = [
+				{
+					type: 'textSimplePortion',
+					matrix: [0, 1, -1, 0, 0, 700],
+					advances: [100],
+					lineAscent: 200,
+					lineHeight: 300,
+				},
+			];
+			draw(data);
+			edits.set(data.objects.get(2), 1);
+			announce([]);
+			draw(data);
+			nodeassert.strictEqual(drawnInto.length, 2);
+			nodeassert.strictEqual(drawnEntries[1], undefined);
+		});
+
+		it('draws the page whole when an image or font it names loaded', function () {
+			const data = twoEntries();
+			draw(data);
+			resourceLoads = '0.1';
+			draw(data);
+			nodeassert.strictEqual(drawnInto.length, 2);
+			nodeassert.strictEqual(drawnEntries[1], undefined);
+		});
 	});
 
 	it('keeps the pixels of the wanted pages only', function () {

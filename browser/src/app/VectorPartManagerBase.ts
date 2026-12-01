@@ -117,8 +117,40 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 
 	/// The parts that use a loaded image or font draw again.
 	protected override _resourcesLoaded(partIds: Set<string> | undefined): void {
+		for (const partId of partIds ?? ['']) this._countResourceLoad(partId);
 		this._redrawPartsUsing(partIds);
 		super._resourcesLoaded(partIds);
+	}
+
+	/// A picture made of a form control may be on any part.
+	protected override _onPictureReady(): void {
+		this._countResourceLoad('');
+		super._onPictureReady();
+	}
+
+	// Counts of images and fonts that have finished loading, indexed by the part that uses them.
+	// '' counts loads that may affect any part.
+	private _resourceLoads = new Map<string, number>();
+
+	// Counts of in-place edits made by predicted typing.
+	private _entryEdits = new WeakMap<cool.SlideObject, number>();
+
+	private _countResourceLoad(partId: string): void {
+		this._resourceLoads.set(partId, (this._resourceLoads.get(partId) ?? 0) + 1);
+	}
+
+	resourceLoadsFor(partId: cool.VectorPartGuid): string {
+		return `${this._resourceLoads.get('') ?? 0}.${this._resourceLoads.get(partId) ?? 0}`;
+	}
+
+	entryEdits(entry: cool.SlideObject): number {
+		return this._entryEdits.get(entry) ?? 0;
+	}
+
+	private _editedInPlace(partId: cool.VectorPartGuid, objectId?: number): void {
+		const objects = this._cache.get(partId)?.objects;
+		const entry = objectId === undefined ? undefined : objects?.get(objectId);
+		if (entry) this._entryEdits.set(entry, this.entryEdits(entry) + 1);
 	}
 
 	/// A bitmap that decoded, or turned out unavailable, needs its stand-in no more.
@@ -1447,6 +1479,10 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			},
 		);
 		if (!typed) return false;
+		this._editedInPlace(
+			typed.place.tree.data.partId,
+			typed.place.position.objectId,
+		);
 		const target = typed.place.target;
 		if (target.logical && typed.caretAfter)
 			target.logical.index = typed.caretAfter.index;
@@ -1556,10 +1592,10 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			return;
 		}
 		const tree = this._treeOf(data);
-		const treeChanged = cool.TextPrediction.applyAgain(toReplay, (edit) => ({
-			tree,
-			objectId: edit.objectId,
-		}));
+		const treeChanged = cool.TextPrediction.applyAgain(toReplay, (edit) => {
+			this._editedInPlace(partId, edit.objectId);
+			return { tree, objectId: edit.objectId };
+		});
 		if (!treeChanged) this._abandonEdits(partId);
 		if (treeChanged) {
 			// The newest edit set the caret, replayed or not, unless the caret moved
