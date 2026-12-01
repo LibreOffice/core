@@ -1044,6 +1044,8 @@ void RemoteLinks::removeView(DocumentBroker& docBroker, const std::string& tag)
 {
     docBroker.assertCorrectThread();
 
+    _linkedFiles.removeView(tag);
+
     const auto itView = _views.find(tag);
     if (itView == _views.end())
         return;
@@ -1294,6 +1296,10 @@ std::string RemoteLinks::buildJson(const std::string& tag) const
 
     Poco::JSON::Object::Ptr root = new Poco::JSON::Object();
     root->set("documents", documents);
+    // The files the sections link to, for a view that is told about them.
+    const Poco::JSON::Array::Ptr files = _linkedFiles.buildJson(tag);
+    if (files)
+        root->set("files", files);
 
     std::ostringstream oss;
     root->stringify(oss);
@@ -1323,6 +1329,12 @@ void RemoteLinks::refreshView(DocumentBroker& docBroker, const std::string& tag)
     session->sendTextFrame(message);
 }
 
+void RemoteLinks::refreshFiles(DocumentBroker& docBroker)
+{
+    for (const std::string& tag : docBroker.getSessionIds())
+        refreshFiles(docBroker, tag);
+}
+
 void RemoteLinks::refreshAllViews(DocumentBroker& docBroker)
 {
     for (const std::string& tag : docBroker.getSessionIds())
@@ -1345,6 +1357,7 @@ void RemoteLinks::dumpState(std::ostream& os) const
            << (itName == _namedSourceNames.end() ? std::string()
                                                  : Anonymizer::anonymize(itName->second));
     }
+    _linkedFiles.dumpState(os);
     os << "\n  sources the document keeps with no link: " << _keptOnlySources.size();
     for (const std::string& name : _keptOnlySources)
         os << "\n    " << Anonymizer::anonymize(name);

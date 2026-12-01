@@ -33,6 +33,16 @@
 #include <string>
 #include <string_view>
 
+namespace
+{
+/// Whether a message tells the client how the linked files are: a remotelinks: list with files.
+bool isFilesMessage(const std::string_view message)
+{
+    return message.starts_with("remotelinks:") &&
+           message.find("\"files\"") != std::string_view::npos;
+}
+} // namespace
+
 class UnitLinkedFilesOtherKind : public WopiTestServer
 {
     STATE_ENUM(Phase, Load, WaitStatus, Done)
@@ -75,7 +85,7 @@ public:
     bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
                                       const bool /*flush*/, int& /*unitReturn*/) override
     {
-        if (_phase != Phase::WaitStatus || !message.starts_with("linkedfilestatus:"))
+        if (_phase != Phase::WaitStatus || !isFilesMessage(message))
             return false;
 
         TST_LOG("The client is told: " << message);

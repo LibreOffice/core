@@ -511,31 +511,6 @@ linkedfile check
     sourceModifiedTime of linkedfiles:): only then can the client tell that a
     file changed since. No content is fetched before the user allows it.
 
-linkedfilestatus: {"files":[{"id":"<path>","state":"<state>",
-                             "sourceModifiedTime":"<time>",
-                             "lastModifiedTime":"<time>",
-                             "persistentLink":"<reference>",
-                             "newPath":"<path>"},...]}
-
-    Sent by the server to a view that may change a text document whose
-    storage says SupportsLinkAccess, whenever it learned how the
-    files the document links to are: after the check at load, linkedfile
-    check, the files are fetched or read anew, and a relink. The status is
-    the one this view learned; when another view reads a file anew or
-    relinks one, this view is sent what the document keeps of the files
-    now, and what the storage says is as this view last heard. One entry per
-    file, by its path relative to the document as in linkedfiles:. state is
-    available (the storage gives the file), moved (the storage found it by
-    its reference elsewhere, at newPath, see linkedfile relink), missing (the
-    storage knows nothing of it), noaccess (the user may not read it), failed
-    (no answer, or no copy came) or notchecked (the storage was not asked).
-    sourceModifiedTime is when the file was last modified as the document
-    read it, lastModifiedTime when it was last modified as the storage said,
-    either empty when not known: a file is outdated when both are known and
-    they differ. persistentLink is the storage's reference for the file, or
-    the one the document kept. A document that never linked to a file in the
-    view gets no such message.
-
 linkedfile source id=<path> file=<staged name> [source=<reference>] [time=<time>]
 
     Sent by the server alone, never by a client: the kit reads the linked file
@@ -1837,6 +1812,35 @@ remotelinks: <json>
     reach it, and 'failed' any other answer or none. A source that is
     'resolved' is the remote link the storage named. See remotelinkresolve
     for asking again.
+
+    The list also carries a files array, the files the sections of a text
+    document link to, the chapters of a master document for example, for a
+    view that may change the document, whose storage says SupportsLinkAccess,
+    once the document links to any file:
+
+        { "id": "<path of the file relative to the document, as in
+                  linkedfiles:>",
+          "state": "available|moved|missing|noaccess|failed|notchecked",
+          "sourceModifiedTime": "<when the file was last modified as the
+                                  document read it>",
+          "lastModifiedTime": "<when it was last modified as the storage said>",
+          "persistentLink": "<the storage's reference for the file, or the one the
+                             document kept>",
+          "newPath": "<where a moved file is now, relative to the document>" }
+
+    The files and what the document keeps of each are the same for every
+    view; what the storage said of a file is the view's own, as each view
+    asks the storage with its own access, after the check at load,
+    linkedfile check, when files are fetched or read anew, and after a
+    relink. When a view reads a file anew or relinks one, every view is
+    sent the list again. 'available' means the storage gives the file,
+    'moved' that it found it by its reference at newPath (see linkedfile
+    relink), 'missing' that it knows nothing of it, 'noaccess' that the user
+    may not read it, 'failed' that there was no answer or no copy came, and
+    'notchecked' that the view did not ask. Either time is empty when not
+    known, also when the document read the file anew since the view heard
+    the storage's time; a file is outdated when both are known and differ.
+    A client that knows no files array ignores it.
 
 remotedoccommandresult: source=<encoded persistent link>\n<inner server frame>
 

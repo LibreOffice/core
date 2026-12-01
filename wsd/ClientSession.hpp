@@ -469,19 +469,6 @@ public:
         bool unreadable = false;
     };
 
-    /// How a linked file is, for the client. The state is one of available, moved, missing,
-    /// noaccess, failed and notchecked, as far as the storage said. The document keeps the
-    /// storage's reference for the file and when the file was last modified as its section read
-    /// it; the storage gives its reference and says when the file was last modified now.
-    struct LinkedFileStatus
-    {
-        std::string state = "notchecked";
-        std::string documentSource;
-        std::string documentModifiedTime;
-        std::string persistentLink;
-        std::string lastModifiedTime;
-    };
-
 #if !MOBILEAPP
     /// Takes the source documents named by the slide links the document reports, so that a
     /// source the storage listed no remote link for is still known by its name.
@@ -527,12 +514,12 @@ public:
     void noteLinkedFileAnswer(const std::string& relativePath,
                               const StorageLinkAccess::Entry& entry);
 
-    /// Sends the client how each linked file is, see LinkedFileStatus.
-    void sendLinkedFileStatus();
+    /// What the storage said of the linked file id to this view, kept by the document with the
+    /// linked files, or null for a file the document does not link to.
+    LinkedFiles::Answer* linkedFileAnswer(const std::string& id);
 
-    /// Another session read a linked file anew or relinked one: a client that was told how the
-    /// files are is told again, with what the document keeps of them now.
-    void refreshLinkedFileStatus(const std::shared_ptr<DocumentBroker>& docBroker);
+    /// Sends the client the remote links list, with how the linked files are, when it changed.
+    void tellLinkedFiles();
 
     /// The client asks to read linked files anew, or what the storage has of them.
     bool handleLinkedFileRequest(const StringVector& tokens,
@@ -1081,10 +1068,6 @@ private:
     std::deque<LinkedFilesListRequest> _linkedFilesLists;
     /// The linked files were checked with the storage once the view was loaded.
     bool _linkedFilesLoadChecked = false;
-    /// How each linked file is, by its path relative to the document, see LinkedFileStatus.
-    std::map<std::string, LinkedFileStatus> _linkedFileStatus;
-    /// The last linkedfilestatus: the client was sent, without its prefix.
-    std::string _linkedFileStatusSent = "{\"files\":[]}";
     /// The linked files being relinked, by the path the document links to them with.
     std::set<std::string> _linkedFileRelinks;
     /// The kit was told that the storage gives the file the user picks for a new link.
@@ -1099,9 +1082,6 @@ private:
         std::string lastModifiedTime;
     };
     std::map<std::string, LinkedFileOrigin> _linkedFileOrigins;
-    /// Where a linked file found by its reference is now, relative to the document, by the path
-    /// the document links to it with, when the storage said so.
-    std::map<std::string, std::string> _linkedFileMoves;
     /// The id of the pick of a file to link to that the kit asked the client for and the client
     /// did not answer yet, or -1. The client keeps one such request at a time.
     int _openLinkPick = -1;

@@ -16,8 +16,8 @@
  * document lists, so they are seen without scrolling. Each file has the badge a source of linked slides has, and
  * the user can read a chapter, or every one, anew, ask the storage again, and
  * link a chapter to where its file moved. The server tells how the files are
- * with linkedfilestatus:, to a view that may change the document, when the
- * storage answers for them.
+ * in the remote links list, next to the sources of slides, to a view that may
+ * change the document, when the storage answers for them.
  */
 
 /* global app _ */
@@ -33,7 +33,7 @@ class LinkedChapters {
     this.map = map;
     this.container = container;
 
-    map.on('linkedfilestatus', this.refresh, this);
+    map.on('remotelinks', this.refresh, this);
     app.events.on('updatepermission', this.refresh.bind(this));
     this.refresh();
   }

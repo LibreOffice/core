@@ -16,7 +16,9 @@
  * the server check the chapter once a view that may change the document is loaded, when the
  * storage answers for the files a document links to. Here the storage is asked nothing, neither
  * once the view is loaded nor when its client asks, and the client is told nothing about the
- * chapter, though it may still read which files the document links to.
+ * chapter, though it may still read which files the document links to. And a view that may
+ * change a text document that links to no file, on a storage that answers for linked files: it
+ * is sent no remote links list at all.
  */
 
 #include <config.h>
@@ -34,6 +36,16 @@
 #include <string>
 #include <string_view>
 
+namespace
+{
+/// Whether a message tells the client how the linked files are: a remotelinks: list with files.
+bool isFilesMessage(const std::string_view message)
+{
+    return message.starts_with("remotelinks:") &&
+           message.find("\"files\"") != std::string_view::npos;
+}
+} // namespace
+
 class UnitLinkedFilesReadOnly : public WopiTestServer
 {
     STATE_ENUM(Phase, Load, WaitRefused, WaitList, WaitQuiet, Done)
@@ -42,23 +54,33 @@ class UnitLinkedFilesReadOnly : public WopiTestServer
     bool _loadSent = false;
     bool _commandDue = false;
     std::chrono::steady_clock::time_point _listed;
-    /// The view may not change the document, or else its storage does not answer for the files
-    /// the document links to.
-    const bool _readOnly;
 
 public:
-    UnitLinkedFilesReadOnly(const std::string& name, bool readOnly)
-        : WopiTestServer(name, "master-status.odm")
+    /// The view may not change the master document; its storage does not answer for the files
+    /// the master document links to; or the document links to no file.
+    enum class Kind
+    {
+        ReadOnly,
+        NoLinkAccess,
+        NoLinks
+    };
+
+private:
+    const Kind _kind;
+
+public:
+    UnitLinkedFilesReadOnly(const std::string& name, Kind kind)
+        : WopiTestServer(name, kind == Kind::NoLinks ? "hello.odt" : "master-status.odm")
         , _phase(Phase::Load)
-        , _readOnly(readOnly)
+        , _kind(kind)
     {
     }
 
     void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
                              Poco::JSON::Object::Ptr& fileInfo) override
     {
-        fileInfo->set("UserCanWrite", !_readOnly);
-        fileInfo->set("SupportsLinkAccess", _readOnly);
+        fileInfo->set("UserCanWrite", _kind != Kind::ReadOnly);
+        fileInfo->set("SupportsLinkAccess", _kind != Kind::NoLinkAccess);
     }
 
     bool handleHttpRequest(const Poco::Net::HTTPRequest& request, std::istream& message,
@@ -77,9 +99,15 @@ public:
     bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
                                       const bool /*flush*/, int& /*unitReturn*/) override
     {
-        if (message.starts_with("linkedfilestatus:"))
+        if (isFilesMessage(message))
         {
             failTest("The client was told how the linked files are");
+            return false;
+        }
+        // The document has no remote link either, so the client is sent no list.
+        if (message.starts_with("remotelinks:"))
+        {
+            failTest("The client was sent a remote links list: " + std::string(message));
             return false;
         }
 
@@ -106,7 +134,9 @@ public:
     {
         TST_LOG("onDocumentLoaded: [" << message << ']');
         LOK_ASSERT_STATE(_phase, Phase::Load);
-        TRANSITION_STATE(_phase, Phase::WaitRefused);
+        // A view that may change a document whose storage answers for linked files may check
+        // them; it has none.
+        TRANSITION_STATE(_phase, _kind == Kind::NoLinks ? Phase::WaitList : Phase::WaitRefused);
         _commandDue = true;
         return true;
     }
@@ -142,10 +172,14 @@ public:
 
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[3]{
-        new UnitLinkedFilesReadOnly("UnitLinkedFilesReadOnly", /*readOnly=*/true),
-        new UnitLinkedFilesReadOnly("UnitLinkedFilesNoLinkAccess", /*readOnly=*/false), nullptr
-    };
+    return new UnitBase*[4]{ new UnitLinkedFilesReadOnly("UnitLinkedFilesReadOnly",
+                                                         UnitLinkedFilesReadOnly::Kind::ReadOnly),
+                             new UnitLinkedFilesReadOnly(
+                                 "UnitLinkedFilesNoLinkAccess",
+                                 UnitLinkedFilesReadOnly::Kind::NoLinkAccess),
+                             new UnitLinkedFilesReadOnly("UnitLinkedFilesNoLinks",
+                                                         UnitLinkedFilesReadOnly::Kind::NoLinks),
+                             nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -26,8 +26,8 @@ interface LinkStatusBadge {
 	label: string;
 }
 
-// How a file a text document links to is, as the server says in
-// linkedfilestatus:, by its path relative to the document.
+// How a file a text document links to is, as the server says in the files of
+// remotelinks:, by its path relative to the document.
 interface LinkedFileStatus {
 	id: string;
 	// available, moved, missing, noaccess, failed or notchecked.

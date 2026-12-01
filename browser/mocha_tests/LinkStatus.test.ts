@@ -115,8 +115,8 @@ describe('LinkedChapters', function () {
 	// The server tells how the files are.
 	function told(files: LinkedFileStatus[]): void {
 		app.linkedFileStatus = files;
-		const listener = listeners.get('linkedfilestatus');
-		nodeassert.ok(listener, 'nothing listens for linkedfilestatus');
+		const listener = listeners.get('remotelinks');
+		nodeassert.ok(listener, 'nothing listens for remotelinks');
 		listener({ files: files });
 	}
 

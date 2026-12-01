@@ -50,6 +50,12 @@ constexpr std::string_view NewPathB = "chapters/b.odt";
 /// The file on the WOPI host, and the token the storage gives for it.
 constexpr std::string_view ChapterWopiPath = "/wopi/files/chapter";
 constexpr std::string_view ChapterToken = "chaptertoken";
+/// Whether a message tells the client how the linked files are: a remotelinks: list with files.
+bool isFilesMessage(const std::string_view message)
+{
+    return message.starts_with("remotelinks:") &&
+           message.find("\"files\"") != std::string_view::npos;
+}
 } // namespace
 
 class UnitLinkedFilesMovedCheck : public WopiTestServer
@@ -262,7 +268,7 @@ public:
             return false;
         }
 
-        if (!message.starts_with("linkedfilestatus:"))
+        if (!isFilesMessage(message))
             return false;
         TST_LOG("The client is told: " << message);
 

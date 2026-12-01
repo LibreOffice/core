@@ -64,7 +64,7 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Master document', { testIs
 				if (typeof message !== 'string' || !message.startsWith('linkedfile '))
 					send.apply(null, arguments);
 			}).as('sent');
-			win.app.socket._onMessage({ textMsg: 'linkedfilestatus: ' + JSON.stringify({ files: [
+			win.app.socket._onMessage({ textMsg: 'remotelinks: ' + JSON.stringify({ documents: [], files: [
 				{ id: 'present.odt', state: 'available', sourceModifiedTime: '2026-11-01T08:00:00Z',
 				  lastModifiedTime: '2026-11-30T10:00:00.000000Z', persistentLink: 'reference-1' },
 				{ id: 'missing.odt', state: 'moved', sourceModifiedTime: '', lastModifiedTime: '',

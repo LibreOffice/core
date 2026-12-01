@@ -888,9 +888,24 @@ public:
                                   const std::shared_ptr<ClientSession>& session) const;
 
 #if !MOBILEAPP
-    /// The files the document links to changed in session, which read one anew or relinked one:
-    /// the other sessions tell their clients how the files are now.
-    void linkedFilesChanged(const std::shared_ptr<ClientSession>& session);
+    /// The files the sections of the document link to, which the remote links list reports.
+    LinkedFiles& getLinkedFiles() { return _remoteLinks.linkedFiles(); }
+
+    /// What the view tag is told about the linked files changed, or what every view is told
+    /// without a tag: the clients are sent the remote links list again, when it changed.
+    void linkedFilesChanged(const std::string& tag) { _remoteLinks.refreshFiles(*this, tag); }
+    void linkedFilesChanged() { _remoteLinks.refreshFiles(*this); }
+
+    /// What the document keeps of the linked files changed: the views other than tag are sent
+    /// the remote links list again, when it changed.
+    void linkedFilesChangedForOthers(const std::string& tag)
+    {
+        for (const std::string& other : getSessionIds())
+        {
+            if (other != tag)
+                _remoteLinks.refreshFiles(*this, other);
+        }
+    }
 #endif // !MOBILEAPP
 
     /// Broadcasts 'blockui' command to all users with an optional message.

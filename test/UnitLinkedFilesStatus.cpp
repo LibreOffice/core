@@ -54,6 +54,12 @@ constexpr std::string_view ChapterReference = "chapter-reference-1";
 /// The file on the WOPI host, and the token the storage gives for it.
 constexpr std::string_view ChapterWopiPath = "/wopi/files/chapter";
 constexpr std::string_view ChapterToken = "chaptertoken";
+/// Whether a message tells the client how the linked files are: a remotelinks: list with files.
+bool isFilesMessage(const std::string_view message)
+{
+    return message.starts_with("remotelinks:") &&
+           message.find("\"files\"") != std::string_view::npos;
+}
 } // namespace
 
 class UnitLinkedFilesStatus : public WopiTestServer
@@ -100,7 +106,7 @@ class UnitLinkedFilesStatus : public WopiTestServer
         socket->sendAndShutdown(httpResponse);
     }
 
-    /// The one file of a linkedfilestatus: message.
+    /// The one linked file of a remotelinks: message.
     Poco::JSON::Object::Ptr readStatus(const std::string_view message)
     {
         Poco::JSON::Object::Ptr object;
@@ -232,7 +238,7 @@ public:
     bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
                                       const bool /*flush*/, int& /*unitReturn*/) override
     {
-        if (!message.starts_with("linkedfilestatus:"))
+        if (!isFilesMessage(message))
             return false;
 
         TST_LOG("The client is told: " << message);

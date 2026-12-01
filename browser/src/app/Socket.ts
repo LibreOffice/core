@@ -1604,15 +1604,11 @@ class Socket {
 		} else if (textMsg.startsWith('remotelinks:')) {
 			const links = JSON.parse(textMsg.substring('remotelinks:'.length + 1));
 			app.remoteLinks = links.documents || [];
+			// The files the sections of a text document link to, next to the
+			// sources of slides.
+			app.linkedFileStatus = links.files || [];
 			this._map.fire('remotelinks', {
 				documents: app.remoteLinks,
-			});
-		} else if (textMsg.startsWith('linkedfilestatus:')) {
-			const status = JSON.parse(
-				textMsg.substring('linkedfilestatus:'.length + 1),
-			);
-			app.linkedFileStatus = status.files || [];
-			this._map.fire('linkedfilestatus', {
 				files: app.linkedFileStatus,
 			});
 		} else if (textMsg.startsWith('linktoken:')) {

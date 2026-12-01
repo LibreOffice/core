@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <wsd/LinkedFiles.hpp>
 #include <wsd/RemoteLink.hpp>
 
 #include <Poco/JSON/Object.h>
@@ -137,6 +138,19 @@ public:
 
     /// Sends the given view its own remote links list.
     void sendTo(const std::shared_ptr<ClientSession>& session);
+
+    /// The files the sections of the document link to, which the list reports to the views that
+    /// are told about them, next to the sources of slides.
+    LinkedFiles& linkedFiles() { return _linkedFiles; }
+
+    /// Re-sends the list to the view tag when what it is told about the linked files changed, or
+    /// to every view without a tag. A view that is not told about the files is sent nothing.
+    void refreshFiles(DocumentBroker& docBroker, const std::string& tag)
+    {
+        if (_linkedFiles.hasView(tag))
+            refreshView(docBroker, tag);
+    }
+    void refreshFiles(DocumentBroker& docBroker);
 
     /// The persistent link the remote link at the given WOPISrc is bound to. Empty when no
     /// remote link is recorded at that address.
@@ -329,6 +343,9 @@ private:
 
     /// The remote link sources the document knows, keyed by their docKey.
     std::map<std::string, RemoteLink> _entries;
+
+    /// The files the sections of the document link to, see linkedFiles().
+    LinkedFiles _linkedFiles;
 
     /// The source documents the open document's own content names, by the persistent link its
     /// pages record, in the order the document names them. One a remote link is bound to is
