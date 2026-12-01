@@ -73,6 +73,7 @@
 #include <wsd/ClientRequestDispatcher.hpp>
 #include <wsd/CollabBroker.hpp>
 #include <wsd/DocumentBroker.hpp>
+#include <wsd/FilePlugin.hpp>
 #include <wsd/McpUploads.hpp>
 #include <wsd/PreviewCache.hpp>
 #if !MOBILEAPP
@@ -2702,9 +2703,14 @@ void COOLWSD::innerInitialize(Poco::Util::Application& self)
 #if !MOBILEAPP
         // The slide previews are kept beside the cached config files, in a directory of their
         // own that only coolwsd reaches: the cache is outside the child roots. Without a cache
-        // path, or with the cache switched off, nothing is cached.
+        // path, or with the cache switched off, nothing is cached. Nor with a file plugin, which
+        // decides for each user whether they may have a document, while the cache serves all.
+        const bool filePluginEnabled = FilePlugin::isEnabled();
+        if (filePluginEnabled)
+            LOG_INF("Slide previews are not cached, because documents pass through a file plugin");
         const std::string previewPath =
-            path.empty() || !ConfigUtil::getConfigValue<bool>("preview_cache[@enable]", true)
+            path.empty() || filePluginEnabled ||
+                    !ConfigUtil::getConfigValue<bool>("preview_cache[@enable]", true)
                 ? std::string()
                 : Poco::Path(path, Cache::PreviewsDirName).toString();
         PreviewCache::initialize(
@@ -3015,8 +3021,17 @@ void COOLWSD::innerInitialize(Poco::Util::Application& self)
 
     COOLWSD::NumConnections = 0;
 
-    // Command Tracing.
-    if (ConfigUtil::getConfigValue<bool>(conf, "trace[@enable]", false))
+    // Command Tracing. The trace holds what the users type, and can hold a snapshot of each
+    // document, all readable. So it is off when documents pass through a file plugin.
+    bool traceEnabled = ConfigUtil::getConfigValue<bool>(conf, "trace[@enable]", false);
+#if !MOBILEAPP
+    if (traceEnabled && FilePlugin::isEnabled())
+    {
+        LOG_WRN("Command tracing is off, because documents pass through a file plugin");
+        traceEnabled = false;
+    }
+#endif // !MOBILEAPP
+    if (traceEnabled)
     {
         const auto path = ConfigUtil::getConfigValue<std::string>(conf, "trace.path", "");
         const auto recordOutgoing =

@@ -29,6 +29,7 @@
 #include <wopi/StorageConnectionManager.hpp>
 #include <wsd/Auth.hpp>
 #include <wsd/Exceptions.hpp>
+#include <wsd/FilePlugin.hpp>
 #include <wsd/HostUtil.hpp>
 #include <wsd/ProofKey.hpp>
 
@@ -223,7 +224,15 @@ WopiStorage::WOPIFileInfo::WOPIFileInfo(const FileInfo& fileInfo, Poco::JSON::Ob
     JsonUtil::findJSONValue(object, "UserFriendlyName", _username);
     JsonUtil::findJSONValue(object, "TemplateSaveAs", _templateSaveAs);
     JsonUtil::findJSONValue(object, "TemplateSource", _templateSource);
-    _thumbnailSizes = parseThumbnailSizes(object->getArray("ThumbnailSizes"));
+    // A thumbnail is a readable picture of the document, and a file plugin keeps the document
+    // encrypted in storage. So storage gets no thumbnails.
+    if (FilePlugin::isEnabled())
+    {
+        if (object->has("ThumbnailSizes"))
+            LOG_INF("Ignoring ThumbnailSizes, because documents pass through a file plugin");
+    }
+    else
+        _thumbnailSizes = parseThumbnailSizes(object->getArray("ThumbnailSizes"));
 
     // UserFriendlyName is used as the Author when loading the document.
     // If it's missing, document loading fails. Since the UserFriendlyName

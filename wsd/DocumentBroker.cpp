@@ -57,6 +57,7 @@
 #include <wsd/PreviewSession.hpp>
 #endif
 #include <wsd/Exceptions.hpp>
+#include <wsd/FilePlugin.hpp>
 #include <wsd/FileServer.hpp>
 #include <wsd/HostUtil.hpp>
 #include <wsd/PlatformDesktop.hpp>
@@ -1788,7 +1789,14 @@ bool DocumentBroker::doDownloadDocument(const Authorization& auth,
                                                         getJailRoot(), localPath))
                   .toString();
 
-    if (Log::isEnabled(Log::Level::INF))
+    // The log gets no digest of a document that a file plugin decrypted, because a digest
+    // confirms a guess of the content.
+#if !MOBILEAPP
+    const bool filePluginEnabled = FilePlugin::isEnabled();
+#else
+    const bool filePluginEnabled = false;
+#endif
+    if (Log::isEnabled(Log::Level::INF) && !filePluginEnabled)
     {
         std::ifstream istr;
         FileUtil::openFileToIFStream(localFilePath, istr, std::ios::in | std::ios::binary);
@@ -1814,14 +1822,23 @@ bool DocumentBroker::doDownloadDocument(const Authorization& auth,
     _filename = filename;
     if constexpr (!Util::isMobileAppBuild())
     {
-        _quarantine = std::make_unique<Quarantine>(*this, _filename);
-
-        // Keep the document as it was opened, so it is there even when the kit goes away before
-        // its first save. The jail, and the file in it, may be gone by the time we learn that.
-        if (Quarantine::isEnabled())
+        // The quarantine keeps the document as the kit saved it, which is the decrypted document
+        // when a file plugin passes it.
+        if (filePluginEnabled)
+            LOG_INF("No quarantine for [" << _docKey
+                                          << "], because it passes through a file plugin");
+        else
         {
-            _quarantine->markOpen();
-            _quarantine->quarantineFile(localFilePath, /*copy=*/true);
+            _quarantine = std::make_unique<Quarantine>(*this, _filename);
+
+            // Keep the document as it was opened, so it is there even when the kit goes away
+            // before its first save. The jail, and the file in it, may be gone by the time we
+            // learn that.
+            if (Quarantine::isEnabled())
+            {
+                _quarantine->markOpen();
+                _quarantine->quarantineFile(localFilePath, /*copy=*/true);
+            }
         }
     }
     else if (templateSource.empty())
