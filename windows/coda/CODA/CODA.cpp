@@ -197,6 +197,8 @@ struct DocumentTab
     // The temporary copy of the remote document that the kit has open.
     std::string remoteCopyPath;
     bool isFirstPageLoaded = false;
+    // A page opened this window with no address.
+    bool isOpenedEmpty = false;
     std::string editorForm;
     std::string editorFormUrl;
     // The form's Origin header named the integrator. Nextcloud's says "null" (Referrer-Policy:
@@ -6733,7 +6735,11 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
     wil::unique_cotaskmem_string address;
     args->get_Uri(&address);
     const std::string targetOrigin = originOf(address.get());
-    if (targetOrigin == account->accountOrigin)
+    const std::string url = Util::wide_string_to_string(address.get());
+    // A window opened empty loads about:blank before its opener gives it an address.
+    const bool isEmptyWindow = account->isOpenedEmpty && !account->isFirstPageLoaded
+                               && Uri::isEmptyAddress(url);
+    if (targetOrigin == account->accountOrigin || isEmptyWindow)
         return;
 
     BOOL isUserInitiated = FALSE;
@@ -6763,6 +6769,15 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
     }
 
     args->put_Cancel(TRUE);
+
+    wil::unique_cotaskmem_string current;
+    account->webView->get_Source(&current);
+    const bool openedEmpty = Uri::isEmptyAddress(Util::wide_string_to_string(current.get()));
+    if (!account->isFirstPageLoaded && openedEmpty)
+    {
+        LOG_INF("Closing the empty window whose address went to another site");
+        PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
+    }
 
     if (!isUserInitiated || isRedirected)
     {
@@ -6975,9 +6990,37 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
 
     wil::unique_cotaskmem_string address;
     args->get_Uri(&address);
-    if (originOf(address.get()) != account->accountOrigin)
+    const std::string requested = Util::wide_string_to_string(address.get());
+
+    wil::com_ptr<ICoreWebView2FrameInfo> frame;
+    if (const auto args3 = wil::try_com_query<ICoreWebView2NewWindowRequestedEventArgs3>(args))
+        args3->get_OriginalSourceFrameInfo(&frame);
+
+    wil::unique_cotaskmem_string frameSource;
+    if (frame)
+        frame->get_Source(&frameSource);
+
+    // A new window has the origin of the frame that asked for it until a page commits there, so
+    // only a frame on the account's site gets an account window.
+    const bool isEmpty = Uri::isEmptyAddress(requested);
+    const bool isFromAccountSite = frameSource && originOf(frameSource.get()) == account->accountOrigin;
+    if (isEmpty && !isFromAccountSite)
+    {
+        LOG_WRN("An empty window was refused: the frame that asked is not on the account's site");
+        return;
+    }
+
+    const bool isOtherSite = originOf(address.get()) != account->accountOrigin;
+    if (!isEmpty && isOtherSite)
     {
         LOG_INF("Opening a new window of an account window in the system browser");
+        openInSystemBrowser(account->hWnd, address.get());
+        return;
+    }
+
+    if (!isFromAccountSite)
+    {
+        LOG_INF("A frame from another site asked for a new window, so the browser opens it");
         openInSystemBrowser(account->hWnd, address.get());
         return;
     }
@@ -6990,7 +7033,7 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     }
 
     // put_NewWindow needs the scripts added before it, and the request filters added after it.
-    const auto openIn = [args = wil::com_ptr(args), deferral](DocumentTab* opened)
+    const auto openIn = [args = wil::com_ptr(args), deferral, isEmpty](DocumentTab* opened)
     {
         if (!opened)
         {
@@ -7007,6 +7050,7 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
             return;
         }
 
+        opened->isOpenedEmpty = isEmpty;
         filterAccountRequests(*opened);
         deferral->Complete();
     };
@@ -7015,14 +7059,24 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     makeAccountWindow(account->accountOrigin, openIn);
 }
 
+// The about:blank of an empty window does not count as its first page.
 static void finishAccountNavigation(int accountTabId,
                                     ICoreWebView2NavigationCompletedEventArgs* args)
 {
+    DocumentTab* account = findTab(accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The account window closed before its page loaded");
+        return;
+    }
+
     BOOL isSuccess = FALSE;
     args->get_IsSuccess(&isSuccess);
 
-    DocumentTab* account = findTab(accountTabId);
-    if (account && isSuccess)
+    wil::unique_cotaskmem_string source;
+    account->webView->get_Source(&source);
+    const bool isEmpty = Uri::isEmptyAddress(Util::wide_string_to_string(source.get()));
+    if (isSuccess && !isEmpty)
         account->isFirstPageLoaded = true;
 }
 
