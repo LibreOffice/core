@@ -188,6 +188,9 @@ private:
     enum class MessageResult : std::uint8_t
     {
         ServedAsync,
+        /// Served asynchronously, and the body stays in the input buffer to be read after the
+        /// socket moves to another poll.
+        ServedAsyncBodyPending,
         ServedSync,
         Ignore
     };

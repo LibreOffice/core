@@ -753,18 +753,14 @@ void launchAsyncCheckFileInfo(
 }
 
 void socketEraseConsumedBytes(const std::shared_ptr<StreamSocket>& socket, size_t headerSize,
-                              size_t contentSize, bool servedSync)
+                              size_t contentSize, bool eraseBody)
 {
     if( socket->getInBuffer().size() > 0 ) // erase request from inBuffer if not cleared by ignoreInput
     {
         // Remove the request header from our input buffer
         socket->eraseFirstInputBytes(headerSize);
-        if (servedSync)
-        {
-            // Remove the request body from our input buffer, as it has been served (synchronously)
-            // See cool#9621, commit 895c224efae9c21f0481e2fbf024a015656a5a97 and cool#10042
+        if (eraseBody)
             socket->eraseFirstInputBytes(contentSize);
-        }
     }
 }
 #endif // !MOBILEAPP
@@ -1232,11 +1228,11 @@ void ClientRequestDispatcher::handleFullMessage(Poco::Net::HTTPRequest& request,
     if (result == MessageResult::Ignore)
         return;
 
-    assert(result == MessageResult::ServedSync || result == MessageResult::ServedAsync);
     bool servedSync = result == MessageResult::ServedSync;
 
     if (eraseMessageFromSocket)
-        socketEraseConsumedBytes(socket, headerSize, contentSize, servedSync);
+        socketEraseConsumedBytes(socket, headerSize, contentSize,
+                                 result != MessageResult::ServedAsyncBodyPending);
 
     finishedMessage(request, socket, servedSync, preInBufferSz);
 }
@@ -1252,6 +1248,7 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
 
     // denotes whether the request has been served synchronously
     bool servedSync = false;
+    bool bodyPending = false;
 
     try
     {
@@ -1506,8 +1503,11 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
 
         else if (requestDetails.isProxy() && !isCollab &&
                  (requestDetails.equals(1, "ws") || requestDetails.equals(2, "ws")))
+        {
             // The new WebSocket URL has 'ws' as the second segment; support both old and new.
             servedSync = handleClientProxyRequest(request, requestDetails, message, disposition);
+            bodyPending = !servedSync;
+        }
         else if (requestDetails.isWebSocket() && !isCollab &&
                  requestDetails.equals(RequestDetails::Field::Type, "cool") &&
                  (requestDetails.equals(1, "ws") || requestDetails.equals(2, "ws")))
@@ -1830,7 +1830,9 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
         return MessageResult::Ignore;
     }
 
-    return servedSync ? MessageResult::ServedSync : MessageResult::ServedAsync;
+    if (servedSync)
+        return MessageResult::ServedSync;
+    return bodyPending ? MessageResult::ServedAsyncBodyPending : MessageResult::ServedAsync;
 }
 
 void ClientRequestDispatcher::finishedMessage(const Poco::Net::HTTPRequest& request,
