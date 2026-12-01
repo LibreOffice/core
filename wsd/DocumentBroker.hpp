@@ -1920,6 +1920,8 @@ private:
         bool thumbnailsOfSaveAs() const { return _thumbnailsOfSaveAs; }
         bool isExport() const { return _isExport; }
         bool isRename() const { return _isRename; }
+        /// Whether this is the WOPI PutFile of the document, not a Save As, an export or a rename.
+        bool isPutFile() const { return !_isSaveAs && !_isExport && !_isRename; }
 
         /// When the callback fires, we set this request as completed, so we destroy it.
         bool isComplete() const { return _completed; }

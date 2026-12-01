@@ -4559,8 +4559,7 @@ void DocumentBroker::handleUploadToStorageResponse(const StorageBase::UploadResu
     {
         // The host took the document itself, so a refusal of an older file no longer applies. A
         // save-as or an export is a different file and leaves that refusal in place.
-        if (!_uploadRequest->isSaveAs() && !_uploadRequest->isRename() &&
-            !_uploadRequest->isExport())
+        if (_uploadRequest->isPutFile())
         {
             _refusedUploadFileTime = std::chrono::system_clock::time_point();
         }
@@ -4723,8 +4722,7 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
 
         const std::string preconditionMessage = COOLProtocol::buildErrorFrame(
             "storage", "saveprecondition", uploadResult.getReason());
-        if (_uploadRequest->isSaveAs() || _uploadRequest->isRename() ||
-            _uploadRequest->isExport())
+        if (!_uploadRequest->isPutFile())
         {
             // The host refused a save-as, an export or a rename. Only the view that asked for it
             // is told, and the document's own pending upload stays as it was.
