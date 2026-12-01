@@ -1893,7 +1893,7 @@ $(call gb_PrecompiledHeader_get_target,$(3),$(4)) : $(call gb_PrecompiledHeader_
 
 $(call gb_PrecompiledHeader_get_target,$(3),$(4)) : $(call gb_LinkTarget_get_headers_target,$(1))
 
-$(call gb_PrecompiledHeader_get_target,$(3),$(4)) : VISIBILITY :=
+$(call gb_PrecompiledHeader_get_target,$(3),$(4)) : VISIBILITY = $$(if $$(gb_LinkTarget_VISIBILITY_DEFAULT_$(call gb_LinkTarget__get_workdir_linktargetname,$(1))),default)
 
 $(call gb_LinkTarget_get_pch_timestamp,$(4)) : $(call gb_PrecompiledHeader_get_target,$(3),$(4))
 
@@ -2066,11 +2066,7 @@ gb_LinkTarget_use_externals = \
 # call gb_LinkTarget_set_visibility_default,linktarget
 define gb_LinkTarget_set_visibility_default
 $(call gb_LinkTarget_get_target,$(1)) : VISIBILITY := default
-ifneq ($(gb_ENABLE_PCH),)
-ifneq ($(strip $$(PCH_NAME)),)
-$(call gb_PrecompiledHeader_get_target,$$(PCH_NAME),$$(PCH_LINKTARGETMAKEFILENAME)) : VISIBILITY := default
-endif
-endif
+gb_LinkTarget_VISIBILITY_DEFAULT_$(call gb_LinkTarget__get_workdir_linktargetname,$(1)) := $(true)
 
 endef
 
