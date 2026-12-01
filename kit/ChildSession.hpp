@@ -366,6 +366,9 @@ private:
                               double devicePixelRatio, bool& done, const std::string& cacheKey,
                               bool isCompressed);
     bool renderSlide(const StringVector& tokens);
+    /// Reads the window id in tokens[1], which is 0 when there is no such token. Sends an error
+    /// and returns false when the id is not a number that fits in 32 bits.
+    bool getWindowId(const StringVector& tokens, unsigned& winId);
     bool renderWindow(const StringVector& tokens);
     /// Paints the area of the document given in twips into an image of the given pixel size and
     /// encodes that image as PNG into png. The image is of the part with the identifier partId,

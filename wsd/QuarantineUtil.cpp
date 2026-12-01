@@ -857,7 +857,7 @@ Quarantine::Entry::Entry(const std::string& root, const std::string& filename)
             NumUtil::u64FromString(filename.substr(tokens[0]._index, tokens[0]._length), /*def=*/0);
 
         _pid =
-            NumUtil::u64FromString(filename.substr(tokens[1]._index, tokens[1]._length), /*def=*/0);
+            NumUtil::i32FromString(filename.substr(tokens[1]._index, tokens[1]._length), /*def=*/0);
 
         // Note: this is unreliable since both the dockey and filename can (and often do) contain the Delimiter '_'.
         _docKey = filename.substr(tokens[2]._index,
@@ -890,7 +890,7 @@ Quarantine::Entry::Entry(const std::string& root, const std::string& docKey,
             NumUtil::u64FromString(filename.substr(tokens[0]._index, tokens[0]._length), /*def=*/0);
 
         _pid =
-            NumUtil::u64FromString(filename.substr(tokens[1]._index, tokens[1]._length), /*def=*/0);
+            NumUtil::i32FromString(filename.substr(tokens[1]._index, tokens[1]._length), /*def=*/0);
 
         _filename = filename.substr(tokens[2]._index, tokens[2]._length);
 

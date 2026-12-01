@@ -115,10 +115,10 @@ namespace COOLProtocol
             token.compare(0, name.size(), name) == 0 &&
             token[name.size()] == '=')
         {
-            const char* str = token.data() + name.size() + 1;
-            char* endptr = nullptr;
-            const uint32_t parsed = strtoul(str, &endptr, 10);
-            if (endptr <= str)
+            std::size_t offset = 0;
+            const auto [parsed, state] =
+                NumUtil::parseStrTo<uint32_t>(token.substr(name.size() + 1), offset);
+            if (state > NumUtil::StrToState::Partial)
                 return false;
 
             value = parsed;

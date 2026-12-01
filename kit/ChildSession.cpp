@@ -6258,9 +6258,29 @@ bool ChildSession::renderSlide(const StringVector& tokens)
     return success;
 }
 
+bool ChildSession::getWindowId(const StringVector& tokens, unsigned& winId)
+{
+    winId = 0;
+    if (tokens.size() <= 1)
+        return true;
+
+    const auto [parsed, success] = NumUtil::u32FromString(tokens[1]);
+    if (!success)
+    {
+        LOG_WRN("Invalid window id in: " << tokens[0] << ' ' << tokens[1]);
+        sendTextFrameAndLogError("error: cmd=" + tokens[0] + " kind=syntax");
+        return false;
+    }
+
+    winId = parsed;
+    return true;
+}
+
 bool ChildSession::renderWindow(const StringVector& tokens)
 {
-    const unsigned winId = (tokens.size() > 1 ? std::stoul(tokens[1]) : 0);
+    unsigned winId;
+    if (!getWindowId(tokens, winId))
+        return false;
 
     int startX = 0, startY = 0;
     int bufferWidth = 800, bufferHeight = 600;
@@ -6408,7 +6428,9 @@ bool ChildSession::renderWindow(const StringVector& tokens)
 
 bool ChildSession::resizeWindow(const StringVector& tokens)
 {
-    const unsigned winId = (tokens.size() > 1 ? std::stoul(tokens[1], nullptr, 10) : 0);
+    unsigned winId;
+    if (!getWindowId(tokens, winId))
+        return false;
 
     getLOKitDocument()->setView(_viewId);
 
@@ -6429,7 +6451,9 @@ bool ChildSession::resizeWindow(const StringVector& tokens)
 
 bool ChildSession::sendWindowCommand(const StringVector& tokens)
 {
-    const unsigned winId = (tokens.size() > 1 ? NumUtil::u64FromString(tokens[1], 0) : 0);
+    unsigned winId;
+    if (!getWindowId(tokens, winId))
+        return false;
 
     getLOKitDocument()->setView(_viewId);
 

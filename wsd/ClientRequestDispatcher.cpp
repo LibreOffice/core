@@ -1002,7 +1002,7 @@ void ClientRequestDispatcher::handleIncomingMessage(SocketDisposition& dispositi
         const std::string originalDocUrl
             = space2 == std::string_view::npos ? std::string() : std::string(rest.substr(space2 + 1));
 
-        auto [mobileAppDocId, docIdOk] = NumUtil::u64FromString(appDocIdView);
+        auto [mobileAppDocId, docIdOk] = NumUtil::u32FromString(appDocIdView);
         if (!docIdOk)
         {
             mobileAppDocId = 0;

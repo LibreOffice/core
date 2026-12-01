@@ -179,6 +179,18 @@ void WhiteBoxTests::testCOOLProtocolFunctions()
     LOK_ASSERT(!COOLProtocol::getTokenInteger("foo=abc", std::string_view("foo"), foo));
     LOK_ASSERT_EQUAL(42, foo);
 
+    // A number that fits in 32 bits is accepted, also when other text follows it. A number that
+    // does not fit, and a negative number, are refused and leave the variable alone.
+    uint32_t id = 0;
+    LOK_ASSERT(COOLProtocol::getTokenUInt32("id=4294967295", "id", id));
+    LOK_ASSERT_EQUAL(uint32_t(4294967295), id);
+    LOK_ASSERT(COOLProtocol::getTokenUInt32("id=12abc", "id", id));
+    LOK_ASSERT_EQUAL(uint32_t(12), id);
+    LOK_ASSERT(!COOLProtocol::getTokenUInt32("id=4294967296", "id", id));
+    LOK_ASSERT_EQUAL(uint32_t(12), id);
+    LOK_ASSERT(!COOLProtocol::getTokenUInt32("id=-1", "id", id));
+    LOK_ASSERT_EQUAL(uint32_t(12), id);
+
     // A negative number is not a non-negative one, so it is not handed back either.
     LOK_ASSERT(!COOLProtocol::getNonNegTokenInteger("foo=-1", "foo", foo));
     LOK_ASSERT_EQUAL(42, foo);
