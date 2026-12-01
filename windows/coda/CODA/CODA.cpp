@@ -6945,6 +6945,33 @@ static void showLoginDialog(const LoginRequest& request)
     response->put_Password(password);
 }
 
+// The cool.html and bundled-file requests of an account window are answered by native code.
+static void filterAccountRequests(DocumentTab& account)
+{
+    const auto webView22 = account.webView.try_query<ICoreWebView2_22>();
+    const auto allSources = COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL;
+
+    webView22->AddWebResourceRequestedFilterWithRequestSourceKinds(
+        L"*/cool.html*",
+        COREWEBVIEW2_WEB_RESOURCE_CONTEXT_DOCUMENT,
+        allSources);
+
+    webView22->AddWebResourceRequestedFilterWithRequestSourceKinds(
+        L"*/coollocal/bundled/*",
+        COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
+        allSources);
+
+    const int tabId = account.tabId;
+    const auto answer = [tabId](ICoreWebView2*, ICoreWebView2WebResourceRequestedEventArgs* args) {
+        handleAccountRequest(tabId, args);
+        return S_OK;
+    };
+
+    const auto handler = Microsoft::WRL::Callback<ICoreWebView2WebResourceRequestedEventHandler>(answer);
+    EventRegistrationToken token;
+    account.webView->add_WebResourceRequested(handler.Get(), &token);
+}
+
 // onReady gets the window before its web view loads.
 static void makeAccountWindow(const std::string& origin, const std::function<void(DocumentTab&)>& onReady)
 {
@@ -6995,25 +7022,7 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                             return E_FAIL;
                         }
 
-                        webView22->AddWebResourceRequestedFilterWithRequestSourceKinds(
-                            L"*/cool.html*", COREWEBVIEW2_WEB_RESOURCE_CONTEXT_DOCUMENT,
-                            COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL);
-                        webView22->AddWebResourceRequestedFilterWithRequestSourceKinds(
-                            L"*/coollocal/bundled/*", COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
-                            COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL);
-
                         EventRegistrationToken token;
-                        account->webView->add_WebResourceRequested(
-                            Microsoft::WRL::Callback<ICoreWebView2WebResourceRequestedEventHandler>(
-                                [accountTabId](ICoreWebView2*,
-                                               ICoreWebView2WebResourceRequestedEventArgs* args)
-                                    -> HRESULT
-                                {
-                                    handleAccountRequest(accountTabId, args);
-                                    return S_OK;
-                                })
-                                .Get(),
-                            &token);
 
                         // The main frame loads a page: a link click, a form post or a redirect.
                         account->webView->add_NavigationStarting(
@@ -7115,6 +7124,7 @@ static void openAccountWindow(const std::string& url)
 
     const auto load = [url](DocumentTab& account)
     {
+        filterAccountRequests(account);
         account.webView->Navigate(Util::string_to_wide_string(url).c_str());
     };
 
