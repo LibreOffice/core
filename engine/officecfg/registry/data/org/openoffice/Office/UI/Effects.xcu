@@ -1726,6 +1726,11 @@
           <value xml:lang="en-US">Airplane</value>
         </prop>
       </node>
+      <node oor:name="drape" oor:op="replace">
+        <prop oor:name="Label" oor:type="xs:string">
+          <value xml:lang="en-US">Drape</value>
+        </prop>
+      </node>
       <node oor:name="top-right-bottom-left" oor:op="replace">
         <prop oor:name="Label" oor:type="xs:string">
           <value xml:lang="en-US">Top Right to Bottom Left</value>
@@ -2409,6 +2414,14 @@
         </prop>
         <prop oor:name="Variant" oor:type="xs:string">
           <value>airplane</value>
+        </prop>
+      </node>
+      <node oor:name="wipe-drape" oor:op="replace">
+        <prop oor:name="Set" oor:type="xs:string">
+          <value>wipe</value>
+        </prop>
+        <prop oor:name="Variant" oor:type="xs:string">
+          <value>drape</value>
         </prop>
       </node>
       <node oor:name="random-transition" oor:op="replace">

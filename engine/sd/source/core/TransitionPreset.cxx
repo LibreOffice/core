@@ -224,7 +224,8 @@ bool TransitionPreset::importTransitionsFile( TransitionPresetList& rList,
             TransitionSubType::AIRPLANE,
             TransitionSubType::MORPH,
             TransitionSubType::MORPHBYWORD,
-            TransitionSubType::MORPHBYCHARACTER
+            TransitionSubType::MORPHBYCHARACTER,
+            TransitionSubType::DRAPE
     };
 
     try {

@@ -3660,6 +3660,7 @@ namespace xmloff::token {
         XML_MORPH,
         XML_MORPH_BY_WORD,
         XML_MORPH_BY_CHARACTER,
+        XML_DRAPE,
 
         XML_TOKEN_END
     };

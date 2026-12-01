@@ -339,6 +339,7 @@ const SvXMLEnumMapEntry<sal_Int16> aAnimations_EnumMap_TransitionSubTypeExt[] =
     { XML_MORPH,                TransitionSubType::MORPH },
     { XML_MORPH_BY_WORD,        TransitionSubType::MORPHBYWORD },
     { XML_MORPH_BY_CHARACTER,   TransitionSubType::MORPHBYCHARACTER },
+    { XML_DRAPE,                TransitionSubType::DRAPE },
 
     { XML_TOKEN_INVALID, 0 }
 };
@@ -355,6 +356,9 @@ sal_Int16 getTransitionSubTypeFallback(sal_Int16 nSubtype)
         case TransitionSubType::MORPHBYCHARACTER:
             // Smooth fade: the old slide fades into the new one, without matching objects.
             return TransitionSubType::CROSSFADE;
+        case TransitionSubType::DRAPE:
+            // Turn down: the new slide comes down from the top, over the old one.
+            return TransitionSubType::TOPRIGHT;
     }
     return nSubtype;
 }

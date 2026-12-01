@@ -975,6 +975,38 @@ CPPUNIT_TEST_FIXTURE(SdExportTest4, testMorphTransitionODFRoundTrip)
                 0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdExportTest4, testDrapeTransitionODFRoundTrip)
+{
+    // Given an ODP file with a drape transition, which has no SMIL name, so it's written as
+    // coext:subtype, with a SMIL fallback in smil:subtype:
+    createSdImpressDoc("odp/drape-transition.odp");
+
+    // When loading that document:
+    uno::Reference<beans::XPropertySet> xPage(getPage(1), uno::UNO_QUERY);
+
+    // Then make sure the extension attribute wins over the fallback:
+    CPPUNIT_ASSERT_EQUAL(animations::TransitionType::MISCSHAPEWIPE,
+                         xPage->getPropertyValue(u"TransitionType"_ustr).get<sal_Int16>());
+    // Without the accompanying fix in place, this test would have failed, as coext:subtype was
+    // ignored.
+    CPPUNIT_ASSERT_EQUAL(animations::TransitionSubType::DRAPE,
+                         xPage->getPropertyValue(u"TransitionSubtype"_ustr).get<sal_Int16>());
+
+    // And when saving it back to ODP:
+    save(TestFilter::ODP);
+
+    // Then make sure that the extension attribute has the subtype, with a SMIL fallback:
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"topRight"_ustr,
+                         getXPathContent(pXmlDoc, "//anim:transitionFilter/@smil:subtype"));
+    CPPUNIT_ASSERT_EQUAL(u"drape"_ustr,
+                         getXPathContent(pXmlDoc, "//anim:transitionFilter/@coext:subtype"));
+    CPPUNIT_ASSERT_EQUAL(
+        u"topRight"_ustr,
+        getXPathContent(pXmlDoc,
+                        "//style:drawing-page-properties[@smil:type='miscShapeWipe']/@smil:subtype"));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

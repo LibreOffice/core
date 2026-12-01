@@ -3394,4 +3394,5 @@ wrap-as-text
 morph
 morphByWord
 morphByCharacter
+drape
 TOKEN_END_DUMMY

@@ -32,6 +32,9 @@
  <anim:par pres:preset-id="wipe-airplane">
   <anim:transitionFilter smil:type="miscShapeWipe" smil:subtype="leftToRight" coext:subtype="airplane"/>
  </anim:par>
+ <anim:par pres:preset-id="wipe-drape">
+  <anim:transitionFilter smil:type="miscShapeWipe" smil:subtype="topRight" coext:subtype="drape"/>
+ </anim:par>
  <anim:par pres:preset-id="wheel-clockwise-1-spoke">
   <anim:transitionFilter smil:type="pinWheelWipe" smil:subtype="oneBlade"/>
  </anim:par>
