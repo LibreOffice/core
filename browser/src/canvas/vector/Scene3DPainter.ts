@@ -38,12 +38,11 @@ namespace cool {
 		lines: boolean;
 	}
 
-	/// The tubes of the fat lines of one 3D object: per corner of the box round each piece the
-	/// corner, the start and the end of the piece and the radius of the tube, all in the space
-	/// of the camera.
+	/// The tubes of the fat lines of one 3D object: per piece of a line its start, its end and
+	/// the radius of the tube, seven numbers, all in the space of the camera.
 	interface Scene3DTubes {
 		primitive: Primitive3D;
-		vertices: number[];
+		pieces: Float32Array;
 	}
 
 	/// How the light falls on the faces, the shade modes of the scene as the engine counts them.
@@ -376,7 +375,8 @@ void main() {
 precision highp float;
 precision highp int;
 uniform mat4 eyeToClip;
-in vec3 position;
+// a corner of the box round the piece: -1 or 1 along the piece, across it and up from it
+in vec3 corner;
 in vec3 start;
 in vec3 end;
 in float radius;
@@ -385,11 +385,19 @@ flat out vec3 pieceStart;
 flat out vec3 pieceEnd;
 flat out float pieceRadius;
 void main() {
-	eyePosition = position;
+	// three directions at right angles, the first along the piece
+	vec3 along = normalize(end - start);
+	vec3 helper = abs(along.x) < 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+	vec3 across = normalize(cross(along, helper));
+	vec3 up = cross(along, across);
+	// the box reaches beyond the tube, so the pixels on its border lie inside the box
+	float reach = radius * 1.5;
+	eyePosition = (corner.x < 0.0 ? start : end)
+		+ reach * (corner.x * along + corner.y * across + corner.z * up);
 	pieceStart = start;
 	pieceEnd = end;
 	pieceRadius = radius;
-	gl_Position = eyeToClip * vec4(position, 1.0);
+	gl_Position = eyeToClip * vec4(eyePosition, 1.0);
 }`;
 
 		private static readonly tubeFragmentShader = `#version 300 es
@@ -612,80 +620,57 @@ void main() {
 			});
 		}
 
-		/*
-			The tubes of the fat lines, a box round each piece of a line, wide enough to hold the
-			capsule of the piece: the piece and its radius beyond it at both ends.
-		*/
+		/// The pieces of the fat lines, each drawn as a box round its capsule: the piece and its
+		/// radius beyond it at both ends.
 		private static tubesOf(lines: Scene3DLines[]): Scene3DTubes[] {
 			const fat = lines.filter((one: Scene3DLines) => one.radius > 0);
 			return fat.map((one: Scene3DLines) => {
-				const vertices: number[] = [];
-				const radius = one.radius;
-				// the box reaches beyond the tube, so the pixels on its border lie inside the box
-				const reach = radius * 1.5;
+				const count = one.inTheEye.reduce(
+					(sum: number, line: Polygon3D) => sum + line.points.length,
+					0,
+				);
+				const pieces = new Float32Array(count * 7);
+				let at = 0;
 				for (const line of one.inTheEye) {
 					const points = line.points;
-					const pieces = line.closed ? points.length : points.length - 1;
-					for (let at = 0; at < pieces; ++at) {
-						const start = points[at];
-						const end = points[(at + 1) % points.length];
-						const axis = end.minus(start);
-						const length = axis.length();
-						if (!length) continue;
-						// three directions at right angles, the first along the piece
-						const along = axis.times(1 / length);
-						const helper =
-							Math.abs(along.x) < 0.9 ?
-								new Point3D(1, 0, 0)
-							:	new Point3D(0, 1, 0);
-						const across = along.cross(helper);
-						const acrossUnit = across.times(1 / across.length());
-						const up = along.cross(acrossUnit);
-						const corner = (
-							alongSign: number,
-							acrossSign: number,
-							upSign: number,
-						): Point3D =>
-							(alongSign < 0 ? start : end)
-								.plus(along.times(alongSign * reach))
-								.plus(acrossUnit.times(acrossSign * reach))
-								.plus(up.times(upSign * reach));
-						const corners: Point3D[] = [];
-						for (const alongSign of [-1, 1])
-							for (const acrossSign of [-1, 1])
-								for (const upSign of [-1, 1])
-									corners.push(corner(alongSign, acrossSign, upSign));
-						// the six sides of the box, two triangles each, by the numbers of
-						// their corners
-						const sides = [
-							[0, 1, 3, 2],
-							[4, 6, 7, 5],
-							[0, 4, 5, 1],
-							[2, 3, 7, 6],
-							[0, 2, 6, 4],
-							[1, 5, 7, 3],
-						];
-						for (const side of sides)
-							for (const index of [0, 1, 2, 0, 2, 3]) {
-								const point = corners[side[index]];
-								vertices.push(
-									point.x,
-									point.y,
-									point.z,
-									start.x,
-									start.y,
-									start.z,
-									end.x,
-									end.y,
-									end.z,
-									radius,
-								);
-							}
+					const last = line.closed ? points.length : points.length - 1;
+					for (let index = 0; index < last; ++index) {
+						const start = points[index];
+						const end = points[(index + 1) % points.length];
+						if (start.x === end.x && start.y === end.y && start.z === end.z)
+							continue;
+						pieces.set(
+							[start.x, start.y, start.z, end.x, end.y, end.z, one.radius],
+							at,
+						);
+						at += 7;
 					}
 				}
-				return { primitive: one.primitive, vertices: vertices };
+				return { primitive: one.primitive, pieces: pieces.subarray(0, at) };
 			});
 		}
+
+		/// The corners of a box as the tube program takes them, -1 or 1 along a piece, across it
+		/// and up from it, two triangles for each of the six sides.
+		private static readonly boxCorners = (() => {
+			const sides = [
+				[0, 1, 3, 2],
+				[4, 6, 7, 5],
+				[0, 4, 5, 1],
+				[2, 3, 7, 6],
+				[0, 2, 6, 4],
+				[1, 5, 7, 3],
+			];
+			const corners: number[] = [];
+			for (const side of sides)
+				for (const index of [0, 1, 2, 0, 2, 3])
+					corners.push(
+						side[index] & 4 ? 1 : -1,
+						side[index] & 2 ? 1 : -1,
+						side[index] & 1 ? 1 : -1,
+					);
+			return new Float32Array(corners);
+		})();
 
 		/*
 			The way from the space of the camera to the clip space of WebGL for the part of the
@@ -767,17 +752,22 @@ void main() {
 				for (const polygon of face.seen.polygons) polygon.points.forEach(seen);
 			for (const one of lines)
 				for (const line of one.seen) line.points.forEach(seen);
+			// a tube reaches its radius towards and away from the eye beyond its piece
 			for (const one of tubes)
-				for (let at = 0; at < one.vertices.length; at += 10)
-					seen(
-						eyeToView.apply(
-							new Point3D(
-								one.vertices[at],
-								one.vertices[at + 1],
-								one.vertices[at + 2],
-							),
-						),
-					);
+				for (let at = 0; at < one.pieces.length; at += 7) {
+					const radius = one.pieces[at + 6];
+					for (const end of [at, at + 3])
+						for (const towards of [-radius, radius])
+							seen(
+								eyeToView.apply(
+									new Point3D(
+										one.pieces[end],
+										one.pieces[end + 1],
+										one.pieces[end + 2] + towards,
+									),
+								),
+							);
+				}
 			const eyeToClip = Scene3DPainter.eyeToClip(
 				eyeToView,
 				part,
@@ -847,18 +837,22 @@ void main() {
 			};
 			// the corners of all batches, given back after the drawing
 			const buffers: (WebGLBuffer | null)[] = [];
-			const feed = (
-				used: WebGLProgram,
-				vertices: number[],
-				attributes: [string, number][],
-			): number => {
+			const upload = (data: Float32Array): WebGLBuffer | null => {
 				const buffer = gl.createBuffer();
 				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-				gl.bufferData(
-					gl.ARRAY_BUFFER,
-					new Float32Array(vertices),
-					gl.STREAM_DRAW,
-				);
+				gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+				buffers.push(buffer);
+				return buffer;
+			};
+			// points the attributes at the buffer, per corner or per instance, and tells how
+			// many corners or instances it holds
+			const point = (
+				used: WebGLProgram,
+				buffer: WebGLBuffer | null,
+				attributes: [string, number][],
+				perInstance: boolean,
+			): number => {
+				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 				const stride = attributes.reduce(
 					(sum: number, attribute: [string, number]) => sum + attribute[1],
 					0,
@@ -876,18 +870,28 @@ void main() {
 							stride * 4,
 							offset * 4,
 						);
+						gl.vertexAttribDivisor(location, perInstance ? 1 : 0);
 					}
 					offset += size;
 				}
-				buffers.push(buffer);
-				return vertices.length / stride;
+				return (
+					gl.getBufferParameter(gl.ARRAY_BUFFER, gl.BUFFER_SIZE) / 4 / stride
+				);
 			};
+			const feed = (
+				used: WebGLProgram,
+				vertices: number[],
+				attributes: [string, number][],
+			): number =>
+				point(used, upload(new Float32Array(vertices)), attributes, false);
 			const disableAttributes = (used: WebGLProgram): void => {
 				const count = gl.getProgramParameter(used, gl.ACTIVE_ATTRIBUTES);
 				for (let at = 0; at < count; ++at) {
 					const name = gl.getActiveAttrib(used, at)?.name;
-					if (name)
-						gl.disableVertexAttribArray(gl.getAttribLocation(used, name));
+					if (!name) continue;
+					const location = gl.getAttribLocation(used, name);
+					gl.vertexAttribDivisor(location, 0);
+					gl.disableVertexAttribArray(location);
 				}
 			};
 
@@ -925,6 +929,16 @@ void main() {
 			if (tubeProgram && tubes.length) {
 				uniform = useLit(tubeProgram);
 				gl.uniform1i(uniform('perspective'), scene.perspective ? 1 : 0);
+				// one box of corners for all pieces, each piece an instance of it
+				const corners = point(
+					tubeProgram,
+					upload(Scene3DPainter.boxCorners),
+					[['corner', 3]],
+					false,
+				);
+				const pieceBuffers = tubes.map((one: Scene3DTubes) =>
+					upload(one.pieces),
+				);
 				/*
 					Two passes: the tubes solid where they cover a whole pixel, then the fringe of
 					their borders laid over what lies behind it, so a border is smooth over the
@@ -937,21 +951,25 @@ void main() {
 						gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 						gl.depthMask(false);
 					}
-					for (const one of tubes) {
-						if (!one.vertices.length) continue;
+					for (const [index, one] of tubes.entries()) {
+						if (!one.pieces.length) continue;
 						useMaterial(
 							uniform,
 							one.primitive,
 							one.primitive.line?.color,
 							scene.shadeMode,
 						);
-						const count = feed(tubeProgram, one.vertices, [
-							['position', 3],
-							['start', 3],
-							['end', 3],
-							['radius', 1],
-						]);
-						gl.drawArrays(gl.TRIANGLES, 0, count);
+						const instances = point(
+							tubeProgram,
+							pieceBuffers[index],
+							[
+								['start', 3],
+								['end', 3],
+								['radius', 1],
+							],
+							true,
+						);
+						gl.drawArraysInstanced(gl.TRIANGLES, 0, corners, instances);
 					}
 				}
 				disableAttributes(tubeProgram);
