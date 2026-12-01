@@ -498,36 +498,43 @@ export class ScrollSection extends CanvasSectionObject {
 		this.sectionProperties.scrollAnimationDirection = [0, 0];
 	}
 
-	private increaseScrollBarThickness () : void {
-		this.sectionProperties.scrollBarThickness = this.sectionProperties.scrollBarRailwayThickness = 8 * app.roundedDpiScale;
-		this.containerObject.requestReDraw();
+	// Sets the thickness of the bars and their railways. Returns true if it changed.
+	private setScrollBarThickness (thickness: number): boolean {
+		if (this.sectionProperties.scrollBarThickness === thickness &&
+			this.sectionProperties.scrollBarRailwayThickness === thickness)
+			return false;
+
+		this.sectionProperties.scrollBarThickness = this.sectionProperties.scrollBarRailwayThickness = thickness;
+		return true;
 	}
 
-	private decreaseScrollBarThickness () : void {
-		this.sectionProperties.scrollBarThickness = this.sectionProperties.scrollBarRailwayThickness = 6 * app.roundedDpiScale;
-		this.containerObject.requestReDraw();
+	private increaseScrollBarThickness () : void {
+		if (this.setScrollBarThickness(8 * app.roundedDpiScale))
+			this.containerObject.requestReDraw();
 	}
 
 	private hideHorizontalScrollBar(): void {
+		const wasDrawn = this.sectionProperties.drawHorizontalScrollBar;
 		this.sectionProperties.drawHorizontalScrollBar = false;
+		this.sectionProperties.mouseIsOnHorizontalScrollBar = false;
 
-		if (this.sectionProperties.mouseIsOnHorizontalScrollBar) {
-			this.sectionProperties.mouseIsOnHorizontalScrollBar = false;
-		}
-
-		this.decreaseScrollBarThickness();
+		const thicknessChanged = this.setScrollBarThickness(6 * app.roundedDpiScale);
+		if (wasDrawn || thicknessChanged)
+			this.containerObject.requestReDraw();
 	}
 
 	private hideVerticalScrollBar (): void {
-		if (this.sectionProperties.mouseIsOnVerticalScrollBar) {
-			this.sectionProperties.mouseIsOnVerticalScrollBar = false;
-		}
+		const wasDrawn = this.sectionProperties.drawVerticalScrollBar;
+		this.sectionProperties.mouseIsOnVerticalScrollBar = false;
 
-		this.decreaseScrollBarThickness();
+		const thicknessChanged = this.setScrollBarThickness(6 * app.roundedDpiScale);
 
 		if (!(<any>window).mode.isDesktop() || app.map._docLayer._docType !== 'spreadsheet') { // On desktop, we don't want to hide the vertical scroll bar.
 			this.sectionProperties.drawVerticalScrollBar = false;
 		}
+
+		if (thicknessChanged || wasDrawn !== this.sectionProperties.drawVerticalScrollBar)
+			this.containerObject.requestReDraw();
 	}
 
 	private showHorizontalScrollBar (): void {
