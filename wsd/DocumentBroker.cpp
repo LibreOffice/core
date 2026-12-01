@@ -7970,7 +7970,7 @@ void DocumentBroker::handleDownloadRequest(const std::shared_ptr<Socket>& socket
                                                        JAILED_DOCUMENT_ROOT + decoded));
     const std::string filePathAnonym = Anonymizer::anonymizeUrl(filePath.toString());
 
-    if (foundDownloadId && filePath.isAbsolute() && Poco::File(filePath).exists())
+    if (foundDownloadId && filePath.isAbsolute() && FileUtil::Stat(filePath.toString()).exists())
     {
         LOG_INF("HTTP request for: " << filePathAnonym);
 
