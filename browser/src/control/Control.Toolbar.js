@@ -1360,11 +1360,7 @@ function setupToolbar(e) {
 	const closebutton = Util.getElementOrWarn('closebutton');
 	if (closebutton) {
 		closebutton.addEventListener('click', function () {
-			let dispatcher = global.app.dispatcher;
-			if (!dispatcher)
-				dispatcher = new app.definitions['dispatcher']('global');
-
-			dispatcher.dispatch('closeapp');
+			app.definitions['dispatcher'].current().dispatch('closeapp');
 		});
 	}
 }

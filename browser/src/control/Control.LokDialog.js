@@ -262,7 +262,7 @@ window.L.Control.LokDialog = window.L.Control.extend({
 		// In that state the document is not really loaded and closing or cancelling it
 		// returns docnotloaded error. Instead of this we can return to the integration
 		if (!this._map._docLoaded && !window._firstDialogHandled) {
-			app.dispatcher.dispatch('closeapp');
+			app.definitions['dispatcher'].current().dispatch('closeapp');
 		}
 	},
 

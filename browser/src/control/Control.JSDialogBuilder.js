@@ -340,11 +340,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 				 !window._firstDialogHandled &&
 				 (eventType === 'close' ||
 				 (objectType === 'responsebutton' && data == 7))) {
-				let dispatcher = app.dispatcher;
-				if (!dispatcher)
-					dispatcher = new app.definitions['dispatcher']('global');
-
-				dispatcher.dispatch('closeapp');
+				app.definitions['dispatcher'].current().dispatch('closeapp');
 			}
 			builder._defaultCallbackHandlerSendMessage(objectType, eventType, object, data, builder);
 

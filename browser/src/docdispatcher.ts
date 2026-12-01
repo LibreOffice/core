@@ -23,6 +23,11 @@ declare var JSDialog: any;
 class Dispatcher {
 	private actionsMap: any = {};
 
+	// The document's dispatcher, or a global one before the document has loaded.
+	public static current(): Dispatcher {
+		return app.dispatcher ? app.dispatcher : new Dispatcher('global');
+	}
+
 	private addGeneralCommands() {
 		// Page the view by one screenful. Used by PageUp/PageDown in read-only
 		// mode, where the keys must scroll the view rather than move the
