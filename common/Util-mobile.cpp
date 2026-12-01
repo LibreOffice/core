@@ -23,6 +23,11 @@ namespace ProcUtil
 {
 /// No-op implementation of desktop only functions
 int spawnProcess(const std::string&, const StringVector&) { return 0; }
+int spawnProgram(const std::string&, const std::vector<std::string>&, int,
+                 const std::vector<std::string>&, bool)
+{
+    return -1;
+}
 size_t getMemoryUsagePSS(pid_t) { return 0; }
 size_t getMemoryUsageRSS(pid_t) { return 0; }
 size_t getCurrentThreadCount() { return 0; }

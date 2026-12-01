@@ -25,13 +25,16 @@
 #include <Poco/Exception.h>
 #include <Poco/File.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <csignal>
 #include <cstring>
 #include <dirent.h>
+#include <fcntl.h>
 #include <fstream>
 #include <iomanip>
 #include <spawn.h>
+#include <string_view>
 #include <unistd.h>
 
 #ifdef __linux__
@@ -164,13 +167,12 @@ std::size_t getFromCGroupV2(const std::string& key)
 namespace ProcUtil
 {
 
-int spawnProcess(const std::string& cmd, const StringVector& args)
+/// posix_spawn of cmd with args, which logs a failure. Returns the pid, or -1.
+static int spawn(const std::string& cmd, const std::vector<std::string>& argStrings,
+                 const posix_spawn_file_actions_t* fileActions,
+                 const posix_spawnattr_t* attributes, char* const* environment)
 {
     // Create a vector of zero-terminated strings.
-    std::vector<std::string> argStrings;
-    for (const auto& arg : args)
-        argStrings.push_back(args.getParam(arg));
-
     std::vector<char*> params;
     params.push_back(const_cast<char*>(cmd.c_str()));
     for (const auto& i : argStrings)
@@ -179,13 +181,81 @@ int spawnProcess(const std::string& cmd, const StringVector& args)
 
     pid_t pid = -1;
     // posix_spawn reports a failure to run cmd here too, not only a failure to fork.
-    const int error = posix_spawn(&pid, params[0], nullptr, nullptr, params.data(), environ);
+    const int error =
+        posix_spawn(&pid, params[0], fileActions, attributes, params.data(), environment);
     if (error != 0)
     {
         LOG_ERR_ERRNO(error, "Failed to spawn '" << cmd << '\'');
         return -1;
     }
 
+    return pid;
+}
+
+int spawnProcess(const std::string& cmd, const StringVector& args)
+{
+    std::vector<std::string> argStrings;
+    for (const auto& arg : args)
+        argStrings.push_back(args.getParam(arg));
+
+    return spawn(cmd, argStrings, nullptr, nullptr, environ);
+}
+
+int spawnProgram(const std::string& cmd, const std::vector<std::string>& args, int stdoutFd,
+                 const std::vector<std::string>& extraEnvironment, bool ownProcessGroup)
+{
+    std::vector<char*> environment;
+    for (const auto& entry : extraEnvironment)
+        environment.push_back(const_cast<char*>(entry.c_str()));
+    // A replaced entry is left out, because with a name given twice a shell reads the last one,
+    // and getenv reads the first.
+    for (char** entry = environ; *entry; ++entry)
+    {
+        const std::string_view inherited(*entry);
+        const std::string_view name = inherited.substr(0, inherited.find('=') + 1);
+        if (std::none_of(extraEnvironment.begin(), extraEnvironment.end(),
+                         [name](const std::string& extra) { return extra.starts_with(name); }))
+            environment.push_back(*entry);
+    }
+    environment.push_back(nullptr);
+
+    posix_spawn_file_actions_t fileActions;
+    int error = posix_spawn_file_actions_init(&fileActions);
+    if (error != 0)
+    {
+        LOG_ERR("Failed to prepare to spawn '" << cmd << "': " << std::strerror(error));
+        return -1;
+    }
+
+    posix_spawnattr_t attributes;
+    error = posix_spawnattr_init(&attributes);
+    if (error != 0)
+    {
+        LOG_ERR("Failed to prepare to spawn '" << cmd << "': " << std::strerror(error));
+        posix_spawn_file_actions_destroy(&fileActions);
+        return -1;
+    }
+
+    error = posix_spawn_file_actions_addopen(&fileActions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+    if (error == 0)
+        error = posix_spawn_file_actions_adddup2(&fileActions, stdoutFd, STDOUT_FILENO);
+    if (error == 0 && ownProcessGroup)
+    {
+        // The process leads a new group whose id is its pid, so kill(-pid) also reaches the
+        // processes it starts.
+        error = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP);
+        if (error == 0)
+            error = posix_spawnattr_setpgroup(&attributes, 0);
+    }
+
+    int pid = -1;
+    if (error == 0)
+        pid = spawn(cmd, args, &fileActions, &attributes, environment.data());
+    else
+        LOG_ERR("Failed to prepare to spawn '" << cmd << "': " << std::strerror(error));
+
+    posix_spawnattr_destroy(&attributes);
+    posix_spawn_file_actions_destroy(&fileActions);
     return pid;
 }
 

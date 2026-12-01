@@ -18,6 +18,7 @@
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 namespace ThreadChecks
 {
@@ -31,6 +32,11 @@ using ThreadId = long;
 
 /// Spawn a process.
 int spawnProcess(const std::string& cmd, const StringVector& args);
+
+/// The standard input of the program is /dev/null, and its standard output is stdoutFd.
+/// extraEnvironment holds "NAME=value" entries, which replace inherited ones of the same name.
+int spawnProgram(const std::string& cmd, const std::vector<std::string>& args, int stdoutFd,
+                 const std::vector<std::string>& extraEnvironment, bool ownProcessGroup);
 
 /// Refers to a process, by a pidfd where the system has them. A pidfd stays bound to the
 /// process after it exits, even once its pid is given to a new process, so a check or a
