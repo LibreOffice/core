@@ -25,6 +25,7 @@
 #include <basegfx/point/b2dpoint.hxx>
 #include <svx/svxdllapi.h>
 #include <memory>
+#include <vector>
 
 /*
  * Forward declarations
@@ -56,7 +57,8 @@ protected:
 
     void InitScene(E3dScene* pScene, double fW, double fH, double fCamZ);
     void ImpIsConvertTo3DPossible(SdrObject const * pObj, bool& rAny3D, bool& rGroupSelected) const;
-    void BreakSingle3DObj(E3dObject* pObj);
+    // breaks the object into flat objects, which are added to rBroken
+    void BreakSingle3DObj(E3dObject* pObj, std::vector<SdrObject*>& rBroken);
 
 public:
     E3dView(

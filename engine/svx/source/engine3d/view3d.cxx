@@ -1518,16 +1518,26 @@ void E3dView::Break3DObj()
     const size_t nCount = rMarkList.GetMarkCount();
 
     BegUndo(SvxResId(RID_SVX_3D_UNDO_BREAK_LATHE));
+    std::vector<SdrObject*> aBroken;
     for(size_t a=0; a<nCount; ++a)
     {
         E3dObject* pObj = static_cast<E3dObject*>(rMarkList.GetMark(a)->GetMarkedSdrObj());
-        BreakSingle3DObj(pObj);
+        BreakSingle3DObj(pObj, aBroken);
     }
     DeleteMarked();
+
+    // what the break made is selected, as after the other commands that take objects apart
+    if (SdrPageView* pPageView = GetSdrPageView())
+    {
+        for (SdrObject* pBroken : aBroken)
+            MarkObj(pBroken, pPageView, false, true);
+        MarkListHasChanged();
+        AdjustMarkHdl();
+    }
     EndUndo();
 }
 
-void E3dView::BreakSingle3DObj(E3dObject* pObj)
+void E3dView::BreakSingle3DObj(E3dObject* pObj, std::vector<SdrObject*>& rBroken)
 {
     if(DynCastE3dScene(pObj))
     {
@@ -1537,7 +1547,7 @@ void E3dView::BreakSingle3DObj(E3dObject* pObj)
         while(aIter.IsMore())
         {
             E3dObject* pSubObj = static_cast<E3dObject*>(aIter.Next());
-            BreakSingle3DObj(pSubObj);
+            BreakSingle3DObj(pSubObj, rBroken);
         }
     }
     else
@@ -1549,6 +1559,7 @@ void E3dView::BreakSingle3DObj(E3dObject* pObj)
             {
                 pNewObj->SetChanged();
                 pNewObj->BroadcastObjectChange();
+                rBroken.push_back(pNewObj.get());
             }
         }
     }

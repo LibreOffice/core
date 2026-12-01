@@ -1184,7 +1184,8 @@ void SdrEditView::MergeMarkedObjects(SdrMergeMode eMode)
         // TTTT:Not needed for aw080 (!)
         UnmarkAllObj(pInsPV);
 
-        MarkObj(pPath.get(), pInsPV, false, true);
+        // the result is selected, and whoever follows the selection is told
+        MarkObj(pPath.get(), pInsPV);
     }
 
     aRemove.ForceSort();
@@ -1481,7 +1482,8 @@ void SdrEditView::CombineMarkedObjects(bool bNoPolyPoly)
         // in the UNDO there is no problem, but as soon as they get deleted, the
         // MarkList will contain deleted objects -> GPF.
         UnmarkAllObj(pInsPV);
-        MarkObj(pPath.get(), pInsPV, false, true);
+        // the result is selected, and whoever follows the selection is told
+        MarkObj(pPath.get(), pInsPV);
     }
 
     // build an UndoComment from the objects actually used
@@ -1803,6 +1805,20 @@ void SdrEditView::DismantleMarkedObjects(bool bMakeLines)
         }
     }
     GetModel().setLock(bWasLocked);
+
+    // the parts are selected in place of what they were taken from, and whoever follows the
+    // selection is told
+    if (aRemoveBuffer.GetMarkCount())
+    {
+        for (size_t a = 0; a < aRemoveBuffer.GetMarkCount(); ++a)
+        {
+            const size_t nMark(rMarkList.FindObject(aRemoveBuffer.GetMark(a)->GetMarkedSdrObj()));
+            if (nMark != SAL_MAX_SIZE)
+                GetMarkedObjectListWriteAccess().DeleteMark(nMark);
+        }
+        MarkListHasChanged();
+        AdjustMarkHdl();
+    }
 
     if( bUndo )
     {
@@ -2332,6 +2348,9 @@ void SdrEditView::DoImportMarkedMtf(SvdProgressInfo *pProgrInfo)
 
         rMarkList.ForceSort();
     }
+    // whoever follows the selection is told of the new one
+    MarkListHasChanged();
+    AdjustMarkHdl();
 
     if (bUndo)
     {

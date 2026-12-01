@@ -382,6 +382,7 @@ public:
     void testMappingMovesTheCopyWhileADragRuns();
     void testCornerRadiusMovesTheCopyWhileADragRuns();
     void testCopyOfAConnectorStaysTied();
+    void testWhatCombineAndSplitMakeIsSelected();
     void testObjectCommandsKeepTheObjectsProtection();
     void testTurnIn3D();
     void testTurnIn3DMovesTheInnerScene();
@@ -540,6 +541,7 @@ public:
     CPPUNIT_TEST(testMappingMovesTheCopyWhileADragRuns);
     CPPUNIT_TEST(testCornerRadiusMovesTheCopyWhileADragRuns);
     CPPUNIT_TEST(testCopyOfAConnectorStaysTied);
+    CPPUNIT_TEST(testWhatCombineAndSplitMakeIsSelected);
     CPPUNIT_TEST(testObjectCommandsKeepTheObjectsProtection);
     CPPUNIT_TEST(testTurnIn3D);
     CPPUNIT_TEST(testTurnIn3DMovesTheInnerScene);
@@ -7050,6 +7052,43 @@ void DesktopKitTest::testCopyOfAConnectorStaysTied()
     CPPUNIT_ASSERT_EQUAL(static_cast<SdrObject*>(pFrom.get()), pCopy->GetConnectedNode(true));
     CPPUNIT_ASSERT_EQUAL(static_cast<SdrObject*>(pTo.get()), pCopy->GetConnectedNode(false));
     rView.EndCloneInteraction();
+}
+
+void DesktopKitTest::testWhatCombineAndSplitMakeIsSelected()
+{
+    // what combine and split make is selected, and the view hears it as the context of a
+    // selected shape, not of an empty page
+    COKitDocumentImpl* pDocument = loadDoc("2slides.odp");
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    SdrPageView* pPageView = nullptr;
+    firstObjectOfThePage(pPageView);
+    SdrPage* pPage = pPageView->GetPage();
+    SdrModel& rModel = pPage->getSdrModelFromSdrPage();
+    SdrView& rView = pPageView->GetView();
+    rView.UnmarkAllObj();
+    for (const tools::Rectangle& rWhere :
+         { tools::Rectangle(1000, 1000, 3000, 3000), tools::Rectangle(5000, 1000, 7000, 3000) })
+    {
+        rtl::Reference<SdrRectObj> xShape = new SdrRectObj(rModel, rWhere);
+        pPage->InsertObject(xShape.get());
+        rView.MarkObj(xShape.get(), pPageView);
+    }
+    Scheduler::ProcessEventsToIdle();
+
+    pDocument->postUnoCommand(".uno:Combine", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rView.GetMarkedObjectList().GetMarkCount());
+    CPPUNIT_ASSERT_MESSAGE(aView.m_aLastContext.getStr(), aView.m_aLastContext.endsWith(" Draw"));
+
+    pDocument->postUnoCommand(".uno:Dismantle", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+    // the two parts, and not the combined object they were taken from
+    const SdrMarkList& rMarked = rView.GetMarkedObjectList();
+    CPPUNIT_ASSERT_EQUAL(size_t(2), rMarked.GetMarkCount());
+    for (size_t nMark = 0; nMark < rMarked.GetMarkCount(); ++nMark)
+        CPPUNIT_ASSERT(rMarked.GetMark(nMark)->GetMarkedSdrObj()->IsInserted());
+    CPPUNIT_ASSERT_MESSAGE(aView.m_aLastContext.getStr(), aView.m_aLastContext.endsWith(" Draw"));
 }
 
 namespace
