@@ -42,8 +42,8 @@ public:
         const auto start = std::chrono::steady_clock::now();
 
         // check we have enough work:
-        int maxIters = (50000 + pixmaps.size() - 1) / pixmaps.size();
-        for (int it = 0; it < maxIters; ++it)
+        const std::size_t maxIters = (50000 + pixmaps.size() - 1) / pixmaps.size();
+        for (std::size_t it = 0; it < maxIters; ++it)
         {
 //          std::cerr << "iter " << it << "\n";
             for (Pixmap &pix : pixmaps)

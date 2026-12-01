@@ -612,7 +612,8 @@ void WhiteBoxTests::testMessageAbbreviation()
 
     s = "1234567890123\n45678901234567890123456789012345678901234567890123";
     abbr = "1234567890123...";
-    LOK_ASSERT_EQUAL(abbr, COOLProtocol::getAbbreviatedMessage(s.data(), s.size()));
+    LOK_ASSERT_EQUAL(abbr,
+                     COOLProtocol::getAbbreviatedMessage(std::string_view(s.data(), s.size())));
     LOK_ASSERT_EQUAL(abbr, COOLProtocol::getAbbreviatedMessage(s));
 
     std::string long_utf8_str_a(COOLProtocol::maxNonAbbreviatedMsgLen - 3, 'a');

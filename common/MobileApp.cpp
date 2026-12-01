@@ -79,7 +79,7 @@ void DocumentData::deallocate(unsigned docId)
     idToDocDataMap.erase(it);
 }
 
-int DocumentData::count()
+std::size_t DocumentData::count()
 {
     const std::lock_guard<std::mutex> lock(idToDocDataMapMutex);
     return idToDocDataMap.size();

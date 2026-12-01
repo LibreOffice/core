@@ -17,6 +17,7 @@
 #pragma once
 
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <net/Ssl.hpp>
 #include <net/Socket.hpp>
 
@@ -142,7 +143,7 @@ public:
         syncShutdown();
     }
 
-    int readIncomingData() override
+    ssize_t readIncomingData() override
     {
         ASSERT_CORRECT_SOCKET_THREAD(this);
 
@@ -157,7 +158,7 @@ public:
         return StreamSocket::readIncomingData();
     }
 
-    int writeOutgoingData() override
+    ssize_t writeOutgoingData() override
     {
         ASSERT_CORRECT_SOCKET_THREAD(this);
 
@@ -172,7 +173,7 @@ public:
         return StreamSocket::writeOutgoingData();
     }
 
-    virtual int readData(char* buf, int len) override
+    virtual ssize_t readData(char* buf, std::size_t len) override
     {
         ASSERT_CORRECT_SOCKET_THREAD(this);
 
@@ -184,10 +185,10 @@ public:
         if (simulateSocketError(true))
             return -1;
 #endif
-        return handleSslState(SSL_read(_ssl, buf, len), "read");
+        return handleSslState(SSL_read(_ssl, buf, NumUtil::narrowing<int>(len)), "read");
     }
 
-    virtual int writeData(const char* buf, const int len) override
+    virtual ssize_t writeData(const char* buf, const std::size_t len) override
     {
         ASSERT_CORRECT_SOCKET_THREAD(this);
 
@@ -197,7 +198,7 @@ public:
         if (simulateSocketError(false))
             return -1;
 #endif
-        return handleSslState(SSL_write(_ssl, buf, len), "write");
+        return handleSslState(SSL_write(_ssl, buf, NumUtil::narrowing<int>(len)), "write");
     }
 
     int getPollEvents(std::chrono::steady_clock::time_point now,

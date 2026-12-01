@@ -70,6 +70,7 @@ void FakeSocketTest::testBasic()
     constexpr std::string_view testname = __func__;
 
     int rc;
+    ssize_t len;
     char buf[100];
 
     // First check invalid fds.
@@ -78,12 +79,12 @@ void FakeSocketTest::testBasic()
     LOK_ASSERT_EQUAL(-1, rc);
     LOK_ASSERT_EQUAL(EBADF, errno);
 
-    rc = fakeSocketWrite(20, "hah", 3);
-    LOK_ASSERT_EQUAL(-1, rc);
+    len = fakeSocketWrite(20, "hah", 3);
+    LOK_ASSERT_EQUAL(ssize_t(-1), len);
     LOK_ASSERT_EQUAL(EBADF, errno);
 
-    rc = fakeSocketRead(30, buf, 3);
-    LOK_ASSERT_EQUAL(-1, rc);
+    len = fakeSocketRead(30, buf, 3);
+    LOK_ASSERT_EQUAL(ssize_t(-1), len);
     LOK_ASSERT_EQUAL(EBADF, errno);
 
     // Create three sockets: s0, s1 and s2.
@@ -155,102 +156,102 @@ void FakeSocketTest::testBasic()
     }
 
     // Some writing and reading
-    rc = fakeSocketWrite(clientSockets[0], "hello", 5);
-    LOK_ASSERT(rc != -1);
+    len = fakeSocketWrite(clientSockets[0], "hello", 5);
+    LOK_ASSERT(len != -1);
 
-    rc = fakeSocketWrite(clientSockets[0], "greetings", 9);
-    LOK_ASSERT(rc != -1);
+    len = fakeSocketWrite(clientSockets[0], "greetings", 9);
+    LOK_ASSERT(len != -1);
 
-    rc = fakeSocketWrite(clientSockets[7], "moin", 4);
-    LOK_ASSERT(rc != -1);
+    len = fakeSocketWrite(clientSockets[7], "moin", 4);
+    LOK_ASSERT(len != -1);
 
     // fakeSocketAvailableDataLength() returns the length of the *first* buffer only, if any
-    rc = fakeSocketAvailableDataLength(fakeSocketPeer(clientSockets[0]));
-    LOK_ASSERT_EQUAL(5, rc);
+    len = fakeSocketAvailableDataLength(fakeSocketPeer(clientSockets[0]));
+    LOK_ASSERT_EQUAL(ssize_t(5), len);
 
-    rc = fakeSocketRead(fakeSocketPeer(clientSockets[0]), buf, 10);
-    LOK_ASSERT_EQUAL(5, rc);
+    len = fakeSocketRead(fakeSocketPeer(clientSockets[0]), buf, 10);
+    LOK_ASSERT_EQUAL(ssize_t(5), len);
     LOK_ASSERT_EQUAL(0, memcmp(buf, "hello", 5));
 
-    rc = fakeSocketAvailableDataLength(fakeSocketPeer(clientSockets[0]));
-    LOK_ASSERT_EQUAL(9, rc);
+    len = fakeSocketAvailableDataLength(fakeSocketPeer(clientSockets[0]));
+    LOK_ASSERT_EQUAL(ssize_t(9), len);
 
-    rc = fakeSocketRead(fakeSocketPeer(clientSockets[0]), buf, 100);
-    LOK_ASSERT_EQUAL(9, rc);
+    len = fakeSocketRead(fakeSocketPeer(clientSockets[0]), buf, 100);
+    LOK_ASSERT_EQUAL(ssize_t(9), len);
     LOK_ASSERT_EQUAL(0, memcmp(buf, "greetings", 9));
 
-    rc = fakeSocketRead(fakeSocketPeer(clientSockets[7]), buf, 100);
-    LOK_ASSERT_EQUAL(4, rc);
+    len = fakeSocketRead(fakeSocketPeer(clientSockets[7]), buf, 100);
+    LOK_ASSERT_EQUAL(ssize_t(4), len);
     LOK_ASSERT_EQUAL(0, memcmp(buf, "moin", 4));
 
-    rc = fakeSocketWrite(fakeSocketPeer(clientSockets[9]), "goodbye", 7);
-    LOK_ASSERT(rc > 0);
+    len = fakeSocketWrite(fakeSocketPeer(clientSockets[9]), "goodbye", 7);
+    LOK_ASSERT(len > 0);
 
-    rc = fakeSocketRead(clientSockets[9], buf, 4);
-    LOK_ASSERT_EQUAL(-1, rc);
+    len = fakeSocketRead(clientSockets[9], buf, 4);
+    LOK_ASSERT_EQUAL(ssize_t(-1), len);
     // Note: not really the right errno, but what else? See FakeSocket.cpp.
     LOK_ASSERT_EQUAL(EAGAIN, errno);
 
-    rc = fakeSocketRead(clientSockets[9], buf, 100);
-    LOK_ASSERT_EQUAL(7, rc);
+    len = fakeSocketRead(clientSockets[9], buf, 100);
+    LOK_ASSERT_EQUAL(ssize_t(7), len);
 
     // Close a socket. Reading from its peer should then return an EOF indication (0).
     fakeSocketClose(fakeSocketPeer(clientSockets[5]));
 
-    rc = fakeSocketAvailableDataLength(clientSockets[5]);
-    LOK_ASSERT_EQUAL(0, rc);
+    len = fakeSocketAvailableDataLength(clientSockets[5]);
+    LOK_ASSERT_EQUAL(ssize_t(0), len);
 
-    rc = fakeSocketRead(clientSockets[5], buf, 100);
-    LOK_ASSERT_EQUAL(0, rc);
+    len = fakeSocketRead(clientSockets[5], buf, 100);
+    LOK_ASSERT_EQUAL(ssize_t(0), len);
 
-    rc = fakeSocketAvailableDataLength(clientSockets[5]);
-    LOK_ASSERT_EQUAL(0, rc);
+    len = fakeSocketAvailableDataLength(clientSockets[5]);
+    LOK_ASSERT_EQUAL(ssize_t(0), len);
 
-    rc = fakeSocketRead(clientSockets[5], buf, 100);
-    LOK_ASSERT_EQUAL(0, rc);
+    len = fakeSocketRead(clientSockets[5], buf, 100);
+    LOK_ASSERT_EQUAL(ssize_t(0), len);
 
     // Test the "pipe" functionality, that creates an already connected socket pair.
     int pipe[2];
     rc = fakeSocketPipe2(pipe);
     LOK_ASSERT_EQUAL(0, rc);
 
-    rc = fakeSocketWrite(pipe[0], "x", 1);
-    LOK_ASSERT_EQUAL(1, rc);
+    len = fakeSocketWrite(pipe[0], "x", 1);
+    LOK_ASSERT_EQUAL(ssize_t(1), len);
 
-    rc = fakeSocketAvailableDataLength(pipe[1]);
-    LOK_ASSERT_EQUAL(1, rc);
+    len = fakeSocketAvailableDataLength(pipe[1]);
+    LOK_ASSERT_EQUAL(ssize_t(1), len);
 
-    rc = fakeSocketRead(pipe[1], buf, 1);
-    LOK_ASSERT_EQUAL(1, rc);
+    len = fakeSocketRead(pipe[1], buf, 1);
+    LOK_ASSERT_EQUAL(ssize_t(1), len);
 
     LOK_ASSERT_EQUAL('x', buf[0]);
 
-    rc = fakeSocketWrite(pipe[1], "y", 1);
-    LOK_ASSERT_EQUAL(1, rc);
+    len = fakeSocketWrite(pipe[1], "y", 1);
+    LOK_ASSERT_EQUAL(ssize_t(1), len);
 
-    rc = fakeSocketRead(pipe[0], buf, 1);
-    LOK_ASSERT_EQUAL(1, rc);
+    len = fakeSocketRead(pipe[0], buf, 1);
+    LOK_ASSERT_EQUAL(ssize_t(1), len);
     LOK_ASSERT_EQUAL('y', buf[0]);
 
-    rc = fakeSocketWrite(pipe[0], "z", 1);
-    LOK_ASSERT_EQUAL(1, rc);
+    len = fakeSocketWrite(pipe[0], "z", 1);
+    LOK_ASSERT_EQUAL(ssize_t(1), len);
 
     rc = fakeSocketShutdown(pipe[0]);
     LOK_ASSERT_EQUAL(0, rc);
 
-    rc = fakeSocketRead(pipe[1], buf, 1);
-    LOK_ASSERT_EQUAL(1, rc);
+    len = fakeSocketRead(pipe[1], buf, 1);
+    LOK_ASSERT_EQUAL(ssize_t(1), len);
     LOK_ASSERT_EQUAL('z', buf[0]);
 
-    rc = fakeSocketWrite(pipe[0], "a", 1);
-    LOK_ASSERT_EQUAL(-1, rc);
+    len = fakeSocketWrite(pipe[0], "a", 1);
+    LOK_ASSERT_EQUAL(ssize_t(-1), len);
     LOK_ASSERT_EQUAL(EPIPE, errno);
 
-    rc = fakeSocketRead(pipe[0], buf, 1);
-    LOK_ASSERT_EQUAL(0, rc);
+    len = fakeSocketRead(pipe[0], buf, 1);
+    LOK_ASSERT_EQUAL(ssize_t(0), len);
 
-    rc = fakeSocketRead(pipe[0], buf, 1);
-    LOK_ASSERT_EQUAL(0, rc);
+    len = fakeSocketRead(pipe[0], buf, 1);
+    LOK_ASSERT_EQUAL(ssize_t(0), len);
 
     rc = fakeSocketClose(pipe[0]);
     LOK_ASSERT_EQUAL(0, rc);
@@ -271,12 +272,12 @@ void FakeSocketTest::testBasic()
     rc = fakeSocketPipe2(pipe);
     LOK_ASSERT_EQUAL(0, rc);
 
-    rc = fakeSocketAvailableDataLength(pipe[0]);
-    LOK_ASSERT_EQUAL(-1, rc);
+    len = fakeSocketAvailableDataLength(pipe[0]);
+    LOK_ASSERT_EQUAL(ssize_t(-1), len);
     LOK_ASSERT_EQUAL(EAGAIN, errno);
 
-    rc = fakeSocketAvailableDataLength(pipe[1]);
-    LOK_ASSERT_EQUAL(-1, rc);
+    len = fakeSocketAvailableDataLength(pipe[1]);
+    LOK_ASSERT_EQUAL(ssize_t(-1), len);
     LOK_ASSERT_EQUAL(EAGAIN, errno);
 
     // Test poll functionality.

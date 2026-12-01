@@ -19,6 +19,7 @@
 #include <common/Anonymizer.hpp>
 #include <common/FileUtil.hpp>
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <cerrno>
 #include <climits>
 #include <dirent.h>
@@ -330,6 +331,9 @@ namespace FileUtil
         // turn 512 blocks into ls-alike default 1024 byte blocks
         std::cout << "total " << (blocks + 1) / 2 << "\n";
 
+        const auto setWidth = [](std::size_t width)
+        { return std::setw(NumUtil::narrowing<int>(width)); };
+
         for (const auto& entry : entries)
         {
             bool symbolic_link = false;
@@ -373,13 +377,13 @@ namespace FileUtil
             std::cout << ((entry._mode & S_IWOTH) ? "w" : "-");
             std::cout << ((entry._mode & S_IXOTH) ? "x" : "-");
 
-            std::cout << " " << std::right << std::setw(nlink_len) << entry._nlink;
+            std::cout << " " << std::right << setWidth(nlink_len) << entry._nlink;
 
-            std::cout << " " << std::left << std::setw(uid_len) << entry._uid;
+            std::cout << " " << std::left << setWidth(uid_len) << entry._uid;
 
-            std::cout << " " << std::left << std::setw(gid_len) << entry._gid;
+            std::cout << " " << std::left << setWidth(gid_len) << entry._gid;
 
-            std::cout << " " << std::right << std::setw(size_len) << entry._size;
+            std::cout << " " << std::right << setWidth(size_len) << entry._size;
 
             struct tm tm;
             std::cout << " " << std::put_time(gmtime_r(&entry._mtime, &tm), "%F %R");
@@ -454,12 +458,12 @@ namespace FileUtil
         return ::open(file.c_str(), oflag, mode);
     }
 
-    int readFromFD(int fd, void *buf, size_t nbytes)
+    ssize_t readFromFD(int fd, void *buf, size_t nbytes)
     {
         return ::read(fd, buf, nbytes);
     }
 
-    int writeToFD(int fd, const void *buf, size_t nbytes)
+    ssize_t writeToFD(int fd, const void *buf, size_t nbytes)
     {
         return ::write(fd, buf, nbytes);
     }

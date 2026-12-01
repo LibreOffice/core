@@ -57,7 +57,7 @@ void UnitLoadTorture::loadTorture(const std::string& name, const std::string& do
     std::atomic<int> sum_view_ids;
     sum_view_ids = 0;
     std::atomic<int> num_of_views(0);
-    std::atomic<int> num_to_load(thread_count);
+    std::atomic<std::int64_t> num_to_load(thread_count);
 
     std::shared_ptr<SocketPoll> poll = std::make_shared<SocketPoll>("WebSocketPoll");
     poll->startThread();

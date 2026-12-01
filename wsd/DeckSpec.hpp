@@ -131,7 +131,7 @@ std::string intentList();
 /// or std::nullopt when the slide satisfies every rule. The index is zero-based
 /// and only used to name the slide (counted from 1) in the message.
 std::optional<std::string> validateSlideSpec(const Poco::JSON::Object::Ptr& slideObj,
-                                             unsigned index, const Budgets& budgets);
+                                             std::size_t index, const Budgets& budgets);
 
 /// Check an outline against the schema and budgets. An outline names each
 /// slide's part, intent, title and an optional gist, without the content blocks
@@ -190,7 +190,7 @@ rewriteGenerateImageCommands(const Poco::JSON::Object::Ptr& transformObj, int nE
 /// gist. When retryError is non-empty the message ends by asking the model to
 /// fix exactly the problem the previous attempt hit.
 std::string buildExpansionUserMessage(const Poco::JSON::Object::Ptr& slideObj,
-                                      unsigned slideNumber, unsigned slideCount,
+                                      unsigned slideNumber, std::size_t slideCount,
                                       const std::string& retryError);
 
 } // namespace DeckSpec

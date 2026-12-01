@@ -17,6 +17,7 @@
 
 #include <common/Common.hpp>
 #include <common/FileUtil.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Protocol.hpp>
 #include <common/Unit.hpp>
 #include <common/Util.hpp>
@@ -80,7 +81,7 @@ public:
                                        "ProxyPrefix: https://substituted-into-cool.html-from-here/\r\n"
                                        "Content-Length: " +
                                        std::to_string(body.size()) + "\r\n\r\n" + body;
-        rawSocket.sendBytes(rawRequest.data(), rawRequest.size());
+        rawSocket.sendBytes(rawRequest.data(), NumUtil::narrowing<int>(rawRequest.size()));
         std::string raw;
         char buffer[4096];
         while (true)

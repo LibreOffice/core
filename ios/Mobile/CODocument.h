@@ -27,7 +27,7 @@
 
 @property (weak) DocumentViewController *viewController;
 
-- (void)send2JS:(const char*)buffer length:(int)length;
+- (void)send2JS:(const char*)buffer length:(size_t)length;
 
 @end
 

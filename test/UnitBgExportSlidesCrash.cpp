@@ -73,7 +73,7 @@ public:
         if (!message.starts_with("exportslides:"))
             return false;
 
-        TST_LOG("Got: [" << COOLProtocol::getFirstLine(message.data(), message.size()) << ']');
+        TST_LOG("Got: [" << COOLProtocol::getFirstLine(message) << ']');
 
         if (_phase == Phase::WaitFailed)
         {

@@ -120,7 +120,7 @@ class UnitLinkedFilesMovedCheck : public WopiTestServer
         const Poco::JSON::Array::Ptr files = object->getArray("files");
         for (std::size_t i = 0; files && i < files->size(); ++i)
         {
-            const Poco::JSON::Object::Ptr file = files->getObject(i);
+            const Poco::JSON::Object::Ptr file = JsonUtil::getObject(files, i);
             if (file && file->getValue<std::string>("id") == id)
                 return file;
         }

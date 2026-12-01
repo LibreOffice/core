@@ -60,6 +60,7 @@
 #include <fstream>
 
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/TraceEvent.hpp>
 #include <common/Util.hpp>
 
@@ -318,7 +319,7 @@ std::vector<png_bytep> decodePNG(std::stringstream& stream, png_uint_32& height,
     png_set_interlace_handling(ptrPNG);
     png_read_update_info(ptrPNG, ptrInfo);
 
-    rowBytes = png_get_rowbytes(ptrPNG, ptrInfo);
+    rowBytes = NumUtil::narrowing<png_uint_32>(png_get_rowbytes(ptrPNG, ptrInfo));
     assert(width == rowBytes / 4);
 
     const size_t dataSize = (rowBytes + sizeof(png_bytep)) * height / sizeof(png_bytep);

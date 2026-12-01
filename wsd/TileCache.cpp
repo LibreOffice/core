@@ -399,7 +399,7 @@ bool TileCache::getTextStream(StreamType type, const std::string& fileName, std:
         buffer.pop_back();
 
     content = std::string(buffer.data(), buffer.size());
-    LOG_INF("Read '" << COOLProtocol::getAbbreviatedMessage(content.c_str(), content.size()) <<
+    LOG_INF("Read '" << COOLProtocol::getAbbreviatedMessage(content) <<
             "' from " << fileName);
 
     return true;
@@ -408,7 +408,7 @@ bool TileCache::getTextStream(StreamType type, const std::string& fileName, std:
 void TileCache::saveTextStream(StreamType type, const std::string& fileName,
                                const std::vector<char>& data)
 {
-    LOG_INF("Saving '" << COOLProtocol::getAbbreviatedMessage(data.data(), data.size()) << "' to " << fileName
+    LOG_INF("Saving '" << COOLProtocol::getAbbreviatedMessage(data) << "' to " << fileName
                        << " of size " << data.size() << " bytes");
 
     saveDataToStreamCache(type, fileName, data.data(), data.size());

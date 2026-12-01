@@ -577,7 +577,7 @@ void setProcessAndThreadPriorities(const pid_t pid, int prio)
 
 #ifdef __linux__
     // rely on Linux thread-id priority setting to drop this thread' priority
-    pid_t tid = getThreadId();
+    pid_t tid = NumUtil::narrowing<pid_t>(getThreadId());
     res = setpriority(PRIO_PROCESS, tid, prio);
     LOG_TRC("Lowered own thread [" << tid << "] priority: " << prio
                                    << " with result: " << res);

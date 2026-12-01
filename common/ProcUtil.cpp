@@ -25,6 +25,7 @@
 
 #include <common/Common.hpp>
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/TraceEvent.hpp>
 #include <common/Util.hpp>
 
@@ -291,7 +292,8 @@ Backtrace::Backtrace([[maybe_unused]] const int maxFrames, const int skip)
 #if defined(__GLIBC__)
     std::vector<void*> backtraceBuffer(maxFrames + skip, nullptr);
 
-    const int numSlots = ::backtrace(backtraceBuffer.data(), backtraceBuffer.size());
+    const int numSlots =
+        ::backtrace(backtraceBuffer.data(), NumUtil::narrowing<int>(backtraceBuffer.size()));
     if (numSlots > 0)
     {
         char** rawSymbols = ::backtrace_symbols(backtraceBuffer.data(), numSlots);
@@ -373,7 +375,7 @@ ProcessHandle::ProcessHandle(pid_t pid)
 #if defined(__linux__) && defined(SYS_pidfd_open)
     if (_pid > 0)
     {
-        _pidFd = ::syscall(SYS_pidfd_open, _pid, 0);
+        _pidFd = NumUtil::narrowing<int>(::syscall(SYS_pidfd_open, _pid, 0));
         if (_pidFd < 0)
             LOG_DBG("No pidfd for process " << _pid << ", will refer to it by pid: "
                                             << Util::symbolicErrno(errno));

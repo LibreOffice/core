@@ -314,7 +314,7 @@ public:
             std::size_t readableChapters = 0;
             for (std::size_t i = 0; i < links->size(); ++i)
             {
-                const Poco::JSON::Object::Ptr link = links->getObject(i);
+                const Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
                 if (link->getValue<std::string>("id") == PresentPath &&
                     link->getValue<bool>("readable"))
                     ++readableChapters;

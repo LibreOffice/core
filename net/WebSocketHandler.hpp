@@ -72,7 +72,7 @@ private:
     std::chrono::steady_clock::time_point _lastTimeoutCheckTime;
     /// Whether the unanswered ping already had its one extension of the pong timeout.
     bool _pongGraceUsed = false;
-    [[maybe_unused]] int _pingTimeUs;
+    [[maybe_unused]] int64_t _pingTimeUs;
     [[maybe_unused]] bool _isMasking;
     bool _inFragmentBlock;
     [[maybe_unused]] unsigned char _lastFlags; ///< The flags in the last frame.
@@ -849,14 +849,14 @@ public:
     }
 
     /// Implementation of the ProtocolHandlerInterface.
-    int sendTextMessage(const std::string_view msg, bool flush = false) const override
+    ssize_t sendTextMessage(const std::string_view msg, bool flush = false) const override
     {
         ASSERT_CORRECT_THREAD();
         return sendMessage(msg.data(), msg.size(), WSOpCode::Text, flush);
     }
 
     /// Implementation of the ProtocolHandlerInterface.
-    int sendBinaryMessage(const std::string_view data, bool flush = false) const override
+    ssize_t sendBinaryMessage(const std::string_view data, bool flush = false) const override
     {
         ASSERT_CORRECT_THREAD();
         return sendMessage(data.data(), data.size(), WSOpCode::Binary, flush);
@@ -865,7 +865,7 @@ public:
     /// Sends a WebSocket message of WPOpCode type.
     /// Returns the number of bytes written (including frame overhead) on success,
     /// 0 for closed socket, and -1 for other errors.
-    int sendMessage(const char* data, const size_t len, const WSOpCode code, const bool flush) const
+    ssize_t sendMessage(const char* data, const size_t len, const WSOpCode code, const bool flush) const
     {
         if (UnitBase::isUnitTesting() && !Util::isFuzzing())
         {
@@ -970,7 +970,7 @@ protected:
     /// Sends a WebSocket frame given the data, length, and flags.
     /// Returns the number of bytes written (including frame overhead) on success,
     /// 0 for closed/invalid socket, and -1 for other errors.
-    int sendFrame(const std::shared_ptr<StreamSocket>& socket, const char* data, const uint64_t len,
+    ssize_t sendFrame(const std::shared_ptr<StreamSocket>& socket, const char* data, const uint64_t len,
                   [[maybe_unused]] unsigned char flags, bool flush = true) const
     {
         if (!socket || data == nullptr || len == 0)
@@ -1015,7 +1015,8 @@ protected:
                     croplen = std::min<size_t>(len - cropstart, 128);
                     assert (cropstart + croplen <= len);
                     raw = std::string(data + cropstart, croplen);
-                    hex = "msg: " + COOLProtocol::getAbbreviatedMessage(data, len) +
+                    hex = "msg: " +
+                          COOLProtocol::getAbbreviatedMessage(std::string_view(data, len)) +
                           " string region error at byte " + std::to_string(offset - cropstart) +
                           ": " + HexUtil::dumpHex(raw);
                 };
@@ -1260,7 +1261,7 @@ protected:
             socket->enableProcessInput(enable);
     }
 
-    virtual void gotPing(WSOpCode /* code */, int /* pingTimeUs */)
+    virtual void gotPing(WSOpCode /* code */, int64_t /* pingTimeUs */)
     {
     }
 };

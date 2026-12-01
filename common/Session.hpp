@@ -144,8 +144,8 @@ public:
     bool isDisableVerifyHost() const { return _disableVerifyHost; }
 
     /// overridden to prepend client ids on messages by the Kit
-    virtual bool sendBinaryFrame(const char* buffer, int length);
-    virtual bool sendTextFrame(const char* buffer, int length);
+    virtual bool sendBinaryFrame(const char* buffer, std::size_t length);
+    virtual bool sendTextFrame(const char* buffer, std::size_t length);
 
     /// Get notified that the underlying transports disconnected
     void onDisconnect() override { /* ignore */ }

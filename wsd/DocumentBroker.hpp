@@ -2520,7 +2520,7 @@ private:
 
     /// Versioning is used to prevent races between
     /// painting and invalidation.
-    std::atomic<std::size_t> _tileVersion;
+    std::atomic<int> _tileVersion;
 
     int _cursorPosX;
     int _cursorPosY;

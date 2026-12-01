@@ -64,7 +64,7 @@ public:
     /// A copy of this document's entry, or nothing. The copy outlives the entry.
     static std::optional<DocumentData> getCopy(unsigned docId);
     static void deallocate(unsigned docId);
-    static int count();
+    static std::size_t count();
 
 #ifdef IOS
     CODocument *coDocument;

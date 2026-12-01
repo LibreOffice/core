@@ -505,7 +505,7 @@ void RemoteLinks::completeLinkAccess(DocumentBroker& docBroker, const std::strin
         {
             for (std::size_t i = 0; i < links->size(); ++i)
             {
-                const Poco::JSON::Object::Ptr candidate = links->getObject(i);
+                const Poco::JSON::Object::Ptr candidate = JsonUtil::getObject(links, i);
                 std::string answeredLink;
                 if (candidate)
                     JsonUtil::findJSONValue(candidate, "PersistentLink", answeredLink);

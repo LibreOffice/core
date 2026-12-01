@@ -85,7 +85,7 @@ public:
     /// Note: when reusing this ServerSession, it is assumed that the socket
     /// is already added to the SocketPoll on a previous call (do not
     /// use multiple SocketPoll instances on the same ServerSession).
-    bool asyncUpload(std::string fromFile, ResponseHeaders responseHeaders, int start, int end,
+    bool asyncUpload(std::string fromFile, ResponseHeaders responseHeaders, off_t start, off_t end,
                      bool startIsSuffix, http::StatusCode statusCode = http::StatusCode::OK)
     {
         _start = start;
@@ -117,7 +117,7 @@ public:
         _responseHeaders = std::move(responseHeaders);
         LOG_ASSERT_MSG(!getMimeType().empty(), "Missing Content-Type");
 
-        int firstBytePos = getStart();
+        const off_t firstBytePos = getStart();
 
         if (lseek(_fd, firstBytePos, SEEK_SET) < 0)
             LOG_SYS("Failed to seek " << _filename << " to " << firstBytePos
@@ -187,14 +187,14 @@ public:
                            /*startIsSuffix=*/false, http::StatusCode::PartialContent);
     }
 
-    int getStart() const
+    off_t getStart() const
     {
         if (_startIsSuffix)
             return _size - _start;
         return _start;
     }
 
-    int getEnd() const
+    off_t getEnd() const
     {
         if (_startIsSuffix)
             return _size;
@@ -207,10 +207,10 @@ public:
     }
 
     /// Calculate how much we're going to send based on the file size and the range
-    int getSendSize() const
+    off_t getSendSize() const
     {
-        int end = getEnd();
-        int start = getStart();
+        const off_t end = getEnd();
+        const off_t start = getStart();
 
         if (start > _size)
             return 0;
@@ -353,7 +353,7 @@ private:
                     break;
 
                 char* buffer = out.provision(provisioned);
-                int n;
+                ssize_t n;
                 while ((n = ::read(_fd, buffer, provisioned)) < 0 && errno == EINTR)
                     LOG_TRC("EINTR reading from " << _filename);
 
@@ -408,8 +408,8 @@ private:
         _connected = false;
     }
 
-    int sendTextMessage(std::string_view, bool) const override { return 0; }
-    int sendBinaryMessage(std::string_view, bool) const override { return 0; }
+    ssize_t sendTextMessage(std::string_view, bool) const override { return 0; }
+    ssize_t sendBinaryMessage(std::string_view, bool) const override { return 0; }
 
     std::string getMimeType() const
     {
@@ -426,14 +426,14 @@ private:
     std::chrono::microseconds _timeout;
     std::chrono::steady_clock::time_point _startTime;
     std::string _filename; ///< The input filename.
-    int _pos; ///< The current position in the data string.
-    int _size; ///< The size of the data in bytes.
+    off_t _pos; ///< The current position in the data string.
+    off_t _size; ///< The size of the data in bytes.
     int _fd; ///< The descriptor of the file to upload.
     bool _connected;
-    int _start; ///< The position we start reading from, the data includes this first byte
+    off_t _start; ///< The position we start reading from, the data includes this first byte
         //  If this is greater than _size we will return no bytes
         //  If this is less than 0 or greater than _end behavior is unspecified
-    int _end; ///< The position we stop reading at, the data does not include this last byte
+    off_t _end; ///< The position we stop reading at, the data does not include this last byte
         //  If this is greater than or equal to _start we will only return bytes in the range
         //  If this is greater than _size we will return all bytes between _start and _size
         //  If this is -1 we will treat it as if it were equal to _size

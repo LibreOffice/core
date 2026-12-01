@@ -20,6 +20,7 @@
 
 #include <common/Common.hpp>
 #include <common/FileUtil.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 #include <net/HttpRequest.hpp>
 #include <net/Socket.hpp>
@@ -40,7 +41,7 @@ void sendUncompressedFileContent(const std::shared_ptr<StreamSocket>& socket,
     do
     {
         file.read(buf.get(), bufferSize);
-        const int size = file.gcount();
+        const std::streamsize size = file.gcount();
         if (size > 0)
             socket->send(buf.get(), size, true);
         else
@@ -99,7 +100,8 @@ int prepareFileResponse(const std::shared_ptr<StreamSocket>& socket, http::Respo
         response.setConnectionToken(http::Header::ConnectionToken::Close);
     }
 
-    int bufferSize = std::min<std::size_t>(size, Socket::MaximumSendBufferSize);
+    int bufferSize =
+        NumUtil::narrowing<int>(std::min<std::size_t>(size, Socket::MaximumSendBufferSize));
     if (static_cast<long>(size) >= socket->getSendBufferSize())
     {
         socket->setSocketBufferSize(bufferSize);

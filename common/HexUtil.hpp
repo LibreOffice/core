@@ -11,6 +11,8 @@
 
 #pragma once
 
+#include <common/NumUtil.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -273,8 +275,8 @@ inline std::string_view encodeId(char* buffer, std::size_t size, const std::uint
     }
 
     // Pad, if necessary.
-    highNibble = std::min<int>(size - 1, highNibble / 4) * 4;
-    width = std::min<int>(size, width);
+    highNibble = NumUtil::narrowing<int>(std::min<std::size_t>(size - 1, highNibble / 4)) * 4;
+    width = NumUtil::narrowing<int>(std::min<std::int64_t>(size, width));
     int outIndex = 0;
     const int hexDigits = (highNibble / 4) + 1;
     for (; width > hexDigits; --width)

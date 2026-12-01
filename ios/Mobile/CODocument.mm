@@ -98,8 +98,8 @@ static std::atomic<unsigned> appDocIdCounter(1);
     return YES;
 }
 
-- (void)send2JS:(const char *)buffer length:(int)length {
-    LOG_DBG("To JS: " << COOLProtocol::getAbbreviatedMessage(buffer, length).c_str());
+- (void)send2JS:(const char *)buffer length:(size_t)length {
+    LOG_DBG("To JS: " << COOLProtocol::getAbbreviatedMessage(std::string_view(buffer, length)).c_str());
 
     std::string message = std::string(buffer, length);    
     [(__bridge CoolURLSchemeHandler*)self.viewController.schemeHandler queueSend:message then:^() {

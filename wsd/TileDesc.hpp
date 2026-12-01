@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include <common/NumUtil.hpp>
 #include <common/Protocol.hpp>
 #include <common/Rectangle.hpp>
 #include <common/StringVector.hpp>
@@ -206,7 +207,8 @@ public:
         {
             y2 += getTileHeight();
         }
-        return Util::Rectangle::create(getTilePosX(), getTilePosY(), x2, y2);
+        return Util::Rectangle::create(getTilePosX(), getTilePosY(), NumUtil::narrowing<int>(x2),
+                                       NumUtil::narrowing<int>(y2));
     }
 
     /// Returns whether the given rectangle `a` intersects (partially contains) the given rectangle `b`.
@@ -893,7 +895,7 @@ public:
         _tiles.back().setWireId(wireId);
         _hasWids = true;
 
-        _tiles.back().setImgSize(imgSize);
+        _tiles.back().setImgSize(NumUtil::narrowing<int>(imgSize));
         _hasImgSizes = true;
 
         _isCombined = _tiles.size() > 1;

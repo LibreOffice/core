@@ -56,7 +56,7 @@ private:
 private:
     std::string _clientIPAdress;
     Admin* _admin;
-    int _sessionId;
+    uint64_t _sessionId;
     bool _isAuthenticated;
 
     /// The next unique session-ID.

@@ -17,6 +17,7 @@
 #include <functional>
 #include <queue>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include <common/ProcUtil.hpp>
@@ -70,7 +71,7 @@ public:
             assert(_working == 0);
             _shutdown = false;
         }
-        for (int i = _threads.size(); i < _maxConcurrency - 1; ++i)
+        while (std::cmp_less(_threads.size(), _maxConcurrency - 1))
             _threads.emplace_back(&ThreadPool::work, this);
     }
 

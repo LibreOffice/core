@@ -19,6 +19,7 @@
 #include <wsd/FileServer.hpp>
 #include <common/ContainerUtil.hpp>
 #include <common/FileUtil.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 #include <test/lokassert.hpp>
 
@@ -732,7 +733,7 @@ bool gunzip(const std::string& input, std::string& output)
         return false;
 
     strm.next_in = reinterpret_cast<unsigned char*>(const_cast<char*>(input.data()));
-    strm.avail_in = input.size();
+    strm.avail_in = NumUtil::narrowing<uInt>(input.size());
     int result = Z_OK;
     char buffer[16 * 1024];
     while (result == Z_OK)

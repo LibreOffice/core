@@ -13,6 +13,8 @@
 
 #include <test/helpers.hpp>
 
+#include <common/JsonUtil.hpp>
+
 #include <zstd.h>
 
 #include <thread>
@@ -806,7 +808,7 @@ std::vector<std::string> parsePartUniqueIds(const std::string& message)
     {
         for (std::size_t i = 0; i < parts->size(); ++i)
         {
-            const Poco::JSON::Object::Ptr part = parts->getObject(i);
+            const Poco::JSON::Object::Ptr part = JsonUtil::getObject(parts, i);
             if (part && part->has("part"))
                 ids.push_back(part->get("part").toString());
         }

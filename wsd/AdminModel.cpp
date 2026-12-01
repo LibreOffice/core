@@ -21,6 +21,7 @@
 #include <common/Anonymizer.hpp>
 #include <common/ConfigUtil.hpp>
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Protocol.hpp>
 #include <common/Unit.hpp>
 #include <common/Util.hpp>
@@ -329,17 +330,17 @@ std::string AdminModel::query(const std::string& command)
 }
 
 /// Returns memory consumed by all active coolkit processes
-unsigned AdminModel::getKitsMemoryUsage() const
+size_t AdminModel::getKitsMemoryUsage() const
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
 
-    unsigned totalMem = 0;
+    size_t totalMem = 0;
     unsigned docs = 0;
     for (const auto& it : _documents)
     {
         if (!it.second.isExpired())
         {
-            const int bytes = it.second.getMemoryDirty();
+            const size_t bytes = it.second.getMemoryDirty();
             if (bytes > 0)
             {
                 totalMem += bytes;
@@ -369,8 +370,8 @@ size_t AdminModel::getKitsJiffies() const
             const int pid = it.second.getPid();
             if (pid > 0)
             {
-                unsigned newJ = ProcUtil::getCpuUsage(pid);
-                unsigned prevJ = it.second.getLastJiffies();
+                size_t newJ = ProcUtil::getCpuUsage(pid);
+                size_t prevJ = it.second.getLastJiffies();
                 if(newJ >= prevJ)
                 {
                     totalJ += (newJ - prevJ);
@@ -382,7 +383,7 @@ size_t AdminModel::getKitsJiffies() const
     return totalJ;
 }
 
-void AdminModel::subscribe(int sessionId, const std::weak_ptr<WebSocketHandler>& ws)
+void AdminModel::subscribe(uint64_t sessionId, const std::weak_ptr<WebSocketHandler>& ws)
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
 
@@ -393,7 +394,7 @@ void AdminModel::subscribe(int sessionId, const std::weak_ptr<WebSocketHandler>&
     }
 }
 
-void AdminModel::subscribe(int sessionId, const std::string& command)
+void AdminModel::subscribe(uint64_t sessionId, const std::string& command)
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
 
@@ -404,7 +405,7 @@ void AdminModel::subscribe(int sessionId, const std::string& command)
     }
 }
 
-void AdminModel::unsubscribe(int sessionId, const std::string& command)
+void AdminModel::unsubscribe(uint64_t sessionId, const std::string& command)
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
 
@@ -413,7 +414,7 @@ void AdminModel::unsubscribe(int sessionId, const std::string& command)
         subscriber->second.unsubscribe(command);
 }
 
-void AdminModel::addMemStats(unsigned memUsage)
+void AdminModel::addMemStats(size_t memUsage)
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
 
@@ -424,7 +425,7 @@ void AdminModel::addMemStats(unsigned memUsage)
     notify("mem_stats " + std::to_string(memUsage));
 }
 
-void AdminModel::addCpuStats(unsigned cpuUsage)
+void AdminModel::addCpuStats(size_t cpuUsage)
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
 
@@ -472,16 +473,8 @@ void AdminModel::setCpuStatsSize(unsigned size)
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
 
-    int wasteValuesLen = _cpuStats.size() - size;
-    while (wasteValuesLen-- > 0)
-    {
-        if (_cpuStats.empty())
-        {
-            break;
-        }
-
+    while (_cpuStats.size() > size)
         _cpuStats.pop_front();
-    }
     _cpuStatsSize = size;
 
     notify("settings cpu_stats_size=" + std::to_string(_cpuStatsSize));
@@ -491,16 +484,8 @@ void AdminModel::setMemStatsSize(unsigned size)
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
 
-    int wasteValuesLen = _memStats.size() - size;
-    while (wasteValuesLen-- > 0)
-    {
-        if (_memStats.empty())
-        {
-            break;
-        }
-
+    while (_memStats.size() > size)
         _memStats.pop_front();
-    }
     _memStatsSize = size;
 
     notify("settings mem_stats_size=" + std::to_string(_memStatsSize));
@@ -853,7 +838,7 @@ void AdminModel::cleanupResourceConsumingDocs()
         {
             size_t idleTime = doc.getIdleTime();
             size_t memDirty = doc.getMemoryDirty();
-            unsigned cpuPercentage = doc.getLastCpuPercentage();
+            size_t cpuPercentage = doc.getLastCpuPercentage();
 
             if (idleTime >= settings.getIdleTime() &&
                 (memDirty >= settings.getLimitDirtyMem() * 1024 ||
@@ -1038,7 +1023,8 @@ int AdminModel::getPidsFromProcName(const std::regex& procNameRegEx, std::vector
                 {
                     pidCount ++;
                     if (pids)
-                        pids->push_back(strtol(namelist[n]->d_name, nullptr, 10));
+                        pids->push_back(
+                            NumUtil::narrowing<int>(strtol(namelist[n]->d_name, nullptr, 10)));
                 }
             }
             fclose(fp);
@@ -1347,7 +1333,7 @@ void AdminModel::getMetrics(std::ostream& oss) const
     oss << "error_parse_error " << ParseError::count << "\n";
     oss << '\n';
 
-    int tick_per_sec = sysconf(_SC_CLK_TCK);
+    long tick_per_sec = sysconf(_SC_CLK_TCK);
     // dump document data
     for (const auto& it : _documents)
     {

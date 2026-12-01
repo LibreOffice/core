@@ -33,6 +33,7 @@
 
 #include <config.h>
 
+#include <common/JsonUtil.hpp>
 #include <common/Uri.hpp>
 #include <common/Util.hpp>
 #include <helpers.hpp>
@@ -185,7 +186,7 @@ class UnitSlideLinkBenchmark : public WopiTestServer
         parts.clear();
         const Poco::JSON::Array::Ptr slides = info->getArray("slides");
         for (std::size_t i = 0; slides && i < slides->size(); ++i)
-            parts.push_back(slides->getObject(i)->getValue<std::string>("part"));
+            parts.push_back(JsonUtil::getObject(slides, i)->getValue<std::string>("part"));
     }
 
     /// The slides of the source that are inserted, by their parts.
@@ -236,7 +237,7 @@ class UnitSlideLinkBenchmark : public WopiTestServer
         _linkHashes.clear();
         for (std::size_t i = 0; links && i < links->size(); ++i)
         {
-            const Poco::JSON::Object::Ptr link = links->getObject(i);
+            const Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
             if (link->optValue<std::string>("unit", std::string()) == "slide")
                 _linkHashes[link->getValue<std::string>("sourceId")] =
                     link->optValue<std::string>("sourceHash", std::string());
@@ -253,7 +254,7 @@ class UnitSlideLinkBenchmark : public WopiTestServer
         std::vector<std::string> changed;
         for (std::size_t i = 0; slides && i < slides->size(); ++i)
         {
-            const Poco::JSON::Object::Ptr slide = slides->getObject(i);
+            const Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
             const auto link = _linkHashes.find(slide->getValue<std::string>("guid"));
             if (link != _linkHashes.end() &&
                 link->second != slide->getValue<std::string>("hash"))

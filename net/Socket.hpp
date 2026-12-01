@@ -17,6 +17,7 @@
 #pragma once
 
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/ProcUtil.hpp>
 #include <common/SigUtil.hpp>
 #include <common/StateEnum.hpp>
@@ -47,6 +48,7 @@
 #include <memory>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 #ifdef __linux__
 #define HAVE_ABSTRACT_UNIX_SOCKETS
@@ -661,12 +663,12 @@ public:
     /// Sends a text message.
     /// Returns the number of bytes written (including frame overhead) on success,
     /// 0 for closed/invalid socket, and -1 for other errors.
-    virtual int sendTextMessage(std::string_view msg, bool flush = false) const = 0;
+    virtual ssize_t sendTextMessage(std::string_view msg, bool flush = false) const = 0;
 
     /// Sends a binary message.
     /// Returns the number of bytes written (including frame overhead) on success,
     /// 0 for closed/invalid socket, and -1 for other errors.
-    virtual int sendBinaryMessage(std::string_view data, bool flush = false) const = 0;
+    virtual ssize_t sendBinaryMessage(std::string_view data, bool flush = false) const = 0;
 
     /// Shutdown the socket and specify if the endpoint is going away or not (useful for WS).
     /// Optionally provide a message sent in the close frame (useful for WS).
@@ -740,8 +742,8 @@ class SimpleSocketHandler : public ProtocolHandlerInterface
 {
 public:
     SimpleSocketHandler() = default;
-    int sendTextMessage(std::string_view, bool) const override { return 0; }
-    int sendBinaryMessage(std::string_view, bool) const override { return 0; }
+    ssize_t sendTextMessage(std::string_view, bool) const override { return 0; }
+    ssize_t sendBinaryMessage(std::string_view, bool) const override { return 0; }
     void shutdown(bool, const std::string_view) override {}
     void getIOStats(uint64_t &, uint64_t &) override {}
 };
@@ -1211,7 +1213,7 @@ public:
                            std::shared_ptr<StreamSocket>& child);
 
     /// Send data to the socket peer.
-    void send(const char* data, const int len, const bool doFlush = true);
+    void send(const char* data, const std::size_t len, const bool doFlush = true);
 
     /// Send a string to the socket peer.
     void send(const std::string_view str, const bool doFlush = true)
@@ -1252,7 +1254,7 @@ public:
 
     /// Reads data by invoking readData() and buffering.
     /// Returns the last return from writeData. 0 implies socket is closed.
-    virtual int readIncomingData();
+    virtual ssize_t readIncomingData();
 
     /// Replace the existing SocketHandler with a new one.
     void setHandler(std::shared_ptr<ProtocolHandlerInterface> handler)
@@ -1366,7 +1368,9 @@ public:
         if (Util::isMobileApp())
             return INT_MAX; // We want to always send a single record in one go
         const int capacity = getSendBufferSize();
-        return std::max<int>(0, capacity - _outBuffer.size());
+        if (std::cmp_less_equal(capacity, _outBuffer.size()))
+            return 0;
+        return capacity - NumUtil::narrowing<int>(_outBuffer.size());
     }
 
     virtual long getSslVerifyResult()
@@ -1387,7 +1391,7 @@ public:
 
     /// Override to write data out to socket.
     /// Returns the last return from writeData.
-    virtual int writeOutgoingData();
+    virtual ssize_t writeOutgoingData();
 
     /// Does it look like we have some TLS / SSL where we don't expect it ?
     bool sniffSSL() const;
@@ -1409,14 +1413,14 @@ protected:
 
     /// Reads data with file descriptors as control data if received.
     /// Can be used only with Unix sockets.
-    int readFDs([[maybe_unused]] char* buf, [[maybe_unused]] int len,
-                [[maybe_unused]] std::vector<int>& fds);
+    ssize_t readFDs([[maybe_unused]] char* buf, [[maybe_unused]] std::size_t len,
+                    [[maybe_unused]] std::vector<int>& fds);
 
     /// Override to handle reading of socket data differently.
-    virtual int readData(char* buf, int len);
+    virtual ssize_t readData(char* buf, std::size_t len);
 
     /// Override to handle writing data to socket differently.
-    virtual int writeData(const char* buf, const int len);
+    virtual ssize_t writeData(const char* buf, const std::size_t len);
 
     void setShutdownSignalled()
     {

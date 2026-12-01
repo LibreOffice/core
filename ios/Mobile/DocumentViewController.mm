@@ -484,7 +484,7 @@ static UIColor *mainBackgroundColor(BOOL dark)
                                            return;
                                        }
                                        if (p[0].revents == POLLIN) {
-                                           int n = fakeSocketAvailableDataLength(self.document->fakeClientFd);
+                                           ssize_t n = fakeSocketAvailableDataLength(self.document->fakeClientFd);
                                            // I don't want to check for n being -1 here, even if
                                            // that will lead to a crash (std::length_error from the
                                            // below std::vector constructor), as n being -1 is a
@@ -495,6 +495,8 @@ static UIColor *mainBackgroundColor(BOOL dark)
                                                return;
                                            std::vector<char> buf(n);
                                            n = fakeSocketRead(self.document->fakeClientFd, buf.data(), n);
+                                           if (n <= 0)
+                                               return;
                                            [self.document send2JS:buf.data() length:n];
                                        }
                                    }

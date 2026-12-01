@@ -202,7 +202,7 @@ int countCommand(const McpDeck::CompiledDeck& deck, const std::string& key)
     int found = 0;
     for (std::size_t i = 0; commands && i < commands->size(); ++i)
     {
-        Poco::JSON::Object::Ptr command = commands->getObject(i);
+        Poco::JSON::Object::Ptr command = JsonUtil::getObject(commands, i);
         if (command && command->has(key))
             ++found;
     }

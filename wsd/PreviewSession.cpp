@@ -56,18 +56,18 @@ std::vector<char> toFrame(const std::string& command)
 }
 } // namespace
 
-int PreviewProtocolHandler::sendTextMessage(const std::string_view msg, bool /*flush*/) const
+ssize_t PreviewProtocolHandler::sendTextMessage(const std::string_view msg, bool /*flush*/) const
 {
     if (const std::shared_ptr<PreviewSession> session = _session.lock())
         session->onFrame(msg);
-    return static_cast<int>(msg.size());
+    return msg.size();
 }
 
-int PreviewProtocolHandler::sendBinaryMessage(const std::string_view data, bool /*flush*/) const
+ssize_t PreviewProtocolHandler::sendBinaryMessage(const std::string_view data, bool /*flush*/) const
 {
     if (const std::shared_ptr<PreviewSession> session = _session.lock())
         session->onFrame(data);
-    return static_cast<int>(data.size());
+    return data.size();
 }
 
 void PreviewProtocolHandler::shutdown(bool goingAway, const std::string_view statusMessage)
@@ -333,7 +333,7 @@ void PreviewSession::abandon(const http::StatusCode status)
 
 void PreviewSession::onFrame(const std::string_view frame)
 {
-    const std::string firstLine = COOLProtocol::getFirstLine(frame.data(), frame.size());
+    const std::string firstLine = COOLProtocol::getFirstLine(frame);
     const StringVector tokens = StringVector::tokenize(firstLine);
     if (tokens.empty())
         return;
@@ -395,7 +395,7 @@ void PreviewSession::onPresentationInfo(const std::string_view frame)
     {
         for (std::size_t i = 0; i < slides->size(); ++i)
         {
-            Poco::JSON::Object::Ptr slide = slides->getObject(i);
+            Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
             if (!slide)
                 continue;
 
@@ -434,7 +434,7 @@ void PreviewSession::startFillingCache()
     const auto deadline = std::chrono::steady_clock::now() + _timeout;
     for (std::size_t i = 0; i < slides->size(); ++i)
     {
-        Poco::JSON::Object::Ptr slide = slides->getObject(i);
+        Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
         const std::string guid =
             slide ? slide->optValue<std::string>("part", std::string()) : std::string();
         if (guid.empty())
@@ -472,7 +472,7 @@ void PreviewSession::storeInCacheWhenComplete()
     {
         for (std::size_t i = 0; i < slides->size(); ++i)
         {
-            Poco::JSON::Object::Ptr slide = slides->getObject(i);
+            Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
             const auto it = _cachePictures.find(
                 slide ? slide->optValue<std::string>("part", std::string()) : std::string());
             if (it == _cachePictures.end())
@@ -727,7 +727,7 @@ Poco::JSON::Object::Ptr PreviewSession::buildIndex() const
         {
             for (std::size_t i = 0; i < infoSlides->size(); ++i)
             {
-                Poco::JSON::Object::Ptr infoSlide = infoSlides->getObject(i);
+                Poco::JSON::Object::Ptr infoSlide = JsonUtil::getObject(infoSlides, i);
                 if (!infoSlide)
                     continue;
 

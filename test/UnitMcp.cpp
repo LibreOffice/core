@@ -32,6 +32,7 @@
 #include <Protocol.hpp>
 #include <Unit.hpp>
 #include <common/JailUtil.hpp>
+#include <common/JsonUtil.hpp>
 #include <common/Util.hpp>
 #include <helpers.hpp>
 #include <wsd/McpTools.hpp>
@@ -233,7 +234,7 @@ public:
             auto content = result->getArray("content");
             if (!content || content->size() <= index)
                 return nullptr;
-            return content->getObject(index);
+            return JsonUtil::getObject(content, index);
         }
         catch (const std::exception&)
         {

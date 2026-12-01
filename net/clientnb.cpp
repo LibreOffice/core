@@ -212,7 +212,7 @@ struct Client : public Poco::Util::Application
         std::shared_ptr<WebSocket> ws = session.getWebSocket();
 
         std::string send = "hello there";
-        ws->sendFrame(send.data(), send.length(),
+        ws->sendFrame(send.data(), NumUtil::narrowing<int>(send.length()),
                       WebSocket::SendFlags::FRAME_TEXT);
 
         for (size_t i = 0; i < 10; i++)
@@ -237,20 +237,21 @@ struct Client : public Poco::Util::Application
 
         std::vector<char> res;
 
-        std::srand(std::time(nullptr));
+        std::srand(static_cast<unsigned>(std::time(nullptr)));
 
         std::vector<char> data;
         for (size_t i = 1; i < (1 << 14); ++i)
         {
             data.push_back(static_cast<char>(Util::rng::getNext() / (UINT_MAX/256)));
-            ws->sendFrame(data.data(), data.size(), WebSocket::SendFlags::FRAME_BINARY);
+            ws->sendFrame(data.data(), NumUtil::narrowing<int>(data.size()),
+                          WebSocket::SendFlags::FRAME_BINARY);
 
             res.resize(i);
             int flags;
 #ifndef NDEBUG
             int recvd =
 #endif
-                ws->receiveFrame(res.data(), res.size(), flags);
+                ws->receiveFrame(res.data(), NumUtil::narrowing<int>(res.size()), flags);
             assert(recvd == static_cast<int>(i));
 
             if (i == sizeof(size_t))

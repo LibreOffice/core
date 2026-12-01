@@ -841,8 +841,8 @@ static void cleanupChildren()
 
     Util::assertIsLocked(NewChildrenMutex);
 
-    const int count = NewChildren.size();
-    for (int i = count - 1; i >= 0; --i)
+    const std::size_t count = NewChildren.size();
+    for (std::size_t i = count; i-- > 0;)
     {
         if (!NewChildren[i]->isAlive())
         {
@@ -852,7 +852,7 @@ static void cleanupChildren()
         }
     }
 
-    if (static_cast<int>(NewChildren.size()) != count)
+    if (NewChildren.size() != count)
         SigUtil::addActivity("removed " + std::to_string(count - NewChildren.size()) +
                              " children");
 }
@@ -904,7 +904,7 @@ static void rebalanceChildren(const std::string& configId, int64_t balance)
                 << (available == 1 ? "child" : "children")
                 << " (total: " << NewChildren.size() << "), forking " << balance
                 << " more. Time since last request: " << durationMs);
-        forkChildren(configId, balance);
+        forkChildren(configId, NumUtil::narrowing<int>(balance));
     }
 }
 
@@ -1607,8 +1607,9 @@ void ForKitProcWSHandler::onDisconnect()
 
 void ForKitProcWSHandler::handleMessage(const std::vector<char> &data)
 {
-    LOG_TRC("ForKitProcWSHandler: handling incoming [" << COOLProtocol::getAbbreviatedMessage(data.data(), data.size()) << "].");
-    const std::string firstLine = COOLProtocol::getFirstLine(data.data(), data.size());
+    LOG_TRC("ForKitProcWSHandler: handling incoming ["
+            << COOLProtocol::getAbbreviatedMessage(data) << "].");
+    const std::string firstLine = COOLProtocol::getFirstLine(data);
     const StringVector tokens = StringVector::tokenize(firstLine.data(), firstLine.size());
 
     if (tokens.startsWith(0, "segfaultcount"))
@@ -1705,8 +1706,7 @@ void COOLWSD::requestTerminateSpareKits()
             []
             {
                 std::unique_lock<std::mutex> lock(NewChildrenMutex);
-                const int count = NewChildren.size();
-                for (int i = count - 1; i >= 0; --i)
+                for (std::size_t i = NewChildren.size(); i-- > 0;)
                     NewChildren[i]->requestTermination();
             });
     }
@@ -2358,11 +2358,11 @@ void COOLWSD::innerInitialize(Poco::Util::Application& self)
                 // Output a metadata event that tells that this is the WSD process
                 fprintf(TraceEventFile,
                         "{\"name\":\"process_name\",\"ph\":\"M\",\"args\":{\"name\":\"WSD\"},"
-                        "\"pid\":%ld,\"tid\":%ld},\n",
+                        "\"pid\":%d,\"tid\":%ld},\n",
                         ProcUtil::getProcessId(), ProcUtil::getThreadId());
                 fprintf(TraceEventFile,
                         "{\"name\":\"thread_name\",\"ph\":\"M\",\"args\":{\"name\":\"Main\"},"
-                        "\"pid\":%ld,\"tid\":%ld},\n",
+                        "\"pid\":%d,\"tid\":%ld},\n",
                         ProcUtil::getProcessId(), ProcUtil::getThreadId());
             }
         }
@@ -3133,7 +3133,7 @@ void COOLWSD::innerInitialize(Poco::Util::Application& self)
     docProcSettings.setLimitNumberOpenFiles(
         ConfigUtil::getConfigValue<int>("per_document.limit_num_open_files", 0));
 
-    if (const int nofile = docProcSettings.getLimitNumberOpenFiles();
+    if (const std::size_t nofile = docProcSettings.getLimitNumberOpenFiles();
         nofile > 0 && nofile < Rlimit::MinRequiredOpenFiles)
     {
         LOG_WRN("per_document.limit_num_open_files is "

@@ -93,7 +93,7 @@ public:
         if (!message.starts_with("exportslides:"))
             return false;
 
-        TST_LOG("Got: [" << COOLProtocol::getFirstLine(message.data(), message.size()) << ']');
+        TST_LOG("Got: [" << COOLProtocol::getFirstLine(message) << ']');
         LOK_ASSERT_STATE(_phase, Phase::WaitExports);
         LOK_ASSERT_MESSAGE("the slides were not written",
                            message.starts_with("exportslides: {\"status\":\"written\"}\n"));

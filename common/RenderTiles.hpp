@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <common/NumUtil.hpp>
 #include <common/Png.hpp>
 #include <common/Rectangle.hpp>
 #include <common/ThreadPool.hpp>
@@ -37,8 +38,8 @@ namespace RenderTiles
     bool doRender(
         const std::shared_ptr<COKitDocument>& document, DeltaGenerator& deltaGen,
         TileCombined& tileCombined, ThreadPool& pngPool,
-        const std::function<void(unsigned char* data, int offsetX, int offsetY, size_t pixmapWidth,
-                                 size_t pixmapHeight, int pixelWidth, int pixelHeight,
+        const std::function<void(unsigned char* data, int offsetX, int offsetY, int pixmapWidth,
+                                 int pixmapHeight, int pixelWidth, int pixelHeight,
                                  COKitTileMode mode)>& blendWatermark,
         const std::function<void(const char* buffer, size_t length)>& outputMessage,
         const std::function<void(std::string_view msg)>& errorMessage,
@@ -98,6 +99,10 @@ namespace RenderTiles
 
         std::vector<unsigned char> pixmap(4 * pixmapWidth * pixmapHeight);
 
+        // The painting, blending and encoding functions take the pixmap size as int.
+        const int bufferWidth = NumUtil::narrowing<int>(pixmapWidth);
+        const int bufferHeight = NumUtil::narrowing<int>(pixmapHeight);
+
         // Render the whole area
         const double area = pixmapWidth * pixmapHeight;
         const auto start = std::chrono::steady_clock::now();
@@ -107,7 +112,7 @@ namespace RenderTiles
         document->paintPartTile(pixmap,
                                 tileCombined.getPart().c_str(),
                                 tileCombined.getEditMode(),
-                                pixmapWidth, pixmapHeight,
+                                bufferWidth, bufferHeight,
                                 renderArea.getLeft(), renderArea.getTop(),
                                 renderArea.getWidth(), renderArea.getHeight(),
                                 isPreview);
@@ -134,15 +139,15 @@ namespace RenderTiles
 
         for (const Util::Rectangle& tileRect : tileRecs)
         {
-            const size_t positionX = (tileRect.getLeft() - renderArea.getLeft()) / tileCombined.getTileWidth();
-            const size_t positionY = (tileRect.getTop() - renderArea.getTop()) / tileCombined.getTileHeight();
+            const int positionX = (tileRect.getLeft() - renderArea.getLeft()) / tileCombined.getTileWidth();
+            const int positionY = (tileRect.getTop() - renderArea.getTop()) / tileCombined.getTileHeight();
 
             const int offsetX = positionX * pixelWidth;
             const int offsetY = positionY * pixelHeight;
 
             // FIXME: should this be in the delta / compression thread ?
             blendWatermark(pixmap.data(), offsetX, offsetY,
-                           pixmapWidth, pixmapHeight,
+                           bufferWidth, bufferHeight,
                            pixelWidth, pixelHeight,
                            mode);
 
@@ -175,7 +180,7 @@ namespace RenderTiles
                             assert(pixelWidth <= 256 && pixelHeight <= 256);
                             deltaGen.compressOrDelta(pixmap.data(), offsetX, offsetY,
                                                      pixelWidth, pixelHeight,
-                                                     pixmapWidth, pixmapHeight,
+                                                     bufferWidth, bufferHeight,
                                                      TileLocation(
                                                          tileRect.getLeft(),
                                                          tileRect.getTop(),
@@ -191,7 +196,7 @@ namespace RenderTiles
                             // FIXME: write our own trivial PNG encoding code using deflate.
                             LOG_TRC("Encode a new png for tile #" << tileIndex);
                             if (!Png::encodeSubBufferToPNG(pixmap.data(), offsetX, offsetY, pixelWidth, pixelHeight,
-                                                           pixmapWidth, pixmapHeight, data, mode))
+                                                           bufferWidth, bufferHeight, data, mode))
                             {
                                 LOG_ERR("Failed to encode tile into PNG.");
                                 errorMessage("error: cmd=tile kind=pngencode");

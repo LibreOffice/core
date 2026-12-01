@@ -315,7 +315,7 @@ std::vector<std::string> collectItems(const Poco::JSON::Array::Ptr& items)
     {
         try
         {
-            out.push_back(items->getElement<std::string>(i));
+            out.push_back(JsonUtil::getElement<std::string>(items, i));
         }
         catch (const std::exception&)
         {
@@ -351,7 +351,7 @@ bool exceedsRawLength(const std::string& text, int limit)
     return text.size() > 8 * static_cast<std::size_t>(std::max(limit, 0)) + 8;
 }
 
-std::string slidePrefix(unsigned index, const std::string& intent)
+std::string slidePrefix(std::size_t index, const std::string& intent)
 {
     std::string prefix = "Slide " + std::to_string(index + 1);
     if (!intent.empty())
@@ -361,7 +361,7 @@ std::string slidePrefix(unsigned index, const std::string& intent)
 
 /// Validate one slide's blocks. Returns an error string, or the empty string
 /// when the blocks satisfy the intent rule and every budget.
-std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, unsigned index,
+std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, std::size_t index,
                            const std::string& intent, const IntentRule& rule,
                            const DeckSpec::Budgets& budgets)
 {
@@ -384,10 +384,10 @@ std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, unsigned index,
 
     int bulletsBlocks = 0;
     int textBlocks = 0;
-    const unsigned count = blocks ? blocks->size() : 0;
-    for (unsigned b = 0; b < count; ++b)
+    const std::size_t count = blocks ? blocks->size() : 0;
+    for (std::size_t b = 0; b < count; ++b)
     {
-        Poco::JSON::Object::Ptr block = blocks->getObject(b);
+        Poco::JSON::Object::Ptr block = JsonUtil::getObject(blocks, b);
         if (!block)
             return prefix + "block " + std::to_string(b + 1) + " must be an object.";
 
@@ -426,7 +426,7 @@ std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, unsigned index,
                 // Extraction converts a number or object element to its text,
                 // so the element type is checked first: only a real JSON
                 // string is a bullet item.
-                const Poco::Dynamic::Var itemVar = items->get(it);
+                const Poco::Dynamic::Var itemVar = JsonUtil::get(items, it);
                 if (!itemVar.isString())
                     return prefix + "every bullet item must be a string.";
                 const std::string item = itemVar.extract<std::string>();
@@ -629,7 +629,7 @@ void emitSlideCommands(Poco::JSON::Array::Ptr& cmds, const Poco::JSON::Object::P
     Poco::JSON::Array::Ptr blocks = slide->getArray("blocks");
     for (std::size_t b = 0; blocks && b < blocks->size(); ++b)
     {
-        Poco::JSON::Object::Ptr block = blocks->getObject(b);
+        Poco::JSON::Object::Ptr block = JsonUtil::getObject(blocks, b);
         if (!block)
             continue;
         const std::string kind = getString(block, "kind");
@@ -720,7 +720,7 @@ void emitSlideCommands(Poco::JSON::Array::Ptr& cmds, const Poco::JSON::Object::P
 }
 
 /// A failure naming the slide when its intent needs the body part and the part is another one.
-std::optional<std::string> checkPartFitsIntent(unsigned index, const std::string& part,
+std::optional<std::string> checkPartFitsIntent(std::size_t index, const std::string& part,
                                                const IntentRule& rule)
 {
     if (!rule.bodyOnly || part == "body")
@@ -853,7 +853,7 @@ std::string partList() { return joinNames(partNames()); }
 std::string intentList() { return joinNames(intentNames()); }
 
 std::optional<std::string> validateSlideSpec(const Poco::JSON::Object::Ptr& slideObj,
-                                             unsigned index, const Budgets& budgets)
+                                             std::size_t index, const Budgets& budgets)
 {
     if (!slideObj)
         return "Slide " + std::to_string(index + 1) + " must be a JSON object.";
@@ -929,7 +929,7 @@ std::optional<std::string> validateOutline(const Poco::JSON::Object::Ptr& outlin
 
     for (std::size_t i = 0; i < slides->size(); ++i)
     {
-        Poco::JSON::Object::Ptr slide = slides->getObject(i);
+        Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
         if (!slide)
             return "Slide " + std::to_string(i + 1) + " must be a JSON object.";
 
@@ -974,7 +974,7 @@ Poco::JSON::Object::Ptr sanitizeOutline(const Poco::JSON::Object::Ptr& outlineOb
     Poco::JSON::Array::Ptr slides = outlineObj->getArray("slides");
     for (std::size_t i = 0; slides && i < slides->size(); ++i)
     {
-        Poco::JSON::Object::Ptr slide = slides->getObject(i);
+        Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
         if (!slide)
             continue;
         Poco::JSON::Object::Ptr cleanSlide = new Poco::JSON::Object();
@@ -1029,7 +1029,7 @@ rewriteGenerateImageCommands(const Poco::JSON::Object::Ptr& transformObj, int nE
 
     for (std::size_t i = 0; i < cmds->size(); ++i)
     {
-        Poco::JSON::Object::Ptr cmd = cmds->getObject(i);
+        Poco::JSON::Object::Ptr cmd = JsonUtil::getObject(cmds, i);
         if (!cmd)
             continue;
 
@@ -1106,7 +1106,7 @@ rewriteGenerateImageCommands(const Poco::JSON::Object::Ptr& transformObj, int nE
 }
 
 std::string buildExpansionUserMessage(const Poco::JSON::Object::Ptr& slideObj,
-                                      unsigned slideNumber, unsigned slideCount,
+                                      unsigned slideNumber, std::size_t slideCount,
                                       const std::string& retryError)
 {
     std::string message = "Write slide " + std::to_string(slideNumber) + " of " +

@@ -336,7 +336,7 @@ void ProxyProtocolHandler::notifyDisconnected()
         _msgHandler->onDisconnect();
 }
 
-int ProxyProtocolHandler::sendMessage(const char *msg, const size_t len, bool text, bool flush)
+ssize_t ProxyProtocolHandler::sendMessage(const char *msg, const size_t len, bool text, bool flush)
 {
     _writeQueue.push_back(std::make_shared<Message>(msg, len, text, _outSerial++));
     if (flush)
@@ -352,14 +352,14 @@ int ProxyProtocolHandler::sendMessage(const char *msg, const size_t len, bool te
     return len;
 }
 
-int ProxyProtocolHandler::sendTextMessage(std::string_view msg, bool flush) const
+ssize_t ProxyProtocolHandler::sendTextMessage(std::string_view msg, bool flush) const
 {
     ASSERT_CORRECT_THREAD();
     LOG_TRC("ProxyHack - send text msg " << msg);
     return const_cast<ProxyProtocolHandler *>(this)->sendMessage(msg.data(), msg.size(), true, flush);
 }
 
-int ProxyProtocolHandler::sendBinaryMessage(const std::string_view data, bool flush) const
+ssize_t ProxyProtocolHandler::sendBinaryMessage(const std::string_view data, bool flush) const
 {
     ASSERT_CORRECT_THREAD();
     LOG_TRC("ProxyHack - send binary msg len " << data.size());

@@ -78,9 +78,9 @@ protected:
 
     // Returns the session of the connection at index, or null when there is none (e.g., once the
     // test has ended, which another thread can do at any time):
-    std::shared_ptr<http::WebSocketSession> getWebSocketAt(int index) {
+    std::shared_ptr<http::WebSocketSession> getWebSocketAt(std::size_t index) {
         std::scoped_lock const lock(_lock);
-        if (index < 0 || static_cast<std::size_t>(index) >= _wsList.size()) {
+        if (index >= _wsList.size()) {
             return nullptr;
         }
         std::unique_ptr<UnitWebSocket> const & socket = _wsList[index];
@@ -145,7 +145,7 @@ protected:
     }
 
     /// Send a command to WSD.
-    void sendCommand(int index, const std::string& msg)
+    void sendCommand(std::size_t index, const std::string& msg)
     {
         std::shared_ptr<http::WebSocketSession> const ws = getWebSocketAt(index);
         if (!ws) {

@@ -710,7 +710,7 @@ static unsigned getParent(int proc_id)
     int fd = openPid(proc_id, "stat");
 
     char buffer[4096];
-    int len;
+    ssize_t len;
     if ((len = read(fd, buffer, sizeof (buffer) - 1)) < 0)
         error(EXIT_FAILURE, errno, "Failed to read /proc/%d/stat", proc_id);
     close (fd);
@@ -791,7 +791,8 @@ int main(int argc, char **argv)
 
         if (*dir_proc->d_name > '0' && *dir_proc->d_name <= '9')
         {
-            const unsigned pid_proc = NumUtil::u64FromString(dir_proc->d_name, 0);
+            const unsigned pid_proc =
+                NumUtil::narrowing<unsigned>(NumUtil::u64FromString(dir_proc->d_name, 0));
 
             snprintf(path_proc, sizeof(path_proc), "/proc/%s/%s", dir_proc->d_name, "cmdline");
             if (read_buffer(cmdline, sizeof(cmdline), path_proc, ' ') &&

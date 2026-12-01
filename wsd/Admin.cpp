@@ -61,7 +61,7 @@ using Poco::Util::Application;
 void AdminSocketHandler::handleMessage(const std::vector<char> &payload)
 {
     // FIXME: check fin, code etc.
-    const std::string firstLine = getFirstLine(payload.data(), payload.size());
+    const std::string firstLine = getFirstLine(payload);
     StringVector tokens(StringVector::tokenize(firstLine, ' '));
     LOG_TRC("Recv: " << firstLine << " tokens " << tokens.size());
 

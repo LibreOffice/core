@@ -14,6 +14,7 @@
 #include <common/ContainerUtil.hpp>
 #include <common/HexUtil.hpp>
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 
 #include <algorithm>
@@ -185,8 +186,9 @@ private:
         };
 
         std::vector<unsigned char> hash(HighStrengthHashLen);
-        PKCS5_PBKDF2_HMAC(text.data(), text.size(), saltBytes, sizeof(saltBytes),
-                          HighStrengthIterations, EVP_sha512(), HighStrengthHashLen, hash.data());
+        PKCS5_PBKDF2_HMAC(text.data(), NumUtil::narrowing<int>(text.size()), saltBytes,
+                          sizeof(saltBytes), HighStrengthIterations, EVP_sha512(),
+                          HighStrengthHashLen, hash.data());
 
         return '#' + HexUtil::dataToHexString(hash, 0, HighStrengthHashLen) + '#';
     }

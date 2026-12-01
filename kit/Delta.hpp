@@ -429,7 +429,7 @@ class DeltaGenerator {
             return _height;
         }
 
-        const DeltaBitmapRow& getRow(int y) const
+        const DeltaBitmapRow& getRow(std::size_t y) const
         {
             return _rows[y];
         }
@@ -524,7 +524,7 @@ class DeltaGenerator {
     }
 
     static void copy_row(unsigned char *dest, const unsigned char *srcBytes,
-                         unsigned int count, COKitTileMode mode)
+                         std::size_t count, COKitTileMode mode)
     {
         switch (mode)
         {
@@ -533,7 +533,7 @@ class DeltaGenerator {
             break;
         case COKitTileMode::BGRA:
             if (simd::HasAVX2 &&
-                simd_copyRowSwapRB(dest, srcBytes, count))
+                simd_copyRowSwapRB(dest, srcBytes, NumUtil::narrowing<unsigned int>(count)))
                 break;
 
             // Scalar fallback

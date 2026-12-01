@@ -23,6 +23,7 @@
 #include <zstd.h>
 
 #include <common/Unit.hpp>
+#include <common/JsonUtil.hpp>
 #include <net/Socket.hpp>
 
 #include <lokassert.hpp>
@@ -68,7 +69,7 @@ std::vector<std::string> pageIdsOf(const std::string& status)
     if (const Poco::JSON::Array::Ptr pageIds = object->getArray("pageids"))
     {
         for (std::size_t i = 0; i < pageIds->size(); ++i)
-            ids.push_back(pageIds->get(i).toString());
+            ids.push_back(JsonUtil::get(pageIds, i).toString());
     }
     return ids;
 }
@@ -592,7 +593,7 @@ UnitBase::TestResult UnitVectorPrimitives::testNewPageIsNamedByAPageListMessage(
     const std::vector<std::string> statusPageIds = pageIdsOf(newStatus.substr(7));
     LOK_ASSERT_EQUAL(statusPageIds.size(), newPageIds->size());
     for (std::size_t i = 0; i < statusPageIds.size(); ++i)
-        LOK_ASSERT_EQUAL(statusPageIds[i], newPageIds->get(i).toString());
+        LOK_ASSERT_EQUAL(statusPageIds[i], JsonUtil::get(newPageIds, i).toString());
 
     socketPoll->joinThread();
     return TestResult::Ok;

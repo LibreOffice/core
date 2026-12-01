@@ -187,7 +187,8 @@ std::vector<unsigned char> Proof::RSA2CapiBlob(const std::vector<unsigned char>&
         0x52, 0x53, 0x41, 0x31,
     };
     // modulus size in bits - 4 bytes (little-endian)
-    const auto bitLen = ToLEBytes<std::uint32_t>(modulus.size() * 8);
+    const auto bitLen =
+        ToLEBytes<std::uint32_t>(NumUtil::narrowing<std::uint32_t>(modulus.size() * 8));
     capiBlob.reserve(capiBlob.size() + bitLen.size() + exponent32LE.size() + modulus.size());
     std::copy(bitLen.begin(), bitLen.end(), std::back_inserter(capiBlob));
     // exponent - 4 bytes (little-endian)
@@ -214,10 +215,13 @@ std::vector<unsigned char> Proof::GetProof(const std::string& access_token, cons
         if (c >= 'a' && c <= 'z')
             c -= 'a' - 'A';
     assert(uri_upper.size() <= NumUtil::makeUnsigned(std::numeric_limits<int32_t>::max()));
-    const auto access_token_size = ToNetworkOrderBytes<int32_t>(access_token.size());
-    const auto uri_size = ToNetworkOrderBytes<int32_t>(uri_upper.size());
+    const auto access_token_size =
+        ToNetworkOrderBytes<int32_t>(NumUtil::narrowing<int32_t>(access_token.size()));
+    const auto uri_size =
+        ToNetworkOrderBytes<int32_t>(NumUtil::narrowing<int32_t>(uri_upper.size()));
     const auto ticks_bytes = ToNetworkOrderBytes(ticks);
-    const auto ticks_size = ToNetworkOrderBytes<int32_t>(ticks_bytes.size());
+    const auto ticks_size =
+        ToNetworkOrderBytes<int32_t>(NumUtil::narrowing<int32_t>(ticks_bytes.size()));
     const size_t size = access_token_size.size() + access_token.size()
                         + uri_size.size() + uri_upper.size() + ticks_size.size()
                         + ticks_bytes.size();

@@ -2373,7 +2373,7 @@ void PresetsInstallTask::addGroup(const Poco::JSON::Object::Ptr& settings, const
     auto group = settings->get(groupName).extract<Poco::JSON::Array::Ptr>();
     for (std::size_t i = 0, count = group->size(); i < count; ++i)
     {
-        auto elem = group->get(i).extract<Poco::JSON::Object::Ptr>();
+        auto elem = JsonUtil::get(group, i).extract<Poco::JSON::Object::Ptr>();
         if (!elem)
             continue;
 

@@ -2073,7 +2073,8 @@ bool ClientRequestDispatcher::handleWopiAccessCheckRequest(
     }
 
     http::Request httpRequest(pathAndQuery.empty() ? "/" : pathAndQuery);
-    auto httpProbeSession = http::Session::create(std::move(host), protocol, port);
+    auto httpProbeSession =
+        http::Session::create(std::move(host), protocol, NumUtil::narrowing<int>(port));
     httpProbeSession->setTimeout(std::chrono::seconds(2));
 
     std::weak_ptr<StreamSocket> socketWeak(socket);
@@ -2830,7 +2831,7 @@ bool ClientRequestDispatcher::handleLinksRequest(
             if (!array)
                 incomplete = true;
             for (std::size_t i = 0; array && i < array->size(); ++i)
-                readLink(array->getObject(i));
+                readLink(JsonUtil::getObject(array, i));
         }
         else if (object->has("Link"))
             readLink(object->getObject("Link"));

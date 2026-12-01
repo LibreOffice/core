@@ -58,7 +58,7 @@ std::vector<std::string> fileIds(const std::string_view message)
         return ids;
     const Poco::JSON::Array::Ptr files = object->getArray("files");
     for (std::size_t i = 0; files && i < files->size(); ++i)
-        ids.push_back(files->getObject(i)->getValue<std::string>("id"));
+        ids.push_back(JsonUtil::getObject(files, i)->getValue<std::string>("id"));
     return ids;
 }
 } // namespace

@@ -187,7 +187,7 @@ std::vector<std::string> parseThumbnailSizes(const Poco::JSON::Array::Ptr& sizes
 
     for (std::size_t i = 0; i < sizes->size(); ++i)
     {
-        const Poco::Dynamic::Var entry = sizes->get(i);
+        const Poco::Dynamic::Var entry = JsonUtil::get(sizes, i);
         const std::string text = entry.isString() ? entry.extract<std::string>() : std::string();
         if (!Thumbnail::parseSize(text))
         {

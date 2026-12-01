@@ -83,7 +83,7 @@ void helpers::waitForKitPidsReady(
     std::set<pid_t> docKitPids;
     std::set<pid_t> spareKitPids;
 
-    for (int tries = timeoutMs / retryMs; tries >= 0; --tries)
+    for (auto tries = timeoutMs / retryMs; tries >= 0; --tries)
     {
         docKitPids = helpers::getDocKitPids();
         spareKitPids = helpers::getSpareKitPids();
@@ -135,7 +135,7 @@ void helpers::killAllKitProcesses(
     TST_LOG("Waiting for these kit processes to close: " << getPidList(before));
 
     bool pass = false;
-    int tries = (timeoutMs / retryMs);
+    auto tries = (timeoutMs / retryMs);
 
     std::set<pid_t> inters;
     while (tries >= 0 && !pass)

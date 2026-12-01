@@ -21,6 +21,7 @@
 #include "Landlock.hpp"
 
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 
 #include <cstdlib>
 
@@ -101,18 +102,19 @@ constexpr int TruncateAbi = 3;
 
 int landlockCreateRuleset(const struct landlock_ruleset_attr* attr, size_t size, uint32_t flags)
 {
-    return syscall(__NR_landlock_create_ruleset, attr, size, flags);
+    return NumUtil::narrowing<int>(syscall(__NR_landlock_create_ruleset, attr, size, flags));
 }
 
 int landlockAddRule(int rulesetFd, enum landlock_rule_type ruleType, const void* ruleAttr,
                     uint32_t flags)
 {
-    return syscall(__NR_landlock_add_rule, rulesetFd, ruleType, ruleAttr, flags);
+    return NumUtil::narrowing<int>(
+        syscall(__NR_landlock_add_rule, rulesetFd, ruleType, ruleAttr, flags));
 }
 
 int landlockRestrictSelf(int rulesetFd, uint32_t flags)
 {
-    return syscall(__NR_landlock_restrict_self, rulesetFd, flags);
+    return NumUtil::narrowing<int>(syscall(__NR_landlock_restrict_self, rulesetFd, flags));
 }
 
 // Landlock ABI version, if not supported will be negative

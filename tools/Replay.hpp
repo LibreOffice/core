@@ -99,7 +99,7 @@ struct Histogram {
         for (size_t i = firstBucket; i <= last; ++i)
         {
             int chrs = ::ceil(chrsPerFreq * _buckets[i]);
-            int ms = i < 10 ? (incLowMs * (i+1)) : (maxLowMs + (i+1-10) * incHighMs);
+            size_t ms = i < 10 ? (incLowMs * (i+1)) : (maxLowMs + (i+1-10) * incHighMs);
             os << "< " << std::setw(4) << ms << " ms |" << std::string(chrs, '-') << "| "
                << _buckets[i] << '\n';
         }
@@ -414,7 +414,7 @@ public:
         _lastTile = _start;
     }
 
-    void gotPing(WSOpCode /* code */, int pingTimeUs) override
+    void gotPing(WSOpCode /* code */, int64_t pingTimeUs) override
     {
         _stats->_pingLatency.addTime(pingTimeUs/1000);
     }
@@ -555,7 +555,7 @@ public:
     {
         const auto now = std::chrono::steady_clock::now();
 
-        const std::string firstLine = COOLProtocol::getFirstLine(data.data(), data.size());
+        const std::string firstLine = COOLProtocol::getFirstLine(data);
         StringVector tokens = StringVector::tokenize(firstLine);
         LOG_TST(_logPre << "Got msg: " << firstLine);
 
@@ -614,7 +614,7 @@ public:
     }
 
     /// override ProtocolHandlerInterface piece
-    int sendTextMessage(std::string_view msg, bool flush = false) const override
+    ssize_t sendTextMessage(std::string_view msg, bool flush = false) const override
     {
         _stats->accumulateSend(msg.data(), msg.size(), flush);
         return WebSocketHandler::sendTextMessage(msg, flush);

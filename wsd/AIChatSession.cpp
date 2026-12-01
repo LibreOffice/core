@@ -652,7 +652,7 @@ bool AIChatSession::handleAction(const std::string& firstLine)
     Poco::JSON::Array::Ptr sanitizedMessages = new Poco::JSON::Array();
     for (std::size_t i = 0; i < messages->size(); ++i)
     {
-        auto msg = messages->getObject(i);
+        auto msg = JsonUtil::getObject(messages, i);
         if (!msg)
             continue;
 
@@ -926,7 +926,7 @@ void AIChatSession::launchChatRequest(const PendingChatRequest& req, const Desig
     systemMsg->set("content", systemPrompt);
     finalMessages->add(systemMsg);
     for (std::size_t i = 0; i < req.messages->size(); ++i)
-        finalMessages->add(req.messages->get(i));
+        finalMessages->add(JsonUtil::get(req.messages, i));
 
     // Trim to most recent messages if over limit (keep system prompt at index 0)
     while (finalMessages->size() > MAX_AI_MESSAGES + 1)
@@ -1294,7 +1294,7 @@ void AIChatSession::handleLLMResponse(const std::string& responseBody)
         _toolLoop->pendingToolCalls.clear();
         for (std::size_t i = 0; i < toolCalls->size(); ++i)
         {
-            Poco::JSON::Object::Ptr call = toolCalls->getObject(i);
+            Poco::JSON::Object::Ptr call = JsonUtil::getObject(toolCalls, i);
             if (!call)
                 continue;
 
@@ -1421,7 +1421,7 @@ void AIChatSession::spliceSlideCommands(const Poco::JSON::Object::Ptr& transform
 
     for (std::size_t i = 0; i < cmds->size(); ++i)
     {
-        Poco::JSON::Object::Ptr cmd = cmds->getObject(i);
+        Poco::JSON::Object::Ptr cmd = JsonUtil::getObject(cmds, i);
         if (cmd)
         {
             std::vector<std::string> keys;
@@ -1442,7 +1442,7 @@ void AIChatSession::spliceSlideCommands(const Poco::JSON::Object::Ptr& transform
                     continue;
             }
         }
-        newCmds->add(cmds->get(i));
+        newCmds->add(JsonUtil::get(cmds, i));
     }
 
     transforms->set("SlideCommands", newCmds);
@@ -1659,7 +1659,7 @@ bool AIChatSession::executeToolCall(const std::string& toolCallId,
 
             for (std::size_t i = 0; i < parsed->size(); ++i)
             {
-                auto obj = parsed->getObject(i);
+                auto obj = JsonUtil::getObject(parsed, i);
                 if (!obj) continue;
                 std::string c, f;
                 JsonUtil::findJSONValue(obj, "cell", c);
@@ -1694,7 +1694,7 @@ bool AIChatSession::executeToolCall(const std::string& toolCallId,
             summary = "";
             for (std::size_t i = 0; i < pairs->size(); ++i)
             {
-                auto p = pairs->getObject(i);
+                auto p = JsonUtil::getObject(pairs, i);
                 std::string c, f;
                 JsonUtil::findJSONValue(p, "cell", c);
                 JsonUtil::findJSONValue(p, "formula", f);
@@ -1890,7 +1890,7 @@ bool AIChatSession::executeToolCall(const std::string& toolCallId,
                 navigationOnly = true;
                 for (std::size_t i = 0; i < cmds->size(); ++i)
                 {
-                    Poco::JSON::Object::Ptr cmd = cmds->getObject(i);
+                    Poco::JSON::Object::Ptr cmd = JsonUtil::getObject(cmds, i);
                     if (!cmd ||
                         !(cmd->has("JumpToSlide") || cmd->has("JumpToSlideByName")))
                     {
@@ -2090,7 +2090,7 @@ bool AIChatSession::tryShortCircuitBigDocumentRead(const std::string& payloadJso
                     "section target strings: ";
         for (std::size_t i = 0; i < choices->size(); ++i)
         {
-            Poco::JSON::Object::Ptr c = choices->getObject(i);
+            Poco::JSON::Object::Ptr c = JsonUtil::getObject(choices, i);
             if (!c)
                 continue;
             std::string label, value;
@@ -2264,7 +2264,7 @@ bool AIChatSession::handleApprove(const std::string& firstLine)
             std::string lastCell;
             for (std::size_t i = 0; i < pairs->size(); ++i)
             {
-                auto p = pairs->getObject(i);
+                auto p = JsonUtil::getObject(pairs, i);
                 if (!p) continue;
                 std::string cell, formula;
                 JsonUtil::findJSONValue(p, "cell", cell);
@@ -2423,7 +2423,7 @@ void AIChatSession::expandNextSlide()
     if (!_deckExpansion || !_toolLoop)
         return;
 
-    const unsigned total = _deckExpansion->slides ? _deckExpansion->slides->size() : 0;
+    const std::size_t total = _deckExpansion->slides ? _deckExpansion->slides->size() : 0;
     if (_deckExpansion->nextIndex >= total)
     {
         finishDeckExpansion();
@@ -2739,7 +2739,7 @@ void AIChatSession::finishDeckExpansion()
         return;
     }
 
-    const auto isSkipped = [this](unsigned position)
+    const auto isSkipped = [this](std::size_t position)
     {
         return std::find(_deckExpansion->skippedSlides.begin(),
                          _deckExpansion->skippedSlides.end(), static_cast<int>(position)) !=
@@ -2752,12 +2752,12 @@ void AIChatSession::finishDeckExpansion()
     std::ostringstream content;
     content << "Built the deck '" << _deckExpansion->outlineTitle
             << "' from the approved outline with " << _deckExpansion->builtCount << " slides:";
-    const unsigned total = _deckExpansion->slides ? _deckExpansion->slides->size() : 0;
+    const std::size_t total = _deckExpansion->slides ? _deckExpansion->slides->size() : 0;
     int built = 0;
     std::ostringstream skips;
-    for (unsigned i = 0; i < total; ++i)
+    for (std::size_t i = 0; i < total; ++i)
     {
-        Poco::JSON::Object::Ptr entry = _deckExpansion->slides->getObject(i);
+        Poco::JSON::Object::Ptr entry = JsonUtil::getObject(_deckExpansion->slides, i);
         std::string part, intent, title;
         if (entry)
         {
@@ -3370,10 +3370,10 @@ DesignInfo parseDesignFetchValues(const Poco::JSON::Object::Ptr& values)
     if (values)
     {
         Poco::JSON::Array::Ptr layouts = values->getArray("layouts");
-        const unsigned nLayouts = layouts ? std::min<unsigned>(layouts->size(), 100) : 0;
-        for (unsigned i = 0; i < nLayouts; ++i)
+        const std::size_t nLayouts = layouts ? std::min<std::size_t>(layouts->size(), 100) : 0;
+        for (std::size_t i = 0; i < nLayouts; ++i)
         {
-            const Poco::Dynamic::Var var = layouts->get(i);
+            const Poco::Dynamic::Var var = JsonUtil::get(layouts, i);
             if (!var.isString())
                 continue;
             const std::string layout = var.toString();
@@ -3387,10 +3387,10 @@ DesignInfo parseDesignFetchValues(const Poco::JSON::Object::Ptr& values)
         // leaving out "other" (a utility master that plays no part). These parts
         // are offered to the model; the master names stay inside the engine.
         Poco::JSON::Array::Ptr masters = values->getArray("masters");
-        const unsigned nMasters = masters ? std::min<unsigned>(masters->size(), 50) : 0;
-        for (unsigned i = 0; i < nMasters; ++i)
+        const std::size_t nMasters = masters ? std::min<std::size_t>(masters->size(), 50) : 0;
+        for (std::size_t i = 0; i < nMasters; ++i)
         {
-            Poco::JSON::Object::Ptr master = masters->getObject(i);
+            Poco::JSON::Object::Ptr master = JsonUtil::getObject(masters, i);
             if (!master)
                 continue;
             const std::string role = JsonUtil::getJSONValue<std::string>(master, "role");

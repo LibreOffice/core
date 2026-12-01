@@ -56,9 +56,9 @@ public:
 
     void onDisconnect() override {}
 
-    int sendTextMessage(std::string_view msg, bool flush = false) const override;
+    ssize_t sendTextMessage(std::string_view msg, bool flush = false) const override;
 
-    int sendBinaryMessage(std::string_view data, bool flush = false) const override;
+    ssize_t sendBinaryMessage(std::string_view data, bool flush = false) const override;
 
     void shutdown(bool goingAway = false,
                   std::string_view statusMessage = std::string_view()) override;

@@ -143,12 +143,12 @@ namespace FileUtil
         return _wopen(Util::string_to_wide_string(file).c_str(), oflag | O_BINARY, mode);
     }
 
-    int readFromFD(int fd, void *buf, size_t nbytes)
+    ssize_t readFromFD(int fd, void *buf, size_t nbytes)
     {
         return _read(fd, buf, nbytes);
     }
 
-    int writeToFD(int fd, const void *buf, size_t nbytes)
+    ssize_t writeToFD(int fd, const void *buf, size_t nbytes)
     {
         return _write(fd, buf, nbytes);
     }

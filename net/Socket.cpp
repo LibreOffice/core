@@ -22,6 +22,7 @@
 #include <common/ConfigUtil.hpp>
 #include <common/HexUtil.hpp>
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/SigUtil.hpp>
 #if !MOBILEAPP
 #include <common/Syscall.hpp>
@@ -596,8 +597,9 @@ int SocketPoll::poll(int64_t timeoutMaxMicroS, bool justPoll)
             rc = net::pollDescriptors(_pollFds.data(), size + 1, timeoutMaxMicroS);
         else
         {
-            const int timeoutMaxMs = (timeoutMaxMicroS + 999) / 1000;
-            rc = fakeSocketPoll(_pollFds.data(), size + 1, std::max(timeoutMaxMs, 0));
+            const int timeoutMaxMs = NumUtil::narrowing<int>((timeoutMaxMicroS + 999) / 1000);
+            rc = fakeSocketPoll(_pollFds.data(), NumUtil::narrowing<int>(size + 1),
+                                std::max(timeoutMaxMs, 0));
         }
     }
     while (rc < 0 && errno == EINTR);
@@ -639,11 +641,12 @@ int SocketPoll::poll(int64_t timeoutMaxMicroS, bool justPoll)
 
         // Clear the data.
         int dump[32];
+        ssize_t bytesRead;
         if (!Util::isMobileApp())
-            dump[0] = net::readDescriptor(_wakeup[0], &dump, sizeof(dump));
+            bytesRead = net::readDescriptor(_wakeup[0], &dump, sizeof(dump));
         else
-            dump[0] = fakeSocketRead(_wakeup[0], &dump, sizeof(dump));
-        LOGA_TRC(Socket, "Wakeup pipe (" << _wakeup[0] << ") read " << dump[0] << " bytes");
+            bytesRead = fakeSocketRead(_wakeup[0], &dump, sizeof(dump));
+        LOGA_TRC(Socket, "Wakeup pipe (" << _wakeup[0] << ") read " << bytesRead << " bytes");
 
         std::vector<CallbackFn> invoke;
         std::vector<SocketTransfer> pendingTransfers;
@@ -1392,7 +1395,7 @@ int SocketPoll::pollUntilDeadline(std::chrono::steady_clock::time_point deadline
 void SocketPoll::wakeup(int fd)
 {
     // wakeup the main-loop.
-    int rc;
+    ssize_t rc;
     do {
         if (Util::isMobileApp())
             rc = fakeSocketWrite(fd, "w", 1);
@@ -1586,7 +1589,7 @@ void StreamSocket::ensureDisconnected()
     }
 }
 
-void StreamSocket::send(const char* data, const int len, const bool doFlush)
+void StreamSocket::send(const char* data, const std::size_t len, const bool doFlush)
 {
     ASSERT_CORRECT_SOCKET_THREAD(this);
     if (data != nullptr && len > 0)
@@ -1624,12 +1627,12 @@ void StreamSocket::sendFDs([[maybe_unused]] const char* data, [[maybe_unused]] c
     cmsghdr *cmsg = reinterpret_cast<cmsghdr*>(adata);
     cmsg->cmsg_type = SCM_RIGHTS;
     cmsg->cmsg_level = SOL_SOCKET;
-    cmsg->cmsg_len = CMSG_LEN(fds_size);
+    cmsg->cmsg_len = NumUtil::narrowing<decltype(cmsg->cmsg_len)>(CMSG_LEN(fds_size));
     int* fdsField = reinterpret_cast<int *>(CMSG_DATA(cmsg));
     memcpy(fdsField, fds.data(), fds_size);
 
     msg.msg_control = adata;
-    msg.msg_controllen = CMSG_LEN(fds_size);
+    msg.msg_controllen = NumUtil::narrowing<decltype(msg.msg_controllen)>(CMSG_LEN(fds_size));
     msg.msg_flags = 0;
 
 #ifdef LOG_SOCKET_DATA
@@ -1647,7 +1650,7 @@ void StreamSocket::sendFDs([[maybe_unused]] const char* data, [[maybe_unused]] c
 #endif
 }
 
-int StreamSocket::readIncomingData()
+ssize_t StreamSocket::readIncomingData()
 {
     ASSERT_CORRECT_SOCKET_THREAD(this);
 
@@ -1837,7 +1840,7 @@ void StreamSocket::handlePoll(SocketDisposition& disposition,
     {
         // readIncomingData returns 0 only if the read len is 0 (closed).
         // Oddly enough, we don't necessarily get POLLHUP after read(2) returns 0.
-        const int read = readIncomingData();
+        const ssize_t read = readIncomingData();
         const int last_errno = errno;
 #ifdef LOG_SOCKET_DATA
         LOGA_TRC(Socket, "Incoming data buffer "
@@ -1956,7 +1959,7 @@ void StreamSocket::handlePoll(SocketDisposition& disposition,
         disposition.setClosed();
 }
 
-int StreamSocket::writeOutgoingData()
+ssize_t StreamSocket::writeOutgoingData()
 {
     ASSERT_CORRECT_SOCKET_THREAD(this);
     assert(!_outBuffer.empty());
@@ -2020,8 +2023,8 @@ int StreamSocket::writeOutgoingData()
     return len;
 }
 
-int StreamSocket::readFDs([[maybe_unused]] char* buf, [[maybe_unused]] int len,
-                          [[maybe_unused]] std::vector<int>& fds)
+ssize_t StreamSocket::readFDs([[maybe_unused]] char* buf, [[maybe_unused]] std::size_t len,
+                              [[maybe_unused]] std::vector<int>& fds)
 {
 #ifdef _WIN32
     return -1;
@@ -2047,7 +2050,7 @@ int StreamSocket::readFDs([[maybe_unused]] char* buf, [[maybe_unused]] int len,
     msg.msg_controllen = ctrlLen;
     msg.msg_flags = 0;
 
-    int ret = recvmsg(getFD(), &msg, 0);
+    const ssize_t ret = recvmsg(getFD(), &msg, 0);
     if (ret > 0 && msg.msg_controllen)
     {
         cmsghdr *cmsg = CMSG_FIRSTHDR(&msg);
@@ -2067,7 +2070,7 @@ int StreamSocket::readFDs([[maybe_unused]] char* buf, [[maybe_unused]] int len,
 #endif
 }
 
-int StreamSocket::readData(char* buf, int len)
+ssize_t StreamSocket::readData(char* buf, std::size_t len)
 {
     ASSERT_CORRECT_SOCKET_THREAD(this);
     assert((getFD() >= 0 || isShutdown()) && "Socket is closed but not marked correctly");
@@ -2094,7 +2097,7 @@ int StreamSocket::readData(char* buf, int len)
 #endif
 }
 
-int StreamSocket::writeData(const char* buf, const int len)
+ssize_t StreamSocket::writeData(const char* buf, const std::size_t len)
 {
     ASSERT_CORRECT_SOCKET_THREAD(this);
     assert((getFD() >= 0 || isShutdown()) && "Socket is closed but not marked correctly");

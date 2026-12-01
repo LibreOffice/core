@@ -94,7 +94,7 @@ public:
         resetOffset();
     }
 
-    void append(const char *data, const int len)
+    void append(const char *data, const std::size_t len)
     {
         _buffer.insert(_buffer.end(), data, data + len);
     }
@@ -153,9 +153,9 @@ public:
 
     const_iterator end() const { return _buffer.end(); }
 
-    char operator[](int index) const { return _buffer[_offset + index]; }
+    char operator[](std::size_t index) const { return _buffer[_offset + index]; }
 
-    char& operator[](int index) { return _buffer[_offset + index]; }
+    char& operator[](std::size_t index) { return _buffer[_offset + index]; }
 
     const char* data() const { return _buffer.data() + _offset; }
 

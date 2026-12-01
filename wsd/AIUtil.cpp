@@ -376,7 +376,7 @@ bool parseLenientArgs(const std::string& argsJson, Poco::JSON::Object::Ptr& args
         Poco::JSON::Object::Ptr merged = new Poco::JSON::Object();
         for (std::size_t i = 0; arr && i < arr->size(); ++i)
         {
-            Poco::JSON::Object::Ptr el = arr->getObject(i);
+            Poco::JSON::Object::Ptr el = JsonUtil::getObject(arr, i);
             if (!el)
                 continue;
             std::vector<std::string> keys;
@@ -429,7 +429,7 @@ std::optional<std::string> validateTransformStructure(
 
     for (std::size_t i = 0; i < cmds->size(); ++i)
     {
-        Poco::JSON::Object::Ptr cmd = cmds->getObject(i);
+        Poco::JSON::Object::Ptr cmd = JsonUtil::getObject(cmds, i);
         if (!cmd)
             return "SlideCommands[" + std::to_string(i) + "] must be a JSON object.";
 

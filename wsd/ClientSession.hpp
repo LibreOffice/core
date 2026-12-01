@@ -154,7 +154,7 @@ public:
     // sendTextFrame that takes std::string and string literal.
     using Session::sendTextFrame;
 
-    bool sendBinaryFrame(const char* buffer, int length) override
+    bool sendBinaryFrame(const char* buffer, std::size_t length) override
     {
         if (!isCloseFrame())
         {
@@ -238,7 +238,7 @@ public:
         return sendBinaryFrame(output.data(), output.size());
     }
 
-    bool sendTextFrame(const char* buffer, const int length) override
+    bool sendTextFrame(const char* buffer, std::size_t length) override
     {
         if (!isCloseFrame())
         {

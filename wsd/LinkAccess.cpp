@@ -105,7 +105,7 @@ Entry findEntry(const Poco::JSON::Array::Ptr& links, const std::string& keyField
 {
     for (std::size_t i = 0; links && i < links->size(); ++i)
     {
-        const Poco::JSON::Object::Ptr candidate = links->getObject(i);
+        const Poco::JSON::Object::Ptr candidate = JsonUtil::getObject(links, i);
         std::string answeredKey;
         if (candidate)
             JsonUtil::findJSONValue(candidate, keyField, answeredKey);

@@ -220,7 +220,7 @@ std::string Uri::signInProviderOrigin(const std::string& reply)
     const std::size_t linkCount = links ? links->size() : 0;
     for (std::size_t i = 0; i < linkCount; ++i)
     {
-        const Poco::JSON::Object::Ptr link = links->getObject(i);
+        const Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
         const std::string relation = link ? link->optValue<std::string>("rel", std::string()) : "";
         if (relation == IssuerRelation)
         {

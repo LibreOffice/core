@@ -15,6 +15,7 @@
 
 #include <common/Common.hpp>
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Protocol.hpp>
 
 #include <Poco/Net/WebSocket.h>
@@ -51,7 +52,7 @@ public:
     /// or -1 if no "interesting" (not PING or PONG) frame was actually received).
 
     /// Should we also factor out the handling of non-final and continuation frames into this?
-    int receiveFrame(char* buffer, const int length, int& flags,
+    int receiveFrame(char* buffer, const std::size_t length, int& flags,
                      [[maybe_unused]] const std::string_view testname = std::string_view())
     {
         // Timeout is in microseconds. We don't need this, except to yield the cpu.
@@ -59,7 +60,8 @@ public:
 
         while (poll(waitTime, Poco::Net::Socket::SELECT_READ))
         {
-            const int n = Poco::Net::WebSocket::receiveFrame(buffer, length, flags);
+            const int n = Poco::Net::WebSocket::receiveFrame(buffer, NumUtil::narrowing<int>(length),
+                                                             flags);
 
             if (n <= 0)
                 TST_LOG("Got nothing (" << n << ')');
@@ -99,20 +101,21 @@ public:
     }
 
     /// Wrapper for Poco::Net::WebSocket::sendFrame() that handles large frames.
-    int sendFrame(const char* buffer, const int length, const int flags = FRAME_TEXT,
+    int sendFrame(const char* buffer, const std::size_t length, const int flags = FRAME_TEXT,
                   [[maybe_unused]] const std::string& testname = std::string())
     {
-        const int result = Poco::Net::WebSocket::sendFrame(buffer, length, flags);
+        const int frameLength = NumUtil::narrowing<int>(length);
+        const int result = Poco::Net::WebSocket::sendFrame(buffer, frameLength, flags);
 
-        if (result != length)
+        if (result != frameLength)
         {
             TST_LOG("ERROR: Sent incomplete message, expected "
                     << length << " bytes but sent " << result
-                    << " for: " << getAbbreviatedFrameDump(buffer, length, flags));
+                    << " for: " << getAbbreviatedFrameDump(buffer, frameLength, flags));
         }
         else
         {
-            TST_LOG("Sent frame: " << getAbbreviatedFrameDump(buffer, length, flags));
+            TST_LOG("Sent frame: " << getAbbreviatedFrameDump(buffer, frameLength, flags));
         }
 
         return result;

@@ -63,8 +63,8 @@ public:
     /// Clear all external references
     void dispose() override { _msgHandler.reset(); }
 
-    int sendTextMessage(std::string_view msg, bool flush = false) const override;
-    int sendBinaryMessage(std::string_view data, bool flush = false) const override;
+    ssize_t sendTextMessage(std::string_view msg, bool flush = false) const override;
+    ssize_t sendBinaryMessage(std::string_view data, bool flush = false) const override;
     void shutdown(bool goingAway = false,
                   const std::string_view statusMessage = std::string_view()) override;
     void getIOStats(uint64_t &sent, uint64_t &recv) override;
@@ -88,7 +88,7 @@ private:
     std::shared_ptr<StreamSocket> popOutSocket();
     /// can we find anything to send back if we try ?
     bool slurpHasMessages(std::size_t capacity);
-    int sendMessage(const char* msg, size_t len, bool text, bool flush);
+    ssize_t sendMessage(const char* msg, size_t len, bool text, bool flush);
     bool flushQueueTo(const std::shared_ptr<StreamSocket> &socket);
 
     struct Message : public std::vector<char>

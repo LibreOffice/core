@@ -19,6 +19,7 @@
 #include "Ssl.hpp"
 
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 
 #include <openssl/evp.h>
@@ -81,7 +82,7 @@ SslContext::SslContext(const std::string& certFilePath, const std::string& keyFi
     LOG_INF("Initializing " << OPENSSL_VERSION_TEXT);
 
     const std::vector<char> rand = Util::rng::getBytes(512);
-    RAND_seed(rand.data(), rand.size());
+    RAND_seed(rand.data(), NumUtil::narrowing<int>(rand.size()));
 
     OPENSSL_init_ssl(OPENSSL_INIT_LOAD_CONFIG, nullptr);
 

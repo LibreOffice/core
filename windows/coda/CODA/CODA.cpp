@@ -84,6 +84,7 @@
 #include <common/Protocol.hpp>
 #include <common/Log.hpp>
 #include <common/MobileApp.hpp>
+#include <common/NumUtil.hpp>
 #include <common/RecentFiles.hpp>
 #include <common/RecoveredCopy.hpp>
 #include <common/RecoveredDocuments.hpp>
@@ -766,17 +767,18 @@ static int generate_new_app_doc_id()
     return id++;
 }
 
-static void send2JS(const DocumentTab& tab, const char* buffer, int length)
+static void send2JS(const DocumentTab& tab, const char* buffer, std::size_t length)
 {
-    const bool binaryMessage = COOLProtocol::isBinaryMessage(buffer, static_cast<size_t>(length));
+    const bool binaryMessage = COOLProtocol::isBinaryMessage(buffer, length);
     std::string pretext{ binaryMessage
                              ? "window.TheFakeWebSocket.onmessage({'data': window.atob('"
                              : "window.TheFakeWebSocket.onmessage({'data': window.b64d('" };
     const std::string posttext{ "')});" };
 
-    DWORD base64len = length * 2 + 100;
+    DWORD base64len = NumUtil::narrowing<DWORD>(length * 2 + 100);
     std::vector<char> base64(base64len);
-    if (!CryptBinaryToStringA((BYTE*)buffer, length, CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF,
+    if (!CryptBinaryToStringA((BYTE*)buffer, NumUtil::narrowing<DWORD>(length),
+                              CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF,
                               base64.data(), &base64len))
     {
         const DWORD error = GetLastError();
@@ -1084,7 +1086,7 @@ static void createAndStartMessagePumpThread(DocumentTab& data)
                     }
                     if (pollfd[0].revents & POLLIN)
                     {
-                        int n = fakeSocketAvailableDataLength(data.fakeClientFd);
+                        ssize_t n = fakeSocketAvailableDataLength(data.fakeClientFd);
                         // I don't want to check for n being -1 here, even if that will lead to a crash,
                         // as n being -1 is a sign of something being wrong elsewhere anyway, and I
                         // prefer to fix the root cause. Let's see how well this works out.

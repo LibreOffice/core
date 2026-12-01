@@ -20,6 +20,7 @@
 
 #include <common/Common.hpp>
 #include <common/FileUtil.hpp>
+#include <common/JsonUtil.hpp>
 #include <HttpRequest.hpp>
 #include <Unit.hpp>
 #include <helpers.hpp>
@@ -192,7 +193,7 @@ class UnitSlideLink : public UnitWSD
         std::vector<std::string> parts;
         for (std::size_t i = 0; i < links->size(); ++i)
         {
-            Poco::JSON::Object::Ptr link = links->getObject(i);
+            Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
             LOK_ASSERT_MESSAGE("missing link entry", link);
             if (link->getValue<std::string>("unit") != "slide")
                 continue;
@@ -219,7 +220,7 @@ class UnitSlideLink : public UnitWSD
         std::vector<Poco::JSON::Object::Ptr> entries;
         for (std::size_t i = 0; i < links->size(); ++i)
         {
-            Poco::JSON::Object::Ptr link = links->getObject(i);
+            Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
             LOK_ASSERT_MESSAGE("missing link entry", link);
             if (link->getValue<std::string>("unit") == unit)
                 entries.push_back(link);
@@ -295,8 +296,10 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkList()
         for (std::size_t i = 0; i < links->size(); ++i)
         {
             LOK_ASSERT_EQUAL(std::string("2021-05-05T10:00:00Z"),
-                             links->getObject(i)->getValue<std::string>("lastModifiedTime"));
-            LOK_ASSERT_EQUAL(std::string(), links->getObject(i)->getValue<std::string>("name"));
+                             JsonUtil::getObject(links, i)
+                                 ->getValue<std::string>("lastModifiedTime"));
+            LOK_ASSERT_EQUAL(std::string(),
+                             JsonUtil::getObject(links, i)->getValue<std::string>("name"));
         }
 
         // A plain copy of the same slides is no link, so the list still holds
@@ -342,7 +345,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkList()
         bool foundAddress = false;
         for (std::size_t i = 0; i < linked->size(); ++i)
         {
-            if (linked->getObject(i)->getValue<std::string>("source") ==
+            if (JsonUtil::getObject(linked, i)->getValue<std::string>("source") ==
                 "https://storage.example/files/42")
                 foundAddress = true;
         }
@@ -559,7 +562,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkPresentation()
         const std::vector<std::string> parts = getParts(links, 4);
         Poco::JSON::Array::Ptr spanned = presentation->getArray("slides");
         for (std::size_t i = 0; i < parts.size(); ++i)
-            LOK_ASSERT_EQUAL(parts[i], spanned->getElement<std::string>(i));
+            LOK_ASSERT_EQUAL(parts[i], JsonUtil::getElement<std::string>(spanned, i));
         const std::vector<Poco::JSON::Object::Ptr> slides = getLinksOfUnit(links, "slide");
         LOK_ASSERT_EQUAL(looseId, slides[0]->getValue<std::string>("parent"));
         LOK_ASSERT_EQUAL(openingId, slides[1]->getValue<std::string>("parent"));

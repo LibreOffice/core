@@ -21,6 +21,7 @@
 #include <common/Anonymizer.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/LoadCommand.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Log.hpp>
 #include <common/Protocol.hpp>
 #include <common/Unit.hpp>
@@ -64,20 +65,22 @@ Session::~Session()
 {
 }
 
-bool Session::sendTextFrame(const char* buffer, const int length)
+bool Session::sendTextFrame(const char* buffer, const std::size_t length)
 {
     if (!_protocol)
     {
-        LOG_TRC("ERR - missing protocol " << getName() << ": Send: ["
-                                          << getAbbreviatedMessage(buffer, length) << ']');
+        LOG_TRC("ERR - missing protocol "
+                << getName() << ": Send: ["
+                << getAbbreviatedMessage(std::string_view(buffer, length)) << ']');
         return false;
     }
 
-    LOG_TRC("Send: [" << getAbbreviatedMessage(buffer, length) << ']');
-    return _protocol->sendTextMessage(std::string_view(buffer, length)) >= length;
+    LOG_TRC("Send: [" << getAbbreviatedMessage(std::string_view(buffer, length)) << ']');
+    const ssize_t sent = _protocol->sendTextMessage(std::string_view(buffer, length));
+    return sent >= 0 && NumUtil::makeUnsigned(sent) >= length;
 }
 
-bool Session::sendBinaryFrame(const char *buffer, int length)
+bool Session::sendBinaryFrame(const char *buffer, const std::size_t length)
 {
     if (!_protocol)
     {
@@ -87,7 +90,8 @@ bool Session::sendBinaryFrame(const char *buffer, int length)
     }
 
     LOG_TRC("Send: " << std::to_string(length) << " binary bytes");
-    return _protocol->sendBinaryMessage(std::string_view(buffer, length)) >= length;
+    const ssize_t sent = _protocol->sendBinaryMessage(std::string_view(buffer, length));
+    return sent >= 0 && NumUtil::makeUnsigned(sent) >= length;
 }
 
 bool Session::applyBrowserLoadOption(LoadOption option, std::string&& value, std::string& part)

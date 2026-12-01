@@ -21,6 +21,7 @@
 #include <Poco/Net/SecureStreamSocket.h>
 
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 #include <Unit.hpp>
 #include <lokassert.hpp>
@@ -102,7 +103,7 @@ public:
     void writeString(const std::shared_ptr<Poco::Net::StreamSocket> &socket, const std::string& str)
     {
         TST_LOG("Sending " << str.size() << " bytes:\n" << str);
-        socket->sendBytes(str.c_str(), str.size());
+        socket->sendBytes(str.c_str(), NumUtil::narrowing<int>(str.size()));
     }
 
     bool expectString(const std::shared_ptr<Poco::Net::StreamSocket> &socket, const std::string& str)
@@ -110,7 +111,7 @@ public:
         TST_LOG("Expecting " << str.size() << " bytes:\n" << str);
 
         std::vector<char> buffer(str.size() + 64);
-        const int got = socket->receiveBytes(buffer.data(), str.size());
+        const int got = socket->receiveBytes(buffer.data(), NumUtil::narrowing<int>(str.size()));
         LOK_ASSERT_EQUAL(str, std::string(buffer.data(), got));
 
         if (got != (int)str.size() ||

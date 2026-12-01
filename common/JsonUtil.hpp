@@ -54,10 +54,10 @@ inline bool parseJSON(const std::string_view json, Poco::JSON::Object::Ptr& obje
     return false;
 }
 
-inline
-int getLevenshteinDist(const std::string& string1, const std::string& string2)
+inline std::size_t getLevenshteinDist(const std::string& string1, const std::string& string2)
 {
-    std::vector<std::vector<int>> matrix(string1.size() + 1, std::vector<int>(string2.size() + 1));
+    std::vector<std::vector<std::size_t>> matrix(string1.size() + 1,
+                                                 std::vector<std::size_t>(string2.size() + 1));
 
     for (std::size_t i = 0; i < string1.size() + 1; i++)
     {
@@ -139,7 +139,7 @@ bool findJSONValue(const Poco::JSON::Object::Ptr& object, const std::string& key
             const std::string userInputLower = Util::toLower(userInput);
 
             // Mis-spelling tolerance.
-            const int levDist = getLevenshteinDist(keyLower, userInputLower);
+            const std::size_t levDist = getLevenshteinDist(keyLower, userInputLower);
             if (levDist > 2)
                 continue; // Not even close, keep searching.
 

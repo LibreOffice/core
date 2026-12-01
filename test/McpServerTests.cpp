@@ -146,7 +146,7 @@ class McpServerTests : public CPPUNIT_NS::TestFixture
         Poco::JSON::Array::Ptr tools = root->getObject("result")->getArray("tools");
         for (std::size_t index = 0; tools && index < tools->size(); ++index)
         {
-            Poco::JSON::Object::Ptr tool = tools->getObject(index);
+            Poco::JSON::Object::Ptr tool = JsonUtil::getObject(tools, index);
             if (tool && tool->optValue<std::string>("name", std::string()) == name)
                 return tool->getObject("inputSchema");
         }
@@ -166,7 +166,7 @@ class McpServerTests : public CPPUNIT_NS::TestFixture
         std::vector<std::string> names;
         Poco::JSON::Array::Ptr required = schema ? schema->getArray("required") : nullptr;
         for (std::size_t index = 0; required && index < required->size(); ++index)
-            names.push_back(required->getElement<std::string>(index));
+            names.push_back(JsonUtil::getElement<std::string>(required, index));
         return names;
     }
 
@@ -653,7 +653,7 @@ void McpServerTests::testToolsListMarksEveryToolReadOnly()
     LOK_ASSERT(tools && tools->size() == 6);
     for (std::size_t i = 0; i < tools->size(); ++i)
     {
-        Poco::JSON::Object::Ptr tool = tools->getObject(i);
+        Poco::JSON::Object::Ptr tool = JsonUtil::getObject(tools, i);
         LOK_ASSERT(!tool->optValue<std::string>("title", std::string()).empty());
         Poco::JSON::Object::Ptr annotations = tool->getObject("annotations");
         LOK_ASSERT(annotations);

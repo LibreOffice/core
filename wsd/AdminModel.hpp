@@ -212,7 +212,7 @@ public:
 
     size_t getLastJiffies() const { return _lastJiffy; }
     void setLastJiffies(size_t newJ);
-    unsigned getLastCpuPercentage() const { return _lastCpuPercentage; }
+    size_t getLastCpuPercentage() const { return _lastCpuPercentage; }
 
     const std::map<std::string, View>& getViews() const { return _views; }
 
@@ -291,7 +291,7 @@ private:
     /// Total number of active views
     unsigned _activeViews;
 
-    unsigned _lastCpuPercentage;
+    size_t _lastCpuPercentage;
 
     bool _isModified;
     bool _hasMemDirtyChanged;
@@ -355,13 +355,13 @@ public:
     std::string getAllHistory() const;
 
     /// Returns memory consumed by all active coolkit processes
-    unsigned getKitsMemoryUsage() const;
+    size_t getKitsMemoryUsage() const;
     size_t getKitsJiffies() const;
 
-    void subscribe(int sessionId, const std::weak_ptr<WebSocketHandler>& ws);
-    void subscribe(int sessionId, const std::string& command);
+    void subscribe(uint64_t sessionId, const std::weak_ptr<WebSocketHandler>& ws);
+    void subscribe(uint64_t sessionId, const std::string& command);
 
-    void unsubscribe(int sessionId, const std::string& command);
+    void unsubscribe(uint64_t sessionId, const std::string& command);
 
     void modificationAlert(const std::string& docKey, pid_t pid, bool value);
 
@@ -374,9 +374,9 @@ public:
 
     void clearCpuStats() { _cpuStats.clear(); }
 
-    void addMemStats(unsigned memUsage);
+    void addMemStats(size_t memUsage);
 
-    void addCpuStats(unsigned cpuUsage);
+    void addCpuStats(size_t cpuUsage);
 
     void addSentStats(uint64_t sent);
 
@@ -472,7 +472,7 @@ private:
 private:
     DocProcSettings _defDocProcSettings;
 
-    std::map<int, Subscriber> _subscribers;
+    std::map<uint64_t, Subscriber> _subscribers;
     std::map<std::string, AdminDocument> _documents;
 
     /// Non-ok server-audit conditions reported by any document, kept
@@ -484,10 +484,10 @@ private:
     std::vector<std::string> _expiredDocumentsHistories;
 
     /// The last N total memory Dirty size.
-    std::deque<unsigned> _memStats;
-    std::deque<unsigned> _cpuStats;
-    std::deque<unsigned> _sentStats;
-    std::deque<unsigned> _recvStats;
+    std::deque<size_t> _memStats;
+    std::deque<size_t> _cpuStats;
+    std::deque<uint64_t> _sentStats;
+    std::deque<uint64_t> _recvStats;
     std::deque<size_t> _connStats;
 
     uint64_t _sentBytesTotal = 0;

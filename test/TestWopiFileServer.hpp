@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <common/JsonUtil.hpp>
 #include <wsd/Exceptions.hpp>
 #include <wsd/FileServer.hpp>
 #include <wsd/RequestDetails.hpp>
@@ -304,7 +305,7 @@ void handleLinkAccessRequest(const Poco::Net::HTTPRequest& request,
         const Poco::JSON::Array::Ptr paths = object->getArray("RelativePaths");
         for (std::size_t i = 0; paths && i < paths->size(); ++i)
         {
-            const std::string relativePath = paths->getElement<std::string>(i);
+            const std::string relativePath = JsonUtil::getElement<std::string>(paths, i);
             Poco::Path path(Poco::Path(documentPath).parent());
             path.resolve(Poco::Path(relativePath));
             const std::string filePath = path.toString();
@@ -351,7 +352,7 @@ void handleLinkAccessRequest(const Poco::Net::HTTPRequest& request,
         Poco::JSON::Array::Ptr links = new Poco::JSON::Array();
         for (std::size_t i = 0; i < persistentLinks->size(); ++i)
         {
-            const std::string askedLink = persistentLinks->getElement<std::string>(i);
+            const std::string askedLink = JsonUtil::getElement<std::string>(persistentLinks, i);
             if (askedLink == "DEFAULTS")
                 continue;
 

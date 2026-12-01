@@ -269,7 +269,7 @@ CompiledDeck compileDeck(const Poco::JSON::Object::Ptr& spec, const DesignTempla
     // whole spec is known to be sound.
     for (std::size_t i = 0; i < slides->size(); ++i)
     {
-        Poco::JSON::Object::Ptr slide = slides->getObject(i);
+        Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
         if (std::optional<std::string> error =
                 DeckSpec::validateSlideSpec(slide, i, design.budgets))
         {
@@ -306,7 +306,7 @@ CompiledDeck compileDeck(const Poco::JSON::Object::Ptr& spec, const DesignTempla
     for (std::size_t i = 0; i < slides->size(); ++i)
     {
         const std::string slideTransform = DeckSpec::compileSlideSpec(
-            slides->getObject(i), static_cast<int>(i), options);
+            JsonUtil::getObject(slides, i), static_cast<int>(i), options);
 
         Poco::JSON::Object::Ptr parsed = new Poco::JSON::Object();
         if (!JsonUtil::parseJSON(slideTransform, parsed))
@@ -319,7 +319,7 @@ CompiledDeck compileDeck(const Poco::JSON::Object::Ptr& spec, const DesignTempla
         Poco::JSON::Array::Ptr slideCommands =
             transforms ? transforms->getArray("SlideCommands") : nullptr;
         for (std::size_t index = 0; slideCommands && index < slideCommands->size(); ++index)
-            deckCommands->add(slideCommands->get(index));
+            deckCommands->add(JsonUtil::get(slideCommands, index));
     }
 
     Poco::JSON::Object::Ptr transforms = new Poco::JSON::Object();

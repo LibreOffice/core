@@ -48,10 +48,10 @@ public:
 
 protected:
     /// No-op: don't write to the (invalid) fd.
-    int writeOutgoingData() override { return 0; }
+    ssize_t writeOutgoingData() override { return 0; }
 
     /// No-op: nothing to read.
-    int readIncomingData() override { return 0; }
+    ssize_t readIncomingData() override { return 0; }
 };
 
 /* vim:set shiftwidth=4 expandtab: */

@@ -60,8 +60,8 @@ namespace FileUtil
     int openFileAsFD(const std::string& file, int oflag, int mode = 0);
 
     // As read() and write().
-    int readFromFD(int fd, void *buf, size_t nbytes);
-    int writeToFD(int fd, const void *buf, size_t nbytes);
+    ssize_t readFromFD(int fd, void *buf, size_t nbytes);
+    ssize_t writeToFD(int fd, const void *buf, size_t nbytes);
 
     // As close().
     int closeFD(int fd);

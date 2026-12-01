@@ -16,6 +16,7 @@
 
 #include <config.h>
 
+#include <common/NumUtil.hpp>
 #include <common/StringVector.hpp>
 #include <common/Util.hpp>
 #include <COOLWSD.hpp>
@@ -24,7 +25,7 @@
 int createForkit(const std::string& forKitPath, const StringVector& args)
 {
     // create forkit in a thread
-    int argc = args.size() + 1;
+    const std::size_t argc = args.size() + 1;
     char** argv = new char*[argc];
 
     argv[0] = new char[forKitPath.size() + 1];
@@ -37,7 +38,7 @@ int createForkit(const std::string& forKitPath, const StringVector& args)
 
     std::thread([argc, argv] {
         ProcUtil::setThreadName("forkit");
-        forkit_main(argc, argv);
+        forkit_main(NumUtil::narrowing<int>(argc), argv);
     })
         .detach();
 

@@ -374,7 +374,7 @@ inline void getServerVersion(T& socket, int& major, int& minor, const std::strin
     const std::string clientVersion = "coolclient 0.1";
     sendTextFrame(socket, clientVersion, testname);
     std::vector<char> loVersion = getResponseMessage(socket, "lokitversion", testname);
-    std::string line = COOLProtocol::getFirstLine(loVersion.data(), loVersion.size());
+    std::string line = COOLProtocol::getFirstLine(loVersion);
     line = line.substr(strlen("lokitversion "));
     Poco::JSON::Parser parser;
     Poco::Dynamic::Var loVersionVar = parser.parse(line);

@@ -166,7 +166,7 @@ void HeadlessClientSession::handleMessage(const std::vector<char>& data)
     if (!remoteDocument || _state == State::Closed)
         return;
 
-    const std::string firstLine = COOLProtocol::getFirstLine(data.data(), data.size());
+    const std::string firstLine = COOLProtocol::getFirstLine(data);
     const StringVector tokens = StringVector::tokenize(firstLine);
     if (tokens.empty())
         return;

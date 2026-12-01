@@ -285,8 +285,9 @@ bool isConfigAuthOk(const std::string& userProvidedUsr, const std::string& userP
         }
 
         std::vector<unsigned char> userProvidedPwdHash(tokens[4].size() / 2);
-        PKCS5_PBKDF2_HMAC(userProvidedPwd.c_str(), -1, saltData.data(), saltData.size(),
-                          NumUtil::stoi(tokens[2]), EVP_sha512(), userProvidedPwdHash.size(),
+        PKCS5_PBKDF2_HMAC(userProvidedPwd.c_str(), -1, saltData.data(),
+                          NumUtil::narrowing<int>(saltData.size()), NumUtil::stoi(tokens[2]),
+                          EVP_sha512(), NumUtil::narrowing<int>(userProvidedPwdHash.size()),
                           userProvidedPwdHash.data());
 
         std::stringstream stream;
@@ -1057,8 +1058,8 @@ void FileServerRequestHandler::readDirToHash(const std::string& basePath, const 
             const long unsigned int compSize = deflateBound(&strm, size);
             compressedFile.resize(compSize);
             strm.next_in = reinterpret_cast<unsigned char*>(uncompressedFile.data());
-            strm.avail_in = size;
-            strm.avail_out = compSize;
+            strm.avail_in = NumUtil::narrowing<uInt>(size);
+            strm.avail_out = NumUtil::narrowing<uInt>(compSize);
             strm.next_out = reinterpret_cast<unsigned char*>(compressedFile.data());
             strm.total_out = strm.total_in = 0;
 

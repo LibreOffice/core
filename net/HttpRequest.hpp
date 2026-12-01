@@ -1721,8 +1721,8 @@ private:
 
     bool checkTimeout(std::chrono::steady_clock::time_point now) override;
 
-    int sendTextMessage(std::string_view, bool) const override { return 0; }
-    int sendBinaryMessage(std::string_view, bool) const override { return 0; }
+    ssize_t sendTextMessage(std::string_view, bool) const override { return 0; }
+    ssize_t sendBinaryMessage(std::string_view, bool) const override { return 0; }
 
 private:
     const std::string _host;

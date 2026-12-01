@@ -26,6 +26,7 @@
 #include <common/JsonUtil.hpp>
 #include <common/Log.hpp>
 #include <common/MobileApp.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Png.hpp>
 #include <common/ProcUtil.hpp>
 #include <common/Protocol.hpp>
@@ -1185,7 +1186,7 @@ void Document::renderTiles(TileCombined &tileCombined)
     }
 
     const auto blenderFunc = [&](unsigned char* data, int offsetX, int offsetY,
-                                 std::size_t pixmapWidth, std::size_t pixmapHeight,
+                                 int pixmapWidth, int pixmapHeight,
                                  int pixelWidth, int pixelHeight, COKitTileMode mode) {
         if (session->watermark())
             session->watermark()->blending(data, offsetX, offsetY, pixmapWidth, pixmapHeight,
@@ -3202,7 +3203,7 @@ bool Document::forwardToChild(const std::string_view prefix, const std::vector<c
         }
         else
         {
-            abbrMessage = getAbbreviatedMessage(data, size);
+            abbrMessage = getAbbreviatedMessage(std::string_view(data, size));
         }
 
         if constexpr (!Util::isFuzzing())
@@ -3561,8 +3562,7 @@ void Document::drainQueue()
                 // An event about a subscribed remote document, for the engine to read once it
                 // drives the freshness of linked slides. The views learn the state of their
                 // links from the remotelinks message.
-                LOG_INF("Remote document event: " << COOLProtocol::getFirstLine(input.data(),
-                                                                                input.size()));
+                LOG_INF("Remote document event: " << COOLProtocol::getFirstLine(input));
             }
             else if (tokens.equals(0, "pythoncomputeresult:"))
             {
@@ -4108,8 +4108,8 @@ int KitSocketPoll::kitPoll(int timeoutMicroS)
             const auto now = std::chrono::steady_clock::now();
             drainQueue();
 
-            timeoutMicroS =
-                std::chrono::duration_cast<std::chrono::microseconds>(_pollEnd - now).count();
+            timeoutMicroS = NumUtil::narrowing<int>(
+                std::chrono::duration_cast<std::chrono::microseconds>(_pollEnd - now).count());
             ++eventsSignalled;
         } while (timeoutMicroS > 0 && !SigUtil::getTerminationFlag() && maxExtraEvents-- > 0);
     }
@@ -5592,12 +5592,18 @@ std::string anonymizeUrl(const std::string& url)
 
 #if !MOBILEAPP
 
-static int receiveURPData(void* context, const signed char* buffer, size_t bytesToWrite)
+/// The URP context holds a file descriptor.
+static int fdFromContext(void* context)
+{
+    return NumUtil::narrowing<int>(reinterpret_cast<intptr_t>(context));
+}
+
+static size_t receiveURPData(void* context, const signed char* buffer, size_t bytesToWrite)
 {
     const signed char *ptr = buffer;
     while (bytesToWrite > 0)
     {
-        ssize_t bytes = ::write(reinterpret_cast<intptr_t>(context), ptr, bytesToWrite);
+        ssize_t bytes = ::write(fdFromContext(context), ptr, bytesToWrite);
         if (bytes <= 0)
             break;
         bytesToWrite -= bytes;
@@ -5611,7 +5617,7 @@ static size_t sendURPData(void* context, signed char* buffer, size_t bytesToRead
     signed char *ptr = buffer;
     while (bytesToRead > 0)
     {
-        ssize_t bytes = ::read(reinterpret_cast<intptr_t>(context), ptr, bytesToRead);
+        ssize_t bytes = ::read(fdFromContext(context), ptr, bytesToRead);
         if (bytes <= 0)
             break;
         bytesToRead -= bytes;
@@ -5623,13 +5629,13 @@ static size_t sendURPData(void* context, signed char* buffer, size_t bytesToRead
 static int receiveURPFromEngine(void* context, const signed char* buffer, int bytesToWrite)
 {
     assert(bytesToWrite >= 0 && "cannot be negative");
-    return receiveURPData(context, buffer, bytesToWrite);
+    return NumUtil::narrowing<int>(receiveURPData(context, buffer, bytesToWrite));
 }
 
 static int sendURPToEngine(void* context, signed char* buffer, int bytesToRead)
 {
     assert(bytesToRead >= 0 && "cannot be negative");
-    return sendURPData(context, buffer, bytesToRead);
+    return NumUtil::narrowing<int>(sendURPData(context, buffer, bytesToRead));
 }
 
 bool startURP(const std::shared_ptr<COKit>& LOKit, void** ppURPContext)

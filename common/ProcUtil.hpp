@@ -96,7 +96,7 @@ void setThreadName(const std::string& s);
 const char* getThreadName();
 
 ThreadId getThreadId();
-long getProcessId();
+pid_t getProcessId();
 
 void killThreadById(ThreadId tid, int signal);
 

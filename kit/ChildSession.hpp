@@ -120,7 +120,7 @@ public:
 
     const std::shared_ptr<Watermark>& watermark() const { return _docWatermark; };
 
-    bool sendTextFrame(const char* buffer, int length) override
+    bool sendTextFrame(const char* buffer, std::size_t length) override
     {
         if (_docManager == nullptr)
         {
@@ -134,7 +134,7 @@ public:
         return _docManager->sendFrame(msg, WSOpCode::Text);
     }
 
-    bool sendBinaryFrame(const char* buffer, int length) override
+    bool sendBinaryFrame(const char* buffer, std::size_t length) override
     {
         if (_docManager == nullptr)
         {

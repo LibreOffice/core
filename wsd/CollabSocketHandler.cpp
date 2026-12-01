@@ -878,7 +878,7 @@ std::string CollabSocketHandler::settingsListEntryUri(const Poco::JSON::Object::
     const Poco::JSON::Array::Ptr entries = settings->getArray(group);
     for (std::size_t i = 0, count = entries->size(); i < count; ++i)
     {
-        const Poco::JSON::Object::Ptr entry = entries->getObject(i);
+        const Poco::JSON::Object::Ptr entry = JsonUtil::getObject(entries, i);
         if (!entry)
             continue;
         std::string entryUri = entry->optValue<std::string>("uri", std::string());

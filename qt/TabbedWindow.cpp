@@ -75,7 +75,7 @@ void TabbedWindow::activateTabFor(WebView* wv)
 
 TabbedWindow* TabbedWindow::getOrCreate(QWebEngineProfile* profile)
 {
-    for (int i = s_windows.size() - 1; i >= 0; --i)
+    for (qsizetype i = s_windows.size() - 1; i >= 0; --i)
         if (s_windows[i]->isVisible())
             return s_windows[i];
     TabbedWindow* tw = new TabbedWindow(profile);

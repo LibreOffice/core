@@ -421,7 +421,7 @@ PreviewCache::Lookup PreviewCache::readPicture(const std::string& tag, const std
         {
             for (std::size_t i = 0; i < slides->size(); ++i)
             {
-                if (Poco::JSON::Object::Ptr slide = slides->getObject(i))
+                if (Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i))
                     it->second.slides.emplace(
                         slide->optValue<std::string>("part", std::string()), i);
             }
@@ -485,7 +485,7 @@ std::string PreviewCache::buildAnswer(const Poco::JSON::Object::Ptr& index,
     {
         for (std::size_t i = 0; i < slides->size(); ++i)
         {
-            Poco::JSON::Object::Ptr slide = slides->getObject(i);
+            Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
             if (!slide)
                 continue;
 

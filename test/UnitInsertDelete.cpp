@@ -19,6 +19,8 @@
 #include <Poco/URI.h>
 #include <test/lokassert.hpp>
 
+#include <common/JsonUtil.hpp>
+
 #include <Png.hpp>
 #include <Unit.hpp>
 #include <helpers.hpp>
@@ -38,7 +40,8 @@ std::vector<std::string> getPartHashCodes(const Poco::SharedPtr<Poco::JSON::Obje
 
     for (std::size_t i = 0; i < status->getArray("parts")->size(); i++)
     {
-        partHashes.push_back(status->getArray("parts")->getObject(i)->get("part").toString());
+        partHashes.push_back(
+            JsonUtil::getObject(status->getArray("parts"), i)->get("part").toString());
     }
 
     return partHashes;

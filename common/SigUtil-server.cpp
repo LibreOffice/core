@@ -233,8 +233,8 @@ void resetTerminationFlags()
     {
         while (true)
         {
-            const int length = std::strlen(message);
-            const int written = write(SignalLogFD, message, length);
+            const std::size_t length = std::strlen(message);
+            const ssize_t written = write(SignalLogFD, message, length);
             if (written < 0)
             {
                 if (errno == EINTR)

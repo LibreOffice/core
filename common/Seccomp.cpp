@@ -91,7 +91,7 @@ static void handleSysSignal(int /* signal */,
     if (info->si_code != SYS_SECCOMP || !uctx)
         return;
 
-    unsigned int syscall = SECCOMP_SYSCALL (uctx);
+    const auto syscall = SECCOMP_SYSCALL (uctx);
 
     SigUtil::signalLogPrefix();
     SigUtil::signalLog(" seccomp trapped signal, un-authorized sys-call: ");

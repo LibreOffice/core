@@ -337,7 +337,7 @@ void Bridge::createAndStartMessagePumpThread()
                     }
                     if (pfd[0].revents & POLLIN)
                     {
-                        int n = fakeSocketAvailableDataLength(_document._fakeClientFd);
+                        ssize_t n = fakeSocketAvailableDataLength(_document._fakeClientFd);
                         if (n == 0)
                         {
                             LOG_TRC("Socket closed #" << _document._fakeClientFd);
@@ -560,7 +560,7 @@ void Bridge::send2JS(const std::vector<char>& buffer)
     const std::string_view bufferView(buffer.data(), buffer.size());
 
     LOG_TRC_NOFILE(
-        "Send to JS: " << COOLProtocol::getAbbreviatedMessage(bufferView.data(), bufferView.size()));
+        "Send to JS: " << COOLProtocol::getAbbreviatedMessage(bufferView));
 
     // Determine if message is of a binary type
     bool binaryMessage = std::any_of(

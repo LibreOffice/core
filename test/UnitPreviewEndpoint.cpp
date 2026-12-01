@@ -259,7 +259,7 @@ public:
         std::string secondUrl;
         for (std::size_t i = 0; i < slides->size(); ++i)
         {
-            const Poco::JSON::Object::Ptr slide = slides->getObject(i);
+            const Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
             LOK_ASSERT_MESSAGE("Each slide is an object", slide);
             LOK_ASSERT_EQUAL(static_cast<int>(i), slide->optValue<int>("index", -1));
             LOK_ASSERT_MESSAGE("Each slide names its part",
@@ -446,8 +446,9 @@ public:
         LOK_ASSERT_MESSAGE("The cached index lists the slides", slides && slides->size() == 10);
         for (std::size_t i = 0; i < slides->size(); ++i)
         {
-            const std::string url =
-                slides->getObject(i)->getObject("preview")->optValue<std::string>("url", "");
+            const std::string url = JsonUtil::getObject(slides, i)
+                                        ->getObject("preview")
+                                        ->optValue<std::string>("url", "");
             LOK_ASSERT_MESSAGE("The cached content URL carries the new tag",
                                url.starts_with("/cool/preview/" + tag + "/content?"));
             const auto picture = httpGet(url);

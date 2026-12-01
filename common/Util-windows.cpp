@@ -187,7 +187,7 @@ namespace Util
 
 namespace ProcUtil
 {
-    long getProcessId()
+    pid_t getProcessId()
     {
         return _getpid();
     }

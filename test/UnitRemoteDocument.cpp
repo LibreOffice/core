@@ -1668,7 +1668,8 @@ class UnitLinkKeptSource : public WopiTestServer
 
         const Poco::JSON::Array::Ptr sources = root->getArray("sources");
         for (std::size_t i = 0; sources && i < sources->size(); ++i)
-            kept.push_back(sources->getObject(i)->optValue<std::string>("source", std::string()));
+            kept.push_back(
+                JsonUtil::getObject(sources, i)->optValue<std::string>("source", std::string()));
         return kept;
     }
 
@@ -3467,7 +3468,7 @@ protected:
             if (const auto links = object->getArray("PersistentLinks"))
             {
                 for (std::size_t i = 0; i < links->size(); ++i)
-                    record.persistentLinks.push_back(links->getElement<std::string>(i));
+                    record.persistentLinks.push_back(JsonUtil::getElement<std::string>(links, i));
             }
         }
 

@@ -414,7 +414,7 @@ static void connectDocument(JNIEnv* env, unsigned documentId)
                            }
                            if (pollfd[0].revents == POLLIN)
                            {
-                               int n = fakeSocketAvailableDataLength(currentFakeClientFd);
+                               ssize_t n = fakeSocketAvailableDataLength(currentFakeClientFd);
                                if (n == 0)
                                {
                                    // The server has closed its end.

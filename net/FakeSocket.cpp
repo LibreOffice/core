@@ -17,6 +17,7 @@
 
 #include <config.h>
 
+#include <common/NumUtil.hpp>
 #include <common/ProcUtil.hpp>
 
 #include <fcntl.h>
@@ -140,7 +141,7 @@ static FakeSocketPair& fakeSocketAllocate()
     // conditional breakpoint on an operation on a specific fd when debugging some problematic
     // scenario.
 
-    const int i = fds.size();
+    const int i = NumUtil::narrowing<int>(fds.size());
     fds.resize(i + 1);
 
     fds[i] = std::make_unique<FakeSocketPair>();

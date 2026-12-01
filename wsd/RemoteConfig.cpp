@@ -259,7 +259,7 @@ void RemoteConfigPoll::fetchLockedHostPatterns(std::map<std::string, std::string
         for (i = 0; i < lockedHostPatterns->size(); i++)
         {
             std::string host;
-            Poco::JSON::Object::Ptr subObject = lockedHostPatterns->getObject(i);
+            Poco::JSON::Object::Ptr subObject = JsonUtil::getObject(lockedHostPatterns, i);
             JsonUtil::findJSONValue(subObject, "host", host);
             Poco::Dynamic::Var readOnly = subObject->get("read_only");
             Poco::Dynamic::Var disabledCommands = subObject->get("disabled_commands");
@@ -327,7 +327,7 @@ void RemoteConfigPoll::fetchAliasGroups(std::map<std::string, std::string>& newA
         std::size_t i;
         for (i = 0; i < groups->size(); i++)
         {
-            Poco::JSON::Object::Ptr group = groups->getObject(i);
+            Poco::JSON::Object::Ptr group = JsonUtil::getObject(groups, i);
             std::string host;
             JsonUtil::findJSONValue(group, "host", host);
             Poco::Dynamic::Var allow = group->get("allow");
@@ -434,7 +434,7 @@ void RemoteConfigPoll::fetchLockedTranslations(std::map<std::string, std::string
         std::size_t i;
         for (i = 0; i < lockedTranslations->size(); i++)
         {
-            Poco::JSON::Object::Ptr translation = lockedTranslations->getObject(i);
+            Poco::JSON::Object::Ptr translation = JsonUtil::getObject(lockedTranslations, i);
             std::string language;
             //default values if the one of the entry is missing in json
             std::string title = _conf.getString("feature_lock.unlock_title", "");
@@ -563,7 +563,7 @@ void RemoteConfigPoll::fetchMonitors(std::map<std::string, std::string>& newAppC
     std::size_t i;
     for (i = 0; i < monitors->size(); i++)
         newAppConfig.insert(std::make_pair("monitors.monitor[" + std::to_string(i) + ']',
-                                           monitors->get(i).toString()));
+                                           JsonUtil::get(monitors, i).toString()));
 
     //if number of monitors defined in configuration are greater than number of monitors
     //fetched from json or if the number of monitors shrinks with new json,
@@ -614,11 +614,11 @@ void RemoteFontConfigPoll::handleJSON(const Poco::JSON::Object::Ptr& remoteJson)
 
     for (std::size_t i = 0; i < fontsPtr->size(); i++)
     {
-        if (!fontsPtr->isObject(i))
+        if (!JsonUtil::isObject(fontsPtr, i))
             LOG_WRN("Element " << i << " in fonts array is not an object");
         else
         {
-            const auto fontPtr = fontsPtr->getObject(i);
+            const auto fontPtr = JsonUtil::getObject(fontsPtr, i);
             const auto uriPtr = fontPtr->get("uri");
             if (uriPtr.isEmpty() || !uriPtr.isString())
                 LOG_WRN("Element in fonts array does not have an 'uri' property or it is not a "

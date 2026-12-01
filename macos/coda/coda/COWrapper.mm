@@ -575,7 +575,7 @@ void install_filepicker_provider(COKit &rOffice)
 }
 
 + (void)handleByeWith:(Document *_Nonnull)document {
-    NSLog(@"CollaboraOffice: BYE for appDocId %d, %d documents open",
+    NSLog(@"CollaboraOffice: BYE for appDocId %d, %zu documents open",
           document.appDocId, DocumentData::count());
 
     // The document stays open after a secondary view of it closes, so only the connection of that

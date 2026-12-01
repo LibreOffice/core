@@ -146,7 +146,7 @@ namespace Util
         unsigned getNext()
         {
             std::unique_lock<std::mutex> lock(_rngMutex);
-            return _rng();
+            return static_cast<unsigned>(_rng());
         }
 
         /// Generate a string of random characters.

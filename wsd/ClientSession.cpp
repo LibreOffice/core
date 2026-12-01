@@ -1046,7 +1046,7 @@ bool ClientSession::forwardWithoutJailUrls(const std::shared_ptr<Message>& paylo
     const Poco::JSON::Array::Ptr links = object->getArray("links");
     for (std::size_t i = 0; links && i < links->size(); ++i)
     {
-        Poco::JSON::Object::Ptr link = links->getObject(i);
+        Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
         if (link)
             link->remove("url");
     }
@@ -1095,7 +1095,7 @@ void ClientSession::handleLinkedFilesList(const std::shared_ptr<Message>& payloa
     bool anyModifiedTime = false;
     for (std::size_t i = 0; i < links->size() && files.size() < MaxLinkedFiles; ++i)
     {
-        const Poco::JSON::Object::Ptr link = links->getObject(i);
+        const Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
         const std::string id =
             link ? JsonUtil::getJSONValue<std::string>(link, "id") : std::string();
         if (!isRelativeLinkPath(id) || files.count(id))
@@ -1144,7 +1144,7 @@ bool ClientSession::requestLinkedFiles(const Poco::JSON::Array::Ptr& links,
     std::map<std::string, std::string> references;
     for (std::size_t i = 0; i < links->size() && asked.size() < MaxLinkedFiles; ++i)
     {
-        const Poco::JSON::Object::Ptr link = links->getObject(i);
+        const Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
         if (!link)
             continue;
 
@@ -5043,7 +5043,7 @@ bool ClientSession::publishAnimatedGifs(const Poco::JSON::Array::Ptr& gifs,
     bool modified = false;
     for (size_t gifIndex = 0; gifIndex < gifs->size(); gifIndex++)
     {
-        Poco::JSON::Object::Ptr gif = gifs->getObject(gifIndex);
+        Poco::JSON::Object::Ptr gif = JsonUtil::getObject(gifs, gifIndex);
         if (gif.isNull())
             continue;
 
@@ -5129,7 +5129,7 @@ bool ClientSession::handlePresentationInfo(const std::shared_ptr<Message>& paylo
             {
                 for (size_t slideIndex = 0; slideIndex < slides->size(); slideIndex++)
                 {
-                    Poco::JSON::Object::Ptr slide = slides->getObject(slideIndex);
+                    Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, slideIndex);
                     for (const char* videoListName : { "videos", "masterVideos" })
                     {
                         Poco::JSON::Array::Ptr videos = slide->getArray(videoListName);
@@ -5138,7 +5138,7 @@ bool ClientSession::handlePresentationInfo(const std::shared_ptr<Message>& paylo
 
                         for (size_t videoIndex = 0; videoIndex < videos->size(); videoIndex++)
                         {
-                            Poco::JSON::Object::Ptr video = videos->getObject(videoIndex);
+                            Poco::JSON::Object::Ptr video = JsonUtil::getObject(videos, videoIndex);
                             const std::string id = JsonUtil::getJSONValue<std::string>(video, "id");
                             const std::string url = JsonUtil::getJSONValue<std::string>(video, "url");
 
@@ -5164,7 +5164,8 @@ bool ClientSession::handlePresentationInfo(const std::shared_ptr<Message>& paylo
                     {
                         for (size_t index = 0; index < interactions->size(); index++)
                         {
-                            Poco::JSON::Object::Ptr interaction = interactions->getObject(index);
+                            Poco::JSON::Object::Ptr interaction =
+                                JsonUtil::getObject(interactions, index);
                             Poco::JSON::Object::Ptr clickAction =
                                 interaction->getObject("clickAction");
                             if (clickAction.isNull() ||
@@ -5242,7 +5243,7 @@ void ClientSession::recordSlideLinkSources(const std::shared_ptr<Message>& paylo
         // Every link names its source, whatever it holds a copy of.
         for (std::size_t i = 0; i < links->size() && names.size() < MaxSources; ++i)
         {
-            Poco::JSON::Object::Ptr link = links->getObject(i);
+            Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
             if (link.isNull())
                 continue;
 
@@ -5262,7 +5263,7 @@ void ClientSession::recordSlideLinkSources(const std::shared_ptr<Message>& paylo
         constexpr std::size_t MaxDisplayNameLength = 3 * 128;
         for (std::size_t i = 0; !sources.isNull() && i < sources->size(); ++i)
         {
-            Poco::JSON::Object::Ptr kept = sources->getObject(i);
+            Poco::JSON::Object::Ptr kept = JsonUtil::getObject(sources, i);
             if (kept.isNull())
                 continue;
 
@@ -6374,7 +6375,7 @@ ClientSession::handleOpenDocKitToClientMessage(const std::shared_ptr<Message>& p
                     note += std::string(note.empty() ? "" : "\n") +
                             "The transform ran with these warnings:";
                     for (std::size_t i = 0; i < warnings->size(); ++i)
-                        note += "\n- " + warnings->getElement<std::string>(i);
+                        note += "\n- " + JsonUtil::getElement<std::string>(warnings, i);
                 }
 
                 LOG_TRC("Transformed document structure passed over, the document follows.");
@@ -6441,7 +6442,7 @@ ClientSession::handleOpenDocKitToClientMessage(const std::shared_ptr<Message>& p
         {
             if (!error)
             {
-                int firstLineSize = firstLine.size() + 1;
+                const std::size_t firstLineSize = firstLine.size() + 1;
                 std::string thumbnail(payload->data().data() + firstLineSize,
                                       payload->data().size() - firstLineSize);
 

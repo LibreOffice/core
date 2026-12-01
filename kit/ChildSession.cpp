@@ -3277,7 +3277,7 @@ bool ChildSession::paste(const char* buffer, int length, const StringVector& tok
 
     const std::string_view body = getMessageBody(buffer, length);
     const char* data = body.data();
-    int size = body.size();
+    int size = NumUtil::narrowing<int>(body.size());
 #if MOBILEAPP
     // The app builds talk to the native side over a string-only bridge that cannot carry a binary
     // payload, so _pasteTypedBlob in browser/src/map/Clipboard.js base64-encoded it. (The bridge
@@ -3289,7 +3289,7 @@ bool ChildSession::paste(const char* buffer, int length, const StringVector& tok
     [[maybe_unused]] auto const res = macaron::Base64::Decode(std::string_view(data, size), dec);
     assert(res.empty());
     data = dec.data();
-    size = dec.size();
+    size = NumUtil::narrowing<int>(dec.size());
 #endif
 
     // Core registers no image/gif clipboard format (FormatArray_Impl in
@@ -4430,7 +4430,7 @@ bool linksToSource(const std::string& linksJson, const std::string& source,
     const Poco::JSON::Array::Ptr links = object->getArray("links");
     for (std::size_t i = 0; links && i < links->size(); ++i)
     {
-        const Object::Ptr entry = links->getObject(i);
+        const Object::Ptr entry = JsonUtil::getObject(links, i);
         if (!entry || JsonUtil::getJSONValue<std::string>(entry, "source") != source)
             continue;
         if (!unit.empty() && JsonUtil::getJSONValue<std::string>(entry, "unit") != unit)
@@ -4794,13 +4794,13 @@ std::string ChildSession::getLinkedFilesToRefreshJson(const std::string& request
 
     std::set<std::string> asked;
     for (std::size_t i = 0; i < ids->size(); ++i)
-        asked.insert(ids->getElement<std::string>(i));
+        asked.insert(JsonUtil::getElement<std::string>(ids, i));
 
     const Poco::JSON::Array::Ptr all = linksObject->getArray("links");
     Poco::JSON::Array::Ptr chosen = new Poco::JSON::Array();
     for (std::size_t i = 0; i < all->size(); ++i)
     {
-        const Poco::JSON::Object::Ptr link = all->getObject(i);
+        const Poco::JSON::Object::Ptr link = JsonUtil::getObject(all, i);
         if (link && asked.count(JsonUtil::getJSONValue<std::string>(link, "id")))
             chosen->add(link);
     }
@@ -7064,7 +7064,8 @@ bool ChildSession::renderSlideSheet()
         const std::string partId = document->getPartId(slide, /*nMode=*/0);
         std::fill(cell.begin(), cell.end(), 0);
         document->paintPartTile(cell, partId.c_str(), /*nMode=*/0, drawWidth, drawHeight, 0, 0,
-                                slideSize.nWidth, slideSize.nHeight, /*bIsPreview=*/true);
+                                NumUtil::narrowing<int>(slideSize.nWidth),
+                                NumUtil::narrowing<int>(slideSize.nHeight), /*bIsPreview=*/true);
 
         const int left = gap + (slide % columns) * (cellWidth + gap) + drawLeft;
         const int top = gap + (slide / columns) * (cellHeight + gap) + drawTop;
@@ -7595,7 +7596,8 @@ void ChildSession::updateSpeed()
     }
 
     _cursorInvalidatedEvent.push(now);
-    _docManager->updateEditorSpeeds(_viewId, _cursorInvalidatedEvent.size());
+    _docManager->updateEditorSpeeds(_viewId,
+                                    NumUtil::narrowing<int>(_cursorInvalidatedEvent.size()));
 }
 
 int ChildSession::getSpeed()
@@ -7608,7 +7610,7 @@ int ChildSession::getSpeed()
         _cursorInvalidatedEvent.pop();
     }
 
-    return _cursorInvalidatedEvent.size();
+    return NumUtil::narrowing<int>(_cursorInvalidatedEvent.size());
 }
 
 #if (ENABLE_FEATURE_LOCK || ENABLE_FEATURE_RESTRICTION || ENABLE_DEBUG) && !MOBILEAPP

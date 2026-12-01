@@ -31,6 +31,7 @@
 
 #include <config.h>
 
+#include <common/JsonUtil.hpp>
 #include <common/Log.hpp>
 #include <common/Uri.hpp>
 #include <wsd/Extensions.hpp>
@@ -352,7 +353,7 @@ std::optional<Poco::Path> findExtension(
         auto const ids
             = Poco::JSON::Parser().parse(readFile(*index)).extract<Poco::JSON::Array::Ptr>();
         for (std::size_t i = 0; i != ids->size(); ++i) {
-            if (ids->getElement<std::string>(i) == id) {
+            if (JsonUtil::getElement<std::string>(ids, i) == id) {
                 return entryWithin(builtin, id, true);
             }
         }
@@ -388,7 +389,7 @@ Extensions::gasScripts(Poco::Path const & dir)
         }
         std::vector<std::pair<std::string, std::string>> scripts;
         for (std::size_t i = 0; i != names->size(); ++i) {
-            auto const name = names->getElement<std::string>(i);
+            auto const name = JsonUtil::getElement<std::string>(names, i);
             auto const path = entryWithin(dir, name, false);
             if (!path) {
                 return {{}, "Apps Script file " + name + " is missing"};
@@ -419,7 +420,7 @@ std::optional<std::string> gasLibraries(
     auto const declared = dependencies ? dependencies->getArray("libraries") : nullptr;
     std::vector<std::string> libraries;
     for (std::size_t i = 0; declared && i != declared->size(); ++i) {
-        auto const library = declared->getObject(i);
+        auto const library = JsonUtil::getObject(declared, i);
         if (!library) {
             error = "malformed Apps Script library declaration";
             return {};
@@ -489,11 +490,11 @@ std::optional<Extensions::CallScript> Extensions::makeCallScript(
             std::vector<std::string> files;
             auto const remote = manifest->getArray("remote");
             for (std::size_t i = 0; remote && i != remote->size(); ++i) {
-                if (!remote->get(i).isString()) {
+                if (!JsonUtil::get(remote, i).isString()) {
                     error = "extension " + id + " has a malformed remote list";
                     return {};
                 }
-                files.push_back(remote->getElement<std::string>(i));
+                files.push_back(JsonUtil::getElement<std::string>(remote, i));
             }
             if (files.empty()) {
                 error = "extension " + id + " has no remote files";
@@ -627,7 +628,9 @@ std::optional<Poco::Path> Extensions::servableFile(
             auto const listing = readJsonObject(extension, directory + "_cool-gas.json");
             auto const scripts = listing ? listing->getArray("scripts") : nullptr;
             for (std::size_t k = 0; scripts && k != scripts->size(); ++k) {
-                if (scripts->get(k).isString() && scripts->getElement<std::string>(k) == relative) {
+                if (JsonUtil::get(scripts, k).isString()
+                    && JsonUtil::getElement<std::string>(scripts, k) == relative)
+                {
                     return {};
                 }
             }
@@ -644,7 +647,9 @@ std::optional<Poco::Path> Extensions::servableFile(
         }
         auto const remote = manifest->getArray("remote");
         for (std::size_t i = 0; remote && i != remote->size(); ++i) {
-            if (remote->get(i).isString() && remote->getElement<std::string>(i) == file) {
+            if (JsonUtil::get(remote, i).isString()
+                && JsonUtil::getElement<std::string>(remote, i) == file)
+            {
                 return {};
             }
         }

@@ -88,7 +88,7 @@ public:
 
     /// Return the abbreviated message for logging purposes.
     std::string abbr() const {
-        return _id + ' ' + COOLProtocol::getAbbreviatedMessage(_data.data(), _data.size());
+        return _id + ' ' + COOLProtocol::getAbbreviatedMessage(_data);
     }
     const std::string& id() const { return _id; }
 
@@ -124,7 +124,7 @@ public:
         if (func(_data))
         {
             // Check - just the body.
-            assert(_firstLine == COOLProtocol::getFirstLine(_data.data(), _data.size()));
+            assert(_firstLine == COOLProtocol::getFirstLine(_data));
             assert(_type == detectType());
         }
     }
@@ -142,7 +142,7 @@ private:
     {
         if(_firstLine.empty())
         {
-            _firstLine = COOLProtocol::getFirstLine(_data.data(), _data.size());
+            _firstLine = COOLProtocol::getFirstLine(_data);
         }
     }
 
@@ -163,9 +163,9 @@ private:
         return Type::Text;
     }
 
-    static std::string getForwardToken(const char* buffer, int length)
+    static std::string getForwardToken(const char* buffer, size_t length)
     {
-        std::string forward = COOLProtocol::getFirstToken(buffer, length);
+        std::string forward = COOLProtocol::getFirstToken(std::string_view(buffer, length));
         if (forward.find('-') != std::string::npos)
            return forward;
         return std::string();

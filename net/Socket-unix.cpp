@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <limits>
 
 #include <fcntl.h>
 #include <netinet/in.h>
@@ -26,6 +27,7 @@
 #include <sysexits.h>
 
 #include <common/Log.hpp>
+#include <common/NumUtil.hpp>
 #include <common/Syscall.hpp>
 #include <common/Util.hpp>
 #include <net/Socket.hpp>
@@ -72,8 +74,10 @@ int pollDescriptors(struct pollfd* descriptors, std::size_t count, int64_t timeo
     timeout.tv_nsec = (timeoutMicroseconds % (1000 * 1000)) * 1000;
     return ::ppoll(descriptors, count, &timeout, nullptr);
 #else
-    const int timeoutMilliseconds = (timeoutMicroseconds + 999) / 1000;
-    return ::poll(descriptors, count, std::max(timeoutMilliseconds, 0));
+    const int64_t timeoutMilliseconds = std::clamp<int64_t>(
+        (timeoutMicroseconds + 999) / 1000, 0, std::numeric_limits<int>::max());
+    return ::poll(descriptors, NumUtil::narrowing<nfds_t>(count),
+                  NumUtil::narrowing<int>(timeoutMilliseconds));
 #endif
 }
 

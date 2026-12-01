@@ -474,7 +474,7 @@ void cleanupChildren()
             stream << "segfaultcount=" << segFaultCount << ' ' << "killedcount=" << killedCount
                     << ' ' << "oomkilledcount=" << oomKilledCount << '\n';
 
-            const int ret = WSHandler->sendTextMessage(stream.str());
+            const ssize_t ret = WSHandler->sendTextMessage(stream.str());
             if (ret == -1)
             {
                 LOG_WRN("Could not send 'segfaultcount' message through websocket");
@@ -1100,7 +1100,7 @@ int forkit_main(int argc, char** argv)
         else if (std::strstr(cmd, "--clientport=") == cmd)
         {
             eq = std::strchr(cmd, '=');
-            ClientPortNumber = std::stoll(std::string(eq+1));
+            ClientPortNumber = NumUtil::narrowing<int>(std::stoll(std::string(eq+1)));
         }
         else if (std::strstr(cmd, "--masterport=") == cmd)
         {

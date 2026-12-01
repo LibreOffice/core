@@ -128,7 +128,7 @@ public:
         for (const Item &item : _queue)
         {
             std::string itemStr = COOLProtocol::getAbbreviatedMessage(
-                item->data().data(), item->size());
+                std::string_view(item->data().data(), item->size()));
             if (lastStr == itemStr && !item->isBinary())
                 repeats++;
             else if (repeats > 0)

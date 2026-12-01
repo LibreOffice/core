@@ -16,6 +16,8 @@
 
 #include <test/lokassert.hpp>
 
+#include <common/NumUtil.hpp>
+
 #include <ProofKey.hpp>
 #include <Poco/Crypto/RSAKey.h>
 
@@ -45,7 +47,7 @@ class WopiProofTests : public CPPUNIT_NS::TestFixture
     BIGNUM *Base64ToNum(const std::string &str)
     {
         std::vector<unsigned char> vec = Proof::Base64ToBytes(str);
-        return BN_bin2bn(vec.data(), vec.size(), nullptr);
+        return BN_bin2bn(vec.data(), NumUtil::narrowing<int>(vec.size()), nullptr);
     }
 
     void verifySignature(const std::string& access, const std::string& uri, int64_t ticks,
@@ -135,8 +137,8 @@ void WopiProofTests::testOurProof()
     Proof gen(Proof::Type::CreateKey);
 
     const VecOfStringPairs& discovery = gen.GetProofKeyAttributes();
-    int len = discovery.size();
-    LOK_ASSERT_EQUAL(6, len);
+    std::size_t len = discovery.size();
+    LOK_ASSERT_EQUAL(std::size_t(6), len);
     LOK_ASSERT_EQUAL(discovery[0].first, std::string("value"));
     LOK_ASSERT_EQUAL(discovery[1].first, std::string("modulus"));
     const std::string modulus = discovery[1].second;
@@ -152,7 +154,7 @@ void WopiProofTests::testOurProof()
     std::string uri = "https://user@short.com:12345/blah?query_string=foo";
     VecOfStringPairs pairs = gen.GetProofHeaders(access_token, uri);
     len = pairs.size();
-    LOK_ASSERT_EQUAL(3, len);
+    LOK_ASSERT_EQUAL(std::size_t(3), len);
     LOK_ASSERT_EQUAL(pairs[0].first, std::string("X-WOPI-TimeStamp"));
     std::string timestamp = pairs[0].second;
     LOK_ASSERT_EQUAL(pairs[1].first, std::string("X-WOPI-Proof"));
@@ -170,7 +172,7 @@ void WopiProofTests::testOurProof()
     uri = "https://user2@short.com:12345/blah?query_string=bar";
     pairs = gen.GetProofHeaders(access_token, uri);
     len = pairs.size();
-    LOK_ASSERT_EQUAL(3, len);
+    LOK_ASSERT_EQUAL(std::size_t(3), len);
     LOK_ASSERT_EQUAL(pairs[0].first, std::string("X-WOPI-TimeStamp"));
     timestamp = pairs[0].second;
     LOK_ASSERT_EQUAL(pairs[1].first, std::string("X-WOPI-Proof"));

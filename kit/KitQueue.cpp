@@ -803,8 +803,8 @@ std::string KitQueue::combineTextInput(const StringVector& tokens)
         !COOLProtocol::getTokenString(tokens, "text", text))
         return std::string();
 
-    int i = _queue.size() - 1;
-    while (i >= 0)
+    std::size_t i = _queue.size();
+    while (i-- > 0)
     {
         auto& it = _queue[i];
 
@@ -853,8 +853,6 @@ std::string KitQueue::combineTextInput(const StringVector& tokens)
 
             return newMsg;
         }
-
-        --i;
     }
 
     return std::string();
@@ -935,8 +933,8 @@ std::string KitQueue::combineRemoveText(const StringVector& tokens)
         !COOLProtocol::getTokenInteger(tokens, "after", after))
         return std::string();
 
-    int i = _queue.size() - 1;
-    while (i >= 0)
+    std::size_t i = _queue.size();
+    while (i-- > 0)
     {
         auto& it = _queue[i];
 
@@ -980,8 +978,6 @@ std::string KitQueue::combineRemoveText(const StringVector& tokens)
 
             return newMsg;
         }
-
-        --i;
     }
 
     return std::string();

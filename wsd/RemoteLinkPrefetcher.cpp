@@ -52,7 +52,7 @@ std::string presentationInfoOf(const Poco::JSON::Object::Ptr& index)
     {
         for (std::size_t i = 0; i < indexSlides->size(); ++i)
         {
-            const Poco::JSON::Object::Ptr indexSlide = indexSlides->getObject(i);
+            const Poco::JSON::Object::Ptr indexSlide = JsonUtil::getObject(indexSlides, i);
             if (!indexSlide)
                 continue;
 
@@ -105,7 +105,7 @@ SlidePicture pictureOf(const Poco::JSON::Object::Ptr& index, const std::string& 
 
     for (std::size_t i = 0; i < slides->size(); ++i)
     {
-        const Poco::JSON::Object::Ptr slide = slides->getObject(i);
+        const Poco::JSON::Object::Ptr slide = JsonUtil::getObject(slides, i);
         if (!slide || slide->optValue<std::string>("part", std::string()) != part)
             continue;
 
