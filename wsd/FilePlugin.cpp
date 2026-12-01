@@ -10,20 +10,485 @@
  */
 
 /*
- * The file plugin that passes every document through unchanged and allows every user.
+ * The optional file plugin that documents pass through between WOPI storage and the kit, run as a
+ * program. wsd/file-plugin-protocol.txt describes how coolwsd runs it.
  */
 
 #include <config.h>
 
 #include "FilePlugin.hpp"
 
+#include <common/Anonymizer.hpp>
+#include <common/Authorization.hpp>
+#include <common/Common.hpp>
+#include <common/ConfigUtil.hpp>
 #include <common/FileUtil.hpp>
+#include <common/Log.hpp>
+#include <common/ProcUtil.hpp>
+#include <common/Syscall.hpp>
+#include <common/StringVector.hpp>
+#include <common/Util.hpp>
 #include <net/Socket.hpp>
+
+#include <Poco/Path.h>
+
+#include <cerrno>
+#include <chrono>
+#include <csignal>
+#include <map>
+#include <mutex>
+#include <set>
+#include <string_view>
+#include <thread>
+#include <utility>
+#include <vector>
+
+#include <fcntl.h>
+#include <poll.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <sysexits.h>
+#include <unistd.h>
 
 namespace FilePlugin
 {
 namespace
 {
+/// The name of the program when a package installs it next to coolwsd.
+constexpr std::string_view InstalledName = "coolwsd-file-plugin";
+
+constexpr std::string_view Version = "version";
+constexpr std::string_view Name = "name";
+constexpr std::string_view In = "in";
+
+/// The version of the protocol that coolwsd speaks with the program.
+constexpr std::string_view ProtocolVersion = "1";
+constexpr std::string_view ProtocolKey = "protocol";
+constexpr std::string_view CommandsKey = "commands";
+
+/// The exit status by which the program refuses the user.
+constexpr int RefusedExitStatus = EX_NOPERM;
+
+/// How long to wait between looks whether a killed program has exited.
+constexpr std::chrono::milliseconds PollInterval(10);
+
+/// How long to wait for a killed program to exit.
+constexpr std::chrono::seconds KillGrace(1);
+
+/// The most of its standard output that is read from the program.
+constexpr int MaxOutputSize = 64 * 1024;
+
+/// The name in the "name=value" line the program prints to give the document a name.
+constexpr std::string_view FilenameKey = "filename";
+
+/// The values of the lines "key=VALUE" that the program printed, which may end in "\r\n".
+std::vector<std::string> printedValues(const std::string& output, std::string_view key)
+{
+    std::vector<std::string> values;
+    std::size_t start = 0;
+    while (start < output.size())
+    {
+        std::size_t end = output.find('\n', start);
+        if (end == std::string::npos)
+            end = output.size();
+
+        std::string_view line(output.data() + start, end - start);
+        if (!line.empty() && line.back() == '\r')
+            line.remove_suffix(1);
+        if (line.size() > key.size() && line.starts_with(key) && line[key.size()] == '=')
+            values.emplace_back(line.substr(key.size() + 1));
+
+        start = end + 1;
+    }
+
+    return values;
+}
+
+/// The value of the one line "key=VALUE" that the program printed, or an empty string when there
+/// is none. Returns nothing, and logs it as printed by who, when there are several.
+std::optional<std::string> printedValue(const std::string& output, std::string_view key,
+                                        const std::string& who)
+{
+    const std::vector<std::string> values = printedValues(output, key);
+    if (values.size() > 1)
+    {
+        LOG_ERR("File plugin " << who << " printed " << key << "= more than once");
+        return std::nullopt;
+    }
+
+    return values.empty() ? std::string() : values.front();
+}
+
+/// The coolwsd-file-plugin next to coolwsd, or empty when there is none. One that is there but
+/// cannot run counts too, as a storage.wopi.file_plugin.path that cannot run does, so that it
+/// stops documents instead of letting them pass unchanged.
+std::string findInstalled()
+{
+    const std::string path =
+        Poco::Path(Util::getApplicationPath(), std::string(InstalledName)).toString();
+    // Any entry of that name counts, also a link to nothing, e.g. while a package is replaced.
+    if (!FileUtil::Stat(path, /*link=*/true).exists())
+        return std::string();
+
+    if (!FileUtil::Stat(path).isFile() || ::access(path.c_str(), X_OK) != 0)
+        LOG_ERR("The file plugin [" << path << "] cannot run, so no document loads or uploads");
+    else
+        LOG_INF("Documents pass through the file plugin [" << path << ']');
+
+    return path;
+}
+
+/// The program documents pass through, or empty when there is none, as without
+/// experimental_features. It is storage.wopi.file_plugin.path when that is set, whether or not it
+/// can run, otherwise the coolwsd-file-plugin next to coolwsd when it was there the first time
+/// coolwsd looked. A plugin that goes away later stops documents, as one that cannot run does.
+std::string getPath()
+{
+    if constexpr (Util::isMobileAppBuild())
+        return std::string();
+
+    if (!EnableExperimental)
+        return std::string();
+
+    std::string path =
+        ConfigUtil::getConfigValue<std::string>("storage.wopi.file_plugin.path", std::string());
+    if (!path.empty())
+        return path;
+
+    static const std::string installed = findInstalled();
+    return installed;
+}
+
+std::chrono::seconds getTimeout()
+{
+    return ConfigUtil::getConfigValue<std::chrono::seconds>(
+        "storage.wopi.file_plugin.timeout_secs", 60);
+}
+
+/// Starts program with args for the user with accessToken. Its standard output is a pipe, whose
+/// read end, which does not block, goes to outputFd. what names the call in the log.
+/// Returns the pid of the program, or -1 when it cannot run.
+pid_t startProgram(const std::string& program, const std::vector<std::string>& args,
+                   const std::string& what, const std::string& accessToken, int& outputFd)
+{
+    int pipeFds[2];
+    if (Syscall::pipe2(pipeFds, O_CLOEXEC) != 0 ||
+        ::fcntl(pipeFds[0], F_SETFL, ::fcntl(pipeFds[0], F_GETFL) | O_NONBLOCK) != 0)
+    {
+        LOG_SYS("No pipe for the output of file plugin [" << program << "] " << what);
+        return -1;
+    }
+
+    LOG_DBG("File plugin [" << program << "] " << what << " starts");
+    // The token goes in the environment, because the arguments of a process are visible to
+    // every user of the machine.
+    const pid_t pid =
+        ProcUtil::spawnProgram(program, args, pipeFds[1], { "WOPI_ACCESS_TOKEN=" + accessToken },
+                               /*ownProcessGroup=*/true);
+    ::close(pipeFds[1]);
+    if (pid <= 0)
+    {
+        LOG_ERR("File plugin [" << program << "] cannot run");
+        ::close(pipeFds[0]);
+        return -1;
+    }
+
+    outputFd = pipeFds[0];
+    return pid;
+}
+
+/// Kills the program started with pid, and the processes it started, e.g. a decryptor that the
+/// program runs. The program is not reaped yet, so the id of its process group is still its pid.
+void killProgram(pid_t pid)
+{
+    if (::kill(-pid, SIGKILL) != 0)
+        ::kill(pid, SIGKILL);
+}
+
+/// Reaps the program with pid that was just killed. One that does not end in KillGrace, e.g.
+/// one stuck on a dead network mount, is left behind instead of holding up the thread.
+void reapKilled(pid_t pid)
+{
+    const auto deadline = std::chrono::steady_clock::now() + KillGrace;
+    while (::waitpid(pid, nullptr, WNOHANG) == 0)
+    {
+        if (std::chrono::steady_clock::now() >= deadline)
+        {
+            LOG_WRN("File plugin process " << pid << " did not end in " << KillGrace
+                                           << " after it was killed, leaving it");
+            return;
+        }
+
+        std::this_thread::sleep_for(PollInterval);
+    }
+}
+
+/// What the exit status of program, run as what, says, after it ran for elapsed.
+Access answerOf(const std::string& program, const std::string& what, int status,
+                std::chrono::milliseconds elapsed)
+{
+    if (WIFEXITED(status) && WEXITSTATUS(status) == RefusedExitStatus)
+    {
+        LOG_WRN("File plugin [" << program << "] " << what << " refused the user after "
+                                << elapsed);
+        return Access::Refused;
+    }
+
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+    {
+        LOG_ERR("File plugin [" << program << "] " << what << " failed after " << elapsed << ": "
+                                << (WIFEXITED(status)
+                                        ? "exit status " + std::to_string(WEXITSTATUS(status))
+                                        : std::string("did not exit normally")));
+        return Access::Failed;
+    }
+
+    LOG_INF("File plugin [" << program << "] " << what << " finished in " << elapsed);
+    return Access::Allowed;
+}
+
+/// The answer of program with pid, run as what since start, once its output has ended. The run
+/// ends there, so whatever still runs in its process group is killed, before the program is
+/// reaped and its group id can go to another process. The output ends once the program is
+/// exiting, so the kill does not change its exit status.
+Access answerOfEnded(pid_t pid, const std::string& program, const std::string& what,
+                     std::chrono::steady_clock::time_point start)
+{
+    killProgram(pid);
+
+    int status = 0;
+    pid_t rc;
+    do
+        rc = ::waitpid(pid, &status, 0);
+    while (rc < 0 && errno == EINTR);
+
+    if (rc != pid)
+    {
+        LOG_SYS("File plugin [" << program << "] " << what << " cannot be waited for");
+        return Access::Failed;
+    }
+
+    return answerOf(program, what, status,
+                    std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now() - start));
+}
+
+enum class OutputState
+{
+    Open, ///< The program may print more.
+    Ended, ///< The program closed its standard output.
+    TooLong, ///< The program printed more than MaxOutputSize.
+    Failed, ///< The output cannot be read.
+};
+
+/// Reads what the program printed to fd and is not read yet, onto output, or reads it and
+/// drops it when output is null.
+OutputState readOutput(int fd, std::string* output)
+{
+    char buffer[4096];
+    for (;;)
+    {
+        const ssize_t length = ::read(fd, buffer, sizeof(buffer));
+        if (length == 0)
+            return OutputState::Ended;
+
+        if (length < 0)
+        {
+            if (errno == EINTR)
+                continue;
+            return errno == EAGAIN ? OutputState::Open : OutputState::Failed;
+        }
+
+        if (output)
+        {
+            if (output->size() + length > MaxOutputSize)
+                return OutputState::TooLong;
+            output->append(buffer, length);
+        }
+    }
+}
+
+/// Waits for program with pid, run as what since start, but not longer than getTimeout(); a
+/// program still running then is killed. What it prints to outputFd goes to output, or is dropped
+/// when output is null.
+Access waitForProgram(pid_t pid, int outputFd, const std::string& program,
+                      const std::string& what, std::chrono::steady_clock::time_point start,
+                      std::string* output)
+{
+    const std::chrono::seconds timeout = getTimeout();
+    for (;;)
+    {
+        const OutputState state = readOutput(outputFd, output);
+        if (state == OutputState::Ended)
+            return answerOfEnded(pid, program, what, start);
+
+        if (state != OutputState::Open)
+        {
+            LOG_ERR("File plugin [" << program << "] " << what << " printed more than "
+                                    << MaxOutputSize
+                                    << " bytes, or what it printed cannot be read, killing it");
+            break;
+        }
+
+        const auto now = std::chrono::steady_clock::now();
+        if (now - start >= timeout)
+        {
+            LOG_ERR("File plugin [" << program << "] " << what << " did not finish in "
+                                    << timeout << ", killing it");
+            break;
+        }
+
+        pollfd pollDescriptor{ outputFd, POLLIN, 0 };
+        const auto untilTimeout =
+            std::chrono::duration_cast<std::chrono::milliseconds>(start + timeout - now);
+        if (::poll(&pollDescriptor, 1, static_cast<int>(untilTimeout.count()) + 1) < 0 &&
+            errno != EINTR)
+        {
+            LOG_SYS("File plugin [" << program << "] " << what
+                                    << " cannot be waited for, killing it");
+            break;
+        }
+    }
+
+    killProgram(pid);
+    reapKilled(pid);
+    return Access::Failed;
+}
+
+/// Runs program with args for the user with accessToken, and waits for it. What it prints goes
+/// to output, or is dropped when output is null. what names the call in the log.
+/// Returns Allowed when the program exited with status 0, and Refused when it exited with
+/// RefusedExitStatus.
+Access runProgram(const std::string& program, const std::vector<std::string>& args,
+                  const std::string& what, const std::string& accessToken, std::string* output)
+{
+    const auto start = std::chrono::steady_clock::now();
+    int outputFd = -1;
+    const pid_t pid = startProgram(program, args, what, accessToken, outputFd);
+    if (pid < 0)
+        return Access::Failed;
+
+    const Access access = waitForProgram(pid, outputFd, program, what, start, output);
+    ::close(outputFd);
+    return access;
+}
+
+/// Runs program with args for the user with accessToken and waits for it. what names the call in
+/// the log. Returns what the program printed, or nothing unless it exited with status 0.
+std::optional<std::string> runAndRead(const std::string& program,
+                                      const std::vector<std::string>& args,
+                                      const std::string& what, const std::string& accessToken)
+{
+    std::string output;
+    if (runProgram(program, args, what, accessToken, &output) != Access::Allowed)
+        return std::nullopt;
+
+    return output;
+}
+
+/// The commands that program handles, from its answer to "version", or nothing when the answer
+/// cannot be used.
+std::optional<std::set<std::string>> askCommands(const std::string& program)
+{
+    const std::optional<std::string> output =
+        runAndRead(program, { std::string(Version) }, std::string(Version), std::string());
+    if (!output)
+        return std::nullopt;
+
+    const std::vector<std::string> protocols = printedValues(*output, ProtocolKey);
+    if (std::find(protocols.begin(), protocols.end(), ProtocolVersion) == protocols.end())
+    {
+        LOG_ERR("File plugin [" << program << "] does not speak protocol " << ProtocolVersion
+                                << ", so no document loads or uploads");
+        return std::nullopt;
+    }
+
+    const std::optional<std::string> commandsLine =
+        printedValue(*output, CommandsKey, '[' + program + "] " + std::string(Version));
+    if (!commandsLine)
+        return std::nullopt;
+
+    std::set<std::string> commands;
+    const StringVector tokens = StringVector::tokenize(*commandsLine, ' ');
+    for (std::size_t i = 0; i < tokens.size(); ++i)
+        commands.insert(tokens[i]);
+
+    for (const std::string_view required : { In })
+    {
+        if (!commands.contains(std::string(required)))
+        {
+            LOG_ERR("File plugin [" << program << "] does not handle " << required
+                                    << ", so no document loads or uploads");
+            return std::nullopt;
+        }
+    }
+
+    LOG_INF("File plugin [" << program << "] speaks protocol " << ProtocolVersion);
+    return commands;
+}
+
+/// askCommands(program), asked again only once the program file changes, so that a broken
+/// program costs one run, and an upgraded one is asked again.
+std::optional<std::set<std::string>> commandsOf(const std::string& program)
+{
+    struct Answer
+    {
+        int64_t modifiedTimeUs;
+        std::size_t size;
+        std::optional<std::set<std::string>> commands;
+    };
+    static std::mutex mutex;
+    static std::map<std::string, Answer> known;
+
+    const FileUtil::Stat stat(program);
+    std::lock_guard<std::mutex> lock(mutex);
+    const auto it = known.find(program);
+    if (it != known.end() && it->second.modifiedTimeUs == stat.modifiedTimeUs() &&
+        it->second.size == stat.size())
+        return it->second.commands;
+
+    std::optional<std::set<std::string>> commands = askCommands(program);
+    known[program] = Answer{ stat.modifiedTimeUs(), stat.size(), commands };
+    return commands;
+}
+
+/// Runs program in the given direction from source to target for the user with accessToken, and
+/// waits for it.
+/// Returns Allowed when the program exited with status 0 and wrote target.
+Access passThrough(std::string_view direction, const std::string& source,
+                   const std::string& target, const std::string& accessToken)
+{
+    const std::string program = getPath();
+    if (program.empty())
+    {
+        LOG_ERR("No file plugin to pass the document " << direction);
+        return Access::Failed;
+    }
+
+    if (!commandsOf(program))
+        return Access::Failed;
+
+    const std::string sourceAnonym = Anonymizer::anonymizeUrl(source);
+
+    // Whatever is at target now is not the program's output.
+    FileUtil::removeFile(target);
+
+    const Access access =
+        runProgram(program, { std::string(direction), source, target },
+                   std::string(direction) + " [" + sourceAnonym + ']', accessToken, nullptr);
+    if (access != Access::Allowed)
+        return access;
+
+    if (!FileUtil::Stat(target).isFile())
+    {
+        LOG_ERR("File plugin [" << program << "] " << direction << " wrote nothing for ["
+                                << sourceAnonym << ']');
+        return Access::Failed;
+    }
+
+    return Access::Allowed;
+}
+
 Access copyFile(const std::string& input, const std::string& output)
 {
     return FileUtil::copy(input, output, /*log=*/true, /*throw_on_error=*/false) ? Access::Allowed
@@ -60,11 +525,51 @@ std::unique_ptr<Question> answerLater(Access access, const std::shared_ptr<Socke
 }
 } // namespace
 
-bool isEnabled() { return false; }
+bool isEnabled() { return !getPath().empty(); }
 
 std::optional<std::string> documentName(const std::string& wopiBaseFileName)
 {
-    return wopiBaseFileName;
+    const std::string program = getPath();
+    if (program.empty())
+    {
+        LOG_ERR("No file plugin to name the document");
+        return std::nullopt;
+    }
+
+    const std::optional<std::set<std::string>> commands = commandsOf(program);
+    if (!commands)
+        return std::nullopt;
+
+    if (!commands->contains(std::string(Name)))
+        return wopiBaseFileName;
+
+    const std::string nameAnonym = Anonymizer::anonymizeUrl(wopiBaseFileName);
+    const std::optional<std::string> output =
+        runAndRead(program, { std::string(Name), wopiBaseFileName },
+                   std::string(Name) + " [" + nameAnonym + ']', std::string());
+    if (!output)
+        return std::nullopt;
+
+    const std::optional<std::string> printedName =
+        printedValue(*output, FilenameKey, '[' + program + "] " + std::string(Name));
+    if (!printedName)
+        return std::nullopt;
+
+    const std::string& name = *printedName;
+    if (name.empty())
+        return wopiBaseFileName;
+
+    if (!FileUtil::isPlainFileName(name))
+    {
+        LOG_ERR("File plugin [" << program << "] named [" << nameAnonym << "] as ["
+                                << Anonymizer::anonymizeUrl(name)
+                                << "], which is not a plain file name");
+        return std::nullopt;
+    }
+
+    LOG_INF("File plugin [" << program << "] names [" << nameAnonym << "] as ["
+                            << Anonymizer::anonymizeUrl(name) << ']');
+    return name;
 }
 
 std::unique_ptr<Question> checkAccess(const Authorization& /*auth*/,
@@ -75,10 +580,10 @@ std::unique_ptr<Question> checkAccess(const Authorization& /*auth*/,
     return answerLater(Access::Allowed, poll, std::move(onAnswer));
 }
 
-Access openFile(const Authorization& /*auth*/, const std::string& fileFromWopi,
+Access openFile(const Authorization& auth, const std::string& fileFromWopi,
                 const std::string& localFile)
 {
-    return copyFile(fileFromWopi, localFile);
+    return passThrough(In, fileFromWopi, localFile, auth.getAccessToken());
 }
 
 std::unique_ptr<Question> saveFile(const Authorization& /*auth*/, const std::string& localFile,

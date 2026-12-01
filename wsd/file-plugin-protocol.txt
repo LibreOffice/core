@@ -1,0 +1,49 @@
+The file plugin protocol, version 1.
+
+coolwsd runs the file plugin, with experimental_features only, as a separate program for each
+command, with the command and its parameters as arguments. The program is
+storage.wopi.file_plugin.path, or the coolwsd-file-plugin installed next to coolwsd.
+
+Every command:
+- Exit status 0 is success, 77 (EX_NOPERM in sysexits.h) refuses the user, and anything else is
+  a failure. A failure stops the load or the upload.
+- A run longer than storage.wopi.file_plugin.timeout_secs is killed and has failed.
+- The run ends when standard output closes, so a process that the program leaves running with
+  standard output open keeps the run going. The program closes standard output only by exiting.
+  The processes that the program starts in its process group are killed when the run ends.
+- Standard input is empty.
+- WOPI_ACCESS_TOKEN in the environment is the WOPI access token of the user, or empty.
+- Output is lines of "key=value". A line may end in "\r\n". Unknown keys are ignored. A key
+  other than "protocol" that is printed more than once makes the run a failure.
+
+Compatibility:
+- A new parameter is passed in an environment variable, never as a new argument.
+- A new command is run only when the program lists it in its answer to "version".
+- A change that an existing program cannot ignore raises the protocol version. A program may
+  speak several versions.
+
+version
+
+    Run before any other command, and again only after the program file changes.
+    Prints:
+        protocol=1
+        commands=<command> <command> ...
+    protocol: a protocol version that the program speaks, one line for each. coolwsd uses no
+    program that does not print 1.
+    commands: the commands that the program handles. "in" is required.
+
+in SOURCE TARGET
+
+    Run after WOPI GetFile, before the kit loads the document.
+    SOURCE: the document as storage has it.
+    TARGET: where to write the document for the kit. Without it, the run has failed.
+
+name NAME
+
+    Optional. Run when a user opens the document, for no particular user: WOPI_ACCESS_TOKEN is
+    empty, and 77 is a failure.
+    NAME: the file name of the document in storage.
+    Prints:
+        filename=NEW
+    NEW: a plain file name, which the document has everywhere but in storage. Without the line,
+    or without the command, the name stays NAME.

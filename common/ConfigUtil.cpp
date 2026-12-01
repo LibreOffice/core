@@ -283,6 +283,8 @@ const Util::UnorderedStringMap<std::string> DefAppConfig = {
     { "storage.wopi.access_token.default_lifetime_mins", "0" },
     { "storage.wopi.access_token.refresh_timeout_secs", "60" },
     { "storage.wopi.alias_groups[@mode]", "first" },
+    { "storage.wopi.file_plugin.path", "" },
+    { "storage.wopi.file_plugin.timeout_secs", "60" },
     { "storage.wopi.internal_zone", "false" },
     { "storage.wopi.is_legacy_server", "false" },
     { "storage.wopi.locking.refresh", "900" },
@@ -496,6 +498,7 @@ std::map<std::string, std::string> extractAll(const Poco::Util::AbstractConfigur
     map.erase("storage.ssl");
     map.erase("storage.wopi");
     map.erase("storage.wopi.alias_groups");
+    map.erase("storage.wopi.file_plugin");
     map.erase("storage.wopi.locking");
     map.erase("trace.filter");
     map.erase("trace.outgoing");

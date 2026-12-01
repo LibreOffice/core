@@ -278,6 +278,7 @@ namespace FileUtil
     /// Create a temporary directory in the root provided
     /// with S_IRWXU (read, write, and execute by owner) permissions.
     /// If root is empty, the current system temp directory is used.
+    /// Returns root itself when the directory cannot be created.
     std::string createTmpDir(const std::string& dirName, std::string root = std::string());
 
     /// Returns the realpath(3) of the provided path, or the path itself when it does not resolve.

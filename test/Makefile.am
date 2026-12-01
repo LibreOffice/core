@@ -59,6 +59,7 @@ all_la_unit_tests = \
 	unit-wopi-access-recheck.la \
 	unit-wopi-fail-upload.la \
 	unit-wopi-fail-upload-no-conflict.la \
+	unit-file-plugin.la \
 	unit-wopi-async-slow.la \
 	unit-perf.la \
 	unit-wopi-lock.la \
@@ -435,6 +436,8 @@ unit_wopi_fail_upload_la_SOURCES = UnitWOPIFailUpload.cpp
 unit_wopi_fail_upload_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_wopi_fail_upload_no_conflict_la_SOURCES = UnitWOPIFailUploadNoConflict.cpp
 unit_wopi_fail_upload_no_conflict_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
+unit_file_plugin_la_SOURCES = UnitFilePlugin.cpp
+unit_file_plugin_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_wopi_renamefile_la_SOURCES = UnitWOPIRenameFile.cpp
 unit_wopi_renamefile_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_wopi_languages_la_SOURCES = UnitWOPILanguages.cpp

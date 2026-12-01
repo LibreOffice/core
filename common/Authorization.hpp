@@ -114,6 +114,9 @@ public:
         return _type == Type::Token && !_data.empty() && _data == accessToken;
     }
 
+    /// The access_token, also while it is expired, or an empty string.
+    std::string getAccessToken() const { return _type == Type::Token ? _data : std::string(); }
+
     /// Returns true iff this holds a non-empty access_token or access_header equal to the given
     /// one, also while it is expired or being refreshed.
     bool matchesCredential(const std::string& credential) const

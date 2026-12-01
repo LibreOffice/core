@@ -129,6 +129,7 @@ man_MANS = $(server_mans)
 
 dist_doc_DATA = wsd/README.vars \
                 wsd/protocol.txt \
+                wsd/file-plugin-protocol.txt \
                 wsd/metrics.txt \
                 wsd/healthchecks.txt \
                 THIRDPARTYLICENSES

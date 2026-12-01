@@ -408,6 +408,10 @@
                 <refresh_timeout_secs desc="The number of seconds to wait for the access_token to be refreshed after postMessage App_TokenExpired before the document becomes read-only." type="uint" default="60">60</refresh_timeout_secs>
             </access_token>
             <internal_zone desc="Indicates the WOPI 'net-zone' in the discovery file is 'internal'. Default is false ('external')." type="bool" default="false">false</internal_zone>
+            <file_plugin desc="An optional program that every document passes through between WOPI storage and the kit, for example to decrypt and encrypt it, and that may refuse a user the document. Used only with experimental_features. Its protocol is in file-plugin-protocol.txt, installed with the documentation of coolwsd.">
+                <path desc="Absolute path of the program. When empty, the coolwsd-file-plugin installed next to coolwsd is used, if there is one when coolwsd first looks for it. A program that is set or installed but cannot run stops every document from loading and uploading." type="path" relative="false"></path>
+                <timeout_secs desc="How long to wait for each run of the program, in seconds, before it is killed and the run has failed." type="uint" default="60">60</timeout_secs>
+            </file_plugin>
         </wopi>
         <ssl desc="SSL settings">
             <as_scheme type="bool" default="true" desc="When set we exclusively use the WOPI URI's scheme to enable SSL for storage">true</as_scheme>

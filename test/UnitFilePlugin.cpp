@@ -1,0 +1,250 @@
+/* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4; fill-column: 100 -*- */
+/*
+ * Copyright the Collabora Online contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/*
+ * Unit tests for the file plugin program, as wsd/file-plugin-protocol.txt describes it, run
+ * through the FilePlugin functions without a document.
+ */
+
+#include <config.h>
+
+#include <common/Authorization.hpp>
+#include <common/Common.hpp>
+#include <common/FileUtil.hpp>
+#include <common/Unit.hpp>
+#include <lokassert.hpp>
+#include <wsd/FilePlugin.hpp>
+
+#include <Poco/Path.h>
+#include <Poco/Util/Application.h>
+
+#include <chrono>
+#include <fstream>
+#include <memory>
+#include <string>
+#include <thread>
+
+#include <sys/stat.h>
+
+class UnitFilePlugin : public UnitWSD
+{
+public:
+    UnitFilePlugin()
+        : UnitWSD("UnitFilePlugin")
+    {
+    }
+
+    void invokeWSDTest() override;
+
+private:
+    /// Writes a plugin called name into _dir, which answers "version" with versionAnswer and
+    /// runs commands for the other commands, and makes it the plugin.
+    void usePlugin(const std::string& name, const std::string& versionAnswer,
+                   const std::string& commands);
+
+    /// Writes contents to a file called name in _dir, and returns its path.
+    std::string writeFile(const std::string& name, const std::string& contents);
+
+    /// The contents of the file at path, or "missing".
+    static std::string contentsOf(const std::string& path);
+
+    void testExperimentalOnly();
+    void testInAndName();
+    void testNameOptional();
+    void testUnusableVersion();
+    void testVersionAnswer();
+    void testBadName();
+    void testInRefusedOrFailed();
+
+    std::unique_ptr<FileUtil::OwnedFile> _dir;
+};
+
+void UnitFilePlugin::usePlugin(const std::string& name, const std::string& versionAnswer,
+                               const std::string& commands)
+{
+    const std::string path = writeFile(name, "#!/bin/sh\n"
+                                             "case \"$1\" in\n"
+                                             "version)\n" +
+                                                 versionAnswer + "\n;;\n" + commands +
+                                                 "\nesac\n");
+    ::chmod(path.c_str(), S_IRWXU);
+    Poco::Util::Application::instance().config().setString("storage.wopi.file_plugin.path", path);
+}
+
+std::string UnitFilePlugin::writeFile(const std::string& name, const std::string& contents)
+{
+    const std::string path = Poco::Path(_dir->_file, name).toString();
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
+    file << contents;
+    return path;
+}
+
+std::string UnitFilePlugin::contentsOf(const std::string& path)
+{
+    std::string contents;
+    if (FileUtil::readFile(path, contents) < 0)
+        return "missing";
+    return contents;
+}
+
+void UnitFilePlugin::testExperimentalOnly()
+{
+    usePlugin("experimental", "echo protocol=1; echo commands=in", "in) cp -- \"$2\" \"$3\" ;;");
+
+    EnableExperimental = false;
+    LOK_ASSERT_MESSAGE("Expected no plugin without experimental features",
+                       !FilePlugin::isEnabled());
+
+    EnableExperimental = true;
+    LOK_ASSERT_MESSAGE("Expected the plugin with experimental features", FilePlugin::isEnabled());
+}
+
+void UnitFilePlugin::testInAndName()
+{
+    usePlugin("good", "printf 'protocol=1\\r\\ncommands=name in\\r\\nunknown=key\\r\\n'",
+              "in) [ \"$WOPI_ACCESS_TOKEN\" = alice ] || exit 3; tail -n +2 -- \"$2\" > \"$3\" "
+              ";;\n"
+              "name) case \"$2\" in *.tdf) printf 'filename=%s\\n' \"${2%.tdf}\" ;; esac ;;");
+
+    LOK_ASSERT_EQUAL(std::string("report.odt"),
+                     FilePlugin::documentName("report.odt.tdf").value_or("failed"));
+    LOK_ASSERT_EQUAL(std::string("plain.odt"),
+                     FilePlugin::documentName("plain.odt").value_or("failed"));
+
+    const std::string source = writeFile("good-source", "MARKER\nHello\n");
+    const std::string target = Poco::Path(_dir->_file, "good-target").toString();
+    const Authorization alice(Authorization::Type::Token, "alice", false);
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed, FilePlugin::openFile(alice, source, target));
+    LOK_ASSERT_EQUAL(std::string("Hello\n"), contentsOf(target));
+}
+
+void UnitFilePlugin::testNameOptional()
+{
+    usePlugin("no-name", "echo protocol=1; echo commands=in",
+              "in) cp -- \"$2\" \"$3\" ;;\n"
+              "name) echo filename=wrong ;;");
+
+    LOK_ASSERT_EQUAL(std::string("report.odt.tdf"),
+                     FilePlugin::documentName("report.odt.tdf").value_or("failed"));
+}
+
+void UnitFilePlugin::testUnusableVersion()
+{
+    const std::string source = writeFile("version-source", "Hello\n");
+    const std::string target = Poco::Path(_dir->_file, "version-target").toString();
+    const Authorization auth(Authorization::Type::Token, "alice", false);
+
+    for (const auto& [name, versionAnswer] :
+         { std::pair<std::string, std::string>("protocol-2", "echo protocol=2; echo commands=in"),
+           std::pair<std::string, std::string>("no-version", "exit 2"),
+           std::pair<std::string, std::string>("no-in", "echo protocol=1; echo commands=name") })
+    {
+        usePlugin(name, versionAnswer,
+                  "in) cp -- \"$2\" \"$3\" ;;\n"
+                  "name) ;;");
+        LOK_ASSERT_MESSAGE("Expected no name from " + name, !FilePlugin::documentName("a.odt"));
+        LOK_ASSERT_EQUAL_MESSAGE("Expected no document from " + name, FilePlugin::Access::Failed,
+                                 FilePlugin::openFile(auth, source, target));
+        LOK_ASSERT_EQUAL(std::string("missing"), contentsOf(target));
+    }
+}
+
+void UnitFilePlugin::testVersionAnswer()
+{
+    usePlugin("several-protocols", "echo protocol=2; echo protocol=1; echo commands=in",
+              "in) cp -- \"$2\" \"$3\" ;;");
+    LOK_ASSERT_EQUAL_MESSAGE("Expected a program that speaks protocol 1 among others",
+                             std::string("a.odt"),
+                             FilePlugin::documentName("a.odt").value_or("failed"));
+
+    usePlugin("upgraded", "echo protocol=2; echo commands=in", "in) cp -- \"$2\" \"$3\" ;;");
+    LOK_ASSERT_MESSAGE("Expected no program that speaks only protocol 2",
+                       !FilePlugin::documentName("a.odt"));
+
+    // A program file changes its size and its modification time when it is replaced.
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    usePlugin("upgraded", "echo protocol=1; echo commands=in name", "in) cp -- \"$2\" \"$3\" ;;");
+    LOK_ASSERT_EQUAL_MESSAGE("Expected the program to be asked again once it changed",
+                             std::string("a.odt"),
+                             FilePlugin::documentName("a.odt").value_or("failed"));
+}
+
+void UnitFilePlugin::testBadName()
+{
+    usePlugin("bad-name", "echo protocol=1; echo commands=in name",
+              "in) cp -- \"$2\" \"$3\" ;;\n"
+              "name) echo filename=../escaped ;;");
+
+    LOK_ASSERT_MESSAGE("Expected no name outside the directory of the document",
+                       !FilePlugin::documentName("report.odt"));
+
+    usePlugin("two-names", "echo protocol=1; echo commands=in name",
+              "in) cp -- \"$2\" \"$3\" ;;\n"
+              "name) echo filename=one.odt; echo filename=two.odt ;;");
+
+    LOK_ASSERT_MESSAGE("Expected no name from a program that gives two",
+                       !FilePlugin::documentName("report.odt"));
+}
+
+void UnitFilePlugin::testInRefusedOrFailed()
+{
+    usePlugin("in-answers", "echo protocol=1; echo commands=in",
+              "in) case \"$WOPI_ACCESS_TOKEN\" in\n"
+              "    bob) exit 77 ;;\n"
+              "    failing) exit 1 ;;\n"
+              "    silent) ;;\n"
+              "    hang) sleep 600 & wait ;;\n"
+              "    *) cp -- \"$2\" \"$3\" ;;\n"
+              "    esac ;;");
+    Poco::Util::Application::instance().config().setUInt("storage.wopi.file_plugin.timeout_secs",
+                                                         1);
+
+    const std::string source = writeFile("in-source", "Hello\n");
+    const std::string target = Poco::Path(_dir->_file, "in-target").toString();
+    for (const auto& [token, access] : { std::pair("bob", FilePlugin::Access::Refused),
+                                         std::pair("failing", FilePlugin::Access::Failed),
+                                         std::pair("silent", FilePlugin::Access::Failed),
+                                         std::pair("hang", FilePlugin::Access::Failed) })
+    {
+        const Authorization auth(Authorization::Type::Token, token, false);
+        LOK_ASSERT_EQUAL_MESSAGE(std::string("Unexpected answer for ") + token, access,
+                                 FilePlugin::openFile(auth, source, target));
+        LOK_ASSERT_EQUAL(std::string("missing"), contentsOf(target));
+    }
+
+    Poco::Util::Application::instance().config().setUInt("storage.wopi.file_plugin.timeout_secs",
+                                                         60);
+}
+
+void UnitFilePlugin::invokeWSDTest()
+{
+    if (_dir)
+        return;
+
+    const std::string root = FileUtil::getSysTempDirectoryPath();
+    const std::string dir = FileUtil::createRandomTmpDir(root);
+    LOK_ASSERT_MESSAGE("Expected a directory for the plugins", dir != root);
+    _dir = std::make_unique<FileUtil::OwnedFile>(dir, /*recursive=*/true);
+
+    testExperimentalOnly();
+    testInAndName();
+    testNameOptional();
+    testUnusableVersion();
+    testVersionAnswer();
+    testBadName();
+    testInRefusedOrFailed();
+
+    passTest("The file plugin program is run as its protocol says");
+}
+
+UnitBase* unit_create_wsd(void) { return new UnitFilePlugin(); }
+
+/* vim:set shiftwidth=4 softtabstop=4 expandtab: */
