@@ -21,6 +21,7 @@
 #include <common/JailUtil.hpp>
 #include <common/SettingsSecrets.hpp>
 #include <wsd/DocumentBroker.hpp>
+#include <wsd/FilePlugin.hpp>
 #include <HttpHelper.hpp>
 #include <JsonUtil.hpp>
 #include <Log.hpp>
@@ -332,6 +333,16 @@ void CollabFileProxy::handleUploadRequest(const std::string& targetUrl,
     if (!socket)
     {
         LOG_ERR("CollabFileProxy: invalid socket for upload request");
+        return;
+    }
+
+    // Storage gets only what a file plugin passed, and an upload from the client does not pass
+    // through it.
+    if (FilePlugin::isEnabled())
+    {
+        LOG_WRN("CollabFileProxy: refusing an upload, because documents pass through a file"
+                " plugin");
+        HttpHelper::sendErrorAndShutdown(http::StatusCode::Forbidden, socket);
         return;
     }
 
