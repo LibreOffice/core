@@ -114,12 +114,14 @@ describe('The alert dialog', function () {
 describe('Save results in the desktop apps', function () {
 	let posted: string[];
 	let prompts: boolean[];
+	let conflictPrompts: string[];
 	let savedPost: any;
 	let map: any;
 
 	beforeEach(function () {
 		posted = [];
 		prompts = [];
+		conflictPrompts = [];
 		savedPost = (window as any).postMobileMessage;
 		(window as any).postMobileMessage = (message: string) => {
 			posted.push(message);
@@ -137,6 +139,9 @@ describe('Save results in the desktop apps', function () {
 			closing: boolean,
 		) => {
 			prompts.push(closing);
+		};
+		map._showCollabConflictPrompt = (errorDetail: string) => {
+			conflictPrompts.push(errorDetail);
 		};
 	});
 
@@ -172,5 +177,41 @@ describe('Save results in the desktop apps', function () {
 		map._nativeSaveFailed(false, 'cannot write');
 		nodeassert.deepStrictEqual(posted, ['SAVEFAILED']);
 		nodeassert.deepStrictEqual(prompts, []);
+	});
+
+	it('shows the conflict choices when a quiet save finds the file changed in storage', function () {
+		map._pendingNativeSave = 'quiet';
+		map._nativeSaveFailed(false, 'status 409', { wasSwitching: false });
+		nodeassert.deepStrictEqual(conflictPrompts, ['status 409']);
+		nodeassert.deepStrictEqual(prompts, []);
+		// The tab of a quiet save stays where it is.
+		nodeassert.deepStrictEqual(posted, ['SAVEFAILED']);
+	});
+
+	it('shows the conflict choices when a save wsd started on its own finds the file changed in storage', function () {
+		map._nativeSaveFailed(true, 'status 409', { wasSwitching: false });
+		nodeassert.deepStrictEqual(conflictPrompts, ['status 409']);
+		nodeassert.deepStrictEqual(prompts, []);
+		// The host asked for no save, so it hears nothing.
+		nodeassert.deepStrictEqual(posted, []);
+	});
+
+	it('leaves the conflict to the save of the host when one waits', function () {
+		map._pendingNativeSave = 'quiet';
+		map._nativeSaveFailed(true, 'status 409', { wasSwitching: false });
+		nodeassert.strictEqual(map._pendingNativeSave, 'quiet');
+		nodeassert.deepStrictEqual(conflictPrompts, []);
+
+		// The save that was asked again finds the same conflict.
+		map._nativeSaveFailed(false, 'status 409', { wasSwitching: false });
+		nodeassert.deepStrictEqual(conflictPrompts, ['status 409']);
+		nodeassert.deepStrictEqual(posted, ['SAVEFAILED']);
+	});
+
+	it('shows nothing when a save wsd started on its own fails for another reason', function () {
+		map._nativeSaveFailed(true, 'status 502');
+		nodeassert.deepStrictEqual(conflictPrompts, []);
+		nodeassert.deepStrictEqual(prompts, []);
+		nodeassert.deepStrictEqual(posted, []);
 	});
 });

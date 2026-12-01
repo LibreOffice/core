@@ -844,11 +844,11 @@ window.L.Map.include({
 			this._pendingNativeSave = 'quiet';
 	},
 
-	// A save wsd started on its own is nobody's: the document stays
-	// modified, so the next save or close answers for it.  wsd refuses
-	// a save while its own runs, without a word, so a save the page
-	// asked for in that time is asked again once wsd's save is done.
-	// Answers whether the result was wsd's own.
+	// A save wsd started on its own is nobody's, so the native host hears
+	// nothing of its result.  wsd refuses a save while its own runs,
+	// without a word, so a save the page asked for in that time is asked
+	// again once wsd's save is done.  Answers whether the result was
+	// wsd's own.
 	_takeAutosaveResult: function (autosave) {
 		if (!autosave)
 			return false;
@@ -874,17 +874,24 @@ window.L.Map.include({
 	},
 
 	_nativeSaveFailed: function (autosave, errorDetail, storageConflict) {
-		if (this._takeAutosaveResult(autosave))
+		const hadPendingSave = !!this._pendingNativeSave;
+		if (this._takeAutosaveResult(autosave)) {
+			// Only the user can settle a conflict. A save of the page that was
+			// asked again meets the conflict itself.
+			if (storageConflict && !hadPendingSave)
+				this._showCollabConflictPrompt(errorDetail, storageConflict.wasSwitching);
 			return;
+		}
 		var pending = this._pendingNativeSave;
 		this._pendingNativeSave = null;
-		// A quiet save fails without a word. The host hears when a prompt
-		// follows, so it can bring a hidden tab to the front for it.
-		var prompts = pending !== 'quiet';
-		window.postMobileMessage(prompts ? 'SAVEFAILED prompt' : 'SAVEFAILED');
-		if (prompts && storageConflict && pending !== 'close') {
+		// A quiet save tells the user only about a conflict, and its tab stays
+		// where it is. The host hears of every other prompt, so it can bring a
+		// hidden tab to the front for it.
+		const isQuiet = pending === 'quiet';
+		window.postMobileMessage(isQuiet ? 'SAVEFAILED' : 'SAVEFAILED prompt');
+		if (storageConflict && pending !== 'close') {
 			this._showCollabConflictPrompt(errorDetail, storageConflict.wasSwitching);
-		} else if (prompts) {
+		} else if (!isQuiet) {
 			this._showSaveFailedPrompt(errorDetail, undefined, pending === 'close');
 		}
 	},

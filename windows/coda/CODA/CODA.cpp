@@ -4578,9 +4578,9 @@ static void requestSaveThenDiscard(DocumentTab& tab)
     tab.dropSaveAsked = true;
 
     // The page answers with SAVECOMPLETED or SAVEFAILED when the save finishes, or with
-    // SAVECOMPLETED at once when there is nothing to save. The save is a quiet one, so a failure
-    // shows no prompt, and the user stays on the tab they are on. A page that cannot run the
-    // script answers nothing.
+    // SAVECOMPLETED at once when there is nothing to save. The save is a quiet one, so the user
+    // stays on the tab they are on when it fails. A page that cannot run the script answers
+    // nothing.
     const int tabId = tab.tabId;
     tab.webView->ExecuteScript(
         L"if (window.app && window.app.map)"
