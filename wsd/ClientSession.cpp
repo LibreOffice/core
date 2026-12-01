@@ -6671,8 +6671,9 @@ void ClientSession::handleTileInvalidation(const std::string& message,
         for(int paneIdx = 0; paneIdx < numPanes; ++paneIdx)
         {
             const Util::Rectangle& normalizedVisArea = paneRects[paneIdx];
-            int lastVertTile = std::ceil(normalizedVisArea.getBottom() / static_cast<double>(_tileHeightTwips));
-            int lastHoriTile = std::ceil(normalizedVisArea.getRight() / static_cast<double>(_tileWidthTwips));
+            // The area ends just before its bottom and right edges.
+            const int lastVertTile = (normalizedVisArea.getBottom() - 1) / _tileHeightTwips;
+            const int lastHoriTile = (normalizedVisArea.getRight() - 1) / _tileWidthTwips;
 
             // Iterate through visible tiles
             for(int i = normalizedVisArea.getTop() / _tileHeightTwips; i <= lastVertTile; ++i)
