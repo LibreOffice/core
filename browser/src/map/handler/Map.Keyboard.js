@@ -1138,6 +1138,11 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			return false;
 		}
 
+		// A sheet laid out right to left is shown mirrored, so Left goes to the next column and
+		// Right to the one before.
+		if (docLayer.isCalcRTL())
+			colSteps = -colSteps;
+
 		// Shift extends the selection from its moving end.
 		if (shift) {
 			if (!docLayer.canExtendCellSelectionHere())

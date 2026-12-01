@@ -34,6 +34,8 @@ namespace cool {
 		printRow: CalcCellStart;
 		tileOrigin: Point;
 		pixel: number;
+		/// Whether the block is shown mirrored left to right, as a right-to-left sheet is.
+		mirrored?: boolean;
 	}
 
 	/// A rectangle as a primitive writes it.
@@ -98,6 +100,51 @@ namespace cool {
 
 	function rounded(value: number): number {
 		return Math.round(value * 100) / 100;
+	}
+
+	/// Lay the glyphs of a text run from its far end back to its start, over the same stretch.
+	/// Drawn mirrored left to right, the run then reads forward at the mirrored place. The
+	/// advances give the length of the run. A run without them turns around its start.
+	function mirrorTextRun(run: Record<string, unknown>): void {
+		const matrix = run.matrix as number[] | undefined;
+		if (!Array.isArray(matrix) || matrix.length !== 6) return;
+		const [a, b, c, d, e, f] = matrix;
+		const along = Math.hypot(a, b);
+		if (!(along > 0)) return;
+		const advances =
+			Array.isArray(run.advances) ? (run.advances as number[]) : [];
+		const text = typeof run.text === 'string' ? run.text : undefined;
+		const start = typeof run.textPosition === 'number' ? run.textPosition : 0;
+		const length =
+			typeof run.textLength === 'number' ? run.textLength
+			: text !== undefined ? text.length - start
+			: advances.length;
+		let width = 0;
+		if (advances.length >= length)
+			for (let k = 0; k < length; k++) width += advances[k];
+		// The subtraction from zero keeps an axis of zero as 0 and not -0.
+		run.matrix = [
+			0 - a,
+			0 - b,
+			c,
+			d,
+			e + (width * a) / along,
+			f + (width * b) / along,
+		];
+	}
+
+	/// A copy of the primitives with each text run laid from its far end, as for a block shown
+	/// mirrored left to right.
+	export function calcMirroredTextRuns(primitives: Primitive[]): Primitive[] {
+		return primitives.map((primitive) => {
+			const copy: Record<string, unknown> = {
+				...(primitive as unknown as Record<string, unknown>),
+			};
+			if (textTypes.has(primitive.type ?? '')) mirrorTextRun(copy);
+			if (primitive.children)
+				copy.children = calcMirroredTextRuns(primitive.children);
+			return copy as unknown as Primitive;
+		});
 	}
 
 	class Placer {
@@ -228,6 +275,8 @@ namespace cool {
 						this.x(axes, origin[4]),
 						this.y(axes, origin[5]),
 					];
+					if (this.frame.mirrored && primitive.children)
+						placed.children = calcMirroredTextRuns(primitive.children);
 				}
 				return placed as unknown as Primitive;
 			}
@@ -250,6 +299,7 @@ namespace cool {
 					];
 				else if (textTypes.has(type) || imageTypes.has(type))
 					placed.matrix = [a, b, c, d, x, y];
+				if (this.frame.mirrored && textTypes.has(type)) mirrorTextRun(placed);
 			}
 
 			this.shapes(source, placed, axes);
@@ -476,12 +526,14 @@ namespace cool {
 
 	/// The block with its parts placed at the sheet zoom and its joined layers left empty. The
 	/// shifts are those the block predates: its content is placed where its cells moved, and the
-	/// rows that were removed are left out.
+	/// rows that were removed are left out. A mirrored block has its text runs laid from their
+	/// far ends.
 	export function calcPlacedBlock(
 		block: CalcBlockEntry<CalcCellRect>,
 		geometry: SheetGeometry,
 		pixel: number,
 		shifts: CalcShift[] = [],
+		mirrored = false,
 	): CalcBlockEntry | undefined {
 		const columns = geometry.getColumnsGeometry();
 		const rows = geometry.getRowsGeometry();
@@ -513,6 +565,7 @@ namespace cool {
 					printRow: (cell) => printRow(shiftRow(cell).index),
 					tileOrigin,
 					pixel,
+					mirrored,
 				}
 			:	{
 					mapColumn,
@@ -521,6 +574,7 @@ namespace cool {
 					printRow,
 					tileOrigin,
 					pixel,
+					mirrored,
 				};
 		const placer = new Placer(frame);
 		const placePart = (part: CalcBlockPart<CalcCellRect>): CalcBlockPart => ({

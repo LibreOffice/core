@@ -21,11 +21,13 @@
 namespace cool {
 	type DrawingLayer = 'back' | 'front' | 'internal';
 
-	/// Where a pane draws. The bounds and the offset are in core pixels.
+	/// Where a pane draws. The bounds and the offset are in core pixels. A mirrored pane shows
+	/// the sheet mirrored left to right, as a sheet laid out right to left is.
 	interface PaneFrame {
 		bounds: cool.Bounds;
 		offset: cool.Point;
 		geometry: cool.SheetGeometry;
+		mirrored: boolean;
 	}
 
 	/// The text of a strip of rows drawn into a canvas. resources counts the loaded fonts and
@@ -126,6 +128,10 @@ namespace cool {
 		private _nextRasterJob = 0;
 		private _idleScheduled = false;
 
+		// The text edits of the cells laid for a mirrored pane, by the primitives they come from.
+		private _mirroredEdits: WeakMap<cool.Primitive[], cool.Primitive[]> =
+			new WeakMap();
+
 		private _onChanged = (): void => {
 			if (app.sectionContainer) app.sectionContainer.requestReDraw();
 		};
@@ -143,6 +149,7 @@ namespace cool {
 
 		constructor(manager: CalcVectorManager) {
 			super(app.CSections.CalcVectorContent.name);
+			this.sectionProperties.docLayer = app.map._docLayer;
 			this._manager = manager;
 			manager.onVectorChanged(this._onChanged);
 			manager.onReclaimGraphicsMemory(this._onReclaimGraphicsMemory);
@@ -246,6 +253,7 @@ namespace cool {
 					bounds: paneBounds,
 					offset: offset,
 					geometry: geometry,
+					mirrored: this.isCalcRTL(),
 				};
 
 				const firstColumn = columns.getIndexFromPos(
@@ -410,6 +418,12 @@ namespace cool {
 			const context = this.context;
 			const bounds = pane.bounds;
 			context.save();
+			// The pane is drawn mirrored as the tiles are. Its text runs are laid from their far
+			// ends, so they read forward.
+			if (pane.mirrored) {
+				context.translate(this.size[0], 0);
+				context.scale(-1, 1);
+			}
 			context.beginPath();
 			context.rect(
 				bounds.min.x - pane.offset.x,
@@ -1109,6 +1123,11 @@ namespace cool {
 			const renderer = this._manager.renderer;
 			const context = this.context;
 			context.save();
+			// The mirror of the pane is undone, so objects keep their place in tile twips.
+			if (pane.mirrored) {
+				context.scale(-1, 1);
+				context.translate(-this.size[0], 0);
+			}
 			context.translate(-pane.offset.x, -pane.offset.y);
 			context.scale(1 / twipsPerPixel, 1 / twipsPerPixel);
 			context.translate(placing.moveX, placing.moveY);
@@ -1116,6 +1135,16 @@ namespace cool {
 			for (const primitive of primitives)
 				renderer.renderPrimitive(context, primitive);
 			context.restore();
+		}
+
+		/// The text of a cell edit with its runs laid from their far ends, made once.
+		private _mirroredEditOf(primitives: cool.Primitive[]): cool.Primitive[] {
+			let mirrored = this._mirroredEdits.get(primitives);
+			if (!mirrored) {
+				mirrored = cool.calcMirroredTextRuns(primitives);
+				this._mirroredEdits.set(primitives, mirrored);
+			}
+			return mirrored;
 		}
 
 		/// Draw the text that views edit in place.
@@ -1166,7 +1195,9 @@ namespace cool {
 					0,
 					0,
 					twipsPerPixel,
-					edit.primitives,
+					pane.mirrored ?
+						this._mirroredEditOf(edit.primitives)
+					:	edit.primitives,
 				);
 			}
 		}

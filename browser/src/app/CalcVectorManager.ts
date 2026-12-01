@@ -141,6 +141,8 @@ class CalcVectorManager extends VectorManagerBase {
 			pixel: number;
 			/// The versions of the shifts the block was placed by.
 			shifted: string;
+			/// Whether the block was placed to be shown mirrored left to right.
+			mirrored: boolean;
 			/// The block placed whole, and as shown without the cells that views edit.
 			whole: cool.CalcBlockEntry;
 			edited: string;
@@ -476,6 +478,8 @@ class CalcVectorManager extends VectorManagerBase {
 		const key =
 			sheet.id + '/' + cool.calcBlockKey(block.blockRow, block.blockColumn);
 		const pixel = app.tile.size.x / RenderManager.tileSize;
+		// A sheet laid out right to left is shown mirrored, as its tiles are.
+		const mirrored = !!docLayer.isCalcRTL();
 		const editedCells = this._editedCellsIn(sheet, block);
 		const edited = editedCells
 			.map((cell) => String(cell.column) + ':' + String(cell.row))
@@ -488,12 +492,13 @@ class CalcVectorManager extends VectorManagerBase {
 			held.source === block &&
 			held.count === this._geometryCount &&
 			held.pixel === pixel &&
-			held.shifted === shifted;
+			held.shifted === shifted &&
+			held.mirrored === mirrored;
 		if (held && placedAsHeld && held.edited === edited) return held.placed;
 		const whole =
 			held && placedAsHeld ?
 				held.whole
-			:	cool.calcPlacedBlock(block, geometry, pixel, shifts);
+			:	cool.calcPlacedBlock(block, geometry, pixel, shifts, mirrored);
 		if (!whole) return undefined;
 		// A new block is drawn again, text rasters too, so only a block with an edit changes.
 		const placed =
@@ -505,6 +510,7 @@ class CalcVectorManager extends VectorManagerBase {
 			count: this._geometryCount,
 			pixel,
 			shifted,
+			mirrored,
 			whole,
 			edited,
 			placed,

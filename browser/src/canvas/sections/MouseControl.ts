@@ -152,6 +152,10 @@ class MouseControl extends CanvasSectionObject {
 	// The place on the page under a point of the mouse position, which the active view layout
 	// may lay out in several pages side by side. Either coordinate is NaN when no page is there.
 	private static toDocumentPoint(point: cool.SimplePoint): cool.SimplePoint {
+		// The mouse position on a sheet is a place on the sheet already, with the frozen panes and
+		// the direction of the sheet taken in.
+		if (app.map.getDocType() === 'spreadsheet') return point.clone();
+
 		const canvasPoint = point.clone();
 		Util.ensureValue(app.activeDocument);
 
@@ -179,12 +183,11 @@ class MouseControl extends CanvasSectionObject {
 		const activeDocument = app.activeDocument;
 		if (!activeDocument || !activeDocument.mouseControl) return;
 
-		const viewed = activeDocument.activeLayout.viewedRectangle;
-		const anchor = section.containerObject.getDocumentAnchor();
-		point.pX = section.myTopLeft[0] + point.pX + viewed.pX1 - anchor[0];
-		point.pY = section.myTopLeft[1] + point.pY + viewed.pY1 - anchor[1];
-		activeDocument.mouseControl.setMousePosition(point);
-		activeDocument.mouseControl.onContextMenu(point, e);
+		const mouseControl = activeDocument.mouseControl;
+		point.pX = section.myTopLeft[0] + point.pX - mouseControl.myTopLeft[0];
+		point.pY = section.myTopLeft[1] + point.pY - mouseControl.myTopLeft[1];
+		mouseControl.refreshPosition(point);
+		mouseControl.onContextMenu(point, e);
 	}
 
 	public onContextMenu(point: cool.SimplePoint, e: MouseEvent): void {
@@ -231,8 +234,13 @@ class MouseControl extends CanvasSectionObject {
 				docTLy = 0;
 			}
 		}
-		pagePosition.pX -= docTLx - this.containerObject.getDocumentAnchor()[0];
-		pagePosition.pY -= docTLy - this.containerObject.getDocumentAnchor()[1];
+		pagePosition.pX -= docTLx;
+		pagePosition.pY -= docTLy;
+		// A sheet laid out right to left is shown mirrored, as its tiles are.
+		if (app.map._docLayer.isCalcRTL())
+			pagePosition.pX = this.size[0] - pagePosition.pX;
+		pagePosition.pX += this.containerObject.getDocumentAnchor()[0];
+		pagePosition.pY += this.containerObject.getDocumentAnchor()[1];
 		if (browserPage) {
 			const boundingClientRectangle =
 				this.context.canvas.getBoundingClientRect();
@@ -282,13 +290,12 @@ class MouseControl extends CanvasSectionObject {
 		return this._documentToCssPosition(point, false);
 	}
 
-	// This is useful when a section handles the event but wants to set the document mouse position.
-	public setMousePosition(point: cool.SimplePoint) {
-		this.currentPosition = point.clone();
-	}
-
 	private refreshPosition(point: cool.SimplePoint) {
-		const [x, y] = MouseControl.viewToDocument(point.pX, point.pY);
+		// A sheet laid out right to left is shown mirrored, as its tiles are, so its columns
+		// count from the right edge.
+		const viewX =
+			app.map._docLayer.isCalcRTL() ? this.size[0] - point.pX : point.pX;
+		const [x, y] = MouseControl.viewToDocument(viewX, point.pY);
 		this.currentPosition.pX = x;
 		this.currentPosition.pY = y;
 	}

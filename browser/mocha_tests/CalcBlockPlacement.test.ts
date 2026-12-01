@@ -74,6 +74,44 @@ describe('calcPlacedLayers', function () {
 		nodeassert.deepStrictEqual(text.advances, [100, 100]);
 	});
 
+	it('lays a text of a mirrored block from its far end over the same stretch', function () {
+		// The text starts at 200 and its advances reach 200 further. Drawn mirrored, the glyphs
+		// laid back from 400 read forward over the same stretch.
+		const text = placed(
+			{
+				text: [
+					{
+						type: 'textSimplePortion',
+						text: '12',
+						matrix: [200, 0, 0, 200, [1, 400], [8, 240]],
+						advances: [100, 100],
+					} as unknown as cool.Primitive,
+				],
+			},
+			{ ...frame, mirrored: true },
+		).text[0];
+
+		nodeassert.deepStrictEqual(text.matrix, [-200, 0, 0, 200, 400, 240]);
+		nodeassert.deepStrictEqual(text.advances, [100, 100]);
+	});
+
+	it('places a fill of a mirrored block as in a block shown as it is', function () {
+		const fill = placed(
+			{
+				background: [
+					{
+						type: 'polyPolygonColor',
+						color: '#ff0000',
+						path: 'M1:0,8:0L1:200,8:0L1:200,8:100L1:0,8:100Z',
+					} as unknown as cool.Primitive,
+				],
+			},
+			{ ...frame, mirrored: true },
+		).background[0];
+
+		nodeassert.strictEqual(fill.path, 'M0 0L100 0L100 100L0 100Z');
+	});
+
 	it('moves the lines and the highlight of a text with it', function () {
 		// The underline, the strikeout and the highlight are drawn in the same space as the
 		// glyphs, so a text placed elsewhere leaves them behind unless they move with it.
@@ -346,6 +384,47 @@ describe('calcPlacedLayers', function () {
 			[1, 400],
 			[8, 240],
 		]);
+	});
+});
+
+describe('calcMirroredTextRuns', function () {
+	it('lays the runs inside a transform from their far ends and keeps the source', function () {
+		// The run shows two of the three characters, whose advances reach 7 from its start at 5.
+		const run = {
+			type: 'textSimplePortion',
+			text: 'abc',
+			textPosition: 1,
+			textLength: 2,
+			matrix: [10, 0, 0, 10, 5, 7],
+			advances: [3, 4],
+		};
+		const source = [
+			{
+				type: 'transform',
+				matrix: [2, 0, 0, 2, 0, 0],
+				children: [run],
+			} as unknown as cool.Primitive,
+		];
+		const mirrored = cool.calcMirroredTextRuns(source) as any[];
+
+		nodeassert.deepStrictEqual(mirrored[0].matrix, [2, 0, 0, 2, 0, 0]);
+		nodeassert.deepStrictEqual(
+			mirrored[0].children[0].matrix,
+			[-10, 0, 0, 10, 12, 7],
+		);
+		nodeassert.deepStrictEqual(run.matrix, [10, 0, 0, 10, 5, 7]);
+	});
+
+	it('turns a run without advances around its start', function () {
+		const mirrored = cool.calcMirroredTextRuns([
+			{
+				type: 'textSimplePortion',
+				text: 'a',
+				matrix: [10, 0, 0, 10, 5, 7],
+			} as unknown as cool.Primitive,
+		]) as any[];
+
+		nodeassert.deepStrictEqual(mirrored[0].matrix, [-10, 0, 0, 10, 5, 7]);
 	});
 });
 
