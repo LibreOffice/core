@@ -8,11 +8,11 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-11-20 14:00+0000\n"
+"PO-Revision-Date: 2026-11-30 18:16+0000\n"
 "Last-Translator: Andras Timar <andras.timar@collabora.com>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hu/>\n"
-"Language: \n"
+"Language: hu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -474,6 +474,8 @@ msgid ""
 "The alias_groups groups are ignored because the mode is \"first\", not "
 "\"groups\""
 msgstr ""
+"Az alias_groups csoportjai figyelmen kívül maradnak, mert a mód „first”, és "
+"nem „groups”"
 
 #: admin/src/AdminSocketServerAudit.js:61
 #: src/control/Control.ServerAuditDialog.ts:136
@@ -519,7 +521,7 @@ msgstr "Biztos benne, hogy leállítja a kiszolgálót?"
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "Figyelmeztetés: a telepített csomagok nem egyeznek"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:484
 msgid "Shared Config URL is missing in initial variables."
@@ -918,15 +920,15 @@ msgstr "Hiba a fájl olvasásakor"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1668
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "A fájl nem JSON-fájl. Válasszon egy .json fájlt."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1672
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "A fájl nagyobb 512 KB-nál."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1684
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "A fájl nem felhőszolgáltató-lista."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1694
 msgid "Autotext"
@@ -1018,17 +1020,20 @@ msgstr "Biztonsági házirend feltöltése"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1765
 msgid "Cloud providers"
-msgstr ""
+msgstr "Felhőszolgáltatók"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1767
 msgid ""
 "Upload a file (.json) with the labels and logos of more cloud providers. "
 "The desktop app adds these providers to the ones that it already offers."
 msgstr ""
+"Töltsön fel egy fájlt (.json) további felhőszolgáltatók címkéivel és "
+"logóival. Az asztali alkalmazás ezeket a szolgáltatókat a már felkínáltak "
+"mellé veszi fel."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1773
 msgid "Upload Cloud Providers"
-msgstr ""
+msgstr "Felhőszolgáltatók feltöltése"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1870
 msgid "Settings are only available to signed-in users."
@@ -1200,56 +1205,63 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Verzióelőzmények"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3468
 msgid ""
 "Copies of your documents are kept on this computer as you save, so you can "
 "go back to an earlier version."
 msgstr ""
+"Mentéskor a program a dokumentumok másolatait megőrzi ezen a számítógépen, "
+"így visszatérhet egy korábbi verzióhoz."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3478
 msgid "Keep versions of my documents"
-msgstr ""
+msgstr "Dokumentumaim verzióinak megőrzése"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 msgid "Maximum versions per document"
-msgstr ""
+msgstr "Verziók legnagyobb száma dokumentumonként"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3509
 msgid "Minutes between kept versions"
-msgstr ""
+msgstr "Megőrzött verziók közötti idő (perc)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3514
 msgid "Maximum document size to version (MB)"
-msgstr ""
+msgstr "Legnagyobb dokumentumméret a verziók megőrzéséhez (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3521
 msgid "Maximum storage for versions (MB)"
-msgstr ""
+msgstr "Verziók legnagyobb tárhelye (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3533
 #: src/control/Control.VersionHistory.js:199
 msgid "in use for all documents."
-msgstr ""
+msgstr "foglalt az összes dokumentum által."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3541
 msgid "Delete all versions"
-msgstr ""
+msgstr "Összes verzió törlése"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3542
 msgid "Delete all kept versions of all documents from this computer"
 msgstr ""
+"Az összes dokumentum összes megőrzött verziójának törlése erről a "
+"számítógépről"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3546
 msgid "Delete all kept versions of all documents from this computer?"
 msgstr ""
+"Törli az összes dokumentum összes megőrzött verzióját erről a számítógépről?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3611
 msgid ""
 "The new storage limit is below the storage in use. At least %1 of kept "
 "versions will be deleted. Continue?"
 msgstr ""
+"Az új tárhelykorlát kisebb a használt tárhelynél. A megőrzött verziókból "
+"legalább %1 törlődik. Folytatja?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3636
 #: admin/src/integrator/AdminIntegratorSettings.ts:6036
@@ -1956,7 +1968,7 @@ msgstr "Jobbra lent"
 
 #: src/app/HandleGroups.ts:2068
 msgid "Connector Entry Point"
-msgstr ""
+msgstr "Csatolópont"
 
 #: src/app/HandleGroups.ts:2116
 msgid "Up"
@@ -1972,7 +1984,7 @@ msgstr "Horgony"
 
 #: src/app/HandleGroups.ts:2163
 msgid "Default connector entry points cannot be edited."
-msgstr ""
+msgstr "Az alapértelmezett csatolópontok nem szerkeszthetők."
 
 #: src/app/HandleGroups.ts:2452 src/app/HandleGroups.ts:3679
 #: src/control/jsdialog/Definitions.Menu.ts:2500
@@ -2119,7 +2131,7 @@ msgstr "Háttérvideó"
 
 #: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
-msgstr ""
+msgstr "Minden dia, amely ezt a diamintát használja, megkapja ezt a videót."
 
 #: src/control/VideoBackgroundDialog.ts:111
 msgid "Choose Your Own Video..."
@@ -2127,7 +2139,7 @@ msgstr "Saját videó kiválasztása..."
 
 #: src/control/VideoBackgroundDialog.ts:117
 msgid "Apply"
-msgstr ""
+msgstr "Alkalmaz"
 
 #: src/canvas/sections/CommentListSection.ts:2323
 #: src/canvas/sections/CommentListSection.ts:2336
@@ -4010,11 +4022,10 @@ msgid "Recent"
 msgstr "Előzmények"
 
 #: src/control/Control.BackstageView.ts:764
-#, fuzzy
 msgid ""
 "Close the windows and documents of this account before you change its "
 "address."
-msgstr "Az eltávolítás előtt zárja be a fiók ablakait és dokumentumait."
+msgstr "A cím módosítása előtt zárja be a fiók ablakait és dokumentumait."
 
 #: src/control/Control.BackstageView.ts:811
 msgid "Close the windows and documents of this account before you remove it."
@@ -4163,7 +4174,7 @@ msgstr "Beépített sablonok"
 
 #: src/control/backstage/TemplatesView.tsx:271
 msgid "From %1"
-msgstr ""
+msgstr "Innen: %1"
 
 #: src/control/backstage/TemplatesView.tsx:314
 #: src/control/backstage/MyTemplatesView.tsx:211
@@ -4406,57 +4417,64 @@ msgstr "Húzza ide a fájlt a megnyitáshoz"
 
 #: src/control/CrashReportPrompt.ts:50
 msgid "The app closed unexpectedly on %1."
-msgstr ""
+msgstr "Az alkalmazás váratlanul bezárult: %1."
 
 #: src/control/CrashReportPrompt.ts:57
 msgid ""
 "A crash report was saved. You can help to fix the problem by sending it to "
 "the developers, or save a copy and give it to your support contact."
 msgstr ""
+"Összeomlás-jelentés készült. Segíthet a probléma megoldásában, ha elküldi a "
+"fejlesztőknek, vagy ha ment róla egy másolatot, és átadja a támogatási "
+"kapcsolattartójának."
 
 #: src/control/CrashReportPrompt.ts:60
 msgid ""
 "A crash report was saved. You can help to fix the problem by saving a copy "
 "and giving it to your support contact."
 msgstr ""
+"Összeomlás-jelentés készült. Segíthet a probléma megoldásában, ha ment róla "
+"egy másolatot, és átadja a támogatási kapcsolattartójának."
 
 #: src/control/CrashReportPrompt.ts:65
 msgid "%1 closed unexpectedly"
-msgstr ""
+msgstr "A(z) %1 váratlanul bezárult"
 
 #: src/control/CrashReportPrompt.ts:77
 msgid "Do not ask again"
-msgstr ""
+msgstr "Ne kérdezze újra"
 
 #: src/control/CrashReportPrompt.ts:88
 msgid "Don't Send"
-msgstr ""
+msgstr "Ne küldje el"
 
 #: src/control/CrashReportPrompt.ts:92
 msgid "Save a Copy..."
-msgstr ""
+msgstr "Másolat mentése..."
 
 #: src/control/CrashReportPrompt.ts:129
 msgid "Crash report saved"
-msgstr ""
+msgstr "Összeomlás-jelentés mentve"
 
 #: src/control/CrashReportPrompt.ts:130
 msgid "The crash report was saved to %1."
-msgstr ""
+msgstr "Az összeomlás-jelentés mentve ide: %1."
 
 #: src/control/CrashReportPrompt.ts:146
 msgid "Crash report sent"
-msgstr ""
+msgstr "Összeomlás-jelentés elküldve"
 
 #: src/control/CrashReportPrompt.ts:148
 msgid ""
 "Thank you. If you contact your support about this crash, give them this "
 "crash ID:"
 msgstr ""
+"Köszönjük. Ha az összeomlással kapcsolatban felveszi a kapcsolatot a "
+"támogatással, adja meg nekik ezt az összeomlás-azonosítót:"
 
 #: src/control/CrashReportPrompt.ts:156
 msgid "Crash report not sent"
-msgstr ""
+msgstr "Az összeomlás-jelentés nem lett elküldve"
 
 #: src/control/AccessibilityNotice.tsx:34
 #: src/control/AccessibilityNotice.tsx:64
@@ -4475,7 +4493,7 @@ msgstr "Bezárás"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
-msgstr ""
+msgstr "Üdvözli a(z) {productname}"
 
 #: src/control/onboarding/OnboardingSteps.ts:32
 msgid "This short tour points out the parts of the screen you will use most."
@@ -4717,18 +4735,16 @@ msgstr "A letöltés sikertelen"
 
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
-#, fuzzy
 msgid "Delete history"
-msgstr "Ennek a hangnemnek a törlése"
+msgstr "Előzmények törlése"
 
 #: src/control/Control.VersionHistory.js:94
 msgid "Open a copy"
-msgstr ""
+msgstr "Másolat megnyitása"
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "Mikor?"
+msgstr "Időpont"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1441
@@ -4741,19 +4757,21 @@ msgstr "Méret"
 
 #: src/control/Control.VersionHistory.js:173
 msgid "No versions of this document have been kept yet."
-msgstr ""
+msgstr "Ennek a dokumentumnak még nincs megőrzött verziója."
 
 #: src/control/Control.VersionHistory.js:192
 msgid "Versions are kept on this computer."
-msgstr ""
+msgstr "A program a verziókat ezen a számítógépen őrzi meg."
 
 #: src/control/Control.VersionHistory.js:193
 msgid "Versions are not being kept."
-msgstr ""
+msgstr "A program nem őriz meg verziókat."
 
 #: src/control/Control.VersionHistory.js:253
 msgid "Delete all kept versions of this document from this computer?"
 msgstr ""
+"Törli ennek a dokumentumnak az összes megőrzött verzióját erről a "
+"számítógépről?"
 
 #: src/control/Control.ESignature.ts:127
 msgid "Andorra"
@@ -5417,9 +5435,8 @@ msgstr "Hivatkozásbeállítások"
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
 #: src/control/Control.Menubar.ts:1143
-#, fuzzy
 msgid "Table Styles..."
-msgstr "Táblázatstílusok"
+msgstr "Táblázatstílusok..."
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
 msgid "Insert Rich Text"
@@ -5450,7 +5467,7 @@ msgstr "Képernyőolvasó"
 #: src/control/Control.Menubar.ts:867 src/control/Control.Menubar.ts:1197
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr ""
+msgstr "Felhasználói kézikönyv"
 
 #: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:695
 #: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
@@ -6585,11 +6602,11 @@ msgstr "Egyéb függvények"
 
 #: src/control/Control.NotebookbarCalc.js:2316
 msgid "Define Names"
-msgstr ""
+msgstr "Nevek megadása"
 
 #: src/control/Control.NotebookbarCalc.js:2355
 msgid "Define Range"
-msgstr ""
+msgstr "Tartomány definiálása"
 
 #: src/control/Control.NotebookbarCalc.js:2496
 msgid "Filter"
@@ -6822,7 +6839,7 @@ msgstr "Pontok szerkesztése"
 
 #: src/control/Control.NotebookbarImpress.js:3017
 msgid "Connector Entry Points"
-msgstr ""
+msgstr "Csatolópontok"
 
 #: src/control/Control.NotebookbarImpress.js:3067
 msgid "Effects"
@@ -7025,11 +7042,11 @@ msgstr "%1, csatolva ehhez: %2"
 
 #: src/control/Control.PartsPreview.js:1190
 msgid "New Master"
-msgstr ""
+msgstr "Új minta"
 
 #: src/control/Control.PartsPreview.js:1415
 msgid "Added section %1, starting at slide %2"
-msgstr ""
+msgstr "Szakasz hozzáadva: %1, kezdő dia: %2"
 
 #: src/control/Control.PartsPreview.js:1547
 msgid "Linked to the presentation %1 that is missing"
@@ -7222,19 +7239,21 @@ msgstr "A fájl keresése..."
 msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
-msgstr ""
+msgstr "Ez a fájl szerepel a bemutatóban. Nincs jogosultsága a megnyitásához."
 
 #: src/control/Control.SlideImportPane.tsx:1000
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
-msgstr ""
+msgstr "Ez a fájl szerepel a bemutatóban. Ezúttal nem sikerült megkeresni."
 
 #: src/control/Control.SlideImportPane.tsx:1003
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
 msgstr ""
+"Ez a fájl szerepel a bemutatóban, de nem található. Válassza ki újra a diái "
+"importálásához."
 
 #: src/control/Control.SlideImportPane.tsx:1008
 msgid ""
@@ -7411,19 +7430,19 @@ msgstr "Bemutatók, amelyekből importálhat"
 
 #: src/control/Control.SlideImportPane.tsx:1607
 msgid "Kept in this presentation because it is linked"
-msgstr ""
+msgstr "A bemutatóban marad, mert csatolva van"
 
 #: src/control/Control.SlideImportPane.tsx:1608
 msgid "Keep in this presentation"
-msgstr ""
+msgstr "Megtartás ebben a bemutatóban"
 
 #: src/control/Control.SlideImportPane.tsx:1612
 msgid "Anyone who opens this presentation will find it under Slide sources."
-msgstr ""
+msgstr "Aki megnyitja ezt a bemutatót, a Diaforrások között találja meg."
 
 #: src/control/Control.SlideImportPane.tsx:1619
 msgid "Keep {0} in this presentation"
-msgstr ""
+msgstr "{0} megtartása ebben a bemutatóban"
 
 #: src/control/Control.SlideImportPane.tsx:1654
 msgid "{0} picked"
@@ -8362,26 +8381,27 @@ msgstr "A dokumentumot nem lehet zárolni."
 #: src/control/Permission.js:189
 msgid "A local copy is edited by: {0}. Choose how you'd like to continue:"
 msgstr ""
+"Egy helyi másolatot szerkeszt: {0}. Válassza ki, hogyan szeretné folytatni:"
 
 #: src/control/Permission.js:200 src/control/Permission.js:298
 msgid "A local copy of this document is edited by: {0}"
-msgstr ""
+msgstr "A dokumentum egy helyi másolatát szerkeszti: {0}"
 
 #: src/control/Permission.js:202
 msgid "Join"
-msgstr ""
+msgstr "Csatlakozás"
 
 #: src/control/Permission.js:213
 msgid "Edited in a local copy"
-msgstr ""
+msgstr "Helyi másolatban szerkesztik"
 
 #: src/control/Permission.js:219
 msgid "Keep viewing"
-msgstr ""
+msgstr "Megtekintés folytatása"
 
 #: src/control/Permission.js:220
 msgid "Their changes show once they save"
-msgstr ""
+msgstr "Az ő módosításaik a mentésük után jelennek meg"
 
 #: src/control/Permission.js:228 src/control/Permission.js:686
 msgid "Join collaborative editing"
@@ -8394,11 +8414,11 @@ msgstr "Szerkesztés együtt, valós időben"
 
 #: src/control/Permission.js:249
 msgid "Waiting for {0} to save and edit together..."
-msgstr ""
+msgstr "Várakozás a mentésre és a közös szerkesztésre: {0}..."
 
 #: src/control/Permission.js:326
 msgid "Nobody edits a local copy any more"
-msgstr ""
+msgstr "Már senki sem szerkeszt helyi másolatot"
 
 #: src/control/Permission.js:394 src/app/Socket.ts:2893
 msgid "Wrong password provided. Please try again."
@@ -8469,21 +8489,24 @@ msgid ""
 "\"%FILENAME\" could not be saved to the server. Your changes are kept on "
 "this computer, and you can save them to a different file."
 msgstr ""
+"„%FILENAME” nem menthető a kiszolgálóra. A módosítások megmaradtak ezen a "
+"számítógépen, és másik fájlba mentheti őket."
 
 #: src/control/Permission.js:978
 msgid "Cannot Save Document"
 msgstr "A dokumentum nem menthető"
 
 #: src/control/Permission.js:1011
-#, fuzzy
 msgid "Save Changes?"
-msgstr "Módosítások mentése"
+msgstr "Menti a módosításokat?"
 
 #: src/control/Permission.js:1012
 msgid ""
 "Save changes to \"%1\" before closing? If you don't save, your changes will "
 "be permanently lost."
 msgstr ""
+"Menti a(z) „%1” módosításait bezárás előtt? Ha nem menti, a módosítások "
+"véglegesen elvesznek."
 
 #: src/control/Permission.js:1041
 msgid "{0} wants to edit together"
@@ -9095,7 +9118,7 @@ msgstr "Vízjel"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2506
 msgid "Eliminate Points"
-msgstr ""
+msgstr "Pontok eltávolítása"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2537
 msgid "Insert comment"
@@ -9347,18 +9370,16 @@ msgid "Table Cell Functions"
 msgstr "Táblázatcella-függvények"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:71
-#, fuzzy
 msgid "Selection"
-msgstr "Szakasz"
+msgstr "Kijelölés"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:73
-#, fuzzy
 msgid "Master Slide"
 msgstr "Diaminta"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:75
 msgid "Position"
-msgstr ""
+msgstr "Pozíció"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:80
 msgid "Size of selected shape"
@@ -9729,6 +9750,8 @@ msgid ""
 "The document storage is not responding. Please try again later and report "
 "to your administrator if the issue persists."
 msgstr ""
+"A dokumentumtároló nem válaszol. Próbálja újra később, és ha a probléma "
+"továbbra is fennáll, jelezze a rendszergazdának."
 
 #: src/errormessages.ts:44
 msgid "Authorization error was: '{errormessage}'."
