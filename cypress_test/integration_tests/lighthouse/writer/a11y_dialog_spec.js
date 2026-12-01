@@ -6,6 +6,7 @@ var a11yHelper = require('../../common/a11y_helper');
 
 const allWriterDialogs = [
     '.uno:ChapterNumberingDialog',
+    '.uno:CompareDocumentsOptions',
     '.uno:EditRegion',
     '.uno:EditStyle?Param:string=Example&Family:short=1',
     '.uno:EditStyle?Param:string=Heading&Family:short=2',
