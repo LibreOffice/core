@@ -155,6 +155,11 @@ public:
     /// The chart with this model, on the sheet, changed.
     void chartChanged(SCTAB nTab, const cpo::uno::Reference<cpo::uno::XInterface>& rChart);
 
+    /// Write the entry of an object that is not on a sheet yet, as drawn on sheet nTab, into the
+    /// open array, in twips from the top-left corner of the sheet. The browser shows it while the
+    /// object is dragged out.
+    void writeObjectOnNoSheet(tools::JsonWriter& rWriter, SCTAB nTab, SdrObject& rObject);
+
     /// The block that holds a cell.
     static std::pair<sal_Int32, sal_Int32> blockOf(SCCOL nColumn, SCROW nRow)
     {

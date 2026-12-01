@@ -40,6 +40,9 @@
 #include <svx/fmview.hxx>
 #include <svx/svditer.hxx>
 #include <svx/svdpage.hxx>
+#include <o3tl/unit_conversion.hxx>
+#include <svx/ShapeLook.hxx>
+#include <svx/svdoashp.hxx>
 #include <svx/svxids.hrc>
 #include <svx/unoshape.hxx>
 
@@ -1575,6 +1578,8 @@ enum class CalcCommand
     CalcFunctionList,
     EvaluateFormula,
     ExtractDocumentStructure,
+    ShapeGhost,
+    ShapeStyleKey,
 };
 
 /** The commands that getCommandValues() handles, by name. */
@@ -1586,6 +1591,8 @@ constexpr std::pair<std::string_view, CalcCommand> aCalcCommands[] = {
     { "CalcFunctionList", CalcCommand::CalcFunctionList },
     { "EvaluateFormula", CalcCommand::EvaluateFormula },
     { "ExtractDocumentStructure", CalcCommand::ExtractDocumentStructure },
+    { "ShapeGhost", CalcCommand::ShapeGhost },
+    { "ShapeStyleKey", CalcCommand::ShapeStyleKey },
 };
 
 /**
@@ -1602,6 +1609,14 @@ CalcCommand findCalcCommand(std::string_view aName)
             return eCommand;
     }
     return CalcCommand::Unknown;
+}
+
+/// Gives svx a function of this file, so that a rebuild of Calc changes the key, see
+/// svx::vector::shapeStyleKeyOf().
+OString styleKeyOfNewShapes(SfxStyleSheet* pStyle)
+{
+    return svx::vector::shapeStyleKeyOf(pStyle,
+                                        reinterpret_cast<oslGenericFunction>(&styleKeyOfNewShapes));
 }
 }
 
@@ -2013,6 +2028,90 @@ void ScModelObj::getCommandValues(tools::JsonWriter& rJsonWriter, const KitParse
             rJsonWriter.put("text", aText);
             break;
         }
+        case CalcCommand::ShapeGhost:
+        {
+            rJsonWriter.put("commandName", ".uno:ShapeGhost");
+            auto aValues = rJsonWriter.startNode("commandValues");
+            const OUString aShape = rCommand.getDecoded("Shape");
+            rJsonWriter.put("shape", aShape);
+            writeShapeGhost(rJsonWriter, aShape);
+            break;
+        }
+        case CalcCommand::ShapeStyleKey:
+        {
+            rJsonWriter.put("commandName", ".uno:ShapeStyleKey");
+            auto aValues = rJsonWriter.startNode("commandValues");
+            rJsonWriter.put("styleKey", pDocShell ? shapeStyleKey() : OString());
+            break;
+        }
+    }
+}
+
+void ScModelObj::writeShapeGhost(tools::JsonWriter& rWriter, std::u16string_view aShape)
+{
+    const std::optional<std::pair<sal_uInt16, OUString>> oShape
+        = svx::vector::customShapeOf(aShape);
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    ScTabViewShell* pViewShell = pViewData ? pViewData->GetViewShell() : nullptr;
+    if (!pDocShell || !oShape || !pViewShell)
+        return;
+    const rtl::Reference<SdrObject> xShape
+        = pViewShell->MakeDefaultShape(oShape->first, oShape->second);
+    if (!xShape)
+        return;
+
+    rWriter.put("styleKey", shapeStyleKey());
+    rWriter.put("asWideAsHigh", SdrObjCustomShape::doConstructOrthogonal(oShape->second));
+
+    // The browser stretches the preview from this rectangle onto the dragged one.
+    const tools::Rectangle aRectangle(xShape->GetLogicRect());
+    auto toTwips = [](tools::Long nMm100) {
+        return o3tl::convert(nMm100, o3tl::Length::mm100, o3tl::Length::twip);
+    };
+    rWriter.put("x", toTwips(aRectangle.Left()));
+    rWriter.put("y", toTwips(aRectangle.Top()));
+    rWriter.put("width", toTwips(aRectangle.GetWidth()));
+    rWriter.put("height", toTwips(aRectangle.GetHeight()));
+    if (!mpVectorContent)
+        mpVectorContent = std::make_unique<sc::VectorContent>(*pDocShell);
+    auto aObjects = rWriter.startArray("objects");
+    mpVectorContent->writeObjectOnNoSheet(rWriter, pViewData->GetTabNumber(), *xShape);
+}
+
+OString ScModelObj::shapeStyleKey()
+{
+    // Create the drawing layer as drawing a shape does, so that the first key already belongs to
+    // the default style and matches the key of the previews.
+    ScDrawLayer* pDrawLayer = pDocShell ? pDocShell->MakeDrawLayer() : nullptr;
+    SfxStyleSheet* pStyle = pDrawLayer ? pDrawLayer->GetDefaultStyleSheet() : nullptr;
+    if (!pStyle)
+        return styleKeyOfNewShapes(nullptr);
+    if (pStyle != mpShapeStyle)
+    {
+        if (mpShapeStyle)
+            EndListening(*mpShapeStyle);
+        mpShapeStyle = pStyle;
+        StartListening(*mpShapeStyle);
+    }
+    // Compute the key on every request: pasting objects from another document can replace this
+    // style without a change notification.
+    maShapeStyleKey = styleKeyOfNewShapes(mpShapeStyle);
+    return maShapeStyleKey;
+}
+
+void ScModelObj::shapeStyleChanged()
+{
+    const OString aKey = styleKeyOfNewShapes(mpShapeStyle);
+    if (aKey == maShapeStyleKey)
+        return;
+    maShapeStyleKey = aKey;
+
+    for (SfxViewShell* pViewShell = SfxViewShell::GetFirst(); pViewShell;
+         pViewShell = SfxViewShell::GetNext(*pViewShell))
+    {
+        if (pDocShell && pViewShell->GetObjectShell() == pDocShell)
+            pViewShell->viewCallback(COKitCallbackType::STATE_CHANGED,
+                                     ".uno:ShapeStyleKey=" + aKey);
     }
 }
 
@@ -2194,6 +2293,17 @@ void ScModelObj::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
     //  Not interested in reference update hints here
 
     const SfxHintId nId = rHint.GetId();
+
+    // Hints from the default style of new shapes, also sent when a parent style changes. Return
+    // here, so that the Dying hint of the style is not taken as the document dying.
+    if (mpShapeStyle && &rBC == mpShapeStyle)
+    {
+        if (nId == SfxHintId::Dying)
+            mpShapeStyle = nullptr;
+        else if (nId == SfxHintId::DataChanged)
+            shapeStyleChanged();
+        return;
+    }
     if (mpVectorContent)
     {
         if (nId == SfxHintId::Dying)
@@ -2205,6 +2315,11 @@ void ScModelObj::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
     if ( nId == SfxHintId::Dying )
     {
         pDocShell = nullptr;       // has become invalid
+        if (mpShapeStyle)
+        {
+            EndListening(*mpShapeStyle);
+            mpShapeStyle = nullptr;
+        }
         if (xNumberAgg.is())
         {
             SvNumberFormatsSupplierObj* pNumFmt =

@@ -1076,6 +1076,30 @@ void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState
     }
 }
 
+void VectorContent::writeObjectOnNoSheet(tools::JsonWriter& rWriter, SCTAB nTab,
+                                         SdrObject& rObject)
+{
+    auto aEntry = rWriter.startStruct();
+    Primitive2dJsonProcessor aProcessor(rWriter);
+    aProcessor.setScaleFactor(constTwipsPerMm100);
+    maResources.attachTo(aProcessor);
+
+    geometry::ViewInformation2D aViewInformation;
+    ScDrawLayer* pDrawLayer = mrDocShell.GetDocument().GetDrawLayer();
+    if (SdrPage* pPage = pDrawLayer ? pDrawLayer->GetPage(static_cast<sal_uInt16>(nTab)) : nullptr)
+        aViewInformation.setVisualizedPage(GetXDrawPageForSdrPage(pPage));
+    aProcessor.setViewInformation2D(aViewInformation);
+
+    svx::vector::ObjectContent aContent;
+    svx::vector::describeObject(rObject, aContent, aViewInformation);
+
+    // The object has no id until it is inserted.
+    rWriter.put("id", sal_Int64(0));
+    rWriter.put("name", aContent.maName);
+    rWriter.put("parent", sal_Int64(0));
+    svx::vector::writeEntryGeometry(rWriter, aContent, aProcessor);
+}
+
 void VectorContent::writeObjectEntry(tools::JsonWriter& rWriter, sal_uInt64 nId,
                                      const EntryState& rEntry)
 {

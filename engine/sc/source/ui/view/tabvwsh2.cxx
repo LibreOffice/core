@@ -48,6 +48,7 @@
 #include <svx/svdview.hxx>
 #include <svx/svdobj.hxx>
 #include <svx/svdobjkind.hxx>
+#include <svl/itemset.hxx>
 #include <svl/stritem.hxx>
 #include <vcl/EnumContext.hxx>
 #include <fuconcustomshape.hxx>
@@ -508,6 +509,35 @@ void ScTabViewShell::ExecDraw(SfxRequest& rReq)
     default:
         break;
     }
+}
+
+rtl::Reference<SdrObject> ScTabViewShell::MakeDefaultShape(sal_uInt16 nSlotId,
+                                                          const OUString& rShapeType)
+{
+    MakeDrawLayer();
+    ScTabView* pTabView = GetViewData().GetView();
+    ScDrawView* pView = pTabView->GetScDrawView();
+    if (!pView)
+        return {};
+
+    // The tool creates the kind of object that the view is set to, so set it to a custom shape
+    // and restore it afterwards.
+    const SdrObjKind eKind(pView->GetCurrentObjIdentifier());
+    const SdrInventor eInventor(pView->GetCurrentObjInventor());
+    pView->SetCurrentObj(SdrObjKind::CustomShape);
+
+    SfxAllItemSet aArguments(GetPool());
+    aArguments.Put(SfxStringItem(nSlotId, rShapeType));
+    const SfxRequest aRequest(nSlotId, SfxCallMode::SYNCHRON, aArguments);
+    FuConstCustomShape aFunction(*this, pTabView->GetActiveWin(), pView, pView->GetModel(),
+                                 aRequest);
+    const ScAppOptions& rAppOpt = ScModule::get()->GetAppOptions();
+    rtl::Reference<SdrObject> xShape = aFunction.CreateDefaultObject(
+        nSlotId, tools::Rectangle(Point(), Size(rAppOpt.GetDefaultObjectSizeWidth(),
+                                                rAppOpt.GetDefaultObjectSizeHeight())));
+
+    pView->SetCurrentObj(eKind, eInventor);
+    return xShape;
 }
 
 void ScTabViewShell::GetDrawState(SfxItemSet &rSet)

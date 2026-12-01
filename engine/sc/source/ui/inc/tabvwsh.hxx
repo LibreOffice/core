@@ -27,6 +27,7 @@
 #include <sfx2/viewsh.hxx>
 #include <editeng/svxenum.hxx>
 #include <o3tl/deleter.hxx>
+#include <rtl/ref.hxx>
 #include <scdllapi.h>
 #include "dbfunc.hxx"
 #include "target.hxx"
@@ -339,6 +340,9 @@ public:
 
     void            WindowChanged();
     SC_DLLPUBLIC void ExecDraw(SfxRequest&);
+    /// Creates the shape that the custom shape tool of nSlotId makes for rShapeType, in the
+    /// default size, without inserting it. Null without a drawing view.
+    rtl::Reference<SdrObject> MakeDefaultShape(sal_uInt16 nSlotId, const OUString& rShapeType);
     void            ExecDrawIns(SfxRequest& rReq);
     void            GetDrawState(SfxItemSet &rSet);
     void            GetDrawInsState(SfxItemSet &rSet);

@@ -10,6 +10,7 @@
 #include <sctiledrenderingtest.hxx>
 
 #include <algorithm>
+#include <sstream>
 #include <tuple>
 #include <utility>
 
@@ -22,6 +23,10 @@
 #include <comphelper/kit.hxx>
 #include <comphelper/servicehelper.hxx>
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/kit/ParsedCommand.hxx>
+#include <tools/json_writer.hxx>
+#include <vcl/ITiledRenderable.hxx>
+#include <boost/property_tree/json_parser.hpp>
 #include <vcl/BitmapReadAccess.hxx>
 #include <vcl/filter/PDFiumLibrary.hxx>
 #include <tools/stream.hxx>
@@ -1703,6 +1708,127 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCreateShapeInRectangle)
     dispatchCommand(mxComponent, u".uno:BasicShapes.rectangle"_ustr, aArgs);
     dispatchCommand(mxComponent, u".uno:BasicShapes.rectangle"_ustr, aArgs);
     CPPUNIT_ASSERT_EQUAL(size_t(2), pDrawPage->GetObjCount());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testShapeGhost)
+{
+    // The engine sends the preview of a shape, as in Impress, and leaves the document and the
+    // drawing tool unchanged.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    ScDocShell* pDocShell = pViewData->GetDocShell();
+    const size_t nUndoCount = pDocShell->GetUndoManager()->GetUndoActionCount();
+    const bool bModified = pDocShell->IsModified();
+
+    auto commandValuesOf = [pModelObj](std::string_view aCommand) {
+        tools::JsonWriter aWriter;
+        static_cast<vcl::ITiledRenderable*>(pModelObj)->getCommandValues(
+            aWriter, KitParsedCommand::parse(aCommand));
+        std::stringstream aStream((std::string(aWriter.finishAndGetAsOString())));
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        return aTree.get_child("commandValues");
+    };
+
+    const boost::property_tree::ptree aValues
+        = commandValuesOf(".uno:ShapeGhost?Shape=FlowChartShapes.flowchart-process");
+    CPPUNIT_ASSERT_EQUAL(std::string("FlowChartShapes.flowchart-process"),
+                         aValues.get<std::string>("shape"));
+    CPPUNIT_ASSERT(aValues.get<sal_Int64>("width") > 0);
+    CPPUNIT_ASSERT(aValues.get<sal_Int64>("height") > 0);
+    const std::string aKey = aValues.get<std::string>("styleKey");
+    CPPUNIT_ASSERT(!aKey.empty());
+    const boost::property_tree::ptree& rEntry = aValues.get_child("objects").front().second;
+    CPPUNIT_ASSERT(!rEntry.get_child("primitives").empty());
+
+    // Asking for the key alone gives the key of the preview.
+    CPPUNIT_ASSERT_EQUAL(aKey,
+                         commandValuesOf(".uno:ShapeStyleKey").get<std::string>("styleKey"));
+
+    CPPUNIT_ASSERT(
+        commandValuesOf(".uno:ShapeGhost?Shape=BasicShapes.circle").get<bool>("asWideAsHigh"));
+
+    // Other commands get no preview yet, so the browser shows the frame.
+    const boost::property_tree::ptree aLine = commandValuesOf(".uno:ShapeGhost?Shape=MeasureLine");
+    CPPUNIT_ASSERT_EQUAL(std::string("MeasureLine"), aLine.get<std::string>("shape"));
+    CPPUNIT_ASSERT(!aLine.get_child_optional("objects"));
+
+    SdrPage* pDrawPage = pViewData->GetDocument().GetDrawLayer()->GetPage(0);
+    CPPUNIT_ASSERT_EQUAL(size_t(0), pDrawPage->GetObjCount());
+    CPPUNIT_ASSERT_EQUAL(nUndoCount, pDocShell->GetUndoManager()->GetUndoActionCount());
+    CPPUNIT_ASSERT_EQUAL(bModified, pDocShell->IsModified());
+    CPPUNIT_ASSERT(pViewData->GetScDrawView()->GetCurrentObjIdentifier()
+                   != SdrObjKind::CustomShape);
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testShapeStyleKey)
+{
+    // The browser keeps the shape previews while the style key stays the same, and the view gets
+    // a changed key at once, as in Impress.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView;
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    const auto styleKey = [pModelObj]() {
+        tools::JsonWriter aWriter;
+        static_cast<vcl::ITiledRenderable*>(pModelObj)->getCommandValues(
+            aWriter, KitParsedCommand::parse(".uno:ShapeStyleKey"));
+        std::stringstream aStream((std::string(aWriter.finishAndGetAsOString())));
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        return aTree.get<std::string>("commandValues.styleKey");
+    };
+    const auto toldKey = [&aView]() -> std::string {
+        auto aState = aView.m_aStateChanges.find(".uno:ShapeStyleKey");
+        return aState == aView.m_aStateChanges.end() ? std::string()
+                                                     : aState->second.get<std::string>("state");
+    };
+
+    // The first key matches the key of a preview made after it, so the browser does not ask for
+    // the preview again.
+    const std::string aKey = styleKey();
+    CPPUNIT_ASSERT(!aKey.empty());
+    tools::JsonWriter aGhostWriter;
+    static_cast<vcl::ITiledRenderable*>(pModelObj)->getCommandValues(
+        aGhostWriter, KitParsedCommand::parse(".uno:ShapeGhost?Shape=BasicShapes.rectangle"));
+    std::stringstream aGhostStream((std::string(aGhostWriter.finishAndGetAsOString())));
+    boost::property_tree::ptree aGhost;
+    boost::property_tree::read_json(aGhostStream, aGhost);
+    CPPUNIT_ASSERT_EQUAL(aKey, aGhost.get<std::string>("commandValues.styleKey"));
+    CPPUNIT_ASSERT_EQUAL(aKey, styleKey());
+
+    // New shapes take the fill colour of the default style, so changing it changes the key.
+    SfxStyleSheet* pStyle = pViewData->GetDocument().GetDrawLayer()->GetDefaultStyleSheet();
+    CPPUNIT_ASSERT(pStyle);
+    // The style may inherit its fill colour, so remember whether it has its own, to restore it
+    // exactly.
+    const SfxPoolItem* pFillColor = nullptr;
+    const bool bOwnFillColor
+        = pStyle->GetItemSet().GetItemState(XATTR_FILLCOLOR, false, &pFillColor)
+          == SfxItemState::SET;
+    const std::unique_ptr<SfxPoolItem> pOwnFillColor(bOwnFillColor ? pFillColor->Clone()
+                                                                   : nullptr);
+    pStyle->GetItemSet().Put(XFillColorItem(OUString(), COL_LIGHTMAGENTA));
+    pStyle->Broadcast(SfxHint(SfxHintId::DataChanged));
+    const std::string aChangedKey = styleKey();
+    CPPUNIT_ASSERT(aKey != aChangedKey);
+    // The view gets the new key without asking for it.
+    CPPUNIT_ASSERT_EQUAL(aChangedKey, toldKey());
+
+    // A change notification without a real change sends nothing.
+    aView.m_aStateChanges.erase(".uno:ShapeStyleKey");
+    pStyle->Broadcast(SfxHint(SfxHintId::DataChanged));
+    CPPUNIT_ASSERT_EQUAL(std::string(), toldKey());
+
+    // Restoring the fill colour gives the original key again.
+    if (pOwnFillColor)
+        pStyle->GetItemSet().Put(*pOwnFillColor);
+    else
+        pStyle->GetItemSet().ClearItem(XATTR_FILLCOLOR);
+    pStyle->Broadcast(SfxHint(SfxHintId::DataChanged));
+    CPPUNIT_ASSERT_EQUAL(aKey, styleKey());
+    CPPUNIT_ASSERT_EQUAL(aKey, toldKey());
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCreateTextBoxInRectangle)

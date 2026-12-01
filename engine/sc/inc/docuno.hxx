@@ -58,6 +58,7 @@
 #include <vcl/IVectorParts.hxx>
 
 class ScDocShell;
+class SfxStyleSheet;
 class ScAnnotationObj;
 class ScMarkData;
 class ScPrintFuncCache;
@@ -134,6 +135,18 @@ private:
 
     /// The content of the sheets as vector primitives. Made when a client first asks for it.
     std::unique_ptr<sc::VectorContent> mpVectorContent;
+
+    /// The default style of new shapes, which we listen to, and the last style key computed
+    /// from it.
+    SfxStyleSheet* mpShapeStyle = nullptr;
+    OString maShapeStyleKey;
+    /// The browser stores the shape previews under this key.
+    OString shapeStyleKey();
+    /// Sends the style key to every view of the document, if it changed.
+    void shapeStyleChanged();
+    /// Writes the preview of the shape that aShape names, such as BasicShapes.rectangle, in its
+    /// default size, with its rectangle in twips. Nothing for other commands or without a view.
+    void writeShapeGhost(tools::JsonWriter& rWriter, std::u16string_view aShape);
 
 protected:
     const SfxItemPropertySet&   GetPropertySet() const { return aPropSet; }
