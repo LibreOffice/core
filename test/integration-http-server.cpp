@@ -609,6 +609,7 @@ void HTTPServerTest::testExtractDocStructure()
 void HTTPServerTest::testTransformDocStructure()
 {
     const char *testname = "testTransformDocStructure";
+    std::string const dir = FileUtil::createRandomTmpDir();
     {
         const std::string srcPath = helpers::getTempFileCopyPath(TDOC, "docStructure.docx", "docStructure_");
 
@@ -626,12 +627,13 @@ void HTTPServerTest::testTransformDocStructure()
 
         std::string actualString = httpResponse->getBody();
 
-        std::ofstream fileStream(TDOC "/docStructureTransformed.docx");
+        std::ofstream fileStream(dir + "/docStructureTransformed.docx");
         fileStream << actualString;
     }
     //To check the result, extract Document Structure
     {
-        const std::string srcPath2 = helpers::getTempFileCopyPath(TDOC, "docStructureTransformed.docx", "docStructureTransformed_");
+        const std::string srcPath2 = helpers::getTempFileCopyPath(dir, "docStructureTransformed.docx", "docStructureTransformed_");
+        FileUtil::removeFile(dir, true);
 
         TST_LOG("transform-document-structure-check");
 
