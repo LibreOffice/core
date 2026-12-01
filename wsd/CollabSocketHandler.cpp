@@ -1034,7 +1034,7 @@ void CollabSocketHandler::handleUpload(const std::string& stream, const std::str
         oss << "{\"type\":\"upload_error\",\"stream\":\"" << JsonUtil::escapeJSONValue(stream) << "\"";
         if (!requestId.empty())
             oss << ",\"requestId\":\"" << JsonUtil::escapeJSONValue(requestId) << "\"";
-        oss << ",\"error\":\"" << error << "\"}";
+        oss << ",\"error\":\"" << error << "\",\"permanent\":true}";
         sendTextMessage(oss.str());
         return;
     }

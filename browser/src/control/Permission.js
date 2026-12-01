@@ -788,8 +788,9 @@ window.L.Map.include({
 	// 'quiet' (the host asked on its own) or 'close'.
 	_pendingNativeSave: null,
 
-	// The open save-failed prompt, or null: what it shows, and whether a
-	// close waits on the user's choice.
+	// The open save-failed prompt, or null: what it shows, whether a close
+	// waits on the user's choice, and whether the save failed in its upload
+	// to storage.
 	_saveFailedPrompt: null,
 
 	// The last step of a close, after the save.
@@ -817,7 +818,8 @@ window.L.Map.include({
 			if (window.ThisIsTheQtApp)
 				window.postMobileMessage('BRING_TO_FRONT');
 			if (!prompt.closing)
-				this._showSaveFailedPrompt(prompt.errorDetail, prompt.fileName, true);
+				this._showSaveFailedPrompt(
+					prompt.errorDetail, prompt.fileName, true, prompt.uploadFailed);
 			return;
 		}
 
@@ -873,7 +875,7 @@ window.L.Map.include({
 			this._finishClose();
 	},
 
-	_nativeSaveFailed: function (autosave, errorDetail, storageConflict) {
+	_nativeSaveFailed: function (autosave, errorDetail, storageConflict, uploadFailed) {
 		const hadPendingSave = !!this._pendingNativeSave;
 		if (this._takeAutosaveResult(autosave)) {
 			// Only the user can settle a conflict. A save of the page that was
@@ -892,8 +894,39 @@ window.L.Map.include({
 		if (storageConflict && pending !== 'close') {
 			this._showCollabConflictPrompt(errorDetail, storageConflict.wasSwitching);
 		} else if (!isQuiet) {
-			this._showSaveFailedPrompt(errorDetail, undefined, pending === 'close');
+			this._showSaveFailedPrompt(
+				errorDetail, undefined, pending === 'close', uploadFailed);
 		}
+	},
+
+	// The prompt of an upload that failed closes. Answers that prompt, or null when none was
+	// open. The prompt of a save that could not write its local file stays. With focusHandled,
+	// the keyboard focus stays where it is.
+	_takeUploadFailedPrompt: function (focusHandled) {
+		const prompt = this._saveFailedPrompt;
+		if (!prompt || !prompt.uploadFailed)
+			return null;
+		this.uiManager.closeModal(this.uiManager.generateModalId('savefailed'), focusHandled);
+		this._saveFailedPrompt = null;
+		return prompt;
+	},
+
+	// The prompt of an upload that failed closes, and a close that waited on the choice of the
+	// user ends. The keyboard focus returns to the element that had it before the prompt opened.
+	_closeUploadFailedPrompt: function () {
+		const prompt = this._takeUploadFailedPrompt(false /* focusHandled */);
+		if (prompt && prompt.closing)
+			this._finishClose();
+	},
+
+	// A later try of an upload found the document changed in storage. The conflict choices
+	// take the place of the prompt of the failed upload, and a close that waited on that
+	// prompt is cancelled.
+	_showConflictOfUploadRetry: function (errorDetail) {
+		const prompt = this._takeUploadFailedPrompt(true /* focusHandled */);
+		if (prompt && prompt.closing)
+			window.postMobileMessage('CLOSE_CANCELLED');
+		this._showCollabConflictPrompt(errorDetail, false /* wasSwitching */);
 	},
 
 	// A remote document whose upload was refused because it changed in storage in the meantime
@@ -1038,8 +1071,9 @@ window.L.Map.include({
 
 	// The desktop apps write the user's own file, which can be read-only
 	// or held open by another program. fileName names the file a Save As
-	// failed to write. With closing, the user's choice ends a close.
-	_showSaveFailedPrompt: function (errorDetail, fileName, closing) {
+	// failed to write. With closing, the user's choice ends a close. With
+	// uploadFailed, the local file is written and its upload to storage failed.
+	_showSaveFailedPrompt: function (errorDetail, fileName, closing, uploadFailed) {
 		// A failed save keeps the recovered document open.
 		this._closeAfterRecoveredSave = false;
 		var dialogId = this.uiManager.generateModalId('savefailed');
@@ -1050,6 +1084,7 @@ window.L.Map.include({
 			errorDetail: errorDetail,
 			fileName: fileName,
 			closing: closing,
+			uploadFailed: !!uploadFailed,
 		};
 
 		var that = this;

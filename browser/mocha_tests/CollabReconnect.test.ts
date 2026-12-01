@@ -19,6 +19,9 @@ class CollabReconnectRig {
 	sockets: any[] = [];
 	// The tries to connect that wait for their timer. Each one has the function that starts it.
 	waitingTries: any[] = [];
+	// The uploads that wait for the timer of their next try. Each one has the function that
+	// starts it and the wait in delay.
+	waitingUploads: any[] = [];
 	private pageWebSocket: any;
 	private pageLeft: any;
 	private pageRemoteInfo: any;
@@ -68,18 +71,23 @@ class CollabReconnectRig {
 		const waitingTries = this.waitingTries;
 		this.pageSetTimeout = timers.setTimeout;
 		this.pageClearTimeout = timers.clearTimeout;
+		const waitingListsByTag: any = {
+			'collab-reconnect': waitingTries,
+			'collab-upload-retry': this.waitingUploads,
+		};
 		timers.setTimeout = (tag: string, start: () => void, delay: number) => {
-			if (tag !== 'collab-reconnect')
+			const waitingList = waitingListsByTag[tag];
+			if (!waitingList)
 				return this.pageSetTimeout.call(timers, tag, start, delay);
-			const waitingTry = { start: start, isWaitingTry: true };
-			waitingTries.push(waitingTry);
+			const waitingTry = { start: start, delay: delay, list: waitingList };
+			waitingList.push(waitingTry);
 			return waitingTry;
 		};
-		timers.clearTimeout = (id: any) => {
-			if (!id || !id.isWaitingTry)
-				return this.pageClearTimeout.call(timers, id);
-			const at = waitingTries.indexOf(id);
-			if (at >= 0) waitingTries.splice(at, 1);
+		timers.clearTimeout = (waitingTry: any) => {
+			if (!waitingTry || !waitingTry.list)
+				return this.pageClearTimeout.call(timers, waitingTry);
+			const index = waitingTry.list.indexOf(waitingTry);
+			if (index >= 0) waitingTry.list.splice(index, 1);
 		};
 	}
 
@@ -166,6 +174,11 @@ class CollabReconnectRig {
 		while (this.waitingTries.length) this.startWaitingTry();
 	}
 
+	// The timer of the upload that waits for its next try fires.
+	startWaitingUpload(): void {
+		this.waitingUploads.shift().start();
+	}
+
 	// The messages that the page sent on socket, without the sign-in line.
 	sentMessages(socket: any): any[] {
 		return socket.sent
@@ -176,6 +189,19 @@ class CollabReconnectRig {
 	wait(milliseconds: number): Promise<void> {
 		return new Promise((resolve) => setTimeout(resolve, milliseconds));
 	}
+}
+
+// A remote page of CODA uploads each save of the engine. The bridge gives it the bytes of the
+// document.
+function openRemotePage(): Promise<DocumentPage> {
+	return openDocumentPage('text', (pageWindow: any) => {
+		pageWindow.codaRemotePage = {};
+		pageWindow.bridgeReady = true;
+		pageWindow.bridge = {
+			getRemoteInfo: (reply: (info: string) => void) => reply(''),
+			readLocalDocBytes: (reply: (bytes: string) => void) => reply('eA=='),
+		};
+	});
 }
 
 describe('The unanswered /cool/collab requests of a page', function () {
@@ -483,16 +509,7 @@ describe('The save of a remote document while its /cool/collab connection is dow
 
 	before(async function () {
 		this.timeout(60000);
-		// A remote page of CODA uploads each save of the engine. The bridge gives it the bytes
-		// of the document.
-		page = await openDocumentPage('text', (pageWindow: any) => {
-			pageWindow.codaRemotePage = {};
-			pageWindow.bridgeReady = true;
-			pageWindow.bridge = {
-				getRemoteInfo: (reply: (info: string) => void) => reply(''),
-				readLocalDocBytes: (reply: (bytes: string) => void) => reply('eA=='),
-			};
-		});
+		page = await openRemotePage();
 	});
 
 	after(function () {
@@ -518,19 +535,35 @@ describe('The save of a remote document while its /cool/collab connection is dow
 		await rig.wait(0);
 	};
 
+	// The uploads that the page asked the server for on its last connection.
+	const uploadRequests = function (): string[] {
+		return rig
+			.sentMessages(rig.sockets[rig.sockets.length - 1])
+			.filter((message: any) => message.requestId === 'wasm-save')
+			.map((message: any) => message.type);
+	};
+
+	// The server refuses the upload that the page asked for last, which ends that upload.
+	const refuseUpload = async function (): Promise<void> {
+		rig.receive(rig.sockets[rig.sockets.length - 1], {
+			type: 'upload_error',
+			requestId: 'wasm-save',
+			error: 'refused',
+		});
+		await rig.wait(0);
+	};
+
 	it('signs in once for two saves and then uploads both', async function () {
 		await save();
 		await save();
 		nodeassert.equal(rig.sockets.length, 3);
 		rig.authenticate(rig.sockets[2]);
 		await rig.wait(0);
-		nodeassert.deepEqual(
-			rig
-				.sentMessages(rig.sockets[2])
-				.filter((message: any) => message.requestId === 'wasm-save')
-				.map((message: any) => message.type),
-			['upload', 'upload'],
-		);
+		nodeassert.deepEqual(uploadRequests(), ['upload']);
+
+		await refuseUpload();
+		nodeassert.deepEqual(uploadRequests(), ['upload', 'upload']);
+		await refuseUpload();
 	});
 
 	it('plans the next try when its sign-in fails', async function () {
@@ -539,5 +572,482 @@ describe('The save of a remote document while its /cool/collab connection is dow
 		rig.sockets[2].close();
 		await rig.wait(0);
 		nodeassert.equal(rig.waitingTries.length, 1);
+	});
+});
+
+describe('The upload of a remote document that failed', function () {
+	let page: DocumentPage;
+	let rig: CollabReconnectRig;
+	let originalFetch: any;
+	let pageConflictPrompt: any;
+	let pagePostMobileMessage: any;
+	// The status that storage answers to the next uploads.
+	let storageStatus: number;
+	// The number of uploads that reached storage.
+	let storageUploads: number;
+	// The number of times the page showed the conflict choices.
+	let conflictPrompts: number;
+
+	before(async function () {
+		this.timeout(60000);
+		page = await openRemotePage();
+	});
+
+	after(function () {
+		page?.close();
+	});
+
+	beforeEach(async function () {
+		rig = new CollabReconnectRig(page);
+		await rig.signIn();
+
+		storageStatus = 200;
+		storageUploads = 0;
+		originalFetch = page.window.fetch;
+		page.window.fetch = () => {
+			storageUploads++;
+			const status = storageStatus;
+			return Promise.resolve({
+				ok: status === 200,
+				status: status,
+				text: () => Promise.resolve('{}'),
+			});
+		};
+
+		conflictPrompts = 0;
+		pageConflictPrompt = page.map._showCollabConflictPrompt;
+		page.map._showCollabConflictPrompt = () => {
+			conflictPrompts++;
+		};
+
+		// The page tells the native host about a save that failed.
+		pagePostMobileMessage = page.window.postMobileMessage;
+		page.window.postMobileMessage = () => {};
+	});
+
+	afterEach(async function () {
+		page.map._pendingNativeSave = null;
+		// A save that works ends the tries of the page.
+		storageStatus = 200;
+		await save();
+		page.window.fetch = originalFetch;
+		page.map._showCollabConflictPrompt = pageConflictPrompt;
+		page.window.postMobileMessage = pagePostMobileMessage;
+		await rig.remove();
+	});
+
+	// The server gives the page the address for the upload that the page asked for last.
+	const answerUpload = async function (): Promise<void> {
+		rig.receive(rig.sockets[rig.sockets.length - 1], {
+			type: 'upload_url',
+			requestId: 'wasm-save',
+			url: '/put',
+		});
+		await rig.wait(0);
+	};
+
+	// The server saves the document on its own, and the page uploads it.
+	const save = async function (): Promise<void> {
+		page.map.fire('commandresult', {
+			commandName: '.uno:Save',
+			success: true,
+			isAutosave: true,
+		});
+		await rig.wait(0);
+		await answerUpload();
+	};
+
+	// The user saves the document, and the page uploads it.
+	const userSave = async function (): Promise<void> {
+		page.map.fire('commandresult', { commandName: '.uno:Save', success: true });
+		await rig.wait(0);
+		await answerUpload();
+	};
+
+	// The number of uploads that the page asked the server for on its last connection.
+	const uploadRequests = function (): number {
+		return rig
+			.sentMessages(rig.sockets[rig.sockets.length - 1])
+			.filter((message: any) => message.type === 'upload').length;
+	};
+
+	// The timer of the next try fires, and the page uploads the document.
+	const retry = async function (): Promise<void> {
+		rig.startWaitingUpload();
+		await rig.wait(0);
+		await answerUpload();
+	};
+
+	it('is tried again when its timer fires', async function () {
+		storageStatus = 502;
+		await save();
+		nodeassert.equal(rig.waitingUploads.length, 1);
+
+		storageStatus = 200;
+		await retry();
+		nodeassert.equal(storageUploads, 2);
+		nodeassert.equal(rig.waitingUploads.length, 0);
+	});
+
+	it('waits twice as long after each failed try, up to a minute', async function () {
+		storageStatus = 502;
+		await save();
+		const delays = [];
+		for (let tries = 0; tries < 7; tries++) {
+			delays.push(rig.waitingUploads[0].delay);
+			await retry();
+		}
+		nodeassert.deepEqual(
+			delays,
+			[2000, 4000, 8000, 16000, 32000, 60000, 60000],
+		);
+	});
+
+	it('is tried again at once after the connection returns', async function () {
+		storageStatus = 502;
+		await save();
+
+		storageStatus = 200;
+		rig.drop(rig.sockets[0]);
+		rig.authenticate(rig.sockets[1]);
+		await rig.wait(0);
+		await answerUpload();
+		nodeassert.equal(storageUploads, 2);
+		nodeassert.equal(rig.waitingUploads.length, 0);
+	});
+
+	it('is not tried again once a later save uploaded', async function () {
+		storageStatus = 502;
+		await save();
+
+		storageStatus = 200;
+		await save();
+		nodeassert.equal(rig.waitingUploads.length, 0);
+	});
+
+	it('is not tried again after storage reports a conflict', async function () {
+		storageStatus = 409;
+		await save();
+		nodeassert.equal(rig.waitingUploads.length, 0);
+		nodeassert.equal(conflictPrompts, 1);
+	});
+
+	it('shows the conflict choices when a later try finds the file changed in storage', async function () {
+		storageStatus = 502;
+		await save();
+		nodeassert.equal(conflictPrompts, 0);
+
+		storageStatus = 409;
+		await retry();
+		nodeassert.equal(conflictPrompts, 1);
+		nodeassert.equal(rig.waitingUploads.length, 0);
+	});
+
+	it('is not tried again after the page left the connection on purpose', async function () {
+		storageStatus = 502;
+		await save();
+
+		rig.collab.left = true;
+		rig.startWaitingUpload();
+		await rig.wait(0);
+		nodeassert.equal(uploadRequests(), 1);
+		nodeassert.equal(rig.waitingUploads.length, 0);
+		rig.collab.left = false;
+	});
+
+	it('lets a later save upload only after a try that runs has ended', async function () {
+		storageStatus = 502;
+		await save();
+
+		storageStatus = 200;
+		rig.startWaitingUpload();
+		await rig.wait(0);
+		// The engine saves while the try waits for the address of its upload.
+		page.map.fire('commandresult', {
+			commandName: '.uno:Save',
+			success: true,
+			isAutosave: true,
+		});
+		await rig.wait(0);
+		nodeassert.equal(uploadRequests(), 2);
+
+		await answerUpload();
+		nodeassert.equal(uploadRequests(), 3);
+		await answerUpload();
+		nodeassert.equal(storageUploads, 3);
+	});
+
+	it('ends at its time limit when storage gives no answer, and the next save uploads', async function () {
+		const postTimeLimit = 5 * 60 * 1000;
+		const answeringFetch = page.window.fetch;
+		const pageSetTimeout = page.window.setTimeout;
+		let postSignal: any = null;
+		let endPost: any = null;
+		// The time limits that wait. The test ends each one.
+		const timeLimits: any[] = [];
+		page.window.fetch = (_url: string, options: any) => {
+			postSignal = options.signal;
+			return new Promise((_resolve, reject) => {
+				endPost = reject;
+			});
+		};
+		page.window.setTimeout = (callback: any, delay: number) => {
+			if (delay !== postTimeLimit)
+				return pageSetTimeout.call(page.window, callback, delay);
+			timeLimits.push(callback);
+			return 0;
+		};
+
+		try {
+			await save();
+			page.window.fetch = answeringFetch;
+			// The user saves while the upload waits for the answer of storage.
+			page.map.fire('commandresult', {
+				commandName: '.uno:Save',
+				success: true,
+			});
+			await rig.wait(0);
+			nodeassert.equal(uploadRequests(), 1);
+
+			nodeassert.equal(timeLimits.length, 1);
+			timeLimits[0]();
+			await rig.wait(0);
+			nodeassert.equal(postSignal.aborted, true);
+			nodeassert.equal(uploadRequests(), 2);
+
+			await answerUpload();
+			nodeassert.equal(storageUploads, 1);
+			nodeassert.equal(rig.waitingUploads.length, 0);
+		} finally {
+			page.window.setTimeout = pageSetTimeout;
+			page.window.fetch = answeringFetch;
+			// The uploads of the next tests start after this one has ended.
+			if (endPost) endPost(new Error('The test ended'));
+		}
+	});
+
+	it('is not tried again after storage refuses it for good', async function () {
+		storageStatus = 413;
+		await save();
+		nodeassert.equal(rig.waitingUploads.length, 0);
+
+		rig.drop(rig.sockets[0]);
+		rig.authenticate(rig.sockets[1]);
+		await rig.wait(0);
+		nodeassert.equal(uploadRequests(), 0);
+	});
+
+	// The answers that a later try can change, and what each one means.
+	const answersThatPass = [
+		{
+			status: 401,
+			reason: 'the server no longer knew the address of the upload',
+		},
+		{ status: 408, reason: 'storage took too long' },
+		{ status: 410, reason: 'the connection of the upload closed' },
+		{ status: 423, reason: 'another editor held the lock' },
+		{ status: 429, reason: 'storage asked the page to slow down' },
+	];
+	for (const answer of answersThatPass) {
+		it(`is tried again after ${answer.reason} (${answer.status})`, async function () {
+			storageStatus = answer.status;
+			await save();
+			nodeassert.equal(rig.waitingUploads.length, 1);
+
+			storageStatus = 200;
+			await retry();
+			nodeassert.equal(storageUploads, 2);
+			nodeassert.equal(rig.waitingUploads.length, 0);
+		});
+	}
+
+	// The server saves the document on its own, and the server gives the page no address for
+	// the upload.
+	const saveWithoutAddress = async function (
+		permanent: boolean,
+	): Promise<void> {
+		page.map.fire('commandresult', {
+			commandName: '.uno:Save',
+			success: true,
+			isAutosave: true,
+		});
+		await rig.wait(0);
+		rig.receive(rig.sockets[rig.sockets.length - 1], {
+			type: 'upload_error',
+			requestId: 'wasm-save',
+			error: 'no address',
+			permanent: permanent,
+		});
+		await rig.wait(0);
+	};
+
+	it('is not tried again after the server refuses it for good', async function () {
+		await saveWithoutAddress(true);
+		nodeassert.equal(rig.waitingUploads.length, 0);
+
+		rig.drop(rig.sockets[0]);
+		rig.authenticate(rig.sockets[1]);
+		await rig.wait(0);
+		nodeassert.equal(uploadRequests(), 0);
+	});
+
+	it('is tried again after the server could not serve it for now', async function () {
+		await saveWithoutAddress(false);
+		nodeassert.equal(rig.waitingUploads.length, 1);
+
+		await retry();
+		nodeassert.equal(storageUploads, 1);
+		nodeassert.equal(rig.waitingUploads.length, 0);
+	});
+
+	it('is not tried again after the page switched to the server', async function () {
+		storageStatus = 502;
+		await save();
+
+		rig.collab.switchedToServer = true;
+		rig.startWaitingUpload();
+		await rig.wait(0);
+		nodeassert.equal(uploadRequests(), 1);
+		nodeassert.equal(rig.waitingUploads.length, 0);
+		rig.collab.switchedToServer = false;
+	});
+
+	it('is tried again once the server accepts a new access token', async function () {
+		storageStatus = 403;
+		await save();
+		nodeassert.equal(rig.waitingUploads.length, 0);
+
+		storageStatus = 200;
+		rig.receive(rig.sockets[0], { type: 'access_token', accepted: true });
+		await rig.wait(0);
+		await answerUpload();
+		nodeassert.equal(storageUploads, 2);
+	});
+
+	it('is not tried again when the server refuses a new access token', async function () {
+		storageStatus = 403;
+		await save();
+
+		rig.receive(rig.sockets[0], { type: 'access_token', accepted: false });
+		await rig.wait(0);
+		nodeassert.equal(uploadRequests(), 1);
+	});
+
+	it('is tried again after the connection returns when storage refused the access token', async function () {
+		storageStatus = 403;
+		await save();
+
+		storageStatus = 200;
+		rig.drop(rig.sockets[0]);
+		rig.authenticate(rig.sockets[1]);
+		await rig.wait(0);
+		await answerUpload();
+		nodeassert.equal(storageUploads, 2);
+	});
+
+	it('is not tried again after the user chose to overwrite', async function () {
+		rig.collab.lastModifiedTime = 'time of the version that the page saw';
+		page.window._codaForceNextUpload = true;
+		storageStatus = 502;
+		await userSave();
+		nodeassert.equal(rig.waitingUploads.length, 0);
+		nodeassert.ok(page.map._saveFailedPrompt);
+
+		rig.drop(rig.sockets[0]);
+		rig.authenticate(rig.sockets[1]);
+		await rig.wait(0);
+		nodeassert.equal(uploadRequests(), 0);
+	});
+
+	it('is tried again against the version that the page saw', async function () {
+		rig.collab.lastModifiedTime = 'time of the version that the page saw';
+		storageStatus = 502;
+		await save();
+
+		await retry();
+		const uploads = rig
+			.sentMessages(rig.sockets[0])
+			.filter((message: any) => message.type === 'upload');
+		nodeassert.equal(uploads.length, 2);
+		nodeassert.equal(
+			uploads[1].lastModifiedTime,
+			'time of the version that the page saw',
+		);
+		nodeassert.equal(uploads[1].force, undefined);
+	});
+
+	it('shows the conflict choices of a later try while a save of the host waits', async function () {
+		storageStatus = 502;
+		await save();
+
+		page.map._pendingNativeSave = 'quiet';
+		storageStatus = 409;
+		await retry();
+		nodeassert.equal(conflictPrompts, 1);
+		nodeassert.equal(page.map._pendingNativeSave, 'quiet');
+	});
+
+	it('closes the prompt of the failed upload when a later try uploads', async function () {
+		storageStatus = 502;
+		await userSave();
+		nodeassert.ok(page.map._saveFailedPrompt);
+
+		storageStatus = 200;
+		await retry();
+		nodeassert.equal(page.map._saveFailedPrompt, null);
+	});
+
+	it('returns the keyboard focus to the document when a later try uploads', async function () {
+		page.map.focus();
+		const focusOfDocument = page.window.document.activeElement;
+
+		storageStatus = 502;
+		await userSave();
+		await page.waitFor(
+			() => page.window.document.activeElement !== focusOfDocument,
+			'the prompt to take the keyboard focus',
+			1000,
+		);
+
+		storageStatus = 200;
+		await retry();
+		await page.waitFor(
+			() => page.window.document.activeElement === focusOfDocument,
+			'the keyboard focus to return to the document',
+			1000,
+		);
+	});
+
+	it('shows the conflict choices in place of the prompt of the failed upload when a later try finds the file changed in storage', async function () {
+		storageStatus = 502;
+		await userSave();
+		nodeassert.ok(page.map._saveFailedPrompt);
+
+		storageStatus = 409;
+		await retry();
+		nodeassert.equal(page.map._saveFailedPrompt, null);
+		nodeassert.equal(conflictPrompts, 1);
+	});
+
+	it('keeps the prompt of a save that could not write the local file when a later try uploads', async function () {
+		storageStatus = 502;
+		await save();
+		page.map.fire('commandresult', {
+			commandName: '.uno:Save',
+			success: false,
+			result: { value: 'cannot write' },
+		});
+		nodeassert.ok(page.map._saveFailedPrompt);
+
+		storageStatus = 200;
+		await retry();
+		nodeassert.equal(storageUploads, 2);
+		nodeassert.ok(page.map._saveFailedPrompt);
+
+		page.map.uiManager.closeModal(
+			page.map.uiManager.generateModalId('savefailed'),
+			true,
+		);
+		page.map._saveFailedPrompt = null;
 	});
 });

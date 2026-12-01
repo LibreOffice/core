@@ -167,13 +167,26 @@ interface MapInterface extends Evented {
 		errorDetail?: string,
 		fileName?: string,
 		closing?: boolean,
+		uploadFailed?: boolean,
 	): void;
 	_nativeSaveSucceeded(autosave?: boolean): void;
-	_nativeSaveFailed(autosave?: boolean, errorDetail?: string): void;
+	_nativeSaveFailed(
+		autosave?: boolean,
+		errorDetail?: string,
+		storageConflict?: { wasSwitching: boolean },
+		uploadFailed?: boolean,
+	): void;
+	_takeUploadFailedPrompt(
+		focusHandled: boolean,
+	): MapInterface['_saveFailedPrompt'];
+	_closeUploadFailedPrompt(): void;
+	_showCollabConflictPrompt(errorDetail?: string, wasSwitching?: boolean): void;
+	_showConflictOfUploadRetry(errorDetail?: string): void;
 	_saveFailedPrompt: {
 		errorDetail?: string;
 		fileName?: string;
 		closing: boolean;
+		uploadFailed: boolean;
 	} | null;
 
 	_permission: 'edit' | 'readonly' | 'view';

@@ -164,17 +164,136 @@ const _codaNextRetryDelay = function(lastDelay) {
 // The Promise of the sign-in of a reconnect that still runs, or null.
 let _codaSigningIn = null;
 
+// Whether an upload failed and no later upload has reached storage.
+let _codaHasUploadToRetry = false;
+
+// The wait before the next try of the upload to retry, zero until a try fails.
+let _codaUploadRetryDelay = 0;
+
+// The timer of the next try of the upload to retry, or null when no try waits.
+let _codaUploadRetryTimer = null;
+
+// The number of uploads that run or wait for the one before them.
+let _codaUnfinishedUploads = 0;
+
+// Settles when the upload that the page asked for last has ended.
+let _codaLatestUploadEnded = Promise.resolve();
+
+const _codaClearUploadRetryTimer = function() {
+	if (_codaUploadRetryTimer === null)
+		return;
+	app.timerRegistry.clearTimeout(_codaUploadRetryTimer);
+	_codaUploadRetryTimer = null;
+};
+
+// Storage has the local copy, or only the user can decide what storage gets.
+const _codaForgetUploadToRetry = function() {
+	_codaHasUploadToRetry = false;
+	_codaUploadRetryDelay = 0;
+	_codaClearUploadRetryTimer();
+};
+
 const _codaUpload = function(fileBytes, force) {
 	// _codaReconnect signs in only when the connection is down. Every save during a sign-in
 	// starts after that sign-in.
-	_codaReconnect();
-	if (_codaSigningIn) {
-		return _codaSigningIn.then(function() {
+	const upload = function() {
+		const send = function() {
 			return global.collab.uploadFile(fileBytes, force);
-		});
+		};
+		_codaReconnect();
+		return _codaSigningIn ? _codaSigningIn.then(send) : send();
+	};
+
+	const succeeded = function(result) {
+		_codaUnfinishedUploads--;
+		_codaForgetUploadToRetry();
+		map._closeUploadFailedPrompt();
+		return result;
+	};
+
+	// A refused upload and a forced upload end the tries. A 403 waits for a new access token or
+	// for the next connection, and every other failure sets the timer of the next try.
+	const failed = function(err) {
+		const statusesThatPass = [401, 403, 408, 410, 423, 429];
+
+		_codaUnfinishedUploads--;
+		const isUploadRefused = err.permanent || (err.status >= 400 && err.status < 500
+			&& !statusesThatPass.includes(err.status));
+		if (isUploadRefused || force) {
+			_codaForgetUploadToRetry();
+			throw err;
+		}
+
+		_codaHasUploadToRetry = true;
+		_codaClearUploadRetryTimer();
+		const waitsForAccessToken = err.status === 403;
+		if (waitsForAccessToken)
+			throw err;
+
+		_codaUploadRetryDelay = _codaNextRetryDelay(_codaUploadRetryDelay);
+		_codaUploadRetryTimer = app.timerRegistry.setTimeout(
+			'collab-upload-retry', _codaRetryUpload, _codaUploadRetryDelay);
+		throw err;
+	};
+
+	_codaUnfinishedUploads++;
+	// An upload starts when the one before it has ended, so it sends the time of the version
+	// that the one before it put in storage.
+	const uploading = _codaLatestUploadEnded.then(upload).then(succeeded, failed);
+	_codaLatestUploadEnded = uploading.catch(function() {});
+	return uploading;
+};
+
+// The bytes of the local copy of the document, or null when the bridge gives none.
+const _codaReadLocalDocument = function() {
+	return new Promise(function(resolve) {
+		window.bridge.readLocalDocBytes(resolve);
+	}).then(function(base64Text) {
+		if (!base64Text)
+			return null;
+		const binaryText = atob(base64Text);
+		const bytes = new Uint8Array(binaryText.length);
+		for (let i = 0; i < binaryText.length; i++)
+			bytes[i] = binaryText.charCodeAt(i);
+		return bytes;
+	});
+};
+
+// Upload the local copy that storage still lacks. An upload that runs now sends the same local
+// copy, and its result decides about the next try. A try is never forced, so storage answers 409
+// when it has a version that the page has not seen, and the user decides.
+const _codaRetryUpload = function() {
+	_codaClearUploadRetryTimer();
+	if (!_codaHasUploadToRetry || _codaUnfinishedUploads > 0)
+		return;
+
+	const isRemoteDocument = !!window._codaRemoteInfo;
+	const isClosing = global.collab.left;
+	const isOnServer = global.collab.switchedToServer;
+	if (!isRemoteDocument || isClosing || isOnServer || !window.bridge) {
+		_codaForgetUploadToRetry();
+		return;
 	}
 
-	return global.collab.uploadFile(fileBytes, force);
+	_codaReadLocalDocument().then(function(bytes) {
+		if (!bytes) {
+			_codaForgetUploadToRetry();
+			return;
+		}
+		if (_codaUnfinishedUploads > 0)
+			return;
+		return _codaUpload(bytes, false /* force */);
+	}).catch(function(err) {
+		window.app.console.log('CODA: upload retry failed: ' + err.message);
+		if (err.status === 409)
+			map._showConflictOfUploadRetry(err.message);
+	});
+};
+
+// The try starts now, and the waits start from the first one again.
+const _codaRetryUploadAtOnce = function() {
+	_codaUploadRetryDelay = 0;
+	_codaRetryUpload();
 };
 
 // Local save callback shared by COWASM and CODA remote-doc paths.
@@ -245,6 +364,7 @@ const _codaReconnect = function() {
 		if (map.isEditMode())
 			map._sendEditingStarted();
 		global.collab.resendRequests();
+		_codaRetryUploadAtOnce();
 	};
 
 	const retryLater = function(err) {
@@ -261,6 +381,12 @@ const _codaReconnect = function() {
 };
 
 global.collab.onDisconnect = _codaReconnect;
+
+// The server took a new access token, and the uploads that follow go to storage with it.
+global.collab.addNotificationListener(function(msg) {
+	if (msg.type === 'access_token' && msg.accepted)
+		_codaRetryUploadAtOnce();
+});
 
 // The browser reports that the network went away. A page that reconnects closes its connection
 // now, which starts the reconnect.
@@ -378,25 +504,20 @@ if (window.ThisIsTheQtApp || window.ThisIsTheWindowsApp || window.codaRemotePage
 			done();
 			return;
 		}
-		new Promise(function(r) {
-			window.bridge.readLocalDocBytes(r);
-		}).then(function(b64) {
-			if (!b64) {
+		_codaReadLocalDocument().then(function(bytes) {
+			if (!bytes) {
 				done();
 				return;
 			}
-			var bin = atob(b64);
-			var arr = new Uint8Array(bin.length);
-			for (var i = 0; i < bin.length; i++)
-				arr[i] = bin.charCodeAt(i);
 			const force = window._codaForceNextUpload;
 			window._codaForceNextUpload = false;
-			_codaUploadOnSave(arr, 'CODA', force).then(done, (err) => {
+			_codaUploadOnSave(bytes, 'CODA', force).then(done, (err) => {
 				// A save that a switch to server mode asked for always gets its prompt (the
 				// in-process server can report it as its autosave, when it joined one):
 				map._nativeSaveFailed(
 					ev.isAutosave && !err.wasSwitching, err.message,
-					err.status === 409 ? {wasSwitching: err.wasSwitching} : undefined);
+					err.status === 409 ? {wasSwitching: err.wasSwitching} : undefined,
+					true /* the upload failed */);
 			});
 		}, done);
 	});

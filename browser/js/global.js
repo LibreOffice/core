@@ -3056,10 +3056,19 @@ function showWelcomeSVG() {
 					if (url.startsWith('/') && global.collab.coolServer)
 						url = global.collab.coolServer + url;
 					global.app.console.log('Collab upload URL: ' + url);
+					// The POST fails when it gets no answer within 5 minutes.
+					// TODO: make the time limit grow with the size of the document.
+					const postTimeLimit = 5 * 60 * 1000;
+					const postAborter = new AbortController();
+					const postTimeoutId = setTimeout(function() {
+						postAborter.abort();
+						reject(new Error('Collab upload timeout'));
+					}, postTimeLimit);
 					fetch(url, {
 						method: 'POST',
 						body: fileBytes,
-						headers: { 'Content-Type': 'application/octet-stream' }
+						headers: { 'Content-Type': 'application/octet-stream' },
+						signal: postAborter.signal
 					}).then(function(response) {
 						if (response.ok) return response.text();
 						const error = new Error('Upload failed with status '
@@ -3077,12 +3086,16 @@ function showWelcomeSVG() {
 
 						global.collab.lastModifiedTime = result && result.LastModifiedTime;
 						return result;
-					}).then(resolve).catch(reject);
+					}).then(resolve).catch(reject).finally(function() {
+						clearTimeout(postTimeoutId);
+					});
 				} else if (msg.type === 'upload_error') {
 					clearTimeout(timeoutId);
 					global.collab.removeNotificationListener(listener);
-					reject(new Error('Collab upload error: '
-						+ (msg.error || 'Unknown error')));
+					const error = new Error('Collab upload error: '
+						+ (msg.error || 'Unknown error'));
+					error.permanent = !!msg.permanent;
+					reject(error);
 				}
 			};
 			global.collab.addNotificationListener(listener);

@@ -259,4 +259,112 @@ describe('Save results in the desktop apps', function () {
 		nodeassert.deepStrictEqual(prompts, []);
 		nodeassert.deepStrictEqual(posted, []);
 	});
+
+	describe('with the prompt of a failed save open', function () {
+		let closedModals: string[];
+		let finishedCloses: number;
+
+		beforeEach(function () {
+			closedModals = [];
+			finishedCloses = 0;
+			map.uiManager = {
+				generateModalId: (id: string) => 'modal-' + id,
+				closeModal: (id: string) => {
+					closedModals.push(id);
+				},
+			};
+			map._finishClose = () => {
+				finishedCloses++;
+			};
+		});
+
+		it('close the prompt once storage has the document', function () {
+			map._saveFailedPrompt = {
+				errorDetail: 'status 502',
+				closing: false,
+				uploadFailed: true,
+			};
+			map._closeUploadFailedPrompt();
+			nodeassert.deepStrictEqual(closedModals, ['modal-savefailed']);
+			nodeassert.strictEqual(map._saveFailedPrompt, null);
+			nodeassert.strictEqual(finishedCloses, 0);
+			nodeassert.deepStrictEqual(posted, []);
+		});
+
+		it('end the close that waited on the prompt once storage has the document', function () {
+			map._saveFailedPrompt = {
+				errorDetail: 'status 502',
+				closing: true,
+				uploadFailed: true,
+			};
+			map._closeUploadFailedPrompt();
+			nodeassert.deepStrictEqual(closedModals, ['modal-savefailed']);
+			nodeassert.strictEqual(finishedCloses, 1);
+		});
+
+		it('keep the prompt of a save that could not write the local file, and the close that waits on it', function () {
+			const prompt = {
+				errorDetail: 'cannot write',
+				closing: true,
+				uploadFailed: false,
+			};
+			map._saveFailedPrompt = prompt;
+			map._closeUploadFailedPrompt();
+			nodeassert.deepStrictEqual(closedModals, []);
+			nodeassert.strictEqual(map._saveFailedPrompt, prompt);
+			nodeassert.strictEqual(finishedCloses, 0);
+		});
+
+		it('keep the prompt of a Save As that could not write its file', function () {
+			const prompt = {
+				fileName: 'chosen name.odt',
+				closing: false,
+				uploadFailed: false,
+			};
+			map._saveFailedPrompt = prompt;
+			map._closeUploadFailedPrompt();
+			nodeassert.deepStrictEqual(closedModals, []);
+			nodeassert.strictEqual(map._saveFailedPrompt, prompt);
+		});
+
+		it('show the conflict choices in place of the prompt when a later try finds the file changed in storage', function () {
+			map._saveFailedPrompt = {
+				errorDetail: 'status 502',
+				closing: false,
+				uploadFailed: true,
+			};
+			map._showConflictOfUploadRetry('status 409');
+			nodeassert.deepStrictEqual(closedModals, ['modal-savefailed']);
+			nodeassert.strictEqual(map._saveFailedPrompt, null);
+			nodeassert.deepStrictEqual(conflictPrompts, ['status 409']);
+			nodeassert.deepStrictEqual(posted, []);
+		});
+
+		it('cancel the close that waited on the prompt when a later try finds the file changed in storage', function () {
+			map._saveFailedPrompt = {
+				errorDetail: 'status 502',
+				closing: true,
+				uploadFailed: true,
+			};
+			map._showConflictOfUploadRetry('status 409');
+			nodeassert.deepStrictEqual(closedModals, ['modal-savefailed']);
+			nodeassert.deepStrictEqual(conflictPrompts, ['status 409']);
+			nodeassert.deepStrictEqual(posted, ['CLOSE_CANCELLED']);
+			nodeassert.strictEqual(finishedCloses, 0);
+		});
+
+		it('keep the prompt of a save that could not write the local file when a later try finds the file changed in storage', function () {
+			const prompt = {
+				errorDetail: 'cannot write',
+				closing: true,
+				uploadFailed: false,
+			};
+			map._saveFailedPrompt = prompt;
+			map._showConflictOfUploadRetry('status 409');
+			nodeassert.deepStrictEqual(closedModals, []);
+			nodeassert.strictEqual(map._saveFailedPrompt, prompt);
+			nodeassert.deepStrictEqual(conflictPrompts, ['status 409']);
+			nodeassert.deepStrictEqual(posted, []);
+		});
+	});
 });

@@ -3134,12 +3134,13 @@ server -> client messages on /cool/collab/ws
     (/cool/collab/put?token=<one-shot-token>&WOPISrc=<wopi-url>, without host and
     without service root).
 
-{"type":"upload_error","stream":"<name>","requestId":"<id>","error":"<text>"}
+{"type":"upload_error","stream":"<name>","requestId":"<id>","error":"<text>"[,"permanent":true]}
 
     Reply to a client-sent {"type":"upload"} that cannot be served ("Upload only supported for
     contents stream", "The host allows this user no writes", "The upload has neither
     lastModifiedTime nor force", "The upload has a lastModifiedTime that cannot go into a header",
-    "Session expired", "Server shutting down").
+    "Session expired", "Server shutting down").  With "permanent":true, a repeat of the request
+    gets the same reply while the rights of the user stay as they are.
 
 {"type":"access_token","accepted":<bool>}
 
@@ -3245,7 +3246,8 @@ Clients use the addresses as they get them, so a later server can change their f
 
     POST.  Accepts modified document body bytes from a peer that requested an upload URL via
     {"type":"upload"}.  Same one-shot token semantics and replies, plus 409 as described for
-    {"type":"upload"}, and 413 for a body larger than storage.wopi.max_file_size.  On success,
+    {"type":"upload"}, 423 while another editor holds the lock, and 413 for a body larger than
+    storage.wopi.max_file_size.  On success,
     the reply is 200 with the integrator's PutFile answer (or with
     only the "LastModifiedTime", when the integrator answered with a temporary error, or not at all,
     but storage has the uploaded version).
