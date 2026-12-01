@@ -398,6 +398,7 @@ public:
     bool m_bNoAlign : 1;              // HTML tag doesn't allow ALIGN=...
     bool m_bClearLeft : 1;            // <BR CLEAR=LEFT> write at end of paragraph
     bool m_bClearRight : 1;           // <BR CLEAR=RIGHT> write at end of paragraph
+    bool m_bNoHyphensAuto : 1;        // apply only hyphens: manual (e.g. for compound-based hyph.)
 
     // others
 

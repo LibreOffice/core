@@ -12,6 +12,7 @@
 #include <memory>
 
 #include <com/sun/star/document/XTypeDetection.hpp>
+#include <com/sun/star/linguistic2/XHyphenator.hpp>
 #include <com/sun/star/table/TableBorder2.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 
@@ -22,6 +23,7 @@
 #include <vcl/graphicfilter.hxx>
 #include <vcl/dibtools.hxx>
 #include <editeng/brushitem.hxx>
+#include <editeng/unolingu.hxx>
 #include <test/commontesttools.hxx>
 
 #include <wrtsh.hxx>
@@ -1642,7 +1644,94 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testHTML_174715)
 
     // check disabled hyphenation in character style "strong"
     OUString sStyle = getXPathContent(pDoc, "/html/head/style");
-    CPPUNIT_ASSERT(sStyle.indexOf("strong { hyphens: manual") != -1);
+    CPPUNIT_ASSERT(sStyle.indexOf("strong { hyphens: none") != -1);
+}
+
+CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testHTML_174717)
+{
+    createSwDoc("tdf174717.fodt");
+    save(TestFilter::HTML_WRITER);
+
+    htmlDocUniquePtr pHtmlDoc = parseHtml(maTempFile);
+    CPPUNIT_ASSERT(pHtmlDoc);
+
+    // enabled loext:compound-based results in manual hyphenation
+    // and automatic insertion of soft hyphens
+
+    OUString aPath = getXPath(pHtmlDoc, "/html/body/p[1]", "style");
+    CPPUNIT_ASSERT(
+        aPath.indexOf("hyphens: manual; hyphenate-limit-chars: 7 3 4; hyphenate-limit-lines: "
+                      "no-limit; hyphenate-limit-last: none")
+        != -1);
+
+    aPath = getXPath(pHtmlDoc, "/html/body/p[2]", "style");
+    CPPUNIT_ASSERT(
+        aPath.indexOf("hyphens: manual; hyphenate-limit-chars: 5 2 2; hyphenate-limit-lines: "
+                      "no-limit; hyphenate-limit-last: none;")
+        != -1);
+
+    aPath = getXPath(pHtmlDoc, "/html/body/p[3]", "style");
+    CPPUNIT_ASSERT(
+        aPath.indexOf("hyphens: manual; hyphenate-limit-chars: 5 2 2; hyphenate-limit-lines: "
+                      "no-limit; hyphenate-limit-last: none;")
+        != -1);
+
+    // headers and strong: no attribute "style"
+    assertXPathNoAttribute(pHtmlDoc, "/html/body/h3[1]", "style");
+    assertXPathNoAttribute(pHtmlDoc, "/html/body/h3[2]", "style");
+    assertXPathNoAttribute(pHtmlDoc, "/html/body/h3[3]", "style");
+    assertXPathNoAttribute(pHtmlDoc, "/html/body/p[3]/strong", "style");
+
+    // check disabled hyphenation in character style "strong"
+    OUString sStyle = getXPathContent(pHtmlDoc, "/html/head/style");
+    CPPUNIT_ASSERT(sStyle.indexOf("strong { hyphens: none") != -1);
+
+    // check hyphenator
+
+    uno::Reference<linguistic2::XHyphenator> xHyphenator = LinguMgr::GetHyphenator();
+    if (!xHyphenator->hasLocale(lang::Locale(u"en"_ustr, u"US"_ustr, OUString())))
+        return;
+
+    // check soft hyphens
+
+    // minimum word char: 7 (except, not ex-cept)
+    // minLead: 3 (celes-tial, not ce-les-tial)
+    // minTrail: 4 (Dif-ferent, atmos-phere, not Dif-fer-ent, at-mos-phere)
+    // hyphenate last paragraph word: atmos-phere
+    // hyphenate capitalized words: Dif-fe-rent, SUR-FACE
+    auto aContent = getXPathContent(pHtmlDoc, "/html/body/p[1]");
+    CPPUNIT_ASSERT_EQUAL(u"\nThe Earth is no Dif­ferent to any other celes­tial body out\n"
+                         "there in space. It merely moves along in space iner­tially. Even\n"
+                         "just one inch above the SUR­FACE of the Earth is space, except\n"
+                         "that it has an atmos­phere."_ustr,
+                         aContent);
+
+    // hyphenate last paragraph word: at-mos-phere
+    // hyphenate capitalized word: Dif-fe-rent
+    // do not hyphenate CAPS: SURFACE
+    // hyphenate word formatted with multiple text spans: ce-les-tial
+    aContent = getXPathContent(pHtmlDoc, "/html/body/p[2]");
+    CPPUNIT_ASSERT_EQUAL(u"\nThe Earth is no Dif­fer­ent to any other ce­les­tial\n"
+                         u"body out there in space. It merely moves along in space in­er­tially.\n"
+                         "Even just one inch above the SURFACE of the Earth is space,\n"
+                         "ex­cept that it has an\nat­mos­phere."_ustr,
+                         aContent);
+
+    // do not hyphenate the last word: atmosphere, not at-mos-phere
+    aContent = getXPathContent(pHtmlDoc, "/html/body/p[3]");
+    CPPUNIT_ASSERT_EQUAL(u"\nThe Earth is no Dif­fer­ent to any other ce­les­tial\n"
+                         "body out there in space. It merely moves along in space in­er­tially.\n"
+                         "Even just one inch above the sur­face of the Earth is space,\n"
+                         "ex­cept that it has an atmosphere."_ustr,
+                         aContent);
+
+    // check direct formatting with disabled hyphenation (SvxNoHyphen)
+    assertXPath(pHtmlDoc, "/html/body/p[2]/span", "style", u"hyphens: none;");
+    aContent = getXPathContent(pHtmlDoc, "/html/body/p[2]/span");
+    CPPUNIT_ASSERT_EQUAL(u"ex­cept"_ustr, aContent);
+
+    // check three spans on the same hyphenated word (in-er-tially)
+    assertXPath(pHtmlDoc, "/html/body/p[2]/u", 3);
 }
 
 CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testReqifNoTargetInA)

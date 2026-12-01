@@ -19,6 +19,8 @@
 
 #include <hintids.hxx>
 #include <com/sun/star/i18n/ScriptType.hpp>
+#include <com/sun/star/i18n/WordType.hpp>
+#include <unotools/linguprops.hxx>
 #include <i18npool/breakiterator.hxx>
 #include <comphelper/string.hxx>
 #include <utility>
@@ -46,6 +48,7 @@
 #include <editeng/langitem.hxx>
 #include <editeng/frmdiritem.hxx>
 #include <editeng/opticalsizingitem.hxx>
+#include <editeng/nhypitem.hxx>
 #include <fchrfmt.hxx>
 #include <fmtautofmt.hxx>
 #include <fmtfsize.hxx>
@@ -1330,6 +1333,11 @@ HTMLOnOffState HTMLEndPosLst::GetHTMLItemState( const SfxPoolItem& rItem )
                                                          : HTML_OFF_VALUE;
         break;
 
+    case RES_CHRATR_NOHYPHEN:
+        eState = rItem.StaticWhichCast(RES_CHRATR_NOHYPHEN).GetValue() ? HTML_ON_VALUE
+                                                         : HTML_OFF_VALUE;
+        break;
+
     case RES_CHRATR_COLOR:
         eState = HTML_COLOR_VALUE;
         break;
@@ -1414,6 +1422,7 @@ bool HTMLEndPosLst::ExistsOffTagItem( sal_uInt16 nWhich, sal_Int32 nStartPos,
 {
     if( nWhich != RES_CHRATR_CROSSEDOUT &&
         nWhich != RES_CHRATR_UNDERLINE &&
+        nWhich != RES_CHRATR_NOHYPHEN &&
         nWhich != RES_CHRATR_BLINK )
     {
         return false;
@@ -1428,6 +1437,7 @@ bool HTMLEndPosLst::ExistsOffTagItem( sal_uInt16 nWhich, sal_Int32 nStartPos,
             sal_uInt16 nTstWhich = rItem.Which();
             if( (nTstWhich == RES_CHRATR_CROSSEDOUT ||
                  nTstWhich == RES_CHRATR_UNDERLINE ||
+                 nTstWhich == RES_CHRATR_NOHYPHEN ||
                  nTstWhich == RES_CHRATR_BLINK) &&
                 HTML_OFF_VALUE == GetHTMLItemState(rItem) )
             {
@@ -2063,6 +2073,9 @@ SwHTMLWriter& OutHTML_SwTextNode( SwHTMLWriter& rWrt, const SwContentNode& rNode
     const OUString& rStr = pNd->GetText();
     sal_Int32 nEnd = rStr.getLength();
 
+    // end of the actual word for hyphenating with soft hyphens
+    sal_Int32 nWordEnd = -1;
+
     // special case: empty node and HR style (horizontal rule)
     //               output a <HR>, only
     SwPoolFormatId nPoolId = pNd->GetAnyFormatColl().GetPoolFormatId();
@@ -2417,8 +2430,47 @@ SwHTMLWriter& OutHTML_SwTextNode( SwHTMLWriter& rWrt, const SwContentNode& rNode
     }
 
     {
+        uno::Reference< linguistic2::XHyphenator >  xHyph;
+        const SvxAdjustItem& rAdj = pNd->GetSwAttrSet().Get(RES_PARATR_ADJUST);
+        bool bCompoundBased = rAdj.GetCompoundBased();
+        const SvxHyphenZoneItem& rHyphZone = pNd->GetSwAttrSet().Get(RES_PARATR_HYPHENZONE);
+        ::css::uno::Sequence< ::css::beans::PropertyValue > aHyphProperties(6);
+        if( bCompoundBased && rHyphZone.IsHyphen() )
+        {
+            xHyph = ::GetHyphenator();
+            ::css::beans::PropertyValue *pVal = aHyphProperties.getArray();
+            pVal[0].Name    = UPN_HYPH_MIN_LEADING;
+            pVal[0].Handle  = UPH_HYPH_MIN_LEADING;
+            pVal[0].Value   <<= sal_Int16(rHyphZone.GetMinLead());
+
+            pVal[1].Name    = UPN_HYPH_MIN_TRAILING;
+            pVal[1].Handle  = UPH_HYPH_MIN_TRAILING;
+            pVal[1].Value   <<= sal_Int16(rHyphZone.GetMinTrail());
+
+            pVal[2].Name    = UPN_HYPH_NO_CAPS;
+            pVal[2].Handle  = UPH_HYPH_NO_CAPS;
+            pVal[2].Value   <<= rHyphZone.IsNoCapsHyphenation();
+
+            pVal[3].Name    = UPN_HYPH_MIN_WORD_LENGTH;
+            pVal[3].Handle  = UPH_HYPH_MIN_WORD_LENGTH;
+            pVal[3].Value   <<= sal_Int16(rHyphZone.GetMinWordLength());
+
+            pVal[4].Name    = UPN_HYPH_COMPOUND_MIN_LEADING;
+            pVal[4].Handle  = UPH_HYPH_COMPOUND_MIN_LEADING;
+            pVal[4].Value   <<= sal_Int16(rHyphZone.GetCompoundMinLead());
+
+            pVal[5].Name    = UPN_HYPH_COMPOUND_MIN_TRAILING;
+            pVal[5].Handle  = UPH_HYPH_COMPOUND_MIN_TRAILING;
+            pVal[5].Value   <<= sal_Int16(rHyphZone.GetCompoundMinTrail());
+        }
+
         // Tabs are leading till there is a non-tab since the start of the paragraph.
         bool bLeadingTab = true;
+        // Word and hyphenated word for inserting soft hyphens optionally
+        OUString sWord, sHyphenatedWord;
+        sal_Int32 nWordStart = 0;
+        sal_Int32 nBreakPoint = 0;
+
         for( ; nStrPos < nEnd; nStrPos++ )
         {
             // output the frames that are anchored to the current position
@@ -2502,6 +2554,60 @@ SwHTMLWriter& OutHTML_SwTextNode( SwHTMLWriter& rWrt, const SwContentNode& rNode
 
             if( bOutChar )
             {
+                LanguageType eLang;
+                if( aFormatInfo.moItemSet )
+                {
+                    const SvxLanguageItem& rLangItem = aFormatInfo.moItemSet->Get(
+                                    SwHTMLWriter::GetLangWhichIdFromScript(rWrt.m_nCSS1Script));
+                    eLang = rLangItem.GetLanguage();
+                }
+                else
+                    eLang = rWrt.m_eLang;
+
+                // when "Split compound words" is enabled in paragraph alignment pane,
+                // export words with soft hyphens to support web browsers to hyphenate
+                // web pages without hyphenation dictionaries and/or without using
+                // ad hoc or missing implementation of hyphenation settings
+
+                // skip characters of the actual word, also spaces
+                if( xHyph.is() && nWordEnd < nStrPos && rStr[nStrPos] != ' ' &&
+                        xHyph->hasLocale( g_pBreakIt->GetLocale( eLang ) ) )
+                {
+                    i18n::Boundary aBound = g_pBreakIt->GetBreakIter()->getWordBoundary(
+                            rStr, nStrPos,
+                            g_pBreakIt->GetLocale( eLang ),
+                            i18n::WordType::DICTIONARY_WORD, true );
+
+                    // do not repeat word boundary detection
+                    nWordStart = aBound.startPos;
+                    nWordEnd = aBound.endPos;
+                    sHyphenatedWord = "";
+                    nBreakPoint = 0;
+
+                    // skip too short words
+                    if( rHyphZone.GetMinWordLength() <= nWordEnd - nWordStart )
+                    {
+                        sWord = rStr.copy( nWordStart, nWordEnd - nWordStart );
+
+                        uno::Reference< linguistic2::XPossibleHyphens > xPossibleHyphens;
+
+                        // skip hyphenation of the last paragraph word, if needed
+                        // FIXME simple last paragraph word detection:
+                        // maximum two extra characters after the word
+                        if ( !rHyphZone.IsNoLastWordHyphenation() || nWordEnd < nEnd - 3 )
+                        {
+                            xPossibleHyphens = xHyph->createPossibleHyphens( sWord,
+                                    g_pBreakIt->GetLocale( eLang ),
+                                    aHyphProperties );
+                        }
+
+                        // if the word is hyphenated, store all the break points
+                        // and re-check them later
+                        if( xPossibleHyphens.is() )
+                            sHyphenatedWord = xPossibleHyphens->getPossibleHyphens();
+                    }
+                }
+
                 sal_uInt32 c = rStr[nStrPos];
                 if( rtl::isHighSurrogate(c) && nStrPos < nEnd - 1 )
                 {
@@ -2577,6 +2683,32 @@ SwHTMLWriter& OutHTML_SwTextNode( SwHTMLWriter& rWrt, const SwContentNode& rNode
                         if (!bConsumed)
                         {
                             HTMLOutFuncs::Out_Char(rWrt.Strm(), c);
+
+                            // write a soft hyphen, if needed
+                            sal_Int32 nWordPos = nStrPos - nWordStart + 1;
+                            if( xHyph && nWordPos > 0 &&
+                                            nWordPos + nBreakPoint < sHyphenatedWord.getLength() &&
+                                            sHyphenatedWord[nWordPos + nBreakPoint] == '=' )
+                            {
+                                nBreakPoint++;
+                                css::uno::Reference< css::linguistic2::XHyphenatedWord >  xHyphWord;
+                                xHyphWord = xHyph->hyphenate( sWord,
+                                                g_pBreakIt->GetLocale( eLang ),
+                                                nWordPos,
+                                                aHyphProperties );
+
+                                // verify the hyphenation break, because getPossibleHyphens() is
+                                // incomplete: nor capitalization, nor compound-related settings
+                                // haven't been calculated in it, yet
+                                // remove also the break points with alternative spelling
+                                // FIXME support hyphenation with alternative spelling in HTML, too
+                                if( xHyphWord.is() &&
+                                    xHyphWord->getHyphenationPos() == nWordPos - 1 &&
+                                    !xHyphWord->isAlternativeSpelling() )
+                                {
+                                    HTMLOutFuncs::Out_Char(rWrt.Strm(), 0x00AD);
+                                }
+                            }
                         }
                     }
 
@@ -2895,6 +3027,31 @@ static SwHTMLWriter& OutHTML_SvxLanguage( SwHTMLWriter& rWrt, const SfxPoolItem&
 
     return rWrt;
 }
+
+static SwHTMLWriter& OutHTML_SvxNoHyphen( SwHTMLWriter& rWrt, const SfxPoolItem& rHt )
+{
+    if( rWrt.m_bOutOpts )
+        return rWrt;
+
+    if( !static_cast<const SvxNoHyphenItem&>(rHt).GetValue() )
+        return rWrt;
+
+    if( rWrt.m_bTagOn )
+    {
+        // "none" will skip the soft hyphens inserted automatically
+        OString sOut = "<" + rWrt.GetNamespace() + OOO_STRING_SVTOOLS_HTML_span " "
+                       OOO_STRING_SVTOOLS_HTML_O_style "=\"hyphens: none;\">";
+        rWrt.Strm().WriteOString( sOut );
+    }
+    else
+    {
+        HTMLOutFuncs::Out_AsciiTag( rWrt.Strm(), Concat2View(rWrt.GetNamespace() +
+                                OOO_STRING_SVTOOLS_HTML_span), false );
+    }
+
+    return rWrt;
+}
+
 static SwHTMLWriter& OutHTML_SwWeight( SwHTMLWriter& rWrt, const SfxPoolItem& rHt )
 {
     if( rWrt.m_bOutOpts )
@@ -3270,6 +3427,8 @@ static SwHTMLWriter& OutHTML_SvxAdjust( SwHTMLWriter& rWrt, const SfxPoolItem& r
         rWrt.Strm().WriteOString( sOut );
     }
 
+    rWrt.m_bNoHyphensAuto = rAdjust.GetCompoundBased();
+
     return rWrt;
 }
 
@@ -3297,7 +3456,7 @@ const SwAttrFnTab aHTMLAttrFnTab = {
 /* RES_CHRATR_WORDLINEMODE  */      nullptr,
 /* RES_CHRATR_AUTOKERN  */          nullptr,
 /* RES_CHRATR_BLINK */              OutHTML_SwBlink,
-/* RES_CHRATR_NOHYPHEN  */          nullptr, // New: don't hyphenate
+/* RES_CHRATR_NOHYPHEN  */          OutHTML_SvxNoHyphen, // New: don't hyphenate
 /* RES_CHRATR_UNUSED2 */            nullptr,
 /* RES_CHRATR_BACKGROUND */         OutHTML_CSS1Attr, // New: character background
 /* RES_CHRATR_CJK_FONT */           OutHTML_SvxFont,

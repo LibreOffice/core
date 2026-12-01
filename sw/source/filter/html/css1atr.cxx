@@ -2637,8 +2637,10 @@ static SwHTMLWriter& OutCSS1_SvxBlink( SwHTMLWriter& rWrt, const SfxPoolItem& rH
 
 static SwHTMLWriter& OutCSS1_SvxNoHyphen( SwHTMLWriter& rWrt, const SfxPoolItem& rHt )
 {
+    // disable hyphenation in the character style completely
+    // to skip the soft hyphens inserted automatically later
     if ( static_cast<const SvxNoHyphenItem&>(rHt).GetValue() )
-        rWrt.OutCSS1_PropertyAscii( sCSS1_P_hyphens, sCSS1_PV_manual );
+        rWrt.OutCSS1_PropertyAscii( sCSS1_P_hyphens, sCSS1_PV_none );
 
     return rWrt;
 }
@@ -2699,6 +2701,9 @@ static SwHTMLWriter& OutCSS1_SvxAdjust( SwHTMLWriter& rWrt, const SfxPoolItem& r
 {
     // Export Alignment in Style-Option only if the Tag does not allow ALIGN=xxx
     // or if the align value is accepted by CSS text-align, but not ALIGN
+
+    rWrt.m_bNoHyphensAuto = static_cast<const SvxAdjustItem&>(rHt).GetCompoundBased();
+
     auto fnUseAlignAttr = [&] {
         switch(static_cast<const SvxAdjustItem&>(rHt).GetAdjust())
         {
@@ -2742,7 +2747,9 @@ static SwHTMLWriter& OutCSS1_SvxHyphenZone( SwHTMLWriter& rWrt, const SfxPoolIte
     // Note: "hyphens: manual;" is default in HTML. It allows hyphenation only at soft
     // hyphen (U+00AD) characters. Use it here only for disabling enabled automatic hyphenation.
     const SvxHyphenZoneItem& rHyphZone = static_cast<const SvxHyphenZoneItem&>(rHt);
-    std::string_view pStr = rHyphZone.IsHyphen() ? sCSS1_PV_auto : sCSS1_PV_manual;
+    std::string_view pStr = rHyphZone.IsHyphen() && !rWrt.m_bNoHyphensAuto
+            ? sCSS1_PV_auto
+            : sCSS1_PV_manual;
     rWrt.OutCSS1_PropertyAscii( sCSS1_P_hyphens, pStr );
 
     // export the hyphenation constraints for the automatic hyphenation
