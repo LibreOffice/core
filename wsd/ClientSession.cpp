@@ -1240,6 +1240,12 @@ LinkedFiles::Answer* ClientSession::linkedFileAnswer(const std::string& id)
     return docBroker ? docBroker->getLinkedFiles().answer(getId(), id) : nullptr;
 }
 
+void ClientSession::askLinkedFilesStatus(const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    if (_isTextDocument && _linkedFilesEnabled && canChangeDocument())
+        askLinkedFilesList({ LinkedFilesListPurpose::Status, {}, false }, docBroker);
+}
+
 void ClientSession::tellLinkedFiles()
 {
     // The client is sent the remote links list again when what it is told changed, so the files
@@ -5580,6 +5586,15 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
         return forwardToClient(payload);
     }
 #endif // !MOBILEAPP
+    else if (tokens.equals(0, "linkedfileschanged:"))
+    {
+#if !MOBILEAPP
+        // The document links to other files now, the chapter the user inserted for example:
+        // every view that may change it is told how the files are.
+        docBroker->askLinkedFilesStatus();
+#endif // !MOBILEAPP
+        return true;
+    }
     else if (tokens.equals(0, "linkedfilesrefresh:"))
     {
 #if !MOBILEAPP

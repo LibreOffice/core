@@ -99,6 +99,7 @@ all_la_unit_tests = \
 	unit-linked-files-moved-check.la \
 	unit-linked-files-read-only.la \
 	unit-linked-files-other-kind.la \
+	unit-linked-files-pick.la \
 	unit-link-post-disabled.la \
 	unit-preview-endpoint.la \
 	unit-wopi.la \
@@ -402,6 +403,8 @@ unit_linked_files_read_only_la_SOURCES = UnitLinkedFilesReadOnly.cpp
 unit_linked_files_read_only_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_linked_files_other_kind_la_SOURCES = UnitLinkedFilesOtherKind.cpp
 unit_linked_files_other_kind_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
+unit_linked_files_pick_la_SOURCES = UnitLinkedFilesPick.cpp
+unit_linked_files_pick_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_link_post_disabled_la_SOURCES = UnitLinkPostDisabled.cpp
 unit_link_post_disabled_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_preview_endpoint_la_SOURCES = UnitPreviewEndpoint.cpp

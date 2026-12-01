@@ -2169,6 +2169,9 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorInsertLinkTarge
     // And the section shows the copy:
     uno::Reference<text::XTextContent> xContent(xSection, uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT_EQUAL(u"Text of the chapter file"_ustr, xContent->getAnchor()->getString());
+    // And the host is told that the document links to another file. Without the fix in place,
+    // it was not told, so it could not tell its clients.
+    CPPUNIT_ASSERT_EQUAL(1, aView.m_nLinkedFilesChanged);
     // And the host knows the file by the path it gave, as plain text, not percent-encoded as
     // "chapters/in%20storage.odt":
     tools::JsonWriter aJson;

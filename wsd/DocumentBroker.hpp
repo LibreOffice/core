@@ -896,6 +896,10 @@ public:
     void linkedFilesChanged(const std::string& tag) { _remoteLinks.refreshFiles(*this, tag); }
     void linkedFilesChanged() { _remoteLinks.refreshFiles(*this); }
 
+    /// The document links to other files now: every view that may change it asks the kit for
+    /// them, and is told how they are.
+    void askLinkedFilesStatus();
+
     /// What the document keeps of the linked files changed: the views other than tag are sent
     /// the remote links list again, when it changed.
     void linkedFilesChangedForOthers(const std::string& tag)

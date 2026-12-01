@@ -1419,7 +1419,18 @@ enum class COKitCallbackType
      * Sent only to a view that moves the cell cursor locally, in place of
      * COKitCallbackType::CELL_CURSOR and COKitCallbackType::CELL_SELECTION.
      */
-    CELL_CURSOR_STATE = 86
+    CELL_CURSOR_STATE = 86,
+
+    /**
+     * The document links to other files than before: a section that links
+     * to a file was inserted, for example the chapter the user picked with
+     * Insert > File in the Navigator of a master document.
+     *
+     * Sent to the view that made the change, once the document links to the
+     * file. The payload is an empty JSON object, {}; getLinkedFiles() gives
+     * the files the document links to now.
+     */
+    LINKED_FILES_CHANGED = 87
 };
 
 enum class COKitKeyEventType
@@ -1619,6 +1630,8 @@ static inline const char* kitCallbackTypeToString(COKitCallbackType eType)
         return "KIT_CALLBACK_CELL_VIEW_SELECTION";
     case COKitCallbackType::CELL_CURSOR_STATE:
         return "KIT_CALLBACK_CELL_CURSOR_STATE";
+    case COKitCallbackType::LINKED_FILES_CHANGED:
+        return "KIT_CALLBACK_LINKED_FILES_CHANGED";
     }
 
     assert(!"Unknown COKitCallbackType type.");

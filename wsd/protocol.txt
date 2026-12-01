@@ -467,7 +467,12 @@ linkedfile list
     it, so that the Navigator of a master document offers Insert > File: the
     user picks the file in the storage, see 'linkpicker:'. An integration
     whose page does not answer UI_PickLinkedFile leaves Insert > File doing
-    nothing.
+    nothing. Once the Navigator inserted the section that links to the picked
+    file, the kit tells the server
+        linkedfileschanged: {}
+    which the server does not forward to the client: every view that may
+    change the document asks the kit for its linked files, and each is sent
+    the remote links list with the new file.
 
 linkedfile relink id=<path> path=<new path>
 

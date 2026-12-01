@@ -90,6 +90,8 @@ public:
     /// Number of REFRESH_LINKED_FILES callbacks, and the payload of the last one.
     int m_nRefreshLinkedFiles = 0;
     OString m_aRefreshLinkedFiles;
+    /// Number of LINKED_FILES_CHANGED callbacks.
+    int m_nLinkedFilesChanged = 0;
     /// The payload of the last error report.
     OString m_aErrorReport;
     bool m_bCursorVisible = false;

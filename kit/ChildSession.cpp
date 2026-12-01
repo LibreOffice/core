@@ -8029,6 +8029,9 @@ void ChildSession::loKitCallback(const COKitCallbackType type, const std::string
         // The files to give fresh copies of go with the request.
         sendTextFrame("linkedfilesrefresh: " + getLinkedFilesToRefreshJson(payload));
         break;
+    case COKitCallbackType::LINKED_FILES_CHANGED:
+        sendTextFrame("linkedfileschanged: " + payload);
+        break;
     case COKitCallbackType::COMMENT:
     {
         sendTextFrame("comment: " + payload);

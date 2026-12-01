@@ -8931,6 +8931,16 @@ void DocumentBroker::broadcastMessageToOthers(const std::string& message,
     }
 }
 
+#if !MOBILEAPP
+void DocumentBroker::askLinkedFilesStatus()
+{
+    ASSERT_CORRECT_THREAD();
+
+    for (const auto& sessionIt : _sessions)
+        sessionIt.second->askLinkedFilesStatus(shared_from_this());
+}
+#endif // !MOBILEAPP
+
 void DocumentBroker::processBatchUpdates()
 {
 #if !MOBILEAPP

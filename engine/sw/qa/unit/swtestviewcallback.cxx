@@ -231,6 +231,11 @@ void SwTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             m_aRefreshLinkedFiles = aPayload;
             break;
         }
+        case COKitCallbackType::LINKED_FILES_CHANGED:
+        {
+            ++m_nLinkedFilesChanged;
+            break;
+        }
         case COKitCallbackType::ERROR_REPORT:
         {
             m_aErrorReport = aPayload;

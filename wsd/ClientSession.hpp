@@ -624,6 +624,10 @@ public:
     /// notifyClient is set. Each accepted POST consumes and rotates it.
     void rotateLinkToken(bool notifyClient);
 
+    /// The files the document links to changed: a view that may change the document asks the kit
+    /// for them, and its client is told how they are.
+    void askLinkedFilesStatus(const std::shared_ptr<DocumentBroker>& docBroker);
+
     /// The storage of the document answers for the files that sections of a text document link
     /// to, by their path relative to the document, so the files the kit cannot read are copied
     /// into the jail for it, and by the references it gave for them, so a file that moved is

@@ -1132,6 +1132,9 @@ void SwGlobalTree::InsertLinkTarget(std::optional<SwGlblDocContent> oDocContent)
             pDoc->GetDocumentLinksAdministrationManager().SetLinkReadModifiedTime(aReadKey,
                                                                                   OUString());
             InsertRegion(oDocContent ? &*oDocContent : nullptr, &aLinkUrl);
+            // The host is told that the document links to the file now.
+            m_pActiveShell->GetView().viewCallback(COKitCallbackType::LINKED_FILES_CHANGED,
+                                                   "{}"_ostr);
         });
 }
 
