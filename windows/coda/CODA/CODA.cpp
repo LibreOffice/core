@@ -7388,6 +7388,19 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                                 .Get(),
                             &token);
 
+                        // As in a browser, only a window that a page opened closes on window.close.
+                        account->webView->add_WindowCloseRequested(
+                            Microsoft::WRL::Callback<ICoreWebView2WindowCloseRequestedEventHandler>(
+                                [accountTabId](ICoreWebView2*, IUnknown*) -> HRESULT
+                                {
+                                    const DocumentTab* account = findTab(accountTabId);
+                                    if (account && account->isOpenedByPage)
+                                        PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
+                                    return S_OK;
+                                })
+                                .Get(),
+                            &token);
+
                         webView22->add_BasicAuthenticationRequested(
                             Microsoft::WRL::Callback<
                                 ICoreWebView2BasicAuthenticationRequestedEventHandler>(
