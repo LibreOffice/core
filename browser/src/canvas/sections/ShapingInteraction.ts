@@ -14,7 +14,7 @@
 	a custom shape is shaped by, the handles of a measurement. What such a handle does to the
 	object is the object's own business - a radius is not a transformation of it - so the object
 	is not drawn through the drag; a measurement has its lines drawn thin from what the engine sent
-	of it. The handle follows the mouse, and the engine is told where it was let go.
+	of it. Where the engine holds copies, the object is drawn from the copy the drag shaped. The handle follows the mouse, and the engine is told where it was let go.
 */
 class ShapingInteraction extends SelectionInteraction {
 	/// The handle that was taken hold of.
@@ -76,25 +76,21 @@ class ShapingInteraction extends SelectionInteraction {
 		this.selection.redraw();
 	}
 
-	/// Sends the point of a custom shape where the drag has taken it, for the copies the engine
-	/// holds; the first move begins the drag on copies.
+	/// Sends the change the drag makes for the copies the engine holds, where the handle's group
+	/// changes the object on copies; the first move begins the drag on copies.
 	private askForTheCopies(): void {
-		if (
-			!ShapingHandles.isACustomShapePoint(this.handle) ||
-			!CloneInteraction.enabled()
-		)
-			return;
-		const objectIds = this.selection.selectedObjects();
-		const message = ShapingHandles.controlPointMessage(
-			objectIds[0],
+		if (!CloneInteraction.enabled()) return;
+		const message = this.selection.changeWhileDragged(
 			this.handle,
 			this.shownAt(),
+			this.ortho,
 		);
-		if (objectIds.length !== 1 || !message) return;
+		if (!message) return;
 
 		if (!this.clones)
-			this.clones = CloneInteraction.begin([objectIds[0]], () =>
-				this.selection.redraw(),
+			this.clones = CloneInteraction.begin(
+				[this.selection.selectedObjects()[0]],
+				() => this.selection.redraw(),
 			);
 		this.clones.change(message);
 	}

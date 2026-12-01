@@ -733,6 +733,16 @@ abstract class SelectionSection extends CanvasSectionObject {
 		return this.groupOf(handle)?.handlesDuring(handle.name, at, known) ?? null;
 	}
 
+	/// The change a drag of that handle to that place makes, as the message for the copies the
+	/// engine holds while the drag runs, as its group says; nothing for a drag without copies.
+	public changeWhileDragged(
+		handle: SelectionHandle,
+		to: cool.Point,
+		ortho: boolean,
+	): string | null {
+		return this.groupOf(handle)?.changeWhileDragged(handle, to, ortho) ?? null;
+	}
+
 	private groupOf(handle: SelectionHandle): HandleGroup | undefined {
 		return this.groups().find(
 			(group: HandleGroup) => group.name === handle.group,

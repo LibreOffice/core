@@ -743,6 +743,9 @@ color of their own, since they are the object's defaults and not points someone 
   the 3D picture hides. The shape comes from the engine, so it follows the mouse a moment later,
   on a slow connection less often; the handle itself stays under the mouse. Where the engine
   needs longer than a second to answer, the drag goes on with the handle alone.
+- While another handle the object shapes itself is dragged - the corner radius of a rectangle,
+  the angles of a circle piece, the handles of a measurement, a bend of a connector - the object
+  is shown from the engine in the same way. The ends of a connector are not, yet.
 - A shape filled with the slide background shows the background that lies under it on the page,
   also while it is dragged: moved, turned or scaled, it shows the piece of the background at its
   new place. Beyond the edge of the page the background runs on as its own fill allows.
@@ -1070,7 +1073,7 @@ steps from where the object stood.
 | vectorHoldBackSeen | 700 | How long that notice is fully seen, in milliseconds. |
 | vectorHoldBackFading | 400 | How long it then takes to fade away, in milliseconds, 1 or more. |
 | vectorCaretRestDelay | 300 | How long the caret moved in a text rests before the engine is told where it is, in milliseconds. The engine then shows it to the toolbar and the other views. |
-| vectorEngineGhosts | 1000 | While a yellow handle of a custom shape is dragged, or an object that does not just stretch is scaled, sheared or turned, the engine draws the object as the drag leaves it, as long as it answers within this many milliseconds; a drag whose answer takes longer goes on as the client draws it. 0 switches it off. |
+| vectorEngineGhosts | 1000 | While a handle the object shapes itself is dragged (a yellow handle, a corner radius, a circle angle, ...), or an object that does not just stretch is scaled, sheared or turned, the engine draws the object as the drag leaves it, as long as it answers within this many milliseconds; a drag whose answer takes longer goes on as the client draws it. 0 switches it off. |
 
 ### Editing inside a group
 

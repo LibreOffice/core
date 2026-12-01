@@ -402,6 +402,19 @@ abstract class HandleGroup {
 	}
 
 	/*
+		The change a drag of one of its handles to that place makes, as the message that makes it,
+		for the copies the engine holds while the drag runs; nothing where the group's drags run
+		without copies.
+	*/
+	public changeWhileDragged(
+		_handle: SelectionHandle,
+		_to: cool.Point,
+		_ortho: boolean,
+	): string | null {
+		return null;
+	}
+
+	/*
 		Hands the engine a handle that was moved, naming the object and the handle. The object
 		reads the move its own way - a corner radius, the angle a piece of a circle begins at,
 		the offset of a measurement - and nothing about a selection is needed for it.
@@ -416,27 +429,39 @@ abstract class HandleGroup {
 
 		if (this.sendTheConnectorEnd(objectId, handle, to)) return;
 
+		app.socket.sendMessage(
+			HandleGroup.handleMessage(objectId, handle, to, ortho),
+		);
+	}
+
+	/// The message that moves that handle of the object to the place given.
+	protected static handleMessage(
+		objectId: number,
+		handle: SelectionHandle,
+		to: cool.Point,
+		ortho: boolean,
+	): string {
 		// The name says the kind, the polygon and the point. The number the object gives the
 		// handle travels beside them, for the handles that are told apart by nothing else.
 		const named = handle.name.split('.');
 
-		app.socket.sendMessage(
+		return (
 			'setobjecthandle id=' +
-				String(objectId) +
-				' kind=' +
-				String(Number(handle.kind)) +
-				' polygon=' +
-				String(Number(named[1] ?? 0)) +
-				' point=' +
-				String(Number(named[2] ?? 0)) +
-				' at=' +
-				String(handle.at ?? -1) +
-				' x=' +
-				String(Math.round(to.x)) +
-				' y=' +
-				String(Math.round(to.y)) +
-				// The engine moves the handle as the office does while Shift is held.
-				(ortho ? ' ortho=1' : ''),
+			String(objectId) +
+			' kind=' +
+			String(Number(handle.kind)) +
+			' polygon=' +
+			String(Number(named[1] ?? 0)) +
+			' point=' +
+			String(Number(named[2] ?? 0)) +
+			' at=' +
+			String(handle.at ?? -1) +
+			' x=' +
+			String(Math.round(to.x)) +
+			' y=' +
+			String(Math.round(to.y)) +
+			// The engine moves the handle as the office does while Shift is held.
+			(ortho ? ' ortho=1' : '')
 		);
 	}
 
@@ -451,12 +476,8 @@ abstract class HandleGroup {
 		handle: SelectionHandle,
 		to: cool.Point,
 	): boolean {
+		if (!HandleGroup.isAConnectorEnd(objectId, handle)) return false;
 		const start = handle.name === '9.0.0';
-		if (
-			!ObjectHandles.isAConnector(objectId) ||
-			(!start && handle.name !== '9.0.1')
-		)
-			return false;
 
 		const aimed =
 			this.selection.aimedAtObject() ??
@@ -478,6 +499,17 @@ abstract class HandleGroup {
 				String(tie ? SelectionSection.gluePointIndexOf(tie.tie) : -1),
 		);
 		return true;
+	}
+
+	/// Whether the handle is an end of a connector, which ties it to what lies under it.
+	protected static isAConnectorEnd(
+		objectId: number,
+		handle: SelectionHandle,
+	): boolean {
+		return (
+			ObjectHandles.isAConnector(objectId) &&
+			(handle.name === '9.0.0' || handle.name === '9.0.1')
+		);
 	}
 
 	/*
@@ -1716,6 +1748,24 @@ class ShapingHandles extends HandlesMovedOneByOne {
 
 		HeldSteps.hold(this.selection, handle, to, ortho);
 		app.socket.sendMessage(message);
+	}
+
+	/*
+		Every handle of the group changes the object on the copies while a drag of it runs, but
+		an end of a connector, which ties the connector to what lies under it.
+	*/
+	public changeWhileDragged(
+		handle: SelectionHandle,
+		to: cool.Point,
+		ortho: boolean,
+	): string | null {
+		const objectIds = this.selection.selectedObjects();
+		if (objectIds.length !== 1) return null;
+		if (ShapingHandles.isACustomShapePoint(handle))
+			return ShapingHandles.controlPointMessage(objectIds[0], handle, to);
+		if (HandleGroup.isAConnectorEnd(objectIds[0], handle)) return null;
+
+		return HandleGroup.handleMessage(objectIds[0], handle, to, ortho);
 	}
 
 	/// Whether the handle is a point a custom shape is shaped by.
