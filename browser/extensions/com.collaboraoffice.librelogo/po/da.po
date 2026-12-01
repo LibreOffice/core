@@ -1,0 +1,279 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: com.collaboraoffice.librelogo\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 16:23+0000\n"
+"PO-Revision-Date: 2026-12-01 02:26+0000\n"
+"Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
+"extensions/librelogo/da/>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: da\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.12.dev0\n"
+
+#: panel.js:443
+msgid "%1 has no embedded LibreLogo program."
+msgstr "%1 indeholder ikke noget indlejret LibreLogo-program."
+
+#: panel.js:438
+msgid "%1 is not a valid SVG file."
+msgstr "%1 er ikke en gyldig SVG-fil."
+
+#: panel.js:413
+msgid "Animation"
+msgstr "Animation"
+
+#: ui.json:commands.back
+msgid "Back"
+msgstr "Tilbage"
+
+#: panel.js:414
+msgid "Beaver"
+msgstr "Bæver"
+
+#: index.html:66
+msgid "Cancel"
+msgstr "Annullér"
+
+#: ui.json:notebookbar.group.logoCanvas
+msgid "Canvas"
+msgstr "Tegneflade"
+
+#: ui.json:commands.clearscreen
+msgid "Clear Screen"
+msgstr "Ryd skærmen"
+
+#: index.html:38
+msgid "Command line"
+msgstr "Kommandolinje"
+
+#: index.html:46
+msgid "Copy the document text (or the selection) into the editor"
+msgstr "Kopiér dokumentets tekst eller markeringen til editoren"
+
+#: panel.js:375
+msgid "Could not insert the drawing: %1"
+msgstr "Tegningen kunne ikke indsættes: %1"
+
+#: panel.js:450
+msgid "Could not read %1: %2"
+msgstr "%1 kunne ikke læses: %2"
+
+#: panel.js:389
+msgid "Could not save %1: %2"
+msgstr "%1 kunne ikke gemmes: %2"
+
+#: panel.js:480
+msgid "Could not start LibreLogo: %1"
+msgstr "LibreLogo kunne ikke startes: %1"
+
+#: panel.js:386
+msgid "Downloaded %1"
+msgstr "%1 er hentet"
+
+#: panel.js:188
+msgid "Drawing removed from the document."
+msgstr "Tegningen er fjernet fra dokumentet."
+
+#: index.html:58
+msgid "Empty: the Writer document (or the selected text) is the program."
+msgstr ""
+"Hvis feltet er tomt, bruges teksten i Writer-dokumentet eller markeringen "
+"som program."
+
+#: index.html:53
+msgid "Examples"
+msgstr "Eksempler"
+
+#: index.html:40
+msgid "Execute the command line (Enter)"
+msgstr "Kør kommandoen (Enter)"
+
+#: ui.json:commands.forward
+msgid "Forward"
+msgstr "Fremad"
+
+#: index.html:48
+msgid "From SVG"
+msgstr "Fra SVG"
+
+#: index.html:46
+msgid "From document"
+msgstr "Fra dokument"
+
+#: ui.json:commands.home
+msgid "Home"
+msgstr "Hjem"
+
+#: index.html:72
+msgid "Insert the drawing into the document after each run"
+msgstr "Indsæt tegningen i dokumentet efter hver kørsel"
+
+#: panel.js:117
+msgid "Internal error: %1"
+msgstr "Intern fejl: %1"
+
+#: ui.json:commands.left
+msgid "Left"
+msgstr "Venstre"
+
+#: manifest.json:name
+msgid "LibreLogo"
+msgstr "LibreLogo"
+
+#: index.html:55
+msgid "Load an example…"
+msgstr "Indlæs et eksempel…"
+
+#: panel.js:458
+msgid "Loaded the document text."
+msgstr "Dokumentteksten er indlæst."
+
+#: panel.js:448
+msgid "Loaded the program from %1."
+msgstr "Programmet fra %1 er indlæst."
+
+#: panel.js:458
+msgid "Loaded the selected text."
+msgstr "Den markerede tekst er indlæst."
+
+#: ui.json:notebookbar.tab
+msgid "Logo"
+msgstr "Logo"
+
+#: index.html:34
+msgid "Logo language: commands are read in this language and in English"
+msgstr "Logo-sprog: Kommandoer kan skrives på dette sprog og på engelsk"
+
+#: panel.js:188
+msgid "No LibreLogo drawing in the document."
+msgstr "Dokumentet indeholder ingen LibreLogo-tegning."
+
+#: index.html:65
+msgid "OK"
+msgstr "OK"
+
+#: index.html:71
+msgid "Options"
+msgstr "Indstillinger"
+
+#: index.html:73
+msgid "Place it"
+msgstr "Placer tegningen"
+
+#: ui.json:notebookbar.group.logoProgram index.html:44
+msgid "Program"
+msgstr "Program"
+
+#: panel.js:472
+msgid "Program written to the document."
+msgstr "Programmet er skrevet til dokumentet."
+
+#: index.html:48
+msgid "Recover the program embedded in an exported .svg file"
+msgstr "Hent det indlejrede program fra en eksporteret .svg-fil"
+
+#: index.html:80
+msgid "Remove the drawing from the document"
+msgstr "Fjern tegningen fra dokumentet"
+
+#: ui.json:commands.right
+msgid "Right"
+msgstr "Højre"
+
+#: panel.js:411
+msgid "Rosette"
+msgstr "Roset"
+
+#: index.html:20
+msgid "Run"
+msgstr "Udfør"
+
+#: ui.json:commands.run
+msgid "Run Logo Program"
+msgstr "Kør Logo-program"
+
+#: index.html:20
+msgid "Run the Logo program (Ctrl+Enter)"
+msgstr "Kør Logo-programmet (Ctrl+Enter)"
+
+#: panel.js:255
+msgid "Running the document text."
+msgstr "Kører dokumentteksten."
+
+#: panel.js:255
+msgid "Running the selected text."
+msgstr "Kører den markerede tekst."
+
+#: panel.js:387
+msgid "Saved %1"
+msgstr "Der er sparet %1"
+
+#: index.html:79
+msgid "Show the turtle in the inserted drawing"
+msgstr "Vis skildpadden i den indsatte tegning"
+
+#: panel.js:410
+msgid "Square spiral"
+msgstr "Firkantet spiral"
+
+#: panel.js:409
+msgid "Star"
+msgstr "Stjerne"
+
+#: ui.json:commands.stop index.html:21
+msgid "Stop"
+msgstr "Stop"
+
+#: index.html:21
+msgid "Stop the program"
+msgstr "Stop programmet"
+
+#: panel.js:252
+msgid ""
+"The document is empty. Type a program in the editor or in the document."
+msgstr "Dokumentet er tomt. Skriv et program i editoren eller i dokumentet."
+
+#: panel.js:467
+msgid "The editor is empty, so there is no program to write to the document."
+msgstr "Editoren er tom, så der er ikke noget program at skrive til dokumentet."
+
+#: index.html:47
+msgid "To document"
+msgstr "Til dokument"
+
+#: panel.js:412
+msgid "Tree"
+msgstr "Træ"
+
+#: ui.json:notebookbar.group.logoTurtle
+msgid "Turtle"
+msgstr "Skildpadde"
+
+#: index.html:33
+msgid "Turtle canvas"
+msgstr "Skildpaddens tegneflade"
+
+#: panel.js:90
+msgid "Using A4 page size: %1"
+msgstr "Bruger papirstørrelsen A4: %1"
+
+#: index.html:47
+msgid ""
+"Write the editor's program into the document, over the selection or at the "
+"cursor"
+msgstr ""
+"Skriv programmet fra editoren i dokumentet, enten i stedet for markeringen "
+"eller ved markøren"
+
+#: index.html:76
+msgid "at the cursor, as an inline image"
+msgstr "ved markøren som et billede på linje med teksten"
+
+#: index.html:75
+msgid "on the page where the turtle drew"
+msgstr "på den side, hvor skildpadden tegnede"

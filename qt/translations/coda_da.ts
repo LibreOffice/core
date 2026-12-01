@@ -5,51 +5,51 @@
     <name>QObject</name>
     <message>
         <source>ODF text document (.odt)</source>
-        <translation>ODF tekst dokument (.odt)</translation>
+        <translation>ODF-tekstdokument (.odt)</translation>
     </message>
     <message>
         <source>Rich Text (.rtf)</source>
-        <translation>Rich Text (.rtf)</translation>
+        <translation>Formateret tekst (.rtf)</translation>
     </message>
     <message>
         <source>Word Document (.docx)</source>
-        <translation>Word dokument (.docx)</translation>
+        <translation>Word-dokument (.docx)</translation>
     </message>
     <message>
         <source>Word 2003 Document (.doc)</source>
-        <translation>Word 2003 dokument (.doc)</translation>
+        <translation>Word 2003-dokument (.doc)</translation>
     </message>
     <message>
         <source>ODF spreadsheet (.ods)</source>
-        <translation>ODF regneark (.ods)</translation>
+        <translation>ODF-regneark (.ods)</translation>
     </message>
     <message>
         <source>Excel Spreadsheet (.xlsx)</source>
-        <translation>Excel regneark (.xlsx)</translation>
+        <translation>Excel-regneark (.xlsx)</translation>
     </message>
     <message>
         <source>Excel 2003 Spreadsheet (.xls)</source>
-        <translation type="unfinished"></translation>
+        <translation>Excel 2003-regneark (.xls)</translation>
     </message>
     <message>
         <source>ODF presentation (.odp)</source>
-        <translation type="unfinished"></translation>
+        <translation>ODF-præsentation (.odp)</translation>
     </message>
     <message>
         <source>PowerPoint Presentation (.pptx)</source>
-        <translation type="unfinished"></translation>
+        <translation>PowerPoint-præsentation (.pptx)</translation>
     </message>
     <message>
         <source>PowerPoint 2003 Presentation (.ppt)</source>
-        <translation type="unfinished"></translation>
+        <translation>PowerPoint 2003-præsentation (.ppt)</translation>
     </message>
     <message>
         <source>ODF drawing (.odg)</source>
-        <translation type="unfinished"></translation>
+        <translation>ODF-tegning (.odg)</translation>
     </message>
     <message>
         <source>Print Document</source>
-        <translation>Print dokument</translation>
+        <translation>Udskriv dokument</translation>
     </message>
     <message>
         <source>Select Printer:</source>
@@ -61,19 +61,19 @@
     </message>
     <message>
         <source>Print to File</source>
-        <translation>Udskriv som fil</translation>
+        <translation>Udskriv til fil</translation>
     </message>
     <message>
         <source>Enter file path...</source>
-        <translation>Indtast filsti...</translation>
+        <translation>Indtast filsti…</translation>
     </message>
     <message>
         <source>Save Print Output As</source>
-        <translation type="unfinished">Gem udskrivningsmetode som</translation>
+        <translation>Gem udskrift som</translation>
     </message>
     <message>
         <source>PDF Files (*.pdf);;All Files (*)</source>
-        <translation type="unfinished">PDF-filer (*.pdf);;Alle filer (*)</translation>
+        <translation>PDF-filer (*.pdf);;Alle filer (*)</translation>
     </message>
     <message>
         <source>Print</source>
@@ -85,7 +85,7 @@
     </message>
     <message>
         <source>Print to File Error</source>
-        <translation type="unfinished">Udskriv som filfejl</translation>
+        <translation>Fejl ved udskrivning til fil</translation>
     </message>
     <message>
         <source>Failed to save document to file. Please check the file path and permissions.</source>
@@ -117,91 +117,91 @@
     </message>
     <message>
         <source>Export Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksportfejl</translation>
     </message>
     <message>
         <source>Failed to export the document.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokumentet kunne ikke eksporteres.</translation>
     </message>
     <message>
         <source>This folder holds the drafts and is cleaned up automatically. Choose another location.</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne mappe indeholder kladder og ryddes automatisk. Vælg en anden placering.</translation>
     </message>
     <message>
         <source>Cannot open remote document</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjerndokumentet kan ikke åbnes</translation>
     </message>
     <message>
         <source>the Collabora Online server</source>
-        <translation type="unfinished"></translation>
+        <translation>Collabora Online-serveren</translation>
     </message>
     <message>
         <source>Add Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilføj skabelon</translation>
     </message>
     <message>
         <source>Templates and documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Skabeloner og dokumenter</translation>
     </message>
     <message>
         <source>All Files (*);;Text Documents (*.odt *.ott *.doc *.docx *.rtf *.txt);;Spreadsheets (*.ods *.ots *.xls *.xlsx *.csv);;Presentations (*.odp *.otp *.ppt *.pptx);;PDF Documents (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle filer (*);;Tekstdokumenter (*.odt *.ott *.doc *.docx *.rtf *.txt);;Regneark (*.ods *.ots *.xls *.xlsx *.csv);;Præsentationer (*.odp *.otp *.ppt *.pptx);;PDF-dokumenter (*.pdf)</translation>
     </message>
     <message>
         <source>Save File</source>
-        <translation type="unfinished"></translation>
+        <translation>Gem fil</translation>
     </message>
     <message>
         <source>Choose the folder that holds the files this document links to</source>
-        <translation type="unfinished"></translation>
+        <translation>Vælg den mappe, der indeholder de filer, som dokumentet linker til</translation>
     </message>
     <message>
         <source>Presentation</source>
-        <translation type="unfinished"></translation>
+        <translation>Præsentation</translation>
     </message>
     <message>
         <source>Text Document</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekstdokument</translation>
     </message>
     <message>
         <source>Spreadsheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Regneark</translation>
     </message>
     <message>
         <source>Drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Tegning</translation>
     </message>
     <message>
         <source>%1 (Draft)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (kladde)</translation>
     </message>
     <message>
         <source>Template Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Skabelonfejl</translation>
     </message>
     <message>
         <source>Could not create a new document from this template.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der kunne ikke oprettes et nyt dokument ud fra denne skabelon.</translation>
     </message>
     <message>
         <source>New Document Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Fejl ved oprettelse af dokument</translation>
     </message>
     <message>
         <source>Could not create a new document.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der kunne ikke oprettes et nyt dokument.</translation>
     </message>
     <message>
         <source>Supported files</source>
-        <translation type="unfinished"></translation>
+        <translation>Understøttede filer</translation>
     </message>
     <message>
         <source>Account not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontoen blev ikke åbnet</translation>
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened. Only a redirect within the same site is followed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 viderestillede til %2, så kontoen blev ikke åbnet. En viderestilling følges kun, hvis den går til samme websted.</translation>
     </message>
 </context>
 <context>
@@ -209,34 +209,34 @@
     <message>
         <source>Close tab</source>
         <extracomment>Tooltip of the button that closes a tab</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Luk faneblad</translation>
     </message>
     <message>
         <source>New</source>
         <extracomment>Tooltip of the + button at the end of the tab strip</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Ny</translation>
     </message>
     <message>
         <source>(untitled)</source>
         <extracomment>The name in a tab whose document has no name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>(uden titel)</translation>
     </message>
     <message>
         <source>Draft</source>
         <extracomment>Badge in a tab whose document is a draft, not yet saved to a file of its own</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Kladde</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Luk</translation>
     </message>
     <message>
         <source>Close Others</source>
-        <translation type="unfinished"></translation>
+        <translation>Luk de andre faneblade</translation>
     </message>
     <message>
         <source>Move Tab to New Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Flyt faneblad til nyt vindue</translation>
     </message>
     <message>
         <source>Preview of %1</source>

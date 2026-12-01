@@ -2,17 +2,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 16:11+0200\n"
-"PO-Revision-Date: 2026-03-10 18:09+0000\n"
-"Last-Translator: Laust Rud Jacobsen <laust@object.io>\n"
+"POT-Creation-Date: 2026-11-25 09:42+0100\n"
+"PO-Revision-Date: 2026-12-01 01:57+0000\n"
+"Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
-"collabora-office-macos-app/da/>\n"
+"desktop-apps/collabora-office-macos-app/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -43,7 +43,7 @@ msgstr "Om ProductName"
 
 msgctxt "6dh-zS-Vam.title"
 msgid "Redo"
-msgstr "Omgør"
+msgstr "Gendan"
 
 msgctxt "AYu-sK-qS6.title"
 msgid "Main Menu"
@@ -71,142 +71,142 @@ msgstr "Vis"
 
 msgctxt "HyV-fh-RgO.title"
 msgid "View"
-msgstr ""
+msgstr "Vis"
 
 msgctxt "IAo-SY-fd9.title"
 msgid "Open…"
-msgstr ""
+msgstr "Åbn…"
 
 msgctxt "KaW-ft-85H.title"
 msgid "Revert to Saved"
-msgstr ""
+msgstr "Tilbage til senest gemte version"
 
 msgctxt "Kd2-mp-pUS.title"
 msgid "Show All"
-msgstr ""
+msgstr "Vis alle"
 
 msgctxt "LE2-aR-0XJ.title"
 msgid "Bring All to Front"
-msgstr ""
+msgstr "Anbring alle forrest"
 
 msgctxt "NMo-om-nkz.title"
 msgid "Services"
-msgstr ""
+msgstr "Tjenester"
 
 msgctxt "OY7-WF-poV.title"
 msgid "Minimize"
-msgstr ""
+msgstr "Minimer"
 
 #. Do not change the placeholder ProductName!
 msgctxt "Olw-nP-bQN.title"
 msgid "Hide ProductName"
-msgstr ""
+msgstr "Skjul ProductName"
 
 msgctxt "R4o-n2-Eq4.title"
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgctxt "Td7-aD-5lo.title"
 msgid "Window"
-msgstr ""
+msgstr "Vindue"
 
 msgctxt "Vdr-fp-XzO.title"
 msgid "Hide Others"
-msgstr ""
+msgstr "Skjul øvrige"
 
 msgctxt "W48-6f-4Dl.title"
 msgid "Edit"
-msgstr ""
+msgstr "Redigér"
 
 msgctxt "Was-JA-tGl.title"
 msgid "New"
-msgstr ""
+msgstr "Ny"
 
 msgctxt "WeT-3V-zwk.title"
 msgid "Paste and Match Style"
-msgstr ""
+msgstr "Indsæt og tilpas typografi"
 
 msgctxt "aTl-1u-JFS.title"
 msgid "Print…"
-msgstr ""
+msgstr "Udskriv…"
 
 msgctxt "aUF-d1-5bR.title"
 msgid "Window"
-msgstr ""
+msgstr "Vindue"
 
 msgctxt "bib-Uj-vzu.title"
 msgid "File"
-msgstr ""
+msgstr "Fil"
 
 msgctxt "dMs-cI-mzQ.title"
 msgid "File"
-msgstr ""
+msgstr "Fil"
 
 msgctxt "dRJ-4n-Yzg.title"
 msgid "Undo"
-msgstr ""
+msgstr "Fortryd"
 
 msgctxt "gVA-U4-sdL.title"
 msgid "Paste"
-msgstr ""
+msgstr "Indsæt"
 
 msgctxt "hz9-B4-Xy5.title"
 msgid "Services"
-msgstr ""
+msgstr "Tjenester"
 
 msgctxt "kIP-vf-haE.title"
 msgid "Show Sidebar"
-msgstr ""
+msgstr "Vis sidepanel"
 
 msgctxt "oas-Oc-fiZ.title"
 msgid "Open Recent"
-msgstr ""
+msgstr "Åbn seneste"
 
 msgctxt "pxx-59-PXV.title"
 msgid "Save…"
-msgstr ""
+msgstr "Gem…"
 
 msgctxt "qIS-W8-SiK.title"
 msgid "Page Setup…"
-msgstr ""
+msgstr "Sideopsætning…"
 
 msgctxt "snW-S8-Cw5.title"
 msgid "Show Toolbar"
-msgstr ""
+msgstr "Vis værktøjslinje"
 
 msgctxt "tXI-mr-wws.title"
 msgid "Open Recent"
-msgstr ""
+msgstr "Åbn seneste"
 
 #. Do not change the placeholder ProductName!
 msgctxt "uQy-DD-JDr.title"
 msgid "ProductName"
-msgstr ""
+msgstr "ProductName"
 
 msgctxt "uRl-iY-unG.title"
 msgid "Cut"
-msgstr ""
+msgstr "Klip"
 
 msgctxt "vFu-3Y-2xa.title"
 msgid "Window"
-msgstr ""
+msgstr "Vindue"
 
 msgctxt "vNY-rz-j42.title"
 msgid "Clear Menu"
-msgstr ""
+msgstr "Ryd menu"
 
 msgctxt "wpr-3q-Mcd.title"
 msgid "Help"
-msgstr ""
+msgstr "Hjælp"
 
 msgctxt "x3v-GG-iWU.title"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiér"
 
 #. Window title of a further view of an open document; %1$@ is the document's name, %2$d the number of the view
 #, objc-format
 msgid "%1$@ (view %2$d)"
-msgstr ""
+msgstr "%1$@ (visning %2$d)"
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -215,6 +215,9 @@ msgid ""
 "own editor. To edit documents from %1$@ in %2$@, ask the server's "
 "administrator to allow that (client_document_loading.enable in coolwsd.xml)."
 msgstr ""
+"%1$@ tillader ikke redigering i %2$@, så dokumentet er åbnet i serverens "
+"egen editor. Bed serveradministratoren om at tillade redigering af "
+"dokumenter fra %1$@ i %2$@ (client_document_loading.enable i coolwsd.xml)."
 
 #. Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to
 #, objc-format
@@ -222,6 +225,8 @@ msgid ""
 "%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
 "within the same site is followed."
 msgstr ""
+"%1$@ viderestillede til %2$@, så kontoen blev ikke åbnet. En viderestilling "
+"følges kun, hvis den går til samme websted."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -229,47 +234,46 @@ msgid ""
 "%1$@ runs a version of Collabora Online that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
+"%1$@ bruger en version af Collabora Online, der ikke understøtter redigering "
+"i %2$@, så dokumentet er åbnet i serverens egen editor."
 
 #. Title of the alert when a cloud account's address redirects elsewhere
 msgid "Account not opened"
-msgstr ""
+msgstr "Kontoen blev ikke åbnet"
 
 #. Folder access panel button
 msgid "Allow Access"
-msgstr ""
+msgstr "Giv adgang"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
-msgstr ""
+msgstr "Fjerndokumentet kan ikke åbnes"
 
 #. The button that hides the notice that says why the server's own editor is shown
-#, fuzzy
-#| msgctxt "DVo-aG-piG.title"
-#| msgid "Close"
 msgid "Close"
 msgstr "Luk"
 
 #. %@ is the server's address
 #, objc-format
 msgid "Could not open the document from %@."
-msgstr ""
+msgstr "Dokumentet fra %@ kunne ikke åbnes."
 
 #. %@ is an error message
 #, objc-format
 msgid "Details: %@"
-msgstr ""
+msgstr "Detaljer: %@"
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
-msgstr ""
+msgstr "Vis ikke igen"
 
 #. About panel
 msgid "License Information"
-msgstr ""
+msgstr "Licensoplysninger"
 
 #. Toolbar button that opens a new document
 msgid "New"
-msgstr ""
+msgstr "Ny"
 
 #. Accessible name of the card that appears while the pointer rests on a document tab, read by screen readers and not shown on screen; %@ is the document's name
 #, objc-format
@@ -278,15 +282,15 @@ msgstr ""
 
 #. Error when the template of a new document is missing from the app
 msgid "Template not found."
-msgstr ""
+msgstr "Skabelonen blev ikke fundet."
 
 #. Stands in for the address of a cloud account that has none, in the alert that the account was not opened
 msgid "The account address"
-msgstr ""
+msgstr "Kontoadressen"
 
 #. Stands in for the name of a server that has no host name, in the notices that say why the server's own editor is shown
 msgid "The server"
-msgstr ""
+msgstr "Serveren"
 
 #. Folder access panel for the files a document links to
 #, objc-format
@@ -294,6 +298,8 @@ msgid ""
 "This document links to files the app may not read yet: %@. Choose the folder "
 "that holds them."
 msgstr ""
+"Dokumentet linker til filer, som appen endnu ikke har læseadgang til: %@. "
+"Vælg den mappe, der indeholder dem."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -302,23 +308,26 @@ msgid ""
 "is open in the server's own editor. To edit documents from %1$@ in %2$@, "
 "update your copy of %2$@."
 msgstr ""
+"Denne version af %2$@ er for gammel til at redigere dokumenter fra %1$@, så "
+"dokumentet er åbnet i serverens egen editor. Opdater %2$@ for at redigere "
+"dokumenter fra %1$@ i %2$@."
 
 #. Internal error when a document is not of the app's own kind
 msgid "Unexpected document class"
-msgstr ""
+msgstr "Uventet dokumentklasse"
 
 #. File name of a document that has not been saved yet; it has to be valid as a file name
 msgid "Untitled"
-msgstr ""
+msgstr "Unavngivet"
 
 #. About panel
 msgid "View source revision"
-msgstr ""
+msgstr "Vis kilderevision"
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"
-msgstr ""
+msgstr "fil"
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
 msgid "the Collabora Online server"
-msgstr ""
+msgstr "Collabora Online-serveren"

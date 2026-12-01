@@ -2,13 +2,14 @@
 # Ronny Buelund <ronnyworkmail@gmail.com>, 2025.
 # Mads William Scharling <mws@cbrain.com>, 2025.
 # Kasper Rud Jensen <kje@cbrain.com>, 2025.
+# Ulrik <ulrik@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0200\n"
-"PO-Revision-Date: 2025-06-16 09:08+0000\n"
-"Last-Translator: Kasper Rud Jensen <kje@cbrain.com>\n"
+"PO-Revision-Date: 2026-12-01 01:57+0000\n"
+"Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
 "app-store-descriptions/da/>\n"
 "Language: da\n"
@@ -16,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -28,7 +29,9 @@ msgstr "Collabora Office: LibreOffice, OpenOffice med mere"
 msgid ""
 "LibreOffice based editor for Microsoft Office, LibreOffice and OpenOffice "
 "docs."
-msgstr "LibreOffice baseret editor til Microsoft Office og OpenOffice docs."
+msgstr ""
+"Rediger dokumenter fra Microsoft Office, LibreOffice og OpenOffice med en "
+"editor baseret på LibreOffice."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:13-1
@@ -38,10 +41,10 @@ msgid ""
 "and now it's on Android, enhancing your possibilities to work on mobile and "
 "for collaboration."
 msgstr ""
-"Collabora Office er et tekstredigerings-, regnearks- og præsentationsprogram "
-"baseret på LibreOffice, verdens mest populære Open Source office-pakke – "
-"findes nu på Android, hvilket forbedrer dine muligheder for at arbejde på "
-"mobilen og for samarbejde."
+"Collabora Office er en kontorpakke til tekstbehandling, regneark og "
+"præsentationer. Den bygger på LibreOffice, verdens mest populære kontorpakke "
+"med åben kildekode. Nu kan du også arbejde med dine dokumenter og samarbejde "
+"med andre på Android."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:17-1
@@ -58,7 +61,7 @@ msgstr "Understøttede filer:"
 
 #: descriptions/google-play.html%2Bhtml.body.ul.li:26-5
 msgid "Open Document Format (.odt, .odp, .ods, .ots, .ott, .otp)"
-msgstr "Åbn dokumentformat (.odt, .odp, .ods, .ots, .ott, .otp)"
+msgstr "OpenDocument-format (.odt, .odp, .ods, .ots, .ott, .otp)"
 
 #: descriptions/google-play.html%2Bhtml.body.ul.li:27-5
 msgid ""
@@ -84,10 +87,9 @@ msgid ""
 "href=\"https://col.la/android\"> https://col.la/android</a>. Please note "
 "that anything you enter in the bugtracker will be public."
 msgstr ""
-"Brug fejlsøgeren og vedhæft de filer, der forårsagede problemer, gennem <a "
-"href=\"https://col.la/android\"> https://col.la/android</a>. Bemærk "
-"venligst, at dét, du skriver i fejlsøgeren, vil være synligt for "
-"offentligheden."
+"Indberet fejl på <a href=\"https://col.la/android\">https://col.la/android</"
+"a>, og vedhæft de filer, der gav problemer. Det, du indsender til "
+"fejlsporingssystemet, er offentligt."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:40-1
@@ -101,10 +103,10 @@ msgid ""
 "Windows, Mac, and Linux. This, combined with a new front-end based on "
 "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
 msgstr ""
-"Collabora Office til Android bruger den samme motor som LibreOffice til "
-"Windows, Mac, og Linux. Dette, kombineret med en ny grafisk brugerflade "
-"baseret på Collabora Online, indlæser og gemmer dokumenter på samme måde som "
-"LibreOffice på en computer."
+"Collabora Office til Android bruger samme motor som LibreOffice til Windows, "
+"Mac og Linux. Kombineret med den nye brugerflade fra Collabora Online gør "
+"det, at appen læser og gemmer dokumenter på samme måde som LibreOffice på "
+"computeren."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1

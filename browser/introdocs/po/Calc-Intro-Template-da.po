@@ -1,0 +1,986 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Calc-Intro-Template.ods\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-01 01:57+0000\n"
+"Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
+"desktop-apps/calc-intro-template/da/>\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.12.dev0\n"
+
+#. content.xml (validation title)
+msgid "Try formatting"
+msgstr "Prøv at formatere"
+
+#. content.xml (validation help message)
+msgid "Explore the Format tab to customize your data with styles and formats."
+msgstr ""
+"Brug fanebladet Format til at tilpasse dine data med typografier og formater."
+
+#. content.xml (validation title)
+msgid "Help"
+msgstr "Hjælp"
+
+#. content.xml (validation help message)
+msgid ""
+"For Medium Stock use condition \"Values between: 20-80\" and style \"Medium "
+"Stock\"."
+msgstr ""
+"Brug betingelsen »Værdier mellem: 20 og 80« og typografien »Mellemstor "
+"beholdning« til en mellemstor beholdning."
+
+#. content.xml (validation help message)
+msgid ""
+"For High Stock use condition \"Values greater than: 80\" and style \"High "
+"Stock\"."
+msgstr ""
+"Brug betingelsen »Værdier større end: 80« og typografien »Stor beholdning« "
+"til en stor beholdning."
+
+#. content.xml (validation title)
+msgid "Use other options"
+msgstr "Prøv andre muligheder"
+
+#. content.xml (validation help message)
+msgid ""
+"Use Standard or Advanced Filter to narrow down your data more precisely"
+msgstr ""
+"Brug et standardfilter eller et avanceret filter til at indsnævre udvalget "
+"mere præcist"
+
+#. content.xml (validation title)
+msgid "Share document link"
+msgstr "Del et link til dokumentet"
+
+#. content.xml (validation help message)
+msgid ""
+"Share a direct link with people who already have access to the document for "
+"quick and easy access."
+msgstr ""
+"Del et direkte link med dem, der allerede har adgang, så de hurtigt kan åbne "
+"dokumentet."
+
+#. content.xml (sheet name)
+msgid "👋 Introduction"
+msgstr "👋 Introduktion"
+
+#. content.xml (sheet '👋 Introduction')
+msgid "<1>Next Chapter: ✚</1><2> Formulas & Functions</2>"
+msgstr "<1>Næste kapitel: ✚</1><2> Formler og funktioner</2>"
+
+#. content.xml (sheet '👋 Introduction')
+msgid "👋General information"
+msgstr "👋 Generelle oplysninger"
+
+#. content.xml (sheet '👋 Introduction')
+msgid ""
+"Collabora Office spreadsheet can be used to calculate, analyse, and manage "
+"your data. This introduction template will help you get started and explore "
+"some of the main features of the product."
+msgstr ""
+"Med regneark i Collabora Office kan du beregne, analysere og holde styr på "
+"dine data. Denne skabelon hjælper dig i gang med de vigtigste funktioner."
+
+#. content.xml (sheet '👋 Introduction')
+msgid "Calc features – key features you can explore"
+msgstr "Centrale funktioner i Calc, som du kan afprøve"
+
+#. content.xml (sheet '👋 Introduction')
+msgid "Calculations (Formulas & Functions)"
+msgstr "Beregninger (formler og funktioner)"
+
+#. content.xml (sheet '👋 Introduction')
+msgid ""
+"Use built-in functions to perform calculations on your data. Create formulas"
+" easily and get help with the Function Wizard."
+msgstr ""
+"Brug de indbyggede funktioner til at regne på dine data. Funktionsguiden "
+"hjælper dig med at oprette formler."
+
+#. content.xml (sheet '👋 Introduction')
+msgid "Tables"
+msgstr "Tabeller"
+
+#. content.xml (sheet '👋 Introduction')
+msgid ""
+"Organise your data into structured tables. Quickly edit, sort, and filter "
+"information to keep everything clear and easy to manage."
+msgstr ""
+"Organiser dine data i tabeller. Her kan du hurtigt redigere, sortere og "
+"filtrere oplysningerne, så du bevarer overblikket."
+
+#. content.xml (sheet '👋 Introduction')
+msgid "Charts"
+msgstr "Diagrammer"
+
+#. content.xml (sheet '👋 Introduction')
+msgid ""
+"Visualise your data with different chart types. Quickly create and customise"
+" charts to better understand trends and comparisons."
+msgstr ""
+"Vis dine data med forskellige diagramtyper. Opret og tilpas diagrammer, så "
+"du lettere kan sammenligne data og se tendenser."
+
+#. content.xml (sheet '👋 Introduction')
+msgid "Sorting & filtering"
+msgstr "Sortering og filtrering"
+
+#. content.xml (sheet '👋 Introduction')
+msgid ""
+"Find what matters faster by sorting and filtering your data. Focus only on "
+"the information you need."
+msgstr ""
+"Sortér og filtrér dine data, så du hurtigt finder de oplysninger, du har "
+"brug for."
+
+#. content.xml (sheet '👋 Introduction')
+msgid "Data formatting"
+msgstr "Dataformatering"
+
+#. content.xml (sheet '👋 Introduction')
+msgid ""
+"Format your data to improve clarity and readability. Use colours, styles, "
+"and number formats to highlight key information."
+msgstr ""
+"Gør dine data lettere at læse. Fremhæv vigtige oplysninger med farver, "
+"typografier og talformater."
+
+#. content.xml (sheet '👋 Introduction')
+msgid "Collaboration tools"
+msgstr "Samarbejdsværktøjer"
+
+#. content.xml (sheet '👋 Introduction')
+msgid ""
+"Work together in real time. Share, comment, and track changes directly in "
+"the document."
+msgstr ""
+"Arbejd sammen i realtid. Del dokumentet, tilføj kommentarer, og registrer "
+"ændringer direkte i det."
+
+#. content.xml (sheet '👋 Introduction')
+msgid "Accessibility"
+msgstr "Tilgængelighed"
+
+#. content.xml (sheet '👋 Introduction')
+msgid ""
+"Calc is designed with accessibility in mind, helping ensure that everyone "
+"can easily create, edit, and work with spreadsheets."
+msgstr ""
+"Calc er udviklet med fokus på tilgængelighed, så alle nemt kan oprette, "
+"redigere og arbejde med regneark."
+
+#. content.xml (sheet name)
+msgid "✚ Formulas & Functions"
+msgstr "✚ Formler og funktioner"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "✚Using simple functions"
+msgstr "✚ Brug af enkle funktioner"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid ""
+"We will look at a practical case to learn how to use basic Calc features and"
+" simple functions."
+msgstr ""
+"Vi bruger et praktisk eksempel til at lære de grundlæggende værktøjer og "
+"enkle funktioner i Calc at kende."
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "Step-by-step guide – Adding values"
+msgstr "Trin for trin – læg værdier sammen"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid ""
+"In this example we want to calculate the total number of items in stock. The"
+" SUM function allows you to quickly add numbers together."
+msgstr ""
+"Her vil vi beregne det samlede antal varer på lager. Funktionen SUM lægger "
+"hurtigt tallene sammen."
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "Writing formula into cell"
+msgstr "Skriv en formel i en celle"
+
+#. content.xml (sheet '✚ Formulas & Functions'); content.xml (sheet '📋
+#. Tables'); content.xml (sheet '🎨 Conditional Formatting'); content.xml
+#. (sheet '📊 Charts'); content.xml (sheet '🔍 Data & filtering')
+msgid "Item"
+msgstr "Vare"
+
+#. content.xml (sheet '✚ Formulas & Functions'); content.xml (sheet '📋
+#. Tables'); content.xml (sheet '🎨 Conditional Formatting'); content.xml
+#. (sheet '📊 Charts'); content.xml (sheet '🔍 Data & filtering')
+msgid "Quantity [pcs]"
+msgstr "Antal [stk.]"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "1. Click on the cell below the Quantity column"
+msgstr "1. Klik på cellen under tallene i kolonnen Antal"
+
+#. content.xml (sheet '✚ Formulas & Functions'); content.xml (sheet '📋
+#. Tables'); content.xml (sheet '🎨 Conditional Formatting'); content.xml
+#. (sheet '📊 Charts'); content.xml (sheet '🔍 Data & filtering')
+msgid "Laptop"
+msgstr "Bærbar computer"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "<1>2. Type the formula </1><2>=SUM(E9:E11)</2>"
+msgstr "<1>2. Skriv formlen </1><2>=SUM(E9:E11)</2>"
+
+#. content.xml (sheet '✚ Formulas & Functions'); content.xml (sheet '📋
+#. Tables'); content.xml (sheet '🎨 Conditional Formatting'); content.xml
+#. (sheet '📊 Charts'); content.xml (sheet '🔍 Data & filtering')
+msgid "Mouse"
+msgstr "Mus"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid ""
+"<1>3. Press </1><2>Enter</2><3> to calculate the total number of items</3>"
+msgstr ""
+"<1>3. Tryk på </1><2>Enter</2><3> for at beregne det samlede antal varer</3>"
+
+#. content.xml (sheet '✚ Formulas & Functions'); content.xml (sheet '📋
+#. Tables'); content.xml (sheet '🎨 Conditional Formatting'); content.xml
+#. (sheet '📊 Charts'); content.xml (sheet '🔍 Data & filtering')
+msgid "Notebook"
+msgstr "Notesbog"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "Inserting formula via Formulas tab – Formula wizard"
+msgstr "Indsæt en formel med funktionsguiden på fanebladet Formler"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "<1>2. Open </1><2>Formulas tab</2><3> in Notebook bar</3>"
+msgstr "<1>2. Åbn </1><2>fanebladet Formler</2><3> i fanebladslinjen</3>"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "<1>3. Click on </1><2>Insert Function</2>"
+msgstr "<1>3. Klik på </1><2>Indsæt funktion</2>"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid ""
+"<1>4. Choose SUM from the list of functions, </1><2>=SUM ( )</2><3> should "
+"appear</3>"
+msgstr ""
+"<1>4. Vælg SUM på listen over funktioner. Nu vises </1><2>=SUM( )</2><3> i "
+"cellen</3>"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "5. Select the cells containing the values you want to add"
+msgstr "5. Markér de celler, der indeholder de værdier, du vil lægge sammen"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "<1>6. Click </1><2>OK</2><3> to insert the formula</3>"
+msgstr "<1>6. Klik på </1><2>OK</2><3> for at indsætte formlen</3>"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "Inserting formula via Formulas tab chosen from Category"
+msgstr "Indsæt en formel fra en kategori på fanebladet Formler"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "<1>3. Click on </1><2>AutoSum</2>"
+msgstr "<1>3. Klik på </1><2>Autosum</2>"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "Formulas Structure"
+msgstr "Sådan er en formel opbygget"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid ""
+"<1>Formulas in Calc always start with the equals sign </1><2>=</2><3>. After"
+" that comes the function name (for example </3><4>sum</4><5>), which defines"
+" what type of calculation will be performed. The </5><6>brackets</6><7> "
+"contain the cells that the formula will use for its calculation.</7>"
+msgstr ""
+"<1>Formler i Calc begynder altid med et lighedstegn </1><2>=</2><3>. "
+"Derefter følger funktionsnavnet (for eksempel </3><4>SUM</4><5>), som "
+"angiver, hvilken beregning der udføres. I </5><6>parentesen</6><7> angiver "
+"du de celler, der indgår i beregningen.</7>"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "Function Library"
+msgstr "Funktionsbibliotek"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid ""
+"Collabora Office Calc provides a large library of built-in functions that "
+"help you perform different types of calculations and data analysis."
+msgstr ""
+"Calc i Collabora Office har mange indbyggede funktioner til beregning og "
+"analyse af data."
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid ""
+"<1>Functions are organised into categories such as Database, </1><2>Date & "
+"Time, Financial, Information, Logical, Mathematical, Array, Statistical, "
+"Spreadsheet, Text </2><3>and</3><4> Add-in</4><5>, making it easier to find "
+"the function you need.</5>"
+msgstr ""
+"<1>Funktionerne er inddelt i kategorier som Database, </1><2>Dato og "
+"klokkeslæt, Finans, Information, Logik, Matematik, Matrix, Statistik, "
+"Regneark, Tekst </2><3>og</3><4> Tilføjelsesprogrammer</4><5>, så du nemt "
+"kan finde den funktion, du har brug for.</5>"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid ""
+"<1>You can access these functions through the Function Library or by using "
+"the </1><2>Function Wizard.</2>"
+msgstr ""
+"<1>Du kan finde funktionerne i funktionsbiblioteket eller bruge </1><2>"
+"funktionsguiden.</2>"
+
+#. content.xml (sheet '✚ Formulas & Functions')
+msgid "Next Chapter: 📋 Tables"
+msgstr "Næste kapitel: 📋 Tabeller"
+
+#. content.xml (sheet name)
+msgid "📋 Tables"
+msgstr "📋 Tabeller"
+
+#. content.xml (sheet '📋 Tables')
+msgid "📋Create a table"
+msgstr "📋 Opret en tabel"
+
+#. content.xml (sheet '📋 Tables')
+msgid ""
+"Tables help you organise large amounts of information in a clear and "
+"structured way. They make it easier to manage data, perform calculations, "
+"and visualise information."
+msgstr ""
+"Tabeller gør store mængder oplysninger overskuelige. Med en tabel er det "
+"lettere at håndtere data, udføre beregninger og vise resultaterne grafisk."
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🎨 Conditional
+#. Formatting'); content.xml (sheet '📊 Charts'); content.xml (sheet '🔍 Data &
+#. filtering')
+msgid "Step-by-step guide"
+msgstr "Trin for trin"
+
+#. content.xml (sheet '📋 Tables')
+msgid ""
+"In this example we will learn how to create and use tables to organise data "
+"in a spreadsheet."
+msgstr ""
+"I eksemplet lærer du at oprette og bruge tabeller til at organisere data i "
+"et regneark."
+
+#. content.xml (sheet '📋 Tables')
+msgid "Create a table from existing data"
+msgstr "Opret en tabel ud fra eksisterende data"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
+msgid "Category"
+msgstr "Kategori"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
+msgid "Supplier"
+msgstr "Leverandør"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '📊 Charts'); content.xml
+#. (sheet '🔍 Data & filtering')
+msgid ""
+"1. Select the range of cells that contains your data (including headers)"
+msgstr "1. Markér celleområdet med dine data, inklusive overskrifterne"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
+msgid "Electronics"
+msgstr "Elektronik"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
+msgid "Dell"
+msgstr "Dell"
+
+#. content.xml (sheet '📋 Tables')
+msgid "<1>2. Open the </1><2>Insert tab</2><3> in the toolbar</3>"
+msgstr "<1>2. Åbn </1><2>fanebladet Indsæt</2><3> på værktøjslinjen</3>"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
+msgid "Logitech"
+msgstr "Logitech"
+
+#. content.xml (sheet '📋 Tables')
+msgid "<1>3. Click </1><2>Table</2>"
+msgstr "<1>3. Klik på </1><2>Tabel</2>"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
+msgid "Office supplies"
+msgstr "Kontorartikler"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
+msgid "Staples"
+msgstr "Staples"
+
+#. content.xml (sheet '📋 Tables')
+msgid "<1>4. Click </1><2>OK</2>"
+msgstr "<1>4. Klik på </1><2>OK</2>"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🎨 Conditional
+#. Formatting'); content.xml (sheet '📊 Charts'); content.xml (sheet '🔍 Data &
+#. filtering')
+msgid "Keyboard"
+msgstr "Tastatur"
+
+#. content.xml (sheet '📋 Tables')
+msgid "5. Your data is now organised as a table"
+msgstr "5. Dine data er nu samlet i en tabel"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🎨 Conditional
+#. Formatting'); content.xml (sheet '📊 Charts'); content.xml (sheet '🔍 Data &
+#. filtering')
+msgid "Pen"
+msgstr "Kuglepen"
+
+#. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
+msgid "Bic"
+msgstr "Bic"
+
+#. content.xml (sheet '📋 Tables')
+msgid "Create a table from scratch"
+msgstr "Opret en ny, tom tabel"
+
+#. content.xml (sheet '📋 Tables')
+msgid "<1>1. Open the </1><2>Insert tab</2><3> in the toolbar</3>"
+msgstr "<1>1. Åbn </1><2>fanebladet Indsæt</2><3> på værktøjslinjen</3>"
+
+#. content.xml (sheet '📋 Tables')
+msgid "<1>2. Click </1><2>Table</2>"
+msgstr "<1>2. Klik på </1><2>Tabel</2>"
+
+#. content.xml (sheet '📋 Tables')
+msgid "3. Select the range of cells where you want to create the table"
+msgstr "3. Markér det celleområde, hvor du vil oprette tabellen"
+
+#. content.xml (sheet '📋 Tables')
+msgid "5. Your table is now ready to be filled with data"
+msgstr "5. Nu kan du indtaste data i tabellen"
+
+#. content.xml (sheet '📋 Tables')
+msgid "Editing tables"
+msgstr "Rediger tabeller"
+
+#. content.xml (sheet '📋 Tables')
+msgid ""
+"When a table is created, additional tools become available in the toolbar. "
+"These tools allow you to customise and manage your table more easily. You "
+"can apply different table styles to improve the visual appearance of your "
+"data. You can also enable or disable options such as header rows, banded "
+"rows, and filter buttons, depending on how you want to display and work with"
+" your data."
+msgstr ""
+"Når du opretter en tabel, får du flere værktøjer på værktøjslinjen. Du kan "
+"vælge en tabeltypografi for at gøre dataene mere overskuelige. Du kan også "
+"slå overskriftsrækker, skiftevis farvede rækker og filterknapper til eller "
+"fra, alt efter hvordan du vil vise og arbejde med dine data."
+
+#. content.xml (sheet '📋 Tables')
+msgid ""
+"These features help you keep your table organised, highlight important "
+"information, and work more efficiently with your data."
+msgstr ""
+"Med disse funktioner kan du holde orden i tabellen, fremhæve vigtige "
+"oplysninger og arbejde mere effektivt med dine data."
+
+#. content.xml (sheet '📋 Tables')
+msgid ""
+"<1>➜Try it: </1><2>Select your table, open tab Tables that appears in "
+"toolbar and explore.</2>"
+msgstr ""
+"<1>➜ Prøv selv: </1><2>Markér din tabel, og udforsk fanebladet Tabeller, som "
+"nu vises på værktøjslinjen.</2>"
+
+#. content.xml (sheet '📋 Tables')
+msgid "Pivot table"
+msgstr "Pivottabel"
+
+#. content.xml (sheet '📋 Tables')
+msgid ""
+"The pivot table (formerly known as DataPilot) allows you to combine, "
+"compare, and analyse large amounts of data. You can view different summaries"
+" of the source data, you can display the details of areas of interest, and "
+"you can create reports."
+msgstr ""
+"Med en pivottabel (tidligere kaldet DataPilot) kan du samle, sammenligne og "
+"analysere store datamængder. Du kan få forskellige oversigter over "
+"kildedataene, se nærmere på udvalgte områder og oprette rapporter."
+
+#. content.xml (sheet '📋 Tables')
+msgid ""
+"A table that has been created as a pivot table is an interactive table. Data"
+" can be arranged, rearranged or summarised according to different points of "
+"view."
+msgstr ""
+"En pivottabel er interaktiv. Du kan ændre, hvordan dataene grupperes og "
+"opsummeres, så du kan se dem fra flere vinkler."
+
+#. content.xml (sheet '📋 Tables')
+msgid ""
+"<1>➜Try it: </1><2>Go to the Insert tab and click Pivot Table to create one "
+"from your data.</2>"
+msgstr ""
+"<1>➜ Prøv selv: </1><2>Åbn fanebladet Indsæt, og klik på Pivottabel for at "
+"oprette en pivottabel ud fra dine data.</2>"
+
+#. content.xml (sheet '📋 Tables')
+msgid "Next Chapter: 🎨 Conditional Formatting"
+msgstr "Næste kapitel: 🎨 Betinget formatering"
+
+#. content.xml (sheet name)
+msgid "🎨 Conditional Formatting"
+msgstr "🎨 Betinget formatering"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "🎨Conditional formatting"
+msgstr "🎨 Betinget formatering"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid ""
+"Format your data to make it clearer and easier to understand. You can "
+"highlight important values, show patterns, and improve readability using "
+"colours, styles, and rules."
+msgstr ""
+"Gør dine data mere overskuelige med formatering. Brug farver, typografier og "
+"regler til at fremhæve vigtige værdier og synliggøre mønstre."
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid ""
+"Conditional formatting automatically changes how cells look based on their "
+"values, helping you quickly spot trends or important data."
+msgstr ""
+"Med betinget formatering ændres cellernes udseende automatisk efter deres "
+"værdi. Så kan du hurtigt se tendenser og få øje på vigtige data."
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid ""
+"In this example, we will apply conditional formatting to highlight key "
+"values in the data and make important information easier to spot at a "
+"glance."
+msgstr ""
+"I eksemplet bruger vi betinget formatering til at fremhæve nøgletal, så de "
+"er lette at få øje på."
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "Apply conditional formatting"
+msgstr "Anvend betinget formatering"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "1. Select the range of cells you want to format"
+msgstr "1. Markér det celleområde, du vil formatere"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "<1>2. Open the </1><2>Format tab</2><3> in the toolbar</3>"
+msgstr "<1>2. Åbn </1><2>fanebladet Format</2><3> på værktøjslinjen</3>"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "<1>3. Click </1><2>Conditional formatting</2>"
+msgstr "<1>3. Klik på </1><2>Betinget formatering</2>"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "<1>4. Select the </1><2>rule</2><3> you want to apply</3>"
+msgstr "<1>4. Vælg den </1><2>regel</2><3>, du vil anvende</3>"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "5. Set the condition and select a cell style"
+msgstr "5. Angiv betingelsen, og vælg en celletypografi"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "<1>6. Click </1><2>OK</2><3> to apply</3>"
+msgstr "<1>6. Klik på </1><2>OK</2><3> for at anvende reglen</3>"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "➜Try it: Inventory stock overview"
+msgstr "➜ Prøv selv: Få overblik over lagerbeholdningen"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid ""
+"Highlight important inventory data to quickly identify products that are "
+"running low on stock."
+msgstr ""
+"Fremhæv de vigtigste lagertal, så du hurtigt kan se, hvilke varer der er ved "
+"at slippe op."
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid ""
+"<1>Low Stock</1><2> (less than 20 pcs) → </2><3>Red</3><4> background</4>"
+msgstr ""
+"<1>Lille beholdning</1><2> (under 20 stk.) → </2><3>rød</3><4> baggrund</4>"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid ""
+"<1>Medium Stock</1><2> (between 20 and 80 pcs)→ </2><3>Orange</3><4> "
+"background</4>"
+msgstr ""
+"<1>Mellemstor beholdning</1><2> (mellem 20 og 80 stk.) → </2><3>orange</3>"
+"<4> baggrund</4>"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid ""
+"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs)→ </4><5>Green</5><6> "
+"background</6>"
+msgstr ""
+"<1>Stor beholdning </1><2>(over</2><3> </3><4>80 stk.) → </4><5>grøn</5><6> "
+"baggrund</6>"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid ""
+"<1>💡Useful tip: </1><2>To remove formatting, use </2><3>Clear Direct "
+"Formatting</3><4> in the </4><5>Home tab</5><6> or manage and remove rules "
+"in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format "
+"tab</9><10>.</10>"
+msgstr ""
+"<1>💡 Tip: </1><2>Du kan fjerne formateringen med </2><3>Ryd direkte "
+"formatering</3><4> på </4><5>fanebladet Hjem</5><6>. Du kan også redigere "
+"eller fjerne regler med </6><7>Administrer betinget formatering</7><8> på </"
+"8><9>fanebladet Format</9><10>.</10>"
+
+#. content.xml (sheet '🎨 Conditional Formatting')
+msgid "Next Chapter: 📊 Charts"
+msgstr "Næste kapitel: 📊 Diagrammer"
+
+#. content.xml (sheet name)
+msgid "📊 Charts"
+msgstr "📊 Diagrammer"
+
+#. content.xml (sheet '📊 Charts')
+msgid "📊Create a chart"
+msgstr "📊 Opret et diagram"
+
+#. content.xml (sheet '📊 Charts')
+msgid ""
+"Collabora Office lets you present data graphically in a chart so that you "
+"can visually compare data series and view trends in the data. You can insert"
+" charts into spreadsheets, text documents, drawings and presentations."
+msgstr ""
+"I Collabora Office kan du vise data i et diagram, så det er lettere at "
+"sammenligne dataserier og se tendenser. Du kan indsætte diagrammer i "
+"regneark, tekstdokumenter, tegninger og præsentationer."
+
+#. content.xml (sheet '📊 Charts')
+msgid ""
+"In this example we will learn how to create chart and explore the different "
+"types of charts available. On the other side, you can see an example table "
+"that can be used as a data source for creating charts."
+msgstr ""
+"I eksemplet lærer du at oprette et diagram og afprøve forskellige "
+"diagramtyper. På den anden side kan du se en eksempeltabel, som du kan bruge "
+"som datakilde."
+
+#. content.xml (sheet '📊 Charts')
+msgid "Create a chart from existing data"
+msgstr "Opret et diagram ud fra eksisterende data"
+
+#. content.xml (sheet '📊 Charts'); content.xml (sheet '🔍 Data & filtering')
+msgid "Price per piece [£]"
+msgstr "Stykpris [£]"
+
+#. content.xml (sheet '📊 Charts')
+msgid "<1>2. Open the </1><2>Insert tab </2><3>in the toolbar</3>"
+msgstr "<1>2. Åbn </1><2>fanebladet Indsæt </2><3>på værktøjslinjen</3>"
+
+#. content.xml (sheet '📊 Charts')
+msgid "<1>3. Click </1><2>Chart</2>"
+msgstr "<1>3. Klik på </1><2>Diagram</2>"
+
+#. content.xml (sheet '📊 Charts')
+msgid "4. Choose the chart type and style that best fits your data"
+msgstr "4. Vælg den diagramtype og typografi, der passer bedst til dine data"
+
+#. content.xml (sheet '📊 Charts')
+msgid "<1>5. Click </1><2>Finish</2><3> to insert the chart</3>"
+msgstr "<1>5. Klik på </1><2>Udfør</2><3> for at indsætte diagrammet</3>"
+
+#. content.xml (sheet '📊 Charts')
+msgid "6. Your data is now displayed as a chart"
+msgstr "6. Dine data vises nu som et diagram"
+
+#. content.xml (sheet '📊 Charts')
+msgid "Create a chart via Insert tab"
+msgstr "Opret et diagram via fanebladet Indsæt"
+
+#. content.xml (sheet '📊 Charts')
+msgid "1. Open the Insert tab in the toolbar"
+msgstr "1. Åbn fanebladet Indsæt på værktøjslinjen"
+
+#. content.xml (sheet '📊 Charts')
+msgid "<1>2. Click </1><2>Chart</2>"
+msgstr "<1>2. Klik på </1><2>Diagram</2>"
+
+#. content.xml (sheet '📊 Charts')
+msgid "3. Choose the chart type and style that best fits your data"
+msgstr "3. Vælg den diagramtype og typografi, der passer bedst til dine data"
+
+#. content.xml (sheet '📊 Charts')
+msgid "<1>4. Click </1><2>Next</2>"
+msgstr "<1>4. Klik på </1><2>Næste</2>"
+
+#. content.xml (sheet '📊 Charts')
+msgid ""
+"5. Select the range of cells that contains your data (including headers)"
+msgstr "5. Markér celleområdet med dine data, inklusive overskrifterne"
+
+#. content.xml (sheet '📊 Charts')
+msgid "<1>6. Click </1><2>Finish</2><3> to insert the chart</3>"
+msgstr "<1>6. Klik på </1><2>Udfør</2><3> for at indsætte diagrammet</3>"
+
+#. content.xml (sheet '📊 Charts')
+msgid "7. Your data is now displayed as a chart"
+msgstr "7. Dine data vises nu som et diagram"
+
+#. content.xml (sheet '📊 Charts')
+msgid "Editing charts"
+msgstr "Rediger diagrammer"
+
+#. content.xml (sheet '📊 Charts')
+msgid ""
+"To edit a chart, double click on it to activate editing mode. Once selected,"
+" you can use the options in the sidebar or open the context menu (right "
+"click) to modify the chart."
+msgstr ""
+"Dobbeltklik på diagrammet for at redigere det. Når diagrammet er markeret, "
+"kan du ændre det i sidepanelet eller højreklikke for at åbne genvejsmenuen."
+
+#. content.xml (sheet '📊 Charts')
+msgid ""
+"You can add or adjust chart elements such as titles, axes, and labels, as "
+"well as change the data range or chart type. These tools allow you to "
+"customise the chart and better present your data."
+msgstr ""
+"Du kan tilføje eller tilpasse blandt andet titler, akser og etiketter. Du "
+"kan også ændre dataområdet eller diagramtypen, så diagrammet viser dine "
+"data, som du ønsker."
+
+#. content.xml (sheet '📊 Charts')
+msgid "Next Chapter:🔍 Data & filtering"
+msgstr "Næste kapitel: 🔍 Data og filtrering"
+
+#. content.xml (sheet name); content.xml (sheet '🔍 Data & filtering')
+msgid "🔍 Data & filtering"
+msgstr "🔍 Data og filtrering"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid ""
+"Data and filtering tools help you organise and explore your data more "
+"efficiently. You can quickly sort information or apply filters to focus only"
+" on the data that matters."
+msgstr ""
+"Værktøjerne til data og filtrering hjælper dig med at organisere og udforske "
+"dine data. Sortér oplysningerne, eller brug filtre til kun at vise de data, "
+"du har brug for."
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid ""
+"In this example, we will learn how to filter data to quickly find specific "
+"items in an inventory list."
+msgstr ""
+"I eksemplet bruger vi et filter til hurtigt at finde bestemte varer på en "
+"lagerliste."
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "Enable filtering"
+msgstr "Aktivér filtrering"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "<1>2. Open the </1><2>Data tab </2><3>in the toolbar</3>"
+msgstr "<1>2. Åbn </1><2>fanebladet Data </2><3>på værktøjslinjen</3>"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "<1>3. Click </1><2>Auto Filter</2>"
+msgstr "<1>3. Klik på </1><2>Autofilter</2>"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "➜Try it: Find low stock items"
+msgstr "➜ Prøv selv: Find varer med lav beholdning"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid ""
+"Sort the Quantity [pcs] column to see which items have the lowest stock."
+msgstr ""
+"Sortér kolonnen Antal [stk.] for at se, hvilke varer der er færrest af på "
+"lageret."
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "➜Try it: Show only Electronics items"
+msgstr "➜ Prøv selv: Vis kun elektronik"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "Use the filter in the Category column and select Electronics."
+msgstr "Brug filteret i kolonnen Kategori, og vælg Elektronik."
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid ""
+"<1>💡Useful tip: </1><2>To disable the filter, select any cell within the "
+"filtered data, then go to the</2><3> Data tab</3><4> and click </4><5>Reset "
+"Filter</5><6>. All data will be visible again.</6>"
+msgstr ""
+"<1>💡 Tip: </1><2>Hvis du vil slå filteret fra, skal du markere en celle i "
+"det filtrerede område, åbne </2><3>fanebladet Data</3><4> og klikke på </4>"
+"<5>Nulstil filter</5><6>. Så vises alle data igen.</6>"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "Other filtering options"
+msgstr "Andre filtermuligheder"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "Additional filtering options give you more control over your data."
+msgstr ""
+"Du kan bruge flere typer filtre, hvis du vil styre udvalget mere præcist."
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid ""
+"<1>Auto Filter</1><2> lets you quickly filter data directly in the table "
+"using simple selections.</2>"
+msgstr ""
+"<1>Med Autofilter</1><2> kan du hurtigt filtrere direkte i tabellen ved at "
+"vælge værdier.</2>"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid ""
+"<1>Standard Filter</1><2> allows you to define ranges that contain values in"
+" specific data fields. You can also combine conditions using logical AND or "
+"OR operators.</2>"
+msgstr ""
+"<1>Med Standardfilter</1><2> kan du afgrænse udvalget efter værdier i "
+"bestemte datafelter. Du kan kombinere betingelser med de logiske operatorer "
+"OG og ELLER.</2>"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid ""
+"<1>Advanced Filter</1><2> allows you to define up to eight filter "
+"conditions. You can enter these conditions directly into the sheet for more "
+"precise and flexible filtering.</2>"
+msgstr ""
+"<1>Med Avanceret filter</1><2> kan du angive op til otte filterbetingelser. "
+"Skriv betingelserne direkte i arket for at få mere præcis og fleksibel "
+"filtrering.</2>"
+
+#. content.xml (sheet '🔍 Data & filtering')
+msgid "Last Chapter: 🤝 Productivity & collaboration"
+msgstr "Sidste kapitel: 🤝 Produktivitet og samarbejde"
+
+#. content.xml (sheet name); content.xml (sheet '🤝 Productivity &
+#. collaboration')
+msgid "🤝 Productivity & collaboration"
+msgstr "🤝 Produktivitet og samarbejde"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid ""
+"A range of features helps you stay productive and collaborate with others, "
+"making it easier to organise work and share information in real time."
+msgstr ""
+"Værktøjerne gør det lettere at organisere arbejdet og dele oplysninger med "
+"andre i realtid."
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "Document sharing"
+msgstr "Dokumentdeling"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid ""
+"Work together with others in real time. Multiple users can edit the same "
+"document simultaneously, making it easy to share ideas, review changes, and "
+"stay aligned."
+msgstr ""
+"Arbejd sammen i realtid. Flere personer kan redigere det samme dokument "
+"samtidig, udveksle idéer og gennemgå hinandens ændringer."
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid ""
+"Each user is assigned a unique colour, so you can easily see who is editing "
+"what. You can click on a user’s name or avatar to jump directly to their "
+"cursor and follow their activity in the document. Notifications also inform "
+"you when someone joins or leaves."
+msgstr ""
+"Hver bruger får sin egen farve, så du kan se, hvem der redigerer hvad. Klik "
+"på en brugers navn eller profilbillede for at gå til vedkommendes markør og "
+"følge arbejdet i dokumentet. Du får også besked, når nogen åbner eller "
+"forlader dokumentet."
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "Start sharing your document"
+msgstr "Del dit dokument"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "1. Create new document or open existing one"
+msgstr "1. Opret et nyt dokument, eller åbn et eksisterende"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "<1>2. Click on </1><2>Share button</2><3> on right top side</3>"
+msgstr "<1>2. Klik på </1><2>knappen Del</2><3> øverst til højre</3>"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "<1>3. </1><2>Share</2><3> your document with others</3>"
+msgstr "<1>3. </1><2>Del</2><3> dit dokument med andre</3>"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "➜Try it: Internal shares"
+msgstr "➜ Prøv selv: Del internt"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid ""
+"Share files within your organisation. People who already have access to the "
+"document can use the link for quick and easy access."
+msgstr ""
+"Del filer inden for din organisation. De, der allerede har adgang til "
+"dokumentet, kan åbne det direkte via linket."
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "➜Try it: External shares"
+msgstr "➜ Prøv selv: Del eksternt"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid ""
+"Share files with others outside your organisation via public links and email"
+" addresses. You can also share to Nextcloud accounts on other instances "
+"using their federated cloud ID."
+msgstr ""
+"Del filer med personer uden for din organisation via offentlige links og "
+"email-adresser. Du kan også dele med Nextcloud-konti på andre servere ved "
+"hjælp af brugernes fødererede cloud-id."
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "Shortcuts"
+msgstr "Genveje"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid ""
+"Keyboard shortcuts help you work faster by reducing the need to use menus "
+"and clicks. They allow you to quickly perform common actions, such as "
+"copying, formatting, or navigating through your document, making your "
+"workflow more efficient."
+msgstr ""
+"Med tastaturgenveje kan du udføre almindelige handlinger som at kopiere, "
+"formatere og navigere i dokumentet uden at skulle klikke dig gennem menuerne."
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid ""
+"<1>💡Useful tip: </1><2>To find a list of all shortcuts, go to the "
+"</2><3>Help tab</3><4> and click on </4><5>Keyboard shortcuts</5><6>. You "
+"can also use the search option to quickly find specific shortcuts.</6>"
+msgstr ""
+"<1>💡 Tip: </1><2>Du finder listen over genveje på </2><3>fanebladet Hjælp</"
+"3><4> under </4><5>Tastaturgenveje</5><6>. Du kan også søge efter en bestemt "
+"genvej.</6>"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "⏯Video tutorials"
+msgstr "⏯ Videovejledninger"
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid ""
+"To continue learning, explore short video introductions that cover "
+"additional features. These videos offer quick guidance and help you build on"
+" what you’ve learned, so you can become more confident and efficient in your"
+" work."
+msgstr ""
+"Se de korte videovejledninger, hvis du vil lære flere funktioner at kende. "
+"De bygger videre på det, du allerede har lært, og hjælper dig med at arbejde "
+"mere sikkert og effektivt."
+
+#. content.xml (sheet '🤝 Productivity & collaboration')
+msgid "Check out video tutorials"
+msgstr "Se videovejledningerne"

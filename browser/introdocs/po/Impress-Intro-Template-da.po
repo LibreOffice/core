@@ -1,0 +1,370 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Impress-Intro-Template.odp\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-01 01:57+0000\n"
+"Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
+"desktop-apps/impress-intro-template/da/>\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.12.dev0\n"
+
+#. content.xml (slide 'page1')
+msgid "👋 Introduction"
+msgstr "👋 Introduktion"
+
+#. content.xml (slide 'page1')
+msgid ""
+"<1>Collabora Office </1><2>presentation</2><3> is a </3><4>tool</4><5> that "
+"lets you create, edit, and deliver presentations in a simple way. You can "
+"work alone on a document, or collaboratively as part of a team. This "
+"introduction template will help you get started and explore some of the main"
+" features of the product.</5>"
+msgstr ""
+"<1>I Collabora Office kan du arbejde med </1><2>præsentationer</2><3>. Her "
+"får du et </3><4>værktøj</4><5>, der gør det nemt at oprette, redigere og "
+"holde præsentationer. Du kan arbejde alene eller sammen med andre. Denne "
+"skabelon hjælper dig i gang med de vigtigste funktioner.</5>"
+
+#. content.xml (slide 'page1'); styles.xml (master page
+#. 'Introduction_20_slide')
+msgid "Next Chapter: 🖼 Slides & Layouts"
+msgstr "Næste kapitel: 🖼 Dias og layout"
+
+#. content.xml (slide 'page1')
+msgid "Here's what you'll discover"
+msgstr "Det kommer du til at prøve"
+
+#. content.xml (slide 'page1'); content.xml (slide 'page2')
+msgid "🖼 Slides & Layouts"
+msgstr "🖼 Dias og layout"
+
+#. content.xml (slide 'page1'); content.xml (slide 'page3')
+msgid "🎨 Design & Master Slides"
+msgstr "🎨 Design og diasmastere"
+
+#. content.xml (slide 'page1'); content.xml (slide 'page4')
+msgid "✏️ Style & Visual"
+msgstr "✏️ Tekst og grafik"
+
+#. content.xml (slide 'page1'); content.xml (slide 'page5')
+msgid "🎬 Slide Transitions"
+msgstr "🎬 Diasovergange"
+
+#. content.xml (slide 'page1'); content.xml (slide 'page6')
+msgid "🎤 Presenting"
+msgstr "🎤 Hold en præsentation"
+
+#. content.xml (slide 'page1'); content.xml (slide 'page7')
+msgid "🤝 Productivity & Collaboration"
+msgstr "🤝 Produktivitet og samarbejde"
+
+#. content.xml (slide 'page2')
+msgid "Every presentation is a sequence of slides."
+msgstr "En præsentation består af en række dias."
+
+#. content.xml (slide 'page2')
+msgid ""
+"<1>Use the </1><2>Slide navigation</2><3> on the left to reorder them by "
+"dragging, or remove ones you don’t need.</3>"
+msgstr ""
+"<1>Brug </1><2>diasoversigten</2><3> til venstre til at trække dias på plads "
+"eller fjerne dem, du ikke skal bruge.</3>"
+
+#. content.xml (slide 'page2')
+msgid ""
+"<1>Each slide can use a </1><2>different layout </2><3>– a predefined "
+"arrangement of placeholders for titles, text, and images. Pick the layout "
+"that fits the slide’s purpose.</3>"
+msgstr ""
+"<1>Hvert dias kan have sit eget </1><2>layout</2><3> med faste pladser til "
+"titler, tekst og billeder. Vælg det layout, der passer til diasets formål.</"
+"3>"
+
+#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
+#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
+#. styles.xml (master page 'Content_20_slide'); styles.xml (master page
+#. 'Default')
+msgid "<1>➜</1><2>Try it:</2>"
+msgstr "<1>➜ </1><2>Prøv selv:</2>"
+
+#. content.xml (slide 'page2')
+msgid "Add a new slide clicking “New” in Notebook bar."
+msgstr "Tilføj et dias ved at klikke på »Ny« i fanebladslinjen."
+
+#. content.xml (slide 'page2')
+msgid "Choose a layout for it from the layout chooser."
+msgstr "Vælg et layout til diaset i layoutvælgeren."
+
+#. content.xml (slide 'page2')
+msgid "Start editing your slide."
+msgstr "Begynd at redigere dit dias."
+
+#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
+#. (slide 'page4'); content.xml (slide 'page5'); styles.xml (master page
+#. 'Content_20_slide'); styles.xml (master page 'Default')
+msgid "Useful tip"
+msgstr "Tip"
+
+#. content.xml (slide 'page2')
+msgid ""
+"When you’re unsure which layout to pick, start with “Title, Content” – it "
+"works for almost any slide."
+msgstr ""
+"Er du i tvivl om layoutet, så begynd med »Titel, indhold«. Det passer til de "
+"fleste dias."
+
+#. content.xml (slide 'page2')
+msgid "Next Chapter: 🎨 Design & Master Slides"
+msgstr "Næste kapitel: 🎨 Design og diasmastere"
+
+#. content.xml (slide 'page3')
+msgid ""
+"<1>A </1><2>master slide</2><3> is the template behind every slide. It "
+"defines the colours, fonts, background, and where titles and footers go. "
+"</3><4>Change</4><5> </5><6>the master, and every slide updates at once. "
+"</6><7>This makes master slides the fastest way to keep a deck consistent. "
+"Set the look once (fonts, colours, logo, footer) and every new slide picks "
+"it up automatically. When you need to rebrand or tweak the design later, you"
+" change the master, not 30 slides.</7>"
+msgstr ""
+"<1>En </1><2>diasmaster</2><3> er skabelonen bag dine dias. Den bestemmer "
+"farver, skrifttyper, baggrund og placering af titler og sidefødder. </3><4>"
+"Rediger</4><5> </5><6>masteren for at opdatere alle tilhørende dias på én "
+"gang. </6><7>På den måde får præsentationen et ensartet udseende. Vælg "
+"skrifttyper, farver, logo og sidefod én gang, så får alle nye dias dem "
+"automatisk. Skal du senere ændre det grafiske udtryk, kan du nøjes med at "
+"rette masteren ét sted.</7>"
+
+#. content.xml (slide 'page3')
+msgid "Open the View tab in the Notebook bar."
+msgstr "Åbn fanebladet Vis i fanebladslinjen."
+
+#. content.xml (slide 'page3')
+msgid "Click “Master View” and edit your master design."
+msgstr "Klik på »Mastervisning«, og rediger diasmasterens udseende."
+
+#. content.xml (slide 'page3')
+msgid "Once your master design is ready, click \"Close Master View\"."
+msgstr "Klik på »Luk mastervisning«, når du er færdig."
+
+#. content.xml (slide 'page3')
+msgid "Now your master is set and ready to use across all slides."
+msgstr "Nu er masteren klar til brug på alle dias."
+
+#. content.xml (slide 'page3')
+msgid ""
+"If a single slide needs a different look, create a second master slide and "
+"apply it just to that slide. The rest of your deck stays on the original "
+"master."
+msgstr ""
+"Skal et enkelt dias se anderledes ud, kan du oprette en ekstra diasmaster og "
+"anvende den på det pågældende dias. De øvrige dias beholder den oprindelige "
+"master."
+
+#. content.xml (slide 'page3')
+msgid "Next Chapter: ✏️ Style & Visual"
+msgstr "Næste kapitel: ✏️ Tekst og grafik"
+
+#. content.xml (slide 'page4')
+msgid ""
+"<1>There are two ways to make a slide stand out. First, </1><2>format your "
+"text</2><3> to give it structure and emphasis – fonts, sizes, weights, and "
+"colours guide the reader through your message. Second, </3><4>add visual "
+"elements</4><5> – images, shapes, icons, charts – to support your story.</5>"
+msgstr ""
+"<1>Du kan fremhæve indholdet på to måder. Først kan du </1><2>formatere "
+"teksten</2><3> med skrifttyper, størrelser, fed skrift og farver, så læseren "
+"lettere kan følge budskabet. Dernæst kan du </3><4>indsætte grafik</4><5>, "
+"for eksempel billeder, figurer, ikoner og diagrammer, som understøtter det, "
+"du fortæller.</5>"
+
+#. content.xml (slide 'page4')
+msgid ""
+"In the Notebook bar, open the Insert tab and add an object, image, table, or"
+" any other element that supports your content."
+msgstr ""
+"Åbn fanebladet Indsæt, og indsæt et objekt, et billede, en tabel eller et "
+"andet element, der passer til indholdet."
+
+#. content.xml (slide 'page4')
+msgid ""
+"Click on it to select it, then resize and reposition it to fit your layout."
+msgstr ""
+"Klik på elementet for at markere det. Tilpas derefter størrelsen og "
+"placeringen, så det passer til layoutet."
+
+#. content.xml (slide 'page4')
+msgid ""
+"For editable objects like shapes or images, a contextual tab appears in the "
+"Notebook bar with all the available actions."
+msgstr ""
+"Når du markerer et redigerbart objekt, for eksempel en figur eller et "
+"billede, vises et faneblad med de handlinger, du kan udføre på objektet."
+
+#. content.xml (slide 'page4')
+msgid ""
+"Less is more. One strong visual, a clear headline, and a few well-formatted "
+"lines will always beat a slide packed with text and decorations."
+msgstr ""
+"Et velvalgt billede, en klar overskrift og et par læselige linjer virker "
+"bedre end et dias fyldt med tekst og pynt."
+
+#. content.xml (slide 'page4')
+msgid "Next Chapter: 🎬 Slide Transitions"
+msgstr "Næste kapitel: 🎬 Diasovergange"
+
+#. content.xml (slide 'page5')
+msgid ""
+"<1>A </1><2>transition</2><3> controls how one slide moves to the next "
+"during your slide show. The right transition makes your deck feel polished "
+"and professional, while the wrong one distracts from your message.</3>"
+msgstr ""
+"<1>En </1><2>overgang</2><3> bestemmer, hvordan det næste dias kommer frem "
+"under diasshowet. Vælg en overgang, der passer til præsentationen, så "
+"publikum kan koncentrere sig om budskabet.</3>"
+
+#. content.xml (slide 'page5')
+msgid "Click Transition tab in Notebook bar."
+msgstr "Klik på fanebladet Overgang i fanebladslinjen."
+
+#. content.xml (slide 'page5')
+msgid "Pick a transition style you would like to use."
+msgstr "Vælg den overgang, du vil bruge."
+
+#. content.xml (slide 'page5')
+msgid ""
+"Adjust other properties – set the duration, pick a variant, or choose "
+"timing."
+msgstr ""
+"Tilpas de øvrige egenskaber. Du kan indstille varigheden, vælge en variant "
+"eller angive, hvornår overgangen skal ske."
+
+#. content.xml (slide 'page5')
+msgid "Click \"Apply to All Slides\" to use the same transition across your deck."
+msgstr ""
+"Klik på »Anvend på alle dias« for at bruge samme overgang i hele "
+"præsentationen."
+
+#. content.xml (slide 'page5')
+msgid ""
+"Use one transition across your whole deck to keep things consistent. Save a "
+"different transition for the slides you really want to stand out."
+msgstr ""
+"Brug samme overgang gennem hele præsentationen for at skabe sammenhæng. Gem "
+"de særlige overgange til de dias, du vil fremhæve."
+
+#. content.xml (slide 'page5')
+msgid "Next Chapter: 🎤 Presenting"
+msgstr "Næste kapitel: 🎤 Hold en præsentation"
+
+#. content.xml (slide 'page6')
+msgid ""
+"<1>When you're ready to present, start your slide show and the "
+"</1><2>Presenter Console</2><3> opens. You'll see your current slide, the "
+"next one coming up, a timer, and your speaker notes, while your audience "
+"sees only the slide.</3>"
+msgstr ""
+"<1>Start diasshowet, når du er klar til at præsentere. Så åbnes </1><2>"
+"præsentationskonsollen</2><3>. Her kan du se det aktuelle og det næste dias, "
+"en tidtager og dine talernoter. Publikum ser kun det aktuelle dias.</3>"
+
+#. content.xml (slide 'page6')
+msgid "Switch to the View tab in the Notebook bar and open “Notes view”."
+msgstr "Åbn fanebladet Vis, og vælg »Notevisning«."
+
+#. content.xml (slide 'page6')
+msgid "Add a speaker note to your slides."
+msgstr "Føj en talernote til dine dias."
+
+#. content.xml (slide 'page6')
+msgid "When you're ready to present, open the Slide Show tab."
+msgstr "Åbn fanebladet Diasshow, når du er klar til at præsentere."
+
+#. content.xml (slide 'page6')
+msgid "Pick a slide show option to start presenting."
+msgstr "Vælg, hvordan du vil starte diasshowet."
+
+#. content.xml (slide 'page6')
+msgid "Next Chapter: 🤝 Productivity & Collaboration"
+msgstr "Næste kapitel: 🤝 Produktivitet og samarbejde"
+
+#. content.xml (slide 'page7')
+msgid ""
+"<1>A range of features helps you </1><2>stay productive</2><3> and "
+"</3><4>collaborate with others</4><5>, making it easier to work together and"
+" share your decks.</5>"
+msgstr ""
+"<1>Flere funktioner hjælper dig med at </1><2>arbejde effektivt</2><3> og </"
+"3><4>samarbejde med andre</4><5>, så I nemt kan arbejde på og dele jeres "
+"præsentationer.</5>"
+
+#. content.xml (slide 'page7')
+msgid "📤 Document sharing"
+msgstr "📤 Dokumentdeling"
+
+#. content.xml (slide 'page7')
+msgid ""
+"<1>Work together in real time. Multiple people can edit the same "
+"presentation at once. Click the </1><2>Share button</2><3> in the top right "
+"to share your document with your colleagues.</3>"
+msgstr ""
+"<1>Arbejd sammen i realtid. Flere personer kan redigere den samme "
+"præsentation samtidig. Klik på </1><2>knappen Del</2><3> øverst til højre "
+"for at dele dokumentet med dine kolleger.</3>"
+
+#. content.xml (slide 'page7')
+msgid "⌨️ Shortcuts"
+msgstr "⌨️ Tastaturgenveje"
+
+#. content.xml (slide 'page7')
+msgid ""
+"<1>Keyboard shortcuts speed up your workflow. Find the full list under Help "
+"tab in </1><2>Keyboard shortcuts</2>"
+msgstr ""
+"<1>Arbejd hurtigere med tastaturgenveje. Du finder hele listen på fanebladet "
+"Hjælp under </1><2>Tastaturgenveje</2>"
+
+#. content.xml (slide 'page7')
+msgid "▶️ Video tutorials"
+msgstr "▶️ Videovejledninger"
+
+#. content.xml (slide 'page7')
+msgid ""
+"Want to keep learning? Short video introductions cover additional features "
+"and help you build on what you’ve learned."
+msgstr ""
+"Vil du lære mere? Se de korte videovejledninger, og byg videre på det, du "
+"allerede har lært."
+
+#. content.xml (slide 'page7')
+msgid "Check out video tutorials."
+msgstr "Se videovejledningerne."
+
+#. styles.xml (master page 'Content_20_slide'); styles.xml (master page
+#. 'Default')
+msgid "Title"
+msgstr "Titel"
+
+#. styles.xml (master page 'Content_20_slide'); styles.xml (master page
+#. 'Default'); styles.xml (master page 'Introduction_20_slide')
+msgid "Text"
+msgstr "Tekst"
+
+#. styles.xml (master page 'Content_20_slide'); styles.xml (master page
+#. 'Default'); styles.xml (master page 'Introduction_20_slide')
+msgid "Next Chapter: name of next chapter"
+msgstr "Næste kapitel: Navn på næste kapitel"
+
+#. styles.xml (master page 'Introduction_20_slide')
+msgid "👋Introduction"
+msgstr "👋 Introduktion"
+
+#. styles.xml (master page 'Introduction_20_slide')
+msgid "Text title"
+msgstr "Tekstoverskrift"

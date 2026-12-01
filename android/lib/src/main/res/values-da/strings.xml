@@ -10,10 +10,10 @@
     <string name="cannot_open_file_chooser">Kan ikke åbne filvælgeren</string>
     <string name="failed_to_insert_image">Kunne ikke indsætte billede</string>
     <string name="failed_to_load_file">Kunne ikke afgøre, hvilken fil der skal indlæses</string>
-    <string name="storage_permission_required">Lagringstilladelse er nødvendig</string>
+    <string name="storage_permission_required">Der kræves adgang til lageret</string>
     <string name="file_chromeos_read_only">Denne fil kan ikke gemmes her og åbner skrivebeskyttet. Flyt den til afspilningsfilerne for at få fuld læse-/skrive-adgang.</string>
-    <string name="temp_file_saving_disabled">Denne fil er skrivebeskyttet. Lagring er deaktiveret.</string>
-    <string name="restarting">Genstarter...</string>
+    <string name="temp_file_saving_disabled">Afsenderappen har delt filen som skrivebeskyttet. Vælg »Redigér en kopi« for at foretage ændringer.</string>
+    <string name="restarting">Genstarter…</string>
     <string name="edit_copy">Redigér en kopi</string>
     <string name="use_text">Brug Text-format</string>
     <string name="use_odf">Brug ODF-format</string>
@@ -22,4 +22,9 @@
     <string name="cant_open_the_document">Dokumentet kunne ikke åbnes</string>
     <string name="view_only">Kun visning</string>
     <string name="ask_for_copy">Dette dokument er skrivebeskyttet. Ønsker du at lave en kopi til redigering?</string>
+    <string name="all_files_access_title">Åbnet som skrivebeskyttet</string>
+    <string name="all_files_access_message">Den app, der delte filen, tillader ikke, at ændringer gemmes i den.\n\nGiv denne app »Adgang til alle filer«, så den kan gemme filen på dens nuværende placering, og du kan redigere den her.</string>
+    <string name="all_files_access_grant">Giv adgang</string>
+    <string name="do_not_ask_again">Spørg ikke igen</string>
+    <string name="failed_to_save_file">Ændringerne kunne ikke gemmes i filen</string>
 </resources>
