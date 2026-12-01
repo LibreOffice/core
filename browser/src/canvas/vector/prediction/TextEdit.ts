@@ -143,6 +143,7 @@ namespace cool {
 			)
 				return nothing;
 
+			const trailingBefore = this.trailingSpaces();
 			this.insertIntoRun(text, scale);
 
 			const slideAdvance = advance * this.run.scaleX;
@@ -151,7 +152,7 @@ namespace cool {
 				return { advance: slideAdvance, caretShift: slideAdvance };
 			}
 			// The caret moves with the typed text, less what its line moved left.
-			const leftShare = this.alignLine(slideAdvance);
+			const leftShare = this.alignLine(slideAdvance, trailingBefore);
 			return { advance: slideAdvance, caretShift: slideAdvance - leftShare };
 		}
 
@@ -183,11 +184,12 @@ namespace cool {
 			const beforeWidth = this.widthOf(from, caret, scale) * run.scaleX;
 			const crossed = from < run.start || to > run.end;
 
+			const trailingBefore = this.trailingSpaces();
 			this.deleteRange(from, to);
 
 			let leftShare = 0;
 			if (paragraph && (paragraph.lineCount > 1 || crossed)) paragraph.reflow();
-			else leftShare = this.alignLine(-removedWidth);
+			else leftShare = this.alignLine(-removedWidth, trailingBefore);
 			// The caret moves back over the text removed before it, less what its line
 			// moved left.
 			return {
@@ -323,18 +325,30 @@ namespace cool {
 			}
 		}
 
+		// The slide width of the spaces at the end of the caret's line.
+		private trailingSpaces(): number {
+			return (
+				trailingSpaceWidth(this.lineRuns(), this.measurer) * this.run.scaleX
+			);
+		}
+
 		/*
 			Keeps the caret's line aligned after its width changed by delta, in slide
-			twips, and returns how far the line's start moved left. The runs before the
-			caret move left by half of delta on a centered line and by all of it on a
-			right-aligned one, and the runs after the caret take the rest. A justified
-			line keeps its start and its word spacing, and grows at its end like a
-			left-aligned one, until the server lays it out again.
+			twips, and returns how far the line's start moved left. trailingBefore is
+			the slide width of the spaces at the end of the line before the change. The
+			runs before the caret move left by half of the change on a centered line and
+			by all of delta on a right-aligned one, and the runs after the caret take
+			the rest. A centered line is placed by its width without the spaces at its
+			end, as the engine places it, so a space typed at the end leaves the line
+			where it is. A justified line keeps its start and its word spacing, and
+			grows at its end like a left-aligned one, until the server lays it out
+			again.
 		*/
-		private alignLine(delta: number): number {
+		private alignLine(delta: number, trailingBefore: number): number {
 			const align = this.run.primitive.align;
 			const leftShare =
-				align === 'center' ? delta / 2
+				align === 'center' ?
+					(delta - (this.trailingSpaces() - trailingBefore)) / 2
 				: align === 'right' ? delta
 				: 0;
 			if (leftShare)

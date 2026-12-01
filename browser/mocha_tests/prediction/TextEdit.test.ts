@@ -578,6 +578,66 @@ describe('text prediction text edits', function () {
 		nodeassert.strictEqual(deleted.caretShift, -50);
 	});
 
+	// "ab " on one centered line of an 800 wide area, placed by the width of "ab" alone, as the
+	// server places a centered line that ends in spaces. "ab" spans local 300..500 and the
+	// space ends at slide x 1600.
+	function centeredWithTrailingSpace(): cool.VectorPrimitivesData {
+		return makeWrapSlide([
+			wrapRun('ab ', 300, 0, { width: 800, lineHeight: 400, align: 'center' }),
+		]);
+	}
+
+	it('leaves a centered line in place when a space is typed at its end', function () {
+		const data = alignedLine('ab', 'center');
+		const typed = predictionTest.predictTextInsert(
+			data,
+			1500,
+			1800,
+			2050,
+			' ',
+			measure,
+		);
+		const runs = runsOf(data);
+		nodeassert.strictEqual(cool.visibleText(runs[0]), 'ab ');
+		nodeassert.strictEqual(runs[0].matrix[4], 300);
+		// The caret moves past the whole space.
+		nodeassert.strictEqual(typed.caretShift, 100);
+	});
+
+	it('centers a line with the spaces before a character typed after them', function () {
+		const data = centeredWithTrailingSpace();
+		const typed = predictionTest.predictTextInsert(
+			data,
+			1600,
+			1800,
+			2050,
+			'x',
+			measure,
+		);
+		const runs = runsOf(data);
+		// "ab x" is 400 wide, so it starts at local 200, and its end stays at slide x 1600.
+		nodeassert.strictEqual(cool.visibleText(runs[0]), 'ab x');
+		nodeassert.strictEqual(runs[0].matrix[4], 200);
+		nodeassert.strictEqual(typed.caretShift, 0);
+	});
+
+	it('leaves a centered line in place when the space at its end is deleted', function () {
+		const data = centeredWithTrailingSpace();
+		const deleted = predictionTest.predictTextDelete(
+			data,
+			1600,
+			1800,
+			2050,
+			1,
+			0,
+			measure,
+		);
+		const runs = runsOf(data);
+		nodeassert.strictEqual(cool.visibleText(runs[0]), 'ab');
+		nodeassert.strictEqual(runs[0].matrix[4], 300);
+		nodeassert.strictEqual(deleted.caretShift, -100);
+	});
+
 	it('keeps a right-aligned line at its right edge when a character is typed or deleted', function () {
 		const data = alignedLine('ab', 'right');
 		const typed = predictionTest.predictTextInsert(

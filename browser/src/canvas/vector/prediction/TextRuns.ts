@@ -134,6 +134,25 @@ namespace cool {
 		}
 	}
 
+	/// The local width of the spaces at the end of a line, from the runs of the line in any
+	/// order. The spaces can span several runs.
+	export function trailingSpaceWidth(
+		lineRuns: TextRun[],
+		measurer: TextMeasurer,
+	): number {
+		const fromTheEnd = [...lineRuns].sort((a, b) => b.localX - a.localX);
+		let width = 0;
+		for (const run of fromTheEnd) {
+			const text = run.visibleText;
+			let end = text.length;
+			while (end > 0 && text.charAt(end - 1) === ' ') end--;
+			const positions = run.characterPositions(measurer);
+			width += positions[text.length] - positions[end];
+			if (end > 0) break;
+		}
+		return width;
+	}
+
 	/// A text run primitive with its place on the slide. The primitive is the cached tree's,
 	/// so edits through the run change the tree.
 	export class TextRun {

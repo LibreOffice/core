@@ -52,6 +52,46 @@ describe('text prediction paragraph wrap', function () {
 		nodeassert.strictEqual(runs[1].matrix[4], 150);
 	});
 
+	it('centers the lines of a re-wrap from a top line that ends in a space', function () {
+		// "aaa bbb " in an 800 wide area, placed by the width of "aaa bbb" alone, as the
+		// server centers a line. Typing 'c' after the space wraps it to the next line.
+		const data = makeWrapSlide([
+			wrapRun('aaa bbb ', 50, 0, {
+				width: 800,
+				lineHeight: 400,
+				align: 'center',
+			}),
+		]);
+		predictionTest.predictTextInsert(data, 1850, 1800, 2050, 'c', measure);
+		const runs = runsOf(data);
+		nodeassert.strictEqual(cool.visibleText(runs[0]), 'aaa bbb');
+		nodeassert.strictEqual(cool.visibleText(runs[1]), 'c');
+		// "aaa bbb" (700 wide) and "c" (100 wide) are each centered in the 800 area.
+		nodeassert.strictEqual(runs[0].matrix[4], 50);
+		nodeassert.strictEqual(runs[1].matrix[4], 350);
+	});
+
+	it('centers a re-wrapped last line by its width without the spaces at its end', function () {
+		// "aaa bbbb cc " on two centered lines of an 800 wide area. The first run keeps the
+		// break space, and the second ends in a typed space. Deleting one 'a' re-wraps the
+		// paragraph and keeps "cc " on the second line.
+		const paragraphText = 'aaa bbbb cc ';
+		const options = { width: 800, lineHeight: 400, align: 'center' };
+		const line1 = wrapRun(paragraphText, 0, 0, options);
+		line1.textLength = 9; // "aaa bbbb "
+		const line2 = wrapRun(paragraphText, 300, 400, options);
+		line2.textPosition = 9;
+		line2.textLength = 3; // "cc "
+		const data = makeWrapSlide([line1, line2]);
+		predictionTest.predictTextDelete(data, 1300, 1800, 2050, 1, 0, measure);
+		const runs = runsOf(data);
+		nodeassert.strictEqual(cool.visibleText(runs[0]), 'aa bbbb');
+		nodeassert.strictEqual(cool.visibleText(runs[1]), 'cc ');
+		// "cc" is 200 wide, so the second line starts at (800 - 200) / 2.
+		nodeassert.strictEqual(runs[0].matrix[4], 50);
+		nodeassert.strictEqual(runs[1].matrix[4], 300);
+	});
+
 	it('right-aligns each line of a re-wrapped paragraph', function () {
 		const data = makeWrapSlide([
 			wrapRun('aaa bbb', 0, 0, { width: 700, lineHeight: 400, align: 'right' }),

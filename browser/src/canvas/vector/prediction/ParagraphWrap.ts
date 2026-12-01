@@ -123,11 +123,14 @@ namespace cool {
 			const restWidth =
 				later ? (later.primitive.lineWidth ?? areaWidth) : firstWidth;
 
-			// The area's left edge follows from where the aligned top line sits.
+			// The area's left edge follows from where the aligned top line sits. A
+			// centered line is placed by its width without the spaces at its end.
 			let areaLeft = topLeft - firstIndent;
 			if (align === 'right') areaLeft = topRight - firstIndent - firstWidth;
-			else if (align === 'center')
-				areaLeft = (topLeft + topRight) / 2 - firstIndent - firstWidth / 2;
+			else if (align === 'center') {
+				const centeredRight = topRight - trailingSpaceWidth(topLine, measurer);
+				areaLeft = (topLeft + centeredRight) / 2 - firstIndent - firstWidth / 2;
+			}
 
 			return {
 				areaLeft,
@@ -269,6 +272,18 @@ namespace cool {
 			return width;
 		}
 
+		// The width of the spaces at the end of a line.
+		private static trailingSpacesOf(
+			lineCharacters: ParagraphCharacter[],
+		): number {
+			let width = 0;
+			for (let index = lineCharacters.length - 1; index >= 0; index--) {
+				if (lineCharacters[index].character !== ' ') break;
+				width += lineCharacters[index].width;
+			}
+			return width;
+		}
+
 		// Breaks lines at the last space that fits each line's width. A longer word gets a
 		// line of its own. The spaces at a break are dropped, as the server hangs them.
 		private wrap(characters: ParagraphCharacter[]): ParagraphCharacter[][] {
@@ -403,7 +418,11 @@ namespace cool {
 			const width = Paragraph.lineWidth(lineCharacters);
 			let x = line.left;
 			if (box.align === 'right') x = line.left + line.width - width;
-			else if (box.align === 'center') x = line.left + (line.width - width) / 2;
+			else if (box.align === 'center') {
+				// The width of a centered line leaves out the spaces at its end.
+				const trailing = Paragraph.trailingSpacesOf(lineCharacters);
+				x = line.left + (line.width - width + trailing) / 2;
+			}
 			const stretched =
 				box.align === 'justify' && !isLastLine && spans.length === 1;
 
