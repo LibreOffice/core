@@ -81,7 +81,7 @@ namespace sdr::properties
                         {
                             // Leave out the SDRATTR_3DSCENE_ range, this would only be double
                             // and always equal.
-                            if(nWhich <= SDRATTR_3DSCENE_FIRST || nWhich >= SDRATTR_3DSCENE_LAST)
+                            if (nWhich < SDRATTR_3DSCENE_FIRST || nWhich > SDRATTR_3DSCENE_LAST)
                             {
                                 if(SfxItemState::INVALID == aIter.GetItemState(false))
                                 {
@@ -104,9 +104,8 @@ namespace sdr::properties
 
         const SfxPoolItem& E3dSceneProperties::GetMergedItem(const sal_uInt16 nWhich) const
         {
-            // GetMergedItemSet() merges the first and the last scene item of the contained objects
             const SfxItemSet& rSet = GetObjectItemSet();
-            if (nWhich > SDRATTR_3DSCENE_FIRST && nWhich < SDRATTR_3DSCENE_LAST
+            if (nWhich >= SDRATTR_3DSCENE_FIRST && nWhich <= SDRATTR_3DSCENE_LAST
                 && rSet.GetItemState(nWhich, false) != SfxItemState::INVALID)
                 return rSet.Get(nWhich);
             return GetMergedItemSet().Get(nWhich);

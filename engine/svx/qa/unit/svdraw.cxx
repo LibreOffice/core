@@ -41,6 +41,7 @@
 #include <svx/svdview.hxx>
 #include <svx/svddef.hxx>
 #include <svx/svdobj.hxx>
+#include <svx/svx3ditems.hxx>
 #include <svx/xlineit0.hxx>
 #include <svx/xlnstwit.hxx>
 #include <svx/svdogrp.hxx>
@@ -1895,6 +1896,40 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testSceneMergedItem)
         CPPUNIT_ASSERT_MESSAGE(OString::number(nWhich).getStr(),
                                SfxPoolItem::areSame(*aItems[nWhich - SDRATTR_3DSCENE_FIRST],
                                                     rMerged.Get(nWhich)));
+}
+
+CPPUNIT_TEST_FIXTURE(SvdrawTest, testNestedSceneShadeMode)
+{
+    // A scene in a scene, each with its own shade mode, and a cube in the inner scene.
+    loadFromURL(u"private:factory/sdraw"_ustr);
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XShape> xOuter(
+        xFactory->createInstance(u"com.sun.star.drawing.Shape3DSceneObject"_ustr), uno::UNO_QUERY);
+    xOuter->setSize(awt::Size(10000, 10000));
+    uno::Reference<drawing::XDrawPagesSupplier> xDrawPagesSupplier(mxComponent, uno::UNO_QUERY);
+    xDrawPagesSupplier->getDrawPages()->getDrawPageByIndex(0)->add(xOuter);
+    uno::Reference<drawing::XShape> xInner(
+        xFactory->createInstance(u"com.sun.star.drawing.Shape3DSceneObject"_ustr), uno::UNO_QUERY);
+    uno::Reference<drawing::XShapes>(xOuter, uno::UNO_QUERY_THROW)->add(xInner);
+    uno::Reference<drawing::XShape> xCube(
+        xFactory->createInstance(u"com.sun.star.drawing.Shape3DCubeObject"_ustr), uno::UNO_QUERY);
+    uno::Reference<drawing::XShapes>(xInner, uno::UNO_QUERY_THROW)->add(xCube);
+
+    uno::Reference<beans::XPropertySet>(xOuter, uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"D3DSceneShadeMode"_ustr, uno::Any(drawing::ShadeMode_PHONG));
+    uno::Reference<beans::XPropertySet> xInnerProps(xInner, uno::UNO_QUERY_THROW);
+    xInnerProps->setPropertyValue(u"D3DSceneShadeMode"_ustr, uno::Any(drawing::ShadeMode_FLAT));
+
+    // Without the fix in place, the inner scene merged the shade mode of the outer scene, which
+    // its cube carries, so it gave the default:
+    // - Expected: FLAT
+    // - Actual  : SMOOTH
+    SdrObject* pInner = SdrObject::getSdrObjectFromXShape(xInner);
+    CPPUNIT_ASSERT(pInner);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(drawing::ShadeMode_FLAT),
+                         pInner->GetMergedItemSet().Get(SDRATTR_3DSCENE_SHADE_MODE).GetValue());
+    CPPUNIT_ASSERT_EQUAL(uno::Any(drawing::ShadeMode_FLAT),
+                         xInnerProps->getPropertyValue(u"D3DSceneShadeMode"_ustr));
 }
 }
 
