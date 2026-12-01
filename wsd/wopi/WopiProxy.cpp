@@ -14,6 +14,7 @@
 #include "WopiProxy.hpp"
 
 #include <common/Anonymizer.hpp>
+#include <common/CommandControl.hpp>
 #include <common/FileUtil.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/Log.hpp>
@@ -176,7 +177,8 @@ void WopiProxy::checkFileInfo(const std::shared_ptr<TerminatingPoll>& poll, cons
             // ones come only from a user who can write (the same rules as for /cool/collab):
             if (postBody) {
                 if (!wopiInfo->getUserCanWrite() || wopiInfo->getUserCanOnlyComment()
-                    || wopiInfo->getUserCanOnlyManageRedlines())
+                    || wopiInfo->getUserCanOnlyManageRedlines()
+                    || CommandControl::LockManager::isLockedReadOnlyUser())
                 {
                     LOG_WRN(
                         "Refusing the upload to [" << uriAnonym

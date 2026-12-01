@@ -1492,6 +1492,84 @@ private:
     std::shared_ptr<http::WebSocketSession> collabWs_;
 };
 
+#if ENABLE_FEATURE_LOCK
+
+// A collab client of a feature-locked user gets no document bytes, and with a read-only lock cannot
+// upload either:
+class UnitCollabLockedUser: public WopiTestServer {
+public:
+    UnitCollabLockedUser(): WopiTestServer("UnitCollabLockedUser"), phase_(Phase::Connect) {}
+
+    void configure(Poco::Util::LayeredConfiguration & config) override {
+        WopiTestServer::configure(config);
+        config.setBool("client_document_loading.enable", true);
+        config.setBool("feature_lock.is_lock_readonly", true);
+    }
+
+    void configCheckFileInfo(
+        Poco::Net::HTTPRequest const & /*request*/, Poco::JSON::Object::Ptr & fileInfo) override
+    {
+        fileInfo->set("IsUserLocked", true);
+    }
+
+    void invokeWSDTest() override {
+        switch (phase_) {
+        case Phase::Connect: {
+            TRANSITION_STATE(phase_, Phase::WaitAuth);
+            Poco::URI const wopiURL(
+                getWopiHostURI()
+                + "/wopi/files/0?access_token=anything"
+                  "&testname=UnitCollabLockedUser");
+            collabWs_ = startCollabConnection(
+                socketPoll(), Uri::encode(wopiURL.toString()), "anything");
+            break;
+        }
+        case Phase::WaitAuth: {
+            if (!pollCollabMessage(collabWs_, "user_list")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitFetchRefused);
+            collabWs_->sendMessage(R"({"type":"fetch","stream":"contents","requestId":"f1"})");
+            break;
+        }
+        case Phase::WaitFetchRefused: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(collabWs_, "fetch_error");
+            if (!msg) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(std::string("f1"), msg->getValue<std::string>("requestId"));
+            LOK_ASSERT_EQUAL(
+                std::string("Restricted editing"), msg->getValue<std::string>("error"));
+            LOK_ASSERT_EQUAL(false, msg->getValue<bool>("cleanExport"));
+            TRANSITION_STATE(phase_, Phase::WaitUploadRefused);
+            collabWs_->sendMessage(
+                R"({"type":"upload","stream":"contents","requestId":"r1","force":true})");
+            break;
+        }
+        case Phase::WaitUploadRefused: {
+            Poco::JSON::Object::Ptr const msg = pollCollabMessage(collabWs_, "upload_error");
+            if (!msg) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(std::string("r1"), msg->getValue<std::string>("requestId"));
+            TRANSITION_STATE(phase_, Phase::Done);
+            collabWs_->asyncShutdown();
+            passTest("The locked user got neither the document bytes nor an upload");
+            break;
+        }
+        case Phase::Done:
+            break;
+        }
+    }
+
+private:
+    STATE_ENUM(Phase, Connect, WaitAuth, WaitFetchRefused, WaitUploadRefused, Done) phase_;
+
+    std::shared_ptr<http::WebSocketSession> collabWs_;
+};
+
+#endif
+
 // A collab client of a user who may only comment, or only manage tracked changes, or who is
 // restricted (by a server that restricts some commands), gets no document
 // bytes, and learns that it can only open the document through the server:
@@ -4361,7 +4439,7 @@ private:
 
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [44] { new UnitCollabProtocol(),
+    return new UnitBase* [45] { new UnitCollabProtocol(),
                                 new UnitCollabCheckFileInfoTransient(),
                                 new UnitCollabCheckFileInfoRetry(),
                                 new UnitCollabUploadRetry(), new UnitCollabUploadLanded(),
@@ -4393,6 +4471,9 @@ UnitBase** unit_create_wsd_multi(void)
                                       .webUser = UnitCollabUploadLock::WebUser::Viewer,
                                       .expectedRequests = { "LOCK", "PUT", "UNLOCK" } }),
                                 new UnitCollabNoCleanExport(), new UnitCollabRestrictedEditing(),
+#if ENABLE_FEATURE_LOCK
+                                new UnitCollabLockedUser(),
+#endif
                                 new UnitCollabSettingsStreams(), new UnitCollabSettingsFile(),
                                 new UnitCollabSettingsListUnreachable(),
                                 new UnitCollabAvatar(), new UnitCollabFetchType(),

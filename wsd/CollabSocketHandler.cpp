@@ -144,9 +144,10 @@ void CollabSocketHandler::dumpState(std::ostream& os, const std::string& indent)
     os << indent << "\tallowsCleanExport: " << _allowsCleanExport;
     os << indent << "\tuserCanOnlyCommentOrManageRedlines: "
        << _userCanOnlyCommentOrManageRedlines;
-    // _userIsRestricted has a value only once _wopiInfo is set:
+    // _userIsRestricted and _userIsLocked have a value only once _wopiInfo is set:
     if (_wopiInfo) {
         os << indent << "\tuserIsRestricted: " << _userIsRestricted;
+        os << indent << "\tuserIsLocked: " << _userIsLocked;
     }
     os << indent << "\twopiInfo: " << (_wopiInfo ? "set" : "none");
     os << indent << "\tbroker: " << (_broker.expired() ? "none" : "live");
@@ -459,6 +460,14 @@ void CollabSocketHandler::takeRights(CheckFileInfo & cfi) {
                 // local copy cannot block):
                 _userIsRestricted = fileInfo && fileInfo->getIsUserRestricted()
                     && !CommandControl::RestrictionManager::getRestrictedCommandList().empty();
+                // A locked user loses the commands that locked_commands lists, and with a read-only
+                // lock also the writes, as for /cool/ws (from the lock state that constructing
+                // fileInfo has just set):
+                _userIsLocked = fileInfo && CommandControl::LockManager::isLockedUser()
+                    && !CommandControl::LockManager::getLockedCommandList().empty();
+                if (fileInfo && CommandControl::LockManager::isLockedReadOnlyUser()) {
+                    _userCanWrite = false;
+                }
 }
 
 void CollabSocketHandler::renewAccessToken(std::string const & token) {
@@ -737,12 +746,13 @@ void CollabSocketHandler::handleFetch(const std::string& stream, const std::stri
     std::string url;
     bool wopiContents = false;
     if (stream == "contents"
-        && (!_allowsCleanExport || _userCanOnlyCommentOrManageRedlines || _userIsRestricted))
+        && (!_allowsCleanExport || _userCanOnlyCommentOrManageRedlines || _userIsRestricted
+            || _userIsLocked))
     {
         LOG_WRN(
             "Collab: refusing " << stream
             << " fetch, the host allows no clean export, or only comments or tracked"
-               " changes, or restricts the user");
+               " changes, or restricts or locks the user");
         std::ostringstream oss;
         oss << "{\"type\":\"fetch_error\",\"stream\":\"" << JsonUtil::escapeJSONValue(stream) << "\"";
         if (!requestId.empty()) {
