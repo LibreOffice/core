@@ -799,10 +799,11 @@ std::string KitQueue::combineTextInput(const StringVector& tokens)
             COOLProtocol::getTokenString(queuedTokens, "text", queuedText))
         {
             // Remove the queued textinput message and combine it with the current one
+            const std::size_t queuedSize = it.size();
             _queue.erase(_queue.begin() + i);
 
             std::string newMsg;
-            newMsg.reserve(it.size() * 2);
+            newMsg.reserve(queuedSize * 2);
             newMsg.append(queuedTokens[0]);
             newMsg.append(" textinput id=");
             newMsg.append(id);
