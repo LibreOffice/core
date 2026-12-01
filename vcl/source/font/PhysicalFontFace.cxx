@@ -489,6 +489,9 @@ bool PhysicalFontFace::CreateFontSubset(std::vector<sal_uInt8>& rOutBuffer,
     flags |= HB_SUBSET_FLAGS_DESUBROUTINIZE;
 #endif
 
+    // Keep the outline of .notdef, as we draw it for characters missing from all fonts.
+    flags |= HB_SUBSET_FLAGS_NOTDEF_OUTLINE;
+
     hb_subset_input_set_flags(pInput, flags);
 
     // Add the requested glyph IDs to the subset input, and set up
