@@ -510,9 +510,7 @@ std::string CollabBroker::getCurrentAccessToken() const
 void CollabBroker::rotateAccessToken()
 {
     _accessToken.rotate();
-    LOG_TRC("CollabBroker [" << _docKey << "]: access token rotated to "
-            << _accessToken.getCurrent() << " (previous: "
-            << _accessToken.getPrevious() << ')');
+    LOG_TRC("CollabBroker [" << _docKey << "]: access token rotated");
 }
 
 bool CollabBroker::matchesAccessToken(const std::string& tag) const
@@ -531,9 +529,7 @@ bool CollabBroker::matchesAccessToken(const std::string& tag) const
         return true;
     }
 
-    LOG_WRN("CollabBroker [" << _docKey << "]: access token mismatch - got ["
-            << tag << "], expected [" << _accessToken.getCurrent() << "] or ["
-            << _accessToken.getPrevious() << ']');
+    LOG_WRN("CollabBroker [" << _docKey << "]: access token mismatch");
     return false;
 }
 
@@ -782,8 +778,7 @@ std::string createCollabFetchRequest(const std::string& streamUrl,
         CollabFetchRequests[token] = std::move(request);
     }
 
-    LOG_DBG("Created fetch request with token [" << token << "] for stream [" << stream
-            << "] docKey [" << docKey << ']');
+    LOG_DBG("Created fetch request for stream [" << stream << "] docKey [" << docKey << ']');
     return token;
 }
 
@@ -833,14 +828,14 @@ bool consumeCollabFetchRequest(const std::string& token, CollabFetchRequest& req
     auto it = CollabFetchRequests.find(token);
     if (it == CollabFetchRequests.end())
     {
-        LOG_WRN("Fetch request not found for token [" << token << ']');
+        LOG_WRN("Fetch request not found");
         return false;
     }
 
     // Check if expired
     if (std::chrono::steady_clock::now() > it->second.expiry)
     {
-        LOG_WRN("Fetch request expired for token [" << token << ']');
+        LOG_WRN("Fetch request expired");
         CollabFetchRequests.erase(it);
         return false;
     }
@@ -848,7 +843,7 @@ bool consumeCollabFetchRequest(const std::string& token, CollabFetchRequest& req
     request = std::move(it->second);
     CollabFetchRequests.erase(it);
 
-    LOG_DBG("Consumed fetch request for token [" << token << "] stream [" << request.stream << ']');
+    LOG_DBG("Consumed fetch request for stream [" << request.stream << ']');
     return true;
 }
 
@@ -875,7 +870,7 @@ void cleanupCollabFetchRequests()
     {
         if (now > it->second.expiry)
         {
-            LOG_DBG("Removing expired fetch request for token [" << it->first << ']');
+            LOG_DBG("Removing expired fetch request");
             it = CollabFetchRequests.erase(it);
         }
         else
@@ -914,7 +909,7 @@ std::string createCollabUploadRequest(const std::string& targetUrl,
         CollabUploadRequests[token] = std::move(request);
     }
 
-    LOG_DBG("Created upload request with token [" << token << "] for docKey [" << docKey << ']');
+    LOG_DBG("Created upload request for docKey [" << docKey << ']');
     return token;
 }
 
@@ -925,13 +920,13 @@ bool consumeCollabUploadRequest(const std::string& token, CollabUploadRequest& r
     auto it = CollabUploadRequests.find(token);
     if (it == CollabUploadRequests.end())
     {
-        LOG_WRN("Upload request not found for token [" << token << ']');
+        LOG_WRN("Upload request not found");
         return false;
     }
 
     if (std::chrono::steady_clock::now() > it->second.expiry)
     {
-        LOG_WRN("Upload request expired for token [" << token << ']');
+        LOG_WRN("Upload request expired");
         CollabUploadRequests.erase(it);
         return false;
     }
@@ -939,7 +934,7 @@ bool consumeCollabUploadRequest(const std::string& token, CollabUploadRequest& r
     request = std::move(it->second);
     CollabUploadRequests.erase(it);
 
-    LOG_DBG("Consumed upload request for token [" << token << ']');
+    LOG_DBG("Consumed upload request");
     return true;
 }
 
@@ -966,7 +961,7 @@ void cleanupCollabUploadRequests()
     {
         if (now > it->second.expiry)
         {
-            LOG_DBG("Removing expired upload request for token [" << it->first << ']');
+            LOG_DBG("Removing expired upload request");
             it = CollabUploadRequests.erase(it);
         }
         else

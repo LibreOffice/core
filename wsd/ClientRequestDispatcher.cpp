@@ -1213,7 +1213,8 @@ void ClientRequestDispatcher::handleFullMessage(Poco::Net::HTTPRequest& request,
     _lastSeenHTTPHeader = now;
 
     const bool closeConnection = !request.getKeepAlive(); // HTTP/1.1: closeConnection true w/ "Connection: close" only!
-    LOG_DBG("Handling request: " << request.getURI() << ", closeConnection: " << closeConnection);
+    LOG_DBG("Handling request: " << Anonymizer::hideAuthorization(request.getURI())
+            << ", closeConnection: " << closeConnection);
 
     ClientRequestDispatcher::MessageResult result = handleMessage(request, message, disposition, socket, headerSize);
     if (result == MessageResult::Ignore)
@@ -1515,7 +1516,7 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
         {
             // /cool/collab/fetch?token=... endpoint - download via token from WebSocket fetch
             // command
-            LOG_INF("CollabFetch request: " << request.getURI());
+            LOG_INF("CollabFetch request: " << Anonymizer::hideAuthorization(request.getURI()));
 
             if (request.getMethod() != Poco::Net::HTTPRequest::HTTP_GET) {
                 HttpHelper::sendErrorAndShutdown(http::StatusCode::MethodNotAllowed, socket);
@@ -1594,7 +1595,7 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
         else if (isCollab && requestDetails.equals(2, "put"))
         {
             // /cool/collab/put?token=... endpoint - upload via token from WebSocket upload command
-            LOG_INF("CollabPut request: " << request.getURI());
+            LOG_INF("CollabPut request: " << Anonymizer::hideAuthorization(request.getURI()));
 
             if (request.getMethod() != Poco::Net::HTTPRequest::HTTP_POST) {
                 HttpHelper::sendErrorAndShutdown(http::StatusCode::MethodNotAllowed, socket);
@@ -1675,7 +1676,7 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
             // Proxies the per-user avatar image from the
             // integrator so peers can load it without
             // needing the integrator's cookies.
-            LOG_INF("CollabAvatar request: " << request.getURI());
+            LOG_INF("CollabAvatar request: " << Anonymizer::hideAuthorization(request.getURI()));
 
             if (request.getMethod() != Poco::Net::HTTPRequest::HTTP_GET) {
                 HttpHelper::sendErrorAndShutdown(http::StatusCode::MethodNotAllowed, socket);
@@ -1828,7 +1829,7 @@ void ClientRequestDispatcher::finishedMessage(const Poco::Net::HTTPRequest& requ
 
     if (servedSync && closeConnection && !socket->isShutdown())
     {
-        LOG_DBG("Handled request: " << request.getURI()
+        LOG_DBG("Handled request: " << Anonymizer::hideAuthorization(request.getURI())
                 << ", inBuf[sz " << preInBufferSz << " -> " << socket->getInBuffer().size()
                 << ", rm " <<  (preInBufferSz-socket->getInBuffer().size())
                 << "], served and closing connection.");
@@ -1836,7 +1837,7 @@ void ClientRequestDispatcher::finishedMessage(const Poco::Net::HTTPRequest& requ
         socket->ignoreInput();
     }
     else
-        LOG_DBG("Handled request: " << request.getURI()
+        LOG_DBG("Handled request: " << Anonymizer::hideAuthorization(request.getURI())
                 << ", inBuf[sz " << preInBufferSz << " -> " << socket->getInBuffer().size()
                 << ", rm " <<  (preInBufferSz-socket->getInBuffer().size())
                 << "], connection open " << !socket->isShutdown());

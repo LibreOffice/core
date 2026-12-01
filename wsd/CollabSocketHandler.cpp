@@ -204,8 +204,7 @@ void CollabSocketHandler::handleMessage(const std::vector<char>& payload)
             startValidation();
             return;
         }
-        LOG_ERR("First message must be access_token, got: "
-                << COOLProtocol::getAbbreviatedMessage(payload));
+        LOG_ERR("First message must be access_token, got " << payload.size() << " bytes");
         sendTextMessage("error: cmd=collab kind=accesstoken");
         shutdown();
         return;
@@ -542,9 +541,6 @@ void CollabSocketHandler::onDisconnect()
 
 void CollabSocketHandler::handleAuthenticatedMessage(const std::string& msg)
 {
-    LOG_DBG("Collab: handling authenticated message: "
-            << COOLProtocol::getAbbreviatedMessage(msg));
-
     // Parse JSON message
     Poco::JSON::Object::Ptr json;
     try
@@ -568,6 +564,8 @@ void CollabSocketHandler::handleAuthenticatedMessage(const std::string& msg)
 
     const std::string type = json->optValue<std::string>("type", std::string());
     const std::string requestId = json->optValue<std::string>("requestId", std::string());
+    LOG_DBG("Collab: handling authenticated message of type [" << type << "], requestId ["
+            << requestId << ']');
 
     if (type == "fetch")
     {
@@ -708,7 +706,7 @@ void CollabSocketHandler::sendFetchUrl(const std::string& stream, const std::str
     oss << "}";
 
     sendTextMessage(oss.str());
-    LOG_DBG("Collab: sent fetch URL for stream: " << stream << ", token: " << token);
+    LOG_DBG("Collab: sent fetch URL for stream: " << stream);
 }
 
 std::string CollabSocketHandler::settingsListUri(const std::string& list) const
@@ -1081,7 +1079,7 @@ void CollabSocketHandler::handleUpload(const std::string& stream, const std::str
     oss << "}";
 
     sendTextMessage(oss.str());
-    LOG_DBG("Collab: sent upload URL for stream: " << stream << ", token: " << token);
+    LOG_DBG("Collab: sent upload URL for stream: " << stream);
 }
 
 void CollabSocketHandler::onFetchComplete(const std::string& /* requestId */,

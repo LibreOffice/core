@@ -215,14 +215,14 @@ public:
         return base + anonymize(filename) + ext + hideAuthorization(std::move(params));
     }
 
-    /// Returns a URL, or the query of one, with each value of access_token and access_header
-    /// that is not empty replaced with a marker, in a percent-encoded query too.
+    /// Returns a URL, or the query of one, with each value of access_token, access_header and
+    /// token that is not empty replaced with a marker, in a percent-encoded query too.
     static std::string hideAuthorization(std::string url)
     {
-        if (url.find("access_") == std::string::npos)
+        if (url.find("access_") == std::string::npos && url.find("token") == std::string::npos)
             return url;
 
-        for (const std::string_view name : { "access_token", "access_header" })
+        for (const std::string_view name : { "access_token", "access_header", "token" })
         {
             std::size_t pos = 0;
             while ((pos = url.find(name, pos)) != std::string::npos)

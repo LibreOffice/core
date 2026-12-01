@@ -1018,6 +1018,11 @@ void WhiteBoxTests::testAnonymization()
                              "/cool/a%3Faccess_header%3Dbasic%26access_token%3Dsecret/ws"));
     LOK_ASSERT_EQUAL_STR("?my_access_token=kept&access_token_ttl=0",
                          Anonymizer::hideAuthorization("?my_access_token=kept&access_token_ttl=0"));
+    LOK_ASSERT_EQUAL_STR(
+        "/cool/collab/avatar?userId=u&token=<hidden>&WOPISrc=x",
+        Anonymizer::hideAuthorization("/cool/collab/avatar?userId=u&token=secret&WOPISrc=x"));
+    LOK_ASSERT_EQUAL_STR("?csrf_token=kept&token_ttl=0",
+                         Anonymizer::hideAuthorization("?csrf_token=kept&token_ttl=0"));
 
     const std::string plainUrlHidden =
         Util::replace(plainUrl, "Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl", "<hidden>");
