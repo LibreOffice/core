@@ -202,6 +202,13 @@ struct DocumentTab
     bool isNavigating = false;
     // True from a login accepted during the first page's load until that load ends.
     bool isLoadingAfterLogin = false;
+    // The "Signing in" text over the account window, until the load after a login ends.
+    HWND loginCover = nullptr;
+    // The cover's font and the DPI it was made for. A closing window frees it with the tab.
+    wil::unique_hfont loginCoverFont;
+    UINT loginCoverDpi = 0;
+    // The login was refused before the first page, and the window is closing.
+    bool isLoginRefused = false;
     // A page opened this window with no address.
     bool isOpenedEmpty = false;
     std::string editorForm;
@@ -2400,6 +2407,15 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
     return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
+// The theme the title bars were last set to, which the "Signing in" cover follows.
+static bool isTitleBarDark = false;
+
+// The dark window frame and the text over it. Windows has no system colour for either.
+constexpr COLORREF DARK_FRAME = RGB(0x12, 0x12, 0x12);
+constexpr COLORREF DARK_FRAME_TEXT = RGB(0xe8, 0xe8, 0xe8);
+// Made once at the start, for the window class and the "Signing in" cover.
+static HBRUSH darkFrameBrush = nullptr;
+
 static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     // The system draws the caption buttons of a window with the strip in its title bar, and it
@@ -2414,6 +2430,22 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
 
     switch (message)
     {
+        // The "Signing in" cover is the only STATIC control in these windows, and it
+        // follows the theme as the title bar does.
+        case WM_CTLCOLORSTATIC:
+        {
+            const HDC dc = reinterpret_cast<HDC>(wParam);
+            SetBkMode(dc, TRANSPARENT);
+            if (!isTitleBarDark)
+            {
+                SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
+                return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_WINDOW));
+            }
+
+            SetTextColor(dc, DARK_FRAME_TEXT);
+            return reinterpret_cast<LRESULT>(darkFrameBrush);
+        }
+
         case WM_NCCALCSIZE:
         {
             if (!wParam || !frameWindow || !hasStripInTitleBar(*frameWindow))
@@ -2913,7 +2945,8 @@ static bool darkModeEnabled() { return Desktop::getDarkMode().value_or(!isLightT
 // inside the web view follows the same state through the darkTheme parameter of the cool.html URL.
 static void applyTitleBarTheme(HWND hWnd)
 {
-    const BOOL darkMode = darkModeEnabled() ? TRUE : FALSE;
+    isTitleBarDark = darkModeEnabled();
+    const BOOL darkMode = isTitleBarDark ? TRUE : FALSE;
     HRESULT hr =
         DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &darkMode, sizeof(darkMode));
     if (!SUCCEEDED(hr))
@@ -3961,6 +3994,8 @@ static void hideNotice(DocumentTab & account) {
     }
 }
 
+static void placeLoginCover(DocumentTab& account, const RECT& bounds);
+
 static void layoutTabs(WindowState& window)
 {
     updateTitleBarFrame(window);
@@ -3974,8 +4009,13 @@ static void layoutTabs(WindowState& window)
     for (int tabId : window.tabIds)
     {
         DocumentTab* tab = findTab(tabId);
-        if (tab && tab->webViewController)
-            tab->webViewController->put_Bounds(belowNotice(*tab, bounds));
+        if (!tab || !tab->webViewController)
+            continue;
+
+        const RECT tabBounds = belowNotice(*tab, bounds);
+        tab->webViewController->put_Bounds(tabBounds);
+        if (tab->loginCover)
+            placeLoginCover(*tab, tabBounds);
     }
 }
 
@@ -6794,6 +6834,86 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
     openInSystemBrowser(account->hWnd, address.get());
 }
 
+// The size of the busy bar under the "Signing in" text, and its distance below the
+// middle of the cover, in pixels at 96 DPI.
+constexpr int LOGIN_BAR_WIDTH = 200;
+constexpr int LOGIN_BAR_HEIGHT = 8;
+constexpr int LOGIN_BAR_OFFSET = 20;
+
+static void placeLoginCover(DocumentTab& account, const RECT& bounds)
+{
+    const int width = bounds.right - bounds.left;
+    const int height = bounds.bottom - bounds.top;
+    SetWindowPos(account.loginCover, HWND_TOP, bounds.left, bounds.top, width, height, SWP_NOACTIVATE);
+
+    const UINT dpi = GetDpiForWindow(account.hWnd);
+    if (dpi != account.loginCoverDpi)
+    {
+        NONCLIENTMETRICSW metrics = { sizeof(metrics) };
+        const BOOL hasMetrics = SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi);
+        if (hasMetrics)
+        {
+            wil::unique_hfont font(CreateFontIndirectW(&metrics.lfMessageFont));
+            SendMessageW(account.loginCover, WM_SETFONT, reinterpret_cast<WPARAM>(font.get()), TRUE);
+            account.loginCoverFont = std::move(font);
+            account.loginCoverDpi = dpi;
+        }
+    }
+
+    const int barWidth = MulDiv(LOGIN_BAR_WIDTH, dpi, USER_DEFAULT_SCREEN_DPI);
+    const int barHeight = MulDiv(LOGIN_BAR_HEIGHT, dpi, USER_DEFAULT_SCREEN_DPI);
+    const int barLeft = (width - barWidth) / 2;
+    const int barTop = height / 2 + MulDiv(LOGIN_BAR_OFFSET, dpi, USER_DEFAULT_SCREEN_DPI);
+
+    const HWND bar = GetWindow(account.loginCover, GW_CHILD);
+    SetWindowPos(bar, nullptr, barLeft, barTop, barWidth, barHeight, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+// The web view stays empty until the login is done, so the window says what it waits for.
+static void showLoginCover(DocumentTab& account, const std::wstring& host)
+{
+    const std::wstring text = fillPlaceholders(translate("QObject", "Signing in to %1..."), { host });
+    if (!account.loginCover)
+    {
+        account.loginCover = CreateWindowExW(
+            0, L"STATIC", L"", WS_CHILD | WS_CLIPCHILDREN | SS_CENTER | SS_CENTERIMAGE | SS_NOPREFIX, 0, 0, 0, 0,
+            account.hWnd, nullptr, appInstance, nullptr);
+        if (!account.loginCover)
+        {
+            LOG_ERR("CreateWindowExW() for the login cover of an account window failed");
+            return;
+        }
+
+        const HWND bar = CreateWindowExW(0, PROGRESS_CLASSW, nullptr,
+                                         WS_CHILD | PBS_MARQUEE, 0, 0, 0, 0,
+                                         account.loginCover, nullptr, appInstance, nullptr);
+        SendMessageW(bar, PBM_SETMARQUEE, TRUE, 0);
+    }
+
+    RECT bounds;
+    account.webViewController->get_Bounds(&bounds);
+    account.webViewController->put_IsVisible(FALSE);
+
+    SetWindowTextW(account.loginCover, text.c_str());
+    placeLoginCover(account, bounds);
+    ShowWindow(account.loginCover, SW_SHOWNA);
+
+    // The page's request waits for the dialog's answer, so the bar shows only after OK.
+    ShowWindow(GetWindow(account.loginCover, GW_CHILD), SW_HIDE);
+}
+
+static void hideLoginCover(DocumentTab& account)
+{
+    if (!account.loginCover)
+        return;
+
+    DestroyWindow(account.loginCover);
+    account.loginCover = nullptr;
+    account.loginCoverFont.reset();
+    account.loginCoverDpi = 0;
+    account.webViewController->put_IsVisible(TRUE);
+}
+
 // Asks for a user name and password when the account's site wants them, as a browser
 // does. A login that another site asks for is refused.
 static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationRequestedEventArgs* args)
@@ -6852,6 +6972,8 @@ static void showLoginDialog(const LoginRequest& request)
 
     const Poco::URI uri(request.address);
     const std::wstring host = Util::string_to_wide_string(uri.getHost());
+    if (!account->isFirstPageLoaded)
+        showLoginCover(*account, host);
 
     std::wstring message = fillPlaceholders(translate("QObject", "%1 asks for a user name and password."), { host });
     if (uri.getScheme() != "https")
@@ -6890,6 +7012,7 @@ static void showLoginDialog(const LoginRequest& request)
         if (account->isFirstPageLoaded)
             return;
 
+        account->isLoginRefused = true;
         const std::wstring origin = Util::string_to_wide_string(account->accountOrigin);
         auto text = std::make_unique<std::wstring>(reason + L"\n" + origin);
         const BOOL isPosted = PostMessageW(account->hWnd, CODA_WM_REFUSEREDIRECT, reinterpret_cast<WPARAM>(text.get()), 0);
@@ -6950,6 +7073,16 @@ static void showLoginDialog(const LoginRequest& request)
     response->put_Password(password);
 
     account->isLoadingAfterLogin = !account->isFirstPageLoaded && account->isNavigating;
+    if (!account->isLoadingAfterLogin)
+    {
+        // No page load waits on this login, so nothing else takes the cover down.
+        hideLoginCover(*account);
+        return;
+    }
+
+    // The cover stays until the first page's load ends, with the busy bar under it.
+    if (account->loginCover)
+        ShowWindow(GetWindow(account->loginCover, GW_CHILD), SW_SHOWNA);
 }
 
 // The cool.html and bundled-file requests of an account window are answered by native code.
@@ -7117,6 +7250,9 @@ static void finishAccountNavigation(int accountTabId,
 
         LOG_WRN("The account window's page was not loaded again");
     }
+
+    if (!account->isLoginRefused)
+        hideLoginCover(*account);
 
     wil::unique_cotaskmem_string source;
     account->webView->get_Source(&source);
@@ -9101,6 +9237,10 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     if (!loglevel)
         loglevel = COOLWSD_LOGLEVEL;
     Log::initialize("CODA", loglevel);
+
+    const INITCOMMONCONTROLSEX controls = { sizeof(controls), ICC_PROGRESS_CLASS };
+    InitCommonControlsEx(&controls);
+
     ProcUtil::setThreadName("main");
 
     loadTranslations();
@@ -9226,8 +9366,9 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
         // the app will use, which is the saved choice where there is one and the system theme
         // otherwise. The class keeps the brush it is registered with, so a later change of theme
         // reaches the frame only on the next run.
+        darkFrameBrush = CreateSolidBrush(DARK_FRAME);
         if (darkModeEnabled())
-            wcex.hbrBackground = CreateSolidBrush(RGB(0x12, 0x12, 0x12));
+            wcex.hbrBackground = darkFrameBrush;
         else
             wcex.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
         wcex.lpszMenuName = NULL;
