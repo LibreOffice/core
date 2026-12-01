@@ -730,7 +730,14 @@ int64_t RequestParser::readData(const char* p, const int64_t len)
     {
         if (getVerb() == VERB_GET)
         {
-            // A payload in a GET request "has no defined semantics".
+            // We read no body for a GET request, and a GET request that announces one is an error.
+            if (!header().getTransferEncoding().empty() ||
+                (header().hasContentLength() && header().getContentLength() != 0))
+            {
+                LOG_DBG("RequestParser::readData: a GET request announces a body");
+                return -1;
+            }
+
             setStage(Stage::Finished);
             return len - available;
         }

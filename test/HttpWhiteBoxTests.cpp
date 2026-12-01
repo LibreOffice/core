@@ -60,6 +60,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testRequestParserBareLineBreakInHeader);
     CPPUNIT_TEST(testRequestParserNoHeaderFields);
     CPPUNIT_TEST(testRequestParserWhitespaceBeforeFirstField);
+    CPPUNIT_TEST(testRequestParserGetWithBody);
     CPPUNIT_TEST(testClipboardIsOwnFormat);
     CPPUNIT_TEST(testMultiPartDataParser);
     CPPUNIT_TEST(testMultipartFormDataSource);
@@ -91,6 +92,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testRequestParserBareLineBreakInHeader();
     void testRequestParserNoHeaderFields();
     void testRequestParserWhitespaceBeforeFirstField();
+    void testRequestParserGetWithBody();
     void testClipboardIsOwnFormat();
     void testMultiPartDataParser();
     void testMultipartFormDataSource();
@@ -688,6 +690,30 @@ void HttpWhiteBoxTests::testRequestParserWhitespaceBeforeFirstField()
                                      readInSteps(req, data, step));
         }
     }
+}
+
+void HttpWhiteBoxTests::testRequestParserGetWithBody()
+{
+    constexpr std::string_view testname = __func__;
+
+    // A GET request that announces a body is an error. A Content-Length of zero announces no
+    // body.
+    const std::string body = "0123456789";
+    for (const std::string& field :
+         { "Content-Length: " + std::to_string(body.size()), std::string("Content-Length: x"),
+           std::string("Transfer-Encoding: chunked") })
+    {
+        const std::string data = "GET /path/to/data HTTP/1.1\r\n" + field + "\r\n\r\n" + body;
+        http::RequestParser req;
+        LOK_ASSERT_EQUAL_MESSAGE('[' << field << ']', static_cast<int64_t>(-1),
+                                 req.readData(data.data(), data.size()));
+    }
+
+    const std::string header = "GET /path/to/data HTTP/1.1\r\nContent-Length: 0\r\n\r\n";
+    const std::string data = header + body;
+    http::RequestParser req;
+    LOK_ASSERT_EQUAL(static_cast<int64_t>(header.size()), req.readData(data.data(), data.size()));
+    LOK_ASSERT_EQUAL(http::Request::Stage::Finished, req.stage());
 }
 
 void HttpWhiteBoxTests::testClipboardIsOwnFormat()
