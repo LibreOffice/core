@@ -63,6 +63,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testRequestParserGetWithBody);
     CPPUNIT_TEST(testRequestParserPostWithUnreadableBodySize);
     CPPUNIT_TEST(testRequestParserReadsBodyToItsEnd);
+    CPPUNIT_TEST(testMultipartPartWithoutBlankLine);
     CPPUNIT_TEST(testClipboardIsOwnFormat);
     CPPUNIT_TEST(testMultiPartDataParser);
     CPPUNIT_TEST(testMultipartFormDataSource);
@@ -97,6 +98,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testRequestParserGetWithBody();
     void testRequestParserPostWithUnreadableBodySize();
     void testRequestParserReadsBodyToItsEnd();
+    void testMultipartPartWithoutBlankLine();
     void testClipboardIsOwnFormat();
     void testMultiPartDataParser();
     void testMultipartFormDataSource();
@@ -804,6 +806,26 @@ void HttpWhiteBoxTests::testRequestParserReadsBodyToItsEnd()
             LOK_ASSERT_EQUAL_MESSAGE("step " << step, rest, pending);
         }
     }
+}
+
+void HttpWhiteBoxTests::testMultipartPartWithoutBlankLine()
+{
+    constexpr std::string_view testname = __func__;
+
+    // A part whose header has no blank line before the next boundary is an error.
+    const std::string body = "--boundary\r\n"
+                             "Content-Type: text/plain\r\n"
+                             "first\r\n"
+                             "--boundary\r\n"
+                             "Content-Type: text/plain\r\n"
+                             "\r\n"
+                             "second\r\n"
+                             "--boundary--\r\n";
+
+    http::MultipartDataParser multipart("boundary");
+    http::Header header;
+    std::string_view partBody;
+    LOK_ASSERT_EQUAL(static_cast<int64_t>(-1), multipart.readPart(body, header, partBody));
 }
 
 void HttpWhiteBoxTests::testClipboardIsOwnFormat()

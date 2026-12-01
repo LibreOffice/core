@@ -560,10 +560,11 @@ int64_t MultipartDataParser::parsePart(std::string_view data, Header& header,
     _state = nextLast ? State::LastPart : State::NextPart;
     data = data.substr(end); // Skip the boundary.
 
-    int64_t off = header.parse(data.data(), data.size());
+    // The part is complete, so its header ends with a blank line before the next boundary.
+    const int64_t off = header.parse(data.data(), nextStart - end);
     if (off <= 0)
     {
-        return off; // Not enough or invalid data.
+        return -1; // Invalid data.
     }
 
     // The body is everything from the end of the header to
