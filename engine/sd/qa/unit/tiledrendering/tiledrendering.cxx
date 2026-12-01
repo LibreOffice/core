@@ -81,6 +81,7 @@
 #include <svx/xlnedit.hxx>
 #include <svx/xlnstit.hxx>
 #include <svx/xlineit0.hxx>
+#include <svx/xflgrit.hxx>
 #include <svx/xlnwtit.hxx>
 #include <com/sun/star/animations/XAnimateMotion.hpp>
 #include <com/sun/star/animations/XAnimationNode.hpp>
@@ -10254,7 +10255,14 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideBackgroundFillTravelsAsItsOu
     // the mode is read where the shape has no fill of its own
     xRectangle->SetMergedItem(XFillStyleItem(css::drawing::FillStyle_NONE));
     xRectangle->SetMergedItem(XFillUseSlideBackgroundItem(true));
+    xRectangle->SetMergedItem(XLineStyleItem(css::drawing::LineStyle_NONE));
     pSlide->InsertObject(xRectangle.get());
+    // a slanted gradient would keep its angle in a scale, but the page draws it, not the shape
+    pSlide->getSdrPageProperties().PutItem(XFillStyleItem(drawing::FillStyle_GRADIENT));
+    pSlide->getSdrPageProperties().PutItem(XFillGradientItem(basegfx::BGradient(
+        basegfx::BColorStops{ basegfx::BColorStop(0.0, basegfx::BColor(1.0, 0.0, 0.0)),
+                              basegfx::BColorStop(1.0, basegfx::BColor(0.0, 0.0, 1.0)) },
+        css::awt::GradientStyle_LINEAR, 450_deg10)));
 
     const boost::property_tree::ptree aReply = vectorReplyOf(pXImpressDocument, pSlide);
     boost::property_tree::ptree aFill;
@@ -10267,6 +10275,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideBackgroundFillTravelsAsItsOu
     // the outline in twips: the shape is 5000 wide in the model's unit
     const std::string aPath = aFill.get<std::string>("path");
     CPPUNIT_ASSERT_MESSAGE(aPath, aPath.find("2834.64566929134") != std::string::npos);
+    CPPUNIT_ASSERT(engineGhostForOf(aReply, xRectangle->GetUniqueID()).empty());
 }
 
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetMotionPath)

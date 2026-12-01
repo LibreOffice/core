@@ -51,6 +51,7 @@
 #include <svx/sdasitm.hxx>
 #include <svx/sdgcpitm.hxx>
 #include <svx/sdmetitm.hxx>
+#include <svx/sdr/primitive2d/svx_primitivetypes2d.hxx>
 #include <svx/sdr/contact/viewcontact.hxx>
 #include <svx/svdedxv.hxx>
 #include <svx/svdglue.hxx>
@@ -692,6 +693,8 @@ void looksOfThePrimitives(const drawinglayer::primitive2d::Primitive2DContainer&
             case PRIMITIVE2D_ID_BITMAPALPHAPRIMITIVE2D:
             case PRIMITIVE2D_ID_GRAPHICPRIMITIVE2D:
             case PRIMITIVE2D_ID_METAFILEPRIMITIVE2D:
+            // the client paints the slide background under the outline wherever it is
+            case PRIMITIVE2D_ID_SLIDEBACKGROUNDFILLPRIMITIVE2D:
                 continue;
             // a line without width and without dashes is a hairline
             case PRIMITIVE2D_ID_POLYGONSTROKEPRIMITIVE2D:
