@@ -6146,9 +6146,11 @@ static bool isAllowedFromEditorPage(const DocumentTab& account, const std::wstri
     if (text.starts_with("MSG "))
         return EditorFrameMessages::isAllowed(text.substr(4));
 
-    // "CALL <id> <name> <arguments>"
+    // "CALL <id> <name> <arguments>", with single spaces before the name (as processMessage takes
+    // the name from its position in the message):
     const StringVector tokens = StringVector::tokenize(text);
-    const bool isCall = tokens.size() > 2 && tokens.equals(0, "CALL");
+    const bool isCall = tokens.size() > 2 && tokens.equals(0, "CALL")
+        && text.starts_with("CALL " + tokens[1] + ' ' + tokens[2]);
     if (!isCall)
     {
         LOG_WRN("A message from the editor frame was refused: it is not MSG, CALL, ERR or DBG: "
