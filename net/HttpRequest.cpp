@@ -28,6 +28,7 @@
 #include <Poco/Net/HTTPRequest.h>
 #include <Poco/Net/HTTPResponse.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdint>
 #include <cstring>
@@ -854,9 +855,25 @@ int64_t RequestParser::readData(const char* p, const int64_t len)
                     }
                     else
                     {
-                        // That was the last chunk!
+                        // That was the last chunk. The trailer section after it, which we do not
+                        // read, ends with a blank line, and the body ends there.
+                        const int64_t end = findHeaderEnd(p, off - 1, available);
+                        if (end < 0)
+                        {
+                            LOG_DBG("RequestParser::readData: a trailer line starts with a bare LF "
+                                    "or a bare CR");
+                            return -1;
+                        }
+
+                        if (end == static_cast<int64_t>(available))
+                        {
+                            LOG_TRC("Not enough data for the end of the last chunk");
+                            return len - available; // Don't remove.
+                        }
+
+                        p += end + 1;
+                        available -= end + 1;
                         setStage(Stage::Finished);
-                        available = 0; // Consume all.
                         LOG_TRC("Got LastChunk, finished.");
                         break;
                     }
@@ -864,15 +881,17 @@ int64_t RequestParser::readData(const char* p, const int64_t len)
             }
             else
             {
-                // Non-chunked payload.
+                // Non-chunked payload, which ends after Content-Length bytes.
                 // Write the body into the output, returns the
                 // number of bytes read from the given buffer.
-                const int64_t wrote = _onBodyWriteCb(p, available);
+                const int64_t wanted = std::min<int64_t>(
+                    available, header().getContentLength() - _recvBodySize);
+                const int64_t wrote = _onBodyWriteCb(p, wanted);
                 if (wrote < 0)
                 {
                     LOG_ERR("Error writing received http response payload into the body-callback. "
                             "Write handler returned "
-                            << wrote << " instead of " << available);
+                            << wrote << " instead of " << wanted);
                     return wrote;
                 }
 

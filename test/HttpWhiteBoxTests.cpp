@@ -62,6 +62,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testRequestParserWhitespaceBeforeFirstField);
     CPPUNIT_TEST(testRequestParserGetWithBody);
     CPPUNIT_TEST(testRequestParserPostWithUnreadableBodySize);
+    CPPUNIT_TEST(testRequestParserReadsBodyToItsEnd);
     CPPUNIT_TEST(testClipboardIsOwnFormat);
     CPPUNIT_TEST(testMultiPartDataParser);
     CPPUNIT_TEST(testMultipartFormDataSource);
@@ -95,6 +96,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testRequestParserWhitespaceBeforeFirstField();
     void testRequestParserGetWithBody();
     void testRequestParserPostWithUnreadableBodySize();
+    void testRequestParserReadsBodyToItsEnd();
     void testClipboardIsOwnFormat();
     void testMultiPartDataParser();
     void testMultipartFormDataSource();
@@ -744,6 +746,64 @@ void HttpWhiteBoxTests::testRequestParserPostWithUnreadableBodySize()
                              "\r\n";
     http::RequestParser req;
     LOK_ASSERT_EQUAL(static_cast<int64_t>(-1), req.readData(data.data(), data.size()));
+}
+
+void HttpWhiteBoxTests::testRequestParserReadsBodyToItsEnd()
+{
+    constexpr std::string_view testname = __func__;
+
+    constexpr std::string_view payload = "0123456789abcdef";
+    const std::string rest = "more data";
+
+    const std::string withLength = "POST /path/to/data HTTP/1.1\r\n"
+                                   "Content-Length: "
+                                   + std::to_string(payload.size()) + "\r\n\r\n"
+                                   + std::string(payload);
+    const std::string chunked = "POST /path/to/data HTTP/1.1\r\n"
+                                "Transfer-Encoding: chunked\r\n"
+                                "\r\n"
+                                "10\r\n"
+                                + std::string(payload) + "\r\n0\r\n\r\n";
+    const std::string withTrailer = "POST /path/to/data HTTP/1.1\r\n"
+                                    "Transfer-Encoding: chunked\r\n"
+                                    "\r\n"
+                                    "10\r\n"
+                                    + std::string(payload) + "\r\n0\r\nTrailer: x\r\n\r\n";
+
+    // The parser reads the body up to where its Content-Length or its last chunk says, and leaves
+    // the bytes after it in the buffer, whatever pieces the data comes in.
+    for (const std::string& first : { withLength, chunked, withTrailer })
+    {
+        for (const std::size_t step : { 1, 2, 3, 7, 64, 1024 })
+        {
+            const std::string data = first + rest;
+            std::string pending;
+            std::size_t fed = 0;
+            http::RequestParser req;
+            while (req.stage() != http::Request::Stage::Finished && fed < data.size())
+            {
+                const std::size_t size = std::min(step, data.size() - fed);
+                pending.append(data, fed, size);
+                fed += size;
+
+                int64_t read = 0;
+                while (req.stage() != http::Request::Stage::Finished
+                       && (read = req.readData(pending.data(), pending.size())) > 0)
+                {
+                    pending.erase(0, read);
+                }
+
+                LOK_ASSERT_MESSAGE_SILENT("error in steps of " << step, read >= 0);
+            }
+
+            LOK_ASSERT_EQUAL_MESSAGE("step " << step, http::Request::Stage::Finished, req.stage());
+            LOK_ASSERT_EQUAL_MESSAGE("step " << step, std::string(payload),
+                                     std::string(req.getBody()));
+
+            pending.append(data, fed, std::string::npos);
+            LOK_ASSERT_EQUAL_MESSAGE("step " << step, rest, pending);
+        }
+    }
 }
 
 void HttpWhiteBoxTests::testClipboardIsOwnFormat()
