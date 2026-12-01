@@ -1865,6 +1865,12 @@ bool SwHTMLParser::FileDownload( const OUString& rURL,
     return pStream!=nullptr;
 }
 
+static bool lcl_isLoading( const SwDoc& rDoc )
+{
+    const SwDocShell* pShell = rDoc.GetDocShell();
+    return pShell && pShell->IsLoading();
+}
+
 void SwHTMLParser::InsertLink()
 {
     bool bFinishDownload = false;
@@ -1909,11 +1915,14 @@ void SwHTMLParser::InsertLink()
             {
                 SAL_WARN( "sw.html", "SwHTMLParser::InsertLink: blocked file path: \"" << sHRef << "\"" );
             }
-            else if( IsNewDoc()
+            else if( ( IsNewDoc() || lcl_isLoading( *m_xDoc ) )
                 && m_xDoc->GetDocumentLinksAdministrationManager().GetLinkUpdateOnLoad()
                        != ::sw::DocumentLinksAdministrationManager::LinkUpdateOnLoad::Update )
             {
-                HoldBackStyleSheet( sHRef );
+                // HTML inserted during the load of another document skips the stylesheet. A
+                // standalone document can load it later.
+                if( IsNewDoc() )
+                    HoldBackStyleSheet( sHRef );
             }
             else if( GetMedium() )
             {
