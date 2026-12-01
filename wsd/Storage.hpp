@@ -481,7 +481,7 @@ public:
     using AsyncUploadCallback = std::function<void(const AsyncUpload&)>;
 
     /// Writes the contents of the file back to the source asynchronously, if possible.
-    /// @param savedFile When the operation was saveAs, this is the path to the file that was saved.
+    /// @param saveAsPath When the operation was saveAs, this is the path to the file that was saved.
     /// @param asyncUploadCallback Used to communicate the result back to the caller.
     /// @returns The size of the document.
     virtual std::size_t

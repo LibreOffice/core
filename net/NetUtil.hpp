@@ -128,8 +128,8 @@ connect(const std::string& host, const std::string& port, bool isSSL,
         const AddressFilter& addressFilter = AddressFilter());
 
 STATE_ENUM(AsyncConnectResult,
-    Unknown, //< No connection result yet.
-    Connected, //< Successfully connected.
+    Unknown, ///< No connection result yet.
+    Connected, ///< Successfully connected.
     SocketError,
     ConnectionError,
     HostNameError,

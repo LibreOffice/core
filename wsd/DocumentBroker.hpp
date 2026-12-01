@@ -1309,9 +1309,9 @@ private:
 
     /**
      * Report back the save result to PostMessage users (Action_Save_Resp)
-     * @param success: Whether saving was successful
-     * @param result: Short message why saving was (not) successful
-     * @param errorMsg: Long error msg (Error message from WOPI host if any)
+     * @param success Whether saving was successful
+     * @param result Short message why saving was (not) successful
+     * @param errorMsg Long error msg (Error message from WOPI host if any)
      */
     void broadcastSaveResult(bool success, std::string_view result,
                              const std::string& errorMsg = std::string()) const;
