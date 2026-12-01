@@ -795,12 +795,18 @@ void FuInsertAVMedia::InsertMediaURL(const OUString& rURL, const Size& rPrefSize
     Size        aSize;
     sal_Int8    nAction = DND_ACTION_COPY;
 
-    if (rPrefSize.Width() && rPrefSize.Height())
+    // Media with sound only has no picture to give it a size, so it takes the shape of the
+    // controls of an audio player.
+    Size aPixelSize(rPrefSize);
+    if ((!aPixelSize.Width() || !aPixelSize.Height()) && ::avmedia::MediaWindow::isAudioOnly(rURL))
+        aPixelSize = ::avmedia::MediaWindow::getAudioPlayerSize();
+
+    if (aPixelSize.Width() && aPixelSize.Height())
     {
         if( mpWindow )
-            aSize = mpWindow->PixelToLogic(rPrefSize, MapMode(MapUnit::Map100thMM));
+            aSize = mpWindow->PixelToLogic(aPixelSize, MapMode(MapUnit::Map100thMM));
         else
-            aSize = Application::GetDefaultDevice()->PixelToLogic(rPrefSize, MapMode(MapUnit::Map100thMM));
+            aSize = Application::GetDefaultDevice()->PixelToLogic(aPixelSize, MapMode(MapUnit::Map100thMM));
     }
     else
         aSize = Size( 5000, 5000 );

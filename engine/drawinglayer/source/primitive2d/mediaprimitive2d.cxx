@@ -28,6 +28,7 @@
 #include <vcl/checksum.hxx>
 #include <drawinglayer/primitive2d/graphicprimitive2d.hxx>
 #include <drawinglayer/primitive2d/groupprimitive2d.hxx>
+#include <drawinglayer/primitive2d/hiddengeometryprimitive2d.hxx>
 #include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
 
 
@@ -51,6 +52,45 @@ namespace drawinglayer::primitive2d
 
                 const BitmapChecksum nChecksum(rGraphic.GetChecksum());
                 return nChecksum == nEmptyLogoChecksum || nChecksum == nAudioLogoChecksum;
+            }
+
+            // Media with sound only stands as a bar the shape of an audio player (see
+            // avmedia/inc/bitmaps.hlst).
+            bool isAudioPlaceholder(const Graphic& rGraphic)
+            {
+                if (GraphicType::Bitmap != rGraphic.GetType())
+                    return false;
+
+                static const BitmapChecksum nAudioPlaceholderChecksum(
+                    Graphic(Bitmap(u"avmedia/res/audio-placeholder.svg"_ustr)).GetChecksum());
+                return rGraphic.GetChecksum() == nAudioPlaceholderChecksum;
+            }
+
+            // As large as fits in the shape, centered, keeping the shape of the bitmap.
+            basegfx::B2DHomMatrix createFittedTransform(
+                const basegfx::B2DHomMatrix& rShapeTransform, const Size& rBitmapSizePixel)
+            {
+                basegfx::B2DRange aShapeRange(0.0, 0.0, 1.0, 1.0);
+                aShapeRange.transform(rShapeTransform);
+
+                const double fAspect(rBitmapSizePixel.getHeight()
+                    ? static_cast<double>(rBitmapSizePixel.getWidth()) / rBitmapSizePixel.getHeight()
+                    : 1.0);
+
+                double fWidth(aShapeRange.getWidth());
+                double fHeight(fWidth / fAspect);
+                if (fHeight > aShapeRange.getHeight())
+                {
+                    fHeight = aShapeRange.getHeight();
+                    fWidth = fHeight * fAspect;
+                }
+
+                basegfx::B2DHomMatrix aTransform;
+                aTransform.scale(fWidth, fHeight);
+                aTransform.translate(
+                    aShapeRange.getCenterX() - fWidth * 0.5,
+                    aShapeRange.getCenterY() - fHeight * 0.5);
+                return aTransform;
             }
 
             // The icon takes this share of the shorter side of the shape, so it follows the frame.
@@ -95,6 +135,22 @@ namespace drawinglayer::primitive2d
 
         Primitive2DReference MediaPrimitive2D::create2DDecomposition(const geometry::ViewInformation2D& /*rViewInformation*/) const
         {
+            basegfx::B2DPolygon aBackgroundPolygon(basegfx::utils::createUnitPolygon());
+            aBackgroundPolygon.transform(getTransform());
+
+            // The audio placeholder is a whole bar of its own, so it has no background and no
+            // frame border. The shape still takes clicks all over.
+            if (isAudioPlaceholder(maSnapshot))
+            {
+                Primitive2DContainer aHitArea{ new PolyPolygonColorPrimitive2D(
+                    basegfx::B2DPolyPolygon(aBackgroundPolygon), getBackgroundColor()) };
+                return new GroupPrimitive2D(Primitive2DContainer{
+                    new HiddenGeometryPrimitive2D(std::move(aHitArea)),
+                    new GraphicPrimitive2D(
+                        createFittedTransform(getTransform(), maSnapshot.GetSizePixel()),
+                        GraphicObject(maSnapshot), GraphicAttr()) });
+            }
+
             Primitive2DContainer xRetval;
             xRetval.resize(1);
 
@@ -103,8 +159,6 @@ namespace drawinglayer::primitive2d
             const bool bIsGenericPlaceholder(isGenericMediaPlaceholder(maSnapshot));
 
             // create background object
-            basegfx::B2DPolygon aBackgroundPolygon(basegfx::utils::createUnitPolygon());
-            aBackgroundPolygon.transform(getTransform());
             const Primitive2DReference xRefBackground(
                 new PolyPolygonColorPrimitive2D(
                     basegfx::B2DPolyPolygon(aBackgroundPolygon),

@@ -102,6 +102,7 @@
 #include <svx/svddrgmt.hxx>
 #include <svx/svdomedia.hxx>
 #include <avmedia/mediaitem.hxx>
+#include <avmedia/mediawindow.hxx>
 #include <svx/sdr/table/tablecontroller.hxx>
 #include <svx/svdotable.hxx>
 #include <svx/sdtaitm.hxx>
@@ -8847,6 +8848,89 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testInsertMediaFromAppFilePicker)
 namespace
 {
 double aspectRatio(const Size& rSize) { return rSize.Width() / double(rSize.Height()); }
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testAudioOnlyMediaIsRecognised)
+{
+    CPPUNIT_ASSERT(avmedia::MediaWindow::isAudioOnly(createFileURL(u"silence.wav")));
+    CPPUNIT_ASSERT(avmedia::MediaWindow::isAudioOnly(createFileURL(u"audio-opus.webm")));
+    CPPUNIT_ASSERT(avmedia::MediaWindow::isAudioOnly(createFileURL(u"audio-aac.m4a")));
+    CPPUNIT_ASSERT(!avmedia::MediaWindow::isAudioOnly(createFileURL(u"video-320x240.webm")));
+    CPPUNIT_ASSERT(!avmedia::MediaWindow::isAudioOnly(createFileURL(u"video-1920x1080.mp4")));
+    // A file that cannot be read counts as audio when its MIME type says so.
+    CPPUNIT_ASSERT(avmedia::MediaWindow::isAudioOnly(u"https://example.invalid/a", u"audio/ogg"));
+    CPPUNIT_ASSERT(!avmedia::MediaWindow::isAudioOnly(u"https://example.invalid/a"));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testInsertAudioTakesThePlayerShape)
+{
+    // Audio has no picture to give it a size, so it goes in with the shape of audio controls.
+    const double fPlayerAspect = aspectRatio(avmedia::MediaWindow::getAudioPlayerSize());
+
+    createSdImpressDoc();
+    dispatchCommand(mxComponent, u".uno:InsertAVMedia"_ustr,
+                    { comphelper::makePropertyValue(u"URL"_ustr,
+                                                    createFileURL(u"audio-opus.webm")) });
+    SdrMediaObj* pMediaObj = findMediaObject(mxComponent);
+    CPPUNIT_ASSERT(pMediaObj);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fPlayerAspect, aspectRatio(pMediaObj->GetLogicRect().GetSize()),
+                                 0.01);
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testInsertAudioWithZeroSizeTakesThePlayerShape)
+{
+    // A client that measured the media and found no picture gives a size of zero.
+    createSdImpressDoc();
+    dispatchCommand(mxComponent, u".uno:InsertAVMedia"_ustr,
+                    { comphelper::makePropertyValue(u"URL"_ustr, createFileURL(u"audio-aac.m4a")),
+                      comphelper::makePropertyValue(u"Size.Width"_ustr, sal_Int32(0)),
+                      comphelper::makePropertyValue(u"Size.Height"_ustr, sal_Int32(0)) });
+    SdrMediaObj* pMediaObj = findMediaObject(mxComponent);
+    CPPUNIT_ASSERT(pMediaObj);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aspectRatio(avmedia::MediaWindow::getAudioPlayerSize()),
+                                 aspectRatio(pMediaObj->GetLogicRect().GetSize()), 0.01);
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testInsertAudioIntoPlaceholderTakesThePlayerShape)
+{
+    // Audio that goes into the empty content box of the layout keeps the shape of audio controls
+    // and sits in the middle of the box, rather than filling it.
+    createSdImpressDoc();
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    SdPage* pPage = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard);
+    pPage->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrObject* pContentBox = pPage->GetPresObj(PresObjKind::Outline);
+    CPPUNIT_ASSERT(pContentBox);
+    const ::tools::Rectangle aBoxRect = pContentBox->GetLogicRect();
+
+    dispatchCommand(mxComponent, u".uno:InsertAVMedia"_ustr,
+                    { comphelper::makePropertyValue(u"URL"_ustr,
+                                                    createFileURL(u"audio-opus.webm")) });
+    SdrMediaObj* pMediaObj = findMediaObject(mxComponent);
+    CPPUNIT_ASSERT(pMediaObj);
+    const ::tools::Rectangle aMediaRect = pMediaObj->GetLogicRect();
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aspectRatio(avmedia::MediaWindow::getAudioPlayerSize()),
+                                 aspectRatio(aMediaRect.GetSize()), 0.01);
+    CPPUNIT_ASSERT(aMediaRect.GetWidth() < aBoxRect.GetWidth());
+    CPPUNIT_ASSERT(aBoxRect.Contains(aMediaRect));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testAudioShowsTheAudioPlaceholder)
+{
+    // Audio is drawn as the audio bar, not as the placeholder of a video.
+    createSdImpressDoc();
+    dispatchCommand(mxComponent, u".uno:InsertAVMedia"_ustr,
+                    { comphelper::makePropertyValue(u"URL"_ustr,
+                                                    createFileURL(u"audio-opus.webm")) });
+    SdrMediaObj* pMediaObj = findMediaObject(mxComponent);
+    CPPUNIT_ASSERT(pMediaObj);
+    Scheduler::ProcessEventsToIdle();
+
+    const Graphic aSnapshot(pMediaObj->getSnapshot());
+    const Graphic aPlaceholder(avmedia::MediaWindow::getAudioPlaceholder());
+    CPPUNIT_ASSERT(!aPlaceholder.IsNone());
+    CPPUNIT_ASSERT_EQUAL(aPlaceholder.GetChecksum(), aSnapshot.GetChecksum());
 }
 
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testInsertVideoKeepsItsShape)

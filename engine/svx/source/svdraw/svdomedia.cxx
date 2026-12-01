@@ -270,7 +270,12 @@ void SdrMediaObj::grabSnapshot(const OUString& rRealURL) const
             SolarMutexGuard g;
             uno::Reference<graphic::XGraphic> xGraphic
                 = m_xImpl->m_MediaProperties.getGraphic().GetXGraphic();
-            m_xImpl->m_xCachedSnapshot = avmedia::MediaWindow::grabFrame(rPlayer, xGraphic);
+            // Without a player, the file itself tells whether the media has a picture.
+            if (!rPlayer.is() && !xGraphic.is()
+                && avmedia::MediaWindow::isAudioOnly(rRealURL, sMimeType))
+                m_xImpl->m_xCachedSnapshot = avmedia::MediaWindow::getAudioPlaceholder();
+            else
+                m_xImpl->m_xCachedSnapshot = avmedia::MediaWindow::grabFrame(rPlayer, xGraphic);
             ActionChanged();
         }));
 
@@ -286,6 +291,27 @@ void SdrMediaObj::AdjustToMaxRect( const tools::Rectangle& rMaxRect, bool bShrin
                     static_cast< sdr::contact::ViewContactOfSdrMediaObj& >( GetViewContact() ).getPreferredSize(),
                     MapMode(MapUnit::Map100thMM)) );
     Size aMaxSize( rMaxRect.GetSize() );
+
+#if HAVE_FEATURE_AVMEDIA
+    // Media with sound only has no picture to give it a size, whatever size a media window
+    // without a player reports. It keeps the size of the controls of an audio player, shrunk to
+    // fit, in the middle of the space.
+    const OUString& rTempURL = m_xImpl->m_MediaProperties.getTempURL();
+    if (avmedia::MediaWindow::isAudioOnly(rTempURL.isEmpty() ? getURL() : rTempURL,
+                                          m_xImpl->m_MediaProperties.getMimeType()))
+    {
+        const Size aPlayerSize(avmedia::MediaWindow::shrinkToFit(
+            Application::GetDefaultDevice()->PixelToLogic(
+                avmedia::MediaWindow::getAudioPlayerSize(), MapMode(MapUnit::Map100thMM)),
+            aMaxSize));
+        Point aPlayerPos(getRectangle().TopLeft());
+        if (!bShrinkOnly)
+            aPlayerPos = rMaxRect.Center()
+                         - Point(aPlayerSize.Width() / 2, aPlayerSize.Height() / 2);
+        SetLogicRect(tools::Rectangle(aPlayerPos, aPlayerSize));
+        return;
+    }
+#endif
 
     if( aSize.IsEmpty() )
         return;

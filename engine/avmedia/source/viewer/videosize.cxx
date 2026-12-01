@@ -14,8 +14,12 @@
 #include <tools/stream.hxx>
 #include <tools/urlobj.hxx>
 
+#include <o3tl/string_view.hxx>
+
 #include <algorithm>
 #include <array>
+#include <memory>
+#include <string_view>
 #include <utility>
 
 namespace
@@ -28,6 +32,17 @@ constexpr sal_uInt32 fourCC(const char (&rCode)[5])
     return (sal_uInt32(sal_uInt8(rCode[0])) << 24) | (sal_uInt32(sal_uInt8(rCode[1])) << 16)
            | (sal_uInt32(sal_uInt8(rCode[2])) << 8) | sal_uInt32(sal_uInt8(rCode[3]));
 }
+
+// What the container headers say about the tracks of a file.
+struct MediaTracks
+{
+    // Whether the headers list any track.
+    bool bAnyTrack = false;
+    // Whether one of the tracks is a video track.
+    bool bVideoTrack = false;
+    // The display size of the first video track that gives one, empty when none does.
+    Size aVideoSize;
+};
 
 Size makeVideoSize(sal_uInt64 nWidth, sal_uInt64 nHeight)
 {
@@ -133,18 +148,20 @@ bool isVideoTrack(SvStream& rStream, sal_uInt64 nTrackEnd)
     return rStream.good() && rStream.Tell() <= aHandler.nEnd && nHandlerType == fourCC("vide");
 }
 
-Size readIsoMediaSize(SvStream& rStream, sal_uInt64 nFileEnd)
+MediaTracks readIsoMediaTracks(SvStream& rStream, sal_uInt64 nFileEnd)
 {
     rStream.SetEndian(SvStreamEndian::BIG);
     rStream.Seek(0);
 
+    MediaTracks aTracks;
     Box aMovie;
     if (!findBox(rStream, nFileEnd, fourCC("moov"), aMovie))
-        return Size();
+        return aTracks;
 
     Box aTrack;
     while (findBox(rStream, aMovie.nEnd, fourCC("trak"), aTrack))
     {
+        aTracks.bAnyTrack = true;
         const sal_uInt64 nTrackStart = rStream.Tell();
         Size aSize;
         Box aHeader;
@@ -152,12 +169,16 @@ Size readIsoMediaSize(SvStream& rStream, sal_uInt64 nFileEnd)
             aSize = readTrackHeaderSize(rStream, aHeader.nEnd);
 
         rStream.Seek(nTrackStart);
-        if (!aSize.IsEmpty() && isVideoTrack(rStream, aTrack.nEnd))
-            return aSize;
+        if (isVideoTrack(rStream, aTrack.nEnd))
+        {
+            aTracks.bVideoTrack = true;
+            if (aTracks.aVideoSize.IsEmpty())
+                aTracks.aVideoSize = aSize;
+        }
 
         rStream.Seek(aTrack.nEnd);
     }
-    return Size();
+    return aTracks;
 }
 
 // Matroska and WebM files are EBML: each element has a variable-length id, then a variable-length
@@ -296,7 +317,8 @@ Size readVideoElementSize(SvStream& rStream, const Element& rVideo)
     return makeVideoSize(nPixelWidth, nPixelHeight);
 }
 
-Size readTrackEntrySize(SvStream& rStream, const Element& rEntry)
+// Adds the track entry to rTracks. A broken entry is left out.
+void readTrackEntry(SvStream& rStream, const Element& rEntry, MediaTracks& rTracks)
 {
     sal_uInt64 nTrackType = 0;
     Size aSize;
@@ -304,25 +326,33 @@ Size readTrackEntrySize(SvStream& rStream, const Element& rEntry)
     while (rStream.Tell() < rEntry.nEnd && readElement(rStream, rEntry.nEnd, aElement))
     {
         if (aElement.nId == TrackTypeId && !readUnsigned(rStream, aElement, nTrackType))
-            return Size();
+            return;
         if (aElement.nId == VideoId)
             aSize = readVideoElementSize(rStream, aElement);
         rStream.Seek(aElement.nEnd);
     }
-    return nTrackType == VideoTrackType ? aSize : Size();
+
+    rTracks.bAnyTrack = true;
+    if (nTrackType == VideoTrackType)
+    {
+        rTracks.bVideoTrack = true;
+        if (rTracks.aVideoSize.IsEmpty())
+            rTracks.aVideoSize = aSize;
+    }
 }
 
-Size readMatroskaSize(SvStream& rStream, sal_uInt64 nFileEnd)
+MediaTracks readMatroskaTracks(SvStream& rStream, sal_uInt64 nFileEnd)
 {
+    MediaTracks aTracks;
     rStream.Seek(0);
     Element aHeader;
     if (!readElement(rStream, nFileEnd, aHeader) || aHeader.nId != EbmlHeaderId)
-        return Size();
+        return aTracks;
     rStream.Seek(aHeader.nEnd);
 
     Element aSegment;
     if (!readElement(rStream, nFileEnd, aSegment) || aSegment.nId != SegmentId)
-        return Size();
+        return aTracks;
 
     // The track list comes before the first cluster of frames, and a cluster can have an unknown
     // size, so the search stops there.
@@ -337,18 +367,83 @@ Size readMatroskaSize(SvStream& rStream, sal_uInt64 nFileEnd)
             while (rStream.Tell() < aElement.nEnd && readElement(rStream, aElement.nEnd, aEntry))
             {
                 if (aEntry.nId == TrackEntryId)
-                {
-                    const Size aSize = readTrackEntrySize(rStream, aEntry);
-                    if (!aSize.IsEmpty())
-                        return aSize;
-                }
+                    readTrackEntry(rStream, aEntry, aTracks);
                 rStream.Seek(aEntry.nEnd);
             }
-            return Size();
+            return aTracks;
         }
         rStream.Seek(aElement.nEnd);
     }
-    return Size();
+    return aTracks;
+}
+
+bool startsWith(const std::array<sal_uInt8, 64>& rStart, size_t nRead, size_t nOffset,
+                std::string_view aBytes)
+{
+    return nOffset + aBytes.size() <= nRead
+           && std::equal(aBytes.begin(), aBytes.end(), rStart.begin() + nOffset,
+                         [](char c, sal_uInt8 n) { return sal_uInt8(c) == n; });
+}
+
+// Whether the first bytes of the file are those of a format that holds sound only.
+bool isAudioFormat(const std::array<sal_uInt8, 64>& rStart, size_t nRead)
+{
+    // MP3 starts with its tag or with the sync bits of its first frame. AAC in ADTS frames has the
+    // same sync bits.
+    if (startsWith(rStart, nRead, 0, "ID3")
+        || (nRead >= 2 && rStart[0] == 0xFF && (rStart[1] & 0xE0) == 0xE0))
+        return true;
+    if (startsWith(rStart, nRead, 0, "RIFF") && startsWith(rStart, nRead, 8, "WAVE"))
+        return true;
+    if (startsWith(rStart, nRead, 0, "FORM")
+        && (startsWith(rStart, nRead, 8, "AIFF") || startsWith(rStart, nRead, 8, "AIFC")))
+        return true;
+    if (startsWith(rStart, nRead, 0, "fLaC"))
+        return true;
+    // An Ogg file names its codec in the first packet, which starts after the page header and its
+    // table of segment lengths. Theora is video.
+    if (startsWith(rStart, nRead, 0, "OggS") && nRead > 26)
+    {
+        const size_t nPacket = 27 + rStart[26];
+        return startsWith(rStart, nRead, nPacket, "\x01vorbis")
+               || startsWith(rStart, nRead, nPacket, "OpusHead")
+               || startsWith(rStart, nRead, nPacket, "\x7f" "FLAC");
+    }
+    return false;
+}
+
+// The local file of rURL, open for reading, or nothing when the URL is not a local file.
+std::unique_ptr<SvFileStream> openLocalFile(std::u16string_view rURL)
+{
+    const INetURLObject aURL(rURL);
+    if (aURL.GetProtocol() != INetProtocol::File)
+        return nullptr;
+
+    auto pStream
+        = std::make_unique<SvFileStream>(aURL.getFSysPath(FSysStyle::Detect), StreamMode::READ);
+    if (!pStream->IsOpen())
+        return nullptr;
+    return pStream;
+}
+
+// The tracks of a Matroska, WebM, MP4 or QuickTime file whose first bytes are rStart.
+MediaTracks readTracks(SvStream& rStream, const std::array<sal_uInt8, 64>& rStart, size_t nRead)
+{
+    if (nRead < 8)
+        return MediaTracks();
+
+    const sal_uInt64 nFileEnd = rStream.TellEnd();
+    // Both container formats name themselves in the first bytes of the file.
+    if (rStart[0] == 0x1A && rStart[1] == 0x45 && rStart[2] == 0xDF && rStart[3] == 0xA3)
+        return readMatroskaTracks(rStream, nFileEnd);
+    // Older QuickTime files can start with another top-level box instead of the file type box.
+    const sal_uInt32 nFirstBoxType = (sal_uInt32(rStart[4]) << 24) | (sal_uInt32(rStart[5]) << 16)
+                                     | (sal_uInt32(rStart[6]) << 8) | sal_uInt32(rStart[7]);
+    for (sal_uInt32 nType : { fourCC("ftyp"), fourCC("moov"), fourCC("mdat"), fourCC("wide"),
+                              fourCC("free"), fourCC("skip") })
+        if (nFirstBoxType == nType)
+            return readIsoMediaTracks(rStream, nFileEnd);
+    return MediaTracks();
 }
 }
 
@@ -356,29 +451,31 @@ namespace avmedia
 {
 Size MediaWindow::readVideoSize(std::u16string_view rURL)
 {
-    const INetURLObject aURL(rURL);
-    if (aURL.GetProtocol() != INetProtocol::File)
+    std::unique_ptr<SvFileStream> pStream = openLocalFile(rURL);
+    if (!pStream)
         return Size();
 
-    SvFileStream aStream(aURL.getFSysPath(FSysStyle::Detect), StreamMode::READ);
-    if (!aStream.IsOpen())
-        return Size();
-    const sal_uInt64 nFileEnd = aStream.TellEnd();
+    std::array<sal_uInt8, 64> aStart{};
+    const size_t nRead = pStream->ReadBytes(aStart.data(), aStart.size());
+    return readTracks(*pStream, aStart, nRead).aVideoSize;
+}
 
-    // Both container formats name themselves in the first bytes of the file.
-    std::array<sal_uInt8, 8> aStart{};
-    if (aStream.ReadBytes(aStart.data(), aStart.size()) != aStart.size())
-        return Size();
-    if (aStart[0] == 0x1A && aStart[1] == 0x45 && aStart[2] == 0xDF && aStart[3] == 0xA3)
-        return readMatroskaSize(aStream, nFileEnd);
-    // Older QuickTime files can start with another top-level box instead of the file type box.
-    const sal_uInt32 nFirstBoxType = (sal_uInt32(aStart[4]) << 24) | (sal_uInt32(aStart[5]) << 16)
-                                     | (sal_uInt32(aStart[6]) << 8) | sal_uInt32(aStart[7]);
-    for (sal_uInt32 nType : { fourCC("ftyp"), fourCC("moov"), fourCC("mdat"), fourCC("wide"),
-                              fourCC("free"), fourCC("skip") })
-        if (nFirstBoxType == nType)
-            return readIsoMediaSize(aStream, nFileEnd);
-    return Size();
+bool MediaWindow::isAudioOnly(std::u16string_view rURL, std::u16string_view rMimeType)
+{
+    if (o3tl::starts_with(rMimeType, u"audio/"))
+        return true;
+
+    std::unique_ptr<SvFileStream> pStream = openLocalFile(rURL);
+    if (!pStream)
+        return false;
+
+    std::array<sal_uInt8, 64> aStart{};
+    const size_t nRead = pStream->ReadBytes(aStart.data(), aStart.size());
+    if (isAudioFormat(aStart, nRead))
+        return true;
+
+    const MediaTracks aTracks = readTracks(*pStream, aStart, nRead);
+    return aTracks.bAnyTrack && !aTracks.bVideoTrack;
 }
 
 Size MediaWindow::shrinkToFit(const Size& rSize, const Size& rBounds)

@@ -424,10 +424,7 @@ MediaWindow::grabFrame(const uno::Reference<media::XPlayer>& xPlayer,
             awt::Size aPrefSize( xPlayer->getPreferredPlayerWindowSize() );
 
             if( !aPrefSize.Width && !aPrefSize.Height )
-            {
-                const Bitmap aBmp(AVMEDIA_BMP_AUDIOLOGO);
-                oGraphic.emplace( aBmp );
-            }
+                oGraphic.emplace(getAudioPlaceholder());
         }
     }
 
@@ -445,6 +442,16 @@ MediaWindow::grabFrame(const uno::Reference<media::XPlayer>& xPlayer,
     }
 
     return xRet;
+}
+
+Size MediaWindow::getAudioPlayerSize()
+{
+    return Size(300, 54);
+}
+
+uno::Reference<graphic::XGraphic> MediaWindow::getAudioPlaceholder()
+{
+    return Graphic(Bitmap(AVMEDIA_BMP_AUDIOPLACEHOLDER)).GetXGraphic();
 }
 
 uno::Reference< graphic::XGraphic > MediaWindow::grabFrame(std::u16string_view rURL,

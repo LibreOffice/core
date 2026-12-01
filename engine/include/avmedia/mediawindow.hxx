@@ -150,6 +150,20 @@ namespace avmedia
             broken. */
         static Size readVideoSize(std::u16string_view rURL);
 
+        /** Whether the media holds sound and no picture. True when rMimeType names audio, or when
+            the URL is a local file that is an MP4, QuickTime, Matroska or WebM file with tracks
+            but no video track, or an MP3, AAC, WAV, FLAC or AIFF file, or an Ogg file of Vorbis,
+            Opus or FLAC. */
+        static bool isAudioOnly(std::u16string_view rURL, std::u16string_view rMimeType = u"");
+
+        /** The size in pixels that media with sound only goes in at: the shape of the controls of
+            an audio player. */
+        static Size getAudioPlayerSize();
+
+        /** The picture that stands for media with sound only: a bar the shape of an audio
+            player. */
+        static cpo::uno::Reference<css::graphic::XGraphic> getAudioPlaceholder();
+
         /** rSize scaled down to fit inside rBounds, keeping its shape. rSize itself when it
             already fits or when rBounds is empty. */
         static Size shrinkToFit(const Size& rSize, const Size& rBounds);
