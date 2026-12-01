@@ -120,7 +120,7 @@ public:
 
     // Frame
     SAL_DLLPRIVATE virtual SalFrame* CreateChildFrame(vcl::Window* pWindow,
-                                                      SystemParentData* pParent,
+                                                      const SystemParentData& rParent,
                                                       SalFrameStyleFlags nStyle) override;
     SAL_DLLPRIVATE virtual SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
                                                  SalFrameStyleFlags nStyle) override;

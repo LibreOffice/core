@@ -44,7 +44,7 @@ public:
     explicit X11SalInstance(std::unique_ptr<SalYieldMutex> pMutex);
     virtual ~X11SalInstance() override;
 
-    virtual SalFrame* CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParent,
+    virtual SalFrame* CreateChildFrame(vcl::Window* pWindow, const SystemParentData& rParent,
                                        SalFrameStyleFlags nStyle) override;
     virtual SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
                                   SalFrameStyleFlags nStyle) override;

@@ -175,7 +175,7 @@ bool SvpSalInstance::CheckTimeout( bool bExecuteTimers )
     return bRet;
 }
 
-SalFrame* SvpSalInstance::CreateChildFrame(vcl::Window* pWindow, SystemParentData* /*pParent*/,
+SalFrame* SvpSalInstance::CreateChildFrame(vcl::Window* pWindow, const SystemParentData&,
                                            SalFrameStyleFlags nStyle)
 {
     return new SvpSalFrame(*this, pWindow, nullptr, nStyle);

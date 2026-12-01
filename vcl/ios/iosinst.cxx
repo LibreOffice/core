@@ -117,10 +117,9 @@ public:
     }
 };
 
-SalFrame* IosSalInstance::CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParent,
+SalFrame* IosSalInstance::CreateChildFrame(vcl::Window* pWindow, const SystemParentData&,
                                            SalFrameStyleFlags nStyle)
 {
-    (void)pParent;
     return new IosSalFrame(*this, pWindow, nullptr, nStyle);
 }
 

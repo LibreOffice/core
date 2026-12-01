@@ -384,7 +384,7 @@ void QtInstance::localeChanged()
 
 void QtInstance::deleteObjectLater(QObject* pObject) { pObject->deleteLater(); }
 
-SalFrame* QtInstance::CreateChildFrame(vcl::Window* pWindow, SystemParentData* /*pParent*/,
+SalFrame* QtInstance::CreateChildFrame(vcl::Window* pWindow, const SystemParentData&,
                                        SalFrameStyleFlags nStyle)
 {
     return CreateFrame(pWindow, nStyle, nullptr);

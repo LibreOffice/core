@@ -1051,7 +1051,7 @@ void Window::ImplInit( vcl::Window* pParent, WinBits nStyle, SystemParentData* p
             pParentFrame = pParent->mpWindowImpl->mpFrame;
         SalFrame* pFrame;
         if ( pSystemParentData )
-            pFrame = pSVData->mpDefInst->CreateChildFrame(this, pSystemParentData,
+            pFrame = pSVData->mpDefInst->CreateChildFrame(this, *pSystemParentData,
                                                           nFrameStyle | SalFrameStyleFlags::PLUG);
         else
             pFrame = pSVData->mpDefInst->CreateFrame(this, pParentFrame, nFrameStyle);

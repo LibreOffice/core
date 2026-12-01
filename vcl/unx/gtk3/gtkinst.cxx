@@ -296,11 +296,11 @@ SalFrame* GtkInstance::CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
     return new GtkSalFrame(pWindow, pParent, nStyle);
 }
 
-SalFrame* GtkInstance::CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParentData,
+SalFrame* GtkInstance::CreateChildFrame(vcl::Window* pWindow, const SystemParentData& rParentData,
                                         SalFrameStyleFlags)
 {
     EnsureInit();
-    return new GtkSalFrame(pWindow, pParentData);
+    return new GtkSalFrame(pWindow, rParentData);
 }
 
 SalObject* GtkInstance::CreateObject(SalFrame* pParent, SystemWindowData* pWindowData)

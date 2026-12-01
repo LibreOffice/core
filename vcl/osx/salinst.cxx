@@ -684,7 +684,8 @@ bool AquaSalInstance::AnyInput( VclInputFlags nType )
     return (pEvent != nullptr);
 }
 
-SalFrame* AquaSalInstance::CreateChildFrame(vcl::Window*, SystemParentData*, SalFrameStyleFlags)
+SalFrame* AquaSalInstance::CreateChildFrame(vcl::Window*, const SystemParentData&,
+                                            SalFrameStyleFlags)
 {
     return nullptr;
 }

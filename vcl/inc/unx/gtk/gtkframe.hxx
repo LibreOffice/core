@@ -239,7 +239,7 @@ class GtkSalFrame final : public SalFrame
     guint                           m_nWatcherId;
 
     void Init( SalFrame* pParent, SalFrameStyleFlags nStyle );
-    void Init( SystemParentData* pSysData );
+    void Init(const SystemParentData& rSysData);
     void InitCommon();
     void InvalidateGraphics();
 
@@ -442,7 +442,7 @@ public:
     int                             m_nGrabLevel;
     bool                            m_bSalObjectSetPosSize;
     GtkSalFrame(vcl::Window* pWindow, SalFrame* pParent, SalFrameStyleFlags nStyle);
-    GtkSalFrame(vcl::Window* pWindow, SystemParentData* pSysData);
+    GtkSalFrame(vcl::Window* pWindow, const SystemParentData& rSysData);
 
     guint                           m_nMenuExportId;
     guint                           m_nActionGroupExportId;

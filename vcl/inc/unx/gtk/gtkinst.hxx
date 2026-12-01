@@ -237,7 +237,7 @@ public:
 
     virtual SalFrame* CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
                                   SalFrameStyleFlags nStyle) override;
-    virtual SalFrame* CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParent,
+    virtual SalFrame* CreateChildFrame(vcl::Window* pWindow, const SystemParentData& rParent,
                                        SalFrameStyleFlags nStyle) override;
     virtual SalObject* CreateObject(SalFrame* pParent, SystemWindowData* pWindowData) override;
     virtual std::unique_ptr<SalSystem> CreateSalSystem() override;

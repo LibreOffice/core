@@ -133,7 +133,7 @@ public:
     }
 };
 
-SalFrame* AndroidSalInstance::CreateChildFrame(vcl::Window* pWindow, SystemParentData* /*pParent*/,
+SalFrame* AndroidSalInstance::CreateChildFrame(vcl::Window* pWindow, const SystemParentData&,
                                                SalFrameStyleFlags nStyle)
 {
     return new AndroidSalFrame(*this, pWindow, nullptr, nStyle);

@@ -695,13 +695,13 @@ LRESULT WinSalInstance::SendComWndMessage(UINT Msg, WPARAM wParam, LPARAM lParam
 }
 
 SalFrame* WinSalInstance::CreateChildFrame(vcl::Window* pWindow,
-                                           SystemParentData* pSystemParentData,
+                                           const SystemParentData& rSystemParentData,
                                            SalFrameStyleFlags nSalFrameStyle)
 {
     // to switch to Main-Thread
     const CreateFrameParams aParams{
         .pWindow = pWindow,
-        .hWndParent = pSystemParentData->hWnd,
+        .hWndParent = rSystemParentData.hWnd,
         .nSalFrameStyle = nSalFrameStyle,
     };
     return reinterpret_cast<SalFrame*>(static_cast<sal_IntPtr>(

@@ -181,12 +181,11 @@ SalFrame* X11SalInstance::CreateFrame(vcl::Window* pWindow, SalFrame* pParent,
     return pFrame;
 }
 
-SalFrame* X11SalInstance::CreateChildFrame(vcl::Window* pWindow, SystemParentData* pParentData,
+SalFrame* X11SalInstance::CreateChildFrame(vcl::Window* pWindow,
+                                           const SystemParentData& rParentData,
                                            SalFrameStyleFlags nStyle)
 {
-    SalFrame* pFrame = new X11SalFrame(pWindow, nullptr, nStyle, pParentData);
-
-    return pFrame;
+    return new X11SalFrame(pWindow, nullptr, nStyle, &rParentData);
 }
 
 void X11SalInstance::DestroyFrame( SalFrame* pFrame )
