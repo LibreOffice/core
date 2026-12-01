@@ -885,6 +885,21 @@ std::size_t WopiStorage::uploadLocalFileToStorageAsync(
         return 0;
     }
 
+    return sendUpload(auth, lockCtx, filePath, file, saveAsFilename, isSaveAs, isRename, attribs,
+                      socketPoll, asyncUploadCallback, std::move(profileZone));
+}
+
+std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lockCtx,
+                                    const std::string& filePath,
+                                    const std::shared_ptr<http::InputFile>& file,
+                                    const std::string& saveAsFilename, const bool isSaveAs,
+                                    const bool isRename, const Attributes& attribs,
+                                    const std::shared_ptr<SocketPoll>& socketPoll,
+                                    const AsyncUploadCallback& asyncUploadCallback,
+                                    std::shared_ptr<ProfileZone> profileZone)
+{
+    std::string filePathAnonym = Anonymizer::anonymizeUrl(filePath);
+
     const std::size_t size = file->size();
 
     Poco::URI uriObject(getUri());
@@ -977,7 +992,7 @@ std::size_t WopiStorage::uploadLocalFileToStorageAsync(
                     if (!multipart.addFilePart(
                             "thumbnail-" + thumbnailSize,
                             std::make_shared<http::InputFile>(
-                                openFileToUpload(saveAsPath, isSaveAs, thumbnailSize)),
+                                openFileToUpload(filePath, isSaveAs, thumbnailSize)),
                             "image/png", "thumbnail-" + thumbnailSize + ".png"))
                     {
                         LOG_WRN(wopiLog << " cannot read the thumbnail ["

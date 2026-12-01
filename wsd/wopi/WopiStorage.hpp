@@ -234,6 +234,8 @@ private:
     std::vector<std::string> _thumbnailSizes;
 };
 
+class ProfileZone;
+
 /// WOPI protocol backed storage.
 class WopiStorage : public StorageBase
 {
@@ -348,6 +350,16 @@ private:
     /// file descriptor, or -1.
     int openFileToUpload(const std::string& saveAsPath, bool isSaveAs,
                          const std::string& thumbnailSize) const;
+
+    /// Sends file to storage: the document at filePath, as opened in the jail.
+    std::size_t sendUpload(const Authorization& auth, LockContext& lockCtx,
+                           const std::string& filePath,
+                           const std::shared_ptr<http::InputFile>& file,
+                           const std::string& saveAsFilename, bool isSaveAs, bool isRename,
+                           const Attributes& attribs,
+                           const std::shared_ptr<SocketPoll>& socketPoll,
+                           const AsyncUploadCallback& asyncUploadCallback,
+                           std::shared_ptr<ProfileZone> profileZone);
 
     /// A URL provided by the WOPI host to use for GetFile.
     std::string _fileUrl;
