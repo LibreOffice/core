@@ -217,6 +217,7 @@ public:
     /** Add a tool bar for the specified tool bar shell.
     */
     void SubShellAdded (
+        const ::sd::ViewShell& rMainViewShell,
         ::sd::ToolBarManager::ToolBarGroup eGroup,
         sd::ShellId nShellId);
 
@@ -629,7 +630,7 @@ void ToolBarManager::Implementation::AddToolBarShell (
     if (pMainViewShell != nullptr)
     {
         maToolBarShellList.AddShellId(eGroup,nToolBarId);
-        GetToolBarRules().SubShellAdded(eGroup, nToolBarId);
+        GetToolBarRules().SubShellAdded(*pMainViewShell, eGroup, nToolBarId);
     }
 }
 
@@ -1100,6 +1101,7 @@ void ToolBarRules::SelectionHasChanged (
 }
 
 void ToolBarRules::SubShellAdded (
+    const ::sd::ViewShell& rMainViewShell,
     ::sd::ToolBarManager::ToolBarGroup eGroup,
     sd::ShellId nShellId)
 {
@@ -1116,7 +1118,12 @@ void ToolBarRules::SubShellAdded (
             break;
 
         case ToolbarId::Draw_Text_Toolbox_Sd:
-            mpToolBarManager->RemoveToolBar(ToolBarManager::ToolBarGroup::Permanent, ToolBarManager::msToolBar);
+            // tdf#169805 Only remove Drawing toolbar in Impress. In Draw it's vertical, so there is
+            // no benefit and only the downside of a distracting view shift.
+            if (rMainViewShell.GetShellType() == ::sd::ViewShell::ShellType::Impress)
+                mpToolBarManager->RemoveToolBar(ToolBarManager::ToolBarGroup::Permanent,
+                                                ToolBarManager::msToolBar);
+
             mpToolBarManager->AddToolBar(eGroup, ToolBarManager::msTextObjectBar);
             break;
 
