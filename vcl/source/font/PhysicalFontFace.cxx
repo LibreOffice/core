@@ -521,6 +521,9 @@ bool PhysicalFontFace::CreateFontSubset(std::vector<sal_uInt8>& rOutBuffer,
     // subset are its glyph IDs.
     flags |= HB_SUBSET_FLAGS_CFF_IDENTITY_CHARSET;
 
+    // Keep the outline of .notdef, as we draw it for characters missing from all fonts.
+    flags |= HB_SUBSET_FLAGS_NOTDEF_OUTLINE;
+
     hb_subset_input_set_flags(pInput, flags);
 
     // Add the requested glyph IDs to the subset input, and set up
