@@ -1468,6 +1468,7 @@ public:
     // Offset of the rectangle's direction-aware corners in document coordinates
     tools::Long getBottomDocOffset(const tools::Rectangle& rect) const;
     Size getTopLeftDocOffset(const tools::Rectangle& rect) const;
+    tools::Rectangle getDocRectangle(const tools::Rectangle& rect) const;
 
     void SetDefTab( sal_uInt16 nDefTab );
     void SetIgnoreBreakAfterMultilineField(bool b) { mbIgnoreBreakAfterMultilineField = b; }

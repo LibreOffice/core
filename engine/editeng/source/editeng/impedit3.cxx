@@ -437,7 +437,7 @@ void ImpEditEngine::FormatDoc()
             for (EditView* pView : maEditViews)
             {
                 ImpEditView& rImpView = pView->getImpl();
-                if (rImpView.DoAutoHeight())
+                if (!IsEffectivelyVertical() && rImpView.DoAutoHeight())
                 {
                     Size aSz(rImpView.GetOutputArea().GetWidth(), mnCurTextHeight);
                     if ( aSz.Height() > maMaxAutoPaperSize.Height() )
@@ -446,6 +446,32 @@ void ImpEditEngine::FormatDoc()
                         aSz.setHeight( maMinAutoPaperSize.Height() );
                     rImpView.ResetOutputArea( tools::Rectangle(rImpView.GetOutputArea().TopLeft(), aSz));
                 }
+                else if (IsEffectivelyVertical() && rImpView.DoAutoWidth())
+                {
+                    Size aSz(mnCurTextHeight, rImpView.GetOutputArea().GetHeight());
+                    if ( aSz.Width() > maMaxAutoPaperSize.Width() )
+                        aSz.setWidth( maMaxAutoPaperSize.Width() );
+                    else if ( aSz.Width() < maMinAutoPaperSize.Width() )
+                        aSz.setWidth( maMinAutoPaperSize.Width() );
+                    Point aNewTopLeft(rImpView.GetOutputArea().TopLeft());
+                    switch (rImpView.meAnchorMode)
+                    {
+                        case EEAnchorMode::TopRight:
+                        case EEAnchorMode::VCenterRight:
+                        case EEAnchorMode::BottomRight:
+                            aNewTopLeft.setX(rImpView.maAnchorPoint.X() - aSz.Width() - 1);
+                            break;
+                        case EEAnchorMode::TopHCenter:
+                        case EEAnchorMode::VCenterHCenter:
+                        case EEAnchorMode::BottomHCenter:
+                            aNewTopLeft.setX(rImpView.maAnchorPoint.X() - aSz.Width() / 2);
+                            break;
+                        default:
+                            aNewTopLeft.setX(rImpView.maAnchorPoint.X());
+                            break;
+                    }
+                    rImpView.ResetOutputArea( tools::Rectangle(aNewTopLeft, aSz));
+                }
             }
         }
 
@@ -453,7 +479,7 @@ void ImpEditEngine::FormatDoc()
         {
             auto CombineRepaintParasAreas = [&](const LineAreaInfo& rInfo) {
                 if (aRepaintParagraphList.contains(rInfo.nPortion))
-                    maInvalidRect.Union(rInfo.aArea);
+                    maInvalidRect.Union(getDocRectangle(rInfo.aArea));
                 return CallbackResult::Continue;
             };
             IterateLineAreas(CombineRepaintParasAreas, IterFlag::inclILS);
@@ -3558,6 +3584,15 @@ Size ImpEditEngine::getTopLeftDocOffset(const tools::Rectangle& rect) const
         return { rect.Top(), -rect.Right() };
     else
         return { -rect.Bottom(), rect.Left() };
+}
+
+tools::Rectangle ImpEditEngine::getDocRectangle(const tools::Rectangle& rect) const
+{
+    if (rect.IsEmpty() || !IsEffectivelyVertical())
+        return rect;
+
+    const Size aOffset = getTopLeftDocOffset(rect);
+    return tools::Rectangle(Point(aOffset.Width(), aOffset.Height()), Size(rect.GetHeight(), rect.GetWidth()));
 }
 
 // Returns the resulting shift for the point; allows to apply the same shift to other points
