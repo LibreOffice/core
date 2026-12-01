@@ -1500,6 +1500,9 @@ uint32_t fillSubsetArrays(const FontEmit& rSubset, sal_GlyphId* pGlyphIds, sal_I
             rCodeUnits.push_back(item.second.getCode(n));
         if (item.second.getCode(0))
             nToUnicodeStream = 1;
+        // The initial value of nGlyphs counts nEnc 0.
+        if (nEnc == 0)
+            continue;
         if (nGlyphs < 256)
             nGlyphs++;
         else
@@ -5477,7 +5480,13 @@ void PDFWriterImpl::registerSimpleGlyph(const sal_GlyphId nFontGlyphId,
         // copy font id
         nMappedFontObject = rSubset.m_aSubsets.back().m_nFontID;
         // create new glyph in subset
-        sal_uInt8 nNewId = sal::static_int_cast<sal_uInt8>(rSubset.m_aSubsets.back().m_aMapping.size()+1);
+        // tdf#173918: The font subset always has glyph 0 at subset glyph ID 0. The other glyphs
+        // get the IDs from 1 up.
+        const auto& rMapping = rSubset.m_aSubsets.back().m_aMapping;
+        sal_uInt8 nNewId = 0;
+        if (nFontGlyphId != 0)
+            nNewId = sal::static_int_cast<sal_uInt8>(rMapping.size() + 1
+                                                     - (rMapping.contains(0) ? 1 : 0));
         nMappedGlyph = nNewId;
 
         // add new glyph to emitted font subset
