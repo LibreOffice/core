@@ -52,6 +52,10 @@ describe('Integration: vector primitives of slide text', function () {
 		nodeassert.strictEqual(portion('Centered text').align, 'center');
 	});
 
+	it('names the alignment that a paragraph takes from its style', function () {
+		nodeassert.strictEqual(portion('Centered by its style').align, 'center');
+	});
+
 	/// Each advance is the step from the glyph before it, not the distance from the start of
 	/// the run, so the numbers stay small however long the run is.
 	it('gives each advance from the glyph before it', function () {

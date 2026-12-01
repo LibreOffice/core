@@ -8,6 +8,15 @@
                  xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0"
                  office:version="1.3"
                  office:mimetype="application/vnd.oasis.opendocument.presentation">
+ <!-- A graphic style that centers the text, as a presentation style centers a placeholder. A text
+      box with this style has no paragraph attribute of its own. -->
+ <office:styles>
+  <style:style style:name="CenteredByStyle" style:family="graphic">
+   <style:graphic-properties draw:fill="none" draw:stroke="none"/>
+   <style:paragraph-properties fo:text-align="center"/>
+   <style:text-properties fo:font-family="'Liberation Sans'" fo:font-size="18pt"/>
+  </style:style>
+ </office:styles>
  <office:automatic-styles>
   <style:page-layout style:name="PM1">
    <style:page-layout-properties fo:margin-top="0cm" fo:margin-bottom="0cm"
@@ -62,6 +71,10 @@
     </draw:frame>
     <draw:frame draw:style-name="gr1" svg:x="10cm" svg:y="6.5cm" svg:width="8cm" svg:height="2cm">
      <draw:text-box><text:p text:style-name="P3">Indented line</text:p></draw:text-box>
+    </draw:frame>
+    <draw:frame draw:style-name="CenteredByStyle" svg:x="19cm" svg:y="0.5cm" svg:width="8cm"
+                svg:height="2cm">
+     <draw:text-box><text:p>Centered by its style</text:p></draw:text-box>
     </draw:frame>
    </draw:page>
   </office:presentation>

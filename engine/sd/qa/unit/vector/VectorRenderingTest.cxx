@@ -2217,6 +2217,24 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testGroupMembersAreOwnEntries)
     CPPUNIT_ASSERT_EQUAL(sal_Int64(pAdded->GetUniqueID()), aDelta.getInt("/order/3").value_or(-1));
 }
 
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testTextPortionNamesTheAlignmentOfItsStyle)
+{
+    // A title placeholder is centered by its presentation style only. Its text portion names that
+    // alignment.
+    createSdImpressDoc();
+    SdPage* pSlide = static_cast<SdPage*>(page(1));
+    pSlide->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrObject* pTitle = pSlide->GetPresObj(PresObjKind::Title);
+    CPPUNIT_ASSERT(pTitle);
+
+    auto aJson = getVectorPrimitives(u"testTextPortionNamesTheAlignmentOfItsStyle");
+    const auto oEntry = findEntryOfObject(aJson, pTitle->GetUniqueID());
+    CPPUNIT_ASSERT(oEntry.has_value());
+    const auto oPortion = findNodeOfType(*oEntry, "textSimplePortion"_ostr);
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oPortion.has_value());
+    CPPUNIT_ASSERT_EQUAL("center"_ostr, oPortion->getString("align").value_or(OString()));
+}
+
 // Each entry names the layer the object is on, and a placeholder that holds
 // no content yet is flagged as such.
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testObjectEntryCarriesLayerAndPlaceholderFlag)

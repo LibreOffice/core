@@ -784,7 +784,10 @@ sal_Int16 TextHierarchyBreakupOutliner::getOutlineLevelFromParagraph(sal_Int32 n
 drawinglayer::primitive2d::TextPortionAlign
 TextHierarchyBreakupOutliner::getParagraphAdjust(sal_Int32 nParagraph) const
 {
-    SvxAdjust eAdjust = mrOutliner.GetParaAttribs(nParagraph).Get(EE_PARA_JUST).GetAdjust();
+    // The paragraph's own attribute, or the one of its style sheet without one, as in a
+    // presentation placeholder.
+    SvxAdjust eAdjust
+        = mrOutliner.GetEditEngine().GetParaAttrib(nParagraph, EE_PARA_JUST).GetAdjust();
 
     // Resolve the adjustment the same way the layout did when it placed the
     // lines: start is the left margin, end the right one, and left and right
