@@ -145,6 +145,7 @@ interface DocLayerInterface {
 	_splitPanesContext?: cool.SplitPanesContext;
 	getSplitPanesContext(): cool.SplitPanesContext | undefined;
 	_debug: DebugManager;
+	_videoPosterManager?: VideoPosterManager;
 	_canonicalIdInitialized: boolean;
 	_gotFirstCellCursor?: boolean;
 	_sendClientZoom(forceUpdate?: boolean): void;

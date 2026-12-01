@@ -11,12 +11,12 @@
  */
 
 /*
- * VideoPosterManager gives the videos of a presentation a preview image. The
- * engine cannot play a video, so a video inserted here shows a placeholder in
- * the tiles, the slide previews and the saved file. This view plays the video
- * for a moment, takes the frame at one second, or at the middle of a shorter
- * video, since the first frame of many videos is black, and sends it to the
- * engine, which keeps the first image it is given for a video.
+ * VideoPosterManager gives a video of a presentation a preview image when the user asks for it
+ * in the context menu of the video. The engine cannot play a video, so a video without an image
+ * shows a placeholder in the tiles, the slide previews and the saved file. This view plays the
+ * video for a moment, takes the frame at one second, or at the middle of a shorter video, since
+ * the first frame of many videos is black, and sends it to the engine, which keeps the first
+ * image it is given for a video. The image changes the document, so it is made only on request.
  */
 
 class VideoPosterManager {
@@ -25,26 +25,17 @@ class VideoPosterManager {
 	public static readonly maxPosterSide = 1280;
 	// How long one capture may take before it is given up.
 	public static readonly captureTimeoutMs = 15000;
-	// How long after the document is loaded the first capture starts, so the
-	// video decoding does not compete with the first paint.
-	public static readonly startDelayMs = 3000;
 
 	private _map: any;
 	private _presentationInfo: any = null;
-	// The videos that were tried, whether or not an image came of it. A
-	// video is tried once in a session.
-	private _attempted: Set<number> = new Set();
 	// The videos waiting for their turn, oldest first.
 	private _queue: VideoInfo[] = [];
-	private _capturing: boolean = false;
-	private _started: boolean = false;
-	private _startTimer: any = null;
+	// The video being captured, or null.
+	private _capturing: VideoInfo | null = null;
 
 	constructor(map: any) {
 		this._map = map;
-		map.on('docloaded', this._onDocLoaded, this);
 		map.on('presentationinfo', this._onPresentationInfo, this);
-		app.events.on('updatepermission', this._onUpdatePermission.bind(this));
 	}
 
 	// Where in the video the frame is taken, in seconds: one second in, or
@@ -66,44 +57,8 @@ class VideoPosterManager {
 		return this._map.isEditMode();
 	}
 
-	private _onDocLoaded(e: any) {
-		if (e && e.status === false) {
-			this._abort();
-			return;
-		}
-		if (this._started || this._startTimer) return;
-		this._startTimer = app.timerRegistry.setTimeout(
-			'videoposter',
-			() => {
-				this._startTimer = null;
-				this._started = true;
-				this._scan();
-			},
-			VideoPosterManager.startDelayMs,
-		);
-	}
-
 	private _onPresentationInfo(info: any) {
 		this._presentationInfo = info;
-		if (this._started) this._scan();
-	}
-
-	private _onUpdatePermission(e: any) {
-		if (e && e.detail && e.detail.perm === 'edit') {
-			if (this._started) this._scan();
-		} else {
-			this._abort();
-		}
-	}
-
-	// Drops what waits; a capture under way is dropped once it ends, since
-	// the image is checked again before it is sent.
-	private _abort() {
-		this._queue = [];
-		if (this._startTimer) {
-			app.timerRegistry.clearTimeout(this._startTimer);
-			this._startTimer = null;
-		}
 	}
 
 	// All the videos the presentation info lists, slide and master videos,
@@ -129,17 +84,24 @@ class VideoPosterManager {
 		return this._videos().find((video) => video.id === id);
 	}
 
-	// Queues every video that has no image yet and was not tried, and starts
-	// on the first.
-	private _scan() {
-		if (!this._mayCapture()) return;
-		for (const video of this._videos()) {
-			if (video.hasPoster || this._attempted.has(video.id)) continue;
-			if (video.mimeType && !VideoPosterManager.canPlay(video.mimeType))
-				continue;
-			this._attempted.add(video.id);
-			this._queue.push(video);
-		}
+	// Whether this view can make the image of the video with this id: the
+	// video has none yet, and this browser plays its kind of video.
+	public canGenerate(id: number): boolean {
+		if (!this._mayCapture()) return false;
+		const video = this._videoOf(id);
+		if (!video || video.hasPoster) return false;
+		return !video.mimeType || VideoPosterManager.canPlay(video.mimeType);
+	}
+
+	// Makes the image of the video with this id and sends it to the engine.
+	// A video already waiting or being captured is taken once.
+	public generate(id: number) {
+		if (!this.canGenerate(id)) return;
+		if (this._capturing?.id === id) return;
+		if (this._queue.some((video) => video.id === id)) return;
+		const video = this._videoOf(id);
+		if (!video) return;
+		this._queue.push(video);
 		this._next();
 	}
 
@@ -154,22 +116,29 @@ class VideoPosterManager {
 		if (this._capturing) return;
 		const video = this._queue.shift();
 		if (!video) return;
-		this._capturing = true;
+		this._capturing = video;
 		this.captureFrame(video.url, { width: video.width, height: video.height })
 			.catch(() => null)
 			.then((blob: Blob | null) => {
-				this._capturing = false;
+				this._capturing = null;
 				this._send(video.id, blob);
 				this._next();
 			});
 	}
 
 	// Sends the image, unless another view gave the video one meanwhile, or
-	// this view may no longer change the document.
+	// this view may no longer change the document. The user asked for the
+	// image, so a frame that could not be taken is reported.
 	private _send(id: number, blob: Blob | null) {
-		if (!blob || !this._mayCapture()) return;
+		if (!this._mayCapture()) return;
 		const current = this._videoOf(id);
 		if (!current || current.hasPoster) return;
+		if (!blob) {
+			this._map.uiManager.showSnackbar(
+				_('The preview image could not be made from this video.'),
+			);
+			return;
+		}
 		const file = new File([blob], 'poster-' + String(id) + '.jpg', {
 			type: 'image/jpeg',
 		});

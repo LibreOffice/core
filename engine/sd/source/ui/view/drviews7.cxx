@@ -19,6 +19,7 @@
 
 #include <memory>
 
+#include <config_features.h>
 #include <sal/config.h>
 #include <sal/log.hxx>
 
@@ -45,6 +46,7 @@
 #include <svx/sdr/properties/properties.hxx>
 #include <svx/svdograf.hxx>
 #include <svx/svdomedia.hxx>
+#include <avmedia/mediawindow.hxx>
 #include <svx/xfillit0.hxx>
 #include <svx/xflclit.hxx>
 #include <svx/xflgrit.hxx>
@@ -804,6 +806,30 @@ void DrawViewShell::GetMenuState( SfxItemSet &rSet )
         }
         else
             rSet.DisableItem(SID_REMOVE_VIDEO_BACKGROUND);
+    }
+
+    if (SfxItemState::DEFAULT == rSet.GetItemState(SID_GENERATE_VIDEO_POSTER))
+    {
+        // The client plays the video and sends the frame back with SetVideoPoster, so the engine
+        // gives only the state: enabled for one marked video that has no preview image yet. Media
+        // with sound only has no frame to take.
+        bool bEnable = false;
+#if HAVE_FEATURE_AVMEDIA
+        if (nMarkCount == 1)
+        {
+            const SdrMediaObj* pVideo
+                = dynamic_cast<const SdrMediaObj*>(rMarkList.GetMark(0)->GetMarkedSdrObj());
+            if (pVideo && pVideo->getMediaProperties().getGraphic().IsNone())
+            {
+                const OUString& rTempURL = pVideo->getTempURL();
+                bEnable = !avmedia::MediaWindow::isAudioOnly(
+                    rTempURL.isEmpty() ? pVideo->getURL() : rTempURL,
+                    pVideo->getMediaProperties().getMimeType());
+            }
+        }
+#endif
+        if (!bEnable)
+            rSet.DisableItem(SID_GENERATE_VIDEO_POSTER);
     }
 
     if (mePageKind == PageKind::Notes)

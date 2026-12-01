@@ -4681,7 +4681,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		if (!this._animatedGifManager)
 			this._animatedGifManager = new AnimatedGifManager(map);
 
-		// Gives the videos a preview image, which the engine cannot make itself.
+		// Gives a video a preview image on request, which the engine cannot make itself.
 		if (!this._videoPosterManager)
 			this._videoPosterManager = new VideoPosterManager(map);
 

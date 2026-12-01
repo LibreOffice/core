@@ -47,6 +47,8 @@ class ContextMenuControl extends JSControl {
 	private _prevMousePos: PositionInterface | null = null;
 	private _currMousePos: PositionInterface | null = null;
 	public static readonly menuID: string = 'jsd-context-menu';
+	public static readonly generateVideoPoster: string =
+		'.uno:GenerateVideoPoster';
 	private _menuID: string = ContextMenuControl.menuID;
 	private _menuPosID: string = 'canvas-context-menupos';
 	private _menuPosEl: HTMLElement | null = null;
@@ -197,6 +199,9 @@ class ContextMenuControl extends JSControl {
 			const insertCommentEntry = contextMenu['.uno:InsertAnnotation'];
 			if (insertCommentEntry && typeof insertCommentEntry !== 'string')
 				insertCommentEntry.callback = () => app.map.insertComment();
+			const posterEntry = contextMenu[ContextMenuControl.generateVideoPoster];
+			if (posterEntry && typeof posterEntry !== 'string')
+				posterEntry.callback = () => this._generateVideoPoster();
 			const editPointsEntry = contextMenu[SelectionSection.pathPointsCommand];
 			if (editPointsEntry && typeof editPointsEntry !== 'string')
 				editPointsEntry.callback = () =>
@@ -263,6 +268,12 @@ class ContextMenuControl extends JSControl {
 			const key = (entry as MenuDefinition).id;
 			if (key === '.uno:InsertAnnotation') {
 				app.map.insertComment();
+				return false;
+			}
+
+			if (key === ContextMenuControl.generateVideoPoster) {
+				this._generateVideoPoster();
+				this._map?.focus();
 				return false;
 			}
 
@@ -492,6 +503,15 @@ class ContextMenuControl extends JSControl {
 		}
 	}
 
+	// The unique id of the first marked object, or NaN when nothing is marked.
+	private _markedObjectId(): number {
+		return Number(GraphicSelection.extraInfo?.id);
+	}
+
+	private _generateVideoPoster(): void {
+		app.map._docLayer._videoPosterManager?.generate(this._markedObjectId());
+	}
+
 	private _amendContextMenuData(obj: any): void {
 		this._addAnchoredObjectEntries(obj);
 
@@ -502,6 +522,17 @@ class ContextMenuControl extends JSControl {
 				(item: MenuEntry) => excluded.indexOf(item.command) === -1,
 			);
 		}
+
+		// The engine offers to generate the preview image of a marked video without one. This view
+		// plays the video to make the image, so the entry stays only where it can play that video
+		// and send the image.
+		const videoPosterManager = app.map._docLayer._videoPosterManager;
+		obj.menu = obj.menu.filter(
+			(item: MenuEntry) =>
+				item.command !== ContextMenuControl.generateVideoPoster ||
+				(videoPosterManager &&
+					videoPosterManager.canGenerate(this._markedObjectId())),
+		);
 
 		// Add a 'delete' entry  for graphic selection on desktop and mobile device (in browser or app).
 		if (GraphicSelection.hasActiveSelection()) {

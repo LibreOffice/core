@@ -1530,6 +1530,11 @@
           <value>1</value>
         </prop>
       </node>
+      <node oor:name=".uno:GenerateVideoPoster" oor:op="replace">
+        <prop oor:name="Label" oor:type="xs:string">
+          <value xml:lang="en-US">Generate Preview Image</value>
+        </prop>
+      </node>
       <node oor:name=".uno:RemoveVideoBackground" oor:op="replace">
         <prop oor:name="Label" oor:type="xs:string">
           <value xml:lang="en-US">Remove Background Video</value>

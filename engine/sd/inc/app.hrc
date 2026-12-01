@@ -456,5 +456,6 @@
 #define SID_ADD_DRAWN_MOTION_PATH           (SID_SD_START+476)
 #define SID_MOVE_SLIDE_SECTION              (SID_SD_START+477)
 #define SID_SET_VIDEO_POSTER                (SID_SD_START+478)
+#define SID_GENERATE_VIDEO_POSTER           (SID_SD_START+479)
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

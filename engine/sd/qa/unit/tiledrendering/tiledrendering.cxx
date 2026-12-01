@@ -6630,6 +6630,51 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetVideoPosterOnMaster)
         child_at(child_at(aInfo, "slides", 0), "masterVideos", 0).get<bool>("hasPoster"));
 }
 
+// The context menu of a video offers to generate its preview image while the video is the one
+// marked object and has no image yet. Media with sound only is never offered one.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testGenerateVideoPosterState)
+{
+    SdXImpressDocument* pXImpressDocument = createDoc("SlideRenderingTest.odp");
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdPage* pPage = pViewShell->GetActualPage();
+    rtl::Reference<SdrMediaObj> xVideo(
+        new SdrMediaObj(pPage->getSdrModelFromSdrPage(), tools::Rectangle(0, 0, 2000, 2000)));
+    pPage->InsertObject(xVideo.get(), 0);
+    Scheduler::ProcessEventsToIdle();
+    SfxBindings& rBindings = pViewShell->GetViewFrame()->GetBindings();
+    std::unique_ptr<SfxPoolItem> pState;
+    CPPUNIT_ASSERT_EQUAL(SfxItemState::DISABLED,
+                         rBindings.QueryState(SID_GENERATE_VIDEO_POSTER, pState));
+
+    sd::View* pView = pViewShell->GetView();
+    pView->MarkObj(xVideo.get(), pView->GetSdrPageView());
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(SfxItemState::DEFAULT,
+                         rBindings.QueryState(SID_GENERATE_VIDEO_POSTER, pState));
+
+    // Once the client sent the image, the video keeps its marking and the command is disabled.
+    const OUString aPosterFile = writePosterFile(COL_RED);
+    dispatchCommand(mxComponent, u".uno:SetVideoPoster"_ustr,
+                    videoPosterArguments(aPosterFile, xVideo->GetUniqueID()));
+    Scheduler::ProcessEventsToIdle();
+    osl::File::remove(aPosterFile);
+    CPPUNIT_ASSERT(pView->IsObjMarked(xVideo.get()));
+    CPPUNIT_ASSERT_EQUAL(SfxItemState::DISABLED,
+                         rBindings.QueryState(SID_GENERATE_VIDEO_POSTER, pState));
+
+    rtl::Reference<SdrMediaObj> xAudio(
+        new SdrMediaObj(pPage->getSdrModelFromSdrPage(), tools::Rectangle(0, 0, 2000, 2000)));
+    avmedia::MediaItem aAudioItem;
+    aAudioItem.setMimeType(u"audio/ogg"_ustr);
+    xAudio->setMediaProperties(aAudioItem);
+    pPage->InsertObject(xAudio.get(), 0);
+    pView->UnmarkAll();
+    pView->MarkObj(xAudio.get(), pView->GetSdrPageView());
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(SfxItemState::DISABLED,
+                         rBindings.QueryState(SID_GENERATE_VIDEO_POSTER, pState));
+}
+
 // An animated GIF is drawn at its place in the stacking order of the slide, so its shape has a
 // layer of its own, which names the image.
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideshowLayerOfAnimatedGif)

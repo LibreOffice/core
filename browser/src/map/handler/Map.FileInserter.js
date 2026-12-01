@@ -198,8 +198,8 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 		}
 	},
 
-	// The preview image of a video, made here, is uploaded like an inserted file. It is
-	// background work, so nothing is shown while it uploads and nothing is said when it fails.
+	// The preview image of a video, made here, is uploaded like an inserted file. The image is
+	// small, so no busy popup is shown while it uploads.
 	_onVideoPoster: function (e) {
 		if (!this._childId) {
 			app.socket.sendMessage('getchildid');
@@ -277,7 +277,7 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 		var sectionContainer = app.sectionContainer;
 		var url = this.getWopiUrl(map);
 		const fileInserter = this;
-		const quiet = type === 'videoposter';
+		const showsBusy = type !== 'videoposter';
 		// The request this upload answers; the engine hears about a failed
 		// upload too, so its request does not stay open.
 		const filePickerRequestId = type === 'filepicker' ? this._filePickerRequestId : null;
@@ -397,10 +397,10 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 			reader.readAsArrayBuffer(file);
 		} else {
 			var xmlHttp = new XMLHttpRequest();
-			if (!quiet) this._map.showBusy(_('Uploading...'), false);
+			if (showsBusy) this._map.showBusy(_('Uploading...'), false);
 			xmlHttp.onreadystatechange = function () {
 				if (xmlHttp.readyState === 4) {
-					if (!quiet) map.hideBusy();
+					if (showsBusy) map.hideBusy();
 					if (xmlHttp.status === 200) {
 						// The server names the file it staged. The name keeps the user's file
 						// name, which can hold spaces, so it goes URL-encoded into a message.
@@ -422,9 +422,6 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 						} else {
 							socket.sendMessage('insertfile name=' + encodedName + ' type=' + type);
 						}
-					}
-					else if (quiet) {
-						// A failed upload of a preview image is not reported.
 					}
 					else if (xmlHttp.status === 404) {
 						reportFailure(errorMessages.uploadfile.notfound);

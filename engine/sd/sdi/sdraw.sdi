@@ -3322,6 +3322,21 @@ SfxVoidItem SetVideoPoster SID_SET_VIDEO_POSTER
     GroupId = SfxGroupId::Options;
 ]
 
+SfxVoidItem GenerateVideoPoster SID_GENERATE_VIDEO_POSTER
+()
+[
+    AutoUpdate = FALSE,
+    FastCall = FALSE,
+    ReadOnlyDoc = FALSE,
+    Toggle = FALSE,
+    Container = FALSE,
+
+    AccelConfig = FALSE,
+    MenuConfig = FALSE,
+    ToolBoxConfig = FALSE,
+    GroupId = SfxGroupId::Options;
+]
+
 SfxStringItem RemoveVideoBackground SID_REMOVE_VIDEO_BACKGROUND
 ()
 [

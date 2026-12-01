@@ -14,6 +14,8 @@
   <menu:menuseparator/>
   <menu:menuitem menu:id=".uno:TransformDialog"/>
   <menu:menuseparator/>
+  <menu:menuitem menu:id=".uno:GenerateVideoPoster"/>
+  <menu:menuseparator/>
   <menu:menu menu:id=".uno:ObjectAlign"/>
   <menu:menu menu:id=".uno:ArrangeMenu">
     <menu:menupopup>

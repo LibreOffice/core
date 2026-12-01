@@ -102,7 +102,8 @@ const MenuCommands: MenuCommandsInterface = {
 				  'convert_to_contour',
 				  'ConvertInto3D', 'ConvertInto3DLatheFast', 'ConvertIntoBitmap', 'ConvertIntoMetaFile',
 				  'LeaveGroup', 'EnterGroup', 'Forward', 'Backward', 'CloseObject', 'RotateFlipMenu',
-				  'ProtectGraphicMenu', 'ProtectPos', 'ProtectSize', 'OriginalSize',],
+				  'ProtectGraphicMenu', 'ProtectPos', 'ProtectSize', 'OriginalSize',
+				  'GenerateVideoPoster',],
 		drawing: ['ObjectAlign', 'ObjectAlignLeft', 'AlignCenter', 'ObjectAlignRight',
 				  'AlignUp', 'AlignMiddle', 'AlignDown', 'AlignOnPage',
 				  'TextAutoFitToSize', 'MeasureAttributes', 'ConnectorAttributes',
@@ -114,7 +115,7 @@ const MenuCommands: MenuCommandsInterface = {
 				  'ConvertInto3D', 'ConvertInto3DLatheFast', 'ConvertIntoBitmap', 'ConvertIntoMetaFile',
 				  'LeaveGroup', 'EnterGroup', 'Forward', 'Backward', 'CloseObject', 'RotateFlipMenu',
 				  'ProtectGraphicMenu', 'ProtectPos', 'ProtectSize', 'OriginalSize',
-				  'TextCombine']
+				  'TextCombine', 'GenerateVideoPoster']
 	},
 	// UNOCOMMANDS_EXTRACT_END <- don't remove this line, it's used by unocommands.py
 

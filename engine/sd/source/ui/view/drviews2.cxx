@@ -4248,6 +4248,11 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
                     if (const SdPage* pPage
                         = dynamic_cast<const SdPage*>(pVideo->getSdrPageFromSdrObject()))
                         invalidateVideoTiles(rDoc, GetDocSh(), *pPage, *pVideo);
+                    // The image can be generated only for a video without one, so every view
+                    // asks for the state of that command again.
+                    for (SfxViewFrame* pFrame = SfxViewFrame::GetFirst(GetDocSh()); pFrame;
+                         pFrame = SfxViewFrame::GetNext(*pFrame, GetDocSh()))
+                        pFrame->GetBindings().Invalidate(SID_GENERATE_VIDEO_POSTER);
                 }
             }
 #endif

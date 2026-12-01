@@ -13,17 +13,15 @@ describe('VideoPosterManager', function () {
 	// The messages of the map the class listens for, by name, so a test can
 	// hand it one as the map would.
 	let listeners: Map<string, (e: any) => void>;
-	// The listeners the class put on the app events, by name.
-	let appListeners: Map<string, (e: any) => void>;
 	// The posters the class handed to the uploader: the id of each video.
 	let posted: number[];
 	// The videos the class asked a frame of, by url.
 	let captured: string[];
+	// The labels of the snackbars the user was shown.
+	let snackbars: string[];
 	let editable: boolean;
 	let manager: VideoPosterManager;
 	let map: any;
-	let savedEvents: any;
-	let savedTimers: any;
 
 	function deliver(name: string, message: any): void {
 		const listener = listeners.get(name);
@@ -50,16 +48,11 @@ describe('VideoPosterManager', function () {
 		return { slides: [{ videos: videos, masterVideos: masterVideos }] };
 	}
 
-	// The document is open and the delay before the first capture is over.
-	function documentIsOpen(): void {
-		deliver('docloaded', { status: true });
-	}
-
 	beforeEach(function () {
 		listeners = new Map();
-		appListeners = new Map();
 		posted = [];
 		captured = [];
+		snackbars = [];
 		editable = true;
 
 		map = {
@@ -71,22 +64,9 @@ describe('VideoPosterManager', function () {
 			},
 			isEditMode: () => editable,
 			getDocType: () => 'presentation',
-		};
-
-		savedEvents = app.events;
-		savedTimers = app.timerRegistry;
-		(app as any).events = {
-			on: (name: string, callback: any) => appListeners.set(name, callback),
-			fire: () => undefined,
-		};
-		// Timers run at once, so the delay before the first capture is over
-		// as soon as the document is open.
-		(app as any).timerRegistry = {
-			setTimeout: (name: string, callback: () => void) => {
-				callback();
-				return 1;
+			uiManager: {
+				showSnackbar: (label: string) => snackbars.push(label),
 			},
-			clearTimeout: () => undefined,
 		};
 
 		manager = new VideoPosterManager(map);
@@ -95,11 +75,6 @@ describe('VideoPosterManager', function () {
 			captured.push(url);
 			return Promise.resolve(new Blob(['frame'], { type: 'image/jpeg' }));
 		};
-	});
-
-	afterEach(function () {
-		(app as any).events = savedEvents;
-		(app as any).timerRegistry = savedTimers;
 	});
 
 	// The captures end on the next turn of the event loop.
@@ -188,49 +163,74 @@ describe('VideoPosterManager', function () {
 			boxes.push(box);
 			return Promise.resolve(new Blob(['frame'], { type: 'image/jpeg' }));
 		};
-		documentIsOpen();
 		const wide = video(1, false);
 		wide.width = 3000;
 		wide.height = 1000;
 		deliver('presentationinfo', info([wide]));
+		manager.generate(1);
 		await settled();
 		nodeassert.deepStrictEqual(boxes, [{ width: 3000, height: 1000 }]);
 	});
 
-	it('captures every video without a poster, slide and master videos alike', async function () {
-		documentIsOpen();
-		deliver(
-			'presentationinfo',
-			info([video(1, false), video(2, true)], [video(3, false)]),
-		);
-		await settled();
-		await settled();
-		nodeassert.deepStrictEqual(captured, ['media/1', 'media/3']);
-		nodeassert.deepStrictEqual(posted, [1, 3]);
-	});
-
-	it('captures a video once, whatever the info says again', async function () {
-		documentIsOpen();
-		deliver('presentationinfo', info([video(1, false)]));
-		await settled();
-		deliver('presentationinfo', info([video(1, false)]));
-		await settled();
-		nodeassert.deepStrictEqual(captured, ['media/1']);
-		nodeassert.deepStrictEqual(posted, [1]);
-	});
-
-	it('leaves a video alone while the view may not edit, and captures it once it may', async function () {
-		editable = false;
-		documentIsOpen();
-		deliver('presentationinfo', info([video(1, false)]));
+	it('gives no video an image on its own', async function () {
+		deliver('presentationinfo', info([video(1, false)], [video(2, false)]));
+		deliver('presentationinfo', info([video(1, false), video(3, false)]));
 		await settled();
 		nodeassert.deepStrictEqual(captured, []);
+		nodeassert.deepStrictEqual(posted, []);
+	});
 
-		editable = true;
-		const onPermission = appListeners.get('updatepermission');
-		nodeassert.ok(onPermission, 'nothing listens for updatepermission');
-		onPermission({ detail: { perm: 'edit' } });
+	it('gives the video the user asks for its image, slide and master videos alike', async function () {
+		deliver('presentationinfo', info([video(1, false)], [video(2, false)]));
+		manager.generate(2);
 		await settled();
+		nodeassert.deepStrictEqual(captured, ['media/2']);
+		nodeassert.deepStrictEqual(posted, [2]);
+
+		manager.generate(1);
+		await settled();
+		nodeassert.deepStrictEqual(posted, [2, 1]);
+	});
+
+	it('offers an image only for a video that has none', function () {
+		deliver('presentationinfo', info([video(1, false), video(2, true)]));
+		nodeassert.strictEqual(manager.canGenerate(1), true);
+		nodeassert.strictEqual(manager.canGenerate(2), false);
+		nodeassert.strictEqual(manager.canGenerate(3), false);
+		nodeassert.strictEqual(manager.canGenerate(NaN), false);
+	});
+
+	it('offers no image while the view may not edit', async function () {
+		editable = false;
+		deliver('presentationinfo', info([video(1, false)]));
+		nodeassert.strictEqual(manager.canGenerate(1), false);
+		manager.generate(1);
+		await settled();
+		nodeassert.deepStrictEqual(captured, []);
+	});
+
+	it('offers no image for a video this browser cannot play', function () {
+		const savedCanPlay = VideoPosterManager.canPlay;
+		(VideoPosterManager as any).canPlay = (mimeType: string) =>
+			mimeType !== 'video/ogg';
+		try {
+			deliver(
+				'presentationinfo',
+				info([video(1, false, 'video/ogg'), video(2, false, 'video/webm')]),
+			);
+			nodeassert.strictEqual(manager.canGenerate(1), false);
+			nodeassert.strictEqual(manager.canGenerate(2), true);
+		} finally {
+			(VideoPosterManager as any).canPlay = savedCanPlay;
+		}
+	});
+
+	it('takes a video asked for again while it is captured once', async function () {
+		deliver('presentationinfo', info([video(1, false)]));
+		manager.generate(1);
+		manager.generate(1);
+		await settled();
+		nodeassert.deepStrictEqual(captured, ['media/1']);
 		nodeassert.deepStrictEqual(posted, [1]);
 	});
 
@@ -240,37 +240,23 @@ describe('VideoPosterManager', function () {
 			new Promise<Blob | null>((resolve) => {
 				finish = resolve;
 			});
-		documentIsOpen();
 		deliver('presentationinfo', info([video(1, false)]));
+		manager.generate(1);
 		deliver('presentationinfo', info([video(1, true)]));
 		finish(new Blob(['frame'], { type: 'image/jpeg' }));
 		await settled();
 		nodeassert.deepStrictEqual(posted, []);
+		nodeassert.deepStrictEqual(snackbars, []);
 	});
 
-	it('skips a video this browser cannot play', async function () {
-		const savedCanPlay = VideoPosterManager.canPlay;
-		(VideoPosterManager as any).canPlay = (mimeType: string) =>
-			mimeType !== 'video/ogg';
-		try {
-			documentIsOpen();
-			deliver(
-				'presentationinfo',
-				info([video(1, false, 'video/ogg'), video(2, false, 'video/webm')]),
-			);
-			await settled();
-			nodeassert.deepStrictEqual(captured, ['media/2']);
-		} finally {
-			(VideoPosterManager as any).canPlay = savedCanPlay;
-		}
-	});
-
-	it('waits for the document before it captures', async function () {
+	it('tells the user when no frame could be taken from the video', async function () {
+		manager.captureFrame = () => Promise.resolve(null);
 		deliver('presentationinfo', info([video(1, false)]));
+		manager.generate(1);
 		await settled();
-		nodeassert.deepStrictEqual(captured, []);
-		documentIsOpen();
-		await settled();
-		nodeassert.deepStrictEqual(captured, ['media/1']);
+		nodeassert.deepStrictEqual(posted, []);
+		nodeassert.deepStrictEqual(snackbars, [
+			'The preview image could not be made from this video.',
+		]);
 	});
 });
