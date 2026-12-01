@@ -44,8 +44,10 @@
 
 #include <XMLBase64Export.hxx>
 #include <AutoStyleEntry.hxx>
-#include <comphelper/hash.hxx>
-#include <iomanip>
+#include <o3tl/hash_combine.hxx>
+
+#include <functional>
+#include <string_view>
 
 using namespace ::com::sun::star;
 using namespace ::cpo;
@@ -588,17 +590,8 @@ static OUString getFreeFontName(uno::Reference<embed::XStorage> const & rxStorag
     return sName;
 }
 
-static OString convertToHashString(std::vector<unsigned char> const & rHash)
-{
-    std::stringstream aStringStream;
-    for (auto const & rByte : rHash)
-    {
-        aStringStream << std::setw(2) << std::setfill('0') << std::hex << int(rByte);
-    }
-
-    return OString(aStringStream.str());
-}
-
+// The size of the file and a hash of its bytes, which tell one font file from another in one
+// export.
 static OString getFileHash(OUString const & rFileUrl)
 {
     OString aHash;
@@ -606,7 +599,8 @@ static OString getFileHash(OUString const & rFileUrl)
     if (aFile.open(osl_File_OpenFlag_Read) != osl::File::E_None)
         return aHash;
 
-    comphelper::Hash aHashEngine(comphelper::HashType::SHA512);
+    size_t nHash = 0;
+    sal_uInt64 nFileSize = 0;
     for (;;)
     {
         sal_Int8 aBuffer[4096];
@@ -626,9 +620,11 @@ static OString getFileHash(OUString const & rFileUrl)
         }
         if (nReadSize == 0)
             break;
-        aHashEngine.update(aBuffer, nReadSize);
+        o3tl::hash_combine(nHash, std::hash<std::string_view>()(std::string_view(
+                                      reinterpret_cast<const char*>(aBuffer), nReadSize)));
+        nFileSize += nReadSize;
     }
-    return convertToHashString(aHashEngine.finalize());
+    return OString::number(nFileSize) + "-" + OString::number(static_cast<sal_uInt64>(nHash), 16);
 }
 
 OUString SvXMLExport::embedFontFile(OUString const& fileUrl, OUString const& rFamilyName)

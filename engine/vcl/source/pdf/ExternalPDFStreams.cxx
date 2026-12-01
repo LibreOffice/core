@@ -9,30 +9,33 @@
  */
 
 #include <pdf/ExternalPDFStreams.hxx>
-#include <comphelper/hash.hxx>
+
+#include <algorithm>
+#include <functional>
+#include <string_view>
 
 namespace vcl
 {
 sal_Int32 ExternalPDFStreams::store(BinaryDataContainer const& rDataContainer)
 {
-    sal_Int32 nIndex = -1;
+    const sal_uInt8* pData = rDataContainer.getData();
+    const size_t nSize = rDataContainer.getSize();
+    const size_t nHash = std::hash<std::string_view>()(
+        std::string_view(reinterpret_cast<const char*>(pData), nSize));
 
-    std::vector<sal_uInt8> aHash = comphelper::Hash::calculateHash(
-        rDataContainer.getData(), rDataContainer.getSize(), comphelper::HashType::SHA1);
-
-    auto it = maStreamIndexMap.find(aHash);
-    if (it == maStreamIndexMap.end())
+    // a stream with the same hash is the same stream only when its bytes are the same
+    const auto [itBegin, itEnd] = maStreamIndexMap.equal_range(nHash);
+    for (auto it = itBegin; it != itEnd; ++it)
     {
-        auto& rExternalStream = maStreamList.emplace_back();
-        rExternalStream.maDataContainer = rDataContainer;
-        nIndex = maStreamList.size() - 1;
-        maStreamIndexMap.emplace(aHash, nIndex);
-    }
-    else
-    {
-        nIndex = it->second;
+        const BinaryDataContainer& rStored = maStreamList[it->second].maDataContainer;
+        if (rStored.getSize() == nSize && std::equal(pData, pData + nSize, rStored.getData()))
+            return it->second;
     }
 
+    auto& rExternalStream = maStreamList.emplace_back();
+    rExternalStream.maDataContainer = rDataContainer;
+    const sal_Int32 nIndex = maStreamList.size() - 1;
+    maStreamIndexMap.emplace(nHash, nIndex);
     return nIndex;
 }
 

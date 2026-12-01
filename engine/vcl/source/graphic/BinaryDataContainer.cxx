@@ -9,7 +9,6 @@
  */
 
 #include <vcl/BinaryDataContainer.hxx>
-#include <o3tl/hash_combine.hxx>
 #include <rtl/crc.h>
 #include <unotools/tempfile.hxx>
 #include <comphelper/kit.hxx>
@@ -18,6 +17,8 @@
 #include <sal/log.hxx>
 
 #include <atomic>
+#include <functional>
+#include <string_view>
 #include <vector>
 
 struct BinaryDataContainer::Impl
@@ -93,14 +94,12 @@ BinaryDataContainer::BinaryDataContainer(SvStream& stream, size_t size)
 
 size_t BinaryDataContainer::calculateHash() const
 {
-    size_t nSeed = 0;
-    if (mpImpl && mpImpl->mpData && !mpImpl->mpData->empty())
-    {
-        o3tl::hash_combine(nSeed, getSize());
-        for (sal_uInt8 const& rByte : *mpImpl->mpData)
-            o3tl::hash_combine(nSeed, rByte);
-    }
-    return nSeed;
+    if (!mpImpl || !mpImpl->mpData || mpImpl->mpData->empty())
+        return 0;
+    // the standard hash reads the bytes several at a time, and their count changes it too
+    const std::vector<sal_uInt8>& rData = *mpImpl->mpData;
+    return std::hash<std::string_view>()(
+        std::string_view(reinterpret_cast<const char*>(rData.data()), rData.size()));
 }
 
 BitmapChecksum BinaryDataContainer::getChecksum() const

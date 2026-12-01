@@ -58,7 +58,8 @@ struct VCL_DLLPUBLIC ExternalPDFStream
 class ExternalPDFStreams
 {
 private:
-    std::map<std::vector<sal_uInt8>, sal_Int32> maStreamIndexMap;
+    /// The index of each stream in maStreamList, by the hash of its bytes.
+    std::multimap<size_t, sal_Int32> maStreamIndexMap;
     std::vector<ExternalPDFStream> maStreamList;
 
 public:
