@@ -502,7 +502,9 @@ SwHTMLParser::~SwHTMLParser()
             m_xDoc->getIDocumentLinksAdministration().GetLinkManager().UpdateAllLinks( nLinkMode == MANUAL, medium == nullptr ? OUString() : medium->GetName() );
         }
 
-        if ( pShell->IsLoading() )
+        // HTML that is inserted into a document that still loads leaves the end of that load to
+        // the importer of the document.
+        if ( IsNewDoc() && pShell->IsLoading() )
         {
             // #i59688#
             pShell->LoadingFinished();
