@@ -398,6 +398,8 @@ precision highp int;
 ${Scene3DPainter.lightModel}
 uniform mat4 eyeToClip;
 uniform bool perspective;
+// the solid tubes first, then the fringe of their borders
+uniform bool fringe;
 in vec3 eyePosition;
 flat in vec3 pieceStart;
 flat in vec3 pieceEnd;
@@ -439,18 +441,51 @@ float meetCapsule(vec3 origin, vec3 direction) {
 	return meetSphere(origin, direction, along <= 0.0 ? pieceStart : pieceEnd);
 }
 
+// the point of the piece nearest to the ray, and the point of the ray nearest to that
+void nearest(vec3 origin, vec3 direction, out vec3 onThePiece, out vec3 onTheRay) {
+	vec3 axis = pieceEnd - pieceStart;
+	vec3 fromOrigin = pieceStart - origin;
+	float axisAxis = dot(axis, axis);
+	float axisDirection = dot(axis, direction);
+	float axisFrom = dot(axis, fromOrigin);
+	float directionFrom = dot(direction, fromOrigin);
+	float below = axisAxis - axisDirection * axisDirection;
+	float share = below > 1e-9 * axisAxis ?
+		(axisDirection * directionFrom - axisFrom) / below : 0.0;
+	share = clamp(share, 0.0, 1.0);
+	onThePiece = pieceStart + share * axis;
+	onTheRay = origin + dot(onThePiece - origin, direction) * direction;
+}
+
 void main() {
 	vec3 origin = perspective ? vec3(0.0) : vec3(eyePosition.xy, 0.0);
 	vec3 direction = perspective ? normalize(eyePosition) : vec3(0.0, 0.0, -1.0);
-	float t = meetCapsule(origin, direction);
+
+	// how much of the pixel the tube covers, from how far the ray passes the piece measured
+	// against how much that distance changes from one pixel to the next
+	vec3 onThePiece;
+	vec3 onTheRay;
+	nearest(origin, direction, onThePiece, onTheRay);
+	float distance = length(onTheRay - onThePiece);
+	float perPixel = max(fwidth(distance), 1e-6);
+	float covered = clamp((pieceRadius - distance) / perPixel + 0.5, 0.0, 1.0);
+	if (fringe ? covered <= 0.0 || covered >= 1.0 : covered < 1.0) discard;
+
+	// a pixel on the border is shaded as the tube looks just inside it: its ray moves towards
+	// the piece until it passes at most nine tenths of the radius from it
+	vec3 inwards = onThePiece - onTheRay;
+	float move = max(distance - 0.9 * pieceRadius, 0.0);
+	vec3 shifted = distance > 0.0 ? origin + inwards * (move / distance) : origin;
+	float t = meetCapsule(shifted, direction);
 	if (t < 0.0) discard;
-	vec3 hit = origin + t * direction;
+	vec3 hit = shifted + t * direction;
 	vec3 axis = pieceEnd - pieceStart;
 	float share = clamp(dot(hit - pieceStart, axis) / dot(axis, axis), 0.0, 1.0);
 	vec3 normal = hit - (pieceStart + share * axis);
 	vec4 clip = eyeToClip * vec4(hit, 1.0);
 	gl_FragDepth = clip.z / clip.w * 0.5 + 0.5;
-	result = vec4(solveColorModel(normal), 1.0);
+	vec3 color = solveColorModel(normal);
+	result = fringe ? vec4(color * covered, covered) : vec4(color, 1.0);
 }`;
 
 		private static compile(
@@ -586,6 +621,8 @@ void main() {
 			return fat.map((one: Scene3DLines) => {
 				const vertices: number[] = [];
 				const radius = one.radius;
+				// the box reaches beyond the tube, so the pixels on its border lie inside the box
+				const reach = radius * 1.5;
 				for (const line of one.inTheEye) {
 					const points = line.points;
 					const pieces = line.closed ? points.length : points.length - 1;
@@ -610,9 +647,9 @@ void main() {
 							upSign: number,
 						): Point3D =>
 							(alongSign < 0 ? start : end)
-								.plus(along.times(alongSign * radius))
-								.plus(acrossUnit.times(acrossSign * radius))
-								.plus(up.times(upSign * radius));
+								.plus(along.times(alongSign * reach))
+								.plus(acrossUnit.times(acrossSign * reach))
+								.plus(up.times(upSign * reach));
 						const corners: Point3D[] = [];
 						for (const alongSign of [-1, 1])
 							for (const acrossSign of [-1, 1])
@@ -888,23 +925,38 @@ void main() {
 			if (tubeProgram && tubes.length) {
 				uniform = useLit(tubeProgram);
 				gl.uniform1i(uniform('perspective'), scene.perspective ? 1 : 0);
-				for (const one of tubes) {
-					if (!one.vertices.length) continue;
-					useMaterial(
-						uniform,
-						one.primitive,
-						one.primitive.line?.color,
-						scene.shadeMode,
-					);
-					const count = feed(tubeProgram, one.vertices, [
-						['position', 3],
-						['start', 3],
-						['end', 3],
-						['radius', 1],
-					]);
-					gl.drawArrays(gl.TRIANGLES, 0, count);
+				/*
+					Two passes: the tubes solid where they cover a whole pixel, then the fringe of
+					their borders laid over what lies behind it, so a border is smooth over the
+					empty space and over the tubes and faces behind.
+				*/
+				for (const fringe of [false, true]) {
+					gl.uniform1i(uniform('fringe'), fringe ? 1 : 0);
+					if (fringe) {
+						gl.enable(gl.BLEND);
+						gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+						gl.depthMask(false);
+					}
+					for (const one of tubes) {
+						if (!one.vertices.length) continue;
+						useMaterial(
+							uniform,
+							one.primitive,
+							one.primitive.line?.color,
+							scene.shadeMode,
+						);
+						const count = feed(tubeProgram, one.vertices, [
+							['position', 3],
+							['start', 3],
+							['end', 3],
+							['radius', 1],
+						]);
+						gl.drawArrays(gl.TRIANGLES, 0, count);
+					}
 				}
 				disableAttributes(tubeProgram);
+				gl.disable(gl.BLEND);
+				gl.depthMask(true);
 			}
 			for (const buffer of buffers) gl.deleteBuffer(buffer);
 
