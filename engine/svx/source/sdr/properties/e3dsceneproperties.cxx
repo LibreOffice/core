@@ -102,6 +102,16 @@ namespace sdr::properties
             return E3dProperties::GetMergedItemSet();
         }
 
+        const SfxPoolItem& E3dSceneProperties::GetMergedItem(const sal_uInt16 nWhich) const
+        {
+            // GetMergedItemSet() merges the first and the last scene item of the contained objects
+            const SfxItemSet& rSet = GetObjectItemSet();
+            if (nWhich > SDRATTR_3DSCENE_FIRST && nWhich < SDRATTR_3DSCENE_LAST
+                && rSet.GetItemState(nWhich, false) != SfxItemState::INVALID)
+                return rSet.Get(nWhich);
+            return GetMergedItemSet().Get(nWhich);
+        }
+
         void E3dSceneProperties::SetMergedItemSet(const SfxItemSet& rSet, bool bClearAllItems, bool bAdjustTextFrameWidthAndHeight)
         {
             // Set SDRATTR_3DOBJ_ range at contained objects.

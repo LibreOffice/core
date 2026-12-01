@@ -50,6 +50,9 @@ namespace sdr::properties
             // values.
             virtual const SfxItemSet& GetMergedItemSet() const override;
 
+            // reads most scene items from the scene alone, without merging the contained objects
+            virtual const SfxPoolItem& GetMergedItem(const sal_uInt16 nWhich) const override;
+
             // Set merged ItemSet. Normally, this maps to SetObjectItemSet().
             virtual void SetMergedItemSet(const SfxItemSet& rSet, bool bClearAllItems = false, bool bAdjustTextFrameWidthAndHeight = true) override;
 

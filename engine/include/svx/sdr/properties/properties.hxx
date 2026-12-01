@@ -114,6 +114,9 @@ namespace sdr::properties
             // values.
             virtual const SfxItemSet& GetMergedItemSet() const;
 
+            // the item nWhich of GetMergedItemSet(), which an override can read without merging
+            virtual const SfxPoolItem& GetMergedItem(const sal_uInt16 nWhich) const;
+
             // Sets all items which are on state SfxItemState::SET in rSet at the local ItemSet.
             // Uses AllowItemChange(), ItemChange(), PostItemChange() and ItemSetChanged() calls.
             // @param bAdjustTextFrameWidthAndHeight pass false if you know it is safe to avoid the cost of doing

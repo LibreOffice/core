@@ -2440,7 +2440,7 @@ const SfxPoolItem& SdrObject::GetObjectItem(const sal_uInt16 nWhich) const
 
 const SfxPoolItem& SdrObject::GetMergedItem(const sal_uInt16 nWhich) const
 {
-    return GetMergedItemSet().Get(nWhich);
+    return GetProperties().GetMergedItem(nWhich);
 }
 
 void SdrObject::SetMergedItemSetAndBroadcast(const SfxItemSet& rSet, bool bClearAllItems)

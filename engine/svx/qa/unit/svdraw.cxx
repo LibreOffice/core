@@ -21,6 +21,8 @@
 #include <com/sun/star/drawing/LineStyle.hpp>
 #include <com/sun/star/drawing/PolyPolygonBezierCoords.hpp>
 #include <com/sun/star/drawing/HomogenMatrix3.hpp>
+#include <com/sun/star/drawing/ShadeMode.hpp>
+#include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/drawing/XDrawView.hpp>
 #include <com/sun/star/xml/crypto/SEInitializer.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
@@ -37,6 +39,8 @@
 #include <svx/sdangitm.hxx>
 #include <svx/unopage.hxx>
 #include <svx/svdview.hxx>
+#include <svx/svddef.hxx>
+#include <svx/svdobj.hxx>
 #include <svx/xlineit0.hxx>
 #include <svx/xlnstwit.hxx>
 #include <svx/svdogrp.hxx>
@@ -1861,6 +1865,37 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testDiagramConnectorKeepsItsIdentifier)
     CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(8), nConnectors);
 }
 
+CPPUNIT_TEST_FIXTURE(SvdrawTest, testSceneMergedItem)
+{
+    // A 3D scene that holds a cube.
+    loadFromURL(u"private:factory/sdraw"_ustr);
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XShape> xScene(
+        xFactory->createInstance(u"com.sun.star.drawing.Shape3DSceneObject"_ustr), uno::UNO_QUERY);
+    xScene->setSize(awt::Size(10000, 10000));
+    uno::Reference<drawing::XDrawPagesSupplier> xDrawPagesSupplier(mxComponent, uno::UNO_QUERY);
+    xDrawPagesSupplier->getDrawPages()->getDrawPageByIndex(0)->add(xScene);
+    uno::Reference<drawing::XShape> xCube(
+        xFactory->createInstance(u"com.sun.star.drawing.Shape3DCubeObject"_ustr), uno::UNO_QUERY);
+    uno::Reference<drawing::XShapes>(xScene, uno::UNO_QUERY_THROW)->add(xCube);
+
+    xScene->setPropertyValue(u"D3DSceneAmbientColor"_ustr, uno::Any(COL_RED));
+    xScene->setPropertyValue(u"D3DSceneDistance"_ustr, uno::Any(sal_Int32(2000)));
+    xScene->setPropertyValue(u"D3DSceneShadeMode"_ustr, uno::Any(drawing::ShadeMode_FLAT));
+
+    // GetMergedItem() reads most scene items without merging the cube, and gives the item of
+    // the merged set
+    SdrObject* pScene = SdrObject::getSdrObjectFromXShape(xScene);
+    CPPUNIT_ASSERT(pScene);
+    std::vector<std::unique_ptr<SfxPoolItem>> aItems;
+    for (sal_uInt16 nWhich = SDRATTR_3DSCENE_FIRST; nWhich <= SDRATTR_3DSCENE_LAST; ++nWhich)
+        aItems.emplace_back(pScene->GetMergedItem(nWhich).Clone());
+    const SfxItemSet& rMerged = pScene->GetMergedItemSet();
+    for (sal_uInt16 nWhich = SDRATTR_3DSCENE_FIRST; nWhich <= SDRATTR_3DSCENE_LAST; ++nWhich)
+        CPPUNIT_ASSERT_MESSAGE(OString::number(nWhich).getStr(),
+                               SfxPoolItem::areSame(*aItems[nWhich - SDRATTR_3DSCENE_FIRST],
+                                                    rMerged.Get(nWhich)));
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

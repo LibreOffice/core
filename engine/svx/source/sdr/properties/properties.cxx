@@ -65,6 +65,11 @@ namespace sdr::properties
             return GetObjectItemSet();
         }
 
+        const SfxPoolItem& BaseProperties::GetMergedItem(const sal_uInt16 nWhich) const
+        {
+            return GetMergedItemSet().Get(nWhich);
+        }
+
         void BaseProperties::SetMergedItemSet(const SfxItemSet& rSet, bool bClearAllItems, bool bAdjustTextFrameWidthAndHeight)
         {
             // clear items if requested
