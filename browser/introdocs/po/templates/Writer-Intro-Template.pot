@@ -1,0 +1,518 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Writer-Intro-Template.odt\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. content.xml
+msgid "Collabora Office Text Document"
+msgstr ""
+
+#. content.xml
+msgid "Introduction template — get to know the product in 8 short chapters"
+msgstr ""
+
+#. content.xml
+msgid "01 👋 INTRODUCTION"
+msgstr ""
+
+#. content.xml
+msgid "Get to know the product"
+msgstr ""
+
+#. content.xml
+msgid ""
+"<1>Collabora Office text document</1> is a tool that lets you create, edit, "
+"and share text documents in a simple and straightforward way. You can work "
+"alone on a document, or collaboratively as part of a team."
+msgstr ""
+
+#. content.xml
+msgid ""
+"<1>This introduction template will help you get started and explore some of "
+"the main features of the product, including </1><2>text and formatting</2>, "
+"<3>page layout</3>, <4>tables and images</4>, <5>navigation</5>, <6>track "
+"changes, the AI assistant</6>, and <7>collaboration</7>."
+msgstr ""
+
+#. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
+#. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
+#. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
+#. content.xml (sheet 'Table8')
+msgid "TRY IT"
+msgstr ""
+
+#. content.xml (sheet 'Table1')
+msgid "<1>R</1>ead through each chapter in order to take the full tour."
+msgstr ""
+
+#. content.xml (sheet 'Table1')
+msgid "Or jump to a specific chapter using the Navigation panel on the left."
+msgstr ""
+
+#. content.xml (sheet 'Table1')
+msgid ""
+"<1>T</1>ry out each <2>“Try it”</2> exercise as you go — it’s the fastest "
+"way to learn."
+msgstr ""
+
+#. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
+#. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
+#. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
+#. content.xml (sheet 'Table8')
+msgid "USEFUL TIP"
+msgstr ""
+
+#. content.xml (sheet 'Table1')
+msgid ""
+"Each chapter has the same shape: a short description, a Try it exercise, and"
+" a useful tip."
+msgstr ""
+
+#. content.xml (sheet 'Table1')
+msgid "There’s no right order — read what you need, when you need it."
+msgstr ""
+
+#. content.xml
+msgid "→ Next Chapter: <1>🖋</1> Text & Formatting"
+msgstr ""
+
+#. content.xml
+msgid "02 🖋 TEXT & FORMATTING"
+msgstr ""
+
+#. content.xml
+msgid "Format your text using direct formatting or styles"
+msgstr ""
+
+#. content.xml
+msgid ""
+"Format your text to make your document clear, structured, and easy to read. "
+"You can format text in two ways: <1>direct formatting</1> — select text and "
+"apply changes like bold or colour — or <2>paragraph styles</2>, which apply "
+"a consistent set of properties (font, size, colour, spacing) to many "
+"paragraphs at once."
+msgstr ""
+
+#. content.xml
+msgid ""
+"Styles are the fastest way to keep a long document consistent: when you "
+"change a style, every paragraph using it updates automatically. The same "
+"logic powers how master slides work in presentations."
+msgstr ""
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Type a heading, then apply a Heading style from the <1>Style</1> dropdown in"
+" the Notebook bar."
+msgstr ""
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Select a paragraph and change its font, size, or weight using the <1>Format "
+"tab</1>."
+msgstr ""
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"In the <1>Format tab</1>, click <2>Style list</2> to open the list of all "
+"styles. <3>Select the style</3> you want to edit, <4>right-click</4> it, and"
+" choose <5>Edit Style</5> — every paragraph using that style updates at "
+"once. Style list is also available in the Home tab and in the sidebar."
+msgstr ""
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Use paragraph styles for anything that repeats — headings, body text, "
+"captions, quotes."
+msgstr ""
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Direct formatting is fine for a one-off bold word, but for anything that "
+"appears more than twice, a style saves you time and keeps your document "
+"consistent."
+msgstr ""
+
+#. content.xml (sheet 'Table2'); content.xml (sheet 'Table3'); content.xml
+#. (sheet 'Table4'); content.xml (sheet 'Table5'); content.xml (sheet
+#. 'Table6'); content.xml (sheet 'Table7')
+msgid "Want to see it in action? Watch the short video <1>tutorial</1>"
+msgstr ""
+
+#. content.xml
+msgid "→ Next Chapter: <1>📐</1> Page Layout"
+msgstr ""
+
+#. content.xml
+msgid "03 📐 PAGE LAYOUT"
+msgstr ""
+
+#. content.xml
+msgid "Margins, orientation, headers, and page styles"
+msgstr ""
+
+#. content.xml
+msgid ""
+"Page layout controls how your document looks on the page — <1>margins</1>, "
+"<2>orientation</2>, <3>headers</3>, <4>footers</4>, and <5>page numbers</5>."
+" Set it once and your whole document follows."
+msgstr ""
+
+#. content.xml
+msgid ""
+"For longer documents, add a<1> table of contents</1>. Built from your "
+"heading styles, it lists every section and lets you jump straight to any "
+"part of the document, so it stays easy to find your way around."
+msgstr ""
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Open the <1>Format tab</1> and set your <2>Margins</2>, <3>Orientation</3>, "
+"and page <4>Size</4>."
+msgstr ""
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"<1>In the </1><2>Insert tab</2><3>, choose </3><4>Header</4><5> and "
+"</5><6>Footer</6><7> to add a header or footer to all pages.</7>"
+msgstr ""
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"<1>In the </1><2>References tab</2><3>, click </3><4>Table of Contents and "
+"Index</4><5> to insert an automatic contents list built from your heading "
+"styles. When your document changes, right-click the table and choose Update "
+"Table of Contents to refresh it.</5>"
+msgstr ""
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Use the ruler at the top of the document to drag margins quickly without "
+"opening any dialog."
+msgstr ""
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Headers and footers can hold more than just text. Insert fields like page "
+"number or document title, and they update on their own as your document "
+"grows."
+msgstr ""
+
+#. content.xml
+msgid "→ Next Chapter:<1> 🖼️</1> Tables & Images"
+msgstr ""
+
+#. content.xml
+msgid "04 🖼️ TABLES & IMAGES"
+msgstr ""
+
+#. content.xml
+msgid "Add structure and visual support to your document"
+msgstr ""
+
+#. content.xml
+msgid ""
+"Add visual structure and supporting evidence to your document with "
+"<1>tables</1>, <2>images</2>, <3>shapes</3> and <4>charts</4>. Tables "
+"organise data side by side. Images, charts and shapes give your story a "
+"visual anchor."
+msgstr ""
+
+#. content.xml
+msgid ""
+"All objects can be resized, repositioned, and have text wrapped around them "
+"— giving you full control over how content flows around your visuals. Anchor"
+" an image to a paragraph so it moves with the text, or to the page so it "
+"stays put."
+msgstr ""
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Click the <1>Insert tab</1> in the toolbar and insert <2>Table</2>, "
+"<3>Image</3>, <4>Shape</4> or <5>Chart</5>."
+msgstr ""
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"When you <1>select</1> a table, image, shape or chart, a matching "
+"<2>contextual tab appears in the notebook bar</2> with options for that "
+"element."
+msgstr ""
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Tables are meant for data first, but they are also a clever way to control "
+"layout. Turn off the borders and use the cells as an invisible grid to place"
+" elements exactly where you want them. And if you do not need a complex "
+"layout, columns are a simpler way to arrange text side by side."
+msgstr ""
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Got your data ready in spreadsheets? Copy the chart and paste it directly "
+"into your document."
+msgstr ""
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Use <1>wrap </1><2>feature</2> so your text flows around the image instead "
+"of sitting above or below it."
+msgstr ""
+
+#. content.xml
+msgid "→ Next Chapter:<1> 🔗 </1><2>Navigation</2>"
+msgstr ""
+
+#. content.xml
+msgid "05 🔗 NAVIGATION"
+msgstr ""
+
+#. content.xml
+msgid "Move through long documents using the Navigation panel"
+msgstr ""
+
+#. content.xml
+msgid ""
+"Long documents are easier to manage when you can see their structure. The "
+"left <1>Navigation panel</1> shows all the parts of your document — "
+"<2>headings</2>, <3>tables</3>, <4>images</4>, <5>bookmarks</5>, "
+"<6>hyperlinks</6>, <7>comments</7>, and <8>fields</8> — in a single sidebar."
+msgstr ""
+
+#. content.xml
+msgid ""
+"Click any item in the Navigation panel to jump straight to it in the "
+"document. No more scrolling through 50 pages to find a specific section."
+msgstr ""
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"Open the <1>Navigation</1> panel from the <2>View tab</2> and click "
+"Navigator, or use the<3> floating icon</3> on the left side of the canvas."
+msgstr ""
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"<1>C</1>lick any item in the panel to jump straight to it in your document. "
+"Expand a group to see everything of that type."
+msgstr ""
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"The Navigation panel works best when your heading styles are consistent. Use"
+" Heading 1 for section titles, Heading 2 for sub-sections, and so on."
+msgstr ""
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"When your document gets really long, use the <1>search input</1> in the "
+"Navigation panel to find any item by name instead of scrolling."
+msgstr ""
+
+#. content.xml
+msgid "→ Next Chapter: <1>🔁 </1>Track Changes & Review"
+msgstr ""
+
+#. content.xml
+msgid "06 🔁 TRACK CHANGES & REVIEW"
+msgstr ""
+
+#. content.xml
+msgid "Review edits with track changes and comments"
+msgstr ""
+
+#. content.xml
+msgid ""
+"When multiple people review a document, <1>Track Changes</1> records every "
+"edit — insertions, deletions, and formatting changes — along with who made "
+"each change and when. Hover over any change to see the author and timestamp "
+"in a tooltip."
+msgstr ""
+
+#. content.xml
+msgid ""
+"Each user's changes appear in their own colour, so you can tell contributors"
+" apart. <1>Accept</1> or <2>reject</2> changes one by one, or <3>handle</3> "
+"them all at once, <4>filtering</4> by author, <5>date</5>, or action. For "
+"feedback that doesn't change the text itself, add a comment — comments sit "
+"alongside the text and can be replied to or resolved."
+msgstr ""
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Turn on tracking in the <1>Review tab.</1> Click <2>Record</2> to start "
+"tracking changes."
+msgstr ""
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Make a few edits. Additions appear as coloured underlines and deletions as "
+"strikethroughs, each tagged with the author's name."
+msgstr ""
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"<1>Right-click a change</1> or use the <2>Review tab</2> to <3>Accept</3> or"
+" <4>Reject</4> it."
+msgstr ""
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"View tracked changes <1>inline</1> or<2> hide them</2> with Show in the "
+"Review tab. To compare against an earlier version instead, use version "
+"history, where differences can be shown side-by-side."
+msgstr ""
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Use comments for things that need discussion and track changes for edits "
+"that need approval. Together they keep the full picture — comments answer "
+"\"why\", changes show \"what\"."
+msgstr ""
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"When a document has a lot of changes, open <1>Manage</1> for a complete "
+"overview. It lists every edit in one place, with author, date, and action, "
+"so you can review everything from a single panel instead of hunting through "
+"the document."
+msgstr ""
+
+#. content.xml
+msgid "→ Next Chapter: <1>✨</1> AI Assistant"
+msgstr ""
+
+#. content.xml
+msgid "07 ✨ AI ASSISTANT"
+msgstr ""
+
+#. content.xml
+msgid "Bring your own model. Keep your data. Know the ethics."
+msgstr ""
+
+#. content.xml
+msgid ""
+"The <1>AI assistant</1> helps you write, edit, and refine your document "
+"faster — but it needs to be <2>configured before first use</2>. It’s off by "
+"default, so you or your admin will need to enable it and connect it to an AI"
+" model. You can use <3>any model you want</3>, from any provider."
+msgstr ""
+
+#. content.xml
+msgid ""
+"When AI is enabled, each model shows an<1> ethical rating</1> so you can see"
+" at a glance how open and transparent it is."
+msgstr ""
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"The AI assistant is off by default — you need to <1>enable it</1> first."
+msgstr ""
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"<1>Choose an AI model</1> to connect to Collabora — any provider works."
+msgstr ""
+
+#. content.xml (sheet 'Table7')
+msgid "Once configured, open a document and select some text."
+msgstr ""
+
+#. content.xml (sheet 'Table7')
+msgid "Open the <1>AI assistant</1> from the<2> View tab</2>."
+msgstr ""
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Pick a quick action (Summarise, Rephrase, Fix grammar) or type your own "
+"prompt in “Ask AI”."
+msgstr ""
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"The AI assistant does not just write text — it can also generate images from"
+" a prompt, so you can create a quick illustration without leaving your "
+"document."
+msgstr ""
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Every AI model shows an Ethical AI Rating: green for open, freely licensed "
+"models with transparent training data, down to red for closed ones, and grey"
+" when unrated."
+msgstr ""
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Content is only shared when you actively choose, and Collabora Online runs "
+"in stateless containers — we never store any session information. We don’t "
+"want your data."
+msgstr ""
+
+#. content.xml
+msgid "→ Last Chapter: <1>🤝</1> Productivity & Collaboration"
+msgstr ""
+
+#. content.xml
+msgid "08 🤝 PRODUCTIVITY & COLLABORATION"
+msgstr ""
+
+#. content.xml
+msgid "Work together in real time"
+msgstr ""
+
+#. content.xml
+msgid ""
+"Work together in real time. <1>Multiple people can edit</1> the same "
+"document at once, each with their own <2>cursor colour and avatar</2> so you"
+" can see who’s working where. <3>Comments</3> let you discuss specific parts"
+" of the text without changing the content itself."
+msgstr ""
+
+#. content.xml
+msgid ""
+"<1>Share your document</1> via a link and control who can view or edit. "
+"Speed things up with <2>keyboard shortcuts</2> for the actions you use most."
+msgstr ""
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Click the <1>Share button</1> at the top right and share your document with "
+"your colleagues."
+msgstr ""
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Add a comment by selecting text and choosing <1>Comment</1> in <2>Insert "
+"tab</2>."
+msgstr ""
+
+#. content.xml (sheet 'Table8')
+msgid "View selection of <1>Keyboard shortcuts</1> in <2>Help tab</2>."
+msgstr ""
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Learning even 3–4 keyboard shortcuts will save you a lot of time across a "
+"working day."
+msgstr ""
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Use comments instead of editing someone else’s text directly — it keeps a "
+"clear trail of feedback and avoids misunderstandings."
+msgstr ""
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Want more tips and tricks? Watch the full <1>video playlist</1> for short "
+"tutorials on many more features."
+msgstr ""
