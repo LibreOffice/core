@@ -216,6 +216,11 @@ void ApplyFlyFrameFormat(const SwFrameFormat& rFormat, SwMDWriter& rWrt, Formatt
 
         aGraphicURL = "data:" + aGraphicInBase64;
     }
+    else
+    {
+        // Only graphic and OLE content is written as an image.
+        return;
+    }
 
     aGraphicURL = URIHelper::MakeRelative(rWrt.GetBaseURL(), aGraphicURL);
     OUString aTitle = rFrameFormat.GetObjTitle();

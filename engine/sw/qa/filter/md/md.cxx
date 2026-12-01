@@ -91,8 +91,8 @@ CPPUNIT_TEST_FIXTURE(Test, testExportTableFrame)
     save(TestFilter::MD);
 
     std::string aActual = TempFileToString();
-    std::string aExpected("Text" SAL_NEWLINE_STRING SAL_NEWLINE_STRING
-                          "![]()Text" SAL_NEWLINE_STRING);
+    // The text frame with the table is not an image, so no image markup is written for it.
+    std::string aExpected("Text" SAL_NEWLINE_STRING SAL_NEWLINE_STRING "Text" SAL_NEWLINE_STRING);
 
     CPPUNIT_ASSERT_EQUAL(aExpected, aActual);
 }
@@ -1132,10 +1132,13 @@ CPPUNIT_TEST_FIXTURE(Test, testAsCharShapeWithTextBoxMdExport)
     // shape's format was used as a text frame's format.
     save(TestFilter::MD);
 
-    // Then make sure the surrounding text is kept:
+    // Then make sure the surrounding text is kept and the text box is not written as an image:
     std::string aActual = TempFileToString();
-    CPPUNIT_ASSERT(aActual.starts_with("A "));
-    CPPUNIT_ASSERT(aActual.ends_with(" B" SAL_NEWLINE_STRING));
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: A  B
+    // - Actual  : A ![]() B
+    // i.e. the text box was written as an image without a URL.
+    CPPUNIT_ASSERT_EQUAL(std::string("A  B" SAL_NEWLINE_STRING), aActual);
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testPaste)
