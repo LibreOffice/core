@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.librelogo\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 16:23+0000\n"
-"PO-Revision-Date: 2026-12-01 02:26+0000\n"
+"PO-Revision-Date: 2026-12-01 08:49+0000\n"
 "Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
 "extensions/librelogo/da/>\n"
@@ -211,7 +211,7 @@ msgstr "Kører den markerede tekst."
 
 #: panel.js:387
 msgid "Saved %1"
-msgstr "Der er sparet %1"
+msgstr "%1 er gemt"
 
 #: index.html:79
 msgid "Show the turtle in the inserted drawing"
