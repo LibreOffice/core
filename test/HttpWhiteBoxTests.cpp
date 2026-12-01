@@ -61,6 +61,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testRequestParserNoHeaderFields);
     CPPUNIT_TEST(testRequestParserWhitespaceBeforeFirstField);
     CPPUNIT_TEST(testRequestParserGetWithBody);
+    CPPUNIT_TEST(testRequestParserPostWithUnreadableBodySize);
     CPPUNIT_TEST(testClipboardIsOwnFormat);
     CPPUNIT_TEST(testMultiPartDataParser);
     CPPUNIT_TEST(testMultipartFormDataSource);
@@ -93,6 +94,7 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testRequestParserNoHeaderFields();
     void testRequestParserWhitespaceBeforeFirstField();
     void testRequestParserGetWithBody();
+    void testRequestParserPostWithUnreadableBodySize();
     void testClipboardIsOwnFormat();
     void testMultiPartDataParser();
     void testMultipartFormDataSource();
@@ -714,6 +716,34 @@ void HttpWhiteBoxTests::testRequestParserGetWithBody()
     http::RequestParser req;
     LOK_ASSERT_EQUAL(static_cast<int64_t>(header.size()), req.readData(data.data(), data.size()));
     LOK_ASSERT_EQUAL(http::Request::Stage::Finished, req.stage());
+}
+
+void HttpWhiteBoxTests::testRequestParserPostWithUnreadableBodySize()
+{
+    constexpr std::string_view testname = __func__;
+
+    // A POST request whose Content-Length is not a number, or whose Transfer-Encoding is not one
+    // the parser reads, is an error.
+    for (const std::string field :
+         { "Content-Length: x", "Content-Length: -4",
+           "Transfer-Encoding: gzip\r\nContent-Length: 4" })
+    {
+        const std::string data = "POST /path/to/data HTTP/1.1\r\n" + field + "\r\n\r\nbody";
+        http::RequestParser req;
+        LOK_ASSERT_EQUAL_MESSAGE('[' << field << ']', static_cast<int64_t>(-1),
+                                 req.readData(data.data(), data.size()));
+    }
+
+    // A chunk whose size line has no hexadecimal digits is an error.
+    const std::string data = "POST /path/to/data HTTP/1.1\r\n"
+                             "Transfer-Encoding: chunked\r\n"
+                             "\r\n"
+                             "zz\r\n"
+                             "body\r\n"
+                             "0\r\n"
+                             "\r\n";
+    http::RequestParser req;
+    LOK_ASSERT_EQUAL(static_cast<int64_t>(-1), req.readData(data.data(), data.size()));
 }
 
 void HttpWhiteBoxTests::testClipboardIsOwnFormat()

@@ -753,6 +753,19 @@ int64_t RequestParser::readData(const char* p, const int64_t len)
                 return -1; // Fail.
             }
 
+            if (!header().getTransferEncoding().empty() && !header().getChunkedTransferEncoding())
+            {
+                LOG_DBG("RequestParser::readData: unsupported Transfer-Encoding ["
+                        << header().getTransferEncoding() << ']');
+                return -1;
+            }
+
+            if (!header().getChunkedTransferEncoding() && header().getContentLength() < 0)
+            {
+                LOG_DBG("RequestParser::readData: invalid Content-Length");
+                return -1;
+            }
+
             if (header().getChunkedTransferEncoding())
             {
                 // This is a chunked transfer.
@@ -796,6 +809,12 @@ int64_t RequestParser::readData(const char* p, const int64_t len)
                             return -1;
                         }
                         chunkLen = chunkLen * 16 + digit;
+                    }
+
+                    if (chunkLenSize == 0)
+                    {
+                        LOG_DBG("RequestParser::readData: a chunk has no size");
+                        return -1;
                     }
 
                     LOG_TRC("ChunkLen: " << chunkLen);
