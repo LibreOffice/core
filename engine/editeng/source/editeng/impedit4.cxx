@@ -38,7 +38,9 @@
 #include <o3tl/unit_conversion.hxx>
 #include <tools/mapunit.hxx>
 #include <osl/diagnose.h>
+#include <osl/file.hxx>
 #include <osl/thread.h>
+#include <unotools/ucbstreamhelper.hxx>
 
 #include <editxml.hxx>
 
@@ -159,6 +161,24 @@ EditPaM ImpEditEngine::ReadXML( SvStream& rInput, EditSelection aSel )
 
 EditPaM ImpEditEngine::ReadRTF( SvStream& rInput, EditSelection aSel )
 {
+    // If this is set, write to this file, instead of the real document during paste.
+    if (char* pEnv = getenv("EDITENG_DEBUG_RTF_PASTE_TO"))
+    {
+        // The current directory may not be writable, e.g. when sandboxed.
+        OUString aPath = osl::FileBase::getTempDirPath() + "/" + OUString::fromUtf8(pEnv);
+        OUString aUrl;
+        if (osl::FileBase::getFileURLFromSystemPath(aPath, aUrl) == osl::FileBase::E_None)
+        {
+            std::unique_ptr<SvStream> pOut(
+                utl::UcbStreamHelper::CreateStream(aUrl, StreamMode::WRITE | StreamMode::TRUNC));
+            if (pOut)
+            {
+                pOut->WriteStream(rInput);
+            }
+            return aSel.Min();
+        }
+    }
+
     if ( aSel.HasRange() )
         aSel = ImpDeleteSelection( aSel );
 
