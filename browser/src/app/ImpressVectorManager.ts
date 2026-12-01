@@ -378,6 +378,15 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			// background, which the part below has drawn.
 			const isUpperMaster =
 				obj.kind === 'page' && (options?.masterRange?.start ?? 0) > 0;
+			// a 3D scene may be drawn here from its 3D objects
+			const sceneId =
+				obj.scene3D && cool.Scene3DPainter.isOn() ? id : undefined;
+			if (sceneId !== undefined) {
+				const onThePage = context.getTransform();
+				this._renderer.noteScene((into: CanvasRenderingContext2D) =>
+					cool.Scene3DPainter.drawInto(into, data, sceneId, onThePage),
+				);
+			}
 			if (obj.primitives && !isUpperMaster) {
 				const outside =
 					edited !== undefined &&
@@ -395,6 +404,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 						this._renderer.renderPrimitive(context, primitive);
 					}
 			}
+			if (sceneId !== undefined) this._renderer.noteScene(null);
 			// The master lies between the page's own background and its objects, and so do the
 			// entries of the view that lie behind the objects.
 			if (obj.kind === 'page') {

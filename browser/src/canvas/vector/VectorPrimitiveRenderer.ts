@@ -331,11 +331,39 @@ namespace cool {
 			);
 		}
 
+		/// What draws a 3D scene in place of the picture the engine rendered of it, while the
+		/// object holding the scene is drawn; it answers whether it could.
+		private _sceneDrawer:
+			((context: CanvasRenderingContext2D) => boolean) | null = null;
+
+		/// Takes in what draws the 3D scene of the object drawn next, or null after it.
+		noteScene(
+			drawer: ((context: CanvasRenderingContext2D) => boolean) | null,
+		): void {
+			this._sceneDrawer = drawer;
+		}
+
+		// the type of a 3D scene, which the engine writes as its decomposition
+		private static readonly _sceneType = 'drawinglayer:30';
+
 		renderPrimitive(
 			context: CanvasRenderingContext2D,
 			primitive: Primitive,
 		): void {
 			if (!primitive || !primitive.type) return;
+			// A 3D scene decomposes into the 2D shadow of its objects, then its picture; the
+			// picture comes from here where the scene is drawn here.
+			if (
+				primitive.type === VectorPrimitiveRenderer._sceneType &&
+				this._sceneDrawer &&
+				primitive.children?.length
+			) {
+				const children = primitive.children;
+				this._renderPrimitives(context, children.slice(0, -1));
+				if (!this._sceneDrawer(context))
+					this.renderPrimitive(context, children[children.length - 1]);
+				return;
+			}
 			switch (primitive.type) {
 				case BackgroundColorPrimitive.type:
 					if (this._leavesOutObject(BackgroundColorPrimitive)) return;

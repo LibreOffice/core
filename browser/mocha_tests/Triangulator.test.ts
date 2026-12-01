@@ -1,0 +1,65 @@
+/* -*- js-indent-level: 8; fill-column: 100 -*- */
+/*
+ * Copyright the Collabora Office contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+describe('Cutting polygons into triangles', function () {
+	type Spot = { x: number; y: number };
+	const square = (x: number, y: number, size: number): Spot[] => [
+		{ x: x, y: y },
+		{ x: x + size, y: y },
+		{ x: x + size, y: y + size },
+		{ x: x, y: y + size },
+	];
+
+	// the area the triangles cover, every one counted once
+	const covered = (polygons: Spot[][], triangles: number[]): number => {
+		const points = polygons.flat();
+		let area = 0;
+		for (let at = 0; at < triangles.length; at += 3) {
+			const [a, b, c] = [
+				points[triangles[at]],
+				points[triangles[at + 1]],
+				points[triangles[at + 2]],
+			];
+			area +=
+				Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2;
+		}
+		return area;
+	};
+
+	it('a convex polygon becomes a fan of triangles', function () {
+		const polygons = [square(0, 0, 10)];
+		const triangles = cool.Triangulator.triangulate(polygons);
+		nodeassert.strictEqual(triangles.length, 6);
+		nodeassert.strictEqual(covered(polygons, triangles), 100);
+	});
+
+	it('a polygon inside another one is left out as a hole', function () {
+		const polygons = [square(0, 0, 10), square(3, 3, 4)];
+		const triangles = cool.Triangulator.triangulate(polygons);
+		nodeassert.strictEqual(covered(polygons, triangles), 100 - 16);
+	});
+
+	it('a concave polygon is covered without its notch', function () {
+		// an L: a 10 by 10 square without its upper right quarter
+		const polygons = [
+			[
+				{ x: 0, y: 0 },
+				{ x: 5, y: 0 },
+				{ x: 5, y: 5 },
+				{ x: 10, y: 5 },
+				{ x: 10, y: 10 },
+				{ x: 0, y: 10 },
+			],
+		];
+		const triangles = cool.Triangulator.triangulate(polygons);
+		nodeassert.strictEqual(covered(polygons, triangles), 75);
+	});
+});

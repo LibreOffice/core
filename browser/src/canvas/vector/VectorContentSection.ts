@@ -214,6 +214,8 @@ namespace cool {
 				':' +
 				RenderManager.viewOnlyVersion() +
 				':' +
+				Scene3DPainter.version() +
+				':' +
 				cached.partId +
 				':' +
 				scale +

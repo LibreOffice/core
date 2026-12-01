@@ -25,6 +25,17 @@ namespace cool {
 		toRoot: Matrix3D;
 	}
 
+	/// One face of a 3D object of a scene, as the scene's camera sees it.
+	export interface Scene3DFace {
+		/// the 3D primitive of the object, which says how it looks
+		primitive: Primitive3D;
+		/// the face with x and y over the unit square the scene is seen on, and z the depth,
+		/// smaller nearer
+		seen: PolyPolygon3D;
+		/// the face in the space of the camera, where the lights of the scene are given
+		inTheEye: PolyPolygon3D;
+	}
+
 	/// The box a set of 3D points fills, along the axes.
 	class Box3D {
 		minX = Infinity;
@@ -424,6 +435,34 @@ namespace cool {
 							.flattened()
 							.transformed(placement),
 					);
+					return true;
+				});
+			}
+			return faces;
+		}
+
+		/// The faces of the 3D objects of a scene that are drawn, from the back of the order to
+		/// the front, as the scene's camera sees them. Null where the scene has no camera.
+		static facesInTheView(
+			data: VectorPrimitivesData,
+			sceneId: number,
+		): Scene3DFace[] | null {
+			const members = Scene3D.membersOf(data, sceneId);
+			const orientation = Matrix3D.fromArray(
+				data.objects.get(sceneId)?.scene3D?.orientation,
+			);
+			if (!members || !orientation) return null;
+
+			const faces: Scene3DFace[] = [];
+			for (const member of members) {
+				if (!Scene3D.isSeen(member)) continue;
+				const toTheEye = member.toScene.then(orientation);
+				Scene3D.forEachFace(member.primitive, (face: PolyPolygon3D) => {
+					faces.push({
+						primitive: member.primitive,
+						seen: face.transformed(member.toView),
+						inTheEye: face.transformed(toTheEye),
+					});
 					return true;
 				});
 			}

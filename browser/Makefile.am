@@ -712,6 +712,8 @@ COOL_JS_LST =\
 	src/canvas/vector/VectorLineGeometryExtractor.ts \
 	src/canvas/vector/VectorOutline.ts \
 	src/canvas/vector/Scene3D.ts \
+	src/canvas/vector/Triangulator.ts \
+	src/canvas/vector/Scene3DPainter.ts \
 	src/canvas/vector/MotionPaths.ts \
 	src/canvas/vector/CaptionTail.ts \
 	src/canvas/vector/VectorRenderingConfig.ts \

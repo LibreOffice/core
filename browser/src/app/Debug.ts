@@ -606,6 +606,24 @@ class DebugManager {
 				},
 			});
 
+		// 3D scenes drawn in the client with WebGL instead of the engine's picture of them
+		if (vectorDocument)
+			this._addDebugTool({
+				name: 'Client 3D (WebGL)',
+				category: 'Display',
+				startsOn: false,
+				dependsOn: 'Vector',
+				keepOnClose: true,
+				onAdd: function () {
+					cool.Scene3DPainter.setOn(true);
+					app.sectionContainer.requestReDraw();
+				},
+				onRemove: function () {
+					cool.Scene3DPainter.setOn(false);
+					app.sectionContainer.requestReDraw();
+				},
+			});
+
 		// Predicted edits change the vector cache, so the caret that shows
 		// them is a Vector tool.
 		if (vectorDocument || vectorText || vectorSpreadsheet)

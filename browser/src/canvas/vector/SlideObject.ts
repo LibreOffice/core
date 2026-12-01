@@ -329,6 +329,25 @@ namespace cool {
 		closeBack?: boolean;
 		fill?: { color: string; transparence?: number; kind?: string };
 		line?: { color: string; width: number; transparence?: number };
+		/// how the light falls on the object and how a texture lies on it
+		surface?: {
+			normalsKind?: number;
+			normalsInvert?: boolean;
+			textureProjectionX?: number;
+			textureProjectionY?: number;
+			textureKind?: number;
+			textureMode?: number;
+			doubleSided?: boolean;
+			shadow3D?: boolean;
+			textureFilter?: boolean;
+			reducedLineGeometry?: boolean;
+			material?: {
+				color: string;
+				specular: string;
+				emission: string;
+				specularIntensity: number;
+			};
+		};
 	}
 
 	/// Where an entry that only the view shows lies among the objects of the page.
