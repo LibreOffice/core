@@ -327,6 +327,10 @@ namespace cool {
 		characterMode?: boolean;
 		closeFront?: boolean;
 		closeBack?: boolean;
+		/// whether the normals of an extrusion or a body of rotation run smooth over its sides and
+		/// over its lids
+		smoothNormals?: boolean;
+		smoothLids?: boolean;
 		fill?: { color: string; transparence?: number; kind?: string };
 		line?: { color: string; width: number; transparence?: number };
 		/// how the light falls on the object and how a texture lies on it

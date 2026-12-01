@@ -34,7 +34,30 @@ namespace cool {
 		seen: PolyPolygon3D;
 		/// the face in the space of the camera, where the lights of the scene are given
 		inTheEye: PolyPolygon3D;
+		/// the normal at each point in the space of the camera, per polygon, as the engine's
+		/// decomposition makes them; null where the object has none and is lit by its plane
+		normals: Point3D[][] | null;
+		/// the normal of the face's plane in the space of the camera, as the engine lights a face
+		/// with flat shading
+		planeNormal: Point3D;
 	}
+
+	/// A face of a 3D object with the normal at each of its points, as the engine's decomposition
+	/// makes them: per polygon of the face one per point, or null where the object has none, and
+	/// then lit by the plane of the face.
+	export interface LitFace3D {
+		face: PolyPolygon3D;
+		normals: Point3D[][] | null;
+	}
+
+	/// A polygon of a slice with a normal at each point, copied as the engine copies its
+	/// polygons, by value.
+	interface NormalPolygon {
+		points: Point3D[];
+		closed: boolean;
+		normals: Point3D[];
+	}
+	type NormalPolyPolygon = NormalPolygon[];
 
 	/// The box a set of 3D points fills, along the axes.
 	class Box3D {
@@ -56,6 +79,14 @@ namespace cool {
 
 		isEmpty(): boolean {
 			return this.minX > this.maxX;
+		}
+
+		middle(): Point3D {
+			return new Point3D(
+				(this.minX + this.maxX) / 2,
+				(this.minY + this.maxY) / 2,
+				(this.minZ + this.maxZ) / 2,
+			);
 		}
 
 		/// The box of the eight corners after the transform, as the drawing layer transforms a
@@ -456,17 +487,467 @@ namespace cool {
 			const faces: Scene3DFace[] = [];
 			for (const member of members) {
 				if (!Scene3D.isSeen(member)) continue;
+				// normals go into the eye as the engine takes them, by the mapping without its
+				// move
 				const toTheEye = member.toScene.then(orientation);
-				Scene3D.forEachFace(member.primitive, (face: PolyPolygon3D) => {
+				const origin = toTheEye.apply(new Point3D(0, 0, 0));
+				const turned = (normal: Point3D): Point3D =>
+					toTheEye.apply(normal).minus(origin);
+				for (const lit of Scene3D.litFacesOf(member.primitive))
 					faces.push({
 						primitive: member.primitive,
-						seen: face.transformed(member.toView),
-						inTheEye: face.transformed(toTheEye),
+						seen: lit.face.transformed(member.toView),
+						inTheEye: lit.face.transformed(toTheEye),
+						normals:
+							lit.normals?.map((normals: Point3D[]) => normals.map(turned)) ??
+							null,
+						planeNormal: turned(
+							Scene3D.planeNormal(lit.face.polygons[0]?.points ?? []),
+						),
 					});
-					return true;
-				});
 			}
 			return faces;
+		}
+
+		/*
+			The faces of a 3D primitive with their normals, made as the engine's decompositions
+			make them (sdrcubeprimitive3d, sdrsphereprimitive3d, sdrpolypolygonprimitive3d,
+			sdrextrudeprimitive3d, sdrlatheprimitive3d and extractPlanesFromSlice): the normals
+			kind of the object says whether there are normals of its own, normals from the middle
+			(sphere) or none (flat), and they are turned round where the object asks.
+		*/
+		static litFacesOf(primitive: Primitive3D): LitFace3D[] {
+			const kind = primitive.surface?.normalsKind ?? 0;
+			const specific = kind === 0;
+			const sphere = kind === 2;
+			let faces: LitFace3D[] = [];
+
+			if (primitive.type === 'extrude' || primitive.type === 'lathe') {
+				const lathe = primitive.type === 'lathe';
+				faces = Scene3D.planesFromSlices(
+					lathe ?
+						Scene3D.latheSlices(primitive)
+					:	Scene3D.extrudeSlices(primitive),
+					specific,
+					primitive.smoothNormals === true,
+					primitive.smoothLids === true,
+					lathe && Scene3D.turnsAllRound(primitive),
+					lathe ? 0.85 : 0.5,
+					0.6,
+				);
+			} else {
+				Scene3D.forEachFace(primitive, (face: PolyPolygon3D) => {
+					faces.push({ face: face, normals: null });
+					return true;
+				});
+				if (primitive.type === 'polyPolygon' && specific)
+					faces = faces.map((one: LitFace3D) => ({
+						...one,
+						normals: Scene3D.givenNormals(primitive),
+					}));
+			}
+
+			// a cube and a sphere have normals from their middle unless they are flat
+			const fromTheMiddle =
+				sphere ||
+				(specific &&
+					(primitive.type === 'cube' || primitive.type === 'sphere'));
+			if (fromTheMiddle) {
+				const box = new Box3D();
+				for (const one of faces)
+					for (const polygon of one.face.polygons)
+						for (const point of polygon.points) box.add(point);
+				const middle = box.middle();
+				faces = faces.map((one: LitFace3D) => ({
+					...one,
+					normals: one.face.polygons.map((polygon: Polygon3D) =>
+						polygon.points.map((point: Point3D) =>
+							Scene3D.unit(point.minus(middle)),
+						),
+					),
+				}));
+			} else if (kind === 1)
+				faces = faces.map((one: LitFace3D) => ({ ...one, normals: null }));
+
+			if (primitive.surface?.normalsInvert)
+				faces = faces.map((one: LitFace3D) => ({
+					...one,
+					normals:
+						one.normals?.map((normals: Point3D[]) =>
+							normals.map((normal: Point3D) => normal.times(-1)),
+						) ?? null,
+				}));
+			return faces;
+		}
+
+		/// The normals a polygon object carries, null where it carries none for a polygon.
+		private static givenNormals(primitive: Primitive3D): Point3D[][] | null {
+			const polygons = primitive.polygons ?? [];
+			if (
+				!polygons.every(
+					(polygon: Primitive3DPolygon) => polygon.normals?.length,
+				)
+			)
+				return null;
+			return polygons.map((polygon: Primitive3DPolygon) => {
+				const normals = polygon.normals as number[];
+				const list: Point3D[] = [];
+				for (let at = 0; at + 2 < normals.length; at += 3)
+					list.push(new Point3D(normals[at], normals[at + 1], normals[at + 2]));
+				return list;
+			});
+		}
+
+		/// The vector at length one, or as it is where it has no length.
+		private static unit(vector: Point3D): Point3D {
+			const length = vector.length();
+			return length ? vector.times(1 / length) : vector;
+		}
+
+		/// The normal of a polygon as basegfx works it out (B3DPolygon::getNormal): the turn at
+		/// its point lowest in x, then y, then z, which lies on its hull; zero where it has none.
+		static planeNormal(points: Point3D[]): Point3D {
+			const count = points.length;
+			if (count < 3) return new Point3D(0, 0, 0);
+			let smallest = 0;
+			for (let at = 1; at < count; ++at) {
+				const one = points[at];
+				const low = points[smallest];
+				if (
+					one.x < low.x ||
+					(one.x === low.x && one.y < low.y) ||
+					(one.x === low.x && one.y === low.y && one.z < low.z)
+				)
+					smallest = at;
+			}
+			const low = points[smallest];
+			const same = (one: Point3D): boolean =>
+				Math.abs(one.x - low.x) <= 1e-9 &&
+				Math.abs(one.y - low.y) <= 1e-9 &&
+				Math.abs(one.z - low.z) <= 1e-9;
+			let next: Point3D | null = null;
+			for (
+				let at = (smallest + 1) % count;
+				at !== smallest;
+				at = (at + 1) % count
+			)
+				if (!same(points[at])) {
+					next = points[at];
+					break;
+				}
+			let previous: Point3D | null = null;
+			for (
+				let at = (smallest + count - 1) % count;
+				at !== smallest;
+				at = (at + count - 1) % count
+			)
+				if (!same(points[at])) {
+					previous = points[at];
+					break;
+				}
+			if (!next || !previous) return new Point3D(0, 0, 0);
+			return Scene3D.unit(previous.minus(low).cross(next.minus(low)));
+		}
+
+		private static normalPolyPolygon(
+			outline: PolyPolygon3D,
+		): NormalPolyPolygon {
+			return outline.polygons.map((polygon: Polygon3D) => ({
+				points: polygon.points.slice(),
+				closed: polygon.closed,
+				normals: polygon.points.map(() => new Point3D(0, 0, 0)),
+			}));
+		}
+
+		private static copied(polygons: NormalPolyPolygon): NormalPolyPolygon {
+			return polygons.map((polygon: NormalPolygon) => ({
+				points: polygon.points,
+				closed: polygon.closed,
+				normals: polygon.normals.slice(),
+			}));
+		}
+
+		/// Whether the points of the two are the same, as the engine compares polygons.
+		private static samePoints(
+			a: NormalPolyPolygon,
+			b: NormalPolyPolygon,
+		): boolean {
+			if (a.length !== b.length) return false;
+			return a.every((polygon: NormalPolygon, at: number) => {
+				const other = b[at].points;
+				return (
+					polygon.points.length === other.length &&
+					polygon.points.every(
+						(point: Point3D, index: number) =>
+							Math.abs(point.x - other[index].x) <= 1e-9 &&
+							Math.abs(point.y - other[index].y) <= 1e-9 &&
+							Math.abs(point.z - other[index].z) <= 1e-9,
+					)
+				);
+			});
+		}
+
+		/// impSetNormal: that normal at every point.
+		private static setNormal(
+			polygons: NormalPolyPolygon,
+			normal: Point3D,
+		): void {
+			for (const polygon of polygons)
+				polygon.normals = polygon.points.map(() => normal);
+		}
+
+		/// impCreateInBetweenNormals: the normal at each point of two slices facing each other,
+		/// smoothed between the edges to the left and to the right, set at both.
+		private static inBetweenNormals(
+			a: NormalPolyPolygon,
+			b: NormalPolyPolygon,
+		): void {
+			const polygons = Math.min(a.length, b.length);
+			for (let at = 0; at < polygons; ++at) {
+				const subA = a[at];
+				const subB = b[at];
+				const count = Math.min(subA.points.length, subB.points.length);
+				if (!count) continue;
+				let previousA = subA.points[count - 1];
+				let currentA = subA.points[0];
+				for (let index = 0; index < count; ++index) {
+					const next = (index + 1) % count;
+					const nextA = subA.points[next];
+					let depth = Scene3D.unit(subB.points[index].minus(currentA));
+					if (depth.length() === 0)
+						depth = Scene3D.unit(subB.points[next].minus(nextA));
+					const firstOfAnOpen = !subA.closed && index === 0;
+					const left = Scene3D.unit(
+						firstOfAnOpen ? currentA.minus(nextA) : previousA.minus(currentA),
+					);
+					const normalLeft = Scene3D.unit(depth.cross(left));
+					const lastOfAnOpen = !subA.closed && index + 1 === count;
+					const right = Scene3D.unit(
+						lastOfAnOpen ? currentA.minus(previousA) : nextA.minus(currentA),
+					);
+					const normalRight = Scene3D.unit(right.cross(depth));
+					const normal = Scene3D.unit(normalLeft.plus(normalRight));
+					subA.normals[index] = normal;
+					subB.normals[index] = normal;
+					previousA = currentA;
+					currentA = nextA;
+				}
+			}
+		}
+
+		/// impMixNormals: the normals of a mixed with those of b, a weighing as given.
+		private static mixNormals(
+			a: NormalPolyPolygon,
+			b: NormalPolyPolygon,
+			weightA: number,
+		): void {
+			const polygons = Math.min(a.length, b.length);
+			for (let at = 0; at < polygons; ++at) {
+				const count = Math.min(a[at].points.length, b[at].points.length);
+				for (let index = 0; index < count; ++index)
+					a[at].normals[index] = Scene3D.unit(
+						a[at].normals[index]
+							.times(weightA)
+							.plus(b[at].normals[index].times(1 - weightA)),
+					);
+			}
+		}
+
+		/// impAddInBetweenFill: the four cornered faces between two slices, with the normals of
+		/// their corners.
+		private static inBetweenFill(
+			target: LitFace3D[],
+			a: NormalPolyPolygon,
+			b: NormalPolyPolygon,
+			withNormals: boolean,
+		): void {
+			const polygons = Math.min(a.length, b.length);
+			for (let at = 0; at < polygons; ++at) {
+				const subA = a[at];
+				const subB = b[at];
+				const count = Math.min(subA.points.length, subB.points.length);
+				if (!count) continue;
+				const edges = subA.closed ? count : count - 1;
+				for (let edge = 0; edge < edges; ++edge) {
+					const next = (edge + 1) % count;
+					target.push({
+						face: new PolyPolygon3D([
+							new Polygon3D([
+								subA.points[edge],
+								subB.points[edge],
+								subB.points[next],
+								subA.points[next],
+							]),
+						]),
+						normals:
+							withNormals ?
+								[
+									[
+										subA.normals[edge],
+										subB.normals[edge],
+										subB.normals[next],
+										subA.normals[next],
+									],
+								]
+							:	null,
+					});
+				}
+			}
+		}
+
+		/// A lid as a face, turned round where asked as basegfx flips a polygon: the first point
+		/// stays first.
+		private static lidFace(
+			polygons: NormalPolyPolygon,
+			flip: boolean,
+			withNormals: boolean,
+		): LitFace3D {
+			const turned = (list: Point3D[]): Point3D[] =>
+				flip && list.length > 1 ? [list[0], ...list.slice(1).reverse()] : list;
+			return {
+				face: new PolyPolygon3D(
+					polygons.map(
+						(polygon: NormalPolygon) =>
+							new Polygon3D(turned(polygon.points), polygon.closed),
+					),
+				),
+				normals:
+					withNormals ?
+						polygons.map((polygon: NormalPolygon) => turned(polygon.normals))
+					:	null,
+			};
+		}
+
+		/// extractPlanesFromSlice of the engine, for the faces and their normals.
+		private static planesFromSlices(
+			slices: Slice3D[],
+			createNormals: boolean,
+			smoothNormals: boolean,
+			smoothLids: boolean,
+			closed: boolean,
+			smoothNormalsMix: number,
+			smoothLidsMix: number,
+		): LitFace3D[] {
+			const fill: LitFace3D[] = [];
+			const edgeRounding: LitFace3D[] = [];
+			const count = slices.length;
+			if (!count) return fill;
+			const loops = closed ? count : count - 1;
+			const of = (at: number): NormalPolyPolygon =>
+				Scene3D.normalPolyPolygon(slices[at].outline);
+
+			if (!loops) {
+				const front = of(0);
+				if (createNormals)
+					Scene3D.setNormal(
+						front,
+						front.length ?
+							Scene3D.planeNormal(front[0].points).times(-1)
+						:	new Point3D(0, 0, -1),
+					);
+				fill.push(Scene3D.lidFace(front, true, createNormals));
+				return fill;
+			}
+
+			for (let at = 0; at < loops; ++at) {
+				const sliceA = slices[at];
+				const sliceB = slices[(at + 1) % count];
+				if (sliceA.kind !== 'regular' || sliceB.kind !== 'regular') continue;
+				let polA = of(at);
+				let polB = of((at + 1) % count);
+				if (createNormals) Scene3D.inBetweenNormals(polB, polA);
+
+				{
+					const indexPrevious = (at + count - 1) % count;
+					let previous = of(indexPrevious);
+					let polAA = of(at);
+					if (slices[indexPrevious].kind === 'front') {
+						const front = of(indexPrevious);
+						const slant = !Scene3D.samePoints(polAA, previous);
+						if (createNormals) {
+							Scene3D.setNormal(
+								front,
+								front.length ?
+									Scene3D.planeNormal(front[0].points).times(-1)
+								:	new Point3D(0, 0, -1),
+							);
+							if (slant) {
+								Scene3D.inBetweenNormals(polAA, previous);
+								if (smoothNormals)
+									Scene3D.mixNormals(polA, polAA, smoothNormalsMix);
+								polAA = Scene3D.copied(polA);
+								if (smoothLids)
+									Scene3D.mixNormals(front, previous, smoothLidsMix);
+								previous = Scene3D.copied(front);
+							} else {
+								if (smoothNormals)
+									Scene3D.mixNormals(polA, front, smoothNormalsMix);
+								if (smoothLids) {
+									Scene3D.mixNormals(front, polA, smoothLidsMix);
+									polA = Scene3D.copied(front);
+								}
+							}
+						}
+						if (slant)
+							Scene3D.inBetweenFill(
+								edgeRounding,
+								polAA,
+								previous,
+								createNormals,
+							);
+						fill.push(Scene3D.lidFace(front, true, createNormals));
+					} else if (
+						createNormals &&
+						smoothNormals &&
+						indexPrevious !== at + 1
+					) {
+						Scene3D.inBetweenNormals(polAA, previous);
+						Scene3D.mixNormals(polA, polAA, 0.5);
+					}
+				}
+
+				{
+					const indexNext = (at + 2) % count;
+					let next = of(indexNext);
+					let polBB = of((at + 1) % count);
+					if (slices[indexNext].kind === 'back') {
+						const back = of(indexNext);
+						const slant = !Scene3D.samePoints(polBB, next);
+						if (createNormals) {
+							Scene3D.setNormal(
+								back,
+								back.length ?
+									Scene3D.planeNormal(back[0].points)
+								:	new Point3D(0, 0, 1),
+							);
+							if (slant) {
+								Scene3D.inBetweenNormals(next, polBB);
+								if (smoothNormals)
+									Scene3D.mixNormals(polB, polBB, smoothNormalsMix);
+								polBB = Scene3D.copied(polB);
+								if (smoothLids) Scene3D.mixNormals(back, next, smoothLidsMix);
+								next = Scene3D.copied(back);
+							} else {
+								if (smoothNormals)
+									Scene3D.mixNormals(polB, back, smoothNormalsMix);
+								if (smoothLids) {
+									Scene3D.mixNormals(back, polB, smoothLidsMix);
+									polB = Scene3D.copied(back);
+								}
+							}
+						}
+						if (slant)
+							Scene3D.inBetweenFill(edgeRounding, next, polBB, createNormals);
+						fill.push(Scene3D.lidFace(back, false, createNormals));
+					} else if (createNormals && smoothNormals && indexNext !== at) {
+						Scene3D.inBetweenNormals(next, polBB);
+						Scene3D.mixNormals(polB, polBB, 0.5);
+					}
+				}
+
+				Scene3D.inBetweenFill(edgeRounding, polB, polA, createNormals);
+			}
+			return fill.concat(edgeRounding);
 		}
 
 		/// The 3D scene, sitting in no other scene, that object is or lies in. Nothing for an

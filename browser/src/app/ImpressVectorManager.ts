@@ -384,7 +384,13 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			if (sceneId !== undefined) {
 				const onThePage = context.getTransform();
 				this._renderer.noteScene((into: CanvasRenderingContext2D) =>
-					cool.Scene3DPainter.drawInto(into, data, sceneId, onThePage),
+					cool.Scene3DPainter.drawInto(
+						into,
+						data,
+						sceneId,
+						onThePage,
+						options?.editView === true,
+					),
 				);
 			}
 			if (obj.primitives && !isUpperMaster) {

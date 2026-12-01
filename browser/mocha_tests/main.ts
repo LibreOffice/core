@@ -124,6 +124,7 @@
 /// <reference path="./CloneInteraction.test.ts" />
 /// <reference path="./TakeApartStates.test.ts" />
 /// <reference path="./Triangulator.test.ts" />
+/// <reference path="./Scene3DNormals.test.ts" />
 /// <reference path="./CellRangeMarkerSection.test.ts" />
 /// <reference path="./ChangeOutbox.test.ts" />
 /// <reference path="./RenderGeometrySection.test.ts" />
