@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 #include <common/Log.hpp>
 
@@ -21,6 +22,7 @@
 #include <vector>
 
 #include <Poco/Dynamic/Var.h>
+#include <Poco/JSON/Array.h>
 #include <Poco/JSON/JSONException.h>
 #include <Poco/JSON/Object.h>
 #include <Poco/JSON/Parser.h>
@@ -302,6 +304,42 @@ inline std::string jsonToString(const Poco::JSON::Object::Ptr& json)
     std::ostringstream jsonStream;
     json->stringify(jsonStream);
     return jsonStream.str();
+}
+
+// Poco::JSON::Array gives its size as std::size_t, but takes an unsigned int index. These take the
+// index as std::size_t, so a loop up to size() needs no conversion of its own.
+
+/// Returns the element at index as an object, or null if it is not an object or does not exist.
+inline Poco::JSON::Object::Ptr getObject(const Poco::JSON::Array::Ptr& array,
+                                         const std::size_t index)
+{
+    return array->getObject(NumUtil::narrowing<unsigned int>(index));
+}
+
+/// Returns the element at index as an array, or null if it is not an array or does not exist.
+inline Poco::JSON::Array::Ptr getArray(const Poco::JSON::Array::Ptr& array,
+                                       const std::size_t index)
+{
+    return array->getArray(NumUtil::narrowing<unsigned int>(index));
+}
+
+/// Returns the element at index, or an empty value if index is past the end.
+inline Poco::Dynamic::Var get(const Poco::JSON::Array::Ptr& array, const std::size_t index)
+{
+    return array->get(NumUtil::narrowing<unsigned int>(index));
+}
+
+/// Returns the element at index converted to T. Throws if index is past the end or the element
+/// does not convert.
+template <typename T> T getElement(const Poco::JSON::Array::Ptr& array, const std::size_t index)
+{
+    return array->getElement<T>(NumUtil::narrowing<unsigned int>(index));
+}
+
+/// True if the element at index is an object.
+inline bool isObject(const Poco::JSON::Array::Ptr& array, const std::size_t index)
+{
+    return array->isObject(NumUtil::narrowing<unsigned int>(index));
 }
 
 } // end namespace JsonUtil

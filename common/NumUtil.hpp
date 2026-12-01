@@ -43,6 +43,26 @@ constexpr std::make_unsigned_t<T> makeUnsigned(T value)
     return static_cast<std::make_unsigned_t<T>>(value);
 }
 
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wshorten-64-to-32"
+#endif
+
+/// Convert an integer to a narrower integer type, for a value that is known to fit, such as an
+/// argument of an API that takes a narrower type than the one that holds the value.
+/// The conversion stays implicit, so -fsanitize=implicit-conversion still reports a value that
+/// changes. An explicit cast would hide it. Use static_cast only where a wrap is intended.
+/// Same as o3tl::narrowing, which the packaging builds cannot include, see makeUnsigned.
+template <typename T1, typename T2> constexpr T1 narrowing(T2 value)
+    requires std::is_integral_v<T1> && std::is_integral_v<T2>
+{
+    return value;
+}
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
+
 enum class StrToState : std::uint8_t
 {
     Complete, ///< Completely parsed the given string into a valid integer.
