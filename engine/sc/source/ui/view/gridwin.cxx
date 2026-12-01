@@ -5407,7 +5407,7 @@ void ScGridWindow::UpdateFormulaRange(SCCOL nX1, SCROW nY1, SCCOL nX2, SCROW nY2
     CheckNeedsRepaint();    // #i90362# used to be called via Draw() - still needed here
 
     // Finding the changed formula cells may have resized their arrays.
-    mrViewData.GetDocShell()->paintResizedMatrixFormulas();
+    mrViewData.GetDocShell()->handleMatrixFormulaChanges();
 }
 
 void ScGridWindow::UpdateAutoFillMark(bool bMarked, const ScRange& rMarkRange)

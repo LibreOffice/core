@@ -413,6 +413,7 @@ void MatrixFormulas::resizeMatrixFormula(const ScAddress& rOrigin, SCCOL nNewCol
         unmarkExpandedDynamicArray(rOrigin);
 
     maResizedRanges.Join(aAffected);
+    mbStateChanged = true;
 }
 
 ScRangeList MatrixFormulas::popResizedRanges()

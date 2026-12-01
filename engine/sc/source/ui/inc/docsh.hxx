@@ -168,6 +168,9 @@ class SAL_DLLPUBLIC_RTTI ScDocShell final: public SfxObjectShell, public SfxList
     /// Refreshes the charts, broadcasts the change and repaints.
     void UpdateAfterRecalc(ScTabViewShell* pViewShell);
 
+    /// Repaint the ranges that array formulas filled or left since the last call.
+    void paintResizedMatrixFormulas();
+
     std::unique_ptr<ScDocFunc> CreateDocFunc();
 
     virtual void Notify( SfxBroadcaster& rBC, const SfxHint& rHint ) override;
@@ -381,8 +384,9 @@ public:
     /// Tells every view which sheets' inventory differs from the snapshot, and renews it.
     void notifyCellRangeInventoryChanges();
 
-    /// Repaint the ranges that array formulas filled or left since the last call.
-    SC_DLLPUBLIC void paintResizedMatrixFormulas();
+    /// Repaint the ranges that array formulas filled or left since the last call, and notify
+    /// the views of the change to the cell range inventory.
+    SC_DLLPUBLIC void handleMatrixFormulaChanges();
 
     /// Drain pass for the per-DBData adjacency-band listener: walks every
     /// named DBData and, where Notify flagged a pending auto-expansion and

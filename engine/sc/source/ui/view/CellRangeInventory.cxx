@@ -17,6 +17,7 @@
 #include <document.hxx>
 #include <editable.hxx>
 #include <markdata.hxx>
+#include <MatrixFormulas.hxx>
 #include <patattr.hxx>
 #include <SparklineGroup.hxx>
 
@@ -145,6 +146,10 @@ DocumentRangeInventory collectDocumentRangeInventory(ScDocument& rDoc)
         MergedCellRanges aMergedCells = collectMergedCellRanges(rDoc, nTab);
         if (!aMergedCells.empty())
             aInventory[nTab].aMergedCells = std::move(aMergedCells);
+
+        DynamicArrayRangeEntries aDynamicArrays = collectDynamicArrayRangeEntries(rDoc, nTab);
+        if (!aDynamicArrays.empty())
+            aInventory[nTab].aDynamicArrays = std::move(aDynamicArrays);
     }
 
     return aInventory;
@@ -176,9 +181,9 @@ MergedCellRanges collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab)
         const SCROW nRowSpan = std::max<SCROW>(1, rMerge.GetRowMerge());
         for (SCROW nRow = nRow1; nRow <= nRow2; nRow += nRowSpan)
         {
-            const ScAddress aFirstCell(nCol, nRow, nTab);
+            const ScAddress aOrigin(nCol, nRow, nTab);
             const ScAddress aLastCell(nCol + nColSpan - 1, nRow + nRowSpan - 1, nTab);
-            aRanges.emplace(aFirstCell, ScRange(aFirstCell, aLastCell));
+            aRanges.emplace(aOrigin, ScRange(aOrigin, aLastCell));
         }
     }
 
@@ -194,6 +199,30 @@ SparklineGroupRangeEntries collectSparklineGroupRangeEntries(ScDocument& rDoc, S
         SparklineGroupRangeEntry& rEntry = aEntries[pGroup->getID().getString()];
         rEntry.Join(getMergedCellRange(rDoc, rPos));
     }
+    return aEntries;
+}
+
+DynamicArrayRangeEntries collectDynamicArrayRangeEntries(const ScDocument& rDoc, SCTAB nTab)
+{
+    DynamicArrayRangeEntries aEntries;
+
+    const MatrixFormulas& rFormulas = rDoc.GetMatrixFormulas();
+    const auto& rExpandedArrays = rFormulas.getExpandedDynamicArrays();
+    const auto& rBlockedArrays = rFormulas.getSpilledFormulaCells();
+    for (const auto* pOrigins : { &rExpandedArrays, &rBlockedArrays })
+    {
+        for (const ScAddress& rOrigin : *pOrigins)
+        {
+            if (rOrigin.Tab() != nTab)
+                continue;
+
+            ScRange aRange;
+            bool bBlocked = false;
+            if (rFormulas.getDynamicArrayOutputRange(rOrigin, aRange, bBlocked))
+                aEntries[rOrigin] = { aRange, bBlocked };
+        }
+    }
+
     return aEntries;
 }
 
@@ -223,11 +252,21 @@ void writeCellRangeInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB
         }
     }
 
-    const auto aMergedCells = rWriter.startNode("mergedCells");
-    for (const auto& [rFirstCell, rRange] : collectMergedCellRanges(rDoc, nTab))
     {
-        const auto aMergedCell = rWriter.startNode(toR1C1(rFirstCell));
-        putRange(rWriter, "range", rRange);
+        const auto aMergedCells = rWriter.startNode("mergedCells");
+        for (const auto& [rOrigin, rRange] : collectMergedCellRanges(rDoc, nTab))
+        {
+            const auto aMergedCell = rWriter.startNode(toR1C1(rOrigin));
+            putRange(rWriter, "range", rRange);
+        }
+    }
+
+    const auto aDynamicArrays = rWriter.startNode("dynamicArrays");
+    for (const auto& [rOrigin, rEntry] : collectDynamicArrayRangeEntries(rDoc, nTab))
+    {
+        const auto aDynamicArray = rWriter.startNode(toR1C1(rOrigin));
+        putRange(rWriter, "range", rEntry.aRange);
+        rWriter.put("blocked", rEntry.bBlocked);
     }
 }
 

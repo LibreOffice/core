@@ -42,6 +42,17 @@ struct TableRangeEntry
 };
 
 /**
+ * One dynamic array: the range its result fills, or needs when it is blocked.
+ */
+struct DynamicArrayRangeEntry
+{
+    ScRange aRange;
+    bool bBlocked = false;
+
+    bool operator==(const DynamicArrayRangeEntry&) const = default;
+};
+
+/**
  * One sparkline group: the cells it covers.
  */
 using SparklineGroupRangeEntry = ScRangeList;
@@ -57,9 +68,14 @@ using TableRangeEntries = std::map<OUString, TableRangeEntry>;
 using SparklineGroupRangeEntries = std::map<OString, SparklineGroupRangeEntry>;
 
 /**
- * The merged cells of a sheet, each as the range it covers, by first cell.
+ * The merged cells of a sheet, each as the range it covers, by origin.
  */
 using MergedCellRanges = std::map<ScAddress, ScRange>;
+
+/**
+ * The dynamic arrays of a sheet, by origin.
+ */
+using DynamicArrayRangeEntries = std::map<ScAddress, DynamicArrayRangeEntry>;
 
 /**
  * The cell ranges of interest in one sheet.
@@ -69,6 +85,7 @@ struct SheetRangeInventory
     TableRangeEntries aTables;
     SparklineGroupRangeEntries aSparklineGroups;
     MergedCellRanges aMergedCells;
+    DynamicArrayRangeEntries aDynamicArrays;
 
     bool operator==(const SheetRangeInventory&) const = default;
 };
@@ -113,6 +130,11 @@ SparklineGroupRangeEntries collectSparklineGroupRangeEntries(ScDocument& rDoc, S
  * Collect the merged cells of sheet nTab.
  */
 MergedCellRanges collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab);
+
+/**
+ * Collect the dynamic arrays of sheet nTab that fill or need more than one cell.
+ */
+DynamicArrayRangeEntries collectDynamicArrayRangeEntries(const ScDocument& rDoc, SCTAB nTab);
 
 /**
  * Write the inventory of sheet nTab.

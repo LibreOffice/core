@@ -19,6 +19,7 @@
 #include <rtl/ustring.hxx>
 
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 class ScDocument;
@@ -55,6 +56,10 @@ class MatrixFormulas
     // Ranges that a resize changed and that are not repainted yet.
     ScRangeList maResizedRanges;
 
+    // Whether a matrix formula was resized, or became blocked or unblocked,
+    // since the last call to popStateChanged().
+    bool mbStateChanged = false;
+
     // Non-zero while a caller is iterating the cell store in a way that
     // cannot tolerate insertions/removals; guards processPendingMatrixResizes.
     // Set by ResizeGuard.
@@ -66,13 +71,23 @@ public:
     MatrixFormulas(const MatrixFormulas&) = delete;
     MatrixFormulas& operator=(const MatrixFormulas&) = delete;
 
-    // Spilled array formula tracking.
-    void markFormulaSpilled(const ScAddress& rPos) { maSpilledFormulaCells.insert(rPos); }
-    void unmarkFormulaSpilled(const ScAddress& rPos) { maSpilledFormulaCells.erase(rPos); }
+    void markFormulaSpilled(const ScAddress& rPos)
+    {
+        if (maSpilledFormulaCells.insert(rPos).second)
+            mbStateChanged = true;
+    }
+
+    void unmarkFormulaSpilled(const ScAddress& rPos)
+    {
+        if (maSpilledFormulaCells.erase(rPos))
+            mbStateChanged = true;
+    }
+
     bool isFormulaSpilled(const ScAddress& rPos) const
     {
         return maSpilledFormulaCells.contains(rPos);
     }
+
     const std::unordered_set<ScAddress>& getSpilledFormulaCells() const
     {
         return maSpilledFormulaCells;
@@ -133,6 +148,12 @@ public:
 
     /** Return the ranges that resizes changed since the last call, and forget them. */
     ScRangeList popResizedRanges();
+
+    /**
+     * Return whether the state of at least one matrix formula has changed since
+     * the last call, and reset it.
+     */
+    bool popStateChanged() { return std::exchange(mbStateChanged, false); }
 
     // Pending matrix resize tracking (expand, contract, or collapse-on-spill).
     void markPendingMatrixResize(const ScAddress& rPos) { maPendingMatrixResizes.insert(rPos); }

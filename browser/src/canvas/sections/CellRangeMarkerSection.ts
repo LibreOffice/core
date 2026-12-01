@@ -62,7 +62,7 @@ interface MergedCellRange {
  * Client-side cache of special cell ranges on a sheet that we may need to
  * highlight when the cursor is on them. Each kind is kept by the key that
  * the engine gives an entry: the name of a table, the UUID of a sparkline
- * group, the first cell of a merged cell.
+ * group, the origin of a merged cell.
  */
 interface SheetCellRanges {
 	tables: Map<string, StyledTableRange>;

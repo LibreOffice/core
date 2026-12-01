@@ -184,6 +184,7 @@ std::vector<std::string> getKeys(const boost::property_tree::ptree& rEntries)
     std::vector<std::string> aKeys;
     for (const auto& [rKey, rEntry] : rEntries)
         aKeys.push_back(rKey);
+    std::sort(aKeys.begin(), aKeys.end());
     return aKeys;
 }
 
@@ -196,6 +197,19 @@ std::vector<ScRange> getMergedCells(const boost::property_tree::ptree& rMergedCe
     for (const auto& [rKey, rMergedCell] : rMergedCells)
         aRanges.push_back(toRange(rMergedCell.get_child("range")));
     return aRanges;
+}
+
+// Returns all the invalidations a view received since the last call,
+// sorted and joined to make it deterministic.
+OString popInvalidations(ScTestViewCallback& rView)
+{
+    auto& rParts = rView.m_aCellRangeInventoryInvalidations;
+    std::sort(rParts.begin(), rParts.end());
+    OString aJoined;
+    for (const OString& rPart : rParts)
+        aJoined += (aJoined.isEmpty() ? "" : ", ") + rPart;
+    rParts.clear();
+    return aJoined;
 }
 }
 
@@ -215,30 +229,20 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     KitHelper::createView();
     ScTestViewCallback aView2;
 
-    // Returns all the invalidations a view received since the last call,
-    // sorted and joined to make it deterministic.  For now,
-    auto takeInvalidations = [](ScTestViewCallback& rView) {
-        auto& rParts = rView.m_aCellRangeInventoryInvalidations;
-        std::sort(rParts.begin(), rParts.end());
-        OString aJoined;
-        for (const OString& rPart : rParts)
-            aJoined += (aJoined.isEmpty() ? "" : ", ") + rPart;
-        rParts.clear();
-        return aJoined;
-    };
-
     // Nothing on the sheet yet, but every kind is there.  This first pull also starts the
     // invalidations.
     boost::property_tree::ptree aTree
         = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
     // {"commandName": ".uno:CellRangeInventory",
-    //  "commandValues": {"part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {}}}
+    //  "commandValues": {"part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {},
+    //                    "dynamicArrays": {}}}
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:CellRangeInventory"),
                          aTree.get<std::string>("commandName"));
     CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.sparklineGroups").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.mergedCells").empty());
+    CPPUNIT_ASSERT(aTree.get_child("commandValues.dynamicArrays").empty());
 
     // Insert a styled table in A1:C4.  Every view should be notified of the
     // change.
@@ -247,8 +251,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
                                     /*bHeader*/ true, /*bRecord*/ true, /*bApi*/ true,
                                     u"TableStyleMedium2"_ustr));
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView2));
 
     // Insert a sparkline group in E1:E2 and another one in G5 and G7.
     ScDocFunc& rDocFunc = pDocShell->GetDocFunc();
@@ -261,14 +265,14 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     CPPUNIT_ASSERT(rDocFunc.InsertSparklines(ScRange(0, 6, 0, 2, 6, 0), ScRange(6, 6, 0, 6, 6, 0),
                                              pGroup2)); // G7
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0, part=0, part=0"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0, part=0, part=0"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0, part=0, part=0"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0, part=0, part=0"_ostr, popInvalidations(aView2));
 
     // The cursor is in none of them.  A cursor move is no change to the inventory.
     pView->SetCursor(9, 9); // J10
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL(""_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL(""_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL(""_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL(""_ostr, popInvalidations(aView2));
 
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
     CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
@@ -298,8 +302,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     CPPUNIT_ASSERT(rDocFunc.InsertCells(ScRange(0, 4, 0, pDoc->MaxCol(), 4, 0), nullptr,
                                         INS_INSROWS_BEFORE, /*bRecord*/ true, /*bApi*/ true));
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView2));
     // group1: E1:E2, group2: G6, G8
     aExpectedGroups = { { ScRange(4, 0, 0, 4, 1, 0) }, { ScRange(6, 5, 0), ScRange(6, 7, 0) } };
     assertSparklineGroupsEqual(aExpectedGroups, getSparklineGroups(*pModelObj));
@@ -307,8 +311,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     // Ungrouping G6:G8 gives each of its sparklines a group of its own.
     CPPUNIT_ASSERT(rDocFunc.UngroupSparklines(ScRange(6, 5, 0, 6, 7, 0)));
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView2));
     // group1: E1:E2, group2: G6, group3: G8
     aExpectedGroups = { { ScRange(4, 0, 0, 4, 1, 0) }, { ScRange(6, 5, 0) }, { ScRange(6, 7, 0) } };
     assertSparklineGroupsEqual(aExpectedGroups, getSparklineGroups(*pModelObj));
@@ -321,8 +325,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
                     { comphelper::makePropertyValue(u"ToPoint"_ustr, u"$I$1:$I$2"_ustr) });
     dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView2));
     // group1: E1:E2, I1:I2, group2: G6, group3: G8
     aExpectedGroups = { { ScRange(4, 0, 0, 4, 1, 0), ScRange(8, 0, 0, 8, 1, 0) },
                         { ScRange(6, 5, 0) },
@@ -339,8 +343,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     aMerge2.maTabs.insert(0);
     CPPUNIT_ASSERT(rDocFunc.MergeCells(aMerge2, false, true, true));
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0, part=0"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0, part=0"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0, part=0"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0, part=0"_ostr, popInvalidations(aView2));
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
     // "mergedCells": {"R1C12": {"range": [11, 0, 12, 1]}, "R4C12": {"range": [11, 3, 13, 3]}}
     const boost::property_tree::ptree& rMergedCells
@@ -355,8 +359,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     // Unmerge L1:M2, which leaves L4:N4.
     CPPUNIT_ASSERT(rDocFunc.UnmergeCells(aMerge1, true, nullptr));
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView2));
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
     aMergedCells = getMergedCells(aTree.get_child("commandValues.mergedCells"));
     aExpectedMergedCells = { ScRange(11, 3, 0, 13, 3, 0) };
@@ -368,8 +372,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     aProtection.setProtected(true);
     pDocShell->GetDocFunc().ProtectSheet(0, aProtection);
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popInvalidations(aView2));
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
     const boost::property_tree::ptree& rLockedTables = aTree.get_child("commandValues.tables");
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), rLockedTables.size());
@@ -379,8 +383,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertTable(0, u"Sheet0"_ustr, /*bRecord*/ true,
                                                        /*bApi*/ true));
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, takeInvalidations(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, takeInvalidations(aView2));
+    CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, popInvalidations(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, popInvalidations(aView2));
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=1");
     CPPUNIT_ASSERT_EQUAL(1, aTree.get<int>("commandValues.part"));
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aTree.get_child("commandValues.tables").size());
@@ -391,12 +395,86 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.sparklineGroups").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.mergedCells").empty());
+    CPPUNIT_ASSERT(aTree.get_child("commandValues.dynamicArrays").empty());
 
     // No values for a part that is not a sheet, or without one.
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=5");
     CPPUNIT_ASSERT(!aTree.get_child_optional("commandValues"));
     aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory");
     CPPUNIT_ASSERT(!aTree.get_child_optional("commandValues"));
+}
+
+// The inventory of a sheet holds every dynamic array that fills or needs more than one cell.  An
+// array gets its size when its formula is calculated, which a tile paint does.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    CPPUNIT_ASSERT(pModelObj);
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    ScTestViewCallback aView;
+
+    // Enter a formula in a cell and paint the tile with it,
+    // to trigger re-calculation on A1:C15.
+    auto enterFormula = [pModelObj, pView](SCCOL nCol, SCROW nRow, const OUString& rFormula) {
+        pView->SetCursor(nCol, nRow);
+        pView->EnterDataToCurrentCell(rFormula, true);
+        Scheduler::ProcessEventsToIdle();
+        // A tile of this size covers A1:C15.
+        getTile(pModelObj, 0, 0, 3840, 3840);
+        Scheduler::ProcessEventsToIdle();
+    };
+
+    // Get the dynamic arrays of sheet 0.
+    auto getDynamicArrays = [pModelObj]() {
+        const boost::property_tree::ptree aTree
+            = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+        return aTree.get_child("commandValues.dynamicArrays");
+    };
+
+    // Pull the inventory once to start the invalidations.  No array yet.
+    CPPUNIT_ASSERT(getDynamicArrays().empty());
+
+    // Enter an array in A1 that fills A1:A5.
+    enterFormula(0, 0, u"=SEQUENCE(5)"_ustr);
+    CPPUNIT_ASSERT(!popInvalidations(aView).isEmpty());
+    // "dynamicArrays": {"R1C1": {"range": [0, 0, 0, 4], "blocked": false}}
+    boost::property_tree::ptree aArrays = getDynamicArrays();
+    std::vector<std::string> aExpectedKeys = { "R1C1" };
+    CPPUNIT_ASSERT_EQUAL(aExpectedKeys, getKeys(aArrays));
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 0, 4, 0), toRange(aArrays.get_child("R1C1.range")));
+    CPPUNIT_ASSERT(!aArrays.get<bool>("R1C1.blocked"));
+
+    // Enter a 'x' in C3, then try entering an array in C1 that expands to
+    // C1:C5.  It errors with #SPILL! because C3 is in the way.
+    pView->SetCursor(2, 2); // C3
+    pView->EnterDataToCurrentCell(u"x"_ustr, true);
+    Scheduler::ProcessEventsToIdle();
+    popInvalidations(aView);
+    enterFormula(2, 0, u"=SEQUENCE(5)"_ustr); // C1
+    CPPUNIT_ASSERT(!popInvalidations(aView).isEmpty());
+    // "R1C3": {"range": [2, 0, 2, 4], "blocked": true}
+    aArrays = getDynamicArrays();
+    aExpectedKeys = { "R1C1", "R1C3" }; // NB: sorted
+    CPPUNIT_ASSERT_EQUAL(aExpectedKeys, getKeys(aArrays));
+    CPPUNIT_ASSERT_EQUAL(ScRange(2, 0, 0, 2, 4, 0), toRange(aArrays.get_child("R1C3.range")));
+    CPPUNIT_ASSERT(aArrays.get<bool>("R1C3.blocked"));
+
+    // Clear C3.  The array in C1 is no longer blocked.
+    pView->SetCursor(2, 2); // C3
+    dispatchCommand(mxComponent, u".uno:ClearContents"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    getTile(pModelObj, 0, 0, 3840, 3840); // trigger recalc
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!popInvalidations(aView).isEmpty());
+    aArrays = getDynamicArrays();
+    CPPUNIT_ASSERT_EQUAL(aExpectedKeys, getKeys(aArrays));
+    CPPUNIT_ASSERT_EQUAL(ScRange(2, 0, 0, 2, 4, 0), toRange(aArrays.get_child("R1C3.range")));
+    CPPUNIT_ASSERT(!aArrays.get<bool>("R1C3.blocked"));
+
+    // A formula with a result of one cell is not listed.
+    enterFormula(1, 0, u"=SEQUENCE(1)"_ustr);
+    CPPUNIT_ASSERT_EQUAL(aExpectedKeys, getKeys(getDynamicArrays()));
 }
 
 // The client sets the cell cursor and the selection of one view, and the

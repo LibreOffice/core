@@ -102,6 +102,8 @@ void ScDocShell::PostDataChanged()
     SfxGetpApp()->Broadcast(SfxHint( SfxHintId::ScAnyDataChanged ));      // Navigator
     m_pDocument->PrepareFormulaCalc();
     paintResizedMatrixFormulas();
+    // The comparison below covers the changed matrix formulas too.
+    m_pDocument->GetMatrixFormulas().popStateChanged();
     notifyCellRangeInventoryChanges();
     //! notify navigator directly!
 }
@@ -111,6 +113,16 @@ void ScDocShell::paintResizedMatrixFormulas()
     const ScRangeList aRanges = m_pDocument->GetMatrixFormulas().popResizedRanges();
     for (const ScRange& rRange : aRanges)
         PostPaint(rRange, PaintPartFlags::Grid);
+}
+
+void ScDocShell::handleMatrixFormulaChanges()
+{
+    paintResizedMatrixFormulas();
+
+    // A matrix formula that was resized, blocked or unblocked is a change to
+    // the cell range inventory.
+    if (m_pDocument->GetMatrixFormulas().popStateChanged())
+        notifyCellRangeInventoryChanges();
 }
 
 void ScDocShell::snapshotCellRangeInventory()

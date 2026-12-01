@@ -4592,7 +4592,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommandValues)
     // {
     //   "commandName": ".uno:CellRangeInventory",
     //   "commandValues": {
-    //     "part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {}
+    //     "part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {},
+    //     "dynamicArrays": {}
     //   }
     // }
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:CellRangeInventory"),
@@ -4601,6 +4602,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommandValues)
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.sparklineGroups").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.mergedCells").empty());
+    CPPUNIT_ASSERT(aTree.get_child("commandValues.dynamicArrays").empty());
 
     // The cursor is on the error in B1.
     aTree = getCommandResponse(*pModelObj, ".uno:FormulaDepChain");

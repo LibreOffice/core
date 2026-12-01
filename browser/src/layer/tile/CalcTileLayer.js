@@ -674,9 +674,9 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		}
 
 		const mergedCells = new Map();
-		for (const [firstCell, mergedCell] of Object.entries(inventory.mergedCells)) {
+		for (const [origin, mergedCell] of Object.entries(inventory.mergedCells)) {
 			const range = this._cellRangeToBounds(mergedCell.range);
-			mergedCells.set(firstCell, { range: range });
+			mergedCells.set(origin, { range: range });
 		}
 
 		this._cellRangeMarkerSection.setSheetCellRanges(inventory.part, {

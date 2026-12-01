@@ -1790,7 +1790,7 @@ IMPL_LINK_NOARG(ScModule, IdleHandler, Timer *, void)
             lcl_CheckNeedsRepaint( pDocSh );
 
         // Catch an array formula that was resized outside of an edit or a paint.
-        pDocSh->paintResizedMatrixFormulas();
+        pDocSh->handleMatrixFormulaChanges();
     }
 
 

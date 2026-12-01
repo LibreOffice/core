@@ -588,10 +588,10 @@ void ScGridWindow::Draw( SCCOL nX1, SCROW nY1, SCCOL nX2, SCROW nY2, ScUpdateMod
 
     const ScViewOptions& rOpts = mrViewData.GetOptions();
 
-    // Drawing a formula cell may calculate it and resize its array.  Paint
-    // the resized arrays once the resize guard below is gone.
-    comphelper::ScopeGuard aPaintResizedMatrixFormulas(
-        [this] { mrViewData.GetDocShell()->paintResizedMatrixFormulas(); });
+    // Drawing a formula cell may calculate it and resize its array.  Handle
+    // the changes once the resize guard below is gone.
+    comphelper::ScopeGuard aHandleMatrixFormulaChanges(
+        [this] { mrViewData.GetDocShell()->handleMatrixFormulaChanges(); });
 
     // Calculate the formula cells to draw before FillInfo() takes pointers to
     // the cells, and hold back any later matrix resize until the drawing is

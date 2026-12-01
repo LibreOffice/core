@@ -676,7 +676,7 @@ void ScModelObj::paintTile( VirtualDevice& rDevice,
     // Drawing a formula cell may have calculated it and resized its array.
     // Repaint after the guard is gone; the view rejects invalidations while
     // it is alive.
-    pDocShell->paintResizedMatrixFormulas();
+    pDocShell->handleMatrixFormulaChanges();
 }
 
 void ScModelObj::setPart( int nPart, bool bAllowChangeFocus )
