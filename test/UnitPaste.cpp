@@ -84,6 +84,11 @@ void UnitPaste::invokeWSDTest()
     helpers::assertErrorReply(socket, "paste mimetype=text/uri-list\nhttpfoo:///etc/hosts\n",
                               "paste", "notallowed", testname);
 
+    // A paste message with no newline has no content, so nothing is pasted and the reply says so.
+    helpers::sendTextFrame(socket, "paste mimetype=text/uri-list", testname);
+    LOK_ASSERT_EQUAL(std::string("pasteresult: fallback"),
+                     helpers::assertResponseString(socket, "pasteresult:", testname));
+
     // The single file name format is never offered by the browser, so it is rejected as well.
     helpers::assertErrorReply(socket,
                               "paste mimetype=application/x-openoffice-file;"

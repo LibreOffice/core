@@ -3214,6 +3214,18 @@ bool ChildSession::setClipboard(const StringVector& tokens)
 
 namespace
 {
+/// Returns the part of a message after the newline that ends its first line. A message with no
+/// newline has an empty body.
+std::string_view getMessageBody(const char* buffer, const int length)
+{
+    const std::string_view message(buffer, length > 0 ? length : 0);
+    const std::size_t newline = message.find('\n');
+    if (newline == std::string_view::npos)
+        return std::string_view();
+
+    return message.substr(newline + 1);
+}
+
 /// Returns true when every entry in the body of a text/uri-list is a web address. In that format
 /// an empty line or a line starting with '#' is a comment, so those lines are skipped.
 bool uriListHasOnlyWebAddresses(const std::string_view body)
@@ -3248,9 +3260,9 @@ bool ChildSession::paste(const char* buffer, int length, const StringVector& tok
         mimeType = "application/x-openoffice-embed-source-xml;windows_formatname=\"Star Embed Source (XML)\"";
     }
 
-    const std::string firstLine = getFirstLine(buffer, length);
-    const char* data = buffer + firstLine.size() + 1;
-    int size = length - firstLine.size() - 1;
+    const std::string_view body = getMessageBody(buffer, length);
+    const char* data = body.data();
+    int size = body.size();
 #if MOBILEAPP
     // The app builds talk to the native side over a string-only bridge that cannot carry a binary
     // payload, so _pasteTypedBlob in browser/src/map/Clipboard.js base64-encoded it. (The bridge
@@ -6343,10 +6355,7 @@ bool ChildSession::askSignatureStatus(const char* buffer, int length, const Stri
 {
     bool result = true;
 
-    const std::string firstLine = getFirstLine(buffer, length);
-    const char* data = buffer + firstLine.size() + 1;
-    const int size = length - firstLine.size() - 1;
-    std::string json(data, size);
+    const std::string json(getMessageBody(buffer, length));
 
     Poco::JSON::Parser parser;
     Poco::JSON::Object::Ptr root = parser.parse(json).extract<Poco::JSON::Object::Ptr>();
