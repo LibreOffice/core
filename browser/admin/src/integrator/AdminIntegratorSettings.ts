@@ -411,6 +411,17 @@ function defaultBrowserSettingCopy(): Record<string, any> {
 	return JSON.parse(JSON.stringify(defaultBrowserSetting));
 }
 
+async function fileToBase64(file: File): Promise<string> {
+	const bytes = new Uint8Array(await file.arrayBuffer());
+	let binary = '';
+	for (let i = 0; i < bytes.length; i += 0x8000)
+		binary += String.fromCharCode.apply(
+			null,
+			bytes.subarray(i, i + 0x8000) as unknown as number[],
+		);
+	return btoa(binary);
+}
+
 abstract class SettingsStorage {
 	abstract fetchSettingsConfig(): Promise<ConfigData>;
 	abstract uploadSettings(
@@ -433,14 +444,14 @@ class DesktopSettingsStorage extends SettingsStorage {
 	async uploadSettings(filePath: string, file: File): Promise<void> {
 		// The desktop stores settings locally on the user's own machine, so the
 		// secret round-trip that the server path uses does not apply here.
-		const text = await file.text();
+		const content = await fileToBase64(file);
 		(window.parent as any).postMobileMessage(
 			'UPLOADSETTINGS ' +
 				JSON.stringify({
 					filePath,
 					fileName: file.name,
 					mimeType: file.type,
-					content: text,
+					content,
 				}),
 		);
 	}

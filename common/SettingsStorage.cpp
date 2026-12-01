@@ -13,6 +13,7 @@
 
 #include "SettingsStorage.hpp"
 
+#include <common/base64.hpp>
 #include <common/ConfigUtil.hpp>
 #include <common/EditorFrameScripts.hpp>
 #include <common/Log.hpp>
@@ -60,7 +61,14 @@ bool uploadSettings(const std::string& payload)
 
         const std::string fileName = obj->getValue<std::string>("fileName");
         const std::string filePath = obj->getValue<std::string>("filePath");
-        const std::string content = obj->getValue<std::string>("content");
+        std::string content;
+        const std::string decodeError
+            = macaron::Base64::Decode(obj->getValue<std::string>("content"), content);
+        if (!decodeError.empty())
+        {
+            LOG_WRN("uploadSettings refused: " << decodeError);
+            return false;
+        }
 
         Poco::Path target = getConfigPath();
         target.append(filePath).append(fileName);
@@ -73,7 +81,7 @@ bool uploadSettings(const std::string& payload)
 
         Poco::File(target.parent()).createDirectories();
 
-        std::ofstream out(target.toString(), std::ios::trunc);
+        std::ofstream out(target.toString(), std::ios::binary | std::ios::trunc);
         if (!out.is_open())
         {
             LOG_ERR("uploadSettings failed: Could not open " << target.toString()
