@@ -42,6 +42,7 @@
 #include <shobjidl_core.h>
 
 #include <wincodec.h>
+#include <wincred.h>
 #include <wincrypt.h>
 #include <winhttp.h>
 
@@ -370,6 +371,8 @@ static const int CODA_WM_RETRYAFTERUNLOADING = WM_APP + 10;
 static const int CODA_WM_REFUSEREDIRECT = WM_APP + 11;
 // Opens a new window with the starter backstage. Posted to the hidden owner window.
 static const int CODA_WM_OPENSTARTERWINDOW = WM_APP + 12;
+// Asks for the login that an account's site wants. The wParam owns the LoginRequest.
+static const int CODA_WM_ASKLOGIN = WM_APP + 13;
 
 // One file pick the engine asked for, posted as CODA_WM_SHOWFILEPICKER to the hidden owner
 // window; the wide strings own the dialog's title and filter text. A pick of where a new file
@@ -383,6 +386,17 @@ struct FilePickerRequest
     void (*pfnPicked)(void* pContext, const char* pUrl);
     void* pContext;
 };
+
+// A login that an account's site asks for, with the deferral that keeps its request waiting.
+struct LoginRequest
+{
+    int accountTabId = 0;
+    std::string address;
+    wil::com_ptr<ICoreWebView2BasicAuthenticationRequestedEventArgs> args;
+    wil::com_ptr<ICoreWebView2Deferral> deferral;
+};
+
+static void showLoginDialog(const LoginRequest& request);
 
 static HMONITOR primaryMonitor;
 
@@ -2363,6 +2377,14 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
         case CODA_WM_RETRYAFTERUNLOADING:
             retryLoadAfterUnloading((int)wParam);
             return 0;
+
+        case CODA_WM_ASKLOGIN:
+        {
+            std::unique_ptr<LoginRequest> request(reinterpret_cast<LoginRequest*>(wParam));
+            showLoginDialog(*request);
+            request->deferral->Complete();
+            return 0;
+        }
 
         case WM_TIMER:
             reloadAfterUnloading((int)wParam);
@@ -6767,6 +6789,162 @@ static void openNewWindowInBrowser(int accountTabId, ICoreWebView2NewWindowReque
     openInSystemBrowser(account->hWnd, address.get());
 }
 
+// Asks for a user name and password when the account's site wants them, as a browser
+// does. A login that another site asks for is refused.
+static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationRequestedEventArgs* args)
+{
+    const DocumentTab* account = findTab(accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The account window closed before its login was posted");
+        args->put_Cancel(TRUE);
+        return;
+    }
+
+    wil::unique_cotaskmem_string address;
+    args->get_Uri(&address);
+    if (originOf(address.get()) != account->accountOrigin)
+    {
+        LOG_WRN("The account window refused a login: the request is not on the account's site");
+        args->put_Cancel(TRUE);
+        return;
+    }
+
+    auto request = std::make_unique<LoginRequest>();
+    request->accountTabId = accountTabId;
+    request->address = Util::wide_string_to_string(address.get());
+    request->args = args;
+
+    if (FAILED(args->GetDeferral(&request->deferral)))
+    {
+        LOG_ERR("The login of an account window got no deferral");
+        args->put_Cancel(TRUE);
+        return;
+    }
+
+    // A modal dialog inside a WebView2 event lets WebView2 call back in, so the dialog shows later.
+    const BOOL isPosted = PostMessageW(hiddenOwnerWindow, CODA_WM_ASKLOGIN, reinterpret_cast<WPARAM>(request.get()), 0);
+    if (!isPosted)
+    {
+        LOG_ERR("The login of an account window was not posted");
+        args->put_Cancel(TRUE);
+        request->deferral->Complete();
+        return;
+    }
+
+    request.release();
+}
+
+static void showLoginDialog(const LoginRequest& request)
+{
+    DocumentTab* account = findTab(request.accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The account window closed before it showed the login dialog");
+        request.args->put_Cancel(TRUE);
+        return;
+    }
+
+    const Poco::URI uri(request.address);
+    const std::wstring host = Util::string_to_wide_string(uri.getHost());
+
+    std::wstring message = fillPlaceholders(translate("QObject", "%1 asks for a user name and password."), { host });
+    if (uri.getScheme() != "https")
+        message += L"\n" + translate("QObject", "Not secure: the connection is not encrypted.");
+
+    const std::wstring caption = fillPlaceholders(translate("QObject", "Sign in - %1"), { host });
+
+    CREDUI_INFOW info = { sizeof(info) };
+    info.hwndParent = account->hWnd;
+    info.pszCaptionText = caption.c_str();
+    info.pszMessageText = message.c_str();
+
+    ULONG package = 0;
+    void* credentials = nullptr;
+    ULONG credentialsSize = 0;
+    const DWORD result =
+        CredUIPromptForWindowsCredentialsW(&info, 0, &package, nullptr, 0, &credentials,
+                                           &credentialsSize, nullptr, CREDUIWIN_GENERIC);
+    const wil::unique_cotaskmem_secure_ptr<void> credentialsOwner(credentials);
+
+    // The dialog runs a message loop, and the account window can close in it.
+    account = findTab(request.accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The account window closed while it showed the login dialog");
+        request.args->put_Cancel(TRUE);
+        return;
+    }
+
+    const std::wstring cancelledText = translate("QObject", "The sign-in was cancelled, so the account was not opened.");
+    const std::wstring failedText = translate("QObject", "The sign-in failed, so the account was not opened.");
+
+    const auto refuseLogin = [&request, account](const std::wstring& reason)
+    {
+        request.args->put_Cancel(TRUE);
+        if (account->isFirstPageLoaded)
+            return;
+
+        const std::wstring origin = Util::string_to_wide_string(account->accountOrigin);
+        auto text = std::make_unique<std::wstring>(reason + L"\n" + origin);
+        const BOOL isPosted = PostMessageW(account->hWnd, CODA_WM_REFUSEREDIRECT, reinterpret_cast<WPARAM>(text.get()), 0);
+        if (isPosted)
+            text.release();
+    };
+
+    if (result == ERROR_CANCELLED)
+    {
+        LOG_DBG("The user cancelled the login of an account window");
+        refuseLogin(cancelledText);
+        return;
+    }
+
+    if (result != ERROR_SUCCESS)
+    {
+        LOG_WRN("The login dialog failed: " << Util::win32ErrorName(result));
+        refuseLogin(failedText);
+        return;
+    }
+
+    wchar_t userName[CREDUI_MAX_USERNAME_LENGTH + 1] = {};
+    wchar_t password[CREDUI_MAX_PASSWORD_LENGTH + 1] = {};
+    const auto wipePassword = wil::scope_exit([&] { SecureZeroMemory(password, sizeof(password)); });
+
+    DWORD userNameLength = ARRAYSIZE(userName);
+    DWORD domainLength = 0;
+    DWORD passwordLength = ARRAYSIZE(password);
+    const BOOL isUnpacked = CredUnPackAuthenticationBufferW(
+        CRED_PACK_GENERIC_CREDENTIALS, credentials, credentialsSize, userName, &userNameLength,
+        nullptr, &domainLength, password, &passwordLength);
+
+    if (!isUnpacked)
+    {
+        LOG_ERR("The login dialog's answer was not read: " << Util::win32ErrorName(GetLastError()));
+        refuseLogin(failedText);
+        return;
+    }
+
+    // WebView2 shows its own prompt for a response with no user name and no password.
+    const bool isEmptyAnswer = userName[0] == L'\0' && password[0] == L'\0';
+    if (isEmptyAnswer)
+    {
+        LOG_DBG("The login dialog's answer is empty, so the login is cancelled");
+        refuseLogin(cancelledText);
+        return;
+    }
+
+    wil::com_ptr<ICoreWebView2BasicAuthenticationResponse> response;
+    if (FAILED(request.args->get_Response(&response)))
+    {
+        LOG_ERR("The login of an account window got no response to fill in");
+        refuseLogin(failedText);
+        return;
+    }
+
+    response->put_UserName(userName);
+    response->put_Password(password);
+}
+
 static void openAccountWindow(const std::string& url)
 {
     if (!isValidURI(url))
@@ -6880,6 +7058,20 @@ static void openAccountWindow(const std::string& url)
                                     -> HRESULT
                                 {
                                     openNewWindowInBrowser(accountTabId, args);
+                                    return S_OK;
+                                })
+                                .Get(),
+                            &token);
+
+                        webView22->add_BasicAuthenticationRequested(
+                            Microsoft::WRL::Callback<
+                                ICoreWebView2BasicAuthenticationRequestedEventHandler>(
+                                [accountTabId](
+                                    ICoreWebView2*,
+                                    ICoreWebView2BasicAuthenticationRequestedEventArgs* args)
+                                    -> HRESULT
+                                {
+                                    askForLogin(accountTabId, args);
                                     return S_OK;
                                 })
                                 .Get(),
