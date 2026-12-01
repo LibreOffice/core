@@ -11,7 +11,11 @@
 
 #include <swmodeltestbase.hxx>
 
+#include <com/sun/star/drawing/XShape.hpp>
+#include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/style/ParagraphAdjust.hpp>
+#include <com/sun/star/text/TextContentAnchorType.hpp>
+#include <com/sun/star/text/XTextDocument.hpp>
 
 #include <comphelper/scopeguard.hxx>
 #include <tools/urlobj.hxx>
@@ -1103,6 +1107,35 @@ CPPUNIT_TEST_FIXTURE(Test, testOLEWithoutGraphicMdExport)
     // When exporting it as markdown:
     // Then make sure this doesn't crash:
     save(TestFilter::MD);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testAsCharShapeWithTextBoxMdExport)
+{
+    // Given a document with a shape anchored as character, the shape has a text box:
+    createSwDoc();
+    uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
+    uno::Reference<text::XText> xText = xTextDocument->getText();
+    xText->insertString(xText->getEnd(), u"A "_ustr, /*bAbsorb=*/false);
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XShape> xShape(
+        xFactory->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr), uno::UNO_QUERY);
+    xShape->setSize(awt::Size(5000, 5000));
+    xShape->setPropertyValue(u"AnchorType"_ustr,
+                             uno::Any(text::TextContentAnchorType_AS_CHARACTER));
+    uno::Reference<text::XTextContent> xShapeContent(xShape, uno::UNO_QUERY);
+    xText->insertTextContent(xText->getEnd(), xShapeContent, /*bAbsorb=*/false);
+    xShape->setPropertyValue(u"TextBox"_ustr, uno::Any(true));
+    xText->insertString(xText->getEnd(), u" B"_ustr, /*bAbsorb=*/false);
+
+    // When exporting it as markdown:
+    // Without the type check in ApplyFlyFrameFormat() in place, this test would have crashed: the
+    // shape's format was used as a text frame's format.
+    save(TestFilter::MD);
+
+    // Then make sure the surrounding text is kept:
+    std::string aActual = TempFileToString();
+    CPPUNIT_ASSERT(aActual.starts_with("A "));
+    CPPUNIT_ASSERT(aActual.ends_with(" B" SAL_NEWLINE_STRING));
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testPaste)

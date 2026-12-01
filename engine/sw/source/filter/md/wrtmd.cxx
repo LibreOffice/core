@@ -154,9 +154,14 @@ struct NodePositions
     }
 };
 
-void ApplyFlyFrameFormat(const SwFlyFrameFormat& rFrameFormat, SwMDWriter& rWrt,
-                         FormattingStatus& rChange)
+void ApplyFlyFrameFormat(const SwFrameFormat& rFormat, SwMDWriter& rWrt, FormattingStatus& rChange)
 {
+    // Images and OLE objects are in fly frames.
+    if (rFormat.Which() != RES_FLYFRMFMT)
+        return;
+
+    const SwFlyFrameFormat& rFrameFormat = static_cast<const SwFlyFrameFormat&>(rFormat);
+
     // Caller selected the NoImages filter option: drop image and OLE flys
     // so the produced markdown stays text. Non-image fly content is
     // currently not rendered by this writer either way.
@@ -291,9 +296,7 @@ void ApplyItem(SwMDWriter& rWrt, FormattingStatus& rChange, const SfxPoolItem& r
         {
             // Inline image.
             const SwFormatFlyCnt& rFormatFlyCnt = rItem.StaticWhichCast(RES_TXTATR_FLYCNT);
-            const auto& rFrameFormat
-                = static_cast<const SwFlyFrameFormat&>(*rFormatFlyCnt.GetFrameFormat());
-            ApplyFlyFrameFormat(rFrameFormat, rWrt, rChange);
+            ApplyFlyFrameFormat(*rFormatFlyCnt.GetFrameFormat(), rWrt, rChange);
             break;
         }
         case RES_TXTATR_CONTENTCONTROL:
@@ -499,13 +502,7 @@ void OutFormattingChange(SwMDWriter& rWrt, NodePositions& positions, sal_Int32 p
             continue;
         }
 
-        if (pFrameFormat->Which() != RES_FLYFRMFMT)
-        {
-            continue;
-        }
-
-        const auto& rFlyFrameFormat = static_cast<const SwFlyFrameFormat&>(*pFrameFormat);
-        ApplyFlyFrameFormat(rFlyFrameFormat, rWrt, aChange);
+        ApplyFlyFrameFormat(*pFrameFormat, rWrt, aChange);
     }
     for (const SwMDImageInfo& rImage : aChange.aImages)
     {
