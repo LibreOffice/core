@@ -22,6 +22,7 @@ $(eval $(call gb_CppunitTest_use_libraries,sd_tiledrendering2, \
     cppu \
     cppuhelper \
     drawinglayer \
+    drawinglayercore \
     editeng \
     sal \
     sfx \

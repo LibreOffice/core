@@ -49,7 +49,17 @@
 #include <svl/cryptosign.hxx>
 #include <svl/style.hxx>
 #include <svl/undo.hxx>
+#include <drawinglayer/primitive2d/Tools.hxx>
+#include <drawinglayer/processor2d/hittestprocessor2d.hxx>
+#include <svx/sdr/contact/displayinfo.hxx>
+#include <svx/sdr/contact/objectcontact.hxx>
+#include <svx/sdr/contact/viewcontact.hxx>
+#include <svx/sdr/contact/viewobjectcontact.hxx>
+#include <svx/sdrhittesthelper.hxx>
+#include <svx/sdrpagewindow.hxx>
 #include <svx/svdhdl.hxx>
+#include <svx/svdpagv.hxx>
+#include <svx/unoapi.hxx>
 #include <svx/svdograf.hxx>
 #include <svx/svdorect.hxx>
 #include <svx/svdoole2.hxx>
@@ -172,10 +182,102 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarLayoutsKeptOnViewSwitch)
 
 namespace
 {
-/// Describes what the view does with a click at rPos, for a test that fails on CI only.
-std::string lcl_describeClick(sd::ViewShell& rViewShell, const SdrObject& rShape, const Point& rPos)
+/// Describes each step of the primitive hit test of rShape at rPos, in the order the view takes
+/// them, and the page and layer state the hit test depends on. rCachedRange is the object range
+/// the view had before anything here rebuilt the primitives. The steps after the cached range
+/// check rebuild the primitives, which can repair a stale range, so they only run with bRebuild.
+std::string lcl_describeHitTest(sd::ViewShell& rViewShell, const SdrObject& rShape,
+                                const Point& rPos, const basegfx::B2DRange& rCachedRange,
+                                bool bRebuild)
 {
     SdrView* pView = rViewShell.GetView();
+    std::ostringstream aState;
+    aState << "{current view " << (SfxViewShell::Current() == &rViewShell.GetViewShellBase());
+    SdPage* pActualPage = rViewShell.GetActualPage();
+    SdrPage* pShapePage = rShape.getSdrPageFromSdrObject();
+    aState << ", actual page is the shape's page " << (pActualPage == pShapePage);
+    if (pActualPage)
+        aState << ", actual page number " << pActualPage->GetPageNum() << ", canvas page "
+               << pActualPage->IsCanvasPage();
+    aState << ", page count " << rShape.getSdrModelFromSdrObject().GetPageCount();
+    auto pDrawViewShell = dynamic_cast<sd::DrawViewShell*>(&rViewShell);
+    aState << ", preview edit mode " << (pDrawViewShell && pDrawViewShell->IsInPreviewEditMode());
+    aState << ", shape visible " << rShape.IsVisible() << ", inserted " << rShape.IsInserted()
+           << ", order " << rShape.GetOrdNum() << " of "
+           << (pShapePage ? pShapePage->GetObjCount() : 0) << ", layer " << rShape.GetLayer().get()
+           << ", bound rect " << rShape.GetCurrentBoundRect();
+    aState << ", hit tolerance " << pView->getHitTolLog();
+    SdrPageView* pPageView = pView->GetSdrPageView();
+    if (!pPageView)
+    {
+        aState << ", no page view}";
+        return aState.str();
+    }
+    aState << ", page view shows the shape's page " << (pPageView->GetPage() == pShapePage)
+           << ", layer visible " << pPageView->GetVisibleLayers().IsSet(rShape.GetLayer())
+           << ", layer locked " << pPageView->GetLockedLayers().IsSet(rShape.GetLayer())
+           << ", page windows " << pPageView->PageWindowCount();
+    if (!pPageView->PageWindowCount())
+    {
+        aState << "}";
+        return aState.str();
+    }
+    sdr::contact::ObjectContact& rObjectContact = pPageView->GetPageWindow(0)->GetObjectContact();
+    const drawinglayer::geometry::ViewInformation2D& rViewInformation
+        = rObjectContact.getViewInformation2D();
+    aState << ", redirector " << (rObjectContact.GetViewObjectContactRedirector() != nullptr)
+           << ", viewport " << rViewInformation.getViewport()
+           << ", visualized page is the shape's page "
+           << (GetSdrPageFromXDrawPage(rViewInformation.getVisualizedPage()) == pShapePage);
+    const basegfx::B2DPoint aPosition(rPos.X(), rPos.Y());
+    const double fTolerance = pView->getHitTolLog();
+    basegfx::B2DRange aGrownRange(rCachedRange);
+    aGrownRange.grow(fTolerance);
+    aState << ", cached range " << rCachedRange << ", cached range contains click "
+           << aGrownRange.isInside(aPosition);
+    const sdr::contact::ViewObjectContact& rViewObjectContact
+        = rShape.GetViewContact().GetViewObjectContact(rObjectContact);
+    const sdr::contact::DisplayInfo aDisplayInfo;
+    if (pShapePage)
+        aState << ", page check visibility "
+               << pShapePage->checkVisibility(rViewObjectContact, aDisplayInfo, true);
+    if (!bRebuild)
+    {
+        aState << "}";
+        return aState.str();
+    }
+    const drawinglayer::primitive2d::Primitive2DContainer aSequence(
+        rViewObjectContact.getPrimitive2DSequence(aDisplayInfo));
+    aState << ", primitives " << aSequence.size() << " with range "
+           << aSequence.getB2DRange(rViewInformation) << " of types";
+    for (const auto& rPrimitive : aSequence)
+        aState << " " << drawinglayer::primitive2d::idToString(rPrimitive->getPrimitive2DID());
+    drawinglayer::processor2d::HitTestProcessor2D aHitTest(rViewInformation, aPosition,
+                                                           { fTolerance, fTolerance }, false);
+    aHitTest.process(aSequence);
+    aState << ", primitives hit " << aHitTest.getHit() << ", range after rebuild "
+           << rViewObjectContact.getObjectRange() << ", object primitive hit "
+           << (SdrObjectPrimitiveHit(rShape, rPos, { fTolerance, fTolerance }, *pPageView,
+                                     &pPageView->GetVisibleLayers(), false)
+               == &rShape)
+           << "}";
+    return aState.str();
+}
+
+/// Describes what the view does with a click at rPos, for a test that fails on CI only. With
+/// bRebuild the hit test is also described past the steps that rebuild the primitives.
+std::string lcl_describeClick(sd::ViewShell& rViewShell, const SdrObject& rShape, const Point& rPos,
+                              bool bRebuild)
+{
+    SdrView* pView = rViewShell.GetView();
+    // Copied before the hit test below, which may rebuild the primitives and the range with them.
+    basegfx::B2DRange aCachedRange;
+    if (SdrPageView* pCurrentPageView = pView->GetSdrPageView();
+        pCurrentPageView && pCurrentPageView->PageWindowCount())
+        aCachedRange
+            = rShape.GetViewContact()
+                  .GetViewObjectContact(pCurrentPageView->GetPageWindow(0)->GetObjectContact())
+                  .getObjectRange();
     sd::Window* pWindow = rViewShell.GetActiveWindow();
     const rtl::Reference<sd::FuPoor>& xFunction = rViewShell.GetCurrentFunction();
     auto pDrawViewShell = dynamic_cast<sd::DrawViewShell*>(&rViewShell);
@@ -197,6 +299,8 @@ std::string lcl_describeClick(sd::ViewShell& rViewShell, const SdrObject& rShape
     aState << ", click maps to " << pWindow->PixelToLogic(rPos);
     aState << ", hit " << pHitName;
     aState << ", shape " << rShape.GetSnapRect();
+    aState << ", hit test "
+           << lcl_describeHitTest(rViewShell, rShape, rPos, aCachedRange, bRebuild);
     return aState.str();
 }
 
@@ -211,7 +315,7 @@ struct ClickProbe
 void lcl_probeClick(void* pInstance, void*)
 {
     auto pProbe = static_cast<ClickProbe*>(pInstance);
-    pProbe->aState = lcl_describeClick(*pProbe->pViewShell, *pProbe->pShape, pProbe->aPos);
+    pProbe->aState = lcl_describeClick(*pProbe->pViewShell, *pProbe->pShape, pProbe->aPos, false);
 }
 }
 
@@ -246,7 +350,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarFieldCommitsBeforeTextEdit
     // This fails now and then on CI only: the button-down does not select the shape. The message
     // tells what the view did before the click, between the two buttons and after them. The probe
     // is a user event like the mouse events, so it runs between them without changing the timing.
-    const std::string aBefore = lcl_describeClick(*pViewShell, *pShape, aCenter);
+    const std::string aBefore = lcl_describeClick(*pViewShell, *pShape, aCenter, false);
     ClickProbe aAfterDown{ pViewShell, pShape, aCenter };
     pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 2, MOUSE_LEFT, 0);
     Application::PostUserEvent(LINK_NONMEMBER(&aAfterDown, lcl_probeClick));
@@ -258,7 +362,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarFieldCommitsBeforeTextEdit
     // edit, and the document crashed.
     std::ostringstream aState;
     aState << "before the click: " << aBefore << "; after the button-down: " << aAfterDown.aState
-           << "; at the end: " << lcl_describeClick(*pViewShell, *pShape, aCenter)
+           << "; at the end: " << lcl_describeClick(*pViewShell, *pShape, aCenter, true)
            << ", undo actions added:";
     for (size_t i = pUndoManager->GetUndoActionCount(); i > nUndoCount; --i)
         aState << " '" << pUndoManager->GetUndoActionComment(i - nUndoCount - 1) << "'";
