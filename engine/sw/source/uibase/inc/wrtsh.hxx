@@ -37,7 +37,7 @@
 #include <viewopt.hxx>
 #include <reffldsubtype.hxx>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 namespace vcl { class Window; }
 class SbxArray;

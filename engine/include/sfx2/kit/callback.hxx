@@ -11,7 +11,7 @@
 
 #include <sal/types.h>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 namespace rtl
 {

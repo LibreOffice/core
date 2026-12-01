@@ -30,7 +30,7 @@
 
 #include <optional>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 namespace sdr::overlay { class OverlaySelection; }
 

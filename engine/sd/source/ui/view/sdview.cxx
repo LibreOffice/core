@@ -93,7 +93,7 @@
 #include <sfx2/kit/helper.hxx>
 #include <tools/json_writer.hxx>
 #include <tools/time.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <DrawController.hxx>
 
 #include <memory>

@@ -45,7 +45,7 @@
 #include <rtl/math.hxx>
 #include <o3tl/string_view.hxx>
 #include <svl/itemset.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <tools/json_writer.hxx>
 #include <tools/UnitConversion.hxx>
 #include "rlrcitem.hxx"

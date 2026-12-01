@@ -28,7 +28,7 @@
 #include <com/sun/star/task/InteractionClassification.hpp>
 #include <com/sun/star/task/XInteractionHandler2.hpp>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 namespace desktop {
     struct COKitImpl;

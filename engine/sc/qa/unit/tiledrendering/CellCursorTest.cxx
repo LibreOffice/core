@@ -14,7 +14,7 @@
 
 #include <com/sun/star/awt/Key.hpp>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <sfx2/kit/ParsedCommand.hxx>
 #include <sfx2/kit/helper.hxx>

@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <o3tl/enumrange.hxx>
 #include <sfx2/kit/helper.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <editeng/colritem.hxx>
 #include <editeng/borderline.hxx>
 #include <svl/itempool.hxx>

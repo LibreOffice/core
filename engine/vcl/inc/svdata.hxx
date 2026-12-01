@@ -39,7 +39,7 @@
 #include <vcl/wrkwin.hxx>
 #include <vcl/window.hxx>
 #include <vcl/task.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <unotools/resmgr.hxx>
 
 #include <i18npool/characterclassification.hxx>

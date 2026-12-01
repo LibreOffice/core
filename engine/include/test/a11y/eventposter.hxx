@@ -14,7 +14,7 @@
 #include <com/sun/star/accessibility/XAccessible.hpp>
 #include <cpo/uno/Reference.hxx>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <rtl/ustring.hxx>
 #include <vcl/window.hxx>
 

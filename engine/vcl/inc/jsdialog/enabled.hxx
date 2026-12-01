@@ -12,7 +12,7 @@
 #include <string_view>
 #include <o3tl/sorted_vector.hxx>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 namespace jsdialog
 {

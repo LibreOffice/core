@@ -12,7 +12,7 @@
 
 #include <gtk/gtk.h>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include "gtv-main-toolbar.hxx"
 

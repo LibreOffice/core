@@ -20,7 +20,7 @@
 #include <wrtsh.hxx>
 #include <viscrs.hxx>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <comphelper/string.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/ipclient.hxx>

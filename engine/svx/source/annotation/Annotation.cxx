@@ -15,7 +15,7 @@
 #include <sfx2/viewsh.hxx>
 #include <unotools/datetime.hxx>
 #include <tools/datetimeutils.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 using namespace css;
 using namespace ::cpo;

@@ -14,7 +14,7 @@
 #include <vcl/vclptr.hxx>
 #include <vcl/window.hxx>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include <memory>
 

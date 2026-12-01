@@ -7,7 +7,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include <sal/log.hxx>
 #include <vcl/DocWindow.hxx>

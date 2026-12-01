@@ -14,7 +14,7 @@
 #include <gio/gio.h>
 #include <glib.h>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include <map>
 

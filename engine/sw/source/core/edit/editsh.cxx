@@ -31,7 +31,7 @@
 #include <editeng/frmdiritem.hxx>
 #include <sfx2/viewsh.hxx>
 #include <tools/json_writer.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <sax/tools/converter.hxx>
 #include <fmtsrnd.hxx>
 #include <fmtinfmt.hxx>

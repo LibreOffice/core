@@ -57,7 +57,7 @@
 #include <editeng/swafopt.hxx>
 #include <editeng/unolingu.hxx>
 #include <linguistic/misc.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <vcl/scheduler.hxx>
 #include <config_fonts.h>
 #include <test/htmltesttools.hxx>

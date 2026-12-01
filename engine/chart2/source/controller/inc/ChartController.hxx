@@ -41,7 +41,7 @@
 #include <com/sun/star/frame/XLayoutManagerListener.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include <memory>
 #include <string_view>

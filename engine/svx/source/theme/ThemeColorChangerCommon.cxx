@@ -14,7 +14,7 @@
 #include <editeng/eeitem.hxx>
 #include <editeng/section.hxx>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include <sal/config.h>
 

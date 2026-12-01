@@ -37,7 +37,7 @@
 
 #include <svx/sdr/overlay/overlayobject.hxx>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include <vector>
 

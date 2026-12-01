@@ -33,7 +33,7 @@
 #include <svx/svdundo.hxx>
 #include <svx/unopage.hxx>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include <notifydocumentevent.hxx>
 

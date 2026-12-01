@@ -8,7 +8,7 @@
  */
 
 #include <jsdialog/jsdialogsender.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <tools/json_writer.hxx>
 #include <customwidget.hxx>

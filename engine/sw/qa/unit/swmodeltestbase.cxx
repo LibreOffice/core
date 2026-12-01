@@ -28,7 +28,7 @@
 #include <IDocumentLayoutAccess.hxx>
 #include <anchoredobject.hxx>
 #include <docsh.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <flyfrm.hxx>
 #include <rootfrm.hxx>
 #include <sortedobjs.hxx>

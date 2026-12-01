@@ -16,7 +16,7 @@
 #include <vector>
 #include "sddllapi.h"
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 class SdDrawDocument;
 

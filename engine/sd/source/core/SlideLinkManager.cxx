@@ -17,7 +17,7 @@
 #include <optional>
 #include <utility>
 
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <com/sun/star/drawing/XDrawPage.hpp>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>

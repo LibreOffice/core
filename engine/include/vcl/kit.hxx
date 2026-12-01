@@ -13,7 +13,7 @@
 #include <vcl/dllapi.h>
 #include <rtl/strbuf.hxx>
 #include <rtl/ustring.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 
 #include <string_view>
 

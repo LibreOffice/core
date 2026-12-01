@@ -61,7 +61,7 @@
 #include <txttypes.hxx>
 #include <SwPortionHandler.hxx>
 #include <comphelper/propertysequence.hxx>
-#include <COKit/COKit.hxx>
+#include <COKit/COKitTypes.hxx>
 #include <sfx2/docfilt.hxx>
 #include <vcl/scheduler.hxx>
 #include <config_features.h>
