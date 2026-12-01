@@ -4609,8 +4609,8 @@ OString OSQLParser::TokenIDToStr(sal_uInt32 nTokenID, const IParseContext* pCont
 
 	if (aStr.isEmpty())
 	{
-		// coverity[unsigned_compare : SUPPRESS] - YYTRANSLATE is out of our control
-		aStr = yytname[YYTRANSLATE(nTokenID)];
+		// YYTRANSLATE tests 0 <= its argument, so pass a signed int as yylex returns
+		aStr = yytname[YYTRANSLATE(static_cast<int>(nTokenID))];
 		if(aStr.startsWith("SQL_TOKEN_"))
 			aStr = aStr.copy(10);
 		switch( nTokenID )
