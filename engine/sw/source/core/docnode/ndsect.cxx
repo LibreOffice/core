@@ -33,6 +33,7 @@
 #include <IDocumentFieldsAccess.hxx>
 #include <IDocumentRedlineAccess.hxx>
 #include <IDocumentState.hxx>
+#include <DocumentContentOperationsManager.hxx>
 #include <rootfrm.hxx>
 #include <pam.hxx>
 #include <ndtxt.hxx>
@@ -380,6 +381,12 @@ sal_uInt16 SwDoc::IsInsRegionAvailable( const SwPaM& rRange,
     sal_uInt16 nRet = 1;
     if( rRange.HasMark() )
     {
+        // a section must hold all or none of the start, separator and end of a fieldmark
+        std::vector<std::pair<SwNodeOffset, sal_Int32>> aBreaks;
+        sw::CalcBreaks(aBreaks, rRange, true);
+        if (!aBreaks.empty())
+            return 0;
+
         // See if we have a valid Section
         auto [pStart, pEnd] = rRange.StartEnd(); // SwPosition*
 
