@@ -20,11 +20,14 @@ class CellSelectionHandle extends CanvasSectionObject {
 	// True on the reference nearest to the formula selection.
 	active: boolean = false;
 	private readonly isStart: boolean;
+	private readonly isReference: boolean;
+	_showSection: boolean = true; // Store the internal show/hide section through forced text-editing hides...
 
-	constructor (name: string, isStart: boolean) {
+	constructor (name: string, isStart: boolean, isReference: boolean = false) {
         super(name);
 
 		this.isStart = isStart;
+		this.isReference = isReference;
 		this.sectionProperties.circleRadius = 10 * app.dpiScale;
 		this.size = [this.sectionProperties.circleRadius * 2, this.sectionProperties.circleRadius * 2];
 	}
@@ -90,5 +93,17 @@ class CellSelectionHandle extends CanvasSectionObject {
 			this.stopPropagating();
 			this.onDragEnd(point);
 		}
+	}
+
+	setShowSection(show: boolean | null) {
+		const prevShowSection = this._showSection;
+
+		if (!this.isReference && app.file.textCursor.visible) {
+			super.setShowSection(false);
+		} else {
+			super.setShowSection(show ?? prevShowSection);
+		}
+
+		this._showSection = show ?? prevShowSection;
 	}
 }

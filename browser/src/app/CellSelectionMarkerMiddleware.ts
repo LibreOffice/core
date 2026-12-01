@@ -75,10 +75,12 @@ class CellSelectionMarkers {
 			const start = new CellSelectionHandle(
 				'reference_handle_start_' + index,
 				true,
+				true,
 			);
 			const end = new CellSelectionHandle(
 				'reference_handle_end_' + index,
 				false,
+				true,
 			);
 			app.sectionContainer.addSection(start);
 			app.sectionContainer.addSection(end);

@@ -15,7 +15,7 @@
 
 /* global app cool RenderManager */
 /* global CellRangeMarkerSection FocusCellSection SplitterLinesSection */
-/* global LocalCellCursor */
+/* global LocalCellCursor CellSelectionMarkers */
 
 window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 	options: {
@@ -1609,6 +1609,11 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			this.insertMode = e.state.trim() === '' ? false: true;
 			if (!this.insertMode) {
 				app.setCursorVisibility(false);
+				CellSelectionMarkers.update();
+				const cellFillMarker = app.sectionContainer.getSectionWithName(
+					app.CSections.CellFillMarker.name,
+				);
+				cellFillMarker.setShowSection(null);
 				if (this._map._docLayer._cursorMarker)
 					this._map._docLayer._cursorMarker.remove();
 

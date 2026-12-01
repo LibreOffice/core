@@ -144,13 +144,15 @@ class AutoFillBaseSection extends CanvasSectionObject {
 	}
 
 	setShowSection(show: boolean | null) {
-		if (show !== null) this._showSection = show;
+		const prevShowSection = this._showSection;
 
 		if (app.map._permission === 'readonly') {
 			super.setShowSection(false);
 		} else {
-			super.setShowSection(this._showSection);
+			super.setShowSection(show ?? this._showSection);
 		}
+
+		this._showSection = show ?? prevShowSection;
 	}
 
 	public onDraw() {

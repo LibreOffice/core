@@ -17,8 +17,21 @@ app.definitions.CellFillMarkerSection = class CellFillMarkerSection extends (
 	processingOrder: number = app.CSections.CellFillMarker.processingOrder;
 	drawingOrder: number = app.CSections.CellFillMarker.drawingOrder;
 	zIndex: number = app.CSections.CellFillMarker.zIndex;
+	_showSection: boolean = true; // Store the internal show/hide section through forced text-editing hides...
 
 	constructor() {
 		super(app.CSections.CellFillMarker.name);
+	}
+
+	setShowSection(show: boolean | null) {
+		const prevShowSection = this._showSection;
+
+		if (app.file.textCursor.visible) {
+			super.setShowSection(false);
+		} else {
+			super.setShowSection(show ?? this._showSection);
+		}
+
+		this._showSection = show ?? prevShowSection;
 	}
 };

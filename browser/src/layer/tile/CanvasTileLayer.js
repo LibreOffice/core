@@ -1744,6 +1744,10 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			for (const held of LocalCaret.release())
 				this._onSelectionMessage(held);
 		app.setCursorVisibility(command ? true : false);
+		CellSelectionMarkers.update();
+		const cellfillMarkerSection = app.sectionContainer.getSectionWithName(app.CSections.CellFillMarker.name);
+		if (cellfillMarkerSection)
+			cellfillMarkerSection.setShowSection(null);
 		this._onUpdateCursor();
 		app.events.fire('TextCursorVisibility', { visible: app.file.textCursor.visible });
 	},
