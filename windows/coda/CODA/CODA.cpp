@@ -28,6 +28,7 @@
 #include <string_view>
 #include <thread>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include <Windows.h>
@@ -197,6 +198,10 @@ struct DocumentTab
     // The temporary copy of the remote document that the kit has open.
     std::string remoteCopyPath;
     bool isFirstPageLoaded = false;
+    // The main frame's navigation has started and not completed.
+    bool isNavigating = false;
+    // True from a login accepted during the first page's load until that load ends.
+    bool isLoadingAfterLogin = false;
     // A page opened this window with no address.
     bool isOpenedEmpty = false;
     std::string editorForm;
@@ -6943,6 +6948,8 @@ static void showLoginDialog(const LoginRequest& request)
 
     response->put_UserName(userName);
     response->put_Password(password);
+
+    account->isLoadingAfterLogin = !account->isFirstPageLoaded && account->isNavigating;
 }
 
 // The cool.html and bundled-file requests of an account window are answered by native code.
@@ -7060,6 +7067,7 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
 }
 
 // The about:blank of an empty window does not count as its first page.
+// A first page that fails after a login loads once more.
 static void finishAccountNavigation(int accountTabId,
                                     ICoreWebView2NavigationCompletedEventArgs* args)
 {
@@ -7071,7 +7079,44 @@ static void finishAccountNavigation(int accountTabId,
     }
 
     BOOL isSuccess = FALSE;
+    COREWEBVIEW2_WEB_ERROR_STATUS status = COREWEBVIEW2_WEB_ERROR_STATUS_UNKNOWN;
     args->get_IsSuccess(&isSuccess);
+    args->get_WebErrorStatus(&status);
+
+    if (!isSuccess)
+        LOG_DBG("The account window's page did not load, WebErrorStatus " << status);
+
+    // A page that asks for a login ends with this status while the login dialog is open.
+    const bool isLoginPrompted =
+        status == COREWEBVIEW2_WEB_ERROR_STATUS_VALID_AUTHENTICATION_CREDENTIALS_REQUIRED;
+    if (isLoginPrompted)
+    {
+        LOG_DBG("The account window waits for the user to log in");
+        return;
+    }
+
+    account->isNavigating = false;
+
+    int httpStatus = 0;
+    if (const auto args2 = wil::try_com_query<ICoreWebView2NavigationCompletedEventArgs2>(args))
+        args2->get_HttpStatusCode(&httpStatus);
+
+    const bool isAfterLogin = std::exchange(account->isLoadingAfterLogin, false);
+    const bool isCancelled = status == COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED;
+    const bool isNetworkError = !isSuccess && !isCancelled && httpStatus == 0;
+
+    // Chromium can send the NTLM login on a spare HTTP/2 connection, which IIS resets.
+    // The page then fails once, and a second load goes over HTTP/1.1 and works.
+    if (isAfterLogin && isNetworkError)
+    {
+        LOG_WRN("The account window's page failed after a login with WebErrorStatus " << status
+                << ", loading it again");
+        const bool isReloading = SUCCEEDED(account->webView->Reload());
+        if (isReloading)
+            return;
+
+        LOG_WRN("The account window's page was not loaded again");
+    }
 
     wil::unique_cotaskmem_string source;
     account->webView->get_Source(&source);
@@ -7142,6 +7187,9 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                                                ICoreWebView2NavigationStartingEventArgs* args)
                                     -> HRESULT
                                 {
+                                    if (DocumentTab* account = findTab(accountTabId))
+                                        account->isNavigating = true;
+
                                     keepOnIntegratorSite(accountTabId, args);
                                     return S_OK;
                                 })
