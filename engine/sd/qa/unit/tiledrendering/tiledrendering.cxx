@@ -6536,8 +6536,8 @@ bool isAreaInvalidated(const SdTestViewCallback& rView, const SdrObject& rObject
 }
 
 // A client sends the preview image of a video, and the video keeps the first one it is given.
-// The preview is derived data, so it leaves the undo list and the modified state alone, and
-// every view hears that the presentation info changed.
+// The preview is saved with the video, so the document is modified. It is derived data, so it
+// leaves the undo list alone. Every view hears that the presentation info changed.
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetVideoPoster)
 {
     SdXImpressDocument* pXImpressDocument = createDoc("SlideRenderingTest.odp");
@@ -6573,7 +6573,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetVideoPoster)
     CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, aPosterFile.open(osl_File_OpenFlag_Read));
     aPosterFile.close();
     osl::File::remove(aFirstFile);
-    CPPUNIT_ASSERT(!pXImpressDocument->GetDocShell()->IsModified());
+    CPPUNIT_ASSERT(pXImpressDocument->GetDocShell()->IsModified());
     CPPUNIT_ASSERT_EQUAL(nUndoActions,
                          pXImpressDocument->GetDoc()->GetUndoManager()->GetUndoActionCount());
     CPPUNIT_ASSERT(aView.m_nPresentationInfoChanged > nInfoChanges);
@@ -6584,7 +6584,9 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetVideoPoster)
     readJSON(aInfo, pXImpressDocument->getPresentationInfo());
     CPPUNIT_ASSERT(child_at(child_at(aInfo, "slides", 0), "videos", 0).get<bool>("hasPoster"));
 
-    // A second image, from another view that was slower, is dropped.
+    // A second image, from another view that was slower, is dropped, and the document stays as
+    // it is.
+    pXImpressDocument->GetDocShell()->SetModified(false);
     const OUString aSecondFile = writePosterFile(COL_BLUE);
     dispatchCommand(mxComponent, u".uno:SetVideoPoster"_ustr,
                     videoPosterArguments(aSecondFile, xVideo->GetUniqueID()));
@@ -6592,6 +6594,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetVideoPoster)
     osl::File::remove(aSecondFile);
     CPPUNIT_ASSERT_EQUAL(COL_RED,
                          xVideo->getMediaProperties().getGraphic().GetBitmap().GetPixelColor(0, 0));
+    CPPUNIT_ASSERT(!pXImpressDocument->GetDocShell()->IsModified());
 }
 
 // A video on the slide master takes a preview the same way, and the slides using the master
@@ -6622,7 +6625,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetVideoPosterOnMaster)
     osl::File::remove(aPosterFile);
 
     CPPUNIT_ASSERT(!xVideo->getMediaProperties().getGraphic().IsNone());
-    CPPUNIT_ASSERT(!pXImpressDocument->GetDocShell()->IsModified());
+    CPPUNIT_ASSERT(pXImpressDocument->GetDocShell()->IsModified());
     CPPUNIT_ASSERT(isAreaInvalidated(aView, *xVideo));
     CPPUNIT_ASSERT(aView.m_aWholePartInvalidations.empty());
     readJSON(aInfo, pXImpressDocument->getPresentationInfo());

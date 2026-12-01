@@ -65,6 +65,8 @@ describe(['tagdesktop'], 'Preview images for the videos of a file', function() {
 		cy.wrap(null).should(function() {
 			expect(videoOf(win).hasPoster).to.eq(true);
 		});
+		// The image is a change to the file, so the document has to be saved.
+		helper.waitForMapState('.uno:ModifiedStatus', 'true');
 
 		// The video has its image now, so its context menu no longer offers one.
 		helper.typeIntoDocument('{esc}');

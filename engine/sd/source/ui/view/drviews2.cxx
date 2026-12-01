@@ -4245,6 +4245,8 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
                     && pVideo->getMediaProperties().getGraphic().IsNone())
                 {
                     setVideoPoster(*pVideo, aGraphic);
+                    // The image is saved with the video, so the document has a change to save.
+                    rDoc.SetChanged();
                     if (const SdPage* pPage
                         = dynamic_cast<const SdPage*>(pVideo->getSdrPageFromSdrObject()))
                         invalidateVideoTiles(rDoc, GetDocSh(), *pPage, *pVideo);
