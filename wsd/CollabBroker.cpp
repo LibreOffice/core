@@ -615,6 +615,20 @@ void CollabBroker::removeExternalSession(const std::string& sessionId)
     }
 }
 
+void CollabBroker::addUploadedTime(std::string const & time) {
+    std::scoped_lock const lock(_mutex);
+    _uploadedTimes.push_back(time);
+    // Keep only the most recent few (the document has long taken over the time of an older one):
+    if (_uploadedTimes.size() > 4) {
+        _uploadedTimes.pop_front();
+    }
+}
+
+bool CollabBroker::isUploadedTime(std::string const & time) const {
+    std::scoped_lock const lock(_mutex);
+    return std::find(_uploadedTimes.begin(), _uploadedTimes.end(), time) != _uploadedTimes.end();
+}
+
 void CollabBroker::startExternalEditing(std::string const & sessionId) {
     std::scoped_lock const lock(_mutex);
     auto const it = _externalSessions.find(sessionId);
@@ -663,6 +677,10 @@ void CollabBroker::dumpState(std::ostream& os) const
         os << "\n    " << sessionId << ": userId " << Anonymizer::anonymize(session.userId)
            << ", username " << Anonymizer::anonymize(session.username) << ", editing "
            << session.editing << ", connection " << session.connection;
+    os << "\n  uploadedTimes [" << _uploadedTimes.size() << "]:";
+    for (std::string const & time: _uploadedTimes) {
+        os << ' ' << time;
+    }
     os << "\n  handlers [" << _handlers.size() << "]:";
     for (const auto& weakHandler : _handlers)
     {

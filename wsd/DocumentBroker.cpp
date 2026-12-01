@@ -1615,9 +1615,11 @@ bool DocumentBroker::download(
                 _storage->setLastModifiedTime(_storageManager.getLastModifiedServerTimeString());
             }
 #if !MOBILEAPP
-            else if (findCollabBroker(_docKey)) {
-                // A /cool/collab CollabBroker is live for this docKey, meaning a peer is mid-edit
-                // and may have uploaded via /cool/collab/put between the firstInstance
+            else if (std::shared_ptr<CollabBroker> const collab = findCollabBroker(_docKey);
+                     collab && collab->isUploadedTime(fileInfo.getLastModifiedServerTimeString()))
+            {
+                // A /cool/collab CollabBroker is live for this docKey, and a peer has uploaded
+                // this version via /cool/collab/put between the firstInstance
                 // CheckFileInfo and this one; treating that as "modified behind our back" would
                 // close the freshly-joining peer with documentconflict and tear down the kit, so
                 // accept the new value as authoritative instead:

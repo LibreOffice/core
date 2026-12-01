@@ -16,6 +16,7 @@
 #include <Poco/JSON/Object.h>
 
 #include <chrono>
+#include <deque>
 #include <iosfwd>
 #include <map>
 #include <memory>
@@ -160,6 +161,10 @@ class CollabBroker : public std::enable_shared_from_this<CollabBroker>
     };
     std::map<std::string, ExternalSession> _externalSessions;
 
+    // The last-modified times that storage gave for the most recent uploads through
+    // /cool/collab/put, the latest last:
+    std::deque<std::string> _uploadedTimes;
+
 public:
     CollabBroker(const std::string& docKey, const std::string& wopiSrc);
     ~CollabBroker();
@@ -270,6 +275,13 @@ public:
     /// Drop a previously-added external session and broadcast
     /// user_left.  Pushed in from DocumentBroker::removeSession.
     void removeExternalSession(const std::string& sessionId);
+
+    // Record the last-modified time that storage gave for an upload through /cool/collab/put:
+    void addUploadedTime(std::string const & time);
+
+    // Whether storage gave that last-modified time for one of the most recent uploads through
+    // /cool/collab/put:
+    bool isUploadedTime(std::string const & time) const;
 
     /// Append the broker state, with the state of each connected handler, to os.
     void dumpState(std::ostream& os) const;

@@ -16,6 +16,7 @@
 #include <Anonymizer.hpp>
 #include <wsd/COOLWSD.hpp>
 #include <wsd/ClientRequestDispatcher.hpp>
+#include <wsd/CollabBroker.hpp>
 #include <Common.hpp>
 #include <common/JailUtil.hpp>
 #include <common/SettingsSecrets.hpp>
@@ -728,6 +729,9 @@ void CollabFileProxy::answerUploaded(std::shared_ptr<TerminatingPoll> const & po
         if (!lastModifiedTime.empty())
         {
             const std::string docKey = RequestDetails::getDocKey(_wopiSrc);
+            if (std::shared_ptr<CollabBroker> const collab = findCollabBroker(docKey)) {
+                collab->addUploadedTime(lastModifiedTime);
+            }
             std::unique_lock<std::mutex> lock(DocBrokersMutex);
             auto it = DocBrokers.find(docKey);
             if (it != DocBrokers.end() && it->second)

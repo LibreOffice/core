@@ -1247,6 +1247,83 @@ private:
     std::size_t _putFileCount;
 };
 
+// A change in storage that no collab client uploaded is a conflict for a plain-COOL session that
+// joins while a collab client is connected:
+class UnitCollabOutsideChange: public WopiTestServer {
+public:
+    UnitCollabOutsideChange():
+        WopiTestServer("UnitCollabOutsideChange"), _phase(Phase::ConnectCollab) {}
+
+    void configure(Poco::Util::LayeredConfiguration & config) override {
+        WopiTestServer::configure(config);
+        config.setBool("client_document_loading.enable", true);
+    }
+
+    bool onDocumentLoaded(std::string const & message) override {
+        TST_LOG("Loaded: " << message);
+        if (_phase == Phase::WaitLoad) {
+            PHASE_TRANSITION(ChangeAndJoin);
+        }
+        return true;
+    }
+
+    bool onFilterSendWebSocketMessage(
+        std::string_view const message, WSOpCode const /*code*/, bool const /*flush*/,
+        int & /*unitReturn*/) override {
+        if (message.starts_with("close: documentconflict") && _phase == Phase::WaitConflict) {
+            TST_LOG("Received: " << message);
+            PHASE_TRANSITION(Done);
+            _collabWs->asyncShutdown();
+            passTest("The change in storage was a conflict despite the connected collab client");
+        }
+        return false;
+    }
+
+    void invokeWSDTest() override {
+        switch (_phase) {
+        case Phase::ConnectCollab: {
+            PHASE_TRANSITION(WaitCollabAuth);
+
+            Poco::URI const wopiURL(
+                getWopiHostURI()
+                + "/wopi/files/0?access_token=anything"
+                  "&testname=UnitCollabOutsideChange");
+            _collabWs = startCollabConnection(
+                socketPoll(), Uri::encode(wopiURL.toString()), "anything");
+            break;
+        }
+        case Phase::WaitCollabAuth: {
+            if (!pollCollabMessage(_collabWs, "user_list")) {
+                break;
+            }
+
+            PHASE_TRANSITION(WaitLoad);
+            initWebsocket("/wopi/files/0?access_token=anything");
+            WSD_CMD("load url=" + getWopiSrc());
+            break;
+        }
+        case Phase::ChangeAndJoin: {
+            PHASE_TRANSITION(WaitConflict);
+            setFileContent("Saved by someone else");
+            addWebSocket();
+            WSD_CMD_BY_CONNECTION_INDEX(1, "load url=" + getWopiSrc());
+            break;
+        }
+        case Phase::WaitLoad:
+        case Phase::WaitConflict:
+        case Phase::Done:
+            break;
+        }
+    }
+
+private:
+    enum class Phase {
+        ConnectCollab, WaitCollabAuth, WaitLoad, ChangeAndJoin, WaitConflict, Done
+    } _phase;
+
+    std::shared_ptr<http::WebSocketSession> _collabWs;
+};
+
 // An upload that is larger than storage.wopi.max_file_size allows does not reach the host:
 class UnitCollabUploadTooLarge: public WopiTestServer {
 public:
@@ -4284,13 +4361,14 @@ private:
 
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [43] { new UnitCollabProtocol(),
+    return new UnitBase* [44] { new UnitCollabProtocol(),
                                 new UnitCollabCheckFileInfoTransient(),
                                 new UnitCollabCheckFileInfoRetry(),
                                 new UnitCollabUploadRetry(), new UnitCollabUploadLanded(),
                                 new UnitCollabUploadReplaced(),
                                 new UnitCollabUploadTimestamp(), new UnitCollabUploadConflict(),
                                 new UnitCollabUploadConflictModified(),
+                                new UnitCollabOutsideChange(),
                                 new UnitCollabUploadTooLarge(),
                                 new UnitCollabUploadLock(
                                     { .name = "UnitCollabUploadLocked",
