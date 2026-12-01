@@ -1,9 +1,9 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "version": 7,
+  "version": 8,
   "metadata": {
-    "timestamp": "2026-11-25T09:23:11Z",
+    "timestamp": "2026-12-01T15:10:17Z",
     "supplier": {
       "name": "Collabora Productivity Ltd.",
       "url": [
@@ -15,12 +15,12 @@
         {
           "type": "application",
           "name": "grype",
-          "version": "0.118.0"
+          "version": "0.117.0"
         },
         {
           "type": "application",
           "name": "trivy",
-          "version": "0.74.0"
+          "version": "0.69.3"
         }
       ]
     },
@@ -41,30 +41,8 @@
       "description": "skia: SkRegion::setPath in Skia allows remote attackers to cause a denial of service (crash)",
       "analysis": {
         "state": "false_positive",
-        "detail": "The flaw is in SkRegion::setPath as shipped in Chrome 31 and was fixed upstream in 2013. The bundled snapshot is skia m142 (f4ed99d2443962782cf5f8b4dd27179f131e7cbe), thirteen years of release branches later. Flagged only because the CPE match treats skia as unversioned."
+        "detail": "The flaw is in SkRegion::setPath as shipped in Chrome 31 and was fixed upstream in 2013. The bundled snapshot is many years of release branches later. Flagged only because the CPE match treats skia as unversioned."
       }
-    },
-    {
-      "id": "CVE-2015-1239",
-      "description": "Double free in OpenJPEG j2k_read_ppm_v3 as bundled by 2015-era PDFium/Chrome",
-      "analysis": {
-        "state": "false_positive",
-        "detail": "Fixed upstream in OpenJPEG r2997 (2015). The bundled PDFium is the 8138 snapshot (2026), which has contained the fix for a decade."
-      }
-    },
-    {
-      "id": "CVE-2017-5436",
-      "description": "graphite2: heap buffer overflow in lz4::decompress",
-      "analysis": {
-        "state": "false_positive",
-        "detail": "Fixed upstream in graphite2 1.3.10 (2017); the bundled 1.3.15 contains the fix. Flagged only because of a sloppy NVD version range."
-      },
-      "properties": [
-        {
-          "name": "collabora:platforms",
-          "value": "server, windows, macos, snap"
-        }
-      ]
     },
     {
       "id": "CVE-2021-25630",
@@ -139,15 +117,6 @@
       }
     },
     {
-      "id": "CVE-2023-37769",
-      "description": "FPE in pixman's 'stress-test' test utility",
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw is in pixman's stress-test test program, not in the library; the test programs are neither built nor shipped.",
-        "justification": "code_not_present"
-      }
-    },
-    {
       "id": "CVE-2023-48314",
       "source": {
         "name": "Collabora Online security advisories",
@@ -184,43 +153,6 @@
       }
     },
     {
-      "id": "CVE-2023-52356",
-      "description": "libtiff: segfault in TIFFReadRGBATileExt() (DoS)",
-      "analysis": {
-        "state": "false_positive",
-        "detail": "Fixed upstream in January 2024, first released in libtiff 4.7.0; the bundled 4.7.2 contains the fix."
-      },
-      "properties": [
-        {
-          "name": "collabora:platforms",
-          "value": "server, windows, macos"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2023-6228",
-      "description": "libtiff: heap buffer overflow in the tiffcp utility",
-      "analysis": {
-        "state": "not_affected",
-        "detail": "Only the libtiff library is built and statically linked; the tiffcp command-line utility is neither built nor shipped.",
-        "justification": "code_not_present"
-      }
-    },
-    {
-      "id": "CVE-2023-6277",
-      "description": "libtiff: out-of-memory in TIFFOpen via a crafted file (DoS)",
-      "analysis": {
-        "state": "false_positive",
-        "detail": "Fixed upstream in November 2023, first released in libtiff 4.7.0; the bundled 4.7.2 contains the fix."
-      },
-      "properties": [
-        {
-          "name": "collabora:platforms",
-          "value": "server, windows, macos"
-        }
-      ]
-    },
-    {
       "id": "CVE-2024-25114",
       "source": {
         "name": "Collabora Online security advisories",
@@ -255,6 +187,25 @@
         "state": "resolved",
         "detail": "Published by Collabora as GHSA-hvhm-5c44-977x on 2024-08-23, severity High. Fixed in 22.05.23.1, 23.05.14.1, 24.04.4.3; this image ships a newer coolwsd version."
       }
+    },
+    {
+      "id": "CVE-2024-45045",
+      "source": {
+        "name": "Collabora Online security advisories",
+        "url": "https://github.com/CollaboraOnline/online/security/advisories/GHSA-78cg-rg4q-26qv"
+      },
+      "description": "Collabora Office for Android: JavaScript injection through URL-encoded values in links in documents",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "Published by Collabora as GHSA-78cg-rg4q-26qv on 2024-08-29, severity Medium. Fixed in 24.04.6.2. Only the Android app was affected, and its JavaScript interface is not part of this product."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos, flatpak, snap"
+        }
+      ]
     },
     {
       "id": "CVE-2024-5261",
@@ -294,6 +245,10 @@
         {
           "name": "collabora:platforms",
           "value": "server, windows, macos, flatpak, snap"
+        },
+        {
+          "name": "collabora:required-patches",
+          "value": "engine/external/redland/raptor/raptor-backport-unreleased-fixes.patch.1,engine/external/redland/raptor/CVE-2024-57823.patch.1"
         }
       ]
     },
@@ -308,6 +263,10 @@
         {
           "name": "collabora:platforms",
           "value": "server, windows"
+        },
+        {
+          "name": "collabora:required-patches",
+          "value": "engine/external/libxslt/77.patch.1"
         }
       ]
     },
@@ -345,38 +304,6 @@
       }
     },
     {
-      "id": "CVE-2025-50422",
-      "description": "cairo through 1.18.4: assertion failure in _cairo_ft_unscaled_font_fini (DoS)",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "code_not_reachable",
-        "detail": "The assertion failure is only known to be reachable through Poppler's cairo-ft usage ('as used in Poppler through 25.08.0'), and Poppler is not bundled - it was removed from this tree (the PDF import filter is PDFium-based, and configure/externals contain no trace of poppler). cairo's only consumer here is vcl, whose cairo-ft font lifecycle has no known path to this assertion. Worst case would be an assertion abort (DoS), as the bundled cairo is built without NDEBUG."
-      }
-    },
-    {
-      "id": "CVE-2025-6021",
-      "description": "libxml2: integer overflow in xmlBuildQName() leading to a stack buffer overflow",
-      "analysis": {
-        "state": "false_positive",
-        "detail": "Fixed upstream in libxml2 2.13.8/2.14.2 (2025); the bundled 2.15.4 contains the fix."
-      },
-      "properties": [
-        {
-          "name": "collabora:platforms",
-          "value": "server, windows"
-        }
-      ]
-    },
-    {
-      "id": "CVE-2025-6170",
-      "description": "libxml2: stack buffer overflow in the xmllint interactive shell",
-      "analysis": {
-        "state": "not_affected",
-        "detail": "Only the libxml2 library is shipped; the xmllint utility is neither built nor shipped.",
-        "justification": "code_not_present"
-      }
-    },
-    {
       "id": "CVE-2025-66208",
       "source": {
         "name": "Collabora Online security advisories",
@@ -388,6 +315,24 @@
         "detail": "Published by Collabora as GHSA-j3q6-q5pc-v5wf on 2025-12-03, severity Medium. Fixed in 25.04.702. The richdocumentscode proxy (proxy.php) lives in the separate CollaboraOnline/richdocumentscode repository and is not installed in this image - it is fetched only by the cypress proxy tests (cypress_test/Makefile.am:135).",
         "justification": "code_not_present"
       }
+    },
+    {
+      "id": "CVE-2025-71436",
+      "description": "raptor: heap buffer overflow from a language tag of 256 bytes or more truncated to an unsigned char",
+      "analysis": {
+        "state": "resolved_with_pedigree",
+        "detail": "Only the RDF/XML parser is built (--enable-parsers=rdfxml), so the Turtle, TriG, N-Triples and N-Quads parsers named in the report are not present. The RDF/XML parser passes xml:lang through the same truncating raptor_new_term_from_literal(), so it is not yet shown to be unreachable. No fixed version is known yet."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos"
+        },
+        {
+          "name": "collabora:required-patches",
+          "value": "engine/external/redland/raptor/raptor-backport-unreleased-fixes.patch.1"
+        }
+      ]
     },
     {
       "id": "CVE-2025-7425",
@@ -405,6 +350,94 @@
       ]
     },
     {
+      "id": "CVE-2026-103995",
+      "description": "python: http.client handles non-hex or negative chunk sizes incorrectly",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The bundled Python runs Python macros and scripting. Fixed upstream in Python 3.16.0."
+      }
+    },
+    {
+      "id": "CVE-2026-107493",
+      "description": "openssl: a failed PEM_X509_INFO_read_bio_ex() frees the entries of a stack passed in by the caller but leaves them in it",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only callers that pass an existing stack are affected. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. The engine and Python never call PEM_X509_INFO_read_bio_ex() or its variants, and libcurl calls PEM_X509_INFO_read_bio() with a NULL stack only. Fixed upstream in openssl 3.5.10."
+      }
+    },
+    {
+      "id": "CVE-2026-107494",
+      "description": "openssl: a QUIC peer can make the stack queue an unlimited number of RETIRE_CONNECTION_ID frames",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "QUIC is not used. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses the OpenSSL QUIC API, and libcurl is built without HTTP/3 (--without-ngtcp2, --without-quiche)."
+      }
+    },
+    {
+      "id": "CVE-2026-107496",
+      "description": "openssl: CMS encryption to an EC certificate whose group order is 1 loops indefinitely",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only callers of CMS_encrypt() and CMS_encrypt_ex() are affected. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them calls these functions."
+      }
+    },
+    {
+      "id": "CVE-2026-107784",
+      "description": "python: on Windows the tarfile extraction filters accept member names with a drive but no root",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "requires_environment",
+        "detail": "Only Windows is affected. Fixed upstream in Python 3.16.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107784",
+      "description": "python: on Windows the tarfile extraction filters accept member names with a drive but no root",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The flaw applies on Windows. The bundled Python runs Python macros and scripting. No argument yet that no shipped script extracts an untrusted tar archive to a relative destination. Fixed upstream in Python 3.16.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "windows"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107928",
+      "description": "curl: with GnuTLS, a WebSocket server can make curl send memory past its send buffer",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "libcurl is built with OpenSSL on Linux and macOS and with Schannel on Windows, never with GnuTLS. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107929",
+      "description": "curl: a CURLOPT_INTERFACE binding with a prefix is not part of the connection reuse key",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "The engine never sets CURLOPT_INTERFACE. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
       "id": "CVE-2026-110447",
       "source": {
         "name": "Collabora Online security advisories",
@@ -418,34 +451,154 @@
       }
     },
     {
-      "id": "CVE-2026-15310",
-      "description": "Python: zipfile decompresses bzip2/LZMA/zstd members without a max_length bound",
+      "id": "CVE-2026-113679",
+      "description": "harfbuzz: out-of-bounds write in the experimental WebAssembly shaper",
       "analysis": {
         "state": "not_affected",
-        "detail": "Python scripting is optional (the pyuno packages are separate and excluded from the container image unless built with 'withpython') and macro execution is disabled by default (security.enable_macros_execution); no product code uses this module, it is only reachable from user-authored macros.",
-        "justification": "requires_configuration"
+        "justification": "code_not_present",
+        "detail": "The WebAssembly shaper is not built. The bundled harfbuzz is configured with -Dauto_features=disabled and does not enable the wasm option. Fixed upstream in harfbuzz 15.0.0."
       },
       "properties": [
         {
           "name": "collabora:platforms",
-          "value": "server"
+          "value": "server, windows, macos"
         }
       ]
     },
     {
-      "id": "CVE-2026-19672",
-      "description": "Python: tarfile can create directories outside the extraction path on POSIX",
+      "id": "CVE-2026-113680",
+      "description": "harfbuzz: NULL pointer dereference in the host imports of the experimental WebAssembly shaper",
       "analysis": {
         "state": "not_affected",
-        "detail": "Python scripting is optional (the pyuno packages are separate and excluded from the container image unless built with 'withpython') and macro execution is disabled by default (security.enable_macros_execution); no product code uses this module, it is only reachable from user-authored macros.",
-        "justification": "requires_configuration"
+        "justification": "code_not_present",
+        "detail": "The WebAssembly shaper is not built. The bundled harfbuzz is configured with -Dauto_features=disabled and does not enable the wasm option. Fixed upstream in harfbuzz 15.0.0."
       },
       "properties": [
         {
           "name": "collabora:platforms",
-          "value": "server"
+          "value": "server, windows, macos"
         }
       ]
+    },
+    {
+      "id": "CVE-2026-115559",
+      "description": "python: imaplib STARTTLS keeps plaintext bytes read before the handshake",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The bundled Python runs Python macros and scripting. Fixed upstream in Python 3.16.0."
+      }
+    },
+    {
+      "id": "CVE-2026-115791",
+      "description": "python: the tarfile and zipfile command line interfaces can run an extracted script that shadows the standard library",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "Only python -m tarfile, python -m zipfile and python -m gzip are affected. Fixed upstream in Python 3.16.0."
+      }
+    },
+    {
+      "id": "CVE-2026-116566",
+      "description": "python: socket.getaddrinfo() accepts null bytes in host and port and truncates them",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The bundled Python runs Python macros and scripting. Fixed upstream in Python 3.16.0."
+      }
+    },
+    {
+      "id": "CVE-2026-119170",
+      "description": "python: regression in how hashlib enforces FIPS algorithms in 3.14.10",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "requires_configuration",
+        "detail": "Only users running OpenSSL in FIPS mode are affected. The bundled openssl is built without the FIPS provider (no enable-fips), so the bundled Python cannot run in FIPS mode. Fixed upstream in Python 3.14.11."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119586",
+      "description": "sqlite: the command line shell's .recover command emits dot-commands planted in the schema",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "The flaw is in the sqlite3 command line shell. Only the library is built, as a static library from the amalgamation sqlite3.c, and the shell is not part of any product. No fixed version is known yet."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-121482",
+      "description": "openssl: verifying crafted CMS or PKCS#7 SignedData with CRL checking enabled takes CPU time that grows with the square of the message size",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only callers of CMS_verify() and PKCS7_verify() are affected. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them calls these functions. Fixed upstream in openssl 3.5.10."
+      }
+    },
+    {
+      "id": "CVE-2026-124249",
+      "description": "python: http.cookiejar lets an expired Set-Cookie delete cookies of other domains",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The bundled Python runs Python macros and scripting. Fixed upstream in Python 3.16.0a2."
+      }
+    },
+    {
+      "id": "CVE-2026-124709",
+      "description": "openssl: a QUIC server keeps the state of a rejected stream that the peer reset",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "QUIC is not used. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses the OpenSSL QUIC API, and libcurl is built without HTTP/3 (--without-ngtcp2, --without-quiche)."
+      }
+    },
+    {
+      "id": "CVE-2026-130163",
+      "source": {
+        "name": "Collabora Online security advisories",
+        "url": "https://github.com/CollaboraOnline/online/security/advisories/GHSA-m33r-gr95-hh9m"
+      },
+      "description": "coolwsd: reflected cross-site scripting in the admin console through the RouteToken parameter",
+      "analysis": {
+        "state": "resolved",
+        "detail": "Published by Collabora as GHSA-m33r-gr95-hh9m on 2026-11-19, severity Medium. Fixed in 24.04.19.3, 25.04.13.3, 26.04.3.3; this image ships a newer coolwsd version."
+      }
+    },
+    {
+      "id": "CVE-2026-130172",
+      "source": {
+        "name": "Collabora Online security advisories",
+        "url": "https://github.com/CollaboraOnline/online/security/advisories/GHSA-f8w5-mp79-798x"
+      },
+      "description": "coolwsd: Content-Security-Policy bypass through the buy_product parameter",
+      "analysis": {
+        "state": "resolved",
+        "detail": "Published by Collabora as GHSA-f8w5-mp79-798x on 2026-11-20, severity Medium. Fixed in 24.04.19.3, 25.04.13.3, 26.04.4.3; this image ships a newer coolwsd version."
+      }
+    },
+    {
+      "id": "CVE-2026-16052",
+      "description": "python: http.cookies.Morsel accepts semicolons in attribute values",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The bundled Python runs Python macros and scripting. Fixed upstream in Python 3.16.0."
+      }
+    },
+    {
+      "id": "CVE-2026-19552",
+      "description": "python: ssl.get_server_certificate() does not check the certificate identity when ca_certs is given",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The bundled Python runs Python macros and scripting. Fixed upstream in Python 3.16.0a2. engine/download.lst has Python-3.14.10."
+      }
     },
     {
       "id": "CVE-2026-23623",
@@ -464,7 +617,16 @@
       "description": "openssl: A certificate with many nameRelativeToCRLIssuer CRL distribution points causes disproportionate heap growth when OpenSSL caches X.509 extensions",
       "analysis": {
         "state": "in_triage",
-        "detail": "Collabora security assessment: low severity for this product, with no argument that the code is unreachable, so it stands until openssl is updated. Fixed upstream in openssl 3.5.9, released 2026-09-29. Re-checked on 2026-11-18: 3.5.9 is still the newest 3.5 release, and engine/download.lst still has openssl-3.5.8."
+        "detail": "Collabora security assessment: low severity for this product, with no argument that the code is unreachable, so it stands until openssl is updated. Fixed upstream in openssl 3.5.9, released 2026-09-29. Re-checked on 2026-12-01: openssl 3.5.10 is out as well, and engine/download.lst still has openssl-3.5.8."
+      }
+    },
+    {
+      "id": "CVE-2026-35190",
+      "description": "openssl: a TLS 1.3 server with the Suite B certificate flag reads past a fixed group list",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only servers that call SSL_CTX_set_cert_flags() with a Suite B flag are affected. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them calls SSL_CTX_set_cert_flags(). Fixed upstream in openssl 3.5.10."
       }
     },
     {
@@ -473,7 +635,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: QUIC is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: QUIC is not used by Collabora products, so the vulnerable code is never reached. Rated low severity. Fixed upstream in openssl 3.5.9."
       }
     },
     {
@@ -482,7 +644,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: QUIC is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: QUIC is not used by Collabora products, so the vulnerable code is never reached. Rated low severity. Fixed upstream in openssl 3.5.9."
       }
     },
     {
@@ -496,20 +658,6 @@
         "state": "resolved",
         "detail": "Published by Collabora as GHSA-27j2-3cqv-cc5q on 2026-06-24, severity Medium. Fixed in 24.04.18, 25.04.11; this image ships a newer coolwsd version."
       }
-    },
-    {
-      "id": "CVE-2026-4775",
-      "description": "libtiff: signed integer overflow in putcontig8bitYCbCr44tile leading to heap overflow in YCbCr tile decoding",
-      "analysis": {
-        "state": "false_positive",
-        "detail": "The bundled tiff-4.7.2 tarball already contains the upstream fix (libtiff commit 782a11d6, 'prevent integer overflow ... in YCbCr tile decoding functions'): all four affected 'incr' computations are the fixed const tmsize_t form. Verified in the tarball source; the advisory's version range is inaccurate."
-      },
-      "properties": [
-        {
-          "name": "collabora:platforms",
-          "value": "server, windows, macos"
-        }
-      ]
     },
     {
       "id": "CVE-2026-48164",
@@ -528,7 +676,7 @@
       "description": "openssl: The generic elliptic-curve scalar multiplication used for ECDSA and SM2 signature operations with curves that do not have a dedicated implementation leaks information\u2026",
       "analysis": {
         "state": "in_triage",
-        "detail": "Collabora security assessment: low severity for this product, with no argument that the code is unreachable, so it stands until openssl is updated. Fixed upstream in openssl 3.5.9, released 2026-09-29. Re-checked on 2026-11-18: 3.5.9 is still the newest 3.5 release, and engine/download.lst still has openssl-3.5.8."
+        "detail": "Collabora security assessment: low severity for this product, with no argument that the code is unreachable, so it stands until openssl is updated. Fixed upstream in openssl 3.5.9, released 2026-09-29. Re-checked on 2026-12-01: openssl 3.5.10 is out as well, and engine/download.lst still has openssl-3.5.8."
       }
     },
     {
@@ -537,7 +685,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: QUIC is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: QUIC is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity. Fixed upstream in openssl 3.5.9."
       }
     },
     {
@@ -545,7 +693,7 @@
       "description": "openssl: A non-constant-time optimized implementation of scalar point multiplication is used for SM2 private key operations on ARM64 and RISC-V platforms",
       "analysis": {
         "state": "in_triage",
-        "detail": "Collabora security assessment: low severity, and only the ARM and RISC-V implementations are affected. We publish an arm64 image, so this is not dismissed as inapplicable. Fixed upstream in openssl 3.5.9, released 2026-09-29. Re-checked on 2026-11-18: 3.5.9 is still the newest 3.5 release, and engine/download.lst still has openssl-3.5.8."
+        "detail": "Collabora security assessment: low severity, and only the ARM and RISC-V implementations are affected. We publish an arm64 image, so this is not dismissed as inapplicable. Fixed upstream in openssl 3.5.9, released 2026-09-29. Re-checked on 2026-12-01: openssl 3.5.10 is out as well, and engine/download.lst still has openssl-3.5.8."
       }
     },
     {
@@ -566,7 +714,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: SSL_set_SSL_CTX is never called by Collabora Online, so the vulnerable path is not reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: SSL_set_SSL_CTX is never called by Collabora products, so the vulnerable path is not reached. Rated low severity. Fixed upstream in openssl 3.5.9."
       }
     },
     {
@@ -575,7 +723,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: QUIC is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: QUIC is not used by Collabora products, so the vulnerable code is never reached. Rated low severity. Fixed upstream in openssl 3.5.9."
       }
     },
     {
@@ -584,7 +732,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: the CMP protocol is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: the CMP protocol is not used by Collabora products, so the vulnerable code is never reached. Rated low severity. Fixed upstream in openssl 3.5.9."
       }
     },
     {
@@ -593,7 +741,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: DTLS is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: DTLS is not used by Collabora products, so the vulnerable code is never reached. Rated low severity. Fixed upstream in openssl 3.5.9."
       }
     },
     {
@@ -613,7 +761,7 @@
       "description": "openssl: SM2 signature generation uses non-constant-time arithmetic on secret values, forming a timing side-channel",
       "analysis": {
         "state": "in_triage",
-        "detail": "Collabora security assessment: low severity for this product, with no argument that the code is unreachable, so it stands until openssl is updated. Fixed upstream in openssl 3.5.9, released 2026-09-29. Re-checked on 2026-11-18: 3.5.9 is still the newest 3.5 release, and engine/download.lst still has openssl-3.5.8."
+        "detail": "Collabora security assessment: low severity for this product, with no argument that the code is unreachable, so it stands until openssl is updated. Fixed upstream in openssl 3.5.9, released 2026-09-29. Re-checked on 2026-12-01: openssl 3.5.10 is out as well, and engine/download.lst still has openssl-3.5.8."
       }
     },
     {
@@ -622,7 +770,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: DTLS is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: DTLS is not used by Collabora products, so the vulnerable code is never reached. Rated low severity. Fixed upstream in openssl 3.5.9."
       }
     },
     {
@@ -631,7 +779,381 @@
       "analysis": {
         "state": "not_affected",
         "justification": "code_not_reachable",
-        "detail": "Collabora security assessment: QUIC is not used by Collabora Online, so the vulnerable code is never reached. Rated low severity for this product. Fixed upstream in openssl 3.5.9."
+        "detail": "Collabora security assessment: QUIC is not used by Collabora products, so the vulnerable code is never reached. Rated low severity. Fixed upstream in openssl 3.5.9."
+      }
+    },
+    {
+      "id": "CVE-2026-84786",
+      "description": "openssl: a DANE-enabled TLS client can dereference a NULL pointer with an unusual mix of TLSA records",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only clients that enable DANE are affected. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses the DANE API. Fixed upstream in openssl 3.5.10."
+      }
+    },
+    {
+      "id": "CVE-2026-86410",
+      "description": "curl: the command line tool skips SSH host verification for SFTP or SCP reached through a redirect",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "The flaw is in the curl command line tool. Only libcurl is shipped. The curl command line tool is not part of any product, the build packages only the libcurl shared library on every platform. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-86412",
+      "description": "curl: a server can set a cookie that is written to a cookie jar but cannot be read back, which empties the jar",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only a cookie jar file is affected. The engine enables the cookie engine with an empty CURLOPT_COOKIEFILE and never sets CURLOPT_COOKIEJAR, so no cookie jar is written or read. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-86413",
+      "description": "curl: Negotiate authentication with the ambient user can pass credentials to another origin after a redirect",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "Negotiate needs GSSAPI, and libcurl is built --without-gssapi on Linux and macOS (configure.ac defaults --with-gssapi to no). The Windows build has Negotiate through SSPI and the engine's WebDAV code offers it, so the Windows build is not covered here. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-86413",
+      "ratings": [
+        {
+          "source": {
+            "name": "curl",
+            "url": "https://curl.se/docs/CVE-2026-86413.json"
+          },
+          "severity": "low",
+          "method": "other",
+          "justification": "Severity from the curl project's own advisory. The 9.1 CVSS vector in NVD is the CISA-ADP enrichment and ignores the preconditions."
+        }
+      ],
+      "description": "curl: Negotiate authentication with the ambient user can pass credentials to another origin after a redirect",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The Windows build of libcurl has Negotiate through SSPI (CURL_WINDOWS_SSPI=ON), and the engine's WebDAV code offers CURLAUTH_NEGOTIATE for system authentication, so the flawed code is reachable. It stands until curl is updated. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "windows"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-86414",
+      "ratings": [
+        {
+          "source": {
+            "name": "curl",
+            "url": "https://curl.se/docs/CVE-2026-86414.json"
+          },
+          "severity": "low",
+          "method": "other",
+          "justification": "Severity from the curl project's own advisory. The 9.1 CVSS vector in NVD is the CISA-ADP enrichment and ignores the preconditions."
+        }
+      ],
+      "description": "curl: an HTTP proxy can obtain the origin's credentials by answering CONNECT with 401 instead of 407",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The engine's WebDAV code sets a proxy and allows CURLAUTH_ANY for the origin, so Basic credentials for the origin can be exposed to a malicious proxy. It stands until curl is updated. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-86415",
+      "description": "curl: a cached Schannel connection with an automatic client certificate can be reused after a redirect to another origin",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "The engine sets CURLOPT_SSL_OPTIONS to CURLSSLOPT_REVOKE_BEST_EFFORT only and never enables CURLSSLOPT_AUTO_CLIENT_CERT. Only the Windows build uses Schannel. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-87861",
+      "description": "curl: a request can be sent over a connection that Negotiate authenticated for another origin",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "Negotiate needs GSSAPI, and libcurl is built --without-gssapi on Linux and macOS (configure.ac defaults --with-gssapi to no). The Windows build has Negotiate through SSPI and the engine's WebDAV code offers it, so the Windows build is not covered here. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-87861",
+      "ratings": [
+        {
+          "source": {
+            "name": "curl",
+            "url": "https://curl.se/docs/CVE-2026-87861.json"
+          },
+          "severity": "low",
+          "method": "other",
+          "justification": "Severity from the curl project's own advisory. The 9.1 CVSS vector in NVD is the CISA-ADP enrichment and ignores the preconditions."
+        }
+      ],
+      "description": "curl: a request can be sent over a connection that Negotiate authenticated for another origin",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The Windows build of libcurl has Negotiate through SSPI (CURL_WINDOWS_SSPI=ON), and the engine's WebDAV code offers CURLAUTH_NEGOTIATE for system authentication, so the flawed code is reachable. It stands until curl is updated. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "windows"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-87862",
+      "description": "curl: importing an includeSubDomains parent HSTS entry before a child entry drops the child",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only the HSTS cache file is affected. The engine never sets CURLOPT_HSTS or CURLOPT_HSTSREADFUNCTION, so libcurl reads and writes no HSTS cache. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-87863",
+      "description": "curl: an extreme HSTS max-age makes saving the HSTS cache file fail and leaves the file empty",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only the HSTS cache file is affected. The engine never sets CURLOPT_HSTS or CURLOPT_HSTSWRITEFUNCTION, so libcurl reads and writes no HSTS cache. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-87865",
+      "description": "curl: with libssh2 and a hashed known_hosts file, a host key mismatch is reported as a missing key",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "libcurl is configured --without-libssh2 and --without-libssh on Linux and macOS, so it has no SSH support there."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-87866",
+      "description": "curl: with wolfSSL, a pinned public key can match a key the TLS peer does not hold",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "libcurl is built with OpenSSL on Linux and macOS and with Schannel on Windows, never with wolfSSL. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-88822",
+      "description": "openssl: QUIC peer address detection can use uninitialized stack data as the destination address",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "QUIC is not used. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses the OpenSSL QUIC API, and libcurl is built without HTTP/3 (--without-ngtcp2, --without-quiche). Fixed upstream in openssl 3.5.10."
+      }
+    },
+    {
+      "id": "CVE-2026-88823",
+      "description": "openssl: an empty AES-GCM-SIV AAD update discards the AAD supplied before it",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only users of AES-GCM-SIV are affected. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses AES-GCM-SIV. Fixed upstream in openssl 3.5.10."
+      }
+    },
+    {
+      "id": "CVE-2026-92386",
+      "description": "curl: a long cookie written to a cookie jar makes a later read of the jar stop early",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only a cookie jar file is affected. The engine enables the cookie engine with an empty CURLOPT_COOKIEFILE and never sets CURLOPT_COOKIEJAR, so no cookie jar is written or read. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-92387",
+      "description": "curl: an FTP, IMAP, POP3 or SMTP server can bypass the transfer timeout by never sending the final response line",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "FTP, IMAP, POP3 and SMTP support are disabled in the libcurl build on every platform. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-92388",
+      "description": "curl: a failed FTP wildcard LIST leaves the easy handle in a corrupt state",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "FTP support is disabled in the libcurl build on every platform (--disable-ftp, CURL_DISABLE_FTP). Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-92389",
+      "description": "curl: a TFTP server can force a download into transmit mode and make libcurl send stale upload data",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "TFTP support is disabled in the libcurl build on every platform (--disable-tftp, CURL_DISABLE_TFTP). The scanner lists fixes in curl 8.14.3, 8.16.2 and 8.20.2."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, windows, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-92390",
+      "description": "curl: the command line tool's --remote-header-name can overwrite an existing local file",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "The flaw is in the curl command line tool. Only libcurl is shipped. The curl command line tool is not part of any product, the build packages only the libcurl shared library on every platform. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-92391",
+      "description": "curl: a deeply nested multipart MIME structure overflows the stack in curl_mime_free",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "The structure must be built through the curl MIME API, which the engine never calls. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-92392",
+      "description": "curl: an HTTP/2 RST_STREAM during an upload causes a use after free",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "libcurl is configured --without-nghttp2 on Linux and macOS, so it has no HTTP/2 support there. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-94265",
+      "description": "curl: a redirect to a URL with userinfo can make curl send a Negotiate ticket to an untrusted host",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_present",
+        "detail": "Negotiate needs GSSAPI, and libcurl is built --without-gssapi on Linux and macOS (configure.ac defaults --with-gssapi to no). The Windows build has Negotiate through SSPI and the engine's WebDAV code offers it, so the Windows build is not covered here. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "server, macos"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-94265",
+      "ratings": [
+        {
+          "source": {
+            "name": "curl",
+            "url": "https://curl.se/docs/CVE-2026-94265.json"
+          },
+          "severity": "low",
+          "method": "other",
+          "justification": "Severity from the curl project's own advisory. The 9.1 CVSS vector in NVD is the CISA-ADP enrichment and ignores the preconditions."
+        }
+      ],
+      "description": "curl: a redirect to a URL with userinfo can make curl send a Negotiate ticket to an untrusted host",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "The Windows build of libcurl has Negotiate through SSPI (CURL_WINDOWS_SSPI=ON), and the engine's WebDAV code offers CURLAUTH_NEGOTIATE for system authentication, so the flawed code is reachable. It stands until curl is updated. Fixed upstream in curl 8.23.0."
+      },
+      "properties": [
+        {
+          "name": "collabora:platforms",
+          "value": "windows"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-94266",
+      "ratings": [
+        {
+          "source": {
+            "name": "curl",
+            "url": "https://curl.se/docs/CVE-2026-94266.json"
+          },
+          "severity": "low",
+          "method": "other",
+          "justification": "Severity from the curl project's own advisory. The 7.5 CVSS vector in NVD is the CISA-ADP enrichment and ignores the preconditions."
+        }
+      ],
+      "description": "curl: CURLINFO_EFFECTIVE_URL can return a URL with credentials that neither the request nor the redirect contained",
+      "analysis": {
+        "state": "in_triage",
+        "detail": "No argument yet that the engine never logs or shows the effective URL. It stands until curl is updated. Fixed upstream in curl 8.23.0."
+      }
+    },
+    {
+      "id": "CVE-2026-95690",
+      "description": "openssl: crafted out-of-sequence DTLS handshake fragments allocate a large reassembly buffer each",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "DTLS is not used. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses DTLS. Fixed upstream in openssl 3.5.10."
+      }
+    },
+    {
+      "id": "CVE-2026-95691",
+      "description": "openssl: a retransmitted QUIC CRYPTO frame causes a use after free in the QUIC client",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "QUIC is not used. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses the OpenSSL QUIC API, and libcurl is built without HTTP/3 (--without-ngtcp2, --without-quiche). Fixed upstream in openssl 3.5.10."
+      }
+    },
+    {
+      "id": "CVE-2026-95692",
+      "description": "openssl: an AES-GCM-SIV IV shorter than the nonce length causes a heap out-of-bounds read",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "code_not_reachable",
+        "detail": "Only users of AES-GCM-SIV are affected. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses AES-GCM-SIV. Fixed upstream in openssl 3.5.10."
       }
     },
     {
@@ -648,7 +1170,7 @@
       "description": "dompurify: DOMPurify: IN_PLACE returns a force-removed rawtext root whose text carries attacker markup \u2014 pure HTML reparse executes",
       "analysis": {
         "state": "not_affected",
-        "detail": "The flaw needs IN_PLACE mode. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. Fixed in 3.4.16. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current). ",
+        "detail": "The flaw needs IN_PLACE mode. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. Fixed in 3.4.16. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current).",
         "justification": "requires_configuration"
       }
     },
@@ -667,7 +1189,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "requires_configuration",
-        "detail": "The flaw needs PARSER_MEDIA_TYPE set to application/xhtml+xml. No DOMPurify call or setConfig in the browser client sets PARSER_MEDIA_TYPE, so every call parses as text/html, where the attribute name is lowercased and the guard works. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current). "
+        "detail": "The flaw needs PARSER_MEDIA_TYPE set to application/xhtml+xml. No DOMPurify call or setConfig in the browser client sets PARSER_MEDIA_TYPE, so every call parses as text/html, where the attribute name is lowercased and the guard works. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current)."
       }
     },
     {
@@ -685,7 +1207,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "requires_configuration",
-        "detail": "The flaw needs SAFE_FOR_TEMPLATES together with RETURN_DOM, RETURN_DOM_FRAGMENT or IN_PLACE. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets any of these options. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current). "
+        "detail": "The flaw needs SAFE_FOR_TEMPLATES together with RETURN_DOM, RETURN_DOM_FRAGMENT or IN_PLACE. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets any of these options. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current)."
       }
     },
     {
@@ -703,7 +1225,7 @@
       "analysis": {
         "state": "not_affected",
         "justification": "requires_configuration",
-        "detail": "The flaw needs IN_PLACE mode and a hook that removes a parent or a sibling node. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. The two hooks the client registers, uponSanitizeAttribute and afterSanitizeAttributes, only set attributes and never remove a node. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current). "
+        "detail": "The flaw needs IN_PLACE mode and a hook that removes a parent or a sibling node. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. The two hooks the client registers, uponSanitizeAttribute and afterSanitizeAttributes, only set attributes and never remove a node. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current)."
       }
     },
     {
@@ -720,7 +1242,7 @@
       "description": "dompurify: DOMPurify: IN_PLACE: node-removing afterSanitize hook leaves detached subtree event handlers armed, causing DOM XSS",
       "analysis": {
         "state": "not_affected",
-        "detail": "The flaw needs IN_PLACE mode and a hook that removes a node. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. The two hooks the client registers, uponSanitizeAttribute and afterSanitizeAttributes, only set attributes and never remove a node. Fixed in 3.4.16. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current). ",
+        "detail": "The flaw needs IN_PLACE mode and a hook that removes a node. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. The two hooks the client registers, uponSanitizeAttribute and afterSanitizeAttributes, only set attributes and never remove a node. Fixed in 3.4.16.",
         "justification": "requires_configuration"
       }
     }
