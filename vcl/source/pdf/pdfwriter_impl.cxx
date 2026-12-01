@@ -1656,7 +1656,7 @@ std::map< sal_Int32, sal_Int32 > PDFWriterImpl::emitSystemFont( const vcl::font:
     aInfo.m_aFontBBox = tools::Rectangle( Point( -200, -200 ), Size( 1700, 1700 ) );
     aInfo.m_aPSName = pFace->GetFamilyName();
 
-    sal_Int32 pWidths[256] = { 0 };
+    double pWidths[256] = { 0 };
     const LogicalFontInstance* pFontInstance = rEmbed.m_pFontInstance;
     auto nUPEM = pFace->UnitsPerEm();
     for( sal_Ucs c = 32; c < 256; c++ )
@@ -1693,7 +1693,7 @@ std::map< sal_Int32, sal_Int32 > PDFWriterImpl::emitSystemFont( const vcl::font:
                           "/Widths[" );
             for( int i = 32; i < 256; i++ )
             {
-                aLine.append( pWidths[i] );
+                appendDouble( pWidths[i], aLine, 3 );
                 aLine.append( ((i&15) == 15) ? "\n" : " " );
             }
             aLine.append( "]\n"
@@ -1712,7 +1712,7 @@ std::map< sal_Int32, sal_Int32 > PDFWriterImpl::emitSystemFont( const vcl::font:
 
 namespace
 {
-uint32_t fillSubsetArrays(const FontEmit& rSubset, sal_GlyphId* pGlyphIds, sal_Int32* pWidths,
+uint32_t fillSubsetArrays(const FontEmit& rSubset, sal_GlyphId* pGlyphIds, double* pWidths,
                           sal_uInt8* pEncoding, sal_Int32* pEncToUnicodeIndex,
                           sal_Int32* pCodeUnitsPerGlyph, std::vector<sal_Ucs>& rCodeUnits,
                           sal_Int32& nToUnicodeStream)
@@ -1771,7 +1771,7 @@ bool PDFWriterImpl::emitType3Font(const vcl::font::PhysicalFontFace* pFace,
     for (auto& rSubset : rType3Font.m_aSubsets)
     {
         sal_GlyphId pGlyphIds[256] = {};
-        sal_Int32 pWidths[256];
+        double pWidths[256];
         sal_uInt8 pEncoding[256] = {};
         sal_Int32 pEncToUnicodeIndex[256] = {};
         sal_Int32 pCodeUnitsPerGlyph[256] = {};
@@ -2420,7 +2420,7 @@ bool PDFWriterImpl::emitFonts()
         for (auto & s_subset :subset.second.m_aSubsets)
         {
             sal_GlyphId pGlyphIds[ 256 ] = {};
-            sal_Int32 pWidths[ 256 ];
+            double pWidths[ 256 ];
             sal_uInt8 pEncoding[ 256 ] = {};
             sal_Int32 pEncToUnicodeIndex[ 256 ] = {};
             sal_Int32 pCodeUnitsPerGlyph[ 256 ] = {};
@@ -2541,7 +2541,7 @@ bool PDFWriterImpl::emitFonts()
                     aCIDLine.append("/W[0[");
                     for (auto i = 0u; i < nGlyphs; i++)
                     {
-                        aCIDLine.append(pWidths[i]);
+                        appendDouble(pWidths[i], aCIDLine, 3);
                         aCIDLine.append(((i & 15) == 15) ? "\n" : " ");
                     }
                     aCIDLine.append("]]\n>>\nendobj\n\n");
@@ -5930,7 +5930,7 @@ void PDFWriterImpl::registerSimpleGlyph(const sal_GlyphId nFontGlyphId,
                                   const vcl::font::PhysicalFontFace* pFace,
                                   const LogicalFontInstance* pFont,
                                   const std::vector<sal_Ucs>& rCodeUnits,
-                                  sal_Int32 nGlyphWidth,
+                                  double nGlyphWidth,
                                   sal_uInt8& nMappedGlyph,
                                   sal_Int32& nMappedFontObject)
 {
@@ -5981,7 +5981,7 @@ void PDFWriterImpl::registerSimpleGlyph(const sal_GlyphId nFontGlyphId,
 void PDFWriterImpl::registerGlyph(const sal_GlyphId nFontGlyphId,
                                   const vcl::font::PhysicalFontFace* pFace,
                                   const LogicalFontInstance* pFont,
-                                  const std::vector<sal_Ucs>& rCodeUnits, sal_Int32 nGlyphWidth,
+                                  const std::vector<sal_Ucs>& rCodeUnits, double nGlyphWidth,
                                   sal_uInt8& nMappedGlyph, sal_Int32& nMappedFontObject)
 {
     if (pFace->IsColorFont())
@@ -6286,18 +6286,14 @@ void PDFWriterImpl::drawHorizontalGlyphs(
             const basegfx::B2DPoint aPrevPos = aMat.transform( rGlyphs[nPos-1].m_aPos );
             double fAdvance = aThisPos.getX() - aPrevPos.getX();
             fAdvance *= 1000.0 / nPixelFontHeight;
-            const double fAdjustment = rGlyphs[nPos-1].m_nNativeWidth - fAdvance + 0.5;
-            SAL_WARN_IF(
-                fAdjustment < SAL_MIN_INT32 || fAdjustment > SAL_MAX_INT32, "vcl.pdfwriter",
-                "adjustment " << fAdjustment << " outside 32-bit int");
-            const sal_Int32 nAdjustment = static_cast<sal_Int32>(
-                std::clamp(fAdjustment, double(SAL_MIN_INT32), double(SAL_MAX_INT32)));
-            if( nAdjustment != 0 )
+            const double fAdjustment
+                = std::round((rGlyphs[nPos - 1].m_nNativeWidth - fAdvance) * 1000) / 1000;
+            if (std::isfinite(fAdjustment) && fAdjustment != 0)
             {
                 // apply individual glyph positioning
                 bNeedKern = true;
                 aKernedLine.append( ">" );
-                aKernedLine.append( nAdjustment );
+                appendDouble( fAdjustment, aKernedLine, 3 );
                 aKernedLine.append( "<" );
             }
             COSWriter::appendHex( rGlyphs[nPos].m_nMappedGlyphId, aKernedLine );

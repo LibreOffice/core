@@ -281,7 +281,7 @@ class GlyphEmit
     // performance: actually this should probably a vector;
     std::vector<sal_Ucs>            m_CodeUnits;
     sal_uInt8                       m_nSubsetGlyphID;
-    sal_Int32                       m_nGlyphWidth;
+    double                          m_nGlyphWidth;
     std::vector<ColorLayer>         m_aColorLayers;
     font::RawFontData               m_aColorBitmap;
     tools::Rectangle                m_aRect;
@@ -294,8 +294,8 @@ public:
     void setGlyphId( sal_uInt8 i_nId ) { m_nSubsetGlyphID = i_nId; }
     sal_uInt8 getGlyphId() const { return m_nSubsetGlyphID; }
 
-    void setGlyphWidth( sal_Int32 nWidth ) { m_nGlyphWidth = nWidth; }
-    sal_Int32 getGlyphWidth() const { return m_nGlyphWidth; }
+    void setGlyphWidth( double nWidth ) { m_nGlyphWidth = nWidth; }
+    double getGlyphWidth() const { return m_nGlyphWidth; }
 
     void addColorLayer(ColorLayer aLayer) { m_aColorLayers.push_back(aLayer); }
     const std::vector<ColorLayer>& getColorLayers() const { return m_aColorLayers; }
@@ -643,7 +643,7 @@ struct PDFGlyph
     basegfx::B2DPoint const m_aPos;
     const GlyphItem* m_pGlyph;
     const LogicalFontInstance* m_pFont;
-    sal_Int32 const   m_nNativeWidth;
+    double const      m_nNativeWidth;
     sal_Int32 const   m_nMappedFontId;
     sal_uInt8 const   m_nMappedGlyphId;
     int const         m_nCharPos;
@@ -651,7 +651,7 @@ struct PDFGlyph
     PDFGlyph( const basegfx::B2DPoint& rPos,
               const GlyphItem* pGlyph,
               const LogicalFontInstance* pFont,
-              sal_Int32 nNativeWidth,
+              double nNativeWidth,
               sal_Int32 nFontId,
               sal_uInt8 nMappedGlyphId,
               int nCharPos )
@@ -946,8 +946,8 @@ private:
                                         sal_Int32 nValue);
 
     /* creates fonts and subsets that will be emitted later */
-    void registerGlyph(const sal_GlyphId, const vcl::font::PhysicalFontFace*, const LogicalFontInstance* pFont, const std::vector<sal_Ucs>&, sal_Int32, sal_uInt8&, sal_Int32&);
-    void registerSimpleGlyph(const sal_GlyphId, const vcl::font::PhysicalFontFace*, const LogicalFontInstance*, const std::vector<sal_Ucs>&, sal_Int32, sal_uInt8&, sal_Int32&);
+    void registerGlyph(const sal_GlyphId, const vcl::font::PhysicalFontFace*, const LogicalFontInstance* pFont, const std::vector<sal_Ucs>&, double, sal_uInt8&, sal_Int32&);
+    void registerSimpleGlyph(const sal_GlyphId, const vcl::font::PhysicalFontFace*, const LogicalFontInstance*, const std::vector<sal_Ucs>&, double, sal_uInt8&, sal_Int32&);
 
     /*  emits a text object according to the passed layout */
     /* TODO: remove rText as soon as SalLayout will change so that rText is not necessary anymore */

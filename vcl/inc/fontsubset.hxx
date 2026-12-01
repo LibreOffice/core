@@ -26,7 +26,7 @@
 #include <vcl/dllapi.h>
 
 // Translate units from TT to PS (standard 1/1000)
-inline int XUnits(int nUPEM, int n) { return (n * 1000) / nUPEM; }
+inline double XUnits(double nUPEM, double n) { return n * 1000 / nUPEM; }
 
 enum class FontType {
     NO_FONT     = 0,
