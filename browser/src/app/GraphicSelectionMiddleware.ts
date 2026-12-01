@@ -455,6 +455,9 @@ class GraphicSelection {
 	*/
 	private static stoodAt: {
 		selected: number[];
+		/// The selected objects the client held when it noted the selection, or since: the
+		/// engine may report a selection of objects that arrive only with a later update.
+		seen: number[];
 		groupsAbove: number[];
 		place: InteractionPlace;
 	} | null = null;
@@ -468,6 +471,9 @@ class GraphicSelection {
 
 		this.stoodAt = {
 			selected: objectIds.slice(),
+			seen: objectIds.filter((objectId: number) =>
+				RenderGeometrySection.objectOf(objectId),
+			),
 			groupsAbove: Interaction.groupsAbove(objectIds),
 			place: Interaction.placeOf(objectIds),
 		};
@@ -494,10 +500,21 @@ class GraphicSelection {
 		// was deleted.
 		if (!RenderGeometrySection.currentPart()) return;
 
-		const gone = stoodAt.selected.some(
+		// Only an object that was there is gone: one the engine selected before it arrived
+		// is waited for, and once all have arrived the place they stand at is noted anew.
+		const gone = stoodAt.seen.some(
 			(objectId: number) =>
 				RenderGeometrySection.objectOf(objectId) === undefined,
 		);
+		if (!gone && stoodAt.seen.length !== stoodAt.selected.length) {
+			if (
+				stoodAt.selected.every((objectId: number) =>
+					RenderGeometrySection.objectOf(objectId),
+				)
+			)
+				this.rememberWhereItStands(stoodAt.selected);
+			return;
+		}
 		if (!gone) {
 			if (!this.selectedObjectIDs.length) this.stoodAt = null;
 			return;
