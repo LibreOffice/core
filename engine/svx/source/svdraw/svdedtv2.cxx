@@ -633,13 +633,15 @@ basegfx::B2DPolyPolygon SdrEditView::ImpGetPolyPolygon1(const SdrObject* pObj)
     basegfx::B2DPolyPolygon aRetval;
     const SdrPathObj* pPath = dynamic_cast<const SdrPathObj*>( pObj );
 
-    if(pPath && !pObj->GetOutlinerParaObject())
+    if(pPath)
     {
         aRetval = pPath->GetPathPoly();
     }
     else
     {
-        rtl::Reference<SdrObject> pConvObj = pObj->ConvertToPolyObj(true/*bCombine*/, false);
+        // the outline of the object only: its text and the area of its line are made into
+        // polygons by convert to contour
+        rtl::Reference<SdrObject> pConvObj = pObj->DoConvertToPolyObj(true/*bCombine*/, false);
 
         if(pConvObj)
         {
@@ -998,6 +1000,44 @@ void SdrEditView::DistributeMarkedObjects(sal_uInt16 SlotID)
         EndUndo();
 }
 
+namespace
+{
+// the texts of the objects and of the members of groups among them, one paragraph after the
+// other in the order given
+std::optional<OutlinerParaObject> lcl_joinedTexts(const SdrMarkList& rObjects, SdrModel& rModel)
+{
+    std::unique_ptr<SdrOutliner> pOutliner(SdrMakeOutliner(OutlinerMode::TextObject, rModel));
+    bool bAny(false);
+    for (size_t a = 0; a < rObjects.GetMarkCount(); ++a)
+    {
+        SdrObject* pObject = rObjects.GetMark(a)->GetMarkedSdrObj();
+        SdrObjListIter aMembers(*pObject, SdrIterMode::DeepNoGroups);
+        while (aMembers.IsMore())
+        {
+            const OutlinerParaObject* pText = aMembers.Next()->GetOutlinerParaObject();
+            if (!pText)
+                continue;
+            if (bAny)
+                pOutliner->AddText(*pText, false);
+            else
+                pOutliner->SetText(*pText);
+            bAny = true;
+        }
+    }
+    if (!bAny)
+        return std::nullopt;
+    return pOutliner->CreateParaObject();
+}
+
+// the object as its outline without text, which holds what it is filled and lined with: a
+// picture becomes a path filled with it
+rtl::Reference<SdrObject> lcl_attributesOf(const SdrObject& rObject)
+{
+    rtl::Reference<SdrObject> xPlain(rObject.DoConvertToPolyObj(true, false));
+    return xPlain ? xPlain : rtl::Reference<SdrObject>(const_cast<SdrObject*>(&rObject));
+}
+}
+
 void SdrEditView::MergeMarkedObjects(SdrMergeMode eMode)
 {
     const SdrMarkList& rMarkList = GetMarkedObjectList();
@@ -1022,13 +1062,10 @@ void SdrEditView::MergeMarkedObjects(SdrMergeMode eMode)
     SdrPageView* pInsPV = nullptr;
     bool bFirstObjectComplete(false);
 
-    // make sure selected objects are contour objects
-    // since now basegfx::utils::adaptiveSubdivide() is used, it is no longer
-    // necessary to use ConvertMarkedToPolyObj which will subdivide curves using the old
-    // mechanisms. In a next step the polygon clipper will even be able to clip curves...
-    // ConvertMarkedToPolyObj(true);
-    ConvertMarkedToPathObj(true);
-    OSL_ENSURE(rMarkList.GetMarkCount() != 0, "no more objects selected after preparations (!)");
+    // each object goes in by its outline, without its text and without the area of its line,
+    // which convert to contour makes into polygons; a line or another open run has no area and
+    // adds nothing
+    rtl::Reference<SdrObject> xAttributes;
 
     for(size_t a=0; a<rMarkList.GetMarkCount(); ++a)
     {
@@ -1038,7 +1075,10 @@ void SdrEditView::MergeMarkedObjects(SdrMergeMode eMode)
         if(ImpCanConvertForCombine(pObj))
         {
             if(!pAttrObj)
-                pAttrObj = pObj;
+            {
+                xAttributes = lcl_attributesOf(*pObj);
+                pAttrObj = xAttributes.get();
+            }
 
             nInsPos = pObj->GetOrdNum() + 1;
             pInsPV = pM->GetPageView();
@@ -1046,19 +1086,18 @@ void SdrEditView::MergeMarkedObjects(SdrMergeMode eMode)
 
             // #i76891# use single iteration from SJ here which works on SdrObjects and takes
             // groups into account by itself
-            SdrObjListIter aIter(*pObj, SdrIterMode::DeepWithGroups);
+            SdrObjListIter aIter(*pObj, SdrIterMode::DeepNoGroups);
 
             while(aIter.IsMore())
             {
-                SdrObject* pCandidate = aIter.Next();
-                SdrPathObj* pPathObj = dynamic_cast<SdrPathObj*>( pCandidate );
-                if(pPathObj)
+                basegfx::B2DPolyPolygon aTmpPoly;
+                for (const basegfx::B2DPolygon& rPart : ImpGetPolyPolygon1(aIter.Next()))
+                    if (rPart.isClosed())
+                        aTmpPoly.append(rPart);
+                if(aTmpPoly.count())
                 {
-                    basegfx::B2DPolyPolygon aTmpPoly(pPathObj->GetPathPoly());
-
-                    // #i76891# unfortunately ConvertMarkedToPathObj has converted all
-                    // involved polygon data to curve segments, even if not necessary.
-                    // It is better to try to reduce to more simple polygons.
+                    // the conversion gives curve segments even where they are not needed, so
+                    // they are reduced to simpler polygons where they can be
                     aTmpPoly = basegfx::utils::simplifyCurveSegments(aTmpPoly);
 
                     // for each part polygon as preparation, remove self-intersections
@@ -1133,6 +1172,9 @@ void SdrEditView::MergeMarkedObjects(SdrMergeMode eMode)
     {
         rtl::Reference<SdrPathObj> pPath = new SdrPathObj(pAttrObj->getSdrModelFromSdrObject(), SdrObjKind::PathFill, std::move(aMergePolyPolygonA));
         ImpCopyAttributes(pAttrObj, pPath.get());
+        aRemove.ForceSort();
+        if (std::optional<OutlinerParaObject> oText = lcl_joinedTexts(aRemove, GetModel()))
+            pPath->SetOutlinerParaObject(std::move(oText));
         pInsOL->InsertObject(pPath.get(), nInsPos);
         if( bUndo )
             AddUndo(SdrUndoFactory::CreateUndoNewObject(*pPath));
@@ -1306,31 +1348,11 @@ void SdrEditView::CombineMarkedObjects(bool bNoPolyPoly)
     if( bUndo )
         BegUndo(u""_ustr, u""_ustr, bNoPolyPoly ? SdrRepeatFunc::CombineOnePoly : SdrRepeatFunc::CombinePolyPoly);
 
-    // #105899# First, guarantee that all objects are converted to polyobjects,
-    // especially for SdrGrafObj with bitmap filling this is necessary to not
-    // lose the bitmap filling.
-
-    // #i12392#
-    // ConvertMarkedToPolyObj was too strong here, it will lose quality and
-    // information when curve objects are combined. This can be replaced by
-    // using ConvertMarkedToPathObj without changing the previous fix.
-
-    // #i21250#
-    // Instead of simply passing true as LineToArea, use bNoPolyPoly as info
-    // if this command is a 'Combine' or a 'Connect' command. On Connect it's true.
-    // To not concert line segments with a set line width to polygons in that case,
-    // use this info. Do not convert LineToArea on Connect commands.
-    // ConvertMarkedToPathObj(!bNoPolyPoly);
-
-    // This is used for Combine and Connect. In no case it is necessary to force
-    // the content to curve, but it is also not good to force to polygons. Thus,
-    // curve is the less information losing one. Remember: This place is not
-    // used for merge.
-    // LineToArea is never necessary, both commands are able to take over the
-    // set line style and to display it correctly. Thus, i will use a
-    // ConvertMarkedToPathObj with a false in any case. Only drawback is that
-    // simple polygons will be changed to curves, but with no information loss.
-    ConvertMarkedToPathObj(false /* bLineToArea */);
+    // Each object goes in by its outline, without its text: the texts are joined in the new
+    // object, and convert to contour is what makes a text into polygons. The attributes are
+    // taken from the lowest object as it looks converted, so a picture gives the fill of its
+    // picture.
+    rtl::Reference<SdrObject> xAttributes;
 
     // continue as before
     basegfx::B2DPolyPolygon aPolyPolygon;
@@ -1361,9 +1383,8 @@ void SdrEditView::CombineMarkedObjects(bool bNoPolyPoly)
             // remember objects to be able to copy attributes
             pAttrObj = pObj;
 
-            // unfortunately ConvertMarkedToPathObj has converted all
-            // involved polygon data to curve segments, even if not necessary.
-            // It is better to try to reduce to more simple polygons.
+            // the conversion gives curve segments even where they are not needed, so they are
+            // reduced to simpler polygons where they can be
             basegfx::B2DPolyPolygon aTmpPoly(basegfx::utils::simplifyCurveSegments(ImpGetPolyPolygon(pObj)));
             aPolyPolygon.insert(0, aTmpPoly);
 
@@ -1426,10 +1447,15 @@ void SdrEditView::CombineMarkedObjects(bool bNoPolyPoly)
             }
         }
 
+        xAttributes = lcl_attributesOf(*pAttrObj);
+        pAttrObj = xAttributes.get();
         rtl::Reference<SdrPathObj> pPath = new SdrPathObj(pAttrObj->getSdrModelFromSdrObject(), eKind, std::move(aPolyPolygon));
 
         // attributes of the lowest object
         ImpCopyAttributes(pAttrObj, pPath.get());
+        aRemoveBuffer.ForceSort();
+        if (std::optional<OutlinerParaObject> oText = lcl_joinedTexts(aRemoveBuffer, GetModel()))
+            pPath->SetOutlinerParaObject(std::move(oText));
 
         // If LineStyle of pAttrObj is drawing::LineStyle_NONE force to drawing::LineStyle_SOLID to make visible.
         const drawing::LineStyle eLineStyle = pAttrObj->GetMergedItem(XATTR_LINESTYLE).GetValue();

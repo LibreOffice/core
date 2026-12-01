@@ -9752,6 +9752,45 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testEffects3DDockOnTheDesktop)
     CPPUNIT_ASSERT(!pFrame->GetChildWindow(nId));
 }
 
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testMergeKeepsTheLineAndJoinsTheTexts)
+{
+    // two overlapping shapes with a fat line and a text each merge into their outline, which
+    // keeps the line of the lower one and both texts
+    createSdImpressDoc();
+    auto* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView = pViewShell->GetView();
+    SdPage* pPage = pViewShell->GetActualPage();
+    const auto aShape = [&](const tools::Rectangle& rWhere, const OUString& rText) {
+        rtl::Reference<SdrRectObj> xShape = new SdrRectObj(pView->getSdrModelFromSdrView(), rWhere);
+        xShape->SetMergedItem(XLineStyleItem(drawing::LineStyle_SOLID));
+        xShape->SetMergedItem(XLineWidthItem(200));
+        pPage->NbcInsertObject(xShape.get());
+        xShape->SetText(rText);
+        pView->MarkObj(xShape.get(), pView->GetSdrPageView());
+    };
+    const size_t nCountBefore = pPage->GetObjCount();
+    aShape(tools::Rectangle(1000, 1000, 5000, 5000), u"lower"_ustr);
+    aShape(tools::Rectangle(3000, 3000, 8000, 8000), u"upper"_ustr);
+
+    dispatchCommand(mxComponent, u".uno:Merge"_ustr, {});
+
+    CPPUNIT_ASSERT_EQUAL(nCountBefore + 1, pPage->GetObjCount());
+    SdrObject* pMerged = pPage->GetObj(pPage->GetObjCount() - 1);
+    CPPUNIT_ASSERT_EQUAL(drawing::LineStyle_SOLID,
+                         pMerged->GetMergedItem(XATTR_LINESTYLE).GetValue());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(200), pMerged->GetMergedItem(XATTR_LINEWIDTH).GetValue());
+    // the outline is the shapes' own, not grown by the line
+    const tools::Rectangle aBounds(pMerged->GetSnapRect());
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(1000.0, double(aBounds.Left()), 2.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(8000.0, double(aBounds.Right()), 2.0);
+    const OutlinerParaObject* pText = pMerged->GetOutlinerParaObject();
+    CPPUNIT_ASSERT(pText);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), pText->GetTextObject().GetParagraphCount());
+    CPPUNIT_ASSERT_EQUAL(u"lower"_ustr, pText->GetTextObject().GetText(0));
+    CPPUNIT_ASSERT_EQUAL(u"upper"_ustr, pText->GetTextObject().GetText(1));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
