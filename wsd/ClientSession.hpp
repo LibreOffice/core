@@ -460,12 +460,13 @@ public:
     };
 
     /// A list of the linked files asked of the kit, for its purpose. A refresh reads the files
-    /// with the paths in ids anew, or every file when there are none, and with unreadable, the
-    /// files the kit cannot read as well.
+    /// with the paths that are the keys of ids anew, or every file when there are none, and with
+    /// unreadable, the files the kit cannot read as well. The value of each is where the view had
+    /// been told the file moved to when the user asked to read it, or empty.
     struct LinkedFilesListRequest
     {
         LinkedFilesListPurpose purpose;
-        std::set<std::string> ids;
+        std::map<std::string, std::string> ids;
         bool unreadable = false;
     };
 
@@ -529,17 +530,21 @@ public:
     /// to the document, and stages a copy of each one in the jail. A file the storage knows
     /// nothing of at its path is asked for by its reference in references, by its path, when
     /// there is one. With metadataOnly, the storage only says what it has of each file, nothing
-    /// is staged and onStaged is not called.
+    /// is staged and onStaged is not called. A file found by its reference is read only when
+    /// readByReference names its path, see completeLinkedFilesByReference().
     void fetchLinkedFiles(const std::vector<std::string>& relativePaths,
                           const std::map<std::string, std::string>& references,
                           const std::shared_ptr<DocumentBroker>& docBroker, bool metadataOnly,
+                          const std::map<std::string, std::string>& readByReference,
                           const LinkedFileStaged& onStaged);
 
     /// Takes the answer of the storage for the linked files in asked, and downloads each file
     /// it names.
     void completeLinkedFiles(const std::vector<std::string>& asked,
                              const std::map<std::string, std::string>& references,
-                             bool metadataOnly, unsigned statusCode, const std::string& body,
+                             bool metadataOnly,
+                             const std::map<std::string, std::string>& readByReference,
+                             unsigned statusCode, const std::string& body,
                              const LinkedFileStaged& onStaged);
 
     /// Asks the storage for the linked files by the references it gave for them, the values of
@@ -547,12 +552,19 @@ public:
     /// in the jail for its path.
     void fetchLinkedFilesByReference(const std::map<std::string, std::string>& references,
                                      const std::shared_ptr<DocumentBroker>& docBroker,
-                                     bool metadataOnly, const LinkedFileStaged& onStaged);
+                                     bool metadataOnly,
+                                     const std::map<std::string, std::string>& readByReference,
+                                     const LinkedFileStaged& onStaged);
 
-    /// Takes the answer of the storage for the linked files asked for by their references.
+    /// Takes the answer of the storage for the linked files asked for by their references. A
+    /// file is read only when readByReference, the files the user asked to read one by one,
+    /// names its path with where the view had been told the file moved to when the user asked,
+    /// and the storage says it is there now.
     void completeLinkedFilesByReference(const std::map<std::string, std::string>& references,
-                                        bool metadataOnly, unsigned statusCode,
-                                        const std::string& body, const LinkedFileStaged& onStaged);
+                                        bool metadataOnly,
+                                        const std::map<std::string, std::string>& readByReference,
+                                        unsigned statusCode, const std::string& body,
+                                        const LinkedFileStaged& onStaged);
 
     /// Relinks a linked file that moved to where the storage said it is now, as the client asks.
     bool relinkLinkedFile(const StringVector& tokens,

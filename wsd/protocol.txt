@@ -433,13 +433,19 @@ linkedfile list
     A file the storage knows nothing of at its path (Status 404, or no
     entry) that the document kept a reference for, coext:source-document of
     text:section-source, is asked for again by that reference: a question
-    of the persistent kind. The copy of the file it names is given to the
-    kit for the path the document links to, which stays as it was. A
-    question answered without a Links array, as by a storage that answers
-    the other kind only, leaves every file it asked for failed, unless the
-    access was refused. When the answer says where the
-    file is now, RelativePath, the user may link to it there with linkedfile
-    relink.
+    of the persistent kind. The reference comes out of the document, which
+    anyone who may edit it could have written, so the file it names is not
+    read on the way: the question carries "MetadataOnly":true, and the
+    client is told that the file moved, and where to, RelativePath of the
+    answer. A file the storage names without a RelativePath stays missing.
+    Only when the user reads that one file anew, linkedfile refresh with its
+    id, after the view was told that it moved, and the storage names the same
+    RelativePath again, is the file asked for with its contents, and the copy
+    is given to the kit for the path the document links to, which stays as
+    it was; or the user links the file where it is now with linkedfile
+    relink. A question answered without a Links array, as by a
+    storage that answers the other kind only, leaves every file it asked for
+    failed, unless the access was refused.
 
     The content of a copy, fetched with
     the access of one user, becomes content of the document: every view of
@@ -503,7 +509,8 @@ linkedfile check
     linkedfilesrefresh: does; it is also the user allowing the links to be
     updated, as with allowlinkupdate, for every link of the document, also
     with an id: the server then fetches the files the kit cannot read as
-    well. check asks the storage what it has of every file,
+    well. Only refresh with an id reads a file that moved, where the storage
+    found it by its reference, and only once the view was told it moved. check asks the storage what it has of every file,
     without its contents: the question of the relative kind carries
         "MetadataOnly":true
     and the storage may leave WOPISrc and AccessToken out of its answer.

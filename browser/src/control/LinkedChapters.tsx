@@ -122,12 +122,25 @@ class LinkedChapters {
           name: name,
           title: file.id,
           badge: LinkedChapters.badge(file),
+          // A moved file shows where it is now, which the user reads before reading the file.
+          details: [
+            file.state === 'moved' && file.newPath && (
+              <span class="slide-import-source-count linked-chapter-new-path">
+                {_('Now: {0}').replace('{0}', file.newPath)}
+              </span>
+            ),
+          ],
           trailing: [
             LinkedChapters.isUpdatable(file) && (
               <button
                 type="button"
                 class="ui-linkbutton linked-chapter-update"
                 aria-label={_('Update {0}').replace('{0}', name)}
+                data-cooltip={
+                  file.state === 'moved' && file.newPath ?
+                    _('Read the file at {0}').replace('{0}', file.newPath)
+                  : undefined
+                }
                 onClick={() =>
                   LinkUpdate.update(this.map, { kind: 'chapter', id: file.id })
                 }

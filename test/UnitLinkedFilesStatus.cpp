@@ -147,14 +147,17 @@ public:
             LOK_ASSERT_MESSAGE("The question is JSON", JsonUtil::parseJSON(body, object));
             if (JsonUtil::getJSONValue<std::string>(object, "Kind") == "persistent")
             {
-                // The chapter gone from its path is asked for by its reference, which the storage
-                // knows nothing of either.
+                // The chapter gone from its path is asked for by its reference, which names a
+                // file, but the storage does not say where it is. Without the fix in place, the
+                // chapter was shown as there, and read from that file.
                 LOK_ASSERT_STATE(_phase, Phase::WaitCheckStatus);
-                Poco::JSON::Object::Ptr unknown = new Poco::JSON::Object();
-                unknown->set("PersistentLink", std::string(ChapterReference));
-                unknown->set("Status", 404);
+                Poco::JSON::Object::Ptr found = new Poco::JSON::Object();
+                found->set("PersistentLink", std::string(ChapterReference));
+                found->set("Status", 200);
+                found->set("WOPISrc", getWopiHostURI() + std::string(ChapterWopiPath));
+                found->set("AccessToken", std::string(ChapterToken));
                 Poco::JSON::Array::Ptr links = new Poco::JSON::Array();
-                links->add(unknown);
+                links->add(found);
                 Poco::JSON::Object::Ptr answer = new Poco::JSON::Object();
                 answer->set("Links", links);
                 sendJson(socket, answer);

@@ -223,6 +223,15 @@ describe('LinkedChapters', function () {
 		told([chapter('moved', { newPath: 'archive/intro 2.odt' })]);
 		const row = rows()[0];
 		nodeassert.equal(badgeOf(row), 'Moved');
+		// The row shows where the file is now, before the user reads it.
+		nodeassert.equal(
+			row.querySelector('.linked-chapter-new-path').textContent,
+			'Now: archive/intro 2.odt',
+		);
+		nodeassert.equal(
+			row.querySelector('.linked-chapter-update').getAttribute('data-cooltip'),
+			'Read the file at archive/intro 2.odt',
+		);
 		click(row, '.linked-chapter-relink');
 		nodeassert.deepEqual(sent, [
 			'linkedfile relink id=chapters%2Fintro.odt path=archive%2Fintro%202.odt',

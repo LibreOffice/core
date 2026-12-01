@@ -13,9 +13,12 @@
  * Integration test for a file a master document links to that was moved. The document links its
  * section to a file by its path relative to it, and kept the reference the storage gave for the
  * file. The storage knows no file at that path any more, so the server asks it again by the
- * reference, downloads the file the storage names into the jail and gives it to the kit for the
- * path the document links to. Then the user links the section to the file where the storage said
- * it is now, and to nowhere else.
+ * reference, and the client is told where the file is now; the file is not read, as the reference
+ * comes out of the document, also not when the user asked to read that chapter before being told
+ * that it moved. Once the user, told so, asks to read that chapter, the server downloads the file
+ * the storage names into the jail and gives it to the kit for the path the document links to.
+ * Then the user links the section to the file where the storage said it is now, and to nowhere
+ * else.
  */
 
 #include <config.h>
@@ -54,8 +57,9 @@ constexpr std::string_view ChapterToken = "chaptertoken";
 
 class UnitLinkedFilesMoved : public WopiTestServer
 {
-    STATE_ENUM(Phase, Load, WaitLinkAccess, WaitReferenceAccess, WaitChapter, WaitRegistered,
-               WaitList, WaitRelinkRefused, WaitRelinked, WaitRelinkedList, Done)
+    STATE_ENUM(Phase, Load, WaitLinkAccess, WaitReferenceCheck, WaitMovedStatus,
+               WaitRefreshLinkAccess, WaitReferenceAccess, WaitChapter, WaitRegistered, WaitList,
+               WaitRelinkRefused, WaitRelinked, WaitRelinkedList, Done)
     _phase;
 
     std::chrono::steady_clock::time_point _chapterServed;
@@ -154,8 +158,11 @@ public:
 
             if (kind == "relative")
             {
-                // The file is asked for by its path, where the storage has nothing.
-                LOK_ASSERT_STATE(_phase, Phase::WaitLinkAccess);
+                // The file is asked for by its path, where the storage has nothing: once the user
+                // allowed the links to be updated, and again when the user reads it anew.
+                LOK_ASSERT_MESSAGE("The path is asked for when expected",
+                                   _phase == Phase::WaitLinkAccess ||
+                                       _phase == Phase::WaitRefreshLinkAccess);
                 const Poco::JSON::Array::Ptr paths = object->getArray("RelativePaths");
                 LOK_ASSERT_MESSAGE("The question names the path", paths);
                 LOK_ASSERT_EQUAL(static_cast<std::size_t>(1), paths->size());
@@ -164,13 +171,23 @@ public:
                 missing->set("RelativePath", std::string(OldPath));
                 missing->set("Status", 404);
                 links->add(missing);
-                TRANSITION_STATE(_phase, Phase::WaitReferenceAccess);
+                TRANSITION_STATE(_phase, _phase == Phase::WaitLinkAccess
+                                             ? Phase::WaitReferenceCheck
+                                             : Phase::WaitReferenceAccess);
                 sendJson(socket, answer);
                 return true;
             }
 
-            // Then by the reference the document kept, which names the file where it is now.
-            LOK_ASSERT_STATE(_phase, Phase::WaitReferenceAccess);
+            // Then by the reference the document kept, which names the file where it is now. The
+            // file is not read while the user was not told that it moved, also when the user asked
+            // to read this chapter: the question is about where the file is. Without the fix in
+            // place, it was read at once.
+            bool metadataOnly = false;
+            JsonUtil::findJSONValue(object, "MetadataOnly", metadataOnly);
+            LOK_ASSERT_MESSAGE("The reference is asked for when expected",
+                               _phase == Phase::WaitReferenceCheck ||
+                                   _phase == Phase::WaitReferenceAccess);
+            LOK_ASSERT_EQUAL(_phase == Phase::WaitReferenceCheck, metadataOnly);
             LOK_ASSERT_EQUAL(std::string("persistent"), kind);
             LOK_ASSERT_MESSAGE("The question names the reference", persistentLinks);
             LOK_ASSERT_EQUAL(static_cast<std::size_t>(1), persistentLinks->size());
@@ -184,7 +201,8 @@ public:
             found->set("LastModifiedTime", "2026-11-30T10:00:00.000000Z");
             found->set("RelativePath", std::string(NewPath));
             links->add(found);
-            TRANSITION_STATE(_phase, Phase::WaitChapter);
+            TRANSITION_STATE(_phase, _phase == Phase::WaitReferenceCheck ? Phase::WaitMovedStatus
+                                                                         : Phase::WaitChapter);
             sendJson(socket, answer);
             return true;
         }
@@ -215,6 +233,26 @@ public:
     bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
                                       const bool /*flush*/, int& /*unitReturn*/) override
     {
+        // The client is told that the chapter moved, and where to; the user reads that chapter.
+        if (_phase == Phase::WaitMovedStatus && message.starts_with("remotelinks:") &&
+            message.find("\"files\"") != std::string_view::npos)
+        {
+            Poco::JSON::Object::Ptr object;
+            LOK_ASSERT_MESSAGE(
+                "The list is JSON",
+                JsonUtil::parseJSON(std::string(message.substr(message.find('{'))), object));
+            const Poco::JSON::Array::Ptr files = object->getArray("files");
+            LOK_ASSERT_MESSAGE("The list has one file", files && files->size() == 1);
+            const Poco::JSON::Object::Ptr file = files->getObject(0);
+            if (file->getValue<std::string>("state") != "moved")
+                return false;
+            LOK_ASSERT_EQUAL(std::string(OldPath), file->getValue<std::string>("id"));
+            LOK_ASSERT_EQUAL(std::string(NewPath), file->getValue<std::string>("newPath"));
+            TRANSITION_STATE(_phase, Phase::WaitRefreshLinkAccess);
+            queueCommand("linkedfile refresh id=" + std::string(OldPath));
+            return false;
+        }
+
         // A section is not linked to a path the storage did not give for its file.
         if (_phase == Phase::WaitRelinkRefused &&
             message.starts_with("error: cmd=linkedfilerelink"))
@@ -290,7 +328,8 @@ public:
         TST_LOG("onDocumentLoaded: [" << message << ']');
         LOK_ASSERT_STATE(_phase, Phase::Load);
         TRANSITION_STATE(_phase, Phase::WaitLinkAccess);
-        queueCommand("allowlinkupdate");
+        // The user reads the chapter, which the list shows as not checked yet.
+        queueCommand("linkedfile refresh id=" + std::string(OldPath));
         return true;
     }
 

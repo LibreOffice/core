@@ -1168,24 +1168,27 @@ bool ClientSession::requestLinkedFiles(const Poco::JSON::Array::Ptr& links,
         return false;
 
     // Each copy is given to the kit as the file it reads for the links to its path.
-    fetchLinkedFiles(asked, references, docBroker, metadataOnly,
-                     [this, docBroker](const std::string& relativePath,
-                                       const std::string& stagedName)
-                     {
-                         if (stagedName.empty())
-                         {
-                             // The storage had the file, but no copy of it came.
-                             LinkedFiles::Answer* answer = linkedFileAnswer(relativePath);
-                             if (answer &&
-                                 (answer->state == "available" || answer->state == "moved"))
-                             {
-                                 answer->state = "failed";
-                                 tellLinkedFiles();
-                             }
-                             return;
-                         }
-                         giveLinkedFileSource(relativePath, relativePath, stagedName, docBroker);
-                     });
+    // Only the files the user named one by one may be read where their reference finds them.
+    const std::map<std::string, std::string> readByReference =
+        request.purpose == LinkedFilesListPurpose::Refresh ? request.ids
+                                                           : std::map<std::string, std::string>();
+    fetchLinkedFiles(
+        asked, references, docBroker, metadataOnly, readByReference,
+        [this, docBroker](const std::string& relativePath, const std::string& stagedName)
+        {
+            if (stagedName.empty())
+            {
+                // The storage had the file, but no copy of it came.
+                LinkedFiles::Answer* answer = linkedFileAnswer(relativePath);
+                if (answer && (answer->state == "available" || answer->state == "moved"))
+                {
+                    answer->state = "failed";
+                    tellLinkedFiles();
+                }
+                return;
+            }
+            giveLinkedFileSource(relativePath, relativePath, stagedName, docBroker);
+        });
     return true;
 }
 
@@ -1261,7 +1264,7 @@ bool ClientSession::handleLinkedFileRequest(const StringVector& tokens,
     // linkedfile refresh [id=<path>]: read one linked file anew, or every one.
     // linkedfile check: ask the storage what it has of the linked files, without their contents.
     const bool refresh = tokens.equals(1, "refresh");
-    std::set<std::string> ids;
+    std::map<std::string, std::string> ids;
     if (refresh && tokens.size() == 3)
     {
         std::string encodedId;
@@ -1280,7 +1283,10 @@ bool ClientSession::handleLinkedFileRequest(const StringVector& tokens,
             sendTextFrameAndLogError("error: cmd=linkedfile kind=syntax");
             return false;
         }
-        ids.insert(id);
+        // What the view had been told when the user asked: a file that moved is read where it
+        // is now only when the user was shown where that is before asking.
+        const LinkedFiles::Answer* told = linkedFileAnswer(id);
+        ids[id] = told && told->state == "moved" ? told->newPath : std::string();
     }
 
     if (!_isTextDocument || !_linkedFilesEnabled || !canChangeDocument())
@@ -1314,7 +1320,9 @@ bool ClientSession::handleLinkedFileRequest(const StringVector& tokens,
 void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePaths,
                                      const std::map<std::string, std::string>& references,
                                      const std::shared_ptr<DocumentBroker>& docBroker,
-                                     const bool metadataOnly, const LinkedFileStaged& onStaged)
+                                     const bool metadataOnly,
+                                     const std::map<std::string, std::string>& readByReference,
+                                     const LinkedFileStaged& onStaged)
 {
     const std::function<void()> noCopies = [this, &relativePaths, metadataOnly, &onStaged]()
     {
@@ -1341,14 +1349,14 @@ void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePat
     const bool asked = StorageLinkAccess::ask(
         *this, *docBroker, body, std::to_string(relativePaths.size()) + " linked files",
         [selfWeak = weak_from_this(), this, relativePaths, references, metadataOnly,
-         onStaged](const unsigned statusCode, const std::string& answer)
+         readByReference, onStaged](const unsigned statusCode, const std::string& answer)
         {
             std::shared_ptr<MessageHandlerInterface> selfLifecycle = selfWeak.lock();
             if (!selfLifecycle || SigUtil::getShutdownRequestFlag())
                 return;
 
-            completeLinkedFiles(relativePaths, references, metadataOnly, statusCode, answer,
-                                onStaged);
+            completeLinkedFiles(relativePaths, references, metadataOnly, readByReference,
+                                statusCode, answer, onStaged);
         });
     if (!asked)
         noCopies();
@@ -1357,7 +1365,7 @@ void ClientSession::fetchLinkedFiles(const std::vector<std::string>& relativePat
 void ClientSession::fetchLinkedFilesByReference(
     const std::map<std::string, std::string>& references,
     const std::shared_ptr<DocumentBroker>& docBroker, const bool metadataOnly,
-    const LinkedFileStaged& onStaged)
+    const std::map<std::string, std::string>& readByReference, const LinkedFileStaged& onStaged)
 {
     Poco::JSON::Object::Ptr body = new Poco::JSON::Object();
     body->set("Kind", "persistent");
@@ -1371,14 +1379,15 @@ void ClientSession::fetchLinkedFilesByReference(
 
     const bool asked = StorageLinkAccess::ask(
         *this, *docBroker, body, std::to_string(references.size()) + " moved linked files",
-        [selfWeak = weak_from_this(), this, references, metadataOnly,
+        [selfWeak = weak_from_this(), this, references, metadataOnly, readByReference,
          onStaged](const unsigned statusCode, const std::string& answer)
         {
             std::shared_ptr<MessageHandlerInterface> selfLifecycle = selfWeak.lock();
             if (!selfLifecycle || SigUtil::getShutdownRequestFlag())
                 return;
 
-            completeLinkedFilesByReference(references, metadataOnly, statusCode, answer, onStaged);
+            completeLinkedFilesByReference(references, metadataOnly, readByReference, statusCode,
+                                           answer, onStaged);
         });
     if (!asked)
     {
@@ -1394,7 +1403,8 @@ void ClientSession::fetchLinkedFilesByReference(
 
 void ClientSession::completeLinkedFilesByReference(
     const std::map<std::string, std::string>& references, const bool metadataOnly,
-    const unsigned statusCode, const std::string& body, const LinkedFileStaged& onStaged)
+    const std::map<std::string, std::string>& readByReference, const unsigned statusCode,
+    const std::string& body, const LinkedFileStaged& onStaged)
 {
     const Poco::JSON::Object::Ptr object = StorageLinkAccess::readAnswer(statusCode, body);
     const Poco::JSON::Array::Ptr links = object ? object->getArray("Links") : nullptr;
@@ -1433,24 +1443,38 @@ void ClientSession::completeLinkedFilesByReference(
         const bool moved =
             !newPath.empty() && newPath != relativePath && isRelativeLinkPath(newPath);
 
-        if (metadataOnly)
-            noteLinkedFileAnswer(relativePath, entry);
-        else
+        // The reference comes out of the document, which anyone who may edit it could have
+        // written, so the file it names is read only when the user asked for this one file,
+        // having been shown that it moved to where the storage says it is now: until then the
+        // user is only shown that it moved, and where to.
+        const std::map<std::string, std::string>::const_iterator itRead =
+            readByReference.find(relativePath);
+        const bool shown =
+            itRead != readByReference.end() && !itRead->second.empty() && itRead->second == newPath;
+        const bool read = !metadataOnly && moved && shown;
+        if (read)
             stageLinkedFile(relativePath, entry, onStaged);
+        else
+            noteLinkedFileAnswer(relativePath, entry);
         LinkedFiles::Answer* answer = linkedFileAnswer(relativePath);
         if (answer)
         {
             answer->newPath = moved ? newPath : std::string();
-            if (moved && answer->state == "available")
-                answer->state = "moved";
+            // A file the storage found by its reference without saying where it is could be any
+            // file: it is not read, and the chapter stays missing.
+            if (answer->state == "available")
+                answer->state = moved ? "moved" : "missing";
         }
     }
     if (!rest.empty())
     {
+        // The view is told where each file is before the next is asked for, so what the user
+        // asks to read was sent before.
+        tellLinkedFiles();
         const std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker();
         if (docBroker)
         {
-            fetchLinkedFilesByReference(rest, docBroker, metadataOnly, onStaged);
+            fetchLinkedFilesByReference(rest, docBroker, metadataOnly, readByReference, onStaged);
             return;
         }
     }
@@ -1459,8 +1483,10 @@ void ClientSession::completeLinkedFilesByReference(
 
 void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
                                         const std::map<std::string, std::string>& references,
-                                        const bool metadataOnly, const unsigned statusCode,
-                                        const std::string& body, const LinkedFileStaged& onStaged)
+                                        const bool metadataOnly,
+                                        const std::map<std::string, std::string>& readByReference,
+                                        const unsigned statusCode, const std::string& body,
+                                        const LinkedFileStaged& onStaged)
 {
     const std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker();
     if (!docBroker)
@@ -1519,12 +1545,20 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
     if (!moved.empty())
     {
         // Until the storage says otherwise, the files are missing where the document links to
-        // them.
+        // them. The storage is asked for their contents only when the user asked to read one of
+        // them that the view was told moved.
+        bool readAny = false;
         for (const std::pair<const std::string, std::string>& reference : moved)
+        {
             noteLinkedFileAnswer(
                 reference.first,
                 { Poco::JSON::Object::Ptr(), static_cast<unsigned>(http::StatusCode::NotFound) });
-        fetchLinkedFilesByReference(moved, docBroker, metadataOnly, onStaged);
+            const std::map<std::string, std::string>::const_iterator itRead =
+                readByReference.find(reference.first);
+            readAny = readAny || (itRead != readByReference.end() && !itRead->second.empty());
+        }
+        fetchLinkedFilesByReference(moved, docBroker, metadataOnly || !readAny, readByReference,
+                                    onStaged);
     }
     else
         tellLinkedFiles();
@@ -1650,7 +1684,7 @@ bool ClientSession::relinkLinkedFile(const StringVector& tokens,
     // once the kit says it relinked them.
     _linkedFileRelinks.insert(id);
     fetchLinkedFiles(
-        { path }, {}, docBroker, /*metadataOnly=*/false,
+        { path }, {}, docBroker, /*metadataOnly=*/false, {},
         [this, docBroker, id](const std::string& newPath, const std::string& stagedName)
         {
             if (stagedName.empty())
@@ -1853,7 +1887,7 @@ bool ClientSession::linkPickerResult(const StringVector& tokens,
         return forwardToChild(answer, docBroker);
 
     // The kit gets the file the storage keeps under that path, or no file.
-    fetchLinkedFiles({ std::move(relativePath) }, {}, docBroker, /*metadataOnly=*/false,
+    fetchLinkedFiles({ std::move(relativePath) }, {}, docBroker, /*metadataOnly=*/false, {},
                      [this, docBroker, answer](const std::string& path,
                                                const std::string& stagedName)
                      {
