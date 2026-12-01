@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-12-01 02:26+0000\n"
+"PO-Revision-Date: 2026-12-01 08:49+0000\n"
 "Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/da/>\n"
@@ -1049,11 +1049,11 @@ msgstr "Noget gik galt ved hentning af ordbogen. Prøv at genindlæse siden."
 #: admin/src/integrator/AdminIntegratorSettings.ts:2082
 #: admin/src/integrator/AdminIntegratorSettings.ts:5787
 msgid "Interface Settings"
-msgstr "Indstillinger for brugerfladen"
+msgstr "Brugerfladeindstillinger"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2084
 msgid "Set default interface preferences."
-msgstr "Angiv standardindstillinger for grænsefladen."
+msgstr "Angiv standardindstillinger for brugerfladen."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2160
 #: admin/src/integrator/AdminIntegratorSettings.ts:5792
@@ -3799,7 +3799,7 @@ msgstr "Rydder op…"
 
 #: src/control/Control.CleanupSidebar.ts:737
 msgid "Saved %1"
-msgstr "Der er sparet %1"
+msgstr "%1 er gemt"
 
 #: src/control/Control.CleanupSidebar.ts:744
 msgid "%1 thing to clean up"
@@ -6564,7 +6564,7 @@ msgstr "Logisk"
 
 #: src/control/Control.NotebookbarCalc.js:2260
 msgid "Date & Time"
-msgstr "Dato & tidspunkt"
+msgstr "Dato og klokkeslæt"
 
 #: src/control/Control.NotebookbarCalc.js:2272
 msgid "Lookup & Reference"
