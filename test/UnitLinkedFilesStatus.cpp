@@ -124,7 +124,7 @@ public:
     void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
                              Poco::JSON::Object::Ptr& fileInfo) override
     {
-        fileInfo->set("SupportsRelativeLinkAccess", true);
+        fileInfo->set("SupportsLinkAccess", true);
     }
 
     bool handleHttpRequest(const Poco::Net::HTTPRequest& request, std::istream& message,
@@ -139,6 +139,21 @@ public:
             TST_LOG("The storage is asked: " << body);
             Poco::JSON::Object::Ptr object;
             LOK_ASSERT_MESSAGE("The question is JSON", JsonUtil::parseJSON(body, object));
+            if (JsonUtil::getJSONValue<std::string>(object, "Kind") == "persistent")
+            {
+                // The chapter gone from its path is asked for by its reference, which the storage
+                // knows nothing of either.
+                LOK_ASSERT_STATE(_phase, Phase::WaitCheckStatus);
+                Poco::JSON::Object::Ptr unknown = new Poco::JSON::Object();
+                unknown->set("PersistentLink", std::string(ChapterReference));
+                unknown->set("Status", 404);
+                Poco::JSON::Array::Ptr links = new Poco::JSON::Array();
+                links->add(unknown);
+                Poco::JSON::Object::Ptr answer = new Poco::JSON::Object();
+                answer->set("Links", links);
+                sendJson(socket, answer);
+                return true;
+            }
             LOK_ASSERT_EQUAL(std::string("relative"),
                              JsonUtil::getJSONValue<std::string>(object, "Kind"));
             const Poco::JSON::Array::Ptr paths = object->getArray("RelativePaths");

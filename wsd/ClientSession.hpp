@@ -639,12 +639,9 @@ public:
 
     /// The storage of the document answers for the files that sections of a text document link
     /// to, by their path relative to the document, so the files the kit cannot read are copied
-    /// into the jail for it.
+    /// into the jail for it, and by the references it gave for them, so a file that moved is
+    /// found again.
     void enableLinkedFiles() { _linkedFilesEnabled = true; }
-
-    /// The storage of the document also answers for the files that sections of a text document
-    /// link to by the references it gave for them, so a file that moved is found again.
-    void enableLinkedFilesByReference() { _linkedFilesByReference = true; }
 
     /// True when the given token is this view's current link POST
     /// token, and not empty.
@@ -1102,8 +1099,6 @@ private:
         std::string lastModifiedTime;
     };
     std::map<std::string, LinkedFileOrigin> _linkedFileOrigins;
-    /// See enableLinkedFilesByReference().
-    bool _linkedFilesByReference = false;
     /// Where a linked file found by its reference is now, relative to the document, by the path
     /// the document links to it with, when the storage said so.
     std::map<std::string, std::string> _linkedFileMoves;

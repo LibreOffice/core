@@ -391,7 +391,7 @@ linkedfile list
     to nothing, and a document that is not a text document, gives an empty
     list.
 
-    When CheckFileInfo says SupportsRelativeLinkAccess, the server asks the
+    When CheckFileInfo says SupportsLinkAccess, the server asks the
     storage for the files the kit cannot read, once the user of a view that
     may change the document allowed its links to be updated (allowlinkupdate):
     it POSTs
@@ -426,14 +426,18 @@ linkedfile list
     with a Status, WOPISrc, AccessToken, BaseFileName and LastModifiedTime,
     and optionally RelativePath, the path of the file relative to the
     document that asks. A storage that predates Kind tells the two by their
-    other fields.
+    other fields. SupportsLinkAccess says that the storage answers both
+    kinds: one endpoint for the sources of slides and the files of
+    sections.
 
     A file the storage knows nothing of at its path (Status 404, or no
     entry) that the document kept a reference for, coext:source-document of
-    text:section-source, is asked for again by that reference, when
-    CheckFileInfo also says SupportsLinkAccess: a question of the persistent
-    kind. The copy of the file it names is given to the kit for the path the
-    document links to, which stays as it was. When the answer says where the
+    text:section-source, is asked for again by that reference: a question
+    of the persistent kind. The copy of the file it names is given to the
+    kit for the path the document links to, which stays as it was. A
+    question answered without a Links array, as by a storage that answers
+    the other kind only, leaves every file it asked for failed, unless the
+    access was refused. When the answer says where the
     file is now, RelativePath, the user may link to it there with linkedfile
     relink.
 
@@ -458,10 +462,12 @@ linkedfile list
     cloud provider up to date, and sends allowlinkupdate. The desktop apps
     read the files where they are and need neither.
 
-    With SupportsRelativeLinkAccess the server also sends linkedfile
+    With SupportsLinkAccess the server also sends linkedfile
     enablepick to the kit, once a view that may change a text document loaded
     it, so that the Navigator of a master document offers Insert > File: the
-    user picks the file in the storage, see 'linkpicker:'.
+    user picks the file in the storage, see 'linkpicker:'. An integration
+    whose page does not answer UI_PickLinkedFile leaves Insert > File doing
+    nothing.
 
 linkedfile relink id=<path> path=<new path>
 
@@ -486,7 +492,7 @@ linkedfile refresh [id=<path>]
 linkedfile check
 
     Sent by a client of a view that may change a text document whose storage
-    says SupportsRelativeLinkAccess; any other view is answered with
+    says SupportsLinkAccess; any other view is answered with
     error: cmd=linkedfile kind=notallowed. refresh reads the file with the
     percent-encoded path <path> anew, or every file without one, as
     linkedfilesrefresh: does; it is also the user allowing the links to be
@@ -512,7 +518,7 @@ linkedfilestatus: {"files":[{"id":"<path>","state":"<state>",
                              "newPath":"<path>"},...]}
 
     Sent by the server to a view that may change a text document whose
-    storage says SupportsRelativeLinkAccess, whenever it learned how the
+    storage says SupportsLinkAccess, whenever it learned how the
     files the document links to are: after the check at load, linkedfile
     check, the files are fetched or read anew, and a relink. The status is
     the one this view learned; when another view reads a file anew or

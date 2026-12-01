@@ -5706,8 +5706,6 @@ std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& ses
     {
 #if !MOBILEAPP
         const bool supportsLinkAccess = wopiFileInfo && wopiFileInfo->getSupportsLinkAccess();
-        const bool supportsRelativeLinkAccess =
-            wopiFileInfo && wopiFileInfo->getSupportsRelativeLinkAccess();
 #endif
 
         // First, download the document, since this can fail.
@@ -5753,13 +5751,13 @@ std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& ses
         if (RemoteDocumentBroker::isEnabled())
             session->rotateLinkToken(/*notifyClient=*/true);
 
+        // The storage answers the questions about the files the document links to, the sources
+        // of slides and the files of sections alike.
         if (supportsLinkAccess)
         {
             _remoteLinks.enableViewLinkAccess(*this, id);
-            session->enableLinkedFilesByReference();
-        }
-        if (supportsRelativeLinkAccess)
             session->enableLinkedFiles();
+        }
 #endif
 
         const std::size_t count = _sessions.size();

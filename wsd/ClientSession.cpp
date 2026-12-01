@@ -1502,9 +1502,11 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
     // A file the storage gives no copy of is answered as such.
     const std::function<void()> noCopies = [this, &asked, metadataOnly, statusCode, &onStaged]()
     {
-        // An answer of 200 without a Links array is no answer for any file.
-        const unsigned status =
-            statusCode == static_cast<unsigned>(http::StatusCode::OK) ? 0 : statusCode;
+        // An answer without a Links array is no answer for any file, as from a storage that
+        // answers the other kind of question only; only a refused access is about every file.
+        const bool refused = statusCode == static_cast<unsigned>(http::StatusCode::Unauthorized) ||
+                             statusCode == static_cast<unsigned>(http::StatusCode::Forbidden);
+        const unsigned status = refused ? statusCode : 0;
         for (const std::string& relativePath : asked)
         {
             noteLinkedFileAnswer(relativePath, { Poco::JSON::Object::Ptr(), status });
@@ -1534,7 +1536,7 @@ void ClientSession::completeLinkedFiles(const std::vector<std::string>& asked,
         const std::map<std::string, std::string>::const_iterator itReference =
             references.find(relativePath);
         if (entry.status == static_cast<unsigned>(http::StatusCode::NotFound) &&
-            _linkedFilesByReference && itReference != references.end())
+            itReference != references.end())
         {
             moved.insert(*itReference);
             continue;

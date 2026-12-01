@@ -104,7 +104,6 @@ public:
     void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
                              Poco::JSON::Object::Ptr& fileInfo) override
     {
-        fileInfo->set("SupportsRelativeLinkAccess", true);
         fileInfo->set("SupportsLinkAccess", true);
     }
 

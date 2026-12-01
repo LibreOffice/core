@@ -10,9 +10,11 @@
  */
 
 /*
- * Integration test for a view that may not change a master document. The document keeps when
- * its chapter was last modified, which makes the server check the chapter once a view that may
- * change the document is loaded. This view is not one: the storage is asked nothing, neither
+ * Integration tests for views of a master document whose storage is asked nothing about its
+ * chapters: a view that may not change the document, and a view of a document whose storage does
+ * not say SupportsLinkAccess. The document keeps when its chapter was last modified, which makes
+ * the server check the chapter once a view that may change the document is loaded, when the
+ * storage answers for the files a document links to. Here the storage is asked nothing, neither
  * once the view is loaded nor when its client asks, and the client is told nothing about the
  * chapter, though it may still read which files the document links to.
  */
@@ -40,30 +42,33 @@ class UnitLinkedFilesReadOnly : public WopiTestServer
     bool _loadSent = false;
     bool _commandDue = false;
     std::chrono::steady_clock::time_point _listed;
+    /// The view may not change the document, or else its storage does not answer for the files
+    /// the document links to.
+    const bool _readOnly;
 
 public:
-    UnitLinkedFilesReadOnly()
-        : WopiTestServer("UnitLinkedFilesReadOnly", "master-status.odm")
+    UnitLinkedFilesReadOnly(const std::string& name, bool readOnly)
+        : WopiTestServer(name, "master-status.odm")
         , _phase(Phase::Load)
+        , _readOnly(readOnly)
     {
     }
 
     void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
                              Poco::JSON::Object::Ptr& fileInfo) override
     {
-        fileInfo->set("UserCanWrite", false);
-        fileInfo->set("SupportsRelativeLinkAccess", true);
-        fileInfo->set("SupportsLinkAccess", true);
+        fileInfo->set("UserCanWrite", !_readOnly);
+        fileInfo->set("SupportsLinkAccess", _readOnly);
     }
 
     bool handleHttpRequest(const Poco::Net::HTTPRequest& request, std::istream& message,
                            const std::shared_ptr<StreamSocket>& socket) override
     {
         const Poco::URI uriReq(request.getURI());
-        // A view that may not change the document asks the storage nothing.
+        // The storage is asked nothing.
         if (uriReq.getPath().ends_with("/linkaccess"))
         {
-            failTest("A read-only view asked the storage: " + request.getURI());
+            failTest("The storage was asked: " + request.getURI());
             return true;
         }
         return WopiTestServer::handleHttpRequest(request, message, socket);
@@ -74,7 +79,7 @@ public:
     {
         if (message.starts_with("linkedfilestatus:"))
         {
-            failTest("A read-only view was told how the linked files are");
+            failTest("The client was told how the linked files are");
             return false;
         }
 
@@ -135,6 +140,12 @@ public:
     }
 };
 
-UnitBase* unit_create_wsd(void) { return new UnitLinkedFilesReadOnly(); }
+UnitBase** unit_create_wsd_multi(void)
+{
+    return new UnitBase*[3]{
+        new UnitLinkedFilesReadOnly("UnitLinkedFilesReadOnly", /*readOnly=*/true),
+        new UnitLinkedFilesReadOnly("UnitLinkedFilesNoLinkAccess", /*readOnly=*/false), nullptr
+    };
+}
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

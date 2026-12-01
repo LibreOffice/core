@@ -556,11 +556,10 @@ void handleWopiRequest(const Poco::Net::HTTPRequest& request, const RequestDetai
         fileInfo->set("PostMessageOrigin", postMessageOrigin);
         fileInfo->set("LastModifiedTime", localFile->getLastModifiedTime());
         fileInfo->set("EnableOwnerTermination", true);
-        // The pages of a presentation record the source their slides came from by its
-        // persistent link, and a POST to <WOPISrc>/linkaccess names the document behind one.
+        // A POST to <WOPISrc>/linkaccess names the document behind the persistent link the pages
+        // of a presentation record for their source, and the files a document links to by their
+        // path relative to it.
         fileInfo->set("SupportsLinkAccess", true);
-        // It also names the files a document links to by their path relative to it.
-        fileInfo->set("SupportsRelativeLinkAccess", true);
 
         std::ostringstream jsonStream;
         fileInfo->stringify(jsonStream);
