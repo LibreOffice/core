@@ -49,21 +49,7 @@ OUString getCID(const uno::Reference<frame::XModel>& xModel)
 
     uno::Any aAny = xSelectionSupplier->getSelection();
     if (!aAny.hasValue())
-    {
-        // if no selection, default to diagram wall so sidebar can show some editable properties
-        if (auto* pController = dynamic_cast<ChartController*>(xController.get()))
-        {
-            pController->select(
-                uno::Any(ObjectIdentifier::createClassifiedIdentifier(OBJECTTYPE_PAGE, u"")));
-            xSelectionSupplier
-                = uno::Reference<css::view::XSelectionSupplier>(xController, uno::UNO_QUERY);
-            if (xSelectionSupplier.is())
-                aAny = xSelectionSupplier->getSelection();
-        }
-
-        if (!aAny.hasValue())
-            return {};
-    }
+        return ObjectIdentifier::createClassifiedIdentifier(OBJECTTYPE_PAGE, u"");
 
     OUString aCID;
     aAny >>= aCID;

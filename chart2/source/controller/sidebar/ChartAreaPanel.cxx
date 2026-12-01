@@ -53,20 +53,7 @@ OUString getCID(const rtl::Reference<::chart::ChartModel>& xModel)
 
     css::uno::Any aAny = xSelectionSupplier->getSelection();
     if (!aAny.hasValue())
-    {
-        // if no selection, default to diagram wall so sidebar can show some editable properties
-        ChartController* pController = dynamic_cast<ChartController*>(xController.get());
-        if (pController)
-        {
-            pController->select( css::uno::Any( ObjectIdentifier::createClassifiedIdentifier( OBJECTTYPE_PAGE, u"" ) ) );
-            xSelectionSupplier = css::uno::Reference<css::view::XSelectionSupplier>(xController, css::uno::UNO_QUERY);
-            if (xSelectionSupplier.is())
-                aAny = xSelectionSupplier->getSelection();
-        }
-
-        if (!aAny.hasValue())
-            return OUString();
-    }
+        return ObjectIdentifier::createClassifiedIdentifier(OBJECTTYPE_PAGE, u"");
 
     OUString aCID;
     aAny >>= aCID;
