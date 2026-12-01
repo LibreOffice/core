@@ -566,7 +566,8 @@ def scan(args):
                         "'grype db update'")
     env = dict(os.environ, GRYPE_DB_AUTO_UPDATE="false",
                GRYPE_CHECK_FOR_APP_UPDATE="false")
-    version = re.search(r"^Version:\s*(\S+)", run([grype, "version"], env),
+    # Fedora's grype prints "[not provided]" as its version
+    version = re.search(r"^Version:\s*v?(\d\S*)", run([grype, "version"], env),
                         re.M)
     status = run([grype, "db", "status"], env)
     built = re.search(r"^Built:\s*(.+)$", status, re.M)
