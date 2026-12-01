@@ -29,7 +29,6 @@
 #include <cpo/uno/Any.hxx>
 
 #include <COKit/COKit.hxx>
-#include <comphelper/hash.hxx>
 #include <comphelper/kit.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
@@ -142,6 +141,7 @@
 #include <rtl/strbuf.hxx>
 #include <optional>
 #include <sstream>
+#include <string_view>
 
 #include <boost/property_tree/json_parser.hpp>
 
@@ -1348,9 +1348,11 @@ OString DrawViewShell::GetShapeStyleKey(SfxStyleSheet* pStyle)
     }
 
     aKeyed.append(lcl_getShapeBuild());
-    const std::vector<unsigned char> aHash(comphelper::Hash::calculateHash(
-        aKeyed.getStr(), aKeyed.getLength(), comphelper::HashType::SHA1));
-    return OString(comphelper::hashToString(aHash));
+    // the key only tells one set of attributes from another, so a plain hash of 64 bits makes it,
+    // computed in this process without the security library
+    const size_t nHash(
+        std::hash<std::string_view>()(std::string_view(aKeyed.getStr(), aKeyed.getLength())));
+    return OString::number(static_cast<sal_uInt64>(nHash), 16);
 }
 
 rtl::Reference<SdrObject> DrawViewShell::MakeDefaultLineObject(sal_uInt16 nSlotId)
