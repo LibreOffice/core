@@ -44,6 +44,12 @@
 # Office. A statement with "affects" applies only where one of its refs is
 # the bom-ref or purl of the product or of a component of the scanned SBOM.
 #
+# The scanners take the severity from their own databases, where a CVSS score
+# added by a third party can rate a finding far above its upstream project. A
+# statement that has ratings, such as the upstream project's own severity,
+# gives the finding the severity of its first rating instead. The report then
+# names the source of that rating and the severity of the scanners.
+#
 # Usage:
 #   scripts/scan-sbom.py --vex <cool.vex.json> --out-dir <dir>
 #       [--product-version V] [--require-trivy] <sbom.spdx.json>...
@@ -288,6 +294,18 @@ def classify(merged, vex, platform, scope, platform_components):
         analysis = statement.get("analysis") or {}
         entry["vex"] = {"id": statement["id"], "state": analysis.get("state"),
                         "detail": analysis.get("detail", "")}
+        # The first rating of the statement with a known severity, such as
+        # the upstream project's own, replaces the severity of the scanners.
+        # The severity of the scanners stays in the entry next to it.
+        for rating in statement.get("ratings", []):
+            rated = severity(rating.get("severity"))
+            if rated != "unknown":
+                entry["vex"]["rating"] = {
+                    "severity": rated,
+                    "source": (rating.get("source") or {}).get("name", "VEX"),
+                    "scanner_severity": entry["severity"]}
+                entry["severity"] = rated
+                break
         entry["class"] = ("SUPPRESSED"
                           if analysis.get("state") in SUPPRESSING_STATES
                           else "OPEN")
@@ -315,6 +333,10 @@ def write_report(out_dir, merged, stale, header, components):
             note = one_line(entry["description"], 120)
         else:
             fix = "VEX " + (entry["vex"]["state"] or "no state")
+            rating = entry["vex"].get("rating")
+            if rating:
+                fix += ", rated by {}, {} by the scanners".format(
+                    rating["source"], rating["scanner_severity"].capitalize())
             note = one_line(entry["vex"]["detail"], 120)
         lines.append("{:<10} {:<20} {:<10} {} - {} [{}]".format(
             entry["class"], entry["id"], entry["severity"].capitalize(),
