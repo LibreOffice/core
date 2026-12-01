@@ -761,7 +761,9 @@ color of their own, since they are the object's defaults and not points someone 
 - Connectors tied to what is dragged are laid out anew at every step and follow along.
 - While an end of a connector is dragged, the glue points of the object it is aimed at pop up,
   every place the end could tie to, and the one it would take is marked.
-- While a line of a connector is dragged, the run it will get is shown.
+- While a line or an end of a connector is dragged, or an object it is tied to is moved, turned
+  or scaled, the run it will get is shown half see-through in the width, the colour and the
+  dashes of the connector, over the connector as it stands. Its arrows are not shown yet.
 - While a path point or a weight is dragged, the path is shown as it will be, with thin lines
   to the weights.
 - While a picture is cropped, the part of the graphic outside the window is shown faded.

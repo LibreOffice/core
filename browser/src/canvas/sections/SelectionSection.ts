@@ -1870,6 +1870,24 @@ abstract class SelectionSection extends CanvasSectionObject {
 			:	this.groups().flatMap((group: HandleGroup) => group.outline() ?? []);
 		if (!polygons?.length) return;
 
+		// The run a drag gives a connector is drawn as the connector draws its line, until the
+		// engine's copy of it stands in for it.
+		const connectorId = this.interaction ? this.theConnector() : undefined;
+		const data = RenderGeometrySection.currentPart();
+		const connector =
+			connectorId === undefined ? undefined : data?.objects.get(connectorId);
+		if (data && connector) {
+			if (
+				CloneInteraction.drawn()
+					?.ids()
+					.includes(connectorId as number)
+			)
+				return;
+			for (const polygon of polygons)
+				this.drawARun(data, connector, polygon.points);
+			return;
+		}
+
 		SelectionSection.strokeOutline(
 			this.context,
 			polygons,
@@ -2819,13 +2837,93 @@ abstract class SelectionSection extends CanvasSectionObject {
 				moved,
 				matrix,
 			);
-			if (run)
-				SelectionSection.strokeOutline(
-					this.context,
-					[{ closed: false, points: run }],
-					HandleLook.outlineOfADrag,
-				);
+			if (run) this.drawARun(data, connector, run);
 		}
+	}
+
+	/*
+		Draws a run of a connector, routed here, as the connector draws its line: half
+		see-through like any ghost, in the width, the colour and the dashes of the first stroke
+		the engine drew for it. Its arrows are not drawn, since only where they sit travels, not
+		what they are. A connector with no stroke to go by is drawn as a thin line in the colour
+		of a drag.
+	*/
+	private drawARun(
+		data: cool.VectorPrimitivesData,
+		connector: cool.SlideObject,
+		run: cool.ObjectPathPoint[],
+	): void {
+		const look = SelectionSection.strokeOf(connector.primitives ?? []);
+		if (!look || connector.id === undefined) {
+			SelectionSection.strokeOutline(
+				this.context,
+				[{ closed: false, points: run }],
+				HandleLook.outlineOfADrag,
+			);
+			return;
+		}
+
+		const stroke: cool.PolygonStrokePrimitive = {
+			type: cool.PolygonStrokePrimitive.type,
+			path: SelectionSection.pathOf(run),
+			line: look.line,
+			stroke: look.stroke,
+		};
+		const objects = new Map(data.objects);
+		objects.set(connector.id, { ...connector, primitives: [stroke] });
+
+		this.context.save();
+		this.context.setTransform(1, 0, 0, 1, 0, 0);
+		const origin = new cool.SimplePoint(0, 0);
+		this.context.translate(origin.vX, origin.vY);
+		this.context.scale(app.twipsToPixels, app.twipsToPixels);
+		this.context.globalAlpha = 0.5;
+		RenderManager.renderObjectsWith(
+			this.context,
+			{ ...data, objects: objects },
+			[connector.id],
+			cool.Matrix2D.IDENTITY,
+		);
+		this.context.restore();
+	}
+
+	/// The first stroke among those primitives, however deep, or null where there is none.
+	private static strokeOf(
+		primitives: cool.Primitive[],
+	): cool.PolygonStrokePrimitive | null {
+		for (const primitive of primitives) {
+			if (primitive.type === cool.PolygonStrokePrimitive.type)
+				return primitive as cool.PolygonStrokePrimitive;
+			const children = (primitive as { children?: cool.Primitive[] }).children;
+			const found = children ? SelectionSection.strokeOf(children) : null;
+			if (found) return found;
+		}
+		return null;
+	}
+
+	/// The points of a run as a path in twips, with a curve where a point has its weights.
+	private static pathOf(run: cool.ObjectPathPoint[]): string {
+		let path = '';
+		run.forEach((point: cool.ObjectPathPoint, at: number) => {
+			const before = run[at - 1];
+			if (!before) path += 'M' + point.x + ' ' + point.y;
+			else if (before.aheadX !== undefined || point.behindX !== undefined)
+				path +=
+					'C' +
+					(before.aheadX ?? before.x) +
+					' ' +
+					(before.aheadY ?? before.y) +
+					' ' +
+					(point.behindX ?? point.x) +
+					' ' +
+					(point.behindY ?? point.y) +
+					' ' +
+					point.x +
+					' ' +
+					point.y;
+			else path += 'L' + point.x + ' ' + point.y;
+		});
+		return path;
 	}
 
 	/// Draws the connectors whose change was laid on here and not answered yet, where the laid
