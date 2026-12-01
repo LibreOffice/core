@@ -2730,6 +2730,94 @@ private:
     std::shared_ptr<http::WebSocketSession> viewerWs_;
 };
 
+// A user who edits a local copy and whose connection closes without a "bye" stops counting as
+// editing once the grace period ends, also while another user stays connected:
+class UnitCollabDroppedEditor: public WopiTestServer {
+public:
+    UnitCollabDroppedEditor(): WopiTestServer("UnitCollabDroppedEditor"), phase_(Phase::Connect) {
+        // The grace period alone takes 30 seconds:
+        setTimeout(std::chrono::seconds(90));
+    }
+
+    void configure(Poco::Util::LayeredConfiguration & config) override {
+        WopiTestServer::configure(config);
+        config.setBool("client_document_loading.enable", true);
+    }
+
+    void configCheckFileInfo(
+        Poco::Net::HTTPRequest const & request, Poco::JSON::Object::Ptr & fileInfo) override
+    {
+        if (request.getURI().find("access_token=editor") != std::string::npos) {
+            fileInfo->set("UserId", "editor");
+            fileInfo->set("UserFriendlyName", "Editor");
+        } else if (request.getURI().find("access_token=viewer") != std::string::npos) {
+            fileInfo->set("UserId", "viewer");
+            fileInfo->set("UserFriendlyName", "Viewer");
+        }
+    }
+
+    void invokeWSDTest() override {
+        // The WOPISrc of a document of its own (as the broker of an earlier test's document can
+        // still be around), followed by the test name for the request to coolwsd:
+        std::string const wopiSrc
+            = Uri::encode(getWopiHostURI() + "/wopi/files/7?testname=UnitCollabDroppedEditor")
+            + "&testname=UnitCollabDroppedEditor";
+        switch (phase_) {
+        case Phase::Connect:
+            TRANSITION_STATE(phase_, Phase::WaitEditorAuth);
+            editorWs_ = startCollabConnection(socketPoll(), wopiSrc, "editor");
+            break;
+        case Phase::WaitEditorAuth:
+            if (!pollCollabMessage(editorWs_, "user_list")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitViewerAuth);
+            editorWs_->sendMessage(R"({"type":"editing_started"})");
+            // This connection signs in after the server has taken the message above:
+            viewerWs_ = startCollabConnection(socketPoll(), wopiSrc, "viewer");
+            break;
+        case Phase::WaitViewerAuth: {
+            Poco::JSON::Object::Ptr const userList = pollCollabMessage(viewerWs_, "user_list");
+            if (!userList) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(true, userList->optValue<bool>("editingActive", false));
+            TRANSITION_STATE(phase_, Phase::WaitEditingStopped);
+            editorWs_->asyncShutdown();
+            break;
+        }
+        case Phase::WaitEditingStopped:
+            if (!pollCollabMessage(viewerWs_, "editing_stopped")) {
+                break;
+            }
+            TRANSITION_STATE(phase_, Phase::WaitLateAuth);
+            lateWs_ = startCollabConnection(socketPoll(), wopiSrc, "viewer");
+            break;
+        case Phase::WaitLateAuth: {
+            Poco::JSON::Object::Ptr const userList = pollCollabMessage(lateWs_, "user_list");
+            if (!userList) {
+                break;
+            }
+            LOK_ASSERT_EQUAL(false, userList->optValue<bool>("editingActive", true));
+            TRANSITION_STATE(phase_, Phase::Done);
+            passTest("The dropped editor stopped counting while another user stayed connected");
+            break;
+        }
+        case Phase::Done:
+            break;
+        }
+    }
+
+private:
+    STATE_ENUM(
+        Phase, Connect, WaitEditorAuth, WaitViewerAuth, WaitEditingStopped, WaitLateAuth, Done)
+    phase_;
+
+    std::shared_ptr<http::WebSocketSession> editorWs_;
+    std::shared_ptr<http::WebSocketSession> viewerWs_;
+    std::shared_ptr<http::WebSocketSession> lateWs_;
+};
+
 // A user who opens the document on /cool/ws counts as editing for the users on /cool/collab only
 // once the view switches to editing:
 class UnitCollabExternalEditing: public WopiTestServer {
@@ -4534,7 +4622,7 @@ private:
 
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [45] { new UnitCollabProtocol(),
+    return new UnitBase* [46] { new UnitCollabProtocol(),
                                 new UnitCollabCheckFileInfoTransient(),
                                 new UnitCollabCheckFileInfoRetry(),
                                 new UnitCollabUploadRetry(), new UnitCollabUploadLanded(),
@@ -4578,6 +4666,7 @@ UnitBase** unit_create_wsd_multi(void)
                                 new UnitCollabTokenRenewalBurst(),
                                 new UnitCollabLocalEditors(),
                                 new UnitCollabLocalEditorConnections(),
+                                new UnitCollabDroppedEditor(),
                                 new UnitCollabExternalEditing(),
                                 new UnitCollabExternalAvatar(),
                                 new UnitCollabMethods(), new UnitCollabRouting(),

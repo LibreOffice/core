@@ -38,6 +38,7 @@
 #include <Poco/Net/HTTPRequest.h>
 #include <Poco/URI.h>
 
+#include <algorithm>
 #include <charconv>
 #include <optional>
 #include <sstream>
@@ -537,6 +538,30 @@ void CollabSocketHandler::onDisconnect()
 
     // Call base class
     WebSocketHandler::onDisconnect();
+}
+
+int CollabSocketHandler::getPollEvents(std::chrono::steady_clock::time_point now,
+                                       int64_t& timeoutMaxMicroS)
+{
+    const int events = WebSocketHandler::getPollEvents(now, timeoutMaxMicroS);
+    if (auto broker = _broker.lock())
+    {
+        const auto expiry = broker->getDisconnectedEditorsExpiry();
+        if (expiry != std::chrono::steady_clock::time_point())
+        {
+            const auto untilExpiry = std::chrono::duration_cast<std::chrono::microseconds>(
+                std::max(expiry, now) - now);
+            timeoutMaxMicroS = std::min(timeoutMaxMicroS, int64_t(untilExpiry.count()));
+        }
+    }
+    return events;
+}
+
+bool CollabSocketHandler::checkTimeout(std::chrono::steady_clock::time_point now)
+{
+    if (auto broker = _broker.lock())
+        broker->endExpiredGracePeriods(now);
+    return WebSocketHandler::checkTimeout(now);
 }
 
 void CollabSocketHandler::handleAuthenticatedMessage(const std::string& msg)

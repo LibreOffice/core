@@ -3091,9 +3091,10 @@ server -> client messages on /cool/collab/ws
 
 {"type":"editing_stopped"}
 
-    No peer edits any longer: every client that sent {"type":"editing_started"} is gone or sent
-    {"type":"bye"}, and no /cool/ws session that can write is left.  Sent to every client when
-    the "editing started" flag goes off, which a later user_list reports as "editingActive":false.
+    No peer edits any longer: no user that sent {"type":"editing_started"} still counts as editing
+    (see {"type":"bye"}), and no /cool/ws session that can write is left.  Sent to every client
+    when the "editing started" flag goes off, which a later user_list reports as
+    "editingActive":false.
 
 {"type":"switch_to_collab","user":{"id":"<id>","name":"<name>"}}
 {"type":"saved_and_switching","user":{"id":"<id>","name":"<name>"}}
@@ -3193,8 +3194,9 @@ client -> server messages on /cool/collab/ws
 
     This view has just transitioned from viewing to editing.  Broadcast as
     {"type":"editing_started","user":<self>} to every other client and sticks the "editingActive"
-    flag in subsequent user_list snapshots.  The flag is cleared again once every such user has
-    sent {"type":"bye"} and no /cool/ws session that can write is left.
+    flag in subsequent user_list snapshots.  The flag is cleared again once no such user still
+    counts as editing (see {"type":"bye"}) and no /cool/ws session that can write is left.  A
+    client that connects again and still edits sends this message again.
 
 {"type":"switch_to_collab"}
 {"type":"saved_and_switching"}
@@ -3208,10 +3210,11 @@ client -> server messages on /cool/collab/ws
 
 {"type":"bye"}
 
-    Sent right before the client closes the WebSocket as an orderly disconnect marker.  When the
-    last connection of a document closes without it, the broker keeps its state (such as
-    "editingActive") for an idle grace period of 30 seconds in case the client reconnects; "bye"
-    lets the broker reclaim itself immediately.
+    Sent right before the client closes the WebSocket as an orderly disconnect marker.  A user who
+    was editing stops counting as editing when its last connection sends it.  When that connection
+    closes without it, the user counts as editing for a grace period of 30 seconds more in case
+    the client reconnects.  When the last connection of a document closes without it, the broker
+    keeps its state for the same period; "bye" lets the broker reclaim itself immediately.
 
 {"type":"access_token","token":"<token>"}
 

@@ -78,6 +78,7 @@ void CollabBroker::addHandler(const std::shared_ptr<CollabSocketHandler>& handle
     const std::string handlerId = generateHandlerId();
     handler->setHandlerId(handlerId);
     _handlers.push_back(handler);
+    expireDisconnectedEditors(std::chrono::steady_clock::now());
     _disconnectedEditors.erase(handler->getUserId());
 
     // A new handler is here; the previous "graceful close was the
@@ -111,38 +112,37 @@ void CollabBroker::removeHandler(const std::shared_ptr<CollabSocketHandler>& han
     cleanupExpiredHandlers();
     LOG_DBG("CollabBroker [" << _docKey << "]: remaining handlers: " << _handlers.size());
 
-    // A user who edits a local copy and whose connection closed without a "bye" (so that it may
-    // connect again) still edits it during the grace period:
-    if (_editingUserIds.contains(handler->getUserId())) {
+    auto const now = std::chrono::steady_clock::now();
+
+    // A user who edits a local copy and whose last connection closed without a "bye" (so that it
+    // may connect again) still edits it during the grace period:
+    if (_editingUserIds.contains(handler->getUserId())
+        && std::none_of(
+            _handlers.begin(), _handlers.end(),
+            [&](auto const & weakHandler) {
+                auto const otherHandler = weakHandler.lock();
+                return otherHandler && otherHandler->getUserId() == handler->getUserId();
+            }))
+    {
         if (handler->isGracefulClose()) {
+            // A "bye" ends the local editing of that user:
             _disconnectedEditors.erase(handler->getUserId());
-            // A "bye" ends the local editing of that user, unless it has another connection:
-            if (std::none_of(
-                    _handlers.begin(), _handlers.end(),
-                    [&](auto const & weakHandler) {
-                        auto const h = weakHandler.lock();
-                        return h && h->getUserId() == handler->getUserId();
-                    }))
-            {
-                _editingUserIds.erase(handler->getUserId());
-            }
+            _editingUserIds.erase(handler->getUserId());
         } else {
-            _disconnectedEditors[handler->getUserId()]
-                = {handler->getUsername(), std::chrono::steady_clock::now()};
+            _disconnectedEditors[handler->getUserId()] = {handler->getUsername(), now};
         }
     }
+
+    expireDisconnectedEditors(now);
 
     if (handler->isGracefulClose())
         updateEditingStarted();
 
     if (_handlers.empty())
     {
-        _idleSince = std::chrono::steady_clock::now();
+        _idleSince = now;
         // A "bye" is the last word only when no user whose connection closed without one can still
         // connect again within the grace period:
-        std::erase_if(_disconnectedEditors, [this](auto const & entry) {
-            return entry.second.since + COLLAB_BROKER_GRACE <= _idleSince;
-        });
         if (handler->isGracefulClose() && _disconnectedEditors.empty())
         {
             // Client announced "bye": no reconnect is coming, so
@@ -263,11 +263,28 @@ void CollabBroker::sendToEditingUsers(
     }
 }
 
+void CollabBroker::endExpiredGracePeriods(std::chrono::steady_clock::time_point const now) {
+    std::scoped_lock const lock(_mutex);
+    expireDisconnectedEditors(now);
+}
+
+std::chrono::steady_clock::time_point CollabBroker::getDisconnectedEditorsExpiry() const {
+    std::scoped_lock const lock(_mutex);
+    std::chrono::steady_clock::time_point expiry;
+    for (auto const & [id, editor]: _disconnectedEditors) {
+        auto const end = editor.since + COLLAB_BROKER_GRACE;
+        if (expiry == std::chrono::steady_clock::time_point() || end < expiry) {
+            expiry = end;
+        }
+    }
+    return expiry;
+}
+
 LocalEditors CollabBroker::getLocalEditors() const {
     std::scoped_lock const lock(_mutex);
     LocalEditors editors;
-    // TODO: _editingUserIds keeps the ID of a user whose connection closed without a "bye", so that
-    // such a user who connects again only to view is named here too:
+    // TODO: Within the grace period, _editingUserIds keeps the ID of a user whose connection closed
+    // without a "bye", so that such a user who connects again only to view is named here too:
     for (auto const & weakHandler: _handlers) {
         auto const h = weakHandler.lock();
         if (h && _editingUserIds.contains(h->getUserId())) {
@@ -358,10 +375,11 @@ std::string externalUserJson(const std::string& wopiSrc, const std::string& brok
 }
 } // namespace
 
-std::string CollabBroker::getUserListJson(const std::shared_ptr<CollabSocketHandler>& exclude) const
+std::string CollabBroker::getUserListJson(const std::shared_ptr<CollabSocketHandler>& exclude)
 {
     const std::string tag = getCurrentAccessToken();
     std::lock_guard<std::mutex> lock(_mutex);
+    expireDisconnectedEditors(std::chrono::steady_clock::now());
 
     std::ostringstream oss;
     oss << "{\"type\":\"user_list\",\"users\":[";
@@ -490,6 +508,18 @@ void CollabBroker::updateEditingStarted()
         if (auto h = weakHandler.lock())
             h->sendTextMessage("{\"type\":\"editing_stopped\"}");
     }
+}
+
+void CollabBroker::expireDisconnectedEditors(std::chrono::steady_clock::time_point const now)
+{
+    const bool expired = std::erase_if(_disconnectedEditors, [&](auto const & entry) {
+        if (entry.second.since + COLLAB_BROKER_GRACE > now)
+            return false;
+        _editingUserIds.erase(entry.first);
+        return true;
+    }) != 0;
+    if (expired)
+        updateEditingStarted();
 }
 
 void CollabBroker::cleanupExpiredHandlers()

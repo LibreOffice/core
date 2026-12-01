@@ -109,7 +109,7 @@ class CollabBroker : public std::enable_shared_from_this<CollabBroker>
     /// with _editingStarted):
     std::set<std::string> _editingUserIds;
 
-    // The users in _editingUserIds whose connection closed without a "bye", by ID, with their
+    // The users in _editingUserIds whose last connection closed without a "bye", by ID, with their
     // names and the time it closed (as they still edit a local copy until the grace period ends):
     struct DisconnectedEditor {
         std::string username;
@@ -220,6 +220,12 @@ public:
     // period after their connection closed without a "bye":
     LocalEditors getLocalEditors() const;
 
+    // End the editing of the users whose grace period is over at that time:
+    void endExpiredGracePeriods(std::chrono::steady_clock::time_point now);
+
+    // When the next grace period ends, or the default value when no user is in one:
+    std::chrono::steady_clock::time_point getDisconnectedEditorsExpiry() const;
+
     // Send those names to the /cool/ws sessions of the document:
     void sendLocalEditorsToDocument() const;
 
@@ -229,7 +235,7 @@ public:
 
     /// Get JSON array of current users (excluding the specified handler)
     /// Returns JSON like: {"users": [{"id": "...", "name": "..."}, ...]}
-    std::string getUserListJson(const std::shared_ptr<CollabSocketHandler>& exclude) const;
+    std::string getUserListJson(const std::shared_ptr<CollabSocketHandler>& exclude);
 
     /// Notify all handlers that a user joined
     /// Sends: {"type": "user_joined", "user": {"id": "...", "name": "..."}}
@@ -295,6 +301,10 @@ private:
 
     /// Clean up expired weak pointers
     void cleanupExpiredHandlers();
+
+    /// Remove the users whose grace period is over at that time from _disconnectedEditors and
+    /// _editingUserIds.  Called with _mutex held.
+    void expireDisconnectedEditors(std::chrono::steady_clock::time_point now);
 
     /// Set _editingStarted from the users and /cool/ws sessions that still edit.  Called with
     /// _mutex held.
