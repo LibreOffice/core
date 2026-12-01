@@ -140,6 +140,8 @@ class DebugManager {
 	public slideOn: boolean;
 	// How long the caret and the text selection slide while the tool is on, in milliseconds.
 	private _slideMs: number = Cursor.usualSlideTime;
+	/// The longest round trip a drag runs on copies in the engine with, in milliseconds.
+	private _engineCopiesMs: number = CloneInteraction.limit() || 1000;
 	public cellCursorSlideOn: boolean;
 	// How long the cell cursor slides while the tool is on, in milliseconds. It jumps while
 	// the tool is off.
@@ -569,6 +571,37 @@ class DebugManager {
 				},
 				onRemove: function () {
 					ClassicShapeCreateContext.keepTheLooks(false);
+				},
+			});
+
+		// Drags of objects run on copies in the engine up to the round trip given; 0 switches
+		// them off, as switching the tool off does.
+		if (vectorDocument)
+			this._addDebugTool({
+				name: 'Engine copies of a drag',
+				category: 'Display',
+				startsOn: CloneInteraction.enabled(),
+				dependsOn: 'Vector',
+				keepOnClose: true,
+				onAdd: function () {
+					CloneInteraction.setLimit(self._engineCopiesMs);
+				},
+				onRemove: function () {
+					CloneInteraction.setLimit(0);
+				},
+				input: {
+					value: this._engineCopiesMs,
+					min: 0,
+					unit: 'ms',
+					onChange: function (value: number) {
+						self._engineCopiesMs = value;
+						CloneInteraction.setLimit(value);
+						// the switch shows whether the copies run
+						const entry = self._toolEntries.find(
+							(item) => item.tool.name === 'Engine copies of a drag',
+						);
+						if (entry) entry.checkbox.checked = value > 0;
+					},
 				},
 			});
 

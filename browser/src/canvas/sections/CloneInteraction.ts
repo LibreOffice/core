@@ -89,9 +89,18 @@ class CloneInteraction {
 	/// The longest round trip in milliseconds a drag runs on copies with: the setting
 	/// vectorEngineGhosts, 1000 by default, so only a very slow connection goes without them;
 	/// 0 switches the copies off.
-	private static limit(): number {
+	public static limit(): number {
+		if (CloneInteraction.limitSet !== null) return CloneInteraction.limitSet;
 		const value = window.prefs?.getNumber('vectorEngineGhosts', 1000) ?? 1000;
 		return value >= 0 ? value : 1000;
+	}
+
+	/// The longest round trip set for this session in the debug panel, in milliseconds, which
+	/// takes the place of the setting; null while none was set.
+	private static limitSet: number | null = null;
+
+	public static setLimit(milliseconds: number): void {
+		CloneInteraction.limitSet = Math.max(0, milliseconds);
 	}
 
 	/// Whether drags run on copies in the engine. Off, a drag shows only what the client draws

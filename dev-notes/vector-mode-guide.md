@@ -45,6 +45,7 @@ Ctrl + Shift + Alt + D opens and closes the debug panel. Under "Display":
 |---|---|
 | Vector | Switches vector mode on and off for the open document, at once. It starts at what the document was opened with. Switching ends the selection. |
 | Vector Overlays | Draws the outline of every object and what the hit test finds under the pointer, for checking. Only with Vector on. |
+| Engine copies of a drag | While a drag runs, the engine draws the objects as the drag leaves them, where the client cannot draw them right by itself (see "Shown while dragging"). The field says how long the engine may take to answer, in milliseconds, 1000 at first; 0 switches it off, as the switch does. It holds for the session and takes the place of the setting vectorEngineGhosts. Only with Vector on. |
 
 
 ## 1. Moving around in the document
