@@ -170,6 +170,38 @@
 {
     mpMenu = pMenu;
 }
+
+-(void)insertItem: (NSMenuItem*)pItem atIndex: (NSInteger)nIndex
+{
+    if( self == [NSApp windowsMenu] )
+    {
+        // tdf#173621 Don't insert duplicate native windows menu items
+        // Starting in macOS Sequoia, macOS reinserts its native windows menu
+        // item every time the windows menu is opened. So to prevent duplicate
+        // menu items, don't insert a native windows menu item if there is
+        // already a native windows menu item at the specified index.
+        if( ![pItem isKindOfClass: [SalNSMenuItem class]] && nIndex < [self numberOfItems] && ![[self itemAtIndex: nIndex] isKindOfClass: [SalNSMenuItem class]] )
+            return;
+    }
+
+    [super insertItem: pItem atIndex: nIndex];
+}
+
+-(NSMenuItem*)insertItemWithTitle: (NSString*)pTitle action: (SEL)aSelector keyEquivalent: (NSString*)aCharCode atIndex: (NSInteger)nIndex
+{
+    if( self == [NSApp windowsMenu] )
+    {
+        // tdf#173621 Don't insert duplicate native windows menu items
+        // Starting in macOS Sequoia, macOS reinserts its native windows menu
+        // item every time the windows menu is opened. So to prevent duplicate
+        // menu items, don't insert a native windows menu item if there is
+        // already a native windows menu item at the specified index.
+        if( nIndex < [self numberOfItems] && ![[self itemAtIndex: nIndex] isKindOfClass: [SalNSMenuItem class]] )
+            return nil;
+    }
+
+    return [super insertItemWithTitle: pTitle action: aSelector keyEquivalent: aCharCode atIndex: nIndex];
+}
 @end
 
 @implementation SalNSMenuItem
