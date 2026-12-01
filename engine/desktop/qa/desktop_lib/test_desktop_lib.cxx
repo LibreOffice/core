@@ -118,6 +118,9 @@
 #include <svx/svdopath.hxx>
 #include <tools/UniqueID.hxx>
 #include <svx/svdorect.hxx>
+#include <svx/svdoedge.hxx>
+#include <svx/svdhdl.hxx>
+#include <svx/sdmetitm.hxx>
 #include <svx/svdogrp.hxx>
 #include <svx/svdglue.hxx>
 #include <svx/obj3d.hxx>
@@ -377,6 +380,8 @@ public:
     void testObjectCommandsLeaveAReadOnlyViewAlone();
     void testShapePointMovesTheCopyWhileADragRuns();
     void testMappingMovesTheCopyWhileADragRuns();
+    void testCornerRadiusMovesTheCopyWhileADragRuns();
+    void testCopyOfAConnectorStaysTied();
     void testObjectCommandsKeepTheObjectsProtection();
     void testTurnIn3D();
     void testTurnIn3DMovesTheInnerScene();
@@ -533,6 +538,8 @@ public:
     CPPUNIT_TEST(testObjectCommandsLeaveAReadOnlyViewAlone);
     CPPUNIT_TEST(testShapePointMovesTheCopyWhileADragRuns);
     CPPUNIT_TEST(testMappingMovesTheCopyWhileADragRuns);
+    CPPUNIT_TEST(testCornerRadiusMovesTheCopyWhileADragRuns);
+    CPPUNIT_TEST(testCopyOfAConnectorStaysTied);
     CPPUNIT_TEST(testObjectCommandsKeepTheObjectsProtection);
     CPPUNIT_TEST(testTurnIn3D);
     CPPUNIT_TEST(testTurnIn3DMovesTheInnerScene);
@@ -6968,6 +6975,81 @@ void DesktopKitTest::testMappingMovesTheCopyWhileADragRuns()
     rView.EndCloneInteraction();
     pDocument->setObjectTransform(aWider.getStr(), "scale");
     CPPUNIT_ASSERT(pObject->GetSnapRect().GetWidth() > aWas.GetWidth());
+}
+
+void DesktopKitTest::testCornerRadiusMovesTheCopyWhileADragRuns()
+{
+    // while a drag of the client runs on copies, the corner radius handle rounds the copy and the
+    // rectangle and its undo stay as they are; once the drag ended, the handle rounds the rectangle
+    COKitDocumentImpl* pDocument = loadDoc("2slides.odp");
+    pDocument->initializeForRendering("{}");
+    SdrPageView* pPageView = nullptr;
+    firstObjectOfThePage(pPageView);
+    SdrPage* pPage = pPageView->GetPage();
+    rtl::Reference<SdrRectObj> pRect = new SdrRectObj(
+        pPage->getSdrModelFromSdrPage(), tools::Rectangle(1000, 1000, 9000, 6000));
+    pPage->InsertObject(pRect.get());
+    SdrView& rView = pPageView->GetView();
+
+    SdrHdlList aHandles(nullptr);
+    pRect->AddToHdlList(aHandles);
+    const SdrHdl* pRadius = nullptr;
+    for (size_t nHandle = 0; nHandle < aHandles.GetHdlCount(); ++nHandle)
+        if (aHandles.GetHdl(nHandle)->GetKind() == SdrHdlKind::Circle)
+            pRadius = aHandles.GetHdl(nHandle);
+    CPPUNIT_ASSERT(pRadius);
+    const int nX = o3tl::convert(pRadius->GetPos().X() + 1500, o3tl::Length::mm100,
+                                 o3tl::Length::twip);
+    const int nY = o3tl::convert(pRadius->GetPos().Y(), o3tl::Length::mm100, o3tl::Length::twip);
+    const auto radiusOf = [](const SdrObject& rObject) {
+        return rObject.GetMergedItem(SDRATTR_CORNER_RADIUS).GetValue();
+    };
+    SfxUndoManager* pUndo = pRect->getSdrModelFromSdrObject().GetSdrUndoManager();
+    const size_t nUndoCount = pUndo ? pUndo->GetUndoActionCount() : 0;
+
+    rView.BeginCloneInteraction({ pRect->GetUniqueID() });
+    SdrObject* pCopy = rView.GetInteractionClone(pRect->GetUniqueID());
+    CPPUNIT_ASSERT(pCopy);
+    pDocument->setObjectHandle(pRect->GetUniqueID(), static_cast<int>(SdrHdlKind::Circle),
+                               pRadius->GetPolyNum(), pRadius->GetPointNum(), -1, nX, nY, false);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), radiusOf(*pRect));
+    CPPUNIT_ASSERT(radiusOf(*pCopy) > 0);
+    CPPUNIT_ASSERT_EQUAL(nUndoCount, pUndo ? pUndo->GetUndoActionCount() : 0);
+
+    rView.EndCloneInteraction();
+    pDocument->setObjectHandle(pRect->GetUniqueID(), static_cast<int>(SdrHdlKind::Circle),
+                               pRadius->GetPolyNum(), pRadius->GetPointNum(), -1, nX, nY, false);
+    CPPUNIT_ASSERT(radiusOf(*pRect) > 0);
+}
+
+void DesktopKitTest::testCopyOfAConnectorStaysTied()
+{
+    // the copy a drag runs on is tied to what the connector is tied to, so a bend moved on it
+    // runs the way the connector will run, between the same two objects
+    COKitDocumentImpl* pDocument = loadDoc("2slides.odp");
+    pDocument->initializeForRendering("{}");
+    SdrPageView* pPageView = nullptr;
+    firstObjectOfThePage(pPageView);
+    SdrPage* pPage = pPageView->GetPage();
+    SdrModel& rModel = pPage->getSdrModelFromSdrPage();
+    rtl::Reference<SdrRectObj> pFrom
+        = new SdrRectObj(rModel, tools::Rectangle(1000, 1000, 3000, 3000));
+    rtl::Reference<SdrRectObj> pTo
+        = new SdrRectObj(rModel, tools::Rectangle(8000, 6000, 10000, 8000));
+    rtl::Reference<SdrEdgeObj> pConnector = new SdrEdgeObj(rModel);
+    pPage->InsertObject(pFrom.get());
+    pPage->InsertObject(pTo.get());
+    pPage->InsertObject(pConnector.get());
+    pConnector->ConnectToNode(true, pFrom.get());
+    pConnector->ConnectToNode(false, pTo.get());
+
+    SdrView& rView = pPageView->GetView();
+    rView.BeginCloneInteraction({ pConnector->GetUniqueID() });
+    auto* pCopy = dynamic_cast<SdrEdgeObj*>(rView.GetInteractionClone(pConnector->GetUniqueID()));
+    CPPUNIT_ASSERT(pCopy);
+    CPPUNIT_ASSERT_EQUAL(static_cast<SdrObject*>(pFrom.get()), pCopy->GetConnectedNode(true));
+    CPPUNIT_ASSERT_EQUAL(static_cast<SdrObject*>(pTo.get()), pCopy->GetConnectedNode(false));
+    rView.EndCloneInteraction();
 }
 
 namespace

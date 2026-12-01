@@ -163,7 +163,8 @@ SdrEdgeObj::SdrEdgeObj(SdrModel& rSdrModel)
     // Default is to allow default connects
     mbSuppressDefaultConnect(false),
     mbBoundRectCalculationRunning(false),
-    mbSuppressed(false)
+    mbSuppressed(false),
+    mbCopyOfADrag(false)
 {
     m_bClosedObj=false;
     m_bIsEdge=true;
@@ -178,7 +179,8 @@ SdrEdgeObj::SdrEdgeObj(SdrModel& rSdrModel, SdrEdgeObj const & rSource)
     // Default is to allow default connects
     mbSuppressDefaultConnect(false),
     mbBoundRectCalculationRunning(false),
-    mbSuppressed(false)
+    mbSuppressed(false),
+    mbCopyOfADrag(false)
 {
     m_bClosedObj = false;
     m_bIsEdge = true;
@@ -501,12 +503,19 @@ void SdrEdgeObj::DisconnectFromNode(bool bTail1)
     }
 }
 
+bool SdrEdgeObj::ImpReaches(const SdrObject& rNode) const
+{
+    const SdrPage* pPage(getSdrPageFromSdrObject());
+    // a copy of a drag lies on no page and reaches what it is tied to on its page
+    return rNode.getSdrPageFromSdrObject() == pPage || (mbCopyOfADrag && nullptr == pPage);
+}
+
 SdrObject* SdrEdgeObj::GetConnectedNode(bool bTail1) const
 {
     SdrObject* pObj(GetConnection(bTail1).m_pSdrObj);
 
     if(nullptr != pObj
-        && (pObj->getSdrPageFromSdrObject() != getSdrPageFromSdrObject() || !pObj->IsInserted()))
+        && (!ImpReaches(*pObj) || !pObj->IsInserted()))
     {
         pObj = nullptr;
     }
@@ -520,7 +529,7 @@ bool SdrEdgeObj::CheckNodeConnection(bool bTail1) const
     const SdrObjConnection& rCon=GetConnection(bTail1);
     sal_uInt16 nPointCount=m_pEdgeTrack->GetPointCount();
 
-    if(nullptr != rCon.m_pSdrObj && rCon.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject() && 0 != nPointCount)
+    if(nullptr != rCon.m_pSdrObj && ImpReaches(*rCon.m_pSdrObj) && 0 != nPointCount)
     {
         const SdrGluePointList* pGPL=rCon.m_pSdrObj->GetGluePointList();
         sal_uInt16 nGluePointCnt=pGPL==nullptr ? 0 : pGPL->GetCount();
@@ -750,8 +759,8 @@ XPolygon SdrEdgeObj::ImpCalcEdgeTrack(const XPolygon& rTrack0, SdrObjConnection&
     }
 
     // #i54102# To allow interactive preview, do also if not inserted
-    const bool bCon1(nullptr != rCon1.m_pSdrObj && rCon1.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject());
-    const bool bCon2(nullptr != rCon2.m_pSdrObj && rCon2.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject());
+    const bool bCon1(nullptr != rCon1.m_pSdrObj && ImpReaches(*rCon1.m_pSdrObj));
+    const bool bCon2(nullptr != rCon2.m_pSdrObj && ImpReaches(*rCon2.m_pSdrObj));
     const SfxItemSet& rSet = GetObjectItemSet();
 
     if (bCon1)
@@ -1708,8 +1717,8 @@ void SdrEdgeObj::Notify(SfxBroadcaster& rBC, const SfxHint& rHint)
         ImpSetAttrToEdgeInfo(); // when changing templates, copy values from Pool to aEdgeInfo
     }
     if (bDataChg                                ||
-        (bObj1 && m_aCon1.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject()) ||
-        (bObj2 && m_aCon2.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject()) ||
+        (bObj1 && ImpReaches(*m_aCon1.m_pSdrObj)) ||
+        (bObj2 && ImpReaches(*m_aCon2.m_pSdrObj)) ||
         (pSdrHint && pSdrHint->GetKind()==SdrHintKind::ObjectRemoved))
     {
         // broadcasting only, if on the same page
@@ -2461,8 +2470,8 @@ void SdrEdgeObj::NbcRotate(const Point& rRef, Degree100 nAngle, double sn, doubl
     else
     {
         // handle start and end point if not connected
-        const bool bCon1(nullptr != m_aCon1.m_pSdrObj && m_aCon1.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject());
-        const bool bCon2(nullptr != m_aCon2.m_pSdrObj && m_aCon2.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject());
+        const bool bCon1(nullptr != m_aCon1.m_pSdrObj && ImpReaches(*m_aCon1.m_pSdrObj));
+        const bool bCon2(nullptr != m_aCon2.m_pSdrObj && ImpReaches(*m_aCon2.m_pSdrObj));
 
         if(!bCon1 && m_pEdgeTrack)
         {
@@ -2492,8 +2501,8 @@ void SdrEdgeObj::NbcMirror(const Point& rRef1, const Point& rRef2)
     else
     {
         // handle start and end point if not connected
-        const bool bCon1(nullptr != m_aCon1.m_pSdrObj && m_aCon1.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject());
-        const bool bCon2(nullptr != m_aCon2.m_pSdrObj && m_aCon2.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject());
+        const bool bCon1(nullptr != m_aCon1.m_pSdrObj && ImpReaches(*m_aCon1.m_pSdrObj));
+        const bool bCon2(nullptr != m_aCon2.m_pSdrObj && ImpReaches(*m_aCon2.m_pSdrObj));
 
         if(!bCon1 && m_pEdgeTrack)
         {
@@ -2523,8 +2532,8 @@ void SdrEdgeObj::NbcShear(const Point& rRef, Degree100 nAngle, double tn, bool b
     else
     {
         // handle start and end point if not connected
-        const bool bCon1(nullptr != m_aCon1.m_pSdrObj && m_aCon1.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject());
-        const bool bCon2(nullptr != m_aCon2.m_pSdrObj && m_aCon2.m_pSdrObj->getSdrPageFromSdrObject() == getSdrPageFromSdrObject());
+        const bool bCon1(nullptr != m_aCon1.m_pSdrObj && ImpReaches(*m_aCon1.m_pSdrObj));
+        const bool bCon2(nullptr != m_aCon2.m_pSdrObj && ImpReaches(*m_aCon2.m_pSdrObj));
 
         if(!bCon1 && m_pEdgeTrack)
         {

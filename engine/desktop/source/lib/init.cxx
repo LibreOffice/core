@@ -7950,7 +7950,7 @@ void COKitDocumentImpl::setObjectHandle(unsigned long long nObjectId, int nKind,
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectHandle");
 
     SolarMutexGuard aGuard;
-    AnswerForTheObjects aAnswer(this, nObjectId);
+    AnswerForTheObjects aAnswer(this);
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -7982,6 +7982,15 @@ void COKitDocumentImpl::setObjectHandle(unsigned long long nObjectId, int nKind,
         SAL_WARN("sd", "setobjecthandle did nothing: the object is not one this view changes");
         return;
     }
+
+    // while a drag of the client runs on copies, the handle moves on the copy, which no undo, no
+    // answer and no other view knows of; the client asks for the copy itself
+    SdrObject* pDragCopy = pView->GetInteractionClone(nObjectId);
+    const bool bOnACopy(pDragCopy != nullptr);
+    if (bOnACopy)
+        pObject = pDragCopy;
+    else
+        aAnswer.add(nObjectId);
 
     // The object's handles as it makes them, so that the one named can be found again. They are
     // this list's own and go with it. The view has none of them.
@@ -8072,6 +8081,13 @@ void COKitDocumentImpl::setObjectHandle(unsigned long long nObjectId, int nKind,
     aDrag.NextPoint();
     aDrag.NextMove(aWhereTo);
 
+    if (bOnACopy)
+    {
+        if (pObject->applySpecialDrag(aDrag))
+            lcl_tellItChanged(*pObject, true);
+        return;
+    }
+
     /*
         What has to be put back to undo the move is the object's own business as well: most of
         them change their geometry, while one that changes an attribute - the corner radius is
@@ -8110,8 +8126,7 @@ void COKitDocumentImpl::setObjectHandle(unsigned long long nObjectId, int nKind,
         if (pGeometry)
             rModel.AddUndo(std::move(pGeometry));
 
-        pObject->SetChanged();
-        pObject->BroadcastObjectChange();
+        lcl_tellItChanged(*pObject, false);
     }
 
     rModel.EndUndo();

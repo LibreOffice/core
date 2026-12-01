@@ -36,6 +36,7 @@
 #include <svx/sdr/table/tablecontroller.hxx>
 #include <svx/svdoutl.hxx>
 #include <svx/svdview.hxx>
+#include <svx/svdoedge.hxx>
 #include <editeng/flditem.hxx>
 #include <svx/svddrgmt.hxx>
 #include <svx/svdotable.hxx>
@@ -179,9 +180,11 @@ void SdrView::BeginCloneInteraction(const std::vector<sal_uInt64>& rObjectIds)
         SdrObject* pObject = pPage->FindObjectByUniqueID(nObjectId);
         if (!pObject || !pPageView->IsObjMarkable(pObject))
             continue;
-        rtl::Reference<SdrObject> xClone(
-            pObject->CloneSdrObject(pObject->getSdrModelFromSdrObject()));
+        // the clone a drag of the office runs on: a connector stays tied to what it was tied to
+        rtl::Reference<SdrObject> xClone(pObject->getFullDragClone());
         xClone->TakeUniqueIDOf(*pObject);
+        if (auto* pConnector = dynamic_cast<SdrEdgeObj*>(xClone.get()))
+            pConnector->SetCopyOfADrag();
         maInteractionClones.push_back(std::move(xClone));
     }
 }

@@ -170,12 +170,22 @@ class SVXCORE_DLLPUBLIC SdrEdgeObj final : public SdrTextObj
     // to a correct state for first real layouting
     bool                        mbSuppressed : 1;
 
+    // a copy a drag runs on: it lies on no page and is laid out between the objects it is tied
+    // to as if it lay on theirs
+    bool                        mbCopyOfADrag : 1;
+
+    // whether the connector reaches that object to be laid out to it
+    SAL_DLLPRIVATE bool ImpReaches(const SdrObject& rNode) const;
+
     virtual rtl::Reference<SdrObject> implCloneSdrObject(SdrModel& rTargetModel) const override;
 
 public:
     // Interface to default connect suppression
     void SetSuppressDefaultConnect(bool bNew) { mbSuppressDefaultConnect = bNew; }
     bool GetSuppressDefaultConnect() const { return mbSuppressDefaultConnect; }
+
+    // makes it a copy a drag runs on, which lies on no page
+    void SetCopyOfADrag() { mbCopyOfADrag = true; }
 
 private:
     SAL_DLLPRIVATE virtual void Notify(SfxBroadcaster& rBC, const SfxHint& rHint) override;
