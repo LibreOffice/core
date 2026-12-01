@@ -55,6 +55,8 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testRequestParserValidPostComplete);
     CPPUNIT_TEST(testRequestParserValidPostIncomplete);
     CPPUNIT_TEST(testRequestParserChunkedPostComplete);
+    CPPUNIT_TEST(testHeaderEndsAtFirstBlankLine);
+    CPPUNIT_TEST(testRequestParserShortLineBeforeBlankLine);
     CPPUNIT_TEST(testClipboardIsOwnFormat);
     CPPUNIT_TEST(testMultiPartDataParser);
     CPPUNIT_TEST(testMultipartFormDataSource);
@@ -81,6 +83,8 @@ class HttpWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testRequestParserValidPostComplete();
     void testRequestParserValidPostIncomplete();
     void testRequestParserChunkedPostComplete();
+    void testHeaderEndsAtFirstBlankLine();
+    void testRequestParserShortLineBeforeBlankLine();
     void testClipboardIsOwnFormat();
     void testMultiPartDataParser();
     void testMultipartFormDataSource();
@@ -547,6 +551,75 @@ void HttpWhiteBoxTests::testRequestParserChunkedPostComplete()
     LOK_ASSERT_EQUAL_STR(payload.size(), req.get("Content-Length"));
     LOK_ASSERT_EQUAL(3UL, req.header().size());
     LOK_ASSERT_EQUAL_STR(payload, req.getBody());
+}
+
+/// Gives the data to the parser in pieces of the given size, as a socket handler does: the bytes
+/// the parser consumes are removed, and the rest waits for more data. Returns the number of bytes
+/// consumed once the request is finished or all the data is given, or -1 when the parser fails.
+static int64_t readInSteps(http::RequestParser& req, const std::string& data,
+                           const std::size_t step)
+{
+    std::string pending;
+    std::size_t given = 0;
+    int64_t consumed = 0;
+    while (req.stage() != http::Request::Stage::Finished && given < data.size())
+    {
+        const std::size_t size = std::min(step, data.size() - given);
+        pending.append(data, given, size);
+        given += size;
+
+        int64_t read = 0;
+        while (req.stage() != http::Request::Stage::Finished && !pending.empty()
+               && (read = req.readData(pending.data(), pending.size())) > 0)
+        {
+            pending.erase(0, read);
+            consumed += read;
+        }
+
+        if (read < 0)
+            return -1;
+    }
+
+    return consumed;
+}
+
+void HttpWhiteBoxTests::testHeaderEndsAtFirstBlankLine()
+{
+    constexpr std::string_view testname = __func__;
+
+    // The header ends at its first blank line, also when the line before it is a single byte
+    // that ends with a bare LF.
+    const std::string header = "A: b\nX\n\r\n";
+    const std::string data = header + "body";
+
+    http::Header parsed;
+    LOK_ASSERT_EQUAL(static_cast<int64_t>(header.size()), parsed.parse(data.data(), data.size()));
+    LOK_ASSERT_EQUAL_STR("b", parsed.get("A"));
+    LOK_ASSERT_EQUAL(1UL, parsed.size());
+}
+
+void HttpWhiteBoxTests::testRequestParserShortLineBeforeBlankLine()
+{
+    constexpr std::string_view testname = __func__;
+
+    // A single byte line that ends with a bare LF right before the blank line still ends the
+    // header at that blank line, whatever pieces the data comes in.
+    const std::string body = "abcd";
+    const std::string data = "POST /path/to/data HTTP/1.1\r\n"
+                             "Content-Length: 4\r\n"
+                             "X\n"
+                             "\r\n"
+                             + body;
+
+    for (const std::size_t step : { 1, 2, 3, 7, 1024 })
+    {
+        http::RequestParser req;
+        LOK_ASSERT_EQUAL_MESSAGE("step " << step, static_cast<int64_t>(data.size()),
+                                 readInSteps(req, data, step));
+        LOK_ASSERT_EQUAL(http::Request::Stage::Finished, req.stage());
+        LOK_ASSERT_EQUAL_STR(body, req.getBody());
+        LOK_ASSERT_EQUAL(1UL, req.header().size());
+    }
 }
 
 void HttpWhiteBoxTests::testClipboardIsOwnFormat()

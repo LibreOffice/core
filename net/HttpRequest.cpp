@@ -116,7 +116,7 @@ inline int64_t findBlankLine(const char* p, int64_t off, int64_t len)
             return off + 2; // Return the second LF.
         }
 
-        off += 3; // Skip over the mismatch.
+        ++off; // The next LF may follow right after this one.
     }
 
     return len;
