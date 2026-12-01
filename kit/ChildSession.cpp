@@ -342,6 +342,13 @@ bool ChildSession::_handleInput(const char *buffer, int length)
     {
         return dialogEvent(tokens);
     }
+    else if (tokens.equals(0, "windowcommand") && tokens.equals(2, "close") && !_isDocLoaded)
+    {
+        // A dialog the load opens, such as the text import dialog, can be closed before the
+        // document exists. The close goes to the dialog as the event of its close button.
+        getLOKit()->sendDialogEvent(NumUtil::u64FromString(tokens[1], 0), DialogCloseEvent);
+        return true;
+    }
     else if (tokens.equals(0, "load"))
     {
         if (_isDocLoaded)

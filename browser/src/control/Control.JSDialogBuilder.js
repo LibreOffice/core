@@ -333,9 +333,9 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			} else
 				builder.map.sendUnoCommand(encodedCommand);
 		} else if (object) {
-			// CSV and Macro Security Warning Dialogs are shown before the document load
-			// In that state the document is not really loaded and closing or cancelling it
-			// returns docnotloaded error. Instead of this we can return to the integration
+			// The text import and macro security warning dialogs are shown before the document
+			// loads. Closing or cancelling the first of them ends the load, so the app returns to
+			// the integration.
 			if (!builder.map._docLoaded &&
 				 !window._firstDialogHandled &&
 				 (eventType === 'close' ||

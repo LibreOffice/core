@@ -114,6 +114,7 @@ all_la_unit_tests = \
 	unit-cursor.la \
 	unit-copy-paste-writer.la \
 	unit-convert-csv.la \
+	unit-load-dialog-close.la \
 	unit-render-shape.la \
 	unit-multi-tenant.la \
 	unit-large-paste.la \
@@ -447,6 +448,8 @@ unit_any_input_la_SOURCES = UnitAnyInput.cpp
 unit_any_input_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_kit_child_session_la_SOURCES = UnitKitChildSession.cpp
 unit_kit_child_session_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
+unit_load_dialog_close_la_SOURCES = UnitLoadDialogClose.cpp
+unit_load_dialog_close_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_vector_primitives_la_SOURCES = UnitVectorPrimitives.cpp
 unit_vector_primitives_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_python_compute_la_SOURCES = UnitPythonCompute.cpp
