@@ -250,8 +250,12 @@ public:
                 break;
             case Phase::WaitFail:
             {
+                std::shared_ptr<http::WebSocketSession> const ws = getWebSocketAt(0);
+                if (!ws) {
+                    break;
+                }
                 const std::string res = helpers::getResponseString(
-                    getWs()->getWebSocket(), "error:", getTestname(), std::chrono::milliseconds(1));
+                    ws, "error:", getTestname(), std::chrono::milliseconds(1));
                 if (!res.empty())
                 {
                     failTest("Unexpected to get save failure: " + res);

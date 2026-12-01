@@ -76,9 +76,19 @@ public:
 protected:
     const std::string& getWopiSrc() const { return _wopiSrc; }
 
-    const std::unique_ptr<UnitWebSocket>& getWs() const { return _wsList.at(0); }
-
-    const std::unique_ptr<UnitWebSocket>& getWsAt(int index) { return _wsList.at(index); }
+    // Returns the session of the connection at index, or null when there is none (e.g., once the
+    // test has ended, which another thread can do at any time):
+    std::shared_ptr<http::WebSocketSession> getWebSocketAt(int index) {
+        std::scoped_lock const lock(_lock);
+        if (index < 0 || static_cast<std::size_t>(index) >= _wsList.size()) {
+            return nullptr;
+        }
+        std::unique_ptr<UnitWebSocket> const & socket = _wsList[index];
+        if (!socket) {
+            return nullptr;
+        }
+        return socket->getWebSocket();
+    }
 
     void deleteSocketAt(int index)
     {
@@ -137,15 +147,9 @@ protected:
     /// Send a command to WSD.
     void sendCommand(int index, const std::string& msg)
     {
-        std::shared_ptr<http::WebSocketSession> ws;
-        {
-            std::lock_guard<std::mutex> guard(_lock);
-            if (index < 0 || static_cast<std::size_t>(index) >= _wsList.size())
-                return;
-            const auto& w = _wsList[index];
-            if (!w)
-                return;
-            ws = w->getWebSocket();
+        std::shared_ptr<http::WebSocketSession> const ws = getWebSocketAt(index);
+        if (!ws) {
+            return;
         }
         helpers::sendTextFrame(ws, msg, getTestname());
         SocketPoll::wakeupWorld();

@@ -68,8 +68,12 @@ public:
             {
                 WSD_CMD("tilecombine nviewid=0 part=0 width=256 height=256 tileposx=0,3840 "
                         "tileposy=0,0 tilewidth=3840 tileheight=3840");
+                std::shared_ptr<http::WebSocketSession> const ws = getWebSocketAt(0);
+                if (!ws) {
+                    break;
+                }
                 const std::string tile =
-                    helpers::getResponseString(getWs()->getWebSocket(), "tile:", testName);
+                    helpers::getResponseString(ws, "tile:", testName);
 
                 if (!tile.empty())
                 {
