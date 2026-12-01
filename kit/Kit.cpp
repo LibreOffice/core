@@ -1356,6 +1356,9 @@ void Document::trimAfterInactivity()
     }
     else if (eType == COKitCallbackType::JSDIALOG || eType == COKitCallbackType::HYPERLINK_CLICKED)
     {
+        if (eType == COKitCallbackType::JSDIALOG && self->isLoadOngoing())
+            self->trackLoadDialog(payload);
+
         if (self->_sessions.size() == 1)
         {
             auto it = self->_sessions.begin();
@@ -1375,6 +1378,40 @@ void Document::trimAfterInactivity()
 
     // Broadcast leftover status indicator callbacks to all clients
     self->broadcastCallbackToClients(eType, payload);
+}
+
+void Document::trackLoadDialog(const std::string& payload)
+{
+    Poco::JSON::Object::Ptr object;
+    if (!JsonUtil::parseJSON(payload, object))
+        return;
+
+    if (object->optValue<std::string>("jsontype", std::string()) != "dialog")
+        return;
+
+    const auto windowId = JsonUtil::getJSONValue<unsigned long long>(object, "id");
+    if (windowId == 0)
+        return;
+
+    // No action: a dialog opened, or a popup in it. A popup close has a type.
+    const std::string action = object->optValue<std::string>("action", std::string());
+    if (action.empty())
+        _loadDialogIds.insert(windowId);
+    else if (action == "close" && !object->has("type"))
+        _loadDialogIds.erase(windowId);
+}
+
+void Document::closeLoadDialogs()
+{
+    // Newest first, so a child dialog closes before its parent.
+    const std::set<unsigned long long> windowIds = std::move(_loadDialogIds);
+    _loadDialogIds.clear();
+    for (auto it = windowIds.rbegin(); it != windowIds.rend(); ++it)
+    {
+        LOG_INF("Closing dialog [" << *it << "] of the load of [" << anonymizeUrl(_url)
+                                   << "], which has no session left");
+        _loKit->sendDialogEvent(*it, DialogCloseEvent);
+    }
 }
 
 void Document::registerGlobalCallback()
@@ -1489,6 +1526,8 @@ bool Document::onLoad(const std::string& sessionId,
             "] which has " << (_sessions.size() - 1) << " sessions.");
 
     Util::ReferenceHolder duringLoad(_duringLoad);
+    if (_duringLoad == 1)
+        _loadDialogIds.clear();
 
     // This shouldn't happen, but for sanity.
     const auto it = _sessions.find(sessionId);
@@ -2836,10 +2875,13 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
 #if DOCS_SHARE_PROCESS
         DocumentData::get(_mobileAppDocId).loKitDocument = _loKitDocument.get();
         {
+            // No broker if the last session left during the load.
             std::unique_lock<std::mutex> docBrokersLock(DocBrokersMutex);
             auto docBrokerIt = DocBrokers.find(_docKey);
-            assert(docBrokerIt != DocBrokers.end());
-            DocumentData::get(_mobileAppDocId).docBroker = docBrokerIt->second;
+            if (docBrokerIt != DocBrokers.end())
+                DocumentData::get(_mobileAppDocId).docBroker = docBrokerIt->second;
+            else
+                LOG_INF("No DocumentBroker left for docKey [" << _docKey << "] after the load");
         }
 #endif
         if (!_loKitDocument)
@@ -3096,6 +3138,10 @@ bool Document::forwardToChild(const std::string_view prefix, const std::vector<c
                 _deltaGen->setSessionCount(count);
 
                 _sessionUserInfo[session->getViewId()].setDisconnected();
+
+                // Nobody is left to answer the dialogs of the load.
+                if (count == 0 && isLoadOngoing())
+                    closeLoadDialogs();
 
                 // No longer needed, and allow session dtor to take it.
                 session.reset();
@@ -3709,7 +3755,8 @@ void Document::dumpState(std::ostream& oss)
         << "\n\tkeptViewId: " << _keptViewId
         << "\n\tpendingFilePicks: " << _pendingFilePicks.size()
         << "\n\tinputProcessingEnabled: " << processInputEnabled()
-        << "\n\tduringLoad: " << _duringLoad << "\n\tmodified: " << name(_modified)
+        << "\n\tduringLoad: " << _duringLoad
+        << "\n\tloadDialogs: " << _loadDialogIds.size() << "\n\tmodified: " << name(_modified)
         << "\n\tbgSaveProc: " << _isBgSaveProcess << "\n\tbgSaveDisabled: " << _isBgSaveDisabled;
     if (!_isBgSaveProcess)
         oss << "\n\tbgSavesOnging: "<< _bgSavesOngoing;

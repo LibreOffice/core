@@ -72,6 +72,10 @@ void documentViewCallback(COKitCallbackType eType, const char* p, void* data);
 class Document;
 class DeltaGenerator;
 
+/// The dialog event of a close button.
+inline constexpr const char* DialogCloseEvent
+    = R"({"id":"__DIALOG__","cmd":"close","data":"","type":"dialog"})";
+
 /// Descriptor class used to link a COKit
 /// callback to a specific view.
 struct CallbackDescriptor
@@ -580,6 +584,12 @@ public:
     /// Are we currently performing a load ?
     bool isLoadOngoing() const { return _duringLoad > 0; }
 
+    /// Track the dialogs opened during a load.
+    void trackLoadDialog(const std::string& payload);
+
+    /// Close the dialogs opened during a load.
+    void closeLoadDialogs();
+
     /// The loaded, connected, non-closing sessions that can carry =PY() requests to coolwsd.
     std::vector<std::shared_ptr<ChildSession>> findLivePythonComputeSessions() const;
 
@@ -731,6 +741,8 @@ private:
 
     const unsigned _mobileAppDocId;
     int _duringLoad;
+    /// Window ids of the dialogs open during a load.
+    std::set<unsigned long long> _loadDialogIds;
     int _bgSavesOngoing;
 
     /// A slide export that waits for its turn: the session it answers, and the pages it writes.
