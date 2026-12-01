@@ -51,8 +51,8 @@ namespace drawinglayer::primitive2d
 
 namespace
 {
-// Debug - we should not be re-adding items while we flush.
-bool g_bFlushing;
+// Debug - we should not be re-adding items while we flush. Only asserts read it.
+[[maybe_unused]] bool g_bFlushing;
 // simple code lock for all BufferedDecompositionFlushing
 // that also covers g_pInstance.
 std::mutex g_aMutex;
