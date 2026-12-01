@@ -588,18 +588,18 @@ LIGHTHOUSE_INCLUDE_TAGS = \
 define run_lighthouse_tests
 	$(V)echo $(if $(1),"Running lighthouse tests: $(1)","Running all lighthouse accessibility tests...")
 	$(V)echo
-	$(eval CYPRESS_INCLUDE_TAGS=$(LIGHTHOUSE_INCLUDE_TAGS))
-	$(V)echo Cypress tags: $(CYPRESS_INCLUDE_TAGS)
+	$(V)echo Cypress tags: $(LIGHTHOUSE_INCLUDE_TAGS)
 	$(V)echo
-	$(eval export CYPRESS_INCLUDE_TAGS)
 	$(if $(and $(PARALLEL_BUILD), $(1)),\
 		$(V)$(call run_test_buffered,\
-			$(LIGHTHOUSE_CONFIG),$(LIGHTHOUSE_ENV),$(1),lighthouse,$(2),$(LIGHTHOUSE_BROWSER))\
+			$(LIGHTHOUSE_CONFIG),$(LIGHTHOUSE_ENV),$(1),lighthouse,$(2),$(LIGHTHOUSE_BROWSER),\
+			$(LIGHTHOUSE_INCLUDE_TAGS))\
 	,\
 		$(eval SPEC_FILE=$(if $(1),$(LIGHTHOUSE_TEST_FOLDER)/$(1)))\
 		$(if $(1),$(call check_spec_existence,$(1),lighthouse))\
 		$(call run_test_headless,\
-			$(LIGHTHOUSE_CONFIG),$(LIGHTHOUSE_ENV),$(SPEC_FILE),$(LIGHTHOUSE_BROWSER))\
+			$(LIGHTHOUSE_CONFIG),$(LIGHTHOUSE_ENV),$(SPEC_FILE),$(LIGHTHOUSE_BROWSER),\
+			$(LIGHTHOUSE_INCLUDE_TAGS))\
 	)
 endef
 
@@ -648,19 +648,17 @@ DESKTOP_INCLUDE_TAGS = \
 define run_desktop_tests
 	$(V)echo $(if $(1),"Running cypress desktop mode tests: $(1)","Running cypress desktop mode tests...")
 	$(V)echo
-	$(eval CYPRESS_INCLUDE_TAGS=$(DESKTOP_INCLUDE_TAGS))
-	$(V)echo Cypress tags: $(CYPRESS_INCLUDE_TAGS)
+	$(V)echo Cypress tags: $(DESKTOP_INCLUDE_TAGS)
 	$(V)echo
-	$(eval export CYPRESS_INCLUDE_TAGS)
 	$(eval ENV_EXTENDED=$(DESKTOP_ENV)$(if $(3),$(COMMA)$(3)))
 	$(if $(and $(PARALLEL_BUILD), $(1)),\
 		$(V)$(call run_test_buffered,\
-			$(DESKTOP_CONFIG),$(ENV_EXTENDED),$(1),desktop,$(2))\
+			$(DESKTOP_CONFIG),$(ENV_EXTENDED),$(1),desktop,$(2),,$(DESKTOP_INCLUDE_TAGS))\
 	,\
 		$(eval SPEC_FILE=$(if $(1),$(DESKTOP_TEST_FOLDER)/$(1)))\
 		$(if $(1),$(call check_spec_existence,$(1),desktop))\
 		$(call run_test_headless,\
-			$(DESKTOP_CONFIG),$(ENV_EXTENDED),$(SPEC_FILE))\
+			$(DESKTOP_CONFIG),$(ENV_EXTENDED),$(SPEC_FILE),,$(DESKTOP_INCLUDE_TAGS))\
 	)
 endef
 
@@ -693,19 +691,17 @@ IDLE_INCLUDE_TAGS = \
 define run_idle_tests
 	$(V)echo $(if $(1),"Running cypress idle tests: $(1)","Running cypress idle tests...")
 	$(V)echo
-	$(eval CYPRESS_INCLUDE_TAGS=$(IDLE_INCLUDE_TAGS))
-	$(V)echo Cypress tags: $(CYPRESS_INCLUDE_TAGS)
+	$(V)echo Cypress tags: $(IDLE_INCLUDE_TAGS)
 	$(V)echo
-	$(eval export CYPRESS_INCLUDE_TAGS)
 	$(eval ENV_EXTENDED=$(IDLE_ENV)$(if $(3),$(COMMA)$(3)))
 	$(if $(and $(PARALLEL_BUILD), $(1)),\
 		$(V)$(call run_test_buffered,\
-			$(IDLE_CONFIG),$(ENV_EXTENDED),$(1),idle,$(2))\
+			$(IDLE_CONFIG),$(ENV_EXTENDED),$(1),idle,$(2),,$(IDLE_INCLUDE_TAGS))\
 	,\
 		$(eval SPEC_FILE=$(if $(1),$(IDLE_TEST_FOLDER)/$(1)))\
 		$(if $(1),$(call check_spec_existence,$(1),idle))\
 		$(call run_test_headless,\
-			$(IDLE_CONFIG),$(ENV_EXTENDED),$(SPEC_FILE))\
+			$(IDLE_CONFIG),$(ENV_EXTENDED),$(SPEC_FILE),,$(IDLE_INCLUDE_TAGS))\
 	)
 endef
 
@@ -1040,10 +1036,8 @@ REDLINE_INCLUDE_TAGS = \
 define run_redline_tests
 	$(V)echo $(if $(1),"Running cypress redlining as comment test: $(1)","Running cypress redlining as comment tests...")
 	$(V)echo
-	$(eval CYPRESS_INCLUDE_TAGS=$(REDLINE_INCLUDE_TAGS))
-	$(V)echo Cypress tags: $(CYPRESS_INCLUDE_TAGS)
+	$(V)echo Cypress tags: $(REDLINE_INCLUDE_TAGS)
 	$(V)echo
-	$(eval export CYPRESS_INCLUDE_TAGS)
 	$(eval ENV_EXTENDED=$(REDLINE_ENV)$(if $(3),$(COMMA)$(3)))
 	$(if $(and $(PARALLEL_BUILD), $(1)),\
 		$(V)$(call run_test_parallel,\
@@ -1052,7 +1046,7 @@ define run_redline_tests
 		$(eval SPEC_FILE=$(if $(1),$(REDLINE_TEST_FOLDER)/$(1)))\
 		$(if $(1),$(call check_spec_existence,$(1),redline))\
 		$(call run_test_headless,\
-			$(REDLINE_CONFIG),$(ENV_EXTENDED),$(SPEC_FILE))\
+			$(REDLINE_CONFIG),$(ENV_EXTENDED),$(SPEC_FILE),,$(REDLINE_INCLUDE_TAGS))\
 	)
 endef
 
@@ -1129,8 +1123,10 @@ endef
 # 4 - type:   test type (e.g. mobile, desktop, multi-user)
 # 5 - log:    log file path
 # 6 - browser (optional): browser to run, defaults to $(BROWSER)
+# 7 - tags (optional): CYPRESS_INCLUDE_TAGS value for this run
 define run_test_buffered
 	$(CYPRESS_FONTCONFIG) \
+	$(if $(7),CYPRESS_INCLUDE_TAGS=$(strip $(7))) \
 	$(BUFFERED_SCRIPT) \
 		--browser $(if $(6),$(6),$(BROWSER)) \
 		--config $(1) \
@@ -1166,9 +1162,11 @@ LOAD_STOP_CMD = $(if $(ENABLE_CPULOAD),\
 # 2 - env:		 list of environment variables (e.g. cypress' --env argument).
 # 3 - spec (optional):   test file path (e.g. cypress' --spec argument)
 # 4 - browser (optional): browser to run, defaults to $(BROWSER)
+# 5 - tags (optional): CYPRESS_INCLUDE_TAGS value for this run
 define run_test_headless
 	$(LOAD_START_CMD) \
 	$(CYPRESS_FONTCONFIG) \
+	$(if $(5),CYPRESS_INCLUDE_TAGS=$(strip $(5))) \
 	$(SETSID) $(CYPRESS_BINARY) run \
 		--browser $(if $(4),$(4),$(BROWSER)) \
 		--headless \
