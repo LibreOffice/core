@@ -629,7 +629,8 @@ void SectionPropertyMap::SetBorder( BorderPosition ePos, sal_Int32 nLineDistance
 void SectionPropertyMap::ApplyPaperSource(DomainMapper_Impl& rDM_Impl)
 {
     // todo: negative spacing (from ww8par6.cxx)
-    if (!m_sPageStyleName.isEmpty())
+    // tdf#42673, tdf#150372 - do not create the possibly unreachable printer without a paper source
+    if (!m_sPageStyleName.isEmpty() && m_nPaperSourceFirst != 0)
     {
         rtl::Reference<SwXPageStyle> xFirst = GetPageStyle(rDM_Impl);
         if ( xFirst.is() )
