@@ -53,6 +53,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPointer>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSize>
@@ -187,6 +188,9 @@ constexpr qsizetype MAX_JS_STRING_UNITS = 536'870'888;
 /// A message from the frame is one JS string, and a UTF-16 unit is at most 3 bytes of UTF-8.
 constexpr qsizetype MAX_MESSAGE_BYTES = 3 * MAX_JS_STRING_UNITS;
 
+/// In pixels.
+constexpr int LOGIN_BAR_WIDTH = 200;
+
 /// How long a page's downloads are refused after the user cancels a save dialog.
 constexpr std::chrono::seconds DOWNLOAD_PAUSE_AFTER_CANCEL(5);
 
@@ -269,6 +273,7 @@ public:
 
 protected:
     bool acceptNavigationRequest(const QUrl& url, NavigationType type, bool isMainFrame) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void openNewWindow(QWebEngineNewWindowRequest& request);
@@ -300,10 +305,12 @@ private:
     bool _isFirstLoadDownload = false; ///< The window's first load is a download, and it closes.
     bool _saveDialogOpen = false; ///< A save dialog for one of the page's downloads is open.
     bool _loginDialogOpen = false; ///< A login dialog for one of the page's requests is open.
+    bool _isLoginRefused = false; ///< A first page login was cancelled, so the window closes.
     QDeadlineTimer _downloadPause; ///< The page's downloads are refused until this expires.
     /// True from a login accepted during the first page's load until that load ends.
     bool _loadingAfterLogin = false;
-    bool _isLoginRefused = false; ///< A first page login was cancelled, so the window closes.
+    /// The "Signing in" text and busy bar over the view, until the load after a login ends.
+    QPointer<QWidget> _loginCover;
     EditorForm _keptForm;
     QTimer _editorCheck;
     int _editorChecksLeft = 0;
@@ -608,12 +615,39 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
     QWebEngineView* view = QWebEngineView::forPage(this);
     const QString host = requestUrl.host();
 
-    // The page stays empty until the login is done, so the view says what it waits for.
-    const QPointer<QLabel> waiting = new QLabel(QObject::tr("Signing in to %1...").arg(host), view);
-    waiting->setAlignment(Qt::AlignCenter);
-    waiting->setAutoFillBackground(true);
-    waiting->setGeometry(view->rect());
-    waiting->show();
+    // The first page stays empty until the login is done, so the view says what it waits for.
+    if (!_firstPageLoaded && !_loginCover)
+    {
+        QLabel* label = new QLabel(QObject::tr("Signing in to %1...").arg(host));
+        QProgressBar* bar = new QProgressBar;
+        bar->setRange(0, 0);
+        bar->setTextVisible(false);
+        bar->setFixedWidth(LOGIN_BAR_WIDTH);
+
+        QSizePolicy keepSpace = bar->sizePolicy();
+        keepSpace.setRetainSizeWhenHidden(true);
+        bar->setSizePolicy(keepSpace);
+
+        _loginCover = new QWidget(view);
+        _loginCover->setAutoFillBackground(true);
+        view->installEventFilter(this);
+
+        QVBoxLayout* layout = new QVBoxLayout(_loginCover);
+        layout->addStretch();
+        layout->addWidget(label, 0, Qt::AlignHCenter);
+        layout->addWidget(bar, 0, Qt::AlignHCenter);
+        layout->addStretch();
+    }
+
+    // The page's request waits for the dialog's answer, so the bar shows only after OK.
+    QPointer<QProgressBar> busy;
+    if (_loginCover)
+    {
+        _loginCover->setGeometry(view->rect());
+        _loginCover->show();
+        busy = _loginCover->findChild<QProgressBar*>();
+        busy->hide();
+    }
 
     QString question = QObject::tr("%1 asks for a user name and password.").arg(host);
     if (requestUrl.scheme() != "https")
@@ -648,8 +682,6 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
 
     if (dialog)
         dialog->deleteLater();
-    if (waiting)
-        waiting->deleteLater();
 
     // Closing the account window during exec() deletes this page, and the login with it.
     if (!self)
@@ -660,7 +692,12 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
 
     _loginDialogOpen = false;
 
+    // After a login for the first page, the cover stays until that page's load ends.
     _loadingAfterLogin = accepted && !_firstPageLoaded && isLoading();
+    if (!_loadingAfterLogin)
+        delete _loginCover;
+    else if (busy)
+        busy->show();
 
     if (!accepted)
     {
@@ -677,6 +714,20 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
 
     authenticator->setUser(user);
     authenticator->setPassword(secret);
+}
+
+/// The login cover keeps the size of the view it covers.
+bool CloudAccountPage::eventFilter(QObject* watched, QEvent* event)
+{
+    const bool isResize = event->type() == QEvent::Resize;
+    if (!isResize || !_loginCover)
+        return QWebEnginePage::eventFilter(watched, event);
+
+    QWebEngineView* view = QWebEngineView::forPage(this);
+    if (watched == view)
+        _loginCover->setGeometry(view->rect());
+
+    return QWebEnginePage::eventFilter(watched, event);
 }
 
 void CloudAccountPage::finishLoad(const QWebEngineLoadingInfo& info)
@@ -697,6 +748,8 @@ void CloudAccountPage::finishLoad(const QWebEngineLoadingInfo& info)
         triggerAction(QWebEnginePage::Reload);
         return;
     }
+
+    delete _loginCover;
 
     // An empty window loads about:blank before its opener gives it an address.
     const bool isSucceeded = info.status() == QWebEngineLoadingInfo::LoadSucceededStatus;
