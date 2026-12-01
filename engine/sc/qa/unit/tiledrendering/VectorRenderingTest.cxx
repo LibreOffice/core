@@ -39,11 +39,13 @@
 #include <gridwin.hxx>
 #include <markdata.hxx>
 #include <scitems.hxx>
+#include <scmod.hxx>
 #include <scresid.hxx>
 #include <Sparkline.hxx>
 #include <SparklineGroup.hxx>
 #include <tabvwsh.hxx>
 #include <VectorContent.hxx>
+#include <viewopti.hxx>
 
 #include <editeng/borderline.hxx>
 #include <editeng/boxitem.hxx>
@@ -2264,6 +2266,63 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorInsertedAndRemovedRowsArePu
     CPPUNIT_ASSERT_EQUAL("rows 7 -2 " + aAllColumns, aShifts[0]);
 
     CPPUNIT_ASSERT(shiftsOf(pushCellPositions(pModelObj)).empty());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFormulaTextIsTheSameForEveryView)
+{
+    // Every view gets the same content, so a shown formula is written the same way whichever
+    // view is current when its block is built. Here the views write the separator differently.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+
+    // Reading the formula options again picks up the separators of the locale of the view.
+    const int nEnglishView = KitHelper::getCurrentView();
+    SfxViewShell::Current()->SetKitLocale(u"en-US"_ustr);
+    pDocShell->SetFormulaOptions(ScModule::get()->GetFormulaOptions());
+    KitHelper::createView();
+    pModelObj->initializeForTiledRendering(
+        cpo::uno::Sequence<com::sun::star::beans::PropertyValue>());
+    const int nGermanView = KitHelper::getCurrentView();
+    SfxViewShell::Current()->SetKitLocale(u"de-DE"_ustr);
+    pDocShell->SetFormulaOptions(ScModule::get()->GetFormulaOptions());
+
+    KitHelper::setView(nEnglishView);
+    setCellValue(*pDocShell, 0, 0, 2.0);
+    setCellValue(*pDocShell, 1, 0, 3.0);
+    rDocument.SetFormula(ScAddress(2, 0, 0), u"of:=SUM([.A1];[.B1])"_ustr,
+                         formula::FormulaGrammar::GRAM_ODFF);
+    // A shown formula with a number result that does not fit is drawn as "###".
+    rDocument.SetColWidth(2, 0, 4000);
+    ScViewOptions aOptions(rDocument.GetViewOptions());
+    aOptions.SetOption(sc::ViewOption::FORMULAS, true);
+    rDocument.SetViewOptions(aOptions);
+    Scheduler::ProcessEventsToIdle();
+
+    auto aFormulaText = [](const boost::property_tree::ptree& rResponse)
+    {
+        const auto oText = cellTextAt(rResponse, 2, 0);
+        CPPUNIT_ASSERT(oText);
+        std::vector<boost::property_tree::ptree> aTexts;
+        collectNamed(*oText, "text", aTexts);
+        std::string aJoined;
+        for (const auto& rText : aTexts)
+            aJoined += rText.get_value<std::string>();
+        return aJoined;
+    };
+
+    const std::string aBuiltInEnglishView = aFormulaText(
+        requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0"));
+    CPPUNIT_ASSERT_EQUAL('=', aBuiltInEnglishView.front());
+
+    // A change of another cell of the row builds the row again, now with the German view current.
+    KitHelper::setView(nGermanView);
+    setCellString(*pDocShell, 3, 0, u"Other"_ustr);
+    const std::string aBuiltInGermanView = aFormulaText(pushCellPositions(pModelObj));
+    CPPUNIT_ASSERT_EQUAL(aBuiltInEnglishView, aBuiltInGermanView);
+
+    KitHelper::destroyView(nGermanView);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

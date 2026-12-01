@@ -55,6 +55,7 @@
 #include <editeng/StripPortionsHelper.hxx>
 #include <editeng/editeng.hxx>
 #include <editeng/editview.hxx>
+#include <i18nlangtag/languagetag.hxx>
 #include <o3tl/safeint.hxx>
 #include <o3tl/string_view.hxx>
 #include <o3tl/unit_conversion.hxx>
@@ -787,6 +788,28 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
     comphelper::COKit::setVectorRendering(true);
     comphelper::ScopeGuard aVectorRenderingGuard([]
                                                  { comphelper::COKit::setVectorRendering(false); });
+
+    // Every view gets the same content, so it is written in the language the document was loaded
+    // in, whichever view is current. A shown formula takes its function names and separators from
+    // the current locale.
+    const bool bKit = comphelper::COKit::isActive();
+    const LanguageTag aViewLanguage(comphelper::COKit::getLanguageTag());
+    const LanguageTag aViewLocale(comphelper::COKit::getLocale());
+    if (bKit)
+    {
+        const LanguageTag& rLoadLanguage = KitHelper::getLoadLanguage();
+        comphelper::COKit::setLanguageTag(rLoadLanguage);
+        LanguageTag aLoadLocale(rLoadLanguage);
+        comphelper::COKit::setLocale(aLoadLocale.makeFallback());
+    }
+    comphelper::ScopeGuard aLanguageGuard(
+        [bKit, &aViewLanguage, &aViewLocale]
+        {
+            if (!bKit)
+                return;
+            comphelper::COKit::setLanguageTag(aViewLanguage);
+            comphelper::COKit::setLocale(aViewLocale);
+        });
 
     // The sheet states stay in place while an answer is written from one of them. A change of the
     // sheet list during the write is followed once the write is done.
