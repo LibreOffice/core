@@ -543,14 +543,17 @@ int main(int argc, char**argv)
 
 #endif
 
+    /// Returns the position of the last delim in message, or the size of message if there is none.
+    inline size_t getLastDelimiterPosition(const std::string_view message, const char delim)
+    {
+        const size_t pos = message.rfind(delim);
+        return pos == std::string_view::npos ? message.size() : pos;
+    }
+
     inline size_t getLastDelimiterPosition(const char* message, const int length, const char delim)
     {
         if (message && length > 0)
-        {
-            const char *founddelim = static_cast<const char *>(memrchr(message, delim, length));
-            const auto size = (founddelim == nullptr ? length : founddelim - message);
-            return size;
-        }
+            return getLastDelimiterPosition(std::string_view(message, length), delim);
 
         return 0;
     }
@@ -812,16 +815,25 @@ int main(int argc, char**argv)
         // LCOV_EXCL_STOP Coverage for these is not very useful.
     }
 
+    /// Returns the position of the first delim in message, or the size of message if there is none.
+    inline size_t getDelimiterPosition(const std::string_view message, const char delim)
+    {
+        const size_t pos = message.find(delim);
+        return pos == std::string_view::npos ? message.size() : pos;
+    }
+
     inline size_t getDelimiterPosition(const char* message, const int length, const char delim)
     {
         if (message && length > 0)
-        {
-            const char *founddelim = static_cast<const char *>(std::memchr(message, delim, length));
-            const size_t size = (founddelim == nullptr ? length : founddelim - message);
-            return size;
-        }
+            return getDelimiterPosition(std::string_view(message, length), delim);
 
         return 0;
+    }
+
+    inline std::string getDelimitedInitialSubstring(const std::string_view message,
+                                                    const char delim)
+    {
+        return std::string(message.substr(0, getDelimiterPosition(message, delim)));
     }
 
     inline
@@ -846,23 +858,33 @@ int main(int argc, char**argv)
 
     /// Split a string in two at the delimiter, removing it.
     inline std::pair<std::string_view, std::string_view>
-    split(const char* s, const int length, const char delimiter = ' ', bool removeDelim = true)
+    split(const std::string_view s, const char delimiter = ' ', bool removeDelim = true)
     {
-        const size_t size = getDelimiterPosition(s, length, delimiter);
+        const size_t size = getDelimiterPosition(s, delimiter);
 
         std::string_view after;
-        const int after_pos = size + (removeDelim ? 1 : 0);
-        if (after_pos < length)
-            after = std::string_view(s + after_pos, length - after_pos);
+        const size_t after_pos = size + (removeDelim ? 1 : 0);
+        if (after_pos < s.size())
+            after = s.substr(after_pos);
 
-        return std::make_pair(std::string_view(s, size), after);
+        return std::make_pair(s.substr(0, size), after);
+    }
+
+    /// Split a string in two at the delimiter, removing it.
+    inline std::pair<std::string_view, std::string_view>
+    split(const char* s, const int length, const char delimiter = ' ', bool removeDelim = true)
+    {
+        if (s == nullptr || length <= 0)
+            return std::make_pair(std::string_view(s, 0), std::string_view());
+
+        return split(std::string_view(s, length), delimiter, removeDelim);
     }
 
     /// Split a string in two at the delimiter, removing it.
     inline std::pair<std::string, std::string>
     split(const std::string&& str, const char delimiter = ' ', bool removeDelim = true)
     {
-        const auto pair = split(str.data(), str.size(), delimiter, removeDelim);
+        const auto pair = split(std::string_view(str), delimiter, removeDelim);
         return std::make_pair(std::string(pair.first), std::string(pair.second));
     }
 
@@ -870,28 +892,28 @@ int main(int argc, char**argv)
     inline std::pair<std::string_view, std::string_view>
     split(const std::string& s, const char delimiter = ' ', bool removeDelim = true)
     {
-        return split(s.c_str(), s.size(), delimiter, removeDelim);
+        return split(std::string_view(s), delimiter, removeDelim);
     }
 
     /// Split a string in two at the delimiter.
     inline
-    std::pair<std::string, std::string> splitLast(const char* s, const int length, const char delimiter = ' ', bool removeDelim = true)
+    std::pair<std::string, std::string> splitLast(const std::string_view s, const char delimiter = ' ', bool removeDelim = true)
     {
-        const size_t size = getLastDelimiterPosition(s, length, delimiter);
+        const size_t size = getLastDelimiterPosition(s, delimiter);
 
         std::string after;
-        int after_pos = size + (removeDelim? 1: 0);
-        if (after_pos < length)
-            after = std::string(s + after_pos, length - after_pos);
+        const size_t after_pos = size + (removeDelim? 1: 0);
+        if (after_pos < s.size())
+            after = std::string(s.substr(after_pos));
 
-        return std::make_pair(std::string(s, size), after);
+        return std::make_pair(std::string(s.substr(0, size)), after);
     }
 
     /// Split a string in two at the delimiter, removing it.
     inline
     std::pair<std::string, std::string> splitLast(const std::string& s, const char delimiter = ' ', bool removeDelim = true)
     {
-        return splitLast(s.c_str(), s.size(), delimiter, removeDelim);
+        return splitLast(std::string_view(s), delimiter, removeDelim);
     }
 
     /// Append a length bytes to a vector, or strlen of data as a C string if not provided

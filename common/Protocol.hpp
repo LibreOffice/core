@@ -309,7 +309,8 @@ namespace COOLProtocol
     template <typename T>
     std::string getFirstToken(const T& message, const char delim = ' ')
     {
-        return getFirstToken(message.data(), message.size(), delim);
+        return Util::getDelimitedInitialSubstring(std::string_view(message.data(), message.size()),
+                                                  delim);
     }
 
     inline
@@ -505,7 +506,8 @@ namespace COOLProtocol
     template <typename T>
     std::string getFirstLine(const T& message)
     {
-        return getFirstLine(message.data(), message.size());
+        return Util::getDelimitedInitialSubstring(std::string_view(message.data(), message.size()),
+                                                  '\n');
     }
 
     constexpr int maxNonAbbreviatedMsgLen = 500;
@@ -543,28 +545,10 @@ namespace COOLProtocol
     /// is in printable UTF-8. I.e. no encoding of binary bytes is done. The format of the result is
     /// not guaranteed to be stable. It is to be used for logging purposes only, not for decoding
     /// protocol frames.
-    inline
-    std::string getAbbreviatedMessage(const char *message, const int length)
-    {
-        if (message == nullptr || length <= 0)
-        {
-            return std::string();
-        }
-
-        const size_t spanLen = Util::getDelimiterPosition(message,
-            std::min(length, maxNonAbbreviatedMsgLen), '\n');
-
-        // If first line is less than the length (minus newline), add ellipsis.
-        if (shouldEllipse(message, length, spanLen))
-            return truncateUtf8(message, length, spanLen) + "...";
-
-        return std::string(message, spanLen);
-    }
-
     inline std::string getAbbreviatedMessage(const std::string_view message)
     {
-        const size_t spanLen = Util::getDelimiterPosition(message.data(),
-            std::min<size_t>(message.size(), maxNonAbbreviatedMsgLen), '\n');
+        const size_t spanLen = Util::getDelimiterPosition(
+            message.substr(0, maxNonAbbreviatedMsgLen), '\n');
 
         // If first line is less than the length (minus newline), add ellipsis.
         if (shouldEllipse(message.data(), message.size(), spanLen))
@@ -573,10 +557,21 @@ namespace COOLProtocol
         return std::string(message.substr(0, spanLen));
     }
 
+    inline
+    std::string getAbbreviatedMessage(const char *message, const int length)
+    {
+        if (message == nullptr || length <= 0)
+        {
+            return std::string();
+        }
+
+        return getAbbreviatedMessage(std::string_view(message, length));
+    }
+
     template <typename T>
     std::string getAbbreviatedMessage(const T& message)
     {
-        return getAbbreviatedMessage(message.data(), message.size());
+        return getAbbreviatedMessage(std::string_view(message.data(), message.size()));
     }
 };
 

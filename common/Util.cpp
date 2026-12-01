@@ -346,11 +346,9 @@ namespace Util
     {
         if (!str.empty())
         {
-            const char* s = str.c_str();
-            const int length = str.size();
-            const int pos = getLastDelimiterPosition(s, length, delimiter);
-            if (pos < length)
-                return std::make_pair(std::string(s, pos + 1), std::string(s + pos + 1));
+            const size_t pos = getLastDelimiterPosition(str, delimiter);
+            if (pos < str.size())
+                return std::make_pair(str.substr(0, pos + 1), str.substr(pos + 1));
         }
 
         // Not found; return in first.
