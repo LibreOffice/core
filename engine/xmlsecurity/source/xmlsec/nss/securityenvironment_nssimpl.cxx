@@ -555,14 +555,8 @@ verifyCertificate( const Reference< csss::XCertificate >& aCert,
     CERT_EnableOCSPChecking(certDb);
     CERT_DisableOCSPDefaultResponder(certDb);
     CERTValOutParam cvout[5];
-    CERTValInParam cvin[3];
+    CERTValInParam cvin[2];
     int ncvinCount=0;
-
-#if ( NSS_VMAJOR > 3 ) || ( NSS_VMAJOR == 3 && NSS_VMINOR > 12 ) || ( NSS_VMAJOR == 3 && NSS_VMINOR == 12 && NSS_VPATCH > 0 )
-    cvin[ncvinCount].type = cert_pi_useAIACertFetch;
-    cvin[ncvinCount].value.scalar.b = PR_TRUE;
-    ncvinCount++;
-#endif
 
     PRUint64 revFlagsLeaf[2];
     PRUint64 revFlagsChain[2];

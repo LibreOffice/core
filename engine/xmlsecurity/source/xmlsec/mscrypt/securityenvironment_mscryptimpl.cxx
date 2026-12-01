@@ -640,7 +640,7 @@ cpo::uno::Sequence< uno::Reference < XCertificate > > SecurityEnvironment_MSCryp
             nullptr , //use current system time
             hAdditionalStore,
             &chainPara ,
-            CERT_CHAIN_REVOCATION_CHECK_CHAIN | CERT_CHAIN_TIMESTAMP_TIME ,
+            CERT_CHAIN_REVOCATION_CHECK_CHAIN | CERT_CHAIN_TIMESTAMP_TIME | CERT_CHAIN_DISABLE_AIA,
             nullptr ,
             &pChainContext);
         if (!bChain)
@@ -873,7 +873,8 @@ sal_Int32 SecurityEnvironment_MSCryptImpl::verifyCertificate(
             nullptr , //use current system time
             hCollectionStore,
             &chainPara ,
-            CERT_CHAIN_REVOCATION_CHECK_CHAIN | CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT,
+            CERT_CHAIN_REVOCATION_CHECK_CHAIN | CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT
+                | CERT_CHAIN_DISABLE_AIA,
             nullptr ,
             &pChainContext);
 
