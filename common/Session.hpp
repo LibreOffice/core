@@ -99,7 +99,7 @@ public:
 
     /// Controls whether writing in the Storage is enabled in this session.
     /// If set to false, will setReadOnly(true) and setAllowChangeComments(false).
-    void setWritable(bool writable)
+    virtual void setWritable(bool writable)
     {
         _isWritable = writable;
         if (!writable)

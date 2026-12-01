@@ -648,6 +648,11 @@ bool ChildSession::_handleInput(const char *buffer, std::size_t length)
             }
         }
     }
+    else if (tokens.equals(0, "setsessionreadonly"))
+    {
+        // Accepted before the view is loaded too, when the load command carries the state.
+        return setSessionReadOnly();
+    }
     else if (!_isDocLoaded)
     {
         sendTextFrameAndLogError("error: cmd=" + tokens[0] + " kind=nodocloaded");
@@ -1282,16 +1287,12 @@ bool ChildSession::_handleInput(const char *buffer, std::size_t length)
 
             if (getLOKitDocument())
             {
-                getLOKitDocument()->setView(_viewId);
-                getLOKitDocument()->setViewReadOnly(_viewId, readOnly);
-
                 // Browser only sends setviewreadonly when the user has WOPI
                 // write permission, so this path is the Viewing/Editing toggle
                 // on a fully editable doc. Block comments and redline management
                 // in Viewing mode too - comment-only docs (e.g. PDFs) are set
                 // up separately at session start and never reach this branch.
-                getLOKitDocument()->setAllowChangeComments(_viewId, !readOnly);
-                getLOKitDocument()->setAllowManageRedlines(_viewId, !readOnly);
+                setLOKitViewReadOnly(readOnly);
 
                 LOG_DBG("setviewreadonly: viewId=" << _viewId
                         << " readOnly=" << readOnly);
@@ -1538,6 +1539,30 @@ void ChildSession::applySignatureConfig(const std::string& signatureData)
 
     _userPrivateInfo = JsonUtil::jsonToString(userPrivateInfoObject);
     LOG_INF("signatureconfig: Successfully updated user private info with signature data");
+}
+
+bool ChildSession::setSessionReadOnly()
+{
+    setReadOnly(true);
+    setAllowChangeComments(false);
+    setAllowManageRedlines(false);
+
+    if (!_isDocLoaded || !getLOKitDocument())
+        return true;
+
+    LOG_INF("View [" << _viewId << "] of session [" << getId() << "] is now read-only");
+    setLOKitViewReadOnly(true);
+    _docManager->setViewReadOnly(_viewId, true);
+
+    return true;
+}
+
+void ChildSession::setLOKitViewReadOnly(bool readOnly)
+{
+    getLOKitDocument()->setView(_viewId);
+    getLOKitDocument()->setViewReadOnly(_viewId, readOnly);
+    getLOKitDocument()->setAllowChangeComments(_viewId, !readOnly);
+    getLOKitDocument()->setAllowManageRedlines(_viewId, !readOnly);
 }
 
 bool ChildSession::loadDocument(const StringVector& tokens)

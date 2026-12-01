@@ -309,6 +309,9 @@ public:
         _auth.expire();
     }
 
+    /// Also makes the view read-only in the kit when the session may no longer write.
+    void setWritable(bool writable) override;
+
     /// Sends the client an internal error of the given kind, after the messages already queued
     /// for it, and closes the connection.
     void closeWithError(const std::string& kind);

@@ -4832,6 +4832,18 @@ void ClientSession::setReadOnly(bool val)
     sendTextFrame("perm: " + perm);
 }
 
+void ClientSession::setWritable(bool writable)
+{
+    Session::setWritable(writable);
+
+    // Nothing gives the right to write back, so only its loss is sent to the kit.
+    if (!writable && (_state == SessionState::LOADING || _state == SessionState::LIVE))
+    {
+        if (const std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker())
+            docBroker->forwardToChild(client_from_this(), "setsessionreadonly");
+    }
+}
+
 void ClientSession::sendFileMode(const bool readOnly, const bool editComments, bool manageRedlines,
                                  bool readOnlyFile)
 {

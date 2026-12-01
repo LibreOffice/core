@@ -9136,6 +9136,14 @@ bool DocumentBroker::sendLoadToChild(const std::shared_ptr<ClientSession>& sessi
                                      LoadCommand command)
 {
     const std::string& viewId = session->getId();
+    // The command may have waited since it was built, and the session may have lost the right to
+    // write meanwhile.
+    if (!session->isWritable())
+    {
+        command.set(LoadOption::ReadOnly, true);
+        command.set(LoadOption::AllowChangeComments, false);
+        command.set(LoadOption::AllowManageRedlines, false);
+    }
     applySignViewSettings(command, session);
     applyBrowserAccessibility(command, viewId);
     return _childProcess->sendFrame("child-" + viewId + ' ' + command.serialize());

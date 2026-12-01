@@ -372,6 +372,9 @@ private:
     /// were present and added.
     bool addSignatureArguments(Poco::JSON::Object::Ptr& argumentsObj);
     bool editWithPassword(const StringVector& tokens);
+    bool setSessionReadOnly();
+    /// A read-only view may also neither change comments nor manage tracked changes.
+    void setLOKitViewReadOnly(bool readOnly);
     bool selectText(const StringVector& tokens, LokEventTargetEnum target);
     bool selectGraphic(const StringVector& tokens);
     bool setInPlaceObjectArea(const StringVector& tokens);
