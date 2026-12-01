@@ -580,6 +580,14 @@ void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBr
                 sendErrorAndShutdownWS(ws, "error: cmd=internal kind=unauthorized",
                                        WebSocketHandler::StatusCodes::POLICY_VIOLATION);
             }
+            catch (const AccessDeniedException& exc)
+            {
+                LOG_WRN_S("Access denied while starting session on "
+                          << docBroker->getDocKey() << " for socket #" << moveSocket->getFD()
+                          << ". Terminating connection. Error: " << exc.what());
+                sendErrorAndShutdownWS(ws, "error: cmd=internal kind=accessdenied",
+                                       WebSocketHandler::StatusCodes::POLICY_VIOLATION);
+            }
             catch (const StorageConnectionException& exc)
             {
                 LOG_ERR_S("Storage error while starting session on "

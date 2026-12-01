@@ -32,6 +32,7 @@ const errorMessages: ErrorMessages = {
 	unauthorized: _(
 		'Unauthorized WOPI host. Please try again later and report to your administrator if the issue persists.',
 	),
+	accessdenied: _('You do not have access to this document.'),
 	accessrevoked: _(
 		'You no longer have access to this document. Its security label was changed.',
 	),

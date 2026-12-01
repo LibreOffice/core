@@ -433,6 +433,7 @@ interface ErrorMessages {
 	serviceunavailable: string;
 	storageunavailable: string;
 	unauthorized: string;
+	accessdenied: string;
 	accessrevoked: string;
 	accessdowngraded: string;
 	verificationerror: string;

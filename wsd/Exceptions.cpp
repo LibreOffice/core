@@ -30,6 +30,7 @@ EXCEPTION_DECL(BadRequestException, CoolException)
 EXCEPTION_DECL(BadArgumentException, BadRequestException)
 EXCEPTION_DECL(UnauthorizedRequestException, CoolException)
 EXCEPTION_DECL(ServiceUnavailableException, CoolException)
+EXCEPTION_DECL(AccessDeniedException, CoolException)
 EXCEPTION_DECL(ParseError, CoolException)
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

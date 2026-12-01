@@ -175,6 +175,7 @@ SELECTED ERRORS - all integer counts
     error_bad_argument - we returned an HTTP bad argument to a caller
     error_unauthorized_request - an authorization exception usually on CheckFileInfo
     error_service_unavailable - internal error, service is unavailable
+    error_access_denied - the document's own protection refused the user on load
     error_parse_error - badly formed data provided for us to parse.
 
 PER DOCUMENT DETAILS - suffixed by {pid=<pid>} for each document:

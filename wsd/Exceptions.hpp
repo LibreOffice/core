@@ -62,6 +62,10 @@ EXCEPTION_DECL(UnauthorizedRequestException,CoolException)
 /// an internal error.
 EXCEPTION_DECL(ServiceUnavailableException,CoolException)
 
+/// The document's own protection refused the user, such as the key server of an encrypted
+/// document.
+EXCEPTION_DECL(AccessDeniedException,CoolException)
+
 /// Badly formed data we are parsing
 EXCEPTION_DECL(ParseError,CoolException)
 

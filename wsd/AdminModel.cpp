@@ -1330,6 +1330,7 @@ void AdminModel::getMetrics(std::ostream& oss) const
     oss << "error_bad_argument " << BadArgumentException::count << "\n";
     oss << "error_unauthorized_request " << UnauthorizedRequestException::count << "\n";
     oss << "error_service_unavailable " << ServiceUnavailableException::count << "\n";
+    oss << "error_access_denied " << AccessDeniedException::count << "\n";
     oss << "error_parse_error " << ParseError::count << "\n";
     oss << '\n';
 

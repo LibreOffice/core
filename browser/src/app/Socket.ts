@@ -2000,6 +2000,14 @@ class Socket {
 				errorMsg: window.errorMessages.storageunavailable,
 			};
 		}
+		if (command.errorKind === 'accessdenied') {
+			// The document's own protection, such as the key server of an encrypted document,
+			// refused this user.
+			return {
+				errorType: 'websocketaccessdenied',
+				errorMsg: window.errorMessages.accessdenied,
+			};
+		}
 		return null;
 	}
 
