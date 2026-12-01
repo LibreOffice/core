@@ -782,6 +782,8 @@ color of their own, since they are the object's defaults and not points someone 
   engine makes it: the line keeps its width, the text flows anew in the new size, the 3D
   picture is drawn anew. Until the engine's first answer, and for every other object, the
   object is shown stretched or turned as a picture, which is all it needs.
+- What the engine draws for a drag takes the place of the object while the drag runs, as on
+  the desktop: the object is not shown a second time under it, so a text does not show twice.
 - Dragging past the edge of the view scrolls it: the further out the mouse is, the faster,
   starting gently and growing up to a fast scroll. The drag goes on under the mouse while the
   view moves, so you can drag an object to a place that was out of view.

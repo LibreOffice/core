@@ -2766,8 +2766,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const objectId = this.selectedObjects()[0];
 		const drawnHere = [...this.connectorsAwaitingAnswer];
 		if (standsIn && objectId !== undefined) drawnHere.push(objectId);
+		// an object with a copy the engine answered is drawn from the copy alone
+		drawnHere.push(...(CloneInteraction.drawn()?.ids() ?? []));
 		RenderManager.drawnElsewhere(drawnHere);
 	}
+
+	/// The objects drawn from their copies when the page was told last, as a key.
+	private copiesStandingIn: string = '';
 
 	/// The objects a change here moves: the selected ones, the groups above them and what they
 	/// draw, so a connector tied to any of them follows.
@@ -2885,12 +2890,19 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 	/*
 		Draws the copies a drag runs on in the engine, as the engine answered them last and with
-		what the drag did since then laid over them, so they follow the mouse: half see-through
-		like any ghost, and the flat outline of a custom shape over them as a thin line, which
-		shows the shape the drag acts on also where the copy shows an extrusion.
+		what the drag did since then laid over them, so they follow the mouse: in place of their
+		objects, which the page leaves out meanwhile, as the office's own drag shows its clone,
+		and the flat outline of a custom shape over them as a thin line, which shows the shape the
+		drag acts on also where the copy shows an extrusion.
 	*/
 	private drawTheCopies(): void {
 		const clones = CloneInteraction.drawn();
+		// the page leaves out what the copies stand in for, which it hears when they change
+		const standingIn = clones?.ids().join(',') ?? '';
+		if (standingIn !== this.copiesStandingIn) {
+			this.copiesStandingIn = standingIn;
+			this.tellWhoStandsIn();
+		}
 		const data = clones ? RenderGeometrySection.currentPart() : null;
 		if (!clones || !data) return;
 
@@ -2899,7 +2911,6 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const origin = new cool.SimplePoint(0, 0);
 		this.context.translate(origin.vX, origin.vY);
 		this.context.scale(app.twipsToPixels, app.twipsToPixels);
-		this.context.globalAlpha = 0.5;
 		RenderManager.renderObjectsWith(
 			this.context,
 			clones.withTheCopies(data),
