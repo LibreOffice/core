@@ -1138,6 +1138,7 @@ QVariant Bridge::cool(const QString& messageStr)
         const std::string hostDisplayUri = coda::hostDisplayUriForPath(
             QString::fromStdString(_document._fileURL.getPath()));
         Application::getRecentFiles().add(_document._fileURL.toString(), hostDisplayUri);
+        Application::addToDesktopRecentFiles(QString::fromStdString(_document._fileURL.getPath()));
 
         finishSaveAs(true);
 

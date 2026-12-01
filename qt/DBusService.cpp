@@ -97,6 +97,7 @@ namespace coda
             Poco::URI uri(Poco::Path(fileInfo.absoluteFilePath().toStdString()));
             const QString displayUri = i < displayUris.size() ? displayUris[i] : QString();
             Application::getRecentFiles().add(uri.toString(), displayUri.toStdString());
+            Application::addToDesktopRecentFiles(fileInfo.absoluteFilePath());
         }
         if (tw)
             surfaceWindow(tw);

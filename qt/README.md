@@ -11,7 +11,7 @@ Tested on Fedora 43.
 
 ```bash
 sudo dnf install autoconf automake cppunit-devel fontconfig-devel gcc gcc-c++ \
-    git libcap-devel libpng-devel libtool libzstd-devel make npm openssl-devel \
+    git glib2-devel libcap-devel libpng-devel libtool libzstd-devel make npm openssl-devel \
     pam-devel perl-JSON-PP pkgconf-pkg-config python3-lxml \
     python3-polib qt6-linguist qt6-qtbase-devel qt6-qtwebengine-devel \
     qt6-qtwebsockets-devel
@@ -23,7 +23,7 @@ Tested on Ubuntu 24.04 LTS and 26.04 LTS.
 
 ```bash
 sudo apt install -y autoconf automake build-essential cmake fontconfig git \
-    libcap-dev libcppunit-dev libpam0g-dev libpng-dev \
+    libcap-dev libcppunit-dev libglib2.0-dev libpam0g-dev libpng-dev \
     libssl-dev libtool libzstd-dev npm pkg-config python3-lxml python3-polib \
     qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-webengine-dev \
     qt6-websockets-dev
@@ -35,7 +35,7 @@ Tested on Debian 13 (Trixie).
 
 ```bash
 sudo apt install -y autoconf automake build-essential fontconfig git \
-    libcap-dev libcppunit-dev libpam0g-dev libpng-dev \
+    libcap-dev libcppunit-dev libglib2.0-dev libpam0g-dev libpng-dev \
     libssl-dev libtool libzstd-dev npm pkg-config \
     python3-lxml python3-polib qt6-base-dev qt6-tools-dev qt6-tools-dev-tools \
     qt6-webengine-dev qt6-websockets-dev
@@ -57,7 +57,7 @@ Tested on openSUSE Leap 16.0.
 ```bash
 PYVER=$(python3 -c 'import sys; print(f"python{sys.version_info.major}{sys.version_info.minor}")')
 sudo zypper install autoconf automake cppunit-devel fontconfig-devel gcc-c++ \
-    git libcap-devel libopenssl-devel libpng16-compat-devel libpng16-devel \
+    git glib2-devel libcap-devel libopenssl-devel libpng16-compat-devel libpng16-devel \
     libtool libzstd-devel make npm-default pam-devel pkgconf \
     ${PYVER}-lxml ${PYVER}-polib qt6-base-devel qt6-tools-linguist \
     qt6-webenginecore-devel qt6-webenginewidgets-devel qt6-websockets-devel

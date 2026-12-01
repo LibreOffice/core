@@ -57,6 +57,8 @@ public:
     /// The ids of the cloud accounts that have stored files.
     static QStringList accountIdsWithPresets();
     static RecentFiles& getRecentFiles();
+    // Also register a local file in the desktop recent files (recently-used.xbel).
+    static void addToDesktopRecentFiles(const QString& localPath);
     static Prefs& getPrefs();
     static UserTemplates& getUserTemplates();
 };

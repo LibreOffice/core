@@ -2,7 +2,7 @@ MAINTAINERCLEANFILES = Makefile.in
 
 bin_PROGRAMS = coda-qt
 
-include_paths = -I${top_srcdir}/common -I${top_srcdir}/net -I${top_srcdir}/kit -I${top_srcdir}/wsd -I${top_srcdir} ${ZSTD_CFLAGS} ${QT6_CFLAGS}
+include_paths = -I${top_srcdir}/common -I${top_srcdir}/net -I${top_srcdir}/kit -I${top_srcdir}/wsd -I${top_srcdir} ${ZSTD_CFLAGS} ${QT6_CFLAGS} ${GLIB_CFLAGS}
 
 warning_flags = -Wall -Werror -Wno-parentheses -Wno-sign-compare -Wno-unused-variable
 
@@ -23,7 +23,7 @@ endif
 # liblibpng.a / libzstd.a (system shared libraries in the Flatpak and Snap
 # builds).  The static libpng pulls in zlib symbols, so it must precede
 # $(ZLIB_LIBS) on the link line for the linker to resolve them.
-AM_LDFLAGS = -pthread ${QT6_LIBS} -ldl ${PNG_LIBS} $(ZSTD_LIBS) $(ZLIB_LIBS)
+AM_LDFLAGS = -pthread ${QT6_LIBS} ${GLIB_LIBS} -ldl ${PNG_LIBS} $(ZSTD_LIBS) $(ZLIB_LIBS)
 
 # Android's CMakefile list re-worked:
 

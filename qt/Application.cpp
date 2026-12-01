@@ -31,6 +31,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
+#include <QMimeDatabase>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -42,6 +43,8 @@
 #include <QWebEngineProfile>
 #include <QWebEngineSettings>
 #include <QWebEngineView>
+
+#include <glib.h>
 
 namespace
 {
@@ -338,6 +341,40 @@ QStringList Application::accountIdsWithPresets()
 }
 
 RecentFiles& Application::getRecentFiles() { return recentFiles; }
+
+void Application::addToDesktopRecentFiles(const QString& localPath)
+{
+    // Inside flatpak/snap this would only write the sandbox's own list.
+    if (QFileInfo::exists(QStringLiteral("/.flatpak-info")) || qEnvironmentVariableIsSet("SNAP"))
+        return;
+
+    const QFileInfo info(localPath);
+    if (!info.isFile())
+        return;
+
+    const QByteArray uri = QUrl::fromLocalFile(info.absoluteFilePath()).toEncoded();
+    const QByteArray mime = QMimeDatabase().mimeTypeForFile(info).name().toUtf8();
+    gchar* path = g_build_filename(g_get_user_data_dir(), "recently-used.xbel", nullptr);
+    GBookmarkFile* bookmarks = g_bookmark_file_new();
+    GError* error = nullptr;
+
+    // A missing list is fine (it is created below); on any other load error leave it alone.
+    if (g_bookmark_file_load_from_file(bookmarks, path, &error) ||
+        g_error_matches(error, G_FILE_ERROR, G_FILE_ERROR_NOENT))
+    {
+        g_clear_error(&error);
+        g_bookmark_file_set_mime_type(bookmarks, uri.constData(), mime.constData());
+        g_bookmark_file_set_is_private(bookmarks, uri.constData(), FALSE);
+        g_bookmark_file_add_group(bookmarks, uri.constData(), "Collabora Office");
+        g_bookmark_file_add_application(bookmarks, uri.constData(), "Collabora Office",
+                                        "coda-qt %u");
+        if (!g_bookmark_file_to_file(bookmarks, path, &error))
+            g_clear_error(&error);
+    }
+    g_clear_error(&error);
+    g_bookmark_file_free(bookmarks);
+    g_free(path);
+}
 
 Prefs& Application::getPrefs() { return *prefs; }
 
