@@ -8,11 +8,11 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-11-30 06:34+0000\n"
+"PO-Revision-Date: 2026-12-01 08:49+0000\n"
 "Last-Translator: Rob Pearson <rob.dunedin@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/en_GB/>\n"
-"Language: \n"
+"Language: en_GB\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -467,6 +467,8 @@ msgid ""
 "The alias_groups groups are ignored because the mode is \"first\", not "
 "\"groups\""
 msgstr ""
+"The alias_groups groups are ignored because the mode is \"first\", not "
+"\"groups\""
 
 #: admin/src/AdminSocketServerAudit.js:61
 #: src/control/Control.ServerAuditDialog.ts:136
@@ -511,7 +513,7 @@ msgstr "Are you sure you want to shut down the server?"
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "Warning: the installed packages don't match"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:484
 msgid "Shared Config URL is missing in initial variables."
@@ -911,15 +913,15 @@ msgstr "Error reading file"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1668
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "The file is not a JSON file. Please choose a .json file."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1672
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "The file is larger than 512 KB."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1684
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "The file is not a cloud provider list."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1694
 msgid "Autotext"
@@ -1009,17 +1011,19 @@ msgstr "Upload Security Policy"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1765
 msgid "Cloud providers"
-msgstr ""
+msgstr "Cloud providers"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1767
 msgid ""
 "Upload a file (.json) with the labels and logos of more cloud providers. "
 "The desktop app adds these providers to the ones that it already offers."
 msgstr ""
+"Upload a file (.json) with the labels and logos of more cloud providers. The "
+"desktop app adds these providers to the ones that it already offers."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1773
 msgid "Upload Cloud Providers"
-msgstr ""
+msgstr "Upload Cloud Providers"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1870
 msgid "Settings are only available to signed-in users."
@@ -1188,56 +1192,60 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Version History"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3468
 msgid ""
 "Copies of your documents are kept on this computer as you save, so you can "
 "go back to an earlier version."
 msgstr ""
+"Copies of your documents are kept on this computer as you save, so you can "
+"go back to an earlier version."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3478
 msgid "Keep versions of my documents"
-msgstr ""
+msgstr "Keep versions of my documents"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 msgid "Maximum versions per document"
-msgstr ""
+msgstr "Maximum versions per document"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3509
 msgid "Minutes between kept versions"
-msgstr ""
+msgstr "Minutes between kept versions"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3514
 msgid "Maximum document size to version (MB)"
-msgstr ""
+msgstr "Maximum document size to version (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3521
 msgid "Maximum storage for versions (MB)"
-msgstr ""
+msgstr "Maximum storage for versions (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3533
 #: src/control/Control.VersionHistory.js:199
 msgid "in use for all documents."
-msgstr ""
+msgstr "in use for all documents."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3541
 msgid "Delete all versions"
-msgstr ""
+msgstr "Delete all versions"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3542
 msgid "Delete all kept versions of all documents from this computer"
-msgstr ""
+msgstr "Delete all kept versions of all documents from this computer"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3546
 msgid "Delete all kept versions of all documents from this computer?"
-msgstr ""
+msgstr "Delete all kept versions of all documents from this computer?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3611
 msgid ""
 "The new storage limit is below the storage in use. At least %1 of kept "
 "versions will be deleted. Continue?"
 msgstr ""
+"The new storage limit is below the storage in use. At least %1 of kept "
+"versions will be deleted. Continue?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3636
 #: admin/src/integrator/AdminIntegratorSettings.ts:6036
@@ -1935,7 +1943,7 @@ msgstr "Bottom Right"
 
 #: src/app/HandleGroups.ts:2068
 msgid "Connector Entry Point"
-msgstr ""
+msgstr "Connector Entry Point"
 
 #: src/app/HandleGroups.ts:2116
 msgid "Up"
@@ -1951,7 +1959,7 @@ msgstr "Anchor"
 
 #: src/app/HandleGroups.ts:2163
 msgid "Default connector entry points cannot be edited."
-msgstr ""
+msgstr "Default connector entry points cannot be edited."
 
 #: src/app/HandleGroups.ts:2452 src/app/HandleGroups.ts:3679
 #: src/control/jsdialog/Definitions.Menu.ts:2500
@@ -2098,7 +2106,7 @@ msgstr "Background Video"
 
 #: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
-msgstr ""
+msgstr "All slides that use this master slide get this video."
 
 #: src/control/VideoBackgroundDialog.ts:111
 msgid "Choose Your Own Video..."
@@ -2106,7 +2114,7 @@ msgstr "Choose Your Own Video..."
 
 #: src/control/VideoBackgroundDialog.ts:117
 msgid "Apply"
-msgstr ""
+msgstr "Apply"
 
 #: src/canvas/sections/CommentListSection.ts:2323
 #: src/canvas/sections/CommentListSection.ts:2336
@@ -3969,11 +3977,12 @@ msgid "Recent"
 msgstr "Recent"
 
 #: src/control/Control.BackstageView.ts:764
-#, fuzzy
 msgid ""
 "Close the windows and documents of this account before you change its "
 "address."
-msgstr "Close the windows and documents of this account before you remove it."
+msgstr ""
+"Close the windows and documents of this account before you change its "
+"address."
 
 #: src/control/Control.BackstageView.ts:811
 msgid "Close the windows and documents of this account before you remove it."
@@ -4122,7 +4131,7 @@ msgstr "Built-in templates"
 
 #: src/control/backstage/TemplatesView.tsx:271
 msgid "From %1"
-msgstr ""
+msgstr "From %1"
 
 #: src/control/backstage/TemplatesView.tsx:314
 #: src/control/backstage/MyTemplatesView.tsx:211
@@ -4363,57 +4372,63 @@ msgstr "Drop file to open"
 
 #: src/control/CrashReportPrompt.ts:50
 msgid "The app closed unexpectedly on %1."
-msgstr ""
+msgstr "The app closed unexpectedly on %1."
 
 #: src/control/CrashReportPrompt.ts:57
 msgid ""
 "A crash report was saved. You can help to fix the problem by sending it to "
 "the developers, or save a copy and give it to your support contact."
 msgstr ""
+"A crash report was saved. You can help to fix the problem by sending it to "
+"the developers, or save a copy and give it to your support contact."
 
 #: src/control/CrashReportPrompt.ts:60
 msgid ""
 "A crash report was saved. You can help to fix the problem by saving a copy "
 "and giving it to your support contact."
 msgstr ""
+"A crash report was saved. You can help to fix the problem by saving a copy "
+"and giving it to your support contact."
 
 #: src/control/CrashReportPrompt.ts:65
 msgid "%1 closed unexpectedly"
-msgstr ""
+msgstr "%1 closed unexpectedly"
 
 #: src/control/CrashReportPrompt.ts:77
 msgid "Do not ask again"
-msgstr ""
+msgstr "Do not ask again"
 
 #: src/control/CrashReportPrompt.ts:88
 msgid "Don't Send"
-msgstr ""
+msgstr "Don't Send"
 
 #: src/control/CrashReportPrompt.ts:92
 msgid "Save a Copy..."
-msgstr ""
+msgstr "Save a Copy..."
 
 #: src/control/CrashReportPrompt.ts:129
 msgid "Crash report saved"
-msgstr ""
+msgstr "Crash report saved"
 
 #: src/control/CrashReportPrompt.ts:130
 msgid "The crash report was saved to %1."
-msgstr ""
+msgstr "The crash report was saved to %1."
 
 #: src/control/CrashReportPrompt.ts:146
 msgid "Crash report sent"
-msgstr ""
+msgstr "Crash report sent"
 
 #: src/control/CrashReportPrompt.ts:148
 msgid ""
 "Thank you. If you contact your support about this crash, give them this "
 "crash ID:"
 msgstr ""
+"Thank you. If you contact your support about this crash, give them this "
+"crash ID:"
 
 #: src/control/CrashReportPrompt.ts:156
 msgid "Crash report not sent"
-msgstr ""
+msgstr "Crash report not sent"
 
 #: src/control/AccessibilityNotice.tsx:34
 #: src/control/AccessibilityNotice.tsx:64
@@ -4432,7 +4447,7 @@ msgstr "Dismiss"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
-msgstr ""
+msgstr "Welcome to {productname}"
 
 #: src/control/onboarding/OnboardingSteps.ts:32
 msgid "This short tour points out the parts of the screen you will use most."
@@ -4671,18 +4686,16 @@ msgstr "Download failed"
 
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
-#, fuzzy
 msgid "Delete history"
-msgstr "Delete this tone"
+msgstr "Delete history"
 
 #: src/control/Control.VersionHistory.js:94
 msgid "Open a copy"
-msgstr ""
+msgstr "Open a copy"
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "When?"
+msgstr "When"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1441
@@ -4695,19 +4708,19 @@ msgstr "Size"
 
 #: src/control/Control.VersionHistory.js:173
 msgid "No versions of this document have been kept yet."
-msgstr ""
+msgstr "No versions of this document have been kept yet."
 
 #: src/control/Control.VersionHistory.js:192
 msgid "Versions are kept on this computer."
-msgstr ""
+msgstr "Versions are kept on this computer."
 
 #: src/control/Control.VersionHistory.js:193
 msgid "Versions are not being kept."
-msgstr ""
+msgstr "Versions are not being kept."
 
 #: src/control/Control.VersionHistory.js:253
 msgid "Delete all kept versions of this document from this computer?"
-msgstr ""
+msgstr "Delete all kept versions of this document from this computer?"
 
 #: src/control/Control.ESignature.ts:127
 msgid "Andorra"
@@ -5369,9 +5382,8 @@ msgstr "Citation Preferences"
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
 #: src/control/Control.Menubar.ts:1143
-#, fuzzy
 msgid "Table Styles..."
-msgstr "Table Styles"
+msgstr "Table Styles..."
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
 msgid "Insert Rich Text"
@@ -5402,7 +5414,7 @@ msgstr "Screen Reading"
 #: src/control/Control.Menubar.ts:867 src/control/Control.Menubar.ts:1197
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr ""
+msgstr "User Manual"
 
 #: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:695
 #: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
@@ -6534,11 +6546,11 @@ msgstr "More Functions"
 
 #: src/control/Control.NotebookbarCalc.js:2316
 msgid "Define Names"
-msgstr ""
+msgstr "Define Names"
 
 #: src/control/Control.NotebookbarCalc.js:2355
 msgid "Define Range"
-msgstr ""
+msgstr "Define Range"
 
 #: src/control/Control.NotebookbarCalc.js:2496
 msgid "Filter"
@@ -6769,7 +6781,7 @@ msgstr "Edit Points"
 
 #: src/control/Control.NotebookbarImpress.js:3017
 msgid "Connector Entry Points"
-msgstr ""
+msgstr "Connector Entry Points"
 
 #: src/control/Control.NotebookbarImpress.js:3067
 msgid "Effects"
@@ -6970,11 +6982,11 @@ msgstr "%1, linked to %2"
 
 #: src/control/Control.PartsPreview.js:1190
 msgid "New Master"
-msgstr ""
+msgstr "New Master"
 
 #: src/control/Control.PartsPreview.js:1415
 msgid "Added section %1, starting at slide %2"
-msgstr ""
+msgstr "Added section %1, starting at slide %2"
 
 #: src/control/Control.PartsPreview.js:1547
 msgid "Linked to the presentation %1 that is missing"
@@ -7168,18 +7180,24 @@ msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
 msgstr ""
+"This file is listed in the presentation. You do not have permission to open "
+"it."
 
 #: src/control/Control.SlideImportPane.tsx:1000
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
 msgstr ""
+"This file is listed in the presentation. Looking for it did not work this "
+"time."
 
 #: src/control/Control.SlideImportPane.tsx:1003
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
 msgstr ""
+"This file is listed in the presentation, but it can't be found. Choose it "
+"again to import its slides."
 
 #: src/control/Control.SlideImportPane.tsx:1008
 msgid ""
@@ -7351,19 +7369,19 @@ msgstr "Presentations to import from"
 
 #: src/control/Control.SlideImportPane.tsx:1607
 msgid "Kept in this presentation because it is linked"
-msgstr ""
+msgstr "Kept in this presentation because it is linked"
 
 #: src/control/Control.SlideImportPane.tsx:1608
 msgid "Keep in this presentation"
-msgstr ""
+msgstr "Keep in this presentation"
 
 #: src/control/Control.SlideImportPane.tsx:1612
 msgid "Anyone who opens this presentation will find it under Slide sources."
-msgstr ""
+msgstr "Anyone who opens this presentation will find it under Slide sources."
 
 #: src/control/Control.SlideImportPane.tsx:1619
 msgid "Keep {0} in this presentation"
-msgstr ""
+msgstr "Keep {0} in this presentation"
 
 #: src/control/Control.SlideImportPane.tsx:1654
 msgid "{0} picked"
@@ -8285,27 +8303,27 @@ msgstr "The document could not be locked."
 
 #: src/control/Permission.js:189
 msgid "A local copy is edited by: {0}. Choose how you'd like to continue:"
-msgstr ""
+msgstr "A local copy is edited by: {0}. Choose how you'd like to continue:"
 
 #: src/control/Permission.js:200 src/control/Permission.js:298
 msgid "A local copy of this document is edited by: {0}"
-msgstr ""
+msgstr "A local copy of this document is edited by: {0}"
 
 #: src/control/Permission.js:202
 msgid "Join"
-msgstr ""
+msgstr "Join"
 
 #: src/control/Permission.js:213
 msgid "Edited in a local copy"
-msgstr ""
+msgstr "Edited in a local copy"
 
 #: src/control/Permission.js:219
 msgid "Keep viewing"
-msgstr ""
+msgstr "Keep viewing"
 
 #: src/control/Permission.js:220
 msgid "Their changes show once they save"
-msgstr ""
+msgstr "Their changes show once they save"
 
 #: src/control/Permission.js:228 src/control/Permission.js:686
 msgid "Join collaborative editing"
@@ -8318,11 +8336,11 @@ msgstr "Edit together in real-time"
 
 #: src/control/Permission.js:249
 msgid "Waiting for {0} to save and edit together..."
-msgstr ""
+msgstr "Waiting for {0} to save and edit together..."
 
 #: src/control/Permission.js:326
 msgid "Nobody edits a local copy any more"
-msgstr ""
+msgstr "Nobody edits a local copy any more"
 
 #: src/control/Permission.js:394 src/app/Socket.ts:2893
 msgid "Wrong password provided. Please try again."
@@ -8394,21 +8412,24 @@ msgid ""
 "\"%FILENAME\" could not be saved to the server. Your changes are kept on "
 "this computer, and you can save them to a different file."
 msgstr ""
+"\"%FILENAME\" could not be saved to the server. Your changes are kept on "
+"this computer, and you can save them to a different file."
 
 #: src/control/Permission.js:978
 msgid "Cannot Save Document"
 msgstr "Cannot Save Document"
 
 #: src/control/Permission.js:1011
-#, fuzzy
 msgid "Save Changes?"
-msgstr "Save changes"
+msgstr "Save Changes?"
 
 #: src/control/Permission.js:1012
 msgid ""
 "Save changes to \"%1\" before closing? If you don't save, your changes will "
 "be permanently lost."
 msgstr ""
+"Save changes to \"%1\" before closing? If you don't save, your changes will "
+"be permanently lost."
 
 #: src/control/Permission.js:1041
 msgid "{0} wants to edit together"
@@ -9017,7 +9038,7 @@ msgstr "Watermark"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2506
 msgid "Eliminate Points"
-msgstr ""
+msgstr "Eliminate Points"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2537
 msgid "Insert comment"
@@ -9267,18 +9288,16 @@ msgid "Table Cell Functions"
 msgstr "Table Cell Functions"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:71
-#, fuzzy
 msgid "Selection"
-msgstr "Section"
+msgstr "Selection"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:73
-#, fuzzy
 msgid "Master Slide"
-msgstr "Master slide"
+msgstr "Master Slide"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:75
 msgid "Position"
-msgstr ""
+msgstr "Position"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:80
 msgid "Size of selected shape"
@@ -9645,6 +9664,8 @@ msgid ""
 "The document storage is not responding. Please try again later and report "
 "to your administrator if the issue persists."
 msgstr ""
+"The document storage is not responding. Please try again later and report to "
+"your administrator if the issue persists."
 
 #: src/errormessages.ts:44
 msgid "Authorization error was: '{errormessage}'."
