@@ -129,6 +129,7 @@ class ContextMenuControl extends JSControl {
 		}
 
 		this._amendContextMenuData(obj);
+		this._takeTheStatesGivenHere(obj.menu);
 		this._appendContributedContextMenuItems(obj.menu);
 
 		const contextMenu = this._createContextMenuStructure(obj);
@@ -350,6 +351,25 @@ class ContextMenuControl extends JSControl {
 	private _commandClass(command: string): string {
 		// allow only latin characters and numbers in a class name we generate
 		return command.replace(/[^a-zA-Z0-9]/g, '');
+	}
+
+	/*
+		A view that draws from the objects gives itself the states of the commands it works out
+		from the selection, and the menu offers those as the toolbar does; the engine's own
+		selection may lag behind the client's.
+	*/
+	private _takeTheStatesGivenHere(menu: MenuEntry[] | undefined): void {
+		if (!menu || !RenderManager.drawsFromObjects()) return;
+
+		let states: { [command: string]: boolean } | null = null;
+		for (const item of menu) {
+			if (item.menu) this._takeTheStatesGivenHere(item.menu);
+			if (item.type !== 'command') continue;
+			if (!Interaction.statesGivenHere.includes(item.command)) continue;
+
+			states = states ?? Interaction.context().commandStates();
+			item.enabled = states[item.command] ? 'true' : 'false';
+		}
 	}
 
 	private _amendContextMenuData(obj: any): void {

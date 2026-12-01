@@ -95,11 +95,24 @@ const MenuCommands: MenuCommandsInterface = {
 				  'ObjectAlign', 'ObjectAlignLeft', 'AlignCenter', 'ObjectAlignRight',
 				  'AlignUp', 'AlignMiddle', 'AlignDown', 'AlignOnSlide',
 				  'TextAutoFitToSize', 'MeasureAttributes', 'ConnectorAttributes',
-				  'ControlProperties', 'FormProperties', 'Break', 'Window3D'],
+				  'ControlProperties', 'FormProperties', 'Break', 'Window3D',
+				  'MirrorMenu', 'MirrorVert', 'MirrorHorz', 'DistributeSelection', 'ReverseOrder',
+				  'PolyFormen', 'Combine', 'Dismantle', 'Connect', 'Merge', 'Substract', 'Intersect',
+				  'EqualizeWidth', 'EqualizeHeight', 'ChangePolygon', 'convert_to_contour',
+				  'ConvertInto3D', 'ConvertInto3DLatheFast', 'ConvertIntoBitmap', 'ConvertIntoMetaFile',
+				  'LeaveGroup', 'EnterGroup', 'Forward', 'Backward', 'CloseObject', 'RotateFlipMenu',
+				  'ProtectGraphicMenu', 'ProtectPos', 'ProtectSize', 'OriginalSize',],
 		drawing: ['ObjectAlign', 'ObjectAlignLeft', 'AlignCenter', 'ObjectAlignRight',
 				  'AlignUp', 'AlignMiddle', 'AlignDown', 'AlignOnPage',
 				  'TextAutoFitToSize', 'MeasureAttributes', 'ConnectorAttributes',
-				  'ControlProperties', 'FormProperties', 'Break', 'Window3D']
+				  'ControlProperties', 'FormProperties', 'Break', 'Window3D',
+				  'MirrorMenu', 'MirrorVert', 'MirrorHorz', 'DistributeSelection', 'ReverseOrder',
+				  'PolyFormen', 'Combine', 'Dismantle', 'Connect', 'Merge', 'Substract', 'Intersect',
+				  'EqualizeWidth', 'EqualizeHeight', 'ChangePolygon', 'convert_to_contour',
+				  'ConvertInto3D', 'ConvertInto3DLatheFast', 'ConvertIntoBitmap', 'ConvertIntoMetaFile',
+				  'LeaveGroup', 'EnterGroup', 'Forward', 'Backward', 'CloseObject', 'RotateFlipMenu',
+				  'ProtectGraphicMenu', 'ProtectPos', 'ProtectSize', 'OriginalSize',
+				  'TextCombine']
 	},
 	// UNOCOMMANDS_EXTRACT_END <- don't remove this line, it's used by unocommands.py
 

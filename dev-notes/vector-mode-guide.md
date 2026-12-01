@@ -527,6 +527,33 @@ Name, Description, Flip, To Curve, Area and Line are enabled from what is select
 client. To Front is off when the selection is in front already, Flip is off for a text frame,
 and so on.
 
+The context menu offers what the desktop offers for the selection, enabled in the client from
+what each object tells of itself (done, not yet in master):
+
+| Menu | Entries | Offered when |
+|---|---|---|
+| Shapes | Combine, Merge, Subtract, Intersect, Equalize Width, Equalize Height, Connect | Two or more objects are selected and each can be made a path or a polygon. |
+| Shapes | Split | One object is a path of two or more polygons, or a group of such paths. |
+| Shapes | Break | See Break below. |
+| Flip, or Rotate or Flip for a picture | Vertically, Horizontally | As Flip in the toolbar. |
+| Arrange | Bring Forward and Send Backward as well, Reverse for two or more | As To Front and To Back. Reverse is not offered inside a 3D scene. |
+| Distribute Selection | | Three or more objects are selected. |
+| Convert | To Polygon, To Contour, To 3D, To 3D Rotation Object, To Bitmap, To Metafile | As on the desktop: To Bitmap is off for bitmaps only, To Metafile for metafiles only, To 3D where something is 3D already. |
+| Group | Enter Group | One group is selected. |
+| Curve | Close Object | One open curve or polyline is selected. |
+| Picture | Protect (Position, Size), Original Size | One picture is selected. |
+| Consolidate Text | | Draw only: two or more objects are selected. |
+
+Combine, Merge, Subtract and Intersect work on the outlines of the shapes: the text and the
+line stay text and line. The new shape has the fill and the line of the lowest one and the texts
+of all of them, one paragraph after the other. To make a line or a text into polygons, use
+Convert > To Contour first. (This differs from the desktop before 2026-12-01, which made the
+lines into areas, dropped the line and drew the text as polygons.)
+
+The entries that start a mode needing a further click on the page - In Front of Object, Behind
+Object, the point and rotation modes, Crook, interactive transparency and gradient - are not
+offered; the handles and To Front and To Back do the same.
+
 
 ## 3. Groups and diagrams
 

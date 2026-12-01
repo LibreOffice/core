@@ -474,6 +474,28 @@ namespace cool {
 		cannotBeFlipped?: boolean;
 		/// True where the object cannot be changed into curves, a measurement for one.
 		cannotBeChangedToCurves?: boolean;
+		/// True where the object cannot be changed into polygons.
+		cannotBeChangedToPolygons?: boolean;
+		/// True where the object cannot be changed into its contour.
+		cannotBeChangedToContour?: boolean;
+		/// True where the object, or a member of it, cannot be made a path or a polygon, so it
+		/// cannot be combined, merged, subtracted, intersected or connected with others.
+		cannotBeCombined?: boolean;
+		/// True where the object is a path of two or more polygons, or a group of such paths.
+		canBeSplit?: boolean;
+		/// True where the object can be broken into its lines, a path of three points or more.
+		canBeBrokenIntoLines?: boolean;
+		/// True where the object draws a picture of shapes that can be taken apart into them: a
+		/// metafile, an SVG or an OLE object.
+		breaksIntoShapes?: boolean;
+		/// True where the object is a 3D object that can be broken into flat shapes.
+		canBeBrokenIn3D?: boolean;
+		/// True where the object is or holds a 3D object.
+		holds3D?: boolean;
+		/// True where the object is a picture held as a bitmap, and true where it is held as a
+		/// metafile or as vector data; an OLE object is both.
+		holdsBitmap?: boolean;
+		holdsMetafile?: boolean;
 		/// True where the object, selected on its own, is shaped by its own handles alone and has
 		/// no frame of eight around it, a measurement for one.
 		handlesOfItsOwnOnly?: boolean;

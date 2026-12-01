@@ -493,6 +493,7 @@ COOL_JS_LST =\
 	src/app/ConnectorRouter.ts \
 	src/app/EditSteps.ts \
 	src/app/InteractionContext.ts \
+	src/app/TakeApartStates.ts \
 	src/app/ClassicInteraction.ts \
 	src/app/TableContext.ts \
 	src/app/CreateContext.ts \

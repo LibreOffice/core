@@ -246,10 +246,17 @@ abstract class ClassicContext implements InteractionContext {
 					place === level.length - places.length + at,
 			);
 			if (places.length === count) {
+				// Forward and Backward are the names the context menu gives the steps
 				if (atTheFront)
-					states['.uno:BringToFront'] = states['.uno:ObjectForwardOne'] = false;
+					states['.uno:BringToFront'] =
+						states['.uno:ObjectForwardOne'] =
+						states['.uno:Forward'] =
+							false;
 				if (atTheBack)
-					states['.uno:SendToBack'] = states['.uno:ObjectBackOne'] = false;
+					states['.uno:SendToBack'] =
+						states['.uno:ObjectBackOne'] =
+						states['.uno:Backward'] =
+							false;
 			}
 		}
 
@@ -273,6 +280,9 @@ abstract class ClassicContext implements InteractionContext {
 			);
 		states['.uno:FlipHorizontal'] = flip;
 		states['.uno:FlipVertical'] = flip;
+		states['.uno:MirrorHorz'] = flip;
+		states['.uno:MirrorVert'] = flip;
+		Object.assign(states, TakeApartStates.of(objects, inAScene));
 
 		// The kinds 10 and 11 are the open and the closed curve.
 		states['.uno:ChangeBezier'] =

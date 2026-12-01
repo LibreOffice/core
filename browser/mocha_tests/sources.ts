@@ -59,6 +59,7 @@
 /// <reference path="../src/app/ConnectorRouter.ts" />
 /// <reference path="../src/app/EditSteps.ts" />
 /// <reference path="../src/app/InteractionContext.ts" />
+/// <reference path="../src/app/TakeApartStates.ts" />
 /// <reference path="../src/app/ClassicInteraction.ts" />
 /// <reference path="../src/app/TableContext.ts" />
 /// <reference path="../src/app/CreateContext.ts" />
