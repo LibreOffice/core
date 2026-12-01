@@ -800,6 +800,10 @@ void ClientRequestDispatcher::handleIncomingMessage(SocketDisposition& dispositi
     }
 
 #if !MOBILEAPP
+    // Input after the upgrade belongs to the WebSocketHandler that replaces this handler.
+    if (socket->isWebSocket())
+        return;
+
     if (!ConfigUtil::isSslEnabled() && socket->sniffSSL())
     {
         LOG_ERR("Looks like SSL/TLS traffic on plain http port");
