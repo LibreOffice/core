@@ -2797,7 +2797,8 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
         {
             std::unique_ptr<std::wstring> text(reinterpret_cast<std::wstring*>(wParam));
 
-            MessageBoxW(hWnd, text->c_str(), L"Account not opened", MB_OK | MB_ICONWARNING);
+            const std::wstring title = translate("QObject", "Account not opened");
+            MessageBoxW(hWnd, text->c_str(), title.c_str(), MB_OK | MB_ICONWARNING);
             PostMessageW(hWnd, WM_CLOSE, 0, 0);
             break;
         }
