@@ -28,10 +28,21 @@ namespace cool {
 		down: number;
 	}
 
-	/// What the faces of one 3D object are drawn with: their corners and how they look.
+	/// What the faces or the lines of one 3D object are drawn with: their corners and how they
+	/// look.
 	interface Scene3DBatch {
 		primitive: Primitive3D;
-		/// per corner the place (x, y, depth in the range WebGL keeps) and the normal in the eye
+		/// per corner the place and the normal, both in the space of the camera
+		vertices: number[];
+		/// lines, two corners each, rather than triangles
+		lines: boolean;
+	}
+
+	/// The tubes of the fat lines of one 3D object: per corner of the box round each piece the
+	/// corner, the start and the end of the piece and the radius of the tube, all in the space
+	/// of the camera.
+	interface Scene3DTubes {
+		primitive: Primitive3D;
 		vertices: number[];
 	}
 
@@ -61,6 +72,8 @@ namespace cool {
 
 		private static gl: WebGL2RenderingContext | null | undefined;
 		private static program: WebGLProgram | null = null;
+		/// draws the tubes of fat lines
+		private static tubeProgram: WebGLProgram | null = null;
 
 		/*
 			The picture the main view drew last of each scene: only the part of the scene seen on
@@ -73,6 +86,8 @@ namespace cool {
 
 		/// The most lights a scene has, as many as the engine allows.
 		private static readonly maximumLights = 8;
+		/// how far a hairline comes forward, in the depth WebGL keeps, which runs from -1 to 1
+		private static readonly hairlineForward = 1e-3;
 
 		static isOn(): boolean {
 			return Scene3DPainter.drawsHere && Scene3DPainter.context() !== null;
@@ -229,7 +244,18 @@ namespace cool {
 				4096,
 				Math.max(1, Math.ceil((part.bottom - part.top) * down)),
 			);
-			const canvas = Scene3DPainter.paint(scene, faces, part, width, height);
+			const lines = Scene3D.linesInTheView(data, sceneId);
+			const eyeToView = Scene3D.eyeToView(data, sceneId);
+			if (!lines || !eyeToView) return null;
+			const canvas = Scene3DPainter.paint(
+				scene,
+				faces,
+				lines,
+				eyeToView,
+				part,
+				width,
+				height,
+			);
 			if (!canvas) return null;
 			const picture: Scene3DPicture = {
 				key: key,
@@ -252,9 +278,19 @@ namespace cool {
 				premultipliedAlpha: true,
 			}) as WebGL2RenderingContext | null;
 			if (!gl) return null;
-			const program = Scene3DPainter.compile(gl);
-			if (!program) return null;
+			const program = Scene3DPainter.compile(
+				gl,
+				Scene3DPainter.vertexShader,
+				Scene3DPainter.fragmentShader,
+			);
+			const tubeProgram = Scene3DPainter.compile(
+				gl,
+				Scene3DPainter.tubeVertexShader,
+				Scene3DPainter.tubeFragmentShader,
+			);
+			if (!program || !tubeProgram) return null;
 			Scene3DPainter.program = program;
+			Scene3DPainter.tubeProgram = tubeProgram;
 			Scene3DPainter.gl = gl;
 			return gl;
 		}
@@ -303,6 +339,9 @@ vec3 solveColorModel(vec3 normal) {
 precision highp float;
 precision highp int;
 ${Scene3DPainter.lightModel}
+uniform mat4 eyeToClip;
+// how far the corners come towards the eye, in the depth WebGL keeps
+uniform float towardsTheEye;
 in vec3 position;
 in vec3 normal;
 out vec3 eyeNormal;
@@ -310,7 +349,8 @@ out vec3 lit;
 void main() {
 	eyeNormal = normal;
 	lit = shadeMode == ${ShadeMode.Phong} ? vec3(0.0) : solveColorModel(normal);
-	gl_Position = vec4(position, 1.0);
+	gl_Position = eyeToClip * vec4(position, 1.0);
+	gl_Position.z -= towardsTheEye * gl_Position.w;
 }`;
 
 		private static readonly fragmentShader = `#version 300 es
@@ -324,7 +364,100 @@ void main() {
 	result = vec4(shadeMode == ${ShadeMode.Phong} ? solveColorModel(eyeNormal) : lit, 1.0);
 }`;
 
-		private static compile(gl: WebGL2RenderingContext): WebGLProgram | null {
+		/*
+			A fat line, as a tube round each of its pieces: the box round the piece is drawn, and
+			each pixel of it casts the ray of the camera against the capsule of the piece - a
+			cylinder of the line's width ending in half spheres - to find where it meets it, at
+			which depth and with which normal; the half spheres of two pieces meeting round off
+			their join. It is round at any size, where the engine builds the tube of six sides
+			and its joins from polygons (PolygonTubePrimitive3D).
+		*/
+		private static readonly tubeVertexShader = `#version 300 es
+precision highp float;
+precision highp int;
+uniform mat4 eyeToClip;
+in vec3 position;
+in vec3 start;
+in vec3 end;
+in float radius;
+out vec3 eyePosition;
+flat out vec3 pieceStart;
+flat out vec3 pieceEnd;
+flat out float pieceRadius;
+void main() {
+	eyePosition = position;
+	pieceStart = start;
+	pieceEnd = end;
+	pieceRadius = radius;
+	gl_Position = eyeToClip * vec4(position, 1.0);
+}`;
+
+		private static readonly tubeFragmentShader = `#version 300 es
+precision highp float;
+precision highp int;
+${Scene3DPainter.lightModel}
+uniform mat4 eyeToClip;
+uniform bool perspective;
+in vec3 eyePosition;
+flat in vec3 pieceStart;
+flat in vec3 pieceEnd;
+flat in float pieceRadius;
+out vec4 result;
+
+// where the ray from origin along direction first meets the sphere round centre, -1 where it misses
+float meetSphere(vec3 origin, vec3 direction, vec3 centre) {
+	vec3 fromCentre = origin - centre;
+	float b = dot(direction, fromCentre);
+	float h = b * b - dot(fromCentre, fromCentre) + pieceRadius * pieceRadius;
+	return h >= 0.0 ? -b - sqrt(h) : -1.0;
+}
+
+// where the ray from origin along direction first meets the capsule, -1 where it misses
+float meetCapsule(vec3 origin, vec3 direction) {
+	vec3 axis = pieceEnd - pieceStart;
+	vec3 fromStart = origin - pieceStart;
+	float axisAxis = dot(axis, axis);
+	float axisDirection = dot(axis, direction);
+	float axisFrom = dot(axis, fromStart);
+	float a = axisAxis - axisDirection * axisDirection;
+	if (a <= 1e-9 * axisAxis) {
+		// the ray runs along the piece: it meets one of the ends first
+		float first = meetSphere(origin, direction, pieceStart);
+		float second = meetSphere(origin, direction, pieceEnd);
+		if (first < 0.0) return second;
+		if (second < 0.0) return first;
+		return min(first, second);
+	}
+	float b = axisAxis * dot(direction, fromStart) - axisFrom * axisDirection;
+	float c = axisAxis * dot(fromStart, fromStart) - axisFrom * axisFrom
+		- pieceRadius * pieceRadius * axisAxis;
+	float h = b * b - a * c;
+	if (h < 0.0) return -1.0;
+	float t = (-b - sqrt(h)) / a;
+	float along = axisFrom + t * axisDirection;
+	if (along > 0.0 && along < axisAxis) return t;
+	return meetSphere(origin, direction, along <= 0.0 ? pieceStart : pieceEnd);
+}
+
+void main() {
+	vec3 origin = perspective ? vec3(0.0) : vec3(eyePosition.xy, 0.0);
+	vec3 direction = perspective ? normalize(eyePosition) : vec3(0.0, 0.0, -1.0);
+	float t = meetCapsule(origin, direction);
+	if (t < 0.0) discard;
+	vec3 hit = origin + t * direction;
+	vec3 axis = pieceEnd - pieceStart;
+	float share = clamp(dot(hit - pieceStart, axis) / dot(axis, axis), 0.0, 1.0);
+	vec3 normal = hit - (pieceStart + share * axis);
+	vec4 clip = eyeToClip * vec4(hit, 1.0);
+	gl_FragDepth = clip.z / clip.w * 0.5 + 0.5;
+	result = vec4(solveColorModel(normal), 1.0);
+}`;
+
+		private static compile(
+			gl: WebGL2RenderingContext,
+			vertexSource: string,
+			fragmentSource: string,
+		): WebGLProgram | null {
 			const shader = (kind: number, source: string): WebGLShader | null => {
 				const made = gl.createShader(kind);
 				if (!made) return null;
@@ -338,11 +471,8 @@ void main() {
 				}
 				return made;
 			};
-			const vertex = shader(gl.VERTEX_SHADER, Scene3DPainter.vertexShader);
-			const fragment = shader(
-				gl.FRAGMENT_SHADER,
-				Scene3DPainter.fragmentShader,
-			);
+			const vertex = shader(gl.VERTEX_SHADER, vertexSource);
+			const fragment = shader(gl.FRAGMENT_SHADER, fragmentSource);
 			const program = gl.createProgram();
 			if (!vertex || !fragment || !program) return null;
 			gl.attachShader(program, vertex);
@@ -373,21 +503,9 @@ void main() {
 			leaves it out; with two-sided lighting it is lit from the side seen.
 		*/
 		private static batchesOf(
-			scene: Scene3DView,
 			faces: Scene3DFace[],
-			part: Scene3DPart,
+			scene: Scene3DView,
 		): Scene3DBatch[] {
-			// the depth runs over what the faces span, laid into the range WebGL keeps
-			let nearest = Infinity;
-			let farthest = -Infinity;
-			for (const face of faces)
-				for (const polygon of face.seen.polygons)
-					for (const point of polygon.points) {
-						nearest = Math.min(nearest, point.z);
-						farthest = Math.max(farthest, point.z);
-					}
-			const span = farthest - nearest || 1;
-
 			const byObject = new Map<Primitive3D, Scene3DFace[]>();
 			for (const face of faces) {
 				if (!face.primitive.fill) continue;
@@ -411,30 +529,168 @@ void main() {
 					const perPoint =
 						scene.shadeMode === ShadeMode.Flat ? null : face.normals;
 					const normals = (perPoint ?? []).flat();
-					const points = face.seen.polygons.flatMap(
+					const eyePoints = face.inTheEye.polygons.flatMap(
 						(polygon: Polygon3D) => polygon.points,
 					);
 					for (const index of Triangulator.triangulate(
 						face.seen.polygons.map((polygon: Polygon3D) => polygon.points),
 					)) {
-						const point = points[index];
+						const point = eyePoints[index];
 						const normal = (
 							(perPoint && normals[index]) ||
 							face.planeNormal
 						).times(mirror);
 						vertices.push(
-							((point.x - part.left) / (part.right - part.left)) * 2 - 1,
-							1 - ((point.y - part.top) / (part.bottom - part.top)) * 2,
-							((point.z - nearest) / span) * 1.8 - 0.9,
+							point.x,
+							point.y,
+							point.z,
 							normal.x,
 							normal.y,
 							normal.z,
 						);
 					}
 				}
-				batches.push({ primitive: primitive, vertices: vertices });
+				batches.push({
+					primitive: primitive,
+					vertices: vertices,
+					lines: false,
+				});
 			});
 			return batches;
+		}
+
+		/// The lines of the objects as WebGL draws them, two corners per piece, in the space of
+		/// the camera. A line is drawn thin in its colour, unlit, as the engine draws a hairline.
+		private static lineBatchesOf(lines: Scene3DLines[]): Scene3DBatch[] {
+			const hairlines = lines.filter((one: Scene3DLines) => one.radius <= 0);
+			return hairlines.map((one: Scene3DLines) => {
+				const vertices: number[] = [];
+				for (const line of one.inTheEye) {
+					const points = line.points;
+					const pieces = line.closed ? points.length : points.length - 1;
+					if (points.length < 2) continue;
+					for (let at = 0; at < pieces; ++at)
+						for (const point of [points[at], points[(at + 1) % points.length]])
+							vertices.push(point.x, point.y, point.z, 0, 0, 0);
+				}
+				return { primitive: one.primitive, vertices: vertices, lines: true };
+			});
+		}
+
+		/*
+			The tubes of the fat lines, a box round each piece of a line, wide enough to hold the
+			capsule of the piece: the piece and its radius beyond it at both ends.
+		*/
+		private static tubesOf(lines: Scene3DLines[]): Scene3DTubes[] {
+			const fat = lines.filter((one: Scene3DLines) => one.radius > 0);
+			return fat.map((one: Scene3DLines) => {
+				const vertices: number[] = [];
+				const radius = one.radius;
+				for (const line of one.inTheEye) {
+					const points = line.points;
+					const pieces = line.closed ? points.length : points.length - 1;
+					for (let at = 0; at < pieces; ++at) {
+						const start = points[at];
+						const end = points[(at + 1) % points.length];
+						const axis = end.minus(start);
+						const length = axis.length();
+						if (!length) continue;
+						// three directions at right angles, the first along the piece
+						const along = axis.times(1 / length);
+						const helper =
+							Math.abs(along.x) < 0.9 ?
+								new Point3D(1, 0, 0)
+							:	new Point3D(0, 1, 0);
+						const across = along.cross(helper);
+						const acrossUnit = across.times(1 / across.length());
+						const up = along.cross(acrossUnit);
+						const corner = (
+							alongSign: number,
+							acrossSign: number,
+							upSign: number,
+						): Point3D =>
+							(alongSign < 0 ? start : end)
+								.plus(along.times(alongSign * radius))
+								.plus(acrossUnit.times(acrossSign * radius))
+								.plus(up.times(upSign * radius));
+						const corners: Point3D[] = [];
+						for (const alongSign of [-1, 1])
+							for (const acrossSign of [-1, 1])
+								for (const upSign of [-1, 1])
+									corners.push(corner(alongSign, acrossSign, upSign));
+						// the six sides of the box, two triangles each, by the numbers of
+						// their corners
+						const sides = [
+							[0, 1, 3, 2],
+							[4, 6, 7, 5],
+							[0, 4, 5, 1],
+							[2, 3, 7, 6],
+							[0, 2, 6, 4],
+							[1, 5, 7, 3],
+						];
+						for (const side of sides)
+							for (const index of [0, 1, 2, 0, 2, 3]) {
+								const point = corners[side[index]];
+								vertices.push(
+									point.x,
+									point.y,
+									point.z,
+									start.x,
+									start.y,
+									start.z,
+									end.x,
+									end.y,
+									end.z,
+									radius,
+								);
+							}
+					}
+				}
+				return { primitive: one.primitive, vertices: vertices };
+			});
+		}
+
+		/*
+			The way from the space of the camera to the clip space of WebGL for the part of the
+			scene drawn: the scene's own way onto its unit square, then that part of the square
+			onto the picture and the depth the objects span onto the range WebGL keeps. As one
+			matrix it leaves the division by depth to WebGL, which then interpolates everything
+			along a face as the camera sees it.
+		*/
+		private static eyeToClip(
+			eyeToView: Matrix3D,
+			part: Scene3DPart,
+			nearest: number,
+			farthest: number,
+		): Float32Array {
+			const width = part.right - part.left;
+			const height = part.bottom - part.top;
+			const span = farthest - nearest || 1;
+			const ontoThePicture = Matrix3D.fromArray([
+				2 / width,
+				0,
+				0,
+				(-2 * part.left) / width - 1,
+				0,
+				-2 / height,
+				0,
+				1 + (2 * part.top) / height,
+				0,
+				0,
+				1.8 / span,
+				(-1.8 * nearest) / span - 0.9,
+				0,
+				0,
+				0,
+				1,
+			]) as Matrix3D;
+			const rows = eyeToView.then(ontoThePicture).toArray();
+			// WebGL takes the matrix column by column
+			const columns = new Float32Array(16);
+			for (let row = 0; row < 4; ++row)
+				for (let column = 0; column < 4; ++column)
+					columns[column * 4 + row] = rows[row * 4 + column];
+			return columns;
 		}
 
 		/// Draws the faces of that part of the scene into a picture of that size, null where WebGL
@@ -442,6 +698,8 @@ void main() {
 		private static paint(
 			scene: Scene3DView,
 			faces: Scene3DFace[],
+			lines: Scene3DLines[],
+			eyeToView: Matrix3D,
 			part: Scene3DPart,
 			width: number,
 			height: number,
@@ -459,48 +717,84 @@ void main() {
 			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 			gl.enable(gl.DEPTH_TEST);
 			gl.depthFunc(gl.LESS);
-			gl.useProgram(program);
+			// the depth runs over what the faces and the lines span in the view, with the
+			// tubes round the fat lines
+			const tubes = Scene3DPainter.tubesOf(lines);
+			let nearest = Infinity;
+			let farthest = -Infinity;
+			const seen = (point: Point3D): void => {
+				nearest = Math.min(nearest, point.z);
+				farthest = Math.max(farthest, point.z);
+			};
+			for (const face of faces)
+				for (const polygon of face.seen.polygons) polygon.points.forEach(seen);
+			for (const one of lines)
+				for (const line of one.seen) line.points.forEach(seen);
+			for (const one of tubes)
+				for (let at = 0; at < one.vertices.length; at += 10)
+					seen(
+						eyeToView.apply(
+							new Point3D(
+								one.vertices[at],
+								one.vertices[at + 1],
+								one.vertices[at + 2],
+							),
+						),
+					);
+			const eyeToClip = Scene3DPainter.eyeToClip(
+				eyeToView,
+				part,
+				nearest,
+				farthest,
+			);
 
 			// the scene's light, the same for all its objects
-			const uniform = (name: string): WebGLUniformLocation | null =>
-				gl.getUniformLocation(program, name);
 			const lights = scene.lights.slice(0, Scene3DPainter.maximumLights);
-			gl.uniform3fv(uniform('ambient'), Scene3DPainter.rgb(scene.ambientLight));
-			gl.uniform1i(uniform('lightCount'), lights.length);
-			gl.uniform1i(uniform('shadeMode'), scene.shadeMode);
-			lights.forEach((light, at: number) => {
-				const direction = new Point3D(
-					light.direction[0],
-					light.direction[1],
-					light.direction[2],
-				);
-				const unit = direction.times(1 / (direction.length() || 1));
-				gl.uniform3f(
-					uniform('lightDirection[' + at + ']'),
-					unit.x,
-					unit.y,
-					unit.z,
-				);
+			const useLit = (
+				used: WebGLProgram,
+			): ((name: string) => WebGLUniformLocation | null) => {
+				gl.useProgram(used);
+				const uniform = (name: string): WebGLUniformLocation | null =>
+					gl.getUniformLocation(used, name);
+				gl.uniformMatrix4fv(uniform('eyeToClip'), false, eyeToClip);
 				gl.uniform3fv(
-					uniform('lightColor[' + at + ']'),
-					Scene3DPainter.rgb(light.color),
+					uniform('ambient'),
+					Scene3DPainter.rgb(scene.ambientLight),
 				);
-				gl.uniform1i(
-					uniform('lightSpecular[' + at + ']'),
-					light.specular ? 1 : 0,
-				);
-			});
-
-			const position = gl.getAttribLocation(program, 'position');
-			const normal = gl.getAttribLocation(program, 'normal');
-			const stride = 6 * 4;
-			for (const batch of Scene3DPainter.batchesOf(scene, faces, part)) {
-				if (!batch.vertices.length) continue;
-				const material = batch.primitive.surface?.material;
-				gl.uniform3fv(
-					uniform('materialColor'),
-					Scene3DPainter.rgb(material?.color ?? batch.primitive.fill?.color),
-				);
+				gl.uniform1i(uniform('lightCount'), lights.length);
+				lights.forEach((light, at: number) => {
+					const direction = new Point3D(
+						light.direction[0],
+						light.direction[1],
+						light.direction[2],
+					);
+					const unit = direction.times(1 / (direction.length() || 1));
+					gl.uniform3f(
+						uniform('lightDirection[' + at + ']'),
+						unit.x,
+						unit.y,
+						unit.z,
+					);
+					gl.uniform3fv(
+						uniform('lightColor[' + at + ']'),
+						Scene3DPainter.rgb(light.color),
+					);
+					gl.uniform1i(
+						uniform('lightSpecular[' + at + ']'),
+						light.specular ? 1 : 0,
+					);
+				});
+				return uniform;
+			};
+			const useMaterial = (
+				uniform: (name: string) => WebGLUniformLocation | null,
+				primitive: Primitive3D,
+				color: string | undefined,
+				shadeMode: number,
+			): void => {
+				const material = primitive.surface?.material;
+				gl.uniform1i(uniform('shadeMode'), shadeMode);
+				gl.uniform3fv(uniform('materialColor'), Scene3DPainter.rgb(color));
 				gl.uniform3fv(
 					uniform('materialSpecular'),
 					Scene3DPainter.rgb(material?.specular),
@@ -513,21 +807,106 @@ void main() {
 					uniform('specularIntensity'),
 					material?.specularIntensity ?? 15,
 				);
-
+			};
+			// the corners of all batches, given back after the drawing
+			const buffers: (WebGLBuffer | null)[] = [];
+			const feed = (
+				used: WebGLProgram,
+				vertices: number[],
+				attributes: [string, number][],
+			): number => {
 				const buffer = gl.createBuffer();
 				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 				gl.bufferData(
 					gl.ARRAY_BUFFER,
-					new Float32Array(batch.vertices),
+					new Float32Array(vertices),
 					gl.STREAM_DRAW,
 				);
-				gl.enableVertexAttribArray(position);
-				gl.vertexAttribPointer(position, 3, gl.FLOAT, false, stride, 0);
-				gl.enableVertexAttribArray(normal);
-				gl.vertexAttribPointer(normal, 3, gl.FLOAT, false, stride, 3 * 4);
-				gl.drawArrays(gl.TRIANGLES, 0, batch.vertices.length / 6);
-				gl.deleteBuffer(buffer);
+				const stride = attributes.reduce(
+					(sum: number, attribute: [string, number]) => sum + attribute[1],
+					0,
+				);
+				let offset = 0;
+				for (const [name, size] of attributes) {
+					const location = gl.getAttribLocation(used, name);
+					if (location >= 0) {
+						gl.enableVertexAttribArray(location);
+						gl.vertexAttribPointer(
+							location,
+							size,
+							gl.FLOAT,
+							false,
+							stride * 4,
+							offset * 4,
+						);
+					}
+					offset += size;
+				}
+				buffers.push(buffer);
+				return vertices.length / stride;
+			};
+			const disableAttributes = (used: WebGLProgram): void => {
+				const count = gl.getProgramParameter(used, gl.ACTIVE_ATTRIBUTES);
+				for (let at = 0; at < count; ++at) {
+					const name = gl.getActiveAttrib(used, at)?.name;
+					if (name)
+						gl.disableVertexAttribArray(gl.getAttribLocation(used, name));
+				}
+			};
+
+			let uniform = useLit(program);
+			const batches = Scene3DPainter.batchesOf(faces, scene).concat(
+				Scene3DPainter.lineBatchesOf(lines),
+			);
+			for (const batch of batches) {
+				if (!batch.vertices.length) continue;
+				// a hairline takes its own colour unlit, as the draft shade mode gives a colour
+				useMaterial(
+					uniform,
+					batch.primitive,
+					batch.lines ?
+						batch.primitive.line?.color
+					:	(batch.primitive.surface?.material?.color ??
+							batch.primitive.fill?.color),
+					batch.lines ? ShadeMode.Draft : scene.shadeMode,
+				);
+				// a hairline lies on the edges of faces, it comes a little forward to be seen
+				gl.uniform1f(
+					uniform('towardsTheEye'),
+					batch.lines ? Scene3DPainter.hairlineForward : 0,
+				);
+				const count = feed(program, batch.vertices, [
+					['position', 3],
+					['normal', 3],
+				]);
+				gl.drawArrays(batch.lines ? gl.LINES : gl.TRIANGLES, 0, count);
 			}
+			disableAttributes(program);
+
+			// a tube is lit with the line's colour as its material, as the engine lights it
+			const tubeProgram = Scene3DPainter.tubeProgram;
+			if (tubeProgram && tubes.length) {
+				uniform = useLit(tubeProgram);
+				gl.uniform1i(uniform('perspective'), scene.perspective ? 1 : 0);
+				for (const one of tubes) {
+					if (!one.vertices.length) continue;
+					useMaterial(
+						uniform,
+						one.primitive,
+						one.primitive.line?.color,
+						scene.shadeMode,
+					);
+					const count = feed(tubeProgram, one.vertices, [
+						['position', 3],
+						['start', 3],
+						['end', 3],
+						['radius', 1],
+					]);
+					gl.drawArrays(gl.TRIANGLES, 0, count);
+				}
+				disableAttributes(tubeProgram);
+			}
+			for (const buffer of buffers) gl.deleteBuffer(buffer);
 
 			const picture = document.createElement('canvas');
 			picture.width = width;

@@ -42,6 +42,18 @@ namespace cool {
 		planeNormal: Point3D;
 	}
 
+	/// The lines of a 3D object, as the scene's camera sees them.
+	export interface Scene3DLines {
+		/// the 3D primitive of the object, which says how its lines look
+		primitive: Primitive3D;
+		/// the lines with x and y over the unit square the scene is seen on, and z the depth
+		seen: Polygon3D[];
+		/// the lines in the space of the camera
+		inTheEye: Polygon3D[];
+		/// the radius of the tube of a fat line in the space of the camera, 0 for a hairline
+		radius: number;
+	}
+
 	/// A face of a 3D object with the normal at each of its points, as the engine's decomposition
 	/// makes them: per polygon of the face one per point, or null where the object has none, and
 	/// then lit by the plane of the face.
@@ -115,6 +127,8 @@ namespace cool {
 	*/
 	export class Scene3D {
 		static readonly sceneKind = 202;
+		/// twips per hundredth of a millimetre, the unit of the space of a scene
+		static readonly twipsPerUnit = 1440 / 2540;
 
 		// the kinds whose faces we make here, the others leave the scene to its picture
 		private static readonly kindsMade = [
@@ -281,7 +295,7 @@ namespace cool {
 			const seen = content.transformed(
 				transformation.then(orientation).then(projection).then(deviceToView),
 			);
-			const twipsPerUnit = 1440 / 2540;
+			const twipsPerUnit = Scene3D.twipsPerUnit;
 			const from = placement.apply(seen.minX, seen.minY);
 			const to = placement.apply(seen.maxX, seen.maxY);
 			const left = Math.floor(Math.min(from.x, to.x) / twipsPerUnit);
@@ -948,6 +962,144 @@ namespace cool {
 				Scene3D.inBetweenFill(edgeRounding, polB, polA, createNormals);
 			}
 			return fill.concat(edgeRounding);
+		}
+
+		/// The lines of the 3D objects of a scene that have a line, as the scene's camera sees
+		/// them. Null where the scene has no camera.
+		static linesInTheView(
+			data: VectorPrimitivesData,
+			sceneId: number,
+		): Scene3DLines[] | null {
+			const members = Scene3D.membersOf(data, sceneId);
+			const orientation = Matrix3D.fromArray(
+				data.objects.get(sceneId)?.scene3D?.orientation,
+			);
+			if (!members || !orientation) return null;
+
+			const lines: Scene3DLines[] = [];
+			for (const member of members) {
+				if (!member.primitive.line) continue;
+				const toTheEye = member.toScene.then(orientation);
+				const own = Scene3D.linesOf(member.primitive);
+				// the width of the line is in twips; its tube lies round the line after the object's
+				// own transform made it its size, and grows with the transforms after that
+				const width = member.primitive.line.width / Scene3D.twipsPerUnit;
+				const ownScale = Scene3D.scaleOf(
+					Matrix3D.fromArray(member.primitive.transform) ?? Matrix3D.IDENTITY,
+				);
+				const laterScale = Scene3D.scaleOf(toTheEye) / (ownScale || 1);
+				lines.push({
+					primitive: member.primitive,
+					seen: own.map((line: Polygon3D) => line.transformed(member.toView)),
+					inTheEye: own.map((line: Polygon3D) => line.transformed(toTheEye)),
+					radius: (width / 2) * laterScale,
+				});
+			}
+			return lines;
+		}
+
+		/// How much a transform makes a length grow, over all directions: the cube root of the
+		/// change of a volume.
+		private static scaleOf(transform: Matrix3D): number {
+			const at = (row: number, column: number): number =>
+				transform.get(row, column);
+			const volume =
+				at(0, 0) * (at(1, 1) * at(2, 2) - at(1, 2) * at(2, 1)) -
+				at(0, 1) * (at(1, 0) * at(2, 2) - at(1, 2) * at(2, 0)) +
+				at(0, 2) * (at(1, 0) * at(2, 1) - at(1, 1) * at(2, 0));
+			return Math.cbrt(Math.abs(volume));
+		}
+
+		/// The way from the space of the scene's camera onto the unit square the scene is seen
+		/// on, with the depth: its projection and its step to the square. Null where it has none.
+		static eyeToView(
+			data: VectorPrimitivesData,
+			sceneId: number,
+		): Matrix3D | null {
+			const view = data.objects.get(sceneId)?.scene3D;
+			const projection = Matrix3D.fromArray(view?.projection);
+			const toTheSquare = Matrix3D.fromArray(view?.deviceToView);
+			return projection && toTheSquare ? projection.then(toTheSquare) : null;
+		}
+
+		/*
+			The lines of a 3D primitive as the engine's decompositions make them: the twelve edges
+			of a cube, the inner rings and the meridians of a sphere, the polygons of a polygon
+			object, and for an extrusion or a body of rotation the line along each point through
+			the slices (extractHorizontalLinesFromSlice) and the outline of each slice
+			(extractVerticalLinesFromSlice). The reduced lines of a chart come later; until then a
+			chart's object shows all of them.
+		*/
+		static linesOf(primitive: Primitive3D): Polygon3D[] {
+			if (primitive.type === 'cube') {
+				const at = (x: number, y: number, z: number) => new Point3D(x, y, z);
+				return [
+					new Polygon3D(
+						[at(0, 0, 1), at(0, 1, 1), at(1, 1, 1), at(1, 0, 1)],
+						true,
+					),
+					new Polygon3D(
+						[at(0, 0, 0), at(0, 1, 0), at(1, 1, 0), at(1, 0, 0)],
+						true,
+					),
+					new Polygon3D([at(0, 0, 0), at(0, 0, 1)], false),
+					new Polygon3D([at(0, 1, 0), at(0, 1, 1)], false),
+					new Polygon3D([at(1, 1, 0), at(1, 1, 1)], false),
+					new Polygon3D([at(1, 0, 0), at(1, 0, 1)], false),
+				];
+			}
+			if (primitive.type === 'sphere') {
+				const around = Scene3D.segmentsOf(
+					primitive.horizontalSegments,
+					2 * Math.PI,
+				);
+				const down = Scene3D.segmentsOf(primitive.verticalSegments, Math.PI);
+				const lines: Polygon3D[] = [];
+				for (let ring = 1; ring < down; ++ring) {
+					const points: Point3D[] = [];
+					for (let piece = 0; piece < around; ++piece)
+						points.push(Scene3D.onTheSphere(piece, around, ring, down));
+					lines.push(new Polygon3D(points, true));
+				}
+				for (let piece = 0; piece < around; ++piece) {
+					const points: Point3D[] = [];
+					for (let ring = 0; ring <= down; ++ring)
+						points.push(Scene3D.onTheSphere(piece, around, ring, down));
+					lines.push(new Polygon3D(points, false));
+				}
+				return lines;
+			}
+			if (primitive.type === 'polyPolygon')
+				return (primitive.polygons ?? []).map((polygon: Primitive3DPolygon) =>
+					Polygon3D.fromFlat(polygon.points, polygon.closed),
+				);
+			if (primitive.type === 'extrude' || primitive.type === 'lathe') {
+				const lathe = primitive.type === 'lathe';
+				const slices =
+					lathe ?
+						Scene3D.latheSlices(primitive)
+					:	Scene3D.extrudeSlices(primitive);
+				const closeAlong = lathe && Scene3D.turnsAllRound(primitive);
+				const lines: Polygon3D[] = [];
+				const first = slices[0]?.outline.polygons ?? [];
+				first.forEach((polygon: Polygon3D, at: number) => {
+					for (let point = 0; point < polygon.points.length; ++point) {
+						const along: Point3D[] = [];
+						for (const slice of slices) {
+							const same = slice.outline.polygons[at];
+							if (
+								slice.outline.polygons.length === first.length &&
+								same?.points.length === polygon.points.length
+							)
+								along.push(same.points[point]);
+						}
+						lines.push(new Polygon3D(along, closeAlong));
+					}
+				});
+				for (const slice of slices) lines.push(...slice.outline.polygons);
+				return lines;
+			}
+			return [];
 		}
 
 		/// The 3D scene, sitting in no other scene, that object is or lies in. Nothing for an
