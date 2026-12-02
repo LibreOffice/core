@@ -7173,6 +7173,22 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
         return;
     }
 
+    // A page could otherwise open account windows in a loop without a click.
+    BOOL isUserInitiated = FALSE;
+    args->get_IsUserInitiated(&isUserInitiated);
+    if (!isUserInitiated && isEmpty)
+    {
+        LOG_WRN("An empty window was refused: no click asked for it");
+        return;
+    }
+
+    if (!isUserInitiated)
+    {
+        LOG_INF("Opening a new window that no click asked for in the system browser");
+        openInSystemBrowser(account->hWnd, address.get());
+        return;
+    }
+
     wil::com_ptr<ICoreWebView2Deferral> deferral;
     if (FAILED(args->GetDeferral(&deferral)))
     {
