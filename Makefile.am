@@ -643,6 +643,7 @@ EXTRA_DIST = \
              gbuild/pch/precompiled_shared.hxx \
              gbuild/pch/precompiled_wsd.cxx \
              gbuild/pch/precompiled_wsd.hxx \
+             scripts/coolwsd-file-plugin-passthrough \
              scripts/create-product-sbom.py \
              scripts/create-sbom.py \
              scripts/sbom-externals.json \

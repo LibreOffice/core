@@ -61,6 +61,7 @@ namespace
 constexpr std::string_view InstalledName = "coolwsd-file-plugin";
 
 constexpr std::string_view Version = "version";
+constexpr std::string_view Join = "join";
 constexpr std::string_view Name = "name";
 constexpr std::string_view In = "in";
 constexpr std::string_view Out = "out";
@@ -417,7 +418,7 @@ std::optional<std::set<std::string>> askCommands(const std::string& program)
     for (std::size_t i = 0; i < tokens.size(); ++i)
         commands.insert(tokens[i]);
 
-    for (const std::string_view& required : { In, Out })
+    for (const std::string_view& required : { Join, In, Out })
     {
         if (!commands.contains(std::string(required)))
         {
@@ -763,14 +764,14 @@ std::optional<std::string> documentName(const std::string& wopiBaseFileName)
     return name;
 }
 
-std::unique_ptr<Question> checkAccess(const Authorization& /*auth*/,
-                                      const std::string& /*fileFromWopi*/,
+std::unique_ptr<Question> checkAccess(const Authorization& auth, const std::string& fileFromWopi,
                                       const std::shared_ptr<SocketPoll>& poll,
                                       std::function<void(Access)> onAnswer)
 {
-    auto question = std::make_unique<AskedQuestion>(std::move(onAnswer), poll);
-    answerLater(*question, Access::Allowed, poll);
-    return question;
+    const std::string what =
+        std::string(Join) + " [" + Anonymizer::anonymizeUrl(fileFromWopi) + ']';
+    return askProgram({ std::string(Join), fileFromWopi }, what, auth.getAccessToken(), poll,
+                      std::move(onAnswer));
 }
 
 Access openFile(const Authorization& auth, const std::string& fileFromWopi,

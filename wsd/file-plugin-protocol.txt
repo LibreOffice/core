@@ -30,7 +30,7 @@ version
         commands=<command> <command> ...
     protocol: a protocol version that the program speaks, one line for each. coolwsd uses no
     program that does not print 1.
-    commands: the commands that the program handles. "in" and "out" are required.
+    commands: the commands that the program handles. "join", "in" and "out" are required.
 
 in SOURCE TARGET
 
@@ -46,6 +46,12 @@ out SOURCE TARGET NAME [ORIGINAL]
     NAME: the file name that the upload gives the document in storage.
     ORIGINAL: the document as storage has it, for example to encrypt TARGET the same way. Missing
     when coolwsd has none.
+
+join SOURCE
+
+    Run before a user joins a document that another user opened. "in" decides for the user who
+    opens it.
+    SOURCE: the document as storage has it.
 
 name NAME
 

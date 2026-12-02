@@ -1,0 +1,22 @@
+#!/bin/sh
+# A file plugin that lets every user have every document and passes it through unchanged. A real
+# plugin would decide in "in" and "join", for example by asking a key server, and would decrypt in
+# "in" and encrypt in "out". Install it as coolwsd-file-plugin next to coolwsd, or set
+# storage.wopi.file_plugin.path to it. The protocol is in file-plugin-protocol.txt.
+
+case "$1" in
+version)
+    echo protocol=1
+    echo commands=join in out
+    ;;
+join)
+    ;;
+in|out)
+    cp -- "$2" "$3"
+    ;;
+*)
+    echo "usage: $0 version | $0 join SOURCE | $0 in SOURCE TARGET |" \
+         "$0 out SOURCE TARGET NAME [ORIGINAL]" >&2
+    exit 2
+    ;;
+esac

@@ -70,6 +70,12 @@ private:
     void testOut();
     void testOutRefusedOrFailed();
     void testOutWithdrawn();
+    void testJoin();
+    void testPassthrough();
+
+    /// Asks the plugin whether the user with token may join source, and returns the answer, or
+    /// nothing when none came.
+    std::optional<FilePlugin::Access> join(const std::string& token, const std::string& source);
 
     /// Saves source to target through the plugin for the user with token, and returns the
     /// answer, or nothing when none came.
@@ -111,7 +117,7 @@ std::string UnitFilePlugin::contentsOf(const std::string& path)
 
 void UnitFilePlugin::testExperimentalOnly()
 {
-    usePlugin("experimental", "echo protocol=1; echo commands=in out",
+    usePlugin("experimental", "echo protocol=1; echo commands=join in out",
               "in) cp -- \"$2\" \"$3\" ;;");
 
     EnableExperimental = false;
@@ -124,7 +130,7 @@ void UnitFilePlugin::testExperimentalOnly()
 
 void UnitFilePlugin::testInAndName()
 {
-    usePlugin("good", "printf 'protocol=1\\r\\ncommands=name in out\\r\\nunknown=key\\r\\n'",
+    usePlugin("good", "printf 'protocol=1\\r\\ncommands=join name in out\\r\\nunknown=key\\r\\n'",
               "in) [ \"$WOPI_ACCESS_TOKEN\" = alice ] || exit 3; tail -n +2 -- \"$2\" > \"$3\" "
               ";;\n"
               "name) case \"$2\" in *.tdf) printf 'filename=%s\\n' \"${2%.tdf}\" ;; esac ;;");
@@ -143,7 +149,7 @@ void UnitFilePlugin::testInAndName()
 
 void UnitFilePlugin::testNameOptional()
 {
-    usePlugin("no-name", "echo protocol=1; echo commands=in out",
+    usePlugin("no-name", "echo protocol=1; echo commands=join in out",
               "in) cp -- \"$2\" \"$3\" ;;\n"
               "name) echo filename=wrong ;;");
 
@@ -159,10 +165,12 @@ void UnitFilePlugin::testUnusableVersion()
 
     for (const auto& [name, versionAnswer] :
          { std::pair<std::string, std::string>("protocol-2",
-                                               "echo protocol=2; echo commands=in out"),
+                                               "echo protocol=2; echo commands=join in out"),
            std::pair<std::string, std::string>("no-version", "exit 2"),
-           std::pair<std::string, std::string>("no-in", "echo protocol=1; echo commands=out"),
-           std::pair<std::string, std::string>("no-out", "echo protocol=1; echo commands=in") })
+           std::pair<std::string, std::string>("no-in", "echo protocol=1; echo commands=join out"),
+           std::pair<std::string, std::string>("no-out", "echo protocol=1; echo commands=join in"),
+           std::pair<std::string, std::string>("no-join",
+                                               "echo protocol=1; echo commands=in out") })
     {
         usePlugin(name, versionAnswer,
                   "in) cp -- \"$2\" \"$3\" ;;\n"
@@ -176,19 +184,20 @@ void UnitFilePlugin::testUnusableVersion()
 
 void UnitFilePlugin::testVersionAnswer()
 {
-    usePlugin("several-protocols", "echo protocol=2; echo protocol=1; echo commands=in out",
+    usePlugin("several-protocols", "echo protocol=2; echo protocol=1; echo commands=join in out",
               "in) cp -- \"$2\" \"$3\" ;;");
     LOK_ASSERT_EQUAL_MESSAGE("Expected a program that speaks protocol 1 among others",
                              std::string("a.odt"),
                              FilePlugin::documentName("a.odt").value_or("failed"));
 
-    usePlugin("upgraded", "echo protocol=2; echo commands=in out", "in) cp -- \"$2\" \"$3\" ;;");
+    usePlugin("upgraded", "echo protocol=2; echo commands=join in out",
+              "in) cp -- \"$2\" \"$3\" ;;");
     LOK_ASSERT_MESSAGE("Expected no program that speaks only protocol 2",
                        !FilePlugin::documentName("a.odt"));
 
     // A program file changes its size and its modification time when it is replaced.
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    usePlugin("upgraded", "echo protocol=1; echo commands=in out name",
+    usePlugin("upgraded", "echo protocol=1; echo commands=join in out name",
               "in) cp -- \"$2\" \"$3\" ;;");
     LOK_ASSERT_EQUAL_MESSAGE("Expected the program to be asked again once it changed",
                              std::string("a.odt"),
@@ -197,14 +206,14 @@ void UnitFilePlugin::testVersionAnswer()
 
 void UnitFilePlugin::testBadName()
 {
-    usePlugin("bad-name", "echo protocol=1; echo commands=in out name",
+    usePlugin("bad-name", "echo protocol=1; echo commands=join in out name",
               "in) cp -- \"$2\" \"$3\" ;;\n"
               "name) echo filename=../escaped ;;");
 
     LOK_ASSERT_MESSAGE("Expected no name outside the directory of the document",
                        !FilePlugin::documentName("report.odt"));
 
-    usePlugin("two-names", "echo protocol=1; echo commands=in name",
+    usePlugin("two-names", "echo protocol=1; echo commands=join in out name",
               "in) cp -- \"$2\" \"$3\" ;;\n"
               "name) echo filename=one.odt; echo filename=two.odt ;;");
 
@@ -214,7 +223,7 @@ void UnitFilePlugin::testBadName()
 
 void UnitFilePlugin::testInRefusedOrFailed()
 {
-    usePlugin("in-answers", "echo protocol=1; echo commands=in out",
+    usePlugin("in-answers", "echo protocol=1; echo commands=join in out",
               "in) case \"$WOPI_ACCESS_TOKEN\" in\n"
               "    bob) exit 77 ;;\n"
               "    failing) exit 1 ;;\n"
@@ -260,7 +269,7 @@ std::optional<FilePlugin::Access> UnitFilePlugin::save(const std::string& token,
 
 void UnitFilePlugin::testOut()
 {
-    usePlugin("out-args", "echo protocol=1; echo commands=in out",
+    usePlugin("out-args", "echo protocol=1; echo commands=join in out",
               "in) cp -- \"$2\" \"$3\" ;;\n"
               "out) { echo \"$4\"; cat -- \"${5:-/dev/null}\"; cat -- \"$2\"; } > \"$3\" ;;");
 
@@ -280,7 +289,7 @@ void UnitFilePlugin::testOut()
 
 void UnitFilePlugin::testOutRefusedOrFailed()
 {
-    usePlugin("out-answers", "echo protocol=1; echo commands=in out",
+    usePlugin("out-answers", "echo protocol=1; echo commands=join in out",
               "in) cp -- \"$2\" \"$3\" ;;\n"
               "out) case \"$WOPI_ACCESS_TOKEN\" in\n"
               "    bob) exit 77 ;;\n"
@@ -311,7 +320,7 @@ void UnitFilePlugin::testOutRefusedOrFailed()
 
 void UnitFilePlugin::testOutWithdrawn()
 {
-    usePlugin("out-withdrawn", "echo protocol=1; echo commands=in out",
+    usePlugin("out-withdrawn", "echo protocol=1; echo commands=join in out",
               "in) cp -- \"$2\" \"$3\" ;;\n"
               "out) sleep 1; cp -- \"$2\" \"$3\" ;;");
 
@@ -329,6 +338,67 @@ void UnitFilePlugin::testOutWithdrawn()
     LOK_ASSERT_MESSAGE("Expected no answer to a withdrawn question", !answered);
     LOK_ASSERT_EQUAL_MESSAGE("Expected the program to stop with its question",
                              std::string("missing"), contentsOf(target));
+}
+
+std::optional<FilePlugin::Access> UnitFilePlugin::join(const std::string& token,
+                                                       const std::string& source)
+{
+    std::promise<FilePlugin::Access> answer;
+    std::future<FilePlugin::Access> answered = answer.get_future();
+    const Authorization auth(Authorization::Type::Token, token, false);
+    const std::unique_ptr<FilePlugin::Question> question = FilePlugin::checkAccess(
+        auth, source, _poll, [&answer](FilePlugin::Access access) { answer.set_value(access); });
+    if (answered.wait_for(std::chrono::seconds(30)) != std::future_status::ready)
+        return std::nullopt;
+    return answered.get();
+}
+
+void UnitFilePlugin::testJoin()
+{
+    usePlugin("join-answers", "echo protocol=1; echo commands=join in out",
+              "in|out) cp -- \"$2\" \"$3\" ;;\n"
+              "join) [ -f \"$2\" ] || exit 3\n"
+              "    case \"$WOPI_ACCESS_TOKEN\" in\n"
+              "    bob) exit 77 ;;\n"
+              "    failing) exit 1 ;;\n"
+              "    hang) sleep 600 & wait ;;\n"
+              "    esac ;;");
+    Poco::Util::Application::instance().config().setUInt("storage.wopi.file_plugin.timeout_secs",
+                                                         1);
+
+    const std::string source = writeFile("join-source", "Hello\n");
+    for (const auto& [token, access] : { std::pair("alice", FilePlugin::Access::Allowed),
+                                         std::pair("bob", FilePlugin::Access::Refused),
+                                         std::pair("failing", FilePlugin::Access::Failed),
+                                         std::pair("hang", FilePlugin::Access::Failed) })
+    {
+        const std::optional<FilePlugin::Access> answer = join(token, source);
+        LOK_ASSERT_MESSAGE(std::string("Expected an answer for ") + token, answer.has_value());
+        LOK_ASSERT_EQUAL_MESSAGE(std::string("Unexpected answer for ") + token, access, *answer);
+    }
+
+    Poco::Util::Application::instance().config().setUInt("storage.wopi.file_plugin.timeout_secs",
+                                                         60);
+}
+
+void UnitFilePlugin::testPassthrough()
+{
+    Poco::Util::Application::instance().config().setString(
+        "storage.wopi.file_plugin.path", TDOC "/../../scripts/coolwsd-file-plugin-passthrough");
+
+    const std::string source = writeFile("passthrough-source", "Hello\n");
+    const std::string target = Poco::Path(_dir->_file, "passthrough-target").toString();
+    const Authorization auth(Authorization::Type::Token, "alice", false);
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed,
+                     join("alice", source).value_or(FilePlugin::Access::Failed));
+    LOK_ASSERT_EQUAL(std::string("report.odt"),
+                     FilePlugin::documentName("report.odt").value_or("failed"));
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed, FilePlugin::openFile(auth, source, target));
+    LOK_ASSERT_EQUAL(std::string("Hello\n"), contentsOf(target));
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed,
+                     save("alice", source, target, std::string())
+                         .value_or(FilePlugin::Access::Failed));
+    LOK_ASSERT_EQUAL(std::string("Hello\n"), contentsOf(target));
 }
 
 void UnitFilePlugin::invokeWSDTest()
@@ -353,6 +423,8 @@ void UnitFilePlugin::invokeWSDTest()
     testOut();
     testOutRefusedOrFailed();
     testOutWithdrawn();
+    testJoin();
+    testPassthrough();
 
     _poll->joinThread();
     passTest("The file plugin program is run as its protocol says");
