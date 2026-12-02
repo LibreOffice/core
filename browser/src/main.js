@@ -694,8 +694,16 @@ window.addEventListener('beforeunload', function () {
 		if (app.map)
 			app.map.acceptPendingCellEdit();
 		// A preference changed in the last few seconds is still waiting in the
-		// batch, so send it before the socket closes below.
+		// batch, so send it before the socket closes.
 		window.prefs.sendPendingBrowserSettingsUpdate();
+	}
+});
+
+// An account window cancels a navigation that redirects to a sign-in after
+// beforeunload has fired, so a CODA page closes its socket on pagehide.
+const closeEvent = window.codaRemotePage ? 'pagehide' : 'beforeunload';
+window.addEventListener(closeEvent, function () {
+	if (map && app.socket) {
 		if (app.socket.setUnloading)
 			app.socket.setUnloading();
 		app.socket.close();
