@@ -31,6 +31,7 @@
 #include <Poco/URI.h>
 
 #include <fstream>
+#include <future>
 
 using namespace std::literals;
 
@@ -131,6 +132,43 @@ public:
         LOK_ASSERT_EQUAL("audio/ogg"s, soundResponse->header().getContentType());
         LOK_ASSERT_EQUAL("nosniff"s, soundResponse->get("X-Content-Type-Options"));
         LOK_ASSERT_EQUAL("sandbox"s, soundResponse->get("Content-Security-Policy"));
+
+        // Media that an exported SVG names is served from the URI the SVG is rewritten to. The
+        // rewrite looks for the path a file has inside a chroot.
+        if (!COOLWSD::NoCapsForKit)
+        {
+            const std::string clipDir = FileUtil::createRandomTmpDir();
+            const std::string clipLocal = clipDir + "/clip\\1.mp4";
+            std::ofstream(clipLocal) << "clip";
+            const std::string clipFile = broker->moveFileIntoJail(
+                clipLocal, JAILED_DOCUMENT_ROOT + std::string("media/clip\\1.mp4"));
+            LOK_ASSERT(!clipFile.empty());
+            FileUtil::removeFile(clipDir, true);
+
+            const std::string svg = "<video src=\"file://" + clipFile + "\"/>";
+            std::shared_ptr<ClientSession> session = sessions[0];
+            auto processed = std::make_shared<std::promise<std::string>>();
+            broker->addCallback([session, svg, processed]()
+                                { processed->set_value(session->processSVGContent(svg)); });
+            auto processedFuture = processed->get_future();
+            LOK_ASSERT(processedFuture.wait_for(10s) == std::future_status::ready);
+            const std::string rewritten = processedFuture.get();
+            TST_LOG("Rewritten SVG [" << rewritten << ']');
+
+            const auto srcStart = rewritten.find("src=\"");
+            LOK_ASSERT(srcStart != std::string::npos);
+            const auto srcEnd = rewritten.find('"', srcStart + 5);
+            LOK_ASSERT(srcEnd != std::string::npos);
+            const std::string clipURI =
+                Util::replace(rewritten.substr(srcStart + 5, srcEnd - srcStart - 5), "&amp;", "&");
+            const auto clipPath = clipURI.find("/cool/media?");
+            LOK_ASSERT(clipPath != std::string::npos);
+            const auto clipResponse = http::Session::create(helpers::getTestServerURI())
+                                          ->syncRequest(http::Request(clipURI.substr(clipPath)));
+            LOK_ASSERT(clipResponse);
+            LOK_ASSERT_EQUAL(http::StatusCode::OK, clipResponse->statusCode());
+            LOK_ASSERT_EQUAL("clip"s, std::string(clipResponse->getBody()));
+        }
 
         socket->asyncShutdown();
         LOK_ASSERT_MESSAGE("Expected successful disconnection of the WebSocket",

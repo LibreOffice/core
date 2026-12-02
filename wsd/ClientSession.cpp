@@ -7763,12 +7763,8 @@ std::string ClientSession::processSVGContent(const std::string& svg)
         const std::string id = svg.substr(startFilename, dot - startFilename);
         oss << svg.substr(pos, start - pos);
 
-        // Store the original json with the internal, temporary, file URI.
         const std::string fileUrl = svg.substr(start + 5, end - start - 5);
-        docBroker->addEmbeddedMedia(id, R"({ "action":"update","id":")" + id + R"(","url":")" +
-                                            fileUrl + "\"}");
-
-        const std::string mediaUrl = createMediaURI("media", id);
+        const std::string mediaUrl = registerEmbeddedMedia(docBroker, id, fileUrl, std::string());
         oss << "src=\"" << Util::replace(mediaUrl, "&", "&amp;") << '"';
         pos = end + 1;
     }
