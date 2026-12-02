@@ -1017,10 +1017,8 @@ bool INetURLObject::setAbsURIRef(std::u16string_view rTheAbsURIRef,
                     return false;
                 }
                 m_aAbsURIRef.append("//");
-                OUStringBuffer aSynUser(128);
-
-                bool bHasUser = false;
-                while (pPos < pEnd && *pPos != '@'
+                OUStringBuffer aSynAuthority(128);
+                while (pPos < pEnd
                        && *pPos != '/' && *pPos != '?'
                        && *pPos != nFragmentDelimiter)
                 {
@@ -1028,36 +1026,8 @@ bool INetURLObject::setAbsURIRef(std::u16string_view rTheAbsURIRef,
                     sal_uInt32 nUTF32 = getUTF32(pPos, pEnd,
                                                  eMechanism,
                                                  eCharset, eEscapeType);
-                    appendUCS4(aSynUser, nUTF32, eEscapeType,
-                               PART_USER_PASSWORD, eCharset, false);
-
-                    bHasUser = *pPos == '@';
-                }
-
-                OUStringBuffer aSynAuthority(64);
-                if ( !bHasUser )
-                {
-                    aSynAuthority = std::move(aSynUser);
-                }
-                else
-                {
-                    m_aUser.set(m_aAbsURIRef,
-                            aSynUser,
-                            m_aAbsURIRef.getLength());
-                    m_aAbsURIRef.append("@");
-                    ++pPos;
-
-                    while (pPos < pEnd
-                           && *pPos != '/' && *pPos != '?'
-                           && *pPos != nFragmentDelimiter)
-                    {
-                        EscapeType eEscapeType;
-                        sal_uInt32 nUTF32 = getUTF32(pPos, pEnd,
-                                                     eMechanism,
-                                                     eCharset, eEscapeType);
-                        appendUCS4(aSynAuthority, nUTF32, eEscapeType,
-                                   PART_AUTHORITY, eCharset, false);
-                    }
+                    appendUCS4(aSynAuthority, nUTF32, eEscapeType,
+                               PART_AUTHORITY, eCharset, false);
                 }
                 if (aSynAuthority.isEmpty())
                 {
@@ -4925,8 +4895,7 @@ bool INetURLObject::IsExoticProtocol() const
     {
         // The package content provider (ucb/source/ucp/package/pkguri.cxx)
         // treats the whole authority between "://" and the next '/' as the
-        // nested package url. GetHost() returns only the part after any '@',
-        // so match the provider and check that substring instead.
+        // nested package url.
         OUString sPayloadURL = GetMainURL(INetURLObject::DecodeMechanism::NONE);
         sal_Int32 nStart = sPayloadURL.indexOf(u"://");
         if (nStart == -1) {
