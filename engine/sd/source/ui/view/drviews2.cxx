@@ -215,6 +215,7 @@
 #include <slideshow.hxx>
 #include <stlsheet.hxx>
 #include <undolayer.hxx>
+#include <undoback.hxx>
 #include <unmodpg.hxx>
 #include <sfx2/sidebar/Sidebar.hxx>
 #include <sfx2/classificationhelper.hxx>
@@ -2629,6 +2630,47 @@ void DrawViewShell::FuTransformDocumentStructure(SfxRequest& rReq)
             aJson.putSimpleValue(OUString::fromUtf8(rWarn));
     }
     rReq.SetReturnValue(SfxStringItem(FN_PARAM_1, OUString::fromUtf8(aJson.finishAndGetAsOString())));
+}
+
+void DrawViewShell::SetMasterBackground(SdPage& rPage, bool bUse)
+{
+    SdDrawDocument& rDoc = *GetDoc();
+    const bool bTurnedOn = SdMasterBackgroundUndoAction::IsMasterBackgroundOn(rDoc, rPage);
+    SdrPageProperties& rProperties = rPage.getSdrPageProperties();
+    // The fill of a master slide is its background, so it stays.
+    const bool bClearFill
+        = !rPage.IsMasterPage()
+          && rProperties.GetItemSet().Get(XATTR_FILLSTYLE).GetValue() != drawing::FillStyle_NONE;
+    if (!bClearFill && bTurnedOn == bUse)
+        return;
+
+    SfxUndoManager* pUndoManager = GetDocSh()->GetUndoManager();
+    const OUString aComment(SdResId(STR_UNDO_CHANGE_PAGEFORMAT));
+    pUndoManager->EnterListAction(aComment, aComment, 0, GetViewShellBase().GetViewShellId());
+
+    if (bClearFill)
+    {
+        pUndoManager->AddUndoAction(
+            std::make_unique<SdBackgroundObjUndoAction>(rDoc, rPage, rProperties.GetItemSet()));
+        SdMasterBackgroundUndoAction::ClearFill(rPage);
+        rPage.ActionChanged();
+        // Invalidate needs the ids in ascending order.
+        static const sal_uInt16 aFillSlots[]
+            = { SID_ATTR_PAGE_COLOR, SID_ATTR_PAGE_GRADIENT, SID_ATTR_PAGE_HATCH,
+                SID_ATTR_PAGE_BITMAP, SID_ATTR_PAGE_FILLSTYLE, 0 };
+        GetViewFrame()->GetBindings().Invalidate(aFillSlots);
+    }
+    if (bTurnedOn != bUse)
+    {
+        pUndoManager->AddUndoAction(
+            std::make_unique<SdMasterBackgroundUndoAction>(rDoc, rPage, bUse));
+        SdMasterBackgroundUndoAction::ShowMasterBackground(rDoc, rPage, bUse);
+    }
+    else
+        SdMasterBackgroundUndoAction::UpdateViews(rDoc);
+
+    pUndoManager->LeaveListAction();
+    rDoc.SetChanged();
 }
 
 /**
@@ -6055,10 +6097,30 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
 #endif
 
         case SID_DISPLAY_MASTER_BACKGROUND:
+        {
+            // In the master view the current page is a slide that is not on screen, so the
+            // command acts only in the slide view.
+            SdPage* pPage = GetActualPage();
+            if (pPage != nullptr && GetDoc() != nullptr && meEditMode == EditMode::Page)
+            {
+                // Without an argument the command switches between the master slide background
+                // and no background.
+                const SfxBoolItem* pUseItem
+                    = rReq.GetArg<SfxBoolItem>(SID_DISPLAY_MASTER_BACKGROUND);
+                const bool bUse = pUseItem ? pUseItem->GetValue()
+                                           : !SdMasterBackgroundUndoAction::IsMasterBackgroundUsed(
+                                                 *GetDoc(), *pPage);
+                SetMasterBackground(*pPage, bUse);
+            }
+            Cancel();
+            rReq.Done(); // Mark task as done to auto-update the state of each buttons tdf#132816
+        }
+        break;
+
         case SID_DISPLAY_MASTER_OBJECTS:
         {
-            // Determine current page and toggle visibility of layers
-            // associated with master page background or master page shapes.
+            // Determine current page and toggle visibility of the layer
+            // associated with master page shapes.
             // FIXME: This solution is wrong, because shapes of master pages need
             // not be on layer "background" or "backgroundobjects".
             // See tdf#118613
@@ -6068,11 +6130,7 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
             {
                 SdrLayerIDSet aVisibleLayers = pPage->TRG_GetMasterPageVisibleLayers();
                 SdrLayerAdmin& rLayerAdmin = GetDoc()->GetLayerAdmin();
-                SdrLayerID aLayerId;
-                if (nSId == SID_DISPLAY_MASTER_BACKGROUND)
-                    aLayerId = rLayerAdmin.GetLayerID(sUNO_LayerName_background);
-                else
-                    aLayerId = rLayerAdmin.GetLayerID(sUNO_LayerName_background_objects);
+                SdrLayerID aLayerId = rLayerAdmin.GetLayerID(sUNO_LayerName_background_objects);
                 aVisibleLayers.Set(aLayerId, !aVisibleLayers.IsSet(aLayerId));
                 pPage->SetMasterPageVisibleLayers(aVisibleLayers);
             }

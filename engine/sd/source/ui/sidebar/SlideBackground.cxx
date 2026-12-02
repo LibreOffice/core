@@ -31,6 +31,9 @@
 #include <DrawDocShell.hxx>
 #include <drawdoc.hxx>
 #include <sdpage.hxx>
+#include <glob.hxx>
+#include <stlsheet.hxx>
+#include <undoback.hxx>
 #include "PageMarginUtils.hxx"
 #include <strings.hrc>
 #include <pageformatpanel.hrc>
@@ -213,6 +216,8 @@ void SlideBackground::SetMarginsFieldUnit()
 void SlideBackground::Initialize()
 {
     SvxFillTypeBox::Fill(*mxFillStyle);
+    mbOffersMasterBackground
+        = mrBase.GetDocShell() && mrBase.GetDocShell()->GetDocumentType() == DocumentType::Impress;
 
     SetMarginsFieldUnit();
 
@@ -458,6 +463,74 @@ void SlideBackground::Update()
         m_pPanel->TriggerDeckLayouting();
 }
 
+SdPage* SlideBackground::GetCurrentSlide() const
+{
+    ViewShell* pMainViewShell = mrBase.GetMainViewShell().get();
+    SdPage* pPage = pMainViewShell ? pMainViewShell->getCurrentPage() : nullptr;
+    return pPage && !pPage->IsMasterPage() ? pPage : nullptr;
+}
+
+bool SlideBackground::IsMasterBackgroundUsed() const
+{
+    SdPage* pPage = GetCurrentSlide();
+    SdDrawDocument* pDoc = mrBase.GetDocument();
+    return mbOffersMasterBackground && pPage && pDoc
+           && SdMasterBackgroundUndoAction::IsMasterBackgroundUsed(*pDoc, *pPage);
+}
+
+void SlideBackground::ShowMasterFill()
+{
+    // The Background list and the controls beside it show the fill of the master slide, and a
+    // change to them gives the slide a fill of its own.
+    SdPage* pPage = GetCurrentSlide();
+    SdStyleSheet* pStyle
+        = pPage ? pPage->getPresentationStyle(HID_PSEUDOSHEET_BACKGROUND) : nullptr;
+    eFillStyle eStyle = NONE;
+    if (pStyle)
+    {
+        const SfxItemSet& rFill = pStyle->GetItemSet();
+        switch (rFill.Get(XATTR_FILLSTYLE).GetValue())
+        {
+            case drawing::FillStyle_SOLID:
+                mpColorItem.reset(
+                    new XFillColorItem(OUString(), rFill.Get(XATTR_FILLCOLOR).GetColorValue()));
+                eStyle = SOLID;
+                break;
+            case drawing::FillStyle_GRADIENT:
+                mpGradientItem.reset(new XFillGradientItem(rFill.Get(XATTR_FILLGRADIENT)));
+                eStyle = GRADIENT;
+                break;
+            case drawing::FillStyle_HATCH:
+                mpHatchItem.reset(new XFillHatchItem(rFill.Get(XATTR_FILLHATCH)));
+                eStyle = HATCH;
+                break;
+            case drawing::FillStyle_BITMAP:
+                mpBitmapItem.reset(new XFillBitmapItem(rFill.Get(XATTR_FILLBITMAP)));
+                eStyle = mpBitmapItem->isPattern() ? PATTERN : BITMAP;
+                break;
+            default:
+                break;
+        }
+    }
+    mxFillStyle->set_active(static_cast<sal_Int32>(eStyle));
+}
+
+void SlideBackground::ShowFillWithoutOwnFill()
+{
+    // A slide without a fill of its own shows the master slide fill, or nothing.
+    SdPage* pPage = GetCurrentSlide();
+    if (!mbOffersMasterBackground || !pPage
+        || pPage->getSdrPageProperties().GetItemSet().Get(XATTR_FILLSTYLE).GetValue()
+               != drawing::FillStyle_NONE)
+        return;
+
+    if (IsMasterBackgroundUsed())
+        ShowMasterFill();
+    else
+        mxFillStyle->set_active(static_cast<sal_Int32>(NONE));
+    Update();
+}
+
 void SlideBackground::UpdateMarginBox()
 {
     m_nPageLeftMargin = mpPageLRMarginItem->GetLeft();
@@ -570,6 +643,7 @@ IMPL_LINK(SlideBackground, EventMultiplexerListener,
         // Master Page change triggers a shape change event. Solves sync problem.
         case EventMultiplexerEventId::ShapeChanged:
             populateMasterSlideDropdown();
+            ShowFillWithoutOwnFill();
             break;
         case EventMultiplexerEventId::EditModeNormal:
             mbSwitchModeToNormal = true;
@@ -613,6 +687,8 @@ IMPL_LINK(SlideBackground, EventMultiplexerListener,
             updateMasterSlideSelection();
             updatePaperSizeBoxSelection();
             GetBindings()->Invalidate( SidArray );
+            // Two slides on different master slides can have the same fill state.
+            ShowFillWithoutOwnFill();
         }
         break;
         case EventMultiplexerEventId::ViewAdded:
@@ -912,7 +988,10 @@ void SlideBackground::NotifyItemUpdate(
                 switch(eXFS)
                 {
                     case drawing::FillStyle_NONE:
-                        mxFillStyle->set_active(static_cast< sal_Int32 >(NONE));
+                        if (IsMasterBackgroundUsed())
+                            ShowMasterFill();
+                        else
+                            mxFillStyle->set_active(static_cast< sal_Int32 >(NONE));
                         break;
                     case drawing::FillStyle_SOLID:
                         mxFillStyle->set_active(static_cast< sal_Int32 >(SOLID));
@@ -1002,7 +1081,10 @@ void SlideBackground::NotifyItemUpdate(
             if (eState >= SfxItemState::DEFAULT)
                 pBoolItem = dynamic_cast< const SfxBoolItem* >(pState);
             if (pBoolItem)
+            {
                 mxDspMasterBackground->set_active(pBoolItem->GetValue());
+                ShowFillWithoutOwnFill();
+            }
         }
         break;
         case SID_DISPLAY_MASTER_OBJECTS:
@@ -1048,6 +1130,14 @@ IMPL_LINK_NOARG(SlideBackground, FillStyleModifyHdl, weld::ComboBox&, void)
     {
         case NONE:
         {
+            // None leaves a slide of a presentation without any background.
+            if (mbOffersMasterBackground)
+            {
+                const SfxBoolItem aUseItem(SID_DISPLAY_MASTER_BACKGROUND, false);
+                GetBindings()->GetDispatcher()->ExecuteList(SID_DISPLAY_MASTER_BACKGROUND,
+                                                            SfxCallMode::SLOT, { &aUseItem });
+                break;
+            }
             const XFillStyleItem aXFillStyleItem(drawing::FillStyle_NONE);
             GetBindings()->GetDispatcher()->ExecuteList(SID_ATTR_PAGE_FILLSTYLE, SfxCallMode::SLOT, { &aXFillStyleItem });
         }

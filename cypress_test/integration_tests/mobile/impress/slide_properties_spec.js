@@ -162,16 +162,20 @@ describe(['tagmobile', 'tagnextcloud', 'tagproxy'], 'Changing slide properties.'
 		if (Cypress.browser.name === 'chromium' && Cypress.browser.majorVersion === '150')
 			this.skip();
 
-		// Apply color fill first
-		cy.cGet('#fillstyle').click();
-		cy.cGet('#fillstyle').contains('Color').click();
+		// The slide shows the white fill of its master slide.
 		cy.cGet('#fillstyle .ui-header-left').should('have.text', 'Color');
+
+		// Give the slide its own fill first.
+		cy.cGet('#fillstyle').click();
+		cy.cGet('#fillstyle').contains('Gradient').click();
+		cy.cGet('#fillstyle .ui-header-left').should('have.text', 'Gradient');
 
 		previewShouldBeFullWhite(false);
 
 		// Remove fill
 		cy.cGet('#fillstyle').click();
 		cy.cGet('#fillstyle').contains('None').click();
+		cy.cGet('#fillstyle .ui-header-left').should('have.text', 'None');
 
 		previewShouldBeFullWhite();
 

@@ -214,6 +214,9 @@ public:
 
     void            FuTransformDocumentStructure(SfxRequest& rReq);
     void            FuTemporary(SfxRequest& rReq);
+    /// Makes the slide show the master slide background, or no background at all, as one undo
+    /// step. Either way the slide loses its own fill.
+    void            SetMasterBackground(SdPage& rPage, bool bUse);
     void            FuPermanent(SfxRequest& rReq);
 
     /// Makes the default object of a custom shape, of that group's slot and that type, in the

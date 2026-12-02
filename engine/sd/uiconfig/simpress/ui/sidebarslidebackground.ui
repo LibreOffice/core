@@ -228,6 +228,7 @@
         <child>
           <object class="GtkCheckButton" id="displaymasterbackground">
             <property name="label" translatable="yes" context="sidebarslidebackground|displaymasterbackground">Master Background</property>
+            <property name="tooltip-text" translatable="yes" context="sidebarslidebackground|displaymasterbackground|tooltip_text">Show the master slide background on this slide</property>
             <property name="visible">True</property>
             <property name="can-focus">True</property>
             <property name="receives-default">False</property>

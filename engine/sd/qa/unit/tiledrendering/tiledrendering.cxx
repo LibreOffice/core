@@ -6031,8 +6031,8 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMasterBackgroundVisibility)
     }
 }
 
-// Hiding the master background in the editor keeps a slide fill and removes the master fill.
-// Showing it again brings the master fill back.
+// The command replaces the own fill of a slide with the master fill. On a slide that uses the
+// master fill it switches between no background and the master fill.
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMasterBackgroundToggle)
 {
     SdXImpressDocument* pXImpressDocument = createDoc("master-background-visibility.fodp");
@@ -6040,7 +6040,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMasterBackgroundToggle)
     pXImpressDocument->setPart(1);
     dispatchCommand(mxComponent, u".uno:DisplayMasterBackground"_ustr, {});
     Scheduler::ProcessEventsToIdle();
-    assertTilePixelColor(pXImpressDocument, 100, 100, COL_LIGHTRED);
+    assertTilePixelColor(pXImpressDocument, 100, 100, COL_LIGHTBLUE);
 
     pXImpressDocument->setPart(0);
     dispatchCommand(mxComponent, u".uno:DisplayMasterBackground"_ustr, {});

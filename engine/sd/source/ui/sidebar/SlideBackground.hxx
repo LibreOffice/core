@@ -39,6 +39,7 @@ class XFillColorItem;
 class XFillGradientItem;
 class XFillBitmapItem;
 class XFillHatchItem;
+class SdPage;
 
 namespace sd::sidebar {
 
@@ -140,6 +141,8 @@ private:
 
     // MCGR: Preserve ColorStops until we have a UI to edit these
     basegfx::BColorStops maColorStops;
+    // True for a presentation, where None leaves a slide without any background.
+    bool mbOffersMasterBackground = false;
 
     DECL_LINK(FillBackgroundHdl, weld::ComboBox&, void);
     DECL_LINK(FillStyleModifyHdl, weld::ComboBox&, void);
@@ -156,6 +159,10 @@ private:
 
     void Initialize();
     void Update();
+    SdPage* GetCurrentSlide() const;
+    bool IsMasterBackgroundUsed() const;
+    void ShowMasterFill();
+    void ShowFillWithoutOwnFill();
     void UpdateMarginBox();
     void SetPanelTitle(const OUString& rTitle);
     void SetMarginsFieldUnit();

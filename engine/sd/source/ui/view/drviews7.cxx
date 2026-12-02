@@ -1587,13 +1587,16 @@ void DrawViewShell::GetMenuState( SfxItemSet &rSet )
         {
             SdrLayerIDSet aVisibleLayers = pPage->TRG_GetMasterPageVisibleLayers();
             SdrLayerAdmin& rLayerAdmin = GetDoc()->GetLayerAdmin();
-            SdrLayerID aBackgroundId = rLayerAdmin.GetLayerID(sUNO_LayerName_background);
             SdrLayerID aObjectId = rLayerAdmin.GetLayerID(sUNO_LayerName_background_objects);
+            // Master Background is checked while the slide shows the master slide background.
             rSet.Put(SfxBoolItem(SID_DISPLAY_MASTER_BACKGROUND,
-                    aVisibleLayers.IsSet(aBackgroundId)));
+                    SdMasterBackgroundUndoAction::IsMasterBackgroundUsed(*GetDoc(), *pPage)));
             rSet.Put(SfxBoolItem(SID_DISPLAY_MASTER_OBJECTS,
                     aVisibleLayers.IsSet(aObjectId)));
         }
+        // The master view shows no slide, so there is no slide background to reset.
+        if (meEditMode == EditMode::MasterPage)
+            rSet.DisableItem(SID_DISPLAY_MASTER_BACKGROUND);
     }
 
     if (rSet.GetItemState(SID_SAVE_BACKGROUND) == SfxItemState::DEFAULT)
@@ -1936,6 +1939,17 @@ void DrawViewShell::SetPageProperties (SfxRequest& rReq)
 
             if (bHasPageFill || aMigratedFillSet.Count())
             {
+                // The master slide background stays on with a fill of the slide, as older
+                // versions hide the fill without it.
+                const XFillStyleItem* pNewStyle = aMigratedFillSet.GetItemIfSet(XATTR_FILLSTYLE);
+                const bool bTurnOn
+                    = pNewStyle && pNewStyle->GetValue() != drawing::FillStyle_NONE
+                      && !SdMasterBackgroundUndoAction::IsMasterBackgroundOn(*GetDoc(), *pPage);
+                const OUString aComment(SdResId(STR_UNDO_CHANGE_PAGEFORMAT));
+                if (bTurnOn)
+                    pUndoManager->EnterListAction(aComment, aComment, 0,
+                                                  GetViewShellBase().GetViewShellId());
+
                 // The undo action holds the fill of the page before the change.
                 pUndoManager->AddUndoAction(std::make_unique<SdBackgroundObjUndoAction>(
                     *GetDoc(), *pPage, rPageItemSet));
@@ -1944,9 +1958,18 @@ void DrawViewShell::SetPageProperties (SfxRequest& rReq)
                 rPageProperties.ClearItem(XATTR_FILLHATCH);
                 rPageProperties.ClearItem(XATTR_FILLBITMAP);
                 rPageProperties.PutItemSet(aMigratedFillSet);
+
+                if (bTurnOn)
+                {
+                    pUndoManager->AddUndoAction(
+                        std::make_unique<SdMasterBackgroundUndoAction>(*GetDoc(), *pPage, true));
+                    SdMasterBackgroundUndoAction::ShowMasterBackground(*GetDoc(), *pPage, true);
+                    pUndoManager->LeaveListAction();
+                }
             }
         }
 
+        SdMasterBackgroundUndoAction::UpdateViews(*GetDoc());
         rReq.Done();
     }
     else

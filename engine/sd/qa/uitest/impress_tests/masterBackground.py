@@ -60,6 +60,10 @@ class MasterBackground(UITestCase):
     def select_list_entry(self, xDialog, sEntry):
         select_by_text(xDialog.getChild("paletteselector"), sEntry)
 
+    def set_master_background(self, bUse):
+        self.xUITest.executeCommandWithParameters(
+            ".uno:DisplayMasterBackground", mkPropertyValues({"DisplayMasterBackground": bUse}))
+
     def give_master_a_color(self, document):
         xBackground = document.createInstance("com.sun.star.drawing.Background")
         xBackground.FillStyle = SOLID
@@ -247,6 +251,32 @@ class MasterBackground(UITestCase):
 
             self.assertEqual(SLIDE_COLOR, xSlide.Background.FillColor)
 
+    def test_sidebar_master_background_resets_a_slide_with_its_own_fill(self):
+        with self.ui_test.create_doc_in_start_center("impress") as document:
+            self.close_template_dialog()
+            xSlide = document.DrawPages[0]
+            self.give_slide_a_color(document, xSlide)
+
+            # The same command as Master Background in the sidebar.
+            self.xUITest.executeCommand(".uno:DisplayMasterBackground")
+            self.assertTrue(xSlide.IsBackgroundVisible)
+            self.assertIsNone(xSlide.Background)
+
+            self.xUITest.executeCommand(".uno:Undo")
+            self.assertTrue(xSlide.IsBackgroundVisible)
+            self.assertEqual(SLIDE_COLOR, xSlide.Background.FillColor)
+
+    def test_sidebar_master_background_turns_off_on_a_slide_that_shows_it(self):
+        with self.ui_test.create_doc_in_start_center("impress") as document:
+            self.close_template_dialog()
+            xSlide = document.DrawPages[0]
+
+            self.xUITest.executeCommand(".uno:DisplayMasterBackground")
+            self.assertFalse(xSlide.IsBackgroundVisible)
+
+            self.xUITest.executeCommand(".uno:DisplayMasterBackground")
+            self.assertTrue(xSlide.IsBackgroundVisible)
+
     def test_none_leaves_the_slide_without_a_background(self):
         with self.ui_test.create_doc_in_start_center("impress") as document:
             self.close_template_dialog()
@@ -261,6 +291,27 @@ class MasterBackground(UITestCase):
 
             self.assertFalse(xSlide.IsBackgroundVisible)
             self.assertIsNone(xSlide.Background)
+
+    def test_sidebar_none_leaves_the_slide_without_a_background(self):
+        with self.ui_test.create_doc_in_start_center("impress") as document:
+            self.close_template_dialog()
+            xSlide = document.DrawPages[0]
+            self.give_slide_a_color(document, xSlide)
+
+            # None in the Background list of the sidebar.
+            self.set_master_background(False)
+            self.assertFalse(xSlide.IsBackgroundVisible)
+            self.assertIsNone(xSlide.Background)
+
+            # Master Background checked in the sidebar.
+            self.set_master_background(True)
+            self.assertTrue(xSlide.IsBackgroundVisible)
+            self.assertIsNone(xSlide.Background)
+
+            self.xUITest.executeCommand(".uno:Undo")
+            self.xUITest.executeCommand(".uno:Undo")
+            self.assertTrue(xSlide.IsBackgroundVisible)
+            self.assertEqual(SLIDE_COLOR, xSlide.Background.FillColor)
 
     def test_area_dialog_of_a_shape_offers_no_master_background(self):
         with self.ui_test.create_doc_in_start_center("impress") as document:
@@ -338,6 +389,37 @@ class MasterBackground(UITestCase):
                 self.assertTrue(self.is_checked(xDialog))
 
             self.assertTrue(document.DrawPages[0].IsBackgroundVisible)
+
+    def test_command_in_the_master_view_keeps_the_fill_of_the_slide(self):
+        with self.ui_test.create_doc_in_start_center("impress") as document:
+            self.close_template_dialog()
+            xSlide = document.DrawPages[0]
+            self.give_slide_a_color(document, xSlide)
+
+            self.xUITest.executeCommand(".uno:SlideMasterPage")
+            self.xUITest.executeCommand(".uno:DisplayMasterBackground")
+            self.xUITest.executeCommand(".uno:CloseMasterView")
+
+            self.assertEqual(SLIDE_COLOR, xSlide.Background.FillColor)
+
+    def test_slide_without_a_background_stays_so_in_a_saved_presentation(self):
+        with TemporaryDirectory() as tempdir:
+            sUrl = systemPathToFileUrl(os.path.join(tempdir, "masterBackground-tmp.odp"))
+            with self.ui_test.create_doc_in_start_center("impress") as document:
+                self.close_template_dialog()
+                self.give_master_a_color(document)
+                self.give_slide_a_color(document, document.DrawPages[0])
+                self.set_master_background(False)
+                document.storeToURL(sUrl, mkPropertyValues({"FilterName": "impress8"}))
+
+            with self.ui_test.load_file(sUrl) as document:
+                xSlide = document.DrawPages[0]
+                self.assertFalse(xSlide.IsBackgroundVisible)
+                self.assertIsNone(xSlide.Background)
+                with self.ui_test.execute_dialog_through_command(".uno:PageSetup") as xDialog:
+                    self.open_background_tab(xDialog)
+                    self.assertFalse(self.is_checked(xDialog))
+                    self.assertEqual(NO_BACKGROUND_HELP, self.help_text(xDialog))
 
     def test_own_fill_with_the_master_background_off_survives_open_and_save(self):
         # Older versions wrote such slides. Opening the dialog and OK must leave them as they are.
