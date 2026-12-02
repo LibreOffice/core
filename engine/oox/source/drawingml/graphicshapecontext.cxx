@@ -304,7 +304,9 @@ ContextHandlerRef DiagramGraphicDataContext::onCreateContext( ::sal_Int32 aEleme
 {
     switch( aElementToken )
     {
+    // Some old writers might use main DrawingML namespace, handle that, too
     case DGM_TOKEN( relIds ):
+    case A_TOKEN( relIds ):
     {
         msDm = rAttribs.getStringDefaulted( R_TOKEN( dm ) );
         msLo = rAttribs.getStringDefaulted( R_TOKEN( lo ) );
