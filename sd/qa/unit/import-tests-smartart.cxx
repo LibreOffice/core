@@ -2692,6 +2692,23 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testArrowMarginsAndTheFontOfTheTextsB
     CPPUNIT_ASSERT_LESSEQUAL(shownTextSize(xArrow), shownTextSize(xBelow));
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testDiagramReferenceInMainNamespace)
+{
+    // A diagram's graphic frame can refer to its parts with a:relIds (in the main DrawingML
+    // namespace, unlike dgm:relIds)
+    createSdImpressDoc("pptx/smartart-relids-main-namespace.pptx");
+
+    uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY);
+    SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
+    CPPUNIT_ASSERT(pDiagram);
+    // Without the fix in place, this test would have failed here: the diagram was read as an
+    // empty group, with none of its nodes and their text
+    CPPUNIT_ASSERT(pDiagram->isDiagram());
+    CPPUNIT_ASSERT(findChildShapeByText(xDiagram, u"One"_ustr).is());
+    CPPUNIT_ASSERT(findChildShapeByText(xDiagram, u"Two"_ustr).is());
+    CPPUNIT_ASSERT(findChildShapeByText(xDiagram, u"Three"_ustr).is());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
