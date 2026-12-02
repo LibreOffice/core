@@ -682,6 +682,14 @@ bool SvxInternalLink::Connect( sfx2::SvBaseLink* pLink )
     if( sTopic.isEmpty() )
         return false;
 
+    // The link connects to the document (whether it is open already or gets loaded) only while the
+    // user allows the links of the linking document to be updated (and an update connects the link
+    // anew):
+    SfxObjectShell * const persist = pLinkMgr->GetPersist();
+    if (persist != nullptr && !persist->getEmbeddedObjectContainer().getUserAllowsLinkUpdate()) {
+        return false;
+    }
+
     if (pFndShell)
     {
         sfx2::SvLinkSource* pNewSrc = pFndShell->DdeCreateLinkSource( sItem );

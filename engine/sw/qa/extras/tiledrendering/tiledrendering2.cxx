@@ -26,6 +26,7 @@
 #include <editeng/wghtitem.hxx>
 #include <COKit/COKitTypes.hxx>
 #include <sfx2/cokitfilepicker.hxx>
+#include <sfx2/docfile.hxx>
 #include <sfx2/viewsh.hxx>
 #include <sfx2/bindings.hxx>
 #include <sfx2/viewfrm.hxx>
@@ -67,6 +68,7 @@
 
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
+#include <com/sun/star/text/XDependentTextField.hpp>
 #include <com/sun/star/text/XTextContent.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
@@ -7194,6 +7196,59 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSectionLinkToOwnRegionNeedsNoLink
 
     // And the infobar does not offer to allow the links to be updated:
     CPPUNIT_ASSERT(!SfxViewFrame::GetFirst(getSwDocShell())->HasInfoBarWithID(u"enablecontent"));
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testDdeSectionLinkWaitsForLinkUpdates) {
+    // Given a document whose links are not allowed to be updated (as after loading it):
+    createDoc();
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
+
+    // When a section with a DDE link to a file of this application is inserted:
+    OUString const url = createFileURL(u"master-chapter.odt");
+    SwSectionData data(SectionType::DdeLink, UIName(u"Section"_ustr));
+    data.SetLinkFileName(
+        Application::GetAppName() + OUStringChar(sfx2::cTokenSeparator) + url
+        + OUStringChar(sfx2::cTokenSeparator) + u"Item"_ustr);
+    getSwDocShell()->GetWrtShell()->InsertSection(data);
+
+    // Then that file is not loaded:
+    int loaded = 0;
+    for (SfxObjectShell * shell = SfxObjectShell::GetFirst(nullptr, false); shell != nullptr;
+         shell = SfxObjectShell::GetNext(*shell, nullptr, false))
+    {
+        if (shell->GetMedium() != nullptr && shell->GetMedium()->GetName() == url) {
+            ++loaded;
+        }
+    }
+    CPPUNIT_ASSERT_EQUAL(0, loaded);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testDdeFieldToOpenDocumentWaitsForLinkUpdates) {
+    // Given a document whose links are not allowed to be updated (as after loading it), and another
+    // document that is open in the same process:
+    createDoc();
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
+    OUString const url = createFileURL(u"dde-source.fodt");
+    uno::Reference<lang::XComponent> const source = loadFromDesktop(url);
+    comphelper::ScopeGuard guard([source] { source->dispose(); });
+
+    // When a DDE field that links to a section of the other document is inserted:
+    uno::Reference<lang::XMultiServiceFactory> const factory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> const master(
+        factory->createInstance(u"com.sun.star.text.FieldMaster.DDE"_ustr), uno::UNO_QUERY_THROW);
+    master->setPropertyValue(u"Name"_ustr, uno::Any(u"Link"_ustr));
+    master->setPropertyValue(u"DDECommandType"_ustr, uno::Any(Application::GetAppName()));
+    master->setPropertyValue(u"DDECommandFile"_ustr, uno::Any(url));
+    master->setPropertyValue(u"DDECommandElement"_ustr, uno::Any(u"Item"_ustr));
+    uno::Reference<text::XDependentTextField> const field(
+        factory->createInstance(u"com.sun.star.text.TextField.DDE"_ustr), uno::UNO_QUERY_THROW);
+    field->attachTextFieldMaster(master);
+    uno::Reference<text::XTextDocument> const document(mxComponent, uno::UNO_QUERY_THROW);
+    document->getText()->insertTextContent(document->getText()->getEnd(), field, false);
+
+    // Then the text of the other document is not copied in:
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1),
+                         document->getText()->getString().indexOf("Text of the DDE source"));
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testGotoComment)
