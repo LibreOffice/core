@@ -3574,7 +3574,8 @@ uno::Reference<sdbc::XRowSet> ScDPCollection::DBCaches::createRowSet(
         return xRowSet;
     }
 
-    if (IsForbiddenUrlDataSource(rDBName))
+    if ((pDocShell != nullptr && pDocShell->LinkUpdatesRefused())
+        || IsForbiddenUrlDataSource(rDBName))
     {
         SAL_WARN("sc", "data pilot source " << rDBName << " is not an allowed source");
         return xRowSet;
