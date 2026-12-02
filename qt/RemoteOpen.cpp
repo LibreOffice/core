@@ -31,10 +31,14 @@
 #include <QBuffer>
 #include <QByteArray>
 #include <QCloseEvent>
+#include <QDeadlineTimer>
 #include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QDir>
 #include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QIODevice>
@@ -50,6 +54,7 @@
 #include <QNetworkRequest>
 #include <QPointer>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSize>
 #include <QStyle>
 #include <QTimer>
@@ -180,6 +185,9 @@ constexpr qsizetype MAX_JS_STRING_UNITS = 536'870'888;
 /// A message from the frame is one JS string, and a UTF-16 unit is at most 3 bytes of UTF-8.
 constexpr qsizetype MAX_MESSAGE_BYTES = 3 * MAX_JS_STRING_UNITS;
 
+/// How long a page's downloads are refused after the user cancels a save dialog.
+constexpr std::chrono::seconds DOWNLOAD_PAUSE_AFTER_CANCEL(5);
+
 /// How long a refused new window stays, hidden, before it closes.
 constexpr std::chrono::seconds REFUSED_WINDOW_CLOSE_DELAY(5);
 
@@ -263,6 +271,7 @@ protected:
 private:
     void openNewWindow(QWebEngineNewWindowRequest& request);
     void handOverDownload(QWebEngineDownloadRequest* download);
+    void saveDownload(QWebEngineDownloadRequest* download);
     void closeWindowLater();
     void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
     void refuseRedirect(const QUrl& target);
@@ -285,7 +294,10 @@ private:
     bool _firstPageLoaded = false;
     bool _isNewWindow = false; ///< The page was opened by another page's window.open or link.
     bool _isShownEmpty = false; ///< The window came from window.open('') and is shown.
+    bool _isFirstLoadDownload = false; ///< The window's first load is a download, and it closes.
+    bool _saveDialogOpen = false; ///< A save dialog for one of the page's downloads is open.
     bool _loginDialogOpen = false; ///< A login dialog for one of the page's requests is open.
+    QDeadlineTimer _downloadPause; ///< The page's downloads are refused until this expires.
     bool _isLoginRefused = false; ///< A first page login was cancelled, so the window closes.
     EditorForm _keptForm;
     QTimer _editorCheck;
@@ -1064,6 +1076,13 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
             return;
         }
 
+        // A window that only downloads closes once the save dialog does, so it never shows.
+        if (pending->page()->_isFirstLoadDownload)
+        {
+            LOG_DBG("account window: the new window only downloads, so it stays hidden");
+            return;
+        }
+
         if (!origin.isValid())
         {
             // The page can be going away with the window, so the close waits for the event loop.
@@ -1104,7 +1123,8 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     checkOrigin();
 }
 
-/// A download as a new window's first load goes to the system browser.
+/// A page's download is saved where the user picks. A new window whose first load is a
+/// download closes after it, as it has no page to show.
 void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
 {
     if (download->page() != this)
@@ -1113,14 +1133,107 @@ void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
     // A window from window.open('') has no load of its own when the page writes into it.
     if (!_isNewWindow || _firstPageLoaded || _isShownEmpty)
     {
-        LOG_WRN("account window: refused: a page started a download");
+        saveDownload(download);
         return;
     }
 
-    LOG_INF("account window: a new window's first load is a download, opening the browser");
-    openInSystemBrowser(download->url());
-    download->cancel();
-    closeWindowLater();
+    // The opener can close this window while the save dialog is open.
+    const QPointer<CloudAccountPage> self(this);
+    LOG_INF("account window: a new window's first load is a download, saving it");
+    _isFirstLoadDownload = true;
+    QWebEngineView::forPage(this)->window()->hide();
+    saveDownload(download);
+    if (self)
+        closeWindowLater();
+}
+
+/// The system save dialog asks where a page's download goes, before Qt takes it.
+/// A page gets one dialog at a time, and none for a while after a cancel.
+void CloudAccountPage::saveDownload(QWebEngineDownloadRequest* download)
+{
+    if (_saveDialogOpen)
+    {
+        LOG_WRN("account window: refused: a download while a save dialog is open");
+        download->cancel();
+        return;
+    }
+
+    if (!_downloadPause.hasExpired())
+    {
+        LOG_WRN("account window: refused: a download soon after a cancelled one");
+        download->cancel();
+        return;
+    }
+
+    // The suggested name holds no control or format characters, and no leading dot.
+    const QRegularExpression hiddenCharacters(QStringLiteral("[\\p{Cc}\\p{Cf}]"));
+    const QRegularExpression leadingDotsAndSpaces(QStringLiteral("^[.\\s]+"));
+    QString name = QFileInfo(download->suggestedFileName()).fileName();
+    name.replace(hiddenCharacters, QStringLiteral("_"));
+    name.remove(leadingDotsAndSpaces);
+    if (name.isEmpty())
+        name = QStringLiteral("download");
+
+    // The window can close and delete this page while the dialog is open.
+    const QPointer<CloudAccountPage> self(this);
+    const QPointer<QWidget> window = QWebEngineView::forPage(this)->window();
+    const QPointer<QWebEngineDownloadRequest> pending(download);
+    const QString suggested = QDir(profile()->downloadPath()).filePath(name);
+    const QString dialogTitle = QObject::tr("Save File");
+    const QPointer<QFileDialog> dialog = new QFileDialog(window, dialogTitle, suggested);
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setWindowModality(Qt::WindowModal);
+
+    _saveDialogOpen = true;
+    const int result = dialog->exec();
+    const bool picked = dialog && result == QDialog::Accepted;
+    const QString target = picked ? dialog->selectedFiles().value(0) : QString();
+
+    if (dialog)
+        dialog->deleteLater();
+
+    if (self)
+        _saveDialogOpen = false;
+
+    if (!pending)
+    {
+        LOG_DBG("account window: a download went away while its save dialog was open");
+        return;
+    }
+
+    if (target.isEmpty())
+    {
+        LOG_DBG("account window: the save dialog of a download was cancelled");
+        pending->cancel();
+        if (self)
+            _downloadPause.setRemainingTime(DOWNLOAD_PAUSE_AFTER_CANCEL);
+
+        return;
+    }
+
+    const QFileInfo targetFile(target);
+    const QString savedName = targetFile.fileName();
+    const auto warnIfFailed = [window, savedName](QWebEngineDownloadRequest::DownloadState state) {
+        if (state != QWebEngineDownloadRequest::DownloadInterrupted)
+            return;
+
+        LOG_WRN("account window: a download failed");
+        if (!window)
+            return;
+
+        const QString title = QObject::tr("Download failed");
+        const QString text = QObject::tr("%1 could not be downloaded.").arg(savedName);
+        auto* box = new QMessageBox(QMessageBox::Warning, title, text, QMessageBox::Ok, window);
+        box->setTextFormat(Qt::PlainText);
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->open();
+    };
+
+    LOG_INF("account window: saving a download where the user picked");
+    QObject::connect(pending, &QWebEngineDownloadRequest::stateChanged, pending, warnIfFailed);
+    pending->setDownloadDirectory(targetFile.absolutePath());
+    pending->setDownloadFileName(savedName);
+    pending->accept();
 }
 
 void CloudAccountPage::closeWindowLater()
