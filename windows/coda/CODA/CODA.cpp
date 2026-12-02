@@ -195,6 +195,8 @@ struct DocumentTab
     std::thread app2js;
     // The origin of the account window's first page, empty in any other window.
     std::string accountOrigin;
+    // The account window's sign-in window, while it is open.
+    HWND signInWnd = nullptr;
     // The temporary copy of the remote document that the kit has open.
     std::string remoteCopyPath;
     bool isFirstPageLoaded = false;
@@ -348,6 +350,9 @@ static const wchar_t hoverCardWindowClass[] = L"CODATabHoverCard";
 
 // The class name of the notice at the top of an account window:
 static wchar_t const noticeWindowClass[] = L"CODAAccountNotice";
+
+// The class name of the window for a sign-in through another site:
+static wchar_t const signInWindowClass[] = L"CODASignInWindow";
 
 // The hidden file open dialog and clipboard owner window class name.
 static const wchar_t hiddenOwnerWindowClass[] = L"CODAHiddenOwnerWindow";
@@ -6785,7 +6790,317 @@ static void openInSystemBrowser(HWND hWnd, const std::wstring& address)
     ShellExecuteW(hWnd, nullptr, address.c_str(), nullptr, nullptr, SW_SHOW);
 }
 
-// TODO: A sign-in through another site, such as an identity provider, is refused too.
+// The state of a sign-in window, kept in its GWLP_USERDATA.
+struct SignInWindow
+{
+    int accountTabId = 0;
+    wil::com_ptr<ICoreWebView2Controller> controller;
+    // The sign-in reached the account's site, so a close of the window cancels nothing.
+    bool isDone = false;
+};
+
+static SignInWindow* signInWindowOf(HWND hWnd)
+{
+    return reinterpret_cast<SignInWindow*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+}
+
+static void cancelSignIn(HWND hWnd, const SignInWindow& signIn)
+{
+    DocumentTab* account = findTab(signIn.accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The sign-in window closed after its account window");
+        return;
+    }
+
+    // After a finished sign-in, the account window can already have another sign-in window.
+    if (account->signInWnd == hWnd)
+        account->signInWnd = nullptr;
+
+    if (signIn.isDone)
+        return;
+
+    if (account->isFirstPageLoaded)
+    {
+        LOG_INF("The sign-in window was closed before the sign-in was done");
+        return;
+    }
+
+    LOG_INF("The sign-in was cancelled before the account opened");
+
+    const std::wstring cancelled = translate("QObject", "The sign-in to %1 was cancelled, so the account was not opened.");
+    const std::wstring origin = Util::string_to_wide_string(account->accountOrigin);
+    auto text = std::make_unique<std::wstring>(fillPlaceholders(cancelled, { origin }));
+    const BOOL isPosted = PostMessageW(account->hWnd, CODA_WM_REFUSEREDIRECT, reinterpret_cast<WPARAM>(text.get()), 0);
+    if (isPosted)
+        text.release();
+}
+
+static LRESULT CALLBACK SignInWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    SignInWindow* signIn = signInWindowOf(hWnd);
+    switch (message)
+    {
+        case WM_SIZE:
+            if (signIn && signIn->controller)
+            {
+                RECT bounds;
+                GetClientRect(hWnd, &bounds);
+                signIn->controller->put_Bounds(bounds);
+            }
+            break;
+
+        case WM_SETFOCUS:
+            if (signIn && signIn->controller)
+                signIn->controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+            break;
+
+        case WM_DPICHANGED:
+        {
+            const RECT* newRect = reinterpret_cast<const RECT*>(lParam);
+            const int width = newRect->right - newRect->left;
+            const int height = newRect->bottom - newRect->top;
+            const UINT flags = SWP_NOZORDER | SWP_NOACTIVATE;
+            SetWindowPos(hWnd, nullptr, newRect->left, newRect->top, width, height, flags);
+            break;
+        }
+
+        case WM_DESTROY:
+            if (!signIn)
+                break;
+
+            if (signIn->controller)
+                signIn->controller->Close();
+            cancelSignIn(hWnd, *signIn);
+            break;
+
+        case WM_NCDESTROY:
+            SetWindowLongPtrW(hWnd, GWLP_USERDATA, 0);
+            delete signIn;
+            break;
+    }
+
+    return DefWindowProcW(hWnd, message, wParam, lParam);
+}
+
+static void keepSignInOnHttps(int accountTabId, ICoreWebView2NavigationStartingEventArgs* args)
+{
+    wil::unique_cotaskmem_string address;
+    args->get_Uri(&address);
+
+    const std::string lowerAddress = Util::toLower(Util::wide_string_to_string(address.get()));
+    if (lowerAddress.starts_with("https://"))
+        return;
+
+    const DocumentTab* account = findTab(accountTabId);
+    const bool isAccountOrigin = account && originOf(address.get()) == account->accountOrigin;
+    if (isAccountOrigin)
+        return;
+
+    args->put_Cancel(TRUE);
+    LOG_WRN("The sign-in window refused a page: it is neither https nor on the account's origin");
+}
+
+static void showSignInHost(HWND hWnd, ICoreWebView2* webView)
+{
+    wil::unique_cotaskmem_string address;
+    webView->get_Source(&address);
+
+    std::wstring host;
+    try
+    {
+        const Poco::URI uri(Util::wide_string_to_string(address.get()));
+        host = Util::string_to_wide_string(uri.getHost());
+    }
+    catch (const Poco::SyntaxException&)
+    {
+        LOG_DBG("The sign-in window's title has no host: the address does not parse");
+    }
+
+    const std::wstring title = fillPlaceholders(translate("QObject", "Sign in - %1"), { host });
+    SetWindowTextW(hWnd, title.c_str());
+}
+
+// Once a page on the account's site has loaded, the profile that both windows share holds the
+// cookies of the sign-in, and the account window loads that page.
+static void finishSignIn(HWND hWnd, int accountTabId, ICoreWebView2* webView,
+                         ICoreWebView2NavigationCompletedEventArgs* args)
+{
+    SignInWindow* signIn = signInWindowOf(hWnd);
+    if (!signIn || signIn->isDone)
+    {
+        LOG_DBG("The sign-in window loaded a page after the sign-in was done");
+        return;
+    }
+
+    DocumentTab* account = findTab(accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The sign-in window loaded a page after its account window closed");
+        return;
+    }
+
+    wil::unique_cotaskmem_string address;
+    webView->get_Source(&address);
+    BOOL isSuccess = FALSE;
+    args->get_IsSuccess(&isSuccess);
+
+    const std::string origin = originOf(address.get());
+    const bool isAccountSite = Uri::isWithinSite(account->accountOrigin, origin);
+    if (!isSuccess || !isAccountSite)
+        return;
+
+    signIn->isDone = true;
+    account->signInWnd = nullptr;
+    PostMessageW(hWnd, WM_CLOSE, 0, 0);
+
+    account->accountOrigin = origin;
+    LOG_INF("The sign-in is done, so the account window loads its page");
+    account->webView->Navigate(address.get());
+}
+
+static void setUpSignInView(HWND hWnd, int accountTabId, ICoreWebView2* webView)
+{
+    EventRegistrationToken token;
+    webView->add_NavigationStarting(
+        Microsoft::WRL::Callback<ICoreWebView2NavigationStartingEventHandler>(
+            [accountTabId](ICoreWebView2*, ICoreWebView2NavigationStartingEventArgs* args)
+                -> HRESULT
+            {
+                keepSignInOnHttps(accountTabId, args);
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    webView->add_SourceChanged(
+        Microsoft::WRL::Callback<ICoreWebView2SourceChangedEventHandler>(
+            [hWnd](ICoreWebView2* sender, ICoreWebView2SourceChangedEventArgs*) -> HRESULT
+            {
+                showSignInHost(hWnd, sender);
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    webView->add_NavigationCompleted(
+        Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>(
+            [hWnd, accountTabId](ICoreWebView2* sender,
+                                 ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT
+            {
+                finishSignIn(hWnd, accountTabId, sender, args);
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    // A target="_blank" link or a window.open call on the provider's pages, such as a help page,
+    // opens in the system browser, as in the account window.
+    webView->add_NewWindowRequested(
+        Microsoft::WRL::Callback<ICoreWebView2NewWindowRequestedEventHandler>(
+            [hWnd](ICoreWebView2*, ICoreWebView2NewWindowRequestedEventArgs* args) -> HRESULT
+            {
+                args->put_Handled(TRUE);
+
+                BOOL isUserInitiated = FALSE;
+                args->get_IsUserInitiated(&isUserInitiated);
+                if (!isUserInitiated)
+                {
+                    LOG_WRN("The sign-in window refused a new window opened without a click");
+                    return S_OK;
+                }
+
+                wil::unique_cotaskmem_string address;
+                args->get_Uri(&address);
+                LOG_INF("Opening a new window of the sign-in window in the system browser");
+                openInSystemBrowser(hWnd, address.get());
+                return S_OK;
+            })
+            .Get(),
+        &token);
+}
+
+// The sign-in window shares the account window's profile, so the account window gets the cookies
+// that the sign-in sets.
+static void openSignInWindow(DocumentTab& account, const std::wstring& address)
+{
+    if (account.signInWnd)
+    {
+        LOG_INF("A sign-in window is open, raising it");
+        SetForegroundWindow(account.signInWnd);
+        return;
+    }
+
+    // The account window owns it, so the sign-in window stays above it and closes with it.
+    HWND hWnd = CreateWindowExW(0, signInWindowClass, L"", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT,
+                                CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, account.hWnd,
+                                nullptr, appInstance, nullptr);
+    if (!hWnd)
+    {
+        LOG_ERR("The sign-in window was not created");
+        return;
+    }
+
+    const int accountTabId = account.tabId;
+    SetWindowLongPtrW(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(new SignInWindow{ accountTabId }));
+    account.signInWnd = hWnd;
+    applyTitleBarTheme(hWnd);
+
+    // A minimized account window sits at -32000, so the sign-in window
+    // takes its restored place.
+    WINDOWPLACEMENT placement = { sizeof(placement) };
+    GetWindowPlacement(account.hWnd, &placement);
+    placement.flags = 0;
+    placement.showCmd = SW_SHOWNORMAL;
+    SetWindowPlacement(hWnd, &placement);
+    // The first call can move it to a monitor of another DPI, which resizes it.
+    SetWindowPlacement(hWnd, &placement);
+    LOG_INF("Opening a sign-in window");
+
+    withWebView2Environment(
+        [accountTabId, hWnd, address](ICoreWebView2Environment* env)
+        {
+            env->CreateCoreWebView2Controller(
+                hWnd,
+                Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
+                    [accountTabId, hWnd, address](HRESULT, ICoreWebView2Controller* controller) -> HRESULT
+                    {
+                        const DocumentTab* account = findTab(accountTabId);
+                        const bool isOpen = account && account->signInWnd == hWnd;
+                        if (!isOpen)
+                        {
+                            LOG_DBG("The sign-in window closed before its web view was made");
+                            if (controller)
+                                controller->Close();
+                            return S_OK;
+                        }
+
+                        if (!controller)
+                        {
+                            LOG_ERR("The sign-in window got no web view, so it closes");
+                            PostMessageW(hWnd, WM_CLOSE, 0, 0);
+                            return E_FAIL;
+                        }
+
+                        signInWindowOf(hWnd)->controller = controller;
+
+                        RECT bounds;
+                        GetClientRect(hWnd, &bounds);
+                        controller->put_Bounds(bounds);
+                        controller->put_IsVisible(TRUE);
+                        if (GetFocus() == hWnd)
+                            controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+
+                        wil::com_ptr<ICoreWebView2> webView;
+                        controller->get_CoreWebView2(&webView);
+                        setUpSignInView(hWnd, accountTabId, webView.get());
+                        webView->Navigate(address.c_str());
+                        return S_OK;
+                    })
+                    .Get());
+        });
+}
+
 static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStartingEventArgs* args)
 {
     DocumentTab* account = findTab(accountTabId);
@@ -6816,6 +7131,19 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
         return;
     }
 
+    const bool isSignIn = Uri::isSignInRequest(url, account->accountOrigin);
+    if (isRedirected && !isWithinSite && isSignIn)
+    {
+        args->put_Cancel(TRUE);
+        // WebView2 still follows a cancelled redirect when the next one comes back to the
+        // account's site. That would use up the sign-in code before the sign-in window has it.
+        account->webView->Stop();
+
+        LOG_INF("A sign-in on another site opens in a sign-in window");
+        openSignInWindow(*account, address.get());
+        return;
+    }
+
     // A click opened this window. Its first address is not on the account's site,
     // so we open that address in the browser and close the window.
     if (account->isOpenedByPage && isFirstAddress)
@@ -6833,8 +7161,7 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
         LOG_WRN("The account window refused: the account address redirects to another site");
 
         const std::string text = account->accountOrigin + " redirected to " + targetOrigin +
-                                 ", so the account was not opened. Only a redirect within the "
-                                 "same site is followed.";
+                                 ", so the account was not opened.";
         auto* wideText = new std::wstring(Util::string_to_wide_string(text));
 
         PostMessageW(account->hWnd, CODA_WM_REFUSEREDIRECT, (WPARAM)wideText, 0);
@@ -9559,6 +9886,23 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
         if (!RegisterClassExW(&wcex)) {
             fatal("RegisterClassExW() for the notice of an account window failed");
         }
+    }
+
+    {
+        WNDCLASSEXW wcex = { sizeof(WNDCLASSEXW) };
+
+        wcex.lpfnWndProc = SignInWndProc;
+        wcex.hInstance = hInstance;
+        wcex.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_CODA));
+        wcex.hCursor = LoadCursor(NULL, IDC_ARROW);
+        if (darkModeEnabled())
+            wcex.hbrBackground = darkFrameBrush;
+        else
+            wcex.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+        wcex.lpszClassName = signInWindowClass;
+
+        if (!RegisterClassExW(&wcex))
+            fatal("RegisterClassExW() for the sign-in window failed");
     }
 
     // Open the first document here, then open the rest one by one once the previous has loaded.
