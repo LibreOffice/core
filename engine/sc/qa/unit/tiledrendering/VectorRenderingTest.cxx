@@ -72,6 +72,7 @@
 #include <vcl/scheduler.hxx>
 #include <vcl/virdev.hxx>
 
+#include <comphelper/propertysequence.hxx>
 #include <i18nlangtag/lang.h>
 #include <o3tl/unit_conversion.hxx>
 #include <osl/process.h>
@@ -981,6 +982,137 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorShapeEntryCarriesItsGeometr
     CPPUNIT_ASSERT_EQUAL(sal_Int64(pGroup->GetUniqueID()),
                          oMember->get<sal_Int64>("content.parent"));
     CPPUNIT_ASSERT(drawingEntry(aResponse, pGroup->GetUniqueID()));
+}
+
+namespace
+{
+/// A rectangle in twips on the sheet.
+struct TwipsBox
+{
+    double mfLeft;
+    double mfTop;
+    double mfWidth;
+    double mfHeight;
+};
+
+/// Where a drawing entry places its object on the sheet, from its anchor cell and the mapping of
+/// its unit square.
+TwipsBox placedBox(const boost::property_tree::ptree& rEntry, const ScDocument& rDocument)
+{
+    const SCCOL nColumn = rEntry.get<SCCOL>("content.anchorColumn");
+    const SCROW nRow = rEntry.get<SCROW>("content.anchorRow");
+    std::vector<double> aTransform;
+    for (const auto& rValue : rEntry.get_child("content.transform"))
+        aTransform.push_back(rValue.second.get_value<double>());
+    CPPUNIT_ASSERT_EQUAL(size_t(6), aTransform.size());
+    const SCTAB nTab = 0;
+    const double fLeft
+        = nColumn > 0 ? rDocument.GetColWidth(SCCOL(0), SCCOL(nColumn - 1), nTab) : 0;
+    const double fTop = nRow > 0 ? rDocument.GetRowHeight(SCROW(0), SCROW(nRow - 1), nTab) : 0;
+    return { fLeft + aTransform[4], fTop + aTransform[5], aTransform[0], aTransform[3] };
+}
+
+/// Checks that the drawing entry places its object where the engine has it.
+void assertPlacedAsInTheEngine(const boost::property_tree::ptree& rEntry,
+                               const ScDocument& rDocument, const SdrObject& rObject)
+{
+    const TwipsBox aPlaced = placedBox(rEntry, rDocument);
+    const tools::Rectangle aEngine
+        = o3tl::convert(rObject.GetSnapRect(), o3tl::Length::mm100, o3tl::Length::twip);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aEngine.Left()), aPlaced.mfLeft, 2.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aEngine.Top()), aPlaced.mfTop, 2.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aEngine.GetWidth()), aPlaced.mfWidth, 2.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aEngine.GetHeight()), aPlaced.mfHeight, 2.0);
+}
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorObjectsFollowRowSizes)
+{
+    // A row that grows through the view, as when its header is dragged, makes the engine move and
+    // resize the objects anchored to cells without telling. An object anchored to the page stays
+    // where it is, so it lies over another cell then. The update that a client gets after the
+    // change must still place every object where the engine has it.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    rDocument.InitDrawLayer(pDocShell);
+    ScDrawLayer* pDrawLayer = rDocument.GetDrawLayer();
+    CPPUNIT_ASSERT(pDrawLayer);
+    SdrPage* pPage = pDrawLayer->GetPage(0);
+    CPPUNIT_ASSERT(pPage);
+    const SCTAB nTab = 0;
+
+    // Rows of 300 twips, so the cell under each object is known. The objects start at about 9800
+    // in 1/100 mm, which is 5556 twips, in row 19. The one resized with its cells reaches row 25.
+    rDocument.SetRowHeightRange(0, 199, nTab, 300);
+    rtl::Reference<SdrRectObj> pOnPage
+        = new SdrRectObj(*pDrawLayer, tools::Rectangle(Point(1000, 9800), Size(2000, 1000)));
+    pPage->InsertObject(pOnPage.get());
+    rtl::Reference<SdrRectObj> pOnCell
+        = new SdrRectObj(*pDrawLayer, tools::Rectangle(Point(4000, 9801), Size(2000, 1000)));
+    pPage->InsertObject(pOnCell.get());
+    ScDrawLayer::SetCellAnchoredFromPosition(*pOnCell, rDocument, nTab,
+                                             /*bResizeWithCell*/ false);
+    rtl::Reference<SdrRectObj> pResized
+        = new SdrRectObj(*pDrawLayer, tools::Rectangle(Point(7000, 9800), Size(2000, 3000)));
+    pPage->InsertObject(pResized.get());
+    ScDrawLayer::SetCellAnchoredFromPosition(*pResized, rDocument, nTab,
+                                             /*bResizeWithCell*/ true);
+    Scheduler::ProcessEventsToIdle();
+
+    const std::string aQuery = sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0";
+    const boost::property_tree::ptree aFirst = requestVectorPrimitives(pModelObj, aQuery);
+    const auto oFirstOnPage = drawingEntry(aFirst, pOnPage->GetUniqueID());
+    CPPUNIT_ASSERT(oFirstOnPage);
+    CPPUNIT_ASSERT_EQUAL(SCROW(18), oFirstOnPage->get<SCROW>("content.anchorRow"));
+
+    auto setRowHeight = [this](sal_Int32 nRow, sal_uInt16 nHeightMm100) {
+        cpo::uno::Sequence<css::beans::PropertyValue> aArgs(comphelper::InitPropertySequence({
+            { "RowHeight", cpo::uno::Any(nHeightMm100) },
+            { "Row", cpo::uno::Any(nRow) },
+        }));
+        dispatchCommand(mxComponent, u".uno:RowHeight"_ustr, aArgs);
+    };
+    // Row 2, above every object, and row 22, inside the one resized with its cells, grow.
+    const tools::Long nResizedHeight = pResized->GetSnapRect().GetHeight();
+    setRowHeight(2, 3020);
+    setRowHeight(22, 2000);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(o3tl::toTwips(3020, o3tl::Length::mm100),
+                         tools::Long(rDocument.GetRowHeight(SCROW(1), nTab)));
+    CPPUNIT_ASSERT_EQUAL(tools::Long(9800), pOnPage->GetSnapRect().Top());
+    CPPUNIT_ASSERT(pResized->GetSnapRect().GetHeight() > nResizedHeight);
+
+    // The client asks for what changed since the first answer, and keeps the entries of the
+    // objects that the update does not bring.
+    const boost::property_tree::ptree aUpdate = requestVectorPrimitives(
+        pModelObj, aQuery + "&since=" + aFirst.get<std::string>("version")
+                       + "&epoch=" + aFirst.get<std::string>("epoch"));
+    auto latestEntry = [&](const SdrObject& rObject) {
+        std::optional<boost::property_tree::ptree> oEntry;
+        if (aUpdate.get_child_optional("objects"))
+            oEntry = drawingEntry(aUpdate, rObject.GetUniqueID());
+        if (!oEntry)
+            oEntry = drawingEntry(aFirst, rObject.GetUniqueID());
+        CPPUNIT_ASSERT(oEntry);
+        return *oEntry;
+    };
+
+    // The object anchored to the page now lies over row 14.
+    const boost::property_tree::ptree aOnPage = latestEntry(*pOnPage);
+    CPPUNIT_ASSERT_EQUAL(SCROW(13), aOnPage.get<SCROW>("content.anchorRow"));
+    assertPlacedAsInTheEngine(aOnPage, rDocument, *pOnPage);
+    // The object anchored to a cell only moved with its cell, so it keeps its version. Its start
+    // and the height of row 2 are chosen so that twips would round its place in the cell
+    // differently after the change.
+    const auto oFirstOnCell = drawingEntry(aFirst, pOnCell->GetUniqueID());
+    CPPUNIT_ASSERT(oFirstOnCell);
+    const boost::property_tree::ptree aOnCell = latestEntry(*pOnCell);
+    CPPUNIT_ASSERT_EQUAL(oFirstOnCell->get<sal_Int64>("version"),
+                         aOnCell.get<sal_Int64>("version"));
+    assertPlacedAsInTheEngine(aOnCell, rDocument, *pOnCell);
+    assertPlacedAsInTheEngine(latestEntry(*pResized), rDocument, *pResized);
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorRightToLeftSheetKeepsDocumentOrder)

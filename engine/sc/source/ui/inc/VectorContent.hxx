@@ -255,6 +255,8 @@ private:
         BlockKey maBlock;
         /// The cells the object paints over.
         ScRange maCells;
+        /// The snap rectangle of the object in 1/100 mm from the start of its anchor cell.
+        tools::Rectangle maPlace;
     };
 
     struct SheetState
@@ -274,6 +276,8 @@ private:
         bool mbObjectsDirty = true;
         /// The drawing objects that may have changed, by id, when not every one may have.
         std::set<sal_uInt64> maDirtyObjects;
+        /// Row or column sizes changed, which can move objects without an object change hint.
+        bool mbSizesChanged = false;
         std::unordered_map<sal_uInt64, ObjectState> maObjects;
         /// The version at which an object left a block, by block and object id. An object that
         /// moved to another block left the one it was in.

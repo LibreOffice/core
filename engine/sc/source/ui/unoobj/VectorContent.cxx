@@ -1438,12 +1438,13 @@ VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
 void VectorContent::resolveObjects(SheetState& rState)
 {
     const SCTAB nTab = rState.mnTab;
-    if (!rState.mbObjectsDirty && rState.maDirtyObjects.empty())
+    if (!rState.mbObjectsDirty && rState.maDirtyObjects.empty() && !rState.mbSizesChanged)
         return;
     // Clear the marks before the write, so a hint during it marks the objects again.
     const bool bAll = rState.mbObjectsDirty;
     const std::set<sal_uInt64> aDirty = std::move(rState.maDirtyObjects);
     rState.mbObjectsDirty = false;
+    rState.mbSizesChanged = false;
     rState.maDirtyObjects.clear();
 
     struct Written
@@ -1452,6 +1453,7 @@ void VectorContent::resolveObjects(SheetState& rState)
         ScAddress maAnchor;
         BlockKey maBlock;
         ScRange maCells;
+        tools::Rectangle maPlace;
     };
     std::vector<sal_uInt64> aOrder;
     std::unordered_map<sal_uInt64, Written> aContents;
@@ -1474,6 +1476,10 @@ void VectorContent::resolveObjects(SheetState& rState)
             // so they move together when a cell is rounded.
             const ScAddress aAnchor = anchorCellOf(rDocument, nTab, *pTop);
             const BlockKey aBlock = blockOf(aAnchor.Col(), aAnchor.Row());
+            // In 1/100 mm, as the engine places an object anchored to a cell, so the place of
+            // such an object stays exactly the same when its cell moves.
+            const Point aAnchorStart
+                = ScDrawLayer::GetCellRect(rDocument, aAnchor, /*bMergedCell*/ false).TopLeft();
             std::vector<SdrObject*> aObjects;
             collectObjects(*pTop, aObjects);
 
@@ -1481,18 +1487,21 @@ void VectorContent::resolveObjects(SheetState& rState)
             {
                 const sal_uInt64 nId = pObject->GetUniqueID();
                 aOrder.push_back(nId);
-                // An object that is held, anchored as before and not marked keeps the content it
-                // was written with.
+                tools::Rectangle aPlace = pObject->GetSnapRect();
+                aPlace.Move(-aAnchorStart.X(), -aAnchorStart.Y());
+                // An object that is held, anchored as before, in the same place from its anchor
+                // cell and not marked keeps the content it was written with.
                 auto aHeld = rState.maObjects.find(nId);
                 if (!bAll && aHeld != rState.maObjects.end() && aHeld->second.maAnchor == aAnchor
-                    && !touchesAny(*pObject, aDirty))
+                    && aHeld->second.maPlace == aPlace && !touchesAny(*pObject, aDirty))
                     aContents.emplace(nId, Written{ aHeld->second.maEntry.maContent, aAnchor,
-                                                    aBlock, aHeld->second.maCells });
+                                                    aBlock, aHeld->second.maCells, aPlace });
                 else
                 {
                     ScRange aCells;
                     OString aContent = writeObjectContent(*pObject, aAnchor, aCells);
-                    aContents.emplace(nId, Written{ std::move(aContent), aAnchor, aBlock, aCells });
+                    aContents.emplace(
+                        nId, Written{ std::move(aContent), aAnchor, aBlock, aCells, aPlace });
                 }
 
                 if (auto* pOle = dynamic_cast<SdrOle2Obj*>(pObject); pOle && pOle->IsChart())
@@ -1521,6 +1530,7 @@ void VectorContent::resolveObjects(SheetState& rState)
         {
             // The cells painted over follow the row and column sizes, without a new version.
             aIterator->second.maCells = rWritten.maCells;
+            aIterator->second.maPlace = rWritten.maPlace;
             continue;
         }
         const sal_uInt64 nVersion = rState.maVersions.countUp();
@@ -1536,6 +1546,7 @@ void VectorContent::resolveObjects(SheetState& rState)
         rObject.maAnchor = rWritten.maAnchor;
         rObject.maBlock = rWritten.maBlock;
         rObject.maCells = rWritten.maCells;
+        rObject.maPlace = rWritten.maPlace;
         bumpBlock(rState, rWritten.maBlock, nVersion);
     }
 
@@ -2109,10 +2120,16 @@ void VectorContent::documentHint(const SfxHint& rHint)
                 markRangeDirty(aRange);
             for (SCTAB nTab = aRange.aStart.Tab(); nTab <= aRange.aEnd.Tab(); ++nTab)
             {
-                if (eParts & PaintPartFlags::Objects)
+                if (SheetState* pState = stateOf(nTab))
                 {
-                    if (SheetState* pState = stateOf(nTab))
+                    if (eParts & PaintPartFlags::Objects)
                         pState->mbObjectsDirty = true;
+                    // After a change of row or column sizes the engine moves and resizes the
+                    // objects anchored to cells without an object change hint, and an object
+                    // anchored to the page now lies over other cells.
+                    if (eParts
+                        & (PaintPartFlags::Top | PaintPartFlags::Left | PaintPartFlags::Size))
+                        pState->mbSizesChanged = true;
                 }
                 notifyViews(nTab);
             }
