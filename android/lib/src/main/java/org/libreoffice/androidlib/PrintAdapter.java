@@ -41,7 +41,7 @@ public class PrintAdapter extends PrintDocumentAdapter {
         // browser does when printing to PDF.
         mainActivity.saveAs(printDocFile.toURI().toString(), "pdf",
                 "{\"ExportFormFields\":{\"type\":\"boolean\",\"value\":\"false\"},"
-                + "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}");
+                + "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}", false);
     }
 
     @Override

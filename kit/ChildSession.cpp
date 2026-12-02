@@ -1607,7 +1607,11 @@ bool ChildSession::loadDocument(const StringVector& tokens)
                 << url << "], jailRoot: [" << _jailRoot << "], jailedFilePath: ["
                 << getJailedFilePath() << ']');
 
-        const bool success = getLOKitDocument()->saveAs(url.c_str(), nullptr, "TakeOwnership,FromTemplate");
+        Poco::JSON::Object::Ptr arguments = new Poco::JSON::Object();
+        arguments->set("TakeOwnership", JsonUtil::makePropertyValue("boolean", std::string("true")));
+        arguments->set("FromTemplate", JsonUtil::makePropertyValue("boolean", std::string("true")));
+        const bool success = getLOKitDocument()->saveAs(url.c_str(), nullptr, nullptr,
+                                                        JsonUtil::jsonToString(arguments).c_str());
         if (!success)
         {
             LOG_ERR("Failed to save template [" << url << ']');
@@ -2668,11 +2672,6 @@ bool ChildSession::downloadAs(const StringVector& tokens)
         filterOptions = "EmbedImages";
     }
 
-    // Hack pass watermark by filteroptions to saveas
-    if ( getWatermarkText().length() > 0) {
-        filterOptions += std::string(",Watermark=") + getWatermarkText() + std::string("WATERMARKEND");
-    }
-
     // Prevent user inputting anything funny here.
     // A "name" should always be a name, not a path
     const Poco::Path filenameParam(name);
@@ -2833,9 +2832,14 @@ bool ChildSession::exportCopy(const std::string& path, const std::string& format
 {
     getLOKitDocument()->setView(_viewId);
 
-    const bool success =
-        getLOKitDocument()->saveAs(path.c_str(), format.empty() ? nullptr : format.c_str(),
-                                   filterOptions.empty() ? nullptr : filterOptions.c_str());
+    Poco::JSON::Object::Ptr arguments = new Poco::JSON::Object();
+    if (!getWatermarkText().empty())
+        arguments->set("Watermark", JsonUtil::makePropertyValue("string", getWatermarkText()));
+
+    const bool success = getLOKitDocument()->saveAs(
+        path.c_str(), format.empty() ? nullptr : format.c_str(),
+        filterOptions.empty() ? nullptr : filterOptions.c_str(),
+        JsonUtil::jsonToString(arguments).c_str());
     if (!success)
         LOG_ERR("SaveAs Failed for [" << path << "]. error= " << getLOKitLastError());
 
@@ -6549,9 +6553,9 @@ bool ChildSession::resetSelection(const StringVector& tokens)
 
 namespace
 {
-/// Adds the request for a hybrid PDF, one that embeds the ODF document, to the filter options of
-/// a save as PDF. JSON options get an IsAddStream entry, other options get the AddStream keyword.
-void addHybridPDFOption(std::string& filterOptions)
+/// Adds the request for a hybrid PDF, one that embeds the ODF document, to a save as PDF. JSON
+/// filter options get an IsAddStream entry, otherwise the save arguments get AddStream.
+void addHybridPDFOption(std::string& filterOptions, Poco::JSON::Object& arguments)
 {
     if (!filterOptions.empty() && filterOptions[0] == '{')
     {
@@ -6567,7 +6571,7 @@ void addHybridPDFOption(std::string& filterOptions)
         return;
     }
 
-    filterOptions = filterOptions.empty() ? "AddStream" : filterOptions + ",AddStream";
+    arguments.set("AddStream", JsonUtil::makePropertyValue("boolean", std::string("true")));
 }
 } // namespace
 
@@ -6616,16 +6620,30 @@ bool ChildSession::saveAs(const StringVector& tokens)
             return false;
         }
 
-        if (tokens.size() > 2)
-            (void)getTokenString(tokens[2], "format", format);
-
-        if (tokens.size() > 3 && getTokenString(tokens[3], "options", filterOptions))
+        Poco::JSON::Object::Ptr arguments = new Poco::JSON::Object();
+        for (std::size_t i = 2; i < tokens.size(); ++i)
         {
-            if (tokens.size() > 4)
+            std::string value;
+            if (getTokenString(tokens[i], "options", filterOptions))
             {
-                // Syntax is options=<options>, and <options> may contain spaces, account for that.
-                filterOptions += " " + tokens.cat(' ', 4);
+                // <options> is the rest of the line and may contain spaces.
+                if (i + 1 < tokens.size())
+                    filterOptions += " " + tokens.cat(' ', i + 1);
+                break;
             }
+            if (getTokenString(tokens[i], "pdfver", value))
+                arguments->set("PDFVer", JsonUtil::makePropertyValue("string", value));
+            else if (getTokenString(tokens[i], "fullsheetpreview", value))
+                arguments->set("FullSheetPreview", JsonUtil::makePropertyValue("boolean", value));
+            else if (getTokenString(tokens[i], "takeownership", value))
+            {
+                if (Util::isMobileApp())
+                    arguments->set("TakeOwnership", JsonUtil::makePropertyValue("boolean", value));
+                else
+                    LOG_WRN("Ignoring takeownership in saveas");
+            }
+            else
+                (void)getTokenString(tokens[i], "format", format);
         }
 
         bool success = false;
@@ -6647,19 +6665,19 @@ bool ChildSession::saveAs(const StringVector& tokens)
         const std::string saveFormat =
             format.empty() ? Util::toLower(targetPath.getExtension()) : format;
         if (saveFormat == "pdf" && LOKitHelper::isHybridPDF(getLOKitDocument().get()))
-            addHybridPDFOption(filterOptions);
+            addHybridPDFOption(filterOptions, *arguments);
 
         if (_docManager->isDocPasswordProtected() && _docManager->haveDocPassword())
         {
             if (_docManager->getDocPasswordType() == DocumentPasswordType::ToView)
             {
-                filterOptions += std::string(",Password=") + _docManager->getDocPassword() +
-                                 std::string("PASSWORDEND");
+                arguments->set("Password", JsonUtil::makePropertyValue(
+                                               "string", _docManager->getDocPassword()));
             }
             else
             {
-                filterOptions += std::string(",PasswordToModify=") + _docManager->getDocPassword() +
-                                 std::string("PASSWORDTOMODIFYEND");
+                arguments->set("PasswordToModify", JsonUtil::makePropertyValue(
+                                                       "string", _docManager->getDocPassword()));
             }
             // Password might have changed since load
             setHaveDocPassword(true);
@@ -6696,9 +6714,10 @@ bool ChildSession::saveAs(const StringVector& tokens)
         std::string encodedTargetName;
         Poco::URI::encode(targetPath.getFileName(), "", encodedTargetName);
 
+        const std::string argumentsJSON = JsonUtil::jsonToString(arguments);
         success = getLOKitDocument()->saveAs(
             encodedURL.c_str(), format.empty() ? nullptr : format.c_str(),
-            filterOptions.empty() ? nullptr : filterOptions.c_str());
+            filterOptions.empty() ? nullptr : filterOptions.c_str(), argumentsJSON.c_str());
 
         // A target without an extension gets the one of the document type and a second try. A
         // target that has one failed for another reason, such as the user cancelling a question
@@ -6725,7 +6744,8 @@ bool ChildSession::saveAs(const StringVector& tokens)
                 encodedURL = encodeUrl(url);
                 success = getLOKitDocument()->saveAs(
                     encodedURL.c_str(), format.empty() ? nullptr : format.c_str(),
-                    filterOptions.empty() ? nullptr : filterOptions.c_str());
+                    filterOptions.empty() ? nullptr : filterOptions.c_str(),
+                    argumentsJSON.c_str());
             }
         }
 

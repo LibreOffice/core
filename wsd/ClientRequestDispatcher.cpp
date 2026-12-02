@@ -3135,14 +3135,9 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
                 options = form.get("options");
             }
 
-            const bool fullSheetPreview =
-                (form.has("FullSheetPreview") && form.get("FullSheetPreview") == "true");
-            if (fullSheetPreview && format == "pdf" && ContentType::isSpreadsheet(fromPath))
-            {
-                //FIXME: We shouldn't have "true" as having the option already implies that
-                // we want it enabled (i.e. we shouldn't set the option if we don't want it).
-                options = ",FullSheetPreview=trueFULLSHEETPREVEND";
-            }
+            const bool fullSheetPreview = form.has("FullSheetPreview") &&
+                                          form.get("FullSheetPreview") == "true" &&
+                                          format == "pdf" && ContentType::isSpreadsheet(fromPath);
 
             const std::string pdfVer = (form.has("PDFVer") ? form.get("PDFVer") : std::string());
             if (!pdfVer.empty())
@@ -3160,7 +3155,6 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
                     HttpHelper::sendErrorAndShutdown(http::StatusCode::BadRequest, socket);
                     return true;
                 }
-                options += ",PDFVer=" + pdfVer + "PDFVEREND";
             }
 
             if (form.has("infilterOptions"))
@@ -3187,6 +3181,8 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
             auto docBroker = getConvertToBrokerImplementation(
                 requestDetails[1], fromPath, uriPublic, docKey, format, options, lang, target,
                 filter, encodedTransformJSON);
+            docBroker->setPdfVersion(pdfVer);
+            docBroker->setFullSheetPreview(fullSheetPreview);
             handler.takeFiles();
 
             COOLWSD::cleanupDocBrokers();

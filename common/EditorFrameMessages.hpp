@@ -232,6 +232,13 @@ inline bool isAllowed(const std::string& message)
             return false;
         }
 
+        std::string takeOwnership;
+        if (COOLProtocol::getTokenString(tokens, "takeownership", takeOwnership))
+        {
+            LOG_WRN("editor frame: refused: saveas with takeownership");
+            return false;
+        }
+
         return true;
     }
 

@@ -566,7 +566,7 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_org_libreoffice_androidlib_LOActivity_saveAsNative(JNIEnv *env, jobject, jint documentId,
                                                         jstring fileUri_, jstring format_,
-                                                        jstring options_) {
+                                                        jstring options_, jboolean takeOwnership) {
     const char *fileUri = env->GetStringUTFChars(fileUri_, 0);
     const char *format = env->GetStringUTFChars(format_, 0);
     const char *options = nullptr;
@@ -574,7 +574,9 @@ Java_org_libreoffice_androidlib_LOActivity_saveAsNative(JNIEnv *env, jobject, ji
         options = env->GetStringUTFChars(options_, 0);
 
     if (COKitDocument* document = engineDocument(documentId))
-        document->saveAs(fileUri, format, options);
+        document->saveAs(fileUri, format, options,
+                         takeOwnership ? R"({"TakeOwnership":{"type":"boolean","value":"true"}})"
+                                       : nullptr);
 
     env->ReleaseStringUTFChars(fileUri_, fileUri);
     env->ReleaseStringUTFChars(format_, format);

@@ -71,7 +71,7 @@ bool RecoveredCopy::handleAppMessage(DocumentBroker& broker,
                                  /*bypassMergeWindow=*/true);
         const std::string format = FileUtil::extractFileExtension(Poco::URI(uri).getPath());
         broker.forwardToChild(session,
-                              "saveas url=" + uri + " format=" + format + " options=TakeOwnership");
+                              "saveas url=" + uri + " format=" + format + " takeownership=true");
         return true;
     }
     else if (isOpen() && tokens.equals(0, "saveas"))

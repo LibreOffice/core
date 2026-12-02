@@ -9882,19 +9882,19 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                     return;
                 }
                 std::string saveUri = filenameAndUri.uri;
-                std::string saveOptions;
+                std::string takeOwnershipToken;
                 // A recovered document saved to its own file stays loaded.
                 if (recoveredDocument(data.filenameAndUri.uri) &&
                     Util::iequal(fileUriToWindowsPath(saveUri),
                                  fileUriToWindowsPath(data.filenameAndUri.uri)))
                 {
                     saveUri = data.filenameAndUri.uri;
-                    saveOptions = "TakeOwnership";
+                    takeOwnershipToken = " takeownership=true";
                 }
                 // Send saveas command to COOLWSD with the selected format
                 std::string saveasCmd = "saveas url=" + saveUri +
-                    " format=" + filenameAndUri.filename.substr(dot + 1) +
-                    " options=" + saveOptions;
+                    " format=" + filenameAndUri.filename.substr(dot + 1) + takeOwnershipToken +
+                    " options=";
                 fakeSocketWriteQueue(data.fakeClientFd, saveasCmd.c_str(), saveasCmd.size());
             }
         }

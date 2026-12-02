@@ -819,9 +819,12 @@ debugdropconnection
 
 resetselection
 
-saveas url=<url> format=<format> options=<options>
+saveas url=<url> format=<format> [pdfver=<version>] [fullsheetpreview=true] [takeownership=true] [options=<options>]
 
     <url> is a URL, encoded. <format> is also URL-encoded, i.e. spaces as %20 and it can be empty
+    <version> is the PDF version of a PDF export, such as PDF/A-2b or PDF-1.7
+    fullsheetpreview=true exports each sheet of a spreadsheet as one page
+    takeownership=true makes <url> the document's own file. Apps only, ignored on a server
     options are the whole rest of the line, not URL-encoded, and can be empty
     If <url> uses 'wopi:' as the protocol, the path is treated as the path on
     the wopi host.

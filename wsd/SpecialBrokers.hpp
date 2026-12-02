@@ -55,6 +55,10 @@ class ConvertToBroker : public StatelessBatchBroker
     const std::string _options;
     const std::string _inFilterOptions;
     const std::string _lang;
+    /// The PDF version of a PDF export, such as "PDF/A-2b", or empty for the default.
+    std::string _pdfVersion;
+    /// True when each sheet of a spreadsheet is exported as one page.
+    bool _fullSheetPreview = false;
     /// The functions that carry the outcome to a caller in this process, until the session that
     /// loads the document takes them, or null when there are none.
     std::unique_ptr<ConvertResponders> _responders;
@@ -85,6 +89,9 @@ public:
 
     /// _lang accessors
     const std::string& getLang() { return _lang; }
+
+    void setPdfVersion(const std::string& pdfVersion) { _pdfVersion = pdfVersion; }
+    void setFullSheetPreview(bool fullSheetPreview) { _fullSheetPreview = fullSheetPreview; }
 
     /// Install the function that carries the outcome of an extract request: true and the
     /// extracted payload on success, false and the failure kind on failure.

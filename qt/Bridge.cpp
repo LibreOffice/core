@@ -1047,7 +1047,7 @@ void Bridge::saveDocumentAs()
                     // The save of a recovered document asked for a file, and the user picked
                     // its own, so this save names the file.
                     const std::string saveasCmd = "saveas url=" + currentUri.toString() +
-                                                  " format=" + format + " options=TakeOwnership";
+                                                  " format=" + format + " takeownership=true";
                     fakeSocketWriteQueue(fakeClientFd, saveasCmd.c_str(), saveasCmd.size());
                     return;
                 }

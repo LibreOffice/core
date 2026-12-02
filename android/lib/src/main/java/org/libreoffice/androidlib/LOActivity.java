@@ -1349,11 +1349,9 @@ public class LOActivity extends AppCompatActivity {
                     OutputStream outputStream = null;
                     try {
                         final File tempFile = File.createTempFile("CollaboraOffice", "." + format, this.getCacheDir());
-                        String options = requestCopy ? "TakeOwnership" : null;
                         // The HTML filter writes pictures as separate files unless embedded.
-                        if ("html".equals(format))
-                            options = options == null ? "EmbedImages" : options + ",EmbedImages";
-                        LOActivity.this.saveAs(tempFile.toURI().toString(), format, options);
+                        String options = "html".equals(format) ? "EmbedImages" : null;
+                        LOActivity.this.saveAs(tempFile.toURI().toString(), format, options, requestCopy);
 
                         inputStream = new FileInputStream(tempFile);
                         try {
@@ -2357,15 +2355,15 @@ public class LOActivity extends AppCompatActivity {
         intent.putExtra(LO_ACTION_DATA, data);
     }
 
-    public void saveAs(String fileUri, String format, String options) {
-        saveAsNative(mDocumentId, fileUri, format, options);
+    public void saveAs(String fileUri, String format, String options, boolean takeOwnership) {
+        saveAsNative(mDocumentId, fileUri, format, options, takeOwnership);
     }
 
     public void postUnoCommand(String command, String arguments, boolean bNotifyWhenFinished) {
         postUnoCommandNative(mDocumentId, command, arguments, bNotifyWhenFinished);
     }
 
-    private native void saveAsNative(int documentId, String fileUri, String format, String options);
+    private native void saveAsNative(int documentId, String fileUri, String format, String options, boolean takeOwnership);
 
     private native void postUnoCommandNative(int documentId, String command, String arguments, boolean bNotifyWhenFinished);
 

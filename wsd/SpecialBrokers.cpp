@@ -175,6 +175,8 @@ void ConvertToBroker::dumpState(std::ostream& os)
     os << "\n   format: " << _format;
     os << "\n   options: " << _options;
     os << "\n   inFilterOptions: " << _inFilterOptions;
+    os << "\n   pdfVersion: " << _pdfVersion;
+    os << "\n   fullSheetPreview: " << _fullSheetPreview;
     os << "\n   lang: " << _lang;
     // The client session takes the responders when the conversion starts, and its own dump
     // shows them from then on.
@@ -291,8 +293,12 @@ void ConvertToBroker::setLoaded()
     Poco::URI::encode(toJailURL, "", encodedTo);
 
     // Convert it to the requested format.
-    const std::string saveAsCmd =
-        "saveas url=" + encodedTo + " format=" + _format + " options=" + _options;
+    std::string saveAsCmd = "saveas url=" + encodedTo + " format=" + _format;
+    if (!_pdfVersion.empty())
+        saveAsCmd += " pdfver=" + _pdfVersion;
+    if (_fullSheetPreview)
+        saveAsCmd += " fullsheetpreview=true";
+    saveAsCmd += " options=" + _options;
 
     // Send the save request ...
     std::vector<char> saveasRequest(saveAsCmd.begin(), saveAsCmd.end());
