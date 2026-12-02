@@ -153,6 +153,14 @@ var initUI = function() {
 	}
 };
 
+// The wait before the next try, given the wait before the last one, which is zero for the
+// first try. The first wait is 2 seconds, and each later one is twice as long, up to a minute.
+const _codaNextRetryDelay = function(lastDelay) {
+	const firstDelay = 2 * 1000;
+	const maxDelay = 60 * 1000;
+	return Math.min(lastDelay * 2 || firstDelay, maxDelay);
+};
+
 // The Promise of the sign-in of a reconnect that still runs, or null.
 let _codaSigningIn = null;
 
@@ -213,9 +221,6 @@ let _codaReconnectTimer = null;
 // A remote document reconnects after its collab connection drops, so others see it
 // again. Each failed try doubles the wait, up to a minute.
 const _codaReconnect = function() {
-	const firstDelay = 2 * 1000;
-	const maxDelay = 60 * 1000;
-
 	if (_codaReconnectTimer !== null) {
 		app.timerRegistry.clearTimeout(_codaReconnectTimer);
 		_codaReconnectTimer = null;
@@ -245,7 +250,7 @@ const _codaReconnect = function() {
 	const retryLater = function(err) {
 		_codaSigningIn = null;
 		window.app.console.log('CODA: collab reconnect failed: ' + err.message);
-		_codaReconnectDelay = Math.min(_codaReconnectDelay * 2 || firstDelay, maxDelay);
+		_codaReconnectDelay = _codaNextRetryDelay(_codaReconnectDelay);
 		_codaReconnectTimer = app.timerRegistry.setTimeout(
 			'collab-reconnect', _codaReconnect, _codaReconnectDelay);
 	};
