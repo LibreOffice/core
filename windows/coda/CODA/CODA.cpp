@@ -6236,9 +6236,16 @@ static std::string originOf(const Poco::URI& uri)
 
 static std::string originOf(const wchar_t* address)
 {
+    // blob:https://site/id has the origin of https://site, as in a browser.
+    // The Poco::URI overload gives it "blob://:0", which matches no site.
+    constexpr std::string_view blobPrefix = "blob:";
+    std::string url = Util::wide_string_to_string(address);
+    if (url.starts_with(blobPrefix))
+        url.erase(0, blobPrefix.size());
+
     try
     {
-        return originOf(Poco::URI(Util::wide_string_to_string(address)));
+        return originOf(Poco::URI(url));
     }
     catch (const Poco::SyntaxException&)
     {
