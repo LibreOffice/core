@@ -6929,7 +6929,7 @@ static void hideLoginCover(DocumentTab& account)
 }
 
 // Asks for a user name and password when the account's site wants them, as a browser
-// does. A login that another site asks for is refused.
+// does. WebView2's prompt answers a login that another address asks for.
 static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationRequestedEventArgs* args)
 {
     const DocumentTab* account = findTab(accountTabId);
@@ -6944,8 +6944,8 @@ static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationReques
     args->get_Uri(&address);
     if (originOf(address.get()) != account->accountOrigin)
     {
-        LOG_WRN("The account window refused a login: the request is not on the account's site");
-        args->put_Cancel(TRUE);
+        // A proxy's login comes with the proxy's address. WebView2's prompt names it.
+        LOG_INF("A login not on the account's site goes to WebView2's prompt");
         return;
     }
 
