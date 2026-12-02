@@ -1376,27 +1376,32 @@ bool SvxParaAlignTabPage::FillItemSet( SfxItemSet* rOutSet )
     if (m_xLeft->get_active())
     {
         eAdjust = SvxAdjust::Left;
-        bAdj = m_xLeft->get_saved_state() == TRISTATE_FALSE;
+        bAdj = m_xLeft->get_saved_state() == TRISTATE_FALSE ||
+            m_xCompoundBased->get_state_changed_from_saved();
     }
     else if (m_xStart->get_active())
     {
         eAdjust = SvxAdjust::ParaStart;
-        bAdj = m_xStart->get_saved_state() == TRISTATE_FALSE;
+        bAdj = m_xStart->get_saved_state() == TRISTATE_FALSE ||
+            m_xCompoundBased->get_state_changed_from_saved();
     }
     else if (m_xRight->get_active())
     {
         eAdjust = SvxAdjust::Right;
-        bAdj = m_xRight->get_saved_state() == TRISTATE_FALSE;
+        bAdj = m_xRight->get_saved_state() == TRISTATE_FALSE ||
+            m_xCompoundBased->get_state_changed_from_saved();
     }
     else if (m_xEnd->get_active())
     {
         eAdjust = SvxAdjust::ParaEnd;
-        bAdj = m_xEnd->get_saved_state() == TRISTATE_FALSE;
+        bAdj = m_xEnd->get_saved_state() == TRISTATE_FALSE ||
+            m_xCompoundBased->get_state_changed_from_saved();
     }
     else if (m_xCenter->get_active())
     {
         eAdjust = SvxAdjust::Center;
-        bAdj = m_xCenter->get_saved_state() == TRISTATE_FALSE;
+        bAdj = m_xCenter->get_saved_state() == TRISTATE_FALSE ||
+            m_xCompoundBased->get_state_changed_from_saved();
     }
     else if (m_xJustify->get_active())
     {
@@ -1526,6 +1531,9 @@ void SvxParaAlignTabPage::Reset( const SfxItemSet* rSet )
         m_xExpandCB->set_sensitive(bEnable && nLBSelect == 2);
         m_xExpandCB->set_active(SvxAdjust::Block == rAdj.GetOneWord());
 
+        m_xCompoundBased->set_sensitive(true);
+        m_xCompoundBased->set_active(rAdj.GetCompoundBased());
+
         if (m_xJustify->get_active())
         {
             m_xLabelWordSpacing->set_sensitive(true);
@@ -1546,8 +1554,6 @@ void SvxParaAlignTabPage::Reset( const SfxItemSet* rSet )
             m_xLetterSpacingMinimum->set_sensitive(true);
             m_xLetterSpacingMinimum->set_value(rAdj.GetPropLetterSpacingMinimum(), FieldUnit::PERCENT);
             m_xLetterSpacingMaximum->set_value(rAdj.GetPropLetterSpacingMaximum(), FieldUnit::PERCENT);
-            m_xCompoundBased->set_sensitive(true);
-            m_xCompoundBased->set_active(rAdj.GetCompoundBased());
             // TODO add GlyphScaling (CharScaleWidth)
             m_xGlyphScalingMaximum->set_sensitive(true);
             m_xGlyphScalingMinimum->set_sensitive(true);
@@ -1567,7 +1573,6 @@ void SvxParaAlignTabPage::Reset( const SfxItemSet* rSet )
             m_xLabelLetterSpacing->set_sensitive(false);
             m_xLetterSpacingMinimum->set_sensitive(false);
             m_xLetterSpacingMaximum->set_sensitive(false);
-            m_xCompoundBased->set_sensitive(false);
             m_xLabelGlyphScaling->set_sensitive(false);
             m_xGlyphScalingMinimum->set_sensitive(false);
             m_xGlyphScalingMaximum->set_sensitive(false);
@@ -1721,9 +1726,6 @@ IMPL_LINK_NOARG(SvxParaAlignTabPage, AlignHdl_Impl, weld::Toggleable&, void)
     // TODO visualize CharKerning with percentage
     m_xLetterSpacingMinimum->set_sensitive(bJustify);
     m_xLetterSpacingMaximum->set_sensitive(bJustify);
-    m_xCompoundBased->set_sensitive(bJustify);
-    if (bJustify && m_xCompoundBased->get_state() == TRISTATE_INDET)
-        m_xCompoundBased->set_active(false);
     m_xLabelGlyphScaling->set_sensitive(bJustify);
     // TODO visualize CharScaleWidth with percentage
     m_xGlyphScalingMinimum->set_sensitive(bJustify);
