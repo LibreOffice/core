@@ -57,10 +57,10 @@ class Bridge : public QObject
     // where core's status indicator has already gone away but the
     // save is not actually finished.
     bool _saveInFlight = false;
-    // true from opening the Save As dialog until it is rejected, the
-    // saveas fails in the kit, or the loaddocument rebind.  Kept apart
-    // from _saveInFlight so an autosave's SAVECOMPLETED while the dialog
-    // is open does not end the Save As.
+    // true from opening the Save As dialog until it is rejected, the saveas fails in the kit, the
+    // loaddocument rebind, or, for a remote document, the kit has written the copy.  Kept apart
+    // from _saveInFlight so an autosave's SAVECOMPLETED while the dialog is open does not end the
+    // Save As.
     bool _saveAsInFlight = false;
     // One-shot callback to run when both flags above are false again,
     // told whether the save succeeded.  Used by closeEvent paths to

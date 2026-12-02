@@ -368,7 +368,7 @@ if (window.ThisIsTheQtApp || window.ThisIsTheWindowsApp || window.codaRemotePage
 		var done = function() {
 			map._nativeSaveSucceeded(ev.isAutosave);
 		};
-		const isLocalEdit = window._codaRemoteInfo && !global.collab.switchedToServer;
+		const isLocalEdit = global.collab.isLocalEdit();
 		if (unmodified || !window.bridge || !isLocalEdit) {
 			done();
 			return;

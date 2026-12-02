@@ -2127,6 +2127,20 @@ class Socket {
 		) {
 			const url = command.url;
 
+			// A remote document that this page edits stays open.
+			if (window.collab.isLocalEdit() && textMsg.startsWith('saveas:')) {
+				// The saved file is a copy on this computer, and the URL names it.
+				const fileName = decodeURIComponent(
+					url.split('?')[0].split('/').pop() as string,
+				);
+				this._map.uiManager.showSnackbar(
+					_(
+						'A copy was saved as {filename}. This window still shows the remote document.',
+					).replace('{filename}', () => fileName),
+				);
+				return;
+			}
+
 			// setup for loading the new document, and trigger the load
 			const docUrl = url.split('?')[0];
 			this._map.options.doc = docUrl;

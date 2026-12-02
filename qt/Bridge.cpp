@@ -326,6 +326,12 @@ void Bridge::createAndStartMessagePumpThread()
                             QMetaObject::invokeMethod(
                                 this, [this] { finishSaveAs(false); }, Qt::QueuedConnection);
 
+                        // The saved file of a remote document is a copy, so its Save As ends here
+                        // and the remote document stays unsaved.
+                        if (_document._remoteInfo && message.starts_with("saveas: "))
+                            QMetaObject::invokeMethod(
+                                this, [this] { finishSaveAs(false); }, Qt::QueuedConnection);
+
                         send2JS(buf);
                     }
                     if (pfd[0].revents & POLLERR)

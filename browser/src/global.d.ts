@@ -578,6 +578,10 @@ interface Window {
 	ThisIsTheQtApp: boolean;
 	ThisIsTheWindowsApp: boolean;
 	codaRemotePage?: object;
+	// The WOPI values of the remote document that this page edits.
+	_codaRemoteInfo?: object;
+	// The /cool/collab connection of a remote document.
+	collab: { switchedToServer?: boolean; isLocalEdit(): boolean };
 	// The file properties of a remote document, from /cool/collab.
 	codaRemoteFileInfo?: object;
 	wopiSrc: string;

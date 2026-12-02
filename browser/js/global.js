@@ -2711,6 +2711,11 @@ function showWelcomeSVG() {
 	// since.
 	global.collab.signedIn = false;
 
+	// Whether this page edits a remote document itself, and the server does not.
+	global.collab.isLocalEdit = function() {
+		return !!global._codaRemoteInfo && !global.collab.switchedToServer;
+	};
+
 	// The requests of this page that have no answer yet, by requestId, in the order sent.
 	global.collab.pendingRequests = new Map();
 

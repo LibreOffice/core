@@ -88,6 +88,51 @@ describe('Save errors in the desktop apps', function () {
 	});
 });
 
+describe('Save As of a remote document in the desktop apps', function () {
+	const remoteDoc = 'file:///tmp/coda-remote-abc.odt';
+	let savedCollab: any;
+
+	beforeEach(function () {
+		savedCollab = (window as any).collab;
+		(window as any).collab = { isLocalEdit: () => true };
+	});
+
+	afterEach(function () {
+		(window as any).collab = savedCollab;
+	});
+
+	it('keeps the remote document open and names the copy', function () {
+		const snackbars: string[] = [];
+		let loads = 0;
+		let closes = 0;
+		const map: any = {
+			options: { doc: remoteDoc },
+			hideBusy: () => {},
+			loadDocument: () => {
+				loads++;
+			},
+			uiManager: {
+				showSnackbar: (text: string) => {
+					snackbars.push(text);
+				},
+			},
+		};
+		const socket: any = new Socket(map);
+		socket.close = () => {
+			closes++;
+		};
+
+		const message = 'saveas: url=file:///tmp/my%20copy.odt filename=';
+		socket._renameOrSaveAsCallback(message, socket.parseServerCmd(message));
+
+		nodeassert.strictEqual(map.options.doc, remoteDoc);
+		nodeassert.strictEqual(loads, 0);
+		nodeassert.strictEqual(closes, 0);
+		nodeassert.strictEqual(snackbars.length, 1);
+		nodeassert.ok(snackbars[0].includes('my copy.odt'));
+	});
+});
+
 describe('The alert dialog', function () {
 	it('leaves the open dialogs alone for an error that shows nothing', function () {
 		let closedAll = 0;
