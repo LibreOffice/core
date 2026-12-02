@@ -500,9 +500,10 @@ class DeltaGenerator {
     std::unordered_set<std::shared_ptr<DeltaData>, DeltaHasher, DeltaCompare> _deltaEntries;
     size_t _maxEntries;
 
-    void rebalanceDeltasT(bool dropAll = false)
+    void rebalanceDeltasT([[maybe_unused]] const std::unique_lock<std::mutex>& guard,
+                          bool dropAll = false)
     {
-        assert(!_deltaGuard.try_lock() && "Expected to have _deltaGuard lock taken");
+        assert(guard.owns_lock() && guard.mutex() == &_deltaGuard);
 
         if (_deltaEntries.size() > _maxEntries || dropAll)
         {
@@ -674,7 +675,7 @@ class DeltaGenerator {
         std::unique_lock<std::mutex> guard(_deltaGuard);
         if (limit > 0)
             _maxEntries = limit;
-        rebalanceDeltasT();
+        rebalanceDeltasT(guard);
     }
 
     /// Adapts cache sizing to the number of sessions
@@ -686,7 +687,7 @@ class DeltaGenerator {
     void dropCache()
     {
         std::unique_lock<std::mutex> guard(_deltaGuard);
-        rebalanceDeltasT(true);
+        rebalanceDeltasT(guard, true);
     }
 
     void dumpState(std::ostream& oss) const
