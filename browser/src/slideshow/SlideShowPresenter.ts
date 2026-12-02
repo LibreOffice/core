@@ -179,7 +179,7 @@ class SlideShowPresenter {
 
 	private showFollow(me: boolean) {
 		this._map.uiManager.showButton('slide-presentation-follow', !me);
-		this._map.uiManager.showButton('slide-presentation-follow-me', me);
+		this._map.uiManager.enableButton('slide-presentation-follow-me', me);
 	}
 
 	constructor(map: any, enableA11y: boolean) {

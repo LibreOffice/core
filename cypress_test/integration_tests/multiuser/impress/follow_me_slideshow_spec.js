@@ -26,7 +26,8 @@ describe(['tagmultiuser'], 'Follow me slide show', function() {
         cy.cSetActiveFrame('#iframe1');
 
         cy.cGet('.notebookbar #slide-presentation-follow').should('be.not.visible');
-        cy.cGet('.notebookbar #slide-presentation-follow-me').should('be.visible');
+        cy.cGet('.notebookbar #slide-presentation-follow-me-input').should('be.visible');
+        cy.cGet('.notebookbar #slide-presentation-follow-me-input').should('not.be.disabled');
         impressHelper.startPresentToAll();
         getSlideShow().should('be.visible');
 
@@ -34,14 +35,16 @@ describe(['tagmultiuser'], 'Follow me slide show', function() {
         getSlideShow().should('be.visible');
         impressHelper.clickSlideShowNav(win2, '#endshow');
         getSlideShow().should('not.exist');
-        cy.cGet('.notebookbar #slide-presentation-follow-me').should('be.not.visible');
+        // Present to All stays in place, greyed out, while another user presents to all.
+        cy.cGet('.notebookbar #slide-presentation-follow-me-input').should('be.visible');
+        cy.cGet('.notebookbar #slide-presentation-follow-me-input').should('be.disabled');
         cy.cGet('.notebookbar #slide-presentation-follow').should('be.visible');
     });
 
     it('Fullscreen slideshow is followed when Present to All is ticked', function () {
         cy.cSetActiveFrame('#iframe1');
         cy.cGet('.notebookbar #slide-presentation-follow-me-input').check();
-        cy.cGet('.notebookbar #slide-fullscreen-presentation-button').click();
+        cy.cGet('.notebookbar #slide-presentation-button').click();
         getSlideShow().should('be.visible');
 
         cy.cSetActiveFrame('#iframe2');
@@ -51,7 +54,7 @@ describe(['tagmultiuser'], 'Follow me slide show', function() {
     it('Slideshow stays local when Present to All is not ticked', function () {
         cy.cSetActiveFrame('#iframe1');
         cy.cGet('.notebookbar #slide-presentation-follow-me-input').should('not.be.checked');
-        cy.cGet('.notebookbar #slide-presentation-in-window').click();
+        impressHelper.presentInWindow();
         getSlideShow().should('be.visible');
         // The first slide has been shown, so a broadcast would have reached the other viewer.
         impressHelper.waitForSlideShowIdle(win1);

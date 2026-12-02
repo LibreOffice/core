@@ -275,6 +275,10 @@ class NotebookbarBase extends JSDialogComponent {
 	public hideItem(id: string): boolean {
 		return this.impl?.hideItem(id);
 	}
+
+	public enableItem(id: string, enable: boolean): boolean {
+		return this.impl?.enableItem(id, enable);
+	}
 }
 
 JSDialog.NotebookbarBase = function (map: any, impl: any) {

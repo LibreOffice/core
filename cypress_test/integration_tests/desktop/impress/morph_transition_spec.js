@@ -34,7 +34,7 @@ describe(['tagdesktop'], 'Morph transition in a vector slideshow', function() {
 			};
 		});
 		cy.cGet('.notebookbar #Slideshow-tab-label').click();
-		cy.cGet('.notebookbar #slide-fullscreen-presentation-button').click();
+		cy.cGet('.notebookbar #slide-presentation-button').click();
 		cy.then(function() {
 			impressHelper.waitForSlideShowIdle(win);
 		});

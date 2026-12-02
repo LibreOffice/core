@@ -27,6 +27,17 @@ interface ToolbarButton {
 
 type UIMode = 'classic' | 'notebookbar';
 
+// Presentation options for Impress
+enum PresentFrom {
+	Beginning = 'beginning',
+	CurrentSlide = 'currentslide',
+}
+
+enum PresentView {
+	FullScreen = 'fullscreen',
+	Window = 'window',
+}
+
 interface UIModeCommand {
 	force?: boolean;
 	mode: UIMode;
@@ -49,6 +60,8 @@ class UIManager extends window.L.Control {
 	busyPopupFadeTimer: ReturnType<typeof setTimeout> | null = null;
 	customButtons: any[] = []; // added by WOPI InsertButton
 	hiddenButtons: { [key: string]: boolean } = {};
+	// The ids of the notebookbar buttons that are disabled, each mapped to true.
+	disabledButtons: { [key: string]: boolean } = {};
 	hiddenCommands: { [key: string]: boolean } = {};
 	// Hidden Notebookbar tabs.
 	hiddenTabs: { [key: string]: boolean } = {};
@@ -2130,6 +2143,26 @@ class UIManager extends window.L.Control {
 		return !(buttonId in this.hiddenButtons);
 	}
 
+	/**
+	 * Enables a button in the notebookbar, or disables it so that it stays in place, greyed out.
+	 * @param buttonId - The button's ID.
+	 * @param enable - Flag to enable (true) or disable (false).
+	 */
+	enableButton(buttonId: string, enable: boolean): void {
+		if (enable) delete this.disabledButtons[buttonId];
+		else this.disabledButtons[buttonId] = true;
+
+		if (this.notebookbar) this.notebookbar.enableItem(buttonId, enable);
+	}
+
+	/**
+	 * Returns whether a button is currently enabled.
+	 * @param buttonId - The button's ID.
+	 */
+	isButtonEnabled(buttonId: string): boolean {
+		return !(buttonId in this.disabledButtons);
+	}
+
 	// Commands
 
 	/**
@@ -3904,6 +3937,53 @@ class UIManager extends window.L.Control {
 		const isOn = !this.shouldPresentToAll();
 		window.prefs.set(this.map.getDocType() + '.PresentToAll', isOn);
 		this.reportToggleState('presenttoall', isOn);
+	}
+
+	/**
+	 * Retrieves a preference for the current document type that holds one of the values of an enum.
+	 * @param name - Preference name.
+	 * @param choices - The enum whose values the preference may hold.
+	 * @param defaultValue - The value when the preference is not set, or holds another value.
+	 */
+	getChoiceDocTypePref<T extends string>(
+		name: string,
+		choices: { [key: string]: T },
+		defaultValue: T,
+	): T {
+		const stored = window.prefs.get(`${this.map.getDocType()}.${name}`);
+		const values = Object.keys(choices).map((key) => choices[key]);
+		return values.indexOf(stored) >= 0 ? stored : defaultValue;
+	}
+
+	/**
+	 * The slide where the Present button of the Slide Show tab starts the slideshow. Defaults to
+	 * the first slide.
+	 */
+	getPresentFrom(): PresentFrom {
+		return this.getChoiceDocTypePref(
+			'PresentFrom',
+			PresentFrom,
+			PresentFrom.Beginning,
+		);
+	}
+
+	setPresentFrom(value: PresentFrom): void {
+		window.prefs.set(this.map.getDocType() + '.PresentFrom', value);
+	}
+
+	/**
+	 * Where the Present button of the Slide Show tab plays the slideshow. Defaults to full screen.
+	 */
+	getPresentView(): PresentView {
+		return this.getChoiceDocTypePref(
+			'PresentView',
+			PresentView,
+			PresentView.FullScreen,
+		);
+	}
+
+	setPresentView(value: PresentView): void {
+		window.prefs.set(this.map.getDocType() + '.PresentView', value);
 	}
 
 	getStartCompareChanges(): boolean {

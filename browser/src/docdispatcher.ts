@@ -993,23 +993,48 @@ class Dispatcher {
 		);
 	}
 
+	private isWelcomePresentation(): boolean {
+		return window.coolParams.get('welcome') === 'true';
+	}
+
+	// Starts the slideshow at startSlideNumber, full screen or inside the document window. The
+	// Presenter View toggle decides whether the presenter console opens too. The welcome slideshow
+	// always plays plain.
+	private startPresentation(
+		startSlideNumber: number,
+		inWindow: boolean,
+		isWelcomePresentation: boolean,
+	) {
+		if (!window.canvasSlideshowEnabled) {
+			app.map.fire(inWindow ? 'presentinwindow' : 'fullscreen', {
+				startSlideNumber,
+				isWelcomePresentation,
+			});
+			return;
+		}
+
+		this.updatePresentationLeader(isWelcomePresentation);
+		if (
+			!isWelcomePresentation &&
+			app.map.uiManager.shouldShowPresenterConsole()
+		)
+			app.map.fire('newpresentinconsole', {
+				startSlideNumber,
+				inDocumentWindow: inWindow,
+			});
+		else if (inWindow)
+			app.map.fire('newpresentinwindow', {
+				startSlideNumber,
+				isWelcomePresentation,
+			});
+		else app.map.fire('newfullscreen', { startSlideNumber });
+	}
+
 	private addImpressAndDrawCommands() {
 		this.actionsMap['presentation'] = this.actionsMap[
 			'fullscreen-presentation'
 		] = () => {
-			const isWelcomePresentation =
-				window.coolParams.get('welcome') === 'true' ? true : false;
-			if (window.canvasSlideshowEnabled) {
-				this.updatePresentationLeader(isWelcomePresentation);
-				// The Presenter View toggle decides whether the start buttons open
-				// the presenter console. The welcome slideshow always plays plain.
-				if (
-					!isWelcomePresentation &&
-					app.map.uiManager.shouldShowPresenterConsole()
-				)
-					app.map.fire('newpresentinconsole', {});
-				else app.map.fire('newfullscreen', { isWelcomePresentation });
-			} else app.map.fire('fullscreen');
+			this.startPresentation(0, false, this.isWelcomePresentation());
 		};
 
 		// The slideshow starts at data.startSlideNumber when given, otherwise at the current slide.
@@ -1018,35 +1043,27 @@ class Dispatcher {
 				data && data.startSlideNumber !== undefined ?
 					data.startSlideNumber
 				:	app.map.getCurrentPartNumber();
-			if (window.canvasSlideshowEnabled) {
-				this.updatePresentationLeader(false);
-				if (app.map.uiManager.shouldShowPresenterConsole())
-					app.map.fire('newpresentinconsole', { startSlideNumber });
-				else app.map.fire('newfullscreen', { startSlideNumber });
-			} else app.map.fire('fullscreen', { startSlideNumber });
+			this.startPresentation(startSlideNumber, false, false);
 		};
 
 		this.actionsMap['presentinwindow'] = this.actionsMap['present-in-window'] =
 			() => {
-				const welcomePresentation =
-					window.coolParams.get('welcome') === 'true' ? true : false;
-				if (window.canvasSlideshowEnabled) {
-					this.updatePresentationLeader(welcomePresentation);
-					// The Presenter View toggle decides whether the console opens too.
-					if (
-						!welcomePresentation &&
-						app.map.uiManager.shouldShowPresenterConsole()
-					)
-						app.map.fire('newpresentinconsole', { inDocumentWindow: true });
-					else
-						app.map.fire('newpresentinwindow', {
-							isWelcomePresentation: welcomePresentation,
-						});
-				} else
-					app.map.fire('presentinwindow', {
-						isWelcomePresentation: welcomePresentation,
-					});
+				this.startPresentation(0, true, this.isWelcomePresentation());
 			};
+
+		// The slideshow starts where the Present From and View choices of the Slide Show tab say.
+		this.actionsMap['slideshow-present'] = () => {
+			const uiManager = app.map.uiManager;
+			const startSlideNumber =
+				uiManager.getPresentFrom() === PresentFrom.CurrentSlide ?
+					app.map.getCurrentPartNumber()
+				:	0;
+			this.startPresentation(
+				startSlideNumber,
+				uiManager.getPresentView() === PresentView.Window,
+				this.isWelcomePresentation(),
+			);
+		};
 
 		this.actionsMap['followmepresentation'] = this.actionsMap[
 			'presentation-follow-me'

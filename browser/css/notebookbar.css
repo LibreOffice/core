@@ -428,6 +428,10 @@ label.notebookbar.ui-checkbox-label {
 	padding-left: 0;
 }
 
+.notebookbar input[type='checkbox'][disabled] ~ label {
+	color: var(--color-text-light);
+}
+
 /* The labels in the bar get smaller with the window, so fewer groups fold. A popup opened from
    the bar has room and keeps the full size. */
 .notebookbar-scroll-wrapper .unotoolbutton.notebookbar .unolabel,
@@ -438,6 +442,12 @@ label.notebookbar.ui-checkbox-label {
 .notebookbar-scroll-wrapper .jsdialog-window .unotoolbutton.notebookbar .unolabel,
 .notebookbar-scroll-wrapper .jsdialog-window label.notebookbar.ui-checkbox-label {
 	font-size: var(--header-font-size);
+}
+
+/* The Start Slide Show group is wider than its buttons, because of its name, so the buttons sit in
+   its middle. */
+#slide-start-content.notebookbar {
+	margin-inline: auto;
 }
 
 /* Make sure that folded buttons are not extra-large due to long labels. The longest line a label

@@ -12,7 +12,7 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Some app', function() {
 		helper.withoutBrandTheme();
 		helper.setupAndLoadDocument('impress/slideshow.odp', false, false, undefined, 'vector=false');
 		cy.cGet('.notebookbar #Slideshow-tab-label').click();
-		cy.cGet('.notebookbar #slide-fullscreen-presentation-button').click();
+		cy.cGet('.notebookbar #slide-presentation-button').click();
 		cy.getFrameWindow().then((win) => {
 			this.win = win;
 		});

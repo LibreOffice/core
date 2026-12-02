@@ -1400,13 +1400,26 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		return true;
 	},
 
+	enableItem: function(itemId, enable) {
+		app.console.debug('Notebookbar: ' + (enable ? 'enable' : 'disable') + ' item: ' + itemId);
+
+		this.itemAction(itemId, enable ? 'enable' : 'disable');
+
+		return true;
+	},
+
 	showItemImpl: function(itemId, show) {
+		this.itemAction(itemId, show ? 'show' : 'hide');
+	},
+
+	// Applies the action, such as show or enable, to the item with the given id.
+	itemAction: function(itemId, actionType) {
 		app.map.fire('jsdialogaction', { data: {
 				jsontype: 'notebookbar',
 				action: 'action',
 				data: {
 					control_id: itemId,
-					action_type: show ? 'show' : 'hide'
+					action_type: actionType
 				}
 			}
 		});

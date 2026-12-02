@@ -168,6 +168,8 @@ class JSDialogModelState {
 
 			if (data.data.action_type === 'show') found.visible = true;
 			else if (data.data.action_type === 'hide') found.visible = false;
+			else if (data.data.action_type === 'enable') found.enabled = true;
+			else if (data.data.action_type === 'disable') found.enabled = false;
 			else if (data.data.action_type === 'rename' && data.data.new_id)
 				found.id = data.data.new_id;
 			else if (data.data.action_type === 'redraw' && data.data.control)

@@ -8,7 +8,7 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Slideshow navigation keys'
 	beforeEach(function() {
 		helper.setupAndLoadDocument('impress/slideshow-effects.fodp', false, false, undefined, 'vector=false');
 		cy.cGet('.notebookbar #Slideshow-tab-label').click();
-		cy.cGet('.notebookbar #slide-fullscreen-presentation-button').click();
+		cy.cGet('.notebookbar #slide-presentation-button').click();
 		cy.getFrameWindow().then((win) => {
 			this.win = win;
 		});

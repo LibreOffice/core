@@ -3732,6 +3732,10 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 				opts.visible = false;
 			}
 
+			if (!uiManager.isButtonEnabled(c.id)) {
+				opts.enabled = false;
+			}
+
 			if (c.children && c.children.length) {
 				opts.children = that.cleanOpts(c.children);
 			}

@@ -47,9 +47,13 @@ describe('Notebookbar tabs', function () {
 				getCurrentMode: () => 'notebookbar',
 				isCommandVisible: () => true,
 				isButtonVisible: () => true,
+				isButtonEnabled: () => true,
 				isTabVisible: () => true,
 				shouldSelectAIAssistantTab:
 					UIManager.prototype.shouldSelectAIAssistantTab,
+				// The choices of the Present From and View dropdowns of the Slide Show tab.
+				getPresentFrom: () => PresentFrom.Beginning,
+				getPresentView: () => PresentView.FullScreen,
 			},
 		};
 		map.uiManager.map = map;
@@ -133,6 +137,131 @@ describe('Notebookbar tabs', function () {
 			container.remove();
 			closeAllDialogs();
 		}
+	});
+
+	// The node with the given id in the Slide Show tab of the Impress notebookbar.
+	function slideshowNode(nb: any, id: string): any {
+		const page = allNodes(nb.getFullJSON()).find(
+			(node) => node.type === 'tabpage' && node.name === 'Slideshow',
+		);
+		nodeassert.ok(page);
+		return allNodes(page.children).find((node) => node.id === id);
+	}
+
+	it('the Slide Show dropdowns show the stored Present From and View choices', function () {
+		const nb = impress();
+		nodeassert.deepStrictEqual(
+			slideshowNode(nb, 'slide-present-from').selectedEntries,
+			['0'],
+		);
+		nodeassert.deepStrictEqual(
+			slideshowNode(nb, 'slide-view').selectedEntries,
+			['0'],
+		);
+
+		nodeassert.strictEqual(slideshowNode(nb, 'slide-view').text, 'Full Screen');
+
+		map.uiManager.getPresentFrom = () => PresentFrom.CurrentSlide;
+		map.uiManager.getPresentView = () => PresentView.Window;
+		nodeassert.deepStrictEqual(
+			slideshowNode(nb, 'slide-present-from').selectedEntries,
+			['1'],
+		);
+		nodeassert.deepStrictEqual(
+			slideshowNode(nb, 'slide-view').selectedEntries,
+			['1'],
+		);
+		nodeassert.strictEqual(slideshowNode(nb, 'slide-view').text, 'Window');
+	});
+
+	// Records the Present From and View values the Slide Show tab stores, and the text each
+	// update of its model gives a combobox. Each getter gives back the value stored last.
+	function recordSlideshowChoices(): { stored: string[]; shown: string[] } {
+		const stored: string[] = [];
+		const shown: string[] = [];
+		let presentFrom = PresentFrom.Beginning;
+		let presentView = PresentView.FullScreen;
+		map.uiManager.setPresentFrom = (value: PresentFrom) => {
+			presentFrom = value;
+			stored.push('present from: ' + value);
+		};
+		map.uiManager.setPresentView = (value: PresentView) => {
+			presentView = value;
+			stored.push('present view: ' + value);
+		};
+		map.uiManager.getPresentFrom = () => presentFrom;
+		map.uiManager.getPresentView = () => presentView;
+		map.fire = (name: string, event: any) => {
+			if (name === 'jsdialogupdate') {
+				const control = event.data.control;
+				shown.push(control.id + ': ' + control.text);
+			}
+		};
+		return { stored, shown };
+	}
+
+	it('choosing an entry in a Slide Show dropdown stores it, and the tab shows it again when rebuilt', function () {
+		const nb = impress();
+		const { stored, shown } = recordSlideshowChoices();
+		const choose = (id: string, data: string) =>
+			nb.onCallback('combobox', 'selected', { id }, data, null);
+
+		choose('slide-present-from', '1;Current Slide');
+		choose('slide-view', '1;Window');
+		choose('slide-view', '0;Full Screen');
+
+		nodeassert.deepStrictEqual(stored, [
+			'present from: currentslide',
+			'present view: window',
+			'present view: fullscreen',
+		]);
+		nodeassert.deepStrictEqual(shown, [
+			'slide-present-from: Current Slide',
+			'slide-view: Window',
+			'slide-view: Full Screen',
+		]);
+	});
+
+	it('text typed into a Slide Show dropdown changes nothing', function () {
+		const nb = impress();
+		const { stored, shown } = recordSlideshowChoices();
+
+		nb.onCallback(
+			'combobox',
+			'change',
+			{ id: 'slide-view' },
+			'Elsewhere',
+			null,
+		);
+		nb.onCallback(
+			'combobox',
+			'activate',
+			{ id: 'slide-view' },
+			'Elsewhere',
+			null,
+		);
+
+		nodeassert.deepStrictEqual(stored, []);
+		nodeassert.deepStrictEqual(shown, []);
+	});
+
+	it('a disabled button of the Slide Show tab stays greyed out when the tab is built', function () {
+		const nb = impress();
+		nodeassert.notStrictEqual(
+			slideshowNode(nb, 'slide-presentation-follow-me').enabled,
+			false,
+		);
+
+		map.uiManager.isButtonEnabled = (id: string) =>
+			id !== 'slide-presentation-follow-me';
+		nodeassert.strictEqual(
+			slideshowNode(nb, 'slide-presentation-follow-me').enabled,
+			false,
+		);
+		nodeassert.notStrictEqual(
+			slideshowNode(nb, 'slide-presentation').enabled,
+			false,
+		);
 	});
 
 	it('the notebookbar opens on the AI Assistant tab only once AI is configured', function () {

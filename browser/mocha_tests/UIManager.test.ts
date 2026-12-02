@@ -180,4 +180,59 @@ describe('UIManager', function () {
 			nodeassert.deepStrictEqual(tooltipCalls, []);
 		});
 	});
+
+	describe('the Present From and View choices of the Slide Show tab', function () {
+		const realPrefs = window.prefs;
+		// The preferences stored during a test, by key.
+		let store: { [key: string]: any };
+
+		beforeEach(function () {
+			store = {};
+			window.prefs = {
+				get: (key: string, fallback?: any) =>
+					key in store ? store[key] : fallback,
+				set: (key: string, value: any) => {
+					store[key] = value;
+				},
+			} as any;
+		});
+
+		afterEach(function () {
+			window.prefs = realPrefs;
+		});
+
+		function presentationManager(): UIManager {
+			const manager: any = new UIManager();
+			manager.map = { getDocType: () => 'presentation' };
+			return manager;
+		}
+
+		it('a choice is stored for the document type and read back', function () {
+			const manager = presentationManager();
+
+			manager.setPresentFrom(PresentFrom.CurrentSlide);
+			manager.setPresentView(PresentView.Window);
+
+			nodeassert.deepStrictEqual(store, {
+				'presentation.PresentFrom': 'currentslide',
+				'presentation.PresentView': 'window',
+			});
+			nodeassert.strictEqual(
+				manager.getPresentFrom(),
+				PresentFrom.CurrentSlide,
+			);
+			nodeassert.strictEqual(manager.getPresentView(), PresentView.Window);
+		});
+
+		it('the first slide and full screen are chosen when nothing valid is stored', function () {
+			const manager = presentationManager();
+			nodeassert.strictEqual(manager.getPresentFrom(), PresentFrom.Beginning);
+			nodeassert.strictEqual(manager.getPresentView(), PresentView.FullScreen);
+
+			store['presentation.PresentFrom'] = 'lastslide';
+			store['presentation.PresentView'] = true;
+			nodeassert.strictEqual(manager.getPresentFrom(), PresentFrom.Beginning);
+			nodeassert.strictEqual(manager.getPresentView(), PresentView.FullScreen);
+		});
+	});
 });

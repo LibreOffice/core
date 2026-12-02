@@ -13,7 +13,7 @@
  * window.L.Control.NotebookbarImpress - definition of notebookbar content in Impress
  */
 
-/* global _ _UNO app cool GraphicSelection JSDialog */
+/* global _ _UNO app cool GraphicSelection JSDialog WindowId PresentFrom PresentView */
 
 window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend({
 
@@ -71,6 +71,28 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 	},
 
 	onCallback: function(objectType, eventType, object, data, builder) {
+		// save present from and presentation view preferences
+		const setting = this._getSlideshowSetting(object.id);
+		if (objectType === 'combobox' && setting) {
+			// A listbox reports a selection as a combobox event. Its data is the index of the
+			// entry, a semicolon, and its text.
+			const choice = setting.choices[parseInt(data)];
+			if (eventType === 'selected' && choice) {
+				setting.set(choice.value);
+
+				// The tab is built again from its model each time it is shown, so the model
+				// keeps the choice as well.
+				this.map.fire('jsdialogupdate', { data: {
+					id: WindowId.Notebookbar + '',
+					type: '',
+					jsontype: 'notebookbar',
+					action: 'update',
+					control: this._getSlideshowListbox(object.id),
+				}});
+			}
+			return true;
+		}
+
 		const consumed
 			= JSDialog.ImpressTableDesignTab.onCallback(objectType, eventType, object, data, builder);
 		return consumed;
@@ -535,7 +557,57 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 		return this.getTabPage(tab.getName(), tab.getContent());
 	},
 
+	// The setting that the Present From or the View listbox of the Slide Show tab shows: its
+	// entries in the order shown, each with the value it stores, and where the listbox sits. Any
+	// other id has no setting.
+	_getSlideshowSetting: function(id) {
+		const uiManager = this.map.uiManager;
+		if (id === 'slide-present-from')
+			return {
+				choices: [
+					{ value: PresentFrom.Beginning, text: _('Beginning') },
+					{ value: PresentFrom.CurrentSlide, text: _('Current Slide') },
+				],
+				get: () => uiManager.getPresentFrom(),
+				set: (value) => uiManager.setPresentFrom(value),
+				top: '0',
+				accessKey: 'PR',
+			};
+		if (id === 'slide-view')
+			return {
+				choices: [
+					{ value: PresentView.FullScreen, text: _('Full Screen') },
+					{ value: PresentView.Window, text: _('Window') },
+				],
+				get: () => uiManager.getPresentView(),
+				set: (value) => uiManager.setPresentView(value),
+				top: '1',
+				accessKey: 'VW',
+			};
+		return null;
+	},
+
+	// The Present From or the View listbox of the Slide Show tab, showing the stored choice.
+	_getSlideshowListbox: function(id) {
+		const setting = this._getSlideshowSetting(id);
+		const stored = setting.get();
+		const selected = Math.max(0, setting.choices.findIndex((choice) => choice.value === stored));
+		return {
+			'id': id,
+			'type': 'listbox',
+			'text': setting.choices[selected].text,
+			'entries': setting.choices.map((choice) => choice.text),
+			'selectedCount': '1',
+			'selectedEntries': [ String(selected) ],
+			'top': setting.top,
+			'left': '1',
+			'labelledBy': id + '-label',
+			'accessibility': { focusBack: true, combination: setting.accessKey, de: null },
+		};
+	},
+
 	getSlideshowTab: function() {
+		const canChooseView = !window.ThisIsAnApp || window.mode.isCODesktop();
 		var content = [
 			window.mode.isTablet() ?
 				{
@@ -550,80 +622,57 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 				'name': _('Start Slide Show'),
 				'children' : [
 					{
-						'id': 'slide-fullscreen-presentation',
+						'id': 'slide-presentation',
 						'type': 'bigcustomtoolitem',
-						'text': _('From Beginning'),
-						'tooltip': _('Fullscreen, starting at slide 1'),
-						'command': 'fullscreen-presentation',
-						'accessibility': { focusBack: true, combination: 'FB', de: null }
+						'text': _('Present'),
+						'tooltip': _('Starts the slideshow with the presenting options'),
+						'icon': 'lc_fullscreen-presentation.svg',
+						'command': 'slideshow-present',
+						'accessibility': { focusBack: true, combination: 'PS', de: null }
 					},
-					{
-						'id': 'slide-presentation-currentslide',
-						'type': 'bigcustomtoolitem',
-						'text':  _('From Current Slide'),
-						'tooltip': _('Fullscreen, starting at this slide'),
-						'command': 'presentation-currentslide',
-						'accessibility': { focusBack: true, combination: 'FC', de: null }
-					},
-				],
-			},
-			!window.ThisIsAnApp || window.mode.isCODesktop() ?
-				{
-					type: 'separator',
-					id: 'slide-show-presentation',
-					orientation: 'vertical'
-				} : {},
-			{
-				'type': 'overflowgroup',
-				'id': 'slide-present',
-				'name': _('Present'),
-				'children' : [
-				!window.ThisIsAnApp || window.mode.isCODesktop() ?
-					{
-						'id': 'slide-presentation-in-window',
-						'type': 'bigcustomtoolitem',
-						'text': _('Present in Window'),
-						'tooltip': _('Plays inside the document window. Starts at slide 1'),
-						'command': 'presentinwindow',
-						'accessibility': { focusBack: true, combination: 'PW', de: null }
-					} : {},
 				!window.ThisIsAnApp ?
 					{
 						'id': 'slide-presentation-follow',
 						'type': 'bigcustomtoolitem',
-						'text': _('Follow Presenter'),
+						'text': _('Follow Presentation'),
 						'tooltip': _('View slides as the presenter advances them'),
 						'command': 'followpresentation',
 						'accessibility': { focusBack: true, combination: 'PF', de: null }
 					} : {},
 				],
 			},
-			{ type: 'separator', id: 'slide-zoomin-break', orientation: 'vertical' },
+			{ type: 'separator', id: 'slide-presenting-options-break', orientation: 'vertical' },
 			{
 				'type': 'overflowgroup',
-				'id': 'slide-set-up',
-				'name':_('Set Up'),
+				'id': 'slide-presenting-options',
+				'name': _('Presenting Options'),
 				'children' : [
 					{
-						'id': 'showslide',
-						'type': 'bigcustomtoolitem',
-						'text': _UNO('.uno:ShowSlide', 'presentation'),
-						'accessibility': { focusBack: true, combination: 'SS', de: null }
-					},
-					{
-						'id': 'hideslide',
-						'class': 'unohideslide',
-						'type': 'bigcustomtoolitem',
-						'text': _UNO('.uno:HideSlide', 'presentation'),
-						'accessibility': { focusBack: true, combination: 'HS', de: null }
-					},
-					((!window.ThisIsAnApp || window.mode.isCODesktop()) && window.canvasSlideshowEnabled) || !window.ThisIsAnApp ?
-					{
-						'type': 'container',
+						'id': 'slide-presenting-options-grid',
+						'type': 'grid',
 						'children': [
-							(!window.ThisIsAnApp || window.mode.isCODesktop()) && window.canvasSlideshowEnabled ?
+							{
+								'id': 'slide-present-from-label',
+								'type': 'fixedtext',
+								'text': _('Present From:'),
+								'top': '0',
+								'left': '0',
+							},
+							this._getSlideshowListbox('slide-present-from'),
+							canChooseView ?
+							{
+								'id': 'slide-view-label',
+								'type': 'fixedtext',
+								'text': _('View:'),
+								'top': '1',
+								'left': '0',
+							} : {},
+							canChooseView ? this._getSlideshowListbox('slide-view') : {},
+							canChooseView && window.canvasSlideshowEnabled ?
 							{
 								'type': 'toolbox',
+								'top': '0',
+								'left': '2',
 								'children': [
 									{
 										'id': 'slide-presentation-in-console',
@@ -638,6 +687,8 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 							!window.ThisIsAnApp ?
 							{
 								'type': 'toolbox',
+								'top': '1',
+								'left': '2',
 								'children': [
 									{
 										'id': 'slide-presentation-follow-me',
@@ -650,8 +701,20 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 								]
 							} : {},
 						],
-						'vertical': 'true'
-					} : {},
+					},
+					{
+						'id': 'showslide',
+						'type': 'bigcustomtoolitem',
+						'text': _UNO('.uno:ShowSlide', 'presentation'),
+						'accessibility': { focusBack: true, combination: 'SS', de: null }
+					},
+					{
+						'id': 'hideslide',
+						'class': 'unohideslide',
+						'type': 'bigcustomtoolitem',
+						'text': _UNO('.uno:HideSlide', 'presentation'),
+						'accessibility': { focusBack: true, combination: 'HS', de: null }
+					},
 				],
 			},
 		];
