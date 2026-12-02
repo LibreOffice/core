@@ -4686,4 +4686,67 @@ tools::Long ScTable::GetColOffset( SCCOL nCol, bool bHiddenAsZero ) const
     return n;
 }
 
+SCCOL ScTable::GetColForOffset( tools::Long nOffset, bool bHiddenAsZero ) const
+{
+    if ( !mpColWidth )
+    {
+        OSL_FAIL("GetColumnOffset: Data missing");
+        return 0;
+    }
+    if (bHiddenAsZero)
+    {
+        // Walk the two data structures in parallel, for performance.
+        size_t nColWidthIndex;
+        SCCOL nColWidthRangeEnd;
+        sal_uInt16 nColWidth = mpColWidth->GetValue(0, nColWidthIndex, nColWidthRangeEnd);
+        ScFlatBoolColSegments::RangeData aHiddenColsRange;
+        ScFlatBoolColSegments::RangeIterator aHiddenColsRangeItr(maFilterData.getHiddenCols());
+        bool bHasHiddenColsRange = aHiddenColsRangeItr.getFirst(aHiddenColsRange);
+        tools::Long n = 0;
+        SCCOL nCol = 0;
+        SCCOL nEndCol = mpColWidth->GetLastPos();
+        for (; n <= nOffset && nCol <= nEndCol; ++nCol)
+        {
+            // Fetch the next width range if necessary.
+            if (nCol > nColWidthRangeEnd)
+                nColWidth = mpColWidth->GetNextValue(nColWidthIndex, nColWidthRangeEnd);
+            // Fetch the next hidden cols range if necessary.
+            if (bHasHiddenColsRange && nCol > aHiddenColsRange.mnCol2)
+                bHasHiddenColsRange = aHiddenColsRangeItr.getNext(aHiddenColsRange);
+
+            if (!bHasHiddenColsRange)
+            {
+                // Zero width, because absence of data implies hidden, see FilterData::colHidden.
+            }
+            else if (nCol >= aHiddenColsRange.mnCol1 && nCol <= aHiddenColsRange.mnCol2)
+            {
+                // Inside a range for which we have "is-hidden" data
+                if (!aHiddenColsRange.mbValue)
+                    n += nColWidth;
+            }
+            else
+            {
+                n += nColWidth;
+            }
+        }
+        return nCol;
+    }
+    else
+    {
+        tools::Long n = 0;
+        size_t nColWidthIndex;
+        SCCOL nColWidthRangeEnd;
+        sal_uInt16 nColWidth = mpColWidth->GetValue(0, nColWidthIndex, nColWidthRangeEnd);
+        SCCOL nCol = 0;
+        SCCOL nEndCol = mpColWidth->GetLastPos();
+        for (; n < nOffset && nCol <= nEndCol; ++nCol)
+        {
+            if (nCol > nColWidthRangeEnd)
+                nColWidth = mpColWidth->GetNextValue(nColWidthIndex, nColWidthRangeEnd);
+            n += nColWidth;
+        }
+        return nCol;
+    }
+}
+
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

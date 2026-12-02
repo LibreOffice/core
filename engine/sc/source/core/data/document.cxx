@@ -4525,6 +4525,15 @@ tools::Long ScDocument::GetColWidth( SCCOL nStartCol, SCCOL nEndCol, SCTAB nTab 
 {
     if (const ScTable* pTable = FetchTable(nTab))
         return pTable->GetColWidth(nStartCol, nEndCol);
+    OSL_FAIL("wrong table number");
+    return 0;
+}
+
+SCCOL ScDocument::GetColForWidth( SCTAB nTab, tools::Long nWidth ) const
+{
+    if (const ScTable* pTable = FetchTable(nTab))
+        return pTable->GetColForOffset( nWidth );
+    OSL_FAIL("wrong table number");
     return 0;
 }
 

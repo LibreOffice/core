@@ -167,33 +167,23 @@ void lcl_GetFromTo( const XclExpRoot& rRoot, const tools::Rectangle &aRect, sal_
     const bool bRTL = rRoot.GetDoc().IsNegativePage( nTab );
     if (!bRTL)
     {
-        while(true)
-        {
-            tools::Rectangle r = rRoot.GetDoc().GetMMRect( nCol,nRow,nCol,nRow,nTab );
-            if( r.Left() <= aRect.Left() )
-            {
-                nCol++;
-                nColOff = aRect.Left() - r.Left();
-            }
-            if( r.Top() <= aRect.Top() )
-            {
-                nRow++;
-                nRowOff = aRect.Top() - r.Top();
-            }
-            if( r.Left() > aRect.Left() && r.Top() > aRect.Top() )
-            {
-                if (nRow <= 0 || nCol <= 0)
-                {
-                    SAL_WARN("sc.filter", "Clamping invalid row/column index to 0 while calculating from-to positions row=" << (nRow - 1) << " col=" << (nCol-1));
-                }
+        tools::Rectangle aRectTwip = o3tl::convert(aRect, o3tl::Length::mm100, o3tl::Length::twip );
+        nCol = rRoot.GetDoc().GetColForWidth( nTab, aRectTwip.Left() );
+        nRow = rRoot.GetDoc().GetRowForHeight( nTab, aRectTwip.Top() ) + 1;
 
-                sal_Int32 nNewCol = (nCol > 0) ? nCol - 1 : 0;
-                sal_Int32 nNewRow = (nRow > 0) ? nRow - 1 : 0;
-                aFrom = tools::Rectangle( nNewCol, lcl_hmm2output( nColOff, bInEMU ),
-                                   nNewRow, lcl_hmm2output( nRowOff, bInEMU ) );
-                break;
-            }
+        nColOff = aRect.Left() -
+            o3tl::convert(rRoot.GetDoc().GetColOffset(nCol - 1, nTab), o3tl::Length::twip, o3tl::Length::mm100);
+        nRowOff = aRect.Top() -
+            o3tl::convert(rRoot.GetDoc().GetRowOffset(nRow - 1, nTab), o3tl::Length::twip, o3tl::Length::mm100);
+        if (nRow <= 0 || nCol <= 0)
+        {
+            SAL_WARN("sc.filter", "Clamping invalid row/column index to 0 while calculating from-to positions row=" << (nRow - 1) << " col=" << (nCol-1));
         }
+
+        sal_Int32 nNewCol = (nCol > 0) ? nCol - 1 : 0;
+        sal_Int32 nNewRow = (nRow > 0) ? nRow - 1 : 0;
+        aFrom = tools::Rectangle( nNewCol, lcl_hmm2output( nColOff, bInEMU ),
+                           nNewRow, lcl_hmm2output( nRowOff, bInEMU ) );
     }
     else
     {

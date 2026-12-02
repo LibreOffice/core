@@ -925,6 +925,7 @@ public:
     tools::Long     GetScaledRowHeight( SCROW nStartRow, SCROW nEndRow, double fScale ) const;
     tools::Long     GetColOffset( SCCOL nCol, bool bHiddenAsZero = true ) const;
     tools::Long     GetRowOffset( SCROW nRow, bool bHiddenAsZero = true ) const;
+    SCCOL           GetColForOffset( tools::Long nOffset, bool bHiddenAsZero = true ) const;
 
     /**
      * Get the last row such that the height of row 0 to the end row is as
