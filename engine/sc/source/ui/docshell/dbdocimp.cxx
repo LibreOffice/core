@@ -191,7 +191,8 @@ bool ScDBDocFunc::DoImport( SCTAB nTab, const ScImportParam& rParam,
         bool bDispose = false;
         if ( !xRowSet.is() )
         {
-            if (ScDPCollection::IsForbiddenUrlDataSource(rParam.aDBName))
+            if (rDocShell.LinkUpdatesRefused()
+                || ScDPCollection::IsForbiddenUrlDataSource(rParam.aDBName))
             {
                 SAL_WARN("sc", "database range source " << rParam.aDBName
                                                         << " is not an allowed source");
