@@ -413,6 +413,10 @@ struct LoginRequest
 };
 
 static void showLoginDialog(const LoginRequest& request);
+static void queueLogin(std::unique_ptr<LoginRequest> request);
+
+// The login the open dialog shows, then the logins that wait for it to close.
+static std::deque<std::unique_ptr<LoginRequest>> waitingLogins;
 
 static HMONITOR primaryMonitor;
 
@@ -2397,8 +2401,7 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
         case CODA_WM_ASKLOGIN:
         {
             std::unique_ptr<LoginRequest> request(reinterpret_cast<LoginRequest*>(wParam));
-            showLoginDialog(*request);
-            request->deferral->Complete();
+            queueLogin(std::move(request));
             return 0;
         }
 
@@ -6974,12 +6977,38 @@ static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationReques
     request.release();
 }
 
+// A login posted while a login dialog is open waits here until it closes.
+static void queueLogin(std::unique_ptr<LoginRequest> request)
+{
+    waitingLogins.push_back(std::move(request));
+    if (waitingLogins.size() > 1)
+    {
+        LOG_DBG("A login waits for the open login dialog");
+        return;
+    }
+
+    while (!waitingLogins.empty())
+    {
+        LoginRequest& next = *waitingLogins.front();
+        showLoginDialog(next);
+        next.deferral->Complete();
+        waitingLogins.pop_front();
+    }
+}
+
 static void showLoginDialog(const LoginRequest& request)
 {
     DocumentTab* account = findTab(request.accountTabId);
     if (!account)
     {
         LOG_DBG("The account window closed before it showed the login dialog");
+        request.args->put_Cancel(TRUE);
+        return;
+    }
+
+    if (account->isLoginRefused)
+    {
+        LOG_DBG("A login was refused: the account window is closing after a refused login");
         request.args->put_Cancel(TRUE);
         return;
     }
