@@ -647,7 +647,7 @@ sal_Int16 ConvertNumberingType(const sal_Int32 nFmt, const sal_Int16 nDefault)
 
 sal_Int16 ConvertCustomNumberFormat(std::u16string_view rFormat)
 {
-    sal_Int16 nRet = -1;
+    sal_Int16 nRet = style::NumberingType::ARABIC;
 
     if (rFormat == u"001, 002, 003, ...")
     {

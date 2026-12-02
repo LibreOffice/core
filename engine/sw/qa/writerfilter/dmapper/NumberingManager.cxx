@@ -10,11 +10,16 @@
 #include <test/unoapi_test.hxx>
 
 #include <comphelper/propertyvalue.hxx>
+#include <comphelper/sequenceashashmap.hxx>
 #include <unotools/streamwrap.hxx>
 
+#include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/container/XEnumerationAccess.hpp>
+#include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/document/XImporter.hpp>
 #include <com/sun/star/document/XFilter.hpp>
+#include <com/sun/star/style/NumberingType.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 
@@ -69,6 +74,28 @@ CPPUNIT_TEST_FIXTURE(Test, testPasteBulletListStyleName)
     // Without the accompanying fix in place, this test would have failed, new character styles were
     // created again and again on each paste.
     CPPUNIT_ASSERT(!xStyles->hasByName(u"WWNum1a"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testUnknownCustomNumberFormat)
+{
+    // Given a list whose first level has a custom number format with no known conversion, and
+    // whose second level is upper roman:
+    // When loading that document:
+    loadFromFile(u"custom-number-format.docx");
+
+    // Then the list keeps all its levels, the second one being upper roman:
+    uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
+    uno::Reference<container::XEnumerationAccess> xParagraphs(xTextDocument->getText(),
+                                                              uno::UNO_QUERY);
+    uno::Reference<beans::XPropertySet> xParagraph(
+        xParagraphs->createEnumeration()->nextElement(), uno::UNO_QUERY);
+    uno::Reference<container::XIndexAccess> xRules(
+        xParagraph->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY);
+    comphelper::SequenceAsHashMap aLevel(xRules->getByIndex(1));
+    // Without the accompanying fix in place, this test would have failed, the load hit the
+    // "Incorrect argument to UNO call" assertion.
+    CPPUNIT_ASSERT_EQUAL(style::NumberingType::ROMAN_UPPER,
+                         aLevel[u"NumberingType"_ustr].get<sal_Int16>());
 }
 }
 
