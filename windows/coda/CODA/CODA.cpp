@@ -209,6 +209,8 @@ struct DocumentTab
     UINT loginCoverDpi = 0;
     // The login was refused before the first page, and the window is closing.
     bool isLoginRefused = false;
+    // Logins posted to the login dialog that the user has not answered yet.
+    int pendingLogins = 0;
     // window.open or a link in another account window opened this window.
     bool isOpenedByPage = false;
     // A page opened this window with no address.
@@ -6935,7 +6937,7 @@ static void hideLoginCover(DocumentTab& account)
 // does. WebView2's prompt answers a login that another address asks for.
 static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationRequestedEventArgs* args)
 {
-    const DocumentTab* account = findTab(accountTabId);
+    DocumentTab* account = findTab(accountTabId);
     if (!account)
     {
         LOG_DBG("The account window closed before its login was posted");
@@ -6975,6 +6977,7 @@ static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationReques
     }
 
     request.release();
+    account->pendingLogins++;
 }
 
 // A login posted while a login dialog is open waits here until it closes.
@@ -6991,6 +6994,9 @@ static void queueLogin(std::unique_ptr<LoginRequest> request)
     {
         LoginRequest& next = *waitingLogins.front();
         showLoginDialog(next);
+
+        if (DocumentTab* account = findTab(next.accountTabId))
+            account->pendingLogins--;
         next.deferral->Complete();
         waitingLogins.pop_front();
     }
@@ -7280,9 +7286,11 @@ static void finishAccountNavigation(int accountTabId,
         LOG_DBG("The account window's page did not load, WebErrorStatus " << status);
 
     // A page that asks for a login ends with this status while the login dialog is open.
-    const bool isLoginPrompted =
+    // So does a page whose 401 wants a Bearer token, which the dialog cannot give.
+    const bool isLoginStatus =
         status == COREWEBVIEW2_WEB_ERROR_STATUS_VALID_AUTHENTICATION_CREDENTIALS_REQUIRED;
-    if (isLoginPrompted)
+    const bool isLoginPending = account->pendingLogins > 0;
+    if (isLoginStatus && isLoginPending)
     {
         LOG_DBG("The account window waits for the user to log in");
         return;
