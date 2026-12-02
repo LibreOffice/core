@@ -10,6 +10,7 @@
 #include <atomic>
 #include <cctype>
 #include <charconv>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -7955,6 +7956,17 @@ struct HttpResult
 {
     int statusCode;
     std::string body;
+    // The Location header of a redirect that the request did not follow.
+    std::string location;
+};
+
+// The defaults change nothing. A reply larger than maxBodyBytes, or one that is
+// still arriving at the deadline, is dropped as if no response came.
+struct HttpLimits
+{
+    bool followRedirects = true;
+    std::size_t maxBodyBytes = 0;
+    std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::time_point::max();
 };
 
 // Perform a blocking HTTP request with WinHTTP. The desktop app has no COOL net
@@ -7963,7 +7975,7 @@ struct HttpResult
 // the Authorization header value (e.g. "Bearer <key>").
 HttpResult winHttpRequest(const wchar_t* verb, const std::string& url,
                           const std::string& authHeader, const std::string& body,
-                          int timeoutSeconds)
+                          int timeoutSeconds, const HttpLimits& limits = HttpLimits())
 {
     HttpResult result{ ai::HttpConnectFailed, std::string() };
 
@@ -8008,6 +8020,30 @@ HttpResult winHttpRequest(const wchar_t* verb, const std::string& url,
         return result;
     }
 
+    if (!limits.followRedirects)
+    {
+        DWORD policy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
+        const BOOL isSet = WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY, &policy, sizeof(policy));
+        if (!isSet)
+        {
+            LOG_ERR("A request was not sent: WinHTTP would follow its redirects");
+            WinHttpCloseHandle(request);
+            WinHttpCloseHandle(connection);
+            WinHttpCloseHandle(session);
+            return result;
+        }
+    }
+
+    // WinHttpSetTimeouts leaves the wait for the response headers at its own default.
+    const bool hasDeadline = limits.deadline != std::chrono::steady_clock::time_point::max();
+    if (hasDeadline)
+    {
+        const auto remaining = limits.deadline - std::chrono::steady_clock::now();
+        const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(remaining);
+        DWORD leftMs = static_cast<DWORD>(std::clamp<long long>(left.count(), 1, MAXDWORD));
+        WinHttpSetOption(request, WINHTTP_OPTION_RECEIVE_RESPONSE_TIMEOUT, &leftMs, sizeof(leftMs));
+    }
+
     std::wstring headers = L"Content-Type: application/json\r\n";
     if (!authHeader.empty())
         headers += L"Authorization: " + Util::string_to_wide_string(authHeader) + L"\r\n";
@@ -8039,6 +8075,22 @@ HttpResult winHttpRequest(const wchar_t* verb, const std::string& url,
                         WINHTTP_NO_HEADER_INDEX);
     result.statusCode = static_cast<int>(statusCode);
 
+    const bool isRedirect = statusCode >= 300 && statusCode < 400;
+    DWORD locationBytes = 0;
+    if (isRedirect && !limits.followRedirects)
+        WinHttpQueryHeaders(request, WINHTTP_QUERY_LOCATION, WINHTTP_HEADER_NAME_BY_INDEX,
+                            WINHTTP_NO_OUTPUT_BUFFER, &locationBytes, WINHTTP_NO_HEADER_INDEX);
+
+    std::wstring location(locationBytes / sizeof(wchar_t), L'\0');
+    const bool hasLocation = locationBytes > 0
+        && WinHttpQueryHeaders(request, WINHTTP_QUERY_LOCATION, WINHTTP_HEADER_NAME_BY_INDEX,
+                               location.data(), &locationBytes, WINHTTP_NO_HEADER_INDEX);
+    if (hasLocation)
+    {
+        location.resize(std::wcslen(location.c_str()));
+        result.location = Util::wide_string_to_string(location);
+    }
+
     DWORD available = 0;
     do
     {
@@ -8051,12 +8103,74 @@ HttpResult winHttpRequest(const wchar_t* verb, const std::string& url,
             break;
         chunk.resize(read);
         result.body += chunk;
+
+        const bool isTooLarge = limits.maxBodyBytes > 0 && result.body.size() > limits.maxBodyBytes;
+        if (isTooLarge)
+            LOG_WRN("A response was dropped: it is at least " << result.body.size()
+                    << " bytes, over the limit of " << limits.maxBodyBytes << " bytes");
+
+        const bool isLate = std::chrono::steady_clock::now() > limits.deadline;
+        if (isLate)
+            LOG_WRN("A response was dropped: it was still arriving at its deadline");
+
+        if (isTooLarge || isLate)
+        {
+            result.statusCode = ai::HttpNoResponse;
+            result.body.clear();
+            break;
+        }
     } while (available > 0);
 
     WinHttpCloseHandle(request);
     WinHttpCloseHandle(connection);
     WinHttpCloseHandle(session);
     return result;
+}
+
+// Redirects followed within a site, such as Nextcloud's to /index.php/.well-known/.
+constexpr int HTTP_MAX_REDIRECTS_WITHIN_SITE = 3;
+
+// A redirect to another site stops the request before anything reaches that site.
+HttpResult winHttpGetWithinSite(const std::string& site, std::string address, int stepTimeoutSeconds, const HttpLimits& limits)
+{
+    HttpLimits stepLimits = limits;
+    stepLimits.followRedirects = false;
+
+    for (int redirects = 0; redirects <= HTTP_MAX_REDIRECTS_WITHIN_SITE; ++redirects)
+    {
+        if (std::chrono::steady_clock::now() >= limits.deadline)
+        {
+            LOG_WRN("A request stopped: it ran past its deadline");
+            return HttpResult{ ai::HttpNoResponse, std::string() };
+        }
+
+        // A request that starts close to the deadline gets only the time left for each step.
+        const auto left = std::chrono::duration_cast<std::chrono::seconds>(limits.deadline - std::chrono::steady_clock::now());
+        const int seconds = static_cast<int>(std::clamp<long long>(left.count(), 1, stepTimeoutSeconds));
+        HttpResult result = winHttpRequest(L"GET", address, "", "", seconds, stepLimits);
+        const bool isRedirect = result.statusCode >= 300 && result.statusCode < 400;
+        if (!isRedirect || result.location.empty())
+            return result;
+
+        try
+        {
+            address = Poco::URI(Poco::URI(address), result.location).toString();
+        }
+        catch (const Poco::SyntaxException&)
+        {
+            LOG_WRN("A request stopped: its redirect is not a valid URI");
+            return HttpResult{ ai::HttpNoResponse, std::string() };
+        }
+
+        if (!Uri::isWithinSite(site, address))
+        {
+            LOG_WRN("A request stopped: it redirects to another site");
+            return HttpResult{ ai::HttpNoResponse, std::string() };
+        }
+    }
+
+    LOG_WRN("A request stopped: it redirects too many times");
+    return HttpResult{ ai::HttpNoResponse, std::string() };
 }
 
 // Register the AI chat HTTP transport. AIChatSession reaches the provider
