@@ -2903,6 +2903,8 @@ class UIManager extends window.L.Control {
 	 * @param infinite - If true, shows an indeterminate progress bar.
 	 * @param focusAction - Whether the action button takes the keyboard focus when it appears.
 	 * @param onDismiss - Callback to execute when the user closes it with the dismiss button.
+	 * @param avatarViewId - The view whose user's avatar shows before the label. No avatar when
+	 *     undefined.
 	 */
 	showSnackbar(
 		label: string,
@@ -2913,9 +2915,10 @@ class UIManager extends window.L.Control {
 		withDismiss?: boolean,
 		focusAction: boolean = true,
 		onDismiss?: () => void,
+		avatarViewId?: number,
 	): void {
 		JSDialog.SnackbarController.showSnackbar(label, action, callback, timeout, hasProgress, withDismiss,
-			undefined, focusAction, onDismiss);
+			undefined, focusAction, onDismiss, avatarViewId);
 	}
 
 	/**

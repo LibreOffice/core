@@ -28,6 +28,8 @@ type SnackbarData = {
 	focusAction: boolean;
 	// Called when the user closes the snackbar with its Dismiss button.
 	onDismiss: (() => void) | undefined;
+	// The view whose user's avatar shows before the label, or undefined for no avatar.
+	avatarViewId: number | undefined;
 };
 
 class SnackbarController {
@@ -140,6 +142,7 @@ class SnackbarController {
 		infinite: boolean | undefined,
 		focusAction: boolean = true,
 		onDismiss?: () => void,
+		avatarViewId?: number,
 	) {
 		// A snackbar shows only once the page has its dialog control.
 		if (!app.socket || !app.map || !app.map.jsdialog) return;
@@ -154,6 +157,7 @@ class SnackbarController {
 			infinite: infinite,
 			focusAction: focusAction,
 			onDismiss: onDismiss,
+			avatarViewId: avatarViewId,
 		});
 
 		this.scheduleSnackbar();
@@ -208,6 +212,13 @@ class SnackbarController {
 						:	'snackbar-container',
 					type: 'container',
 					children: [
+						snackbarData.avatarViewId !== undefined ?
+							{
+								id: 'snackbar-avatar',
+								type: 'image',
+								text: '',
+							}
+						:	{},
 						snackbarData.action ?
 							{
 								id: labelId,
@@ -295,6 +306,28 @@ class SnackbarController {
 			textMsg: 'jsdialog: ' + JSON.stringify(json),
 			callback: builderCallback,
 		});
+
+		// The snackbar joins the document in a layouting task, and this one runs after it.
+		const avatarViewId = snackbarData.avatarViewId;
+		if (avatarViewId !== undefined)
+			app.layoutingService.appendLayoutingTask(() =>
+				this.showAvatar(avatarViewId),
+			);
+	}
+
+	private showAvatar(viewId: number) {
+		const avatar = document.getElementById(
+			'snackbar-avatar',
+		) as HTMLImageElement | null;
+		if (!avatar) return;
+
+		avatar.classList.add('avatar-img');
+		app.LOUtil.setUserImage(avatar, app.map, viewId);
+		// If the user has left keep the ring of the default colour.
+		if (app.map._viewInfo[viewId])
+			avatar.style.borderColor = app.LOUtil.rgbToHex(
+				app.map.getViewColor(viewId),
+			);
 	}
 
 	// value should be in range 0-100

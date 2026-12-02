@@ -3976,6 +3976,16 @@ button.has-img img {
 	filter: brightness(0) invert(1);
 }
 
+/* The avatar of a user, before the label of the snackbar. It is as big as the image of a button. */
+.snackbar.jsdialog-container #snackbar-avatar {
+	box-sizing: border-box;
+	width: var(--btn-img-size);
+	height: var(--btn-img-size);
+	margin-left: 12px;
+	object-fit: cover;
+	background-color: var(--color-background-lighter);
+}
+
 /* toolbuttons */
 .jsdialog .ui-content.unobutton {
 	height: var(--btn-size);
