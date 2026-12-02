@@ -4074,6 +4074,45 @@ void COKitDocumentImpl::setBlockedCommandList(int nViewId, const char* blockedCo
     KitHelper::setBlockedCommandList(nViewId, blockedCommandList);
 }
 
+/// The container view of rViewShell when it is an inplace active spreadsheet or formula, otherwise
+/// rViewShell itself.
+static const SfxViewShell& lcl_getContainerViewShell(const SfxViewShell& rViewShell)
+{
+    if (const SfxViewShell* pContainer = KitCalcHelper::FindContainerViewShell(rViewShell))
+        return *pContainer;
+    if (const SfxViewShell* pContainer = KitStarMathHelper::FindContainerViewShell(&rViewShell))
+        return *pContainer;
+    return rViewShell;
+}
+
+/// Whether rWindow belongs to pViewShell. A window that belongs to the application belongs to every
+/// view.
+static bool lcl_isKitWindowOfView(vcl::Window& rWindow, const SfxViewShell* pViewShell)
+{
+    VclPtr<vcl::Window> pNotifierWindow = rWindow.GetParentWithKitNotifier();
+    if (!pNotifierWindow)
+        return false;
+    const vcl::ICOKitNotifier* pNotifier = pNotifierWindow->GetKitNotifier();
+    if (pNotifier == GetpApp())
+        return true;
+    if (!pViewShell)
+        return false;
+    if (pNotifier == pViewShell)
+        return true;
+    const SfxViewShell* pOwnerViewShell = dynamic_cast<const SfxViewShell*>(pNotifier);
+    return pOwnerViewShell
+           && &lcl_getContainerViewShell(*pOwnerViewShell)
+                  == &lcl_getContainerViewShell(*pViewShell);
+}
+
+static VclPtr<vcl::Window> lcl_findKitWindowOfCurrentView(vcl::KitWindowId nKitWindowId)
+{
+    VclPtr<vcl::Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
+    if (pWindow && !lcl_isKitWindowOfView(*pWindow, SfxViewShell::Current()))
+        return nullptr;
+    return pWindow;
+}
+
 void COKitDocumentImpl::postWindowExtTextInputEvent(unsigned nWindowId,
                                                     COKitExtTextInputType eType, const char* pText)
 {
@@ -4094,7 +4133,7 @@ void COKitDocumentImpl::postWindowExtTextInputEvent(unsigned nWindowId,
     }
     else
     {
-        pWindow = vcl::Window::FindKitWindow(nWindowId);
+        pWindow = lcl_findKitWindowOfCurrentView(nWindowId);
     }
 
     if (!pWindow)
@@ -4128,7 +4167,7 @@ void COKitDocumentImpl::removeTextContext(unsigned nKitWindowId, int nCharBefore
     }
     else
     {
-        pWindow = vcl::Window::FindKitWindow(nKitWindowId);
+        pWindow = lcl_findKitWindowOfCurrentView(nKitWindowId);
     }
 
     if (!pWindow)
@@ -4178,7 +4217,7 @@ void COKitDocumentImpl::postWindowKeyEvent(unsigned nKitWindowId, COKitKeyEventT
     auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
-    VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
+    VclPtr<Window> pWindow = lcl_findKitWindowOfCurrentView(nKitWindowId);
     if (!pWindow)
     {
         SetLastExceptionMsg(u"Document doesn't support dialog rendering, or window not found."_ustr);
@@ -4402,7 +4441,9 @@ public:
 } // anonymous namespace
 
 
-static void lcl_sendDialogEvent(unsigned long long int nWindowId, const char* pArguments)
+/// pViewShell is the view of the client that sends the event, or null for a client with no view.
+static void lcl_sendDialogEvent(unsigned long long int nWindowId, const char* pArguments,
+                                const SfxViewShell* pViewShell)
 {
     SolarMutexGuard aGuard;
 
@@ -4416,7 +4457,7 @@ static void lcl_sendDialogEvent(unsigned long long int nWindowId, const char* pA
         return;
     }
 
-    const sal_uInt64 nCurrentShellId = reinterpret_cast<sal_uInt64>(SfxViewShell::Current());
+    const sal_uInt64 nCurrentShellId = reinterpret_cast<sal_uInt64>(pViewShell);
 
     try
     {
@@ -4437,6 +4478,13 @@ static void lcl_sendDialogEvent(unsigned long long int nWindowId, const char* pA
             sWindowId = sCurrentShellId + "quickfind";
         if (nWindowId == static_cast<unsigned long long int>(-6))
             sWindowId = sCurrentShellId + "notespanel";
+
+        VclPtr<vcl::Window> pWindow = vcl::Window::FindKitWindow(nWindowId);
+        if (pWindow && !lcl_isKitWindowOfView(*pWindow, pViewShell))
+        {
+            SAL_WARN("kit", "sendDialogEvent: window " << nWindowId << " is not of this view");
+            return;
+        }
 
         // dialogs send own id but notebookbar and sidebar controls are remembered by SfxViewShell id
         if (jsdialog::ExecuteAction(sWindowId, sControlId, aMap))
@@ -4464,7 +4512,7 @@ static void lcl_sendDialogEvent(unsigned long long int nWindowId, const char* pA
             return;
         // this is needed for dialogs shown before document is loaded: MacroWarning dialog, etc...
         // these dialogs are created with WindowId "0"
-        if (!SfxViewShell::Current() && jsdialog::ExecuteAction(u"0"_ustr, sControlId, aMap))
+        if (!pViewShell && jsdialog::ExecuteAction(u"0"_ustr, sControlId, aMap))
             return;
 
         SAL_WARN(
@@ -4485,12 +4533,12 @@ static void lcl_sendDialogEvent(unsigned long long int nWindowId, const char* pA
 void COKitDocumentImpl::sendDialogEvent(unsigned long long int nWindowId, const char* pArguments)
 {
     auto const scope = createRemoteDocumentScope();
-    lcl_sendDialogEvent(nWindowId, pArguments);
+    lcl_sendDialogEvent(nWindowId, pArguments, SfxViewShell::Current());
 }
 
 void COKitImpl::sendDialogEvent(unsigned long long int nWindowId, const char* pArguments)
 {
-    lcl_sendDialogEvent(nWindowId, pArguments);
+    lcl_sendDialogEvent(nWindowId, pArguments, nullptr);
 }
 
 static void reInitDictionaryList()
@@ -5488,7 +5536,7 @@ void COKitDocumentImpl::postWindowMouseEvent(unsigned nKitWindowId, COKitMouseEv
     auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
-    VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
+    VclPtr<Window> pWindow = lcl_findKitWindowOfCurrentView(nKitWindowId);
     if (!pWindow)
     {
         SetLastExceptionMsg(u"Document doesn't support dialog rendering, or window not found."_ustr);
@@ -5527,7 +5575,7 @@ void COKitDocumentImpl::postWindowGestureEvent(unsigned nKitWindowId, const char
     auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
-    VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
+    VclPtr<Window> pWindow = lcl_findKitWindowOfCurrentView(nKitWindowId);
     if (!pWindow)
     {
         SetLastExceptionMsg(u"Document doesn't support dialog rendering, or window not found."_ustr);
@@ -5581,7 +5629,7 @@ void COKitDocumentImpl::setWindowTextSelection(unsigned nKitWindowId, bool swap,
     auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
-    VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
+    VclPtr<Window> pWindow = lcl_findKitWindowOfCurrentView(nKitWindowId);
     if (!pWindow)
     {
         SetLastExceptionMsg(u"Document doesn't support dialog rendering, or window not found."_ustr);
@@ -11202,6 +11250,13 @@ static void doc_paintWindowForView(COKitDocument* pThis, unsigned nKitWindowId,
     if (viewId >= 0)
         doc_setView(pThis, viewId);
 
+    if (!lcl_isKitWindowOfView(*pWindow, SfxViewShell::Current()))
+    {
+        comphelper::COKit::setDialogPainting(false);
+        SetLastExceptionMsg(u"Document doesn't support dialog rendering, or window not found."_ustr);
+        return;
+    }
+
     // Setup cairo (or CoreGraphics, in the iOS case) to draw with the changed DPI scale (and return
     // back to 1.0 when the painting finishes)
     comphelper::ScopeGuard dpiScaleGuard([]() { comphelper::COKit::setDPIScale(1.0); });
@@ -11257,7 +11312,7 @@ static void doc_postWindow(COKitDocument* /*pThis*/, unsigned nKitWindowId,
     SolarMutexGuard aGuard;
     SetLastExceptionMsg();
 
-    VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
+    VclPtr<Window> pWindow = lcl_findKitWindowOfCurrentView(nKitWindowId);
     if (!pWindow)
     {
         SetLastExceptionMsg(u"Document doesn't support dialog rendering, or window not found."_ustr);
@@ -11430,7 +11485,7 @@ void COKitDocumentImpl::resizeWindow(unsigned nKitWindowId, const int nWidth, co
     auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
-    VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
+    VclPtr<Window> pWindow = lcl_findKitWindowOfCurrentView(nKitWindowId);
     if (!pWindow)
     {
         SetLastExceptionMsg(u"Document doesn't support dialog resizing, or window not found."_ustr);
