@@ -7001,6 +7001,13 @@ static void finishSignIn(HWND hWnd, int accountTabId, ICoreWebView2* webView,
     account->signInWnd = nullptr;
     PostMessageW(hWnd, WM_CLOSE, 0, 0);
 
+    // Loading would replace the page and the editor frame in it, with the document's unsaved edits.
+    if (account->editorFrame)
+    {
+        LOG_INF("The sign-in is done, and the page with the open document stays");
+        return;
+    }
+
     account->accountOrigin = origin;
     LOG_INF("The sign-in is done, so the account window loads its page");
     account->webView->Navigate(address.get());
