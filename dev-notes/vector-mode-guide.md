@@ -26,6 +26,7 @@ Start it with the environment variable CODA_VECTOR set to anything, for example:
 | CODA_VECTOR=1 | Opens Draw and Impress documents in vector mode. Any value that is not empty does. |
 | ACTIVATE_ADVANCED_DIAGRAM_FEATURES=1 | Also needed to work on diagrams one object at a time; without it a diagram is a plain group. Put it in front the same way. |
 | --edit | Opens the document ready to edit. Without it the document opens read-only, and no handles are shown. |
+| --webgl=on, --webgl=off | Starts with the 3D scenes drawn with WebGL in the page (on), or as the engine's pictures (off), as the switch Client 3D (WebGL) in the debug panel does. Without it they start as the engine's pictures. |
 | --debug | Writes trace output to the terminal, for finding faults; not needed to use it. |
 
 A full line for diagrams:

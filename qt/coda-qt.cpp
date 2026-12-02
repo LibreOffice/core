@@ -61,6 +61,7 @@
 
 #include <algorithm>
 #include <clocale>
+#include <cstdio>
 #include <cstring>
 #include <langinfo.h>
 #include <optional>
@@ -322,6 +323,11 @@ int main(int argc, char** argv)
         QStringList() << "edit",
         "Open a document ready to edit, rather than read-only with an Edit button."
     );
+    QCommandLineOption webGLOption(
+        QStringList() << "webgl",
+        "Draw 3D scenes with WebGL in the page (on), or as pictures from the engine (off).",
+        "on|off"
+    );
     QCommandLineOption logLevelOption(
         QStringList() << "log-level",
         "Set log level (none, fatal, critical, error, warning, notice, information, debug, trace).",
@@ -353,6 +359,7 @@ int main(int argc, char** argv)
     argParser.addOption(debugOption);
     argParser.addOption(forcedReadOnlyOption);
     argParser.addOption(editOption);
+    argParser.addOption(webGLOption);
     argParser.addOption(logLevelOption);
     argParser.addOption(logDisabledAreasOption);
     argParser.addOption(textDocumentOption);
@@ -376,6 +383,19 @@ int main(int argc, char** argv)
     bool forcedReadOnly = argParser.isSet(forcedReadOnlyOption);
     CODAConfig::instance().setForcedReadOnly(forcedReadOnly);
     CODAConfig::instance().setStartInEditMode(argParser.isSet(editOption));
+    if (argParser.isSet(webGLOption))
+    {
+        const QString webGL = argParser.value(webGLOption).toLower();
+        if (webGL == "on")
+            CODAConfig::instance().setWebGL(true);
+        else if (webGL == "off")
+            CODAConfig::instance().setWebGL(false);
+        else
+        {
+            std::fprintf(stderr, "--webgl takes on or off, not %s\n", webGL.toUtf8().constData());
+            return 1;
+        }
+    }
 
     Log::initialize(QApplication::applicationName().toStdString(), logLevel);
     Log::setDisabledAreas(argParser.value(logDisabledAreasOption).toStdString());

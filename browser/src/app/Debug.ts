@@ -129,6 +129,10 @@ class DebugManager {
 	private logTrace: boolean;
 
 	public messageDelayOn: boolean;
+	/// whether 3D scenes are drawn in the page with WebGL
+	public webGLOn: boolean;
+	/// whether they are where the document does not say
+	private static readonly webGLByDefault: boolean = false;
 	/// The delay of the messages in each direction, in milliseconds.
 	public get messageDelayMs(): number {
 		return this._messageDelayMs;
@@ -189,6 +193,13 @@ class DebugManager {
 		this.messageDelayOn = startingRoundTrip > 0;
 		if (this.messageDelayOn) this._messageDelayMs = startingRoundTrip / 2;
 		this.predictedCaretOn = false;
+
+		// 3D scenes are drawn with WebGL from the start where the document asks for it, or by
+		// default, and the panel shows the switch so
+		const webGL = window.coolParams.get('webgl');
+		this.webGLOn =
+			webGL === '' ? DebugManager.webGLByDefault : webGL === 'true';
+		cool.Scene3DPainter.setOn(this.webGLOn);
 
 		// The local cell cursor starts out as the vector switch does, unless
 		// the document was opened with a parameter of its own.
@@ -612,14 +623,16 @@ class DebugManager {
 			this._addDebugTool({
 				name: 'Client 3D (WebGL)',
 				category: 'Display',
-				startsOn: false,
+				startsOn: self.webGLOn,
 				dependsOn: 'Vector',
 				keepOnClose: true,
 				onAdd: function () {
+					self.webGLOn = true;
 					cool.Scene3DPainter.setOn(true);
 					app.sectionContainer.requestReDraw();
 				},
 				onRemove: function () {
+					self.webGLOn = false;
 					cool.Scene3DPainter.setOn(false);
 					app.sectionContainer.requestReDraw();
 				},

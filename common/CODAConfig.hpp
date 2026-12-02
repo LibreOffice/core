@@ -19,6 +19,7 @@
 
 #include <climits>
 #include <cstdlib>
+#include <optional>
 
 class CODAConfig
 {
@@ -29,6 +30,10 @@ class CODAConfig
 
     // Start ready to edit, for the --edit flag.
     bool _startInEditMode = false;
+
+    // Whether 3D scenes are drawn in the page with WebGL, as the --webgl option says; nothing
+    // where it is not given, and the page goes by its own default.
+    std::optional<bool> _webGL;
 
 public:
     static CODAConfig& instance()
@@ -44,6 +49,11 @@ public:
     // otherwise, with the Edit button waiting to be pressed.
     bool startsInEditMode() const { return _startInEditMode; }
     void setStartInEditMode(bool value) { _startInEditMode = value; }
+
+    // Whether a document starts with its 3D scenes drawn in the page with WebGL (true) or as the
+    // engine's pictures (false), or nothing where the page decides.
+    std::optional<bool> webGL() const { return _webGL; }
+    void setWebGL(std::optional<bool> value) { _webGL = value; }
 
     // Whether a Draw or Impress document is drawn from vector primitives instead of tiles.
     // CODA_VECTOR asks for that when it holds anything.
