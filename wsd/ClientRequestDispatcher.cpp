@@ -1043,6 +1043,16 @@ ssize_t ClientRequestDispatcher::readHeader(const std::shared_ptr<StreamSocket>&
     // Find the end of the header, if any.
     static constexpr std::string_view marker("\r\n\r\n");
     const auto headerSize = buffer.find(marker, _headerPos);
+    if ((headerSize == std::string_view::npos ? buffer.size() : headerSize) >
+        static_cast<std::size_t>(http::Header::MaxHeaderLen))
+    {
+        LOG_DBG("parseHeader: the header is longer than " << http::Header::MaxHeaderLen
+                                                          << " bytes, refusing the request");
+        _headerPos = 0;
+        HttpHelper::sendErrorAndShutdown(http::StatusCode::RequestHeaderFieldsTooLarge, socket);
+        return -1;
+    }
+
     if (headerSize == std::string_view::npos)
     {
         // A partial marker could span the boundary, so back up by marker.size()-1.

@@ -258,11 +258,40 @@ public:
         }
     }
 
+    /// A request whose header is longer than http::Header::MaxHeaderLen gets 431 Request Header
+    /// Fields Too Large, also while its end has not arrived.
+    void testHeaderTooLarge()
+    {
+        TST_LOG("testHeaderTooLarge");
+
+        std::shared_ptr<Poco::Net::StreamSocket> socket = createRawSocket();
+
+        std::string request = "GET /hosting/discovery HTTP/1.1\r\n"
+                              "Host: localhost:9980\r\n";
+        const std::string field = "X-Filler: " + std::string(1000, 'a') + "\r\n";
+        while (request.size() <= static_cast<std::size_t>(http::Header::MaxHeaderLen))
+            request += field;
+
+        TST_LOG("Sending " << request.size() << " bytes of header with no end");
+        socket->sendBytes(request.data(), NumUtil::narrowing<int>(request.size()));
+
+        char buffer[4096] = { 0, };
+        const int got = socket->receiveBytes(buffer, sizeof(buffer));
+        LOK_ASSERT_MESSAGE("Expected a response", got > 0);
+
+        http::Response httpResponse;
+        LOK_ASSERT_MESSAGE("Expected to receive valid data",
+                           httpResponse.readData(buffer, got) > 0);
+        LOK_ASSERT_EQUAL(http::StatusCode::RequestHeaderFieldsTooLarge,
+                         httpResponse.statusLine().statusCode());
+    }
+
     void invokeWSDTest() override
     {
         testChunks();
         testContinue();
         testFormatIsOneExtension();
+        testHeaderTooLarge();
         TST_LOG("All tests passed.");
         exitTest(TestResult::Ok);
     }
