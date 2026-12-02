@@ -68,6 +68,13 @@ bool setTextCursor(SfxViewShell& rViewShell, vcl::ITiledRenderable* pDocument,
     return false;
 }
 
+bool isTextEdit(const SfxViewShell& rViewShell)
+{
+    const SdrView* pDrawView = rViewShell.GetDrawView();
+    return (pDrawView && pDrawView->IsTextEdit())
+           || svx::vector::inPlaceTextEditOf(rViewShell) != nullptr;
+}
+
 void setCellCursor(SfxViewShell& rViewShell, std::u16string_view aCommand)
 {
     const std::map<OUString, OUString> aParams = KitHelper::parseCommandParameters(aCommand);

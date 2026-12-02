@@ -322,6 +322,7 @@ public:
     void testTextCursorAtUnknownObjectInPresentation();
     void testTextCursorAfterTextEditEndedInPresentation();
     void testTextCursorWithoutTextEditInSpreadsheet();
+    void testTextCursorAtUnknownObjectInWriterShape();
     void testRedlineWriter();
     void testRedlineCalc();
     void testPaintPartTile();
@@ -485,6 +486,7 @@ public:
     CPPUNIT_TEST(testTextCursorAtUnknownObjectInPresentation);
     CPPUNIT_TEST(testTextCursorAfterTextEditEndedInPresentation);
     CPPUNIT_TEST(testTextCursorWithoutTextEditInSpreadsheet);
+    CPPUNIT_TEST(testTextCursorAtUnknownObjectInWriterShape);
     CPPUNIT_TEST(testRedlineWriter);
     CPPUNIT_TEST(testRedlineCalc);
     CPPUNIT_TEST(testPaintPartTile);
@@ -3740,6 +3742,41 @@ void DesktopKitTest::testTextCursorWithoutTextEditInSpreadsheet()
     // Then no caret is reported. Without the fix in place, this test would have crashed: a
     // spreadsheet view was asked for a caret update that it does not give.
     CPPUNIT_ASSERT_EQUAL(-1, aView.m_nOwnCursorIndex);
+}
+
+void DesktopKitTest::testTextCursorAtUnknownObjectInWriterShape()
+{
+    // Given a Writer view that typed into a new rectangle, its caret in the rectangle and the
+    // cursor of the text at the start of the empty page:
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    Scheduler::ProcessEventsToIdle();
+    pDocument->postUnoCommand(".uno:BasicShapes.rectangle", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+    pDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::RETURN);
+    pDocument->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::RETURN);
+    Scheduler::ProcessEventsToIdle();
+    for (char c : { 'a', 'b', 'c' })
+    {
+        pDocument->postKeyEvent(COKitKeyEventType::DOWN, c, 0);
+        pDocument->postKeyEvent(COKitKeyEventType::UP, c, 0);
+    }
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(SfxViewShell::Current()->GetDrawView()->IsTextEdit());
+    CPPUNIT_ASSERT_EQUAL(3, aView.m_nOwnCursorIndex);
+    aView.m_nOwnCursorIndex = -1;
+
+    // When the client puts the caret into an object that the document does not have:
+    pDocument->postUnoCommand(".uno:SetTextCursor?object=999999&paragraph=0&index=0", nullptr,
+                              false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the rectangle still edits its text, and the view is told last that its caret is in
+    // the rectangle. Without the fix in place, this test would have failed: the cursor of the
+    // text of the page was sent after the caret of the rectangle.
+    CPPUNIT_ASSERT(SfxViewShell::Current()->GetDrawView()->IsTextEdit());
+    CPPUNIT_ASSERT_EQUAL(3, aView.m_nOwnCursorIndex);
 }
 
 void DesktopKitTest::testPaintPartTile()

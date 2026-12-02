@@ -4939,10 +4939,13 @@ void COKitDocumentImpl::postUnoCommand(const char* pCommand, const char* pArgume
             const auto aHandler = mpCallbackFlushHandlers.find(pViewShell->GetViewShellId().get());
             if (aHandler != mpCallbackFlushHandlers.end() && aHandler->second)
                 aHandler->second->resendVisibleCursor();
-            // A presentation or spreadsheet view does not give its caret as an update. There a
-            // running text edit of a drawing object already showed its caret again, and without
-            // one there is no caret to report.
-            if (doc_getDocumentType(this) == COKitDocumentType::TEXT)
+            // A presentation or spreadsheet view does not give its caret as an update. A running
+            // text edit of a drawing object already showed its caret again, in Writer too, where
+            // the cursor of the text would come after it and take its place. Without a text edit,
+            // only Writer has a caret to report. The text edit is checked after setTextCursor, as
+            // Writer may have ended it there.
+            if (doc_getDocumentType(this) == COKitDocumentType::TEXT
+                && !kitcommand::isTextEdit(*pViewShell))
                 KitHelper::notifyUpdatePerViewId(*pViewShell,
                                                  COKitCallbackType::INVALIDATE_VISIBLE_CURSOR);
         }

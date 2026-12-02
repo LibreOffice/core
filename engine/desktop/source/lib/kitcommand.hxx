@@ -29,6 +29,10 @@ namespace kitcommand
 bool setTextCursor(SfxViewShell& rViewShell, vcl::ITiledRenderable* pDocument,
                    std::u16string_view aCommand);
 
+// Whether rViewShell runs the text edit of a drawing object, also one inside an object it holds
+// active in place.
+bool isTextEdit(const SfxViewShell& rViewShell);
+
 /**
  * Put the cell cursor with an optional selection from the view,
  * via .uno:SetCellCursor command.  The command requires the part, col and row
