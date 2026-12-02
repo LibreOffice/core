@@ -207,6 +207,10 @@ public:
 
     // if DisableActiveContent configuration option is set, this has no effect
     void setUserAllowsLinkUpdate(bool bNew);
+
+    // From now on, link updates are refused (getUserAllowsLinkUpdate returns false, and
+    // setUserAllowsLinkUpdate has no effect):
+    void refuseLinkUpdates();
 };
 
 }
