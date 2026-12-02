@@ -37,11 +37,13 @@ export function copyFixture(fixture: string): string {
  * Obj-C class plus an "Open" button by title.  On Windows they target
  * the control IDs of the common file dialog: 1148 is the file name box
  * and 1 the Open button.
+ * The Qt ones match visible, enabled elements only, so the Open button
+ * is the first match once a file name is typed, and Cancel before that.
  */
 const FILE_DIALOG_SELECTORS: { [platform: string]: { file: string; open: string } } = {
 	qt: {
-		file: '//*[@accessibility-id="QApplication.QFileDialog.fileNameEdit"]',
-		open: '//*[@accessibility-id="QApplication.QFileDialog.buttonBox.QPushButton"]',
+		file: '~QApplication.QFileDialog.fileNameEdit',
+		open: '~QApplication.QFileDialog.buttonBox.QPushButton',
 	},
 	macos: {
 		file: '//*[@accessibility-id="open-panel"]',
