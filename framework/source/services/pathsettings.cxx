@@ -19,6 +19,7 @@
 
 #include <sal/config.h>
 
+#include <algorithm>
 #include <string_view>
 #include <utility>
 #include <unordered_map>
@@ -1190,13 +1191,7 @@ void PathSettings::impl_setPathValue(std::unique_lock<std::mutex>& g,
 // static
 bool PathSettings::impl_isValidPath(const std::vector<OUString>& lPath)
 {
-    for (auto const& path : lPath)
-    {
-        if (! impl_isValidPath(path))
-            return false;
-    }
-
-    return true;
+    return std::ranges::all_of(lPath, [](std::u16string_view sPath) { return impl_isValidPath(sPath); });
 }
 
 // static
