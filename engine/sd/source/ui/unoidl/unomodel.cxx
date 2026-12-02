@@ -2516,6 +2516,36 @@ bool SdXImpressDocument::recordVectorPaintOrder(const SdrPage& rPage,
     return bMoved;
 }
 
+std::unordered_set<sal_uInt64>
+SdXImpressDocument::recordVectorParents(const SdrPage& rPage,
+                                        std::unordered_map<sal_uInt64, sal_uInt64>&& rParentOf)
+{
+    VectorPartState& rState = maVectorParts.get(vectorPartKeyOf(rPage));
+    std::unordered_set<sal_uInt64> aChanged;
+    if (rState.moParentOf)
+    {
+        const std::unordered_map<sal_uInt64, sal_uInt64>& rBefore = *rState.moParentOf;
+        for (const auto& [nObject, nParent] : rParentOf)
+        {
+            const auto aBefore = rBefore.find(nObject);
+            if (aBefore == rBefore.end())
+                aChanged.insert(nParent);
+            else if (aBefore->second != nParent)
+            {
+                aChanged.insert(nParent);
+                aChanged.insert(aBefore->second);
+            }
+        }
+        for (const auto& [nObject, nParent] : rBefore)
+            if (!rParentOf.contains(nObject))
+                aChanged.insert(nParent);
+        // the page is no group, its own entry is looked at on its own terms
+        aChanged.erase(0);
+    }
+    rState.moParentOf = std::move(rParentOf);
+    return aChanged;
+}
+
 namespace
 {
 /// The id of the entry that stands for the page itself. The unique id of an object counts up
@@ -4050,20 +4080,22 @@ private:
 
         // The paint order is compared as a whole. Raising an object above another announces a
         // change on that object alone and its own content stands still, so the order is the
-        // only place the move shows. A group that lost or gained a member is looked at with it.
+        // only place the move shows. A group that lost or gained a member is looked at with it,
+        // the other groups keep their content.
         std::vector<sal_uInt64> aOrder;
         aOrder.reserve(rObjects.size());
+        std::unordered_map<sal_uInt64, sal_uInt64> aParentOf;
         for (const SdrObject* pObject : rObjects)
-            aOrder.push_back(svx::vector::idOf(*pObject));
-        if (mpModel->recordVectorPaintOrder(*pPage, aOrder))
         {
-            for (const SdrObject* pObject : rObjects)
-            {
-                const SdrObjList* pChildren = svx::vector::membersOf(*pObject);
-                if (pChildren && pChildren->GetObjCount() > 0)
-                    aDirty.insert(svx::vector::idOf(*pObject));
-            }
+            aOrder.push_back(svx::vector::idOf(*pObject));
+            const SdrObject* pParent = svx::vector::holderOf(*pObject);
+            aParentOf.emplace(svx::vector::idOf(*pObject),
+                              pParent ? svx::vector::idOf(*pParent) : 0);
         }
+        const std::unordered_set<sal_uInt64> aRegrouped
+            = mpModel->recordVectorParents(*pPage, std::move(aParentOf));
+        if (mpModel->recordVectorPaintOrder(*pPage, aOrder))
+            aDirty.insert(aRegrouped.begin(), aRegrouped.end());
 
         std::unordered_map<sal_uInt64, SdrObject*> aObjectById;
         for (SdrObject* pObject : rObjects)

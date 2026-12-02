@@ -192,6 +192,14 @@ public:
     /// order last moved at, and returns true. The first order recorded moves nothing.
     bool recordVectorPaintOrder(const SdrPage& rPage, const std::vector<sal_uInt64>& rOrder);
 
+    /// Records the group each object of the part sits in, by the ids of the object and of the
+    /// group, 0 for the page. Returns the groups that gained or lost a member since the groups
+    /// recorded before: the old and the new group of each object that came, went or moved to
+    /// another group. The first record returns none.
+    std::unordered_set<sal_uInt64>
+    recordVectorParents(const SdrPage& rPage,
+                        std::unordered_map<sal_uInt64, sal_uInt64>&& rParentOf);
+
     /// The text edit running on rEdited shows something other than it did. Tells the views of
     /// the part it sits on, and the write that follows counts the version up if the text really
     /// moved. Only the entry carrying the edit is affected, so no object is recorded against.
@@ -250,6 +258,9 @@ public:
         /// The ids of the painted objects in the order they were last written, without the page
         /// entry. Nothing before the part was first written.
         std::optional<std::vector<sal_uInt64>> moPaintOrder;
+        /// The group each painted object sat in when last written, by ids, 0 for the page.
+        /// Nothing before the part was first written.
+        std::optional<std::unordered_map<sal_uInt64, sal_uInt64>> moParentOf;
     };
 
 private:
