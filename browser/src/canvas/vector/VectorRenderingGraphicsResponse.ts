@@ -20,6 +20,14 @@ namespace cool {
 	/// graphic could not be encoded to an image format.
 	export interface VectorRenderingGraphicsResponse {
 		checksum: number;
+		/// The key of the scene of a picture of a 3D scene, which comes without a checksum.
+		picture?: number;
+		/// The size of the picture of a scene, in pixels.
+		width?: number;
+		height?: number;
+		/// Where the picture of a scene lies, as left, top, right and bottom in the unit square
+		/// over the area the scene's own picture covers.
+		place?: number[];
 		data?: string;
 		mime?: string;
 		bytes?: Uint8Array;

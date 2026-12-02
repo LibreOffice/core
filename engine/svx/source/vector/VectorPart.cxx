@@ -13,8 +13,10 @@
 
 #include "VectorLineLook.hxx"
 
+#include <basegfx/range/b2drange.hxx>
 #include <drawinglayer/processor2d/VectorResourceCache.hxx>
 #include <o3tl/safeint.hxx>
+#include <officecfg/Office/Common.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <tools/json_writer.hxx>
 
@@ -88,7 +90,16 @@ void writeAnswerHeader(tools::JsonWriter& rWriter, bool bDelta, sal_Int32 nMode,
     // a line says only what differs from these, which a full answer carries for the client to
     // keep
     if (!bDelta)
+    {
         writeLineLookDefaults(rWriter);
+        // how sharp the pictures of 3D scenes come at most: the pixels of one picture, and the
+        // zoom in percent beyond which no sharper one is drawn
+        auto aPictures = rWriter.startNode("scenePictures");
+        rWriter.put("mostPixels",
+                    sal_Int64(officecfg::Office::Common::Drawinglayer::ScenePicturePixelLimit::get()));
+        rWriter.put("mostZoom",
+                    sal_Int64(officecfg::Office::Common::Drawinglayer::ScenePictureZoomLimit::get()));
+    }
 }
 
 void writeAnswerVersions(tools::JsonWriter& rWriter, sal_Int64 nFrom, sal_uInt64 nVersion)
@@ -154,6 +165,22 @@ std::string answerResourceCommand(std::string_view rCommand,
 
     const PartRequest aRequest = readPartRequest(rCommand, rResources.getEpoch());
     const bool bGraphic = eCommand == PartCommand::Graphic;
+    // a picture of a scene, drawn at the size asked for
+    if (auto aPicture = aRequest.maParameters.find(u"picture"_ustr);
+        bGraphic && aPicture != aRequest.maParameters.end())
+    {
+        auto aNumber = [&aRequest](const OUString& rName, double fDefault)
+        {
+            auto aFound = aRequest.maParameters.find(rName);
+            return aFound == aRequest.maParameters.end() ? fDefault : aFound->second.toDouble();
+        };
+        // the part of the scene, the whole one where none is named
+        const basegfx::B2DRange aPart(aNumber(u"left"_ustr, 0.0), aNumber(u"top"_ustr, 0.0),
+                                      aNumber(u"right"_ustr, 1.0), aNumber(u"bottom"_ustr, 1.0));
+        return rResources.scenePictureAnswer(aPicture->second.toInt64(),
+                                             sal_Int32(aNumber(u"width"_ustr, 0.0)),
+                                             sal_Int32(aNumber(u"height"_ustr, 0.0)), aPart);
+    }
     auto it = aRequest.maParameters.find(bGraphic ? u"checksum"_ustr : u"id"_ustr);
     if (it == aRequest.maParameters.end())
         return {};

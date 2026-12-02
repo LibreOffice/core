@@ -102,6 +102,7 @@
 /// <reference path="./VectorArrowPrimitives.test.ts" />
 /// <reference path="./VectorHitTest.test.ts" />
 /// <reference path="./Scene3D.test.ts" />
+/// <reference path="./ScenePictures.test.ts" />
 /// <reference path="./Polygon.test.ts" />
 /// <reference path="./SvgPathReader.test.ts" />
 /// <reference path="./TextPageVectorSection.test.ts" />

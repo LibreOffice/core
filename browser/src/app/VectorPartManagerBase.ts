@@ -430,6 +430,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		const partId = values.partId;
 		if (partId === undefined) return;
 		cool.LineLook.takeDefaults(values.lineLookDefaults);
+		this._scenePictures.takeLimits(values.scenePictures);
 		this._pageRequests.answered(partId);
 		if (this._answersToLeaveOut.delete(partId)) return;
 

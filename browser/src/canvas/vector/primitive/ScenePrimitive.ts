@@ -16,6 +16,9 @@ namespace cool {
 	/// what it is seen through and its 3D objects, each with its mapping into the scene.
 	export interface ScenePrimitive extends Primitive {
 		type: typeof ScenePrimitive.type;
+		/// The key a picture of the scene at another size is asked for by. It changes with the
+		/// scene.
+		picture?: number;
 		scene3D?: Scene3DView;
 		primitives3D?: Primitive3D[];
 	}

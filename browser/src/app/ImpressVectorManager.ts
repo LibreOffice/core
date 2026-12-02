@@ -407,10 +407,13 @@ class ImpressVectorManager extends VectorPartManagerBase {
 				const pale = outside && options?.edited?.paleOutside === true;
 				if (pale || inFront) this._renderGhosted(context, obj, inFront, pale);
 				else if (state) this._renderInState(context, obj, state);
-				else
+				else {
+					this._renderer.noteObject(id);
 					for (const primitive of obj.primitives) {
 						this._renderer.renderPrimitive(context, primitive);
 					}
+					this._renderer.noteObject(null);
+				}
 			}
 			if (sceneId !== undefined) this._renderer.noteScene(null);
 			// The master lies between the page's own background and its objects, and so do the
@@ -962,9 +965,16 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		// A master page is only ever looked at while it is being edited, so
 		// its thumbnail draws the prompt text of an empty placeholder. A slide
 		// stands on its own, and its thumbnail leaves the prompts out.
-		this.renderInto(context, data, {
-			editView: data.mode === cool.VectorMode.MasterPages,
-		});
+		// a preview is drawn once, so its 3D scenes keep the small picture the engine sent
+		const scenePictures = this._renderer.getScenePictures();
+		this._renderer.setScenePictures(null);
+		try {
+			this.renderInto(context, data, {
+				editView: data.mode === cool.VectorMode.MasterPages,
+			});
+		} finally {
+			this._renderer.setScenePictures(scenePictures);
+		}
 
 		const previewImage = new Image();
 		previewImage.width = maxWidth;

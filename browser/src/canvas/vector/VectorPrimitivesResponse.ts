@@ -24,6 +24,8 @@ namespace cool {
 		epoch?: number;
 		/// the look a line has where it names nothing else, in a full answer
 		lineLookDefaults?: LineLookValues;
+		/// how sharp pictures of 3D scenes come at most, in a full answer
+		scenePictures?: ScenePictureLimits;
 		/// Where the primitives of the entries are placed: "entry" when the primitives of each
 		/// entry start at the top left of the box of that entry. Without a value they are in
 		/// the twips of the page.

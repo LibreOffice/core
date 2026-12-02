@@ -13,6 +13,7 @@
 
 #include <sal/config.h>
 #include <drawinglayer/drawinglayerdllapi.h>
+#include <drawinglayer/primitive2d/baseprimitive2d.hxx>
 #include <drawinglayer/processor2d/Primitive2dJsonProcessor.hxx>
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
@@ -30,11 +31,16 @@
 
 namespace basegfx
 {
+class B2DRange;
 class B2DVector;
 }
 namespace tools
 {
 class JsonWriter;
+}
+namespace drawinglayer::primitive2d
+{
+class ScenePrimitive2D;
 }
 
 namespace drawinglayer
@@ -104,6 +110,27 @@ public:
         return maFaceByKey;
     }
 
+    /// The key rScene is asked for by, the same one each time the same scene is written. The
+    /// cache holds the scenes it gave out keys for lately, and the one asked for least lately goes
+    /// first.
+    sal_Int64 keepScene(const primitive2d::ScenePrimitive2D& rScene);
+
+    /// The answer to a request for a picture of rPart of the scene of nKey, about nWidth by
+    /// nHeight pixels. rPart is given in the unit square over the area the picture the scene is
+    /// written with covers. The answer is a line of JSON with type, picture, "place", the part
+    /// the image covers as left, top, right and bottom in that unit square, the size of the
+    /// image and its MIME type as "mime", a newline, then the bytes of a PNG image. A scene that
+    /// is not held is answered with the JSON alone, which has an "error" reason instead.
+    std::string scenePictureAnswer(sal_Int64 nKey, sal_Int32 nWidth, sal_Int32 nHeight,
+                                   const basegfx::B2DRange& rPart) const;
+
+    /// A picture of rPart of rScene, about nWidth by nHeight pixels, as a bitmap primitive placed
+    /// where it lies. rPart is given in the unit square over the area the scene's own picture
+    /// covers. Nothing where none can be drawn.
+    static primitive2d::Primitive2DReference
+    scenePicture(const primitive2d::ScenePrimitive2D& rScene, sal_Int32 nWidth, sal_Int32 nHeight,
+                 const basegfx::B2DRange& rPart);
+
     /// The epoch, drawn on first use. It differs from the epoch of every other document.
     sal_Int32 getEpoch() const;
 
@@ -114,6 +141,30 @@ private:
     std::unordered_map<sal_Int64, Graphic> maBitmapCache;
     std::unordered_map<sal_uInt64, BinaryDataContainer> maFontCache;
     std::unordered_map<OUString, Primitive2dJsonProcessor::ResolvedFace> maFaceByKey;
+
+    /// a scene with a key, and when it was given out or asked for last
+    struct KeptScene
+    {
+        primitive2d::Primitive2DReference mxScene;
+        mutable sal_uInt64 mnUsed = 0;
+    };
+    std::unordered_map<sal_Int64, KeptScene> maScenes;
+    std::unordered_map<const primitive2d::BasePrimitive2D*, sal_Int64> maSceneKeys;
+    sal_Int64 mnLastSceneKey = 0;
+    mutable sal_uInt64 mnSceneUses = 0;
+
+    /// keeps the answer with a picture of a scene under rName, and lets the ones asked for least
+    /// lately go where they take more bytes than a cache keeps
+    void keepScenePicture(const OString& rName, const std::string& rAnswer) const;
+
+    /// an answer with a drawn picture of a scene, and when it was given last
+    struct DrawnScenePicture
+    {
+        std::string maAnswer;
+        mutable sal_uInt64 mnUsed = 0;
+    };
+    mutable std::unordered_map<OString, DrawnScenePicture> maScenePictures;
+    mutable size_t mnScenePictureBytes = 0;
 
     /// 0 until the epoch is first asked for.
     mutable sal_Int32 mnEpoch = 0;

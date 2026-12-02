@@ -855,6 +855,32 @@ color of their own, since they are the object's defaults and not points someone 
 - Changes made by other people editing the same document arrive as they happen. When they
   delete an object you have selected, your selection goes to what is left, staying in the
   group you stood in.
+- A 3D scene the client does not draw itself (without WebGL, or with Client 3D off) comes
+  first as a small picture, 256 pixels on its longer side by default, which also serves the
+  slide previews. It gets sharper as you zoom in, and finer as you zoom far out, so thin lines
+  stay visible: the client asks the engine for a picture at the size the zoom needs, in steps,
+  so a small zoom step asks for nothing new. The engine keeps the pictures it drew for a while,
+  and another person asking for the same one gets it without drawing it again. Deep in, a scene comes in tiles, and
+  only the tiles you see are asked for, then a ring round them, so a small move finds its tiles
+  there; until they come, the sharpest picture there is lies under them. Beyond a zoom limit,
+  400% by default, the pictures of that zoom are shown enlarged. These pictures are kept apart
+  from the images of the document and go first when memory runs short, the one not drawn for
+  longest first. See "Pictures of 3D scenes" under Settings for the limits.
+- What a drag of a 3D scene, or of a 3D object in one, shows depends on what the client can
+  draw. With WebGL it draws the ghost itself from the 3D objects it holds, so the ghost does
+  not wait for the connection, and no pictures of 3D scenes are asked from the engine at all.
+  Without WebGL on a fast connection a move shows the scene's picture carried along, and a
+  turn or scale, on the page or in 3D, shows the scene's picture until the engine's copies of
+  the drag, drawn at your zoom, take its place. Without WebGL on a slow connection every drag
+  shows thin blue lines of the 3D objects. Slow means: the setting "Engine copies of a drag"
+  is 0, or the connection is slower than it allows (500 milliseconds by default): measured on
+  the changes you make, held back by the debug panel, or seen in a late copy of the drag. While a drag or its ghost shows,
+  the pointer outlines no object. On a slow connection the thin
+  lines stay after you let go, in place of the scene, until its new picture is there. A key
+  that turns, moves or scales 3D objects makes one step per press or repeat, with the step
+  the modifier keys name, and shows no ghost: with WebGL the step shows at once, without it
+  when the engine's picture comes. Without WebGL the thin blue lines show where the keys took
+  the objects while a key is held, and go when it is let go and the new picture is there.
 
 ### No waiting for the engine
 
@@ -1119,6 +1145,19 @@ draws them.
 | vectorGhostAmount | 0.5 | How far they are mixed towards that colour, from 0 (not at all) to 1 (all of it). |
 | vectorGhostTransparency | 0.8 | How transparent the objects outside are where they lie in front of the group, from 0 (not at all) to 1 (not seen). |
 
+
+### Pictures of 3D scenes
+
+These three are settings of the engine, not of the client: they are in the Drawinglayer group of
+org.openoffice.Office.Common in the engine's configuration (the expert configuration of the
+desktop application, or a registry modification on the server), and the client takes them from
+the engine with each slide it loads.
+
+| Name | Default | What it is |
+|---|---|---|
+| ScenePicturePixelLimit | 562500 | The most pixels of one picture of a 3D scene, 750 by 750. A scene drawn bigger than that comes in tiles. It stays below Quadratic3DRenderLimit, the engine's own limit for pictures of 3D scenes. |
+| ScenePictureFirstSize | 256 | The pixels on the longer side of the first picture of a 3D scene, the one that comes with the slide and serves the slide previews. |
+| ScenePictureZoomLimit | 400 | The zoom in percent up to which the pictures of a 3D scene get sharper. Deeper in, they are shown enlarged. |
 
 ## 8. Not there yet
 

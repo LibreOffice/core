@@ -1841,8 +1841,15 @@ void Primitive2dJsonProcessor::processPrimitive(const BasePrimitive2D& rBasePrim
             */
             mrWriter.put("type", "polygonStrokeArrow");
 
+            // the external writer may have given the children itself
             Primitive2DContainer aContainer;
-            rBasePrimitive.get2DDecomposition(aContainer, maViewInformation2D);
+            if (moChildren)
+            {
+                aContainer = std::move(*moChildren);
+                moChildren.reset();
+            }
+            else
+                rBasePrimitive.get2DDecomposition(aContainer, maViewInformation2D);
             if (!aContainer.empty())
             {
                 auto aChildArray = mrWriter.startArray("children");
@@ -2437,8 +2444,15 @@ void Primitive2dJsonProcessor::processPrimitive(const BasePrimitive2D& rBasePrim
                 mbChildTextSurfaceSet = false;
             }
 
+            // the external writer may have given the children itself
             Primitive2DContainer aContainer;
-            rBasePrimitive.get2DDecomposition(aContainer, maViewInformation2D);
+            if (moChildren)
+            {
+                aContainer = std::move(*moChildren);
+                moChildren.reset();
+            }
+            else
+                rBasePrimitive.get2DDecomposition(aContainer, maViewInformation2D);
             if (!aContainer.empty())
             {
                 auto aChildArray = mrWriter.startArray("children");

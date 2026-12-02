@@ -17,6 +17,13 @@ namespace cool {
 	/// Draws a 3D scene into the context, which lies over the canvas the object began on by the
 	/// mapping given, from device to device, or is that canvas where none is given. Answers
 	/// whether it could.
+	/// The pieces of the scene of a key to draw where the engine's own picture of it is drawn as
+	/// given; none where that picture is to be drawn alone.
+	export type ScenePictureLookup = (
+		key: number,
+		where: SceneOnTheDevice,
+	) => ScenePiece[];
+
 	export type SceneDrawer = (
 		context: CanvasRenderingContext2D,
 		toTheTarget: DOMMatrix | null,
@@ -344,6 +351,11 @@ namespace cool {
 		/// drawn into and the mapping from the device of the canvas the object began on to that
 		/// context's device.
 		private _sceneDrawer: SceneDrawer | null = null;
+		private _scenePictures: ScenePictureLookup | null = null;
+		/// the object drawn now, by its id, or null
+		private _objectId: number | null = null;
+		/// the last picture of a 3D scene each object showed that was there, by object id
+		private _latestScenePictures: Map<number, HTMLImageElement> = new Map();
 
 		/// The mapping from the device of the canvas drawing began on to the device of the one
 		/// drawn into now, the step into a scratch canvas an effect draws on; null on the canvas
@@ -389,7 +401,7 @@ namespace cool {
 					picture = picture.children[picture.children.length - 1];
 				}
 				this._renderPrimitives(context, shadow);
-				if (!drawn(context)) this.renderPrimitive(context, picture);
+				if (!drawn(context)) this._renderScenePicture(context, scene, picture);
 				return;
 			}
 			switch (primitive.type) {
@@ -1660,6 +1672,113 @@ namespace cool {
 				if (strikeout) drawLine(frame.y - frame.fontSize * 0.3, textColor);
 			}
 			context.restore();
+		}
+
+		/*
+			The engine's picture of a scene, and over it the sharper pieces of it there are where
+			the view draws the scene bigger than that picture has pixels for.
+		*/
+		private _renderScenePicture(
+			context: CanvasRenderingContext2D,
+			scene: ScenePrimitive,
+			picture: Primitive,
+		): void {
+			const bitmap = picture as BitmapPrimitive;
+			const matrix =
+				picture.type === BitmapPrimitive.type ?
+					Matrix2D.fromArray(bitmap.matrix)
+				:	null;
+			let pieces: ScenePiece[] = [];
+			if (
+				this._scenePictures &&
+				scene.picture !== undefined &&
+				matrix &&
+				bitmap.width &&
+				bitmap.height
+			) {
+				// the unit square the matrix maps the picture onto, on the device
+				const device = context.getTransform();
+				pieces = this._scenePictures(scene.picture, {
+					toDevice: {
+						a: device.a * matrix.a + device.c * matrix.b,
+						b: device.b * matrix.a + device.d * matrix.b,
+						c: device.a * matrix.c + device.c * matrix.d,
+						d: device.b * matrix.c + device.d * matrix.d,
+						e: device.a * matrix.e + device.c * matrix.f + device.e,
+						f: device.b * matrix.e + device.d * matrix.f + device.f,
+					},
+					deviceWidth: context.canvas?.width ?? 0,
+					deviceHeight: context.canvas?.height ?? 0,
+					fallbackWidth: bitmap.width,
+					fallbackHeight: bitmap.height,
+					// the matrix maps the unit square onto the area in twips
+					twipsWidth: Math.hypot(matrix.a, matrix.b),
+					twipsHeight: Math.hypot(matrix.c, matrix.d),
+					pixelRatio: window.devicePixelRatio || 1,
+				});
+			}
+			// tiles alone leave gaps until they all come, so the picture lies under them
+			if (!pieces.length || !pieces[0].whole)
+				this._renderLatestScenePicture(context, picture, matrix);
+			if (!matrix) return;
+			for (const piece of pieces) {
+				const [left, top, right, bottom] = piece.place;
+				context.save();
+				matrix.applyTo(context);
+				context.translate(left, top);
+				context.scale(right - left, bottom - top);
+				context.drawImage(piece.image, 0, 0, 1, 1);
+				context.restore();
+			}
+		}
+
+		/*
+			Draws the picture of a scene, or, while it is on its way, the one the object showed
+			last in its place: a scene changed again and again, by a key held down, gets a new
+			picture with each answer, and each would show only once it is there.
+		*/
+		private _renderLatestScenePicture(
+			context: CanvasRenderingContext2D,
+			picture: Primitive,
+			matrix: Matrix2D | null,
+		): void {
+			const objectId = this._objectId;
+			const checksum = (picture as BitmapPrimitive).checksum;
+			const image =
+				picture.type === BitmapPrimitive.type && this._bitmapLookup ?
+					this._bitmapLookup(checksum)
+				:	undefined;
+			if (objectId === null || !matrix || image?.complete) {
+				this.renderPrimitive(context, picture);
+				if (objectId !== null && image?.complete)
+					this._latestScenePictures.set(objectId, image);
+				return;
+			}
+			const latest = this._latestScenePictures.get(objectId);
+			if (!latest) return;
+			context.save();
+			matrix.applyTo(context);
+			context.drawImage(latest, 0, 0, 1, 1);
+			context.restore();
+		}
+
+		/// The object drawn now, or null: the pictures of its 3D scenes are kept by it.
+		noteObject(objectId: number | null): void {
+			this._objectId = objectId;
+		}
+
+		/// Forgets the pictures of 3D scenes kept by their objects.
+		forgetLatestScenePictures(): void {
+			this._latestScenePictures.clear();
+		}
+
+		/// Where the client does not draw a 3D scene, a sharper picture of it comes from there.
+		setScenePictures(lookup: ScenePictureLookup | null): void {
+			this._scenePictures = lookup;
+		}
+
+		getScenePictures(): ScenePictureLookup | null {
+			return this._scenePictures;
 		}
 
 		private _renderBitmap(

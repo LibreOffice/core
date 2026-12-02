@@ -12,6 +12,7 @@
 #include <sal/config.h>
 #include <drawinglayer/drawinglayerdllapi.h>
 #include <drawinglayer/geometry/viewinformation2d.hxx>
+#include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
 #include <basegfx/polygon/b2dpolypolygon.hxx>
 #include <basegfx/matrix/b2dhommatrix.hxx>
 #include <basegfx/range/b2drange.hxx>
@@ -65,6 +66,8 @@ class StrokeAttribute;
 
 namespace drawinglayer
 {
+class VectorResourceCache;
+
 /** The font attributes of text portions (family, cut, size, color, resolved face), each kept once
     under an id. An id stays valid for the life of the table, so content written at different times
     can name it.
@@ -158,6 +161,24 @@ public:
     /// face is read, hashed and measured once.
     void setFontCache(std::unordered_map<sal_uInt64, BinaryDataContainer>& rCache,
                       std::unordered_map<OUString, ResolvedFace>& rFaceByKey);
+
+    /// The cache the graphics and fonts of the written content go to, nullptr where none is
+    /// set.
+    void setResourceCache(VectorResourceCache& rCache) { mpResourceCache = &rCache; }
+    VectorResourceCache* getResourceCache() const { return mpResourceCache; }
+
+    /// The pixels for each written unit of the pictures of 3D scenes written along with the
+    /// content, as a self-contained preview needs them; 0 where the content carries small first
+    /// pictures of them.
+    void setScenePixelsPerUnit(double fPixelsPerUnit) { mfScenePixelsPerUnit = fPixelsPerUnit; }
+    double getScenePixelsPerUnit() const { return mfScenePixelsPerUnit; }
+
+    /// The children of the primitive the external writer is writing, written in place of its
+    /// decomposition. They go to the next primitive written whole, so they are given last.
+    void setChildren(drawinglayer::primitive2d::Primitive2DContainer&& rChildren)
+    {
+        moChildren = std::move(rChildren);
+    }
 
     /// Writes the type and fields of a primitive defined outside drawinglayer, or of one written
     /// with more than its own fields, or returns false for a primitive it does not know. Its
@@ -292,6 +313,9 @@ private:
     std::unordered_map<sal_Int64, Graphic>* mpBitmapCache = nullptr;
     std::unordered_map<sal_uInt64, BinaryDataContainer>* mpFontCache = nullptr;
     std::unordered_map<OUString, ResolvedFace>* mpFaceByKey = nullptr;
+    VectorResourceCache* mpResourceCache = nullptr;
+    double mfScenePixelsPerUnit = 0.0;
+    std::optional<drawinglayer::primitive2d::Primitive2DContainer> moChildren;
     double mfScaleFactor = 1.0;
     drawinglayer::geometry::ViewInformation2D maViewInformation2D;
     /// The product of the transform primitives above the primitive being written, so a range

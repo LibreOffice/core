@@ -147,6 +147,14 @@ public:
     /// The graphics and fonts the vector primitives of this document name.
     drawinglayer::VectorResourceCache& getVectorResources() { return maVectorResources; }
 
+    /// Takes in how big the current view shows the document: tiles of nTilePixelWidth pixels
+    /// cover nTileTwipWidth twips.
+    virtual void setClientZoom(int nTilePixelWidth, int nTilePixelHeight, int nTileTwipWidth,
+                               int nTileTwipHeight) override;
+    /// The pixels to the twip the current view shows the document at, or 0 where it did not
+    /// tell.
+    double scenePixelsPerTwip() const;
+
     /// What was last written for one object.
     using VectorObjectContent = svx::vector::ObjectContent;
 
@@ -318,6 +326,8 @@ private:
     /// for each style new shapes took so far; each style is listened to while its key is held.
     /// Empty after dispose.
     std::map<SfxStyleSheet*, OString> maShapeStyleKeys;
+    /// The pixels to the twip each view shows the document at, by the id of the view.
+    std::unordered_map<sal_Int32, double> maPixelsPerTwip;
     /// The key of the attributes new shapes of that view take.
     OString shapeStyleKeyOf(sd::DrawViewShell& rShell);
     /// Makes the key of that style again and tells the views whose new shapes take that style

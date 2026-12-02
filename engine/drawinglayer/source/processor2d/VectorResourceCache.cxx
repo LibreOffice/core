@@ -11,8 +11,16 @@
 
 #include <drawinglayer/processor2d/VectorResourceCache.hxx>
 
+#include <basegfx/matrix/b2dhommatrixtools.hxx>
+#include <basegfx/range/b2drange.hxx>
 #include <basegfx/vector/b2dvector.hxx>
+#include <drawinglayer/geometry/viewinformation2d.hxx>
+#include <drawinglayer/primitive2d/bitmapprimitive2d.hxx>
+#include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
+#include <drawinglayer/primitive2d/groupprimitive2d.hxx>
+#include <drawinglayer/primitive2d/sceneprimitive2d.hxx>
 #include <comphelper/random.hxx>
+#include <officecfg/Office/Common.hxx>
 #include <o3tl/hash_combine.hxx>
 #include <tools/json_writer.hxx>
 #include <tools/stream.hxx>
@@ -55,12 +63,191 @@ std::optional<Bitmap> fittedBitmap(const Graphic& rGraphic, const basegfx::B2DVe
         return {};
     return aBitmap;
 }
+
+/// the scenes a cache holds at most
+constexpr size_t gnMostScenes = 128;
+
+/// the bytes the drawn pictures of scenes a cache holds take at most together
+constexpr size_t gnScenePictureBytes = 16 * 1024 * 1024;
+
+/// the last bitmap in rParts and in the groups among them, nullptr where there is none
+const primitive2d::BitmapPrimitive2D* lastBitmapIn(const primitive2d::Primitive2DContainer& rParts)
+{
+    for (auto aIterator = rParts.rbegin(); aIterator != rParts.rend(); ++aIterator)
+    {
+        const primitive2d::BasePrimitive2D* pPart = aIterator->get();
+        if (!pPart)
+            continue;
+        if (pPart->getPrimitive2DID() == PRIMITIVE2D_ID_BITMAPPRIMITIVE2D)
+            return static_cast<const primitive2d::BitmapPrimitive2D*>(pPart);
+        if (pPart->getPrimitive2DID() == PRIMITIVE2D_ID_GROUPPRIMITIVE2D)
+            if (const primitive2d::BitmapPrimitive2D* pFound = lastBitmapIn(
+                    static_cast<const primitive2d::GroupPrimitive2D*>(pPart)->getChildren()))
+                return pFound;
+    }
+    return nullptr;
+}
 }
 
 void VectorResourceCache::attachTo(Primitive2dJsonProcessor& rProcessor)
 {
     rProcessor.setBitmapCache(maBitmapCache);
     rProcessor.setFontCache(maFontCache, maFaceByKey);
+    rProcessor.setResourceCache(*this);
+}
+
+sal_Int64 VectorResourceCache::keepScene(const primitive2d::ScenePrimitive2D& rScene)
+{
+    if (auto aKnown = maSceneKeys.find(&rScene); aKnown != maSceneKeys.end())
+    {
+        maScenes[aKnown->second].mnUsed = ++mnSceneUses;
+        return aKnown->second;
+    }
+
+    if (maScenes.size() >= gnMostScenes)
+    {
+        auto aOldest = std::ranges::min_element(
+            maScenes, [](const auto& rOne, const auto& rOther)
+            { return rOne.second.mnUsed < rOther.second.mnUsed; });
+        maSceneKeys.erase(aOldest->second.mxScene.get());
+        maScenes.erase(aOldest);
+    }
+
+    const sal_Int64 nKey = ++mnLastSceneKey;
+    maScenes[nKey] = { const_cast<primitive2d::ScenePrimitive2D*>(&rScene), ++mnSceneUses };
+    maSceneKeys[&rScene] = nKey;
+    return nKey;
+}
+
+primitive2d::Primitive2DReference
+VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, sal_Int32 nWidth,
+                                  sal_Int32 nHeight, const basegfx::B2DRange& rPart)
+{
+    // the area the scene's own picture covers, and the part of it asked for
+    basegfx::B2DRange aRange(0.0, 0.0, 1.0, 1.0);
+    aRange.transform(rScene.getObjectTransformation());
+    basegfx::B2DRange aPart(rPart);
+    aPart.intersect(basegfx::B2DRange(0.0, 0.0, 1.0, 1.0));
+    if (nWidth <= 0 || nHeight <= 0 || aRange.getWidth() <= 0.0 || aRange.getHeight() <= 0.0
+        || aPart.getWidth() <= 0.0 || aPart.getHeight() <= 0.0)
+        return {};
+
+    // a copy draws the picture, so the scene of the document keeps the picture it had
+    const rtl::Reference<primitive2d::ScenePrimitive2D> xCopy(new primitive2d::ScenePrimitive2D(
+        rScene.getChildren3D(), rScene.getSdrSceneAttribute(), rScene.getSdrLightingAttribute(),
+        rScene.getObjectTransformation(), rScene.getViewInformation3D()));
+
+    // the view puts the part onto the pixels asked for, and the scene draws only what of it lies
+    // in the viewport
+    basegfx::B2DRange aViewport(aPart);
+    aViewport.transform(basegfx::utils::createScaleTranslateB2DHomMatrix(
+        aRange.getWidth(), aRange.getHeight(), aRange.getMinX(), aRange.getMinY()));
+    const double fScaleX(nWidth / aViewport.getWidth());
+    const double fScaleY(nHeight / aViewport.getHeight());
+    geometry::ViewInformation2D aView;
+    aView.setViewTransformation(basegfx::utils::createScaleTranslateB2DHomMatrix(
+        fScaleX, fScaleY, -aViewport.getMinX() * fScaleX, -aViewport.getMinY() * fScaleY));
+    aView.setViewport(aViewport);
+    primitive2d::Primitive2DContainer aParts;
+    xCopy->get2DDecomposition(aParts, aView);
+    const primitive2d::BitmapPrimitive2D* pBitmap = lastBitmapIn(aParts);
+    if (!pBitmap)
+        return {};
+    return new primitive2d::BitmapPrimitive2D(pBitmap->getBitmap(), pBitmap->getTransform());
+}
+
+std::string VectorResourceCache::scenePictureAnswer(sal_Int64 nKey, sal_Int32 nWidth,
+                                                    sal_Int32 nHeight,
+                                                    const basegfx::B2DRange& rPart) const
+{
+    auto aIterator = maScenes.find(nKey);
+    if (aIterator == maScenes.end() || nWidth <= 0 || nHeight <= 0)
+    {
+        tools::JsonWriter aWriter;
+        aWriter.put("type", "vectorrenderinggraphics");
+        aWriter.put("picture", nKey);
+        aWriter.put("error", "notfound");
+        return aWriter.finishAndGetAsStdString();
+    }
+    aIterator->second.mnUsed = ++mnSceneUses;
+
+    // a bigger picture is asked for in tiles, so one that comes bigger shrinks to the limit
+    const double fMostPixels(
+        officecfg::Office::Common::Drawinglayer::ScenePicturePixelLimit::get());
+    if (double(nWidth) * nHeight > fMostPixels)
+    {
+        const double fShrink(std::sqrt(fMostPixels / (double(nWidth) * nHeight)));
+        nWidth = std::max<sal_Int32>(1, nWidth * fShrink);
+        nHeight = std::max<sal_Int32>(1, nHeight * fShrink);
+    }
+
+    // every view asks for the same sizes at the same zoom, so a picture drawn once serves them
+    // all
+    const OString aName(OString::number(nKey) + ":" + OString::number(nWidth) + ":"
+                        + OString::number(nHeight) + ":" + OString::number(rPart.getMinX()) + ":"
+                        + OString::number(rPart.getMinY()) + ":" + OString::number(rPart.getMaxX())
+                        + ":" + OString::number(rPart.getMaxY()));
+    if (auto aDrawn = maScenePictures.find(aName); aDrawn != maScenePictures.end())
+    {
+        aDrawn->second.mnUsed = ++mnSceneUses;
+        return aDrawn->second.maAnswer;
+    }
+
+    tools::JsonWriter aWriter;
+    aWriter.put("type", "vectorrenderinggraphics");
+    aWriter.put("picture", nKey);
+    const auto& rKept
+        = static_cast<const primitive2d::ScenePrimitive2D&>(*aIterator->second.mxScene);
+    const primitive2d::Primitive2DReference xPicture(scenePicture(rKept, nWidth, nHeight, rPart));
+    const auto* pBitmap = static_cast<const primitive2d::BitmapPrimitive2D*>(xPicture.get());
+    SvMemoryStream aStream;
+    if (!pBitmap
+        || GraphicConverter::Export(aStream, Graphic(pBitmap->getBitmap()), ConvertDataFormat::PNG)
+               != ERRCODE_NONE)
+    {
+        aWriter.put("error", "conversionfailed");
+        return aWriter.finishAndGetAsStdString();
+    }
+
+    // where the picture lies, in parts of the area the scene's own picture covers
+    basegfx::B2DRange aRange(0.0, 0.0, 1.0, 1.0);
+    aRange.transform(rKept.getObjectTransformation());
+    basegfx::B2DRange aPlace(0.0, 0.0, 1.0, 1.0);
+    aPlace.transform(pBitmap->getTransform());
+    aPlace.transform(basegfx::utils::createScaleTranslateB2DHomMatrix(
+        1.0 / aRange.getWidth(), 1.0 / aRange.getHeight(), -aRange.getMinX() / aRange.getWidth(),
+        -aRange.getMinY() / aRange.getHeight()));
+    {
+        auto aArray = aWriter.startArray("place");
+        aWriter.putSimpleValue(aPlace.getMinX());
+        aWriter.putSimpleValue(aPlace.getMinY());
+        aWriter.putSimpleValue(aPlace.getMaxX());
+        aWriter.putSimpleValue(aPlace.getMaxY());
+    }
+    const Size aPixels(pBitmap->getBitmap().GetSizePixel());
+    aWriter.put("width", sal_Int64(aPixels.Width()));
+    aWriter.put("height", sal_Int64(aPixels.Height()));
+    aWriter.put("mime", "image/png");
+    std::string aAnswer = aWriter.finishAndGetAsStdString();
+    aAnswer += '\n';
+    aAnswer.append(static_cast<const char*>(aStream.GetData()), aStream.Tell());
+
+    keepScenePicture(aName, aAnswer);
+    return aAnswer;
+}
+
+void VectorResourceCache::keepScenePicture(const OString& rName, const std::string& rAnswer) const
+{
+    mnScenePictureBytes += rAnswer.size();
+    maScenePictures[rName] = { rAnswer, ++mnSceneUses };
+    while (mnScenePictureBytes > gnScenePictureBytes && maScenePictures.size() > 1)
+    {
+        auto aOldest = std::ranges::min_element(
+            maScenePictures, [](const auto& rOne, const auto& rOther)
+            { return rOne.second.mnUsed < rOther.second.mnUsed; });
+        mnScenePictureBytes -= aOldest->second.maAnswer.size();
+        maScenePictures.erase(aOldest);
+    }
 }
 
 void VectorResourceCache::writeGraphic(tools::JsonWriter& rWriter, sal_Int64 nChecksum) const

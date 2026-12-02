@@ -34,11 +34,27 @@ abstract class VectorManagerBase extends RenderManagerBase {
 			() => this._onPictureReady(),
 		);
 
+	/// Pictures of 3D scenes at the size the view draws them, for scenes the client does not draw.
+	protected _scenePictures = new cool.ScenePictures(
+		(message) => app.socket.sendMessage(message),
+		() => this._fireChanged([]),
+	);
+
 	private _changeListeners = new cool.VectorChangeListeners();
 
 	/// The objects left out of the drawing because something else draws them. Its version
 	/// tells a drawing kept from before apart from one that matches them.
 	protected _drawnElsewhere = new cool.DrawnElsewhere();
+
+	constructor() {
+		super();
+		// where WebGL draws the 3D scenes, no pictures of them are asked for
+		this._renderer.setScenePictures((key, where) =>
+			cool.Scene3DPainter.isOn() ?
+				[]
+			:	this._scenePictures.piecesFor(key, where),
+		);
+	}
 
 	override useResourcesOf(owner: string, objects: cool.SlideObject[]): void {
 		this._resources.add(owner, (walker) => walker.walkObjects(objects));
@@ -90,7 +106,8 @@ abstract class VectorManagerBase extends RenderManagerBase {
 	override handleVectorRenderingGraphicsResponse(
 		values: cool.VectorRenderingGraphicsResponse,
 	): void {
-		this._resources.handleImage(values);
+		if (values.picture !== undefined) this._scenePictures.handle(values);
+		else this._resources.handleImage(values);
 	}
 
 	/// Register a fetched font as a FontFace, which is drawn with once it loads.
@@ -111,7 +128,9 @@ abstract class VectorManagerBase extends RenderManagerBase {
 	/// needed is asked for again. The fonts stay registered, since they are few and small.
 	override reclaimGraphicsMemory(): void {
 		this._resources.dropImages();
+		this._scenePictures.drop();
 		this._renderer.releaseScratchCanvases();
+		this._renderer.forgetLatestScenePictures();
 		this._renderer.releaseColorChangedImages();
 	}
 

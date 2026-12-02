@@ -13,6 +13,7 @@
 #include "Vector3DContent.hxx"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <memory>
 #include <unordered_map>
@@ -41,6 +42,8 @@
 #include <drawinglayer/geometry/viewinformation2d.hxx>
 #include <drawinglayer/primitive2d/pagepreviewprimitive2d.hxx>
 #include <drawinglayer/processor2d/Primitive2dJsonProcessor.hxx>
+#include <drawinglayer/processor2d/VectorResourceCache.hxx>
+#include <officecfg/Office/Common.hxx>
 #include <o3tl/string_view.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <sfx2/ipclient.hxx>
@@ -2294,8 +2297,47 @@ bool writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPri
     // the type the drawing layer writes it with, its picture follows as its decomposition
     rWriter.put("type", "drawinglayer:30");
     const auto& rScene = static_cast<const drawinglayer::primitive2d::ScenePrimitive2D&>(rPrimitive);
+    // the key a sharper picture of the scene is asked for by
+    if (drawinglayer::VectorResourceCache* pResources = rProcessor.getResourceCache())
+        rWriter.put("picture", pResources->keepScene(rScene));
     if (!gbWritingASceneObject)
         writeScenePrimitive(rWriter, rProcessor, rScene, fScaleFactor);
+
+    // the children are its shadow and a picture of it: at the pixels of a preview, which comes
+    // whole, or else a small first one, as a client asks for one at the size it draws it at
+    basegfx::B2DRange aArea(0.0, 0.0, 1.0, 1.0);
+    aArea.transform(rScene.getObjectTransformation());
+    double fWidth(0.0);
+    double fHeight(0.0);
+    if (rProcessor.getScenePixelsPerUnit() > 0.0)
+    {
+        fWidth = aArea.getWidth() * fScaleFactor * rProcessor.getScenePixelsPerUnit();
+        fHeight = aArea.getHeight() * fScaleFactor * rProcessor.getScenePixelsPerUnit();
+    }
+    else if (aArea.getWidth() > 0.0 && aArea.getHeight() > 0.0)
+    {
+        const double fScale(
+            officecfg::Office::Common::Drawinglayer::ScenePictureFirstSize::get()
+            / std::max(aArea.getWidth(), aArea.getHeight()));
+        fWidth = aArea.getWidth() * fScale;
+        fHeight = aArea.getHeight() * fScale;
+    }
+    // the most pixels of one picture
+    const double fMostPixels(
+        officecfg::Office::Common::Drawinglayer::ScenePicturePixelLimit::get());
+    if (fWidth * fHeight > fMostPixels)
+    {
+        const double fShrink(std::sqrt(fMostPixels / (fWidth * fHeight)));
+        fWidth *= fShrink;
+        fHeight *= fShrink;
+    }
+    drawinglayer::primitive2d::Primitive2DContainer aChildren(rScene.getShadow2D());
+    if (drawinglayer::primitive2d::Primitive2DReference xPicture
+        = drawinglayer::VectorResourceCache::scenePicture(
+            rScene, std::max<sal_Int32>(1, std::lround(fWidth)),
+            std::max<sal_Int32>(1, std::lround(fHeight)), basegfx::B2DRange(0.0, 0.0, 1.0, 1.0)))
+        aChildren.push_back(xPicture);
+    rProcessor.setChildren(std::move(aChildren));
     return true;
 }
 }

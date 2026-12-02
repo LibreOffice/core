@@ -592,6 +592,33 @@
         </info>
         <value>1000000</value>
       </prop>
+      <prop oor:name="ScenePictureFirstSize" oor:type="xs:int" oor:nillable="false">
+        <info>
+          <desc>The pixels of the longer side of the first picture of a 3D scene sent with the
+          content to a client that draws the document from vector primitives. The client then
+          asks for a picture at the size it draws the scene at.</desc>
+          <label>The size of the first picture of a 3D scene.</label>
+        </info>
+        <value>256</value>
+      </prop>
+      <prop oor:name="ScenePicturePixelLimit" oor:type="xs:int" oor:nillable="false">
+        <info>
+          <desc>The most pixels of one picture of a 3D scene drawn for a client that draws the
+          document from vector primitives. A client asks for tiles of a scene that would need
+          more. It stays below Quadratic3DRenderLimit, which caps it.</desc>
+          <label>A pixel limit for the pictures of 3D scenes a client asks for.</label>
+        </info>
+        <value>562500</value>
+      </prop>
+      <prop oor:name="ScenePictureZoomLimit" oor:type="xs:int" oor:nillable="false">
+        <info>
+          <desc>The zoom in percent up to which a client that draws the document from vector
+          primitives gets sharper pictures of the 3D scenes it does not draw itself. Deeper in,
+          it shows the pictures of this zoom enlarged.</desc>
+          <label>The zoom up to which pictures of 3D scenes get sharper.</label>
+        </info>
+        <value>400</value>
+      </prop>
       <prop oor:name="QuadraticFormControlRenderLimit" oor:type="xs:int" oor:nillable="false">
         <info>
           <desc>This defines a Limitation for the default raster conversion of

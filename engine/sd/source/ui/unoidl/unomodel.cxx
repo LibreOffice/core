@@ -3431,6 +3431,8 @@ public:
         tools::JsonWriter aCollectingWriter;
         setupProcessor(aCollectingWriter, pPage);
         moProcessor->setResourceUsage(&aUsage);
+        // a 3D scene is drawn at the pixels of the preview
+        moProcessor->setScenePixelsPerUnit(mnThumbnailDpi / 1440.0);
         writeThumbnailObjects(aCollectingWriter, pPage);
         // Only the usage is kept from the first write, its text is dropped.
         (void)aCollectingWriter.finishAndGetAsOString();
@@ -3444,6 +3446,7 @@ public:
 
         setupProcessor(rWriter, pPage);
         moProcessor->setFontIds(&aFontIds);
+        moProcessor->setScenePixelsPerUnit(mnThumbnailDpi / 1440.0);
         rWriter.put("type", "vectorthumbnail");
         rWriter.put("mode", mnMode);
         rWriter.put("partId", maPartId);
@@ -3558,6 +3561,10 @@ private:
         // 3D scenes inside other objects
         moProcessor->setExternalPrimitiveWriter(&svx::vector::writeVectorPrimitive);
         mpModel->getVectorResources().attachTo(*moProcessor);
+        // what changed is shown at once in the view that asked, so its 3D scenes come at the
+        // pixels of that view; a whole part comes with small pictures, which serve the previews
+        if (isDelta())
+            moProcessor->setScenePixelsPerUnit(mpModel->scenePixelsPerTwip());
 
         maViewInformation = viewInformationFor(pPage);
         moProcessor->setViewInformation2D(maViewInformation);
@@ -4702,6 +4709,25 @@ void writeFlatOutline(::tools::JsonWriter& rJsonWriter, const SdrObjCustomShape&
         }
     }
 }
+}
+
+void SdXImpressDocument::setClientZoom(int nTilePixelWidth, int /*nTilePixelHeight*/,
+                                       int nTileTwipWidth, int /*nTileTwipHeight*/)
+{
+    SfxViewShell* pViewShell = SfxViewShell::Current();
+    if (!pViewShell || nTilePixelWidth <= 0 || nTileTwipWidth <= 0)
+        return;
+    maPixelsPerTwip[sal_Int32(pViewShell->GetViewShellId().get())]
+        = double(nTilePixelWidth) / nTileTwipWidth;
+}
+
+double SdXImpressDocument::scenePixelsPerTwip() const
+{
+    SfxViewShell* pViewShell = SfxViewShell::Current();
+    if (!pViewShell)
+        return 0.0;
+    const auto aFound = maPixelsPerTwip.find(sal_Int32(pViewShell->GetViewShellId().get()));
+    return aFound == maPixelsPerTwip.end() ? 0.0 : aFound->second;
 }
 
 /*

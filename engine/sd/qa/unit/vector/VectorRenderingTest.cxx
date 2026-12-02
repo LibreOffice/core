@@ -3301,6 +3301,72 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testExtrusionSendsItsSceneIn3D)
     CPPUNIT_ASSERT(oScene->getSize("children").value_or(0) > 0);
 }
 
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testScenePictureComesAtTheSizeAskedFor)
+{
+    // a client that does not draw a 3D scene itself gets a picture of it as sharp as its zoom
+    // needs, by the key the scene's node carries
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/vector-3d-extrusion.fodp"));
+    const tools::JsonPath aJson = getVectorPrimitives(u"testScenePictureComesAtTheSizeAskedFor");
+
+    std::optional<tools::JsonPath> oScene;
+    const size_t nCount = aJson.getSize("/objects").value_or(0);
+    for (size_t nIndex = 0; nIndex < nCount && !oScene; ++nIndex)
+        oScene = findNodeOfType(
+            *aJson.at(rtl::Concat2View("/objects/" + OString::number(sal_Int32(nIndex)))),
+            "drawinglayer:30"_ostr);
+    CPPUNIT_ASSERT(oScene);
+    const sal_Int64 nKey = oScene->getInt("picture").value_or(0);
+    CPPUNIT_ASSERT(nKey > 0);
+    // the picture the content carries is a small first one, as a client asks for one at its zoom
+    const std::optional<tools::JsonPath> oFirst = findNodeOfType(*oScene, "bitmap"_ostr);
+    CPPUNIT_ASSERT(oFirst);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(
+        256.0,
+        double(std::max(oFirst->getInt("width").value_or(0), oFirst->getInt("height").value_or(0))),
+        1.0);
+
+    // the answer says how sharp a picture comes at most
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(562500), aJson.getInt("/scenePictures/mostPixels").value_or(0));
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(400), aJson.getInt("/scenePictures/mostZoom").value_or(0));
+
+    SdXImpressDocument* pDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pDocument);
+    const OString aCommand(".uno:VectorRenderingGraphics?picture=" + OString::number(nKey)
+                           + "&width=600&height=400");
+    const std::string aAnswer = pDocument->getVectorResource(std::string_view(aCommand));
+    const size_t nNewline = aAnswer.find('\n');
+    CPPUNIT_ASSERT(nNewline != std::string::npos);
+    const std::optional<tools::JsonPath> oAnswer
+        = tools::JsonPath::parse(std::string_view(aAnswer).substr(0, nNewline));
+    CPPUNIT_ASSERT(oAnswer.has_value());
+    CPPUNIT_ASSERT_EQUAL(nKey, oAnswer->getInt("/picture").value_or(0));
+    CPPUNIT_ASSERT_EQUAL("image/png"_ostr, oAnswer->getString("/mime").value_or(""_ostr));
+    // the scene rounds its pixels outwards
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(600.0, double(oAnswer->getInt("/width").value_or(0)), 1.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(400.0, double(oAnswer->getInt("/height").value_or(0)), 1.0);
+    CPPUNIT_ASSERT(aAnswer.size() > nNewline + 1);
+    // a second view asking for the same picture gets the same one
+    CPPUNIT_ASSERT_EQUAL(aAnswer, pDocument->getVectorResource(std::string_view(aCommand)));
+
+    // a part of the scene comes as sharp as the whole one, for a zoom too deep for one picture
+    const OString aPartCommand(".uno:VectorRenderingGraphics?picture=" + OString::number(nKey)
+                               + "&width=300&height=400&left=0.5&top=0&right=1&bottom=1");
+    const std::string aPartAnswer = pDocument->getVectorResource(std::string_view(aPartCommand));
+    const std::optional<tools::JsonPath> oPart
+        = tools::JsonPath::parse(std::string_view(aPartAnswer).substr(0, aPartAnswer.find('\n')));
+    CPPUNIT_ASSERT(oPart.has_value());
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(300.0, double(oPart->getInt("/width").value_or(0)), 1.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.5, oPart->getDouble("/place/0").value_or(0), 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, oPart->getDouble("/place/2").value_or(0), 0.01);
+
+    // a key no scene was written with gets no picture
+    const std::string aUnknown = pDocument->getVectorResource(
+        ".uno:VectorRenderingGraphics?picture=999999&width=600&height=400");
+    const std::optional<tools::JsonPath> oUnknown = tools::JsonPath::parse(aUnknown);
+    CPPUNIT_ASSERT(oUnknown.has_value());
+    CPPUNIT_ASSERT_EQUAL("notfound"_ostr, oUnknown->getString("/error").value_or(""_ostr));
+}
+
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneSendsTheFillsOfItsObjects)
 {
     // a gradient, a hatch and a picture on 3D objects go in the form the 2D primitives send them
