@@ -2895,6 +2895,8 @@ static LibreOfficeKitDocument* lo_documentLoadWithOptions(LibreOfficeKit* pThis,
              Application::SetDialogCancelMode(DialogCancelMode::LOKSilent);
         }
 
+        bool const remoteDocument = extractParameter(aOptions, u"RemoteDocument") == "true";
+
         rtl::Reference<LOKInteractionHandler> const pInteraction(
             new LOKInteractionHandler("load"_ostr, pLib));
         auto const pair(pLib->mInteractionMap.insert(std::make_pair(aURL.toUtf8(), pInteraction)));
@@ -2964,7 +2966,8 @@ static LibreOfficeKitDocument* lo_documentLoadWithOptions(LibreOfficeKit* pThis,
             comphelper::makePropertyValue(u"InteractionHandler"_ustr, uno::Reference<task::XInteractionHandler2>(pInteraction)),
             comphelper::makePropertyValue(u"MacroExecutionMode"_ustr, nMacroExecMode),
             comphelper::makePropertyValue(u"AsTemplate"_ustr, false),
-            comphelper::makePropertyValue(u"Silent"_ustr, !aBatch.isEmpty())
+            comphelper::makePropertyValue(u"Silent"_ustr, !aBatch.isEmpty()),
+            comphelper::makePropertyValue(u"RemoteDocument"_ustr, remoteDocument)
         };
 
         /* TODO
