@@ -907,7 +907,6 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testBackgroundImageRemoteNotFetched)
 
     // render through SwViewShell::Paint which exercises the fill attribute
     // rendering path via createNewSdrFillGraphicAttribute.
-    // The assert in that function will fire if a remote fetch is attempted.
     ScopedVclPtrInstance<VirtualDevice> pDevice(DeviceFormat::WITHOUT_ALPHA);
     pDevice->SetOutputSizePixel(Size(1024, 1024));
     static_cast<SwViewShell*>(pWrtShell)->Paint(
@@ -1057,8 +1056,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPageBackgroundImageRemoteNotFetch
 
     pWrtShell->CalcLayout();
 
-    // render through SwViewShell::Paint - the assert in
-    // createNewSdrFillGraphicAttribute will fire if a remote fetch is attempted.
+    // render through SwViewShell::Paint
     ScopedVclPtrInstance<VirtualDevice> pDevice(DeviceFormat::WITHOUT_ALPHA);
     pDevice->SetOutputSizePixel(Size(1024, 1024));
     static_cast<SwViewShell*>(pWrtShell)->Paint(
@@ -1069,8 +1067,6 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testShapeFillRemoteNotFetched)
 {
     // draw:fill-image with a remote URL on a shape must not fetch
     // the URL during paint when link updates are not allowed.
-    // The assert in createNewSdrFillGraphicAttribute will fire if
-    // a remote fetch is attempted.
     comphelper::LibreOfficeKit::setActive(false);
 
     uno::Sequence<beans::PropertyValue> aParams = {

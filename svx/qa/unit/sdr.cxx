@@ -13,8 +13,11 @@
 
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/drawing/XDrawPage.hpp>
+#include <com/sun/star/graphic/XGraphic.hpp>
+#include <com/sun/star/lang/XComponent.hpp>
 
 #include <comphelper/embeddedobjectcontainer.hxx>
+#include <comphelper/propertysequence.hxx>
 #include <extendedprimitive2dxmldump.hxx>
 #include <rtl/ustring.hxx>
 #include <sfx2/linkmgr.hxx>
@@ -211,6 +214,34 @@ CPPUNIT_TEST_FIXTURE(SdrTest, testSlideBackground)
     // - Actual  : 0
     // i.e. the rendering did not find the bitmap.
     assertXPath(pDocument, "//bitmap", 1);
+}
+
+CPPUNIT_TEST_FIXTURE(SdrTest, testRemoteDocumentSlideBackgroundNotFetched)
+{
+    // Given a document from a remote server, with a slide that has a linked background image:
+    loadFromFile(u"slide-background.odp",
+                 comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+    uno::Reference<drawing::XDrawPagesSupplier> xDrawPagesSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XDrawPage> xDrawPage(xDrawPagesSupplier->getDrawPages()->getByIndex(0),
+                                                 uno::UNO_QUERY);
+
+    // And another document from a local file, which is the current one and allows link updates:
+    uno::Reference<lang::XComponent> const local
+        = loadFromDesktop(createFileURL(u"3d-object-fallback.odp"));
+    SfxObjectShell* const shell = SfxObjectShell::GetShellFromComponent(local);
+    CPPUNIT_ASSERT(shell);
+    CPPUNIT_ASSERT_EQUAL(shell, SfxObjectShell::Current());
+    shell->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(true);
+
+    // When rendering the slide of the remote document:
+    drawinglayer::primitive2d::Primitive2DContainer const primitives
+        = renderPageToPrimitives(xDrawPage);
+
+    // Then its background has no bitmap:
+    svx::ExtendedPrimitive2dXmlDump dumper;
+    xmlDocUniquePtr const document = dumper.dumpAndParse(primitives);
+    assertXPath(document, "//bitmap", 0);
+    local->dispose();
 }
 
 CPPUNIT_TEST_FIXTURE(SdrTest, testMediaLinkNotFetchedWhenUpdatesDisallowed)
