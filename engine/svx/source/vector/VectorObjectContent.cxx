@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
@@ -481,6 +482,16 @@ basegfx::B2DPolyPolygon pathOf(const SdrObject& rObject)
     return aPath;
 }
 
+/// The bound rectangle of the object. For an object inside a 3D scene it is its snap
+/// rectangle, its own box as the camera sees it: its bound rectangle has the scene build all
+/// its objects anew, for each of them, which takes minutes for a chart of many 3D points.
+tools::Rectangle boundRectangleOf(const SdrObject& rObject)
+{
+    if (dynamic_cast<const E3dCompoundObject*>(&rObject))
+        return rObject.GetSnapRect();
+    return rObject.GetCurrentBoundRect();
+}
+
 /// The rectangle the object paints, in twips: the range of its primitives, which takes in
 /// the line width and a shadow, or the object's bound rectangle when it paints nothing.
 tools::Rectangle
@@ -490,7 +501,7 @@ paintedRectangleInTwips(const SdrObject& rObject,
 {
     basegfx::B2DRange aRange(rPrimitives.getB2DRange(rViewInformation));
     if (aRange.isEmpty())
-        aRange = vcl::unotools::b2DRectangleFromRectangle(rObject.GetCurrentBoundRect());
+        aRange = vcl::unotools::b2DRectangleFromRectangle(boundRectangleOf(rObject));
 
     return rangeInTwips(aRange);
 }
@@ -1133,15 +1144,48 @@ std::map<sal_uInt64, ObjectContent::ChartKeys> keysOf(const SdrOle2Obj& rChart,
     cpo::uno::Sequence<cpo::uno::Any> aTable;
     xReader->maState >>= aTable;
     const sal_Int32 nRows(aTable.getLength() / 6);
+
+    // a big chart names thousands of parts, so we look each one up in a map: the parts of the
+    // page by the last piece of their names, the first one for a piece as partWithParticle
+    // takes it, and the rows of the table by the names of their parts
+    std::unordered_map<OUString, const SdrObject*> aPartByParticle;
+    {
+        SdrObjListIter aIterator(&rPage, SdrIterMode::DeepWithGroups);
+        while (aIterator.IsMore())
+            if (const SdrObject* pObject = aIterator.Next())
+                if (const OUString aName(chartPartNameOf(*pObject)); !aName.isEmpty())
+                    aPartByParticle.emplace(aName.copy(aName.lastIndexOf('/') + 1), pObject);
+    }
+    const auto idOfPart = [&aPartByParticle, &rPage](const cpo::uno::Any& rPart) -> sal_uInt64
+    {
+        OUString aName;
+        if (!(rPart >>= aName))
+            return idOfNamedPart(rPage, rPart);
+        if (aName.isEmpty())
+            return 0;
+        const auto aFound(aPartByParticle.find(aName.copy(aName.lastIndexOf('/') + 1)));
+        return aFound == aPartByParticle.end() ? 0 : idOf(*aFound->second);
+    };
+    std::unordered_map<OUString, sal_Int32> aRowByName;
+    for (sal_Int32 nRow = 0; nRow < nRows; ++nRow)
+        if (OUString aName; aTable[nRow * 6] >>= aName)
+            aRowByName.emplace(aName, nRow);
+
     std::vector<sal_uInt64> aIds;
     for (sal_Int32 nRow = 0; nRow < nRows; ++nRow)
-        aIds.push_back(idOfNamedPart(rPage, aTable[nRow * 6]));
-    const auto rowOf = [&aTable, nRows](const cpo::uno::Any& rPart) -> sal_Int32
+        aIds.push_back(idOfPart(aTable[nRow * 6]));
+    const auto rowOf = [&aTable, &aRowByName, nRows](const cpo::uno::Any& rPart) -> sal_Int32
     {
-        if (rPart.hasValue())
-            for (sal_Int32 nRow = 0; nRow < nRows; ++nRow)
-                if (aTable[nRow * 6] == rPart)
-                    return nRow;
+        if (!rPart.hasValue())
+            return -1;
+        if (OUString aName; rPart >>= aName)
+        {
+            const auto aFound(aRowByName.find(aName));
+            return aFound == aRowByName.end() ? -1 : aFound->second;
+        }
+        for (sal_Int32 nRow = 0; nRow < nRows; ++nRow)
+            if (aTable[nRow * 6] == rPart)
+                return nRow;
         return -1;
     };
     // the first part with a shape from that one on, going the way of the link nLink of the table
@@ -1165,7 +1209,7 @@ std::map<sal_uInt64, ObjectContent::ChartKeys> keysOf(const SdrOle2Obj& rChart,
         aKeys[aIds[nRow]] = ObjectContent::ChartKeys{ shownFrom(aTable[nAt + 1], 1),
                                                       shownFrom(aTable[nAt + 2], 2),
                                                       shownFrom(aTable[nAt + 3], 1),
-                                                      idOfNamedPart(rPage, aTable[nAt + 4]),
+                                                      idOfPart(aTable[nAt + 4]),
                                                       nRow == 0,
                                                       aTable[nAt + 5].get<OUString>() };
     }
@@ -1268,7 +1312,7 @@ std::vector<basegfx::B2DPoint> chartMarksOf(const SdrObject& rObject)
     {
         if (bSeries && !o3tl::starts_with(kindOf(pChild->GetName()), u"Point"))
             return {};
-        aMarks.push_back(vcl::unotools::b2DPointFromPoint(pChild->GetCurrentBoundRect().Center()));
+        aMarks.push_back(vcl::unotools::b2DPointFromPoint(boundRectangleOf(*pChild).Center()));
     }
     return aMarks;
 }
@@ -1687,7 +1731,7 @@ void describeObject(SdrObject& rObject, ObjectContent& rContent,
         // for its primitives and for its bound rectangle, while its logic rectangle is its own
         {
             basegfx::B2DRange aBox(vcl::unotools::b2DRectangleFromRectangle(
-                rContent.maPrimitives.empty() ? rObject.GetCurrentBoundRect()
+                rContent.maPrimitives.empty() ? boundRectangleOf(rObject)
                                               : rObject.GetLogicRect()));
             aBox.transform(pEmbedding->maMapping);
             rContent.maPaintedBox = rangeInTwips(aBox);

@@ -20,6 +20,7 @@
 
 #include <svx/sdrhittesthelper.hxx>
 #include <svx/obj3d.hxx>
+#include <svx/svdoole2.hxx>
 #include <svx/helperhittest3d.hxx>
 #include <svx/svdpage.hxx>
 #include <svx/sdrpagewindow.hxx>
@@ -134,6 +135,16 @@ bool ViewObjectContactPrimitiveHit(
 
     if(!aObjectRange.isInside(rHitPosition))
         return false;
+
+    // an inactive chart is hit by its frame and has no text to edit there: its primitives are
+    // built anew each time we ask for them, which takes seconds for a chart with many data points
+    if (!pHitContainer)
+    {
+        const SdrOle2Obj* pOle2Obj(
+            dynamic_cast<const SdrOle2Obj*>(rVOC.GetViewContact().TryToGetSdrObject()));
+        if (pOle2Obj && pOle2Obj->IsChart())
+            return !bTextOnly;
+    }
 
     // get primitive sequence
     sdr::contact::DisplayInfo aDisplayInfo;
