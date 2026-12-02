@@ -86,13 +86,21 @@ class CloneInteraction {
 		this.redraw = redraw;
 	}
 
+	/// The longest round trip in milliseconds a drag runs on copies with where nothing else is
+	/// set.
+	public static readonly usualLimit: number = 500;
+
 	/// The longest round trip in milliseconds a drag runs on copies with: the setting
-	/// vectorEngineGhosts, 1000 by default, so only a very slow connection goes without them;
-	/// 0 switches the copies off.
+	/// vectorEngineGhosts, usualLimit by default, so a connection slower than a usual one goes
+	/// without them; 0 switches the copies off.
 	public static limit(): number {
 		if (CloneInteraction.limitSet !== null) return CloneInteraction.limitSet;
-		const value = window.prefs?.getNumber('vectorEngineGhosts', 1000) ?? 1000;
-		return value >= 0 ? value : 1000;
+		const value =
+			window.prefs?.getNumber(
+				'vectorEngineGhosts',
+				CloneInteraction.usualLimit,
+			) ?? CloneInteraction.usualLimit;
+		return value >= 0 ? value : CloneInteraction.usualLimit;
 	}
 
 	/// The longest round trip set for this session in the debug panel, in milliseconds, which
@@ -101,6 +109,18 @@ class CloneInteraction {
 
 	public static setLimit(milliseconds: number): void {
 		CloneInteraction.limitSet = Math.max(0, milliseconds);
+	}
+
+	/// Whether drags go without copies of the engine: they are switched off, or the connection
+	/// is slower now than the setting allows, measured or held back by the debug panel.
+	public static tooSlow(): boolean {
+		const debug = app.map?._debug;
+		const heldBack = debug?.messageDelayOn ? 2 * debug.messageDelayMs : 0;
+		return (
+			!CloneInteraction.enabled() ||
+			heldBack > CloneInteraction.limit() ||
+			ConnectionSpeed.isSlowerThan(CloneInteraction.limit())
+		);
 	}
 
 	/// Whether drags run on copies in the engine. Off, a drag shows only what the client draws
@@ -153,11 +173,30 @@ class CloneInteraction {
 					what,
 				),
 			);
-			if (!wanted) return null;
+			if (
+				!wanted ||
+				CloneInteraction.drawnIn3DHere(named) ||
+				CloneInteraction.tooSlow()
+			)
+				return null;
 			running = CloneInteraction.begin(named, redraw);
 		}
 		running.change(message, matrix);
 		return running;
+	}
+
+	/// Whether one of the objects is a 3D scene, or lies in one, that WebGL draws here. The ghost
+	/// of such a drag is drawn here whole, so it needs no copies.
+	public static drawnIn3DHere(objectIds: number[]): boolean {
+		if (!cool.Scene3DPainter.isOn()) return false;
+		const data = RenderGeometrySection.currentPart();
+		return (
+			!!data &&
+			objectIds.some((objectId: number) => {
+				const sceneId = cool.Scene3D.sceneOf(data, objectId);
+				return sceneId !== undefined && cool.Scene3D.takes(data, sceneId);
+			})
+		);
 	}
 
 	/// The drag whose copies are drawn now, running or ended and not answered yet, or null.
@@ -199,6 +238,11 @@ class CloneInteraction {
 		}, rest);
 	}
 
+	/// Whether answers came too late for this drag, which then goes on without copies.
+	public hasGivenUp(): boolean {
+		return this.givenUp;
+	}
+
 	/// The drag goes on as the client draws it, without copies.
 	private giveUp(): void {
 		this.givenUp = true;
@@ -217,7 +261,12 @@ class CloneInteraction {
 		ChangeOutbox.sendPast(message);
 		app.socket.sendMessage(
 			'commandvalues command=.uno:InteractionGhost?Generation=' +
-				String(this.generation),
+				String(this.generation) +
+				'&PixelsPerTwip=' +
+				// the copies come at half the size they are drawn at, as a quarter of the
+				// pixels is drawn and sent four times as fast, and the drag shows them only
+				// for a moment each
+				String(app.twipsToPixels / 2),
 		);
 	}
 
@@ -243,6 +292,21 @@ class CloneInteraction {
 	public cancel(): void {
 		this.end();
 		this.forget();
+	}
+
+	/// Draws the copies no more once the pictures their objects are drawn by now have loaded,
+	/// a 3D scene's new picture among them, so the objects show at once in their place.
+	private forgetOnceDrawn(): void {
+		if (CloneInteraction.shown !== this) return;
+		const loading = this.objectIds.some((objectId: number) => {
+			const picture = Turn3DInteraction.pictureOf(objectId);
+			return (
+				picture !== 0 && RenderManager.imageFor(picture)?.complete !== true
+			);
+		});
+		// the lingering time of the end forgets them in any case
+		if (loading) setTimeout(() => this.forgetOnceDrawn(), 50);
+		else this.forget();
 	}
 
 	private forget(): void {
@@ -320,7 +384,7 @@ class CloneInteraction {
 				!answered ||
 				answered.some((objectId: number) => shown.objectIds.includes(objectId))
 			)
-				shown.forget();
+				shown.forgetOnceDrawn();
 		});
 	}
 

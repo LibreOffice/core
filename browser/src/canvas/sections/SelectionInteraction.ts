@@ -43,6 +43,15 @@ interface SentChange {
 	the objects as they would look, and where the handles stand, which draws them along with it.
 	Both are worked out in the client, so nothing is asked of the engine until the end.
 */
+/// The 3D objects of one scene an interaction changes, and the 3D transforms it gives the scene
+/// and its objects so far.
+interface Changed3D {
+	data: cool.VectorPrimitivesData;
+	sceneId: number;
+	objectIds: number[];
+	transforms: Map<number, cool.Matrix3D>;
+}
+
 abstract class SelectionInteraction {
 	/// The copies the engine holds while the drag runs, where the drag shows the objects from
 	/// them; null where it shows them by itself.
@@ -87,6 +96,19 @@ abstract class SelectionInteraction {
 
 	/// Ends it where the mouse is, and hands the engine what it did.
 	public abstract finish(to: cool.SimplePoint, event?: MouseEvent): void;
+
+	/// Whether copies the engine changed for it are there to be drawn.
+	public showsCopies(): boolean {
+		return !!this.clones && this.clones.ids().length > 0;
+	}
+
+	/// Whether it goes without copies of the engine: they are switched off, or come too late for
+	/// it or came too late for the drag before.
+	public goesWithoutCopies(): boolean {
+		return (
+			CloneInteraction.tooSlow() || (!!this.clones && this.clones.hasGivenUp())
+		);
+	}
 
 	/// Ends it with nothing done, so the selection stands as it stood.
 	public cancel(): void {
@@ -158,6 +180,15 @@ abstract class SelectionInteraction {
 		way.
 	*/
 	public outline(): cool.ObjectPathPolygon[] | null {
+		return null;
+	}
+
+	/*
+		The 3D objects of a scene it changes in 3D, with the 3D transforms they have so far: what
+		a client that draws 3D itself shows of them while it runs. Nothing for an interaction
+		that changes nothing in 3D, or before it changed anything.
+	*/
+	public changedIn3D(): Changed3D | null {
 		return null;
 	}
 

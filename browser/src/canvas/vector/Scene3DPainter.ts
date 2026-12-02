@@ -206,6 +206,7 @@ namespace cool {
 			onThePage: DOMMatrix,
 			_inTheMainView: boolean,
 			imageFor?: BitmapLookup,
+			only?: number[],
 		): boolean {
 			Scene3DPainter.imageFor = imageFor;
 			// a scene with an object of a kind not made here keeps the engine's picture
@@ -231,7 +232,7 @@ namespace cool {
 			const part = Scene3DPainter.partSeen(context, onTheDevice);
 			if (!part) return true;
 
-			const drawing = Scene3DPainter.drawingOf(data, sceneId);
+			const drawing = Scene3DPainter.drawingOf(data, sceneId, only);
 			if (!drawing) return false;
 			const width = Math.min(
 				4096,
@@ -288,6 +289,59 @@ namespace cool {
 					imageFor,
 				)
 			);
+		}
+
+		/*
+			Draws the 3D objects of a scene a running drag changes, as they will look: the scene
+			seen as the engine will see it once the 3D transforms in turned took the place of
+			those the scene and its objects have, so its size, its fit and its depth come from
+			all it holds, and of it only what lies in the objects given. Placed from where the
+			context is now, the page in twips. Answers whether it could.
+		*/
+		static drawTurned(
+			context: CanvasRenderingContext2D,
+			data: VectorPrimitivesData,
+			sceneId: number,
+			turned: Map<number, Matrix3D>,
+			objectIds: number[],
+		): boolean {
+			if (!Scene3DPainter.isOn()) return false;
+			const turnedData = Scene3DPainter.withTheTransforms(
+				data,
+				sceneId,
+				turned,
+			);
+			if (!turnedData) return false;
+			return Scene3DPainter.drawInto(
+				context,
+				turnedData,
+				sceneId,
+				context.getTransform(),
+				true,
+				Scene3DPainter.imageFor,
+				objectIds,
+			);
+		}
+
+		/// The part with those 3D transforms given to the objects of the scene, and the view of the
+		/// scene as they leave it, or null where the scene is not there.
+		static withTheTransforms(
+			data: VectorPrimitivesData,
+			sceneId: number,
+			turned: Map<number, Matrix3D>,
+		): VectorPrimitivesData | null {
+			const view = Scene3D.viewAfter(data, sceneId, turned);
+			const scene = data.objects.get(sceneId);
+			if (!view || !scene) return null;
+
+			const objects = new Map(data.objects);
+			for (const [id, transform] of turned) {
+				const object = objects.get(id);
+				if (object && id !== sceneId)
+					objects.set(id, { ...object, transform3D: transform.toArray() });
+			}
+			objects.set(sceneId, { ...scene, scene3D: view });
+			return { ...data, objects: objects };
 		}
 
 		/// The page a scene that comes as a primitive stands on, made once for each primitive.
@@ -370,10 +424,15 @@ namespace cool {
 		private static drawingOf(
 			data: VectorPrimitivesData,
 			sceneId: number,
+			only?: number[],
 		): Scene3DDrawing | null {
 			const scene = data.objects.get(sceneId)?.scene3D;
 			const gl = Scene3DPainter.context();
-			const objects = Scene3D.objectsInTheEye(data, sceneId);
+			const objects = Scene3D.objectsInTheEye(data, sceneId)?.filter(
+				(object: Scene3DObjectInTheEye) =>
+					!only ||
+					only.some((id: number) => Scene3D.liesIn(data, object.id, id)),
+			);
 			const eyeToView = Scene3D.eyeToView(data, sceneId);
 			if (!scene || !gl || !objects || !eyeToView) return null;
 			const now = performance.now();

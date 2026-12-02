@@ -294,17 +294,28 @@ class Turn3DInteraction extends SelectionInteraction {
 			this.turned,
 			this.objectIds,
 		);
+		this.clones = Turn3DInteraction.followIn3D(
+			this.clones,
+			this.data,
+			this.sceneId,
+			this.turned,
+			() => this.selection.redraw(),
+		);
 	}
 
 	public finish(to: cool.SimplePoint, event?: MouseEvent): void {
 		this.move(to, event);
+		// the copy goes first, so the change handed over goes to the objects
+		this.clones?.end();
 		if (this.angles[0] === 0 && this.angles[1] === 0) return;
+		// after a drag on the engine's copies the last copy stays until the new picture is there
 		Turn3DInteraction.send(
 			this.data,
 			this.sceneId,
 			this.turned,
 			this.outline(),
 			this.ghost?.frame ?? null,
+			this.goesWithoutCopies(),
 		);
 	}
 
@@ -317,13 +328,16 @@ class Turn3DInteraction extends SelectionInteraction {
 	private static sent: {
 		sceneId: number;
 		lines: cool.ObjectPathPolygon[];
+		// whether the lines stand for the scene: not where the engine's copies did in the drag
+		showsLines: boolean;
+		change: Changed3D;
 		pictureWas: number;
 		since: number;
 	} | null = null;
 	private static readonly keptFor = 5000;
 
 	/// The checksum of the picture the scene is drawn by, nought where it has none.
-	private static pictureOf(sceneId: number): number {
+	public static pictureOf(sceneId: number): number {
 		let found = 0;
 		const walk = (list: cool.Primitive[] | undefined): void => {
 			for (const primitive of list ?? []) {
@@ -344,18 +358,28 @@ class Turn3DInteraction extends SelectionInteraction {
 		transforms: Map<number, cool.Matrix3D>,
 		lines: cool.ObjectPathPolygon[] | null,
 		frame: cool.Range2D | null = null,
+		showsLines: boolean = true,
 	): void {
-		const named: string[] = [];
-		for (const [objectId, transform] of transforms)
-			named.push(
-				String(objectId) + ',' + transform.toArray().map(String).join(','),
-			);
-		if (!named.length) return;
+		const message = Turn3DInteraction.changeMessage(transforms);
+		if (!message) return;
 
-		if (lines?.length) {
+		// a key step shows its lines only where the client does not draw 3D, as the picture of
+		// a held key lags behind
+		if (
+			lines?.length &&
+			(!Turn3DInteraction.byAKey || !cool.Scene3DPainter.isOn())
+		) {
+			if (Turn3DInteraction.byAKey) Turn3DInteraction.followTheKeyUp();
 			Turn3DInteraction.sent = {
 				sceneId: sceneId,
 				lines: lines,
+				showsLines: showsLines,
+				change: {
+					data: data,
+					sceneId: sceneId,
+					objectIds: Array.from(transforms.keys()),
+					transforms: transforms,
+				},
 				pictureWas: Turn3DInteraction.pictureOf(sceneId),
 				since: performance.now(),
 			};
@@ -367,19 +391,116 @@ class Turn3DInteraction extends SelectionInteraction {
 		}
 		Turn3DInteraction.keyLeft = {
 			objectIds: Array.from(transforms.keys()).join(','),
+			partId: data.partId,
 			version: data.version,
+			sceneId: sceneId,
+			byAKey: Turn3DInteraction.byAKey,
 			transforms: transforms,
 			frame: frame,
 		};
-		ChangeOutbox.sendAChange(
-			'setobjecttransform to=' + named.join(';') + ' as=turn3d',
-		);
+		ChangeOutbox.sendAChange(message);
+		// the page shows the step of a key as made, so it draws again
+		if (Turn3DInteraction.byAKey) RenderManager.changedHere();
+	}
+
+	/// The message that gives the objects those 3D transforms, or null for none.
+	private static changeMessage(
+		transforms: Map<number, cool.Matrix3D>,
+	): string | null {
+		const named: string[] = [];
+		for (const [objectId, transform] of transforms)
+			named.push(
+				String(objectId) + ',' + transform.toArray().map(String).join(','),
+			);
+		return named.length ?
+				'setobjecttransform to=' + named.join(';') + ' as=turn3d'
+			:	null;
+	}
+
+	/*
+		Where the client does not draw 3D, a change in 3D runs on a copy of the outermost scene
+		in the engine, whose pictures stand in for the lines once they come. Answers the drag on
+		copies, or null where none runs.
+	*/
+	public static followIn3D(
+		running: CloneInteraction | null,
+		data: cool.VectorPrimitivesData,
+		sceneId: number,
+		transforms: Map<number, cool.Matrix3D>,
+		redraw: () => void,
+	): CloneInteraction | null {
+		if (
+			cool.Scene3DPainter.isOn() ||
+			Turn3DInteraction.byAKey ||
+			(!running && CloneInteraction.tooSlow())
+		)
+			return running;
+		const message = Turn3DInteraction.changeMessage(transforms);
+		if (!message) return running;
+		if (!running) {
+			let outermost = sceneId;
+			for (
+				let at = data.objects.get(sceneId)?.parent, guard = 0;
+				at !== undefined && data.objects.get(at)?.scene3D && guard < 100;
+				at = data.objects.get(at)?.parent, ++guard
+			)
+				outermost = at;
+			running = CloneInteraction.begin([outermost], redraw);
+		}
+		running.change(message);
+		return running;
+	}
+
+	/// whether a key does the change now: a step of a key shows when the engine answers, with no
+	/// ghost and no copies before
+	private static byAKey: boolean = false;
+
+	/// Does what the key does as a step of a key.
+	public static asAKeyStep<T>(does: () => T): T {
+		Turn3DInteraction.byAKey = true;
+		try {
+			return does();
+		} finally {
+			Turn3DInteraction.byAKey = false;
+		}
 	}
 
 	/// The lines of the last turn sent, while the scene does not show its new picture yet.
 	public static linesWhileAnswered(): cool.ObjectPathPolygon[] | null {
+		const sent = Turn3DInteraction.stillSent();
+		return sent?.showsLines ? sent.lines : null;
+	}
+
+	/// The 3D change of the last turn sent, while the scene does not show its new picture yet.
+	public static changeWhileAnswered(): Changed3D | null {
+		return Turn3DInteraction.stillSent()?.change ?? null;
+	}
+
+	/// whether a key that changed the scene is still held down
+	private static keyHeld: boolean = false;
+	/// whether the release of keys is listened to, which is once
+	private static followingTheKeys: boolean = false;
+
+	/// While the key is held its lines stay, and once it is up they go as after a drag.
+	private static followTheKeyUp(): void {
+		Turn3DInteraction.keyHeld = true;
+		if (Turn3DInteraction.followingTheKeys) return;
+		Turn3DInteraction.followingTheKeys = true;
+		const up = (): void => {
+			if (!Turn3DInteraction.keyHeld) return;
+			Turn3DInteraction.keyHeld = false;
+			if (Turn3DInteraction.sent)
+				Turn3DInteraction.sent.since = performance.now();
+			app.sectionContainer?.requestReDraw();
+		};
+		document.addEventListener('keyup', up, true);
+		window.addEventListener('blur', up);
+	}
+
+	private static stillSent(): typeof Turn3DInteraction.sent {
 		const sent = Turn3DInteraction.sent;
 		if (!sent) return null;
+		if (Turn3DInteraction.keyHeld) return sent;
 
 		const now = Turn3DInteraction.pictureOf(sent.sceneId);
 		const shown =
@@ -390,7 +511,7 @@ class Turn3DInteraction extends SelectionInteraction {
 			Turn3DInteraction.sent = null;
 			return null;
 		}
-		return sent.lines;
+		return sent;
 	}
 
 	/*
@@ -400,7 +521,12 @@ class Turn3DInteraction extends SelectionInteraction {
 	*/
 	private static keyLeft: {
 		objectIds: string;
+		partId: cool.VectorPartGuid;
 		version: number | string | undefined;
+		// the scene the objects lie in
+		sceneId: number;
+		// whether a key made the change, which then shows as made until the engine answers
+		byAKey: boolean;
 		transforms: Map<number, cool.Matrix3D>;
 		// their frame on the page then, where the change worked it out
 		frame: cool.Range2D | null;
@@ -425,12 +551,40 @@ class Turn3DInteraction extends SelectionInteraction {
 		return { transforms: new Map(left.transforms), frame: left.frame };
 	}
 
+	/// The 3D transforms the last step of a key gave the objects of that scene, while the records
+	/// of the part do not show it yet and the client draws 3D: the scene is drawn with them, as a
+	/// step of a key on a 2D shape shows at once.
+	public static keyStepIn(
+		data: cool.VectorPrimitivesData,
+	): { sceneId: number; transforms: Map<number, cool.Matrix3D> } | null {
+		const left = Turn3DInteraction.keyLeft;
+		if (
+			!left ||
+			!left.byAKey ||
+			left.partId !== data.partId ||
+			left.version !== data.version ||
+			!cool.Scene3DPainter.isOn()
+		)
+			return null;
+		return { sceneId: left.sceneId, transforms: left.transforms };
+	}
+
 	/*
 		An arrow key on the handle: Left and Right turn about the first axis of the pair in use,
 		as a drag across does, Up and Down about the second, by one degree, or by the step Ctrl,
 		Shift or Alt names. Each step goes on from where the objects stand.
 	*/
 	public static turnByKey(
+		selection: SelectionSection,
+		towards: cool.Point,
+		event: KeyboardEvent,
+	): void {
+		Turn3DInteraction.asAKeyStep(() =>
+			Turn3DInteraction.turnOneStep(selection, towards, event),
+		);
+	}
+
+	private static turnOneStep(
 		selection: SelectionSection,
 		towards: cool.Point,
 		event: KeyboardEvent,
@@ -539,6 +693,12 @@ class Turn3DInteraction extends SelectionInteraction {
 		engine fits the scene to them as after a turn. Answers whether any of them was turned.
 	*/
 	public static uprightByKey(objectIds: number[]): boolean {
+		return Turn3DInteraction.asAKeyStep(() =>
+			Turn3DInteraction.uprightOneStep(objectIds),
+		);
+	}
+
+	private static uprightOneStep(objectIds: number[]): boolean {
 		const data = RenderGeometrySection.currentPart();
 		const what = Turn3DInteraction.turnsIn(objectIds);
 		if (!data || !what) return false;
@@ -588,6 +748,17 @@ class Turn3DInteraction extends SelectionInteraction {
 	/// not moved yet keeps them, so a click on the handle in the middle puts the keyboard there.
 	public handles(known: SelectionHandle[]): SelectionHandle[] {
 		return this.ghost ? [] : known;
+	}
+
+	public changedIn3D(): Changed3D | null {
+		return this.ghost ?
+				{
+					data: this.data,
+					sceneId: this.sceneId,
+					objectIds: this.objectIds,
+					transforms: this.turned,
+				}
+			:	null;
 	}
 
 	public outline(): cool.ObjectPathPolygon[] | null {
@@ -672,6 +843,41 @@ class Move3DInteraction extends SelectionInteraction {
 		selection: SelectionSection,
 		at: cool.SimplePoint,
 	): Move3DInteraction | null {
+		return Move3DInteraction.prepare(selection, at, null);
+	}
+
+	/*
+		An arrow key: the objects go by that step on the page, in twips, as a drag by it would
+		take them. A step that comes before the engine answered the last one goes on from where
+		that one left the objects, as the records do not show it yet.
+	*/
+	public static moveByKey(selection: SelectionSection, by: cool.Point): void {
+		const data = RenderGeometrySection.currentPart();
+		const left =
+			data ?
+				Turn3DInteraction.whereTheKeysLeft(
+					selection.selectedObjects(),
+					data.version,
+				)
+			:	null;
+		const move = Move3DInteraction.prepare(
+			selection,
+			new cool.SimplePoint(0, 0),
+			left?.transforms ?? null,
+		);
+		if (!move) return;
+		Turn3DInteraction.asAKeyStep(() =>
+			move.finish(new cool.SimplePoint(by.x, by.y)),
+		);
+	}
+
+	/// The move from that place, from the objects as the records hold them or, where left is
+	/// given, with the transforms the keys left them.
+	private static prepare(
+		selection: SelectionSection,
+		at: cool.SimplePoint,
+		left: Map<number, cool.Matrix3D> | null,
+	): Move3DInteraction | null {
 		const data = RenderGeometrySection.currentPart();
 		const what = Turn3DInteraction.turnsIn(selection.selectedObjects());
 		if (!data || !what || what.objectIds.includes(what.sceneId)) return null;
@@ -696,7 +902,7 @@ class Move3DInteraction extends SelectionInteraction {
 			outerInverse.set(objectId, inverse);
 		}
 
-		return new Move3DInteraction(
+		const move = new Move3DInteraction(
 			selection,
 			data,
 			what.sceneId,
@@ -707,6 +913,8 @@ class Move3DInteraction extends SelectionInteraction {
 			outerInverse,
 			new cool.SimplePoint(at.x, at.y),
 		);
+		if (left) move.moved = new Map(left);
+		return move;
 	}
 
 	/// A point of the page, or a way along it, in the space the camera looks from, at the middle
@@ -760,24 +968,46 @@ class Move3DInteraction extends SelectionInteraction {
 			this.moved,
 			this.objectIds,
 		);
+		this.clones = Turn3DInteraction.followIn3D(
+			this.clones,
+			this.data,
+			this.sceneId,
+			this.moved,
+			() => this.selection.redraw(),
+		);
 		this.selection.containerObject?.requestReDraw();
 	}
 
 	public finish(to: cool.SimplePoint, event?: MouseEvent): void {
 		this.move(to, event);
+		// the copy goes first, so the change handed over goes to the objects
+		this.clones?.end();
 		if (!this.ghost) return;
+		// after a drag on the engine's copies the last copy stays until the new picture is there
 		Turn3DInteraction.send(
 			this.data,
 			this.sceneId,
 			this.moved,
 			this.outline(),
 			this.ghost?.frame ?? null,
+			this.goesWithoutCopies(),
 		);
 	}
 
 	/// The handles hide while the objects move, as they stand where the objects were.
 	public handles(known: SelectionHandle[]): SelectionHandle[] {
 		return this.ghost ? [] : known;
+	}
+
+	public changedIn3D(): Changed3D | null {
+		return this.ghost ?
+				{
+					data: this.data,
+					sceneId: this.sceneId,
+					objectIds: this.objectIds,
+					transforms: this.moved,
+				}
+			:	null;
 	}
 
 	public outline(): cool.ObjectPathPolygon[] | null {
@@ -876,8 +1106,10 @@ class Scale3DInteraction extends SelectionInteraction {
 			:	null;
 		const scale = Scale3DInteraction.prepare(selection, handle, left);
 		if (!scale) return;
-		scale.finish(
-			new cool.SimplePoint(scale.start.x + by.x, scale.start.y + by.y),
+		Turn3DInteraction.asAKeyStep(() =>
+			scale.finish(
+				new cool.SimplePoint(scale.start.x + by.x, scale.start.y + by.y),
+			),
 		);
 	}
 
@@ -1029,24 +1261,46 @@ class Scale3DInteraction extends SelectionInteraction {
 			this.scaled,
 			this.objectIds,
 		);
+		this.clones = Turn3DInteraction.followIn3D(
+			this.clones,
+			this.data,
+			this.sceneId,
+			this.scaled,
+			() => this.selection.redraw(),
+		);
 		this.selection.containerObject?.requestReDraw();
 	}
 
 	public finish(to: cool.SimplePoint, event?: MouseEvent): void {
 		this.move(to, event);
+		// the copy goes first, so the change handed over goes to the objects
+		this.clones?.end();
 		if (!this.ghost) return;
+		// after a drag on the engine's copies the last copy stays until the new picture is there
 		Turn3DInteraction.send(
 			this.data,
 			this.sceneId,
 			this.scaled,
 			this.outline(),
 			this.ghost?.frame ?? null,
+			this.goesWithoutCopies(),
 		);
 	}
 
 	/// The handles hide while the objects are scaled, as they stand where the objects were.
 	public handles(known: SelectionHandle[]): SelectionHandle[] {
 		return this.ghost ? [] : known;
+	}
+
+	public changedIn3D(): Changed3D | null {
+		return this.ghost ?
+				{
+					data: this.data,
+					sceneId: this.sceneId,
+					objectIds: this.objectIds,
+					transforms: this.scaled,
+				}
+			:	null;
 	}
 
 	public outline(): cool.ObjectPathPolygon[] | null {

@@ -140,8 +140,11 @@ namespace cool {
 		// neighbouring faces that turn by more than this, in degrees, meet in an edge one sees
 		private static readonly creaseAngle = 30;
 
+		// the outline worked out last, with the placement of its scene then: an answer to a change
+		// may keep the version of the records but bring the scene anew
 		private static outlineKept: {
 			key: string;
+			placement: number[] | undefined;
 			outline: Path2D | undefined;
 		} | null = null;
 
@@ -218,14 +221,15 @@ namespace cool {
 			objectId: number,
 		): Path2D | undefined {
 			const key = data.partId + ':' + objectId + ':' + data.version;
-			if (Scene3D.outlineKept?.key === key) return Scene3D.outlineKept.outline;
-
 			const sceneId = Scene3D.sceneOf(data, objectId);
-			const placement = Matrix2D.fromArray(
+			const placedAt =
 				sceneId === undefined ? undefined : (
 					data.objects.get(sceneId)?.scene3D?.placement
-				),
-			);
+				);
+			const kept = Scene3D.outlineKept;
+			if (kept?.key === key && kept.placement === placedAt) return kept.outline;
+
+			const placement = Matrix2D.fromArray(placedAt);
 			let outline: Path2D | undefined;
 			if (sceneId !== undefined && placement) {
 				outline = new Path2D();
@@ -238,7 +242,11 @@ namespace cool {
 							line.addTo(outline);
 			}
 
-			Scene3D.outlineKept = { key: key, outline: outline };
+			Scene3D.outlineKept = {
+				key: key,
+				placement: placedAt,
+				outline: outline,
+			};
 			return outline;
 		}
 
@@ -1578,7 +1586,7 @@ namespace cool {
 		}
 
 		/// Whether the object is that one or lies inside it, at any depth.
-		private static liesIn(
+		static liesIn(
 			data: VectorPrimitivesData,
 			objectId: number,
 			holderId: number,

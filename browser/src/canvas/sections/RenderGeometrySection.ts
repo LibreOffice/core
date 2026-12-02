@@ -1061,6 +1061,12 @@ class RenderGeometrySection extends CanvasSectionObject {
 		const mapping = cool.Matrix2D.fromArray(object.transform);
 		if (mapping) object.transform = mapping.then(matrix).toArray();
 
+		// a 3D scene drawn from its 3D objects is laid onto the page by its placement, which goes
+		// through the change as well
+		const placement = cool.Matrix2D.fromArray(object.scene3D?.placement);
+		if (object.scene3D && placement)
+			object.scene3D.placement = placement.then(matrix).toArray();
+
 		// the tail of a caption keeps its end and is laid out anew between it and the box
 		cool.CaptionTail.layAnew(object);
 
@@ -1192,7 +1198,13 @@ class RenderGeometrySection extends CanvasSectionObject {
 			this.mirrorTheContext();
 			dragSelect.draw(this.context, xDiff, yDiff);
 			this.context.restore();
-		} else if (!Interaction.modeOn()) this.outlineHitUnderMouse(data);
+		} else if (
+			!Interaction.modeOn() &&
+			// while a drag or the ghost it left shows, the pointer marks no object
+			!GraphicSelection.selectionSection?.isDragged() &&
+			!CloneInteraction.drawn()
+		)
+			this.outlineHitUnderMouse(data);
 
 		// The rectangles and the name of the hit are feedback about the geometry the client holds,
 		// so they follow the debug panel's "Vector Overlays" tool.
@@ -1322,6 +1334,14 @@ class RenderGeometrySection extends CanvasSectionObject {
 		// An object that is selected is marked out by its handles already, so the outline under
 		// the pointer is kept for the objects that are not selected.
 		if (GraphicSelection.selectedObjectIDs.includes(taken)) return;
+		// one whose change waits for the engine's answer is hit where it stood before, also where
+		// the change is of the scene it lies in
+		const sceneId = cool.Scene3D.sceneOf(data, taken);
+		if (
+			RenderGeometrySection.pending.has(taken) ||
+			(sceneId !== undefined && RenderGeometrySection.pending.has(sceneId))
+		)
+			return;
 
 		const object = data.objects.get(taken);
 		if (!object?.transform) return;

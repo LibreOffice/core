@@ -80,6 +80,9 @@ class ShapingInteraction extends SelectionInteraction {
 	/// changes the object on copies; the first move begins the drag on copies.
 	private askForTheCopies(): void {
 		if (!CloneInteraction.enabled()) return;
+		if (!this.clones && CloneInteraction.tooSlow()) return;
+		if (CloneInteraction.drawnIn3DHere([this.selection.selectedObjects()[0]]))
+			return;
 		const message = this.selection.changeWhileDragged(
 			this.handle,
 			this.shownAt(),

@@ -111,6 +111,15 @@ describe('RenderGeometrySection', function () {
 			(RenderGeometrySection as any).takeUpTheAnswers([5], inputSequence);
 		}
 
+		it('moves a 3D scene drawn from its 3D objects along with a change made here', function () {
+			object.scene3D = { placement: [100, 0, 0, 100, 0, 0] };
+			move(100, sentAs(11));
+			nodeassert.deepStrictEqual(
+				object.scene3D.placement,
+				[100, 0, 0, 100, 100, 0],
+			);
+		});
+
 		it('shows the changes the engine has not applied yet on top of its answer', function () {
 			move(100, sentAs(11));
 			move(100, sentAs(12));

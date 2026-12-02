@@ -6870,7 +6870,35 @@ static basegfx::B2DHomMatrix lcl_turnTheShearOver(const basegfx::B2DHomMatrix& r
     undo, and the root scene takes its 2D size again from what it holds after each change.
     That size moves every 3D object of the scene on the slide, so all of them are answered for.
 */
-static void lcl_turnIn3D(const SdrPage& rPage, const SdrPageView& rPageView,
+/// The 3D object that stands at the same place in the copy a drag of the client runs on, where
+/// the view holds a copy of the root scene of the object; else null.
+static E3dObject* lcl_copyIn3D(const SdrView& rView, const E3dObject& rObject)
+{
+    const E3dScene* pRoot = rObject.getRootE3dSceneFromE3dObject();
+    SdrObject* pCopy = pRoot ? rView.GetInteractionClone(pRoot->GetUniqueID()) : nullptr;
+    if (!pCopy)
+        return nullptr;
+
+    // the places from the object up to the root scene, which the copy holds the same way
+    std::vector<size_t> aPlaces;
+    for (const SdrObject* pAt = &rObject; pAt != pRoot;
+         pAt = pAt->getParentSdrObjectFromSdrObject())
+    {
+        if (!pAt)
+            return nullptr;
+        aPlaces.push_back(pAt->GetOrdNum());
+    }
+    for (auto aPlace = aPlaces.rbegin(); aPlace != aPlaces.rend(); ++aPlace)
+    {
+        const SdrObjList* pList = pCopy->GetSubList();
+        if (!pList || *aPlace >= pList->GetObjCount())
+            return nullptr;
+        pCopy = pList->GetObj(*aPlace);
+    }
+    return DynCastE3dObject(pCopy);
+}
+
+static void lcl_turnIn3D(const SdrPage& rPage, const SdrPageView& rPageView, const SdrView& rView,
                          std::string_view aMappings, AnswerForTheObjects& rAnswer)
 {
     SdrModel* pModel = nullptr;
@@ -6900,6 +6928,22 @@ static void lcl_turnIn3D(const SdrPage& rPage, const SdrPageView& rPageView,
         // a place held fast is not turned either, as with a 2D turn
         if (!pObject || !lcl_viewReaches(rPageView, *pObject) || pObject->IsMoveProtect())
             continue;
+
+        // while a drag of the client runs on a copy of the scene, the change goes to the copy,
+        // which no undo, no answer and no other view knows of
+        if (E3dObject* pCopy = lcl_copyIn3D(rView, *pObject))
+        {
+            {
+                E3DModifySceneSnapRectUpdater aUpdater(pCopy);
+                pCopy->SetTransform(aTransform);
+            }
+            if (E3dScene* pScene = pCopy->getRootE3dSceneFromE3dObject())
+            {
+                pScene->SetBoundAndSnapRectsDirty();
+                pScene->ActionChanged();
+            }
+            continue;
+        }
 
         if (!pModel)
         {
@@ -6975,7 +7019,7 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
     OString aWhat(pWhat ? pWhat : "");
     if (aWhat == "turn3d")
     {
-        lcl_turnIn3D(*pPage, *pPageView, pMappings ? pMappings : "", aAnswer);
+        lcl_turnIn3D(*pPage, *pPageView, *pView, pMappings ? pMappings : "", aAnswer);
         return;
     }
 

@@ -1890,6 +1890,16 @@ abstract class SelectionSection extends CanvasSectionObject {
 		the object cannot be drawn through one, but the line it would follow can.
 	*/
 	private drawTheOutline(): void {
+		// 3D objects drawn here show themselves as the change leaves them, in place of their lines
+		if (this.drawTheChangeIn3D()) return;
+		// elsewhere a change in 3D shows the scene until the engine's copies come, and its lines
+		// only where it goes without them
+		if (
+			this.interaction?.changedIn3D() &&
+			(this.interaction.showsCopies() || !this.interaction.goesWithoutCopies())
+		)
+			return;
+
 		// While no drag runs, a group may still show what its handles will do once answered.
 		const polygons =
 			this.interaction ?
@@ -2205,6 +2215,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.drawTheCopies();
 		this.drawTheConnectorsAwaitingAnswer();
 		this.drawTheOutline();
+		this.drawTheLinesWhileAnswered();
 
 		const shown = this.handles();
 		for (const group of this.groups()) group.paint(this, shown);
@@ -2781,6 +2792,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 			drawnHere.push(...this.theOnesTheGhostDraws());
 		// an object with a copy the engine answered is drawn from the copy alone
 		drawnHere.push(...(CloneInteraction.drawn()?.ids() ?? []));
+		// a 3D scene a drag left as lines shows as those until the engine's answer does
+		drawnHere.push(...(SelectionSection.linesWhileAnswered?.objectIds ?? []));
 		RenderManager.drawnElsewhere(drawnHere);
 	}
 
@@ -2793,6 +2806,103 @@ abstract class SelectionSection extends CanvasSectionObject {
 		return RenderGeometrySection.theOnesThatDraw(
 			RenderGeometrySection.standingFor(this.selectedObjects()),
 		).filter((objectId: number) => !ObjectHandles.isATiedConnector(objectId));
+	}
+
+	/// the 3D scenes the running drag draws as lines, and those lines in twips, as last drawn
+	private linesOfTheDrag: { objectIds: number[]; lines: Path2D } | null = null;
+
+	/*
+		The lines a drag of 3D scenes left, kept after it ends until each scene shows its new
+		picture, with the picture each had then; the page leaves the scenes out meanwhile, as a
+		turn in 3D keeps its lines. Kept no longer than linesKeptFor in any case.
+	*/
+	private static linesWhileAnswered: {
+		objectIds: number[];
+		lines: Path2D;
+		picturesWere: number[];
+		// whether the change of each was seen waiting for the engine's answer
+		awaited: boolean[];
+		since: number;
+	} | null = null;
+	private static readonly linesKeptFor: number = 5000;
+
+	/// Strokes the lines that stand for 3D scenes during a drag, in twips.
+	private static strokeTheLines(
+		context: CanvasRenderingContext2D,
+		lines: Path2D,
+	): void {
+		context.save();
+		context.globalAlpha = 1;
+		context.strokeStyle = HandleLook.outlineOfADrag;
+		context.lineWidth = app.pixelsToTwips;
+		context.stroke(lines);
+		context.restore();
+	}
+
+	/// Keeps the lines the drag drew of 3D scenes until the engine's answer shows.
+	private keepTheLinesOfTheDrag(): void {
+		const drawn = this.linesOfTheDrag;
+		this.linesOfTheDrag = null;
+		if (!drawn) return;
+		SelectionSection.linesWhileAnswered = {
+			objectIds: drawn.objectIds,
+			lines: drawn.lines,
+			picturesWere: drawn.objectIds.map((objectId: number) =>
+				Turn3DInteraction.pictureOf(objectId),
+			),
+			awaited: drawn.objectIds.map(() => false),
+			since: performance.now(),
+		};
+		// the lines go once the time is up, also where nothing else draws again
+		setTimeout(
+			() => this.containerObject?.requestReDraw(),
+			SelectionSection.linesKeptFor + 50,
+		);
+		this.tellWhoStandsIn();
+	}
+
+	/// The lines a drag of 3D scenes left, while one of the scenes does not show its new picture.
+	private static linesStillWaiting(): typeof SelectionSection.linesWhileAnswered {
+		const kept = SelectionSection.linesWhileAnswered;
+		if (!kept) return null;
+		const waiting = kept.objectIds.some((objectId: number, at: number) => {
+			// a move keeps the picture, so the answer to the change is what is waited for
+			const awaits = RenderGeometrySection.awaitsAnAnswer(objectId);
+			if (awaits) kept.awaited[at] = true;
+			const now = Turn3DInteraction.pictureOf(objectId);
+			return !(
+				now !== 0 &&
+				(now !== kept.picturesWere[at] || (kept.awaited[at] && !awaits)) &&
+				RenderManager.imageFor(now)?.complete === true
+			);
+		});
+		if (
+			waiting &&
+			performance.now() - kept.since <= SelectionSection.linesKeptFor
+		)
+			return kept;
+		SelectionSection.linesWhileAnswered = null;
+		return null;
+	}
+
+	/// Draws the lines a drag of 3D scenes left, until the scenes show the engine's answer.
+	private drawTheLinesWhileAnswered(): void {
+		if (this.interaction) return;
+		const had = SelectionSection.linesWhileAnswered !== null;
+		const kept = SelectionSection.linesStillWaiting();
+		if (!kept) {
+			// the page draws the scenes again, in the next frame as it was drawn before this
+			if (had) {
+				this.tellWhoStandsIn();
+				this.containerObject?.requestReDraw();
+			}
+			return;
+		}
+		const context = this.context;
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () =>
+			SelectionSection.strokeTheLines(context, kept.lines),
+		);
 	}
 
 	/// The objects a change here moves: the selected ones, the groups above them and what they
@@ -2943,9 +3053,42 @@ abstract class SelectionSection extends CanvasSectionObject {
 		they draw themselves, with the transformation it stands for over them. Half see-through,
 		so that what lies under them stays readable.
 	*/
+	/*
+		Draws the 3D objects a running interaction changes in 3D as they will look, see-through
+		as a drag shows what it carries, where the client draws 3D itself. Answers whether it
+		drew them.
+	*/
+	private drawTheChangeIn3D(): boolean {
+		// after a release the change shows until the engine's answer is drawn
+		const changed =
+			this.interaction ?
+				this.interaction.changedIn3D()
+			:	Turn3DInteraction.changeWhileAnswered();
+		if (!changed || !cool.Scene3DPainter.isOn()) return false;
+
+		const context = this.context;
+		let drawn = false;
+		Util.ensureValue(app.activeDocument);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			context.globalAlpha = 0.5;
+			drawn =
+				cool.Scene3DPainter.drawTurned(
+					context,
+					changed.data,
+					changed.sceneId,
+					changed.transforms,
+					changed.objectIds,
+				) || drawn;
+		});
+		return drawn;
+	}
+
 	private drawTheInteraction(): void {
 		const matrix = this.interaction?.ghostTransformation();
-		if (!matrix) return;
+		if (!matrix) {
+			this.linesOfTheDrag = null;
+			return;
+		}
 
 		const data = RenderGeometrySection.currentPart();
 		if (!data) return;
@@ -2954,13 +3097,44 @@ abstract class SelectionSection extends CanvasSectionObject {
 		// whose copy the engine answered is drawn from the copy instead.
 		const context = this.context;
 		const copied = new Set(CloneInteraction.drawn()?.ids() ?? []);
-		const moved = this.theOnesTheGhostDraws().filter(
+		const drawn = this.theOnesTheGhostDraws().filter(
 			(objectId: number) => !copied.has(objectId),
 		);
+		// where WebGL does not draw it, a 3D scene shows its picture until the engine's copies
+		// come, and its lines, moved along too, where the connection is too slow for them
+		const withoutCopies = this.interaction?.goesWithoutCopies() ?? true;
+		const asLines = drawn.filter(
+			(objectId: number) =>
+				!cool.Scene3DPainter.isOn() &&
+				withoutCopies &&
+				data.objects.get(objectId)?.scene3D !== undefined &&
+				cool.Scene3D.takes(data, objectId),
+		);
+		const moved = new Path2D();
+		for (const objectId of asLines) {
+			const lines = cool.Scene3D.outlineOf(data, objectId);
+			if (lines)
+				moved.addPath(lines, {
+					a: matrix.a,
+					b: matrix.b,
+					c: matrix.c,
+					d: matrix.d,
+					e: matrix.e,
+					f: matrix.f,
+				});
+		}
+		this.linesOfTheDrag =
+			asLines.length ? { objectIds: asLines, lines: moved } : null;
 		Util.ensureValue(app.activeDocument);
 		app.activeDocument.activeLayout.drawInTwips(context, () => {
 			context.globalAlpha = 0.5;
-			RenderManager.renderObjectsWith(context, data, moved, matrix);
+			RenderManager.renderObjectsWith(
+				context,
+				data,
+				drawn.filter((objectId: number) => !asLines.includes(objectId)),
+				matrix,
+			);
+			if (asLines.length) SelectionSection.strokeTheLines(context, moved);
 		});
 
 		// The connectors tied to what moves go along, as hairlines.
@@ -2975,7 +3149,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 		drag acts on also where the copy shows an extrusion.
 	*/
 	private drawTheCopies(): void {
-		const clones = CloneInteraction.drawn();
+		// where WebGL draws the 3D of what is dragged, the ghost shows it and the copies stay out
+		const clones =
+			(
+				this.interaction &&
+				CloneInteraction.drawnIn3DHere(this.selectedObjects())
+			) ?
+				null
+			:	CloneInteraction.drawn();
 		// the page leaves out what the copies stand in for, which it hears when they change
 		const standingIn = clones?.ids().join(',') ?? '';
 		if (standingIn !== this.copiesStandingIn) {
@@ -3284,9 +3465,19 @@ abstract class SelectionSection extends CanvasSectionObject {
 		are.
 	*/
 	public moveByKey(towards: cool.Point, event: KeyboardEvent): void {
+		const step = HandleTravel.stepFor(event);
+
+		// 3D objects inside an entered scene go in 3D, as a drag by the step would take them
+		if (Move3DInteraction.movesIn3D(this.selectedObjects())) {
+			Move3DInteraction.moveByKey(
+				this,
+				new cool.Point(towards.x * step, towards.y * step),
+			);
+			return;
+		}
+
 		if (!ObjectHandles.canBeMoved(this.selectedObjects())) return;
 
-		const step = HandleTravel.stepFor(event);
 		const by = Interaction.context().heldToItsWay(
 			this.selectedObjects(),
 			this.heldInsideTheLawn(
@@ -4457,6 +4648,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		whole window again rather than a step on from this one.
 	*/
 	public keepWhatItDid(interaction: SelectionInteraction): void {
+		this.keepTheLinesOfTheDrag();
 		// A crop is named against the picture as the engine gave it, and so are the handles it
 		// moves: the ones worked out from that picture, not the ones a crop before it moved.
 		// Several objects or a group turned or sheared get their upright frame, not the drag's.

@@ -826,6 +826,9 @@ void looksOfTheChanges(const SdrObject& rObject, ObjectContent& rContent,
     }
 
     looksOfThePrimitives(rContent.maPrimitives, rViewInformation, bTurn, bScale);
+    // a 3D scene is drawn anew for its turn and size, with its light and its projection
+    if (DynCastE3dScene(&rObject))
+        bTurn = bScale = true;
     rContent.mbTurnLooksOwn = bTurn;
     rContent.mbScaleLooksOwn = bScale;
 }

@@ -383,11 +383,21 @@ class ImpressVectorManager extends VectorPartManagerBase {
 				obj.scene3D && cool.Scene3DPainter.isOn() ? id : undefined;
 			if (sceneId !== undefined) {
 				const onThePage = context.getTransform();
+				// a step of a key shows as made until the engine answers for it
+				const step = Turn3DInteraction.keyStepIn(data);
+				const drawnData =
+					step && cool.Scene3D.liesIn(data, step.sceneId, sceneId) ?
+						(cool.Scene3DPainter.withTheTransforms(
+							data,
+							step.sceneId,
+							step.transforms,
+						) ?? data)
+					:	data;
 				this._renderer.noteScene(
 					(into: CanvasRenderingContext2D, toTheTarget: DOMMatrix | null) =>
 						cool.Scene3DPainter.drawInto(
 							into,
-							data,
+							drawnData,
 							sceneId,
 							toTheTarget ? toTheTarget.multiply(onThePage) : onThePage,
 							options?.editView === true,
@@ -748,7 +758,40 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		matrix: cool.Matrix2D,
 	): void {
 		this._setUpRenderer(data, /*editView=*/ true, /*authoredColors=*/ false);
-		this._renderer.renderObjectsMoved(context, data.objects, objectIds, matrix);
+		for (const id of objectIds) {
+			// a 3D scene is drawn from its 3D objects, on the page as the change leaves it
+			const sceneId =
+				data.objects.get(id)?.scene3D && cool.Scene3DPainter.isOn() ?
+					id
+				:	undefined;
+			if (sceneId !== undefined) {
+				const onThePage = context
+					.getTransform()
+					.multiply(
+						new DOMMatrix([
+							matrix.a,
+							matrix.b,
+							matrix.c,
+							matrix.d,
+							matrix.e,
+							matrix.f,
+						]),
+					);
+				this._renderer.noteScene(
+					(into: CanvasRenderingContext2D, toTheTarget: DOMMatrix | null) =>
+						cool.Scene3DPainter.drawInto(
+							into,
+							data,
+							sceneId,
+							toTheTarget ? toTheTarget.multiply(onThePage) : onThePage,
+							true,
+							(checksum: number) => this._imageFor(checksum),
+						),
+				);
+			}
+			this._renderer.renderObjectsMoved(context, data.objects, [id], matrix);
+			if (sceneId !== undefined) this._renderer.noteScene(null);
+		}
 	}
 
 	/// Draw the master that a page names under it, in the master's order. A

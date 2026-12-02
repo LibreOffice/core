@@ -142,7 +142,8 @@ class DebugManager {
 	// How long the caret and the text selection slide while the tool is on, in milliseconds.
 	private _slideMs: number = Cursor.usualSlideTime;
 	/// The longest round trip a drag runs on copies in the engine with, in milliseconds.
-	private _engineCopiesMs: number = CloneInteraction.limit() || 1000;
+	private _engineCopiesMs: number =
+		CloneInteraction.limit() || CloneInteraction.usualLimit;
 	public cellCursorSlideOn: boolean;
 	// How long the cell cursor slides while the tool is on, in milliseconds. It jumps while
 	// the tool is off.

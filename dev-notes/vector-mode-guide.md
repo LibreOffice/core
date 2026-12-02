@@ -45,7 +45,7 @@ Ctrl + Shift + Alt + D opens and closes the debug panel. Under "Display":
 |---|---|
 | Vector | Switches vector mode on and off for the open document, at once. It starts at what the document was opened with. Switching ends the selection. |
 | Vector Overlays | Draws the outline of every object and what the hit test finds under the pointer, for checking. Only with Vector on. |
-| Engine copies of a drag | While a drag runs, the engine draws the objects as the drag leaves them, where the client cannot draw them right by itself (see "Shown while dragging"). The field says how long the engine may take to answer, in milliseconds, 1000 at first; 0 switches it off, as the switch does. It holds for the session and takes the place of the setting vectorEngineGhosts. Only with Vector on. |
+| Engine copies of a drag | While a drag runs, the engine draws the objects as the drag leaves them, where the client cannot draw them right by itself (see "Shown while dragging"). The field says how long the engine may take to answer, in milliseconds, 500 at first; 0 switches it off, as the switch does. It holds for the session and takes the place of the setting vectorEngineGhosts. Only with Vector on. |
 | Client 3D (WebGL) | Draws the 3D scenes in the browser with WebGL 2 instead of showing the picture the engine renders of them: the same objects, light and shade mode, with smooth edges; the lines of 3D objects as thin lines, or round tubes where they have a width. Gradients, hatches, pictures and transparency on 3D objects are drawn by the client as well. Off by default while it is young; where the browser has no WebGL 2 the engine's picture stays. Only with Vector on. |
 
 
@@ -665,6 +665,8 @@ Done, not yet in master. Inside an entered 3D scene, as on the desktop:
   middle of a side scales along its own axis only. Shift scales both axes alike, Alt about the
   middle. With the keyboard on one of them, the arrow keys scale as a drag of it by the key
   step would; a run of steps goes to the engine when the keys are let go, one step to undo.
+- The arrow keys on the selected 3D objects themselves move them in 3D, by the usual key step,
+  as a drag by it would.
 - While it runs, the lines of the objects are drawn as the scene will look, and they stay until
   the new picture has arrived. Letting go is one step to undo.
 
@@ -1132,7 +1134,7 @@ steps from where the object stood.
 | vectorHoldBackSeen | 700 | How long that notice is fully seen, in milliseconds. |
 | vectorHoldBackFading | 400 | How long it then takes to fade away, in milliseconds, 1 or more. |
 | vectorCaretRestDelay | 300 | How long the caret moved in a text rests before the engine is told where it is, in milliseconds. The engine then shows it to the toolbar and the other views. |
-| vectorEngineGhosts | 1000 | While a handle the object shapes itself is dragged (a yellow handle, a corner radius, a circle angle, ...), or an object that does not just stretch is scaled, sheared or turned, the engine draws the object as the drag leaves it, as long as it answers within this many milliseconds; a drag whose answer takes longer goes on as the client draws it. 0 switches it off. |
+| vectorEngineGhosts | 500 | While a handle the object shapes itself is dragged (a yellow handle, a corner radius, a circle angle, ...), or an object that does not just stretch is scaled, sheared or turned, the engine draws the object as the drag leaves it, as long as it answers within this many milliseconds; a drag whose answer takes longer goes on as the client draws it. 0 switches it off. |
 
 ### Editing inside a group
 

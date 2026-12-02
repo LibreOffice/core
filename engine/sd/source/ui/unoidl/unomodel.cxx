@@ -3376,10 +3376,13 @@ public:
     }
 
     /// Writes the entry of an object that is on no page yet, as drawn on that page, into the
-    /// open array, as an object of the page would be written once inserted.
-    void writeObjectOnNoPage(tools::JsonWriter& rWriter, SdPage* pPage, SdrObject& rObject)
+    /// open array, as an object of the page would be written once inserted. The pictures of its
+    /// 3D scenes have fScenePixelsPerTwip pixels to the twip, or their small first size at 0.
+    void writeObjectOnNoPage(tools::JsonWriter& rWriter, SdPage* pPage, SdrObject& rObject,
+                             double fScenePixelsPerTwip = 0.0)
     {
         setupProcessor(rWriter, pPage);
+        moProcessor->setScenePixelsPerUnit(fScenePixelsPerTwip);
         writeObjectEntry(rWriter, rObject, 0, contentOf(rObject));
     }
 
@@ -4738,7 +4741,8 @@ double SdXImpressDocument::scenePixelsPerTwip() const
     interaction data, so the client draws them during the drag and never takes them as the page.
     A custom shape adds its flat outline, which is all a point of it acts on, also where the shape
     shows an extrusion. Each answer repeats the Generation the client asked with, which tells an
-    answer to an older drag from one to the running one.
+    answer to an older drag from one to the running one. PixelsPerTwip names the zoom the client
+    shows the copies at, and the picture of a 3D scene is drawn at it.
 */
 void SdXImpressDocument::writeInteraction(::tools::JsonWriter& rJsonWriter,
                                           std::string_view aCommand,
@@ -4793,8 +4797,12 @@ void SdXImpressDocument::writeInteraction(::tools::JsonWriter& rJsonWriter,
     {
         auto aObjects = rJsonWriter.startArray("objects");
         VectorContentWriter aWriter(mpDoc, this, OString());
+        // a 3D scene is drawn at the pixels the client shows it at
+        const auto aPixels = rParameters.find(u"PixelsPerTwip"_ustr);
+        const double fPixelsPerTwip(aPixels == rParameters.end() ? 0.0
+                                                                 : aPixels->second.toDouble());
         for (const rtl::Reference<SdrObject>& rClone : pView->GetInteractionClones())
-            aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *rClone);
+            aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *rClone, fPixelsPerTwip);
     }
     auto aOutlines = rJsonWriter.startArray("outlines");
     for (const rtl::Reference<SdrObject>& rClone : pView->GetInteractionClones())

@@ -391,6 +391,7 @@ public:
     void testTurnIn3D();
     void testTurnIn3DMovesTheInnerScene();
     void testTurnedShapeCanBeSheared();
+    void testTurnIn3DDuringADragChangesTheCopy();
     void testTurningADiagramCanBeUndone();
     void testSelectionTextFollowsTheTextEdit();
     void testObjectPathCommands();
@@ -555,6 +556,7 @@ public:
     CPPUNIT_TEST(testTurnIn3D);
     CPPUNIT_TEST(testTurnIn3DMovesTheInnerScene);
     CPPUNIT_TEST(testTurnedShapeCanBeSheared);
+    CPPUNIT_TEST(testTurnIn3DDuringADragChangesTheCopy);
     CPPUNIT_TEST(testTurningADiagramCanBeUndone);
     CPPUNIT_TEST(testSelectionTextFollowsTheTextEdit);
     CPPUNIT_TEST(testObjectPathCommands);
@@ -7271,6 +7273,47 @@ void DesktopKitTest::testTurnIn3D()
     CPPUNIT_ASSERT_EQUAL(turn3DOf(*p3DObject, aSphereTurned),
                          turn3DOf(*p3DObject, p3DObject->GetTransform()));
     CPPUNIT_ASSERT_EQUAL(turn3DOf(*pScene, aWas), turn3DOf(*pScene, pScene->GetTransform()));
+}
+
+void DesktopKitTest::testTurnIn3DDuringADragChangesTheCopy()
+{
+    // a root scene holding a sphere and, beside it, a scene with a cube
+    COKitDocumentImpl* pDocument = loadDoc("3d-scene.fodp");
+    pDocument->initializeForRendering("{}");
+    SdrPageView* pPageView = nullptr;
+    E3dScene* pScene = DynCastE3dScene(firstObjectOfThePage(pPageView));
+    CPPUNIT_ASSERT(pScene);
+    E3dObject* pSphere = DynCastE3dObject(pScene->GetSubList()->GetObj(0));
+    CPPUNIT_ASSERT(pSphere);
+    const basegfx::B3DHomMatrix aWas(pSphere->GetTransform());
+
+    // a drag of the client runs on a copy of the scene
+    SdrView* pView = SfxViewShell::Current()->GetDrawView();
+    pView->BeginCloneInteraction({ pScene->GetUniqueID() });
+    E3dScene* pCopy = DynCastE3dScene(pView->GetInteractionClone(pScene->GetUniqueID()));
+    CPPUNIT_ASSERT(pCopy);
+
+    basegfx::B3DHomMatrix aTurned(aWas);
+    aTurned.rotate(M_PI_4, 0.0, 0.0);
+    pDocument->setObjectTransform(turn3DOf(*pSphere, aTurned).getStr(), "turn3d");
+    Scheduler::ProcessEventsToIdle();
+
+    // the sphere of the copy turns, the sphere of the scene stays and nothing is to undo
+    E3dObject* pSphereOfTheCopy = DynCastE3dObject(pCopy->GetSubList()->GetObj(0));
+    CPPUNIT_ASSERT(pSphereOfTheCopy);
+    CPPUNIT_ASSERT_EQUAL(turn3DOf(*pSphere, aTurned),
+                         turn3DOf(*pSphere, pSphereOfTheCopy->GetTransform()));
+    CPPUNIT_ASSERT_EQUAL(turn3DOf(*pSphere, aWas), turn3DOf(*pSphere, pSphere->GetTransform()));
+    boost::property_tree::ptree aTree;
+    std::stringstream aStream(pDocument->getCommandValues(".uno:Undo"));
+    boost::property_tree::read_json(aStream, aTree);
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(0), aTree.get_child("actions").size());
+
+    // once the drag ends, the change goes to the scene
+    pView->EndCloneInteraction();
+    pDocument->setObjectTransform(turn3DOf(*pSphere, aTurned).getStr(), "turn3d");
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(turn3DOf(*pSphere, aTurned), turn3DOf(*pSphere, pSphere->GetTransform()));
 }
 
 void DesktopKitTest::testTurnIn3DMovesTheInnerScene()
