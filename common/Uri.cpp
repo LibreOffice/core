@@ -246,7 +246,12 @@ std::string Uri::signInProviderOrigin(const std::string& reply)
 
         const bool hasDefaultPort = originPort(issuer) == -1;
         const std::string port = hasDefaultPort ? "" : ':' + std::to_string(uri.getPort());
-        const std::string origin = "https://" + Util::toLower(uri.getHost()) + port;
+        // Poco::URI::getHost returns an IPv6 host without its brackets.
+        std::string host = Util::toLower(uri.getHost());
+        if (host.find(':') != std::string::npos)
+            host = '[' + host + ']';
+
+        const std::string origin = "https://" + host + port;
         LOG_DBG("Uri: signInProviderOrigin: the provider is " << origin);
         return origin;
     }

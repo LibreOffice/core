@@ -34,6 +34,7 @@ class UriTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testProtocolMessageRoundTripWithSpaces);
     CPPUNIT_TEST(testDecodeBeforePathStrip);
     CPPUNIT_TEST(testFilenameFromUrlDecodes);
+    CPPUNIT_TEST(testSignInProviderOrigin);
     CPPUNIT_TEST(testWebAddress);
     CPPUNIT_TEST_SUITE_END();
 
@@ -41,6 +42,7 @@ class UriTests : public CPPUNIT_NS::TestFixture
     void testProtocolMessageRoundTripWithSpaces();
     void testDecodeBeforePathStrip();
     void testFilenameFromUrlDecodes();
+    void testSignInProviderOrigin();
     void testWebAddress();
 };
 
@@ -166,6 +168,18 @@ void UriTests::testFilenameFromUrlDecodes()
 
     // Double encoding decodes one level only.
     LOK_ASSERT_EQUAL_STR("a%20b.otp", Uri::getFilenameWithExtFromURL("http://host/a%2520b.otp"));
+}
+
+void UriTests::testSignInProviderOrigin()
+{
+    constexpr std::string_view testname = __func__;
+
+    // Without its brackets, as "https://::1:8443", the origin did not parse as a URI.
+    LOK_ASSERT_EQUAL_STR("https://[::1]:8443",
+                         Uri::signInProviderOrigin(R"({"issuer":"https://[::1]:8443/realms/x"})"));
+
+    LOK_ASSERT_EQUAL_STR("https://login.example.com",
+                         Uri::signInProviderOrigin(R"({"issuer":"https://Login.Example.com:443/r"})"));
 }
 
 void UriTests::testWebAddress()
