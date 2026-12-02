@@ -97,6 +97,14 @@ class VideoRenderInfo extends AnimatedContentRenderInfo {
 		this.videoElement.load();
 	}
 
+	// Whether the media has a picture. Audio has none, and neither has a video before its size is
+	// known.
+	public get hasPicture(): boolean {
+		return (
+			this.videoElement.videoWidth > 0 && this.videoElement.videoHeight > 0
+		);
+	}
+
 	public play(reset: boolean = true): void {
 		if (reset) this.videoElement.currentTime = 0;
 		this.videoElement.play().catch(this.onPlayRefused.bind(this));
@@ -201,14 +209,16 @@ class VideoRenderer2d extends AnimatedContentRenderer2d {
 		this.infoId = videoInfo.id;
 	}
 
+	// Media without a picture draws nothing, so the slide's own image of it stays visible.
 	protected getDrawable(): CanvasImageSource | null {
-		return (this.info as VideoRenderInfo).videoElement;
+		const video = this.info as VideoRenderInfo;
+		return video.hasPicture ? video.videoElement : null;
 	}
 
 	// A video shows a frame once it holds the picture of its current time.
 	public currentFrame(): ContentFrame | null {
 		const video = this.info as VideoRenderInfo;
-		if (!video) return null;
+		if (!video || !video.hasPicture) return null;
 		const element = video.videoElement;
 		if (element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return null;
 		return { source: element, edges: video.pos2d, mirror: video.mirror };
@@ -261,7 +271,8 @@ class VideoRendererGl extends AnimatedContentRendererGl {
 		// Keep returning the current decoded frame once playback has started,
 		// including after the video ends, so the final frame stays on screen
 		// instead of the slide's own still image showing through underneath.
-		if (video.videoElement.currentTime <= 0) return null;
+		// Media without a picture, such as audio, leaves that still image in place.
+		if (video.videoElement.currentTime <= 0 || !video.hasPicture) return null;
 		return this.getOrientedFrame(video.videoElement);
 	}
 
