@@ -2740,6 +2740,15 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
     if (!recoveredFrom.empty())
         Poco::URI::encode(recoveredFrom, "%,", encodedRecoveredFrom);
 
+#if DOCS_SHARE_PROCESS
+    // A document in an editor frame comes from the remote server (and so may one whose DocumentData
+    // is gone):
+    DocumentData const * const data = DocumentData::getIfExists(_mobileAppDocId);
+    std::string const remoteDocument = data == nullptr || data->inEditorFrame ? "true" : "";
+#else
+    std::string const remoteDocument;
+#endif
+
     // Server-controlled load options. The client cannot set these, so they are
     // also stripped from the incoming filter options below.
     const std::vector<ServerLoadOption> serverOptions = {
@@ -2753,6 +2762,7 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
         { "RecoveredFrom", std::move(encodedRecoveredFrom) },
         { "Timezone", userTimezone },
         { "VectorRendering", vectorRendering },
+        { "RemoteDocument", remoteDocument },
     };
 
     std::string options;
