@@ -130,6 +130,7 @@
 /// <reference path="./LineDashing.test.ts" />
 /// <reference path="./CellRangeMarkerSection.test.ts" />
 /// <reference path="./ChangeOutbox.test.ts" />
+/// <reference path="./ConnectionSpeed.test.ts" />
 /// <reference path="./RenderGeometrySection.test.ts" />
 /// <reference path="./ConnectorTieTarget.test.ts" />
 /// <reference path="./DocDispatcherExtensions.test.ts" />

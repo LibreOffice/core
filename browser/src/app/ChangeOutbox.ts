@@ -643,6 +643,9 @@ class ChangeOutbox {
 		if ('tickets' in entry) {
 			sequence = cool.InputSequence.next(entry.tickets, false);
 			message += ' sequence=' + sequence;
+			// while the document loads the engine is busy with it, which says nothing about
+			// the connection
+			if (app.map?._docLoaded) ConnectionSpeed.changeSent(sequence);
 		}
 
 		// The kit sends its callbacks after the whole batch it read, so one delta can answer
@@ -807,6 +810,9 @@ class ChangeOutbox {
 		RenderManager.onVectorChanged(
 			(answered?: number[], inputSequence?: number) => {
 				if (answered !== undefined && !answered.length) return;
+				// also an answer that comes after the change was no longer waited for counts
+				if (inputSequence !== undefined)
+					ConnectionSpeed.changesAnswered(inputSequence);
 				if (ChangeOutbox.undoSettling) ChangeOutbox.undosAreIn();
 				if (ChangeOutbox.inFlight.length)
 					ChangeOutbox.deltaArrived(inputSequence);

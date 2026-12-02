@@ -78,6 +78,7 @@
 /// <reference path="../src/app/MessageParser.ts" />
 /// <reference path="../src/app/InputSequence.ts" />
 /// <reference path="../src/app/RequestTracker.ts" />
+/// <reference path="../src/app/ConnectionSpeed.ts" />
 /// <reference path="../src/app/ChangeOutbox.ts" />
 /// <reference path="../src/app/LocalCaret.ts" />
 /// <reference path="../src/app/LocalCellCursor.ts" />
