@@ -60,5 +60,6 @@ pkgs.mkShell {
     xhost
   ];
 
+  CYPRESS_RUN_BINARY = "${pkgs.cypress}/bin/Cypress";
   TMPDIR = "/tmp";
 }
