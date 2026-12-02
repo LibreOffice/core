@@ -3272,6 +3272,67 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneSendsItsObjectsIn3D)
     CPPUNIT_ASSERT_EQUAL("cube"_ostr, oCube->getString("primitives3D/0/type").value_or(""_ostr));
 }
 
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneSendsTheFillsOfItsObjects)
+{
+    // a gradient, a hatch and a picture on 3D objects go in the form the 2D primitives send them
+    // in, so the client can lay them on the faces itself, and so does the look of a line
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/vector-3d-fills.fodp"));
+    const tools::JsonPath aJson = getVectorPrimitives(u"testSceneSendsTheFillsOfItsObjects");
+
+    std::optional<tools::JsonPath> oGradient, oHatch, oPicture;
+    const size_t nCount = aJson.getSize("/objects").value_or(0);
+    for (size_t nIndex = 0; nIndex < nCount; ++nIndex)
+    {
+        auto oEntry = aJson.at(rtl::Concat2View("/objects/" + OString::number(sal_Int32(nIndex))));
+        const OString aKind = oEntry->getString("primitives3D/0/fill/kind").value_or(""_ostr);
+        if (aKind == "gradient")
+            oGradient = oEntry;
+        else if (aKind == "hatch")
+            oHatch = oEntry;
+        else if (aKind == "graphic")
+            oPicture = oEntry;
+    }
+    CPPUNIT_ASSERT(oGradient);
+    CPPUNIT_ASSERT(oHatch);
+    CPPUNIT_ASSERT(oPicture);
+
+    CPPUNIT_ASSERT_EQUAL("linear"_ostr,
+                         oGradient->getString("primitives3D/0/fill/gradient/style").value_or(""_ostr));
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(
+        30.0, oGradient->getDouble("primitives3D/0/fill/gradient/angle").value_or(0), 0.01);
+    CPPUNIT_ASSERT_EQUAL(size_t(2),
+                         oGradient->getSize("primitives3D/0/fill/gradient/colorStops").value_or(0));
+    // the opacity of the sphere fades over it
+    CPPUNIT_ASSERT_EQUAL(
+        "linear"_ostr,
+        oGradient->getString("primitives3D/0/fill/alphaGradient/style").value_or(""_ostr));
+
+    CPPUNIT_ASSERT_EQUAL("single"_ostr,
+                         oHatch->getString("primitives3D/0/fill/hatch/style").value_or(""_ostr));
+    // 1.5 mm between the lines, in twips
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(
+        85.0, oHatch->getDouble("primitives3D/0/fill/hatch/distance").value_or(0), 0.5);
+    CPPUNIT_ASSERT(!oHatch->has("primitives3D/0/fill/alphaGradient"));
+    // its line is dashed and its dashes have round ends, which the client draws the tubes with;
+    // a line names only what differs from the defaults the answer carries
+    const auto lookOf = [&aJson, &oHatch](std::string_view aName)
+    {
+        return oHatch->getString(rtl::Concat2View(OString::Concat("primitives3D/0/line/") + aName))
+            .value_or(
+                aJson.getString(rtl::Concat2View(OString::Concat("/lineLookDefaults/") + aName))
+                    .value_or(""_ostr));
+    };
+    CPPUNIT_ASSERT_EQUAL("butt"_ostr, aJson.getString("/lineLookDefaults/linecap").value_or(""_ostr));
+    CPPUNIT_ASSERT_EQUAL("round"_ostr, lookOf("linecap"));
+    CPPUNIT_ASSERT_EQUAL("round"_ostr, lookOf("linejoin"));
+    CPPUNIT_ASSERT(oHatch->getSize("primitives3D/0/line/stroke/dotDashArray").value_or(0) >= 2);
+
+    CPPUNIT_ASSERT(oPicture->getBool("primitives3D/0/fill/fillGraphic/tiling").value_or(false));
+    CPPUNIT_ASSERT(oPicture->getInt("primitives3D/0/fill/fillGraphic/checksum").value_or(0) != 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(4),
+                         oPicture->getSize("primitives3D/0/fill/fillGraphic/graphicRange").value_or(0));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

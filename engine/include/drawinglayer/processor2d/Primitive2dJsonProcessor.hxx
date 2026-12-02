@@ -204,6 +204,17 @@ public:
         maSharedTexts.clear();
     }
 
+    /// Write a gradient as the node sNodeName: its style, angle, border, offsets, steps and
+    /// colour stops.
+    void writeGradient(const drawinglayer::attribute::FillGradientAttribute& rGradient,
+                       std::string_view sNodeName = "gradient");
+    /// Write a hatch as the node "hatch", its distance scaled.
+    void writeHatchScaled(const drawinglayer::attribute::FillHatchAttribute& rHatch);
+    /// Write the graphic that fills the area rArea maps the unit square onto, as the node
+    /// "fillGraphic".
+    void writeFillGraphic(const drawinglayer::attribute::FillGraphicAttribute& rFillGraphic,
+                          const basegfx::B2DHomMatrix& rArea);
+
 protected:
     tools::JsonWriter& getWriter() { return mrWriter; }
 
@@ -248,10 +259,6 @@ private:
     void writeRange(std::string_view sName, const basegfx::B2DRange& rRange, double fScale);
     /// Write the range the primitive covers as "bounds", scaled. An empty range is left out.
     void writeBoundsScaled(const drawinglayer::primitive2d::BasePrimitive2D& rPrimitive);
-    void writeHatchScaled(const drawinglayer::attribute::FillHatchAttribute& rHatch);
-    /// Write the graphic that fills the area rArea maps the unit square onto.
-    void writeFillGraphic(const drawinglayer::attribute::FillGraphicAttribute& rFillGraphic,
-                          const basegfx::B2DHomMatrix& rArea);
     void writeLineAttributeScaled(const drawinglayer::attribute::LineAttribute& rLineAttribute);
     void writeStrokeAttributeScaled(const drawinglayer::attribute::StrokeAttribute& rStroke);
     /// Write the modifier's name and its parameters into the open node.
@@ -278,8 +285,6 @@ private:
     /// rImageTransform maps the unit square onto the whole image.
     void collectDrawnSize(sal_Int64 nChecksum, const basegfx::B2DHomMatrix& rImageTransform,
                           bool bTurned);
-    void writeGradient(const drawinglayer::attribute::FillGradientAttribute& rGradient,
-                       std::string_view sNodeName = "gradient");
 
     tools::JsonWriter& mrWriter;
     std::unordered_map<sal_Int64, Graphic>* mpBitmapCache = nullptr;

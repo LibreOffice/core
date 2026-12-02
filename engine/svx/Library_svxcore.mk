@@ -414,6 +414,7 @@ $(eval $(call gb_Library_add_exception_objects,svxcore,\
     svx/source/svdraw/sxelditm \
     svx/source/vector/ShapeLook \
     svx/source/vector/Vector3DContent \
+    svx/source/vector/VectorLineLook \
     svx/source/vector/VectorObjectContent \
     svx/source/vector/VectorPart \
     svx/source/svdraw/textchain \

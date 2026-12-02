@@ -10,6 +10,7 @@
  */
 
 #include "Vector3DContent.hxx"
+#include "VectorLineLook.hxx"
 
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
 #include <basegfx/polygon/b2dpolypolygontools.hxx>
@@ -34,6 +35,7 @@
 #include <drawinglayer/primitive3d/sdrlatheprimitive3d.hxx>
 #include <drawinglayer/primitive3d/sdrpolypolygonprimitive3d.hxx>
 #include <drawinglayer/primitive3d/sdrsphereprimitive3d.hxx>
+#include <drawinglayer/processor2d/Primitive2dJsonProcessor.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <sdr/contact/viewcontactofe3d.hxx>
 #include <svx/obj3d.hxx>
@@ -204,7 +206,8 @@ void putPolygons3D(tools::JsonWriter& rWriter, const basegfx::B3DPolyPolygon& rP
 }
 
 /// what an object looks like: its fill, line and shadow, and how the light falls on it
-void putLook(tools::JsonWriter& rWriter, const drawinglayer::primitive3d::SdrPrimitive3D& rPrimitive)
+void putLook(tools::JsonWriter& rWriter, drawinglayer::Primitive2dJsonProcessor& rProcessor,
+             const drawinglayer::primitive3d::SdrPrimitive3D& rPrimitive)
 {
     {
         auto aSize = rWriter.startArray("textureSize");
@@ -220,21 +223,38 @@ void putLook(tools::JsonWriter& rWriter, const drawinglayer::primitive3d::SdrPri
         putColor(rWriter, "color", rFill.getColor());
         if (rFill.getTransparence() > 0.0)
             rWriter.put("transparence", rFill.getTransparence());
-        // the kind is told now, a gradient, a hatch or a picture on a 3D object comes later
+        // the texture over the object, in the space of its texture size, as
+        // create3DPolyPolygonFillPrimitives makes it: one of a gradient, a hatch and a picture
+        const basegfx::B2DVector& rTextureSize = rPrimitive.getTextureSize();
         if (!rFill.getGradient().isDefault())
+        {
             rWriter.put("kind", "gradient");
+            rProcessor.writeGradient(rFill.getGradient());
+        }
         else if (!rFill.getHatch().isDefault())
+        {
             rWriter.put("kind", "hatch");
+            rProcessor.writeHatchScaled(rFill.getHatch());
+        }
         else if (!rFill.getFillGraphic().isDefault())
+        {
             rWriter.put("kind", "graphic");
+            const basegfx::B2DRange aTextureRange(0.0, 0.0, rTextureSize.getX(),
+                                                  rTextureSize.getY());
+            // the picture goes whole: how big it is seen depends on the camera and on the turn
+            // of the object, the texture size is no measure of it
+            constexpr double fWhole = 1e9;
+            rProcessor.writeFillGraphic(
+                rFill.getFillGraphic().createFillGraphicAttribute(aTextureRange),
+                basegfx::utils::createScaleB2DHomMatrix(fWhole, fWhole));
+        }
+        // a transparence gradient counts only where the fill is not transparent as a whole
+        if (rFill.getTransparence() == 0.0 && !rLook.getFillFloatTransGradient().isDefault())
+            rProcessor.writeGradient(rLook.getFillFloatTransGradient(), "alphaGradient");
     }
     if (const drawinglayer::attribute::SdrLineAttribute& rLine = rLook.getLine(); !rLine.isDefault())
     {
-        auto aLine = rWriter.startNode("line");
-        putColor(rWriter, "color", rLine.getColor());
-        rWriter.put("width", rLine.getWidth() * constTwipsPerUnit);
-        if (rLine.getTransparence() > 0.0)
-            rWriter.put("transparence", rLine.getTransparence());
+        writeLineLook(rWriter, "line", rLine);
     }
     if (const drawinglayer::attribute::SdrShadowAttribute& rShadow = rLook.getShadow();
         !rShadow.isDefault())
@@ -291,7 +311,7 @@ template <class Body> void putBody(tools::JsonWriter& rWriter, const Body& rBody
         rWriter.put("closeBack", true);
 }
 
-void writePrimitive3D(tools::JsonWriter& rWriter,
+void writePrimitive3D(tools::JsonWriter& rWriter, drawinglayer::Primitive2dJsonProcessor& rProcessor,
                       const drawinglayer::primitive3d::BasePrimitive3D& rPrimitive)
 {
     namespace primitive3d = drawinglayer::primitive3d;
@@ -357,7 +377,7 @@ void writePrimitive3D(tools::JsonWriter& rWriter,
 
     const auto& rSdr = static_cast<const primitive3d::SdrPrimitive3D&>(rPrimitive);
     putMatrix(rWriter, "transform", rSdr.getTransform());
-    putLook(rWriter, rSdr);
+    putLook(rWriter, rProcessor, rSdr);
 }
 }
 
@@ -387,7 +407,8 @@ void describeIn3D(const E3dObject& rObject, ObjectContent& rContent)
         rContent.maPrimitives3D = pContact->getVIP3DSWithoutObjectTransform();
 }
 
-void writeIn3D(tools::JsonWriter& rWriter, const ObjectContent& rContent)
+void writeIn3D(tools::JsonWriter& rWriter, drawinglayer::Primitive2dJsonProcessor& rProcessor,
+               const ObjectContent& rContent)
 {
     if (rContent.moScene3D)
         writeScene(rWriter, *rContent.moScene3D);
@@ -400,7 +421,7 @@ void writeIn3D(tools::JsonWriter& rWriter, const ObjectContent& rContent)
              rContent.maPrimitives3D)
             if (const auto* pPrimitive
                 = static_cast<const drawinglayer::primitive3d::BasePrimitive3D*>(xPrimitive.get()))
-                writePrimitive3D(rWriter, *pPrimitive);
+                writePrimitive3D(rWriter, rProcessor, *pPrimitive);
     }
 }
 }

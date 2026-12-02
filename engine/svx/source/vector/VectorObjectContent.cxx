@@ -2020,7 +2020,7 @@ void writeEntryGeometry(tools::JsonWriter& rWriter, const ObjectContent& rConten
         auto aAidArray = rWriter.startArray("aids");
         rProcessor.decomposeAndWrite(rContent.maAids);
     }
-    writeIn3D(rWriter, rContent);
+    writeIn3D(rWriter, rProcessor, rContent);
     if (rContent.meKind != SdrObjKind::NONE)
         rWriter.put("objectKind", static_cast<sal_Int32>(rContent.meKind));
     if (!rContent.maShapeType.isEmpty())

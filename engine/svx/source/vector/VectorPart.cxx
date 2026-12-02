@@ -11,6 +11,8 @@
 
 #include <svx/VectorPart.hxx>
 
+#include "VectorLineLook.hxx"
+
 #include <drawinglayer/processor2d/VectorResourceCache.hxx>
 #include <o3tl/safeint.hxx>
 #include <sfx2/kit/helper.hxx>
@@ -83,6 +85,10 @@ void writeAnswerHeader(tools::JsonWriter& rWriter, bool bDelta, sal_Int32 nMode,
     if (!rPartId.empty())
         rWriter.put("partId", rPartId);
     rWriter.put("epoch", nEpoch);
+    // a line says only what differs from these, which a full answer carries for the client to
+    // keep
+    if (!bDelta)
+        writeLineLookDefaults(rWriter);
 }
 
 void writeAnswerVersions(tools::JsonWriter& rWriter, sal_Int64 nFrom, sal_uInt64 nVersion)
