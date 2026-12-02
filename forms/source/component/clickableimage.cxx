@@ -392,6 +392,12 @@ namespace frm
 
             if ( xSubmission.is() )
             {
+                SfxObjectShell const * shell
+                    = SfxObjectShell::GetShellFromComponent(getXModel(getModel()));
+                if (shell != nullptr && shell->LinkUpdatesRefused()) {
+                    return;
+                }
+
                 if ( !_rxHandler.is() )
                     xSubmission->submit();
                 else
