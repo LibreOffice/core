@@ -4454,6 +4454,41 @@ describe('ImpressVectorManager', function () {
 			nodeassert.deepStrictEqual(pagesAskedFor(askedAgain), ['7']);
 		});
 
+		it('leaves out a late answer to a request given up before its page was dropped', function () {
+			const manager = managerThatAsked('Hello');
+			(app as any).map.fire = function () {};
+			// The page asks what changed, gets no answer in time, and leaves the page list.
+			manager.revalidateCachedParts();
+			manager.requestTextPage('7');
+			agePageRequests(manager as unknown as ImpressVectorManager);
+			(manager as any)._pageRequests.expire();
+			app.file.writer = {
+				pageRectangleList: [[284, 284, 12240, 15840]],
+				pageIds: ['8'],
+			};
+			const sent = SocketRecorder.during(() => manager.partListChanged());
+			nodeassert.deepStrictEqual(sent, [forgetPage7]);
+
+			// The answer comes late, after the server was told to forget the page.
+			manager.handleVectorPrimitivesResponse({
+				partId: '7',
+				coordinates: 'entry',
+				version: 2,
+				objects: [page, frame('Hello')],
+			});
+
+			// The server pushes no changes of the page, so the page is asked for again once
+			// it is back in the page list.
+			app.file.writer = {
+				pageRectangleList: [[284, 284, 12240, 15840]],
+				pageIds: ['7'],
+			};
+			const askedAgain = SocketRecorder.during(() => {
+				nodeassert.strictEqual(manager.requestTextPage('7'), undefined);
+			});
+			nodeassert.deepStrictEqual(pagesAskedFor(askedAgain), ['7']);
+		});
+
 		it('asks for the pages around the view a few at a time', function () {
 			const manager = new WriterTestManager();
 			const around = ['11', '12', '13'];

@@ -106,8 +106,9 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	// pushes the changes of each of them to this view.
 	private _askedParts: Set<cool.VectorPartGuid> = new Set();
 
-	// The parts the server was told to forget while a request for them was out. The answer to
-	// that request is the last the server sends of the part, so it is left out of the cache.
+	// The parts the server was told to forget since they were last asked for. An answer to a
+	// request sent before, one given up for taking too long included, is the last the server
+	// sends of the part, so it is left out of the cache.
 	private _answersToLeaveOut: Set<cool.VectorPartGuid> = new Set();
 
 	/// A decoded bitmap, or the one drawn in its place until it is decoded.
@@ -1712,7 +1713,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		// A part that is not cached has its answer on the way. The answer is taken into the
 		// cache when it comes, so the part stays one the server pushes the changes of.
 		if (requestOut && !this._cache.has(partId)) return;
-		if (requestOut) this._answersToLeaveOut.add(partId);
+		this._answersToLeaveOut.add(partId);
 		this._askedParts.delete(partId);
 		app.socket.sendMessage(
 			'commandvalues command=.uno:VectorForgetPart?partid=' + partId,
