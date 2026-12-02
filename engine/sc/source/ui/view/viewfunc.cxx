@@ -36,6 +36,7 @@
 #include <vcl/weld.hxx>
 #include <vcl/virdev.hxx>
 #include <stdlib.h>
+#include <algorithm>
 #include <unotools/charclass.hxx>
 #include <vcl/uitest/logger.hxx>
 #include <vcl/uitest/eventdescription.hxx>
@@ -113,6 +114,63 @@ static void ShowFilteredRows(ScDocument& rDoc, SCTAB nTab, SCCOLROW nStartNo, SC
             rDoc.ShowRows(nFirstRow, nLastRow < nEndNo ? nLastRow : nEndNo, nTab, bShow);
         nFirstRow = nLastRow + 1;
     } while (nFirstRow <= nEndNo);
+}
+
+/** Extends the column or row spans until each merged cell that a span touches on one of the
+    marked sheets lies in full inside the spans. Spans that come to overlap or touch become one.
+    Returns true when the spans changed. */
+static bool lcl_ExtendSpansToMergedCells(ScDocument& rDoc, const ScMarkData& rMark, bool bWidth,
+                                         std::vector<sc::ColRowSpan>& rSpans)
+{
+    bool bChanged = false;
+    for (sc::ColRowSpan& rSpan : rSpans)
+    {
+        bool bSpanChanged;
+        do
+        {
+            bSpanChanged = false;
+            for (const SCTAB& nTab : rMark)
+            {
+                ScRange aRange
+                    = bWidth ? ScRange(rSpan.mnStart, 0, nTab, rSpan.mnEnd, rDoc.MaxRow(), nTab)
+                             : ScRange(0, rSpan.mnStart, nTab, rDoc.MaxCol(), rSpan.mnEnd, nTab);
+                ScRange aOldRange;
+                do
+                {
+                    aOldRange = aRange;
+                    rDoc.ExtendOverlapped(aRange);
+                    rDoc.ExtendMerge(aRange);
+                } while (aOldRange != aRange);
+
+                SCCOLROW nStart = bWidth ? aRange.aStart.Col() : aRange.aStart.Row();
+                SCCOLROW nEnd = bWidth ? aRange.aEnd.Col() : aRange.aEnd.Row();
+                if (nStart < rSpan.mnStart || nEnd > rSpan.mnEnd)
+                {
+                    rSpan.mnStart = std::min(rSpan.mnStart, nStart);
+                    rSpan.mnEnd = std::max(rSpan.mnEnd, nEnd);
+                    bSpanChanged = true;
+                    bChanged = true;
+                }
+            }
+        } while (bSpanChanged);
+    }
+
+    if (!bChanged)
+        return false;
+
+    std::sort(rSpans.begin(), rSpans.end(),
+              [](const sc::ColRowSpan& rLeft, const sc::ColRowSpan& rRight)
+              { return rLeft.mnStart < rRight.mnStart; });
+    std::vector<sc::ColRowSpan> aJoinedSpans;
+    for (const sc::ColRowSpan& rSpan : rSpans)
+    {
+        if (!aJoinedSpans.empty() && rSpan.mnStart <= aJoinedSpans.back().mnEnd + 1)
+            aJoinedSpans.back().mnEnd = std::max(aJoinedSpans.back().mnEnd, rSpan.mnEnd);
+        else
+            aJoinedSpans.push_back(rSpan);
+    }
+    rSpans = std::move(aJoinedSpans);
+    return true;
 }
 
 static void lcl_PostRepaintCondFormat( const ScConditionalFormat *pCondFmt, ScDocShell *pDocSh )
@@ -2330,6 +2388,19 @@ void ScViewFunc::SetWidthOrHeight(
 {
     if (rRanges.empty())
         return;
+
+    // Hiding rows or columns hides each merged cell that they touch in full.
+    if (eMode == SC_SIZE_DIRECT && nSizeTwips == 0)
+    {
+        std::vector<sc::ColRowSpan> aHiddenRanges(rRanges);
+        if (lcl_ExtendSpansToMergedCells(GetViewData().GetDocument(),
+                                         pMarkData ? *pMarkData : GetViewData().GetMarkData(),
+                                         bWidth, aHiddenRanges))
+        {
+            SetWidthOrHeight(bWidth, aHiddenRanges, eMode, nSizeTwips, bRecord, pMarkData);
+            return;
+        }
+    }
 
     // Use view's mark if none specified, but do not modify the original data,
     // i.e. no MarkToMulti() on that.

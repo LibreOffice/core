@@ -51,6 +51,8 @@
 #include <dbdocfun.hxx>
 #include <dbdata.hxx>
 #include <docfunc.hxx>
+#include <cellmergeoption.hxx>
+#include <markdata.hxx>
 #include <subtotalparam.hxx>
 #include <sortparam.hxx>
 #include <queryparam.hxx>
@@ -814,6 +816,61 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testHideColRow)
     nNewCurY = pViewData->GetCurY();
     CPPUNIT_ASSERT(nNewCurY > nOldCurY);
     CPPUNIT_ASSERT_EQUAL(nOldCurX, nNewCurX);
+}
+
+// Hiding rows or columns hides each merged cell that they touch in full, while the selection
+// itself still holds only the rows or columns that were picked.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testHidingRowsOrColumnsHidesMergedCellsInFull)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    auto pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDoc = pDocShell->GetDocument();
+    ScDocFunc& rDocFunc = pDocShell->GetDocFunc();
+
+    // Merge B3:B6 and E2:G2.
+    ScCellMergeOption aRowsMerge(1, 2, 1, 5);
+    aRowsMerge.maTabs.insert(0);
+    CPPUNIT_ASSERT(rDocFunc.MergeCells(aRowsMerge, false, true, true));
+    ScCellMergeOption aColumnsMerge(4, 1, 6, 1);
+    aColumnsMerge.maTabs.insert(0);
+    CPPUNIT_ASSERT(rDocFunc.MergeCells(aColumnsMerge, false, true, true));
+    Scheduler::ProcessEventsToIdle();
+
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    const ScMarkData& rMark = pViewData->GetMarkData();
+
+    // A click on the header of row 5 selects row 5 alone, although it is in B3:B6.
+    cpo::uno::Sequence<beans::PropertyValue> aRowArgs(comphelper::InitPropertySequence(
+        { { u"Row"_ustr, cpo::uno::Any(sal_Int32(4)) },
+          { u"Modifier"_ustr, cpo::uno::Any(sal_uInt16(0)) } }));
+    dispatchCommand(mxComponent, u".uno:SelectRow"_ustr, aRowArgs);
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 4, 0, rDoc.MaxCol(), 4, 0), rMark.GetMarkArea());
+
+    // Hiding it hides rows 3 to 6 and nothing around them.
+    dispatchCommand(mxComponent, u".uno:HideRow"_ustr, {});
+    CPPUNIT_ASSERT(!rDoc.RowHidden(1, 0));
+    for (SCROW nRow = 2; nRow <= 5; ++nRow)
+        CPPUNIT_ASSERT(rDoc.RowHidden(nRow, 0));
+    CPPUNIT_ASSERT(!rDoc.RowHidden(6, 0));
+
+    // Undo shows all four rows again.
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    for (SCROW nRow = 2; nRow <= 5; ++nRow)
+        CPPUNIT_ASSERT(!rDoc.RowHidden(nRow, 0));
+
+    // Column F is in E2:G2, so hiding it hides columns E to G.
+    cpo::uno::Sequence<beans::PropertyValue> aColumnArgs(comphelper::InitPropertySequence(
+        { { u"Col"_ustr, cpo::uno::Any(sal_Int32(5)) },
+          { u"Modifier"_ustr, cpo::uno::Any(sal_uInt16(0)) } }));
+    dispatchCommand(mxComponent, u".uno:SelectColumn"_ustr, aColumnArgs);
+    CPPUNIT_ASSERT_EQUAL(ScRange(5, 0, 0, 5, rDoc.MaxRow(), 0), rMark.GetMarkArea());
+    dispatchCommand(mxComponent, u".uno:HideColumn"_ustr, {});
+    CPPUNIT_ASSERT(!rDoc.ColHidden(3, 0));
+    for (SCCOL nCol = 4; nCol <= 6; ++nCol)
+        CPPUNIT_ASSERT(rDoc.ColHidden(nCol, 0));
+    CPPUNIT_ASSERT(!rDoc.ColHidden(7, 0));
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testTableResizeUndoKeepsCursor)
