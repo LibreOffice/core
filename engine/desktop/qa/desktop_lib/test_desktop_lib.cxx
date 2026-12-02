@@ -2077,7 +2077,8 @@ void DesktopKitTest::testSaveAsHybridPDF()
     aHybrid.EnableKillingFile();
     utl::TempFileNamed aPlain(u"plain-out", true, u".pdf");
     aPlain.EnableKillingFile();
-    CPPUNIT_ASSERT(pDocument->saveAs(aHybrid.GetURL().toUtf8().getStr(), "pdf", "AddStream"));
+    CPPUNIT_ASSERT(pDocument->saveAs(aHybrid.GetURL().toUtf8().getStr(), "pdf", nullptr,
+                                     R"({"AddStream":{"type":"boolean","value":"true"}})"));
     CPPUNIT_ASSERT(pDocument->saveAs(aPlain.GetURL().toUtf8().getStr(), "pdf", nullptr));
 
     // Then only the first one carries the ODF document:

@@ -439,14 +439,11 @@ struct COKitDocument
      * @param pUrl the location where to store the document
      * @param pFormat the format to use while exporting, when omitted, then deducted from pURL's extension
      * @param pFilterOptions options for the export filter, e.g. SkipImages.
-     *        Another useful FilterOption is "TakeOwnership".  It is consumed
-     *        by the saveAs() itself, and when provided, the document identity
-     *        changes to the provided pUrl - meaning that '.uno:ModifiedStatus'
-     *        is triggered as with the "Save As..." in the UI.
-     *        "TakeOwnership" mode must not be used when saving to PNG or PDF.
      * @param pArguments JSON object of typed arguments for the save itself, such as
      *        {"TakeOwnership":{"type":"boolean","value":"true"}}, or nullptr. The names are:
-     *        TakeOwnership (boolean): the document identity changes to pUrl, as above.
+     *        TakeOwnership (boolean): the document identity changes to pUrl, so that
+     *        '.uno:ModifiedStatus' is triggered as with "Save As..." in the UI. Without it
+     *        the save is a copy, which can be to any format. Not for PNG or PDF.
      *        FromTemplate (boolean): with TakeOwnership, the creation date is set to now.
      *        AddStream (boolean): a PDF export embeds the document, giving a hybrid PDF.
      *        Watermark (string): a PDF export has this text as a tiled watermark.

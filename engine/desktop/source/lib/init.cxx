@@ -2645,106 +2645,17 @@ static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pForm
             return false;
         }
 
-        OUString aFilterOptions = getUString(pFilterOptions);
+        const OUString aFilterOptions = getUString(pFilterOptions);
 
-        // Check if watermark for pdf is passed by filteroptions...
-        // It is not a real filter option so it must be filtered out.
-        OUString watermarkText;
-        bool bFullSheetPreview = false;
-        int aIndex = -1;
-        if ((aIndex = aFilterOptions.indexOf(",Watermark=")) >= 0)
-        {
-            int bIndex = aFilterOptions.indexOf("WATERMARKEND");
-            watermarkText = aFilterOptions.subView(aIndex+11, bIndex-(aIndex+11));
-            aFilterOptions = OUString::Concat(aFilterOptions.subView(0, aIndex)) + aFilterOptions.subView(bIndex+12);
-        }
-
-        if ((aIndex = aFilterOptions.indexOf(",FullSheetPreview=")) >= 0)
-        {
-            int bIndex = aFilterOptions.indexOf("FULLSHEETPREVEND");
-            bFullSheetPreview = aFilterOptions.subView(aIndex+18, bIndex-(aIndex+18)) == u"true";
-            aFilterOptions = OUString::Concat(aFilterOptions.subView(0, aIndex)) + aFilterOptions.subView(bIndex+16);
-        }
-
-        OUString filePassword;
-        if ((aIndex = aFilterOptions.indexOf(",Password=")) >= 0)
-        {
-            int bIndex = aFilterOptions.indexOf("PASSWORDEND");
-            filePassword = aFilterOptions.subView(aIndex + 10, bIndex - (aIndex + 10));
-            aFilterOptions = OUString::Concat(aFilterOptions.subView(0, aIndex))
-                             + aFilterOptions.subView(bIndex + 11);
-        }
-        OUString filePasswordToModify;
-        if ((aIndex = aFilterOptions.indexOf(",PasswordToModify=")) >= 0)
-        {
-            int bIndex = aFilterOptions.indexOf("PASSWORDTOMODIFYEND");
-            filePasswordToModify = aFilterOptions.subView(aIndex + 18, bIndex - (aIndex + 18));
-            aFilterOptions = OUString::Concat(aFilterOptions.subView(0, aIndex))
-                             + aFilterOptions.subView(bIndex + 19);
-        }
-
-        // Select a pdf version if specified a valid one. If not specified then ignore.
-        // If invalid then fail.
-        sal_Int32 pdfVer = 0;
-        if ((aIndex = aFilterOptions.indexOf(",PDFVer=")) >= 0)
-        {
-            int bIndex = aFilterOptions.indexOf("PDFVEREND");
-            pdfVer = getPdfVersion(aFilterOptions.subView(aIndex + 8, bIndex - (aIndex + 8)));
-            if (!pdfVer)
-            {
-                SetLastExceptionMsg(u"wrong PDF version"_ustr);
-                return false;
-            }
-
-            aFilterOptions = OUString::Concat(aFilterOptions.subView(0, aIndex)) + aFilterOptions.subView(bIndex+9);
-        }
-
-        // 'TakeOwnership' == this is a 'real' SaveAs (that is, the document
-        // gets a new name).  When this is not provided, the meaning of
-        // saveAs() is more like save-a-copy, which allows saving to any
-        // random format like PDF or PNG.
-        // It is not a real filter option, so we have to filter it out.
-        // Preserve CSV filter options structure: don't drop empty tokens or add spaces.
-        // Just scan for and remove special non-filter keywords.
-        // (Using convertCommaSeparated() would drop empty tokens and add spaces,
-        // which breaks CSV filter options where token position matters.)
         bool bTakeOwnership = false;
         bool bCreateFromTemplate = false;
-        // 'AddStream' embeds the ODF document in the PDF, which gives a hybrid PDF.
         bool bAddStream = false;
+        bool bFullSheetPreview = false;
+        OUString watermarkText;
+        OUString filePassword;
+        OUString filePasswordToModify;
+        sal_Int32 pdfVer = 0;
         comphelper::SequenceAsHashMap aSaveMediaDescriptor;
-        if (!aFilterOptions.startsWith("{"))
-        {
-            // Token-based filter options: scan for and remove special keywords.
-            // JSON options pass through unchanged — no keywords expected, and
-            // splitting on commas would needlessly mangle the JSON string.
-            OUStringBuffer aFilteredBuf;
-            sal_Int32 nIndex = 0;
-            bool bFirst = true;
-            do
-            {
-                const OUString aToken(o3tl::getToken(aFilterOptions, 0, ',', nIndex));
-                const OUString aTrimmed = aToken.trim();
-
-                if (aTrimmed == "TakeOwnership")
-                    bTakeOwnership = true;
-                else if (aTrimmed == "NoFileSync")
-                    aSaveMediaDescriptor[u"NoFileSync"_ustr] <<= true;
-                else if (aTrimmed == "FromTemplate")
-                    bCreateFromTemplate = true;
-                else if (aTrimmed == "AddStream")
-                    bAddStream = true;
-                else
-                {
-                    if (!bFirst)
-                        aFilteredBuf.append(u',');
-                    aFilteredBuf.append(aToken);
-                    bFirst = false;
-                }
-            } while (nIndex >= 0);
-            aFilterOptions = aFilteredBuf.makeStringAndClear();
-        }
-
         for (const beans::PropertyValue& rArgument : jsonToPropertyValuesVector(pArguments))
         {
             if (rArgument.Name == "TakeOwnership")
