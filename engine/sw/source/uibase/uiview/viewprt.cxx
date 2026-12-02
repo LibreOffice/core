@@ -19,6 +19,7 @@
 
 #include <libxml/xmlwriter.h>
 #include <cmdid.h>
+#include <comphelper/embeddedobjectcontainer.hxx>
 #include <officecfg/Office/Common.hxx>
 #include <sfx2/docfile.hxx>
 #include <sfx2/request.hxx>
@@ -243,7 +244,8 @@ void SwView::ExecutePrint(SfxRequest& rReq)
             }
 
             //#i61455# if master documents are printed silently without loaded links then update the links now
-            if( bSilent && pSh->IsGlobalDoc() && !pSh->IsGlblDocSaveLinks() )
+            if( bSilent && pSh->IsGlobalDoc() && !pSh->IsGlblDocSaveLinks()
+                && GetDocShell()->getEmbeddedObjectContainer().getUserAllowsLinkUpdate() )
             {
                 SfxMedium * medium = nullptr;
                 if (auto const sh = pSh->GetDoc()->GetDocShell()) {
