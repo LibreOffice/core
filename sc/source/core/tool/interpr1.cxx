@@ -5211,7 +5211,7 @@ void ScInterpreter::ScMatch()
     switch (GetStackType())
     {
         case svSingleRef:
-            PopSingleRef( vsa.nCol1, vsa.nRow1, vsa.nTab1);
+            PopSingleRef( vsa.nCol1, vsa.nRow1, vsa.nTab);
             vsa.nCol2   = vsa.nCol1;
             vsa.nRow2   = vsa.nRow1;
             vsa.pMatSrc = nullptr;
@@ -5220,8 +5220,8 @@ void ScInterpreter::ScMatch()
         {
             vsa.pMatSrc = nullptr;
             SCTAB nTab2 = 0;
-            PopDoubleRef(vsa.nCol1, vsa.nRow1, vsa.nTab1, vsa.nCol2, vsa.nRow2, nTab2);
-            if (vsa.nTab1 != nTab2 || (vsa.nCol1 != vsa.nCol2 && vsa.nRow1 != vsa.nRow2))
+            PopDoubleRef(vsa.nCol1, vsa.nRow1, vsa.nTab, vsa.nCol2, vsa.nRow2, nTab2);
+            if (vsa.nTab != nTab2 || (vsa.nCol1 != vsa.nCol2 && vsa.nRow1 != vsa.nRow2))
             {
                 PushIllegalParameter();
                 return;
@@ -5386,7 +5386,7 @@ void ScInterpreter::ScXMatch()
     {
         case svSingleRef:
         {
-            PopSingleRef(vsa.nCol1, vsa.nRow1, vsa.nTab1);
+            PopSingleRef(vsa.nCol1, vsa.nRow1, vsa.nTab);
             vsa.nCol2 = vsa.nCol1;
             vsa.nRow2 = vsa.nRow1;
             vsa.pMatSrc = nullptr;
@@ -5396,8 +5396,8 @@ void ScInterpreter::ScXMatch()
         {
             vsa.pMatSrc = nullptr;
             SCTAB nTab2 = 0;
-            PopDoubleRef(vsa.nCol1, vsa.nRow1, vsa.nTab1, vsa.nCol2, vsa.nRow2, nTab2);
-            if (vsa.nTab1 != nTab2 || (vsa.nCol1 != vsa.nCol2 && vsa.nRow1 != vsa.nRow2))
+            PopDoubleRef(vsa.nCol1, vsa.nRow1, vsa.nTab, vsa.nCol2, vsa.nRow2, nTab2);
+            if (vsa.nTab != nTab2 || (vsa.nCol1 != vsa.nCol2 && vsa.nRow1 != vsa.nRow2))
             {
                 PushIllegalParameter();
                 return;
@@ -8248,7 +8248,7 @@ void ScInterpreter::ScXLookup()
     {
         case svSingleRef:
             vsa.pMatSrc = nullptr;
-            PopSingleRef( vsa.nCol1, vsa.nRow1, vsa.nTab1);
+            PopSingleRef( vsa.nCol1, vsa.nRow1, vsa.nTab);
             vsa.nCol2   = vsa.nCol1;
             vsa.nRow2   = vsa.nRow1;
             nsC = vsa.nCol2 - vsa.nCol1 + 1;
@@ -8258,8 +8258,8 @@ void ScInterpreter::ScXLookup()
         {
             vsa.pMatSrc = nullptr;
             SCTAB nTab2 = 0;
-            PopDoubleRef(vsa.nCol1, vsa.nRow1, vsa.nTab1, vsa.nCol2, vsa.nRow2, nTab2);
-            if (vsa.nTab1 != nTab2 || (vsa.nCol1 != vsa.nCol2 && vsa.nRow1 != vsa.nRow2))
+            PopDoubleRef(vsa.nCol1, vsa.nRow1, vsa.nTab, vsa.nCol2, vsa.nRow2, nTab2);
+            if (vsa.nTab != nTab2 || (vsa.nCol1 != vsa.nCol2 && vsa.nRow1 != vsa.nRow2))
             {
                 PushIllegalParameter();
                 return;
@@ -14211,7 +14211,7 @@ bool ScInterpreter::SearchRangeForValue( VectorSearchArguments& vsa, ScQueryPara
                 {
                     // search of rows in column
                     rParam.bByRow = true;
-                    ScAddress aResultPos( vsa.nCol1, vsa.nRow1, vsa.nTab1 );
+                    ScAddress aResultPos( vsa.nCol1, vsa.nRow1, vsa.nTab );
                     const ScComplexRefData* refData = nullptr;
                     if ( LookupQueryWithCache( aResultPos, rParam, refData, vsa.eSearchMode, vsa.nSearchOpCode ) )
                         vsa.nHitIndex = aResultPos.Row() - vsa.nRow1 + 1;
@@ -14236,7 +14236,7 @@ bool ScInterpreter::SearchRangeForValue( VectorSearchArguments& vsa, ScQueryPara
                     {
                         // search of columns in row
                         bool bReverseSearch = (vsa.eSearchMode == LookupSearchMode::Reverse);
-                        ScQueryCellIteratorDirect aCellIter(mrDoc, mrContext, vsa.nTab1, rParam, false, bReverseSearch);
+                        ScQueryCellIteratorDirect aCellIter(mrDoc, mrContext, vsa.nTab, rParam, false, bReverseSearch);
                         // Advance Entry.nField in Iterator if column changed
                         aCellIter.SetAdvanceQueryParamEntryField(true);
                         aCellIter.SetLookupMode(vsa.nSearchOpCode);
@@ -14283,7 +14283,7 @@ bool ScInterpreter::SearchVectorForValue( VectorSearchArguments& vsa )
     rParam.nRow1 = vsa.nRow1;
     rParam.nCol2 = vsa.nCol2;
     rParam.nRow2 = vsa.nRow2;
-    rParam.nTab  = vsa.nTab1;
+    rParam.nTab  = vsa.nTab;
 
     ScQueryEntry& rEntry = rParam.GetEntry(0);
     rEntry.nField = vsa.eSearchMode != LookupSearchMode::Reverse ? vsa.nCol1 : vsa.nCol2;

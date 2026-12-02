@@ -85,10 +85,9 @@ struct VectorSearchArguments
     // value to be searched for (common)
     SCCOL nCol1 = 0;
     SCROW nRow1 = 0;
-    SCTAB nTab1 = 0;
+    SCTAB nTab = 0;
     SCCOL nCol2 = 0;
     SCROW nRow2 = 0;
-    SCTAB nTab2 = 0;
     ScMatrixRef pMatSrc;
     bool isStringSearch = true;
     bool isEmptySearch = false;
