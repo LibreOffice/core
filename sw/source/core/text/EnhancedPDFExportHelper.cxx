@@ -1799,8 +1799,14 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
             {
                 const SwSection* pSection =
                         static_cast<const SwSectionFrame*>(pFrame)->GetSection();
+                SwSectionNode const* pFormatSectionNode = nullptr;
 
-                if (SwSectionNode const* pFormatSectionNode = pSection->GetFormat()->GetSectionNode())
+                if(!pSection)
+                    break;
+
+                pFormatSectionNode = pSection->GetFormat()->GetSectionNode();
+
+                if (pFormatSectionNode)
                 {
                     // open all parent sections, so that the SEs of sections
                     // are nested in the same way as their SwSectionNodes
@@ -2047,6 +2053,9 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
                 {
                     const SwSectionFrame* pSctFrame = pFrame->FindSctFrame();
                     const SwSection* pSection = pSctFrame->GetSection();
+
+                    if ( !pSection )
+                        break;
 
                     if ( SectionType::ToxContent == pSection->GetType() )
                     {

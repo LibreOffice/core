@@ -551,9 +551,14 @@ std::unordered_map<OUString, OUString> SwAccessibleDocument::implGetExtendedAttr
     aAttributes.emplace(u"total-columns"_ustr, OUString::number(nColCount));
 
     SwSectionFrame* pCurrSctFrame=static_cast<SwFrame*>(pCurrFrame)->FindSctFrame();
-    if(pCurrSctFrame!=nullptr && pCurrSctFrame->GetSection()!=nullptr )
+
+    if(!pCurrSctFrame)
+        return aAttributes;
+
+    const SwSection* pSection = pCurrSctFrame->GetSection();
+    if(pSection)
     {
-        OUString sectionName = pCurrSctFrame->GetSection()->GetSectionName().toString();
+        OUString sectionName = pSection->GetSectionName().toString();
 
         sectionName = sectionName.replaceFirst( "\\" , "\\\\" );
         sectionName = sectionName.replaceFirst( "=" , "\\=" );

@@ -647,10 +647,17 @@ static const SwFrame* lcl_FindEditInReadonlyFrame( const SwFrame& rFrame )
     if (pLower && !pLower->IsNoTextFrame())
     {
        pRet = pFly;
+       return pRet;
     }
-    else if ( rFrame.IsInSct() &&
-              nullptr != ( pSectionFrame = rFrame.FindSctFrame() )->GetSection() &&
-              pSectionFrame->GetSection()->IsEditInReadonlyFlag() )
+    pSectionFrame = rFrame.FindSctFrame();
+    if(!pSectionFrame)
+        return pRet;
+
+    const SwSection* pSection = pSectionFrame->GetSection();
+    if(!pSection)
+        return pRet;
+
+    if ( rFrame.IsInSct() && pSection->IsEditInReadonlyFlag() )
     {
         pRet = pSectionFrame;
     }

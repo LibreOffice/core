@@ -3251,9 +3251,10 @@ bool SwSectionFrame::IsBalancedSection() const
 {
     bool bRet = false;
     const SwFrame* pLower = Lower();
-    if ( GetSection() && pLower && pLower->IsColumnFrame() && pLower->GetNext() )
+    const SwSection* pSection = GetSection();
+    if ( pSection && pLower && pLower->IsColumnFrame() && pLower->GetNext() )
     {
-        bRet = !GetSection()->GetFormat()->GetBalancedColumns().GetValue();
+        bRet = !pSection->GetFormat()->GetBalancedColumns().GetValue();
     }
     return bRet;
 }
@@ -3280,7 +3281,12 @@ void SwSectionFrame::dumpAsXmlAttributes(xmlTextWriterPtr writer) const
 {
     SwLayoutFrame::dumpAsXmlAttributes(writer);
 
-    SwSectionNode const*const pNode(GetSection() ? GetSection()->GetFormat()->GetSectionNode() : nullptr);
+    const SwSection* pSection = GetSection();
+    const SwSectionNode* pNode = nullptr;
+
+    if (pSection)
+        pNode = pSection->GetFormat()->GetSectionNode();
+
     (void)xmlTextWriterWriteFormatAttribute(writer, BAD_CAST("sectionNodeIndex"), "%" SAL_PRIdINT32, pNode ? sal_Int32(pNode->GetIndex()) : -1);
 }
 
