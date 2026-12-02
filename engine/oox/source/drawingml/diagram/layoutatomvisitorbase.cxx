@@ -328,8 +328,18 @@ void LayoutAtomVisitorBase::visit(ForEachAtom& rAtom)
     const sal_Int32 nOldIdx = mnCurrIdx;
     const sal_Int32 nOldStep = mnCurrStep;
     const sal_Int32 nOldCnt = mnCurrCnt;
+    const sal_Int32 nOldPlace = mnCurrPlace;
+    const bool bOldInLoopOfMorePasses = mbInLoopOfMorePasses;
     mnCurrStep = nStep;
     mnCurrCnt = nCnt;
+    // a loop of one pass outside of any loop of more passes picks one node, the outermost such
+    // loop gives the place, Target_List has one of them per node, "st 2 cnt 1"
+    if (nCnt != 1)
+        mnCurrPlace = -1;
+    else if (nOldPlace < 0 && !bOldInLoopOfMorePasses)
+        mnCurrPlace = nFirstAlong;
+    if (nCnt > 1)
+        mbInLoopOfMorePasses = true;
     // A loop may be told to run backwards, from the last of what it runs over to the first.
     // Starting at zero and adding a negative step never enters the body at all, so such a loop
     // drew nothing whatever.
@@ -351,6 +361,8 @@ void LayoutAtomVisitorBase::visit(ForEachAtom& rAtom)
     mnCurrIdx = nOldIdx;
     mnCurrStep = nOldStep;
     mnCurrCnt = nOldCnt;
+    mnCurrPlace = nOldPlace;
+    mbInLoopOfMorePasses = bOldInLoopOfMorePasses;
 }
 
 void LayoutAtomVisitorBase::visit(LayoutNode& rAtom)

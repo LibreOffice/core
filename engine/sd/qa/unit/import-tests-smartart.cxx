@@ -4276,6 +4276,23 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testChildTextsTakeTheChildSpaceAfter)
         180.0, double(xFirst->getPropertyValue(u"ParaBottomMargin"_ustr).get<sal_Int32>()), 5.0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testOnePassLoopsColourByTheirPlace)
+{
+    // A Target List states the last place of the colour list for all its texts, and the reference
+    // program still gives each text the border of its node's place.
+    createSdImpressDoc("pptx/smartart-second-font-group.pptx");
+    uno::Reference<drawing::XShape> xDiagram(reLayoutDiagram());
+
+    std::set<sal_Int32> aBorders;
+    for (const OUString& rText : { u"One"_ustr, u"Two"_ustr, u"Three"_ustr, u"Four"_ustr })
+    {
+        uno::Reference<drawing::XShape> xText(findChildShapeByText(xDiagram, rText));
+        CPPUNIT_ASSERT(xText.is());
+        aBorders.insert(xText->getPropertyValue(u"LineColor"_ustr).get<sal_Int32>());
+    }
+    CPPUNIT_ASSERT_EQUAL(size_t(4), aBorders.size());
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTrailingTabTakesNoRoomInTheFit)
 {
     // A Hierarchy List in Arial shows its child texts at 54 pt in the reference program, one of

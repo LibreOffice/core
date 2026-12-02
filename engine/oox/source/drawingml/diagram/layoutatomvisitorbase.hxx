@@ -52,6 +52,8 @@ public:
         mnCurrIdx(0),
         mnCurrStep(0),
         mnCurrCnt(0),
+        mnCurrPlace(-1),
+        mbInLoopOfMorePasses(false),
         meLookFor(LAYOUT_NODE)
     {}
 
@@ -79,6 +81,11 @@ protected:
     sal_Int32 mnCurrIdx;
     sal_Int32 mnCurrStep;
     sal_Int32 mnCurrCnt;
+    // the place of the node a loop of one pass stands on among what its axis reaches, counted
+    // from 0; -1 where no such loop is around or a loop of more passes is within it
+    sal_Int32 mnCurrPlace;
+    // true inside a loop of more than one pass, at any depth
+    bool mbInLoopOfMorePasses;
     enum {LAYOUT_NODE, CONSTRAINT, ALGORITHM, RULE} meLookFor;
 
     // The modelId of the Point the pass of the loop stands on, for the conditions to ask about.

@@ -70,7 +70,7 @@ void ShapeCreationVisitor::visit(LayoutNode& rAtom)
     {
         // reuse existing shape
         ShapePtr pShape = rAtom.getExistingShape();
-        if (rAtom.setupShape(mrDgm, pShape, rNewNode, mnCurrIdx))
+        if (rAtom.setupShape(mrDgm, pShape, rNewNode, mnCurrIdx, mnCurrPlace))
         {
             pShape->setInternalName(rAtom.getName());
             rAtom.addNodeShape(pShape);
@@ -95,7 +95,7 @@ void ShapeCreationVisitor::visit(LayoutNode& rAtom)
                      "processing shape type "
                          << (pShape->getCustomShapeProperties()->getShapePresetType()));
 
-            if (rAtom.setupShape(mrDgm, pShape, rNewNode, mnCurrIdx))
+            if (rAtom.setupShape(mrDgm, pShape, rNewNode, mnCurrIdx, mnCurrPlace))
             {
                 pShape->setInternalName(rAtom.getName());
                 xCurrParent->addChild(pShape);

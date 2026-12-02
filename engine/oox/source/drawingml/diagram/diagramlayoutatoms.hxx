@@ -476,7 +476,7 @@ public:
 
     bool setupShape( const SmartArtDiagram& rDgm, const ShapePtr& rShape,
                      const rtl::Reference<svx::diagram::Point>& rPresNode,
-                     sal_Int32 nCurrIdx ) const;
+                     sal_Int32 nCurrIdx, sal_Int32 nCurrPlace = -1 ) const;
 
     const LayoutNode* getParentLayoutNode() const;
 

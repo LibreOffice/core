@@ -2269,6 +2269,18 @@ static sal_Int64 measureWidestWord(const std::vector<OUString>& rParagraphs, dou
     return measureWidestLine(aWords, fFontPt, rFontName, aFonts, aLevels);
 }
 
+// the modelId of the data node rNodeId is a child of, empty for a root
+static OUString dataParentOf(const SmartArtDiagram& rDgm, std::u16string_view rNodeId)
+{
+    if (rDgm.getData())
+        for (const rtl::Reference<svx::diagram::Connection>& rConnection :
+             rDgm.getData()->getConnections())
+            if (rConnection->mnXMLType == svx::diagram::TypeConstant::XML_parOf
+                && rConnection->msDestId == rNodeId)
+                return rConnection->msSourceId;
+    return OUString();
+}
+
 // How deep in the data the node the shape rShape shows stands: 1 for a node of the document, 2
 // for a child of one, and so on; 0 where the shape shows no node.
 // How deep in the data the node with the model id rNodeId stands: 1 for a node of the document,
@@ -2281,21 +2293,47 @@ static sal_Int32 dataDepthOfNode(const SmartArtDiagram& rDgm, const OUString& rN
     sal_Int32 nDepth(0);
     for (int nStep = 0; nStep < 32 && !aNode.isEmpty(); ++nStep)
     {
-        OUString aParent;
-        for (const rtl::Reference<svx::diagram::Connection>& rConnection :
-             rDgm.getData()->getConnections())
-            if (rConnection->mnXMLType == svx::diagram::TypeConstant::XML_parOf
-                && rConnection->msDestId == aNode)
-            {
-                aParent = rConnection->msSourceId;
-                break;
-            }
+        const OUString aParent(dataParentOf(rDgm, aNode));
         if (aParent.isEmpty())
             break;
         ++nDepth;
         aNode = aParent;
     }
     return nDepth;
+}
+
+// whether a presentation of another child of the same parent states the style label and index of
+// rPresNode too, so the index tells the places of these children not apart
+static bool styleIndexSharedBySibling(const SmartArtDiagram& rDgm,
+                                      const svx::diagram::Point& rPresNode)
+{
+    const svx::diagram::PresentationValues& rOwn(rPresNode.getPresentation());
+    if (!rDgm.getData() || rOwn.msPresentationAssociationId.isEmpty())
+        return false;
+    // the parent of each node, read once from the connections
+    std::map<OUString, OUString> aParentOf;
+    for (const rtl::Reference<svx::diagram::Connection>& rConnection :
+         rDgm.getData()->getConnections())
+        if (rConnection->mnXMLType == svx::diagram::TypeConstant::XML_parOf)
+            aParentOf.emplace(rConnection->msDestId, rConnection->msSourceId);
+    const auto aParentOfNode = [&aParentOf](const OUString& rNodeId) {
+        const auto aFound = aParentOf.find(rNodeId);
+        return aFound == aParentOf.end() ? OUString() : aFound->second;
+    };
+    const OUString aParent(aParentOfNode(rOwn.msPresentationAssociationId));
+    for (const rtl::Reference<svx::diagram::Point>& rPoint : rDgm.getData()->getPoints())
+    {
+        if (rPoint.get() == &rPresNode)
+            continue;
+        const svx::diagram::PresentationValues& rOther(rPoint->getPresentation());
+        if (rOther.mnLayoutStyleIndex == rOwn.mnLayoutStyleIndex
+            && rOther.msPresentationLayoutStyleLabel == rOwn.msPresentationLayoutStyleLabel
+            && !rOther.msPresentationAssociationId.isEmpty()
+            && rOther.msPresentationAssociationId != rOwn.msPresentationAssociationId
+            && aParentOfNode(rOther.msPresentationAssociationId) == aParent)
+            return true;
+    }
+    return false;
 }
 
 // The font a paragraph of level nLevel is set in, in points, where the first level is at fFont:
@@ -17010,7 +17048,7 @@ void LayoutNode::accept( LayoutAtomVisitor& rVisitor )
 
 bool LayoutNode::setupShape( const SmartArtDiagram& rDgm, const ShapePtr& rShape,
                              const rtl::Reference<svx::diagram::Point>& rPresNode,
-                             sal_Int32 nCurrIdx ) const
+                             sal_Int32 nCurrIdx, sal_Int32 nCurrPlace ) const
 {
     SAL_INFO(
         "oox.drawingml",
@@ -17167,6 +17205,11 @@ bool LayoutNode::setupShape( const SmartArtDiagram& rDgm, const ShapePtr& rShape
             // which is only the same thing when the run happens to be one loop.
             sal_Int32 nColorIdx(rPresNode->getPresentation().mnLayoutStyleIndex);
             sal_Int32 nColorCnt(rPresNode->getPresentation().mnLayoutStyleCount);
+            // a loop of one pass picks its node by place; where siblings state the same index,
+            // the reference program colours by that place, Target_List states 3 for all texts
+            if (nCurrPlace >= 0 && nColorCnt >= 1 && nColorIdx != nCurrPlace
+                && styleIndexSharedBySibling(rDgm, *rPresNode))
+                nColorIdx = nCurrPlace;
             if (nColorIdx < 0 || nColorCnt < 1)
             {
                 nColorIdx = nCurrIdx;
