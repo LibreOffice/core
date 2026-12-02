@@ -1734,6 +1734,7 @@ void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
         ._remoteInfo = std::move(remoteInfo),
     };
     ::DocumentData::get(_document._appDocId).inEditorFrame = true;
+    ::DocumentData::get(_document._appDocId).remoteOrigin = _frame.origin.toString().toStdString();
     QWebEngineView* view = QWebEngineView::forPage(this);
     _bridge = std::make_unique<Bridge>(nullptr, nullptr, _document, view);
     _bridge->setFrame(frame);
