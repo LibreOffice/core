@@ -7160,11 +7160,13 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
         args->put_Cancel(TRUE);
         LOG_WRN("The account window refused: the account address redirects to another site");
 
-        const std::string text = account->accountOrigin + " redirected to " + targetOrigin +
-                                 ", so the account was not opened.";
-        auto* wideText = new std::wstring(Util::string_to_wide_string(text));
-
-        PostMessageW(account->hWnd, CODA_WM_REFUSEREDIRECT, (WPARAM)wideText, 0);
+        const std::wstring redirected = translate("QObject", "%1 redirected to %2, so the account was not opened.");
+        const std::wstring from = Util::string_to_wide_string(account->accountOrigin);
+        const std::wstring to = Util::string_to_wide_string(targetOrigin);
+        auto text = std::make_unique<std::wstring>(fillPlaceholders(redirected, { from, to }));
+        const BOOL isPosted = PostMessageW(account->hWnd, CODA_WM_REFUSEREDIRECT, reinterpret_cast<WPARAM>(text.get()), 0);
+        if (isPosted)
+            text.release();
         return;
     }
 
