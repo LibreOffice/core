@@ -105,6 +105,13 @@ inline std::string decodeAsciiEscapes(std::string_view text) {
 /// Whether the editor frame may send message, a command followed by its arguments.
 inline bool isAllowed(const std::string& message)
 {
+    // A message with a NUL byte is refused (as the kit passes a UNO command on as a C string, which
+    // ends at the first NUL):
+    if (message.find('\0') != std::string::npos) {
+        LOG_WRN("editor frame: refused: a message with a NUL byte");
+        return false;
+    }
+
     const StringVector tokens = StringVector::tokenize(message);
     if (tokens.empty())
     {
