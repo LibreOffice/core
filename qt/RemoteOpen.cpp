@@ -262,6 +262,7 @@ protected:
 
 private:
     void openNewWindow(QWebEngineNewWindowRequest& request);
+    void handOverDownload(QWebEngineDownloadRequest* download);
     void closeWindowLater();
     void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
     void refuseRedirect(const QUrl& target);
@@ -283,6 +284,7 @@ private:
     QString _accountId; ///< The id of the cloud account, or empty when the window has none.
     bool _firstPageLoaded = false;
     bool _isNewWindow = false; ///< The page was opened by another page's window.open or link.
+    bool _isShownEmpty = false; ///< The window came from window.open('') and is shown.
     bool _loginDialogOpen = false; ///< A login dialog for one of the page's requests is open.
     bool _isLoginRefused = false; ///< A first page login was cancelled, so the window closes.
     EditorForm _keptForm;
@@ -563,6 +565,8 @@ CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* pr
     connect(this, &QWebEnginePage::loadFinished, this, countFirstPage);
     connect(this, &QWebEnginePage::newWindowRequested, this, &CloudAccountPage::openNewWindow);
     connect(this, &QWebEnginePage::authenticationRequired, this, &CloudAccountPage::askCredentials);
+    connect(profile, &QWebEngineProfile::downloadRequested, this,
+            &CloudAccountPage::handOverDownload);
 }
 
 /// Asks for a user name and password when the account's server wants them, as a browser does.
@@ -1053,7 +1057,7 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     // A new window has the origin of the frame that opened it until a page commits there. It
     // stays hidden until the page reports its origin, in a world its scripts cannot change.
     const QPointer<CloudAccountWindow> pending(window);
-    const auto showIfOpenedBySite = [pending](const QVariant& origin) {
+    const auto showIfOpenedBySite = [pending, isEmpty](const QVariant& origin) {
         if (!pending)
         {
             LOG_DBG("account window: the new window closed before its origin was known");
@@ -1078,6 +1082,7 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
             return;
         }
 
+        pending->page()->_isShownEmpty = isEmpty;
         pending->show();
     };
 
@@ -1097,6 +1102,25 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     }
 
     checkOrigin();
+}
+
+/// A download as a new window's first load goes to the system browser.
+void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
+{
+    if (download->page() != this)
+        return;
+
+    // A window from window.open('') has no load of its own when the page writes into it.
+    if (!_isNewWindow || _firstPageLoaded || _isShownEmpty)
+    {
+        LOG_WRN("account window: refused: a page started a download");
+        return;
+    }
+
+    LOG_INF("account window: a new window's first load is a download, opening the browser");
+    openInSystemBrowser(download->url());
+    download->cancel();
+    closeWindowLater();
 }
 
 void CloudAccountPage::closeWindowLater()
