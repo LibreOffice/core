@@ -23,6 +23,7 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST_SUITE(EditorFrameMessagesTests);
     CPPUNIT_TEST(testLinkUpdateRefused);
     CPPUNIT_TEST(testCommandWithKelvinSignRefused);
+    CPPUNIT_TEST(testUnlistedMixedCaseCommandRefused);
     CPPUNIT_TEST(testUnoFileArgumentRefused);
     CPPUNIT_TEST(testUnoFileArgumentWithEscapesRefused);
     CPPUNIT_TEST(testUnoTextWithEscapesAllowed);
@@ -40,6 +41,11 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     void testCommandWithKelvinSignRefused() {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(!EditorFrameMessages::isAllowed("HYPERLIN\u212A file:///Applications/Calc.app"));
+    }
+
+    void testUnlistedMixedCaseCommandRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("crashReportDone dontask"));
     }
 
     void testUnoFileArgumentRefused() {
@@ -74,8 +80,10 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
 
     void testCanSendEditorCommands() {
         constexpr std::string_view testname = __func__;
-        // An app command from the list, and a command for the document session.
+        // App commands from the list, a bridge call, and a command for the document session.
         LOK_ASSERT(EditorFrameMessages::isAllowed("HULLO"));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("switchToServerMode"));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("getBundledFile [\"device-desktop.css\"]"));
         LOK_ASSERT(EditorFrameMessages::isAllowed("uno .uno:Bold"));
     }
 

@@ -32,7 +32,7 @@ inline constexpr std::string_view ALLOWED_APP_COMMANDS[] = {
     "COMMANDSTATECHANGED", "FOCUSIFHWKBD",    "FONTPICKER",   "HULLO",
     "HYPERLINK",           "LICENSE",         "PRINT",        "REMOTEBOOTSTRAPFAILED",
     "SAVECOMPLETED",       "SAVEFAILED",      "SAVESTARTED",  "SETDARKMODE",
-    "SYNCSETTINGS",        "TEXTCLIPBOARD",   "WELCOME",
+    "SYNCSETTINGS",        "TEXTCLIPBOARD",   "WELCOME",      "switchToServerMode",
 };
 
 /// Commands that name a local file or open another document, or let the document read the files
@@ -104,11 +104,15 @@ inline bool isAllowed(const std::string& message)
         return false;
     }
 
-    const auto isCapitalOrUnderscore = [](char c) { return (c >= 'A' && c <= 'Z') || c == '_'; };
-    const bool isAppCommand = std::all_of(command.begin(), command.end(), isCapitalOrUnderscore);
+    // A command with a capital letter is for the app (or a bridge call, as the macOS app takes
+    // those as messages):
+    bool const isAppCommand
+        = std::any_of(command.begin(), command.end(), [](char c) { return c >= 'A' && c <= 'Z'; });
     const bool isListed = std::find(std::begin(ALLOWED_APP_COMMANDS),
                                     std::end(ALLOWED_APP_COMMANDS),
-                                    command) != std::end(ALLOWED_APP_COMMANDS);
+                                    command) != std::end(ALLOWED_APP_COMMANDS)
+        || std::find(std::begin(ALLOWED_BRIDGE_CALLS), std::end(ALLOWED_BRIDGE_CALLS), command)
+            != std::end(ALLOWED_BRIDGE_CALLS);
     if (isAppCommand && !isListed)
     {
         LOG_WRN("editor frame: refused: " << command << " is not allowed");
