@@ -390,6 +390,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 						sceneId,
 						onThePage,
 						options?.editView === true,
+						(checksum: number) => this._imageFor(checksum),
 					),
 				);
 			}

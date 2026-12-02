@@ -18,31 +18,70 @@ namespace cool {
 		bottom: number;
 	}
 
-	/// The picture of a part of a scene drawn here, with what the scene looked like and how many
-	/// pixels a unit of the scene's square takes across and down.
-	interface Scene3DPicture {
-		key: string;
-		picture: HTMLCanvasElement;
-		part: Scene3DPart;
-		across: number;
-		down: number;
+	/*
+		The faces, the hairlines or the tube pieces of a 3D object on the GPU, in the space of its
+		primitive, so they stay the same whatever moves or turns the object or its scene. Objects
+		that look the same share them, and they are kept for as long as one of them is drawn.
+	*/
+	interface Scene3DKept {
+		/// per corner the place, the normal and the place in the texture, with smooth shading
+		/// then the whole face of four corners it belongs to; for tubes per piece its start, its
+		/// end, its radius, and for each end 1 where it is cut flat, 0 where it is round. Null
+		/// where there is nothing to draw.
+		buffer: WebGLBuffer | null;
+		/// how many corners, or pieces of tubes
+		count: number;
+		/// how many numbers each corner or piece takes
+		size: number;
+		/// whether these are the pieces of tubes
+		tubes: boolean;
+		/// the radius of the tubes in the space of the primitive, 0 for anything else
+		radius: number;
+		/// smallest x, y and z of the box all of it fills, then the largest
+		box: number[];
+		/// when it was drawn last, so what is not drawn any more goes
+		usedAt: number;
+		/// what its buffer takes on the GPU
+		bytes: number;
 	}
 
-	/// What the faces or the lines of one 3D object are drawn with: their corners and how they
-	/// look.
-	interface Scene3DBatch {
-		primitive: Primitive3D;
-		/// per corner the place and the normal, both in the space of the camera
-		vertices: number[];
-		/// lines, two corners each, rather than triangles
+	/// A 3D object as one drawing of its scene draws it.
+	interface Scene3DDrawn {
+		object: Scene3DObjectInTheEye;
+		/// the faces, the lines or the tubes
+		kept: Scene3DKept;
 		lines: boolean;
+		seeThrough: boolean;
+		/// how far the middle of its faces lies from the eye, in the depth of the view
+		depth: number;
 	}
 
-	/// The tubes of the fat lines of one 3D object: per piece of a line its start, its end and
-	/// the radius of the tube, seven numbers, all in the space of the camera.
-	interface Scene3DTubes {
-		primitive: Primitive3D;
-		pieces: Float32Array;
+	/// What one drawing of a scene draws, and the depth it spans in the view.
+	interface Scene3DDrawing {
+		scene: Scene3DView;
+		eyeToView: Matrix3D;
+		nearest: number;
+		farthest: number;
+		/// the opaque faces and the lines first, then the faces one sees through from the
+		/// farthest object to the nearest
+		batches: Scene3DDrawn[];
+		tubes: Scene3DDrawn[];
+	}
+
+	/// Geometry made for the GPU, before it goes there.
+	interface Scene3DMade {
+		values: Float32Array;
+		/// how many numbers each corner or piece takes
+		size: number;
+		tubes: boolean;
+		radius: number;
+		box: number[];
+	}
+
+	/// The keys a primitive's faces and lines are kept under.
+	interface Scene3DKeys {
+		faces: string;
+		lines: string;
 	}
 
 	/// How the light falls on the faces, the shade modes of the scene as the engine counts them.
@@ -55,11 +94,13 @@ namespace cool {
 
 	/*
 		Draws a 3D scene in the client with WebGL 2, from the 3D objects the engine sent, in place
-		of the picture the engine rendered: each face triangulated as it is seen, a depth buffer,
-		and the light of the scene on it as the engine works it out (SdrLightingAttribute::
+		of the picture the engine rendered: each face triangulated in its own plane, a depth
+		buffer, and the light of the scene on it as the engine works it out (SdrLightingAttribute::
 		solveColorModel), per face, per corner or per pixel as the shade mode of the scene says.
-		One WebGL context serves all scenes; the part of a scene seen is drawn at its size in
-		pixels into a picture laid onto the page where that part stands.
+		One WebGL context serves all scenes. The geometry of each 3D object is kept on the GPU in
+		the space of its primitive; every drawing only gives each object its way into the eye and
+		draws the part of the scene seen at its size, so a zoom, a turn of the scene or a move of
+		one of its objects draws at once.
 	*/
 	export class Scene3DPainter {
 		/// Whether scenes are drawn here; a switch of the debug panel while this is young.
@@ -68,23 +109,53 @@ namespace cool {
 		/// Counts the switches, so a drawing of the page that left the scenes to the engine is
 		/// made again.
 		private static switches: number = 0;
-
 		private static gl: WebGL2RenderingContext | null | undefined;
 		private static program: WebGLProgram | null = null;
 		/// draws the tubes of fat lines
 		private static tubeProgram: WebGLProgram | null = null;
-
-		/*
-			The picture the main view drew last of each scene: only the part of the scene seen on
-			the view, at the view's size, so a scene zoomed far in takes no more than the view. A
-			preview of the slide takes it scaled down where it holds the whole scene, sharp enough;
-			otherwise the preview draws its own and keeps nothing, as it keeps its own picture of
-			the slide. It goes when the scene changes.
-		*/
-		private static readonly pictures = new Map<number, Scene3DPicture>();
+		/// the pictures of fills as WebGL textures, by their checksums
+		private static readonly textures = new Map<number, WebGLTexture>();
+		/// the images the client holds, by their checksums, for the scene being drawn
+		private static imageFor: BitmapLookup | undefined;
+		/// the geometry of the 3D objects on the GPU, by its key
+		private static readonly kept = new Map<string, Scene3DKept>();
+		private static readonly keysOf = new WeakMap<Primitive3D, Scene3DKeys>();
+		/// the corners of the box drawn round each piece of a tube, on the GPU
+		private static boxBuffer: WebGLBuffer | null = null;
+		/// how long geometry not drawn stays on the GPU, in ms, and how much all of it may take
+		/// there, what was drawn least recently going first beyond that
+		private static readonly keptFor = 60000;
+		private static readonly keptBytes = 64 * 1024 * 1024;
 
 		/// The most lights a scene has, as many as the engine allows.
 		private static readonly maximumLights = 8;
+		/// numbers per piece of a tube: start, end, radius and whether each end is cut flat
+		private static readonly pieceSize = 9;
+		/// numbers per corner of a face or a line: place, normal and place in the texture
+		private static readonly cornerSize = 8;
+		/// numbers per corner of a face with smooth shading: as above, then 4 where the face has
+		/// four corners, 0 where not, and the place and the normal of each of these four
+		private static readonly wholeFaceCornerSize = 8 + 1 + 24;
+		/// the numbers of a corner as the face program takes them
+		private static readonly cornerAttributes: [string, number][] = [
+			['position', 3],
+			['normal', 3],
+			['textureCoordinate', 2],
+		];
+		/// the numbers of the whole face of four corners that follow with smooth shading
+		private static readonly wholeFaceAttributes: [string, number][] = [
+			['faceCorners', 1],
+			['faceCorner0', 3],
+			['faceNormal0', 3],
+			['faceCorner1', 3],
+			['faceNormal1', 3],
+			['faceCorner2', 3],
+			['faceNormal2', 3],
+			['faceCorner3', 3],
+			['faceNormal3', 3],
+		];
+		/// the most colour stops of a gradient the shader takes
+		private static readonly maximumStops = 16;
 		/// how far a hairline comes forward, in the depth WebGL keeps, which runs from -1 to 1
 		private static readonly hairlineForward = 1e-3;
 
@@ -96,11 +167,21 @@ namespace cool {
 			if (on === Scene3DPainter.drawsHere) return;
 			Scene3DPainter.drawsHere = on;
 			++Scene3DPainter.switches;
-			Scene3DPainter.pictures.clear();
+			Scene3DPainter.forget(() => true);
 		}
 
 		static version(): number {
 			return Scene3DPainter.switches;
+		}
+
+		/// Lets go of the geometry the test picks, and of its buffers on the GPU.
+		private static forget(picks: (kept: Scene3DKept) => boolean): void {
+			const gl = Scene3DPainter.gl;
+			for (const [key, kept] of Scene3DPainter.kept) {
+				if (!picks(kept)) continue;
+				if (gl && kept.buffer) gl.deleteBuffer(kept.buffer);
+				Scene3DPainter.kept.delete(key);
+			}
 		}
 
 		/*
@@ -115,8 +196,12 @@ namespace cool {
 			data: VectorPrimitivesData,
 			sceneId: number,
 			onThePage: DOMMatrix,
-			inTheMainView: boolean,
+			_inTheMainView: boolean,
+			imageFor?: BitmapLookup,
 		): boolean {
+			Scene3DPainter.imageFor = imageFor;
+			// a scene with an object of a kind not made here keeps the engine's picture
+			if (!Scene3D.takes(data, sceneId)) return false;
 			const placement = Matrix2D.fromArray(
 				data.objects.get(sceneId)?.scene3D?.placement,
 			);
@@ -138,27 +223,34 @@ namespace cool {
 			const part = Scene3DPainter.partSeen(context, onTheDevice);
 			if (!part) return true;
 
-			const picture = Scene3DPainter.pictureOf(
-				data,
-				sceneId,
-				part,
-				across,
-				down,
-				inTheMainView,
+			const drawing = Scene3DPainter.drawingOf(data, sceneId);
+			if (!drawing) return false;
+			const width = Math.min(
+				4096,
+				Math.max(1, Math.ceil((part.right - part.left) * across)),
 			);
-			if (!picture) return false;
+			const height = Math.min(
+				4096,
+				Math.max(1, Math.ceil((part.bottom - part.top) * down)),
+			);
+			const canvas = Scene3DPainter.paint(drawing, part, width, height);
+			if (!canvas) return false;
 
+			// the drawing stands in the top left corner of the canvas WebGL draws into
 			context.save();
 			context.setTransform(onTheDevice);
-			// a larger picture shown smaller is scaled down smoothly
 			context.imageSmoothingEnabled = true;
 			context.imageSmoothingQuality = 'high';
 			context.drawImage(
-				picture.picture,
-				picture.part.left,
-				picture.part.top,
-				picture.part.right - picture.part.left,
-				picture.part.bottom - picture.part.top,
+				canvas,
+				0,
+				0,
+				width,
+				height,
+				part.left,
+				part.top,
+				part.right - part.left,
+				part.bottom - part.top,
 			);
 			context.restore();
 			return true;
@@ -197,74 +289,223 @@ namespace cool {
 		}
 
 		/*
-			A picture of that part of the scene at that many pixels per unit of its square: the
-			main view's kept one where it holds the part sharp enough, else one drawn now, which
-			the main view keeps.
+			What a drawing of the scene draws: each 3D object with its geometry, kept on the GPU
+			where an object of that look was drawn before, else made now as the engine's
+			decompositions make it, and the depth all of it spans in the view, from the boxes of
+			the objects as they lie now. Geometry not drawn for a while is let go.
 		*/
-		private static pictureOf(
+		private static drawingOf(
 			data: VectorPrimitivesData,
 			sceneId: number,
-			part: Scene3DPart,
-			across: number,
-			down: number,
-			inTheMainView: boolean,
-		): Scene3DPicture | null {
+		): Scene3DDrawing | null {
 			const scene = data.objects.get(sceneId)?.scene3D;
-			if (!scene) return null;
-			const key = JSON.stringify([
-				scene,
-				Scene3D.objectsOf(data, sceneId).map((objectId: number) => {
-					const object = data.objects.get(objectId);
-					return [object?.transform3D, object?.primitives3D];
-				}),
-			]);
-			const kept = Scene3DPainter.pictures.get(sceneId);
-			const near = 1e-9;
-			if (
-				kept?.key === key &&
-				kept.part.left <= part.left + near &&
-				kept.part.top <= part.top + near &&
-				kept.part.right >= part.right - near &&
-				kept.part.bottom >= part.bottom - near &&
-				kept.across >= across * 0.99 &&
-				kept.down >= down * 0.99 &&
-				// the main view draws anew where it is zoomed out far, so its picture stays sharp
-				(!inTheMainView || kept.across <= across * 1.5)
-			)
-				return kept;
-
-			const faces = Scene3D.facesInTheView(data, sceneId);
-			if (!faces) return null;
-			const width = Math.min(
-				4096,
-				Math.max(1, Math.ceil((part.right - part.left) * across)),
-			);
-			const height = Math.min(
-				4096,
-				Math.max(1, Math.ceil((part.bottom - part.top) * down)),
-			);
-			const lines = Scene3D.linesInTheView(data, sceneId);
+			const gl = Scene3DPainter.context();
+			const objects = Scene3D.objectsInTheEye(data, sceneId);
 			const eyeToView = Scene3D.eyeToView(data, sceneId);
-			if (!lines || !eyeToView) return null;
-			const canvas = Scene3DPainter.paint(
-				scene,
-				faces,
-				lines,
-				eyeToView,
-				part,
-				width,
-				height,
+			if (!scene || !gl || !objects || !eyeToView) return null;
+			const now = performance.now();
+			Scene3DPainter.forget(
+				(one: Scene3DKept) => now - one.usedAt > Scene3DPainter.keptFor,
 			);
-			if (!canvas) return null;
-			const picture: Scene3DPicture = {
-				key: key,
-				picture: canvas,
-				part: part,
-				across: width / (part.right - part.left),
-				down: height / (part.bottom - part.top),
+
+			let nearest = Infinity;
+			let farthest = -Infinity;
+			// the depth in the view of a point in the eye
+			const depthOf = (point: Point3D): number => eyeToView.apply(point).z;
+			// the corners of the box in the eye, a tube reaching its radius towards and away
+			// from the eye beyond them
+			const span = (
+				kept: Scene3DKept,
+				toTheEye: Matrix3D,
+				reach: number,
+			): void => {
+				const box = kept.box;
+				for (let corner = 0; corner < 8; ++corner) {
+					const inTheEye = toTheEye.apply(
+						new Point3D(
+							box[corner & 1 ? 3 : 0],
+							box[corner & 2 ? 4 : 1],
+							box[corner & 4 ? 5 : 2],
+						),
+					);
+					for (const towards of reach ? [-reach, reach] : [0]) {
+						const depth = depthOf(
+							new Point3D(inTheEye.x, inTheEye.y, inTheEye.z + towards),
+						);
+						nearest = Math.min(nearest, depth);
+						farthest = Math.max(farthest, depth);
+					}
+				}
 			};
-			if (inTheMainView) Scene3DPainter.pictures.set(sceneId, picture);
-			return picture;
+
+			const faces: Scene3DDrawn[] = [];
+			const hairlines: Scene3DDrawn[] = [];
+			const tubes: Scene3DDrawn[] = [];
+			const flat = scene.shadeMode === ShadeMode.Flat;
+			const smooth = scene.shadeMode === ShadeMode.Smooth;
+			for (const object of objects) {
+				const primitive = object.primitive;
+				const keys = Scene3DPainter.keysFor(primitive);
+				if (primitive.fill) {
+					const kept = Scene3DPainter.keptUnder(
+						gl,
+						(flat ? 'flat faces '
+						: smooth ? 'smooth faces '
+						: 'faces ') + keys.faces,
+						now,
+						() => Scene3DPainter.facesOf(primitive, flat, smooth),
+					);
+					if (kept.buffer) {
+						span(kept, object.toTheEye, 0);
+						const box = kept.box;
+						faces.push({
+							object: object,
+							kept: kept,
+							lines: false,
+							seeThrough: Scene3DPainter.isSeeThrough(primitive),
+							depth: depthOf(
+								object.toTheEye.apply(
+									new Point3D(
+										(box[0] + box[3]) / 2,
+										(box[1] + box[4]) / 2,
+										(box[2] + box[5]) / 2,
+									),
+								),
+							),
+						});
+					}
+				}
+				if (primitive.line) {
+					const kept = Scene3DPainter.keptUnder(
+						gl,
+						'lines ' + keys.lines,
+						now,
+						() => Scene3DPainter.linesOf(primitive),
+					);
+					if (kept.buffer) {
+						const drawn: Scene3DDrawn = {
+							object: object,
+							kept: kept,
+							lines: true,
+							seeThrough: false,
+							depth: 0,
+						};
+						if (kept.tubes) {
+							span(kept, object.toTheEye, Scene3DPainter.reachOf(drawn));
+							tubes.push(drawn);
+						} else {
+							span(kept, object.toTheEye, 0);
+							hairlines.push(drawn);
+						}
+					}
+				}
+			}
+			Scene3DPainter.keepWithinLimit(now);
+
+			/*
+				The opaque faces and the lines first, then the faces one sees through, from the
+				farthest object to the nearest, laid over what is there without hiding what comes
+				after them, as the engine draws the transparent ones after the others.
+			*/
+			const seeThrough = faces
+				.filter((drawn: Scene3DDrawn) => drawn.seeThrough)
+				.sort((a: Scene3DDrawn, b: Scene3DDrawn) => b.depth - a.depth);
+			return {
+				scene: scene,
+				eyeToView: eyeToView,
+				nearest: nearest,
+				farthest: farthest,
+				batches: faces
+					.filter((drawn: Scene3DDrawn) => !drawn.seeThrough)
+					.concat(hairlines)
+					.concat(seeThrough),
+				tubes: tubes,
+			};
+		}
+
+		/*
+			The keys the faces and the lines of a primitive are kept under: all that makes them,
+			and nothing that only says how they look or where they lie. Faces leave out the
+			primitive's own transform and the line, and of the fill only whether it lays a
+			texture over them; lines leave out the fill and how the light falls.
+		*/
+		private static keysFor(primitive: Primitive3D): Scene3DKeys {
+			const known = Scene3DPainter.keysOf.get(primitive);
+			if (known) return known;
+			const keys = {
+				faces: JSON.stringify({
+					...primitive,
+					transform: undefined,
+					line: undefined,
+					fill: Scene3D.hasTexture(primitive) ? 'texture' : 'colour',
+				}),
+				lines: JSON.stringify({
+					...primitive,
+					fill: undefined,
+					surface: undefined,
+					textureSize: undefined,
+				}),
+			};
+			Scene3DPainter.keysOf.set(primitive, keys);
+			return keys;
+		}
+
+		/// The geometry kept under that key, made and handed to the GPU now where none is.
+		private static keptUnder(
+			gl: WebGL2RenderingContext,
+			key: string,
+			now: number,
+			make: () => Scene3DMade,
+		): Scene3DKept {
+			let kept = Scene3DPainter.kept.get(key);
+			if (!kept) {
+				const made = make();
+				let buffer: WebGLBuffer | null = null;
+				if (made.values.length) {
+					buffer = gl.createBuffer();
+					if (buffer) {
+						gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+						gl.bufferData(gl.ARRAY_BUFFER, made.values, gl.STATIC_DRAW);
+					}
+				}
+				kept = {
+					buffer: buffer,
+					count: made.values.length / made.size,
+					size: made.size,
+					tubes: made.tubes,
+					radius: made.radius,
+					box: made.box,
+					usedAt: now,
+					bytes: buffer ? made.values.byteLength : 0,
+				};
+				Scene3DPainter.kept.set(key, kept);
+			}
+			kept.usedAt = now;
+			return kept;
+		}
+
+		/// How far a tube reaches beyond its pieces in the space of the eye: its radius, grown as
+		/// the way into the eye grows lengths.
+		private static reachOf(drawn: Scene3DDrawn): number {
+			return drawn.kept.radius * Scene3D.scaleOf(drawn.object.toTheEye);
+		}
+
+		/// Lets go of the geometry drawn least recently until all of it fits the limit, what the
+		/// drawing of now uses staying.
+		private static keepWithinLimit(now: number): void {
+			let bytes = 0;
+			for (const one of Scene3DPainter.kept.values()) bytes += one.bytes;
+			if (bytes <= Scene3DPainter.keptBytes) return;
+			const oldestFirst = [...Scene3DPainter.kept.values()]
+				.filter((one: Scene3DKept) => one.usedAt !== now)
+				.sort((a: Scene3DKept, b: Scene3DKept) => a.usedAt - b.usedAt);
+			const going = new Set<Scene3DKept>();
+			for (const one of oldestFirst) {
+				if (bytes <= Scene3DPainter.keptBytes) break;
+				going.add(one);
+				bytes -= one.bytes;
+			}
+			Scene3DPainter.forget((one: Scene3DKept) => going.has(one));
 		}
 
 		/// The WebGL 2 context all scenes are drawn with, null where there is none.
@@ -314,17 +555,23 @@ uniform vec3 materialSpecular;
 uniform vec3 materialEmission;
 uniform float specularIntensity;
 uniform int shadeMode;
+// what lies over the faces: 0 nothing, 1 a gradient, 2 a hatch, 3 a picture
+uniform int fillKind;
+// whether the light falls on the colour of the texture, else the texture shows as it is
+uniform bool modulate;
+// whether a face seen from its back is lit on that side
+uniform bool twoSidedLighting;
 
-vec3 solveColorModel(vec3 normal) {
-	if (shadeMode == ${ShadeMode.Draft}) return materialColor;
-	vec3 result = materialEmission + ambient * materialColor;
+vec3 solveColorModel(vec3 normal, vec3 diffuse) {
+	if (shadeMode == ${ShadeMode.Draft}) return diffuse;
+	vec3 result = materialEmission + ambient * diffuse;
 	if (length(normal) == 0.0) return clamp(result, 0.0, 1.0);
 	vec3 eyeNormal = normalize(normal);
 	for (int at = 0; at < ${Scene3DPainter.maximumLights}; ++at) {
 		if (at >= lightCount) break;
 		float facing = dot(lightDirection[at], eyeNormal);
 		if (facing <= 0.0) continue;
-		result += lightColor[at] * materialColor * facing;
+		result += lightColor[at] * diffuse * facing;
 		if (lightSpecular[at]) {
 			vec3 halfway = normalize(lightDirection[at] + vec3(0.0, 0.0, 1.0));
 			float shine = dot(halfway, eyeNormal);
@@ -338,29 +585,315 @@ vec3 solveColorModel(vec3 normal) {
 precision highp float;
 precision highp int;
 ${Scene3DPainter.lightModel}
+uniform mat4 objectToEye;
 uniform mat4 eyeToClip;
 // how far the corners come towards the eye, in the depth WebGL keeps
 uniform float towardsTheEye;
 in vec3 position;
 in vec3 normal;
+in vec2 textureCoordinate;
+// 4 where the corner carries the whole face it belongs to, its four corners and their normals
+in float faceCorners;
+in vec3 faceCorner0;
+in vec3 faceNormal0;
+in vec3 faceCorner1;
+in vec3 faceNormal1;
+in vec3 faceCorner2;
+in vec3 faceNormal2;
+in vec3 faceCorner3;
+in vec3 faceNormal3;
 out vec3 eyeNormal;
 out vec3 lit;
+// the light on the back of the face
+out vec3 litBack;
+out vec2 texturePoint;
+// the same, taken inside the face on a pixel at its edge, so it stays on the texture there
+centroid out vec2 texturePointInside;
+// x, y and w of the place in the view, and 1 where the whole face comes with it
+out vec4 viewPoint;
+// x and y of the four corners of the whole face in the view, two in each
+flat out vec4 wholeCorners[2];
+// the light on the four corners, front and back, the red, green and blue of all four in turn
+flat out vec4 wholeLit[3];
+flat out vec4 wholeLitBack[3];
+
+// the corner of the whole face in the view, and the light on it at front and back
+vec2 wholeCorner(vec3 place, vec3 normal, vec3 diffuse, out vec3 front, out vec3 back) {
+	vec3 seenNormal = mat3(objectToEye) * normal;
+	front = solveColorModel(seenNormal, diffuse);
+	back = twoSidedLighting ? solveColorModel(-seenNormal, diffuse) : front;
+	vec4 clip = eyeToClip * objectToEye * vec4(place, 1.0);
+	return clip.xy / clip.w;
+}
+
 void main() {
-	eyeNormal = normal;
-	lit = shadeMode == ${ShadeMode.Phong} ? vec3(0.0) : solveColorModel(normal);
-	gl_Position = eyeToClip * vec4(position, 1.0);
+	// normals go into the eye as the engine takes them, by the mapping without its move
+	eyeNormal = mat3(objectToEye) * normal;
+	texturePoint = textureCoordinate;
+	texturePointInside = textureCoordinate;
+	// a texture the light falls on takes the light of white, which then tints it
+	vec3 diffuse = fillKind != 0 && modulate && shadeMode != ${ShadeMode.Draft} ?
+		vec3(1.0) : materialColor;
+	bool perPixel = shadeMode == ${ShadeMode.Phong};
+	lit = perPixel ? vec3(0.0) : solveColorModel(eyeNormal, diffuse);
+	litBack = perPixel || !twoSidedLighting ? lit : solveColorModel(-eyeNormal, diffuse);
+	gl_Position = eyeToClip * objectToEye * vec4(position, 1.0);
+	bool whole = faceCorners > 3.5 && shadeMode == ${ShadeMode.Smooth};
+	viewPoint = vec4(gl_Position.xyw, whole ? 1.0 : 0.0);
+	if (whole) {
+		vec3 front[4];
+		vec3 back[4];
+		vec2 c0 = wholeCorner(faceCorner0, faceNormal0, diffuse, front[0], back[0]);
+		vec2 c1 = wholeCorner(faceCorner1, faceNormal1, diffuse, front[1], back[1]);
+		vec2 c2 = wholeCorner(faceCorner2, faceNormal2, diffuse, front[2], back[2]);
+		vec2 c3 = wholeCorner(faceCorner3, faceNormal3, diffuse, front[3], back[3]);
+		wholeCorners[0] = vec4(c0, c1);
+		wholeCorners[1] = vec4(c2, c3);
+		for (int channel = 0; channel < 3; ++channel) {
+			wholeLit[channel] = vec4(front[0][channel], front[1][channel], front[2][channel],
+				front[3][channel]);
+			wholeLitBack[channel] = vec4(back[0][channel], back[1][channel], back[2][channel],
+				back[3][channel]);
+		}
+	} else {
+		wholeCorners[0] = vec4(0.0);
+		wholeCorners[1] = vec4(0.0);
+		for (int channel = 0; channel < 3; ++channel) {
+			wholeLit[channel] = vec4(0.0);
+			wholeLitBack[channel] = vec4(0.0);
+		}
+	}
 	gl_Position.z -= towardsTheEye * gl_Position.w;
 }`;
 
+		/// The uniforms of one gradient and the colour it gives a point of the texture.
+		private static ramp(name: string): string {
+			return `
+uniform int ${name}Style;
+uniform mat3 ${name}Back;
+uniform float ${name}Aspect;
+uniform int ${name}Steps;
+uniform int ${name}StopCount;
+uniform float ${name}Offsets[${Scene3DPainter.maximumStops}];
+uniform vec3 ${name}Colors[${Scene3DPainter.maximumStops}];
+vec3 ${name}ColorAt(vec2 point) {
+	return rampColor(
+		gradientPlace(${name}Style, ${name}Back, ${name}Aspect, point),
+		${name}Steps, ${name}StopCount, ${name}Offsets, ${name}Colors);
+}`;
+		}
+
+		/*
+			The faces with what lies over them, as the engine's textures and its raster converter
+			work it out (GeoTexSvxGradient*, GeoTexSvxMultiHatch, GeoTexSvxBitmapEx and
+			ZBufferRasterConverter3D::decideColorAndOpacity): the texture gives the colour and
+			how opaque it is, a transparence gradient or the fill's transparence then how
+			opaque, and the light falls on the texture's colour where the texture modulates.
+			Better than the engine where the GPU allows: a gradient without steps runs smooth,
+			the lines of a hatch have smooth edges and go over into their mean tone where they
+			lie closer than two pixels, and a picture is filtered as it gets smaller.
+		*/
 		private static readonly fragmentShader = `#version 300 es
 precision highp float;
 precision highp int;
 ${Scene3DPainter.lightModel}
 in vec3 eyeNormal;
 in vec3 lit;
+in vec3 litBack;
+in vec2 texturePoint;
+centroid in vec2 texturePointInside;
+in vec4 viewPoint;
+flat in vec4 wholeCorners[2];
+flat in vec4 wholeLit[3];
+flat in vec4 wholeLitBack[3];
 out vec4 result;
+
+vec2 wholeCornerAt(int index) {
+	vec4 two = wholeCorners[index / 2];
+	return index % 2 == 0 ? two.xy : two.zw;
+}
+
+vec3 wholeLitAt(int index, bool fromTheBack) {
+	return fromTheBack ?
+		vec3(wholeLitBack[0][index], wholeLitBack[1][index], wholeLitBack[2][index])
+		: vec3(wholeLit[0][index], wholeLit[1][index], wholeLit[2][index]);
+}
+
+/*
+	The light at the pixel over the whole face of four corners, as the engine's raster converter
+	(RasterConverter3D) fills it: along each edge the pixel's row crosses from the light of one
+	corner to the next, and along the row from the edge on the left to the one on the right.
+	Where the row meets no edge the light of the triangle stays.
+*/
+vec3 litOverTheWholeFace(vec3 litOfTheTriangle, bool fromTheBack) {
+	vec2 here = viewPoint.xy / viewPoint.z;
+	float left = 1e30;
+	float right = -1e30;
+	vec3 litLeft = litOfTheTriangle;
+	vec3 litRight = litOfTheTriangle;
+	for (int index = 0; index < 4; ++index) {
+		vec2 from = wholeCornerAt(index);
+		vec2 to = wholeCornerAt((index + 1) % 4);
+		if (from.y == to.y || here.y < min(from.y, to.y) || here.y > max(from.y, to.y))
+			continue;
+		float share = (here.y - from.y) / (to.y - from.y);
+		float x = mix(from.x, to.x, share);
+		vec3 litThere = mix(wholeLitAt(index, fromTheBack),
+			wholeLitAt((index + 1) % 4, fromTheBack), share);
+		if (x < left) {
+			left = x;
+			litLeft = litThere;
+		}
+		if (x > right) {
+			right = x;
+			litRight = litThere;
+		}
+	}
+	if (right < left) return litOfTheTriangle;
+	if (right == left) return litLeft;
+	return mix(litLeft, litRight, clamp((here.x - left) / (right - left), 0.0, 1.0));
+}
+
+// the place t along the colours of a gradient at that point, as basegfx's
+// get*GradientAlpha give it
+float gradientPlace(int style, mat3 back, float aspect, vec2 point) {
+	vec2 unit = (back * vec3(point, 1.0)).xy;
+	if (style == 0) return clamp(unit.y, 0.0, 1.0);
+	if (style == 1) return min(abs(unit.y), 1.0);
+	vec2 away = abs(unit);
+	if (style <= 3) {
+		if (away.x > 1.0 || away.y > 1.0) return 0.0;
+		if (style == 2) return 1.0 - length(unit);
+		if (aspect > 1.0) return 1.0 - length(vec2(unit.x / aspect, unit.y));
+		if (aspect > 0.0) return 1.0 - length(vec2(unit.x, unit.y * aspect));
+		return 1.0;
+	}
+	if (away.x >= 1.0 || away.y >= 1.0) return 0.0;
+	if (style == 5) {
+		if (aspect > 1.0) away.x = (away.x - 1.0) * aspect + 1.0;
+		else if (aspect > 0.0) away.y = (away.y - 1.0) / aspect + 1.0;
+	}
+	return 1.0 - max(away.x, away.y);
+}
+
+// the colour at t between the stops, in bands where steps are asked for, as
+// BColorStops::getInterpolatedBColor gives it
+vec3 rampColor(float t, int steps, int count,
+		float offsets[${Scene3DPainter.maximumStops}],
+		vec3 colors[${Scene3DPainter.maximumStops}]) {
+	if (count <= 1 || t < offsets[0]) return colors[0];
+	if (t > offsets[count - 1]) return colors[count - 1];
+	for (int at = 0; at + 1 < ${Scene3DPainter.maximumStops}; ++at) {
+		if (at + 1 >= count) break;
+		if (t > offsets[at + 1]) continue;
+		vec3 from = colors[at];
+		vec3 to = colors[at + 1];
+		float span = offsets[at + 1] - offsets[at];
+		if (span <= 0.0) return to;
+		float local = (t - offsets[at]) / span;
+		if (steps > 0) {
+			vec3 apart = abs(to - from);
+			float most = floor(max(apart.r, max(apart.g, apart.b)) * 127.5 + 0.5);
+			float bands = max(1.0, min(float(steps), most));
+			if (bands > 1.0) local = min(1.0, floor(local * bands) / (bands - 1.0));
+		}
+		return mix(from, to, local);
+	}
+	return colors[count - 1];
+}
+${Scene3DPainter.ramp('gradient')}
+${Scene3DPainter.ramp('alpha')}
+uniform bool hasAlphaGradient;
+// one minus the transparence of the fill
+uniform float fillOpacity;
+// whether the colour goes grey, for a texture of the luminance kind
+uniform bool luminance;
+
+uniform int hatchSets;
+uniform vec3 hatchRows[3];
+uniform vec3 hatchColor;
+uniform bool hatchBackground;
+
+// how much of the pixel the lines of the hatch cover
+float hatchCovered(vec2 point) {
+	float uncovered = 1.0;
+	for (int at = 0; at < 3; ++at) {
+		if (at >= hatchSets) break;
+		float value = dot(hatchRows[at], vec3(point, 1.0));
+		float perPixel = max(fwidth(value), 1e-6);
+		float line = clamp(1.0 - abs(value - round(value)) / perPixel, 0.0, 1.0);
+		// lines closer than two pixels go over into the share of the pixels they cover
+		line = mix(line, min(perPixel, 1.0), smoothstep(0.25, 0.5, perPixel));
+		uncovered *= 1.0 - line;
+	}
+	return 1.0 - uncovered;
+}
+
+uniform sampler2D picture;
+// left, top, width and height of one image in the space of the texture
+uniform vec4 pictureRange;
+uniform bool pictureTiled;
+uniform vec2 pictureOffset;
+
+vec4 pictureAt(vec2 point, vec2 pointInside) {
+	vec2 size = pictureRange.zw;
+	vec2 inside = pointInside - pictureRange.xy;
+	// the steps from pixel to pixel choose how fine to look: taken before the tiles wrap, and
+	// from the point at the middle of the pixel, which runs even over the edges of the faces
+	vec2 unwrapped = (point - pictureRange.xy) / size;
+	if (pictureTiled) {
+		if (pictureOffset.x != 0.0) {
+			float row = floor((inside.y < 0.0 ? size.y - inside.y : inside.y) / size.y);
+			if (mod(row, 2.0) == 1.0) inside.x += pictureOffset.x * size.x;
+		} else if (pictureOffset.y != 0.0) {
+			float column = floor((inside.x < 0.0 ? size.x - inside.x : inside.x) / size.x);
+			if (mod(column, 2.0) == 1.0) inside.y += pictureOffset.y * size.y;
+		}
+		inside = mod(inside, size);
+	} else {
+		// a point on the border of the picture, a little outside by rounding, takes its edge
+		vec2 slack = size * 1e-3;
+		if (any(lessThan(inside, -slack)) || any(greaterThan(inside, size + slack)))
+			return vec4(0.0);
+		inside = clamp(inside, vec2(0.0), size);
+	}
+	return textureGrad(picture, inside / size, dFdx(unwrapped), dFdy(unwrapped));
+}
+
 void main() {
-	result = vec4(shadeMode == ${ShadeMode.Phong} ? solveColorModel(eyeNormal) : lit, 1.0);
+	vec3 color = materialColor;
+	float opacity = 1.0;
+	if (fillKind == 1) color = gradientColorAt(texturePoint);
+	else if (fillKind == 2) {
+		float covered = hatchCovered(texturePoint);
+		if (hatchBackground) color = mix(materialColor, hatchColor, covered);
+		else {
+			color = hatchColor;
+			opacity = covered;
+		}
+	} else if (fillKind == 3) {
+		vec4 seen = pictureAt(texturePoint, texturePointInside);
+		color = seen.rgb;
+		opacity = seen.a;
+	}
+	if (hasAlphaGradient)
+		opacity *= 1.0 - dot(alphaColorAt(texturePoint), vec3(77.0, 151.0, 28.0) / 256.0);
+	opacity *= fillOpacity;
+	if (opacity <= 0.0) discard;
+
+	// a face seen from its back is lit from there where the scene lights both sides
+	bool fromTheBack = twoSidedLighting && !gl_FrontFacing;
+	vec3 normalSeen = fromTheBack ? -eyeNormal : eyeNormal;
+	vec3 litSeen = fromTheBack ? litBack : lit;
+	if (viewPoint.w > 0.5) litSeen = litOverTheWholeFace(litSeen, fromTheBack);
+	vec3 shown;
+	if (fillKind == 0)
+		shown = shadeMode == ${ShadeMode.Phong} ? solveColorModel(normalSeen, materialColor) : litSeen;
+	else if (!modulate) shown = color;
+	else if (shadeMode == ${ShadeMode.Phong}) shown = solveColorModel(normalSeen, color);
+	else shown = color * litSeen;
+	if (luminance) shown = vec3(dot(shown, vec3(77.0, 151.0, 28.0) / 256.0));
+	result = vec4(shown * opacity, opacity);
 }`;
 
 		/*
@@ -374,17 +907,27 @@ void main() {
 		private static readonly tubeVertexShader = `#version 300 es
 precision highp float;
 precision highp int;
+uniform mat4 objectToEye;
 uniform mat4 eyeToClip;
+// how the way into the eye makes a length grow
+uniform float radiusScale;
 // a corner of the box round the piece: -1 or 1 along the piece, across it and up from it
 in vec3 corner;
-in vec3 start;
-in vec3 end;
-in float radius;
+// the piece in the space of the primitive
+in vec3 ownStart;
+in vec3 ownEnd;
+in float ownRadius;
+// 1 where the end at the start or at the end is cut flat, 0 where it is round
+in vec2 ends;
 out vec3 eyePosition;
 flat out vec3 pieceStart;
 flat out vec3 pieceEnd;
 flat out float pieceRadius;
+flat out vec2 pieceEnds;
 void main() {
+	vec3 start = (objectToEye * vec4(ownStart, 1.0)).xyz;
+	vec3 end = (objectToEye * vec4(ownEnd, 1.0)).xyz;
+	float radius = ownRadius * radiusScale;
 	// three directions at right angles, the first along the piece
 	vec3 along = normalize(end - start);
 	vec3 helper = abs(along.x) < 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
@@ -397,6 +940,7 @@ void main() {
 	pieceStart = start;
 	pieceEnd = end;
 	pieceRadius = radius;
+	pieceEnds = ends;
 	gl_Position = eyeToClip * vec4(eyePosition, 1.0);
 }`;
 
@@ -412,6 +956,7 @@ in vec3 eyePosition;
 flat in vec3 pieceStart;
 flat in vec3 pieceEnd;
 flat in float pieceRadius;
+flat in vec2 pieceEnds;
 out vec4 result;
 
 // where the ray from origin along direction first meets the sphere round centre, -1 where it misses
@@ -422,35 +967,66 @@ float meetSphere(vec3 origin, vec3 direction, vec3 centre) {
 	return h >= 0.0 ? -b - sqrt(h) : -1.0;
 }
 
-// where the ray from origin along direction first meets the capsule, -1 where it misses
-float meetCapsule(vec3 origin, vec3 direction) {
+// where the ray first meets the disc round centre that faces along facing, -1 where it misses
+float meetDisc(vec3 origin, vec3 direction, vec3 centre, vec3 facing) {
+	float towards = dot(direction, facing);
+	if (abs(towards) < 1e-9) return -1.0;
+	float t = dot(centre - origin, facing) / towards;
+	vec3 away = origin + t * direction - centre;
+	return t >= 0.0 && dot(away, away) <= pieceRadius * pieceRadius ? t : -1.0;
+}
+
+float nearer(float a, float b) {
+	if (a < 0.0) return b;
+	if (b < 0.0) return a;
+	return min(a, b);
+}
+
+/*
+	Where the ray first meets the tube of the piece, -1 where it misses: its side, and each end as
+	half a sphere where it is round or as a disc where it is cut flat. onAnEnd tells -1 for the
+	disc at the start, 1 for the one at the end and 0 for the side and the spheres.
+*/
+float meetTube(vec3 origin, vec3 direction, out float onAnEnd) {
 	vec3 axis = pieceEnd - pieceStart;
+	vec3 axisUnit = normalize(axis);
 	vec3 fromStart = origin - pieceStart;
 	float axisAxis = dot(axis, axis);
 	float axisDirection = dot(axis, direction);
 	float axisFrom = dot(axis, fromStart);
 	float a = axisAxis - axisDirection * axisDirection;
-	if (a <= 1e-9 * axisAxis) {
-		// the ray runs along the piece: it meets one of the ends first
-		float first = meetSphere(origin, direction, pieceStart);
-		float second = meetSphere(origin, direction, pieceEnd);
-		if (first < 0.0) return second;
-		if (second < 0.0) return first;
-		return min(first, second);
+	float side = -1.0;
+	if (a > 1e-9 * axisAxis) {
+		float b = axisAxis * dot(direction, fromStart) - axisFrom * axisDirection;
+		float c = axisAxis * dot(fromStart, fromStart) - axisFrom * axisFrom
+			- pieceRadius * pieceRadius * axisAxis;
+		float h = b * b - a * c;
+		if (h >= 0.0) {
+			float t = (-b - sqrt(h)) / a;
+			float along = axisFrom + t * axisDirection;
+			if (along > 0.0 && along < axisAxis) side = t;
+		}
 	}
-	float b = axisAxis * dot(direction, fromStart) - axisFrom * axisDirection;
-	float c = axisAxis * dot(fromStart, fromStart) - axisFrom * axisFrom
-		- pieceRadius * pieceRadius * axisAxis;
-	float h = b * b - a * c;
-	if (h < 0.0) return -1.0;
-	float t = (-b - sqrt(h)) / a;
-	float along = axisFrom + t * axisDirection;
-	if (along > 0.0 && along < axisAxis) return t;
-	return meetSphere(origin, direction, along <= 0.0 ? pieceStart : pieceEnd);
+	float atStart = pieceEnds.x > 0.5 ?
+		meetDisc(origin, direction, pieceStart, -axisUnit)
+		: meetSphere(origin, direction, pieceStart);
+	float atEnd = pieceEnds.y > 0.5 ?
+		meetDisc(origin, direction, pieceEnd, axisUnit)
+		: meetSphere(origin, direction, pieceEnd);
+	float t = nearer(side, nearer(atStart, atEnd));
+	onAnEnd = 0.0;
+	if (t >= 0.0 && t == atStart && pieceEnds.x > 0.5) onAnEnd = -1.0;
+	else if (t >= 0.0 && t == atEnd && pieceEnds.y > 0.5) onAnEnd = 1.0;
+	return t;
 }
 
-// the point of the piece nearest to the ray, and the point of the ray nearest to that
-void nearest(vec3 origin, vec3 direction, out vec3 onThePiece, out vec3 onTheRay) {
+/*
+	The point of the piece nearest to the ray, and the point of the ray nearest to that. Past an
+	end cut flat the point goes on along the line of the piece, so the distance there is the one
+	from that line; beyond says how far past such an end the point lies, negative inside.
+*/
+void nearest(vec3 origin, vec3 direction, out vec3 onThePiece, out vec3 onTheRay,
+		out float beyond) {
 	vec3 axis = pieceEnd - pieceStart;
 	vec3 fromOrigin = pieceStart - origin;
 	float axisAxis = dot(axis, axis);
@@ -460,9 +1036,28 @@ void nearest(vec3 origin, vec3 direction, out vec3 onThePiece, out vec3 onTheRay
 	float below = axisAxis - axisDirection * axisDirection;
 	float share = below > 1e-9 * axisAxis ?
 		(axisDirection * directionFrom - axisFrom) / below : 0.0;
-	share = clamp(share, 0.0, 1.0);
+	float pieceLength = sqrt(axisAxis);
+	beyond = -1e9;
+	if (pieceEnds.x > 0.5) beyond = max(beyond, -share * pieceLength);
+	if (pieceEnds.y > 0.5) beyond = max(beyond, (share - 1.0) * pieceLength);
+	bool pastAFlatEnd = (share < 0.0 && pieceEnds.x > 0.5) || (share > 1.0 && pieceEnds.y > 0.5);
+	if (!pastAFlatEnd) share = clamp(share, 0.0, 1.0);
 	onThePiece = pieceStart + share * axis;
 	onTheRay = origin + dot(onThePiece - origin, direction) * direction;
+}
+
+// where the ray meets the plane of the disc round centre facing along facing, and how far from
+// centre that is; far where the ray runs along the plane or meets it behind the eye
+float acrossDisc(vec3 origin, vec3 direction, vec3 centre, vec3 facing, out float t) {
+	float towards = dot(direction, facing);
+	t = abs(towards) < 1e-9 ? -1.0 : dot(centre - origin, facing) / towards;
+	return t < 0.0 ? 1e9 : length(origin + t * direction - centre);
+}
+
+// how much of the pixel a disc of the piece's radius covers, from how far from its centre the
+// ray meets its plane
+float discCovered(float fromCentre) {
+	return clamp((pieceRadius - fromCentre) / max(fwidth(fromCentre), 1e-6) + 0.5, 0.0, 1.0);
 }
 
 void main() {
@@ -470,29 +1065,55 @@ void main() {
 	vec3 direction = perspective ? normalize(eyePosition) : vec3(0.0, 0.0, -1.0);
 
 	// how much of the pixel the tube covers, from how far the ray passes the piece measured
-	// against how much that distance changes from one pixel to the next
+	// against how much that distance changes from one pixel to the next, and as much from how
+	// far it passes beyond an end cut flat
 	vec3 onThePiece;
 	vec3 onTheRay;
-	nearest(origin, direction, onThePiece, onTheRay);
+	float beyond;
+	nearest(origin, direction, onThePiece, onTheRay, beyond);
 	float distance = length(onTheRay - onThePiece);
 	float perPixel = max(fwidth(distance), 1e-6);
 	float covered = clamp((pieceRadius - distance) / perPixel + 0.5, 0.0, 1.0);
+	if (pieceEnds.x > 0.5 || pieceEnds.y > 0.5)
+		covered *= clamp(-beyond / max(fwidth(beyond), 1e-6) + 0.5, 0.0, 1.0);
+
+	// a ray meeting an end cut flat from aside passes the line of the piece nearest beyond
+	// that end, so the discs of such ends add what they cover themselves
+	vec3 axis = pieceEnd - pieceStart;
+	vec3 axisUnit = normalize(axis);
+	float tAtStart;
+	float tAtEnd;
+	float startCovered = pieceEnds.x > 0.5 ?
+		discCovered(acrossDisc(origin, direction, pieceStart, -axisUnit, tAtStart)) : 0.0;
+	float endCovered = pieceEnds.y > 0.5 ?
+		discCovered(acrossDisc(origin, direction, pieceEnd, axisUnit, tAtEnd)) : 0.0;
+	covered = max(covered, max(startCovered, endCovered));
 	if (fringe ? covered <= 0.0 || covered >= 1.0 : covered < 1.0) discard;
 
 	// a pixel on the border is shaded as the tube looks just inside it: its ray moves towards
-	// the piece until it passes at most nine tenths of the radius from it
+	// the piece until it passes at most nine tenths of the radius from it; one on the border of
+	// a disc only is shaded as the disc
 	vec3 inwards = onThePiece - onTheRay;
 	float move = max(distance - 0.9 * pieceRadius, 0.0);
-	vec3 shifted = distance > 0.0 ? origin + inwards * (move / distance) : origin;
-	float t = meetCapsule(shifted, direction);
+	vec3 from = distance > 0.0 ? origin + inwards * (move / distance) : origin;
+	float onAnEnd;
+	float t = meetTube(from, direction, onAnEnd);
+	if (t < 0.0) {
+		from = origin;
+		t = meetTube(from, direction, onAnEnd);
+	}
+	if (t < 0.0 && max(startCovered, endCovered) > 0.0) {
+		from = origin;
+		onAnEnd = startCovered >= endCovered ? -1.0 : 1.0;
+		t = onAnEnd < 0.0 ? tAtStart : tAtEnd;
+	}
 	if (t < 0.0) discard;
-	vec3 hit = shifted + t * direction;
-	vec3 axis = pieceEnd - pieceStart;
+	vec3 hit = from + t * direction;
 	float share = clamp(dot(hit - pieceStart, axis) / dot(axis, axis), 0.0, 1.0);
-	vec3 normal = hit - (pieceStart + share * axis);
+	vec3 normal = onAnEnd != 0.0 ? onAnEnd * axis : hit - (pieceStart + share * axis);
 	vec4 clip = eyeToClip * vec4(hit, 1.0);
 	gl_FragDepth = clip.z / clip.w * 0.5 + 0.5;
-	vec3 color = solveColorModel(normal);
+	vec3 color = solveColorModel(normal, materialColor);
 	result = fringe ? vec4(color * covered, covered) : vec4(color, 1.0);
 }`;
 
@@ -538,51 +1159,95 @@ void main() {
 			];
 		}
 
-		/*
-			The corners of the faces of the objects, grouped by object, as WebGL draws them, with
-			the normals the engine's decomposition gives them, or the normal of the face's plane
-			with flat shading and for an object without normals. A face whose plane turns away from
-			the view is left out where the object is not seen from both sides, as the engine
-			leaves it out; with two-sided lighting it is lit from the side seen.
-		*/
-		private static batchesOf(
-			faces: Scene3DFace[],
-			scene: Scene3DView,
-		): Scene3DBatch[] {
-			const byObject = new Map<Primitive3D, Scene3DFace[]>();
-			for (const face of faces) {
-				if (!face.primitive.fill) continue;
-				const list = byObject.get(face.primitive);
-				if (list) list.push(face);
-				else byObject.set(face.primitive, [face]);
+		/// The box of the points, as smallest x, y and z, then the largest.
+		private static boxOf(points: Iterable<Point3D>): number[] {
+			const box = [
+				Infinity,
+				Infinity,
+				Infinity,
+				-Infinity,
+				-Infinity,
+				-Infinity,
+			];
+			for (const point of points) {
+				box[0] = Math.min(box[0], point.x);
+				box[1] = Math.min(box[1], point.y);
+				box[2] = Math.min(box[2], point.z);
+				box[3] = Math.max(box[3], point.x);
+				box[4] = Math.max(box[4], point.y);
+				box[5] = Math.max(box[5], point.z);
 			}
+			return box;
+		}
 
-			const batches: Scene3DBatch[] = [];
-			byObject.forEach((objectFaces: Scene3DFace[], primitive: Primitive3D) => {
-				const vertices: number[] = [];
-				for (const face of objectFaces) {
-					// the plane normal in the view, where the depth grows away from the eye
-					const seenNormal = Scene3D.planeNormal(
-						face.seen.polygons[0]?.points ?? [],
-					);
-					const away = seenNormal.z > 0;
-					if (away && !primitive.surface?.doubleSided) continue;
-					const mirror = away && scene.twoSidedLighting ? -1 : 1;
+		/*
+			The corners of the faces of a primitive as WebGL draws them, in the space of the
+			primitive, with the normals the engine's decomposition gives them, or the normal of the
+			face's plane with flat shading and for an object without normals. Each face is cut
+			into triangles in its own plane, and each triangle runs round as the face does, so the
+			GPU sees which side of it faces the eye, as the engine does by the plane of the face.
+			With smooth shading each corner also carries the face it belongs to where that has
+			four corners, so the colours run over the whole face as the engine's raster converter
+			runs them, and not over each triangle on its own.
+		*/
+		private static facesOf(
+			primitive: Primitive3D,
+			flat: boolean,
+			wholeFaces: boolean,
+		): Scene3DMade {
+			const vertices: number[] = [];
+			const points: Point3D[] = [];
+			for (const lit of Scene3D.litFacesOf(primitive)) {
+				const plane = Scene3D.planeNormal(lit.face.polygons[0]?.points ?? []);
+				if (!plane.length()) continue;
+				const perPoint = flat ? null : lit.normals;
+				const normals = (perPoint ?? []).flat();
+				const textures = (lit.textures ?? []).flat();
+				const facePoints = lit.face.polygons.flatMap(
+					(polygon: Polygon3D) => polygon.points,
+				);
+				points.push(...facePoints);
+				const whole: number[] = [];
+				if (wholeFaces) {
+					const four =
+						lit.face.polygons.length === 1 && facePoints.length === 4;
+					whole.push(four ? 4 : 0);
+					for (let index = 0; index < 4; ++index) {
+						const point = four ? facePoints[index] : plane;
+						const normal = (four && perPoint && normals[index]) || plane;
+						whole.push(point.x, point.y, point.z, normal.x, normal.y, normal.z);
+					}
+				}
 
-					const perPoint =
-						scene.shadeMode === ShadeMode.Flat ? null : face.normals;
-					const normals = (perPoint ?? []).flat();
-					const eyePoints = face.inTheEye.polygons.flatMap(
-						(polygon: Polygon3D) => polygon.points,
-					);
-					for (const index of Triangulator.triangulate(
-						face.seen.polygons.map((polygon: Polygon3D) => polygon.points),
-					)) {
-						const point = eyePoints[index];
-						const normal = (
-							(perPoint && normals[index]) ||
-							face.planeNormal
-						).times(mirror);
+				// the face laid flat by leaving out the axis its plane faces most
+				const across = Math.abs(plane.x);
+				const down = Math.abs(plane.y);
+				const deep = Math.abs(plane.z);
+				const laidFlat = (point: Point3D): { x: number; y: number } =>
+					deep >= across && deep >= down ? { x: point.x, y: point.y }
+					: down >= across ? { x: point.z, y: point.x }
+					: { x: point.y, y: point.z };
+				const triangles = Triangulator.triangulate(
+					lit.face.polygons.map((polygon: Polygon3D) =>
+						polygon.points.map(laidFlat),
+					),
+				);
+				for (let at = 0; at + 2 < triangles.length; at += 3) {
+					const first = triangles[at];
+					let second = triangles[at + 1];
+					let third = triangles[at + 2];
+					// the normal of the plane turns from the corner before to the one after,
+					// so a triangle running as the face does turns against it
+					const a = facePoints[first];
+					const turn = facePoints[second]
+						.minus(a)
+						.cross(facePoints[third].minus(a));
+					if (turn.x * plane.x + turn.y * plane.y + turn.z * plane.z > 0)
+						[second, third] = [third, second];
+					for (const index of [first, second, third]) {
+						const point = facePoints[index];
+						const normal = (perPoint && normals[index]) || plane;
+						const texture = textures[index] ?? { x: 0, y: 0 };
 						vertices.push(
 							point.x,
 							point.y,
@@ -590,64 +1255,119 @@ void main() {
 							normal.x,
 							normal.y,
 							normal.z,
+							texture.x,
+							texture.y,
+							...whole,
 						);
 					}
 				}
-				batches.push({
-					primitive: primitive,
-					vertices: vertices,
-					lines: false,
-				});
-			});
-			return batches;
+			}
+			return {
+				values: new Float32Array(vertices),
+				size:
+					wholeFaces ?
+						Scene3DPainter.wholeFaceCornerSize
+					:	Scene3DPainter.cornerSize,
+				tubes: false,
+				radius: 0,
+				box: Scene3DPainter.boxOf(points),
+			};
 		}
 
-		/// The lines of the objects as WebGL draws them, two corners per piece, in the space of
-		/// the camera. A line is drawn thin in its colour, unlit, as the engine draws a hairline.
-		private static lineBatchesOf(lines: Scene3DLines[]): Scene3DBatch[] {
-			const hairlines = lines.filter((one: Scene3DLines) => one.radius <= 0);
-			return hairlines.map((one: Scene3DLines) => {
+		/*
+			The lines of a primitive in the space of the primitive: a hairline as two corners per
+			piece, drawn thin in its colour and unlit, as the engine draws one; a fat line as the
+			pieces of its tubes, each drawn as a box round its capsule, the piece and its radius
+			beyond it at both ends.
+		*/
+		private static linesOf(primitive: Primitive3D): Scene3DMade {
+			const own = Scene3D.ownLines(primitive);
+			const points: Point3D[] = [];
+			if (!own)
+				return {
+					values: new Float32Array(0),
+					size: Scene3DPainter.cornerSize,
+					tubes: false,
+					radius: 0,
+					box: [],
+				};
+			if (own.radius <= 0) {
 				const vertices: number[] = [];
-				for (const line of one.inTheEye) {
-					const points = line.points;
-					const pieces = line.closed ? points.length : points.length - 1;
-					if (points.length < 2) continue;
+				for (const line of own.lines) {
+					const linePoints = line.points;
+					const pieces =
+						line.closed ? linePoints.length : linePoints.length - 1;
+					if (linePoints.length < 2) continue;
+					points.push(...linePoints);
 					for (let at = 0; at < pieces; ++at)
-						for (const point of [points[at], points[(at + 1) % points.length]])
-							vertices.push(point.x, point.y, point.z, 0, 0, 0);
+						for (const point of [
+							linePoints[at],
+							linePoints[(at + 1) % linePoints.length],
+						])
+							vertices.push(point.x, point.y, point.z, 0, 0, 0, 0, 0);
 				}
-				return { primitive: one.primitive, vertices: vertices, lines: true };
-			});
-		}
+				return {
+					values: new Float32Array(vertices),
+					size: Scene3DPainter.cornerSize,
+					tubes: false,
+					radius: 0,
+					box: Scene3DPainter.boxOf(points),
+				};
+			}
 
-		/// The pieces of the fat lines, each drawn as a box round its capsule: the piece and its
-		/// radius beyond it at both ends.
-		private static tubesOf(lines: Scene3DLines[]): Scene3DTubes[] {
-			const fat = lines.filter((one: Scene3DLines) => one.radius > 0);
-			return fat.map((one: Scene3DLines) => {
-				const count = one.inTheEye.reduce(
-					(sum: number, line: Polygon3D) => sum + line.points.length,
-					0,
-				);
-				const pieces = new Float32Array(count * 7);
-				let at = 0;
-				for (const line of one.inTheEye) {
-					const points = line.points;
-					const last = line.closed ? points.length : points.length - 1;
-					for (let index = 0; index < last; ++index) {
-						const start = points[index];
-						const end = points[(index + 1) % points.length];
-						if (start.x === end.x && start.y === end.y && start.z === end.z)
-							continue;
-						pieces.set(
-							[start.x, start.y, start.z, end.x, end.y, end.z, one.radius],
-							at,
-						);
-						at += 7;
-					}
+			const count = own.lines.reduce(
+				(sum: number, line: Polygon3D) => sum + line.points.length,
+				0,
+			);
+			const pieces = new Float32Array(count * Scene3DPainter.pieceSize);
+			const radius = own.radius;
+			// as PolygonTubePrimitive3D closes a tube: the open ends of a line by its cap, a
+			// square one reaching the radius further, the ends where two pieces meet flat
+			// without a join and round with one (round also standing for miter and bevel)
+			const look = own.look;
+			const capFlat = look.cap === 'round' ? 0 : 1;
+			const joinFlat = look.join === 'none' ? 1 : 0;
+			const square = look.cap === 'square';
+			let at = 0;
+			for (const line of own.lines) {
+				const linePoints = line.points;
+				const last = line.closed ? linePoints.length : linePoints.length - 1;
+				for (let index = 0; index < last; ++index) {
+					let start = linePoints[index];
+					let end = linePoints[(index + 1) % linePoints.length];
+					const axis = end.minus(start);
+					const length = axis.length();
+					if (!length) continue;
+					const first = !line.closed && index === 0;
+					const final = !line.closed && index + 1 === last;
+					const along = axis.times(radius / length);
+					if (first && square) start = start.minus(along);
+					if (final && square) end = end.plus(along);
+					points.push(start, end);
+					pieces.set(
+						[
+							start.x,
+							start.y,
+							start.z,
+							end.x,
+							end.y,
+							end.z,
+							radius,
+							first ? capFlat : joinFlat,
+							final ? capFlat : joinFlat,
+						],
+						at,
+					);
+					at += Scene3DPainter.pieceSize;
 				}
-				return { primitive: one.primitive, pieces: pieces.subarray(0, at) };
-			});
+			}
+			return {
+				values: pieces.subarray(0, at),
+				size: Scene3DPainter.pieceSize,
+				tubes: true,
+				radius: radius,
+				box: Scene3DPainter.boxOf(points),
+			};
 		}
 
 		/// The corners of a box as the tube program takes them, -1 or 1 along a piece, across it
@@ -671,6 +1391,158 @@ void main() {
 					);
 			return new Float32Array(corners);
 		})();
+
+		/// Whether one sees through parts of the faces of the object: a transparent fill, a
+		/// transparence gradient, a hatch without its background or a picture.
+		private static isSeeThrough(primitive: Primitive3D): boolean {
+			const fill = primitive.fill;
+			return !!(
+				(fill?.transparence ?? 0) > 0 ||
+				fill?.alphaGradient ||
+				(fill?.hatch && !fill.hatch.fillBackground) ||
+				fill?.fillGraphic
+			);
+		}
+
+		/// Sets what lies over the faces of the object for the shader: its gradient, hatch or
+		/// picture, its transparence gradient or transparence and how the texture takes the
+		/// light. Nothing for null, a line.
+		private static useFill(
+			gl: WebGL2RenderingContext,
+			uniform: (name: string) => WebGLUniformLocation | null,
+			primitive: Primitive3D | null,
+		): void {
+			const fill = primitive?.fill;
+			const size = primitive?.textureSize ?? [1, 1];
+			const surface = primitive?.surface;
+			let kind = 0;
+			const gradient =
+				fill?.gradient ? Scene3DTexture.gradientOf(fill.gradient, size) : null;
+			const putGradient = (name: string, look: Scene3DGradientLook): void => {
+				const back = look.back;
+				gl.uniform1i(uniform(name + 'Style'), look.style);
+				gl.uniformMatrix3fv(uniform(name + 'Back'), false, [
+					back.a,
+					back.b,
+					0,
+					back.c,
+					back.d,
+					0,
+					back.e,
+					back.f,
+					1,
+				]);
+				gl.uniform1f(uniform(name + 'Aspect'), look.aspect);
+				gl.uniform1i(uniform(name + 'Steps'), look.steps);
+				const count = Math.min(
+					look.offsets.length,
+					Scene3DPainter.maximumStops,
+				);
+				gl.uniform1i(uniform(name + 'StopCount'), count);
+				gl.uniform1fv(uniform(name + 'Offsets'), look.offsets.slice(0, count));
+				gl.uniform3fv(
+					uniform(name + 'Colors'),
+					look.colors.slice(0, count * 3),
+				);
+			};
+			if (gradient) {
+				kind = 1;
+				putGradient('gradient', gradient);
+			} else if (fill?.hatch) {
+				kind = 2;
+				const hatch = Scene3DTexture.hatchOf(fill.hatch, size);
+				gl.uniform1i(uniform('hatchSets'), hatch.rows.length / 3);
+				gl.uniform3fv(
+					uniform('hatchRows'),
+					hatch.rows.concat(new Array(9 - hatch.rows.length).fill(0)),
+				);
+				gl.uniform3fv(uniform('hatchColor'), hatch.color);
+				gl.uniform1i(uniform('hatchBackground'), hatch.fillBackground ? 1 : 0);
+			} else if (fill?.fillGraphic) {
+				const look = Scene3DTexture.pictureOf(fill.fillGraphic, size);
+				const texture = Scene3DPainter.pictureTexture(gl, look.checksum);
+				if (texture) {
+					kind = 3;
+					gl.activeTexture(gl.TEXTURE0);
+					gl.bindTexture(gl.TEXTURE_2D, texture);
+					// a picture shown larger than it is gets smooth only where the object asks
+					gl.texParameteri(
+						gl.TEXTURE_2D,
+						gl.TEXTURE_MAG_FILTER,
+						surface?.textureFilter ? gl.LINEAR : gl.NEAREST,
+					);
+					gl.uniform1i(uniform('picture'), 0);
+					gl.uniform4fv(uniform('pictureRange'), look.range);
+					gl.uniform1i(uniform('pictureTiled'), look.tiled ? 1 : 0);
+					gl.uniform2f(uniform('pictureOffset'), look.offsetX, look.offsetY);
+				}
+			}
+			gl.uniform1i(uniform('fillKind'), kind);
+			// TextureMode MODULATE is 1, TextureKind2 LUMINANCE is 0
+			gl.uniform1i(uniform('modulate'), surface?.textureMode === 1 ? 1 : 0);
+			gl.uniform1i(
+				uniform('luminance'),
+				kind !== 0 && surface?.textureKind === 0 ? 1 : 0,
+			);
+
+			const alpha =
+				fill?.alphaGradient ?
+					Scene3DTexture.gradientOf(fill.alphaGradient, size)
+				:	null;
+			gl.uniform1i(uniform('hasAlphaGradient'), alpha ? 1 : 0);
+			if (alpha) putGradient('alpha', alpha);
+			gl.uniform1f(uniform('fillOpacity'), 1 - (fill?.transparence ?? 0));
+		}
+
+		/*
+			The WebGL texture of the picture with that checksum, made the first time from the
+			image the client holds of it, with smaller copies of itself so a far face does not
+			flicker. Null while the image has not come; the object shows its colour until then.
+		*/
+		private static pictureTexture(
+			gl: WebGL2RenderingContext,
+			checksum: number,
+		): WebGLTexture | null {
+			const made = Scene3DPainter.textures.get(checksum);
+			if (made) return made;
+			const image = Scene3DPainter.imageFor?.(checksum);
+			if (!image || !image.complete || !image.naturalWidth) {
+				return null;
+			}
+			const texture = gl.createTexture();
+			if (!texture) return null;
+			gl.bindTexture(gl.TEXTURE_2D, texture);
+			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+			gl.texImage2D(
+				gl.TEXTURE_2D,
+				0,
+				gl.RGBA,
+				gl.RGBA,
+				gl.UNSIGNED_BYTE,
+				image,
+			);
+			gl.generateMipmap(gl.TEXTURE_2D);
+			// a picture seen at a slant, as round a sphere, stays sharp along it
+			const anisotropic = gl.getExtension('EXT_texture_filter_anisotropic');
+			if (anisotropic)
+				gl.texParameterf(
+					gl.TEXTURE_2D,
+					anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,
+					Math.min(
+						8,
+						gl.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT),
+					),
+				);
+			gl.texParameteri(
+				gl.TEXTURE_2D,
+				gl.TEXTURE_MIN_FILTER,
+				gl.LINEAR_MIPMAP_LINEAR,
+			);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			Scene3DPainter.textures.set(checksum, texture);
+			return texture;
+		}
 
 		/*
 			The way from the space of the camera to the clip space of WebGL for the part of the
@@ -706,8 +1578,12 @@ void main() {
 				0,
 				1,
 			]) as Matrix3D;
-			const rows = eyeToView.then(ontoThePicture).toArray();
-			// WebGL takes the matrix column by column
+			return Scene3DPainter.columnsOf(eyeToView.then(ontoThePicture));
+		}
+
+		/// The matrix as WebGL takes it, column by column.
+		private static columnsOf(matrix: Matrix3D): Float32Array {
+			const rows = matrix.toArray();
 			const columns = new Float32Array(16);
 			for (let row = 0; row < 4; ++row)
 				for (let column = 0; column < 4; ++column)
@@ -715,65 +1591,49 @@ void main() {
 			return columns;
 		}
 
-		/// Draws the faces of that part of the scene into a picture of that size, null where WebGL
-		/// fails.
+		/*
+			Draws that part of the scene at that size into the top left corner of the
+			canvas WebGL draws into, and hands that canvas back, null where WebGL fails. The canvas
+			only grows, so a scene drawn at another size needs no new one.
+		*/
 		private static paint(
-			scene: Scene3DView,
-			faces: Scene3DFace[],
-			lines: Scene3DLines[],
-			eyeToView: Matrix3D,
+			drawing: Scene3DDrawing,
 			part: Scene3DPart,
 			width: number,
 			height: number,
-		): HTMLCanvasElement | null {
+		): OffscreenCanvas | null {
 			const gl = Scene3DPainter.context();
 			const program = Scene3DPainter.program;
 			if (!gl || !program) return null;
+			const scene = drawing.scene;
 
 			const canvas = gl.canvas as OffscreenCanvas;
-			canvas.width = width;
-			canvas.height = height;
-			gl.viewport(0, 0, width, height);
+			// a smooth copy of the corner onto the page takes in the pixels next to it, so a
+			// border of them is cleared with it
+			const border = 2;
+			if (canvas.width < width + border) canvas.width = width + border;
+			if (canvas.height < height + border) canvas.height = height + border;
+			// WebGL counts from the bottom, the corner is the top left one of the canvas
+			const bottom = canvas.height - height;
+			gl.viewport(0, bottom, width, height);
+			gl.enable(gl.SCISSOR_TEST);
+			gl.scissor(0, bottom - border, width + border, height + border);
 			gl.clearColor(0, 0, 0, 0);
 			gl.clearDepth(1);
+			gl.depthMask(true);
 			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+			gl.scissor(0, bottom, width, height);
 			gl.enable(gl.DEPTH_TEST);
 			gl.depthFunc(gl.LESS);
-			// the depth runs over what the faces and the lines span in the view, with the
-			// tubes round the fat lines
-			const tubes = Scene3DPainter.tubesOf(lines);
-			let nearest = Infinity;
-			let farthest = -Infinity;
-			const seen = (point: Point3D): void => {
-				nearest = Math.min(nearest, point.z);
-				farthest = Math.max(farthest, point.z);
-			};
-			for (const face of faces)
-				for (const polygon of face.seen.polygons) polygon.points.forEach(seen);
-			for (const one of lines)
-				for (const line of one.seen) line.points.forEach(seen);
-			// a tube reaches its radius towards and away from the eye beyond its piece
-			for (const one of tubes)
-				for (let at = 0; at < one.pieces.length; at += 7) {
-					const radius = one.pieces[at + 6];
-					for (const end of [at, at + 3])
-						for (const towards of [-radius, radius])
-							seen(
-								eyeToView.apply(
-									new Point3D(
-										one.pieces[end],
-										one.pieces[end + 1],
-										one.pieces[end + 2] + towards,
-									),
-								),
-							);
-				}
 			const eyeToClip = Scene3DPainter.eyeToClip(
-				eyeToView,
+				drawing.eyeToView,
 				part,
-				nearest,
-				farthest,
+				drawing.nearest,
+				drawing.farthest,
 			);
+			// a face runs round its corners the other way on the picture where it faces the eye
+			gl.frontFace(gl.CW);
+			gl.cullFace(gl.BACK);
 
 			// the scene's light, the same for all its objects
 			const lights = scene.lights.slice(0, Scene3DPainter.maximumLights);
@@ -784,6 +1644,10 @@ void main() {
 				const uniform = (name: string): WebGLUniformLocation | null =>
 					gl.getUniformLocation(used, name);
 				gl.uniformMatrix4fv(uniform('eyeToClip'), false, eyeToClip);
+				gl.uniform1i(
+					uniform('twoSidedLighting'),
+					scene.twoSidedLighting ? 1 : 0,
+				);
 				gl.uniform3fv(
 					uniform('ambient'),
 					Scene3DPainter.rgb(scene.ambientLight),
@@ -835,23 +1699,13 @@ void main() {
 					material?.specularIntensity ?? 15,
 				);
 			};
-			// the corners of all batches, given back after the drawing
-			const buffers: (WebGLBuffer | null)[] = [];
-			const upload = (data: Float32Array): WebGLBuffer | null => {
-				const buffer = gl.createBuffer();
-				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-				gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
-				buffers.push(buffer);
-				return buffer;
-			};
-			// points the attributes at the buffer, per corner or per instance, and tells how
-			// many corners or instances it holds
+			// points the attributes at the buffer, per corner or per instance
 			const point = (
 				used: WebGLProgram,
-				buffer: WebGLBuffer | null,
+				buffer: WebGLBuffer,
 				attributes: [string, number][],
 				perInstance: boolean,
-			): number => {
+			): void => {
 				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 				const stride = attributes.reduce(
 					(sum: number, attribute: [string, number]) => sum + attribute[1],
@@ -874,16 +1728,7 @@ void main() {
 					}
 					offset += size;
 				}
-				return (
-					gl.getBufferParameter(gl.ARRAY_BUFFER, gl.BUFFER_SIZE) / 4 / stride
-				);
 			};
-			const feed = (
-				used: WebGLProgram,
-				vertices: number[],
-				attributes: [string, number][],
-			): number =>
-				point(used, upload(new Float32Array(vertices)), attributes, false);
 			const disableAttributes = (used: WebGLProgram): void => {
 				const count = gl.getProgramParameter(used, gl.ACTIVE_ATTRIBUTES);
 				for (let at = 0; at < count; ++at) {
@@ -896,49 +1741,85 @@ void main() {
 			};
 
 			let uniform = useLit(program);
-			const batches = Scene3DPainter.batchesOf(faces, scene).concat(
-				Scene3DPainter.lineBatchesOf(lines),
-			);
-			for (const batch of batches) {
-				if (!batch.vertices.length) continue;
+			for (const batch of drawing.batches) {
+				const primitive = batch.object.primitive;
+				const buffer = batch.kept.buffer;
+				if (!buffer) continue;
+				gl.uniformMatrix4fv(
+					uniform('objectToEye'),
+					false,
+					Scene3DPainter.columnsOf(batch.object.toTheEye),
+				);
 				// a hairline takes its own colour unlit, as the draft shade mode gives a colour
 				useMaterial(
 					uniform,
-					batch.primitive,
+					primitive,
 					batch.lines ?
-						batch.primitive.line?.color
-					:	(batch.primitive.surface?.material?.color ??
-							batch.primitive.fill?.color),
+						new LineLook(primitive.line ?? {}).color
+					:	(primitive.surface?.material?.color ?? primitive.fill?.color),
 					batch.lines ? ShadeMode.Draft : scene.shadeMode,
 				);
+				Scene3DPainter.useFill(gl, uniform, batch.lines ? null : primitive);
+				// a face turned away from the eye is drawn where the object is seen from both
+				// sides, as the engine leaves it out otherwise
+				if (!batch.lines && !primitive.surface?.doubleSided)
+					gl.enable(gl.CULL_FACE);
+				else gl.disable(gl.CULL_FACE);
+				if (batch.seeThrough) {
+					gl.enable(gl.BLEND);
+					gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+					gl.depthMask(false);
+				}
 				// a hairline lies on the edges of faces, it comes a little forward to be seen
 				gl.uniform1f(
 					uniform('towardsTheEye'),
 					batch.lines ? Scene3DPainter.hairlineForward : 0,
 				);
-				const count = feed(program, batch.vertices, [
-					['position', 3],
-					['normal', 3],
-				]);
-				gl.drawArrays(batch.lines ? gl.LINES : gl.TRIANGLES, 0, count);
+				const wholeFaces =
+					batch.kept.size === Scene3DPainter.wholeFaceCornerSize;
+				point(
+					program,
+					buffer,
+					wholeFaces ?
+						Scene3DPainter.cornerAttributes.concat(
+							Scene3DPainter.wholeFaceAttributes,
+						)
+					:	Scene3DPainter.cornerAttributes,
+					false,
+				);
+				if (!wholeFaces)
+					for (const [name] of Scene3DPainter.wholeFaceAttributes) {
+						const location = gl.getAttribLocation(program, name);
+						if (location >= 0) gl.disableVertexAttribArray(location);
+					}
+				gl.drawArrays(
+					batch.lines ? gl.LINES : gl.TRIANGLES,
+					0,
+					batch.kept.count,
+				);
 			}
+			gl.disable(gl.CULL_FACE);
+			gl.disable(gl.BLEND);
+			gl.depthMask(true);
 			disableAttributes(program);
 
 			// a tube is lit with the line's colour as its material, as the engine lights it
 			const tubeProgram = Scene3DPainter.tubeProgram;
-			if (tubeProgram && tubes.length) {
+			if (tubeProgram && drawing.tubes.length) {
 				uniform = useLit(tubeProgram);
 				gl.uniform1i(uniform('perspective'), scene.perspective ? 1 : 0);
 				// one box of corners for all pieces, each piece an instance of it
-				const corners = point(
-					tubeProgram,
-					upload(Scene3DPainter.boxCorners),
-					[['corner', 3]],
-					false,
-				);
-				const pieceBuffers = tubes.map((one: Scene3DTubes) =>
-					upload(one.pieces),
-				);
+				if (!Scene3DPainter.boxBuffer) {
+					Scene3DPainter.boxBuffer = gl.createBuffer();
+					gl.bindBuffer(gl.ARRAY_BUFFER, Scene3DPainter.boxBuffer);
+					gl.bufferData(
+						gl.ARRAY_BUFFER,
+						Scene3DPainter.boxCorners,
+						gl.STATIC_DRAW,
+					);
+				}
+				const boxBuffer = Scene3DPainter.boxBuffer;
+				const corners = Scene3DPainter.boxCorners.length / 3;
 				/*
 					Two passes: the tubes solid where they cover a whole pixel, then the fringe of
 					their borders laid over what lies behind it, so a border is smooth over the
@@ -951,38 +1832,47 @@ void main() {
 						gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 						gl.depthMask(false);
 					}
-					for (const [index, one] of tubes.entries()) {
-						if (!one.pieces.length) continue;
+					for (const tube of drawing.tubes) {
+						const primitive = tube.object.primitive;
+						const buffer = tube.kept.buffer;
+						if (!buffer) continue;
+						gl.uniformMatrix4fv(
+							uniform('objectToEye'),
+							false,
+							Scene3DPainter.columnsOf(tube.object.toTheEye),
+						);
+						gl.uniform1f(
+							uniform('radiusScale'),
+							Scene3D.scaleOf(tube.object.toTheEye),
+						);
 						useMaterial(
 							uniform,
-							one.primitive,
-							one.primitive.line?.color,
+							primitive,
+							new LineLook(primitive.line ?? {}).color,
 							scene.shadeMode,
 						);
-						const instances = point(
+						if (boxBuffer)
+							point(tubeProgram, boxBuffer, [['corner', 3]], false);
+						point(
 							tubeProgram,
-							pieceBuffers[index],
+							buffer,
 							[
-								['start', 3],
-								['end', 3],
-								['radius', 1],
+								['ownStart', 3],
+								['ownEnd', 3],
+								['ownRadius', 1],
+								['ends', 2],
 							],
 							true,
 						);
-						gl.drawArraysInstanced(gl.TRIANGLES, 0, corners, instances);
+						gl.drawArraysInstanced(gl.TRIANGLES, 0, corners, tube.kept.count);
 					}
 				}
 				disableAttributes(tubeProgram);
 				gl.disable(gl.BLEND);
 				gl.depthMask(true);
 			}
-			for (const buffer of buffers) gl.deleteBuffer(buffer);
-
-			const picture = document.createElement('canvas');
-			picture.width = width;
-			picture.height = height;
-			picture.getContext('2d')?.drawImage(canvas, 0, 0);
-			return picture;
+			gl.disable(gl.SCISSOR_TEST);
+			return canvas;
 		}
 	}
 }

@@ -25,33 +25,21 @@ namespace cool {
 		toRoot: Matrix3D;
 	}
 
-	/// One face of a 3D object of a scene, as the scene's camera sees it.
-	export interface Scene3DFace {
-		/// the 3D primitive of the object, which says how it looks
+	/// A 3D object of a scene that is seen, with the way from the space of its primitive into
+	/// the space of the scene's camera, where the lights of the scene are given.
+	export interface Scene3DObjectInTheEye {
+		id: number;
 		primitive: Primitive3D;
-		/// the face with x and y over the unit square the scene is seen on, and z the depth,
-		/// smaller nearer
-		seen: PolyPolygon3D;
-		/// the face in the space of the camera, where the lights of the scene are given
-		inTheEye: PolyPolygon3D;
-		/// the normal at each point in the space of the camera, per polygon, as the engine's
-		/// decomposition makes them; null where the object has none and is lit by its plane
-		normals: Point3D[][] | null;
-		/// the normal of the face's plane in the space of the camera, as the engine lights a face
-		/// with flat shading
-		planeNormal: Point3D;
+		toTheEye: Matrix3D;
 	}
 
-	/// The lines of a 3D object, as the scene's camera sees them.
-	export interface Scene3DLines {
-		/// the 3D primitive of the object, which says how its lines look
-		primitive: Primitive3D;
-		/// the lines with x and y over the unit square the scene is seen on, and z the depth
-		seen: Polygon3D[];
-		/// the lines in the space of the camera
-		inTheEye: Polygon3D[];
-		/// the radius of the tube of a fat line in the space of the camera, 0 for a hairline
+	/// The lines of a 3D object in the space of its primitive, dashed as the engine dashes them.
+	export interface Scene3DOwnLines {
+		lines: Polygon3D[];
+		/// the radius of the tube of a fat line in the space of the primitive, 0 for a hairline
 		radius: number;
+		/// how the lines look: their join, their cap and the rest
+		look: LineLook;
 	}
 
 	/// A face of a 3D object with the normal at each of its points, as the engine's decomposition
@@ -60,6 +48,15 @@ namespace cool {
 	export interface LitFace3D {
 		face: PolyPolygon3D;
 		normals: Point3D[][] | null;
+		/// where each point lies in the texture of the object, per polygon, in the space of the
+		/// texture size; null or left out where the object has no texture
+		textures?: TexturePoint[][] | null;
+	}
+
+	/// Where a point of a face lies in the texture of its object.
+	export interface TexturePoint {
+		x: number;
+		y: number;
 	}
 
 	/// A polygon of a slice with a normal at each point, copied as the engine copies its
@@ -68,6 +65,7 @@ namespace cool {
 		points: Point3D[];
 		closed: boolean;
 		normals: Point3D[];
+		textures: TexturePoint[];
 	}
 	type NormalPolyPolygon = NormalPolygon[];
 
@@ -486,41 +484,22 @@ namespace cool {
 			return faces;
 		}
 
-		/// The faces of the 3D objects of a scene that are drawn, from the back of the order to
-		/// the front, as the scene's camera sees them. Null where the scene has no camera.
-		static facesInTheView(
+		/// The 3D objects of a scene that are seen, from the back of the order to the front, each
+		/// with its way into the space of the camera. Null where the scene has no camera.
+		static objectsInTheEye(
 			data: VectorPrimitivesData,
 			sceneId: number,
-		): Scene3DFace[] | null {
+		): Scene3DObjectInTheEye[] | null {
 			const members = Scene3D.membersOf(data, sceneId);
 			const orientation = Matrix3D.fromArray(
 				data.objects.get(sceneId)?.scene3D?.orientation,
 			);
 			if (!members || !orientation) return null;
-
-			const faces: Scene3DFace[] = [];
-			for (const member of members) {
-				if (!Scene3D.isSeen(member)) continue;
-				// normals go into the eye as the engine takes them, by the mapping without its
-				// move
-				const toTheEye = member.toScene.then(orientation);
-				const origin = toTheEye.apply(new Point3D(0, 0, 0));
-				const turned = (normal: Point3D): Point3D =>
-					toTheEye.apply(normal).minus(origin);
-				for (const lit of Scene3D.litFacesOf(member.primitive))
-					faces.push({
-						primitive: member.primitive,
-						seen: lit.face.transformed(member.toView),
-						inTheEye: lit.face.transformed(toTheEye),
-						normals:
-							lit.normals?.map((normals: Point3D[]) => normals.map(turned)) ??
-							null,
-						planeNormal: turned(
-							Scene3D.planeNormal(lit.face.polygons[0]?.points ?? []),
-						),
-					});
-			}
-			return faces;
+			return members.filter(Scene3D.isSeen).map((member: Scene3DMember) => ({
+				id: member.id,
+				primitive: member.primitive,
+				toTheEye: member.toScene.then(orientation),
+			}));
 		}
 
 		/*
@@ -536,8 +515,13 @@ namespace cool {
 			const sphere = kind === 2;
 			let faces: LitFace3D[] = [];
 
+			const textured = Scene3D.hasTexture(primitive);
 			if (primitive.type === 'extrude' || primitive.type === 'lathe') {
 				const lathe = primitive.type === 'lathe';
+				const ownTextures =
+					textured &&
+					((primitive.surface?.textureProjectionX ?? 0) === 0 ||
+						(primitive.surface?.textureProjectionY ?? 0) === 0);
 				faces = Scene3D.planesFromSlices(
 					lathe ?
 						Scene3D.latheSlices(primitive)
@@ -548,6 +532,10 @@ namespace cool {
 					lathe && Scene3D.turnsAllRound(primitive),
 					lathe ? 0.85 : 0.5,
 					0.6,
+					ownTextures,
+					lathe ?
+						Scene3D.latheTextureTransform
+					:	Scene3D.extrudeTextureTransform(primitive),
 				);
 			} else {
 				Scene3D.forEachFace(primitive, (face: PolyPolygon3D) => {
@@ -591,7 +579,339 @@ namespace cool {
 							normals.map((normal: Point3D) => normal.times(-1)),
 						) ?? null,
 				}));
-			return faces;
+			return textured ? Scene3D.withTextures(primitive, faces) : faces;
+		}
+
+		/// Whether the fill of the object lays a texture over it: a gradient, a hatch, a picture
+		/// or a transparence gradient.
+		static hasTexture(primitive: Primitive3D): boolean {
+			const fill = primitive.fill;
+			return !!(
+				fill?.gradient ||
+				fill?.hatch ||
+				fill?.fillGraphic ||
+				fill?.alphaGradient
+			);
+		}
+
+		/// fTools::equalZero of basegfx
+		private static nearZero(value: number): boolean {
+			return Math.abs(value) <= 1e-9;
+		}
+
+		/// rtl_math_approxEqual, which fTools::equal uses
+		private static nearlyEqual(a: number, b: number): boolean {
+			if (a === b) return true;
+			if (a === 0 || b === 0) return false;
+			const difference = Math.abs(a - b);
+			const epsilon = Math.pow(2, -48);
+			return (
+				difference < Math.abs(a) * epsilon && difference < Math.abs(b) * epsilon
+			);
+		}
+
+		private static boxOf(polygons: { points: Point3D[] }[]): Box3D {
+			const box = new Box3D();
+			for (const polygon of polygons)
+				for (const point of polygon.points) box.add(point);
+			return box;
+		}
+
+		/// applyDefaultTextureCoordinatesParallel of basegfx for one polygon: the texture laid
+		/// straight over the box, x along its width and y down its height.
+		private static parallelTextures(
+			points: Point3D[],
+			textures: TexturePoint[],
+			box: Box3D,
+			changeX: boolean,
+			changeY: boolean,
+		): TexturePoint[] {
+			const width = box.maxX - box.minX;
+			const height = box.maxY - box.minY;
+			const widthSet = !Scene3D.nearZero(width);
+			const heightSet = !Scene3D.nearZero(height);
+			return points.map((point: Point3D, at: number) => {
+				const given = textures[at] ?? { x: 0, y: 0 };
+				let x = given.x;
+				let y = given.y;
+				if (changeX) x = widthSet ? (point.x - box.minX) / width : 0;
+				if (changeY) y = heightSet ? 1 - (point.y - box.minY) / height : 1;
+				return { x: x, y: y };
+			});
+		}
+
+		/*
+			applyDefaultTextureCoordinatesSphere of basegfx for one polygon: the texture wrapped
+			round the middle, x the way round and y from the top down. A point at a pole has no
+			way round; it takes it from the points next to it.
+		*/
+		private static sphereTextures(
+			points: Point3D[],
+			textures: TexturePoint[],
+			middle: Point3D,
+			changeX: boolean,
+			changeY: boolean,
+		): TexturePoint[] {
+			const count = points.length;
+			const result = points.map(
+				(_point: Point3D, at: number) => textures[at] ?? { x: 0, y: 0 },
+			);
+			let polarPoints = false;
+			// the way round of the polygon's own middle decides on which side of the seam
+			// its points go
+			const planeMiddle = Scene3D.boxOf([{ points: points }])
+				.middle()
+				.minus(middle);
+			const middleX =
+				1 -
+				(Math.atan2(planeMiddle.z, planeMiddle.x) + Math.PI) / (2 * Math.PI);
+
+			for (let at = 0; at < count; ++at) {
+				const vector = points[at].minus(middle);
+				const xzLength = Math.hypot(vector.x, vector.z);
+				const y = 1 - (Math.atan2(vector.y, xzLength) + Math.PI / 2) / Math.PI;
+				const texture = { x: result[at].x, y: result[at].y };
+				if (Scene3D.nearZero(y)) {
+					if (changeY) {
+						texture.y = 0;
+						if (changeX) polarPoints = true;
+					}
+				} else if (Scene3D.nearlyEqual(y, 1)) {
+					if (changeY) {
+						texture.y = 1;
+						if (changeX) polarPoints = true;
+					}
+				} else {
+					let x =
+						1 - (Math.atan2(vector.z, vector.x) + Math.PI) / (2 * Math.PI);
+					if (x > middleX + 0.5) x -= 1;
+					else if (x < middleX - 0.5) x += 1;
+					if (changeX) texture.x = x;
+					if (changeY) texture.y = y;
+				}
+				result[at] = texture;
+			}
+
+			if (polarPoints) {
+				const isPole = (texture: TexturePoint): boolean =>
+					Scene3D.nearZero(texture.y) || Scene3D.nearlyEqual(texture.y, 1);
+				for (let at = 0; at < count; ++at) {
+					const texture = result[at];
+					if (!isPole(texture)) continue;
+					const previous = result[at ? at - 1 : count - 1];
+					const next = result[(at + 1) % count];
+					let x = previous.x;
+					if (!isPole(previous) && !isPole(next)) x = (previous.x + next.x) / 2;
+					else if (!isPole(next)) x = next.x;
+					result[at] = { x: x, y: texture.y };
+				}
+			}
+			return result;
+		}
+
+		/*
+			The texture coordinates of the faces as the engine's decompositions make them: a cube
+			and a sphere from their projection modes, the cube's object specific ones on the four
+			corners of each side, the sphere's object specific ones wrapped round as the old
+			sphere was; an extrusion, a body of rotation and a polygon object keep the object
+			specific ones they have and take parallel or wrapped ones over their whole box
+			(applyTextureTo3DGeometry). At the end all go into the space of the texture size.
+		*/
+		private static withTextures(
+			primitive: Primitive3D,
+			faces: LitFace3D[],
+		): LitFace3D[] {
+			const modeX = primitive.surface?.textureProjectionX ?? 0;
+			const modeY = primitive.surface?.textureProjectionY ?? 0;
+			const parallelX = modeX === 1;
+			const parallelY = modeY === 1;
+			const sphereX = !parallelX && modeX === 2;
+			const sphereY = !parallelY && modeY === 2;
+			const specificX = modeX === 0;
+			const specificY = modeY === 0;
+
+			let textured: LitFace3D[] = faces.map(
+				(one: LitFace3D, index: number) => ({
+					...one,
+					textures:
+						one.textures ??
+						one.face.polygons.map(
+							(polygon: Polygon3D, at: number) =>
+								Scene3D.givenTextures(primitive, index, at) ??
+								polygon.points.map(() => ({ x: 0, y: 0 })),
+						),
+				}),
+			);
+			const allPolygons = textured.flatMap(
+				(one: LitFace3D) => one.face.polygons,
+			);
+			const box = Scene3D.boxOf(allPolygons);
+			const project = (
+				changeX: boolean,
+				changeY: boolean,
+				sphere: boolean,
+				pointsOf: (points: Point3D[]) => Point3D[],
+				center: Point3D,
+			): void => {
+				if (!changeX && !changeY) return;
+				textured = textured.map((one: LitFace3D) => ({
+					...one,
+					textures: one.face.polygons.map((polygon: Polygon3D, at: number) => {
+						const given = one.textures?.[at] ?? [];
+						return sphere ?
+								Scene3D.sphereTextures(
+									pointsOf(polygon.points),
+									given,
+									center,
+									changeX,
+									changeY,
+								)
+							:	Scene3D.parallelTextures(
+									polygon.points,
+									given,
+									box,
+									changeX,
+									changeY,
+								);
+					}),
+				}));
+			};
+			const asThey = (points: Point3D[]): Point3D[] => points;
+
+			project(parallelX, parallelY, false, asThey, box.middle());
+			if (primitive.type === 'sphere') {
+				if (sphereX || specificX || sphereY || specificY) {
+					// the object specific ones of the old sphere began at another meridian
+					const segments = primitive.horizontalSegments ?? 0;
+					const angle =
+						specificX && segments ?
+							(2 * Math.PI * (Math.floor(segments / 2) - 1)) / segments
+						:	0;
+					const cos = Math.cos(angle);
+					const sin = Math.sin(angle);
+					const turned = (points: Point3D[]): Point3D[] =>
+						points.map(
+							(point: Point3D) =>
+								new Point3D(
+									cos * point.x + sin * point.z,
+									point.y,
+									-sin * point.x + cos * point.z,
+								),
+						);
+					const turnedBox = Scene3D.boxOf(
+						allPolygons.map((polygon: Polygon3D) => ({
+							points: turned(polygon.points),
+						})),
+					);
+					project(
+						sphereX || specificX,
+						sphereY || specificY,
+						true,
+						turned,
+						turnedBox.middle(),
+					);
+				}
+			} else {
+				project(sphereX, sphereY, true, asThey, box.middle());
+				if (primitive.type === 'cube' && (specificX || specificY))
+					textured = textured.map((one: LitFace3D) => ({
+						...one,
+						textures:
+							one.textures?.map((textures: TexturePoint[]) =>
+								textures.length < 4 ?
+									textures
+								:	textures.map((texture: TexturePoint, at: number) =>
+										at >= 4 ? texture : (
+											{
+												x:
+													specificX ?
+														at === 1 || at === 2 ?
+															1
+														:	0
+													:	texture.x,
+												y:
+													specificY ?
+														at === 2 || at === 3 ?
+															1
+														:	0
+													:	texture.y,
+											}
+										),
+									),
+							) ?? null,
+					}));
+			}
+
+			const size = primitive.textureSize ?? [1, 1];
+			return textured.map((one: LitFace3D) => ({
+				...one,
+				textures:
+					one.textures?.map((textures: TexturePoint[]) =>
+						textures.map((texture: TexturePoint) => ({
+							x: texture.x * size[0],
+							y: texture.y * size[1],
+						})),
+					) ?? null,
+			}));
+		}
+
+		/// The texture coordinates a polygon object carries for that polygon of its one face,
+		/// null where it carries none.
+		private static givenTextures(
+			primitive: Primitive3D,
+			face: number,
+			polygon: number,
+		): TexturePoint[] | null {
+			if (primitive.type !== 'polyPolygon' || face !== 0) return null;
+			const flat = primitive.polygons?.[polygon]?.textureCoordinates;
+			if (!flat) return null;
+			const textures: TexturePoint[] = [];
+			for (let at = 0; at + 1 < flat.length; at += 2)
+				textures.push({ x: flat[at], y: flat[at + 1] });
+			return textures;
+		}
+
+		/// The way the object specific texture of a body of rotation is laid: the way round
+		/// across, the outline down.
+		private static latheTextureTransform(texture: TexturePoint): TexturePoint {
+			return { x: texture.y, y: 1 - texture.x };
+		}
+
+		/// The way the object specific texture of an extrusion is laid: turned upside down and
+		/// repeated round the outline as often as the outline is long against its size.
+		private static extrudeTextureTransform(
+			primitive: Primitive3D,
+		): (texture: TexturePoint) => TexturePoint {
+			const first = primitive.outline?.[0];
+			const points: { x: number; y: number }[] = [];
+			for (let at = 0; first && at + 1 < first.points.length; at += 2)
+				points.push({ x: first.points[at], y: first.points[at + 1] });
+			let length = 0;
+			let area = 0;
+			const count = points.length;
+			if (count) {
+				const edges = first?.closed ? count : count - 1;
+				for (let at = 0; at < edges; ++at) {
+					const next = points[(at + 1) % count];
+					length += Math.hypot(next.x - points[at].x, next.y - points[at].y);
+				}
+			}
+			// the area as basegfx's getSignedArea gives it, the sum not halved
+			if (count > 2) {
+				for (let at = 0; at < count; ++at) {
+					const previous = points[at ? at - 1 : count - 1];
+					area += previous.x * points[at].y - previous.y * points[at].x;
+				}
+				if (Scene3D.nearZero(area) || Scene3D.nearZero(area * area)) area = 0;
+			}
+			const root = Math.sqrt(Math.abs(area));
+			let across = Scene3D.nearZero(root) ? 1 : length / root;
+			across = Math.trunc(across - 0.5);
+			if (across < 1) across = 1;
+			return (texture: TexturePoint): TexturePoint => ({
+				x: (1 - texture.x) * across,
+				y: 1 - texture.y,
+			});
 		}
 
 		/// The normals a polygon object carries, null where it carries none for a polygon.
@@ -670,6 +990,7 @@ namespace cool {
 				points: polygon.points.slice(),
 				closed: polygon.closed,
 				normals: polygon.points.map(() => new Point3D(0, 0, 0)),
+				textures: polygon.points.map(() => ({ x: 0, y: 0 })),
 			}));
 		}
 
@@ -678,6 +999,7 @@ namespace cool {
 				points: polygon.points,
 				closed: polygon.closed,
 				normals: polygon.normals.slice(),
+				textures: polygon.textures.slice(),
 			}));
 		}
 
@@ -768,13 +1090,28 @@ namespace cool {
 		}
 
 		/// impAddInBetweenFill: the four cornered faces between two slices, with the normals of
-		/// their corners.
+		/// their corners and their texture coordinates: across by the way along the slice's
+		/// polygon, down from textureStart at a to textureStop at b.
 		private static inBetweenFill(
 			target: LitFace3D[],
 			a: NormalPolyPolygon,
 			b: NormalPolyPolygon,
+			textureStart: number,
+			textureStop: number,
 			withNormals: boolean,
+			withTextures: boolean,
 		): void {
+			const lengthOf = (polygon: NormalPolygon): number => {
+				const count = polygon.points.length;
+				if (count < 2) return 0;
+				const edges = polygon.closed ? count : count - 1;
+				let length = 0;
+				for (let at = 0; at < edges; ++at)
+					length += polygon.points[(at + 1) % count]
+						.minus(polygon.points[at])
+						.length();
+				return length;
+			};
 			const polygons = Math.min(a.length, b.length);
 			for (let at = 0; at < polygons; ++at) {
 				const subA = a[at];
@@ -782,8 +1119,20 @@ namespace cool {
 				const count = Math.min(subA.points.length, subB.points.length);
 				if (!count) continue;
 				const edges = subA.closed ? count : count - 1;
+				const lengthA = lengthOf(subA);
+				const lengthB = lengthOf(subB);
+				const perLengthA = Scene3D.nearZero(lengthA) ? 1 : 1 / lengthA;
+				const perLengthB = Scene3D.nearZero(lengthB) ? 1 : 1 / lengthB;
+				let wayA = 0;
+				let wayB = 0;
 				for (let edge = 0; edge < edges; ++edge) {
 					const next = (edge + 1) % count;
+					const startA = wayA * perLengthA;
+					wayA += subA.points[next].minus(subA.points[edge]).length();
+					const endA = wayA * perLengthA;
+					const startB = wayB * perLengthB;
+					wayB += subB.points[next].minus(subB.points[edge]).length();
+					const endB = wayB * perLengthB;
 					target.push({
 						face: new PolyPolygon3D([
 							new Polygon3D([
@@ -804,6 +1153,17 @@ namespace cool {
 									],
 								]
 							:	null,
+						textures:
+							withTextures ?
+								[
+									[
+										{ x: startA, y: textureStart },
+										{ x: startB, y: textureStop },
+										{ x: endB, y: textureStop },
+										{ x: endA, y: textureStart },
+									],
+								]
+							:	null,
 					});
 				}
 			}
@@ -815,8 +1175,9 @@ namespace cool {
 			polygons: NormalPolyPolygon,
 			flip: boolean,
 			withNormals: boolean,
+			withTextures: boolean = false,
 		): LitFace3D {
-			const turned = (list: Point3D[]): Point3D[] =>
+			const turned = <T>(list: T[]): T[] =>
 				flip && list.length > 1 ? [list[0], ...list.slice(1).reverse()] : list;
 			return {
 				face: new PolyPolygon3D(
@@ -829,10 +1190,27 @@ namespace cool {
 					withNormals ?
 						polygons.map((polygon: NormalPolygon) => turned(polygon.normals))
 					:	null,
+				textures:
+					withTextures ?
+						polygons.map((polygon: NormalPolygon) => turned(polygon.textures))
+					:	null,
 			};
 		}
 
-		/// extractPlanesFromSlice of the engine, for the faces and their normals.
+		/// A lid with the texture laid straight over that box, as the engine lays it.
+		private static lidTextures(polygons: NormalPolyPolygon, box: Box3D): void {
+			for (const polygon of polygons)
+				polygon.textures = Scene3D.parallelTextures(
+					polygon.points,
+					polygon.textures,
+					box,
+					true,
+					true,
+				);
+		}
+
+		/// extractPlanesFromSlice of the engine, for the faces, their normals and, where asked,
+		/// their object specific texture coordinates.
 		private static planesFromSlices(
 			slices: Slice3D[],
 			createNormals: boolean,
@@ -841,6 +1219,10 @@ namespace cool {
 			closed: boolean,
 			smoothNormalsMix: number,
 			smoothLidsMix: number,
+			createTextures: boolean = false,
+			textureTransform: (texture: TexturePoint) => TexturePoint = (
+				texture: TexturePoint,
+			) => texture,
 		): LitFace3D[] {
 			const fill: LitFace3D[] = [];
 			const edgeRounding: LitFace3D[] = [];
@@ -850,8 +1232,43 @@ namespace cool {
 			const of = (at: number): NormalPolyPolygon =>
 				Scene3D.normalPolyPolygon(slices[at].outline);
 
+			// the texture runs down the body by the way from the middle of one slice to the
+			// next; a lid takes it straight over the box of the first or the last slice
+			let perHeight = 1;
+			const heights: number[] = [];
+			const rangeFront = Scene3D.boxOf(slices[0].outline.polygons);
+			let rangeBack = Scene3D.boxOf(slices[count - 1].outline.polygons);
+			if (createTextures) {
+				if (rangeBack.maxZ - rangeBack.minZ > rangeBack.maxX - rangeBack.minX) {
+					// the last slice is turned so its depth is bigger than its width: the
+					// texture runs across its depth
+					const swapped = new Box3D();
+					swapped.minX = rangeBack.minZ;
+					swapped.maxX = rangeBack.maxZ;
+					swapped.minY = rangeBack.minY;
+					swapped.maxY = rangeBack.maxY;
+					swapped.minZ = rangeBack.minX;
+					swapped.maxZ = rangeBack.maxX;
+					rangeBack = swapped;
+				}
+				let middle = rangeFront.middle();
+				for (let at = 0; at < loops; ++at) {
+					const nextMiddle = Scene3D.boxOf(
+						slices[(at + 1) % count].outline.polygons,
+					).middle();
+					heights.push(nextMiddle.minus(middle).length());
+					middle = nextMiddle;
+				}
+				const height = heights.reduce(
+					(sum: number, one: number) => sum + one,
+					0,
+				);
+				if (!Scene3D.nearZero(height)) perHeight = 1 / height;
+			}
+
 			if (!loops) {
 				const front = of(0);
+				if (createTextures) Scene3D.lidTextures(front, rangeFront);
 				if (createNormals)
 					Scene3D.setNormal(
 						front,
@@ -859,14 +1276,18 @@ namespace cool {
 							Scene3D.planeNormal(front[0].points).times(-1)
 						:	new Point3D(0, 0, -1),
 					);
-				fill.push(Scene3D.lidFace(front, true, createNormals));
+				fill.push(Scene3D.lidFace(front, true, createNormals, createTextures));
 				return fill;
 			}
 
+			let heightAt = 0;
 			for (let at = 0; at < loops; ++at) {
 				const sliceA = slices[at];
 				const sliceB = slices[(at + 1) % count];
-				if (sliceA.kind !== 'regular' || sliceB.kind !== 'regular') continue;
+				if (sliceA.kind !== 'regular' || sliceB.kind !== 'regular') {
+					if (createTextures) heightAt += heights[at];
+					continue;
+				}
 				let polA = of(at);
 				let polB = of((at + 1) % count);
 				if (createNormals) Scene3D.inBetweenNormals(polB, polA);
@@ -878,6 +1299,7 @@ namespace cool {
 					if (slices[indexPrevious].kind === 'front') {
 						const front = of(indexPrevious);
 						const slant = !Scene3D.samePoints(polAA, previous);
+						if (createTextures) Scene3D.lidTextures(front, rangeFront);
 						if (createNormals) {
 							Scene3D.setNormal(
 								front,
@@ -907,9 +1329,16 @@ namespace cool {
 								edgeRounding,
 								polAA,
 								previous,
+								createTextures ? heightAt * perHeight : 0,
+								createTextures ?
+									(heightAt - heights[(at + loops - 1) % loops]) * perHeight
+								:	0,
 								createNormals,
+								createTextures,
 							);
-						fill.push(Scene3D.lidFace(front, true, createNormals));
+						fill.push(
+							Scene3D.lidFace(front, true, createNormals, createTextures),
+						);
 					} else if (
 						createNormals &&
 						smoothNormals &&
@@ -927,6 +1356,7 @@ namespace cool {
 					if (slices[indexNext].kind === 'back') {
 						const back = of(indexNext);
 						const slant = !Scene3D.samePoints(polBB, next);
+						if (createTextures) Scene3D.lidTextures(back, rangeBack);
 						if (createNormals) {
 							Scene3D.setNormal(
 								back,
@@ -951,56 +1381,80 @@ namespace cool {
 							}
 						}
 						if (slant)
-							Scene3D.inBetweenFill(edgeRounding, next, polBB, createNormals);
-						fill.push(Scene3D.lidFace(back, false, createNormals));
+							Scene3D.inBetweenFill(
+								edgeRounding,
+								next,
+								polBB,
+								createTextures ?
+									(heightAt + heights[at] + heights[(at + 1) % loops]) *
+										perHeight
+								:	0,
+								createTextures ? (heightAt + heights[at]) * perHeight : 0,
+								createNormals,
+								createTextures,
+							);
+						fill.push(
+							Scene3D.lidFace(back, false, createNormals, createTextures),
+						);
 					} else if (createNormals && smoothNormals && indexNext !== at) {
 						Scene3D.inBetweenNormals(next, polBB);
 						Scene3D.mixNormals(polB, polBB, 0.5);
 					}
 				}
 
-				Scene3D.inBetweenFill(edgeRounding, polB, polA, createNormals);
+				Scene3D.inBetweenFill(
+					edgeRounding,
+					polB,
+					polA,
+					createTextures ? (heightAt + heights[at]) * perHeight : 0,
+					createTextures ? heightAt * perHeight : 0,
+					createNormals,
+					createTextures,
+				);
+				if (createTextures) heightAt += heights[at];
 			}
+
+			// the faces between the slices take the texture as the object lays it
+			if (createTextures)
+				for (const one of edgeRounding)
+					one.textures =
+						one.textures?.map((textures: TexturePoint[]) =>
+							textures.map(textureTransform),
+						) ?? null;
 			return fill.concat(edgeRounding);
 		}
 
-		/// The lines of the 3D objects of a scene that have a line, as the scene's camera sees
-		/// them. Null where the scene has no camera.
-		static linesInTheView(
-			data: VectorPrimitivesData,
-			sceneId: number,
-		): Scene3DLines[] | null {
-			const members = Scene3D.membersOf(data, sceneId);
-			const orientation = Matrix3D.fromArray(
-				data.objects.get(sceneId)?.scene3D?.orientation,
-			);
-			if (!members || !orientation) return null;
-
-			const lines: Scene3DLines[] = [];
-			for (const member of members) {
-				if (!member.primitive.line) continue;
-				const toTheEye = member.toScene.then(orientation);
-				const own = Scene3D.linesOf(member.primitive);
-				// the width of the line is in twips; its tube lies round the line after the object's
-				// own transform made it its size, and grows with the transforms after that
-				const width = member.primitive.line.width / Scene3D.twipsPerUnit;
-				const ownScale = Scene3D.scaleOf(
-					Matrix3D.fromArray(member.primitive.transform) ?? Matrix3D.IDENTITY,
-				);
-				const laterScale = Scene3D.scaleOf(toTheEye) / (ownScale || 1);
-				lines.push({
-					primitive: member.primitive,
-					seen: own.map((line: Polygon3D) => line.transformed(member.toView)),
-					inTheEye: own.map((line: Polygon3D) => line.transformed(toTheEye)),
-					radius: (width / 2) * laterScale,
+		/*
+			The lines of a 3D object that has a line, in the space of its primitive. The width and
+			the dashes are in twips; the engine lays both on the line after the primitive's own
+			transform made it its size, and they grow with the transforms after that, so the radius
+			here is the one that transform makes the width. Null for an object without a line.
+		*/
+		static ownLines(primitive: Primitive3D): Scene3DOwnLines | null {
+			if (!primitive.line) return null;
+			const look = new LineLook(primitive.line);
+			let lines = Scene3D.linesOf(primitive);
+			const width = look.width / Scene3D.twipsPerUnit;
+			const ownTransform =
+				Matrix3D.fromArray(primitive.transform) ?? Matrix3D.IDENTITY;
+			const ownScale = Scene3D.scaleOf(ownTransform) || 1;
+			const back = ownTransform.invert();
+			if (look.isDashed() && back)
+				lines = lines.flatMap((line: Polygon3D) => {
+					const dashes: Polygon3D[] = [];
+					line.transformed(ownTransform).applyLineDashing(
+						look.dashes.map((length: number) => length / Scene3D.twipsPerUnit),
+						look.dashesLength / Scene3D.twipsPerUnit,
+						(dash: Polygon3D) => dashes.push(dash.transformed(back)),
+					);
+					return dashes;
 				});
-			}
-			return lines;
+			return { lines: lines, radius: width / 2 / ownScale, look: look };
 		}
 
 		/// How much a transform makes a length grow, over all directions: the cube root of the
 		/// change of a volume.
-		private static scaleOf(transform: Matrix3D): number {
+		static scaleOf(transform: Matrix3D): number {
 			const at = (row: number, column: number): number =>
 				transform.get(row, column);
 			const volume =

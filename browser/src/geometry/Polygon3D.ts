@@ -70,6 +70,29 @@ namespace cool {
 			);
 		}
 
+		/// Lays the dashes of the pattern along the polygon as basegfx does in 3D, each dash to
+		/// onDash as an open polygon; see applyLineDashing in LineDashing.ts.
+		applyLineDashing(
+			pattern: number[],
+			patternLength: number,
+			onDash: (dash: Polygon3D) => void,
+		): void {
+			cool.applyLineDashing(
+				this.points,
+				this.closed,
+				pattern,
+				patternLength,
+				6553.5 * 2,
+				{
+					lengthOf: (from: Point3D, to: Point3D): number =>
+						to.minus(from).length(),
+					between: (from: Point3D, to: Point3D, share: number): Point3D =>
+						from.towards(to, share),
+				},
+				(points: Point3D[]) => onDash(new Polygon3D(points, false)),
+			);
+		}
+
 		reversed(): Polygon3D {
 			return new Polygon3D(this.points.slice().reverse(), this.closed);
 		}

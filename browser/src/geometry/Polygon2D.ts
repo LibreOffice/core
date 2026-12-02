@@ -38,6 +38,36 @@ namespace cool {
 			);
 		}
 
+		/// Lays the dashes of the pattern along the polygon as basegfx does in 2D, each dash to
+		/// onDash and each gap to onGap as an open polygon; see applyLineDashing in LineDashing.ts.
+		applyLineDashing(
+			pattern: number[],
+			patternLength: number,
+			onDash: (dash: Polygon2D) => void,
+			onGap?: (gap: Polygon2D) => void,
+		): void {
+			cool.applyLineDashing(
+				this.points,
+				this.closed,
+				pattern,
+				patternLength,
+				65535 * 2,
+				{
+					lengthOf: (from: Point, to: Point): number =>
+						Math.hypot(to.x - from.x, to.y - from.y),
+					between: (from: Point, to: Point, share: number): Point =>
+						new Point(
+							from.x + (to.x - from.x) * share,
+							from.y + (to.y - from.y) * share,
+						),
+				},
+				(points: Point[]) => onDash(new Polygon2D(points, false)),
+				onGap ?
+					(points: Point[]) => onGap(new Polygon2D(points, false))
+				:	undefined,
+			);
+		}
+
 		reversed(): Polygon2D {
 			return new Polygon2D(this.points.slice().reverse(), this.closed);
 		}

@@ -331,8 +331,21 @@ namespace cool {
 		/// over its lids
 		smoothNormals?: boolean;
 		smoothLids?: boolean;
-		fill?: { color: string; transparence?: number; kind?: string };
-		line?: { color: string; width: number; transparence?: number };
+		/// the size the texture of the fill spans, in hundredths of a millimetre
+		textureSize?: number[];
+		/// the fill, with the texture over the object in the form the 2D primitives send it: one
+		/// of a gradient, a hatch and a picture, and a transparence gradient over any of them
+		fill?: {
+			color: string;
+			transparence?: number;
+			kind?: string;
+			gradient?: GradientAttribute;
+			hatch?: HatchAttribute;
+			fillGraphic?: FillGraphicAttribute;
+			alphaGradient?: GradientAttribute;
+		};
+		/// the look of the line, what differs from the defaults (LineLook)
+		line?: LineLookValues;
 		/// how the light falls on the object and how a texture lies on it
 		surface?: {
 			normalsKind?: number;

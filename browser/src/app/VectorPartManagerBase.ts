@@ -429,6 +429,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		// Every request names its page by id, and the answer names it back.
 		const partId = values.partId;
 		if (partId === undefined) return;
+		cool.LineLook.takeDefaults(values.lineLookDefaults);
 		this._pageRequests.answered(partId);
 		if (this._answersToLeaveOut.delete(partId)) return;
 
