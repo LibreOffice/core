@@ -7292,6 +7292,50 @@ static void finishAccountNavigation(int accountTabId,
         account->isFirstPageLoaded = true;
 }
 
+// WebView2 saves a download that is a new window's first load, as Qt does.
+static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEventArgs* args)
+{
+    DocumentTab* account = findTab(accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The account window closed before its download started");
+        return;
+    }
+
+    // A window from window.open('') has no load of its own when the page writes into it.
+    if (!account->isOpenedByPage || account->isFirstPageLoaded || account->isOpenedEmpty)
+        return;
+
+    wil::com_ptr<ICoreWebView2DownloadOperation> download;
+    if (FAILED(args->get_DownloadOperation(&download)) || !download)
+    {
+        LOG_ERR("A new window's download has no operation");
+        return;
+    }
+
+    // Closing the window would cancel the download, so the window closes once it ends.
+    const auto closeWhenDone = [accountTabId](ICoreWebView2DownloadOperation* sender, IUnknown*) {
+        COREWEBVIEW2_DOWNLOAD_STATE state = COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS;
+        sender->get_State(&state);
+        if (state == COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS)
+            return S_OK;
+
+        if (state == COREWEBVIEW2_DOWNLOAD_STATE_INTERRUPTED)
+            LOG_WRN("A new window's download was interrupted");
+
+        if (DocumentTab* opened = findTab(accountTabId))
+            PostMessageW(opened->hWnd, WM_CLOSE, 0, 0);
+
+        return S_OK;
+    };
+
+    const auto handler = Microsoft::WRL::Callback<ICoreWebView2StateChangedEventHandler>(closeWhenDone);
+
+    LOG_INF("A new window's first load is a download, so WebView2 saves it");
+    EventRegistrationToken token;
+    download->add_StateChanged(handler.Get(), &token);
+}
+
 // onReady gets the window before its web view loads, or null when it fails to open.
 static void makeAccountWindow(const std::string& origin, const std::function<void(DocumentTab*)>& onReady)
 {
@@ -7410,6 +7454,18 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                                     -> HRESULT
                                 {
                                     askForLogin(accountTabId, args);
+                                    return S_OK;
+                                })
+                                .Get(),
+                            &token);
+
+                        webView22->add_DownloadStarting(
+                            Microsoft::WRL::Callback<ICoreWebView2DownloadStartingEventHandler>(
+                                [accountTabId](ICoreWebView2*,
+                                               ICoreWebView2DownloadStartingEventArgs* args)
+                                    -> HRESULT
+                                {
+                                    handOverDownload(accountTabId, args);
                                     return S_OK;
                                 })
                                 .Get(),
