@@ -306,6 +306,10 @@ protected:
 
     virtual void lcl_endFastElement(Token_t Element) override;
 
+    virtual cpo::uno::Reference<css::xml::sax::XFastContextHandler> lcl_createFastChildContext(
+        Token_t Element,
+        const cpo::uno::Reference<css::xml::sax::XFastAttributeList>& Attribs) override;
+
 private:
 
     bool mbResolve;

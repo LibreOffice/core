@@ -1015,6 +1015,23 @@ CPPUNIT_TEST_FIXTURE(Test, testShapeTextDistancesSurviveASave)
                          xReloaded->getPropertyValue(u"TextUpperDistance"_ustr).get<sal_Int32>());
 }
 
+// A diagram that refers to its parts with a:relIds, in the main DrawingML namespace, is read, and
+// it is saved to DOCX with dgm:relIds and the text of its nodes.
+CPPUNIT_TEST_FIXTURE(Test, testDiagramReferenceInMainNamespace)
+{
+    createSwDoc("smartart-relids-main-namespace.docx");
+
+    // Without the fix in place, this test would have failed,
+    // because the diagram was omitted
+    CPPUNIT_ASSERT_EQUAL(1, getShapes());
+
+    save(TestFilter::DOCX);
+    xmlDocUniquePtr pDocument = parseExport(u"word/document.xml"_ustr);
+    assertXPath(pDocument, "//a:graphicData/dgm:relIds", 1);
+    xmlDocUniquePtr pData = parseExport(u"word/diagrams/data1.xml"_ustr);
+    assertXPath(pData, "//a:t[.='One']", 1);
+}
+
 } // end of anonymous namespace
 CPPUNIT_PLUGIN_IMPLEMENT();
 

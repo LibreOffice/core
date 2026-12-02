@@ -63,6 +63,16 @@ using namespace ::cpo;
 using namespace oox;
 using namespace ::com::sun::star::xml::sax;
 
+namespace
+{
+/// Returns the token of dgm:relIds for a:relIds, and nElement for every other element.
+/// Some old Word version put the reference to the parts of a diagram in the main DrawingML namespace.
+Token_t correctDiagramReferenceToken(Token_t nElement)
+{
+    return nElement == A_TOKEN(relIds) ? DGM_TOKEN(relIds) : nElement;
+}
+}
+
 /*
   class OOXMLFastContextHandler
  */
@@ -1081,6 +1091,16 @@ void OOXMLFastContextHandlerProperties::lcl_endFastElement
     }
 }
 
+uno::Reference<xml::sax::XFastContextHandler>
+OOXMLFastContextHandlerProperties::lcl_createFastChildContext(
+    Token_t Element, const uno::Reference<xml::sax::XFastAttributeList>& Attribs)
+{
+    // The reference to the parts of a diagram is read as dgm:relIds in both "a" and "dgm" namespaces
+    if (getId() == NS_ooxml::LN_CT_GraphicalObject_graphicData)
+        Element = correctDiagramReferenceToken(Element);
+    return OOXMLFastContextHandler::lcl_createFastChildContext(Element, Attribs);
+}
+
 OOXMLValue OOXMLFastContextHandlerProperties::getValue() const
 {
     return OOXMLValue::createPropertySet(mpPropertySet);
@@ -1777,6 +1797,8 @@ void OOXMLFastContextHandlerShape::lcl_startFastElement
 {
     startAction();
 
+    // a:relIds is passed to the shape context as dgm:relIds
+    Element = correctDiagramReferenceToken(Element);
     if (mrShapeContext.is())
     {
         if (Element == DGM_TOKEN(relIds) || Element == WPC_TOKEN(wpc))
@@ -1916,6 +1938,8 @@ void OOXMLFastContextHandlerShape::lcl_endFastElement
     if (!isForwardEvents())
         return;
 
+    // a:relIds is passed to the shape context as dgm:relIds
+    Element = correctDiagramReferenceToken(Element);
     if (mrShapeContext.is())
     {
         mrShapeContext->endFastElement(Element);
