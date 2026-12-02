@@ -803,10 +803,13 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 				this._viewState.onViewPositionMsg(textMsg);
 		}
 		else if (textMsg.startsWith('status:') || textMsg.startsWith('statusupdate:')) {
+			const oldModes = app.activeDocument.activeModes.join();
+			const oldPart = this.getSelectedPart();
 			this._onStatusMsg(textMsg);
 
-			// update tiles and selection because mode could be changed
-			RenderManager.update();
+			// Update tiles when the mode or part changed.
+			if (oldModes !== app.activeDocument.activeModes.join() || oldPart !== this.getSelectedPart())
+				RenderManager.update();
 			OtherViewGraphicSelectionSection.updateVisibilities();
 			TextCursorSection.updateVisibilities();
 		}
