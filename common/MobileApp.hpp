@@ -73,6 +73,8 @@ public:
     // Set for a document that is open in an integrator's editor frame (whose page comes from the
     // remote server's origin):
     bool inEditorFrame = false;
+    // The origin of the remote server whose page is in the editor frame (empty when not known):
+    std::string remoteOrigin;
 };
 
 #if !ENABLE_WOPI

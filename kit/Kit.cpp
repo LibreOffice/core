@@ -2745,8 +2745,11 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
     // is gone):
     DocumentData const * const data = DocumentData::getIfExists(_mobileAppDocId);
     std::string const remoteDocument = data == nullptr || data->inEditorFrame ? "true" : "";
+    std::string const remoteOrigin
+        = data != nullptr && data->inEditorFrame ? data->remoteOrigin : "";
 #else
     std::string const remoteDocument;
+    std::string const remoteOrigin;
 #endif
 
     // Server-controlled load options. The client cannot set these, so they are
@@ -2763,6 +2766,7 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
         { "Timezone", userTimezone },
         { "VectorRendering", vectorRendering },
         { "RemoteDocument", remoteDocument },
+        { "RemoteOrigin", remoteOrigin },
     };
 
     std::string options;
