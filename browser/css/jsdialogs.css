@@ -1423,6 +1423,42 @@ input[type='checkbox']:checked.autofilter, .jsdialog input[type='checkbox']:chec
 	width: 100%;
 }
 
+/* A flat list with one selection element and one text in each row. A row is a
+   line of fixed height that is laid out on its own, and the rows away from the
+   visible part of the list are skipped, so a list of thousands of rows costs
+   about as much as a short one. */
+.ui-treeview.ui-treeview-simple-list {
+	display: block;
+	/* --treeview-longest-entry: the length of the longest text - set inside JS */
+	contain: inline-size;
+	/* A character of running text is narrower than the digit that 1ch measures. */
+	contain-intrinsic-inline-size: calc(var(--treeview-longest-entry, 20) * 0.85ch + 50px);
+}
+
+.ui-treeview.ui-treeview-simple-list > .ui-treeview-entry {
+	--treeview-entry-height: calc(var(--default-height) + 2 * var(--treeview-entry-border-width));
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: var(--treeview-entry-height);
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto var(--treeview-entry-height);
+}
+
+.ui-treeview.ui-treeview-simple-list > .ui-treeview-entry > div:first-child {
+	flex: none;
+	margin-inline-end: 0;
+}
+
+.ui-treeview.ui-treeview-simple-list > .ui-treeview-entry > div:last-child {
+	display: block;
+	flex: 1 1 0;
+	min-width: 0;
+	margin-inline-end: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 .ui-treeview-entry div.mobile-wizard {
 	line-height: 40px;
 	padding-left: 10px;
@@ -2750,19 +2786,6 @@ img.ui-combobox-value-preview {
 }
 
 /* Autofilter dropdown */
-
-/* start: layouting has less cost when we have thousands of entries */
-/* A row the search box filters out carries the hidden class. Leaving such a row
-   out here lets its display: none win, as both declarations are important and
-   the more specific selector would otherwise take it. */
-.autofilter.ui-treeview-entry:not(.ui-treeview-tree):not(.hidden) {
-	display: table-row !important;
-}
-.autofilter.ui-treeview-entry:not(.ui-treeview-tree) > div,
-.autofilter.ui-treeview-entry:not(.ui-treeview-tree) > div:last-child {
-	display: table-cell !important;
-}
-/* end: layouting optimization */
 
 #mobile-wizard #toggle_all.checkbutton + #select_current {
 	background: url('images/lc_checkbox.svg') no-repeat center;

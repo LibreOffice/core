@@ -201,6 +201,26 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'AutoFilter', function() {
 		cy.cGet('#check_list_box :nth-child(3 of .ui-treeview-entry) > div > input').should('be.disabled');
 
 	});
+
+	it('A row of the check list holds its checkbox and its text on one line', function () {
+		calcHelper.openAutoFilterMenu();
+		cy.cGet('#check_list_box .ui-treeview-entry').should(function(rows) {
+			expect(rows.length).to.be.greaterThan(0);
+			const height = rows[0].getBoundingClientRect().height;
+			expect(height).to.be.greaterThan(0);
+			rows.each(function(index, row) {
+				const rowBox = row.getBoundingClientRect();
+				const checkbox = row.querySelector('input').getBoundingClientRect();
+				const text = row.querySelector('label').getBoundingClientRect();
+				expect(rowBox.height, 'height of row ' + index).to.equal(height);
+				expect(checkbox.top, 'checkbox top in row ' + index).to.be.at.least(rowBox.top);
+				expect(checkbox.bottom, 'checkbox bottom in row ' + index).to.be.at.most(rowBox.bottom);
+				expect(text.left, 'text after the checkbox in row ' + index).to.be.at.least(checkbox.right);
+				expect(text.top, 'text top in row ' + index).to.be.at.least(rowBox.top);
+				expect(text.bottom, 'text bottom in row ' + index).to.be.at.most(rowBox.bottom);
+			});
+		});
+	});
 });
 
 

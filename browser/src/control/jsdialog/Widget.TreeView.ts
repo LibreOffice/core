@@ -82,6 +82,9 @@ class TreeViewControl {
 	_hasExpanderColumn: boolean;
 	_hasIcon: boolean;
 	_toggleColumns: Set<number> = new Set<number>();
+	// A flat list of rows that hold one selection element and one text. Each row
+	// is laid out on its own, so the cost of a row is the same for any list length.
+	_isSimpleList: boolean;
 	_isNavigator: boolean;
 	_singleClickActivate: boolean;
 	_filterTimer: ReturnType<typeof setTimeout>;
@@ -189,6 +192,46 @@ class TreeViewControl {
 				if (column.toggle !== undefined) columns.add(index);
 			});
 		return columns;
+	}
+
+	static isSimpleList(data: TreeWidgetJSON): boolean {
+		if (TreeViewControl.isRealTree(data) || TreeViewControl.isMenu(data))
+			return false;
+		if (data.headers && data.headers.length > 0) return false;
+		if (data.customEntryRenderer || data.highlightTerm !== undefined)
+			return false;
+		if (!data.entries || !data.entries.length) return false;
+
+		let hasState = false;
+		for (const entry of data.entries) {
+			if (entry.children && entry.children.length) return false;
+			if (!entry.columns || entry.columns.length !== 1) return false;
+			const column = entry.columns[0];
+			if (
+				column.customEntryRenderer ||
+				column.toggle !== undefined ||
+				column.collapsed !== undefined ||
+				column.expanded !== undefined ||
+				column.collapsedimage !== undefined ||
+				column.expandedimage !== undefined
+			)
+				return false;
+			if (entry.state !== undefined) hasState = true;
+		}
+
+		return hasState;
+	}
+
+	// The number of characters in the longest text of the entries.
+	static getLongestTextLength(data: TreeWidgetJSON): number {
+		let longest = 0;
+		for (const entry of data.entries || []) {
+			const column = entry.columns && entry.columns[0];
+			const text =
+				column && column.text !== undefined ? column.text : entry.text;
+			if (text && text.length > longest) longest = text.length;
+		}
+		return longest;
 	}
 
 	findEntryWithRow(
@@ -575,7 +618,8 @@ class TreeViewControl {
 		tr.setAttribute('role', rowRole);
 
 		const dummyColumns = this.getLeadingColumns();
-		tr.style.gridColumn = '1 / ' + (this._columns + dummyColumns + 1);
+		if (!this._isSimpleList)
+			tr.style.gridColumn = '1 / ' + (this._columns + dummyColumns + 1);
 		if (this._columns + dummyColumns + 1 > this._maxColumnsIncludingState) {
 			this._maxColumnsIncludingState = this._columns + dummyColumns + 1;
 		}
@@ -701,6 +745,33 @@ class TreeViewControl {
 		});
 	}
 
+	// Shows the whole text of a row as a tooltip while the pointer is over a row
+	// that is too narrow for its text. The row is measured when the pointer
+	// enters it, so building the list reads no geometry.
+	private setupSimpleListTooltips(map: MapInterface) {
+		if (!map.tooltip) return;
+
+		const rowOf = (target: EventTarget | null): HTMLElement | null => {
+			const element = target as HTMLElement;
+			return element && element.closest ?
+					element.closest('.ui-treeview-entry')
+				:	null;
+		};
+
+		this._container.addEventListener('mouseover', (event: MouseEvent) => {
+			const row = rowOf(event.target);
+			if (!row || row === rowOf(event.relatedTarget)) return;
+			const cell = row.lastElementChild as HTMLElement;
+			if (!cell || cell.scrollWidth <= cell.clientWidth) return;
+			cell.dataset.cooltip = cell.innerText;
+			map.tooltip.beginShow(cell);
+		});
+		this._container.addEventListener('mouseout', (event: MouseEvent) => {
+			const row = rowOf(event.target);
+			if (row && row !== rowOf(event.relatedTarget)) map.tooltip.beginHide();
+		});
+	}
+
 	createExpandableIconCell(
 		parent: HTMLElement,
 		entry: TreeEntryJSON,
@@ -797,7 +868,7 @@ class TreeViewControl {
 				cell.setAttribute('for', selectionElement.id);
 			}
 			cell.innerText = text;
-			this.setupCellTooltip(cell, builder.map);
+			if (!this._isSimpleList) this.setupCellTooltip(cell, builder.map);
 		}
 
 		// in case of non-persistent entries we want to re-render in case of change
@@ -2980,6 +3051,7 @@ class TreeViewControl {
 			this._isRealTree && !!data.headers && data.headers.length > 0;
 		this._hasIcon = TreeViewControl.hasIcon(data);
 		this._toggleColumns = TreeViewControl.getToggleColumns(data);
+		this._isSimpleList = TreeViewControl.isSimpleList(data);
 		this._isNavigator = this.isNavigator(data);
 		this._singleClickActivate = TreeViewControl.isSingleClickActivate(data);
 		this._containerRole =
@@ -3020,6 +3092,15 @@ class TreeViewControl {
 			);
 		if (this._isRealTree && (!data.headers || data.headers.length === 0))
 			window.L.DomUtil.addClass(this._container, 'ui-treeview-tree');
+		if (this._isSimpleList) {
+			window.L.DomUtil.addClass(this._container, 'ui-treeview-simple-list');
+			// The list takes its width from the length of the longest text.
+			this._container.style.setProperty(
+				'--treeview-longest-entry',
+				String(TreeViewControl.getLongestTextLength(data)),
+			);
+			this.setupSimpleListTooltips(builder.map);
+		}
 		// A column of checkboxes is as wide as a checkbox or its header, and
 		// each header sits over its column.
 		if (this._toggleColumns.size) {
