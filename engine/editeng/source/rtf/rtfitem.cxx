@@ -246,7 +246,6 @@ void SvxRTFParser::ReadAttr( int nToken, SfxItemSet* pSet )
             case RTF_SBYS:
             case RTF_CS:
             case RTF_LS:
-            case RTF_ILVL:
                     UnknownAttrToken( nToken );
                     break;
 
@@ -283,6 +282,7 @@ void SvxRTFParser::ReadAttr( int nToken, SfxItemSet* pSet )
                 }
                 break;
 
+            case RTF_ILVL:
             case RTF_LEVEL:
                 if (const TypedWhichId<SfxInt16Item> wid = aPardMap[SID_ATTR_PARA_OUTLLEVEL])
                 {
