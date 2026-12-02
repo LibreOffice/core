@@ -10973,6 +10973,9 @@ void COKitDocumentImpl::sendFormFieldEvent(const char* pArguments)
     if (doc_getDocumentType(this) != COKitDocumentType::TEXT)
             return;
 
+    if (SfxViewShell::IsCurrentKitViewReadOnly())
+        return;
+
     StringMap aMap(jsdialog::jsonToStringMap(pArguments));
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc)
