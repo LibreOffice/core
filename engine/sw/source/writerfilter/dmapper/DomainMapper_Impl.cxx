@@ -3302,11 +3302,11 @@ void DomainMapper_Impl::finishParagraph( const ParagraphPropertyMapPtr& pParaCon
                                 // an inherited w:left was force-inserted
                                 // by DomainMapper::lcl_attribute
                                 const PropertyIds eId = PROP_PARA_LEFT_MARGIN;
-                                assert(pParaContext->isSet(eId) && "where is fallback margin?");
 
                                  // replace "disabled w:leftChars" with direct/inherited w:left
-                                xParaProps->setPropertyValue(getPropertyName(eId),
-                                    pParaContext->getProperty(eId)->second);
+                                if (pParaContext->isSet(eId))
+                                    xParaProps->setPropertyValue(getPropertyName(eId),
+                                        pParaContext->getProperty(eId)->second);
                             }
                         }
 
@@ -3320,9 +3320,9 @@ void DomainMapper_Impl::finishParagraph( const ParagraphPropertyMapPtr& pParaCon
                             {
                                 // replace "disabled w:rightChars" with direct/inherited w:right
                                 const PropertyIds eId = PROP_PARA_RIGHT_MARGIN;
-                                assert(pParaContext->isSet(eId) && "where is fallback margin?");
-                                xParaProps->setPropertyValue(getPropertyName(eId),
-                                    pParaContext->getProperty(eId)->second);
+                                if (pParaContext->isSet(eId))
+                                    xParaProps->setPropertyValue(getPropertyName(eId),
+                                        pParaContext->getProperty(eId)->second);
                             }
                         }
 
@@ -3337,9 +3337,9 @@ void DomainMapper_Impl::finishParagraph( const ParagraphPropertyMapPtr& pParaCon
                                 // replace "disabled hangingChars/firstLineChars"
                                 // with direct/inherited first line indent
                                 const PropertyIds eId = PROP_PARA_FIRST_LINE_INDENT;
-                                assert(pParaContext->isSet(eId) && "where is fallback margin?");
-                                xParaProps->setPropertyValue(getPropertyName(eId),
-                                    pParaContext->getProperty(eId)->second);
+                                if (pParaContext->isSet(eId))
+                                    xParaProps->setPropertyValue(getPropertyName(eId),
+                                        pParaContext->getProperty(eId)->second);
                             }
                         }
 
