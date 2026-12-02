@@ -1163,6 +1163,26 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSilentPrintOfMasterDocWaitsForLin
                          section->getAnchor()->getString());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testRemoteDocumentUpdatesNoLinks)
+{
+    // Given a master document loaded as a document from a remote server:
+    loadFromFile(u"master-cached-sections.odm",
+                 comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // Then it offers no link update:
+    CPPUNIT_ASSERT(!SfxViewFrame::GetFirst(getSwDocShell())->HasInfoBarWithID(u"enablecontent"));
+
+    // And when the links are allowed to be updated, and all of them are updated, then its linked
+    // section still shows the text cached in the document, not its file:
+    getSwDocShell()->AllowLinkUpdate();
+    dispatchCommand(mxComponent, u".uno:UpdateAll"_ustr, {});
+    uno::Reference<text::XTextSectionsSupplier> const sections(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextContent> const section(
+        sections->getTextSections()->getByName(u"Present"_ustr), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"Cached text of the present chapter"_ustr,
+                         section->getAnchor()->getString());
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testFormImageRemoteNotFetched)
 {
     // Form image button with a remote ImageURL must not fetch the
