@@ -127,6 +127,12 @@ public:
     virtual void EndCompleteRedraw(SdrPaintWindow& rPaintWindow, bool bPaintFormLayer,
         sdr::contact::ViewObjectContactRedirector* pRedirector = nullptr) override;
 
+    /** Inserting a control updates the tab order of its form. Between these calls the update is
+        deferred, and ResumeTabOrderUpdate updates each affected form once. Cannot be nested.
+    */
+    void SuspendTabOrderUpdate();
+    void ResumeTabOrderUpdate();
+
     SVX_DLLPRIVATE const OutputDevice* GetActualOutDev() const {return mpActualOutDev;}
     SVX_DLLPRIVATE bool checkUnMarkAll(const cpo::uno::Reference< cpo::uno::XInterface >& _xSource);
 

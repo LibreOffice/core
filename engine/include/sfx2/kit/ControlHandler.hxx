@@ -10,6 +10,7 @@
 #pragma once
 
 #include <sfx2/kit/helper.hxx>
+#include <svx/fmview.hxx>
 #include <svx/svdouno.hxx>
 #include <svx/svditer.hxx>
 #include <vcl/virdev.hxx>
@@ -21,6 +22,7 @@
 #include <com/sun/star/awt/XGraphics.hpp>
 #include <com/sun/star/awt/XView.hpp>
 #include <toolkit/helper/vclunohelper.hxx>
+#include <comphelper/scopeguard.hxx>
 #include <tools/UnitConversion.hxx>
 
 #include <optional>
@@ -146,7 +148,7 @@ public:
         xControlView->draw(aRectanglePx.Left() * scaleX, aRectanglePx.Top() * scaleY);
     }
 
-    static void paintControlTile(const SdrPage* pPage, const SdrView* pDrawView,
+    static void paintControlTile(const SdrPage* pPage, SdrView* pDrawView,
                                  vcl::Window const& rMainWindow, VirtualDevice& rDevice,
                                  Size aOutputSize, tools::Rectangle const& rTileRect)
     {
@@ -166,6 +168,17 @@ public:
         aDeviceMapMode.SetScaleY(scaleY);
         aDeviceMapMode.SetMapUnit(MapUnit::MapPixel);
         rDevice.SetMapMode(aDeviceMapMode);
+
+        // Each control created for this tile would update the tab order of its whole form, which
+        // walks all the controls of the form. Update it once after the tile, as a complete redraw
+        // of the form view does.
+        FmFormView* pFormView = dynamic_cast<FmFormView*>(pDrawView);
+        if (pFormView)
+            pFormView->SuspendTabOrderUpdate();
+        comphelper::ScopeGuard aResumeTabOrderUpdate([pFormView]() {
+            if (pFormView)
+                pFormView->ResumeTabOrderUpdate();
+        });
 
         o3tl::Length eControlUnitLength = MapToO3tlLength(rMainWindow.GetMapMode().GetMapUnit());
         SdrObjListIter aIterator(pPage, SdrIterMode::Flat);

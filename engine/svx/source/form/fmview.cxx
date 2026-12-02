@@ -448,6 +448,18 @@ void FmFormView::EndCompleteRedraw( SdrPaintWindow& rPaintWindow, bool bPaintFor
 }
 
 
+void FmFormView::SuspendTabOrderUpdate()
+{
+    m_pImpl->suspendTabOrderUpdate();
+}
+
+
+void FmFormView::ResumeTabOrderUpdate()
+{
+    m_pImpl->resumeTabOrderUpdate();
+}
+
+
 bool FmFormView::KeyInput(const KeyEvent& rKEvt, vcl::Window* pWin)
 {
     bool bDone = false;
