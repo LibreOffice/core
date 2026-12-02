@@ -1326,8 +1326,14 @@ class RenderGeometrySection extends CanvasSectionObject {
 		const object = data.objects.get(taken);
 		if (!object?.transform) return;
 
+		// an embedded object that is not active, a chart among them, is outlined by its frame:
+		// the outline of what it draws would trace every bar of a big chart
+		const inItsFrame =
+			object.objectKind === 23 && GraphicSelection.inPlaceObject !== taken;
 		let drawn: Path2D | undefined;
-		for (const objectId of RenderGeometrySection.theOnesThatDraw([taken])) {
+		for (const objectId of inItsFrame ?
+			[]
+		:	RenderGeometrySection.theOnesThatDraw([taken])) {
 			// a 3D scene, or a 3D object or scene inside one, is outlined by the shape of its 3D
 			// objects, not by its picture
 			const sceneId = cool.Scene3D.sceneOf(data, objectId);
@@ -1344,7 +1350,7 @@ class RenderGeometrySection extends CanvasSectionObject {
 
 		const shape =
 			drawn ??
-			hit.hit.path ??
+			(inItsFrame ? undefined : hit.hit.path) ??
 			cool.VectorHitTest.pathOfUnitSquare(
 				cool.Matrix2D.fromArray(object.transform),
 			);
