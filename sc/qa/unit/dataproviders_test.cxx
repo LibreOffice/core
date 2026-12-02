@@ -19,9 +19,15 @@
 #include <sortparam.hxx>
 #include <datatransformation.hxx>
 #include <comphelper/embeddedobjectcontainer.hxx>
+#include <comphelper/propertysequence.hxx>
 #include <sfx2/linkmgr.hxx>
 
 #include <memory>
+
+#include <com/sun/star/container/XIndexAccess.hpp>
+#include <com/sun/star/sheet/XDataPilotTable.hpp>
+#include <com/sun/star/sheet/XDataPilotTablesSupplier.hpp>
+#include <com/sun/star/sheet/XSpreadsheetDocument.hpp>
 
 using namespace ::com::sun::star;
 
@@ -39,6 +45,12 @@ public:
     void testTdf169610_SortTransform();
     void testLinkUpdateGate();
     void testDBImportRefreshDeferred();
+    void testLocalDocumentRefreshesDataMapping();
+    void testRemoteDocumentRefreshesNoDataMapping();
+    void testLocalDocumentImportsDatabaseRange();
+    void testRemoteDocumentImportsNoDatabaseRange();
+    void testLocalDocumentReadsPivotTableSource();
+    void testRemoteDocumentReadsNoPivotTableSource();
 
     CPPUNIT_TEST_SUITE(ScDataProvidersTest);
     CPPUNIT_TEST(testCSVImport);
@@ -50,6 +62,12 @@ public:
     CPPUNIT_TEST(testTdf169610_SortTransform);
     CPPUNIT_TEST(testLinkUpdateGate);
     CPPUNIT_TEST(testDBImportRefreshDeferred);
+    CPPUNIT_TEST(testLocalDocumentRefreshesDataMapping);
+    CPPUNIT_TEST(testRemoteDocumentRefreshesNoDataMapping);
+    CPPUNIT_TEST(testLocalDocumentImportsDatabaseRange);
+    CPPUNIT_TEST(testRemoteDocumentImportsNoDatabaseRange);
+    CPPUNIT_TEST(testLocalDocumentReadsPivotTableSource);
+    CPPUNIT_TEST(testRemoteDocumentReadsNoPivotTableSource);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -372,6 +390,109 @@ void ScDataProvidersTest::testDBImportRefreshDeferred()
     pDocShell->GetEmbeddedObjectContainer().setUserAllowsLinkUpdate(true);
     pDBData->Timer::Invoke();
     CPPUNIT_ASSERT_EQUAL(u"Identifier"_ustr, pDoc->GetString(0, 0, 0));
+}
+
+void ScDataProvidersTest::testLocalDocumentRefreshesDataMapping()
+{
+    // Given a document from a local file, with a data mapping:
+    createScDoc("mappinggate.fods");
+    ScDocument* doc = getScDoc();
+    auto& sources = doc->GetExternalDataMapper().getDataSources();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), sources.size());
+    sources[0].setURL(createFileURL(u"csv/mappinggate.csv"));
+
+    // When refreshing the data mapping:
+    sources[0].refresh(doc, true);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then it reads the data:
+    CPPUNIT_ASSERT_EQUAL(u"changed"_ustr, doc->GetString(0, 0, 0));
+}
+
+void ScDataProvidersTest::testRemoteDocumentRefreshesNoDataMapping()
+{
+    // Given a document from a remote server, with a data mapping:
+    loadFromFile(u"mappinggate.fods",
+                 comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+    ScDocument* doc = getScDoc();
+    auto& sources = doc->GetExternalDataMapper().getDataSources();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), sources.size());
+    sources[0].setURL(createFileURL(u"csv/mappinggate.csv"));
+
+    // When refreshing the data mapping:
+    sources[0].refresh(doc, true);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then it reads no data:
+    CPPUNIT_ASSERT_EQUAL(u"unchanged"_ustr, doc->GetString(0, 0, 0));
+}
+
+void ScDataProvidersTest::testLocalDocumentImportsDatabaseRange()
+{
+    // Given a document from a local file, with a database range that imports a registered data
+    // source:
+    createScDoc("dbimportrefresh.fods");
+
+    // When refreshing the database range:
+    dispatchCommand(mxComponent, u".uno:DataAreaRefresh"_ustr, {});
+
+    // Then it imports the data:
+    CPPUNIT_ASSERT_EQUAL(u"Identifier"_ustr, getScDoc()->GetString(0, 0, 0));
+}
+
+void ScDataProvidersTest::testRemoteDocumentImportsNoDatabaseRange()
+{
+    // Given a document from a remote server, with a database range that imports a registered data
+    // source:
+    loadFromFile(u"dbimportrefresh.fods",
+                 comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // When refreshing the database range:
+    dispatchCommand(mxComponent, u".uno:DataAreaRefresh"_ustr, {});
+
+    // Then it imports no data:
+    CPPUNIT_ASSERT_EQUAL(u"unchanged"_ustr, getScDoc()->GetString(0, 0, 0));
+}
+
+void ScDataProvidersTest::testLocalDocumentReadsPivotTableSource()
+{
+    // Given a document from a local file, with a pivot table whose source is a registered data
+    // source:
+    createScDoc("pivotdatabase.fods");
+    uno::Reference<sheet::XSpreadsheetDocument> const document(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexAccess> const sheets(document->getSheets(),
+                                                         uno::UNO_QUERY_THROW);
+    uno::Reference<sheet::XDataPilotTablesSupplier> const supplier(sheets->getByIndex(0),
+                                                                   uno::UNO_QUERY_THROW);
+    uno::Reference<sheet::XDataPilotTable> const table(
+        supplier->getDataPilotTables()->getByName(u"DataPilot1"_ustr), uno::UNO_QUERY_THROW);
+
+    // When refreshing the pivot table:
+    table->refresh();
+
+    // Then it reads the data source:
+    CPPUNIT_ASSERT_EQUAL(u"Identifier"_ustr, getScDoc()->GetString(0, 0, 0));
+}
+
+void ScDataProvidersTest::testRemoteDocumentReadsNoPivotTableSource()
+{
+    // Given a document from a remote server, with a pivot table whose source is a registered data
+    // source:
+    loadFromFile(u"pivotdatabase.fods",
+                 comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+    uno::Reference<sheet::XSpreadsheetDocument> const document(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexAccess> const sheets(document->getSheets(),
+                                                         uno::UNO_QUERY_THROW);
+    uno::Reference<sheet::XDataPilotTablesSupplier> const supplier(sheets->getByIndex(0),
+                                                                   uno::UNO_QUERY_THROW);
+    uno::Reference<sheet::XDataPilotTable> const table(
+        supplier->getDataPilotTables()->getByName(u"DataPilot1"_ustr), uno::UNO_QUERY_THROW);
+
+    // When refreshing the pivot table:
+    table->refresh();
+
+    // Then it reads no data source:
+    CPPUNIT_ASSERT_EQUAL(u"unchanged"_ustr, getScDoc()->GetString(0, 0, 0));
 }
 
 ScDataProvidersTest::ScDataProvidersTest()

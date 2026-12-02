@@ -161,6 +161,11 @@ ScDBDataManager* ExternalDataSource::getDBManager()
 
 void ExternalDataSource::refresh(ScDocument* pDoc, bool bDeterministic)
 {
+    auto const shell = pDoc->GetDocumentShell();
+    if (shell != nullptr && shell->LinkUpdatesRefused()) {
+        return;
+    }
+
     // no DB data available
     if (!mpDBDataManager)
         return;
