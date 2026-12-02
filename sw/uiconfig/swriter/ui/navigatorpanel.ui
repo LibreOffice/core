@@ -570,7 +570,7 @@
                       <object class="GtkToolbar" id="PlaceholderToolbar">
                         <property name="visible">True</property>
                         <property name="sensitive">False</property>
-                        <property name="can-focus">False</property>
+                        <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">start</property>
                         <property name="toolbar-style">icons</property>
@@ -579,7 +579,6 @@
                           <object class="GtkToolButton" id="placeholdertoolbutton">
                             <property name="visible">True</property>
                             <property name="sensitive">False</property>
-                            <property name="can-focus">False</property>
                             <property name="halign">start</property>
                             <property name="valign">start</property>
                             <property name="icon-name">cmd/sc_vfixedline.png</property>
