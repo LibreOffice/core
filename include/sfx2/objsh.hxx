@@ -31,11 +31,13 @@
 #include <svl/poolitem.hxx>
 #include <sot/object.hxx>
 #include <tools/gen.hxx>
+#include <tools/hostfilter.hxx>
 #include <tools/link.hxx>
 
 #include <sfx2/shell.hxx>
 #include <comphelper/embeddedobjectcontainer.hxx>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string_view>
 
@@ -368,7 +370,14 @@ public:
     void                        AllowLinkUpdate();
     // The links of this document are not updated from now on, also when the user allows it:
     void                        RefuseLinkUpdates();
+    // Also when the document is embedded in one whose link updates are refused:
     bool                        LinkUpdatesRefused() const;
+    // The origin of the remote server that a document whose link updates are refused came from
+    // (empty when it is not known):
+    void                        SetRemoteOrigin(OUString const & origin);
+    // A HostFilter::Scope with the remote origin, for a document whose link updates are refused
+    // (also when it is embedded in one), and none otherwise:
+    std::optional<HostFilter::Scope> CreateRemoteDocumentScope() const;
     void                        AddDeferredFormControlImage(
                                     const css::uno::Reference<css::beans::XPropertySet>& rxControl,
                                     const OUString& rURL);
@@ -800,6 +809,8 @@ public:
                     const css::uno::Reference< css::embed::XStorage >& xStorage );
 
     SAL_DLLPRIVATE void InitOwnModel_Impl();
+    // This shell or the closest one that it is embedded in whose link updates are refused, if any:
+    SAL_DLLPRIVATE SfxObjectShell const * GetRemoteDocumentShell() const;
     SAL_DLLPRIVATE void BreakMacroSign_Impl( bool bBreakMacroSing );
     SAL_DLLPRIVATE void CheckSecurityOnLoading_Impl();
     SAL_DLLPRIVATE bool DocumentUIConfigurationHasMacroCalls_Impl();
