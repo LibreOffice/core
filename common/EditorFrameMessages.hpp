@@ -48,6 +48,11 @@ inline constexpr std::string_view REFUSED_UNO_COMMANDS[] = {
     "editlinks", "linkdialog", "managelinks", "updatealllinks", "updatetablelinks",
 };
 
+// The arguments of UNO commands (by name in lower case) that name a file or a URL for the command
+// to read (the editor page sends none, as the engine asks the app for a file itself, except a
+// target in the document for .uno:OpenHyperlink):
+inline constexpr std::string_view FILE_ARGUMENTS[] = { "filename", "linkname", "url" };
+
 /// Bridge calls the editor page makes, by name.
 /// TODO: Qt's CloudAccountPage::callBridge handles these by name; let it use this list too.
 inline constexpr std::string_view ALLOWED_BRIDGE_CALLS[] = {
@@ -100,6 +105,27 @@ inline std::string decodeAsciiEscapes(std::string_view text) {
         decoded.push_back(text[i]);
     }
     return decoded;
+}
+
+// The number of arguments named name in text (a UNO command with its arguments, in lower case), as
+// keys of JSON arguments or as names in a query:
+inline std::size_t countArguments(std::string_view text, std::string_view name) {
+    std::size_t count = 0;
+    for (auto i = text.find(name); i != std::string_view::npos; i = text.find(name, i + 1)) {
+        auto const end = i + name.size();
+        if (i == 0 || end == text.size()) {
+            continue;
+        }
+        if ((text[i - 1] == '?' || text[i - 1] == '&') && (text[end] == ':' || text[end] == '=')) {
+            ++count;
+        } else if (text[i - 1] == '"' && text[end] == '"') {
+            auto const next = text.find_first_not_of(" \t\r\n", end + 1);
+            if (next != std::string_view::npos && text[next] == ':') {
+                ++count;
+            }
+        }
+    }
+    return count;
 }
 
 /// Whether the editor frame may send message, a command followed by its arguments.
@@ -217,6 +243,24 @@ inline bool isAllowed(const std::string& message)
                 LOG_WRN("editor frame: refused: uno " << unoCommand << " names a file");
                 return false;
             }
+        }
+
+        // Allow only an argument in the shape that the editor page sends for a target in the
+        // document:
+        if (name == "openhyperlink" && countArguments(lowerMessage, "url") == 1
+            && lowerMessage.find(R"("url":{"type":"string","value":"#)") != std::string::npos)
+        {
+            return true;
+        }
+        for (std::string_view argument : FILE_ARGUMENTS) {
+            if (countArguments(lowerMessage, argument) != 0) {
+                LOG_WRN("editor frame: refused: uno " << unoCommand << " has a file argument");
+                return false;
+            }
+        }
+        if (name == "insertdoc" && countArguments(lowerMessage, "name") != 0) {
+            LOG_WRN("editor frame: refused: uno " << unoCommand << " has a file argument");
+            return false;
         }
 
         return true;

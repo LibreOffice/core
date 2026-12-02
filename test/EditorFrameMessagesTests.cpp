@@ -32,6 +32,16 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST(testUnoFileArgumentWithEscapesRefused);
     CPPUNIT_TEST(testUnoFileQueryValueRefused);
     CPPUNIT_TEST(testUnoTextWithEscapesAllowed);
+    CPPUNIT_TEST(testUnoPlainPathRefused);
+    CPPUNIT_TEST(testUnoRelativePathRefused);
+    CPPUNIT_TEST(testUnoHttpUrlArgumentRefused);
+    CPPUNIT_TEST(testUnoFileArgumentInQueryRefused);
+    CPPUNIT_TEST(testUnoLinkNameRefused);
+    CPPUNIT_TEST(testUnoInsertDocNameRefused);
+    CPPUNIT_TEST(testUnoTargetInDocumentAllowed);
+    CPPUNIT_TEST(testUnoHyperlinkToPathRefused);
+    CPPUNIT_TEST(testUnoTargetWithSecondUrlRefused);
+    CPPUNIT_TEST(testUnoInsertGraphicWithoutFileAllowed);
     CPPUNIT_TEST(testCannotReadStoredFiles);
     CPPUNIT_TEST(testCannotClearStoredFiles);
     CPPUNIT_TEST(testCanSendEditorCommands);
@@ -101,6 +111,68 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(EditorFrameMessages::isAllowed(
             R"(uno .uno:InsertText {"Text":{"type":"string","value":"caf\u00e9 \u0041\u0042"}})"));
+    }
+
+    void testUnoPlainPathRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            R"(uno .uno:InsertGraphic {"FileName":{"type":"string","value":"/home/user/a.png"}})"));
+    }
+
+    void testUnoRelativePathRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            R"(uno .uno:InsertGraphic {"FileName":{"type":"string","value":"../a.png"}})"));
+    }
+
+    void testUnoHttpUrlArgumentRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            R"(uno .uno:InsertGraphic )"
+            R"({"FileName":{"type":"string","value":"http://10.0.0.1/a.png"}})"));
+    }
+
+    void testUnoFileArgumentInQueryRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "uno .uno:InsertGraphic?FileName:string=%2Fhome%2Fuser%2Fa.png"));
+    }
+
+    void testUnoLinkNameRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            R"(uno .uno:InsertSection {"LinkName":{"type":"string","value":"a.odt"}})"));
+    }
+
+    void testUnoInsertDocNameRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            R"(uno .uno:InsertDoc {"Name":{"type":"string","value":"/home/user/a.odt"}})"));
+    }
+
+    void testUnoTargetInDocumentAllowed() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(EditorFrameMessages::isAllowed(
+            R"(uno .uno:OpenHyperlink {"Name":{"type":"string","value":"URL"},)"
+            R"("URL":{"type":"string","value":"#bookmark"}})"));
+    }
+
+    void testUnoHyperlinkToPathRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            R"(uno .uno:OpenHyperlink {"URL":{"type":"string","value":"/home/user/a.odt"}})"));
+    }
+
+    void testUnoTargetWithSecondUrlRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            R"(uno .uno:OpenHyperlink {"URL":{"type":"string","value":"#bookmark"},)"
+            R"("URL":{"type":"string","value":"/home/user/a.odt"}})"));
+    }
+
+    void testUnoInsertGraphicWithoutFileAllowed() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(EditorFrameMessages::isAllowed("uno .uno:InsertGraphic"));
     }
 
     void testCannotReadStoredFiles() {
