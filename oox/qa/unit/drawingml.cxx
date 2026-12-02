@@ -1217,6 +1217,26 @@ CPPUNIT_TEST_FIXTURE(OoxDrawingmlTest, testSmartArt_cycleColors)
         std::includes(aSeenArrows.begin(), aSeenArrows.end(), aArrows.begin(), aArrows.end()));
 }
 
+CPPUNIT_TEST_FIXTURE(OoxDrawingmlTest, testTdf174728SmartArtPosition)
+{
+    // Given a PPTX containing a SmartArt whose graphicFrame has a non-zero position:
+    loadFromFile(u"tdf174728.pptx");
+
+    uno::Reference<drawing::XDrawPagesSupplier> xDrawPagesSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XDrawPage> xDrawPage(xDrawPagesSupplier->getDrawPages()->getByIndex(0),
+                                                 uno::UNO_QUERY);
+
+    uno::Reference<drawing::XShapes> xGroupShape(xDrawPage->getByIndex(0), uno::UNO_QUERY);
+    uno::Reference<drawing::XShape> xShapeBg(xGroupShape->getByIndex(0), uno::UNO_QUERY);
+
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: (7050,4616)
+    // - Actual  : (0,0)
+    // i.e. the SmartArt position was incorrectly overwritten to (0,0) by extDrawings.
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(7050), xShapeBg->getPosition().X);
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(4616), xShapeBg->getPosition().Y);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
