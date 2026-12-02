@@ -2896,6 +2896,7 @@ static LibreOfficeKitDocument* lo_documentLoadWithOptions(LibreOfficeKit* pThis,
         }
 
         bool const remoteDocument = extractParameter(aOptions, u"RemoteDocument") == "true";
+        OUString const remoteOrigin = extractParameter(aOptions, u"RemoteOrigin");
 
         rtl::Reference<LOKInteractionHandler> const pInteraction(
             new LOKInteractionHandler("load"_ostr, pLib));
@@ -2967,7 +2968,8 @@ static LibreOfficeKitDocument* lo_documentLoadWithOptions(LibreOfficeKit* pThis,
             comphelper::makePropertyValue(u"MacroExecutionMode"_ustr, nMacroExecMode),
             comphelper::makePropertyValue(u"AsTemplate"_ustr, false),
             comphelper::makePropertyValue(u"Silent"_ustr, !aBatch.isEmpty()),
-            comphelper::makePropertyValue(u"RemoteDocument"_ustr, remoteDocument)
+            comphelper::makePropertyValue(u"RemoteDocument"_ustr, remoteDocument),
+            comphelper::makePropertyValue(u"RemoteOrigin"_ustr, remoteOrigin)
         };
 
         /* TODO
