@@ -215,6 +215,124 @@ describe('SlideImportPane', function () {
 		nodeassert.equal(tiles.length, 3);
 	});
 
+	describe('more menu of a source', function () {
+		let menu: { entries: any[]; callback: any };
+		let savedOpen: any;
+		let savedClose: any;
+
+		beforeEach(function () {
+			menu = null;
+			savedOpen = JSDialog.OpenDropdown;
+			savedClose = JSDialog.CloseAllDropdowns;
+			(JSDialog as any).OpenDropdown = (
+				id: string,
+				anchor: any,
+				entries: any[],
+				callback: any,
+			) => {
+				menu = { entries: entries, callback: callback };
+			};
+			(JSDialog as any).CloseAllDropdowns = () => {};
+		});
+
+		afterEach(function () {
+			(JSDialog as any).OpenDropdown = savedOpen;
+			(JSDialog as any).CloseAllDropdowns = savedClose;
+		});
+
+		// The texts of the entries the reader sees on opening the menu of a source.
+		function menuTexts(pane: any, name: string = 'Deck.odp'): string[] {
+			pane.openSourceMenu({ currentTarget: {} }, pane.findSource(name));
+			return menu.entries.map((entry) => entry.text);
+		}
+
+		// The reader opens the menu of a source and chooses the entry with the given text.
+		function choose(pane: any, text: string, name: string = 'Deck.odp'): void {
+			menuTexts(pane, name);
+			const entry = menu.entries.find((e) => e.text === text);
+			nodeassert.ok(entry, 'the menu has no entry ' + text);
+			menu.callback(null, 'selected', null, null, entry);
+		}
+
+		it('offers only select all while no slide is selected', function () {
+			const pane = openPane();
+
+			const texts = menuTexts(pane);
+			nodeassert.ok(texts.indexOf('Select all slides') >= 0);
+			nodeassert.ok(texts.indexOf('Deselect all slides') < 0);
+		});
+
+		it('offers both select all and deselect all while some slides are selected', function () {
+			const pane = openPane();
+			pane.session.setSelection([0, 1]);
+
+			const texts = menuTexts(pane);
+			nodeassert.ok(texts.indexOf('Select all slides') >= 0);
+			nodeassert.ok(texts.indexOf('Deselect all slides') >= 0);
+		});
+
+		it('offers only deselect all once all slides are selected', function () {
+			const pane = openPane();
+			choose(pane, 'Select all slides');
+
+			const texts = menuTexts(pane);
+			nodeassert.ok(texts.indexOf('Deselect all slides') >= 0);
+			nodeassert.ok(texts.indexOf('Select all slides') < 0);
+		});
+
+		it('clears a partial selection on deselect all', function () {
+			const pane = openPane();
+			pane.session.setSelection([1]);
+
+			choose(pane, 'Deselect all slides');
+
+			nodeassert.equal(pane.session.selection.size, 0);
+			nodeassert.ok(menuTexts(pane).indexOf('Deselect all slides') < 0);
+		});
+
+		it('clears every selected slide on deselect all', function () {
+			const pane = openPane();
+			choose(pane, 'Select all slides');
+
+			choose(pane, 'Deselect all slides');
+
+			nodeassert.equal(pane.session.selection.size, 0);
+			nodeassert.ok(menuTexts(pane).indexOf('Select all slides') >= 0);
+		});
+
+		it('offers to select all again after one slide is unticked', function () {
+			const pane = openPane();
+			choose(pane, 'Select all slides');
+
+			pane.toggleSlide(1);
+
+			nodeassert.ok(menuTexts(pane).indexOf('Select all slides') >= 0);
+		});
+
+		it('deselects all of another source and keeps the selection the insert reads', function () {
+			const other = link('2026-11-11T10:00:00Z', 'Other.odp');
+			(app as any).remoteLinks = [link('2026-11-11T10:00:00Z'), other];
+			const pane = openPane();
+			choose(pane, 'Select all slides');
+
+			// The reader moves on to the other source and selects a slide there.
+			pane.toggleSource(pane.findSource('Other.odp'));
+			info(['pX', 'pY'], 'Other.odp');
+			pane.activate(pane.findSource('Other.odp'));
+			pane.session.setSelection([0]);
+
+			choose(pane, 'Deselect all slides');
+
+			// The other source keeps its slide and the insert, and Deck.odp has nothing kept.
+			nodeassert.ok(pane.isActive(pane.findSource('Other.odp')));
+			nodeassert.deepEqual(Array.from(pane.session.selection), [0]);
+			nodeassert.ok(menuTexts(pane).indexOf('Select all slides') >= 0);
+			nodeassert.deepEqual(insertPicked(pane), [
+				command('Other.odp', 'exportslides slides=pX'),
+			]);
+		});
+	});
+
 	it('inserts the picked slide while the saved source has not answered yet', function () {
 		const pane = openPane();
 		pane.session.setSelection([1]);

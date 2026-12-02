@@ -956,6 +956,16 @@ class SlideImportPane {
     return kept ? kept.size : 0;
   }
 
+  // How many slides of a source are selected, counting the kept selection of an inactive source.
+  private selectedSlideCount(source: SlideImportPaneSource): number {
+    const selection =
+      this.isActive(source) ?
+        this.session.selection
+      : this.picks.get(source.key);
+    if (!selection) return 0;
+    return source.slides.filter((slide) => selection.has(slide.index)).length;
+  }
+
   // How many slides this document already took from a source, on their own or
   // in a linked section. A plain copy records no source, so the count speaks
   // for linked slides alone and says nothing at all when there are none.
@@ -1729,11 +1739,19 @@ class SlideImportPane {
         text: _('Reload slides'),
       });
 
-    if (source.slides.length)
+    // With some slides selected, the menu offers both entries.
+    const selectedCount = this.selectedSlideCount(source);
+    if (selectedCount < source.slides.length)
       entries.push({
         id: 'selectall',
         type: 'comboboxentry',
         text: _('Select all slides'),
+      });
+    if (selectedCount > 0)
+      entries.push({
+        id: 'deselectall',
+        type: 'comboboxentry',
+        text: _('Deselect all slides'),
       });
 
     // The whole file goes in as one presentation linked to it, in a document whose format
@@ -1793,6 +1811,14 @@ class SlideImportPane {
         case 'selectall':
           this.activate(source);
           this.session.setSelection(source.slides.map((slide) => slide.index));
+          break;
+        case 'deselectall':
+          if (this.isActive(source)) {
+            this.session.clearSelection();
+          } else {
+            this.picks.delete(source.key);
+            this.redraw();
+          }
           break;
         case 'linkwhole':
           this.activate(source);
