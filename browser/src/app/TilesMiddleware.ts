@@ -393,12 +393,37 @@ class RenderManager {
 		return RenderManager.ensureInstance().drawsFromPrimitives();
 	}
 
+	/// The result of the call. A call that throws is logged with the failure text and gives the
+	/// fallback.
+	private static withFallback<T>(
+		call: () => T,
+		failure: string,
+		fallback: T,
+	): T {
+		try {
+			return call();
+		} catch (error) {
+			app.console.error(failure, error);
+			return fallback;
+		}
+	}
+
+	/// True when the cached tree shows the change. A prediction that fails is logged and gives
+	/// false.
 	static predictTextInsert(text: string): boolean {
-		return RenderManager.ensureInstance().predictTextInsert(text);
+		return RenderManager.withFallback(
+			() => RenderManager.ensureInstance().predictTextInsert(text),
+			'Predicting typed text failed',
+			false,
+		);
 	}
 
 	static predictTextDelete(before: number, after: number): boolean {
-		return RenderManager.ensureInstance().predictTextDelete(before, after);
+		return RenderManager.withFallback(
+			() => RenderManager.ensureInstance().predictTextDelete(before, after),
+			'Predicting a deletion failed',
+			false,
+		);
 	}
 
 	static keepPredictedCaret(update: cool.CaretUpdate): boolean {
