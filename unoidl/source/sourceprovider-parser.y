@@ -872,6 +872,13 @@ std::vector<OUString> annotations(bool deprecated) {
 
 }
 
+// The yyparse of a pure Bison parser only ever increments its local yynerrs,
+// which GCC 16 and Clang flag as set but not used; the epilogue pops this
+#if defined __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+#endif
+
 %}
 
 %token TOK_ELLIPSIS
@@ -3979,6 +3986,10 @@ deprecated_opt:
 ;
 
 %%
+
+#if defined __GNUC__
+#pragma GCC diagnostic pop
+#endif
 
 namespace unoidl::detail {
 
