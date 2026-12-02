@@ -73,6 +73,7 @@ struct EmbedImpl
 
     bool mbOwnsStorage : 1;
     bool mbUserAllowsLinkUpdate : 1;
+    bool m_linkUpdatesRefused = false;
 
     const uno::Reference < embed::XStorage >& GetReplacements();
 };
@@ -1533,6 +1534,9 @@ bool EmbeddedObjectContainer::getUserAllowsLinkUpdate() const
 {
     if (officecfg::Office::Common::Security::Scripting::DisableActiveContent::get())
         return false;
+    if (pImpl->m_linkUpdatesRefused) {
+        return false;
+    }
     if (std::optional<bool> oParentAllows = getParentAllowsLinkUpdate(pImpl->m_xModel.get()))
         return *oParentAllows;
     return pImpl->mbUserAllowsLinkUpdate;
@@ -1545,6 +1549,8 @@ void EmbeddedObjectContainer::setUserAllowsLinkUpdate(bool bNew)
         pImpl->mbUserAllowsLinkUpdate = bNew;
     }
 }
+
+void EmbeddedObjectContainer::refuseLinkUpdates() { pImpl->m_linkUpdatesRefused = true; }
 
 }
 
