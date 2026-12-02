@@ -365,7 +365,8 @@ std::string ClientSession::createPublicURI(const std::string& subPath, const std
 
     const std::string path = "/cool/" + subPath + "?WOPISrc=" + encodedFrom +
                              "&ServerId=" + Util::getProcessIdentifier() +
-                             "&ViewId=" + std::to_string(getKitViewId()) + "&Tag=" + tag + query;
+                             "&ViewId=" + std::to_string(getKitViewId()) +
+                             "&Tag=" + Uri::encode(tag) + query;
 
     std::string meta;
 #if MOBILEAPP && defined(_WIN32)

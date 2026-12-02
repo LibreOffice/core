@@ -110,6 +110,18 @@ public:
         std::shared_ptr<DocumentBroker> broker = brokers[0];
         broker->addCallback([broker, json]() { broker->addEmbeddedMedia("sound", json); });
 
+        // Media whose id holds a query separator is served.
+        const std::string ampersandJson = R"({"id":"a&b","url":"file://)" + kitFile + R"("})";
+        broker->addCallback([broker, ampersandJson]()
+                            { broker->addEmbeddedMedia("a&b", ampersandJson); });
+        const std::string ampersandURI = sessions[0]->createMediaURI("media", "a&b");
+        const auto ampersandResponse =
+            http::Session::create(helpers::getTestServerURI())
+                ->syncRequest(
+                    http::Request(ampersandURI.substr(ampersandURI.find("/cool/media?"))));
+        LOK_ASSERT(ampersandResponse);
+        LOK_ASSERT_EQUAL(http::StatusCode::OK, ampersandResponse->statusCode());
+
         const std::string soundURI = sessions[0]->createMediaURI("media", "sound");
         const auto soundResponse = http::Session::create(helpers::getTestServerURI())
                                        ->syncRequest(http::Request(
