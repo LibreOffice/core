@@ -95,6 +95,23 @@ describe('ImpressVectorManager', function () {
 		nodeassert.strictEqual(data.version, 7);
 	});
 
+	it('takes a part that arrives before the document layer is there', function () {
+		const savedMap = (app as any).map;
+		(app as any).map = {};
+		try {
+			const manager = new ImpressVectorManager();
+			manager.handleVectorPrimitivesResponse({
+				partId: 'S0',
+				version: 1,
+				objects: [{ id: 11, primitives: [] }],
+			});
+			const data = manager.requestPart(0, cool.VectorMode.Slides);
+			nodeassert.deepStrictEqual(data?.order, [11]);
+		} finally {
+			(app as any).map = savedMap;
+		}
+	});
+
 	// A delta replaces the objects it carries and leaves the rest alone.
 	// An order that comes with it sets the paint order, here reversing the
 	// two objects.
@@ -2814,6 +2831,63 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(textOf(manager), 'Hia');
 		});
 
+		// Enter that did not show here leaves the text and the caret behind the engine's.
+		// Keys go to the engine until the caret and the content include all of it.
+		it('leaves the keys after one it does not predict to the engine until it answers', function () {
+			const manager = managerWith('Hi');
+			manager.noteSentMessage(
+				cool.InputSequence.stamp('key type=input char=13 key=1280'),
+			);
+			nodeassert.strictEqual(manager.canPredictAtCaret(), false);
+			nodeassert.strictEqual(manager.predictTextInsert('a'), false);
+			sendTheEdit();
+			nodeassert.strictEqual(manager.moveCaretByCharacter(-1), false);
+			nodeassert.strictEqual(textOf(manager), 'Hi');
+
+			// The answers to the Enter alone leave the 'a' to wait for.
+			manager.keepPredictedCaret(caretUpdate(11, 0));
+			sendDelta(manager, 11, 'Hi');
+			nodeassert.strictEqual(manager.canPredictAtCaret(), false);
+
+			manager.keepPredictedCaret(caretUpdate(12, 1));
+			nodeassert.strictEqual(manager.canPredictAtCaret(), false);
+			sendDelta(manager, 12, 'Hia', 3);
+			nodeassert.ok(manager.canPredictAtCaret());
+		});
+
+		// With Control held, the press of Shift goes to the engine as a key of its own.
+		it('keeps predicting after the press of a modifier key alone', function () {
+			const manager = managerWith('Hi');
+			manager.noteSentMessage(
+				cool.InputSequence.stamp('key type=input char=0 key=12304'),
+			);
+			nodeassert.ok(manager.canPredictAtCaret());
+		});
+
+		// A paste in the running edit changes the text only in the engine. The 'a' typed
+		// after it goes to the engine, and its answer covers the paste too.
+		it('leaves the keys after a paste in the edit to the engine until it answers', function () {
+			const manager = managerWith('Hi');
+			manager.noteSentMessage('uno .uno:Paste');
+			nodeassert.strictEqual(manager.canPredictAtCaret(), false);
+			nodeassert.strictEqual(manager.predictTextInsert('a'), false);
+			sendTheEdit();
+			nodeassert.strictEqual(textOf(manager), 'Hi');
+
+			manager.keepPredictedCaret(caretUpdate(11, 6));
+			sendDelta(manager, 11, 'Hixyza');
+			nodeassert.ok(manager.canPredictAtCaret());
+		});
+
+		// Outside a text edit a command works on the selected objects.
+		it('keeps predicting after a command outside a text edit', function () {
+			const manager = managerWith('Hi');
+			app.file.textCursor.visible = false;
+			manager.noteSentMessage('uno .uno:Paste');
+			app.file.textCursor.visible = true;
+			nodeassert.ok(manager.canPredictAtCaret());
+		});
+
 		// A caret elsewhere for the same input means the server changed the
 		// text differently, so the predicted edits are dropped and the server's
 		// content stands.
@@ -4200,6 +4274,30 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(manager.predictTextInsert('!'), false);
 
 			nodeassert.strictEqual(textOf(manager), 'Hello');
+		});
+
+		it('predicts again once the engine answers an Enter it did not predict', function () {
+			const manager = managerWith('Hello');
+			manager.noteSentMessage(
+				cool.InputSequence.stamp('key type=input char=13 key=1280'),
+			);
+			nodeassert.strictEqual(manager.canPredictAtCaret(), false);
+
+			// No typed edit waits, so the content that answers the Enter is the page of the
+			// caret.
+			manager.keepPredictedCaret({
+				inputSequence: 11,
+				paragraph: '0',
+				index: '5',
+			});
+			nodeassert.strictEqual(manager.canPredictAtCaret(), false);
+			manager.handleVectorPrimitivesDelta({
+				partId: '7',
+				version: 2,
+				inputSequence: 11,
+				objects: [frame('Hello')],
+			});
+			nodeassert.ok(manager.canPredictAtCaret());
 		});
 
 		it('leaves typing that wraps the paragraph to another line to the server', function () {

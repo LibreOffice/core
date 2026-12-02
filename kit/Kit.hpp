@@ -209,6 +209,9 @@ public:
     /// Handle the poll from the unipoll callback.
     int kitPoll(int timeoutMicroS);
 
+    /// Answers the input of the document's sessions while the engine has no work left.
+    void answerAppliedInput();
+
 #if DOCS_SHARE_PROCESS
     // Handle the wake up from the unipoll callback, for every poll:
     static void kitWakeupAll();
@@ -365,6 +368,10 @@ private:
     CanonicalViewId resolveCanonicalViewId(CanonicalViewId id) const override;
 
 public:
+    /// Tells each session that draws vector content up to which input the engine has applied
+    /// everything. Call it only while the engine has no work left.
+    void answerAppliedInput();
+
     /// Request loading a document, or a new view, if one exists,
     /// and register callbacks.
     bool onLoad(const std::string& sessionId, const std::string& uriAnonym);

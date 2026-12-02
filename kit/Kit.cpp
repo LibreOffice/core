@@ -3476,6 +3476,45 @@ void Document::deliverVectorDelta(const std::string& payload)
     }
 }
 
+// The engine has no work left, so it applied every input handled so far and its callbacks are in
+// the queue. They go out first, so the answer comes after every message that the input caused.
+// Messages of work that an engine timer starts later, such as spelling marks, can still follow.
+void Document::answerAppliedInput()
+{
+    if (isBackgroundSaveProcess())
+        return;
+
+#if !WASMAPP
+    // The callbacks stay queued while a unit test holds the queue.
+    if (!Util::isMobileApp() && UnitKit::get().filterDrainQueue())
+        return;
+#endif
+
+    const auto owesAnswer = [](const ChildSession& session)
+    {
+        return !session.isCloseFrame() && !session.isDisconnected() && session.isActive() &&
+               session.owesAppliedInputAnswer();
+    };
+    // The callbacks go out here only when a session is owed an answer.
+    if (std::none_of(_sessions.begin(), _sessions.end(),
+                     [&owesAnswer](const auto& it) { return owesAnswer(*it.second); }))
+        return;
+
+    if (hasCallbacks())
+        drainCallbacks();
+
+    bool sent = false;
+    for (const auto& it : _sessions)
+    {
+        ChildSession& session = *it.second;
+        if (!owesAnswer(session))
+            continue;
+        sent = session.answerAppliedInput() || sent;
+    }
+    if (sent && _websocketHandler)
+        _websocketHandler->flush();
+}
+
 bool Document::isVectorPartHeld(const std::string& partId) const
 {
     return std::any_of(_sessions.begin(), _sessions.end(),
@@ -4116,6 +4155,12 @@ void KitSocketPoll::drainQueue()
 // called from inside poll, inside a wakeup
 void KitSocketPoll::wakeupHook() { _pollEnd = std::chrono::steady_clock::now(); }
 
+void KitSocketPoll::answerAppliedInput()
+{
+    if (_document)
+        _document->answerAppliedInput();
+}
+
 // a COKit compatible poll function merging the functions.
 // returns the number of events signalled
 int KitSocketPoll::kitPoll(int timeoutMicroS)
@@ -4266,13 +4311,19 @@ int pollCallback([[maybe_unused]] void* data, int timeoutUs)
     if (!Util::isMobileApp())
         UnitKit::get().preKitPollCallback();
 
+    // The engine waits for something to happen only when it has no work left that is due: no
+    // posted event, no idle and no timer that ran out. A timeout of zero means it has more to do.
+    const bool engineIdle = timeoutUs != 0;
+
     if (timeoutUs < 0)
         timeoutUs = SocketPoll::DefaultPollTimeoutMicroS.count();
 #if !DOCS_SHARE_PROCESS
     if (!data)
         return 0;
-    else
-        return static_cast<KitSocketPoll*>(data)->kitPoll(timeoutUs);
+    KitSocketPoll* kitSocketPoll = static_cast<KitSocketPoll*>(data);
+    if (engineIdle)
+        kitSocketPoll->answerAppliedInput();
+    return kitSocketPoll->kitPoll(timeoutUs);
 #else
     std::unique_lock<std::mutex> lock(KitSocketPoll::KSPollsMutex);
     std::vector<std::shared_ptr<KitSocketPoll>> v;
@@ -4297,6 +4348,8 @@ int pollCallback([[maybe_unused]] void* data, int timeoutUs)
     // Non-blocking poll on all kits
     bool anyPollHadEvents = false;
     for (const auto &p : v) {
+        if (engineIdle)
+            p->answerAppliedInput();
         // deliberately kitPoll(0) - returns right away
         if (p->kitPoll(0) > 0)
             anyPollHadEvents = true;

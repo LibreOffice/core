@@ -2181,6 +2181,14 @@ commandresult: <payload>
     This is used to acknowledge the commands from the client.
     <payload> is { command: <command name>, success: 'true' }
 
+inputapplied: inputSequence=<sequence>
+
+    The engine has applied every input up to <sequence>, see the key
+    message, and has sent every message that applying them caused.
+    Messages of work that the engine starts later on a timer, such as
+    spelling marks, can still follow. Only a client that holds vector
+    parts gets it.
+
 Each LOK_CALLBACK_FOO_BAR callback except
 LOK_CALLBACK_INVALIDATE_TILES causes a corresponding message to the
 client, consisting of the FOO_BAR part in lowercase, without

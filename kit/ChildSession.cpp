@@ -8762,6 +8762,14 @@ void ChildSession::noteInputSequence(const StringVector& tokens)
         _inputSequence = sequence;
 }
 
+bool ChildSession::answerAppliedInput()
+{
+    if (!owesAppliedInputAnswer())
+        return false;
+    _inputSequenceAnswered = _inputSequence;
+    return sendTextFrame("inputapplied:" + inputSequenceToken());
+}
+
 // Inputs are applied while their messages are handled, and the callbacks they raise are sent after
 // the whole batch, each built from the document as the batch left it. So the current sequence
 // covers every input a payload reflects.

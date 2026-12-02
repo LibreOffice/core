@@ -279,6 +279,15 @@ abstract class RenderManagerBase {
 		return false;
 	}
 
+	// Takes in a message on its way to the engine, numbered already.
+	// eslint-disable-next-line @typescript-eslint/no-empty-function
+	noteSentMessage(_message: string): void {}
+
+	/// Takes in that the engine applied every input up to inputSequence and sent all that it
+	/// changed.
+	// eslint-disable-next-line @typescript-eslint/no-empty-function
+	inputApplied(_inputSequence: number): void {}
+
 	// Returns true when a keystroke at the caret would be predicted.
 	canPredictAtCaret(): boolean {
 		return false;

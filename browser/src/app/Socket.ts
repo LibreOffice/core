@@ -255,6 +255,11 @@ class Socket {
 			msg = RenderManager.toEngine(msg);
 			if (ChangeOutbox.take(msg, tickets)) return;
 			msg = ChangeOutbox.sendAhead(msg);
+			// The message goes out as it is from here, with its final number.
+			RenderManager.noteSentMessage(msg);
+		} else {
+			// A binary message is a paste, with its content after the command.
+			RenderManager.noteSentMessage('paste');
 		}
 
 		const socketState = this.socket.readyState;
@@ -1440,6 +1445,9 @@ class Socket {
 		} else if (textMsg.startsWith('commandresult: ')) {
 			this._onCommandResultMsg(textMsg);
 			return;
+		} else if (textMsg.startsWith('inputapplied:')) {
+			this._onInputAppliedMessage(textMsg);
+			return;
 		} else if (textMsg.startsWith('migrate:') && window.indirectSocket) {
 			this._onMigrateMsg(textMsg);
 			return;
@@ -2540,6 +2548,12 @@ class Socket {
 				args: postMessageObj,
 			});
 		}
+	}
+
+	// 'inputapplied: ' message.
+	private _onInputAppliedMessage(textMessage: string): void {
+		const sequence = cool.InputSequence.readFrom(textMessage);
+		if (sequence !== undefined) RenderManager.inputApplied(sequence);
 	}
 
 	// The controller is handing the document to another server. window.migrating keeps the

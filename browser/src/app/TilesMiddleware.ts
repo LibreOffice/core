@@ -430,6 +430,14 @@ class RenderManager {
 		return RenderManager.ensureInstance().keepPredictedCaret(update);
 	}
 
+	static noteSentMessage(message: string): void {
+		RenderManager.ensureInstance().noteSentMessage(message);
+	}
+
+	static inputApplied(inputSequence: number): void {
+		RenderManager.ensureInstance().inputApplied(inputSequence);
+	}
+
 	static canPredictAtCaret(): boolean {
 		return RenderManager.ensureInstance().canPredictAtCaret();
 	}

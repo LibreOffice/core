@@ -1198,12 +1198,33 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	}
 
 	// The cached tree of the edited part and the caret in it, or null when no caret is visible,
-	// the part is not cached or the tree shows no such place.
+	// the part is not cached, the tree shows no such place or input that did not show here
+	// waits for the engine.
 	private _typingPlace(): (cool.TypingPlace & { target: EditTarget }) | null {
-		const target = this._caretTarget();
+		const target = this._caretTargetForInput();
 		if (!target) return null;
 		const position = this._caretPositionIn(target);
 		return position ? { tree: target.tree, position, target } : null;
+	}
+
+	// The caret target that a key or a click here works from, or null while input that did not
+	// show here waits for the engine, because the caret and the text here may then be behind
+	// the engine's.
+	private _caretTargetForInput(): EditTarget | null {
+		return this._unpredicted.waits() ? null : this._caretTarget();
+	}
+
+	// The input that went to the engine without showing here and that it has not answered.
+	private _unpredicted = new cool.UnpredictedInput();
+
+	override noteSentMessage(message: string): void {
+		this._unpredicted.noteMessage(message);
+		// A command without a number changes the text of a running edit only in the engine.
+		if (app.file.textCursor.visible) this._unpredicted.noteUnnumbered(message);
+	}
+
+	override inputApplied(inputSequence: number): void {
+		this._unpredicted.appliedUpTo(inputSequence);
 	}
 
 	/// The cached tree and caret of the part the caret is in, with text selected or not, or null
@@ -1376,7 +1397,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		position: cool.CaretPosition;
 		entryId: number;
 	} | null {
-		const target = this._caretTarget();
+		const target = this._caretTargetForInput();
 		if (!target || !target.logical) return null;
 		const anchor = this._anchorForMove(target.logical, extend);
 		if (anchor === undefined) return null;
@@ -1442,6 +1463,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		y: number,
 		hitId: number | undefined,
 	): PressedText | null {
+		if (this._unpredicted.waits()) return null;
 		const pressed = this._pressedEntry(x, y, hitId);
 		if (!pressed) return null;
 		const { target, entryId } = pressed;
@@ -1682,7 +1704,11 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 					);
 			},
 		);
-		if (!typed) return false;
+		if (!typed) {
+			// The engine gets the change in the next message all the same.
+			this._unpredicted.noteTheNextMessage();
+			return false;
+		}
 		this._editedInPlace(
 			typed.place.tree.data.partId,
 			typed.place.position.objectId,
@@ -1762,6 +1788,8 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		inputSequence: number | undefined,
 		replaced?: number[],
 	): void {
+		if (partId === this._editedPartId())
+			this._unpredicted.contentAnsweredUpTo(inputSequence);
 		const ofPart = VectorPartManagerBase._ofPart(partId);
 		if (!this._typedEdits.has(ofPart)) return;
 		if (
@@ -1837,6 +1865,9 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	/// stays. A current update that puts the caret elsewhere, as after
 	/// autocorrect, drops the edits and re-fetches the part.
 	override keepPredictedCaret(update: cool.CaretUpdate): boolean {
+		this._unpredicted.caretAnsweredUpTo(
+			cool.numberInMessage(update.inputSequence),
+		);
 		// The caret moved here, read before isAhead clears it once the engine has caught
 		// up.
 		const moved = LocalCaret.ahead();

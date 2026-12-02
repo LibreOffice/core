@@ -43,7 +43,8 @@ class ImpressVectorManager extends VectorPartManagerBase {
 
 	/// The id of the slide in the edit view, or undefined while the slide list does not name it.
 	private _selectedPartId(): cool.VectorPartGuid | undefined {
-		const selected = this._docLayer?._selectedPart;
+		// Parts can arrive before the document layer is registered on the map.
+		const selected = app.map ? this._docLayer?._selectedPart : undefined;
 		if (selected === undefined) return undefined;
 		const entry = app.impress?.partList?.[selected];
 		return typeof entry?.part === 'string' ? entry.part : undefined;

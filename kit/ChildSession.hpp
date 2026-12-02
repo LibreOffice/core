@@ -433,6 +433,17 @@ public:
     /// line when there is one, otherwise the payload as a command values text frame.
     void sendVectorDelta(const std::vector<char>& compressed, std::string_view payload);
 
+    /// True when this session holds vector parts and has not heard yet of the newest input
+    /// applied.
+    bool owesAppliedInputAnswer() const
+    {
+        return !_vectorParts.empty() && _inputSequence > _inputSequenceAnswered;
+    }
+
+    /// Sends inputapplied with the newest input applied, when this session owes that answer.
+    /// Returns true when it sent the message.
+    bool answerAppliedInput();
+
 private:
     /// Drops the cursor events older than EventStorageInterval before now.
     void dropOldCursorEvents(std::chrono::steady_clock::time_point now);
@@ -531,6 +542,7 @@ public:
             << "\n\tisRemoteLink: " << _isRemoteLink
             << "\n\tvectorParts: " << _vectorParts.size()
             << "\n\tinputSequence: " << _inputSequence
+            << "\n\tinputSequenceAnswered: " << _inputSequenceAnswered
             << "\n\tdocType: " << _docType
             << "\n\tcopyingToClipboard: " << _copyToClipboard
             << "\n\tdocType: " << _docType
@@ -599,6 +611,8 @@ private:
     /// The sequence number of the newest textinput, key, mouse, removetextcontext or textcursor
     /// message applied to the document, 0 before any.
     int _inputSequence = 0;
+    /// The input sequence that the last inputapplied message named, 0 before the first.
+    int _inputSequenceAnswered = 0;
 
     std::string _docType;
 

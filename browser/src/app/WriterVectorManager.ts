@@ -320,9 +320,13 @@ class WriterVectorManager extends VectorPartManagerBase {
 		'shape',
 	]);
 
-	/// The edits of a text document lie on the page of the newest one.
+	/// The edits of a text document lie on the page of the newest one. With no edit waiting for
+	/// the engine, the next one goes on the page that holds the caret.
 	protected override _editedPartId(): cool.VectorPartGuid | undefined {
-		return this._typedEdits.newest()?.partId;
+		const newest = this._typedEdits.newest()?.partId;
+		if (newest !== undefined) return newest;
+		const caretId = app.file.textCursor.object;
+		return caretId == null ? undefined : this._textPageHolding(caretId);
 	}
 
 	/// Any text frame on a cached page takes the caret where it is pressed, as the edit goes on
