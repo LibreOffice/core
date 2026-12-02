@@ -234,6 +234,8 @@ struct DocumentTab
     // The frame of an account window that shows CODA's editor
     // page, null in any other window.
     wil::com_ptr<ICoreWebView2Frame2> editorFrame;
+    // The origin of the page in the editor frame, as of its latest message:
+    std::string editorFrameOrigin;
     // The kept form that the editor frame's page came from, and where that form went (as the kept
     // form is replaced as soon as the integrator posts the next one):
     std::string frameForm;
@@ -6646,6 +6648,7 @@ static void handleEditorFrameMessage(int accountTabId, ICoreWebView2Frame* sende
     if (!isAllowedFromEditorPage(*account, message.get()))
         return;
 
+    account->editorFrameOrigin = originOf(sourceUri);
     processMessage(*account, message);
 }
 
@@ -9253,6 +9256,7 @@ static void writeRemoteDocFile(DocumentTab& data, int id, const std::string& arg
     data.fakeClientFd = fakeSocketSocket();
     data.appDocId = generate_new_app_doc_id();
     DocumentData::get(data.appDocId).inEditorFrame = true;
+    DocumentData::get(data.appDocId).remoteOrigin = data.editorFrameOrigin;
     data.filenameAndUri = { name, pathToURI(Poco::Path(path)) };
     data.remoteCopyPath = path;
     postReplyToCall(data.hWnd, data.tabId, id, path);
