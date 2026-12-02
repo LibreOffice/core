@@ -369,12 +369,15 @@ CloudAccountWindow* makeAccountWindow(const QUrl& accountUrl, QWebEngineProfile*
 /// The scheme, host and port of url. Chromium leaves out the scheme's default port, so we do too.
 QUrl originOf(const QUrl& url)
 {
+    // blob:https://site.example/id has the origin https://site.example.
+    const bool isBlob = url.scheme() == "blob";
+    const QUrl address = isBlob ? QUrl(url.path(QUrl::FullyEncoded)) : url;
     const QUrl::FormattingOptions originOnly = QUrl::RemoveUserInfo
                                                | QUrl::RemovePath
                                                | QUrl::RemoveQuery
                                                | QUrl::RemoveFragment;
 
-    QUrl origin = url.adjusted(originOnly);
+    QUrl origin = address.adjusted(originOnly);
     const bool isDefaultHttpsPort = origin.scheme() == "https" && origin.port() == 443;
     const bool isDefaultHttpPort = origin.scheme() == "http" && origin.port() == 80;
 
