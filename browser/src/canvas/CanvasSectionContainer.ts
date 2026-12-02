@@ -228,6 +228,9 @@ class CanvasSectionContainer {
 	// page, or null when no pan is running.
 	private middlePanPosition: Array<number> = null;
 
+	// Timer of the double click to pass over, or null when the next one is answered as usual.
+	private doubleClickPassOverTimer: ReturnType<typeof setTimeout> = null;
+
 	constructor (canvasDOMElement: HTMLCanvasElement, disableDrawing?: boolean) {
 		this.canvas = canvasDOMElement;
 		this.context = canvasDOMElement.getContext('2d', { alpha: false });
@@ -237,7 +240,9 @@ class CanvasSectionContainer {
 		document.addEventListener('mouseup', this.onMouseUp.bind(this));
 		this.canvas.onclick = this.onClick.bind(this);
 		this.canvas.onauxclick = this.onAuxClick.bind(this);
-		this.canvas.ondblclick = this.onDoubleClick.bind(this);
+		// On WebKit the second click of a double tap comes only when the window listens for a
+		// double click, not the canvas.
+		window.addEventListener('dblclick', this.onWindowDoubleClick.bind(this), true);
 		this.canvas.oncontextmenu = this.onContextMenu.bind(this);
 		this.canvas.onwheel = this.onMouseWheel.bind(this);
 		this.canvas.onmouseleave = this.onMouseLeave.bind(this);
@@ -1290,6 +1295,39 @@ class CanvasSectionContainer {
 			this.propagateOnMiddleClick(section, this.convertPositionToSectionLocale(section, mousePosition), e, /* openHyperlink */ true);
 		}
 		this.clearMousePositions();
+	}
+
+	private onWindowDoubleClick (e: MouseEvent) {
+		if (e.target !== this.canvas)
+			return;
+
+		// The event is stopped, so nothing around the canvas answers it either.
+		if (this.doubleClickPassOverTimer !== null) {
+			this.stopPassingOverTheDoubleClick();
+			e.preventDefault();
+			e.stopPropagation();
+			return;
+		}
+
+		this.onDoubleClick(e);
+	}
+
+	// A double click that does not come within the given time is answered as usual again.
+	public passOverTheNextDoubleClick (milliseconds: number) {
+		this.stopPassingOverTheDoubleClick();
+		this.doubleClickPassOverTimer = app.timerRegistry.setTimeout(
+			'passoverdoubleclick',
+			() => { this.doubleClickPassOverTimer = null; },
+			milliseconds,
+		);
+	}
+
+	private stopPassingOverTheDoubleClick () {
+		if (this.doubleClickPassOverTimer === null)
+			return;
+
+		app.timerRegistry.clearTimeout(this.doubleClickPassOverTimer);
+		this.doubleClickPassOverTimer = null;
 	}
 
 	public onDoubleClick (e: MouseEvent) {
