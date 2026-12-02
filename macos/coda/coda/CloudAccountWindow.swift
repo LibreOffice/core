@@ -739,7 +739,8 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         document.fileType = fileType
         document.connect(webView: webView)
         document.editorFrame = editorFrameInfo
-        COWrapper.setInEditorFrame(document.appDocId)
+        COWrapper.setInEditorFrame(
+            document.appDocId, origin: Self.remoteOrigin(of: editorFrameInfo.securityOrigin))
 
         remoteDocumentName = values[0]
 
@@ -1935,6 +1936,16 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             self.webView.configuration.userContentController.add(list)
             self.blockedOrigins[origin] = list
         }
+    }
+
+    // The origin as a URL, with the host of an IPv6 address in brackets and the port only when it
+    // is not the default one:
+    private static func remoteOrigin(of securityOrigin: WKSecurityOrigin) -> String {
+        let host = securityOrigin.host.contains(":")
+            ? "[\(securityOrigin.host)]"
+            : securityOrigin.host
+        let port = securityOrigin.port == 0 ? "" : ":\(securityOrigin.port)"
+        return securityOrigin.protocol + "://" + host + port
     }
 
     // The origin that the rules for coolwsd's files at the address are for:

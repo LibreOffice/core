@@ -942,8 +942,9 @@ static std::atomic<int> appDocIdCounter(1);
     return appDocIdCounter++;
 }
 
-+ (void)setInEditorFrame:(int)appDocId {
++ (void)setInEditorFrame:(int)appDocId origin:(NSString *)origin {
     DocumentData::get(appDocId).inEditorFrame = true;
+    DocumentData::get(appDocId).remoteOrigin = std::string([origin UTF8String]);
 }
 
 + (int)fakeSocketSocket {
