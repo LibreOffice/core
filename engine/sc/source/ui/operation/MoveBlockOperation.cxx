@@ -95,6 +95,9 @@ bool MoveBlockOperation::runImplementation()
     {
         aDragShellRef = new ScDocShell; // DocShell needs a Ref immediately
         aDragShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+        if (mrDocShell.LinkUpdatesRefused()) {
+            aDragShellRef->RefuseLinkUpdates();
+        }
     }
     ScDrawLayer::SetGlobalDrawPersist(aDragShellRef.get());
 

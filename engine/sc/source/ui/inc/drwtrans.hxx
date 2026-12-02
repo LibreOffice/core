@@ -59,6 +59,9 @@ private:
 
     OUString maShellID;
 
+    // The document that the objects come from refuses link updates:
+    bool const m_linkUpdatesRefused;
+
     void                InitDocShell();
     SdrOle2Obj* GetSingleObject();
 

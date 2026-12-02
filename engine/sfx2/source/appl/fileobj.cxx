@@ -150,7 +150,8 @@ bool SvFileObject::Connect( sfx2::SvBaseLink* pLink )
     // updates. The link stays registered but data will only be fetched
     // when Update() is called after the user confirms
     SfxObjectShell* pShell = pLink->GetLinkManager()->GetPersist();
-    if (pShell && !pShell->getEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+    if (pLink->GetLinkManager()->LinkUpdatesRefused()
+        || (pShell && !pShell->getEmbeddedObjectContainer().getUserAllowsLinkUpdate()))
     {
         // register the data advise so Update() can trigger the download
         // later when the user allows link updates

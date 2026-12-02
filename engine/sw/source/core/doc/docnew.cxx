@@ -657,6 +657,12 @@ void SwDoc::SetDocShell( SwDocShell* pDSh )
     }
 
     getIDocumentLinksAdministration().GetLinkManager().SetPersist( mpDocShell );
+    // The shell of a document that refuses link updates (e.g., a clipboard document) refuses them:
+    if (mpDocShell != nullptr
+        && getIDocumentLinksAdministration().GetLinkManager().LinkUpdatesRefused())
+    {
+        mpDocShell->RefuseLinkUpdates();
+    }
 
     // set DocShell pointer also on DrawModel
     InitDrawModelAndDocShell(mpDocShell, GetDocumentDrawModelManager().GetDrawModel());

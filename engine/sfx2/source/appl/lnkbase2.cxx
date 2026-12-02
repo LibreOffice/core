@@ -316,9 +316,7 @@ bool SvBaseLink::Update()
     if(officecfg::Office::Common::Security::Scripting::DisableActiveContent::get())
         return false;
 
-    if (m_pLinkMgr != nullptr && m_pLinkMgr->GetPersist() != nullptr
-        && m_pLinkMgr->GetPersist()->LinkUpdatesRefused())
-    {
+    if (m_pLinkMgr != nullptr && m_pLinkMgr->LinkUpdatesRefused()) {
         return false;
     }
 

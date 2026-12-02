@@ -41,6 +41,7 @@
 
 #include <document.hxx>
 #include <docsh.hxx>
+#include <documentlinkmgr.hxx>
 #include <docuno.hxx>
 #include <table.hxx>
 #include <column.hxx>
@@ -155,6 +156,13 @@ struct ScDefaultAttr
     SCROW                   nFirst { 0 };
     SCSIZE                  nCount { 0 };
 };
+
+// The clipboard document clipDoc refuses link updates when the document of shell does:
+void refuseLinkUpdatesAsShell(SfxObjectShell const & shell, ScDocument & clipDoc) {
+    if (shell.LinkUpdatesRefused()) {
+        clipDoc.GetDocLinkManager().refuseLinkUpdates();
+    }
+}
 
 }
 
@@ -2360,6 +2368,8 @@ void ScDocument::CopyToClip(const ScClipParam& rClipParam,
         pClipDoc->maFileURL = mpShell->GetName();
     }
 
+    refuseLinkUpdatesAsShell(*mpShell, *pClipDoc);
+
     //init maTabNames
     for (const auto& rxTab : maTabs)
     {
@@ -2464,6 +2474,8 @@ void ScDocument::CopyTabToClip(SCCOL nCol1, SCROW nRow1,
         pClipDoc->maFileURL = mpShell->GetName();
     }
 
+    refuseLinkUpdatesAsShell(*mpShell, *pClipDoc);
+
     //init maTabNames
     for (const auto& rxTab : maTabs)
     {
@@ -2503,6 +2515,9 @@ void ScDocument::TransposeClip(ScDocument* pTransClip, InsertDeleteFlags nFlags,
     // -> pTransClip has to be deleted before the original document!
 
     pTransClip->ResetClip(this, nullptr);     // all
+    if (GetDocLinkManager().linkUpdatesRefused()) {
+        pTransClip->GetDocLinkManager().refuseLinkUpdates();
+    }
 
     // Take over range
 

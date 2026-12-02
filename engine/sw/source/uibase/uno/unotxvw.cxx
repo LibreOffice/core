@@ -674,6 +674,10 @@ SfxObjectShellLock SwXTextView::BuildTmpSelectionDoc()
     rtl::Reference<SwDocShell> pDocSh = new SwDocShell(SfxObjectCreateMode::STANDARD);
     SfxObjectShellLock xDocSh(pDocSh.get());
     xDocSh->DoInitNew(SfxNewDocumentMacros::Disallow);
+    // The temporary document refuses link updates when the document of the selection does:
+    if (m_pView->GetDocShell()->LinkUpdatesRefused()) {
+        xDocSh->RefuseLinkUpdates();
+    }
     SwDoc *const pTempDoc( pDocSh->GetDoc() );
     // #i103634#, #i112425#: do not expand numbering and fields on PDF export
     pTempDoc->SetClipBoard(true);

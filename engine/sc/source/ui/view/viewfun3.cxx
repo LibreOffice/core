@@ -39,6 +39,7 @@
 #include <attrib.hxx>
 #include <patattr.hxx>
 #include <dociter.hxx>
+#include <documentlinkmgr.hxx>
 #include <viewfunc.hxx>
 #include <tabvwsh.hxx>
 #include <docsh.hxx>
@@ -393,7 +394,8 @@ bool ScViewFunc::CopyToClipSingleRange( ScDocument* pClipDoc, const ScRangeList&
     {
         bool bAnyOle = rDoc.HasOLEObjectsInArea( aCopyRange );
         // Update ScGlobal::xDrawClipDocShellRef.
-        ScDrawLayer::SetGlobalDrawPersist( ScTransferObj::SetDrawClipDoc( bAnyOle, pSysClipDoc ) );
+        ScDrawLayer::SetGlobalDrawPersist(
+            ScTransferObj::SetDrawClipDoc( bAnyOle, rDoc, pSysClipDoc ) );
     }
 
     // is this necessary?, will setting the doc id upset the
@@ -617,7 +619,7 @@ rtl::Reference<ScTransferObj> ScViewFunc::CopyToTransferable()
         ScDocumentUniquePtr pClipDoc(new ScDocument( SCDOCMODE_CLIP ));    // create one (deleted by ScTransferObj)
 
         bool bAnyOle = rDoc.HasOLEObjectsInArea( aCopyRange, &rMark );
-        ScDrawLayer::SetGlobalDrawPersist( ScTransferObj::SetDrawClipDoc( bAnyOle ) );
+        ScDrawLayer::SetGlobalDrawPersist( ScTransferObj::SetDrawClipDoc( bAnyOle, rDoc ) );
 
         ScClipParam aClipParam(aCopyRange, false);
 
@@ -1281,6 +1283,9 @@ bool ScViewFunc::PasteFromClip( InsertDeleteFlags nFlags, ScDocument* pClipDoc,
         {
             aTransShellRef = new ScDocShell;        // DocShell needs a Ref immediately
             aTransShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+            if (pClipDoc->GetDocLinkManager().linkUpdatesRefused()) {
+                aTransShellRef->RefuseLinkUpdates();
+            }
         }
         ScDrawLayer::SetGlobalDrawPersist( aTransShellRef.get() );
 

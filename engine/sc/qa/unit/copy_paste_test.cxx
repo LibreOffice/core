@@ -11,6 +11,9 @@
 
 #include "helper/qahelper.hxx"
 #include <docuno.hxx>
+#include <com/sun/star/frame/Desktop.hpp>
+#include <com/sun/star/util/XCloseable.hpp>
+#include <comphelper/propertysequence.hxx>
 #include <comphelper/servicehelper.hxx>
 #include <cppu/unotype.hxx>
 
@@ -87,6 +90,10 @@ public:
     void testMarkdownRoundtripTable();
     void testRTFFontHeight();
     void testHtmlImportDataUrlIncompleteBase64();
+    void testLocalDocumentCopiesExternalValue();
+    void testRemoteDocumentCopiesNoExternalValue();
+    void testLocalDocumentCopiesSheetWithExternalValue();
+    void testRemoteDocumentCopiesSheetWithoutExternalValue();
 
     CPPUNIT_TEST_SUITE(ScCopyPasteTest);
     CPPUNIT_TEST(testCopyPasteXLS);
@@ -130,6 +137,10 @@ public:
     CPPUNIT_TEST(testMarkdownRoundtripTable);
     CPPUNIT_TEST(testRTFFontHeight);
     CPPUNIT_TEST(testHtmlImportDataUrlIncompleteBase64);
+    CPPUNIT_TEST(testLocalDocumentCopiesExternalValue);
+    CPPUNIT_TEST(testRemoteDocumentCopiesNoExternalValue);
+    CPPUNIT_TEST(testLocalDocumentCopiesSheetWithExternalValue);
+    CPPUNIT_TEST(testRemoteDocumentCopiesSheetWithoutExternalValue);
     CPPUNIT_TEST_SUITE_END();
 
 private:
@@ -1630,6 +1641,106 @@ void ScCopyPasteTest::testHtmlImportDataUrlIncompleteBase64()
     // Without the accompanying fix, ScHTMLLayoutParser::Image() dereferenced
     // that null pointer and the import crashed.
     CPPUNIT_ASSERT(aObj.ImportStream(aStream, OUString(), SotClipboardFormatId::HTML));
+}
+
+void ScCopyPasteTest::testLocalDocumentCopiesExternalValue() {
+    // Given a local document, with a cell that reads a cell of another file:
+    loadFromFile(u"fods/text-cell.fods");
+    getScDoc()->SetString(
+        ScAddress(0, 1, 0),
+        "=INDIRECT(\"'" + createFileURL(u"fods/external-value.fods") + "'#$Sheet1.A1\")");
+
+    // When copying the cells as SVG:
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    ScModelObj * const model = comphelper::getFromUnoTunnel<ScModelObj>(mxComponent);
+    CPPUNIT_ASSERT(model);
+    Sequence<sal_Int8> svg;
+    CPPUNIT_ASSERT(
+        model->getSelection()->getTransferData(
+            { u"image/svg+xml"_ustr, u"SVG"_ustr, cppu::UnoType<Sequence<sal_Int8>>::get() })
+        >>= svg);
+
+    // Then the copy shows the value of the other file:
+    CPPUNIT_ASSERT(
+        std::string_view(reinterpret_cast<char const *>(svg.getConstArray()), svg.getLength())
+            .find("external")
+        != std::string_view::npos);
+}
+
+void ScCopyPasteTest::testRemoteDocumentCopiesNoExternalValue() {
+    // Given a document from a remote server, with a cell that reads a cell of another file:
+    loadWithParams(
+        createFileURL(u"fods/text-cell.fods"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, Any(true) } }));
+    getScDoc()->SetString(
+        ScAddress(0, 1, 0),
+        "=INDIRECT(\"'" + createFileURL(u"fods/external-value.fods") + "'#$Sheet1.A1\")");
+
+    // When copying the cells as SVG:
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    ScModelObj * const model = comphelper::getFromUnoTunnel<ScModelObj>(mxComponent);
+    CPPUNIT_ASSERT(model);
+    Sequence<sal_Int8> svg;
+    CPPUNIT_ASSERT(
+        model->getSelection()->getTransferData(
+            { u"image/svg+xml"_ustr, u"SVG"_ustr, cppu::UnoType<Sequence<sal_Int8>>::get() })
+        >>= svg);
+
+    // Then the copy does not show the value of the other file (as the copy does not read it):
+    CPPUNIT_ASSERT_EQUAL(
+        std::string_view::npos,
+        std::string_view(reinterpret_cast<char const *>(svg.getConstArray()), svg.getLength())
+            .find("external"));
+}
+
+void ScCopyPasteTest::testLocalDocumentCopiesSheetWithExternalValue() {
+    // Given a local document, with a cell that reads a cell of another file:
+    loadFromFile(u"fods/text-cell.fods");
+    getScDoc()->SetString(
+        ScAddress(0, 1, 0),
+        "=INDIRECT(\"'" + createFileURL(u"fods/external-value.fods") + "'#$Sheet1.A1\")");
+
+    // When copying the sheet to a new document:
+    dispatchCommand(
+        mxComponent, u".uno:Move"_ustr,
+        comphelper::InitPropertySequence(
+            { { u"DocName"_ustr, Any(u""_ustr) }, { u"Index"_ustr, Any(sal_uInt16(1)) },
+              { u"Copy"_ustr, Any(true) } }));
+
+    // Then the new document shows the value of the other file:
+    Reference<lang::XComponent> const copy
+        = frame::Desktop::create(m_xContext)->getCurrentComponent();
+    CPPUNIT_ASSERT(copy != mxComponent);
+    ScModelObj * const model = comphelper::getFromUnoTunnel<ScModelObj>(copy);
+    CPPUNIT_ASSERT(model);
+    CPPUNIT_ASSERT_EQUAL(u"external"_ustr, model->GetDocument()->GetString(ScAddress(0, 1, 0)));
+    Reference<util::XCloseable>(copy, UNO_QUERY_THROW)->close(true);
+}
+
+void ScCopyPasteTest::testRemoteDocumentCopiesSheetWithoutExternalValue() {
+    // Given a document from a remote server, with a cell that reads a cell of another file:
+    loadWithParams(
+        createFileURL(u"fods/text-cell.fods"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, Any(true) } }));
+    getScDoc()->SetString(
+        ScAddress(0, 1, 0),
+        "=INDIRECT(\"'" + createFileURL(u"fods/external-value.fods") + "'#$Sheet1.A1\")");
+
+    // When copying the sheet to a new document:
+    dispatchCommand(
+        mxComponent, u".uno:Move"_ustr,
+        comphelper::InitPropertySequence(
+            { { u"DocName"_ustr, Any(u""_ustr) }, { u"Index"_ustr, Any(sal_uInt16(1)) },
+              { u"Copy"_ustr, Any(true) } }));
+
+    // Then the new document does not show the value of the other file (as it does not read it):
+    Reference<lang::XComponent> const copy
+        = frame::Desktop::create(m_xContext)->getCurrentComponent();
+    CPPUNIT_ASSERT(copy != mxComponent);
+    ScModelObj * const model = comphelper::getFromUnoTunnel<ScModelObj>(copy);
+    CPPUNIT_ASSERT(model);
+    CPPUNIT_ASSERT(model->GetDocument()->GetString(ScAddress(0, 1, 0)) != "external");
+    Reference<util::XCloseable>(copy, UNO_QUERY_THROW)->close(true);
 }
 
 ScCopyPasteTest::ScCopyPasteTest()

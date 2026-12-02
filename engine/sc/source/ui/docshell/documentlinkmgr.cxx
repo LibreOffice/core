@@ -41,6 +41,7 @@ struct DocumentLinkManagerImpl
     SfxObjectShell* mpShell;
     std::unique_ptr<DataStream, o3tl::default_delete<DataStream>> mpDataStream;
     std::atomic<sfx2::LinkManager*> mpLinkManager;
+    bool linkUpdatesRefused_ = false;
 
     DocumentLinkManagerImpl(const DocumentLinkManagerImpl&) = delete;
     const DocumentLinkManagerImpl& operator=(const DocumentLinkManagerImpl&) = delete;
@@ -99,6 +100,10 @@ const sfx2::LinkManager* DocumentLinkManager::getExistingLinkManager() const
 {
     return mpImpl->mpLinkManager;
 }
+
+void DocumentLinkManager::refuseLinkUpdates() { mpImpl->linkUpdatesRefused_ = true; }
+
+bool DocumentLinkManager::linkUpdatesRefused() const { return mpImpl->linkUpdatesRefused_; }
 
 bool DocumentLinkManager::idleCheckLinks()
 {

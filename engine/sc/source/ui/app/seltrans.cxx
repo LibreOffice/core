@@ -272,6 +272,9 @@ void ScSelectionTransferObj::CreateCellData()
             {
                 aDragShellRef = new ScDocShell;     // DocShell needs a Ref immediately
                 aDragShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+                if (pDocSh->LinkUpdatesRefused()) {
+                    aDragShellRef->RefuseLinkUpdates();
+                }
             }
             ScDrawLayer::SetGlobalDrawPersist( aDragShellRef.get() );
 
@@ -325,6 +328,9 @@ void ScSelectionTransferObj::CreateDrawData()
             {
                 aDragShellRef = new ScDocShell; // Without Ref the DocShell does not live
                 aDragShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+                if (pView->GetViewData().GetDocShell()->LinkUpdatesRefused()) {
+                    aDragShellRef->RefuseLinkUpdates();
+                }
             }
 
             ScDrawLayer::SetGlobalDrawPersist( aDragShellRef.get() );

@@ -76,6 +76,9 @@ void ScDrawView::BeginDrag( vcl::Window* pWindow, const Point& rStartPos )
     {
         aDragShellRef = new ScDocShell;     // DocShell needs a Ref immediately
         aDragShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+        if (rViewData.GetDocShell()->LinkUpdatesRefused()) {
+            aDragShellRef->RefuseLinkUpdates();
+        }
     }
     ScDrawLayer::SetGlobalDrawPersist( aDragShellRef.get() );
     std::unique_ptr<SdrModel> pModel(CreateMarkedObjModel());
@@ -333,7 +336,7 @@ void ScDrawView::DoCopy()
     getOleSourceRanges( rMarkList, bAnyOle, bOneOle, &aRanges, &rDoc );
 
     // update ScGlobal::xDrawClipDocShellRef
-    ScDrawLayer::SetGlobalDrawPersist( ScTransferObj::SetDrawClipDoc( bAnyOle ) );
+    ScDrawLayer::SetGlobalDrawPersist( ScTransferObj::SetDrawClipDoc( bAnyOle, rDoc ) );
     if (ScGlobal::xDrawClipDocShellRef.is() && !aRanges.empty())
     {
         // Copy data referenced by the chart objects to the draw clip
@@ -374,7 +377,7 @@ uno::Reference<datatransfer::XTransferable> ScDrawView::CopyToTransferable()
     CheckOle( rMarkList, bAnyOle, bOneOle );
 
     // update ScGlobal::xDrawClipDocShellRef
-    ScDrawLayer::SetGlobalDrawPersist( ScTransferObj::SetDrawClipDoc( bAnyOle ) );
+    ScDrawLayer::SetGlobalDrawPersist( ScTransferObj::SetDrawClipDoc( bAnyOle, rDoc ) );
     std::unique_ptr<SdrModel> pModel( CreateMarkedObjModel() );
     ScDrawLayer::SetGlobalDrawPersist(nullptr);
 

@@ -15,6 +15,7 @@
 #include <com/sun/star/awt/FontWeight.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/container/XNamed.hpp>
+#include <com/sun/star/datatransfer/XTransferableSupplier.hpp>
 #include <com/sun/star/document/XEmbeddedObjectSupplier.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
@@ -2070,6 +2071,85 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentSendsNoXFormsSubmission) {
 
     // When pressing the button, then it does not attempt the submission:
     button->submit();
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentCopiesLinkedImage) {
+    // Given a local document with an image linked from a file:
+    createSwDoc("linked-image.fodt");
+
+    // When copying the selected image as HTML:
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<datatransfer::XTransferableSupplier> const supplier(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    uno::Sequence<sal_Int8> html;
+    CPPUNIT_ASSERT(
+        supplier->getTransferable()->getTransferData(
+            { u"text/html"_ustr, u"HTML"_ustr, cppu::UnoType<uno::Sequence<sal_Int8>>::get() })
+        >>= html);
+
+    // Then the HTML holds the image data (the PNG signature in base64):
+    CPPUNIT_ASSERT(
+        std::string_view(reinterpret_cast<char const *>(html.getConstArray()), html.getLength())
+            .find("data:image/png;base64,iVBORw0KGgo")
+        != std::string_view::npos);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentCopiesNoLinkedImage) {
+    // Given a document from a remote server, with an image linked from a file:
+    loadWithParams(
+        createFileURL(u"linked-image.fodt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // When copying the selected image as HTML:
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<datatransfer::XTransferableSupplier> const supplier(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    uno::Sequence<sal_Int8> html;
+    CPPUNIT_ASSERT(
+        supplier->getTransferable()->getTransferData(
+            { u"text/html"_ustr, u"HTML"_ustr, cppu::UnoType<uno::Sequence<sal_Int8>>::get() })
+        >>= html);
+
+    // Then the HTML holds no image data (no PNG signature in base64, as the copy does not read the
+    // file):
+    CPPUNIT_ASSERT_EQUAL(
+        std::string_view::npos,
+        std::string_view(reinterpret_cast<char const *>(html.getConstArray()), html.getLength())
+            .find("iVBORw0KGgo"));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentCopiesNoSelectedLinkedImage) {
+    // Given a document from a remote server, with an image linked from a file:
+    loadWithParams(
+        createFileURL(u"linked-image.fodt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // When copying the selected image object, pasting that copy, and copying everything as HTML:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(wrtShell->GotoFly(UIName(u"Image"_ustr), FLYCNTTYPE_GRF));
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<datatransfer::XTransferableSupplier> const supplier(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    uno::Reference<datatransfer::XTransferable> const copy = supplier->getTransferable();
+    wrtShell->EnterStdMode();
+    wrtShell->EndOfSection();
+    supplier->insertTransferable(copy);
+    CPPUNIT_ASSERT_EQUAL(size_t(2), getSwDoc()->GetSpzFrameFormats()->size());
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    uno::Sequence<sal_Int8> html;
+    CPPUNIT_ASSERT(
+        supplier->getTransferable()->getTransferData(
+            { u"text/html"_ustr, u"HTML"_ustr, cppu::UnoType<uno::Sequence<sal_Int8>>::get() })
+        >>= html);
+
+    // Then the HTML holds no image data (no PNG signature in base64, as the copy does not read the
+    // file):
+    CPPUNIT_ASSERT_EQUAL(
+        std::string_view::npos,
+        std::string_view(reinterpret_cast<char const *>(html.getConstArray()), html.getLength())
+            .find("iVBORw0KGgo"));
 }
 
 CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRegisteredDatabaseFormLoadsOnlyAfterLinkUpdateAllowed)

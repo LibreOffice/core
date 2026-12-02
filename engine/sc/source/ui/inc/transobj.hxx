@@ -112,7 +112,7 @@ public:
 
     static  SC_DLLPUBLIC ScTransferObj* GetOwnClipboard(const cpo::uno::Reference<css::datatransfer::XTransferable2>&);
 
-    static SfxObjectShell* SetDrawClipDoc(bool bAnyOle, const std::shared_ptr<ScDocument>& = {} );     // update ScGlobal::xDrawClipDocShellRef
+    static SfxObjectShell* SetDrawClipDoc(bool bAnyOle, ScDocument const & source, const std::shared_ptr<ScDocument>& = {} );     // update ScGlobal::xDrawClipDocShellRef
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

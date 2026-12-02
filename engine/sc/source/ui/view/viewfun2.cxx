@@ -2984,6 +2984,10 @@ void ScViewFunc::MoveTable(sal_uInt16 nDestDocNo, SCTAB nDestTab, bool bCopy,
             if (pDestShell)
                 pDestViewSh = pDestShell->GetBestViewShell();
         }
+        // The new document refuses link updates when this one does:
+        if (pDestShell != nullptr && pDocShell->LinkUpdatesRefused()) {
+            pDestShell->RefuseLinkUpdates();
+        }
     }
     else
         pDestShell = ScDocShell::GetShellByNum( nDestDocNo );

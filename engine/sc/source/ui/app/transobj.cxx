@@ -63,6 +63,7 @@
 #include <editeng/sizeitem.hxx>
 #include <formula/errorcodes.hxx>
 #include <docsh.hxx>
+#include <documentlinkmgr.hxx>
 #include <markdata.hxx>
 #include <stlpool.hxx>
 #include <viewdata.hxx>
@@ -962,6 +963,10 @@ void ScTransferObj::InitDocShell(bool bLimitToPageSize)
     m_aDocShellRef = new ScDocShell; // ref must be there before InitNew
 
     m_aDocShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+    // The shell refuses link updates when the clipboard document does:
+    if (m_pDoc->GetDocLinkManager().linkUpdatesRefused()) {
+        m_aDocShellRef->RefuseLinkUpdates();
+    }
 
     ScDocument& rDestDoc = m_aDocShellRef->GetDocument();
     ScMarkData aDestMark(rDestDoc.GetSheetLimits());
@@ -1103,7 +1108,8 @@ void ScTransferObj::InitDocShell(bool bLimitToPageSize)
         rDestDoc.UpdateChartListenerCollection();
 }
 
-SfxObjectShell* ScTransferObj::SetDrawClipDoc( bool bAnyOle, const std::shared_ptr<ScDocument>& pDoc )
+SfxObjectShell* ScTransferObj::SetDrawClipDoc(
+    bool bAnyOle, ScDocument const & source, const std::shared_ptr<ScDocument>& pDoc)
 {
     // update ScGlobal::xDrawClipDocShellRef
 
@@ -1112,6 +1118,12 @@ SfxObjectShell* ScTransferObj::SetDrawClipDoc( bool bAnyOle, const std::shared_p
     {
         ScGlobal::xDrawClipDocShellRef = new ScDocShell(SfxModelFlags::EMBEDDED_OBJECT | SfxModelFlags::DISABLE_EMBEDDED_SCRIPTS, pDoc); // there must be a ref
         ScGlobal::xDrawClipDocShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+        // The shell refuses link updates when the document that the objects come from does:
+        if (source.GetDocumentShell() != nullptr
+            && source.GetDocumentShell()->LinkUpdatesRefused())
+        {
+            ScGlobal::xDrawClipDocShellRef->RefuseLinkUpdates();
+        }
     }
 
     return ScGlobal::xDrawClipDocShellRef.get();

@@ -50,6 +50,12 @@ public:
 
     const sfx2::LinkManager* getExistingLinkManager() const;
 
+    // Refuse link updates from now on (for a document without a shell, e.g. a clipboard document,
+    // which has no sfx2::LinkManager to keep that state):
+    void refuseLinkUpdates();
+
+    bool linkUpdatesRefused() const;
+
     bool idleCheckLinks();
 
     bool hasDdeLinks() const;

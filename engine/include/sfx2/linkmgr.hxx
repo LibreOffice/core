@@ -65,6 +65,8 @@ class SFX2_DLLPUBLIC LinkManager
     // the file each link URL is read from instead of the place it names
     std::map<OUString, OUString> maLinkReadURLs;
 
+    bool linkUpdatesRefused_ = false;
+
     bool        InsertLink( SvBaseLink* pLink, SvBaseLinkObjectType nObjType, SfxLinkUpdateMode nUpdateType,
                             const OUString* pName );
 public:
@@ -91,6 +93,12 @@ public:
 
     SfxObjectShell*    GetPersist() const              { return pPersist; }
     void        SetPersist( SfxObjectShell * p )   { pPersist = p; }
+
+    // Refuse link updates from now on (also without a persist, e.g. in a clipboard document):
+    void RefuseLinkUpdates() { linkUpdatesRefused_ = true; }
+
+    // Whether link updates are refused, through RefuseLinkUpdates or by the persist:
+    bool LinkUpdatesRefused() const;
 
     void        Remove( SvBaseLink const *pLink );
     void        Remove( size_t nPos, size_t nCnt = 1 );

@@ -861,6 +861,11 @@ SdDrawDocument* SdDrawDocument::AllocSdDrawDocument() const
         pNewModel = new SdDrawDocument(meDocType, nullptr);
     }
 
+    // The new document refuses link updates when this one does:
+    if (mpDocSh != nullptr && mpDocSh->LinkUpdatesRefused() && pNewModel->GetDocSh() != nullptr) {
+        pNewModel->GetDocSh()->RefuseLinkUpdates();
+    }
+
     return pNewModel;
 }
 

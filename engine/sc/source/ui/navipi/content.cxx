@@ -1167,6 +1167,9 @@ static bool lcl_DoDragObject( ScDocShell& rSrcShell, std::u16string_view rName, 
             {
                 aDragShellRef = new ScDocShell;     // DocShell needs a Ref immediately
                 aDragShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+                if (rSrcShell.LinkUpdatesRefused()) {
+                    aDragShellRef->RefuseLinkUpdates();
+                }
             }
 
             ScDrawLayer::SetGlobalDrawPersist(aDragShellRef.get());

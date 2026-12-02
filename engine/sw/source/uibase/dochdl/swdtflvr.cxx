@@ -87,6 +87,7 @@
 #include <IDocumentUndoRedo.hxx>
 #include <IDocumentDrawModelAccess.hxx>
 #include <IDocumentFieldsAccess.hxx>
+#include <IDocumentLinksAdministration.hxx>
 #include <IDocumentRedlineAccess.hxx>
 #include <IDocumentState.hxx>
 #include <IMark.hxx>
@@ -405,6 +406,14 @@ void SwTransferable::DisconnectDDE()
 
 namespace
 {
+    // The clipboard document destination refuses link updates when the document source does (as
+    // destination has no shell of its own to decide that):
+    void refuseLinkUpdatesAsSource(SwDoc const & source, SwDoc & destination) {
+        if (source.getIDocumentLinksAdministration().GetLinkManager().LinkUpdatesRefused()) {
+            destination.getIDocumentLinksAdministration().GetLinkManager().RefuseLinkUpdates();
+        }
+    }
+
     //Resolves: fdo#40717 surely when we create a clipboard document we should
     //overwrite the clipboard documents styles and settings with that of the
     //source, so that we can WYSIWYG paste. If we want that the destinations
@@ -414,6 +423,7 @@ namespace
     {
         const SwDoc &rSrc = *rSrcWrtShell.GetDoc();
 
+        refuseLinkUpdatesAsSource(rSrc, rDest);
         rDest.ReplaceCompatibilityOptions(rSrc);
         rDest.ReplaceDefaults(rSrc);
 
@@ -1008,6 +1018,7 @@ void SwTransferable::PrepareForCopyTextRange(SwPaM & rPaM)
         SwDoc const& rSrc(*m_pWrtShell->GetDoc());
         assert(&rSrc == &rPaM.GetDoc());
 
+        refuseLinkUpdatesAsSource(rSrc, rDest);
         rDest.ReplaceCompatibilityOptions(rSrc);
         rDest.ReplaceDefaults(rSrc);
 
@@ -1076,6 +1087,7 @@ int SwTransferable::PrepareForCopy( bool bIsCut, bool bDeleteRedlines )
 
         m_pClpDocFac.reset(new SwDocFac);
         SwDoc& rDoc = lcl_GetDoc(*m_pClpDocFac);
+        refuseLinkUpdatesAsSource(*m_pWrtShell->GetDoc(), rDoc);
         m_pWrtShell->Copy(rDoc);
 
 #if HAVE_FEATURE_DESKTOP
@@ -1102,6 +1114,7 @@ int SwTransferable::PrepareForCopy( bool bIsCut, bool bDeleteRedlines )
     {
         m_pClpDocFac.reset(new SwDocFac);
         SwDoc& rDoc = lcl_GetDoc(*m_pClpDocFac);
+        refuseLinkUpdatesAsSource(*m_pWrtShell->GetDoc(), rDoc);
         m_aDocShellRef = new SwDocShell(rDoc, SfxObjectCreateMode::EMBEDDED);
         m_aDocShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
         m_pWrtShell->Copy(rDoc);
@@ -1325,6 +1338,7 @@ void SwTransferable::CalculateAndCopy()
 
     m_pClpDocFac.reset(new SwDocFac);
     SwDoc& rDoc = lcl_GetDoc(*m_pClpDocFac);
+    refuseLinkUpdatesAsSource(*m_pWrtShell->GetDoc(), rDoc);
     m_pWrtShell->Copy(rDoc, &aStr);
     m_eBufferType = TransferBufferType::Document;
     AddFormat( SotClipboardFormatId::STRING );

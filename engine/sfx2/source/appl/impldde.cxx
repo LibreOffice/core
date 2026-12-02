@@ -187,7 +187,9 @@ bool SvDDEObject::Connect( SvBaseLink * pSvLink )
     // The link connects to the DDE server only while the user allows the links of the linking
     // document to be updated (and an update connects the link anew):
     SfxObjectShell * const persist = pSvLink->GetLinkManager()->GetPersist();
-    if (persist != nullptr && !persist->getEmbeddedObjectContainer().getUserAllowsLinkUpdate()) {
+    if (pSvLink->GetLinkManager()->LinkUpdatesRefused()
+        || (persist != nullptr && !persist->getEmbeddedObjectContainer().getUserAllowsLinkUpdate()))
+    {
         return false;
     }
 

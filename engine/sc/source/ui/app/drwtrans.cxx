@@ -79,7 +79,8 @@ ScDrawTransferObj::ScDrawTransferObj( std::unique_ptr<SdrModel> pClipModel, ScDo
     m_bOleObj( false ),
     m_nDragSourceFlags( ScDragSrc::Undefined ),
     m_bDragWasInternal( false ),
-    maShellID(SfxObjectShell::CreateShellID(&rContainerShell))
+    maShellID(SfxObjectShell::CreateShellID(&rContainerShell)),
+    m_linkUpdatesRefused(rContainerShell.LinkUpdatesRefused())
 {
 
     //  check what kind of objects are contained
@@ -677,6 +678,9 @@ void ScDrawTransferObj::InitDocShell()
     m_aDocShellRef = new ScDocShell;      // ref must be there before InitNew
 
     m_aDocShellRef->DoInitNew(SfxNewDocumentMacros::Disallow);
+    if (m_linkUpdatesRefused) {
+        m_aDocShellRef->RefuseLinkUpdates();
+    }
 
     ScDocument& rDestDoc = m_aDocShellRef->GetDocument();
     rDestDoc.InitDrawLayer(m_aDocShellRef.get());

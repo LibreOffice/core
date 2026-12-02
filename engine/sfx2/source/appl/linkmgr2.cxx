@@ -82,6 +82,10 @@ LinkManager::LinkManager(SfxObjectShell* p)
 {
 }
 
+bool LinkManager::LinkUpdatesRefused() const {
+    return linkUpdatesRefused_ || (pPersist != nullptr && pPersist->LinkUpdatesRefused());
+}
+
 LinkManager::~LinkManager()
 {
     for(tools::SvRef<SvBaseLink> & rTmp : aLinkTbl)
@@ -686,7 +690,9 @@ bool SvxInternalLink::Connect( sfx2::SvBaseLink* pLink )
     // user allows the links of the linking document to be updated (and an update connects the link
     // anew):
     SfxObjectShell * const persist = pLinkMgr->GetPersist();
-    if (persist != nullptr && !persist->getEmbeddedObjectContainer().getUserAllowsLinkUpdate()) {
+    if (pLinkMgr->LinkUpdatesRefused()
+        || (persist != nullptr && !persist->getEmbeddedObjectContainer().getUserAllowsLinkUpdate()))
+    {
         return false;
     }
 
