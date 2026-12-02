@@ -26,6 +26,35 @@
 namespace sw
 {
 
+namespace
+{
+/// Whether two grammar lists draw the same marks.
+bool lcl_SameMarks(const SwWrongList* pOld, const SwWrongList* pNew)
+{
+    const sal_uInt16 nCount = pOld ? pOld->Count() : 0;
+    if (nCount != (pNew ? pNew->Count() : 0))
+        return false;
+    for (sal_uInt16 i = 0; i < nCount; ++i)
+    {
+        const SwWrongArea* pA = pOld->GetElement(i);
+        const SwWrongArea* pB = pNew->GetElement(i);
+        if (pA->mnPos != pB->mnPos || pA->mnLen != pB->mnLen || pA->mColor != pB->mColor
+            || pA->mLineType != pB->mLineType || !lcl_SameMarks(pA->mpSubList, pB->mpSubList))
+            return false;
+    }
+    return true;
+}
+
+/// Replace the grammar list of a paragraph, and repaint if its marks changed.
+void lcl_SetGrammarCheck(SwTextNode& rNode, std::unique_ptr<SwGrammarMarkUp> pList)
+{
+    const bool bSame = lcl_SameMarks(rNode.GetGrammarCheck(), pList.get());
+    rNode.SetGrammarCheck(std::move(pList));
+    if (!bSame)
+        SwTextFrame::repaintTextFrames(rNode);
+}
+}
+
 GrammarContact::GrammarContact()
   : m_aTimer( "sw::SwGrammarContact TimerRepaint" ),
     m_isFinished( false ),
@@ -51,8 +80,7 @@ IMPL_LINK( GrammarContact, TimerRepaint, Timer *, pTimer, void )
         pTimer->Stop();
         if( m_pTextNode )
         {   //Replace the old wrong list by the proxy list and repaint all frames
-            m_pTextNode->SetGrammarCheck( std::move(m_pProxyList) );
-            SwTextFrame::repaintTextFrames( *m_pTextNode );
+            lcl_SetGrammarCheck( *m_pTextNode, std::move(m_pProxyList) );
         }
     }
 }
@@ -70,8 +98,7 @@ void GrammarContact::updateCursorPosition( const SwPosition& rNewPos )
     {
         if( m_pProxyList )
         {   // replace old list by the proxy list and repaint
-            m_pTextNode->SetGrammarCheck( std::move(m_pProxyList) );
-            SwTextFrame::repaintTextFrames( *m_pTextNode );
+            lcl_SetGrammarCheck( *m_pTextNode, std::move(m_pProxyList) );
         }
         EndListeningAll();
     }
