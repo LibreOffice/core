@@ -1028,8 +1028,8 @@ void ToolBarManager::CreateControllers()
     Reference< XWindow > xToolbarWindow = m_pImpl->GetInterface();
 
     css::util::URL      aURL;
-    bool                bHasDisabledEntries = SvtCommandOptions().HasEntriesDisabled();
     SvtCommandOptions   aCmdOptions;
+    bool                bHasDisabledEntries = aCmdOptions.HasEntriesDisabled();
 
     for ( ToolBox::ImplToolItems::size_type i = 0; i < m_pImpl->GetItemCount(); i++ )
     {
