@@ -6959,7 +6959,8 @@ static void finishSignIn(HWND hWnd, int accountTabId, ICoreWebView2* webView,
     account->webView->Navigate(address.get());
 }
 
-static void setUpSignInView(HWND hWnd, int accountTabId, ICoreWebView2* webView)
+// Returns false when the web view cannot refuse logins or downloads.
+static bool setUpSignInView(HWND hWnd, int accountTabId, ICoreWebView2* webView)
 {
     EventRegistrationToken token;
     webView->add_NavigationStarting(
@@ -7018,6 +7019,48 @@ static void setUpSignInView(HWND hWnd, int accountTabId, ICoreWebView2* webView)
             })
             .Get(),
         &token);
+
+    webView->add_PermissionRequested(
+        Microsoft::WRL::Callback<ICoreWebView2PermissionRequestedEventHandler>(
+            [](ICoreWebView2*, ICoreWebView2PermissionRequestedEventArgs* args) -> HRESULT
+            {
+                args->put_State(COREWEBVIEW2_PERMISSION_STATE_DENY);
+                LOG_WRN("The sign-in window refused a permission");
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    const auto webView10 = wil::try_com_query<ICoreWebView2_10>(webView);
+    if (!webView10)
+    {
+        LOG_ERR("The sign-in window's web view cannot refuse logins or downloads");
+        return false;
+    }
+
+    webView10->add_BasicAuthenticationRequested(
+        Microsoft::WRL::Callback<ICoreWebView2BasicAuthenticationRequestedEventHandler>(
+            [](ICoreWebView2*, ICoreWebView2BasicAuthenticationRequestedEventArgs* args) -> HRESULT
+            {
+                args->put_Cancel(TRUE);
+                LOG_WRN("The sign-in window refused a login");
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    webView10->add_DownloadStarting(
+        Microsoft::WRL::Callback<ICoreWebView2DownloadStartingEventHandler>(
+            [](ICoreWebView2*, ICoreWebView2DownloadStartingEventArgs* args) -> HRESULT
+            {
+                args->put_Cancel(TRUE);
+                LOG_WRN("The sign-in window refused a download");
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    return true;
 }
 
 // The sign-in window shares the account window's profile, so the account window gets the cookies
@@ -7093,7 +7136,12 @@ static void openSignInWindow(DocumentTab& account, const std::wstring& address)
 
                         wil::com_ptr<ICoreWebView2> webView;
                         controller->get_CoreWebView2(&webView);
-                        setUpSignInView(hWnd, accountTabId, webView.get());
+                        if (!setUpSignInView(hWnd, accountTabId, webView.get()))
+                        {
+                            PostMessageW(hWnd, WM_CLOSE, 0, 0);
+                            return E_FAIL;
+                        }
+
                         webView->Navigate(address.c_str());
                         return S_OK;
                     })
