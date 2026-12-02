@@ -24,12 +24,15 @@
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/text/XTextEmbeddedObjectsSupplier.hpp>
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
+#include <com/sun/star/view/XControlAccess.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 #include <com/sun/star/document/UpdateDocMode.hpp>
 #include <com/sun/star/drawing/XDrawPageSupplier.hpp>
+#include <com/sun/star/drawing/XControlShape.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/form/XFormsSupplier.hpp>
 #include <com/sun/star/form/XLoadable.hpp>
+#include <com/sun/star/form/submission/XSubmission.hpp>
 #include <com/sun/star/sdb/CommandType.hpp>
 #include <com/sun/star/style/DropCapFormat.hpp>
 #include <com/sun/star/style/ParagraphAdjust.hpp>
@@ -57,6 +60,7 @@
 #include <editeng/langitem.hxx>
 #include <vcl/scheduler.hxx>
 #include <tools/stream.hxx>
+#include <comphelper/propertysequence.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
 
@@ -2030,6 +2034,42 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testXFormsInstanceURLLoadsAtOnceWhenLinkUpda
                                           uno::UNO_QUERY);
     CPPUNIT_ASSERT_EQUAL(u"loaded"_ustr, getInstanceName(xModel));
     CPPUNIT_ASSERT(!getSwDocShell()->HasDeferredLinkLoads());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentSendsXFormsSubmission) {
+    // Given a document from a local file, with a button that sends an XForms submission (to an ftp
+    // URL, which the submission does not support, so that an attempt fails):
+    createSwDoc("xforms-submission.fodt");
+    uno::Reference<drawing::XDrawPageSupplier> const pages(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XControlShape> const shape(
+        pages->getDrawPage()->getByIndex(0), uno::UNO_QUERY_THROW);
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<view::XControlAccess> const access(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    uno::Reference<form::submission::XSubmission> const button(
+        access->getControl(shape->getControl()), uno::UNO_QUERY_THROW);
+
+    // When pressing the button, then it attempts the submission:
+    CPPUNIT_ASSERT_THROW(button->submit(), lang::WrappedTargetException);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentSendsNoXFormsSubmission) {
+    // Given a document from a remote server, with a button that sends an XForms submission (to an
+    // ftp URL, which the submission does not support, so that an attempt fails):
+    loadWithParams(
+        createFileURL(u"xforms-submission.fodt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+    uno::Reference<drawing::XDrawPageSupplier> const pages(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XControlShape> const shape(
+        pages->getDrawPage()->getByIndex(0), uno::UNO_QUERY_THROW);
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<view::XControlAccess> const access(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    uno::Reference<form::submission::XSubmission> const button(
+        access->getControl(shape->getControl()), uno::UNO_QUERY_THROW);
+
+    // When pressing the button, then it does not attempt the submission:
+    button->submit();
 }
 
 CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRegisteredDatabaseFormLoadsOnlyAfterLinkUpdateAllowed)
