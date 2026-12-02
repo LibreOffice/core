@@ -328,6 +328,12 @@ namespace tools_urlobj
 
         void testIsExoticProtocol() {
             {
+                CPPUNIT_ASSERT(!INetURLObject(u"#Slide 2").IsExoticProtocol());
+                CPPUNIT_ASSERT(!INetURLObject(u"").IsExoticProtocol());
+                CPPUNIT_ASSERT(!INetURLObject(u"Pictures/image.png").IsExoticProtocol());
+                CPPUNIT_ASSERT(!INetURLObject(u"../other.odt").IsExoticProtocol());
+            }
+            {
                 INetURLObject url(u"vnd.sun.star.pkg://slot%3A0");
                 CPPUNIT_ASSERT_EQUAL(INetProtocol::VndSunStarPkg, url.GetProtocol());
                 CPPUNIT_ASSERT(url.IsExoticProtocol());
