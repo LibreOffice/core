@@ -999,6 +999,40 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf115013)
     CPPUNIT_ASSERT_EQUAL(sColumnName, sColumn);
 }
 
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testLocalDocumentReadsDataSource) {
+    utl::TempFileNamed workDir(nullptr, true);
+    workDir.EnableKillingFile();
+    OUString const workDirUrl = workDir.GetURL();
+    OUString const dataSource
+        = SwDBManager::LoadAndRegisterDataSource(createFileURL(u"datasource.ods"), &workDirUrl);
+    CPPUNIT_ASSERT(!dataSource.isEmpty());
+
+    // Given a document from a local file:
+    createSwDoc("tdf115065.odt");
+
+    // Then it connects to a data source:
+    CPPUNIT_ASSERT(getSwDoc()->GetDBManager()->RegisterConnection(dataSource).is());
+    SwDBManager::RevokeDataSource(dataSource);
+}
+
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testRemoteDocumentReadsNoDataSource) {
+    utl::TempFileNamed workDir(nullptr, true);
+    workDir.EnableKillingFile();
+    OUString const workDirUrl = workDir.GetURL();
+    OUString const dataSource
+        = SwDBManager::LoadAndRegisterDataSource(createFileURL(u"datasource.ods"), &workDirUrl);
+    CPPUNIT_ASSERT(!dataSource.isEmpty());
+
+    // Given a document from a remote server:
+    loadWithParams(
+        createFileURL(u"tdf115065.odt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // Then it connects to no data source:
+    CPPUNIT_ASSERT(!getSwDoc()->GetDBManager()->RegisterConnection(dataSource).is());
+    SwDBManager::RevokeDataSource(dataSource);
+}
+
 CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf115065)
 {
     // In the document, the tables have table style assigned

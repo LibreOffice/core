@@ -171,6 +171,11 @@ namespace {
 
 enum class WorkingDocType { SOURCE, TARGET, COPY };
 
+// A document whose link updates are refused (one from a remote server) reads no data source either:
+bool readsNoDataSource(SwDocShell const * shell) {
+    return shell != nullptr && shell->LinkUpdatesRefused();
+}
+
 }
 
 static SfxObjectShell* lcl_CreateWorkingDocument(
@@ -1810,6 +1815,9 @@ uno::Reference< sdbc::XConnection> SwDBManager::GetConnection(const OUString& rD
                                                               uno::Reference<sdbc::XDataSource>& rxSource, const SwView *pView)
 {
     uno::Reference< sdbc::XConnection> xConnection;
+    if (pView != nullptr && readsNoDataSource(pView->GetDocShell())) {
+        return xConnection;
+    }
     const uno::Reference< cpo::uno::XComponentContext >& xContext( ::comphelper::getProcessComponentContext() );
     try
     {
@@ -2290,6 +2298,9 @@ bool SwDBManager::OpenDataSource(const OUString& rDataSource, const OUString& rT
 uno::Reference< sdbc::XConnection> const & SwDBManager::RegisterConnection(OUString const& rDataSource)
 {
     SwDSParam* pFound = SwDBManager::FindDSConnection(rDataSource, true);
+    if (m_pDoc != nullptr && readsNoDataSource(m_pDoc->GetDocShell())) {
+        return pFound->xConnection;
+    }
     uno::Reference< sdbc::XDataSource> xSource;
     if(!pFound->xConnection.is())
     {
