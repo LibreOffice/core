@@ -6576,7 +6576,12 @@ void ScInterpreter::IterateParametersIfs( double(*ResultFunc)( const sc::ParamIf
                     std::vector<sal_uInt8> newConditions;
                     SCCOL newDimensionCols = nCol2 - nCol1 + 1;
                     SCROW newDimensionRows = nRow2 - nRow1 + 1;
-                    newConditions.reserve( newDimensionCols * newDimensionRows );
+                    if (!ScMatrix::IsSizeAllocatable(newDimensionCols, newDimensionRows))
+                    {
+                        PushError(FormulaError::MatrixSize);
+                        return;
+                    }
+                    newConditions.reserve(static_cast<SCSIZE>(newDimensionCols) * newDimensionRows);
                     SCCOL col = nCol1;
                     for(; col < nCol1 + nStartColDiff; ++col)
                         newConditions.insert( newConditions.end(), newDimensionRows, 0 );
@@ -6584,7 +6589,7 @@ void ScInterpreter::IterateParametersIfs( double(*ResultFunc)( const sc::ParamIf
                     {
                         newConditions.insert( newConditions.end(), nStartRowDiff, 0 );
                         SCCOL oldCol = col - ( nCol1 + nStartColDiff );
-                        size_t nIndex = oldCol * nDimensionRows;
+                        size_t nIndex = static_cast<SCSIZE>(oldCol) * nDimensionRows;
                         if (nIndex < vConditions.size())
                         {
                             auto it = vConditions.begin() + nIndex;
@@ -6596,7 +6601,8 @@ void ScInterpreter::IterateParametersIfs( double(*ResultFunc)( const sc::ParamIf
                     }
                     for(; col <= nCol2; ++col)
                         newConditions.insert( newConditions.end(), newDimensionRows, 0 );
-                    assert( newConditions.size() == o3tl::make_unsigned( newDimensionCols * newDimensionRows ));
+                    assert(newConditions.size()
+                           == static_cast<SCSIZE>(newDimensionCols) * newDimensionRows);
                     vConditions = std::move( newConditions );
                     nDimensionCols = newDimensionCols;
                     nDimensionRows = newDimensionRows;
@@ -6639,7 +6645,14 @@ void ScInterpreter::IterateParametersIfs( double(*ResultFunc)( const sc::ParamIf
 
             // initialize temporary result matrix
             if (vConditions.empty())
-                vConditions.resize( nDimensionCols * nDimensionRows, 0);
+            {
+                if (!ScMatrix::IsSizeAllocatable(nDimensionCols, nDimensionRows))
+                {
+                    PushError(FormulaError::MatrixSize);
+                    return;
+                }
+                vConditions.resize(static_cast<SCSIZE>(nDimensionCols) * nDimensionRows, 0);
+            }
 
             rParam.nRow1  = nRow1;
             rParam.nRow2  = nRow2;
