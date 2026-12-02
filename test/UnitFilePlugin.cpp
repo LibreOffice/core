@@ -21,14 +21,18 @@
 #include <common/FileUtil.hpp>
 #include <common/Unit.hpp>
 #include <lokassert.hpp>
+#include <net/Socket.hpp>
 #include <wsd/FilePlugin.hpp>
 
 #include <Poco/Path.h>
 #include <Poco/Util/Application.h>
 
+#include <atomic>
 #include <chrono>
 #include <fstream>
+#include <future>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 
@@ -63,8 +67,18 @@ private:
     void testVersionAnswer();
     void testBadName();
     void testInRefusedOrFailed();
+    void testOut();
+    void testOutRefusedOrFailed();
+    void testOutWithdrawn();
+
+    /// Saves source to target through the plugin for the user with token, and returns the
+    /// answer, or nothing when none came.
+    std::optional<FilePlugin::Access> save(const std::string& token, const std::string& source,
+                                           const std::string& target,
+                                           const std::string& original);
 
     std::unique_ptr<FileUtil::OwnedFile> _dir;
+    std::shared_ptr<SocketPoll> _poll;
 };
 
 void UnitFilePlugin::usePlugin(const std::string& name, const std::string& versionAnswer,
@@ -97,7 +111,8 @@ std::string UnitFilePlugin::contentsOf(const std::string& path)
 
 void UnitFilePlugin::testExperimentalOnly()
 {
-    usePlugin("experimental", "echo protocol=1; echo commands=in", "in) cp -- \"$2\" \"$3\" ;;");
+    usePlugin("experimental", "echo protocol=1; echo commands=in out",
+              "in) cp -- \"$2\" \"$3\" ;;");
 
     EnableExperimental = false;
     LOK_ASSERT_MESSAGE("Expected no plugin without experimental features",
@@ -109,7 +124,7 @@ void UnitFilePlugin::testExperimentalOnly()
 
 void UnitFilePlugin::testInAndName()
 {
-    usePlugin("good", "printf 'protocol=1\\r\\ncommands=name in\\r\\nunknown=key\\r\\n'",
+    usePlugin("good", "printf 'protocol=1\\r\\ncommands=name in out\\r\\nunknown=key\\r\\n'",
               "in) [ \"$WOPI_ACCESS_TOKEN\" = alice ] || exit 3; tail -n +2 -- \"$2\" > \"$3\" "
               ";;\n"
               "name) case \"$2\" in *.tdf) printf 'filename=%s\\n' \"${2%.tdf}\" ;; esac ;;");
@@ -128,7 +143,7 @@ void UnitFilePlugin::testInAndName()
 
 void UnitFilePlugin::testNameOptional()
 {
-    usePlugin("no-name", "echo protocol=1; echo commands=in",
+    usePlugin("no-name", "echo protocol=1; echo commands=in out",
               "in) cp -- \"$2\" \"$3\" ;;\n"
               "name) echo filename=wrong ;;");
 
@@ -143,9 +158,11 @@ void UnitFilePlugin::testUnusableVersion()
     const Authorization auth(Authorization::Type::Token, "alice", false);
 
     for (const auto& [name, versionAnswer] :
-         { std::pair<std::string, std::string>("protocol-2", "echo protocol=2; echo commands=in"),
+         { std::pair<std::string, std::string>("protocol-2",
+                                               "echo protocol=2; echo commands=in out"),
            std::pair<std::string, std::string>("no-version", "exit 2"),
-           std::pair<std::string, std::string>("no-in", "echo protocol=1; echo commands=name") })
+           std::pair<std::string, std::string>("no-in", "echo protocol=1; echo commands=out"),
+           std::pair<std::string, std::string>("no-out", "echo protocol=1; echo commands=in") })
     {
         usePlugin(name, versionAnswer,
                   "in) cp -- \"$2\" \"$3\" ;;\n"
@@ -159,19 +176,20 @@ void UnitFilePlugin::testUnusableVersion()
 
 void UnitFilePlugin::testVersionAnswer()
 {
-    usePlugin("several-protocols", "echo protocol=2; echo protocol=1; echo commands=in",
+    usePlugin("several-protocols", "echo protocol=2; echo protocol=1; echo commands=in out",
               "in) cp -- \"$2\" \"$3\" ;;");
     LOK_ASSERT_EQUAL_MESSAGE("Expected a program that speaks protocol 1 among others",
                              std::string("a.odt"),
                              FilePlugin::documentName("a.odt").value_or("failed"));
 
-    usePlugin("upgraded", "echo protocol=2; echo commands=in", "in) cp -- \"$2\" \"$3\" ;;");
+    usePlugin("upgraded", "echo protocol=2; echo commands=in out", "in) cp -- \"$2\" \"$3\" ;;");
     LOK_ASSERT_MESSAGE("Expected no program that speaks only protocol 2",
                        !FilePlugin::documentName("a.odt"));
 
     // A program file changes its size and its modification time when it is replaced.
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    usePlugin("upgraded", "echo protocol=1; echo commands=in name", "in) cp -- \"$2\" \"$3\" ;;");
+    usePlugin("upgraded", "echo protocol=1; echo commands=in out name",
+              "in) cp -- \"$2\" \"$3\" ;;");
     LOK_ASSERT_EQUAL_MESSAGE("Expected the program to be asked again once it changed",
                              std::string("a.odt"),
                              FilePlugin::documentName("a.odt").value_or("failed"));
@@ -179,7 +197,7 @@ void UnitFilePlugin::testVersionAnswer()
 
 void UnitFilePlugin::testBadName()
 {
-    usePlugin("bad-name", "echo protocol=1; echo commands=in name",
+    usePlugin("bad-name", "echo protocol=1; echo commands=in out name",
               "in) cp -- \"$2\" \"$3\" ;;\n"
               "name) echo filename=../escaped ;;");
 
@@ -196,7 +214,7 @@ void UnitFilePlugin::testBadName()
 
 void UnitFilePlugin::testInRefusedOrFailed()
 {
-    usePlugin("in-answers", "echo protocol=1; echo commands=in",
+    usePlugin("in-answers", "echo protocol=1; echo commands=in out",
               "in) case \"$WOPI_ACCESS_TOKEN\" in\n"
               "    bob) exit 77 ;;\n"
               "    failing) exit 1 ;;\n"
@@ -224,6 +242,95 @@ void UnitFilePlugin::testInRefusedOrFailed()
                                                          60);
 }
 
+std::optional<FilePlugin::Access> UnitFilePlugin::save(const std::string& token,
+                                                       const std::string& source,
+                                                       const std::string& target,
+                                                       const std::string& original)
+{
+    std::promise<FilePlugin::Access> answer;
+    std::future<FilePlugin::Access> answered = answer.get_future();
+    const Authorization auth(Authorization::Type::Token, token, false);
+    const std::unique_ptr<FilePlugin::Question> question =
+        FilePlugin::saveFile(auth, source, target, original, "report.odt", _poll,
+                             [&answer](FilePlugin::Access access) { answer.set_value(access); });
+    if (answered.wait_for(std::chrono::seconds(30)) != std::future_status::ready)
+        return std::nullopt;
+    return answered.get();
+}
+
+void UnitFilePlugin::testOut()
+{
+    usePlugin("out-args", "echo protocol=1; echo commands=in out",
+              "in) cp -- \"$2\" \"$3\" ;;\n"
+              "out) { echo \"$4\"; cat -- \"${5:-/dev/null}\"; cat -- \"$2\"; } > \"$3\" ;;");
+
+    const std::string source = writeFile("out-source", "saved\n");
+    const std::string original = writeFile("out-original", "original\n");
+    const std::string target = Poco::Path(_dir->_file, "out-target").toString();
+
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed,
+                     save("alice", source, target, original).value_or(FilePlugin::Access::Failed));
+    LOK_ASSERT_EQUAL(std::string("report.odt\noriginal\nsaved\n"), contentsOf(target));
+
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed,
+                     save("alice", source, target, std::string())
+                         .value_or(FilePlugin::Access::Failed));
+    LOK_ASSERT_EQUAL(std::string("report.odt\nsaved\n"), contentsOf(target));
+}
+
+void UnitFilePlugin::testOutRefusedOrFailed()
+{
+    usePlugin("out-answers", "echo protocol=1; echo commands=in out",
+              "in) cp -- \"$2\" \"$3\" ;;\n"
+              "out) case \"$WOPI_ACCESS_TOKEN\" in\n"
+              "    bob) exit 77 ;;\n"
+              "    failing) exit 1 ;;\n"
+              "    silent) ;;\n"
+              "    hang) sleep 600 & wait ;;\n"
+              "    *) cp -- \"$2\" \"$3\" ;;\n"
+              "    esac ;;");
+    Poco::Util::Application::instance().config().setUInt("storage.wopi.file_plugin.timeout_secs",
+                                                         1);
+
+    const std::string source = writeFile("out-answers-source", "saved\n");
+    const std::string target = Poco::Path(_dir->_file, "out-answers-target").toString();
+    for (const auto& [token, access] : { std::pair("bob", FilePlugin::Access::Refused),
+                                         std::pair("failing", FilePlugin::Access::Failed),
+                                         std::pair("silent", FilePlugin::Access::Failed),
+                                         std::pair("hang", FilePlugin::Access::Failed) })
+    {
+        const std::optional<FilePlugin::Access> answer =
+            save(token, source, target, std::string());
+        LOK_ASSERT_MESSAGE(std::string("Expected an answer for ") + token, answer.has_value());
+        LOK_ASSERT_EQUAL_MESSAGE(std::string("Unexpected answer for ") + token, access, *answer);
+    }
+
+    Poco::Util::Application::instance().config().setUInt("storage.wopi.file_plugin.timeout_secs",
+                                                         60);
+}
+
+void UnitFilePlugin::testOutWithdrawn()
+{
+    usePlugin("out-withdrawn", "echo protocol=1; echo commands=in out",
+              "in) cp -- \"$2\" \"$3\" ;;\n"
+              "out) sleep 1; cp -- \"$2\" \"$3\" ;;");
+
+    const std::string source = writeFile("withdrawn-source", "saved\n");
+    const std::string target = Poco::Path(_dir->_file, "withdrawn-target").toString();
+    std::atomic<bool> answered = false;
+    {
+        const Authorization auth(Authorization::Type::Token, "alice", false);
+        const std::unique_ptr<FilePlugin::Question> question =
+            FilePlugin::saveFile(auth, source, target, std::string(), "report.odt", _poll,
+                                 [&answered](FilePlugin::Access) { answered = true; });
+    }
+
+    std::this_thread::sleep_for(std::chrono::seconds(2));
+    LOK_ASSERT_MESSAGE("Expected no answer to a withdrawn question", !answered);
+    LOK_ASSERT_EQUAL_MESSAGE("Expected the program to stop with its question",
+                             std::string("missing"), contentsOf(target));
+}
+
 void UnitFilePlugin::invokeWSDTest()
 {
     if (_dir)
@@ -233,6 +340,8 @@ void UnitFilePlugin::invokeWSDTest()
     const std::string dir = FileUtil::createRandomTmpDir(root);
     LOK_ASSERT_MESSAGE("Expected a directory for the plugins", dir != root);
     _dir = std::make_unique<FileUtil::OwnedFile>(dir, /*recursive=*/true);
+    _poll = std::make_shared<SocketPoll>("file_plugin_test");
+    _poll->startThread();
 
     testExperimentalOnly();
     testInAndName();
@@ -241,7 +350,11 @@ void UnitFilePlugin::invokeWSDTest()
     testVersionAnswer();
     testBadName();
     testInRefusedOrFailed();
+    testOut();
+    testOutRefusedOrFailed();
+    testOutWithdrawn();
 
+    _poll->joinThread();
     passTest("The file plugin program is run as its protocol says");
 }
 

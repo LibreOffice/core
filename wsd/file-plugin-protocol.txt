@@ -30,13 +30,22 @@ version
         commands=<command> <command> ...
     protocol: a protocol version that the program speaks, one line for each. coolwsd uses no
     program that does not print 1.
-    commands: the commands that the program handles. "in" is required.
+    commands: the commands that the program handles. "in" and "out" are required.
 
 in SOURCE TARGET
 
     Run after WOPI GetFile, before the kit loads the document.
     SOURCE: the document as storage has it.
     TARGET: where to write the document for the kit. Without it, the run has failed.
+
+out SOURCE TARGET NAME [ORIGINAL]
+
+    Run before every upload: PutFile, PutRelativeFile and RenameFile.
+    SOURCE: the document as the kit saved it.
+    TARGET: where to write the document for storage. Without it, the run has failed.
+    NAME: the file name that the upload gives the document in storage.
+    ORIGINAL: the document as storage has it, for example to encrypt TARGET the same way. Missing
+    when coolwsd has none.
 
 name NAME
 

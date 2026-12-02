@@ -32,9 +32,12 @@
 
 #include <Poco/Path.h>
 
+#include <algorithm>
+#include <cassert>
 #include <cerrno>
 #include <chrono>
 #include <csignal>
+#include <cstdint>
 #include <map>
 #include <mutex>
 #include <set>
@@ -60,6 +63,7 @@ constexpr std::string_view InstalledName = "coolwsd-file-plugin";
 constexpr std::string_view Version = "version";
 constexpr std::string_view Name = "name";
 constexpr std::string_view In = "in";
+constexpr std::string_view Out = "out";
 
 /// The version of the protocol that coolwsd speaks with the program.
 constexpr std::string_view ProtocolVersion = "1";
@@ -413,7 +417,7 @@ std::optional<std::set<std::string>> askCommands(const std::string& program)
     for (std::size_t i = 0; i < tokens.size(); ++i)
         commands.insert(tokens[i]);
 
-    for (const std::string_view required : { In })
+    for (const std::string_view& required : { In, Out })
     {
         if (!commands.contains(std::string(required)))
         {
@@ -452,6 +456,172 @@ std::optional<std::set<std::string>> commandsOf(const std::string& program)
     return commands;
 }
 
+/// Watches a running program from a SocketPoll, without waiting for it, by the pipe that is its
+/// standard output: gives its answer once the output ends, or stops the program once its time is
+/// up.
+class ProgramWatch final : public Socket
+{
+public:
+    /// Watches the program with pid, which started at start as what. The watch owns outputFd, the
+    /// read end of the pipe that is the program's standard output.
+    ProgramWatch(int outputFd, pid_t pid, std::string program, std::string what,
+                 std::chrono::steady_clock::time_point start,
+                 std::weak_ptr<std::function<void(Access)>> onAnswer)
+        : Socket(outputFd, Socket::Type::Unix)
+        , _pid(pid)
+        , _program(std::move(program))
+        , _what(std::move(what))
+        , _start(start)
+        , _deadline(_start + getTimeout())
+        , _onAnswer(std::move(onAnswer))
+        , _reaped(false)
+        , _killed(false)
+        , _answered(false)
+    {
+    }
+
+    ~ProgramWatch() override
+    {
+        // The poll let go of the program before it exited, e.g. as coolwsd stops.
+        if (!_reaped)
+        {
+            LOG_WRN("File plugin [" << _program << "] " << _what
+                                    << " is no longer watched, stopping it");
+            killProgram(_pid);
+            reapKilled(_pid);
+        }
+    }
+
+    int getPollEvents(std::chrono::steady_clock::time_point now,
+                      int64_t& timeoutMaxMicroS) override
+    {
+        // Wake up in time to stop the program. Once it is killed, its output ends as it exits.
+        if (!_killed)
+        {
+            const int64_t untilDeadline =
+                std::chrono::duration_cast<std::chrono::microseconds>(_deadline - now).count();
+            timeoutMaxMicroS = std::max<int64_t>(0, std::min(timeoutMaxMicroS, untilDeadline));
+        }
+
+        return POLLIN;
+    }
+
+    void handlePoll(SocketDisposition& disposition, std::chrono::steady_clock::time_point now,
+                    int events) override
+    {
+        if (events & (POLLIN | POLLHUP | POLLERR))
+        {
+            const OutputState state = readOutput(getFD(), nullptr);
+            if (state == OutputState::Ended || state == OutputState::Failed)
+            {
+                Access access = Access::Failed;
+                if (state == OutputState::Failed)
+                    LOG_SYS("File plugin [" << _program << "] " << _what
+                                            << " cannot be read, killing it");
+
+                if (state == OutputState::Ended && !_killed)
+                    access = answerOfEnded(_pid, _program, _what, _start);
+                else
+                {
+                    killProgram(_pid);
+                    reapKilled(_pid);
+                }
+
+                _reaped = true;
+                disposition.setClosed();
+                answer(access);
+                return;
+            }
+        }
+
+        // A program that is killed but still runs, e.g. one stuck on a dead network mount, is
+        // watched until its output ends instead of being waited for, so that the poll goes on.
+        if (_killed)
+            return;
+
+        if (_onAnswer.expired())
+        {
+            withdraw();
+        }
+        else if (now >= _deadline)
+        {
+            LOG_ERR("File plugin [" << _program << "] " << _what << " did not finish in "
+                                    << getTimeout() << ", killing it");
+            killProgram(_pid);
+            _killed = true;
+            answer(Access::Failed);
+        }
+    }
+
+    /// Stops the program, as nobody waits for its answer any more.
+    void withdraw()
+    {
+        if (_reaped || _killed)
+            return;
+
+        LOG_INF("File plugin [" << _program << "] " << _what
+                                << " is no longer needed, stopping it");
+        killProgram(_pid);
+        _killed = true;
+        _answered = true;
+    }
+
+private:
+    /// Gives the answer, once, if somebody still waits for it.
+    void answer(Access access)
+    {
+        if (_answered)
+            return;
+
+        _answered = true;
+        if (const std::shared_ptr<std::function<void(Access)>> onAnswer = _onAnswer.lock())
+            (*onAnswer)(access);
+    }
+
+    const pid_t _pid;
+    const std::string _program;
+    const std::string _what;
+    const std::chrono::steady_clock::time_point _start;
+    const std::chrono::steady_clock::time_point _deadline;
+    /// Expires when nobody waits for the answer any more.
+    const std::weak_ptr<std::function<void(Access)>> _onAnswer;
+    bool _reaped; ///< Whether the program was reaped or left behind, so its pid is not ours.
+    bool _killed; ///< Whether the program was killed, and is watched only until it exits.
+    bool _answered; ///< Whether the answer was given, or nobody waits for it any more.
+};
+
+/// A question to the program, which owns the function that takes the answer.
+class AskedQuestion final : public Question
+{
+public:
+    AskedQuestion(std::function<void(Access)> onAnswer, const std::shared_ptr<SocketPoll>& poll)
+        : _onAnswer(std::make_shared<std::function<void(Access)>>(std::move(onAnswer)))
+        , _poll(poll)
+    {
+    }
+
+    ~AskedQuestion() override
+    {
+        _onAnswer.reset();
+        if (const std::shared_ptr<SocketPoll> poll = _poll.lock())
+            poll->addCallback(
+                [watch = _watch]()
+                {
+                    if (const std::shared_ptr<ProgramWatch> programWatch = watch.lock())
+                        programWatch->withdraw();
+                });
+    }
+
+    std::weak_ptr<std::function<void(Access)>> answer() const { return _onAnswer; }
+
+    void setWatch(const std::shared_ptr<ProgramWatch>& watch) { _watch = watch; }
+
+private:
+    std::shared_ptr<std::function<void(Access)>> _onAnswer;
+    const std::weak_ptr<SocketPoll> _poll;
+    std::weak_ptr<ProgramWatch> _watch;
+};
+
 /// Runs program in the given direction from source to target for the user with accessToken, and
 /// waits for it.
 /// Returns Allowed when the program exited with status 0 and wrote target.
@@ -489,38 +659,59 @@ Access passThrough(std::string_view direction, const std::string& source,
     return Access::Allowed;
 }
 
-Access copyFile(const std::string& input, const std::string& output)
+/// Gives question the answer access from poll, so that the answer always comes after the caller
+/// returns, as when the program runs.
+void answerLater(const AskedQuestion& question, Access access,
+                 const std::shared_ptr<SocketPoll>& poll)
 {
-    return FileUtil::copy(input, output, /*log=*/true, /*throw_on_error=*/false) ? Access::Allowed
-                                                                                 : Access::Failed;
+    if (!poll->addCallback(
+            [answer = question.answer(), access]()
+            {
+                if (const std::shared_ptr<std::function<void(Access)>> answerFunction =
+                        answer.lock())
+                    (*answerFunction)(access);
+            }))
+        LOG_WRN("The poll to answer a file plugin question in has stopped, so there is no answer");
 }
 
-/// Owns the function that takes the answer.
-class PendingQuestion final : public Question
+/// Runs the program with args for the user with accessToken without waiting for it: onAnswer gets
+/// its answer in the thread of poll, also when it cannot run, as long as the returned Question
+/// lives. what names the call in the log.
+std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const std::string& what,
+                                     const std::string& accessToken,
+                                     const std::shared_ptr<SocketPoll>& poll,
+                                     std::function<void(Access)> onAnswer)
 {
-public:
-    explicit PendingQuestion(std::function<void(Access)> onAnswer)
-        : _onAnswer(std::make_shared<std::function<void(Access)>>(std::move(onAnswer)))
+    assert(poll && "Expected a poll to answer in");
+
+    auto question = std::make_unique<AskedQuestion>(std::move(onAnswer), poll);
+
+    std::shared_ptr<ProgramWatch> watch;
+    const std::string program = getPath();
+    if (program.empty())
     {
+        LOG_ERR("No file plugin for " << what);
+    }
+    else if (commandsOf(program))
+    {
+        const auto start = std::chrono::steady_clock::now();
+        int outputFd = -1;
+        const pid_t pid = startProgram(program, args, what, accessToken, outputFd);
+        if (pid > 0)
+            watch = std::make_shared<ProgramWatch>(outputFd, pid, program, what, start,
+                                                   question->answer());
     }
 
-    std::weak_ptr<std::function<void(Access)>> answer() const { return _onAnswer; }
+    if (watch)
+    {
+        question->setWatch(watch);
+        if (!poll->insertNewSocket(std::move(watch)))
+            LOG_WRN("The poll to watch file plugin " << what
+                                                     << " in has stopped, so there is no answer");
+        return question;
+    }
 
-private:
-    const std::shared_ptr<std::function<void(Access)>> _onAnswer;
-};
-
-/// Answers with access from poll, so that the answer comes after the caller returns.
-std::unique_ptr<Question> answerLater(Access access, const std::shared_ptr<SocketPoll>& poll,
-                                      std::function<void(Access)> onAnswer)
-{
-    auto question = std::make_unique<PendingQuestion>(std::move(onAnswer));
-    poll->addCallback(
-        [answer = question->answer(), access]()
-        {
-            if (const std::shared_ptr<std::function<void(Access)>> answerFunction = answer.lock())
-                (*answerFunction)(access);
-        });
+    answerLater(*question, Access::Failed, poll);
     return question;
 }
 } // namespace
@@ -577,7 +768,9 @@ std::unique_ptr<Question> checkAccess(const Authorization& /*auth*/,
                                       const std::shared_ptr<SocketPoll>& poll,
                                       std::function<void(Access)> onAnswer)
 {
-    return answerLater(Access::Allowed, poll, std::move(onAnswer));
+    auto question = std::make_unique<AskedQuestion>(std::move(onAnswer), poll);
+    answerLater(*question, Access::Allowed, poll);
+    return question;
 }
 
 Access openFile(const Authorization& auth, const std::string& fileFromWopi,
@@ -586,15 +779,34 @@ Access openFile(const Authorization& auth, const std::string& fileFromWopi,
     return passThrough(In, fileFromWopi, localFile, auth.getAccessToken());
 }
 
-std::unique_ptr<Question> saveFile(const Authorization& /*auth*/, const std::string& localFile,
+std::unique_ptr<Question> saveFile(const Authorization& auth, const std::string& localFile,
                                    const std::string& fileToWopi,
-                                   const std::string& /*originalFromWopi*/,
-                                   const std::string& /*wopiBaseFileName*/,
+                                   const std::string& originalFromWopi,
+                                   const std::string& wopiBaseFileName,
                                    const std::shared_ptr<SocketPoll>& poll,
                                    std::function<void(Access)> onSaved)
 {
-    return answerLater(copyFile(localFile, fileToWopi), poll, std::move(onSaved));
+    // Whatever is at fileToWopi now is not the program's output.
+    FileUtil::removeFile(fileToWopi);
+
+    std::vector<std::string> args = { std::string(Out), localFile, fileToWopi, wopiBaseFileName };
+    if (!originalFromWopi.empty())
+        args.push_back(originalFromWopi);
+
+    const std::string what = std::string(Out) + " [" + Anonymizer::anonymizeUrl(localFile) + ']';
+    return askProgram(args, what, auth.getAccessToken(), poll,
+                      [fileToWopi, what, onSaved = std::move(onSaved)](Access access)
+                      {
+                          if (access == Access::Allowed && !FileUtil::Stat(fileToWopi).isFile())
+                          {
+                              LOG_ERR("File plugin " << what << " wrote nothing");
+                              access = Access::Failed;
+                          }
+
+                          onSaved(access);
+                      });
 }
+
 } // namespace FilePlugin
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
