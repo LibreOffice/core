@@ -73,7 +73,7 @@ void ItemHolder1::holdConfigItem(EItem eItem)
 
 void ItemHolder1::disposing(const css::lang::EventObject&)
 {
-    cpo::uno::Reference< cpo::uno::XInterface > xSelfHold(static_cast< css::lang::XEventListener* >(this), cpo::uno::UNO_QUERY);
+    rtl::Reference xSelfHold(this);
     impl_releaseAllItems();
 }
 
