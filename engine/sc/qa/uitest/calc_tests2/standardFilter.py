@@ -6,11 +6,13 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
+import re
+
 from uitest.framework import UITestCase
 from uitest.uihelper.common import get_state_as_dict, get_url_for_data_file
 from uitest.uihelper.common import select_by_text
 from uitest.uihelper.calc import enter_text_to_cell
-from libreoffice.calc.document import get_cell_by_position
+from libreoffice.calc.document import get_cell_by_position, is_row_hidden
 from libreoffice.uno.propertyvalue import mkPropertyValues
 
 #Bug 113979 - Paste unformatted text does not ignore empty cells
@@ -25,12 +27,13 @@ class standardFilter(UITestCase):
             with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter") as xDialog:
                 xfield1 = xDialog.getChild("field1")
                 xval1 = xDialog.getChild("val1")
-                xconnect2 = xDialog.getChild("connect2")
-                xfield2 = xDialog.getChild("field2")
-                xval2 = xDialog.getChild("val2")
 
                 select_by_text(xfield1, "a")
                 xval1.executeAction("TYPE", mkPropertyValues({"TEXT":"1"}))
+                xDialog.getChild("addcondition").executeAction("CLICK", tuple())
+                xconnect2 = xDialog.getChild("connect2")
+                xfield2 = xDialog.getChild("field2")
+                xval2 = xDialog.getChild("val2")
                 select_by_text(xconnect2, "OR")
                 select_by_text(xfield2, "b")
                 xval2.executeAction("TYPE", mkPropertyValues({"TEXT":"3"}))
@@ -67,13 +70,14 @@ class standardFilter(UITestCase):
             with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter") as xDialog:
                 xfield1 = xDialog.getChild("field1")
                 xval1 = xDialog.getChild("val1")
-                xconnect2 = xDialog.getChild("connect2")
-                xfield2 = xDialog.getChild("field2")
-                xval2 = xDialog.getChild("val2")
                 xcopyresult = xDialog.getChild("copyresult")
                 xedcopyarea = xDialog.getChild("edcopyarea")
                 select_by_text(xfield1, "a")
                 xval1.executeAction("TYPE", mkPropertyValues({"TEXT":"1"}))
+                xDialog.getChild("addcondition").executeAction("CLICK", tuple())
+                xconnect2 = xDialog.getChild("connect2")
+                xfield2 = xDialog.getChild("field2")
+                xval2 = xDialog.getChild("val2")
                 select_by_text(xconnect2, "OR")
                 select_by_text(xfield2, "b")
                 xval2.executeAction("TYPE", mkPropertyValues({"TEXT":"3"}))
@@ -99,13 +103,14 @@ class standardFilter(UITestCase):
             with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter") as xDialog:
                 xfield1 = xDialog.getChild("field1")
                 xval1 = xDialog.getChild("val1")
-                xconnect2 = xDialog.getChild("connect2")
-                xfield2 = xDialog.getChild("field2")
-                xval2 = xDialog.getChild("val2")
                 xcopyresult = xDialog.getChild("copyresult")
                 xedcopyarea = xDialog.getChild("edcopyarea")
                 select_by_text(xfield1, "a")
                 xval1.executeAction("TYPE", mkPropertyValues({"TEXT":"1"}))
+                xDialog.getChild("addcondition").executeAction("CLICK", tuple())
+                xconnect2 = xDialog.getChild("connect2")
+                xfield2 = xDialog.getChild("field2")
+                xval2 = xDialog.getChild("val2")
                 select_by_text(xconnect2, "OR")
                 select_by_text(xfield2, "b")
                 xval2.executeAction("TYPE", mkPropertyValues({"TEXT":"3"}))
@@ -600,5 +605,169 @@ class standardFilter(UITestCase):
                 self.assertEqual(get_state_as_dict(xfield1)["SelectEntryText"], "A")
                 self.assertEqual(get_state_as_dict(xval1)["Text"], "s")
                 self.assertEqual(get_state_as_dict(xcond1)["SelectEntryText"], "Does not end with")
+
+    def _fill_numbers(self, gridwin, nCount):
+        # A header "n" in A1 and the numbers 1 to nCount below it.
+        enter_text_to_cell(gridwin, "A1", "n")
+        for i in range(1, nCount + 1):
+            enter_text_to_cell(gridwin, "A" + str(i + 1), str(i))
+        gridwin.executeAction("SELECT", mkPropertyValues({"RANGE": "A1:A" + str(nCount + 1)}))
+
+    def _add_or_condition(self, xDialog, nRow, sValue):
+        xDialog.getChild("addcondition").executeAction("CLICK", tuple())
+        select_by_text(xDialog.getChild("connect" + str(nRow)), "OR")
+        select_by_text(xDialog.getChild("field" + str(nRow)), "n")
+        xDialog.getChild("val" + str(nRow)).executeAction("TYPE", mkPropertyValues({"TEXT": sValue}))
+
+    def test_standard_filter_starts_with_one_condition(self):
+        with self.ui_test.create_doc_in_start_center("calc"):
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 3)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter", close_button="cancel") as xDialog:
+                xAdd = xDialog.getChild("addcondition")
+                self.assertIn("field1", xDialog.getChildren())
+                self.assertNotIn("field2", xDialog.getChildren())
+
+                # A new condition can only follow a condition that has a field.
+                self.assertEqual("true", get_state_as_dict(xAdd)["Enabled"])
+                select_by_text(xDialog.getChild("field1"), "- none -")
+                self.assertEqual("false", get_state_as_dict(xAdd)["Enabled"])
+                select_by_text(xDialog.getChild("field1"), "n")
+                self.assertEqual("true", get_state_as_dict(xAdd)["Enabled"])
+
+                # The new condition waits for its operator, and the next one waits for a field.
+                xAdd.executeAction("CLICK", tuple())
+                self.assertIn("field2", xDialog.getChildren())
+                self.assertEqual("", get_state_as_dict(xDialog.getChild("connect2"))["SelectEntryText"])
+                self.assertEqual("false", get_state_as_dict(xDialog.getChild("field2"))["Enabled"])
+                self.assertEqual("true", get_state_as_dict(xDialog.getChild("remove2"))["Enabled"])
+                self.assertEqual("false", get_state_as_dict(xAdd)["Enabled"])
+
+                # Removing the new condition leaves the first one as it was.
+                xDialog.getChild("remove2").executeAction("CLICK", tuple())
+                self.assertNotIn("field2", xDialog.getChildren())
+                self.assertEqual("n", get_state_as_dict(xDialog.getChild("field1"))["SelectEntryText"])
+                self.assertEqual("true", get_state_as_dict(xAdd)["Enabled"])
+
+    def test_standard_filter_more_than_eight_conditions(self):
+        with self.ui_test.create_doc_in_start_center("calc") as calc_doc:
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 12)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter") as xDialog:
+                select_by_text(xDialog.getChild("field1"), "n")
+                xDialog.getChild("val1").executeAction("TYPE", mkPropertyValues({"TEXT": "1"}))
+                for i in range(2, 11):
+                    self._add_or_condition(xDialog, i, str(i))
+
+            # The numbers 1 to 10 pass the filter, and 11 and 12 are hidden.
+            for i in range(1, 11):
+                self.assertFalse(is_row_hidden(calc_doc, i))
+            self.assertTrue(is_row_hidden(calc_doc, 11))
+            self.assertTrue(is_row_hidden(calc_doc, 12))
+
+            # The dialog shows the ten conditions again.
+            gridwin.executeAction("SELECT", mkPropertyValues({"CELL": "A1"}))
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter", close_button="cancel") as xDialog:
+                self.assertNotIn("field11", xDialog.getChildren())
+                for i in range(1, 11):
+                    self.assertEqual("n", get_state_as_dict(xDialog.getChild("field" + str(i)))["SelectEntryText"])
+                    self.assertEqual(str(i), get_state_as_dict(xDialog.getChild("val" + str(i)))["Text"])
+                for i in range(2, 11):
+                    self.assertEqual("OR", get_state_as_dict(xDialog.getChild("connect" + str(i)))["SelectEntryText"])
+
+    def test_standard_filter_remove_middle_condition(self):
+        with self.ui_test.create_doc_in_start_center("calc") as calc_doc:
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 4)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter") as xDialog:
+                select_by_text(xDialog.getChild("field1"), "n")
+                xDialog.getChild("val1").executeAction("TYPE", mkPropertyValues({"TEXT": "1"}))
+                self._add_or_condition(xDialog, 2, "2")
+                self._add_or_condition(xDialog, 3, "3")
+
+                # The third condition moves up into the second row.
+                xDialog.getChild("remove2").executeAction("CLICK", tuple())
+                self.assertNotIn("field3", xDialog.getChildren())
+                self.assertEqual("3", get_state_as_dict(xDialog.getChild("val2"))["Text"])
+                self.assertEqual("OR", get_state_as_dict(xDialog.getChild("connect2"))["SelectEntryText"])
+
+            self.assertFalse(is_row_hidden(calc_doc, 1))
+            self.assertTrue(is_row_hidden(calc_doc, 2))
+            self.assertFalse(is_row_hidden(calc_doc, 3))
+            self.assertTrue(is_row_hidden(calc_doc, 4))
+
+    def test_standard_filter_field_none_clears_value(self):
+        with self.ui_test.create_doc_in_start_center("calc") as calc_doc:
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 8)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter") as xDialog:
+                select_by_text(xDialog.getChild("field1"), "n")
+                xDialog.getChild("val1").executeAction("TYPE", mkPropertyValues({"TEXT": "1"}))
+                self._add_or_condition(xDialog, 2, "5")
+                select_by_text(xDialog.getChild("cond2"), ">")
+
+                # Without a field the second condition loses its value, and a field alone does
+                # not bring the value back.
+                select_by_text(xDialog.getChild("field2"), "- none -")
+                self.assertEqual("", get_state_as_dict(xDialog.getChild("val2"))["Text"])
+                select_by_text(xDialog.getChild("field2"), "n")
+
+            # The second condition compares with the empty value, not with 5.
+            for i in range(1, 9):
+                self.assertFalse(is_row_hidden(calc_doc, i))
+
+    def test_standard_filter_dialog_keeps_its_size_on_remove(self):
+        with self.ui_test.create_doc_in_start_center("calc"):
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 3)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter", close_button="cancel") as xDialog:
+                def dialog_height():
+                    xWindow = xDialog.getChild("StandardFilterDialog")
+                    return int(re.findall(r"\d+", get_state_as_dict(xWindow)["Size"])[1])
+
+                select_by_text(xDialog.getChild("field1"), "n")
+                nHeightOneRow = dialog_height()
+
+                # The dialog grows for a new condition and keeps that size when it goes again.
+                self._add_or_condition(xDialog, 2, "2")
+                nHeightTwoRows = dialog_height()
+                self.assertGreater(nHeightTwoRows, nHeightOneRow)
+                xDialog.getChild("remove2").executeAction("CLICK", tuple())
+                self.assertEqual(nHeightTwoRows, dialog_height())
+
+    def test_standard_filter_new_condition_starts_empty(self):
+        with self.ui_test.create_doc_in_start_center("calc") as calc_doc:
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 8)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter") as xDialog:
+                select_by_text(xDialog.getChild("field1"), "n")
+                xDialog.getChild("val1").executeAction("TYPE", mkPropertyValues({"TEXT": "1"}))
+                self._add_or_condition(xDialog, 2, "2")
+                self._add_or_condition(xDialog, 3, "5")
+                select_by_text(xDialog.getChild("cond3"), ">")
+
+                # The third condition goes with the field of the second one.
+                select_by_text(xDialog.getChild("field2"), "- none -")
+                self.assertNotIn("field3", xDialog.getChildren())
+                select_by_text(xDialog.getChild("field2"), "n")
+                xDialog.getChild("val2").executeAction("TYPE", mkPropertyValues({"TEXT": "2"}))
+
+                # A new third condition shows "=" and no value, and the filter uses the same.
+                xDialog.getChild("addcondition").executeAction("CLICK", tuple())
+                select_by_text(xDialog.getChild("connect3"), "OR")
+                select_by_text(xDialog.getChild("field3"), "n")
+                self.assertEqual("=", get_state_as_dict(xDialog.getChild("cond3"))["SelectEntryText"])
+                self.assertEqual("", get_state_as_dict(xDialog.getChild("val3"))["Text"])
+
+            self.assertFalse(is_row_hidden(calc_doc, 1))
+            self.assertFalse(is_row_hidden(calc_doc, 2))
+            for i in range(3, 9):
+                self.assertTrue(is_row_hidden(calc_doc, i))
 
 # vim: set shiftwidth=4 softtabstop=4 expandtab:

@@ -252,6 +252,7 @@ constexpr auto ScalcDialogList
         { u"modules/scalc/ui/sparklinedatarangedialog.ui" },
         { u"modules/scalc/ui/sparklinedialog.ui" },
         { u"modules/scalc/ui/standardfilterdialog.ui" },
+        { u"modules/scalc/ui/standardfilterrow.ui" },
         { u"modules/scalc/ui/statisticsinfopage.ui" },
         { u"modules/scalc/ui/textimportcsv.ui" },
         { u"modules/scalc/ui/textimportoptions.ui" },

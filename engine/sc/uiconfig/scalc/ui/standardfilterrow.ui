@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated with glade 3.38.2 -->
+<interface domain="sc">
+  <requires lib="gtk+" version="3.24"/>
+  <object class="GtkImage" id="removeimage">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="icon-name">cmd/sc_delete.png</property>
+  </object>
+  <object class="GtkListStore" id="colorliststore">
+    <columns>
+      <!-- column-name text -->
+      <column type="gchararray"/>
+      <!-- column-name id -->
+      <column type="gchararray"/>
+      <!-- column-name image -->
+      <column type="GdkPixbuf"/>
+      <!-- column-name surface -->
+      <column type="CairoSurface"/>
+    </columns>
+  </object>
+  <!-- n-columns=5 n-rows=2 -->
+  <object class="GtkGrid" id="FilterRow">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="hexpand">True</property>
+    <property name="row-spacing">6</property>
+    <property name="column-spacing">12</property>
+    <child>
+      <object class="GtkLabel" id="connectlabel">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="label" translatable="yes" context="standardfilterdialog|label2">Operator</property>
+        <property name="use-underline">True</property>
+        <property name="mnemonic-widget">connect</property>
+        <property name="xalign">0</property>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">0</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkLabel" id="fieldlabel">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="label" translatable="yes" context="standardfilterdialog|label3">Field name</property>
+        <property name="use-underline">True</property>
+        <property name="mnemonic-widget">field</property>
+        <property name="xalign">0</property>
+      </object>
+      <packing>
+        <property name="left-attach">1</property>
+        <property name="top-attach">0</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkLabel" id="condlabel">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="label" translatable="yes" context="standardfilterdialog|label4">Condition</property>
+        <property name="use-underline">True</property>
+        <property name="mnemonic-widget">cond</property>
+        <property name="xalign">0</property>
+      </object>
+      <packing>
+        <property name="left-attach">2</property>
+        <property name="top-attach">0</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkLabel" id="vallabel">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="label" translatable="yes" context="standardfilterdialog|label5">Value</property>
+        <property name="use-underline">True</property>
+        <property name="mnemonic-widget">val</property>
+        <property name="xalign">0</property>
+      </object>
+      <packing>
+        <property name="left-attach">3</property>
+        <property name="top-attach">0</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkComboBoxText" id="connect">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <items>
+          <item translatable="yes" context="standardfilterdialog|connect1">AND</item>
+          <item translatable="yes" context="standardfilterdialog|connect1">OR</item>
+        </items>
+        <child internal-child="accessible">
+          <object class="AtkObject" id="connect-atkobject">
+            <property name="AtkObject::accessible-description" translatable="yes" context="standardfilterdialog|extended_tip|connect1">For the following arguments, you can choose between the logical operators AND / OR.</property>
+          </object>
+        </child>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">1</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkComboBoxText" id="field">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <child internal-child="accessible">
+          <object class="AtkObject" id="field-atkobject">
+            <property name="AtkObject::accessible-description" translatable="yes" context="standardfilterdialog|extended_tip|field1">Specifies the field names from the current table to set them in the argument.</property>
+          </object>
+        </child>
+      </object>
+      <packing>
+        <property name="left-attach">1</property>
+        <property name="top-attach">1</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkComboBoxText" id="cond">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <items>
+          <item>=</item>
+          <item>&lt;</item>
+          <item>&gt;</item>
+          <item>&lt;=</item>
+          <item>&gt;=</item>
+          <item>&lt;&gt;</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Largest</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Smallest</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Largest %</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Smallest %</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Contains</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Does not contain</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Begins with</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Does not begin with</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Ends with</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Does not end with</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Font color</item>
+          <item translatable="yes" context="standardfilterdialog|cond">Background color</item>
+        </items>
+        <child internal-child="accessible">
+          <object class="AtkObject" id="cond-atkobject">
+            <property name="AtkObject::accessible-description" translatable="yes" context="standardfilterdialog|extended_tip|cond1">Specifies the comparative operators through which the entries in the Field name and Value fields can be linked.</property>
+          </object>
+        </child>
+      </object>
+      <packing>
+        <property name="left-attach">2</property>
+        <property name="top-attach">1</property>
+      </packing>
+    </child>
+    <child>
+      <!-- n-columns=2 n-rows=1 -->
+      <object class="GtkGrid">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <child>
+          <object class="GtkComboBoxText" id="val">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="hexpand">True</property>
+            <property name="has-entry">True</property>
+            <child internal-child="entry">
+              <object class="GtkEntry">
+                <property name="can-focus">True</property>
+                <property name="activates-default">True</property>
+                <property name="truncate-multiline">True</property>
+              </object>
+            </child>
+            <child internal-child="accessible">
+              <object class="AtkObject" id="val-atkobject">
+                <property name="AtkObject::accessible-description" translatable="yes" context="standardfilterdialog|extended_tip|val1">Specifies a value to filter the field.</property>
+              </object>
+            </child>
+          </object>
+          <packing>
+            <property name="left-attach">0</property>
+            <property name="top-attach">0</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkComboBox" id="color">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="hexpand">True</property>
+            <property name="model">colorliststore</property>
+            <property name="entry_text_column">0</property>
+            <property name="id_column">1</property>
+            <child internal-child="accessible">
+              <object class="AtkObject" id="color-atkobject">
+                <property name="AtkObject::accessible-description" translatable="yes" context="standardfilterdialog|extended_tip|color1">Specifies a color to filter the field.</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkCellRendererText"/>
+              <attributes>
+                <attribute name="text">0</attribute>
+              </attributes>
+            </child>
+            <child>
+              <object class="GtkCellRendererPixbuf"/>
+              <attributes>
+                <attribute name="pixbuf">3</attribute>
+              </attributes>
+            </child>
+          </object>
+          <packing>
+            <property name="left-attach">1</property>
+            <property name="top-attach">0</property>
+          </packing>
+        </child>
+      </object>
+      <packing>
+        <property name="left-attach">3</property>
+        <property name="top-attach">1</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkButton" id="remove">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="receives-default">True</property>
+        <property name="tooltip-text" translatable="yes" context="standardfilterdialog|remove1|tooltip_text">Remove</property>
+        <property name="margin-end">8</property>
+        <property name="image">removeimage</property>
+        <property name="always-show-image">True</property>
+      </object>
+      <packing>
+        <property name="left-attach">4</property>
+        <property name="top-attach">1</property>
+      </packing>
+    </child>
+  </object>
+</interface>
