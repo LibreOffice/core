@@ -81,6 +81,12 @@ struct TextPortionLayout
     /// negative when the text of the line is taller than the line.
     double mfLineCaretTop = 0.0;
     double mfLineCaretHeight = 0.0;
+    /// For an empty line, the height, the ascent and the caret it takes once it holds text, when
+    /// they differ from its own. A height of zero is a line that keeps its own.
+    double mfLineHeightWithText = 0.0;
+    double mfLineAscentWithText = 0.0;
+    double mfLineCaretTopWithText = 0.0;
+    double mfLineCaretHeightWithText = 0.0;
     /// The x in the text area where the line starts before alignment, which is the paragraph
     /// indent plus the first-line indent or the bullet on a first line, and the width the line
     /// wraps at after the indents on both sides.

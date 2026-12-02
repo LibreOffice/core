@@ -33,6 +33,8 @@
 #include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
 #include <basegfx/matrix/b2dhommatrix.hxx>
 
+#include <optional>
+
 namespace drawinglayer::primitive2d
 {
 enum class TextPortionAlign;
@@ -45,6 +47,17 @@ struct Locale;
 }
 
 class Outliner;
+
+// The line that an empty line becomes once it holds text, when the line spacing of a line of text
+// gives it another height or ascent: its height, its ascent, and the top and the height of its
+// caret from the top of the line.
+struct DrawPortionLineWithText
+{
+    sal_uInt16 mnHeight;
+    sal_uInt16 mnAscent;
+    sal_Int32 mnCaretTop;
+    sal_Int32 mnCaretHeight;
+};
 
 class EDITENG_DLLPUBLIC DrawPortionInfo
 {
@@ -85,6 +98,7 @@ public:
     // the line. A height of zero means the caret is unknown.
     sal_Int32 mnLineCaretTop;
     sal_Int32 mnLineCaretHeight;
+    std::optional<DrawPortionLineWithText> moLineWithText;
 
     bool IsRTL() const { return mnBiDiLevel % 2 == 1; }
 
@@ -97,7 +111,8 @@ public:
                     const Color& rOverlineColor, const Color& rTextLineColor,
                     sal_uInt16 nLineMaxAscent = 0, sal_uInt16 nLineHeight = 0,
                     sal_uInt16 nLineAscent = 0, sal_Int32 nLineIndent = 0, sal_Int32 nLineWidth = 0,
-                    sal_Int32 nLineCaretTop = 0, sal_Int32 nLineCaretHeight = 0)
+                    sal_Int32 nLineCaretTop = 0, sal_Int32 nLineCaretHeight = 0,
+                    std::optional<DrawPortionLineWithText> oLineWithText = std::nullopt)
         : mrStartPos(rPos)
         , maText(std::move(aTxt))
         , mnTextStart(nTxtStart)
@@ -122,6 +137,7 @@ public:
         , mnLineWidth(nLineWidth)
         , mnLineCaretTop(nLineCaretTop)
         , mnLineCaretHeight(nLineCaretHeight)
+        , moLineWithText(oLineWithText)
     {
     }
 };

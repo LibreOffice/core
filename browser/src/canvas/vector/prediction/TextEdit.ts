@@ -401,7 +401,8 @@ namespace cool {
 
 	/// Applies the deletion, then the insertion at the caret looked up again after it. The
 	/// result has no text when the insertion was not predicted. Null when nothing changed. The
-	/// paragraphs of the object move when the change gives its paragraph more or fewer lines.
+	/// paragraphs of the object move when the change gives its paragraph more or fewer lines,
+	/// or gives text to an empty line that the engine lays out as another line with text.
 	export function applyPredictedChange(
 		tree: PredictionTree,
 		position: CaretPosition,
@@ -412,8 +413,11 @@ namespace cool {
 		const run = position.run;
 		const paragraph = run.paragraph;
 		const linesBefore = paragraphLineCount(tree, objectId, paragraph);
+		const wasEmpty = run.length === 0;
 		const applied = applyChangeAtCaret(tree, position, logical, change);
 		if (applied) {
+			if (wasEmpty && run.length > 0)
+				moveToLineWithText(tree, objectId, paragraph, run);
 			const addedLines =
 				paragraphLineCount(tree, objectId, paragraph) - linesBefore;
 			if (addedLines !== 0)
@@ -437,12 +441,8 @@ namespace cool {
 		return baselines.size;
 	}
 
-	/*
-		After a paragraph gains addedLines lines, or loses them when negative, moves the
-		paragraphs below it down by their height, and the whole text up by the share that
-		the vertical anchor gives: none at the top, half in the middle, all at the bottom.
-		The run gives the line height and the anchor.
-	*/
+	// Moves the paragraphs of the object after one of them gained addedLines lines, or lost
+	// them when it is negative. The run gives the line height.
 	function moveParagraphsForLines(
 		tree: PredictionTree,
 		objectId: number | undefined,
@@ -450,17 +450,62 @@ namespace cool {
 		addedLines: number,
 		run: TextRun,
 	): void {
-		const anchor = run.primitive.verticalAnchor;
 		const lineHeight = run.primitive.lineHeight;
+		if (!lineHeight) return;
+		moveParagraphs(
+			tree,
+			objectId,
+			paragraph,
+			addedLines * lineHeight,
+			run.primitive.verticalAnchor,
+		);
+	}
+
+	/*
+		Gives the run of an empty line that now holds text the line that the engine names
+		for it with text. The run moves down by the change of the ascent, and the paragraphs
+		of the object move for the change of the height.
+	*/
+	function moveToLineWithText(
+		tree: PredictionTree,
+		objectId: number | undefined,
+		paragraph: number | undefined,
+		run: TextRun,
+	): void {
+		const primitive = run.primitive;
+		const changes = takeTheLineWithText(primitive);
+		if (!changes) return;
+
+		const [a, b, c, d, e, f] = primitive.matrix ?? [1, 0, 0, 1, 0, 0];
+		primitive.matrix = [a, b, c, d, e, f + changes.ascentChange];
+		moveParagraphs(
+			tree,
+			objectId,
+			paragraph,
+			changes.heightChange,
+			primitive.verticalAnchor,
+		);
+	}
+
+	/*
+		After a paragraph grows by height, in the space of its runs, or shrinks when it is
+		negative, moves the paragraphs below it down by the height, and the whole text up by
+		the share that the vertical anchor gives: none at the top, half in the middle, all
+		at the bottom.
+	*/
+	function moveParagraphs(
+		tree: PredictionTree,
+		objectId: number | undefined,
+		paragraph: number | undefined,
+		height: number,
+		anchor: TextSimplePortionPrimitive['verticalAnchor'],
+	): void {
 		const object =
 			objectId === undefined ? undefined : tree.data.objects.get(objectId);
-		if (!anchor || !lineHeight || !object || paragraph === undefined) return;
+		if (!anchor || !height || !object || paragraph === undefined) return;
 		const nodes = TextHierarchyParagraphPrimitive.collect(object.primitives);
 		if (paragraph >= nodes.length) return;
 
-		// The paragraph nodes hold their lines in the space of the runs, where the line
-		// height is given.
-		const height = addedLines * lineHeight;
 		const share =
 			anchor === 'middle' ? 0.5
 			: anchor === 'bottom' ? 1

@@ -12,7 +12,7 @@
 import { strict as nodeassert } from 'assert';
 import { SocketClient } from './helper/SocketClient';
 import { BASE_URL, sampleUrl } from './helper/Environment';
-import { findTextPortion, findValueOf } from './helper/VectorJson';
+import { findNode, findTextPortion, findValueOf } from './helper/VectorJson';
 
 describe('Integration: vector primitives of slide text', function () {
 	this.timeout(60000);
@@ -104,6 +104,28 @@ describe('Integration: vector primitives of slide text', function () {
 			Math.abs(bottom - tight.lineHeight) < 1,
 			'the caret ends off the line bottom',
 		);
+	});
+
+	it('names the line that an empty line becomes with text', function () {
+		const empty = findNode(
+			answer,
+			(node) => node.lineHeightWithText !== undefined,
+		);
+		nodeassert.ok(empty, 'no empty line names its line with text');
+		nodeassert.strictEqual(empty.paragraph, 0);
+		nodeassert.notStrictEqual(empty.lineHeightWithText, empty.lineHeight);
+
+		const tight = portion('Tight lines');
+		for (const [withText, ofText] of [
+			['lineHeightWithText', 'lineHeight'],
+			['lineAscentWithText', 'lineAscent'],
+			['caretTopWithText', 'caretTop'],
+			['caretHeightWithText', 'caretHeight'],
+		])
+			nodeassert.ok(
+				Math.abs(empty[withText] - tight[ofText]) < 1,
+				withText + ' is not the ' + ofText + ' of a line of text',
+			);
 	});
 
 	/// Laid-out text names the size of the area that it wraps in.

@@ -60,6 +60,37 @@ namespace cool {
 		delete decorated.decorationsInTextColor;
 	}
 
+	/// How much the line of a run changed, in the local space of the run. Positive for a line
+	/// that grew.
+	export interface LineChange {
+		heightChange: number;
+		ascentChange: number;
+	}
+
+	/// Gives the run of an empty line the height, the ascent and the caret that the engine
+	/// names for the line with text, and drops those names. Returns by how much the height and
+	/// the ascent changed, or null when the run names no line with text.
+	export function takeTheLineWithText(
+		run: TextSimplePortionPrimitive,
+	): LineChange | null {
+		const height = run.lineHeightWithText;
+		const ascent = run.lineAscentWithText;
+		if (height === undefined || ascent === undefined) return null;
+		const changes: LineChange = {
+			heightChange: height - (run.lineHeight ?? height),
+			ascentChange: ascent - (run.lineAscent ?? ascent),
+		};
+		run.lineHeight = height;
+		run.lineAscent = ascent;
+		run.caretTop = run.caretTopWithText;
+		run.caretHeight = run.caretHeightWithText;
+		delete run.lineHeightWithText;
+		delete run.lineAscentWithText;
+		delete run.caretTopWithText;
+		delete run.caretHeightWithText;
+		return changes;
+	}
+
 	// Shared off-screen 2d context for measuring text, created on first use.
 	let measureContext: CanvasRenderingContext2D | null | undefined;
 

@@ -1132,6 +1132,15 @@ void Primitive2dJsonProcessor::writeTextPortionScaled(
         mrWriter.put("caretHeight", rLayout.mfLineCaretHeight * mfScaleFactor);
     }
 
+    // The line that an empty line becomes once it holds text.
+    if (rLayout.mfLineHeightWithText > 0.0)
+    {
+        mrWriter.put("lineHeightWithText", rLayout.mfLineHeightWithText * mfScaleFactor);
+        mrWriter.put("lineAscentWithText", rLayout.mfLineAscentWithText * mfScaleFactor);
+        mrWriter.put("caretTopWithText", rLayout.mfLineCaretTopWithText * mfScaleFactor);
+        mrWriter.put("caretHeightWithText", rLayout.mfLineCaretHeightWithText * mfScaleFactor);
+    }
+
     // The size of the area the text is laid out within. Lines wrap at the
     // width.
     if (rLayout.mfTextAreaWidth > 0.0)

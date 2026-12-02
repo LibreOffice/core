@@ -48,6 +48,11 @@ private:
     sal_uInt16 mnTextHeight = 0; // Pure Text height
     sal_uInt16 mnMaxAscent = 0;
     sal_uInt16 mnShareDescent = 0; // Font share of the single spaced line below the baseline
+    // The height, the text height and the ascent of an empty line once it holds text, when the
+    // line spacing of a line of text gives it other ones. Zero when the line is not empty.
+    sal_uInt16 mnHeightWithText = 0;
+    sal_uInt16 mnTextHeightWithText = 0;
+    sal_uInt16 mnMaxAscentWithText = 0;
     bool mbHangingPunctuation : 1 = false;
     bool mbInvalid : 1 = true; // for skillful formatting
     bool mbAscentCompressed : 1 = false;
@@ -98,6 +103,15 @@ public:
     void SetShareDescent(sal_uInt16 nShareDescent) { mnShareDescent = nShareDescent; }
     sal_uInt16 GetShareDescent() const { return mnShareDescent; }
     void SetAscentCompressed(bool b) { mbAscentCompressed = b; }
+    void SetLineWithText(sal_uInt16 nHeight, sal_uInt16 nTextHeight, sal_uInt16 nMaxAscent)
+    {
+        mnHeightWithText = nHeight;
+        mnTextHeightWithText = nTextHeight;
+        mnMaxAscentWithText = nMaxAscent;
+    }
+    sal_uInt16 GetHeightWithText() const { return mnHeightWithText; }
+    sal_uInt16 GetTextHeightWithText() const { return mnTextHeightWithText; }
+    sal_uInt16 GetMaxAscentWithText() const { return mnMaxAscentWithText; }
     bool IsAscentCompressed() const { return mbAscentCompressed; }
 
     void SetHangingPunctuation(bool bHangingPunctuation)

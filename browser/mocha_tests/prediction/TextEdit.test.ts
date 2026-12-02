@@ -685,13 +685,17 @@ describe('text prediction text edits', function () {
 		nodeassert.ok(cool.applyPredictedChange(tree, position, logical, { text }));
 	}
 
+	// The paragraph nodes of the text in anchoredBox.
+	function paragraphNodes(data: cool.VectorPrimitivesData): any[] {
+		return objectAt(data, 0).primitives[0].children[0].children;
+	}
+
 	// How far the paragraph at the index was moved down, in the twips of the box.
 	function paragraphMove(
 		data: cool.VectorPrimitivesData,
 		index: number,
 	): number {
-		const block = objectAt(data, 0).primitives[0].children[0];
-		const first = block.children[index].children[0];
+		const first = paragraphNodes(data)[index].children[0];
 		return first.type === 'transform' ? first.matrix[5] : 0;
 	}
 
@@ -709,6 +713,55 @@ describe('text prediction text edits', function () {
 		typeAtTheEndOfTheFirstParagraph(data, 'x');
 		nodeassert.strictEqual(paragraphMove(data, 0), 0);
 		nodeassert.strictEqual(paragraphMove(data, 1), 400);
+	});
+
+	// A text box and the run of its empty line.
+	interface EmptyLineBox {
+		data: cool.VectorPrimitivesData;
+		empty: any;
+	}
+
+	// A box anchored in the middle whose first paragraph is an empty line, 500 high with an
+	// ascent of 400. With text the line is 400 high with an ascent of 300, and its caret starts
+	// 100 above it. "ccc" is the second paragraph.
+	function emptyLineBox(): EmptyLineBox {
+		const data = anchoredBox('middle');
+		const empty = paragraphNodes(data)[0].children[0].children[0];
+		Object.assign(empty, {
+			text: '',
+			textLength: 0,
+			lineHeight: 500,
+			lineAscent: 400,
+			lineHeightWithText: 400,
+			lineAscentWithText: 300,
+			caretTopWithText: -100,
+			caretHeightWithText: 500,
+		});
+		return { data, empty };
+	}
+
+	it('gives an empty line the line it takes with text when a character is typed into it', function () {
+		const { data, empty: typed } = emptyLineBox();
+		const tree = predictionTest.treeOf(data);
+		const logical = { paragraph: 0, index: 0 };
+		const position = tree.caretIn(1, logical);
+		nodeassert.ok(position);
+		nodeassert.ok(
+			cool.applyPredictedChange(tree, position, logical, { text: 'x' }),
+		);
+
+		nodeassert.strictEqual(typed.text, 'x');
+		nodeassert.strictEqual(typed.lineHeight, 400);
+		nodeassert.strictEqual(typed.lineAscent, 300);
+		nodeassert.strictEqual(typed.caretTop, -100);
+		nodeassert.strictEqual(typed.caretHeight, 500);
+		nodeassert.strictEqual(typed.lineHeightWithText, undefined);
+		// The baseline moves up with the smaller ascent.
+		nodeassert.strictEqual(typed.matrix[5], -100);
+		// The line is 100 shorter, and the text stays centered in the box, so the first
+		// paragraph moves down by half of that and the second one up by the other half.
+		nodeassert.strictEqual(paragraphMove(data, 0), 50);
+		nodeassert.strictEqual(paragraphMove(data, 1), -50);
 	});
 
 	it('keeps a right-aligned line at its right edge when a character is typed or deleted', function () {

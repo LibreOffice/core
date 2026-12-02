@@ -2297,6 +2297,40 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testTextPortionNamesTheCaretOfItsLine)
                                  fCaretTop + oTight->getDouble("caretHeight").value_or(0), 1.0);
 }
 
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testEmptyLineNamesTheLineItTakesWithText)
+{
+    // The portion of an empty first line names the line that it becomes once it holds text, which
+    // is the line of text in the same font and spacing.
+    createBlankDoc();
+    addTextBox(tools::Rectangle(Point(1000, 1000), Size(6000, 3000)), u"\nTight"_ustr);
+    SvxLineSpacingItem aLineSpacing(LINE_SPACE_DEFAULT_HEIGHT, EE_PARA_SBL);
+    aLineSpacing.SetPropLineSpace(70);
+    page(1)->GetObj(0)->SetMergedItem(aLineSpacing);
+
+    auto aJson = getVectorPrimitives(u"testEmptyLineNamesTheLineItTakesWithText");
+    const auto oEmpty = findTextPortion(aJson, OString());
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oEmpty.has_value());
+    const auto oTight = findTextPortion(aJson, "Tight"_ostr);
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oTight.has_value());
+
+    const double fWithText = oEmpty->getDouble("lineHeightWithText").value_or(0);
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), fWithText > 0);
+    CPPUNIT_ASSERT(std::abs(fWithText - oEmpty->getDouble("lineHeight").value_or(0)) > 1.0);
+    const std::pair<OString, OString> aNames[]
+        = { { "lineHeightWithText"_ostr, "lineHeight"_ostr },
+            { "lineAscentWithText"_ostr, "lineAscent"_ostr },
+            { "caretTopWithText"_ostr, "caretTop"_ostr },
+            { "caretHeightWithText"_ostr, "caretHeight"_ostr } };
+    for (const auto& [rWithText, rOfText] : aNames)
+    {
+        CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(rWithText.getStr(),
+                                             oTight->getDouble(rOfText).value_or(-1000),
+                                             oEmpty->getDouble(rWithText).value_or(1000), 1.0);
+    }
+    // A line of text keeps its own line.
+    CPPUNIT_ASSERT(!oTight->getDouble("lineHeightWithText").has_value());
+}
+
 // Each entry names the layer the object is on, and a placeholder that holds
 // no content yet is flagged as such.
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testObjectEntryCarriesLayerAndPlaceholderFlag)

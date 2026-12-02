@@ -36,7 +36,7 @@ export function entryOfKind(answer: any, kind: string): any {
 
 /// The first object anywhere under node that matches the predicate, node itself included, in
 /// the order the tree holds them.
-function findNode(node: any, predicate: (node: any) => boolean): any {
+export function findNode(node: any, predicate: (node: any) => boolean): any {
 	if (node === null || typeof node !== 'object') return undefined;
 	if (predicate(node)) return node;
 	for (const key of Object.keys(node)) {

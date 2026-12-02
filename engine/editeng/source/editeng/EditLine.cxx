@@ -39,6 +39,9 @@ EditLine* EditLine::Clone() const
     pLine->mnTextWidth = mnTextWidth;
     pLine->mnTextHeight = mnTextHeight;
     pLine->mnMaxAscent = mnMaxAscent;
+    pLine->mnHeightWithText = mnHeightWithText;
+    pLine->mnTextHeightWithText = mnTextHeightWithText;
+    pLine->mnMaxAscentWithText = mnMaxAscentWithText;
 
     return pLine;
 }

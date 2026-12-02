@@ -81,6 +81,12 @@ namespace cool {
 		/// The top is negative when the text of the line is taller than the line.
 		caretTop?: number;
 		caretHeight?: number;
+		/// For an empty line, the height, the ascent and the caret that the line takes once it
+		/// holds text, in twips, when they differ from its own.
+		lineHeightWithText?: number;
+		lineAscentWithText?: number;
+		caretTopWithText?: number;
+		caretHeightWithText?: number;
 		/// Size of the area the text wraps within, in twips.
 		textAreaWidth?: number;
 		textAreaHeight?: number;

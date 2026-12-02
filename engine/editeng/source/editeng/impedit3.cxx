@@ -1680,6 +1680,7 @@ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
         pLine->SetMaxAscent( aFormatterMetrics.nMaxAscent );
         pLine->SetShareDescent( aFormatterMetrics.nMaxShareDescent );
         pLine->SetAscentCompressed(false);
+        pLine->SetLineWithText(0, 0, 0);
 
         bSameLineAgain = false;
         if ( GetTextRanger() && ( pLine->GetHeight() > nTextLineHeight ) )
@@ -2140,6 +2141,15 @@ void ImpEditEngine::CreateAndInsertEmptyLine(ParaPortion& rParaPortion)
 
     if (!maStatus.IsOutliner())
     {
+        // A character typed into the line gives it the line spacing of a line of text. The
+        // spacing that an empty line gets below can differ from that.
+        EditLine aLineWithText;
+        aLineWithText.SetHeight(pTmpLine->GetHeight());
+        aLineWithText.SetMaxAscent(pTmpLine->GetMaxAscent());
+        ApplyTextLineSpacing(aLineWithText, rLSItem);
+        pTmpLine->SetLineWithText(aLineWithText.GetHeight(), aLineWithText.GetTxtHeight(),
+                                  aLineWithText.GetMaxAscent());
+
         if ( rLSItem.GetLineSpaceRule() == SvxLineSpaceRule::Min )
         {
             sal_uInt16 nMinHeight = rLSItem.GetLineHeight();
@@ -3821,6 +3831,28 @@ void ImpEditEngine::DrawText_ToRectangle( OutputDevice& rOutDev, const tools::Re
     xProcessor->process(aContent);
 }
 
+namespace
+{
+/// The line that the empty rLine becomes once it holds text, when the line spacing of a line of
+/// text makes it another line.
+std::optional<DrawPortionLineWithText> lineWithText(const ImpEditEngine& rEngine,
+                                                    const EditLine& rLine)
+{
+    if (!rLine.GetHeightWithText()
+        || (rLine.GetHeightWithText() == rLine.GetHeight()
+            && rLine.GetTextHeightWithText() == rLine.GetTxtHeight()
+            && rLine.GetMaxAscentWithText() == rLine.GetMaxAscent()))
+        return std::nullopt;
+    EditLine aLine;
+    aLine.SetHeight(rLine.GetHeightWithText(), rLine.GetTextHeightWithText());
+    aLine.SetMaxAscent(rLine.GetMaxAscentWithText());
+    aLine.SetShareDescent(rLine.GetShareDescent());
+    const Range aCaret = rEngine.GetLineCaret(aLine, /*bTextOnly=*/true);
+    return DrawPortionLineWithText{ aLine.GetHeight(), aLine.GetMaxAscent(),
+                                    sal_Int32(aCaret.Min()), sal_Int32(aCaret.Len()) };
+}
+}
+
 // TODO: use IterateLineAreas in ImpEditEngine::Paint, to avoid algorithm duplication
 void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aClipRect, StripPortionsHelper& rStripPortionsHelper)
 {
@@ -4027,7 +4059,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                     pLine->IsAscentCompressed() ? pLine->GetMaxAscent() : 0,
                                     pLine->GetHeight(), pLine->GetMaxAscent(),
                                     pLine->GetIndentX(), pLine->GetMaxWidth(),
-                                    aLineCaret.Min(), aLineCaret.Len());
+                                    aLineCaret.Min(), aLineCaret.Len(),
+                                    lineWithText(*this, *pLine));
                                 rStripPortionsHelper.processDrawPortionInfo(aInfo);
                                 aTmpFont.SetFontSize(nPrevSz);
                             }
@@ -4364,7 +4397,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                     pLine->IsAscentCompressed() ? pLine->GetMaxAscent() : 0,
                                     pLine->GetHeight(), pLine->GetMaxAscent(),
                                     pLine->GetIndentX(), pLine->GetMaxWidth(),
-                                    aLineCaret.Min(), aLineCaret.Len());
+                                    aLineCaret.Min(), aLineCaret.Len(),
+                                    lineWithText(*this, *pLine));
                                 rStripPortionsHelper.processDrawPortionInfo(aInfo);
 
                                 // #108052# remember that EOP is written already for this ParaPortion
@@ -4418,7 +4452,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                         pLine->IsAscentCompressed() ? pLine->GetMaxAscent() : 0,
                                         pLine->GetHeight(), pLine->GetMaxAscent(),
                                         pLine->GetIndentX(), pLine->GetMaxWidth(),
-                                        aLineCaret.Min(), aLineCaret.Len());
+                                        aLineCaret.Min(), aLineCaret.Len(),
+                                        lineWithText(*this, *pLine));
                                     rStripPortionsHelper.processDrawPortionInfo(aInfo);
                                 }
                                 else
@@ -4446,7 +4481,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                         pLine->IsAscentCompressed() ? pLine->GetMaxAscent() : 0,
                                         pLine->GetHeight(), pLine->GetMaxAscent(),
                                         pLine->GetIndentX(), pLine->GetMaxWidth(),
-                                        aLineCaret.Min(), aLineCaret.Len());
+                                        aLineCaret.Min(), aLineCaret.Len(),
+                                        lineWithText(*this, *pLine));
                                     rStripPortionsHelper.processDrawPortionInfo(aInfo);
                                 }
                             }

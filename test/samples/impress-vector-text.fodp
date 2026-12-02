@@ -92,6 +92,12 @@
     <draw:frame draw:style-name="gr1" svg:x="1cm" svg:y="9cm" svg:width="8cm" svg:height="2cm">
      <draw:text-box><text:p text:style-name="P4">Tight lines</text:p></draw:text-box>
     </draw:frame>
+    <draw:frame draw:style-name="gr1" svg:x="10cm" svg:y="9cm" svg:width="8cm" svg:height="3cm">
+     <draw:text-box>
+      <text:p text:style-name="P4"/>
+      <text:p text:style-name="P4">Under an empty line</text:p>
+     </draw:text-box>
+    </draw:frame>
    </draw:page>
   </office:presentation>
  </office:body>

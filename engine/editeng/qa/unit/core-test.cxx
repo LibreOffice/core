@@ -253,6 +253,7 @@ public:
     void testCursorReachesTheSameDepthBelowTheBaseline();
     void testCursorTallerThanTheOutputAreaKeepsItsTop();
     void testCursorTallerThanTheOutputAreaKeepsItsBottom();
+    void testEmptyLineNamesTheLineItGetsWithText();
     void testPositionInTheOnlyLineOfFittedText();
 
     // Fills rOutliner's edit engine so that paragraph 0 holds one URL field
@@ -336,6 +337,7 @@ public:
     CPPUNIT_TEST(testCursorReachesTheSameDepthBelowTheBaseline);
     CPPUNIT_TEST(testCursorTallerThanTheOutputAreaKeepsItsTop);
     CPPUNIT_TEST(testCursorTallerThanTheOutputAreaKeepsItsBottom);
+    CPPUNIT_TEST(testEmptyLineNamesTheLineItGetsWithText);
     CPPUNIT_TEST(testPositionInTheOnlyLineOfFittedText);
     CPPUNIT_TEST_SUITE_END();
 
@@ -3075,6 +3077,30 @@ public:
     }
 };
 
+// Records the line of the first stripped text portion.
+class FirstLineCollector : public StripPortionsHelper
+{
+public:
+    std::optional<sal_uInt16> moHeight;
+    sal_uInt16 mnAscent = 0;
+    sal_Int32 mnCaretTop = 0;
+    sal_Int32 mnCaretHeight = 0;
+    std::optional<DrawPortionLineWithText> moLineWithText;
+
+    void processDrawPortionInfo(const DrawPortionInfo& rInfo) override
+    {
+        if (moHeight)
+            return;
+        moHeight = rInfo.mnLineHeight;
+        mnAscent = rInfo.mnLineAscent;
+        mnCaretTop = rInfo.mnLineCaretTop;
+        mnCaretHeight = rInfo.mnLineCaretHeight;
+        moLineWithText = rInfo.moLineWithText;
+    }
+    void processDrawBulletInfo(const DrawBulletInfo&) override {}
+    void directlyAddB2DPrimitive(const drawinglayer::primitive2d::Primitive2DReference&) override {}
+};
+
 EditEngine& Test::prepareWrappedFieldDocument(Outliner& rOutliner, const OUString& rTailText)
 {
     rOutliner.SetCalcFieldValueHdl(LINK(nullptr, Test, CalcFieldValueHdl));
@@ -4008,6 +4034,18 @@ tools::Rectangle cursorAfterFourCharacters(EditEngine& rEditEngine, tools::Long 
     return aCursor;
 }
 
+// The attributes of a line spacing of 70%, at a font height that makes the text taller than its
+// line.
+SfxItemSet textTallerThanItsLine(EditEngine& rEditEngine)
+{
+    SfxItemSet aSet(rEditEngine.GetEmptyItemSet());
+    SvxLineSpacingItem aLineSpacing(LINE_SPACE_DEFAULT_HEIGHT, EE_PARA_SBL);
+    aLineSpacing.SetPropLineSpace(70);
+    aSet.Put(aLineSpacing);
+    aSet.Put(SvxFontHeightItem(706, 100, EE_CHAR_FONTHEIGHT));
+    return aSet;
+}
+
 /*
  * At single line spacing, a cursor in an output area shorter than its line keeps its top and is
  * shortened at its bottom.
@@ -4035,11 +4073,7 @@ void Test::testCursorTallerThanTheOutputAreaKeepsItsBottom()
     EditEngine aEditEngine(mpItemPool.get());
     aEditEngine.SetText(u"Line"_ustr);
 
-    SfxItemSet aSet(aEditEngine.GetEmptyItemSet());
-    SvxLineSpacingItem aLineSpacing(LINE_SPACE_DEFAULT_HEIGHT, EE_PARA_SBL);
-    aLineSpacing.SetPropLineSpace(70);
-    aSet.Put(aLineSpacing);
-    aSet.Put(SvxFontHeightItem(706, 100, EE_CHAR_FONTHEIGHT));
+    const SfxItemSet aSet(textTallerThanItsLine(aEditEngine));
     aEditEngine.QuickSetAttribs(aSet, ESelection(0, 0, 0, 4));
 
     const tools::Rectangle aCursor = cursorAfterFourCharacters(aEditEngine, 10000);
@@ -4049,6 +4083,35 @@ void Test::testCursorTallerThanTheOutputAreaKeepsItsBottom()
     const tools::Rectangle aShortCursor = cursorAfterFourCharacters(aEditEngine, nTextHeight);
     CPPUNIT_ASSERT_EQUAL(aCursor.Bottom(), aShortCursor.Bottom());
     CPPUNIT_ASSERT_EQUAL(nTextHeight, aShortCursor.GetHeight());
+}
+
+/*
+ * The first character typed into an empty first line gives it the line that the empty line named.
+ */
+void Test::testEmptyLineNamesTheLineItGetsWithText()
+{
+    EditEngine aEditEngine(mpItemPool.get());
+    aEditEngine.SetPaperSize(Size(10000, 10000));
+
+    const SfxItemSet aSet(textTallerThanItsLine(aEditEngine));
+    aEditEngine.SetParaAttribs(0, aSet);
+
+    const tools::Rectangle aClip(Point(0, 0), Size(0x7FFFFFFF, 0x7FFFFFFF));
+    FirstLineCollector aEmpty;
+    aEditEngine.StripPortions(aEmpty, aClip);
+    CPPUNIT_ASSERT(aEmpty.moHeight);
+    CPPUNIT_ASSERT(aEmpty.moLineWithText);
+    CPPUNIT_ASSERT(aEmpty.moLineWithText->mnHeight != *aEmpty.moHeight);
+
+    aEditEngine.QuickInsertText(u"x"_ustr, ESelection(0, 0, 0, 0));
+    FirstLineCollector aTyped;
+    aEditEngine.StripPortions(aTyped, aClip);
+    CPPUNIT_ASSERT(aTyped.moHeight);
+    CPPUNIT_ASSERT_EQUAL(aEmpty.moLineWithText->mnHeight, *aTyped.moHeight);
+    CPPUNIT_ASSERT_EQUAL(aEmpty.moLineWithText->mnAscent, aTyped.mnAscent);
+    CPPUNIT_ASSERT_EQUAL(aEmpty.moLineWithText->mnCaretTop, aTyped.mnCaretTop);
+    CPPUNIT_ASSERT_EQUAL(aEmpty.moLineWithText->mnCaretHeight, aTyped.mnCaretHeight);
+    CPPUNIT_ASSERT(!aTyped.moLineWithText);
 }
 
 /*
