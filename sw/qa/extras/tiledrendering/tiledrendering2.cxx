@@ -22,6 +22,7 @@
 #include <sfx2/signaturestate.hxx>
 #include <vcl/scheduler.hxx>
 #include <vcl/vclevent.hxx>
+#include <comphelper/propertysequence.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/dispatchcommand.hxx>
 #include <sfx2/lokhelper.hxx>
@@ -1142,6 +1143,24 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testDdeFieldToOpenDocumentWaitsForLin
     // Then the text of the other document is not copied in:
     CPPUNIT_ASSERT_EQUAL(sal_Int32(-1),
                          document->getText()->getString().indexOf("Text of the DDE source"));
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSilentPrintOfMasterDocWaitsForLinkUpdates)
+{
+    // Given a master document whose links are not allowed to be updated (as after loading it):
+    createSwGlobalDoc("master-cached-sections.odm");
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(false);
+
+    // When it is printed silently:
+    dispatchCommand(mxComponent, u".uno:Print"_ustr,
+                    comphelper::InitPropertySequence({ { u"Silent"_ustr, uno::Any(true) } }));
+
+    // Then its linked section still shows the text cached in the document, not its file:
+    uno::Reference<text::XTextSectionsSupplier> sections(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextContent> section(
+        sections->getTextSections()->getByName(u"Present"_ustr), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(u"Cached text of the present chapter"_ustr,
+                         section->getAnchor()->getString());
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testFormImageRemoteNotFetched)
