@@ -28,6 +28,7 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST(testUnlistedMixedCaseCommandRefused);
     CPPUNIT_TEST(testUnoFileArgumentRefused);
     CPPUNIT_TEST(testUnoFileArgumentWithEscapesRefused);
+    CPPUNIT_TEST(testUnoFileQueryValueRefused);
     CPPUNIT_TEST(testUnoTextWithEscapesAllowed);
     CPPUNIT_TEST(testCannotReadStoredFiles);
     CPPUNIT_TEST(testCannotClearStoredFiles);
@@ -77,6 +78,14 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(!EditorFrameMessages::isAllowed(
             R"(uno .uno:InsertDoc {"Name":{"type":"string","value":"fil\u0065:///tmp/a.txt"}})"));
+    }
+
+    void testUnoFileQueryValueRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "uno .uno:InsertDoc?Name:string=file%3A%2F%2F%2Ftmp%2Fa.odt"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "uno .uno:InsertSection?RegionName:string=x&LinkName:string=fil%65%3A%2F%2F%2Fa.odt"));
     }
 
     void testUnoTextWithEscapesAllowed() {

@@ -62,7 +62,8 @@ inline constexpr std::string_view FILE_SCHEMES[] = {
     "file:", "ftp:", "sftp:", "smb:", "vnd.sun.star.",
 };
 
-// The text with each URL escape %XX of an ASCII character replaced by that character:
+// The text with each URL escape %XX of an ASCII character replaced by that character (as the engine
+// decodes the string values of a UNO command's query):
 inline std::string decodePercentEscapes(std::string_view text) {
     std::string decoded;
     for (std::size_t i = 0; i != text.size(); ++i) {
@@ -199,7 +200,8 @@ inline bool isAllowed(const std::string& message)
         }
 
         // Without a file argument, a command that opens or saves a file shows a file dialog.
-        const std::string lowerMessage = Util::toLower(decodeAsciiEscapes(message));
+        const std::string lowerMessage
+            = Util::toLower(decodePercentEscapes(decodeAsciiEscapes(message)));
 
         for (std::string_view scheme : FILE_SCHEMES)
         {
