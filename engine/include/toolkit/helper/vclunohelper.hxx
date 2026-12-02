@@ -48,7 +48,9 @@ namespace com::sun::star::awt {
     class XDevice;
     class XToolkit;
     class XFont;
+    class XControl;
     class XControlContainer;
+    class XControlModel;
     struct SimpleFontMetric;
     struct FontDescriptor;
     struct Rectangle;
@@ -101,6 +103,14 @@ public:
     static bool                                     IsZero(const css::awt::Rectangle& rRect);
 
     static rtl::Reference< UnoControlContainer>  CreateControlContainer( vcl::Window* pWindow );
+
+    /** The controls of the models, in the order of the models. Only the models that have a
+        control contribute an entry. Each control is taken once: if several controls have the same
+        model, the models that are equal to it take them in their order.
+    */
+    static cpo::uno::Sequence< cpo::uno::Reference< css::awt::XControl > > GetControlsOfModels(
+        const cpo::uno::Sequence< cpo::uno::Reference< css::awt::XControl > >& rControls,
+        const cpo::uno::Sequence< cpo::uno::Reference< css::awt::XControlModel > >& rModels );
 
     // MapUnits
     static MapUnit                                  UnoEmbed2VCLMapUnit( sal_Int32 nUnoEmbedMapUnit );

@@ -25,6 +25,7 @@
 #include <controls/stdtabcontroller.hxx>
 #include <toolkit/awt/vclxwindow.hxx>
 #include <toolkit/helper/macros.hxx>
+#include <toolkit/helper/vclunohelper.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <cppuhelper/queryinterface.hxx>
 
@@ -33,6 +34,8 @@
 #include <vcl/svapp.hxx>
 #include <vcl/window.hxx>
 #include <comphelper/sequence.hxx>
+
+#include <unordered_map>
 
 using namespace ::com::sun::star;
 using namespace ::cpo;
@@ -59,23 +62,8 @@ bool StdTabController::ImplCreateComponentSequence(
         bool bPeerComponent )
 {
     // Get only the requested controls
-    sal_Int32 nModels = rModels.getLength();
-    if (nModels != rControls.getLength())
-    {
-        Sequence< Reference< XControl > > aSeq( nModels );
-        auto aSeqRange = asNonConstRange(aSeq);
-        Reference< XControl >  xCurrentControl;
-
-        sal_Int32 nRealControls = 0;
-        for (const Reference< XControlModel >& rModel : rModels)
-        {
-            xCurrentControl = FindControl(rControls, rModel);
-            if (xCurrentControl.is())
-                aSeqRange[nRealControls++] = xCurrentControl;
-        }
-        aSeq.realloc(nRealControls);
-        rControls = std::move(aSeq);
-    }
+    if (rModels.getLength() != rControls.getLength())
+        rControls = VCLUnoHelper::GetControlsOfModels(rControls, rModels);
 
     // there may be less controls than models, but never more controls than models
     assert(rControls.getLength() <= rModels.getLength());
@@ -329,6 +317,17 @@ void StdTabController::activateTabOrder(  )
 
     xVclContainerPeer->setTabOrder( aCompSeq, aTabSeq, mxModel->getGroupControl() );
 
+    // Every radio button may have a group of its own, so the controls are mapped to their models
+    // once for all groups.
+    std::unordered_map<XControlModel*, Reference<XControl>> aControlOfModel;
+    aControlOfModel.reserve(aControls.getLength());
+    for (const Reference<XControl>& rControl : aControls)
+    {
+        Reference<XControlModel> xModel = rControl->getModel();
+        if (xModel.is())
+            aControlOfModel.emplace(xModel.get(), rControl);
+    }
+
     OUString aName;
     Sequence< Reference< XControlModel > >  aThisGroupModels;
     Sequence< Reference< XWindow > >        aControlComponents;
@@ -338,15 +337,21 @@ void StdTabController::activateTabOrder(  )
     {
         mxModel->getGroup( nG, aThisGroupModels, aName );
 
-        aControls = xTabController->getControls();
-            // ImplCreateComponentSequence has a really strange semantics regarding it's first parameter:
-            // upon method entry, it expects a super set of the controls which it returns
-            // this means we need to completely fill this sequence with all available controls before
-            // calling into ImplCreateComponentSequence
+        Sequence<Reference<XControl>> aGroupControls(aThisGroupModels.getLength());
+        Reference<XControl>* pGroupControls = aGroupControls.getArray();
+        sal_Int32 nFound = 0;
+        for (const Reference<XControlModel>& rModel : aThisGroupModels)
+        {
+            std::unordered_map<XControlModel*, Reference<XControl>>::const_iterator it
+                = aControlOfModel.find(rModel.get());
+            if (it != aControlOfModel.end())
+                pGroupControls[nFound++] = it->second;
+        }
+        aGroupControls.realloc(nFound);
 
         aControlComponents.realloc( 0 );
 
-        ImplCreateComponentSequence( aControls, aThisGroupModels, aControlComponents, nullptr, true );
+        ImplCreateComponentSequence( aGroupControls, aThisGroupModels, aControlComponents, nullptr, true );
         xVclContainerPeer->setGroup( aControlComponents );
     }
 }

@@ -32,7 +32,9 @@
 #include <com/sun/star/awt/XDevice.hpp>
 #include <com/sun/star/awt/SimpleFontMetric.hpp>
 #include <com/sun/star/awt/FontDescriptor.hpp>
+#include <com/sun/star/awt/XControl.hpp>
 #include <com/sun/star/awt/XControlContainer.hpp>
+#include <com/sun/star/awt/XControlModel.hpp>
 #include <com/sun/star/awt/KeyModifier.hpp>
 #include <com/sun/star/awt/MouseButton.hpp>
 #include <com/sun/star/embed/EmbedMapUnits.hpp>
@@ -48,6 +50,9 @@
 #include <comphelper/processfactory.hxx>
 
 #include <com/sun/star/awt/Toolkit.hpp>
+
+#include <unordered_map>
+#include <vector>
 
 using namespace ::com::sun::star;
 using namespace ::cpo;
@@ -154,6 +159,49 @@ rtl::Reference<UnoControlContainer> VCLUnoHelper::CreateControlContainer( vcl::W
     pContainer->setModel( pContainerModel );
 
     return pContainer;
+}
+
+cpo::uno::Sequence<cpo::uno::Reference<css::awt::XControl>> VCLUnoHelper::GetControlsOfModels(
+    const cpo::uno::Sequence<cpo::uno::Reference<css::awt::XControl>>& rControls,
+    const cpo::uno::Sequence<cpo::uno::Reference<css::awt::XControlModel>>& rModels)
+{
+    // The position of the first control of each model not taken yet, and after each control the
+    // position of the next control of the same model, or -1 at the last one.
+    const sal_Int32 nControls = rControls.getLength();
+    std::unordered_map<css::awt::XControlModel*, sal_Int32> aFirstPosition;
+    aFirstPosition.reserve(nControls);
+    std::vector<sal_Int32> aNextPosition(nControls, -1);
+    for (sal_Int32 nPos = nControls; nPos > 0; --nPos)
+    {
+        const cpo::uno::Reference<css::awt::XControl>& rControl = rControls[nPos - 1];
+        if (!rControl.is())
+            continue;
+        cpo::uno::Reference<css::awt::XControlModel> xModel = rControl->getModel();
+        if (!xModel.is())
+            continue;
+        std::pair<std::unordered_map<css::awt::XControlModel*, sal_Int32>::iterator, bool> aInserted
+            = aFirstPosition.emplace(xModel.get(), nPos - 1);
+        if (!aInserted.second)
+        {
+            aNextPosition[nPos - 1] = aInserted.first->second;
+            aInserted.first->second = nPos - 1;
+        }
+    }
+
+    cpo::uno::Sequence<cpo::uno::Reference<css::awt::XControl>> aControls(rModels.getLength());
+    cpo::uno::Reference<css::awt::XControl>* pControls = aControls.getArray();
+    sal_Int32 nFound = 0;
+    for (const cpo::uno::Reference<css::awt::XControlModel>& rModel : rModels)
+    {
+        std::unordered_map<css::awt::XControlModel*, sal_Int32>::iterator it
+            = aFirstPosition.find(rModel.get());
+        if (it == aFirstPosition.end() || it->second < 0)
+            continue;
+        pControls[nFound++] = rControls[it->second];
+        it->second = aNextPosition[it->second];
+    }
+    aControls.realloc(nFound);
+    return aControls;
 }
 
 css::awt::FontDescriptor VCLUnoHelper::CreateFontDescriptor( const vcl::Font& rFont )

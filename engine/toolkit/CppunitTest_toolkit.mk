@@ -13,6 +13,7 @@ $(eval $(call gb_CppunitTest_add_exception_objects,toolkit, \
 	toolkit/qa/cppunit/Dialog \
 	toolkit/qa/cppunit/EventContainer \
 	toolkit/qa/cppunit/UnitConversion \
+	toolkit/qa/cppunit/VCLUnoHelper \
 ))
 
 $(eval $(call gb_CppunitTest_use_libraries,toolkit, \

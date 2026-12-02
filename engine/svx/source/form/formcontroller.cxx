@@ -1987,28 +1987,11 @@ void FormController::setContainer(const Reference< XControlContainer > & xContai
     // What controls belong to the container?
     if (xContainer.is() && xTabModel.is())
     {
-        const Sequence< Reference< XControlModel > > aModels = xTabModel->getControlModels();
-        Sequence< Reference< XControl > > aAllControls = xContainer->getControls();
-
-        sal_Int32 nCount = aModels.getLength();
-        m_aControls = Sequence< Reference< XControl > >( nCount );
-        Reference< XControl > * pControls = m_aControls.getArray();
-
         // collecting the controls
-        sal_Int32 j = 0;
-        for (const Reference< XControlModel >& rModel : aModels )
-        {
-            Reference< XControl > xControl = findControl( aAllControls, rModel, false, true );
-            if ( xControl.is() )
-            {
-                pControls[j++] = xControl;
-                implControlInserted( xControl, true );
-            }
-        }
-
-        // not every model had an associated control
-        if (j != nCount)
-            m_aControls.realloc(j);
+        m_aControls = VCLUnoHelper::GetControlsOfModels(xContainer->getControls(),
+                                                        xTabModel->getControlModels());
+        for (const Reference<XControl>& rControl : m_aControls)
+            implControlInserted(rControl, true);
 
         // listen at the container
         Reference< XContainer >  xNewContainer(xContainer, UNO_QUERY);
@@ -2052,28 +2035,8 @@ Sequence< Reference< XControl > > FormController::getControls()
         if (!xModel.is())
             return m_aControls;
 
-        const Sequence< Reference< XControlModel > > aControlModels = xModel->getControlModels();
-        sal_Int32 nModels = aControlModels.getLength();
-
-        Sequence< Reference< XControl > > aNewControls(nModels);
-
-        Reference< XControl > * pControls = aNewControls.getArray();
-        Reference< XControl >  xControl;
-
         // rearrange the controls according to the tab order sequence
-        sal_Int32 j = 0;
-        for ( const Reference< XControlModel >& rModel : aControlModels )
-        {
-            xControl = findControl( m_aControls, rModel, true, true );
-            if ( xControl.is() )
-                pControls[j++] = xControl;
-        }
-
-        // not every model had an associated control
-        if ( j != nModels )
-            aNewControls.realloc( j );
-
-        m_aControls = std::move(aNewControls);
+        m_aControls = VCLUnoHelper::GetControlsOfModels(m_aControls, xModel->getControlModels());
         m_bControlsSorted = true;
     }
     return m_aControls;
