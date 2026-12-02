@@ -835,7 +835,7 @@ void SdtBlockHelper::clearGrabbagValues()
 }
 
 void SdtBlockHelper::WriteSdtBlock(const ::sax_fastparser::FSHelperPtr& pSerializer,
-                                   const SwPosition* pStartPosition, bool bForceRichText)
+                                   const SwPosition* pStartPosition)
 {
     if (!m_oSdtPrToken.has_value())
         return; // not a full Sdt definition
@@ -867,7 +867,7 @@ void SdtBlockHelper::WriteSdtBlock(const ::sax_fastparser::FSHelperPtr& pSeriali
 
         pSerializer->endElement(*m_oSdtPrToken);
     }
-    else if (m_oSdtPrToken.has_value() && *m_oSdtPrToken && !bForceRichText)
+    else if (m_oSdtPrToken.has_value() && *m_oSdtPrToken)
     {
         if (m_pTextAttrs.is() && m_oSdtPrToken == FSNS(XML_w, XML_text))
             pSerializer->singleElement(*m_oSdtPrToken, detachFrom(m_pTextAttrs));
@@ -1337,9 +1337,7 @@ void DocxAttributeOutput::EndParagraph( const ww8::WW8TableNodeInfoInner::Pointe
     // on export sdt blocks are never nested ATM
     if (!m_aParagraphSdt.m_bStartedSdt)
     {
-        const bool bForceRichText
-            = m_bRunTextIsOn && m_rExport.SdrExporter().IsParagraphHasDrawing();
-        m_aParagraphSdt.WriteSdtBlock(m_pSerializer, m_rExport.m_pCurPam->Start(), bForceRichText);
+        m_aParagraphSdt.WriteSdtBlock(m_pSerializer, m_rExport.m_pCurPam->Start());
 
         if (m_aParagraphSdt.m_bStartedSdt)
         {
@@ -1365,10 +1363,6 @@ void DocxAttributeOutput::EndParagraph( const ww8::WW8TableNodeInfoInner::Pointe
     }
 
     m_pSerializer->mergeTopMarks(Tag_StartParagraph_2, sax_fastparser::MergeMarks::PREPEND);
-
-    //sdtcontent is written so Set m_bParagraphHasDrawing to false
-    m_rExport.SdrExporter().setParagraphHasDrawing(false);
-    m_bRunTextIsOn = false;
     m_pSerializer->mergeTopMarks(Tag_StartParagraph_1);
 
     aFramePrTextbox.clear();
@@ -2184,9 +2178,7 @@ void DocxAttributeOutput::EndRun(const SwTextNode* pNode, sal_Int32 nPos, sal_In
     // (so on export sdt blocks are never nested ATM)
     if (!m_aRunSdt.m_bStartedSdt)
     {
-        const bool bForceRichText
-            = m_bRunTextIsOn && m_rExport.SdrExporter().IsParagraphHasDrawing();
-        m_aRunSdt.WriteSdtBlock(m_pSerializer, nullptr, bForceRichText);
+        m_aRunSdt.WriteSdtBlock(m_pSerializer, nullptr);
     }
 
     m_pSerializer->mergeTopMarks(Tag_StartRun_1);
@@ -4217,7 +4209,7 @@ void DocxAttributeOutput::RunText( const OUString& rText, rtl_TextEncoding /*eCh
     {
         m_closeHyperlinkInPreviousRun = true;
     }
-    m_bRunTextIsOn = true;
+
     // one text can be split into more <w:t>blah</w:t>'s by line breaks etc.
     const sal_Unicode *pBegin = rText.getStr();
     const sal_Unicode *pEnd = pBegin + rText.getLength();
@@ -11412,7 +11404,6 @@ DocxAttributeOutput::DocxAttributeOutput( DocxExport &rExport, const FSHelperPtr
       m_bOpenedSectPr( false ),
       m_bHadSectPr(false),
       m_bOpenedParaPr( false ),
-      m_bRunTextIsOn( false ),
       m_bWritingHeaderFooter( false ),
       m_bWritingField( false ),
       m_bPreventDoubleFieldsHandling( false ),

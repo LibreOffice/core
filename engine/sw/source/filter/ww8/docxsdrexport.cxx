@@ -456,7 +456,6 @@ private:
     OStringBuffer m_aTextFrameStyle;
     bool m_bDrawingOpen;
     bool m_bParagraphSdtOpen;
-    bool m_bParagraphHasDrawing; ///Flag for checking drawing in a paragraph.
     rtl::Reference<sax_fastparser::FastAttributeList> m_pFlyFillAttrList;
     rtl::Reference<sax_fastparser::FastAttributeList> m_pFlyWrapAttrList;
     rtl::Reference<sax_fastparser::FastAttributeList> m_pBodyPrAttrList;
@@ -481,7 +480,6 @@ public:
         , m_bDMLTextFrameSyntax(false)
         , m_bDrawingOpen(false)
         , m_bParagraphSdtOpen(false)
-        , m_bParagraphHasDrawing(false)
         , m_bDMLAndVMLDrawingOpen(false)
         , m_nDiagramId(1)
     {
@@ -551,13 +549,6 @@ public:
     }
 
     bool getDMLAndVMLDrawingOpen() const { return m_bDMLAndVMLDrawingOpen; }
-
-    void setParagraphHasDrawing(bool bParagraphHasDrawing)
-    {
-        m_bParagraphHasDrawing = bParagraphHasDrawing;
-    }
-
-    bool getParagraphHasDrawing() const { return m_bParagraphHasDrawing; }
 
     rtl::Reference<sax_fastparser::FastAttributeList>& getFlyFillAttrList()
     {
@@ -641,13 +632,6 @@ void DocxSdrExport::setParagraphSdtOpen(bool bParagraphSdtOpen)
 
 bool DocxSdrExport::IsDMLAndVMLDrawingOpen() const { return m_pImpl->getDMLAndVMLDrawingOpen(); }
 
-bool DocxSdrExport::IsParagraphHasDrawing() const { return m_pImpl->getParagraphHasDrawing(); }
-
-void DocxSdrExport::setParagraphHasDrawing(bool bParagraphHasDrawing)
-{
-    m_pImpl->setParagraphHasDrawing(bParagraphHasDrawing);
-}
-
 rtl::Reference<sax_fastparser::FastAttributeList>& DocxSdrExport::getFlyFillAttrList()
 {
     return m_pImpl->getFlyFillAttrList();
@@ -676,7 +660,6 @@ void DocxSdrExport::startDMLAnchorInline(const SwFrameFormat* pFrameFormat, cons
     // Word uses size excluding right edge. Caller writeDMLDrawing and writeDiagram are changed for
     // now. ToDo: Look whether the other callers give the size this way.
     m_pImpl->setDrawingOpen(true);
-    m_pImpl->setParagraphHasDrawing(true);
     m_pImpl->getSerializer()->startElementNS(XML_w, XML_drawing);
     const SdrObject* pObj = pFrameFormat->FindRealSdrObject();
 

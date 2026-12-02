@@ -205,9 +205,8 @@ public:
     void clearGrabbagValues();
 
     // pStartPosition must be nullptr unless this SdtBlockHelper is m_aParagraphSdt.
-    // ForceRichText (by not writing any SdtPrToken) to avoid creating a corrupt document.
     void WriteSdtBlock(const ::sax_fastparser::FSHelperPtr& pSerializer,
-                       const SwPosition* pStartPosition, bool bForceRichText);
+                       const SwPosition* pStartPosition);
     void WriteExtraParams(const ::sax_fastparser::FSHelperPtr& pSerializer);
 
     /// Closes a currently open SDT block.
@@ -924,9 +923,6 @@ private:
     bool m_bHadSectPr;
     /// Flag indicating that the paragraph properties are being written
     bool m_bOpenedParaPr;
-
-    /// Flag indicating that the Run Text is being written
-    bool m_bRunTextIsOn;
 
     /// Flag indicating that the header \ footer are being written
     bool m_bWritingHeaderFooter;

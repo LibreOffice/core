@@ -69,8 +69,6 @@ public:
 
     bool IsDrawingOpen() const;
     bool IsDMLAndVMLDrawingOpen() const;
-    bool IsParagraphHasDrawing() const;
-    void setParagraphHasDrawing(bool bParagraphHasDrawing);
     rtl::Reference<sax_fastparser::FastAttributeList>& getFlyFillAttrList();
     void setFlyWrapAttrList(rtl::Reference<sax_fastparser::FastAttributeList> const & pAttrList);
     /// Attributes of <wps:bodyPr>, used during DML export of text frames.
