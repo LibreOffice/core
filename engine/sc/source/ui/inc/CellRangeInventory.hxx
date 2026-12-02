@@ -13,6 +13,7 @@
 
 #include <address.hxx>
 #include <rangelst.hxx>
+#include <scdllapi.h>
 
 #include <rtl/string.hxx>
 #include <rtl/ustring.hxx>
@@ -140,6 +141,15 @@ DynamicArrayRangeEntries collectDynamicArrayRangeEntries(const ScDocument& rDoc,
  * Write the inventory of sheet nTab.
  */
 void writeCellRangeInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB nTab);
+
+/**
+ * Write what differs between two inventories of sheet nTab: a new entry
+ * whole, a changed entry with its changed values only, and a removed entry
+ * as null.
+ */
+SC_DLLPUBLIC void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
+                                           const SheetRangeInventory& rOld,
+                                           const SheetRangeInventory& rNew);
 
 } // namespace sc
 

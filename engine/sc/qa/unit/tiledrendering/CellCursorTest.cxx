@@ -23,6 +23,7 @@
 #include <vcl/keycodes.hxx>
 #include <vcl/scheduler.hxx>
 
+#include <CellRangeInventory.hxx>
 #include <cellmergeoption.hxx>
 #include <dbdocfun.hxx>
 #include <docfunc.hxx>
@@ -38,6 +39,7 @@
 #include <tabvwsh.hxx>
 #include <viewdata.hxx>
 
+#include <set>
 #include <sstream>
 
 using namespace com::sun::star;
@@ -475,6 +477,132 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
     // A formula with a result of one cell is not listed.
     enterFormula(1, 0, u"=SEQUENCE(1)"_ustr);
     CPPUNIT_ASSERT_EQUAL(aExpectedKeys, getKeys(getDynamicArrays()));
+}
+
+// The delta between two inventories of a sheet holds a new entry whole, a
+// changed entry with its changed values only, and a removed entry as null.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
+{
+    // Write the delta between two inventories of sheet 2 and read it back.
+    auto getDelta = [](const sc::SheetRangeInventory& rOld, const sc::SheetRangeInventory& rNew) {
+        tools::JsonWriter aWriter;
+        sc::writeSheetInventoryDelta(aWriter, 2, rOld, rNew);
+        std::stringstream aStream(std::string(aWriter.finishAndGetAsOString()));
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        return aTree;
+    };
+
+    // Get the keys of the entries of one kind in a delta.
+    auto getKeySet = [](const boost::property_tree::ptree& rEntries) {
+        std::set<std::string> aKeys;
+        for (const auto& [rKey, rEntry] : rEntries)
+            aKeys.insert(rKey);
+        return aKeys;
+    };
+
+    const ScAddress aA10(0, 9, 2);
+    const ScAddress aC10(2, 9, 2);
+    const ScAddress aE10(4, 9, 2);
+    const ScAddress aL1(11, 0, 2);
+
+    sc::SheetRangeInventory aOld;
+    aOld.aTables[u"Table1"_ustr] = { ScRange(0, 0, 2, 2, 3, 2), true }; // A1:C4
+    aOld.aTables[u"Table2"_ustr] = { ScRange(4, 0, 2, 5, 3, 2), true }; // E1:F4
+    aOld.aSparklineGroups["{group1}"_ostr] = ScRangeList(ScRange(7, 0, 2, 7, 1, 2)); // H1:H2
+    aOld.aMergedCells[aL1] = ScRange(11, 0, 2, 12, 1, 2); // L1:M2
+    aOld.aDynamicArrays[aA10] = { ScRange(0, 9, 2, 0, 13, 2), false }; // A10:A14
+    aOld.aDynamicArrays[aC10] = { ScRange(2, 9, 2, 2, 13, 2), true }; // C10:C14
+
+    // Two equal inventories should give a delta with the sheet only.
+    // {"part": 2}
+    boost::property_tree::ptree aDelta = getDelta(aOld, aOld);
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), aDelta.size());
+    CPPUNIT_ASSERT_EQUAL(2, aDelta.get<int>("part"));
+
+    // Make Table1 read-only, remove Table2 and add Table3 in E1:F2.
+    sc::SheetRangeInventory aNew = aOld;
+    aNew.aTables[u"Table1"_ustr].bEditable = false;
+    aNew.aTables.erase(u"Table2"_ustr);
+    aNew.aTables[u"Table3"_ustr] = { ScRange(4, 0, 2, 5, 1, 2), true };
+    // Add H4 to the sparkline group.
+    aNew.aSparklineGroups["{group1}"_ostr].push_back(ScRange(7, 3, 2));
+    // Grow the array in A10 to A10:A20, unblock the one in C10 and add one
+    // in E10:E11.  The merged cell stays.
+    aNew.aDynamicArrays[aA10].aRange = ScRange(0, 9, 2, 0, 19, 2);
+    aNew.aDynamicArrays[aC10].bBlocked = false;
+    aNew.aDynamicArrays[aE10] = { ScRange(4, 9, 2, 4, 10, 2), false };
+
+    // {"part": 2,
+    //  "tables": {"Table1": {"editable": false},
+    //             "Table2": null,
+    //             "Table3": {"range": [4, 0, 5, 1], "editable": true}},
+    //  "sparklineGroups": {"{group1}": {"ranges": [[7, 0, 7, 1], [7, 3, 7, 3]]}},
+    //  "dynamicArrays": {"R10C1": {"range": [0, 9, 0, 19]},
+    //                    "R10C3": {"blocked": false},
+    //                    "R10C5": {"range": [4, 9, 4, 10], "blocked": false}}}
+    aDelta = getDelta(aOld, aNew);
+    CPPUNIT_ASSERT_EQUAL(2, aDelta.get<int>("part"));
+
+    // A kind with no change should not be in the delta.
+    const std::set<std::string> aKinds = getKeySet(aDelta);
+    CPPUNIT_ASSERT_EQUAL(std::size_t(4), aKinds.size());
+    CPPUNIT_ASSERT(aKinds.contains("tables"));
+    CPPUNIT_ASSERT(aKinds.contains("sparklineGroups"));
+    CPPUNIT_ASSERT(aKinds.contains("dynamicArrays"));
+    CPPUNIT_ASSERT(!aKinds.contains("mergedCells"));
+
+    // Check the changed, the new and the removed table.
+    const boost::property_tree::ptree& rTables = aDelta.get_child("tables");
+    CPPUNIT_ASSERT_EQUAL(std::size_t(3), rTables.size());
+    const boost::property_tree::ptree& rTable1 = rTables.get_child("Table1");
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), rTable1.size());
+    CPPUNIT_ASSERT(!rTable1.get<bool>("editable"));
+    const boost::property_tree::ptree& rTable3 = rTables.get_child("Table3");
+    CPPUNIT_ASSERT_EQUAL(std::size_t(2), rTable3.size());
+    CPPUNIT_ASSERT_EQUAL(ScRange(4, 0, 0, 5, 1, 0), toRange(rTable3.get_child("range")));
+    CPPUNIT_ASSERT(rTable3.get<bool>("editable"));
+    CPPUNIT_ASSERT_EQUAL(std::string("null"), rTables.get<std::string>("Table2"));
+
+    // The ranges of a changed sparkline group should be there as a whole.
+    const boost::property_tree::ptree& rGroups = aDelta.get_child("sparklineGroups");
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), rGroups.size());
+    const std::vector<ScRange> aGroupRanges = toRanges(rGroups.get_child("{group1}.ranges"));
+    const std::vector<ScRange> aExpectedGroupRanges
+        = { ScRange(7, 0, 0, 7, 1, 0), ScRange(7, 3, 0) };
+    assertRangesEqual(aExpectedGroupRanges, aGroupRanges);
+
+    // Check the resized, the unblocked and the new array.
+    const boost::property_tree::ptree& rArrays = aDelta.get_child("dynamicArrays");
+    CPPUNIT_ASSERT_EQUAL(std::size_t(3), rArrays.size());
+    const boost::property_tree::ptree& rResized = rArrays.get_child("R10C1");
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), rResized.size());
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 9, 0, 0, 19, 0), toRange(rResized.get_child("range")));
+    const boost::property_tree::ptree& rUnblocked = rArrays.get_child("R10C3");
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), rUnblocked.size());
+    CPPUNIT_ASSERT(!rUnblocked.get<bool>("blocked"));
+    const boost::property_tree::ptree& rNewArray = rArrays.get_child("R10C5");
+    CPPUNIT_ASSERT_EQUAL(std::size_t(2), rNewArray.size());
+    CPPUNIT_ASSERT_EQUAL(ScRange(4, 9, 0, 4, 10, 0), toRange(rNewArray.get_child("range")));
+    CPPUNIT_ASSERT(!rNewArray.get<bool>("blocked"));
+
+    // Remove the merged cell in L1:M2.
+    // {"part": 2, "mergedCells": {"R1C12": null}}
+    aOld = aNew;
+    aNew.aMergedCells.erase(aL1);
+    aDelta = getDelta(aOld, aNew);
+    CPPUNIT_ASSERT_EQUAL(std::size_t(2), aDelta.size());
+    CPPUNIT_ASSERT_EQUAL(std::string("null"), aDelta.get<std::string>("mergedCells.R1C12"));
+
+    // Merge N4:O5.
+    // {"part": 2, "mergedCells": {"R4C14": {"range": [13, 3, 14, 4]}}}
+    aOld = aNew;
+    const ScAddress aN4(13, 3, 2);
+    aNew.aMergedCells[aN4] = ScRange(13, 3, 2, 14, 4, 2);
+    aDelta = getDelta(aOld, aNew);
+    CPPUNIT_ASSERT_EQUAL(std::size_t(2), aDelta.size());
+    CPPUNIT_ASSERT_EQUAL(ScRange(13, 3, 0, 14, 4, 0),
+                         toRange(aDelta.get_child("mergedCells.R4C14.range")));
 }
 
 // The client sets the cell cursor and the selection of one view, and the

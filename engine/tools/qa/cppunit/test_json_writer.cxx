@@ -52,12 +52,13 @@ void JsonWriterTest::test1()
         aJson.put("oustring", u"val1"_ustr);
         aJson.put("charptr", "val3");
         aJson.put("int", static_cast<sal_Int32>(12));
+        aJson.putNull("none");
     }
 
     OString result(aJson.finishAndGetAsOString());
 
     CPPUNIT_ASSERT_EQUAL("{ \"node\": { \"oustring\": \"val1\", "
-                         "\"charptr\": \"val3\", \"int\": 12}}"_ostr,
+                         "\"charptr\": \"val3\", \"int\": 12, \"none\": null}}"_ostr,
                          result);
 }
 

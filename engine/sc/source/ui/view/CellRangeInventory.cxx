@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <string_view>
 
 namespace sc
 {
@@ -65,6 +66,92 @@ OString toR1C1(const ScAddress& rPos)
     const ScAddress::Details aR1C1(formula::FormulaGrammar::CONV_XL_R1C1);
     const OUString aAddress = rPos.Format(ScRefFlags::ADDR_ABS, nullptr, aR1C1);
     return OUStringToOString(aAddress, RTL_TEXTENCODING_ASCII_US);
+}
+
+// Get the key of an entry in the inventory.
+std::u16string_view toKey(std::u16string_view aKey) { return aKey; }
+
+OString toKey(const OString& rKey) { return rKey; }
+
+OString toKey(const ScAddress& rPos) { return toR1C1(rPos); }
+
+// Write the values of an entry that differ from pOld, or all of them when
+// there is no old entry.
+void putChangedValues(tools::JsonWriter& rWriter, const TableRangeEntry* pOld,
+                      const TableRangeEntry& rNew)
+{
+    if (!pOld || pOld->aRange != rNew.aRange)
+        putRange(rWriter, "range", rNew.aRange);
+    if (!pOld || pOld->bEditable != rNew.bEditable)
+        rWriter.put("editable", rNew.bEditable);
+}
+
+// For now, sparkline group only has one attribute, and we always write the
+// whole range, not delta.
+void putChangedValues(tools::JsonWriter& rWriter, const SparklineGroupRangeEntry*,
+                      const SparklineGroupRangeEntry& rNew)
+{
+    // The ranges of a group are one value.
+    const auto aRanges = rWriter.startArray("ranges");
+    for (const ScRange& rRange : rNew)
+        putRange(rWriter, rRange);
+}
+
+// For a simple range, write the whole thing, not delta.
+void putChangedValues(tools::JsonWriter& rWriter, const ScRange*, const ScRange& rNew)
+{
+    putRange(rWriter, "range", rNew);
+}
+
+void putChangedValues(tools::JsonWriter& rWriter, const DynamicArrayRangeEntry* pOld,
+                      const DynamicArrayRangeEntry& rNew)
+{
+    if (!pOld || pOld->aRange != rNew.aRange)
+        putRange(rWriter, "range", rNew.aRange);
+    if (!pOld || pOld->bBlocked != rNew.bBlocked)
+        rWriter.put("blocked", rNew.bBlocked);
+}
+
+// Write every entry of one kind under aKind.
+template <typename Entries>
+void putEntries(tools::JsonWriter& rWriter, std::string_view aKind, const Entries& rEntries)
+{
+    const auto aKindNode = rWriter.startNode(aKind);
+    for (const auto& [rKey, rEntry] : rEntries)
+    {
+        const auto aEntryNode = rWriter.startNode(toKey(rKey));
+        putChangedValues(rWriter, nullptr, rEntry);
+    }
+}
+
+// Write the entries of one kind that differ between rOld and rNew under
+// aKind.  Write nothing when none does.
+template <typename Entries>
+void putChangedEntries(tools::JsonWriter& rWriter, std::string_view aKind, const Entries& rOld,
+                       const Entries& rNew)
+{
+    if (rOld == rNew)
+        return;
+
+    const auto aKindNode = rWriter.startNode(aKind);
+
+    for (const auto& [rKey, rEntry] : rNew)
+    {
+        const auto itOld = rOld.find(rKey);
+        const auto* pOldEntry = itOld == rOld.end() ? nullptr : &itOld->second;
+        if (pOldEntry && *pOldEntry == rEntry)
+            // Nothing changed - skip it
+            continue;
+
+        const auto aEntryNode = rWriter.startNode(toKey(rKey));
+        putChangedValues(rWriter, pOldEntry, rEntry);
+    }
+
+    for (const auto& [rKey, rEntry] : rOld)
+    {
+        if (!rNew.contains(rKey))
+            rWriter.putNull(toKey(rKey));
+    }
 }
 
 // Test whether the cells of rRange can be edited.
@@ -231,43 +318,21 @@ void writeCellRangeInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB
     // part means sheet index
     rWriter.put("part", static_cast<sal_Int32>(nTab));
 
-    {
-        const auto aTables = rWriter.startNode("tables");
-        for (const auto& [rName, rEntry] : collectTableRangeEntries(rDoc, nTab))
-        {
-            const auto aTable = rWriter.startNode(rName);
-            putRange(rWriter, "range", rEntry.aRange);
-            rWriter.put("editable", rEntry.bEditable);
-        }
-    }
+    putEntries(rWriter, "tables", collectTableRangeEntries(rDoc, nTab));
+    putEntries(rWriter, "sparklineGroups", collectSparklineGroupRangeEntries(rDoc, nTab));
+    putEntries(rWriter, "mergedCells", collectMergedCellRanges(rDoc, nTab));
+    putEntries(rWriter, "dynamicArrays", collectDynamicArrayRangeEntries(rDoc, nTab));
+}
 
-    {
-        const auto aGroups = rWriter.startNode("sparklineGroups");
-        for (const auto& [rUuid, rRanges] : collectSparklineGroupRangeEntries(rDoc, nTab))
-        {
-            const auto aGroup = rWriter.startNode(rUuid);
-            const auto aGroupRanges = rWriter.startArray("ranges");
-            for (const ScRange& rRange : rRanges)
-                putRange(rWriter, rRange);
-        }
-    }
+void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
+                              const SheetRangeInventory& rOld, const SheetRangeInventory& rNew)
+{
+    rWriter.put("part", static_cast<sal_Int32>(nTab));
 
-    {
-        const auto aMergedCells = rWriter.startNode("mergedCells");
-        for (const auto& [rOrigin, rRange] : collectMergedCellRanges(rDoc, nTab))
-        {
-            const auto aMergedCell = rWriter.startNode(toR1C1(rOrigin));
-            putRange(rWriter, "range", rRange);
-        }
-    }
-
-    const auto aDynamicArrays = rWriter.startNode("dynamicArrays");
-    for (const auto& [rOrigin, rEntry] : collectDynamicArrayRangeEntries(rDoc, nTab))
-    {
-        const auto aDynamicArray = rWriter.startNode(toR1C1(rOrigin));
-        putRange(rWriter, "range", rEntry.aRange);
-        rWriter.put("blocked", rEntry.bBlocked);
-    }
+    putChangedEntries(rWriter, "tables", rOld.aTables, rNew.aTables);
+    putChangedEntries(rWriter, "sparklineGroups", rOld.aSparklineGroups, rNew.aSparklineGroups);
+    putChangedEntries(rWriter, "mergedCells", rOld.aMergedCells, rNew.aMergedCells);
+    putChangedEntries(rWriter, "dynamicArrays", rOld.aDynamicArrays, rNew.aDynamicArrays);
 }
 
 } // namespace sc
