@@ -35,6 +35,10 @@ function liveViewLimit(): number {
 // last tab switch, and a save comes first for a modified document.
 const DROP_TIMEOUT = 45000;
 
+// Each test opens up to two documents more than the limit, and an open takes up to a minute on a
+// busy builder, so the default test timeout of 150 s is not enough.
+const TEST_TIMEOUT = (liveViewLimit() + 2) * 60000 + DROP_TIMEOUT;
+
 async function waitUntilDropped(handle: string, what: string): Promise<void> {
 	await we().waitUntil(
 		async () => !(await we().getWindowHandles()).includes(handle),
@@ -71,6 +75,7 @@ describe('Live-view limit', () => {
 	});
 
 	it('gives a document past the limit a new page that can edit it', async function () {
+		this.timeout(TEST_TIMEOUT);
 		first = copyFixture('simple.odt');
 		firstHandle = await openFixture(we(), browser.native, first);
 		await openCopies(liveViewLimit());
@@ -110,6 +115,7 @@ describe('Live-view limit', () => {
 	});
 
 	it('saves a modified document before its page goes', async function () {
+		this.timeout(TEST_TIMEOUT);
 		if (!firstHandle) this.skip();
 
 		const before = modificationTime(first);
