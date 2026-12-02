@@ -229,7 +229,7 @@ public:
 
     [[noreturn]] static void parseError( const char* pMessage, const iteratorT& pLocation )
     {
-        throw_( pLocation, pMessage );
+        throw parser_error< const char*, iteratorT >( pLocation, pMessage );
     }
 
     OString iteratorToString( iteratorT first, const iteratorT& last ) const
