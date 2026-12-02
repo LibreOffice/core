@@ -178,7 +178,7 @@ public:
 
     /// Input message either for WSD or Kit
     virtual bool filterSessionInput(Session *, const char */* buffer */,
-                                    int /* length */,
+                                    std::size_t /* length */,
                                     std::unique_ptr< std::vector<char> > & /* replace */)
     {
         return false;

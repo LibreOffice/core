@@ -235,10 +235,11 @@ namespace
     };
 }
 
-bool ChildSession::_handleInput(const char *buffer, int length)
+bool ChildSession::_handleInput(const char *buffer, std::size_t length)
 {
-    LOG_TRC("handling [" << getAbbreviatedMessage(buffer, length) << ']');
-    const std::string firstLine = getFirstLine(buffer, length);
+    const std::string_view message(buffer, length);
+    LOG_TRC("handling [" << getAbbreviatedMessage(message) << ']');
+    const std::string firstLine = getFirstLine(message);
     const StringVector tokens = StringVector::tokenize(firstLine.data(), firstLine.size());
 
     // if _clientVisibleArea.getWidth() == 0, then it is probably not a real user.. probably is a convert-to or similar
@@ -3231,9 +3232,9 @@ namespace
 {
 /// Returns the part of a message after the newline that ends its first line. A message with no
 /// newline has an empty body.
-std::string_view getMessageBody(const char* buffer, const int length)
+std::string_view getMessageBody(const char* buffer, const std::size_t length)
 {
-    const std::string_view message(buffer, length > 0 ? length : 0);
+    const std::string_view message(buffer, length);
     const std::size_t newline = message.find('\n');
     if (newline == std::string_view::npos)
         return std::string_view();
@@ -3259,7 +3260,7 @@ bool uriListHasOnlyWebAddresses(const std::string_view body)
 }
 }
 
-bool ChildSession::paste(const char* buffer, int length, const StringVector& tokens)
+bool ChildSession::paste(const char* buffer, std::size_t length, const StringVector& tokens)
 {
     std::string mimeType;
     if (tokens.size() < 2 || !getTokenString(tokens[1], "mimetype", mimeType) ||
@@ -3277,7 +3278,7 @@ bool ChildSession::paste(const char* buffer, int length, const StringVector& tok
 
     const std::string_view body = getMessageBody(buffer, length);
     const char* data = body.data();
-    int size = NumUtil::narrowing<int>(body.size());
+    std::size_t size = body.size();
 #if MOBILEAPP
     // The app builds talk to the native side over a string-only bridge that cannot carry a binary
     // payload, so _pasteTypedBlob in browser/src/map/Clipboard.js base64-encoded it. (The bridge
@@ -3289,7 +3290,7 @@ bool ChildSession::paste(const char* buffer, int length, const StringVector& tok
     [[maybe_unused]] auto const res = macaron::Base64::Decode(std::string_view(data, size), dec);
     assert(res.empty());
     data = dec.data();
-    size = NumUtil::narrowing<int>(dec.size());
+    size = dec.size();
 #endif
 
     // Core registers no image/gif clipboard format (FormatArray_Impl in
@@ -3429,7 +3430,7 @@ void ChildSession::postInsertCommand(const std::string& type, const std::string&
     getLOKitDocument()->postUnoCommand(command.c_str(), arguments.c_str(), notifyWhenFinished);
 }
 
-bool ChildSession::insertPastedGif(const char* data, int size)
+bool ChildSession::insertPastedGif(const char* data, std::size_t size)
 {
     // .uno:InsertGraphic takes a URL, so the bytes become a file in the same
     // jail directory the /insertfile upload writes to.
@@ -3548,7 +3549,7 @@ std::size_t ChildSession::insertReadableFiles(std::string_view uriList)
     return getLOKitDocument()->insertFiles(urls);
 }
 
-bool ChildSession::insertFileList(const char* buffer, int length, const StringVector& /*tokens*/)
+bool ChildSession::insertFileList(const char* buffer, std::size_t length, const StringVector& /*tokens*/)
 {
     // Only the in-process apps read local files, and only an editing view
     // inserts.
@@ -3558,9 +3559,9 @@ bool ChildSession::insertFileList(const char* buffer, int length, const StringVe
         return false;
     }
 
-    const std::string firstLine = getFirstLine(buffer, length);
+    const std::string firstLine = getFirstLine(std::string_view(buffer, length));
     const std::size_t bodyStart = firstLine.size() + 1;
-    if (bodyStart >= NumUtil::makeUnsigned(length))
+    if (bodyStart >= length)
         return true;
 
     getLOKitDocument()->setView(_viewId);
@@ -5326,9 +5327,9 @@ bool ChildSession::dialogEvent(const StringVector& tokens)
     return true;
 }
 
-bool ChildSession::formFieldEvent(const char* buffer, int length, const StringVector& /*tokens*/)
+bool ChildSession::formFieldEvent(const char* buffer, std::size_t length, const StringVector& /*tokens*/)
 {
-    std::string firstLine = getFirstLine(buffer, length);
+    std::string firstLine = getFirstLine(std::string_view(buffer, length));
     std::string arguments = firstLine.substr(std::string_view("formfieldevent ").size());
 
     if (arguments.empty())
@@ -5535,7 +5536,7 @@ bool ChildSession::linkPickerResult(const StringVector& tokens)
     return true;
 }
 
-bool ChildSession::renderSearchResult(const char* buffer, int length, const StringVector& /*tokens*/)
+bool ChildSession::renderSearchResult(const char* buffer, std::size_t length, const StringVector& /*tokens*/)
 {
     std::string content(buffer, length);
     std::string command("rendersearchresult ");
@@ -6489,7 +6490,7 @@ std::string extractCertificate(const std::string & certificate)
 
 }
 
-bool ChildSession::askSignatureStatus(const char* buffer, int length, const StringVector& /*tokens*/)
+bool ChildSession::askSignatureStatus(const char* buffer, std::size_t length, const StringVector& /*tokens*/)
 {
     bool result = true;
 
@@ -7272,7 +7273,7 @@ bool ChildSession::getPresentationInfo()
     return true;
 }
 
-bool ChildSession::executeScript(char const * buffer, int length, StringVector const & tokens) {
+bool ChildSession::executeScript(char const * buffer, std::size_t length, StringVector const & tokens) {
     // Wire format: "executescript <id> <line> <argumentsLength> <source>\n<arguments><script>".
     // The ID is opaque to us; the
     // iframe uses it to correlate the result with the originating call.  The source and line are
@@ -7365,7 +7366,7 @@ bool ChildSession::executeScript(char const * buffer, int length, StringVector c
     return true;
 }
 
-bool ChildSession::proxyReturn(char const * buffer, int length) {
+bool ChildSession::proxyReturn(char const * buffer, std::size_t length) {
     // Wire format: "proxyreturn <callId> <json-value>"; hand off to deliverProxyResult to
     // unblock the engine-side proxy spinning on Application::Yield for this callId:
     std::string_view const full(buffer, length);

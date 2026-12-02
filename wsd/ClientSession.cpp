@@ -1912,10 +1912,11 @@ void ClientSession::checkAIRequestTimeout(std::chrono::steady_clock::time_point 
 }
 #endif
 
-bool ClientSession::_handleInput(const char *buffer, int length)
+bool ClientSession::_handleInput(const char *buffer, std::size_t length)
 {
-    LOG_TRC("handling incoming [" << getAbbreviatedMessage(buffer, length) << ']');
-    const std::string firstLine = getFirstLine(buffer, length);
+    const std::string_view message(buffer, length);
+    LOG_TRC("handling incoming [" << getAbbreviatedMessage(message) << ']');
+    const std::string firstLine = getFirstLine(message);
     const StringVector tokens = StringVector::tokenize(firstLine.data(), firstLine.size());
 
     std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker();
@@ -2250,7 +2251,7 @@ bool ClientSession::_handleInput(const char *buffer, int length)
 #endif
     else if (tokens.equals(0, "status") || tokens.equals(0, "statusupdate"))
     {
-        assert(firstLine.size() == static_cast<std::size_t>(length));
+        assert(firstLine.size() == length);
         return forwardToChild(firstLine, docBroker);
     }
     else if (tokens.equals(0, "tile"))
@@ -4010,7 +4011,7 @@ bool ClientSession::resyncAfterReconnect(const StringVector& tokens,
     return true;
 }
 
-bool ClientSession::loadDocument(const char* /*buffer*/, int /*length*/,
+bool ClientSession::loadDocument(const char* /*buffer*/, std::size_t /*length*/,
                                  const StringVector& tokens,
                                  const std::shared_ptr<DocumentBroker>& docBroker)
 {
@@ -4445,7 +4446,7 @@ void ClientSession::sendRestrictionInfo()
 }
 #endif
 
-bool ClientSession::getCommandValues(const char *buffer, int length, const StringVector& tokens,
+bool ClientSession::getCommandValues(const char *buffer, std::size_t length, const StringVector& tokens,
                                      const std::shared_ptr<DocumentBroker>& docBroker)
 {
     std::string command;
@@ -4472,7 +4473,7 @@ bool ClientSession::getCommandValues(const char *buffer, int length, const Strin
     return forwardToChild(std::string(buffer, length), docBroker);
 }
 
-bool ClientSession::sendTile(const char * /*buffer*/, int /*length*/, const StringVector& tokens,
+bool ClientSession::sendTile(const char * /*buffer*/, std::size_t /*length*/, const StringVector& tokens,
                              const std::shared_ptr<DocumentBroker>& docBroker)
 {
     try
@@ -4489,7 +4490,7 @@ bool ClientSession::sendTile(const char * /*buffer*/, int /*length*/, const Stri
     return true;
 }
 
-bool ClientSession::sendCombinedTiles(const char* /*buffer*/, int /*length*/, const StringVector& tokens,
+bool ClientSession::sendCombinedTiles(const char* /*buffer*/, std::size_t /*length*/, const StringVector& tokens,
                                       const std::shared_ptr<DocumentBroker>& docBroker)
 {
     try

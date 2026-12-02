@@ -302,13 +302,13 @@ private:
     bool getTextSelection(const StringVector& tokens);
     bool setClipboard(const StringVector& tokens);
     std::string getTextSelectionInternal(const std::string& mimeType);
-    bool paste(const char* buffer, int length, const StringVector& tokens);
-    bool insertPastedGif(const char* data, int size);
+    bool paste(const char* buffer, std::size_t length, const StringVector& tokens);
+    bool insertPastedGif(const char* data, std::size_t size);
     /// Embeds the pictures and media of a text/uri-list that this process
     /// can read, in one undo step. Returns how many went in.
     std::size_t insertReadableFiles(std::string_view uriList);
     /// The insertfilelist message: a dropped text/uri-list after the first line.
-    bool insertFileList(const char* buffer, int length, const StringVector& tokens);
+    bool insertFileList(const char* buffer, std::size_t length, const StringVector& tokens);
     /// True when a pasted file list went in, so the paste stops here.
     bool pasteFileList();
     std::string writeFileToJail(const std::string& path, const char* data, std::size_t size);
@@ -347,7 +347,7 @@ private:
     std::string getLinkedFilesToRefreshJson(const std::string& request);
     bool keyEvent(const StringVector& tokens, LokEventTargetEnum target);
     bool extTextInputEvent(const StringVector& tokens);
-    bool dialogKeyEvent(const char* buffer, int length, const std::vector<std::string>& tokens);
+    bool dialogKeyEvent(const char* buffer, std::size_t length, const std::vector<std::string>& tokens);
     bool mouseEvent(const StringVector& tokens, LokEventTargetEnum target);
     bool gestureEvent(const StringVector& tokens);
     bool dialogEvent(const StringVector& tokens);
@@ -421,7 +421,7 @@ public:
     void sendVectorDelta(const std::vector<char>& compressed, std::string_view payload);
 
 private:
-    bool askSignatureStatus(const char* buffer, int length, const StringVector& tokens);
+    bool askSignatureStatus(const char* buffer, std::size_t length, const StringVector& tokens);
     bool renderShapeSelection(const StringVector& tokens);
     /// Paints the first 100 slides of a presentation or drawing into one PNG, the slides in rows
     /// from left to right, and sends it as a sendslidesheet: frame.
@@ -434,19 +434,19 @@ private:
     std::string getBlockedCommandType(const std::string& command) const;
 #endif
     bool handleZoteroMessage(const StringVector& tokens);
-    bool formFieldEvent(const char* buffer, int length, const StringVector& tokens);
+    bool formFieldEvent(const char* buffer, std::size_t length, const StringVector& tokens);
     bool contentControlEvent(const StringVector& tokens);
     bool filePickerResult(const StringVector& tokens);
     bool linkPickerResult(const StringVector& tokens);
-    bool renderSearchResult(const char* buffer, int length, const StringVector& tokens);
+    bool renderSearchResult(const char* buffer, std::size_t length, const StringVector& tokens);
     bool setAccessibilityState(bool enable);
     bool firstTileSent();
     bool getA11yFocusedParagraph();
     bool getA11yCaretPosition();
     bool setA11yCaretInCell(const StringVector& tokens);
     bool getPresentationInfo();
-    bool executeScript(char const * buffer, int length, StringVector const & tokens);
-    bool proxyReturn(char const * buffer, int length);
+    bool executeScript(char const * buffer, std::size_t length, StringVector const & tokens);
+    bool proxyReturn(char const * buffer, std::size_t length);
     bool getSlideSections();
     bool getSlideContentHashes();
     bool createVectorThumbnail(const StringVector& tokens);
@@ -457,7 +457,7 @@ private:
     void rememberTextEditLockedForInactiveUser(const std::string& payload);
 
     virtual void disconnect() override;
-    virtual bool _handleInput(const char* buffer, int length) override;
+    virtual bool _handleInput(const char* buffer, std::size_t length) override;
 
     static void dumpRecordedUnoCommands();
 

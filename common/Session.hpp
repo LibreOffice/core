@@ -477,7 +477,7 @@ private:
     void shutdown(bool goingAway = false,
                   const std::string_view statusMessage = std::string_view());
 
-    virtual bool _handleInput(const char* buffer, int length) = 0;
+    virtual bool _handleInput(const char* buffer, std::size_t length) = 0;
 
 protected:
     /// A session ID specific to an end-to-end connection (from user to lokit).

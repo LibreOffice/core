@@ -797,7 +797,7 @@ private:
     /// SocketHandler: send those messages
     void writeQueuedMessages(std::size_t capacity) override;
 
-    virtual bool _handleInput(const char* buffer, int length) override;
+    virtual bool _handleInput(const char* buffer, std::size_t length) override;
 
     bool handleSignatureAction(const StringVector& tokens);
 
@@ -826,11 +826,11 @@ private:
     /// per-document key here.
     bool handleUpdateViewMode(const StringVector& tokens);
 
-    bool loadDocument(const char* buffer, int length, const StringVector& tokens,
+    bool loadDocument(const char* buffer, std::size_t length, const StringVector& tokens,
                       const std::shared_ptr<DocumentBroker>& docBroker);
-    bool getStatus(const char* buffer, int length,
+    bool getStatus(const char* buffer, std::size_t length,
                    const std::shared_ptr<DocumentBroker>& docBroker);
-    bool getCommandValues(const char* buffer, int length, const StringVector& tokens,
+    bool getCommandValues(const char* buffer, std::size_t length, const StringVector& tokens,
                           const std::shared_ptr<DocumentBroker>& docBroker);
     /// Command values can be localized (style names), so views of one document
     /// in different languages must not share a cached entry.
@@ -838,9 +838,9 @@ private:
     {
         return command + " lang=" + getLang();
     }
-    bool sendTile(const char* buffer, int length, const StringVector& tokens,
+    bool sendTile(const char* buffer, std::size_t length, const StringVector& tokens,
                   const std::shared_ptr<DocumentBroker>& docBroker);
-    bool sendCombinedTiles(const char* buffer, int length, const StringVector& tokens,
+    bool sendCombinedTiles(const char* buffer, std::size_t length, const StringVector& tokens,
                            const std::shared_ptr<DocumentBroker>& docBroker);
 
     bool handleGetSlideRequest(const StringVector& tokens,

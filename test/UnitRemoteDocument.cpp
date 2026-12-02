@@ -1972,7 +1972,7 @@ public:
         }
     }
 
-    bool filterSessionInput(Session*, const char* buffer, int length,
+    bool filterSessionInput(Session*, const char* buffer, std::size_t length,
                             std::unique_ptr<std::vector<char>>& /*replace*/) override
     {
         // The commands that reach the remote document arrive in order, so the refused one
