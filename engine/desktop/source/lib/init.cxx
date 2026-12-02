@@ -1619,6 +1619,7 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
         const bool bSuppressDialogs = !aBatch.isEmpty();
 
         bool const remoteDocument = extractParameter(aOptions, u"RemoteDocument") == "true";
+        OUString const remoteOrigin = extractParameter(aOptions, u"RemoteOrigin");
 
         rtl::Reference<KitInteractionHandler> const pInteraction(
             new KitInteractionHandler("load"_ostr, pLib));
@@ -1726,7 +1727,8 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
             comphelper::makePropertyValue(u"MacroExecutionMode"_ustr, nMacroExecMode),
             comphelper::makePropertyValue(u"AsTemplate"_ustr, false),
             comphelper::makePropertyValue(u"Silent"_ustr, !aBatch.isEmpty()),
-            comphelper::makePropertyValue(u"RemoteDocument"_ustr, remoteDocument)
+            comphelper::makePropertyValue(u"RemoteDocument"_ustr, remoteDocument),
+            comphelper::makePropertyValue(u"RemoteOrigin"_ustr, remoteOrigin)
         };
         if (!aRecoveredFrom.isEmpty())
         {
