@@ -1536,6 +1536,18 @@ AC_DEFINE_UNQUOTED([WELCOME_URL],["$WELCOME_URL"],[The welcome url of the build.
 
 CXXFLAGS="$CXXFLAGS -Wall -Wextra -Woverloaded-virtual -Wshadow -Wundef"
 
+# Xcode turns this on for CODA-M, so a clang build on Linux finds the same narrowing that the
+# macOS build would warn about. gcc has no such warning. On a 32-bit target, such as wasm32 for
+# Emscripten, long and std::size_t are 32 bits, so there the warning would report a different set
+# of conversions. WARNING_CXXFLAGS also goes to the gbuild targets.
+AC_CHECK_SIZEOF([void *])
+WARNING_CXXFLAGS=
+if test "$cxx_clang" = true -a "$ac_cv_sizeof_void_p" = 8; then
+    WARNING_CXXFLAGS="-Wshorten-64-to-32"
+fi
+AC_SUBST(WARNING_CXXFLAGS)
+CXXFLAGS="$CXXFLAGS $WARNING_CXXFLAGS"
+
 CFLAGS="$CFLAGS -Wall -Wextra"
 
 AC_MSG_CHECKING([whether to use extra compiler hardening flags])

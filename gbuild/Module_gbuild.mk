@@ -33,30 +33,43 @@ online_poco_whole_libs := \
     PocoXML \
     PocoFoundation
 
+online_executables := \
+    clientnb \
+    coconvert \
+    connect \
+    coolbench \
+    coolconfig \
+    coolconvert \
+    coolforkit-caps \
+    coolforkit-ns \
+    coolmap \
+    coolmount \
+    coolsocketdump \
+    coolstress \
+    coolwsd \
+    lokitclient
+
+online_static_libraries := \
+    dummytraceevent \
+    forkit \
+    forkitmain \
+    globals \
+    kitglobals \
+    shared \
+    simd \
+    wsd \
+    wsdglobals
+
 $(eval $(call gb_Module_add_targets,gbuild, \
-    Executable_clientnb \
-    Executable_coconvert \
-    Executable_connect \
-    Executable_coolbench \
-    Executable_coolconfig \
-    Executable_coolconvert \
-    Executable_coolforkit-caps \
-    Executable_coolforkit-ns \
-    Executable_coolmap \
-    Executable_coolmount \
-    Executable_coolsocketdump \
-    Executable_coolstress \
-    Executable_coolwsd \
-    Executable_lokitclient \
-    StaticLibrary_dummytraceevent \
-    StaticLibrary_forkit \
-    StaticLibrary_forkitmain \
-    StaticLibrary_globals \
-    StaticLibrary_kitglobals \
-    StaticLibrary_shared \
-    StaticLibrary_simd \
-    StaticLibrary_wsd \
-    StaticLibrary_wsdglobals \
+    $(addprefix Executable_,$(online_executables)) \
+    $(addprefix StaticLibrary_,$(online_static_libraries)) \
 ))
+
+# configure puts the warnings that depend on the compiler and the target into WARNING_CXXFLAGS,
+# forwarded here as ONLINE.WARNING_CXXFLAGS.
+$(foreach exe,$(online_executables), \
+    $(eval $(call gb_Executable_add_cxxflags,$(exe),$(ONLINE.WARNING_CXXFLAGS))))
+$(foreach lib,$(online_static_libraries), \
+    $(eval $(call gb_StaticLibrary_add_cxxflags,$(lib),$(ONLINE.WARNING_CXXFLAGS))))
 
 # vim: set noet sw=4 ts=4:
