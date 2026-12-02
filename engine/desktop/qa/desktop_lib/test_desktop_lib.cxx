@@ -319,6 +319,9 @@ public:
     void testInput();
     void testInputInPlaceSpreadsheet();
     void testCommandInPlaceSpreadsheet();
+    void testTextCursorAtUnknownObjectInPresentation();
+    void testTextCursorAfterTextEditEndedInPresentation();
+    void testTextCursorWithoutTextEditInSpreadsheet();
     void testRedlineWriter();
     void testRedlineCalc();
     void testPaintPartTile();
@@ -479,6 +482,9 @@ public:
     CPPUNIT_TEST(testInput);
     CPPUNIT_TEST(testInputInPlaceSpreadsheet);
     CPPUNIT_TEST(testCommandInPlaceSpreadsheet);
+    CPPUNIT_TEST(testTextCursorAtUnknownObjectInPresentation);
+    CPPUNIT_TEST(testTextCursorAfterTextEditEndedInPresentation);
+    CPPUNIT_TEST(testTextCursorWithoutTextEditInSpreadsheet);
     CPPUNIT_TEST(testRedlineWriter);
     CPPUNIT_TEST(testRedlineCalc);
     CPPUNIT_TEST(testPaintPartTile);
@@ -3657,6 +3663,83 @@ void DesktopKitTest::testCommandInPlaceSpreadsheet()
     pDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, 8000, 8300, 1, MOUSE_LEFT, 0);
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(!aView.m_stateBold);
+}
+
+void DesktopKitTest::testTextCursorAtUnknownObjectInPresentation()
+{
+    // Given a view that typed into the title of the first slide:
+    COKitDocumentImpl* pDocument = loadDoc("2slides.odp");
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    for (int nKeyCode : { awt::Key::TAB, awt::Key::RETURN })
+    {
+        pDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, nKeyCode);
+        pDocument->postKeyEvent(COKitKeyEventType::UP, 0, nKeyCode);
+        Scheduler::ProcessEventsToIdle();
+    }
+    pDocument->postKeyEvent(COKitKeyEventType::DOWN, 'a', 0);
+    pDocument->postKeyEvent(COKitKeyEventType::UP, 'a', 0);
+    Scheduler::ProcessEventsToIdle();
+    const int nIndex = aView.m_nOwnCursorIndex;
+    CPPUNIT_ASSERT(nIndex > 0);
+    aView.m_nOwnCursorIndex = -1;
+
+    // When the client puts the caret into an object that is not the one being edited:
+    pDocument->postUnoCommand(".uno:SetTextCursor?object=999999&paragraph=0&index=0", nullptr,
+                              false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the view is told again where its caret is. Without the fix in place, this test would
+    // have crashed: a presentation view was asked for a caret update that it does not give.
+    CPPUNIT_ASSERT_EQUAL(nIndex, aView.m_nOwnCursorIndex);
+}
+
+void DesktopKitTest::testTextCursorAfterTextEditEndedInPresentation()
+{
+    // Given a view that typed into the title of the first slide and then left the text edit:
+    COKitDocumentImpl* pDocument = loadDoc("2slides.odp");
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    for (int nKeyCode : { awt::Key::TAB, awt::Key::RETURN })
+    {
+        pDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, nKeyCode);
+        pDocument->postKeyEvent(COKitKeyEventType::UP, 0, nKeyCode);
+        Scheduler::ProcessEventsToIdle();
+    }
+    pDocument->postKeyEvent(COKitKeyEventType::DOWN, 'a', 0);
+    pDocument->postKeyEvent(COKitKeyEventType::UP, 'a', 0);
+    Scheduler::ProcessEventsToIdle();
+    pDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::ESCAPE);
+    pDocument->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::ESCAPE);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!SfxViewShell::Current()->GetDrawView()->IsTextEdit());
+    aView.m_nOwnCursorIndex = -1;
+
+    // When the client still puts a caret into the text of a drawing object, as it does for a
+    // caret it moved itself once the caret is hidden:
+    pDocument->postUnoCommand(".uno:SetTextCursor?object=1&paragraph=0&index=0", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then no caret is reported, as no text is edited. Without the fix in place, this test would
+    // have crashed: a presentation view was asked for a caret update that it does not give.
+    CPPUNIT_ASSERT_EQUAL(-1, aView.m_nOwnCursorIndex);
+}
+
+void DesktopKitTest::testTextCursorWithoutTextEditInSpreadsheet()
+{
+    // Given a spreadsheet without a text edit:
+    COKitDocumentImpl* pDocument = loadDoc("empty.ods");
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    Scheduler::ProcessEventsToIdle();
+
+    // When the client puts the caret into the text of a drawing object:
+    pDocument->postUnoCommand(".uno:SetTextCursor?object=1&paragraph=0&index=0", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then no caret is reported. Without the fix in place, this test would have crashed: a
+    // spreadsheet view was asked for a caret update that it does not give.
+    CPPUNIT_ASSERT_EQUAL(-1, aView.m_nOwnCursorIndex);
 }
 
 void DesktopKitTest::testPaintPartTile()
