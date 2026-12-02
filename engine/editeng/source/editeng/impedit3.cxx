@@ -1689,111 +1689,7 @@ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
         }
 
         if (!bSameLineAgain && !maStatus.IsOutliner())
-        {
-            if ( rLSItem.GetLineSpaceRule() == SvxLineSpaceRule::Min )
-            {
-                double fMinHeight = scaleYLineSpacingValue(rLSItem.GetLineHeight());
-                sal_uInt16 nMinHeight = basegfx::fround(fMinHeight);
-
-                sal_uInt16 nTxtHeight = pLine->GetHeight();
-                if ( nTxtHeight < nMinHeight )
-                {
-                    // The Ascent has to be adjusted for the difference:
-                    tools::Long nDiff = nMinHeight - nTxtHeight;
-                    pLine->SetMaxAscent( static_cast<sal_uInt16>(pLine->GetMaxAscent() + nDiff) );
-                    pLine->SetHeight( nMinHeight, nTxtHeight );
-                }
-            }
-            else if ( rLSItem.GetLineSpaceRule() == SvxLineSpaceRule::Fix )
-            {
-                double fFixHeight = scaleYExactLineSpacingValue(rLSItem.GetLineHeight());
-                sal_uInt16 nFixHeight = basegfx::fround(fFixHeight);
-
-                sal_uInt16 nTxtHeight = pLine->GetHeight();
-                if (IsFixedCellHeight() && !mbLineSpacingBelowBaseline)
-                    pLine->SetMaxAscent(static_cast<sal_uInt16>(ImplAboveBaseline(
-                        nFixHeight, nTxtHeight, nTxtHeight - pLine->GetMaxAscent())));
-                else
-                    pLine->SetMaxAscent( static_cast<sal_uInt16>(pLine->GetMaxAscent() + nFixHeight - nTxtHeight) );
-                if (nFixHeight < nTxtHeight)
-                    pLine->SetAscentCompressed(true);
-                pLine->SetHeight( nFixHeight, nTxtHeight );
-            }
-            else if ( rLSItem.GetInterLineSpaceRule() == SvxInterLineSpaceRule::Prop )
-            {
-                // There are documents with PropLineSpace 0, why?
-                // (cmc: re above question :-) such documents can be seen by importing a .ppt
-                sal_uInt16 nPropLineSpace = rLSItem.GetPropLineSpace();
-                double fProportionalScale = double(nPropLineSpace) / 100.0;
-                constexpr const double f80Percent = 8.0 / 10.0;
-                double fLineSpacing = scaleProportionalLineSpacing(fProportionalScale);
-                const bool bShareAboveBaseline = IsFixedCellHeight() && !mbLineSpacingBelowBaseline;
-                if (nPropLineSpace && nPropLineSpace < 100 && !bShareAboveBaseline)
-                {
-                    // Adapted code from sw/source/core/text/itrform2.cxx
-                    sal_uInt16 nAscent = pLine->GetMaxAscent();
-                    sal_uInt16 nNewAscent = basegfx::fround(pLine->GetTxtHeight() * fLineSpacing * f80Percent);
-                    if (!nAscent || nAscent > nNewAscent)
-                    {
-                        pLine->SetMaxAscent(nNewAscent);
-                        pLine->SetAscentCompressed(true);
-                    }
-                    sal_uInt16 nHeight = basegfx::fround(pLine->GetHeight() * fLineSpacing);
-
-                    pLine->SetHeight(nHeight, pLine->GetTxtHeight());
-                }
-                else if (nPropLineSpace && nPropLineSpace != 100)
-                {
-                    sal_uInt16 nTxtHeight = pLine->GetHeight();
-                    sal_Int32 nPropTextHeight = nTxtHeight * fLineSpacing;
-                    if (bShareAboveBaseline)
-                        pLine->SetMaxAscent(static_cast<sal_uInt16>(ImplAboveBaseline(
-                            nPropTextHeight, nTxtHeight, nTxtHeight - pLine->GetMaxAscent())));
-                    else
-                    {
-                        // The Ascent has to be adjusted for the difference:
-                        tools::Long nDiff = nPropTextHeight - pLine->GetHeight();
-                        pLine->SetMaxAscent( static_cast<sal_uInt16>( pLine->GetMaxAscent() + nDiff ) );
-                    }
-                    if (nPropTextHeight < nTxtHeight)
-                        pLine->SetAscentCompressed(true);
-                    pLine->SetHeight( static_cast<sal_uInt16>( nPropTextHeight ), nTxtHeight );
-                }
-            }
-            else if (rLSItem.GetInterLineSpaceRule() == SvxInterLineSpaceRule::Off)
-            {
-                if (maScalingParameters.fSpacingY < 1.0)
-                {
-                    double fSpacingFactor = maScalingParameters.fSpacingY;
-                    sal_uInt16 nPropLineSpace = basegfx::fround(100.0 * fSpacingFactor);
-                    if (nPropLineSpace && nPropLineSpace < 100 && IsFixedCellHeight()
-                        && !mbLineSpacingBelowBaseline)
-                    {
-                        sal_uInt16 nTxtHeight = pLine->GetHeight();
-                        sal_uInt16 nHeight = basegfx::fround(nTxtHeight * fSpacingFactor);
-                        pLine->SetMaxAscent(static_cast<sal_uInt16>(ImplAboveBaseline(
-                            nHeight, nTxtHeight, nTxtHeight - pLine->GetMaxAscent())));
-                        pLine->SetAscentCompressed(true);
-                        pLine->SetHeight(nHeight, pLine->GetTxtHeight());
-                    }
-                    else if (nPropLineSpace && nPropLineSpace < 100)
-                    {
-                        // Adapted code from sw/source/core/text/itrform2.cxx
-                        sal_uInt16 nAscent = pLine->GetMaxAscent();
-                        sal_uInt16 nNewAscent = basegfx::fround(pLine->GetTxtHeight() * fSpacingFactor);
-                        if (!nAscent || nAscent > nNewAscent)
-                        {
-                            pLine->SetMaxAscent(nNewAscent);
-                            pLine->SetAscentCompressed(true);
-                        }
-                        sal_uInt16 nHeight = basegfx::fround(pLine->GetHeight() * fSpacingFactor);
-
-                        pLine->SetHeight(nHeight, pLine->GetTxtHeight());
-                    }
-
-                }
-            }
-        }
+            ApplyTextLineSpacing(*pLine, rLSItem);
 
         if ( ( !IsEffectivelyVertical() && maStatus.AutoPageWidth() ) ||
              ( IsEffectivelyVertical() && maStatus.AutoPageHeight() ) )
@@ -2048,6 +1944,118 @@ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
     bool bHeightChanged = FinishCreateLines(rParaPortion);
 
     return bHeightChanged;
+}
+
+void ImpEditEngine::ApplyTextLineSpacing(EditLine& rLine,
+                                         const SvxLineSpacingItem& rLineSpacingItem)
+{
+    if (rLineSpacingItem.GetLineSpaceRule() == SvxLineSpaceRule::Min)
+    {
+        double fMinHeight = scaleYLineSpacingValue(rLineSpacingItem.GetLineHeight());
+        sal_uInt16 nMinHeight = basegfx::fround(fMinHeight);
+
+        sal_uInt16 nTxtHeight = rLine.GetHeight();
+        if (nTxtHeight < nMinHeight)
+        {
+            // The Ascent has to be adjusted for the difference:
+            tools::Long nDiff = nMinHeight - nTxtHeight;
+            rLine.SetMaxAscent( static_cast<sal_uInt16>(rLine.GetMaxAscent() + nDiff) );
+            rLine.SetHeight( nMinHeight, nTxtHeight );
+        }
+    }
+    else if (rLineSpacingItem.GetLineSpaceRule() == SvxLineSpaceRule::Fix)
+    {
+        double fFixHeight = scaleYExactLineSpacingValue(rLineSpacingItem.GetLineHeight());
+        sal_uInt16 nFixHeight = basegfx::fround(fFixHeight);
+
+        sal_uInt16 nTxtHeight = rLine.GetHeight();
+        if (IsFixedCellHeight() && !mbLineSpacingBelowBaseline)
+        {
+            rLine.SetMaxAscent(static_cast<sal_uInt16>(ImplAboveBaseline(
+                nFixHeight, nTxtHeight, nTxtHeight - rLine.GetMaxAscent())));
+        }
+        else
+        {
+            rLine.SetMaxAscent( static_cast<sal_uInt16>(rLine.GetMaxAscent() + nFixHeight - nTxtHeight) );
+        }
+        if (nFixHeight < nTxtHeight)
+            rLine.SetAscentCompressed(true);
+        rLine.SetHeight( nFixHeight, nTxtHeight );
+    }
+    else if (rLineSpacingItem.GetInterLineSpaceRule() == SvxInterLineSpaceRule::Prop)
+    {
+        // There are documents with PropLineSpace 0, why?
+        // (cmc: re above question :-) such documents can be seen by importing a .ppt
+        sal_uInt16 nPropLineSpace = rLineSpacingItem.GetPropLineSpace();
+        double fProportionalScale = double(nPropLineSpace) / 100.0;
+        constexpr const double f80Percent = 8.0 / 10.0;
+        double fLineSpacing = scaleProportionalLineSpacing(fProportionalScale);
+        const bool bShareAboveBaseline = IsFixedCellHeight() && !mbLineSpacingBelowBaseline;
+        if (nPropLineSpace && nPropLineSpace < 100 && !bShareAboveBaseline)
+        {
+            // Adapted code from sw/source/core/text/itrform2.cxx
+            sal_uInt16 nAscent = rLine.GetMaxAscent();
+            sal_uInt16 nNewAscent = basegfx::fround(rLine.GetTxtHeight() * fLineSpacing * f80Percent);
+            if (!nAscent || nAscent > nNewAscent)
+            {
+                rLine.SetMaxAscent(nNewAscent);
+                rLine.SetAscentCompressed(true);
+            }
+            sal_uInt16 nHeight = basegfx::fround(rLine.GetHeight() * fLineSpacing);
+
+            rLine.SetHeight(nHeight, rLine.GetTxtHeight());
+        }
+        else if (nPropLineSpace && nPropLineSpace != 100)
+        {
+            sal_uInt16 nTxtHeight = rLine.GetHeight();
+            sal_Int32 nPropTextHeight = nTxtHeight * fLineSpacing;
+            if (bShareAboveBaseline)
+                rLine.SetMaxAscent(static_cast<sal_uInt16>(ImplAboveBaseline(
+                    nPropTextHeight, nTxtHeight, nTxtHeight - rLine.GetMaxAscent())));
+            else
+            {
+                // The Ascent has to be adjusted for the difference:
+                tools::Long nDiff = nPropTextHeight - rLine.GetHeight();
+                rLine.SetMaxAscent( static_cast<sal_uInt16>( rLine.GetMaxAscent() + nDiff ) );
+            }
+            if (nPropTextHeight < nTxtHeight)
+                rLine.SetAscentCompressed(true);
+            rLine.SetHeight( static_cast<sal_uInt16>( nPropTextHeight ), nTxtHeight );
+        }
+    }
+    else if (rLineSpacingItem.GetInterLineSpaceRule() == SvxInterLineSpaceRule::Off)
+    {
+        if (maScalingParameters.fSpacingY < 1.0)
+        {
+            double fSpacingFactor = maScalingParameters.fSpacingY;
+            sal_uInt16 nPropLineSpace = basegfx::fround(100.0 * fSpacingFactor);
+            if (nPropLineSpace && nPropLineSpace < 100 && IsFixedCellHeight()
+                && !mbLineSpacingBelowBaseline)
+            {
+                sal_uInt16 nTxtHeight = rLine.GetHeight();
+                sal_uInt16 nHeight = basegfx::fround(nTxtHeight * fSpacingFactor);
+                rLine.SetMaxAscent(static_cast<sal_uInt16>(ImplAboveBaseline(
+                    nHeight, nTxtHeight, nTxtHeight - rLine.GetMaxAscent())));
+                rLine.SetAscentCompressed(true);
+                rLine.SetHeight(nHeight, rLine.GetTxtHeight());
+            }
+            else if (nPropLineSpace && nPropLineSpace < 100)
+            {
+                // Adapted code from sw/source/core/text/itrform2.cxx
+                sal_uInt16 nAscent = rLine.GetMaxAscent();
+                sal_uInt16 nNewAscent = basegfx::fround(rLine.GetTxtHeight() * fSpacingFactor);
+                if (!nAscent || nAscent > nNewAscent)
+                {
+                    rLine.SetMaxAscent(nNewAscent);
+                    rLine.SetAscentCompressed(true);
+                }
+                sal_uInt16 nHeight = basegfx::fround(rLine.GetHeight() * fSpacingFactor);
+
+                rLine.SetHeight(nHeight, rLine.GetTxtHeight());
+            }
+
+        }
+    }
 }
 
 void ImpEditEngine::CreateAndInsertEmptyLine(ParaPortion& rParaPortion)

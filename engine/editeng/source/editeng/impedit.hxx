@@ -69,6 +69,7 @@
 struct ExtraPortionInfo;
 class SvxSearchItem;
 class SvxLRSpaceItem;
+class SvxLineSpacingItem;
 struct SvxFontUnitMetrics;
 class TextRanger;
 class SvKeyValueIterator;
@@ -745,6 +746,8 @@ private:
     bool CreateLines(sal_Int32 nPara, sal_uInt32 nStartPosY);
 
     void                CreateAndInsertEmptyLine(ParaPortion& rParaPortion);
+    /// Gives a line of text the height and the ascent of its line spacing.
+    void ApplyTextLineSpacing(EditLine& rLine, const SvxLineSpacingItem& rLineSpacingItem);
     bool                FinishCreateLines(ParaPortion& rParaPortion);
     void                CreateTextPortions(ParaPortion& rParaPortion, sal_Int32& rStartPos);
     void                RecalcTextPortion(ParaPortion& rParaPortion, sal_Int32 nStartPos, sal_Int32 nNewChars);
