@@ -15,7 +15,13 @@ window.CODA_INTRODOCS = [
 		"path": "introdocs/Impress-Intro-Template.odp",
 		"basename": N_("Welcome to Presentation"),
 		"preview": "introdocs/preview/Impress-Intro-Template.png"
+	},
+	{
+		"id": "introdoc-writer",
+		"name": N_("Welcome to Text"),
+		"type": "writer",
+		"path": "introdocs/Writer-Intro-Template.odt",
+		"basename": N_("Welcome to Text"),
+		"preview": "introdocs/preview/Writer-Intro-Template.png"
 	}
-	// A Writer intro document will be added here as a third card once
-	// Writer-Intro-Template.odt lands in browser/introdocs/.
 ];

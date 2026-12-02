@@ -1495,7 +1495,7 @@ endif
 		echo "Generating localized introductory documents"; \
 		mkdir -p $(DIST_FOLDER)/introdocs/preview ; \
 		cp $(srcdir)/introdocs/introdocs.js $(DIST_FOLDER)/introdocs/introdocs.js ; \
-		for doc in Calc-Intro-Template.ods Impress-Intro-Template.odp ; do \
+		for doc in Calc-Intro-Template.ods Impress-Intro-Template.odp Writer-Intro-Template.odt ; do \
 			cp $(srcdir)/introdocs/$$doc $(DIST_FOLDER)/introdocs/$$doc && \
 			$(PYTHON) $(srcdir)/introdocs/create_l10n_intro_docs.py $(srcdir)/introdocs/po $(DIST_FOLDER)/introdocs/$$doc >/dev/null || exit 1 ; \
 			if test -f $(srcdir)/introdocs/preview/$${doc%.*}.png ; then \

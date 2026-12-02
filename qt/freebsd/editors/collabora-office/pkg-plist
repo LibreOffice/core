@@ -6622,6 +6622,7 @@ share/coolwsd/browser/dist/impress.css
 share/coolwsd/browser/dist/infobar.css
 share/coolwsd/browser/dist/introdocs/Calc-Intro-Template.ods
 share/coolwsd/browser/dist/introdocs/Impress-Intro-Template.odp
+share/coolwsd/browser/dist/introdocs/Writer-Intro-Template.odt
 share/coolwsd/browser/dist/introdocs/introdocs.js
 share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-de.png
 share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-hu.png
@@ -6635,6 +6636,7 @@ share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-nl.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-sv.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-zh-Hans.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template.png
+share/coolwsd/browser/dist/introdocs/preview/Writer-Intro-Template.png
 share/coolwsd/browser/dist/jquery-ui-lightness.css
 share/coolwsd/browser/dist/jsdialogs.css
 share/coolwsd/browser/dist/jssidebar.css
