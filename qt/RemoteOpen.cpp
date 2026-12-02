@@ -1040,8 +1040,6 @@ void CloudAccountPage::finishSignIn(const QUrl& url, bool ok)
     if (!ok || !isAccountSite)
         return;
 
-    _integratorOrigin = originOf(url);
-
     // After this, closing the sign-in window cancels nothing, and its later loads do nothing.
     _signIn.window->disconnect(this);
     _signIn.window->page()->disconnect(this);
@@ -1056,6 +1054,7 @@ void CloudAccountPage::finishSignIn(const QUrl& url, bool ok)
         return;
     }
 
+    _integratorOrigin = originOf(url);
     LOG_INF("account window: the sign-in is done, loading its page in the account window");
     load(url);
 }
