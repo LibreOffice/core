@@ -1970,7 +1970,12 @@ void SAL_CALL SfxBaseModel::load(   const Sequence< beans::PropertyValue >& seqA
     auto const remote = pMedium->GetItemSet().GetItemIfSet(SID_REMOTE_DOCUMENT, false);
     if (remote != nullptr && remote->GetValue()) {
         m_pData->m_pObjectShell->RefuseLinkUpdates();
+        if (auto const origin = pMedium->GetItemSet().GetItemIfSet(SID_REMOTE_ORIGIN, false)) {
+            m_pData->m_pObjectShell->SetRemoteOrigin(origin->GetValue());
+        }
     }
+    // The load of such a document reaches only its remote origin:
+    auto const scope = m_pData->m_pObjectShell->CreateRemoteDocumentScope();
 
     ErrCodeMsg nError = ERRCODE_NONE;
     if (!getFilterProvider(*pMedium).isEmpty())
