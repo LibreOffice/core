@@ -21,6 +21,9 @@
 #define INCLUDED_SW_SOURCE_CORE_INC_DOCUMENTREDLINEMANAGER_HXX
 
 #include <IDocumentRedlineAccess.hxx>
+#include <names.hxx>
+
+#include <vector>
 
 class SwDoc;
 
@@ -163,6 +166,11 @@ public:
     /// Whether a tracked change is in the section that starts at rSection, for example a header.
     bool HasRedlineInSection(const SwStartNode& rSection) const;
 
+    /// Adds the header (bHeader true) or the footer of the page style rPageDesc to the record of
+    /// the headers and footers that only one version of a compared document has, when
+    /// bInOneVersion is true, or removes it from the record otherwise. The change can be undone.
+    void SetHeaderFooterInOneVersion(const UIName& rPageDesc, bool bHeader, bool bInOneVersion);
+
     virtual ~DocumentRedlineManager() override;
 
 private:
@@ -177,6 +185,20 @@ private:
                             bool bDirect);
     bool AcceptMovedRedlines(sal_uInt32 nMovedID, bool bCallDelete);
     bool RejectMovedRedlines(sal_uInt32 nMovedID, bool bCallDelete);
+
+    /// The header (bHeader true) or the footer of the page style at index nPageDesc.
+    struct HeaderFooter
+    {
+        size_t nPageDesc;
+        bool bHeader;
+    };
+    /// The headers and footers in one version that hold content and tracked changes, when
+    /// bCallDelete is true.
+    std::vector<HeaderFooter> GetTrackedHeadersFooters(bool bCallDelete) const;
+    /// Switches off each of rHeadersFooters that holds no content any more, and removes it from
+    /// the record of the headers and footers in one version. Also removes each one that holds
+    /// no tracked change any more.
+    void UpdateHeadersFootersInOneVersion(const std::vector<HeaderFooter>& rHeadersFooters);
     void PreAppendInsertRedline(AppendRedlineContext& rCtx);
     void PreAppendDeleteRedline(AppendRedlineContext& rCtx);
     void PreAppendFormatRedline(AppendRedlineContext& rCtx);
@@ -200,6 +222,9 @@ private:
     /// this flag is necessary for file import because the ViewShell/layout is
     /// created "too late" and the ShowRedlineChanges item is not below "Views"
     bool m_bHideRedlines = false;
+    /// The headers (true) and the footers (false) that only one version of a compared document
+    /// has, by page style name.
+    std::vector<std::pair<UIName, bool>> maHeadersFootersInOneVersion;
 };
 
 }

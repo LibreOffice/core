@@ -23,6 +23,7 @@
 #include <unotools/charclass.hxx>
 #include <libxml/xmlwriter.h>
 #include <doc.hxx>
+#include <DocumentRedlineManager.hxx>
 #include <IDocumentRedlineAccess.hxx>
 #include <swundo.hxx>
 #include <pam.hxx>
@@ -651,6 +652,28 @@ void SwUndoCompDoc::RedoImpl(::sw::UndoRedoContext & rContext)
 
         SetPaM(rPam, true);
     }
+}
+
+// The record belongs to the comparison, so the undo action carries the id of the comparison.
+SwUndoHeaderFooterInOneVersion::SwUndoHeaderFooterInOneVersion(const SwDoc& rDoc, UIName aPageDesc,
+                                                               bool bHeader, bool bInOneVersion)
+    : SwUndo(SwUndoId::COMPAREDOC, rDoc)
+    , m_aPageDesc(std::move(aPageDesc))
+    , m_bHeader(bHeader)
+    , m_bInOneVersion(bInOneVersion)
+{
+}
+
+void SwUndoHeaderFooterInOneVersion::UndoImpl(::sw::UndoRedoContext& rContext)
+{
+    rContext.GetDoc().GetDocumentRedlineManager().SetHeaderFooterInOneVersion(
+        m_aPageDesc, m_bHeader, !m_bInOneVersion);
+}
+
+void SwUndoHeaderFooterInOneVersion::RedoImpl(::sw::UndoRedoContext& rContext)
+{
+    rContext.GetDoc().GetDocumentRedlineManager().SetHeaderFooterInOneVersion(
+        m_aPageDesc, m_bHeader, m_bInOneVersion);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -22,6 +22,7 @@
 
 #include <memory>
 #include <undobj.hxx>
+#include <names.hxx>
 #include <IDocumentContentOperations.hxx>
 
 struct SwSortOptions;
@@ -152,6 +153,25 @@ public:
 
     virtual void UndoImpl( ::sw::UndoRedoContext & ) override;
     virtual void RedoImpl( ::sw::UndoRedoContext & ) override;
+};
+
+/// Adds a header or a footer to the record of the headers and footers that only one version of a
+/// compared document has, or removes it from the record.
+class SwUndoHeaderFooterInOneVersion final : public SwUndo
+{
+    /// The name of the page style.
+    UIName m_aPageDesc;
+    /// The header (true) or the footer (false).
+    bool m_bHeader;
+    /// Whether the header or footer is in the record after the change.
+    bool m_bInOneVersion;
+
+public:
+    SwUndoHeaderFooterInOneVersion(const SwDoc& rDoc, UIName aPageDesc, bool bHeader,
+                                   bool bInOneVersion);
+
+    virtual void UndoImpl(::sw::UndoRedoContext&) override;
+    virtual void RedoImpl(::sw::UndoRedoContext&) override;
 };
 
 #endif // INCLUDED_SW_SOURCE_CORE_INC_UNDOREDLINE_HXX

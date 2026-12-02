@@ -261,6 +261,18 @@ public:
         return getSwDoc()->GetNodes()[pIndex->GetIndex() + 1]->GetTextNode();
     }
 
+    /// Deletes all the text of the header (bHeader true) or the footer of the first page style
+    /// with change tracking on.
+    void deleteHeaderFooterTextWithTracking(bool bHeader)
+    {
+        SwDoc* pDoc = getSwDoc();
+        pDoc->getIDocumentRedlineAccess().SetRedlineFlags(
+            RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+        SwTextNode* pTextNode = getHeaderFooterTextNode(pDoc->GetPageDesc(0).GetMaster(), bHeader);
+        SwPaM aPaM(*pTextNode, 0, *pTextNode, pTextNode->Len());
+        pDoc->getIDocumentContentOperations().DeleteAndJoin(aPaM);
+    }
+
     /// Counts the tracked changes of the document that have the type eType.
     size_t countRedlines(RedlineType eType)
     {
@@ -4635,6 +4647,149 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsHiddenFirstHeaderInOldVe
     }
     CPPUNIT_ASSERT_EQUAL(u"Right"_ustr, aInserted);
     CPPUNIT_ASSERT(aDeleted.isEmpty());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsHeaderFooterInOneVersionAccept)
+{
+    // Given a document with a header that an older version lacks, and without the footer that
+    // the older version has, compared with the older version:
+    createSwDoc("compare-header-added-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    compareWith(u"compare-header-added-old.fodt");
+
+    // When accepting all changes:
+    pDoc->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/true);
+
+    // Then the page style has the header of the new version and no footer:
+    const SwPageDesc& rDesc = pDoc->GetPageDesc(0);
+    CPPUNIT_ASSERT(rDesc.GetMaster().GetHeader().IsActive());
+    // Without the fix in place, this test would have failed, because an empty footer stayed.
+    CPPUNIT_ASSERT(!rDesc.GetMaster().GetFooter().IsActive());
+
+    // And when undoing that, the footer is back with its text tracked as deleted:
+    pDoc->GetUndoManager().Undo();
+    CPPUNIT_ASSERT(pDoc->GetPageDesc(0).GetMaster().GetFooter().IsActive());
+    bool bFooterRedline = false;
+    for (const SwRangeRedline* pRedline : pDoc->getIDocumentRedlineAccess().GetRedlineTable())
+        bFooterRedline |= pRedline->Start()->GetNode().FindFooterStartNode() != nullptr;
+    CPPUNIT_ASSERT(bFooterRedline);
+
+    // And when redoing it, the footer is off again:
+    pDoc->GetUndoManager().Redo();
+    CPPUNIT_ASSERT(!pDoc->GetPageDesc(0).GetMaster().GetFooter().IsActive());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsHeaderFooterInOneVersionReject)
+{
+    // Given a document with a header that an older version lacks, and without the footer that
+    // the older version has, compared with the older version:
+    createSwDoc("compare-header-added-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    compareWith(u"compare-header-added-old.fodt");
+
+    // When rejecting all changes:
+    pDoc->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/false);
+
+    // Then the page style has no header, and the footer of the older version:
+    const SwPageDesc& rDesc = pDoc->GetPageDesc(0);
+    // Without the fix in place, this test would have failed, because an empty header stayed.
+    CPPUNIT_ASSERT(!rDesc.GetMaster().GetHeader().IsActive());
+    CPPUNIT_ASSERT(rDesc.GetMaster().GetFooter().IsActive());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testTrackedDeletionOfAllFooterTextKeepsFooter)
+{
+    // Given a document with a footer whose whole text is deleted with change tracking on:
+    createSwDoc("compare-header-added-old.fodt");
+    SwDoc* pDoc = getSwDoc();
+    deleteHeaderFooterTextWithTracking(/*bHeader=*/false);
+    IDocumentRedlineAccess& rRedlineAccess = pDoc->getIDocumentRedlineAccess();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1),
+                         rRedlineAccess.GetRedlineTable().size());
+
+    // When accepting all changes:
+    rRedlineAccess.AcceptAllRedline(/*bAccept=*/true);
+
+    // Then the empty footer stays, because only a comparison switches a footer off:
+    CPPUNIT_ASSERT(pDoc->GetPageDesc(0).GetMaster().GetFooter().IsActive());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsUntrackedFooterInOneVersionKeepsFooter)
+{
+    // Given a document compared with an older version whose footer holds no text, so the
+    // comparison tracks nothing in the footer:
+    createSwDoc("compare-header-added-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    compareWith(u"compare-footer-empty-old.fodt");
+    pDoc->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/true);
+
+    // And a footer that is switched on later, whose text is then deleted with change tracking on:
+    SwPageDesc aDesc(pDoc->GetPageDesc(0));
+    aDesc.GetMaster().SetFormatAttr(SwFormatFooter(true));
+    pDoc->ChgPageDesc(0, aDesc);
+    SwTextNode* pFooter = getHeaderFooterTextNode(pDoc->GetPageDesc(0).GetMaster(), false);
+    SwPaM aFooterPaM(*pFooter, 0);
+    pDoc->getIDocumentContentOperations().InsertString(aFooterPaM, u"Footer text"_ustr);
+    deleteHeaderFooterTextWithTracking(/*bHeader=*/false);
+
+    // When accepting all changes:
+    pDoc->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/true);
+
+    // Then the empty footer stays, because the comparison tracked nothing in it:
+    CPPUNIT_ASSERT(pDoc->GetPageDesc(0).GetMaster().GetFooter().IsActive());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsAcceptedHeaderKeepsTrackedEmptying)
+{
+    // Given a document with a header that an older version lacks, compared with the older version,
+    // with all changes accepted:
+    createSwDoc("compare-header-added-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    compareWith(u"compare-header-added-old.fodt");
+    IDocumentRedlineAccess& rRedlineAccess = pDoc->getIDocumentRedlineAccess();
+    rRedlineAccess.AcceptAllRedline(/*bAccept=*/true);
+
+    // When deleting all the header text with change tracking on, and accepting that:
+    deleteHeaderFooterTextWithTracking(/*bHeader=*/true);
+    rRedlineAccess.AcceptAllRedline(/*bAccept=*/true);
+
+    // Then the empty header stays, because the comparison has no tracked change left in it:
+    CPPUNIT_ASSERT(pDoc->GetPageDesc(0).GetMaster().GetHeader().IsActive());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsHeaderFooterInOneVersionAcceptAfterUndo)
+{
+    // Given a document without the footer that an older version has, compared with the older
+    // version, with all changes accepted and that accept undone:
+    createSwDoc("compare-header-added-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    compareWith(u"compare-header-added-old.fodt");
+    IDocumentRedlineAccess& rRedlineAccess = pDoc->getIDocumentRedlineAccess();
+    rRedlineAccess.AcceptAllRedline(/*bAccept=*/true);
+    pDoc->GetUndoManager().Undo();
+
+    // When accepting all changes again:
+    rRedlineAccess.AcceptAllRedline(/*bAccept=*/true);
+
+    // Then the footer is switched off again:
+    CPPUNIT_ASSERT(!pDoc->GetPageDesc(0).GetMaster().GetFooter().IsActive());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testUndoneCompareKeepsTrackedEmptyingOfHeader)
+{
+    // Given a document with a header that an older version lacks, compared with the older version,
+    // and that comparison undone:
+    createSwDoc("compare-header-added-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    compareWith(u"compare-header-added-old.fodt");
+    pDoc->GetUndoManager().Undo();
+
+    // When deleting all the header text with change tracking on, and accepting that:
+    deleteHeaderFooterTextWithTracking(/*bHeader=*/true);
+    pDoc->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/true);
+
+    // Then the empty header stays, because no comparison is left in the document:
+    CPPUNIT_ASSERT(pDoc->GetPageDesc(0).GetMaster().GetHeader().IsActive());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

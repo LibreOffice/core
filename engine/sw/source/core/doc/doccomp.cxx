@@ -77,6 +77,7 @@
 #include <span>
 #include <type_traits>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 using namespace ::com::sun::star;
@@ -3378,6 +3379,45 @@ namespace
         }
     }
 
+    // The header (true) or the footer (false) of a page style, by the name of the page style.
+    typedef std::pair<UIName, bool> NamedHeaderFooter;
+
+    // The headers and the footers that only one version has, in the page styles that the new
+    // version uses.
+    std::vector<NamedHeaderFooter> findHeadersFootersInOneVersion(const SwDoc& rSrcDoc,
+                                                                  const SwDoc& rDestDoc)
+    {
+        std::vector<NamedHeaderFooter> aHeadersFooters;
+        for (const auto& [i, pSrcDesc] : getPairedPageDescs(rSrcDoc, rDestDoc))
+        {
+            const SwPageDesc& rDestDesc = rDestDoc.GetPageDesc(i);
+            const SwFrameFormat& rSrcMaster = pSrcDesc->GetMaster();
+            const SwFrameFormat& rDestMaster = rDestDesc.GetMaster();
+            if (rSrcMaster.GetHeader().IsActive() != rDestMaster.GetHeader().IsActive())
+                aHeadersFooters.emplace_back(rDestDesc.GetName(), true);
+            if (rSrcMaster.GetFooter().IsActive() != rDestMaster.GetFooter().IsActive())
+                aHeadersFooters.emplace_back(rDestDesc.GetName(), false);
+        }
+        return aHeadersFooters;
+    }
+
+    // Marks each of rHeadersFooters that holds a tracked change after the comparison as a header
+    // or footer that only one version has.
+    void markHeadersFootersInOneVersion(SwDoc& rDoc,
+                                        const std::vector<NamedHeaderFooter>& rHeadersFooters)
+    {
+        sw::DocumentRedlineManager& rRedlineManager = rDoc.GetDocumentRedlineManager();
+        for (const auto& [rPageDescName, bHeader] : rHeadersFooters)
+        {
+            const SwPageDesc* pDesc = rDoc.FindPageDesc(rPageDescName);
+            if (!pDesc)
+                continue;
+            if (hasRedlineInHeadersFooters(rDoc, getPageFormats(*pDesc), bHeader))
+                rRedlineManager.SetHeaderFooterInOneVersion(rPageDescName, bHeader,
+                                                            /*bInOneVersion=*/true);
+        }
+    }
+
     Comparators buildComparators(SwDoc &rSrcDoc, SwDoc &rDestDoc)
     {
         Comparators aComparisons;
@@ -3645,14 +3685,19 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
     for (const SwTextFootnote* pNote : GetFootnoteIdxs())
         aKeptNotes.insert(pNote);
     o3tl::sorted_vector<const SwTextFootnote*> aShownNotes, aInsertedNotes;
+    std::vector<NamedHeaderFooter> aHeadersFootersInOneVersion;
     std::vector<HeaderFooterChange> aHeaderFooterChanges;
     if (CmpOptions.bCompareHeadersFooters)
+    {
+        aHeadersFootersInOneVersion = findHeadersFootersInOneVersion(rSrcDoc, *this);
         aHeaderFooterChanges = addOldHeadersFooters(rSrcDoc, *this);
+    }
     nRet |= compare(buildComparators(rSrcDoc, *this), &aShownNotes, &aInsertedNotes);
     // The deletions in the main text stay shown, so the copies of the old notes stay in place.
     nRet |= compare(buildNoteComparators(rSrcDoc, *this, aKeptNotes, aShownNotes, aInsertedNotes),
                     nullptr, nullptr);
     putBackUntrackedHeadersFooters(*this, aHeaderFooterChanges);
+    markHeadersFootersInOneVersion(*this, aHeadersFootersInOneVersion);
     if( nRet )
         getIDocumentState().SetModified();
 

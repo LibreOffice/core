@@ -18,6 +18,7 @@
 */
 #include <sal/config.h>
 
+#include <algorithm>
 #include <tuple>
 
 #include <DocumentRedlineManager.hxx>
@@ -49,6 +50,9 @@
 #include <comphelper/kit.hxx>
 #include <svl/itemiter.hxx>
 #include <istyleaccess.hxx>
+#include <fmtcntnt.hxx>
+#include <fmthdft.hxx>
+#include <pagedesc.hxx>
 
 using namespace com::sun::star;
 
@@ -469,6 +473,45 @@ namespace
             }
         }
         return nullptr;
+    }
+
+    // The contents of the header (bHeader true) or the footer of the page formats of rDesc, each
+    // once. A shared header or footer has one content for several page formats.
+    std::vector<const SwStartNode*> lcl_GetHeaderFooterContents(const SwPageDesc& rDesc,
+                                                                bool bHeader)
+    {
+        std::vector<const SwStartNode*> aContents;
+        for (const SwFrameFormat* pPageFormat : { &rDesc.GetMaster(), &rDesc.GetLeft(),
+                                                  &rDesc.GetFirstMaster(), &rDesc.GetFirstLeft() })
+        {
+            const SwFrameFormat* pFormat = nullptr;
+            if (bHeader && pPageFormat->GetHeader().IsActive())
+                pFormat = pPageFormat->GetHeader().GetHeaderFormat();
+            else if (!bHeader && pPageFormat->GetFooter().IsActive())
+                pFormat = pPageFormat->GetFooter().GetFooterFormat();
+            if (!pFormat || !pFormat->GetContent().GetContentIdx())
+                continue;
+            const SwStartNode* pContent
+                = pFormat->GetContent().GetContentIdx()->GetNode().GetStartNode();
+            if (std::find(aContents.begin(), aContents.end(), pContent) == aContents.end())
+                aContents.push_back(pContent);
+        }
+        return aContents;
+    }
+
+    // Whether a header or a footer holds only paragraphs without text, with nothing anchored at
+    // them. A table, a field or an image counts as content.
+    bool lcl_IsEmptyHeaderFooter(const SwStartNode* pContent)
+    {
+        const SwNodes& rNodes = pContent->GetNodes();
+        for (SwNodeOffset n = pContent->GetIndex() + 1; n < pContent->EndOfSectionIndex(); ++n)
+        {
+            const SwTextNode* pTextNode = rNodes[n]->GetTextNode();
+            if (!pTextNode || !pTextNode->GetText().isEmpty()
+                || !pTextNode->GetAnchoredFlys().empty())
+                return false;
+        }
+        return true;
     }
 
     // delete the empty tracked table row (i.e. if it's last tracked deletion was accepted)
@@ -3334,6 +3377,15 @@ void DocumentRedlineManager::dumpAsXml(xmlTextWriterPtr pWriter) const
     }
     maRedlineTable.dumpAsXml(pWriter);
     maExtraRedlineTable.dumpAsXml(pWriter);
+    for (const auto& [rPageDescName, bHeader] : maHeadersFootersInOneVersion)
+    {
+        (void)xmlTextWriterStartElement(pWriter, BAD_CAST("HeaderFooterInOneVersion"));
+        (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("page-desc"),
+                                          BAD_CAST(rPageDescName.toString().toUtf8().getStr()));
+        (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("header"),
+                                          BAD_CAST(OString::boolean(bHeader).getStr()));
+        (void)xmlTextWriterEndElement(pWriter);
+    }
 
     (void)xmlTextWriterEndElement(pWriter);
 }
@@ -3609,6 +3661,7 @@ bool DocumentRedlineManager::AcceptMovedRedlines(sal_uInt32 nMovedID, bool bCall
 bool DocumentRedlineManager::AcceptRedline(SwRedlineTable::size_type nPos, bool bCallDelete,
                                            bool bRange, bool bDirect)
 {
+    const std::vector<HeaderFooter> aTrackedHeadersFooters = GetTrackedHeadersFooters(bCallDelete);
     bool bRet = false;
 
     // Switch to visible in any case
@@ -3691,6 +3744,7 @@ bool DocumentRedlineManager::AcceptRedline(SwRedlineTable::size_type nPos, bool 
         {
             CompressRedlines();
             m_rDoc.getIDocumentState().SetModified();
+            UpdateHeadersFootersInOneVersion(aTrackedHeadersFooters);
         }
 
         if (m_rDoc.GetIDocumentUndoRedo().DoesUndo())
@@ -3705,6 +3759,7 @@ bool DocumentRedlineManager::AcceptRedline(SwRedlineTable::size_type nPos, bool 
 
 bool DocumentRedlineManager::AcceptRedline( const SwPaM& rPam, bool bCallDelete, sal_Int8 nDepth, bool bDirect )
 {
+    const std::vector<HeaderFooter> aTrackedHeadersFooters = GetTrackedHeadersFooters(bCallDelete);
     // Switch to visible in any case
     if( (RedlineFlags::ShowInsert | RedlineFlags::ShowDelete) !=
         (RedlineFlags::ShowMask & GetRedlineFlags()) )
@@ -3763,6 +3818,7 @@ bool DocumentRedlineManager::AcceptRedline( const SwPaM& rPam, bool bCallDelete,
     {
         CompressRedlines();
         m_rDoc.getIDocumentState().SetModified();
+        UpdateHeadersFootersInOneVersion(aTrackedHeadersFooters);
     }
     if (m_rDoc.GetIDocumentUndoRedo().DoesUndo())
     {
@@ -3992,6 +4048,7 @@ bool DocumentRedlineManager::RejectRedline(SwRedlineTable::size_type nPos,
                                            bool bCallDelete, bool bRange,
                                            bool bDirect)
 {
+    const std::vector<HeaderFooter> aTrackedHeadersFooters = GetTrackedHeadersFooters(bCallDelete);
     bool bRet = false;
 
     // Switch to visible in any case
@@ -4074,6 +4131,7 @@ bool DocumentRedlineManager::RejectRedline(SwRedlineTable::size_type nPos,
         {
             CompressRedlines();
             m_rDoc.getIDocumentState().SetModified();
+            UpdateHeadersFootersInOneVersion(aTrackedHeadersFooters);
         }
 
         if (m_rDoc.GetIDocumentUndoRedo().DoesUndo())
@@ -4088,6 +4146,7 @@ bool DocumentRedlineManager::RejectRedline(SwRedlineTable::size_type nPos,
 
 bool DocumentRedlineManager::RejectRedline( const SwPaM& rPam, bool bCallDelete, sal_Int8 nDepth, bool bDirect )
 {
+    const std::vector<HeaderFooter> aTrackedHeadersFooters = GetTrackedHeadersFooters(bCallDelete);
     // Switch to visible in any case
     if( (RedlineFlags::ShowInsert | RedlineFlags::ShowDelete) !=
         (RedlineFlags::ShowMask & GetRedlineFlags()) )
@@ -4148,6 +4207,7 @@ bool DocumentRedlineManager::RejectRedline( const SwPaM& rPam, bool bCallDelete,
     {
         CompressRedlines();
         m_rDoc.getIDocumentState().SetModified();
+        UpdateHeadersFootersInOneVersion(aTrackedHeadersFooters);
     }
     if (m_rDoc.GetIDocumentUndoRedo().DoesUndo())
     {
@@ -4183,6 +4243,81 @@ bool DocumentRedlineManager::HasRedlineInSection(const SwStartNode& rSection) co
             return true;
     }
     return false;
+}
+
+std::vector<DocumentRedlineManager::HeaderFooter>
+DocumentRedlineManager::GetTrackedHeadersFooters(bool bCallDelete) const
+{
+    std::vector<HeaderFooter> aHeadersFooters;
+    // Undo and redo pass bCallDelete false, and their undo actions restore the page styles.
+    if (!bCallDelete || maRedlineTable.empty())
+        return aHeadersFooters;
+
+    auto hasRedline
+        = [this](const SwStartNode* pContent) { return HasRedlineInSection(*pContent); };
+    for (const auto& [rPageDescName, bHeader] : maHeadersFootersInOneVersion)
+    {
+        size_t nPageDesc = 0;
+        if (!m_rDoc.FindPageDesc(rPageDescName, &nPageDesc))
+            continue;
+        const std::vector<const SwStartNode*> aContents
+            = lcl_GetHeaderFooterContents(m_rDoc.GetPageDesc(nPageDesc), bHeader);
+        if (!std::all_of(aContents.begin(), aContents.end(), lcl_IsEmptyHeaderFooter)
+            && std::any_of(aContents.begin(), aContents.end(), hasRedline))
+            aHeadersFooters.push_back({ nPageDesc, bHeader });
+    }
+    return aHeadersFooters;
+}
+
+void DocumentRedlineManager::SetHeaderFooterInOneVersion(const UIName& rPageDesc, bool bHeader,
+                                                         bool bInOneVersion)
+{
+    const std::pair<UIName, bool> aHeaderFooter(rPageDesc, bHeader);
+    auto it = std::find(maHeadersFootersInOneVersion.begin(), maHeadersFootersInOneVersion.end(),
+                        aHeaderFooter);
+    if ((it != maHeadersFootersInOneVersion.end()) == bInOneVersion)
+        return;
+    if (bInOneVersion)
+        maHeadersFootersInOneVersion.push_back(aHeaderFooter);
+    else
+        maHeadersFootersInOneVersion.erase(it);
+    IDocumentUndoRedo& rUndoRedo = m_rDoc.GetIDocumentUndoRedo();
+    if (rUndoRedo.DoesUndo())
+        rUndoRedo.AppendUndo(std::make_unique<SwUndoHeaderFooterInOneVersion>(
+            m_rDoc, rPageDesc, bHeader, bInOneVersion));
+}
+
+// The tracked changes are the only record of a header or a footer that one version of a compared
+// document lacks. Once accepting or rejecting them leaves it without content, it is switched off.
+// Once it holds no tracked change any more, it is like any other header or footer, so it leaves
+// the record.
+void DocumentRedlineManager::UpdateHeadersFootersInOneVersion(
+    const std::vector<HeaderFooter>& rHeadersFooters)
+{
+    auto hasRedline
+        = [this](const SwStartNode* pContent) { return HasRedlineInSection(*pContent); };
+    for (const HeaderFooter& rHeaderFooter : rHeadersFooters)
+    {
+        const SwPageDesc& rDesc = m_rDoc.GetPageDesc(rHeaderFooter.nPageDesc);
+        const UIName aPageDescName = rDesc.GetName();
+        const std::vector<const SwStartNode*> aContents
+            = lcl_GetHeaderFooterContents(rDesc, rHeaderFooter.bHeader);
+        if (aContents.empty())
+            continue;
+        if (std::all_of(aContents.begin(), aContents.end(), lcl_IsEmptyHeaderFooter))
+        {
+            SwPageDesc aDesc(rDesc);
+            if (rHeaderFooter.bHeader)
+                aDesc.GetMaster().SetFormatAttr(SwFormatHeader(false));
+            else
+                aDesc.GetMaster().SetFormatAttr(SwFormatFooter(false));
+            m_rDoc.ChgPageDesc(rHeaderFooter.nPageDesc, aDesc);
+        }
+        else if (std::any_of(aContents.begin(), aContents.end(), hasRedline))
+            continue;
+        SetHeaderFooterInOneVersion(aPageDescName, rHeaderFooter.bHeader,
+                                    /*bInOneVersion=*/false);
+    }
 }
 
 void DocumentRedlineManager::AcceptAllRedline(bool bAccept)
