@@ -206,7 +206,12 @@ void SfxObjectShell::DoDraw_Impl( OutputDevice* pDev,
 comphelper::EmbeddedObjectContainer& SfxObjectShell::GetEmbeddedObjectContainer() const
 {
     if ( !pImpl->mxObjectContainer )
+    {
         pImpl->mxObjectContainer.reset(new comphelper::EmbeddedObjectContainer( const_cast<SfxObjectShell*>(this)->GetStorage(), GetModel() ));
+        if (pImpl->m_linkUpdatesRefused) {
+            pImpl->mxObjectContainer->refuseLinkUpdates();
+        }
+    }
     return *pImpl->mxObjectContainer;
 }
 

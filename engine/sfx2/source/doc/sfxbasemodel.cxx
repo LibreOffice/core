@@ -1938,6 +1938,11 @@ void SfxBaseModel::load(   const Sequence< beans::PropertyValue >& seqArguments 
         throw frame::DoubleInitializationException();
 
     SfxMedium* pMedium = new SfxMedium( seqArguments );
+    // A document from a remote server updates none of its links:
+    auto const remote = pMedium->GetItemSet().GetItemIfSet(SID_REMOTE_DOCUMENT, false);
+    if (remote != nullptr && remote->GetValue()) {
+        m_pData->m_pObjectShell->RefuseLinkUpdates();
+    }
 
     ErrCodeMsg nError = ERRCODE_NONE;
     if (!getFilterProvider(*pMedium).isEmpty())

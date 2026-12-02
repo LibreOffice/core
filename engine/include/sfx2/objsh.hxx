@@ -360,6 +360,9 @@ public:
     void                        CheckPendingLinkUpdateInfobar();
     void                        ShowLinkUpdateInfobar();
     void                        AllowLinkUpdate();
+    // The links of this document are not updated from now on, also when the user allows it:
+    void                        RefuseLinkUpdates();
+    bool                        LinkUpdatesRefused() const;
     virtual bool                HasUpdatableLinks() const;
     void                        AddDeferredFormControlImage(
                                     const cpo::uno::Reference<css::beans::XPropertySet>& rxControl,

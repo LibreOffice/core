@@ -158,6 +158,7 @@ constexpr OUString sLockPrint = u"LockPrint"_ustr;
 constexpr OUString sLockSave = u"LockSave"_ustr;
 constexpr OUString sLockEditDoc = u"LockEditDoc"_ustr;
 constexpr OUString sReplaceable = u"Replaceable"_ustr;
+constexpr OUString sRemoteDocument = u"RemoteDocument"_ustr;
 
 static bool isMediaDescriptor( sal_uInt16 nSlotId )
 {
@@ -877,6 +878,14 @@ void TransformParameters( sal_uInt16 nSlotId, const cpo::uno::Sequence<beans::Pr
                 if (bOK)
                     rSet.Put(SfxBoolItem(SID_REPLACEABLE, bVal));
             }
+            else if (aName == sRemoteDocument) {
+                bool value = false;
+                bool const ok = rProp.Value >>= value;
+                DBG_ASSERT(ok, "invalid type for RemoteDocument");
+                if (ok) {
+                    rSet.Put(SfxBoolItem(SID_REMOTE_DOCUMENT, value));
+                }
+            }
 #ifdef DBG_UTIL
             else
                 --nFoundArgs;
@@ -1152,6 +1161,9 @@ SfxUnoArguments TransformItems(sal_uInt16 nSlotId, const SfxItemSet& rSet, const
                 nAdditional++;
             if (rSet.GetItemState(SID_REPLACEABLE) == SfxItemState::SET)
                 nAdditional++;
+            if (rSet.GetItemState(SID_REMOTE_DOCUMENT) == SfxItemState::SET) {
+                ++nAdditional;
+            }
 
             // consider additional arguments
             nProps += nAdditional;
@@ -1320,6 +1332,9 @@ SfxUnoArguments TransformItems(sal_uInt16 nSlotId, const SfxItemSet& rSet, const
                         continue;
                     if (nId == SID_REPLACEABLE)
                         continue;
+                    if (nId == SID_REMOTE_DOCUMENT) {
+                        continue;
+                    }
                 }
 
                 OString aDbg = "Unknown item detected: " + OString::number(static_cast<sal_Int32>(nId));
@@ -1670,6 +1685,9 @@ SfxUnoArguments TransformItems(sal_uInt16 nSlotId, const SfxItemSet& rSet, const
         if (const SfxBoolItem *pItem = rSet.GetItemIfSet(SID_REPLACEABLE, false))
         {
             aSequ[sReplaceable] <<= pItem->GetValue();
+        }
+        if (SfxBoolItem const * const item = rSet.GetItemIfSet(SID_REMOTE_DOCUMENT, false)) {
+            aSequ[sRemoteDocument] <<= item->GetValue();
         }
     }
 

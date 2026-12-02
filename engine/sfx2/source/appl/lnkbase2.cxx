@@ -25,6 +25,7 @@
 #include <cpo/uno/Sequence.hxx>
 #include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
 #include <sfx2/linkmgr.hxx>
+#include <sfx2/objsh.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/weld.hxx>
 #include <sfx2/strings.hrc>
@@ -314,6 +315,12 @@ bool SvBaseLink::Update()
 {
     if(officecfg::Office::Common::Security::Scripting::DisableActiveContent::get())
         return false;
+
+    if (m_pLinkMgr != nullptr && m_pLinkMgr->GetPersist() != nullptr
+        && m_pLinkMgr->GetPersist()->LinkUpdatesRefused())
+    {
+        return false;
+    }
 
     if( isClientType(mnObjType) )
     {
