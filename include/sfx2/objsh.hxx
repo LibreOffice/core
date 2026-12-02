@@ -366,6 +366,9 @@ public:
     void                        CheckPendingLinkUpdateInfobar();
     void                        ShowLinkUpdateInfobar();
     void                        AllowLinkUpdate();
+    // The links of this document are not updated from now on, also when the user allows it:
+    void                        RefuseLinkUpdates();
+    bool                        LinkUpdatesRefused() const;
     void                        AddDeferredFormControlImage(
                                     const css::uno::Reference<css::beans::XPropertySet>& rxControl,
                                     const OUString& rURL);

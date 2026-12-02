@@ -301,6 +301,7 @@ class SvxZoomItem;
 #define SID_SHOW_CREDITS                    (SID_SFX_START + 1754)
 #define SID_REDACTDOC                       (SID_SFX_START + 1755)
 #define SID_AUTOREDACTDOC                   (SID_SFX_START + 1756)
+#define SID_REMOTE_DOCUMENT                 TypedWhichId<SfxBoolItem>(SID_SFX_START + 1757)
 //      SID_SFX_free_END                    (SID_SFX_START + 3999)
 
 #define SID_OPEN_NEW_VIEW                   TypedWhichId<SfxBoolItem>(SID_SFX_START + 520)
