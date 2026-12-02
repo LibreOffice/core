@@ -723,6 +723,7 @@ bool INetURLObject::setAbsURIRef(std::u16string_view rTheAbsURIRef,
     sal_Unicode const * pEnd = pPos + rTheAbsURIRef.size();
 
     setInvalid();
+    m_bSchemeNamed = false;
 
     sal_uInt32 nFragmentDelimiter = '#';
 
@@ -735,6 +736,7 @@ bool INetURLObject::setAbsURIRef(std::u16string_view rTheAbsURIRef,
     {
         pPos = p;
         m_eScheme = pPrefix->m_eScheme;
+        m_bSchemeNamed = true;
 
         const OUString & rTemp = pPrefix->m_eKind >= PrefixInfo::Kind::External ?
                                              pPrefix->m_aTranslatedPrefix :
@@ -908,6 +910,7 @@ bool INetURLObject::setAbsURIRef(std::u16string_view rTheAbsURIRef,
                 if (m_eScheme == INetProtocol::NotValid)
                 {
                     m_eScheme = INetProtocol::Generic;
+                    m_bSchemeNamed = true;
                     pPos = p1;
                 }
             }
@@ -3783,6 +3786,7 @@ bool INetURLObject::ConcatData(INetProtocol eTheScheme,
                                std::u16string_view rThePath)
 {
     setInvalid();
+    m_bSchemeNamed = false;
     m_eScheme = eTheScheme;
     if (HasError() || m_eScheme == INetProtocol::Generic)
         return false;
@@ -4857,8 +4861,10 @@ bool INetURLObject::IsExoticProtocol() const
     // We take a default-deny approach, and check if the protocol is outside
     // of the acceptable ones.
 
-    if (m_eScheme == INetProtocol::NotValid
-        || m_eScheme == INetProtocol::Ftp
+    if (m_eScheme == INetProtocol::NotValid)
+        return m_bSchemeNamed;
+
+    if (m_eScheme == INetProtocol::Ftp
         || m_eScheme == INetProtocol::Http
         || m_eScheme == INetProtocol::File
         || m_eScheme == INetProtocol::Mailto
