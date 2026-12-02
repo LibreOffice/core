@@ -198,6 +198,9 @@ struct DocumentTab
     std::string accountOrigin;
     // The account window's sign-in window, while it is open.
     HWND signInWnd = nullptr;
+    // The sign-in provider's origin from WebFinger or discovery, or empty. The account
+    // window asks for it before its first page loads.
+    std::string signInProvider;
     // The temporary copy of the remote document that the kit has open.
     std::string remoteCopyPath;
     bool isFirstPageLoaded = false;
@@ -218,6 +221,8 @@ struct DocumentTab
     bool isOpenedByPage = false;
     // A page opened this window with no address.
     bool isOpenedEmpty = false;
+    // A sign-in in a sign-in window reached the account's site.
+    bool isSignedIn = false;
     std::string editorForm;
     std::string editorFormUrl;
     // The form's Origin header named the integrator. Nextcloud's says "null" (Referrer-Policy:
@@ -397,6 +402,8 @@ static const int CODA_WM_REFUSEREDIRECT = WM_APP + 11;
 static const int CODA_WM_OPENSTARTERWINDOW = WM_APP + 12;
 // Asks for the login that an account's site wants. The wParam owns the LoginRequest.
 static const int CODA_WM_ASKLOGIN = WM_APP + 13;
+// Loads the first page of an account window. The wParam owns the AccountPageLoad.
+static const int CODA_WM_LOADACCOUNTPAGE = WM_APP + 14;
 
 // One file pick the engine asked for, posted as CODA_WM_SHOWFILEPICKER to the hidden owner
 // window; the wide strings own the dialog's title and filter text. A pick of where a new file
@@ -425,6 +432,14 @@ static void queueLogin(std::unique_ptr<LoginRequest> request);
 
 // The login the open dialog shows, then the logins that wait for it to close.
 static std::deque<std::unique_ptr<LoginRequest>> waitingLogins;
+
+// The first page of an account window, and its sign-in provider, if any.
+struct AccountPageLoad
+{
+    int accountTabId = 0;
+    std::wstring url;
+    std::string signInProvider;
+};
 
 static HMONITOR primaryMonitor;
 
@@ -2410,6 +2425,21 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
         {
             std::unique_ptr<LoginRequest> request(reinterpret_cast<LoginRequest*>(wParam));
             queueLogin(std::move(request));
+            return 0;
+        }
+
+        case CODA_WM_LOADACCOUNTPAGE:
+        {
+            std::unique_ptr<AccountPageLoad> load(reinterpret_cast<AccountPageLoad*>(wParam));
+            DocumentTab* account = findTab(load->accountTabId);
+            if (!account)
+            {
+                LOG_DBG("The account window closed before its first page loaded");
+                return 0;
+            }
+
+            account->signInProvider = std::move(load->signInProvider);
+            account->webView->Navigate(load->url.c_str());
             return 0;
         }
 
@@ -6821,9 +6851,16 @@ static void cancelSignIn(HWND hWnd, const SignInWindow& signIn)
     if (signIn.isDone)
         return;
 
-    if (account->isFirstPageLoaded)
+    if (account->isSignedIn)
     {
-        LOG_INF("The sign-in window was closed before the sign-in was done");
+        LOG_INF("A sign-in window was closed after a sign-in was done");
+        return;
+    }
+
+    // Closing the account window would lose the document's unsaved edits.
+    if (account->editorFrame)
+    {
+        LOG_INF("The sign-in was cancelled, and the open document stays");
         return;
     }
 
@@ -6952,6 +6989,7 @@ static void finishSignIn(HWND hWnd, int accountTabId, ICoreWebView2* webView,
         return;
 
     signIn->isDone = true;
+    account->isSignedIn = true;
     account->signInWnd = nullptr;
     PostMessageW(hWnd, WM_CLOSE, 0, 0);
 
@@ -7181,12 +7219,19 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
     }
 
     const bool isSignIn = Uri::isSignInRequest(url, account->accountOrigin);
-    if (isRedirected && !isWithinSite && isSignIn)
+    const bool hasProvider = !account->signInProvider.empty();
+    const bool isProvider = hasProvider && targetOrigin == account->signInProvider;
+    const bool isSignInRedirect = isRedirected && !isWithinSite && isSignIn;
+    // OpenCloud's page starts its sign-in with a script, not a redirect. A link to the
+    // provider opens in the sign-in window too, as on Qt.
+    const bool isProviderNavigation = !isRedirected && isProvider;
+    if (isSignInRedirect || isProviderNavigation)
     {
         args->put_Cancel(TRUE);
         // WebView2 still follows a cancelled redirect when the next one comes back to the
         // account's site. That would use up the sign-in code before the sign-in window has it.
-        account->webView->Stop();
+        if (isRedirected)
+            account->webView->Stop();
 
         LOG_INF("A sign-in on another site opens in a sign-in window");
         openSignInWindow(*account, address.get());
@@ -7928,6 +7973,8 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
         });
 }
 
+static void askForSignInProvider(int accountTabId, const std::string& url);
+
 static void openAccountWindow(const std::string& url)
 {
     if (!isValidURI(url))
@@ -7942,7 +7989,7 @@ static void openAccountWindow(const std::string& url)
             return;
 
         filterAccountRequests(*account);
-        account->webView->Navigate(Util::string_to_wide_string(url).c_str());
+        askForSignInProvider(account->tabId, url);
     };
 
     makeAccountWindow(originOf(Poco::URI(url)), load);
@@ -8247,6 +8294,72 @@ std::string fetchAIModels(const std::string& payload)
     return result.body;
 }
 } // namespace
+
+// The WinHTTP timeout of each step of a lookup: resolve, connect, send and receive.
+constexpr int PROVIDER_LOOKUP_STEP_TIMEOUT_SECONDS = 10;
+// How long all the lookups may take together, as the first page waits for them.
+constexpr std::chrono::seconds PROVIDER_LOOKUP_DEADLINE(20);
+// The largest reply taken. A discovery document is about 2 to 5 KB.
+constexpr std::size_t PROVIDER_REPLY_MAX_BYTES = 64 * 1024;
+
+// The account's first page loads only once the account has named its sign-in provider, as a page
+// such as OpenCloud's starts a sign-in as soon as it loads.
+static void askForSignInProvider(int accountTabId, const std::string& url)
+{
+    Poco::URI origin(url);
+    origin.setUserInfo(std::string());
+    origin.setPathEtc(std::string());
+
+    std::string accountOrigin = origin.toString();
+    auto load = std::make_unique<AccountPageLoad>(accountTabId, Util::string_to_wide_string(url));
+
+    auto lookUp = [load = std::move(load), accountOrigin = std::move(accountOrigin)]() mutable {
+        ProcUtil::setThreadName("signinprovider");
+
+        HttpLimits limits;
+        limits.maxBodyBytes = PROVIDER_REPLY_MAX_BYTES;
+        limits.deadline = std::chrono::steady_clock::now() + PROVIDER_LOOKUP_DEADLINE;
+
+        // WebFinger comes first, so its reply wins over the discovery document.
+        for (const std::string& lookup : Uri::signInProviderLookups(accountOrigin))
+        {
+            const HttpResult result = winHttpGetWithinSite(accountOrigin, lookup, PROVIDER_LOOKUP_STEP_TIMEOUT_SECONDS, limits);
+            if (result.statusCode != 200)
+            {
+                LOG_DBG("A sign-in provider lookup got no usable response");
+                continue;
+            }
+
+            const std::string provider = Uri::signInProviderOrigin(result.body);
+            if (provider.empty())
+                continue;
+
+            try
+            {
+                load->signInProvider = originOf(Poco::URI(provider));
+            }
+            catch (const Poco::SyntaxException&)
+            {
+                LOG_WRN("A sign-in provider was ignored: it is not a valid URI");
+                continue;
+            }
+
+            LOG_INF("The account names a sign-in provider");
+            break;
+        }
+
+        const BOOL isPosted = PostMessageW(hiddenOwnerWindow, CODA_WM_LOADACCOUNTPAGE, reinterpret_cast<WPARAM>(load.get()), 0);
+        if (!isPosted)
+        {
+            LOG_WRN("The account window's first page was not loaded: the app is closing");
+            return;
+        }
+
+        load.release();
+    };
+
+    std::thread(std::move(lookUp)).detach();
+}
 
 static HANDLE copyEngineClipboardData(UINT format, const std::string& mimeType)
 {
