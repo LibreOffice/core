@@ -36,6 +36,7 @@
 
 #include <sfx2/lnkbase.hxx>
 #include <sfx2/linkmgr.hxx>
+#include <sfx2/objsh.hxx>
 
 #include <com/sun/star/uno/Any.hxx>
 #include <com/sun/star/uno/Sequence.hxx>
@@ -186,6 +187,13 @@ bool SvDDEObject::Connect( SvBaseLink * pSvLink )
 
     if( !pSvLink->GetLinkManager() )
         return false;
+
+    // The link connects to the DDE server only while the user allows the links of the linking
+    // document to be updated (and an update connects the link anew):
+    SfxObjectShell * const persist = pSvLink->GetLinkManager()->GetPersist();
+    if (persist != nullptr && !persist->getEmbeddedObjectContainer().getUserAllowsLinkUpdate()) {
+        return false;
+    }
 
     OUString sServer, sTopic;
     sfx2::LinkManager::GetDisplayNames( pSvLink, &sServer, &sTopic, &sItem );
