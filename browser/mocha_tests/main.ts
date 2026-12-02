@@ -122,6 +122,7 @@
 /// <reference path="./CalcObjectView.test.ts" />
 /// <reference path="./CalcBlockUpdate.test.ts" />
 /// <reference path="./CalcBlockPlacement.test.ts" />
+/// <reference path="./CalcHeldBlocks.test.ts" />
 /// <reference path="./CalcVectorManager.test.ts" />
 /// <reference path="./LocalCellCursor.test.ts" />
 /// <reference path="./CloneInteraction.test.ts" />

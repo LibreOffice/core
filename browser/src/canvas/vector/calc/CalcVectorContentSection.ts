@@ -65,6 +65,70 @@ namespace cool {
 		area: { left: number; top: number; right: number; bottom: number };
 	};
 
+	/// The blocks of rows or of columns that a pane holds. lastShown is the last shown row or
+	/// column of the pane, or -1 when it shows none. view lists in order the blocks of the pane that
+	/// hold a shown row or column. held lists in order the blocks of view, the block next to them on
+	/// each side, and the nearest block on each side that holds a shown row or column.
+	export interface CalcHeldBlocks {
+		lastShown: number;
+		view: number[];
+		held: number[];
+	}
+
+	/// The blocks held for a pane from row or column first to row or column end, where end is the
+	/// one at the far edge of the pane. A position past the shown rows of a sheet is at its last
+	/// row, which can be a million rows down when the rows below the content are hidden, so the
+	/// pane ends at the last shown one at or before end. A run of hidden rows or columns is passed
+	/// over in one step. The nearest shown block holds text that overflows across hidden columns,
+	/// and comes into view next when the view scrolls.
+	export function calcHeldBlocks(
+		dimension: SheetDimension,
+		first: number,
+		end: number,
+		blockSize: number,
+	): CalcHeldBlocks {
+		let lastShown = end;
+		const endData = dimension.getElementData(end);
+		if (!endData || !(endData.size > 0))
+			lastShown = dimension.getNextVisibleIndex(end, IndexDirection.Backward);
+
+		const view: number[] = [];
+		const lastBlock = Math.floor(lastShown / blockSize);
+		let block = Math.floor(first / blockSize);
+		while (lastShown >= first && block <= lastBlock) {
+			const index = dimension.getNextVisibleIndex(
+				block * blockSize - 1,
+				IndexDirection.Forward,
+			);
+			if (index < 0) break;
+			block = Math.floor(index / blockSize);
+			if (block > lastBlock) break;
+			view.push(block);
+			++block;
+		}
+		if (!view.length) return { lastShown, view, held: [] };
+
+		const firstView = view[0];
+		const lastView = view[view.length - 1];
+		const held = new Set<number>(view);
+		if (firstView > 0) held.add(firstView - 1);
+		const lastBlockOfSheet = Math.floor(dimension.getMaxIndex() / blockSize);
+		if (lastView < lastBlockOfSheet) held.add(lastView + 1);
+		const before = dimension.getNextVisibleIndex(
+			firstView * blockSize,
+			IndexDirection.Backward,
+		);
+		if (before >= 0) held.add(Math.floor(before / blockSize));
+		const after = dimension.getNextVisibleIndex(
+			(lastView + 1) * blockSize - 1,
+			IndexDirection.Forward,
+		);
+		if (after >= 0) held.add(Math.floor(after / blockSize));
+
+		const sorted = Array.from(held).sort((a, b) => a - b);
+		return { lastShown, view, held: sorted };
+	}
+
 	export class CalcVectorContentSection extends CanvasSectionObject {
 		processingOrder: number = app.CSections.CalcVectorContent.processingOrder;
 		drawingOrder: number = app.CSections.CalcVectorContent.drawingOrder;
@@ -260,60 +324,47 @@ namespace cool {
 					paneBounds.min.x,
 					'corepixels',
 				);
-				const lastColumn = columns.getIndexFromPos(
+				const endColumn = columns.getIndexFromPos(
 					paneBounds.max.x,
 					'corepixels',
 				);
 				const firstRow = rows.getIndexFromPos(paneBounds.min.y, 'corepixels');
-				const lastRow = rows.getIndexFromPos(paneBounds.max.y, 'corepixels');
+				const endRow = rows.getIndexFromPos(paneBounds.max.y, 'corepixels');
 				if (
 					firstColumn === undefined ||
-					lastColumn === undefined ||
+					endColumn === undefined ||
 					firstRow === undefined ||
-					lastRow === undefined
+					endRow === undefined
 				)
 					continue;
 
-				// One more block left, right and above is held, because text overflows sideways and
-				// merged areas reach down.
-				const firstBlockColumn = Math.max(
-					0,
-					Math.floor(firstColumn / blockColumns) - 1,
+				// One more block on each side is held, because text overflows sideways and merged
+				// areas reach down into the view. The block rows below the view are ready for
+				// scrolling.
+				const heldColumns = cool.calcHeldBlocks(
+					columns,
+					firstColumn,
+					endColumn,
+					blockColumns,
 				);
-				const lastBlockColumn = Math.floor(lastColumn / blockColumns) + 1;
-				const firstBlockRow = Math.max(0, Math.floor(firstRow / blockRows) - 1);
+				const heldRows = cool.calcHeldBlocks(rows, firstRow, endRow, blockRows);
+				const lastColumn = heldColumns.lastShown;
+				const lastRow = heldRows.lastShown;
+				if (!heldColumns.view.length || !heldRows.view.length) continue;
+
 				const lastBlockRow = Math.floor(lastRow / blockRows);
-				view.rows = Math.max(
-					view.rows,
-					lastBlockRow - Math.floor(firstRow / blockRows) + 1,
-				);
-				view.columns = Math.max(
-					view.columns,
-					Math.floor(lastColumn / blockColumns) -
-						Math.floor(firstColumn / blockColumns) +
-						1,
-				);
+				view.rows = Math.max(view.rows, heldRows.view.length);
+				view.columns = Math.max(view.columns, heldColumns.view.length);
 				const middleRow = (firstRow + lastRow + 1) / 2 / blockRows;
 				const middleColumn = (firstColumn + lastColumn + 1) / 2 / blockColumns;
 
-				// The block row below the view is held too, ready for scrolling.
 				const blocks: cool.CalcBlockEntry[] = [];
 				// The held blocks below the view, drawn into rasters while idle.
 				const ahead: cool.CalcBlockEntry<cool.CalcCellRect>[] = [];
 				// Visible cells of missing blocks, limited to the used area.
 				const waiting: CellRange[] = [];
-				for (
-					let blockRow = firstBlockRow;
-					blockRow <= lastBlockRow + 1;
-					++blockRow
-				) {
-					for (
-						let blockColumn = firstBlockColumn;
-						blockColumn <= lastBlockColumn;
-						++blockColumn
-					) {
-						if (blockColumn * blockColumns > columns.getMaxIndex()) continue;
-						if (blockRow * blockRows > rows.getMaxIndex()) continue;
+				for (const blockRow of heldRows.held) {
+					for (const blockColumn of heldColumns.held) {
 						const key = cool.calcBlockKey(blockRow, blockColumn);
 						keep.add(key);
 						wanted.push({

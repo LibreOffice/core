@@ -851,6 +851,12 @@ export class SheetDimension {
 		var posStart = ((span.data.poscorepx - span.data.sizecore * elementCount) * this._twipsPerCorePixel);
 		var posEnd = span.data.postiletwips;
 		var sizeOne = (posEnd - posStart) / elementCount;
+		if (!(sizeOne > 0)) {
+			// Only a run of hidden elements at the end can hold a position, the end of the shown
+			// elements. It maps to the last element, as a position past the end does.
+			result.index = span.end;
+			return result;
+		}
 
 		// always round down as relativeIndex is zero-based.
 		var relativeIndex = Math.floor((pos - posStart) / sizeOne);
@@ -879,6 +885,12 @@ export class SheetDimension {
 		var elementCount = span.end - span.start + 1;
 		var posStart = (span.data.posprinttwips - span.size * elementCount);
 		var sizeOne = span.size;
+		if (!(sizeOne > 0)) {
+			// Only a run of hidden elements at the end can hold a position, the end of the shown
+			// elements. It maps to the last element, as a position past the end does.
+			result.index = span.end;
+			return result;
+		}
 
 		// always round down as relativeIndex is zero-based.
 		var relativeIndex = Math.floor((pos - posStart) / sizeOne);

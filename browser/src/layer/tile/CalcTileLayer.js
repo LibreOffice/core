@@ -744,6 +744,17 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		app.activeDocument.activeLayout.refreshTiles();
 	},
 
+	// The largest extent (in twips) the scrollable area can span: the sheet up to its last
+	// column and row, and 40 CSS pixels more. A sheet whose last columns or rows are hidden
+	// then shows a little empty room after its last shown cell when it is scrolled to the end.
+	_scrollableSheetSize: function () {
+		const size = this.sheetGeometry.getSize('tiletwips');
+		const margin = Math.round(40 * app.dpiScale * app.pixelsToTwips);
+		size.x += margin;
+		size.y += margin;
+		return size;
+	},
+
 	// The extent (in twips) the scrollable area should span: the data area plus a
 	// screen of margin to scroll into, up to the size of the sheet. Null when the
 	// document already spans exactly that.
@@ -756,7 +767,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			return null;
 		}
 
-		var maxDocSize = this.sheetGeometry.getSize('tiletwips');
+		var maxDocSize = this._scrollableSheetSize();
 		var newDocWidth = Math.min(maxDocSize.x, app.activeDocument.fileSize.x);
 		var newDocHeight = Math.min(maxDocSize.y, app.activeDocument.fileSize.y);
 
@@ -780,12 +791,12 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		var limitWidth = mapPosTwips.x + mapSizeTwips.x < lastCellTwips.x && !this.widthShrinked;
 		var limitHeight = mapPosTwips.y + mapSizeTwips.y < lastCellTwips.y && !this.heightShrinked;
 
-		// limit to data area only (and map size for margin)
+		// limit to data area only (and map size for margin), up to the size of the sheet
 		if (limitWidth)
-			newDocWidth = lastCellTwips.x + limitMargin.x;
+			newDocWidth = Math.min(lastCellTwips.x + limitMargin.x, maxDocSize.x);
 
 		if (limitHeight)
-			newDocHeight = lastCellTwips.y + limitMargin.y;
+			newDocHeight = Math.min(lastCellTwips.y + limitMargin.y, maxDocSize.y);
 
 		if (!limitWidth && maxDocSize.x > app.activeDocument.fileSize.x) {
 			newDocWidth = Math.min(app.activeDocument.fileSize.x + mapSizeTwips.x, maxDocSize.x);
@@ -831,7 +842,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			return;
 
 		const fileSize = app.activeDocument.fileSize;
-		const maxDocumentSize = this.sheetGeometry.getSize('tiletwips');
+		const maxDocumentSize = this._scrollableSheetSize();
 
 		// A frame past the position, so it can still be centered.
 		const frameSize = app.activeDocument.activeLayout.frameSize;

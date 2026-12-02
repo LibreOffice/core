@@ -113,10 +113,15 @@ class CalcGridSection extends CanvasSectionObject {
 				ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
 			};
 
+			// The lines end where the sheet ends, after its last shown column and row.
+			var sheetSize = this.sectionProperties.docLayer.sheetGeometry.getSize('corepixels');
+			var gridMaxX = Math.min(area.max.x, sheetSize.x);
+			var gridMaxY = Math.min(area.max.y, sheetSize.y);
+
 			this.context.fillStyle = this.sectionProperties.strokeStyle;
-			for (var miny = area.min.y; miny < area.max.y; miny += bandSize)
+			for (var miny = area.min.y; miny < gridMaxY; miny += bandSize)
 			{
-				var maxy = Math.min(area.max.y, miny + bandSize);
+				var maxy = Math.min(gridMaxY, miny + bandSize);
 
 				this.context.beginPath();
 
@@ -160,7 +165,7 @@ class CalcGridSection extends CanvasSectionObject {
 						drawLine(this.context,
 							 xTransform(Math.floor(scale * (area.min.x - paneOffset.x))) - 1,
 							 Math.floor(scale * (pos - paneOffset.y)) - 1,
-							 xTransform(Math.floor(scale * (area.max.x - paneOffset.x))),
+							 xTransform(Math.floor(scale * (gridMaxX - paneOffset.x))),
 							 Math.floor(scale * (pos - paneOffset.y)));
 
 						if (printRangeLine)

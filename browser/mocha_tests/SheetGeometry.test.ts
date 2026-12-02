@@ -274,6 +274,18 @@ describe('SheetGeometry', function () {
 			nodeassert.equal(rows.getNextVisibleIndex(0, backward), -1);
 			nodeassert.equal(rows.getNextVisibleIndex(999, forward), -1);
 		});
+
+		it('maps the end of the shown rows to the last row of the sheet', function () {
+			const lastShown = rows.getElementData(999);
+			const endPixels = lastShown.startpos + lastShown.size;
+			nodeassert.equal(rows.getIndexFromPos(endPixels - 1, 'corepixels'), 999);
+			nodeassert.equal(rows.getIndexFromPos(endPixels, 'corepixels'), 1999);
+			nodeassert.equal(rows.getIndexFromPos(endPixels + 1, 'corepixels'), 1999);
+			// 997 rows of 256 twips are shown.
+			const endTwips = 997 * 256;
+			nodeassert.equal(rows.getIndexFromPos(endTwips - 1, 'printtwips'), 999);
+			nodeassert.equal(rows.getIndexFromPos(endTwips, 'printtwips'), 1999);
+		});
 	});
 
 	function zoomToAbsScale(level: number): number {
