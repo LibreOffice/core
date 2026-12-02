@@ -254,6 +254,8 @@ rtl::Reference<drawinglayer::primitive2d::BasePrimitive2D> buildTextPortionPrimi
         aLayout.meAlign = eAlign;
         aLayout.mfLineHeight = rInfo.mnLineHeight;
         aLayout.mfLineAscent = rInfo.mnLineAscent;
+        aLayout.mfLineCaretTop = rInfo.mnLineCaretTop;
+        aLayout.mfLineCaretHeight = rInfo.mnLineCaretHeight;
         aLayout.mfLineIndent = rInfo.mnLineIndent;
         aLayout.mfLineWidth = rInfo.mnLineWidth;
         aLayout.mfTextAreaWidth = rTextArea.Width();
@@ -596,7 +598,7 @@ void DoCapitalsDrawPortionInfo::Do(const OUString& rSpanTxt, const sal_Int32 nSp
         nullptr, /* no field in subportion, handled outside */
         false, false, false, m_rInfo.mpLocale, m_rInfo.maOverlineColor, m_rInfo.maTextLineColor,
         m_rInfo.mnLineMaxAscent, m_rInfo.mnLineHeight, m_rInfo.mnLineAscent, m_rInfo.mnLineIndent,
-        m_rInfo.mnLineWidth);
+        m_rInfo.mnLineWidth, m_rInfo.mnLineCaretTop, m_rInfo.mnLineCaretHeight);
 
     CreateTextPortionPrimitivesFromDrawPortionInfo(mrTarget, mrNewTransformA, mrNewTransformB,
                                                    aInfo, m_eAlign, m_aTextArea, m_eVerticalAnchor);

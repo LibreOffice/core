@@ -80,6 +80,11 @@ public:
     // The width left for the line's text after the indents on both sides.
     // Zero means the line geometry is unknown.
     sal_Int32 mnLineWidth;
+    // The top of the caret on the line, from the top of the line, and its
+    // height. The top is negative when the text of the line is taller than
+    // the line. A height of zero means the caret is unknown.
+    sal_Int32 mnLineCaretTop;
+    sal_Int32 mnLineCaretHeight;
 
     bool IsRTL() const { return mnBiDiLevel % 2 == 1; }
 
@@ -91,8 +96,8 @@ public:
                     bool bEndOfBullet, const com::sun::star::lang::Locale* pLocale,
                     const Color& rOverlineColor, const Color& rTextLineColor,
                     sal_uInt16 nLineMaxAscent = 0, sal_uInt16 nLineHeight = 0,
-                    sal_uInt16 nLineAscent = 0, sal_Int32 nLineIndent = 0,
-                    sal_Int32 nLineWidth = 0)
+                    sal_uInt16 nLineAscent = 0, sal_Int32 nLineIndent = 0, sal_Int32 nLineWidth = 0,
+                    sal_Int32 nLineCaretTop = 0, sal_Int32 nLineCaretHeight = 0)
         : mrStartPos(rPos)
         , maText(std::move(aTxt))
         , mnTextStart(nTxtStart)
@@ -115,6 +120,8 @@ public:
         , mnLineAscent(nLineAscent)
         , mnLineIndent(nLineIndent)
         , mnLineWidth(nLineWidth)
+        , mnLineCaretTop(nLineCaretTop)
+        , mnLineCaretHeight(nLineCaretHeight)
     {
     }
 };

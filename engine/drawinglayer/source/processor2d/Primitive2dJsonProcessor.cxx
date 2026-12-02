@@ -1125,6 +1125,13 @@ void Primitive2dJsonProcessor::writeTextPortionScaled(
     if (rLayout.mfLineAscent > 0.0)
         mrWriter.put("lineAscent", rLayout.mfLineAscent * mfScaleFactor);
 
+    // The caret on the line, from the top of the line.
+    if (rLayout.mfLineCaretHeight > 0.0)
+    {
+        mrWriter.put("caretTop", rLayout.mfLineCaretTop * mfScaleFactor);
+        mrWriter.put("caretHeight", rLayout.mfLineCaretHeight * mfScaleFactor);
+    }
+
     // The size of the area the text is laid out within. Lines wrap at the
     // width.
     if (rLayout.mfTextAreaWidth > 0.0)

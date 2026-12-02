@@ -77,6 +77,10 @@ struct TextPortionLayout
     double mfLineHeight = 0.0;
     /// The distance from the top of the line to the baseline.
     double mfLineAscent = 0.0;
+    /// The top of the caret on the line, from the top of the line, and its height. The top is
+    /// negative when the text of the line is taller than the line.
+    double mfLineCaretTop = 0.0;
+    double mfLineCaretHeight = 0.0;
     /// The x in the text area where the line starts before alignment, which is the paragraph
     /// indent plus the first-line indent or the bullet on a first line, and the width the line
     /// wraps at after the indents on both sides.

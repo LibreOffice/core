@@ -3349,22 +3349,26 @@ tools::Rectangle ImpEditEngine::GetEditCursor(ParaPortion const& rPortion, EditL
         }
     }
 
+    const Range aLineCaret = GetLineCaret(rLine, aFlags.bTextOnly);
     tools::Rectangle aEditCursor;
     aEditCursor.SetLeft(nX);
     aEditCursor.SetRight(nX);
+    aEditCursor.SetTop(aLineCaret.Min() + nYShift);
+    aEditCursor.SetBottom(aLineCaret.Max() + nYShift);
+    return aEditCursor;
+}
 
+Range ImpEditEngine::GetLineCaret(EditLine const& rLine, bool bTextOnly) const
+{
     // The text ends at the font's share of descent below the baseline, which leaves part of the
     // height a line gains from its line spacing below the text.
     tools::Long nTextBottom = rLine.GetHeight();
     if (IsFixedCellHeight() && !mbLineSpacingBelowBaseline)
         nTextBottom = std::min<tools::Long>(nTextBottom,
                                             rLine.GetMaxAscent() + rLine.GetShareDescent());
-    aEditCursor.SetBottom(nTextBottom - 1 + nYShift);
-    if (aFlags.bTextOnly)
-        aEditCursor.SetTop(aEditCursor.Bottom() - rLine.GetTxtHeight() + 1);
-    else
-        aEditCursor.SetTop(aEditCursor.Bottom() - std::min(rLine.GetTxtHeight(), rLine.GetHeight()) + 1);
-    return aEditCursor;
+    const tools::Long nHeight
+        = bTextOnly ? rLine.GetTxtHeight() : std::min(rLine.GetTxtHeight(), rLine.GetHeight());
+    return Range(nTextBottom - nHeight, nTextBottom - 1);
 }
 
 tools::Rectangle ImpEditEngine::PaMtoEditCursor( EditPaM aPaM, CursorFlags aFlags)

@@ -196,6 +196,21 @@ namespace cool {
 			return this.primitive.lineHeight || this.fontSize * 1.2;
 		}
 
+		// The slide y of the top of the line.
+		get lineTop(): number {
+			return this.baseline - this.lineAscent * this.scaleY;
+		}
+
+		// The caret of the line in local space, its top from the top of the line. Without
+		// one from the server, the caret covers the line.
+		get caretTop(): number {
+			return this.primitive.caretHeight ? (this.primitive.caretTop ?? 0) : 0;
+		}
+
+		get caretHeight(): number {
+			return this.primitive.caretHeight || this.lineHeight;
+		}
+
 		// The slide x of a local distance from the run's origin.
 		slideX(local: number): number {
 			return this.x + local * this.scaleX;

@@ -54,6 +54,7 @@
 
 #include <editeng/eeitem.hxx>
 #include <editeng/flditem.hxx>
+#include <editeng/lspcitem.hxx>
 
 #include <svx/VectorObjectContent.hxx>
 #include <svx/obj3d.hxx>
@@ -2264,6 +2265,36 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testTextPortionNamesTheVerticalAnchorO
         CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oPortion.has_value());
         CPPUNIT_ASSERT_EQUAL(rAnchor, oPortion->getString("verticalAnchor").value_or(OString()));
     }
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testTextPortionNamesTheCaretOfItsLine)
+{
+    // A text portion names the caret of its line. At single line spacing the caret covers the line.
+    // At a line spacing below 100% it starts above the line and ends at its bottom.
+    createBlankDoc();
+    addTextBox(tools::Rectangle(Point(1000, 1000), Size(6000, 3000)), u"Single"_ustr);
+    addTextBox(tools::Rectangle(Point(1000, 5000), Size(6000, 3000)), u"Tight"_ustr);
+    SvxLineSpacingItem aLineSpacing(LINE_SPACE_DEFAULT_HEIGHT, EE_PARA_SBL);
+    aLineSpacing.SetPropLineSpace(70);
+    page(1)->GetObj(1)->SetMergedItem(aLineSpacing);
+
+    auto aJson = getVectorPrimitives(u"testTextPortionNamesTheCaretOfItsLine");
+    const auto oSingle = findTextPortion(aJson, "Single"_ostr);
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oSingle.has_value());
+    const double fSingleHeight = oSingle->getDouble("lineHeight").value_or(0);
+    CPPUNIT_ASSERT(fSingleHeight > 0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.0, oSingle->getDouble("caretTop").value_or(-1000), 1.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fSingleHeight, oSingle->getDouble("caretHeight").value_or(0), 1.0);
+
+    const auto oTight = findTextPortion(aJson, "Tight"_ostr);
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oTight.has_value());
+    const double fTightHeight = oTight->getDouble("lineHeight").value_or(0);
+    const double fCaretTop = oTight->getDouble("caretTop").value_or(0);
+    CPPUNIT_ASSERT(fTightHeight > 0);
+    CPPUNIT_ASSERT(fTightHeight < fSingleHeight);
+    CPPUNIT_ASSERT(fCaretTop < 0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fTightHeight,
+                                 fCaretTop + oTight->getDouble("caretHeight").value_or(0), 1.0);
 }
 
 // Each entry names the layer the object is on, and a placeholder that holds

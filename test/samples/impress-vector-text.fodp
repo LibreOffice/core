@@ -48,6 +48,11 @@
    <style:paragraph-properties fo:margin-left="1.7639cm"/>
    <style:text-properties fo:font-family="'Liberation Sans'" fo:font-size="18pt"/>
   </style:style>
+  <!-- Lines at 80% of their height, which is less than the height of their text. -->
+  <style:style style:name="P4" style:family="paragraph">
+   <style:paragraph-properties fo:line-height="80%"/>
+   <style:text-properties fo:font-family="'Liberation Sans'" fo:font-size="18pt"/>
+  </style:style>
  </office:automatic-styles>
  <office:master-styles>
   <style:master-page style:name="Blank" style:page-layout-name="PM1" draw:style-name="dp1"/>
@@ -83,6 +88,9 @@
     </draw:frame>
     <draw:frame draw:style-name="gr2" svg:x="19cm" svg:y="4cm" svg:width="8cm" svg:height="3cm">
      <draw:text-box><text:p text:style-name="P1">Anchored in the middle</text:p></draw:text-box>
+    </draw:frame>
+    <draw:frame draw:style-name="gr1" svg:x="1cm" svg:y="9cm" svg:width="8cm" svg:height="2cm">
+     <draw:text-box><text:p text:style-name="P4">Tight lines</text:p></draw:text-box>
     </draw:frame>
    </draw:page>
   </office:presentation>

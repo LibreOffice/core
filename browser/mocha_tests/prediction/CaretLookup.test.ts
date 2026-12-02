@@ -221,6 +221,52 @@ describe('text prediction caret lookup', function () {
 		});
 	});
 
+	// Two paragraphs of a box at (1000, 2000) on lines 400 high with the baseline 300 below the
+	// line top. The text is 500 high, so the caret of each line starts 100 above it.
+	function tightLinesSlide(): cool.VectorPrimitivesData {
+		const line = (text: string, paragraph: number) => ({
+			...wrapRun(text, 0, paragraph * 400, {
+				width: 2000,
+				lineHeight: 400,
+				align: 'left',
+			}),
+			paragraph,
+			lineAscent: 300,
+			caretTop: -100,
+			caretHeight: 500,
+		});
+		return makeWrapSlide([line('aaa', 0), line('bbb', 1)]);
+	}
+
+	it('places the caret of a line where the server says it is on the line', function () {
+		// The second line runs from 2100 to 2500, and its caret reaches 100 above it.
+		const geometry = predictionTest.caretGeometry(
+			tightLinesSlide(),
+			0,
+			0,
+			0,
+			{ paragraph: 1, index: 3 },
+			measure,
+			1,
+		);
+		nodeassert.deepStrictEqual(geometry, { x: 1300, top: 2000, height: 500 });
+	});
+
+	it('cuts the caret of the first line at the top of the text', function () {
+		// The first line runs from 1700 to 2100. The caret ends at its bottom and starts at
+		// its top, where the text starts.
+		const geometry = predictionTest.caretGeometry(
+			tightLinesSlide(),
+			0,
+			0,
+			0,
+			{ paragraph: 0, index: 3 },
+			measure,
+			1,
+		);
+		nodeassert.deepStrictEqual(geometry, { x: 1300, top: 1700, height: 400 });
+	});
+
 	it('leaves an index before the first run to the server', function () {
 		// A leading tab has no text run, so the only run windows the text from offset 1.
 		// Index 0 is before the tab, where no run shows the text.

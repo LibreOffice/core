@@ -108,12 +108,20 @@ namespace cool {
 		geometry(): CaretGeometry {
 			const run = this.run;
 			const x = run.slideX(this.positions[this.offset] ?? 0);
-			const ascent = run.lineAscent * run.scaleY;
-			return {
-				x,
-				top: run.baseline - ascent,
-				height: run.lineHeight * run.scaleY,
-			};
+			const lineTop = run.lineTop;
+			const bottom = lineTop + (run.caretTop + run.caretHeight) * run.scaleY;
+			// The engine cuts its caret at the top of the text, so the caret of a first
+			// line that is shorter than its text starts at the top of that line.
+			const top = Math.max(lineTop + run.caretTop * run.scaleY, this.textTop());
+			return { x, top, height: bottom - top };
+		}
+
+		// The slide y of the top of the first line of the object's paragraphs.
+		private textTop(): number {
+			let top = this.run.lineTop;
+			for (const run of this.objectRuns)
+				if (run.paragraph !== undefined) top = Math.min(top, run.lineTop);
+			return top;
 		}
 
 		/// Inserts text and returns its width, or a width of 0 when nothing changed.

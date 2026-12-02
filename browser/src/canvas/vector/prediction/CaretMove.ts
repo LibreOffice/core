@@ -355,7 +355,7 @@ namespace cool {
 						first = run;
 				if (first !== null && first.x < label.x) continue;
 				const line = first ?? label;
-				const top = line.baseline - line.lineAscent * line.scaleY;
+				const top = line.lineTop;
 				const bottom = top + line.lineHeight * line.scaleY;
 				if (y >= top && y <= bottom) return { label, first, top, bottom };
 			}
@@ -411,7 +411,7 @@ namespace cool {
 			let closest: TextRun | null = null;
 			let lineDistance = Infinity;
 			for (const run of this.shown) {
-				const top = run.baseline - run.lineAscent * run.scaleY;
+				const top = run.lineTop;
 				const bottom = top + run.lineHeight * run.scaleY;
 				const distance =
 					y < top ? top - y
@@ -462,7 +462,7 @@ namespace cool {
 				const right = run.slideX(positions[end - run.start]);
 				rectangles.push({
 					x: Math.min(left, right),
-					y: run.baseline - run.lineAscent * run.scaleY,
+					y: run.lineTop,
 					width: Math.abs(right - left),
 					height: run.lineHeight * run.scaleY,
 				});

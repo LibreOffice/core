@@ -77,6 +77,10 @@ namespace cool {
 		/// Height and ascent of the line this portion sits on, in twips.
 		lineHeight?: number;
 		lineAscent?: number;
+		/// The caret on the line: its top, from the top of the line, and its height, in twips.
+		/// The top is negative when the text of the line is taller than the line.
+		caretTop?: number;
+		caretHeight?: number;
 		/// Size of the area the text wraps within, in twips.
 		textAreaWidth?: number;
 		textAreaHeight?: number;

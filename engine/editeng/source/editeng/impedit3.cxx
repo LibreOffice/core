@@ -4010,6 +4010,7 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                 auto nPrevSz = aTmpFont.GetFontSize();
                                 aTmpFont.SetFontSize(nPrevSz / 2);
 
+                                const Range aLineCaret = GetLineCaret(*pLine, /*bTextOnly=*/true);
                                 const DrawPortionInfo aInfo(
                                     aRubyPos, pRuby->GetText(), 0, pRuby->GetText().getLength(),
                                     {}, {}, aTmpFont, nParaPortion, 0, nullptr, nullptr,
@@ -4017,7 +4018,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                     aTextLineColor,
                                     pLine->IsAscentCompressed() ? pLine->GetMaxAscent() : 0,
                                     pLine->GetHeight(), pLine->GetMaxAscent(),
-                                    pLine->GetIndentX(), pLine->GetMaxWidth());
+                                    pLine->GetIndentX(), pLine->GetMaxWidth(),
+                                    aLineCaret.Min(), aLineCaret.Len());
                                 rStripPortionsHelper.processDrawPortionInfo(aInfo);
                                 aTmpFont.SetFontSize(nPrevSz);
                             }
@@ -4341,6 +4343,7 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                     nTextStart, nTextLen);
 
                                 // StripPortions() data callback
+                                const Range aLineCaret = GetLineCaret(*pLine, /*bTextOnly=*/true);
                                 const DrawPortionInfo aInfo(
                                     aOutPos, aText, nTextStart, nTextLen, pDXArray, pKashidaArray,
                                     aTmpFont, nParaPortion, rTextPortion.GetRightToLeftLevel(),
@@ -4352,7 +4355,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                     aTextLineColor,
                                     pLine->IsAscentCompressed() ? pLine->GetMaxAscent() : 0,
                                     pLine->GetHeight(), pLine->GetMaxAscent(),
-                                    pLine->GetIndentX(), pLine->GetMaxWidth());
+                                    pLine->GetIndentX(), pLine->GetMaxWidth(),
+                                    aLineCaret.Min(), aLineCaret.Len());
                                 rStripPortionsHelper.processDrawPortionInfo(aInfo);
 
                                 // #108052# remember that EOP is written already for this ParaPortion
@@ -4392,6 +4396,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                     const Color aTextLineColor(rOutDev.GetTextLineColor());
 
                                     // StripPortions() data callback
+                                    const Range aLineCaret
+                                        = GetLineCaret(*pLine, /*bTextOnly=*/true);
                                     const DrawPortionInfo aInfo(
                                         aTmpPos, aText, 0, aText.getLength(), {}, {},
                                         aTmpFont, nParaPortion, 0,
@@ -4403,7 +4409,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                         aTextLineColor,
                                         pLine->IsAscentCompressed() ? pLine->GetMaxAscent() : 0,
                                         pLine->GetHeight(), pLine->GetMaxAscent(),
-                                        pLine->GetIndentX(), pLine->GetMaxWidth());
+                                        pLine->GetIndentX(), pLine->GetMaxWidth(),
+                                        aLineCaret.Min(), aLineCaret.Len());
                                     rStripPortionsHelper.processDrawPortionInfo(aInfo);
                                 }
                                 else
@@ -4417,6 +4424,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                     const Color aOverlineColor(rOutDev.GetOverlineColor());
                                     const Color aTextLineColor(rOutDev.GetTextLineColor());
 
+                                    const Range aLineCaret
+                                        = GetLineCaret(*pLine, /*bTextOnly=*/true);
                                     const DrawPortionInfo aInfo(
                                         aTmpPos, OUString(), 0, 0, {}, {},
                                         aTmpFont, nParaPortion, 0,
@@ -4428,7 +4437,8 @@ void ImpEditEngine::StripAllPortions( OutputDevice& rOutDev, tools::Rectangle aC
                                         aTextLineColor,
                                         pLine->IsAscentCompressed() ? pLine->GetMaxAscent() : 0,
                                         pLine->GetHeight(), pLine->GetMaxAscent(),
-                                        pLine->GetIndentX(), pLine->GetMaxWidth());
+                                        pLine->GetIndentX(), pLine->GetMaxWidth(),
+                                        aLineCaret.Min(), aLineCaret.Len());
                                     rStripPortionsHelper.processDrawPortionInfo(aInfo);
                                 }
                             }

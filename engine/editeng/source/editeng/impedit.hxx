@@ -1185,6 +1185,9 @@ public:
 
     tools::Rectangle PaMtoEditCursor(EditPaM aPaM, CursorFlags aFlags = CursorFlags());
     tools::Rectangle GetEditCursor(ParaPortion const& rPortion, EditLine const& rLine, sal_Int32 nIndex, CursorFlags aFlags);
+    /// The top and the bottom of the caret on rLine, from the top of the line. The top is above
+    /// the line when the text of the line is taller than the line.
+    Range GetLineCaret(EditLine const& rLine, bool bTextOnly) const;
 
     bool            IsModified() const { return maEditDoc.IsModified(); }
     void            SetModifyFlag(bool b) { maEditDoc.SetModified( b ); }

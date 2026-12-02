@@ -87,6 +87,25 @@ describe('Integration: vector primitives of slide text', function () {
 		nodeassert.ok(found.lineAscent <= found.lineHeight);
 	});
 
+	/// The caret of a line starts at its top at single spacing, and above it when the text is
+	/// taller than the line.
+	it('names the caret of the line', function () {
+		const single = portion('Line metrics');
+		nodeassert.ok(
+			Math.abs(single.caretTop) < 1,
+			'the caret starts off the line top',
+		);
+		nodeassert.ok(Math.abs(single.caretHeight - single.lineHeight) < 1);
+
+		const tight = portion('Tight lines');
+		nodeassert.ok(tight.caretTop < 0, 'the caret starts inside the line');
+		const bottom = tight.caretTop + tight.caretHeight;
+		nodeassert.ok(
+			Math.abs(bottom - tight.lineHeight) < 1,
+			'the caret ends off the line bottom',
+		);
+	});
+
 	/// Laid-out text names the size of the area that it wraps in.
 	it('names the size of the text area', function () {
 		const found = portion('Box size');

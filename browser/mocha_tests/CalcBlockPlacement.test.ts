@@ -743,6 +743,8 @@ describe('calcPlacedFields', function () {
 		'sizes and lengths, which move with their origin': [
 			'advances',
 			'blur',
+			'caretHeight',
+			'caretTop',
 			'distance',
 			'dotDashArray',
 			'fullDotDashLen',
