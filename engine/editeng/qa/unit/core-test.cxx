@@ -251,6 +251,8 @@ public:
     void testKeyInDeletedParagraph();
     void testOutlinerKeyInDeletedParagraph();
     void testCursorReachesTheSameDepthBelowTheBaseline();
+    void testCursorTallerThanTheOutputAreaKeepsItsTop();
+    void testCursorTallerThanTheOutputAreaKeepsItsBottom();
     void testPositionInTheOnlyLineOfFittedText();
 
     // Fills rOutliner's edit engine so that paragraph 0 holds one URL field
@@ -332,6 +334,8 @@ public:
     CPPUNIT_TEST(testKeyInDeletedParagraph);
     CPPUNIT_TEST(testOutlinerKeyInDeletedParagraph);
     CPPUNIT_TEST(testCursorReachesTheSameDepthBelowTheBaseline);
+    CPPUNIT_TEST(testCursorTallerThanTheOutputAreaKeepsItsTop);
+    CPPUNIT_TEST(testCursorTallerThanTheOutputAreaKeepsItsBottom);
     CPPUNIT_TEST(testPositionInTheOnlyLineOfFittedText);
     CPPUNIT_TEST_SUITE_END();
 
@@ -3988,6 +3992,63 @@ void Test::testCursorReachesTheSameDepthBelowTheBaseline()
     CPPUNIT_ASSERT_EQUAL(nSingle, depthBelowBaseline(200));
 
     aEditEngine.RemoveView(&aEditView);
+}
+
+// The cursor after the fourth character of the first paragraph, in a view whose output area is
+// nOutputHeight high.
+tools::Rectangle cursorAfterFourCharacters(EditEngine& rEditEngine, tools::Long nOutputHeight)
+{
+    ScopedVclPtrInstance<WorkWindow> xWindow(nullptr, WB_APP | WB_STDWORK);
+    EditView aEditView(rEditEngine, xWindow.get());
+    rEditEngine.InsertView(&aEditView);
+    aEditView.SetOutputArea(tools::Rectangle(Point(0, 0), Size(10000, nOutputHeight)));
+    aEditView.SetSelection(ESelection(0, 4, 0, 4));
+    const tools::Rectangle aCursor = aEditView.GetEditCursor();
+    rEditEngine.RemoveView(&aEditView);
+    return aCursor;
+}
+
+/*
+ * At single line spacing, a cursor in an output area shorter than its line keeps its top and is
+ * shortened at its bottom.
+ */
+void Test::testCursorTallerThanTheOutputAreaKeepsItsTop()
+{
+    EditEngine aEditEngine(mpItemPool.get());
+    aEditEngine.SetText(u"Line"_ustr);
+
+    const tools::Rectangle aCursor = cursorAfterFourCharacters(aEditEngine, 10000);
+    const tools::Long nShortHeight = aCursor.GetHeight() / 2;
+    CPPUNIT_ASSERT(nShortHeight > 0);
+
+    const tools::Rectangle aShortCursor = cursorAfterFourCharacters(aEditEngine, nShortHeight);
+    CPPUNIT_ASSERT_EQUAL(aCursor.Top(), aShortCursor.Top());
+    CPPUNIT_ASSERT_EQUAL(nShortHeight, aShortCursor.GetHeight());
+}
+
+/*
+ * At a line spacing below 100%, the text is taller than its line. In an output area as tall as that
+ * line, the cursor keeps its bottom and is shortened at its top.
+ */
+void Test::testCursorTallerThanTheOutputAreaKeepsItsBottom()
+{
+    EditEngine aEditEngine(mpItemPool.get());
+    aEditEngine.SetText(u"Line"_ustr);
+
+    SfxItemSet aSet(aEditEngine.GetEmptyItemSet());
+    SvxLineSpacingItem aLineSpacing(LINE_SPACE_DEFAULT_HEIGHT, EE_PARA_SBL);
+    aLineSpacing.SetPropLineSpace(70);
+    aSet.Put(aLineSpacing);
+    aSet.Put(SvxFontHeightItem(706, 100, EE_CHAR_FONTHEIGHT));
+    aEditEngine.QuickSetAttribs(aSet, ESelection(0, 0, 0, 4));
+
+    const tools::Rectangle aCursor = cursorAfterFourCharacters(aEditEngine, 10000);
+    const tools::Long nTextHeight = aEditEngine.GetTextHeight();
+    CPPUNIT_ASSERT_LESS(aCursor.GetHeight(), nTextHeight);
+
+    const tools::Rectangle aShortCursor = cursorAfterFourCharacters(aEditEngine, nTextHeight);
+    CPPUNIT_ASSERT_EQUAL(aCursor.Bottom(), aShortCursor.Bottom());
+    CPPUNIT_ASSERT_EQUAL(nTextHeight, aShortCursor.GetHeight());
 }
 
 /*

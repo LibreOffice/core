@@ -1209,10 +1209,16 @@ tools::Rectangle ImpEditView::ImplGetEditCursor(EditPaM const& aPaM,
         }
     }
 
+    // A caret taller than the output area is cut to its height. A caret that starts above the top
+    // of the text, as on a first line at a line spacing below 100%, keeps its bottom. Any other
+    // caret keeps its top.
     tools::Long nMaxHeight = !IsVertical() ? maOutputArea.GetHeight() : maOutputArea.GetWidth();
     if ( aEditCursor.GetHeight() > nMaxHeight )
     {
-        aEditCursor.SetBottom( aEditCursor.Top() + nMaxHeight - 1 );
+        if (aEditCursor.Top() < 0)
+            aEditCursor.SetTop(aEditCursor.Bottom() - nMaxHeight + 1);
+        else
+            aEditCursor.SetBottom(aEditCursor.Top() + nMaxHeight - 1);
     }
 
     return aEditCursor;
