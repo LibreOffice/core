@@ -1,0 +1,57 @@
+From 233ecb424c5180c4778d38478f50eaa9b8cba9a6 Mon Sep 17 00:00:00 2001
+From: Dan Williams <dan@ioncontrol.co>
+Date: Tue, 1 Dec 2026 21:12:56 -0600
+Subject: [PATCH] Work around old clang errors with concept comparisons of
+ nested name specifiers
+
+Apple clang 16.0.0 (clang-1600.0.26.6) and upstream clang 17 produce the
+following error when building:
+
+In file included from mdds/include/mdds/multi_type_matrix.hpp:13:
+In file included from mdds/include/mdds/multi_type_vector.hpp:7:
+In file included from mdds/include/mdds/./multi_type_vector/soa/main.hpp:1888:
+mdds/include/mdds/./multi_type_vector/soa/main_def.inl:143:41: error: out-of-line definition of 'blocks_type' does not match any declaration in 'mdds::mtv::soa::multi_type_vector::blocks_type'
+  143 | multi_type_vector<Traits>::blocks_type::blocks_type(
+      |                                         ^~~~~~~~~~~
+1 error generated.
+
+This seems to be https://github.com/llvm/llvm-project/issues/65810.
+
+Work around it by removing the stateful_clone_value concept and changing
+to a plain typename to prevent triggering the problematic clang paths.
+
+Fix suggested by Kohei Yoshida.
+---
+ include/mdds/multi_type_vector/soa/main.hpp     | 2 +-
+ include/mdds/multi_type_vector/soa/main_def.inl | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/include/mdds/multi_type_vector/soa/main.hpp b/include/mdds/multi_type_vector/soa/main.hpp
+index 50541f1b..b9366710 100644
+--- include/mdds/multi_type_vector/soa/main.hpp
++++ include/mdds/multi_type_vector/soa/main.hpp
+@@ -108,7 +108,7 @@ private:
+ 
+         blocks_type() noexcept(nothrow_default_constructible_v);
+ 
+-        template<stateful_clone_value... CVs>
++        template<typename... CVs>
+         blocks_type(mtv::detail::clone_construction_type, const blocks_type& other, CVs&... cloners);
+ 
+         blocks_type(const blocks_type& other);
+diff --git a/include/mdds/multi_type_vector/soa/main_def.inl b/include/mdds/multi_type_vector/soa/main_def.inl
+index aeeed3c8..631039d2 100644
+--- include/mdds/multi_type_vector/soa/main_def.inl
++++ include/mdds/multi_type_vector/soa/main_def.inl
+@@ -139,7 +139,7 @@ multi_type_vector<Traits>::blocks_type::blocks_type() noexcept(nothrow_default_c
+ {}
+ 
+ template<typename Traits>
+-template<stateful_clone_value... CVs>
++template<typename... CVs>
+ multi_type_vector<Traits>::blocks_type::blocks_type(
+     mtv::detail::clone_construction_type, const blocks_type& other, CVs&... cloners)
+     : positions(other.positions), sizes(other.sizes), element_blocks(other.element_blocks)
+-- 
+2.54.0 (Apple Git-157)
+

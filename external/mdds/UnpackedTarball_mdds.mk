@@ -15,6 +15,7 @@ $(eval $(call gb_UnpackedTarball_set_patchlevel,mdds,0))
 
 $(eval $(call gb_UnpackedTarball_add_patches,mdds,\
     external/mdds/unused-private-field.patch \
+    external/mdds/work-around-old-clang-errors-with-concept-comparison.patch \
 ))
 
 # vim: set noet sw=4 ts=4:
