@@ -128,6 +128,7 @@ struct SfxObjectShell_Impl final : public ::sfx2::IMacroDocumentAccess
     mutable oslInterlockedCount m_nClosingLockLevel = 0;
     mutable bool m_bCloseModelScheduled = false;
     bool m_linkUpdatesRefused = false;
+    OUString m_remoteOrigin;
 
     SfxObjectShell_Impl( SfxObjectShell& _rDocShell );
     ~SfxObjectShell_Impl();

@@ -1637,7 +1637,28 @@ void SfxObjectShell::RefuseLinkUpdates() {
     }
 }
 
-bool SfxObjectShell::LinkUpdatesRefused() const { return pImpl->m_linkUpdatesRefused; }
+bool SfxObjectShell::LinkUpdatesRefused() const { return GetRemoteDocumentShell() != nullptr; }
+
+void SfxObjectShell::SetRemoteOrigin(OUString const & origin) { pImpl->m_remoteOrigin = origin; }
+
+std::optional<HostFilter::Scope> SfxObjectShell::CreateRemoteDocumentScope() const {
+    if (auto const shell = GetRemoteDocumentShell()) {
+        return std::optional<HostFilter::Scope>(std::in_place, shell->pImpl->m_remoteOrigin);
+    } else {
+        return std::nullopt;
+    }
+}
+
+SfxObjectShell const * SfxObjectShell::GetRemoteDocumentShell() const {
+    for (SfxObjectShell const * shell = this; shell != nullptr;
+         shell = GetParentShell(shell->GetModel()))
+    {
+        if (shell->pImpl->m_linkUpdatesRefused) {
+            return shell;
+        }
+    }
+    return nullptr;
+}
 
 bool SfxObjectShell::HasUpdatableLinks() const { return false; }
 

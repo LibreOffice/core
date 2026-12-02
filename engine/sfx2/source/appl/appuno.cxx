@@ -159,6 +159,7 @@ constexpr OUString sLockSave = u"LockSave"_ustr;
 constexpr OUString sLockEditDoc = u"LockEditDoc"_ustr;
 constexpr OUString sReplaceable = u"Replaceable"_ustr;
 constexpr OUString sRemoteDocument = u"RemoteDocument"_ustr;
+constexpr OUString sRemoteOrigin = u"RemoteOrigin"_ustr;
 
 static bool isMediaDescriptor( sal_uInt16 nSlotId )
 {
@@ -886,6 +887,14 @@ void TransformParameters( sal_uInt16 nSlotId, const cpo::uno::Sequence<beans::Pr
                     rSet.Put(SfxBoolItem(SID_REMOTE_DOCUMENT, value));
                 }
             }
+            else if (aName == sRemoteOrigin) {
+                OUString value;
+                bool const ok = rProp.Value >>= value;
+                DBG_ASSERT(ok, "invalid type for RemoteOrigin");
+                if (ok) {
+                    rSet.Put(SfxStringItem(SID_REMOTE_ORIGIN, value));
+                }
+            }
 #ifdef DBG_UTIL
             else
                 --nFoundArgs;
@@ -1164,6 +1173,9 @@ SfxUnoArguments TransformItems(sal_uInt16 nSlotId, const SfxItemSet& rSet, const
             if (rSet.GetItemState(SID_REMOTE_DOCUMENT) == SfxItemState::SET) {
                 ++nAdditional;
             }
+            if (rSet.GetItemState(SID_REMOTE_ORIGIN) == SfxItemState::SET) {
+                ++nAdditional;
+            }
 
             // consider additional arguments
             nProps += nAdditional;
@@ -1333,6 +1345,9 @@ SfxUnoArguments TransformItems(sal_uInt16 nSlotId, const SfxItemSet& rSet, const
                     if (nId == SID_REPLACEABLE)
                         continue;
                     if (nId == SID_REMOTE_DOCUMENT) {
+                        continue;
+                    }
+                    if (nId == SID_REMOTE_ORIGIN) {
                         continue;
                     }
                 }
@@ -1688,6 +1703,9 @@ SfxUnoArguments TransformItems(sal_uInt16 nSlotId, const SfxItemSet& rSet, const
         }
         if (SfxBoolItem const * const item = rSet.GetItemIfSet(SID_REMOTE_DOCUMENT, false)) {
             aSequ[sRemoteDocument] <<= item->GetValue();
+        }
+        if (SfxStringItem const * const item = rSet.GetItemIfSet(SID_REMOTE_ORIGIN, false)) {
+            aSequ[sRemoteOrigin] <<= item->GetValue();
         }
     }
 
