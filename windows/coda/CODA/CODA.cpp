@@ -6866,6 +6866,14 @@ static void cancelSignIn(HWND hWnd, const SignInWindow& signIn)
 
     LOG_INF("The sign-in was cancelled before the account opened");
 
+    // The account window that opened this one stays open, so there is nothing to say.
+    if (account->isOpenedByPage)
+    {
+        LOG_INF("Closing a new window whose sign-in was cancelled");
+        PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
+        return;
+    }
+
     const std::wstring cancelled = translate("QObject", "The sign-in to %1 was cancelled, so the account was not opened.");
     const std::wstring origin = Util::string_to_wide_string(account->accountOrigin);
     auto text = std::make_unique<std::wstring>(fillPlaceholders(cancelled, { origin }));
@@ -7485,6 +7493,15 @@ static void showLoginDialog(const LoginRequest& request)
             return;
 
         account->isLoginRefused = true;
+
+        // The account window that opened this one stays open, so there is nothing to say.
+        if (account->isOpenedByPage)
+        {
+            LOG_INF("Closing a new window whose login was refused");
+            PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
+            return;
+        }
+
         const std::wstring origin = Util::string_to_wide_string(account->accountOrigin);
         auto text = std::make_unique<std::wstring>(reason + L"\n" + origin);
         const BOOL isPosted = PostMessageW(account->hWnd, CODA_WM_REFUSEREDIRECT, reinterpret_cast<WPARAM>(text.get()), 0);
@@ -7661,7 +7678,10 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     }
 
     // put_NewWindow needs the scripts added before it, and the request filters added after it.
-    const auto openIn = [args = wil::com_ptr(args), deferral, isEmpty](DocumentTab* opened)
+    const auto openIn = [args = wil::com_ptr(args),
+                         deferral,
+                         isEmpty,
+                         provider = account->signInProvider](DocumentTab* opened)
     {
         if (!opened)
         {
@@ -7680,6 +7700,7 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
 
         opened->isOpenedByPage = true;
         opened->isOpenedEmpty = isEmpty;
+        opened->signInProvider = provider;
         filterAccountRequests(*opened);
         deferral->Complete();
     };
