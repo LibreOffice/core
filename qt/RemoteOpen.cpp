@@ -1083,10 +1083,19 @@ void CloudAccountPage::refuseRedirect(const QUrl& target)
     window->close();
 }
 
-/// The window would stay empty, so it says why and closes.
+/// The window would stay empty, so it closes, and says why unless a page opened it.
 void CloudAccountPage::closeAfterCancelledSignIn()
 {
     QWidget* window = QWebEngineView::forPage(this)->window();
+
+    // The account window that opened this one stays open, so there is nothing to say.
+    if (_isNewWindow)
+    {
+        LOG_INF("account window: closing a new window whose sign-in was cancelled");
+        window->close();
+        return;
+    }
+
     const QString title = QObject::tr("Account not opened");
     const QString text =
         QObject::tr("The sign-in to %1 was cancelled, so the account was not opened.");
@@ -1140,6 +1149,7 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     LOG_INF("account window: opening a new account window, as a browser opens a tab");
     CloudAccountWindow* window = makeAccountWindow(_integratorOrigin, profile(), _accountId);
     window->page()->_isNewWindow = true;
+    window->page()->_signIn.provider = _signIn.provider;
     // As in a browser, only a window that a page opened closes on window.close.
     connect(window->page(), &QWebEnginePage::windowCloseRequested, window, &QWidget::close);
     request.openIn(window->page());
