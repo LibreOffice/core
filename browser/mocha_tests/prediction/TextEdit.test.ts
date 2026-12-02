@@ -638,11 +638,13 @@ describe('text prediction text edits', function () {
 		nodeassert.strictEqual(deleted.caretShift, -100);
 	});
 
-	// A box at (1000, 2000) with the text anchored as given and two paragraphs in the paragraph
-	// nodes the engine sends: "aaa bbb", which fills the 700 wide area, and "ccc" on the line
-	// below.
-	function anchoredBox(verticalAnchor: string): cool.VectorPrimitivesData {
-		const options = { width: 700, lineHeight: 400, align: 'left' };
+	// A box at (1000, 2000), anchored as given, with two paragraph nodes: "aaa bbb", which
+	// fills the 700 wide area, and "ccc" below. Left-aligned unless another alignment is given.
+	function anchoredBox(
+		verticalAnchor: string,
+		align = 'left',
+	): cool.VectorPrimitivesData {
+		const options = { width: 700, lineHeight: 400, align };
 		const paragraphNode = (run: any): any => ({
 			type: 'textHierarchyParagraph',
 			children: [{ type: 'textHierarchyLine', children: [run] }],
@@ -678,11 +680,9 @@ describe('text prediction text edits', function () {
 		data: cool.VectorPrimitivesData,
 		text: string,
 	): void {
-		const tree = predictionTest.treeOf(data);
-		const logical = { paragraph: 0, index: 7 };
-		const position = tree.caretAt(1700, 1800, 2050, logical);
-		nodeassert.ok(position);
-		nodeassert.ok(cool.applyPredictedChange(tree, position, logical, { text }));
+		nodeassert.ok(
+			predictionTest.applyAt(data, { paragraph: 0, index: 7 }, { text }),
+		);
 	}
 
 	// The paragraph nodes of the text in anchoredBox.
@@ -742,12 +742,8 @@ describe('text prediction text edits', function () {
 
 	it('gives an empty line the line it takes with text when a character is typed into it', function () {
 		const { data, empty: typed } = emptyLineBox();
-		const tree = predictionTest.treeOf(data);
-		const logical = { paragraph: 0, index: 0 };
-		const position = tree.caretIn(1, logical);
-		nodeassert.ok(position);
 		nodeassert.ok(
-			cool.applyPredictedChange(tree, position, logical, { text: 'x' }),
+			predictionTest.applyAt(data, { paragraph: 0, index: 0 }, { text: 'x' }),
 		);
 
 		nodeassert.strictEqual(typed.text, 'x');
@@ -788,5 +784,111 @@ describe('text prediction text edits', function () {
 		);
 		nodeassert.strictEqual(runsOf(data)[0].matrix[4], 600);
 		nodeassert.strictEqual(deleted.caretShift, 0);
+	});
+	// The text runs of the paragraph node at the index.
+	function runsIn(data: cool.VectorPrimitivesData, index: number): any[] {
+		return cool.TextRun.collect(paragraphNodes(data)[index].children).map(
+			(run) => run.primitive,
+		);
+	}
+
+	// Breaks the paragraph at the logical caret of the text in anchoredBox.
+	function breakAt(
+		data: cool.VectorPrimitivesData,
+		logical: cool.LogicalCaret,
+	): cool.AppliedChange | null {
+		return predictionTest.applyAt(data, logical, { paragraphBreak: true });
+	}
+
+	// Puts a bullet in front of the text of the paragraph at the index of the text in
+	// anchoredBox.
+	function addBullet(data: cool.VectorPrimitivesData, index: number): void {
+		const line = paragraphNodes(data)[index].children[0];
+		line.children.unshift({
+			type: 'textHierarchyBullet',
+			children: [{ ...line.children[0], text: '*', textLength: 1 }],
+		});
+	}
+
+	it('puts an empty paragraph below the line where Enter is pressed at the end of a paragraph', function () {
+		const data = anchoredBox('top');
+		const applied = breakAt(data, { paragraph: 1, index: 3 });
+		nodeassert.ok(applied);
+		nodeassert.deepStrictEqual(applied.caretAfter, {
+			paragraph: 2,
+			index: 0,
+			atEnd: false,
+		});
+
+		nodeassert.strictEqual(paragraphNodes(data).length, 3);
+		const [empty] = runsIn(data, 2);
+		nodeassert.strictEqual(empty.paragraph, 2);
+		nodeassert.strictEqual(cool.visibleText(empty), '');
+		// "ccc" is on the line at 400, and the new paragraph on the line below it.
+		nodeassert.deepStrictEqual(empty.matrix, [1, 0, 0, 1, 0, 800]);
+	});
+
+	it('moves the text after the caret to a new paragraph, and the paragraphs below down', function () {
+		const data = anchoredBox('top');
+		nodeassert.ok(breakAt(data, { paragraph: 0, index: 4 }));
+
+		const [before] = runsIn(data, 0);
+		nodeassert.strictEqual(cool.visibleText(before), 'aaa ');
+		const [after] = runsIn(data, 1);
+		nodeassert.strictEqual(after.text, 'bbb');
+		nodeassert.strictEqual(after.paragraph, 1);
+		nodeassert.deepStrictEqual(after.matrix, [1, 0, 0, 1, 0, 400]);
+		// "ccc" is the third paragraph now, one line further down.
+		const [moved] = runsIn(data, 2);
+		nodeassert.strictEqual(moved.text, 'ccc');
+		nodeassert.strictEqual(moved.paragraph, 2);
+		nodeassert.strictEqual(paragraphMove(data, 2), 400);
+	});
+
+	it('moves the text of a box anchored in the middle up by half the new paragraph', function () {
+		const data = anchoredBox('middle');
+		nodeassert.ok(breakAt(data, { paragraph: 1, index: 3 }));
+		for (const index of [0, 1, 2])
+			nodeassert.strictEqual(paragraphMove(data, index), -200);
+	});
+
+	it('puts the caret of an empty centered paragraph in the middle of its line', function () {
+		const data = anchoredBox('top', 'center');
+		nodeassert.ok(breakAt(data, { paragraph: 1, index: 3 }));
+		const [empty] = runsIn(data, 2);
+		// "ccc" at 0..300 is centered, so the middle of the line is at 150.
+		nodeassert.strictEqual(empty.matrix[4], 150);
+	});
+
+	it('leaves the bullet of a new paragraph to the engine', function () {
+		const data = anchoredBox('top');
+		addBullet(data, 1);
+		nodeassert.ok(breakAt(data, { paragraph: 1, index: 3 }));
+		const node = paragraphNodes(data)[2];
+		nodeassert.strictEqual(
+			JSON.stringify(node).includes('textHierarchyBullet'),
+			false,
+		);
+		nodeassert.strictEqual(runsIn(data, 2).length, 1);
+	});
+
+	it('leaves Enter in an empty paragraph with a bullet to the engine', function () {
+		const data = anchoredBox('top');
+		Object.assign(runsIn(data, 1)[0], { text: '', textLength: 0 });
+		addBullet(data, 1);
+		nodeassert.strictEqual(breakAt(data, { paragraph: 1, index: 0 }), null);
+		nodeassert.strictEqual(paragraphNodes(data).length, 2);
+	});
+
+	it('leaves Enter at the start of the text to the engine', function () {
+		const data = anchoredBox('top');
+		nodeassert.strictEqual(breakAt(data, { paragraph: 0, index: 0 }), null);
+		nodeassert.strictEqual(paragraphNodes(data).length, 2);
+	});
+
+	it('leaves Enter in text without a vertical anchor to the engine', function () {
+		const data = anchoredBox('top');
+		for (const index of [0, 1]) delete runsIn(data, index)[0].verticalAnchor;
+		nodeassert.strictEqual(breakAt(data, { paragraph: 1, index: 3 }), null);
 	});
 });

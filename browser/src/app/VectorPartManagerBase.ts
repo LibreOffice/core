@@ -1332,6 +1332,12 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		);
 	}
 
+	/// Breaks the paragraph in two at the caret in the cached tree, as Enter does. A selection
+	/// in the caret's paragraph is deleted first. True when the tree changed.
+	override predictParagraphBreak(): boolean {
+		return this._predictEdit((selected) => cool.paragraphBreakChange(selected));
+	}
+
 	/*
 		The anchor a move here selects from, or null for no selection. Undefined when the
 		move is for the server: it drops a selection, or the anchor is not known here.
@@ -1709,13 +1715,17 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			this._unpredicted.noteTheNextMessage();
 			return false;
 		}
+		// The engine applies the rest of the change, which the text here then lacks.
+		if (typed.partly) this._unpredicted.noteTheNextMessage();
 		this._editedInPlace(
 			typed.place.tree.data.partId,
 			typed.place.position.objectId,
 		);
 		const target = typed.place.target;
-		if (target.logical && typed.caretAfter)
+		if (target.logical && typed.caretAfter) {
+			target.logical.paragraph = typed.caretAfter.paragraph;
 			target.logical.index = typed.caretAfter.index;
+		}
 		if (typed.replacedSelection) cool.dropReplacedSelection();
 		this._placeCaret(target, typed.caretShift);
 		this.changedHere();

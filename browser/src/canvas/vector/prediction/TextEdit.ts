@@ -34,19 +34,25 @@ namespace cool {
 		caretShift: number;
 	}
 
-	/// The code points deleted before and after the caret, and the text then inserted there.
+	/// The code points deleted before and after the caret, and then the text inserted there or,
+	/// with paragraphBreak, the paragraph broken there in two.
 	export interface PredictedChange {
 		text?: string;
 		deleteBefore?: number;
 		deleteAfter?: number;
+		paragraphBreak?: boolean;
 	}
 
-	/// A change applied to a tree. The caret shift is in slide twips.
+	/// A change applied to a tree. The caret shift is in slide twips. caretAfter is the caret
+	/// after a change that takes it to another paragraph. partly is true when only the deletion
+	/// of a paragraph break applied, and the break itself is left to the engine.
 	export interface AppliedChange {
 		indexShift: number;
 		caretShift: number;
 		position: CaretPosition;
 		change: PredictedChange;
+		caretAfter?: LogicalCaret;
+		partly?: boolean;
 	}
 
 	/// The UTF-16 units removed, those before the caret, and the caret move in slide twips.
@@ -399,16 +405,33 @@ namespace cool {
 		return { deleteBefore: before, deleteAfter: after };
 	}
 
-	/// Applies the deletion, then the insertion at the caret looked up again after it. The
-	/// result has no text when the insertion was not predicted. Null when nothing changed. The
-	/// paragraphs of the object move when the change gives its paragraph more or fewer lines,
-	/// or gives text to an empty line that the engine lays out as another line with text.
+	/// A paragraph break at the caret, which replaces a selection in the caret's paragraph, as
+	/// Enter does in the engine.
+	export function paragraphBreakChange(
+		selected: SelectedAround | null,
+	): PredictedChange {
+		return selected ?
+				{
+					paragraphBreak: true,
+					deleteBefore: selected.before,
+					deleteAfter: selected.after,
+				}
+			:	{ paragraphBreak: true };
+	}
+
+	/// Applies the deletion, then the insertion or the paragraph break at the caret looked up
+	/// again after it. The result has no text and no break when those were not predicted. Null
+	/// when nothing changed. The paragraphs of the object move when the change gives its
+	/// paragraph more or fewer lines, or gives text to an empty line that the engine lays out
+	/// as another line with text.
 	export function applyPredictedChange(
 		tree: PredictionTree,
 		position: CaretPosition,
 		logical: LogicalCaret | null,
 		change: PredictedChange,
 	): AppliedChange | null {
+		if (change.paragraphBreak)
+			return applyParagraphBreak(tree, position, logical, change);
 		const objectId = position.objectId;
 		const run = position.run;
 		const paragraph = run.paragraph;
@@ -424,6 +447,162 @@ namespace cool {
 				moveParagraphsForLines(tree, objectId, paragraph, addedLines, run);
 		}
 		return applied;
+	}
+
+	// Applies the deletion, then breaks the paragraph at the caret looked up again after it.
+	function applyParagraphBreak(
+		tree: PredictionTree,
+		position: CaretPosition,
+		logical: LogicalCaret | null,
+		change: PredictedChange,
+	): AppliedChange | null {
+		const objectId = position.objectId;
+		if (objectId === undefined || !logical) return null;
+		const deleteBefore = change.deleteBefore ?? 0;
+		const deleteAfter = change.deleteAfter ?? 0;
+		let deletion: AppliedChange | null = null;
+		if (deleteBefore > 0 || deleteAfter > 0) {
+			deletion = applyPredictedChange(tree, position, logical, {
+				deleteBefore,
+				deleteAfter,
+			});
+			if (!deletion) return null;
+			const after = tree.caretIn(objectId, {
+				paragraph: logical.paragraph,
+				index: Math.max(0, logical.index + deletion.indexShift),
+			});
+			if (!after) return { ...deletion, partly: true };
+			position = after;
+		}
+		const paragraph = position.run.paragraph;
+		if (paragraph === undefined || !breakParagraph(tree, position))
+			return deletion && { ...deletion, partly: true };
+		const caretAfter = { paragraph: paragraph + 1, index: 0, atEnd: false };
+		return {
+			indexShift: deletion?.indexShift ?? 0,
+			caretShift: 0,
+			position: tree.caretIn(objectId, caretAfter) ?? position,
+			change:
+				deletion ?
+					{ ...deletion.change, paragraphBreak: true }
+				:	{ paragraphBreak: true },
+			caretAfter,
+		};
+	}
+
+	/*
+		Breaks the caret's paragraph in two, as Enter does. The text after the caret goes to
+		a new paragraph node below, without its bullet or number until the engine answers.
+		The later paragraphs move down as the vertical anchor keeps the text. False when the
+		break is left to the engine: right to left text, text only the engine moves, no
+		paragraph nodes or anchor, an empty paragraph with a bullet or number, and the start
+		of the first paragraph, whose empty first line has a line spacing that no run names.
+	*/
+	function breakParagraph(
+		tree: PredictionTree,
+		position: CaretPosition,
+	): boolean {
+		const run = position.run;
+		const paragraph = run.paragraph;
+		const objectId = position.objectId;
+		const object =
+			objectId === undefined ? undefined : tree.data.objects.get(objectId);
+		const anchor = run.primitive.verticalAnchor;
+		if (
+			!object ||
+			paragraph === undefined ||
+			!anchor ||
+			position.fixedLines ||
+			hasRightToLeft(run.text)
+		)
+			return false;
+		const nodes = TextHierarchyParagraphPrimitive.collect(object.primitives);
+		const node = nodes[paragraph];
+		const block = node ? parentOf(object.primitives, node) : null;
+		const wrapped = Paragraph.at(position);
+		if (!node || !block || !wrapped) return false;
+
+		const offset = run.start + position.offset;
+		const empty = wrapped.firstStart === wrapped.lastEnd;
+		if (empty && TextRun.collectLabels(node.children).length) return false;
+		if (paragraph === 0 && offset <= wrapped.firstStart && !empty) return false;
+
+		// The paragraph keeps its runs where its first run is, and the new paragraph node
+		// holds its runs at the same place, under copies of the same primitives. That
+		// leaves out the bullet or the number.
+		const path = pathTo(node, wrapped.runs[0].primitive);
+		if (!path) return false;
+
+		const later = position.objectRuns.filter(
+			(other) => other.paragraph !== undefined && other.paragraph > paragraph,
+		);
+		// The new paragraph takes the attributes of this one, so it takes the same space.
+		const gap = paragraphGap(position.objectRuns, paragraph) / run.scaleY;
+		const split = wrapped.split(offset, gap, run.primitive);
+		let children: Primitive[] = split.runs;
+		for (let at = path.length - 1; at >= 0; at--)
+			children = [{ ...path[at], children }];
+		const newNode = children[0] as TextHierarchyParagraphPrimitive;
+		delete newNode.bounds;
+
+		for (const other of later)
+			other.primitive.paragraph = (other.primitive.paragraph ?? 0) + 1;
+		const siblings = block.children as Primitive[];
+		siblings.splice(siblings.indexOf(node) + 1, 0, newNode);
+		moveParagraphs(tree, objectId, paragraph + 1, split.grownBy, anchor);
+		return true;
+	}
+
+	/*
+		The space between two paragraphs of the object, in slide twips: after the paragraph,
+		or before it for the last one, and 0 for a single paragraph.
+	*/
+	function paragraphGap(runs: TextRun[], paragraph: number): number {
+		const top = (index: number): number => {
+			let value = Infinity;
+			for (const run of runs)
+				if (run.paragraph === index) value = Math.min(value, run.lineTop);
+			return value;
+		};
+		const bottom = (index: number): number => {
+			let value = -Infinity;
+			for (const run of runs)
+				if (run.paragraph === index) value = Math.max(value, run.lineBottom);
+			return value;
+		};
+		for (const [upper, lower] of [
+			[paragraph, paragraph + 1],
+			[paragraph - 1, paragraph],
+		]) {
+			const gap = top(lower) - bottom(upper);
+			if (isFinite(gap)) return Math.max(0, gap);
+		}
+		return 0;
+	}
+
+	// The primitive whose children hold the primitive, among the primitives and below them, or
+	// null.
+	function parentOf(
+		primitives: Primitive[] | undefined,
+		primitive: Primitive,
+	): Primitive | null {
+		for (const candidate of primitives ?? []) {
+			if (candidate.children?.includes(primitive)) return candidate;
+			const found = parentOf(candidate.children, primitive);
+			if (found) return found;
+		}
+		return null;
+	}
+
+	// The primitives from the root down to the one whose children hold the target, or null when
+	// the target is not below the root.
+	function pathTo(root: Primitive, target: Primitive): Primitive[] | null {
+		for (const child of root.children ?? []) {
+			if (child === target) return [root];
+			const below = pathTo(child, target);
+			if (below) return [root, ...below];
+		}
+		return null;
 	}
 
 	// The number of lines that the runs of the paragraph of the object lie on.

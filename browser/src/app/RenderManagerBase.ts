@@ -274,6 +274,11 @@ abstract class RenderManagerBase {
 		return false;
 	}
 
+	// Breaks the paragraph at the caret before the engine answers. True when it shows.
+	predictParagraphBreak(): boolean {
+		return false;
+	}
+
 	// True when the local caret is ahead of the update's input.
 	keepPredictedCaret(_update: cool.CaretUpdate): boolean {
 		return false;

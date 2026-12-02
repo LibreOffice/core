@@ -36,11 +36,7 @@ namespace cool {
 		caretYTop: number,
 		caretYBottom: number,
 	): boolean {
-		const ascent = run.lineAscent * run.scaleY;
-		const descent = (run.lineHeight - run.lineAscent) * run.scaleY;
-		return !(
-			run.baseline - ascent > caretYBottom || run.baseline + descent < caretYTop
-		);
+		return !(run.lineTop > caretYBottom || run.lineBottom < caretYTop);
 	}
 
 	// The buffer every run carries, or null when they differ, as with a field such as a date,

@@ -1859,6 +1859,9 @@ window.L.TextInput = window.L.Layer.extend({
 		// The composition messages doesn't play well with just a line break,
 		// therefore send a keystroke.
 		var unoKeyCode = this._linebreakHint ? 5376 : 1280;
+		// Predict the break. Its ticket takes the next number, so send the key right after.
+		if (!this._linebreakHint)
+			RenderManager.predictParagraphBreak();
 		this._sendKeyEvent(13, unoKeyCode);
 		this._newlineHint = false;
 		if (this.hasAccessibilitySupport()) {

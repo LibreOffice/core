@@ -36,6 +36,8 @@
 /// <reference path="../../mocha_tests/helper/ScratchCanvasStub.ts"/>
 /// <reference path="../../mocha_tests/helper/Path2DRecorder.ts"/>
 /// <reference path="../../mocha_tests/helper/ImageRecorder.ts"/>
+/// <reference path="../../mocha_tests/helper/requestCleanup.ts" />
 /// <reference path="./VectorPrimitiveSamples.ts"/>
 
 /// <reference path="./VectorPrimitiveRenderer.test.ts" />
+/// <reference path="./PredictedEnter.test.ts" />

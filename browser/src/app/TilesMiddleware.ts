@@ -426,6 +426,14 @@ class RenderManager {
 		);
 	}
 
+	static predictParagraphBreak(): boolean {
+		return RenderManager.withFallback(
+			() => RenderManager.ensureInstance().predictParagraphBreak(),
+			'Predicting a paragraph break failed',
+			false,
+		);
+	}
+
 	static keepPredictedCaret(update: cool.CaretUpdate): boolean {
 		return RenderManager.ensureInstance().keepPredictedCaret(update);
 	}

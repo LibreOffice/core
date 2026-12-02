@@ -232,6 +232,11 @@ namespace cool {
 			return this.baseline - this.lineAscent * this.scaleY;
 		}
 
+		// The slide y of the bottom of the line.
+		get lineBottom(): number {
+			return this.baseline + (this.lineHeight - this.lineAscent) * this.scaleY;
+		}
+
 		// The caret of the line in local space, its top from the top of the line. Without
 		// one from the server, the caret covers the line.
 		get caretTop(): number {

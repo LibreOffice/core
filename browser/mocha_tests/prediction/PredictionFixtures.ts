@@ -109,6 +109,19 @@ namespace predictionTest {
 		return position ? position.geometry() : null;
 	}
 
+	// Applies the change at the logical caret of the object with id 1, and returns what
+	// applyPredictedChange returns.
+	export function applyAt(
+		data: cool.VectorPrimitivesData,
+		logical: cool.LogicalCaret,
+		change: cool.PredictedChange,
+	): cool.AppliedChange | null {
+		const tree = treeOf(data);
+		const position = tree.caretIn(1, logical);
+		nodeassert.ok(position);
+		return cool.applyPredictedChange(tree, position, logical, change);
+	}
+
 	// A part from a fixture listing its objects in drawing order. Objects without an id are
 	// numbered from one.
 	export function partOf(fixture: any): cool.VectorPrimitivesData {

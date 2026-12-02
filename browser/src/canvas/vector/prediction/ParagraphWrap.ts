@@ -38,6 +38,19 @@ namespace cool {
 		width: number;
 	}
 
+	// A paragraph's runs after wrapping, one per font span on each line, and its line count.
+	interface WrappedLines {
+		runs: TextSimplePortionPrimitive[];
+		lineCount: number;
+	}
+
+	// The runs of the paragraph that a split starts, and how much taller the text became, in
+	// local space.
+	export interface ParagraphSplit {
+		runs: TextSimplePortionPrimitive[];
+		grownBy: number;
+	}
+
 	// The characters of a line from one source run, with their start and per-unit advances.
 	interface FontSpan {
 		source: TextSimplePortionPrimitive;
@@ -201,23 +214,100 @@ namespace cool {
 
 		/// Re-wraps the paragraph and rebuilds it as one run per font span on each line.
 		reflow(): void {
-			const characters = this.characters();
 			// The rebuilt runs window the same buffer.
-			const paragraphText = sharedParagraphText(this.runs) ?? '';
+			const built = this.buildLines(
+				sharedParagraphText(this.runs) ?? '',
+				this.characters(),
+				this.box.firstBaseline,
+				this.box.lineHeight,
+			);
+			this.replaceRuns(built.runs);
+		}
+
+		/// Wraps the characters and builds one run per font span on each line, the first
+		/// line on firstBaseline.
+		private buildLines(
+			paragraphText: string,
+			characters: ParagraphCharacter[],
+			firstBaseline: number,
+			lineHeight: number,
+			emptyTemplate?: TextSimplePortionPrimitive,
+		): WrappedLines {
 			const lines = this.wrap(characters);
-			const newRuns: Primitive[] = [];
+			const runs: TextSimplePortionPrimitive[] = [];
 			lines.forEach((lineCharacters, index) => {
-				const baseline = this.box.firstBaseline + index * this.box.lineHeight;
 				this.appendLineRuns(
-					newRuns,
+					runs,
 					paragraphText,
 					lineCharacters,
 					index,
-					baseline,
+					firstBaseline + index * lineHeight,
 					index === lines.length - 1,
+					emptyTemplate,
 				);
 			});
-			this.replaceRuns(newRuns);
+			return { runs, lineCount: lines.length };
+		}
+
+		/// Breaks the paragraph at offset, as Enter does. The text after it becomes the
+		/// next paragraph, gap below this one in local space, with the same indents and
+		/// alignment. An empty new paragraph takes the font of template.
+		split(
+			offset: number,
+			gap: number,
+			template: TextSimplePortionPrimitive,
+		): ParagraphSplit {
+			const characters = this.characters();
+			const paragraphText = sharedParagraphText(this.runs) ?? '';
+			const linesBefore = this.lineCount;
+			const lineHeight = this.box.lineHeight;
+
+			const first = this.buildLines(
+				paragraphText.substring(0, offset),
+				characters.filter((character) => character.offset < offset),
+				this.box.firstBaseline,
+				lineHeight,
+			);
+			this.replaceRuns(first.runs);
+
+			// An empty first line of a text can have its own height, while the new
+			// paragraph is not the first one, so it takes the line of a line with text.
+			const next: TextSimplePortionPrimitive = { ...template };
+			takeTheLineWithText(next);
+			const ascent = this.box.template.lineAscent ?? 0;
+			const nextAscent = next.lineAscent ?? ascent;
+			const nextHeight = next.lineHeight ?? lineHeight;
+			const nextBaseline =
+				this.box.firstBaseline -
+				ascent +
+				first.lineCount * lineHeight +
+				gap +
+				nextAscent;
+
+			const second = this.buildLines(
+				paragraphText.substring(offset),
+				characters
+					.filter((character) => character.offset >= offset)
+					.map((character) => ({
+						...character,
+						offset: character.offset - offset,
+					})),
+				nextBaseline,
+				nextHeight,
+				next,
+			);
+			for (const run of second.runs) {
+				run.paragraph = (run.paragraph ?? 0) + 1;
+				takeTheLineWithText(run);
+			}
+
+			return {
+				runs: second.runs,
+				grownBy:
+					(first.lineCount - linesBefore) * lineHeight +
+					gap +
+					second.lineCount * nextHeight,
+			};
 		}
 
 		// The paragraph's characters in reading order. Gaps between windows, such as a wrap
@@ -379,7 +469,8 @@ namespace cool {
 
 		// Appends the runs of one line, placed by its indent and the alignment. Only a
 		// single-span justified line is stretched. Every run carries the line's indent and
-		// width.
+		// width. An empty line is one empty run in the font of emptyTemplate, where the
+		// alignment puts the caret: at the start, the middle or the end of the line.
 		private appendLineRuns(
 			out: Primitive[],
 			paragraphText: string,
@@ -387,6 +478,7 @@ namespace cool {
 			lineIndex: number,
 			baseline: number,
 			isLastLine: boolean,
+			emptyTemplate: TextSimplePortionPrimitive = this.box.template,
 		): void {
 			const box = this.box;
 			const line = this.lineBox(lineIndex);
@@ -399,14 +491,18 @@ namespace cool {
 			};
 			const spans = Paragraph.lineSpans(lineCharacters);
 			if (!spans.length) {
+				const caretX =
+					box.align === 'center' ? line.left + line.width / 2
+					: box.align === 'right' ? line.left + line.width
+					: line.left;
 				out.push(
 					stamp(
 						Paragraph.makeSpanRun(
-							box.template,
+							emptyTemplate,
 							paragraphText,
 							0,
 							0,
-							line.left,
+							caretX,
 							baseline,
 							undefined,
 						),

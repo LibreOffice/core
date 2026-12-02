@@ -2831,6 +2831,87 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(textOf(manager), 'Hia');
 		});
 
+		// "Hi" in the text box 5, in paragraph nodes and with a vertical anchor, so Enter
+		// can show in it.
+		function paragraphBox(): any {
+			const run = {
+				type: 'textSimplePortion',
+				text: 'Hi',
+				textPosition: 0,
+				textLength: 2,
+				matrix: [1, 0, 0, 1, 0, 0],
+				fontSize: 360,
+				familyname: 'Arial',
+				paragraph: 0,
+				textAreaWidth: 2000,
+				lineHeight: 400,
+				align: 'left',
+				verticalAnchor: 'top',
+			};
+			const node = (type: string, children: any[]): any => ({ type, children });
+			return {
+				id: 5,
+				primitives: [
+					{
+						type: 'transform',
+						matrix: [1, 0, 0, 1, 1000, 2000],
+						children: [
+							node('textHierarchyBlock', [
+								node('textHierarchyParagraph', [
+									node('textHierarchyLine', [run]),
+								]),
+							]),
+						],
+					},
+				],
+			};
+		}
+
+		// The text of each paragraph of the text box with id 5.
+		function paragraphTexts(manager: ImpressVectorManager): string[] {
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			const texts: string[] = [];
+			for (const run of cool.TextRun.collect(data.objects.get(5).primitives)) {
+				const paragraph = run.paragraph ?? 0;
+				texts[paragraph] = (texts[paragraph] ?? '') + run.visibleText;
+			}
+			return texts;
+		}
+
+		it('types into the paragraph that Enter starts before the engine answers', function () {
+			const manager = new TestManager();
+			manager.handleVectorPrimitivesResponse({
+				partId: 'S0',
+				version: 1,
+				objects: [paragraphBox()],
+			});
+			nodeassert.ok(manager.predictParagraphBreak());
+			sendTheEdit();
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 1,
+				index: 0,
+			});
+			// The caret is at the start of the line below "Hi".
+			nodeassert.strictEqual(app.file.textCursor.rectangle.x1, 1000);
+			nodeassert.ok(manager.predictTextInsert('x'));
+			sendTheEdit();
+			nodeassert.deepStrictEqual(paragraphTexts(manager), ['Hi', 'x']);
+
+			// A delta from before both keys gets both of them again.
+			manager.handleVectorPrimitivesDelta({
+				partId: 'S0',
+				version: 2,
+				inputSequence: 10,
+				order: [5],
+				objects: [paragraphBox()],
+			});
+			nodeassert.deepStrictEqual(paragraphTexts(manager), ['Hi', 'x']);
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 1,
+				index: 1,
+			});
+		});
+
 		// Enter that did not show here leaves the text and the caret behind the engine's.
 		// Keys go to the engine until the caret and the content include all of it.
 		it('leaves the keys after one it does not predict to the engine until it answers', function () {

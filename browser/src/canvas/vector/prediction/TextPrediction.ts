@@ -46,6 +46,8 @@ namespace cool {
 		caretShift: number;
 		/// True when the change replaced selected text.
 		replacedSelection: boolean;
+		/// True when only a part of the change shows, and the engine applies the rest.
+		partly: boolean;
 	}
 
 	/// What a caret update of the engine is compared with.
@@ -138,11 +140,14 @@ namespace cool {
 
 			let caretAfter: LogicalCaret | null = null;
 			if (caret.logical) {
-				caretAfter = {
-					paragraph: caret.logical.paragraph,
-					index: Math.max(0, caret.logical.index + applied.indexShift),
-					atEnd: applied.position.atEnd,
-				};
+				caretAfter =
+					applied.caretAfter ?
+						{ ...applied.caretAfter }
+					:	{
+							paragraph: caret.logical.paragraph,
+							index: Math.max(0, caret.logical.index + applied.indexShift),
+							atEnd: applied.position.atEnd,
+						};
 				const key = recordedAs(place);
 				if (key)
 					this.edits.record({
@@ -157,6 +162,7 @@ namespace cool {
 				caretAfter,
 				caretShift: applied.caretShift,
 				replacedSelection: selected !== null,
+				partly: applied.partly === true,
 			};
 		}
 
