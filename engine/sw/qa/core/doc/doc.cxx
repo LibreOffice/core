@@ -73,6 +73,7 @@
 #include <IDocumentMarkAccess.hxx>
 #include <edtwin.hxx>
 #include <view.hxx>
+#include <ndgrf.hxx>
 #include <ndtxt.hxx>
 #include <numrule.hxx>
 #include <node.hxx>
@@ -2150,6 +2151,230 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentCopiesNoSelectedLinkedImag
         std::string_view::npos,
         std::string_view(reinterpret_cast<char const *>(html.getConstArray()), html.getLength())
             .find("iVBORw0KGgo"));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentPastesImageFromAddress) {
+    // Given a local document:
+    createSwDoc("linked-image.fodt");
+
+    // When pasting HTML with an image from a file address:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    wrtShell->EndOfSection();
+    rtl::Reference<TransferDataContainer> const transferable(new TransferDataContainer);
+    transferable->CopyByteString(
+        SotClipboardFormatId::HTML,
+        "<html><body><img src=\"" + createFileURL(u"linked-image.png").toUtf8()
+            + "\"></body></html>");
+    TransferableDataHelper const helper(transferable);
+    SwTransferable::PasteFormat(*wrtShell, helper, SotClipboardFormatId::HTML);
+
+    // Then the pasted image is read into the document:
+    SwDoc * const doc = getSwDoc();
+    CPPUNIT_ASSERT_EQUAL(size_t(2), doc->GetSpzFrameFormats()->size());
+    auto const format = (*doc->GetSpzFrameFormats())[1];
+    SwGrfNode const * const node
+        = doc->GetNodes()[format->GetContent().GetContentIdx()->GetIndex() + 1]->GetGrfNode();
+    CPPUNIT_ASSERT(node != nullptr);
+    CPPUNIT_ASSERT(!node->IsLinkedFile());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentPastesNoImageFromAddress) {
+    // Given a document from a remote server:
+    loadWithParams(
+        createFileURL(u"linked-image.fodt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // When pasting HTML with an image from a file address:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    wrtShell->EndOfSection();
+    rtl::Reference<TransferDataContainer> const transferable(new TransferDataContainer);
+    transferable->CopyByteString(
+        SotClipboardFormatId::HTML,
+        "<html><body><img src=\"" + createFileURL(u"linked-image.png").toUtf8()
+            + "\"></body></html>");
+    TransferableDataHelper const helper(transferable);
+    SwTransferable::PasteFormat(*wrtShell, helper, SotClipboardFormatId::HTML);
+
+    // Then the pasted image stays a link, which the document does not update:
+    SwDoc * const doc = getSwDoc();
+    CPPUNIT_ASSERT_EQUAL(size_t(2), doc->GetSpzFrameFormats()->size());
+    auto const format = (*doc->GetSpzFrameFormats())[1];
+    SwGrfNode const * const node
+        = doc->GetNodes()[format->GetContent().GetContentIdx()->GetIndex() + 1]->GetGrfNode();
+    CPPUNIT_ASSERT(node != nullptr);
+    CPPUNIT_ASSERT(node->IsLinkedFile());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentPastesImageButtonFromAddress) {
+    // Given a local document:
+    createSwDoc("linked-image.fodt");
+
+    // When pasting HTML with an image button from a file address:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    wrtShell->EndOfSection();
+    rtl::Reference<TransferDataContainer> const transferable(new TransferDataContainer);
+    transferable->CopyByteString(
+        SotClipboardFormatId::HTML,
+        "<html><body><form><input type=\"image\" src=\""
+            + createFileURL(u"linked-image.png").toUtf8() + "\"></form></body></html>");
+    TransferableDataHelper const helper(transferable);
+    SwTransferable::PasteFormat(*wrtShell, helper, SotClipboardFormatId::HTML);
+
+    // Then the pasted button shows the image:
+    uno::Reference<drawing::XDrawPageSupplier> const pages(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XControlShape> const shape(
+        pages->getDrawPage()->getByIndex(pages->getDrawPage()->getCount() - 1),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> const button(shape->getControl(), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(
+        button->getPropertyValue(u"Graphic"_ustr).get<uno::Reference<graphic::XGraphic>>().is());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentPastesNoImageButtonFromAddress) {
+    // Given a document from a remote server:
+    loadWithParams(
+        createFileURL(u"linked-image.fodt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // When pasting HTML with an image button from a file address:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    wrtShell->EndOfSection();
+    rtl::Reference<TransferDataContainer> const transferable(new TransferDataContainer);
+    transferable->CopyByteString(
+        SotClipboardFormatId::HTML,
+        "<html><body><form><input type=\"image\" src=\""
+            + createFileURL(u"linked-image.png").toUtf8() + "\"></form></body></html>");
+    TransferableDataHelper const helper(transferable);
+    SwTransferable::PasteFormat(*wrtShell, helper, SotClipboardFormatId::HTML);
+
+    // Then the pasted button shows no image:
+    uno::Reference<drawing::XDrawPageSupplier> const pages(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XControlShape> const shape(
+        pages->getDrawPage()->getByIndex(pages->getDrawPage()->getCount() - 1),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> const button(shape->getControl(), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(
+        !button->getPropertyValue(u"Graphic"_ustr).get<uno::Reference<graphic::XGraphic>>().is());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentCopiesPastedCharacterBackground) {
+    // Given a local document:
+    createSwDoc("linked-image.fodt");
+
+    // When pasting HTML with a character background from a file address, and copying everything as
+    // HTML:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    wrtShell->EndOfSection();
+    rtl::Reference<TransferDataContainer> const transferable(new TransferDataContainer);
+    transferable->CopyByteString(
+        SotClipboardFormatId::HTML,
+        "<html><body><p>a<span style=\"background:url("
+            + createFileURL(u"linked-image.png").toUtf8() + ")\">b</span>c</p></body></html>");
+    TransferableDataHelper const helper(transferable);
+    SwTransferable::PasteFormat(*wrtShell, helper, SotClipboardFormatId::HTML);
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<datatransfer::XTransferableSupplier> const supplier(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    uno::Sequence<sal_Int8> html;
+    CPPUNIT_ASSERT(
+        supplier->getTransferable()->getTransferData(
+            { u"text/html"_ustr, u"HTML"_ustr, cppu::UnoType<uno::Sequence<sal_Int8>>::get() })
+        >>= html);
+
+    // Then the HTML holds the image data (the PNG signature in base64):
+    CPPUNIT_ASSERT(
+        std::string_view(reinterpret_cast<char const *>(html.getConstArray()), html.getLength())
+            .find("iVBORw0KGgo")
+        != std::string_view::npos);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentCopiesNoPastedCharacterBackground) {
+    // Given a document from a remote server:
+    loadWithParams(
+        createFileURL(u"linked-image.fodt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // When pasting HTML with a character background from a file address, and copying everything as
+    // HTML:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    wrtShell->EndOfSection();
+    rtl::Reference<TransferDataContainer> const transferable(new TransferDataContainer);
+    transferable->CopyByteString(
+        SotClipboardFormatId::HTML,
+        "<html><body><p>a<span style=\"background:url("
+            + createFileURL(u"linked-image.png").toUtf8() + ")\">b</span>c</p></body></html>");
+    TransferableDataHelper const helper(transferable);
+    SwTransferable::PasteFormat(*wrtShell, helper, SotClipboardFormatId::HTML);
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<datatransfer::XTransferableSupplier> const supplier(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    uno::Sequence<sal_Int8> html;
+    CPPUNIT_ASSERT(
+        supplier->getTransferable()->getTransferData(
+            { u"text/html"_ustr, u"HTML"_ustr, cppu::UnoType<uno::Sequence<sal_Int8>>::get() })
+        >>= html);
+
+    // Then the HTML holds no image data (no PNG signature in base64, as the document does not read
+    // the file):
+    CPPUNIT_ASSERT_EQUAL(
+        std::string_view::npos,
+        std::string_view(reinterpret_cast<char const *>(html.getConstArray()), html.getLength())
+            .find("iVBORw0KGgo"));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentShowsPastedBulletImage) {
+    // Given a local document:
+    createSwDoc("linked-image.fodt");
+
+    // When pasting HTML with a list whose bullet is an image from a file address:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    wrtShell->EndOfSection();
+    rtl::Reference<TransferDataContainer> const transferable(new TransferDataContainer);
+    transferable->CopyByteString(
+        SotClipboardFormatId::HTML,
+        "<html><body><p>a</p><ul src=\"" + createFileURL(u"linked-image.png").toUtf8()
+            + "\"><li>b</li></ul><p>c</p></body></html>");
+    TransferableDataHelper const helper(transferable);
+    SwTransferable::PasteFormat(*wrtShell, helper, SotClipboardFormatId::HTML);
+    calcLayout();
+    SwNumRuleTable const & rules = getSwDoc()->GetNumRuleTable();
+    SwNumRule const * const rule = rules[rules.size() - 1];
+    CPPUNIT_ASSERT_EQUAL(SVX_NUM_BITMAP, rule->Get(0).GetNumberingType());
+    SvxBrushItem const * const brush = rule->Get(0).GetBrush();
+    CPPUNIT_ASSERT(brush != nullptr);
+
+    // Then the bullet shows the image:
+    CPPUNIT_ASSERT_EQUAL(GraphicType::Bitmap, brush->GetGraphicObject()->GetType());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentShowsNoPastedBulletImage) {
+    // Given a document from a remote server:
+    loadWithParams(
+        createFileURL(u"linked-image.fodt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+
+    // When pasting HTML with a list whose bullet is an image from a file address:
+    SwWrtShell * const wrtShell = getSwDocShell()->GetWrtShell();
+    wrtShell->EndOfSection();
+    rtl::Reference<TransferDataContainer> const transferable(new TransferDataContainer);
+    transferable->CopyByteString(
+        SotClipboardFormatId::HTML,
+        "<html><body><p>a</p><ul src=\"" + createFileURL(u"linked-image.png").toUtf8()
+            + "\"><li>b</li></ul><p>c</p></body></html>");
+    TransferableDataHelper const helper(transferable);
+    SwTransferable::PasteFormat(*wrtShell, helper, SotClipboardFormatId::HTML);
+    calcLayout();
+    SwNumRuleTable const & rules = getSwDoc()->GetNumRuleTable();
+    SwNumRule const * const rule = rules[rules.size() - 1];
+    CPPUNIT_ASSERT_EQUAL(SVX_NUM_BITMAP, rule->Get(0).GetNumberingType());
+    SvxBrushItem const * const brush = rule->Get(0).GetBrush();
+    CPPUNIT_ASSERT(brush != nullptr);
+
+    // Then the bullet shows no image:
+    CPPUNIT_ASSERT(brush->GetGraphicObject() != nullptr);
+    CPPUNIT_ASSERT_EQUAL(GraphicType::Default, brush->GetGraphicObject()->GetType());
 }
 
 CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRegisteredDatabaseFormLoadsOnlyAfterLinkUpdateAllowed)

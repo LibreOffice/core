@@ -29,6 +29,7 @@
 #include <svx/svxdlg.hxx>
 #include <sfx2/docfile.hxx>
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/linkmgr.hxx>
 #include <svx/svdundo.hxx>
 #include <svx/svdpagv.hxx>
 #include <svl/style.hxx>
@@ -994,11 +995,14 @@ public:
 
 private:
     std::unique_ptr<SdrOutliner> mpOutliner;
+    bool const linkUpdatesRefused_;
     DECL_LINK(HTMLImportHdl, HtmlImportInfo&, void);
 };
 
 SdHTMLImageCollector::SdHTMLImageCollector(SdrModel& rModel)
     : mpOutliner(SdrMakeOutliner(OutlinerMode::TextObject, rModel))
+    , linkUpdatesRefused_(
+          rModel.GetLinkManager() != nullptr && rModel.GetLinkManager()->LinkUpdatesRefused())
 {
 }
 
@@ -1046,6 +1050,11 @@ IMPL_LINK(SdHTMLImageCollector, HTMLImportHdl, HtmlImportInfo&, rInfo, void)
     }
     else
     {
+        // A document that refuses link updates gets no image from an address:
+        if (linkUpdatesRefused_) {
+            return;
+        }
+
         // The image is fetched from its host, which the kit allows only for the hosts on its
         // allow-list.
         if (comphelper::COKit::isActive() && HostFilter::isForbidden(aGraphicURL.GetHost()))

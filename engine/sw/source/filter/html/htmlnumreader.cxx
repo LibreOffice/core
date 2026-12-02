@@ -247,6 +247,9 @@ void SwHTMLParser::NewNumberBulletList( HtmlTokenId nToken )
         SvxBrushItem aBrushItem( RES_BACKGROUND );
         aBrushItem.SetGraphicLink( aBulletSrc );
         aBrushItem.SetGraphicPos( GPOS_AREA );
+        if (m_pCSS1Parser->DefersLinkedPictures()) {
+            deferGraphicLink(aBrushItem);
+        }
 
         // Only set size if given a width and a height
         Size aTwipSz( nWidth, nHeight), *pTwipSz=nullptr;

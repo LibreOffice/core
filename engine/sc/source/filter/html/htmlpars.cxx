@@ -1512,6 +1512,11 @@ void ScHTMLLayoutParser::Image( HtmlImportInfo* pInfo )
     }
     else if (aBaseURL.isEmpty())
     {
+        // A document that refuses link updates gets no image from an address:
+        if (mrDoc.GetDocumentShell() != nullptr && mrDoc.GetDocumentShell()->LinkUpdatesRefused()) {
+            return;
+        }
+
         // aBaseURL is empty if the source is clipboard.
         // The image is fetched from its host, which the kit allows only for the hosts on its
         // allow-list.

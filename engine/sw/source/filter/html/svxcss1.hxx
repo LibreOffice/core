@@ -33,6 +33,7 @@
 
 class SfxItemPool;
 class SvxBoxItem;
+class SvxBrushItem;
 class FontList;
 enum class SvxBoxItemLine;
 
@@ -266,6 +267,9 @@ public:
 
     virtual const FontList *GetFontList() const;
 
+    // Whether a picture that a style gives by its address waits for the document's link update:
+    virtual bool DefersLinkedPictures() const { return false; }
+
     const WhichRangesContainer& GetWhichMap() const { return m_aWhichMap; }
 
     static void InsertMapEntry( const OUString& rKey, const SfxItemSet& rItemSet,
@@ -306,6 +310,10 @@ public:
     const OUString& GetBaseURL() const { return m_sBaseURL;}
 
 };
+
+// Turn the graphic link of brush into a picture that waits for the document's link update (a link
+// to a data URL stays, as its picture is part of the document):
+void deferGraphicLink(SvxBrushItem & brush);
 
 #endif
 

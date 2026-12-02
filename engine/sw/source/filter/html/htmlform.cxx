@@ -36,6 +36,7 @@
 #include <svtools/htmltokn.h>
 #include <svl/urihelper.hxx>
 #include <sfx2/event.hxx>
+#include <sfx2/linkmgr.hxx>
 #include <editeng/lrspitem.hxx>
 #include <editeng/ulspitem.hxx>
 #include <editeng/brushitem.hxx>
@@ -70,6 +71,7 @@
 #include <com/sun/star/form/XForm.hpp>
 #include <doc.hxx>
 #include <IDocumentLayoutAccess.hxx>
+#include <IDocumentLinksAdministration.hxx>
 #include <pam.hxx>
 #include <swtable.hxx>
 #include <fmtanchr.hxx>
@@ -1802,8 +1804,12 @@ void SwHTMLParser::InsertInput()
             && INetURLObject(sImageURL).GetProtocol() != INetProtocol::Data)
             comphelper::DocumentInfo::notifyRemoteContentFound(pDocSh->GetModel(), xPropSet,
                                                                sImageURL);
-        else
+        else if (INetURLObject(sImageURL).GetProtocol() == INetProtocol::Data
+                 || !m_xDoc->getIDocumentLinksAdministration().GetLinkManager()
+                         .LinkUpdatesRefused())
+        {
             xPropSet->setPropertyValue(u"ImageURL"_ustr, uno::Any(sImageURL));
+        }
     }
 
     if( bSetGrfWidth || bSetGrfHeight )

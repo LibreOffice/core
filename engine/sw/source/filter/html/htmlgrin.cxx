@@ -35,6 +35,7 @@
 #include <editeng/langitem.hxx>
 #include <sfx2/event.hxx>
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/linkmgr.hxx>
 #include <vcl/imap.hxx>
 #include <svtools/htmltokn.h>
 #include <svtools/htmlkywd.hxx>
@@ -65,6 +66,7 @@
 #include "swcss1.hxx"
 #include "swhtml.hxx"
 #include <numrule.hxx>
+#include <IDocumentLinksAdministration.hxx>
 #include <IDocumentMarkAccess.hxx>
 #include <frameformats.hxx>
 
@@ -501,7 +503,8 @@ IMAGE_SETEVENT:
             }
         }
     }
-    else if (m_bFromClipboard || !aGraphicData.isEmpty())
+    else if ((m_bFromClipboard || !aGraphicData.isEmpty())
+             && !m_xDoc->getIDocumentLinksAdministration().GetLinkManager().LinkUpdatesRefused())
     {
         if (comphelper::COKit::isActive() && HostFilter::isForbidden(aGraphicURL.GetHost()))
             KitHelper::sendNetworkAccessError("paste", aGraphicURL.GetHost());

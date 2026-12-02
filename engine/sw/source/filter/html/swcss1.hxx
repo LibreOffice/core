@@ -132,6 +132,8 @@ public:
     // fetch current font list (also zero is allowed)
     virtual const FontList *GetFontList() const override;
 
+    bool DefersLinkedPictures() const override;
+
     // determine the character format of a token and a maybe empty class
     SwCharFormat* GetChrFormat( HtmlTokenId nToken, const OUString& rClass ) const;
 

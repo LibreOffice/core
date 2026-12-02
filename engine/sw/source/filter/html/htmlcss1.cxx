@@ -26,6 +26,7 @@
 #include <svl/urihelper.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <sfx2/docfile.hxx>
+#include <sfx2/linkmgr.hxx>
 #include <editeng/editids.hrc>
 #include <editeng/fhgtitem.hxx>
 #include <editeng/brushitem.hxx>
@@ -53,6 +54,7 @@
 #include <osl/diagnose.h>
 
 #include <doc.hxx>
+#include <IDocumentLinksAdministration.hxx>
 #include <IDocumentStylePoolAccess.hxx>
 #include <IDocumentUndoRedo.hxx>
 #include <DocumentLinksAdministrationManager.hxx>
@@ -1142,6 +1144,10 @@ const FontList *SwCSS1Parser::GetFontList() const
     }
 
     return pFList;
+}
+
+bool SwCSS1Parser::DefersLinkedPictures() const {
+    return m_pDoc->getIDocumentLinksAdministration().GetLinkManager().LinkUpdatesRefused();
 }
 
 // A property the style sets itself stays, because it comes from a rule for an element and the

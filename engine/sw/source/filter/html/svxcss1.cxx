@@ -57,6 +57,7 @@
 #include <editeng/opticalsizingitem.hxx>
 #include <tools/solar.h>
 #include <utility>
+#include <vcl/graph.hxx>
 #include <vcl/svapp.hxx>
 #include <sal/log.hxx>
 #include <osl/diagnose.h>
@@ -989,6 +990,17 @@ void SvxCSS1Parser::SetDfltEncoding( rtl_TextEncoding eEnc )
     m_eDefaultEnc = eEnc;
 }
 
+void deferGraphicLink(SvxBrushItem & brush) {
+    OUString const link = brush.GetGraphicLink();
+    if (link.isEmpty() || link.startsWithIgnoreAsciiCase("data:")) {
+        return;
+    }
+    SvxGraphicPosition const position = brush.GetGraphicPos();
+    brush.SetGraphicLink(OUString());
+    brush.SetGraphic(Graphic(GraphicExternalLink(link)));
+    brush.SetGraphicPos(position);
+}
+
 static void ParseCSS1_font_size( const CSS1Expression *pExpr,
                                  SfxItemSet &rItemSet,
                                  SvxCSS1PropertyInfo& /*rPropInfo*/,
@@ -1561,6 +1573,9 @@ static void ParseCSS1_background( const CSS1Expression *pExpr,
     {
         aBrushItem.SetGraphicLink( URIHelper::SmartRel2Abs( INetURLObject( rParser.GetBaseURL()), aURL, Link<OUString *, bool>(), false ) );
         aBrushItem.SetGraphicPos( eRepeat );
+        if (rParser.DefersLinkedPictures()) {
+            deferGraphicLink(aBrushItem);
+        }
     }
 
     rItemSet.Put( aBrushItem );
