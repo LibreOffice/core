@@ -110,6 +110,7 @@ public:
     void testPaintPartTile( Office* pOffice );
     void testDocumentLoadLanguage(Office* pOffice);
     void testMultiKeyInput(Office *pOffice);
+    void testRemoteDocumentKeepsItsLinks(Office *pOffice);
 #if 0
     void testOverlay( Office* pOffice );
 #endif
@@ -139,6 +140,7 @@ void TiledRenderingTest::runAllTests()
     testCalcSheetNames( pOffice.get() );
     testPaintPartTile( pOffice.get() );
     testDocumentLoadLanguage(pOffice.get());
+    testRemoteDocumentKeepsItsLinks(pOffice.get());
 #if 0
     testOverlay( pOffice.get() );
 #endif
@@ -447,6 +449,24 @@ void TiledRenderingTest::testMultiKeyInput(Office *pOffice)
     // get track changes ?
     char *values = pDocument->getCommandValues(".uno:AcceptTrackedChanges");
     std::cerr << "Values: '" << values << "'\n";
+}
+
+void TiledRenderingTest::testRemoteDocumentKeepsItsLinks(Office *pOffice) {
+    // Given a document with a linked section, loaded as a document from a remote server:
+    std::unique_ptr<Document> const document(
+        loadDocument(pOffice, "section-link.fodt", "RemoteDocument=true"));
+    CPPUNIT_ASSERT(document);
+
+    // When all its links are updated:
+    document->postUnoCommand(".uno:UpdateAll", nullptr, false);
+    processEventsToIdle();
+
+    // Then the section still shows the text cached in the document, not the linked file:
+    document->postUnoCommand(".uno:SelectAll", nullptr, false);
+    processEventsToIdle();
+    std::string const text = document->getTextSelection("text/plain;charset=utf-8");
+    CPPUNIT_ASSERT(text.find("Cached text of the section") != std::string::npos);
+    CPPUNIT_ASSERT_EQUAL(std::string::npos, text.find("Text of the linked file"));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TiledRenderingTest);
