@@ -98,6 +98,7 @@ class InitializerBase {
 		window.coolwsdVersion = "";
 		window.enableWelcomeMessage = false;
 		window.autoShowWelcome = false;
+		window.enableOnboardingTour = true;
 		window.autoShowFeedback = true;
 		window.allowUpdateNotification = false;
 		window.useIntegrationTheme = false;
@@ -391,6 +392,7 @@ class BrowserInitializer extends InitializerBase {
 		window.coolwsdVersion = element.dataset.coolwsdVersion;
 		window.enableWelcomeMessage = element.dataset.enableWelcomeMessage.toLowerCase().trim() === "true";
 		window.autoShowWelcome = element.dataset.autoShowWelcome.toLowerCase().trim() === "true";
+		window.enableOnboardingTour = element.dataset.enableOnboardingTour.toLowerCase().trim() === "true";
 		window.autoShowFeedback = element.dataset.autoShowFeedback.toLowerCase().trim() === "true";
 		window.allowUpdateNotification = element.dataset.allowUpdateNotification.toLowerCase().trim() === "true";
 		window.userInterfaceMode = element.dataset.userInterfaceMode;

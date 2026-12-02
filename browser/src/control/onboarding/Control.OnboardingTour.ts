@@ -161,6 +161,9 @@ class OnboardingTourController {
 
 		if (!window.mode.isDesktop()) return;
 
+		// The server can turn the automatic start off. Help > Show Tour still opens the tour.
+		if (!window.enableOnboardingTour) return;
+
 		// A read-only view has neither the toolbar nor the notebookbar the tour walks
 		// through.
 		if (app.isReadOnly()) return;

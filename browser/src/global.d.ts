@@ -552,6 +552,8 @@ interface Window {
 	enableMacrosExecution: boolean;
 	hideLegacyScriptWarning: boolean;
 	enableWelcomeMessage: boolean;
+	// Whether the onboarding tour opens on its own on the first visit to a document type.
+	enableOnboardingTour: boolean;
 	expectedServerId: string;
 	extraExportFormats: string[];
 	fullyLoadedAndReady: boolean;

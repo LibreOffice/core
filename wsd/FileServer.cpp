@@ -1737,6 +1737,10 @@ FileServerRequestHandler::ResourceAccessDetails FileServerRequestHandler::prepro
     Poco::replaceInPlace(preprocess, std::string("%ENABLE_WELCOME_MSG%"), enableWelcomeMessage);
     Poco::replaceInPlace(preprocess, std::string("%AUTO_SHOW_WELCOME%"), autoShowWelcome);
 
+    std::string enableOnboardingTour =
+        stringifyBoolFromConfig(config, "welcome.onboarding.enable", true);
+    Poco::replaceInPlace(preprocess, std::string("%ENABLE_ONBOARDING_TOUR%"), enableOnboardingTour);
+
     std::string enableAccessibility = stringifyBoolFromConfig(config, "accessibility.enable", Util::isMobileApp());
     Poco::replaceInPlace(preprocess, std::string("%ENABLE_ACCESSIBILITY%"), enableAccessibility);
 
