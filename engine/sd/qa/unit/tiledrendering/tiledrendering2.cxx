@@ -1058,8 +1058,6 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideBackgroundRemoteNotFetched)
 {
     // Slide background fill image with a remote URL must not fetch
     // the URL during paint when link updates are not allowed.
-    // The assert in createNewSdrFillGraphicAttribute will fire if
-    // a remote fetch is attempted.
     cpo::uno::Sequence<beans::PropertyValue> aParams = {
         comphelper::makePropertyValue(u"UpdateDocMode"_ustr,
                                       sal_Int16(css::document::UpdateDocMode::NO_UPDATE)),
@@ -1136,8 +1134,6 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testShapeFillRemoteNotFetched)
 {
     // draw:fill-image with a remote URL on a shape must not fetch
     // the URL during paint when link updates are not allowed.
-    // The assert in createNewSdrFillGraphicAttribute will fire if
-    // a remote fetch is attempted.
     cpo::uno::Sequence<beans::PropertyValue> aParams = {
         comphelper::makePropertyValue(u"UpdateDocMode"_ustr,
                                       sal_Int16(css::document::UpdateDocMode::NO_UPDATE)),
