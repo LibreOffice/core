@@ -209,6 +209,8 @@ struct DocumentTab
     UINT loginCoverDpi = 0;
     // The login was refused before the first page, and the window is closing.
     bool isLoginRefused = false;
+    // window.open or a link in another account window opened this window.
+    bool isOpenedByPage = false;
     // A page opened this window with no address.
     bool isOpenedEmpty = false;
     std::string editorForm;
@@ -6800,15 +6802,28 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
     args->get_IsUserInitiated(&isUserInitiated);
     args->get_IsRedirected(&isRedirected);
 
-    if (isRedirected && !account->isFirstPageLoaded)
+    const bool isFirstAddress = !account->isFirstPageLoaded;
+    const bool isWithinSite = Uri::isWithinSite(account->accountOrigin, targetOrigin);
+    if (isRedirected && isFirstAddress && isWithinSite)
     {
-        if (Uri::isWithinSite(account->accountOrigin, targetOrigin))
-        {
-            account->accountOrigin = targetOrigin;
-            LOG_INF("The account address redirects within its site");
-            return;
-        }
+        account->accountOrigin = targetOrigin;
+        LOG_INF("The account address redirects within its site");
+        return;
+    }
 
+    // A click opened this window. Its first address is not on the account's site,
+    // so we open that address in the browser and close the window.
+    if (account->isOpenedByPage && isFirstAddress)
+    {
+        args->put_Cancel(TRUE);
+        LOG_INF("A new window's first address is on another site, so the browser opens it");
+        PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
+        openInSystemBrowser(account->hWnd, address.get());
+        return;
+    }
+
+    if (isRedirected && isFirstAddress)
+    {
         args->put_Cancel(TRUE);
         LOG_WRN("The account window refused: the account address redirects to another site");
 
@@ -6822,15 +6837,6 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
     }
 
     args->put_Cancel(TRUE);
-
-    wil::unique_cotaskmem_string current;
-    account->webView->get_Source(&current);
-    const bool openedEmpty = Uri::isEmptyAddress(Util::wide_string_to_string(current.get()));
-    if (!account->isFirstPageLoaded && openedEmpty)
-    {
-        LOG_INF("Closing the empty window whose address went to another site");
-        PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
-    }
 
     if (!isUserInitiated || isRedirected)
     {
@@ -7214,6 +7220,7 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
             return;
         }
 
+        opened->isOpenedByPage = true;
         opened->isOpenedEmpty = isEmpty;
         filterAccountRequests(*opened);
         deferral->Complete();
