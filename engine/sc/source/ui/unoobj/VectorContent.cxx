@@ -1442,6 +1442,7 @@ void VectorContent::resolveObjects(SheetState& rState)
         return;
     // Clear the marks before the write, so a hint during it marks the objects again.
     const bool bAll = rState.mbObjectsDirty;
+    const bool bSizesChanged = rState.mbSizesChanged;
     const std::set<sal_uInt64> aDirty = std::move(rState.maDirtyObjects);
     rState.mbObjectsDirty = false;
     rState.mbSizesChanged = false;
@@ -1454,6 +1455,7 @@ void VectorContent::resolveObjects(SheetState& rState)
         BlockKey maBlock;
         ScRange maCells;
         tools::Rectangle maPlace;
+        tools::Rectangle maPaintedPlace;
     };
     std::vector<sal_uInt64> aOrder;
     std::unordered_map<sal_uInt64, Written> aContents;
@@ -1480,6 +1482,7 @@ void VectorContent::resolveObjects(SheetState& rState)
             // such an object stays exactly the same when its cell moves.
             const Point aAnchorStart
                 = ScDrawLayer::GetCellRect(rDocument, aAnchor, /*bMergedCell*/ false).TopLeft();
+            const Point aTwipsStart = cellStartTwips(rDocument, nTab, aAnchor);
             std::vector<SdrObject*> aObjects;
             collectObjects(*pTop, aObjects);
 
@@ -1494,14 +1497,27 @@ void VectorContent::resolveObjects(SheetState& rState)
                 auto aHeld = rState.maObjects.find(nId);
                 if (!bAll && aHeld != rState.maObjects.end() && aHeld->second.maAnchor == aAnchor
                     && aHeld->second.maPlace == aPlace && !touchesAny(*pObject, aDirty))
+                {
+                    // Rows or columns inside the object can have changed size, so that it paints
+                    // over other cells.
+                    ScRange aCells = aHeld->second.maCells;
+                    if (bSizesChanged)
+                    {
+                        tools::Rectangle aPainted = aHeld->second.maPaintedPlace;
+                        aPainted.Move(aTwipsStart.X(), aTwipsStart.Y());
+                        aCells = cellsOf(rDocument, nTab, aPainted, aAnchor);
+                    }
                     aContents.emplace(nId, Written{ aHeld->second.maEntry.maContent, aAnchor,
-                                                    aBlock, aHeld->second.maCells, aPlace });
+                                                    aBlock, aCells, aPlace,
+                                                    aHeld->second.maPaintedPlace });
+                }
                 else
                 {
                     ScRange aCells;
-                    OString aContent = writeObjectContent(*pObject, aAnchor, aCells);
-                    aContents.emplace(
-                        nId, Written{ std::move(aContent), aAnchor, aBlock, aCells, aPlace });
+                    tools::Rectangle aPaintedPlace;
+                    OString aContent = writeObjectContent(*pObject, aAnchor, aCells, aPaintedPlace);
+                    aContents.emplace(nId, Written{ std::move(aContent), aAnchor, aBlock, aCells,
+                                                    aPlace, aPaintedPlace });
                 }
 
                 if (auto* pOle = dynamic_cast<SdrOle2Obj*>(pObject); pOle && pOle->IsChart())
@@ -1531,6 +1547,7 @@ void VectorContent::resolveObjects(SheetState& rState)
             // The cells painted over follow the row and column sizes, without a new version.
             aIterator->second.maCells = rWritten.maCells;
             aIterator->second.maPlace = rWritten.maPlace;
+            aIterator->second.maPaintedPlace = rWritten.maPaintedPlace;
             continue;
         }
         const sal_uInt64 nVersion = rState.maVersions.countUp();
@@ -1547,6 +1564,7 @@ void VectorContent::resolveObjects(SheetState& rState)
         rObject.maBlock = rWritten.maBlock;
         rObject.maCells = rWritten.maCells;
         rObject.maPlace = rWritten.maPlace;
+        rObject.maPaintedPlace = rWritten.maPaintedPlace;
         bumpBlock(rState, rWritten.maBlock, nVersion);
     }
 
@@ -1616,7 +1634,7 @@ void VectorContent::bumpBlock(SheetState& rState, const BlockKey& rKey, sal_uInt
 }
 
 OString VectorContent::writeObjectContent(SdrObject& rObject, const ScAddress& rAnchor,
-                                          ScRange& rCells)
+                                          ScRange& rCells, tools::Rectangle& rPaintedPlace)
 {
     tools::JsonWriter aWriter;
     Primitive2dJsonProcessor aProcessor(aWriter);
@@ -1644,6 +1662,7 @@ OString VectorContent::writeObjectContent(SdrObject& rObject, const ScAddress& r
     rCells = cellsOf(rDocument, nTab, aContent.maPaintedBox, rAnchor);
     const Point aAnchorTwips = cellStartTwips(rDocument, nTab, rAnchor);
     moveContent(aContent, Point(-aAnchorTwips.X(), -aAnchorTwips.Y()));
+    rPaintedPlace = aContent.maPaintedBox;
 
     aWriter.put("layer", layerName(rObject.GetLayer()));
     aWriter.put("anchorColumn", sal_Int32(rAnchor.Col()));

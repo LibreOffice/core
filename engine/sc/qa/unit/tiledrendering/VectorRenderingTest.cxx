@@ -73,6 +73,7 @@
 #include <vcl/virdev.hxx>
 
 #include <comphelper/propertysequence.hxx>
+#include <comphelper/propertyvalue.hxx>
 #include <i18nlangtag/lang.h>
 #include <o3tl/unit_conversion.hxx>
 #include <osl/process.h>
@@ -1113,6 +1114,71 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorObjectsFollowRowSizes)
                          aOnCell.get<sal_Int64>("version"));
     assertPlacedAsInTheEngine(aOnCell, rDocument, *pOnCell);
     assertPlacedAsInTheEngine(latestEntry(*pResized), rDocument, *pResized);
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorKeptObjectCoversRowsAfterRowsHide)
+{
+    // Hiding rows inside an object anchored to the page leaves it in its place and in its cell, so
+    // it is not written again. It reaches over more rows then, and the update must say so, or a
+    // client that scrolls to those rows does not ask for the block of the object.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    rDocument.InitDrawLayer(pDocShell);
+    ScDrawLayer* pDrawLayer = rDocument.GetDrawLayer();
+    CPPUNIT_ASSERT(pDrawLayer);
+    SdrPage* pPage = pDrawLayer->GetPage(0);
+    CPPUNIT_ASSERT(pPage);
+    const SCTAB nTab = 0;
+
+    // Rows of 300 twips. The object reaches from 5556 to 6123 twips, over rows 19 to 21.
+    rDocument.SetRowHeightRange(0, 199, nTab, 300);
+    rtl::Reference<SdrRectObj> pOnPage
+        = new SdrRectObj(*pDrawLayer, tools::Rectangle(Point(1000, 9800), Size(2000, 1000)));
+    pPage->InsertObject(pOnPage.get());
+    Scheduler::ProcessEventsToIdle();
+
+    // The last row that the objects of the first block paint over.
+    auto lastCoveredRow = [](const boost::property_tree::ptree& rResponse) {
+        std::optional<SCROW> oRow;
+        for (const auto& rBlock : rResponse.get_child("objectBlocks"))
+        {
+            if (rBlock.second.get<sal_Int32>("blockRow") == 0
+                && rBlock.second.get<sal_Int32>("blockColumn") == 0)
+                oRow = rBlock.second.get<SCROW>("endRow");
+        }
+        CPPUNIT_ASSERT(oRow);
+        return *oRow;
+    };
+
+    const std::string aQuery = sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0";
+    const boost::property_tree::ptree aFirst = requestVectorPrimitives(pModelObj, aQuery);
+    CPPUNIT_ASSERT_EQUAL(SCROW(20), lastCoveredRow(aFirst));
+    const auto oFirst = drawingEntry(aFirst, pOnPage->GetUniqueID());
+    CPPUNIT_ASSERT(oFirst);
+
+    // Rows 20 to 41 are hidden through the view.
+    dispatchCommand(mxComponent, u".uno:GoToCell"_ustr,
+                    { comphelper::makePropertyValue(u"ToPoint"_ustr, u"$A$20:$A$41"_ustr) });
+    dispatchCommand(mxComponent, u".uno:HideRow"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(rDocument.RowHidden(SCROW(19), nTab));
+    CPPUNIT_ASSERT(rDocument.RowHidden(SCROW(40), nTab));
+
+    const boost::property_tree::ptree aUpdate = requestVectorPrimitives(
+        pModelObj, aQuery + "&since=" + aFirst.get<std::string>("version")
+                       + "&epoch=" + aFirst.get<std::string>("epoch"));
+    // The object keeps its version, as it was not written again.
+    if (aUpdate.get_child_optional("objects"))
+    {
+        if (const auto oEntry = drawingEntry(aUpdate, pOnPage->GetUniqueID()))
+            CPPUNIT_ASSERT_EQUAL(oFirst->get<sal_Int64>("version"),
+                                 oEntry->get<sal_Int64>("version"));
+    }
+    // Row 42 follows row 19 now, and the end of the object lies in row 43.
+    CPPUNIT_ASSERT(aUpdate.get_child_optional("objectBlocks"));
+    CPPUNIT_ASSERT_EQUAL(SCROW(42), lastCoveredRow(aUpdate));
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorRightToLeftSheetKeepsDocumentOrder)

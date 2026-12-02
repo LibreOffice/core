@@ -257,6 +257,8 @@ private:
         ScRange maCells;
         /// The snap rectangle of the object in 1/100 mm from the start of its anchor cell.
         tools::Rectangle maPlace;
+        /// The box the object paints, in twips from the start of its anchor cell.
+        tools::Rectangle maPaintedPlace;
     };
 
     struct SheetState
@@ -393,8 +395,10 @@ private:
     BlockContent writeBlockContent(const SheetState& rState, const BlockKey& rKey,
                                    const std::optional<std::pair<SCROW, SCROW>>& roRows);
     void resolveObjects(SheetState& rState);
-    /// Write the object from its anchor cell, and record the cells it paints over in rCells.
-    OString writeObjectContent(SdrObject& rObject, const ScAddress& rAnchor, ScRange& rCells);
+    /// Write the object from its anchor cell, and record the cells it paints over in rCells and
+    /// the box it paints from the start of that cell in rPaintedPlace.
+    OString writeObjectContent(SdrObject& rObject, const ScAddress& rAnchor, ScRange& rCells,
+                               tools::Rectangle& rPaintedPlace);
     /// Give a held block the version of a change to its objects, so it is sent again.
     static void bumpBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nVersion);
     void resolveSheet(SheetState& rState);
