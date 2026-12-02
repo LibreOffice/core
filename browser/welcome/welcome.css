@@ -4,7 +4,6 @@
 	--welcome-gradient: 186, 186, 186;
 	--welcome-highlight: #efefef;
 	--welcome-btn-border: #444;
-	--welcome-glow-img: #e5e5e5;
 }
 [data-theme='dark'] {
 	--welcome-text: #e8e8e8;
@@ -12,7 +11,6 @@
 	--welcome-gradient: 69, 69, 69;
 	--welcome-highlight: black;
 	--welcome-btn-border: #e8e8e8;
-	--welcome-glow-img: black;
 }
 * {
 	box-sizing: border-box;
@@ -163,50 +161,16 @@ body {
 	margin: 16px auto 12px auto;
 }
 
-html:not([data-theme='dark']) #slide-1 fig {
-	background: linear-gradient(to top, #e6e6e6c4, #e6e6e64f 3%, white 33%);
-}
 #slide-1 fig {
-	border-radius: 0 0 50% 50%;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-}
-
-#slide-1 #fig-slide1-l {
-	background: url('slide1-left.png') no-repeat center;
-	width: 68px;
-	height: 68px;
-	box-shadow: 0 0 8px 1px #00000040;
-	border-radius: 100%;
-}
-
-#slide-1 #fig-slide1-c {
-	background: url('slide1-center.png') no-repeat center;
-	width: 96px;
-	height: 96px;
-	box-shadow: 0 0 12px 1px #00000040;
-	border-radius: 100%;
-	margin: 42px 32px 0;
-}
-
-#slide-1 #fig-slide1-r {
-	background: url('slide1-right.png') no-repeat center;
-	width: 68px;
-	height: 68px;
-	box-shadow: 0 0 8px 1px #0000005e;
-	border-radius: 100%;
+	background: url('slide1.png') no-repeat center / contain;
 }
 
 #slide-2 fig {
-	background: url('slide2.png') no-repeat center;
+	background: url('slide2.png') no-repeat center / contain;
 }
 
 #slide-3 fig {
-	background: url('slide3.png') no-repeat center;
-	box-shadow: 0 0 8px 1px var(--welcome-glow-img);
-	width: 342px;
-	border-radius: 8px;
+	background: url('slide3.png') no-repeat center / contain;
 }
 
 #view-supported-versions {
