@@ -68,12 +68,14 @@
 #include <cppuhelper/supportsservice.hxx>
 #include <rtl/math.hxx>
 #include <unotools/streamwrap.hxx>
+#include <svx/svdobj.hxx>
 #include <svx/svdpage.hxx>
 #include <svx/unopage.hxx>
 #include <utility>
 #include <vcl/svapp.hxx>
 #include <osl/mutex.hxx>
 #include <svx/unofill.hxx>
+#include <svx/xdef.hxx>
 #include <drawinglayer/XShapeDumper.hxx>
 #include <sfx2/objsh.hxx>
 
@@ -100,6 +102,7 @@
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 #include <chart2/AbstractPivotTableDataProvider.hxx>
 #include <svl/itempool.hxx>
+#include <svl/itemset.hxx>
 #include <svl/ctloptions.hxx>
 #include <comphelper/classids.hxx>
 #include <servicenames_charttypes.hxx>
@@ -1285,6 +1288,31 @@ void lcl_createButtons(const rtl::Reference<SvxShapeGroupAnyD>& xPageShapes,
     rRemainingSpace.Height -= (aSize.Height + 100 + 100);
 }
 
+// The page of the chart shapes carries the fill of the chart area, which is drawn as a shape on top
+// of it. A text with no fill of its own then has the chart area as the background its automatic
+// font color is chosen against.
+void lcl_setChartAreaFillOnPage(const rtl::Reference<SvxShapeRect>& xChartAreaShape)
+{
+    SdrObject* pChartArea = xChartAreaShape.is() ? xChartAreaShape->GetSdrObject() : nullptr;
+    if (!pChartArea)
+        return;
+    SdrPage* pPage = pChartArea->getSdrPageFromSdrObject();
+    if (!pPage)
+        return;
+
+    // Every fill item is put, so the page holds no fill item of an earlier chart area.
+    const SfxItemSet& rChartAreaSet = pChartArea->GetMergedItemSet();
+    SfxItemSetFixed<XATTR_FILL_FIRST, XATTR_FILL_LAST> aFillSet(*rChartAreaSet.GetPool());
+    for (sal_uInt16 nWhich = XATTR_FILL_FIRST; nWhich <= XATTR_FILL_LAST; ++nWhich)
+        aFillSet.Put(rChartAreaSet.Get(nWhich));
+
+    // The chart builds its shapes anew on every change, and a change of the page fill
+    // invalidates the page, so the fill is put only when it is a new one.
+    SdrPageProperties& rPageProperties = pPage->getSdrPageProperties();
+    if (rPageProperties.GetItemSet() != aFillSet)
+        rPageProperties.PutItemSet(aFillSet);
+}
+
 void formatPage(
       ChartModel& rChartModel
     , const awt::Size& rPageSize
@@ -1308,8 +1336,9 @@ void formatPage(
         tAnySequence aValues;
         PropertyMapper::getMultiPropertyListsFromValueMap( aNames, aValues, aNameValueMap );
 
-        ShapeFactory::createRectangle(
-            xTarget, rPageSize, awt::Point(0, 0), aNames, aValues);
+        rtl::Reference<SvxShapeRect> xChartAreaShape
+            = ShapeFactory::createRectangle(xTarget, rPageSize, awt::Point(0, 0), aNames, aValues);
+        lcl_setChartAreaFillOnPage(xChartAreaShape);
     }
     catch( const cpo::uno::Exception & )
     {

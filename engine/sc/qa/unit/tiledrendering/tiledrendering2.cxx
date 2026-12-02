@@ -1281,6 +1281,55 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testChartTextFollowsDarkMode)
     CPPUNIT_ASSERT(bLightText);
 }
 
+// The automatic font color of a chart is chosen for contrast against the chart area when the chart
+// has a fill of its own, whatever the document background of the view is.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testChartTextOnWhiteChartAreaInDarkMode)
+{
+    const Color aDarkColor(0x1c, 0x1c, 0x1c);
+    {
+        svtools::EditableColorConfig aColorConfig;
+        svtools::ColorConfigValue aValue;
+        aValue.bIsVisible = true;
+        aValue.nColor = aDarkColor;
+        aColorConfig.SetColorValue(svtools::DOCCOLOR, aValue);
+        aColorConfig.AddScheme(u"DarkTest"_ustr);
+    }
+
+    // The chart area and the plot area of this chart are filled white, its text has the
+    // automatic font color
+    ScModelObj* pModelObj = createDoc("chart-white-area.xlsx");
+    ScTestViewCallback aView;
+    const OUString aOldScheme(svtools::EditableColorConfig().GetCurrentSchemeName());
+    comphelper::ScopeGuard aRestoreScheme([this, aOldScheme] {
+        dispatchCommand(
+            mxComponent, u".uno:ChangeTheme"_ustr,
+            comphelper::InitPropertySequence({ { u"NewTheme"_ustr, cpo::uno::Any(aOldScheme) } }));
+    });
+    dispatchCommand(mxComponent, u".uno:ChangeTheme"_ustr,
+                    comphelper::InitPropertySequence(
+                        { { u"NewTheme"_ustr, cpo::uno::Any(u"DarkTest"_ustr) } }));
+
+    const SfxViewShell* pViewShell = SfxViewShell::Current();
+    CPPUNIT_ASSERT(pViewShell);
+    CPPUNIT_ASSERT_EQUAL(aDarkColor, pViewShell->GetColorConfigColor(svtools::DOCCOLOR));
+
+    // The tile shows the chart area above the plot area, where the title is the only thing on the
+    // white fill
+    Bitmap aBitmap = getTile(pModelObj, 4056, 0, 3840, 3840);
+    BitmapScopedReadAccess pAccess(aBitmap);
+    bool bDarkText(false);
+    // Row 0 is the border of the chart area
+    for (tools::Long nY = 4; nY < pAccess->Height() && !bDarkText; ++nY)
+    {
+        for (tools::Long nX = 0; nX < pAccess->Width() && !bDarkText; ++nX)
+            bDarkText = Color(pAccess->GetPixel(nY, nX)).IsDark();
+    }
+
+    // Without the accompanying fix the automatic font color was chosen against the dark
+    // document background, so the title was white on the white chart area
+    CPPUNIT_ASSERT(bDarkText);
+}
+
 // A dark document background is what the view of a session looks like, not what its paper
 // looks like, so the automatic text color of a chart has to be picked for white when the
 // target is a PDF rather than a view.
