@@ -1618,6 +1618,8 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
         const OUString aBatch = extractParameter(aOptions, u"Batch");
         const bool bSuppressDialogs = !aBatch.isEmpty();
 
+        bool const remoteDocument = extractParameter(aOptions, u"RemoteDocument") == "true";
+
         rtl::Reference<KitInteractionHandler> const pInteraction(
             new KitInteractionHandler("load"_ostr, pLib));
         // Take over the interaction handler entry for this URL. A successful
@@ -1723,7 +1725,8 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
             comphelper::makePropertyValue(u"InteractionHandler"_ustr, uno::Reference<task::XInteractionHandler2>(pInteraction)),
             comphelper::makePropertyValue(u"MacroExecutionMode"_ustr, nMacroExecMode),
             comphelper::makePropertyValue(u"AsTemplate"_ustr, false),
-            comphelper::makePropertyValue(u"Silent"_ustr, !aBatch.isEmpty())
+            comphelper::makePropertyValue(u"Silent"_ustr, !aBatch.isEmpty()),
+            comphelper::makePropertyValue(u"RemoteDocument"_ustr, remoteDocument)
         };
         if (!aRecoveredFrom.isEmpty())
         {

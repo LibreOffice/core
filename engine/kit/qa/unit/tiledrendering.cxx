@@ -114,6 +114,7 @@ public:
     void testMultiKeyInput(COKit *pOffice);
     void testSetDocumentPasswordAfterLoad(COKit* pOffice);
     void testSaveTemplateContentUnderMismatchedExtension(COKit* pOffice);
+    void testRemoteDocumentKeepsItsLinks(COKit* pOffice);
 #if 0
     void testOverlay( COKit* pOffice );
 #endif
@@ -158,6 +159,7 @@ void TiledRenderingTest::runAllTests()
         testPaintPartTile( pOffice.get() );
         testDocumentLoadLanguage(pOffice.get());
         testSetDocumentPasswordAfterLoad(pOffice.get());
+        testRemoteDocumentKeepsItsLinks(pOffice.get());
 #if 0
         testOverlay( pOffice.get() );
 #endif
@@ -217,6 +219,24 @@ std::unique_ptr<COKitDocument> TiledRenderingTest::loadDocument( COKit *pOffice,
 
     return std::unique_ptr<COKitDocument>(
         pOffice->documentLoadWithOptions(sDocPath.c_str(), pFilterOptions));
+}
+
+void TiledRenderingTest::testRemoteDocumentKeepsItsLinks(COKit* pOffice) {
+    // Given a document with a linked section, loaded as a document from a remote server:
+    std::unique_ptr<COKitDocument> const document(
+        loadDocument(pOffice, "section-link.fodt", "RemoteDocument=true"));
+    CPPUNIT_ASSERT(document);
+
+    // When all its links are updated:
+    document->postUnoCommand(".uno:UpdateAll", nullptr, false);
+    processEventsToIdle();
+
+    // Then the section still shows the text cached in the document, not the linked file:
+    document->postUnoCommand(".uno:SelectAll", nullptr, false);
+    processEventsToIdle();
+    std::string const text = document->getTextSelection("text/plain;charset=utf-8");
+    CPPUNIT_ASSERT(text.find("Cached text of the section") != std::string::npos);
+    CPPUNIT_ASSERT_EQUAL(std::string::npos, text.find("Text of the linked file"));
 }
 
 void TiledRenderingTest::testDocumentTypes( COKit* pOffice )
