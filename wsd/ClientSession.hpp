@@ -500,6 +500,12 @@ public:
         bool unreadable = false;
     };
 
+    /// Gives a sound, an object with an id, the internal file URL of the sound under urlKey and
+    /// an optional mimeType, the public URL of its file under urlKey. Returns false and leaves
+    /// the object as it is when it has no id or its URL is not a local file.
+    bool publishSound(Poco::JSON::Object::Ptr sound, const std::string& urlKey,
+                      const std::shared_ptr<DocumentBroker>& docBroker);
+
 #if !MOBILEAPP
     /// Takes the source documents named by the slide links the document reports, so that a
     /// source the storage listed no remote link for is still known by its name.

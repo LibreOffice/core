@@ -8268,7 +8268,7 @@ void SdXImpressDocument::getShapeClickAction(const uno::Reference<drawing::XShap
                 OUString aMimeType;
                 if (SdSoundLink(sBookmark).isEmbedded())
                 {
-                    aUrl = getOrCreateClickSoundUrl(*pObject, sBookmark, aMimeType);
+                    aUrl = getOrCreateSoundUrl(sBookmark, aMimeType);
                     if (aMimeType.isEmpty())
                         aMimeType = comphelper::GuessMediaMimeType(aUrl);
                     // The copy has an id, so it can be served in place of the file URL.
@@ -8369,16 +8369,12 @@ OUString SdXImpressDocument::getOrCreateAnimatedGifUrl(const SdrGrafObj& rGraphi
                                                rGraphicObject.GetGraphic());
 }
 
-OUString SdXImpressDocument::getOrCreateClickSoundUrl(const SdrObject& rObject,
-                                                       const OUString& rPackageUrl,
-                                                       OUString& rMimeType) const
+OUString SdXImpressDocument::getOrCreateSoundUrl(const OUString& rPackageUrl,
+                                                  OUString& rMimeType) const
 {
-    const sal_uInt64 nId = rObject.GetUniqueID();
-
-    // Reuse the file while the shape still refers to the same package sound.
-    auto it = maClickSoundCache.find(nId);
-    if (it != maClickSoundCache.end() && it->second.maPackageUrl == rPackageUrl
-        && it->second.mpTempFile)
+    // Every use of the same package sound shares one file.
+    auto it = maSoundCache.find(rPackageUrl);
+    if (it != maSoundCache.end() && it->second.mpTempFile)
     {
         rMimeType = it->second.maMimeType;
         return it->second.maUrl;
@@ -8419,12 +8415,11 @@ OUString SdXImpressDocument::getOrCreateClickSoundUrl(const SdrObject& rObject,
     if (!avmedia::CreateMediaTempFile(xStream, aTempFileUrl, aExtension))
         return OUString();
 
-    ClickSoundTempFile aEntry;
-    aEntry.maPackageUrl = rPackageUrl;
+    SoundTempFile aEntry;
     aEntry.maMimeType = aMimeType;
     aEntry.maUrl = aTempFileUrl;
     aEntry.mpTempFile = std::make_shared<avmedia::MediaTempFile>(aTempFileUrl);
-    maClickSoundCache[nId] = std::move(aEntry);
+    maSoundCache[rPackageUrl] = std::move(aEntry);
     rMimeType = aMimeType;
     return aTempFileUrl;
 }
@@ -8757,6 +8752,28 @@ std::string SdXImpressDocument::getPresentationInfo(bool bAllyState) const
                     {
                         // convert transitionDuration time to ms
                         aJsonWriter.put("transitionDuration", nTransitionDuration * 1000);
+                    }
+                }
+
+                // The sound that starts with the slide. The slideshow plays a sound from inside the
+                // document, as a copy in a file of its own.
+                if (pPage->IsStopSound())
+                    aJsonWriter.put("stopSound", true);
+                else if (pPage->IsSoundOn() && pPage->GetSoundLink().isEmbedded())
+                {
+                    OUString aMimeType;
+                    const OUString aUrl = getOrCreateSoundUrl(pPage->GetSoundFile(), aMimeType);
+                    if (!aUrl.isEmpty())
+                    {
+                        if (aMimeType.isEmpty())
+                            aMimeType = comphelper::GuessMediaMimeType(aUrl);
+                        auto aSoundNode = aJsonWriter.startNode("transitionSound");
+                        // The copy has an id, so it can be served in place of the file URL.
+                        aJsonWriter.put("id", "transitionsound" + sSlideHash);
+                        aJsonWriter.put("url", aUrl);
+                        if (!aMimeType.isEmpty())
+                            aJsonWriter.put("mimeType", aMimeType);
+                        aJsonWriter.put("loop", pPage->IsLoopSound());
                     }
                 }
 
@@ -9259,9 +9276,9 @@ void SdXImpressDocument::dispose()
         mpDoc = nullptr;
     }
 
-    // Drop the extracted animated GIF and click sound files so they are removed from the jail.
+    // Drop the extracted animated GIF and sound files so they are removed from the jail.
     mpAnimatedGifTempFiles.reset();
-    maClickSoundCache.clear();
+    maSoundCache.clear();
 
     // Call the base class dispose() before setting the mbDisposed flag
     // to true.  The reason for this is that if close() has not yet been

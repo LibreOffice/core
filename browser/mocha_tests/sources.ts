@@ -554,6 +554,7 @@
 /// <reference path="../src/slideshow/engine/SourceEventElement.ts" />
 /// <reference path="../src/slideshow/engine/TimerEventQueue.ts" />
 /// <reference path="../src/slideshow/engine/Timing.ts" />
+/// <reference path="../src/slideshow/engine/TransitionSound.ts" />
 /// <reference path="../src/slideshow/engine/tools.ts" />
 /// <reference path="../src/slideshow/engine/activities/AnimationActivity.ts" />
 /// <reference path="../src/slideshow/engine/activities/ActivityBase.ts" />

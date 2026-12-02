@@ -1129,6 +1129,7 @@ COOL_JS_LST =\
     src/slideshow/engine/SourceEventElement.ts \
     src/slideshow/engine/TimerEventQueue.ts \
     src/slideshow/engine/Timing.ts \
+    src/slideshow/engine/TransitionSound.ts \
     src/slideshow/engine/tools.ts \
     src/slideshow/engine/activities/AnimationActivity.ts \
     src/slideshow/engine/activities/ActivityBase.ts \

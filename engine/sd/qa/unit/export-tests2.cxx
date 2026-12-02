@@ -1335,6 +1335,59 @@ CPPUNIT_TEST_FIXTURE(SdExportTest2, testCompatibilityFlagIsDocumentSetting)
                        u"true");
 }
 
+// The slideshow gets the transition sound of a slide inside the document as a temp file, with
+// whether it repeats, and it gets which slide ends the sound. A sound outside the document is
+// left out.
+CPPUNIT_TEST_FIXTURE(SdExportTest2, testSlideTransitionSoundInPresentationInfo)
+{
+    createSdImpressDoc();
+    uno::Reference<drawing::XDrawPagesSupplier> xDrawPagesSupplier(mxComponent,
+                                                                   uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XDrawPages> xDrawPages(xDrawPagesSupplier->getDrawPages(),
+                                                   uno::UNO_SET_THROW);
+    xDrawPages->insertNewByIndex(0);
+    xDrawPages->insertNewByIndex(1);
+
+    OUString aEmbeddedURL;
+    uno::Reference<frame::XModel> xModel(mxComponent, uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(avmedia::EmbedMedia(xModel, createFileURL(u"silence.wav"), aEmbeddedURL));
+    uno::Reference<beans::XPropertySet> xFirstSlide(xDrawPages->getByIndex(0),
+                                                    uno::UNO_QUERY_THROW);
+    xFirstSlide->setPropertyValue(u"Sound"_ustr, uno::Any(aEmbeddedURL));
+    xFirstSlide->setPropertyValue(u"LoopSound"_ustr, uno::Any(true));
+    uno::Reference<beans::XPropertySet> xSecondSlide(xDrawPages->getByIndex(1),
+                                                     uno::UNO_QUERY_THROW);
+    xSecondSlide->setPropertyValue(u"Sound"_ustr,
+                                   uno::Any(u"http://192.0.2.1:12345/music.wav"_ustr));
+    uno::Reference<beans::XPropertySet> xThirdSlide(xDrawPages->getByIndex(2),
+                                                    uno::UNO_QUERY_THROW);
+    xThirdSlide->setPropertyValue(u"Sound"_ustr, uno::Any(true));
+
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    boost::property_tree::ptree aTree;
+    std::stringstream aStream(pXImpressDocument->getPresentationInfo());
+    boost::property_tree::read_json(aStream, aTree);
+    std::vector<boost::property_tree::ptree> aSlides;
+    for (const auto& rSlide : aTree.get_child("slides"))
+        aSlides.push_back(rSlide.second);
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aSlides.size());
+
+    const boost::property_tree::ptree& rSound = aSlides[0].get_child("transitionSound");
+    const std::string aSoundUrl = rSound.get<std::string>("url");
+    CPPUNIT_ASSERT_MESSAGE(aSoundUrl, aSoundUrl.starts_with("file://"));
+    CPPUNIT_ASSERT_MESSAGE(aSoundUrl, aSoundUrl.ends_with(".wav"));
+    CPPUNIT_ASSERT(rSound.get<std::string>("id").starts_with("transitionsound"));
+    CPPUNIT_ASSERT_EQUAL(std::string("audio/x-wav"), rSound.get<std::string>("mimeType"));
+    CPPUNIT_ASSERT_EQUAL(true, rSound.get<bool>("loop"));
+    CPPUNIT_ASSERT(!aSlides[0].get_optional<bool>("stopSound").has_value());
+
+    CPPUNIT_ASSERT(!aSlides[1].get_child_optional("transitionSound"));
+
+    CPPUNIT_ASSERT(!aSlides[2].get_child_optional("transitionSound"));
+    CPPUNIT_ASSERT_EQUAL(true, aSlides[2].get<bool>("stopSound"));
+}
+
 // A click-action sound inside the document package survives saving: the saved package carries
 // the sound stream, the shape refers to it inside the package again after loading, and the
 // slideshow gets the sound as a temp file.

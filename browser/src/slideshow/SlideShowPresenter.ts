@@ -80,6 +80,14 @@ interface Trigger {
 	bounds: DOMRect;
 }
 
+// A sound in the document, as a URL the browser can fetch.
+interface TransitionSoundInfo {
+	url: string;
+	mimeType?: string;
+	// Whether the sound repeats until another transition sound starts or a slide stops it.
+	loop: boolean;
+}
+
 interface SlideInfo {
 	hash: string;
 	index: number;
@@ -104,6 +112,10 @@ interface SlideInfo {
 	transitionLabel: string | undefined;
 	transitionSubtype: string | undefined;
 	transitionFadeColor: string | undefined;
+	// The sound that starts when the slide shows.
+	transitionSound?: TransitionSoundInfo;
+	// Whether the slide ends the transition sound that is playing.
+	stopSound?: boolean;
 	background: {
 		isCustom: boolean;
 		fillColor: string;

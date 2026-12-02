@@ -283,16 +283,15 @@ private:
     /// Extracted animated GIF files, keyed by the graphic object's unique id.
     mutable std::unique_ptr<avmedia::AnimatedGifTempFiles> mpAnimatedGifTempFiles;
 
-    struct ClickSoundTempFile
+    struct SoundTempFile
     {
-        OUString maPackageUrl;
         OUString maMimeType;
         OUString maUrl;
         std::shared_ptr<avmedia::MediaTempFile> mpTempFile;
     };
 
-    /// Extracted click-action sounds, keyed by the shape's unique id.
-    mutable std::unordered_map<sal_uInt64, ClickSoundTempFile> maClickSoundCache;
+    /// Sounds copied out of the document package, keyed by their URL in the package.
+    mutable std::unordered_map<OUString, SoundTempFile> maSoundCache;
 
     /// Vector content state, keyed by the GUID of the page it belongs to, which is also the
     /// page's part id. The state stays with the page when pages are inserted, removed or moved
@@ -375,9 +374,8 @@ private:
     /// Creates file URL of the animated GIF extracted from rGraphicObject
     OUString getOrCreateAnimatedGifUrl(const SdrGrafObj& rGraphicObject) const;
 
-    /// Creates file URL of the click action sound copied out of the document package
-    OUString getOrCreateClickSoundUrl(const SdrObject& rObject, const OUString& rPackageUrl,
-                                      OUString& rMimeType) const;
+    /// Creates file URL of the sound copied out of the document package
+    OUString getOrCreateSoundUrl(const OUString& rPackageUrl, OUString& rMimeType) const;
 
     void getShapeClickAction(const cpo::uno::Reference<css::drawing::XShape>& xShape,
                              ::tools::JsonWriter& rJsonWriter) const;

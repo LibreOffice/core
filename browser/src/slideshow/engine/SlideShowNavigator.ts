@@ -28,6 +28,7 @@ class SlideShowNavigator {
 	private isSlideLoading: boolean = false;
 	private isEffectPending: boolean = false;
 	private soundPlayer: HTMLAudioElement = null;
+	private transitionSound = new TransitionSound();
 	// Covers the slide while the screen is blanked with B or W.
 	private blankScreenOverlay: HTMLDivElement = null;
 	private pausedForBlankScreen: boolean = false;
@@ -487,6 +488,9 @@ class SlideShowNavigator {
 				}
 			}
 
+			this.transitionSound.showSlide(
+				this.theMetaPres.getMetaSlideByIndex(this.currentSlide).info,
+			);
 			this.slideShowHandler.displaySlide(
 				this.currentSlide,
 				this.prevSlide,
@@ -544,6 +548,7 @@ class SlideShowNavigator {
 
 	endPresentation(force: boolean = false) {
 		this.stopSound();
+		this.transitionSound.stop();
 		this.presenter.endPresentation(force);
 	}
 

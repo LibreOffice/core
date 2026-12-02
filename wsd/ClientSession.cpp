@@ -5128,6 +5128,22 @@ std::string ClientSession::registerEmbeddedMedia(const std::shared_ptr<DocumentB
     return createMediaURI("media", id);
 }
 
+bool ClientSession::publishSound(Poco::JSON::Object::Ptr sound, const std::string& urlKey,
+                                 const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    const std::string id = JsonUtil::getJSONValue<std::string>(sound, "id");
+    const std::string url = JsonUtil::getJSONValue<std::string>(sound, urlKey);
+    if (id.empty() || !Util::toLower(url).starts_with("file://"))
+        return false;
+
+    std::string mimeType = JsonUtil::getJSONValue<std::string>(sound, "mimeType");
+    if (mimeType.empty())
+        mimeType = "application/octet-stream";
+
+    sound->set(urlKey, registerEmbeddedMedia(docBroker, id, url, mimeType));
+    return true;
+}
+
 bool ClientSession::publishAnimatedGifs(const Poco::JSON::Array::Ptr& gifs,
                                         const std::shared_ptr<DocumentBroker>& docBroker)
 {
@@ -5262,27 +5278,21 @@ bool ClientSession::handlePresentationInfo(const std::shared_ptr<Message>& paylo
                                 JsonUtil::getObject(interactions, index);
                             Poco::JSON::Object::Ptr clickAction =
                                 interaction->getObject("clickAction");
-                            if (clickAction.isNull() ||
-                                JsonUtil::getJSONValue<std::string>(clickAction, "action") !=
-                                    "sound")
-                                continue;
-
-                            const std::string id =
-                                JsonUtil::getJSONValue<std::string>(clickAction, "id");
-                            const std::string url =
-                                JsonUtil::getJSONValue<std::string>(clickAction, "sound");
-                            if (id.empty() || !Util::toLower(url).starts_with("file://"))
-                                continue;
-
-                            std::string mimeType =
-                                JsonUtil::getJSONValue<std::string>(clickAction, "mimeType");
-                            if (mimeType.empty())
-                                mimeType = "application/octet-stream";
-
-                            clickAction->set("sound",
-                                             registerEmbeddedMedia(docBroker, id, url, mimeType));
-                            modified = true;
+                            if (!clickAction.isNull() &&
+                                JsonUtil::getJSONValue<std::string>(clickAction, "action") ==
+                                    "sound" &&
+                                publishSound(clickAction, "sound", docBroker))
+                                modified = true;
                         }
+                    }
+
+                    // The client only gets a transition sound that it can fetch.
+                    Poco::JSON::Object::Ptr transitionSound = slide->getObject("transitionSound");
+                    if (!transitionSound.isNull())
+                    {
+                        if (!publishSound(transitionSound, "url", docBroker))
+                            slide->remove("transitionSound");
+                        modified = true;
                     }
                 }
             }
