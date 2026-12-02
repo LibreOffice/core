@@ -1263,7 +1263,7 @@ auto CurlProcessor::ProcessRequest(
     ::std::pair<::std::vector<OUString> const&, DAVResource&> const* const pRequestedHeaders)
     -> void
 {
-    if (HostFilter::isForbidden(rURI.GetHost()))
+    if (HostFilter::isForbidden(rURI.GetHost()) || HostFilter::isOutsideScope(rURI.GetURI()))
     {
         SAL_WARN("ucb.ucp.webdav.curl", "Access denied to host: " << rURI.GetHost());
         throw cpo::uno::RuntimeException(u"access to host denied"_ustr);

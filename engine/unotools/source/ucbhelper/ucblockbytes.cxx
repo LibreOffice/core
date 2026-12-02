@@ -24,6 +24,7 @@
 #include <salhelper/condition.hxx>
 #include <osl/thread.hxx>
 #include <osl/diagnose.h>
+#include <tools/hostfilter.hxx>
 #include <tools/urlobj.hxx>
 #include <tools/solar.h>
 #include <ucbhelper/interactionrequest.hxx>
@@ -61,6 +62,7 @@
 #include <ucbhelper/content.hxx>
 #include <unotools/tempfile.hxx>
 #include <mutex>
+#include <optional>
 #include <utility>
 
 using namespace ::cpo::uno;
@@ -296,6 +298,9 @@ private:
 
     Command                           m_aArg;
     ::ucbhelper::Content              m_aContent;
+
+    // The HostFilter scope origin of the thread that creates this:
+    std::optional<OUString> const m_scopeOrigin;
 };
 
 class ModeratorsActiveDataStreamer
@@ -435,7 +440,8 @@ Moderator::Moderator(
           new UcbTaskEnvironment(
               xInteract.is() ? new ModeratorsInteractionHandler(*this) : nullptr,
               nullptr),
-          comphelper::getProcessComponentContext())
+          comphelper::getProcessComponentContext()),
+      m_scopeOrigin(HostFilter::getScopeOrigin())
 {
     // now exchange the whole data sink stuff
     // with a thread safe version
@@ -571,6 +577,12 @@ void Moderator::setInputStream(const Reference<XInputStream> &rxInputStream)
 void Moderator::run()
 {
     osl_setThreadName("utl::Moderator");
+
+    // The HostFilter checks on this thread apply the scope of the thread that created this:
+    std::optional<HostFilter::Scope> scope;
+    if (m_scopeOrigin) {
+        scope.emplace(*m_scopeOrigin);
+    }
 
     ResultType  aResultType;
     Any         aResult;

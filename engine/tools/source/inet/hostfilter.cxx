@@ -11,6 +11,7 @@
 #include <tools/urlobj.hxx>
 #include <osl/file.hxx>
 #include <sal/log.hxx>
+#include <cassert>
 #include <charconv>
 #include <cstring>
 #include <regex>
@@ -103,6 +104,16 @@ bool prefixEqual(const unsigned char* pA, const unsigned char* pB, int nPrefixLe
 
     const unsigned char nMask = static_cast<unsigned char>(0xff << (8 - nRemainingBits));
     return (pA[nFullBytes] & nMask) == (pB[nFullBytes] & nMask);
+}
+
+thread_local HostFilter::Scope const * currentScope = nullptr;
+
+sal_uInt32 effectivePort(INetURLObject const & url) {
+    if (auto const port = url.GetPort(); port != 0) {
+        return port;
+    } else {
+        return url.GetProtocol() == INetProtocol::Https ? 443 : 80;
+    }
 }
 }
 
@@ -214,6 +225,15 @@ static bool isDocumentHost(const OUString& rHost)
 
 bool HostFilter::isForbidden(const OUString& rHost)
 {
+    for (auto scope = currentScope; scope != nullptr; scope = scope->previous_) {
+        INetURLObject const origin(scope->origin_);
+        if (origin.GetProtocol() == INetProtocol::NotValid
+            || !origin.GetHost().equalsIgnoreAsciiCase(rHost))
+        {
+            return true;
+        }
+    }
+
     if (!g_AllowlistConfigured)
         return false;
 
@@ -289,6 +309,10 @@ void HostFilter::setAllowedExtRefPaths(const char* sPaths)
 
 bool HostFilter::isFileUrlForbidden(const OUString& rFileUrl)
 {
+    if (isOutsideScope(rFileUrl)) {
+        return true;
+    }
+
     if (!g_AllowedExtRefPathsConfigured)
         return false;
 
@@ -313,11 +337,56 @@ bool HostFilter::isFileUrlForbidden(const OUString& rFileUrl)
 
 bool HostFilter::isUrlForbidden(const OUString& rUrl)
 {
+    if (isOutsideScope(rUrl)) {
+        return true;
+    }
+
     INetURLObject aURLObject(rUrl);
     // A file URL is decided by the allowed paths alone.
     return aURLObject.IsExoticProtocol()
            || (aURLObject.GetProtocol() != INetProtocol::File && isForbidden(aURLObject.GetHost()))
            || isFileUrlForbidden(rUrl);
+}
+
+HostFilter::Scope::Scope(OUString const & origin): origin_(origin), previous_(currentScope) {
+    currentScope = this;
+}
+
+HostFilter::Scope::~Scope() {
+    assert(currentScope == this);
+    currentScope = previous_;
+}
+
+bool HostFilter::isOutsideScope(std::u16string_view url) {
+    if (currentScope == nullptr) {
+        return false;
+    }
+    INetURLObject const object(url);
+    if (object.GetProtocol() != INetProtocol::Http && object.GetProtocol() != INetProtocol::Https) {
+        return true;
+    }
+    for (auto scope = currentScope; scope != nullptr; scope = scope->previous_) {
+        INetURLObject const origin(scope->origin_);
+        if (origin.GetProtocol() != object.GetProtocol()
+            || !origin.GetHost().equalsIgnoreAsciiCase(object.GetHost())
+            || effectivePort(origin) != effectivePort(object))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::optional<OUString> HostFilter::getScopeOrigin() {
+    if (currentScope == nullptr) {
+        return {};
+    }
+    for (auto scope = currentScope->previous_; scope != nullptr; scope = scope->previous_) {
+        if (scope->origin_ != currentScope->origin_) {
+            return OUString();
+        }
+    }
+    return currentScope->origin_;
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

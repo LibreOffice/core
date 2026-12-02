@@ -10,6 +10,8 @@
 #ifndef INCLUDED_TOOLS_HOSTFILTER_HXX
 #define INCLUDED_TOOLS_HOSTFILTER_HXX
 
+#include <optional>
+
 #include <rtl/ustring.hxx>
 #include <tools/toolsdllapi.h>
 
@@ -61,6 +63,33 @@ public:
     /// Return true when rUrl has an exotic protocol, is a file URL that isFileUrlForbidden, or is
     /// any other URL whose host isForbidden.
     static bool isUrlForbidden(const OUString& rUrl);
+
+    // While a Scope exists, the checks on its thread also forbid every URL other than an http or
+    // https URL with the scope's origin (same scheme, host and port), and every host other than the
+    // origin's host (an empty or invalid origin allows none, and nested scopes all apply):
+    class TOOLS_DLLPUBLIC Scope {
+    public:
+        explicit Scope(OUString const & origin);
+
+        ~Scope();
+
+        Scope(Scope const &) = delete;
+
+        Scope & operator =(Scope const &) = delete;
+
+    private:
+        friend class HostFilter;
+
+        OUString const origin_;
+        Scope const * const previous_;
+    };
+
+    // Whether a Scope on this thread forbids url:
+    static bool isOutsideScope(std::u16string_view url);
+
+    // The origin for a Scope on another thread to forbid what the Scopes on this thread forbid
+    // together (empty when they forbid every URL), or none when this thread has no Scope:
+    static std::optional<OUString> getScopeOrigin();
 };
 
 #endif
