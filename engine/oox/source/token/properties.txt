@@ -391,6 +391,7 @@ LinkNumberFormatToSource
 LinkURL
 LoadReadonly
 LookUpLabels
+LoopSound
 MajorTickmarks
 MarkPosition
 MaxFieldCount

@@ -223,14 +223,25 @@ public:
 
 namespace
 {
-void WriteSndAc(const FSHelperPtr& pFS, const OUString& sSoundRelId, const OUString& sSoundName)
+// The sound of a slide transition: either the end of the sound that is playing, or the start of the
+// sound sSoundRelId names, which repeats until another sound starts when bLoopSound is set. Writes
+// nothing when there is neither.
+void WriteSndAc(const FSHelperPtr& pFS, const OUString& sSoundRelId, const OUString& sSoundName,
+                bool bLoopSound, bool bStopSound)
 {
+        if (!bStopSound && sSoundRelId.isEmpty())
+            return;
+
         pFS->startElementNS(XML_p, XML_sndAc);
-        pFS->startElementNS(XML_p, XML_stSnd);
-        pFS->singleElementNS(XML_p, XML_snd, FSNS(XML_r, XML_embed),
-                             sax_fastparser::UseIf(sSoundRelId, !sSoundRelId.isEmpty()), XML_name,
-                             sax_fastparser::UseIf(sSoundName, !sSoundName.isEmpty()));
-        pFS->endElement(FSNS(XML_p, XML_stSnd));
+        if (bStopSound)
+            pFS->singleElementNS(XML_p, XML_endSnd);
+        else
+        {
+            pFS->startElementNS(XML_p, XML_stSnd, XML_loop, sax_fastparser::UseIf("1", bLoopSound));
+            pFS->singleElementNS(XML_p, XML_snd, FSNS(XML_r, XML_embed), sSoundRelId, XML_name,
+                                 sax_fastparser::UseIf(sSoundName, !sSoundName.isEmpty()));
+            pFS->endElement(FSNS(XML_p, XML_stSnd));
+        }
         pFS->endElement(FSNS(XML_p, XML_sndAc));
 }
 
@@ -1727,6 +1738,8 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
     OUString sSoundUrl;
     OUString sSoundRelId;
     OUString sSoundName;
+    bool bLoopSound = false;
+    bool bStopSound = false;
 
     if (ImplGetPropertyValue(mXPagePropSet, u"TransitionType"_ustr) && (mAny >>= nTransitionType) &&
             ImplGetPropertyValue(mXPagePropSet, u"TransitionSubtype"_ustr) && (mAny >>= nTransitionSubtype))
@@ -1749,7 +1762,11 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
             sSoundUrl = xSound->getURL();
             embedEffectAudio(pFS, sSoundUrl, sSoundRelId, sSoundName);
         }
+        else
+            mAny >>= bStopSound;
     }
+    if (!sSoundRelId.isEmpty() && ImplGetPropertyValue(mXPagePropSet, u"LoopSound"_ustr))
+        mAny >>= bLoopSound;
 
     bool bOOXmlSpecificTransition = false;
 
@@ -1947,7 +1964,7 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
 
     // check if we resolved what transition to export, or a time or a sound is set
     if (!nPPTTransitionType && !bOOXmlSpecificTransition && !isNonDefaultTransitionDurationSet
-        && advanceTiming == -1 && sSoundRelId.isEmpty())
+        && advanceTiming == -1 && sSoundRelId.isEmpty() && !bStopSound)
     {
         return;
     }
@@ -2121,8 +2138,7 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
                 XML_thruBlk, pThruBlk);
         }
 
-        if (!sSoundRelId.isEmpty())
-            WriteSndAc(pFS, sSoundRelId, sSoundName);
+        WriteSndAc(pFS, sSoundRelId, sSoundName, bLoopSound, bStopSound);
 
         pFS->endElement(FSNS(XML_p, XML_transition));
 
@@ -2143,8 +2159,7 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
                              XML_thruBlk, pThruBlk);
     }
 
-    if (!sSoundRelId.isEmpty())
-        WriteSndAc(pFS, sSoundRelId, sSoundName);
+    WriteSndAc(pFS, sSoundRelId, sSoundName, bLoopSound, bStopSound);
 
     pFS->endElementNS(XML_p, XML_transition);
 

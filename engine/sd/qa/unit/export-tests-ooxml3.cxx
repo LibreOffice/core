@@ -1249,6 +1249,30 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testTdf44223)
     assertXPath(pRels1, "//rels:Relationship[@Id='rId1']", "Target", u"../media/audio1.wav");
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testSlideTransitionSoundLoopAndStop)
+{
+    // A transition sound that repeats until the next sound, and a slide that ends the sound that
+    // is playing, both keep doing so after a save.
+    createSdImpressDoc("pptx/tdf44223.pptx");
+    uno::Reference<beans::XPropertySet> xFirstSlide(getPage(0), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xSecondSlide(getPage(1), uno::UNO_QUERY_THROW);
+    xFirstSlide->setPropertyValue(u"Sound"_ustr, uno::Any(true));
+    xSecondSlide->setPropertyValue(u"LoopSound"_ustr, uno::Any(true));
+
+    saveAndReload(TestFilter::PPTX);
+
+    // Each slide has its transition twice, for readers with and without the newer transitions.
+    xmlDocUniquePtr pFirstSlide = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pFirstSlide, "//p:transition/p:sndAc/p:endSnd", 2);
+    xmlDocUniquePtr pSecondSlide = parseExport(u"ppt/slides/slide2.xml"_ustr);
+    assertXPath(pSecondSlide, "//p:transition/p:sndAc/p:stSnd[@loop='1']", 2);
+
+    xFirstSlide.set(getPage(0), uno::UNO_QUERY_THROW);
+    xSecondSlide.set(getPage(1), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(true, xFirstSlide->getPropertyValue(u"Sound"_ustr).get<bool>());
+    CPPUNIT_ASSERT_EQUAL(true, xSecondSlide->getPropertyValue(u"LoopSound"_ustr).get<bool>());
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testtdf169706_invalid_audio_link)
 {
     createSdImpressDoc("odp/tdf169706_invalid_audio_link.odp");

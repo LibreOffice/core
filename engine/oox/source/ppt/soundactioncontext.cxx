@@ -55,6 +55,13 @@ namespace oox::ppt {
         if ( !isCurrentElement( PPT_TOKEN( sndAc ) ) )
             return;
 
+        // The slide ends the sound that is still playing from an earlier slide.
+        if (mbStopSound)
+        {
+            maSlideProperties.setProperty(PROP_Sound, true);
+            return;
+        }
+
         if( !mbHasStartSound )
             return;
 
@@ -75,6 +82,7 @@ namespace oox::ppt {
         {
             maSlideProperties.setProperty( PROP_Sound, url);
             maSlideProperties.setProperty( PROP_SoundOn, true);
+            maSlideProperties.setProperty(PROP_LoopSound, mbLoopSound);
         }
     }
 
