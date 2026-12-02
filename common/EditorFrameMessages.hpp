@@ -53,6 +53,13 @@ inline constexpr std::string_view REFUSED_UNO_COMMANDS[] = {
 // target in the document for .uno:OpenHyperlink):
 inline constexpr std::string_view FILE_ARGUMENTS[] = { "filename", "linkname", "url" };
 
+// The paste formats (as lower-case MIME types without parameters) that the editor page sends (none
+// of them a file name or an address for the engine to read):
+inline constexpr std::string_view PASTE_FORMATS[] = {
+    "image/bmp",     "image/gif", "image/jpeg",    "image/png",
+    "image/svg+xml", "text/html", "text/markdown", "text/plain",
+};
+
 /// Bridge calls the editor page makes, by name.
 /// TODO: Qt's CloudAccountPage::callBridge handles these by name; let it use this list too.
 inline constexpr std::string_view ALLOWED_BRIDGE_CALLS[] = {
@@ -196,6 +203,25 @@ inline bool isAllowed(const std::string& message)
     if (command == "linkedfile" && !tokens.equals(1, "list")) {
         LOG_WRN("editor frame: refused: linkedfile other than list names a local file");
         return false;
+    }
+
+    if (command == "paste") {
+        // The MIME type as the kit reads it, from the second token of the first line:
+        StringVector const firstLine
+            = StringVector::tokenize(message.substr(0, message.find('\n')));
+        std::string mimeType;
+        if (firstLine.size() > 1) {
+            COOLProtocol::getTokenString(firstLine[1], "mimetype", mimeType);
+        }
+        std::string const format = Util::toLower(mimeType.substr(0, mimeType.find(';')));
+        if (std::find(std::begin(PASTE_FORMATS), std::end(PASTE_FORMATS), format)
+            == std::end(PASTE_FORMATS))
+        {
+            LOG_WRN("editor frame: refused: paste of " << mimeType << " is not of a listed format");
+            return false;
+        }
+
+        return true;
     }
 
     if (command == "saveas")

@@ -25,6 +25,10 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST(testLinkUpdateRefused);
     CPPUNIT_TEST(testLinkUpdateCommandsRefused);
     CPPUNIT_TEST(testLinkedFileSourceRefused);
+    CPPUNIT_TEST(testPasteOfFileNameRefused);
+    CPPUNIT_TEST(testPasteOfAddressRefused);
+    CPPUNIT_TEST(testPasteOfUnlistedFormatRefused);
+    CPPUNIT_TEST(testPasteOfContentAllowed);
     CPPUNIT_TEST(testCommandWithKelvinSignRefused);
     CPPUNIT_TEST(testUnlistedMixedCaseCommandRefused);
     CPPUNIT_TEST(testMessageWithNulByteRefused);
@@ -68,6 +72,47 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(!EditorFrameMessages::isAllowed(
             "linkedfile source id=a.odt file=file%3A%2F%2F%2Ftmp%2Fa.odt"));
+    }
+
+    void testPasteOfFileNameRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "paste mimetype=application/x-openoffice-file;windows_formatname=\"FileNameW\"\n"
+            "/tmp/a.png"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "paste mimetype=Application/X-OpenOffice-File;windows_formatname=\"FileNameW\"\n"
+            "/tmp/a.png"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "paste mimetype=application/x-openoffice-filelist;windows_formatname=\"FileList\"\n"
+            "/tmp/a.png"));
+        LOK_ASSERT(
+            !EditorFrameMessages::isAllowed("paste mimetype=text/uri-list\nfile:///tmp/a.png"));
+    }
+
+    void testPasteOfAddressRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "paste mimetype=text/uri-list\nhttps://example.com/a.png"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "paste mimetype=application/x-openoffice-inet-image;"
+            "windows_formatname=\"SO-INet-Image\"\nhttps://example.com/a.png"));
+    }
+
+    void testPasteOfUnlistedFormatRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("paste mimetype=text/rtf\n{\\rtf1 a}"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("paste mimetype=text/html-x\n<p>a</p>"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("paste\n<p>a</p>"));
+    }
+
+    void testPasteOfContentAllowed() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(EditorFrameMessages::isAllowed("paste mimetype=text/html\n<p>a</p>"));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("paste mimetype=text/plain;charset=utf-8\na"));
+        LOK_ASSERT(
+            EditorFrameMessages::isAllowed("paste mimetype=text/markdown;charset=utf-8\n*a*"));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("paste mimetype=image/png\niVBORw0KGgo="));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("paste mimetype=image/svg+xml\nPHN2Zz4="));
     }
 
     void testCommandWithKelvinSignRefused() {
