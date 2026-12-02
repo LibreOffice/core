@@ -22,6 +22,8 @@
 class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST_SUITE(EditorFrameMessagesTests);
     CPPUNIT_TEST(testLinkUpdateRefused);
+    CPPUNIT_TEST(testLinkUpdateCommandsRefused);
+    CPPUNIT_TEST(testLinkedFileSourceRefused);
     CPPUNIT_TEST(testCommandWithKelvinSignRefused);
     CPPUNIT_TEST(testUnlistedMixedCaseCommandRefused);
     CPPUNIT_TEST(testUnoFileArgumentRefused);
@@ -36,6 +38,23 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     void testLinkUpdateRefused() {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(!EditorFrameMessages::isAllowed("allowlinkupdate"));
+    }
+
+    void testLinkUpdateCommandsRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:UpdateAllLinks"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:updatealllinks"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:Update%41llLinks"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:UpdateTableLinks?Name:string=x"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:LinkDialog"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:EditLinks"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:ManageLinks"));
+    }
+
+    void testLinkedFileSourceRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed(
+            "linkedfile source id=a.odt file=file%3A%2F%2F%2Ftmp%2Fa.odt"));
     }
 
     void testCommandWithKelvinSignRefused() {
@@ -85,6 +104,8 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
         LOK_ASSERT(EditorFrameMessages::isAllowed("switchToServerMode"));
         LOK_ASSERT(EditorFrameMessages::isAllowed("getBundledFile [\"device-desktop.css\"]"));
         LOK_ASSERT(EditorFrameMessages::isAllowed("uno .uno:Bold"));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("uno .uno:UpdateAll"));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("linkedfile list"));
     }
 
     void testCanCallTheAccountStore() {

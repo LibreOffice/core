@@ -42,6 +42,12 @@ inline constexpr std::string_view REFUSED_COMMANDS[] = {
     "newdoc",          "opendoc",    "openremote",        "removecloudaccount",
 };
 
+// UNO commands (by name in lower case) that update the links of the document, or open the dialog
+// that does, without the user's consent:
+inline constexpr std::string_view REFUSED_UNO_COMMANDS[] = {
+    "editlinks", "linkdialog", "managelinks", "updatealllinks", "updatetablelinks",
+};
+
 /// Bridge calls the editor page makes, by name.
 /// TODO: Qt's CloudAccountPage::callBridge handles these by name; let it use this list too.
 inline constexpr std::string_view ALLOWED_BRIDGE_CALLS[] = {
@@ -55,6 +61,25 @@ inline constexpr std::string_view ALLOWED_BRIDGE_CALLS[] = {
 inline constexpr std::string_view FILE_SCHEMES[] = {
     "file:", "ftp:", "sftp:", "smb:", "vnd.sun.star.",
 };
+
+// The text with each URL escape %XX of an ASCII character replaced by that character:
+inline std::string decodePercentEscapes(std::string_view text) {
+    std::string decoded;
+    for (std::size_t i = 0; i != text.size(); ++i) {
+        if (text[i] == '%' && text.size() - i >= 3) {
+            unsigned value = 0;
+            char const * const digits = text.data() + i + 1;
+            auto const [end, error] = std::from_chars(digits, digits + 2, value, 16);
+            if (error == std::errc() && end == digits + 2 && value < 0x80) {
+                decoded.push_back(value);
+                i += 2;
+                continue;
+            }
+        }
+        decoded.push_back(text[i]);
+    }
+    return decoded;
+}
 
 // The text with each JSON escape \uXXXX of an ASCII character replaced by that character (as a JSON
 // parser reads them, so that a URL scheme spelled with such escapes is found too):
@@ -134,6 +159,11 @@ inline bool isAllowed(const std::string& message)
         return true;
     }
 
+    if (command == "linkedfile" && !tokens.equals(1, "list")) {
+        LOG_WRN("editor frame: refused: linkedfile other than list names a local file");
+        return false;
+    }
+
     if (command == "saveas")
     {
         std::string url;
@@ -156,6 +186,15 @@ inline bool isAllowed(const std::string& message)
         if (!unoCommand.starts_with(".uno:"))
         {
             LOG_WRN("editor frame: refused: uno " << unoCommand << " is a script or a macro");
+            return false;
+        }
+
+        std::string const name
+            = Util::toLower(decodePercentEscapes(COOLProtocol::getUnoCommandName(unoCommand)));
+        if (std::find(std::begin(REFUSED_UNO_COMMANDS), std::end(REFUSED_UNO_COMMANDS), name)
+            != std::end(REFUSED_UNO_COMMANDS))
+        {
+            LOG_WRN("editor frame: refused: uno " << unoCommand << " updates the document's links");
             return false;
         }
 
