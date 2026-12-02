@@ -374,10 +374,6 @@
 	margin-inline: 4px;
 }
 
-.main-nav:not(.hasnotebookbar) ~ #closebuttonwrapper {
-	height: 38px;
-}
-
 #closebutton {
 	width: 100%;
 	height: 100% !important;
@@ -386,10 +382,6 @@
 
 [data-theme='dark'] #closebutton {
 	filter: invert(1);
-}
-
-.main-nav:not(.hasnotebookbar) ~ #closebuttonwrapper #closebutton {
-	background: url('images/closedoc.svg') no-repeat center/35px !important;
 }
 
 #closebutton:hover {
