@@ -393,7 +393,13 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	getPlainTextContent: function() {
-		return 	this._textArea.textContent;
+		if (!this._textArea.querySelector('.caret-stop'))
+			return this._textArea.textContent;
+		let text = '';
+		const walker = this._createTextWalker();
+		for (let node = walker.nextNode(); node; node = walker.nextNode())
+			text += node.data;
+		return text;
 	},
 
 	getHTML: function() {
@@ -1863,6 +1869,12 @@ window.L.TextInput = window.L.Layer.extend({
 					return -2;
 			}
 		}
+		// in a caret stop: before it
+		if (this._isCaretStop(node.parentNode)) {
+			offset = Array.prototype.indexOf.call(node.parentNode.parentNode.childNodes,
+				node.parentNode);
+			node = node.parentNode.parentNode;
+		}
 		if (node.nodeType !== Node.TEXT_NODE) {
 			// beside an image the caret is between elements: count the text before it
 			if (node === this._textArea || !this._textArea.contains(node))
@@ -1870,10 +1882,10 @@ window.L.TextInput = window.L.Layer.extend({
 			const before = document.createRange();
 			before.setStart(this._textArea, 0);
 			before.setEnd(node, offset);
-			return before.toString().length;
+			return this._getTextLength(before);
 		}
 
-		var walker = document.createTreeWalker(this._textArea, NodeFilter.SHOW_TEXT);
+		const walker = this._createTextWalker();
 		var currentNode = walker.nextNode();
 		var pos = 0;
 		while (currentNode) {
@@ -1960,7 +1972,7 @@ window.L.TextInput = window.L.Layer.extend({
 		var startContainer = null;
 		let endContainer = null;
 		let lastNode = null;
-		var walker = document.createTreeWalker(this._textArea, NodeFilter.SHOW_TEXT);
+		const walker = this._createTextWalker();
 		var currentNode = walker.nextNode(); // first text node in <div>
 		var pos = 0;
 		// walker iterates over text nodes only
@@ -2000,6 +2012,8 @@ window.L.TextInput = window.L.Layer.extend({
 
 		if (start === end)
 			this._placeBesideAnchoredImages(range, start);
+		else
+			this._removeCaretStops(null);
 
 		// Get the selection object and add the range to it
 		if (backward) // the caret at the start
@@ -2017,7 +2031,7 @@ window.L.TextInput = window.L.Layer.extend({
 			const before = document.createRange();
 			before.setStart(this._textArea, 0);
 			before.setEndBefore(image);
-			return before.toString().length === pos;
+			return this._getTextLength(before) === pos;
 		});
 	},
 
@@ -2027,6 +2041,7 @@ window.L.TextInput = window.L.Layer.extend({
 		const images = this._getAnchoredImagesAt(pos);
 		if (!images.length) {
 			this._anchoredImageStop = null; // the caret left it
+			this._removeCaretStops(null);
 			return;
 		}
 		const index = this._chooseAnchoredImageStop(pos, images);
@@ -2079,36 +2094,122 @@ window.L.TextInput = window.L.Layer.extend({
 			return;
 		const images = this._getAnchoredImagesAt(pos);
 		if (images.length)
-			this._selectAmongAnchoredImages(images, forward ? images.length : 0);
+			this._selectAmongAnchoredImages(images, forward ? images.length : 0, !forward);
 	},
 
-	_selectAmongAnchoredImages: function(images, index) {
+	_selectAmongAnchoredImages: function(images, index, deleting) {
 		const range = document.createRange();
-		this._setRangeAmongAnchoredImages(range, images, index);
+		this._setRangeAmongAnchoredImages(range, images, index, deleting);
 		const selection = window.getSelection();
 		selection.removeAllRanges();
 		selection.addRange(range);
 	},
 
-	// collapsed after index of the images
-	_setRangeAmongAnchoredImages: function(range, images, index) {
-		// Firefox reports no caret move to the point between the text and the image
+	// collapsed after index of the images; for deleting, outside any caret stop
+	_setRangeAmongAnchoredImages: function(range, images, index, deleting) {
+		// Firefox reports a caret move only in a text node
 		const text = index === 0 ? this._getTextEndingBefore(images[0]) : null;
-		if (text)
+		let stop = null;
+		if (text) {
 			range.setStart(text, text.length);
-		else if (index === 0)
+		} else if (index === 0 && !deleting && this._usesCaretStops()) {
+			stop = this._getCaretStopBefore(images[0]);
+			range.setStart(stop.firstChild, stop.firstChild.length);
+		} else if (index === 0) {
 			range.setStartBefore(images[0]);
-		else
+		} else {
 			range.setStartAfter(images[index - 1]);
+		}
 		range.collapse(true);
+		this._removeCaretStops(stop);
 	},
 
-	// the text node ending right before node, outside any non-editable element
+	// the text node ending right before node, in plain formatting only: the end of a link's text
+	// is the end of the link's line for Orca
 	_getTextEndingBefore: function(node) {
 		let last = node.previousSibling;
-		while (last && last.nodeType === Node.ELEMENT_NODE && last.contentEditable !== 'false')
+		while (last && last.nodeType === Node.ELEMENT_NODE && last.tagName === 'SPAN'
+			&& [...last.attributes].every((attribute) => attribute.name === 'class')
+			&& !this._isCaretStop(last))
 			last = last.lastChild;
 		return last && last.nodeType === Node.TEXT_NODE && last.length ? last : null;
+	},
+
+	// where _setRangeAmongAnchoredImages puts it before the images
+	_isCaretPlacedBeforeAnchoredImages: function(images) {
+		const selection = window.getSelection();
+		if (!selection.rangeCount)
+			return false;
+		const caret = selection.getRangeAt(0);
+		const node = caret.startContainer;
+		if (this._isCaretStop(node.parentNode))
+			return node.parentNode.nextSibling === images[0];
+		const text = this._getTextEndingBefore(images[0]);
+		if (!text) { // before the element, outside any link
+			return !this._usesCaretStops() && node.childNodes[caret.startOffset] === images[0];
+		}
+		return node === text && caret.startOffset === text.length;
+	},
+
+	// other browsers report a caret move before an element too
+	_usesCaretStops: function() {
+		return window.L.Browser.gecko;
+	},
+
+	// a zero-width space right before the image, which no document position has
+	_getCaretStopBefore: function(image) {
+		const previous = image.previousSibling;
+		if (this._isCaretStop(previous) && previous.firstChild)
+			return previous;
+		const stop = document.createElement('span');
+		stop.className = 'caret-stop';
+		stop.textContent = '​'; // ZERO WIDTH SPACE
+		image.before(stop);
+		return stop;
+	},
+
+	_isCaretStop: function(node) {
+		return !!node && node.nodeType === Node.ELEMENT_NODE
+			&& node.classList.contains('caret-stop');
+	},
+
+	// all caret stops but except; an emptied one goes with the elements kept for the reader
+	_removeCaretStops: function(except) {
+		for (const stop of this._textArea.querySelectorAll('.caret-stop')) {
+			if (stop !== except && stop.firstChild)
+				stop.remove();
+		}
+	},
+
+	// before the caret stop holding the caret, so that no key moves the caret over its character
+	leaveCaretStop: function() {
+		const selection = window.getSelection();
+		const node = selection.rangeCount ? selection.getRangeAt(0).startContainer : null;
+		if (selection.isCollapsed && node && this._isCaretStop(node.parentNode)) {
+			const range = document.createRange();
+			range.setStartBefore(node.parentNode);
+			range.collapse(true);
+			selection.removeAllRanges();
+			selection.addRange(range);
+		}
+		this._removeCaretStops(null);
+	},
+
+	// the text nodes of the editable, but for caret stops
+	_createTextWalker: function() {
+		return document.createTreeWalker(this._textArea, NodeFilter.SHOW_TEXT, {
+			acceptNode: (node) => this._isCaretStop(node.parentNode)
+				? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+		});
+	},
+
+	// the length of the text in range, but for caret stops
+	_getTextLength: function(range) {
+		const stops = [...this._textArea.querySelectorAll('.caret-stop')].filter((stop) => {
+			const text = stop.firstChild;
+			return text && range.isPointInRange(text, 0) && range.isPointInRange(text, text.length);
+		});
+		return range.toString().length - stops.length;
 	},
 
 	_logCharCodeSequence: function(text) {

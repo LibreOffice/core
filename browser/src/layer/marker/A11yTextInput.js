@@ -311,7 +311,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	// the given position in the text, from the editable's top left corner
 	_getTextOffset: function(nPos) {
 		let offset = this._clampToText(nPos);
-		const walker = document.createTreeWalker(this._textArea, NodeFilter.SHOW_TEXT);
+		const walker = this._createTextWalker();
 		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 			if (offset <= node.length) {
 				const range = document.createRange();
@@ -535,8 +535,18 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	_onKeyDown: function(ev) {
 		this._flushFocusedParagraph();
 		this._removeKeptElements();
+		// a plain Right steps over the images itself; a modifier, or a reader's key such as Orca's
+		// Insert, moves nothing
+		const plainRight = ev.key === 'ArrowRight' && !ev.shiftKey && !ev.ctrlKey && !ev.altKey
+			&& !ev.metaKey;
+		const modifier = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'Insert', 'CapsLock',
+			'NumLock'].includes(ev.key);
 		this._lineNavigation = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(ev.key)
 			|| ((ev.key === 'Home' || ev.key === 'End') && ev.ctrlKey);
+		// the document's answer replaces the stop; a caret moved out of it first makes NVDA read
+		// the line being left
+		if (!plainRight && !modifier && !this._lineNavigation)
+			this.leaveCaretStop();
 		// Ctrl or, on a Mac, Cmd: the modifier sent as Ctrl to the document
 		this._commentJump = (ev.key === 'PageUp' || ev.key === 'PageDown') && ev.altKey
 			&& !ev.shiftKey && (ev.ctrlKey || ev.metaKey);
@@ -1836,9 +1846,12 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				return; // a caret report has no selection anchor
 			// a move missed, as of Home, or the wrong side of anchored images
 			const images = this._getAnchoredImagesAt(nPos);
-			if (nPos !== this._getSelectionEnd() || (images.length
-				&& this._chooseAnchoredImageStop(nPos, images)
-					!== this._countAnchoredImagesBeforeCaret(nPos)))
+			const index = images.length ? this._chooseAnchoredImageStop(nPos, images) : 0;
+			// before the images, also where the browser reports the caret move
+			const misplaced = images.length
+				&& (index !== this._countAnchoredImagesBeforeCaret(nPos)
+					|| (index === 0 && !this._isCaretPlacedBeforeAnchoredImages(images)));
+			if (nPos !== this._getSelectionEnd() || misplaced)
 				this._updateCursorPosition(nPos);
 			else {
 				this._setLastCursorPosition(nPos); // the native moves took it there
@@ -2113,6 +2126,8 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			return;
 		this._statusLog('_onBeforeInput [');
 		this._ignoreNextBackspace = false;
+		// text that comes with no key, as from dictation, goes to the document, not to the stop
+		this.leaveCaretStop();
 		// edits go to the plain spacers, as in any empty paragraph
 		if (this._hasLineBreakOnly()) {
 			this._textArea.childNodes[1].remove();
