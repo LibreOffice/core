@@ -25,6 +25,11 @@ namespace drawinglayer
 class Primitive2dJsonProcessor;
 }
 
+namespace drawinglayer::primitive2d
+{
+class ScenePrimitive2D;
+}
+
 namespace svx::vector
 {
 /// Fills in the 3D part of what a 3D object or scene says about itself: the camera, the look and
@@ -35,6 +40,15 @@ void describeIn3D(const E3dObject& rObject, ObjectContent& rContent);
 /// the 3D objects go in the form rProcessor writes the fills of 2D primitives in.
 void writeIn3D(tools::JsonWriter& rWriter, drawinglayer::Primitive2dJsonProcessor& rProcessor,
                const ObjectContent& rContent);
+
+/// Writes a 3D scene seen inside another object into the open node of its primitive: the camera,
+/// the look and the lights as "scene3D", its placement scaled by fScaleFactor, and its 3D
+/// primitives as "primitives3D", each with "toScene", the way into the scene of the 3D objects
+/// and scenes it lies in, where that is no identity.
+void writeScenePrimitive(tools::JsonWriter& rWriter,
+                         drawinglayer::Primitive2dJsonProcessor& rProcessor,
+                         const drawinglayer::primitive2d::ScenePrimitive2D& rScene,
+                         double fScaleFactor);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

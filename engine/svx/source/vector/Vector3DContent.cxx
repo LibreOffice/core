@@ -34,7 +34,9 @@
 #include <drawinglayer/primitive3d/sdrextrudeprimitive3d.hxx>
 #include <drawinglayer/primitive3d/sdrlatheprimitive3d.hxx>
 #include <drawinglayer/primitive3d/sdrpolypolygonprimitive3d.hxx>
+#include <drawinglayer/primitive2d/sceneprimitive2d.hxx>
 #include <drawinglayer/primitive3d/sdrsphereprimitive3d.hxx>
+#include <drawinglayer/primitive3d/transformprimitive3d.hxx>
 #include <drawinglayer/processor2d/Primitive2dJsonProcessor.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <sdr/contact/viewcontactofe3d.hxx>
@@ -51,19 +53,14 @@ namespace
 /// the drawing layer works in 1/100 mm, the page is told in twips
 constexpr double constTwipsPerUnit = o3tl::convert(1.0, o3tl::Length::mm100, o3tl::Length::twip);
 
-ObjectContent::Scene3D sceneOf(const E3dScene& rScene)
+/// the scene seen through rView, placed by rPlacement in twips
+ObjectContent::Scene3D sceneOf(const drawinglayer::geometry::ViewInformation3D& rView,
+                               const drawinglayer::attribute::SdrSceneAttribute& rLook,
+                               const drawinglayer::attribute::SdrLightingAttribute& rLighting,
+                               const basegfx::B2DHomMatrix& rPlacement)
 {
-    const auto& rContact
-        = static_cast<const sdr::contact::ViewContactOfE3dScene&>(rScene.GetViewContact());
-    const drawinglayer::geometry::ViewInformation3D& rView = rContact.getViewInformation3D();
-    const drawinglayer::attribute::SdrSceneAttribute& rLook = rContact.getSdrSceneAttribute();
-    const drawinglayer::attribute::SdrLightingAttribute& rLighting
-        = rContact.getSdrLightingAttribute();
-
     ObjectContent::Scene3D aScene;
-    aScene.maPlacement
-        = basegfx::utils::createScaleB2DHomMatrix(constTwipsPerUnit, constTwipsPerUnit)
-          * rContact.getObjectTransformation();
+    aScene.maPlacement = rPlacement;
     aScene.maTransformation = rView.getObjectTransformation();
     aScene.maOrientation = rView.getOrientation();
     aScene.maProjection = rView.getProjection();
@@ -77,6 +74,16 @@ ObjectContent::Scene3D sceneOf(const E3dScene& rScene)
     for (const drawinglayer::attribute::Sdr3DLightAttribute& rLight : rLighting.getLightVector())
         aScene.maLights.push_back({ rLight.getColor(), rLight.getDirection(), rLight.getSpecular() });
     return aScene;
+}
+
+ObjectContent::Scene3D sceneOf(const E3dScene& rScene)
+{
+    const auto& rContact
+        = static_cast<const sdr::contact::ViewContactOfE3dScene&>(rScene.GetViewContact());
+    return sceneOf(rContact.getViewInformation3D(), rContact.getSdrSceneAttribute(),
+                   rContact.getSdrLightingAttribute(),
+                   basegfx::utils::createScaleB2DHomMatrix(constTwipsPerUnit, constTwipsPerUnit)
+                       * rContact.getObjectTransformation());
 }
 
 OString hexOf(const basegfx::BColor& rColor)
@@ -311,11 +318,16 @@ template <class Body> void putBody(tools::JsonWriter& rWriter, const Body& rBody
         rWriter.put("closeBack", true);
 }
 
+/// writes the 3D primitive with its look; pToScene, where given, maps it into its scene, through
+/// the 3D objects and scenes it lies in
 void writePrimitive3D(tools::JsonWriter& rWriter, drawinglayer::Primitive2dJsonProcessor& rProcessor,
-                      const drawinglayer::primitive3d::BasePrimitive3D& rPrimitive)
+                      const drawinglayer::primitive3d::BasePrimitive3D& rPrimitive,
+                      const basegfx::B3DHomMatrix* pToScene = nullptr)
 {
     namespace primitive3d = drawinglayer::primitive3d;
     auto aEntry = rWriter.startStruct();
+    if (pToScene && !pToScene->isIdentity())
+        putMatrix(rWriter, "toScene", *pToScene);
     const sal_uInt32 nId = rPrimitive.getPrimitive3DID();
     switch (nId)
     {
@@ -379,6 +391,45 @@ void writePrimitive3D(tools::JsonWriter& rWriter, drawinglayer::Primitive2dJsonP
     putMatrix(rWriter, "transform", rSdr.getTransform());
     putLook(rWriter, rProcessor, rSdr);
 }
+
+/// writes the 3D primitives of the tree, each with the way into the scene of the 3D objects and
+/// scenes it lies in, which are the transform primitives above it
+void writePrimitives3D(tools::JsonWriter& rWriter,
+                       drawinglayer::Primitive2dJsonProcessor& rProcessor,
+                       const drawinglayer::primitive3d::Primitive3DContainer& rPrimitives,
+                       const basegfx::B3DHomMatrix& rToScene)
+{
+    for (const drawinglayer::primitive3d::Primitive3DReference& xPrimitive : rPrimitives)
+    {
+        const auto* pPrimitive
+            = static_cast<const drawinglayer::primitive3d::BasePrimitive3D*>(xPrimitive.get());
+        if (!pPrimitive)
+            continue;
+        if (pPrimitive->getPrimitive3DID() == PRIMITIVE3D_ID_TRANSFORMPRIMITIVE3D)
+        {
+            const auto& rTransform
+                = static_cast<const drawinglayer::primitive3d::TransformPrimitive3D&>(*pPrimitive);
+            writePrimitives3D(rWriter, rProcessor, rTransform.getChildren(),
+                              rToScene * rTransform.getTransformation());
+        }
+        else
+            writePrimitive3D(rWriter, rProcessor, *pPrimitive, &rToScene);
+    }
+}
+}
+
+void writeScenePrimitive(tools::JsonWriter& rWriter,
+                         drawinglayer::Primitive2dJsonProcessor& rProcessor,
+                         const drawinglayer::primitive2d::ScenePrimitive2D& rScene,
+                         double fScaleFactor)
+{
+    writeScene(rWriter,
+               sceneOf(rScene.getViewInformation3D(), rScene.getSdrSceneAttribute(),
+                       rScene.getSdrLightingAttribute(),
+                       basegfx::utils::createScaleB2DHomMatrix(fScaleFactor, fScaleFactor)
+                           * rScene.getObjectTransformation()));
+    auto aArray = rWriter.startArray("primitives3D");
+    writePrimitives3D(rWriter, rProcessor, rScene.getChildren3D(), basegfx::B3DHomMatrix());
 }
 
 void describeIn3D(const E3dObject& rObject, ObjectContent& rContent)

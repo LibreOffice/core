@@ -14,6 +14,14 @@ namespace cool {
 	/// or undefined when the image is not in the cache yet.
 	export type BitmapLookup = (checksum: number) => HTMLImageElement | undefined;
 
+	/// Draws a 3D scene into the context, which lies over the canvas the object began on by the
+	/// mapping given, from device to device, or is that canvas where none is given. Answers
+	/// whether it could.
+	export type SceneDrawer = (
+		context: CanvasRenderingContext2D,
+		toTheTarget: DOMMatrix | null,
+	) => boolean;
+
 	/// A function that tells whether the font with the given id has been
 	/// loaded and registered, so it can be used for drawing.
 	export type FontLoadedLookup = (fontId: string) => boolean;
@@ -332,19 +340,21 @@ namespace cool {
 		}
 
 		/// What draws a 3D scene in place of the picture the engine rendered of it, while the
-		/// object holding the scene is drawn; it answers whether it could.
-		private _sceneDrawer:
-			((context: CanvasRenderingContext2D) => boolean) | null = null;
+		/// object holding the scene is drawn; it answers whether it could. It gets the context
+		/// drawn into and the mapping from the device of the canvas the object began on to that
+		/// context's device.
+		private _sceneDrawer: SceneDrawer | null = null;
+
+		/// The mapping from the device of the canvas drawing began on to the device of the one
+		/// drawn into now, the step into a scratch canvas an effect draws on; null on the canvas
+		/// drawing began on.
+		/// It is worked out when a scene asks for it.
+		private _toTheTarget: (() => DOMMatrix) | null = null;
 
 		/// Takes in what draws the 3D scene of the object drawn next, or null after it.
-		noteScene(
-			drawer: ((context: CanvasRenderingContext2D) => boolean) | null,
-		): void {
+		noteScene(drawer: SceneDrawer | null): void {
 			this._sceneDrawer = drawer;
 		}
-
-		// the type of a 3D scene, which the engine writes as its decomposition
-		private static readonly _sceneType = 'drawinglayer:30';
 
 		renderPrimitive(
 			context: CanvasRenderingContext2D,
@@ -352,16 +362,34 @@ namespace cool {
 		): void {
 			if (!primitive || !primitive.type) return;
 			// A 3D scene decomposes into the 2D shadow of its objects, then its picture; the
-			// picture comes from here where the scene is drawn here.
+			// picture comes from here where the scene is drawn here. A scene of a 3D scene
+			// object has its drawer noted, one inside the drawing of another object brings its
+			// 3D objects along.
 			if (
-				primitive.type === VectorPrimitiveRenderer._sceneType &&
-				this._sceneDrawer &&
+				primitive.type === ScenePrimitive.type &&
 				primitive.children?.length
 			) {
+				const scene = primitive as ScenePrimitive;
 				const children = primitive.children;
-				this._renderPrimitives(context, children.slice(0, -1));
-				if (!this._sceneDrawer(context))
-					this.renderPrimitive(context, children[children.length - 1]);
+				const drawn = (into: CanvasRenderingContext2D): boolean =>
+					this._sceneDrawer ?
+						this._sceneDrawer(
+							into,
+							this._toTheTarget ? this._toTheTarget() : null,
+						)
+					:	Scene3DPainter.drawPrimitive(into, scene, this._bitmapLookup);
+				// the picture is the last child, also where a group holds it with the shadow
+				let shadow = children.slice(0, -1);
+				let picture = children[children.length - 1];
+				while (
+					picture.type === GroupPrimitive.type &&
+					picture.children?.length
+				) {
+					shadow = shadow.concat(picture.children.slice(0, -1));
+					picture = picture.children[picture.children.length - 1];
+				}
+				this._renderPrimitives(context, shadow);
+				if (!drawn(context)) this.renderPrimitive(context, picture);
 				return;
 			}
 			switch (primitive.type) {
@@ -2278,6 +2306,9 @@ namespace cool {
 			if (!scratch) return null;
 
 			VectorScratchCanvases.alignWith(scratch, context, region, scale);
+			// the scratch canvas lies over a part of the context's device
+			const onTheContext = context.getTransform();
+			const onTheScratch = scratch.getTransform();
 			if (matrix && matrix.length >= 6) {
 				scratch.transform(
 					matrix[0],
@@ -2288,7 +2319,16 @@ namespace cool {
 					matrix[5],
 				);
 			}
-			if (children) this._renderPrimitives(scratch, children);
+			const outer = this._toTheTarget;
+			this._toTheTarget = () => {
+				const toTheScratch = onTheScratch.multiply(onTheContext.inverse());
+				return outer ? toTheScratch.multiply(outer()) : toTheScratch;
+			};
+			try {
+				if (children) this._renderPrimitives(scratch, children);
+			} finally {
+				this._toTheTarget = outer;
+			}
 			return scratch;
 		}
 

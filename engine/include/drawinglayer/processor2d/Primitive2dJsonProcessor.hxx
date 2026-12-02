@@ -159,11 +159,13 @@ public:
     void setFontCache(std::unordered_map<sal_uInt64, BinaryDataContainer>& rCache,
                       std::unordered_map<OUString, ResolvedFace>& rFaceByKey);
 
-    /// Writes the type and fields of a primitive defined outside drawinglayer, or returns false for
-    /// a primitive it does not know. Its decomposition is written as children either way.
+    /// Writes the type and fields of a primitive defined outside drawinglayer, or of one written
+    /// with more than its own fields, or returns false for a primitive it does not know. Its
+    /// decomposition is written as children either way. It writes with the processor given, so
+    /// fills come out in the form the processor writes them in.
     using ExternalPrimitiveWriter
-        = std::function<bool(const drawinglayer::primitive2d::BasePrimitive2D&, tools::JsonWriter&,
-                             double fScaleFactor)>;
+        = std::function<bool(const drawinglayer::primitive2d::BasePrimitive2D&,
+                             Primitive2dJsonProcessor&, tools::JsonWriter&, double fScaleFactor)>;
 
     void setExternalPrimitiveWriter(ExternalPrimitiveWriter aWriter)
     {

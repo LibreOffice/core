@@ -58,6 +58,7 @@
 #include <svx/svdglue.hxx>
 #include <svx/svdhdl.hxx>
 #include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
+#include <drawinglayer/primitive2d/sceneprimitive2d.hxx>
 #include <drawinglayer/primitive2d/PolygonStrokePrimitive2D.hxx>
 #include <svx/svditer.hxx>
 #include <svx/svdmodel.hxx>
@@ -104,6 +105,10 @@ namespace
 /// The drawing layer works in 1/100 mm.
 constexpr double constTwipConversionFactor
     = o3tl::convert(1.0, o3tl::Length::mm100, o3tl::Length::twip);
+
+/// Whether the primitives being written are those of a 3D scene object, whose scene goes with
+/// its entry. The vector content is written on one thread.
+bool gbWritingASceneObject = false;
 
 /// How one end of the connector holds on to its object, read from the connection record,
 /// or where the end lies when it holds on to none, read from the run.
@@ -2013,7 +2018,10 @@ void writeEntryGeometry(tools::JsonWriter& rWriter, const ObjectContent& rConten
 
     {
         auto aPrimitiveArray = rWriter.startArray("primitives");
+        const bool bOuter = gbWritingASceneObject;
+        gbWritingASceneObject = rContent.moScene3D.has_value();
         rProcessor.decomposeAndWrite(rContent.maPrimitives);
+        gbWritingASceneObject = bOuter;
     }
     if (!rContent.maAids.empty())
     {
@@ -2274,6 +2282,21 @@ void writeTextEditEntry(tools::JsonWriter& rWriter, sal_Int32 nViewId,
         rWriter.put("layer", *rContent.moLayer);
 
     writeEntryGeometry(rWriter, rContent, rProcessor);
+}
+
+bool writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPrimitive,
+                          drawinglayer::Primitive2dJsonProcessor& rProcessor,
+                          tools::JsonWriter& rWriter, double fScaleFactor)
+{
+    if (rPrimitive.getPrimitive2DID() != PRIMITIVE2D_ID_SCENEPRIMITIVE2D)
+        return writeSvxPrimitive(rPrimitive, rWriter, fScaleFactor);
+
+    // the type the drawing layer writes it with, its picture follows as its decomposition
+    rWriter.put("type", "drawinglayer:30");
+    const auto& rScene = static_cast<const drawinglayer::primitive2d::ScenePrimitive2D&>(rPrimitive);
+    if (!gbWritingASceneObject)
+        writeScenePrimitive(rWriter, rProcessor, rScene, fScaleFactor);
+    return true;
 }
 }
 

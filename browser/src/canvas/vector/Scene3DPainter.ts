@@ -109,6 +109,14 @@ namespace cool {
 		/// Counts the switches, so a drawing of the page that left the scenes to the engine is
 		/// made again.
 		private static switches: number = 0;
+		/// the pages the scenes that come as primitives stand on, null for one we cannot draw
+		private static primitivePages = new WeakMap<
+			ScenePrimitive,
+			VectorPrimitivesData | null
+		>();
+		private static primitivePagesMade: number = 0;
+		/// the id of the scene on such a page, its 3D objects follow it
+		private static readonly primitiveSceneId = 1;
 		private static gl: WebGL2RenderingContext | null | undefined;
 		private static program: WebGLProgram | null = null;
 		/// draws the tubes of fat lines
@@ -254,6 +262,71 @@ namespace cool {
 			);
 			context.restore();
 			return true;
+		}
+
+		/*
+			Draws a scene that comes as a primitive inside the drawing of an object, as the
+			extrusion of a custom shape or a chart has it, placed from where the context is now.
+			We hold the scene as a page of its own, with the scene and its 3D objects as objects
+			on it. Answers whether it could, so the engine's picture is drawn where it could not.
+		*/
+		static drawPrimitive(
+			context: CanvasRenderingContext2D,
+			scene: ScenePrimitive,
+			imageFor?: BitmapLookup,
+		): boolean {
+			if (!Scene3DPainter.isOn()) return false;
+			const page = Scene3DPainter.pageOf(scene);
+			return (
+				page !== null &&
+				Scene3DPainter.drawInto(
+					context,
+					page,
+					Scene3DPainter.primitiveSceneId,
+					context.getTransform(),
+					false,
+					imageFor,
+				)
+			);
+		}
+
+		/// The page a scene that comes as a primitive stands on, made once for each primitive.
+		private static pageOf(scene: ScenePrimitive): VectorPrimitivesData | null {
+			const kept = Scene3DPainter.primitivePages.get(scene);
+			if (kept !== undefined) return kept;
+
+			let page: VectorPrimitivesData | null = null;
+			if (scene.scene3D && scene.primitives3D?.length) {
+				const sceneId = Scene3DPainter.primitiveSceneId;
+				const objects = new Map<number, SlideObject>();
+				objects.set(sceneId, {
+					id: sceneId,
+					objectKind: Scene3D.sceneKind,
+					scene3D: scene.scene3D,
+				});
+				// each 3D object right after the scene, carried into it by its groups
+				scene.primitives3D.forEach((primitive: Primitive3D, index: number) => {
+					const id = sceneId + 1 + index;
+					objects.set(id, {
+						id: id,
+						parent: sceneId,
+						transform3D: primitive.toScene,
+						primitives3D: [primitive],
+					});
+				});
+				page = {
+					// a name of its own, so what is kept for a page keeps apart from the slides
+					partId: 'scene primitive ' + ++Scene3DPainter.primitivePagesMade,
+					mode: 0,
+					version: 0,
+					slideWidth: 0,
+					slideHeight: 0,
+					objects: objects,
+					order: Array.from(objects.keys()),
+				};
+			}
+			Scene3DPainter.primitivePages.set(scene, page);
+			return page;
 		}
 
 		/// The part of the scene's unit square that lies on the canvas, null where none does.

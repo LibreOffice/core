@@ -2380,7 +2380,7 @@ void Primitive2dJsonProcessor::processPrimitive(const BasePrimitive2D& rBasePrim
                 }
             }
             else if (maExternalPrimitiveWriter
-                     && maExternalPrimitiveWriter(rBasePrimitive, mrWriter, mfScaleFactor))
+                     && maExternalPrimitiveWriter(rBasePrimitive, *this, mrWriter, mfScaleFactor))
             {
                 // The module that defines the primitive wrote its type and fields.
             }

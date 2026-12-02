@@ -316,6 +316,9 @@ namespace cool {
 	export interface Primitive3D {
 		type: string;
 		transform?: number[];
+		/// In a scene that comes as a primitive: the mapping of the object's space into the
+		/// space of the scene, from the 3D groups it sits in. Absent where it is the identity.
+		toScene?: number[];
 		horizontalSegments?: number;
 		verticalSegments?: number;
 		polygons?: Primitive3DPolygon[];

@@ -675,6 +675,7 @@ COOL_JS_LST =\
 	src/canvas/vector/primitive/PolyPolygonGraphicPrimitive.ts \
 	src/canvas/vector/primitive/PolyPolygonHatchPrimitive.ts \
 	src/canvas/vector/primitive/ReflectionPrimitive.ts \
+	src/canvas/vector/primitive/ScenePrimitive.ts \
 	src/canvas/vector/primitive/ShadowPrimitive.ts \
 	src/canvas/vector/primitive/SoftEdgePrimitive.ts \
 	src/canvas/vector/primitive/SvgGradientPrimitive.ts \

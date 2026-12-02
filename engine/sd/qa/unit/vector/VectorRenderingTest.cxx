@@ -3245,6 +3245,11 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneSendsItsObjectsIn3D)
     // the one light that is switched on
     CPPUNIT_ASSERT_EQUAL(size_t(1), oScene->getSize("scene3D/lights").value_or(0));
     CPPUNIT_ASSERT(!oScene->has("transform3D"));
+    // its picture carries no second copy of what the entries send
+    const auto oPicture = findNodeOfType(*oScene, "drawinglayer:30"_ostr);
+    CPPUNIT_ASSERT(oPicture);
+    CPPUNIT_ASSERT(!oPicture->has("scene3D"));
+    CPPUNIT_ASSERT(!oPicture->has("primitives3D"));
 
     // what is inside draws nothing in 2D and is seen through the outermost scene alone
     for (const tools::JsonPath& rInside : { *oInnerScene, *oSphere, *oCube })
@@ -3270,6 +3275,30 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneSendsItsObjectsIn3D)
 
     CPPUNIT_ASSERT_EQUAL(nInnerScene, oCube->getInt("parent").value_or(-1));
     CPPUNIT_ASSERT_EQUAL("cube"_ostr, oCube->getString("primitives3D/0/type").value_or(""_ostr));
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testExtrusionSendsItsSceneIn3D)
+{
+    // the 3D scene of an extruded custom shape goes along with the shape's drawing, so the
+    // client can draw it at any zoom, and the engine's picture of it stays behind it
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/vector-3d-extrusion.fodp"));
+    const tools::JsonPath aJson = getVectorPrimitives(u"testExtrusionSendsItsSceneIn3D");
+
+    std::optional<tools::JsonPath> oScene;
+    const size_t nCount = aJson.getSize("/objects").value_or(0);
+    for (size_t nIndex = 0; nIndex < nCount && !oScene; ++nIndex)
+        oScene = findNodeOfType(
+            *aJson.at(rtl::Concat2View("/objects/" + OString::number(sal_Int32(nIndex)))),
+            "drawinglayer:30"_ostr);
+    CPPUNIT_ASSERT(oScene);
+
+    CPPUNIT_ASSERT_EQUAL(size_t(6), oScene->getSize("scene3D/placement").value_or(0));
+    CPPUNIT_ASSERT_EQUAL(size_t(16), oScene->getSize("scene3D/transformation").value_or(0));
+    CPPUNIT_ASSERT_EQUAL(size_t(16), oScene->getSize("scene3D/projection").value_or(0));
+    CPPUNIT_ASSERT(oScene->getSize("primitives3D").value_or(0) > 0);
+    CPPUNIT_ASSERT_EQUAL("extrude"_ostr,
+                         oScene->getString("primitives3D/0/type").value_or(""_ostr));
+    CPPUNIT_ASSERT(oScene->getSize("children").value_or(0) > 0);
 }
 
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneSendsTheFillsOfItsObjects)

@@ -828,6 +828,16 @@ SVXCORE_DLLPUBLIC void writeEntryBox(tools::JsonWriter& rWriter, const tools::Re
 SVXCORE_DLLPUBLIC bool
 writeSvxPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPrimitive,
                   tools::JsonWriter& rWriter, double fScaleFactor);
+
+/** Writes the type and fields of a primitive the vector content carries more of than the
+    drawing layer writes, and returns false for any other: a primitive svx defines, as
+    writeSvxPrimitive does, and a 3D scene seen inside another object, a custom shape in 3D or a
+    chart, with what draws it in 3D (see writeScenePrimitive). The scene of a 3D scene object
+    goes with its entry instead. */
+SVXCORE_DLLPUBLIC bool
+writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPrimitive,
+                     drawinglayer::Primitive2dJsonProcessor& rProcessor, tools::JsonWriter& rWriter,
+                     double fScaleFactor);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

@@ -602,8 +602,9 @@ void VectorContent::writeLayers(const CellPrimitiveLayers& rLayers, SCTAB nTab,
     aProcessor.setScaleFactor(1.0);
     maResources.attachTo(aProcessor);
     aProcessor.setExternalPrimitiveWriter(
-        [&aProcessor](const primitive2d::BasePrimitive2D& rPrimitive, tools::JsonWriter& rWriter,
-                      double /*fScale*/)
+        [&aProcessor](const primitive2d::BasePrimitive2D& rPrimitive,
+                      drawinglayer::Primitive2dJsonProcessor& /*rProcessor*/,
+                      tools::JsonWriter& rWriter, double /*fScale*/)
         { return writeCalcPrimitive(rPrimitive, rWriter, aProcessor); });
     aProcessor.setTextStyles(&maTextStyles);
 
