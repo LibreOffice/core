@@ -38,6 +38,7 @@
 #include <salhelper/simplereferenceobject.hxx>
 #include <salhelper/thread.hxx>
 #include <sot/formats.hxx>
+#include <tools/hostfilter.hxx>
 #include <tools/lazydelete.hxx>
 #include <ucbhelper/content.hxx>
 #include <vcl/kit.hxx>
@@ -287,14 +288,17 @@ class Download : public salhelper::SimpleReferenceObject
     std::atomic<sal_uInt64> m_nBytesReceived{ 0 };
     std::atomic<bool> m_bDone{ false };
     int m_nWaiters = 0;
+    std::optional<OUString> const m_scopeOrigin;
 
 public:
-    explicit Download(OUString aUrl)
+    explicit Download(OUString aUrl, std::optional<OUString> scopeOrigin)
         : m_aUrl(std::move(aUrl))
+        , m_scopeOrigin(std::move(scopeOrigin))
     {
     }
 
     const OUString& getUrl() const { return m_aUrl; }
+    std::optional<OUString> const & getScopeOrigin() const { return m_scopeOrigin; }
     bool isDone() const { return m_bDone.load(std::memory_order_acquire); }
     sal_uInt64 getBytesReceived() const
     {
@@ -435,6 +439,12 @@ public:
 private:
     void execute() override
     {
+        // The download reaches only what the HostFilter scopes of the paste allow:
+        std::optional<HostFilter::Scope> scope;
+        if (auto const & origin = m_pDownload->getScopeOrigin()) {
+            scope.emplace(*origin);
+        }
+
         bool bSucceeded = false;
         try
         {
@@ -505,6 +515,9 @@ struct Downloads
     std::string aHtml;
     /// The download, in flight or finished.
     rtl::Reference<Download> pDownload;
+    // The HostFilter scope origin of the pastes that the download is made for (a download made
+    // under other scopes than a paste's counts as another copy, as those may not allow it):
+    std::optional<OUString> scopeOrigin;
     /// The finished download's content, when it succeeded.
     Reference<css::datatransfer::XTransferable> xTransferable;
     /// When the download failed, so that pastes of the same HTML do not repeat it at once.
@@ -695,7 +708,8 @@ Outcome resolveForPaste(TransferableDataHelper& rData, weld::Window* pParent)
     // Other HTML on the clipboard means another copy. The stub reads the same for every large
     // copy, so it starts over every time.
     const bool bIdentifiesCopy = aHtml.find(aStubTitle) == std::string::npos;
-    if (!bIdentifiesCopy || pDownloads->aHtml != aHtml)
+    auto const scopeOrigin = HostFilter::getScopeOrigin();
+    if (!bIdentifiesCopy || pDownloads->aHtml != aHtml || pDownloads->scopeOrigin != scopeOrigin)
         *pDownloads = Downloads();
 
     if (pDownloads->xTransferable.is())
@@ -712,8 +726,9 @@ Outcome resolveForPaste(TransferableDataHelper& rData, weld::Window* pParent)
     if (!pDownloads->pDownload)
     {
         pDownloads->aHtml = aHtml;
+        pDownloads->scopeOrigin = scopeOrigin;
         pDownloads->oFailedAt.reset();
-        pDownloads->pDownload = new Download(aOrigin);
+        pDownloads->pDownload = new Download(aOrigin, scopeOrigin);
         pDownloads->pDownload->start();
     }
     rtl::Reference<Download> pDownload = pDownloads->pDownload;

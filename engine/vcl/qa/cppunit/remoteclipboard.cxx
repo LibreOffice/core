@@ -23,8 +23,13 @@
 
 #include <com/sun/star/datatransfer/DataFlavor.hpp>
 #include <com/sun/star/datatransfer/XTransferable.hpp>
+#include <com/sun/star/ucb/UniversalContentBroker.hpp>
+#include <com/sun/star/ucb/XContentProvider.hpp>
+#include <comphelper/processfactory.hxx>
 #include <cppu/unotype.hxx>
 #include <sot/formats.hxx>
+#include <tools/hostfilter.hxx>
+#include <unotest/mockhttpserver.hxx>
 #include <vcl/remoteclipboard.hxx>
 #include <vcl/transfer.hxx>
 
@@ -92,8 +97,24 @@ public:
     {
     }
 
+    void setUp() override {
+        BootstrapFixture::setUp();
+        // The downloads that use no test fetcher go through the HTTP content provider, which the
+        // test's UCB does not have on its own:
+        auto const context = comphelper::getProcessComponentContext();
+        httpProvider_.set(
+            context->getServiceManager()->createInstanceWithContext(
+                u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+            UNO_QUERY_THROW);
+        css::ucb::UniversalContentBroker::create(context)->registerContentProvider(
+            httpProvider_, u"http"_ustr, true);
+    }
+
     void tearDown() override
     {
+        css::ucb::UniversalContentBroker::create(comphelper::getProcessComponentContext())
+            ->deregisterContentProvider(httpProvider_, u"http"_ustr);
+        httpProvider_.clear();
         setFetcherForTesting({});
         clearCache();
         BootstrapFixture::tearDown();
@@ -113,6 +134,11 @@ public:
     void testPasteDoesNotReadAnInProcessCopy();
     void testNewCopyUnderTheSameUrlIsDownloadedAgain();
     void testLargeSelectionStubIsDownloadedEveryTime();
+    void testPasteDownloadsFromTheServer();
+    void testPasteInsideScopeOfTheServerDownloads();
+    void testPasteInsideScopeOfAnotherOriginSendsNoRequest();
+    void testRefusedPasteInsideScopeDoesNotHoldBackPasteOutside();
+    void testDownloadOutsideScopeDoesNotServePasteInside();
 
     CPPUNIT_TEST_SUITE(RemoteClipboardTest);
     CPPUNIT_TEST(testOriginOfBrowserCopy);
@@ -129,6 +155,11 @@ public:
     CPPUNIT_TEST(testPasteDoesNotReadAnInProcessCopy);
     CPPUNIT_TEST(testNewCopyUnderTheSameUrlIsDownloadedAgain);
     CPPUNIT_TEST(testLargeSelectionStubIsDownloadedEveryTime);
+    CPPUNIT_TEST(testPasteDownloadsFromTheServer);
+    CPPUNIT_TEST(testPasteInsideScopeOfTheServerDownloads);
+    CPPUNIT_TEST(testPasteInsideScopeOfAnotherOriginSendsNoRequest);
+    CPPUNIT_TEST(testRefusedPasteInsideScopeDoesNotHoldBackPasteOutside);
+    CPPUNIT_TEST(testDownloadOutsideScopeDoesNotServePasteInside);
     CPPUNIT_TEST_SUITE_END();
 
 private:
@@ -154,6 +185,8 @@ private:
             return true;
         };
     }
+
+    Reference<css::ucb::XContentProvider> httpProvider_;
 };
 
 void RemoteClipboardTest::testOriginOfBrowserCopy()
@@ -400,6 +433,110 @@ void RemoteClipboardTest::testLargeSelectionStubIsDownloadedEveryTime()
     TransferableDataHelper aSecond(createBrowserClipboard(aStubHtml));
     CPPUNIT_ASSERT_EQUAL(Outcome::Resolved, resolveForPaste(aSecond, nullptr));
     CPPUNIT_ASSERT_EQUAL(2, nCalls);
+}
+
+void RemoteClipboardTest::testPasteDownloadsFromTheServer() {
+    test::MockHttpServer server(2031, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{
+            200, "OK", "application/octet-stream", "text/plain;charset=utf-8\n4\nrich\n" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    std::string_view const html
+        = "<!DOCTYPE HTML><html><body><div id=\"meta-origin\" data-coolorigin=\""
+          "http%3A%2F%2F127.0.0.1%3A2031%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
+          "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
+          "</html>";
+    TransferableDataHelper data(createBrowserClipboard(html));
+    CPPUNIT_ASSERT_EQUAL(Outcome::Resolved, resolveForPaste(data, nullptr));
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), server.getRequests().size());
+    OUString text;
+    CPPUNIT_ASSERT(data.GetString(SotClipboardFormatId::STRING, text));
+    CPPUNIT_ASSERT_EQUAL(u"rich"_ustr, text);
+}
+
+void RemoteClipboardTest::testPasteInsideScopeOfTheServerDownloads() {
+    test::MockHttpServer server(2032, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{
+            200, "OK", "application/octet-stream", "text/plain;charset=utf-8\n4\nrich\n" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    std::string_view const html
+        = "<!DOCTYPE HTML><html><body><div id=\"meta-origin\" data-coolorigin=\""
+          "http%3A%2F%2F127.0.0.1%3A2032%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
+          "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
+          "</html>";
+    HostFilter::Scope const scope(u"http://127.0.0.1:2032"_ustr);
+    TransferableDataHelper data(createBrowserClipboard(html));
+    CPPUNIT_ASSERT_EQUAL(Outcome::Resolved, resolveForPaste(data, nullptr));
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), server.getRequests().size());
+    OUString text;
+    CPPUNIT_ASSERT(data.GetString(SotClipboardFormatId::STRING, text));
+    CPPUNIT_ASSERT_EQUAL(u"rich"_ustr, text);
+}
+
+void RemoteClipboardTest::testPasteInsideScopeOfAnotherOriginSendsNoRequest() {
+    test::MockHttpServer server(2033, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{
+            200, "OK", "application/octet-stream", "text/plain;charset=utf-8\n4\nrich\n" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    std::string_view const html
+        = "<!DOCTYPE HTML><html><body><div id=\"meta-origin\" data-coolorigin=\""
+          "http%3A%2F%2F127.0.0.1%3A2033%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
+          "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
+          "</html>";
+    HostFilter::Scope const scope(u"https://cool.example"_ustr);
+    TransferableDataHelper data(createBrowserClipboard(html));
+    CPPUNIT_ASSERT_EQUAL(Outcome::Untouched, resolveForPaste(data, nullptr));
+    CPPUNIT_ASSERT(server.getRequests().empty());
+    OUString text;
+    CPPUNIT_ASSERT(data.GetString(SotClipboardFormatId::STRING, text));
+    CPPUNIT_ASSERT_EQUAL(u"Hello"_ustr, text);
+}
+
+void RemoteClipboardTest::testRefusedPasteInsideScopeDoesNotHoldBackPasteOutside() {
+    test::MockHttpServer server(2034, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{
+            200, "OK", "application/octet-stream", "text/plain;charset=utf-8\n4\nrich\n" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    std::string_view const html
+        = "<!DOCTYPE HTML><html><body><div id=\"meta-origin\" data-coolorigin=\""
+          "http%3A%2F%2F127.0.0.1%3A2034%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
+          "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
+          "</html>";
+    {
+        HostFilter::Scope const scope(u"https://cool.example"_ustr);
+        TransferableDataHelper data(createBrowserClipboard(html));
+        CPPUNIT_ASSERT_EQUAL(Outcome::Untouched, resolveForPaste(data, nullptr));
+    }
+    TransferableDataHelper data(createBrowserClipboard(html));
+    CPPUNIT_ASSERT_EQUAL(Outcome::Resolved, resolveForPaste(data, nullptr));
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), server.getRequests().size());
+}
+
+void RemoteClipboardTest::testDownloadOutsideScopeDoesNotServePasteInside() {
+    test::MockHttpServer server(2035, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{
+            200, "OK", "application/octet-stream", "text/plain;charset=utf-8\n4\nrich\n" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    std::string_view const html
+        = "<!DOCTYPE HTML><html><body><div id=\"meta-origin\" data-coolorigin=\""
+          "http%3A%2F%2F127.0.0.1%3A2035%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
+          "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
+          "</html>";
+    {
+        TransferableDataHelper data(createBrowserClipboard(html));
+        CPPUNIT_ASSERT_EQUAL(Outcome::Resolved, resolveForPaste(data, nullptr));
+    }
+    HostFilter::Scope const scope(u"https://cool.example"_ustr);
+    TransferableDataHelper data(createBrowserClipboard(html));
+    CPPUNIT_ASSERT_EQUAL(Outcome::Untouched, resolveForPaste(data, nullptr));
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), server.getRequests().size());
+    OUString text;
+    CPPUNIT_ASSERT(data.GetString(SotClipboardFormatId::STRING, text));
+    CPPUNIT_ASSERT_EQUAL(u"Hello"_ustr, text);
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(RemoteClipboardTest);
