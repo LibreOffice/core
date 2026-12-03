@@ -2633,6 +2633,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			&& data.type !== 'deck'
 			&& data.type !== 'pushbutton'
 			&& data.type !== 'iconview'
+			&& data.type !== 'iconviewlist'
 			&& data.type !== 'overflowgroup'
 			&& data.type !== 'formulabaredit'
 			&& data.type !== 'htmlcontent'
