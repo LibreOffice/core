@@ -35,6 +35,11 @@ namespace drawinglayer::attribute {
 
 class ZBufferRasterConverter3D;
 class RasterPrimitive3D;
+struct RoundTube3D;
+
+namespace drawinglayer::primitive3d {
+        class PolygonTubePrimitive3D;
+}
 
 namespace drawinglayer::processor3d
     {
@@ -51,6 +56,9 @@ namespace drawinglayer::processor3d
 
             /// The raster converter for Z-Buffer
             std::unique_ptr<ZBufferRasterConverter3D> mpZBufferRasterConverter3D;
+
+            /// the raster we draw into, the same one the raster converter fills
+            basegfx::BZPixelRaster& mrBZPixelRaster;
 
             /*  AA value. Defines how many oversamples will be used in X and Y. Values 0, 1
                 will switch it off while e.g. 2 will use 2x2 pixels for each pixel to create
@@ -69,6 +77,14 @@ namespace drawinglayer::processor3d
 
             virtual void rasterconvertB3DPolygon(const attribute::MaterialAttribute3D& rMaterial, const basegfx::B3DPolygon& rHairline) const override;
             virtual void rasterconvertB3DPolyPolygon(const attribute::MaterialAttribute3D& rMaterial, const basegfx::B3DPolyPolygon& rFill) const override;
+
+            // the tube ready to be drawn round with a ray per pixel, of the given opacity; empty
+            // where it is left to its polygons
+            std::shared_ptr<RoundTube3D> prepareRoundTube(const primitive3d::PolygonTubePrimitive3D& rTube, double fOpacity) const;
+            template <class Target> void drawRoundTubeTo(const RoundTube3D& rTube, size_t nFirstPiece, size_t nEndPiece, Target& rTarget) const;
+            void drawRoundTube(const RoundTube3D& rTube, size_t nFirstPiece, size_t nEndPiece) const;
+
+            virtual void processBasePrimitive3D(const primitive3d::BasePrimitive3D& rBasePrimitive) override;
 
         public:
             ZBufferProcessor3D(

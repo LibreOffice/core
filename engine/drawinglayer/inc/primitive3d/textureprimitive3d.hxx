@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <drawinglayer/drawinglayerdllapi.h>
 #include <drawinglayer/primitive3d/groupprimitive3d.hxx>
 #include <drawinglayer/attribute/fillgraphicattribute.hxx>
 #include <basegfx/vector/b2dvector.hxx>
@@ -73,7 +74,7 @@ namespace drawinglayer::primitive3d
             transparence texture definition. All 3D primitives
             embedded here will be shown with the given transparency.
          */
-        class UnifiedTransparenceTexturePrimitive3D final : public TexturePrimitive3D
+        class DRAWINGLAYER_DLLPUBLIC UnifiedTransparenceTexturePrimitive3D final : public TexturePrimitive3D
         {
         private:
             /// transparency definition

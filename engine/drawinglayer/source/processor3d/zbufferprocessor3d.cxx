@@ -18,6 +18,9 @@
  */
 
 #include <processor3d/zbufferprocessor3d.hxx>
+#include <primitive3d/polygontubeprimitive3d.hxx>
+#include <drawinglayer/primitive3d/drawinglayer_primitivetypes3d.hxx>
+#include <com/sun/star/drawing/LineCap.hpp>
 #include <basegfx/raster/bzpixelraster.hxx>
 #include <basegfx/raster/rasterconvert3d.hxx>
 #include <drawinglayer/attribute/materialattribute3d.hxx>
@@ -26,12 +29,46 @@
 #include <basegfx/polygon/b3dpolypolygon.hxx>
 #include <basegfx/polygon/b3dpolygontools.hxx>
 #include <basegfx/polygon/b3dpolypolygontools.hxx>
+#include <basegfx/range/b3drange.hxx>
 #include <drawinglayer/attribute/sdrlightingattribute3d.hxx>
 #include <o3tl/safeint.hxx>
 #include <svtools/optionsdrawinglayer.hxx>
 #include <utility>
+#include <array>
+#include <cmath>
+#include <limits>
+#include <vector>
 
 using namespace com::sun::star;
+
+namespace
+{
+// mixes a color of the opacity nOpacity (1 to 254) into a pixel
+void blendPixel(basegfx::BPixel& rDest, const basegfx::BColor& rColor, sal_uInt16 nOpacity)
+{
+    if(rDest.getAlpha())
+    {
+        // mix new color by using
+        // color' = color * (1 - opacity) + newcolor * opacity
+        const sal_uInt16 nTransparence(255 - nOpacity);
+        rDest.setRed(static_cast<sal_uInt8>(((rDest.getRed() * nTransparence) + (static_cast<sal_uInt16>(255.0 * rColor.getRed()) * nOpacity)) >> 8));
+        rDest.setGreen(static_cast<sal_uInt8>(((rDest.getGreen() * nTransparence) + (static_cast<sal_uInt16>(255.0 * rColor.getGreen()) * nOpacity)) >> 8));
+        rDest.setBlue(static_cast<sal_uInt8>(((rDest.getBlue() * nTransparence) + (static_cast<sal_uInt16>(255.0 * rColor.getBlue()) * nOpacity)) >> 8));
+
+        if(255 != rDest.getAlpha())
+        {
+            // both are transparent, mix new opacity by using
+            // opacity = newopacity * (1 - oldopacity) + oldopacity
+            rDest.setAlpha(static_cast<sal_uInt8>((nOpacity * (255 - rDest.getAlpha())) >> 8) + rDest.getAlpha());
+        }
+    }
+    else
+    {
+        // dest is unused, set color
+        rDest = basegfx::BPixel(rColor, static_cast<sal_uInt8>(nOpacity));
+    }
+}
+}
 
 class ZBufferRasterConverter3D : public basegfx::RasterConverter3D
 {
@@ -317,29 +354,7 @@ void ZBufferRasterConverter3D::processLineSpan(const basegfx::RasterConversionLi
                 }
                 else
                 {
-                    basegfx::BPixel& rDest = mrBuffer.getBPixel(nScanlineIndex);
-
-                    if(rDest.getAlpha())
-                    {
-                        // mix new color by using
-                        // color' = color * (1 - opacity) + newcolor * opacity
-                        const sal_uInt16 nTransparence(255 - nOpacity);
-                        rDest.setRed(static_cast<sal_uInt8>(((rDest.getRed() * nTransparence) + (static_cast<sal_uInt16>(255.0 * aNewColor.getRed()) * nOpacity)) >> 8));
-                        rDest.setGreen(static_cast<sal_uInt8>(((rDest.getGreen() * nTransparence) + (static_cast<sal_uInt16>(255.0 * aNewColor.getGreen()) * nOpacity)) >> 8));
-                        rDest.setBlue(static_cast<sal_uInt8>(((rDest.getBlue() * nTransparence) + (static_cast<sal_uInt16>(255.0 * aNewColor.getBlue()) * nOpacity)) >> 8));
-
-                        if(255 != rDest.getAlpha())
-                        {
-                            // both are transparent, mix new opacity by using
-                            // opacity = newopacity * (1 - oldopacity) + oldopacity
-                            rDest.setAlpha(static_cast<sal_uInt8>((nOpacity * (255 - rDest.getAlpha())) >> 8) + rDest.getAlpha());
-                        }
-                    }
-                    else
-                    {
-                        // dest is unused, set color
-                        rDest = basegfx::BPixel(aNewColor, static_cast<sal_uInt8>(nOpacity));
-                    }
+                    blendPixel(mrBuffer.getBPixel(nScanlineIndex), aNewColor, nOpacity);
                 }
             }
         }
@@ -349,6 +364,156 @@ void ZBufferRasterConverter3D::processLineSpan(const basegfx::RasterConversionLi
         nXA++;
         incrementLineSpanInterpolators(1.0);
     }
+}
+
+// a tube prepared to be drawn round: its pieces, how object coordinates map to view and eye
+// coordinates, and its look
+struct RoundTube3D
+{
+    // a piece of a tube in object coordinates: its axis from start to end, whether each end is cut
+    // flat or is round, and the box round it in view coordinates
+    struct Piece
+    {
+        double mfStart[3];
+        double mfEnd[3];
+        double mfAxis[3];
+        double mfAxisUnit[3];
+        double mfAxisAxis;
+        bool mbStartFlat;
+        bool mbEndFlat;
+        std::array<basegfx::B3DPoint, 8> maBox;
+        // the depth of the box corner nearest to the eye; nothing of the tube comes nearer
+        sal_uInt16 mnNearestZ;
+        // the depth of the middle of the box
+        double mfCenterZ;
+    };
+
+    std::vector<Piece> maPieces;
+    double mfRadius;
+    double mfViewToObject[4][4];
+    double mfObjectToView[4][4];
+    basegfx::B3DHomMatrix maObjectToEye;
+    basegfx::BColor maColor;
+    // 1 for an opaque tube, less for a transparent one
+    double mfOpacity;
+    basegfx::BColorModifierStack maColorModifiers;
+};
+
+namespace
+{
+double dot(const double* pA, const double* pB)
+{
+    return pA[0] * pB[0] + pA[1] * pB[1] + pA[2] * pB[2];
+}
+
+// where the ray from pOrigin along the unit pDirection first meets the sphere round pCentre, -1
+// where it misses
+double meetSphere(const double* pOrigin, const double* pDirection, const double* pCentre,
+                  double fRadiusRadius)
+{
+    const double fFromCentre[3]
+        = { pOrigin[0] - pCentre[0], pOrigin[1] - pCentre[1], pOrigin[2] - pCentre[2] };
+    const double fB(dot(pDirection, fFromCentre));
+    const double fH(fB * fB - dot(fFromCentre, fFromCentre) + fRadiusRadius);
+    return fH >= 0.0 ? -fB - std::sqrt(fH) : -1.0;
+}
+
+// where the ray first meets the disc round pCentre whose plane stands at right angles to the unit
+// pAxis, -1 where it misses
+double meetDisc(const double* pOrigin, const double* pDirection, const double* pCentre,
+                const double* pAxis, double fRadiusRadius)
+{
+    const double fTowards(dot(pDirection, pAxis));
+    if (std::abs(fTowards) < 1e-9)
+        return -1.0;
+    const double fToCentre[3]
+        = { pCentre[0] - pOrigin[0], pCentre[1] - pOrigin[1], pCentre[2] - pOrigin[2] };
+    const double fT(dot(fToCentre, pAxis) / fTowards);
+    const double fAway[3] = { fT * pDirection[0] - fToCentre[0], fT * pDirection[1] - fToCentre[1],
+                              fT * pDirection[2] - fToCentre[2] };
+    return fT >= 0.0 && dot(fAway, fAway) <= fRadiusRadius ? fT : -1.0;
+}
+
+double meetStart(const double* pOrigin, const double* pDirection, const RoundTube3D::Piece& rPiece,
+                 double fRadiusRadius)
+{
+    return rPiece.mbStartFlat
+               ? meetDisc(pOrigin, pDirection, rPiece.mfStart, rPiece.mfAxisUnit, fRadiusRadius)
+               : meetSphere(pOrigin, pDirection, rPiece.mfStart, fRadiusRadius);
+}
+
+double meetEnd(const double* pOrigin, const double* pDirection, const RoundTube3D::Piece& rPiece,
+               double fRadiusRadius)
+{
+    return rPiece.mbEndFlat
+               ? meetDisc(pOrigin, pDirection, rPiece.mfEnd, rPiece.mfAxisUnit, fRadiusRadius)
+               : meetSphere(pOrigin, pDirection, rPiece.mfEnd, fRadiusRadius);
+}
+
+// where the ray first meets the tube of the piece, -1 where it misses: its side, and each end as
+// half a sphere where it is round or as a disc where it is cut flat. rOnAnEnd tells -1 for the
+// disc at the start, 1 for the one at the end and 0 for the side and the spheres.
+// Both ends lie inside the endless cylinder round the axis, so a ray missing that misses all;
+// one entering it before the start or after the end can only meet that end
+double meetTube(const double* pOrigin, const double* pDirection, const RoundTube3D::Piece& rPiece,
+                double fRadiusRadius, int& rOnAnEnd)
+{
+    const double fFromStart[3] = { pOrigin[0] - rPiece.mfStart[0], pOrigin[1] - rPiece.mfStart[1],
+                                   pOrigin[2] - rPiece.mfStart[2] };
+    const double fAxisAxis(rPiece.mfAxisAxis);
+    const double fAxisDirection(dot(rPiece.mfAxis, pDirection));
+    const double fAxisFrom(dot(rPiece.mfAxis, fFromStart));
+    const double fA(fAxisAxis - fAxisDirection * fAxisDirection);
+    double fT(-1.0);
+    rOnAnEnd = 0;
+
+    if (fA > 1e-9 * fAxisAxis)
+    {
+        const double fB(fAxisAxis * dot(pDirection, fFromStart) - fAxisFrom * fAxisDirection);
+        const double fC(fAxisAxis * dot(fFromStart, fFromStart) - fAxisFrom * fAxisFrom
+                        - fRadiusRadius * fAxisAxis);
+        const double fH(fB * fB - fA * fC);
+
+        if (fH < 0.0)
+            return -1.0;
+
+        const double fSide((-fB - std::sqrt(fH)) / fA);
+        const double fAlong(fAxisFrom + fSide * fAxisDirection);
+
+        if (fAlong > 0.0 && fAlong < fAxisAxis)
+            return fSide;
+
+        if (fAlong <= 0.0)
+        {
+            fT = meetStart(pOrigin, pDirection, rPiece, fRadiusRadius);
+            if (fT >= 0.0 && rPiece.mbStartFlat)
+                rOnAnEnd = -1;
+        }
+        else
+        {
+            fT = meetEnd(pOrigin, pDirection, rPiece, fRadiusRadius);
+            if (fT >= 0.0 && rPiece.mbEndFlat)
+                rOnAnEnd = 1;
+        }
+
+        return fT;
+    }
+
+    // the ray runs along the axis and meets the nearer end first
+    const double fAtStart(meetStart(pOrigin, pDirection, rPiece, fRadiusRadius));
+    const double fAtEnd(meetEnd(pOrigin, pDirection, rPiece, fRadiusRadius));
+
+    if (fAtStart >= 0.0 && (fAtEnd < 0.0 || fAtStart <= fAtEnd))
+    {
+        rOnAnEnd = rPiece.mbStartFlat ? -1 : 0;
+        return fAtStart;
+    }
+
+    if (fAtEnd >= 0.0)
+        rOnAnEnd = rPiece.mbEndFlat ? 1 : 0;
+
+    return fAtEnd;
+}
 }
 
 // helper class to buffer output for transparent rasterprimitives (filled areas
@@ -367,6 +532,8 @@ private:
     std::shared_ptr< drawinglayer::texture::GeoTexSvx >     mpTransparenceGeoTexSvx;
     drawinglayer::attribute::MaterialAttribute3D              maMaterial;
     basegfx::B3DPolyPolygon                                   maPolyPolygon;
+    std::shared_ptr< const RoundTube3D >                      mpRoundTube;
+    size_t                                                    mnRoundTubePiece = 0;
     double                                                    mfCenterZ;
 
     bool                                                      mbModulate : 1;
@@ -396,6 +563,17 @@ public:
     {
     }
 
+    RasterPrimitive3D(std::shared_ptr< const RoundTube3D > pRoundTube, size_t nPiece)
+    :   mnRoundTubePiece(nPiece),
+        mfCenterZ(pRoundTube->maPieces[nPiece].mfCenterZ),
+        mbModulate(false),
+        mbFilter(false),
+        mbSimpleTextureActive(false),
+        mbIsLine(false)
+    {
+        mpRoundTube = std::move(pRoundTube);
+    }
+
     bool operator<(const RasterPrimitive3D& rComp) const
     {
         return mfCenterZ < rComp.mfCenterZ;
@@ -409,7 +587,10 @@ public:
     bool getFilter() const { return mbFilter; }
     bool getSimpleTextureActive() const { return mbSimpleTextureActive; }
     bool getIsLine() const { return mbIsLine; }
+    const std::shared_ptr< const RoundTube3D >& getRoundTube() const { return mpRoundTube; }
+    size_t getRoundTubePiece() const { return mnRoundTubePiece; }
 };
+
 
 namespace drawinglayer::processor3d
 {
@@ -496,6 +677,382 @@ namespace drawinglayer::processor3d
             }
         }
 
+        std::shared_ptr<RoundTube3D> ZBufferProcessor3D::prepareRoundTube(const primitive3d::PolygonTubePrimitive3D& rTube, double fOpacity) const
+        {
+            const basegfx::B3DPolygon& rPolygon(rTube.getB3DPolygon());
+            const sal_uInt32 nPointCount(rPolygon.count());
+            const double fRadius(rTube.getRadius());
+
+            if (nPointCount < 2 || fRadius <= 0.0)
+                return nullptr;
+
+            auto pRoundTube(std::make_shared<RoundTube3D>());
+            const geometry::ViewInformation3D& rViewInformation(getViewInformation3D());
+            const basegfx::B3DHomMatrix& rObjectToView(rViewInformation.getObjectToView());
+            basegfx::B3DHomMatrix aViewToObject(rObjectToView);
+            aViewToObject.invert();
+
+            for (sal_uInt16 nRow(0); nRow < 4; nRow++)
+            {
+                for (sal_uInt16 nColumn(0); nColumn < 4; nColumn++)
+                {
+                    pRoundTube->mfViewToObject[nRow][nColumn] = aViewToObject.get(nRow, nColumn);
+                    pRoundTube->mfObjectToView[nRow][nColumn] = rObjectToView.get(nRow, nColumn);
+                }
+            }
+
+            pRoundTube->mfRadius = fRadius;
+            pRoundTube->maObjectToEye = rViewInformation.getOrientation() * rViewInformation.getObjectTransformation();
+            pRoundTube->maColor = rTube.getBColor();
+            pRoundTube->mfOpacity = fOpacity;
+            pRoundTube->maColorModifiers = maBColorModifierStack;
+
+            // as the decomposition closes a tube: the open ends of a line by its cap, a square
+            // one reaching the radius further, the ends where two pieces meet flat without a
+            // join and round with one; we take round also for miter and bevel
+            const bool bClosed(rPolygon.isClosed());
+            const bool bCapFlat(css::drawing::LineCap_ROUND != rTube.getLineCap());
+            const bool bCapSquare(css::drawing::LineCap_SQUARE == rTube.getLineCap());
+            const bool bJoinFlat(basegfx::B2DLineJoin::NONE == rTube.getLineJoin());
+            const sal_uInt32 nPieceCount(bClosed ? nPointCount : nPointCount - 1);
+            const double* pViewW(pRoundTube->mfObjectToView[3]);
+
+            for (sal_uInt32 a(0); a < nPieceCount; a++)
+            {
+                basegfx::B3DPoint aStart(rPolygon.getB3DPoint(a));
+                basegfx::B3DPoint aEnd(rPolygon.getB3DPoint((a + 1) % nPointCount));
+                const basegfx::B3DVector aAxis(aEnd - aStart);
+                const double fLength(aAxis.getLength());
+
+                if (basegfx::fTools::equalZero(fLength))
+                    continue;
+
+                const bool bFirst(!bClosed && 0 == a);
+                const bool bFinal(!bClosed && a + 1 == nPieceCount);
+                const basegfx::B3DVector aAlong(aAxis * (1.0 / fLength));
+
+                if (bFirst && bCapSquare)
+                    aStart -= aAlong * fRadius;
+                if (bFinal && bCapSquare)
+                    aEnd += aAlong * fRadius;
+
+                RoundTube3D::Piece aPiece;
+                const basegfx::B3DVector aLongAxis(aEnd - aStart);
+                aPiece.mfStart[0] = aStart.getX();
+                aPiece.mfStart[1] = aStart.getY();
+                aPiece.mfStart[2] = aStart.getZ();
+                aPiece.mfEnd[0] = aEnd.getX();
+                aPiece.mfEnd[1] = aEnd.getY();
+                aPiece.mfEnd[2] = aEnd.getZ();
+                aPiece.mfAxis[0] = aLongAxis.getX();
+                aPiece.mfAxis[1] = aLongAxis.getY();
+                aPiece.mfAxis[2] = aLongAxis.getZ();
+                aPiece.mfAxisUnit[0] = aAlong.getX();
+                aPiece.mfAxisUnit[1] = aAlong.getY();
+                aPiece.mfAxisUnit[2] = aAlong.getZ();
+                aPiece.mfAxisAxis = aLongAxis.scalar(aLongAxis);
+                aPiece.mbStartFlat = bFirst ? bCapFlat : bJoinFlat;
+                aPiece.mbEndFlat = bFinal ? bCapFlat : bJoinFlat;
+
+                // three directions at right angles, the first along the piece; the box reaches a
+                // bit beyond the tube
+                const basegfx::B3DVector aHelper(std::abs(aAlong.getX()) < 0.9
+                                                     ? basegfx::B3DVector(1.0, 0.0, 0.0)
+                                                     : basegfx::B3DVector(0.0, 1.0, 0.0));
+                const basegfx::B3DVector aAcross(basegfx::cross(aAlong, aHelper).normalize());
+                const basegfx::B3DVector aUp(basegfx::cross(aAlong, aAcross));
+                const double fReach(fRadius * 1.01);
+                double fNearestZ(0.0);
+                basegfx::B3DRange aBoxRange;
+
+                for (sal_uInt16 nCorner(0); nCorner < 8; nCorner++)
+                {
+                    const double fAlongSign(nCorner & 1 ? 1.0 : -1.0);
+                    const double fAcrossSign(nCorner & 2 ? 1.0 : -1.0);
+                    const double fUpSign(nCorner & 4 ? 1.0 : -1.0);
+                    const basegfx::B3DPoint aCorner(
+                        (nCorner & 1 ? aEnd : aStart)
+                        + (aAlong * fAlongSign + aAcross * fAcrossSign + aUp * fUpSign) * fReach);
+                    const double fCorner[3] = { aCorner.getX(), aCorner.getY(), aCorner.getZ() };
+
+                    // a corner behind the eye has no place on the screen, we leave such a tube to
+                    // its polygons
+                    if (dot(pViewW, fCorner) + pViewW[3] <= 0.0)
+                        return nullptr;
+
+                    aPiece.maBox[nCorner] = rObjectToView * aCorner;
+                    aBoxRange.expand(aPiece.maBox[nCorner]);
+                    fNearestZ = std::max(fNearestZ, aPiece.maBox[nCorner].getZ());
+                }
+
+                aPiece.mnNearestZ = static_cast<sal_uInt16>(std::min(65535.0, std::ceil(fNearestZ)));
+                aPiece.mfCenterZ = aBoxRange.getCenter().getZ();
+                pRoundTube->maPieces.push_back(aPiece);
+            }
+
+            if (pRoundTube->maPieces.empty())
+                return nullptr;
+
+            return pRoundTube;
+        }
+
+        template <class Target>
+        void ZBufferProcessor3D::drawRoundTubeTo(const RoundTube3D& rTube, size_t nFirstPiece, size_t nEndPiece, Target& rTarget) const
+        {
+            const attribute::MaterialAttribute3D aMaterial(rTube.maColor);
+            const double fRadiusRadius(rTube.mfRadius * rTube.mfRadius);
+            const sal_Int32 nWidth(mrBZPixelRaster.getWidth());
+            const sal_Int32 nFirstRow(std::max(sal_Int32(0), sal_Int32(mnStartLine)));
+            const sal_Int32 nStopRow(std::min(sal_Int32(mrBZPixelRaster.getHeight()), sal_Int32(mnStopLine)));
+            const double (&rViewToObject)[4][4](rTube.mfViewToObject);
+            const double (&rObjectToView)[4][4](rTube.mfObjectToView);
+
+            // the rays start in front of every box, also where a fat tube reaches out of the
+            // depth range of the scene
+            double fRayStartZ(65535.5);
+
+            for (size_t nPiece(nFirstPiece); nPiece < nEndPiece; nPiece++)
+                for (const basegfx::B3DPoint& rCorner : rTube.maPieces[nPiece].maBox)
+                    fRayStartZ = std::max(fRayStartZ, rCorner.getZ() + 1.0);
+
+            for (size_t nPiece(nFirstPiece); nPiece < nEndPiece; nPiece++)
+            {
+                const RoundTube3D::Piece& rPiece(rTube.maPieces[nPiece]);
+                const std::array<basegfx::B3DPoint, 8>& rBox(rPiece.maBox);
+                double fTop(rBox[0].getY());
+                double fBottom(fTop);
+
+                for (const basegfx::B3DPoint& rCorner : rBox)
+                {
+                    fTop = std::min(fTop, rCorner.getY());
+                    fBottom = std::max(fBottom, rCorner.getY());
+                }
+
+                const sal_Int32 nRowEnd(std::min(nStopRow, sal_Int32(std::floor(fBottom)) + 1));
+
+                for (sal_Int32 nRow(std::max(nFirstRow, sal_Int32(std::ceil(fTop)))); nRow < nRowEnd; nRow++)
+                {
+                    // the row crosses the outline of the box where it crosses a line between two
+                    // of its corners
+                    const double fY(nRow);
+                    double fLeft(std::numeric_limits<double>::max());
+                    double fRight(std::numeric_limits<double>::lowest());
+
+                    for (sal_uInt16 i(0); i < 8; i++)
+                    {
+                        for (sal_uInt16 j(i + 1); j < 8; j++)
+                        {
+                            const basegfx::B3DPoint& rA(rBox[i]);
+                            const basegfx::B3DPoint& rB(rBox[j]);
+
+                            if (fY < std::min(rA.getY(), rB.getY()) || fY > std::max(rA.getY(), rB.getY()))
+                                continue;
+
+                            const double fDeltaY(rB.getY() - rA.getY());
+
+                            if (basegfx::fTools::equalZero(fDeltaY))
+                            {
+                                fLeft = std::min(fLeft, std::min(rA.getX(), rB.getX()));
+                                fRight = std::max(fRight, std::max(rA.getX(), rB.getX()));
+                            }
+                            else
+                            {
+                                const double fX(rA.getX() + (fY - rA.getY()) / fDeltaY * (rB.getX() - rA.getX()));
+                                fLeft = std::min(fLeft, fX);
+                                fRight = std::max(fRight, fX);
+                            }
+                        }
+                    }
+
+                    if (fLeft > fRight)
+                        continue;
+
+                    const sal_Int32 nColumnEnd(std::min(nWidth, sal_Int32(std::floor(fRight)) + 1));
+                    sal_Int32 nColumn(std::max(sal_Int32(0), sal_Int32(std::ceil(fLeft))));
+
+                    // the ray of a pixel goes from in front of the scene to behind it; in
+                    // homogeneous coordinates both of its points grow by the same step per column
+                    double fRowNear[4];
+                    double fRowFar[4];
+
+                    for (sal_uInt16 nLine(0); nLine < 4; nLine++)
+                    {
+                        const double* pLine(rViewToObject[nLine]);
+                        fRowFar[nLine] = pLine[1] * fY + pLine[3];
+                        fRowNear[nLine] = fRowFar[nLine] + pLine[2] * fRayStartZ;
+                    }
+
+                    for (; nColumn < nColumnEnd; nColumn++)
+                    {
+                        const sal_uInt16 nOldZ(rTarget.getZ(nColumn, nRow));
+
+                        if (nOldZ >= rPiece.mnNearestZ)
+                            continue;
+
+                        double fNear[4];
+                        double fFar[4];
+
+                        for (sal_uInt16 nLine(0); nLine < 4; nLine++)
+                        {
+                            const double fStep(rViewToObject[nLine][0] * nColumn);
+                            fNear[nLine] = fRowNear[nLine] + fStep;
+                            fFar[nLine] = fRowFar[nLine] + fStep;
+                        }
+
+                        const double fInverseNearW(1.0 / fNear[3]);
+                        const double fInverseFarW(1.0 / fFar[3]);
+                        const double fOrigin[3] = { fNear[0] * fInverseNearW, fNear[1] * fInverseNearW,
+                                                    fNear[2] * fInverseNearW };
+                        double fDirection[3] = { fFar[0] * fInverseFarW - fOrigin[0],
+                                                 fFar[1] * fInverseFarW - fOrigin[1],
+                                                 fFar[2] * fInverseFarW - fOrigin[2] };
+                        const double fInverseLength(1.0 / std::sqrt(dot(fDirection, fDirection)));
+                        fDirection[0] *= fInverseLength;
+                        fDirection[1] *= fInverseLength;
+                        fDirection[2] *= fInverseLength;
+
+                        int nOnAnEnd(0);
+                        const double fT(meetTube(fOrigin, fDirection, rPiece, fRadiusRadius, nOnAnEnd));
+
+                        if (fT < 0.0)
+                            continue;
+
+                        const double fHit[3] = { fOrigin[0] + fT * fDirection[0], fOrigin[1] + fT * fDirection[1],
+                                                 fOrigin[2] + fT * fDirection[2] };
+                        const double fViewZ((dot(rObjectToView[2], fHit) + rObjectToView[2][3])
+                                            / (dot(rObjectToView[3], fHit) + rObjectToView[3][3]));
+                        const sal_uInt16 nZ(static_cast<sal_uInt16>(std::clamp(fViewZ, 0.0, 65535.0)));
+
+                        if (nZ <= nOldZ)
+                            continue;
+
+                        basegfx::B3DVector aNormal;
+
+                        if (0 != nOnAnEnd)
+                        {
+                            aNormal = basegfx::B3DVector(rPiece.mfAxis[0], rPiece.mfAxis[1], rPiece.mfAxis[2]) * double(nOnAnEnd);
+                        }
+                        else
+                        {
+                            const double fFromStart[3] = { fHit[0] - rPiece.mfStart[0], fHit[1] - rPiece.mfStart[1],
+                                                           fHit[2] - rPiece.mfStart[2] };
+                            const double fShare(std::clamp(dot(fFromStart, rPiece.mfAxis) / rPiece.mfAxisAxis, 0.0, 1.0));
+                            aNormal = basegfx::B3DVector(fFromStart[0] - fShare * rPiece.mfAxis[0],
+                                                         fFromStart[1] - fShare * rPiece.mfAxis[1],
+                                                         fFromStart[2] - fShare * rPiece.mfAxis[2]);
+                        }
+
+                        aNormal = rTube.maObjectToEye * aNormal;
+                        aNormal.normalize();
+
+                        basegfx::BColor aColor(getSdrLightingAttribute().solveColorModel(
+                            aNormal, aMaterial.getColor(), aMaterial.getSpecular(),
+                            aMaterial.getEmission(), aMaterial.getSpecularIntensity()));
+                        aColor = rTube.maColorModifiers.getModifiedColor(aColor);
+                        aColor.clamp();
+                        rTarget.set(nColumn, nRow, nZ, aColor);
+                    }
+                }
+            }
+        }
+
+        void ZBufferProcessor3D::drawRoundTube(const RoundTube3D& rTube, size_t nFirstPiece, size_t nEndPiece) const
+        {
+            if (rTube.mfOpacity >= 1.0)
+            {
+                // an opaque tube goes straight into the raster
+                struct Raster
+                {
+                    basegfx::BZPixelRaster& mrRaster;
+
+                    sal_uInt16 getZ(sal_Int32 nX, sal_Int32 nY) const
+                    {
+                        return mrRaster.getZ(mrRaster.getIndexFromXY(nX, nY));
+                    }
+
+                    void set(sal_Int32 nX, sal_Int32 nY, sal_uInt16 nZ, const basegfx::BColor& rColor)
+                    {
+                        const sal_uInt32 nIndex(mrRaster.getIndexFromXY(nX, nY));
+                        mrRaster.getZ(nIndex) = nZ;
+                        mrRaster.getBPixel(nIndex) = basegfx::BPixel(rColor, 0xff);
+                    }
+                };
+
+                Raster aRaster{ mrBZPixelRaster };
+                drawRoundTubeTo(rTube, nFirstPiece, nEndPiece, aRaster);
+                return;
+            }
+
+            // a transparent tube is mixed into the raster after everything opaque is in and
+            // leaves the depths as they are
+            struct Blend
+            {
+                basegfx::BZPixelRaster& mrRaster;
+                sal_uInt16 mnOpacity;
+
+                sal_uInt16 getZ(sal_Int32 nX, sal_Int32 nY) const
+                {
+                    return mrRaster.getZ(mrRaster.getIndexFromXY(nX, nY));
+                }
+
+                void set(sal_Int32 nX, sal_Int32 nY, sal_uInt16 /*nZ*/, const basegfx::BColor& rColor)
+                {
+                    blendPixel(mrRaster.getBPixel(mrRaster.getIndexFromXY(nX, nY)), rColor, mnOpacity);
+                }
+            };
+
+            const sal_uInt16 nOpacity(static_cast<sal_uInt16>(std::clamp(rTube.mfOpacity * 255.0, 0.0, 254.0)));
+
+            if (!nOpacity)
+                return;
+
+            Blend aBlend{ mrBZPixelRaster, nOpacity };
+            drawRoundTubeTo(rTube, nFirstPiece, nEndPiece, aBlend);
+        }
+
+        void ZBufferProcessor3D::processBasePrimitive3D(const primitive3d::BasePrimitive3D& rBasePrimitive)
+        {
+            if (PRIMITIVE3D_ID_POLYGONTUBEPRIMITIVE3D != rBasePrimitive.getPrimitive3DID()
+                || getGeoTexSvx())
+            {
+                DefaultProcessor3D::processBasePrimitive3D(rBasePrimitive);
+                return;
+            }
+
+            const auto& rTube(static_cast<const primitive3d::PolygonTubePrimitive3D&>(rBasePrimitive));
+
+            if (!getTransparenceCounter() && !getTransparenceGeoTexSvx())
+            {
+                if (const std::shared_ptr<RoundTube3D> pRoundTube = prepareRoundTube(rTube, 1.0))
+                    drawRoundTube(*pRoundTube, 0, pRoundTube->maPieces.size());
+                else
+                    DefaultProcessor3D::processBasePrimitive3D(rBasePrimitive);
+                return;
+            }
+
+            // the transparence of a line is the same all over it, a texture of a single value
+            if (!getTransparenceGeoTexSvx() || !getSimpleTextureActive())
+            {
+                DefaultProcessor3D::processBasePrimitive3D(rBasePrimitive);
+                return;
+            }
+
+            double fOpacity(1.0);
+            getTransparenceGeoTexSvx()->modifyOpacity(basegfx::B2DPoint(), fOpacity);
+
+            if (fOpacity <= 0.0)
+                return;
+
+            // as transparent polygons, each piece waits on its own to be drawn back to front
+            if (const std::shared_ptr<RoundTube3D> pRoundTube = prepareRoundTube(rTube, std::min(fOpacity, 0.999)))
+            {
+                for (size_t nPiece(0); nPiece < pRoundTube->maPieces.size(); nPiece++)
+                    maRasterPrimitive3Ds.emplace_back(pRoundTube, nPiece);
+            }
+            else
+                DefaultProcessor3D::processBasePrimitive3D(rBasePrimitive);
+        }
+
         ZBufferProcessor3D::ZBufferProcessor3D(
             const geometry::ViewInformation3D& rViewInformation3D,
             const attribute::SdrSceneAttribute& rSdrSceneAttribute,
@@ -508,6 +1065,7 @@ namespace drawinglayer::processor3d
             sal_uInt32 nStartLine,
             sal_uInt32 nStopLine)
         :   DefaultProcessor3D(rViewInformation3D, rSdrSceneAttribute, rSdrLightingAttribute),
+            mrBZPixelRaster(rBZPixelRaster),
             mnAntiAlialize(nAntiAlialize),
             mnStartLine(nStartLine),
             mnStopLine(nStopLine)
@@ -608,6 +1166,12 @@ namespace drawinglayer::processor3d
                 // paint each one by setting the remembered data and calling
                 // the render method
                 const RasterPrimitive3D& rCandidate = maRasterPrimitive3Ds[a];
+
+                if(rCandidate.getRoundTube())
+                {
+                    drawRoundTube(*rCandidate.getRoundTube(), rCandidate.getRoundTubePiece(), rCandidate.getRoundTubePiece() + 1);
+                    continue;
+                }
 
                 mpGeoTexSvx = rCandidate.getGeoTexSvx();
                 mpTransparenceGeoTexSvx = rCandidate.getTransparenceGeoTexSvx();

@@ -29,7 +29,9 @@
 #include <drawinglayer/attribute/sdrsceneattribute3d.hxx>
 #include <drawinglayer/geometry/viewinformation3d.hxx>
 #include <drawinglayer/primitive2d/sceneprimitive2d.hxx>
+#include <drawinglayer/primitive3d/polygonprimitive3d.hxx>
 #include <drawinglayer/primitive3d/polypolygonprimitive3d.hxx>
+#include <primitive3d/textureprimitive3d.hxx>
 #include <basegfx/matrix/b3dhommatrix.hxx>
 #include <basegfx/polygon/b3dpolygon.hxx>
 #include <basegfx/polygon/b3dpolypolygon.hxx>
@@ -203,10 +205,114 @@ public:
         CPPUNIT_ASSERT_EQUAL(BitmapColor(COL_BLACK), access->GetColor(Point(50, 50)));
     }
 
+    // a fat 3D line of radius 80 pixels that points straight at the eye, its flat end lit head
+    // on, in front of red
+    Bitmap renderFatLineEndOn(double fTransparence)
+    {
+        ScopedVclPtr<VirtualDevice> pDevice
+            = VclPtr<VirtualDevice>::Create(DeviceFormat::WITHOUT_ALPHA);
+        pDevice->SetOutputSizePixel(Size(200, 200));
+        pDevice->SetBackground(Wallpaper(COL_RED));
+        pDevice->Erase();
+
+        basegfx::B3DPolygon aLine;
+        aLine.append(basegfx::B3DPoint(0.0, 0.0, -0.5));
+        aLine.append(basegfx::B3DPoint(0.0, 0.0, 0.5));
+        primitive3d::Primitive3DContainer aChildren{ primitive3d::Primitive3DReference(
+            new primitive3d::PolygonStrokePrimitive3D(
+                aLine,
+                attribute::LineAttribute(COL_BLUE.getBColor(), 1.6, basegfx::B2DLineJoin::Round,
+                                         css::drawing::LineCap_BUTT),
+                attribute::StrokeAttribute())) };
+        if (fTransparence > 0.0)
+            aChildren = primitive3d::Primitive3DContainer{ primitive3d::Primitive3DReference(
+                new primitive3d::UnifiedTransparenceTexturePrimitive3D(fTransparence,
+                                                                       aChildren)) };
+
+        const attribute::SdrSceneAttribute aScene(0.0, 0.0, css::drawing::ProjectionMode_PARALLEL,
+                                                  css::drawing::ShadeMode_SMOOTH, false);
+        const attribute::SdrLightingAttribute aLighting(
+            basegfx::BColor(),
+            { attribute::Sdr3DLightAttribute(COL_WHITE.getBColor(),
+                                             basegfx::B3DVector(0.0, 0.0, -1.0), false) });
+        basegfx::B3DHomMatrix aDeviceToView;
+        aDeviceToView.scale(0.5, -0.5, 0.5);
+        aDeviceToView.translate(0.5, 0.5, 0.5);
+        const geometry::ViewInformation3D aView3D(basegfx::B3DHomMatrix(), basegfx::B3DHomMatrix(),
+                                                  basegfx::B3DHomMatrix(), aDeviceToView, 0.0,
+                                                  {});
+
+        std::unique_ptr<processor2d::BaseProcessor2D> pProcessor(
+            processor2d::createProcessor2DFromOutputDevice(*pDevice,
+                                                           geometry::ViewInformation2D()));
+        pProcessor->process(primitive2d::Primitive2DContainer{ new primitive2d::ScenePrimitive2D(
+            aChildren, aScene, aLighting, basegfx::utils::createScaleB2DHomMatrix(200, 200),
+            aView3D) });
+        exportDevice(fTransparence > 0.0 ? u"test-fat-line-transparent.png"_ustr
+                                         : u"test-fat-line.png"_ustr,
+                     pDevice);
+        return pDevice->GetBitmap(Point(), pDevice->GetOutputSizePixel());
+    }
+
+    // the pixels whose middle lies between fFrom and fTo pixels away from the middle of the
+    // picture
+    static std::vector<Point> pixelsBetween(double fFrom, double fTo)
+    {
+        std::vector<Point> aPixels;
+        for (tools::Long nY = 0; nY < 200; ++nY)
+        {
+            for (tools::Long nX = 0; nX < 200; ++nX)
+            {
+                const double fDistance(std::hypot(nX - 99.5, nY - 99.5));
+                if (fDistance >= fFrom && fDistance <= fTo)
+                    aPixels.emplace_back(nX, nY);
+            }
+        }
+        return aPixels;
+    }
+
+    static std::string nameOf(const Point& rPixel)
+    {
+        return "pixel " + std::to_string(rPixel.X()) + "," + std::to_string(rPixel.Y());
+    }
+
+    // a fat 3D line is round however near one looks: seen end on its outline is a circle of 80
+    // pixels, where a tube of eight sides cuts in to 74 pixels in the middle of each side
+    void testFatLineIsRound()
+    {
+        Bitmap aBitmap(renderFatLineEndOn(0.0));
+        BitmapScopedReadAccess pAccess(aBitmap);
+        for (const Point& rPixel : pixelsBetween(75.5, 76.5))
+            CPPUNIT_ASSERT_EQUAL_MESSAGE(nameOf(rPixel), BitmapColor(COL_BLUE),
+                                         pAccess->GetColor(rPixel));
+        for (const Point& rPixel : pixelsBetween(83.5, 84.5))
+            CPPUNIT_ASSERT_EQUAL_MESSAGE(nameOf(rPixel), BitmapColor(COL_RED),
+                                         pAccess->GetColor(rPixel));
+    }
+
+    // a fat 3D line of half transparence shows half of the red behind it, and is round as well
+    void testTransparentFatLineIsRound()
+    {
+        Bitmap aBitmap(renderFatLineEndOn(0.5));
+        BitmapScopedReadAccess pAccess(aBitmap);
+        for (const Point& rPixel : pixelsBetween(75.5, 76.5))
+        {
+            const BitmapColor aColor(pAccess->GetColor(rPixel));
+            CPPUNIT_ASSERT_MESSAGE(nameOf(rPixel), std::abs(aColor.GetRed() - 64) < 8);
+            CPPUNIT_ASSERT_EQUAL_MESSAGE(nameOf(rPixel), sal_uInt8(0), aColor.GetGreen());
+            CPPUNIT_ASSERT_MESSAGE(nameOf(rPixel), std::abs(aColor.GetBlue() - 64) < 8);
+        }
+        for (const Point& rPixel : pixelsBetween(83.5, 84.5))
+            CPPUNIT_ASSERT_EQUAL_MESSAGE(nameOf(rPixel), BitmapColor(COL_RED),
+                                         pAccess->GetColor(rPixel));
+    }
+
     CPPUNIT_TEST_SUITE(VclPixelProcessor2DTest);
     CPPUNIT_TEST(tdf139000_draw_clipped_gradient);
     CPPUNIT_TEST(testTextRangeReachesItsAdvances);
     CPPUNIT_TEST(testSmoothShadingKeepsBlackCorners);
+    CPPUNIT_TEST(testFatLineIsRound);
+    CPPUNIT_TEST(testTransparentFatLineIsRound);
     CPPUNIT_TEST_SUITE_END();
 };
 
