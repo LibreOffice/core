@@ -554,6 +554,16 @@ public:
     void ForceOutlinerParaObject();
     virtual bool IsVerticalWriting() const;
     virtual void SetVerticalWriting(bool bVertical);
+
+    /** Turn the text of the shape vertical or horizontal, leaving the layout of its text alone.
+
+        Turning text by itself carries the place it has in the frame, and the direction the
+        frame grows in, round with it, so that text at the top of a horizontal frame sits at the
+        right of a vertical one. A caller that already knows how the text is laid out, such as a
+        filter reading a file that says so, uses this instead and what the file says stands.
+     */
+    void SetVerticalWritingKeepingTextLayout(bool bVertical);
+
     bool IsTopToBottom() const;
 
     /** called from the SdrObjEditView during text edit when the status of the edit outliner changes */

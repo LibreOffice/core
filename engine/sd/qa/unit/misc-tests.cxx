@@ -15,6 +15,9 @@
 
 #include <com/sun/star/awt/Gradient.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
+#include <com/sun/star/drawing/TextHorizontalAdjust.hpp>
+#include <com/sun/star/drawing/XMasterPagesSupplier.hpp>
+#include <com/sun/star/text/WritingMode.hpp>
 #include <com/sun/star/drawing/TextVerticalAdjust.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
@@ -1408,6 +1411,101 @@ void SdMiscTest::testEmptyPresObjSetOnObjectWithoutText()
 
     CPPUNIT_ASSERT(xShape->getPropertyValue(u"IsEmptyPresentationObject"_ustr) >>= bEmpty);
     CPPUNIT_ASSERT(bEmpty);
+}
+
+// A placeholder whose text runs from top to bottom keeps the way its text is aligned.
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testVerticalPlaceholderKeepsItsTextAlignment)
+{
+    // Given the title of a slide, whose text runs from top to bottom and sits in the middle of
+    // the top of its frame:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xTitle(getShapeFromPage(0, 0));
+    xTitle->setPropertyValue(u"TextWritingMode"_ustr, uno::Any(text::WritingMode_TB_RL));
+    xTitle->setPropertyValue(u"TextHorizontalAdjust"_ustr,
+                             uno::Any(drawing::TextHorizontalAdjust_CENTER));
+    xTitle->setPropertyValue(u"TextVerticalAdjust"_ustr,
+                             uno::Any(drawing::TextVerticalAdjust_TOP));
+
+    // When it stops being empty, the way it does while a file that gives it text is read:
+    xTitle->setPropertyValue(u"IsEmptyPresentationObject"_ustr, uno::Any(false));
+
+    // Then its text is aligned the way it was. Without the fix in place the two were exchanged,
+    // as they are when the user turns a shape round, so the text of such a file sat in another
+    // corner of the frame, and in another one again on every save.
+    CPPUNIT_ASSERT_EQUAL(
+        drawing::TextHorizontalAdjust_CENTER,
+        xTitle->getPropertyValue(u"TextHorizontalAdjust"_ustr).get<drawing::TextHorizontalAdjust>());
+    CPPUNIT_ASSERT_EQUAL(
+        drawing::TextVerticalAdjust_TOP,
+        xTitle->getPropertyValue(u"TextVerticalAdjust"_ustr).get<drawing::TextVerticalAdjust>());
+}
+
+// A placeholder whose text runs from top to bottom keeps the direction its frame grows in.
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testVerticalPlaceholderKeepsTheDirectionItGrowsIn)
+{
+    // Given the title of a slide, whose text runs from top to bottom and whose frame grows in
+    // height to fit its text, not in width:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xTitle(getShapeFromPage(0, 0));
+    xTitle->setPropertyValue(u"TextWritingMode"_ustr, uno::Any(text::WritingMode_TB_RL));
+    xTitle->setPropertyValue(u"TextAutoGrowHeight"_ustr, uno::Any(true));
+    xTitle->setPropertyValue(u"TextAutoGrowWidth"_ustr, uno::Any(false));
+
+    // When it stops being empty, the way it does while a file that gives it text is read:
+    xTitle->setPropertyValue(u"IsEmptyPresentationObject"_ustr, uno::Any(false));
+
+    // Then its frame still grows in height. Without the fix in place the two were exchanged, as
+    // they are when the user turns a shape round, so the frame of such a file grew in the other
+    // direction after reading it, and in the other one again on every save.
+    CPPUNIT_ASSERT_EQUAL(true, xTitle->getPropertyValue(u"TextAutoGrowHeight"_ustr).get<bool>());
+    CPPUNIT_ASSERT_EQUAL(false, xTitle->getPropertyValue(u"TextAutoGrowWidth"_ustr).get<bool>());
+}
+
+// Every placeholder of a file whose text runs top to bottom keeps the way its text is aligned.
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testVerticalPlaceholdersOfAFileKeepTheirTextAlignment)
+{
+    auto aAlignmentOfTheVerticalShapes = [this]() {
+        std::vector<std::pair<drawing::TextHorizontalAdjust, drawing::TextVerticalAdjust>> aFound;
+        uno::Reference<drawing::XMasterPagesSupplier> xSupplier(mxComponent, uno::UNO_QUERY_THROW);
+        uno::Reference<drawing::XDrawPages> xMasters(xSupplier->getMasterPages());
+        for (sal_Int32 nMaster = 0; nMaster < xMasters->getCount(); ++nMaster)
+        {
+            uno::Reference<drawing::XDrawPage> xMaster(xMasters->getByIndex(nMaster),
+                                                       uno::UNO_QUERY_THROW);
+            for (sal_Int32 nShape = 0; nShape < xMaster->getCount(); ++nShape)
+            {
+                uno::Reference<beans::XPropertySet> xShape(xMaster->getByIndex(nShape),
+                                                           uno::UNO_QUERY_THROW);
+                text::WritingMode eMode;
+                if (!(xShape->getPropertyValue(u"TextWritingMode"_ustr) >>= eMode)
+                    || eMode != text::WritingMode_TB_RL)
+                    continue;
+                aFound.emplace_back(xShape->getPropertyValue(u"TextHorizontalAdjust"_ustr)
+                                        .get<drawing::TextHorizontalAdjust>(),
+                                    xShape->getPropertyValue(u"TextVerticalAdjust"_ustr)
+                                        .get<drawing::TextVerticalAdjust>());
+            }
+        }
+        return aFound;
+    };
+
+    // Given a presentation whose masters hold placeholders that run from top to bottom:
+    createSdImpressDoc("odp/airplane-transition.odp");
+    const auto aAligned = aAlignmentOfTheVerticalShapes();
+    CPPUNIT_ASSERT(!aAligned.empty());
+
+    saveAndReload(TestFilter::ODP);
+
+    // Then their text is aligned the way it was. Without the fix in place the two were
+    // exchanged while the file was read, so the text of such a placeholder sat in another corner
+    // of its frame, and in another one again every time the presentation was saved.
+    const auto aAlignedAgain = aAlignmentOfTheVerticalShapes();
+    CPPUNIT_ASSERT_EQUAL(aAligned.size(), aAlignedAgain.size());
+    for (size_t nShape = 0; nShape < aAligned.size(); ++nShape)
+    {
+        CPPUNIT_ASSERT_EQUAL(aAligned[nShape].first, aAlignedAgain[nShape].first);
+        CPPUNIT_ASSERT_EQUAL(aAligned[nShape].second, aAlignedAgain[nShape].second);
+    }
 }
 
 void SdMiscTest::testPageGuids()

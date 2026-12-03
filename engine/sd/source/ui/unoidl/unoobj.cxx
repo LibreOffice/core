@@ -911,7 +911,11 @@ void SdXShape::SetEmptyPresObj(bool bEmpty)
         pObj->NbcSetOutlinerParaObject(std::nullopt);
         if( bVertical )
             if (auto pTextObj = DynCastSdrTextObj( pObj ) )
-                pTextObj->SetVerticalWriting( true );
+            {
+                // The direction is put back the way it was, so the way the text is laid out
+                // stays as it is instead of being carried round with the text.
+                pTextObj->SetVerticalWritingKeepingTextLayout( true );
+            }
 
         SdrGrafObj* pGraphicObj = dynamic_cast<SdrGrafObj*>( pObj  );
         if( pGraphicObj )

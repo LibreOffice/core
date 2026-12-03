@@ -1521,6 +1521,36 @@ void SdrTextObj::SetVerticalWriting(bool bVertical)
     SetSnapRect(aObjectRect);
 }
 
+void SdrTextObj::SetVerticalWritingKeepingTextLayout(bool bVertical)
+{
+    // Turning the text carries the place it has in its frame and the direction the frame grows
+    // in round with it, so both are taken down here and put back afterwards.
+    const sal_uInt16 aLayoutItems[] = { SDRATTR_TEXT_HORZADJUST, SDRATTR_TEXT_VERTADJUST,
+                                        SDRATTR_TEXT_AUTOGROWWIDTH, SDRATTR_TEXT_AUTOGROWHEIGHT };
+    const SfxItemSet& rSet = GetObjectItemSet();
+    std::vector<std::unique_ptr<SfxPoolItem>> aHeldItems;
+    for (const sal_uInt16 nWhich : aLayoutItems)
+    {
+        aHeldItems.push_back(rSet.GetItemState(nWhich, false) == SfxItemState::SET
+                                 ? std::unique_ptr<SfxPoolItem>(rSet.Get(nWhich).Clone())
+                                 : nullptr);
+    }
+
+    SetVerticalWriting(bVertical);
+
+    // Each one goes back the way the shape held it, as an item of its own only if it had one
+    // before, so that one it takes from its style still follows the style.
+    size_t nItem = 0;
+    for (const sal_uInt16 nWhich : aLayoutItems)
+    {
+        if (aHeldItems[nItem])
+            SetMergedItem(*aHeldItems[nItem]);
+        else
+            ClearMergedItem(nWhich);
+        ++nItem;
+    }
+}
+
 bool SdrTextObj::IsTopToBottom() const
 {
     if (mpEditingOutliner)
