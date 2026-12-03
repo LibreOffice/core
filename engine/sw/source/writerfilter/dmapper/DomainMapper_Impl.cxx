@@ -9724,6 +9724,8 @@ void DomainMapper_Impl::StartOrEndBookmark( const OUString& rId )
                 {
                     xCursor = xText->createTextCursorByRange( aBookmarkIter->second.m_xTextRange );
                 }
+                if (!xCursor)
+                    return;
                 if (!aBookmarkIter->second.m_bIsStartOfText)
                 {
                     xCursor->goRight( 1, false );
