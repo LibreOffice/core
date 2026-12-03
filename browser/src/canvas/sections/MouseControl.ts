@@ -814,14 +814,16 @@ class MouseControl extends CanvasSectionObject {
 		this.carrying = null;
 	}
 
-	// Whether a drag from inside the selection is clear enough to move the selection.
+	// Whether a drag from inside the selection moves the selection. In the text edited here
+	// only the distance counts, because a slow click often slips a few pixels.
 	private isClearSelectionDrag(dragDistance: Array<number>): boolean {
 		if (!this.timeOfFirstDragMove) this.timeOfFirstDragMove = Date.now();
 
 		const distance =
 			Math.hypot(dragDistance[0], dragDistance[1]) / app.dpiScale;
+		if (distance > MouseControl.selectionDragDistance) return true;
 		return (
-			distance > MouseControl.selectionDragDistance ||
+			!MouseControl.editsTextHere() &&
 			this.timeOfFirstDragMove - this.timeOfPress >=
 				MouseControl.selectionDragHoldTime
 		);

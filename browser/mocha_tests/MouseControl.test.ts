@@ -9,6 +9,41 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+describe('MouseControl: a drag from inside the selection', function () {
+	let savedEditsTextHere: () => boolean;
+	let savedScale: number;
+
+	beforeEach(function () {
+		savedEditsTextHere = (MouseControl as any).editsTextHere;
+		savedScale = app.dpiScale;
+		app.dpiScale = 1;
+	});
+	afterEach(function () {
+		(MouseControl as any).editsTextHere = savedEditsTextHere;
+		app.dpiScale = savedScale;
+	});
+
+	// A press that has been held for a second before the pointer moves.
+	function heldPress(): any {
+		const control = Object.create(MouseControl.prototype);
+		control.timeOfPress = Date.now() - 1000;
+		control.timeOfFirstDragMove = 0;
+		return control;
+	}
+
+	it('moves the text edited here only once the pointer has moved clearly', function () {
+		(MouseControl as any).editsTextHere = () => true;
+		const control = heldPress();
+		nodeassert.strictEqual(control.isClearSelectionDrag([3, 0]), false);
+		nodeassert.ok(control.isClearSelectionDrag([11, 0]));
+	});
+
+	it('moves another selection once the button has been held', function () {
+		(MouseControl as any).editsTextHere = () => false;
+		nodeassert.ok(heldPress().isClearSelectionDrag([3, 0]));
+	});
+});
+
 describe('MouseControl: a click shown here', function () {
 	let savedToDocumentPoint: (point: cool.SimplePoint) => cool.SimplePoint;
 	let savedMap: any;
