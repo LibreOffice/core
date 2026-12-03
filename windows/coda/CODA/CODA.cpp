@@ -4302,10 +4302,17 @@ static void showHoverCard()
         SelectObject(dc, font ? static_cast<HGDIOBJ>(font) : GetStockObject(DEFAULT_GUI_FONT));
     SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, hoverCard.text);
-    RECT titleRect = { imageLeft + scaled(HOVER_CARD_TITLE_INDENT), border + padding,
-                       imageLeft + imageWidth, border + padding + titleHeight };
+    // When the tabs run from right to left, the title lines up with the right edge of the image.
+    // A path reads from left to right in any language, so its reading order stays as it is.
+    RECT titleRect = { imageLeft, border + padding, imageLeft + imageWidth,
+                       border + padding + titleHeight };
+    if (hoverCard.rightToLeft)
+        titleRect.right -= scaled(HOVER_CARD_TITLE_INDENT);
+    else
+        titleRect.left += scaled(HOVER_CARD_TITLE_INDENT);
     DrawTextW(dc, title.c_str(), -1, &titleRect,
-              DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_PATH_ELLIPSIS);
+              DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_PATH_ELLIPSIS
+                  | (hoverCard.rightToLeft ? DT_RIGHT : DT_LEFT));
     GdiFlush();
     SelectObject(dc, oldFont);
     if (font)
