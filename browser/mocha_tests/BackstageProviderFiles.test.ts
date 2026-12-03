@@ -34,7 +34,7 @@ describe('Backstage provider files', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 		originalCall = page.window.postMobileCall;
 		originalMessage = page.window.postMobileMessage;
 		originalDebug = page.window.postMobileDebug;

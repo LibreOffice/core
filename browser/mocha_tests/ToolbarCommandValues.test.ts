@@ -14,15 +14,16 @@ describe('The values of the toolbar commands in a document window', function () 
 
 	beforeEach(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 		// The server tells the permission right after the load.
 		page.serverSays('perm: edit');
 		await page.waitFor(() => page.map.isEditMode(), 'edit mode');
 	});
 
 	afterEach(function () {
+		if (!page) return;
 		nodeassert.deepEqual(page.errors, [], 'the page reported no errors');
-		page?.close();
+		page.close();
 	});
 
 	function fontListRequests(): number {

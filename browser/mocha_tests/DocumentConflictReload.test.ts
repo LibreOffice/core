@@ -15,7 +15,7 @@ describe('Reload after the document changed in storage', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 		snackbars = [];
 		const uiManager = page.map.uiManager;
 		const showSnackbar = uiManager.showSnackbar.bind(uiManager);

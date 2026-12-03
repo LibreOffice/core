@@ -318,15 +318,44 @@ function documentPageStatus(docType: string): any {
 	return status;
 }
 
+let saidDocumentPageIsNotForBrowser = false;
+
+// The page of a mobile app build talks to its app instead of a server, so the test or hook of
+// context goes pending for it:
+function skipDocumentPageNotForBrowser(
+	context: Mocha.Context,
+	dist: string,
+): void {
+	const fs = require('fs');
+	const path = require('path');
+	const jsdom = require('jsdom');
+	const html: string = fs.readFileSync(path.join(dist, 'cool.html'), 'utf8');
+	const appType = new jsdom.JSDOM(html).window.document.getElementById(
+		'init-app-type',
+	);
+	if (appType?.getAttribute('value') !== 'mobile') return;
+	if (!saidDocumentPageIsNotForBrowser) {
+		saidDocumentPageIsNotForBrowser = true;
+		console.log(
+			'\n' +
+				path.join(dist, 'cool.html') +
+				' is the page of a mobile app build, so the tests\nthat load it are pending.\n',
+		);
+	}
+	context.skip();
+}
+
 /// Loads the page for a document of the given type, as getDocType() names it, and plays the
 /// server's side of the load. Resolves once the map has its document layer. setupPage, when given,
 /// gets the window of the page before its scripts run.
 async function openDocumentPage(
+	context: Mocha.Context,
 	docType: string,
 	setupPage?: (pageWindow: any) => void,
 ): Promise<DocumentPage> {
 	const jsdom = require('jsdom');
 	const dist = documentPageDist();
+	skipDocumentPageNotForBrowser(context, dist);
 	const errors: string[] = [];
 	const sent: string[] = [];
 	let socket: any = null;

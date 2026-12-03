@@ -14,7 +14,7 @@ describe('A new access token on the /cool/collab connection of a page', function
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 	});
 
 	after(function () {

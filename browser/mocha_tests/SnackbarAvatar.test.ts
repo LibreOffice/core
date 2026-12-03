@@ -14,7 +14,7 @@ describe('Snackbar with the avatar of a user', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('presentation');
+		page = await openDocumentPage(this, 'presentation');
 		// Beside the user of this window, Ana with an avatar in red, and Bo without one.
 		page.serverSays(
 			'viewinfo: [' +

@@ -14,7 +14,7 @@ describe('Collaboration notices in a document window', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 		// The user may edit, and has changed the document.
 		page.serverSays('perm: edit');
 		page.serverSays('statechanged: .uno:ModifiedStatus=true');

@@ -21,7 +21,7 @@ describe('The notice before the first use of the AI Assistant', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 		page.serverSays('perm: edit');
 		await page.waitFor(() => page.map.isEditMode(), 'edit mode');
 		page.skipNotebookbarKeyboardHintsScan();

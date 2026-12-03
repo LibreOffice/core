@@ -20,7 +20,7 @@ describe('Inserting an AI generated image in a document window', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 		page.serverSays('perm: edit');
 		await page.waitFor(() => page.map.isEditMode(), 'edit mode');
 		page.skipNotebookbarKeyboardHintsScan();

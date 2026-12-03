@@ -16,7 +16,7 @@ describe('Whether a page edits a remote document itself', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 	});
 
 	after(function () {

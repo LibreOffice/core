@@ -193,8 +193,8 @@ class CollabReconnectRig {
 
 // A remote page of CODA uploads each save of the engine. The bridge gives it the bytes of the
 // document.
-function openRemotePage(): Promise<DocumentPage> {
-	return openDocumentPage('text', (pageWindow: any) => {
+function openRemotePage(context: Mocha.Context): Promise<DocumentPage> {
+	return openDocumentPage(context, 'text', (pageWindow: any) => {
 		pageWindow.codaRemotePage = {};
 		pageWindow.bridgeReady = true;
 		pageWindow.bridge = {
@@ -210,7 +210,7 @@ describe('The unanswered /cool/collab requests of a page', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 	});
 
 	after(function () {
@@ -331,7 +331,7 @@ describe('The /cool/collab connection of a page when its network goes away', fun
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 	});
 
 	after(function () {
@@ -424,7 +424,7 @@ describe('The /cool/collab connection of a page after the computer sleeps', func
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 	});
 
 	after(function () {
@@ -509,7 +509,7 @@ describe('The save of a remote document while its /cool/collab connection is dow
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openRemotePage();
+		page = await openRemotePage(this);
 	});
 
 	after(function () {
@@ -590,7 +590,7 @@ describe('The upload of a remote document that failed', function () {
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openRemotePage();
+		page = await openRemotePage(this);
 	});
 
 	after(function () {
@@ -1120,7 +1120,7 @@ describe('The offline notice of a page whose /cool/collab connection is down', f
 
 	before(async function () {
 		this.timeout(60000);
-		page = await openDocumentPage('text');
+		page = await openDocumentPage(this, 'text');
 	});
 
 	after(function () {
