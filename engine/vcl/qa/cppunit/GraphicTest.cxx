@@ -1469,6 +1469,24 @@ CPPUNIT_TEST_FIXTURE(GraphicTest, testSwappedOutGraphicKeepsSizeAfterThreadedLoa
     CPPUNIT_ASSERT(aGraphic.GetSizeBytes() > 0);
 }
 
+CPPUNIT_TEST_FIXTURE(GraphicTest, testExternalLinksWithSameAddressAreEqual) {
+    // Given two graphics that wait to be read from the same address:
+    Graphic const graphic1(GraphicExternalLink(u"file:///a.png"_ustr));
+    Graphic const graphic2(GraphicExternalLink(u"file:///a.png"_ustr));
+
+    // Then they are equal:
+    CPPUNIT_ASSERT(graphic1.operator==(graphic2));
+}
+
+CPPUNIT_TEST_FIXTURE(GraphicTest, testExternalLinksWithDifferentAddressesAreNotEqual) {
+    // Given two graphics that wait to be read from different addresses:
+    Graphic const graphic1(GraphicExternalLink(u"file:///a.png"_ustr));
+    Graphic const graphic2(GraphicExternalLink(u"file:///b.png"_ustr));
+
+    // Then they are not equal:
+    CPPUNIT_ASSERT(graphic1.operator!=(graphic2));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
