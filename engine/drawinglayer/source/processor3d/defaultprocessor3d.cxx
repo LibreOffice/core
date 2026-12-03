@@ -408,6 +408,13 @@ namespace drawinglayer::processor3d
                             aPartFill.setBColor(b, aSolvedColor);
                         }
 
+                        // a polygon keeps no colors when all of them are black, and the
+                        // material color is drawn instead, so we make the material black
+                        if(!aPartFill.areBColorsUsed())
+                        {
+                            aObjectColor = basegfx::BColor();
+                        }
+
                         // clear normals on this part polygon and write it back
                         aPartFill.clearNormals();
                         aFill.setB3DPolygon(a, aPartFill);

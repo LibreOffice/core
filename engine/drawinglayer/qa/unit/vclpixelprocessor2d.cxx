@@ -24,6 +24,16 @@
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include <basegfx/utils/bgradient.hxx>
 #include <com/sun/star/lang/Locale.hpp>
+#include <drawinglayer/attribute/sdrlightattribute3d.hxx>
+#include <drawinglayer/attribute/sdrlightingattribute3d.hxx>
+#include <drawinglayer/attribute/sdrsceneattribute3d.hxx>
+#include <drawinglayer/geometry/viewinformation3d.hxx>
+#include <drawinglayer/primitive2d/sceneprimitive2d.hxx>
+#include <drawinglayer/primitive3d/polypolygonprimitive3d.hxx>
+#include <basegfx/matrix/b3dhommatrix.hxx>
+#include <basegfx/polygon/b3dpolygon.hxx>
+#include <basegfx/polygon/b3dpolypolygon.hxx>
+#include <com/sun/star/beans/PropertyValue.hpp>
 
 using namespace drawinglayer;
 
@@ -143,9 +153,60 @@ public:
                                pText->getB2DRange(geometry::ViewInformation2D()).getMaxX());
     }
 
+    // a white square in smooth shading that faces away from the only light, with no ambient
+    // light, is black, also where all its corners are black
+    void testSmoothShadingKeepsBlackCorners()
+    {
+        ScopedVclPtr<VirtualDevice> device
+            = VclPtr<VirtualDevice>::Create(DeviceFormat::WITHOUT_ALPHA);
+        device->SetOutputSizePixel(Size(100, 100));
+        device->SetBackground(Wallpaper(COL_RED));
+        device->Erase();
+
+        basegfx::B3DPolygon aSquare;
+        aSquare.append(basegfx::B3DPoint(-0.5, -0.5, 0.0));
+        aSquare.append(basegfx::B3DPoint(0.5, -0.5, 0.0));
+        aSquare.append(basegfx::B3DPoint(0.5, 0.5, 0.0));
+        aSquare.append(basegfx::B3DPoint(-0.5, 0.5, 0.0));
+        aSquare.setClosed(true);
+        for (sal_uInt32 nPoint = 0; nPoint < aSquare.count(); ++nPoint)
+            aSquare.setNormal(nPoint, basegfx::B3DVector(0.0, 0.0, -1.0));
+
+        const primitive3d::Primitive3DContainer aChildren{ primitive3d::Primitive3DReference(
+            new primitive3d::PolyPolygonMaterialPrimitive3D(
+                basegfx::B3DPolyPolygon(aSquare),
+                attribute::MaterialAttribute3D(COL_WHITE.getBColor()), true)) };
+        const attribute::SdrSceneAttribute aScene(0.0, 0.0, css::drawing::ProjectionMode_PARALLEL,
+                                                  css::drawing::ShadeMode_SMOOTH, false);
+        const attribute::SdrLightingAttribute aLighting(
+            basegfx::BColor(),
+            { attribute::Sdr3DLightAttribute(COL_WHITE.getBColor(),
+                                             basegfx::B3DVector(0.0, 0.0, 1.0), false) });
+        // the device space from -1 to 1 goes to the view from 0 to 1, upside down
+        basegfx::B3DHomMatrix aDeviceToView;
+        aDeviceToView.scale(0.5, -0.5, 0.5);
+        aDeviceToView.translate(0.5, 0.5, 0.5);
+        const geometry::ViewInformation3D aView3D(basegfx::B3DHomMatrix(), basegfx::B3DHomMatrix(),
+                                                  basegfx::B3DHomMatrix(), aDeviceToView, 0.0,
+                                                  {});
+
+        std::unique_ptr<processor2d::BaseProcessor2D> processor(
+            processor2d::createProcessor2DFromOutputDevice(*device,
+                                                           geometry::ViewInformation2D()));
+        processor->process(primitive2d::Primitive2DContainer{ new primitive2d::ScenePrimitive2D(
+            aChildren, aScene, aLighting, basegfx::utils::createScaleB2DHomMatrix(100, 100),
+            aView3D) });
+
+        exportDevice(u"test-smooth-black.png"_ustr, device);
+        Bitmap bitmap = device->GetBitmap(Point(), device->GetOutputSizePixel());
+        BitmapScopedReadAccess access(bitmap);
+        CPPUNIT_ASSERT_EQUAL(BitmapColor(COL_BLACK), access->GetColor(Point(50, 50)));
+    }
+
     CPPUNIT_TEST_SUITE(VclPixelProcessor2DTest);
     CPPUNIT_TEST(tdf139000_draw_clipped_gradient);
     CPPUNIT_TEST(testTextRangeReachesItsAdvances);
+    CPPUNIT_TEST(testSmoothShadingKeepsBlackCorners);
     CPPUNIT_TEST_SUITE_END();
 };
 
