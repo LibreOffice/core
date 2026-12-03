@@ -24,6 +24,7 @@
 #include <net/FakeSocket.hpp>
 #include <common/FailurePage.hpp>
 #include <common/FileUtil.hpp>
+#include <common/HyperlinkPolicy.hpp>
 #include <common/Log.hpp>
 #include <common/MobileApp.hpp>
 #include <common/Protocol.hpp>
@@ -154,6 +155,16 @@ namespace
         return QString();
     }
 
+    /// The path the app reads the file at path under: path itself when it exists, otherwise its
+    /// place in a folder the user chose before.
+    QString readableLocalPath(const QString& path)
+    {
+        if (QFileInfo::exists(path))
+            return path;
+        const QString readable = readablePathFor(path);
+        return readable.isEmpty() ? path : readable;
+    }
+
     /// Keeps the folder the user chose: its real path and the path the app reads it under.
     void rememberLinkedFolder(const QString& readableFolder)
     {
@@ -180,6 +191,34 @@ namespace
             common = common.mid(0, count);
         }
         return common.join('/');
+    }
+
+    void openHyperlink(const std::string& address)
+    {
+        std::string checkedAddress = address;
+        const QUrl url(QString::fromStdString(address));
+        if (url.isLocalFile())
+        {
+            const QString path = readableLocalPath(url.toLocalFile());
+            if (path != url.toLocalFile())
+                checkedAddress =
+                    QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded).toStdString();
+        }
+
+        const HyperlinkPolicy::LinkDecision decision = HyperlinkPolicy::decide(checkedAddress);
+        const QString target = QString::fromStdString(decision.target);
+        switch (decision.action)
+        {
+            case HyperlinkPolicy::LinkAction::Refuse:
+                break;
+            case HyperlinkPolicy::LinkAction::Open:
+                QDesktopServices::openUrl(target.startsWith('/') ? QUrl::fromLocalFile(target)
+                                                                 : QUrl(target));
+                break;
+            case HyperlinkPolicy::LinkAction::Reveal:
+                QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(target).absolutePath()));
+                break;
+        }
     }
 } // namespace
 
@@ -1825,10 +1864,7 @@ QVariant Bridge::cool(const QString& messageStr)
         giveFiles();
     }
     else if (tokens.equals(0, "HYPERLINK"))
-    {
-        QString qurl = QString::fromStdString(tokens.substrFromToken(1));
-        QDesktopServices::openUrl(QUrl::fromUserInput(qurl));
-    }
+        openHyperlink(tokens.substrFromToken(1));
     else if (tokens.equals(0, "opendoc"))
     {
         // e.g. "opendoc file=file%3A%2F%2F%2Fhome%2F...something.odt draft=true"
@@ -1841,14 +1877,8 @@ QVariant Bridge::cool(const QString& messageStr)
         QString decodedUri = QUrl::fromPercentEncoding(QByteArray::fromStdString(fileArg));
 
         QUrl url(decodedUri);
-        QString localPath = url.isLocalFile() ? url.toLocalFile() : decodedUri;
-        // A file outside the sandbox is read from the folder the user chose for it.
-        if (!QFileInfo(localPath).exists())
-        {
-            const QString readable = readablePathFor(localPath);
-            if (!readable.isEmpty())
-                localPath = readable;
-        }
+        const QString localPath =
+            readableLocalPath(url.isLocalFile() ? url.toLocalFile() : decodedUri);
 
         QFileInfo fileInfo(localPath);
         if (!fileInfo.exists() || !fileInfo.isFile())

@@ -486,11 +486,14 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             return (nil, nil)
         }
         else if body.hasPrefix("HYPERLINK ") {
-            let messageBodyItems = body.components(separatedBy: " ")
-            if messageBodyItems.count >= 2 {
-                if let url = URL(string: messageBodyItems[1]) {
+            var reveal: ObjCBool = false
+            if let target = COWrapper.linkTarget(String(body.dropFirst("HYPERLINK ".count)), reveal: &reveal) {
+                if reveal.boolValue {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: target)])
+                } else if target.hasPrefix("/") {
+                    NSWorkspace.shared.open(URL(fileURLWithPath: target))
+                } else if let url = URL(string: target) {
                     NSWorkspace.shared.open(url)
-                    return (nil, nil)
                 }
             }
             return (nil, nil)

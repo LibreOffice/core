@@ -33,6 +33,7 @@
 #include <common/EditorFrameScripts.hpp>
 #include <common/FailurePage.hpp>
 #include <common/FileUtil.hpp>
+#include <common/HyperlinkPolicy.hpp>
 #include <common/LangUtil.hpp>
 #include <common/AIHttpTransport.hpp>
 #include <common/SettingsStorage.hpp>
@@ -669,6 +670,14 @@ void install_filepicker_provider(COKit &rOffice)
 
 + (bool)isPlainExtension:(NSString *)fileExtension {
     return FileUtil::isPlainExtension([fileExtension UTF8String]);
+}
+
++ (NSString *_Nullable)linkTarget:(NSString *)address reveal:(BOOL *)reveal {
+    const HyperlinkPolicy::LinkDecision decision = HyperlinkPolicy::decide([address UTF8String]);
+    *reveal = decision.action == HyperlinkPolicy::LinkAction::Reveal;
+    if (decision.action == HyperlinkPolicy::LinkAction::Refuse)
+        return nil;
+    return [NSString stringWithUTF8String:decision.target.c_str()];
 }
 
 + (NSString *)failurePageScript:(NSString *)title paragraphs:(NSArray<NSString *> *)paragraphs {

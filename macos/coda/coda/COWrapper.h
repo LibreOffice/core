@@ -39,6 +39,9 @@
 + (NSArray<NSString *> *_Nonnull)signInProviderLookups:(NSString *_Nonnull)accountOrigin NS_SWIFT_NAME(signInProviderLookups(_:));
 + (NSString *_Nonnull)signInProviderOrigin:(NSString *_Nonnull)reply NS_SWIFT_NAME(signInProviderOrigin(_:));
 + (bool)isPlainExtension:(NSString *_Nonnull)fileExtension NS_SWIFT_NAME(isPlainExtension(_:));
+// What a link in a document opens: nil when it is refused, a web or mail address, or the path of a
+// local file. reveal is set when that file is to be shown in Finder, not opened.
++ (NSString *_Nullable)linkTarget:(NSString *_Nonnull)address reveal:(BOOL *_Nonnull)reveal NS_SWIFT_NAME(linkTarget(_:reveal:));
 + (NSString *_Nonnull)failurePageScript:(NSString *_Nonnull)title paragraphs:(NSArray<NSString *> *_Nonnull)paragraphs NS_SWIFT_NAME(failurePageScript(title:paragraphs:));
 + (NSString *_Nonnull)editorPageAccessToken:(NSString *_Nonnull)formUrl form:(NSData *_Nonnull)form NS_SWIFT_NAME(editorPageAccessToken(formUrl:form:));
 // The scripts and names of common/EditorFrameScripts.hpp:
