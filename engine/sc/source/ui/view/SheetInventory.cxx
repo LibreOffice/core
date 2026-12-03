@@ -42,12 +42,12 @@ ScRange getMergedCellRange(ScDocument& rDoc, const ScAddress& rPos)
 }
 
 // Write the column and row indexes of a range into an open array.
-void putRangeIndexes(tools::JsonWriter& rWriter, const ScRange& rRange)
+void putRangeIndexes(tools::JsonWriter& rWriter, const Range2D& rRange)
 {
-    rWriter.putSimpleValue(rRange.aStart.Col());
-    rWriter.putSimpleValue(rRange.aStart.Row());
-    rWriter.putSimpleValue(rRange.aEnd.Col());
-    rWriter.putSimpleValue(rRange.aEnd.Row());
+    rWriter.putSimpleValue(rRange.aStart.nCol);
+    rWriter.putSimpleValue(rRange.aStart.nRow);
+    rWriter.putSimpleValue(rRange.aEnd.nCol);
+    rWriter.putSimpleValue(rRange.aEnd.nRow);
 }
 
 // Get the range of a database range that is a styled table; none for a regular one.
@@ -62,10 +62,11 @@ std::optional<ScRange> getTableRange(const ScDBData& rData)
 }
 
 // Write a cell address as R1C1, with the row and the column counted from 1.
-OString toR1C1(const ScAddress& rPos)
+OString toR1C1(const Address2D& rPos)
 {
     const ScAddress::Details aR1C1(formula::FormulaGrammar::CONV_XL_R1C1);
-    const OUString aAddress = rPos.Format(ScRefFlags::ADDR_ABS, nullptr, aR1C1);
+    const ScAddress aPos(rPos.nCol, rPos.nRow, 0);
+    const OUString aAddress = aPos.Format(ScRefFlags::ADDR_ABS, nullptr, aR1C1);
     return OUStringToOString(aAddress, RTL_TEXTENCODING_ASCII_US);
 }
 
@@ -74,7 +75,7 @@ std::u16string_view toKey(std::u16string_view aKey) { return aKey; }
 
 OString toKey(const OString& rKey) { return rKey; }
 
-OString toKey(const ScAddress& rPos) { return toR1C1(rPos); }
+OString toKey(const Address2D& rPos) { return toR1C1(rPos); }
 
 // Write the values of an entry that differ from pOld, or all of them when
 // there is no old entry.
@@ -94,12 +95,12 @@ void putChangedValues(tools::JsonWriter& rWriter, const SparklineGroupRangeEntry
 {
     // The ranges of a group are one value.
     const auto aRanges = rWriter.startArray("ranges");
-    for (const ScRange& rRange : rNew)
+    for (const Range2D& rRange : rNew)
         putRange(rWriter, rRange);
 }
 
 // For a simple range, write the whole thing, not delta.
-void putChangedValues(tools::JsonWriter& rWriter, const ScRange*, const ScRange& rNew)
+void putChangedValues(tools::JsonWriter& rWriter, const Range2D*, const Range2D& rNew)
 {
     putRange(rWriter, "range", rNew);
 }
@@ -198,13 +199,13 @@ bool isEditable(const ScDocument& rDoc, const ScRange& rRange)
 }
 }
 
-void putRange(tools::JsonWriter& rWriter, std::string_view aName, const ScRange& rRange)
+void putRange(tools::JsonWriter& rWriter, std::string_view aName, const Range2D& rRange)
 {
     const auto aArray = rWriter.startArray(aName);
     putRangeIndexes(rWriter, rRange);
 }
 
-void putRange(tools::JsonWriter& rWriter, const ScRange& rRange)
+void putRange(tools::JsonWriter& rWriter, const Range2D& rRange)
 {
     const auto aArray = rWriter.startAnonArray();
     putRangeIndexes(rWriter, rRange);
@@ -218,7 +219,7 @@ void putMarkedRanges(tools::JsonWriter& rWriter, std::string_view aName,
 
     const auto aArray = rWriter.startArray(aName);
     for (const ScRange& rRange : aMarkedRanges)
-        putRange(rWriter, rRange);
+        putRange(rWriter, Range2D(rRange));
 }
 
 TableRangeEntries collectTableRangeEntries(const ScDocument& rDoc, SCTAB nTab)
@@ -235,7 +236,7 @@ TableRangeEntries collectTableRangeEntries(const ScDocument& rDoc, SCTAB nTab)
         if (!oRange || oRange->aStart.Tab() != nTab)
             continue;
 
-        aEntries[rxData->GetName()] = { *oRange, isEditable(rDoc, *oRange) };
+        aEntries[rxData->GetName()] = { Range2D(*oRange), isEditable(rDoc, *oRange) };
     }
 
     return aEntries;
@@ -254,7 +255,7 @@ DocumentInventory collectDocumentInventory(ScDocument& rDoc)
                 continue;
 
             TableRangeEntries& rTables = aInventory[oRange->aStart.Tab()].aTables;
-            rTables[rxData->GetName()] = { *oRange, isEditable(rDoc, *oRange) };
+            rTables[rxData->GetName()] = { Range2D(*oRange), isEditable(rDoc, *oRange) };
         }
     }
 
@@ -302,9 +303,9 @@ MergedCellRanges collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab)
         const SCROW nRowSpan = std::max<SCROW>(1, rMerge.GetRowMerge());
         for (SCROW nRow = nRow1; nRow <= nRow2; nRow += nRowSpan)
         {
-            const ScAddress aOrigin(nCol, nRow, nTab);
-            const ScAddress aLastCell(nCol + nColSpan - 1, nRow + nRowSpan - 1, nTab);
-            aRanges.emplace(aOrigin, ScRange(aOrigin, aLastCell));
+            const Address2D aOrigin(nCol, nRow);
+            const Address2D aLastCell(nCol + nColSpan - 1, nRow + nRowSpan - 1);
+            aRanges.emplace(aOrigin, Range2D(aOrigin, aLastCell));
         }
     }
 
@@ -313,12 +314,21 @@ MergedCellRanges collectMergedCellRanges(ScDocument& rDoc, SCTAB nTab)
 
 SparklineGroupRangeEntries collectSparklineGroupRangeEntries(ScDocument& rDoc, SCTAB nTab)
 {
-    SparklineGroupRangeEntries aEntries;
+    // Join the cells of each group into as few ranges as possible.
+    std::map<OString, ScRangeList> aJoinedRanges;
     for (const auto& [rPos, pGroup] : rDoc.GetSparklinePositions(nTab))
     {
         // A new group gets an empty entry here.
-        SparklineGroupRangeEntry& rEntry = aEntries[pGroup->getID().getString()];
-        rEntry.Join(getMergedCellRange(rDoc, rPos));
+        ScRangeList& rRanges = aJoinedRanges[pGroup->getID().getString()];
+        rRanges.Join(getMergedCellRange(rDoc, rPos));
+    }
+
+    SparklineGroupRangeEntries aEntries;
+    for (const auto& [rGroupId, rRanges] : aJoinedRanges)
+    {
+        SparklineGroupRangeEntry& rEntry = aEntries[rGroupId];
+        for (const ScRange& rRange : rRanges)
+            rEntry.emplace_back(rRange);
     }
     return aEntries;
 }
@@ -340,7 +350,7 @@ DynamicArrayRangeEntries collectDynamicArrayRangeEntries(const ScDocument& rDoc,
             ScRange aRange;
             bool bBlocked = false;
             if (rFormulas.getDynamicArrayOutputRange(rOrigin, aRange, bBlocked))
-                aEntries[rOrigin] = { aRange, bBlocked };
+                aEntries[Address2D(rOrigin)] = { Range2D(aRange), bBlocked };
         }
     }
 

@@ -586,18 +586,18 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
         return aKeys;
     };
 
-    const ScAddress aA10(0, 9, 2);
-    const ScAddress aC10(2, 9, 2);
-    const ScAddress aE10(4, 9, 2);
-    const ScAddress aL1(11, 0, 2);
+    const sc::Address2D aA10(0, 9);
+    const sc::Address2D aC10(2, 9);
+    const sc::Address2D aE10(4, 9);
+    const sc::Address2D aL1(11, 0);
 
     sc::SheetInventory aOld;
-    aOld.aTables[u"Table1"_ustr] = { ScRange(0, 0, 2, 2, 3, 2), true }; // A1:C4
-    aOld.aTables[u"Table2"_ustr] = { ScRange(4, 0, 2, 5, 3, 2), true }; // E1:F4
-    aOld.aSparklineGroups["{group1}"_ostr] = ScRangeList(ScRange(7, 0, 2, 7, 1, 2)); // H1:H2
-    aOld.aMergedCells[aL1] = ScRange(11, 0, 2, 12, 1, 2); // L1:M2
-    aOld.aDynamicArrays[aA10] = { ScRange(0, 9, 2, 0, 13, 2), false }; // A10:A14
-    aOld.aDynamicArrays[aC10] = { ScRange(2, 9, 2, 2, 13, 2), true }; // C10:C14
+    aOld.aTables[u"Table1"_ustr] = { sc::Range2D(0, 0, 2, 3), true }; // A1:C4
+    aOld.aTables[u"Table2"_ustr] = { sc::Range2D(4, 0, 5, 3), true }; // E1:F4
+    aOld.aSparklineGroups["{group1}"_ostr] = { sc::Range2D(7, 0, 7, 1) }; // H1:H2
+    aOld.aMergedCells[aL1] = sc::Range2D(11, 0, 12, 1); // L1:M2
+    aOld.aDynamicArrays[aA10] = { sc::Range2D(0, 9, 0, 13), false }; // A10:A14
+    aOld.aDynamicArrays[aC10] = { sc::Range2D(2, 9, 2, 13), true }; // C10:C14
 
     // Two equal inventories should give a delta with the sheet only.
     // {"part": 2}
@@ -609,14 +609,14 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     sc::SheetInventory aNew = aOld;
     aNew.aTables[u"Table1"_ustr].bEditable = false;
     aNew.aTables.erase(u"Table2"_ustr);
-    aNew.aTables[u"Table3"_ustr] = { ScRange(4, 0, 2, 5, 1, 2), true };
+    aNew.aTables[u"Table3"_ustr] = { sc::Range2D(4, 0, 5, 1), true };
     // Add H4 to the sparkline group.
-    aNew.aSparklineGroups["{group1}"_ostr].push_back(ScRange(7, 3, 2));
+    aNew.aSparklineGroups["{group1}"_ostr].emplace_back(7, 3);
     // Grow the array in A10 to A10:A20, unblock the one in C10 and add one
     // in E10:E11.  The merged cell stays.
-    aNew.aDynamicArrays[aA10].aRange = ScRange(0, 9, 2, 0, 19, 2);
+    aNew.aDynamicArrays[aA10].aRange = sc::Range2D(0, 9, 0, 19);
     aNew.aDynamicArrays[aC10].bBlocked = false;
-    aNew.aDynamicArrays[aE10] = { ScRange(4, 9, 2, 4, 10, 2), false };
+    aNew.aDynamicArrays[aE10] = { sc::Range2D(4, 9, 4, 10), false };
 
     // {"part": 2,
     //  "tables": {"Table1": {"editable": false},
@@ -682,8 +682,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     // Merge N4:O5.
     // {"part": 2, "mergedCells": {"R4C14": {"range": [13, 3, 14, 4]}}}
     aOld = aNew;
-    const ScAddress aN4(13, 3, 2);
-    aNew.aMergedCells[aN4] = ScRange(13, 3, 2, 14, 4, 2);
+    const sc::Address2D aN4(13, 3);
+    aNew.aMergedCells[aN4] = sc::Range2D(13, 3, 14, 4);
     aDelta = getDelta(aOld, aNew);
     CPPUNIT_ASSERT_EQUAL(std::size_t(2), aDelta.size());
     CPPUNIT_ASSERT_EQUAL(ScRange(13, 3, 0, 14, 4, 0),

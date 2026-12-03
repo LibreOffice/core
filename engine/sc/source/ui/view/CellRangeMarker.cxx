@@ -73,7 +73,7 @@ void notifyCellRangeMarker(const ScViewData& rViewData, const CellRangeMarkerOpt
             aWriter.put("handleCommand", rOptions.aHandleCommand);
         const auto aRangesArray = aWriter.startArray("cellRanges");
         for (auto const& rCellRange : rOptions.aCellRanges)
-            putRange(aWriter, rCellRange);
+            putRange(aWriter, Range2D(rCellRange));
     }
     pViewShell->viewCallback(COKitCallbackType::STATE_CHANGED, aWriter.finishAndGetAsOString());
 }

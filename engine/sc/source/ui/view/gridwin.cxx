@@ -7221,17 +7221,18 @@ void ScGridWindow::UpdateDatabaseOverlay()
         if (!rEntry.bEditable)
             continue;
 
-        const ScRange& rRange = rEntry.aRange;
+        const sc::Range2D& rRange = rEntry.aRange;
 
         // The native overlay draws the handles of the tables in the visible
         // range only, and a press on one is tested against the same rectangles.
-        if (rRange.aEnd.Col() < maVisibleRange.mnCol1 || rRange.aStart.Col() > maVisibleRange.mnCol2 ||
-            rRange.aEnd.Row() < maVisibleRange.mnRow1 || rRange.aStart.Row() > maVisibleRange.mnRow2)
+        if (rRange.aEnd.nCol < maVisibleRange.mnCol1 || rRange.aStart.nCol > maVisibleRange.mnCol2 ||
+            rRange.aEnd.nRow < maVisibleRange.mnRow1 || rRange.aStart.nRow > maVisibleRange.mnRow2)
             continue;
 
         tools::Rectangle aFillRect
-            = ComputeFillHandleRect(rRange.aEnd.Col(), rRange.aEnd.Row(), true);
-        maDBExpandHandles.emplace_back(aFillRect, rRange.aEnd);
+            = ComputeFillHandleRect(rRange.aEnd.nCol, rRange.aEnd.nRow, true);
+        const ScAddress aLastCell(rRange.aEnd.nCol, rRange.aEnd.nRow, nTab);
+        maDBExpandHandles.emplace_back(aFillRect, aLastCell);
     }
 
     if (maDBExpandHandles.empty())

@@ -12,6 +12,7 @@
 #pragma once
 
 #include <address.hxx>
+#include <address2d.hxx>
 #include <rangelst.hxx>
 #include <scdllapi.h>
 
@@ -21,6 +22,7 @@
 #include <cstddef>
 #include <map>
 #include <string_view>
+#include <vector>
 
 class ScDocument;
 class ScMarkData;
@@ -37,7 +39,7 @@ namespace sc
  */
 struct TableRangeEntry
 {
-    ScRange aRange;
+    Range2D aRange;
     bool bEditable = false;
 
     bool operator==(const TableRangeEntry&) const = default;
@@ -48,7 +50,7 @@ struct TableRangeEntry
  */
 struct DynamicArrayRangeEntry
 {
-    ScRange aRange;
+    Range2D aRange;
     bool bBlocked = false;
 
     bool operator==(const DynamicArrayRangeEntry&) const = default;
@@ -57,7 +59,7 @@ struct DynamicArrayRangeEntry
 /**
  * One sparkline group: the cells it covers.
  */
-using SparklineGroupRangeEntry = ScRangeList;
+using SparklineGroupRangeEntry = std::vector<Range2D>;
 
 /**
  * The styled tables of a sheet, by table name.
@@ -72,12 +74,12 @@ using SparklineGroupRangeEntries = std::map<OString, SparklineGroupRangeEntry>;
 /**
  * The merged cells of a sheet, each as the range it covers, by origin.
  */
-using MergedCellRanges = std::map<ScAddress, ScRange>;
+using MergedCellRanges = std::map<Address2D, Range2D>;
 
 /**
  * The dynamic arrays of a sheet, by origin.
  */
-using DynamicArrayRangeEntries = std::map<ScAddress, DynamicArrayRangeEntry>;
+using DynamicArrayRangeEntries = std::map<Address2D, DynamicArrayRangeEntry>;
 
 struct SheetInventoryChanges;
 
@@ -152,12 +154,12 @@ using DocumentInventoryChanges = std::map<SCTAB, SheetInventoryChanges>;
 /**
  * Write a range as [startCol, startRow, endCol, endRow] under aName.
  */
-void putRange(tools::JsonWriter& rWriter, std::string_view aName, const ScRange& rRange);
+void putRange(tools::JsonWriter& rWriter, std::string_view aName, const Range2D& rRange);
 
 /**
  * Write a range as [startCol, startRow, endCol, endRow] into an array.
  */
-void putRange(tools::JsonWriter& rWriter, const ScRange& rRange);
+void putRange(tools::JsonWriter& rWriter, const Range2D& rRange);
 
 /**
  * Write the marked ranges of sheet nTab as an array of ranges under aName.
