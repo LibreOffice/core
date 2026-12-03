@@ -107,7 +107,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalManifestDependencies>type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'</AdditionalManifestDependencies>
-      <AdditionalDependencies>$(EngineLibDir)\zlib.lib;$(EngineLibDir)\zstd.lib;$(EngineLibDir)\libpng.lib;$(EngineLibDir)\PocoNet.lib;$(EngineLibDir)\PocoUtil.lib;$(EngineLibDir)\PocoJSON.lib;$(EngineLibDir)\PocoXML.lib;$(EngineLibDir)\PocoFoundation.lib;$(EngineLibDir)\expat.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;shlwapi.lib;secur32.lib;winhttp.lib;credui.lib;dwmapi.lib;windowscodecs.lib;dbghelp.lib;runtimeobject.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(EngineLibDir)\zlib.lib;$(EngineLibDir)\zstd.lib;$(EngineLibDir)\libpng.lib;$(EngineLibDir)\PocoNet.lib;$(EngineLibDir)\PocoUtil.lib;$(EngineLibDir)\PocoJSON.lib;$(EngineLibDir)\PocoXML.lib;$(EngineLibDir)\PocoFoundation.lib;$(EngineLibDir)\expat.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;shlwapi.lib;secur32.lib;winhttp.lib;credui.lib;normaliz.lib;dwmapi.lib;windowscodecs.lib;dbghelp.lib;runtimeobject.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <ResourceCompile>
       <AdditionalIncludeDirectories>$(OnlineBuildDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -128,7 +128,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalManifestDependencies>type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'</AdditionalManifestDependencies>
-      <AdditionalDependencies>$(EngineLibDir)\zlib.lib;$(EngineLibDir)\zstd.lib;$(EngineLibDir)\libpng.lib;$(EngineLibDir)\PocoNet.lib;$(EngineLibDir)\PocoUtil.lib;$(EngineLibDir)\PocoJSON.lib;$(EngineLibDir)\PocoXML.lib;$(EngineLibDir)\PocoFoundation.lib;$(EngineLibDir)\expat.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;shlwapi.lib;secur32.lib;winhttp.lib;credui.lib;dwmapi.lib;windowscodecs.lib;dbghelp.lib;runtimeobject.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(EngineLibDir)\zlib.lib;$(EngineLibDir)\zstd.lib;$(EngineLibDir)\libpng.lib;$(EngineLibDir)\PocoNet.lib;$(EngineLibDir)\PocoUtil.lib;$(EngineLibDir)\PocoJSON.lib;$(EngineLibDir)\PocoXML.lib;$(EngineLibDir)\PocoFoundation.lib;$(EngineLibDir)\expat.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;shlwapi.lib;secur32.lib;winhttp.lib;credui.lib;normaliz.lib;dwmapi.lib;windowscodecs.lib;dbghelp.lib;runtimeobject.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <ResourceCompile>
       <AdditionalIncludeDirectories>$(OnlineBuildDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -152,7 +152,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalManifestDependencies>type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'</AdditionalManifestDependencies>
-      <AdditionalDependencies>$(EngineLibDir)\zlib.lib;$(EngineLibDir)\zstd.lib;$(EngineLibDir)\libpng.lib;$(EngineLibDir)\PocoNet.lib;$(EngineLibDir)\PocoUtil.lib;$(EngineLibDir)\PocoJSON.lib;$(EngineLibDir)\PocoXML.lib;$(EngineLibDir)\PocoFoundation.lib;$(EngineLibDir)\expat.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;shlwapi.lib;secur32.lib;winhttp.lib;credui.lib;dwmapi.lib;windowscodecs.lib;dbghelp.lib;runtimeobject.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(EngineLibDir)\zlib.lib;$(EngineLibDir)\zstd.lib;$(EngineLibDir)\libpng.lib;$(EngineLibDir)\PocoNet.lib;$(EngineLibDir)\PocoUtil.lib;$(EngineLibDir)\PocoJSON.lib;$(EngineLibDir)\PocoXML.lib;$(EngineLibDir)\PocoFoundation.lib;$(EngineLibDir)\expat.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;shlwapi.lib;secur32.lib;winhttp.lib;credui.lib;normaliz.lib;dwmapi.lib;windowscodecs.lib;dbghelp.lib;runtimeobject.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <ResourceCompile>
       <AdditionalIncludeDirectories>$(OnlineBuildDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -175,7 +175,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalManifestDependencies>type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'</AdditionalManifestDependencies>
-      <AdditionalDependencies>$(EngineLibDir)\zlib.lib;$(EngineLibDir)\zstd.lib;$(EngineLibDir)\libpng.lib;$(EngineLibDir)\PocoNet.lib;$(EngineLibDir)\PocoUtil.lib;$(EngineLibDir)\PocoJSON.lib;$(EngineLibDir)\PocoXML.lib;$(EngineLibDir)\PocoFoundation.lib;$(EngineLibDir)\expat.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;shlwapi.lib;secur32.lib;winhttp.lib;credui.lib;dwmapi.lib;windowscodecs.lib;dbghelp.lib;runtimeobject.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(EngineLibDir)\zlib.lib;$(EngineLibDir)\zstd.lib;$(EngineLibDir)\libpng.lib;$(EngineLibDir)\PocoNet.lib;$(EngineLibDir)\PocoUtil.lib;$(EngineLibDir)\PocoJSON.lib;$(EngineLibDir)\PocoXML.lib;$(EngineLibDir)\PocoFoundation.lib;$(EngineLibDir)\expat.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;shlwapi.lib;secur32.lib;winhttp.lib;credui.lib;normaliz.lib;dwmapi.lib;windowscodecs.lib;dbghelp.lib;runtimeobject.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <ResourceCompile>
       <AdditionalIncludeDirectories>$(OnlineBuildDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>

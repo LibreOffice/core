@@ -6270,11 +6270,32 @@ static bool isValidURI(const std::string& address)
     }
 }
 
+// The longest host name, 253 characters, and its terminating null.
+constexpr int MAX_HOST_CHARS = 254;
+
+// WebView2 reports a host with letters outside ASCII in its ASCII form, "xn--...".
+static std::string asciiHostOf(const std::string& host)
+{
+    const auto isAsciiByte = [](unsigned char c) { return c < 0x80; };
+    if (std::all_of(host.begin(), host.end(), isAsciiByte))
+        return host;
+
+    const std::wstring wideHost = Util::string_to_wide_string(host);
+    wchar_t asciiHost[MAX_HOST_CHARS] = {};
+    if (IdnToAscii(0, wideHost.c_str(), -1, asciiHost, MAX_HOST_CHARS) == 0)
+    {
+        LOG_WRN("A host name has no ASCII form: " << Util::win32ErrorName(GetLastError()));
+        return host;
+    }
+
+    return Util::wide_string_to_string(asciiHost);
+}
+
 // The port is always written, so two addresses of one origin give the same text.
 static std::string originOf(const Poco::URI& uri)
 {
     // Poco::URI::getHost returns an IPv6 host without its brackets.
-    std::string host = Util::toLower(uri.getHost());
+    std::string host = asciiHostOf(Util::toLower(uri.getHost()));
 
     if (host.find(':') != std::string::npos)
         host = '[' + host + ']';
@@ -8427,6 +8448,7 @@ static void askForSignInProvider(int accountTabId, const std::string& url)
     Poco::URI origin(url);
     origin.setUserInfo(std::string());
     origin.setPathEtc(std::string());
+    origin.setHost(asciiHostOf(origin.getHost()));
 
     std::string accountOrigin = origin.toString();
     auto load = std::make_unique<AccountPageLoad>(accountTabId, Util::string_to_wide_string(url));
