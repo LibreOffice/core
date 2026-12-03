@@ -274,10 +274,28 @@ class MouseControl extends CanvasSectionObject {
 		return this._getMousePosition(false);
 	}
 
-	// Gets the text caret (Writer, Impress) or active cell (Calc) position on
-	// the canvas in css pixels, or null when there is no visible cursor.
+	// Gets the position of the selected object unless its text is being edited, else of the
+	// text caret (Writer, Impress) or active cell (Calc), on the canvas in css pixels, or null
+	// when there is no visible cursor.
 	public getCursorCanvasPosition(): cool.PointLike | null {
 		let rectangle: cool.SimpleRectangle | null = null;
+		if (
+			GraphicSelection.hasActiveSelection() &&
+			GraphicSelection.rectangle &&
+			!app.file.textCursor.visible
+		) {
+			const point = new cool.SimplePoint(
+				GraphicSelection.rectangle.x1,
+				GraphicSelection.rectangle.y2,
+			);
+			const position = this._documentToCssPosition(point, false);
+			// keep the menu from going above or left of the view
+			const [anchorX, anchorY] = this.containerObject.getDocumentAnchor();
+			return {
+				x: Math.max(position.x, anchorX / app.dpiScale),
+				y: Math.max(position.y, anchorY / app.dpiScale),
+			};
+		}
 		if (app.calc.cellCursor.visible) rectangle = app.calc.cellCursor.rectangle;
 		else if (app.file.textCursor.visible)
 			rectangle = app.file.textCursor.rectangle;

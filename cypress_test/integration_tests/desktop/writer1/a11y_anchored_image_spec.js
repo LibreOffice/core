@@ -233,6 +233,10 @@ describe(['tagdesktop'], 'Writer images anchored to the text, for the reader', {
 			});
 			cy.cGet('#jsd-context-menu-entry-0').should('have.focus')
 				.and('have.attr', 'aria-haspopup', 'true');
+			let textMenuLeft;
+			cy.cGet('#canvas-context-menupos').then(function ($pos) {
+				textMenuLeft = parseFloat($pos[0].style.left);
+			});
 			cy.realPress('ArrowRight');
 			cy.cGet('[id^="jsd-context-menu-0-entry-"][role="option"]').should(function ($objects) {
 				expect($objects.length, 'the objects at the caret').to.equal(1);
@@ -255,6 +259,11 @@ describe(['tagdesktop'], 'Writer images anchored to the text, for the reader', {
 					return entry.textContent;
 				});
 				expect(texts, 'the menu of the image').to.include.members(['Anchor', 'Wrap']);
+			});
+			// it opens at the image, drawn far to the right of the caret
+			cy.cGet('#canvas-context-menupos').should(function ($pos) {
+				expect(parseFloat($pos[0].style.left) - textMenuLeft, 'right of the menu of the text')
+					.to.be.above(100);
 			});
 
 			cy.realPress('Escape');
