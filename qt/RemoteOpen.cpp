@@ -180,6 +180,12 @@ constexpr int EDITOR_CHECKS = 200;
 /// How long each request that asks the account for its sign-in provider may take.
 constexpr std::chrono::milliseconds PROVIDER_LOOKUP_TIMEOUT(10000);
 
+/// How long all the lookups may take together, as the first page waits for them.
+constexpr std::chrono::milliseconds PROVIDER_LOOKUP_DEADLINE(20000);
+
+/// The largest reply taken. A discovery document is about 2 to 5 KB.
+constexpr qint64 PROVIDER_REPLY_MAX_BYTES = 64 * 1024;
+
 /// 2 MiB. The form Nextcloud posts for a document is about 5 KB.
 constexpr qsizetype MAX_FORM_BYTES = 2 * 1024 * 1024;
 
@@ -958,6 +964,8 @@ void CloudAccountPage::open(const QUrl& accountUrl)
         request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                              QNetworkRequest::UserVerifiedRedirectPolicy);
         QNetworkReply* reply = network->get(request);
+        // Qt stops reading a reply once its buffer holds one byte over the limit.
+        reply->setReadBufferSize(PROVIDER_REPLY_MAX_BYTES + 1);
 
         const auto followWithinSite = [origin, reply](const QUrl& target) {
             const std::string to = originOf(target).toString().toStdString();
@@ -971,9 +979,32 @@ void CloudAccountPage::open(const QUrl& accountUrl)
             reply->redirectAllowed();
         };
 
+        const auto limitSize = [reply]() {
+            if (reply->bytesAvailable() <= PROVIDER_REPLY_MAX_BYTES)
+                return;
+
+            LOG_WRN("account window: a sign-in provider lookup is over the limit of "
+                    << PROVIDER_REPLY_MAX_BYTES << " bytes");
+            reply->abort();
+        };
+
         connect(reply, &QNetworkReply::redirected, this, followWithinSite);
+        connect(reply, &QNetworkReply::readyRead, this, limitSize);
         replies.push_back(reply);
     }
+
+    const auto stopLookups = [replies]() {
+        for (QNetworkReply* reply : replies)
+        {
+            if (reply->isFinished())
+                continue;
+
+            LOG_WRN("account window: a sign-in provider lookup took too long");
+            reply->abort();
+        }
+    };
+
+    QTimer::singleShot(PROVIDER_LOOKUP_DEADLINE, network, stopLookups);
 
     const auto readReplies = [this, accountUrl, network, replies]() {
         readProviderReplies(accountUrl, network, replies);
@@ -994,6 +1025,11 @@ void CloudAccountPage::readProviderReplies(const QUrl& accountUrl, QNetworkAcces
 
     for (QNetworkReply* reply : replies)
     {
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const bool isAnswered = reply->error() == QNetworkReply::NoError && status == 200;
+        if (!isAnswered)
+            continue;
+
         const std::string provider = Uri::signInProviderOrigin(reply->readAll().toStdString());
         if (provider.empty())
             continue;
