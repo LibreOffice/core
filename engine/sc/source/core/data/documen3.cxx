@@ -2068,18 +2068,18 @@ tools::Rectangle ScDocument::GetMMRect( SCCOL nStartCol, SCROW nStartRow, SCCOL 
         return tools::Rectangle(0,0,0,0);
     }
 
-    SCCOL i;
     tools::Rectangle aRect;
 
-    for (i=0; i<nStartCol; i++)
-        aRect.AdjustLeft(GetColWidth(i,nTab, bHiddenAsZero ) );
+    tools::Long nStartColOffset = GetColOffset(nStartCol, nTab, bHiddenAsZero);
+    tools::Long nEndColOffset = GetColOffset(nEndCol+1, nTab, bHiddenAsZero);
+
+    aRect.AdjustLeft(nStartColOffset);
     aRect.AdjustTop(GetRowHeight( 0, nStartRow-1, nTab, bHiddenAsZero ) );
 
     aRect.SetRight( aRect.Left() );
     aRect.SetBottom( aRect.Top() );
 
-    for (i=nStartCol; i<=nEndCol; i++)
-        aRect.AdjustRight(GetColWidth(i,nTab, bHiddenAsZero) );
+    aRect.AdjustRight(nEndColOffset - nStartColOffset);
     aRect.AdjustBottom(GetRowHeight( nStartRow, nEndRow, nTab, bHiddenAsZero ) );
 
     aRect = o3tl::convert(aRect, o3tl::Length::twip, o3tl::Length::mm100);
