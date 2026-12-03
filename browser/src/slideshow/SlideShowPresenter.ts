@@ -176,6 +176,15 @@ class SlideShowPresenter {
 	private _followBtn: HTMLElement | null = null;
 	private _prevButton: HTMLImageElement | null = null;
 	private _nextButton: HTMLImageElement | null = null;
+	// The view of another user who presents to all, or null when nobody else does.
+	private _presenterViewId: number | null = null;
+	// True when the user closed the snackbar that says who presents, until that presentation
+	// ends.
+	private _presentingSnackbarDismissed: boolean = false;
+	// The label of the snackbar that says who presents, while it shows or waits to show.
+	private _presentingSnackbarLabel: string | null = null;
+	// The timer that checks the snackbar that says who presents, or null when none waits.
+	private _presentingSnackbarTimer: ReturnType<typeof setTimeout> | null = null;
 
 	private showFollow(me: boolean) {
 		this._map.uiManager.showButton('slide-presentation-follow', !me);
@@ -221,6 +230,8 @@ class SlideShowPresenter {
 			this.handleFollowMeEvents,
 			this,
 		);
+		this._map.on('addview', this.schedulePresentingSnackbarUpdate, this);
+		this._map.on('removeview', this._onRemoveView, this);
 	}
 
 	removeHooks() {
@@ -252,12 +263,82 @@ class SlideShowPresenter {
 			this.handleFollowMeEvents,
 			this,
 		);
+		this._map.off('addview', this.schedulePresentingSnackbarUpdate, this);
+		this._map.off('removeview', this._onRemoveView, this);
+	}
+
+	private _setPresenterViewId(info: any) {
+		if (typeof info.viewId !== 'number' || info.viewId < 0) return;
+		// We disable present to all if someone else has already started in the UI
+		// so this is for the case that two people click present to all almost simeltaneously
+		// before we have time to disable for the second user.
+		if (info.viewId !== this._presenterViewId)
+			this._presentingSnackbarDismissed = false;
+		this._presenterViewId = info.viewId;
+	}
+	private _onRemoveView(e: { viewId: number }) {
+		if (e.viewId !== this._presenterViewId) return;
+		this._presenterViewId = null;
+		this._presentingSnackbarDismissed = false;
+		this.schedulePresentingSnackbarUpdate();
+	}
+
+	private schedulePresentingSnackbarUpdate() {
+		if (this._presentingSnackbarTimer !== null) return;
+		this._presentingSnackbarTimer = app.timerRegistry.setTimeout(
+			'presentingsnackbar',
+			() => {
+				this._presentingSnackbarTimer = null;
+				this.updatePresentingSnackbar();
+			},
+			0,
+		);
+	}
+
+	// Show the follow presenter snackbar if non-presenters have closed the presentation and
+	// not already dismissed this specific snackbar. Close otherwise.
+	private updatePresentingSnackbar() {
+		const uiManager = this._map.uiManager;
+		const viewId = this._presenterViewId;
+		const name = viewId !== null ? this._map.getViewName(viewId) : null;
+		const label = name ? _('%1 is presenting').replace('%1', name) : null;
+		const hasSlideShow =
+			this._checkAlreadyPresenting() || this._startingPresentation;
+		const show =
+			label !== null &&
+			!this._presentingSnackbarDismissed &&
+			!this.isLeader() &&
+			!hasSlideShow;
+
+		const shownLabel = this._presentingSnackbarLabel;
+		if (shownLabel !== null && (!show || shownLabel !== label)) {
+			uiManager.closeSnackbarWithLabel(shownLabel);
+			this._presentingSnackbarLabel = null;
+		}
+		if (!show || uiManager.hasSnackbar(label)) return;
+
+		this._presentingSnackbarLabel = label;
+		uiManager.showSnackbar(
+			label,
+			/* action */ _('Follow Presentation'),
+			/* callback */ () => app.dispatcher.dispatch('followpresentation'),
+			/* timeout, -1 keeps it until closed */ -1,
+			/* hasProgress */ false,
+			/* withDismiss */ true,
+			/* focusAction */ false,
+			/* onDismiss */ () => {
+				this._presentingSnackbarDismissed = true;
+			},
+			/* avatarViewId */ viewId,
+		);
 	}
 
 	handleFollowMeEvents(info: any) {
 		this.setFollower(true);
 		switch (info.type) {
 			case 'newfollowmepresentation':
+				this._setPresenterViewId(info);
+				this.schedulePresentingSnackbarUpdate();
 				this.showFollow(false);
 				if (this._checkAlreadyPresenting()) break;
 				this.setFollowing(true);
@@ -299,6 +380,9 @@ class SlideShowPresenter {
 				this._slideShowNavigator.setLeaderEffect(info);
 				break;
 			case 'endpresentation':
+				this._presenterViewId = null;
+				this._presentingSnackbarDismissed = false;
+				this.schedulePresentingSnackbarUpdate();
 				this.setLeader(false);
 				this.setFollower(false);
 				this._slideShowNavigator.resetLeaderEffect();
@@ -310,6 +394,8 @@ class SlideShowPresenter {
 
 				break;
 			case 'slideshowfollowon':
+				this._setPresenterViewId(info);
+				this.schedulePresentingSnackbarUpdate();
 				this.showFollow(false);
 				break;
 		}
@@ -534,6 +620,7 @@ class SlideShowPresenter {
 
 		window.L.DomUtil.remove(this._slideShowCanvas);
 		this._slideShowCanvas = null;
+		this.schedulePresentingSnackbarUpdate();
 		if (this._presenterContainer) {
 			window.L.DomUtil.remove(this._presenterContainer);
 			this._presenterContainer = null;
@@ -637,6 +724,7 @@ class SlideShowPresenter {
 			showSwitchMonitors,
 		);
 		this._reportAndroidSlideShow(true);
+		this.schedulePresentingSnackbarUpdate();
 
 		if (this._isWelcomePresentation) {
 			const closeBtn = window.L.DomUtil.create(
@@ -1157,6 +1245,10 @@ class SlideShowPresenter {
 			`;
 	}
 
+	private presentingInAnotherWindowLabel(): string {
+		return _('Presenting in another window');
+	}
+
 	_closeSlideShowWindow() {
 		const proxy = this._slideShowWindowProxy;
 		if (!proxy) return;
@@ -1181,7 +1273,9 @@ class SlideShowPresenter {
 				this._map.fire('presentinwindowclose');
 				// enable present in console on closeSlideShowWindow
 				this._enablePresenterConsole(false);
-				this._map.uiManager.closeSnackbar();
+				this._map.uiManager.closeSnackbarWithLabel(
+					this.presentingInAnotherWindowLabel(),
+				);
 				this._map.focus();
 			}.bind(this),
 			this._enableA11y ? 500 : 0,
@@ -1292,7 +1386,7 @@ class SlideShowPresenter {
 		const slideShowWindow = this._slideShowWindowProxy;
 		if (this._slideShowInSeparateWindow && !this.isFollowing()) {
 			this._map.uiManager.showSnackbar(
-				_('Presenting in another window'),
+				this.presentingInAnotherWindowLabel(),
 				_('Close Presentation'),
 				window.L.bind(this._closeSlideShowWindow, this),
 				-1,
@@ -1326,8 +1420,11 @@ class SlideShowPresenter {
 		app.timerRegistry.clearInterval(this._windowCloseInterval);
 		this._reportAndroidSlideShow(false);
 		this._slideShowNavigator.quit();
-		this._map.uiManager.closeSnackbar();
+		this._map.uiManager.closeSnackbarWithLabel(
+			this.presentingInAnotherWindowLabel(),
+		);
 		this._slideShowCanvas = null;
+		this.schedulePresentingSnackbarUpdate();
 		if (this._presenterContainer) {
 			this._presenterContainer = null;
 			// Only the Windows shell took the document window full screen and

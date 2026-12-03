@@ -977,6 +977,9 @@ public:
     int getLeaderEffect() const {return _docState.getLeaderEffect();}
     void setLeaderEffect(int leaderEffect)  { _docState.setLeaderEffect(leaderEffect);}
 
+    int getLeaderViewId() const { return _docState.getLeaderViewId(); }
+    void setLeaderViewId(int leaderViewId) { _docState.setLeaderViewId(leaderViewId); }
+
 #if !MOBILEAPP && !WASMAPP
     /// Get server audit util
     const ServerAuditUtil& getServerAudit() const { return _serverAudit; }
@@ -2264,6 +2267,9 @@ private:
         int getLeaderEffect() const {return _currentLeaderEffect;}
         void setLeaderEffect(int leaderEffect)  { _currentLeaderEffect = leaderEffect;}
 
+        int getLeaderViewId() const { return _leaderViewId; }
+        void setLeaderViewId(int leaderViewId) { _leaderViewId = leaderViewId; }
+
         void dumpState(std::ostream& os, const std::string& indent = "\n  ") const
         {
             os << indent << "doc state: " << name(status());
@@ -2273,6 +2279,7 @@ private:
             os << indent << "close requested: " << _closeRequested;
             os << indent << "unload requested: " << _unloadRequested;
             os << indent << "disconnected from kit: " << name(_kitDisconnected);
+            os << indent << "follow-me presenter view: " << _leaderViewId;
         }
 
     private:
@@ -2287,6 +2294,8 @@ private:
         bool _isFollowmeSlideShowOn = false;
         int _currentLeaderEffect = 0;
         int _currentLeaderSlide = -1;
+        /// The view that presents to all, or -1 when no follow-me slideshow runs.
+        int _leaderViewId = -1;
     };
 
     /// Transition to a given activity. Returns false if an activity exists.

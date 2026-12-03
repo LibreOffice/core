@@ -1,4 +1,4 @@
-/* global describe it cy require beforeEach */
+/* global describe it cy require beforeEach expect */
 
 var helper = require('../../common/helper');
 var impressHelper = require('../../common/impress_helper');
@@ -272,5 +272,71 @@ describe(['tagmultiuser'], 'Follow me slide show', function() {
         getSlideShow().should('not.exist');
         cy.cSetActiveFrame('#iframe1');
         getSlideShow().should('not.exist');
+    });
+
+    // The follower in #iframe2 leaves the slideshow that #iframe1 presents to all.
+    function presentInFirstAndLeaveInSecond() {
+        cy.cSetActiveFrame('#iframe1');
+        impressHelper.startPresentToAll();
+        getSlideShow().should('be.visible');
+
+        cy.cSetActiveFrame('#iframe2');
+        getSlideShow().should('be.visible');
+        impressHelper.waitForSlideShowIdle(win2);
+        // A follower in the slideshow is not told who presents.
+        cy.cGet('#snackbar-container #label').should('not.exist');
+        impressHelper.clickSlideShowNav(win2, '#endshow');
+        getSlideShow().should('not.exist');
+        helper.waitForTimers(win2, 'slideshowwindowclose');
+    }
+
+    // The snackbar in #iframe2 names the user of #iframe1 and shows that user's avatar.
+    function assertPresentingSnackbar() {
+        cy.cGet('#snackbar-container #label').should(function (label) {
+            var presenterName = win2.app.map.getViewName(win1.app.map._docLayer._viewId);
+            expect(label.text()).to.equal(presenterName + ' is presenting');
+        });
+        cy.cGet('#snackbar-container #snackbar-avatar').should('be.visible');
+        cy.cGet('#snackbar-container #button').should('have.text', 'Follow Presentation');
+    }
+
+    it('A follower who leaves is told who presents, and can follow again', function () {
+        presentInFirstAndLeaveInSecond();
+        assertPresentingSnackbar();
+
+        cy.cGet('#snackbar-container #button').click();
+        getSlideShow().should('be.visible');
+        cy.cGet('#snackbar-container #label').should('not.exist');
+    });
+
+    it('The snackbar about the presenter goes when the presentation ends', function () {
+        presentInFirstAndLeaveInSecond();
+        assertPresentingSnackbar();
+
+        cy.cSetActiveFrame('#iframe1');
+        impressHelper.waitForSlideShowIdle(win1);
+        impressHelper.clickSlideShowNav(win1, '#endshow');
+        getSlideShow().should('not.exist');
+
+        cy.cSetActiveFrame('#iframe2');
+        cy.cGet('#snackbar-container #label').should('not.exist');
+        cy.cGet('.notebookbar #slide-presentation-follow').should('be.not.visible');
+    });
+
+    it('A closed snackbar about the presenter stays closed for that presentation', function () {
+        presentInFirstAndLeaveInSecond();
+        assertPresentingSnackbar();
+        cy.cGet('#snackbar-container #snackbar-dismiss-button').click();
+        cy.cGet('#snackbar-container #label').should('not.exist');
+
+        // Follow again from the tab, and leave once more.
+        cy.cGet('.notebookbar #slide-presentation-follow').click();
+        getSlideShow().should('be.visible');
+        impressHelper.waitForSlideShowIdle(win2);
+        impressHelper.clickSlideShowNav(win2, '#endshow');
+        getSlideShow().should('not.exist');
+        helper.waitForTimers(win2, 'slideshowwindowclose');
+        helper.waitForTimers(win2, 'presentingsnackbar');
+        cy.cGet('#snackbar-container #label').should('not.exist');
     });
 });

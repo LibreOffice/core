@@ -151,6 +151,12 @@ Util::UnorderedStringMap<std::weak_ptr<ClientSession>> GlobalSessionMap;
 
 namespace
 {
+/// The view that presents to all, as the JSON that follows a slideshowfollow message.
+std::string leaderViewIdJSON(const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    return "{\"viewId\": " + std::to_string(docBroker->getLeaderViewId()) + '}';
+}
+
 void clearIfInvalidBrowserSetting(LoadOption option, std::string& value)
 {
     if (LoadCommand::isValidBrowserValue(option, value))
@@ -3139,10 +3145,20 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
 
         if (tokens.equals(0, "slideshowfollow"))
         {
+            std::string message = tokens.substrFromToken(0);
             if(tokens.equals(1, "newfollowmepresentation"))
+            {
                 docBroker->setIsFollowmeSlideShowOn(true);
+                // The session that starts the slideshow presents, so the others learn its view
+                // from the server.
+                docBroker->setLeaderViewId(getKitViewId());
+                message = "slideshowfollow newfollowmepresentation " + leaderViewIdJSON(docBroker);
+            }
             else if(tokens.equals(1, "endpresentation"))
+            {
                 docBroker->setIsFollowmeSlideShowOn(false);
+                docBroker->setLeaderViewId(-1);
+            }
             else if(tokens.equals(1, "effect")){
                 Poco::JSON::Parser parser;
                 auto result = parser.parse(tokens[2]);
@@ -3156,7 +3172,7 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
                 docBroker->setLeaderSlide(slideNumber);
                 docBroker->setLeaderEffect(0);
             }
-            docBroker->broadcastMessageToOthers(tokens.substrFromToken(0), client_from_this());
+            docBroker->broadcastMessageToOthers(message, client_from_this());
             return true;
         }
 
@@ -4367,7 +4383,7 @@ bool ClientSession::loadDocument(const char* /*buffer*/, std::size_t /*length*/,
         {
             sendTextFrame("slideshowfollow displayslide {\"currentSlide\": " + std::to_string(docBroker->getLeaderSlide()) +"}");
             sendTextFrame("slideshowfollow effect {\"currentEffect\": " + std::to_string(docBroker->getLeaderEffect()) +"}");
-            sendTextFrame("slideshowfollow slideshowfollowon");
+            sendTextFrame("slideshowfollow slideshowfollowon " + leaderViewIdJSON(docBroker));
         }
 
         // The browser gets its first reconnect token here.
