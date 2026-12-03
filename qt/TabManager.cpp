@@ -186,7 +186,6 @@ TabManager::TabManager(TabbedWindow* window, QWebEngineProfile* profile)
     titleFont.setPixelSize(12);
     _hoverCardTitle->setFont(titleFont);
     _hoverCardTitle->setFixedHeight(16);
-    _hoverCardTitle->setContentsMargins(kHoverCardTitleIndent, 0, 0, 0);
     // Every card is the same size. An image of another shape is fitted inside and centred.
     _hoverCardImage->setFixedSize(kHoverCardImageWidth, kHoverCardImageHeight);
     _hoverCardImage->setAlignment(Qt::AlignCenter);
@@ -1102,6 +1101,14 @@ void TabManager::showHoverCard()
     }
     pixmap.setDevicePixelRatio(pixelRatio);
     _hoverCardImage->setPixmap(pixmap);
+    // The title starts a little in from the edge of the image where the tab starts. The
+    // application stays left to right in a right-to-left language, so the side is given
+    // absolutely.
+    const bool rightToLeft = _hoverCardRightToLeft;
+    _hoverCardTitle->setAlignment(Qt::AlignVCenter | Qt::AlignAbsolute
+                                  | (rightToLeft ? Qt::AlignRight : Qt::AlignLeft));
+    _hoverCardTitle->setContentsMargins(rightToLeft ? 0 : kHoverCardTitleIndent, 0,
+                                        rightToLeft ? kHoverCardTitleIndent : 0, 0);
     _hoverCardTitle->setText(
         _hoverCardTitle->fontMetrics().elidedText(title, Qt::ElideMiddle,
                                                   kHoverCardImageWidth - kHoverCardTitleIndent));
