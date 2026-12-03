@@ -294,6 +294,10 @@ void SwHTMLWriter::CollectFlyFrames()
     SwPosFlyFrames aFlyPos(
         m_pDoc->GetAllFlyFormats(m_bWriteAll ? nullptr : m_pCurrentPam.get(),
                 /*bDrawAlso=*/true, /*bAsCharAlso=*/true));
+    // selected object: aFlyPos holds only its frame
+    const bool bSelectedFly = !m_bWriteAll
+                              && *m_pCurrentPam->GetPoint() == *m_pCurrentPam->GetMark()
+                              && m_pCurrentPam->GetPoint()->GetNode().IsNoTextNode();
 
     for(const SwPosFlyFrame& rItem : aFlyPos)
     {
@@ -334,6 +338,11 @@ void SwHTMLWriter::CollectFlyFrames()
             nMode = getHTMLOutFrameParaPrtAreaTable(eType, m_nExportMode);
             break;
         case RndStdIds::FLY_AS_CHAR:
+            if (mbReqIF && bSelectedFly) // written on its own, not inline
+            {
+                nMode = getHTMLOutFrameParaPrtAreaTable(eType, m_nExportMode);
+                break;
+            }
             // keep only Inline Heading frames from the frames anchored as characters
             if ( !(pParent && pParent->GetPoolFormatId() == SwPoolFormatId::FRM_INLINE_HEADING) )
                 continue;
