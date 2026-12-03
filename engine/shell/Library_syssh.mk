@@ -20,15 +20,6 @@ $(eval $(call gb_Library_use_libraries,syssh,\
 
 ifeq ($(OS),WNT)
 
-$(eval $(call gb_Library_use_system_win32_libs,syssh,\
-	ole32 \
-	shell32 \
-))
-
-$(eval $(call gb_Library_use_libraries,syssh,\
-	tl \
-))
-
 $(eval $(call gb_Library_set_componentfile,syssh,shell/source/win32/syssh,services))
 
 $(eval $(call gb_Library_add_exception_objects,syssh,\
