@@ -5695,11 +5695,23 @@ div [id^='themeview'].ui-iconview-entry, div [id^='themeview1col'].ui-iconview-e
 	outline-offset: -2px;
 }
 
-/* Writer - Review - Tracking - Manage */
-#writerchanges .ui-treeview-cell-text-content {
+/* Writer and Calc - Review - Tracking - Manage */
+#writerchanges .ui-treeview-cell-text-content,
+#calcchanges .ui-treeview-cell-text-content {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	display: block;
+}
+/* The list is at most 90% of the window wide. The Action column is at most 20% of the window
+   wide. A long value in an expanded row sits in the Action column. The Comment column, the last
+   of the expander and five text columns, takes the width the others leave. Longer text ends
+   with an ellipsis, and the cell gets a tooltip with the whole text. */
+#calcchanges {
+	max-width: 90vw;
+	grid-template-columns: repeat(5, auto) minmax(0, 1fr);
+}
+#calcchanges .ui-treeview-entry > .ui-treeview-rowheader {
+	max-width: 20vw;
 }
 
 /* Two-card choice dialog (collab editing scenarios) */

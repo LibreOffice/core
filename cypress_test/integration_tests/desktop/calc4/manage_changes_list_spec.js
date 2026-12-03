@@ -34,6 +34,98 @@ describe(['tagdesktop'], 'Manage Changes list', function () {
 		helper.processToIdle(win);
 	}
 
+	it('a long comment ends inside the list and its tooltip has the whole text', function () {
+		helper.typeIntoInputField(helper.addressInputSelector, 'A1');
+		helper.typeIntoDocument('This was rather long original cell content that is changed{enter}');
+		helper.processToIdle(this.win);
+		cy.getFrameWindow().then(function (frameWindow) {
+			frameWindow.app.map.sendUnoCommand('.uno:TraceChangeMode');
+		});
+		helper.processToIdle(this.win);
+		helper.waitForMapState('.uno:TraceChangeMode', 'true');
+		helper.typeIntoInputField(helper.addressInputSelector, 'A1');
+		helper.typeIntoDocument('This is the new and also quite long cell content of A1{enter}');
+		helper.processToIdle(this.win);
+		openManageChanges(this.win);
+
+		// The old and the new value are both cut short, so both show.
+		var comment = '(Cell A1 changed from \'This was rather long\u2026\' ' +
+			'to \'This is the new and \u2026\')';
+		cy.cGet('#calcchanges > .ui-treeview-entry > div:last-child .ui-treeview-cell-text-content')
+			.should('have.text', comment)
+			.should(function (cell) {
+				var listRight = cell[0].closest('#calcchanges').getBoundingClientRect().right;
+				expect(cell[0].getBoundingClientRect().right).to.be.at.most(listRight);
+				expect(cell[0].scrollWidth).to.be.above(cell[0].clientWidth);
+				expect(cell[0].dataset.cooltip).to.equal(comment);
+			});
+	});
+
+	function addLongValueTwice(win) {
+		cy.getFrameWindow().then(function (frameWindow) {
+			frameWindow.app.map.sendUnoCommand('.uno:TraceChangeMode');
+		});
+		helper.processToIdle(win);
+		helper.waitForMapState('.uno:TraceChangeMode', 'true');
+		var longValue = 'A rather long cell value that is typed in twice. '.repeat(4);
+		helper.typeIntoInputField(helper.addressInputSelector, 'A1');
+		helper.typeIntoDocument('First ' + longValue + '{enter}');
+		helper.processToIdle(win);
+		helper.typeIntoInputField(helper.addressInputSelector, 'A1');
+		helper.typeIntoDocument('Second ' + longValue + '{enter}');
+		helper.processToIdle(win);
+	}
+
+	function expandFirstRow(win) {
+		cy.cGet('#calcchanges_0 .ui-treeview-expander').click();
+		cy.cGet('#calcchanges_0').should('have.attr', 'aria-expanded', 'true');
+		cy.cGet('#calcchanges .ui-treeview-expanded-content .ui-treeview-cell-text-content')
+			.should('exist');
+		helper.processToIdle(win);
+	}
+
+	it('an expanded row in a narrow window keeps its comments inside the list', function () {
+		cy.viewport(800, 600);
+		addLongValueTwice(this.win);
+		openManageChanges(this.win);
+		expandFirstRow(this.win);
+
+		cy.cGet('#calcchanges').should(function (list) {
+			var listRight = list[0].getBoundingClientRect().right;
+			var headings = list[0].querySelector(':scope > .ui-treeview-headers');
+			expect(headings.lastElementChild.getBoundingClientRect().right).to.be.at.most(listRight);
+			var comments = list[0].querySelectorAll(
+				'.ui-treeview-expanded-content .ui-treeview-entry > div:last-child');
+			expect(comments.length).to.be.above(0);
+			for (var i = 0; i < comments.length; i++)
+				expect(comments[i].getBoundingClientRect().right).to.be.at.most(listRight);
+		});
+	});
+
+	it('a long value in an expanded row keeps the dialog inside the window', function () {
+		addLongValueTwice(this.win);
+		openManageChanges(this.win);
+		expandFirstRow(this.win);
+
+		cy.cGet('#calcchanges').should(function (list) {
+			var windowWidth = list[0].ownerDocument.defaultView.innerWidth;
+			var dialog = list[0].closest('.ui-dialog');
+			expect(list[0].getBoundingClientRect().right).to.be.at.most(windowWidth);
+			expect(dialog.getBoundingClientRect().width).to.be.at.most(windowWidth);
+			var cells = list[0].querySelectorAll(
+				'.ui-treeview-expanded-content .ui-treeview-cell-text-content');
+			var listRight = list[0].getBoundingClientRect().right;
+			for (var i = 0; i < cells.length; i++)
+				expect(cells[i].getBoundingClientRect().right).to.be.at.most(listRight);
+			var oldValue = list[0].querySelector('#calcchanges-cell-2-0 .ui-treeview-cell-text-content');
+			expect(oldValue.textContent).to.contain('First A rather long');
+			expect(oldValue.scrollWidth).to.be.above(oldValue.clientWidth);
+			var date = list[0].querySelector('#calcchanges-cell-2-3').getBoundingClientRect();
+			var comment = list[0].querySelector('#calcchanges-cell-2-4').getBoundingClientRect();
+			expect(comment.left).to.be.at.least(date.right);
+		});
+	});
+
 	it('the list shows the rows the dialog asks for, under their headings', function () {
 		recordTenChanges(this.win);
 		openManageChanges(this.win);
