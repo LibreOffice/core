@@ -1284,9 +1284,18 @@ COKitDocumentImpl::COKitDocumentImpl(uno::Reference <css::lang::XComponent> xCom
     forceSetClipboardForCurrentView(this);
 }
 
+std::optional<HostFilter::Scope> COKitDocumentImpl::createRemoteDocumentScope() const {
+    if (auto const shell = SfxObjectShell::GetShellFromComponent(mxComponent)) {
+        return shell->CreateRemoteDocumentScope();
+    } else {
+        return {};
+    }
+}
+
 bool COKitDocumentImpl::saveAs(const char* pUrl, const char* pFormat, const char* pFilterOptions,
                                const char* pArguments)
 {
+    auto const scope = createRemoteDocumentScope();
     return doc_saveAs(this, pUrl, pFormat, pFilterOptions, pArguments);
 }
 
@@ -1299,22 +1308,26 @@ void COKitDocumentImpl::paintTile(std::span<unsigned char> aBuffer, const int nC
                                   const int nCanvasHeight, const int nTilePosX,
                                   const int nTilePosY, const int nTileWidth, const int nTileHeight)
 {
+    auto const scope = createRemoteDocumentScope();
     doc_paintTile(this, aBuffer, nCanvasWidth, nCanvasHeight, nTilePosX, nTilePosY, nTileWidth,
                   nTileHeight);
 }
 
 void COKitDocumentImpl::setView(int nId)
 {
+    auto const scope = createRemoteDocumentScope();
     doc_setView(this, nId);
 }
 
 int COKitDocumentImpl::getView()
 {
+    auto const scope = createRemoteDocumentScope();
     return doc_getView(this);
 }
 
 int COKitDocumentImpl::getViewsCount()
 {
+    auto const scope = createRemoteDocumentScope();
     return doc_getViewsCount(this);
 }
 
@@ -1324,18 +1337,21 @@ void COKitDocumentImpl::paintPartTile(std::span<unsigned char> aBuffer, const ch
                                       const int nTilePosY, const int nTileWidth,
                                       const int nTileHeight, bool bIsPreview)
 {
+    auto const scope = createRemoteDocumentScope();
     doc_paintPartTile(this, aBuffer, pPart ? OString(pPart) : OString(), nMode, nCanvasWidth,
                       nCanvasHeight, nTilePosX, nTilePosY, nTileWidth, nTileHeight, bIsPreview);
 }
 
 std::vector<int> COKitDocumentImpl::getViewIds()
 {
+    auto const scope = createRemoteDocumentScope();
     return doc_getViewIds(this);
 }
 
 void COKitDocumentImpl::postWindow(unsigned nWindowId, COKitWindowAction eAction,
                                     const char* pData)
 {
+    auto const scope = createRemoteDocumentScope();
     doc_postWindow(this, nWindowId, eAction, pData);
 }
 
@@ -1343,16 +1359,19 @@ void COKitDocumentImpl::paintWindowDPI(unsigned nWindowId, std::span<unsigned ch
                                        const int x, const int y, const int width, const int height,
                                        const double dpiscale)
 {
+    auto const scope = createRemoteDocumentScope();
     doc_paintWindowDPI(this, nWindowId, aBuffer, x, y, width, height, dpiscale);
 }
 
 int COKitDocumentImpl::getSignatureState()
 {
+    auto const scope = createRemoteDocumentScope();
     return doc_getSignatureState(this);
 }
 
 int COKitDocumentImpl::createViewWithOptions(const char* pOptions)
 {
+    auto const scope = createRemoteDocumentScope();
     return doc_createViewWithOptions(this, pOptions);
 }
 
@@ -1360,6 +1379,7 @@ COKitBitmap COKitDocumentImpl::renderFontOrientation(const char* pFontName, cons
                                                      int nRequestedWidth, int nRequestedHeight,
                                                      int nOrientation)
 {
+    auto const scope = createRemoteDocumentScope();
     return doc_renderFontOrientation(this, pFontName, pChar, nRequestedWidth, nRequestedHeight, nOrientation);
 }
 
@@ -1367,6 +1387,7 @@ void COKitDocumentImpl::paintWindowForView(unsigned nWindowId, std::span<unsigne
                                            const int x, const int y, const int width,
                                            const int height, const double dpiscale, int viewId)
 {
+    auto const scope = createRemoteDocumentScope();
     doc_paintWindowForView(this, nWindowId, aBuffer, x, y, width, height, dpiscale, viewId);
 }
 
@@ -2832,6 +2853,7 @@ int COKitDocumentImpl::getParts()
     comphelper::ProfileZone aZone("COKitDocumentImpl::getParts");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc)
@@ -2848,6 +2870,7 @@ std::string COKitDocumentImpl::getPart()
     comphelper::ProfileZone aZone("COKitDocumentImpl::getPart");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -2903,6 +2926,7 @@ static void doc_setPartImpl(COKitDocument* pThis, std::string_view rPart,
 
 void COKitDocumentImpl::setPart(const char* pPart)
 {
+    auto const scope = createRemoteDocumentScope();
     doc_setPartImpl(this, pPart ? std::string_view(pPart) : std::string_view(), true);
 }
 
@@ -2911,6 +2935,7 @@ std::string COKitDocumentImpl::getPartInfo(int nPart)
     comphelper::ProfileZone aZone("COKitDocumentImpl::getPartInfo");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc)
     {
@@ -2926,6 +2951,7 @@ std::string COKitDocumentImpl::getPartId(int nPart, int nMode)
     comphelper::ProfileZone aZone("COKitDocumentImpl::getPartId");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc)
     {
@@ -2942,6 +2968,7 @@ int COKitDocumentImpl::getPartIndex(const char* pPart, int nMode)
     comphelper::ProfileZone aZone("COKitDocumentImpl::getPartIndex");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc || !pPart)
     {
@@ -2955,6 +2982,7 @@ int COKitDocumentImpl::getPartIndex(const char* pPart, int nMode)
 void COKitDocumentImpl::selectPart(const char* pPart, int nSelect)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -2978,6 +3006,7 @@ void COKitDocumentImpl::selectPart(const char* pPart, int nSelect)
 void COKitDocumentImpl::moveSelectedParts(int nPosition, bool bDuplicate, int nIntoSection)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -2998,6 +3027,7 @@ std::string COKitDocumentImpl::getWriterPageRectangles()
     comphelper::ProfileZone aZone("COKitDocumentImpl::getWriterPageRectangles");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3013,6 +3043,7 @@ std::string COKitDocumentImpl::getWriterPageRectangles()
 std::string COKitDocumentImpl::getA11yFocusedParagraph()
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3033,6 +3064,7 @@ std::string COKitDocumentImpl::getA11yFocusedParagraph()
 int COKitDocumentImpl::getA11yCaretPosition()
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3053,6 +3085,7 @@ int COKitDocumentImpl::getA11yCaretPosition()
 bool COKitDocumentImpl::setA11yCaretInTableCell(int nRow, int nCol, bool bEnd)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell* pViewShell = SfxViewShell::Current())
@@ -3065,6 +3098,7 @@ std::string COKitDocumentImpl::getPartName(int nPart)
     comphelper::ProfileZone aZone("COKitDocumentImpl::getPartName");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3082,6 +3116,7 @@ void COKitDocumentImpl::setPartMode(COKitPartMode eMode)
     comphelper::ProfileZone aZone("COKitDocumentImpl::setPartMode");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3121,6 +3156,7 @@ int COKitDocumentImpl::getEditMode()
     comphelper::ProfileZone aZone("COKitDocumentImpl::getEditMode");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3570,6 +3606,7 @@ COKitSize COKitDocumentImpl::getDocumentSize()
     comphelper::ProfileZone aZone("COKitDocumentImpl::getDocumentSize");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3588,6 +3625,7 @@ COKitDataArea COKitDocumentImpl::getDataArea(long nTab)
     comphelper::ProfileZone aZone("COKitDocumentImpl::getDataArea");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3606,6 +3644,7 @@ void COKitDocumentImpl::initializeForRendering(const char* pArguments)
     comphelper::ProfileZone aZone("COKitDocumentImpl::initializeForRendering");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3648,6 +3687,7 @@ void COKitDocumentImpl::initializeForRendering(const char* pArguments)
 void COKitDocumentImpl::registerCallback(COKitCallback pCallback, void* pData)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     const int nView = KitHelper::getViewId(mnDocumentId);
@@ -3871,6 +3911,7 @@ void COKitDocumentImpl::postKeyEvent(COKitKeyEventType eType, int nCharCode, int
     comphelper::ProfileZone aZone("COKitDocumentImpl::postKeyEvent");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -3894,6 +3935,7 @@ void COKitDocumentImpl::postKeyEvent(COKitKeyEventType eType, int nCharCode, int
 void COKitDocumentImpl::setBlockedCommandList(int nViewId, const char* blockedCommandList)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     KitHelper::setBlockedCommandList(nViewId, blockedCommandList);
 }
 
@@ -3903,6 +3945,7 @@ void COKitDocumentImpl::postWindowExtTextInputEvent(unsigned nWindowId,
     comphelper::ProfileZone aZone("COKitDocumentImpl::postWindowExtTextInputEvent");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     VclPtr<vcl::Window> pWindow;
     if (nWindowId == 0)
     {
@@ -3932,6 +3975,7 @@ void COKitDocumentImpl::postWindowExtTextInputEvent(unsigned nWindowId,
 void COKitDocumentImpl::removeTextContext(unsigned nKitWindowId, int nCharBefore, int nCharAfter)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
         return;
@@ -3996,6 +4040,7 @@ void COKitDocumentImpl::postWindowKeyEvent(unsigned nKitWindowId, COKitKeyEventT
     comphelper::ProfileZone aZone("COKitDocumentImpl::postWindowKeyEvent");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
@@ -4057,6 +4102,7 @@ std::vector<char> COKitDocumentImpl::renderShapeSelection()
     comphelper::ProfileZone aZone("COKitDocumentImpl::renderShapeSelection");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     // In Calc and Impress, double-clicking a shape leaves the shape in edit
@@ -4297,6 +4343,7 @@ static void lcl_sendDialogEvent(unsigned long long int nWindowId, const char* pA
 
 void COKitDocumentImpl::sendDialogEvent(unsigned long long int nWindowId, const char* pArguments)
 {
+    auto const scope = createRemoteDocumentScope();
     lcl_sendDialogEvent(nWindowId, pArguments);
 }
 
@@ -4830,6 +4877,7 @@ void COKitDocumentImpl::postUnoCommand(const char* pCommand, const char* pArgume
     comphelper::ProfileZone aZone("COKitDocumentImpl::postUnoCommand");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     OUString aCommand(pCommand, strlen(pCommand), RTL_TEXTENCODING_UTF8);
@@ -5260,6 +5308,7 @@ void COKitDocumentImpl::postMouseEvent(COKitMouseEventType eType, int nX, int nY
     comphelper::ProfileZone aZone("COKitDocumentImpl::postMouseEvent");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -5286,6 +5335,7 @@ void COKitDocumentImpl::postWindowMouseEvent(unsigned nKitWindowId, COKitMouseEv
     comphelper::ProfileZone aZone("COKitDocumentImpl::postWindowMouseEvent");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
@@ -5324,6 +5374,7 @@ void COKitDocumentImpl::postWindowGestureEvent(unsigned nKitWindowId, const char
     comphelper::ProfileZone aZone("COKitDocumentImpl::postWindowGestureEvent");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
@@ -5359,6 +5410,7 @@ void COKitDocumentImpl::setTextSelection(COKitSetTextSelectionType eType, int nX
     comphelper::ProfileZone aZone("COKitDocumentImpl::setTextSelection");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -5376,6 +5428,7 @@ void COKitDocumentImpl::setWindowTextSelection(unsigned nKitWindowId, bool swap,
     comphelper::ProfileZone aZone("COKitDocumentImpl::setWindowTextSelection");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
@@ -5399,6 +5452,7 @@ void COKitDocumentImpl::setWindowTextSelection(unsigned nKitWindowId, bool swap,
 std::string COKitDocumentImpl::getPresentationInfo()
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -5426,6 +5480,7 @@ std::optional<COKitPixelSize> COKitDocumentImpl::createSlideRenderer(const char*
                                                                      bool bRenderMasterPage)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -5451,6 +5506,7 @@ std::optional<COKitPixelSize> COKitDocumentImpl::createSlideRenderer(const char*
 void COKitDocumentImpl::postSlideshowCleanup()
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -5465,6 +5521,7 @@ COKitSlideLayer COKitDocumentImpl::renderNextSlideLayer(std::span<unsigned char>
                                                         double fScale)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     COKitSlideLayer aLayer;
@@ -5488,6 +5545,7 @@ void COKitDocumentImpl::selectObjects(const char* pObjectIds)
     comphelper::ProfileZone aZone("COKitDocumentImpl::selectObjects");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     SfxViewShell* pViewShell = SfxViewShell::Current();
@@ -5783,6 +5841,7 @@ void COKitDocumentImpl::convertObjects(const char* pObjectIds, const char* pTo)
     comphelper::ProfileZone aZone("COKitDocumentImpl::convertObjects");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -5837,6 +5896,7 @@ bool COKitDocumentImpl::deleteObjects(const char* pObjectIds)
     comphelper::ProfileZone aZone("COKitDocumentImpl::deleteObjects");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     const COKitDocumentType eType(getDocumentType());
@@ -6158,6 +6218,7 @@ void COKitDocumentImpl::setObjectPoints(unsigned long long nObjectId, const char
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectPoints");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -6325,6 +6386,7 @@ void COKitDocumentImpl::splitObjectPath(unsigned long long nObjectId, int nPolyg
     comphelper::ProfileZone aZone("COKitDocumentImpl::splitObjectPath");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -6385,6 +6447,7 @@ void COKitDocumentImpl::setObjectPathClosed(unsigned long long nObjectId, bool b
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectPathClosed");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -6652,6 +6715,7 @@ void COKitDocumentImpl::setObjectGluePoint(unsigned long long nObjectId, int nGl
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectGluePoint");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -6676,6 +6740,7 @@ void COKitDocumentImpl::insertObjectGluePoint(unsigned long long nObjectId, int 
     comphelper::ProfileZone aZone("COKitDocumentImpl::insertObjectGluePoint");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -6711,6 +6776,7 @@ void COKitDocumentImpl::deleteObjectGluePoint(unsigned long long nObjectId, int 
     comphelper::ProfileZone aZone("COKitDocumentImpl::deleteObjectGluePoint");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -6742,6 +6808,7 @@ void COKitDocumentImpl::setObjectGluePointWayOut(unsigned long long nObjectId, i
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectGluePointWayOut");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -6782,6 +6849,7 @@ void COKitDocumentImpl::setObjectGluePointAnchor(unsigned long long nObjectId, i
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectGluePointAnchor");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -6981,6 +7049,7 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectTransform");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this);
     SetLastExceptionMsg();
 
@@ -7505,6 +7574,7 @@ void COKitDocumentImpl::setObjectControlPoint(unsigned long long nObjectId,
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectControlPoint");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -7590,6 +7660,7 @@ void COKitDocumentImpl::cropObject(unsigned long long nObjectId, int nUpperLeftX
     comphelper::ProfileZone aZone("COKitDocumentImpl::cropObject");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nObjectId);
     SetLastExceptionMsg();
 
@@ -7663,6 +7734,7 @@ void COKitDocumentImpl::formControlAction(unsigned long long nObjectId, const ch
     comphelper::ProfileZone aZone("COKitDocumentImpl::formControlAction");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -7942,6 +8014,7 @@ void COKitDocumentImpl::selectTableCells(unsigned long long nObjectId, int nFirs
     comphelper::ProfileZone aZone("COKitDocumentImpl::selectTableCells");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     SfxViewShell* pViewShell = SfxViewShell::Current();
@@ -8010,6 +8083,7 @@ void COKitDocumentImpl::setObjectHandle(unsigned long long nObjectId, int nKind,
     comphelper::ProfileZone aZone("COKitDocumentImpl::setObjectHandle");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this);
     SetLastExceptionMsg();
 
@@ -8198,6 +8272,7 @@ void COKitDocumentImpl::setConnectorEnd(unsigned long long nConnectorId, bool bS
     comphelper::ProfileZone aZone("COKitDocumentImpl::setConnectorEnd");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     AnswerForTheObjects aAnswer(this, nConnectorId);
     SetLastExceptionMsg();
 
@@ -8257,6 +8332,7 @@ void COKitDocumentImpl::setViewOption(const char* pOption, const char* pValue)
     }
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     const OUString sOption = getUString(pOption);
@@ -8320,6 +8396,7 @@ static bool isReadablePagesUrl(const char* pUrl)
 bool COKitDocumentImpl::insertPagesFromFile(const char* pUrl, const char* pJsonOptions)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -8346,6 +8423,7 @@ bool COKitDocumentImpl::insertPagesFromFile(const char* pUrl, const char* pJsonO
 std::string COKitDocumentImpl::getSlideLinks()
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -8389,6 +8467,7 @@ int COKitDocumentImpl::refreshSlideLink(const char* pUnit, const char* pId,
                                         std::string* pNotUpdated, bool bKeepUnits)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -8422,6 +8501,7 @@ int COKitDocumentImpl::refreshSlideLinks(const char* pSourceName, const char* pU
                                          bool bKeepUnits)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -8452,6 +8532,7 @@ int COKitDocumentImpl::refreshSlideLinks(const char* pSourceName, const char* pU
 std::string COKitDocumentImpl::getLinkedFiles()
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -8475,6 +8556,7 @@ int COKitDocumentImpl::setLinkedFileSource(const char* pId, const char* pUrl,
                                            const char* pOptions)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -8500,6 +8582,7 @@ int COKitDocumentImpl::setLinkedFileSource(const char* pId, const char* pUrl,
 bool COKitDocumentImpl::breakSlideLink(const char* pUnit, const char* pId, bool bDeep)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -8518,6 +8601,7 @@ bool COKitDocumentImpl::breakSlideLink(const char* pUnit, const char* pId, bool 
 bool COKitDocumentImpl::addSlideLinkSource(const char* pSourceName, const char* pName)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -8538,6 +8622,7 @@ bool COKitDocumentImpl::addSlideLinkSource(const char* pSourceName, const char* 
 bool COKitDocumentImpl::removeSlideLinkSource(const char* pSourceName)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -8556,6 +8641,7 @@ bool COKitDocumentImpl::removeSlideLinkSource(const char* pSourceName)
 bool COKitDocumentImpl::exportPages(const char* pParts, const char* pUrl)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -8779,6 +8865,7 @@ std::string COKitDocumentImpl::getTextSelection(std::string_view aMimeType)
     comphelper::ProfileZone aZone("COKitDocumentImpl::getTextSelection");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -8811,6 +8898,7 @@ COKitSelectionType COKitDocumentImpl::getSelectionType()
     comphelper::ProfileZone aZone("COKitDocumentImpl::getSelectionType");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -8849,6 +8937,7 @@ COKitSelection COKitDocumentImpl::getSelectionTypeAndText(const char* pMimeType)
     comphelper::ProfileZone aZone("COKitDocumentImpl::getSelectionTypeAndText");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -8984,6 +9073,7 @@ std::vector<COKitClipboardItem> COKitDocumentImpl::getClipboard(const char **pMi
     comphelper::ProfileZone aZone("COKitDocumentImpl::getClipboard");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -9029,6 +9119,7 @@ bool COKitDocumentImpl::setClipboard(const size_t   nInCount, const char   **pIn
     comphelper::ProfileZone aZone("COKitDocumentImpl::setClipboard");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -9115,6 +9206,7 @@ void COKitDocumentImpl::flushClipboard()
     comphelper::ProfileZone aZone("COKitDocumentImpl::flushClipboard");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     KitClipboardFactory::flushSharedClipboard();
@@ -9127,6 +9219,7 @@ void COKitDocumentImpl::transferClipboardFromView(int nSourceViewId)
     comphelper::ProfileZone aZone("COKitDocumentImpl::transferClipboardFromView");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     rtl::Reference<KitClipboard> xFrom
@@ -9156,6 +9249,7 @@ bool COKitDocumentImpl::paste(const char* pMimeType, const char* pData, size_t n
     comphelper::ProfileZone aZone("COKitDocumentImpl::paste");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
 
     const char *pInMimeTypes[1];
     const char *pInStreams[1];
@@ -9205,6 +9299,7 @@ void COKitDocumentImpl::setGraphicSelection(COKitSetGraphicSelectionType eType, 
     comphelper::ProfileZone aZone("COKitDocumentImpl::setGraphicSelection");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -9222,6 +9317,7 @@ void COKitDocumentImpl::setInPlaceObjectArea(int nX, int nY, int nWidth, int nHe
     comphelper::ProfileZone aZone("COKitDocumentImpl::setInPlaceObjectArea");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     SfxViewShell* pViewShell = SfxViewShell::Current();
@@ -9250,6 +9346,7 @@ void COKitDocumentImpl::resetSelection()
     comphelper::ProfileZone aZone("COKitDocumentImpl::resetSelection");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -9267,6 +9364,7 @@ std::size_t COKitDocumentImpl::insertFiles(const std::vector<std::string>& rUrls
     comphelper::ProfileZone aZone("COKitDocumentImpl::insertFiles");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -10093,6 +10191,7 @@ std::string COKitDocumentImpl::getCommandValues(const char* pCommand)
     comphelper::ProfileZone aZone("COKitDocumentImpl::getCommandValues");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     const std::string_view aCommand(pCommand);
@@ -10489,6 +10588,7 @@ void COKitDocumentImpl::setClientZoom(int nTilePixelWidth, int nTilePixelHeight,
     comphelper::ProfileZone aZone("COKitDocumentImpl::setClientZoom");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -10506,6 +10606,7 @@ void COKitDocumentImpl::setClientVisibleArea(int nX, int nY, int nWidth, int nHe
     comphelper::ProfileZone aZone("COKitDocumentImpl::setClientVisibleArea");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -10524,6 +10625,7 @@ void COKitDocumentImpl::setOutlineState(bool bColumn, int nLevel, int nIndex, bo
     comphelper::ProfileZone aZone("COKitDocumentImpl::setOutlineState");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     if (SfxViewShell::IsCurrentKitViewReadOnly())
@@ -10573,6 +10675,7 @@ static int doc_createViewWithOptions(COKitDocument* pThis,
 
 int COKitDocumentImpl::createView()
 {
+    auto const scope = createRemoteDocumentScope();
     return doc_createViewWithOptions(this, nullptr); // No options.
 }
 
@@ -10581,6 +10684,7 @@ void COKitDocumentImpl::destroyView(int nId)
     comphelper::ProfileZone aZone("COKitDocumentImpl::destroyView");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
 #ifndef IOS
@@ -10644,6 +10748,7 @@ void COKitDocumentImpl::setViewLanguage(int nId, const char* language)
     comphelper::ProfileZone aZone("COKitDocumentImpl::setViewLanguage");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     OUString sLanguage = OStringToOUString(language, RTL_TEXTENCODING_UTF8);
@@ -10736,6 +10841,7 @@ COKitBitmap doc_renderFontOrientation(SAL_UNUSED_PARAMETER COKitDocument* /*pThi
 void COKitDocumentImpl::paintWindow(unsigned nKitWindowId, std::span<unsigned char> aBuffer,
                                     const int nX, const int nY, const int nWidth, const int nHeight)
 {
+    auto const scope = createRemoteDocumentScope();
     doc_paintWindowDPI(this, nKitWindowId, aBuffer, nX, nY, nWidth, nHeight, 1.0);
 }
 
@@ -10896,6 +11002,7 @@ bool COKitDocumentImpl::insertCertificate(std::span<const unsigned char> aCertif
         return false;
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
 
     svl::crypto::SigningContext aSigningContext;
     aSigningContext.m_xCertificate = std::move(xCertificate);
@@ -10904,6 +11011,7 @@ bool COKitDocumentImpl::insertCertificate(std::span<const unsigned char> aCertif
 
 bool COKitDocumentImpl::addCertificate(std::span<const unsigned char> aCertificateBinary)
 {
+    auto const scope = createRemoteDocumentScope();
     comphelper::ProfileZone aZone("COKitDocumentImpl::addCertificate");
 
     if (!xContext.is())
@@ -10985,6 +11093,7 @@ static int doc_getSignatureState(COKitDocument* pThis)
 void COKitDocumentImpl::resizeWindow(unsigned nKitWindowId, const int nWidth, const int nHeight)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     VclPtr<Window> pWindow = vcl::Window::FindKitWindow(nKitWindowId);
@@ -11000,6 +11109,7 @@ void COKitDocumentImpl::resizeWindow(unsigned nKitWindowId, const int nWidth, co
 void COKitDocumentImpl::completeFunction(const char* pFunctionName)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
@@ -11016,6 +11126,7 @@ void COKitDocumentImpl::completeFunction(const char* pFunctionName)
 void COKitDocumentImpl::sendFormFieldEvent(const char* pArguments)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
 
     // Supported in Writer only
     if (doc_getDocumentType(this) != COKitDocumentType::TEXT)
@@ -11044,6 +11155,7 @@ void COKitDocumentImpl::sendFormFieldEvent(const char* pArguments)
 
 COKitBitmap COKitDocumentImpl::renderSearchResult(const char* pSearchResult)
 {
+    auto const scope = createRemoteDocumentScope();
     if (doc_getDocumentType(this) != COKitDocumentType::TEXT)
         return {};
 
@@ -11084,6 +11196,7 @@ COKitBitmap COKitDocumentImpl::renderSearchResult(const char* pSearchResult)
 void COKitDocumentImpl::sendContentControlEvent(const char* pArguments)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
 
     // Supported in Writer only
     if (doc_getDocumentType(this) != COKitDocumentType::TEXT)
@@ -11117,6 +11230,7 @@ void COKitDocumentImpl::setViewTimezone(int nId, const char* pTimezone)
     comphelper::ProfileZone aZone("COKitDocumentImpl::setViewTimezone");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     // Leave the default if we get a null timezone.
@@ -11132,6 +11246,7 @@ void COKitDocumentImpl::setViewReadOnly(int nId, const bool readOnly)
     comphelper::ProfileZone aZone("COKitDocumentImpl::setViewReadOnly");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     KitHelper::setViewReadOnly(nId, readOnly);
@@ -11142,6 +11257,7 @@ void COKitDocumentImpl::setAllowChangeComments(int nId, const bool allow)
     comphelper::ProfileZone aZone("COKitDocumentImpl::setAllowChangeComments");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     KitHelper::setAllowChangeComments(nId, allow);
@@ -11152,6 +11268,7 @@ void COKitDocumentImpl::setAllowManageRedlines(int nId, bool allow)
     comphelper::ProfileZone aZone("COKitDocumentImpl::setAllowManageRedlines");
 
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     SetLastExceptionMsg();
 
     KitHelper::setAllowManageRedlines(nId, allow);
@@ -11160,6 +11277,7 @@ void COKitDocumentImpl::setAllowManageRedlines(int nId, bool allow)
 void COKitDocumentImpl::setAccessibilityState(int nId, bool nEnabled)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
 
     COKitDocumentType eDocType = lcl_getDocumentType(this);
     if (!(eDocType == COKitDocumentType::TEXT || eDocType == COKitDocumentType::PRESENTATION
@@ -11172,6 +11290,7 @@ void COKitDocumentImpl::setAccessibilityState(int nId, bool nEnabled)
 void COKitDocumentImpl::viewGotFirstTile(int nId)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
 
     if (SfxViewShell* pViewShell = KitHelper::getViewOfId(nId))
         sfx2::SfxNotebookBar::CreateForViewWhenIdle(*pViewShell);
@@ -11180,6 +11299,7 @@ void COKitDocumentImpl::viewGotFirstTile(int nId)
 void COKitDocumentImpl::setColorPreviewState(int nId, bool bEnabled)
 {
     SolarMutexGuard aGuard;
+    auto const scope = createRemoteDocumentScope();
     KitHelper::setColorPreviewState(nId, bEnabled);
 }
 

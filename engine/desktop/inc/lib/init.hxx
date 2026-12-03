@@ -11,6 +11,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -24,6 +25,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <tools/gen.hxx>
+#include <tools/hostfilter.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <vcl/idle.hxx>
 
@@ -298,6 +300,9 @@ namespace desktop {
                               int nLastColumn, int nLastRow) override;
         void setConnectorEnd(unsigned long long nConnectorId, bool bStart, int nX, int nY,
                              unsigned long long nTiedTo, int nGluePoint) override;
+
+    private:
+        std::optional<HostFilter::Scope> createRemoteDocumentScope() const;
     };
 
     struct DESKTOP_DLLPUBLIC COKitImpl : public COKit

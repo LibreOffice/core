@@ -277,6 +277,8 @@ public:
     void testPasteFromRemoteClipboardFallsBackToHtml();
     void testPasteInRemoteDocumentSendsNoRequestToAnotherHost();
     void testPasteInRemoteDocumentReachesItsOrigin();
+    void testInsertPagesInLocalDocumentReadsTheAddress();
+    void testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost();
     void testUndoWriter();
     void testRowColumnHeaders();
     void testHiddenRowHeaders();
@@ -445,6 +447,8 @@ public:
     CPPUNIT_TEST(testPasteFromRemoteClipboardFallsBackToHtml);
     CPPUNIT_TEST(testPasteInRemoteDocumentSendsNoRequestToAnotherHost);
     CPPUNIT_TEST(testPasteInRemoteDocumentReachesItsOrigin);
+    CPPUNIT_TEST(testInsertPagesInLocalDocumentReadsTheAddress);
+    CPPUNIT_TEST(testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost);
     CPPUNIT_TEST(testUndoWriter);
     CPPUNIT_TEST(testRowColumnHeaders);
     CPPUNIT_TEST(testHiddenRowHeaders);
@@ -1647,6 +1651,56 @@ void DesktopKitTest::testPasteInRemoteDocumentReachesItsOrigin() {
     document->paste("text/html", html.data(), html.size());
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), server.getRequests().size());
+}
+
+void DesktopKitTest::testInsertPagesInLocalDocumentReadsTheAddress() {
+    test::MockHttpServer server(2037, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{ 404, "Not Found", "text/plain", "" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    // The download goes through the HTTP content provider, which the test's UCB does not have on
+    // its own:
+    auto const context = comphelper::getProcessComponentContext();
+    uno::Reference<ucb::XContentProvider> const provider(
+        context->getServiceManager()->createInstanceWithContext(
+            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    ucb::UniversalContentBroker::create(context)->registerContentProvider(
+        provider, u"http"_ustr, true);
+    comphelper::ScopeGuard const restore([&context, &provider] {
+        ucb::UniversalContentBroker::create(context)->deregisterContentProvider(
+            provider, u"http"_ustr);
+    });
+    COKitDocumentImpl * const document = loadDoc("blank_presentation.odp");
+    document->insertPagesFromFile("http://127.0.0.1:2037/slides.odp", "{}");
+    CPPUNIT_ASSERT(!server.getRequests().empty());
+}
+
+void DesktopKitTest::testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost() {
+    test::MockHttpServer server(2038, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{ 404, "Not Found", "text/plain", "" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    // The download goes through the HTTP content provider, which the test's UCB does not have on
+    // its own:
+    auto const context = comphelper::getProcessComponentContext();
+    uno::Reference<ucb::XContentProvider> const provider(
+        context->getServiceManager()->createInstanceWithContext(
+            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    ucb::UniversalContentBroker::create(context)->registerContentProvider(
+        provider, u"http"_ustr, true);
+    comphelper::ScopeGuard const restore([&context, &provider] {
+        ucb::UniversalContentBroker::create(context)->deregisterContentProvider(
+            provider, u"http"_ustr);
+    });
+    m_pDocument = loadDocUrlImpl(
+        createFileURL(u"blank_presentation.odp"), COKitDocumentType::PRESENTATION,
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
+    m_pDocument->insertPagesFromFile("http://127.0.0.1:2038/remote.odp", "{}");
+    CPPUNIT_ASSERT(server.getRequests().empty());
 }
 
 void DesktopKitTest::testPasteCalcPlainTextAsValue()
