@@ -568,6 +568,24 @@ SvParserState SwHTMLParser::CallParser()
     {
         const SwPosition* pPos = m_pPam->GetPoint();
 
+        // Check if the paste position has an empty hyperlink span.
+        bool bEmptyHyperlink = false;
+        if (SwTextNode* pTextNode = pPos->GetNode().GetTextNode();
+            pTextNode && pTextNode->GetText().isEmpty() && pTextNode->HasHints())
+        {
+            const SwpHints& rHints = pTextNode->GetSwpHints();
+            for (size_t i = 0; i < rHints.Count(); ++i)
+            {
+                const SwTextAttr* pHt = rHints.Get(i);
+                if (pHt->Which() == RES_TXTATR_INETFMT
+                    && pHt->GetStart() == 0 && pHt->End() && *pHt->End() == 0)
+                {
+                    bEmptyHyperlink = true;
+                    break;
+                }
+            }
+        }
+
         m_xDoc->getIDocumentContentOperations().SplitNode( *pPos, false );
 
         *m_pSttNdIdx = pPos->GetNodeIndex()-1;
@@ -591,6 +609,19 @@ SvParserState SwHTMLParser::CallParser()
                         XATTR_FILL_FIRST, XATTR_FILL_LAST>)};
         if (pPos->GetNode().GetTextNode()->GetParaAttr(*pSet, 0, 0, false, false))
         {
+            // Don't inherit empty hyperlinks and other props from the matching char style:
+            if (bEmptyHyperlink)
+            {
+                if (SwCharFormat* pInetFormat = m_pCSS1Parser->GetCharFormatFromPool(
+                        SwPoolFormatId::CHR_INET_NORMAL))
+                {
+                    for (SfxItemIter aIter(pInetFormat->GetAttrSet()); !aIter.IsAtEnd();
+                         aIter.NextItem())
+                    {
+                        pSet->ClearItem(aIter.GetCurItem()->Which());
+                    }
+                }
+            }
             m_pTargetCharAttrs = std::move(pSet);
         }
 

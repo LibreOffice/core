@@ -10,6 +10,7 @@
 #include <swmodeltestbase.hxx>
 #include <test/htmltesttools.hxx>
 
+#include <com/sun/star/awt/FontUnderline.hpp>
 #include <com/sun/star/awt/FontWeight.hpp>
 #include <com/sun/star/document/UpdateDocMode.hpp>
 #include <com/sun/star/text/XDependentTextField.hpp>
@@ -436,6 +437,52 @@ CPPUNIT_TEST_FIXTURE(Test, testDisplayNoneImport)
     const SvxCharHiddenItem* pHidden = rSet.GetItemIfSet(RES_CHRATR_HIDDEN);
     CPPUNIT_ASSERT(pHidden);
     CPPUNIT_ASSERT(pHidden->GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testHTMLPasteHyperlinkLeak)
+{
+    // Given a document whose middle paragraph is an empty bullet wrapped in an empty
+    // <text:a> hyperlink (so the paragraph carries a zero-length Internet_link hint and
+    // a zero-length autofmt holding Blue + Underline):
+    createSwDoc("html-paste-link-leak.odt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/false);
+
+    // When pasting an HTML list whose first and third items are links, with a plain-text
+    // item in the middle:
+    OString const aHtml
+        = "<!DOCTYPE html><html><head>"
+          "<style>a:link { color: #000080; text-decoration: underline }</style>"
+          "</head><body link=\"#000080\">"
+          "<ul><li><p><a href=\"https://example.com/a\">first</a></p>"
+          "<ul><li><p>middle</p></li></ul>"
+          "<li><p><a href=\"https://example.com/b\">third</a></p></li></ul>"
+          "</body></html>"_ostr;
+    rtl::Reference<TransferDataContainer> xTransferable(new TransferDataContainer);
+    xTransferable->CopyByteString(SotClipboardFormatId::HTML, aHtml);
+    TransferableDataHelper aHelper(xTransferable);
+    SwTransferable::PasteFormat(*pWrtShell, aHelper, SotClipboardFormatId::HTML);
+
+    // Then make sure the middle pasted paragraph does not inherit the hyperlink color and underline
+    // from the destination's hidden autofmt:
+    uno::Reference<text::XTextRange> xMiddle = getParagraph(3);
+    CPPUNIT_ASSERT_EQUAL(u"middle"_ustr, xMiddle->getString());
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: -1
+    // - Actual  : 128
+    // i.e. the text was blue + underline, which is unexpected.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1),
+                         getProperty<sal_Int32>(xMiddle, u"CharColor"_ustr));
+    CPPUNIT_ASSERT_EQUAL(awt::FontUnderline::NONE,
+                         getProperty<sal_Int16>(xMiddle, u"CharUnderline"_ustr));
+
+    // And make sure all pasted paragraphs share the font inherited from the paste target, so a
+    // link item mid-list does not look sans among serif siblings:
+    OUString aFirstFont
+        = getProperty<OUString>(getRun(getParagraph(2), 1, u"first"_ustr), u"CharFontName"_ustr);
+    OUString aMiddleFont = getProperty<OUString>(xMiddle, u"CharFontName"_ustr);
+    CPPUNIT_ASSERT_EQUAL(aFirstFont, aMiddleFont);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
