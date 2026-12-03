@@ -6167,6 +6167,10 @@ constexpr ULONG FORM_CHUNK_BYTES = 4096;
 /// TODO: Share this with Qt's copy in qt/RemoteOpen.cpp.
 constexpr const char* PUT_CODA_PAGE_IN_SCRIPT = R"JS(
 (config, clientDocumentLoadingRefusal) => {
+    // The form's page is on the server's origin. Page scripts cannot redefine location.origin.
+    if (location.origin !== config.formOrigin)
+        return;
+
     if (window.codaRemotePage)
         return;
 
@@ -6669,10 +6673,22 @@ static void useServerEditor(DocumentTab & account, std::string const & reason) {
     postServerEditorForm(account.editorFrame.get(), account.frameFormUrl, account.frameForm);
 }
 
-static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Frame2>& frame2);
+// The origin as a browser writes it, without the scheme's default port.
+static std::string browserOriginOf(const std::string& url)
+{
+    const std::string origin = originOf(Poco::URI(url));
+    if (Uri::originPort(url) != -1)
+        return origin;
 
-static void putCodaPageIn(int accountTabId, ICoreWebView2Frame* frame, const std::string& address,
-                          bool isFreshFrame)
+    return origin.substr(0, origin.rfind(':'));
+}
+
+static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Frame2>& frame2,
+                            const std::string& formUrl);
+
+// address holds where the frame navigates now, and changes with each of its navigations.
+static void putCodaPageIn(int accountTabId, ICoreWebView2Frame* frame,
+                          const std::shared_ptr<std::string>& address, bool isFreshFrame)
 {
     DocumentTab* account = findTab(accountTabId);
     if (!account)
@@ -6681,7 +6697,7 @@ static void putCodaPageIn(int accountTabId, ICoreWebView2Frame* frame, const std
         return;
     }
 
-    if (account->editorForm.empty() || address != account->editorFormUrl)
+    if (account->editorForm.empty() || *address != account->editorFormUrl)
         return;
 
     // Only the page that made a frame can post into it while it is still blank. A page that goes
@@ -6693,8 +6709,6 @@ static void putCodaPageIn(int accountTabId, ICoreWebView2Frame* frame, const std
         return;
     }
 
-    account->editorOrigins.insert(originOf(Poco::URI(account->editorFormUrl)));
-
     wil::com_ptr<ICoreWebView2Frame2> frame2;
     if (FAILED(frame->QueryInterface(IID_PPV_ARGS(&frame2))))
     {
@@ -6702,10 +6716,37 @@ static void putCodaPageIn(int accountTabId, ICoreWebView2Frame* frame, const std
         return;
     }
 
-    fillEditorFrame(accountTabId, frame2);
+    // A stopped navigation leaves the frame's earlier page, so the frame is filled only when its
+    // page is on the form's origin. Page scripts cannot redefine location.origin.
+    const std::string formUrl = account->editorFormUrl;
+    const std::wstring browserOrigin = Util::string_to_wide_string(browserOriginOf(formUrl));
+    const std::wstring formOrigin = L"\"" + browserOrigin + L"\"";
+    const auto fillIfOnFormOrigin = [accountTabId, frame2, address, formUrl, formOrigin](
+                                        HRESULT result, LPCWSTR origin) {
+        if (*address != formUrl)
+        {
+            LOG_DBG("The form was not used: the frame navigated elsewhere meanwhile");
+            return S_OK;
+        }
+
+        const bool isOnFormOrigin = SUCCEEDED(result) && origin && formOrigin == origin;
+        if (!isOnFormOrigin)
+        {
+            LOG_WRN("The form was not used: the frame's page is not on the form's origin");
+            return S_OK;
+        }
+
+        fillEditorFrame(accountTabId, frame2, formUrl);
+        return S_OK;
+    };
+
+    const auto originCheck =
+        Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(fillIfOnFormOrigin);
+    frame2->ExecuteScript(L"location.origin", originCheck.Get());
 }
 
-static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Frame2>& frame2)
+static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Frame2>& frame2,
+                            const std::string& formUrl)
 {
     DocumentTab* account = findTab(accountTabId);
     if (!account)
@@ -6713,6 +6754,14 @@ static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Fr
         LOG_DBG("The account window closed before its editor frame was filled");
         return;
     }
+
+    if (account->editorFormUrl != formUrl)
+    {
+        LOG_DBG("The editor frame was not filled: another form came in meanwhile");
+        return;
+    }
+
+    account->editorOrigins.insert(originOf(Poco::URI(account->editorFormUrl)));
 
     // A server without client document loading gets the form again, into its own editor (with the
     // notice shown only for its first document in the window):
@@ -6733,6 +6782,7 @@ static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Fr
 
     Poco::JSON::Object::Ptr config = new Poco::JSON::Object();
     config->set("formUrl", account->editorFormUrl);
+    config->set("formOrigin", browserOriginOf(account->editorFormUrl));
     config->set(
         "accessToken", EditorFrameForm::accessToken(account->editorFormUrl, account->editorForm));
     config->set("base", std::string(COOLLOCAL_BUNDLED_PATH));
@@ -6791,7 +6841,7 @@ static void watchAccountFrame(int accountTabId, ICoreWebView2Frame* created)
             [accountTabId, address, isFreshFrame](
                 ICoreWebView2Frame* sender, ICoreWebView2NavigationCompletedEventArgs*) -> HRESULT
             {
-                putCodaPageIn(accountTabId, sender, *address, *isFreshFrame);
+                putCodaPageIn(accountTabId, sender, address, *isFreshFrame);
                 // A frame is fresh until it loads something other than about:blank.
                 if (*address != "about:blank")
                     *isFreshFrame = false;
