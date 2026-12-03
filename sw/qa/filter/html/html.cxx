@@ -24,7 +24,6 @@
 #include <txatbase.hxx>
 #include <vcl/gdimtf.hxx>
 
-#include <comphelper/propertyvalue.hxx>
 #include <docsh.hxx>
 #include <fmtfsize.hxx>
 #include <frameformats.hxx>
