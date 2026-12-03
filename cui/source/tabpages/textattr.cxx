@@ -460,7 +460,10 @@ void SvxTextAttrPage::Construct()
             break;
         case SdrObjKind::Edge:
         case SdrObjKind::Line:
-            //contour NOT possible for connector and line objects
+        case SdrObjKind::PolyLine:
+        case SdrObjKind::PathLine:
+        case SdrObjKind::FreehandLine:
+            //contour NOT possible for connector and line objects, Poyline, open Bézier curve, open freeform line
             bContourEnabled = false;
             break;
         default:
