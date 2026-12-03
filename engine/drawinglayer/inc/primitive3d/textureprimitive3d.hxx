@@ -149,7 +149,7 @@ namespace drawinglayer::primitive3d
             definition. All 3D primitives embedded here will be shown with the
             defined bitmap (maybe tiled if defined).
          */
-        class BitmapTexturePrimitive3D final : public TexturePrimitive3D
+        class DRAWINGLAYER_DLLPUBLIC BitmapTexturePrimitive3D final : public TexturePrimitive3D
         {
         private:
             /// bitmap fill attribute

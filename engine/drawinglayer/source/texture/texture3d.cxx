@@ -91,19 +91,22 @@ namespace drawinglayer::texture
 
         bool GeoTexSvxBitmapEx::impIsValid(const basegfx::B2DPoint& rUV, sal_Int32& rX, sal_Int32& rY) const
         {
-            if(mpReadBitmap)
-            {
-                rX = static_cast<sal_Int32>((rUV.getX() - maTopLeft.getX()) * mfMulX);
+            if(!mpReadBitmap)
+                return false;
 
-                if(rX >= 0 && rX < mpReadBitmap->Width())
-                {
-                    rY = static_cast<sal_Int32>((rUV.getY() - maTopLeft.getY()) * mfMulY);
+            const sal_Int32 nWidth(mpReadBitmap->Width());
+            const sal_Int32 nHeight(mpReadBitmap->Height());
+            const double fX((rUV.getX() - maTopLeft.getX()) * mfMulX);
+            const double fY((rUV.getY() - maTopLeft.getY()) * mfMulY);
 
-                    return (rY >= 0 && rY < mpReadBitmap->Height());
-                }
-            }
+            // a point on the border of the picture, a little outside by rounding, takes its edge
+            // pixel: faces standing on the border, as the sides of an extrusion, run along it
+            if(fX <= -1.0 || fX >= nWidth + 1.0 || fY <= -1.0 || fY >= nHeight + 1.0)
+                return false;
 
-            return false;
+            rX = std::clamp(static_cast<sal_Int32>(fX), sal_Int32(0), nWidth - 1);
+            rY = std::clamp(static_cast<sal_Int32>(fY), sal_Int32(0), nHeight - 1);
+            return true;
         }
 
         void GeoTexSvxBitmapEx::modifyBColor(const basegfx::B2DPoint& rUV, basegfx::BColor& rBColor, double& rfOpacity) const

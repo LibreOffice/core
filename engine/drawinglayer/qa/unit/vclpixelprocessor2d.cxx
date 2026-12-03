@@ -12,6 +12,7 @@
 
 #include <vcl/virdev.hxx>
 #include <vcl/BitmapReadAccess.hxx>
+#include <vcl/graph.hxx>
 #include <vcl/graphicfilter.hxx>
 #include <tools/stream.hxx>
 #include <drawinglayer/geometry/viewinformation2d.hxx>
@@ -24,6 +25,7 @@
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include <basegfx/utils/bgradient.hxx>
 #include <com/sun/star/lang/Locale.hpp>
+#include <drawinglayer/attribute/fillgraphicattribute.hxx>
 #include <drawinglayer/attribute/sdrlightattribute3d.hxx>
 #include <drawinglayer/attribute/sdrlightingattribute3d.hxx>
 #include <drawinglayer/attribute/sdrsceneattribute3d.hxx>
@@ -307,12 +309,80 @@ public:
                                          pAccess->GetColor(rPixel));
     }
 
+    // a face that runs along the border of a stretched picture, as a side of an extrusion does,
+    // is filled with the edge of the picture in all its rows
+    void testFaceOnPictureBorderIsFilled()
+    {
+        ScopedVclPtr<VirtualDevice> pDevice
+            = VclPtr<VirtualDevice>::Create(DeviceFormat::WITHOUT_ALPHA);
+        pDevice->SetOutputSizePixel(Size(100, 100));
+        pDevice->SetBackground(Wallpaper(COL_RED));
+        pDevice->Erase();
+
+        // the whole face takes the bottom edge of the picture, a little outside by rounding
+        const double fBottom(1.0 + 1e-6);
+        basegfx::B3DPolygon aSquare;
+        aSquare.append(basegfx::B3DPoint(-0.5, -0.5, 0.0));
+        aSquare.append(basegfx::B3DPoint(0.5, -0.5, 0.0));
+        aSquare.append(basegfx::B3DPoint(0.5, 0.5, 0.0));
+        aSquare.append(basegfx::B3DPoint(-0.5, 0.5, 0.0));
+        aSquare.setClosed(true);
+        for (sal_uInt32 nPoint = 0; nPoint < aSquare.count(); ++nPoint)
+        {
+            aSquare.setNormal(nPoint, basegfx::B3DVector(0.0, 0.0, -1.0));
+            aSquare.setTextureCoordinate(
+                nPoint, basegfx::B2DPoint(nPoint == 1 || nPoint == 2 ? 1.0 : 0.0, fBottom));
+        }
+
+        Bitmap aPicture(Size(4, 4), vcl::PixelFormat::N24_BPP);
+        aPicture.Erase(COL_BLUE);
+        const primitive3d::Primitive3DContainer aChildren{ primitive3d::Primitive3DReference(
+            new primitive3d::BitmapTexturePrimitive3D(
+                attribute::FillGraphicAttribute(Graphic(aPicture),
+                                                basegfx::B2DRange(0.0, 0.0, 1.0, 1.0), false),
+                primitive3d::Primitive3DContainer{ primitive3d::Primitive3DReference(
+                    new primitive3d::PolyPolygonMaterialPrimitive3D(
+                        basegfx::B3DPolyPolygon(aSquare),
+                        attribute::MaterialAttribute3D(COL_WHITE.getBColor()), true)) },
+                basegfx::B2DVector(1.0, 1.0), false, false)) };
+        const attribute::SdrSceneAttribute aScene(0.0, 0.0, css::drawing::ProjectionMode_PARALLEL,
+                                                  css::drawing::ShadeMode_FLAT, false);
+        const attribute::SdrLightingAttribute aLighting(COL_WHITE.getBColor(), {});
+        // the face stands in front of the eye, as in every scene: texture points are divided by
+        // the depth in the eye
+        basegfx::B3DHomMatrix aOrientation;
+        aOrientation.translate(0.0, 0.0, -2.0);
+        basegfx::B3DHomMatrix aProjection;
+        aProjection.scale(1.0, 1.0, 0.25);
+        basegfx::B3DHomMatrix aDeviceToView;
+        aDeviceToView.scale(0.5, -0.5, 0.5);
+        aDeviceToView.translate(0.5, 0.5, 0.5);
+        const geometry::ViewInformation3D aView3D(basegfx::B3DHomMatrix(), aOrientation,
+                                                  aProjection, aDeviceToView, 0.0, {});
+
+        std::unique_ptr<processor2d::BaseProcessor2D> pProcessor(
+            processor2d::createProcessor2DFromOutputDevice(*pDevice,
+                                                           geometry::ViewInformation2D()));
+        pProcessor->process(primitive2d::Primitive2DContainer{ new primitive2d::ScenePrimitive2D(
+            aChildren, aScene, aLighting, basegfx::utils::createScaleB2DHomMatrix(100, 100),
+            aView3D) });
+        exportDevice(u"test-face-on-picture-border.png"_ustr, pDevice);
+
+        Bitmap aBitmap(pDevice->GetBitmap(Point(), pDevice->GetOutputSizePixel()));
+        BitmapScopedReadAccess pAccess(aBitmap);
+        for (tools::Long nY = 30; nY < 70; ++nY)
+            for (tools::Long nX = 30; nX < 70; ++nX)
+                CPPUNIT_ASSERT_EQUAL_MESSAGE(nameOf(Point(nX, nY)), BitmapColor(COL_BLUE),
+                                             pAccess->GetColor(Point(nX, nY)));
+    }
+
     CPPUNIT_TEST_SUITE(VclPixelProcessor2DTest);
     CPPUNIT_TEST(tdf139000_draw_clipped_gradient);
     CPPUNIT_TEST(testTextRangeReachesItsAdvances);
     CPPUNIT_TEST(testSmoothShadingKeepsBlackCorners);
     CPPUNIT_TEST(testFatLineIsRound);
     CPPUNIT_TEST(testTransparentFatLineIsRound);
+    CPPUNIT_TEST(testFaceOnPictureBorderIsFilled);
     CPPUNIT_TEST_SUITE_END();
 };
 
