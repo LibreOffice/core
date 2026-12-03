@@ -1788,6 +1788,13 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
             [nThisDocumentId]
             { comphelper::COKit::clearDrawnFromVectors(ViewShellDocId(nThisDocumentId)); });
 
+        // The whole load of a document from a remote server runs in its HostFilter scope (also the
+        // steps after the model has loaded, such as creating the view):
+        std::optional<HostFilter::Scope> remoteDocumentScope;
+        if (remoteDocument) {
+            remoteDocumentScope.emplace(remoteOrigin);
+        }
+
         uno::Reference<lang::XComponent> xComponent = xComponentLoader->loadComponentFromURL(
                                             aRecoveredFrom.isEmpty() ? aURL : aRecoveredFrom,
                                             u"_blank"_ustr, 0, aFilterOptions);
