@@ -105,7 +105,7 @@ void ScDocShell::PostDataChanged()
     paintResizedMatrixFormulas();
     // The comparison below covers the changed matrix formulas too.
     m_pDocument->GetMatrixFormulas().popStateChanged();
-    notifyCellRangeInventoryChanges();
+    notifyDocumentInventoryChanges();
     //! notify navigator directly!
 }
 
@@ -121,9 +121,9 @@ void ScDocShell::handleMatrixFormulaChanges()
     paintResizedMatrixFormulas();
 
     // A matrix formula that was resized, blocked or unblocked is a change to
-    // the cell range inventory.
+    // the sheet inventory.
     if (m_pDocument->GetMatrixFormulas().popStateChanged())
-        notifyCellRangeInventoryChanges();
+        notifyDocumentInventoryChanges();
 }
 
 namespace
@@ -132,19 +132,19 @@ namespace
 constexpr std::size_t MAX_SHEET_INVENTORY_DELTA_ENTRIES = 100;
 }
 
-void ScDocShell::snapshotCellRangeInventory()
+void ScDocShell::snapshotDocumentInventory()
 {
-    if (!m_oCellRangeInventory)
-        m_oCellRangeInventory = sc::collectDocumentRangeInventory(*m_pDocument);
+    if (!m_oDocumentInventory)
+        m_oDocumentInventory = sc::collectDocumentInventory(*m_pDocument);
 }
 
-void ScDocShell::notifyCellRangeInventoryChanges()
+void ScDocShell::notifyDocumentInventoryChanges()
 {
-    if (!m_oCellRangeInventory)
+    if (!m_oDocumentInventory)
         return;
 
-    const auto& rOld = *m_oCellRangeInventory;
-    sc::DocumentRangeInventory aNew = sc::collectDocumentRangeInventory(*m_pDocument);
+    const auto& rOld = *m_oDocumentInventory;
+    sc::DocumentInventory aNew = sc::collectDocumentInventory(*m_pDocument);
     const sc::DocumentInventoryChanges aChanges = sc::collectDocumentInventoryChanges(rOld, aNew);
     if (aChanges.empty())
         return;
@@ -155,17 +155,17 @@ void ScDocShell::notifyCellRangeInventoryChanges()
         {
             // The delta would be large.  Have the clients fetch the full sheet
             // inventory again.
-            ScTabViewShell::notifyAllViewsCellRangeInventoryInvalidation(*this, nTab);
+            ScTabViewShell::invalidateSheetInventory(*this, nTab);
             continue;
         }
 
         tools::JsonWriter aWriter;
         rSheetChanges.write(aWriter, nTab);
         const OString aDelta = aWriter.finishAndGetAsOString();
-        ScTabViewShell::notifyAllViewsSheetInventoryDelta(*this, aDelta);
+        ScTabViewShell::sendSheetInventoryDelta(*this, aDelta);
     }
 
-    m_oCellRangeInventory = std::move(aNew);
+    m_oDocumentInventory = std::move(aNew);
 }
 
 void ScDocShell::PostPaint( SCCOL nStartCol, SCROW nStartRow, SCTAB nStartTab,

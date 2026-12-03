@@ -1381,14 +1381,14 @@ enum class COKitCallbackType
     VECTOR_PART_IDS = 82,
 
     /**
-     * This is Calc specific. The cell range inventory of a sheet, its cell
+     * This is Calc specific. The inventory of a sheet, its cell
      * ranges of interest, changed. Clients that keep it must fetch it again
-     * with .uno:CellRangeInventory?part=N.
+     * with .uno:SheetInventory?part=N.
      *
      * Pushed to every view of the document, once per changed sheet. The
      * payload names the sheet, for example 'part=0'.
      */
-    INVALIDATE_CELL_RANGE_INVENTORY = 83,
+    INVALIDATE_SHEET_INVENTORY = 83,
 
     /**
      * This is Calc specific. The cell selection of the view, as cell ranges
@@ -1433,15 +1433,15 @@ enum class COKitCallbackType
     LINKED_FILES_CHANGED = 87,
 
     /**
-     * This is Calc specific. What changed in the cell range inventory of a
+     * This is Calc specific. What changed in the inventory of a
      * sheet, in the structure of the commandValues of
-     * .uno:CellRangeInventory, e.g. '{"part": 0, "tables": {"Table1":
+     * .uno:SheetInventory, e.g. '{"part": 0, "tables": {"Table1":
      * {"editable": false}, "Table2": null}}'. A new entry has all its
      * values, a changed entry has only the changed ones, and a null value
      * removes the entry. An unchanged kind is not included.
      *
      * Pushed to every view of the document, once per changed sheet, in
-     * place of COKitCallbackType::INVALIDATE_CELL_RANGE_INVENTORY unless the
+     * place of COKitCallbackType::INVALIDATE_SHEET_INVENTORY unless the
      * change is large.
      */
     SHEET_INVENTORY_DELTA = 88
@@ -1636,8 +1636,8 @@ static inline const char* kitCallbackTypeToString(COKitCallbackType eType)
         return "KIT_CALLBACK_REFRESH_LINKED_FILES";
     case COKitCallbackType::VECTOR_PART_IDS:
         return "KIT_CALLBACK_VECTOR_PART_IDS";
-    case COKitCallbackType::INVALIDATE_CELL_RANGE_INVENTORY:
-        return "KIT_CALLBACK_INVALIDATE_CELL_RANGE_INVENTORY";
+    case COKitCallbackType::INVALIDATE_SHEET_INVENTORY:
+        return "KIT_CALLBACK_INVALIDATE_SHEET_INVENTORY";
     case COKitCallbackType::CELL_SELECTION:
         return "KIT_CALLBACK_CELL_SELECTION";
     case COKitCallbackType::CELL_VIEW_SELECTION:

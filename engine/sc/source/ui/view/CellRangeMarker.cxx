@@ -9,8 +9,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-#include <CellRangeInventory.hxx>
 #include <CellRangeMarker.hxx>
+#include <SheetInventory.hxx>
 
 #include <tabvwsh.hxx>
 #include <viewdata.hxx>

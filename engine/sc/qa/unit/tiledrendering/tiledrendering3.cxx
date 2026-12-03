@@ -4559,22 +4559,22 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommandValues)
     Scheduler::ProcessEventsToIdle();
 
     for (std::string_view aCommand :
-         { ".uno:SecurityLabel", ".uno:CellRangeInventory", ".uno:CellCursorState",
+         { ".uno:SecurityLabel", ".uno:SheetInventory", ".uno:CellCursorState",
            ".uno:FormulaDepChain", ".uno:CalcFunctionList", ".uno:EvaluateFormula",
            ".uno:ExtractDocumentStructure" })
         CPPUNIT_ASSERT(pModelObj->supportsCommand(KitParsedCommand::parse(aCommand)));
 
     // The name must match as a whole, and the command needs the ".uno:" prefix.
     CPPUNIT_ASSERT(
-        !pModelObj->supportsCommand(KitParsedCommand::parse(".uno:CellRangeInventoryX")));
-    CPPUNIT_ASSERT(!pModelObj->supportsCommand(KitParsedCommand::parse("CellRangeInventory")));
+        !pModelObj->supportsCommand(KitParsedCommand::parse(".uno:SheetInventoryX")));
+    CPPUNIT_ASSERT(!pModelObj->supportsCommand(KitParsedCommand::parse("SheetInventory")));
     boost::property_tree::ptree aTree
-        = getCommandResponse(*pModelObj, ".uno:CellRangeInventoryX?part=0");
+        = getCommandResponse(*pModelObj, ".uno:SheetInventoryX?part=0");
     // {}
     CPPUNIT_ASSERT(aTree.empty());
 
     // The full command needs the ".uno:" prefix.
-    aTree = getCommandResponse(*pModelObj, "CellRangeInventory?part=0");
+    aTree = getCommandResponse(*pModelObj, "SheetInventory?part=0");
     // {}
     CPPUNIT_ASSERT(aTree.empty());
 
@@ -4588,15 +4588,15 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommandValues)
     CPPUNIT_ASSERT_EQUAL(std::string(), aTree.get<std::string>("commandValues.marking"));
     CPPUNIT_ASSERT(!aTree.get<bool>("commandValues.supported"));
 
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
     // {
-    //   "commandName": ".uno:CellRangeInventory",
+    //   "commandName": ".uno:SheetInventory",
     //   "commandValues": {
     //     "part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {},
     //     "dynamicArrays": {}
     //   }
     // }
-    CPPUNIT_ASSERT_EQUAL(std::string(".uno:CellRangeInventory"),
+    CPPUNIT_ASSERT_EQUAL(std::string(".uno:SheetInventory"),
                          aTree.get<std::string>("commandName"));
     CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());

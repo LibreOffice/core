@@ -84,23 +84,23 @@ struct SheetInventoryChanges;
 /**
  * The cell ranges of interest in one sheet.
  */
-struct SheetRangeInventory
+struct SheetInventory
 {
     TableRangeEntries aTables;
     SparklineGroupRangeEntries aSparklineGroups;
     MergedCellRanges aMergedCells;
     DynamicArrayRangeEntries aDynamicArrays;
 
-    bool operator==(const SheetRangeInventory&) const = default;
+    bool operator==(const SheetInventory&) const = default;
 
     /** Collect the entries that differ between this inventory and rNew. */
-    SheetInventoryChanges collectChanges(const SheetRangeInventory& rNew) const;
+    SheetInventoryChanges collectChanges(const SheetInventory& rNew) const;
 };
 
 /**
  * The inventory of every sheet that has any ranges of interest, keyed by sheet index.
  */
-using DocumentRangeInventory = std::map<SCTAB, SheetRangeInventory>;
+using DocumentInventory = std::map<SCTAB, SheetInventory>;
 
 /**
  * One changed entry.  pOld is null for a new entry, and pNew is null for a
@@ -173,7 +173,7 @@ TableRangeEntries collectTableRangeEntries(const ScDocument& rDoc, SCTAB nTab);
 /**
  * Collect the inventory of every sheet.
  */
-DocumentRangeInventory collectDocumentRangeInventory(ScDocument& rDoc);
+DocumentInventory collectDocumentInventory(ScDocument& rDoc);
 
 /**
  * Collect the cells of each sparkline group of sheet nTab.
@@ -193,20 +193,20 @@ DynamicArrayRangeEntries collectDynamicArrayRangeEntries(const ScDocument& rDoc,
 /**
  * Write the inventory of sheet nTab.
  */
-void writeCellRangeInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB nTab);
+void writeSheetInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB nTab);
 
 /**
  * Collect the entries that differ between two inventories of a document.
  */
-DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentRangeInventory& rOld,
-                                                         const DocumentRangeInventory& rNew);
+DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentInventory& rOld,
+                                                         const DocumentInventory& rNew);
 
 /**
  * Write what differs between two inventories of sheet nTab.
  */
 SC_DLLPUBLIC void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
-                                           const SheetRangeInventory& rOld,
-                                           const SheetRangeInventory& rNew);
+                                           const SheetInventory& rOld,
+                                           const SheetInventory& rNew);
 
 } // namespace sc
 

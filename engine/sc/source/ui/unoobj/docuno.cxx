@@ -158,8 +158,8 @@
 #include <formulaopt.hxx>
 #include <output.hxx>
 #include <stlpool.hxx>
+#include <SheetInventory.hxx>
 #include <SheetViewManager.hxx>
-#include <CellRangeInventory.hxx>
 #include <ViewCallback.hxx>
 
 #include <strings.hrc>
@@ -1588,7 +1588,7 @@ enum class CalcCommand
 {
     Unknown,
     SecurityLabel,
-    CellRangeInventory,
+    SheetInventory,
     CellCursorState,
     FormulaDepChain,
     CalcFunctionList,
@@ -1601,7 +1601,7 @@ enum class CalcCommand
 /** The commands that getCommandValues() handles, by name. */
 constexpr std::pair<std::string_view, CalcCommand> aCalcCommands[] = {
     { "SecurityLabel", CalcCommand::SecurityLabel },
-    { "CellRangeInventory", CalcCommand::CellRangeInventory },
+    { "SheetInventory", CalcCommand::SheetInventory },
     { "CellCursorState", CalcCommand::CellCursorState },
     { "FormulaDepChain", CalcCommand::FormulaDepChain },
     { "CalcFunctionList", CalcCommand::CalcFunctionList },
@@ -1716,10 +1716,10 @@ void ScModelObj::getCommandValues(tools::JsonWriter& rJsonWriter, const KitParse
             rJsonWriter.put("supported", xModel.is() && svx::seclabel::modelSupportsLabel(xModel));
             break;
         }
-        case CalcCommand::CellRangeInventory:
+        case CalcCommand::SheetInventory:
         {
             // The cell ranges of interest in one sheet, ?part=N, for the client to keep.
-            rJsonWriter.put("commandName", ".uno:CellRangeInventory");
+            rJsonWriter.put("commandName", ".uno:SheetInventory");
             if (!pDocShell)
                 return;
 
@@ -1730,10 +1730,10 @@ void ScModelObj::getCommandValues(tools::JsonWriter& rJsonWriter, const KitParse
             if (nPart < 0 || !rDoc.HasTable(static_cast<SCTAB>(nPart)))
                 return;
 
-            pDocShell->snapshotCellRangeInventory();
+            pDocShell->snapshotDocumentInventory();
 
             auto aValues = rJsonWriter.startNode("commandValues");
-            sc::writeCellRangeInventory(rJsonWriter, rDoc, static_cast<SCTAB>(nPart));
+            sc::writeSheetInventory(rJsonWriter, rDoc, static_cast<SCTAB>(nPart));
             break;
         }
         case CalcCommand::CellCursorState:

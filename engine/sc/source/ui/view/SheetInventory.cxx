@@ -9,7 +9,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-#include <CellRangeInventory.hxx>
+#include <SheetInventory.hxx>
 
 #include <attrib.hxx>
 #include <dbdata.hxx>
@@ -181,9 +181,9 @@ void putEntryChanges(tools::JsonWriter& rWriter, std::string_view aKind, const C
  * Get the inventory of sheet nTab, which is empty when the sheet has no
  * entry.
  */
-const SheetRangeInventory& getSheetInventory(const DocumentRangeInventory& rInventory, SCTAB nTab)
+const SheetInventory& getSheetInventory(const DocumentInventory& rInventory, SCTAB nTab)
 {
-    static const SheetRangeInventory aEmpty;
+    static const SheetInventory aEmpty;
     const auto it = rInventory.find(nTab);
     return it == rInventory.end() ? aEmpty : it->second;
 }
@@ -241,9 +241,9 @@ TableRangeEntries collectTableRangeEntries(const ScDocument& rDoc, SCTAB nTab)
     return aEntries;
 }
 
-DocumentRangeInventory collectDocumentRangeInventory(ScDocument& rDoc)
+DocumentInventory collectDocumentInventory(ScDocument& rDoc)
 {
-    DocumentRangeInventory aInventory;
+    DocumentInventory aInventory;
 
     if (const ScDBCollection* pDBs = rDoc.GetDBCollection())
     {
@@ -347,7 +347,7 @@ DynamicArrayRangeEntries collectDynamicArrayRangeEntries(const ScDocument& rDoc,
     return aEntries;
 }
 
-void writeCellRangeInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB nTab)
+void writeSheetInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB nTab)
 {
     // part means sheet index
     rWriter.put("part", static_cast<sal_Int32>(nTab));
@@ -379,7 +379,7 @@ void SheetInventoryChanges::write(tools::JsonWriter& rWriter, SCTAB nTab) const
     putEntryChanges(rWriter, "dynamicArrays", aDynamicArrays);
 }
 
-SheetInventoryChanges SheetRangeInventory::collectChanges(const SheetRangeInventory& rNew) const
+SheetInventoryChanges SheetInventory::collectChanges(const SheetInventory& rNew) const
 {
     SheetInventoryChanges aChanges;
     aChanges.aTables = collectEntryChanges(aTables, rNew.aTables);
@@ -389,8 +389,8 @@ SheetInventoryChanges SheetRangeInventory::collectChanges(const SheetRangeInvent
     return aChanges;
 }
 
-DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentRangeInventory& rOld,
-                                                         const DocumentRangeInventory& rNew)
+DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentInventory& rOld,
+                                                         const DocumentInventory& rNew)
 {
     // Collect the index of every sheet that either inventory holds.
     std::set<SCTAB> aTabs;
@@ -402,8 +402,8 @@ DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentRangeInve
     DocumentInventoryChanges aChanges;
     for (SCTAB nTab : aTabs)
     {
-        const SheetRangeInventory& rOldSheet = getSheetInventory(rOld, nTab);
-        const SheetRangeInventory& rNewSheet = getSheetInventory(rNew, nTab);
+        const SheetInventory& rOldSheet = getSheetInventory(rOld, nTab);
+        const SheetInventory& rNewSheet = getSheetInventory(rNew, nTab);
         SheetInventoryChanges aSheetChanges = rOldSheet.collectChanges(rNewSheet);
         if (!aSheetChanges.empty())
             aChanges[nTab] = std::move(aSheetChanges);
@@ -413,7 +413,7 @@ DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentRangeInve
 }
 
 void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
-                              const SheetRangeInventory& rOld, const SheetRangeInventory& rNew)
+                              const SheetInventory& rOld, const SheetInventory& rNew)
 {
     rOld.collectChanges(rNew).write(rWriter, nTab);
 }

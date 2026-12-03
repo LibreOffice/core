@@ -21,19 +21,19 @@ describe('CellRangeMarkerSection', function () {
 		};
 	});
 
-	/** Get the stored cell ranges of a sheet. */
+	/** Get the stored inventory of a sheet. */
 	const getRanges = function (
 		section: CellRangeMarkerSection,
 		part: number,
-	): SheetCellRanges {
-		return section.sectionProperties.sheetCellRanges.get(part);
+	): SheetInventory {
+		return section.sectionProperties.documentInventory.get(part);
 	};
 
 	it('finds and covers the merged cells of a sheet', function () {
 		const section = new CellRangeMarkerSection();
 
-		// Check that nothing is known before the sheet's cell ranges arrive.
-		nodeassert.strictEqual(section.hasSheetCellRanges(0), false);
+		// Check that nothing is known before the sheet's inventory arrives.
+		nodeassert.strictEqual(section.hasSheetInventory(0), false);
 		nodeassert.strictEqual(section.getMergedCellAt(0, 1, 1), null);
 
 		// Store B2:C3 as the only merged cell of the first sheet.
@@ -41,7 +41,7 @@ describe('CellRangeMarkerSection', function () {
 			new cool.Point(1, 1),
 			new cool.Point(2, 2),
 		);
-		section.setSheetCellRanges(0, {
+		section.setSheetInventory(0, {
 			tables: new Map(),
 			sparklineGroups: new Map(),
 			mergedCells: new Map([['R2C2', { range: mergedCell }]]),
@@ -54,7 +54,7 @@ describe('CellRangeMarkerSection', function () {
 		nodeassert.strictEqual(section.getMergedCellAt(0, 3, 2), null);
 
 		// Check that another sheet is still unknown.
-		nodeassert.strictEqual(section.hasSheetCellRanges(1), false);
+		nodeassert.strictEqual(section.hasSheetInventory(1), false);
 
 		// Add E3:F4 and C4:D5 as merged cells
 		const mergedCellE3 = new cool.Bounds(
@@ -65,7 +65,7 @@ describe('CellRangeMarkerSection', function () {
 			new cool.Point(2, 3),
 			new cool.Point(3, 4),
 		); // C4:D5
-		section.setSheetCellRanges(0, {
+		section.setSheetInventory(0, {
 			tables: new Map(),
 			sparklineGroups: new Map(),
 			mergedCells: new Map([
@@ -101,7 +101,7 @@ describe('CellRangeMarkerSection', function () {
 		);
 	});
 
-	it('merges a change into the cell ranges of a sheet', function () {
+	it('merges a delta into the inventory of a sheet', function () {
 		const section = new CellRangeMarkerSection();
 
 		// Check that a change to a sheet that is not stored is refused.
@@ -114,8 +114,8 @@ describe('CellRangeMarkerSection', function () {
 			mergedCells: { R1C12: { range: [11, 0, 12, 1] } },
 			dynamicArrays: { R10C1: { range: [0, 9, 0, 13], blocked: false } },
 		};
-		const ranges = CellRangeMarkerSection.toSheetCellRanges(initial);
-		section.setSheetCellRanges(0, ranges);
+		const ranges = CellRangeMarkerSection.toSheetInventory(initial);
+		section.setSheetInventory(0, ranges);
 
 		// Check that each kind is stored as a map, and each range as
 		// cool.Bounds.
@@ -134,7 +134,7 @@ describe('CellRangeMarkerSection', function () {
 
 		// Check that an empty change keeps everything.
 		nodeassert.strictEqual(section.mergeSheetInventoryDelta(0, {}), true);
-		let expected = CellRangeMarkerSection.toSheetCellRanges(initial);
+		let expected = CellRangeMarkerSection.toSheetInventory(initial);
 		nodeassert.deepStrictEqual(getRanges(section, 0), expected);
 
 		// Make Table1 read-only, add Table2 in E1:F2, remove the merged cell,
@@ -151,7 +151,7 @@ describe('CellRangeMarkerSection', function () {
 
 		// Check that a changed entry keeps the values that did not change, and
 		// that the kind with no change is untouched.
-		expected = CellRangeMarkerSection.toSheetCellRanges({
+		expected = CellRangeMarkerSection.toSheetInventory({
 			tables: {
 				Table1: { range: [0, 0, 2, 3], editable: false },
 				Table2: { range: [4, 0, 5, 1], editable: true },
@@ -182,11 +182,11 @@ describe('CellRangeMarkerSection', function () {
 		const section = new CellRangeMarkerSection();
 
 		// Store a sparkline group in H1:H2 and a table for the first sheet.
-		const ranges = CellRangeMarkerSection.toSheetCellRanges({
+		const ranges = CellRangeMarkerSection.toSheetInventory({
 			tables: { Table1: { range: [0, 0, 2, 3], editable: true } },
 			sparklineGroups: { '{group1}': { ranges: [[7, 0, 7, 1]] } },
 		});
-		section.setSheetCellRanges(0, ranges);
+		section.setSheetInventory(0, ranges);
 
 		// Replace the range of the group with another range, H1:H4.
 		let delta = CellRangeMarkerSection.toSheetInventoryDelta({
@@ -195,7 +195,7 @@ describe('CellRangeMarkerSection', function () {
 		nodeassert.strictEqual(section.mergeSheetInventoryDelta(0, delta), true);
 
 		// Check that only the sparkline group has changed.
-		let expected = CellRangeMarkerSection.toSheetCellRanges({
+		let expected = CellRangeMarkerSection.toSheetInventory({
 			tables: { Table1: { range: [0, 0, 2, 3], editable: true } },
 			sparklineGroups: { '{group1}': { ranges: [[7, 0, 7, 3]] } },
 		});
@@ -215,7 +215,7 @@ describe('CellRangeMarkerSection', function () {
 		nodeassert.strictEqual(section.mergeSheetInventoryDelta(0, delta), true);
 
 		// Check that the group holds both ranges, and nothing else has changed.
-		expected = CellRangeMarkerSection.toSheetCellRanges({
+		expected = CellRangeMarkerSection.toSheetInventory({
 			tables: { Table1: { range: [0, 0, 2, 3], editable: true } },
 			sparklineGroups: {
 				'{group1}': {
@@ -236,7 +236,7 @@ describe('CellRangeMarkerSection', function () {
 
 		// Check that the group holds only that range, and nothing else has
 		// changed.
-		expected = CellRangeMarkerSection.toSheetCellRanges({
+		expected = CellRangeMarkerSection.toSheetInventory({
 			tables: { Table1: { range: [0, 0, 2, 3], editable: true } },
 			sparklineGroups: { '{group1}': { ranges: [[9, 0, 9, 3]] } },
 		});

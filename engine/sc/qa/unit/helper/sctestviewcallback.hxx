@@ -79,8 +79,8 @@ public:
     OString m_sInvalidateSheetGeometry;
     /// Every sheet geometry invalidation payload the view received, oldest first.
     std::vector<OString> m_aSheetGeometryInvalidations;
-    /// Every cell range inventory invalidation payload the view received, oldest first.
-    std::vector<OString> m_aCellRangeInventoryInvalidations;
+    /// Every sheet inventory invalidation payload the view received, oldest first.
+    std::vector<OString> m_aSheetInventoryInvalidations;
     /** Every sheet inventory delta the view received, oldest first. */
     std::vector<boost::property_tree::ptree> m_aSheetInventoryDeltas;
     /// Every text selection payload the view received, oldest first.

@@ -23,7 +23,7 @@
 #include <vcl/keycodes.hxx>
 #include <vcl/scheduler.hxx>
 
-#include <CellRangeInventory.hxx>
+#include <SheetInventory.hxx>
 #include <cellmergeoption.hxx>
 #include <dbdocfun.hxx>
 #include <docfunc.hxx>
@@ -161,13 +161,13 @@ boost::property_tree::ptree getCommandResponse(ScModelObj& rModelObj, std::strin
 }
 
 /**
- * Get the sparkline groups of sheet 0 from the cell range inventory,
+ * Get the sparkline groups of sheet 0 from the sheet inventory,
  * with each group sorted to make the result deterministic.
  */
 std::vector<std::vector<ScRange>> getSparklineGroups(ScModelObj& rModelObj)
 {
     boost::property_tree::ptree aTree
-        = getCommandResponse(rModelObj, ".uno:CellRangeInventory?part=0");
+        = getCommandResponse(rModelObj, ".uno:SheetInventory?part=0");
     std::vector<std::vector<ScRange>> aGroups;
     for (const auto& [rUuid, rGroup] : aTree.get_child("commandValues.sparklineGroups"))
     {
@@ -179,7 +179,7 @@ std::vector<std::vector<ScRange>> getSparklineGroups(ScModelObj& rModelObj)
 }
 
 /**
- * Get the keys of the entries of one kind in the cell range inventory.
+ * Get the keys of the entries of one kind in the sheet inventory.
  */
 std::vector<std::string> getKeys(const boost::property_tree::ptree& rEntries)
 {
@@ -191,7 +191,7 @@ std::vector<std::string> getKeys(const boost::property_tree::ptree& rEntries)
 }
 
 /**
- * Get the ranges of the merged cells in the cell range inventory.
+ * Get the ranges of the merged cells in the sheet inventory.
  */
 std::vector<ScRange> getMergedCells(const boost::property_tree::ptree& rMergedCells)
 {
@@ -205,7 +205,7 @@ std::vector<ScRange> getMergedCells(const boost::property_tree::ptree& rMergedCe
 // sorted and joined to make it deterministic.
 OString popInvalidations(ScTestViewCallback& rView)
 {
-    auto& rParts = rView.m_aCellRangeInventoryInvalidations;
+    auto& rParts = rView.m_aSheetInventoryInvalidations;
     std::sort(rParts.begin(), rParts.end());
     OString aJoined;
     for (const OString& rPart : rParts)
@@ -247,7 +247,7 @@ boost::property_tree::ptree getLastDelta(const ScTestViewCallback& rView, int nP
 
 // The inventory of a sheet holds every styled table and every sparkline group on it, wherever the
 // cursor is, so that the client can keep them and decide what to do with them itself.
-CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventory)
 {
     ScModelObj* pModelObj = createDoc("empty.ods");
     CPPUNIT_ASSERT(pModelObj);
@@ -264,11 +264,11 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     // Nothing on the sheet yet, but every kind is there.  This first pull also switches on
     // the change notifications.
     boost::property_tree::ptree aTree
-        = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
-    // {"commandName": ".uno:CellRangeInventory",
+        = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
+    // {"commandName": ".uno:SheetInventory",
     //  "commandValues": {"part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {},
     //                    "dynamicArrays": {}}}
-    CPPUNIT_ASSERT_EQUAL(std::string(".uno:CellRangeInventory"),
+    CPPUNIT_ASSERT_EQUAL(std::string(".uno:SheetInventory"),
                          aTree.get<std::string>("commandName"));
     CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());
@@ -306,7 +306,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     CPPUNIT_ASSERT_EQUAL(""_ostr, popDeltaParts(aView1));
     CPPUNIT_ASSERT_EQUAL(""_ostr, popDeltaParts(aView2));
 
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
     CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
 
     // "tables": {"Table1": {"range": [0, 0, 2, 3], "editable": true}}
@@ -377,7 +377,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL("part=0, part=0"_ostr, popDeltaParts(aView1));
     CPPUNIT_ASSERT_EQUAL("part=0, part=0"_ostr, popDeltaParts(aView2));
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
     // "mergedCells": {"R1C12": {"range": [11, 0, 12, 1]}, "R4C12": {"range": [11, 3, 13, 3]}}
     const boost::property_tree::ptree& rMergedCells
         = aTree.get_child("commandValues.mergedCells");
@@ -393,7 +393,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popDeltaParts(aView1));
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popDeltaParts(aView2));
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
     aMergedCells = getMergedCells(aTree.get_child("commandValues.mergedCells"));
     aExpectedMergedCells = { ScRange(11, 3, 0, 13, 3, 0) };
     assertRangesEqual(aExpectedMergedCells, aMergedCells);
@@ -406,7 +406,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popDeltaParts(aView1));
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popDeltaParts(aView2));
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
     const boost::property_tree::ptree& rLockedTables = aTree.get_child("commandValues.tables");
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), rLockedTables.size());
     CPPUNIT_ASSERT(!rLockedTables.front().second.get<bool>("editable"));
@@ -417,12 +417,12 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, popDeltaParts(aView1));
     CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, popDeltaParts(aView2));
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=1");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=1");
     CPPUNIT_ASSERT_EQUAL(1, aTree.get<int>("commandValues.part"));
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aTree.get_child("commandValues.tables").size());
 
     // The new sheet has its own, empty, inventory.  Other parameters are ignored.
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?foo=bar&part=0");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?foo=bar&part=0");
     CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.sparklineGroups").empty());
@@ -430,9 +430,9 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeInventory)
     CPPUNIT_ASSERT(aTree.get_child("commandValues.dynamicArrays").empty());
 
     // No values for a part that is not a sheet, or without one.
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=5");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=5");
     CPPUNIT_ASSERT(!aTree.get_child_optional("commandValues"));
-    aTree = getCommandResponse(*pModelObj, ".uno:CellRangeInventory");
+    aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory");
     CPPUNIT_ASSERT(!aTree.get_child_optional("commandValues"));
 }
 
@@ -460,7 +460,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
     // Get the dynamic arrays of sheet 0.
     auto getDynamicArrays = [pModelObj]() {
         const boost::property_tree::ptree aTree
-            = getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+            = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
         return aTree.get_child("commandValues.dynamicArrays");
     };
 
@@ -569,7 +569,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
 {
     // Write the delta between two inventories of sheet 2 and read it back.
-    auto getDelta = [](const sc::SheetRangeInventory& rOld, const sc::SheetRangeInventory& rNew) {
+    auto getDelta = [](const sc::SheetInventory& rOld, const sc::SheetInventory& rNew) {
         tools::JsonWriter aWriter;
         sc::writeSheetInventoryDelta(aWriter, 2, rOld, rNew);
         std::stringstream aStream(std::string(aWriter.finishAndGetAsOString()));
@@ -591,7 +591,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     const ScAddress aE10(4, 9, 2);
     const ScAddress aL1(11, 0, 2);
 
-    sc::SheetRangeInventory aOld;
+    sc::SheetInventory aOld;
     aOld.aTables[u"Table1"_ustr] = { ScRange(0, 0, 2, 2, 3, 2), true }; // A1:C4
     aOld.aTables[u"Table2"_ustr] = { ScRange(4, 0, 2, 5, 3, 2), true }; // E1:F4
     aOld.aSparklineGroups["{group1}"_ostr] = ScRangeList(ScRange(7, 0, 2, 7, 1, 2)); // H1:H2
@@ -606,7 +606,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     CPPUNIT_ASSERT_EQUAL(2, aDelta.get<int>("part"));
 
     // Make Table1 read-only, remove Table2 and add Table3 in E1:F2.
-    sc::SheetRangeInventory aNew = aOld;
+    sc::SheetInventory aNew = aOld;
     aNew.aTables[u"Table1"_ustr].bEditable = false;
     aNew.aTables.erase(u"Table2"_ustr);
     aNew.aTables[u"Table3"_ustr] = { ScRange(4, 0, 2, 5, 1, 2), true };
@@ -705,7 +705,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaCallback)
     ScTestViewCallback aView2;
 
     // Pull the full inventory once to switch on the change notifications.
-    getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+    getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
 
     // Insert a styled table in A1:C4.  The new entry should have all its
     // values.
@@ -808,7 +808,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaSparklines)
     ScTestViewCallback aView2;
 
     // Pull the full inventory once to switch on the change notifications.
-    getCommandResponse(*pModelObj, ".uno:CellRangeInventory?part=0");
+    getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
 
     // Insert a sparkline group in G1:G3.
     auto pSmallGroup = std::make_shared<sc::SparklineGroup>();

@@ -719,14 +719,14 @@ static void notifyAllViews(const ScDocShell& rDocShell, COKitCallbackType eType,
     }
 }
 
-void ScTabViewShell::notifyAllViewsCellRangeInventoryInvalidation(const ScDocShell& rDocShell,
+void ScTabViewShell::invalidateSheetInventory(const ScDocShell& rDocShell,
                                                                   SCTAB nTab)
 {
     const OString aPayload = "part=" + OString::number(nTab);
-    notifyAllViews(rDocShell, COKitCallbackType::INVALIDATE_CELL_RANGE_INVENTORY, aPayload);
+    notifyAllViews(rDocShell, COKitCallbackType::INVALIDATE_SHEET_INVENTORY, aPayload);
 }
 
-void ScTabViewShell::notifyAllViewsSheetInventoryDelta(const ScDocShell& rDocShell,
+void ScTabViewShell::sendSheetInventoryDelta(const ScDocShell& rDocShell,
                                                        const OString& rDelta)
 {
     notifyAllViews(rDocShell, COKitCallbackType::SHEET_INVENTORY_DELTA, rDelta);

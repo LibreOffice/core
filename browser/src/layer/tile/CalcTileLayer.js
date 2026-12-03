@@ -130,8 +130,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 				flags[param] = true;
 			});
 			this.requestSheetGeometryData(flags);
-		} else if (textMsg.startsWith('invalidatecellrangeinventory:')) {
-			this._onInvalidateCellRangeInventoryMsg(textMsg);
+		} else if (textMsg.startsWith('invalidatesheetinventory:')) {
+			this._onInvalidateSheetInventoryMsg(textMsg);
 		} else if (textMsg.startsWith('sheetinventorydelta:')) {
 			this._onSheetInventoryDeltaMsg(textMsg);
 		} else if (textMsg.startsWith('cellselection:')) {
@@ -149,26 +149,25 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 	},
 
 	// The styled tables or sparkline groups of a sheet changed. The selected sheet is fetched
-	// again, and keeps its stored cell ranges until the reply replaces them; another sheet is
+	// again, and keeps its stored inventory until the reply replaces it; another sheet is
 	// fetched when the view switches to it.
-	_onInvalidateCellRangeInventoryMsg: function (textMsg) {
+	_onInvalidateSheetInventoryMsg: function (textMsg) {
 		var match = textMsg.match(/part=(\d+)/);
 		if (!match)
 			return;
 
 		var part = parseInt(match[1]);
 		if (part === this._selectedPart)
-			this.requestCellRangeInventory(part);
+			this.requestSheetInventory(part);
 		else
-			this._cellRangeMarkerSection.clearSheetCellRanges(part);
+			this._cellRangeMarkerSection.clearSheetInventory(part);
 	},
 
 	/**
-	 * The cell range inventory of a sheet changed, and the message holds the
-	 * change. The selected sheet merges it into its stored cell ranges, and
-	 * is fetched again when it has none or the change does not fit them.
-	 * Another sheet drops its stored cell ranges and is fetched when the view
-	 * switches to it.
+	 * The inventory of a sheet changed, and the message holds the change.
+	 * The selected sheet merges it into its stored inventory, and is fetched
+	 * again when it has none or the change does not fit it. Another sheet
+	 * drops its stored inventory and is fetched when the view switches to it.
 	 */
 	_onSheetInventoryDeltaMsg: function (textMsg) {
 		const delta = JSON.parse(textMsg.substring('sheetinventorydelta:'.length));
@@ -177,7 +176,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 
 		const part = delta.part;
 		if (part !== this._selectedPart) {
-			this._cellRangeMarkerSection.clearSheetCellRanges(part);
+			this._cellRangeMarkerSection.clearSheetInventory(part);
 			return;
 		}
 
@@ -185,7 +184,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		if (this._cellRangeMarkerSection.mergeSheetInventoryDelta(part, changes))
 			this._cellRangeMarkerSection.showTableMarkers(part);
 		else
-			this.requestCellRangeInventory(part);
+			this.requestSheetInventory(part);
 	},
 
 	reportViewOptions() {
@@ -195,17 +194,17 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			LocalCellCursor.reportMode(true);
 	},
 
-	// Sends the .uno:CellRangeInventory command for one sheet.
-	requestCellRangeInventory: function (part) {
-		app.socket.sendMessage('commandvalues command=.uno:CellRangeInventory?part=' + part);
+	// Sends the .uno:SheetInventory command for one sheet.
+	requestSheetInventory: function (part) {
+		app.socket.sendMessage('commandvalues command=.uno:SheetInventory?part=' + part);
 	},
 
 	// Shows the markers of a sheet if its cell ranges are stored, otherwise fetches them.
 	_showSheetMarkers: function (part) {
-		if (this._cellRangeMarkerSection.hasSheetCellRanges(part))
+		if (this._cellRangeMarkerSection.hasSheetInventory(part))
 			this._cellRangeMarkerSection.showTableMarkers(part);
 		else
-			this.requestCellRangeInventory(part);
+			this.requestSheetInventory(part);
 	},
 
 	/**
@@ -378,7 +377,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 
 		// If the sheet ranges haven't arrived yet, we need to fall back to
 		// the engine-based handling.
-		return this._cellRangeMarkerSection.hasSheetCellRanges(this._selectedPart);
+		return this._cellRangeMarkerSection.hasSheetInventory(this._selectedPart);
 	},
 
 	/** Test whether any cells are selected. */
@@ -677,16 +676,16 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 	},
 
 	/**
-	 * Callback function to handle the responses on the CellRangeInventory
+	 * Callback function to handle the responses on the SheetInventory
 	 * requests.
 	 */
-	_onCellRangeInventoryMsg: function (values) {
+	_onSheetInventoryMsg: function (values) {
 		var inventory = values.commandValues;
 		if (!inventory || typeof inventory.part !== 'number')
 			return;
 
-		const ranges = CellRangeMarkerSection.toSheetCellRanges(inventory);
-		this._cellRangeMarkerSection.setSheetCellRanges(inventory.part, ranges);
+		const ranges = CellRangeMarkerSection.toSheetInventory(inventory);
+		this._cellRangeMarkerSection.setSheetInventory(inventory.part, ranges);
 
 		if (inventory.part === this._selectedPart)
 			this._cellRangeMarkerSection.showTableMarkers(inventory.part);
@@ -1147,7 +1146,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			// The sheet cell ranges are kept by sheet index, and the engine tells which indices
 			// changed, but not to a view that was gone. A new server view starts afresh.
 			if (reconnecting)
-				this._cellRangeMarkerSection.clearSheetCellRanges();
+				this._cellRangeMarkerSection.clearSheetInventory();
 			this._showSheetMarkers(this._selectedPart);
 
 			this._viewId = statusJSON.viewid;
@@ -1783,8 +1782,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		if (values.commandName === '.uno:ViewRowColumnHeaders') {
 			this._updateHeadersGridLines(values);
 
-		} else if (values.commandName === '.uno:CellRangeInventory') {
-			this._onCellRangeInventoryMsg(values);
+		} else if (values.commandName === '.uno:SheetInventory') {
+			this._onSheetInventoryMsg(values);
 
 		} else if (values.commandName === '.uno:CellCursorState') {
 			this._readInputSequence(textMsg, values);

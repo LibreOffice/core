@@ -11,7 +11,7 @@
 
 #include <ViewCallback.hxx>
 
-#include <CellRangeInventory.hxx>
+#include <SheetInventory.hxx>
 #include <gridwin.hxx>
 #include <viewdata.hxx>
 

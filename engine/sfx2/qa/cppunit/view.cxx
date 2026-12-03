@@ -234,10 +234,10 @@ CPPUNIT_TEST_FIXTURE(Sfx2ViewTest, testKitParsedCommand)
 {
     // Parse a command with two parameters.
     KitParsedCommand aCommand
-        = KitParsedCommand::parse(".uno:CellRangeInventory?part=2&english=true");
-    CPPUNIT_ASSERT_EQUAL(std::string_view(".uno:CellRangeInventory?part=2&english=true"),
+        = KitParsedCommand::parse(".uno:SheetInventory?part=2&english=true");
+    CPPUNIT_ASSERT_EQUAL(std::string_view(".uno:SheetInventory?part=2&english=true"),
                          aCommand.aRawCommand);
-    CPPUNIT_ASSERT_EQUAL(std::string_view("CellRangeInventory"), aCommand.aName);
+    CPPUNIT_ASSERT_EQUAL(std::string_view("SheetInventory"), aCommand.aName);
     CPPUNIT_ASSERT_EQUAL(std::size_t(2), aCommand.aParams.size());
     CPPUNIT_ASSERT_EQUAL(std::string_view("2"), aCommand.get("part").value());
     CPPUNIT_ASSERT_EQUAL(std::string_view("true"), aCommand.get("english").value());

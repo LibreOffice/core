@@ -150,8 +150,8 @@
 #include <svx/diagram/DiagramHelper_svx.hxx>
 #include <sfx2/kit/helper.hxx>
 
-#include <CellRangeInventory.hxx>
 #include <CellRangeMarker.hxx>
+#include <SheetInventory.hxx>
 #include <ViewCallback.hxx>
 #include <COKit/COKit.hxx>
 #include <tools/json_writer.hxx>
@@ -7208,7 +7208,7 @@ void ScGridWindow::UpdateDatabaseOverlay()
 
     DeleteDatabaseOverlay();
 
-    // The client draws the table handles from the cell range inventory.
+    // The client draws the table handles from the sheet inventory.
     if (comphelper::COKit::isActive())
         return;
 

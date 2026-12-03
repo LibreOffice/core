@@ -16,7 +16,7 @@
 
 	Marks out the cell ranges the engine reports, each kind under its own name so one kind
 	leaves the others alone. The pixels come from the sheet geometry on every draw, so a marker
-	follows scrolling and zoom. The styled tables and sparkline groups come from the cell range
+	follows scrolling and zoom. The styled tables and sparkline groups come from the
 	inventory of each sheet, which the client keeps and draws by itself.
 */
 
@@ -73,7 +73,7 @@ interface DynamicArrayRange {
  * the engine gives an entry: the name of a table, the UUID of a sparkline
  * group, the origin of a merged cell or of a dynamic array.
  */
-interface SheetCellRanges {
+interface SheetInventory {
 	tables: Map<string, StyledTableRange>;
 	sparklineGroups: Map<string, SparklineGroupRanges>;
 	mergedCells: Map<string, MergedCellRange>;
@@ -87,7 +87,7 @@ interface SheetCellRanges {
 type InventoryEntryChanges<Entry> = Map<string, Partial<Entry> | null>;
 
 /**
- * A change to the cell ranges of a sheet. A kind with no change is left out.
+ * A change to the inventory of a sheet. A kind with no change is left out.
  */
 interface SheetInventoryDelta {
 	tables?: InventoryEntryChanges<StyledTableRange>;
@@ -109,7 +109,10 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 
 		this.sectionProperties.markers = new Map<string, CellRangeMarkers>();
 		this.sectionProperties.handleCounts = new Map<string, number>();
-		this.sectionProperties.sheetCellRanges = new Map<number, SheetCellRanges>();
+		this.sectionProperties.documentInventory = new Map<
+			number,
+			SheetInventory
+		>();
 		this.isAlwaysVisible = true;
 	}
 
@@ -118,7 +121,7 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 	 * an object of Maps per kind. It also converts range values into
 	 * cool.Bounds. A kind that the source does not hold becomes an empty Map.
 	 */
-	public static toSheetCellRanges(inventory: any): SheetCellRanges {
+	public static toSheetInventory(inventory: any): SheetInventory {
 		const ranges = CellRangeMarkerSection.convertKinds(inventory);
 		for (const kind of CellRangeMarkerSection.kinds) {
 			if (!ranges[kind]) ranges[kind] = new Map();
@@ -183,14 +186,14 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 		return values;
 	}
 
-	// Store the cell ranges of a sheet, replacing the ones stored before.
-	public setSheetCellRanges(part: number, ranges: SheetCellRanges) {
-		this.sectionProperties.sheetCellRanges.set(part, ranges);
+	// Store the inventory of a sheet, replacing the one stored before.
+	public setSheetInventory(part: number, ranges: SheetInventory) {
+		this.sectionProperties.documentInventory.set(part, ranges);
 		this.containerObject?.requestReDraw();
 	}
 
 	/**
-	 * Merge a change into the stored cell ranges of a sheet. Returns false
+	 * Merge a change into the stored inventory of a sheet. Returns false
 	 * when the sheet is not stored or the change does not fit what is stored;
 	 * the sheet must then be fetched again.
 	 */
@@ -198,8 +201,8 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 		part: number,
 		delta: SheetInventoryDelta,
 	): boolean {
-		const ranges: SheetCellRanges | undefined =
-			this.sectionProperties.sheetCellRanges.get(part);
+		const ranges: SheetInventory | undefined =
+			this.sectionProperties.documentInventory.get(part);
 		if (!ranges) return false; // sheet inventory is not stored
 
 		const merge = CellRangeMarkerSection.mergeEntries;
@@ -252,21 +255,21 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 		return true;
 	}
 
-	public hasSheetCellRanges(part: number): boolean {
-		return this.sectionProperties.sheetCellRanges.has(part);
+	public hasSheetInventory(part: number): boolean {
+		return this.sectionProperties.documentInventory.has(part);
 	}
 
-	// Drop the stored cell ranges of a sheet, or of every sheet when no part is given.
-	public clearSheetCellRanges(part?: number) {
-		if (part === undefined) this.sectionProperties.sheetCellRanges.clear();
-		else this.sectionProperties.sheetCellRanges.delete(part);
+	// Drop the stored inventory of a sheet, or of every sheet when no part is given.
+	public clearSheetInventory(part?: number) {
+		if (part === undefined) this.sectionProperties.documentInventory.clear();
+		else this.sectionProperties.documentInventory.delete(part);
 	}
 
-	// Mark out the editable tables of a sheet from its stored cell ranges, each with a handle that
+	// Mark out the editable tables of a sheet from its stored inventory, each with a handle that
 	// resizes the table.
 	public showTableMarkers(part: number) {
-		const ranges: SheetCellRanges | undefined =
-			this.sectionProperties.sheetCellRanges.get(part);
+		const ranges: SheetInventory | undefined =
+			this.sectionProperties.documentInventory.get(part);
 		const tables = ranges ? Array.from(ranges.tables.values()) : [];
 		const tableRanges = tables
 			.filter((table) => table.editable)
@@ -284,15 +287,15 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 
 	/**
 	 * Get the merged cell of a sheet that contains a cell, or null when
-	 * there is none, or when the sheet's cell ranges are not yet available.
+	 * there is none, or when the sheet's inventory is not yet available.
 	 */
 	public getMergedCellAt(
 		part: number,
 		col: number,
 		row: number,
 	): cool.Bounds | null {
-		const ranges: SheetCellRanges | undefined =
-			this.sectionProperties.sheetCellRanges.get(part);
+		const ranges: SheetInventory | undefined =
+			this.sectionProperties.documentInventory.get(part);
 		if (!ranges) return null;
 
 		for (const mergedCell of ranges.mergedCells.values()) {
@@ -306,8 +309,8 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 	 * to account for every merged cell that it touches.
 	 */
 	public coverMergedCells(part: number, cellRange: number[]): number[] {
-		const ranges: SheetCellRanges | undefined =
-			this.sectionProperties.sheetCellRanges.get(part);
+		const ranges: SheetInventory | undefined =
+			this.sectionProperties.documentInventory.get(part);
 		if (!ranges) return cellRange;
 
 		// Growing over one merged cell may reach another one.
@@ -335,8 +338,8 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 
 	// Get the sparkline group of a sheet whose ranges contain the cell cursor, if any.
 	private getSparklineGroupAtCursor(part: number): cool.Bounds[] | undefined {
-		const ranges: SheetCellRanges | undefined =
-			this.sectionProperties.sheetCellRanges.get(part);
+		const ranges: SheetInventory | undefined =
+			this.sectionProperties.documentInventory.get(part);
 		if (!ranges || !app.calc.cellCursor.visible) return undefined;
 
 		const cursor = app.calc.cellCursor.address.toArray();
