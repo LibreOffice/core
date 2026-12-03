@@ -212,13 +212,15 @@ $(call gb_ExternalProject_get_preparation_target,$(1)) : \
 
 endef
 
-# Returns flags to include in CFLAGS/CXXFLAGS to enable optimizations and/or debugging.
+# Returns flags to include in CFLAGS/CXXFLAGS to enable optimizations, debugging and hardening.
 # gb_ExternalProject_get_build_flags project
-gb_ExternalProject_get_build_flags = $(call gb_LinkTarget__get_debugflags,ExternalProject_$(1))
+gb_ExternalProject_get_build_flags = $(call gb_LinkTarget__get_debugflags,ExternalProject_$(1)) \
+	$(if $(ENABLE_HARDENING_FLAGS),$(HARDENING_CFLAGS))
 
-# Returns flags to include in LDFLAGS to enable optimizations and/or debugging.
+# Returns flags to include in LDFLAGS to enable optimizations, debugging and hardening.
 # gb_ExternalProject_get_link_flags project
-gb_ExternalProject_get_link_flags = $(LDFLAGS) $(USE_LD) $(gb_GCOV_LDFLAGS) $(call gb_LinkTarget__get_debugldflags,ExternalProject_$(1))
+gb_ExternalProject_get_link_flags = $(LDFLAGS) $(USE_LD) $(gb_GCOV_LDFLAGS) $(call gb_LinkTarget__get_debugldflags,ExternalProject_$(1)) \
+	$(if $(ENABLE_HARDENING_FLAGS),$(HARDENING_LDFLAGS))
 
 # Passes the configured load-average limit on to a meson compile step.
 # It expands to nothing when the build runs without a load limit.
