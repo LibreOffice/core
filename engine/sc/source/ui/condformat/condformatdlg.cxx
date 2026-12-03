@@ -518,11 +518,7 @@ IMPL_LINK( ScCondFormatList, EntrySelectHdl, ScCondFrmtEntry&, rEntry, void )
 ScCondFormatDlg::ScCondFormatDlg(SfxBindings* pB, SfxChildWindow* pCW,
     weld::Window* pParent, ScViewData& rViewData,
     const std::shared_ptr<ScCondFormatDlgData>& rItem)
-        : ScAnyRefDlgController(pB, pCW, pParent,
-                        SfxViewShell::IsCurrentKitMobilePhone()
-                            ? u"modules/scalc/ui/conditionalformatdialogmobile.ui"_ustr
-                            : u"modules/scalc/ui/conditionalformatdialog.ui"_ustr,
-                        u"ConditionalFormatDialog"_ustr)
+        : ScAnyRefDlgController(pB, pCW, pParent, u"modules/scalc/ui/conditionalformatdialog.ui"_ustr, u"ConditionalFormatDialog"_ustr)
     , mrViewData(rViewData)
     // previous version based on SfxPoolItem used SfxPoolItem::Clone here, so make a copy
     // using copy constructor
