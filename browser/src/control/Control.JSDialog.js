@@ -206,6 +206,21 @@ window.L.Control.JSDialog = window.L.Control.extend({
 			this.focusAfterClose(hadDialogsOpened, dialogKeys);
 	},
 
+	// Close all dropdowns except the new one and any dropdown that contains its
+	// anchor (e.g. a folded overflow group). Closing the parent would move the
+	// anchor into a hidden container. Client-side only; the new popup takes focus.
+	closeOtherDropdowns: function(newInstance) {
+		const anchor = newInstance.popupParent;
+		Object.values(this.dialogs).forEach((dialog) => {
+			if (!dialog || !dialog.isDropdown || dialog.id === newInstance.id)
+				return;
+			if (anchor && typeof anchor !== 'string'
+					&& dialog.container && dialog.container.contains(anchor))
+				return;
+			this.close(dialog.id, false, true);
+		});
+	},
+
 	closeDialog: function(id, sendCloseEvent) {
 		if (id === undefined || !this.dialogs[id]) {
 			app.console.warn('missing dialog data');
@@ -1332,9 +1347,12 @@ window.L.Control.JSDialog = window.L.Control.extend({
 		else {
 			app.console.debug('JSDialog: full dialog "' + (instance ? instance.id : '-') + '"');
 
-			// Only one dropdown may be open at a time, and none should stay open behind a dialog
+			// Only one dropdown at a time, and none left open behind a dialog.
+			// Skip updates of an open instance and submenus (they belong to their parent).
 			if (!this.dialogs[instance.id]) {
-				if ((instance.isDropdown && !instance.isSubmenu) || instance.nonModal)
+				if (instance.isDropdown && !instance.isSubmenu)
+					this.closeOtherDropdowns(instance);
+				else if (instance.nonModal)
 					this.closeAllDropdowns();
 			}
 
