@@ -250,6 +250,112 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPostMouseEvent)
     CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(0), rEditView.GetSelection().start.nIndex);
 }
 
+namespace
+{
+/// The title placeholder of the current page of dummy.odp, with the text "Hello" in place of its
+/// prompt.
+SdrObject* helloTitle(sd::ViewShell* pViewShell)
+{
+    SdrObject* pObject = pViewShell->GetActualPage()->GetObj(0);
+    CPPUNIT_ASSERT_EQUAL(SdrObjKind::TitleText, pObject->GetObjIdentifier());
+    uno::Reference<text::XTextRange> xShape(pObject->getUnoShape(), uno::UNO_QUERY);
+    xShape->setString(u"Hello"_ustr);
+    return pObject;
+}
+
+/// Moves the mouse to the middle of the object, without a press.
+void restMouseOnCenter(SdXImpressDocument* pXImpressDocument, const SdrObject* pObject)
+{
+    const Point aCenter = pObject->GetLogicRect().Center();
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::MOVE,
+                                      o3tl::toTwips(aCenter.getX(), o3tl::Length::mm100),
+                                      o3tl::toTwips(aCenter.getY(), o3tl::Length::mm100), 1, 0, 0);
+    Scheduler::ProcessEventsToIdle();
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTypingOnSelectedObjectAppends)
+{
+    // Typing on a selected text object starts its edit with the typed text at the end of the
+    // text, wherever the mouse is.
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrObject* pObject = helloTitle(pViewShell);
+    SdrView* pView = pViewShell->GetView();
+    CPPUNIT_ASSERT(!pView->IsTextEdit());
+
+    // The mouse rests on the text, as after a click there and Escape.
+    restMouseOnCenter(pXImpressDocument, pObject);
+
+    pView->MarkObj(pObject, pView->GetSdrPageView());
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+    EditView& rEditView = pView->GetTextEditOutlinerView()->GetEditView();
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(6), rEditView.GetSelection().start.nIndex);
+    CPPUNIT_ASSERT_EQUAL(u"Hellox"_ustr, rEditView.getEditEngine().GetText(0));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextToolOnSelectedObjectPutsTheCaretAtTheEnd)
+{
+    // The text tool begins the edit without a press, so the caret goes to the end of the text,
+    // wherever the mouse is.
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrObject* pObject = helloTitle(pViewShell);
+    SdrView* pView = pViewShell->GetView();
+
+    restMouseOnCenter(pXImpressDocument, pObject);
+
+    pView->MarkObj(pObject, pView->GetSdrPageView());
+    dispatchCommand(mxComponent, u".uno:Text"_ustr, {});
+
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+    EditView& rEditView = pView->GetTextEditOutlinerView()->GetEditView();
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(5), rEditView.GetSelection().start.nIndex);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPressWithTheTextToolPutsTheCaretThere)
+{
+    // A press on the text starts the edit with the caret at the press, also while the text tool
+    // runs.
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrObject* pObject = helloTitle(pViewShell);
+    SdrView* pView = pViewShell->GetView();
+    pView->MarkObj(pObject, pView->GetSdrPageView());
+    pView->SdrBeginTextEdit(pObject);
+    OutlinerView* pOutlinerView = pView->GetTextEditOutlinerView();
+    // The press goes where the caret shows between "He" and "llo". An empty selection moves the
+    // caret only when it is shown again.
+    pOutlinerView->SetSelection(ESelection(0, 2));
+    pOutlinerView->ShowCursor(/*bGotoCursor=*/false);
+    const vcl::Cursor* pCursor = pOutlinerView->GetEditView().GetCursor();
+    const Point aPress(pCursor->GetPos().getX(),
+                       pCursor->GetPos().getY() + pCursor->GetSize().Height() / 2);
+    pView->SdrEndTextEdit();
+    pView->UnmarkAll();
+    CPPUNIT_ASSERT(!pView->IsTextEdit());
+
+    dispatchCommand(mxComponent, u".uno:Text"_ustr, {});
+    CPPUNIT_ASSERT(pViewShell->GetCurrentFunction());
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(SID_ATTR_CHAR), pViewShell->GetCurrentFunction()->GetSlotID());
+
+    pXImpressDocument->postMouseEvent(
+        COKitMouseEventType::BUTTONDOWN, o3tl::toTwips(aPress.getX(), o3tl::Length::mm100),
+        o3tl::toTwips(aPress.getY(), o3tl::Length::mm100), 1, MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(
+        COKitMouseEventType::BUTTONUP, o3tl::toTwips(aPress.getX(), o3tl::Length::mm100),
+        o3tl::toTwips(aPress.getY(), o3tl::Length::mm100), 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+    EditView& rEditView = pView->GetTextEditOutlinerView()->GetEditView();
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(2), rEditView.GetSelection().start.nIndex);
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetTextSelection)
 {
     SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");

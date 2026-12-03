@@ -247,7 +247,7 @@ void FuText::DoExecute( SfxRequest& )
         bQuickDrag = false;
     }
 
-    SetInEditMode(aMEvt, bQuickDrag);
+    SetInEditMode(aMEvt, bQuickDrag, BeginsWithCaretAtEnd());
 }
 
 bool FuText::MouseButtonDown(const MouseEvent& rMEvt)
@@ -1019,7 +1019,12 @@ void FuText::EditCreatedText(SdrTextObj& rText)
     SetInEditMode(MouseEvent(), false);
 }
 
-void FuText::SetInEditMode(const MouseEvent& rMEvt, bool bQuickDrag)
+// The pointer position is where the last mouse event of the view was. An edit that begins on a
+// selected object without a press, by typing, by Enter or by the text tool, puts the caret at the
+// end of its text there.
+bool FuText::BeginsWithCaretAtEnd() const { return nSlotId == SID_ATTR_CHAR; }
+
+void FuText::SetInEditMode(const MouseEvent& rMEvt, bool bQuickDrag, bool bCaretAtEnd)
 {
     SdrPageView* pPV = mpView->GetSdrPageView();
     if( mxTextObj.get().is() && (mxTextObj.get()->getSdrPageFromSdrObject() == pPV->GetPage()) )
@@ -1090,7 +1095,10 @@ void FuText::SetInEditMode(const MouseEvent& rMEvt, bool bQuickDrag)
                         nSdrObjKind = mxTextObj.get()->GetObjIdentifier();
 
                         SdrViewEvent aVEvt;
-                        SdrHitKind eHit = mpView->PickAnything(rMEvt, SdrMouseEventKind::BUTTONDOWN, aVEvt);
+                        SdrHitKind eHit = bCaretAtEnd
+                                              ? SdrHitKind::NONE
+                                              : mpView->PickAnything(
+                                                    rMEvt, SdrMouseEventKind::BUTTONDOWN, aVEvt);
 
                         if (eHit == SdrHitKind::TextEdit)
                         {
@@ -1286,7 +1294,7 @@ void FuText::ReceiveRequest(SfxRequest& rReq)
         bQuickDrag = false;
     }
 
-    SetInEditMode(aMEvt, bQuickDrag);
+    SetInEditMode(aMEvt, bQuickDrag, BeginsWithCaretAtEnd());
 }
 
 void FuText::DoubleClick(const MouseEvent& )

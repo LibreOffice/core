@@ -50,7 +50,9 @@ public:
     virtual void Activate() override;           ///< activates the function
     virtual void Deactivate() override;         ///< deactivates the function
 
-    void    SetInEditMode(const MouseEvent& rMEvt, bool bQuickDrag);
+    /// Begins the edit of the text object of the function. The caret goes to the end of the text
+    /// with bCaretAtEnd, and otherwise to the press rMEvt when it is on the text.
+    void SetInEditMode(const MouseEvent& rMEvt, bool bQuickDrag, bool bCaretAtEnd = false);
     /// Takes that text, inserted just now for this function, as the one it made itself, and
     /// edits it: leaving it goes back to the selection, and a text left empty goes again.
     void    EditCreatedText(SdrTextObj& rText);
@@ -93,6 +95,9 @@ private:
     bool                bJustEndedEdit;
 
     SfxRequest&         rRequest;
+
+    /// True when an edit begun without a press puts the caret at the end of the text.
+    bool BeginsWithCaretAtEnd() const;
 
     static void ImpSetAttributesForNewTextObject(SdrTextObj* pTxtObj, sal_uInt16 nSlotId,
                                                  SfxItemPool& rPool);
