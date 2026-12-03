@@ -1161,10 +1161,26 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     connect(window->page(), &QWebEnginePage::windowCloseRequested, window, &QWidget::close);
     request.openIn(window->page());
 
+    const QPointer<QWidget> opener = QWebEngineView::forPage(this)->window();
+    const QString site = _integratorOrigin.toString();
+    const auto sayNotOpened = [opener, site](const QString& text) {
+        if (!opener)
+            return;
+
+        const QString title = QObject::tr("Window not opened");
+        const QString message = text.arg(site);
+        auto* box = new QMessageBox(QMessageBox::Warning, title, message, QMessageBox::Ok, opener);
+        box->setTextFormat(Qt::PlainText);
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->open();
+    };
+
     // A new window has the origin of the frame that opened it until a page commits there. It
     // stays hidden until the page reports its origin, in a world its scripts cannot change.
     const QPointer<CloudAccountWindow> pending(window);
-    const auto showIfOpenedBySite = [pending, isEmpty](const QVariant& origin) {
+    const QUrl editorOrigin = _frame.origin;
+    const auto showIfOpenedBySite = [pending, isEmpty, editorOrigin, sayNotOpened](
+                                        const QVariant& origin) {
         if (!pending)
         {
             LOG_DBG("account window: the new window closed before its origin was known");
@@ -1178,21 +1194,37 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
             return;
         }
 
-        if (!origin.isValid())
+        // A window whose address failed to load shows an error page, whose origin is "null".
+        const bool isErrorPage = !isEmpty && origin.toString() == QStringLiteral("null");
+        if (!origin.isValid() || isErrorPage)
         {
             // The page can be going away with the window, so the close waits for the event loop.
             LOG_WRN("account window: refused: the new window's origin is not known");
             QTimer::singleShot(0, pending.data(), &QWidget::close);
+
+            const QString text = QObject::tr("A page asked to open a window, but the request "
+                                             "could not be confirmed as coming from %1.");
+            sayNotOpened(text);
             return;
         }
 
-        if (originOf(QUrl(origin.toString())) != pending->page()->_integratorOrigin)
+        const QUrl openerOrigin = originOf(QUrl(origin.toString()));
+        if (openerOrigin != pending->page()->_integratorOrigin)
         {
             LOG_WRN("account window: refused: a frame from another site filled a new window");
 
             // Qt can still post a download that points to the window's page,
             // so the page stays for a few seconds before the window closes.
             QTimer::singleShot(REFUSED_WINDOW_CLOSE_DELAY, pending.data(), &QWidget::close);
+
+            QString text = QObject::tr("Content from another site, shown on %1, asked to open a "
+                                       "window.");
+            const bool isEditor = !editorOrigin.isEmpty() && openerOrigin == editorOrigin;
+            if (isEditor)
+                text = QObject::tr("The editor asked to open a window, which a document from %1 "
+                                   "cannot open yet.");
+
+            sayNotOpened(text);
             return;
         }
 
