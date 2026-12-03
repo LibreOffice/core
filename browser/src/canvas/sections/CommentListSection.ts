@@ -2911,7 +2911,7 @@ export class CommentSection extends CanvasSectionObject {
 			// Follow where the comment actually landed (it may have been clamped), so
 			// replies stack under the parent's real position instead of drifting away.
 			lastY = renderedCommentTop * app.dpiScale;
-			lastY += (subList[i].getCommentHeight(relayout) * app.dpiScale);
+			lastY += (subList[i].getStackedHeight(relayout) * app.dpiScale);
 			lastY += Math.round(this.sectionProperties.marginY / 10); // small gap between a comment and its reply
 			if (this.sectionProperties.show != false && !subList[i].isEdit())
 				subList[i].show();

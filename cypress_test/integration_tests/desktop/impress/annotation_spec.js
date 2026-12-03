@@ -197,6 +197,24 @@ describe(['tagdesktop'], 'Collapsed Annotation Tests', function() {
 		cy.cGet('.annotation-marker').should('not.exist');
 	});
 
+	// A collapsed comment shows only its avatar, so the next avatar follows close below it and
+	// not below the whole card, which is hidden.
+	it('Collapsed comments stack by their avatars', function() {
+		// The comment inserted last stays open, so it takes three for two collapsed ones.
+		desktopHelper.insertComment('first comment');
+		desktopHelper.insertComment('second comment');
+		desktopHelper.insertComment('third comment');
+
+		cy.cGet('.cool-annotation.collapsed-comment').should('have.length', 2).should(function(cards) {
+			const [upper, lower] = Array.from(cards).sort(function(a, b) {
+				return a.getBoundingClientRect().top - b.getBoundingClientRect().top;
+			});
+			const firstCard = upper.getBoundingClientRect();
+			const secondAvatar = lower.querySelector('.cool-annotation-img').getBoundingClientRect();
+			expect(secondAvatar.top, 'top of the second avatar').to.be.below(firstCard.bottom);
+		});
+	});
+
 	// A comment here has text only, no HTML, so its line breaks are compared as text.
 	it('Escape closes an unchanged comment of two lines', function() {
 		desktopHelper.insertComment('first line', false);

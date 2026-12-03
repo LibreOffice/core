@@ -60,6 +60,9 @@ export class Comment extends CanvasSectionObject {
 	pendingInit: boolean = true;
 
 	cachedCommentHeight: number | null = null;
+	// The distance from the top of the card to the bottom of its avatar, in CSS pixels, or null
+	// when it has not been measured since the card last changed.
+	cachedAvatarBottom: number | null = null;
 	cachedIsEdit: boolean = false;
 	hidden: boolean | null = null;
 
@@ -2458,8 +2461,29 @@ export class Comment extends CanvasSectionObject {
 		return this.cachedCommentHeight;
 	}
 
+	// The height the comment takes in a stack of comments, in CSS pixels. A collapsed comment shows
+	// only its avatar, so its height ends at the bottom of the avatar. The avatar keeps its place in
+	// the card wherever the card is, so it is measured again only when the height is.
+	public getStackedHeight(invalidateCache: boolean = true): number {
+		const height = this.getCommentHeight(invalidateCache);
+		const avatar = this.sectionProperties.authorAvatartdImg;
+		if (!this.isCollapsed || !avatar)
+			return height;
+		if (invalidateCache)
+			this.cachedAvatarBottom = null;
+		if (this.cachedAvatarBottom === null)
+			this.cachedAvatarBottom =
+				avatar.getBoundingClientRect().bottom -
+				this.sectionProperties.container.getBoundingClientRect().top;
+		// A card that is not on display has no avatar to end at.
+		if (this.cachedAvatarBottom <= 0)
+			return height;
+		return Math.min(height, this.cachedAvatarBottom);
+	}
+
 	public setCollapsed(): void {
 		this.isCollapsed = true;
+		this.cachedAvatarBottom = null;
 
 		// A collapsed comment shows only its avatar bubble, and only on the slide
 		// it belongs to; on any other slide it is fully hidden. In the file-based
