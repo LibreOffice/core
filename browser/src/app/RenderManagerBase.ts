@@ -407,6 +407,17 @@ abstract class RenderManagerBase {
 		// A view that draws no objects holds no images or fonts.
 	}
 
+	/// Makes the images and fonts those objects name all that owner uses, and asks for the ones
+	/// that are not held; an image that no owner uses any more goes.
+	useOnlyResourcesOf(_owner: string, _objects: cool.SlideObject[]): void {
+		// A view that draws no objects holds no images or fonts.
+	}
+
+	/// Forgets what that owner uses; an image that only it used goes.
+	releaseResourcesOf(_owner: string): void {
+		// A view that draws no objects holds no images or fonts.
+	}
+
 	/// Takes those objects out of the part as deleted here, until the engine reports it; answers
 	/// whether it could.
 	deleteLocally(

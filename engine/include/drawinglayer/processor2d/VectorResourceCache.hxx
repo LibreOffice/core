@@ -104,6 +104,14 @@ public:
                         const std::map<sal_uInt64, FontSubset>& rSubsets) const;
 
     std::unordered_map<sal_Int64, Graphic>& getBitmapCache() { return maBitmapCache; }
+
+    /// Takes rGraphics, the graphics a new ghost frame of the running interaction drew, in the
+    /// place of those of the frame before last: they are held apart from the other graphics, so a
+    /// drag leaves none behind.
+    void keepInteractionGraphics(std::unordered_map<sal_Int64, Graphic>&& rGraphics);
+
+    /// Forgets the graphics of the ghost frames, as the interaction ended.
+    void dropInteractionGraphics();
     std::unordered_map<sal_uInt64, BinaryDataContainer>& getFontCache() { return maFontCache; }
     std::unordered_map<OUString, Primitive2dJsonProcessor::ResolvedFace>& getFaceByKey()
     {
@@ -148,7 +156,14 @@ public:
     void renewEpoch();
 
 private:
+    /// the graphic with nChecksum, among the others or of a ghost frame, or nullptr
+    const Graphic* findGraphic(sal_Int64 nChecksum) const;
+
     std::unordered_map<sal_Int64, Graphic> maBitmapCache;
+    /// the graphics of the newest ghost frame of the running interaction, and of the frame before,
+    /// which a client may still be fetching
+    std::unordered_map<sal_Int64, Graphic> maInteractionGraphics;
+    std::unordered_map<sal_Int64, Graphic> maEarlierInteractionGraphics;
     std::unordered_map<sal_uInt64, BinaryDataContainer> maFontCache;
     std::unordered_map<OUString, Primitive2dJsonProcessor::ResolvedFace> maFaceByKey;
 

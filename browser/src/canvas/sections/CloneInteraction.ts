@@ -37,6 +37,10 @@ class CloneInteraction {
 	/// change answers nothing for the objects
 	private static readonly lingering: number = 3000;
 
+	/// the owner of the pictures the copies draw: those of the copies drawn and of the newest
+	/// answer, one drag at a time
+	private static readonly owner: string = 'interaction';
+
 	/// the least time between two changes sent, in milliseconds, so a fast engine is not asked
 	/// at every move of the mouse
 	private static readonly gap: number = 50;
@@ -251,6 +255,8 @@ class CloneInteraction {
 		this.outlines = new Map();
 		// an answer still loading its pictures is dropped too, else it comes back once loaded
 		this.incoming = null;
+		if (CloneInteraction.shown === this)
+			RenderManager.releaseResourcesOf(CloneInteraction.owner);
 		this.redraw();
 	}
 
@@ -314,6 +320,7 @@ class CloneInteraction {
 	private forget(): void {
 		if (CloneInteraction.shown !== this) return;
 		CloneInteraction.shown = null;
+		RenderManager.releaseResourcesOf(CloneInteraction.owner);
 		this.redraw();
 	}
 
@@ -411,7 +418,11 @@ class CloneInteraction {
 				incoming.copies.set(copy.id, copy);
 		// copies of a drag by a mapping are drawn only with the mapping they show
 		const usable = this.sentFor === null || incoming.mapping !== null;
-		RenderManager.useResourcesOf('interaction', copies);
+		// the pictures of the copies drawn stay until the answer that takes their place is drawn
+		RenderManager.useOnlyResourcesOf(CloneInteraction.owner, [
+			...this.copies.values(),
+			...copies,
+		]);
 		for (const one of Array.isArray(values.outlines) ? values.outlines : [])
 			if (this.objectIds.includes(one?.id) && Array.isArray(one.outline))
 				incoming.outlines.set(one.id, one.outline);
@@ -480,6 +491,10 @@ class CloneInteraction {
 		this.outlines = incoming.outlines;
 		this.answered = incoming.mapping;
 		this.incoming = null;
+		RenderManager.useOnlyResourcesOf(
+			CloneInteraction.owner,
+			Array.from(this.copies.values()),
+		);
 	}
 }
 

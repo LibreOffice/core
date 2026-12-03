@@ -60,6 +60,17 @@ abstract class VectorManagerBase extends RenderManagerBase {
 		this._resources.add(owner, (walker) => walker.walkObjects(objects));
 	}
 
+	override useOnlyResourcesOf(
+		owner: string,
+		objects: cool.SlideObject[],
+	): void {
+		this._resources.replace(owner, (walker) => walker.walkObjects(objects));
+	}
+
+	override releaseResourcesOf(owner: string): void {
+		this._resources.release(owner);
+	}
+
 	/**
 	 * Send the client zoom to the engine, which needs it to find the cell
 	 * under a click. No tiles are asked for here.

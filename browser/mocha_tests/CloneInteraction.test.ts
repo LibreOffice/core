@@ -137,6 +137,38 @@ describe('A drag on copies in the engine', function () {
 		drag.cancel();
 	});
 
+	it('holds the pictures of the copies it draws only, and none once it is gone', function () {
+		// what the drag holds pictures for, as the list of the copies' ids, null once released
+		let held: number[] | null = null;
+		const savedOnly = RenderManager.useOnlyResourcesOf;
+		const savedRelease = RenderManager.releaseResourcesOf;
+		RenderManager.useOnlyResourcesOf = (_owner, objects) => {
+			held = objects.map((object: cool.SlideObject) => object.id as number);
+		};
+		RenderManager.releaseResourcesOf = () => {
+			held = null;
+		};
+		try {
+			const drag = CloneInteraction.begin([5], () => {});
+			const generation = generationOf(sent[0]);
+			drag.change('move 1');
+			answer(generation);
+			nodeassert.deepStrictEqual(held, [5]);
+
+			// the next answer takes the place of the first, its pictures do not add up
+			advanceClock(60);
+			drag.change('move 2');
+			answer(generation);
+			nodeassert.deepStrictEqual(held, [5]);
+
+			drag.cancel();
+			nodeassert.strictEqual(held, null);
+		} finally {
+			RenderManager.useOnlyResourcesOf = savedOnly;
+			RenderManager.releaseResourcesOf = savedRelease;
+		}
+	});
+
 	it('ends with a message of its own', function () {
 		const drag = CloneInteraction.begin([5], () => {});
 		drag.end();

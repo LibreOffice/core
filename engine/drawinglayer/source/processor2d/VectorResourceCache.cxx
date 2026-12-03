@@ -273,13 +273,34 @@ void VectorResourceCache::keepScenePicture(const OString& rName, const std::stri
     }
 }
 
+const Graphic* VectorResourceCache::findGraphic(sal_Int64 nChecksum) const
+{
+    for (const auto* pGraphics : { &maBitmapCache, &maInteractionGraphics,
+                                   &maEarlierInteractionGraphics })
+        if (auto aIterator = pGraphics->find(nChecksum); aIterator != pGraphics->end())
+            return &aIterator->second;
+    return nullptr;
+}
+
+void VectorResourceCache::keepInteractionGraphics(
+    std::unordered_map<sal_Int64, Graphic>&& rGraphics)
+{
+    maEarlierInteractionGraphics = std::move(maInteractionGraphics);
+    maInteractionGraphics = std::move(rGraphics);
+}
+
+void VectorResourceCache::dropInteractionGraphics()
+{
+    maInteractionGraphics.clear();
+    maEarlierInteractionGraphics.clear();
+}
+
 void VectorResourceCache::writeGraphic(tools::JsonWriter& rWriter, sal_Int64 nChecksum) const
 {
     rWriter.put("type", "vectorrenderinggraphics");
     rWriter.put("checksum", nChecksum);
-    auto aIterator = maBitmapCache.find(nChecksum);
-    if (aIterator != maBitmapCache.end())
-        Primitive2dJsonProcessor::writeGraphicBase64(rWriter, aIterator->second);
+    if (const Graphic* pGraphic = findGraphic(nChecksum))
+        Primitive2dJsonProcessor::writeGraphicBase64(rWriter, *pGraphic);
     else
         rWriter.put("error", "notfound");
 }
@@ -289,8 +310,8 @@ std::string VectorResourceCache::graphicAnswer(sal_Int64 nChecksum) const
     tools::JsonWriter aWriter;
     aWriter.put("type", "vectorrenderinggraphics");
     aWriter.put("checksum", nChecksum);
-    auto aIterator = maBitmapCache.find(nChecksum);
-    if (aIterator == maBitmapCache.end())
+    const Graphic* pGraphic = findGraphic(nChecksum);
+    if (!pGraphic)
     {
         aWriter.put("error", "notfound");
         return aWriter.finishAndGetAsStdString();
@@ -298,7 +319,7 @@ std::string VectorResourceCache::graphicAnswer(sal_Int64 nChecksum) const
 
     std::string aAnswer;
     const bool bEncoded = Primitive2dJsonProcessor::withGraphicBytes(
-        aIterator->second,
+        *pGraphic,
         [&aWriter, &aAnswer](std::string_view rMimeType, const void* pData, std::size_t nSize)
         {
             aWriter.put("mime", rMimeType);
@@ -393,10 +414,9 @@ void VectorResourceCache::writeGraphicForPixelSize(tools::JsonWriter& rWriter,
                                                    sal_Int64 nChecksum,
                                                    const basegfx::B2DVector& rPixelSize) const
 {
-    auto aIterator = maBitmapCache.find(nChecksum);
+    const Graphic* pGraphic = findGraphic(nChecksum);
     const std::optional<Bitmap> oFitted
-        = aIterator != maBitmapCache.end() ? fittedBitmap(aIterator->second, rPixelSize)
-                                           : std::nullopt;
+        = pGraphic ? fittedBitmap(*pGraphic, rPixelSize) : std::nullopt;
     if (!oFitted)
     {
         writeGraphic(rWriter, nChecksum);
@@ -408,7 +428,7 @@ void VectorResourceCache::writeGraphicForPixelSize(tools::JsonWriter& rWriter,
 
     // A photo stays a JPEG image, which is far smaller than PNG for one. JPEG holds no alpha, so an
     // image with transparent parts is a PNG image.
-    const Graphic& rGraphic = aIterator->second;
+    const Graphic& rGraphic = *pGraphic;
     const bool bJpeg = rGraphic.IsGfxLink()
                        && rGraphic.GetGfxLink().GetType() == GfxLinkType::NativeJpg
                        && !oFitted->HasAlpha();

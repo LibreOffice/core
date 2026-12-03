@@ -3377,11 +3377,15 @@ public:
 
     /// Writes the entry of an object that is on no page yet, as drawn on that page, into the
     /// open array, as an object of the page would be written once inserted. The pictures of its
-    /// 3D scenes have fScenePixelsPerTwip pixels to the twip, or their small first size at 0.
+    /// 3D scenes have fScenePixelsPerTwip pixels to the twip, or their small first size at 0. The
+    /// graphics it draws go into pGraphics where given, else among the others of the document.
     void writeObjectOnNoPage(tools::JsonWriter& rWriter, SdPage* pPage, SdrObject& rObject,
-                             double fScenePixelsPerTwip = 0.0)
+                             double fScenePixelsPerTwip = 0.0,
+                             std::unordered_map<sal_Int64, Graphic>* pGraphics = nullptr)
     {
         setupProcessor(rWriter, pPage);
+        if (pGraphics)
+            moProcessor->setBitmapCache(*pGraphics);
         // an object on no page is shown as it comes, so it brings the pictures of its scenes
         moProcessor->setWritesScenePictures(true);
         moProcessor->setScenePixelsPerUnit(fScenePixelsPerTwip);
@@ -4791,6 +4795,7 @@ void SdXImpressDocument::writeInteraction(::tools::JsonWriter& rJsonWriter,
     if (aName == ".uno:EndInteraction")
     {
         pView->EndCloneInteraction();
+        getVectorResources().dropInteractionGraphics();
         return;
     }
 
@@ -4805,8 +4810,11 @@ void SdXImpressDocument::writeInteraction(::tools::JsonWriter& rJsonWriter,
         const auto aPixels = rParameters.find(u"PixelsPerTwip"_ustr);
         const double fPixelsPerTwip(aPixels == rParameters.end() ? 0.0
                                                                  : aPixels->second.toDouble());
+        // a turned scene has a new picture in each frame, so the frames keep theirs apart
+        std::unordered_map<sal_Int64, Graphic> aGraphics;
         for (const rtl::Reference<SdrObject>& rClone : pView->GetInteractionClones())
-            aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *rClone, fPixelsPerTwip);
+            aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *rClone, fPixelsPerTwip, &aGraphics);
+        getVectorResources().keepInteractionGraphics(std::move(aGraphics));
     }
     auto aOutlines = rJsonWriter.startArray("outlines");
     for (const rtl::Reference<SdrObject>& rClone : pView->GetInteractionClones())

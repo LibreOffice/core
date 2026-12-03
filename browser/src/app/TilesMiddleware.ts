@@ -552,6 +552,14 @@ class RenderManager {
 		RenderManager.ensureInstance().useResourcesOf(owner, objects);
 	}
 
+	static useOnlyResourcesOf(owner: string, objects: cool.SlideObject[]): void {
+		RenderManager.ensureInstance().useOnlyResourcesOf(owner, objects);
+	}
+
+	static releaseResourcesOf(owner: string): void {
+		RenderManager.ensureInstance().releaseResourcesOf(owner);
+	}
+
 	/*
 		Takes those objects, with the members of a group among them, out of the part as deleted
 		here, until the engine reports it. Where no report confirms it within that many

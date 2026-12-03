@@ -10139,6 +10139,54 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testInteractionGhostIsTheCopy)
 
 namespace
 {
+/// The first checksum in rTree and below it, or 0 where there is none.
+sal_Int64 firstChecksumIn(const boost::property_tree::ptree& rTree)
+{
+    for (const auto& rChild : rTree)
+    {
+        if (rChild.first == "checksum")
+            return rChild.second.get_value<sal_Int64>();
+        if (const sal_Int64 nFound = firstChecksumIn(rChild.second))
+            return nFound;
+    }
+    return 0;
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testInteractionGhostPicturesStayApart)
+{
+    // the picture a ghost frame of a drag draws can be fetched while the drag runs, but is not
+    // kept with the pictures of the document, and goes when the drag ends
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdDrawDocument* pDocument = pXImpressDocument->GetDoc();
+    SdPage* pSlide = pDocument->GetSdPage(0, PageKind::Standard);
+    Bitmap aBitmap(Size(4, 4), vcl::PixelFormat::N24_BPP);
+    aBitmap.Erase(COL_LIGHTBLUE);
+    rtl::Reference<SdrGrafObj> pGraphic = new SdrGrafObj(
+        *pDocument, Graphic(aBitmap), ::tools::Rectangle(Point(1000, 1000), Size(3000, 3000)));
+    pSlide->InsertObject(pGraphic.get());
+    const sal_uInt64 nId = pGraphic->GetUniqueID();
+
+    commandValuesOf(
+        *pXImpressDocument,
+        rtl::Concat2View(".uno:BeginInteraction?Ids=" + OString::number(nId) + "&Generation=3"));
+    const boost::property_tree::ptree aGhost
+        = commandValuesOf(*pXImpressDocument, ".uno:InteractionGhost?Generation=3");
+    const sal_Int64 nChecksum = firstChecksumIn(aGhost.get_child("objects"));
+    CPPUNIT_ASSERT(nChecksum != 0);
+
+    drawinglayer::VectorResourceCache& rResources = pXImpressDocument->getVectorResources();
+    const auto isFound = [&rResources, nChecksum]
+    { return rResources.graphicAnswer(nChecksum).find("\"error\"") == std::string::npos; };
+    CPPUNIT_ASSERT(isFound());
+    CPPUNIT_ASSERT(!rResources.getBitmapCache().contains(nChecksum));
+
+    commandValuesOf(*pXImpressDocument, ".uno:EndInteraction?Generation=3");
+    CPPUNIT_ASSERT(!isFound());
+}
+
+namespace
+{
 /// The vector content of the page as the document answers a request for it: whole, or only what
 /// changed since that version.
 boost::property_tree::ptree vectorReplyOf(SdXImpressDocument* pXImpressDocument,
