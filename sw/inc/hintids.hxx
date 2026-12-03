@@ -75,6 +75,7 @@ class SvxHangingPunctuationItem;
 class SvxHyphenZoneItem;
 class SvxKerningItem;
 class SvxLanguageItem;
+class SvxLineItem;
 class SvxLineSpacingItem;
 class SvxNoHyphenItem;
 class SvxOpaqueItem;
@@ -410,7 +411,9 @@ inline constexpr TypedWhichId<SwFormatWrapTextAtFlyStart>
 inline constexpr TypedWhichId<SfxInt32Item> RES_FRMATR_PAGE_MIN_TOP(RES_FRMATR_BEGIN + 54);
 /// will be used instead of footer's SID_ATTR_PAGE_SIZE/RES_UL_SPACE, if there is no footer
 inline constexpr TypedWhichId<SfxInt32Item> RES_FRMATR_PAGE_MIN_BOTTOM(RES_FRMATR_BEGIN + 55);
-inline constexpr sal_uInt16 RES_FRMATR_END(RES_FRMATR_BEGIN + 56);
+inline constexpr TypedWhichId<SvxLineItem> RES_BOX_DIAGONAL_TLBR(RES_FRMATR_BEGIN + 56);
+inline constexpr TypedWhichId<SvxLineItem> RES_BOX_DIAGONAL_BLTR(RES_FRMATR_BEGIN + 57);
+inline constexpr sal_uInt16 RES_FRMATR_END(RES_FRMATR_BEGIN + 58);
 
 inline constexpr sal_uInt16 RES_GRFATR_BEGIN(RES_FRMATR_END);
 inline constexpr TypedWhichId<SwMirrorGrf> RES_GRFATR_MIRRORGRF(RES_GRFATR_BEGIN + 0);

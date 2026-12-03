@@ -52,6 +52,7 @@
 #include <editeng/keepitem.hxx>
 #include <editeng/kernitem.hxx>
 #include <editeng/langitem.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/lrspitem.hxx>
 #include <editeng/lspcitem.hxx>
 #include <editeng/nhypitem.hxx>
@@ -231,6 +232,8 @@ WhichRangesContainer const aTableBoxSetRange(svl::Items<
     RES_BACKGROUND,     RES_SHADOW,
     RES_FRAMEDIR,       RES_FRAMEDIR,
     RES_FRMATR_GRABBAG, RES_FRMATR_GRABBAG,
+    RES_BOX_DIAGONAL_TLBR, RES_BOX_DIAGONAL_TLBR,
+    RES_BOX_DIAGONAL_BLTR, RES_BOX_DIAGONAL_BLTR,
     RES_BOXATR_BEGIN,   RES_BOXATR_END-1,
     RES_UNKNOWNATR_BEGIN, RES_UNKNOWNATR_END-1
 >);
@@ -450,6 +453,8 @@ std::unique_ptr<ItemInfoPackage> createItemInfoPackageSwAttributes()
             { RES_WRAP_TEXT_AT_FLY_START, new SwFormatWrapTextAtFlyStart, 0, SFX_ITEMINFOFLAG_NONE },
             { RES_FRMATR_PAGE_MIN_TOP, new SfxInt32Item(RES_FRMATR_PAGE_MIN_TOP), 0, SFX_ITEMINFOFLAG_NONE },
             { RES_FRMATR_PAGE_MIN_BOTTOM, new SfxInt32Item(RES_FRMATR_PAGE_MIN_BOTTOM), 0, SFX_ITEMINFOFLAG_NONE },
+            { RES_BOX_DIAGONAL_TLBR, new SvxLineItem(RES_BOX_DIAGONAL_TLBR), 0, SFX_ITEMINFOFLAG_NONE },
+            { RES_BOX_DIAGONAL_BLTR, new SvxLineItem(RES_BOX_DIAGONAL_BLTR), 0, SFX_ITEMINFOFLAG_NONE },
             { RES_GRFATR_MIRRORGRF, new SwMirrorGrf, 0, SFX_ITEMINFOFLAG_NONE },
             { RES_GRFATR_CROPGRF, new SwCropGrf, SID_ATTR_GRAF_CROP, SFX_ITEMINFOFLAG_NONE },
             { RES_GRFATR_ROTATION, new SwRotationGrf, 0, SFX_ITEMINFOFLAG_NONE },
