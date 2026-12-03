@@ -525,6 +525,13 @@ JSDialog.IsDropdownOpen = function (id: string): boolean {
 	return !!jsdialog && !!jsdialog.dialogs[_createDropdownId(id)];
 };
 
+// True while the dropdown is open as the submenu of another one.
+JSDialog.IsSubmenuOpen = function (id: string): boolean {
+	const jsdialog = window.L.Map.THIS.jsdialog;
+	const dialog = jsdialog ? jsdialog.dialogs[_createDropdownId(id)] : null;
+	return !!dialog && !!dialog.isSubmenu;
+};
+
 JSDialog.CloseAllDropdowns = function () {
 	window.L.Map.THIS.jsdialog.closeAllDropdowns();
 	if (window.L.Map.THIS.contextToolbar)

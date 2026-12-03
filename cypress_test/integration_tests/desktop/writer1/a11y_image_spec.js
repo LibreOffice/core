@@ -158,4 +158,43 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 		cy.realPress('Escape');
 		cy.cGet('#clipboard-area').should('not.have.attr', 'aria-label');
 	});
+
+	it('Right opens a submenu of the context menu, and Left goes back to its entry', function () {
+		helper.typeIntoDocument('{ctrl}{home}');
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+		cy.realPress(['Shift', 'F4']);
+		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
+		cy.realPress(['Shift', 'F10']);
+		cy.cGet('[id^="jsd-context-menu-entry-"]').should('be.visible');
+		// the entry with a submenu, by its position among the entries
+		cy.cGet('[id^="jsd-context-menu-entry-"][aria-haspopup="true"]').first()
+			.invoke('attr', 'id').then(function (id) {
+				const position = parseInt(id.substring('jsd-context-menu-entry-'.length));
+				cy.cGet('[id^="jsd-context-menu-entry-"][role="option"]').then(function ($entries) {
+					const before = $entries.toArray().filter(function (entry) {
+						return parseInt(entry.id.substring('jsd-context-menu-entry-'.length))
+							< position;
+					}).length;
+					for (let i = 0; i < before; ++i)
+						cy.realPress('ArrowDown');
+				});
+				cy.cGet('#' + id).should('have.focus');
+
+				cy.realPress('ArrowRight');
+				cy.cGet('#' + id).should('have.attr', 'aria-expanded', 'true');
+				cy.cGet('[id^="jsd-context-menu-' + position + '-entry-"]').first()
+					.should('have.focus');
+
+				cy.realPress('ArrowLeft');
+				cy.cGet('#' + id).should('have.focus').and('have.attr', 'aria-expanded', 'false');
+				cy.cGet('[id^="jsd-context-menu-' + position + '-entry-"]').should('not.exist');
+			});
+		cy.realPress('Escape');
+		cy.realPress('Escape');
+		cy.cGet('#clipboard-area').should(function () {
+			expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
+		});
+	});
 });

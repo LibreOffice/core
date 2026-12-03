@@ -108,12 +108,24 @@ JSDialog.comboboxEntry = function (parentContainer, data, builder) {
 
 	entry.addEventListener('click', clickFunction);
 	entry.addEventListener('keydown', function (event) {
+		// the key towards the side a submenu opens on opens it, the other one closes it
+		const rtl = document.documentElement.dir === 'rtl';
+		const toSubmenu = rtl ? 'ArrowLeft' : 'ArrowRight';
+		const fromSubmenu = rtl ? 'ArrowRight' : 'ArrowLeft';
         if (event.key === 'Enter' || event.key === ' ') {
 			clickFunction();
 			event.preventDefault();
 		} else if (event.key === 'Tab') {
 			JSDialog.CloseDropdown(data.comboboxId);
 			event.preventDefault();
+		} else if (event.key === toSubmenu && data.hasSubMenu) {
+			clickFunction();
+			event.preventDefault();
+			event.stopPropagation(); // for grid navigation of the dropdown
+		} else if (event.key === fromSubmenu && JSDialog.IsSubmenuOpen(data.comboboxId)) {
+			JSDialog.CloseDropdown(data.comboboxId); // the focus goes back to its entry
+			event.preventDefault();
+			event.stopPropagation();
 		}
 	});
 
