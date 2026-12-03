@@ -68,6 +68,7 @@ public:
     void testRegionLocaleWinsOverBase();
     void testUnusableSheetNameKeepsSource();
     void testSettingsFollowSheetRename();
+    void testLinkFollowsSheetRename();
     void testEmptyTranslationKeepsSource();
     void testTextlessTranslationKeepsSource();
     void testEditedFileIsLeftAlone();
@@ -93,6 +94,7 @@ public:
     CPPUNIT_TEST(testRegionLocaleWinsOverBase);
     CPPUNIT_TEST(testUnusableSheetNameKeepsSource);
     CPPUNIT_TEST(testSettingsFollowSheetRename);
+    CPPUNIT_TEST(testLinkFollowsSheetRename);
     CPPUNIT_TEST(testEmptyTranslationKeepsSource);
     CPPUNIT_TEST(testTextlessTranslationKeepsSource);
     CPPUNIT_TEST(testEditedFileIsLeftAlone);
@@ -1262,6 +1264,42 @@ void L10nTranslateTest::testZipFidelity()
     // the l10n stream is retained, and records the locale it was translated
     // into so a later open can tell an untouched file from an edited one
     assertContains(entryText(aOutEntries, "l10n"), "# applied: de");
+
+    osl::File::remove(aIn);
+    osl::File::remove(aOut);
+}
+
+void L10nTranslateTest::testLinkFollowsSheetRename()
+{
+    // a link to a marked sheet, labelled with the sheet name: one translation
+    // gives the label, and the link follows the renamed sheet
+    const OString aLinkCell
+        = "<table:table-cell office:value-type=\"string\">"
+          "<text:p><text:a xlink:href=\"#'_Try it'.A1\" xlink:type=\"simple\">_Try it"
+          "</text:a></text:p></table:table-cell>"
+          "<table:table-cell office:value-type=\"string\">"
+          "<text:p><text:a xlink:href=\"http://x/?'_Try it'\">_Go</text:a></text:p>"
+          "</table:table-cell></table:table-row>"_ostr;
+    const OString aContent
+        = OString(aContentXml).replaceFirst("</table:table-row>"_ostr, aLinkCell);
+    std::vector<zip::Entry> aEntries = makeFixtureEntries(true);
+    for (zip::Entry& rEntry : aEntries)
+        if (rEntry.aName == "content.xml" || rEntry.aName == "l10n_template.xml")
+            rEntry.aData = toBytes(std::string_view(aContent.getStr(), aContent.getLength()));
+    const OUString aIn = tempFileUrl("link-in.ods");
+    const OUString aOut = tempFileUrl("link-out.ods");
+    CPPUNIT_ASSERT(zip::writeArchive(aIn, aEntries));
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<int>(TranslateResult::Translated),
+                         static_cast<int>(translateDocument(aIn, aOut, u"de-DE"_ustr)));
+    aEntries.clear();
+    CPPUNIT_ASSERT(zip::readArchive(aOut, aEntries));
+    const OString aOutContent = entryText(aEntries, "content.xml");
+    assertContains(aOutContent, "table:name=\"Probier's\"");
+    assertContains(aOutContent, "<text:a xlink:href=\"#'Probier''s'.A1\""
+                                " xlink:type=\"simple\">Probier's</text:a>");
+    // a link out of the document is left alone, even when it names the sheet
+    assertContains(aOutContent, "xlink:href=\"http://x/?'_Try it'\"");
 
     osl::File::remove(aIn);
     osl::File::remove(aOut);

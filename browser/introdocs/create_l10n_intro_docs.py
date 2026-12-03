@@ -267,9 +267,11 @@ def main():
     content = build_l10n_content(locales, translations_by_locale)
     marked_members = {unit.where.split(" ")[0] for unit in units}
     # the view settings name the marked sheets, as the active sheet and as
-    # the keys of the per-sheet entries, and follow the rename
+    # the keys of the per-sheet entries, and follow the rename; styles.xml
+    # can refer to them too, and a later open in another language rewrites
+    # it from the template, where the marked names still are
     if any(unit.kind == "sheet-name" for unit in units):
-        marked_members.add("settings.xml")
+        marked_members.update(("settings.xml", "styles.xml"))
     template_members = {member: TEMPLATE_MEMBERS[member]
                         for member in sorted(marked_members)
                         if member in TEMPLATE_MEMBERS}

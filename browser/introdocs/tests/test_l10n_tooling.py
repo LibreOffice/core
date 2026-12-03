@@ -430,6 +430,78 @@ class AnalyzeDocumentTest(unittest.TestCase):
             "&apos;_Try it&apos;.B2", "_Try it.B2"))
         self.assertTrue(any("unquoted reference" in error for error in errors), errors)
 
+    def analyze_with_link_cell(self, href, label):
+        content_xml = CONTENT_XML.replace(
+            ' xmlns:text="', ' xmlns:xlink="http://www.w3.org/1999/xlink"'
+            ' xmlns:text="', 1).replace(
+            "<table:table-row>",
+            '<table:table-row><table:table-cell office:value-type="string">'
+            f'<text:p><text:a xlink:href="{href}">{label}</text:a></text:p>'
+            "</table:table-cell>", 1)
+        return self.analyze_fixture(content_xml=content_xml)
+
+    def test_link_to_marked_sheet_shares_the_sheet_name_msgid(self):
+        units, errors, _ = self.analyze_with_link_cell(
+            "#&apos;_Try it&apos;.A1", "_Try it")
+        self.assertEqual([], errors)
+        self.assertEqual(["paragraph", "sheet-name"],
+                         sorted(unit.kind for unit in units if unit.key == "Try it"))
+
+    def test_unquoted_link_to_marked_sheet_is_an_error(self):
+        _, errors, _ = self.analyze_with_link_cell("#_Try it.A1", "_Go")
+        self.assertTrue(any("unquoted reference" in error for error in errors), errors)
+
+    def test_percent_encoded_link_to_marked_sheet_is_an_error(self):
+        _, errors, _ = self.analyze_with_link_cell("#%27_Try%20it%27.A1", "_Go")
+        self.assertTrue(any("percent-encoded" in error for error in errors), errors)
+
+    def test_link_to_marked_sheet_without_cell_is_an_error(self):
+        _, errors, _ = self.analyze_with_link_cell("#&apos;_Try it&apos;", "_Go")
+        self.assertTrue(any("without a cell" in error for error in errors), errors)
+
+    def test_styles_link_to_marked_sheet_is_checked(self):
+        styles_xml = STYLES_XML.replace(
+            ' xmlns:text="', ' xmlns:xlink="http://www.w3.org/1999/xlink"'
+            ' xmlns:text="', 1).replace(
+            "<text:p>_Master text</text:p>",
+            '<text:p><text:a xlink:href="{}">_Go</text:a></text:p>')
+        _, errors, _ = self.analyze_fixture(
+            styles_xml=styles_xml.format("#&apos;_Try it&apos;.A1").replace(
+                "<office:master-styles>",
+                '<office:master-styles xmlns:style='
+                '"urn:oasis:names:tc:opendocument:xmlns:style:1.0">'
+                '<style:master-page style:name="PageStyle__Try it"'
+                ' style:display-name="PageStyle__Try it"/>'))
+        self.assertEqual([], errors)
+        _, errors, _ = self.analyze_fixture(
+            styles_xml=styles_xml.format("#_Try it.A1"))
+        self.assertTrue(any(error.startswith("styles.xml: unquoted reference")
+                            for error in errors), errors)
+
+    def test_marker_inside_link_inside_span_is_an_error(self):
+        units, errors, _ = self.analyze_with_link_cell(
+            "#&apos;_Try it&apos;.A1", "_Next: Try it")
+        self.assertEqual([], errors)
+        self.assertIn("Next: Try it", [unit.key for unit in units])
+        content_xml = CONTENT_XML.replace(
+            ' xmlns:text="', ' xmlns:xlink="http://www.w3.org/1999/xlink"'
+            ' xmlns:text="', 1).replace(
+            "<table:table-row>",
+            '<table:table-row><table:table-cell office:value-type="string">'
+            '<text:p><text:span text:style-name="T1"><text:a'
+            ' xlink:href="#&apos;_Try it&apos;.A1">_Next: Try it</text:a>'
+            "</text:span></text:p></table:table-cell>", 1)
+        units, errors, _ = self.analyze_fixture(content_xml=content_xml)
+        self.assertTrue(any("marker inside a nested element" in error
+                            for error in errors), errors)
+        self.assertNotIn("Next: Try it", [unit.key for unit in units])
+
+    def test_external_link_naming_marked_sheet_is_an_error(self):
+        _, errors, _ = self.analyze_with_link_cell(
+            "http://x/?&apos;_Try it&apos;", "_Go")
+        self.assertTrue(any("unsupported attribute xlink:href" in error
+                            for error in errors), errors)
+
 
 class ScriptEndToEndTest(unittest.TestCase):
     """Drive the two scripts the way the build does."""
@@ -554,6 +626,19 @@ class ScriptEndToEndTest(unittest.TestCase):
             with zipfile.ZipFile(unmarked) as odf:
                 self.assertIn("l10n_template.xml", odf.namelist())
                 self.assertNotIn("l10n_template_settings.xml", odf.namelist())
+
+    def test_embed_with_marked_sheets_adds_styles_template(self):
+        # styles.xml without marked text still gets a template once sheets
+        # are marked, since a link in it may name a marked sheet
+        with tempfile.TemporaryDirectory() as tmp:
+            ods = os.path.join(tmp, "Fixture-Template.ods")
+            write_fixture_ods(ods, styles_xml=STYLES_XML.replace(
+                "_Master text", "Master text"))
+            result = self.run_script("create_l10n_intro_docs.py", tmp, ods)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            with zipfile.ZipFile(ods) as odf:
+                self.assertEqual(odf.read("styles.xml"),
+                                 odf.read("l10n_template_styles.xml"))
 
     def test_embed_without_po_files_writes_placeholder_locale(self):
         with tempfile.TemporaryDirectory() as tmp:

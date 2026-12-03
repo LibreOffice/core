@@ -29,13 +29,19 @@ The rules:
   run's formatting).  Two or more: spans and links are tagged in document
   order as <1>..</1><2>..</2>; bare text stays untagged.
 - Marked paragraphs may contain only spans, links and bare text (no text:s,
-  tabs, line breaks, fields, nested spans, no span inside a link).
+  tabs, line breaks, fields, nested spans, no span inside a link, no link
+  inside a span).  A marker that only a nested element holds is an error.
 - Only marked paragraphs are translated; every other paragraph with visible
   text in content.xml is reported as a warning, since it is usually a
   missing marker.
+- A reference to a marked sheet quotes its name: in SHEET_REF_ATTRS, or in
+  an in-document link of the form #'_Name'.A1.  The utility renames the
+  sheet and rewrites exactly these; formulas and named expressions cannot
+  refer to a marked sheet.
 """
 
 import re
+import urllib.parse
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -64,16 +70,30 @@ DRAW_PAGE = f"{{{DRAW_NS}}}page"
 DRAW_PAGE_NAME = f"{{{DRAW_NS}}}name"
 STYLE_MASTER_PAGE = f"{{{STYLE_NS}}}master-page"
 STYLE_NAME_ATTR = f"{{{STYLE_NS}}}name"
+STYLE_DISPLAY_NAME = f"{{{STYLE_NS}}}display-name"
 
 # The closed set of attributes that may reference a sheet by name.  The
-# engine utility rewrites exactly these on sheet rename; the lints below
-# reject marked sheet names anywhere else.
+# engine utility rewrites exactly these on sheet rename, xlink:href only
+# when it links inside the document; the lints below reject marked sheet
+# names anywhere else.
+XLINK_HREF = f"{{{XLINK_NS}}}href"
 SHEET_REF_ATTRS = (
     f"{{{TABLE_NS}}}base-cell-address",
     f"{{{STYLE_NS}}}base-cell-address",
     f"{{{CALCEXT_NS}}}target-range-address",
     f"{{{CALCEXT_NS}}}base-cell-address",
 )
+
+
+def is_sheet_ref_attr(attr, value):
+    if attr == XLINK_HREF:
+        return value.startswith("#")
+    return attr in SHEET_REF_ATTRS
+
+
+# Calc opens an in-document link to a quoted sheet name only with a cell
+SHEET_LINK_RE = re.compile(r"#'(?:[^']|'')+'\.\$?[A-Za-z]+\$?[0-9]+")
+
 
 NOT_MARKED = "not-marked"
 MARKED = "marked"
@@ -389,6 +409,15 @@ def _analyze_paragraph(para, where, units, errors, warnings, translatable):
         )
         return
     if result.state != MARKED:
+        # a marker below a span or link, as in a link inside a span, is not
+        # seen: the paragraph would keep its "_" in every language
+        nested_text = "".join(para.itertext())
+        if nested_text.startswith("_"):
+            errors.append(
+                f"{where}: '_' marker inside a nested element is not seen "
+                f"({nested_text!r}); put the text:span or text:a directly "
+                "in the paragraph")
+            return
         # visible text without a marker is almost always an oversight: the
         # author marked the first paragraph of a cell or text box and not
         # the rest.  Only content.xml counts: styles.xml holds master page
@@ -501,16 +530,21 @@ def _lint_marked_attributes(root, member, warnings):
             )
 
 
-def _lint_sheet_rename_envelope(root, member, errors):
-    """The utility renames sheets textually: table:name plus the closed
-    SHEET_REF_ATTRS set, quoted-form occurrences only.  Reject anything that
-    rename could miss or corrupt: formulas, named expressions, marked names
-    in other attributes, or unquoted references."""
-    marked = [
+def marked_sheet_names(root):
+    return [
         el.get(TABLE_NAME)
         for el in _iter_elements(root)
         if el.tag == TABLE_TABLE and el.get(TABLE_NAME, "").startswith("_")
     ]
+
+
+def _lint_sheet_rename_envelope(root, member, marked, errors):
+    """The utility renames sheets textually: table:name plus the closed
+    SHEET_REF_ATTRS set and in-document links, quoted-form occurrences
+    only.  Reject anything that rename could miss or corrupt: formulas,
+    named expressions, marked names in other attributes, or unquoted
+    references.  marked holds the marked sheet names of content.xml, which
+    styles.xml can refer to as well."""
     if not marked:
         return
 
@@ -527,12 +561,21 @@ def _lint_sheet_rename_envelope(root, member, errors):
                     "marked - the textual rename cannot safely update formulas"
                 )
                 continue
+            if attr == XLINK_HREF and value.startswith("#"):
+                decoded = urllib.parse.unquote(value)
+                if decoded != value and any(name in decoded for name in marked):
+                    errors.append(
+                        f"{member}: percent-encoded link to a marked sheet "
+                        f"(value {value!r}); write it as #'_Name'.A1")
+                    continue
             hits = [name for name in marked if name in value]
             if not hits:
                 continue
             if el.tag == TABLE_TABLE and attr == TABLE_NAME and value in marked:
                 continue
-            if attr not in SHEET_REF_ATTRS:
+            if attr in (STYLE_NAME_ATTR, STYLE_DISPLAY_NAME):
+                continue  # a page style named after its sheet, no reference
+            if not is_sheet_ref_attr(attr, value):
                 errors.append(
                     f"{member}: marked sheet name referenced in unsupported "
                     f"attribute {_pretty_tag(attr)} of {_pretty_tag(el.tag)} "
@@ -543,12 +586,18 @@ def _lint_sheet_rename_envelope(root, member, errors):
             residue = value
             for name in sorted(marked, key=len, reverse=True):
                 residue = residue.replace("'" + escape_sheet_name(name) + "'", "\x00")
-            for name in hits:
-                if name in residue:
-                    errors.append(
-                        f"{member}: unquoted reference to marked sheet name "
-                        f"{name!r} in {_pretty_tag(attr)} (value {value!r})"
-                    )
+            unquoted = [name for name in hits if name in residue]
+            for name in unquoted:
+                errors.append(
+                    f"{member}: unquoted reference to marked sheet name "
+                    f"{name!r} in {_pretty_tag(attr)} (value {value!r})"
+                    + ("; write it as #'_Name'.A1" if attr == XLINK_HREF else "")
+                )
+            if (attr == XLINK_HREF and not unquoted
+                    and not SHEET_LINK_RE.fullmatch(value)):
+                errors.append(
+                    f"{member}: link to a marked sheet without a cell "
+                    f"(value {value!r}); Calc opens only #'_Name'.A1")
 
 
 def analyze_document(odf_path):
@@ -562,14 +611,17 @@ def analyze_document(odf_path):
         if "content.xml" not in names:
             errors.append("content.xml missing from the document")
             return units, errors, warnings
+        marked = []
         for member in ("content.xml", "styles.xml"):
             if member not in names:
                 continue
             root = parse_xml_bytes(zf.read(member))
+            if member == "content.xml":
+                marked = marked_sheet_names(root)
             _walk(root, member, "", units, errors, warnings,
                   member == "content.xml")
             _lint_marked_attributes(root, member, warnings)
-            _lint_sheet_rename_envelope(root, member, errors)
+            _lint_sheet_rename_envelope(root, member, marked, errors)
 
     by_normalized = {}
     for unit in units:

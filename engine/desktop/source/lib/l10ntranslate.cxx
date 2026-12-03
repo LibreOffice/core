@@ -39,20 +39,24 @@ constexpr const char* FO_NS = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-comp
 constexpr const char* CALCEXT_NS
     = "urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0";
 constexpr const char* CONFIG_NS = "urn:oasis:names:tc:opendocument:xmlns:config:1.0";
+constexpr const char* XLINK_NS = "http://www.w3.org/1999/xlink";
 
 // The closed set of attributes that may reference a sheet by name; renaming a
 // marked sheet rewrites exactly these (the extractor lint in online enforces
-// that marked names appear nowhere else).
+// that marked names appear nowhere else).  xlink:href counts only when it
+// links inside the document.
 struct SheetRefAttr
 {
     const char* pNsHref;
     const char* pLocalName;
+    bool bInDocumentLinkOnly;
 };
 constexpr SheetRefAttr aSheetRefAttrs[] = {
-    { TABLE_NS, "base-cell-address" },
-    { STYLE_NS, "base-cell-address" },
-    { CALCEXT_NS, "target-range-address" },
-    { CALCEXT_NS, "base-cell-address" },
+    { TABLE_NS, "base-cell-address", false },
+    { STYLE_NS, "base-cell-address", false },
+    { CALCEXT_NS, "target-range-address", false },
+    { CALCEXT_NS, "base-cell-address", false },
+    { XLINK_NS, "href", true },
 };
 
 OUString toFileURL(const OUString& rPathOrUrl)
@@ -868,7 +872,7 @@ void rewriteSheetRefAttrs(xmlNodePtr pNode, const std::vector<SheetRename>& rRen
         for (const SheetRefAttr& rAttr : aSheetRefAttrs)
         {
             const OString aValue = getNsAttr(pChild, rAttr.pNsHref, rAttr.pLocalName);
-            if (aValue.isEmpty())
+            if (aValue.isEmpty() || (rAttr.bInDocumentLinkOnly && !aValue.startsWith("#")))
                 continue;
             const OString aNew = rewriteSheetRefs(aValue, rRenames);
             if (aNew != aValue)
