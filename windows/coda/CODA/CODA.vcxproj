@@ -215,6 +215,7 @@
     <ClCompile Include="..\..\..\common\Crypto-stub.cpp" />
     <ClCompile Include="..\..\..\common\FileUtil-windows.cpp" />
     <ClCompile Include="..\..\..\common\FileUtil.cpp" />
+    <ClCompile Include="..\..\..\common\HyperlinkPolicy-windows.cpp" />
     <ClCompile Include="..\..\..\common\Log-common.cpp" />
     <ClCompile Include="..\..\..\common\Log-windows.cpp" />
     <ClCompile Include="..\..\..\common\MobileApp.cpp" />

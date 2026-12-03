@@ -44,6 +44,8 @@ class HyperlinkPolicyTests: public CppUnit::TestFixture {
         LOK_ASSERT(!HyperlinkPolicy::isWebOrMailAddress("ftp://ftp.example.org/a.txt"));
         LOK_ASSERT(!HyperlinkPolicy::isWebOrMailAddress("www.example.org"));
         LOK_ASSERT(!HyperlinkPolicy::isWebOrMailAddress(""));
+        LOK_ASSERT(!HyperlinkPolicy::isWebOrMailAddress("http"));
+        LOK_ASSERT(!HyperlinkPolicy::isWebOrMailAddress("mailto"));
     }
 };
 

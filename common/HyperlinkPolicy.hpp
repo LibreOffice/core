@@ -13,6 +13,7 @@
 
 #include <common/Util.hpp>
 
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -21,9 +22,18 @@ namespace HyperlinkPolicy
 {
 inline bool isWebOrMailAddress(std::string_view address)
 {
-    const std::string scheme = Util::toLower(std::string(address.substr(0, address.find(':'))));
+    const std::size_t colon = address.find(':');
+    if (colon == std::string_view::npos)
+        return false;
+    const std::string scheme = Util::toLower(std::string(address.substr(0, colon)));
     return scheme == "https" || scheme == "http" || scheme == "mailto";
 }
+
+#ifdef _WIN32
+/// The file that path names, after following shortcuts, or nothing when the desktop would not
+/// open it.
+std::optional<std::wstring> openableLocalFile(const std::wstring& path);
+#endif
 } // namespace HyperlinkPolicy
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

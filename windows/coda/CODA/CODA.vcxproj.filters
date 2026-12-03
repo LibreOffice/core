@@ -29,6 +29,9 @@
     <ClCompile Include="..\..\..\common\FileUtil.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\common\HyperlinkPolicy-windows.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\common\Log-common.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

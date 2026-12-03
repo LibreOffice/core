@@ -78,6 +78,7 @@
 #include <common/FailurePage.hpp>
 #include <common/FileExtensions.hpp>
 #include <common/FileUtil.hpp>
+#include <common/HyperlinkPolicy.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/LangUtil.hpp>
 #include <common/Protocol.hpp>
@@ -803,7 +804,7 @@ static void send2JS(const DocumentTab& tab, const char* buffer, int length)
 // parsed, is returned unchanged.
 static std::string fileUriToWindowsPath(const std::string& uri)
 {
-    if (!uri.starts_with("file:"))
+    if (Util::toLower(uri.substr(0, 5)) != "file:")
         return uri;
 
     try
@@ -1636,12 +1637,26 @@ std::string generate_html_format(const std::string& html)
     return build_header(startHtml, endHtml, startFrag, endFrag) + content;
 }
 
-static void do_open_hyperlink(HWND hWnd, std::wstring url)
+static void do_open_hyperlink(HWND hWnd, const std::wstring& url)
 {
-    // For file: URIs hand ShellExecute a native (UNC-aware) Windows path; other
-    // schemes (http:, mailto:, ...) pass through unchanged.
-    const std::wstring target =
-        Util::string_to_wide_string(fileUriToWindowsPath(Util::wide_string_to_string(url)));
+    const std::string address = Util::wide_string_to_string(url);
+    std::wstring target;
+    if (HyperlinkPolicy::isWebOrMailAddress(address))
+        target = url;
+    else if (Util::toLower(address.substr(0, 5)) == "file:")
+    {
+        std::optional<std::wstring> file = HyperlinkPolicy::openableLocalFile(
+            Util::string_to_wide_string(fileUriToWindowsPath(address)));
+        if (!file)
+            return;
+        target = std::move(*file);
+    }
+    else
+    {
+        LOG_WRN("link: not opened: " << address);
+        return;
+    }
+
     ShellExecuteW(hWnd, NULL, target.c_str(), NULL, NULL, SW_SHOW);
 }
 
