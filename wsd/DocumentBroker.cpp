@@ -4494,6 +4494,21 @@ void DocumentBroker::continueActivityAfterUpload()
     }
 }
 
+namespace
+{
+std::string withoutAccessToken(const std::string& url)
+{
+    Poco::URI uri(url);
+    Poco::URI::QueryParameters queryParams = uri.getQueryParameters();
+    queryParams.erase(std::remove_if(queryParams.begin(), queryParams.end(),
+                                     [](const std::pair<std::string, std::string>& pair)
+                                     { return pair.first == "access_token"; }),
+                      queryParams.end());
+    uri.setQueryParameters(queryParams);
+    return uri.toString();
+}
+} // namespace
+
 void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadResult& uploadResult)
 {
     ASSERT_CORRECT_THREAD();
@@ -4571,17 +4586,7 @@ void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadRe
 
         // encode the name
         const std::string& filename = uploadResult.getSaveAsName();
-        auto uri = Poco::URI(uploadResult.getSaveAsUrl());
-
-        // Remove the access_token, which belongs to the renaming user.
-        Poco::URI::QueryParameters queryParams = uri.getQueryParameters();
-        queryParams.erase(std::remove_if(queryParams.begin(), queryParams.end(),
-                                         [](const std::pair<std::string, std::string>& pair)
-                                         { return pair.first == "access_token"; }),
-                          queryParams.end());
-        uri.setQueryParameters(queryParams);
-
-        const std::string url = uri.toString();
+        const std::string url = withoutAccessToken(uploadResult.getSaveAsUrl());
         std::string encodedName = Uri::encode(filename);
         std::ostringstream oss;
         oss << "renamefile: " "filename=" << encodedName << " url=" << url;
@@ -4615,8 +4620,12 @@ void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadRe
             const std::string fileExtension = Poco::Path(_filename).getExtension();
             if (Util::iequal(fileExtension, "csv") || Util::iequal(fileExtension, "txt"))
             {
-                broadcastMessageToOthers(
-                    "warn: " + oss.str() + " username=" + session->getUserName(), session);
+                std::ostringstream warning;
+                warning << "warn: " << (_uploadRequest->isExport() ? "exportas:" : "saveas:")
+                        << " url=" << withoutAccessToken(url)
+                        << " filename=" << encodedName << " xfilename=" << filenameAnonym
+                        << " username=" << session->getUserName();
+                broadcastMessageToOthers(warning.str(), session);
             }
         }
         else
