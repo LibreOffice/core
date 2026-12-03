@@ -546,12 +546,20 @@ JSDialog.iconView = function (
 	// while the entry at each position stays the same. If the entries
 	// have shifted since the last render (e.g. the Theme dialog reopens
 	// with a different document theme at position 0), every cached image
-	// would be paired with the wrong label. Drop stale images when the
-	// entry texts or tooltips change.
+	// would be paired with the wrong label. A view can also be refilled
+	// with the same texts and new images. Drop stale images when the
+	// entry texts, tooltips or image checksums change.
 	const signature =
 		data.entries ?
 			data.entries
-				.map((e: IconViewEntry) => (e.text || '') + '\t' + (e.tooltip || ''))
+				.map(
+					(e: IconViewEntry) =>
+						(e.text || '') +
+						'\t' +
+						(e.tooltip || '') +
+						'\t' +
+						(e.imagechecksum || ''),
+				)
 				.join('|')
 		:	'';
 	const cache = builder.rendersCache[data.id];
