@@ -519,6 +519,12 @@ public:
     /// rDocShell
     static void notifyAllViewsCellRangeInventoryInvalidation(const ScDocShell& rDocShell,
                                                              SCTAB nTab);
+    /**
+     * Emits a COKitCallbackType::SHEET_INVENTORY_DELTA with rDelta to all
+     * views of rDocShell
+     */
+    static void notifyAllViewsSheetInventoryDelta(const ScDocShell& rDocShell,
+                                                  const OString& rDelta);
     /// Drops the cached accumulated column or row positions of sheet nTab from index nStart on,
     /// in every view of the document of pForViewShell. The next position lookup recomputes them
     /// from the document.

@@ -18,6 +18,7 @@
 #include <rtl/string.hxx>
 #include <rtl/ustring.hxx>
 
+#include <cstddef>
 #include <map>
 #include <string_view>
 
@@ -78,6 +79,8 @@ using MergedCellRanges = std::map<ScAddress, ScRange>;
  */
 using DynamicArrayRangeEntries = std::map<ScAddress, DynamicArrayRangeEntry>;
 
+struct SheetInventoryChanges;
+
 /**
  * The cell ranges of interest in one sheet.
  */
@@ -89,12 +92,62 @@ struct SheetRangeInventory
     DynamicArrayRangeEntries aDynamicArrays;
 
     bool operator==(const SheetRangeInventory&) const = default;
+
+    /** Collect the entries that differ between this inventory and rNew. */
+    SheetInventoryChanges collectChanges(const SheetRangeInventory& rNew) const;
 };
 
 /**
  * The inventory of every sheet that has any ranges of interest, keyed by sheet index.
  */
 using DocumentRangeInventory = std::map<SCTAB, SheetRangeInventory>;
+
+/**
+ * One changed entry.  pOld is null for a new entry, and pNew is null for a
+ * removed one.
+ */
+template <typename Entry> struct EntryChange
+{
+    const Entry* pOld = nullptr;
+    const Entry* pNew = nullptr;
+};
+
+/**
+ * The changed entries of one kind, by the key of the entry.
+ */
+template <typename Entries>
+using EntryChanges
+    = std::map<typename Entries::key_type, EntryChange<typename Entries::mapped_type>>;
+
+/**
+ * The entries of a sheet that differ between two inventories.  It points
+ * into both inventories, so it must not outlive them.
+ */
+struct SheetInventoryChanges
+{
+    EntryChanges<TableRangeEntries> aTables;
+    EntryChanges<SparklineGroupRangeEntries> aSparklineGroups;
+    EntryChanges<MergedCellRanges> aMergedCells;
+    EntryChanges<DynamicArrayRangeEntries> aDynamicArrays;
+
+    /** Test whether no entry has changed. */
+    bool empty() const;
+
+    /** Count the changed entries. */
+    std::size_t size() const;
+
+    /**
+     * Write the changes as a delta of sheet nTab: a new entry whole, a
+     * changed entry with its changed values only, and a removed entry as
+     * null.
+     */
+    void write(tools::JsonWriter& rWriter, SCTAB nTab) const;
+};
+
+/**
+ * The changes of every sheet that has any, keyed by sheet index.
+ */
+using DocumentInventoryChanges = std::map<SCTAB, SheetInventoryChanges>;
 
 /**
  * Write a range as [startCol, startRow, endCol, endRow] under aName.
@@ -143,9 +196,13 @@ DynamicArrayRangeEntries collectDynamicArrayRangeEntries(const ScDocument& rDoc,
 void writeCellRangeInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB nTab);
 
 /**
- * Write what differs between two inventories of sheet nTab: a new entry
- * whole, a changed entry with its changed values only, and a removed entry
- * as null.
+ * Collect the entries that differ between two inventories of a document.
+ */
+DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentRangeInventory& rOld,
+                                                         const DocumentRangeInventory& rNew);
+
+/**
+ * Write what differs between two inventories of sheet nTab.
  */
 SC_DLLPUBLIC void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
                                            const SheetRangeInventory& rOld,

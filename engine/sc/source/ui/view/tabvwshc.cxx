@@ -702,22 +702,34 @@ void ScTabViewShell::notifyAllViewsSheetGeomInvalidation(const SfxViewShell* pFo
     }
 }
 
-void ScTabViewShell::notifyAllViewsCellRangeInventoryInvalidation(const ScDocShell& rDocShell,
-                                                                  SCTAB nTab)
+/** Send a callback to all views of rDocShell. */
+static void notifyAllViews(const ScDocShell& rDocShell, COKitCallbackType eType,
+                           const OString& rPayload)
 {
     if (!comphelper::COKit::isActive())
         return;
 
-    const OString aPayload = "part=" + OString::number(nTab);
     SfxViewShell* pViewShell = SfxViewShell::GetFirst();
     while (pViewShell)
     {
         ScTabViewShell* pTabViewShell = dynamic_cast<ScTabViewShell*>(pViewShell);
         if (pTabViewShell && pTabViewShell->GetViewData().GetDocShell() == &rDocShell)
-            pViewShell->viewCallback(COKitCallbackType::INVALIDATE_CELL_RANGE_INVENTORY,
-                                     aPayload);
+            pViewShell->viewCallback(eType, rPayload);
         pViewShell = SfxViewShell::GetNext(*pViewShell);
     }
+}
+
+void ScTabViewShell::notifyAllViewsCellRangeInventoryInvalidation(const ScDocShell& rDocShell,
+                                                                  SCTAB nTab)
+{
+    const OString aPayload = "part=" + OString::number(nTab);
+    notifyAllViews(rDocShell, COKitCallbackType::INVALIDATE_CELL_RANGE_INVENTORY, aPayload);
+}
+
+void ScTabViewShell::notifyAllViewsSheetInventoryDelta(const ScDocShell& rDocShell,
+                                                       const OString& rDelta)
+{
+    notifyAllViews(rDocShell, COKitCallbackType::SHEET_INVENTORY_DELTA, rDelta);
 }
 
 void ScTabViewShell::invalidateAllViewsKitPositions(const SfxViewShell* pForViewShell,

@@ -294,6 +294,12 @@ void ScTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             m_aCellRangeInventoryInvalidations.emplace_back(pPayload);
         }
         break;
+        case COKitCallbackType::SHEET_INVENTORY_DELTA:
+        {
+            std::stringstream aStream(pPayload);
+            boost::property_tree::read_json(aStream, m_aSheetInventoryDeltas.emplace_back());
+        }
+        break;
         case COKitCallbackType::CELL_SELECTION:
         {
             m_aCellSelection.clear();

@@ -381,7 +381,10 @@ public:
      */
     void snapshotCellRangeInventory();
 
-    /// Tells every view which sheets' inventory differs from the snapshot, and renews it.
+    /**
+     * Notifies every view of what changed in the inventory of each sheet
+     * since the snapshot, and renews it.
+     */
     void notifyCellRangeInventoryChanges();
 
     /// Repaint the ranges that array formulas filled or left since the last call, and notify

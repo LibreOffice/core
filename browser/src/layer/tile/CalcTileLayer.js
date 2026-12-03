@@ -132,6 +132,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			this.requestSheetGeometryData(flags);
 		} else if (textMsg.startsWith('invalidatecellrangeinventory:')) {
 			this._onInvalidateCellRangeInventoryMsg(textMsg);
+		} else if (textMsg.startsWith('sheetinventorydelta:')) {
+			this._onSheetInventoryDeltaMsg(textMsg);
 		} else if (textMsg.startsWith('cellselection:')) {
 			this._onCellSelectionMsg(textMsg);
 		} else if (textMsg.startsWith('cellviewselection:')) {
@@ -159,6 +161,31 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			this.requestCellRangeInventory(part);
 		else
 			this._cellRangeMarkerSection.clearSheetCellRanges(part);
+	},
+
+	/**
+	 * The cell range inventory of a sheet changed, and the message holds the
+	 * change. The selected sheet merges it into its stored cell ranges, and
+	 * is fetched again when it has none or the change does not fit them.
+	 * Another sheet drops its stored cell ranges and is fetched when the view
+	 * switches to it.
+	 */
+	_onSheetInventoryDeltaMsg: function (textMsg) {
+		const delta = JSON.parse(textMsg.substring('sheetinventorydelta:'.length));
+		if (!delta || typeof delta.part !== 'number')
+			return;
+
+		const part = delta.part;
+		if (part !== this._selectedPart) {
+			this._cellRangeMarkerSection.clearSheetCellRanges(part);
+			return;
+		}
+
+		const changes = CellRangeMarkerSection.toSheetInventoryDelta(delta);
+		if (this._cellRangeMarkerSection.mergeSheetInventoryDelta(part, changes))
+			this._cellRangeMarkerSection.showTableMarkers(part);
+		else
+			this.requestCellRangeInventory(part);
 	},
 
 	reportViewOptions() {
@@ -658,32 +685,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		if (!inventory || typeof inventory.part !== 'number')
 			return;
 
-		// Each kind is an object of entries by key.
-		const tables = new Map();
-		for (const [name, table] of Object.entries(inventory.tables)) {
-			const range = this._cellRangeToBounds(table.range);
-			tables.set(name, { range: range, editable: table.editable });
-		}
-
-		const sparklineGroups = new Map();
-		for (const [uuid, group] of Object.entries(inventory.sparklineGroups)) {
-			const ranges = [];
-			for (const range of group.ranges)
-				ranges.push(this._cellRangeToBounds(range));
-			sparklineGroups.set(uuid, { ranges: ranges });
-		}
-
-		const mergedCells = new Map();
-		for (const [origin, mergedCell] of Object.entries(inventory.mergedCells)) {
-			const range = this._cellRangeToBounds(mergedCell.range);
-			mergedCells.set(origin, { range: range });
-		}
-
-		this._cellRangeMarkerSection.setSheetCellRanges(inventory.part, {
-			tables: tables,
-			sparklineGroups: sparklineGroups,
-			mergedCells: mergedCells
-		});
+		const ranges = CellRangeMarkerSection.toSheetCellRanges(inventory);
+		this._cellRangeMarkerSection.setSheetCellRanges(inventory.part, ranges);
 
 		if (inventory.part === this._selectedPart)
 			this._cellRangeMarkerSection.showTableMarkers(inventory.part);

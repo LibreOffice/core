@@ -1538,6 +1538,7 @@ callback (gpointer pData)
     case COKitCallbackType::CELL_VIEW_SELECTION:
     case COKitCallbackType::CELL_CURSOR_STATE:
     case COKitCallbackType::LINKED_FILES_CHANGED:
+    case COKitCallbackType::SHEET_INVENTORY_DELTA:
     {
         // TODO: Implement me
         break;

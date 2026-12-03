@@ -38,6 +38,7 @@
 #include <svx/postattr.hxx>
 #include <svx/svxids.hrc>
 #include <tools/gen.hxx>
+#include <tools/json_writer.hxx>
 #include <unotools/configmgr.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/virdev.hxx>
@@ -125,6 +126,12 @@ void ScDocShell::handleMatrixFormulaChanges()
         notifyCellRangeInventoryChanges();
 }
 
+namespace
+{
+/** The largest number of changed entries of a sheet that is sent as a delta. */
+constexpr std::size_t MAX_SHEET_INVENTORY_DELTA_ENTRIES = 100;
+}
+
 void ScDocShell::snapshotCellRangeInventory()
 {
     if (!m_oCellRangeInventory)
@@ -138,30 +145,27 @@ void ScDocShell::notifyCellRangeInventoryChanges()
 
     const auto& rOld = *m_oCellRangeInventory;
     sc::DocumentRangeInventory aNew = sc::collectDocumentRangeInventory(*m_pDocument);
-    if (aNew == rOld)
+    const sc::DocumentInventoryChanges aChanges = sc::collectDocumentInventoryChanges(rOld, aNew);
+    if (aChanges.empty())
         return;
 
+    for (const auto& [nTab, rSheetChanges] : aChanges)
+    {
+        if (rSheetChanges.size() > MAX_SHEET_INVENTORY_DELTA_ENTRIES)
+        {
+            // The delta would be large.  Have the clients fetch the full sheet
+            // inventory again.
+            ScTabViewShell::notifyAllViewsCellRangeInventoryInvalidation(*this, nTab);
+            continue;
+        }
 
-    // Collect the indices of sheets whose inventory has changed since the
-    // last client snapshot.
-    std::vector<SCTAB> aChangedTabs;
-    for (const auto& [nTab, rEntries] : rOld)
-    {
-        auto it = aNew.find(nTab);
-        if (it == aNew.end() || it->second != rEntries)
-            // entries either removed or changed
-            aChangedTabs.push_back(nTab);
-    }
-    for (const auto& [nTab, rEntries] : aNew)
-    {
-        if (!rOld.contains(nTab))
-            // The sheet has gained its first entry.
-            aChangedTabs.push_back(nTab);
+        tools::JsonWriter aWriter;
+        rSheetChanges.write(aWriter, nTab);
+        const OString aDelta = aWriter.finishAndGetAsOString();
+        ScTabViewShell::notifyAllViewsSheetInventoryDelta(*this, aDelta);
     }
 
     m_oCellRangeInventory = std::move(aNew);
-    for (SCTAB nTab : aChangedTabs)
-        ScTabViewShell::notifyAllViewsCellRangeInventoryInvalidation(*this, nTab);
 }
 
 void ScDocShell::PostPaint( SCCOL nStartCol, SCROW nStartRow, SCTAB nStartTab,

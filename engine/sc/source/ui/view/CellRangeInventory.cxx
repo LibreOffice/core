@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <set>
 #include <string_view>
 
 namespace sc
@@ -124,17 +125,13 @@ void putEntries(tools::JsonWriter& rWriter, std::string_view aKind, const Entrie
     }
 }
 
-// Write the entries of one kind that differ between rOld and rNew under
-// aKind.  Write nothing when none does.
+/** Collect the entries of one kind that differ between rOld and rNew. */
 template <typename Entries>
-void putChangedEntries(tools::JsonWriter& rWriter, std::string_view aKind, const Entries& rOld,
-                       const Entries& rNew)
+EntryChanges<Entries> collectEntryChanges(const Entries& rOld, const Entries& rNew)
 {
-    if (rOld == rNew)
-        return;
+    EntryChanges<Entries> aChanges;
 
-    const auto aKindNode = rWriter.startNode(aKind);
-
+    // Go through all new entries and compare them against the old entries.
     for (const auto& [rKey, rEntry] : rNew)
     {
         const auto itOld = rOld.find(rKey);
@@ -143,15 +140,52 @@ void putChangedEntries(tools::JsonWriter& rWriter, std::string_view aKind, const
             // Nothing changed - skip it
             continue;
 
-        const auto aEntryNode = rWriter.startNode(toKey(rKey));
-        putChangedValues(rWriter, pOldEntry, rEntry);
+        aChanges[rKey] = { pOldEntry, &rEntry };
     }
 
+    // Collect removed entries in the new collection.
     for (const auto& [rKey, rEntry] : rOld)
     {
         if (!rNew.contains(rKey))
-            rWriter.putNull(toKey(rKey));
+            aChanges[rKey] = { &rEntry, nullptr };
     }
+
+    return aChanges;
+}
+
+/**
+ * Write the changed entries of one kind under aKind.  Write nothing when
+ * there is none.
+ */
+template <typename Changes>
+void putEntryChanges(tools::JsonWriter& rWriter, std::string_view aKind, const Changes& rChanges)
+{
+    if (rChanges.empty())
+        return;
+
+    const auto aKindNode = rWriter.startNode(aKind);
+    for (const auto& [rKey, rChange] : rChanges)
+    {
+        if (!rChange.pNew)
+        {
+            rWriter.putNull(toKey(rKey));
+            continue;
+        }
+
+        const auto aEntryNode = rWriter.startNode(toKey(rKey));
+        putChangedValues(rWriter, rChange.pOld, *rChange.pNew);
+    }
+}
+
+/**
+ * Get the inventory of sheet nTab, which is empty when the sheet has no
+ * entry.
+ */
+const SheetRangeInventory& getSheetInventory(const DocumentRangeInventory& rInventory, SCTAB nTab)
+{
+    static const SheetRangeInventory aEmpty;
+    const auto it = rInventory.find(nTab);
+    return it == rInventory.end() ? aEmpty : it->second;
 }
 
 // Test whether the cells of rRange can be edited.
@@ -324,15 +358,64 @@ void writeCellRangeInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB
     putEntries(rWriter, "dynamicArrays", collectDynamicArrayRangeEntries(rDoc, nTab));
 }
 
-void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
-                              const SheetRangeInventory& rOld, const SheetRangeInventory& rNew)
+bool SheetInventoryChanges::empty() const { return size() == 0; }
+
+std::size_t SheetInventoryChanges::size() const
+{
+    std::size_t nCount = aTables.size();
+    nCount += aSparklineGroups.size();
+    nCount += aMergedCells.size();
+    nCount += aDynamicArrays.size();
+    return nCount;
+}
+
+void SheetInventoryChanges::write(tools::JsonWriter& rWriter, SCTAB nTab) const
 {
     rWriter.put("part", static_cast<sal_Int32>(nTab));
 
-    putChangedEntries(rWriter, "tables", rOld.aTables, rNew.aTables);
-    putChangedEntries(rWriter, "sparklineGroups", rOld.aSparklineGroups, rNew.aSparklineGroups);
-    putChangedEntries(rWriter, "mergedCells", rOld.aMergedCells, rNew.aMergedCells);
-    putChangedEntries(rWriter, "dynamicArrays", rOld.aDynamicArrays, rNew.aDynamicArrays);
+    putEntryChanges(rWriter, "tables", aTables);
+    putEntryChanges(rWriter, "sparklineGroups", aSparklineGroups);
+    putEntryChanges(rWriter, "mergedCells", aMergedCells);
+    putEntryChanges(rWriter, "dynamicArrays", aDynamicArrays);
+}
+
+SheetInventoryChanges SheetRangeInventory::collectChanges(const SheetRangeInventory& rNew) const
+{
+    SheetInventoryChanges aChanges;
+    aChanges.aTables = collectEntryChanges(aTables, rNew.aTables);
+    aChanges.aSparklineGroups = collectEntryChanges(aSparklineGroups, rNew.aSparklineGroups);
+    aChanges.aMergedCells = collectEntryChanges(aMergedCells, rNew.aMergedCells);
+    aChanges.aDynamicArrays = collectEntryChanges(aDynamicArrays, rNew.aDynamicArrays);
+    return aChanges;
+}
+
+DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentRangeInventory& rOld,
+                                                         const DocumentRangeInventory& rNew)
+{
+    // Collect the index of every sheet that either inventory holds.
+    std::set<SCTAB> aTabs;
+    for (const auto& [nTab, rSheet] : rOld)
+        aTabs.insert(nTab);
+    for (const auto& [nTab, rSheet] : rNew)
+        aTabs.insert(nTab);
+
+    DocumentInventoryChanges aChanges;
+    for (SCTAB nTab : aTabs)
+    {
+        const SheetRangeInventory& rOldSheet = getSheetInventory(rOld, nTab);
+        const SheetRangeInventory& rNewSheet = getSheetInventory(rNew, nTab);
+        SheetInventoryChanges aSheetChanges = rOldSheet.collectChanges(rNewSheet);
+        if (!aSheetChanges.empty())
+            aChanges[nTab] = std::move(aSheetChanges);
+    }
+
+    return aChanges;
+}
+
+void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
+                              const SheetRangeInventory& rOld, const SheetRangeInventory& rNew)
+{
+    rOld.collectChanges(rNew).write(rWriter, nTab);
 }
 
 } // namespace sc

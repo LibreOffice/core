@@ -1430,7 +1430,21 @@ enum class COKitCallbackType
      * file. The payload is an empty JSON object, {}; getLinkedFiles() gives
      * the files the document links to now.
      */
-    LINKED_FILES_CHANGED = 87
+    LINKED_FILES_CHANGED = 87,
+
+    /**
+     * This is Calc specific. What changed in the cell range inventory of a
+     * sheet, in the structure of the commandValues of
+     * .uno:CellRangeInventory, e.g. '{"part": 0, "tables": {"Table1":
+     * {"editable": false}, "Table2": null}}'. A new entry has all its
+     * values, a changed entry has only the changed ones, and a null value
+     * removes the entry. An unchanged kind is not included.
+     *
+     * Pushed to every view of the document, once per changed sheet, in
+     * place of COKitCallbackType::INVALIDATE_CELL_RANGE_INVENTORY unless the
+     * change is large.
+     */
+    SHEET_INVENTORY_DELTA = 88
 };
 
 enum class COKitKeyEventType
@@ -1632,6 +1646,8 @@ static inline const char* kitCallbackTypeToString(COKitCallbackType eType)
         return "KIT_CALLBACK_CELL_CURSOR_STATE";
     case COKitCallbackType::LINKED_FILES_CHANGED:
         return "KIT_CALLBACK_LINKED_FILES_CHANGED";
+    case COKitCallbackType::SHEET_INVENTORY_DELTA:
+        return "KIT_CALLBACK_SHEET_INVENTORY_DELTA";
     }
 
     assert(!"Unknown COKitCallbackType type.");

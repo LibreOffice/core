@@ -558,6 +558,7 @@ void CallbackFlushHandler::queue(const COKitCallbackType type, CallbackData& aCa
         case COKitCallbackType::CELL_SELECTION:
         case COKitCallbackType::CELL_VIEW_SELECTION:
         case COKitCallbackType::CELL_CURSOR_STATE:
+        case COKitCallbackType::SHEET_INVENTORY_DELTA:
             SAL_INFO("kit", "Elide event in background save mode");
             return;
         default:

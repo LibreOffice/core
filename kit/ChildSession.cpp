@@ -7584,8 +7584,11 @@ void ChildSession::rememberEventsForInactiveUser(const COKitCallbackType type,
     }
     else if (type == COKitCallbackType::REDLINE_TABLE_SIZE_CHANGED ||
              type == COKitCallbackType::REDLINE_TABLE_ENTRY_MODIFIED ||
-             type == COKitCallbackType::COMMENT)
+             type == COKitCallbackType::COMMENT ||
+             type == COKitCallbackType::INVALIDATE_CELL_RANGE_INVENTORY ||
+             type == COKitCallbackType::SHEET_INVENTORY_DELTA)
     {
+        // Each of these changes what the client holds, so all of them are replayed, in order.
         _stateRecorder.recordEventSequence(type, payload);
     }
 }
@@ -8180,6 +8183,9 @@ void ChildSession::loKitCallback(const COKitCallbackType type, const std::string
         break;
     case COKitCallbackType::INVALIDATE_CELL_RANGE_INVENTORY:
         sendTextFrame("invalidatecellrangeinventory: " + payload);
+        break;
+    case COKitCallbackType::SHEET_INVENTORY_DELTA:
+        sendTextFrame("sheetinventorydelta: " + payload);
         break;
     case COKitCallbackType::DOCUMENT_BACKGROUND_COLOR:
         sendTextFrame("documentbackgroundcolor: " + payload);
