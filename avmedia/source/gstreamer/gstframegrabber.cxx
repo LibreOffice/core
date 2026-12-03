@@ -110,9 +110,9 @@ uno::Reference< graphic::XGraphic > SAL_CALL FrameGrabber::grabFrame( double fMe
     GstBuffer *pBuf = nullptr;
     GstCaps *pCaps = nullptr;
 
-    // synchronously fetch the frame
+    // Fetch the frame synchronously, but don't wait forever for media that never prerolls.
     GstSample *pSample = nullptr;
-    g_signal_emit_by_name( pSink, "pull-preroll", &pSample, nullptr );
+    g_signal_emit_by_name( pSink, "try-pull-preroll", 5 * GST_SECOND, &pSample, nullptr );
 
     if( pSample )
     {
@@ -151,6 +151,9 @@ uno::Reference< graphic::XGraphic > SAL_CALL FrameGrabber::grabFrame( double fMe
         xRet = Graphic( aBmp ).GetXGraphic();
     }
 
+    if( pSample )
+        gst_sample_unref( pSample );
+    g_object_unref( pSink );
     return xRet;
 }
 
