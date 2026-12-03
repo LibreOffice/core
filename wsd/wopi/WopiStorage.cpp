@@ -1312,6 +1312,17 @@ std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lock
             StorageBase::UploadResult res =
                 handleUploadToStorageResponse(details, httpResponse->getBody());
 
+            // Storage got what the file plugin passed, not the document as the kit saved it.
+            if (!pluginOutput.empty() && !isSaveAs && !isRename &&
+                res.getResult() == UploadResult::Result::FAILED && !res.isDefiniteFailure())
+            {
+                res.setFilePluginOutputHash(FileUtil::sha256Base64(pluginOutput));
+            }
+
+            // coolwsd had only the size of the document when the upload started.
+            if (!pluginOutput.empty())
+                res.setFilePluginOutputSize(size);
+
             // Storage now has what the plugin made of the document, which the plugin gets on the
             // way out next time. A Save As is another file.
             if (!pluginOutput.empty() && !isSaveAs &&

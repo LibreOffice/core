@@ -266,6 +266,18 @@ public:
 
         std::optional<std::chrono::seconds> getRetryAfter() const { return _retryAfter; }
 
+        /// The SHA-256, in base64, of what a file plugin made of the document, which the upload
+        /// sent instead. Empty without a file plugin.
+        void setFilePluginOutputHash(std::string hash) { _filePluginOutputHash = std::move(hash); }
+
+        const std::string& getFilePluginOutputHash() const { return _filePluginOutputHash; }
+
+        /// The size of what a file plugin made of the document, which the upload sent instead.
+        /// Unset without a file plugin.
+        void setFilePluginOutputSize(std::size_t size) { _filePluginOutputSize = size; }
+
+        std::optional<std::size_t> getFilePluginOutputSize() const { return _filePluginOutputSize; }
+
     private:
         std::string _saveAsName;
         std::string _saveAsUrl;
@@ -275,6 +287,8 @@ public:
         std::optional<std::chrono::seconds> _retryAfter;
         /// Whether we know for certain that the upload did not reach storage.
         bool _definiteFailure = false;
+        std::string _filePluginOutputHash;
+        std::optional<std::size_t> _filePluginOutputSize;
     };
 
     /// The state of an asynchronous request.

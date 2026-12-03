@@ -4616,6 +4616,8 @@ void DocumentBroker::handleUploadToStorageResponse(const StorageBase::UploadResu
     else
         _storageManager.markLastUploadResponseTime();
     _lastResortUploadFailed = _lastResortUpload && !lastUploadSuccessful;
+    if (const std::optional<std::size_t> pluginOutputSize = uploadResult.getFilePluginOutputSize())
+        _storageManager.setSizeAsUploaded(*pluginOutputSize);
 
     UNITWSD_CALL_INSTANCE(_unitWsd, onDocumentUploaded(lastUploadSuccessful));
 
@@ -4873,7 +4875,10 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
             // Our upload may have landed. Hash what we sent now, while the file
             // we sent it from is still on disk, so that we can tell our own
             // version from somebody else's when we ask storage what it holds.
-            _lastUploadedFileHash = FileUtil::sha256Base64(_storage->getRootFilePathUploading());
+            _lastUploadedFileHash = uploadResult.getFilePluginOutputHash();
+            if (_lastUploadedFileHash.empty())
+                _lastUploadedFileHash =
+                    FileUtil::sha256Base64(_storage->getRootFilePathUploading());
 
             // The host either never answered or asked us to come back later, so
             // it may still be writing what we sent. Give it a moment before

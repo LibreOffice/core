@@ -327,6 +327,135 @@ public:
     }
 };
 
+/// An upload through test/data/file-plugin-marker that storage writes but answers with 500 must
+/// not raise a conflict: storage holds the bytes that the plugin passed, so those, and not the
+/// document as the kit saved it, are what coolwsd compares with storage.
+class UnitWOPIFilePluginUploadLanded : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFailedUpload, WaitRecovery,
+               Done)
+    _phase;
+
+public:
+    UnitWOPIFilePluginUploadLanded()
+        : WopiTestServer("UnitWOPIFilePluginUploadLanded", markedDocument())
+        , _phase(Phase::Load)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-marker");
+        config.setUInt("per_document.min_time_between_saves_ms", 100);
+        config.setUInt("per_document.min_time_between_uploads_ms", 100);
+        config.setUInt("per_document.limit_store_failures", 3);
+        config.setBool("per_document.always_save_on_exit", false);
+    }
+
+    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
+                             Poco::JSON::Object::Ptr& fileInfo) override
+    {
+        fileInfo->set("SHA256", getFileContentSha256Base64());
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        if (getCountPutFile() == 1)
+        {
+            LOK_ASSERT_STATE(_phase, Phase::WaitFailedUpload);
+
+            // Write what the plugin passed, then fail the request, as a host does that gets as
+            // far as writing and then falls over on the way back.
+            TST_LOG("PutFile #1: writing the document, then answering 500");
+            setFileContent(getUploadedDocument());
+
+            TRANSITION_STATE(_phase, Phase::WaitRecovery);
+
+            return std::make_unique<http::Response>(http::StatusCode::InternalServerError);
+        }
+
+        TST_LOG("PutFile #" << getCountPutFile() << ": accepting");
+        return nullptr;
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Loaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Modified: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitModifiedStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitFailedUpload);
+        WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+
+        return true;
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("Error: [" << message << ']');
+
+        // The failed request is reported as a failed save. A conflict is not right: storage
+        // holds what we sent.
+        LOK_ASSERT_MESSAGE("Reported a conflict over our own upload: " + message,
+                           !message.starts_with("error: cmd=storage kind=documentconflict"));
+
+        return true;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("Uploaded: " << (success ? "success" : "failure") << ", PutFile count "
+                             << getCountPutFile());
+        if (!success)
+            return;
+
+        LOK_ASSERT_STATE(_phase, Phase::WaitRecovery);
+        TRANSITION_STATE(_phase, Phase::Done);
+
+        const std::string& stored = getFileContent();
+        LOK_ASSERT_MESSAGE("Expected the document as the plugin passed it: [" + stored + ']',
+                           stored.starts_with(std::string(Marker) + '\n') &&
+                               stored.find("aHello") != std::string::npos);
+
+        passTest("Recognized our own upload through the file plugin instead of a conflict");
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitFailedUpload:
+            case Phase::WaitRecovery:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 /// A save that the file plugin refuses is not uploaded, and the user who saved is told:
 /// test/data/file-plugin-out refuses "out" for "no-out". The document closes with the change
 /// reported as lost, and storage keeps the original.
@@ -679,6 +808,7 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginRename(),
         new UnitWOPIFilePluginLoadFail("Missing", TDOC "/file-plugin-missing"),
         new UnitWOPIFilePluginLoadFail("BadName", TDOC "/file-plugin-bad-name"),
+        new UnitWOPIFilePluginUploadLanded(),
         new UnitWOPIFilePluginSaveRefused(),
         new UnitWOPIFilePluginSaveRefusedNoRetry(),
         new UnitWOPIFilePluginSaveAsRefused(),
