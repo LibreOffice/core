@@ -46,6 +46,10 @@ EXCEPTION_DECL(StorageSpaceLowException,CoolException)
 /// connect to storage.
 EXCEPTION_DECL(StorageConnectionException,CoolException)
 
+/// The file plugin did not pass a downloaded document,
+/// so it cannot be loaded.
+EXCEPTION_DECL(FilePluginException,StorageConnectionException)
+
 /// A bad-request exception that is meant to signify,
 /// and translate into, an HTTP bad request.
 EXCEPTION_DECL(BadRequestException,CoolException)

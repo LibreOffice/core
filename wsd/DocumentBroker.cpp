@@ -3589,7 +3589,7 @@ DocumentBroker::NeedToUpload DocumentBroker::needToUploadToStorage() const
 
     if (isRefusedUpload())
     {
-        LOG_TRC("Not uploading: the host refused this file with 428, waiting for a newer save");
+        LOG_TRC("Not uploading: this file was refused, waiting for a newer save");
         return NeedToUpload::No;
     }
 
@@ -4606,7 +4606,15 @@ void DocumentBroker::handleUploadToStorageResponse(const StorageBase::UploadResu
     const bool previousUploadSuccessful = _storageManager.lastUploadSuccessful();
     LOG_TRC("lastUploadSuccessful: " << lastUploadSuccessful
                                      << ", previousUploadSuccessful: " << previousUploadSuccessful);
-    _storageManager.setLastUploadResult(lastUploadSuccessful);
+    // A Save As, an export or a rename that the file plugin refused says nothing about the
+    // document's own upload.
+    const bool refusedCopy =
+        uploadResult.getResult() == StorageBase::UploadResult::Result::FILE_PLUGIN_REFUSED &&
+        !_uploadRequest->isPutFile();
+    if (!refusedCopy)
+        _storageManager.setLastUploadResult(lastUploadSuccessful);
+    else
+        _storageManager.markLastUploadResponseTime();
     _lastResortUploadFailed = _lastResortUpload && !lastUploadSuccessful;
 
     UNITWSD_CALL_INSTANCE(_unitWsd, onDocumentUploaded(lastUploadSuccessful));
@@ -4790,6 +4798,25 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
 
             broadcastSaveResult(false, "Invalid or expired access token");
         }
+    }
+    else if (uploadResult.getResult() == StorageBase::UploadResult::Result::FILE_PLUGIN_REFUSED)
+    {
+        // The file plugin refused the user, not the file, so only that user is told.
+        const auto session = _uploadRequest->session();
+        LOG_WRN("The file plugin refused to upload docKey ["
+                << _docKey << "] for session [" << (session ? session->getId() : "closed")
+                << ']');
+        const bool documentUpload = _uploadRequest->isPutFile();
+        if (documentUpload)
+        {
+            _lastUploadDefinitelyFailed = true;
+            // A retry would send this file under whichever user can upload, so it waits for a
+            // newer save, as a file that the host refused with 428 does.
+            _refusedUploadFileTime = _uploadRequest->newFileModifiedLocalTime();
+        }
+
+        if (session)
+            session->sendTextFrameAndLogError("error: cmd=storage kind=savefailed");
     }
     else if (uploadResult.getResult() == StorageBase::UploadResult::Result::PRECONDITION)
     {

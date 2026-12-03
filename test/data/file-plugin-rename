@@ -1,0 +1,30 @@
+#!/bin/sh
+# A file plugin for UnitWOPIFilePlugin. It names a document whose name ends in .tdf without that
+# extension. Going out, it puts a line on top that says from which file in the jail the document
+# came, and so by which name the kit had it.
+# Usage: file-plugin-rename version |
+#        file-plugin-rename join SOURCE | file-plugin-rename name NAME |
+#        file-plugin-rename in SOURCE TARGET | file-plugin-rename out SOURCE TARGET NAME
+
+case "$1" in
+version)
+    echo protocol=1
+    echo commands=join name in out
+    ;;
+join)
+    ;;
+name)
+    case "$2" in
+    *.tdf) printf 'filename=%s\n' "${2%.tdf}" ;;
+    esac
+    ;;
+in)
+    cp -- "$2" "$3"
+    ;;
+out)
+    { printf 'saved-from=%s\n' "$(basename -- "$2")"; cat -- "$2"; } > "$3"
+    ;;
+*)
+    exit 2
+    ;;
+esac

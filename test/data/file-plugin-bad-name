@@ -1,0 +1,21 @@
+#!/bin/sh
+# A file plugin for UnitWOPIFilePlugin that names documents outside their directory, which
+# coolwsd must refuse.
+# Usage: file-plugin-bad-name version |
+#        file-plugin-bad-name join SOURCE | file-plugin-bad-name name NAME |
+#        file-plugin-bad-name in SOURCE TARGET | file-plugin-bad-name out SOURCE TARGET NAME
+
+case "$1" in
+version)
+    echo protocol=1
+    echo commands=join name in out
+    ;;
+join)
+    ;;
+name)
+    echo 'filename=../escaped'
+    ;;
+*)
+    cp -- "$2" "$3"
+    ;;
+esac

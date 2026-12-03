@@ -1,0 +1,690 @@
+/* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4; fill-column: 100 -*- */
+/*
+ * Copyright the Collabora Online contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/*
+ * Unit tests for the file plugin that documents pass through between WOPI storage and the kit.
+ */
+
+#include <config.h>
+
+#include <WopiTestServer.hpp>
+
+#include <common/Common.hpp>
+#include <common/FileUtil.hpp>
+#include <common/JailUtil.hpp>
+#include <common/Log.hpp>
+#include <common/Unit.hpp>
+#include <helpers.hpp>
+#include <lokassert.hpp>
+#include <test/SecurityLabelTest.hpp>
+
+#include <Poco/JSON/Object.h>
+#include <Poco/Net/HTTPRequest.h>
+#include <Poco/Util/LayeredConfiguration.h>
+
+#include <sstream>
+#include <string>
+#include <utility>
+
+#include <unistd.h>
+
+namespace
+{
+/// The first line test/data/file-plugin-marker takes off documents going in and puts back on
+/// documents going out.
+constexpr std::string_view Marker = "COOL-FILE-PLUGIN-TEST";
+
+/// Makes documents pass through the file plugin at path.
+void useFilePlugin(Poco::Util::LayeredConfiguration& config, const std::string& path)
+{
+    EnableExperimental = true;
+    config.setString("storage.wopi.file_plugin.path", path);
+}
+
+/// The document in storage, as the marker plugin wants it.
+std::string markedDocument() { return std::string(Marker) + "\nHello, world\n"; }
+} // namespace
+
+/// Loads, modifies and saves a document through test/data/file-plugin-marker: the kit must get
+/// the document without the marker, and storage must get it back with the marker, once.
+class UnitWOPIFilePlugin : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitUpload, WaitDestroy) _phase;
+
+public:
+    UnitWOPIFilePlugin()
+        : WopiTestServer("UnitWOPIFilePlugin", markedDocument())
+        , _phase(Phase::Load)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-marker");
+    }
+
+    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
+                             Poco::JSON::Object::Ptr& fileInfo) override
+    {
+        // A thumbnail would show the document as the kit has it.
+        Poco::JSON::Array::Ptr sizes = new Poco::JSON::Array();
+        sizes->add("64x64");
+        fileInfo->set("ThumbnailSizes", sizes);
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Loaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Modified: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitModifiedStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitUpload);
+        WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+
+        return true;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("Uploaded: " << (success ? "success" : "failure"));
+        LOK_ASSERT_STATE(_phase, Phase::WaitUpload);
+        LOK_ASSERT_MESSAGE("Expected the upload to succeed", success);
+
+        const std::string& stored = getFileContent();
+        const std::string markerLine = std::string(Marker) + '\n';
+        LOK_ASSERT_MESSAGE("Expected the plugin to put the marker back on the way out: [" + stored +
+                               ']',
+                           stored.starts_with(markerLine));
+
+        // Had the plugin not taken the marker off on the way in, the kit would have saved it
+        // in the document, and the plugin would have added a second one on the way out.
+        const std::string saved = stored.substr(markerLine.size());
+        LOK_ASSERT_MESSAGE("Expected the kit to get the document without the marker: [" + stored +
+                               ']',
+                           saved.find(Marker) == std::string::npos);
+        LOK_ASSERT_MESSAGE("Expected the modified document: [" + stored + ']',
+                           saved.find("aHello") != std::string::npos);
+        LOK_ASSERT_EQUAL_MESSAGE("Expected no thumbnails with the document", std::size_t(0),
+                                 getUploadedParts().size());
+        // The document loads as the file plugin checked it.
+        LOK_ASSERT_EQUAL_MESSAGE("Expected one download", std::size_t(1), getCountGetFile());
+
+        TRANSITION_STATE(_phase, Phase::WaitDestroy);
+        WSD_CMD("closedocument");
+    }
+
+    void onDocBrokerDestroy(const std::string& docKey) override
+    {
+        TST_LOG("Destroyed dockey [" << docKey << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitDestroy);
+
+        passTest("The document passed through the file plugin both ways");
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitUpload:
+            case Phase::WaitDestroy:
+                break;
+        }
+    }
+};
+
+/// Edits hello.txt.tdf through test/data/file-plugin-rename, which names it hello.txt: the
+/// document must be editable, as a .txt is, and the kit must have it as hello.txt, which the
+/// plugin reports on the way out.
+class UnitWOPIFilePluginRename : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitUpload, WaitDestroy) _phase;
+
+public:
+    UnitWOPIFilePluginRename()
+        : WopiTestServer("UnitWOPIFilePluginRename", "Hello, world\n")
+        , _phase(Phase::Load)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-rename");
+    }
+
+    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
+                             Poco::JSON::Object::Ptr& fileInfo) override
+    {
+        fileInfo->set("BaseFileName", "hello.txt.tdf");
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Loaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Modified: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitModifiedStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitUpload);
+        WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+
+        return true;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("Uploaded: " << (success ? "success" : "failure"));
+        LOK_ASSERT_STATE(_phase, Phase::WaitUpload);
+        LOK_ASSERT_MESSAGE("Expected the upload to succeed", success);
+
+        // The kit saved hello.txt, which became hello.txt.upload and then hello.txt.uploading.
+        const std::string& stored = getFileContent();
+        LOK_ASSERT_MESSAGE("Expected the kit to have the document as hello.txt: [" + stored + ']',
+                           stored.starts_with("saved-from=hello.txt.uploading\n"));
+        LOK_ASSERT_MESSAGE("Expected the modified document: [" + stored + ']',
+                           stored.find("aHello") != std::string::npos);
+
+        TRANSITION_STATE(_phase, Phase::WaitDestroy);
+        WSD_CMD("closedocument");
+    }
+
+    void onDocBrokerDestroy(const std::string& docKey) override
+    {
+        TST_LOG("Destroyed dockey [" << docKey << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitDestroy);
+
+        passTest("The document had the name the file plugin gave it");
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitUpload:
+            case Phase::WaitDestroy:
+                break;
+        }
+    }
+};
+
+/// A file plugin that does not pass a document must stop it from loading, not let it load
+/// unchanged: one that is set but cannot run, and one that names the document outside its
+/// directory.
+class UnitWOPIFilePluginLoadFail : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadError, Done) _phase;
+
+    const std::string _plugin;
+
+public:
+    UnitWOPIFilePluginLoadFail(const std::string& name, std::string plugin)
+        : WopiTestServer("UnitWOPIFilePluginLoadFail_" + name, markedDocument())
+        , _phase(Phase::Load)
+        , _plugin(std::move(plugin))
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, _plugin);
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        failTest("Loaded a document the file plugin did not pass: [" + message + ']');
+        return true;
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("Error: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadError);
+        LOK_ASSERT_MESSAGE("Expected the load to fail: [" + message + ']',
+                           message.starts_with("error: cmd=storage kind=loadfailed"));
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The document did not load without the file plugin");
+        return true;
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        failTest("Uploaded a document that never loaded");
+        return nullptr;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadError);
+
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitLoadError:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
+/// A save that the file plugin refuses is not uploaded, and the user who saved is told:
+/// test/data/file-plugin-out refuses "out" for "no-out". The document closes with the change
+/// reported as lost, and storage keeps the original.
+class UnitWOPIFilePluginSaveRefused : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitRefusal, WaitDestroy) _phase;
+
+    bool _dataLoss;
+
+public:
+    UnitWOPIFilePluginSaveRefused()
+        : WopiTestServer("UnitWOPIFilePluginSaveRefused", "Hello, world\n")
+        , _phase(Phase::Load)
+        , _dataLoss(false)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-out");
+        config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Loaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Modified: [" << message << ']');
+        if (_phase != Phase::WaitModifiedStatus)
+            return true;
+
+        TRANSITION_STATE(_phase, Phase::WaitRefusal);
+        WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+
+        return true;
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("Error in " << name(_phase) << ": [" << message << ']');
+        LOK_ASSERT_MESSAGE("Expected only the refusal: [" + message + ']',
+                           message.starts_with("error: cmd=storage kind=savefailed"));
+        if (_phase == Phase::WaitRefusal)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitDestroy);
+            WSD_CMD("closedocument");
+        }
+
+        return true;
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        failTest("Uploaded a document that the file plugin refused");
+        return nullptr;
+    }
+
+    bool onDataLoss(const std::string& reason) override
+    {
+        TST_LOG("Data loss: " << reason);
+        _dataLoss = true;
+        return failed();
+    }
+
+    void onDocBrokerDestroy(const std::string& docKey) override
+    {
+        TST_LOG("Destroyed dockey [" << docKey << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitDestroy);
+        LOK_ASSERT_MESSAGE("Expected the loss to be reported", _dataLoss);
+        LOK_ASSERT_EQUAL_MESSAGE("Expected storage to keep the original",
+                                 std::string("Hello, world\n"), getFileContent());
+
+        passTest("The refused save was not uploaded, and the user was told");
+    }
+
+    void invokeWSDTest() override
+    {
+        if (_phase == Phase::Load)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+            initWebsocket("/wopi/files/0?access_token=no-out");
+            WSD_CMD("load url=" + getWopiSrc());
+        }
+    }
+};
+
+
+/// A save that the file plugin refused is not sent again, under any user's token, until a newer
+/// save: test/data/file-plugin-out refuses "out" for "no-out", and "editor2" may upload.
+class UnitWOPIFilePluginSaveRefusedNoRetry : public SecurityLabelTest
+{
+public:
+    UnitWOPIFilePluginSaveRefusedNoRetry()
+        : SecurityLabelTest("UnitWOPIFilePluginSaveRefusedNoRetry", { "no-out", "editor2" })
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        SecurityLabelTest::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-out");
+        config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
+        config.setUInt("per_document.min_time_between_uploads_ms", 100); // Short retry interval.
+    }
+
+    void onViewsLoaded() override { modifyAndSave(); }
+
+    bool isSettled() override { return getErrorCount("savefailed") > 0; }
+
+    void verify() override
+    {
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the refused user to be told once", std::size_t(1),
+                                 getErrorCount("savefailed"));
+        LOK_ASSERT_EQUAL_MESSAGE("Expected no upload of the refused file", std::size_t(0),
+                                 getUploadCount());
+    }
+};
+
+/// A Save As that the file plugin refuses is only that: the user is told, and the document's own
+/// upload stays as it was, so closing the unchanged document uploads nothing.
+class UnitWOPIFilePluginSaveAsRefused : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitRefused, WaitDestroy) _phase;
+
+    int _uploads;
+
+public:
+    UnitWOPIFilePluginSaveAsRefused()
+        : WopiTestServer("UnitWOPIFilePluginSaveAsRefused", "Hello, world\n")
+        , _phase(Phase::Load)
+        , _uploads(0)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-out");
+        config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Loaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitRefused);
+        WSD_CMD("saveas url=wopi:///path/to/copy.txt");
+
+        return true;
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("Error in " << name(_phase) << ": [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitRefused);
+        LOK_ASSERT_MESSAGE("Expected the refusal: [" + message + ']',
+                           message.starts_with("error: cmd=storage kind=savefailed"));
+
+        TRANSITION_STATE(_phase, Phase::WaitDestroy);
+        WSD_CMD("closedocument");
+
+        return true;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("Uploaded: " << success << " in " << name(_phase));
+        ++_uploads;
+    }
+
+    void assertPutRelativeFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        failTest("Sent a Save As that the file plugin refused");
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        failTest("Uploaded the unchanged document");
+        return nullptr;
+    }
+
+    void onDocBrokerDestroy(const std::string& docKey) override
+    {
+        TST_LOG("Destroyed dockey [" << docKey << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitDestroy);
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the refused Save As as the only upload", 1, _uploads);
+
+        passTest("The refused Save As left the document's upload as it was");
+    }
+
+    void invokeWSDTest() override
+    {
+        if (_phase == Phase::Load)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+            initWebsocket("/wopi/files/0?access_token=no-out");
+            WSD_CMD("load url=" + getWopiSrc());
+        }
+    }
+};
+
+
+/// The file plugin gets the document as storage has it on the way out, to make the upload the
+/// same way, e.g. with the same classification: first the download, then what the last upload
+/// stored. test/data/file-plugin-out records it for "out-original".
+class UnitWOPIFilePluginOutOriginal : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModified, WaitUpload, WaitModifiedAgain,
+               WaitUploadAgain, WaitDestroy)
+    _phase;
+
+    const std::string _recordFile;
+    const std::string _pathFile;
+
+public:
+    UnitWOPIFilePluginOutOriginal()
+        : WopiTestServer("UnitWOPIFilePluginOutOriginal", "Hello, world\n")
+        , _phase(Phase::Load)
+        , _recordFile("/tmp/file-plugin-out." + std::to_string(getpid()) + ".out-original")
+        , _pathFile(_recordFile + "-path")
+    {
+        FileUtil::removeFile(_recordFile);
+        FileUtil::removeFile(_pathFile);
+    }
+
+    ~UnitWOPIFilePluginOutOriginal()
+    {
+        FileUtil::removeFile(_recordFile);
+        FileUtil::removeFile(_pathFile);
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-out");
+        config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
+        config.setBool("per_document.always_save_on_exit", false);
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Loaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModified);
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Modified in " << name(_phase) << ": [" << message << ']');
+        if (_phase == Phase::WaitModified)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitUpload);
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+        else if (_phase == Phase::WaitModifiedAgain)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitUploadAgain);
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+
+        return true;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("Uploaded: " << success << " in " << name(_phase) << ", storage: ["
+                             << getFileContent() << ']');
+        LOK_ASSERT_MESSAGE("Expected the upload to succeed", success);
+        if (_phase == Phase::WaitUpload)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitModifiedAgain);
+            WSD_CMD("key type=input char=98 key=0");
+            WSD_CMD("key type=up char=0 key=512");
+        }
+        else
+        {
+            LOK_ASSERT_STATE(_phase, Phase::WaitUploadAgain);
+            TRANSITION_STATE(_phase, Phase::WaitDestroy);
+            WSD_CMD("closedocument");
+        }
+    }
+
+    void onDocBrokerDestroy(const std::string& docKey) override
+    {
+        TST_LOG("Destroyed dockey [" << docKey << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitDestroy);
+
+        std::string record;
+        LOK_ASSERT_MESSAGE("Expected the plugin to record the originals",
+                           FileUtil::readFile(_recordFile, record) >= 0);
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the download, and then what the first save stored",
+                                 std::string("Hello, world\naHello, world\n"), record);
+
+        // The kit must not change the original, which decides how the plugin makes the upload.
+        std::string paths;
+        LOK_ASSERT_MESSAGE("Expected the plugin to record where the originals were",
+                           FileUtil::readFile(_pathFile, paths) >= 0);
+        std::istringstream lines(paths);
+        int count = 0;
+        for (std::string path; std::getline(lines, path); ++count)
+            LOK_ASSERT_MESSAGE("Expected the original outside the jail: [" + path + ']',
+                               path.find(JailUtil::CHILDROOT_TMP_INCOMING_PATH + '/') !=
+                                   std::string::npos);
+        LOK_ASSERT_EQUAL_MESSAGE("Expected an original for each upload", 2, count);
+
+        passTest("The plugin got the document as storage had it on each way out");
+    }
+
+    void invokeWSDTest() override
+    {
+        if (_phase == Phase::Load)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+            initWebsocket("/wopi/files/0?access_token=out-original");
+            WSD_CMD("load url=" + getWopiSrc());
+        }
+    }
+};
+
+UnitBase** unit_create_wsd_multi(void)
+{
+    return new UnitBase* []{
+        new UnitWOPIFilePlugin(),
+        new UnitWOPIFilePluginRename(),
+        new UnitWOPIFilePluginLoadFail("Missing", TDOC "/file-plugin-missing"),
+        new UnitWOPIFilePluginLoadFail("BadName", TDOC "/file-plugin-bad-name"),
+        new UnitWOPIFilePluginSaveRefused(),
+        new UnitWOPIFilePluginSaveRefusedNoRetry(),
+        new UnitWOPIFilePluginSaveAsRefused(),
+        new UnitWOPIFilePluginOutOriginal(),
+        nullptr,
+    };
+}
+
+/* vim:set shiftwidth=4 softtabstop=4 expandtab: */

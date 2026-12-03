@@ -216,6 +216,7 @@ public:
                    DOC_CHANGED, /**< Document changed in storage */
                    CONFLICT, ///< 409
                    PRECONDITION, ///< 428, the host refused the file; the reason is its message
+                   FILE_PLUGIN_REFUSED, ///< The file plugin refused the user, so nothing was sent
                    FAILED);
 
         explicit UploadResult(Result result)

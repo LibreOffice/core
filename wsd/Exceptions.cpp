@@ -26,6 +26,7 @@
 
 EXCEPTION_DECL(StorageSpaceLowException, CoolException)
 EXCEPTION_DECL(StorageConnectionException, CoolException)
+EXCEPTION_DECL(FilePluginException, StorageConnectionException)
 EXCEPTION_DECL(BadRequestException, CoolException)
 EXCEPTION_DECL(BadArgumentException, BadRequestException)
 EXCEPTION_DECL(UnauthorizedRequestException, CoolException)

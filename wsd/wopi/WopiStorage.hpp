@@ -13,9 +13,11 @@
 
 #include <common/Authorization.hpp>
 #include <common/CharacterConverter.hpp>
+#include <common/FileUtil.hpp>
 #include <common/Log.hpp>
 #include <net/HttpRequest.hpp>
 #include <wsd/COOLWSD.hpp>
+#include <wsd/FilePlugin.hpp>
 #include <wsd/Storage.hpp>
 
 #include <Poco/JSON/Array.h>
@@ -291,8 +293,9 @@ public:
 
     virtual AsyncUpload queryLocalFileToStorageAsyncUploadState() override
     {
-        const AsyncUpload::State state =
-            _uploadHttpSession ? AsyncUpload::State::Running : AsyncUpload::State::None;
+        const AsyncUpload::State state = _uploadHttpSession || _uploadQuestion
+                                             ? AsyncUpload::State::Running
+                                             : AsyncUpload::State::None;
         return AsyncUpload(state, UploadResult(UploadResult::Result::OK));
     }
 
@@ -325,6 +328,51 @@ private:
     std::string downloadDocument(const Poco::URI& uriObject, const std::string& uriAnonym,
                                  const Authorization& auth, unsigned redirectLimit);
 
+    /// The document as storage has it, which the file plugin gets on the way out: the download
+    /// before the plugin passed it, and later what the plugin made for the last upload. Empty
+    /// before there is one.
+    std::string getOriginalFilePath() const
+    {
+        return _pluginDir ? _pluginDir->_file + "/original" : std::string();
+    }
+
+    /// Moves path to getOriginalFilePath(), outside the kit's jail: the original decides how the
+    /// plugin makes the upload, e.g. with which classification, so the kit must not change it.
+    /// Returns false when it cannot.
+    bool keepOriginal(const std::string& path);
+
+    /// A directory of the file plugin's own, outside the kit's jail, removed with the storage.
+    /// Empty when it cannot be made.
+    std::string getPluginDirectory();
+
+    /// Passes file through the file plugin, and sends what it makes to storage.
+    std::size_t uploadThroughFilePlugin(const Authorization& auth, LockContext& lockCtx,
+                                        const std::string& filePath,
+                                        const std::shared_ptr<http::InputFile>& file,
+                                        const std::string& saveAsFilename, bool isSaveAs,
+                                        bool isRename, const Attributes& attribs,
+                                        const std::shared_ptr<SocketPoll>& socketPoll,
+                                        const AsyncUploadCallback& asyncUploadCallback,
+                                        std::shared_ptr<ProfileZone> profileZone);
+
+    /// Sends file to storage: the document at filePath, as opened in the jail, or what the file
+    /// plugin made of it, which is then at pluginOutput, outside the jail.
+    std::size_t sendUpload(const Authorization& auth, LockContext& lockCtx,
+                           const std::string& filePath,
+                           const std::shared_ptr<http::InputFile>& file,
+                           const std::string& pluginOutput,
+                           const std::string& saveAsFilename, bool isSaveAs, bool isRename,
+                           const Attributes& attribs,
+                           const std::shared_ptr<SocketPoll>& socketPoll,
+                           const AsyncUploadCallback& asyncUploadCallback,
+                           std::shared_ptr<ProfileZone> profileZone);
+
+    /// Passes the document at getRootFilePath(), downloaded from uriAnonym, through the file
+    /// plugin, and keeps the certificate of the host it came from, for the kit.
+    /// Returns the jailed path of the document.
+    std::string finishDownload(const std::string& uriAnonym, const Authorization& auth,
+                               const std::string& wopiCert, const std::string& subjectHash);
+
     /// Create the HTTP request for a WOPI Lock/Unlock operation.
     http::Request createLockRequest(const Poco::URI& uriObject, const Authorization& auth,
                                     LockContext& lockCtx, LockState lock,
@@ -351,24 +399,24 @@ private:
     int openFileToUpload(const std::string& saveAsPath, bool isSaveAs,
                          const std::string& thumbnailSize) const;
 
-    /// Sends file to storage: the document at filePath, as opened in the jail.
-    std::size_t sendUpload(const Authorization& auth, LockContext& lockCtx,
-                           const std::string& filePath,
-                           const std::shared_ptr<http::InputFile>& file,
-                           const std::string& saveAsFilename, bool isSaveAs, bool isRename,
-                           const Attributes& attribs,
-                           const std::shared_ptr<SocketPoll>& socketPoll,
-                           const AsyncUploadCallback& asyncUploadCallback,
-                           std::shared_ptr<ProfileZone> profileZone);
-
     /// A URL provided by the WOPI host to use for GetFile.
     std::string _fileUrl;
+
+    /// The file name of the document in storage, the BaseFileName of CheckFileInfo. The file
+    /// plugin may give the document another name, which is the one in getFileInfo().
+    std::string _storageFilename;
 
     // Time spend in saving the file from storage
     std::chrono::milliseconds _wopiSaveDuration;
 
     /// The http::Session used for uploading asynchronously.
     std::shared_ptr<http::Session> _uploadHttpSession;
+
+    /// The file plugin while it makes what an upload sends.
+    std::unique_ptr<FilePlugin::Question> _uploadQuestion;
+
+    /// The directory of getPluginDirectory().
+    std::shared_ptr<FileUtil::OwnedFile> _pluginDir;
 
     /// The http::Session used for locking asynchronously.
     std::shared_ptr<http::Session> _lockHttpSession;

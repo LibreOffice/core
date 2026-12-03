@@ -1,0 +1,31 @@
+#!/bin/sh
+# A file plugin for UnitWOPIFilePlugin. The document in storage starts with a marker line:
+# "join" and "in" fail a document without it, "in" takes it off and "out" puts it back. It
+# keeps the name.
+# Usage: file-plugin-marker version |
+#        file-plugin-marker join SOURCE | file-plugin-marker name NAME |
+#        file-plugin-marker in SOURCE TARGET | file-plugin-marker out SOURCE TARGET NAME
+
+marker='COOL-FILE-PLUGIN-TEST'
+
+case "$1" in
+version)
+    echo protocol=1
+    echo commands=join name in out
+    ;;
+join)
+    [ "$(head -n 1 -- "$2")" = "$marker" ] || exit 3
+    ;;
+name)
+    ;;
+in)
+    [ "$(head -n 1 -- "$2")" = "$marker" ] || exit 3
+    tail -n +2 -- "$2" > "$3"
+    ;;
+out)
+    { printf '%s\n' "$marker"; cat -- "$2"; } > "$3"
+    ;;
+*)
+    exit 2
+    ;;
+esac

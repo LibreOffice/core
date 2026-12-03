@@ -1,0 +1,33 @@
+#!/bin/sh
+# A file plugin for UnitWOPIFilePlugin that keeps the name and passes documents through
+# unchanged, but refuses "out" for "no-out", and records for "out-original" what the document
+# was in storage.
+# Usage: file-plugin-out version | file-plugin-out join SOURCE | file-plugin-out name NAME |
+#        file-plugin-out in SOURCE TARGET |
+#        file-plugin-out out SOURCE TARGET NAME [ORIGINAL]
+
+case "$1" in
+version)
+    echo protocol=1
+    echo commands=join name in out
+    ;;
+join|name)
+    ;;
+out)
+    case "$WOPI_ACCESS_TOKEN" in
+    no-out)
+        exit 77
+        ;;
+    out-original)
+        # Records the first line of the document as storage has it, which must be there.
+        [ -f "$5" ] || exit 1
+        head -n 1 -- "$5" >> "/tmp/file-plugin-out.$PPID.out-original"
+        printf '%s\n' "$5" >> "/tmp/file-plugin-out.$PPID.out-original-path"
+        ;;
+    esac
+    cp -- "$2" "$3"
+    ;;
+*)
+    cp -- "$2" "$3"
+    ;;
+esac

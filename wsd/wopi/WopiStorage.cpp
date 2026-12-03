@@ -17,6 +17,7 @@
 #include <common/CommandControl.hpp>
 #include <common/Common.hpp>
 #include <common/FileUtil.hpp>
+#include <common/JailUtil.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/Log.hpp>
 #include <common/Thumbnail.hpp>
@@ -49,10 +50,15 @@
 #include <Poco/StreamCopier.h>
 #include <Poco/URI.h>
 
+#include <fcntl.h>
+
 #include <algorithm>
 #include <cassert>
 #include <chrono>
+#include <cstdio>
+#include <fstream>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace
@@ -165,7 +171,30 @@ void anonymizeUserPrivateInfo(Poco::JSON::Object::Ptr& userPrivateInfo)
 
 void WopiStorage::handleWOPIFileInfo(const WOPIFileInfo& wopiFileInfo, LockContext& lockCtx)
 {
-    setFileInfo(wopiFileInfo);
+    // An installed file plugin may name the document differently from storage, e.g. without the
+    // extension of an encrypted container. Everything but storage uses that name: the kit loads
+    // the document by it, the user sees it, and its extension decides whether the document can
+    // be edited. This runs for every user who opens the document, before any of that is decided.
+    // The plugin is asked first, so that one that fails for a user who joins leaves the file
+    // info of the open document as it was.
+    const std::string& storageFilename = wopiFileInfo.getFilename();
+    if (FilePlugin::isEnabled())
+    {
+        const std::optional<std::string> name = FilePlugin::documentName(storageFilename);
+        if (!name)
+            throw FilePluginException("WOPI::CheckFileInfo: the file plugin did not name [" +
+                                      Anonymizer::anonymizeUrl(storageFilename) + ']');
+
+        if (*name != storageFilename)
+            setFileInfo(FileInfo(wopiFileInfo.getSize(), *name, wopiFileInfo.getOwnerId(),
+                                 wopiFileInfo.getLastModifiedServerTimeString()));
+        else
+            setFileInfo(wopiFileInfo);
+    }
+    else
+        setFileInfo(wopiFileInfo);
+
+    _storageFilename = storageFilename;
 
     if (Anonymizer::enabled())
     {
@@ -690,6 +719,14 @@ std::string WopiStorage::downloadStorageFileToLocal(const Authorization& auth,
         {
             throw; // Bubble-up the exception.
         }
+        catch (const FilePluginException&)
+        {
+            throw; // Downloaded, but the file plugin refused it; another URL won't change that.
+        }
+        catch (const AccessDeniedException&)
+        {
+            throw; // Downloaded, but the user may not have it; another URL won't change that.
+        }
         catch (const std::exception& ex)
         {
             LOG_ERR("Could not download document from WOPI FileUrl [" << fileUrlAnonym <<
@@ -812,6 +849,88 @@ std::string WopiStorage::downloadDocument(const Poco::URI& uriObject, const std:
     LOG_INF("WOPI::GetFile downloaded " << filesize << " bytes from [" << uriAnonym << "] -> "
                                         << getRootFilePathAnonym() << " in " << diff);
 
+    return finishDownload(uriAnonym, auth, wopiCert, subjectHash);
+}
+
+std::string WopiStorage::getPluginDirectory()
+{
+    if (!_pluginDir)
+    {
+        // Where coolwsd keeps the files that come in, outside the jails.
+        const std::string root = COOLWSD::ChildRoot + JailUtil::CHILDROOT_TMP_INCOMING_PATH;
+        const std::string dir = FileUtil::createRandomTmpDir(root);
+        if (dir == root)
+        {
+            LOG_ERR("No directory outside the jail for the file plugin");
+            return std::string();
+        }
+
+        _pluginDir = std::make_shared<FileUtil::OwnedFile>(dir, /*recursive=*/true);
+    }
+
+    return _pluginDir->_file;
+}
+
+bool WopiStorage::keepOriginal(const std::string& path)
+{
+    if (getPluginDirectory().empty())
+    {
+        LOG_ERR("No directory to keep the document as storage has it for the file plugin");
+        return false;
+    }
+
+    const std::string original = getOriginalFilePath();
+    if (::rename(path.c_str(), original.c_str()) == 0)
+        return true;
+
+    // The jail can be on another file system. A copy that fails midway leaves the older original.
+    if (FileUtil::copyAtomic(path, original, /*preserveTimestamps=*/false))
+    {
+        FileUtil::removeFile(path);
+        return true;
+    }
+
+    LOG_SYS("Cannot keep the document as storage has it for the file plugin");
+    return false;
+}
+
+std::string WopiStorage::finishDownload(const std::string& uriAnonym, const Authorization& auth,
+                                        const std::string& wopiCert,
+                                        const std::string& subjectHash)
+{
+    // An installed file plugin gets the document before the kit does.
+    if (FilePlugin::isEnabled())
+    {
+        const std::string passedPath = getRootFilePath() + ".plugin";
+        const FilePlugin::Access passed =
+            FilePlugin::openFile(auth, getRootFilePath(), passedPath);
+        if (passed != FilePlugin::Access::Allowed)
+        {
+            FileUtil::removeFile(passedPath);
+            if (passed == FilePlugin::Access::Refused)
+                throw AccessDeniedException("The file plugin refused the user");
+            throw FilePluginException("WOPI::GetFile [" + uriAnonym +
+                                      "]: the file plugin did not pass the document");
+        }
+
+        // The document as storage has it stays for the plugin, which gets it on the way out.
+        if (!keepOriginal(getRootFilePath()))
+        {
+            FileUtil::removeFile(passedPath);
+            throw FilePluginException("WOPI::GetFile [" + uriAnonym +
+                                      "]: cannot keep the document as storage has it");
+        }
+
+        if (::rename(passedPath.c_str(), getRootFilePath().c_str()) != 0)
+        {
+            LOG_SYS("Cannot put the document the file plugin passed in place of ["
+                    << getRootFilePathAnonym() << ']');
+            FileUtil::removeFile(passedPath);
+            throw FilePluginException("WOPI::GetFile [" + uriAnonym +
+                                      "]: cannot use the document the file plugin passed");
+        }
+    }
+
     if (!wopiCert.empty() && !subjectHash.empty())
     {
         // Put the wopi server cert, which has been designated valid by 'online',
@@ -858,6 +977,31 @@ int WopiStorage::openFileToUpload(const std::string& saveAsPath, bool isSaveAs,
     return openLocalFileInJail(path);
 }
 
+namespace
+{
+/// Reports an upload that the file plugin kept from being made, so storage was not written.
+void reportFilePluginFailure(const StorageBase::AsyncUploadCallback& asyncUploadCallback)
+{
+    StorageBase::UploadResult res(StorageBase::UploadResult::Result::FAILED,
+                                  "File plugin failed.");
+    res.setDefiniteFailure(true);
+    asyncUploadCallback(
+        StorageBase::AsyncUpload(StorageBase::AsyncUpload::State::Error, std::move(res)));
+}
+
+/// Writes what is left to read of file to path, a new file.
+bool writeToFile(http::InputFile& file, const std::string& path)
+{
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    char buffer[64 * 1024];
+    int64_t length;
+    while ((length = file.read(buffer, sizeof(buffer))) > 0)
+        out.write(buffer, length);
+    out.close();
+    return length == 0 && out;
+}
+} // namespace
+
 std::size_t WopiStorage::uploadLocalFileToStorageAsync(
     const Authorization& auth, LockContext& lockCtx, const std::string& saveAsPath,
     const std::string& saveAsFilename, const bool isRename, const Attributes& attribs,
@@ -870,7 +1014,7 @@ std::size_t WopiStorage::uploadLocalFileToStorageAsync(
     // TODO: Check if this URI has write permission (canWrite = true)
 
     //TODO: replace with state machine.
-    if (_uploadHttpSession)
+    if (_uploadHttpSession || _uploadQuestion)
     {
         LOG_INF("Upload is already in progress");
         asyncUploadCallback(
@@ -894,13 +1038,106 @@ std::size_t WopiStorage::uploadLocalFileToStorageAsync(
         return 0;
     }
 
-    return sendUpload(auth, lockCtx, filePath, file, saveAsFilename, isSaveAs, isRename, attribs,
-                      socketPoll, asyncUploadCallback, std::move(profileZone));
+    if (FilePlugin::isEnabled())
+        return uploadThroughFilePlugin(auth, lockCtx, filePath, file, saveAsFilename, isSaveAs,
+                                       isRename, attribs, socketPoll, asyncUploadCallback,
+                                       std::move(profileZone));
+
+    return sendUpload(auth, lockCtx, filePath, file, std::string(), saveAsFilename, isSaveAs,
+                      isRename, attribs, socketPoll, asyncUploadCallback, std::move(profileZone));
+}
+
+std::size_t WopiStorage::uploadThroughFilePlugin(
+    const Authorization& auth, LockContext& lockCtx, const std::string& filePath,
+    const std::shared_ptr<http::InputFile>& file, const std::string& saveAsFilename,
+    const bool isSaveAs, const bool isRename, const Attributes& attribs,
+    const std::shared_ptr<SocketPoll>& socketPoll, const AsyncUploadCallback& asyncUploadCallback,
+    std::shared_ptr<ProfileZone> profileZone)
+{
+    const std::string filePathAnonym = Anonymizer::anonymizeUrl(filePath);
+
+    // Every upload sends the file, a rename included, so each one passes through the plugin. The
+    // plugin runs as a part of the upload, which counts as running meanwhile, so that another
+    // upload, or the unloading of the document, waits for it. It reads a copy of the file that
+    // was opened in the jail, under the same name, and writes a file of its own, both in its
+    // directory, outside the jail. So a save that comes meanwhile cannot change what it reads,
+    // and a run that was stopped but did not end yet cannot write over the output of the next one.
+    const std::string pluginDir = getPluginDirectory();
+    if (pluginDir.empty())
+    {
+        LOG_ERR("No directory outside the jail to pass [" << filePathAnonym
+                                                          << "] through the file plugin");
+        reportFilePluginFailure(asyncUploadCallback);
+        return 0;
+    }
+
+    const std::string uploadPath = pluginDir + "/upload." + Util::rng::getFilename(8);
+    const std::string snapshotDir = uploadPath + ".source";
+    const std::string sourcePath = snapshotDir + '/' + Poco::Path(filePath).getFileName();
+    auto snapshot = std::make_shared<FileUtil::OwnedFile>(snapshotDir, /*recursive=*/true);
+    if (FileUtil::makeDirectory(snapshotDir) != 0 || !writeToFile(*file, sourcePath))
+    {
+        LOG_ERR("Cannot take a snapshot of [" << filePathAnonym << "] for the file plugin");
+        reportFilePluginFailure(asyncUploadCallback);
+        return 0;
+    }
+
+    const std::string storageName = (isSaveAs || isRename) ? saveAsFilename : _storageFilename;
+    LockContext* const lockContext = &lockCtx;
+    asyncUploadCallback(
+        AsyncUpload(AsyncUpload::State::Running, UploadResult(UploadResult::Result::OK)));
+    const std::string originalPath = getOriginalFilePath();
+    _uploadQuestion = FilePlugin::saveFile(
+        auth, sourcePath, uploadPath,
+        FileUtil::Stat(originalPath).exists() ? originalPath : std::string(), storageName,
+        socketPoll,
+        [this, auth, lockContext, filePath, filePathAnonym, snapshot, uploadPath,
+         saveAsFilename, isSaveAs,
+         isRename, attribs, socketPoll, asyncUploadCallback, storageName,
+         profileZone = std::move(profileZone)](FilePlugin::Access access) mutable
+        {
+            _uploadQuestion.reset();
+            snapshot.reset();
+            if (access == FilePlugin::Access::Allowed)
+            {
+                // The plugin's output is outside the jail, so a plain open is enough.
+                const auto output = std::make_shared<http::InputFile>(
+                    ::open(uploadPath.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+                if (output->size() >= 0)
+                {
+                    sendUpload(auth, *lockContext, filePath, output, uploadPath, saveAsFilename,
+                               isSaveAs, isRename, attribs, socketPoll, asyncUploadCallback,
+                               std::move(profileZone));
+                    return;
+                }
+
+                LOG_ERR("The file plugin wrote no file to upload for [" << filePathAnonym
+                                                                        << ']');
+                access = FilePlugin::Access::Failed;
+            }
+
+            // We never made the request, so storage cannot have been written.
+            FileUtil::removeFile(uploadPath);
+            if (access == FilePlugin::Access::Refused)
+            {
+                LOG_WRN("The file plugin refused to upload ["
+                        << Anonymizer::anonymizeUrl(storageName) << "] for this user");
+                UploadResult res(UploadResult::Result::FILE_PLUGIN_REFUSED);
+                res.setDefiniteFailure(true);
+                asyncUploadCallback(AsyncUpload(AsyncUpload::State::Complete, std::move(res)));
+                return;
+            }
+
+            reportFilePluginFailure(asyncUploadCallback);
+        });
+
+    return file->size();
 }
 
 std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lockCtx,
                                     const std::string& filePath,
                                     const std::shared_ptr<http::InputFile>& file,
+                                    const std::string& pluginOutput,
                                     const std::string& saveAsFilename, const bool isSaveAs,
                                     const bool isRename, const Attributes& attribs,
                                     const std::shared_ptr<SocketPoll>& socketPoll,
@@ -908,6 +1145,13 @@ std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lock
                                     std::shared_ptr<ProfileZone> profileZone)
 {
     std::string filePathAnonym = Anonymizer::anonymizeUrl(filePath);
+
+    // What the file plugin passed exists only for this upload.
+    const auto removePluginOutput = [pluginOutput]()
+    {
+        if (!pluginOutput.empty())
+            FileUtil::removeFile(pluginOutput);
+    };
 
     const std::size_t size = file->size();
 
@@ -986,7 +1230,8 @@ std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lock
 
         // The thumbnails the kit wrote next to the file go with it. A rename sends none.
         const std::vector<std::string> thumbnailSizes =
-            isRename ? std::vector<std::string>() : Thumbnail::listSizes(filePath);
+            isRename || !pluginOutput.empty() ? std::vector<std::string>()
+                                              : Thumbnail::listSizes(filePath);
 
         bool bodySet = false;
         if (!thumbnailSizes.empty())
@@ -1036,7 +1281,7 @@ std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lock
             [this, startTime, wopiLog,
              filePathAnonym = std::move(filePathAnonym),
              uriAnonym = std::move(uriAnonym),
-             size, isSaveAs, isRename, asyncUploadCallback,
+             size, isSaveAs, isRename, asyncUploadCallback, removePluginOutput, pluginOutput,
              profileZone = std::move(profileZone)](
                 const std::shared_ptr<http::Session>& httpSession)
         {
@@ -1067,6 +1312,17 @@ std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lock
             StorageBase::UploadResult res =
                 handleUploadToStorageResponse(details, httpResponse->getBody());
 
+            // Storage now has what the plugin made of the document, which the plugin gets on the
+            // way out next time. A Save As is another file.
+            if (!pluginOutput.empty() && !isSaveAs &&
+                res.getResult() == UploadResult::Result::OK && !keepOriginal(pluginOutput))
+            {
+                LOG_ERR("Cannot keep what the file plugin made for storage of ["
+                        << filePathAnonym << "], so the next upload gets an older original");
+            }
+
+            removePluginOutput();
+
             // Fire the callback to our client (DocBroker, typically).
             asyncUploadCallback(AsyncUpload(AsyncUpload::State::Complete, std::move(res)));
         };
@@ -1076,7 +1332,7 @@ std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lock
         LOG_DBG(wopiLog << " async upload request: " << httpRequest.header());
 
         _uploadHttpSession->setConnectFailHandler(
-            [this, asyncUploadCallback,
+            [this, asyncUploadCallback, removePluginOutput,
              uri=uriObject.toString()](const std::shared_ptr<http::Session>& httpSession)
             {
                 const std::string reason = httpSession->getConnectFailureReason();
@@ -1084,6 +1340,7 @@ std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lock
                         << reason);
                 // Retire.
                 _uploadHttpSession.reset();
+                removePluginOutput();
                 // We never connected, so storage cannot have been written.
                 UploadResult res(UploadResult::Result::FAILED, "Connection failed: " + reason);
                 res.setDefiniteFailure(true);
@@ -1112,6 +1369,8 @@ std::size_t WopiStorage::sendUpload(const Authorization& auth, LockContext& lock
                         << ex.what());
         _uploadHttpSession.reset();
     }
+
+    removePluginOutput();
 
     // We never made the request, so storage cannot have been written.
     UploadResult res(UploadResult::Result::FAILED, "Internal error.");

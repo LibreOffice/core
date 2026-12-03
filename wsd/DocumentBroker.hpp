@@ -1337,7 +1337,8 @@ private:
     /// uploaded, so Core wrote a new version of the document.
     bool isSavedFileNew() const;
 
-    /// Returns true iff the file to upload is the one the host last refused with 428.
+    /// Returns true iff the file to upload is the one last refused, by the host with 428 or by the
+    /// file plugin.
     bool isRefusedUpload() const;
 
     /// Upload the doc to the storage.
@@ -1992,6 +1993,10 @@ private:
         /// Marks the last upload request time as now.
         void markLastUploadRequestTime() { _request.markLastRequestTime(); }
 
+        /// Marks that an upload answered without telling anything about the document's own
+        /// upload, so it neither fails nor succeeds.
+        void markLastUploadResponseTime() { _request.markLastResponseTime(); }
+
         /// The duration elapsed since we sent the last upload request to storage.
         std::chrono::milliseconds timeSinceLastUploadRequest() const
         {
@@ -2596,9 +2601,9 @@ private:
     /// may have landed and we have to work out which version storage holds.
     bool _lastUploadDefinitelyFailed;
 
-    /// The modified time of the document's file that the host last refused with 428
-    /// (Precondition Required), or the epoch when there is none. The host refuses a file with
-    /// this time or an older one again.
+    /// The modified time of the document's file that was last refused, by the host with 428
+    /// (Precondition Required) or by the file plugin, or the epoch when there is none. A file with
+    /// this time or an older one is not sent again.
     std::chrono::system_clock::time_point _refusedUploadFileTime;
 
     /// True while the upload in flight, or the last one, uses an access token that has expired or
