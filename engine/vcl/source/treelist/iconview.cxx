@@ -329,6 +329,9 @@ void IconView::DumpEntryAndSiblings(tools::JsonWriter& rJsonWriter, SvTreeListEn
             Size i = rImage.GetSizePixel();
             rJsonWriter.put("width", i.getWidth());
             rJsonWriter.put("height", i.getHeight());
+            // Send checksum to allow client to detect if the image alone changes.
+            rJsonWriter.put("imagechecksum",
+                            OUString::number(rImage.GetBitmap().GetChecksum(), 16));
 
             // The client draws a command's icon itself, and shows an icon of its own or the one
             // of the icon theme for an image of the theme. It asks for the others, and for the
