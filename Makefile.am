@@ -452,6 +452,7 @@ shared_headers = \
                  common/FileUtil.hpp \
                  common/Globals.hpp \
                  common/HexUtil.hpp \
+                 common/HyperlinkPolicy.hpp \
                  common/IpNetwork.hpp \
                  common/JailUtil.hpp \
                  common/JsonUtil.hpp \

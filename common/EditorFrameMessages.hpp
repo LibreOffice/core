@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <common/HyperlinkPolicy.hpp>
 #include <common/Log.hpp>
 #include <common/Protocol.hpp>
 #include <common/StringVector.hpp>
@@ -187,11 +188,8 @@ inline bool isAllowed(const std::string& message)
 
     if (command == "HYPERLINK")
     {
-        // Only web and mail addresses are allowed.
         const std::string address = tokens.substrFromToken(1);
-        const std::string scheme = Util::toLower(address.substr(0, address.find(':')));
-        const bool isWebAddress = scheme == "https" || scheme == "http" || scheme == "mailto";
-        if (!isWebAddress)
+        if (!HyperlinkPolicy::isWebOrMailAddress(address))
         {
             LOG_WRN("editor frame: refused: HYPERLINK to " << address << " is not a web address");
             return false;
