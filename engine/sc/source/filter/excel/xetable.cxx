@@ -1664,6 +1664,16 @@ void XclExpOutlineBuffer::UpdateColRow( SCCOLROW nScPos )
     mnCurrLevel = nNewLevel;
 }
 
+SCCOLROW XclExpOutlineBuffer::GetFirstPosAfterGroups() const
+{
+    if( !mpScOLArray )
+        return 0;
+    SCCOLROW nScStartPos, nScEndPos;
+    mpScOLArray->GetRange( nScStartPos, nScEndPos );
+    // The position after a group still holds the collapsed flag of that group.
+    return nScEndPos + 2;
+}
+
 XclExpGuts::XclExpGuts( const XclExpRoot& rRoot ) :
     XclExpRecord( EXC_ID_GUTS, 8 ),
     mnColLevels( 0 ),
@@ -1958,12 +1968,43 @@ XclExpColinfoBuffer::XclExpColinfoBuffer( const XclExpRoot& rRoot ) :
 {
 }
 
+namespace {
+
+/** Returns the last column from nScCol on up to nLastScCol with the width and hidden state of
+    nScCol. */
+SCCOL lclGetLastColumnOfEqualSize( const ScDocument& rDoc, SCTAB nScTab, SCCOL nScCol,
+                                   SCCOL nLastScCol )
+{
+    SCCOL nLastHiddenStateCol = nLastScCol;
+    rDoc.ColHidden( nScCol, nScTab, nullptr, &nLastHiddenStateCol );
+    const SCCOL nLastCandidate = std::min( nLastHiddenStateCol, nLastScCol );
+    const sal_uInt16 nScWidth = rDoc.GetColWidth( nScCol, nScTab, false );
+    SCCOL nLastEqualCol = nScCol;
+    while( nLastEqualCol < nLastCandidate
+           && rDoc.GetColWidth( nLastEqualCol + 1, nScTab, false ) == nScWidth )
+        ++nLastEqualCol;
+    return nLastEqualCol;
+}
+
+} // namespace
+
 void XclExpColinfoBuffer::Initialize( SCROW nLastScRow )
 {
+    const ScDocument& rDoc = GetDoc();
+    const SCTAB nScTab = GetCurrScTab();
+    // The columns past the allocated ones share one default format, and past the outline groups
+    // they have no outline either, so only their width and hidden state tell them apart.
+    const SCCOLROW nFirstPlainCol = std::max< SCCOLROW >(
+        rDoc.GetAllocatedColumnsCount( nScTab ), maOutlineBfr.GetFirstPosAfterGroups() );
 
-    for( sal_uInt16 nScCol = 0, nLastScCol = GetMaxPos().Col(); nScCol <= nLastScCol; ++nScCol )
+    for( SCCOL nScCol = 0, nLastScCol = GetMaxPos().Col(); nScCol <= nLastScCol; ++nScCol )
     {
         rtl::Reference< XclExpColinfo > xColInfo = new XclExpColinfo( GetRoot(), nScCol, nLastScRow, maOutlineBfr );
+        if( nScCol >= nFirstPlainCol )
+        {
+            nScCol = lclGetLastColumnOfEqualSize( rDoc, nScTab, nScCol, nLastScCol );
+            xColInfo->SetLastScCol( nScCol );
+        }
         // A sheet has 16384 columns and most of them are alike, so a column that equals the one
         // before it extends that record, and the buffer holds one record per run of columns.
         XclExpColinfo* pPrevColInfo = maColInfos.GetLastRecord();

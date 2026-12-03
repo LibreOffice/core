@@ -608,6 +608,9 @@ public:
     bool         IsCollapsed() const { return mbCurrCollapse; }
     /** Returns the highest level of an open group at the last processed position. */
     sal_uInt8    GetLevel() const { return ::std::min( mnCurrLevel, EXC_OUTLINE_MAX ); }
+    /** Returns the first position from which on the state is the same at every position: no
+        open group and no collapsed group ending. */
+    SCCOLROW     GetFirstPosAfterGroups() const;
 
 protected:
     /** Constructs the outline buffer.
@@ -747,6 +750,10 @@ public:
     /** Converts the XF identifier into the Excel XF index. */
     void                ConvertXFIndexes();
 
+    /** Extends the record up to the passed column, which has the same settings. */
+    void                SetLastScCol( SCCOL nScCol )
+                            { mnLastXclCol = static_cast< sal_uInt16 >( nScCol ); }
+
     /** Tries to merge this record with the passed record.
         @descr  Possible, if passed record directly follows this record and has equal contents.
         @return  true = This record is equal to passed record and has been updated. */
@@ -792,7 +799,7 @@ private:
 
 /** Contains COLINFO records for all columns of a Calc sheet.
 
-    On construction one COLINFO record per column is created. After creating
+    On construction one COLINFO record per run of equal columns is created. After creating
     the entire Excel document in memory, the ConvertXFIndexes() function converts
     all temporary XF identifiers into real Excel XF indexes and merges all equal
     COLINFO records together.
