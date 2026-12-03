@@ -332,15 +332,15 @@ bool lcl_findSoundInList( const ::std::vector< OUString > & rSoundList,
 
 OUString lcl_getSoundFileURL(
     const ::std::vector< OUString > & rSoundList,
-    const weld::ComboBox& rListBox )
+    const weld::ComboBox& rListBox, sal_Int32 nFirstSoundEntry )
 {
     sal_Int32 nPos = rListBox.get_active();
-    // the first three entries are no actual sounds
-    if( nPos >= 3 )
+    // the entries before nFirstSoundEntry are no actual sounds
+    if( nPos >= nFirstSoundEntry )
     {
-        DBG_ASSERT( static_cast<sal_uInt32>(rListBox.get_count() - 3) == rSoundList.size(),
+        DBG_ASSERT( static_cast<sal_uInt32>(rListBox.get_count() - nFirstSoundEntry) == rSoundList.size(),
                     "Sound list-box is not synchronized to sound list" );
-        nPos -= 3;
+        nPos -= nFirstSoundEntry;
         if( rSoundList.size() > o3tl::make_unsigned(nPos) )
             return rSoundList[ nPos ];
     }
@@ -366,12 +366,12 @@ private:
 
 void lcl_FillSoundListBox(
     const ::std::vector< OUString > & rSoundList,
-    weld::ComboBox& rOutListBox )
+    weld::ComboBox& rOutListBox, sal_Int32 nFirstSoundEntry )
 {
     sal_Int32 nCount = rOutListBox.get_count();
 
-    // keep first three entries
-    for( sal_Int32 i=nCount - 1; i>=3; --i )
+    // keep the entries that are no actual sounds
+    for( sal_Int32 i=nCount - 1; i>=nFirstSoundEntry; --i )
         rOutListBox.remove( i );
 
     ::std::for_each( rSoundList.begin(), rSoundList.end(),
@@ -405,6 +405,7 @@ SlideTransitionPane::SlideTransitionPane(
         mxRepeatAutoFrame(m_xBuilder->weld_frame(u"repeat_after_frame"_ustr)),
         mbHasSelection( false ),
         mbUpdatingControls( false ),
+        mnFirstSoundEntry( 3 ),
         maLateInitTimer("sd SlideTransitionPane maLateInitTimer"),
         maUpdateControlsIdle("sd SlideTransitionPane maUpdateControlsIdle")
 {
@@ -423,6 +424,14 @@ void SlideTransitionPane::Initialize()
     mxCBX_duration = m_xBuilder->weld_metric_spin_button(u"transition_duration"_ustr, FieldUnit::SECOND);
     mxFT_SOUND = m_xBuilder->weld_label(u"sound_label"_ustr);
     mxLB_SOUND = m_xBuilder->weld_combo_box(u"sound_list"_ustr);
+    // The list starts with the entries for no sound, for stopping the previous sound and for
+    // another sound from a file. The last one opens a file dialog, which COKit cannot show, so
+    // COKit has the first two only.
+    if (comphelper::COKit::isActive())
+    {
+        mxLB_SOUND->remove(2);
+        mnFirstSoundEntry = 2;
+    }
     mxCB_LOOP_SOUND = m_xBuilder->weld_check_button(u"loop_sound"_ustr);
     mxRB_ADVANCE_ON_MOUSE = m_xBuilder->weld_radio_button(u"rb_mouse_click"_ustr);
     mxRB_ADVANCE_AUTO = m_xBuilder->weld_radio_button(u"rb_auto_after"_ustr);
@@ -614,10 +623,23 @@ void SlideTransitionPane::updateControls()
         else if( aEffect.mbSoundOn && !aEffect.maSound.isEmpty() )
         {
             std::vector<OUString>::size_type nPos = 0;
-            if( lcl_findSoundInList( maSoundList, aEffect.maSound, nPos ))
+            bool bFound = lcl_findSoundInList(maSoundList, aEffect.maSound, nPos);
+            if (!bFound && SdSoundLink(aEffect.maSound).isEmbedded())
             {
-                mxLB_SOUND->set_active( nPos + 3 );
+                // A slide pasted from another document can bring a sound of its own.
+                updateSoundList();
+                bFound = lcl_findSoundInList(maSoundList, aEffect.maSound, nPos);
+            }
+            if (bFound)
+            {
+                mxLB_SOUND->set_active(nPos + mnFirstSoundEntry);
                 maCurrentSoundFile = aEffect.maSound;
+            }
+            else
+            {
+                // The list has no entry for this sound, so nothing is selected and the slide
+                // keeps its sound and loop.
+                mxLB_SOUND->set_active(-1);
             }
         }
         else
@@ -666,9 +688,6 @@ void SlideTransitionPane::updateControls()
         mxPB_PLAY->hide();
         mxCB_AUTO_PREVIEW->set_active(false);
         mxCB_AUTO_PREVIEW->hide();
-        mxFT_SOUND->hide();
-        mxLB_SOUND->hide();
-        mxCB_LOOP_SOUND->hide();
     }
     else
     {
@@ -689,7 +708,7 @@ void SlideTransitionPane::updateControlState()
     mxLB_VARIANT->set_sensitive( mbHasSelection && mxLB_VARIANT->get_count() > 0 );
     mxCBX_duration->set_sensitive( mbHasSelection );
     mxLB_SOUND->set_sensitive( mbHasSelection );
-    mxCB_LOOP_SOUND->set_sensitive( mbHasSelection && (mxLB_SOUND->get_active() > 2));
+    mxCB_LOOP_SOUND->set_sensitive( mbHasSelection && (mxLB_SOUND->get_active() >= mnFirstSoundEntry));
     mxRB_ADVANCE_ON_MOUSE->set_sensitive( mbHasSelection );
     mxRB_ADVANCE_AUTO->set_sensitive( mbHasSelection );
     mxMF_ADVANCE_AUTO_AFTER->set_sensitive( mbHasSelection && mxRB_ADVANCE_AUTO->get_active());
@@ -706,10 +725,30 @@ void SlideTransitionPane::updateSoundList()
 {
     maSoundList.clear();
 
-    GalleryExplorer::FillObjList( GALLERY_THEME_SOUNDS, maSoundList );
-    GalleryExplorer::FillObjList( GALLERY_THEME_USERSOUNDS, maSoundList );
+    // COKit offers the sounds inside the document only, which the slideshow can play and which
+    // stay with the document wherever it goes.
+    if (!comphelper::COKit::isActive())
+    {
+        GalleryExplorer::FillObjList( GALLERY_THEME_SOUNDS, maSoundList );
+        GalleryExplorer::FillObjList( GALLERY_THEME_USERSOUNDS, maSoundList );
+    }
 
-    lcl_FillSoundListBox( maSoundList, *mxLB_SOUND );
+    // The sounds inside the document, so that a sound a slide has can be chosen for another one.
+    if (mpDrawDoc)
+    {
+        const sal_uInt16 nPageCount = mpDrawDoc->GetSdPageCount(PageKind::Standard);
+        for (sal_uInt16 nPage = 0; nPage < nPageCount; ++nPage)
+        {
+            const SdPage* pPage = mpDrawDoc->GetSdPage(nPage, PageKind::Standard);
+            if (!pPage->IsSoundOn() || !pPage->GetSoundLink().isEmbedded())
+                continue;
+            std::vector<OUString>::size_type nPos = 0;
+            if (!lcl_findSoundInList(maSoundList, pPage->GetSoundFile(), nPos))
+                maSoundList.push_back(pPage->GetSoundFile());
+        }
+    }
+
+    lcl_FillSoundListBox(maSoundList, *mxLB_SOUND, mnFirstSoundEntry);
 }
 
 void SlideTransitionPane::openSoundFileDialog()
@@ -759,7 +798,7 @@ void SlideTransitionPane::openSoundFileDialog()
         {
             // Embedded URL: add directly to sound list, skip gallery
             maSoundList.push_back( aFile );
-            lcl_FillSoundListBox( maSoundList, *mxLB_SOUND );
+            lcl_FillSoundListBox(maSoundList, *mxLB_SOUND, mnFirstSoundEntry);
             nPos = maSoundList.size() - 1;
             bValidSoundFile = true;
             bQuitLoop = true;
@@ -791,8 +830,7 @@ void SlideTransitionPane::openSoundFileDialog()
         }
 
         if( bValidSoundFile )
-            // skip first three entries in list
-            mxLB_SOUND->set_active( nPos + 3 );
+            mxLB_SOUND->set_active(nPos + mnFirstSoundEntry);
     }
 
     if(  bValidSoundFile )
@@ -802,7 +840,7 @@ void SlideTransitionPane::openSoundFileDialog()
     {
         std::vector<OUString>::size_type nPos = 0;
         if( lcl_findSoundInList( maSoundList, maCurrentSoundFile, nPos ))
-            mxLB_SOUND->set_active( nPos + 3 );
+            mxLB_SOUND->set_active(nPos + mnFirstSoundEntry);
         else
             mxLB_SOUND->set_active( 0 );  // NONE
     }
@@ -929,7 +967,7 @@ impl::TransitionEffect SlideTransitionPane::getTransitionEffectFromControls() co
             }
             else
             {
-                aResult.maSound = lcl_getSoundFileURL(maSoundList, *mxLB_SOUND);
+                aResult.maSound = lcl_getSoundFileURL(maSoundList, *mxLB_SOUND, mnFirstSoundEntry);
                 aResult.mbSoundAmbiguous = false;
                 maCurrentSoundFile = aResult.maSound;
             }
@@ -1167,7 +1205,7 @@ IMPL_LINK_NOARG(SlideTransitionPane, DurationLoseFocusHdl, weld::Widget&, void)
 IMPL_LINK_NOARG(SlideTransitionPane, SoundListBoxSelected, weld::ComboBox&, void)
 {
     sal_Int32 nPos = mxLB_SOUND->get_active();
-    if( nPos == 2 )
+    if (nPos == 2 && !comphelper::COKit::isActive())
     {
         // other sound...
         openSoundFileDialog();

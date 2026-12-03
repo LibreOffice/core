@@ -137,6 +137,8 @@ private:
 
     bool         mbHasSelection;
     bool         mbUpdatingControls;
+    /// The position of the first sound in the sound list. The entries before it are no sounds.
+    sal_Int32    mnFirstSoundEntry;
 
     std::vector<OUString>  maSoundList;
     mutable OUString maCurrentSoundFile;
