@@ -52,6 +52,8 @@ namespace cool {
 		kept: Scene3DKept;
 		lines: boolean;
 		seeThrough: boolean;
+		/// the pixels of a picture it keeps: 0 all, 1 the fully opaque ones, 2 the others
+		pictureCut: number;
 		/// how far the middle of its faces lies from the eye, in the depth of the view
 		depth: number;
 	}
@@ -516,11 +518,12 @@ namespace cool {
 					if (kept.buffer) {
 						span(kept, object.toTheEye, 0);
 						const box = kept.box;
-						faces.push({
+						const drawn: Scene3DDrawn = {
 							object: object,
 							kept: kept,
 							lines: false,
 							seeThrough: Scene3DPainter.isSeeThrough(primitive),
+							pictureCut: 0,
 							depth: depthOf(
 								object.toTheEye.apply(
 									new Point3D(
@@ -530,7 +533,16 @@ namespace cool {
 									),
 								),
 							),
-						});
+						};
+						/*
+							a picture goes twice, as the engine's z-buffer takes it: its fully
+							opaque pixels with the opaque faces, hiding what lies behind them,
+							the others laid over with the faces one sees through
+						*/
+						if (!drawn.seeThrough && primitive.fill?.fillGraphic) {
+							faces.push({ ...drawn, pictureCut: 1 });
+							faces.push({ ...drawn, seeThrough: true, pictureCut: 2 });
+						} else faces.push(drawn);
 					}
 				}
 				if (primitive.line) {
@@ -546,6 +558,7 @@ namespace cool {
 							kept: kept,
 							lines: true,
 							seeThrough: false,
+							pictureCut: 0,
 							depth: 0,
 						};
 						if (kept.tubes) {
@@ -964,6 +977,8 @@ ${Scene3DPainter.ramp('alpha')}
 uniform bool hasAlphaGradient;
 // one minus the transparence of the fill
 uniform float fillOpacity;
+// the pixels of a picture kept: 0 all, 1 the fully opaque ones, 2 the others
+uniform int pictureCut;
 // whether the colour goes grey, for a texture of the luminance kind
 uniform bool luminance;
 
@@ -1042,6 +1057,8 @@ void main() {
 		opacity *= 1.0 - dot(alphaColorAt(texturePoint), vec3(77.0, 151.0, 28.0) / 256.0);
 	opacity *= fillOpacity;
 	if (opacity <= 0.0) discard;
+	bool opaque = opacity >= 254.5 / 255.0;
+	if ((pictureCut == 1 && !opaque) || (pictureCut == 2 && opaque)) discard;
 
 	// a face seen from its back is lit from there where the scene lights both sides
 	bool fromTheBack = twoSidedLighting && !gl_FrontFacing;
@@ -1554,15 +1571,14 @@ void main() {
 			return new Float32Array(corners);
 		})();
 
-		/// Whether one sees through parts of the faces of the object: a transparent fill, a
-		/// transparence gradient, a hatch without its background or a picture.
+		/// Whether one sees through the faces of the object: a transparent fill, a
+		/// transparence gradient or a hatch without its background.
 		private static isSeeThrough(primitive: Primitive3D): boolean {
 			const fill = primitive.fill;
 			return !!(
 				(fill?.transparence ?? 0) > 0 ||
 				fill?.alphaGradient ||
-				(fill?.hatch && !fill.hatch.fillBackground) ||
-				fill?.fillGraphic
+				(fill?.hatch && !fill.hatch.fillBackground)
 			);
 		}
 
@@ -1922,6 +1938,7 @@ void main() {
 					batch.lines ? ShadeMode.Draft : scene.shadeMode,
 				);
 				Scene3DPainter.useFill(gl, uniform, batch.lines ? null : primitive);
+				gl.uniform1i(uniform('pictureCut'), batch.pictureCut);
 				// a face turned away from the eye is drawn where the object is seen from both
 				// sides, as the engine leaves it out otherwise
 				if (!batch.lines && !primitive.surface?.doubleSided)
