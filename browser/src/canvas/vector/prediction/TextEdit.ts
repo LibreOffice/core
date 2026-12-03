@@ -432,6 +432,8 @@ namespace cool {
 	): AppliedChange | null {
 		if (change.paragraphBreak)
 			return applyParagraphBreak(tree, position, logical, change);
+		const joined = applyParagraphJoin(tree, position, change);
+		if (joined !== undefined) return joined;
 		const objectId = position.objectId;
 		const run = position.run;
 		const paragraph = run.paragraph;
@@ -488,6 +490,127 @@ namespace cool {
 				:	{ paragraphBreak: true },
 			caretAfter,
 		};
+	}
+
+	/*
+		Joins two paragraphs when one code point is deleted over the break between them:
+		Backspace at the start of a paragraph or Delete at the end of one. The later
+		paragraphs move up and the caret goes where the texts meet. Undefined for any other
+		change, and null when the join is left to the engine.
+	*/
+	function applyParagraphJoin(
+		tree: PredictionTree,
+		position: CaretPosition,
+		change: PredictedChange,
+	): AppliedChange | null | undefined {
+		if (change.text !== undefined) return undefined;
+		const deleteBefore = change.deleteBefore ?? 0;
+		const deleteAfter = change.deleteAfter ?? 0;
+		const run = position.run;
+		const paragraph = run.paragraph;
+		const wrapped = Paragraph.at(position);
+		if (paragraph === undefined || !wrapped) return undefined;
+		const offset = run.start + position.offset;
+		let upper: number;
+		if (deleteBefore === 1 && deleteAfter === 0 && offset === 0)
+			upper = paragraph - 1;
+		else if (
+			deleteBefore === 0 &&
+			deleteAfter === 1 &&
+			offset === (sharedParagraphText(wrapped.runs) ?? '').length
+		)
+			upper = paragraph;
+		else return undefined;
+		const objectId = position.objectId;
+		const index =
+			upper < 0 || objectId === undefined ?
+				null
+			:	joinParagraphs(tree, position, upper);
+		if (index === null || objectId === undefined) return null;
+
+		const caretAfter = { paragraph: upper, index, atEnd: false };
+		return {
+			indexShift: 0,
+			caretShift: 0,
+			position: tree.caretIn(objectId, caretAfter) ?? position,
+			change: { deleteBefore, deleteAfter },
+			caretAfter,
+		};
+	}
+
+	/*
+		Joins the paragraph after upper onto the end of upper. Returns the index in upper
+		where the texts meet, or null when the join is left to the engine: right to left
+		text, text only the engine moves, no paragraph nodes or anchor, a bullet or number
+		on the lower paragraph, text not all drawn, different line spacing or alignment, or
+		an empty upper paragraph whose line no run with text names.
+	*/
+	function joinParagraphs(
+		tree: PredictionTree,
+		position: CaretPosition,
+		upper: number,
+	): number | null {
+		const objectId = position.objectId;
+		const object =
+			objectId === undefined ? undefined : tree.data.objects.get(objectId);
+		const anchor = position.run.primitive.verticalAnchor;
+		if (!object || !anchor || position.fixedLines) return null;
+		const nodes = TextHierarchyParagraphPrimitive.collect(object.primitives);
+		const lowerNode = nodes[upper + 1];
+		const block = lowerNode ? parentOf(object.primitives, lowerNode) : null;
+		const top = Paragraph.numbered(position, upper);
+		const bottom = Paragraph.numbered(position, upper + 1);
+		if (!nodes[upper] || !lowerNode || !block || !top || !bottom) return null;
+		if (TextRun.collectLabels(lowerNode.children).length) return null;
+
+		const topText = sharedParagraphText(top.runs) ?? '';
+		const bottomText = sharedParagraphText(bottom.runs) ?? '';
+		if (
+			hasRightToLeft(topText) ||
+			hasRightToLeft(bottomText) ||
+			top.firstStart !== 0 ||
+			top.lastEnd !== topText.length ||
+			bottom.firstStart !== 0 ||
+			bottom.lastEnd !== bottomText.length
+		)
+			return null;
+		// The lower text is laid out in the space of the upper runs.
+		const topScale = top.runs[0].transform;
+		const bottomScale = bottom.runs[0].transform;
+		if (topScale.a !== bottomScale.a || topScale.d !== bottomScale.d)
+			return null;
+		const template = top.box.template;
+		if (bottomText.length) {
+			if (!topText.length && template.lineHeightWithText !== undefined)
+				return null;
+			for (const run of bottom.runs) {
+				const primitive = run.primitive;
+				if (
+					primitive.lineHeight !== template.lineHeight ||
+					primitive.lineAscent !== template.lineAscent ||
+					(primitive.align ?? 'left') !== top.box.align
+				)
+					return null;
+			}
+		}
+
+		// The lower paragraph and the space above it go, and the upper one may wrap to
+		// another number of lines.
+		const runs = position.objectRuns;
+		const removed =
+			(paragraphBottom(runs, upper + 1) - paragraphBottom(runs, upper)) /
+			top.runs[0].scaleY;
+		const linesBefore = top.lineCount;
+		const lines = top.join(bottom);
+		const grownBy = (lines - linesBefore) * top.box.lineHeight - removed;
+
+		for (const other of runs)
+			if (other.paragraph !== undefined && other.paragraph > upper + 1)
+				other.primitive.paragraph = other.paragraph - 1;
+		const siblings = block.children as Primitive[];
+		siblings.splice(siblings.indexOf(lowerNode), 1);
+		moveParagraphs(tree, objectId, upper, grownBy, anchor);
+		return topText.length;
 	}
 
 	/*
@@ -564,20 +687,23 @@ namespace cool {
 				if (run.paragraph === index) value = Math.min(value, run.lineTop);
 			return value;
 		};
-		const bottom = (index: number): number => {
-			let value = -Infinity;
-			for (const run of runs)
-				if (run.paragraph === index) value = Math.max(value, run.lineBottom);
-			return value;
-		};
 		for (const [upper, lower] of [
 			[paragraph, paragraph + 1],
 			[paragraph - 1, paragraph],
 		]) {
-			const gap = top(lower) - bottom(upper);
+			const gap = top(lower) - paragraphBottom(runs, upper);
 			if (isFinite(gap)) return Math.max(0, gap);
 		}
 		return 0;
+	}
+
+	// The bottom of the last line of the paragraph, in slide twips, or -Infinity when no run
+	// is in the paragraph.
+	function paragraphBottom(runs: TextRun[], paragraph: number): number {
+		let value = -Infinity;
+		for (const run of runs)
+			if (run.paragraph === paragraph) value = Math.max(value, run.lineBottom);
+		return value;
 	}
 
 	// The primitive whose children hold the primitive, among the primitives and below them, or

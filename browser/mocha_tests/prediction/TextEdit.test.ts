@@ -690,13 +690,18 @@ describe('text prediction text edits', function () {
 		return objectAt(data, 0).primitives[0].children[0].children;
 	}
 
-	// How far the paragraph at the index was moved down, in the twips of the box.
+	// How far the paragraph at the index was moved down in all, in the twips of the box.
 	function paragraphMove(
 		data: cool.VectorPrimitivesData,
 		index: number,
 	): number {
-		const first = paragraphNodes(data)[index].children[0];
-		return first.type === 'transform' ? first.matrix[5] : 0;
+		let move = 0;
+		let node = paragraphNodes(data)[index].children[0];
+		while (node.type === 'transform') {
+			move += node.matrix[5];
+			node = node.children[0];
+		}
+		return move;
 	}
 
 	it('moves the text of a box anchored in the middle up by half the line a paragraph gains', function () {
@@ -890,5 +895,117 @@ describe('text prediction text edits', function () {
 		const data = anchoredBox('top');
 		for (const index of [0, 1]) delete runsIn(data, index)[0].verticalAnchor;
 		nodeassert.strictEqual(breakAt(data, { paragraph: 1, index: 3 }), null);
+	});
+
+	// Deletes over the caret at the logical place of the text in anchoredBox: before it with
+	// Backspace, after it with Delete.
+	function deleteAt(
+		data: cool.VectorPrimitivesData,
+		logical: cool.LogicalCaret,
+		key: 'backspace' | 'delete',
+	): cool.AppliedChange | null {
+		return predictionTest.applyAt(
+			data,
+			logical,
+			key === 'backspace' ?
+				{ deleteBefore: 1, deleteAfter: 0 }
+			:	{ deleteBefore: 0, deleteAfter: 1 },
+		);
+	}
+
+	// The text of each line of the paragraph node at the index, top to bottom.
+	function linesIn(data: cool.VectorPrimitivesData, index: number): string[] {
+		const lines = new Map<number, string>();
+		for (const run of runsIn(data, index))
+			lines.set(
+				run.matrix[5],
+				(lines.get(run.matrix[5]) ?? '') + cool.visibleText(run),
+			);
+		return [...lines.entries()]
+			.sort((a, b) => a[0] - b[0])
+			.map((line) => line[1]);
+	}
+
+	it('joins a paragraph to the one above on Backspace at its start', function () {
+		const data = anchoredBox('top');
+		const applied = deleteAt(data, { paragraph: 1, index: 0 }, 'backspace');
+		nodeassert.ok(applied);
+		nodeassert.deepStrictEqual(applied.caretAfter, {
+			paragraph: 0,
+			index: 7,
+			atEnd: false,
+		});
+
+		nodeassert.strictEqual(paragraphNodes(data).length, 1);
+		// "aaa bbbccc" is wider than the 700 of the area, so it wraps after "aaa", and the
+		// second line is at 400.
+		nodeassert.deepStrictEqual(linesIn(data, 0), ['aaa', 'bbbccc']);
+		for (const run of runsIn(data, 0)) nodeassert.strictEqual(run.paragraph, 0);
+		nodeassert.strictEqual(
+			Math.max(...runsIn(data, 0).map((run) => run.matrix[5])),
+			400,
+		);
+	});
+
+	it('joins the next paragraph on Delete at the end of a paragraph', function () {
+		const data = anchoredBox('top');
+		const applied = deleteAt(data, { paragraph: 0, index: 7 }, 'delete');
+		nodeassert.ok(applied);
+		nodeassert.deepStrictEqual(applied.caretAfter, {
+			paragraph: 0,
+			index: 7,
+			atEnd: false,
+		});
+		nodeassert.strictEqual(paragraphNodes(data).length, 1);
+		nodeassert.deepStrictEqual(linesIn(data, 0), ['aaa', 'bbbccc']);
+	});
+
+	it('takes back the paragraph that Enter added on Backspace, and the text moves back', function () {
+		const data = anchoredBox('middle');
+		nodeassert.ok(breakAt(data, { paragraph: 1, index: 3 }));
+		const applied = deleteAt(data, { paragraph: 2, index: 0 }, 'backspace');
+		nodeassert.ok(applied);
+		nodeassert.deepStrictEqual(applied.caretAfter, {
+			paragraph: 1,
+			index: 3,
+			atEnd: false,
+		});
+		nodeassert.strictEqual(paragraphNodes(data).length, 2);
+		nodeassert.deepStrictEqual(linesIn(data, 1), ['ccc']);
+		// Enter moved the text up by half a line, and the join moves it down again.
+		for (const index of [0, 1])
+			nodeassert.strictEqual(paragraphMove(data, index), 0);
+	});
+
+	it('gives the later paragraphs the numbers before theirs when two paragraphs join', function () {
+		const data = anchoredBox('top');
+		nodeassert.ok(breakAt(data, { paragraph: 0, index: 4 }));
+		nodeassert.ok(deleteAt(data, { paragraph: 1, index: 0 }, 'backspace'));
+		nodeassert.strictEqual(paragraphNodes(data).length, 2);
+		nodeassert.deepStrictEqual(linesIn(data, 0), ['aaa bbb']);
+		const [moved] = runsIn(data, 1);
+		nodeassert.strictEqual(moved.paragraph, 1);
+		// Enter moved "ccc" down by a line, and the join moves it back up.
+		nodeassert.strictEqual(paragraphMove(data, 1), 0);
+	});
+
+	it('leaves Backspace at the start of a paragraph with a bullet to the engine', function () {
+		const data = anchoredBox('top');
+		addBullet(data, 1);
+		nodeassert.strictEqual(
+			deleteAt(data, { paragraph: 1, index: 0 }, 'backspace'),
+			null,
+		);
+		nodeassert.strictEqual(paragraphNodes(data).length, 2);
+	});
+
+	it('leaves the join of paragraphs with different line spacing to the engine', function () {
+		const data = anchoredBox('top');
+		runsIn(data, 1)[0].lineHeight = 500;
+		nodeassert.strictEqual(
+			deleteAt(data, { paragraph: 1, index: 0 }, 'backspace'),
+			null,
+		);
+		nodeassert.strictEqual(paragraphNodes(data).length, 2);
 	});
 });

@@ -69,7 +69,24 @@ namespace cool {
 
 		/// The caret run's paragraph, or null when it cannot be re-wrapped.
 		static at(position: CaretPosition): Paragraph | null {
-			const runs = Paragraph.collect(position);
+			return Paragraph.of(position, position.run);
+		}
+
+		/// The paragraph of the caret's object with the given number, or null when it
+		/// cannot be re-wrapped.
+		static numbered(
+			position: CaretPosition,
+			paragraph: number,
+		): Paragraph | null {
+			const run = position.objectRuns.find(
+				(other) => other.paragraph === paragraph,
+			);
+			return run ? Paragraph.of(position, run) : null;
+		}
+
+		// The paragraph of the run, or null when it cannot be re-wrapped.
+		private static of(position: CaretPosition, run: TextRun): Paragraph | null {
+			const runs = Paragraph.collect(position.objectRuns, run);
 			if (!runs) return null;
 			return new Paragraph(
 				runs,
@@ -78,10 +95,12 @@ namespace cool {
 			);
 		}
 
-		// The paragraph's runs in reading order, or null. They need one transform, one
-		// buffer, a wrap width and a line height.
-		private static collect(position: CaretPosition): TextRun[] | null {
-			const caretRun = position.run;
+		// The runs of the paragraph of caretRun in reading order, or null. They need one
+		// transform, one buffer, a wrap width and a line height.
+		private static collect(
+			objectRuns: TextRun[],
+			caretRun: TextRun,
+		): TextRun[] | null {
 			const paragraph = caretRun.paragraph;
 			if (
 				paragraph == null ||
@@ -91,7 +110,7 @@ namespace cool {
 				return null;
 
 			const runs: TextRun[] = [];
-			for (const run of position.objectRuns) {
+			for (const run of objectRuns) {
 				if (run.paragraph !== paragraph) continue;
 				if (run.rotated || run.transform !== caretRun.transform) return null;
 				runs.push(run);
@@ -308,6 +327,32 @@ namespace cool {
 					gap +
 					second.lineCount * nextHeight,
 			};
+		}
+
+		/// Joins the next paragraph to the end of this one. The text of next keeps its
+		/// fonts, and the whole text is wrapped again in the box of this paragraph. The
+		/// runs of next stay where they are. Returns the number of lines of the joined
+		/// paragraph.
+		join(next: Paragraph): number {
+			const text = sharedParagraphText(this.runs) ?? '';
+			const joinedText = text + (sharedParagraphText(next.runs) ?? '');
+			const characters = this.characters().concat(
+				next.characters().map((character) => ({
+					...character,
+					offset: character.offset + text.length,
+				})),
+			);
+			const joined = this.buildLines(
+				joinedText,
+				characters,
+				this.box.firstBaseline,
+				this.box.lineHeight,
+			);
+			// The runs made from the text of next copy its paragraph number.
+			const paragraph = this.runs[0].paragraph;
+			for (const run of joined.runs) run.paragraph = paragraph;
+			this.replaceRuns(joined.runs);
+			return joined.lineCount;
 		}
 
 		// The paragraph's characters in reading order. Gaps between windows, such as a wrap
