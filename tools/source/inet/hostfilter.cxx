@@ -367,6 +367,18 @@ HostFilter::Scope::~Scope()
     currentScope = previous_;
 }
 
+HostFilter::ScopeReleaser::ScopeReleaser()
+    : released_(currentScope)
+{
+    currentScope = nullptr;
+}
+
+HostFilter::ScopeReleaser::~ScopeReleaser()
+{
+    assert(currentScope == nullptr);
+    currentScope = released_;
+}
+
 bool HostFilter::isOutsideScope(std::u16string_view url)
 {
     if (currentScope == nullptr)
