@@ -3301,6 +3301,44 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testExtrusionSendsItsSceneIn3D)
     CPPUNIT_ASSERT(oScene->getSize("children").value_or(0) > 0);
 }
 
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneComesWithoutPictureWhereTheViewDrawsIt)
+{
+    // a view that draws the 3D scenes itself gets them without the engine's picture, and with
+    // the area a picture it asks for would cover
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/vector-3d-extrusion.fodp"));
+    SdXImpressDocument* pDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pDocument);
+    auto aSceneOf = [this, pDocument](std::string_view rExtra)
+    {
+        tools::JsonWriter aWriter;
+        const OString aCommand(".uno:VectorPrimitives?partid=" + firstPartId(0) + "&mode=0"
+                               + rExtra);
+        pDocument->getCommandValues(aWriter, KitParsedCommand::parse(std::string_view(
+                                                 aCommand.getStr(), aCommand.getLength())));
+        const std::optional<tools::JsonPath> oJson
+            = tools::JsonPath::parse(aWriter.finishAndGetAsOString());
+        CPPUNIT_ASSERT(oJson);
+        std::optional<tools::JsonPath> oScene;
+        const size_t nCount = oJson->getSize("/objects").value_or(0);
+        for (size_t nIndex = 0; nIndex < nCount && !oScene; ++nIndex)
+            oScene = findNodeOfType(
+                *oJson->at(rtl::Concat2View("/objects/" + OString::number(sal_Int32(nIndex)))),
+                "drawinglayer:30"_ostr);
+        CPPUNIT_ASSERT(oScene);
+        return *oScene;
+    };
+
+    const tools::JsonPath aDrawn = aSceneOf("&drawsscenes=1");
+    CPPUNIT_ASSERT(!findNodeOfType(aDrawn, "bitmap"_ostr));
+    CPPUNIT_ASSERT_EQUAL(size_t(6), aDrawn.getSize("pictureArea").value_or(0));
+    CPPUNIT_ASSERT(aDrawn.getInt("picture").value_or(0) > 0);
+
+    // the same view without the client drawing its scenes gets the picture again
+    const tools::JsonPath aPictured = aSceneOf("");
+    CPPUNIT_ASSERT(findNodeOfType(aPictured, "bitmap"_ostr));
+    CPPUNIT_ASSERT(!aPictured.getSize("pictureArea"));
+}
+
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testScenePictureComesAtTheSizeAskedFor)
 {
     // a client that does not draw a 3D scene itself gets a picture of it as sharp as its zoom

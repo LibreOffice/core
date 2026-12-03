@@ -26,6 +26,9 @@ namespace cool {
 		/// The version the client holds. The answer is then the change since that version.
 		/// Undefined asks for the whole part. It counts only with an epoch.
 		since?: number;
+		/// True where the client draws the 3D scenes itself, so the part can come without
+		/// pictures of them.
+		drawsScenes?: boolean;
 	}
 
 	/// The message that asks for the vector primitives of a part.
@@ -46,6 +49,7 @@ namespace cool {
 				message += '&since=' + String(request.since);
 			message += '&epoch=' + String(request.epoch);
 		}
+		if (request.drawsScenes) message += '&drawsscenes=1';
 		return message;
 	}
 }

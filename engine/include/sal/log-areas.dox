@@ -132,6 +132,7 @@ certain functionality.
 
 @li @c drawinglayer
 @li @c drawinglayer.emf
+@li @c drawinglayer.vector
 
 @section emfio
 

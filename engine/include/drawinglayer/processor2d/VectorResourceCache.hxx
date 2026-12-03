@@ -131,6 +131,16 @@ public:
     scenePicture(const primitive2d::ScenePrimitive2D& rScene, sal_Int32 nWidth, sal_Int32 nHeight,
                  const basegfx::B2DRange& rPart);
 
+    /// Notes whether the view nViewId draws 3D scenes itself, as its last request said.
+    void noteViewDrawsScenes(sal_Int32 nViewId, bool bDrawsScenes);
+
+    /// Forgets what the views not in rViewIds said, as they are gone.
+    void keepViewsOnly(const std::set<sal_Int32>& rViewIds);
+
+    /// Whether the content is written with pictures of its 3D scenes: true while a view that
+    /// asks for it does not draw them itself, or while no view said anything.
+    bool scenePicturesNeeded() const;
+
     /// The epoch, drawn on first use. It differs from the epoch of every other document.
     sal_Int32 getEpoch() const;
 
@@ -165,6 +175,9 @@ private:
     };
     mutable std::unordered_map<OString, DrawnScenePicture> maScenePictures;
     mutable size_t mnScenePictureBytes = 0;
+
+    /// for each view that asked for content, whether it draws 3D scenes itself
+    std::unordered_map<sal_Int32, bool> maViewDrawsScenes;
 
     /// 0 until the epoch is first asked for.
     mutable sal_Int32 mnEpoch = 0;

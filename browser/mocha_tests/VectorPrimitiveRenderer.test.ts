@@ -935,6 +935,52 @@ describe('VectorPrimitiveRenderer', function () {
 		});
 	});
 
+	describe('3D scenes without a picture', function () {
+		// a scene the client cannot draw itself here, as there is no WebGL in the tests
+		const scene = {
+			type: 'drawinglayer:30',
+			picture: 7,
+			pictureArea: [1000, 0, 0, 500, 100, 200],
+			children: [
+				{ type: 'polygonHairline', color: '#808080', path: 'M 0 0 L 10 10' },
+			],
+		};
+
+		it('draws the shadow and asks for a picture at the size the scene is drawn', function () {
+			const asked: { key: number; where: cool.SceneOnTheDevice }[] = [];
+			const renderer = new cool.VectorPrimitiveRenderer();
+			renderer.setScenePictures((key, where) => {
+				asked.push({ key: key, where: where });
+				return [];
+			});
+			const recorder = new CanvasRecorder(400, 300);
+			renderer.renderPrimitive(recorder as any, scene as any);
+
+			nodeassert.strictEqual(recorder.countOf('stroke'), 1);
+			nodeassert.strictEqual(asked.length, 1);
+			nodeassert.strictEqual(asked[0].key, 7);
+			// no picture came, so none is sharp enough
+			nodeassert.strictEqual(asked[0].where.fallbackWidth, 0);
+			nodeassert.strictEqual(asked[0].where.twipsWidth, 1000);
+			nodeassert.strictEqual(asked[0].where.twipsHeight, 500);
+			nodeassert.deepStrictEqual(
+				[asked[0].where.toDevice.e, asked[0].where.toDevice.f],
+				[100, 200],
+			);
+		});
+
+		it('draws a picture asked for over the area of the scene', function () {
+			const renderer = new cool.VectorPrimitiveRenderer();
+			const image = new (globalThis as any).Image();
+			renderer.setScenePictures(() => [
+				{ image: image, place: [0, 0, 1, 1], whole: true },
+			]);
+			const recorder = new CanvasRecorder(400, 300);
+			renderer.renderPrimitive(recorder as any, scene as any);
+			nodeassert.strictEqual(recorder.countOf('drawImage'), 1);
+		});
+	});
+
 	describe('Spell-check marks', function () {
 		// A mark under a word 20 twips high, along a line 80 twips long, in
 		// the editing view.

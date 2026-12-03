@@ -18,7 +18,10 @@
 #include <o3tl/safeint.hxx>
 #include <officecfg/Office/Common.hxx>
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/viewsh.hxx>
 #include <tools/json_writer.hxx>
+
+#include <set>
 
 namespace svx::vector
 {
@@ -190,14 +193,29 @@ std::string answerResourceCommand(std::string_view rCommand,
     return rResources.fontAnswer(it->second.toUInt64(16));
 }
 
-bool answerPartCommand(std::string_view rCommand,
-                       const drawinglayer::VectorResourceCache& rResources,
+bool answerPartCommand(std::string_view rCommand, drawinglayer::VectorResourceCache& rResources,
                        const std::function<void(const PartRequest&)>& rWritePart)
 {
     if (partCommandOf(rCommand) != PartCommand::Primitives)
         return false;
 
-    rWritePart(readPartRequest(rCommand, rResources.getEpoch()));
+    const PartRequest aRequest(readPartRequest(rCommand, rResources.getEpoch()));
+    // a client that draws the 3D scenes itself says so with each request; the views that are
+    // gone say nothing any more
+    if (SfxViewShell* pViewShell = SfxViewShell::Current())
+    {
+        const auto aDraws = aRequest.maParameters.find(u"drawsscenes"_ustr);
+        rResources.noteViewDrawsScenes(sal_Int32(pViewShell->GetViewShellId().get()),
+                                       aDraws != aRequest.maParameters.end()
+                                           && aDraws->second == "1");
+        std::set<sal_Int32> aViewIds;
+        for (SfxViewShell* pView = SfxViewShell::GetFirst(false); pView;
+             pView = SfxViewShell::GetNext(*pView, false))
+            aViewIds.insert(sal_Int32(pView->GetViewShellId().get()));
+        rResources.keepViewsOnly(aViewIds);
+    }
+
+    rWritePart(aRequest);
     return true;
 }
 }

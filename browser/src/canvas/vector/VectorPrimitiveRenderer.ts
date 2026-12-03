@@ -379,10 +379,11 @@ namespace cool {
 			// 3D objects along.
 			if (
 				primitive.type === ScenePrimitive.type &&
-				primitive.children?.length
+				(primitive.children?.length ||
+					(primitive as ScenePrimitive).pictureArea)
 			) {
 				const scene = primitive as ScenePrimitive;
-				const children = primitive.children;
+				const children = primitive.children ?? [];
 				const drawn = (into: CanvasRenderingContext2D): boolean =>
 					this._sceneDrawer ?
 						this._sceneDrawer(
@@ -390,11 +391,13 @@ namespace cool {
 							this._toTheTarget ? this._toTheTarget() : null,
 						)
 					:	Scene3DPainter.drawPrimitive(into, scene, this._bitmapLookup);
-				// the picture is the last child, also where a group holds it with the shadow
-				let shadow = children.slice(0, -1);
-				let picture = children[children.length - 1];
+				// the picture is the last child, also where a group holds it with the shadow; a
+				// scene that comes without one has only its shadow
+				let shadow = scene.pictureArea ? children : children.slice(0, -1);
+				let picture: Primitive | null =
+					scene.pictureArea ? null : children[children.length - 1];
 				while (
-					picture.type === GroupPrimitive.type &&
+					picture?.type === GroupPrimitive.type &&
 					picture.children?.length
 				) {
 					shadow = shadow.concat(picture.children.slice(0, -1));
@@ -1676,16 +1679,18 @@ namespace cool {
 
 		/*
 			The engine's picture of a scene, and over it the sharper pieces of it there are where
-			the view draws the scene bigger than that picture has pixels for.
+			the view draws the scene bigger than that picture has pixels for. A scene that came
+			without a picture gets all of it from the pieces.
 		*/
 		private _renderScenePicture(
 			context: CanvasRenderingContext2D,
 			scene: ScenePrimitive,
-			picture: Primitive,
+			picture: Primitive | null,
 		): void {
-			const bitmap = picture as BitmapPrimitive;
+			const bitmap = picture as BitmapPrimitive | null;
 			const matrix =
-				picture.type === BitmapPrimitive.type ?
+				!bitmap ? Matrix2D.fromArray(scene.pictureArea)
+				: bitmap.type === BitmapPrimitive.type ?
 					Matrix2D.fromArray(bitmap.matrix)
 				:	null;
 			let pieces: ScenePiece[] = [];
@@ -1693,8 +1698,7 @@ namespace cool {
 				this._scenePictures &&
 				scene.picture !== undefined &&
 				matrix &&
-				bitmap.width &&
-				bitmap.height
+				(!bitmap || (bitmap.width && bitmap.height))
 			) {
 				// the unit square the matrix maps the picture onto, on the device
 				const device = context.getTransform();
@@ -1709,8 +1713,8 @@ namespace cool {
 					},
 					deviceWidth: context.canvas?.width ?? 0,
 					deviceHeight: context.canvas?.height ?? 0,
-					fallbackWidth: bitmap.width,
-					fallbackHeight: bitmap.height,
+					fallbackWidth: bitmap?.width ?? 0,
+					fallbackHeight: bitmap?.height ?? 0,
 					// the matrix maps the unit square onto the area in twips
 					twipsWidth: Math.hypot(matrix.a, matrix.b),
 					twipsHeight: Math.hypot(matrix.c, matrix.d),
@@ -1718,7 +1722,7 @@ namespace cool {
 				});
 			}
 			// tiles alone leave gaps until they all come, so the picture lies under them
-			if (!pieces.length || !pieces[0].whole)
+			if (picture && (!pieces.length || !pieces[0].whole))
 				this._renderLatestScenePicture(context, picture, matrix);
 			if (!matrix) return;
 			for (const piece of pieces) {

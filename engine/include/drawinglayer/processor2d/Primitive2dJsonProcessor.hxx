@@ -173,6 +173,11 @@ public:
     void setScenePixelsPerUnit(double fPixelsPerUnit) { mfScenePixelsPerUnit = fPixelsPerUnit; }
     double getScenePixelsPerUnit() const { return mfScenePixelsPerUnit; }
 
+    /// Whether the pictures of 3D scenes are written along with the content; false where every
+    /// client draws the scenes itself and asks for a picture only where it cannot.
+    void setWritesScenePictures(bool bWrites) { mbWritesScenePictures = bWrites; }
+    bool writesScenePictures() const { return mbWritesScenePictures; }
+
     /// The children of the primitive the external writer is writing, written in place of its
     /// decomposition. They go to the next primitive written whole, so they are given last.
     void setChildren(drawinglayer::primitive2d::Primitive2DContainer&& rChildren)
@@ -315,6 +320,7 @@ private:
     std::unordered_map<OUString, ResolvedFace>* mpFaceByKey = nullptr;
     VectorResourceCache* mpResourceCache = nullptr;
     double mfScenePixelsPerUnit = 0.0;
+    bool mbWritesScenePictures = true;
     std::optional<drawinglayer::primitive2d::Primitive2DContainer> moChildren;
     double mfScaleFactor = 1.0;
     drawinglayer::geometry::ViewInformation2D maViewInformation2D;

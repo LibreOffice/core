@@ -3382,6 +3382,8 @@ public:
                              double fScenePixelsPerTwip = 0.0)
     {
         setupProcessor(rWriter, pPage);
+        // an object on no page is shown as it comes, so it brings the pictures of its scenes
+        moProcessor->setWritesScenePictures(true);
         moProcessor->setScenePixelsPerUnit(fScenePixelsPerTwip);
         writeObjectEntry(rWriter, rObject, 0, contentOf(rObject));
     }
@@ -3434,7 +3436,8 @@ public:
         tools::JsonWriter aCollectingWriter;
         setupProcessor(aCollectingWriter, pPage);
         moProcessor->setResourceUsage(&aUsage);
-        // a 3D scene is drawn at the pixels of the preview
+        // a 3D scene is drawn at the pixels of the preview, which is self-contained
+        moProcessor->setWritesScenePictures(true);
         moProcessor->setScenePixelsPerUnit(mnThumbnailDpi / 1440.0);
         writeThumbnailObjects(aCollectingWriter, pPage);
         // Only the usage is kept from the first write, its text is dropped.
@@ -3449,6 +3452,7 @@ public:
 
         setupProcessor(rWriter, pPage);
         moProcessor->setFontIds(&aFontIds);
+        moProcessor->setWritesScenePictures(true);
         moProcessor->setScenePixelsPerUnit(mnThumbnailDpi / 1440.0);
         rWriter.put("type", "vectorthumbnail");
         rWriter.put("mode", mnMode);

@@ -385,6 +385,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 				mode: mode,
 				epoch: holds ? held?.epoch : undefined,
 				since: holds ? held?.version : undefined,
+				drawsScenes: cool.Scene3DPainter.isOn(),
 			}),
 		);
 	}

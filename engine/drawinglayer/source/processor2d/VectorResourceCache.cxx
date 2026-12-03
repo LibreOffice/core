@@ -22,6 +22,7 @@
 #include <comphelper/random.hxx>
 #include <officecfg/Office/Common.hxx>
 #include <o3tl/hash_combine.hxx>
+#include <sal/log.hxx>
 #include <tools/json_writer.hxx>
 #include <tools/stream.hxx>
 #include <vcl/bitmap.hxx>
@@ -94,6 +95,25 @@ void VectorResourceCache::attachTo(Primitive2dJsonProcessor& rProcessor)
     rProcessor.setBitmapCache(maBitmapCache);
     rProcessor.setFontCache(maFontCache, maFaceByKey);
     rProcessor.setResourceCache(*this);
+    rProcessor.setWritesScenePictures(scenePicturesNeeded());
+}
+
+void VectorResourceCache::noteViewDrawsScenes(sal_Int32 nViewId, bool bDrawsScenes)
+{
+    maViewDrawsScenes[nViewId] = bDrawsScenes;
+}
+
+void VectorResourceCache::keepViewsOnly(const std::set<sal_Int32>& rViewIds)
+{
+    std::erase_if(maViewDrawsScenes,
+                  [&rViewIds](const auto& rEntry) { return !rViewIds.contains(rEntry.first); });
+}
+
+bool VectorResourceCache::scenePicturesNeeded() const
+{
+    return maViewDrawsScenes.empty()
+           || std::any_of(maViewDrawsScenes.begin(), maViewDrawsScenes.end(),
+                          [](const auto& rEntry) { return !rEntry.second; });
 }
 
 sal_Int64 VectorResourceCache::keepScene(const primitive2d::ScenePrimitive2D& rScene)
@@ -131,6 +151,9 @@ VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, s
     if (nWidth <= 0 || nHeight <= 0 || aRange.getWidth() <= 0.0 || aRange.getHeight() <= 0.0
         || aPart.getWidth() <= 0.0 || aPart.getHeight() <= 0.0)
         return {};
+
+    SAL_INFO("drawinglayer.vector", "draws a picture of a 3D scene, " << nWidth << "x" << nHeight
+                                        << " pixels, part " << aPart);
 
     // a copy draws the picture, so the scene of the document keeps the picture it had
     const rtl::Reference<primitive2d::ScenePrimitive2D> xCopy(new primitive2d::ScenePrimitive2D(

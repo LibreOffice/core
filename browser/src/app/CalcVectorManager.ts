@@ -866,6 +866,7 @@ class CalcVectorManager extends VectorManagerBase {
 						// Only a complete sheet asks for changes since its version. A sheet
 						// filled only by pushes asks for its drawing objects whole.
 						since: sheet.complete ? sheet.version : undefined,
+						drawsScenes: cool.Scene3DPainter.isOn(),
 					}),
 				),
 		);

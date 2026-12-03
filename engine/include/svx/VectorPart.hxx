@@ -338,7 +338,7 @@ SVXCORE_DLLPUBLIC PartRequest readPartRequest(std::string_view rCommand, sal_Int
  */
 SVXCORE_DLLPUBLIC bool
 answerPartCommand(std::string_view rCommand,
-                  const drawinglayer::VectorResourceCache& rResources,
+                  drawinglayer::VectorResourceCache& rResources,
                   const std::function<void(const PartRequest&)>& rWritePart);
 
 /// The answer to rCommand from rResources, when rCommand is a "VectorRenderingGraphics" command

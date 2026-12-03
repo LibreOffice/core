@@ -2307,7 +2307,24 @@ bool writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPri
         writeScenePrimitive(rWriter, rProcessor, rScene, fScaleFactor);
 
     // the children are its shadow and a picture of it: at the pixels of a preview, which comes
-    // whole, or else a small first one, as a client asks for one at the size it draws it at
+    // whole, or else a small first one, as a client asks for one at the size it draws it at.
+    // Where every client draws the scenes itself, the shadow alone; a client asks for a picture
+    // where it cannot draw one after all
+    drawinglayer::primitive2d::Primitive2DContainer aChildren(rScene.getShadow2D());
+    if (!rProcessor.writesScenePictures())
+    {
+        {
+            // where a picture would lie: the unit square goes there, as a, b, c, d, e and f of
+            // an affine transform
+            const basegfx::B2DHomMatrix& rArea(rScene.getObjectTransformation());
+            auto aArray = rWriter.startArray("pictureArea");
+            for (double fValue : { rArea.get(0, 0), rArea.get(1, 0), rArea.get(0, 1),
+                                   rArea.get(1, 1), rArea.get(0, 2), rArea.get(1, 2) })
+                rWriter.putSimpleValue(fValue * fScaleFactor);
+        }
+        rProcessor.setChildren(std::move(aChildren));
+        return true;
+    }
     basegfx::B2DRange aArea(0.0, 0.0, 1.0, 1.0);
     aArea.transform(rScene.getObjectTransformation());
     double fWidth(0.0);
@@ -2334,7 +2351,6 @@ bool writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPri
         fWidth *= fShrink;
         fHeight *= fShrink;
     }
-    drawinglayer::primitive2d::Primitive2DContainer aChildren(rScene.getShadow2D());
     if (drawinglayer::primitive2d::Primitive2DReference xPicture
         = drawinglayer::VectorResourceCache::scenePicture(
             rScene, std::max<sal_Int32>(1, std::lround(fWidth)),

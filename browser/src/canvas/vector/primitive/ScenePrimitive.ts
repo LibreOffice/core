@@ -19,6 +19,9 @@ namespace cool {
 		/// The key a picture of the scene at another size is asked for by. It changes with the
 		/// scene.
 		picture?: number;
+		/// Where the scene comes without a picture, where one would lie: the unit square goes
+		/// there, in twips, as a, b, c, d, e and f of an affine transform.
+		pictureArea?: number[];
 		scene3D?: Scene3DView;
 		primitives3D?: Primitive3D[];
 	}
