@@ -3378,7 +3378,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		return !!mouseControl && mouseControl.startedDocumentDrag() && TextSelections.isActive();
 	},
 
-	_postMouseEvent: function(type, x, y, count, buttons, modifier) {
+	_postMouseEvent: function(type, x, y, count, buttons, modifier, tickets = []) {
 		if (!this._map._docLoaded)
 			return;
 
@@ -3407,12 +3407,13 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 
 		// A click moves the caret, so it is numbered like a keystroke. The caret update
 		// after it then reports the click, not an earlier keystroke. A move with no button
-		// down can overtake waiting text, so it is not numbered.
+		// down can overtake waiting text, so it is not numbered. The tickets get the number of
+		// the message.
 		const message = 'mouse type=' + type +
 				' x=' + x + ' y=' + y + ' count=' + count +
 				' buttons=' + buttons + ' modifier=' + modifier;
 		const hover = type === 'move' && buttons === 0;
-		app.socket.sendMessage(hover ? message : cool.InputSequence.stamp(message));
+		app.socket.sendMessage(hover ? message : cool.InputSequence.stamp(message, tickets));
 
 
 		const tempPageLinks = this._map['stateChangeHandler'].getItemValue('PageLinks');

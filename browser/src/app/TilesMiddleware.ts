@@ -602,6 +602,27 @@ class RenderManager {
 		return RenderManager.ensureInstance().beginLocalTextEdit(partId, entryId);
 	}
 
+	/// True when the edit of the text shows here. A failure is logged and gives false.
+	static beginTextEditAt(
+		x: number,
+		y: number,
+		hitId: number | undefined,
+	): boolean {
+		return RenderManager.withFallback(
+			() => RenderManager.ensureInstance().beginTextEditAt(x, y, hitId),
+			'Starting a text edit here failed',
+			false,
+		);
+	}
+
+	static pressEditsTextAt(
+		x: number,
+		y: number,
+		hitId: number | undefined,
+	): boolean {
+		return RenderManager.ensureInstance().pressEditsTextAt(x, y, hitId);
+	}
+
 	static useResourcesOf(owner: string, objects: cool.SlideObject[]): void {
 		RenderManager.ensureInstance().useResourcesOf(owner, objects);
 	}

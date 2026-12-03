@@ -418,6 +418,22 @@ abstract class RenderManagerBase {
 		return false;
 	}
 
+	/// Starts this view's edit of the text of the object hitId for a press at (x, y), in
+	/// document twips. Answers whether it could.
+	beginTextEditAt(_x: number, _y: number, _hitId: number | undefined): boolean {
+		return false;
+	}
+
+	/// True when a single press at (x, y), in document twips, on the object hitId lands on its
+	/// text.
+	pressEditsTextAt(
+		_x: number,
+		_y: number,
+		_hitId: number | undefined,
+	): boolean {
+		return false;
+	}
+
 	/// Asks for the images and fonts those objects name, for that owner, where they are not held.
 	useResourcesOf(_owner: string, _objects: cool.SlideObject[]): void {
 		// A view that draws no objects holds no images or fonts.

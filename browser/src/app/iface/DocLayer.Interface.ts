@@ -61,6 +61,7 @@ interface DocLayerInterface {
 	_pixelsToTwips(cssPix: cool.PointLike): cool.PointLike;
 	_internToTwips(normPoint: InternPointLike): cool.Point;
 
+	/// The tickets get the number of the message that the event sends.
 	_postMouseEvent(
 		typ: string,
 		x: number,
@@ -68,6 +69,7 @@ interface DocLayerInterface {
 		count: number,
 		buttons: number,
 		modifier: number,
+		tickets?: cool.InputTicket[],
 	): void;
 	postKeyboardEvent(typ: string, charCode: number, unoKeyCode: number): void;
 	// Marks the next caret update of this view as the result of following a link.

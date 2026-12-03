@@ -765,9 +765,18 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		partId: cool.VectorPartGuid,
 		entryId: number,
 	): boolean {
+		return this._showLocalEdit(partId, entryId, { paragraph: 0, index: 0 });
+	}
+
+	/// Shows the caret of this view's edit at the logical caret in the entry with that id.
+	/// False when the part or the place is not known.
+	protected _showLocalEdit(
+		partId: cool.VectorPartGuid,
+		entryId: number,
+		start: cool.LogicalCaret,
+	): boolean {
 		const data = this._cache.get(partId);
 		if (!data) return false;
-		const start: cool.LogicalCaret = { paragraph: 0, index: 0 };
 		const local = this._treeOf(data).caretIn(entryId, start)?.geometry();
 		const geometry = local ? this._inDocument(data, entryId, local) : null;
 		if (!geometry) return false;
@@ -1217,6 +1226,11 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	// The input that went to the engine without showing here and that it has not answered.
 	private _unpredicted = new cool.UnpredictedInput();
 
+	/// True while input that did not show here waits for the engine.
+	protected _inputWaits(): boolean {
+		return this._unpredicted.waits();
+	}
+
 	override noteSentMessage(message: string): void {
 		this._unpredicted.noteMessage(message);
 		// A command without a number changes the text of a running edit only in the engine.
@@ -1456,10 +1470,20 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	): CaretPress | null {
 		const pressed = this._pressedText(x, y, hitId);
 		if (!pressed || this._labelSelectsItsParagraph(pressed)) return null;
-		const logical = pressed.text.caretAtPoint(pressed.x, pressed.y);
+		const logical = pressed.text.caretAtPoint(
+			pressed.x,
+			pressed.y,
+			this._textPressReach(),
+		);
 		return logical ?
 				{ target: pressed.target, entryId: pressed.entryId, logical }
 			:	null;
+	}
+
+	/// How far beside the text of a line a press still puts the caret on that line, in twips,
+	/// as the engine tests it, or undefined where no fixed distance applies.
+	protected _textPressReach(): number | undefined {
+		return undefined;
 	}
 
 	// The text where a press at (x, y) on the object hitId lands, or null when the press is for

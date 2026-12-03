@@ -245,15 +245,15 @@ namespace cool {
 		return best;
 	}
 
-	// The caret in lineRuns closest to the slide x, or null. With nearOnly, runs more than a
-	// font size from x are skipped. At the end of a wrapped line the caret goes before the last
-	// character, as in the engine.
+	// The caret in lineRuns closest to the slide x, or null. With reach, runs further than
+	// their reach from x are skipped. At the end of a wrapped line the caret goes before the
+	// last character, as in the engine.
 	function caretOnLine(
 		lineRuns: TextRun[],
 		objectRuns: TextRun[],
 		positionsOf: (run: TextRun) => number[],
 		x: number,
-		nearOnly: boolean,
+		reach: ((run: TextRun) => number) | null,
 	): LogicalCaret | null {
 		let target: { run: TextRun; positions: number[] } | null = null;
 		let bestDelta = Infinity;
@@ -265,9 +265,8 @@ namespace cool {
 				x < left ? left - x
 				: x > right ? x - right
 				: 0;
-			// The font size scaled to slide twips, like delta.
-			const near = delta < run.fontSize * run.scaleX;
-			if ((!nearOnly || near) && delta < bestDelta) {
+			const near = reach === null || delta < reach(run);
+			if (near && delta < bestDelta) {
 				bestDelta = delta;
 				target = { run, positions };
 			}
@@ -388,21 +387,38 @@ namespace cool {
 			return { paragraph, index: line.first.start };
 		}
 
-		/// The caret where a click at slide (x, y) lands, or null off the text.
-		caretAtPoint(x: number, y: number): LogicalCaret | null {
+		/// The caret where a click at slide (x, y) lands, or null off the text. A click on
+		/// a line lands on its text up to reach slide twips beside it, and up to a font
+		/// size without reach.
+		caretAtPoint(x: number, y: number, reach?: number): LogicalCaret | null {
 			const inFront = this.caretInFrontAt(x, y);
 			if (inFront) return inFront;
 
-			// A click further than a font size from the text is in the empty part of
-			// the box.
+			// A click further than that from the text is in the empty part of the box.
+			// The font size is scaled to slide twips, like the distance.
+			const reachOf =
+				reach !== undefined ?
+					() => reach
+				:	(run: TextRun) => run.fontSize * run.scaleX;
 			const lineRuns = this.shown.filter((run) => onLine(run, y, y));
 			return caretOnLine(
 				lineRuns,
 				this.runs,
 				(run) => this.positionsOf(run),
 				x,
-				true,
+				reachOf,
 			);
+		}
+
+		/// True when slide (x, y) lies on a line of the text, no further than reach from
+		/// its text along the line.
+		isNearLineAt(x: number, y: number, reach: number): boolean {
+			return this.shown.some((run) => {
+				if (!onLine(run, y, y)) return false;
+				const positions = this.positionsOf(run);
+				const right = run.slideX(positions[positions.length - 1]);
+				return x >= run.x - reach && x <= right + reach;
+			});
 		}
 
 		/// The caret a drag at slide (x, y) reaches, or null. A point off the lines goes to
@@ -429,7 +445,7 @@ namespace cool {
 				this.runs,
 				(run) => this.positionsOf(run),
 				x,
-				false,
+				null,
 			);
 		}
 
@@ -506,7 +522,7 @@ namespace cool {
 				this.runs,
 				(run) => this.positionsOf(run),
 				x,
-				false,
+				null,
 			);
 			if (!caret || Math.abs(caret.paragraph - paragraph) > 1) return null;
 			return caret;

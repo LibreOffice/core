@@ -41,6 +41,13 @@ describe('ImpressVectorManager', function () {
 		return list;
 	}
 
+	// The text cursor shows and hides as the cursorvisible messages of the engine say.
+	function followCursorVisible(): void {
+		(app as any).map._docLayer._onCursorVisibleMsg = (message: string) => {
+			app.file.textCursor.visible = message === 'cursorvisible: true';
+		};
+	}
+
 	// A page is asked for by the id the page list on screen names it by, so
 	// every test starts with ten slides on screen.
 	let originalImpressForTest: any;
@@ -2688,9 +2695,7 @@ describe('ImpressVectorManager', function () {
 		it('shows nothing of what was typed into a text made here that goes again', async function () {
 			const manager = new TestManager();
 			madeHere(manager, 1);
-			(app as any).map._docLayer._onCursorVisibleMsg = (message: string) => {
-				app.file.textCursor.visible = message === 'cursorvisible: true';
-			};
+			followCursorVisible();
 			nodeassert.ok(manager.beginLocalTextEdit('S0', -2));
 			nodeassert.ok(manager.predictTextInsert('Hi'));
 			sendTheEdit();
@@ -2705,6 +2710,163 @@ describe('ImpressVectorManager', function () {
 			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
 			nodeassert.strictEqual(data.objects.has(-2), false);
 			nodeassert.strictEqual(textOf(manager), 'Other');
+		});
+
+		// A manager with "Hi" in the text box 5, or the object given, and no edit running,
+		// for view 0. An edit that starts here waits a millisecond for the engine.
+		function beforeTheEdit(object: any = paragraphBox()): ImpressVectorManager {
+			const manager = new TestManager();
+			(manager as any)._editWait = 1;
+			manager.handleVectorPrimitivesResponse({
+				partId: 'S0',
+				version: 1,
+				objects: [object],
+			});
+			(app as any).map._docLayer._viewId = 0;
+			followCursorVisible();
+			app.file.textCursor.visible = false;
+			return manager;
+		}
+
+		// The text that the object with the id draws.
+		function textIn(manager: ImpressVectorManager, id: number): string {
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			return cool.TextRun.collect(data.objects.get(id)?.primitives)
+				.map((run) => run.visibleText)
+				.join('');
+		}
+
+		// A press on the text starts the edit here at once, and typed text shows in it
+		// before the engine answers.
+		it('starts the edit of a text where a press lands, before the engine answers', function () {
+			const manager = beforeTheEdit();
+			// "Hi" spans 1000..1200 on the baseline at 2000, so the press is between
+			// the letters.
+			nodeassert.ok(manager.beginTextEditAt(1100, 1900, 5));
+			nodeassert.strictEqual(textIn(manager, 5), '');
+			nodeassert.strictEqual(textIn(manager, -2), 'Hi');
+			nodeassert.ok(app.file.textCursor.visible);
+			nodeassert.strictEqual(app.file.textCursor.object, 5);
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 1,
+			});
+			nodeassert.strictEqual(app.file.textCursor.rectangle.x1, 1100);
+
+			nodeassert.ok(manager.predictTextInsert('x'));
+			sendTheEdit();
+			nodeassert.strictEqual(textIn(manager, -2), 'Hxi');
+
+			// The engine starts the edit for the press, before it has the 'x'.
+			const edit = {
+				...paragraphBox(),
+				id: -2,
+				kind: 'texteditoverlay',
+				viewId: 0,
+				parent: 5,
+			};
+			manager.handleVectorPrimitivesDelta({
+				partId: 'S0',
+				version: 2,
+				inputSequence: 10,
+				order: [5, -2],
+				objects: [{ id: 5, textEdit: true, primitives: [] }, edit],
+			});
+			nodeassert.strictEqual(textIn(manager, -2), 'Hxi');
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 2,
+			});
+		});
+
+		it('leaves a press beside the text to the engine', function () {
+			const manager = beforeTheEdit();
+			nodeassert.strictEqual(manager.beginTextEditAt(3000, 1900, 5), false);
+			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
+			nodeassert.strictEqual(app.file.textCursor.visible, false);
+		});
+
+		// The engine places the caret of a press in text written right to left.
+		it('leaves a press on a text written right to left to the engine', function () {
+			const box = paragraphBox();
+			const run = cool.TextRun.collect(box.primitives)[0].primitive;
+			run.text = '\u05e9\u05dc\u05d5\u05dd';
+			run.textLength = 4;
+			const manager = beforeTheEdit(box);
+			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 5), false);
+			nodeassert.strictEqual(textIn(manager, 5), run.text);
+			nodeassert.strictEqual(app.file.textCursor.visible, false);
+		});
+
+		// The engine starts the edit for a press up to 20 mm, 1134 twips, beside the text.
+		// "Hi" ends at 1200.
+		it('takes a press on a line of the text or beside it as one that starts the edit', function () {
+			const manager = beforeTheEdit();
+			nodeassert.ok(manager.pressEditsTextAt(1100, 1900, 5));
+			nodeassert.ok(manager.pressEditsTextAt(2300, 1900, 5));
+			nodeassert.strictEqual(manager.pressEditsTextAt(2400, 1900, 5), false);
+			nodeassert.strictEqual(manager.pressEditsTextAt(1100, 3000, 5), false);
+		});
+
+		it('puts the caret at the end of the line for a press beside its text', function () {
+			const manager = beforeTheEdit();
+			nodeassert.ok(manager.beginTextEditAt(2000, 1900, 5));
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 2,
+			});
+		});
+
+		// Input that did not show here may change what the engine edits, so the edit starts
+		// in the engine until it has answered.
+		it('leaves the edit to the engine while input that did not show here waits', function () {
+			const manager = beforeTheEdit();
+			const sequence = cool.InputSequence.next([], false);
+			manager.noteSentMessage(
+				'mouse type=buttonup x=1 y=1 count=1 buttons=1 modifier=0 sequence=' +
+					sequence,
+			);
+			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 5), false);
+			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
+
+			manager.inputApplied(sequence);
+			nodeassert.ok(manager.beginTextEditAt(1100, 1900, 5));
+		});
+
+		it('keeps a press outside the box of the object for the selection', function () {
+			const manager = beforeTheEdit();
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			Object.assign(data.objects.get(5), {
+				x: 1000,
+				y: 1500,
+				width: 1200,
+				height: 1000,
+			});
+			nodeassert.ok(manager.pressEditsTextAt(2100, 1900, 5));
+			nodeassert.strictEqual(manager.pressEditsTextAt(2300, 1900, 5), false);
+		});
+
+		it('keeps a press on the text of an object in a group for the selection', function () {
+			const manager = beforeTheEdit();
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			data.objects.get(5).parent = 9;
+			nodeassert.strictEqual(manager.pressEditsTextAt(1100, 1900, 5), false);
+		});
+
+		it('leaves the edit of an object that another view edits to the engine', function () {
+			const manager = beforeTheEdit();
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			data.objects.get(5).textEdit = true;
+			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 5), false);
+		});
+
+		it('gives the object its text back when the engine starts no edit', async function () {
+			const manager = beforeTheEdit();
+			nodeassert.ok(manager.beginTextEditAt(1100, 1900, 5));
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
+			nodeassert.strictEqual(textIn(manager, -2), '');
+			nodeassert.strictEqual(app.file.textCursor.visible, false);
 		});
 
 		// The typed character is input 11. A delta for input 10 does not
@@ -3435,6 +3597,19 @@ describe('ImpressVectorManager', function () {
 					index: 1,
 				});
 				nodeassert.strictEqual(app.file.textCursor.rectangle.x1, 1100);
+				nodeassert.deepStrictEqual(sent, []);
+			});
+
+			// The engine takes a press up to 20 mm, 1134 twips, beside a line as one on
+			// the line. "Hi" ends at 1200.
+			it('puts the caret at the end of the line for a click beside the edited text', function () {
+				const manager = managerWith('Hi');
+				nodeassert.ok(manager.placeCaretAt(2000, 1950, 5));
+				nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+					paragraph: 0,
+					index: 2,
+				});
+				nodeassert.strictEqual(manager.placeCaretAt(2400, 1950, 5), false);
 				nodeassert.deepStrictEqual(sent, []);
 			});
 

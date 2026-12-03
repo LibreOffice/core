@@ -21,6 +21,13 @@
  * object it is in, and a press moves the caret only inside that object.
  */
 
+// The primitives of an object split in two: copies that hold only its text, and copies that hold
+// the rest.
+interface ObjectTextApart {
+	text: cool.Primitive[];
+	rest: cool.Primitive[];
+}
+
 class ImpressVectorManager extends VectorPartManagerBase {
 	/// The entries that only the view shows on the page of the edit view, by the name of what
 	/// adds them. They are kept apart from the objects of the page, which the engine sends.
@@ -169,6 +176,215 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			objectKind === ImpressVectorManager.outlineTextKind &&
 			pressed.text.isOnLabel(pressed.x, pressed.y)
 		);
+	}
+
+	// How long an edit started here waits for the engine to report its own, in milliseconds.
+	protected _editWait: number = 5000;
+
+	// How far beside the text of a line a press still lands on the text, in twips. The engine
+	// uses 2000 hundredths of a millimeter, see SdrView::PickAnything and
+	// SdrObjEditView::IsTextEditHit.
+	private static readonly textPressReach = (2000 * 1440) / 2540;
+
+	protected override _textPressReach(): number | undefined {
+		return ImpressVectorManager.textPressReach;
+	}
+
+	/*
+		True when a single press at (x, y), in document twips, lands on the text of the
+		object hitId: in its box, on a line, and within textPressReach of the text of the
+		line. False for an object in a group, on the master, edited already, or with rotated
+		or slanted text.
+	*/
+	override pressEditsTextAt(
+		x: number,
+		y: number,
+		hitId: number | undefined,
+	): boolean {
+		const partId = this._selectedPartId();
+		const data = partId === undefined ? undefined : this._cache.get(partId);
+		const object = hitId === undefined ? undefined : data?.objects.get(hitId);
+		if (
+			!data ||
+			hitId === undefined ||
+			!object ||
+			object.kind !== undefined ||
+			object.textEdit ||
+			object.masterContent ||
+			(object.parent ?? 0) !== 0 ||
+			!ImpressVectorManager._textApart(object.primitives)
+		)
+			return false;
+		const left = object.x ?? -Infinity;
+		const top = object.y ?? -Infinity;
+		if (
+			x < left ||
+			y < top ||
+			x > left + (object.width ?? Infinity) ||
+			y > top + (object.height ?? Infinity)
+		)
+			return false;
+		const origin = this._entryOrigin(data, hitId);
+		const text = cool.ObjectText.collectFrom(this._treeOf(data), hitId);
+		return (
+			!!origin &&
+			!!text &&
+			text.isNearLineAt(
+				x - origin.x,
+				y - origin.y,
+				ImpressVectorManager.textPressReach,
+			)
+		);
+	}
+
+	/*
+		Starts this view's edit of the text of the object hitId for a press at (x, y), in
+		document twips. The text moves to this view's "texteditoverlay" entry and the caret
+		goes where the press lands. The engine's entry replaces this one, and without it in
+		time the object gets its text back. False when the edit is left to the engine: a
+		caret shown, input waiting for the engine, an object in a group, on the master, in a
+		table or edited already, an empty placeholder, rotated or slanted text, text outside
+		the paragraph nodes, or a press off the text.
+	*/
+	override beginTextEditAt(
+		x: number,
+		y: number,
+		hitId: number | undefined,
+	): boolean {
+		const partId = this._selectedPartId();
+		const data = partId === undefined ? undefined : this._cache.get(partId);
+		const viewId = this._ownViewId;
+		const object = hitId === undefined ? undefined : data?.objects.get(hitId);
+		if (
+			partId === undefined ||
+			!data ||
+			viewId === undefined ||
+			hitId === undefined ||
+			!object ||
+			app.file.textCursor.visible ||
+			this._inputWaits()
+		)
+			return false;
+		const entryId = cool.textEditEntryId(viewId);
+		if (
+			object.kind !== undefined ||
+			object.textEdit ||
+			object.emptyPlaceholder ||
+			object.masterContent ||
+			(object.parent ?? 0) !== 0 ||
+			object.objectKind === ImpressVectorManager.tableKind ||
+			data.objects.has(entryId)
+		)
+			return false;
+		const parts = ImpressVectorManager._textApart(object.primitives);
+		if (!parts) return false;
+
+		const edit: cool.SlideObject = {
+			id: entryId,
+			kind: 'texteditoverlay',
+			viewId,
+			parent: hitId,
+			layer: object.layer,
+			x: object.x,
+			y: object.y,
+			width: object.width,
+			height: object.height,
+			transform: object.transform,
+			primitives: parts.text,
+		};
+		// The text of the edit is where the object drew it, so the press is looked up in it
+		// before anything changes.
+		const trial: cool.VectorPrimitivesData = {
+			...data,
+			objects: new Map(data.objects).set(entryId, edit),
+		};
+		const origin = this._entryOrigin(trial, entryId);
+		const text = cool.ObjectText.collectFrom(this._treeOf(trial), entryId);
+		const logical =
+			origin && text ?
+				text.caretAtPoint(
+					x - origin.x,
+					y - origin.y,
+					ImpressVectorManager.textPressReach,
+				)
+			:	null;
+		if (!logical) return false;
+
+		const withoutText: cool.SlideObject = {
+			...object,
+			textEdit: true,
+			primitives: parts.rest,
+		};
+		data.objects.set(hitId, withoutText);
+		const begun =
+			this.addProvisionalObject(partId, edit, this._editWait, () =>
+				this._editNotBegun(partId, hitId, object, withoutText),
+			) && this._showLocalEdit(partId, entryId, logical);
+		if (!begun) data.objects.set(hitId, object);
+		return begun;
+	}
+
+	// The object gets its text back where the engine did not start the edit begun here, and
+	// the caret of the edit goes.
+	private _editNotBegun(
+		partId: cool.VectorPartGuid,
+		objectId: number,
+		object: cool.SlideObject,
+		withoutText: cool.SlideObject,
+	): void {
+		const data = this._cache.get(partId);
+		if (data?.objects.get(objectId) === withoutText) {
+			data.objects.set(objectId, object);
+			this._fireChanged([]);
+		}
+		const cursor = app.file.textCursor;
+		if (cursor.visible && cursor.object === objectId)
+			this._docLayer._onCursorVisibleMsg('cursorvisible: false');
+	}
+
+	/*
+		Splits the primitives of an object in two: copies that hold only its text, the
+		paragraph nodes with what is above them, and copies that hold the rest. Null when
+		the object has no text in paragraph nodes, text outside them, such as the copy of a
+		shadow, or rotated or slanted text.
+	*/
+	private static _textApart(
+		primitives: cool.Primitive[] | undefined,
+	): ObjectTextApart | null {
+		const split = (nodes: cool.Primitive[]): ObjectTextApart => {
+			const text: cool.Primitive[] = [];
+			const rest: cool.Primitive[] = [];
+			for (const node of nodes) {
+				if (node.type === cool.TextHierarchyBlockPrimitive.type) {
+					text.push(node);
+					continue;
+				}
+				// The copy of the text that a shadow draws stays with the object.
+				const apart =
+					node.type === cool.ShadowPrimitive.type ||
+					node.type === cool.HiddenGeometryPrimitive.type ||
+					node.type === cool.ExclusiveEditViewPrimitive.type;
+				const below = node.children && !apart ? split(node.children) : null;
+				if (!below || !below.text.length) {
+					rest.push(node);
+					continue;
+				}
+				text.push({ ...node, children: below.text });
+				if (below.rest.length) rest.push({ ...node, children: below.rest });
+			}
+			return { text, rest };
+		};
+		const parts = split(primitives ?? []);
+		const runs = cool.TextRun.collect(parts.text);
+		if (
+			!runs.length ||
+			cool.TextRun.collect(parts.rest).length ||
+			runs.some(
+				(run) => run.rotated || run.transform.b !== 0 || run.transform.c !== 0,
+			)
+		)
+			return null;
+		return parts;
 	}
 
 	// True when a press at (x, y) on the object hitId may land in the entry's text. A table

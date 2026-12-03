@@ -22,6 +22,13 @@ enum MouseSelecting {
 	Cells,
 }
 
+// A click: where it is, with its mouse buttons and keyboard modifier.
+interface MouseClickInfo {
+	sendingPosition: cool.SimplePoint;
+	buttons: number;
+	modifier: number;
+}
+
 class MouseControl extends CanvasSectionObject {
 	zIndex: number = app.CSections.MouseControl.zIndex;
 	drawingOrder: number = app.CSections.MouseControl.drawingOrder;
@@ -128,6 +135,8 @@ class MouseControl extends CanvasSectionObject {
 		During this transition phase (to view layouts), we need both point.pX and point.vX properties. Later, we may use only vX, vY etc.
 
 		This function should be used only for real user interactions. If you want to simulate a click at a certain position, call _postMouseEvent directly.
+
+		The tickets get the number of the message, and none when no message goes out.
 	*/
 	private postCoreMouseEvent(
 		eventType: string,
@@ -135,6 +144,7 @@ class MouseControl extends CanvasSectionObject {
 		clickCount: number,
 		buttons: number,
 		modifier: number,
+		tickets: cool.InputTicket[] = [],
 	) {
 		const viewToDocumentPos = MouseControl.toDocumentPoint(point);
 
@@ -148,6 +158,7 @@ class MouseControl extends CanvasSectionObject {
 				clickCount,
 				buttons,
 				modifier,
+				tickets,
 			);
 		}
 	}
@@ -1057,7 +1068,32 @@ class MouseControl extends CanvasSectionObject {
 			);
 	}
 
-	private sendClick(clickInfo: any, count: number) {
+	/*
+		How a single press starts a text edit: 'here' when the edit shows here at once,
+		'engine' when the press lands on text whose edit only the engine can start, and
+		'none' when it lands off the text. Only a plain left press on the page, with no edit
+		running, starts an edit.
+	*/
+	private textEditOfPress(
+		clickInfo: MouseClickInfo,
+	): 'here' | 'engine' | 'none' {
+		if (
+			clickInfo.buttons !== app.LOButtons.left ||
+			clickInfo.modifier !== 0 ||
+			!RenderGeometrySection.answersPointer() ||
+			app.file.textCursor.visible ||
+			!(Interaction.context() instanceof ClassicPageContext)
+		)
+			return 'none';
+		const at = clickInfo.sendingPosition;
+		const hitId = RenderGeometrySection.objectIdAt(at.x, at.y);
+		if (!RenderManager.pressEditsTextAt(at.x, at.y, hitId)) return 'none';
+		return RenderManager.beginTextEditAt(at.x, at.y, hitId) ? 'here' : 'engine';
+	}
+
+	/// Sends a click of the count. With shownHere, the change that the click makes in the
+	/// engine shows here already, so each of its messages that goes out holds a ticket.
+	private sendClick(clickInfo: any, count: number, shownHere: boolean = false) {
 		// Ctrl+click follows the link under the mouse, if there is one.
 		const followsLink = app.UNOModifier.CTRL | app.UNOModifier.CTRLMAC;
 		if (
@@ -1067,20 +1103,15 @@ class MouseControl extends CanvasSectionObject {
 		)
 			app.map._docLayer.followNextCursorJump();
 
-		this.postCoreMouseEvent(
-			'buttondown',
-			clickInfo.sendingPosition,
-			count,
-			clickInfo.buttons,
-			clickInfo.modifier,
-		);
-		this.postCoreMouseEvent(
-			'buttonup',
-			clickInfo.sendingPosition,
-			count,
-			clickInfo.buttons,
-			clickInfo.modifier,
-		);
+		for (const type of ['buttondown', 'buttonup'])
+			this.postCoreMouseEvent(
+				type,
+				clickInfo.sendingPosition,
+				count,
+				clickInfo.buttons,
+				clickInfo.modifier,
+				shownHere ? [new cool.InputTicket()] : [],
+			);
 	}
 
 	/*
@@ -1342,14 +1373,7 @@ class MouseControl extends CanvasSectionObject {
 	/// Selects the word under a double click, or the paragraph under a triple click, without
 	/// the server. False when the click is for the engine, as for a single click, or is a
 	/// fourth click or more.
-	private selectTextAt(
-		clickInfo: {
-			sendingPosition: cool.SimplePoint;
-			buttons: number;
-			modifier: number;
-		},
-		count: number,
-	): boolean {
+	private selectTextAt(clickInfo: MouseClickInfo, count: number): boolean {
 		if (clickInfo.buttons !== app.LOButtons.left || clickInfo.modifier !== 0)
 			return false;
 		if (!MouseControl.editsTextHere()) return false;
@@ -1365,11 +1389,7 @@ class MouseControl extends CanvasSectionObject {
 		Whether the context takes a double press itself, on the same terms as a single press is
 		taken from the geometry the client holds.
 	*/
-	private doublePressTaken(clickInfo: {
-		sendingPosition: cool.SimplePoint;
-		buttons: number;
-		modifier: number;
-	}): boolean {
+	private doublePressTaken(clickInfo: MouseClickInfo): boolean {
 		if (clickInfo.buttons !== app.LOButtons.left || clickInfo.modifier !== 0)
 			return false;
 		if (!RenderGeometrySection.answersPointer()) return false;
@@ -1421,7 +1441,7 @@ class MouseControl extends CanvasSectionObject {
 			}
 		}
 
-		const clickInfo = {
+		const clickInfo: MouseClickInfo = {
 			sendingPosition: sendingPosition,
 			buttons: buttons,
 			modifier: modifier,
@@ -1484,9 +1504,14 @@ class MouseControl extends CanvasSectionObject {
 			app.map._textInput.cancelKeyboardRequest();
 
 			// Old code always sends the first click, so do we, unless the client marks
-			// the object or places the caret itself. A second click within the timer
-			// counts with it, and is answered here or sent when the timer runs out.
-			if (
+			// the object or places the caret itself. A press on the text of an object
+			// starts its edit, which shows here at once where it can. A second click
+			// within the timer counts with it, and is answered here or sent when the
+			// timer runs out.
+			const textEdit = this.textEditOfPress(clickInfo);
+			if (textEdit !== 'none')
+				this.sendClick(clickInfo, 1, textEdit === 'here');
+			else if (
 				!this.selectCellsByShiftClick(sendingPosition, buttons, modifier) &&
 				!this.selectObjectAt(sendingPosition, buttons, modifier) &&
 				!this.placeCaretAt(sendingPosition, buttons, modifier) &&

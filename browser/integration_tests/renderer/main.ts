@@ -41,3 +41,4 @@
 
 /// <reference path="./VectorPrimitiveRenderer.test.ts" />
 /// <reference path="./PredictedEnter.test.ts" />
+/// <reference path="./PredictedEditStart.test.ts" />

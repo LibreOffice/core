@@ -47,11 +47,13 @@
 /// <reference path="./helper/VectorRenderingReference.ts"/>
 /// <reference path="./helper/aiChat.ts"/>
 /// <reference path="./helper/jsDialog.ts"/>
+/// <reference path="./helper/mouseCodes.ts"/>
 /// <reference path="./data/LOUtilTestData.ts"/>
 /// <reference path="./data/SheetGeometryTestData.ts" />
 
 /// <reference path="./DPIChangeListener.test.ts" />
 /// <reference path="./CanvasSectionContainer.test.ts" />
+/// <reference path="./MouseControl.test.ts" />
 /// <reference path="./TileMemory.test.ts" />
 /// <reference path="./CanvasTileUtils.test.ts" />
 /// <reference path="./CBounds.test.ts" />
