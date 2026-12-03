@@ -57,6 +57,12 @@ public:
     /// edits it: leaving it goes back to the selection, and a text left empty goes again.
     void    EditCreatedText(SdrTextObj& rText);
     void    DeleteDefaultText();
+    /// True for an empty placeholder on a slide whose prompt goes when an edit begins on it: a
+    /// title, an outline, a text or a notes placeholder.
+    static bool RemovesPrompt(SdrObject& rObject);
+    /// Removes the prompt of rObject, for which RemovesPrompt is true, from rOutliner, which
+    /// holds the text of an edit begun on it.
+    static void RemovePrompt(::Outliner& rOutliner, SdrObject& rObject);
     SdrTextObj* GetTextObj() { return mxTextObj.get().get(); }
 
     virtual rtl::Reference<SdrObject> CreateDefaultObject(const sal_uInt16 nID, const ::tools::Rectangle& rRectangle) override;

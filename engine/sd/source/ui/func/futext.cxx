@@ -1146,43 +1146,60 @@ void FuText::SetInEditMode(const MouseEvent& rMEvt, bool bQuickDrag, bool bCaret
  */
 void FuText::DeleteDefaultText()
 {
-    if ( !(mxTextObj.get().is() && mxTextObj.get()->IsEmptyPresObj()) )
+    if (!(mxTextObj.get().is() && RemovesPrompt(*mxTextObj.get())))
         return;
 
-    SdPage* pPage = static_cast<SdPage*>( mxTextObj.get()->getSdrPageFromSdrObject() );
-
-    if (!pPage)
-        return;
-
-    PresObjKind ePresObjKind = pPage->GetPresObjKind(mxTextObj.get().get());
-
-    if ( !(ePresObjKind == PresObjKind::Title   ||
-           ePresObjKind == PresObjKind::Outline ||
-           ePresObjKind == PresObjKind::Notes   ||
-           ePresObjKind == PresObjKind::Text      ) ||
-          pPage->IsMasterPage() )
-        return;
-
-    ::Outliner* pOutliner = mpView->GetTextEditOutliner();
-    SfxStyleSheet* pSheet = pOutliner->GetStyleSheet( 0 );
-    bool bIsUndoEnabled = pOutliner->IsUndoEnabled();
-    if( bIsUndoEnabled )
-        pOutliner->EnableUndo(false);
-
-    pOutliner->SetText( OUString(), 0 );
-
-    if( bIsUndoEnabled )
-        pOutliner->EnableUndo(true);
-
-    if (pSheet &&
-        (ePresObjKind == PresObjKind::Notes || ePresObjKind == PresObjKind::Text))
-        pOutliner->SetStyleSheet(0, pSheet);
+    RemovePrompt(*mpView->GetTextEditOutliner(), *mxTextObj.get());
 
     // The program removes the prompt as the edit starts, and the user has typed nothing yet, so the
     // text counts as unchanged.
     mpView->CancelPendingTextEditChange();
 
     mxTextObj.get()->SetEmptyPresObj(true);
+}
+
+namespace
+{
+/// The kind of rObject when it is an empty placeholder on a slide whose prompt goes as an edit
+/// begins on it, otherwise PresObjKind::NONE.
+PresObjKind promptKind(SdrObject& rObject)
+{
+    if (!rObject.IsEmptyPresObj())
+        return PresObjKind::NONE;
+
+    SdPage* pPage = static_cast<SdPage*>(rObject.getSdrPageFromSdrObject());
+
+    if (!pPage || pPage->IsMasterPage())
+        return PresObjKind::NONE;
+
+    PresObjKind ePresObjKind = pPage->GetPresObjKind(&rObject);
+
+    if (ePresObjKind == PresObjKind::Title || ePresObjKind == PresObjKind::Outline
+        || ePresObjKind == PresObjKind::Notes || ePresObjKind == PresObjKind::Text)
+        return ePresObjKind;
+    return PresObjKind::NONE;
+}
+}
+
+bool FuText::RemovesPrompt(SdrObject& rObject) { return promptKind(rObject) != PresObjKind::NONE; }
+
+void FuText::RemovePrompt(::Outliner& rOutliner, SdrObject& rObject)
+{
+    PresObjKind ePresObjKind = promptKind(rObject);
+
+    SfxStyleSheet* pSheet = rOutliner.GetStyleSheet(0);
+    bool bIsUndoEnabled = rOutliner.IsUndoEnabled();
+    if( bIsUndoEnabled )
+        rOutliner.EnableUndo(false);
+
+    rOutliner.SetText(OUString(), 0);
+
+    if( bIsUndoEnabled )
+        rOutliner.EnableUndo(true);
+
+    if (pSheet &&
+        (ePresObjKind == PresObjKind::Notes || ePresObjKind == PresObjKind::Text))
+        rOutliner.SetStyleSheet(0, pSheet);
 }
 
 bool FuText::RequestHelp(const HelpEvent& rHEvt)
