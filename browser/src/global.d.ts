@@ -322,7 +322,6 @@ interface AppInterface {
 		/// The tiles held in the browser.
 		count(): number;
 	};
-	isACellBeingEdited: () => boolean;
 	exportFormats: Array<ExportFormat>;
 	getExportFormats: (docType: string) => Array<ExportFormat>;
 	initExportFormats: (docType: string) => void;

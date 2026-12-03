@@ -20,7 +20,6 @@ class CellSelectionMarkers {
 			// Calc only.
 			return;
 
-		const firstPass = !this.initiated;
 		this.initiated = true;
 
 		// Cell selection handles (mobile & tablet).
@@ -28,18 +27,12 @@ class CellSelectionMarkers {
 		this.end = new CellSelectionHandle('cell_selection_handle_end', false);
 		app.sectionContainer.addSection(this.start);
 		app.sectionContainer.addSection(this.end);
-
-		// app.events outlives the document, so subscribe once.
-		if (firstPass)
-			app.events.on('TextCursorVisibility', this.update.bind(this));
 	}
 
 	// The range the cell handles sit on, in tile twips: the cell selection, else the cell
 	// cursor. Null hides the handles.
 	private static markedRectangle(): cool.SimpleRectangle | null {
 		const docLayer = app.map._docLayer;
-
-		if (app.isACellBeingEdited()) return null;
 
 		if (docLayer._cellSelectionArea) return docLayer._cellSelectionArea.clone();
 
