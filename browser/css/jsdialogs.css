@@ -2723,9 +2723,12 @@ img.ui-combobox-value-preview {
 	background-color: var(--color-background-darker);
 }
 
+/* An image with a fixed size is a block, so the auto margins center it in an entry that is wider
+   than the image, such as a cell of a grid that fills the sidebar. */
 .ui-iconview-entry img {
 	vertical-align: middle;
 	justify-self: center;
+	margin-inline: auto;
 }
 
 .ui-iconview-separator {
