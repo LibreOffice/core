@@ -6669,6 +6669,8 @@ static void useServerEditor(DocumentTab & account, std::string const & reason) {
     postServerEditorForm(account.editorFrame.get(), account.frameFormUrl, account.frameForm);
 }
 
+static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Frame2>& frame2);
+
 static void putCodaPageIn(int accountTabId, ICoreWebView2Frame* frame, const std::string& address,
                           bool isFreshFrame)
 {
@@ -6697,6 +6699,18 @@ static void putCodaPageIn(int accountTabId, ICoreWebView2Frame* frame, const std
     if (FAILED(frame->QueryInterface(IID_PPV_ARGS(&frame2))))
     {
         LOG_ERR("The editor frame cannot run a script");
+        return;
+    }
+
+    fillEditorFrame(accountTabId, frame2);
+}
+
+static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Frame2>& frame2)
+{
+    DocumentTab* account = findTab(accountTabId);
+    if (!account)
+    {
+        LOG_DBG("The account window closed before its editor frame was filled");
         return;
     }
 
