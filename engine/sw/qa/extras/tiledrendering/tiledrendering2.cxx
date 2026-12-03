@@ -49,6 +49,7 @@
 #include <sfx2/dispatch.hxx>
 #include <sfx2/sfxsids.hrc>
 #include <svl/slstitm.hxx>
+#include <svl/srchitem.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <vcl/jsdialog/executor.hxx>
 #include <vcl/keycodes.hxx>
@@ -7810,6 +7811,70 @@ CPPUNIT_TEST_FIXTURE(NumberLabelSelectionTest, testSelectionWithWordFirstAndDefa
 
     // Then they are the formatting of the word:
     checkSelectionWeightIsBold(aSet);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSearchHighlightsSurviveOtherViewTyping)
+{
+    // Given a document with an intro paragraph and three paragraphs containing "Earth", open in
+    // two views:
+    SwXTextDocument* pXTextDocument = createDoc();
+    int nViewA = KitHelper::getCurrentView();
+    SwTestViewCallback aViewA;
+    SwWrtShell* pWrtShellA = getSwDocShell()->GetWrtShell();
+    pWrtShellA->Insert(u"Intro: "_ustr);
+    pWrtShellA->SplitNode();
+    pWrtShellA->Insert(u"Earth one"_ustr);
+    pWrtShellA->SplitNode();
+    pWrtShellA->Insert(u"Earth two"_ustr);
+    pWrtShellA->SplitNode();
+    pWrtShellA->Insert(u"Earth three"_ustr);
+    pWrtShellA->StartOfSection();
+    Scheduler::ProcessEventsToIdle();
+
+    lcl_addView(pXTextDocument);
+    SwTestViewCallback aViewB;
+
+    // When View B searches for all occurrences of "Earth":
+    uno::Sequence<beans::PropertyValue> aSearchArgs(comphelper::InitPropertySequence({
+        { u"SearchItem.SearchString"_ustr, uno::Any(u"Earth"_ustr) },
+        { u"SearchItem.Backward"_ustr, uno::Any(false) },
+        { u"SearchItem.Command"_ustr,
+          uno::Any(static_cast<sal_uInt16>(SvxSearchCmd::FIND_ALL)) },
+    }));
+    comphelper::dispatchCommand(u".uno:ExecuteSearch"_ustr, aSearchArgs);
+    Scheduler::ProcessEventsToIdle();
+
+    auto lcl_countRects = [](const OString& rSel)
+    {
+        if (rSel.isEmpty())
+            return 0;
+        int nCount = 1;
+        for (sal_Int32 i = 0; i < rSel.getLength(); ++i)
+            if (rSel[i] == ';')
+                ++nCount;
+        return nCount;
+    };
+    auto lcl_firstRectTop = [](std::string_view rSel)
+    {
+        std::string_view sFirst = o3tl::getToken(rSel, 0, ';');
+        return o3tl::toInt32(o3tl::trim(o3tl::getToken(sFirst, 1, ',')));
+    };
+    CPPUNIT_ASSERT_EQUAL(3, lcl_countRects(aViewB.m_aOwnSelection));
+    const sal_Int32 nInitialTop = lcl_firstRectTop(aViewB.m_aOwnSelection);
+
+    // And View A types in the intro paragraph (including a newline to trigger relayout):
+    KitHelper::setView(nViewA);
+    aViewB.m_aOwnSelection.clear();
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_RETURN);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_RETURN);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then View B keeps all three search highlight rectangles and their positions update
+    // after View A inserts a newline:
+    CPPUNIT_ASSERT_EQUAL(3, lcl_countRects(aViewB.m_aOwnSelection));
+    CPPUNIT_ASSERT_GREATER(nInitialTop, lcl_firstRectTop(aViewB.m_aOwnSelection));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

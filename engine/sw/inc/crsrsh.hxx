@@ -270,6 +270,7 @@ private:
     // SwViewShell::LayoutIdle needs to be called on cursor update to repeat a spell check,
     // because previous attempt marked a word as pending, because the word had cursor
     bool m_bNeedLayoutOnCursorUpdate : 1 = false;
+    bool m_bHiddenByLoseFocus : 1 = false;
 
     SwFrame* m_oldColFrame;
 

@@ -2518,16 +2518,23 @@ void SwCursorShell::UpdateCursor( sal_uInt16 eFlags, bool bIdleEnd, ScrollSizeMo
             m_pTableCursor->SwSelPaintRects::Show();
         else
         {
-            m_pCurrentCursor->SwSelPaintRects::Show();
-            if( m_pBlockCursor )
+            if( m_pBlockCursor || (comphelper::COKit::isActive() && !m_bHasFocus && m_bHiddenByLoseFocus) )
             {
+                // Refresh non-current ring selections (e.g. search-all highlights) once after
+                // ShellLoseFocus hid them, for unfocused COKit views; passing a non-null vector
+                // suppresses per-cursor selection callbacks in SwSelPaintRects::Show before
+                // m_pCurrentCursor->SwSelPaintRects::Show() runs.
+                std::vector<OString> aDummyRects;
+                std::vector<OString>* pRects = comphelper::COKit::isActive() ? &aDummyRects : nullptr;
                 SwShellCursor* pNxt = m_pCurrentCursor->GetNext();
                 while( pNxt && pNxt != m_pCurrentCursor )
                 {
-                    pNxt->SwSelPaintRects::Show();
+                    pNxt->SwSelPaintRects::Show(pRects);
                     pNxt = pNxt->GetNext();
                 }
+                m_bHiddenByLoseFocus = false;
             }
+            m_pCurrentCursor->SwSelPaintRects::Show();
 #if ENABLE_YRS
             for (auto const& it : m_PeerCursors)
             {
@@ -2936,6 +2943,7 @@ void SwCursorShell::ShowCursors( bool bCursorVis )
     CurrShell aCurr( this );
     SwShellCursor* pCurrentCursor = m_pTableCursor ? m_pTableCursor : m_pCurrentCursor;
     pCurrentCursor->Show(nullptr);
+    m_bHiddenByLoseFocus = false;
 
     if( m_bSVCursorVis && bCursorVis ) // also show SV cursor again
         m_pVisibleCursor->Show();
@@ -2985,7 +2993,10 @@ void SwCursorShell::HideCursor()
 void SwCursorShell::ShellLoseFocus()
 {
     if( !m_bBasicHideCursor )
+    {
         HideCursors();
+        m_bHiddenByLoseFocus = true;
+    }
     m_bHasFocus = false;
 }
 

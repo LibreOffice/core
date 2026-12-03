@@ -588,8 +588,11 @@ void SwSelPaintRects::Show(std::vector<OString>* pSelectionRectangles)
         }
     }
 
-    HighlightInputField();
-    HighlightContentControl();
+    if (static_cast<const SwSelPaintRects*>(GetShell()->getShellCursor(false)) == this)
+    {
+        HighlightInputField();
+        HighlightContentControl();
+    }
 #endif
 
     // Tiled editing does not expose the draw and writer cursor, it just
