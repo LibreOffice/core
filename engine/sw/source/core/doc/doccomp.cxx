@@ -33,6 +33,7 @@
 #include <docary.hxx>
 #include <pam.hxx>
 #include <ndtxt.hxx>
+#include <modeltoviewhelper.hxx>
 #include <redline.hxx>
 #include <UndoRedline.hxx>
 #include <section.hxx>
@@ -1255,6 +1256,32 @@ bool SwCompareLine::Compare( const SwCompareLine& rLine ) const
 
 namespace
 {
+// The text of a paragraph with its fields expanded. Each footnote anchor is its placeholder
+// character, not its number, because the number follows from the place of the footnote in the
+// document. The text of the footnote is compared on its own.
+OUString GetComparedText(const SwTextNode& rTextNode)
+{
+    const ModelToViewHelper aConversionMap(rTextNode, nullptr,
+                                           ExpandMode::ExpandFields | ExpandMode::ExpandFootnote
+                                               | ExpandMode::HideFieldmarkCommands);
+    OUStringBuffer aText(aConversionMap.getViewText());
+    const SwpHints* pHints = rTextNode.GetpSwpHints();
+    // The hints are sorted by their start, so going back to front keeps the view positions of
+    // the earlier footnotes valid.
+    for (size_t i = pHints ? pHints->Count() : 0; i > 0; --i)
+    {
+        const SwTextAttr* pAttr = pHints->Get(i - 1);
+        if (pAttr->Which() != RES_TXTATR_FTN)
+            continue;
+        const sal_Int32 nModelPos = pAttr->GetStart();
+        const sal_Int32 nViewStart = aConversionMap.ConvertToViewPosition(nModelPos);
+        const sal_Int32 nViewEnd = aConversionMap.ConvertToViewPosition(nModelPos + 1);
+        aText.remove(nViewStart, nViewEnd - nViewStart);
+        aText.insert(nViewStart, CH_TXTATR_BREAKWORD);
+    }
+    return aText.makeStringAndClear();
+}
+
     OUString SimpleTableToText(const SwNode &rNode)
     {
         OUStringBuffer sRet;
@@ -1268,7 +1295,7 @@ namespace
                 {
                     sRet.append( '\n' );
                 }
-                sRet.append( aIdx.GetNode().GetTextNode()->GetExpandText(nullptr) );
+                sRet.append(GetComparedText(*aIdx.GetNode().GetTextNode()));
             }
             ++aIdx;
         }
@@ -1671,7 +1698,7 @@ OUString SwCompareLine::GetText() const
 
 sal_uLong SwCompareLine::GetTextNodeHashValue( const SwTextNode& rNd, sal_uLong nVal )
 {
-    OUString sStr( rNd.GetExpandText(nullptr) );
+    OUString sStr(GetComparedText(rNd));
     for( sal_Int32 n = 0; n < sStr.getLength(); ++n )
         nVal = (nVal << 1 ) + sStr[ n ];
     return nVal;

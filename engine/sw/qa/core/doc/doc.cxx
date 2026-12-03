@@ -4420,6 +4420,40 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsRenamedFrame)
     CPPUNIT_ASSERT(aFrameRedlines[0].indexOf("Sidebar") >= 0);
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareTableFootnoteRenumbered)
+{
+    // Given a document where a footnote before a table was removed compared to the old version, so
+    // the unchanged footnote in the table has a different number:
+    createSwDoc("compare-table-footnote-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-table-footnote-old.fodt");
+
+    // Then the table is not tracked, so no deleted copy of it is added:
+    uno::Reference<text::XTextTablesSupplier> xTablesSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<container::XIndexAccess> xTables(xTablesSupplier->getTextTables(),
+                                                    uno::UNO_QUERY);
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 2
+    // i.e. the whole table was tracked as inserted and a copy of the old one as deleted.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xTables->getCount());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareTableFootnoteAdded)
+{
+    // Given a document where a footnote was added to a table cell, and the text of the cell is
+    // otherwise the same as in the old version:
+    createSwDoc("compare-table-footnote-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-table-no-footnote.fodt");
+
+    // Then the added footnote shows as a change, as the footnote anchor is part of the text that
+    // is compared:
+    CPPUNIT_ASSERT(countRedlines(RedlineType::Insert) > 0);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
