@@ -424,6 +424,12 @@ abstract class RenderManagerBase {
 		return false;
 	}
 
+	/// Starts this view's edit of the text of the selected object objectId for typing on it.
+	/// Answers whether it could.
+	beginTextEditByTyping(_objectId: number): boolean {
+		return false;
+	}
+
 	/// True when a single press at (x, y), in document twips, on the object hitId lands on its
 	/// text.
 	pressEditsTextAt(

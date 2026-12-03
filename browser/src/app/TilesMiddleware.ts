@@ -615,6 +615,15 @@ class RenderManager {
 		);
 	}
 
+	/// True when the edit of the text shows here. A failure is logged and gives false.
+	static beginTextEditByTyping(objectId: number): boolean {
+		return RenderManager.withFallback(
+			() => RenderManager.ensureInstance().beginTextEditByTyping(objectId),
+			'Starting a text edit here failed',
+			false,
+		);
+	}
+
 	static pressEditsTextAt(
 		x: number,
 		y: number,

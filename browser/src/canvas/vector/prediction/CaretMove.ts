@@ -387,6 +387,20 @@ namespace cool {
 			return { paragraph, index: line.first.start };
 		}
 
+		/// The caret at the end of the last paragraph, or null when that paragraph shows no
+		/// text, holds a field or has text written right to left.
+		caretAtEnd(): LogicalCaret | null {
+			const nodes = TextHierarchyParagraphPrimitive.collect(
+				this.object.primitives,
+			);
+			const paragraph = nodes.length - 1;
+			const runs = this.runs.filter((run) => run.paragraph === paragraph);
+			const text = runs.length ? sharedParagraphText(runs) : null;
+			return text === null || hasRightToLeft(text) ?
+					null
+				:	{ paragraph, index: text.length };
+		}
+
 		/// The caret where a click at slide (x, y) lands, or null off the text. A click on
 		/// a line lands on its text up to reach slide twips beside it, and up to a font
 		/// size without reach.

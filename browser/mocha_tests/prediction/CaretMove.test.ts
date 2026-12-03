@@ -29,21 +29,36 @@ describe('text prediction caret steps', function () {
 		return cool.stepByCharacter(position, logical, direction);
 	}
 
+	// A run of the paragraph at (x, y) that shows textLength characters of the buffer from
+	// textPosition.
+	function textPortion(
+		paragraph: number,
+		text: string,
+		x: number,
+		y: number,
+		textPosition = 0,
+		textLength = text.length,
+	): any {
+		return {
+			type: 'textSimplePortion',
+			text,
+			textPosition,
+			textLength,
+			matrix: [1, 0, 0, 1, x, y],
+			fontSize: 360,
+			familyname: 'Arial',
+			paragraph,
+		};
+	}
+
 	// One box with a run per entry: its text, its baseline below the box top and its paragraph.
 	function paragraphsAt(
 		lines: Array<[string, number, number]>,
 	): cool.VectorPrimitivesData {
 		return predictionTest.boxPart(
-			lines.map(([text, translateY, paragraph]) => ({
-				type: 'textSimplePortion',
-				text,
-				textPosition: 0,
-				textLength: text.length,
-				matrix: [1, 0, 0, 1, 0, translateY],
-				fontSize: 360,
-				familyname: 'Arial',
-				paragraph,
-			})),
+			lines.map(([text, translateY, paragraph]) =>
+				textPortion(paragraph, text, 0, translateY),
+			),
 		);
 	}
 
@@ -428,5 +443,55 @@ describe('text prediction caret steps', function () {
 			wordStep(data, { paragraph: 0, index: 0 }, -1),
 			null,
 		);
+	});
+
+	// A run of the paragraph that shows textLength characters of the buffer from textPosition.
+	function runIn(
+		paragraph: number,
+		text: string,
+		textPosition = 0,
+		textLength = text.length,
+	): any {
+		return textPortion(
+			paragraph,
+			text,
+			textPosition * 100,
+			paragraph * 400,
+			textPosition,
+			textLength,
+		);
+	}
+
+	it('puts the caret of typing on an object at the end of its last paragraph', function () {
+		const data = predictionTest.paragraphsPart([
+			[runIn(0, 'Hello')],
+			[runIn(1, 'Hi')],
+		]);
+		nodeassert.deepStrictEqual(textOf(data).caretAtEnd(), {
+			paragraph: 1,
+			index: 2,
+		});
+	});
+
+	it('gives no caret at the end of a last paragraph that shows no text', function () {
+		const data = predictionTest.paragraphsPart([[runIn(0, 'Hello')], []]);
+		nodeassert.strictEqual(textOf(data).caretAtEnd(), null);
+	});
+
+	// The field run carries its display text, which is not the text of the paragraph.
+	it('gives no caret at the end of a last paragraph that holds a field', function () {
+		const buffer = 'Visit \u0001';
+		const data = predictionTest.paragraphsPart([
+			[runIn(0, buffer, 0, 6), runIn(0, 'example.com')],
+		]);
+		nodeassert.strictEqual(textOf(data).caretAtEnd(), null);
+	});
+
+	// The end of a text written right to left is at the left of its last line.
+	it('gives no caret at the end of a last paragraph written right to left', function () {
+		const data = predictionTest.paragraphsPart([
+			[runIn(0, '\u05e9\u05dc\u05d5\u05dd')],
+		]);
+		nodeassert.strictEqual(textOf(data).caretAtEnd(), null);
 	});
 });

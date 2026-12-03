@@ -671,6 +671,24 @@ class ClassicPageContext extends ClassicContext {
 		super(undefined);
 	}
 
+	/*
+		Starts the edit of the one selected object here for typing on it, where the edit can
+		show before the engine answers. A line break goes to the engine. Answers whether the
+		edit started here.
+	*/
+	public static beginTheEditByTyping(text: string): boolean {
+		const selected = GraphicSelection.selectedObjectIDs;
+		if (
+			!text ||
+			/[\n\r]/.test(text) ||
+			app.file.textCursor.visible ||
+			selected.length !== 1 ||
+			!(Interaction.context() instanceof ClassicPageContext)
+		)
+			return false;
+		return RenderManager.beginTextEditByTyping(selected[0]);
+	}
+
 	/// With nothing selected an arrow key scrolls the view, as the office does.
 	public arrowKey(towards: cool.Point, event: KeyboardEvent): boolean {
 		if (!GraphicSelection.selectedObjectIDs.length)

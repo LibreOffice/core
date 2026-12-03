@@ -2786,15 +2786,23 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(app.file.textCursor.visible, false);
 		});
 
-		// The engine places the caret of a press in text written right to left.
-		it('leaves a press on a text written right to left to the engine', function () {
+		// A Hebrew word, written right to left.
+		const RIGHT_TO_LEFT = '\u05e9\u05dc\u05d5\u05dd';
+
+		// The box of paragraphBox, with RIGHT_TO_LEFT in place of its text.
+		function rightToLeftBox(): any {
 			const box = paragraphBox();
 			const run = cool.TextRun.collect(box.primitives)[0].primitive;
-			run.text = '\u05e9\u05dc\u05d5\u05dd';
-			run.textLength = 4;
-			const manager = beforeTheEdit(box);
+			run.text = RIGHT_TO_LEFT;
+			run.textLength = RIGHT_TO_LEFT.length;
+			return box;
+		}
+
+		// The engine places the caret of a press in text written right to left.
+		it('leaves a press on a text written right to left to the engine', function () {
+			const manager = beforeTheEdit(rightToLeftBox());
 			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 5), false);
-			nodeassert.strictEqual(textIn(manager, 5), run.text);
+			nodeassert.strictEqual(textIn(manager, 5), RIGHT_TO_LEFT);
 			nodeassert.strictEqual(app.file.textCursor.visible, false);
 		});
 
@@ -2817,6 +2825,32 @@ describe('ImpressVectorManager', function () {
 			});
 		});
 
+		// The end of a text written right to left is at the left of its last line.
+		it('leaves typing on a selected text written right to left to the engine', function () {
+			const manager = beforeTheEdit(rightToLeftBox());
+			nodeassert.strictEqual(manager.beginTextEditByTyping(5), false);
+			nodeassert.strictEqual(textIn(manager, 5), RIGHT_TO_LEFT);
+			nodeassert.strictEqual(app.file.textCursor.visible, false);
+		});
+
+		// Typing on a selected text box starts its edit with the caret at the end of the
+		// text.
+		it('starts the edit of a selected text for typing, with the text typed at its end', function () {
+			const manager = beforeTheEdit();
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+			nodeassert.strictEqual(textIn(manager, 5), '');
+			nodeassert.strictEqual(textIn(manager, -2), 'Hi');
+			nodeassert.ok(app.file.textCursor.visible);
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 2,
+			});
+
+			nodeassert.ok(manager.predictTextInsert('x'));
+			sendTheEdit();
+			nodeassert.strictEqual(textIn(manager, -2), 'Hix');
+		});
+
 		// Input that did not show here may change what the engine edits, so the edit starts
 		// in the engine until it has answered.
 		it('leaves the edit to the engine while input that did not show here waits', function () {
@@ -2826,11 +2860,18 @@ describe('ImpressVectorManager', function () {
 				'mouse type=buttonup x=1 y=1 count=1 buttons=1 modifier=0 sequence=' +
 					sequence,
 			);
-			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 5), false);
+			nodeassert.strictEqual(manager.beginTextEditByTyping(5), false);
 			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
 
 			manager.inputApplied(sequence);
-			nodeassert.ok(manager.beginTextEditAt(1100, 1900, 5));
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+		});
+
+		it('leaves typing on a selected text with a caret shown to the engine', function () {
+			const manager = beforeTheEdit();
+			app.file.textCursor.visible = true;
+			nodeassert.strictEqual(manager.beginTextEditByTyping(5), false);
+			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
 		});
 
 		it('keeps a press outside the box of the object for the selection', function () {

@@ -17,7 +17,7 @@
  * text area itself.
  */
 
-/* global app _ CursorHandler cool RenderManager ClassicShapeCreateContext */
+/* global app _ CursorHandler cool RenderManager ClassicShapeCreateContext ClassicPageContext */
 
 window.L.TextInput = window.L.Layer.extend({
 	initialize: function() {
@@ -1399,10 +1399,11 @@ window.L.TextInput = window.L.Layer.extend({
 		// this._logCharCodeSequence(text);
 		this._fancyLog('send-text-to-coolwsd', text);
 
-		// Text typed on a shape made here just now begins its edit at once, so it is predicted
-		// into it.
-		if (!app.file.textCursor.visible)
-			ClassicShapeCreateContext.beginTheEditByTyping(text);
+		// Text typed on a shape made here just now, or on a selected object with text,
+		// begins its edit at once, so it is predicted into it.
+		if (!app.file.textCursor.visible &&
+			!ClassicShapeCreateContext.beginTheEditByTyping(text))
+			ClassicPageContext.beginTheEditByTyping(text);
 
 		// Predict the text. Its ticket takes the next number, so send it right after.
 		if (cool.canPredictText(text)) {

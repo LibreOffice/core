@@ -251,6 +251,33 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		y: number,
 		hitId: number | undefined,
 	): boolean {
+		return this._beginTextEdit(hitId, (text, origin) =>
+			text.caretAtPoint(
+				x - origin.x,
+				y - origin.y,
+				ImpressVectorManager.textPressReach,
+			),
+		);
+	}
+
+	/*
+		Starts this view's edit of the text of the selected object objectId for typing on
+		it, with the caret at the end of the text. False where the edit is left to the
+		engine, as for a press, and when the last paragraph shows no text or holds a field.
+	*/
+	override beginTextEditByTyping(objectId: number): boolean {
+		return this._beginTextEdit(objectId, (text) => text.caretAtEnd());
+	}
+
+	// Starts the edit of the text of the object hitId with the caret that caretOf gives in its
+	// text, whose origin is in document twips. False where the edit is left to the engine.
+	private _beginTextEdit(
+		hitId: number | undefined,
+		caretOf: (
+			text: cool.ObjectText,
+			origin: cool.PointLike,
+		) => cool.LogicalCaret | null,
+	): boolean {
 		const partId = this._selectedPartId();
 		const data = partId === undefined ? undefined : this._cache.get(partId);
 		const viewId = this._ownViewId;
@@ -292,22 +319,14 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			transform: object.transform,
 			primitives: parts.text,
 		};
-		// The text of the edit is where the object drew it, so the press is looked up in it
-		// before anything changes.
+		// The caret is looked up before the text moves to the entry.
 		const trial: cool.VectorPrimitivesData = {
 			...data,
 			objects: new Map(data.objects).set(entryId, edit),
 		};
 		const origin = this._entryOrigin(trial, entryId);
 		const text = cool.ObjectText.collectFrom(this._treeOf(trial), entryId);
-		const logical =
-			origin && text ?
-				text.caretAtPoint(
-					x - origin.x,
-					y - origin.y,
-					ImpressVectorManager.textPressReach,
-				)
-			:	null;
+		const logical = origin && text ? caretOf(text, origin) : null;
 		if (!logical) return false;
 
 		const withoutText: cool.SlideObject = {
