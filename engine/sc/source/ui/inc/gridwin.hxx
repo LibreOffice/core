@@ -532,7 +532,6 @@ public:
 
     void UpdateSparklineGroupOverlay();
     void DeleteSparklineGroupOverlay();
-    void NotifyDynamicArrayBorder();
     void            DeleteCopySourceOverlay();
     void            UpdateCopySourceOverlay();
     SC_DLLPUBLIC void DeleteCursorOverlay();

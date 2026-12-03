@@ -373,9 +373,9 @@ public:
 
     static void     UpdateInputLine();
 
-    void            InitRefMode( SCCOL nCurX, SCROW nCurY, SCTAB nCurZ, ScRefType eType );
-    void            DoneRefMode( bool bContinue = false );
-    void            UpdateRef( SCCOL nCurX, SCROW nCurY, SCTAB nCurZ );
+    SC_DLLPUBLIC void InitRefMode( SCCOL nCurX, SCROW nCurY, SCTAB nCurZ, ScRefType eType );
+    SC_DLLPUBLIC void DoneRefMode( bool bContinue = false );
+    SC_DLLPUBLIC void UpdateRef( SCCOL nCurX, SCROW nCurY, SCTAB nCurZ );
     void            StopRefMode();
 
     void            StopMarking();
@@ -498,7 +498,7 @@ public:
     void            UpdateCopySourceOverlay();
     void            UpdateSelectionOverlay();
     void            UpdateShrinkOverlay();
-    void NotifyFillRangeMarker();
+    SC_DLLPUBLIC void NotifyFillRangeMarker();
     void            UpdateAllOverlays();
 
     void            UpdateFormulas( SCCOL nStartCol = -1, SCROW nStartRow = -1, SCCOL nEndCol = -1, SCROW nEndRow = -1 );

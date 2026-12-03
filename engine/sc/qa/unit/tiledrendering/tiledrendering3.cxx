@@ -4265,125 +4265,89 @@ std::vector<ScRange> toRanges(const boost::property_tree::ptree& rRanges)
 }
 }
 
-// A cursor move sends a cell range marker only when it changes what the client shows.
+/**
+ * A cell range marker is sent only when it changes what the client shows.
+ */
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeMarkerSentOnChangeOnly)
 {
     ScModelObj* pModelObj = createDoc("empty.ods");
     CPPUNIT_ASSERT(pModelObj);
     ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
     CPPUNIT_ASSERT(pView);
-    auto pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
-    CPPUNIT_ASSERT(pDocShell);
-    ScDocument* pDoc = pModelObj->GetDocument();
-    CPPUNIT_ASSERT(pDoc);
-
-    // A dynamic array in A1:A3, with the cursor away from it in C1.
-    const ScAddress aB1(1, 0, 0);
-    const ScAddress aB2(1, 1, 0);
-    const ScAddress aB3(1, 2, 0);
-    pDoc->SetValue(aB1, 10.0);
-    pDoc->SetValue(aB2, 20.0);
-    pDoc->SetValue(aB3, 30.0);
-    ScMarkData aMark(pDoc->GetSheetLimits());
-    aMark.SelectOneTable(0);
-    pDoc->InsertMatrixFormula(0, 0, 0, 2, aMark, u"=B1:B3"_ustr); // insert into A1:A3
-
-    // Insert a styled table in E1:F3.
-    ScDBDocFunc aFunc(*pDocShell);
-    CPPUNIT_ASSERT(aFunc.AddDBTable(u"Table1"_ustr, ScRange(4, 0, 0, 5, 2, 0),
-                                    /*bHeader*/ true, /*bRecord*/ true, /*bApi*/ true,
-                                    u"TableStyleMedium2"_ustr));
-
-    // Insert a sparkline in C2 for B2 as data.
-    auto pGroup = std::make_shared<sc::SparklineGroup>();
-    CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertSparklines(ScRange(1, 1, 0, 1, 1, 0),
-                                                            ScRange(2, 1, 0, 2, 1, 0), pGroup));
 
     ScTestViewCallback aView;
-    pView->SetCursor(2, 0); // C1
-    Scheduler::ProcessEventsToIdle();
     aView.m_aCellRangeMarkers.clear();
 
-    auto pressKey = [pModelObj](sal_uInt16 nKeyCode) {
-        pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, nKeyCode);
-        pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, nKeyCode);
-        Scheduler::ProcessEventsToIdle();
-    };
-
-    // C1 -> C2: the cursor is in no marked range before or after, so there is
-    // nothing to send.  The sparkline in C2 sends nothing either.
-    pressKey(awt::Key::DOWN);
-    CPPUNIT_ASSERT(aView.m_aCellRangeMarkers.empty());
-    // C2 -> B2: still nothing
-    pressKey(awt::Key::LEFT);
-    CPPUNIT_ASSERT(aView.m_aCellRangeMarkers.empty());
-    // B2 -> A2: entering the dynamic array sends its range, once.
-    pressKey(awt::Key::LEFT);
+    // Start a fill drag in A1 and drag it down to A3.  The range of the
+    // drag should be sent once.
+    pView->InitRefMode(0, 0, 0, SC_REFTYPE_FILL);
+    pView->UpdateRef(0, 2, 0);
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aView.m_aCellRangeMarkers.size());
-    CPPUNIT_ASSERT_EQUAL(std::string("DynamicArray"),
+    CPPUNIT_ASSERT_EQUAL(std::string("FillRange"),
                          aView.m_aCellRangeMarkers[0].get<std::string>("state.name"));
-
     std::vector<ScRange> aRanges
         = toRanges(aView.m_aCellRangeMarkers[0].get_child("state.cellRanges"));
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aRanges.size());
-    // A1:A3 should be marked as dynamic array
-    const ScRange aExpectedRange(0, 0, 0, 0, 2, 0);
-    CPPUNIT_ASSERT_EQUAL(aExpectedRange, aRanges[0]);
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 0, 2, 0), aRanges[0]); // A1:A3
     aView.m_aCellRangeMarkers.clear();
 
-    // A2 -> A3: the same range as before, so nothing to send.
-    pressKey(awt::Key::DOWN);
+    // Report the same range again.  Nothing should be sent.
+    pView->NotifyFillRangeMarker();
     CPPUNIT_ASSERT(aView.m_aCellRangeMarkers.empty());
 
-    // A3 -> A4: leaving the dynamic array clears the marker, once.
-    pressKey(awt::Key::DOWN);
+    // Drag down to A4.  The new range should be sent once.
+    pView->UpdateRef(0, 3, 0);
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aView.m_aCellRangeMarkers.size());
-    CPPUNIT_ASSERT_EQUAL(std::string("DynamicArray"),
+    aRanges = toRanges(aView.m_aCellRangeMarkers[0].get_child("state.cellRanges"));
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), aRanges.size());
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 0, 3, 0), aRanges[0]); // A1:A4
+    aView.m_aCellRangeMarkers.clear();
+
+    // End the drag.  A marker with no range should be sent once, to clear
+    // the marker.
+    pView->DoneRefMode();
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), aView.m_aCellRangeMarkers.size());
+    CPPUNIT_ASSERT_EQUAL(std::string("FillRange"),
                          aView.m_aCellRangeMarkers[0].get<std::string>("state.name"));
     CPPUNIT_ASSERT(toRanges(aView.m_aCellRangeMarkers[0].get_child("state.cellRanges")).empty());
+    aView.m_aCellRangeMarkers.clear();
+
+    // Report again with no drag running.  Nothing should be sent.
+    pView->NotifyFillRangeMarker();
+    CPPUNIT_ASSERT(aView.m_aCellRangeMarkers.empty());
 }
 
-// A marker sent before the client registered its callback never reached it, so it
-// must be sent again once the client is there.
+/**
+ * A marker sent before the client registered its callback never reached it,
+ * so it is sent again once the client is there.
+ */
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellRangeMarkerResentAfterCallbackRegistered)
 {
     ScModelObj* pModelObj = createDoc("empty.ods");
     CPPUNIT_ASSERT(pModelObj);
     ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
     CPPUNIT_ASSERT(pView);
-    ScDocument* pDoc = pModelObj->GetDocument();
-    CPPUNIT_ASSERT(pDoc);
 
-    // A dynamic array in A1:A3.
-    pDoc->SetValue(ScAddress(1, 0, 0), 10.0);
-    pDoc->SetValue(ScAddress(1, 1, 0), 20.0);
-    pDoc->SetValue(ScAddress(1, 2, 0), 30.0);
-    ScMarkData aMark(pDoc->GetSheetLimits());
-    aMark.SelectOneTable(0);
-    pDoc->InsertMatrixFormula(0, 0, 0, 2, aMark, u"=B1:B3"_ustr); // insert into A1:A3
-
-    // Move the cursor into it with no callback registered, so the marker goes nowhere.
-    pView->SetCursor(0, 0); // A1
-    Scheduler::ProcessEventsToIdle();
+    // Drag a fill from A1 down to A3 with no callback registered, so that the
+    // marker goes nowhere.
+    pView->InitRefMode(0, 0, 0, SC_REFTYPE_FILL);
+    pView->UpdateRef(0, 2, 0);
 
     ScTestViewCallback aView;
     aView.m_aCellRangeMarkers.clear();
 
-    // A1 -> A2: the same range as before, but the client has no marker yet, so this
-    // must send it.
-    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::DOWN);
-    pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::DOWN);
-    Scheduler::ProcessEventsToIdle();
-
+    // Report the same range again.  The client has no marker yet, so it
+    // should be sent.
+    pView->NotifyFillRangeMarker();
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aView.m_aCellRangeMarkers.size());
-    CPPUNIT_ASSERT_EQUAL(std::string("DynamicArray"),
+    CPPUNIT_ASSERT_EQUAL(std::string("FillRange"),
                          aView.m_aCellRangeMarkers[0].get<std::string>("state.name"));
-
     std::vector<ScRange> aRanges
         = toRanges(aView.m_aCellRangeMarkers[0].get_child("state.cellRanges"));
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aRanges.size());
-    const ScRange aExpectedRange(0, 0, 0, 0, 2, 0);
-    CPPUNIT_ASSERT_EQUAL(aExpectedRange, aRanges[0]);
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 0, 2, 0), aRanges[0]); // A1:A3
+
+    pView->DoneRefMode();
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSpellDialogAfterReadOnlyView)

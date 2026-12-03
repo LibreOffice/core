@@ -119,11 +119,6 @@ public:
     SC_DLLPUBLIC bool getDynamicArrayOutputRange(const ScAddress& rOrigin, ScRange& rRange,
                                                  bool& rBlocked) const;
 
-    /// Like getDynamicArrayOutputRange, for the array that contains rCell. A #SPILL! master
-    /// matches only at its origin cell.
-    SC_DLLPUBLIC bool findDynamicArrayRangeAt(const ScAddress& rCell, ScRange& rRange,
-                                              bool& rBlocked) const;
-
     /// Returns true if any non-origin cell in rRange holds data that isn't
     /// one of its reference cells.
     SC_DLLPUBLIC bool hasMatrixBlocker(const ScRange& rRange) const;

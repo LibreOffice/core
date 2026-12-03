@@ -125,7 +125,6 @@
 #include <cliputil.hxx>
 #include <queryentry.hxx>
 #include <markdata.hxx>
-#include <MatrixFormulas.hxx>
 #include <externalrefmgr.hxx>
 #include <spellcheckcontext.hxx>
 #include <uiobject.hxx>
@@ -150,7 +149,6 @@
 #include <svx/diagram/DiagramHelper_svx.hxx>
 #include <sfx2/kit/helper.hxx>
 
-#include <CellRangeMarker.hxx>
 #include <SheetInventory.hxx>
 #include <ViewCallback.hxx>
 #include <COKit/COKit.hxx>
@@ -6481,7 +6479,6 @@ void ScGridWindow::CursorChanged()
     UpdateDatabaseOverlay();
     UpdateAutoFillOverlay();
     UpdateSparklineGroupOverlay();
-    NotifyDynamicArrayBorder();
 }
 
 void ScGridWindow::ImpCreateOverlayObjects()
@@ -6496,7 +6493,6 @@ void ScGridWindow::ImpCreateOverlayObjects()
     UpdateHeaderOverlay();
     UpdateShrinkOverlay();
     UpdateSparklineGroupOverlay();
-    NotifyDynamicArrayBorder();
 }
 
 void ScGridWindow::ImpDestroyOverlayObjects()
@@ -7816,28 +7812,6 @@ void ScGridWindow::UpdateSparklineGroupOverlay()
 
 // The dynamic array the cell cursor is in gets a border: the range an expanded array fills, or
 // the one a #SPILL! master wants, dashed. No range means the cursor is in no dynamic array.
-void ScGridWindow::NotifyDynamicArrayBorder()
-{
-    if (!comphelper::COKit::isActive())
-        return;
-
-    const ScAddress aCursor = mrViewData.GetCurPos();
-
-    sc::CellRangeMarkerOptions aOptions;
-    aOptions.aName = "DynamicArray"_ostr;
-    aOptions.nPart = aCursor.Tab();
-    aOptions.aColor = Color(0x2A, 0x7A, 0xE4);
-
-    ScRange aCellRange;
-    bool bBlocked = false;
-    const sc::MatrixFormulas& rMatrixFormulas = mrViewData.GetDocument().GetMatrixFormulas();
-    if (rMatrixFormulas.findDynamicArrayRangeAt(aCursor, aCellRange, bBlocked))
-        aOptions.aCellRanges.push_back(aCellRange);
-    aOptions.bDashed = bBlocked;
-
-    sc::notifyCellRangeMarker(mrViewData, aOptions);
-}
-
 // #i70788# central method to get the OverlayManager safely
 rtl::Reference<sdr::overlay::OverlayManager> ScGridWindow::getOverlayManager() const
 {

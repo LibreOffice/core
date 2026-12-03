@@ -95,28 +95,6 @@ bool MatrixFormulas::getDynamicArrayOutputRange(const ScAddress& rOrigin, ScRang
     return true;
 }
 
-bool MatrixFormulas::findDynamicArrayRangeAt(const ScAddress& rCell, ScRange& rRange,
-                                             bool& rBlocked) const
-{
-    for (const auto* pOrigins : { &maExpandedDynamicArrays, &maSpilledFormulaCells })
-    {
-        for (const ScAddress& rOrigin : *pOrigins)
-        {
-            if (rOrigin.Tab() != rCell.Tab())
-                continue;
-            if (rOrigin.Col() > rCell.Col() || rOrigin.Row() > rCell.Row())
-                continue;
-            if (!getDynamicArrayOutputRange(rOrigin, rRange, rBlocked))
-                continue;
-            // A blocked master owns only its origin cell, the rest belongs to the cells that
-            // block it.
-            if (rBlocked ? rOrigin == rCell : rRange.Contains(rCell))
-                return true;
-        }
-    }
-    return false;
-}
-
 bool MatrixFormulas::isMatrixSpillBlocked(const ScRange& rRange, SCCOL nDeclCols,
                                           SCROW nDeclRows) const
 {
