@@ -4318,6 +4318,12 @@ static void lcl_sendDialogEvent(unsigned long long int nWindowId, const char* pA
         if (jsdialog::ExecuteAction(sWindowId, sControlId, aMap))
             return;
 
+        // Menus are keyed by the view's notifier, a different pointer from the SfxViewShell one.
+        const sal_uInt64 nCurrentNotifierId = reinterpret_cast<sal_uInt64>(
+            static_cast<const vcl::ICOKitNotifier*>(SfxViewShell::Current()));
+        if (jsdialog::ExecuteAction(OUString::number(nCurrentNotifierId) + "menu", sControlId, aMap))
+            return;
+
         if (jsdialog::ExecuteAction(sCurrentShellId + "sidebar", sControlId, aMap))
             return;
         if (jsdialog::ExecuteAction(sCurrentShellId + "navigator", sControlId, aMap))

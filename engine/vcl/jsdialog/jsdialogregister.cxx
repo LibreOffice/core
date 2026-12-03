@@ -9,6 +9,7 @@
 
 #include <jsdialog/jsdialogregister.hxx>
 #include <jsdialog/jsdialogbuilder.hxx>
+#include <vcl/window.hxx>
 
 JSInstanceBuilder::JSDialogRegister JSInstanceBuilder::m_aWidgetRegister;
 
@@ -20,6 +21,12 @@ OUString JSInstanceBuilder::getMapIdFromWindowId() const
         || m_sTypeOfJSON == "notespanel")
     {
         return OUString::number(m_nWindowId) + m_sTypeOfJSON;
+    }
+    else if (m_sTypeOfJSON == "menu" && m_aParentDialog && m_aParentDialog->GetKitNotifier())
+    {
+        // A menu has no window id, so its key is the notifier of the view that opened it.
+        return OUString::number(reinterpret_cast<sal_uInt64>(m_aParentDialog->GetKitNotifier()))
+               + m_sTypeOfJSON;
     }
     else
         return OUString::number(m_nWindowId);

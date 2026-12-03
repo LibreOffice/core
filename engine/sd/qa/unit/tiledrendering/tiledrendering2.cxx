@@ -400,8 +400,11 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarLayoutsContextMenuUsesClic
     StringMap aApply{ { u"type"_ustr, u"menu"_ustr },
                       { u"cmd"_ustr, u"select"_ustr },
                       { u"data"_ustr, u"apply"_ustr } };
-    // A context menu has no window of its own, so it is registered under the window id 0.
-    CPPUNIT_ASSERT(jsdialog::ExecuteAction(u"0"_ustr, u"__MENU__"_ustr, aApply));
+    // A context menu is registered under the notifier of the view that opened it.
+    const OUString sMenuId = OUString::number(reinterpret_cast<sal_uInt64>(
+                                 static_cast<const vcl::ICOKitNotifier*>(SfxViewShell::Current())))
+                             + "menu";
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sMenuId, u"__MENU__"_ustr, aApply));
     Scheduler::ProcessEventsToIdle();
 
     // Without the accompanying fix in place, this test would have failed with:

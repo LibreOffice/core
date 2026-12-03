@@ -422,7 +422,6 @@ JSInstanceBuilder::~JSInstanceBuilder()
     }
 
     JSInstanceBuilder::Popups().Forget(OUString::number(m_nWindowId));
-    JSInstanceBuilder::Menus().Forget(OUString::number(m_nWindowId));
 }
 
 const OUString& JSInstanceBuilder::GetTypeOfJSON() const { return m_sTypeOfJSON; }
