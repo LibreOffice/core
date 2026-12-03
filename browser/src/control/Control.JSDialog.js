@@ -52,7 +52,8 @@ window.L.Control.JSDialog = window.L.Control.extend({
 			&& !!instance.content;
 	},
 
-	/// The lists of each open dialog fit the new window height once, in the next frame.
+	/// The lists of each open dialog fit the new window height once, in the next frame, and the
+	/// snackbar moves back to the bottom center of the window.
 	onWindowResize: function () {
 		const jsdialog = app.map && app.map.jsdialog;
 		if (!jsdialog)
@@ -64,6 +65,8 @@ window.L.Control.JSDialog = window.L.Control.extend({
 			for (const instance of Object.values(jsdialog.dialogs)) {
 				if (jsdialog.fitsListsToWindow(instance) && instance.content.isConnected)
 					JSDialog.FitListsToDialog(instance.content);
+				else if (instance.isSnackbar)
+					instance.updatePos();
 			}
 		});
 	},

@@ -329,6 +329,42 @@ describe(['tagdesktop'], 'JSDialog unit test', { testIsolation: false }, functio
 		cy.cGet('#snackbar').should('not.exist');
 	});
 
+	it('Snackbar stays at the bottom center when the window is resized', function() {
+		function checkSnackbarAtBottomCenter() {
+			cy.getFrameWindow().then(function(win) {
+				cy.cGet('#snackbar form').should(function($form) {
+					const rect = $form[0].getBoundingClientRect();
+					expect(rect.left + rect.width / 2, 'snackbar center')
+						.to.be.closeTo(win.innerWidth / 2, 2);
+					// The snackbar sits 40px above the bottom edge.
+					expect(rect.bottom, 'snackbar bottom').to.be.closeTo(win.innerHeight - 40, 2);
+				});
+			});
+		}
+
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.uiManager.showSnackbar('persistent notification', null, null, -1);
+		});
+		checkSnackbarAtBottomCenter();
+
+		cy.viewport(1000, 660);
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		checkSnackbarAtBottomCenter();
+
+		cy.viewport(1920, 1080);
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		checkSnackbarAtBottomCenter();
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.uiManager.closeSnackbar();
+			helper.processToIdle(win);
+		});
+		cy.cGet('#snackbar').should('not.exist');
+	});
+
 	it('JSDialog check enable edit input', function() {
 		cy.cGet('#File-tab-label').click();
 		cy.cGet('#File-container .unodownloadas button').click();
