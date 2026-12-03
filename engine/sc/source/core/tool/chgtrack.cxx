@@ -1390,8 +1390,34 @@ OUString ScChangeActionContent::GetNewString( const ScDocument& rDoc ) const
     return GetValueString(maNewValue, maNewCell, rDoc);
 }
 
+OUString ScChangeActionContent::AbbreviateValue(const OUString& rValue, sal_Int32 nMaxValueLength)
+{
+    if (nMaxValueLength <= 0 || rValue.getLength() <= nMaxValueLength)
+        return rValue;
+
+    // Count code points, so that a character outside the BMP is never cut in half.
+    sal_Int32 nIndex = 0;
+    for (sal_Int32 nCount = 0; nCount < nMaxValueLength && nIndex < rValue.getLength(); ++nCount)
+        rValue.iterateCodePoints(&nIndex);
+    if (nIndex >= rValue.getLength())
+        return rValue;
+    return OUString::Concat(rValue.subView(0, nIndex)) + u"\u2026";
+}
+
+OUString ScChangeActionContent::GetAbbreviatedDescription(ScDocument& rDoc,
+                                                          sal_Int32 nMaxValueLength) const
+{
+    return MakeDescription(rDoc, true, true, nMaxValueLength);
+}
+
 OUString ScChangeActionContent::GetDescription(
     ScDocument& rDoc, bool bSplitRange, bool bWarning ) const
+{
+    return MakeDescription(rDoc, bSplitRange, bWarning, 0);
+}
+
+OUString ScChangeActionContent::MakeDescription(ScDocument& rDoc, bool bSplitRange, bool bWarning,
+                                                sal_Int32 nMaxValueLength) const
 {
     OUString str = ScChangeAction::GetDescription( rDoc, bSplitRange, bWarning );
 
@@ -1406,7 +1432,7 @@ OUString ScChangeActionContent::GetDescription(
         nPos += aTmpStr.getLength();
     }
 
-    aTmpStr = GetOldString( rDoc );
+    aTmpStr = AbbreviateValue(GetOldString(rDoc), nMaxValueLength);
     if (aTmpStr.isEmpty())
         aTmpStr = ScResId( STR_CHANGED_BLANK );
 
@@ -1417,7 +1443,7 @@ OUString ScChangeActionContent::GetDescription(
         nPos += aTmpStr.getLength();
     }
 
-    aTmpStr = GetNewString( rDoc );
+    aTmpStr = AbbreviateValue(GetNewString(rDoc), nMaxValueLength);
     if (aTmpStr.isEmpty())
         aTmpStr = ScResId( STR_CHANGED_BLANK );
 

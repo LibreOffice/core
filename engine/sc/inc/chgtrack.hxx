@@ -655,6 +655,10 @@ class UNLESS_MERGELIBS(SAL_DLLPUBLIC_RTTI) ScChangeActionContent final : public 
 
     OUString GetFormulaString( const ScFormulaCell* pCell ) const;
 
+    /// nMaxValueLength 0 keeps the values whole.
+    OUString MakeDescription(ScDocument& rDoc, bool bSplitRange, bool bWarning,
+                             sal_Int32 nMaxValueLength) const;
+
     virtual void                AddContent( ScChangeActionContent* ) override {}
     virtual void                DeleteCellEntries() override {}
 
@@ -740,6 +744,12 @@ public:
     const ScCellValue& GetNewCell() const { return maNewCell;}
     virtual OUString GetDescription(
         ScDocument& rDoc, bool bSplitRange = false, bool bWarning = true ) const override;
+    /// The description, with the old and the new value each cut by AbbreviateValue.
+    SC_DLLPUBLIC OUString GetAbbreviatedDescription(ScDocument& rDoc,
+                                                    sal_Int32 nMaxValueLength) const;
+    /// rValue cut to at most nMaxValueLength characters, with an ellipsis when it was cut.
+    SC_DLLPUBLIC static OUString AbbreviateValue(const OUString& rValue,
+                                                 sal_Int32 nMaxValueLength);
 
     virtual OUString GetRefString( ScDocument& rDoc, bool bFlag3D = false ) const override;
 

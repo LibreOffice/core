@@ -15,6 +15,7 @@
 #include <userdat.hxx>
 #include <tokenstringcontext.hxx>
 #include <chgtrack.hxx>
+#include <docfunc.hxx>
 #include <scmod.hxx>
 
 #include <formula/errorcodes.hxx>
@@ -501,6 +502,36 @@ CPPUNIT_TEST_FIXTURE(ScExportTest3, testTrackChangesSimpleXLSX)
 
     bGood = aTest.checkRevisionUserAndTime(*pDoc, aOwnerName);
     CPPUNIT_ASSERT_MESSAGE("Check revision and time failed after reload (xlsx).", bGood);
+}
+
+CPPUNIT_TEST_FIXTURE(ScExportTest3, testTrackChangesAbbreviatedDescription)
+{
+    // A changed cell with long text keeps both the old and the new value readable in a short
+    // description.
+    createScDoc();
+    ScDocument* pDoc = getScDoc();
+    dispatchCommand(mxComponent, u".uno:TraceChangeMode"_ustr, {});
+    ScDocFunc& rDocFunc = getScDocShell()->GetDocFunc();
+    const ScAddress aPos(0, 0, 0);
+    rDocFunc.SetStringCell(aPos, u"This was the original content"_ustr, false);
+    rDocFunc.SetStringCell(aPos, u"This is the new content"_ustr, false);
+
+    ScChangeAction* pAction = pDoc->GetChangeTrack()->GetLast();
+    CPPUNIT_ASSERT(pAction);
+    CPPUNIT_ASSERT_EQUAL(SC_CAT_CONTENT, pAction->GetType());
+    auto* pContent = static_cast<ScChangeActionContent*>(pAction);
+
+    CPPUNIT_ASSERT_EQUAL(
+        u"Cell A1 changed from 'This was the original content' to 'This is the new content'"_ustr,
+        pAction->GetDescription(*pDoc, true));
+    CPPUNIT_ASSERT_EQUAL(u"Cell A1 changed from 'This was t\u2026' to 'This is th\u2026'"_ustr,
+                         pContent->GetAbbreviatedDescription(*pDoc, 10));
+
+    // A character outside the Basic Multilingual Plane counts as one and stays whole.
+    CPPUNIT_ASSERT_EQUAL(u"ab\U0001F600\u2026"_ustr,
+                         ScChangeActionContent::AbbreviateValue(u"ab\U0001F600cd"_ustr, 3));
+    CPPUNIT_ASSERT_EQUAL(u"ab\U0001F600"_ustr,
+                         ScChangeActionContent::AbbreviateValue(u"ab\U0001F600"_ustr, 3));
 }
 
 CPPUNIT_TEST_FIXTURE(ScExportTest3, testSheetTabColorsXLSX)

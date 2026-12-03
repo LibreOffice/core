@@ -42,6 +42,29 @@
 #define RD_SPECIAL_CONTENT      1
 #define RD_SPECIAL_VISCONTENT   2
 
+namespace
+{
+// The Comment column shows at most this many characters of the old and of the new cell value.
+constexpr sal_Int32 MAX_VALUE_LENGTH = 20;
+
+// The user's comment, then the description of the change in brackets.
+OUString MakeCommentText(const ScChangeAction& rAction, std::u16string_view rDesc)
+{
+    OUString aComment = rAction.GetComment().replaceAll("\n", "");
+    if (rDesc.empty())
+        return aComment;
+    if (!aComment.isEmpty())
+        aComment += " ";
+    return aComment + "(" + rDesc + ")";
+}
+
+OUString GetAbbreviatedDescription(const ScChangeAction& rAction, ScDocument& rDoc)
+{
+    return static_cast<const ScChangeActionContent&>(rAction).GetAbbreviatedDescription(
+        rDoc, MAX_VALUE_LENGTH);
+}
+}
+
 
 ScRedlinData::ScRedlinData()
 {
@@ -311,8 +334,6 @@ bool ScAcceptChgDlg::IsValidAction(const ScChangeAction* pScChangeAction)
     ScChangeActionType eType=pScChangeAction->GetType();
     OUString aDesc;
 
-    OUString aComment = pScChangeAction->GetComment().replaceAll("\n", "");
-
     if(eType==SC_CAT_CONTENT)
     {
         if(!pScChangeAction->IsDialogParent())
@@ -321,10 +342,7 @@ bool ScAcceptChgDlg::IsValidAction(const ScChangeAction* pScChangeAction)
     else
         aDesc = pScChangeAction->GetDescription(*pDoc, !pScChangeAction->IsMasterDelete());
 
-    if (!aDesc.isEmpty())
-    {
-        aComment += " (" + aDesc + ")";
-    }
+    const OUString aComment = MakeCommentText(*pScChangeAction, aDesc);
 
     if (pTheView->IsValidEntry(aUser, aDateTime, aComment))
     {
@@ -365,6 +383,7 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::AppendChangeAction(
     OUString aUser;
     OUString aDate;
     OUString aDesc;
+    OUString aDisplayDesc;
 
     std::unique_ptr<ScRedlinData> pNewData(new ScRedlinData);
     pNewData->pData=const_cast<ScChangeAction *>(pScChangeAction);
@@ -390,6 +409,7 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::AppendChangeAction(
         {
             aActionString = *MakeTypeString(eType);
             aDesc = pScChangeAction->GetDescription(*pDoc, true);
+            aDisplayDesc = GetAbbreviatedDescription(*pScChangeAction, *pDoc);
         }
     }
     else
@@ -422,12 +442,7 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::AppendChangeAction(
         bIsGenerated = true;
     }
 
-    OUString aComment = pScChangeAction->GetComment().replaceAll("\n", "");
-
-    if (!aDesc.isEmpty())
-    {
-        aComment +=  " (" + aDesc + ")";
-    }
+    const OUString aComment = MakeCommentText(*pScChangeAction, aDesc);
 
     if (pTheView->IsValidEntry(aUser, aDateTime) || bIsGenerated)
     {
@@ -464,7 +479,11 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::AppendChangeAction(
     if (!aDate.isEmpty())
         rTreeView.set_text( *xEntry, aDate, 3);
     if (!aComment.isEmpty())
-        rTreeView.set_text( *xEntry, aComment, 4);
+        rTreeView.set_text(*xEntry,
+                           aDisplayDesc.isEmpty()
+                               ? aComment
+                               : MakeCommentText(*pScChangeAction, aDisplayDesc),
+                           4);
     if (!bFlag && bUseColor && !pParent)
     {
         rTreeView.set_font_color(*xEntry, COL_LIGHTBLUE);
@@ -529,6 +548,7 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::AppendFilteredAction(
         ScChangeActionType eType=pScChangeAction->GetType();
         OUString aActionString;
         OUString aDesc;
+        OUString aDisplayDesc;
 
         std::unique_ptr<ScRedlinData> pNewData(new ScRedlinData);
         pNewData->pData=const_cast<ScChangeAction *>(pScChangeAction);
@@ -554,6 +574,7 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::AppendFilteredAction(
             {
                 aActionString=*MakeTypeString(eType);
                 aDesc = pScChangeAction->GetDescription(*pDoc, true);
+                aDisplayDesc = GetAbbreviatedDescription(*pScChangeAction, *pDoc);
             }
         }
         else
@@ -572,11 +593,7 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::AppendFilteredAction(
         }
 
 
-        OUString aComment = pScChangeAction->GetComment().replaceAll("\n", "");
-        if (!aDesc.isEmpty())
-        {
-            aComment += " (" + aDesc + ")";
-        }
+        const OUString aComment = MakeCommentText(*pScChangeAction, aDesc);
         if (pTheView->IsValidComment(aComment))
         {
             weld::TreeView& rTreeView = pTheView->GetWidget();
@@ -594,7 +611,11 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::AppendFilteredAction(
                 rTreeView.set_text(*xEntry, sDate, 3);
             }
 
-            rTreeView.set_text(*xEntry, aComment, 4);
+            rTreeView.set_text(*xEntry,
+                               aDisplayDesc.isEmpty()
+                                   ? aComment
+                                   : MakeCommentText(*pScChangeAction, aDisplayDesc),
+                               4);
         }
     }
     return xEntry;
@@ -667,12 +688,7 @@ std::unique_ptr<weld::TreeIter> ScAcceptChgDlg::InsertChangeActionContent(const 
         aUser.clear();
     }
 
-    OUString aComment = pScChangeAction->GetComment().replaceAll("\n", "");
-
-    if(!aDesc.isEmpty())
-    {
-        aComment += " (" + aDesc + ")";
-    }
+    const OUString aComment = MakeCommentText(*pScChangeAction, aDesc);
 
     std::unique_ptr<ScRedlinData> pNewData(new ScRedlinData);
     pNewData->nInfo=nSpecial;
