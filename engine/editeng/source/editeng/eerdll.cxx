@@ -244,7 +244,7 @@ OUString EditResId(TranslateId aId)
 }
 
 EditDLL::EditDLL()
-    : pGlobalData( new GlobalEditData )
+    : m_pGlobalData( new GlobalEditData )
 {
 }
 
@@ -267,9 +267,9 @@ VclPtr<VirtualDevice> const & editeng::SharedVclResources::GetVirtualDevice() co
 std::shared_ptr<editeng::SharedVclResources> EditDLL::GetSharedVclResources()
 {
     SolarMutexGuard g;
-    auto pLocked(pSharedVcl.lock());
+    auto pLocked(m_pSharedVcl.lock());
     if(!pLocked)
-        pSharedVcl = pLocked = std::make_shared<editeng::SharedVclResources>();
+        m_pSharedVcl = pLocked = std::make_shared<editeng::SharedVclResources>();
     return pLocked;
 }
 

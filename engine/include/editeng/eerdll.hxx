@@ -38,14 +38,14 @@ OUString EDITENG_DLLPUBLIC EditResId(TranslateId aId);
 
 class EditDLL
 {
-    std::unique_ptr<GlobalEditData> pGlobalData;
-    std::weak_ptr<editeng::SharedVclResources> pSharedVcl;
+    std::unique_ptr<GlobalEditData> m_pGlobalData;
+    std::weak_ptr<editeng::SharedVclResources> m_pSharedVcl;
 
 public:
     EditDLL();
     ~EditDLL();
 
-    GlobalEditData* GetGlobalData() const { return pGlobalData.get(); }
+    GlobalEditData* GetGlobalData() const { return m_pGlobalData.get(); }
     std::shared_ptr<editeng::SharedVclResources> GetSharedVclResources();
     static EditDLL& Get();
 };
