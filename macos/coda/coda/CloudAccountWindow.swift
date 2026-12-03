@@ -873,7 +873,10 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     private func refuseRedirect(to targetOrigin: String) {
         let accountOrigin = integratorOrigin ?? NSLocalizedString("The account address", comment: "Stands in for the address of a cloud account that has none, in the alert that the account was not opened")
         let text = String(format: NSLocalizedString("%1$@ redirected to %2$@, so the account was not opened. Only a redirect within the same site is followed.", comment: "Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to"), accountOrigin, targetOrigin)
+        closeAccountNotOpened(text)
+    }
 
+    private func closeAccountNotOpened(_ text: String) {
         guard let window else {
             close()
             return
