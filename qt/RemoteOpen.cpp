@@ -73,6 +73,7 @@
 #include <QWebEngineProfile>
 #include <QWebEngineScript>
 #include <QWebEngineScriptCollection>
+#include <QWebEngineSettings>
 #include <QWebEngineUrlRequestInfo>
 #include <QWebEngineUrlRequestInterceptor>
 #include <QWebEngineUrlRequestJob>
@@ -521,6 +522,9 @@ SignInPage::SignInPage(const QUrl& accountOrigin, QWebEngineProfile* profile, QO
     : QWebEnginePage(profile, parent)
     , _accountOrigin(accountOrigin)
 {
+    // Only web addresses leave the app, and only through openInSystemBrowser.
+    settings()->setUnknownUrlSchemePolicy(QWebEngineSettings::DisallowUnknownUrlSchemes);
+
     // A target="_blank" link or a window.open call on the provider's pages, such as a help
     // page, opens in the system browser, as in the account window.
     const auto openInBrowser = [](QWebEngineNewWindowRequest& request) {
@@ -575,6 +579,9 @@ CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* pr
     , _integratorOrigin(originOf(accountUrl))
     , _accountId(accountId)
 {
+    // Only web addresses leave the app, and only through openInSystemBrowser.
+    settings()->setUnknownUrlSchemePolicy(QWebEngineSettings::DisallowUnknownUrlSchemes);
+
     setUrlRequestInterceptor(new EditorFormInterceptor(*this));
     registerEmptyCoolPageScript();
 
