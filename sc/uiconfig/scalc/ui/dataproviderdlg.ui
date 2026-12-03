@@ -310,7 +310,7 @@
                               <item id="3" translatable="yes" context="dataproviderdlg|transformation_list">Split Column</item>
                               <item id="4" translatable="yes" context="dataproviderdlg|transformation_list">Merge Columns</item>
                               <item id="5" translatable="yes" context="dataproviderdlg|transformation_list">Text Transformation</item>
-                              <item id="6" translatable="yes" context="dataproviderdlg|transformation_list">Sort Columns</item>
+                              <item id="6" translatable="yes" context="dataproviderdlg|transformation_list">Sort by Column</item>
                               <item id="7" translatable="yes" context="dataproviderdlg|transformation_list">Aggregate Functions</item>
                               <item id="8" translatable="yes" context="dataproviderdlg|transformation_list">Numeric</item>
                               <item id="9" translatable="yes" context="dataproviderdlg|transformation_list">Replace Null</item>

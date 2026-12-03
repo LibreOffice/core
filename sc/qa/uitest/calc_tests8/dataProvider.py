@@ -215,8 +215,8 @@ class DataProvider(UITestCase):
                                  get_state_as_dict(xURL)['Text'])
 
                 xTransformation = xDialog.getChild("transformation_box")
-                select_by_text(xTransformation, "Sort Columns")
-                self.assertEqual("Sort Columns",
+                select_by_text(xTransformation, "Sort by Column")
+                self.assertEqual("Sort by Column",
                                  get_state_as_dict(xTransformation)['DisplayText'])
 
                 xAdd = xDialog.getChild("add_transformation")
