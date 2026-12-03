@@ -999,6 +999,10 @@ vec4 pictureAt(vec2 point, vec2 pointInside) {
 	// the steps from pixel to pixel choose how fine to look: taken before the tiles wrap, and
 	// from the point at the middle of the pixel, which runs even over the edges of the faces
 	vec2 unwrapped = (point - pictureRange.xy) / size;
+	// taken before any branch, as all four pixels of a quad must reach them for good values; a
+	// pixel by the edge of a face leaves early further down
+	vec2 stepX = dFdx(unwrapped);
+	vec2 stepY = dFdy(unwrapped);
 	if (pictureTiled) {
 		if (pictureOffset.x != 0.0) {
 			float row = floor((inside.y < 0.0 ? size.y - inside.y : inside.y) / size.y);
@@ -1015,7 +1019,7 @@ vec4 pictureAt(vec2 point, vec2 pointInside) {
 			return vec4(0.0);
 		inside = clamp(inside, vec2(0.0), size);
 	}
-	return textureGrad(picture, inside / size, dFdx(unwrapped), dFdy(unwrapped));
+	return textureGrad(picture, inside / size, stepX, stepY);
 }
 
 void main() {
@@ -1059,7 +1063,7 @@ void main() {
 			each pixel of it casts the ray of the camera against the capsule of the piece - a
 			cylinder of the line's width ending in half spheres - to find where it meets it, at
 			which depth and with which normal; the half spheres of two pieces meeting round off
-			their join. It is round at any size, where the engine builds the tube of six sides
+			their join. It is round at any size, where the engine builds the tube of eight sides
 			and its joins from polygons (PolygonTubePrimitive3D).
 		*/
 		private static readonly tubeVertexShader = `#version 300 es
