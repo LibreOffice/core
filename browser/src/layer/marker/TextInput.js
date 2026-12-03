@@ -732,6 +732,11 @@ window.L.TextInput = window.L.Layer.extend({
 			node.setAttribute('aria-description', image.description);
 		if (!character)
 			node.dataset.anchored = 'true';
+		if (image.objectName) {
+			// to select it from the menu, see getAnchoredObjectsAtCaret
+			node.dataset.objectName = image.objectName;
+			node.dataset.kind = image.kind || '';
+		}
 		node.textContent = character;
 		return node;
 	},
@@ -2033,6 +2038,18 @@ window.L.TextInput = window.L.Layer.extend({
 			before.setEndBefore(image);
 			return this._getTextLength(before) === pos;
 		});
+	},
+
+	// the objects anchored where the caret is, which a reader reads there: {name, objectName, kind}
+	getAnchoredObjectsAtCaret: function() {
+		const selection = window.getSelection();
+		if (!selection.rangeCount || !selection.isCollapsed
+			|| !this._textArea.contains(selection.anchorNode))
+			return [];
+		return this._getAnchoredImagesAt(this._getSelectionEnd())
+			.filter((image) => image.dataset.objectName)
+			.map((image) => ({ name: image.getAttribute('aria-label'),
+				objectName: image.dataset.objectName, kind: image.dataset.kind }));
 	},
 
 	// one document position for the images at pos and the text: the caret goes before them,

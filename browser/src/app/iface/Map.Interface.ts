@@ -36,6 +36,11 @@ interface MapInterface extends Evented {
 		_isDebugOn: boolean;
 		onVisibleAreaChanged?(): void;
 		setA11yComments?(comments: Array<any>): void;
+		getAnchoredObjectsAtCaret?(): Array<{
+			name: string;
+			objectName: string;
+			kind: string;
+		}>;
 		update(): void;
 		requestKeyboardWhenCaretAppears(): void;
 		cancelKeyboardRequest(): void;

@@ -35,7 +35,7 @@ describe(['tagdesktop'], 'Writer images anchored to the text, for the reader', {
 		});
 	}
 
-	before(function () {
+	function loadDocument() {
 		helper.setupAndLoadDocument('writer/a11y_anchored_image.fodt', false, false, undefined,
 			'vector=false');
 
@@ -52,7 +52,9 @@ describe(['tagdesktop'], 'Writer images anchored to the text, for the reader', {
 		helper.typeIntoDocument('{ctrl}{home}');
 		helper.typeIntoDocument('{downarrow}');
 		processToIdle();
-	});
+	}
+
+	before(loadDocument);
 
 	it('an image anchored to a character is read at its anchor, taking no character', function () {
 		cy.cGet('#clipboard-area [role="img"]').should(function ($images) {
@@ -209,5 +211,113 @@ describe(['tagdesktop'], 'Writer images anchored to the text, for the reader', {
 		processToIdle();
 		cy.cGet('#clipboard-area [role="img"]').should('have.attr', 'aria-label', 'A red square');
 		expectCaret(18, 1);
+	});
+
+	describe('the menu of the text', function () {
+		// the tests above edited the text
+		before(loadDocument);
+
+		it('at an image anchored to a character offers to select that image', function () {
+			helper.typeIntoDocument('{home}');
+			processToIdle();
+			for (let i = 0; i < 5; ++i)
+				cy.realPress('ArrowRight');
+			processToIdle();
+			expectCaret(5, 0);
+
+			cy.realPress(['Shift', 'F10']);
+			// the submenu of the objects comes first, then the menu of the text
+			cy.cGet('[id^="jsd-context-menu-entry-"][role="option"]').should(function ($entries) {
+				expect($entries.eq(0).text(), 'the first entry').to.equal('Select Object');
+				expect($entries.eq(1).text(), 'the next entry').to.contain('Paste');
+			});
+			cy.cGet('#jsd-context-menu-entry-0').should('have.focus')
+				.and('have.attr', 'aria-haspopup', 'true');
+			cy.realPress('ArrowRight');
+			cy.cGet('[id^="jsd-context-menu-0-entry-"][role="option"]').should(function ($objects) {
+				expect($objects.length, 'the objects at the caret').to.equal(1);
+				expect($objects.eq(0).text(), 'the object').to.equal('A blue square');
+			});
+			cy.cGet('[id^="jsd-context-menu-0-entry-"]').first().should('have.focus');
+
+			// the entry selects the image and closes the menu
+			cy.realPress('Enter');
+			cy.cGet('#a11y-jump-status').should('have.text', 'A blue square selected. ');
+			cy.cGet('[id^="jsd-context-menu-entry-"]').should('not.exist');
+
+			// the engine gives the menu of the image once it is in the context of the image
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map.context.context, 'the context').to.equal('Graphic');
+			});
+			cy.realPress(['Shift', 'F10']);
+			cy.cGet('[id^="jsd-context-menu-entry-"][role="option"]').should(function ($entries) {
+				const texts = $entries.toArray().map(function (entry) {
+					return entry.textContent;
+				});
+				expect(texts, 'the menu of the image').to.include.members(['Anchor', 'Wrap']);
+			});
+
+			cy.realPress('Escape');
+			cy.realPress('Escape');
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
+			});
+			// the caret of the document is back where the menu was opened
+			processToIdle();
+			helper.typeIntoDocument('x');
+			processToIdle();
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
+					.to.equal('Tied xhere.');
+			});
+		});
+
+		it('at two images anchored to one character lists both and selects the second', function () {
+			helper.typeIntoDocument('{ctrl}{home}');
+			helper.typeIntoDocument('{downarrow}'.repeat(5) + '{home}');
+			processToIdle();
+			for (let i = 0; i < 4; ++i)
+				cy.realPress('ArrowRight');
+			processToIdle();
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
+					.to.equal('Two here.');
+			});
+			expectCaret(4, 0);
+
+			cy.realPress(['Shift', 'F10']);
+			cy.cGet('#jsd-context-menu-entry-0').should('have.focus')
+				.and('have.text', 'Select Object');
+			cy.realPress('ArrowRight');
+			cy.cGet('[id^="jsd-context-menu-0-entry-"][role="option"]').should(function ($objects) {
+				const texts = $objects.toArray().map(function (entry) {
+					return entry.textContent;
+				});
+				expect(texts, 'the objects at the caret')
+					.to.deep.equal(['A purple square', 'An orange square']);
+			});
+			cy.cGet('#jsd-context-menu-0-entry-0').should('have.focus');
+			cy.realPress('ArrowDown');
+			cy.cGet('#jsd-context-menu-0-entry-1').should('have.focus');
+			cy.realPress('Enter');
+			cy.cGet('#a11y-jump-status').should('have.text', 'An orange square selected. ');
+			cy.cGet('[id^="jsd-context-menu-entry-"]').should('not.exist');
+			// Escape deselects only in the context of the image
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map.context.context, 'the context').to.equal('Graphic');
+			});
+
+			cy.realPress('Escape');
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
+			});
+			processToIdle();
+			helper.typeIntoDocument('x');
+			processToIdle();
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
+					.to.equal('Two xhere.');
+			});
+		});
 	});
 });

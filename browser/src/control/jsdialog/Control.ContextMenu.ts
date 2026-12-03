@@ -23,6 +23,7 @@ interface MenuEntry {
 	checked?: string;
 	checktype?: string;
 	icon?: string;
+	translated?: boolean; // text given translated, e.g. holding a name from the document
 }
 
 interface CtxtCommandEntry {
@@ -53,6 +54,12 @@ class ContextMenuControl extends JSControl {
 	private _spellingContextMenu: boolean = false;
 	// The editengine widget that had the focus when the menu arrived, or null.
 	private _editEngine: HTMLElement | null = null;
+	// The objects anchored at the caret with an entry in the menu, indexed as their entries.
+	private _anchoredObjects: Array<{
+		name: string;
+		objectName: string;
+		kind: string;
+	}> = [];
 	public hasContextMenu: boolean = false;
 
 	constructor(options?: Record<string, any>) {
@@ -241,6 +248,13 @@ class ContextMenuControl extends JSControl {
 				return false;
 			}
 
+			if (key.startsWith('anchoredobject-')) {
+				const index = parseInt(key.substring('anchoredobject-'.length));
+				const object = this._anchoredObjects[index];
+				if (object) this._selectAnchoredObject(object);
+				return false;
+			}
+
 			if (key === 'fitslidetoview') {
 				app.dispatcher.dispatch('fitslidetoview', {
 					part: app.impress.selectedPreviewPart,
@@ -382,7 +396,69 @@ class ContextMenuControl extends JSControl {
 		}
 	}
 
+	// In a menu opened from the keyboard, first a submenu with an entry for each object anchored
+	// at the caret
+	private _addAnchoredObjectEntries(obj: any): void {
+		this._anchoredObjects = [];
+		if (
+			obj.mouse !== 'false' ||
+			window.mode.isSmallScreenDevice() ||
+			this._editEngine ||
+			GraphicSelection.hasActiveSelection()
+		)
+			return;
+		const input = app.map._textInput;
+		if (!input || !input.getAnchoredObjectsAtCaret) return;
+		this._anchoredObjects = input.getAnchoredObjectsAtCaret();
+		if (!this._anchoredObjects.length) return;
+		const entries: MenuEntry[] = this._anchoredObjects.map((object, index) => ({
+			text: object.name || object.objectName,
+			translated: true,
+			type: 'command',
+			command: 'anchoredobject-' + index,
+			enabled: 'true',
+		}));
+		obj.menu.splice(
+			0,
+			0,
+			{
+				// TRANSLATORS: the submenu lists the objects at the caret, an entry selects one
+				text: _('Select Object'),
+				translated: true,
+				type: 'menu',
+				command: 'anchoredobjects',
+				enabled: 'true',
+				menu: entries,
+			},
+			{ type: 'separator', command: '', enabled: 'true' },
+		);
+	}
+
+	// Selects the object as Shift+F4 does.
+	private _selectAnchoredObject(object: {
+		objectName: string;
+		kind: string;
+	}): void {
+		const type =
+			object.kind === 'frame' ? 'frame'
+			: ['object', 'formula', 'chart'].includes(object.kind) ? 'ole'
+			: 'graphic';
+		// the dispatcher decodes the argument, and the jump decodes the mark again
+		const mark = encodeURIComponent(object.objectName + '|' + type);
+		app.map.sendUnoCommand(
+			'.uno:JumpToMark?Bookmark:string=' + encodeURIComponent(mark),
+		);
+		// the jump puts the cursor in the text of a text frame, which Escape leaves for the frame
+		if (type === 'frame') {
+			const docLayer = app.map._docLayer;
+			docLayer.postKeyboardEvent('input', 0, UNOKey.ESCAPE);
+			docLayer.postKeyboardEvent('up', 0, UNOKey.ESCAPE);
+		}
+	}
+
 	private _amendContextMenuData(obj: any): void {
+		this._addAnchoredObjectEntries(obj);
+
 		// The menu of an editengine widget leaves out special paste formats and comments.
 		if (this._editEngine) {
 			const excluded = ['.uno:PasteSpecialMenu', '.uno:InsertAnnotation'];
@@ -614,7 +690,7 @@ class ContextMenuControl extends JSControl {
 					Util.ensureValue(item.text);
 					itemName = item.text;
 					contextMenu[item.command] = {
-						name: _(itemName),
+						name: item.translated ? itemName : _(itemName),
 						isHtmlName: false,
 					};
 					if (item.icon) contextMenu[item.command].icon = item.icon;
@@ -717,7 +793,7 @@ class ContextMenuControl extends JSControl {
 				}
 
 				contextMenu['submenu' + subMenuIdx++] = {
-					name: _(itemName)
+					name: (item.translated ? itemName : _(itemName))
 						.replace(/\(~[A-Za-z]\)/, '')
 						.replace('~', ''),
 					command: item.command,
