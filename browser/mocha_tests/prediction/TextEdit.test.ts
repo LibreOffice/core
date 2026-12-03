@@ -645,34 +645,13 @@ describe('text prediction text edits', function () {
 		align = 'left',
 	): cool.VectorPrimitivesData {
 		const options = { width: 700, lineHeight: 400, align };
-		const paragraphNode = (run: any): any => ({
-			type: 'textHierarchyParagraph',
-			children: [{ type: 'textHierarchyLine', children: [run] }],
-		});
 		const first = { ...wrapRun('aaa bbb', 0, 0, options), verticalAnchor };
 		const second = {
 			...wrapRun('ccc', 0, 400, options),
 			paragraph: 1,
 			verticalAnchor,
 		};
-		return predictionTest.partOf({
-			objects: [
-				{
-					primitives: [
-						{
-							type: 'transform',
-							matrix: [1, 0, 0, 1, 1000, 2000],
-							children: [
-								{
-									type: 'textHierarchyBlock',
-									children: [paragraphNode(first), paragraphNode(second)],
-								},
-							],
-						},
-					],
-				},
-			],
-		});
+		return predictionTest.paragraphsPart([[first], [second]]);
 	}
 
 	// Types the text at the end of "aaa bbb", which wraps it to a second line.

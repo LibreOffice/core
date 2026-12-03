@@ -160,6 +160,22 @@ namespace predictionTest {
 		});
 	}
 
+	// A part with one text box at (1000, 2000) that holds a paragraph node for each list of
+	// primitives, with the primitives of each on one line.
+	export function paragraphsPart(
+		paragraphs: any[][],
+	): cool.VectorPrimitivesData {
+		return boxPart([
+			{
+				type: 'textHierarchyBlock',
+				children: paragraphs.map((line) => ({
+					type: 'textHierarchyParagraph',
+					children: [{ type: 'textHierarchyLine', children: line }],
+				})),
+			},
+		]);
+	}
+
 	// The object drawn at that place in the part's order.
 	export function objectAt(data: cool.VectorPrimitivesData, at: number): any {
 		return data.objects.get(data.order[at]);

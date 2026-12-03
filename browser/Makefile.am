@@ -720,6 +720,7 @@ COOL_JS_LST =\
 	src/canvas/vector/prediction/TextRuns.ts \
 	src/canvas/vector/prediction/CaretLookup.ts \
 	src/canvas/vector/prediction/ParagraphWrap.ts \
+	src/canvas/vector/prediction/SpellingMarks.ts \
 	src/canvas/vector/prediction/TextEdit.ts \
 	src/canvas/vector/prediction/UnansweredEdits.ts \
 	src/canvas/vector/prediction/TextPrediction.ts \

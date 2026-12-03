@@ -243,6 +243,7 @@
 /// <reference path="../src/canvas/vector/prediction/TextRuns.ts" />
 /// <reference path="../src/canvas/vector/prediction/CaretLookup.ts" />
 /// <reference path="../src/canvas/vector/prediction/ParagraphWrap.ts" />
+/// <reference path="../src/canvas/vector/prediction/SpellingMarks.ts" />
 /// <reference path="../src/canvas/vector/prediction/TextEdit.ts" />
 /// <reference path="../src/canvas/vector/prediction/UnansweredEdits.ts" />
 /// <reference path="../src/canvas/vector/prediction/TextPrediction.ts" />

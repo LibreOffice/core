@@ -179,6 +179,7 @@
 /// <reference path="./prediction/PredictionFixtures.ts" />
 /// <reference path="./prediction/CaretLookup.test.ts" />
 /// <reference path="./prediction/TextEdit.test.ts" />
+/// <reference path="./prediction/SpellingMarks.test.ts" />
 /// <reference path="./prediction/ParagraphWrap.test.ts" />
 /// <reference path="./prediction/CaretMove.test.ts" />
 /// <reference path="./prediction/TypedInput.test.ts" />

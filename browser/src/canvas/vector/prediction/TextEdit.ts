@@ -421,10 +421,51 @@ namespace cool {
 
 	/// Applies the deletion, then the insertion or the paragraph break at the caret looked up
 	/// again after it. The result has no text and no break when those were not predicted. Null
-	/// when nothing changed. The paragraphs of the object move when the change gives its
-	/// paragraph more or fewer lines, or gives text to an empty line that the engine lays out
-	/// as another line with text.
+	/// when nothing changed. The paragraphs of the object move when the line count or the line
+	/// of an empty line changes, and the spelling marks around the caret stay under their
+	/// words.
 	export function applyPredictedChange(
+		tree: PredictionTree,
+		position: CaretPosition,
+		logical: LogicalCaret | null,
+		change: PredictedChange,
+	): AppliedChange | null {
+		const objectId = position.objectId;
+		const paragraph = position.run.paragraph;
+		const object =
+			objectId === undefined ? undefined : tree.data.objects.get(objectId);
+		if (!object || paragraph === undefined)
+			return applyChange(tree, position, logical, change);
+
+		// A join or a break changes the paragraph next to the caret's too.
+		const countBefore = paragraphCount(position.objectRuns);
+		const first = Math.max(0, paragraph - 1);
+		const last = Math.min(countBefore - 1, paragraph + 1);
+		const marks = SpellingMarks.of(
+			position.objectRuns,
+			first,
+			last,
+			position.measurer,
+		);
+		const applied = applyChange(tree, position, logical, change);
+		if (applied) {
+			const runs = TextRun.collect(object.primitives);
+			const count = last - first + 1 + paragraphCount(runs) - countBefore;
+			marks.follow(runs, count, position.measurer);
+		}
+		return applied;
+	}
+
+	// The number of paragraphs that the runs of an object are in.
+	function paragraphCount(runs: TextRun[]): number {
+		let count = 0;
+		for (const run of runs)
+			if (run.paragraph !== undefined)
+				count = Math.max(count, run.paragraph + 1);
+		return count;
+	}
+
+	function applyChange(
 		tree: PredictionTree,
 		position: CaretPosition,
 		logical: LogicalCaret | null,
@@ -464,7 +505,7 @@ namespace cool {
 		const deleteAfter = change.deleteAfter ?? 0;
 		let deletion: AppliedChange | null = null;
 		if (deleteBefore > 0 || deleteAfter > 0) {
-			deletion = applyPredictedChange(tree, position, logical, {
+			deletion = applyChange(tree, position, logical, {
 				deleteBefore,
 				deleteAfter,
 			});
