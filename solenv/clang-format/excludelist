@@ -7534,6 +7534,7 @@ sc/inc/helpids.h
 sc/inc/hints.hxx
 sc/inc/importfilterdata.hxx
 sc/inc/inputopt.hxx
+sc/inc/kahan.hxx
 sc/inc/linkuno.hxx
 sc/inc/listenercalls.hxx
 sc/inc/listenerqueryids.hxx
