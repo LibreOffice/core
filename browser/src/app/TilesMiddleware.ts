@@ -641,6 +641,22 @@ class RenderManager {
 		return RenderManager.ensureInstance().textEditEndedHere(objectId);
 	}
 
+	static caretOfUnreportedEdit(): boolean {
+		return RenderManager.ensureInstance().caretOfUnreportedEdit();
+	}
+
+	static editAwaitsTheEngine(): boolean {
+		return RenderManager.ensureInstance().editAwaitsTheEngine();
+	}
+
+	static editEndsAt(sequence: number): void {
+		RenderManager.ensureInstance().editEndsAt(sequence);
+	}
+
+	static reportsEndedEdit(inputSequence: number | undefined): boolean {
+		return RenderManager.ensureInstance().reportsEndedEdit(inputSequence);
+	}
+
 	static pressEditsTextAt(
 		x: number,
 		y: number,

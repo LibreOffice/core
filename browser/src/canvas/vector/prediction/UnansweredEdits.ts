@@ -65,6 +65,13 @@ namespace cool {
 			this.edits = matches ? this.edits.filter((edit) => !matches(edit)) : [];
 		}
 
+		/// Sets the values on every change that matches.
+		assign(matches: (edit: Edit) => boolean, values: Partial<Edit>): void {
+			this.edits = this.edits.map((edit) =>
+				matches(edit) ? { ...edit, ...values } : edit,
+			);
+		}
+
 		/// Drops the changes that match and that an answer of the engine includes: those up
 		/// to inputSequence, or all of them when it is undefined. Returns the matching
 		/// changes left, oldest first.

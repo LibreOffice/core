@@ -419,7 +419,7 @@ abstract class ClassicCreateContext implements InteractionMode {
 		if (!cursor.visible || cursor.object !== id) return;
 		(
 			app.map._docLayer as unknown as cool.CanvasTileLayerInterface
-		)._onCursorVisibleMsg('cursorvisible: false');
+		)._setCursorVisible(false);
 	}
 
 	/*

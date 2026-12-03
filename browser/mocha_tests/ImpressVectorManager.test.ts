@@ -41,10 +41,10 @@ describe('ImpressVectorManager', function () {
 		return list;
 	}
 
-	// The text cursor shows and hides as the cursorvisible messages of the engine say.
+	// The text cursor shows and hides as the manager says.
 	function followCursorVisible(): void {
-		(app as any).map._docLayer._onCursorVisibleMsg = (message: string) => {
-			app.file.textCursor.visible = message === 'cursorvisible: true';
+		(app as any).map._docLayer._setCursorVisible = (visible: boolean) => {
+			app.file.textCursor.visible = visible;
 		};
 	}
 
@@ -2658,15 +2658,15 @@ describe('ImpressVectorManager', function () {
 		it('edits a text made here at once, and shows what is typed into it', function () {
 			const manager = new TestManager();
 			madeHere(manager, 5000);
-			let shown = '';
-			(app as any).map._docLayer._onCursorVisibleMsg = (message: string) => {
-				shown = message;
-				app.file.textCursor.visible = message === 'cursorvisible: true';
+			let shown: boolean | undefined;
+			(app as any).map._docLayer._setCursorVisible = (visible: boolean) => {
+				shown = visible;
+				app.file.textCursor.visible = visible;
 			};
 			app.file.textCursor.visible = false;
 
 			nodeassert.ok(manager.beginLocalTextEdit('S0', -2));
-			nodeassert.strictEqual(shown, 'cursorvisible: true');
+			nodeassert.strictEqual(shown, true);
 			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
 				paragraph: 0,
 				index: 0,
@@ -2936,10 +2936,48 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(data.objects.has(-2), false);
 		});
 
+		// Until the engine reports an edit started here, the caret shown is the one of the
+		// edit here.
+		it('tells the caret of an edit the engine has not reported yet', function () {
+			const manager = beforeTheEdit();
+			nodeassert.strictEqual(manager.caretOfUnreportedEdit(), false);
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+			nodeassert.ok(manager.caretOfUnreportedEdit());
+
+			reportEdit(manager);
+			nodeassert.strictEqual(manager.caretOfUnreportedEdit(), false);
+		});
+
+		// An edit started here, and the text typed into an edit, wait for the engine.
+		it('tells while the edit holds input the engine has not answered', function () {
+			const manager = beforeTheEdit();
+			nodeassert.strictEqual(manager.editAwaitsTheEngine(), false);
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+			nodeassert.ok(manager.editAwaitsTheEngine());
+
+			reportEdit(manager);
+			nodeassert.strictEqual(manager.editAwaitsTheEngine(), false);
+
+			nodeassert.ok(manager.predictTextInsert('x'));
+			sendTheEdit();
+			nodeassert.ok(manager.editAwaitsTheEngine());
+		});
+
 		// The manager of beforeTheEdit with the engine's edit of the text box 5 and its
 		// caret.
 		function inTheEdit(edited: any = paragraphBox()): ImpressVectorManager {
 			const manager = beforeTheEdit();
+			reportEdit(manager, edited);
+			app.file.textCursor.visible = true;
+			return manager;
+		}
+
+		// Sends the delta in which the engine reports its edit of the text box 5, which shows
+		// edited.
+		function reportEdit(
+			manager: ImpressVectorManager,
+			edited: any = paragraphBox(),
+		): void {
 			manager.handleVectorPrimitivesDelta({
 				partId: 'S0',
 				version: 2,
@@ -2950,8 +2988,6 @@ describe('ImpressVectorManager', function () {
 					{ ...edited, id: -2, kind: 'texteditoverlay', viewId: 0, parent: 5 },
 				],
 			});
-			app.file.textCursor.visible = true;
-			return manager;
 		}
 
 		// Until the engine answers the selection change, the entry of the ended edit draws
@@ -2971,11 +3007,19 @@ describe('ImpressVectorManager', function () {
 			nodeassert.ok(app.file.textCursor.visible);
 		});
 
-		it('leaves the end of an edit that the engine has not started to the engine', function () {
+		// The engine starts the edit before the selection change ends it, so the entry
+		// stays for its report.
+		it('ends an edit that the engine has not started here', function () {
 			const manager = beforeTheEdit();
 			nodeassert.ok(manager.beginTextEditAt(1100, 1900, 5));
-			nodeassert.strictEqual(manager.endTextEditHere(), undefined);
-			nodeassert.ok(app.file.textCursor.visible);
+			nodeassert.strictEqual(manager.endTextEditHere(), 5);
+			nodeassert.strictEqual(app.file.textCursor.visible, false);
+			nodeassert.strictEqual(textIn(manager, -2), 'Hi');
+			nodeassert.ok(manager.textEditEndedHere(5));
+
+			nodeassert.strictEqual(manager.beginTextEditByTyping(5), false);
+			nodeassert.strictEqual(textIn(manager, -2), 'Hi');
+			nodeassert.strictEqual(textIn(manager, 5), '');
 		});
 
 		// A press on the text of an edit that ended here starts the edit again. The object
@@ -3045,6 +3089,116 @@ describe('ImpressVectorManager', function () {
 			manager.endTextEditHere();
 			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 5), false);
 			nodeassert.strictEqual(textIn(manager, -2), 'Hix');
+		});
+
+		// The id that the entry of an edit that ended here moves to, for the view 0.
+		const endedEntry = -2 - (1 << 30);
+
+		// The text box of paragraphBox with the id and the text, with its baseline at y.
+		function boxWith(id: number, text: string, y = 2000): any {
+			const box = paragraphBox(text);
+			box.primitives[0].matrix = [1, 0, 0, 1, 1000, y];
+			return { ...box, id };
+		}
+
+		// The manager of beforeTheEdit with a second text box, 7, below the first.
+		function twoTexts(): ImpressVectorManager {
+			const manager = beforeTheEdit();
+			manager.handleVectorPrimitivesResponse({
+				partId: 'S0',
+				version: 1,
+				objects: [boxWith(5, 'Hi'), boxWith(7, 'Hi', 4000)],
+			});
+			return manager;
+		}
+
+		// Text typed into the next edit shows at once. The engine's answers numbered before
+		// the end are about the ended edit and leave the new one alone.
+		it('starts the edit of another text at once while the engine answers the ended edit', function () {
+			const manager = twoTexts();
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+			nodeassert.ok(manager.predictTextInsert('x'));
+			sendTheEdit();
+			nodeassert.strictEqual(manager.endTextEditHere(), 5);
+			const endedAt = cool.InputSequence.next([], false);
+			manager.editEndsAt(endedAt);
+
+			nodeassert.ok(manager.beginTextEditByTyping(7));
+			nodeassert.ok(manager.predictTextInsert('y'));
+			sendTheEdit();
+			nodeassert.strictEqual(textIn(manager, 5), '');
+			nodeassert.strictEqual(textIn(manager, endedEntry), 'Hix');
+			nodeassert.strictEqual(textIn(manager, 7), '');
+			nodeassert.strictEqual(textIn(manager, -2), 'Hiy');
+
+			// The engine starts the edit of 5 before the 'x'.
+			manager.handleVectorPrimitivesDelta({
+				partId: 'S0',
+				version: 2,
+				inputSequence: endedAt - 2,
+				order: [5, 7, -2],
+				objects: [
+					{ id: 5, textEdit: true, primitives: [] },
+					{
+						...boxWith(-2, 'Hi'),
+						kind: 'texteditoverlay',
+						viewId: 0,
+						parent: 5,
+					},
+				],
+			});
+			nodeassert.strictEqual(textIn(manager, endedEntry), 'Hix');
+			nodeassert.strictEqual(textIn(manager, -2), 'Hiy');
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 3,
+			});
+
+			// The engine ends the edit of 5 and starts the one of 7.
+			manager.handleVectorPrimitivesDelta({
+				partId: 'S0',
+				version: 3,
+				inputSequence: endedAt + 1,
+				order: [5, 7, -2],
+				objects: [
+					boxWith(5, 'Hix'),
+					{ id: 7, textEdit: true, primitives: [] },
+					{
+						...boxWith(-2, 'Hiy', 4000),
+						kind: 'texteditoverlay',
+						viewId: 0,
+						parent: 7,
+					},
+				],
+			});
+			nodeassert.strictEqual(textIn(manager, 5), 'Hix');
+			nodeassert.strictEqual(textIn(manager, -2), 'Hiy');
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			nodeassert.strictEqual(data.objects.has(endedEntry), false);
+		});
+
+		it('gives the text back when the engine never reports an edit that ended here', async function () {
+			const manager = twoTexts();
+			nodeassert.ok(manager.beginTextEditAt(1100, 1900, 5));
+			manager.endTextEditHere();
+			manager.editEndsAt(cool.InputSequence.next([], false));
+			nodeassert.ok(manager.beginTextEditByTyping(7));
+			nodeassert.strictEqual(textIn(manager, endedEntry), 'Hi');
+
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			nodeassert.strictEqual(data.objects.has(endedEntry), false);
+		});
+
+		it('leaves the edit of another text to the engine after an end without a number', function () {
+			const manager = twoTexts();
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+			nodeassert.ok(manager.predictTextInsert('x'));
+			sendTheEdit();
+			manager.endTextEditHere();
+			nodeassert.strictEqual(manager.beginTextEditByTyping(7), false);
+			nodeassert.strictEqual(textIn(manager, 7), 'Hi');
 		});
 
 		// The engine keeps the edit for a press on a line of the text, or up to 20 mm, 1134
@@ -3343,6 +3497,40 @@ describe('ImpressVectorManager', function () {
 			manager.noteSentMessage('uno .uno:Paste');
 			app.file.textCursor.visible = true;
 			nodeassert.ok(manager.canPredictAtCaret());
+		});
+
+		// The client knows where a selection change puts the caret, so typing after it
+		// stays predicted.
+		it('leaves typing after a selection change to the prediction', function () {
+			const manager = managerWith('Hi');
+			const sequence = cool.InputSequence.next([], false);
+			manager.noteSentMessage('selectobjects ids=7 sequence=' + sequence);
+			nodeassert.ok(manager.canPredictAtCaret());
+			manager.noteSentMessage('selectobjects ids=7');
+			nodeassert.ok(manager.canPredictAtCaret());
+		});
+
+		// Reports numbered before the selection change that ended an edit are about that
+		// edit, so the caret here stays.
+		it('keeps the caret against the reports about an edit that a selection change ended', function () {
+			const manager = managerWith('Hi');
+			const sequence = cool.InputSequence.next([], false);
+			manager.editEndsAt(sequence);
+			nodeassert.ok(manager.reportsEndedEdit(sequence - 1));
+			nodeassert.strictEqual(manager.reportsEndedEdit(sequence), false);
+			nodeassert.strictEqual(manager.reportsEndedEdit(undefined), false);
+			nodeassert.ok(manager.keepPredictedCaret(caretUpdate(sequence - 1, 1)));
+
+			manager.inputApplied(sequence);
+			nodeassert.strictEqual(manager.reportsEndedEdit(sequence - 1), false);
+		});
+
+		it('takes the reports again once the caret answers the selection change', function () {
+			const manager = managerWith('Hi');
+			const sequence = cool.InputSequence.next([], false);
+			manager.editEndsAt(sequence);
+			manager.keepPredictedCaret(caretUpdate(sequence, 1));
+			nodeassert.strictEqual(manager.reportsEndedEdit(sequence - 1), false);
 		});
 
 		// A caret elsewhere for the same input means the server changed the

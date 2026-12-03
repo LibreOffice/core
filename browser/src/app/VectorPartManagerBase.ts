@@ -76,6 +76,15 @@ interface DeletedHere {
 	timer: ReturnType<typeof setTimeout>;
 }
 
+/// The entry of a text edit that ended here, moved to an id of its own: its part, its id, the
+/// edited object, and the number of the selection change that ended the edit.
+interface EndedEditEntry {
+	partId: cool.VectorPartGuid;
+	entryId: number;
+	objectId: number;
+	endedAt: number;
+}
+
 /// The entry a press lands in, with the edit target the caret is put in.
 interface PressedEntry {
 	target: EditTarget;
@@ -476,6 +485,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			return;
 		}
 
+		this._routeToEndedEdit(values);
 		const received = values.objects;
 		VectorPartManagerBase._fillSharedTexts(received);
 		const objects = new Map<number, cool.SlideObject>();
@@ -522,6 +532,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		});
 
 		this._partArrived(data, /*whole=*/ true);
+		this._endedEditAnswered(partId, values.inputSequence);
 		this._reconcile(partId, values.inputSequence);
 		this._fireChanged(undefined, values.inputSequence);
 		this.setVisualsReady();
@@ -726,19 +737,52 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		this._forgetProvisional(id);
 		data.objects.set(id, object);
 		if (data.order.indexOf(id) < 0) data.order = data.order.concat([id]);
+		this._holdProvisional(partId, id, object, wait, dropped);
+		this._fireChanged([]);
+		return true;
+	}
+
+	// Holds the object as created here, under the id, until the engine reports it or wait runs
+	// out.
+	private _holdProvisional(
+		partId: cool.VectorPartGuid,
+		id: number,
+		object: cool.SlideObject,
+		wait: number,
+		dropped?: () => void,
+	): void {
 		this._provisional.set(id, {
 			partId: partId,
 			object: object,
 			timer: setTimeout(() => this._dropProvisional(id), wait),
 			dropped: dropped,
 		});
-		this._fireChanged([]);
-		return true;
 	}
 
 	/// True for an object created here that the engine has not reported yet.
 	protected _isProvisional(id: number): boolean {
 		return this._provisional.has(id);
+	}
+
+	// True while the entry of this view's text edit is one created here.
+	private _ownEditIsProvisional(): boolean {
+		const viewId = this._ownViewId;
+		return (
+			viewId !== undefined && this._isProvisional(cool.textEditEntryId(viewId))
+		);
+	}
+
+	override editAwaitsTheEngine(): boolean {
+		if (this._ownEditIsProvisional()) return true;
+		const partId = this._editedPartId();
+		return (
+			partId !== undefined &&
+			this._typedEdits.has(VectorPartManagerBase._ofPart(partId))
+		);
+	}
+
+	override caretOfUnreportedEdit(): boolean {
+		return app.file.textCursor.visible && this._ownEditIsProvisional();
 	}
 
 	private _forgetProvisional(id: number): void {
@@ -806,7 +850,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		cursor.object = data.objects.get(entryId)?.parent ?? null;
 		(
 			this._docLayer as unknown as cool.CanvasTileLayerInterface
-		)._onCursorVisibleMsg('cursorvisible: true');
+		)._setCursorVisible(true);
 		return true;
 	}
 
@@ -827,6 +871,129 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			if (!data.objects.has(id)) data.objects.set(id, held.object);
 			if (data.order.indexOf(id) < 0) data.order = data.order.concat([id]);
 		}
+	}
+
+	/// The entry of this view's text edit that ended here, while the engine has not answered
+	/// the end.
+	private _endedEdit: EndedEditEntry | undefined;
+
+	/// The id that the entry of an ended edit of the view moves to, below every id the engine
+	/// gives.
+	private static _endedEntryId(viewId: number): number {
+		return cool.textEditEntryId(viewId) - (1 << 30);
+	}
+
+	/*
+		Moves this view's edit entry, of an edit that ended here, to an id of its own, with
+		the unanswered text typed into it, so that a new edit can take the entry. An entry
+		that the engine has not reported yet waits again for wait milliseconds. False when
+		the end of the edit has no number, or the entry of an earlier ended edit has not
+		gone.
+	*/
+	protected _moveEndedEdit(
+		partId: cool.VectorPartGuid,
+		entryId: number,
+		wait: number,
+	): boolean {
+		const data = this._cache.get(partId);
+		const entry = data?.objects.get(entryId);
+		const viewId = this._ownViewId;
+		const endedAt = this._editEndedAt;
+		if (
+			!data ||
+			!entry ||
+			entry.parent === undefined ||
+			viewId === undefined ||
+			endedAt === undefined ||
+			this._endedEdit
+		)
+			return false;
+		const movedId = VectorPartManagerBase._endedEntryId(viewId);
+		const moved: cool.SlideObject = { ...entry, id: movedId };
+		data.objects.delete(entryId);
+		data.objects.set(movedId, moved);
+		data.order = data.order.map((id: number) =>
+			id === entryId ? movedId : id,
+		);
+		this._typedEdits.rekey(
+			(edit) => edit.partId === partId && edit.objectId === entryId,
+			{ objectId: movedId },
+		);
+		const held = this._provisional.get(entryId);
+		if (held) {
+			this._forgetProvisional(entryId);
+			this._holdProvisional(partId, movedId, moved, wait, held.dropped);
+		}
+		this._endedEdit = {
+			partId: partId,
+			entryId: movedId,
+			objectId: entry.parent,
+			endedAt: endedAt,
+		};
+		return true;
+	}
+
+	/// True for an edit typed into the entry of an edit that ended here.
+	private _inEndedEdit(edit: PredictedTextEdit): boolean {
+		const ended = this._endedEdit;
+		return (
+			!!ended && edit.partId === ended.partId && edit.objectId === ended.entryId
+		);
+	}
+
+	// A report numbered below the selection change that ended an edit here is about that edit,
+	// so this view's edit entry in it belongs to the ended edit.
+	private _routeToEndedEdit(values: cool.VectorPrimitivesResponse): void {
+		const ended = this._endedEdit;
+		const viewId = this._ownViewId;
+		if (
+			!ended ||
+			viewId === undefined ||
+			values.partId !== ended.partId ||
+			values.inputSequence === undefined ||
+			values.inputSequence >= ended.endedAt
+		)
+			return;
+		const entryId = cool.textEditEntryId(viewId);
+		for (const object of values.objects ?? [])
+			if (object.id === entryId) object.id = ended.entryId;
+		if (values.order)
+			values.order = values.order.map((id: number) =>
+				id === entryId ? ended.entryId : id,
+			);
+	}
+
+	// The engine answered the end of the edit that ended here once a report is numbered at or
+	// above the selection change, or the edited object draws its own text again. The entry of
+	// the ended edit and the text typed into it go then.
+	private _endedEditAnswered(
+		partId: cool.VectorPartGuid,
+		inputSequence: number | undefined,
+	): void {
+		const ended = this._endedEdit;
+		if (!ended || ended.partId !== partId) return;
+		const data = this._cache.get(partId);
+		if (
+			data &&
+			inputSequence !== undefined &&
+			inputSequence < ended.endedAt &&
+			data.objects.get(ended.objectId)?.textEdit
+		)
+			return;
+		this._forgetEndedEdit();
+	}
+
+	private _forgetEndedEdit(): void {
+		const ended = this._endedEdit;
+		if (!ended) return;
+		this._endedEdit = undefined;
+		this._forgetProvisional(ended.entryId);
+		this._typedEdits.forget(
+			(edit) => edit.partId === ended.partId && edit.objectId === ended.entryId,
+		);
+		const data = this._cache.get(ended.partId);
+		if (data?.objects.has(ended.entryId))
+			VectorPartManagerBase._removeEntry(data, ended.entryId);
 	}
 
 	/// The objects deleted here that the engine has not reported gone yet: the part they were in,
@@ -935,8 +1102,10 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	): void {
 		const partId = values.partId;
 		if (partId === undefined) return;
+		this._routeToEndedEdit(values);
 		const replaced = this._applyDelta(values);
 		if (!replaced) return;
+		this._endedEditAnswered(partId, values.inputSequence);
 		this._reconcile(partId, values.inputSequence, replaced);
 	}
 
@@ -1252,6 +1421,42 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 
 	override inputApplied(inputSequence: number): void {
 		this._unpredicted.appliedUpTo(inputSequence);
+		this._endAnsweredUpTo(inputSequence);
+		// An entry of an ended edit that the engine never reported went when its wait ran
+		// out.
+		const ended = this._endedEdit;
+		if (
+			ended &&
+			inputSequence >= ended.endedAt &&
+			!this._cache.get(ended.partId)?.objects.has(ended.entryId)
+		)
+			this._forgetEndedEdit();
+	}
+
+	/// The number of the selection change that ended this view's text edit while the edit held
+	/// input that the engine had not answered, until the engine answers the change.
+	protected _editEndedAt: number | undefined;
+
+	override editEndsAt(sequence: number): void {
+		this._editEndedAt = sequence;
+	}
+
+	override reportsEndedEdit(inputSequence: number | undefined): boolean {
+		return (
+			this._editEndedAt !== undefined &&
+			inputSequence !== undefined &&
+			inputSequence < this._editEndedAt
+		);
+	}
+
+	// An answer of the engine numbered at or above the selection change reflects the change.
+	private _endAnsweredUpTo(inputSequence: number | undefined): void {
+		if (
+			this._editEndedAt !== undefined &&
+			inputSequence !== undefined &&
+			inputSequence >= this._editEndedAt
+		)
+			this._editEndedAt = undefined;
 	}
 
 	/// The cached tree and caret of the part the caret is in, with text selected or not, or null
@@ -1835,8 +2040,10 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		inputSequence: number | undefined,
 		replaced?: number[],
 	): void {
-		if (partId === this._editedPartId())
+		if (partId === this._editedPartId()) {
 			this._unpredicted.contentAnsweredUpTo(inputSequence);
+			this._endAnsweredUpTo(inputSequence);
+		}
 		const ofPart = VectorPartManagerBase._ofPart(partId);
 		if (!this._typedEdits.has(ofPart)) return;
 		if (
@@ -1877,28 +2084,31 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		});
 		if (!treeChanged) this._abandonEdits(partId);
 		if (treeChanged) {
-			// The newest edit set the caret, replayed or not, unless the caret moved
-			// here after it.
-			const newest = remaining[remaining.length - 1];
+			// The newest edit of the running edit set the caret, replayed or not,
+			// unless the caret moved here after it.
+			const running = remaining.filter((edit) => !this._inEndedEdit(edit));
+			const newest = running[running.length - 1];
 			const moved = LocalCaret.ahead();
 			const caret =
 				(
 					moved &&
 					moved.caret.partId === partId &&
-					moved.sequence > cool.UnansweredEdits.sentAs(newest)
+					(!newest || moved.sequence > cool.UnansweredEdits.sentAs(newest))
 				) ?
 					{ entryId: moved.caret.entryId, logical: moved.caret.logical }
-				:	{ entryId: newest.objectId, logical: newest.caretAfter };
-			const local = this._treeOf(data)
-				.caretIn(caret.entryId, caret.logical)
-				?.geometry();
+				: newest ? { entryId: newest.objectId, logical: newest.caretAfter }
+				: null;
+			const local =
+				caret &&
+				this._treeOf(data).caretIn(caret.entryId, caret.logical)?.geometry();
 			const geometry =
-				local ? this._inDocument(data, caret.entryId, local) : null;
+				caret && local ? this._inDocument(data, caret.entryId, local) : null;
 			if (geometry) this._setCaretRectangle(geometry);
-			app.file.textCursor.logical = {
-				paragraph: caret.logical.paragraph,
-				index: caret.logical.index,
-			};
+			if (caret)
+				app.file.textCursor.logical = {
+					paragraph: caret.logical.paragraph,
+					index: caret.logical.index,
+				};
 		}
 		this.changedHere();
 	}
@@ -1912,9 +2122,11 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	/// stays. A current update that puts the caret elsewhere, as after
 	/// autocorrect, drops the edits and re-fetches the part.
 	override keepPredictedCaret(update: cool.CaretUpdate): boolean {
-		this._unpredicted.caretAnsweredUpTo(
-			cool.numberInMessage(update.inputSequence),
-		);
+		const inputSequence = cool.numberInMessage(update.inputSequence);
+		this._unpredicted.caretAnsweredUpTo(inputSequence);
+		// The caret of an edit that a selection change ended is not this view's caret.
+		if (this.reportsEndedEdit(inputSequence)) return true;
+		this._endAnsweredUpTo(inputSequence);
 		// The caret moved here, read before isAhead clears it once the engine has caught
 		// up.
 		const moved = LocalCaret.ahead();
@@ -1926,7 +2138,9 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			// edited object.
 			inEdit: (objectId, newest) =>
 				objectId === this._editedObjectOf(partId, newest.objectId),
-			matches: VectorPartManagerBase._ofPart(partId),
+			// The caret is in the running edit.
+			matches: (edit) =>
+				VectorPartManagerBase._ofPart(partId)(edit) && !this._inEndedEdit(edit),
 			// A caret moved here after the newest edit is where the engine's caret
 			// answers from.
 			expected: (newest) =>

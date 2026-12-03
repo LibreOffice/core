@@ -380,6 +380,13 @@ void WhiteBoxTests::testInputSequence()
         sequence));
     LOK_ASSERT_EQUAL(4, sequence);
 
+    // A selection of objects may be numbered.
+    LOK_ASSERT(COOLProtocol::getInputSequence(
+        StringVector::tokenize("selectobjects ids=12,13 sequence=6"), 0, sequence));
+    LOK_ASSERT_EQUAL(6, sequence);
+    LOK_ASSERT(!COOLProtocol::getInputSequence(StringVector::tokenize("selectobjects ids=12"), 0,
+                                               sequence));
+
     // A numbered command without the token has no sequence number.
     LOK_ASSERT(!COOLProtocol::getInputSequence(
         StringVector::tokenize("mouse type=move x=1 y=2 count=1 buttons=0 modifier=0"), 0,

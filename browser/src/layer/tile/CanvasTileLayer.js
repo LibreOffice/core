@@ -1756,14 +1756,24 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 	},
 
 	_onCursorVisibleMsg: function(textMsg) {
-		var command = textMsg.match('cursorvisible: true');
-		if (command && !app.file.textCursor.visible)
+		const shows = textMsg.match('cursorvisible: true') !== null;
+		// A hide that comes before the engine reports an edit started here belongs to an
+		// earlier edit. So does a message numbered before the selection change that ended
+		// an edit here.
+		if ((!shows && RenderManager.caretOfUnreportedEdit()) ||
+			RenderManager.reportsEndedEdit(cool.InputSequence.readFrom(textMsg)))
+			return;
+		this._setCursorVisible(shows);
+	},
+
+	_setCursorVisible: function(visible) {
+		if (visible && !app.file.textCursor.visible)
 			this._map._textInput.caretAppeared();
 		// With the caret hidden, the last selection the engine sent applies.
-		if (!command)
+		if (!visible)
 			for (const held of LocalCaret.release())
 				this._onSelectionMessage(held);
-		app.setCursorVisibility(command ? true : false);
+		app.setCursorVisibility(visible);
 		CellSelectionMarkers.update();
 		const cellfillMarkerSection = app.sectionContainer.getSectionWithName(app.CSections.CellFillMarker.name);
 		if (cellfillMarkerSection)

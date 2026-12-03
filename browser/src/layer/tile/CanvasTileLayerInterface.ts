@@ -25,5 +25,7 @@ namespace cool {
 		/// Shows or hides the text cursor as a "cursorvisible: true" or "cursorvisible: false"
 		/// message of the engine says.
 		_onCursorVisibleMsg(textMsg: string): void;
+		/// Shows or hides the text cursor.
+		_setCursorVisible(visible: boolean): void;
 	}
 }

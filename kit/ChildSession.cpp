@@ -2593,7 +2593,10 @@ bool ChildSession::selectObjects(const StringVector& tokens)
 {
     std::string objectIds;
 
-    if (tokens.size() != 2 || !getTokenString(tokens[1], "ids", objectIds))
+    // The optional last token is the input sequence.
+    int sequence = 0;
+    const bool numbered = getInputSequence(tokens, 0, sequence);
+    if (tokens.size() != (numbered ? 3 : 2) || !getTokenString(tokens[1], "ids", objectIds))
     {
         sendTextFrameAndLogError("error: cmd=selectobjects kind=syntax");
         return false;
@@ -7889,7 +7892,7 @@ void ChildSession::loKitCallback(const COKitCallbackType type, const std::string
         sendTextFrame("textselectionend: " + payload);
         break;
     case COKitCallbackType::CURSOR_VISIBLE:
-        sendTextFrame("cursorvisible: " + payload);
+        sendTextFrame("cursorvisible: " + payload + inputSequenceToken());
         break;
     case COKitCallbackType::GRAPHIC_SELECTION:
         sendTextFrame("graphicselection: " + payload);

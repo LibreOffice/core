@@ -740,8 +740,9 @@ key type=<type> char=<charcode> key=<keycode> [sequence=<sequence>]
     key, textinput, removetextcontext, textcursor and setcellcursor
     message, for every mouse message except a move with no button down,
     and for every setobjecttransform, setobjecthandle, setobjectcontrolpoint,
-    setobjectgluepoint, setobjectpoints and cropobject message. It is
-    always the last token of the message. The kit reports the newest one
+    setobjectgluepoint, setobjectpoints and cropobject message. A
+    selectobjects message may have one too. It is always the last token
+    of the message. The kit reports the newest one
     it has applied, so the client can tell which of its inputs a message
     reflects. The invalidatecursor, cellselection, a11ycaretchanged and
     a11ytextselectionchanged payloads have it as their inputSequence
@@ -750,8 +751,8 @@ key type=<type> char=<charcode> key=<keycode> [sequence=<sequence>]
     zstdvectorprimitivesdelta: inputSequence=<sequence>
     and an uncompressed response has it after the command name:
     commandvalues: inputSequence=<sequence> {...}
-    The cellcursor, textselection, cellselectionarea and cellautofillarea
-    messages have it after their payload:
+    The cellcursor, textselection, cellselectionarea, cellautofillarea and
+    cursorvisible messages have it after their payload:
     cellcursor: <payload> inputSequence=<sequence>
     and a CellRangeMarker statechanged payload has it as its inputSequence
     field. A kit that has seen no sequence yet leaves it out.
@@ -1010,13 +1011,14 @@ outlinestate type=<type> level=<level> index=<index> state=<state>
 
     Invokes  lok::Document::setOutlineState().
 
-selectobjects ids=<ids>
+selectobjects ids=<ids> [sequence=<sequence>]
 
     <ids> is a comma separated list of the unique ids of drawing objects, the ones the render
     geometry of a page names its objects by, and it is empty to ask for no selection at all.
     Marks those objects in this view and nothing else, the way a click on them would. The objects
     of one selection all sit at the same level, directly on the page or in one and the same group;
     an id naming an object elsewhere, or naming nothing on the page the view shows, is left out.
+    sequence is the optional input sequence number, see the key message.
 
 convertobjects ids=<ids> to=<to>
 

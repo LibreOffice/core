@@ -220,6 +220,11 @@ namespace cool {
 			this.edits.forget(matches);
 		}
 
+		/// Sets a new key on the changes that match, for an entry that moved to a new id.
+		rekey(matches: (edit: KeyedEdit<Key>) => boolean, key: Partial<Key>): void {
+			this.edits.assign(matches, key as Partial<KeyedEdit<Key>>);
+		}
+
 		/// Drops the changes that match and that an answer of the engine includes: those up
 		/// to inputSequence, or all of them when it is undefined. Returns the matching
 		/// changes left, oldest first.

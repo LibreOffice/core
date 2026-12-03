@@ -414,7 +414,8 @@ namespace COOLProtocol
     }
 
     /// Whether the token at that index names a command with an optional input sequence token:
-    /// the key, mouse, text, caret, cell cursor and form control commands, and the object changes.
+    /// the key, mouse, text, caret, cell cursor and form control commands, the object changes, and
+    /// the selection of objects.
     inline bool carriesInputSequence(const StringVector& tokens, std::size_t command)
     {
         static constexpr auto names = std::to_array<std::string_view>({
@@ -426,6 +427,7 @@ namespace COOLProtocol
             "textcursor",
             "setcellcursor",
             "formcontrol",
+            "selectobjects",
         });
         return isObjectChange(tokens, command)
                || std::ranges::any_of(names, [&tokens, command](std::string_view name)

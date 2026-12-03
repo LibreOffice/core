@@ -512,6 +512,25 @@ describe('ChangeOutbox typed text', function () {
 			nodeassert.strictEqual(app.file.inputSequence, 12);
 		});
 
+		// An answer numbered at or above the selection change that ends the edit counts as
+		// the end of the edit, so the change keeps the number recorded for it.
+		it('numbers the selection change that ends an edit above the caret that goes ahead of it', function () {
+			let endedAt: number | undefined;
+			const anyManager = manager as any;
+			anyManager.drawsFromObjects = () => false;
+			anyManager.editAwaitsTheEngine = () => true;
+			anyManager.editEndsAt = (sequence: number) => {
+				endedAt = sequence;
+			};
+			moveCaret();
+			GraphicSelection.selectObjects([]);
+			nodeassert.deepStrictEqual(sent, [
+				'textcursor object=5 paragraph=0 index=0 sequence=11',
+				'selectobjects ids= sequence=12',
+			]);
+			nodeassert.strictEqual(endedAt, 12);
+		});
+
 		it('sends the text typed before the caret moved ahead of the caret', function () {
 			const filled = fillTheOutbox(app.socket.sendMessage);
 			app.socket.sendMessage(typed('a'));

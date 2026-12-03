@@ -442,6 +442,29 @@ abstract class RenderManagerBase {
 		return false;
 	}
 
+	/// True while the caret shown belongs to a text edit of this view that started here and
+	/// that the engine has not reported yet.
+	caretOfUnreportedEdit(): boolean {
+		return false;
+	}
+
+	/// True while the text edit of this view holds input that the engine has not answered: an
+	/// edit started here, or text typed into it.
+	editAwaitsTheEngine(): boolean {
+		return false;
+	}
+
+	/// Notes that the selection change that ends this view's text edit went out with that input
+	/// sequence number while the edit held input that the engine had not answered.
+	// eslint-disable-next-line @typescript-eslint/no-empty-function
+	editEndsAt(_sequence: number): void {}
+
+	/// True for a report of the engine about this view's text edit that a selection change
+	/// ended: one numbered below that change while the engine has not answered the change.
+	reportsEndedEdit(_inputSequence: number | undefined): boolean {
+		return false;
+	}
+
 	/// Starts this view's edit of the text of the selected object objectId for typing on it.
 	/// Answers whether it could.
 	beginTextEditByTyping(_objectId: number): boolean {

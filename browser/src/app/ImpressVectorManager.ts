@@ -340,6 +340,9 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		) => cool.LogicalCaret | null,
 	): boolean {
 		const entryId = cool.textEditEntryId(viewId);
+		// The entry of an ended edit of another object moves aside while the engine still
+		// answers it.
+		const endedOn = data.objects.get(entryId)?.parent;
 		const object = data.objects.get(hitId);
 		if (!object) return false;
 		if (
@@ -348,7 +351,8 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			object.masterContent ||
 			(object.parent ?? 0) !== 0 ||
 			object.objectKind === ImpressVectorManager.tableKind ||
-			data.objects.has(entryId)
+			(data.objects.has(entryId) &&
+				(endedOn === hitId || !this.textEditEndedHere(endedOn)))
 		)
 			return false;
 		const textApart = ImpressVectorManager._textApart(object.primitives);
@@ -383,6 +387,12 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			: origin && text ? caretOf(text, origin)
 			: null;
 		if (!logical) return false;
+		if (
+			data.objects.has(entryId) &&
+			!this._moveEndedEdit(partId, entryId, this._editWait)
+		)
+			return false;
+		this._editEndedHere = null;
 
 		const withoutText: cool.SlideObject = {
 			...object,
@@ -410,10 +420,10 @@ class ImpressVectorManager extends VectorPartManagerBase {
 	private _editEndedHere: EndedTextEdit | null = null;
 
 	/*
-		Ends this view's text edit here: the caret and the text selection go, and the entry
-		of the edit shows the text until the engine gives it back to the object. Answers the
-		edited object, or undefined where the engine ends the edit: one it has not started
-		yet, of an object in a group, on the master or in a table, or of an empty text.
+		Ends this view's text edit here, also one the engine has not started yet: the caret
+		and the text selection go, and the entry of the edit shows the text until the engine
+		gives it back to the object. Answers the edited object, or undefined where the
+		engine ends the edit: in a group, on the master, in a table, or of an empty text.
 	*/
 	override endTextEditHere(): number | undefined {
 		const partId = this._selectedPartId();
@@ -436,7 +446,6 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			entry.kind !== 'texteditoverlay' ||
 			objectId === undefined ||
 			!object ||
-			this._isProvisional(entryId) ||
 			(object.parent ?? 0) !== 0 ||
 			object.masterContent ||
 			object.objectKind === ImpressVectorManager.tableKind ||
@@ -445,7 +454,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			return undefined;
 
 		this._editEndedHere = { partId, objectId };
-		this._docLayer._onCursorVisibleMsg('cursorvisible: false');
+		this._docLayer._setCursorVisible(false);
 		// Hiding the caret applies the selection messages held back for the edit.
 		if (TextSelections.isActive()) this._docLayer.showTextSelection([]);
 		app.file.textCursor.anchor = null;
@@ -501,9 +510,10 @@ class ImpressVectorManager extends VectorPartManagerBase {
 
 	/*
 		Gives the object of the edit that ended here its text back from the entry of the
-		edit, as the engine's answer gives it back, and takes the entry away, so a new edit
-		can take its place. Nothing changes while typed text of the part waits for the
-		engine, whose answer replays the text into the entry. True when the text went back.
+		edit, and removes the entry, so a new edit can take its place. Nothing changes while
+		typed text of the part waits for the engine, or while the engine has not reported
+		the edit, because the engine's answer then writes the entry again. True when the
+		text went back.
 	*/
 	private _giveBackEndedEdit(
 		partId: cool.VectorPartGuid,
@@ -519,7 +529,8 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			objectId === undefined ||
 			!object ||
 			!this.textEditEndedHere(objectId) ||
-			this._typedEdits.has((edit) => edit.partId === partId)
+			this._typedEdits.has((edit) => edit.partId === partId) ||
+			this._isProvisional(entryId)
 		)
 			return false;
 		// The primitives of an entry start at its own box, and the engine gives the entry
@@ -567,7 +578,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		}
 		const cursor = app.file.textCursor;
 		if (cursor.visible && cursor.object === objectId)
-			this._docLayer._onCursorVisibleMsg('cursorvisible: false');
+			this._docLayer._setCursorVisible(false);
 	}
 
 	/*

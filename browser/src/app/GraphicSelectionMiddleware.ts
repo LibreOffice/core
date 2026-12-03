@@ -375,7 +375,19 @@ class GraphicSelection {
 		this.rememberWhereItStands(objectIds);
 		if (!objectIds.length) this.stoodAt = null;
 		if (RenderManager.drawsFromObjects()) this.noteTheAsk(objectIds);
-		app.socket.sendMessage('selectobjects ids=' + objectIds.join(','));
+		let message = 'selectobjects ids=' + objectIds.join(',');
+		// The change ends this view's text edit. While the engine has not answered input to
+		// that edit, the change carries a number, so the engine's answer tells whether it
+		// reflects the change. Typed text and a caret moved here go out first. The message
+		// carries no text, so tickets waiting for the next message keep waiting.
+		if (RenderManager.editAwaitsTheEngine()) {
+			ChangeOutbox.sendTheTextAhead();
+			LocalCaret.tell();
+			const sequence = cool.InputSequence.next([], false);
+			message += ' sequence=' + sequence;
+			RenderManager.editEndsAt(sequence);
+		}
+		app.socket.sendMessage(message);
 		this.tellTheStates();
 	}
 
@@ -954,13 +966,14 @@ class GraphicSelection {
 		)?._viewId;
 		if (!data || ownViewId === undefined) return undefined;
 
-		for (const object of data.objects.values())
-			if (
-				object.kind === 'texteditoverlay' &&
-				object.viewId === ownViewId &&
-				!RenderManager.textEditEndedHere(object.parent)
-			)
-				return object.parent;
+		// The entry of a running edit of the view.
+		const entry = data.objects.get(cool.textEditEntryId(ownViewId));
+		if (
+			entry?.kind === 'texteditoverlay' &&
+			entry.viewId === ownViewId &&
+			!RenderManager.textEditEndedHere(entry.parent)
+		)
+			return entry.parent;
 		return undefined;
 	}
 
