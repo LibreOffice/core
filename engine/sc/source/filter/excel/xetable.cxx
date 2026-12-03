@@ -82,7 +82,7 @@ XclExpRangeFmlaBase::XclExpRangeFmlaBase(
     maXclRange( ScAddress::UNINITIALIZED ),
     maBaseXclPos( ScAddress::UNINITIALIZED )
 {
-    maBaseXclPos.Set( static_cast< sal_uInt16 >( rScPos.Col() ), static_cast< sal_uInt16 >( rScPos.Row() ) );
+    maBaseXclPos.Set( static_cast< sal_uInt16 >( rScPos.Col() ), static_cast< sal_uInt32 >( rScPos.Row() ) );
     maXclRange.maFirst = maXclRange.maLast = maBaseXclPos;
 }
 
@@ -94,9 +94,9 @@ XclExpRangeFmlaBase::XclExpRangeFmlaBase(
 {
     maXclRange.Set(
         static_cast< sal_uInt16 >( rScRange.aStart.Col() ),
-        static_cast< sal_uInt16 >( rScRange.aStart.Row() ),
+        static_cast< sal_uInt32 >( rScRange.aStart.Row() ),
         static_cast< sal_uInt16 >( rScRange.aEnd.Col() ),
-        static_cast< sal_uInt16 >( rScRange.aEnd.Row() ) );
+        static_cast< sal_uInt32 >( rScRange.aEnd.Row() ) );
     maBaseXclPos = maXclRange.maFirst;
 }
 

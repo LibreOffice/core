@@ -2285,7 +2285,7 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testFormulaGroupsAsSharedFormulasXLSX)
 {
     // A formula group is written as a shared formula. The first cell holds the formula text and
     // the range, and the other cells only name the shared formula. A formula on its own stays a
-    // plain formula.
+    // plain formula. A group that starts below row 65536 gets its first cell too.
     createScDoc();
     ScDocument* pDocument = getScDoc();
     for (SCROW nRow = 0; nRow < 3; ++nRow)
@@ -2296,10 +2296,21 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testFormulaGroupsAsSharedFormulasXLSX)
         pDocument->SetString(ScAddress(2, nRow, 0), OUString("=B" + aRow + "+A" + aRow));
     }
     pDocument->SetString(ScAddress(3, 0, 0), u"=SUM(A1:A3)"_ustr);
+    for (SCROW nRow = 69999; nRow < 70002; ++nRow)
+    {
+        const OUString aRow = OUString::number(nRow + 1);
+        pDocument->SetValue(ScAddress(0, nRow, 0), nRow - 69998);
+        pDocument->SetString(ScAddress(1, nRow, 0), OUString("=A" + aRow + "*2"));
+    }
     CPPUNIT_ASSERT_EQUAL(SCROW(3),
                          pDocument->GetFormulaCell(ScAddress(1, 0, 0))->GetSharedLength());
     CPPUNIT_ASSERT_EQUAL(SCROW(3),
                          pDocument->GetFormulaCell(ScAddress(2, 0, 0))->GetSharedLength());
+    CPPUNIT_ASSERT_EQUAL(SCROW(3),
+                         pDocument->GetFormulaCell(ScAddress(1, 69999, 0))->GetSharedLength());
+    // The cells were set on the document directly, so the used area of the sheet is still the
+    // one of the empty document. Marking the document modified recomputes it before the export.
+    getScDocShell()->SetDocumentModified();
 
     saveAndReload(TestFilter::XLSX);
 
@@ -2326,6 +2337,9 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testFormulaGroupsAsSharedFormulasXLSX)
         { "//x:c[@r='C2']", u"shared", u"", u"1", u"", u"6" },
         { "//x:c[@r='C3']", u"shared", u"", u"1", u"", u"9" },
         { "//x:c[@r='D1']", u"", u"", u"", u"SUM(A1:A3)", u"6" },
+        { "//x:c[@r='B70000']", u"shared", u"B70000:B70002", u"2", u"A70000*2", u"2" },
+        { "//x:c[@r='B70001']", u"shared", u"", u"2", u"", u"4" },
+        { "//x:c[@r='B70002']", u"shared", u"", u"2", u"", u"6" },
     };
     for (const auto& rExpected : aExpectedCells)
     {
@@ -2354,6 +2368,10 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testFormulaGroupsAsSharedFormulasXLSX)
                          pDocument->GetFormulaCell(ScAddress(1, 0, 0))->GetSharedLength());
     CPPUNIT_ASSERT_EQUAL(u"=SUM(A1:A3)"_ustr, pDocument->GetFormula(3, 0, 0));
     CPPUNIT_ASSERT_EQUAL(6.0, pDocument->GetValue(ScAddress(3, 0, 0)));
+    CPPUNIT_ASSERT_EQUAL(u"=A70002*2"_ustr, pDocument->GetFormula(1, 70001, 0));
+    CPPUNIT_ASSERT_EQUAL(6.0, pDocument->GetValue(ScAddress(1, 70001, 0)));
+    CPPUNIT_ASSERT_EQUAL(SCROW(3),
+                         pDocument->GetFormulaCell(ScAddress(1, 69999, 0))->GetSharedLength());
 }
 
 CPPUNIT_TEST_FIXTURE(ScExportTest2, testXLSXTableReferenceFormulasStayPlain)
