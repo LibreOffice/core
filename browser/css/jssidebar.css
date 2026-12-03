@@ -151,10 +151,13 @@ img.sidebar.ui-image {
 	box-sizing: border-box;
 }
 
-.sidebar.ui-panel-title {
+.sidebar.ui-panel-title,
+.navigation-title {
 	flex: 1;
 	min-width: 0;
 	margin: 0;
+	font-size: var(--header-font-size);
+	font-weight: bold;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -755,19 +758,6 @@ span.jsdialog.sidebar.ui-treeview-notexpandable {
 }
 [data-theme='dark'] .close-navigation-button {
 	background-image: url('images/dark/closepanel.svg');
-}
-
-/* The header title takes the free space so the grid toggle and the close
- * button sit together at the trailing edge. It keeps to one line and
- * truncates with an ellipsis when the panel is too narrow for it, so the
- * buttons stay on the title's row inside the fixed-height header. */
-.navigation-title {
-	flex: 1;
-	min-width: 0;
-	margin: 0;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
 }
 
 /* Maximize-to-grid toggle, next to the close button. */
