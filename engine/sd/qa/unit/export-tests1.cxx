@@ -24,6 +24,7 @@
 #include <editeng/colritem.hxx>
 #include <editeng/eeitem.hxx>
 #include <editeng/numitem.hxx>
+#include <editeng/tstpitem.hxx>
 #include <osl/process.h>
 #include <unotools/saveopt.hxx>
 
@@ -46,6 +47,7 @@
 #include <com/sun/star/awt/XBitmap.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/graphic/GraphicType.hpp>
+#include <com/sun/star/style/TabStop.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
 #include <com/sun/star/table/BorderLine2.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
@@ -906,6 +908,120 @@ CPPUNIT_TEST_FIXTURE(SdExportTest1, testSlideKeepsTheLayoutItCarries)
         >>= nLayout;
     CPPUNIT_ASSERT_EQUAL(sal_Int16(18), nLayout);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(5), getPage(0)->getCount());
+}
+
+// Each paragraph of a shape keeps the tab stops that go with its own indent.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testPptParagraphKeepsTheTabStopsOfItsIndent)
+{
+    // Given a presentation whose three paragraphs are each indented one step further than the
+    // one before, so that the tab stops of each start further to the right:
+    createSdImpressDoc("ppt/indent_multiple_spacings.ppt");
+
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the tab stops of the first paragraph were written
+    // as the tab stops of the whole shape, so the paragraph indented furthest came back with a
+    // tab stop standing inside its own indent.
+    const SdrPage* pPage = GetPage(1);
+    SdrTextObj* pTextObject = DynCastSdrTextObj(pPage->GetObj(0));
+    CPPUNIT_ASSERT(pTextObject);
+    const EditTextObject& rText = pTextObject->GetOutlinerParaObject()->GetTextObject();
+    const SvxTabStopItem* pTabStops = rText.GetParaAttribs(2).GetItem(EE_PARA_TABS);
+    CPPUNIT_ASSERT(pTabStops);
+    CPPUNIT_ASSERT(pTabStops->Count() > 0);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(5080), (*pTabStops)[0].GetTabPos());
+}
+
+// A tab stop the user set survives, whatever distance it stands at.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testPptKeepsTabStopsThatStandOnTheDefaultGrid)
+{
+    // Given a presentation whose default tab distance is 1250, and a paragraph with three tab
+    // stops of its own, two of which stand on a multiple of that distance:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet>(mxComponent, uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"TabStop"_ustr, uno::Any(sal_Int32(1250)));
+    uno::Reference<beans::XPropertySet> xSlideProperties(getPage(0), uno::UNO_QUERY_THROW);
+    xSlideProperties->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(1)));
+    uno::Reference<text::XText> xText(getPage(0)->getByIndex(1), uno::UNO_QUERY_THROW);
+    xText->setString(u"The text"_ustr);
+    uno::Sequence<style::TabStop> aTabStops{ { 2500, style::TabAlign_LEFT, 0, 0 },
+                                             { 3000, style::TabAlign_CENTER, 0, 0 },
+                                             { 5000, style::TabAlign_LEFT, 0, 0 } };
+    uno::Reference<beans::XPropertySet>(getParagraphFromShape(0, getShapeFromPage(1, 0)),
+                                        uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"ParaTabStops"_ustr, uno::Any(aTabStops));
+
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the last of the three was taken for one the reader
+    // lays out by itself and was left out of the file, so a tab went to the next default stop
+    // instead of to the place the user set.
+    const SdrPage* pPage = GetPage(1);
+    SdrTextObj* pTextObject = DynCastSdrTextObj(pPage->GetObj(1));
+    CPPUNIT_ASSERT(pTextObject);
+    const EditTextObject& rText = pTextObject->GetOutlinerParaObject()->GetTextObject();
+    const SvxTabStopItem* pTabStops = rText.GetParaAttribs(0).GetItem(EE_PARA_TABS);
+    CPPUNIT_ASSERT(pTabStops);
+    bool bHoldsTheLastOne = false;
+    for (sal_uInt16 nStop = 0; nStop < pTabStops->Count(); ++nStop)
+    {
+        // The file counts in coarser units than the document does, so the stop comes back a
+        // unit or two away from where it was set.
+        if (std::abs((*pTabStops)[nStop].GetTabPos() - 5000) <= 2)
+            bHoldsTheLastOne = true;
+    }
+    CPPUNIT_ASSERT(bHoldsTheLastOne);
+}
+
+// Each paragraph keeps the tab stops of its own indent over more than one save.
+CPPUNIT_TEST_FIXTURE(SdExportTest1, testPptParagraphKeepsItsTabStopsOverASecondSave)
+{
+    // Given a presentation whose default tab distance is 1250, which the file counts in coarser
+    // units and gives back a little smaller, and a shape whose three paragraphs are each
+    // indented further than the one before:
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet>(mxComponent, uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"TabStop"_ustr, uno::Any(sal_Int32(1250)));
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XShape> xRectangle(
+        xFactory->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr),
+        uno::UNO_QUERY_THROW);
+    xRectangle->setPosition(awt::Point(1000, 1000));
+    xRectangle->setSize(awt::Size(15000, 5000));
+    getPage(0)->add(xRectangle);
+    uno::Reference<text::XText>(xRectangle, uno::UNO_QUERY_THROW)
+        ->setString(u"One\nTwo\nThree"_ustr);
+    for (sal_Int32 nParagraph = 0; nParagraph < 3; ++nParagraph)
+    {
+        uno::Reference<beans::XPropertySet>(getParagraphFromShape(nParagraph, xRectangle),
+                                            uno::UNO_QUERY_THROW)
+            ->setPropertyValue(u"ParaLeftMargin"_ustr, uno::Any(nParagraph * sal_Int32(3000)));
+    }
+
+    saveAndReload(TestFilter::PPT);
+    saveAndReload(TestFilter::PPT);
+
+    // Without the accompanying fix in place, the stops the reader had laid out were taken for
+    // stops of the user on the second save, so from then on every paragraph carried the stops
+    // of the first one, which stand inside the indent of the last paragraph.
+    const SdrPage* pPage = GetPage(1);
+    const SvxTabStopItem* pTabStops = nullptr;
+    for (size_t nObject = 0; nObject < pPage->GetObjCount(); ++nObject)
+    {
+        SdrTextObj* pTextObject = DynCastSdrTextObj(pPage->GetObj(nObject));
+        if (!pTextObject || !pTextObject->GetOutlinerParaObject())
+            continue;
+        const EditTextObject& rText = pTextObject->GetOutlinerParaObject()->GetTextObject();
+        if (rText.GetParagraphCount() == 3)
+            pTabStops = rText.GetParaAttribs(2).GetItem(EE_PARA_TABS);
+    }
+    CPPUNIT_ASSERT(pTabStops);
+    // The paragraph keeps a stop at its own beginning, and the first one past that is the one a
+    // tab takes the text to.
+    sal_Int32 nFirstStop = 0;
+    for (sal_uInt16 nStop = 0; nStop < pTabStops->Count() && nFirstStop == 0; ++nStop)
+        nFirstStop = (*pTabStops)[nStop].GetTabPos();
+    CPPUNIT_ASSERT_GREATER(sal_Int32(6000), nFirstStop);
 }
 
 CPPUNIT_TEST_FIXTURE(SdExportTest1, testImpressPasswordExport)

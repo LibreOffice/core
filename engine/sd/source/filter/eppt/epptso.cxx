@@ -17,6 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <algorithm>
 #include <memory>
 #include <sal/config.h>
 
@@ -1173,14 +1174,72 @@ void PPTWriter::ImplWriteTextStyleAtom( SvStream& rOut, int nTextInstance, sal_u
 
     aTextObj.WriteTextSpecInfo( &rOut );
 
-    // write Star Office Default TabSizes (if necessary)
+    // write the ruler of the text: its tab stops and the places its paragraphs keep for bullets
     if ( aTextObj.ParagraphCount() )
     {
         pPara = aTextObj.GetParagraph(0);
         sal_uInt32  nParaFlags = 0x1f;
         sal_Int16   nMask, nNumberingRule[ 10 ];
-        const sal_uInt32  nTabs = pPara->maTabStop.getLength();
-        const auto& rTabStops = pPara->maTabStop;
+
+        sal_Int32 nDefaultTabSize = 2011; // I've no idea where this number came from, honestly
+        if(ImplGetPropertyValue( mXModel, u"TabStop"_ustr ))
+        {
+            sal_Int32 nTabStop( 0 );
+            if ( mAny >>= nTabStop )
+                nDefaultTabSize = nTabStop;
+        }
+
+        /* A file keeps one ruler for the whole text of a shape, while each paragraph of ours
+           keeps its own tab stops, and reading the file gives every paragraph the tab stops the
+           default tab distance makes, counted from where that paragraph's text starts. Writing
+           those back would hand the first paragraph's tab stops to every paragraph of the shape,
+           so the stops at the end that the reader lays out again by itself are left out here. */
+        std::vector< css::style::TabStop > aTabStops( pPara->maTabStop.begin(),
+                                                      pPara->maTabStop.end() );
+        if ( !aTabStops.empty() && aTabStops.front().Position == 0
+             && aTabStops.front().Alignment == css::style::TabAlign_LEFT )
+            aTabStops.erase( aTabStops.begin() );
+
+        /* The stops the reader lays out after the last one of the file, in the master units the
+           file counts in: it starts at the first multiple of the default tab distance past both
+           that stop and the place the text begins, and keeps one every default tab distance. */
+        const sal_Int32 nDefaultTab = convertMm100ToMasterUnit( nDefaultTabSize );
+        const sal_Int32 nTextOffset = pPara->nTextOfs;
+        auto aStopsTheReaderLaysOut = [nDefaultTab, nTextOffset]( sal_Int32 nLastOfTheFile )
+        {
+            std::vector< sal_Int32 > aStops;
+            if ( nDefaultTab > 0 )
+            {
+                sal_Int32 nStop = std::max( nTextOffset, nLastOfTheFile );
+                nStop = nDefaultTab * ( 1 + nStop / nDefaultTab );
+                for ( int nCount = 0; nCount < 20 && nStop < 0x1b00;
+                      ++nCount, nStop += nDefaultTab )
+                    aStops.push_back( nStop );
+            }
+            return aStops;
+        };
+        size_t nWritten = aTabStops.size();
+        for ( size_t nKeep = 0; nKeep < aTabStops.size(); ++nKeep )
+        {
+            const sal_Int32 nLastOfTheFile
+                = nKeep ? convertMm100ToMasterUnit( aTabStops[ nKeep - 1 ].Position ) : 0;
+            const std::vector< sal_Int32 > aStops( aStopsTheReaderLaysOut( nLastOfTheFile ) );
+            bool bTheReaderLaysThemOut = aStops.size() >= aTabStops.size() - nKeep;
+            for ( size_t nStop = nKeep; bTheReaderLaysThemOut && nStop < aTabStops.size(); ++nStop )
+                bTheReaderLaysThemOut
+                    = aTabStops[ nStop ].Alignment == css::style::TabAlign_LEFT
+                      && convertMm100ToMasterUnit( aTabStops[ nStop ].Position )
+                             == aStops[ nStop - nKeep ];
+            if ( bTheReaderLaysThemOut )
+            {
+                nWritten = nKeep;
+                break;
+            }
+        }
+        aTabStops.resize( nWritten );
+
+        const sal_uInt32 nTabs = aTabStops.size();
+        const std::vector< css::style::TabStop >& rTabStops = aTabStops;
 
         for ( sal_uInt32 i = 0; i < aTextObj.ParagraphCount(); ++i )
         {
@@ -1203,24 +1262,9 @@ void PPTWriter::ImplWriteTextStyleAtom( SvStream& rOut, int nTextInstance, sal_u
         }
         nParaFlags >>= 16;
 
-        sal_Int32 nDefaultTabSizeSrc = 2011; // I've no idea where this number came from, honestly
-        if(ImplGetPropertyValue( mXModel, u"TabStop"_ustr ))
-        {
-            sal_Int32 nTabStop( 0 );
-            if ( mAny >>= nTabStop )
-                nDefaultTabSizeSrc = nTabStop;
-        }
-        const sal_uInt32 nDefaultTabSize = MapSize( awt::Size( nDefaultTabSizeSrc, 1 ) ).Width;
-        sal_uInt32  nDefaultTabs = std::abs( maRect.GetWidth() ) / nDefaultTabSize;
-        if ( nTabs )
-            nDefaultTabs -= static_cast<sal_Int32>( convertMm100ToMasterUnit(rTabStops[ nTabs - 1 ].Position) / nDefaultTabSize );
-        if ( static_cast<sal_Int32>(nDefaultTabs) < 0 )
-            nDefaultTabs = 0;
-
-        sal_uInt32 nTabCount = nTabs + nDefaultTabs;
         sal_uInt32 i, nTextRulerAtomFlags = 0;
 
-        if ( nTabCount )
+        if ( nTabs )
             nTextRulerAtomFlags |= 4;
         if ( nParaFlags )
             nTextRulerAtomFlags |= ( ( nParaFlags << 3 ) | ( nParaFlags << 8 ) );
@@ -1239,7 +1283,7 @@ void PPTWriter::ImplWriteTextStyleAtom( SvStream& rOut, int nTextInstance, sal_u
             pRuleOut->WriteUInt32( nTextRulerAtomFlags );
             if ( nTextRulerAtomFlags & 4 )
             {
-                pRuleOut->WriteUInt16( nTabCount );
+                pRuleOut->WriteUInt16( nTabs );
                 for ( const css::style::TabStop& rTabStop : rTabStops )
                 {
                     sal_uInt16 nPosition = static_cast<sal_uInt16>( convertMm100ToMasterUnit(rTabStop.Position) );
@@ -1256,13 +1300,6 @@ void PPTWriter::ImplWriteTextStyleAtom( SvStream& rOut, int nTextInstance, sal_u
                     pRuleOut->WriteUInt16( nPosition )
                              .WriteUInt16( nType );
                 }
-
-                sal_uInt32 nWidth = 1;
-                if ( nTabs )
-                    nWidth += static_cast<sal_Int32>( convertMm100ToMasterUnit(rTabStops[ nTabs - 1 ].Position) / nDefaultTabSize );
-                nWidth *= nDefaultTabSize;
-                for ( i = 0; i < nDefaultTabs; i++, nWidth += nDefaultTabSize )
-                    pRuleOut->WriteUInt32( nWidth );
             }
             for ( i = 0; i < 5; i++ )
             {
