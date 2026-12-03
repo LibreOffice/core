@@ -225,4 +225,109 @@ describe('SlideImportPane', function () {
 			command('Deck.odp', 'exportslides slides=pB'),
 		]);
 	});
+
+	// The reader clicks the slide at index in a source's list. A target in the keys names the
+	// element the click lands on.
+	function click(
+		pane: any,
+		index: number,
+		keys: any = {},
+		source: string = 'Deck.odp',
+	): void {
+		const event = Object.assign(
+			{ shiftKey: false, ctrlKey: false, metaKey: false, target: null },
+			keys,
+		);
+		pane.onSlideClick(event, pane.findSource(source), index);
+	}
+
+	function selected(pane: any): number[] {
+		return Array.from(pane.session.selection as Set<number>).sort(
+			(a, b) => a - b,
+		);
+	}
+
+	// A click target inside the slide's corner checkbox.
+	const checkbox = {
+		closest: (selector: string) =>
+			selector === '.slide-import-checkbox' ? {} : null,
+	};
+
+	it('adds a clicked slide and keeps the slides selected before', function () {
+		const pane = openPane();
+		click(pane, 0);
+		click(pane, 2);
+		nodeassert.deepEqual(selected(pane), [0, 2]);
+	});
+
+	it('takes only a clicked selected slide out of the selection', function () {
+		const pane = openPane();
+		pane.session.setSelection([0, 1, 2]);
+		click(pane, 1);
+		nodeassert.deepEqual(selected(pane), [0, 2]);
+	});
+
+	it('leaves the second slide selected after clicking the first, the second, then the first', function () {
+		const pane = openPane();
+		click(pane, 0);
+		click(pane, 1);
+		click(pane, 0);
+		nodeassert.deepEqual(selected(pane), [1]);
+	});
+
+	it('selects the same slides for a click on the thumbnail and on its checkbox', function () {
+		const pane = openPane();
+		click(pane, 0, { target: checkbox });
+		click(pane, 1);
+		nodeassert.deepEqual(selected(pane), [0, 1]);
+
+		// The checkbox selected the slide, and the thumbnail takes it out again.
+		click(pane, 0);
+		click(pane, 1, { target: checkbox });
+		nodeassert.deepEqual(selected(pane), []);
+	});
+
+	it('toggles a slide on a ctrl or cmd click the same as on a plain click', function () {
+		const pane = openPane();
+		pane.session.setSelection([0]);
+		click(pane, 1, { ctrlKey: true });
+		click(pane, 2, { metaKey: true });
+		nodeassert.deepEqual(selected(pane), [0, 1, 2]);
+		click(pane, 0, { ctrlKey: true });
+		nodeassert.deepEqual(selected(pane), [1, 2]);
+	});
+
+	it('selects the range from the last clicked slide on a shift click', function () {
+		const pane = openPane();
+		click(pane, 0);
+		click(pane, 1);
+		click(pane, 2, { shiftKey: true });
+		nodeassert.deepEqual(selected(pane), [1, 2]);
+	});
+
+	it('takes the focused slide out again on Space after a click selected it', function () {
+		const pane = openPane();
+		click(pane, 1);
+		pane.onListKeyDown(
+			{ key: ' ', preventDefault: () => {} },
+			pane.findSource('Deck.odp'),
+		);
+		nodeassert.deepEqual(selected(pane), []);
+	});
+
+	it('selects only the clicked slide of a source the reader comes back to', function () {
+		const other = link('2026-11-11T10:00:00Z', 'Other.odp');
+		(app as any).remoteLinks = [link('2026-11-11T10:00:00Z'), other];
+		const pane = openPane();
+		pane.session.setSelection([0, 1]);
+
+		pane.toggleSource(pane.findSource('Other.odp'));
+		info(['pX', 'pY'], 'Other.odp');
+		click(pane, 0, {}, 'Other.odp');
+		click(pane, 1, {}, 'Other.odp');
+		nodeassert.deepEqual(selected(pane), [0, 1]);
+
+		click(pane, 2);
+		nodeassert.deepEqual(selected(pane), [2]);
+	});
 });

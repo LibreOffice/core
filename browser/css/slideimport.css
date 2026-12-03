@@ -804,11 +804,9 @@
 	width: 100%;
 }
 
-/* The selection checkbox over a thumbnail's corner. A plain click on it
- * toggles that slide in and out of the selection, so the mouse builds a
- * multi-selection without a modifier key. The span is the click target,
- * larger than the drawn box so a click lands easily; the box itself is the
- * before pseudo-element, and the checked tick the after one. */
+/* The selection checkbox over a thumbnail's corner. It shows whether the slide is selected, and a
+ * click on it toggles the slide like a click anywhere on the thumbnail. The span is larger than the
+ * drawn box; the box itself is the before pseudo-element, and the checked tick the after one. */
 .slide-import-checkbox {
 	display: none;
 	position: absolute;

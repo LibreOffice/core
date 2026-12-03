@@ -129,11 +129,6 @@ class SlideImportPane {
   private focusIndex: number = 0;
   // Anchor slide for shift-click and shift-arrow range selection.
   private anchorIndex: number = 0;
-  // Index of the slide whose corner checkbox the primary button is pressed
-  // on, or -1. The click handler reads it so a press that starts on the
-  // checkbox toggles the slide even when the release lands beside it.
-  private pressedCheckboxIndex: number = -1;
-
   // Whether the pages this pane asked a source to write are still to come.
   private awaitingExport: boolean = false;
 
@@ -2278,7 +2273,6 @@ class SlideImportPane {
         tabindex={focused ? 0 : -1}
         data-index={index}
         draggable="true"
-        onMouseDown={(e: MouseEvent) => this.onSlideMouseDown(e, index)}
         onClick={(e: MouseEvent) => this.onSlideClick(e, source, index)}
         onDragStart={(e: DragEvent) => this.onSlideDragStart(e, source, index)}
       >
@@ -2303,9 +2297,6 @@ class SlideImportPane {
     source: SlideImportPaneSource,
     index: number,
   ): void {
-    // A drag consumes the press, so no click follows it.
-    this.pressedCheckboxIndex = -1;
-
     // The drag takes its slides out of the source it started in, so it makes
     // that source the active one, like a click on a slide does.
     if (!this.isActive(source)) {
@@ -2398,18 +2389,8 @@ class SlideImportPane {
     );
   }
 
-  private onSlideMouseDown(e: MouseEvent, index: number): void {
-    this.pressedCheckboxIndex =
-      (
-        e.target instanceof Element &&
-        e.target.closest('.slide-import-checkbox') !== null
-      ) ?
-        index
-      : -1;
-  }
-
   // Toggles one slide in and out of the selection and makes it the anchor
-  // for a following range selection. The ctrl-click, space-key and corner
+  // for a following range selection. The click, space-key and corner
   // checkbox paths all toggle through here.
   private toggleSlide(index: number): void {
     this.anchorIndex = index;
@@ -2421,27 +2402,19 @@ class SlideImportPane {
     source: SlideImportPaneSource,
     index: number,
   ): void {
-    // A click that starts or ends on the slide's corner checkbox toggles
-    // the slide like a ctrl-click, so the mouse builds a multi-selection
-    // without a modifier key. The click bubbles on like any other slide
-    // click, and the keyboard focus follows it into the list.
-    const onCheckbox =
-      this.pressedCheckboxIndex === index ||
-      (e.target instanceof Element &&
-        e.target.closest('.slide-import-checkbox') !== null);
-    this.pressedCheckboxIndex = -1;
-
-    // Picking a slide of another source starts a selection of that source.
+    // Selecting a slide of another source starts a selection of that source.
     const switched = !this.isActive(source);
     this.activate(source);
 
-    if (e.shiftKey && !switched) {
-      this.selectVisibleRange(source, this.anchorIndex, index);
-    } else if ((e.ctrlKey || e.metaKey || onCheckbox) && !switched) {
-      this.toggleSlide(index);
-    } else {
+    // A click anywhere on the slide toggles it, the same as its corner checkbox. Shift selects the
+    // range from the anchor.
+    if (switched) {
       this.anchorIndex = index;
       this.session.selectOnly(index);
+    } else if (e.shiftKey) {
+      this.selectVisibleRange(source, this.anchorIndex, index);
+    } else {
+      this.toggleSlide(index);
     }
     this.setFocusIndex(index, true);
   }
