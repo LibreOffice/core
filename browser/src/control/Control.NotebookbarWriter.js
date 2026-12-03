@@ -633,24 +633,12 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 					} : {},
 				hasAccessibilitySupport ?
 					{
-						'type': 'container',
-						'children': [
-							{
-								'type': 'toolbox',
-								'children': [
-									{
-										'id': 'togglea11ystate',
-										'type': 'checkbox',
-										'command': 'togglea11ystate',
-										'text': _('Screen Reading'),
-										'tooltip': screenReadingPurpose,
-										'aria': { description: screenReadingPurpose },
-										'accessibility': { focusBack: true,	combination: 'SR', de: null }
-									}
-								]
-							}
-						],
-						'vertical': 'true'
+						'id':'togglea11ystate',
+						'type': 'bigcustomtoolitem',
+						'text': _('Screen Reading'),
+						'tooltip': screenReadingPurpose,
+						'aria': { description: screenReadingPurpose },
+						'accessibility': { focusBack: true,	combination: 'SR', de: null }
 					} : {},
 				hasAccessibilityCheck ?
 					{
@@ -1875,22 +1863,11 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 				'accessibility': { focusBack: false, combination: 'UI', de: null }
 			},
 			{
-				'type': 'container',
-				'children': [
-					{
-						'type': 'toolbox',
-						'children': [
-							{
-								'id': 'multipageview',
-								'type': 'checkbox',
-								'command': 'multipageview',
-								'text': _('Multi Page View'),
-								'accessibility': { focusBack: true, combination: 'MV', de: null }
-							}
-						]
-					}
-				],
-				'vertical': 'true'
+				'id': 'multipageview',
+				'type': 'bigcustomtoolitem',
+				'command': 'multipageview',
+				'text': _('Multi Page View'),
+				'accessibility': { focusBack: true, combination: 'MV', de: null }
 			},
 			{
 				'id': 'collapsenotebookbar',
@@ -2449,7 +2426,7 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 								'children': [
 									{
 										'id': 'review-online-autoformat',
-										'type': 'checkbox',
+										'type': 'toolitem',
 										'text': _UNO('.uno:OnlineAutoFormat', 'text'),
 										'command': '.uno:OnlineAutoFormat',
 										'accessibility': { focusBack: true, combination: 'AW', de: null },

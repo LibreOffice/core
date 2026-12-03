@@ -578,9 +578,9 @@ function checkAccessibilityEnabledToBe(state) {
 			var userInterfaceMode = win['0'].userInterfaceMode;
 			if (userInterfaceMode === 'notebookbar') {
 				if (state) {
-					cy.cGet('#togglea11ystate-input').should('be.checked');
+					cy.cGet('#togglea11ystate').should('have.class', 'selected');
 				} else {
-					cy.cGet('#togglea11ystate-input').should('not.be.checked');
+					cy.cGet('#togglea11ystate').should('not.have.class', 'selected');
 				}
 			} else {
 				cy.cGet('#menu-tools').click();
@@ -612,10 +612,10 @@ function setAccessibilityState(enable) {
 			var userInterfaceMode = win['0'].userInterfaceMode;
 			if (userInterfaceMode === 'notebookbar') {
 				cy.cGet('#Help-tab-label').click();
-				cy.cGet('#togglea11ystate-input').then((input) => {
-					var currentState = input.is(':checked');
+				cy.cGet('#togglea11ystate').then((button) => {
+					var currentState = button.hasClass('selected');
 					if (currentState !== enable) {
-						input.click();
+						button.click();
 						cy.log('accessibility state changed: ' + enable);
 					} else {
 						cy.log('accessibility already in requested state: ' + enable);

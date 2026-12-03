@@ -2847,22 +2847,11 @@ window.L.Control.NotebookbarCalc = window.L.Control.NotebookbarWriter.extend({
 				'accessibility': { focusBack: true, combination: 'TR', de: null },
 				'children' : [
 					{
-						'type': 'container',
-						'children': [
-							{
-								'type': 'toolbox',
-								'children': [
-									{
-										'id': 'review-track-changes',
-										'type': 'checkbox',
-										'text': _UNO('.uno:TraceChangeMode', 'spreadsheet'),
-										'command': '.uno:TraceChangeMode',
-										'accessibility': { focusBack: true, combination: 'RC', de: null }
-									}
-								]
-							}
-						],
-						'vertical': 'true'
+						'id': 'review-track-changes',
+						'type': 'bigtoolitem',
+						'text': _UNO('.uno:TraceChangeMode', 'spreadsheet'),
+						'command': '.uno:TraceChangeMode',
+						'accessibility': { focusBack: true, combination: 'RC', de: null }
 					},
 					{
 						'type': 'container',

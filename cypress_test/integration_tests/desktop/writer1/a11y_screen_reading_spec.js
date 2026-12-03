@@ -32,22 +32,18 @@ describe(['tagdesktop'], 'Screen Reading button', { testIsolation: false }, func
 	}
 
 	function label() {
-		return container().querySelector('.ui-checkbox-label');
+		return container().querySelector('.unolabel');
 	}
 
-	function checkboxInput() {
-		return container().querySelector('input');
-	}
-
-	function checkboxNode() {
-		return a11yHelper.getAXNodesWithin('#togglea11ystate')
+	function buttonNode() {
+		return a11yHelper.getAXNodesWithin('#togglea11ystate-button')
 			.then(function (nodes) {
-				const checkbox = nodes.filter(function (node) {
-					return node.role === 'checkbox';
+				const button = nodes.filter(function (node) {
+					return node.role === 'button';
 				})[0];
 
-				expect(checkbox, 'an AX node for the checkbox').to.not.be.undefined;
-				return checkbox;
+				expect(button, 'an AX node for the button').to.not.be.undefined;
+				return button;
 			});
 	}
 
@@ -72,20 +68,20 @@ describe(['tagdesktop'], 'Screen Reading button', { testIsolation: false }, func
 	}
 
 	it('says what it is there for', function () {
-		cy.then(function () { return checkboxNode(); }).then(function (checkbox) {
-			expect(checkbox.description, 'a description of ' + checkbox.name)
+		cy.then(function () { return buttonNode(); }).then(function (button) {
+			expect(button.description, 'a description of ' + button.name)
 				.to.not.be.empty;
-			expect(checkbox.description, 'the description of ' + checkbox.name)
+			expect(button.description, 'the description of ' + button.name)
 				.to.equal(container().getAttribute('data-cooltip'));
 		});
 	});
 
 	it('says whether screen reading is on', function () {
-		cy.then(function () { return checkboxNode(); }).then(function (checkbox) {
-			expect(String(checkbox.properties.checked),
-				'the state of ' + checkbox.name + ', which looks '
-				+ (checkboxInput().checked ? 'on' : 'off'))
-				.to.equal(String(checkboxInput().checked));
+		cy.then(function () { return buttonNode(); }).then(function (button) {
+			expect(String(button.properties.pressed),
+				'the state of ' + button.name + ', which looks '
+				+ (container().classList.contains('selected') ? 'on' : 'off'))
+				.to.equal(String(container().classList.contains('selected')));
 		});
 	});
 
@@ -96,8 +92,8 @@ describe(['tagdesktop'], 'Screen Reading button', { testIsolation: false }, func
 	it('is off limits to a screen reader once it is locked on', function () {
 		lockOn();
 
-		cy.then(function () { return checkboxNode(); }).then(function (checkbox) {
-			expect(checkbox.properties.disabled, 'the checkbox, greyed out').to.be.true;
+		cy.then(function () { return buttonNode(); }).then(function (button) {
+			expect(button.properties.disabled, 'the button, greyed out').to.be.true;
 		});
 	});
 
