@@ -2343,7 +2343,10 @@ class UIManager extends window.L.Control {
 	 * Shows the rulers.
 	 */
 	showRuler(): void {
-		this._map.sendUnoCommand('.uno:ShowRuler');
+		// Only Impress and Draw have an engine-side ruler to switch on.
+		const docType = this._map.getDocType();
+		if (docType === 'presentation' || docType === 'drawing')
+			this._map.sendUnoCommand('.uno:ShowRuler');
 
 		if (app.UI.horizontalRuler) app.UI.horizontalRuler.show();
 		if (app.UI.verticalRuler) app.UI.verticalRuler.show();
