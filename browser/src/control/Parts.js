@@ -352,7 +352,9 @@ window.L.Map.include({
 	},
 
 	// Give the desktop app a copy of what a Writer or Calc document shows, for the thumbnail on its
-	// tab. The document canvas is cropped from its centre to the thumbnail's 240 x 135 shape.
+	// tab. A Calc canvas is fitted whole into the thumbnail's 240 x 135 shape. A Writer canvas is
+	// cropped to that shape from the top of the first page in view, at the side where its lines
+	// start.
 	requestTabThumbnail: function () {
 		const docLayer = this._docLayer;
 		if (!(window.ThisIsTheQtApp || window.ThisIsTheWindowsApp || window.ThisIsTheMacOSApp))
@@ -377,14 +379,22 @@ window.L.Map.include({
 			sw = source.width;
 			sh = source.height;
 		} else {
-			// Fill the frame and crop from the centre.
+			// Fill the frame. A crop from the centre of a wide window left out the start of the
+			// lines, so the crop starts at the top of the first page in view, kept inside the
+			// canvas. The paragraph at the cursor tells at which edge of the page the lines start.
 			width = Math.round(frameWidth);
 			height = Math.round(frameHeight);
 			const scale = Math.max(width / source.width, height / source.height);
 			sw = width / scale;
 			sh = height / scale;
-			sx = (source.width - sw) / 2;
-			sy = (source.height - sh) / 2;
+			const page = this._firstWriterPageInView();
+			const rightToLeft =
+				this['stateChangeHandler'].getItemValue('.uno:ParaRightToLeft') === 'true';
+			let x;
+			if (rightToLeft) x = (page ? page.v2X : source.width) - sw;
+			else x = page ? page.v1X : 0;
+			sx = Math.min(Math.max(x, 0), source.width - sw);
+			sy = Math.min(Math.max(page ? page.v1Y : 0, 0), source.height - sh);
 		}
 
 		const thumbnail = document.createElement('canvas');
@@ -394,6 +404,21 @@ window.L.Map.include({
 		context.imageSmoothingQuality = 'high';
 		context.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
 		window.postMobileMessage('TABTHUMBNAIL ' + thumbnail.toDataURL('image/png'));
+	},
+
+	// The first Writer page that the view shows a part of, or null.
+	_firstWriterPageInView: function () {
+		const viewed = app.activeDocument.activeLayout.viewedRectangle.toArray();
+		for (const rectangle of app.file.writer.pageRectangleList) {
+			const page = new cool.SimpleRectangle(
+				rectangle[0],
+				rectangle[1],
+				rectangle[2],
+				rectangle[3],
+			);
+			if (page.intersectsRectangle(viewed)) return page;
+		}
+		return null;
 	},
 
 	_resolveCurrentPage: function (page, currentPage, pageRects) {
