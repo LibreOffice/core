@@ -154,8 +154,8 @@ private:
     void                            CreateObjectReplacement( SdrObject* pObj );
     /// The document that the embed source format holds, set up on first use.
     SfxObjectShell*                 PrepareEmbedSource();
-    /// Sets the HTML that carries the slides, as the embed source and its object descriptor in
-    /// the clipboard format of Collabora Online, base64 encoded in an attribute.
+    /// Sets the HTML that carries the slides: a picture of the first slide, with the embed source
+    /// base64 encoded in its data-coolxml attribute.
     bool                            SetSlidesHtml();
     void                            CreateData();
 

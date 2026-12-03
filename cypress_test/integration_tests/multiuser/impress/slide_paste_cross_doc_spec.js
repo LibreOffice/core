@@ -2,6 +2,34 @@
 
 var helper = require('../../common/helper');
 
+const onePixelPng =
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+// Returns the embed source entry of clipboard content in the format of the kit, a list of MIME
+// type, length in hexadecimal and data entries, as a binary string.
+function getEmbedSource(bytes) {
+	let pos = 0;
+	const readLine = function() {
+		const end = bytes.indexOf(10, pos);
+		const line = String.fromCharCode.apply(null, bytes.subarray(pos, end));
+		pos = end + 1;
+		return line;
+	};
+	while (pos < bytes.length) {
+		const mimeType = readLine();
+		const size = parseInt(readLine(), 16);
+		const data = bytes.subarray(pos, pos + size);
+		pos += size + 1;
+		if (mimeType.startsWith('application/x-openoffice-embed-source-xml')) {
+			let binary = '';
+			for (let i = 0; i < data.length; ++i)
+				binary += String.fromCharCode(data[i]);
+			return binary;
+		}
+	}
+	throw new Error('No embed source in the clipboard content');
+}
+
 describe(['tagmultiuser'], 'Multiuser Slide Cross-Document Paste', function() {
 
 	beforeEach(function() {
@@ -58,13 +86,9 @@ describe(['tagmultiuser'], 'Multiuser Slide Cross-Document Paste', function() {
 		cy.cGet('#preview-frame-part-1', { timeout: 20000 }).should('exist');
 	});
 
-	it('Slides carried inside the HTML of the desktop application paste as slides', function() {
-		cy.cSetActiveFrame('#iframe2');
-		cy.cGet('#preview-frame-part-0').should('exist');
-		cy.cGet('#preview-frame-part-1').should('not.exist');
-
-		// Copy the slide in file A, to get its clipboard in the format of the kit. The desktop
-		// application puts the same content, base64 encoded, into the HTML of a copy of slides.
+	// Copies the first slide of file A and yields its ODF package, base64 encoded. The desktop
+	// application puts that package into the HTML of a copy of slides.
+	function copySlidePackageInFileA() {
 		cy.cSetActiveFrame('#iframe1');
 		helper.setDummyClipboardForCopy('text/html');
 		cy.cGet('#preview-frame-part-0 img').rightclick();
@@ -74,35 +98,75 @@ describe(['tagmultiuser'], 'Multiuser Slide Cross-Document Paste', function() {
 			expect($el.html()).to.contain('meta-origin');
 		});
 
-		cy.cGet('#copy-paste-container').invoke('html').then(function(originHtml) {
-			cy.getFrameWindow().then(function(win) {
+		return cy.cGet('#copy-paste-container').invoke('html').then(function(originHtml) {
+			return cy.getFrameWindow().then(function(win) {
 				const url = win.app.map._clip.getMetaOrigin(originHtml);
 				expect(url).to.not.equal('');
 				return cy.wrap(win.fetch(url).then(function(response) {
 					return response.arrayBuffer();
 				}));
 			}).then(function(buffer) {
-				const bytes = new Uint8Array(buffer);
-				let binary = '';
-				for (let i = 0; i < bytes.length; ++i)
-					binary += String.fromCharCode(bytes[i]);
-				const html = '<!DOCTYPE html>\n<html><head><meta charset="utf-8"></head><body>' +
-					'<div id="meta-clipboard" data-coolclipboard="' + btoa(binary) + '">' +
-					'</div></body></html>';
+				return btoa(getEmbedSource(new Uint8Array(buffer)));
+			});
+		});
+	}
 
-				// File B runs in a kit of its own, so the slide can only come from the HTML.
-				cy.cSetActiveFrame('#iframe2');
-				cy.getFrameWindow().then(function(win) {
-					win.app.map._clip.paste({
-						clipboardData: {
-							getData: function(t) {
-								return t === 'text/html' ? html : '';
-							},
-							types: ['text/html'],
+	it('Slides carried inside the HTML of the desktop application paste as slides', function() {
+		cy.cSetActiveFrame('#iframe2');
+		cy.cGet('#preview-frame-part-0').should('exist');
+		cy.cGet('#preview-frame-part-1').should('not.exist');
+
+		copySlidePackageInFileA().then(function(slidePackage) {
+			const html = '<!DOCTYPE html>\n<html><head><meta charset="utf-8"></head><body>' +
+				'<img data-coolxml="' + slidePackage + '" alt=""></body></html>';
+
+			// File B runs in a kit of its own, so the slide can only come from the HTML.
+			cy.cSetActiveFrame('#iframe2');
+			cy.getFrameWindow().then(function(win) {
+				win.app.map._clip.paste({
+					clipboardData: {
+						getData: function(t) {
+							return t === 'text/html' ? html : '';
 						},
-						preventDefault: function() {},
-					});
+						types: ['text/html'],
+					},
+					preventDefault: function() {},
 				});
+			});
+		});
+
+		cy.cSetActiveFrame('#iframe2');
+		cy.cGet('#preview-frame-part-1', { timeout: 20000 }).should('exist');
+	});
+
+	it('The Paste button pastes slides from the HTML of the desktop application', function() {
+		cy.cSetActiveFrame('#iframe2');
+		cy.cGet('#preview-frame-part-0').should('exist');
+		cy.cGet('#preview-frame-part-1').should('not.exist');
+
+		copySlidePackageInFileA().then(function(slidePackage) {
+			// The HTML as the clipboard API of the browser returns it, which also offers the
+			// picture of the slide.
+			const html = '<meta charset="utf-8"><img src="data:image/png;base64,' + onePixelPng +
+				'" data-coolxml="' + slidePackage + '" alt="">';
+
+			cy.cSetActiveFrame('#iframe2');
+			cy.getFrameWindow().then(function(win) {
+				const clipboard = win.app.map._clip;
+				const clipboardItem = {
+					types: ['text/html', 'image/png'],
+					getType: function(type) {
+						if (type === 'image/png') {
+							const bytes = Uint8Array.from(atob(onePixelPng), (c) => c.charCodeAt(0));
+							return Promise.resolve(new win.Blob([bytes], { type: 'image/png' }));
+						}
+						return Promise.resolve(new win.Blob([html], { type: 'text/html' }));
+					},
+				};
+				clipboard._dummyClipboard.read = function() {
+					return Promise.resolve([clipboardItem]);
+				};
+				clipboard.filterExecCopyPaste('.uno:Paste');
 			});
 		});
 

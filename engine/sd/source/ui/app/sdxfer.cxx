@@ -81,18 +81,6 @@ constexpr sal_uInt32 SDTRANSFER_OBJECTTYPE_DRAWOLE   = 2;
 
 namespace
 {
-/// Appends one entry in the clipboard format of Collabora Online: the MIME type, the length of
-/// the data as a hexadecimal number and the data, each followed by a newline.
-void appendClipboardEntry(OStringBuffer& rBuffer, SotClipboardFormatId nFormat,
-                          SvMemoryStream& rData)
-{
-    const sal_uInt64 nSize = rData.TellEnd();
-    rBuffer.append(OUStringToOString(SotExchange::GetFormatMimeType(nFormat), RTL_TEXTENCODING_UTF8)
-                   + "\n" + OString::number(nSize, 16) + "\n");
-    rBuffer.append(static_cast<const char*>(rData.GetData()), static_cast<sal_Int32>(nSize));
-    rBuffer.append('\n');
-}
-
 /// Appends the data in base64, so it can stand inside an HTML attribute.
 void appendBase64(OStringBuffer& rBuffer, const void* pData, std::size_t nSize)
 {
@@ -600,14 +588,8 @@ SfxObjectShell* SdTransferable::PrepareEmbedSource()
 bool SdTransferable::SetSlidesHtml()
 {
     SfxObjectShell* pEmbedSource = PrepareEmbedSource();
-    if (!pEmbedSource || !mpObjDesc)
+    if (!pEmbedSource)
         return false;
-
-    // The slides go in the same form Collabora Online itself puts on its clipboard: the object
-    // descriptor tells the paste that the data is an Impress document, and the embed source is
-    // the document with the slides.
-    SvMemoryStream aDescriptor;
-    WriteTransferableObjectDescriptor(aDescriptor, *mpObjDesc);
 
     DataFlavor aEmbedSourceFlavor;
     SotExchange::GetFormatDataFlavor(SotClipboardFormatId::EMBED_SOURCE, aEmbedSourceFlavor);
@@ -615,10 +597,6 @@ bool SdTransferable::SetSlidesHtml()
     aEmbedSource.SetVersion(SOFFICE_FILEFORMAT_50);
     if (!WriteObject(aEmbedSource, pEmbedSource, SDTRANSFER_OBJECTTYPE_DRAWOLE, aEmbedSourceFlavor))
         return false;
-
-    OStringBuffer aContent;
-    appendClipboardEntry(aContent, SotClipboardFormatId::OBJECTDESCRIPTOR, aDescriptor);
-    appendClipboardEntry(aContent, SotClipboardFormatId::EMBED_SOURCE, aEmbedSource);
 
     // Applications that do not know the attribute show the picture of the first slide.
     SvMemoryStream aPng;
@@ -632,17 +610,18 @@ bool SdTransferable::SetSlidesHtml()
         }
     }
 
-    OStringBuffer aHtml("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"></head><body>"
-                        "<div id=\"meta-clipboard\" data-coolclipboard=\"");
-    appendBase64(aHtml, aContent.getStr(), aContent.getLength());
-    aHtml.append("\">");
+    // The data-coolxml attribute of the image holds the embed source, which is the ODF package
+    // of the slides, base64 encoded. Collabora Online reads it from there and pastes the slides.
+    OStringBuffer aHtml("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"></head><body><img");
     if (aPng.TellEnd())
     {
-        aHtml.append("<img src=\"data:image/png;base64,");
+        aHtml.append(" src=\"data:image/png;base64,");
         appendBase64(aHtml, aPng.GetData(), aPng.TellEnd());
-        aHtml.append("\" alt=\"\">");
+        aHtml.append("\"");
     }
-    aHtml.append("</div></body></html>");
+    aHtml.append(" data-coolxml=\"");
+    appendBase64(aHtml, aEmbedSource.GetData(), aEmbedSource.TellEnd());
+    aHtml.append("\" alt=\"\"></body></html>");
 
     return SetAny(Any(Sequence<sal_Int8>(reinterpret_cast<const sal_Int8*>(aHtml.getStr()),
                                          aHtml.getLength())));

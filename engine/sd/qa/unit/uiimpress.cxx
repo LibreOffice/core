@@ -14,6 +14,7 @@
 #include <COKit/COKit.hxx>
 
 #include <comphelper/base64.hxx>
+#include <comphelper/classids.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <osl/file.hxx>
@@ -2554,23 +2555,38 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testCopiedSlidesPasteFromTheirHtml)
     xCopied->getTransferData(aHtmlFlavor) >>= aHtmlBytes;
     const std::string_view aHtml(reinterpret_cast<const char*>(aHtmlBytes.getConstArray()),
                                  aHtmlBytes.getLength());
-    static constexpr std::string_view aPrefix = "data-coolclipboard=\"";
+    static constexpr std::string_view aPrefix = "data-coolxml=\"";
     const size_t nStart = aHtml.find(aPrefix);
     CPPUNIT_ASSERT(nStart != std::string_view::npos);
     const size_t nEnd = aHtml.find('"', nStart + aPrefix.size());
     CPPUNIT_ASSERT(nEnd != std::string_view::npos);
-    uno::Sequence<sal_Int8> aContent;
+    uno::Sequence<sal_Int8> aPackage;
     comphelper::Base64::decode(
-        aContent, OUString::fromUtf8(aHtml.substr(nStart + aPrefix.size(),
+        aPackage, OUString::fromUtf8(aHtml.substr(nStart + aPrefix.size(),
                                                   nEnd - nStart - aPrefix.size())));
-    std::vector<vcl::remoteclipboard::Item> aItems;
-    CPPUNIT_ASSERT(vcl::remoteclipboard::parseWireFormat(
-        std::string_view(reinterpret_cast<const char*>(aContent.getConstArray()),
-                         aContent.getLength()),
-        aItems));
+    CPPUNIT_ASSERT(aPackage.hasElements());
 
-    // And that content, put on the clipboard of another presentation the way a browser hands it
-    // over, pastes as a new slide:
+    // The browser gets only the package, and an object descriptor that names no more than an
+    // Impress document goes with it on the clipboard:
+    TransferableObjectDescriptor aObjDesc;
+    aObjDesc.maClassName = SvGlobalName(SO3_SIMPRESS_CLASSID);
+    aObjDesc.maTypeName = u"StarImpress 8"_ustr;
+    SvMemoryStream aObjDescStream;
+    WriteTransferableObjectDescriptor(aObjDescStream, aObjDesc);
+    std::vector<vcl::remoteclipboard::Item> aItems;
+    aItems.push_back(
+        { SotExchange::GetFormatMimeType(SotClipboardFormatId::EMBED_SOURCE).toUtf8(),
+          std::string(reinterpret_cast<const char*>(aPackage.getConstArray()),
+                      aPackage.getLength()) });
+    aItems.push_back(
+        { OUString(SotExchange::GetFormatMimeType(SotClipboardFormatId::OBJECTDESCRIPTOR)
+                   + ";classname=\"" + aObjDesc.maClassName.GetHexName() + "\";typename=\""
+                   + aObjDesc.maTypeName + "\"")
+              .toUtf8(),
+          std::string(static_cast<const char*>(aObjDescStream.GetData()),
+                      aObjDescStream.TellEnd()) });
+
+    // And that, put on the clipboard of another presentation, pastes as a new slide:
     SdModule::get()->pTransferClip = nullptr;
     mxComponent2 = loadFromDesktop(createFileURL(u"odp/16-9.odp"),
                                    u"com.sun.star.presentation.PresentationDocument"_ustr);
