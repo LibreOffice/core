@@ -249,6 +249,8 @@ class CloneInteraction {
 		this.waiting = null;
 		this.copies = new Map();
 		this.outlines = new Map();
+		// an answer still loading its pictures is dropped too, else it comes back once loaded
+		this.incoming = null;
 		this.redraw();
 	}
 
