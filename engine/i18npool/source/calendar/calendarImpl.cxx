@@ -58,81 +58,65 @@ CalendarImpl::loadDefaultCalendarTZ( const css::lang::Locale& rLocale, const OUS
 void
 CalendarImpl::loadCalendarTZ( const OUString& uniqueID, const css::lang::Locale& rLocale, const OUString& rTimeZone )
 {
-    Reference < XCalendar > xOldCalendar( xCalendar );  // backup
-    const OUString aCacheID( uniqueID + "_" + rTimeZone);
-    bool bTimeZone = true;
-    sal_Int32 i;
+    Reference < XCalendar > xNewCalendar;
+    const OUString aCacheID( uniqueID + "_" + rTimeZone + "_" + rLocale.Language + "_" + rLocale.Country + "_" + rLocale.Variant);
 
-    for (i = 0; i < sal::static_int_cast<sal_Int32>(lookupTable.size()); i++) {
+    for (sal_Int32 i = 0; i < sal::static_int_cast<sal_Int32>(lookupTable.size()); i++) {
         lookupTableItem &listItem = lookupTable[i];
         if (aCacheID == listItem.m_aCacheID) {
-            xCalendar = listItem.xCalendar;
-            break;
+            m_xCalendar = listItem.xCalendar;
+            return;
         }
     }
 
-    if (i >= sal::static_int_cast<sal_Int32>(lookupTable.size())) {
-        Reference < XInterface > xI = m_xContext->getServiceManager()->createInstanceWithContext(
-                  "com.sun.star.i18n.Calendar_" + uniqueID, m_xContext);
+    Reference < XInterface > xI = m_xContext->getServiceManager()->createInstanceWithContext(
+              "com.sun.star.i18n.Calendar_" + uniqueID, m_xContext);
 
-        if ( ! xI.is() ) {
-            // check if the calendar is defined in localedata, load gregorian calendar service.
-            const Sequence< Calendar2 > xC = LocaleDataImpl::get()->getAllCalendars2(rLocale);
-            if (std::any_of(xC.begin(), xC.end(), [&uniqueID](const Calendar2& rCal) { return uniqueID == rCal.Name; }))
-                xI = m_xContext->getServiceManager()->createInstanceWithContext(u"com.sun.star.i18n.Calendar_gregorian"_ustr, m_xContext);
-        }
-
-        if ( !xI.is() )
-            throw RuntimeException(u"CalendarImpl::loadCalendarTZ: no calendar found for this locale"_ustr);
-        xCalendar.set(xI, UNO_QUERY);
-
-        if (!rTimeZone.isEmpty())
-        {
-            /* XXX NOTE: currently (2019-06-19) calendar implementations derive
-             * from Calendar_gregorian, even Hijri and Jewish. If that should
-             * change in future this should be adapted. */
-            Calendar_gregorian* pCal = dynamic_cast<Calendar_gregorian*>(xCalendar.get());
-            bTimeZone = (pCal && pCal->setTimeZone(rTimeZone));
-        }
-
-        lookupTable.emplace_back( aCacheID, xCalendar );
+    if ( ! xI.is() ) {
+        // check if the calendar is defined in localedata, load gregorian calendar service.
+        const Sequence< Calendar2 > xC = LocaleDataImpl::get()->getAllCalendars2(rLocale);
+        if (std::any_of(xC.begin(), xC.end(), [&uniqueID](const Calendar2& rCal) { return uniqueID == rCal.Name; }))
+            xI = m_xContext->getServiceManager()->createInstanceWithContext(u"com.sun.star.i18n.Calendar_gregorian"_ustr, m_xContext);
     }
 
-    if ( !xCalendar.is() )
+    if ( !xI.is() )
+        throw RuntimeException(u"CalendarImpl::loadCalendarTZ: no calendar found for this locale"_ustr);
+    xNewCalendar.set(xI, UNO_QUERY);
+
+    bool bTimeZone = true;
+    if (!rTimeZone.isEmpty())
     {
-        xCalendar = xOldCalendar;
-        throw RuntimeException(u"CalendarImpl::loadCalendarTZ: no calendar found for this locale, should use old one?"_ustr);
+        /* XXX NOTE: currently (2019-06-19) calendar implementations derive
+         * from Calendar_gregorian, even Hijri and Jewish. If that should
+         * change in future this should be adapted. */
+        Calendar_gregorian* pCal = dynamic_cast<Calendar_gregorian*>(xNewCalendar.get());
+        bTimeZone = (pCal && pCal->setTimeZone(rTimeZone));
+        if (!bTimeZone)
+            // The calendar is usable but is not in the expected time zone.
+            throw RuntimeException(u"CalendarImpl::loadCalendarTZ: the calendar is usable but is not in the expected time zone"_ustr);
     }
 
-    try
-    {
-        xCalendar->loadCalendar(uniqueID, rLocale);
-    }
-    catch ( cpo::uno::Exception& )
-    {   // restore previous calendar and re-throw
-        xCalendar = std::move(xOldCalendar);
-        throw;
-    }
+    xNewCalendar->loadCalendar(uniqueID, rLocale);
 
-    if (!bTimeZone)
-        // The calendar is usable but is not in the expected time zone.
-        throw RuntimeException(u"CalendarImpl::loadCalendarTZ: the calendar is usable but is not in the expected time zone"_ustr);
+    lookupTable.emplace_back( aCacheID, xNewCalendar );
+
+    m_xCalendar = xNewCalendar;
 }
 
 Calendar2
 CalendarImpl::getLoadedCalendar2()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getLoadedCalendar2: no calendar"_ustr);
-    return xCalendar->getLoadedCalendar2();
+    return m_xCalendar->getLoadedCalendar2();
 }
 
 ::css::i18n::Calendar
 CalendarImpl::getLoadedCalendar()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getLoadedCalendar: no calendar"_ustr);
-    return xCalendar->getLoadedCalendar();
+    return m_xCalendar->getLoadedCalendar();
 }
 
 Sequence< OUString >
@@ -148,33 +132,33 @@ CalendarImpl::getAllCalendars( const css::lang::Locale& rLocale )
 void
 CalendarImpl::setDateTime( double fTimeInDays )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::setDateTime: no calendar"_ustr);
-    xCalendar->setDateTime( fTimeInDays );
+    m_xCalendar->setDateTime( fTimeInDays );
 }
 
 double
 CalendarImpl::getDateTime()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getDateTime: no calendar"_ustr);
-    return xCalendar->getDateTime();
+    return m_xCalendar->getDateTime();
 }
 
 void
 CalendarImpl::setLocalDateTime( double fTimeInDays )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::setLocalDateTime: no calendar"_ustr);
-    xCalendar->setLocalDateTime( fTimeInDays );
+    m_xCalendar->setLocalDateTime( fTimeInDays );
 }
 
 double
 CalendarImpl::getLocalDateTime()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getLocalDateTime: no calendar"_ustr);
-    return xCalendar->getLocalDateTime();
+    return m_xCalendar->getLocalDateTime();
 }
 
 void CalendarImpl::loadDefaultCalendar( const css::lang::Locale& rLocale )
@@ -190,162 +174,162 @@ void CalendarImpl::loadCalendar( const OUString& uniqueID, const css::lang::Loca
 OUString
 CalendarImpl::getUniqueID()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getUniqueID: no calendar"_ustr);
-    return xCalendar->getUniqueID();
+    return m_xCalendar->getUniqueID();
 }
 
 void
 CalendarImpl::setValue( sal_Int16 fieldIndex, sal_Int16 value )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::setValue: no calendar"_ustr);
-    xCalendar->setValue( fieldIndex, value );
+    m_xCalendar->setValue( fieldIndex, value );
 }
 
 sal_Int16
 CalendarImpl::getValue( sal_Int16 fieldIndex )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getValue: no calendar"_ustr);
-    return xCalendar->getValue( fieldIndex );
+    return m_xCalendar->getValue( fieldIndex );
 }
 
 void
 CalendarImpl::addValue( sal_Int16 fieldIndex, sal_Int32 amount )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::addValue: no calendar"_ustr);
-    xCalendar->addValue( fieldIndex, amount);
+    m_xCalendar->addValue( fieldIndex, amount);
 }
 
 sal_Int16
 CalendarImpl::getFirstDayOfWeek()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getFirstDayOfWeek: no calendar"_ustr);
-    return xCalendar->getFirstDayOfWeek();
+    return m_xCalendar->getFirstDayOfWeek();
 }
 
 void
 CalendarImpl::setFirstDayOfWeek( sal_Int16 day )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::setFirstDayOfWeek: no calendar"_ustr);
-    xCalendar->setFirstDayOfWeek(day);
+    m_xCalendar->setFirstDayOfWeek(day);
 }
 
 void
 CalendarImpl::setMinimumNumberOfDaysForFirstWeek( sal_Int16 days )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::setMinimumNumberOfDaysForFirstWeek: no calendar"_ustr);
-    xCalendar->setMinimumNumberOfDaysForFirstWeek(days);
+    m_xCalendar->setMinimumNumberOfDaysForFirstWeek(days);
 }
 
 sal_Int16
 CalendarImpl::getMinimumNumberOfDaysForFirstWeek()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getMinimumNumberOfDaysForFirstWeek: no calendar"_ustr);
-    return xCalendar->getMinimumNumberOfDaysForFirstWeek();
+    return m_xCalendar->getMinimumNumberOfDaysForFirstWeek();
 }
 
 
 OUString
 CalendarImpl::getDisplayName( sal_Int16 displayIndex, sal_Int16 idx, sal_Int16 nameType )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getDisplayName: no calendar"_ustr);
-    return xCalendar->getDisplayName( displayIndex, idx, nameType );
+    return m_xCalendar->getDisplayName( displayIndex, idx, nameType );
 }
 
 sal_Int16
 CalendarImpl::getNumberOfMonthsInYear()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::setDisplayName: no calendar"_ustr);
-    return xCalendar->getNumberOfMonthsInYear();
+    return m_xCalendar->getNumberOfMonthsInYear();
 }
 
 
 sal_Int16
 CalendarImpl::getNumberOfDaysInWeek()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getNumberOfDaysInWeek: no calendar"_ustr);
-    return xCalendar->getNumberOfDaysInWeek();
+    return m_xCalendar->getNumberOfDaysInWeek();
 }
 
 
 Sequence< CalendarItem >
 CalendarImpl::getDays()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::setNumberOfDaysInWeek: no calendar"_ustr);
-    return xCalendar->getDays();
+    return m_xCalendar->getDays();
 }
 
 
 Sequence< CalendarItem >
 CalendarImpl::getMonths()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getMonths: no calendar"_ustr);
-    return xCalendar->getMonths();
+    return m_xCalendar->getMonths();
 }
 
 
 Sequence< CalendarItem2 >
 CalendarImpl::getDays2()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getDays2: no calendar"_ustr);
-    return xCalendar->getDays2();
+    return m_xCalendar->getDays2();
 }
 
 
 Sequence< CalendarItem2 >
 CalendarImpl::getMonths2()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getMonths2: no calendar"_ustr);
-    return xCalendar->getMonths2();
+    return m_xCalendar->getMonths2();
 }
 
 
 Sequence< CalendarItem2 >
 CalendarImpl::getGenitiveMonths2()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getGenitiveMonths2: no calendar"_ustr);
-    return xCalendar->getGenitiveMonths2();
+    return m_xCalendar->getGenitiveMonths2();
 }
 
 
 Sequence< CalendarItem2 >
 CalendarImpl::getPartitiveMonths2()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getPartitiveMonths2: no calendar"_ustr);
-    return xCalendar->getPartitiveMonths2();
+    return m_xCalendar->getPartitiveMonths2();
 }
 
 
 bool
 CalendarImpl::isValid()
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::isValid: no calendar"_ustr);
-    return xCalendar->isValid();
+    return m_xCalendar->isValid();
 }
 
 OUString
 CalendarImpl::getDisplayString( sal_Int32 nCalendarDisplayCode, sal_Int16 nNativeNumberMode )
 {
-    if (!xCalendar.is())
+    if (!m_xCalendar.is())
         throw RuntimeException(u"CalendarImpl::getDisplayString: no calendar"_ustr);
-    return xCalendar->getDisplayString(nCalendarDisplayCode, nNativeNumberMode);
+    return m_xCalendar->getDisplayString(nCalendarDisplayCode, nNativeNumberMode);
 }
 
 OUString

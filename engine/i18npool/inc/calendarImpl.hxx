@@ -94,7 +94,7 @@ private:
     };
     std::vector<lookupTableItem>                        lookupTable;
     cpo::uno::Reference < cpo::uno::XComponentContext > m_xContext;
-    cpo::uno::Reference < css::i18n::XCalendar >        xCalendar;
+    cpo::uno::Reference < css::i18n::XCalendar >        m_xCalendar;
 };
 
 }
