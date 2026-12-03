@@ -64,6 +64,9 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
     private var hasShownPage = false
 
+    // The logins of the page's requests, asked one at a time. The first one is being asked.
+    private var waitingLogins: [(URLProtectionSpace, (URLSession.AuthChallengeDisposition, URLCredential?) -> Void)] = []
+
     private var webDriverHandle: String?
 
     static func open(accountId: String, url: URL) {
@@ -242,6 +245,14 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         contentController.removeScriptMessageHandler(forName: "lok", contentWorld: Self.world)
         ViewController.removeDiagnosticMessageHandlers(from: contentController, world: Self.world)
         closeRemoteDocument()
+
+        // WebKit wants an answer to every login, so the waiting ones are cancelled.
+        let logins = waitingLogins
+        waitingLogins = []
+        for (_, answer) in logins {
+            answer(.cancelAuthenticationChallenge, nil)
+        }
+
         if let handle = webDriverHandle {
             WebDriverManager.shared.unregister(handle: handle)
             webDriverHandle = nil
@@ -871,7 +882,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     }
 
     private func refuseRedirect(to targetOrigin: String) {
-        let accountOrigin = integratorOrigin ?? NSLocalizedString("The account address", comment: "Stands in for the address of a cloud account that has none, in the alert that the account was not opened")
+        let accountOrigin = integratorOrigin ?? NSLocalizedString("The account address", comment: "Used when the account's address cannot be read, in the alert that the account was not opened")
         let text = String(format: NSLocalizedString("%1$@ redirected to %2$@, so the account was not opened. Only a redirect within the same site is followed.", comment: "Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to"), accountOrigin, targetOrigin)
         closeAccountNotOpened(text)
     }
@@ -935,6 +946,142 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
                 self.close()
             }
         }
+    }
+
+    private static let loginMethods: Set<String> = [
+        NSURLAuthenticationMethodHTTPBasic,
+        NSURLAuthenticationMethodHTTPDigest,
+        NSURLAuthenticationMethodNTLM,
+    ]
+
+    // Asks for a user name and password when the account's server wants them, as a browser does.
+    func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge, completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        let space = challenge.protectionSpace
+        let isLogin = Self.loginMethods.contains(space.authenticationMethod)
+        if !isLogin || space.isProxy() {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+
+        let origin = Self.origin(scheme: space.protocol, host: space.host, port: space.port)
+        if origin == nil || origin != integratorOrigin {
+            COWrapper.LOG_ERR("A login was refused: the request is not on the account's site")
+            completionHandler(.cancelAuthenticationChallenge, nil)
+            return
+        }
+
+        waitingLogins.append((space, completionHandler))
+        if waitingLogins.count == 1 {
+            askLogin(space)
+        }
+    }
+
+    private static let loginFieldSize = NSSize(width: 260, height: 24)
+    private static let loginFieldSpacing: CGFloat = 8
+
+    private func askLogin(_ space: URLProtectionSpace) {
+        guard let window else {
+            COWrapper.LOG_ERR("A login was not asked: the account window has no window")
+            answerLogin(.cancelAuthenticationChallenge, nil)
+            return
+        }
+
+        let format = NSLocalizedString(
+            "%@ asks for a user name and password.",
+            comment: "Text of the dialog that asks for a login; %@ is the server's host name"
+        )
+        var question = String(format: format, space.host)
+        if space.protocol != "https" {
+            let notSecure = NSLocalizedString(
+                "Not secure: the connection is not encrypted.",
+                comment: "In the dialog that asks for a login over http"
+            )
+            question += "\n" + notSecure
+        }
+
+        let size = Self.loginFieldSize
+        let userNameOrigin = NSPoint(x: 0, y: size.height + Self.loginFieldSpacing)
+        let userName = NSTextField(frame: NSRect(origin: userNameOrigin, size: size))
+        let password = NSSecureTextField(frame: NSRect(origin: .zero, size: size))
+        userName.placeholderString = NSLocalizedString(
+            "User name",
+            comment: "Field in the dialog that asks for a login"
+        )
+        password.placeholderString = NSLocalizedString(
+            "Password",
+            comment: "Field in the dialog that asks for a login"
+        )
+
+        let fieldsHeight = 2 * size.height + Self.loginFieldSpacing
+        let fields = NSView(frame: NSRect(x: 0, y: 0, width: size.width, height: fieldsHeight))
+        fields.addSubview(userName)
+        fields.addSubview(password)
+
+        let alert = NSAlert()
+        alert.messageText = question
+        alert.accessoryView = fields
+        let ok = NSLocalizedString("OK", comment: "Button of the dialog that asks for a login")
+        let cancel = NSLocalizedString("Cancel", comment: "Button of the dialog that asks for a login")
+        alert.addButton(withTitle: ok)
+        alert.addButton(withTitle: cancel)
+        alert.window.initialFirstResponder = userName
+
+        alert.beginSheetModal(for: window) { response in
+            if response != .alertFirstButtonReturn {
+                COWrapper.LOG_DBG("A login was cancelled by the user")
+                self.answerLogin(.cancelAuthenticationChallenge, nil)
+                return
+            }
+
+            let credential = URLCredential(
+                user: userName.stringValue,
+                password: password.stringValue,
+                persistence: .forSession
+            )
+            self.answerLogin(.useCredential, credential)
+        }
+    }
+
+    // A Cancel before the account opens closes the window, which cancels the waiting logins.
+    private func answerLogin(_ disposition: URLSession.AuthChallengeDisposition, _ credential: URLCredential?) {
+        guard !waitingLogins.isEmpty else {
+            COWrapper.LOG_DBG("A login was answered after its window closed")
+            return
+        }
+
+        let (space, answer) = waitingLogins.removeFirst()
+        answer(disposition, credential)
+
+        // A login for the same protection space takes the same answer, so the user types it once.
+        while disposition == .useCredential, let (next, nextAnswer) = waitingLogins.first, next == space {
+            waitingLogins.removeFirst()
+            nextAnswer(disposition, credential)
+        }
+
+        let isCancelled = disposition == .cancelAuthenticationChallenge
+        if isCancelled && !hasShownPage {
+            closeAfterCancelledSignIn()
+            return
+        }
+
+        if let (next, _) = waitingLogins.first {
+            askLogin(next)
+        }
+    }
+
+    // The window would stay empty, so it says why and closes.
+    private func closeAfterCancelledSignIn() {
+        let noAddress = NSLocalizedString(
+            "The account address",
+            comment: "Used when the account's address cannot be read, in the alert that the account was not opened"
+        )
+        let origin = integratorOrigin ?? noAddress
+        let format = NSLocalizedString(
+            "The sign-in to %@ was cancelled, so the account was not opened.",
+            comment: "Alert when the user cancels a sign-in before the cloud account opens; %@ is the account's address"
+        )
+        let text = String(format: format, origin)
+        closeAccountNotOpened(text)
     }
 
     private static func openInBrowser(_ url: URL) {
