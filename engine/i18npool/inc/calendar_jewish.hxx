@@ -19,9 +19,7 @@
 #pragma once
 
 #include "calendar_gregorian.hxx"
-
-
-
+#include <unicode/calendar.h>
 
 namespace i18npool {
 
@@ -35,6 +33,7 @@ public:
     virtual OUString getDisplayString( sal_Int32 nCalendarDisplayCode, sal_Int16 nNativeNumberMode ) override;
 
 private:
+    std::unique_ptr<icu::Calendar> m_xHebrew;
     void mapToGregorian() override;
     void mapFromGregorian() override;
 };
