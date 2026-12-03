@@ -578,20 +578,37 @@ SwNumRule::~SwNumRule()
 
 namespace {
 
+// The address that the picture of format comes from (empty for a picture that is part of the
+// document, or no picture at all):
+OUString getPictureURL(SwNumFormat const * format) {
+    if (format == nullptr || format->GetBrush() == nullptr
+        || format->GetBrush()->GetGraphicObject() == nullptr)
+    {
+        return OUString();
+    }
+    return format->GetBrush()->GetGraphicObject()->GetGraphic().getOriginURL();
+}
+
 /// Numbering rule bullets can be bitmaps, and those can be links
 class SwNumRuleLink final : public sfx2::SvBaseLink
 {
     SwNumRule* m_pRule;
     SwDoc* m_pDoc;
     sal_uInt16 m_nLevel;
+    // The address of the level's picture when this link last gave the level a picture, or when the
+    // link was made (the link's own source can have changed since):
+    OUString m_url;
 public:
-    SwNumRuleLink(SwNumRule* pRule, SwDoc* pDoc, sal_uInt16 nLevel)
+    SwNumRuleLink(SwNumRule* pRule, SwDoc* pDoc, sal_uInt16 nLevel, OUString url)
         : SvBaseLink(SfxLinkUpdateMode::ONCALL, SotClipboardFormatId::SVXB)
         , m_pRule(pRule)
         , m_pDoc(pDoc)
         , m_nLevel(nLevel)
+        , m_url(std::move(url))
     {
     }
+
+    OUString const & getURL() const { return m_url; }
 
     virtual UpdateResult DataChanged(const OUString& rMimeType,
                                      const cpo::uno::Any& rValue) override
@@ -615,6 +632,12 @@ public:
         if (!pBrush)
             return SUCCESS;
 
+        // The level takes the picture only while it has not changed in place since this link last
+        // gave it a picture (or since the link was made):
+        if (getPictureURL(pFmt) != m_url) {
+            return SUCCESS;
+        }
+
         SvxBrushItem aNewBrush(OUString(), OUString(), GPOS_AREA, RES_BACKGROUND);
         aNewBrush.SetGraphic(aGrf);
         Size aSize = pFmt->GetGraphicSize();
@@ -630,6 +653,7 @@ public:
         SwNumFormat aNewFmt(*pFmt);
         aNewFmt.SetGraphicBrush(&aNewBrush, &aSize, &eOrient);
         m_pRule->Set(m_nLevel, aNewFmt);
+        m_url = aGrf.getOriginURL();
 
         SwNumRule::tTextNodeList aTextNodeList;
         m_pRule->GetTextNodeList(aTextNodeList);
@@ -649,6 +673,16 @@ void SwNumRule::RegisterGrfLinks(SwDoc& rDoc)
 
     for (sal_uInt16 n = 0; n < MAXLEVEL; ++n)
     {
+        // A link whose level has changed in place since the link last gave it a picture is left
+        // over from an earlier picture of the level:
+        if (maGrfLinks[n]
+            && (getPictureURL(GetNumFormat(n))
+                != static_cast<SwNumRuleLink const &>(*maGrfLinks[n]).getURL()))
+        {
+            rLinkMgr.Remove(maGrfLinks[n].get());
+            maGrfLinks[n].clear();
+        }
+
         if (maGrfLinks[n])
             continue;
 
@@ -672,7 +706,7 @@ void SwNumRule::RegisterGrfLinks(SwDoc& rDoc)
         if (aOriginURL.isEmpty())
             continue;
 
-        maGrfLinks[n] = new SwNumRuleLink(this, &rDoc, n);
+        maGrfLinks[n] = new SwNumRuleLink(this, &rDoc, n, aOriginURL);
         rLinkMgr.InsertFileLink(*maGrfLinks[n],
                                 sfx2::SvBaseLinkObjectType::ClientGraphic,
                                 aOriginURL);

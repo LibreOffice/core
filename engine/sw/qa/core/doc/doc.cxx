@@ -56,8 +56,10 @@
 #include <tools/stream.hxx>
 #include <editeng/frmdiritem.hxx>
 #include <editeng/svxacorr.hxx>
+#include <vcl/bitmap.hxx>
 #include <vcl/errinf.hxx>
 #include <vcl/event.hxx>
+#include <vcl/graph.hxx>
 #include <editeng/langitem.hxx>
 #include <vcl/scheduler.hxx>
 #include <tools/stream.hxx>
@@ -85,6 +87,7 @@
 #include <frmmgr.hxx>
 #include <formatflysplit.hxx>
 #include <IDocumentLayoutAccess.hxx>
+#include <IDocumentLinksAdministration.hxx>
 #include <rootfrm.hxx>
 #include <pagefrm.hxx>
 #include <sortedobjs.hxx>
@@ -100,6 +103,7 @@
 #include <editeng/brushitem.hxx>
 #include <svx/svdograf.hxx>
 #include <com/sun/star/frame/XStorable.hpp>
+#include <sfx2/linkmgr.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <tools/stream.hxx>
 #include <unotools/tempfile.hxx>
@@ -2375,6 +2379,121 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentShowsNoPastedBulletImage) 
     // Then the bullet shows no image:
     CPPUNIT_ASSERT(brush->GetGraphicObject() != nullptr);
     CPPUNIT_ASSERT_EQUAL(GraphicType::Default, brush->GetGraphicObject()->GetType());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testListLevelWithChangedImageAddressShowsNoOldImage) {
+    // Given a document with a list level whose bullet image waits for the document's link update:
+    createSwDoc("linked-bullet-image.fodt");
+    SwDoc * const doc = getSwDoc();
+    SwNumRule * const rule = doc->FindNumRulePtr(UIName(u"L1"_ustr));
+    CPPUNIT_ASSERT(rule != nullptr);
+    CPPUNIT_ASSERT_EQUAL(
+        createFileURL(u"linked-image.png"),
+        rule->Get(0).GetBrush()->GetGraphicObject()->GetGraphic().getOriginURL());
+
+    // When the level's image changes in place to one from another address, and the links update:
+    OUString const url = createFileURL(u"missing-image.png");
+    SwNumFormat format(rule->Get(0));
+    SvxBrushItem const brush(Graphic(GraphicExternalLink(url)), GPOS_AREA, RES_BACKGROUND);
+    format.SetGraphicBrush(&brush);
+    rule->Set(0, format);
+    getSwDocShell()->getEmbeddedObjectContainer().setUserAllowsLinkUpdate(true);
+    doc->getIDocumentLinksAdministration().GetLinkManager().UpdateAllLinks(false, u""_ustr);
+
+    // Then the level still waits for the image from the new address:
+    SvxBrushItem const * const result = rule->Get(0).GetBrush();
+    CPPUNIT_ASSERT(result != nullptr);
+    CPPUNIT_ASSERT_EQUAL(GraphicType::Default, result->GetGraphicObject()->GetType());
+    CPPUNIT_ASSERT_EQUAL(url, result->GetGraphicObject()->GetGraphic().getOriginURL());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testListLevelWithChangedImageAddressLinksToNewAddress) {
+    // Given a document with a list level whose bullet image waits for the document's link update:
+    createSwDoc("linked-bullet-image.fodt");
+    SwDoc * const doc = getSwDoc();
+    SwNumRule * const rule = doc->FindNumRulePtr(UIName(u"L1"_ustr));
+    CPPUNIT_ASSERT(rule != nullptr);
+
+    // When the level's image changes in place to one from another address, and the document's
+    // links are registered again:
+    OUString const url = createFileURL(u"missing-image.png");
+    SwNumFormat format(rule->Get(0));
+    SvxBrushItem const brush(Graphic(GraphicExternalLink(url)), GPOS_AREA, RES_BACKGROUND);
+    format.SetGraphicBrush(&brush);
+    rule->Set(0, format);
+    doc->getIDocumentLinksAdministration().UpdateLinks();
+
+    // Then the document's only link is to the new address:
+    sfx2::SvBaseLinks const & links
+        = doc->getIDocumentLinksAdministration().GetLinkManager().GetLinks();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), links.size());
+    OUString file;
+    sfx2::LinkManager::GetDisplayNames(links[0].get(), nullptr, &file);
+    CPPUNIT_ASSERT_EQUAL(url, file);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testListLevelShowsImageFromChangedAddressWhenLinksAllowed) {
+    // Given a document with a list level whose bullet image waits for the document's link update:
+    createSwDoc("linked-bullet-missing-image.fodt");
+    SwNumRule * const rule = getSwDoc()->FindNumRulePtr(UIName(u"L1"_ustr));
+    CPPUNIT_ASSERT(rule != nullptr);
+
+    // When the level's image changes in place to one from another address, and the user allows
+    // the document's link updates:
+    OUString const url = createFileURL(u"linked-image.png");
+    SwNumFormat format(rule->Get(0));
+    SvxBrushItem const brush(Graphic(GraphicExternalLink(url)), GPOS_AREA, RES_BACKGROUND);
+    format.SetGraphicBrush(&brush);
+    rule->Set(0, format);
+    getSwDocShell()->AllowLinkUpdate();
+
+    // Then the level shows the image from the new address:
+    SvxBrushItem const * const result = rule->Get(0).GetBrush();
+    CPPUNIT_ASSERT(result != nullptr);
+    CPPUNIT_ASSERT_EQUAL(GraphicType::Bitmap, result->GetGraphicObject()->GetType());
+    CPPUNIT_ASSERT_EQUAL(url, result->GetGraphicObject()->GetGraphic().getOriginURL());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testListLevelWithEmbeddedImageKeepsNoLinkWhenLinksAllowed) {
+    // Given a document with a list level whose bullet image waits for the document's link update:
+    createSwDoc("linked-bullet-image.fodt");
+    SwNumRule * const rule = getSwDoc()->FindNumRulePtr(UIName(u"L1"_ustr));
+    CPPUNIT_ASSERT(rule != nullptr);
+
+    // When the level's image changes in place to one that is part of the document, and the user
+    // allows the document's link updates:
+    SwNumFormat format(rule->Get(0));
+    SvxBrushItem const brush(
+        Graphic(Bitmap(Size(8, 8), vcl::PixelFormat::N24_BPP)), GPOS_AREA, RES_BACKGROUND);
+    format.SetGraphicBrush(&brush);
+    rule->Set(0, format);
+    getSwDocShell()->AllowLinkUpdate();
+
+    // Then the document keeps no link to the level's earlier address:
+    CPPUNIT_ASSERT(
+        getSwDoc()->getIDocumentLinksAdministration().GetLinkManager().GetLinks().empty());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testListLevelShowsImageFromAddressChangedInLinksDialog) {
+    // Given a document with a list level whose bullet image waits for the document's link update:
+    createSwDoc("linked-bullet-missing-image.fodt");
+    SwNumRule const * const rule = getSwDoc()->FindNumRulePtr(UIName(u"L1"_ustr));
+    CPPUNIT_ASSERT(rule != nullptr);
+
+    // When the user changes the address of the image's link (as with Modify in Edit > Links), and
+    // allows the document's link updates:
+    sfx2::SvBaseLinks const & links
+        = getSwDoc()->getIDocumentLinksAdministration().GetLinkManager().GetLinks();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), links.size());
+    OUString const url = createFileURL(u"linked-image.png");
+    links[0]->SetLinkSourceName(url);
+    getSwDocShell()->AllowLinkUpdate();
+
+    // Then the level shows the image from the new address:
+    SvxBrushItem const * const result = rule->Get(0).GetBrush();
+    CPPUNIT_ASSERT(result != nullptr);
+    CPPUNIT_ASSERT_EQUAL(GraphicType::Bitmap, result->GetGraphicObject()->GetType());
+    CPPUNIT_ASSERT_EQUAL(url, result->GetGraphicObject()->GetGraphic().getOriginURL());
 }
 
 CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRegisteredDatabaseFormLoadsOnlyAfterLinkUpdateAllowed)
