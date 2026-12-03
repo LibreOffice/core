@@ -215,12 +215,24 @@ bool SwFEShell::SelectObj( const Point& rPt, sal_uInt8 nFlag, SdrObject *pObj )
                 // otherwise, the cursor should be removed from it.
                 // Similar if a fly with protected content is deselected.
                 // For simplicity we put the cursor next to the upper-left
-                // corner.
+                // corner, unless leaving a frame anchored to a paragraph or a character.
                 Point aPt( pOldSelFly->getFrameArea().Pos() );
                 aPt.setX(aPt.getX() - 1);
                 bool bUnLockView = !IsViewLocked();
                 LockView( true );
-                SetCursor( aPt, true );
+                const SwFormatAnchor& rAnchor = pOldSelFly->GetFormat()->GetAnchor();
+                const RndStdIds eAnchorId = rAnchor.GetAnchorId();
+                if ((nFlag & SW_LEAVE_FRAME) && rAnchor.GetAnchorNode()
+                    && (eAnchorId == RndStdIds::FLY_AT_CHAR || eAnchorId == RndStdIds::FLY_AT_PARA))
+                {
+                    // the point may be in other text
+                    ClearMark();
+                    SetSelection(eAnchorId == RndStdIds::FLY_AT_CHAR
+                                     ? SwPaM(*rAnchor.GetContentAnchor())
+                                     : SwPaM(*rAnchor.GetAnchorNode()));
+                }
+                else
+                    SetCursor(aPt, true);
 
                 // in tables, fix lost position, when the selected image was
                 // anchored as character at beginning of the table row:

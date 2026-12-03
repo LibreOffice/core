@@ -550,6 +550,41 @@ CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testGotoAnchoredObjFromCaretLine)
     CPPUNIT_ASSERT_EQUAL(u"BelowFrame"_ustr, selectFromParagraph(4, /*bAtEnd=*/true, true));
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreFrmedtTest, testLeaveAnchoredImage)
+{
+    // Given an image anchored to a character of the first paragraph and one anchored to the second
+    // paragraph, both drawn to the right of the text:
+    createSwDoc("leave-anchored-image.fodt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    auto leaveFromParagraph = [this, pWrtShell](int nParagraph, const OUString& rImage) {
+        pWrtShell->SttEndDoc(/*bStt=*/true);
+        for (int i = 0; i < nParagraph; ++i)
+            pWrtShell->FwdPara();
+        // select as Shift+F4 (FN_CNTNT_TO_NEXT_FRAME) does
+        CPPUNIT_ASSERT(pWrtShell->GotoObj(/*bNext=*/true, GotoObjFlags::Any));
+        pWrtShell->HideCursor();
+        pWrtShell->EnterSelFrameMode();
+        CPPUNIT_ASSERT(pWrtShell->IsFrameSelected());
+        CPPUNIT_ASSERT_EQUAL(rImage, pWrtShell->GetFlyFrameFormat()->GetName().toString());
+        dispatchCommand(mxComponent, u".uno:Escape"_ustr, {});
+        CPPUNIT_ASSERT(!pWrtShell->IsFrameSelected());
+        const SwPosition& rPoint = *pWrtShell->GetCursor()->GetPoint();
+        return std::pair(rPoint.GetNode().GetTextNode()->GetText(), rPoint.GetContentIndex());
+    };
+
+    // When leaving the selected image anchored to a character with Escape, the cursor is at its
+    // anchor:
+    const std::pair aChar = leaveFromParagraph(0, u"CharImage"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"Tied here."_ustr, aChar.first);
+    // Without the fix, it was at the end of the paragraph, left of the image.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(5), aChar.second);
+    // The cursor leaving the image anchored to a paragraph is at the start of that paragraph:
+    const std::pair aPara = leaveFromParagraph(1, u"ParaImage"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"Beside an image."_ustr, aPara.first);
+    // Without the fix, it was at the end of that paragraph.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), aPara.second);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
