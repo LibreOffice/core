@@ -3139,6 +3139,28 @@ JSDialog.treeView = function (
 			return;
 		}
 
+		const activeElement = document.activeElement as HTMLElement | null;
+		const wasRowFocused = activeElement === originalRow;
+		const isExpandable = originalRow.classList.contains(
+			'ui-treeview-expandable',
+		);
+		const originalSubTree =
+			isExpandable ? (originalRow.nextSibling as HTMLElement | null) : null;
+		const focusedChildId =
+			(
+				!wasRowFocused &&
+				activeElement &&
+				activeElement.id &&
+				(originalRow.contains(activeElement) ||
+					(originalSubTree && originalSubTree.contains(activeElement)))
+			) ?
+				activeElement.id
+			:	null;
+		const focusedTabZero =
+			activeElement ? activeElement.getAttribute('tabindex') === '0' : false;
+		const wasSelected = originalRow.classList.contains('selected');
+		const originalTabIndex = originalRow.getAttribute('tabindex');
+
 		const level = parseInt(originalRow.getAttribute('level'));
 		const dummyParent = document.createElement('div');
 		const newRow: Array<HTMLElement> = treeView.fillEntry(
@@ -3149,7 +3171,13 @@ JSDialog.treeView = function (
 			dummyParent,
 		);
 
-		if (originalRow.classList.contains('ui-treeview-expandable')) {
+		if (wasSelected && !newRow[0].classList.contains('selected')) {
+			window.L.DomUtil.addClass(newRow[0], 'selected');
+			newRow[0].setAttribute('aria-selected', 'true');
+		}
+		if (originalTabIndex === '0') newRow[0].tabIndex = 0;
+
+		if (isExpandable) {
 			// we need to remove also sub nodes
 			originalRow.nextSibling.replaceWith(newRow[1]);
 			originalRow.replaceWith(newRow[0]);
@@ -3158,6 +3186,18 @@ JSDialog.treeView = function (
 		}
 
 		treeView._rows.set(String(pos), newRow[0]);
+
+		if (wasRowFocused) {
+			newRow[0].focus({ preventScroll: true });
+		} else if (focusedChildId) {
+			const restoredChild = treeView._container.querySelector(
+				'[id="' + CSS.escape(focusedChildId) + '"]',
+			) as HTMLElement | null;
+			if (restoredChild) {
+				if (focusedTabZero) restoredChild.tabIndex = 0;
+				restoredChild.focus({ preventScroll: true });
+			}
+		}
 		app.console.debug('treeview: updated render for pos: ' + pos);
 	};
 

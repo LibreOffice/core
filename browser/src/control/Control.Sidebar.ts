@@ -328,8 +328,44 @@ class Sidebar extends SidebarBase {
 				const wasUserRequest = !keepClosed && this.isUserRequest;
 
 				app.layoutingService.appendLayoutingTask(() => {
+					const focusedElement = document.activeElement as HTMLElement | null;
+					const focusedId =
+						(
+							!wasUserRequest &&
+							focusedElement &&
+							focusedElement.id &&
+							this.container.contains(focusedElement)
+						) ?
+							focusedElement.id
+						:	null;
+					const focusedTabZero =
+						!!focusedId && focusedElement.getAttribute('tabindex') === '0';
+
 					// now attach to the DOM built content
 					this.container.replaceChildren(tempContainer.firstChild);
+
+					if (focusedId) {
+						const found = this.container.querySelector(
+							'[id="' + CSS.escape(focusedId) + '"]',
+						) as HTMLElement | null;
+						if (found) {
+							if (
+								focusedTabZero &&
+								found.classList.contains('ui-treeview-entry')
+							) {
+								const tree = found.closest('.ui-treeview');
+								if (tree) {
+									tree
+										.querySelectorAll<HTMLElement>(
+											'.ui-treeview-entry[tabindex="0"]',
+										)
+										.forEach((item) => (item.tabIndex = -1));
+								}
+								found.tabIndex = 0;
+							}
+							found.focus({ preventScroll: true });
+						}
+					}
 
 					// The dock opens in the same task that attaches its new content, so it opens
 					// on this deck. A close that arrived meanwhile cleared activeDeckId.

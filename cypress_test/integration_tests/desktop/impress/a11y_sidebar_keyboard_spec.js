@@ -1,4 +1,4 @@
-/* global describe before beforeEach it cy require */
+/* global describe before beforeEach it cy expect require */
 
 var helper = require('../../common/helper');
 var desktopHelper = require('../../common/desktop_helper');
@@ -60,5 +60,69 @@ describe(['tagdesktop'], 'Impress sidebar keyboard navigation', { testIsolation:
 
 	it('F6 leaves the deck from a widget inside it', function () {
 		a11yHelper.sidebarKeyboard.assertRingLeavesTheDeck(getWin);
+	});
+});
+
+describe(['tagdesktop'], 'Animation list keyboard navigation', function () {
+	it('ArrowDown stays on the next animation entry instead of focusing the document', function () {
+		cy.viewport(1920, 1080);
+		helper.setupAndLoadDocument('impress/motion_path_edit.fodp', false, false, undefined, 'vector=false');
+
+		desktopHelper.switchUIToNotebookbar();
+		cy.cGet('.notebookbar-tabs-container').should('be.visible');
+
+		let win;
+		cy.getFrameWindow().then(function (frameWindow) {
+			win = frameWindow;
+			win.app.map.sendUnoCommand('.uno:SidebarDeck.SdCustomAnimationDeck');
+		});
+
+		cy.cGet('#SdCustomAnimationDeck').should('be.visible');
+		cy.cGet('#custom_animation_list .ui-treeview-entry').should('have.length', 3);
+		cy.then(function () {
+			helper.waitUntilLayoutingIsIdle(win);
+		});
+
+		helper.typeIntoDocument('{esc}');
+		helper.assertFocus('className', 'clipboard');
+
+		// Move into the Animation sidebar heading/close control via F6, then Tab into the list.
+		cy.realPress('F6');
+		cy.cGet('#sidebar-dock-wrapper').should(function () {
+			expect(win.app.map.sidebar.wrapper.contains(win.document.activeElement)).to.equal(true);
+		});
+
+		cy.realPress('Tab');
+		cy.getFrameWindow().should(function (frameWindow) {
+			expect(frameWindow.document.activeElement).to.equal(
+				frameWindow.document.getElementById('custom_animation_list_0')
+			);
+		});
+
+		cy.realPress('ArrowDown');
+		cy.then(function () {
+			helper.processToIdle(win);
+		});
+
+		cy.cGet('#custom_animation_list_1').should('have.class', 'selected');
+		cy.cGet('#custom_animation_list_1').should('have.attr', 'tabindex', '0');
+		cy.getFrameWindow().should(function (frameWindow) {
+			expect(frameWindow.document.activeElement).to.equal(
+				frameWindow.document.getElementById('custom_animation_list_1')
+			);
+		});
+
+		cy.realPress('ArrowDown');
+		cy.then(function () {
+			helper.processToIdle(win);
+		});
+
+		cy.cGet('#custom_animation_list_2').should('have.class', 'selected');
+		cy.cGet('#custom_animation_list_2').should('have.attr', 'tabindex', '0');
+		cy.getFrameWindow().should(function (frameWindow) {
+			expect(frameWindow.document.activeElement).to.equal(
+				frameWindow.document.getElementById('custom_animation_list_2')
+			);
+		});
 	});
 });

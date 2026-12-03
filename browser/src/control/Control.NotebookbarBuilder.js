@@ -315,9 +315,12 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 			if (!tabs[t].enterPressed) {
 				// don't lose focus on tab change
 				event.preventDefault();
+				var tabTookFocus =
+					focusBeforePress !== null ||
+					document.activeElement === tabs[t];
 				// Text being typed in an edit engine widget, such as the slide notes in the
 				// bottom panel, gets the focus back so typing goes on there. Anything else
-				// returns the focus to the document.
+				// returns the focus to the document when the tab click moved focus here.
 				var editEngineBeforePress = focusBeforePress instanceof HTMLElement
 					&& focusBeforePress.isConnected
 					&& focusBeforePress.classList.contains('ui-editengine')
@@ -325,7 +328,7 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 				focusBeforePress = null;
 				if (editEngineBeforePress)
 					editEngineBeforePress.focus();
-				else if (!JSDialog.IsAnyInputFocused())
+				else if (tabTookFocus && !JSDialog.IsAnyInputFocused())
 					builder.map.focus();
 				t.enterPressed = false;
 			}

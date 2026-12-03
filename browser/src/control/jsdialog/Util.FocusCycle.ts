@@ -22,10 +22,8 @@ function isAnyInputFocused(): boolean {
 		app.map.dialog ? app.map.dialog.hasOpenedDialog() : false;
 	const hasJSDialogOpened: boolean =
 		app.map.jsdialog ? app.map.jsdialog.hasDialogOpened() : false;
-	const hasJSDialogFocused: boolean = window.L.DomUtil.hasClass(
-		document.activeElement,
-		'jsdialog',
-	);
+	const hasJSDialogFocused: boolean =
+		!!document.activeElement && !!document.activeElement.closest('.jsdialog');
 	const commentHasFocus: boolean = cool.Comment.isAnyFocus();
 	const inputHasFocus: boolean =
 		$('input:focus').length > 0 || $('textarea.jsdialog:focus').length > 0;
