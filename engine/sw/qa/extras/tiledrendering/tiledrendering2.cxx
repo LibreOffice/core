@@ -3139,6 +3139,8 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphAnchoredImage
     CPPUNIT_ASSERT_EQUAL(std::string("A small square filled with blue"),
                          rImage.get<std::string>("description"));
     CPPUNIT_ASSERT(rImage.get<bool>("anchored"));
+    // Without the fix, there was no object name, which the client selects the image by.
+    CPPUNIT_ASSERT_EQUAL(std::string("Image1"), rImage.get<std::string>("objectName", ""));
 
     // And the paragraph after it reports the image anchored to it, at its start:
     const boost::property_tree::ptree& rAfter

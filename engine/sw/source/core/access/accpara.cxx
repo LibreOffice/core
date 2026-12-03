@@ -3567,7 +3567,8 @@ std::vector<SfxParagraphObject> SwAccessibleParagraph::GetAnchoredObjects()
             if (!xAccessible.is())
                 continue;
             aObjects.push_back({ .nPosition = rPortions.GetAccessiblePosition(nAnchor),
-                                 .xContext = xAccessible->getAccessibleContext() });
+                                 .xContext = xAccessible->getAccessibleContext(),
+                                 .aObjectName = pFly->GetFormat()->GetName().toString() });
         }
     }
     return aObjects;

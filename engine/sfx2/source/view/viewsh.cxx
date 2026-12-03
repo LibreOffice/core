@@ -1050,6 +1050,7 @@ struct ParagraphImage
     std::string_view aKind; // empty for an image
     OUString aShapeType; // e.g. "Rectangle", for a shape
     bool bAnchored = false; // to the paragraph or to a character, not as a character
+    OUString aObjectName{}; // of an anchored one, which .uno:JumpToMark selects it by
 
     bool operator==(const ParagraphImage&) const = default;
 };
@@ -1192,7 +1193,8 @@ collectAllImages(const SfxViewShell* pViewShell,
                             .aDescription = rObject.xContext->getAccessibleDescription(),
                             .aKind = getImageKind(rObject.xContext),
                             .aShapeType = getShapeType(rObject.xContext),
-                            .bAnchored = true });
+                            .bAnchored = true,
+                            .aObjectName = rObject.aObjectName });
     }
     // an image anchored as a character comes first, for an older client taking the first image at
     // a U+FFFC
@@ -1288,6 +1290,9 @@ boost::property_tree::ptree makeImagesTree(const std::vector<ParagraphImage>& rI
             aImage.put("shapeType", rImage.aShapeType.toUtf8().getStr());
         if (rImage.bAnchored)
             aImage.put("anchored", true);
+        if (!rImage.aObjectName.isEmpty())
+            aImage.put("objectName",
+                       OUStringToOString(rImage.aObjectName, RTL_TEXTENCODING_UTF8).getStr());
         aImages.push_back(std::make_pair("", aImage));
     }
     return aImages;

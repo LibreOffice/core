@@ -2340,11 +2340,15 @@ a11yfocuschanged: <payload>
         changes shown; type is "insertion", "deletion" or "attributes";
         author and dateTime (ISO 8601 in whole seconds, always with the
         time of day and with no zone) are present where known.
-    images: [{"position", "name", "description", "kind", "shapeType"}],
-        the objects anchored as characters; position is the offset of the
-        object character, kind is "shape", "frame", "formula", "chart" or
-        "object" and absent for an image, and shapeType, such as
-        "Rectangle", is there for a shape only.
+    images: [{"position", "name", "description", "kind", "shapeType",
+        "anchored", "objectName"}], the objects in the paragraph; for one
+        anchored as a character, position is the offset of its character.
+        kind is "shape", "frame", "formula", "chart" or "object" and absent
+        for an image, and shapeType, such as "Rectangle", is there for a
+        shape only. An object anchored to the paragraph or to one of its
+        characters has anchored true, position is the offset of its
+        anchor, which takes no character, and objectName is its own name,
+        as .uno:JumpToMark takes it.
     comments: [{"start", "end", "id", "author", "text"}], the range of
         each comment and its id as in the comment message.
     contentControls: [{"start", "end", "type", "alias", "checked",

@@ -57,6 +57,7 @@ namespace cool {
 		shapeType?: string; // as the engine sends it, e.g. "Rectangle"
 		// to the paragraph or to a character: position is that of its anchor
 		anchored?: boolean | 'true';
+		objectName?: string; // of an anchored one, which .uno:JumpToMark selects it by
 	}
 
 	// a range of the paragraph text, ending after the U+FFFC of its anchor

@@ -213,6 +213,8 @@ struct SfxParagraphObject
 {
     sal_Int32 nPosition;
     cpo::uno::Reference<css::accessibility::XAccessibleContext> xContext;
+    // its own name, as .uno:JumpToMark takes it, not the title in its accessible name
+    OUString aObjectName;
 };
 
 /// A cell of a sheet, by its column and row index
