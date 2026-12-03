@@ -35,6 +35,7 @@ class UriTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testDecodeBeforePathStrip);
     CPPUNIT_TEST(testFilenameFromUrlDecodes);
     CPPUNIT_TEST(testSignInProviderOrigin);
+    CPPUNIT_TEST(testEmptyAddress);
     CPPUNIT_TEST(testWebAddress);
     CPPUNIT_TEST_SUITE_END();
 
@@ -43,6 +44,7 @@ class UriTests : public CPPUNIT_NS::TestFixture
     void testDecodeBeforePathStrip();
     void testFilenameFromUrlDecodes();
     void testSignInProviderOrigin();
+    void testEmptyAddress();
     void testWebAddress();
 };
 
@@ -180,6 +182,18 @@ void UriTests::testSignInProviderOrigin()
 
     LOK_ASSERT_EQUAL_STR("https://login.example.com",
                          Uri::signInProviderOrigin(R"({"issuer":"https://Login.Example.com:443/r"})"));
+}
+
+void UriTests::testEmptyAddress()
+{
+    constexpr std::string_view testname = __func__;
+
+    LOK_ASSERT(Uri::isEmptyAddress(""));
+    LOK_ASSERT(Uri::isEmptyAddress("about:blank"));
+    LOK_ASSERT(Uri::isEmptyAddress("about:srcdoc"));
+    LOK_ASSERT(!Uri::isEmptyAddress("https://host.example/"));
+    LOK_ASSERT(!Uri::isEmptyAddress("blob:https://host.example/id"));
+    LOK_ASSERT(!Uri::isEmptyAddress(" about:blank"));
 }
 
 void UriTests::testWebAddress()
