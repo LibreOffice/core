@@ -258,17 +258,21 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return !frameInfo.isMainFrame && frameInfo.request.url == editorFormUrl
     }
 
-    // "https://host", with ":port" only when a port is given. WebKit gives port 0 for none.
+    // "https://host", with ":port" only when it is not the scheme's default, as a browser writes
+    // it. WebKit gives port 0 for the default.
     private static func origin(scheme: String?, host: String?, port: Int?) -> String? {
         guard let scheme = scheme?.lowercased(), let host = host?.lowercased(), !host.isEmpty else {
             return nil
         }
 
-        guard let port, port != 0 else {
-            return scheme + "://" + host
+        let isBareIPv6 = host.contains(":") && !host.hasPrefix("[")
+        let address = isBareIPv6 ? "[" + host + "]" : host
+        let defaultPort = scheme == "https" ? 443 : 80
+        guard let port, port != 0, port != defaultPort else {
+            return scheme + "://" + address
         }
 
-        return scheme + "://" + host + ":\(port)"
+        return scheme + "://" + address + ":\(port)"
     }
 
     private static func origin(of url: URL) -> String? {
