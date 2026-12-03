@@ -3,6 +3,9 @@
 /* Collabora Online WebSocket server version */
 #undef COOLWSD_VERSION
 
+/* Collabora Online major version, for compile-time checks */
+#undef COOLWSD_VERSION_MAJOR
+
 /* Collabora Online version as numbers, for the Windows version resource */
 #undef COOLWSD_FILEVERSION
 

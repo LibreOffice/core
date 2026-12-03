@@ -76,6 +76,7 @@ AC_SUBST([COOLWSD_VERSION_BUILD_ID])
 AC_SUBST([COOLWSD_VERSION])
 
 AC_DEFINE_UNQUOTED([COOLWSD_VERSION],[["$COOLWSD_VERSION"]],[Collabora Online WebSocket server version])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION_MAJOR],[$COOLWSD_VERSION_MAJOR],[Collabora Online major version, for compile-time checks])
 
 # The same as numbers, e.g. 26,4,7,0, for the version resource of the Windows app. Leading zeros go:
 # 08 is not a number in C.

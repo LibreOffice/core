@@ -3506,6 +3506,9 @@ void COOLWSD::initializeEnvOptions()
 
     static constexpr std::pair<const char*, const char*> settingForVariable[] = {
         { "username", "admin_console.username" },
+#if COOLWSD_VERSION_MAJOR >= 27
+#error "Remove the deprecated password environment variable, see https://gerrit.collaboraoffice.com/c/online/+/19139"
+#endif
         { "password", "admin_console.password" },
         { "secure_password", "admin_console.secure_password" },
         { "server_name", "server_name" },
