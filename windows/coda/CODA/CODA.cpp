@@ -7608,7 +7608,7 @@ static void filterAccountRequests(DocumentTab& account)
     account.webView->add_WebResourceRequested(handler.Get(), &token);
 }
 
-static void makeAccountWindow(const std::string& origin, const std::function<void(DocumentTab*)>& onReady);
+static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, const std::function<void(DocumentTab*)>& onReady);
 
 // A new window on the account's site opens as an account window, as a browser opens a
 // tab. One on another site opens in the system browser.
@@ -7705,7 +7705,6 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
             return;
         }
 
-        opened->isOpenedByPage = true;
         opened->isOpenedEmpty = isEmpty;
         opened->signInProvider = provider;
         filterAccountRequests(*opened);
@@ -7713,7 +7712,7 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     };
 
     LOG_INF("Opening a new account window, as a browser opens a tab");
-    makeAccountWindow(account->accountOrigin, openIn);
+    makeAccountWindow(account->accountOrigin, true, openIn);
 }
 
 // The about:blank of an empty window does not count as its first page.
@@ -7825,7 +7824,7 @@ static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEven
 }
 
 // onReady gets the window before its web view loads, or null when it fails to open.
-static void makeAccountWindow(const std::string& origin, const std::function<void(DocumentTab*)>& onReady)
+static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, const std::function<void(DocumentTab*)>& onReady)
 {
     int width, height;
     defaultWindowSize(width, height);
@@ -7835,6 +7834,7 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
     DocumentTab& account = createTab(window, {}, DocumentMode::CLOUD_ACCOUNT);
     account.hasContent = true;
     account.accountOrigin = origin;
+    account.isOpenedByPage = isOpenedByPage;
     activateTab(window, account.tabId);
 
     const int accountTabId = account.tabId;
@@ -7852,13 +7852,37 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
             env->CreateCoreWebView2Controller(
                 tab->hWnd,
                 Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
-                    [accountTabId, onReady](HRESULT, ICoreWebView2Controller* controller) -> HRESULT
+                    [accountTabId, onReady](HRESULT result, ICoreWebView2Controller* controller) -> HRESULT
                     {
                         DocumentTab* account = findTab(accountTabId);
                         WindowState* window = account ? findWindow(account->hWnd) : nullptr;
-                        if (!controller || !window)
+                        if (!window)
                         {
-                            LOG_WRN("The account window got no web view");
+                            LOG_DBG("The account window closed before WebView2 made its web view");
+                            onReady(nullptr);
+                            return E_FAIL;
+                        }
+
+                        const auto closeWithReason = [account](const std::wstring& reason) {
+                            // The account window that opened this one stays open, so there is nothing to say.
+                            if (account->isOpenedByPage)
+                            {
+                                PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
+                                return;
+                            }
+
+                            const std::wstring origin = Util::string_to_wide_string(account->accountOrigin);
+                            auto text = std::make_unique<std::wstring>(fillPlaceholders(reason, { origin }));
+                            const BOOL isPosted = PostMessageW(account->hWnd, CODA_WM_REFUSEREDIRECT, reinterpret_cast<WPARAM>(text.get()), 0);
+                            if (isPosted)
+                                text.release();
+                        };
+
+                        if (!controller)
+                        {
+                            LOG_WRN("The account window closes, as WebView2 made no web view: "
+                                    << Util::hresultName(result));
+                            closeWithReason(translate("QObject", "The web view for %1 could not be started, so the account was not opened."));
                             onReady(nullptr);
                             return E_FAIL;
                         }
@@ -7872,7 +7896,9 @@ static void makeAccountWindow(const std::string& origin, const std::function<voi
                         auto webView22 = account->webView.try_query<ICoreWebView2_22>();
                         if (!webView22)
                         {
-                            LOG_ERR("The account window's web view cannot filter requests");
+                            LOG_ERR("The account window closes: its WebView2 runtime is too old "
+                                    "to filter requests by their source");
+                            closeWithReason(translate("QObject", "The WebView2 runtime is too old to open %1, so the account was not opened."));
                             onReady(nullptr);
                             return E_FAIL;
                         }
@@ -8020,7 +8046,7 @@ static void openAccountWindow(const std::string& url)
         askForSignInProvider(account->tabId, url);
     };
 
-    makeAccountWindow(originOf(Poco::URI(url)), load);
+    makeAccountWindow(originOf(Poco::URI(url)), false, load);
 }
 
 namespace
