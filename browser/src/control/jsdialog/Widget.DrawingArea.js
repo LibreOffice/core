@@ -23,7 +23,7 @@
  * }
  */
 
-/* global JSDialog UNOKey app */
+/* global JSDialog UNOKey app cool */
 
 function _drawingAreaControl (parentContainer, data, builder) {
 	var container = window.L.DomUtil.create('div', builder.options.cssClass + ' ui-drawing-area-container', parentContainer);
@@ -51,7 +51,7 @@ function _drawingAreaControl (parentContainer, data, builder) {
 
 	// The widget applies these keys of a new state to its existing elements, and applyInPlace
 	// returns false when it cannot apply them.
-	const keysAppliedInPlace = ['image'];
+	const keysAppliedInPlace = ['image', 'scenePrimitive', 'lightControl'];
 	let applyInPlace = null;
 
 	var hadFocus = document.getElementById(imageId) === document.activeElement;
@@ -176,7 +176,7 @@ function _drawingAreaControl (parentContainer, data, builder) {
 	} else {
 		var image = window.L.DomUtil.create('img', builder.options.cssClass + ' ui-drawing-area', container);
 		image.id = imageId;
-		image.src = data.image.replace(/\\/g, '');
+		image.src = _pictureOf(data);
 		image.draggable = false;
 		image.ondragstart = function() { return false; };
 
@@ -224,7 +224,21 @@ function _drawingAreaControl (parentContainer, data, builder) {
 			span.innerText = data.text;
 		}
 
-		_setupDrawingAreaMouseEvents(image, container, builder);
+		_setupDrawingAreaMouseEvents(image, container, builder, () => shownData);
+
+		// the light preview of the 3D effects shows the light or the object where its sliders
+		// say; answers whether it is drawn here
+		container.showLightAt = function (position) {
+			if (!shownData.lightControl || !cool.Scene3DPainter.canDraw())
+				return false;
+			const drag = cool.LightPreview3D.begin(shownData.scenePrimitive, shownData.lightControl);
+			if (!drag)
+				return false;
+			const scene = drag.sceneAt(position);
+			const shown = container.getCurrent().querySelector('img') || image;
+			shown.src = _pictureOf(Object.assign({}, shownData, { scenePrimitive: scene }));
+			return true;
+		};
 		_setupDrawingAreaKeyboardEvents(image, container, builder);
 	}
 
@@ -235,12 +249,33 @@ function _drawingAreaControl (parentContainer, data, builder) {
 			return false;
 		if (applyInPlace && !applyInPlace(newData))
 			return false;
-		container.querySelector('img').src = newData.image.replace(/\\/g, '');
+		container.querySelector('img').src = _pictureOf(newData);
 		Object.assign(shownData, newData);
 		return true;
 	};
 
 	return false;
+}
+
+/*
+	The picture of a drawing area: the engine's, or where WebGL is on and the area carries a 3D
+	scene, the scene drawn here, sharp at the pixels of the screen. The scene is placed in the
+	pixels of the engine's picture.
+*/
+function _pictureOf(data) {
+	const picture = data.image.replace(/\\/g, '');
+	if (!data.scenePrimitive || !cool.Scene3DPainter.canDraw())
+		return picture;
+	const ratio = window.devicePixelRatio || 1;
+	const canvas = document.createElement('canvas');
+	canvas.width = Math.round(data.imagewidth * ratio);
+	canvas.height = Math.round(data.imageheight * ratio);
+	const context = canvas.getContext('2d');
+	if (!context)
+		return picture;
+	context.scale(ratio, ratio);
+	return cool.Scene3DPainter.drawControlScene(context, data.scenePrimitive) ?
+		canvas.toDataURL() : picture;
 }
 
 function _isUnchangedApartFrom(shownData, newData, keysAppliedInPlace) {
@@ -302,7 +337,7 @@ function _createDrawingAreaWrapper(container, data, builder, imageId, isDecorati
 	return wrapper;
 }
 
-function _setupDrawingAreaMouseEvents (imageElement, container, builder) {
+function _setupDrawingAreaMouseEvents (imageElement, container, builder, shownData) {
 	var getCoordinatesFromEvent = function (e) {
 		var currentElement = container.getCurrent().querySelector('img') || imageElement;
 		var boundingBox = currentElement.getBoundingClientRect();
@@ -373,6 +408,9 @@ function _setupDrawingAreaMouseEvents (imageElement, container, builder) {
 
 	imageElement.addEventListener('mousedown', function (e) {
 		pressSent = false;
+		if (_dragsHere(e, imageElement, container, builder, shownData && shownData(),
+			getCoordinatesFromEvent, function () { pressSent = true; }))
+			return;
 		moveFunc = function () {
 			var pos = getCoordinatesFromEvent(e);
 			var coordinates = pos[0] + ';' + pos[1];
@@ -390,6 +428,94 @@ function _setupDrawingAreaMouseEvents (imageElement, container, builder) {
 		window.addEventListener('mouseup', endMove);
 	});
 }
+
+/*
+	A drag in the light preview of the 3D effects runs here where WebGL can draw its scene: the
+	scene follows the mouse here, and the engine gets the press, the last place and the release
+	once the button goes up, from which it comes to the same state. A press that moves too little
+	to drag is left to the click that follows, as the engine selects by it. Answers whether the
+	drag runs here.
+*/
+function _dragsHere(e, imageElement, container, builder, data, coordinatesOf, pressGoes) {
+	if (!data || !data.lightControl || !cool.Scene3DPainter.canDraw())
+		return false;
+	const drag = cool.LightPreview3D.begin(data.scenePrimitive, data.lightControl);
+	if (!drag)
+		return false;
+
+	// the pixels of the engine's picture, which it counts the drag in
+	const pixelsOf = function (event) {
+		const at = coordinatesOf(event);
+		return [Math.trunc(at[0] * data.imagewidth), Math.trunc(at[1] * data.imageheight)];
+	};
+	const sent = function (pixels) {
+		return (pixels[0] + 0.5) / data.imagewidth + ';' + (pixels[1] + 0.5) / data.imageheight;
+	};
+	const from = pixelsOf(e);
+	let to = from;
+
+	const onMove = function (event) {
+		to = pixelsOf(event);
+		const scene = drag.sceneAfter(to[0] - from[0], to[1] - from[1]);
+		if (!scene)
+			return;
+		const shown = container.getCurrent().querySelector('img') || imageElement;
+		shown.src = _pictureOf(Object.assign({}, data, { scenePrimitive: scene }));
+		_showLightSliders(container, drag.position());
+	};
+	const onUp = function (event) {
+		window.removeEventListener('mousemove', onMove);
+		window.removeEventListener('mouseup', onUp);
+		onMove(event);
+		if (!drag.hasStarted())
+			return;
+		pressGoes();
+		const area = container.getCurrent();
+		builder.callback('drawingarea', 'mousedown', area, sent(from), builder);
+		builder.callback('drawingarea', 'mousemove', area, sent(to), builder);
+		builder.callback('drawingarea', 'mouseup', area, sent(to), builder);
+	};
+	window.addEventListener('mousemove', onMove);
+	window.addEventListener('mouseup', onUp);
+	return true;
+}
+
+// the horizontal and the vertical slider of the light preview, in the dialog of the area
+function _lightSliders(area) {
+	const dialog = area.closest('.jsdialog-window') || document;
+	const horizontal = dialog.querySelector('input#horiscale');
+	const vertical = dialog.querySelector('input#vertscale');
+	return horizontal && vertical ? { horizontal: horizontal, vertical: vertical } : null;
+}
+
+// the sliders follow the light or the object as the engine sets them, without telling it
+function _showLightSliders(container, position) {
+	const sliders = _lightSliders(container.getCurrent());
+	if (!sliders)
+		return;
+	const values = cool.LightPreview3D.slidersOf(position);
+	sliders.horizontal.value = String(values.horizontal);
+	sliders.vertical.value = String(values.vertical);
+}
+
+/*
+	Shows the light or the object of the light preview in the dialog of the slider where the two
+	sliders say, when the preview is drawn here. Answers whether it is.
+*/
+JSDialog.showLightOfSlider = function (slider) {
+	if (slider.id !== 'horiscale' && slider.id !== 'vertscale')
+		return false;
+	const sliders = _lightSliders(slider);
+	if (!sliders)
+		return false;
+	const dialog = slider.closest('.jsdialog-window') || document;
+	const position = cool.LightPreview3D.positionOf({
+		horizontal: Number(sliders.horizontal.value),
+		vertical: Number(sliders.vertical.value),
+	});
+	return Array.from(dialog.querySelectorAll('.ui-drawing-area-container'))
+		.some((area) => area.showLightAt && area.showLightAt(position));
+};
 
 function _setupDrawingAreaKeyboardEvents (focusElement, container, builder) {
 	var modifier = 0;

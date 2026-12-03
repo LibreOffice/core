@@ -48,6 +48,11 @@ protected:
 
     void Construct();
 
+    // the scene is written along with the picture, in its pixels, for a client to draw in 3D
+    DECL_LINK(DumpAsPropertyTreeHdl, tools::JsonWriter&, void);
+    // what a drag in it starts from, written along with the scene
+    virtual void writeDragState(tools::JsonWriter&) const {}
+
 public:
     Svx3DPreviewControl();
     virtual void SetDrawingArea(weld::DrawingArea* pDrawingArea) override;
@@ -98,6 +103,7 @@ class SAL_WARN_UNUSED UNLESS_MERGELIBS(SVX_DLLPUBLIC) Svx3DLightControl final : 
     void ConstructLightObjects();
     void AdaptToSelectedLight();
     void TrySelection(Point aPosPixel);
+    virtual void writeDragState(tools::JsonWriter& rJsonWriter) const override;
 
 public:
     Svx3DLightControl();

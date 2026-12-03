@@ -30,6 +30,7 @@
 #include <drawinglayer/attribute/fillgraphicattribute.hxx>
 #include <drawinglayer/attribute/sdrfillgraphicattribute.hxx>
 #include <drawinglayer/geometry/viewinformation3d.hxx>
+#include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
 #include <drawinglayer/primitive3d/drawinglayer_primitivetypes3d.hxx>
 #include <drawinglayer/primitive3d/sdrextrudeprimitive3d.hxx>
 #include <drawinglayer/primitive3d/sdrlatheprimitive3d.hxx>
@@ -430,6 +431,26 @@ void writeScenePrimitive(tools::JsonWriter& rWriter,
                            * rScene.getObjectTransformation()));
     auto aArray = rWriter.startArray("primitives3D");
     writePrimitives3D(rWriter, rProcessor, rScene.getChildren3D(), basegfx::B3DHomMatrix());
+}
+
+void writeSceneObjectIn3D(const E3dScene& rScene, tools::JsonWriter& rWriter, double fScaleFactor)
+{
+    drawinglayer::primitive2d::Primitive2DContainer aPrimitives;
+    rScene.GetViewContact().getViewIndependentPrimitive2DContainer(aPrimitives);
+    for (const auto& rPrimitive : aPrimitives)
+    {
+        if (!rPrimitive
+            || rPrimitive->getPrimitive2DID() != PRIMITIVE2D_ID_SCENEPRIMITIVE2D)
+            continue;
+        drawinglayer::Primitive2dJsonProcessor aProcessor(rWriter);
+        aProcessor.setScaleFactor(fScaleFactor);
+        rWriter.put("type", "drawinglayer:30");
+        writeScenePrimitive(
+            rWriter, aProcessor,
+            static_cast<const drawinglayer::primitive2d::ScenePrimitive2D&>(*rPrimitive),
+            fScaleFactor);
+        return;
+    }
 }
 
 void describeIn3D(const E3dObject& rObject, ObjectContent& rContent)

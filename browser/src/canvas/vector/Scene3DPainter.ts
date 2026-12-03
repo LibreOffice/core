@@ -277,6 +277,32 @@ namespace cool {
 			imageFor?: BitmapLookup,
 		): boolean {
 			if (!Scene3DPainter.isOn()) return false;
+			return Scene3DPainter.drawScenePrimitive(context, scene, imageFor);
+		}
+
+		/// Whether WebGL 2 is there to draw with, whether the scenes of the page are drawn here
+		/// or not.
+		static canDraw(): boolean {
+			return Scene3DPainter.context() !== null;
+		}
+
+		/*
+			Draws the scene of a control, as the previews of a dialog have it, placed from where
+			the context is now. Controls are drawn here wherever WebGL 2 is there, as their scenes
+			are small. Answers whether it could.
+		*/
+		static drawControlScene(
+			context: CanvasRenderingContext2D,
+			scene: ScenePrimitive,
+		): boolean {
+			return Scene3DPainter.drawScenePrimitive(context, scene);
+		}
+
+		private static drawScenePrimitive(
+			context: CanvasRenderingContext2D,
+			scene: ScenePrimitive,
+			imageFor?: BitmapLookup,
+		): boolean {
 			const page = Scene3DPainter.pageOf(scene);
 			return (
 				page !== null &&

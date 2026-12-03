@@ -720,6 +720,7 @@ COOL_JS_LST =\
 	src/canvas/vector/Scene3DTexture.ts \
 	src/canvas/vector/Triangulator.ts \
 	src/canvas/vector/Scene3DPainter.ts \
+	src/canvas/vector/LightPreview3D.ts \
 	src/canvas/vector/ScenePictures.ts \
 	src/canvas/vector/MotionPaths.ts \
 	src/canvas/vector/CaptionTail.ts \

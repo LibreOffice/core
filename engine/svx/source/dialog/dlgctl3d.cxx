@@ -23,6 +23,8 @@
 #include <svx/dlgctl3d.hxx>
 #include <svx/strings.hrc>
 #include <svx/view3d.hxx>
+#include <svx/VectorObjectContent.hxx>
+#include <tools/json_writer.hxx>
 #include <svx/fmmodel.hxx>
 #include <svl/itempool.hxx>
 #include <svx/fmpage.hxx>
@@ -60,8 +62,25 @@ void Svx3DPreviewControl::SetDrawingArea(weld::DrawingArea* pDrawingArea)
     pDrawingArea->set_size_request(aSize.Width(), aSize.Height());
     CustomWidgetController::SetDrawingArea(pDrawingArea);
     SetOutputSizePixel(aSize);
+    pDrawingArea->connect_get_property_tree(
+        LINK(this, Svx3DPreviewControl, DumpAsPropertyTreeHdl));
 
     Construct();
+}
+
+IMPL_LINK(Svx3DPreviewControl, DumpAsPropertyTreeHdl, tools::JsonWriter&, rJsonWriter, void)
+{
+    // the scene is placed in Map100thMM, the picture goes in pixels
+    const Size aPixels(GetOutputSizePixel());
+    const Size aPlaced(GetDrawingArea()->get_ref_device().PixelToLogic(aPixels));
+    if (!mpScene || aPixels.IsEmpty() || aPlaced.IsEmpty())
+        return;
+    {
+        auto aScene = rJsonWriter.startNode("scenePrimitive");
+        svx::vector::writeSceneObjectIn3D(
+            *mpScene, rJsonWriter, double(aPixels.Width()) / aPlaced.Width());
+    }
+    writeDragState(rJsonWriter);
 }
 
 void Svx3DPreviewControl::ClearPageView()
@@ -717,6 +736,39 @@ void Svx3DLightControl::SetObjectType(SvxPreviewObjectType nType)
         basegfx::B3DHomMatrix aObjectRotation;
         aObjectRotation.rotate(mfRotateX, mfRotateY, mfRotateZ);
         mp3DObj->SetTransform(aObjectRotation);
+    }
+}
+
+void Svx3DLightControl::writeDragState(tools::JsonWriter& rJsonWriter) const
+{
+    // a drag moves the selected light or turns the object, as MouseMove does, from these
+    auto aState = rJsonWriter.startNode("lightControl");
+    rJsonWriter.put("selectedLight", NO_LIGHT_SELECTED == maSelectedLight
+                                         ? sal_Int32(-1)
+                                         : sal_Int32(maSelectedLight));
+    rJsonWriter.put("geometrySelected", bool(mbGeometrySelected));
+    {
+        auto aRotation = rJsonWriter.startArray("rotation");
+        rJsonWriter.putSimpleValue(mfRotateX);
+        rJsonWriter.putSimpleValue(mfRotateY);
+        rJsonWriter.putSimpleValue(mfRotateZ);
+    }
+    rJsonWriter.put("lampRadius", RADIUS_LAMP_PREVIEW_SIZE);
+    rJsonWriter.put("startDistance", g_nInteractionStartDistance);
+    // the lights that are on, in the order the scene has them
+    auto aLights = rJsonWriter.startArray("lights");
+    for (sal_uInt32 a(0); a < MAX_NUMBER_LIGHTS; a++)
+    {
+        if (!GetLightOnOff(a))
+            continue;
+        auto aLight = rJsonWriter.startStruct();
+        rJsonWriter.put("number", sal_Int32(a));
+        basegfx::B3DVector aDirection(GetLightDirection(a));
+        aDirection.normalize();
+        auto aDirectionArray = rJsonWriter.startArray("direction");
+        rJsonWriter.putSimpleValue(aDirection.getX());
+        rJsonWriter.putSimpleValue(aDirection.getY());
+        rJsonWriter.putSimpleValue(aDirection.getZ());
     }
 }
 

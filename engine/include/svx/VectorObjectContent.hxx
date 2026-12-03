@@ -31,6 +31,7 @@
 #include <optional>
 #include <vector>
 
+class E3dScene;
 class SdrObjEditView;
 class SdrObject;
 class SdrObjList;
@@ -838,6 +839,12 @@ SVXCORE_DLLPUBLIC bool
 writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPrimitive,
                      drawinglayer::Primitive2dJsonProcessor& rProcessor, tools::JsonWriter& rWriter,
                      double fScaleFactor);
+
+/** Writes the 3D scene object as a primitive of a 3D scene, "drawinglayer:30" with "scene3D" and
+    "primitives3D" as writeScenePrimitive writes them, its placement scaled by fScaleFactor. Writes
+    nothing for a scene that draws nothing. */
+SVXCORE_DLLPUBLIC void writeSceneObjectIn3D(const E3dScene& rScene, tools::JsonWriter& rWriter,
+                                            double fScaleFactor);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

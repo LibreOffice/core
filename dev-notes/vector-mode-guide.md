@@ -691,6 +691,13 @@ desktop's 3D effects as a dialog that stays open: geometry, shading, light, text
 material, with the preview. The fields follow the selection while the update button is
 pressed; Assign puts the values on the selected 3D objects. The light is moved by dragging it on
 the ball or by the two sliders; dragging the ball elsewhere turns the ball, as on the desktop.
+Where the browser has WebGL 2, it draws both previews itself from the scene the engine sends with
+them, sharp at the pixels of your screen, whether Client 3D (WebGL) is on or not. Dragging a
+selected light or the ball then runs in the browser alone: the preview follows the mouse at once,
+the two sliders go along, and the dialog gets the drag when you let go. Dragging a slider works
+the same way: the light or the ball follows the thumb, and the dialog gets the value it is let go
+at. This holds after switching between ball and cube too. Without WebGL 2 the engine's pictures
+show, and each step of a drag or of a slider waits for the engine.
 
 ### Diagrams
 

@@ -11336,6 +11336,30 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testEffects3DOpenAsDialog)
                              aPreviewShown)
                    != aView.m_aJSDialogActions.end());
 
+    // both previews carry their scene in 3D along with their picture, for a client to draw
+    std::set<std::string> aWithTheirScene;
+    std::function<void(const boost::property_tree::ptree&)> findPreviews
+        = [&](const boost::property_tree::ptree& rNode) {
+              const std::string aId = rNode.get<std::string>("id", "");
+              const auto itScene = rNode.find("scenePrimitive");
+              if (itScene != rNode.not_found()
+                  && itScene->second.get<std::string>("type", "") == "drawinglayer:30"
+                  && itScene->second.get_child_optional("scene3D")
+                  && !itScene->second.get_child("primitives3D").empty())
+                  aWithTheirScene.insert(aId);
+              // the light preview says what a drag in it starts from
+              const auto itState = rNode.find("lightControl");
+              if (itState != rNode.not_found() && !itState->second.get_child("lights").empty())
+                  aWithTheirScene.insert(aId + " drag");
+              for (const auto& rChild : rNode)
+                  findPreviews(rChild.second);
+          };
+    for (const boost::property_tree::ptree& rMessage : aView.m_aJSDialogMessages)
+        findPreviews(rMessage);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aWithTheirScene.count("preview"));
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aWithTheirScene.count("lightpreview"));
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aWithTheirScene.count("lightpreview drag"));
+
     // the same command closes it again
     dispatchCommand(mxComponent, u".uno:Window3D"_ustr, {});
     CPPUNIT_ASSERT(!pFrame->GetChildWindow(nId));

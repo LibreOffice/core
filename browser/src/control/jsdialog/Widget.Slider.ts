@@ -60,10 +60,12 @@ JSDialog.slider = function (
 	});
 
 	// While the thumb is dragged the core gets the value as well, at most every 100 ms, so
-	// what depends on it follows the drag, as on the desktop.
+	// what depends on it follows the drag, as on the desktop. A light preview drawn here follows
+	// it on its own, and the core gets only the value the thumb is let go at.
 	let lastSent = 0;
 	slider.addEventListener('input', () => {
 		if (slider.disabled) return;
+		if (JSDialog.showLightOfSlider(slider)) return;
 		const now = Date.now();
 		if (now - lastSent < 100) return;
 		lastSent = now;

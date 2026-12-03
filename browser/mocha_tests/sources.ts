@@ -214,6 +214,7 @@
 /// <reference path="../src/canvas/vector/Scene3DTexture.ts" />
 /// <reference path="../src/canvas/vector/Triangulator.ts" />
 /// <reference path="../src/canvas/vector/Scene3DPainter.ts" />
+/// <reference path="../src/canvas/vector/LightPreview3D.ts" />
 /// <reference path="../src/canvas/vector/ScenePictures.ts" />
 /// <reference path="../src/canvas/vector/MotionPaths.ts" />
 /// <reference path="../src/canvas/vector/CaptionTail.ts" />
