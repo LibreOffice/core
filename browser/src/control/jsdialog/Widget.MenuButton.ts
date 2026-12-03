@@ -233,8 +233,13 @@ function _menubuttonControl(
 			'unolabel',
 			button,
 		) as HTMLElement;
+		label.id = JSDialog.MakeIdUnique(data.id + '-value');
 		label.innerText = data.text ? data.text : '';
 		window.L.DomUtil.create('i', 'arrow', button);
+
+		const labelledBy = button.getAttribute('aria-labelledby');
+		if (labelledBy && data.text)
+			button.setAttribute('aria-labelledby', labelledBy + ' ' + label.id);
 
 		$(button).click(function () {
 			if (!button.hasAttribute('disabled')) {
