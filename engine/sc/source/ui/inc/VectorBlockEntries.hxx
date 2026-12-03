@@ -1,0 +1,140 @@
+/* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4; fill-column: 100 -*- */
+/*
+ * Copyright the Collabora Office contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+#pragma once
+
+#include <address.hxx>
+#include <rtl/string.hxx>
+#include <sal/types.h>
+#include <svx/VectorPart.hxx>
+#include <tools/color.hxx>
+
+#include <functional>
+#include <map>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace tools
+{
+class JsonWriter;
+}
+
+/// The blocks of cells of a sheet in vector rendering, and the entries they carry: the drawing
+/// objects and the tracked changes, each named by an id and carried by one block.
+namespace sc::vector
+{
+/// A block of cells, by block row and block column.
+using BlockKey = std::pair<sal_Int32, sal_Int32>;
+
+struct EntryState
+{
+    sal_uInt64 mnVersion = 0;
+    /// The JSON of the content, which is compared to see whether the entry changed. Empty for a
+    /// block whose content was dropped.
+    OString maContent;
+    /// The hash of the content, 0 for no content, which decides whether the entry changed after
+    /// its content was dropped.
+    sal_uInt64 mnHash = 0;
+    /// The ids of the text styles that the content names.
+    std::vector<sal_Int32> maTextStyles;
+};
+
+/// The version at which an entry left a block, by block and the id of the entry.
+using RemovedEntries = std::map<std::pair<BlockKey, sal_uInt64>, sal_uInt64>;
+
+/// Give the block a version, when the sheet holds the block and the version is newer than its own.
+using BumpBlock = std::function<void(const BlockKey& rKey, sal_uInt64 nVersion)>;
+
+/// The color as #rrggbb.
+OString colorToHex(const Color& rColor);
+/// Write the first and the last column and row of rCells as startColumn, startRow, endColumn,
+/// and endRow.
+void writeCells(tools::JsonWriter& rWriter, const ScRange& rCells);
+/// The JSON array of the blocks, each with the cells its entries reach.
+OString blockCellsJson(const std::map<BlockKey, ScRange>& rBlockCells);
+/// Write the id, the version, and the content of an entry of a block.
+void writeEntry(tools::JsonWriter& rWriter, sal_uInt64 nId, const EntryState& rEntry);
+/// The ids of the entries that left the block after nFrom.
+std::vector<sal_uInt64> removedEntries(const RemovedEntries& rRemoved, const BlockKey& rKey,
+                                       sal_uInt64 nFrom);
+/// Write the array aName of the ids.
+void writeIds(tools::JsonWriter& rWriter, std::string_view aName,
+              const std::vector<sal_uInt64>& rIds);
+
+/** Make the entries just written in rWritten the ones held in rHeld. An entry has maEntry, maBlock,
+    and maCells. An entry whose content or block changed gets a new version from rVersions, and
+    rBumpBlock gives it to the blocks the entry joined or left. An entry that rWritten does not name
+    left its block, which rRemoved records. rBlocks gets a new version when the blocks that hold
+    entries, each with the cells its entries reach, changed. Return those cells by block. */
+template <class Entries>
+std::map<BlockKey, ScRange> takeWritten(Entries& rHeld, Entries& rWritten, RemovedEntries& rRemoved,
+                                        EntryState& rBlocks, svx::vector::PartVersions& rVersions,
+                                        const BumpBlock& rBumpBlock)
+{
+    for (auto& [nId, rEntry] : rWritten)
+    {
+        rRemoved.erase({ rEntry.maBlock, nId });
+        auto aIterator = rHeld.find(nId);
+        if (aIterator != rHeld.end()
+            && aIterator->second.maEntry.maContent == rEntry.maEntry.maContent
+            && aIterator->second.maBlock == rEntry.maBlock)
+        {
+            // The rest of the entry, such as the cells an object paints over after a change of
+            // row or column sizes, follows without a new version.
+            rEntry.maEntry.mnVersion = aIterator->second.maEntry.mnVersion;
+            aIterator->second = std::move(rEntry);
+            continue;
+        }
+        const sal_uInt64 nVersion = rVersions.countUp();
+        if (aIterator != rHeld.end() && aIterator->second.maBlock != rEntry.maBlock)
+        {
+            // The entry moved to another block, and left the one it was in.
+            rRemoved[{ aIterator->second.maBlock, nId }] = nVersion;
+            rBumpBlock(aIterator->second.maBlock, nVersion);
+        }
+        rEntry.maEntry.mnVersion = nVersion;
+        rBumpBlock(rEntry.maBlock, nVersion);
+        rHeld[nId] = std::move(rEntry);
+    }
+
+    for (auto aIterator = rHeld.begin(); aIterator != rHeld.end();)
+    {
+        if (rWritten.find(aIterator->first) == rWritten.end())
+        {
+            const sal_uInt64 nVersion = rVersions.countUp();
+            rRemoved[{ aIterator->second.maBlock, aIterator->first }] = nVersion;
+            rBumpBlock(aIterator->second.maBlock, nVersion);
+            aIterator = rHeld.erase(aIterator);
+        }
+        else
+            ++aIterator;
+    }
+
+    // Each block that holds entries, with the cells its entries reach.
+    std::map<BlockKey, ScRange> aBlockCells;
+    for (const auto& [nId, rEntry] : rHeld)
+    {
+        auto [aIterator, bInserted] = aBlockCells.try_emplace(rEntry.maBlock, rEntry.maCells);
+        if (!bInserted)
+            aIterator->second.ExtendTo(rEntry.maCells);
+    }
+    OString aBlocks = blockCellsJson(aBlockCells);
+    if (rBlocks.mnVersion == 0 || rBlocks.maContent != aBlocks)
+    {
+        rBlocks.maContent = std::move(aBlocks);
+        rBlocks.mnVersion = rVersions.countUp();
+    }
+    return aBlockCells;
+}
+}
+
+/* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

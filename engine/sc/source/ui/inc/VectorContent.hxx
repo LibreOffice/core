@@ -11,6 +11,9 @@
 
 #pragma once
 
+#include "TrackedChangesContent.hxx"
+#include "VectorBlockEntries.hxx"
+
 #include <address.hxx>
 #include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
 #include <tools/color.hxx>
@@ -95,7 +98,9 @@ drawinglayer::primitive2d::Primitive2DContainer inPlaceContentOf(ScDocShell& rDo
     block has parts: the borders of the whole block, and the other layers of each row. A drawing
     object is named by its unique id and anchored to a cell, in twips from the top-left corner of
     that cell. It travels with the block that holds its anchor cell, and the sheet names the blocks
-    whose objects paint over which cells.
+    whose objects paint over which cells. A tracked change that the change view settings show is
+    named by the number of the change, and travels the same way with the block that holds the first
+    cell of its mark, and the sheet names the blocks whose change marks reach which cells.
 
     The mode of a request names nothing about the content: a sheet is held once for each mode a
     client asks for, so a client gets its answers and pushes in the mode it asked in.
@@ -169,24 +174,13 @@ public:
     virtual void Notify(SfxBroadcaster& rBroadcaster, const SfxHint& rHint) override;
 
 private:
-    using BlockKey = std::pair<sal_Int32, sal_Int32>;
+    using BlockKey = vector::BlockKey;
+    using EntryState = vector::EntryState;
+    using RemovedEntries = vector::RemovedEntries;
 
     /// Every row of a block, as one bit for each row.
     static constexpr sal_uInt64 constAllRows = ~sal_uInt64(0);
     static_assert(constBlockRows == 64, "the rows of a block are bits of a sal_uInt64");
-
-    struct EntryState
-    {
-        sal_uInt64 mnVersion = 0;
-        /// The JSON of the content, which is compared to see whether the entry changed. Empty
-        /// for a block whose content was dropped.
-        OString maContent;
-        /// The hash of the content, 0 for no content, which decides whether the entry changed
-        /// after its content was dropped.
-        sal_uInt64 mnHash = 0;
-        /// The ids of the text styles that the content names.
-        std::vector<sal_Int32> maTextStyles;
-    };
 
     /// The far blocks whose text overflows into a block from one side, and the columns read to
     /// find them. A change in other columns does not change them.
@@ -335,12 +329,15 @@ private:
         /// Row or column sizes changed, which can move objects without an object change hint.
         bool mbSizesChanged = false;
         std::unordered_map<sal_uInt64, ObjectState> maObjects;
-        /// The version at which an object left a block, by block and object id. An object that
-        /// moved to another block left the one it was in.
-        std::map<std::pair<BlockKey, sal_uInt64>, sal_uInt64> maRemovedObjects;
+        /// The objects that left a block. An object that moved to another block left the one it
+        /// was in.
+        RemovedEntries maRemovedObjects;
         std::vector<sal_uInt64> maObjectOrder;
         /// The blocks that hold objects, each with the cells its objects paint over.
         EntryState maObjectBlocks;
+
+        /// The tracked changes shown on the sheet.
+        TrackedChangesContent maTrackedChanges;
 
         EntryState maSheet;
         /// The text edits as they were last pushed.
@@ -488,8 +485,9 @@ private:
     /// the box it paints from the start of that cell in rPaintedPlace.
     OString writeObjectContent(SdrObject& rObject, const ScAddress& rAnchor, ScRange& rCells,
                                tools::Rectangle& rPaintedPlace);
-    /// Give a held block the version of a change to its objects, so it is sent again.
-    static void bumpBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nVersion);
+    /// Gives a held block of the sheet the version of a change to its entries, so the block is
+    /// sent again.
+    static vector::BumpBlock bumpBlockOf(SheetState& rState);
     void resolveSheet(SheetState& rState);
     OString writeTextEdits(SCTAB nTab);
     /// The shape whose text the view edits on the sheet, or nullptr.
@@ -497,13 +495,12 @@ private:
     /// Whether a view edits the text of a shape on the sheet.
     bool anyShapeTextEditOn(SCTAB nTab) const;
 
-    /// Write a block with the parts and objects changed after nFrom, which is all a client holding
-    /// the block at nFrom or later lacks. Add the text styles those parts name to rTextStyles.
+    /// Write a block with the parts, objects, and tracked changes changed after nFrom, which is all
+    /// a client holding the block at nFrom or later lacks. Add the text styles those parts name to
+    /// rTextStyles.
     static void writeBlockEntry(tools::JsonWriter& rWriter, const SheetState& rState,
                                 const BlockKey& rKey, const BlockState& rBlock, sal_uInt64 nFrom,
                                 std::set<sal_Int32>& rTextStyles);
-    static void writeObjectEntry(tools::JsonWriter& rWriter, sal_uInt64 nId,
-                                 const EntryState& rEntry);
 
     ScDocShell& mrDocShell;
     drawinglayer::VectorResourceCache maResources;

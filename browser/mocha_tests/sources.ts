@@ -257,6 +257,7 @@
 /// <reference path="../src/canvas/vector/calc/CalcTyping.ts" />
 /// <reference path="../src/canvas/vector/calc/CalcObjectView.ts" />
 /// <reference path="../src/canvas/vector/calc/CalcBlockPlacement.ts" />
+/// <reference path="../src/canvas/vector/calc/CalcChangeMarks.ts" />
 /// <reference path="../src/canvas/vector/calc/CalcVectorContentSection.ts" />
 /// <reference path="../src/canvas/vector/TextPageVectorSection.ts" />
 /// <reference path="../src/canvas/sections/RenderGeometrySection.ts" />

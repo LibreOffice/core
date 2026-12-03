@@ -14,6 +14,7 @@
  * block primitive is a cell and the twips into it, so a block stays right when the size of a
  * column or a row changes. A block arrives in parts: the borders of the whole block, and the other
  * layers of each row. Drawing objects are in twips from the top-left corner of their anchor cell.
+ * Tracked changes that the change view settings show are ranges of cells.
  */
 
 namespace cool {
@@ -93,6 +94,20 @@ namespace cool {
 		objects?: CalcDrawingEntry[];
 		/// The objects that left the block, by id. Absent from a whole block.
 		removed?: number[];
+		/// The tracked changes of the block that changed. Absent when none did.
+		trackedChanges?: CalcBlockTrackedChanges;
+	}
+
+	/// The tracked changes that an update of a block carries.
+	export interface CalcBlockTrackedChanges {
+		/// True when changed lists every tracked change of the block. An update from version 0
+		/// lists every change too.
+		allChanges: boolean;
+		/// The tracked changes that were added or changed, in the order they were made.
+		changed: CalcChangeEntry[];
+		/// The tracked changes that left the block, by id. Empty in a whole block and when
+		/// allChanges is true.
+		removed: number[];
 	}
 
 	/// A block as the client holds it, with its rectangles as sent, or placed at the zoom of the
@@ -118,6 +133,8 @@ namespace cool {
 		objects: Set<number>;
 		/// The far blocks that draw a merged area into this block, as block row and column.
 		reachingBlocks: Array<[number, number]>;
+		/// The tracked changes whose marks start in the block, by id.
+		changes: Map<number, CalcChangeEntry>;
 	}
 
 	/// The layer is 'back' for an object under the cells, and 'front' or 'internal' for one over.
@@ -130,7 +147,7 @@ namespace cool {
 		anchorRow: number;
 	};
 
-	/// A block that holds objects, with the cells all of them paint over.
+	/// A block that holds objects or tracked changes, with the cells all of them paint over.
 	export interface CalcObjectBlock {
 		blockRow: number;
 		blockColumn: number;
@@ -138,6 +155,42 @@ namespace cool {
 		startRow: number;
 		endColumn: number;
 		endRow: number;
+	}
+
+	/// The tracked changes of a sheet.
+	export interface CalcSheetTrackedChanges {
+		/// All the blocks that hold tracked changes, each with the cells their marks reach.
+		blocks: CalcObjectBlock[];
+	}
+
+	/// A range of cells, its first and last column and row.
+	export interface CalcCellRange {
+		startColumn: number;
+		startRow: number;
+		endColumn: number;
+		endRow: number;
+	}
+
+	/// A tracked change as the change view settings show it. A move between sheets has only one
+	/// of range and from on a sheet.
+	export interface CalcChangeContent {
+		/// 'content', 'insertColumns', 'insertRows', 'insertSheet', 'deleteColumns', 'deleteRows',
+		/// 'deleteSheet', 'move', 'reject', or 'unknown'.
+		type: string;
+		/// The color of the type, or of the author when the type has none.
+		color: string;
+		/// The cells the change put its content into. A deletion is the one row or column where
+		/// the cells were removed.
+		range?: CalcCellRange;
+		/// The cells a move took its content from.
+		from?: CalcCellRange;
+	}
+
+	/// A tracked change, named by the number of the change.
+	export interface CalcChangeEntry {
+		id: number;
+		version: number;
+		content: CalcChangeContent;
 	}
 
 	export interface CalcDrawingEntry {
@@ -189,6 +242,8 @@ namespace cool {
 		objects?: CalcBlockUpdate[];
 		/// The blocks that hold objects, whole, whenever one of them changed.
 		objectBlocks?: CalcObjectBlock[];
+		/// The tracked changes of the sheet, whenever the blocks that hold them changed.
+		trackedChanges?: CalcSheetTrackedChanges;
 		drawOrder?: number[];
 		textEdits?: CalcTextEdit[];
 		/// The font attributes that the cell text of the answer names by id.
@@ -236,6 +291,7 @@ namespace cool {
 		objects: Map<number, CalcDrawingEntry>;
 		drawOrder: number[];
 		objectBlocks: CalcObjectBlock[];
+		changeBlocks: CalcObjectBlock[];
 		textEdits: CalcTextEdit[];
 	}
 
@@ -340,6 +396,15 @@ namespace cool {
 			return undefined;
 		const base = update.from > 0 ? held : undefined;
 
+		// A whole block names all of its changes, and so does an update with allChanges.
+		const trackedChanges = update.trackedChanges;
+		const changes = new Map<number, CalcChangeEntry>(
+			base && !trackedChanges?.allChanges ? base.changes : [],
+		);
+		for (const id of trackedChanges?.removed ?? []) changes.delete(id);
+		for (const change of trackedChanges?.changed ?? [])
+			changes.set(change.id, change);
+
 		const rows = new Map<number, CalcBlockPart<CalcCellRect>>(
 			base ? base.rows : [],
 		);
@@ -389,6 +454,7 @@ namespace cool {
 			// The objects follow in the answer. A whole block names all of its own.
 			objects: new Set(base ? base.objects : []),
 			reachingBlocks: borders?.content.reachingBlocks ?? [],
+			changes,
 		};
 	}
 
@@ -495,6 +561,9 @@ namespace cool {
 		inView: boolean;
 		missing: boolean;
 		distance: number;
+		/// The view shows no cell of the block. An object or a change mark of the block reaches
+		/// into the view.
+		reachesIn?: boolean;
 	}
 
 	/// The order to ask for blocks in: those in view first, nearest the middle first. Of those in

@@ -711,6 +711,7 @@ class CalcVectorManager extends VectorManagerBase {
 				objects: new Map(),
 				drawOrder: [],
 				objectBlocks: [],
+				changeBlocks: [],
 				textEdits: [],
 			};
 			this._sheets.set(key, sheet);
@@ -722,12 +723,14 @@ class CalcVectorManager extends VectorManagerBase {
 	/// earlier queue. A missing block gets a request of its own, so the first one shows as soon
 	/// as the engine has built it, unless the view spans many blocks. direction is the sign of
 	/// the last scroll in x and y, which the stale blocks around the view are refreshed towards
-	/// first, and view the block rows and columns the view spans.
+	/// first, and view the block rows and columns the view spans. around is the blocks that the
+	/// stale blocks are refreshed around, which is the blocks of the view.
 	requestBlocks(
 		part: number,
 		blocks: Array<[number, number]>,
 		direction: [number, number] = [0, 0],
 		view?: { rows: number; columns: number },
+		around: Array<[number, number]> = blocks,
 	): void {
 		if (view) this._view = view;
 		// Before the first status the sheet has no id, so nothing is asked for.
@@ -747,7 +750,7 @@ class CalcVectorManager extends VectorManagerBase {
 			!this._sheetRequested.has(sheetKey) || this._sheetsBehind.has(sheetKey);
 		let refresh = false;
 		if (keys.length === 0 && !needsSheet) {
-			keys.push(...this._staleAround(sheet, sheetKey, blocks, direction));
+			keys.push(...this._staleAround(sheet, sheetKey, around, direction));
 			refresh = keys.length > 0;
 		}
 		this._queue = { sheetKey, keys, refresh };
@@ -1113,6 +1116,7 @@ class CalcVectorManager extends VectorManagerBase {
 				sheet.shifts.push({ ...shift, version: current });
 		// The blocks whose update builds on parts that are not held.
 		const behind = new Set<string>();
+		const stale = new Set(values.stale ?? []);
 		for (const entry of values.objects ?? []) {
 			if (entry.kind !== 'cells') continue;
 			const key = cool.calcBlockKey(entry.blockRow, entry.blockColumn);
@@ -1132,6 +1136,19 @@ class CalcVectorManager extends VectorManagerBase {
 				behind.add(key);
 				continue;
 			}
+			// A push names a block stale when the engine has not rebuilt all of it. If the entry
+			// brings only objects and tracked changes, the cells are as old as the held ones, so
+			// the shift of the push still applies to them. Rows in the entry were rebuilt after
+			// the shift and are already in place.
+			if (
+				pushed &&
+				held &&
+				entry.from > 0 &&
+				stale.has(key) &&
+				!entry.borders &&
+				!entry.rows?.length
+			)
+				block.current = held.current;
 			sheet.blocks.set(key, block);
 			if (clearsStale) sheet.staleBlocks.delete(key);
 			this._resources.replace(
@@ -1168,7 +1185,6 @@ class CalcVectorManager extends VectorManagerBase {
 		// block changed since its base, and a request names each held version. A block older than
 		// the push base may miss a change, and so may a block the answer names stale: it is asked
 		// for again once it is shown.
-		const stale = new Set(values.stale ?? []);
 		for (const [key, block] of sheet.blocks) {
 			if (behind.has(key)) continue;
 			// A block still stale from an earlier push is not current up to this one either.
@@ -1221,6 +1237,8 @@ class CalcVectorManager extends VectorManagerBase {
 				}
 			}
 		}
+		if (values.trackedChanges)
+			sheet.changeBlocks = values.trackedChanges.blocks;
 		if (values.drawOrder) {
 			sheet.drawOrder = values.drawOrder;
 			// An object the order no longer names is gone.

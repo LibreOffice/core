@@ -107,8 +107,6 @@ sal_uInt64 rowBits(SCROW nFirst, SCROW nLast)
 
 bool isBuiltRow(sal_uInt64 nRows, size_t nIndex) { return (nRows >> nIndex) & 1; }
 
-OString colorToHex(const Color& rColor) { return "#" + rColor.AsRGBHexString().toUtf8(); }
-
 std::string_view horizontalName(SvxCellHorJustify eHorizontal)
 {
     switch (eHorizontal)
@@ -229,7 +227,7 @@ bool writeCalcPrimitive(const primitive2d::BasePrimitive2D& rPrimitive, tools::J
             rWriter.put("column", sal_Int32(rMark.getColumn()));
             rWriter.put("row", sal_Int32(rMark.getRow()));
             writeCalcRange("cell", rMark.getCellRange());
-            rWriter.put("color", colorToHex(rMark.getColor()));
+            rWriter.put("color", sc::vector::colorToHex(rMark.getColor()));
             if (rMark.isActive())
                 rWriter.put("active", true);
             return true;
@@ -907,11 +905,17 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
                 rBlock.mnAskedVersion = rBlock.mnVersion;
             }
         }
-        // A whole answer compares every object again, which repairs changes that came without a
-        // hint.
+        // A whole answer compares every object and tracked change again, so a change that came
+        // without a hint shows too.
         if (!bDelta && !bPush)
+        {
             rState.mbObjectsDirty = true;
+            rState.maTrackedChanges.markDirty();
+        }
         resolveObjects(rState);
+        rState.maTrackedChanges.resolve(mrDocShell.GetDocument(), nTab, rState.maVersions,
+                                        bumpBlockOf(rState), [&rState](const BlockKey& rKey)
+                                        { return rState.maBlocks.contains(rKey); });
         resolveSheet(rState);
         aTextEdits = writeTextEdits(nTab);
 
@@ -1060,6 +1064,8 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
 
         if (isNew(rState.maObjectBlocks.mnVersion))
             rWriter.putRaw(Concat2View("\"objectBlocks\": " + rState.maObjectBlocks.maContent));
+        if (isNew(rState.maTrackedChanges.blocksVersion()))
+            rState.maTrackedChanges.writeSheet(rWriter);
 
         if (isNew(rState.maVersions.getOrderVersion()))
         {
@@ -1146,20 +1152,16 @@ void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState
             if (aIterator == rState.maObjects.end() || aIterator->second.maBlock != rKey
                 || aIterator->second.maEntry.mnVersion <= nFrom)
                 continue;
-            writeObjectEntry(rWriter, nId, aIterator->second.maEntry);
+            auto aObject = rWriter.startStruct();
+            rWriter.put("kind", "drawing");
+            vector::writeEntry(rWriter, nId, aIterator->second.maEntry);
         }
     }
     if (nFrom > 0)
-    {
-        auto aRemoved = rWriter.startArray("removed");
-        for (auto aIterator = rState.maRemovedObjects.lower_bound({ rKey, 0 });
-             aIterator != rState.maRemovedObjects.end() && aIterator->first.first == rKey;
-             ++aIterator)
-        {
-            if (aIterator->second > nFrom)
-                rWriter.putSimpleValue(sal_Int64(aIterator->first.second));
-        }
-    }
+        vector::writeIds(rWriter, "removed",
+                         vector::removedEntries(rState.maRemovedObjects, rKey, nFrom));
+
+    rState.maTrackedChanges.writeBlock(rWriter, rKey, nFrom);
 }
 
 void VectorContent::writeObjectOnNoSheet(tools::JsonWriter& rWriter, SCTAB nTab,
@@ -1184,16 +1186,6 @@ void VectorContent::writeObjectOnNoSheet(tools::JsonWriter& rWriter, SCTAB nTab,
     rWriter.put("name", aContent.maName);
     rWriter.put("parent", sal_Int64(0));
     svx::vector::writeEntryGeometry(rWriter, aContent, aProcessor);
-}
-
-void VectorContent::writeObjectEntry(tools::JsonWriter& rWriter, sal_uInt64 nId,
-                                     const EntryState& rEntry)
-{
-    auto aEntry = rWriter.startStruct();
-    rWriter.put("kind", "drawing");
-    rWriter.put("id", sal_Int64(nId));
-    rWriter.put("version", sal_Int64(rEntry.mnVersion));
-    rWriter.putRaw(Concat2View("\"content\": " + rEntry.maContent));
 }
 
 SCROW VectorContent::rowAt(const ScDocument& rDocument, SCTAB nTab, tools::Long nTwips)
@@ -1900,17 +1892,8 @@ void VectorContent::resolveObjects(SheetState& rState)
     rState.mbSizesChanged = false;
     rState.maDirtyObjects.clear();
 
-    struct Written
-    {
-        OString maContent;
-        ScAddress maAnchor;
-        BlockKey maBlock;
-        ScRange maCells;
-        tools::Rectangle maPlace;
-        tools::Rectangle maPaintedPlace;
-    };
     std::vector<sal_uInt64> aOrder;
-    std::unordered_map<sal_uInt64, Written> aContents;
+    std::unordered_map<sal_uInt64, ObjectState> aContents;
     std::vector<cpo::uno::Reference<css::util::XModifyBroadcaster>> aCharts;
 
     const ScDocument& rDocument = mrDocShell.GetDocument();
@@ -1947,30 +1930,28 @@ void VectorContent::resolveObjects(SheetState& rState)
                 // An object that is held, anchored as before, in the same place from its anchor
                 // cell and not marked keeps the content it was written with.
                 auto aHeld = rState.maObjects.find(nId);
+                ObjectState& rWritten = aContents.try_emplace(nId).first->second;
+                rWritten.maAnchor = aAnchor;
+                rWritten.maBlock = aBlock;
+                rWritten.maPlace = aPlace;
                 if (!bAll && aHeld != rState.maObjects.end() && aHeld->second.maAnchor == aAnchor
                     && aHeld->second.maPlace == aPlace && !touchesAny(*pObject, aDirty))
                 {
+                    rWritten.maEntry.maContent = aHeld->second.maEntry.maContent;
+                    rWritten.maPaintedPlace = aHeld->second.maPaintedPlace;
                     // Rows or columns inside the object can have changed size, so that it paints
                     // over other cells.
-                    ScRange aCells = aHeld->second.maCells;
+                    rWritten.maCells = aHeld->second.maCells;
                     if (bSizesChanged)
                     {
                         tools::Rectangle aPainted = aHeld->second.maPaintedPlace;
                         aPainted.Move(aTwipsStart.X(), aTwipsStart.Y());
-                        aCells = cellsOf(rDocument, nTab, aPainted, aAnchor);
+                        rWritten.maCells = cellsOf(rDocument, nTab, aPainted, aAnchor);
                     }
-                    aContents.emplace(nId, Written{ aHeld->second.maEntry.maContent, aAnchor,
-                                                    aBlock, aCells, aPlace,
-                                                    aHeld->second.maPaintedPlace });
                 }
                 else
-                {
-                    ScRange aCells;
-                    tools::Rectangle aPaintedPlace;
-                    OString aContent = writeObjectContent(*pObject, aAnchor, aCells, aPaintedPlace);
-                    aContents.emplace(nId, Written{ std::move(aContent), aAnchor, aBlock, aCells,
-                                                    aPlace, aPaintedPlace });
-                }
+                    rWritten.maEntry.maContent = writeObjectContent(
+                        *pObject, aAnchor, rWritten.maCells, rWritten.maPaintedPlace);
 
                 if (auto* pOle = dynamic_cast<SdrOle2Obj*>(pObject); pOle && pOle->IsChart())
                 {
@@ -1988,101 +1969,24 @@ void VectorContent::resolveObjects(SheetState& rState)
     // A chart that left the sheet is no longer listened to.
     mxChartListener->keepOnly(nTab, aCharts);
 
-    for (auto& [nId, rWritten] : aContents)
-    {
-        rState.maRemovedObjects.erase({ rWritten.maBlock, nId });
-        auto aIterator = rState.maObjects.find(nId);
-        if (aIterator != rState.maObjects.end()
-            && aIterator->second.maEntry.maContent == rWritten.maContent
-            && aIterator->second.maBlock == rWritten.maBlock)
-        {
-            // The cells painted over follow the row and column sizes, without a new version.
-            aIterator->second.maCells = rWritten.maCells;
-            aIterator->second.maPlace = rWritten.maPlace;
-            aIterator->second.maPaintedPlace = rWritten.maPaintedPlace;
-            continue;
-        }
-        const sal_uInt64 nVersion = rState.maVersions.countUp();
-        if (aIterator != rState.maObjects.end() && aIterator->second.maBlock != rWritten.maBlock)
-        {
-            // The object moved to another block, and left the one it was in.
-            rState.maRemovedObjects[{ aIterator->second.maBlock, nId }] = nVersion;
-            bumpBlock(rState, aIterator->second.maBlock, nVersion);
-        }
-        ObjectState& rObject = rState.maObjects[nId];
-        rObject.maEntry.maContent = std::move(rWritten.maContent);
-        rObject.maEntry.mnVersion = nVersion;
-        rObject.maAnchor = rWritten.maAnchor;
-        rObject.maBlock = rWritten.maBlock;
-        rObject.maCells = rWritten.maCells;
-        rObject.maPlace = rWritten.maPlace;
-        rObject.maPaintedPlace = rWritten.maPaintedPlace;
-        bumpBlock(rState, rWritten.maBlock, nVersion);
-    }
-
-    for (auto aIterator = rState.maObjects.begin(); aIterator != rState.maObjects.end();)
-    {
-        if (aContents.find(aIterator->first) == aContents.end())
-        {
-            const sal_uInt64 nVersion = rState.maVersions.countUp();
-            rState.maRemovedObjects[{ aIterator->second.maBlock, aIterator->first }] = nVersion;
-            bumpBlock(rState, aIterator->second.maBlock, nVersion);
-            aIterator = rState.maObjects.erase(aIterator);
-        }
-        else
-            ++aIterator;
-    }
+    vector::takeWritten(rState.maObjects, aContents, rState.maRemovedObjects, rState.maObjectBlocks,
+                        rState.maVersions, bumpBlockOf(rState));
 
     if (aOrder != rState.maObjectOrder || rState.maVersions.getOrderVersion() == 0)
     {
         rState.maObjectOrder = std::move(aOrder);
         rState.maVersions.countUpOrder();
     }
-
-    // The blocks with objects, each with the cells all its objects paint over, so a client can
-    // ask for the blocks whose objects reach into its view.
-    std::map<BlockKey, ScRange> aBlockCells;
-    for (const auto& [nId, rObject] : rState.maObjects)
-    {
-        auto [aIterator, bInserted] = aBlockCells.try_emplace(rObject.maBlock, rObject.maCells);
-        if (!bInserted)
-            aIterator->second.ExtendTo(rObject.maCells);
-    }
-    OString aBlocks;
-    {
-        tools::JsonWriter aWriter;
-        {
-            auto aArray = aWriter.startArray("blocks");
-            for (const auto& [rKey, rCells] : aBlockCells)
-            {
-                auto aEntry = aWriter.startStruct();
-                aWriter.put("blockRow", rKey.first);
-                aWriter.put("blockColumn", rKey.second);
-                aWriter.put("startColumn", sal_Int32(rCells.aStart.Col()));
-                aWriter.put("startRow", sal_Int32(rCells.aStart.Row()));
-                aWriter.put("endColumn", sal_Int32(rCells.aEnd.Col()));
-                aWriter.put("endRow", sal_Int32(rCells.aEnd.Row()));
-            }
-        }
-        // The array alone travels, as the value of "objectBlocks".
-        const OString aDocument = aWriter.finishAndGetAsOString();
-        const sal_Int32 nStart = aDocument.indexOf('[');
-        const sal_Int32 nEnd = aDocument.lastIndexOf(']');
-        aBlocks
-            = nStart >= 0 && nEnd >= nStart ? aDocument.copy(nStart, nEnd - nStart + 1) : "[]"_ostr;
-    }
-    if (rState.maObjectBlocks.mnVersion == 0 || rState.maObjectBlocks.maContent != aBlocks)
-    {
-        rState.maObjectBlocks.maContent = std::move(aBlocks);
-        rState.maObjectBlocks.mnVersion = rState.maVersions.countUp();
-    }
 }
 
-void VectorContent::bumpBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nVersion)
+vector::BumpBlock VectorContent::bumpBlockOf(SheetState& rState)
 {
-    auto aIterator = rState.maBlocks.find(rKey);
-    if (aIterator != rState.maBlocks.end())
-        aIterator->second.mnVersion = std::max(aIterator->second.mnVersion, nVersion);
+    return [&rState](const BlockKey& rKey, sal_uInt64 nVersion)
+    {
+        auto aIterator = rState.maBlocks.find(rKey);
+        if (aIterator != rState.maBlocks.end())
+            aIterator->second.mnVersion = std::max(aIterator->second.mnVersion, nVersion);
+    };
 }
 
 OString VectorContent::writeObjectContent(SdrObject& rObject, const ScAddress& rAnchor,
@@ -2142,10 +2046,10 @@ void VectorContent::resolveSheet(SheetState& rState)
     aWriter.put("name", aName);
     // A sheet laid out right to left is built left to right, and the client mirrors it.
     aWriter.put("rtl", rDocument.IsLayoutRTL(nTab));
-    aWriter.put("backdrop", colorToHex(rColors.GetColorValue(svtools::DOCCOLOR).nColor));
+    aWriter.put("backdrop", vector::colorToHex(rColors.GetColorValue(svtools::DOCCOLOR).nColor));
     const Color aTabColor = rDocument.GetTabBgColor(nTab);
     if (aTabColor != COL_AUTO)
-        aWriter.put("tabColor", colorToHex(aTabColor));
+        aWriter.put("tabColor", vector::colorToHex(aTabColor));
     OString aContent = aWriter.finishAndGetAsOString();
 
     if (rState.maSheet.mnVersion != 0 && rState.maSheet.maContent == aContent)
@@ -2422,7 +2326,7 @@ OString VectorContent::writeTextEdits(SCTAB nTab)
             aWriter.put("row", sal_Int32(oEdit->mnStartRow));
             aWriter.put("endColumn", sal_Int32(oEdit->mnEndColumn));
             aWriter.put("endRow", sal_Int32(oEdit->mnEndRow));
-            aWriter.put("background", colorToHex(oEdit->maBackground));
+            aWriter.put("background", vector::colorToHex(oEdit->maBackground));
 
             Primitive2dJsonProcessor aProcessor(aWriter);
             aProcessor.setScaleFactor(1.0);
@@ -2592,6 +2496,8 @@ void VectorContent::documentHint(const SfxHint& rHint)
                 {
                     if (eParts & PaintPartFlags::Objects)
                         pState->mbObjectsDirty = true;
+                    if (pState->maTrackedChanges.paintReaches(aRange, rDocument))
+                        pState->maTrackedChanges.markDirty();
                     // After a change of row or column sizes the engine moves and resizes the
                     // objects anchored to cells without an object change hint, and an object
                     // anchored to the page now lies over other cells.
@@ -2703,6 +2609,7 @@ void VectorContent::sheetListChanged()
             rBlock.moFromRight.reset();
         }
         rState.mbObjectsDirty = true;
+        rState.maTrackedChanges.markDirty();
         KitHelper::notifyVectorPartChanged(&mrDocShell, rState.maPartId, constCellPositionsMode);
     }
 }

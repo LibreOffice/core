@@ -34,6 +34,7 @@
 /// <reference path="./helper/requestCleanup.ts" />
 /// <reference path="./helper/liveHandles.ts" />
 /// <reference path="./helper/SocketRecorder.ts" />
+/// <reference path="./helper/calcTrackedChanges.ts" />
 /// <reference path="./helper/rectUtil.ts" />
 /// <reference path="./helper/Events.ts"/>
 /// <reference path="./helper/util.ts"/>
@@ -130,6 +131,7 @@
 /// <reference path="./CalcBlockUpdate.test.ts" />
 /// <reference path="./CalcBlockPlacement.test.ts" />
 /// <reference path="./CalcHeldBlocks.test.ts" />
+/// <reference path="./CalcChangeMarks.test.ts" />
 /// <reference path="./CalcVectorManager.test.ts" />
 /// <reference path="./LocalCellCursor.test.ts" />
 /// <reference path="./CloneInteraction.test.ts" />

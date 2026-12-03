@@ -893,8 +893,10 @@ $(eval $(call gb_Library_add_exception_objects,sc,\
     sc/source/ui/unoobj/targuno \
     sc/source/ui/unoobj/textuno \
     sc/source/ui/unoobj/tokenuno \
+    sc/source/ui/unoobj/TrackedChangesContent \
     sc/source/ui/unoobj/unodoc \
     sc/source/ui/unoobj/unoreflist \
+    sc/source/ui/unoobj/VectorBlockEntries \
     sc/source/ui/unoobj/VectorContent \
     sc/source/ui/unoobj/viewuno \
     sc/source/ui/unoobj/warnpassword \
@@ -947,6 +949,7 @@ $(eval $(call gb_Library_add_exception_objects,sc,\
     sc/source/ui/view/select \
     sc/source/ui/view/selectionstate \
     sc/source/ui/view/SheetInventory \
+    sc/source/ui/view/ShownChanges \
     sc/source/ui/view/SparklineShell \
     sc/source/ui/view/spelldialog \
     sc/source/ui/view/spelleng \

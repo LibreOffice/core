@@ -180,6 +180,90 @@ describe('calcUpdatedBlock', function () {
 		nodeassert.strictEqual(block?.rows.has(0), false);
 	});
 
+	// A tracked change of one cell, at the version given.
+	function change(
+		id: number,
+		version: number,
+		row: number,
+	): cool.CalcChangeEntry {
+		return calcTrackedChange(id, version, 'content', {
+			startColumn: 0,
+			startRow: row,
+			endColumn: 0,
+			endRow: row,
+		});
+	}
+	const tracked = calcTrackedChanges;
+
+	function changeIds(
+		block: cool.CalcBlockEntry<cool.CalcCellRect> | undefined,
+	) {
+		return Array.from(block?.changes.keys() ?? []).sort((a, b) => a - b);
+	}
+
+	it('holds the tracked changes that a whole block names, and only those', function () {
+		const held = cool.calcUpdatedBlock(
+			undefined,
+			{
+				...update(0, 5, []),
+				trackedChanges: tracked([change(1, 5, 0), change(2, 5, 1)]),
+			},
+			5,
+		);
+		const block = cool.calcUpdatedBlock(
+			held,
+			{ ...update(0, 7, []), trackedChanges: tracked([change(3, 7, 2)]) },
+			7,
+		);
+
+		nodeassert.deepStrictEqual(changeIds(held), [1, 2]);
+		nodeassert.deepStrictEqual(changeIds(block), [3]);
+	});
+
+	it('keeps the tracked changes that an update leaves out, and drops the removed ones', function () {
+		const held = cool.calcUpdatedBlock(
+			undefined,
+			{
+				...update(0, 5, []),
+				trackedChanges: tracked([change(1, 5, 0), change(2, 5, 1)]),
+			},
+			5,
+		);
+		const block = cool.calcUpdatedBlock(
+			held,
+			{
+				...update(5, 7, []),
+				trackedChanges: tracked([change(3, 7, 2), change(2, 7, 4)], [1]),
+			},
+			7,
+		);
+
+		nodeassert.deepStrictEqual(changeIds(block), [2, 3]);
+		nodeassert.strictEqual(block?.changes.get(2)?.content.range?.startRow, 4);
+		nodeassert.deepStrictEqual(changeIds(held), [1, 2]);
+	});
+
+	it('holds only the tracked changes that an update with all changes names', function () {
+		const held = cool.calcUpdatedBlock(
+			undefined,
+			{
+				...update(0, 5, []),
+				trackedChanges: tracked([change(1, 5, 0), change(2, 5, 1)]),
+			},
+			5,
+		);
+		const block = cool.calcUpdatedBlock(
+			held,
+			{
+				...update(5, 7, []),
+				trackedChanges: tracked([change(3, 7, 2)], [], true),
+			},
+			7,
+		);
+
+		nodeassert.deepStrictEqual(changeIds(block), [3]);
+	});
+
 	it('leaves the block held as it was', function () {
 		const held = cool.calcUpdatedBlock(
 			undefined,
@@ -362,6 +446,7 @@ describe('calcBlockWithoutCellText', function () {
 			]),
 			objects: new Set(),
 			reachingBlocks: [],
+			changes: new Map(),
 			content: { bounds: { x: 0, y: 0, width: 1, height: 1 }, layers: {} },
 		};
 	}
@@ -424,6 +509,7 @@ describe('calcTextStrips', function () {
 			rows: new Map(rows),
 			objects: new Set(),
 			reachingBlocks: [],
+			changes: new Map(),
 			content: { bounds: { x: 0, y: 0, width: 100, height: 100 }, layers: {} },
 		};
 	}

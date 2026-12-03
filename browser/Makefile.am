@@ -779,6 +779,7 @@ COOL_JS_LST =\
 	src/canvas/vector/calc/CalcTyping.ts \
 	src/canvas/vector/calc/CalcObjectView.ts \
 	src/canvas/vector/calc/CalcBlockPlacement.ts \
+	src/canvas/vector/calc/CalcChangeMarks.ts \
 	src/canvas/vector/calc/CalcVectorContentSection.ts \
 	src/canvas/vector/TextPageVectorSection.ts \
 	src/canvas/sections/AutoFillBaseSection.ts \

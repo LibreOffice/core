@@ -505,6 +505,38 @@ describe('CalcVectorManager requests', function () {
 		nodeassert.deepStrictEqual(blocksAsked(), ['0:0', '2:0', '9:0', '2:0:1']);
 	});
 
+	it('refreshes the stale blocks around the view, not those towards a block held for a mark', function () {
+		// Hold blocks 0:0, 4:0, 9:0 and 10:0, then a push names 4:0 and 10:0 stale.
+		for (const blockRow of [0, 4, 9, 10]) {
+			manager.requestBlocks(0, [[blockRow, 0]]);
+			const ids = requestIds();
+			manager.handleVectorPrimitives(
+				answer(0, ids[ids.length - 1], [wholeBlock(blockRow, 0)]),
+			);
+		}
+		const push = answer(0, 0, []);
+		push.type = 'vectorprimitivesdelta';
+		push.version = 2;
+		push.from = 1;
+		push.stale = ['4:0', '10:0'];
+		delete (push as any).requestId;
+		manager.handleVectorPrimitives(push);
+
+		// The view shows block 9:0, and a mark of block 0:0 reaches into it. Block 10:0 is near
+		// the view. Block 4:0 lies between the two blocks, far from the view.
+		manager.requestBlocks(
+			0,
+			[
+				[9, 0],
+				[0, 0],
+			],
+			[0, 0],
+			undefined,
+			[[9, 0]],
+		);
+		nodeassert.deepStrictEqual(blocksAsked().slice(4), ['10:0:1']);
+	});
+
 	it('refreshes the stale blocks the view scrolls towards first, and further', function () {
 		// The view shows block 5:0. Blocks 3:0 above it and 7:0 and 10:0 below it are stale.
 		for (const blockRow of [5, 3, 7, 10]) {
@@ -612,6 +644,155 @@ describe('CalcVectorManager requests', function () {
 			0,
 		);
 		nodeassert.strictEqual(sheet.shifts.length, 0);
+	});
+
+	it('places a stale block by the shift of the push that brings its tracked changes', function () {
+		// Hold block 2:0 with a tracked change at row 150.
+		const cellAt = (row: number): cool.CalcCellRange => ({
+			startColumn: 0,
+			startRow: row,
+			endColumn: 0,
+			endRow: row,
+		});
+		manager.requestBlocks(0, [[2, 0]]);
+		manager.handleVectorPrimitives(
+			answer(0, requestIds()[0], [
+				{
+					...wholeBlock(2, 0),
+					trackedChanges: calcTrackedChanges([
+						calcTrackedChange(1, 1, 'content', cellAt(150)),
+					]),
+				},
+			]),
+		);
+
+		// Rows were inserted above. The engine has not built the block again, so the push names
+		// it stale, and brings only its change, which moved with the rows.
+		const push = answer(0, 0, [
+			{
+				...wholeBlock(2, 0),
+				version: 2,
+				from: 1,
+				trackedChanges: calcTrackedChanges([
+					calcTrackedChange(1, 2, 'content', cellAt(153)),
+				]),
+			},
+		]);
+		push.type = 'vectorprimitivesdelta';
+		push.version = 2;
+		push.from = 1;
+		push.stale = ['2:0'];
+		push.shifts = [{ axis: 'rows', at: 100, by: 3, across: [0, 16383] }];
+		delete (push as any).requestId;
+		manager.handleVectorPrimitives(push);
+
+		// The change is where the engine has it, and the cells held predate the shift.
+		const sheet = manager.getSheet(0)!;
+		const block = sheet.blocks.get('2:0')!;
+		nodeassert.strictEqual(block.changes.get(1)?.content.range?.startRow, 153);
+		nodeassert.strictEqual(manager.blockShifts(sheet, block).length, 1);
+		nodeassert.strictEqual(sheet.staleBlocks.has('2:0'), true);
+
+		// The block is asked for from the version its cells were built at.
+		manager.requestBlocks(0, [[2, 0]]);
+		nodeassert.deepStrictEqual(blocksAsked(), ['2:0', '2:0:1']);
+	});
+
+	it('places the rows a stale block brings rebuilt where the engine has them', function () {
+		manager.requestBlocks(0, [[2, 0]]);
+		manager.handleVectorPrimitives(
+			answer(0, requestIds()[0], [wholeBlock(2, 0)]),
+		);
+
+		// Rows were inserted above, and the engine built some rows of the block again for another
+		// view, after the shift. The push names the block stale and brings those rows.
+		const push = answer(0, 0, [
+			{
+				...wholeBlock(2, 0),
+				version: 2,
+				from: 1,
+				rows: [{ row: 153, version: 2, content: { layers: { text: [] } } }],
+			},
+		]);
+		push.type = 'vectorprimitivesdelta';
+		push.version = 2;
+		push.from = 1;
+		push.stale = ['2:0'];
+		push.shifts = [{ axis: 'rows', at: 100, by: 3, across: [0, 16383] }];
+		delete (push as any).requestId;
+		manager.handleVectorPrimitives(push);
+
+		// The rows are not moved by the shift again.
+		const sheet = manager.getSheet(0)!;
+		const block = sheet.blocks.get('2:0')!;
+		nodeassert.strictEqual(block.rows.has(153), true);
+		nodeassert.deepStrictEqual(manager.blockShifts(sheet, block), []);
+		nodeassert.strictEqual(sheet.staleBlocks.has('2:0'), true);
+	});
+
+	it('shows no tracked change that left a stale block out of view', function () {
+		// Hold block 0:0 with a change in A1 and an inserted column C, whose mark runs down the
+		// whole sheet.
+		const cellA1 = { startColumn: 0, startRow: 0, endColumn: 0, endRow: 0 };
+		const columnC = {
+			startColumn: 2,
+			startRow: 0,
+			endColumn: 2,
+			endRow: 1048575,
+		};
+		const marks = (cells: cool.CalcCellRange): cool.CalcObjectBlock => ({
+			blockRow: 0,
+			blockColumn: 0,
+			...cells,
+		});
+		manager.requestBlocks(0, [[0, 0]]);
+		const first = answer(0, requestIds()[0], [
+			{
+				...wholeBlock(0, 0),
+				trackedChanges: calcTrackedChanges([
+					calcTrackedChange(1, 1, 'content', cellA1),
+					calcTrackedChange(2, 1, 'insertColumns', columnC),
+				]),
+			},
+		]);
+		first.trackedChanges = {
+			blocks: [
+				marks({ startColumn: 0, startRow: 0, endColumn: 2, endRow: 1048575 }),
+			],
+		};
+		manager.handleVectorPrimitives(first);
+		const sheet = manager.getSheet(0)!;
+		const shown = () =>
+			cool.CalcChangeMarks.changesOf(sheet).map((entry) => entry.id);
+		nodeassert.deepStrictEqual(shown(), [1, 2]);
+
+		// A push names the block stale. No view shows it, so it is not asked for again.
+		const stale = answer(0, 0, []);
+		stale.type = 'vectorprimitivesdelta';
+		stale.version = 2;
+		stale.from = 1;
+		stale.stale = ['0:0'];
+		delete (stale as any).requestId;
+		manager.handleVectorPrimitives(stale);
+
+		// The inserted column is accepted. The push builds on the previous push, which the stale
+		// block did not take. It names the cells that the marks of the block still reach.
+		const accepted = answer(0, 0, [
+			{
+				...wholeBlock(0, 0),
+				version: 3,
+				from: 2,
+				trackedChanges: calcTrackedChanges([], [2]),
+			},
+		]);
+		accepted.type = 'vectorprimitivesdelta';
+		accepted.version = 3;
+		accepted.from = 2;
+		accepted.trackedChanges = { blocks: [marks(cellA1)] };
+		delete (accepted as any).requestId;
+		manager.handleVectorPrimitives(accepted);
+
+		nodeassert.deepStrictEqual(shown(), [1]);
 	});
 
 	it('asks for a few missing blocks in one request when the view spans many blocks', function () {

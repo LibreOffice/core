@@ -31,6 +31,7 @@
 
 #include <attrib.hxx>
 #include <cellmergeoption.hxx>
+#include <chgtrack.hxx>
 #include <columnspanset.hxx>
 #include <docfunc.hxx>
 #include <docsh.hxx>
@@ -298,19 +299,30 @@ std::vector<std::vector<int>> gridCoverAreas(const boost::property_tree::ptree& 
     return aAreas;
 }
 
+/// The whole-block parts of a response that belong to the block at nBlockRow and nBlockColumn.
+std::vector<boost::property_tree::ptree> cellsBlocksAt(const boost::property_tree::ptree& rResponse,
+                                                       int nBlockRow, int nBlockColumn)
+{
+    std::vector<boost::property_tree::ptree> aBlocks;
+    for (const auto& rObject : rResponse.get_child("objects"))
+    {
+        if (rObject.second.get<std::string>("kind") == "cells"
+            && rObject.second.get<int>("blockRow") == nBlockRow
+            && rObject.second.get<int>("blockColumn") == nBlockColumn)
+            aBlocks.push_back(rObject.second);
+    }
+    return aBlocks;
+}
+
 /// The far blocks that the whole-block part of a block names as drawing into it, each as
 /// "row:column".
 std::set<std::string> reachingBlocksOf(const boost::property_tree::ptree& rResponse, int nBlockRow,
                                        int nBlockColumn)
 {
     std::set<std::string> aBlocks;
-    for (const auto& rObject : rResponse.get_child("objects"))
+    for (const auto& rObject : cellsBlocksAt(rResponse, nBlockRow, nBlockColumn))
     {
-        if (rObject.second.get<std::string>("kind") != "cells"
-            || rObject.second.get<int>("blockRow") != nBlockRow
-            || rObject.second.get<int>("blockColumn") != nBlockColumn)
-            continue;
-        if (auto oBlocks = rObject.second.get_child_optional("borders.content.reachingBlocks"))
+        if (auto oBlocks = rObject.get_child_optional("borders.content.reachingBlocks"))
         {
             for (const auto& rBlock : *oBlocks)
                 aBlocks.insert(rBlock.second.front().second.get_value<std::string>() + ":"
@@ -1277,6 +1289,265 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorKeptObjectCoversRowsAfterRo
     // Row 42 follows row 19 now, and the end of the object lies in row 43.
     CPPUNIT_ASSERT(aUpdate.get_child_optional("objectBlocks"));
     CPPUNIT_ASSERT_EQUAL(SCROW(42), lastCoveredRow(aUpdate));
+}
+
+namespace
+{
+/// The entries of the tracked changes added or changed in the block of a response.
+std::vector<boost::property_tree::ptree> changeEntries(const boost::property_tree::ptree& rResponse,
+                                                       int nBlockRow, int nBlockColumn)
+{
+    std::vector<boost::property_tree::ptree> aEntries;
+    for (const auto& rBlock : cellsBlocksAt(rResponse, nBlockRow, nBlockColumn))
+    {
+        if (const auto oChanged = rBlock.get_child_optional("trackedChanges.changed"))
+        {
+            for (const auto& rChange : *oChanged)
+                aEntries.push_back(rChange.second);
+        }
+    }
+    return aEntries;
+}
+
+/// The numbers of the tracked changes that left the block, in a push.
+std::vector<sal_Int64> removedChangeIds(const boost::property_tree::ptree& rPush, int nBlockRow,
+                                        int nBlockColumn)
+{
+    std::vector<sal_Int64> aIds;
+    for (const auto& rBlock : cellsBlocksAt(rPush, nBlockRow, nBlockColumn))
+    {
+        if (const auto oRemoved = rBlock.get_child_optional("trackedChanges.removed"))
+        {
+            for (const auto& rId : *oRemoved)
+                aIds.push_back(rId.second.get_value<sal_Int64>());
+        }
+    }
+    return aIds;
+}
+
+boost::property_tree::ptree pushCellPositions(ScModelObj* pModelObj)
+{
+    tools::JsonWriter aWriter;
+    pModelObj->pushVectorPrimitivesDelta(aWriter, partIdOf(pModelObj, 0),
+                                         sc::VectorContent::constCellPositionsMode);
+    const OString aJson = aWriter.finishAndGetAsOString();
+    if (aJson == tools::JsonWriter::EMPTY_DOCUMENT)
+        return {};
+    return parseJson(aJson);
+}
+
+/// Record the changes made to the document from here on.
+void recordChanges(const cpo::uno::Reference<css::lang::XComponent>& xComponent)
+{
+    unotest::MacrosTest::dispatchCommand(
+        xComponent, u".uno:TraceChangeMode"_ustr,
+        { comphelper::makePropertyValue(u"TraceChangeMode"_ustr, true) });
+}
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorTrackedChangeTravelsWithItsBlock)
+{
+    // A tracked change of a cell is sent with the block of the cell, with the cell it changed, and
+    // the sheet names the cells that the changes of the block reach. Once the change is accepted
+    // it is no longer shown, and a push takes it out of the block.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    recordChanges(mxComponent);
+    setCellString(*pDocShell, 1, 2, u"Changed"_ustr);
+    const ScChangeTrack* pTrack = pDocShell->GetDocument().GetChangeTrack();
+    CPPUNIT_ASSERT(pTrack);
+    CPPUNIT_ASSERT(pTrack->GetFirst());
+    const sal_Int64 nId = pTrack->GetFirst()->GetActionNumber();
+
+    const boost::property_tree::ptree aFirst
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    const std::vector<boost::property_tree::ptree> aChanges = changeEntries(aFirst, 0, 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aChanges.size());
+    CPPUNIT_ASSERT_EQUAL(nId, aChanges[0].get<sal_Int64>("id"));
+    const boost::property_tree::ptree& rContent = aChanges[0].get_child("content");
+    CPPUNIT_ASSERT_EQUAL(std::string("content"), rContent.get<std::string>("type"));
+    CPPUNIT_ASSERT_EQUAL(1, rContent.get<int>("range.startColumn"));
+    CPPUNIT_ASSERT_EQUAL(2, rContent.get<int>("range.startRow"));
+    CPPUNIT_ASSERT_EQUAL(1, rContent.get<int>("range.endColumn"));
+    CPPUNIT_ASSERT_EQUAL(2, rContent.get<int>("range.endRow"));
+    CPPUNIT_ASSERT(!rContent.get_child_optional("from"));
+
+    const boost::property_tree::ptree& rReach = aFirst.get_child("trackedChanges.blocks");
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rReach.size());
+    CPPUNIT_ASSERT_EQUAL(2, rReach.front().second.get<int>("endRow"));
+
+    dispatchCommand(mxComponent, u".uno:AcceptAllTrackedChanges"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    const std::vector<sal_Int64> aRemoved = removedChangeIds(aPush, 0, 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aRemoved.size());
+    CPPUNIT_ASSERT_EQUAL(nId, aRemoved[0]);
+    CPPUNIT_ASSERT(aPush.get_child("trackedChanges.blocks").empty());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorTrackedChangeOfMergedCellCoversTheArea)
+{
+    // A tracked change of the first cell of a merged area shows around the whole area.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScCellMergeOption aMerge(1, 1, 3, 3);
+    aMerge.maTabs.insert(0);
+    pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+    recordChanges(mxComponent);
+    setCellString(*pDocShell, 1, 1, u"Changed"_ustr);
+
+    const boost::property_tree::ptree aAnswer
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    const std::vector<boost::property_tree::ptree> aChanges = changeEntries(aAnswer, 0, 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aChanges.size());
+    const boost::property_tree::ptree& rContent = aChanges[0].get_child("content");
+    CPPUNIT_ASSERT_EQUAL(1, rContent.get<int>("range.startColumn"));
+    CPPUNIT_ASSERT_EQUAL(1, rContent.get<int>("range.startRow"));
+    CPPUNIT_ASSERT_EQUAL(3, rContent.get<int>("range.endColumn"));
+    CPPUNIT_ASSERT_EQUAL(3, rContent.get<int>("range.endRow"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorTrackedRowDeletionIsOneRow)
+{
+    // A tracked deletion of a row shows at the one row where the cells were removed.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    recordChanges(mxComponent);
+    pDocShell->GetDocFunc().DeleteCells(ScRange(0, 3, 0, rDocument.MaxCol(), 3, 0), nullptr,
+                                        DelCellCmd::Rows, /*bApi*/ true);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(rDocument.GetChangeTrack());
+    CPPUNIT_ASSERT(rDocument.GetChangeTrack()->GetFirst());
+
+    const boost::property_tree::ptree aAnswer
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    const std::vector<boost::property_tree::ptree> aChanges = changeEntries(aAnswer, 0, 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aChanges.size());
+    const boost::property_tree::ptree& rContent = aChanges[0].get_child("content");
+    CPPUNIT_ASSERT_EQUAL(std::string("deleteRows"), rContent.get<std::string>("type"));
+    CPPUNIT_ASSERT_EQUAL(3, rContent.get<int>("range.startRow"));
+    CPPUNIT_ASSERT_EQUAL(3, rContent.get<int>("range.endRow"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorTrackedChangeFollowsItsCellIntoTheNextBlock)
+{
+    // A tracked change whose cell moves into another block leaves the block it was in and joins
+    // the other one.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    recordChanges(mxComponent);
+    // The last row but one of the first block.
+    setCellString(*pDocShell, 1, 62, u"Changed"_ustr);
+    const sal_Int64 nId = rDocument.GetChangeTrack()->GetLast()->GetActionNumber();
+    requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0,1:0");
+
+    CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertCells(ScRange(0, 0, 0, rDocument.MaxCol(), 1, 0),
+                                                       nullptr, INS_INSROWS_BEFORE, true, true));
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    const std::vector<sal_Int64> aRemoved = removedChangeIds(aPush, 0, 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aRemoved.size());
+    CPPUNIT_ASSERT_EQUAL(nId, aRemoved[0]);
+    const std::vector<boost::property_tree::ptree> aChanges = changeEntries(aPush, 1, 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aChanges.size());
+    CPPUNIT_ASSERT_EQUAL(nId, aChanges[0].get<sal_Int64>("id"));
+    CPPUNIT_ASSERT_EQUAL(64, aChanges[0].get<int>("content.range.startRow"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorTrackedMoveShowsAtBothPlaces)
+{
+    // A tracked move travels with the block of the cells it moved the content to, and the sheet
+    // names that block for the cells it took the content from too.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    setCellString(*pDocShell, 1, 1, u"Moved"_ustr);
+    recordChanges(mxComponent);
+    CPPUNIT_ASSERT(pDocShell->GetDocFunc().MoveBlock(ScRange(1, 1, 0, 1, 1, 0),
+                                                     ScAddress(1, 100, 0), /*bCut*/ true,
+                                                     /*bRecord*/ true, /*bPaint*/ true,
+                                                     /*bApi*/ true));
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aAnswer
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0,1:0");
+    CPPUNIT_ASSERT(changeEntries(aAnswer, 0, 0).empty());
+    const std::vector<boost::property_tree::ptree> aChanges = changeEntries(aAnswer, 1, 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aChanges.size());
+    const boost::property_tree::ptree& rContent = aChanges[0].get_child("content");
+    CPPUNIT_ASSERT_EQUAL(std::string("move"), rContent.get<std::string>("type"));
+    CPPUNIT_ASSERT_EQUAL(100, rContent.get<int>("range.startRow"));
+    CPPUNIT_ASSERT_EQUAL(1, rContent.get<int>("from.startRow"));
+
+    const boost::property_tree::ptree& rReach = aAnswer.get_child("trackedChanges.blocks");
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rReach.size());
+    CPPUNIT_ASSERT_EQUAL(1, rReach.front().second.get<int>("blockRow"));
+    CPPUNIT_ASSERT_EQUAL(1, rReach.front().second.get<int>("startRow"));
+    CPPUNIT_ASSERT_EQUAL(100, rReach.front().second.get<int>("endRow"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorNewTrackedChangeFarFromTheOthersIsPushed)
+{
+    // A change recorded away from the marks already shown is pushed with its block.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    recordChanges(mxComponent);
+    setCellString(*pDocShell, 1, 2, u"First"_ustr);
+    requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0,1:0");
+
+    setCellString(*pDocShell, 1, 100, u"Second"_ustr);
+    const sal_Int64 nId = pDocShell->GetDocument().GetChangeTrack()->GetLast()->GetActionNumber();
+
+    const std::vector<boost::property_tree::ptree> aChanges
+        = changeEntries(pushCellPositions(pModelObj), 1, 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aChanges.size());
+    CPPUNIT_ASSERT_EQUAL(nId, aChanges[0].get<sal_Int64>("id"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorBlockLeftByManyChangesSendsAllItsChanges)
+{
+    // When more tracked changes leave a block than it keeps records of, a client that holds the
+    // block from before gets the full list of its changes. After every change is accepted, that
+    // list is empty.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    recordChanges(mxComponent);
+    // The changes fill two columns of the first block.
+    const size_t nChanges = sc::TrackedChangesContent::constKeptRemovedChanges + 1;
+    for (size_t nChange = 0; nChange < nChanges; ++nChange)
+        setCellString(*pDocShell, SCCOL(nChange % 2), SCROW(nChange / 2), u"Changed"_ustr);
+
+    const boost::property_tree::ptree aFirst
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    CPPUNIT_ASSERT_EQUAL(nChanges, changeEntries(aFirst, 0, 0).size());
+    const sal_Int64 nVersion = blockVersion(aFirst);
+    const std::string aEpoch = aFirst.get<std::string>("epoch");
+
+    dispatchCommand(mxComponent, u".uno:AcceptAllTrackedChanges"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    auto checkAllChanges = [](const boost::property_tree::ptree& rResponse)
+    {
+        const std::vector<boost::property_tree::ptree> aBlocks = cellsBlocksAt(rResponse, 0, 0);
+        CPPUNIT_ASSERT_EQUAL(size_t(1), aBlocks.size());
+        CPPUNIT_ASSERT(aBlocks[0].get<bool>("trackedChanges.allChanges"));
+        CPPUNIT_ASSERT(aBlocks[0].get_child("trackedChanges.changed").empty());
+        CPPUNIT_ASSERT(aBlocks[0].get_child("trackedChanges.removed").empty());
+    };
+    checkAllChanges(pushCellPositions(pModelObj));
+    checkAllChanges(
+        requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&epoch=" + aEpoch
+                                               + "&blocks=0:0:" + std::to_string(nVersion)));
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorRightToLeftSheetKeepsDocumentOrder)
@@ -2627,17 +2898,6 @@ std::string requestBlockColumn(ScModelObj* pModelObj, int nBlockRows)
         pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=" + aBlocks);
     CPPUNIT_ASSERT_EQUAL(nBlockRows, blockCount(aAnswer));
     return aAnswer.get<std::string>("epoch");
-}
-
-boost::property_tree::ptree pushCellPositions(ScModelObj* pModelObj)
-{
-    tools::JsonWriter aWriter;
-    pModelObj->pushVectorPrimitivesDelta(aWriter, partIdOf(pModelObj, 0),
-                                         sc::VectorContent::constCellPositionsMode);
-    const OString aJson = aWriter.finishAndGetAsOString();
-    if (aJson == tools::JsonWriter::EMPTY_DOCUMENT)
-        return {};
-    return parseJson(aJson);
 }
 
 /// Make the current view show the cells of the first sheet from nFirstColumn and nFirstRow on,

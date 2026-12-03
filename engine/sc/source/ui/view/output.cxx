@@ -52,8 +52,7 @@
 #include <progress.hxx>
 #include <pagedata.hxx>
 #include <chgtrack.hxx>
-#include <chgviset.hxx>
-#include <viewutil.hxx>
+#include <ShownChanges.hxx>
 #include <gridmerg.hxx>
 #include <fillinfo.hxx>
 #include <scmod.hxx>
@@ -2290,13 +2289,6 @@ void ScOutputData::DrawOneChange( SCCOL nRefStartX, SCROW nRefStartY,
 
 void ScOutputData::DrawChangeTrack()
 {
-    ScChangeTrack* pTrack = mpDoc->GetChangeTrack();
-    ScChangeViewSettings* pSettings = mpDoc->GetChangeViewSettings();
-    if ( !pTrack || !pTrack->GetFirst() || !pSettings || !pSettings->ShowChanges() )
-        return;         // nothing there or hidden
-
-    ScActionColorChanger aColorChanger(*pTrack);
-
     //  clipping happens from the outside
     //! without clipping, only paint affected cells ??!??!?
 
@@ -2305,51 +2297,15 @@ void ScOutputData::DrawChangeTrack()
     if ( nEndX < mpDoc->MaxCol() ) ++nEndX;      // also from the next cell since the mark
     if ( nEndY < mpDoc->MaxRow() ) ++nEndY;      // protrudes from the preceding cell
     ScRange aViewRange( mnX1, mnY1, mnTab, nEndX, nEndY, mnTab );
-    const ScChangeAction* pAction = pTrack->GetFirst();
-    while (pAction)
-    {
-        if ( pAction->IsVisible() )
-        {
-            ScChangeActionType eActionType = pAction->GetType();
-            const ScBigRange& rBig = pAction->GetBigRange();
-            if ( rBig.aStart.Tab() == mnTab )
-            {
-                ScRange aRange = rBig.MakeRange( *mpDoc );
-
-                if ( eActionType == SC_CAT_DELETE_ROWS )
-                    aRange.aEnd.SetRow( aRange.aStart.Row() );
-                else if ( eActionType == SC_CAT_DELETE_COLS )
-                    aRange.aEnd.SetCol( aRange.aStart.Col() );
-
-                if ( aRange.Intersects( aViewRange ) &&
-                     ScViewUtil::IsActionShown( *pAction, *pSettings, *mpDoc ) )
-                {
-                    aColorChanger.Update( *pAction );
-                    Color aColor( aColorChanger.GetColor() );
-                    DrawOneChange( aRange.aStart.Col(), aRange.aStart.Row(),
-                                    aRange.aEnd.Col(), aRange.aEnd.Row(), aColor, sal::static_int_cast<sal_uInt16>(eActionType) );
-
-                }
-            }
-            if ( eActionType == SC_CAT_MOVE &&
-                    static_cast<const ScChangeActionMove*>(pAction)->
-                        GetFromRange().aStart.Tab() == mnTab )
-            {
-                ScRange aRange = static_cast<const ScChangeActionMove*>(pAction)->
-                        GetFromRange().MakeRange( *mpDoc );
-                if ( aRange.Intersects( aViewRange ) &&
-                     ScViewUtil::IsActionShown( *pAction, *pSettings, *mpDoc ) )
-                {
-                    aColorChanger.Update( *pAction );
-                    Color aColor( aColorChanger.GetColor() );
-                    DrawOneChange( aRange.aStart.Col(), aRange.aStart.Row(),
-                                    aRange.aEnd.Col(), aRange.aEnd.Row(), aColor, sal::static_int_cast<sal_uInt16>(eActionType) );
-                }
-            }
-        }
-
-        pAction = pAction->GetNext();
-    }
+    sc::forEachShownChange(*mpDoc, mnTab, aViewRange,
+                           [this](const sc::ShownChange& rChange)
+                           {
+                               const ScRange& rRange = rChange.maRange;
+                               DrawOneChange(rRange.aStart.Col(), rRange.aStart.Row(),
+                                             rRange.aEnd.Col(), rRange.aEnd.Row(), rChange.maColor,
+                                             sal::static_int_cast<sal_uInt16>(
+                                                 rChange.mrAction.GetType()));
+                           });
 }
 
 void ScOutputData::DrawSparklines(vcl::RenderContext& rRenderContext)

@@ -45,14 +45,6 @@ namespace cool {
 		twipsPerPixel: number;
 	}
 
-	/// A range of cells, its first and last column and row.
-	interface CellRange {
-		startColumn: number;
-		endColumn: number;
-		startRow: number;
-		endRow: number;
-	}
-
 	/// A block placed at the view zoom, or a held block that is placed when its job runs.
 	type RasterBlock =
 		| { placed: true; block: cool.CalcBlockEntry }
@@ -370,7 +362,7 @@ namespace cool {
 				// The held blocks below the view, drawn into rasters while idle.
 				const ahead: cool.CalcBlockEntry<cool.CalcCellRect>[] = [];
 				// Visible cells of missing blocks, limited to the used area.
-				const waiting: CellRange[] = [];
+				const waiting: cool.CalcCellRange[] = [];
 				// The held blocks in the view that name far blocks drawing into them. Most views
 				// have none, so the list is made only for the first.
 				let reachedBlocks: cool.CalcBlockEntry<cool.CalcCellRect>[] | undefined;
@@ -403,7 +395,7 @@ namespace cool {
 						else if (sheet && block && blockRow > lastBlockRow)
 							ahead.push(block);
 						else if (blockRow <= lastBlockRow) {
-							const range: CellRange = {
+							const range: cool.CalcCellRange = {
 								startColumn: Math.max(blockColumn * blockColumns, firstColumn),
 								endColumn: Math.min(
 									(blockColumn + 1) * blockColumns - 1,
@@ -453,35 +445,60 @@ namespace cool {
 						if (placed) blocks.push(placed);
 					}
 
-				// A block whose objects reach into the view is held too, so an object anchored out
-				// of view is drawn where it paints.
-				if (sheet)
-					for (const objectBlock of sheet.objectBlocks) {
-						if (
-							objectBlock.endColumn < firstColumn ||
-							objectBlock.startColumn > lastColumn ||
-							objectBlock.endRow < firstRow ||
-							objectBlock.startRow > lastRow
-						)
-							continue;
+				// A block whose objects or change marks reach into the view is held too, so an
+				// object or a mark that starts out of view is drawn where it paints.
+				if (sheet) {
+					const holdBlock = (reachBlock: cool.CalcObjectBlock): void => {
 						const key = cool.calcBlockKey(
-							objectBlock.blockRow,
-							objectBlock.blockColumn,
+							reachBlock.blockRow,
+							reachBlock.blockColumn,
 						);
-						if (keep.has(key)) continue;
+						if (keep.has(key)) return;
 						keep.add(key);
 						wanted.push({
-							block: [objectBlock.blockRow, objectBlock.blockColumn],
+							block: [reachBlock.blockRow, reachBlock.blockColumn],
 							inView: true,
-							missing: !sheet || !sheet.blocks.has(key),
+							missing: !sheet.blocks.has(key),
 							distance: Math.hypot(
-								objectBlock.blockRow + 0.5 - middleRow,
-								objectBlock.blockColumn + 0.5 - middleColumn,
+								reachBlock.blockRow + 0.5 - middleRow,
+								reachBlock.blockColumn + 0.5 - middleColumn,
 							),
+							reachesIn: true,
 						});
+					};
+					for (const reachBlock of sheet.objectBlocks) {
+						if (
+							reachBlock.endColumn < firstColumn ||
+							reachBlock.startColumn > lastColumn ||
+							reachBlock.endRow < firstRow ||
+							reachBlock.startRow > lastRow
+						)
+							continue;
+						holdBlock(reachBlock);
 					}
+					const marked = cool.CalcChangeMarks.blocksReaching(sheet, {
+						startColumn: firstColumn,
+						startRow: firstRow,
+						endColumn: lastColumn,
+						endRow: lastRow,
+					});
+					for (const reachBlock of marked) holdBlock(reachBlock);
+				}
 
-				this._drawPane(pane, sheet, blocks, waiting, twipsPerPixel, background);
+				this._drawPane(
+					pane,
+					sheet,
+					blocks,
+					waiting,
+					twipsPerPixel,
+					background,
+					{
+						startColumn: firstColumn,
+						startRow: firstRow,
+						endColumn,
+						endRow,
+					},
+				);
 				if (sheet) this._queueRasterJobs(pane, sheet, blocks, ahead);
 			}
 
@@ -493,6 +510,7 @@ namespace cool {
 				wanted.map((entry) => entry.block),
 				[direction[0], direction[1]],
 				view,
+				wanted.filter((entry) => !entry.reachesIn).map((entry) => entry.block),
 			);
 			manager.evict(part, keep);
 		}
@@ -501,9 +519,10 @@ namespace cool {
 			pane: PaneFrame,
 			sheet: cool.CalcSheetData | undefined,
 			blocks: cool.CalcBlockEntry[],
-			waiting: CellRange[],
+			waiting: cool.CalcCellRange[],
 			twipsPerPixel: number,
 			background: string,
+			cells: cool.CalcCellRange,
 		): void {
 			const context = this.context;
 			const bounds = pane.bounds;
@@ -618,6 +637,16 @@ namespace cool {
 				);
 
 			if (sheet) {
+				// The marks of the tracked changes go over the cells and under the drawing
+				// objects of the front layer.
+				cool.CalcChangeMarks.draw(
+					context,
+					sheet,
+					pane.geometry,
+					pane.offset,
+					view,
+					cells,
+				);
 				this._drawObjects(pane, sheet, ['front', 'internal'], twipsPerPixel);
 				this._drawTextEdits(pane, sheet, twipsPerPixel);
 			}
@@ -827,7 +856,10 @@ namespace cool {
 
 		/// Mark every cell of a range whose content is not drawn yet. Each column and row of the
 		/// range is looked up once.
-		private _drawPlaceholders(pane: PaneFrame, range: CellRange): void {
+		private _drawPlaceholders(
+			pane: PaneFrame,
+			range: cool.CalcCellRange,
+		): void {
 			const columnsGeometry = pane.geometry.getColumnsGeometry();
 			const rowsGeometry = pane.geometry.getRowsGeometry();
 			const columns: DimensionPosSize[] = [];
