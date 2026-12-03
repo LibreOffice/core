@@ -2040,18 +2040,15 @@ bool ClientRequestDispatcher::handleWopiAccessCheckRequest(
         sendResult(socket, CheckStatus::NoScheme);
         return true;
     }
+#if ENABLE_SSL
     // if the wopi hosts uses https, so must cool or it will have Mixed Content errors
     if (protocol == http::Session::Protocol::HttpSsl &&
-#if ENABLE_SSL
-        !(ConfigUtil::isSslEnabled() || ConfigUtil::isSSLTermination())
-#else
-        false
-#endif
-    )
+        !(ConfigUtil::isSslEnabled() || ConfigUtil::isSSLTermination()))
     {
         sendResult(socket, CheckStatus::NotHttps);
         return true;
     }
+#endif
 
     if (HostUtil::isWopiHostsEmpty())
         // make sure the wopi hosts settings are loaded
