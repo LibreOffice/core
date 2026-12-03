@@ -1319,6 +1319,7 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testChartPartsAreNamedForTheStatusBar)
 
     size_t nParts = 0;
     bool bSeriesNamed = false;
+    bool bPointWithCategory = false;
     const size_t nCount = aJson.getSize("/objects").value_or(0);
     for (size_t nIndex = 0; nIndex < nCount; ++nIndex)
     {
@@ -1331,9 +1332,13 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testChartPartsAreNamedForTheStatusBar)
         CPPUNIT_ASSERT(oText.has_value());
         if (oText->indexOf("Data Series") >= 0)
             bSeriesNamed = true;
+        // a data point is worded with the category it stands at
+        if (oText->indexOf("values: Row ") >= 0)
+            bPointWithCategory = true;
     }
     CPPUNIT_ASSERT_MESSAGE("the chart has no parts", nParts > 0);
     CPPUNIT_ASSERT_MESSAGE("no series is named", bSeriesNamed);
+    CPPUNIT_ASSERT_MESSAGE("no data point names its category", bPointWithCategory);
 
     SfxViewShell::Current()->GetIPClient()->DeactivateObject();
     Scheduler::ProcessEventsToIdle();

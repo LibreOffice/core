@@ -22,8 +22,16 @@
 #include <ObjectIdentifier.hxx>
 #include <TitleHelper.hxx>
 
+#include <cpo/uno/Sequence.hxx>
+
+#include <map>
+
 namespace chart
 {
+class BaseCoordinateSystem;
+
+/// the simple categories of each coordinate system, kept while many texts are worded at once
+typedef std::map<const BaseCoordinateSystem*, cpo::uno::Sequence<OUString>> CategoriesOfCoordinateSystems;
 
 /** Provides localized ui strings for the userinterface.
 */
@@ -57,8 +65,11 @@ public:
 
     /** This is used for showing the currently selected object in the status bar
         (command "Context")
+        pCategories holds the categories already worked out, for the texts of many data
+        points at once; nullptr works them out for this text alone
      */
-    static OUString getSelectedObjectText( std::u16string_view rObjectCID, const rtl::Reference<::chart::ChartModel>& xChartDocument );
+    static OUString getSelectedObjectText( std::u16string_view rObjectCID, const rtl::Reference<::chart::ChartModel>& xChartDocument,
+                                           CategoriesOfCoordinateSystems* pCategories = nullptr );
 };
 
 } //namespace chart

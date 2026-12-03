@@ -100,7 +100,8 @@ void lcl_addText( OUString& rOut, std::u16string_view rSeparator, std::u16string
 
 OUString lcl_getDataPointValueText( const rtl::Reference< DataSeries >& xSeries, sal_Int32 nPointIndex,
                                     const rtl::Reference< BaseCoordinateSystem >& xCooSys,
-                                    const Reference< frame::XModel >& xChartModel )
+                                    const Reference< frame::XModel >& xChartModel,
+                                    CategoriesOfCoordinateSystems* pCategories = nullptr )
 {
 
     OUString aRet;
@@ -218,7 +219,17 @@ OUString lcl_getDataPointValueText( const rtl::Reference< DataSeries >& xSeries,
     if( aX.isEmpty() )
     {
         ChartModel& rModel = dynamic_cast<ChartModel&>(*xChartModel);
-        aRet = ExplicitCategoriesProvider::getCategoryByIndex( xCooSys, rModel, nPointIndex );
+        if( pCategories )
+        {
+            // we work the categories out once for all points of a coordinate system
+            auto [aFound, bNew] = pCategories->try_emplace( xCooSys.get() );
+            if( bNew && xCooSys.is() )
+                aFound->second = ExplicitCategoriesProvider( xCooSys, rModel ).getSimpleCategories();
+            if( nPointIndex < aFound->second.getLength() )
+                aRet = aFound->second[ nPointIndex ];
+        }
+        else
+            aRet = ExplicitCategoriesProvider::getCategoryByIndex( xCooSys, rModel, nPointIndex );
     }
     else
     {
@@ -742,7 +753,8 @@ OUString ObjectNameProvider::getHelpText( std::u16string_view rObjectCID, const 
     return aRet;
 }
 
-OUString ObjectNameProvider::getSelectedObjectText( std::u16string_view rObjectCID, const rtl::Reference<::chart::ChartModel>& xChartDocument )
+OUString ObjectNameProvider::getSelectedObjectText( std::u16string_view rObjectCID, const rtl::Reference<::chart::ChartModel>& xChartDocument,
+                                                    CategoriesOfCoordinateSystems* pCategories )
 {
     OUString aRet;
     ObjectType eObjectType( ObjectIdentifier::getObjectType(rObjectCID) );
@@ -775,7 +787,8 @@ OUString ObjectNameProvider::getSelectedObjectText( std::u16string_view rObjectC
 
             // replace point value
             replaceParamterInString( aRet, u"%POINTVALUES", lcl_getDataPointValueText(
-                xSeries, nPointIndex, DataSeriesHelper::getCoordinateSystemOfSeries(xSeries, xDiagram), xChartDocument ) );
+                xSeries, nPointIndex, DataSeriesHelper::getCoordinateSystemOfSeries(xSeries, xDiagram), xChartDocument,
+                pCategories ) );
         }
     }
     else
