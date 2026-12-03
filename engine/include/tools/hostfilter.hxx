@@ -84,6 +84,22 @@ public:
         Scope const * const previous_;
     };
 
+    // While a ScopeReleaser exists, the Scopes that its thread had when it was created do not
+    // apply (as for a nested main loop that runs work of other documents):
+    class TOOLS_DLLPUBLIC ScopeReleaser {
+    public:
+        ScopeReleaser();
+
+        ~ScopeReleaser();
+
+        ScopeReleaser(ScopeReleaser const &) = delete;
+
+        ScopeReleaser & operator =(ScopeReleaser const &) = delete;
+
+    private:
+        Scope const * const released_;
+    };
+
     // Whether a Scope on this thread forbids url:
     static bool isOutsideScope(std::u16string_view url);
 

@@ -48,6 +48,8 @@ public:
     void testNestedScopes();
     void testScopeEnds();
     void testScopeOriginForAnotherThread();
+    void testReleasedScopesDoNotApply();
+    void testScopeInsideReleaserApplies();
 
     CPPUNIT_TEST_SUITE(TestHostFilter);
     CPPUNIT_TEST(testHostAllowlistStates);
@@ -71,6 +73,8 @@ public:
     CPPUNIT_TEST(testNestedScopes);
     CPPUNIT_TEST(testScopeEnds);
     CPPUNIT_TEST(testScopeOriginForAnotherThread);
+    CPPUNIT_TEST(testReleasedScopesDoNotApply);
+    CPPUNIT_TEST(testScopeInsideReleaserApplies);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -419,6 +423,31 @@ void TestHostFilter::testScopeOriginForAnotherThread() {
         CPPUNIT_ASSERT_EQUAL(OUString(), *origin);
     }
     CPPUNIT_ASSERT(!HostFilter::getScopeOrigin());
+}
+
+void TestHostFilter::testReleasedScopesDoNotApply() {
+    HostFilter::Scope const scope(u"https://cool.example"_ustr);
+    {
+        HostFilter::ScopeReleaser const releaser;
+        CPPUNIT_ASSERT(!HostFilter::getScopeOrigin());
+        CPPUNIT_ASSERT(!HostFilter::isFileUrlForbidden(u"file:///tmp/doc.ods"_ustr));
+        CPPUNIT_ASSERT(!HostFilter::isUrlForbidden(u"https://other.example/image.png"_ustr));
+        CPPUNIT_ASSERT(!HostFilter::isForbidden(u"other.example"_ustr));
+    }
+    CPPUNIT_ASSERT(HostFilter::isFileUrlForbidden(u"file:///tmp/doc.ods"_ustr));
+    CPPUNIT_ASSERT(HostFilter::isUrlForbidden(u"https://other.example/image.png"_ustr));
+    CPPUNIT_ASSERT(HostFilter::isForbidden(u"other.example"_ustr));
+}
+
+void TestHostFilter::testScopeInsideReleaserApplies() {
+    HostFilter::Scope const outer(u"https://cool.example"_ustr);
+    HostFilter::ScopeReleaser const releaser;
+    HostFilter::Scope const inner(u"https://other.example"_ustr);
+    CPPUNIT_ASSERT(!HostFilter::isUrlForbidden(u"https://other.example/image.png"_ustr));
+    CPPUNIT_ASSERT(HostFilter::isUrlForbidden(u"https://cool.example/image.png"_ustr));
+    auto const origin = HostFilter::getScopeOrigin();
+    CPPUNIT_ASSERT(origin);
+    CPPUNIT_ASSERT_EQUAL(u"https://other.example"_ustr, *origin);
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TestHostFilter);
