@@ -2307,7 +2307,7 @@ DUPLICATION_TEST_LOG = "`pwd`/duplication.log"
 check-local: $(MOCHA_JS_DIR)/main.js $(DIST_FOLDER)/cool.html $(COOL_QT_HTML) check-introdocs
 	@echo "Running mocha tests..."
 	@echo > ${MOCHA_TEST_LOG}
-	@if (cd $(srcdir) && PATH="$(abs_builddir)/node_modules/.bin:$$PATH" NODE_PATH="$(call node_module_dir,$(abs_builddir)/node_modules)" ENGINE_WORKDIR="$(ENGINE_WORKDIR)" COOL_DIST_DIR="$(abspath $(DIST_FOLDER))" npm test) 2> ${MOCHA_TEST_LOG} 1>&2; then \
+	@if (cd $(srcdir) && PATH="$(dir $(NODE)):$(abs_builddir)/node_modules/.bin:$$PATH" NODE_PATH="$(call node_module_dir,$(abs_builddir)/node_modules)" ENGINE_WORKDIR="$(ENGINE_WORKDIR)" COOL_DIST_DIR="$(abspath $(DIST_FOLDER))" $(NPM) test) 2> ${MOCHA_TEST_LOG} 1>&2; then \
 		echo "Mocha tests finished successfully. Results in ${MOCHA_TEST_LOG}"; \
 	else \
 		cat ${MOCHA_TEST_LOG}; \
@@ -2315,7 +2315,7 @@ check-local: $(MOCHA_JS_DIR)/main.js $(DIST_FOLDER)/cool.html $(COOL_QT_HTML) ch
 	fi
 
 	@echo > ${DUPLICATION_TEST_LOG}
-	$(QUIET_JSCPCD) if (cd $(srcdir) && PATH="$(abs_builddir)/node_modules/.bin:$$PATH" NODE_PATH="$(call node_module_dir,$(abs_builddir)/node_modules)" npm run duplication) 2> ${DUPLICATION_TEST_LOG} 1>&2; then \
+	$(QUIET_JSCPCD) if (cd $(srcdir) && PATH="$(dir $(NODE)):$(abs_builddir)/node_modules/.bin:$$PATH" NODE_PATH="$(call node_module_dir,$(abs_builddir)/node_modules)" $(NPM) run duplication) 2> ${DUPLICATION_TEST_LOG} 1>&2; then \
 		echo "Code duplication tests finished successfully."; \
 	else \
 		cat ${DUPLICATION_TEST_LOG}; \
