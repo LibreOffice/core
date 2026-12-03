@@ -5729,6 +5729,14 @@ void COKitDocumentImpl::selectObjects(const char* pObjectIds)
         pClient->DeactivateObject();
     }
 
+    /*
+        A text edit of the view ends first, which unmarks everything. Ending it can delete an empty
+        text, so the objects are looked up after it.
+    */
+    if (pView->IsTextEdit())
+        if (ITiledRenderable* pDocument = getTiledRenderable(this))
+            pDocument->resetSelection();
+
     // The objects to mark are gathered first, so that putting the marks on can report the change
     // once, at its last step, rather than once per object.
     const SdrObjList* pLevel = nullptr;

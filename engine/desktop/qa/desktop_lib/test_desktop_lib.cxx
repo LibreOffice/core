@@ -127,6 +127,10 @@
 #include <svx/svdpagv.hxx>
 #include <svx/svdsob.hxx>
 #include <svx/svdview.hxx>
+#include <svx/svdotext.hxx>
+#include <editeng/outlobj.hxx>
+#include <editeng/editobj.hxx>
+#include <editeng/outliner.hxx>
 #include <basegfx/matrix/b2dhommatrix.hxx>
 #include <basegfx/polygon/b2dpolypolygon.hxx>
 #include <basegfx/polygon/b2dpolypolygontools.hxx>
@@ -476,6 +480,8 @@ public:
     void testLocalCellCursorViewOption();
     void testConvertObjects();
     void testDeleteObjects();
+    void testSelectObjectsEndsTheTextEdit();
+    void testSelectObjectsEndsTheTextEditInCalc();
     void testObjectGluePointCommands();
 
     CPPUNIT_TEST_SUITE(DesktopKitTest);
@@ -674,6 +680,8 @@ public:
     CPPUNIT_TEST(testLocalCellCursorViewOption);
     CPPUNIT_TEST(testConvertObjects);
     CPPUNIT_TEST(testDeleteObjects);
+    CPPUNIT_TEST(testSelectObjectsEndsTheTextEdit);
+    CPPUNIT_TEST(testSelectObjectsEndsTheTextEditInCalc);
     CPPUNIT_TEST(testObjectGluePointCommands);
     CPPUNIT_TEST_SUITE_END();
 
@@ -9083,6 +9091,73 @@ void DesktopKitTest::testConvertObjects()
     CPPUNIT_ASSERT(pPath);
     CPPUNIT_ASSERT_EQUAL(nRectId, pPath->GetUniqueID());
     CPPUNIT_ASSERT_EQUAL(static_cast<SdrObject*>(pPath), pPage->FindObjectByUniqueID(nRectId));
+}
+
+namespace
+{
+// Types "Hello" into a text edit of the object, and selects the object by its id. Checks that the
+// edit ended with the object selected and the text of the edit kept.
+void selectTheEditedObject(COKitDocumentImpl* pDocument, SdrPageView* pPageView, SdrObject* pObject)
+{
+    SdrView* pView = SfxViewShell::Current()->GetDrawView();
+    auto* pTextObject = DynCastSdrTextObj(pObject);
+    CPPUNIT_ASSERT(pTextObject);
+
+    pView->MarkObj(pObject, pPageView);
+    pView->SdrBeginTextEdit(pObject);
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+    pView->GetTextEditOutlinerView()->InsertText(u"Hello"_ustr);
+    const OUString aEditedText = pView->GetTextEditOutlinerView()->GetOutliner().GetText(0);
+    CPPUNIT_ASSERT(aEditedText.indexOf("Hello") >= 0);
+
+    pDocument->selectObjects(OString::number(pObject->GetUniqueID()).getStr());
+    CPPUNIT_ASSERT(!pView->IsTextEdit());
+    const SdrMarkList& rMarkList = pView->GetMarkedObjectList();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rMarkList.GetMarkCount());
+    CPPUNIT_ASSERT_EQUAL(pObject, rMarkList.GetMark(0)->GetMarkedSdrObj());
+    CPPUNIT_ASSERT(pTextObject->GetOutlinerParaObject());
+    CPPUNIT_ASSERT_EQUAL(aEditedText,
+                         pTextObject->GetOutlinerParaObject()->GetTextObject().GetText(0));
+}
+}
+
+void DesktopKitTest::testSelectObjectsEndsTheTextEdit()
+{
+    // Selecting objects ends the text edit of the view and keeps its text, both when the edited
+    // object is selected and when nothing is.
+    COKitDocumentImpl* pDocument = loadDoc("2slides.odp");
+    pDocument->initializeForRendering("{}");
+    SdrPageView* pPageView = nullptr;
+    SdrObject* pTitle = firstObjectOfThePage(pPageView);
+    selectTheEditedObject(pDocument, pPageView, pTitle);
+
+    SdrView* pView = SfxViewShell::Current()->GetDrawView();
+    pView->SdrBeginTextEdit(pTitle);
+    CPPUNIT_ASSERT(pView->IsTextEdit());
+    pDocument->selectObjects("");
+    CPPUNIT_ASSERT(!pView->IsTextEdit());
+    CPPUNIT_ASSERT_EQUAL(size_t(0), pView->GetMarkedObjectList().GetMarkCount());
+}
+
+void DesktopKitTest::testSelectObjectsEndsTheTextEditInCalc()
+{
+    // On a sheet too, selecting objects ends the text edit of the view and keeps its text.
+    COKitDocumentImpl* pDocument = loadDoc("search.ods");
+    pDocument->initializeForRendering("{}");
+    uno::Reference<drawing::XDrawPagesSupplier> xPagesSupplier(pDocument->mxComponent,
+                                                               uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XDrawPage> xPage(xPagesSupplier->getDrawPages()->getByIndex(0),
+                                             uno::UNO_QUERY_THROW);
+    uno::Reference<lang::XMultiServiceFactory> xFactory(pDocument->mxComponent,
+                                                        uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XShape> xText(
+        xFactory->createInstance(u"com.sun.star.drawing.TextShape"_ustr), uno::UNO_QUERY_THROW);
+    xText->setSize(awt::Size(4000, 1000));
+    xPage->add(xText);
+
+    SdrPageView* pPageView = nullptr;
+    SdrObject* pObject = firstObjectOfThePage(pPageView);
+    selectTheEditedObject(pDocument, pPageView, pObject);
 }
 
 void DesktopKitTest::testDeleteObjects()

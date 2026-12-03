@@ -1416,7 +1416,8 @@ struct COKitDocument
     virtual bool exportPages(const char* pParts, const char* pUrl) = 0;
 
     /**
-     * Marks the given objects in this view, and nothing else, as a click on them would.
+     * Marks the given objects in this view, and nothing else, as a click on them would. In
+     * Impress, Draw and Calc, a text edit running in the view ends first.
      *
      * @param pObjectIds the objects to mark, as a comma separated list of the ids
      *        SdrObject::GetUniqueID() answers, empty to mark nothing.
