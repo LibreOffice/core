@@ -16,8 +16,8 @@
 
 	Marks out the cell ranges the engine reports, each kind under its own name so one kind
 	leaves the others alone. The pixels come from the sheet geometry on every draw, so a marker
-	follows scrolling and zoom. The styled tables and sparkline groups come from the
-	inventory of each sheet, which the client keeps in app.calc.documentInventory.
+	follows scrolling and zoom. The styled tables, sparkline groups and dynamic arrays come
+	from the inventory of each sheet, which the client keeps in app.calc.documentInventory.
 */
 
 // A fillOpacity fills the ranges in color, otherwise they get a border in it. A handleCommand
@@ -80,6 +80,16 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 
 		const cursor = app.calc.cellCursor.address.toArray();
 		return inventory.getSparklineGroupAt(cursor);
+	}
+
+	/** Get the dynamic array of a sheet that the cell cursor is in, if any. */
+	private getDynamicArrayAtCursor(part: number): DynamicArrayRange | undefined {
+		const partId = app.calc.getPartId(part);
+		const inventory = app.calc.documentInventory.getSheet(partId);
+		if (!inventory || !app.calc.cellCursor.visible) return undefined;
+
+		const cursor = app.calc.cellCursor.address.toArray();
+		return inventory.getDynamicArrayAt(cursor);
 	}
 
 	// Replace the ranges drawn under name.
@@ -243,6 +253,20 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 					cellRanges: sparklineGroup,
 					part: docLayer._selectedPart,
 					style: { color: color || '#0b87e7', fillOpacity: 0.25 },
+				},
+				docLayer.sheetGeometry,
+			);
+		}
+
+		// The dynamic array under the cell cursor gets a border, which is
+		// dashed when the array is blocked.
+		const dynamicArray = this.getDynamicArrayAtCursor(docLayer._selectedPart);
+		if (dynamicArray) {
+			this.drawMarkers(
+				{
+					cellRanges: [dynamicArray.range],
+					part: docLayer._selectedPart,
+					style: { color: '#2A7AE4', dashed: dynamicArray.blocked },
 				},
 				docLayer.sheetGeometry,
 			);

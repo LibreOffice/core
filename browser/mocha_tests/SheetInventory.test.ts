@@ -102,6 +102,38 @@ describe('SheetInventory', function () {
 		);
 	});
 
+	it('finds the dynamic array at a cell', function () {
+		// Store an expanded array in A1:A3 and a blocked one that needs D1:D3.
+		const inventory = SheetInventory.fromPlainObject({
+			dynamicArrays: {
+				R1C1: { range: [0, 0, 0, 2], blocked: false },
+				R1C4: { range: [3, 0, 3, 2], blocked: true },
+			},
+		});
+		const expanded = {
+			range: cool.Bounds.toBounds([0, 0], [0, 2]),
+			blocked: false,
+		};
+		const blocked = {
+			range: cool.Bounds.toBounds([3, 0], [3, 2]),
+			blocked: true,
+		};
+
+		// Check the first, an inner and the last cell of the expanded array.
+		nodeassert.deepStrictEqual(inventory.getDynamicArrayAt([0, 0]), expanded);
+		nodeassert.deepStrictEqual(inventory.getDynamicArrayAt([0, 1]), expanded);
+		nodeassert.deepStrictEqual(inventory.getDynamicArrayAt([0, 2]), expanded);
+
+		// Check the cells next to it and below it.
+		nodeassert.strictEqual(inventory.getDynamicArrayAt([1, 1]), undefined);
+		nodeassert.strictEqual(inventory.getDynamicArrayAt([0, 3]), undefined);
+
+		// Check that the blocked array is found at its origin only.
+		nodeassert.deepStrictEqual(inventory.getDynamicArrayAt([3, 0]), blocked);
+		nodeassert.strictEqual(inventory.getDynamicArrayAt([3, 1]), undefined);
+		nodeassert.strictEqual(inventory.getDynamicArrayAt([3, 2]), undefined);
+	});
+
 	it('merges a delta into the inventory of a sheet', function () {
 		// Create an inventory with one entry of each kind.
 		const initial = {

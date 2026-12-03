@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+ xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+ xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+ xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2"
+ xmlns:coext="urn:com:collaboraoffice:names:experimental:office:xmlns:coext:1.0"
+ office:version="1.4" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">
+ <office:body>
+  <office:spreadsheet>
+   <table:table table:name="Sheet1">
+    <table:table-column table:number-columns-repeated="4"/>
+    <table:table-row>
+     <table:table-cell table:formula="of:=[.B1:.B3]" table:number-matrix-columns-spanned="1" table:number-matrix-rows-spanned="3" coext:spill="true" office:value-type="float" office:value="10"><text:p>10</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="10"><text:p>10</text:p></table:table-cell>
+     <table:table-cell/>
+     <table:table-cell table:formula="of:=[.B1:.B3]" coext:spill="true" office:value-type="string" office:string-value="#SPILL!"><text:p>#SPILL!</text:p></table:table-cell>
+    </table:table-row>
+    <table:table-row>
+     <table:table-cell office:value-type="float" office:value="20"><text:p>20</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="20"><text:p>20</text:p></table:table-cell>
+     <table:table-cell/>
+     <table:table-cell office:value-type="string"><text:p>x</text:p></table:table-cell>
+    </table:table-row>
+    <table:table-row>
+     <table:table-cell office:value-type="float" office:value="30"><text:p>30</text:p></table:table-cell>
+     <table:table-cell office:value-type="float" office:value="30"><text:p>30</text:p></table:table-cell>
+     <table:table-cell table:number-columns-repeated="2"/>
+    </table:table-row>
+   </table:table>
+  </office:spreadsheet>
+ </office:body>
+</office:document>

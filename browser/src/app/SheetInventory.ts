@@ -241,6 +241,24 @@ class SheetInventory {
 		}
 		return undefined;
 	}
+
+	/**
+	 * Get the dynamic array at a cell, given as [col, row], or undefined when
+	 * there is none. A blocked array is found at its origin only, because its
+	 * other cells belong to what blocks it.
+	 */
+	public getDynamicArrayAt(cell: number[]): DynamicArrayRange | undefined {
+		for (const dynamicArray of this.dynamicArrays.values()) {
+			if (dynamicArray.blocked) {
+				const origin = dynamicArray.range.min;
+				if (origin.x === cell[0] && origin.y === cell[1]) return dynamicArray;
+				continue;
+			}
+
+			if (dynamicArray.range.contains(cell)) return dynamicArray;
+		}
+		return undefined;
+	}
 }
 
 /**
