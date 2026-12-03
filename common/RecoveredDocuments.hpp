@@ -55,7 +55,7 @@ inline std::string toUtf8(const std::filesystem::path& path)
 #ifdef _WIN32
     return Util::wide_string_to_string(path.generic_wstring());
 #else
-    return path.generic_string();
+    return path.generic_string<char>();
 #endif
 }
 
