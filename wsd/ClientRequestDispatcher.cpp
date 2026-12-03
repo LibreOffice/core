@@ -2516,7 +2516,7 @@ bool ClientRequestDispatcher::handlePreviewIndexRequest(const Poco::Net::HTTPReq
             }
         }
 
-        const SharedSettings sharedSettings(checkFileInfo.wopiInfo());
+        const SharedSettings sharedSettings(checkFileInfo.url(), checkFileInfo.wopiInfo());
 
         auto [docBroker, error] =
             findOrCreateDocBroker(DocumentBroker::ChildType::Interactive, documentUri.toString(),

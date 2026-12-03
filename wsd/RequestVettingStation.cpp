@@ -19,6 +19,7 @@
 #include "RequestVettingStation.hpp"
 
 #include <common/Anonymizer.hpp>
+#include <common/FileUtil.hpp>
 #include <common/JsonUtil.hpp>
 #include <common/Log.hpp>
 #include <common/TraceEvent.hpp>
@@ -165,7 +166,7 @@ void RequestVettingStation::sendCheckFileInfoErrorAndShutdown()
 
 void RequestVettingStation::launchInstallPresets()
 {
-    SharedSettings sharedSettings(_checkFileInfo->wopiInfo());
+    SharedSettings sharedSettings(_checkFileInfo->url(), _checkFileInfo->wopiInfo());
     if (sharedSettings.getUri().empty())
         return;
 
@@ -194,6 +195,9 @@ void RequestVettingStation::launchInstallPresets()
     // if this wopi server has some shared settings we want to have a subForKit for those settings
     std::string presetsPath = Poco::Path(COOLWSD::ChildRoot, JailUtil::CHILDROOT_TMP_SHARED_PRESETS_PATH).toString();
     std::string configIdPresets = Poco::Path(presetsPath, Uri::encode(configId)).toString();
+    if (!FileUtil::Stat(configIdPresets).exists())
+        LOG_INF("Shared settings config id " << configId << " is from: "
+                << Anonymizer::anonymizeUrl(sharedSettings.getConfigIdSource()));
     Poco::File(Poco::Path(configIdPresets, "autotext")).createDirectories();
     Poco::File(Poco::Path(configIdPresets, "wordbook")).createDirectories();
     Poco::File(Poco::Path(configIdPresets, "themes")).createDirectories();
@@ -317,7 +321,7 @@ void RequestVettingStation::handleRequest(const std::string& id,
                      _checkFileInfo->state() == CheckFileInfo::State::Pass &&
                      _checkFileInfo->wopiInfo())
             {
-                SharedSettings sharedSettings(_checkFileInfo->wopiInfo());
+                SharedSettings sharedSettings(_checkFileInfo->url(), _checkFileInfo->wopiInfo());
                 transferToDocBroker(_checkFileInfo->url().toString(),
                                     sharedSettings.getConfigId(),
                                     _checkFileInfo->getSslVerifyMessage());
@@ -397,7 +401,7 @@ void RequestVettingStation::checkFileInfo(const Poco::URI& uri, int redirectLimi
         if (_checkFileInfo && _checkFileInfo->state() == CheckFileInfo::State::Pass &&
             _checkFileInfo->wopiInfo())
         {
-            SharedSettings sharedSettings(_checkFileInfo->wopiInfo());
+            SharedSettings sharedSettings(checkFileInfo.url(), _checkFileInfo->wopiInfo());
             transferToDocBroker(checkFileInfo.url().toString(),
                                 sharedSettings.getConfigId(),
                                 checkFileInfo.getSslVerifyMessage());

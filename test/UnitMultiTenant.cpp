@@ -26,6 +26,7 @@
 #include <wsd/COOLWSD.hpp>
 #include <wsd/DocumentBroker.hpp>
 #include <wsd/Process.hpp>
+#include <wsd/SharedSettings.hpp>
 
 #include <Poco/Net/HTTPRequest.h>
 #include <csignal>
@@ -37,6 +38,17 @@
 #include <string>
 #include <thread>
 #include <utility>
+
+/// The configuration id of the shared settings these tests name, with the given stamp.
+static std::string sharedConfigId(const std::string& stamp)
+{
+    Poco::JSON::Object::Ptr sharedSettings = new Poco::JSON::Object();
+    sharedSettings->set("uri", helpers::getTestServerURI() + "/wopi/settings/sharedconfig.json");
+    sharedSettings->set("stamp", stamp);
+    Poco::JSON::Object::Ptr fileInfo = new Poco::JSON::Object();
+    fileInfo->set("SharedSettings", sharedSettings);
+    return SharedSettings(Poco::URI(helpers::getTestServerURI()), fileInfo).getConfigId();
+}
 
 /// This test simulates a crashing kit with modifications.
 class UnitSubForKit : public WopiTestServer
@@ -66,7 +78,7 @@ public:
     void newSubForKit(const std::shared_ptr<ForKitProcess>& /*subforkit*/, const std::string& configId) override
     {
         TST_LOG("New SubForKit: " << configId);
-        if (configId.find(_configId) == std::string::npos)
+        if (configId != sharedConfigId(_configId))
             failTest("unexpected subforkit configId");
         LOK_ASSERT_STATE(_phase, Phase::WaitCreateSubForKit);
 
@@ -202,7 +214,7 @@ public:
 
     void newChild(const std::shared_ptr<ChildProcess>& child) override
     {
-        if (child->getConfigId().find(_configId) == std::string::npos)
+        if (child->getConfigId() != sharedConfigId(_configId))
             return;
 
         const std::string jailPath = COOLWSD::ChildRoot + child->getJailId();
@@ -714,7 +726,7 @@ public:
     void newSubForKit(const std::shared_ptr<ForKitProcess>& subforkit,
                       const std::string& configId) override
     {
-        if (configId.find(_stamp) == std::string::npos)
+        if (configId != sharedConfigId(_stamp))
             return;
 
         TST_LOG("New SubForKit [" << subforkit->getPid() << "]: " << configId);
@@ -724,7 +736,7 @@ public:
 
     void newChild(const std::shared_ptr<ChildProcess>& child) override
     {
-        if (child->getConfigId().find(_stamp) == std::string::npos)
+        if (child->getConfigId() != sharedConfigId(_stamp))
             return;
 
         const std::string jailPath = COOLWSD::ChildRoot + child->getJailId();

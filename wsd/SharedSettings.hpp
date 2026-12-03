@@ -14,37 +14,50 @@
 #include <common/JsonUtil.hpp>
 #include <wsd/CacheUtil.hpp>
 
+#include <Poco/DigestEngine.h>
 #include <Poco/JSON/Object.h>
+#include <Poco/SHA2Engine.h>
+#include <Poco/URI.h>
 
 #include <string>
 
 /// The shared settings a CheckFileInfo answer names: the URI the settings are fetched from
-/// and the configuration id derived from it. The id is "shared-" followed by the cache id of
-/// the URI, followed by "-" and the stamp when the answer carries one. Both are empty when the
-/// answer names no SharedSettings.
+/// and the configuration id derived from it. The id is "shared-" followed by the SHA-256, in hex,
+/// of its source: the scheme, host and port of the WOPI host that answered, "-", the cache id of
+/// the URI, and "-" and the stamp when the answer carries one. All are empty when the answer names
+/// no SharedSettings.
 class SharedSettings
 {
 public:
-    explicit SharedSettings(const Poco::JSON::Object::Ptr& wopiInfo)
+    SharedSettings(const Poco::URI& wopiUrl, const Poco::JSON::Object::Ptr& wopiInfo)
     {
         if (auto settingsJSON = wopiInfo->getObject("SharedSettings"))
         {
             JsonUtil::findJSONValue(settingsJSON, "uri", _uri);
-            _configId = "shared-" + Cache::getConfigId(_uri);
+            _configIdSource = wopiUrl.getScheme() + '_' + wopiUrl.getHost() + ':'
+                              + std::to_string(wopiUrl.getPort()) + '-'
+                              + Cache::getConfigId(_uri);
 
             std::string stamp;
             JsonUtil::findJSONValue(settingsJSON, "stamp", stamp);
             if (!stamp.empty())
-                _configId.append("-").append(stamp);
+                _configIdSource.append("-").append(stamp);
+
+            Poco::SHA2Engine engine(Poco::SHA2Engine::SHA_256);
+            engine.update(_configIdSource);
+            _configId = "shared-" + Poco::DigestEngine::digestToHex(engine.digest());
         }
     }
 
     const std::string& getConfigId() const { return _configId; }
 
+    const std::string& getConfigIdSource() const { return _configIdSource; }
+
     const std::string& getUri() const { return _uri; }
 
 private:
     std::string _uri;
+    std::string _configIdSource;
     std::string _configId;
 };
 

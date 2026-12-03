@@ -740,7 +740,7 @@ std::string CollabSocketHandler::settingsListUri(const std::string& list) const
         return std::string();
 
     if (list == "shared")
-        return SharedSettings(_wopiInfo).getUri();
+        return SharedSettings(_wopiUri, _wopiInfo).getUri();
 
     std::string uri;
     if (list == "user")
