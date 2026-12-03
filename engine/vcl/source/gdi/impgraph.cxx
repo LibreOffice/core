@@ -1518,6 +1518,10 @@ bool ImpGraphic::ensureAvailable() const
 {
     bool bResult = true;
 
+    // a graphic can be asked for from several threads at once: we swap in under a lock, the
+    // others wait for it and find it swapped in
+    std::scoped_lock aGuard(maSwapInMutex);
+
     if (isSwappedOut())
     {
         auto pThis = const_cast<ImpGraphic*>(this);

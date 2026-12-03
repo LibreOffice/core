@@ -29,6 +29,7 @@
 #include "graphic/BitmapContainer.hxx"
 #include "graphic/AnimationContainer.hxx"
 #include "graphic/SwapInfo.hxx"
+#include <mutex>
 #include <optional>
 
 class OutputDevice;
@@ -76,6 +77,8 @@ private:
 
     // atomic because it is touched in parallel from the drawinglayer parallel rendering stuff in ScenePrimitive2D::create2DDecomposition
     mutable std::atomic<std::chrono::high_resolution_clock::time_point> maLastUsed = std::chrono::high_resolution_clock::now();
+    /// held while the content is swapped in, for one thread at a time
+    mutable std::recursive_mutex maSwapInMutex;
     bool mbPrepared = false;
 
 public:

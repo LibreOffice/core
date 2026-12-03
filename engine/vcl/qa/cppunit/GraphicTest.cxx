@@ -8,6 +8,12 @@
  */
 
 #include <sal/config.h>
+
+#include <atomic>
+#include <string>
+#include <thread>
+#include <vector>
+
 #include <config_oox.h>
 #include <com/sun/star/graphic/XGraphicTransformer.hpp>
 #include <cppunit/TestAssert.h>
@@ -608,6 +614,39 @@ CPPUNIT_TEST_FIXTURE(GraphicTest, testSwappingGraphic_PNG_WithoutGfxLink)
     CPPUNIT_ASSERT_EQUAL(tools::Long(100), aGraphic.GetSizePixel().Height());
 
     CPPUNIT_ASSERT_EQUAL(true, checkBitmap(aGraphic));
+}
+
+CPPUNIT_TEST_FIXTURE(GraphicTest, testSwappedOutGraphicGivesItsBitmapToManyThreads)
+{
+    // every thread gets the whole bitmap, also when all of them find the graphic swapped out
+    Graphic aGraphic = makeUnloadedGraphic(u"png");
+    CPPUNIT_ASSERT_EQUAL(true, aGraphic.makeAvailable());
+    const BitmapChecksum nChecksum(aGraphic.GetBitmap().GetChecksum());
+
+    constexpr int nThreads = 8;
+    for (int nRound = 0; nRound < 50; ++nRound)
+    {
+        CPPUNIT_ASSERT_EQUAL(true, aGraphic.ImplGetImpGraphic()->swapOut());
+
+        // all threads find the picture swapped out and ask at once
+        std::atomic<bool> bGo(false);
+        std::vector<BitmapChecksum> aChecksums(nThreads, 0);
+        std::vector<std::thread> aThreads;
+        for (int nThread = 0; nThread < nThreads; ++nThread)
+            aThreads.emplace_back([&, nThread] {
+                while (!bGo)
+                    std::this_thread::yield();
+                aChecksums[nThread] = aGraphic.GetBitmap().GetChecksum();
+            });
+        bGo = true;
+        for (std::thread& rThread : aThreads)
+            rThread.join();
+
+        for (int nThread = 0; nThread < nThreads; ++nThread)
+            CPPUNIT_ASSERT_EQUAL_MESSAGE(
+                "round " + std::to_string(nRound) + ", thread " + std::to_string(nThread),
+                nChecksum, aChecksums[nThread]);
+    }
 }
 
 CPPUNIT_TEST_FIXTURE(GraphicTest, testSwappingGraphicProperties_PNG_WithGfxLink)
