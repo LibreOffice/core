@@ -23,6 +23,7 @@
 
 #include <com/sun/star/i18n/CalendarDisplayCode.hpp>
 #include <com/sun/star/i18n/NativeNumberMode.hpp>
+#include <unicode/gregocal.h>
 
 using namespace ::com::sun::star::i18n;
 
@@ -33,6 +34,9 @@ namespace i18npool {
 
 Calendar_jewish::Calendar_jewish()
 {
+    UErrorCode status = U_ZERO_ERROR;
+    m_xHebrew.reset(icu::Calendar::createInstance(icu::Locale("@calendar=hebrew"), status));
+    assert(status == U_ZERO_ERROR);
     cCalendar = u"com.sun.star.i18n.Calendar_jewish"_ustr;
 }
 
@@ -137,31 +141,6 @@ private:
 public:
     HebrewDate(sal_Int32 m, sal_Int32 d, sal_Int32 y) : year(y), month(m), day(d) { }
 
-    explicit HebrewDate(sal_Int32 d) { // Computes the Hebrew date from the absolute date.
-
-    if (d == 730119) // 1999-12-31 : a very common date used in calc
-    {
-        year = 5760;
-        month = 10;
-        day = 22;
-        return;
-    }
-
-    year = (d + HebrewEpoch) / 366; // Approximation from below.
-    // Search forward for year from the approximation.
-    while (d >= HebrewDate(7,1,year + 1).GetAbsoluteDate())
-      year++;
-    // Search forward for month from either Tishri or Nisan.
-    if (d < HebrewDate(1, 1, year).GetAbsoluteDate())
-      month = 7;  //  Start at Tishri
-    else
-      month = 1;  //  Start at Nisan
-    while (d > HebrewDate(month, (LastDayOfHebrewMonth(month,year)), year).GetAbsoluteDate())
-      month++;
-    // Calculate the day by subtraction.
-    day = d - HebrewDate(month, 1, year).GetAbsoluteDate() + 1;
-    }
-
     int GetAbsoluteDate() const { // Computes the absolute date of Hebrew date.
     sal_Int32 DayInYear = day; // Days so far this month.
     if (month < 7) { // Before Tishri, so add days in prior months
@@ -188,11 +167,6 @@ public:
         (HebrewCalendarElapsedDays(year)// Days in prior years.
          + HebrewEpoch));         // Days elapsed before absolute date 1.
     }
-
-    sal_Int32 GetMonth() const { return month; }
-    sal_Int32 GetDay() const { return day; }
-    sal_Int32 GetYear() const { return year; }
-
 };
 
 }
@@ -263,16 +237,42 @@ public:
 // map field value from gregorian calendar to other calendar, it can be overwritten by derived class.
 void Calendar_jewish::mapFromGregorian()
 {
-    int y = fieldValue[CalendarFieldIndex::YEAR];
+    int year = fieldValue[CalendarFieldIndex::YEAR];
     if (fieldValue[CalendarFieldIndex::ERA] == 0)
-        y = 1 - y;
-    GregorianDate Temp(fieldValue[CalendarFieldIndex::MONTH] + 1, fieldValue[CalendarFieldIndex::DAY_OF_MONTH], y);
-    HebrewDate hd(Temp.GetAbsoluteDate());
+        year = 1 - year;
+    int month = fieldValue[CalendarFieldIndex::MONTH];
+    int day = fieldValue[CalendarFieldIndex::DAY_OF_MONTH];
 
-    fieldValue[CalendarFieldIndex::ERA] = hd.GetYear() <= 0 ? 0 : 1;
-    fieldValue[CalendarFieldIndex::MONTH] = sal::static_int_cast<sal_Int16>( hd.GetMonth() - 1 );
-    fieldValue[CalendarFieldIndex::DAY_OF_MONTH] = static_cast<sal_Int16>(hd.GetDay());
-    fieldValue[CalendarFieldIndex::YEAR] = static_cast<sal_Int16>(hd.GetYear() <= 0 ? 1 - hd.GetYear() : hd.GetYear());
+    UErrorCode status = U_ZERO_ERROR;
+    icu::GregorianCalendar greg(year, month, day, status);
+    assert(status == U_ZERO_ERROR);
+    UDate udate = greg.getTime(status);
+    assert(status == U_ZERO_ERROR);
+    m_xHebrew->setTime(udate, status);
+    assert(status == U_ZERO_ERROR);
+
+    year = m_xHebrew->get(UCAL_YEAR, status);
+    assert(status == U_ZERO_ERROR);
+    month = m_xHebrew->get(UCAL_MONTH, status); // 0-indexed (0 = Tishrei, 5 = Adar I, 6 = Adar/Adar II)
+    assert(status == U_ZERO_ERROR);
+    day = m_xHebrew->get(UCAL_DATE, status);
+    assert(status == U_ZERO_ERROR);
+
+    // Convert from civil to ecclesiastical calendar.
+    sal_Int16 nMonth;
+    if (month >= 7) // Nisan..Elul
+        nMonth = month - 7;
+    else if (month <= 4) // Tishri..Shevat
+        nMonth = month + 6;
+    else if (month == 5) // Adar I
+        nMonth = 11;
+    else // Adar, or Adar II in a leap year
+        nMonth = HebrewLeapYear(year) ? 12 : 11;
+
+    fieldValue[CalendarFieldIndex::ERA] = year <= 0 ? 0 : 1;
+    fieldValue[CalendarFieldIndex::MONTH] = nMonth;
+    fieldValue[CalendarFieldIndex::DAY_OF_MONTH] = static_cast<sal_Int16>(day);
+    fieldValue[CalendarFieldIndex::YEAR] = static_cast<sal_Int16>(year <= 0 ? 1 - year : year);
 }
 
 #define FIELDS  ((1 << CalendarFieldIndex::ERA) | (1 << CalendarFieldIndex::YEAR) | (1 << CalendarFieldIndex::MONTH) | (1 << CalendarFieldIndex::DAY_OF_MONTH))
