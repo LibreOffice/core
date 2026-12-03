@@ -97,7 +97,8 @@ describe(['tagdesktop'], 'Calc sparkline group marker.', function() {
 		}
 
 		cy.getFrameWindow().should(function(win) {
-			var groupsByUuid = win.app.calc.documentInventory.getSheet(0).sparklineGroups;
+			var partId = win.app.calc.getPartId(0);
+			var groupsByUuid = win.app.calc.documentInventory.getSheet(partId).sparklineGroups;
 			var groups = Array.from(groupsByUuid.values());
 			expect(groups, 'sparkline groups').to.have.length(1);
 			expect(groups[0].ranges[0].min.x, 'start column').to.equal(4);

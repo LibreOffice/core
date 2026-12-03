@@ -244,33 +244,49 @@ class SheetInventory {
 }
 
 /**
- * The sheet inventories that the client holds, by sheet index. A sheet has
- * none until the engine's reply for it arrives.
+ * The sheet inventories that the client holds, by the id of the sheet. The
+ * id is the UUID that the engine generates for a sheet, and it stays with
+ * the sheet when the sheet moves to another index.
  */
 class DocumentInventory {
-	private sheets = new Map<number, SheetInventory>();
+	private sheets = new Map<string, SheetInventory>();
 
 	/** Store the inventory of a sheet, replacing the one stored before. */
-	public setSheet(part: number, inventory: SheetInventory) {
-		this.sheets.set(part, inventory);
+	public setSheet(partId: string, inventory: SheetInventory) {
+		this.sheets.set(partId, inventory);
 	}
 
 	/** Get the stored inventory of a sheet, or undefined when it has none. */
-	public getSheet(part: number): SheetInventory | undefined {
-		return this.sheets.get(part);
+	public getSheet(partId: string | undefined): SheetInventory | undefined {
+		if (partId === undefined) return undefined;
+		return this.sheets.get(partId);
 	}
 
 	/** Test whether the inventory of a sheet is stored. */
-	public hasSheet(part: number): boolean {
-		return this.sheets.has(part);
+	public hasSheet(partId: string | undefined): boolean {
+		if (partId === undefined) return false;
+		return this.sheets.has(partId);
+	}
+
+	/** Drop the stored inventory of a sheet. */
+	public clearSheet(partId: string) {
+		this.sheets.delete(partId);
+	}
+
+	/** Drop the stored inventory of every sheet. */
+	public clear() {
+		this.sheets.clear();
 	}
 
 	/**
-	 * Drop the stored inventory of a sheet, or of every sheet when no part is
-	 * given.
+	 * Update the stored sheet inventories to only those listed in partIds.
+	 * Any sheet inventories whose IDs are not listed get dropped.
 	 */
-	public clearSheet(part?: number) {
-		if (part === undefined) this.sheets.clear();
-		else this.sheets.delete(part);
+	public updateSheets(partIds: string[]) {
+		const kept = new Set<string>(partIds);
+		const stored = Array.from(this.sheets.keys());
+		for (const partId of stored) {
+			if (!kept.has(partId)) this.sheets.delete(partId);
+		}
 	}
 }

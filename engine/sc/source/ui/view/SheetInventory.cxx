@@ -25,7 +25,6 @@
 
 #include <algorithm>
 #include <optional>
-#include <set>
 #include <string_view>
 
 namespace sc
@@ -178,17 +177,6 @@ void putEntryChanges(tools::JsonWriter& rWriter, std::string_view aKind, const C
     }
 }
 
-/**
- * Get the inventory of sheet nTab, which is empty when the sheet has no
- * entry.
- */
-const SheetInventory& getSheetInventory(const DocumentInventory& rInventory, SCTAB nTab)
-{
-    static const SheetInventory aEmpty;
-    const auto it = rInventory.find(nTab);
-    return it == rInventory.end() ? aEmpty : it->second;
-}
-
 // Test whether the cells of rRange can be edited.
 bool isEditable(const ScDocument& rDoc, const ScRange& rRange)
 {
@@ -254,24 +242,27 @@ DocumentInventory collectDocumentInventory(ScDocument& rDoc)
             if (!oRange)
                 continue;
 
-            TableRangeEntries& rTables = aInventory[oRange->aStart.Tab()].aTables;
+            const tools::Guid aTabId = rDoc.GetTabGuid(oRange->aStart.Tab());
+            TableRangeEntries& rTables = aInventory[aTabId].aTables;
             rTables[rxData->GetName()] = { Range2D(*oRange), isEditable(rDoc, *oRange) };
         }
     }
 
     for (SCTAB nTab = 0; nTab < rDoc.GetTableCount(); ++nTab)
     {
+        const tools::Guid aTabId = rDoc.GetTabGuid(nTab);
+
         SparklineGroupRangeEntries aGroups = collectSparklineGroupRangeEntries(rDoc, nTab);
         if (!aGroups.empty())
-            aInventory[nTab].aSparklineGroups = std::move(aGroups);
+            aInventory[aTabId].aSparklineGroups = std::move(aGroups);
 
         MergedCellRanges aMergedCells = collectMergedCellRanges(rDoc, nTab);
         if (!aMergedCells.empty())
-            aInventory[nTab].aMergedCells = std::move(aMergedCells);
+            aInventory[aTabId].aMergedCells = std::move(aMergedCells);
 
         DynamicArrayRangeEntries aDynamicArrays = collectDynamicArrayRangeEntries(rDoc, nTab);
         if (!aDynamicArrays.empty())
-            aInventory[nTab].aDynamicArrays = std::move(aDynamicArrays);
+            aInventory[aTabId].aDynamicArrays = std::move(aDynamicArrays);
     }
 
     return aInventory;
@@ -359,8 +350,8 @@ DynamicArrayRangeEntries collectDynamicArrayRangeEntries(const ScDocument& rDoc,
 
 void writeSheetInventory(tools::JsonWriter& rWriter, ScDocument& rDoc, SCTAB nTab)
 {
-    // part means sheet index
-    rWriter.put("part", static_cast<sal_Int32>(nTab));
+    // partId means the UUID of the sheet
+    rWriter.put("partId", rDoc.GetTabGuid(nTab).getString());
 
     putEntries(rWriter, "tables", collectTableRangeEntries(rDoc, nTab));
     putEntries(rWriter, "sparklineGroups", collectSparklineGroupRangeEntries(rDoc, nTab));
@@ -379,9 +370,9 @@ std::size_t SheetInventoryChanges::size() const
     return nCount;
 }
 
-void SheetInventoryChanges::write(tools::JsonWriter& rWriter, SCTAB nTab) const
+void SheetInventoryChanges::write(tools::JsonWriter& rWriter, const tools::Guid& rTabId) const
 {
-    rWriter.put("part", static_cast<sal_Int32>(nTab));
+    rWriter.put("partId", rTabId.getString());
 
     putEntryChanges(rWriter, "tables", aTables);
     putEntryChanges(rWriter, "sparklineGroups", aSparklineGroups);
@@ -402,30 +393,37 @@ SheetInventoryChanges SheetInventory::collectChanges(const SheetInventory& rNew)
 DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentInventory& rOld,
                                                          const DocumentInventory& rNew)
 {
-    // Collect the index of every sheet that either inventory holds.
-    std::set<SCTAB> aTabs;
-    for (const auto& [nTab, rSheet] : rOld)
-        aTabs.insert(nTab);
-    for (const auto& [nTab, rSheet] : rNew)
-        aTabs.insert(nTab);
+    // A sheet that an inventory does not hold has no entry.
+    static const SheetInventory aEmpty;
 
     DocumentInventoryChanges aChanges;
-    for (SCTAB nTab : aTabs)
+
+    // Compare every sheet of the old inventory against the new one.
+    for (const auto& [rTabId, rOldSheet] : rOld)
     {
-        const SheetInventory& rOldSheet = getSheetInventory(rOld, nTab);
-        const SheetInventory& rNewSheet = getSheetInventory(rNew, nTab);
+        const auto itNew = rNew.find(rTabId);
+        const SheetInventory& rNewSheet = itNew == rNew.end() ? aEmpty : itNew->second;
         SheetInventoryChanges aSheetChanges = rOldSheet.collectChanges(rNewSheet);
         if (!aSheetChanges.empty())
-            aChanges[nTab] = std::move(aSheetChanges);
+            aChanges[rTabId] = std::move(aSheetChanges);
+    }
+
+    // Collect the sheets that only the new inventory holds.
+    for (const auto& [rTabId, rNewSheet] : rNew)
+    {
+        if (rOld.contains(rTabId))
+            continue;
+
+        aChanges[rTabId] = aEmpty.collectChanges(rNewSheet);
     }
 
     return aChanges;
 }
 
-void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
+void writeSheetInventoryDelta(tools::JsonWriter& rWriter, const tools::Guid& rTabId,
                               const SheetInventory& rOld, const SheetInventory& rNew)
 {
-    rOld.collectChanges(rNew).write(rWriter, nTab);
+    rOld.collectChanges(rNew).write(rWriter, rTabId);
 }
 
 } // namespace sc

@@ -153,15 +153,16 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 	// again, and keeps its stored inventory until the reply replaces it; another sheet is
 	// fetched when the view switches to it.
 	_onInvalidateSheetInventoryMsg: function (textMsg) {
-		var match = textMsg.match(/part=(\d+)/);
+		// The message names the sheet by its id.
+		const match = textMsg.match(/partId=(\S+)/);
 		if (!match)
 			return;
 
-		var part = parseInt(match[1]);
-		if (part === this._selectedPart)
-			this.requestSheetInventory(part);
+		const partId = match[1];
+		if (partId === app.calc.getPartId(this._selectedPart))
+			this.requestSheetInventory(this._selectedPart);
 		else
-			app.calc.documentInventory.clearSheet(part);
+			app.calc.documentInventory.clearSheet(partId);
 	},
 
 	/**
@@ -172,16 +173,18 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 	 */
 	_onSheetInventoryDeltaMsg: function (textMsg) {
 		const delta = JSON.parse(textMsg.substring('sheetinventorydelta:'.length));
-		if (!delta || typeof delta.part !== 'number')
+		if (!delta || typeof delta.partId !== 'string')
 			return;
 
-		const part = delta.part;
-		if (part !== this._selectedPart) {
-			app.calc.documentInventory.clearSheet(part);
+		// The delta names the sheet by its id.
+		const partId = delta.partId;
+		const part = this._selectedPart;
+		if (partId !== app.calc.getPartId(part)) {
+			app.calc.documentInventory.clearSheet(partId);
 			return;
 		}
 
-		const inventory = app.calc.documentInventory.getSheet(part);
+		const inventory = app.calc.documentInventory.getSheet(partId);
 		const changes = SheetInventory.deltaFromPlainObject(delta);
 		if (!inventory || !inventory.merge(changes)) {
 			// The sheet inventory is not stored, or the delta does not fit it.
@@ -207,7 +210,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 
 	// Shows the markers of a sheet if its cell ranges are stored, otherwise fetches them.
 	_showSheetMarkers: function (part) {
-		if (app.calc.documentInventory.hasSheet(part))
+		const partId = app.calc.getPartId(part);
+		if (app.calc.documentInventory.hasSheet(partId))
 			this._cellRangeMarkerSection.showTableMarkers(part);
 		else
 			this.requestSheetInventory(part);
@@ -383,7 +387,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 
 		// If the sheet ranges haven't arrived yet, we need to fall back to
 		// the engine-based handling.
-		return app.calc.documentInventory.hasSheet(this._selectedPart);
+		const partId = app.calc.getPartId(this._selectedPart);
+		return app.calc.documentInventory.hasSheet(partId);
 	},
 
 	/** Test whether any cells are selected. */
@@ -405,7 +410,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 	 * alone when it is not merged.
 	 */
 	_mergedCellRangeAt(col, row) {
-		const inventory = app.calc.documentInventory.getSheet(this._selectedPart);
+		const partId = app.calc.getPartId(this._selectedPart);
+		const inventory = app.calc.documentInventory.getSheet(partId);
 		const mergedCell = inventory ? inventory.getMergedCellAt(col, row) : null;
 		if (mergedCell === null)
 			return [col, row, col, row];
@@ -626,7 +632,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		const cell = [col, row];
 		const part = this._selectedPart;
 		let range = LocalCellCursor.rangeBetween(anchor, cell);
-		const inventory = app.calc.documentInventory.getSheet(part);
+		const partId = app.calc.getPartId(part);
+		const inventory = app.calc.documentInventory.getSheet(partId);
 		if (inventory)
 			range = inventory.coverMergedCells(range);
 		LocalCellCursor.moved({ part: part, cell: cell, anchor: anchor });
@@ -689,14 +696,15 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 	 */
 	_onSheetInventoryMsg: function (values) {
 		const source = values.commandValues;
-		if (!source || typeof source.part !== 'number')
+		if (!source || typeof source.partId !== 'string')
 			return;
 
+		// The reply names the sheet by its id.
 		const inventory = SheetInventory.fromPlainObject(source);
-		app.calc.documentInventory.setSheet(source.part, inventory);
+		app.calc.documentInventory.setSheet(source.partId, inventory);
 
-		if (source.part === this._selectedPart)
-			this._cellRangeMarkerSection.showTableMarkers(source.part);
+		if (source.partId === app.calc.getPartId(this._selectedPart))
+			this._cellRangeMarkerSection.showTableMarkers(this._selectedPart);
 		app.sectionContainer.requestReDraw();
 	},
 
@@ -965,6 +973,9 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 
 		// What is held of each sheet as vector primitives follows the sheet to its new index.
 		if (app.calc.vectorManager) app.calc.vectorManager.partIdsChanged();
+
+		// Drop the inventory of each sheet that is gone. The engine sends no message for it.
+		app.calc.documentInventory.updateSheets(app.calc.partIds);
 	},
 
 	_getMarginPropertiesForTheMap: function() {
@@ -1152,10 +1163,10 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 				}
 			}
 
-			// The sheet cell ranges are kept by sheet index, and the engine tells which indices
-			// changed, but not to a view that was gone. A new server view starts afresh.
+			// The engine sends the changes of the sheet inventories, but not to a view that
+			// was gone. A new server view starts afresh.
 			if (reconnecting)
-				app.calc.documentInventory.clearSheet();
+				app.calc.documentInventory.clear();
 			this._showSheetMarkers(this._selectedPart);
 
 			this._viewId = statusJSON.viewid;

@@ -55,7 +55,8 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 	// Mark out the editable tables of a sheet from its stored inventory, each with a handle that
 	// resizes the table.
 	public showTableMarkers(part: number) {
-		const inventory = app.calc.documentInventory.getSheet(part);
+		const partId = app.calc.getPartId(part);
+		const inventory = app.calc.documentInventory.getSheet(partId);
 		const tables = inventory ? Array.from(inventory.tables.values()) : [];
 		const tableRanges = tables
 			.filter((table) => table.editable)
@@ -73,7 +74,8 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 
 	// Get the sparkline group of a sheet whose ranges contain the cell cursor, if any.
 	private getSparklineGroupAtCursor(part: number): cool.Bounds[] | undefined {
-		const inventory = app.calc.documentInventory.getSheet(part);
+		const partId = app.calc.getPartId(part);
+		const inventory = app.calc.documentInventory.getSheet(partId);
 		if (!inventory || !app.calc.cellCursor.visible) return undefined;
 
 		const cursor = app.calc.cellCursor.address.toArray();

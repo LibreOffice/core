@@ -4592,13 +4592,14 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCommandValues)
     // {
     //   "commandName": ".uno:SheetInventory",
     //   "commandValues": {
-    //     "part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {},
-    //     "dynamicArrays": {}
+    //     "partId": "<sheet UUID>", "tables": {}, "sparklineGroups": {},
+    //     "mergedCells": {}, "dynamicArrays": {}
     //   }
     // }
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:SheetInventory"),
                          aTree.get<std::string>("commandName"));
-    CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
+    const OString aPartId = pModelObj->GetDocument()->GetTabGuid(0).getString();
+    CPPUNIT_ASSERT_EQUAL(std::string(aPartId), aTree.get<std::string>("commandValues.partId"));
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.sparklineGroups").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.mergedCells").empty());

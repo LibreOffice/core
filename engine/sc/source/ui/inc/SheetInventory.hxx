@@ -18,10 +18,12 @@
 
 #include <rtl/string.hxx>
 #include <rtl/ustring.hxx>
+#include <tools/Guid.hxx>
 
 #include <cstddef>
 #include <map>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 class ScDocument;
@@ -100,9 +102,10 @@ struct SheetInventory
 };
 
 /**
- * The inventory of every sheet that has any ranges of interest, keyed by sheet index.
+ * The inventory of every sheet that has any ranges of interest, keyed by the
+ * UUID of the sheet.
  */
-using DocumentInventory = std::map<SCTAB, SheetInventory>;
+using DocumentInventory = std::unordered_map<tools::Guid, SheetInventory>;
 
 /**
  * One changed entry.  pOld is null for a new entry, and pNew is null for a
@@ -139,17 +142,17 @@ struct SheetInventoryChanges
     std::size_t size() const;
 
     /**
-     * Write the changes as a delta of sheet nTab: a new entry whole, a
-     * changed entry with its changed values only, and a removed entry as
-     * null.
+     * Write the changes as a delta of the sheet with the UUID rTabId: a new
+     * entry whole, a changed entry with its changed values only, and a
+     * removed entry as null.
      */
-    void write(tools::JsonWriter& rWriter, SCTAB nTab) const;
+    void write(tools::JsonWriter& rWriter, const tools::Guid& rTabId) const;
 };
 
 /**
- * The changes of every sheet that has any, keyed by sheet index.
+ * The changes of every sheet that has any, keyed by the UUID of the sheet.
  */
-using DocumentInventoryChanges = std::map<SCTAB, SheetInventoryChanges>;
+using DocumentInventoryChanges = std::unordered_map<tools::Guid, SheetInventoryChanges>;
 
 /**
  * Write a range as [startCol, startRow, endCol, endRow] under aName.
@@ -204,9 +207,10 @@ DocumentInventoryChanges collectDocumentInventoryChanges(const DocumentInventory
                                                          const DocumentInventory& rNew);
 
 /**
- * Write what differs between two inventories of sheet nTab.
+ * Write what differs between two inventories of the sheet with the UUID
+ * rTabId.
  */
-SC_DLLPUBLIC void writeSheetInventoryDelta(tools::JsonWriter& rWriter, SCTAB nTab,
+SC_DLLPUBLIC void writeSheetInventoryDelta(tools::JsonWriter& rWriter, const tools::Guid& rTabId,
                                            const SheetInventory& rOld,
                                            const SheetInventory& rNew);
 

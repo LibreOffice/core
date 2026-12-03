@@ -210,6 +210,7 @@ interface AppInterface {
 		/// The id of each sheet as a vector part, by sheet index, from the status message. Null
 		/// before the first status. The id stays with a sheet when it moves to another index.
 		partIds: null | Array<string>;
+		getPartId(part: number): string | undefined;
 		filterPopupCell: any; // The cell a filter popup belongs to: { popupId, column, row }.
 		isRTL(): boolean;
 		isSelectedPartSheetView(): boolean;

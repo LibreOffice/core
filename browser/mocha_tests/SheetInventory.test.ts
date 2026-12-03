@@ -14,27 +14,52 @@ describe('SheetInventory', function () {
 		const documentInventory = new DocumentInventory();
 
 		// Check that nothing is known before the sheet's inventory arrives.
-		nodeassert.strictEqual(documentInventory.hasSheet(0), false);
-		nodeassert.strictEqual(documentInventory.getSheet(0), undefined);
+		nodeassert.strictEqual(documentInventory.hasSheet('{id-1}'), false);
+		nodeassert.strictEqual(documentInventory.getSheet('{id-1}'), undefined);
+
+		// Check that a sheet without an id has no inventory.
+		nodeassert.strictEqual(documentInventory.hasSheet(undefined), false);
+		nodeassert.strictEqual(documentInventory.getSheet(undefined), undefined);
 
 		// Store an inventory for the first sheet.
 		const inventory = SheetInventory.fromPlainObject({
 			mergedCells: { R2C2: { range: [1, 1, 2, 2] } },
 		});
-		documentInventory.setSheet(0, inventory);
-		nodeassert.strictEqual(documentInventory.hasSheet(0), true);
-		nodeassert.strictEqual(documentInventory.getSheet(0), inventory);
+		documentInventory.setSheet('{id-1}', inventory);
+		nodeassert.strictEqual(documentInventory.hasSheet('{id-1}'), true);
+		nodeassert.strictEqual(documentInventory.getSheet('{id-1}'), inventory);
 
 		// Check that another sheet is still unknown.
-		nodeassert.strictEqual(documentInventory.hasSheet(1), false);
+		nodeassert.strictEqual(documentInventory.hasSheet('{id-2}'), false);
 
 		// Drop the first sheet, then every sheet.
-		documentInventory.setSheet(1, new SheetInventory());
-		documentInventory.clearSheet(0);
-		nodeassert.strictEqual(documentInventory.hasSheet(0), false);
-		nodeassert.strictEqual(documentInventory.hasSheet(1), true);
-		documentInventory.clearSheet();
-		nodeassert.strictEqual(documentInventory.hasSheet(1), false);
+		documentInventory.setSheet('{id-2}', new SheetInventory());
+		documentInventory.clearSheet('{id-1}');
+		nodeassert.strictEqual(documentInventory.hasSheet('{id-1}'), false);
+		nodeassert.strictEqual(documentInventory.hasSheet('{id-2}'), true);
+		documentInventory.clear();
+		nodeassert.strictEqual(documentInventory.hasSheet('{id-2}'), false);
+	});
+
+	it('keeps the inventories of the sheets that the document still has', function () {
+		const documentInventory = new DocumentInventory();
+		const inventory1 = new SheetInventory();
+		const inventory2 = new SheetInventory();
+		documentInventory.setSheet('{id-1}', inventory1);
+		documentInventory.setSheet('{id-2}', inventory2);
+
+		// Pass a list that contains both id-1 and id-2. No sheets should get
+		// removed.  id-3 should just be ignored.  Ordering of the IDs is not
+		// significant.
+		documentInventory.updateSheets(['{id-2}', '{id-1}', '{id-3}']);
+		nodeassert.strictEqual(documentInventory.getSheet('{id-1}'), inventory1);
+		nodeassert.strictEqual(documentInventory.getSheet('{id-2}'), inventory2);
+		nodeassert.strictEqual(documentInventory.hasSheet('{id-3}'), false);
+
+		// This should delete the first sheet.
+		documentInventory.updateSheets(['{id-2}', '{id-3}']);
+		nodeassert.strictEqual(documentInventory.hasSheet('{id-1}'), false);
+		nodeassert.strictEqual(documentInventory.getSheet('{id-2}'), inventory2);
 	});
 
 	it('finds and covers the merged cells of a sheet', function () {

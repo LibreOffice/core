@@ -720,14 +720,13 @@ static void notifyAllViews(const ScDocShell& rDocShell, COKitCallbackType eType,
 }
 
 void ScTabViewShell::invalidateSheetInventory(const ScDocShell& rDocShell,
-                                                                  SCTAB nTab)
+                                              const tools::Guid& rTabId)
 {
-    const OString aPayload = "part=" + OString::number(nTab);
+    const OString aPayload = "partId=" + rTabId.getString();
     notifyAllViews(rDocShell, COKitCallbackType::INVALIDATE_SHEET_INVENTORY, aPayload);
 }
 
-void ScTabViewShell::sendSheetInventoryDelta(const ScDocShell& rDocShell,
-                                                       const OString& rDelta)
+void ScTabViewShell::sendSheetInventoryDelta(const ScDocShell& rDocShell, const OString& rDelta)
 {
     notifyAllViews(rDocShell, COKitCallbackType::SHEET_INVENTORY_DELTA, rDelta);
 }

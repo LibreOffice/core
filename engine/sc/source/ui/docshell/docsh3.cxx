@@ -149,18 +149,26 @@ void ScDocShell::notifyDocumentInventoryChanges()
     if (aChanges.empty())
         return;
 
-    for (const auto& [nTab, rSheetChanges] : aChanges)
+    // Go through the sheets in their order, to send the messages in a fixed
+    // order.  A sheet that was deleted gets no message.
+    for (SCTAB nTab = 0; nTab < m_pDocument->GetTableCount(); ++nTab)
     {
+        const tools::Guid aTabId = m_pDocument->GetTabGuid(nTab);
+        const auto it = aChanges.find(aTabId);
+        if (it == aChanges.end())
+            continue;
+
+        const sc::SheetInventoryChanges& rSheetChanges = it->second;
         if (rSheetChanges.size() > MAX_SHEET_INVENTORY_DELTA_ENTRIES)
         {
             // The delta would be large.  Have the clients fetch the full sheet
             // inventory again.
-            ScTabViewShell::invalidateSheetInventory(*this, nTab);
+            ScTabViewShell::invalidateSheetInventory(*this, aTabId);
             continue;
         }
 
         tools::JsonWriter aWriter;
-        rSheetChanges.write(aWriter, nTab);
+        rSheetChanges.write(aWriter, aTabId);
         const OString aDelta = aWriter.finishAndGetAsOString();
         ScTabViewShell::sendSheetInventoryDelta(*this, aDelta);
     }

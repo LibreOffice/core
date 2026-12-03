@@ -201,44 +201,75 @@ std::vector<ScRange> getMergedCells(const boost::property_tree::ptree& rMergedCe
     return aRanges;
 }
 
-// Returns all the invalidations a view received since the last call,
-// sorted and joined to make it deterministic.
-OString popInvalidations(ScTestViewCallback& rView)
+/** Returns the UUID of a sheet in the form that the messages name it by. */
+std::string getPartId(const ScDocument& rDoc, SCTAB nTab)
 {
-    auto& rParts = rView.m_aSheetInventoryInvalidations;
+    return std::string(rDoc.GetTabGuid(nTab).getString());
+}
+
+/**
+ * Returns the sheet that a message names by its UUID, as "part=N" with the
+ * current index of the sheet.
+ */
+OString toPartLabel(ScTestViewCallback& rView, std::string_view aPartId)
+{
+    const ScDocument& rDoc = rView.getTabViewShell()->GetViewData().GetDocument();
+    const std::optional<SCTAB> oTab = rDoc.GetTabByGuid(tools::Guid(aPartId));
+    CPPUNIT_ASSERT(oTab);
+    return "part=" + OString::number(*oTab);
+}
+
+/** Sorts the sheets and joins them to make the result deterministic. */
+OString joinParts(std::vector<OString>& rParts)
+{
     std::sort(rParts.begin(), rParts.end());
     OString aJoined;
     for (const OString& rPart : rParts)
         aJoined += (aJoined.isEmpty() ? "" : ", ") + rPart;
-    rParts.clear();
     return aJoined;
 }
 
 /**
+ * Returns the sheet of each invalidation a view received since the last
+ * call, in the form of toPartLabel().
+ */
+OString popInvalidations(ScTestViewCallback& rView)
+{
+    std::vector<OString> aParts;
+    for (const OString& rPayload : rView.m_aSheetInventoryInvalidations)
+    {
+        // The payload is "partId=<UUID>".
+        std::string_view aPartId(rPayload);
+        CPPUNIT_ASSERT(aPartId.starts_with("partId="));
+        aPartId.remove_prefix(7);
+        aParts.push_back(toPartLabel(rView, aPartId));
+    }
+    rView.m_aSheetInventoryInvalidations.clear();
+    return joinParts(aParts);
+}
+
+/**
  * Returns the sheet of each delta a view received since the last call, in
- * the form of popInvalidations().
+ * the form of toPartLabel().
  */
 OString popDeltaParts(ScTestViewCallback& rView)
 {
     std::vector<OString> aParts;
     for (const boost::property_tree::ptree& rDelta : rView.m_aSheetInventoryDeltas)
-        aParts.push_back("part=" + OString::number(rDelta.get<int>("part")));
+        aParts.push_back(toPartLabel(rView, rDelta.get<std::string>("partId")));
     rView.m_aSheetInventoryDeltas.clear();
-
-    std::sort(aParts.begin(), aParts.end());
-    OString aJoined;
-    for (const OString& rPart : aParts)
-        aJoined += (aJoined.isEmpty() ? "" : ", ") + rPart;
-    return aJoined;
+    return joinParts(aParts);
 }
 
-/** Returns the last delta a view received for a sheet. */
-boost::property_tree::ptree getLastDelta(const ScTestViewCallback& rView, int nPart)
+/** Returns the last delta a view received for the sheet at an index. */
+boost::property_tree::ptree getLastDelta(ScTestViewCallback& rView, SCTAB nTab)
 {
+    const ScDocument& rDoc = rView.getTabViewShell()->GetViewData().GetDocument();
+    const std::string aPartId = getPartId(rDoc, nTab);
     const auto& rDeltas = rView.m_aSheetInventoryDeltas;
     const auto it = std::find_if(rDeltas.rbegin(), rDeltas.rend(),
-                                 [nPart](const boost::property_tree::ptree& rDelta) {
-                                     return rDelta.get<int>("part") == nPart;
+                                 [&aPartId](const boost::property_tree::ptree& rDelta) {
+                                     return rDelta.get<std::string>("partId") == aPartId;
                                  });
     CPPUNIT_ASSERT(it != rDeltas.rend());
     return *it;
@@ -266,11 +297,11 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventory)
     boost::property_tree::ptree aTree
         = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
     // {"commandName": ".uno:SheetInventory",
-    //  "commandValues": {"part": 0, "tables": {}, "sparklineGroups": {}, "mergedCells": {},
-    //                    "dynamicArrays": {}}}
+    //  "commandValues": {"partId": "<id>", "tables": {}, "sparklineGroups": {},
+    //                    "mergedCells": {}, "dynamicArrays": {}}}
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:SheetInventory"),
                          aTree.get<std::string>("commandName"));
-    CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
+    CPPUNIT_ASSERT_EQUAL(getPartId(*pDoc, 0), aTree.get<std::string>("commandValues.partId"));
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.sparklineGroups").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.mergedCells").empty());
@@ -307,7 +338,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventory)
     CPPUNIT_ASSERT_EQUAL(""_ostr, popDeltaParts(aView2));
 
     aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=0");
-    CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
+    CPPUNIT_ASSERT_EQUAL(getPartId(*pDoc, 0), aTree.get<std::string>("commandValues.partId"));
 
     // "tables": {"Table1": {"range": [0, 0, 2, 3], "editable": true}}
     const boost::property_tree::ptree& rTables = aTree.get_child("commandValues.tables");
@@ -411,19 +442,21 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventory)
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), rLockedTables.size());
     CPPUNIT_ASSERT(!rLockedTables.front().second.get<bool>("editable"));
 
-    // A sheet inserted in front moves the table to part 1, so both parts changed.
+    // Insert a sheet in front to move the table to part 1.  The sheet keeps
+    // its UUID, so the inventory of no sheet should change.
+    const std::string aTablePartId = getPartId(*pDoc, 0);
     CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertTable(0, u"Sheet0"_ustr, /*bRecord*/ true,
                                                        /*bApi*/ true));
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, popDeltaParts(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, popDeltaParts(aView2));
+    CPPUNIT_ASSERT_EQUAL(""_ostr, popDeltaParts(aView1));
+    CPPUNIT_ASSERT_EQUAL(""_ostr, popDeltaParts(aView2));
     aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?part=1");
-    CPPUNIT_ASSERT_EQUAL(1, aTree.get<int>("commandValues.part"));
+    CPPUNIT_ASSERT_EQUAL(aTablePartId, aTree.get<std::string>("commandValues.partId"));
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aTree.get_child("commandValues.tables").size());
 
     // The new sheet has its own, empty, inventory.  Other parameters are ignored.
     aTree = getCommandResponse(*pModelObj, ".uno:SheetInventory?foo=bar&part=0");
-    CPPUNIT_ASSERT_EQUAL(0, aTree.get<int>("commandValues.part"));
+    CPPUNIT_ASSERT_EQUAL(getPartId(*pDoc, 0), aTree.get<std::string>("commandValues.partId"));
     CPPUNIT_ASSERT(aTree.get_child("commandValues.tables").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.sparklineGroups").empty());
     CPPUNIT_ASSERT(aTree.get_child("commandValues.mergedCells").empty());
@@ -470,7 +503,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
 
     // Enter an array in A1 that fills A1:A5.
     enterFormula(0, 0, u"=SEQUENCE(5)"_ustr);
-    // {"part": 0, "dynamicArrays": {"R1C1": {"range": [0, 0, 0, 4], "blocked": false}}}
+    // {"partId": "<id>",
+    //  "dynamicArrays": {"R1C1": {"range": [0, 0, 0, 4], "blocked": false}}}
     boost::property_tree::ptree aDelta = getLastDelta(aView, 0);
     CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 0, 4, 0),
                          toRange(aDelta.get_child("dynamicArrays.R1C1.range")));
@@ -490,7 +524,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL(""_ostr, popDeltaParts(aView));
     enterFormula(2, 0, u"=SEQUENCE(5)"_ustr); // C1
-    // {"part": 0, "dynamicArrays": {"R1C3": {"range": [2, 0, 2, 4], "blocked": true}}}
+    // {"partId": "<id>",
+    //  "dynamicArrays": {"R1C3": {"range": [2, 0, 2, 4], "blocked": true}}}
     aDelta = getLastDelta(aView, 0);
     CPPUNIT_ASSERT_EQUAL(ScRange(2, 0, 0, 2, 4, 0),
                          toRange(aDelta.get_child("dynamicArrays.R1C3.range")));
@@ -509,7 +544,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
     Scheduler::ProcessEventsToIdle();
     getTile(pModelObj, 0, 0, 3840, 3840); // trigger recalc
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "dynamicArrays": {"R1C3": {"blocked": false}}}
+    // {"partId": "<id>", "dynamicArrays": {"R1C3": {"blocked": false}}}
     aDelta = getLastDelta(aView, 0);
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aDelta.get_child("dynamicArrays.R1C3").size());
     CPPUNIT_ASSERT(!aDelta.get<bool>("dynamicArrays.R1C3.blocked"));
@@ -527,7 +562,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
     // Enter an array in B11 that takes its size from B10.  It fills B11:B12.
     enterFormula(1, 9, u"2"_ustr); // B10
     enterFormula(1, 10, u"=SEQUENCE(B10)"_ustr); // B11
-    // {"part": 0, "dynamicArrays": {"R11C2": {"range": [1, 10, 1, 11], "blocked": false}}}
+    // {"partId": "<id>",
+    //  "dynamicArrays": {"R11C2": {"range": [1, 10, 1, 11], "blocked": false}}}
     aDelta = getLastDelta(aView, 0);
     CPPUNIT_ASSERT_EQUAL(ScRange(1, 10, 0, 1, 11, 0),
                          toRange(aDelta.get_child("dynamicArrays.R11C2.range")));
@@ -535,7 +571,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
 
     // Change B10 to 3 to grow the array to B11:B13.  Only its range changes.
     enterFormula(1, 9, u"3"_ustr); // B10
-    // {"part": 0, "dynamicArrays": {"R11C2": {"range": [1, 10, 1, 12]}}}
+    // {"partId": "<id>", "dynamicArrays": {"R11C2": {"range": [1, 10, 1, 12]}}}
     aDelta = getLastDelta(aView, 0);
     {
         const auto aNode = aDelta.get_child("dynamicArrays.R11C2");
@@ -550,7 +586,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
     Scheduler::ProcessEventsToIdle();
     getTile(pModelObj, 0, 0, 3840, 3840); // trigger recalc
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "dynamicArrays": {"R11C2": {"range": [1, 10, 1, 11]}}}
+    // {"partId": "<id>", "dynamicArrays": {"R11C2": {"range": [1, 10, 1, 11]}}}
     aDelta = getLastDelta(aView, 0);
     {
         const auto aNode = aDelta.get_child("dynamicArrays.R11C2");
@@ -568,10 +604,11 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDynamicArrayInventory)
 // changed entry with its changed values only, and a removed entry as null.
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
 {
-    // Write the delta between two inventories of sheet 2 and read it back.
-    auto getDelta = [](const sc::SheetInventory& rOld, const sc::SheetInventory& rNew) {
+    // Write the delta between two inventories of a sheet and read it back.
+    const tools::Guid aTabId(tools::Guid::Generate);
+    auto getDelta = [&aTabId](const sc::SheetInventory& rOld, const sc::SheetInventory& rNew) {
         tools::JsonWriter aWriter;
-        sc::writeSheetInventoryDelta(aWriter, 2, rOld, rNew);
+        sc::writeSheetInventoryDelta(aWriter, aTabId, rOld, rNew);
         std::stringstream aStream(std::string(aWriter.finishAndGetAsOString()));
         boost::property_tree::ptree aTree;
         boost::property_tree::read_json(aStream, aTree);
@@ -600,10 +637,10 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     aOld.aDynamicArrays[aC10] = { sc::Range2D(2, 9, 2, 13), true }; // C10:C14
 
     // Two equal inventories should give a delta with the sheet only.
-    // {"part": 2}
+    // {"partId": "<id>"}
     boost::property_tree::ptree aDelta = getDelta(aOld, aOld);
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), aDelta.size());
-    CPPUNIT_ASSERT_EQUAL(2, aDelta.get<int>("part"));
+    CPPUNIT_ASSERT_EQUAL(std::string(aTabId.getString()), aDelta.get<std::string>("partId"));
 
     // Make Table1 read-only, remove Table2 and add Table3 in E1:F2.
     sc::SheetInventory aNew = aOld;
@@ -618,7 +655,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     aNew.aDynamicArrays[aC10].bBlocked = false;
     aNew.aDynamicArrays[aE10] = { sc::Range2D(4, 9, 4, 10), false };
 
-    // {"part": 2,
+    // {"partId": "<id>",
     //  "tables": {"Table1": {"editable": false},
     //             "Table2": null,
     //             "Table3": {"range": [4, 0, 5, 1], "editable": true}},
@@ -627,7 +664,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     //                    "R10C3": {"blocked": false},
     //                    "R10C5": {"range": [4, 9, 4, 10], "blocked": false}}}
     aDelta = getDelta(aOld, aNew);
-    CPPUNIT_ASSERT_EQUAL(2, aDelta.get<int>("part"));
+    CPPUNIT_ASSERT_EQUAL(std::string(aTabId.getString()), aDelta.get<std::string>("partId"));
 
     // A kind with no change should not be in the delta.
     const std::set<std::string> aKinds = getKeySet(aDelta);
@@ -672,7 +709,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     CPPUNIT_ASSERT(!rNewArray.get<bool>("blocked"));
 
     // Remove the merged cell in L1:M2.
-    // {"part": 2, "mergedCells": {"R1C12": null}}
+    // {"partId": "<id>", "mergedCells": {"R1C12": null}}
     aOld = aNew;
     aNew.aMergedCells.erase(aL1);
     aDelta = getDelta(aOld, aNew);
@@ -680,7 +717,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDelta)
     CPPUNIT_ASSERT_EQUAL(std::string("null"), aDelta.get<std::string>("mergedCells.R1C12"));
 
     // Merge N4:O5.
-    // {"part": 2, "mergedCells": {"R4C14": {"range": [13, 3, 14, 4]}}}
+    // {"partId": "<id>", "mergedCells": {"R4C14": {"range": [13, 3, 14, 4]}}}
     aOld = aNew;
     const sc::Address2D aN4(13, 3);
     aNew.aMergedCells[aN4] = sc::Range2D(13, 3, 14, 4);
@@ -713,7 +750,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaCallback)
     CPPUNIT_ASSERT(aFunc.AddDBTable(u"Table1"_ustr, ScRange(0, 0, 0, 2, 3, 0), true, true, true,
                                     u"TableStyleMedium2"_ustr));
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "tables": {"Table1": {"range": [0, 0, 2, 3], "editable": true}}}
+    // {"partId": "<id>",
+    //  "tables": {"Table1": {"range": [0, 0, 2, 3], "editable": true}}}
     boost::property_tree::ptree aDelta = getLastDelta(aView1, 0);
     CPPUNIT_ASSERT_EQUAL(std::size_t(2), aDelta.size());
     CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 2, 3, 0),
@@ -726,8 +764,9 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaCallback)
     // added.
     CPPUNIT_ASSERT(aFunc.RenameDBRange(u"Table1"_ustr, u"Sales"_ustr));
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "tables": {"Sales": {"range": [0, 0, 2, 3], "editable": true},
-    //                        "Table1": null}}
+    // {"partId": "<id>",
+    //  "tables": {"Sales": {"range": [0, 0, 2, 3], "editable": true},
+    //             "Table1": null}}
     aDelta = getLastDelta(aView1, 0);
     CPPUNIT_ASSERT_EQUAL(std::size_t(2), aDelta.get_child("tables").size());
     CPPUNIT_ASSERT_EQUAL(std::string("null"), aDelta.get<std::string>("tables.Table1"));
@@ -743,7 +782,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaCallback)
     aMerge.maTabs.insert(0);
     CPPUNIT_ASSERT(rDocFunc.MergeCells(aMerge, false, true, true));
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "mergedCells": {"R1C12": {"range": [11, 0, 12, 1]}}}
+    // {"partId": "<id>", "mergedCells": {"R1C12": {"range": [11, 0, 12, 1]}}}
     aDelta = getLastDelta(aView1, 0);
     CPPUNIT_ASSERT_EQUAL(std::size_t(2), aDelta.size());
     CPPUNIT_ASSERT_EQUAL(ScRange(11, 0, 0, 12, 1, 0),
@@ -752,7 +791,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaCallback)
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popDeltaParts(aView2));
     CPPUNIT_ASSERT(rDocFunc.UnmergeCells(aMerge, true, nullptr));
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "mergedCells": {"R1C12": null}}
+    // {"partId": "<id>", "mergedCells": {"R1C12": null}}
     aDelta = getLastDelta(aView1, 0);
     CPPUNIT_ASSERT_EQUAL(std::size_t(2), aDelta.size());
     CPPUNIT_ASSERT_EQUAL(std::string("null"), aDelta.get<std::string>("mergedCells.R1C12"));
@@ -765,7 +804,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaCallback)
     aProtection.setProtected(true);
     rDocFunc.ProtectSheet(0, aProtection);
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "tables": {"Sales": {"editable": false}}}
+    // {"partId": "<id>", "tables": {"Sales": {"editable": false}}}
     aDelta = getLastDelta(aView1, 0);
     {
         const auto aNode = aDelta.get_child("tables.Sales");
@@ -776,16 +815,25 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaCallback)
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popDeltaParts(aView1));
     CPPUNIT_ASSERT_EQUAL("part=0"_ostr, popDeltaParts(aView2));
 
-    // Insert a sheet in front to move the table to part 1.  Part 0 should
-    // lose the table and part 1 should gain it.
+    // Insert a sheet in front to move the table to part 1.  The sheet keeps
+    // its UUID, so no delta should be sent.
+    const std::string aTablePartId = getPartId(pDocShell->GetDocument(), 0);
     CPPUNIT_ASSERT(rDocFunc.InsertTable(0, u"Sheet0"_ustr, true, true));
     Scheduler::ProcessEventsToIdle();
-    aDelta = getLastDelta(aView1, 0);
-    CPPUNIT_ASSERT_EQUAL(std::string("null"), aDelta.get<std::string>("tables.Sales"));
+    CPPUNIT_ASSERT_EQUAL(""_ostr, popDeltaParts(aView1));
+    CPPUNIT_ASSERT_EQUAL(""_ostr, popDeltaParts(aView2));
+
+    // Unprotect the moved sheet.  The delta should name the sheet by the
+    // same UUID as before the move.
+    aProtection.setProtected(false);
+    rDocFunc.ProtectSheet(1, aProtection);
+    Scheduler::ProcessEventsToIdle();
+    // {"partId": "<id>", "tables": {"Sales": {"editable": true}}}
     aDelta = getLastDelta(aView1, 1);
-    CPPUNIT_ASSERT_EQUAL(std::size_t(2), aDelta.get_child("tables.Sales").size());
-    CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, popDeltaParts(aView1));
-    CPPUNIT_ASSERT_EQUAL("part=0, part=1"_ostr, popDeltaParts(aView2));
+    CPPUNIT_ASSERT_EQUAL(aTablePartId, aDelta.get<std::string>("partId"));
+    CPPUNIT_ASSERT(aDelta.get<bool>("tables.Sales.editable"));
+    CPPUNIT_ASSERT_EQUAL("part=1"_ostr, popDeltaParts(aView1));
+    CPPUNIT_ASSERT_EQUAL("part=1"_ostr, popDeltaParts(aView2));
 
     // Check that no change was sent as an invalidation.
     CPPUNIT_ASSERT_EQUAL(""_ostr, popInvalidations(aView1));
@@ -815,7 +863,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaSparklines)
     CPPUNIT_ASSERT(rDocFunc.InsertSparklines(ScRange(0, 0, 0, 2, 2, 0), ScRange(6, 0, 0, 6, 2, 0),
                                              pSmallGroup));
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "sparklineGroups": {"<UUID>": {"ranges": [[6, 0, 6, 2]]}}}
+    // {"partId": "<id>",
+    //  "sparklineGroups": {"<UUID>": {"ranges": [[6, 0, 6, 2]]}}}
     boost::property_tree::ptree aDelta = getLastDelta(aView1, 0);
     {
         // Check that the only entry is under the UUID of the group.
@@ -835,10 +884,11 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaSparklines)
     // Ungroup it to give each of the three sparklines a group of its own.
     CPPUNIT_ASSERT(rDocFunc.UngroupSparklines(ScRange(6, 0, 0, 6, 2, 0)));
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "sparklineGroups": {"<new UUID>": {"ranges": [[6, 0, 6, 0]]},
-    //                                 "<new UUID>": {"ranges": [[6, 1, 6, 1]]},
-    //                                 "<new UUID>": {"ranges": [[6, 2, 6, 2]]},
-    //                                 "<old UUID>": null}}
+    // {"partId": "<id>",
+    //  "sparklineGroups": {"<new UUID>": {"ranges": [[6, 0, 6, 0]]},
+    //                      "<new UUID>": {"ranges": [[6, 1, 6, 1]]},
+    //                      "<new UUID>": {"ranges": [[6, 2, 6, 2]]},
+    //                      "<old UUID>": null}}
     aDelta = getLastDelta(aView1, 0);
     {
         const auto aGroups = aDelta.get_child("sparklineGroups");
@@ -879,7 +929,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSheetInventoryDeltaSparklines)
     CPPUNIT_ASSERT(rDocFunc.InsertSparklines(ScRange(0, 0, 0, 2, 101, 0),
                                              ScRange(4, 0, 0, 4, 101, 0), pGroup));
     Scheduler::ProcessEventsToIdle();
-    // {"part": 0, "sparklineGroups": {"<UUID>": {"ranges": [[4, 0, 4, 101]]}}}
+    // {"partId": "<id>",
+    //  "sparklineGroups": {"<UUID>": {"ranges": [[4, 0, 4, 101]]}}}
     aDelta = getLastDelta(aView1, 0);
     {
         // Check that the only entry is under the UUID of the group.

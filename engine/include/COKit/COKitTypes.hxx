@@ -1386,7 +1386,8 @@ enum class COKitCallbackType
      * with .uno:SheetInventory?part=N.
      *
      * Pushed to every view of the document, once per changed sheet. The
-     * payload names the sheet, for example 'part=0'.
+     * payload names the sheet by its UUID, for example
+     * 'partId={6F9619FF-8B86-D011-B42D-00C04FC964FF}'.
      */
     INVALIDATE_SHEET_INVENTORY = 83,
 
@@ -1435,8 +1436,9 @@ enum class COKitCallbackType
     /**
      * This is Calc specific. What changed in the inventory of a
      * sheet, in the structure of the commandValues of
-     * .uno:SheetInventory, e.g. '{"part": 0, "tables": {"Table1":
-     * {"editable": false}, "Table2": null}}'. A new entry has all its
+     * .uno:SheetInventory, e.g. '{"partId": "{6F9619FF-...}", "tables":
+     * {"Table1": {"editable": false}, "Table2": null}}'. The partId is the
+     * UUID of the sheet. A new entry has all its
      * values, a changed entry has only the changed ones, and a null value
      * removes the entry. An unchanged kind is not included.
      *

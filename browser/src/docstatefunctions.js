@@ -291,6 +291,17 @@ app.calc.isPartHidden = function (part) {
 	return app.map._docLayer._lastStatusJSON.parts[part].visible === 0; // ToDo: Move _lastStatusJSON into docstate.ts
 };
 
+/**
+ * Get the id of the sheet at an index, from the last status. Returns
+ * undefined before the first status and for a sheet that has no id.
+ */
+app.calc.getPartId = function (part) {
+	const partIds = app.calc.partIds;
+	if (!partIds || !partIds[part]) return undefined;
+
+	return partIds[part];
+};
+
 app.calc.isPartProtected = function (part) {
 	if (!app.map._docLayer || !app.map._docLayer._lastStatusJSON) return false;
 	if (part >= app.map._docLayer._lastStatusJSON.parts.length) return false;

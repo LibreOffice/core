@@ -515,16 +515,14 @@ public:
     /// is equal to nCurrentTabIndex
     static void notifyAllViewsSheetGeomInvalidation(const SfxViewShell* pForViewShell, bool bColumns, bool bRows, bool bSizes,
                                                     bool bHidden, bool bFiltered, bool bGroups, SCTAB nCurrentTabIndex);
-    /// Emits a COKitCallbackType::INVALIDATE_SHEET_INVENTORY for sheet nTab to all views of
-    /// rDocShell
-    static void invalidateSheetInventory(const ScDocShell& rDocShell,
-                                                             SCTAB nTab);
+    /// Emits a COKitCallbackType::INVALIDATE_SHEET_INVENTORY for the sheet with the UUID rTabId
+    /// to all views of rDocShell
+    static void invalidateSheetInventory(const ScDocShell& rDocShell, const tools::Guid& rTabId);
     /**
      * Emits a COKitCallbackType::SHEET_INVENTORY_DELTA with rDelta to all
      * views of rDocShell
      */
-    static void sendSheetInventoryDelta(const ScDocShell& rDocShell,
-                                                  const OString& rDelta);
+    static void sendSheetInventoryDelta(const ScDocShell& rDocShell, const OString& rDelta);
     /// Drops the cached accumulated column or row positions of sheet nTab from index nStart on,
     /// in every view of the document of pForViewShell. The next position lookup recomputes them
     /// from the document.
