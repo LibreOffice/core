@@ -895,6 +895,33 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testSingleOleExport)
     CPPUNIT_ASSERT_EQUAL(tools::Long(450), xReader->GetObjh());
 }
 
+CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testSingleOleExportAsChar)
+{
+    // Given a document containing an embedded OLE object, anchored as character:
+    createSwDoc("ole2.odt");
+    auto xDrawPageSupplier(mxComponent.queryThrow<css::drawing::XDrawPageSupplier>());
+    auto xShape(xDrawPageSupplier->getDrawPage()->getShapeByIndex(0));
+    xShape.queryThrow<css::beans::XPropertySet>()->setPropertyValue(
+        u"AnchorType"_ustr, cpo::uno::Any(css::text::TextContentAnchorType_AS_CHARACTER));
+
+    // When storing only that object, selected:
+    auto xModel(mxComponent.queryThrow<css::frame::XModel>());
+    auto xController(xModel->getCurrentController().queryThrow<css::view::XSelectionSupplier>());
+    xController->select(cpo::uno::Any(xShape));
+    cpo::uno::Sequence<css::beans::PropertyValue> aStoreProperties = {
+        comphelper::makePropertyValue(u"FilterOptions"_ustr, u"xhtmlns=reqif-xhtml"_ustr),
+        comphelper::makePropertyValue(u"RTFOLEMimeType"_ustr, u"text/rtf"_ustr),
+        comphelper::makePropertyValue(u"SelectionOnly"_ustr, true),
+    };
+    save(TestFilter::HTML_WRITER, aStoreProperties);
+
+    // Then the root element must be the object; without the fix, it was an empty
+    // reqif-xhtml:div
+    xmlDocUniquePtr pXmlDoc = WrapReqifFromTempFile();
+    assertXPath(pXmlDoc, "/reqif-xhtml:html/reqif-xhtml:object", "type", u"text/rtf");
+    assertXPathChildren(pXmlDoc, "/reqif-xhtml:html/reqif-xhtml:object", 0);
+}
+
 CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testReqIF_Tdf156602)
 {
     createSwDoc("NestingInA1.fodt");
