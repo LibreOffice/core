@@ -116,7 +116,7 @@
                 <property name="always-show-image">True</property>
                 <child internal-child="accessible">
                   <object class="AtkObject" id="prev-atkobject">
-                    <property name="AtkObject::accessible-description" translatable="yes" context="editfielddialog|extended_tip|prev">Edit field contents.</property>
+                    <property name="AtkObject::accessible-description" translatable="yes" context="editfielddialog|extended_tip|prev">Previous field</property>
                   </object>
                 </child>
               </object>
@@ -136,7 +136,7 @@
                 <property name="always-show-image">True</property>
                 <child internal-child="accessible">
                   <object class="AtkObject" id="next-atkobject">
-                    <property name="AtkObject::accessible-description" translatable="yes" context="editfielddialog|extended_tip|next">Edit field contents.</property>
+                    <property name="AtkObject::accessible-description" translatable="yes" context="editfielddialog|extended_tip|next">Next field</property>
                   </object>
                 </child>
               </object>
