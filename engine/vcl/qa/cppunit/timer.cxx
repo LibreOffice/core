@@ -15,7 +15,10 @@
 #include <osl/thread.hxx>
 #include <chrono>
 #include <iomanip>
+#include <optional>
 
+#include <rtl/ustring.hxx>
+#include <tools/hostfilter.hxx>
 #include <vcl/timer.hxx>
 #include <vcl/idle.hxx>
 #include <vcl/svapp.hxx>
@@ -77,6 +80,7 @@ public:
     void testInvokedReStart();
     void testPriority();
     void testRoundRobin();
+    void testIdleRunsOutsideScopeOfYield();
 
     CPPUNIT_TEST_SUITE(TimerTest);
     CPPUNIT_TEST(testIdle);
@@ -96,6 +100,7 @@ public:
     CPPUNIT_TEST(testInvokedReStart);
     CPPUNIT_TEST(testPriority);
     CPPUNIT_TEST(testRoundRobin);
+    CPPUNIT_TEST(testIdleRunsOutsideScopeOfYield);
 
     CPPUNIT_TEST_SUITE_END();
 };
@@ -126,6 +131,24 @@ public:
         mrBool = true;
         Application::EndYield();
     }
+};
+
+class IdleScopeOrigin: public Idle {
+public:
+    IdleScopeOrigin(bool & invoked, std::optional<OUString> & origin):
+        Idle("IdleScopeOrigin"), invoked_(invoked), origin_(origin)
+    {
+        Start();
+    }
+
+    void Invoke() override {
+        invoked_ = true;
+        origin_ = HostFilter::getScopeOrigin();
+    }
+
+private:
+    bool & invoked_;
+    std::optional<OUString> & origin_;
 };
 
 }
@@ -559,6 +582,16 @@ void TimerTest::testRoundRobin()
     }
     CPPUNIT_ASSERT_EQUAL( sal_uInt32(3), nCount1 );
     CPPUNIT_ASSERT_EQUAL( sal_uInt32(3), nCount2 );
+}
+
+void TimerTest::testIdleRunsOutsideScopeOfYield() {
+    bool invoked = false;
+    std::optional<OUString> origin;
+    HostFilter::Scope const scope(u"https://cool.example"_ustr);
+    IdleScopeOrigin idle(invoked, origin);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(invoked);
+    CPPUNIT_ASSERT(!origin);
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TimerTest);

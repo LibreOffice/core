@@ -29,6 +29,7 @@
 #include <sal/log.hxx>
 
 #include <tools/debug.hxx>
+#include <tools/hostfilter.hxx>
 #include <tools/time.hxx>
 #include <tools/stream.hxx>
 #include <tools/json_writer.hxx>
@@ -378,6 +379,10 @@ static bool InnerYield(bool i_bWait, bool i_bAllEvents)
     ViewShellDocId nOldDocId(-1);
     if (comphelper::COKit::isActive())
         nOldDocId = comphelper::COKit::getDocId();
+
+    // The work that the nested loop runs (another document's call, a timer) is outside the
+    // HostFilter scopes of the code that yields:
+    HostFilter::ScopeReleaser const releaser;
 
     // do not wait for events if application was already quit; in that
     // case only dispatch events already available
