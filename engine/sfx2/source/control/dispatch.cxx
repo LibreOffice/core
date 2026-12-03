@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <deque>
+#include <optional>
 #include <vector>
 
 #include <stdlib.h>
@@ -54,6 +55,7 @@
 #include <sfx2/msg.hxx>
 #include <sfx2/msgpool.hxx>
 #include <sfx2/objface.hxx>
+#include <sfx2/objsh.hxx>
 #include <sfx2/request.hxx>
 #include <sfx2/sfxsids.hrc>
 #include <sfx2/viewfrm.hxx>
@@ -64,6 +66,7 @@
 #include <toolkit/awt/vclxmenu.hxx>
 #include <toolkit/helper/vclunohelper.hxx>
 #include <tools/debug.hxx>
+#include <tools/hostfilter.hxx>
 #include <vcl/idle.hxx>
 #include <vcl/image.hxx>
 #include <vcl/kit.hxx>
@@ -231,7 +234,15 @@ void SfxDispatcher::Call_Impl(SfxShell& rShell, const SfxSlot &rSlot, SfxRequest
         xImp->pInCallAliveFlag = &bThisDispatcherAlive;
 
         SfxExecFunc pFunc = rSlot.GetExecFnc();
-        (*pFunc)(&rShell, rReq);
+        {
+            // A slot of a document from a remote server runs in the HostFilter scope of the
+            // document:
+            auto const shell = xImp->pFrame == nullptr ? nullptr : xImp->pFrame->GetObjectShell();
+            auto const scope = shell == nullptr
+                ? std::optional<HostFilter::Scope>()
+                : shell->CreateRemoteDocumentScope();
+            (*pFunc)(&rShell, rReq);
+        }
 
         // If 'this' is still alive
         if ( bThisDispatcherAlive )

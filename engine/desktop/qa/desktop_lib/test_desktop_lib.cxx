@@ -38,6 +38,8 @@
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/text/TextContentAnchorType.hpp>
+#include <com/sun/star/ucb/UniversalContentBroker.hpp>
+#include <com/sun/star/ucb/XContentProvider.hpp>
 #include <boost/property_tree/json_parser.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
@@ -75,6 +77,7 @@
 #include <osl/conditn.hxx>
 #include <svl/srchitem.hxx>
 #include <COKit/COKit.hxx>
+#include <unotest/mockhttpserver.hxx>
 #include <unotools/tempfile.hxx>
 #include <tools/urlobj.hxx>
 #include <osl/file.hxx>
@@ -272,6 +275,8 @@ public:
     void testPasteCalcPlainTextAsValue();
     void testPasteFromRemoteClipboard();
     void testPasteFromRemoteClipboardFallsBackToHtml();
+    void testPasteInRemoteDocumentSendsNoRequestToAnotherHost();
+    void testPasteInRemoteDocumentReachesItsOrigin();
     void testUndoWriter();
     void testRowColumnHeaders();
     void testHiddenRowHeaders();
@@ -438,6 +443,8 @@ public:
     CPPUNIT_TEST(testPasteCalcPlainTextAsValue);
     CPPUNIT_TEST(testPasteFromRemoteClipboard);
     CPPUNIT_TEST(testPasteFromRemoteClipboardFallsBackToHtml);
+    CPPUNIT_TEST(testPasteInRemoteDocumentSendsNoRequestToAnotherHost);
+    CPPUNIT_TEST(testPasteInRemoteDocumentReachesItsOrigin);
     CPPUNIT_TEST(testUndoWriter);
     CPPUNIT_TEST(testRowColumnHeaders);
     CPPUNIT_TEST(testHiddenRowHeaders);
@@ -1562,6 +1569,84 @@ void DesktopKitTest::testPasteFromRemoteClipboardFallsBackToHtml()
     const std::string aText = pDocument->getTextSelection("text/plain;charset=utf-8");
     CPPUNIT_ASSERT_MESSAGE(aText, std::string::npos != aText.find("Hello"));
     CPPUNIT_ASSERT_EQUAL_MESSAGE(aText, std::string::npos, aText.find("rich"));
+}
+
+void DesktopKitTest::testPasteInRemoteDocumentSendsNoRequestToAnotherHost() {
+    test::MockHttpServer server(2036, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{
+            200, "OK", "application/octet-stream", "text/plain;charset=utf-8\n4\nrich\n" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    // The download goes through the HTTP content provider, which the test's UCB does not have on
+    // its own:
+    auto const context = comphelper::getProcessComponentContext();
+    uno::Reference<ucb::XContentProvider> const provider(
+        context->getServiceManager()->createInstanceWithContext(
+            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    ucb::UniversalContentBroker::create(context)->registerContentProvider(
+        provider, u"http"_ustr, true);
+    comphelper::ScopeGuard const restore([&context, &provider] {
+        ucb::UniversalContentBroker::create(context)->deregisterContentProvider(
+            provider, u"http"_ustr);
+        vcl::remoteclipboard::clearCache();
+    });
+    m_pDocument = loadDocUrlImpl(
+        createFileURL(u"blank_text.odt"), COKitDocumentType::TEXT,
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
+    COKitDocumentImpl * const document = m_pDocument.get();
+    document->initializeForRendering(nullptr);
+    std::string_view const html
+        = "<!DOCTYPE HTML><html><body><div id=\"meta-origin\" data-coolorigin=\""
+          "http%3A%2F%2F127.0.0.1%3A2036%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
+          "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
+          "</html>";
+    document->paste("text/html", html.data(), html.size());
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(server.getRequests().empty());
+    document->postUnoCommand(".uno:SelectAll", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+    std::string const text = document->getTextSelection("text/plain;charset=utf-8");
+    CPPUNIT_ASSERT_MESSAGE(text, text.find("Hello") != std::string::npos);
+}
+
+void DesktopKitTest::testPasteInRemoteDocumentReachesItsOrigin() {
+    test::MockHttpServer server(2036, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{
+            200, "OK", "application/octet-stream", "text/plain;charset=utf-8\n4\nrich\n" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    // The download goes through the HTTP content provider, which the test's UCB does not have on
+    // its own:
+    auto const context = comphelper::getProcessComponentContext();
+    uno::Reference<ucb::XContentProvider> const provider(
+        context->getServiceManager()->createInstanceWithContext(
+            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    ucb::UniversalContentBroker::create(context)->registerContentProvider(
+        provider, u"http"_ustr, true);
+    comphelper::ScopeGuard const restore([&context, &provider] {
+        ucb::UniversalContentBroker::create(context)->deregisterContentProvider(
+            provider, u"http"_ustr);
+        vcl::remoteclipboard::clearCache();
+    });
+    m_pDocument = loadDocUrlImpl(
+        createFileURL(u"blank_text.odt"), COKitDocumentType::TEXT,
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"http://127.0.0.1:2036"_ustr) } }));
+    COKitDocumentImpl * const document = m_pDocument.get();
+    document->initializeForRendering(nullptr);
+    std::string_view const html
+        = "<!DOCTYPE HTML><html><body><div id=\"meta-origin\" data-coolorigin=\""
+          "http%3A%2F%2F127.0.0.1%3A2036%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
+          "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
+          "</html>";
+    document->paste("text/html", html.data(), html.size());
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), server.getRequests().size());
 }
 
 void DesktopKitTest::testPasteCalcPlainTextAsValue()
