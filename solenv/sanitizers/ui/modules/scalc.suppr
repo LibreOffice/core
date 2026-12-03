@@ -384,7 +384,6 @@ sc/uiconfig/scalc/ui/notebookbar.ui://GtkMenuItem[@id='MenuView-ViewRowColumnHea
 sc/uiconfig/scalc/ui/notebookbar.ui://GtkMenuItem[@id='MenuView-ToggleSheetGrid'] button-no-label
 sc/uiconfig/scalc/ui/notebookbar.ui://GtkMenuItem[@id='MenuView-ViewValueHighlighting'] button-no-label
 sc/uiconfig/scalc/ui/notebookbar.ui://GtkMenuItem[@id='MenuView-ToggleFormula'] button-no-label
-sc/uiconfig/scalc/ui/notebookbar.ui://GtkMenuItem[@id='MenuView-ShowGraphics'] button-no-label
 sc/uiconfig/scalc/ui/notebookbar.ui://GtkMenuItem[@id='MenuView-ZoomPage'] button-no-label
 sc/uiconfig/scalc/ui/notebookbar.ui://GtkMenuItem[@id='MenuView-ZoomPageWidth'] button-no-label
 sc/uiconfig/scalc/ui/notebookbar.ui://GtkMenuItem[@id='MenuView-FullScreen'] button-no-label
