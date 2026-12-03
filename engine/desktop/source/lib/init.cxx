@@ -2980,6 +2980,9 @@ void COKitDocumentImpl::moveSelectedParts(int nPosition, bool bDuplicate, int nI
     SolarMutexGuard aGuard;
     SetLastExceptionMsg();
 
+    if (SfxViewShell::IsCurrentKitViewReadOnly())
+        return;
+
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc)
     {
@@ -10522,6 +10525,9 @@ void COKitDocumentImpl::setOutlineState(bool bColumn, int nLevel, int nIndex, bo
 
     SolarMutexGuard aGuard;
     SetLastExceptionMsg();
+
+    if (SfxViewShell::IsCurrentKitViewReadOnly())
+        return;
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc)
