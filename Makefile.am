@@ -791,6 +791,9 @@ check-apparmour-namespaces:
 		(echo "WARNING: to workaround this, either (a) disable with sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 or (b) install podman" && false); \
 	fi
 
+# Targets for make check that only server builds with an engine path define:
+SERVER_CHECK_DEPS = presets-dir check-apparmour-namespaces
+
 run: setup-wsd
 	$(LANDLOCK_ENV) ./coolwsd $(COMMON_PARAMS) \
 			--o:logging.file[@enable]=${OUTPUT_TO_FILE} --o:logging.level=trace \
@@ -1145,9 +1148,9 @@ check-snap-langs:
 		exit 1; \
 	fi
 
-check-recursive: eslint presets-dir
+check-recursive: eslint $(SERVER_CHECK_DEPS)
 
-check: all-local check-for-system-nss check-snap-langs prettier eslint presets-dir check-apparmour-namespaces check-recursive
+check: all-local check-for-system-nss check-snap-langs prettier eslint $(SERVER_CHECK_DEPS) check-recursive
 	$(GEN_COVERAGE_COMMAND)
 
 coverage-report:
