@@ -420,8 +420,8 @@ QUrl originOf(const QUrl& url)
 /// Other schemes would open other apps, so only web addresses go to the system browser.
 void openInSystemBrowser(const QUrl& url)
 {
-    const bool isWebAddress = url.scheme() == "https" || url.scheme() == "http";
-    if (!isWebAddress)
+    const std::string address = url.toString().toStdString();
+    if (!Uri::isWebAddress(address))
     {
         LOG_WRN("account window: refused: the link is not a web address: "
                 << url.toString(QUrl::RemoveUserInfo).toStdString());

@@ -136,6 +136,11 @@ bool Uri::isEmptyAddress(const std::string& url)
     return url.empty() || url.starts_with("about:");
 }
 
+bool Uri::isWebAddress(std::string_view url)
+{
+    return Util::iequal(url.substr(0, 8), "https://") || Util::iequal(url.substr(0, 7), "http://");
+}
+
 bool Uri::isWithinSite(const std::string& from, const std::string& to)
 {
     try

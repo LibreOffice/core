@@ -86,6 +86,9 @@ public:
     /// Whether url is empty or an about: address, as in a window that a page opened empty.
     static bool isEmptyAddress(const std::string& url);
 
+    /// Whether url starts with http:// or https://, in any case.
+    static bool isWebAddress(std::string_view url);
+
     /// Whether url is a sign-in request for the account at accountOrigin: a SAMLRequest, or a
     /// redirect_uri (OpenID Connect) or service (CAS) on the account's site.
     static bool isSignInRequest(const std::string& url, const std::string& accountOrigin);

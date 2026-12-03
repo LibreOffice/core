@@ -6691,10 +6691,8 @@ static void watchAccountFrame(int accountTabId, ICoreWebView2Frame* created)
 // Other schemes would start other apps, so only web addresses go to the system browser.
 static void openInSystemBrowser(HWND hWnd, const std::wstring& address)
 {
-    const std::string lowerAddress = Util::toLower(Util::wide_string_to_string(address));
-    const bool isWebAddress =
-        lowerAddress.starts_with("https://") || lowerAddress.starts_with("http://");
-    if (!isWebAddress)
+    const std::string utf8Address = Util::wide_string_to_string(address);
+    if (!Uri::isWebAddress(utf8Address))
     {
         LOG_WRN("A link from an account window was not opened: it is not a web address");
         return;

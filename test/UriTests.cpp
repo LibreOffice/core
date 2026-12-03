@@ -34,12 +34,14 @@ class UriTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testProtocolMessageRoundTripWithSpaces);
     CPPUNIT_TEST(testDecodeBeforePathStrip);
     CPPUNIT_TEST(testFilenameFromUrlDecodes);
+    CPPUNIT_TEST(testWebAddress);
     CPPUNIT_TEST_SUITE_END();
 
     void testEncode();
     void testProtocolMessageRoundTripWithSpaces();
     void testDecodeBeforePathStrip();
     void testFilenameFromUrlDecodes();
+    void testWebAddress();
 };
 
 void UriTests::testEncode()
@@ -164,6 +166,20 @@ void UriTests::testFilenameFromUrlDecodes()
 
     // Double encoding decodes one level only.
     LOK_ASSERT_EQUAL_STR("a%20b.otp", Uri::getFilenameWithExtFromURL("http://host/a%2520b.otp"));
+}
+
+void UriTests::testWebAddress()
+{
+    constexpr std::string_view testname = __func__;
+
+    LOK_ASSERT(Uri::isWebAddress("https://host.example/"));
+    LOK_ASSERT(Uri::isWebAddress("HTTP://host.example/"));
+    LOK_ASSERT(!Uri::isWebAddress("blob:https://host.example/id"));
+    LOK_ASSERT(!Uri::isWebAddress("data:text/plain,x"));
+    LOK_ASSERT(!Uri::isWebAddress("file:///tmp/x"));
+    LOK_ASSERT(!Uri::isWebAddress("mailto:a@host.example"));
+    LOK_ASSERT(!Uri::isWebAddress("https:host.example"));
+    LOK_ASSERT(!Uri::isWebAddress(""));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(UriTests);
