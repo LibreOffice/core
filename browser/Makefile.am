@@ -539,6 +539,7 @@ COOL_JS_LST =\
 	src/app/ChangeOutbox.ts \
 	src/app/LocalCaret.ts \
 	src/app/LocalCellCursor.ts \
+	src/app/SheetInventory.ts \
 	src/app/ViewLayoutWriter.ts \
 	src/app/ViewLayoutCalc.ts \
 	src/app/ViewLayoutMultiPage.ts \

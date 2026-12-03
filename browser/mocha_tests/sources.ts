@@ -83,6 +83,7 @@
 /// <reference path="../src/app/ChangeOutbox.ts" />
 /// <reference path="../src/app/LocalCaret.ts" />
 /// <reference path="../src/app/LocalCellCursor.ts" />
+/// <reference path="../src/app/SheetInventory.ts" />
 /// <reference path="../src/app/ViewLayoutCalc.ts" />
 /// <reference path="../src/app/ViewLayoutMultiPage.ts" />
 /// <reference path="../src/app/ViewLayoutFileBased.ts" />

@@ -205,6 +205,7 @@ interface AppInterface {
 		decimalSeparator: null | string; // Current cell's decimal separator.
 		otherCellCursors: any;
 		splitCoordinate: null | cool.SimplePoint;
+		documentInventory: null | DocumentInventory; // The sheet inventories that the client holds.
 		partHashes: null | Array<string>; // the engine's hash of each sheet, from the status message
 		/// The id of each sheet as a vector part, by sheet index, from the status message. Null
 		/// before the first status. The id stays with a sheet when it moves to another index.

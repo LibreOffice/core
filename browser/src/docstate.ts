@@ -57,6 +57,7 @@
 		decimalSeparator: null, // Current cell's decimal separator.
 		otherCellCursors: {},
 		splitCoordinate: null, // SimplePoint.
+		documentInventory: null, // The sheet inventories that the client holds; assigned in CalcTileLayer.
 		partHashes: null, // the engine's hash of each sheet, from the status message
 		partIds: null, // the id of each sheet as a vector part, from the status message
 		filterPopupCell: null, // The cell a filter popup belongs to: { popupId, column, row }.

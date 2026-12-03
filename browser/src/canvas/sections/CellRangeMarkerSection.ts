@@ -17,7 +17,7 @@
 	Marks out the cell ranges the engine reports, each kind under its own name so one kind
 	leaves the others alone. The pixels come from the sheet geometry on every draw, so a marker
 	follows scrolling and zoom. The styled tables and sparkline groups come from the
-	inventory of each sheet, which the client keeps and draws by itself.
+	inventory of each sheet, which the client keeps in app.calc.documentInventory.
 */
 
 // A fillOpacity fills the ranges in color, otherwise they get a border in it. A handleCommand
@@ -36,66 +36,6 @@ interface CellRangeMarkers {
 	style: CellRangeMarkerStyle;
 }
 
-/**
- * One styled table of a sheet, and whether its cells can be edited.
- */
-interface StyledTableRange {
-	range: cool.Bounds;
-	editable: boolean;
-}
-
-/**
- * One sparkline group of a sheet: the cells it covers.
- */
-interface SparklineGroupRanges {
-	ranges: cool.Bounds[];
-}
-
-/**
- * One merged cell of a sheet: the range it covers.
- */
-interface MergedCellRange {
-	range: cool.Bounds;
-}
-
-/**
- * One dynamic array of a sheet: the range its result fills, or needs when it
- * is blocked.
- */
-interface DynamicArrayRange {
-	range: cool.Bounds;
-	blocked: boolean;
-}
-
-/**
- * Client-side cache of special cell ranges on a sheet that we may need to
- * highlight when the cursor is on them. Each kind is kept by the key that
- * the engine gives an entry: the name of a table, the UUID of a sparkline
- * group, the origin of a merged cell or of a dynamic array.
- */
-interface SheetInventory {
-	tables: Map<string, StyledTableRange>;
-	sparklineGroups: Map<string, SparklineGroupRanges>;
-	mergedCells: Map<string, MergedCellRange>;
-	dynamicArrays: Map<string, DynamicArrayRange>;
-}
-
-/**
- * The changed entries of one kind. A new entry holds all its values, a
- * changed entry only the changed ones, and null removes the entry.
- */
-type InventoryEntryChanges<Entry> = Map<string, Partial<Entry> | null>;
-
-/**
- * A change to the inventory of a sheet. A kind with no change is left out.
- */
-interface SheetInventoryDelta {
-	tables?: InventoryEntryChanges<StyledTableRange>;
-	sparklineGroups?: InventoryEntryChanges<SparklineGroupRanges>;
-	mergedCells?: InventoryEntryChanges<MergedCellRange>;
-	dynamicArrays?: InventoryEntryChanges<DynamicArrayRange>;
-}
-
 class CellRangeMarkerSection extends CanvasSectionObject {
 	processingOrder: number = app.CSections.CellRangeMarker.processingOrder;
 	drawingOrder: number = app.CSections.CellRangeMarker.drawingOrder;
@@ -109,168 +49,14 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 
 		this.sectionProperties.markers = new Map<string, CellRangeMarkers>();
 		this.sectionProperties.handleCounts = new Map<string, number>();
-		this.sectionProperties.documentInventory = new Map<
-			number,
-			SheetInventory
-		>();
 		this.isAlwaysVisible = true;
-	}
-
-	/**
-	 * Read a source sheet inventory in plain object form and convert it into
-	 * an object of Maps per kind. It also converts range values into
-	 * cool.Bounds. A kind that the source does not hold becomes an empty Map.
-	 */
-	public static toSheetInventory(inventory: any): SheetInventory {
-		const ranges = CellRangeMarkerSection.convertKinds(inventory);
-		for (const kind of CellRangeMarkerSection.kinds) {
-			if (!ranges[kind]) ranges[kind] = new Map();
-		}
-		return ranges;
-	}
-
-	/**
-	 * Convert a delta of a sheet inventory in plain object form in the same
-	 * way. A kind that the source does not hold is left out, and a removed
-	 * entry stays null.
-	 */
-	public static toSheetInventoryDelta(delta: any): SheetInventoryDelta {
-		return CellRangeMarkerSection.convertKinds(delta);
-	}
-
-	private static readonly kinds = [
-		'tables',
-		'sparklineGroups',
-		'mergedCells',
-		'dynamicArrays',
-	];
-
-	/**
-	 * Convert each kind that the source holds into a Map of its entries.
-	 */
-	private static convertKinds(source: any): any {
-		const converted: any = {};
-		for (const kind of CellRangeMarkerSection.kinds) {
-			if (!source[kind]) continue;
-
-			converted[kind] = new Map();
-			for (const [key, entry] of Object.entries(source[kind])) {
-				const values = CellRangeMarkerSection.convertEntry(entry);
-				converted[kind].set(key, values);
-			}
-		}
-		return converted;
-	}
-
-	/**
-	 * Convert the values of an entry. A cell range becomes cool.Bounds, and
-	 * any other value is kept. A delta holds null for a removed entry.
-	 */
-	private static convertEntry(entry: any): any {
-		if (entry === null) return null;
-
-		// Convert a cell range sent as [col1, row1, col2, row2].
-		const toBounds = function (cellRange: number[]): cool.Bounds {
-			const startCell = [cellRange[0], cellRange[1]];
-			const endCell = [cellRange[2], cellRange[3]];
-			return cool.Bounds.toBounds(startCell, endCell);
-		};
-
-		const values: any = {};
-		for (const [name, value] of Object.entries(entry)) {
-			if (name === 'range') values.range = toBounds(value as number[]);
-			else if (name === 'ranges')
-				values.ranges = (value as number[][]).map(toBounds);
-			else values[name] = value;
-		}
-		return values;
-	}
-
-	// Store the inventory of a sheet, replacing the one stored before.
-	public setSheetInventory(part: number, ranges: SheetInventory) {
-		this.sectionProperties.documentInventory.set(part, ranges);
-		this.containerObject?.requestReDraw();
-	}
-
-	/**
-	 * Merge a change into the stored inventory of a sheet. Returns false
-	 * when the sheet is not stored or the change does not fit what is stored;
-	 * the sheet must then be fetched again.
-	 */
-	public mergeSheetInventoryDelta(
-		part: number,
-		delta: SheetInventoryDelta,
-	): boolean {
-		const ranges: SheetInventory | undefined =
-			this.sectionProperties.documentInventory.get(part);
-		if (!ranges) return false; // sheet inventory is not stored
-
-		const merge = CellRangeMarkerSection.mergeEntries;
-		const merged =
-			merge(ranges.tables, delta.tables, ['range', 'editable']) &&
-			merge(ranges.sparklineGroups, delta.sparklineGroups, ['ranges']) &&
-			merge(ranges.mergedCells, delta.mergedCells, ['range']) &&
-			merge(ranges.dynamicArrays, delta.dynamicArrays, ['range', 'blocked']);
-
-		this.containerObject?.requestReDraw();
-		return merged;
-	}
-
-	/**
-	 * Merge the changed entries of one kind into the stored ones. Returns
-	 * false for a new entry that lacks one of its values, and for a removed
-	 * entry that is not stored.
-	 */
-	private static mergeEntries<Entry>(
-		entries: Map<string, Entry>,
-		changes: InventoryEntryChanges<Entry> | undefined,
-		valueNames: (keyof Entry)[],
-	): boolean {
-		// Skip a kind that has no change.
-		if (!changes) return true;
-
-		for (const [key, change] of changes) {
-			if (change === null) {
-				// Remove the entry. It must be one that is stored.
-				if (!entries.delete(key)) return false;
-				continue;
-			}
-
-			const entry = entries.get(key);
-			if (entry) {
-				// Copy each changed value to the stored entry, and keep
-				// its other values.
-				for (const name of valueNames) {
-					if (change[name] !== undefined) entry[name] = change[name];
-				}
-				continue;
-			}
-
-			// Add a new entry. It must hold every value.
-			const isWhole = valueNames.every((name) => change[name] !== undefined);
-			if (!isWhole) return false;
-			entries.set(key, change as Entry);
-		}
-
-		return true;
-	}
-
-	public hasSheetInventory(part: number): boolean {
-		return this.sectionProperties.documentInventory.has(part);
-	}
-
-	// Drop the stored inventory of a sheet, or of every sheet when no part is given.
-	public clearSheetInventory(part?: number) {
-		if (part === undefined) this.sectionProperties.documentInventory.clear();
-		else this.sectionProperties.documentInventory.delete(part);
 	}
 
 	// Mark out the editable tables of a sheet from its stored inventory, each with a handle that
 	// resizes the table.
 	public showTableMarkers(part: number) {
-		const ranges: SheetInventory | undefined =
-			this.sectionProperties.documentInventory.get(part);
-		const tables = ranges ? Array.from(ranges.tables.values()) : [];
+		const inventory = app.calc.documentInventory.getSheet(part);
+		const tables = inventory ? Array.from(inventory.tables.values()) : [];
 		const tableRanges = tables
 			.filter((table) => table.editable)
 			.map((table) => table.range);
@@ -285,69 +71,13 @@ class CellRangeMarkerSection extends CanvasSectionObject {
 		});
 	}
 
-	/**
-	 * Get the merged cell of a sheet that contains a cell, or null when
-	 * there is none, or when the sheet's inventory is not yet available.
-	 */
-	public getMergedCellAt(
-		part: number,
-		col: number,
-		row: number,
-	): cool.Bounds | null {
-		const ranges: SheetInventory | undefined =
-			this.sectionProperties.documentInventory.get(part);
-		if (!ranges) return null;
-
-		for (const mergedCell of ranges.mergedCells.values()) {
-			if (mergedCell.range.contains([col, row])) return mergedCell.range;
-		}
-		return null;
-	}
-
-	/**
-	 * Extend a cell range of a sheet, as [startCol, startRow, endCol, endRow],
-	 * to account for every merged cell that it touches.
-	 */
-	public coverMergedCells(part: number, cellRange: number[]): number[] {
-		const ranges: SheetInventory | undefined =
-			this.sectionProperties.documentInventory.get(part);
-		if (!ranges) return cellRange;
-
-		// Growing over one merged cell may reach another one.
-		const covered = new cool.Bounds(
-			new cool.Point(cellRange[0], cellRange[1]),
-			new cool.Point(cellRange[2], cellRange[3]),
-		);
-
-		// NB: This can potentially become a bottleneck when the number of
-		// merged cell areas grows.
-		for (let extended = true; extended;) {
-			extended = false;
-			for (const mergedCell of ranges.mergedCells.values()) {
-				const range = mergedCell.range;
-				if (!covered.intersects(range)) continue;
-				if (covered.contains(range)) continue;
-
-				covered.extend(range.min);
-				covered.extend(range.max);
-				extended = true;
-			}
-		}
-		return [covered.min.x, covered.min.y, covered.max.x, covered.max.y];
-	}
-
 	// Get the sparkline group of a sheet whose ranges contain the cell cursor, if any.
 	private getSparklineGroupAtCursor(part: number): cool.Bounds[] | undefined {
-		const ranges: SheetInventory | undefined =
-			this.sectionProperties.documentInventory.get(part);
-		if (!ranges || !app.calc.cellCursor.visible) return undefined;
+		const inventory = app.calc.documentInventory.getSheet(part);
+		if (!inventory || !app.calc.cellCursor.visible) return undefined;
 
 		const cursor = app.calc.cellCursor.address.toArray();
-		for (const group of ranges.sparklineGroups.values()) {
-			if (group.ranges.some((range) => range.contains(cursor)))
-				return group.ranges;
-		}
-		return undefined;
+		return inventory.getSparklineGroupAt(cursor);
 	}
 
 	// Replace the ranges drawn under name.
