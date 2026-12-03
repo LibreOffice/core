@@ -147,7 +147,7 @@ class DebugManager {
 	public get messageDelayMs(): number {
 		return this._messageDelayMs;
 	}
-	private _messageDelayMs: number = 100;
+	private _messageDelayMs: number = 1000;
 	public mostInFlightOn: boolean;
 	// The most changes in flight at a time that the tool sets.
 	private _mostInFlight: number = ChangeOutbox.usualMostInFlight;
