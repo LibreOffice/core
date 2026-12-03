@@ -981,6 +981,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	// Headings without numbering share their target, so the index tells them apart.
 	_jumpToHeading: function(index, target) {
 		this._anchoredImageStop = null;
+		this._lineNavigation = false;
 		app.map.sendUnoCommand('.uno:GotoOutlineIndex', {
 			Index: { type: 'unsigned long', value: index },
 			Name: { type: 'string', value: target },
@@ -990,6 +991,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 	},
 
 	_jumpToComment: function(id) {
+		this._lineNavigation = false;
 		app.map.sendUnoCommand('.uno:GotoComment', { Id: { type: 'string', value: id } });
 		clearTimeout(this._headingJump);
 		this._headingJump = setTimeout(this._endHeadingJump.bind(this), 1000);
@@ -1577,6 +1579,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 	// A click near a cell's edge would select its row or column instead.
 	_jumpToCell: function(cell, end) {
+		this._lineNavigation = false;
 		this._contextJump = setTimeout(this._endContextJump.bind(this), 1000);
 		const row = parseInt(cell.parentNode.getAttribute('aria-rowindex')) - 1;
 		const col = parseInt(cell.getAttribute('aria-colindex')) - 1;
@@ -1587,6 +1590,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (!this._map._docLayer)
 			return;
 
+		this._lineNavigation = false;
 		this._contextJump = setTimeout(this._endContextJump.bind(this), 1000);
 		const rect = twips.split(',').map(Number);
 		const x = rect[0] + 1;
