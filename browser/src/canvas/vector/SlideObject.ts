@@ -420,6 +420,9 @@ namespace cool {
 		layer?: number;
 		/// True for a placeholder that holds no content of its own yet.
 		emptyPlaceholder?: boolean;
+		/// The "texteditoverlay" entry that an edit just begun on an empty placeholder has,
+		/// with its box, its mapping and its primitives. Absent on every other entry.
+		emptyEdit?: SlideObject;
 		/// Whether the object is one of the page's layout, a placeholder, which deleting empties
 		/// or switches off rather than takes away.
 		placeholder?: boolean;

@@ -241,6 +241,7 @@
 #include <FrameView.hxx>
 #include <ClientView.hxx>
 #include <DrawViewShell.hxx>
+#include <futext.hxx>
 #include <ViewShell.hxx>
 #include <View.hxx>
 #include <Window.hxx>
@@ -4094,6 +4095,16 @@ private:
         aContent.mbSigning = isBeingSigned();
         if (!mbThumbnail)
             aContent.maMotionPaths = motionPathsOf(rObject);
+        // An edit begun on an empty placeholder starts with the prompt removed, and the entry
+        // carries the look of that edit.
+        SdrTextObj* pText = DynCastSdrTextObj(&rObject);
+        if (!mbThumbnail && !aContent.mbTextEdit && pText && sd::FuText::RemovesPrompt(rObject))
+        {
+            aContent.mpEmptyEdit = std::make_shared<const svx::vector::ObjectContent>(
+                svx::vector::emptyTextEditContentOf(
+                    *pText, maViewInformation, [&rObject](SdrOutliner& rOutliner)
+                    { sd::FuText::RemovePrompt(rOutliner, rObject); }));
+        }
         return aContent;
     }
 

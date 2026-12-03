@@ -27,6 +27,7 @@
 #include <svx/selectioncontroller.hxx>
 #include <editeng/editview.hxx>
 #include <unotools/weakref.hxx>
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -301,11 +302,14 @@ public:
     /** The text of an edit just begun on rObject, as getTextEditPrimitives gives it, with the
         text the object holds.
 
-        No view edits the object, so it may be one on no page yet. The object grows to the text of
-        the edit, as it does while an edit runs on it.
+        No view edits the object, so it may be one on no page yet. An object on no page grows to
+        the text of the edit, as it does while an edit runs on it. An object on a page keeps its
+        size. rBeginText, when given, changes the text in the outliner of the edit as the
+        application changes it when an edit begins, such as removing the prompt of a placeholder.
      */
     static drawinglayer::primitive2d::Primitive2DContainer
-    getEmptyTextEditPrimitives(SdrTextObj& rObject);
+    getEmptyTextEditPrimitives(SdrTextObj& rObject,
+                               const std::function<void(SdrOutliner&)>& rBeginText = {});
 
     /** Put the caret of the running text edit at a character offset of a paragraph, and select
         the text from the anchor to it.

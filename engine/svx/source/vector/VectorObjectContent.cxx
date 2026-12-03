@@ -2061,6 +2061,11 @@ void writeEntryGeometry(tools::JsonWriter& rWriter, const ObjectContent& rConten
         auto aAidArray = rWriter.startArray("aids");
         rProcessor.decomposeAndWrite(rContent.maAids);
     }
+    if (rContent.mpEmptyEdit)
+    {
+        auto aNode = rWriter.startNode("emptyEdit");
+        writeEntryGeometry(rWriter, *rContent.mpEmptyEdit, rProcessor);
+    }
     writeIn3D(rWriter, rProcessor, rContent);
     if (rContent.meKind != SdrObjKind::NONE)
         rWriter.put("objectKind", static_cast<sal_Int32>(rContent.meKind));
@@ -2302,11 +2307,13 @@ ObjectContent textEditContentOf(const SdrObjEditView& rView,
                              rViewInformation);
 }
 
-ObjectContent emptyTextEditContentOf(SdrTextObj& rObject,
-                                     const drawinglayer::geometry::ViewInformation2D& rViewInformation)
+ObjectContent
+emptyTextEditContentOf(SdrTextObj& rObject,
+                       const drawinglayer::geometry::ViewInformation2D& rViewInformation,
+                       const std::function<void(SdrOutliner&)>& rBeginText)
 {
-    return editContentOf(SdrObjEditView::getEmptyTextEditPrimitives(rObject), &rObject,
-                             rViewInformation);
+    return editContentOf(SdrObjEditView::getEmptyTextEditPrimitives(rObject, rBeginText), &rObject,
+                         rViewInformation);
 }
 
 void writeTextEditEntry(tools::JsonWriter& rWriter, sal_Int32 nViewId,

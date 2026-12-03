@@ -31,6 +31,8 @@
 #include <svx/svxdllapi.h>
 #include <tools/gen.hxx>
 
+#include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -38,6 +40,7 @@ class E3dScene;
 class SdrObjEditView;
 class SdrObject;
 class SdrObjList;
+class SdrOutliner;
 class SdrTextObj;
 class SfxViewShell;
 
@@ -622,6 +625,9 @@ struct ObjectContent
     std::optional<sal_Int32> moLayer;
     /// True for a placeholder that holds none of its own content yet.
     bool mbEmptyPlaceholder = false;
+    /// The entry an edit just begun on the object has, with the text that the edit starts with, for
+    /// an empty placeholder whose prompt goes as an edit begins on it. Null otherwise.
+    std::shared_ptr<const ObjectContent> mpEmptyEdit;
     /// True while a text edit runs on the object. It is compared along with the rest so
     /// that an edit which ends without changing the text still reaches the client.
     bool mbTextEdit = false;
@@ -670,7 +676,9 @@ struct ObjectContent
                && moShadowLook == rOther.moShadowLook
                && maOwnGluePoints == rOther.maOwnGluePoints
                && maSideGluePoints == rOther.maSideGluePoints && moScene3D == rOther.moScene3D
-               && mo3DMapping == rOther.mo3DMapping && maPrimitives3D == rOther.maPrimitives3D;
+               && mo3DMapping == rOther.mo3DMapping && maPrimitives3D == rOther.maPrimitives3D
+               && (mpEmptyEdit == rOther.mpEmptyEdit
+                   || (mpEmptyEdit && rOther.mpEmptyEdit && *mpEmptyEdit == *rOther.mpEmptyEdit));
     }
 };
 
@@ -819,12 +827,13 @@ textEditContentOf(const SdrObjEditView& rView,
                   const drawinglayer::geometry::ViewInformation2D& rViewInformation);
 
 /** The content of the entry an edit just begun on rObject would have, with the text the object
-    holds. No view edits the object, so it may be one on no page yet. The object grows to the text
-    of the edit, as it does while an edit runs on it.
+    holds. No view edits the object, so it may be one on no page yet. An object on no page grows to
+    the text of the edit, as it does while an edit runs on it. rBeginText, when given, changes the
+    text as the edit begins, as SdrObjEditView::getEmptyTextEditPrimitives describes.
  */
-SVXCORE_DLLPUBLIC ObjectContent
-emptyTextEditContentOf(SdrTextObj& rObject,
-                       const drawinglayer::geometry::ViewInformation2D& rViewInformation);
+SVXCORE_DLLPUBLIC ObjectContent emptyTextEditContentOf(
+    SdrTextObj& rObject, const drawinglayer::geometry::ViewInformation2D& rViewInformation,
+    const std::function<void(SdrOutliner&)>& rBeginText = {});
 
 /// Writes the entry carrying the text of the edit that the view with the id nViewId runs into the
 /// open entry: the kind "texteditoverlay", the view id, the object the edit runs on as the

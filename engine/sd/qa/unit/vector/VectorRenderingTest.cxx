@@ -271,6 +271,15 @@ protected:
             collectNodesOfType(rNode.sub(rChild.second), rType, rFound);
     }
 
+    /// Every text portion under rNode, plain or decorated.
+    static std::vector<tools::JsonPath> collectTextPortions(const tools::JsonPath& rNode)
+    {
+        std::vector<tools::JsonPath> aPortions;
+        collectNodesOfType(rNode, "textSimplePortion"_ostr, aPortions);
+        collectNodesOfType(rNode, "textDecoratedPortion"_ostr, aPortions);
+        return aPortions;
+    }
+
     /// The text portion under rNode whose text is rText, or nothing.
     static std::optional<tools::JsonPath> findTextPortion(const tools::JsonPath& rNode,
                                                           const OString& rText)
@@ -1202,12 +1211,9 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testVerticalTextListsUprightCharacters
     auto aStandingOf = [&aJson](const SdrObject& rObject) {
         const auto oEntry = findEntryOfObject(aJson, rObject.GetUniqueID());
         CPPUNIT_ASSERT(oEntry);
-        std::vector<tools::JsonPath> aPortions;
-        collectNodesOfType(*oEntry, "textSimplePortion"_ostr, aPortions);
-        collectNodesOfType(*oEntry, "textDecoratedPortion"_ostr, aPortions);
         std::u16string aUpright;
         std::u16string aOthers;
-        for (const tools::JsonPath& rPortion : aPortions)
+        for (const tools::JsonPath& rPortion : collectTextPortions(*oEntry))
         {
             const OUString aText = OStringToOUString(
                 rPortion.getString("text").value_or(OString()), RTL_TEXTENCODING_UTF8);
@@ -2351,6 +2357,76 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testObjectEntryCarriesLayerAndPlacehol
     CPPUNIT_ASSERT_EQUAL(sal_Int64(pPlaceholder->GetLayer().get()),
                          aJson.getInt("/objects/2/layer").value_or(-1));
     CPPUNIT_ASSERT_EQUAL(true, aJson.getBool("/objects/2/emptyPlaceholder").value_or(false));
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testEmptyPlaceholderCarriesTheLookOfItsEdit)
+{
+    // The entry of an empty title placeholder carries the look of an edit begun on it: an empty
+    // paragraph, without the prompt. The placeholder itself keeps the prompt, and the document
+    // stays unchanged.
+    createSdImpressDoc();
+    SdPage* pSlide = static_cast<SdPage*>(page(1));
+    pSlide->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrObject* pTitle = pSlide->GetPresObj(PresObjKind::Title);
+    CPPUNIT_ASSERT(pTitle);
+    CPPUNIT_ASSERT(pTitle->IsEmptyPresObj());
+    const tools::Rectangle aTitleBox(pTitle->GetLogicRect());
+    getSdDocShell()->SetModified(false);
+
+    auto aJson = getVectorPrimitives(u"testEmptyPlaceholderCarriesTheLookOfItsEdit");
+    const auto oEntry = findEntryOfObject(aJson, pTitle->GetUniqueID());
+    CPPUNIT_ASSERT(oEntry.has_value());
+    CPPUNIT_ASSERT_EQUAL(true, oEntry->getBool("emptyPlaceholder").value_or(false));
+    const auto oShown = oEntry->at("primitives");
+    CPPUNIT_ASSERT(oShown.has_value());
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(),
+                           findNodeOfType(*oShown, "textSimplePortion"_ostr).has_value());
+
+    const auto oEdit = oEntry->at("emptyEdit");
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oEdit.has_value());
+    CPPUNIT_ASSERT(oEdit->getInt("width").value_or(0) > 0);
+    CPPUNIT_ASSERT(oEdit->getInt("height").value_or(0) > 0);
+    CPPUNIT_ASSERT(findNodeOfType(*oEdit, "textHierarchyParagraph"_ostr).has_value());
+    // The empty paragraph has a portion only to carry the line of the caret.
+    for (const tools::JsonPath& rPortion : collectTextPortions(*oEdit))
+        CPPUNIT_ASSERT_EQUAL(OString(), rPortion.getString("text").value_or(OString()));
+
+    CPPUNIT_ASSERT(pTitle->IsEmptyPresObj());
+    CPPUNIT_ASSERT(static_cast<SdrTextObj*>(pTitle)->HasText());
+    CPPUNIT_ASSERT_EQUAL(aTitleBox, pTitle->GetLogicRect());
+    CPPUNIT_ASSERT(!getSdDocShell()->IsModified());
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testEmptyOutlinePlaceholderCarriesTheLookOfItsEdit)
+{
+    // The entry of an empty outline placeholder carries the look of its edit too.
+    createSdImpressDoc();
+    SdPage* pSlide = static_cast<SdPage*>(page(1));
+    pSlide->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrObject* pOutline = pSlide->GetPresObj(PresObjKind::Outline);
+    CPPUNIT_ASSERT(pOutline);
+    CPPUNIT_ASSERT(pOutline->IsEmptyPresObj());
+
+    auto aJson = getVectorPrimitives(u"testEmptyOutlinePlaceholderCarriesTheLookOfItsEdit");
+    const auto oEntry = findEntryOfObject(aJson, pOutline->GetUniqueID());
+    CPPUNIT_ASSERT(oEntry.has_value());
+    const auto oEdit = oEntry->at("emptyEdit");
+    CPPUNIT_ASSERT_MESSAGE(m_aLastVectorJson.getStr(), oEdit.has_value());
+    CPPUNIT_ASSERT(findNodeOfType(*oEdit, "textHierarchyParagraph"_ostr).has_value());
+    CPPUNIT_ASSERT(pOutline->IsEmptyPresObj());
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testThumbnailLeavesOutTheLookOfAnEdit)
+{
+    // A thumbnail is only looked at, so the entry of an empty placeholder carries no edit in it.
+    createSdImpressDoc();
+    SdPage* pSlide = static_cast<SdPage*>(page(1));
+    pSlide->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    CPPUNIT_ASSERT(pSlide->GetPresObj(PresObjKind::Title));
+
+    const OString aThumbnail = requestVectorPrimitivesRaw(".uno:VectorThumbnail?part=0"_ostr);
+    CPPUNIT_ASSERT(aThumbnail.indexOf("vectorthumbnail") >= 0);
+    CPPUNIT_ASSERT_MESSAGE(aThumbnail.getStr(), aThumbnail.indexOf("emptyEdit") < 0);
 }
 
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testAnimationTargetNamesTheObjectEntryId)

@@ -1036,7 +1036,8 @@ drawinglayer::primitive2d::Primitive2DContainer SdrObjEditView::getTextEditPrimi
 }
 
 drawinglayer::primitive2d::Primitive2DContainer
-SdrObjEditView::getEmptyTextEditPrimitives(SdrTextObj& rObject)
+SdrObjEditView::getEmptyTextEditPrimitives(SdrTextObj& rObject,
+                                           const std::function<void(SdrOutliner&)>& rBeginText)
 {
     // the outliner is set up as SdrBeginTextEdit sets up its own, on the object's text and
     // attributes, and the edit area is the text rectangle it gives
@@ -1053,8 +1054,9 @@ SdrObjEditView::getEmptyTextEditPrimitives(SdrTextObj& rObject)
     tools::Rectangle aAnchorRect;
     rObject.TakeTextRect(*pOutliner, aTextRect, true, &aAnchorRect);
     // the object grows to its text in the edit, as it does while an edit runs on it, and the text
-    // is placed in the box it grew to
-    if (rObject.AdjustTextFrameWidthAndHeight())
+    // is placed in the box it grew to. An object on a page is part of the document, and the look
+    // of its edit leaves it as it is.
+    if (!rObject.getSdrPageFromSdrObject() && rObject.AdjustTextFrameWidthAndHeight())
         rObject.TakeTextRect(*pOutliner, aTextRect, true, &aAnchorRect);
     if (!rObject.IsContourTextFrame() && rObject.IsFitToSize())
         aTextRect = aAnchorRect;
@@ -1070,6 +1072,14 @@ SdrObjEditView::getEmptyTextEditPrimitives(SdrTextObj& rObject)
         pOutliner->SetMaxAutoPaperSize(aPaperMax);
         pOutliner->SetPaperSize(Size(0, 0));
         pOutliner->SetControlWord(pOutliner->GetControlWord() | EEControlBits::AUTOPAGESIZE);
+    }
+
+    // The text that the edit starts with is the object's own, so the object keeps its text when
+    // the edit ends.
+    if (rBeginText)
+    {
+        rBeginText(*pOutliner);
+        pOutliner->ClearModifyFlag();
     }
 
     // a new edit is not scrolled

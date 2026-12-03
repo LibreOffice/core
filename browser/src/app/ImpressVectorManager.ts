@@ -28,6 +28,12 @@ interface ObjectTextApart {
 	rest: cool.Primitive[];
 }
 
+// An empty placeholder split for an edit begun on it: text and rest as for ObjectTextApart, and
+// box, the entry that holds the text of the edit.
+interface PlaceholderTextApart extends ObjectTextApart {
+	box: cool.SlideObject;
+}
+
 // The object of a text edit, by the id of its part and its own id.
 interface EndedTextEdit {
 	partId: cool.VectorPartGuid;
@@ -262,8 +268,8 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		goes where the press lands. The engine's entry replaces this one, and without it in
 		time the object gets its text back. False when the edit is left to the engine: a
 		caret shown, input waiting for the engine, an object in a group, on the master, in a
-		table or edited already, an empty placeholder, rotated or slanted text, text outside
-		the paragraph nodes, or a press off the text.
+		table or edited already, an empty placeholder without emptyEdit, rotated or slanted
+		text, text outside the paragraph nodes, or a press off the text.
 	*/
 	override beginTextEditAt(
 		x: number,
@@ -289,7 +295,8 @@ class ImpressVectorManager extends VectorPartManagerBase {
 	}
 
 	// Starts the edit of the text of the object hitId with the caret that caretOf gives in its
-	// text, whose origin is in document twips. False where the edit is left to the engine.
+	// text, whose origin is in document twips. An empty placeholder starts from its emptyEdit,
+	// with the caret at the start. False where the edit is left to the engine.
 	private _beginTextEdit(
 		hitId: number | undefined,
 		caretOf: (
@@ -338,14 +345,17 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		if (
 			object.kind !== undefined ||
 			object.textEdit ||
-			object.emptyPlaceholder ||
 			object.masterContent ||
 			(object.parent ?? 0) !== 0 ||
 			object.objectKind === ImpressVectorManager.tableKind ||
 			data.objects.has(entryId)
 		)
 			return false;
-		const parts = ImpressVectorManager._textApart(object.primitives);
+		const textApart = ImpressVectorManager._textApart(object.primitives);
+		const parts =
+			object.emptyPlaceholder ?
+				ImpressVectorManager._promptApart(object)
+			:	textApart && { ...textApart, box: object };
 		if (!parts) return false;
 
 		const edit: cool.SlideObject = {
@@ -354,11 +364,11 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			viewId,
 			parent: hitId,
 			layer: object.layer,
-			x: object.x,
-			y: object.y,
-			width: object.width,
-			height: object.height,
-			transform: object.transform,
+			x: parts.box.x,
+			y: parts.box.y,
+			width: parts.box.width,
+			height: parts.box.height,
+			transform: parts.box.transform,
 			primitives: parts.text,
 		};
 		// The caret is looked up before the text moves to the entry.
@@ -368,7 +378,10 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		};
 		const origin = this._entryOrigin(trial, entryId);
 		const text = cool.ObjectText.collectFrom(this._treeOf(trial), entryId);
-		const logical = origin && text ? caretOf(text, origin) : null;
+		const logical =
+			object.emptyPlaceholder ? { paragraph: 0, index: 0 }
+			: origin && text ? caretOf(text, origin)
+			: null;
 		if (!logical) return false;
 
 		const withoutText: cool.SlideObject = {
@@ -377,12 +390,19 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			primitives: parts.rest,
 		};
 		data.objects.set(hitId, withoutText);
-		const begun =
-			this.addProvisionalObject(partId, edit, this._editWait, () =>
+		if (
+			!this.addProvisionalObject(partId, edit, this._editWait, () =>
 				this._editNotBegun(partId, hitId, object, withoutText),
-			) && this._showLocalEdit(partId, entryId, logical);
-		if (!begun) data.objects.set(hitId, object);
-		return begun;
+			)
+		) {
+			data.objects.set(hitId, object);
+			return false;
+		}
+		if (this._showLocalEdit(partId, entryId, logical)) return true;
+		// The entry goes, and the object gets its text back, as when the engine does not
+		// start the edit.
+		this._dropProvisional(entryId);
+		return false;
 	}
 
 	// The object whose text edit this view ended here, and its part, while the engine has not
@@ -587,12 +607,47 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		if (
 			!runs.length ||
 			cool.TextRun.collect(parts.rest).length ||
-			runs.some(
-				(run) => run.rotated || run.transform.b !== 0 || run.transform.c !== 0,
-			)
+			ImpressVectorManager._hasRotatedOrShearedText(runs)
 		)
 			return null;
 		return parts;
+	}
+
+	private static _hasRotatedOrShearedText(runs: cool.TextRun[]): boolean {
+		return runs.some(
+			(run) => run.rotated || run.transform.b !== 0 || run.transform.c !== 0,
+		);
+	}
+
+	/*
+		The parts of an empty placeholder for an edit begun on it: the primitives and the
+		box of the entry, from its emptyEdit, and its own primitives without the prompt.
+		Null without an emptyEdit, and for a rotated or slanted prompt.
+	*/
+	private static _promptApart(
+		object: cool.SlideObject,
+	): PlaceholderTextApart | null {
+		const edit = object.emptyEdit;
+		if (
+			!edit?.primitives ||
+			ImpressVectorManager._hasRotatedOrShearedText(
+				cool.TextRun.collect(object.primitives ?? []),
+			)
+		)
+			return null;
+		const withoutPrompt = (nodes: cool.Primitive[]): cool.Primitive[] =>
+			nodes
+				.filter((node) => node.type !== cool.ExclusiveEditViewPrimitive.type)
+				.map((node) =>
+					node.children ?
+						{ ...node, children: withoutPrompt(node.children) }
+					:	node,
+				);
+		return {
+			text: edit.primitives,
+			rest: withoutPrompt(object.primitives ?? []),
+			box: edit,
+		};
 	}
 
 	// True when a press at (x, y) on the object hitId may land in the entry's text. A table

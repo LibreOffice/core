@@ -2789,18 +2789,9 @@ describe('ImpressVectorManager', function () {
 		// A Hebrew word, written right to left.
 		const RIGHT_TO_LEFT = '\u05e9\u05dc\u05d5\u05dd';
 
-		// The box of paragraphBox, with RIGHT_TO_LEFT in place of its text.
-		function rightToLeftBox(): any {
-			const box = paragraphBox();
-			const run = cool.TextRun.collect(box.primitives)[0].primitive;
-			run.text = RIGHT_TO_LEFT;
-			run.textLength = RIGHT_TO_LEFT.length;
-			return box;
-		}
-
 		// The engine places the caret of a press in text written right to left.
 		it('leaves a press on a text written right to left to the engine', function () {
-			const manager = beforeTheEdit(rightToLeftBox());
+			const manager = beforeTheEdit(paragraphBox(RIGHT_TO_LEFT));
 			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 5), false);
 			nodeassert.strictEqual(textIn(manager, 5), RIGHT_TO_LEFT);
 			nodeassert.strictEqual(app.file.textCursor.visible, false);
@@ -2827,7 +2818,7 @@ describe('ImpressVectorManager', function () {
 
 		// The end of a text written right to left is at the left of its last line.
 		it('leaves typing on a selected text written right to left to the engine', function () {
-			const manager = beforeTheEdit(rightToLeftBox());
+			const manager = beforeTheEdit(paragraphBox(RIGHT_TO_LEFT));
 			nodeassert.strictEqual(manager.beginTextEditByTyping(5), false);
 			nodeassert.strictEqual(textIn(manager, 5), RIGHT_TO_LEFT);
 			nodeassert.strictEqual(app.file.textCursor.visible, false);
@@ -2872,6 +2863,77 @@ describe('ImpressVectorManager', function () {
 			app.file.textCursor.visible = true;
 			nodeassert.strictEqual(manager.beginTextEditByTyping(5), false);
 			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
+		});
+
+		// An empty placeholder with id 5 that shows the prompt "Title", and the entry that an
+		// edit begun on it has, with an empty paragraph, unless withoutEdit.
+		function emptyPlaceholder(withoutEdit = false): any {
+			const placeholder: any = {
+				id: 5,
+				emptyPlaceholder: true,
+				placeholder: true,
+				primitives: [
+					{
+						type: 'exclusiveEditView',
+						children: paragraphBox('Title').primitives,
+					},
+				],
+			};
+			if (!withoutEdit)
+				placeholder.emptyEdit = {
+					x: 1000,
+					y: 1600,
+					width: 2000,
+					height: 400,
+					transform: [2000, 0, 0, 400, 1000, 1600],
+					primitives: paragraphBox('').primitives,
+				};
+			return placeholder;
+		}
+
+		// Typing on a selected empty placeholder starts its edit with the prompt removed
+		// and the caret at the start.
+		it('starts the edit of a selected empty placeholder for typing, without its prompt', function () {
+			const manager = beforeTheEdit(emptyPlaceholder());
+			nodeassert.strictEqual(textIn(manager, 5), 'Title');
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+			nodeassert.strictEqual(textIn(manager, 5), '');
+			nodeassert.strictEqual(textIn(manager, -2), '');
+			nodeassert.ok(app.file.textCursor.visible);
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 0,
+			});
+
+			nodeassert.ok(manager.predictTextInsert('x'));
+			nodeassert.strictEqual(textIn(manager, -2), 'x');
+		});
+
+		it('leaves typing on an empty placeholder without the look of its edit to the engine', function () {
+			const manager = beforeTheEdit(emptyPlaceholder(true));
+			nodeassert.strictEqual(manager.beginTextEditByTyping(5), false);
+			nodeassert.strictEqual(textIn(manager, 5), 'Title');
+			nodeassert.strictEqual(app.file.textCursor.visible, false);
+		});
+
+		// The caret of the edit goes into the look of the edit, which here holds no line.
+		it('leaves typing on an empty placeholder to the engine when its edit shows no caret', function () {
+			const placeholder = emptyPlaceholder();
+			placeholder.emptyEdit.primitives = [];
+			const manager = beforeTheEdit(placeholder);
+			nodeassert.strictEqual(manager.beginTextEditByTyping(5), false);
+			nodeassert.strictEqual(textIn(manager, 5), 'Title');
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			nodeassert.strictEqual(data.objects.has(-2), false);
+		});
+
+		it('shows the prompt again when the engine does not start the edit of the placeholder', async function () {
+			const manager = beforeTheEdit(emptyPlaceholder());
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			nodeassert.strictEqual(textIn(manager, 5), 'Title');
+			const data: any = manager.requestPart(0, cool.VectorMode.Slides);
+			nodeassert.strictEqual(data.objects.has(-2), false);
 		});
 
 		// The manager of beforeTheEdit with the engine's edit of the text box 5 and its
@@ -3169,40 +3231,16 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(textOf(manager), 'Hia');
 		});
 
-		// "Hi" in the text box 5, in paragraph nodes and with a vertical anchor, so Enter
-		// can show in it.
-		function paragraphBox(): any {
+		// The text, "Hi" by default, in the text box 5, in paragraph nodes and with a vertical
+		// anchor, so Enter can show in it.
+		function paragraphBox(text = 'Hi'): any {
+			const options = { width: 2000, lineHeight: 400, align: 'left' };
 			const run = {
-				type: 'textSimplePortion',
-				text: 'Hi',
-				textPosition: 0,
-				textLength: 2,
-				matrix: [1, 0, 0, 1, 0, 0],
-				fontSize: 360,
-				familyname: 'Arial',
-				paragraph: 0,
-				textAreaWidth: 2000,
-				lineHeight: 400,
-				align: 'left',
+				...predictionTest.wrapRun(text, 0, 0, options),
 				verticalAnchor: 'top',
 			};
-			const node = (type: string, children: any[]): any => ({ type, children });
-			return {
-				id: 5,
-				primitives: [
-					{
-						type: 'transform',
-						matrix: [1, 0, 0, 1, 1000, 2000],
-						children: [
-							node('textHierarchyBlock', [
-								node('textHierarchyParagraph', [
-									node('textHierarchyLine', [run]),
-								]),
-							]),
-						],
-					},
-				],
-			};
+			const part = predictionTest.paragraphsPart([[run]]);
+			return { ...predictionTest.objectAt(part, 0), id: 5 };
 		}
 
 		// The text of each paragraph of the text box with id 5.

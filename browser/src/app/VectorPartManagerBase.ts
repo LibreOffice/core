@@ -758,7 +758,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	}
 
 	/// Takes away an object created here that the engine never reported.
-	private _dropProvisional(id: number): void {
+	protected _dropProvisional(id: number): void {
 		const held = this._provisional.get(id);
 		if (!held) return;
 		this._forgetProvisional(id);

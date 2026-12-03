@@ -26,6 +26,8 @@ namespace cool {
 			for (const obj of objects) {
 				if (obj.primitives) this.walkPrimitives(obj.primitives);
 				if (obj.aids) this.walkPrimitives(obj.aids);
+				if (obj.emptyEdit?.primitives)
+					this.walkPrimitives(obj.emptyEdit.primitives);
 				// a picture over a 3D object
 				for (const primitive of obj.primitives3D ?? []) {
 					const checksum = primitive.fill?.fillGraphic?.checksum;
