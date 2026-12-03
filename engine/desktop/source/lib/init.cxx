@@ -11336,6 +11336,14 @@ COKitScriptResult COKitImpl::executeScript(
 {
     comphelper::ProfileZone zone("lo_executeScript");
     SolarMutexGuard guard;
+    // The script runs in the HostFilter scope of the document of the current view, if that is a
+    // document from a remote server:
+    auto const view = SfxViewShell::Current();
+    auto const shell = view == nullptr ? nullptr : view->GetObjectShell();
+    auto const scope = shell == nullptr
+        ? std::optional<HostFilter::Scope>()
+        : shell->CreateRemoteDocumentScope();
+
     SetLastExceptionMsg();
     COKitScriptResult aScriptResult;
 #if HAVE_FEATURE_QUICKJS

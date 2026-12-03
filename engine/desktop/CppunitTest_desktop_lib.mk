@@ -59,6 +59,10 @@ $(eval $(call gb_CppunitTest_set_include,desktop_lib,\
 
 $(eval $(call gb_CppunitTest_use_sdk_api,desktop_lib))
 
+$(eval $(call gb_CppunitTest_use_api,desktop_lib,\
+    scriptinterop \
+))
+
 $(eval $(call gb_CppunitTest_use_ure,desktop_lib))
 
 $(eval $(call gb_CppunitTest_use_vcl,desktop_lib))
