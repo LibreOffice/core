@@ -28,6 +28,12 @@ interface ObjectTextApart {
 	rest: cool.Primitive[];
 }
 
+// The object of a text edit, by the id of its part and its own id.
+interface EndedTextEdit {
+	partId: cool.VectorPartGuid;
+	objectId: number;
+}
+
 class ImpressVectorManager extends VectorPartManagerBase {
 	/// The entries that only the view shows on the page of the edit view, by the name of what
 	/// adds them. They are kept apart from the objects of the page, which the engine sends.
@@ -204,17 +210,22 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		const partId = this._selectedPartId();
 		const data = partId === undefined ? undefined : this._cache.get(partId);
 		const object = hitId === undefined ? undefined : data?.objects.get(hitId);
+		// The text of an edit that ended here is still in the entry of the edit.
+		const endedHere = this.textEditEndedHere(hitId);
+		const viewId = this._ownViewId;
 		if (
 			!data ||
 			hitId === undefined ||
 			!object ||
 			object.kind !== undefined ||
-			object.textEdit ||
+			(object.textEdit && !endedHere) ||
 			object.masterContent ||
 			(object.parent ?? 0) !== 0 ||
-			!ImpressVectorManager._textApart(object.primitives)
+			(!endedHere && !ImpressVectorManager._textApart(object.primitives))
 		)
 			return false;
+		const textId =
+			endedHere && viewId !== undefined ? cool.textEditEntryId(viewId) : hitId;
 		const left = object.x ?? -Infinity;
 		const top = object.y ?? -Infinity;
 		if (
@@ -224,16 +235,24 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			y > top + (object.height ?? Infinity)
 		)
 			return false;
-		const origin = this._entryOrigin(data, hitId);
-		const text = cool.ObjectText.collectFrom(this._treeOf(data), hitId);
-		return (
-			!!origin &&
-			!!text &&
-			text.isNearLineAt(
-				x - origin.x,
-				y - origin.y,
-				ImpressVectorManager.textPressReach,
-			)
+		return this._nearTextOf(data, textId, x, y) === true;
+	}
+
+	// Whether (x, y), in document twips, lies on a line of the text of the entry textId and
+	// within textPressReach of its text. Undefined where the entry or its text is not here.
+	private _nearTextOf(
+		data: cool.VectorPrimitivesData,
+		textId: number,
+		x: number,
+		y: number,
+	): boolean | undefined {
+		const origin = this._entryOrigin(data, textId);
+		const text = cool.ObjectText.collectFrom(this._treeOf(data), textId);
+		if (!origin || !text) return undefined;
+		return text.isNearLineAt(
+			x - origin.x,
+			y - origin.y,
+			ImpressVectorManager.textPressReach,
 		);
 	}
 
@@ -281,18 +300,41 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		const partId = this._selectedPartId();
 		const data = partId === undefined ? undefined : this._cache.get(partId);
 		const viewId = this._ownViewId;
-		const object = hitId === undefined ? undefined : data?.objects.get(hitId);
 		if (
 			partId === undefined ||
 			!data ||
 			viewId === undefined ||
 			hitId === undefined ||
-			!object ||
 			app.file.textCursor.visible ||
 			this._inputWaits()
 		)
 			return false;
 		const entryId = cool.textEditEntryId(viewId);
+		const givenBack =
+			data.objects.has(entryId) &&
+			this._giveBackEndedEdit(partId, data, entryId);
+		if (this._beginTextEditOf(partId, data, viewId, hitId, caretOf))
+			return true;
+		// The text of the ended edit is back in its object, and the slide shows it there.
+		if (givenBack) this._fireChanged([]);
+		return false;
+	}
+
+	// Starts the edit of the text of the object hitId with the caret from caretOf, after the
+	// edit that ended here gave its text back where it could. False where the engine edits it.
+	private _beginTextEditOf(
+		partId: cool.VectorPartGuid,
+		data: cool.VectorPrimitivesData,
+		viewId: number,
+		hitId: number,
+		caretOf: (
+			text: cool.ObjectText,
+			origin: cool.PointLike,
+		) => cool.LogicalCaret | null,
+	): boolean {
+		const entryId = cool.textEditEntryId(viewId);
+		const object = data.objects.get(hitId);
+		if (!object) return false;
 		if (
 			object.kind !== undefined ||
 			object.textEdit ||
@@ -341,6 +383,153 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			) && this._showLocalEdit(partId, entryId, logical);
 		if (!begun) data.objects.set(hitId, object);
 		return begun;
+	}
+
+	// The object whose text edit this view ended here, and its part, while the engine has not
+	// answered for the end.
+	private _editEndedHere: EndedTextEdit | null = null;
+
+	/*
+		Ends this view's text edit here: the caret and the text selection go, and the entry
+		of the edit shows the text until the engine gives it back to the object. Answers the
+		edited object, or undefined where the engine ends the edit: one it has not started
+		yet, of an object in a group, on the master or in a table, or of an empty text.
+	*/
+	override endTextEditHere(): number | undefined {
+		const partId = this._selectedPartId();
+		const data = partId === undefined ? undefined : this._cache.get(partId);
+		const viewId = this._ownViewId;
+		if (
+			partId === undefined ||
+			!data ||
+			viewId === undefined ||
+			!app.file.textCursor.visible
+		)
+			return undefined;
+		const entryId = cool.textEditEntryId(viewId);
+		const entry = data.objects.get(entryId);
+		const objectId = entry?.parent;
+		const object =
+			objectId === undefined ? undefined : data.objects.get(objectId);
+		if (
+			!entry ||
+			entry.kind !== 'texteditoverlay' ||
+			objectId === undefined ||
+			!object ||
+			this._isProvisional(entryId) ||
+			(object.parent ?? 0) !== 0 ||
+			object.masterContent ||
+			object.objectKind === ImpressVectorManager.tableKind ||
+			!cool.TextRun.collect(entry.primitives).some((run) => run.visibleText)
+		)
+			return undefined;
+
+		this._editEndedHere = { partId, objectId };
+		this._docLayer._onCursorVisibleMsg('cursorvisible: false');
+		// Hiding the caret applies the selection messages held back for the edit.
+		if (TextSelections.isActive()) this._docLayer.showTextSelection([]);
+		app.file.textCursor.anchor = null;
+		return objectId;
+	}
+
+	/*
+		True when a press at (x, y), in document twips, lands on the text of this view's
+		running edit, by the rule of SdrObjEditView::IsTextEditHit: inside the box of the
+		edited object or of its text, on a line, and within textPressReach of the text of
+		the line. True as well without an edit entry or its text here.
+	*/
+	override pressIsInEditedText(x: number, y: number): boolean {
+		const partId = this._selectedPartId();
+		const data = partId === undefined ? undefined : this._cache.get(partId);
+		const viewId = this._ownViewId;
+		const entryId =
+			viewId === undefined ? undefined : cool.textEditEntryId(viewId);
+		const entry =
+			entryId === undefined ? undefined : data?.objects.get(entryId);
+		const object =
+			entry?.parent === undefined ? undefined : data?.objects.get(entry.parent);
+		const near =
+			data && entryId !== undefined ?
+				this._nearTextOf(data, entryId, x, y)
+			:	undefined;
+		if (!entry || !object || near === undefined) return true;
+		const contains = (box: cool.SlideObject) =>
+			x >= (box.x ?? -Infinity) &&
+			y >= (box.y ?? -Infinity) &&
+			x <= (box.x ?? 0) + (box.width ?? Infinity) &&
+			y <= (box.y ?? 0) + (box.height ?? Infinity);
+		return near && (contains(object) || contains(entry));
+	}
+
+	/// True while the text edit of this view on objectId ended here, with its entry still there
+	/// and the caret hidden. A call that finds the caret shown again, or the entry gone or on
+	/// another object, forgets the ended edit.
+	override textEditEndedHere(objectId: number | undefined): boolean {
+		const ended = this._editEndedHere;
+		if (!ended) return false;
+		const viewId = this._ownViewId;
+		const entry =
+			viewId === undefined ? undefined : (
+				this._cache.get(ended.partId)?.objects.get(cool.textEditEntryId(viewId))
+			);
+		if (app.file.textCursor.visible || entry?.parent !== ended.objectId) {
+			this._editEndedHere = null;
+			return false;
+		}
+		return objectId === ended.objectId;
+	}
+
+	/*
+		Gives the object of the edit that ended here its text back from the entry of the
+		edit, as the engine's answer gives it back, and takes the entry away, so a new edit
+		can take its place. Nothing changes while typed text of the part waits for the
+		engine, whose answer replays the text into the entry. True when the text went back.
+	*/
+	private _giveBackEndedEdit(
+		partId: cool.VectorPartGuid,
+		data: cool.VectorPrimitivesData,
+		entryId: number,
+	): boolean {
+		const entry = data.objects.get(entryId);
+		const objectId = entry?.parent;
+		const object =
+			objectId === undefined ? undefined : data.objects.get(objectId);
+		if (
+			!entry ||
+			objectId === undefined ||
+			!object ||
+			!this.textEditEndedHere(objectId) ||
+			this._typedEdits.has((edit) => edit.partId === partId)
+		)
+			return false;
+		// The primitives of an entry start at its own box, and the engine gives the entry
+		// of an edit the box of the text. So the text moves by the distance from the box of
+		// the object to that box.
+		const from = VectorPartManagerBase.entryOrigin(data, object) ?? {
+			x: 0,
+			y: 0,
+		};
+		const to = VectorPartManagerBase.entryOrigin(data, entry) ?? { x: 0, y: 0 };
+		const text = entry.primitives ?? [];
+		data.objects.set(objectId, {
+			...object,
+			textEdit: false,
+			primitives: [
+				...(object.primitives ?? []),
+				...(to.x === from.x && to.y === from.y ?
+					text
+				:	[
+						{
+							type: cool.TransformPrimitive.type,
+							matrix: [1, 0, 0, 1, to.x - from.x, to.y - from.y],
+							children: text,
+						} as cool.TransformPrimitive,
+					]),
+			],
+		});
+		VectorPartManagerBase._removeEntry(data, entryId);
+		this._editEndedHere = null;
+		return true;
 	}
 
 	// The object gets its text back where the engine did not start the edit begun here, and

@@ -424,6 +424,24 @@ abstract class RenderManagerBase {
 		return false;
 	}
 
+	/// Ends this view's text edit here. Answers the edited object, or undefined where the end
+	/// is left to the engine.
+	endTextEditHere(): number | undefined {
+		return undefined;
+	}
+
+	/// True when a press at (x, y), in document twips, lands on the text of this view's running
+	/// edit, or when that is not known here.
+	pressIsInEditedText(_x: number, _y: number): boolean {
+		return true;
+	}
+
+	/// True while the text edit of this view on objectId ended here and the engine has not
+	/// answered for it yet.
+	textEditEndedHere(_objectId: number | undefined): boolean {
+		return false;
+	}
+
 	/// Starts this view's edit of the text of the selected object objectId for typing on it.
 	/// Answers whether it could.
 	beginTextEditByTyping(_objectId: number): boolean {

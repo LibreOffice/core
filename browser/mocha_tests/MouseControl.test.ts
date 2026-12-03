@@ -110,3 +110,61 @@ describe('MouseControl: a click shown here', function () {
 		nodeassert.deepStrictEqual(ticketsOf(next), []);
 	});
 });
+
+describe('MouseControl: a press during a text edit', function () {
+	let savedInstance: any;
+	let savedAnswersPointer: () => boolean;
+	let savedEndTheEdit: () => boolean;
+	let savedVisible: boolean;
+	let ended: number;
+
+	useMouseMessageCodes();
+
+	beforeEach(function () {
+		savedInstance = (RenderManager as any)._instance;
+		savedAnswersPointer = RenderGeometrySection.answersPointer;
+		savedEndTheEdit = ClassicPageContext.endTheEdit;
+		savedVisible = app.file.textCursor.visible;
+		ended = 0;
+		// The edited text is the strip from y 1000 to 2000.
+		(RenderManager as any)._instance = {
+			pressIsInEditedText: (_x: number, y: number) => y >= 1000 && y <= 2000,
+		};
+		RenderGeometrySection.answersPointer = () => true;
+		ClassicPageContext.endTheEdit = () => {
+			++ended;
+			return true;
+		};
+		app.file.textCursor.visible = true;
+	});
+	afterEach(function () {
+		(RenderManager as any)._instance = savedInstance;
+		RenderGeometrySection.answersPointer = savedAnswersPointer;
+		ClassicPageContext.endTheEdit = savedEndTheEdit;
+		app.file.textCursor.visible = savedVisible;
+	});
+
+	function press(y: number, modifier = 0): boolean {
+		const control = Object.create(MouseControl.prototype);
+		return control.endTextEditByPress({
+			sendingPosition: { x: 500, y },
+			buttons: app.LOButtons.left,
+			modifier,
+		});
+	}
+
+	it('ends the edit for a press outside the edited text', function () {
+		nodeassert.ok(press(3000));
+		nodeassert.strictEqual(ended, 1);
+	});
+
+	it('keeps the edit for a press on the edited text', function () {
+		nodeassert.strictEqual(press(1500), false);
+		nodeassert.strictEqual(ended, 0);
+	});
+
+	it('leaves a press with a modifier to the engine', function () {
+		nodeassert.strictEqual(press(3000, app.UNOModifier.SHIFT), false);
+		nodeassert.strictEqual(ended, 0);
+	});
+});

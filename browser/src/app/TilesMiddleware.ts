@@ -624,6 +624,23 @@ class RenderManager {
 		);
 	}
 
+	/// The edited object when the edit ended here. A failure is logged and gives undefined.
+	static endTextEditHere(): number | undefined {
+		return RenderManager.withFallback(
+			() => RenderManager.ensureInstance().endTextEditHere(),
+			'Ending a text edit here failed',
+			undefined,
+		);
+	}
+
+	static pressIsInEditedText(x: number, y: number): boolean {
+		return RenderManager.ensureInstance().pressIsInEditedText(x, y);
+	}
+
+	static textEditEndedHere(objectId: number | undefined): boolean {
+		return RenderManager.ensureInstance().textEditEndedHere(objectId);
+	}
+
 	static pressEditsTextAt(
 		x: number,
 		y: number,

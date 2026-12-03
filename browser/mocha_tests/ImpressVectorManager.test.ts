@@ -2874,6 +2874,141 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
 		});
 
+		// The manager of beforeTheEdit with the engine's edit of the text box 5 and its
+		// caret.
+		function inTheEdit(edited: any = paragraphBox()): ImpressVectorManager {
+			const manager = beforeTheEdit();
+			manager.handleVectorPrimitivesDelta({
+				partId: 'S0',
+				version: 2,
+				inputSequence: 10,
+				order: [5, -2],
+				objects: [
+					{ id: 5, textEdit: true, primitives: [] },
+					{ ...edited, id: -2, kind: 'texteditoverlay', viewId: 0, parent: 5 },
+				],
+			});
+			app.file.textCursor.visible = true;
+			return manager;
+		}
+
+		// Until the engine answers the selection change, the entry of the ended edit draws
+		// the text.
+		it('ends the edit of a text here and keeps drawing its text', function () {
+			const manager = inTheEdit();
+			nodeassert.strictEqual(manager.endTextEditHere(), 5);
+			nodeassert.strictEqual(app.file.textCursor.visible, false);
+			nodeassert.strictEqual(textIn(manager, -2), 'Hi');
+			nodeassert.ok(manager.textEditEndedHere(5));
+			nodeassert.strictEqual(manager.textEditEndedHere(7), false);
+		});
+
+		it('leaves the end of the edit of an empty text to the engine', function () {
+			const manager = inTheEdit({ primitives: [] });
+			nodeassert.strictEqual(manager.endTextEditHere(), undefined);
+			nodeassert.ok(app.file.textCursor.visible);
+		});
+
+		it('leaves the end of an edit that the engine has not started to the engine', function () {
+			const manager = beforeTheEdit();
+			nodeassert.ok(manager.beginTextEditAt(1100, 1900, 5));
+			nodeassert.strictEqual(manager.endTextEditHere(), undefined);
+			nodeassert.ok(app.file.textCursor.visible);
+		});
+
+		// A press on the text of an edit that ended here starts the edit again. The object
+		// takes its text back from the entry first.
+		it('starts the edit again at once for a press on the text of an edit that ended here', function () {
+			const manager = inTheEdit();
+			manager.endTextEditHere();
+			nodeassert.ok(manager.pressEditsTextAt(1100, 1900, 5));
+			nodeassert.ok(manager.beginTextEditAt(1100, 1900, 5));
+			nodeassert.strictEqual(textIn(manager, 5), '');
+			nodeassert.strictEqual(textIn(manager, -2), 'Hi');
+			nodeassert.ok(app.file.textCursor.visible);
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 1,
+			});
+		});
+
+		it('starts the edit again at once for typing after an edit ended here', function () {
+			const manager = inTheEdit();
+			manager.endTextEditHere();
+			nodeassert.ok(manager.beginTextEditByTyping(5));
+			nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+				paragraph: 0,
+				index: 2,
+			});
+		});
+
+		// A press on the text of a table goes to the engine. The text of the edit that ended
+		// here is back in its object all the same, and the slide is drawn again to show it.
+		it('draws the text of an edit that ended here in its object after a press for the engine', function () {
+			const manager = beforeTheEdit();
+			manager.handleVectorPrimitivesDelta({
+				partId: 'S0',
+				version: 2,
+				inputSequence: 10,
+				order: [5, 7, -2],
+				objects: [
+					{ id: 5, textEdit: true, primitives: [] },
+					{ ...paragraphBox(), id: 7, objectKind: 35 },
+					{
+						...paragraphBox(),
+						id: -2,
+						kind: 'texteditoverlay',
+						viewId: 0,
+						parent: 5,
+					},
+				],
+			});
+			app.file.textCursor.visible = true;
+			manager.endTextEditHere();
+			let draws = 0;
+			manager.onVectorChanged(() => draws++);
+
+			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 7), false);
+			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
+			nodeassert.strictEqual(draws, 1);
+		});
+
+		// The engine's answer to the typing replays it into the entry of the ended edit.
+		it('leaves a new edit to the engine while text typed in the ended edit waits', function () {
+			const manager = inTheEdit();
+			app.file.textCursor.object = 5;
+			app.file.textCursor.logical = { paragraph: 0, index: 2 };
+			nodeassert.ok(manager.predictTextInsert('x'));
+			sendTheEdit();
+			manager.endTextEditHere();
+			nodeassert.strictEqual(manager.beginTextEditAt(1100, 1900, 5), false);
+			nodeassert.strictEqual(textIn(manager, -2), 'Hix');
+		});
+
+		// The engine keeps the edit for a press on a line of the text, or up to 20 mm, 1134
+		// twips, beside it. "Hi" spans 1000..1200 on the baseline at 2000.
+		it('tells a press on the edited text from one outside it', function () {
+			const manager = inTheEdit();
+			nodeassert.ok(manager.pressIsInEditedText(1100, 1900));
+			nodeassert.ok(manager.pressIsInEditedText(2300, 1900));
+			nodeassert.strictEqual(manager.pressIsInEditedText(2400, 1900), false);
+			nodeassert.strictEqual(manager.pressIsInEditedText(1100, 3000), false);
+		});
+
+		it('forgets the edit that ended here once the engine took its entry away', function () {
+			const manager = inTheEdit();
+			manager.endTextEditHere();
+			manager.handleVectorPrimitivesDelta({
+				partId: 'S0',
+				version: 3,
+				inputSequence: 11,
+				order: [5],
+				objects: [paragraphBox()],
+			});
+			nodeassert.strictEqual(manager.textEditEndedHere(5), false);
+			nodeassert.strictEqual(textIn(manager, 5), 'Hi');
+		});
+
 		it('keeps a press outside the box of the object for the selection', function () {
 			const manager = beforeTheEdit();
 			const data: any = manager.requestPart(0, cool.VectorMode.Slides);

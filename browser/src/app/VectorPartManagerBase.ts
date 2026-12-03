@@ -736,11 +736,25 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		return true;
 	}
 
+	/// True for an object created here that the engine has not reported yet.
+	protected _isProvisional(id: number): boolean {
+		return this._provisional.has(id);
+	}
+
 	private _forgetProvisional(id: number): void {
 		const held = this._provisional.get(id);
 		if (!held) return;
 		clearTimeout(held.timer);
 		this._provisional.delete(id);
+	}
+
+	/// Removes the entry with the id from the part.
+	protected static _removeEntry(
+		data: cool.VectorPrimitivesData,
+		id: number,
+	): void {
+		data.objects.delete(id);
+		data.order = data.order.filter((one: number) => one !== id);
 	}
 
 	/// Takes away an object created here that the engine never reported.
@@ -750,8 +764,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		this._forgetProvisional(id);
 		const data = this._cache.get(held.partId);
 		if (!data || data.objects.get(id) !== held.object) return;
-		data.objects.delete(id);
-		data.order = data.order.filter((one: number) => one !== id);
+		VectorPartManagerBase._removeEntry(data, id);
 		this._fireChanged([]);
 		held.dropped?.();
 	}

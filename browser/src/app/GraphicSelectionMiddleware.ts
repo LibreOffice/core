@@ -818,8 +818,17 @@ class GraphicSelection {
 		marked, not the ones they hold, so it would move a group whose member is held fast.
 	*/
 	public static handleKeyboard(event: KeyboardEvent): boolean {
-		// While text is being edited every key belongs to the text.
-		if (this.textIsBeingEdited()) return false;
+		// Escape ends the edit here where it can. Every other key belongs to the edited
+		// text.
+		if (this.textIsBeingEdited())
+			return (
+				event.key === 'Escape' &&
+				!event.shiftKey &&
+				!event.ctrlKey &&
+				!event.altKey &&
+				!event.metaKey &&
+				ClassicPageContext.endTheEdit()
+			);
 
 		if (!this.hasActiveSelection()) {
 			// With nothing selected, on a sheet the arrow keys and Tab belong to the cells.
@@ -927,15 +936,15 @@ class GraphicSelection {
 
 	/*
 		Whether this view is editing text: the text cursor shows, or, in a view that draws from the
-		objects, the page holds a text edit entry of this view.
+		objects, the page holds a text edit entry of this view whose edit did not end here.
 	*/
 	private static textIsBeingEdited(): boolean {
 		if (app.file.textCursor.visible) return true;
 		return this.objectUnderTextEdit() !== undefined;
 	}
 
-	/// The object this view edits the text of, in a view that draws from the objects: the one its
-	/// text edit entry belongs to. Nothing while it edits none.
+	/// The object whose text this view edits, by its text edit entry. Nothing while it edits
+	/// none, or its edit ended here.
 	private static objectUnderTextEdit(): number | undefined {
 		if (!RenderManager.drawsFromObjects()) return undefined;
 
@@ -946,7 +955,11 @@ class GraphicSelection {
 		if (!data || ownViewId === undefined) return undefined;
 
 		for (const object of data.objects.values())
-			if (object.kind === 'texteditoverlay' && object.viewId === ownViewId)
+			if (
+				object.kind === 'texteditoverlay' &&
+				object.viewId === ownViewId &&
+				!RenderManager.textEditEndedHere(object.parent)
+			)
 				return object.parent;
 		return undefined;
 	}

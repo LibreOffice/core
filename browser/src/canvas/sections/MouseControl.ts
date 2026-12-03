@@ -1080,9 +1080,7 @@ class MouseControl extends CanvasSectionObject {
 		clickInfo: MouseClickInfo,
 	): 'here' | 'engine' | 'none' {
 		if (
-			clickInfo.buttons !== app.LOButtons.left ||
-			clickInfo.modifier !== 0 ||
-			!RenderGeometrySection.answersPointer() ||
+			!MouseControl.isPlainLeftPress(clickInfo) ||
 			app.file.textCursor.visible ||
 			!(Interaction.context() instanceof ClassicPageContext)
 		)
@@ -1091,6 +1089,31 @@ class MouseControl extends CanvasSectionObject {
 		const hitId = RenderGeometrySection.objectIdAt(at.x, at.y);
 		if (!RenderManager.pressEditsTextAt(at.x, at.y, hitId)) return 'none';
 		return RenderManager.beginTextEditAt(at.x, at.y, hitId) ? 'here' : 'engine';
+	}
+
+	/*
+		A plain left press outside the text of this view's running edit ends the edit here
+		and selects the edited object. The press then counts as one with that object
+		selected. Answers whether the edit ended here.
+	*/
+	private endTextEditByPress(clickInfo: MouseClickInfo): boolean {
+		if (
+			!MouseControl.isPlainLeftPress(clickInfo) ||
+			!app.file.textCursor.visible
+		)
+			return false;
+		const at = clickInfo.sendingPosition;
+		if (RenderManager.pressIsInEditedText(at.x, at.y)) return false;
+		return ClassicPageContext.endTheEdit();
+	}
+
+	/// True for a press of the left button alone while the objects here answer for the pointer.
+	private static isPlainLeftPress(clickInfo: MouseClickInfo): boolean {
+		return (
+			clickInfo.buttons === app.LOButtons.left &&
+			clickInfo.modifier === 0 &&
+			RenderGeometrySection.answersPointer()
+		);
 	}
 
 	/// Sends a click of the count. With shownHere, the change that the click makes in the
@@ -1509,7 +1532,8 @@ class MouseControl extends CanvasSectionObject {
 			// the object or places the caret itself. A press on the text of an object
 			// starts its edit, which shows here at once where it can. A second click
 			// within the timer counts with it, and is answered here or sent when the
-			// timer runs out.
+			// timer runs out. A press outside the edited text ends the edit here first.
+			this.endTextEditByPress(clickInfo);
 			const textEdit = this.textEditOfPress(clickInfo);
 			if (textEdit !== 'none')
 				this.sendClick(clickInfo, 1, textEdit === 'here');

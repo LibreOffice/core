@@ -689,6 +689,18 @@ class ClassicPageContext extends ClassicContext {
 		return RenderManager.beginTextEditByTyping(selected[0]);
 	}
 
+	/*
+		Ends this view's text edit here where it can and selects the edited object, as
+		Escape does in the engine. Answers whether it did.
+	*/
+	public static endTheEdit(): boolean {
+		const objectId = RenderManager.endTextEditHere();
+		if (objectId === undefined) return false;
+		GraphicSelection.selectObjects([objectId]);
+		GraphicSelection.updateSelectionSection();
+		return true;
+	}
+
 	/// With nothing selected an arrow key scrolls the view, as the office does.
 	public arrowKey(towards: cool.Point, event: KeyboardEvent): boolean {
 		if (!GraphicSelection.selectedObjectIDs.length)

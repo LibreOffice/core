@@ -124,6 +124,16 @@ describe('Integration: starting a text edit against the engine', function () {
 		return client.messages.slice(mark);
 	}
 
+	/// The entry of the text edit of this view in the part, which the engine has to have sent.
+	function engineEditOf(data: any): any {
+		const edit = data.objects.find(
+			(entry: any) =>
+				entry.kind === 'texteditoverlay' && entry.viewId === viewId,
+		);
+		nodeassert.ok(edit, 'the engine started no edit');
+		return edit;
+	}
+
 	/// The newest caret of this view among the messages.
 	function caretIn(messages: any[]): any {
 		const carets = messages.filter((message: any) =>
@@ -156,17 +166,16 @@ describe('Integration: starting a text edit against the engine', function () {
 		return [...lines.values()].sort((a, b) => a.baseline - b.baseline);
 	}
 
-	/// Starts the edit of the text box that holds the text with a press that many
-	/// characters into the text, here and then in the engine, and checks that the text of the
-	/// edit and the caret match.
-	async function checkEditStart(
+	/// Where a press that many characters into the text is, in twips, and the id of its text
+	/// box.
+	function pressInto(
+		data: any,
 		text: string,
 		intoTheText: number,
-	): Promise<void> {
-		const before = await client.vectorPrimitives(partId);
+	): PressOnTextBox {
 		let press: PressOnTextBox | undefined;
-		for (const entry of before.objects) {
-			const origin = VectorPartManagerBase.entryOrigin(before, entry) ?? {
+		for (const entry of data.objects) {
+			const origin = VectorPartManagerBase.entryOrigin(data, entry) ?? {
 				x: 0,
 				y: 0,
 			};
@@ -186,6 +195,43 @@ describe('Integration: starting a text edit against the engine', function () {
 				}
 		}
 		nodeassert.ok(press, 'no line of the sample holds "' + text + '"');
+		return press;
+	}
+
+	/// Checks that the lines of an entry lie where the engine has those of another one.
+	function checkLines(
+		data: any,
+		entry: any,
+		engineData: any,
+		engineEntry: any,
+	): void {
+		const expected = linesOf(engineData, engineEntry);
+		const actual = linesOf(data, entry);
+		nodeassert.deepStrictEqual(
+			actual.map((line) => line.text),
+			expected.map((line) => line.text),
+		);
+		expected.forEach((line, index) => {
+			near(
+				actual[index].baseline,
+				line.baseline,
+				'the baseline of line ' + index,
+			);
+			near(actual[index].left, line.left, 'the left end of line ' + index);
+		});
+	}
+
+	/// Starts the edit with a press that many characters into the text, here and then in the
+	/// engine, and checks that the text and the caret match.
+	async function checkEditStart(
+		text: string,
+		intoTheText: number,
+	): Promise<void> {
+		const press = pressInto(
+			await client.vectorPrimitives(partId),
+			text,
+			intoTheText,
+		);
 
 		app.file.textCursor = { visible: false } as any;
 		const manager = new EditStartTestManager();
@@ -208,28 +254,11 @@ describe('Integration: starting a text edit against the engine', function () {
 		client.click(press.x, press.y);
 		const engineCaret = caretIn(await settled(mark));
 		const after = await client.vectorPrimitives(partId);
-		const engineEdit = after.objects.find(
-			(entry: any) =>
-				entry.kind === 'texteditoverlay' && entry.viewId === viewId,
-		);
-		nodeassert.ok(engineEdit, 'the engine started no edit');
+		const engineEdit = engineEditOf(after);
 		nodeassert.strictEqual(engineEdit.id, -2 - viewId);
 		nodeassert.strictEqual(engineEdit.parent, press.id);
 
-		const expected = linesOf(after, engineEdit);
-		const actual = linesOf(shown, shownEdit);
-		nodeassert.deepStrictEqual(
-			actual.map((line) => line.text),
-			expected.map((line) => line.text),
-		);
-		expected.forEach((line, index) => {
-			near(
-				actual[index].baseline,
-				line.baseline,
-				'the baseline of line ' + index,
-			);
-			near(actual[index].left, line.left, 'the left end of line ' + index);
-		});
+		checkLines(shown, shownEdit, after, engineEdit);
 
 		nodeassert.deepStrictEqual(shownCaret.logical, {
 			paragraph: Number(engineCaret.paragraph),
@@ -253,5 +282,34 @@ describe('Integration: starting a text edit against the engine', function () {
 
 	it('shows the items of a list where the engine does when their edit starts', async function () {
 		await checkEditStart('Banana', 2);
+	});
+
+	// A press on the box of an edit that ended here starts a new edit before the engine
+	// answers, with the text from the entry of the ended edit. The engine places that entry at
+	// the box of the text, inside the box of the object.
+	it('shows the text of an edit that ended here where the object draws it', async function () {
+		const before = await client.vectorPrimitives(partId);
+		const press = pressInto(before, 'First line', 3);
+		const mark = client.mark();
+		client.click(press.x, press.y);
+		await settled(mark);
+		const during = await client.vectorPrimitives(partId);
+		const engineEdit = engineEditOf(during);
+
+		app.file.textCursor = { visible: true } as any;
+		const manager = new EditStartTestManager();
+		manager.handleVectorPrimitivesResponse(during);
+		nodeassert.strictEqual(manager.endTextEditHere(), press.id);
+		nodeassert.ok(
+			manager.beginTextEditAt(press.x, press.y, press.id),
+			'the edit did not start here again',
+		);
+		const shown = manager.requestPart(0, cool.VectorMode.Slides) as any;
+		checkLines(
+			shown,
+			shown.objects.get(-2 - viewId),
+			before,
+			before.objects.find((entry: any) => entry.id === press.id),
+		);
 	});
 });
