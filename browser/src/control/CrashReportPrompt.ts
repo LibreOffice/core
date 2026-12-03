@@ -41,7 +41,7 @@ namespace CrashReportPrompt {
 		const closeId = 'crash-report-close';
 		let dontAsk = false;
 
-		const productName = (window as any).brandProductName || 'Collabora Office';
+		const productName = app.util.getProductName();
 
 		const finish = () => {
 			window.postMobileMessage('crashReportDone' + (dontAsk ? ' dontask' : ''));

@@ -8,7 +8,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-/* global _ brandProductName */
+/* global _ app */
 
 /*
  * The stops of the onboarding tour, in the order the user walks through them.
@@ -24,9 +24,7 @@ function getOnboardingSteps(): OnboardingStep[] {
 			id: 'intro',
 			title: _('Welcome to {productname}').replace(
 				'{productname}',
-				typeof brandProductName !== 'undefined' ? brandProductName : (
-					'Collabora Office'
-				),
+				app.util.getProductName(),
 			),
 			text: _(
 				'This short tour points out the parts of the screen you will use most.',

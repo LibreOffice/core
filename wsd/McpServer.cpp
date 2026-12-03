@@ -166,7 +166,7 @@ std::string makeInitializeResult(const Poco::Dynamic::Var& id, const std::string
     result->set("capabilities", capabilities);
 
     Poco::JSON::Object::Ptr serverInfo = new Poco::JSON::Object();
-    serverInfo->set("name", "Collabora Online");
+    serverInfo->set("name", "Collabora Office");
     serverInfo->set("version", Util::getCoolVersion());
     result->set("serverInfo", serverInfo);
 

@@ -13,7 +13,7 @@
  * Toolbar handler
  */
 
-/* global app $ window brandProductName DocUtil GraphicSelection _ Interaction ClassicCreateContext ClassicLineCreateContext ClassicConnectorCreateContext ClassicPathCreateContext ClassicFormControlCreateContext PageGridSettings */
+/* global app $ window DocUtil GraphicSelection _ Interaction ClassicCreateContext ClassicLineCreateContext ClassicConnectorCreateContext ClassicPathCreateContext ClassicFormControlCreateContext PageGridSettings */
 
 window.L.Map.include({
 
@@ -853,13 +853,7 @@ window.L.Map.include({
 	},
 
 	_doOpenHelpFile: function(data, id, map) {
-		let productName;
-		if (window.ThisIsAnApp) {
-			productName = window.MobileAppName;
-		} else {
-			productName = (typeof brandProductName !== 'undefined') ? brandProductName : 'Collabora Online Development Edition (unbranded)';
-		}
-
+		const productName = app.util.getProductName();
 		map.uiManager.showYesNoButton(id + '-box', productName, '', _('OK'), null, null, null, true);
 		app.layoutingService.appendLayoutingTask(() => {
 			const box = document.getElementById(id + '-box');

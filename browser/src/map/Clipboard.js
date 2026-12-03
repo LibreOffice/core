@@ -13,7 +13,7 @@
  * local & remote clipboard data.
  */
 
-/* global app DocUtil _ brandProductName $ ClipboardItem Promise GraphicSelection cool JSDialog */
+/* global app DocUtil _ $ ClipboardItem Promise GraphicSelection cool JSDialog */
 
 // Get all interesting clipboard related events here, and handle
 // download logic in one place ...
@@ -1724,8 +1724,7 @@ window.L.Clipboard = window.L.Class.extend({
 	},
 
 	_substProductName: function (msg) {
-		var productName = (typeof brandProductName !== 'undefined') ? brandProductName : 'Collabora Online Development Edition (unbranded)';
-		return msg.replace('{productname}', productName);
+		return msg.replace('{productname}', app.util.getProductName());
 	},
 
 	_warnLargeCopyPasteAlreadyStarted: function () {

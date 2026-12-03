@@ -16,7 +16,6 @@
  */
 
 declare var JSDialog: any;
-declare var brandProductName: any;
 declare var sanitizeUrl: any;
 
 interface AboutDialogElements {
@@ -115,28 +114,10 @@ class AboutDialog {
 			return;
 		}
 
-		// fill product-name
-		let productName;
-		if (window.ThisIsAnApp) {
-			productName = window.MobileAppName;
-		} else {
-			productName =
-				typeof brandProductName === 'string' && brandProductName.length > 0 ?
-					brandProductName
-				:	'Collabora Online Development Edition (unbranded)';
-		}
-
 		const productNameElement = content.querySelector(
 			'#product-name',
 		) as HTMLElement;
-		productNameElement.innerText = productName;
-		content.classList.add(
-			'product-' +
-				productName
-					.split(/[ ()]+/)
-					.join('-')
-					.toLowerCase(),
-		);
+		productNameElement.innerText = app.util.getProductName();
 
 		// Version
 		elements.coolwsdVersion.textContent = info.coolwsdVersion;

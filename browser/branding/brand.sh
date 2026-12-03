@@ -14,8 +14,8 @@
 #            its icons), DIR/branding.js replaces the script and DIR/images
 #            override the images
 #   OUTDIR   the browser/dist directory to brand
-#   THEME    CO-theme (Collabora Online), CODE (Collabora Online Development
-#            Edition), CODA (Collabora Office) or NC-theme-community
+#   THEME    CO-theme (Collabora Office), CODE (Collabora Office Development
+#            Edition), CODA (Collabora Office for Desktop) or NC-theme-community
 #            (Nextcloud Office, generated into OUTDIR/nextcloud); the theme
 #            ids of online-branding's brand.sh (1, 3, 10, 5) work too
 #

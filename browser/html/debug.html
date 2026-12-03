@@ -71,7 +71,7 @@
          <input id="ui_defaults" name="ui_defaults" type="hidden"/>
          <input id="wopi_setting_base_url" name="wopi_setting_base_url" type="hidden"/>
     </form>
-    <iframe id="coolframe" name= "coolframe" style="width:100%;height:100%;position:absolute;" title="Collabora Online" allow="fullscreen">
+    <iframe id="coolframe" name= "coolframe" style="width:100%;height:100%;position:absolute;" title="Collabora Office" allow="fullscreen">
     </iframe>
     <script>
         function constructWopiUrl() {
@@ -126,8 +126,8 @@
             }
             // Initial title carries the brand without a module suffix; the
             // iframe will postMessage 'Doc_Title' once it knows the doc type
-            // and we refine to '<filename> - Collabora <Module>' then.
-            var initialTitle = filename + " - Collabora Online";
+            // and we refine to '<filename> - Collabora Office <Module>' then.
+            var initialTitle = filename + " - Collabora Office";
             window.document.title = initialTitle;
             document.getElementById("coolframe").title = initialTitle;
             if (req)

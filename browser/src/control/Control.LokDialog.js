@@ -12,7 +12,7 @@
  * window.L.Control.LokDialog used for displaying COKit dialogs
  */
 
-/* global app $ Hammer brandProductName app cool */
+/* global app $ Hammer app cool */
 
 window.L.WinUtil = {
 
@@ -300,8 +300,8 @@ window.L.Control.LokDialog = window.L.Control.extend({
 			top = parseInt(e.position.split(',')[1]);
 		}
 
-		if (e.title && typeof brandProductName !== 'undefined') {
-			e.title = e.title.replace('Collabora Office', brandProductName);
+		if (e.title) {
+			e.title = e.title.replace('Collabora Office', app.util.getProductName());
 		}
 
 		if (e.action === 'created') {

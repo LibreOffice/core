@@ -592,7 +592,6 @@ interface Window {
 	langParam: string;
 	logoURL?: string;
 	accessibilityStatementUrl: string;
-	MobileAppName: string;
 	wopiHostId: string;
 	vendor: string;
 	copyrightYear: string;

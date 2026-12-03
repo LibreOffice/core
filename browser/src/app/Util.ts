@@ -219,6 +219,15 @@ class Util {
 		return Math.floor(metrics.width);
 	}
 
+	// The product name: the one the branding or the app build gives, or
+	// the name of the CODE theme, the default one.
+	public static getProductName(): string {
+		const brandProductName = (window as any).brandProductName;
+		return typeof brandProductName === 'string' && brandProductName ?
+				brandProductName
+			:	'Collabora Office Development Edition (CODE)';
+	}
+
 	public static getProduct(): string {
 		let brandFAQURL =
 			typeof brandProductFAQURL !== 'undefined' ? brandProductFAQURL : (

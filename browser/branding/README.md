@@ -42,8 +42,8 @@ they differ in `branding.js`, which names the product.
 
 | Theme                | Product name                                | `branding.js`          | Extra                    |
 |----------------------|---------------------------------------------|------------------------|--------------------------|
-| `CO-theme`           | Collabora Online                            | collabora-online-brand | `branding-unsupported.*` |
-| `CODE`               | Collabora Online Development Edition (CODE) | CODE                   |                          |
+| `CO-theme`           | Collabora Office                            | collabora-online-brand | `branding-unsupported.*` |
+| `CODE`               | Collabora Office Development Edition (CODE) | CODE                   |                          |
 | `CODA`               | Collabora Office                            | CODA                   |                          |
 | `NC-theme-community` | Nextcloud Office                            | nextcloud              | `branding-desktop.css`   |
 

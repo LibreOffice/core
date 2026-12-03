@@ -1,6 +1,6 @@
 @use '../def/base';
 
-#product-name.product-collabora-online{
+html:not([data-theme=dark]) #product-name{
 	color: #504999;
 }
 #about-dialog hr{

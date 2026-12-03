@@ -296,13 +296,13 @@ AC_ARG_WITH([app-branding],
 
 AC_ARG_ENABLE([branding],
               AS_HELP_STRING([--enable-branding@<:@=THEME@:>@],
-                             [Apply a theme from browser/branding to browser/dist: CO-theme (Collabora Online),
-                              CODE (Collabora Online Development Edition) or CODA (Collabora Office). Without THEME,
-                              the app builds get CODA and the rest CODE; a tree that builds the server and the
-                              qt app gets CODE for the server and CODA for the app. Enabled by default in debug
-                              builds and in every app build without the server, which is Collabora Office in
-                              release builds too, but not for WASM or with --with-app-branding. --disable-branding
-                              builds an unbranded tree.]))
+                             [Apply a theme from browser/branding to browser/dist: CO-theme (Collabora Office),
+                              CODE (Collabora Office Development Edition) or CODA (Collabora Office for Desktop).
+                              Without THEME, the app builds get CODA and the rest CODE; a tree that builds the
+                              server and the qt app gets CODE for the server and CODA for the app. Enabled by
+                              default in debug builds and in every app build without the server, which is
+                              Collabora Office in release builds too, but not for WASM or with
+                              --with-app-branding. --disable-branding builds an unbranded tree.]))
 
 AC_ARG_WITH([app-branding-suffix],
               AS_HELP_STRING([--with-app-branding-suffix=<suffix>],
@@ -388,7 +388,7 @@ AC_ARG_WITH(app-package-name,
 
 AC_ARG_WITH([app-name],
               AS_HELP_STRING([--with-app-name=<name>],
-                             [Set the user-visible name of the app you build.]))
+                             [Set the user-visible name of the app you build. Defaults to "Collabora Office Development Edition".]))
 
 AC_ARG_WITH([user-id],
               AS_HELP_STRING([--with-user-id=cool],
@@ -1277,14 +1277,7 @@ else
 fi
 AC_SUBST(APP_PACKAGE_NAME)
 
-if test "$enable_windowsapp" = "yes" -a -z "$with_app_name"; then
-   AC_MSG_ERROR([You must use --with-app-name])
-fi
-
-APP_NAME="Collabora Online Development Edition"
-if test "$enable_macosapp" = yes -o "$enable_windowsapp" = yes -o "$enable_qtapp" = yes; then
-   APP_NAME="Collabora Office"
-fi
+APP_NAME="Collabora Office Development Edition"
 if test -n "$with_app_name"; then
    APP_NAME="$with_app_name"
 fi

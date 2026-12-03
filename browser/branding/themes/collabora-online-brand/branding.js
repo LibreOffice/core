@@ -1,4 +1,4 @@
-var brandProductName = brandProductName === undefined ? 'Collabora Online' : brandProductName;
+var brandProductName = brandProductName === undefined ? 'Collabora Office' : brandProductName;
 var brandProductURL = brandProductURL === undefined ? 'https://www.collaboraonline.com/' : brandProductURL;
 
 var menuItems;

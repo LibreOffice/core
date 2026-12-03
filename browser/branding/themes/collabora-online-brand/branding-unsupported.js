@@ -1,4 +1,4 @@
-var brandProductName = 'Collabora Online (unsupported)';
+var brandProductName = 'Collabora Office (unsupported)';
 var brandProductURL = 'https://www.collaboraonline.com/';
 
 var menuItems;

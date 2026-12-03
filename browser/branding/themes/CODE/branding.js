@@ -1,4 +1,4 @@
-var brandProductName = 'Collabora Online Development Edition (CODE)';
+var brandProductName = 'Collabora Office Development Edition (CODE)';
 var brandProductURL = 'https://www.collaboraonline.com/code/';
 var brandProductFAQURL = 'https://www.collaboraonline.com/code/#code-scalability';
 var menuItems;

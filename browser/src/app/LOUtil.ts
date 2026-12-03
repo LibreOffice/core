@@ -1766,7 +1766,7 @@ class LOUtil {
 
 	// Mirror data-cooltip onto aria-label so the accessible name
 	// matches the visible tooltip, even when branding overrides
-	// data-cooltip after load (e.g. to "Collabora Online"). When
+	// data-cooltip after load (e.g. to "Collabora Office"). When
 	// branding also sets an href, target="_blank" takes effect and
 	// the link opens a new tab, so announce that to screen readers.
 	public static syncDocumentLogoAriaLabel(docLogo: HTMLElement): void {

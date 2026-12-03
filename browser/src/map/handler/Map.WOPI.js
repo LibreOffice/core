@@ -12,7 +12,7 @@
  * L.WOPI contains WOPI related logic
  */
 
-/* global _ app _UNO JSDialog errorMessages URLPopUpSection brandProductName */
+/* global _ app _UNO JSDialog errorMessages URLPopUpSection */
 window.L.Map.WOPI = window.L.Handler.extend({
 	// If the CheckFileInfo call fails on server side, we won't have any PostMessageOrigin.
 	// So use '*' because we still needs to send 'close' message to the parent frame which
@@ -269,10 +269,8 @@ window.L.Map.WOPI = window.L.Handler.extend({
 		var docType = this._map.getDocType();
 		var moduleName = moduleByDocType[docType];
 
-		var brand = (typeof brandProductName !== 'undefined' && brandProductName) ? brandProductName : 'Collabora Online';
-		var product = moduleName ? brand.replace(/Online$/, moduleName).trim() : brand;
-		if (moduleName && product === brand)
-			product = brand + ' ' + moduleName;
+		var brand = app.util.getProductName();
+		var product = moduleName ? brand + ' ' + moduleName : brand;
 
 		var title = docName + ' - ' + product;
 		if (title === this._lastDocTitle)

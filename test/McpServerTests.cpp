@@ -231,7 +231,7 @@ void McpServerTests::testInitializeDescribesTheServer()
         call(R"({"jsonrpc":"2.0","id":1,"method":"initialize"})");
     LOK_ASSERT_EQUAL(200, response.statusCode);
     LOK_ASSERT(contains(response.body, R"("serverInfo")"));
-    LOK_ASSERT(contains(response.body, R"("name":"Collabora Online")"));
+    LOK_ASSERT(contains(response.body, R"("name":"Collabora Office")"));
     // Tools are advertised as a capability even though none are registered.
     LOK_ASSERT(contains(response.body, R"("tools":{})"));
 }

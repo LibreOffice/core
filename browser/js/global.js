@@ -468,8 +468,7 @@ class AppInitializer extends InitializerBase {
 		// An app is named only at build time (APP_NAME, see --with-app-name),
 		// so the About dialog agrees with the native UI. This replaces the name
 		// branding.js defines.
-		window.MobileAppName = element.dataset.mobileAppName;
-		window.brandProductName = window.MobileAppName;
+		window.brandProductName = element.dataset.mobileAppName;
 		window.vendor = element.dataset.vendor;
 		window.copyrightYear = element.dataset.copyrightYear;
 
