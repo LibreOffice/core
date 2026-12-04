@@ -814,10 +814,15 @@ rtl::Reference<SdrPage> SdDrawDocument::RemovePage(sal_uInt16 nPgNum)
         // The master page of the canvas page goes with it. Its removal is recorded after the
         // removal of the page, so undo inserts the master page first and the page after it. While
         // an undo or redo runs, the recorded action of the master page removes or inserts it.
+        // A master page that another page uses stays: a document can have the canvas page on the
+        // master page of the slides.
         SfxUndoManager* pUndoManager = mpDocSh ? mpDocSh->GetUndoManager() : nullptr;
-        if (!pUndoManager || !pUndoManager->IsDoing())
+        SdPage* pMPage = pPage->TRG_HasMasterPage()
+                             ? static_cast<SdPage*>(&pPage->TRG_GetMasterPage())
+                             : nullptr;
+        if ((!pUndoManager || !pUndoManager->IsDoing()) && pMPage
+            && pMPage->IsCanvasMasterPage() && GetMasterPageUserCount(pMPage) == 0)
         {
-            SdrPage* pMPage = &pPage->TRG_GetMasterPage();
             if (IsUndoEnabled() && !mbDestroying)
                 AddUndo(SdrUndoFactory::CreateUndoDeletePage(*pMPage));
             RemoveMasterPage(pMPage->GetPageNum());

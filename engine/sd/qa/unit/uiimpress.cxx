@@ -2916,6 +2916,50 @@ SdXImpressDocument* addSlidesAndCanvasPage(const uno::Reference<lang::XComponent
 }
 }
 
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testRemoveCanvasPageOnSlideMaster)
+{
+    // Given a canvas page on the master page of the slides, as a document can have it, marked as
+    // the master page of the canvas page as a reload marks it:
+    createSdImpressDoc();
+    SdXImpressDocument* pXImpressDocument = addSlidesAndCanvasPage(mxComponent);
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    SdPage* pCanvasPage = pDoc->GetSdPage(0, PageKind::Standard);
+    SdPage& rSlideMaster
+        = static_cast<SdPage&>(pDoc->GetSdPage(1, PageKind::Standard)->TRG_GetMasterPage());
+    pCanvasPage->TRG_SetMasterPage(rSlideMaster);
+    rSlideMaster.SetCanvasMasterPage();
+
+    // When the canvas page is deleted:
+    pXImpressDocument->setPart(0);
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:DeleteCanvasSlide"_ustr, {});
+
+    // Then the slides keep their master page. Without the fix the master page of the canvas page
+    // went with it, and the slides were left without a master page.
+    auto checkSlides = [pDoc, &rSlideMaster](sal_uInt16 nFirstSlide) {
+        CPPUNIT_ASSERT_EQUAL(sal_uInt16(nFirstSlide + 3), pDoc->GetSdPageCount(PageKind::Standard));
+        for (sal_uInt16 nPage = nFirstSlide; nPage < nFirstSlide + 3; ++nPage)
+        {
+            SdPage* pSlide = pDoc->GetSdPage(nPage, PageKind::Standard);
+            CPPUNIT_ASSERT(pSlide->TRG_HasMasterPage());
+            CPPUNIT_ASSERT_EQUAL(static_cast<SdrPage*>(&rSlideMaster),
+                                 &pSlide->TRG_GetMasterPage());
+        }
+    };
+    CPPUNIT_ASSERT(!pDoc->HasCanvasPage());
+    checkSlides(0);
+
+    // Undo brings the canvas page back on the same master page, and redo deletes it again.
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT(pDoc->HasCanvasPage());
+    CPPUNIT_ASSERT_EQUAL(pCanvasPage, pDoc->GetSdPage(0, PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(static_cast<SdrPage*>(&rSlideMaster), &pCanvasPage->TRG_GetMasterPage());
+    checkSlides(1);
+    dispatchCommand(mxComponent, u".uno:Redo"_ustr, {});
+    CPPUNIT_ASSERT(!pDoc->HasCanvasPage());
+    checkSlides(0);
+}
+
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testMoveSelectedPartsBeforeCanvasPage)
 {
     // Given a canvas page and 3 slides, with the last slide selected in the slide sorter:
