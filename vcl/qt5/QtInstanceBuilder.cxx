@@ -540,6 +540,7 @@ constexpr auto SUPPORTED_WITH_QT_PARENT = frozen::make_unordered_set<std::u16str
     u"modules/scalc/ui/sortcriteriapage.ui",
     u"modules/scalc/ui/sortkey.ui",
     u"modules/scalc/ui/sortoptionspage.ui",
+    u"modules/scalc/ui/standardfilterrow.ui",
     u"modules/scalc/ui/statisticsinfopage.ui",
     u"modules/scalc/ui/subtotalgrppage.ui",
     u"modules/scalc/ui/subtotaloptionspage.ui",

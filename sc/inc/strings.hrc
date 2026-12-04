@@ -43,6 +43,12 @@
 #define SCSTR_FILTER_BACKGROUND_COLOR_COND          NC_("STANDARDFILTERDIALOG_COND", "Background color")
 #define SCSTR_FILTER_NO_FILL                        NC_("SCSTR_FILTER_NO_FILL", "No Fill")
 #define SCSTR_FILTER_AUTOMATIC_COLOR                NC_("SCSTR_FILTER_AUTOMATIC_COLOR", "Automatic")
+// %1 is the number of the condition row in the Standard Filter dialog
+#define SCSTR_FILTER_ROW_OPERATOR                   NC_("SCSTR_FILTER_ROW_OPERATOR", "Operator %1")
+#define SCSTR_FILTER_ROW_FIELD                      NC_("SCSTR_FILTER_ROW_FIELD", "Field Name %1")
+#define SCSTR_FILTER_ROW_CONDITION                  NC_("SCSTR_FILTER_ROW_CONDITION", "Condition %1")
+#define SCSTR_FILTER_ROW_VALUE                      NC_("SCSTR_FILTER_ROW_VALUE", "Value %1")
+#define SCSTR_FILTER_ROW_COLOR                      NC_("SCSTR_FILTER_ROW_COLOR", "Color %1")
 #define SCSTR_SORT_COLOR                            NC_("SCSTR_SORT_COLOR", "Sort by Color")
 #define SCSTR_NONAME                                NC_("SCSTR_NONAME", "unnamed")
 #define SCSTR_INSERT_RTL                            NC_("SCSTR_INSERT_RTL", "Shift cells left")

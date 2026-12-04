@@ -34,13 +34,14 @@ class tdf82008(UITestCase):
             with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter") as xDialog:
                 xField1 = xDialog.getChild("field1")
                 xVal1 = xDialog.getChild("val1")
-                xConnect2 = xDialog.getChild("connect2")
-                xField2 = xDialog.getChild("field2")
-                xVal2 = xDialog.getChild("val2")
 
                 # Add criteria to the standard data filter (a = 1 OR b = 2)
                 select_by_text(xField1, "a")
                 xVal1.executeAction("TYPE", mkPropertyValues({"TEXT": "1"}))
+                xDialog.getChild("addcondition").executeAction("CLICK", tuple())
+                xConnect2 = xDialog.getChild("connect2")
+                xField2 = xDialog.getChild("field2")
+                xVal2 = xDialog.getChild("val2")
                 select_by_text(xConnect2, "OR")
                 select_by_text(xField2, "b")
                 xVal2.executeAction("TYPE", mkPropertyValues({"TEXT": "2"}))

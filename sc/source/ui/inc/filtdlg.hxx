@@ -25,10 +25,13 @@
 #include <filterentries.hxx>
 #include <queryentry.hxx>
 
+#include <vcl/weld/Builder.hxx>
 #include <vcl/weld/Button.hxx>
 #include <vcl/weld/CheckButton.hxx>
 #include <vcl/weld/ComboBox.hxx>
+#include <vcl/weld/Container.hxx>
 #include <vcl/weld/Expander.hxx>
+#include <vcl/weld/Label.hxx>
 #include <vcl/weld/ScrolledWindow.hxx>
 
 #include <memory>
@@ -40,6 +43,32 @@ class ScFilterOptionsMgr;
 class ScViewData;
 class ScDocument;
 class ScQueryItem;
+
+/// The widgets of one condition in the Standard Filter dialog, built from
+/// standardfilterrow.ui into the list of conditions.
+class ScFilterConditionRow
+{
+public:
+    /// nRow counts from 0. The widget ids end with nRow + 1, such as field1 for the first row.
+    ScFilterConditionRow(weld::Container* pParent, size_t nRow);
+    ~ScFilterConditionRow();
+
+    std::unique_ptr<weld::Builder> m_xBuilder;
+    std::unique_ptr<weld::Container> m_xRow;
+    std::unique_ptr<weld::Label> m_xFtConnect;
+    std::unique_ptr<weld::Label> m_xFtField;
+    std::unique_ptr<weld::Label> m_xFtCond;
+    std::unique_ptr<weld::Label> m_xFtVal;
+    std::unique_ptr<weld::ComboBox> m_xLbConnect;
+    std::unique_ptr<weld::ComboBox> m_xLbField;
+    std::unique_ptr<weld::ComboBox> m_xLbCond;
+    std::unique_ptr<weld::ComboBox> m_xEdVal;
+    std::unique_ptr<weld::ComboBox> m_xLbColor;
+    std::unique_ptr<weld::Button> m_xBtnRemove;
+
+private:
+    weld::Container* m_pParent;
+};
 
 class ScFilterDlg : public ScAnyRefDlgController
 {
@@ -66,9 +95,6 @@ public:
     virtual void    SetActive() override;
 
     virtual void    Close() override;
-    void            SliderMoved();
-    size_t          GetSliderPos() const;
-    void            RefreshEditRow( size_t nOffset );
 
 private:
     const OUString aStrUndefined;
@@ -89,13 +115,6 @@ private:
     ScDocument&         rDoc;
     SCTAB               nSrcTab;
 
-    std::vector<weld::ComboBox*> maValueEdArr;
-    std::vector<weld::ComboBox*> maFieldLbArr;
-    std::vector<weld::ComboBox*> maCondLbArr;
-    std::vector<weld::ComboBox*> maConnLbArr;
-    std::vector<weld::ComboBox*> maColorLbArr;
-    std::vector<weld::Button*>   maRemoveBtnArr;
-
     std::deque<bool>   maHasDates;
     std::deque<bool>   maRefreshExceptQuery;
     bool                bRefInputMode;
@@ -105,36 +124,11 @@ private:
     // Hack: RefInput control
     std::unique_ptr<Timer>  pTimer;
 
-    std::unique_ptr<weld::ComboBox> m_xLbConnect1;
-    std::unique_ptr<weld::ComboBox> m_xLbField1;
-    std::unique_ptr<weld::ComboBox> m_xLbCond1;
-    std::unique_ptr<weld::ComboBox> m_xEdVal1;
-    std::unique_ptr<weld::ComboBox> m_xLbColor1;
-    std::unique_ptr<weld::Button>   m_xBtnRemove1;
-
-    std::unique_ptr<weld::ComboBox> m_xLbConnect2;
-    std::unique_ptr<weld::ComboBox> m_xLbField2;
-    std::unique_ptr<weld::ComboBox> m_xLbCond2;
-    std::unique_ptr<weld::ComboBox> m_xEdVal2;
-    std::unique_ptr<weld::ComboBox> m_xLbColor2;
-    std::unique_ptr<weld::Button>   m_xBtnRemove2;
-
-    std::unique_ptr<weld::ComboBox> m_xLbConnect3;
-    std::unique_ptr<weld::ComboBox> m_xLbField3;
-    std::unique_ptr<weld::ComboBox> m_xLbCond3;
-    std::unique_ptr<weld::ComboBox> m_xEdVal3;
-    std::unique_ptr<weld::ComboBox> m_xLbColor3;
-    std::unique_ptr<weld::Button>   m_xBtnRemove3;
-
-    std::unique_ptr<weld::ComboBox> m_xLbConnect4;
-    std::unique_ptr<weld::ComboBox> m_xLbField4;
-    std::unique_ptr<weld::ComboBox> m_xLbCond4;
-    std::unique_ptr<weld::ComboBox> m_xEdVal4;
-    std::unique_ptr<weld::ComboBox> m_xLbColor4;
-    std::unique_ptr<weld::Button>   m_xBtnRemove4;
-
-    std::unique_ptr<weld::Widget> m_xContents;
+    std::unique_ptr<weld::Container> m_xConditions;
     std::unique_ptr<weld::ScrolledWindow> m_xScrollBar;
+    std::unique_ptr<weld::Button> m_xBtnAddCondition;
+    /// Row i shows the query entry i of theQueryData.
+    std::vector<std::unique_ptr<ScFilterConditionRow>> maRows;
     std::unique_ptr<weld::Expander> m_xExpander;
 
     std::unique_ptr<weld::Button> m_xBtnClear;
@@ -155,17 +149,27 @@ private:
 
 private:
     void            Init            ();
-    void            FillFieldLists  ();
+    void            FillFieldList   ( weld::ComboBox& rField );
+    void            AppendRow       ();
+    void            RemoveRowsFrom  ( size_t nRow );
+    void            RefreshRows     ();
+    /// Sets the field, the condition and the value or colour of row nRow. nFieldSelPos is the
+    /// position in the field list. With bShowEntry false the row shows the default condition
+    /// and an empty value, otherwise the condition and value of query entry nRow.
+    void            FillRow         ( size_t nRow, size_t nFieldSelPos, bool bShowEntry );
+    void            UpdateAddCondition();
+    void            UpdateConditionsHeight();
+    size_t          FindRow         ( const weld::Widget& rWidget ) const;
     void            UpdateValueList ( size_t nList );
     void            UpdateHdrInValueList( size_t nList );
     void            ClearValueList  ( size_t nList );
     void            SetRowSensitive ( size_t nRow, bool bSensitive );
-    void            ClearRowsFrom   ( size_t nRow );
     void            ClearEntriesFrom( size_t nEntry );
     void            UpdateColorList ( size_t nList );
     size_t          GetFieldSelPos  ( SCCOL nField );
-    // tdf#82008 - remove a single query entry and keep the following criteria
-    void            RemoveQueryEntry( SCSIZE nRowToDelete, size_t nOffset );
+    /// tdf#82008 - removes the query entry of row nRowToDelete and moves the later entries up by
+    /// one. With bRemoveLastRow the last row goes too, otherwise it stays with an unused entry.
+    void            RemoveQueryEntry( SCSIZE nRowToDelete, bool bRemoveLastRow );
     ScQueryItem*    GetOutputItem   ();
     void            SetValString    ( const OUString& rQueryStr,
                                       const ScQueryEntry::Item& rItem,
@@ -181,7 +185,7 @@ private:
     DECL_LINK( BtnClearHdl,  weld::Button&, void );
     DECL_LINK( BtnRemoveHdl, weld::Button&, void );
     DECL_LINK( EndDlgHdl,    weld::Button&, void );
-    DECL_LINK( ScrollHdl, weld::ScrolledWindow&, void );
+    DECL_LINK( BtnAddConditionHdl, weld::Button&, void );
     DECL_LINK( MoreExpandedHdl, weld::Expander&, void );
 
     // Hack: RefInput control
