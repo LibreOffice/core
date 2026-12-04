@@ -2328,6 +2328,10 @@ void SdDrawPage::setMasterPage( const Reference< drawing::XDrawPage >& xMasterPa
         return;
 
     SdPage* pSdPage = static_cast<SdPage*>(pMasterPage->GetSdrPage());
+    // The canvas page keeps its own master page, which is for the canvas page alone. A document
+    // being loaded marks its canvas page only after its pages have their master pages.
+    if (static_cast<SdPage*>(SvxDrawPage::mpPage)->IsCanvasPage() || pSdPage->IsCanvasMasterPage())
+        return;
     static_cast<SdPage*>(SvxDrawPage::mpPage)->ChangeMasterPage(*pSdPage);
 
     SvxDrawPage::mpPage->SetBorder(pSdPage->GetLeftBorder(),pSdPage->GetUpperBorder(),

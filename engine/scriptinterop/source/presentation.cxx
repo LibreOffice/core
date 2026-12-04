@@ -1932,7 +1932,11 @@ public:
     {
         cpo::uno::Reference<css::drawing::XDrawPageDuplicator> const duplicator(
             model_, cpo::uno::UNO_QUERY_THROW);
-        return new SlideImpl(model_, duplicator->duplicate(page_));
+        cpo::uno::Reference<css::drawing::XDrawPage> const copy(duplicator->duplicate(page_));
+        // The overview page of a presentation is not duplicated.
+        if (!copy.is())
+            throw cpo::uno::RuntimeException(u"duplicate: this page cannot be duplicated"_ustr);
+        return new SlideImpl(model_, copy);
     }
 
     css::beans::Optional<cpo::uno::Reference<scriptinterop::XLayout>> getLayout() override

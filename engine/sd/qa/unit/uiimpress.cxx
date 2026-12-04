@@ -48,6 +48,7 @@
 #include <com/sun/star/drawing/FillStyle.hpp>
 #include <com/sun/star/drawing/XDrawView.hpp>
 #include <com/sun/star/drawing/XDrawPage.hpp>
+#include <com/sun/star/drawing/XDrawPageDuplicator.hpp>
 #include <com/sun/star/drawing/XMasterPageTarget.hpp>
 #include <com/sun/star/style/ParagraphAdjust.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
@@ -3080,6 +3081,76 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testLoadCanvasPageOnSlideMaster)
     SdPage& rCanvasNotesMaster = static_cast<SdPage&>(pCanvasNotesPage->TRG_GetMasterPage());
     CPPUNIT_ASSERT_EQUAL(PageKind::Notes, rCanvasNotesMaster.GetPageKind());
     CPPUNIT_ASSERT_EQUAL(rCanvasMaster.GetLayoutName(), rCanvasNotesMaster.GetLayoutName());
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testInsertSlideAfterCanvasPage)
+{
+    // Given a canvas page and 3 slides:
+    createSdImpressDoc();
+    SdXImpressDocument* pXImpressDocument = addSlidesAndCanvasPage(mxComponent);
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    SdPage* pCanvasPage = pDoc->GetSdPage(0, PageKind::Standard);
+    SdPage* pFirstSlide = pDoc->GetSdPage(1, PageKind::Standard);
+    SdPage* pFirstSlideNotes = static_cast<SdPage*>(pDoc->GetPage(pFirstSlide->GetPageNum() + 1));
+    CPPUNIT_ASSERT(pCanvasPage->GetSize() != pFirstSlide->GetSize());
+
+    // When a slide is inserted after the canvas page through the API:
+    uno::Reference<drawing::XDrawPagesSupplier> xPagesSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XDrawPages> xSlides = xPagesSupplier->getDrawPages();
+    xSlides->insertNewByIndex(0);
+
+    // Then it is made like the slide that follows it, not like the canvas page. Without the fix it
+    // was as large as the canvas page and on the master page of the canvas page.
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(5), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(pCanvasPage, pDoc->GetSdPage(0, PageKind::Standard));
+    SdPage* pNewSlide = pDoc->GetSdPage(1, PageKind::Standard);
+    CPPUNIT_ASSERT(!pNewSlide->IsCanvasPage());
+    CPPUNIT_ASSERT(!pNewSlide->IsExcluded());
+    CPPUNIT_ASSERT_EQUAL(pFirstSlide->GetSize(), pNewSlide->GetSize());
+    CPPUNIT_ASSERT_EQUAL(&pFirstSlide->TRG_GetMasterPage(), &pNewSlide->TRG_GetMasterPage());
+    SdPage* pNewNotes = static_cast<SdPage*>(pDoc->GetPage(pNewSlide->GetPageNum() + 1));
+    CPPUNIT_ASSERT_EQUAL(&pFirstSlideNotes->TRG_GetMasterPage(), &pNewNotes->TRG_GetMasterPage());
+
+    // And the canvas page is not duplicated, as the slide sorter does not duplicate it either.
+    uno::Reference<drawing::XDrawPageDuplicator> xDuplicator(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XDrawPage> xCanvasPage(xSlides->getByIndex(0), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(!xDuplicator->duplicate(xCanvasPage).is());
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(5), pDoc->GetSdPageCount(PageKind::Standard));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSetMasterPageThroughApiKeepsCanvasMaster)
+{
+    // Given a canvas page and 3 slides:
+    createSdImpressDoc();
+    SdXImpressDocument* pXImpressDocument = addSlidesAndCanvasPage(mxComponent);
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    SdPage* pCanvasPage = pDoc->GetSdPage(0, PageKind::Standard);
+    SdPage* pSlide = pDoc->GetSdPage(1, PageKind::Standard);
+    SdrPage* pCanvasMaster = &pCanvasPage->TRG_GetMasterPage();
+    SdrPage* pSlideMaster = &pSlide->TRG_GetMasterPage();
+    const Size aCanvasSize = pCanvasPage->GetSize();
+    SdPage* pSlideNotesPage = static_cast<SdPage*>(pDoc->GetPage(pSlide->GetPageNum() + 1));
+    SdrPage* pSlideNotesMaster = &pSlideNotesPage->TRG_GetMasterPage();
+
+    // When the API puts the canvas page on the master page of the slides, and a slide on the
+    // master page of the canvas page:
+    uno::Reference<drawing::XDrawPagesSupplier> xPagesSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XDrawPages> xSlides = xPagesSupplier->getDrawPages();
+    uno::Reference<drawing::XMasterPageTarget> xCanvasTarget(xSlides->getByIndex(0),
+                                                             uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XMasterPageTarget> xSlideTarget(xSlides->getByIndex(1),
+                                                            uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XDrawPage> xCanvasMaster = xCanvasTarget->getMasterPage();
+    uno::Reference<drawing::XDrawPage> xSlideMaster = xSlideTarget->getMasterPage();
+    xCanvasTarget->setMasterPage(xSlideMaster);
+    xSlideTarget->setMasterPage(xCanvasMaster);
+
+    // Then both keep their master pages. Without the fix the master page of the canvas page and
+    // the one of the slides got shared.
+    CPPUNIT_ASSERT_EQUAL(pCanvasMaster, &pCanvasPage->TRG_GetMasterPage());
+    CPPUNIT_ASSERT_EQUAL(pSlideMaster, &pSlide->TRG_GetMasterPage());
+    CPPUNIT_ASSERT_EQUAL(aCanvasSize, pCanvasPage->GetSize());
+    CPPUNIT_ASSERT_EQUAL(pSlideNotesMaster, &pSlideNotesPage->TRG_GetMasterPage());
 }
 
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testLoadEmbeddedCanvasPage)

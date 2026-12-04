@@ -671,6 +671,21 @@ CPPUNIT_TEST_FIXTURE(Test, testSelectAsCurrentPage)
         getValue(getValue(xPresentation->getSelection())->getCurrentPage())->asSlide().is());
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testDuplicateOverviewPageThrows)
+{
+    // Given a presentation with an overview page, which comes first:
+    cpo::uno::Reference<scriptinterop::XPresentation> const xPresentation = loadPresentation();
+    xPresentation->appendSlide();
+    dispatchCommand(mxComponent, u".uno:InsertCanvasSlide"_ustr, {});
+    const sal_Int32 nSlides = xPresentation->getSlides().getLength();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), nSlides);
+
+    // When it is duplicated, the call fails and adds no slide. Without the fix it returned a slide
+    // with no page.
+    CPPUNIT_ASSERT_THROW(xPresentation->getSlides()[0]->duplicate(), cpo::uno::RuntimeException);
+    CPPUNIT_ASSERT_EQUAL(nSlides, xPresentation->getSlides().getLength());
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testDuplicateSkipAndInsertSlide)
 {
     auto const xPresentation = loadPresentation();

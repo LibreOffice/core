@@ -5163,8 +5163,24 @@ SdPage* SdXImpressDocument::InsertSdPage( sal_uInt16 nPage, bool bDuplicate )
     else
     {
         // here we determine the page after which we should insert
-        SdPage* pPreviousStandardPage = mpDoc->GetSdPage( std::min( static_cast<sal_uInt16>(nPageCount - 1), nPage ), PageKind::Standard );
-        SdrLayerIDSet aVisibleLayers = pPreviousStandardPage->TRG_GetMasterPageVisibleLayers();
+        const sal_uInt16 nPreviousPage = std::min(static_cast<sal_uInt16>(nPageCount - 1), nPage);
+        SdPage* pPreviousStandardPage = mpDoc->GetSdPage(nPreviousPage, PageKind::Standard);
+
+        // A slide after the canvas page is made like the slide that follows it, as the canvas
+        // page is no slide to take the size and the master page from. The canvas page itself is
+        // not duplicated.
+        SdPage* pTemplateStandardPage = pPreviousStandardPage;
+        if (pPreviousStandardPage->IsCanvasPage())
+        {
+            if (bDuplicate)
+                return nullptr;
+            if (nPreviousPage + 1 < nPageCount)
+                pTemplateStandardPage = mpDoc->GetSdPage(nPreviousPage + 1, PageKind::Standard);
+        }
+        SdPage* pTemplateNotesPage
+            = static_cast<SdPage*>(mpDoc->GetPage(pTemplateStandardPage->GetPageNum() + 1));
+
+        SdrLayerIDSet aVisibleLayers = pTemplateStandardPage->TRG_GetMasterPageVisibleLayers();
         bool bIsPageBack = aVisibleLayers.IsSet( aBckgrnd );
         bool bIsPageObj = aVisibleLayers.IsSet( aBckgrndObj );
 
@@ -5176,23 +5192,22 @@ SdPage* SdXImpressDocument::InsertSdPage( sal_uInt16 nPage, bool bDuplicate )
            follows. */
 
         sal_uInt16 nStandardPageNum = pPreviousStandardPage->GetPageNum() + 2;
-        SdPage* pPreviousNotesPage = static_cast<SdPage*>( mpDoc->GetPage( nStandardPageNum - 1 ) );
         sal_uInt16 nNotesPageNum = nStandardPageNum + 1;
 
         /**************************************************************
         * standard page
         **************************************************************/
         if( bDuplicate )
-            pStandardPage = static_cast<SdPage*>( pPreviousStandardPage->CloneSdrPage(*mpDoc).get() );
+            pStandardPage = static_cast<SdPage*>( pTemplateStandardPage->CloneSdrPage(*mpDoc).get() );
         else
             pStandardPage = mpDoc->AllocSdPage(false);
 
-        pStandardPage->SetSize( pPreviousStandardPage->GetSize() );
-        pStandardPage->SetBorder( pPreviousStandardPage->GetLeftBorder(),
-                                    pPreviousStandardPage->GetUpperBorder(),
-                                    pPreviousStandardPage->GetRightBorder(),
-                                    pPreviousStandardPage->GetLowerBorder() );
-        pStandardPage->SetOrientation( pPreviousStandardPage->GetOrientation() );
+        pStandardPage->SetSize( pTemplateStandardPage->GetSize() );
+        pStandardPage->SetBorder( pTemplateStandardPage->GetLeftBorder(),
+                                    pTemplateStandardPage->GetUpperBorder(),
+                                    pTemplateStandardPage->GetRightBorder(),
+                                    pTemplateStandardPage->GetLowerBorder() );
+        pStandardPage->SetOrientation( pTemplateStandardPage->GetOrientation() );
         pStandardPage->SetName(OUString());
 
         // insert page after current page
@@ -5200,9 +5215,9 @@ SdPage* SdXImpressDocument::InsertSdPage( sal_uInt16 nPage, bool bDuplicate )
 
         if( !bDuplicate )
         {
-            // use MasterPage of the current page
-            pStandardPage->TRG_SetMasterPage(pPreviousStandardPage->TRG_GetMasterPage());
-            pStandardPage->SetLayoutName( pPreviousStandardPage->GetLayoutName() );
+            // use MasterPage of the template page
+            pStandardPage->TRG_SetMasterPage(pTemplateStandardPage->TRG_GetMasterPage());
+            pStandardPage->SetLayoutName( pTemplateStandardPage->GetLayoutName() );
             pStandardPage->SetAutoLayout(AUTOLAYOUT_NONE, true );
         }
 
@@ -5218,16 +5233,16 @@ SdPage* SdXImpressDocument::InsertSdPage( sal_uInt16 nPage, bool bDuplicate )
         rtl::Reference<SdPage> pNotesPage;
 
         if( bDuplicate )
-            pNotesPage = static_cast<SdPage*>( pPreviousNotesPage->CloneSdrPage(*mpDoc).get() );
+            pNotesPage = static_cast<SdPage*>( pTemplateNotesPage->CloneSdrPage(*mpDoc).get() );
         else
             pNotesPage = mpDoc->AllocSdPage(false);
 
-        pNotesPage->SetSize( pPreviousNotesPage->GetSize() );
-        pNotesPage->SetBorder( pPreviousNotesPage->GetLeftBorder(),
-                                pPreviousNotesPage->GetUpperBorder(),
-                                pPreviousNotesPage->GetRightBorder(),
-                                pPreviousNotesPage->GetLowerBorder() );
-        pNotesPage->SetOrientation( pPreviousNotesPage->GetOrientation() );
+        pNotesPage->SetSize( pTemplateNotesPage->GetSize() );
+        pNotesPage->SetBorder( pTemplateNotesPage->GetLeftBorder(),
+                                pTemplateNotesPage->GetUpperBorder(),
+                                pTemplateNotesPage->GetRightBorder(),
+                                pTemplateNotesPage->GetLowerBorder() );
+        pNotesPage->SetOrientation( pTemplateNotesPage->GetOrientation() );
         pNotesPage->SetName(OUString());
         pNotesPage->SetPageKind(PageKind::Notes);
 
@@ -5236,9 +5251,9 @@ SdPage* SdXImpressDocument::InsertSdPage( sal_uInt16 nPage, bool bDuplicate )
 
         if( !bDuplicate )
         {
-            // use MasterPage of the current page
-            pNotesPage->TRG_SetMasterPage(pPreviousNotesPage->TRG_GetMasterPage());
-            pNotesPage->SetLayoutName( pPreviousNotesPage->GetLayoutName() );
+            // use MasterPage of the template page
+            pNotesPage->TRG_SetMasterPage(pTemplateNotesPage->TRG_GetMasterPage());
+            pNotesPage->SetLayoutName( pTemplateNotesPage->GetLayoutName() );
             pNotesPage->SetAutoLayout(AUTOLAYOUT_NOTES, true );
         }
     }
