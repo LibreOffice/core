@@ -218,7 +218,8 @@ window.Platform = Platform;
  */
 window.refreshPlatform = () => {
 	window.platform =
-		window.mode.isChromebook() ? Platform.APP_CHROMEOS
+		window.ThisIsTheAndroidApp && window.COOLMessageHandler?.isChromeOS() ?
+			Platform.APP_CHROMEOS
 		: window.ThisIsTheAndroidApp ?
 			Platform.APP_ANDROID // Cannot come before window.mode.isChromebook() as all Chromebook app users are necessarily also Android app users
 		: window.ThisIsTheiOSApp ? Platform.APP_IOS

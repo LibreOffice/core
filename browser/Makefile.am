@@ -491,8 +491,9 @@ INITIALIZATION_JS_LST =\
 	src/initialization/windowsAppInitializer.ts \
 	src/initialization/browserproperties.ts \
 	src/initialization/initializer.ts \
-	js/global.js \
-	src/initialization/featureflags.ts
+	src/initialization/featureflags.ts \
+	src/initialization/mode.ts \
+	js/global.js
 
 # the ordering of this is delicate to get JS initialization right,
 # this list includes both Javascript and Typescript generated files
@@ -2034,6 +2035,7 @@ pot:
 		src/initialization/browserproperties.ts \
 		src/initialization/initializer.ts \
 		src/initialization/featureflags.ts \
+		src/initialization/mode.ts \
 		js/global.js \
 		src/app/Debug.ts \
 		src/app/ExportFormats.ts \

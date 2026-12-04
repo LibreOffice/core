@@ -502,15 +502,6 @@ interface Window {
 
 		get(name: string): string;
 	};
-	mode: {
-		isSmallScreenDevice(): boolean;
-		isDesktop(): boolean;
-		isTablet(): boolean;
-		isCODesktop(): boolean;
-		isChromebook(): boolean;
-		isInteractivePreview(): boolean;
-		getDeviceFormFactor(): string;
-	};
 	prefs: {
 		useBrowserSetting: boolean;
 		getBoolean(key: string, defaultValue?: boolean): boolean;

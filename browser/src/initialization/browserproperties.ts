@@ -71,8 +71,6 @@ interface Screen {
 	const mac =
 		navigator.appVersion.indexOf('Mac') != -1 ||
 		navigator.userAgent.indexOf('Mac') != -1;
-	const chromebook =
-		window.ThisIsTheAndroidApp && window.COOLMessageHandler?.isChromeOS();
 
 	const navigatorLang =
 		navigator.languages && navigator.languages.length ?
@@ -170,82 +168,5 @@ interface Screen {
 		// @property lang: String
 		// browser language locale
 		lang: navigatorLang,
-	};
-
-	window.mode = {
-		isChromebook: function () {
-			return chromebook;
-		},
-		// This typically means a mobile phone. Has to match small screen size requirement.
-		isSmallScreenDevice: function () {
-			if (
-				window.ThisIsTheWindowsApp ||
-				window.ThisIsTheQtApp ||
-				window.ThisIsTheMacOSApp
-			)
-				return false;
-
-			if (window.mode.isChromebook()) return false;
-
-			if (window.L.Browser.mobile && window.L.Browser.cypressTest) {
-				return true;
-			}
-
-			return (
-				window.L.Browser.mobile && (screen.width < 768 || screen.height < 768)
-			);
-		},
-		// Mobile device with big screen size.
-		isTablet: function () {
-			if (
-				window.ThisIsTheWindowsApp ||
-				window.ThisIsTheQtApp ||
-				window.ThisIsTheMacOSApp
-			)
-				return false;
-
-			if (window.mode.isChromebook()) return false;
-
-			return window.L.Browser.mobile && !window.mode.isSmallScreenDevice();
-		},
-		isCODesktop: function () {
-			return !!(
-				window.ThisIsTheMacOSApp ||
-				window.ThisIsTheQtApp ||
-				window.ThisIsTheWindowsApp
-			);
-		},
-		// The apps whose engine drives the system clipboard through the
-		// installed clipboard provider: copy advertises straight onto the
-		// system clipboard and .uno:Paste reads it back in the engine, so
-		// the browser moves no clipboard payload itself.
-		hasEngineClipboardProvider: function () {
-			return (
-				window.ThisIsTheiOSApp ||
-				window.ThisIsTheAndroidApp ||
-				window.mode.isCODesktop()
-			);
-		},
-		isDesktop: function () {
-			if (
-				window.ThisIsTheWindowsApp ||
-				window.ThisIsTheQtApp ||
-				window.ThisIsTheMacOSApp
-			)
-				return true;
-
-			if (window.mode.isChromebook()) return true;
-
-			return !window.L.Browser.mobile;
-		},
-		isInteractivePreview: function () {
-			return window.coolPreview;
-		},
-		getDeviceFormFactor: function () {
-			if (window.mode.isSmallScreenDevice()) return 'mobile';
-			else if (window.mode.isTablet()) return 'tablet';
-			else if (window.mode.isDesktop()) return 'desktop';
-			else return null;
-		},
 	};
 }
