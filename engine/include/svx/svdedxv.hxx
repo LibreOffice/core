@@ -132,6 +132,8 @@ private:
     // Tell the client of this view which other view edits the text of rTextObject.
     void NotifyTextEditLocked(const SdrTextObj& rTextObject) const;
 
+    Point ImpTextEditPlace(const Point& rShown) const;
+
 protected:
     // Create a local UndoManager that is used for text editing.
     virtual std::unique_ptr<SdrUndoManager> createLocalTextUndoManager();
@@ -253,6 +255,9 @@ public:
     // This method returns true, if the point rHit is inside the
     // handle-thick frame, which surrounds the OutlinerView at TextFrames.
     bool IsTextEditFrameHit(const Point& rHit) const;
+
+    // Takes the grid offset out of a mouse position, for views that draw from objects.
+    Point TextEditPixel(const Point& rPixel, const OutputDevice* pWin) const;
 
     // At active selection, between MouseButtonDown and
     // MouseButtonUp, this method always returns TRUE.

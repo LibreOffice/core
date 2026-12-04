@@ -3746,7 +3746,8 @@ void ScGridWindow::SelectForContextMenu( const Point& rPosPixel, SCCOL nCellX, S
     {
         OutlinerView* pOlView = pDrawView->GetTextEditOutlinerView();
         tools::Rectangle aOutputArea = pOlView->GetOutputArea();
-        if ( aOutputArea.Contains( aLogicPos ) )
+        const Point aEditPos = PixelToLogic(pDrawView->TextEditPixel(rPosPixel, GetOutDev()));
+        if ( aOutputArea.Contains( aEditPos ) )
         {
             //  handle selection within the OutlinerView
 
@@ -3754,7 +3755,7 @@ void ScGridWindow::SelectForContextMenu( const Point& rPosPixel, SCCOL nCellX, S
             const EditEngine& rEditEngine = rOutliner.GetEditEngine();
             tools::Rectangle aVisArea = pOlView->GetVisArea();
 
-            Point aTextPos = aLogicPos;
+            Point aTextPos = aEditPos;
             if ( rOutliner.IsVertical() )              // have to manually transform position
             {
                 aTextPos -= aOutputArea.TopRight();

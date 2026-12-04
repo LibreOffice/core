@@ -1961,6 +1961,73 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testShapeTextEditTakesNoGridOffsetFro
     CPPUNIT_ASSERT_DOUBLES_EQUAL(double(aShape.Center().Y()), double(aEdit.Center().Y()), 2.0);
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testMouseSelectsShapeTextDrawnFromObjects)
+{
+    // Mouse selection in the edited text of a shape, in a view that draws from objects. The
+    // shape is far down the sheet, where the grid offset is larger than a line of text.
+    comphelper::COKit::setCompatFlag(comphelper::COKit::Compat::scPrintTwipsMsgs);
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    pViewData->GetViewShell()->setDrawsFromObjects(true);
+
+    cpo::uno::Sequence<beans::PropertyValue> aArgs(comphelper::InitPropertySequence({
+        { u"X"_ustr, cpo::uno::Any(sal_Int32(1500)) },
+        { u"Y"_ustr, cpo::uno::Any(sal_Int32(180000)) },
+        { u"Width"_ustr, cpo::uno::Any(sal_Int32(4000)) },
+        { u"Height"_ustr, cpo::uno::Any(sal_Int32(2000)) },
+    }));
+    dispatchCommand(mxComponent, u".uno:BasicShapes.rectangle"_ustr, aArgs);
+    for (int i = 0; i < 10; ++i)
+    {
+        pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 'H', 0);
+        pModelObj->postKeyEvent(COKitKeyEventType::UP, 'H', 0);
+    }
+    Scheduler::ProcessEventsToIdle();
+
+    ScDrawView* pDrawView = pViewData->GetViewShell()->GetScDrawView();
+    CPPUNIT_ASSERT(pDrawView->IsTextEdit());
+    const tools::Rectangle aShape = pDrawView->GetTextEditObject()->GetLogicRect();
+    const tools::Rectangle aEdit = pDrawView->GetTextEditOutlinerView()->GetOutputArea();
+    const tools::Long nLineHeight
+        = pDrawView->GetTextEditOutlinerView()->GetOutliner().GetTextHeight();
+
+    // The single line stands in the middle of the shape, and the sheet shows it this far away.
+    const Point aLineMiddle = aEdit.Center();
+    basegfx::B2DVector aGridOffset;
+    CPPUNIT_ASSERT(pDrawView->calculateGridOffsetForB2DRange(
+        basegfx::B2DRange(aLineMiddle.X(), aLineMiddle.Y(), aLineMiddle.X(), aLineMiddle.Y()),
+        aGridOffset));
+    CPPUNIT_ASSERT_GREATER(double(nLineHeight), std::abs(aGridOffset.getY()));
+
+    const Point aShown(aLineMiddle.X() + basegfx::fround<tools::Long>(aGridOffset.getX()),
+                       aLineMiddle.Y() + basegfx::fround<tools::Long>(aGridOffset.getY()));
+    const Point aFrom = o3tl::convert(Point(aShown.X() - 500, aShown.Y()), o3tl::Length::mm100,
+                                      o3tl::Length::twip);
+    const Point aTo = o3tl::convert(Point(aShown.X() + 500, aShown.Y()), o3tl::Length::mm100,
+                                    o3tl::Length::twip);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aFrom.X(), aFrom.Y(), 1, MOUSE_LEFT,
+                              0);
+    pModelObj->postMouseEvent(COKitMouseEventType::MOVE, aTo.X(), aTo.Y(), 1, MOUSE_LEFT, 0);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONUP, aTo.X(), aTo.Y(), 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+
+    // Without the fix the edit was over and the shape had moved.
+    CPPUNIT_ASSERT(pDrawView->IsTextEdit());
+    CPPUNIT_ASSERT(pDrawView->GetTextEditOutlinerView()->HasSelection());
+    CPPUNIT_ASSERT_EQUAL(aShape, pDrawView->GetTextEditObject()->GetLogicRect());
+
+    // A right click on the selected text keeps the edit too.
+    const Point aMenu = o3tl::convert(aShown, o3tl::Length::mm100, o3tl::Length::twip);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aMenu.X(), aMenu.Y(), 1,
+                              MOUSE_RIGHT, 0);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONUP, aMenu.X(), aMenu.Y(), 1, MOUSE_RIGHT,
+                              0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pDrawView->IsTextEdit());
+    CPPUNIT_ASSERT(pDrawView->GetTextEditOutlinerView()->HasSelection());
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCreateLineBetweenPoints)
 {
     // A line dragged out in the client is made between its two points, not in the default size in

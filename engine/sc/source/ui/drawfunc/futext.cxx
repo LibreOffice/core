@@ -209,7 +209,11 @@ bool FuText::MouseButtonDown(const MouseEvent& rMEvt)
                     rViewShell.SetDrawTextUndo( &pOTemp->GetUndoManager() );
 
                     OutlinerView* pOLV = pView->GetTextEditOutlinerView();
-                    if ( pOLV->MouseButtonDown(rMEvt) )
+                    const MouseEvent aEditEvt(
+                        pView->TextEditPixel(rMEvt.GetPosPixel(), pWindow->GetOutDev()),
+                        rMEvt.GetClicks(), rMEvt.GetMode(), rMEvt.GetButtons(),
+                        rMEvt.GetModifier());
+                    if ( pOLV->MouseButtonDown(aEditEvt) )
                         return true; // Event to the Outliner
                 }
             }
@@ -612,7 +616,8 @@ void FuText::SetInEditMode(SdrObject* pObj, const Point* pMousePixel,
 
     if ( pMousePixel )
     {
-        MouseEvent aEditEvt( *pMousePixel, 1, MouseEventModifiers::SYNTHETIC, MOUSE_LEFT, 0 );
+        MouseEvent aEditEvt( pView->TextEditPixel(*pMousePixel, pWindow->GetOutDev()), 1,
+                             MouseEventModifiers::SYNTHETIC, MOUSE_LEFT, 0 );
         pOLV->MouseButtonDown(aEditEvt);
         pOLV->MouseButtonUp(aEditEvt);
     }

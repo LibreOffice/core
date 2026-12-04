@@ -297,6 +297,15 @@ bool takesGridOffset(const SdrMarkView& rView)
     const SfxViewShell* pViewShell = rView.GetSfxViewShell();
     return !pViewShell || !pViewShell->drawsFromObjects();
 }
+
+// The shape is shown slightly stretched, because the cell grid shifts its two ends differently.
+tools::Long getModelCoordinate(double fShown, double fStart, double fEnd, double fStartOffset,
+                               double fEndOffset)
+{
+    const double fShownSize = fEnd + fEndOffset - fStart - fStartOffset;
+    const double fScale = fEnd > fStart && fShownSize > 0.0 ? (fEnd - fStart) / fShownSize : 1.0;
+    return basegfx::fround<tools::Long>(fStart + (fShown - fStart - fStartOffset) * fScale);
+}
 }
 
 namespace
@@ -2254,18 +2263,49 @@ void SdrObjEditView::SetTextEditWin(vcl::Window* pWin)
     }
 }
 
+Point SdrObjEditView::ImpTextEditPlace(const Point& rShown) const
+{
+    rtl::Reference<SdrTextObj> pTextObj = mxWeakTextEditObj.get();
+    if (!pTextObj || takesGridOffset(*this))
+        return rShown;
+
+    const tools::Rectangle aBox = pTextObj->GetSnapRect();
+    const SdrPageView* pPageView = GetSdrPageView();
+    basegfx::B2DVector aStartOffset(0.0, 0.0);
+    basegfx::B2DVector aEndOffset(0.0, 0.0);
+    getPossibleGridOffsetForPosition(aStartOffset, basegfx::B2DPoint(aBox.Left(), aBox.Top()),
+                                     pPageView);
+    getPossibleGridOffsetForPosition(aEndOffset, basegfx::B2DPoint(aBox.Right(), aBox.Bottom()),
+                                     pPageView);
+
+    return Point(getModelCoordinate(rShown.X(), aBox.Left(), aBox.Right(), aStartOffset.getX(),
+                                    aEndOffset.getX()),
+                 getModelCoordinate(rShown.Y(), aBox.Top(), aBox.Bottom(), aStartOffset.getY(),
+                                    aEndOffset.getY()));
+}
+
+Point SdrObjEditView::TextEditPixel(const Point& rPixel, const OutputDevice* pWin) const
+{
+    if (!pWin || takesGridOffset(*this))
+        return rPixel;
+    const Point aShown(pWin->PixelToLogic(rPixel));
+    const Point aModel(ImpTextEditPlace(aShown));
+    return aModel == aShown ? rPixel : pWin->LogicToPixel(aModel);
+}
+
 bool SdrObjEditView::IsTextEditHit(const Point& rHit) const
 {
     bool bOk = false;
     if (mxWeakTextEditObj.get())
     {
+        const Point aPlace(ImpTextEditPlace(rHit));
         tools::Rectangle aEditArea;
         if (OutlinerView* pOLV = mpTextEditOutliner->GetView(0))
             aEditArea.Union(pOLV->GetOutputArea());
 
-        if (aEditArea.Contains(rHit))
+        if (aEditArea.Contains(aPlace))
         { // check if any characters were actually hit
-            const Point aPnt(rHit - aEditArea.TopLeft());
+            const Point aPnt(aPlace - aEditArea.TopLeft());
             tools::Long nHitTol = 2000;
             if (OutputDevice* pRef = mpTextEditOutliner->GetRefDevice())
                 nHitTol = OutputDevice::LogicToLogic(nHitTol, MapUnit::Map100thMM,
@@ -2282,6 +2322,7 @@ bool SdrObjEditView::IsTextEditFrameHit(const Point& rHit) const
     bool bOk = false;
     if (rtl::Reference<SdrTextObj> pText = mxWeakTextEditObj.get())
     {
+        const Point aPlace(ImpTextEditPlace(rHit));
         OutlinerView* pOLV = mpTextEditOutliner->GetView(0);
         if (pOLV)
         {
@@ -2291,14 +2332,14 @@ bool SdrObjEditView::IsTextEditFrameHit(const Point& rHit) const
                 sal_uInt16 nPixSiz = pOLV->GetInvalidateMore();
                 tools::Rectangle aEditArea(m_aMinTextEditArea);
                 aEditArea.Union(pOLV->GetOutputArea());
-                if (!aEditArea.Contains(rHit))
+                if (!aEditArea.Contains(aPlace))
                 {
                     Size aSiz(pWin->PixelToLogic(Size(nPixSiz, nPixSiz)));
                     aEditArea.AdjustLeft(-(aSiz.Width()));
                     aEditArea.AdjustTop(-(aSiz.Height()));
                     aEditArea.AdjustRight(aSiz.Width());
                     aEditArea.AdjustBottom(aSiz.Height());
-                    bOk = aEditArea.Contains(rHit);
+                    bOk = aEditArea.Contains(aPlace);
                 }
             }
         }
@@ -2381,7 +2422,7 @@ bool SdrObjEditView::MouseButtonDown(const MouseEvent& rMEvt, OutputDevice* pWin
         }
         if (bPostIt)
         {
-            Point aPixPos(rMEvt.GetPosPixel());
+            Point aPixPos(TextEditPixel(rMEvt.GetPosPixel(), pWin));
             if (pWin)
             {
                 tools::Rectangle aR(pWin->LogicToPixel(mpTextEditOutlinerView->GetOutputArea()));
@@ -2425,7 +2466,7 @@ bool SdrObjEditView::MouseButtonUp(const MouseEvent& rMEvt, OutputDevice* pWin)
         }
         if (bPostIt && pWin)
         {
-            Point aPixPos(rMEvt.GetPosPixel());
+            Point aPixPos(TextEditPixel(rMEvt.GetPosPixel(), pWin));
             tools::Rectangle aR(pWin->LogicToPixel(mpTextEditOutlinerView->GetOutputArea()));
             if (aPixPos.X() < aR.Left())
                 aPixPos.setX(aR.Left());
@@ -2464,7 +2505,7 @@ bool SdrObjEditView::MouseMove(const MouseEvent& rMEvt, OutputDevice* pWin)
         }
         if (bPostIt)
         {
-            Point aPixPos(rMEvt.GetPosPixel());
+            Point aPixPos(TextEditPixel(rMEvt.GetPosPixel(), pWin));
             tools::Rectangle aR(mpTextEditOutlinerView->GetOutputArea());
             if (pWin)
                 aR = pWin->LogicToPixel(aR);
@@ -2512,6 +2553,7 @@ bool SdrObjEditView::Command(const CommandEvent& rCEvt, vcl::Window* pWin)
                 Point aPixPos(rCEvt.GetMousePosPixel());
                 if (rCEvt.IsMouseEvent() && pWin)
                 {
+                    aPixPos = TextEditPixel(aPixPos, pWin->GetOutDev());
                     tools::Rectangle aR(
                         pWin->LogicToPixel(mpTextEditOutlinerView->GetOutputArea()));
                     if (aPixPos.X() < aR.Left())

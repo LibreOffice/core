@@ -161,7 +161,7 @@ public:
     bool calculateGridOffsetForSdrObject(
         SdrObject& rSdrObject,
         basegfx::B2DVector& rTarget) const;
-    bool calculateGridOffsetForB2DRange(
+    SC_DLLPUBLIC bool calculateGridOffsetForB2DRange(
         const basegfx::B2DRange& rB2DRange,
         basegfx::B2DVector& rTarget) const;
     void resetGridOffsetsForAllSdrPageViews();
