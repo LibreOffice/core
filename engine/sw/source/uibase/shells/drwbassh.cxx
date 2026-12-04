@@ -68,6 +68,12 @@ using namespace css::beans;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 
+// The dialogs of the shell call these while they are open. A selection change meanwhile deletes
+// the shell, so they get the Writer shell, which the view keeps, or the object that is renamed,
+// which the dialog keeps.
+static bool lcl_CheckGroupShapeName(void* pInstance, AbstractSvxObjectNameDialog& rNameDialog);
+static void lcl_ValidatePosition(void* pInstance, SvxSwFrameValidation& rValidation);
+
 SFX_IMPL_SUPERCLASS_INTERFACE(SwDrawBaseShell, SwBaseShell)
 
 void SwDrawBaseShell::InitInterface_Impl()
@@ -205,7 +211,7 @@ void SwDrawBaseShell::Execute(SfxRequest& rReq)
                             VclPtr<AbstractSvxCaptionDialog> pCaptionDlg =
                                     pFact->CreateCaptionDialog( rReq.GetFrameWeld(), pSdrView, nAllowedAnchors );
                             pDlg.reset(pCaptionDlg);
-                            pCaptionDlg->SetValidateFramePosLink( LINK(this, SwDrawBaseShell, ValidatePosition) );
+                            pCaptionDlg->SetValidateFramePosLink( LINK_NONMEMBER(pSh, lcl_ValidatePosition) );
                         }
                         else
                         {
@@ -213,7 +219,7 @@ void SwDrawBaseShell::Execute(SfxRequest& rReq)
                             VclPtr<AbstractSvxTransformTabDialog> pTransform =
                                         pFact->CreateSvxTransformTabDialog(rReq.GetFrameWeld(), nullptr, pSdrView, nAllowedAnchors);
                             pDlg.reset(pTransform);
-                            pTransform->SetValidateFramePosLink( LINK(this, SwDrawBaseShell, ValidatePosition) );
+                            pTransform->SetValidateFramePosLink( LINK_NONMEMBER(pSh, lcl_ValidatePosition) );
                         }
                         SfxItemSet aNewAttr(pSdrView->GetGeoAttrFromMarked());
 
@@ -628,7 +634,7 @@ void SwDrawBaseShell::Execute(SfxRequest& rReq)
                 SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
                 VclPtr<AbstractSvxObjectNameDialog> pDlg(pFact->CreateSvxObjectNameDialog(GetView().GetFrameWeld(), aOrigName));
 
-                pDlg->SetCheckNameHdl(LINK(this, SwDrawBaseShell, CheckGroupShapeNameHdl));
+                pDlg->SetCheckNameHdl(LINK_NONMEMBER(pSelected.get(), lcl_CheckGroupShapeName));
 
                 pDlg->StartExecuteAsync(
                     [pDlg, pSelected, pSh, aOrigName] (sal_Int32 nResult)->void
@@ -758,13 +764,9 @@ void SwDrawBaseShell::Execute(SfxRequest& rReq)
 
 // Checks whether a given name is allowed for a group shape
 
-IMPL_LINK( SwDrawBaseShell, CheckGroupShapeNameHdl, AbstractSvxObjectNameDialog&, rNameDialog, bool )
+static bool lcl_CheckGroupShapeName(void* pInstance, AbstractSvxObjectNameDialog& rNameDialog)
 {
-    SwWrtShell          &rSh = GetShell();
-    SdrView *pSdrView = rSh.GetDrawView();
-    const SdrMarkList& rMarkList = pSdrView->GetMarkedObjectList();
-    OSL_ENSURE(rMarkList.GetMarkCount() == 1, "wrong draw selection");
-    SdrObject* pObj = rMarkList.GetMark(0)->GetMarkedSdrObj();
+    SdrObject* pObj = static_cast<SdrObject*>(pInstance);
     const OUString sCurrentName = pObj->GetName();
     OUString sNewName = rNameDialog.GetName();
     bool bRet = false;
@@ -773,8 +775,7 @@ IMPL_LINK( SwDrawBaseShell, CheckGroupShapeNameHdl, AbstractSvxObjectNameDialog&
     else
     {
         bRet = true;
-        SwDrawModel* pModel = rSh.getIDocumentDrawModelAccess().GetDrawModel();
-        SdrObjListIter aIter( pModel->GetPage(0), SdrIterMode::DeepWithGroups );
+        SdrObjListIter aIter( pObj->getSdrModelFromSdrObject().GetPage(0), SdrIterMode::DeepWithGroups );
         while( aIter.IsMore() )
         {
             SdrObject* pTempObj = aIter.Next();
@@ -1113,9 +1114,9 @@ void SwDrawBaseShell::DisableState( SfxItemSet& rSet )
 
 // Validate of drawing positions
 
-IMPL_LINK(SwDrawBaseShell, ValidatePosition, SvxSwFrameValidation&, rValidation, void )
+static void lcl_ValidatePosition(void* pInstance, SvxSwFrameValidation& rValidation)
 {
-    SwWrtShell *pSh = &GetShell();
+    SwWrtShell *pSh = static_cast<SwWrtShell*>(pInstance);
     rValidation.nMinHeight = MINFLY;
     rValidation.nMinWidth =  MINFLY;
 

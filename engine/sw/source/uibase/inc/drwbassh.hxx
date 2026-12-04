@@ -24,13 +24,9 @@
 
 class SwView;
 class SfxItemSet;
-class AbstractSvxObjectNameDialog;
-struct SvxSwFrameValidation;
 
 class SwDrawBaseShell: public SwBaseShell
 {
-    DECL_LINK( CheckGroupShapeNameHdl, AbstractSvxObjectNameDialog&, bool );
-    DECL_LINK(ValidatePosition, SvxSwFrameValidation&, void );
 public:
                 SwDrawBaseShell(SwView &rShell);
     virtual     ~SwDrawBaseShell() override;
