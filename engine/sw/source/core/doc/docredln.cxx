@@ -1049,6 +1049,15 @@ bool SwRedlineTable::isMoved(size_type rPos) const
         return isMovedImpl(rPos, true);
 }
 
+bool SwRedlineTable::isMovableText(std::u16string_view rTrimmed)
+{
+    // detection of move needs at least 6 characters with an inner
+    // space after stripping white spaces of the redline to skip
+    // frequent deleted and inserted articles or other common
+    // word parts, e.g. 'the' and 'of a' to detect as text moving
+    return rTrimmed.size() >= 6 && rTrimmed.find(' ') != std::u16string_view::npos;
+}
+
 bool SwRedlineTable::isMovedImpl(size_type rPos, bool bTryCombined) const
 {
     bool bRet = false;
@@ -1091,11 +1100,7 @@ bool SwRedlineTable::isMovedImpl(size_type rPos, bool bTryCombined) const
         }
     }
 
-    // detection of move needs at least 6 characters with an inner
-    // space after stripping white spaces of the redline to skip
-    // frequent deleted and inserted articles or other common
-    // word parts, e.g. 'the' and 'of a' to detect as text moving
-    if (sTrimmed.getLength() < 6 || sTrimmed.indexOf(' ') == -1)
+    if (!isMovableText(sTrimmed))
     {
         return false;
     }

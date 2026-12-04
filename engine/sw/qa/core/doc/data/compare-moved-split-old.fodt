@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+  <office:body>
+    <office:text>
+      <text:p>Item 1 is red</text:p>
+      <text:p>Kept paragraph 1</text:p>
+      <text:p>Item 2 is red</text:p>
+      <text:p>Kept paragraph 2</text:p>
+      <text:p>Item 3 is red</text:p>
+      <text:p>Kept paragraph 3</text:p>
+      <text:p>Item 4 is red</text:p>
+      <text:p>Kept paragraph 4</text:p>
+      <text:p>Item 5 is red</text:p>
+      <text:p>Kept paragraph 5</text:p>
+      <text:p>Item 6 is red</text:p>
+      <text:p>Kept paragraph 6</text:p>
+      <text:p>Item 7 is red</text:p>
+      <text:p>Kept paragraph 7</text:p>
+      <text:p>Item 8 is red</text:p>
+      <text:p>Kept paragraph 8</text:p>
+      <text:p>Item 9 is red</text:p>
+      <text:p>Kept paragraph 9</text:p>
+      <text:p>Item 10 is red</text:p>
+      <text:p>Kept paragraph 10</text:p>
+      <text:p>Item 11 is red</text:p>
+      <text:p>Kept paragraph 11</text:p>
+      <text:p>Item 12 is red</text:p>
+      <text:p>Kept paragraph 12</text:p>
+      <text:p>Item 13 is red</text:p>
+      <text:p>Kept paragraph 13</text:p>
+      <text:p>Item 14 is red</text:p>
+      <text:p>Kept paragraph 14</text:p>
+      <text:p>Item 15 is red</text:p>
+      <text:p>Kept paragraph 15</text:p>
+      <text:p>Item 16 is red</text:p>
+      <text:p>Kept paragraph 16</text:p>
+      <text:p>Item 17 is red</text:p>
+      <text:p>Kept paragraph 17</text:p>
+      <text:p>Item 18 is red</text:p>
+      <text:p>Kept paragraph 18</text:p>
+      <text:p>Item 19 is red</text:p>
+      <text:p>Kept paragraph 19</text:p>
+      <text:p>Item 20 is red</text:p>
+      <text:p>Kept paragraph 20</text:p>
+      <text:p>Item 21 is red</text:p>
+      <text:p>Kept paragraph 21</text:p>
+      <text:p>Item 22 is red</text:p>
+      <text:p>Kept paragraph 22</text:p>
+      <text:p>Item 23 is red</text:p>
+      <text:p>Kept paragraph 23</text:p>
+      <text:p>Item 24 is red</text:p>
+      <text:p>Kept paragraph 24</text:p>
+      <text:p>Item 25 is red</text:p>
+      <text:p>Kept paragraph 25</text:p>
+      <text:p>Alice wrote this paragraph.</text:p>
+      <text:p>Old paragraph between</text:p>
+      <text:p>The quick brown fox jumps.</text:p>
+      <text:p>Last paragraph</text:p>
+    </office:text>
+  </office:body>
+</office:document>

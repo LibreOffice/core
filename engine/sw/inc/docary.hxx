@@ -265,6 +265,9 @@ public:
     // but with the opposite type (Insert or Delete). It's used to recognize tracked text moving.
     bool isMoved(size_type tableIndex) const;
     bool isMovedImpl(size_type tableIndex, bool bTryCombined) const;
+    // Whether rTrimmed, the text of a tracked deletion or insertion without the white space at
+    // its ends, is long enough to pair as moved text: at least 6 characters, with a space inside.
+    static bool isMovableText(std::u16string_view rTrimmed);
     sal_uInt32 getNewMovedID() const { return ++m_nMaxMovedID; }
     void setMovedIDIfNeeded(sal_uInt32 nMax);
     void getConnectedArea(size_type nPosOrigin, size_type& rPosStart, size_type& rPosEnd,

@@ -4991,6 +4991,90 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsFootnotesEndnotesOff)
     CPPUNIT_ASSERT(getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable().empty());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextFar)
+{
+    // Given a document where a paragraph moved from the start to the end, past 15 other
+    // paragraphs that each have a changed word, so 30 tracked changes are between its old and its
+    // new place:
+    createSwDoc("compare-moved-far-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-moved-far-old.fodt");
+
+    // Then the deletion and the insertion of the paragraph are one move:
+    std::vector<const SwRangeRedline*> aMoved;
+    for (const SwRangeRedline* pRedline : getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        if (pRedline->GetText().indexOf("The quick brown fox jumps.") >= 0)
+            aMoved.push_back(pRedline);
+    }
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aMoved.size());
+    // Without the fix in place, this test would have failed, because a deletion pairs as moved
+    // only with an insertion close to it among the tracked changes.
+    CPPUNIT_ASSERT(aMoved[0]->IsMoved());
+    CPPUNIT_ASSERT_EQUAL(aMoved[0]->GetMoved(), aMoved[1]->GetMoved());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextFarOldChange)
+{
+    // Given Alice as the author of the comparison:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::Author> aAuthor(u"Alice"_ustr);
+    // And a document where Alice deleted the first paragraph with change tracking a long time ago,
+    // and the same text is at the end, 25 changed paragraphs away, where the old version has no
+    // such paragraph:
+    createSwDoc("compare-moved-far-tracked-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-moved-far-tracked-old.fodt");
+
+    // Then the deletion of Alice and the insertion of the comparison at the end are one move:
+    const SwRangeRedline* pDeletion = nullptr;
+    const SwRangeRedline* pInsertion = nullptr;
+    for (const SwRangeRedline* pRedline : getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        if (pRedline->GetText().indexOf("The quick brown fox jumps.") < 0)
+            continue;
+        if (pRedline->GetType() == RedlineType::Delete)
+            pDeletion = pRedline;
+        else if (pRedline->GetType() == RedlineType::Insert)
+            pInsertion = pRedline;
+    }
+    CPPUNIT_ASSERT(pDeletion);
+    CPPUNIT_ASSERT(pInsertion);
+    // Without the fix in place, this test would have failed, because a change that the document
+    // had before paired only with a change of the comparison close to it among the tracked changes.
+    CPPUNIT_ASSERT(pDeletion->IsMoved());
+    CPPUNIT_ASSERT_EQUAL(pDeletion->GetMoved(), pInsertion->GetMoved());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextSplitOldChange)
+{
+    // Given Alice as the author of the comparison:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::Author> aAuthor(u"Alice"_ustr);
+    // And a document where Alice deleted the paragraph at the start with change tracking, and
+    // inserted two paragraphs at the end, the second one with the same text as the deleted one,
+    // 25 changed paragraphs away:
+    createSwDoc("compare-moved-split-new.fodt");
+
+    // When comparing with an old version that has one more paragraph between the two inserted
+    // ones, so the comparison splits the insertion of Alice in two:
+    compareWith(u"compare-moved-split-old.fodt");
+
+    // Then the deletion of Alice is still not a move, because both sides are changes that the
+    // document had before:
+    const SwRangeRedline* pDeletion = nullptr;
+    for (const SwRangeRedline* pRedline : getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        if (pRedline->GetType() == RedlineType::Delete
+            && pRedline->GetText().indexOf("The quick brown fox jumps.") >= 0)
+            pDeletion = pRedline;
+    }
+    CPPUNIT_ASSERT(pDeletion);
+    // Without the fix in place, this test would have failed, because the second part of the
+    // insertion of Alice counted as a change of the comparison and paired with the deletion.
+    CPPUNIT_ASSERT(!pDeletion->IsMoved());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

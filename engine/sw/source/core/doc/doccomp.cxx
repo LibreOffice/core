@@ -73,8 +73,11 @@
 #include <array>
 #include <cstddef>
 #include <deque>
+#include <map>
 #include <memory>
+#include <set>
 #include <span>
+#include <tuple>
 #include <type_traits>
 #include <unordered_map>
 #include <utility>
@@ -3816,6 +3819,78 @@ namespace
         }
         return aComparisons;
     }
+
+    // The type, author, time and comment of a tracked change. Both parts of a split change keep
+    // them, while the new part gets a new id.
+    using RedlineKey = std::tuple<RedlineType, std::size_t, DateTime, OUString>;
+
+    RedlineKey getRedlineKey(const SwRangeRedline& rRedline)
+    {
+        const SwRedlineData& rData = rRedline.GetRedlineData(0);
+        return { rData.GetType(), rData.GetAuthor(), rData.GetTimeStamp(), rData.GetComment() };
+    }
+
+    std::set<RedlineKey> getRedlineKeys(const SwRedlineTable& rTable)
+    {
+        std::set<RedlineKey> aKeys;
+        for (const SwRangeRedline* pRedline : rTable)
+            aKeys.insert(getRedlineKey(*pRedline));
+        return aKeys;
+    }
+
+    // Pairs every change of the comparison that is still unpaired with an unpaired change of the
+    // opposite type that has the same text and author, wherever the two are in the document. The
+    // partner can be a change that the document had before, but two changes that the document had
+    // before stay unpaired. Pairs of two changes of the comparison come first. The changes of the
+    // comparison are those whose key is not in rKeysBefore, the keys of the changes that the
+    // document had before.
+    void markMovedText(const SwRedlineTable& rTable, const std::set<RedlineKey>& rKeysBefore)
+    {
+        auto isOlder = [&rKeysBefore](const SwRangeRedline& rRedline)
+        { return rKeysBefore.contains(getRedlineKey(rRedline)); };
+
+        // The unpaired deletions by author and text: those of the comparison at index 0, and the
+        // ones that the document had before at index 1.
+        std::map<std::pair<std::size_t, OUString>, std::array<std::deque<SwRangeRedline*>, 2>>
+            aDeletions;
+        for (SwRangeRedline* pRedline : rTable)
+        {
+            if (pRedline->IsMoved() || pRedline->GetType() != RedlineType::Delete)
+                continue;
+            OUString aText = pRedline->GetText().trim();
+            if (SwRedlineTable::isMovableText(aText))
+                aDeletions[{ pRedline->GetAuthor(), aText }][isOlder(*pRedline) ? 1 : 0].push_back(
+                    pRedline);
+        }
+
+        auto pairInsertions = [&](bool bOlderInsertion, bool bOlderDeletion)
+        {
+            for (SwRangeRedline* pRedline : rTable)
+            {
+                if (pRedline->IsMoved() || pRedline->GetType() != RedlineType::Insert
+                    || isOlder(*pRedline) != bOlderInsertion)
+                    continue;
+                auto it = aDeletions.find({ pRedline->GetAuthor(), pRedline->GetText().trim() });
+                if (it == aDeletions.end())
+                    continue;
+                std::deque<SwRangeRedline*>& rDeletions = it->second[bOlderDeletion ? 1 : 0];
+                if (rDeletions.empty())
+                    continue;
+                SwRangeRedline* pDeletion = rDeletions.front();
+                rDeletions.pop_front();
+                const sal_uInt32 nMovedId = rTable.getNewMovedID();
+                for (SwRangeRedline* pChange : { pDeletion, pRedline })
+                {
+                    pChange->SetMoved(nMovedId);
+                    pChange->InvalidateRange(SwRangeRedline::Invalidation::Add);
+                }
+            }
+        };
+        pairInsertions(/*bOlderInsertion=*/false, /*bOlderDeletion=*/false);
+        pairInsertions(/*bOlderInsertion=*/false, /*bOlderDeletion=*/true);
+        pairInsertions(/*bOlderInsertion=*/true, /*bOlderDeletion=*/false);
+    }
+
 }
 
 // Returns (the difference count?) if something is different
@@ -3930,6 +4005,8 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
         aHeadersFootersInOneVersion = findHeadersFootersInOneVersion(rSrcDoc, *this);
         aHeaderFooterChanges = addOldHeadersFooters(rSrcDoc, *this);
     }
+    const SwRedlineTable& rRedlineTable = getIDocumentRedlineAccess().GetRedlineTable();
+    const std::set<RedlineKey> aKeysBefore = getRedlineKeys(rRedlineTable);
     nRet |= compare(buildComparators(rSrcDoc, *this), &aShownNotes, &aInsertedNotes);
     // The deletions in the main text stay shown, so the copies of the old notes stay in place.
     if (CmpOptions.bCompareFootnotesEndnotes)
@@ -3938,6 +4015,7 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
             nullptr, nullptr);
     putBackUntrackedHeadersFooters(*this, aHeaderFooterChanges);
     markHeadersFootersInOneVersion(*this, aHeadersFootersInOneVersion);
+    markMovedText(rRedlineTable, aKeysBefore);
     if( nRet )
         getIDocumentState().SetModified();
 
