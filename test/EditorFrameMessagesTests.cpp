@@ -25,6 +25,7 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST(testLinkUpdateRefused);
     CPPUNIT_TEST(testLinkUpdateCommandsRefused);
     CPPUNIT_TEST(testLinkedFileSourceRefused);
+    CPPUNIT_TEST(testNewWindowRefused);
     CPPUNIT_TEST(testPasteOfFileNameRefused);
     CPPUNIT_TEST(testPasteOfAddressRefused);
     CPPUNIT_TEST(testPasteOfUnlistedFormatRefused);
@@ -66,6 +67,13 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
         LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:LinkDialog"));
         LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:EditLinks"));
         LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:ManageLinks"));
+    }
+
+    void testNewWindowRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:NewWindow"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:newwindow"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:New%57indow"));
     }
 
     void testLinkedFileSourceRefused() {

@@ -263,6 +263,13 @@ inline bool isAllowed(const std::string& message)
             return false;
         }
 
+        // A new window of the document is a view that the app did not create (with none of the
+        // settings that the app gives the document's views, such as its own clipboard):
+        if (name == "newwindow") {
+            LOG_WRN("editor frame: refused: uno " << unoCommand << " opens another window");
+            return false;
+        }
+
         // Without a file argument, a command that opens or saves a file shows a file dialog.
         const std::string lowerMessage
             = Util::toLower(decodePercentEscapes(decodeAsciiEscapes(message)));
