@@ -168,7 +168,7 @@ class PresentationBar {
 	}
 
 	onUpdatePermission(e) {
-		var presentationButtons = ['insertpage', 'duplicatepage', 'deletepage'];
+		var presentationButtons = ['insertpage', 'duplicatepage', 'deletepage', 'showslide', 'hideslide'];
 
 		if (this.map.getDocType() === 'presentation') {
 			this.showItem('importslides', e.detail.perm === 'edit' && app.impress.isSlideImportSupported());
