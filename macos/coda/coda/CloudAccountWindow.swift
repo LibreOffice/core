@@ -1170,8 +1170,14 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         }
     }
 
-    // The window would stay empty, so it says why and closes.
+    // The window would stay empty, so it closes. Only a window that no page opened says why.
     private func closeAfterCancelledSignIn() {
+        if isNewWindow {
+            COWrapper.LOG_DBG("A new window closes after its login or sign-in was cancelled")
+            close()
+            return
+        }
+
         let noAddress = NSLocalizedString(
             "The account address",
             comment: "Used when the account's address cannot be read, in the alert that the account was not opened"
