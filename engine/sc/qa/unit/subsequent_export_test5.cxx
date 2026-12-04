@@ -1733,6 +1733,31 @@ CPPUNIT_TEST_FIXTURE(ScExportTest5, testTdf170963_row_breaks)
     CPPUNIT_ASSERT_EQUAL(nMaxRowBreaks, countXPathNodes(pSheet, "/x:worksheet/x:rowBreaks/x:brk"));
 }
 
+CPPUNIT_TEST_FIXTURE(ScExportTest5, testPageBreaksBelowRow64KXLSX)
+{
+    // A manual row break below row 65536 is kept in XLSX, and a column break spans all the rows
+    // of the sheet
+    createScDoc();
+    ScDocument* pDocument = getScDoc();
+    pDocument->SetRowBreak(100, 0, false, true);
+    pDocument->SetRowBreak(69999, 0, false, true);
+    pDocument->SetColBreak(3, 0, false, true);
+
+    saveAndReload(TestFilter::XLSX);
+
+    xmlDocUniquePtr pSheet = parseExport(u"xl/worksheets/sheet1.xml"_ustr);
+    CPPUNIT_ASSERT(pSheet);
+    assertXPath(pSheet, "/x:worksheet/x:rowBreaks", "count", u"2");
+    assertXPath(pSheet, "/x:worksheet/x:rowBreaks/x:brk[1]", "id", u"100");
+    assertXPath(pSheet, "/x:worksheet/x:rowBreaks/x:brk[2]", "id", u"69999");
+    assertXPath(pSheet, "/x:worksheet/x:colBreaks/x:brk", "max", u"1048575");
+
+    pDocument = getScDoc();
+    CPPUNIT_ASSERT(pDocument->HasRowBreak(100, 0) & ScBreakType::Manual);
+    CPPUNIT_ASSERT(pDocument->HasRowBreak(69999, 0) & ScBreakType::Manual);
+    CPPUNIT_ASSERT(pDocument->HasColBreak(3, 0) & ScBreakType::Manual);
+}
+
 CPPUNIT_TEST_FIXTURE(ScExportTest5, testQueryTableExport)
 {
     createScDoc("xlsx/queryTableExport.xlsx");
