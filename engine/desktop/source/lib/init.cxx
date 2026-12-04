@@ -1134,6 +1134,12 @@ OString currentPartId(ITiledRenderable* pDoc)
     return pDoc->getPartId(pDoc->getPart(), pDoc->getEditMode());
 }
 
+rtl::Reference<KitClipboard> getClipboardForDocument(COKitDocumentImpl const & document) {
+    auto const shell = SfxObjectShell::GetShellFromComponent(document.mxComponent);
+    return KitClipboardFactory::getClipboardForDocument(
+        document.mnDocumentId, shell != nullptr && shell->LinkUpdatesRefused());
+}
+
 } // anonymous namespace
 
 /*
@@ -1144,7 +1150,8 @@ OString currentPartId(ITiledRenderable* pDoc)
 rtl::Reference<KitClipboard> desktop::forceSetClipboardForCurrentView(COKitDocument *pThis)
 {
     ITiledRenderable* pDoc = getTiledRenderable(pThis);
-    rtl::Reference<KitClipboard> xClip(KitClipboardFactory::getClipboardForCurView());
+    rtl::Reference<KitClipboard> xClip(
+        getClipboardForDocument(*static_cast<COKitDocumentImpl*>(pThis)));
     if (!pDoc || !xClip.is())
     {
         return xClip;
@@ -9009,15 +9016,15 @@ static bool isSlidePicture(const css::datatransfer::DataFlavor& rFlavor)
     return eFormat == SotClipboardFormatId::GDIMETAFILE || eFormat == SotClipboardFormatId::SVG;
 }
 
-// Serialize the current clipboard's contents into the out parameters. The
+// Serialize the contents of xClip into the out parameters. The
 // caller holds the solar mutex and has already zeroed the out parameters. The
-// clipboard is whichever getClipboardForCurView returns: the per-view one on
+// clipboard is e.g. the per-view one on
 // the collaborative server, or the single shared one in the desktop app.
 // Returns true on success, false when there is nothing on the clipboard.
-static std::vector<COKitClipboardItem> fetchClipboardContents(const char **pMimeTypes,
-                                                              bool bSkipDuplicateRenderings = false)
+static std::vector<COKitClipboardItem> fetchClipboardContents(
+    rtl::Reference<KitClipboard> const & xClip, const char **pMimeTypes,
+    bool bSkipDuplicateRenderings = false)
 {
-    rtl::Reference<KitClipboard> xClip(KitClipboardFactory::getClipboardForCurView());
     if (!xClip.is())
     {
         SetLastExceptionMsg(u"No clipboard available"_ustr);
@@ -9090,7 +9097,8 @@ std::vector<COKitClipboardItem> COKitDocumentImpl::getClipboard(const char **pMi
         return {};
     }
 
-    return fetchClipboardContents(pMimeTypes, bSkipDuplicateRenderings);
+    return fetchClipboardContents(
+        getClipboardForDocument(*this), pMimeTypes, bSkipDuplicateRenderings);
 }
 
 // Office-level clipboard read for the desktop app's one shared clipboard. It
@@ -9106,7 +9114,8 @@ bool COKitImpl::getGlobalClipboard(const char **pMimeTypes,
     SolarMutexGuard aGuard;
     SetLastExceptionMsg();
 
-    const std::vector<COKitClipboardItem> aItems = fetchClipboardContents(pMimeTypes);
+    const std::vector<COKitClipboardItem> aItems
+        = fetchClipboardContents(KitClipboardFactory::getGlobalClipboard(), pMimeTypes);
     if (aItems.empty())
         return false;
 

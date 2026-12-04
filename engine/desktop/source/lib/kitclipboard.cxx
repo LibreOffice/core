@@ -19,6 +19,8 @@
 #include <vcl/remoteclipboard.hxx>
 #include <vcl/svapp.hxx>
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/objsh.hxx>
+#include <sfx2/viewsh.hxx>
 #include <COKit/COKit.hxx>
 #include <sal/log.hxx>
 #include <cppuhelper/supportsservice.hxx>
@@ -59,6 +61,19 @@ using KitClipboardMap = std::unordered_map<int, rtl::Reference<KitClipboard>>;
 // explicitly; nothing recreates it during exit, so that late caller still
 // finds the answer it expects.
 tools::DeleteOnDeinit<KitClipboardMap>* gpClipboards = nullptr;
+
+// The COKit ID of the current view's document if that document refuses link updates, else -1:
+int currentRemoteDocumentId() {
+    auto const view = SfxViewShell::Current();
+    if (view == nullptr) {
+        return -1;
+    }
+    auto const shell = view->GetObjectShell();
+    if (shell == nullptr || !shell->LinkUpdatesRefused()) {
+        return -1;
+    }
+    return view->GetDocId().get();
+}
 }
 
 /* static */ KitClipboardMap* KitClipboardFactory::getClipboards()
@@ -100,6 +115,9 @@ tools::DeleteOnDeinit<KitClipboardMap>* gpClipboards = nullptr;
 
 rtl::Reference<KitClipboard> KitClipboardFactory::getClipboardForCurView()
 {
+    // (Read before taking gMutex, as it reads the current view:)
+    int const remoteDocId = currentRemoteDocumentId();
+
     {
         osl::MutexGuard aGuard(gMutex);
 
@@ -112,14 +130,12 @@ rtl::Reference<KitClipboard> KitClipboardFactory::getClipboardForCurView()
 
         if (gHasGlobalProvider)
         {
+            if (remoteDocId != -1) {
+                return getClipboardForDocument(remoteDocId, true);
+            }
+
             // One clipboard for every view and document (the desktop app).
-            auto it = pClipboards->find(SHARED_VIEW_KEY);
-            if (it != pClipboards->end())
-                return it->second;
-            rtl::Reference<KitClipboard> xClip(new KitClipboard());
-            (*pClipboards)[SHARED_VIEW_KEY] = xClip;
-            SAL_INFO("kit", "Created shared clipboard " << xClip.get());
-            return xClip;
+            return getSharedClipboard(*pClipboards);
         }
     }
 
@@ -142,6 +158,60 @@ rtl::Reference<KitClipboard> KitClipboardFactory::getClipboardForCurView()
     (*pClipboards)[nViewId] = xClip;
     SAL_INFO("kit", "Created clip: " << xClip.get() << " for viewId " << nViewId);
     return xClip;
+}
+
+rtl::Reference<KitClipboard> KitClipboardFactory::getSharedClipboard(
+    std::unordered_map<int, rtl::Reference<KitClipboard>> & clipboards)
+{
+    auto it = clipboards.find(SHARED_VIEW_KEY);
+    if (it != clipboards.end())
+        return it->second;
+    rtl::Reference<KitClipboard> xClip(new KitClipboard());
+    clipboards[SHARED_VIEW_KEY] = xClip;
+    SAL_INFO("kit", "Created shared clipboard " << xClip.get());
+    return xClip;
+}
+
+rtl::Reference<KitClipboard> KitClipboardFactory::getGlobalClipboard() {
+    {
+        osl::MutexGuard const guard(gMutex);
+        if (gHasGlobalProvider) {
+            auto const clipboards = getClipboards();
+            if (clipboards == nullptr) {
+                return {};
+            }
+            return getSharedClipboard(*clipboards);
+        }
+    }
+    return getClipboardForCurView();
+}
+
+rtl::Reference<KitClipboard> KitClipboardFactory::getClipboardForDocument(
+    int docId, bool refusesLinkUpdates)
+{
+    {
+        osl::MutexGuard const guard(gMutex);
+        if (gHasGlobalProvider) {
+            auto const clipboards = getClipboards();
+            if (clipboards == nullptr) {
+                return {};
+            }
+            auto const shared = getSharedClipboard(*clipboards);
+            if (!refusesLinkUpdates) {
+                return shared;
+            }
+            // (Keyed below every view ID, as those are not negative:)
+            auto & clipboard = (*clipboards)[SHARED_VIEW_KEY + 1 + docId];
+            if (!clipboard.is()) {
+                clipboard = new KitClipboard(shared);
+                clipboard->setDocId(docId);
+                SAL_INFO(
+                    "kit", "Created clipboard " << clipboard.get() << " of document " << docId);
+            }
+            return clipboard;
+        }
+    }
+    return getClipboardForCurView();
 }
 
 rtl::Reference<KitClipboard> KitClipboardFactory::getExistingClipboardForView(int nViewId)
@@ -179,9 +249,6 @@ void KitClipboardFactory::releaseClipboardForView(int nViewId)
 void KitClipboardFactory::releaseClipboardsForDocument(int nDocId)
 {
     osl::MutexGuard aGuard(gMutex);
-
-    if (gHasGlobalProvider)
-        return; // the shared clipboard is process-global, not per-document
 
     KitClipboardMap* pClipboards = getClipboards();
     if (!pClipboards)
@@ -265,6 +332,12 @@ KitClipboard::KitClipboard()
     setContents(xTransferable, uno::Reference<datatransfer::clipboard::XClipboardOwner>());
 }
 
+KitClipboard::KitClipboard(rtl::Reference<KitClipboard> shared):
+    cppu::WeakComponentImplHelper<css::datatransfer::clipboard::XSystemClipboard,
+                                  css::lang::XServiceInfo>(m_aMutex),
+    m_shared(std::move(shared))
+{}
+
 KitClipboard::~KitClipboard() { setProvider(nullptr); }
 
 void KitClipboard::setProvider(const COKitClipboardProvider* pProvider)
@@ -329,8 +402,37 @@ bool KitClipboard::supportsService(const OUString& ServiceName)
     return cppu::supportsService(this, ServiceName);
 }
 
+bool KitClipboard::holdsAsLatestCopy(
+    Reference<css::datatransfer::XTransferable> const & transferable)
+{
+    std::optional<COKitClipboardProvider> provider;
+    {
+        osl::MutexGuard const guard(m_aMutex);
+        if (!transferable.is() || transferable != m_xTransferable) {
+            return false;
+        }
+        provider = m_oProvider;
+    }
+    return !provider || (provider->ownsClipboard && provider->ownsClipboard());
+}
+
 Reference<css::datatransfer::XTransferable> KitClipboard::getContents()
 {
+    if (m_shared.is()) {
+        Reference<css::datatransfer::XTransferable> own;
+        {
+            osl::MutexGuard const guard(m_aMutex);
+            own = m_xTransferable;
+        }
+        // Only a copy made in this document, while it is the latest copy (so that a later copy
+        // elsewhere is not pasted over by an older one from here), never what the platform holds:
+        if (m_shared->holdsAsLatestCopy(own)) {
+            return own;
+        } else {
+            return new KitTransferable();
+        }
+    }
+
     // With a provider whose platform clipboard is no longer ours, paste from the
     // platform: the engine picks one format from the flavor list and pulls only
     // that one. When the platform still holds our own copy, fall through to the
@@ -352,7 +454,11 @@ void KitClipboard::setContents(
     Reference<datatransfer::clipboard::XClipboardOwner> xOldOwner(m_aOwner);
     Reference<datatransfer::XTransferable> xOldContents(m_xTransferable);
     m_xTransferable = xTrans;
-    m_aOwner = xClipboardOwner;
+    // (The clipboard of a document that refuses link updates leaves the owner to the shared
+    // clipboard, which tells it when it loses the ownership:)
+    m_aOwner = m_shared.is()
+        ? Reference<datatransfer::clipboard::XClipboardOwner>()
+        : xClipboardOwner;
 
     std::vector<Reference<datatransfer::clipboard::XClipboardListener>> aListeners(m_aListeners);
     datatransfer::clipboard::ClipboardEvent aEv;
@@ -366,6 +472,13 @@ void KitClipboard::setContents(
     for (auto const& listener : aListeners)
     {
         listener->changedContents(aEv);
+    }
+
+    // A copy in a document that refuses link updates goes on to the shared clipboard (and so to
+    // the platform), and this clipboard keeps it only to tell it apart from other copies there:
+    if (m_shared.is()) {
+        m_shared->setContents(xTrans, xClipboardOwner);
+        return;
     }
 
     // Advertise here rather than from SfxClipboardChangeListener: the listener

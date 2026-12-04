@@ -466,19 +466,23 @@ Reference<XClipboard> GetSystemClipboard()
     // a multi-instance service (ClipboardFactory, vcl/source/components/dtranscomp.cxx) so we
     // should not hold on to a single instance here:
 #if defined _WIN32
-    DBG_TESTSOLARMUTEX();
-    auto const data = ImplGetSVData();
-    if (!data->m_xSystemClipboard.is())
-    {
-        try
+    // Under COKit, the KitClipboard service answers with the clipboard of the current view's
+    // document, so each window gets a clipboard of its own, as on the other platforms below:
+    if (!comphelper::COKit::isActive()) {
+        DBG_TESTSOLARMUTEX();
+        auto const data = ImplGetSVData();
+        if (!data->m_xSystemClipboard.is())
         {
-            data->m_xSystemClipboard = css::datatransfer::clipboard::SystemClipboard::create(
-                comphelper::getProcessComponentContext());
+            try
+            {
+                data->m_xSystemClipboard = css::datatransfer::clipboard::SystemClipboard::create(
+                    comphelper::getProcessComponentContext());
+            }
+            catch (DeploymentException const &) {}
         }
-        catch (DeploymentException const &) {}
+        return data->m_xSystemClipboard;
     }
-    return data->m_xSystemClipboard;
-#else
+#endif
     Reference<XClipboard> xClipboard;
     try
     {
@@ -500,7 +504,6 @@ Reference<XClipboard> GetSystemClipboard()
     }
     catch (DeploymentException const &) {}
     return xClipboard;
-#endif
 }
 
 Reference<XClipboard> GetSystemPrimarySelection()

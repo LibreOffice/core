@@ -40,9 +40,17 @@ class KitClipboard final
      * view: copies advertise through it and external pastes read through it.
      */
     std::optional<COKitClipboardProvider> m_oProvider;
+    // For the clipboard of a document that refuses link updates, the shared clipboard that it is in
+    // front of, else empty:
+    rtl::Reference<KitClipboard> m_shared;
+
+    bool holdsAsLatestCopy(
+        cpo::uno::Reference<css::datatransfer::XTransferable> const & transferable);
 
 public:
     KitClipboard();
+    // The clipboard of a document that refuses link updates (see m_shared):
+    explicit KitClipboard(rtl::Reference<KitClipboard> shared);
     ~KitClipboard();
 
     void setDocId(int nDocId) { m_nDocId = nDocId; }
@@ -156,6 +164,10 @@ class KitClipboardFactory : public ::cppu::WeakComponentImplHelper<css::lang::XS
     /// with a real view id.
     static constexpr int SHARED_VIEW_KEY = std::numeric_limits<int>::min();
 
+    // (gMutex is held:)
+    static rtl::Reference<KitClipboard>
+    getSharedClipboard(std::unordered_map<int, rtl::Reference<KitClipboard>> & clipboards);
+
 public:
     KitClipboardFactory()
         : cppu::WeakComponentImplHelper<css::lang::XSingleServiceFactory>(gMutex)
@@ -171,6 +183,15 @@ public:
 
     /// Fetch clipboard from the global pool.
     static rtl::Reference<KitClipboard> getClipboardForCurView();
+
+    // The clipboard for the views of a document (with a global provider, a document that refuses
+    // link updates has a clipboard of its own in front of the shared one, see
+    // KitClipboard::m_shared, otherwise this is the clipboard for the current view):
+    static rtl::Reference<KitClipboard> getClipboardForDocument(int docId, bool refusesLinkUpdates);
+
+    // The clipboard that another program's paste reads (with a global provider the shared one,
+    // otherwise the clipboard for the current view):
+    static rtl::Reference<KitClipboard> getGlobalClipboard();
 
     static rtl::Reference<KitClipboard> getExistingClipboardForView(int nViewId);
 
