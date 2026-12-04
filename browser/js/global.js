@@ -1,6 +1,6 @@
 /* -*- js-indent-level: 8; fill-column: 100 -*- */
 
-/* global Module ArrayBuffer Uint8Array _ BrowserProperties */
+/* global Module ArrayBuffer Uint8Array _ */
 
 /*
 	For extending window.app object, please see "docstate.ts" file.
@@ -57,8 +57,6 @@ window.b64d = function(base64Str) {
 
 class InitializerBase {
 	constructor() {
-		BrowserProperties.initiateBrowserProperties(window);
-
 		this.uriPrefix = document.getElementById('init-uri-prefix').value;
 		this.brandingUriPrefix = this.uriPrefix;
 
