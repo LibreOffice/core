@@ -386,6 +386,9 @@ void DataStream::StartImport()
     if (mbRunning)
         return;
 
+    if (mpDocShell != nullptr && mpDocShell->LinkUpdatesRefused())
+        return;
+
     if (!mxReaderThread.is())
     {
         std::unique_ptr<SvStream> pStream(new SvFileStream(msURL, StreamMode::READ));
