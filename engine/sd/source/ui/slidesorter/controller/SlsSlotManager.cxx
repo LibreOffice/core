@@ -79,6 +79,7 @@
 
 #include <memory>
 #include <optional>
+#include <set>
 
 using namespace ::com::sun::star;
 using namespace ::cpo::uno;
@@ -112,6 +113,46 @@ void collectUIInformation(std::map<OUString, OUString>&& aParameters, const OUSt
     aDescription.aParent = u"MainWindow"_ustr;
 
     UITestLogger::getInstance().logEvent(aDescription);
+}
+
+/** Ends the text edit of every view that edits a text on one of the selected slides or on the
+    notes page of one of them. In master mode the selected slides are master pages, and their notes
+    pages are notes masters. Views that edit a text on another page carry on.
+*/
+void EndTextEditOnSelectedSlides(SlideSorter& rSlideSorter)
+{
+    model::SlideSorterModel& rModel = rSlideSorter.GetModel();
+    SdDrawDocument* pDocument = rModel.GetDocument();
+    const bool bMasterMode = rModel.GetEditMode() == EditMode::MasterPage;
+    std::set<const SdrPage*> aPagesOfSelectedSlides;
+    model::PageEnumeration aPages(
+        model::PageEnumerationProvider::CreateSelectedPagesEnumeration(rModel));
+    while (aPages.HasMoreElements())
+    {
+        model::SharedPageDescriptor pDescriptor(aPages.GetNextElement());
+        aPagesOfSelectedSlides.insert(pDescriptor->GetPage());
+        // A slide is copied, cut or deleted together with its notes page.
+        const sal_uInt16 nIndex = static_cast<sal_uInt16>(pDescriptor->GetPageIndex());
+        if (const SdPage* pNotesPage = bMasterMode
+                                           ? pDocument->GetMasterSdPage(nIndex, PageKind::Notes)
+                                           : pDocument->GetSdPage(nIndex, PageKind::Notes))
+            aPagesOfSelectedSlides.insert(pNotesPage);
+    }
+    if (aPagesOfSelectedSlides.empty())
+        return;
+
+    rSlideSorter.GetView().GetModel().ForAllListeners(
+        [&aPagesOfSelectedSlides](SfxListener* pListener)
+        {
+            SdrObjEditView* pView = dynamic_cast<SdrObjEditView*>(pListener);
+            if (pView && pView->IsTextEdit())
+            {
+                const SdrTextObj* pObject = pView->GetTextEditObject();
+                if (pObject && aPagesOfSelectedSlides.contains(pObject->getSdrPageFromSdrObject()))
+                    pView->SdrEndTextEdit();
+            }
+            return false;
+        });
 }
 
 }
@@ -261,7 +302,7 @@ void SlotManager::FuTemporary (SfxRequest& rRequest)
             // (DEL -> accelerator -> SID_CUT).
             if (mrSlideSorter.GetModel().GetPageCount() > 1)
             {
-                mrSlideSorter.GetView().EndTextEditAllViews();
+                EndTextEditOnSelectedSlides(mrSlideSorter);
                 mrSlideSorter.GetController().GetSelectionManager()->DeleteSelectedPages();
             }
 
@@ -424,7 +465,7 @@ void SlotManager::FuSupport (SfxRequest& rRequest)
         case SID_COPY:
         case SID_DELETE:
         case SID_COPY_SLIDE:
-            mrSlideSorter.GetView().EndTextEditAllViews();
+            EndTextEditOnSelectedSlides(mrSlideSorter);
             mrSlideSorter.GetController().GetClipboard().HandleSlotCall(rRequest);
             break;
 

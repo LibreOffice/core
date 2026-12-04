@@ -1790,6 +1790,117 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testTdf126197)
     pViewShell2->GetViewFrame()->GetDispatcher()->Execute(SID_DELETE, SfxCallMode::SYNCHRON);
 }
 
+// One window edits a text on the first slide. A second window copies the second slide, and the
+// first window keeps editing its text. When the second window copies the first slide, the first
+// window ends its text edit, so the copy has the text typed so far.
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSlideCopyEndsTextEditOnlyOnCopiedSlide)
+{
+    createSdImpressDoc("tdf126197.odp");
+    dispatchCommand(mxComponent, u".uno:DuplicatePage"_ustr, {});
+    auto pImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    SdDrawDocument* pDoc = pImpressDocument->GetDoc();
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_uInt16>(2), pDoc->GetSdPageCount(PageKind::Standard));
+    SdPage* pPage1 = pDoc->GetSdPage(0, PageKind::Standard);
+    SdPage* pPage2 = pDoc->GetSdPage(1, PageKind::Standard);
+
+    sd::ViewShell* pViewShell = pImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewFrame()->GetDispatcher()->Execute(SID_NEWWINDOW, SfxCallMode::SYNCHRON);
+    sd::ViewShell* pViewShell1 = pImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewFrame()->GetDispatcher()->Execute(SID_NEWWINDOW, SfxCallMode::SYNCHRON);
+    sd::ViewShell* pViewShell2 = pImpressDocument->GetDocShell()->GetViewShell();
+    CPPUNIT_ASSERT(pViewShell1 != pViewShell2);
+
+    // The first window edits the text of the shape on the first slide.
+    static_cast<sd::DrawViewShell*>(pViewShell1)->SwitchPage(0);
+    CPPUNIT_ASSERT_EQUAL(pPage1, pViewShell1->GetActualPage());
+    SdrView* pView1 = pViewShell1->GetView();
+    SdrObject* pShape1 = pPage1->GetObj(0);
+    pView1->MarkObj(pShape1, pView1->GetSdrPageView());
+    pView1->SdrBeginTextEdit(pShape1);
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+
+    // The second window copies the second slide.
+    sd::slidesorter::SlideSorterViewShell* pSlideSorterViewShell2 = getSlideSorterViewShell();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    sd::slidesorter::controller::PageSelector& rSelector2
+        = pSlideSorterViewShell2->GetSlideSorter().GetController().GetPageSelector();
+    rSelector2.DeselectAllPages();
+    rSelector2.SelectPage(pPage2);
+    pViewShell2->GetViewFrame()->GetDispatcher()->Execute(SID_COPY_SLIDE, SfxCallMode::SYNCHRON);
+
+    // This failed: the first window left text edit.
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+
+    // The second window copies the first slide.
+    rSelector2.DeselectAllPages();
+    rSelector2.SelectPage(pPage1);
+    pViewShell2->GetViewFrame()->GetDispatcher()->Execute(SID_COPY_SLIDE, SfxCallMode::SYNCHRON);
+    CPPUNIT_ASSERT(!pView1->IsTextEdit());
+}
+
+// One window edits the notes of the first slide in the Notes view. A second window copies the
+// second slide, and the first window keeps editing. When the second window copies or deletes the
+// first slide, the first window ends its text edit, because its notes page goes with the slide.
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSlideCopyAndDeleteEndTextEditOnNotesOfSelectedSlide)
+{
+    createSdImpressDoc();
+    dispatchCommand(mxComponent, u".uno:DuplicatePage"_ustr, {});
+    auto pImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    SdDrawDocument* pDoc = pImpressDocument->GetDoc();
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_uInt16>(2), pDoc->GetSdPageCount(PageKind::Standard));
+    SdPage* pPage1 = pDoc->GetSdPage(0, PageKind::Standard);
+    SdPage* pPage2 = pDoc->GetSdPage(1, PageKind::Standard);
+    SdPage* pNotesPage1 = pDoc->GetSdPage(0, PageKind::Notes);
+    SdrObject* pNotesObject1 = pNotesPage1->GetPresObj(PresObjKind::Notes);
+    CPPUNIT_ASSERT(pNotesObject1);
+
+    // The first window edits the notes of the first slide.
+    sd::ViewShell* pViewShell = pImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewFrame()->GetDispatcher()->Execute(SID_NEWWINDOW, SfxCallMode::SYNCHRON);
+    pImpressDocument->GetDocShell()->GetViewShell()->GetViewFrame()->GetDispatcher()->Execute(
+        SID_NOTES_MODE, SfxCallMode::SYNCHRON);
+    Scheduler::ProcessEventsToIdle();
+    auto pViewShell1
+        = dynamic_cast<sd::DrawViewShell*>(pImpressDocument->GetDocShell()->GetViewShell());
+    CPPUNIT_ASSERT(pViewShell1);
+    CPPUNIT_ASSERT_EQUAL(PageKind::Notes, pViewShell1->GetPageKind());
+    pViewShell1->SwitchPage(0);
+    CPPUNIT_ASSERT_EQUAL(pNotesPage1, pViewShell1->GetActualPage());
+    SdrView* pView1 = pViewShell1->GetView();
+    pView1->MarkObj(pNotesObject1, pView1->GetSdrPageView());
+    pView1->SdrBeginTextEdit(pNotesObject1);
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+
+    // The second window copies the second slide.
+    pViewShell->GetViewFrame()->GetDispatcher()->Execute(SID_NEWWINDOW, SfxCallMode::SYNCHRON);
+    sd::ViewShell* pViewShell2 = pImpressDocument->GetDocShell()->GetViewShell();
+    sd::slidesorter::SlideSorterViewShell* pSlideSorterViewShell2 = getSlideSorterViewShell();
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    sd::slidesorter::controller::PageSelector& rSelector2
+        = pSlideSorterViewShell2->GetSlideSorter().GetController().GetPageSelector();
+    rSelector2.DeselectAllPages();
+    rSelector2.SelectPage(pPage2);
+    pViewShell2->GetViewFrame()->GetDispatcher()->Execute(SID_COPY_SLIDE, SfxCallMode::SYNCHRON);
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+
+    // The second window copies the first slide.
+    rSelector2.DeselectAllPages();
+    rSelector2.SelectPage(pPage1);
+    pViewShell2->GetViewFrame()->GetDispatcher()->Execute(SID_COPY_SLIDE, SfxCallMode::SYNCHRON);
+    // This failed: the first window stayed in text edit on the notes of the copied slide.
+    CPPUNIT_ASSERT(!pView1->IsTextEdit());
+
+    // The first window edits the notes again, and the second window deletes the first slide.
+    pView1->MarkObj(pNotesObject1, pView1->GetSdrPageView());
+    pView1->SdrBeginTextEdit(pNotesObject1);
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+    rSelector2.DeselectAllPages();
+    rSelector2.SelectPage(pPage1);
+    SfxRequest aDeleteRequest(*pViewShell2->GetViewFrame(), SID_DELETE_PAGE);
+    pSlideSorterViewShell2->ExecuteSlot(aDeleteRequest);
+    CPPUNIT_ASSERT(!pView1->IsTextEdit());
+}
+
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testTdf124708)
 {
     createSdImpressDoc("tdf124708.ppt");
