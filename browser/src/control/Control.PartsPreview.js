@@ -2648,7 +2648,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			// app native bridges (where navigator.clipboard.read() is unavailable
 			// or would pop up the WebView's system "Paste" confirmation).
 			const canReadClipboard = window.L.Browser.clipboardApiAvailable
-				|| window.mode.hasEngineClipboardProvider();
+				|| window.detect(window.features.engineClipboardProvider);
 			if (canReadClipboard) {
 				let html = '';
 				try {

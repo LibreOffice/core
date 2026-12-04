@@ -137,7 +137,7 @@ formats and the app does only raw NSPasteboard input and output:
   the mobile apps, and WASM. It branches on `window.ThisIsTheWindowsApp`,
   `ThisIsTheQtApp`, `ThisIsTheiOSApp`, `ThisIsTheMacOSApp`,
   `ThisIsTheAndroidApp`, `ThisIsTheEmscriptenApp`. The apps with an
-  engine clipboard provider (`window.mode.hasEngineClipboardProvider()`)
+  engine clipboard provider (`window.detect(window.features.engineClipboardProvider)`)
   send only the uno command and skip the payload handling.
 - **Own-content marker.** Copied HTML is wrapped in
   `<div id="meta-origin" data-coolorigin="<clipboard endpoint URL>">`.
@@ -691,11 +691,11 @@ ClipboardManager calls. The Java-driven path is gone: the copy no longer
 waits for a `unocommandresult:` to pull the formats, and `.uno:Paste` is
 no longer intercepted in `beforeMessageFromWebView`. The three clipboard
 JNI entry points went with it. The browser treats Android like iOS:
-`hasEngineClipboardProvider()` is true, `_readClipboardItems` reports an
-internal paste, and the DOM paste event short-circuits to `.uno:Paste`.
-The keydown handler prevents the default for Ctrl+C, X and V on Android,
-so the WebView does not follow the uno command with a DOM event that
-would send it again.
+`window.detect(window.features.engineClipboardProvider)` is true,
+`_readClipboardItems` reports an internal paste, and the DOM paste event
+short-circuits to `.uno:Paste`. The keydown handler prevents the default
+for Ctrl+C, X and V on Android, so the WebView does not follow the uno
+command with a DOM event that would send it again.
 
 Four points differ from iOS:
 

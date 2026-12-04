@@ -551,7 +551,7 @@ window.L.Clipboard = window.L.Class.extend({
 	},
 
 	_sendToInternalClipboard: async function (content) {
-		if (window.mode.hasEngineClipboardProvider()) {
+		if (window.detect(window.features.engineClipboardProvider)) {
 			// Nothing to send: the engine serves the paste on the following
 			// .uno:Paste, either from our own copy (when we still own the platform
 			// clipboard) or by reading the platform clipboard through the installed
@@ -889,7 +889,7 @@ window.L.Clipboard = window.L.Class.extend({
 			return;
 		}
 
-		if (!window.mode.hasEngineClipboardProvider() && // in mobile apps, we want to drop straight to navigatorClipboardRead as execCommand will require user interaction...
+		if (!window.detect(window.features.engineClipboardProvider) && // in mobile apps, we want to drop straight to navigatorClipboardRead as execCommand will require user interaction...
 			document.execCommand(operation) &&
 			serial !== this._clipboardSerial) {
 			window.app.console.log('copied successfully');
@@ -1068,7 +1068,7 @@ window.L.Clipboard = window.L.Class.extend({
 
 	// Executes the navigator.clipboard.write() call, if it's available.
 	_navigatorClipboardWrite: function(params) {
-		if (!window.L.Browser.clipboardApiAvailable && !window.mode.hasEngineClipboardProvider()) {
+		if (!window.L.Browser.clipboardApiAvailable && !window.detect(window.features.engineClipboardProvider)) {
 			return false;
 		}
 
@@ -1116,7 +1116,7 @@ window.L.Clipboard = window.L.Class.extend({
 		// I don't like it either :). If you change this make sure to thoroughly test
 		// cross-browser and cross-device!
 
-		if (window.mode.hasEngineClipboardProvider()) {
+		if (window.detect(window.features.engineClipboardProvider)) {
 			// The engine advertises the copied formats straight onto the system
 			// clipboard through the installed clipboard provider, so there is no
 			// write to make here; just confirm the copy went through. No
@@ -1270,7 +1270,7 @@ window.L.Clipboard = window.L.Class.extend({
 
 	// Executes the navigator.clipboard.read() call, if it's available.
 	_navigatorClipboardRead: function(isSpecial) {
-		if (!window.L.Browser.clipboardApiAvailable && !window.mode.hasEngineClipboardProvider()) {
+		if (!window.L.Browser.clipboardApiAvailable && !window.detect(window.features.engineClipboardProvider)) {
 			return false;
 		}
 
@@ -1288,7 +1288,7 @@ window.L.Clipboard = window.L.Class.extend({
 		if (this._isLocalCopy() && !(await this._clipboardHasContents())) {
 			throw new Error('a paste key is needed');
 		}
-		if (window.mode.hasEngineClipboardProvider())
+		if (window.detect(window.features.engineClipboardProvider))
 			// The engine clipboard provider reads the pasteboard itself on
 			// .uno:Paste, so there is nothing to fetch here. Reporting null
 			// drops straight to an internal paste.
@@ -1389,7 +1389,7 @@ window.L.Clipboard = window.L.Class.extend({
 	// Whether this page edits a local copy of a remote document, in an app whose engine reads
 	// the system clipboard:
 	_isLocalCopy: function() {
-		return window.mode.hasEngineClipboardProvider() && window.collab.isLocalEdit();
+		return window.detect(window.features.engineClipboardProvider) && window.collab.isLocalEdit();
 	},
 
 	// Asks the kit whether a paste into the document has anything to paste, with a promise of

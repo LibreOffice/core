@@ -1670,7 +1670,7 @@ class MouseControl extends CanvasSectionObject {
 			const htmlText = e.dataTransfer.getData('text/html');
 			// The apps paste dropped text directly. Files and pictures still go the usual way.
 			if (
-				window.mode.hasEngineClipboardProvider() &&
+				window.detect(window.features.engineClipboardProvider) &&
 				e.dataTransfer.files.length === 0 &&
 				!app.map._clip.isHtmlImage(htmlText)
 			) {

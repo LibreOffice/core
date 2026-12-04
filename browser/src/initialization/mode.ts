@@ -16,7 +16,6 @@ interface Window {
 		tabletView(): boolean;
 		isTablet(): boolean;
 		isCODesktop(): boolean;
-		hasEngineClipboardProvider(): boolean;
 		desktopView(): boolean;
 		isDesktop(): boolean;
 		isInteractivePreview(): boolean;
@@ -56,19 +55,6 @@ window.mode = {
 		return window.detect(
 			Platform.APP_MAC | Platform.APP_LINUX | Platform.APP_WINDOWS,
 		);
-	},
-	// The apps whose engine drives the system clipboard through the
-	// installed clipboard provider: copy advertises straight onto the
-	// system clipboard and .uno:Paste reads it back in the engine, so
-	// the browser moves no clipboard payload itself.
-	get hasEngineClipboardProvider() {
-		return () => {
-			return (
-				window.detect(
-					Platform.APP_IOS | Platform.APP_ANDROID | Platform.APP_CHROMEOS,
-				) || this.isCODesktop()
-			);
-		};
 	},
 	get desktopView() {
 		return () => {

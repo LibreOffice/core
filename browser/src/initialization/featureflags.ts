@@ -217,6 +217,17 @@ const features = {
 		Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
 
 	/**
+	 * Environments which support writing to the platform clipboard via the engine (as opposed to the browser APIs)
+	 *
+	 * On these platforms, copy advertises straight onto the system clipboard and
+	 * .uno:Paste reads it back in the engine, so the browser moves no clipboard
+	 * payload itself.
+	 */
+	get engineClipboardProvider() {
+		return this.app;
+	},
+
+	/**
 	 * Environments which show file shortcuts as acting locally on the machine (e.g. "Print" instead of "Print (Download as PDF)")
 	 */
 	fileLocalShortcuts:
