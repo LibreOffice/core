@@ -43,6 +43,7 @@
 #include <editeng/contouritem.hxx>
 #include <editeng/crossedoutitem.hxx>
 #include <editeng/fontitem.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/sizeitem.hxx>
 #include <editeng/udlnitem.hxx>
 #include <editeng/ulspitem.hxx>
@@ -5210,6 +5211,20 @@ void SAL_CALL SwXTextCellStyle::setPropertyValue(const OUString& rPropertyName, 
                 m_pBoxAutoFormat->SetPropertyFlag(PROP_CTL_FONT);
                 return;
             }
+            case RES_BOX_DIAGONAL_TLBR:
+            {
+                SvxLineItem aLine = m_pBoxAutoFormat->GetTLBR();
+                aLine.PutValue(aValue, pEntry->nMemberId);
+                m_pBoxAutoFormat->SetTLBR(aLine);
+                return;
+            }
+            case RES_BOX_DIAGONAL_BLTR:
+            {
+                SvxLineItem aLine = m_pBoxAutoFormat->GetBLTR();
+                aLine.PutValue(aValue, pEntry->nMemberId);
+                m_pBoxAutoFormat->SetBLTR(aLine);
+                return;
+            }
             default:
                 SAL_WARN("sw.uno", "SwXTextCellStyle unknown nWID");
                 throw css::uno::RuntimeException();
@@ -5372,6 +5387,16 @@ css::uno::Any SAL_CALL SwXTextCellStyle::getPropertyValue(const OUString& rPrope
             {
                 const SvxFontItem rFontItem = m_pBoxAutoFormat->GetCTLFont();
                 rFontItem.QueryValue(aRet, pEntry->nMemberId);
+                return aRet;
+            }
+            case RES_BOX_DIAGONAL_TLBR:
+            {
+                m_pBoxAutoFormat->GetTLBR().QueryValue(aRet, pEntry->nMemberId);
+                return aRet;
+            }
+            case RES_BOX_DIAGONAL_BLTR:
+            {
+                m_pBoxAutoFormat->GetBLTR().QueryValue(aRet, pEntry->nMemberId);
                 return aRet;
             }
             default:
@@ -5547,6 +5572,19 @@ css::uno::Sequence<css::beans::PropertyState> SAL_CALL SwXTextCellStyle::getProp
                     m_pBoxAutoFormat->GetCTLFont().QueryValue(aAny1, pEntry->nMemberId);
                     rDefaultBoxFormat.GetCTLFont().QueryValue(aAny2, pEntry->nMemberId);
                     pStates[i] = aAny1 == aAny2 ? beans::PropertyState_DEFAULT_VALUE : beans::PropertyState_DIRECT_VALUE;
+                    break;
+                case RES_BOX_DIAGONAL_TLBR:
+                    m_pBoxAutoFormat->GetTLBR().QueryValue(aAny1, pEntry->nMemberId);
+                    rDefaultBoxFormat.GetTLBR().QueryValue(aAny2, pEntry->nMemberId);
+                    pStates[i] = aAny1 == aAny2 ? beans::PropertyState_DEFAULT_VALUE
+                                                : beans::PropertyState_DIRECT_VALUE;
+                    break;
+
+                case RES_BOX_DIAGONAL_BLTR:
+                    m_pBoxAutoFormat->GetBLTR().QueryValue(aAny1, pEntry->nMemberId);
+                    rDefaultBoxFormat.GetBLTR().QueryValue(aAny2, pEntry->nMemberId);
+                    pStates[i] = aAny1 == aAny2 ? beans::PropertyState_DEFAULT_VALUE
+                                                : beans::PropertyState_DIRECT_VALUE;
                     break;
                 default:
                     // fallthrough to DIRECT_VALUE, to export properties for which getPropertyStates is not implemented
@@ -5758,6 +5796,22 @@ void SAL_CALL SwXTextCellStyle::setPropertyToDefault(const OUString& rPropertyNa
             rDefaultBoxFormat.GetCTLFont().QueryValue(aAny, pEntry->nMemberId);
             rFontItem.PutValue(aAny, pEntry->nMemberId);
             m_pBoxAutoFormat->SetCTLFont(rFontItem);
+            break;
+        }
+        case RES_BOX_DIAGONAL_TLBR:
+        {
+            SvxLineItem aLine = m_pBoxAutoFormat->GetTLBR();
+            rDefaultBoxFormat.GetTLBR().QueryValue(aAny, pEntry->nMemberId);
+            aLine.PutValue(aAny, pEntry->nMemberId);
+            m_pBoxAutoFormat->SetTLBR(aLine);
+            break;
+        }
+        case RES_BOX_DIAGONAL_BLTR:
+        {
+            SvxLineItem aLine = m_pBoxAutoFormat->GetBLTR();
+            rDefaultBoxFormat.GetBLTR().QueryValue(aAny, pEntry->nMemberId);
+            aLine.PutValue(aAny, pEntry->nMemberId);
+            m_pBoxAutoFormat->SetBLTR(aLine);
             break;
         }
         default:

@@ -24,6 +24,8 @@
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/text/XTextSection.hpp>
 
+#include <editeng/lineitem.hxx>
+
 #include <hintids.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <xmloff/xmlnamespace.hxx>
@@ -328,6 +330,8 @@ static OUString lcl_xmltble_appendBoxPrefix(std::u16string_view rNamePrefix,
     const SwFormatVertOrient *pVertOrient = rItemSet.GetItemIfSet( RES_VERT_ORIENT, false );
     const SvxBrushItem *pBrush = rItemSet.GetItemIfSet( RES_BACKGROUND, false );
     const SvxBoxItem *pBox = rItemSet.GetItemIfSet( RES_BOX, false );
+    const SvxLineItem *pDiagonalTLBR = rItemSet.GetItemIfSet( RES_BOX_DIAGONAL_TLBR, false );
+    const SvxLineItem *pDiagonalBLTR = rItemSet.GetItemIfSet( RES_BOX_DIAGONAL_BLTR, false );
     const SwTableBoxNumFormat *pNumFormat = rItemSet.GetItemIfSet( RES_BOXATR_FORMAT,
                                                 false );
     const SvxFrameDirectionItem *pFrameDir = rItemSet.GetItemIfSet( RES_FRAMEDIR,
@@ -337,25 +341,24 @@ static OUString lcl_xmltble_appendBoxPrefix(std::u16string_view rNamePrefix,
     const SvxPrintItem *pHasTextChangesOnly = rItemSet.GetItemIfSet( RES_PRINT, false);
 
     // empty styles have not to be exported
-    if( !pVertOrient && !pBrush && !pBox && !pNumFormat && !pFrameDir && !pAttCnt &&
+    if( !pVertOrient && !pBrush && !pBox && !pDiagonalTLBR && !pDiagonalBLTR &&
+        !pNumFormat && !pFrameDir && !pAttCnt &&
         !pHasTextChangesOnly )
     {
         m_rFormatMap.try_emplace(&rFrameFormat); // empty just to enable assert
         return {};
     }
 
-    // order is: -/-/-/num,
-    //           -/-/box/-, -/-/box/num,
-    //           -/brush/-/-, -/brush/-/num, -/brush/box/-, -/brush/box/num,
-    //           vert/-/-/-, vert/-/-/num, vert/-/box/-, ver/-/box/num,
-    //           vert/brush/-/-, vert/brush/-/num, vert/brush/box/-,
-    //           vert/brush/box/num
+    // order is determined by the presence of items in this order:
+    // vert, brush, box, diagonal-tl-br, diagonal-bl-tr, num
     SwXMLFrameFormats_Impl::iterator i;
     for( i = m_aFormatList.begin(); i < m_aFormatList.end(); ++i )
     {
         const SwFormatVertOrient *pTestVertOrient = nullptr;
         const SvxBrushItem *pTestBrush = nullptr;
         const SvxBoxItem *pTestBox = nullptr;
+        const SvxLineItem *pTestDiagonalTLBR = nullptr;
+        const SvxLineItem *pTestDiagonalBLTR = nullptr;
         const SwTableBoxNumFormat *pTestNumFormat = nullptr;
         const SvxFrameDirectionItem *pTestFrameDir = nullptr;
         const SvXMLAttrContainerItem *pTestAttCnt = nullptr;
@@ -398,6 +401,30 @@ static OUString lcl_xmltble_appendBoxPrefix(std::u16string_view rNamePrefix,
         else
         {
             if( pBox )
+                continue;
+        }
+
+        if (const SvxLineItem* pItem = rTestSet.GetItemIfSet(RES_BOX_DIAGONAL_TLBR, false))
+        {
+            if (!pDiagonalTLBR)
+                break;
+            pTestDiagonalTLBR = pItem;
+        }
+        else
+        {
+            if (pDiagonalTLBR)
+                continue;
+        }
+
+        if (const SvxLineItem* pItem = rTestSet.GetItemIfSet(RES_BOX_DIAGONAL_BLTR, false))
+        {
+            if (!pDiagonalBLTR)
+                break;
+            pTestDiagonalBLTR = pItem;
+        }
+        else
+        {
+            if (pDiagonalBLTR)
                 continue;
         }
 
@@ -467,6 +494,11 @@ static OUString lcl_xmltble_appendBoxPrefix(std::u16string_view rNamePrefix,
             continue;
 
         if( pBox && ( *pBox != *pTestBox ) )
+            continue;
+
+        if (pDiagonalTLBR && (*pDiagonalTLBR != *pTestDiagonalTLBR))
+            continue;
+        if (pDiagonalBLTR && (*pDiagonalBLTR != *pTestDiagonalBLTR))
             continue;
 
         if( pNumFormat && pNumFormat->GetValue() != pTestNumFormat->GetValue() )

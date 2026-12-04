@@ -40,6 +40,7 @@
 #include <editeng/boxitem.hxx>
 #include <editeng/formatbreakitem.hxx>
 #include <editeng/keepitem.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/brushitem.hxx>
 #include <editeng/frmdir.hxx>
 #include <fmtpdsc.hxx>
@@ -653,6 +654,79 @@ bool SvXMLImportItemMapper::PutXMLValue(
             rBox.SetLine( aBoxes.pRight.get(),  SvxBoxItemLine::RIGHT  );
 
             bOk = true;
+        }
+        break;
+
+        case RES_BOX_DIAGONAL_TLBR:
+        case RES_BOX_DIAGONAL_BLTR:
+        {
+            SvxLineItem& rLineItem = dynamic_cast<SvxLineItem&>(rItem);
+
+            std::unique_ptr<SvxBorderLine> pLine;
+            if (rLineItem.GetLine())
+                pLine.reset(new SvxBorderLine(*rLineItem.GetLine()));
+
+            switch (nMemberId)
+            {
+                case ALL_BORDER:
+                {
+                    bool bHasStyle = false;
+                    bool bHasWidth = false;
+                    bool bHasColor = false;
+
+                    sal_uInt16 nStyle = USHRT_MAX;
+                    sal_uInt16 nWidth = 0;
+                    sal_uInt16 nNamedWidth = USHRT_MAX;
+                    Color aColor(COL_BLACK);
+
+                    if (!sw_frmitems_parseXMLBorder(
+                            rValue, rUnitConverter,
+                            bHasStyle, nStyle,
+                            bHasWidth, nWidth, nNamedWidth,
+                            bHasColor, aColor))
+                        return false;
+
+                    sw_frmitems_setXMLBorder(
+                        pLine, bHasStyle, nStyle,
+                        bHasWidth, nWidth, nNamedWidth,
+                        bHasColor, aColor);
+                    bOk = true;
+                }
+                break;
+
+                case ALL_BORDER_LINE_WIDTH:
+                {
+                    SvXMLTokenEnumerator aTokenEnum(rValue);
+                    sal_Int32 nInWidth, nDistance, nOutWidth;
+                    std::u16string_view aToken;
+
+                    if (!aTokenEnum.getNextToken(aToken)
+                        || !rUnitConverter.convertMeasureToCore(nInWidth, aToken, 0, USHRT_MAX))
+                        return false;
+
+                    if (!aTokenEnum.getNextToken(aToken)
+                        || !rUnitConverter.convertMeasureToCore(nDistance, aToken, 0, USHRT_MAX))
+                        return false;
+
+                    if (!aTokenEnum.getNextToken(aToken)
+                        || !rUnitConverter.convertMeasureToCore(nOutWidth, aToken, 0, USHRT_MAX))
+                        return false;
+
+                    if (aTokenEnum.getNextToken(aToken))
+                        return false;
+
+                    sw_frmitems_setXMLBorder(
+                        pLine, 0,
+                        o3tl::narrowing<sal_uInt16>(nOutWidth),
+                        o3tl::narrowing<sal_uInt16>(nInWidth),
+                        o3tl::narrowing<sal_uInt16>(nDistance));
+                    bOk = true;
+                }
+                break;
+            }
+
+            if (bOk)
+                rLineItem.SetLine(pLine.get());
         }
         break;
 

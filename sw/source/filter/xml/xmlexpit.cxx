@@ -45,6 +45,7 @@
 #include <editeng/keepitem.hxx>
 #include <editeng/brushitem.hxx>
 #include <editeng/frmdiritem.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/prntitem.hxx>
 #include <fmtpdsc.hxx>
 #include <fmtornt.hxx>
@@ -356,6 +357,67 @@ static bool lcl_isOdfDoubleLine( const SvxBorderLine* pLine )
     }
     return bIsOdfDouble;
 }
+
+// Convert internal styles into ODF values
+static bool lcl_ExportBorderLine(OUStringBuffer& rOut, const editeng::SvxBorderLine& rLine)
+{
+    enum XMLTokenEnum eStyle = XML_SOLID;
+
+    switch (rLine.GetBorderLineStyle())
+    {
+        case SvxBorderLineStyle::SOLID:
+            eStyle = XML_SOLID;
+            break;
+        case SvxBorderLineStyle::DOTTED:
+            eStyle = XML_DOTTED;
+            break;
+        case SvxBorderLineStyle::DASHED:
+            eStyle = XML_DASHED;
+            break;
+        case SvxBorderLineStyle::FINE_DASHED:
+            eStyle = XML_FINE_DASHED;
+            break;
+        case SvxBorderLineStyle::DASH_DOT:
+            eStyle = XML_DASH_DOT;
+            break;
+        case SvxBorderLineStyle::DASH_DOT_DOT:
+            eStyle = XML_DASH_DOT_DOT;
+            break;
+        case SvxBorderLineStyle::DOUBLE_THIN:
+            eStyle = XML_DOUBLE_THIN;
+            break;
+        case SvxBorderLineStyle::DOUBLE:
+        case SvxBorderLineStyle::THINTHICK_SMALLGAP:
+        case SvxBorderLineStyle::THINTHICK_MEDIUMGAP:
+        case SvxBorderLineStyle::THINTHICK_LARGEGAP:
+        case SvxBorderLineStyle::THICKTHIN_SMALLGAP:
+        case SvxBorderLineStyle::THICKTHIN_MEDIUMGAP:
+        case SvxBorderLineStyle::THICKTHIN_LARGEGAP:
+            eStyle = XML_DOUBLE;
+            break;
+        case SvxBorderLineStyle::EMBOSSED:
+            eStyle = XML_RIDGE;
+            break;
+        case SvxBorderLineStyle::ENGRAVED:
+            eStyle = XML_GROOVE;
+            break;
+        case SvxBorderLineStyle::INSET:
+            eStyle = XML_INSET;
+            break;
+        case SvxBorderLineStyle::OUTSET:
+            eStyle = XML_OUTSET;
+            break;
+        default:
+            return false;
+    }
+
+    ::sax::Converter::convertMeasure(rOut, rLine.GetWidth(), util::MeasureUnit::TWIP, util::MeasureUnit::POINT);
+    rOut.append(" " + GetXMLToken(eStyle) + " ");
+    ::sax::Converter::convertColor(rOut, rLine.GetColor());
+
+    return true;
+}
+
 
 bool SvXMLExportItemMapper::QueryXMLValue(
     const SfxPoolItem& rItem,
@@ -838,6 +900,43 @@ bool SvXMLExportItemMapper::QueryXMLValue(
                         break;
                 }
                 bOk = true;
+            }
+        }
+        break;
+
+        case RES_BOX_DIAGONAL_TLBR:
+        case RES_BOX_DIAGONAL_BLTR:
+        {
+            const SvxLineItem& rLineItem = dynamic_cast<const SvxLineItem&>(rItem);
+            const editeng::SvxBorderLine* pLine = rLineItem.GetLine();
+
+            if (!pLine)
+            {
+                if (nMemberId == ALL_BORDER)
+                {
+                    aOut.append(GetXMLToken(XML_NONE));
+                    bOk = true;
+                }
+                break;
+            }
+
+            switch (nMemberId)
+            {
+                case ALL_BORDER:
+                    bOk = lcl_ExportBorderLine(aOut, *pLine);
+                    break;
+
+                case ALL_BORDER_LINE_WIDTH:
+                    if (lcl_isOdfDoubleLine(pLine))
+                    {
+                        rUnitConverter.convertMeasureToXML(aOut, pLine->GetInWidth());
+                        aOut.append(' ');
+                        rUnitConverter.convertMeasureToXML(aOut, pLine->GetDistance());
+                        aOut.append(' ');
+                        rUnitConverter.convertMeasureToXML(aOut, pLine->GetOutWidth());
+                        bOk = true;
+                    }
+                    break;
             }
         }
         break;
