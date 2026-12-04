@@ -1190,6 +1190,9 @@ struct COKitDocument
     // paste that the user started (may be called on any thread, as it takes no engine lock):
     virtual void allowPlatformPaste() = 0;
 
+    // Whether the clipboard that a paste into this document reads offers any format:
+    virtual bool hasClipboardContents() = 0;
+
     /**
      * Get the stable identifier of the part at the given index. For a
      * presentation or drawing document that is the page's GUID as a braced

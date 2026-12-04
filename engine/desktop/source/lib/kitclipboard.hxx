@@ -52,6 +52,8 @@ class KitClipboard final
 
     bool holdsAsLatestCopy(
         cpo::uno::Reference<css::datatransfer::XTransferable> const & transferable);
+    // For such a clipboard, what a paste into the document pastes, or empty when there is nothing:
+    cpo::uno::Reference<css::datatransfer::XTransferable> getPasteContents();
 
 public:
     KitClipboard();
@@ -83,6 +85,10 @@ public:
     // Lets the pastes into the document of such a clipboard read the shared clipboard, platform
     // included, for a short time:
     void allowPlatformPaste();
+
+    // Whether a paste into the document has anything to paste (for such a clipboard, not counting
+    // the placeholder that getContents gives then):
+    bool hasContents();
 
     /// get an XInterface easily.
     cpo::uno::Reference<cpo::uno::XInterface> getXI()

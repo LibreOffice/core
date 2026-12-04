@@ -9232,6 +9232,18 @@ void COKitDocumentImpl::allowPlatformPaste() {
     KitClipboardFactory::allowPlatformPaste(mnDocumentId);
 }
 
+bool COKitDocumentImpl::hasClipboardContents() {
+    comphelper::ProfileZone const zone("COKitDocumentImpl::hasClipboardContents");
+    SolarMutexGuard const guard;
+    auto const scope = createRemoteDocumentScope();
+    SetLastExceptionMsg();
+    auto const clipboard = getClipboardForDocument(*this);
+    if (!clipboard.is()) {
+        return false;
+    }
+    return clipboard->hasContents();
+}
+
 // See COKit's Document::transferClipboardFromView(); the caller must have
 // already made the destination the current view.
 void COKitDocumentImpl::transferClipboardFromView(int nSourceViewId)

@@ -456,26 +456,43 @@ bool KitClipboard::holdsAsLatestCopy(
     return !provider || (provider->ownsClipboard && provider->ownsClipboard());
 }
 
+Reference<css::datatransfer::XTransferable> KitClipboard::getPasteContents() {
+    Reference<css::datatransfer::XTransferable> own;
+    bool platform;
+    {
+        osl::MutexGuard const guard(m_aMutex);
+        if (m_pasted.is()) {
+            return m_pasted;
+        }
+        own = m_xTransferable;
+        platform = std::chrono::steady_clock::now() < m_platformPasteEnd;
+    }
+    if (platform) {
+        return m_shared->getContents();
+    }
+    // Only a copy made in this document, while it is the latest copy (so that a later copy
+    // elsewhere is not pasted over by an older one from here), never what the platform holds:
+    if (m_shared->holdsAsLatestCopy(own)) {
+        return own;
+    } else {
+        return {};
+    }
+}
+
+bool KitClipboard::hasContents() {
+    auto const contents = m_shared.is() ? getPasteContents() : getContents();
+    return contents.is() && contents->getTransferDataFlavors().hasElements();
+}
+
 Reference<css::datatransfer::XTransferable> KitClipboard::getContents()
 {
     if (m_shared.is()) {
-        Reference<css::datatransfer::XTransferable> own;
-        bool platform;
-        {
-            osl::MutexGuard const guard(m_aMutex);
-            if (m_pasted.is()) {
-                return m_pasted;
-            }
-            own = m_xTransferable;
-            platform = std::chrono::steady_clock::now() < m_platformPasteEnd;
-        }
-        if (platform) {
-            return m_shared->getContents();
-        }
-        // Only a copy made in this document, while it is the latest copy (so that a later copy
-        // elsewhere is not pasted over by an older one from here), never what the platform holds:
-        if (m_shared->holdsAsLatestCopy(own)) {
-            return own;
+        // When there is nothing to paste, a placeholder that offers an empty text (so that the
+        // documents, which cache whether there is anything to paste, keep pasting enabled for a
+        // later paste key):
+        auto const contents = getPasteContents();
+        if (contents.is()) {
+            return contents;
         } else {
             return new KitTransferable();
         }

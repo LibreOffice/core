@@ -285,6 +285,9 @@ public:
     void testOtherProgramReadsLocalCopyWhileRemoteDocumentIsCurrent();
     void testRemoteDocumentPastesFromAnotherProgramAfterPasteKey();
     void testPasteKeyInAnotherRemoteDocumentPastesNothing();
+    void testRemoteDocumentHasNothingToPasteFromAnotherProgram();
+    void testRemoteDocumentHasItsOwnCopyToPaste();
+    void testRemoteDocumentHasAnotherProgramsCopyToPasteAfterPasteKey();
     void testInsertPagesInLocalDocumentReadsTheAddress();
     void testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost();
     void testScriptInLocalDocumentReadsTheAddress();
@@ -465,6 +468,9 @@ public:
     CPPUNIT_TEST(testOtherProgramReadsLocalCopyWhileRemoteDocumentIsCurrent);
     CPPUNIT_TEST(testRemoteDocumentPastesFromAnotherProgramAfterPasteKey);
     CPPUNIT_TEST(testPasteKeyInAnotherRemoteDocumentPastesNothing);
+    CPPUNIT_TEST(testRemoteDocumentHasNothingToPasteFromAnotherProgram);
+    CPPUNIT_TEST(testRemoteDocumentHasItsOwnCopyToPaste);
+    CPPUNIT_TEST(testRemoteDocumentHasAnotherProgramsCopyToPasteAfterPasteKey);
     CPPUNIT_TEST(testInsertPagesInLocalDocumentReadsTheAddress);
     CPPUNIT_TEST(testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost);
     CPPUNIT_TEST(testScriptInLocalDocumentReadsTheAddress);
@@ -1929,6 +1935,63 @@ void DesktopKitTest::testPasteKeyInAnotherRemoteDocumentPastesNothing() {
     CPPUNIT_ASSERT_EQUAL_MESSAGE(text, std::string::npos, text.find("from another program"));
     other.reset();
     otherComponent->close(false);
+}
+
+void DesktopKitTest::testRemoteDocumentHasNothingToPasteFromAnotherProgram() {
+    COKitImpl office;
+    platformHoldsEngineCopy = false;
+    office.installClipboardProvider(&platformClipboardProvider);
+    comphelper::ScopeGuard const restore([&office] { office.installClipboardProvider(nullptr); });
+    // Given a document from a remote server, while another program's text is on the clipboard:
+    m_pDocument = loadDocUrlImpl(
+        createFileURL(u"blank_text.odt"), COKitDocumentType::TEXT,
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
+    m_pDocument->initializeForRendering(nullptr);
+    // When its page asks whether there is anything to paste, then there is nothing:
+    CPPUNIT_ASSERT(!m_pDocument->hasClipboardContents());
+}
+
+void DesktopKitTest::testRemoteDocumentHasItsOwnCopyToPaste() {
+    COKitImpl office;
+    platformHoldsEngineCopy = false;
+    office.installClipboardProvider(&platformClipboardProvider);
+    comphelper::ScopeGuard const restore([&office] { office.installClipboardProvider(nullptr); });
+    // Given a document from a remote server, whose own text was copied:
+    m_pDocument = loadDocUrlImpl(
+        createFileURL(u"blank_text.odt"), COKitDocumentType::TEXT,
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
+    COKitDocumentImpl * const document = m_pDocument.get();
+    document->initializeForRendering(nullptr);
+    std::string_view const own = "own";
+    document->paste("text/plain;charset=utf-8", own.data(), own.size());
+    Scheduler::ProcessEventsToIdle();
+    document->postUnoCommand(".uno:SelectAll", nullptr, false);
+    document->postUnoCommand(".uno:Copy", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+    // When its page asks whether there is anything to paste, then there is:
+    CPPUNIT_ASSERT(document->hasClipboardContents());
+}
+
+void DesktopKitTest::testRemoteDocumentHasAnotherProgramsCopyToPasteAfterPasteKey() {
+    COKitImpl office;
+    platformHoldsEngineCopy = false;
+    office.installClipboardProvider(&platformClipboardProvider);
+    comphelper::ScopeGuard const restore([&office] { office.installClipboardProvider(nullptr); });
+    // Given a document from a remote server, in whose window the user pressed a paste key, while
+    // another program's text is on the clipboard:
+    m_pDocument = loadDocUrlImpl(
+        createFileURL(u"blank_text.odt"), COKitDocumentType::TEXT,
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
+    m_pDocument->initializeForRendering(nullptr);
+    m_pDocument->allowPlatformPaste();
+    // When its page asks whether there is anything to paste, then there is:
+    CPPUNIT_ASSERT(m_pDocument->hasClipboardContents());
 }
 
 void DesktopKitTest::testInsertPagesInLocalDocumentReadsTheAddress() {
