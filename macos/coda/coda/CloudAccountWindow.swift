@@ -30,7 +30,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         "setPref"
     ]
 
-    private static var openWindows: [String: CloudAccountWindow] = [:]
+    private static var openWindows: [CloudAccountWindow] = []
 
     private let accountId: String
     private let webView: WKWebView
@@ -70,19 +70,24 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     private var webDriverHandle: String?
 
     static func open(accountId: String, url: URL) {
-        if let controller = openWindows[accountId] {
+        if let controller = openWindows.first(where: { $0.accountId == accountId }) {
             controller.showWindow(nil)
             return
         }
 
-        let controller = CloudAccountWindow(accountId: accountId, url: url)
-        openWindows[accountId] = controller
+        // Integrators refuse a browser they do not know. Safari always names WebKit 605.1.15.
+        let configuration = WKWebViewConfiguration()
+        configuration.applicationNameForUserAgent = "Version/\(Self.safariVersion) Safari/605.1.15"
+
+        let controller = CloudAccountWindow(accountId: accountId, integratorOrigin: Self.origin(of: url), configuration: configuration)
+        controller.webView.load(URLRequest(url: url))
+        openWindows.append(controller)
         controller.showWindow(nil)
     }
 
-    private init(accountId: String, url: URL) {
+    private init(accountId: String, integratorOrigin: String?, configuration: WKWebViewConfiguration) {
         self.accountId = accountId
-        self.integratorOrigin = Self.origin(of: url)
+        self.integratorOrigin = integratorOrigin
 
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.defaultSize),
                               styleMask: [.titled, .closable, .resizable, .miniaturizable],
@@ -90,10 +95,6 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         window.isReleasedWhenClosed = false
         window.title = AppDelegate.getAppName()
         window.center()
-
-        // Integrators refuse a browser they do not know. Safari always names WebKit 605.1.15.
-        let configuration = WKWebViewConfiguration()
-        configuration.applicationNameForUserAgent = "Version/\(Self.safariVersion) Safari/605.1.15"
 
         let frameLoaded = WKUserScript(
             source: "window.webkit.messageHandlers.frameLoaded.postMessage(null)",
@@ -125,7 +126,6 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         webDriverHandle = WebDriverManager.shared.register(webView: webView) { [weak self] in
             self?.editorFrameInfo
         }
-        webView.load(URLRequest(url: url))
     }
 
     // Safari updates apart from macOS, so its own bundle has the version WebKit is at.
@@ -150,7 +150,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     }
 
     static var openAccountWindows: [NSWindow] {
-        return openWindows.values.compactMap { $0.window }
+        return openWindows.compactMap { $0.window }
     }
 
     private static var appDelegate: AppDelegate? {
@@ -257,7 +257,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             WebDriverManager.shared.unregister(handle: handle)
             webDriverHandle = nil
         }
-        Self.openWindows[accountId] = nil
+        Self.openWindows.removeAll { $0 === self }
 
         if Self.openWindows.isEmpty {
             Self.appDelegate?.lastAccountWindowClosed()
