@@ -102,6 +102,7 @@ class InteractionModeSection extends WholePageSection {
 		if (mode) InteractionModeSection.lastMode = mode;
 		const drawing = mode ?? InteractionModeSection.lastMode;
 		const needed = !!mode || !!drawing?.stillDraws();
+		InteractionModeSection.showThePointerEverywhere(mode);
 
 		let section = InteractionModeSection.section();
 		if (!needed) {
@@ -121,6 +122,32 @@ class InteractionModeSection extends WholePageSection {
 		section.interactable = !!mode;
 		if (!mode) section.context.canvas.style.cursor = '';
 		app.sectionContainer.requestReDraw();
+	}
+
+	/// The pointer the whole page shows, the one of the mode that is on; null while none is on.
+	private static pointerEverywhere: string | null = null;
+
+	/*
+		While a mode is on, the whole page shows its pointer, outside the document as well, so it
+		is clear that the mode is on before the mouse reaches the page. The canvas shows the
+		pointers the sections give it. Once no mode is on, every element shows its own pointer
+		again. The page is changed in a layouting task, and only when the pointer changes.
+	*/
+	private static showThePointerEverywhere(mode: InteractionMode | null): void {
+		const pointer = mode ? mode.pointer() : null;
+		if (pointer === InteractionModeSection.pointerEverywhere) return;
+		InteractionModeSection.pointerEverywhere = pointer;
+		app.layoutingService.appendLayoutingTask(() => {
+			const root = document.documentElement;
+			const shown = InteractionModeSection.pointerEverywhere;
+			if (shown) {
+				root.style.setProperty('--interaction-mode-pointer', shown);
+				root.classList.add('interaction-mode-pointer');
+			} else {
+				root.classList.remove('interaction-mode-pointer');
+				root.style.removeProperty('--interaction-mode-pointer');
+			}
+		});
 	}
 
 	private showThePointer(mode: InteractionMode): void {

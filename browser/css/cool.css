@@ -785,6 +785,13 @@ input, button {
 	cursor: crosshair !important;
 }
 
+/* While an interaction mode is on, such as creating an object, every element but the document
+   canvas shows the pointer of the mode, given in --interaction-mode-pointer. */
+.interaction-mode-pointer,
+.interaction-mode-pointer *:not(#document-canvas) {
+	cursor: var(--interaction-mode-pointer) !important;
+}
+
 .cool-annotation.annotation-pop-up {
 	/* Make sure the comment card is not cropped if the window is narrow: */
 	max-width: 95%;

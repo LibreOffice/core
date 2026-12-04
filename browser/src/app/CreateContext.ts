@@ -108,6 +108,25 @@ abstract class ClassicCreateContext implements InteractionMode {
 		ClassicCreateContext.listen();
 		Interaction.enterMode(mode);
 		mode.started();
+		mode.showTheButton(true);
+	}
+
+	/// The commands of the toolbar buttons whose menus offer the kind; empty where none does.
+	protected offeredBy(): string[] {
+		return [];
+	}
+
+	/*
+		The buttons that offer the kind are shown pressed while the mode is on, as a switch is, so
+		it is clear that the mode is on before the mouse reaches the page. The mode is the
+		client's own, so the client reports the state of those buttons.
+	*/
+	private showTheButton(on: boolean): void {
+		for (const command of this.offeredBy())
+			app.map.fire('commandstatechanged', {
+				commandName: command,
+				state: on ? 'true' : 'false',
+			});
 	}
 
 	/// Follows the answers of the engine, so the frame sent goes once the object is drawn.
@@ -640,6 +659,7 @@ abstract class ClassicCreateContext implements InteractionMode {
 
 	ended(): void {
 		document.removeEventListener('pointerdown', this.pressedOutside, true);
+		this.showTheButton(false);
 		this.lastAt = null;
 		this.from = null;
 		this.box = null;
@@ -1570,9 +1590,12 @@ class ClassicTextCreateContext extends ClassicCreateContext {
 
 	/// The office shows its text pointer while a text box is made.
 	public pointer(): string {
-		return (
-			'url(' + app.LOUtil.getURL('images/cursors/draw_text.svg') + ') 8 8, text'
-		);
+		// the address is made whole, so it names the same file wherever the pointer is shown
+		const image = new URL(
+			app.LOUtil.getURL('images/cursors/draw_text.svg'),
+			location.href,
+		).href;
+		return 'url(' + image + ') 8 8, text';
 	}
 
 	// the kinds of object that hold no text of their own: a picture, an embedded object
@@ -1693,12 +1716,13 @@ class ClassicTextCreateContext extends ClassicCreateContext {
 }
 
 /*
-	Creating a line by dragging it out from its start to its end, as the office does: Shift keeps
-	it at a multiple of 45 degrees, or lets the line at 45 degrees go free, Alt drags it out from
-	its middle, and Ctrl turns the snap over.
-	A click makes no line. While dragged and until the engine reports it, the line is drawn plain,
-	without its arrows; letting go creates it under an id reserved for this view and takes it as
-	created at once, selected.
+	Creating a line with two clicks: the first one sets the start where the button goes down, the
+	end follows the mouse, and the next click sets it where the button comes up. A press that
+	moves before it comes up is a click too, so a drag draws no line. Shift keeps the line at a
+	multiple of 45 degrees, or lets the line at 45 degrees go free, Alt sets the start in the
+	middle of the line, and Ctrl turns the snap over.
+	Until the engine reports it, the line is drawn plain, without its arrows; the second click
+	creates it under an id reserved for this view and takes it as created at once, selected.
 */
 class ClassicLineCreateContext extends ClassicCreateContext {
 	/// The commands that make a line, from its start to its end.
@@ -1720,9 +1744,77 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 		return ClassicLineCreateContext.lines.indexOf(shape) >= 0;
 	}
 
-	/// The start and the end of the line as dragged, in twips; null while no drag runs.
+	/// The start and the end of the line as drawn, in twips; null before the start is set.
 	protected start: cool.Point | null = null;
 	protected end: cool.Point | null = null;
+
+	/// Whether a click set the start, so the end follows the mouse with the button up until the
+	/// next click sets it.
+	private endFollows: boolean = false;
+
+	/// The Lines button offers every kind of line and connector.
+	protected offeredBy(): string[] {
+		return ['.uno:Line'];
+	}
+
+	/// A click that leaves the line too short sets no end, so the end still follows the mouse.
+	protected clicked(_at: cool.Point, _pressedAt: cool.Point): boolean {
+		return true;
+	}
+
+	/// Where the first press went down on the page, as it came; null outside that press.
+	private firstPressAt: cool.Point | null = null;
+
+	/// Before the start is set, the lines across the view follow the mouse, and stay where the
+	/// first press went down until it comes up. Once the start is set, the end follows the mouse.
+	mouseAt(at: cool.Point, modifier: number, _pressed: boolean): void {
+		if (!this.endFollows && this.firstPressAt) return;
+		super.mouseAt(at, modifier, this.endFollows);
+	}
+
+	/// The press of the second click moves the end to it; the first press only marks its place.
+	mouseDown(at: cool.Point, modifier: number): void {
+		this.mouseAt(at, modifier, true);
+		if (!this.endFollows) this.firstPressAt = at;
+	}
+
+	/*
+		The first click sets the start where it went down, wherever it came up. The second one
+		sets the end where it comes up and creates the line, which ends the mode. The press of
+		that click ends with the mode, and so does the double click the browser may report after
+		it, so the line made stays selected as it is.
+	*/
+	mouseUp(at: cool.Point, modifier: number, _dragged: boolean): void {
+		if (!this.endFollows) {
+			const start = this.firstPressAt ?? at;
+			this.firstPressAt = null;
+			this.setTheStart(start, at, modifier);
+			return;
+		}
+		super.mouseUp(at, modifier, true);
+		if (Interaction.modeOn() === this) return;
+		app.sectionContainer?.cancelPress();
+		InteractionModeSection.passOverTheDoubleClick();
+	}
+
+	/// Sets the start at that place, and the end follows the mouse from where it is now.
+	private setTheStart(
+		start: cool.Point,
+		mouse: cool.Point,
+		modifier: number,
+	): void {
+		super.mouseDown(start, modifier);
+		// the mode is over where another part is shown than the one it was entered on
+		if (Interaction.modeOn() !== this) return;
+		this.startWasSet();
+		this.endFollows = true;
+		this.mouseAt(mouse, modifier, false);
+	}
+
+	/// The start was set where the mouse is; nothing more for a plain line.
+	protected startWasSet(): void {
+		// A plain line keeps nothing of the place of its start.
+	}
 
 	/// The look of a dimension line is asked for at once, where it is not known yet.
 	public started(): void {
@@ -1736,7 +1828,7 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 		return 'crosshair';
 	}
 
-	/// The line from where the drag began to that point, and the rectangle around it.
+	/// The line from its start to that point, and the rectangle around it.
 	protected dragTo(
 		from: cool.Point,
 		to: cool.Point,
@@ -1752,7 +1844,7 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 		const x = held.x - from.x;
 		const y = held.y - from.y;
 		this.end = new cool.Point(from.x + x, from.y + y);
-		// with Alt the drag began at the middle of the line
+		// with Alt the start set is the middle of the line
 		this.start =
 			(modifier & app.UNOModifier.ALT) !== 0 ?
 				new cool.Point(from.x - x, from.y - y)
@@ -1811,7 +1903,7 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 	/// The command of the dimension line, whose look the engine tells.
 	private static readonly measureLine: string = 'MeasureLine';
 
-	/// The dimension line as dragged, laid out from the look of the default one: its lines, the
+	/// The dimension line as drawn, laid out from the look of the default one: its lines, the
 	/// box of its text and the value it writes. Nothing for another kind, or before the look is
 	/// known.
 	private measured(): {
@@ -1837,7 +1929,7 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 		return this.measured()?.outline ?? null;
 	}
 
-	/// Draws the line plain from its start to its end, half see-through while it is dragged; a
+	/// Draws the line plain from its start to its end, half see-through while it is drawn; a
 	/// dimension line as laid out where its look is known.
 	protected drawTheObject(
 		context: CanvasRenderingContext2D,
@@ -1879,11 +1971,11 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 type ConnectorEndTie = ReturnType<typeof SelectionSection.tieOn>;
 
 /*
-	Creating a connector by dragging it out from its start to its end, as the office does: the
-	object under the mouse shows the places an end can tie itself to, already before the press,
-	and the start and the end snap to the one within reach, which is lit. An end let go of over
-	none of them stays free. The connector is drawn as a line between its ends until the engine
-	reports it, tied as the client found its ends.
+	Creating a connector with two clicks, as a line is created: the object under the mouse shows
+	the places an end can tie itself to, already before the first click, and the start and the
+	end snap to the one within reach, which is lit. An end set over none of them stays free. The
+	connector is drawn as a line between its ends until the engine reports it, tied as the client
+	found its ends.
 */
 class ClassicConnectorCreateContext extends ClassicLineCreateContext {
 	/// The commands that make a connector.
@@ -2043,13 +2135,18 @@ class ClassicConnectorCreateContext extends ClassicLineCreateContext {
 		return this.here?.point ?? (this.here ? at : this.snapped(at, modifier));
 	}
 
-	mouseDown(at: cool.Point, modifier: number): void {
-		super.mouseDown(at, modifier);
+	/// The Connectors button offers every kind of connector, and so does the Lines button.
+	protected offeredBy(): string[] {
+		return ['.uno:ConnectorToolbox', ...super.offeredBy()];
+	}
+
+	/// The start ties itself to the place found where it was set.
+	protected startWasSet(): void {
 		this.startTie = this.here;
 		this.endTie = null;
 	}
 
-	/// A connector goes from where the drag began to the mouse; Shift and Alt change nothing.
+	/// A connector goes from its start to the mouse; Shift and Alt change nothing.
 	protected dragTo(
 		from: cool.Point,
 		to: cool.Point,
@@ -2200,6 +2297,11 @@ class ClassicPathCreateContext extends ClassicCreateContext {
 
 	public pointer(): string {
 		return 'crosshair';
+	}
+
+	/// The Curves button offers every kind of curve, polygon and line drawn by hand.
+	protected offeredBy(): string[] {
+		return ['.uno:Bezier_Unfilled'];
 	}
 
 	/// The shape whose look tells the fill of the default style, which a filled kind takes too.
@@ -2545,6 +2647,11 @@ class ClassicMotionPathCreateContext extends ClassicPathCreateContext {
 
 	protected command(): string {
 		return '.uno:AddMotionPath';
+	}
+
+	/// No toolbar button offers a motion path.
+	protected offeredBy(): string[] {
+		return [];
 	}
 
 	protected moreArguments(): { [name: string]: { type: string; value: any } } {
