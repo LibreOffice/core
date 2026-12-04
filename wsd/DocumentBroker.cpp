@@ -4822,9 +4822,12 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
 void DocumentBroker::handleDocumentConflict(std::string details)
 {
     _documentChangedInStorage = true;
-    // The user answers this conflict again.
+    // The user answers this conflict again, so neither the pending nor the failed upload keeps
+    // the force of an earlier Overwrite.
     _forceUploadAfterSave = false;
     _forceUploadOfSavedFile = false;
+    _lastStorageAttrs.setForced(false);
+    _currentStorageAttrs.setForced(false);
 
     // Do not reload the document ("close: documentconflict") if there are
     // any changes in the loaded document, either saved or unsaved. Only the
