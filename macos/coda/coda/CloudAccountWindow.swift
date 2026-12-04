@@ -900,6 +900,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
                 COWrapper.LOG_ERR("A download link was refused: it is not on the account's site")
             }
 
+            // A frame from another site can start downloads by itself, so only a click gets a box.
+            if !isTrusted && navigationAction.navigationType == .linkActivated {
+                showDownloadRefused()
+            }
+
             decisionHandler(isTrusted ? .download : .cancel)
             return
         }
@@ -984,17 +989,39 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
         decisionHandler(.cancel)
         if navigationAction.navigationType == .linkActivated {
-            Self.openInBrowser(url)
+            openInBrowserOrSay(url)
             return
         }
 
         COWrapper.LOG_ERR("The account window was kept from going to \(targetOrigin ?? "a page with no origin")")
     }
 
-    // A new window that has not shown a page closes once its address has gone to the browser.
+    // A new window that has not shown a page closes after its address goes to the
+    // browser, or after a box says why the address did not open.
     private func openInBrowserAndClose(_ url: URL) {
-        Self.openInBrowser(url)
-        DispatchQueue.main.async { self.close() }
+        openInBrowserOrSay(url) {
+            DispatchQueue.main.async { self.close() }
+        }
+    }
+
+    private static let addressNotOpened = NSLocalizedString(
+        "Address not opened",
+        comment: "Title of the alert when a cloud account window does not open an address in the browser"
+    )
+
+    // Only web addresses open in the browser, so for any other the account window says why.
+    private func openInBrowserOrSay(_ url: URL, then done: @escaping () -> Void = {}) {
+        if Self.openInBrowser(url) {
+            done()
+            return
+        }
+
+        let format = NSLocalizedString(
+            "Only web addresses open in the browser. This one starts with \"%@:\".",
+            comment: "Alert when a cloud account window does not open an address; %@ is its scheme, such as mailto"
+        )
+        let text = String(format: format, url.scheme ?? "")
+        showReason(title: Self.addressNotOpened, text: text, then: done)
     }
 
     private static let noAccountAddress = NSLocalizedString(
@@ -1032,7 +1059,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
         let targetOrigin = Self.origin(of: url)
         if targetOrigin == nil || targetOrigin != integratorOrigin {
-            Self.openInBrowser(url)
+            openInBrowserOrSay(url)
             return nil
         }
 
@@ -1043,7 +1070,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         let isFromEditor = editorFormUrl != nil && isEditorFrame(source)
         if isFromEditor || sourceOrigin == nil || sourceOrigin != integratorOrigin {
             COWrapper.LOG_DBG("A new window from a frame on another site opens in the browser")
-            Self.openInBrowser(url)
+            openInBrowserOrSay(url)
             return nil
         }
 
@@ -1086,6 +1113,13 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     private func showReason(title: String, text: String, then done: @escaping () -> Void = {}) {
         guard let window else {
             COWrapper.LOG_ERR("The reason was not shown: the account window has no window")
+            done()
+            return
+        }
+
+        // A page could otherwise queue box after box, and the window could not be used.
+        if window.attachedSheet != nil {
+            COWrapper.LOG_DBG("The reason was not shown: another box is open")
             done()
             return
         }
@@ -1133,11 +1167,27 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         if !isTrusted {
             COWrapper.LOG_ERR("A download was refused: it is not from the account's site or the editor")
             decisionHandler(.cancel)
+            if navigationResponse.isForMainFrame {
+                showDownloadRefused()
+            }
             return
         }
 
         closesAfterDownload = isFirstLoad
         decisionHandler(.download)
+    }
+
+    private func showDownloadRefused() {
+        let title = NSLocalizedString(
+            "Download not saved",
+            comment: "Title of the alert when a cloud account window refuses a download from another site"
+        )
+        let format = NSLocalizedString(
+            "Only downloads from %@ and its COOL server are saved. This one came from another site.",
+            comment: "Alert when a cloud account window refuses a download from another site; %@ is the account's address"
+        )
+        let text = String(format: format, integratorOrigin ?? Self.noAccountAddress)
+        showReason(title: title, text: text)
     }
 
     private func isAccountOrEditor(_ origin: String?) -> Bool {
@@ -1674,13 +1724,15 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         closeAccountNotOpened(text)
     }
 
-    fileprivate static func openInBrowser(_ url: URL) {
+    @discardableResult
+    fileprivate static func openInBrowser(_ url: URL) -> Bool {
         guard url.scheme == "http" || url.scheme == "https" else {
             COWrapper.LOG_ERR("A link was not opened: URL scheme \(url.scheme ?? "none") not supported")
-            return
+            return false
         }
 
         NSWorkspace.shared.open(url)
+        return true
     }
 
     // The integrator opens a document by posting a form with the token and settings into the
