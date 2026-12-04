@@ -1906,6 +1906,27 @@ bool SdDrawDocument::ValidateCanvasPage(const SdPage* pPage) const
     return true;
 }
 
+namespace
+{
+// The master page of the canvas page was created together with a notes master page of the same
+// layout, which follows it. Puts the notes page of the canvas page on that one and returns it, or
+// returns null when there is none.
+SdPage* putCanvasNotesPageOnItsNotesMaster(SdDrawDocument& rDoc, const SdPage& rCanvasPage)
+{
+    const SdrPage& rMaster = rCanvasPage.TRG_GetMasterPage();
+    const sal_uInt16 nNotesMasterNum = rMaster.GetPageNum() + 1;
+    SdPage* pNotesMaster = nNotesMasterNum < rDoc.GetMasterPageCount()
+                               ? static_cast<SdPage*>(rDoc.GetMasterPage(nNotesMasterNum))
+                               : nullptr;
+    if (!pNotesMaster || pNotesMaster->GetPageKind() != PageKind::Notes
+        || pNotesMaster->GetLayoutName() != static_cast<const SdPage&>(rMaster).GetLayoutName())
+        return nullptr;
+    if (SdrPage* pNotesPage = rDoc.GetPage(rCanvasPage.GetPageNum() + 1))
+        pNotesPage->TRG_SetMasterPage(*pNotesMaster);
+    return pNotesMaster;
+}
+}
+
 void SdDrawDocument::ImportCanvasPage()
 {
     // what if canvas page is not the first page?
@@ -1913,6 +1934,18 @@ void SdDrawDocument::ImportCanvasPage()
     bool bIsCanvasPageValid = ValidateCanvasPage(pPage);
     pPage->SetCanvasPage();
     SdPage* pMPage = static_cast<SdPage*>(&pPage->TRG_GetMasterPage());
+    // A document can have the canvas page on the master page of the slides. The canvas page gets a
+    // master page of its own then, without objects, as an inserted canvas page has, and its notes
+    // page the notes master page that comes with it. This runs when the first view reads the view
+    // settings, before any edit, so nothing is recorded for undo.
+    if (GetMasterPageUserCount(pMPage) > 1)
+    {
+        pMPage = AddNewMasterPageFromExisting(pMPage, nullptr, /*bUndo=*/false);
+        pPage->TRG_SetMasterPage(*pMPage);
+        while (pMPage->GetObjCount() > 0)
+            pMPage->NbcRemoveObject(0);
+        putCanvasNotesPageOnItsNotesMaster(*this, *pPage);
+    }
     pMPage->SetCanvasMasterPage();
     // re-populate the previews grid if not valid
     if (!bIsCanvasPageValid)
@@ -2013,21 +2046,10 @@ sal_uInt16 SdDrawDocument::GetOrInsertCanvasPage()
         pMasterCanvas->NbcRemoveObject(0);
     }
 
-    // The master page of the canvas page was created together with a notes master page of the
-    // same layout, which follows it. The notes page of the canvas page takes that one, as it has
-    // when the document is loaded, not the notes master of the slide it was made from, which the
-    // slides may leave behind for another master.
-    const sal_uInt16 nNotesMasterNum = pMasterCanvas->GetPageNum() + 1;
-    SdPage* pNotesMasterCanvas = nNotesMasterNum < GetMasterPageCount()
-                                     ? static_cast<SdPage*>(GetMasterPage(nNotesMasterNum))
-                                     : nullptr;
-    if (pNotesMasterCanvas
-        && (pNotesMasterCanvas->GetPageKind() != PageKind::Notes
-            || pNotesMasterCanvas->GetLayoutName() != pMasterCanvas->GetLayoutName()))
-        pNotesMasterCanvas = nullptr;
-    if (SdrPage* pCanvasNotesPage = GetPage(pCanvasPage->GetPageNum() + 1);
-        pCanvasNotesPage && pNotesMasterCanvas)
-        pCanvasNotesPage->TRG_SetMasterPage(*pNotesMasterCanvas);
+    // The notes page of the canvas page takes the notes master page made with the master page of
+    // the canvas page, as it has when the document is loaded, not the notes master of the slide it
+    // was made from, which the slides may leave behind for another master.
+    SdPage* pNotesMasterCanvas = putCanvasNotesPageOnItsNotesMaster(*this, *pCanvasPage);
 
     populatePagePreviewsGrid();
     connectPagePreviews();

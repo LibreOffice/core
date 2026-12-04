@@ -3034,6 +3034,52 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testDeleteCanvasPageRemovesItsMasterPages)
     CPPUNIT_ASSERT_EQUAL(nMasterPages, pDoc->GetMasterPageCount());
 }
 
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testLoadCanvasPageOnSlideMaster)
+{
+    // Given a document saved with the canvas page on the master page of the slides:
+    createSdImpressDoc();
+    SdXImpressDocument* pXImpressDocument = addSlidesAndCanvasPage(mxComponent);
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    SdPage* pCanvasPage = pDoc->GetSdPage(0, PageKind::Standard);
+    SdPage* pSlide = pDoc->GetSdPage(1, PageKind::Standard);
+    pCanvasPage->TRG_SetMasterPage(pSlide->TRG_GetMasterPage());
+    SdPage* pCanvasNotesPage = static_cast<SdPage*>(pDoc->GetPage(pCanvasPage->GetPageNum() + 1));
+    SdPage* pSlideNotesPage = static_cast<SdPage*>(pDoc->GetPage(pSlide->GetPageNum() + 1));
+    pCanvasNotesPage->TRG_SetMasterPage(pSlideNotesPage->TRG_GetMasterPage());
+    const sal_uInt16 nMasterPages = pDoc->GetMasterPageCount();
+
+    // When it is loaded again:
+    saveAndReload(TestFilter::ODP);
+
+    // Then the canvas page gets a master page of its own, and the master page of the slides is
+    // not marked as the one of the canvas page. Without the fix the master page of the slides was
+    // marked, which PPTX export leaves out although the slides use it.
+    pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    pDoc = pXImpressDocument->GetDoc();
+    CPPUNIT_ASSERT(pDoc->HasCanvasPage());
+    pCanvasPage = pDoc->GetSdPage(0, PageKind::Standard);
+    CPPUNIT_ASSERT(pCanvasPage->IsCanvasPage());
+    SdPage& rCanvasMaster = static_cast<SdPage&>(pCanvasPage->TRG_GetMasterPage());
+    CPPUNIT_ASSERT(rCanvasMaster.IsCanvasMasterPage());
+    CPPUNIT_ASSERT_EQUAL(size_t(0), rCanvasMaster.GetObjCount());
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(nMasterPages + 2), pDoc->GetMasterPageCount());
+    for (sal_uInt16 nPage = 1; nPage < pDoc->GetSdPageCount(PageKind::Standard); ++nPage)
+    {
+        SdPage& rSlideMaster
+            = static_cast<SdPage&>(pDoc->GetSdPage(nPage, PageKind::Standard)->TRG_GetMasterPage());
+        CPPUNIT_ASSERT(&rSlideMaster != &rCanvasMaster);
+        CPPUNIT_ASSERT(!rSlideMaster.IsCanvasMasterPage());
+        CPPUNIT_ASSERT(rSlideMaster.GetObjCount() > 0);
+    }
+
+    // The notes page of the canvas page is on the notes master page that pairs with the master
+    // page of the canvas page.
+    pCanvasNotesPage = static_cast<SdPage*>(pDoc->GetPage(pCanvasPage->GetPageNum() + 1));
+    SdPage& rCanvasNotesMaster = static_cast<SdPage&>(pCanvasNotesPage->TRG_GetMasterPage());
+    CPPUNIT_ASSERT_EQUAL(PageKind::Notes, rCanvasNotesMaster.GetPageKind());
+    CPPUNIT_ASSERT_EQUAL(rCanvasMaster.GetLayoutName(), rCanvasNotesMaster.GetLayoutName());
+}
+
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testMoveSelectedPartsBeforeCanvasPage)
 {
     // Given a canvas page and 3 slides, with the last slide selected in the slide sorter:
