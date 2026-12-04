@@ -50,6 +50,17 @@ describe(['tagdesktop'], 'Writer hyperlinks for the reader', { testIsolation: fa
 		});
 	});
 
+	// Orca repeats a group's line start after each link
+	it('the editable is not a group', function () {
+		cy.then(function () {
+			// the subtree starts with the editable itself
+			return a11yHelper.getAXNodesWithin('#clipboard-area').then(function (nodes) {
+				expect(nodes[0].ignored, 'the editable ignored').to.equal(false);
+				expect(nodes[0].role, 'the role of the editable').to.not.equal('group');
+			});
+		});
+	});
+
 	it('the link leaves the plain text as it is', function () {
 		cy.then(function () {
 			expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')

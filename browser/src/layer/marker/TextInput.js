@@ -144,8 +144,8 @@ window.L.TextInput = window.L.Layer.extend({
 		window.L.DomEvent.on(this._textArea, 'focus blur', this._onFocusBlur, this);
 
 		// Do not wait for a 'focus' event to attach events if the
-		// textarea/contenteditable is already focused (due to the autofocus
-		// HTML attribute, the browser focusing it on DOM creation, or whatever)
+		// textarea/contenteditable is already focused (due to the browser
+		// focusing it on DOM creation, or whatever)
 		if (document.activeElement === this._textArea) {
 			this._onFocusBlur({ type: 'focus' });
 		}
@@ -847,7 +847,6 @@ window.L.TextInput = window.L.Layer.extend({
 		this._textArea.id = 'clipboard-area';
 		this._textArea.setAttribute('contenteditable', 'true');
 		this._textArea.setAttribute('autocapitalize', 'off');
-		this._textArea.setAttribute('autofocus', 'true');
 		this._textArea.setAttribute('autocorrect', 'off');
 		this._textArea.setAttribute('autocomplete', 'off');
 		this._textArea.setAttribute('spellcheck', 'false');
@@ -870,7 +869,6 @@ window.L.TextInput = window.L.Layer.extend({
 		// See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea#attr-wrap
 		this._textArea.setAttribute('wrap', 'off');
 
-		// Prevent autofocus
 		this._textArea.setAttribute('disabled', true);
 
 		if (window.L.Browser.cypressTest) {
