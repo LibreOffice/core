@@ -865,6 +865,7 @@ IMPL_LINK(ScFilterDlg, LbSelectHdl, weld::ComboBox&, rLb, void)
             maFieldLbArr[nRow]->set_sensitive(true);
             maCondLbArr[nRow]->set_sensitive(true);
             maValueEdArr[nRow]->set_sensitive(true);
+            maColorLbArr[nRow]->set_sensitive(true);
             maRemoveBtnArr[nRow]->set_sensitive(true);
 
             theQueryData.GetEntry(nQE).eConnect = static_cast<ScQueryConnect>(rLb.get_active());
