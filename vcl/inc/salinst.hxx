@@ -105,7 +105,7 @@ public:
 
     // run main application and cleanup; VCL plugin can override
     // to implement platform-specific application lifecycle
-    virtual int             SVMainRun() { return ImplSVMainRun(); };
+    virtual int             SVMainRun();
 
     // Frame
     // DisplayName for Unix ???
