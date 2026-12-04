@@ -38,12 +38,16 @@ enum Platform {
 	APP_LINUX = 1 << 3,
 	APP_MAC = 1 << 4,
 	APP_WINDOWS = 1 << 5,
-	EMSCRIPTEN_APPLE = 1 << 6,
-	EMSCRIPTEN_LINUX = 1 << 7,
-	EMSCRIPTEN_WINDOWS = 1 << 8,
-	ONLINE_APPLE = 1 << 9,
-	ONLINE_LINUX = 1 << 10, // Includes platforms who's browser can't be detected - notably includes Android
-	ONLINE_WINDOWS = 1 << 11,
+	EMSCRIPTEN_ANDROID = 1 << 6,
+	EMSCRIPTEN_IOS = 1 << 7,
+	EMSCRIPTEN_LINUX = 1 << 8,
+	EMSCRIPTEN_MAC = 1 << 9,
+	EMSCRIPTEN_WINDOWS = 1 << 10,
+	ONLINE_ANDROID = 1 << 11, // Includes mobile platforms who's browser can't be detected
+	ONLINE_IOS = 1 << 12,
+	ONLINE_LINUX = 1 << 13, // Includes desktop platforms who's browser can't be detected
+	ONLINE_MAC = 1 << 14,
+	ONLINE_WINDOWS = 1 << 15,
 	ALL = ~0,
 }
 
@@ -69,8 +73,10 @@ const features = {
 	 * reconnect
 	 */
 	emscripten:
-		Platform.EMSCRIPTEN_APPLE |
+		Platform.EMSCRIPTEN_ANDROID |
+		Platform.EMSCRIPTEN_IOS |
 		Platform.EMSCRIPTEN_LINUX |
+		Platform.EMSCRIPTEN_MAC |
 		Platform.EMSCRIPTEN_WINDOWS,
 	/**
 	 * Environments which run online
@@ -79,7 +85,11 @@ const features = {
 	 * a COOLWSD server
 	 */
 	online:
-		Platform.ONLINE_APPLE | Platform.ONLINE_LINUX | Platform.ONLINE_WINDOWS,
+		Platform.ONLINE_ANDROID |
+		Platform.ONLINE_IOS |
+		Platform.ONLINE_LINUX |
+		Platform.ONLINE_MAC |
+		Platform.ONLINE_WINDOWS,
 
 	/**
 	 * Environments on Apple devices
@@ -89,8 +99,21 @@ const features = {
 	apple:
 		Platform.APP_IOS |
 		Platform.APP_MAC |
-		Platform.EMSCRIPTEN_APPLE |
-		Platform.ONLINE_APPLE,
+		Platform.EMSCRIPTEN_IOS |
+		Platform.EMSCRIPTEN_MAC |
+		Platform.ONLINE_IOS |
+		Platform.ONLINE_MAC,
+	/**
+	 * Environments on iOS/iPadOS devices
+	 */
+	ios: Platform.APP_IOS | Platform.EMSCRIPTEN_IOS | Platform.ONLINE_IOS,
+	/**
+	 * Environments on Android devices (but not ChromeOS devices)
+	 */
+	android:
+		Platform.APP_ANDROID |
+		Platform.EMSCRIPTEN_ANDROID |
+		Platform.ONLINE_ANDROID,
 
 	/**
 	 * Environments which run in a browser
@@ -226,12 +249,22 @@ window.refreshPlatform = () => {
 		: window.ThisIsTheWindowsApp ? Platform.APP_WINDOWS
 		: window.ThisIsTheMacOSApp ? Platform.APP_MAC
 		: window.ThisIsTheQtApp ? Platform.APP_LINUX
+		: (
+			window.ThisIsTheEmscriptenApp &&
+			window.L.Browser.mac &&
+			window.L.Browser.mobile
+		) ?
+			Platform.EMSCRIPTEN_IOS
+		: window.ThisIsTheEmscriptenApp && window.L.Browser.mobile ?
+			Platform.EMSCRIPTEN_ANDROID
 		: window.ThisIsTheEmscriptenApp && window.L.Browser.mac ?
-			Platform.EMSCRIPTEN_APPLE
+			Platform.EMSCRIPTEN_MAC
 		: window.ThisIsTheEmscriptenApp && window.L.Browser.win ?
 			Platform.EMSCRIPTEN_WINDOWS
 		: window.ThisIsTheEmscriptenApp ? Platform.EMSCRIPTEN_LINUX
-		: window.L.Browser.mac ? Platform.ONLINE_APPLE
+		: window.L.Browser.mobile && window.L.Browser.mac ? Platform.ONLINE_IOS
+		: window.L.Browser.mobile ? Platform.ONLINE_ANDROID
+		: window.L.Browser.mac ? Platform.ONLINE_MAC
 		: window.L.Browser.win ? Platform.ONLINE_WINDOWS
 		: Platform.ONLINE_LINUX;
 };
