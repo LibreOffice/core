@@ -326,8 +326,12 @@ void ViewContactOfE3dScene::createViewIndependentPrimitive2DSequence(drawinglaye
 {
     if(GetObjectCount())
     {
-        // create a default ScenePrimitive2D (without visibility test of members)
-        rVisitor.visit(createScenePrimitive2DSequence(nullptr));
+        // create a default ScenePrimitive2D (without visibility test of members), kept until the
+        // scene or one of its objects changes
+        if (!moKeptScene)
+            const_cast<ViewContactOfE3dScene*>(this)->moKeptScene
+                = createScenePrimitive2DSequence(nullptr);
+        rVisitor.visit(*moKeptScene);
     }
 }
 
@@ -341,6 +345,12 @@ void ViewContactOfE3dScene::ActionChanged()
     maObjectTransformation.identity();
     maSdrSceneAttribute = drawinglayer::attribute::SdrSceneAttribute();
     maSdrLightingAttribute = drawinglayer::attribute::SdrLightingAttribute();
+    moKeptScene.reset();
+    moAllContentRange3D.reset();
+
+    // a scene inside another one is painted as part of that one
+    if (E3dScene* pParent = GetE3dScene().getParentE3dSceneFromE3dObject())
+        pParent->GetViewContact().ActionChanged();
 }
 
 const drawinglayer::geometry::ViewInformation3D& ViewContactOfE3dScene::getViewInformation3D() const
@@ -426,6 +436,9 @@ drawinglayer::primitive3d::Primitive3DContainer ViewContactOfE3dScene::getAllPri
 
 basegfx::B3DRange ViewContactOfE3dScene::getAllContentRange3D() const
 {
+    if (moAllContentRange3D)
+        return *moAllContentRange3D;
+
     const drawinglayer::primitive3d::Primitive3DContainer xAllSequence(getAllPrimitive3DContainer());
     basegfx::B3DRange aAllContentRange3D;
 
@@ -440,6 +453,7 @@ basegfx::B3DRange ViewContactOfE3dScene::getAllContentRange3D() const
         aAllContentRange3D = xAllSequence.getB3DRange(aNeutralViewInformation3D);
     }
 
+    const_cast<ViewContactOfE3dScene*>(this)->moAllContentRange3D = aAllContentRange3D;
     return aAllContentRange3D;
 }
 

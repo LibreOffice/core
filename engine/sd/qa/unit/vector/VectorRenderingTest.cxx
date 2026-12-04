@@ -26,6 +26,7 @@
 #include <com/sun/star/chart2/XTitle.hpp>
 #include <com/sun/star/chart2/XTitled.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
+#include <com/sun/star/drawing/Direction3D.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/drawing/XMasterPageTarget.hpp>
@@ -55,6 +56,9 @@
 #include <editeng/flditem.hxx>
 
 #include <svx/VectorObjectContent.hxx>
+#include <svx/obj3d.hxx>
+#include <svx/scene3d.hxx>
+#include <svx/sdr/contact/viewcontact.hxx>
 #include <svx/svditer.hxx>
 #include <svx/svdoashp.hxx>
 #include <svx/svdobjkind.hxx>
@@ -79,6 +83,9 @@
 #include <svx/xlnclit.hxx>
 #include <svx/xlinjoit.hxx>
 #include <svx/xlnwtit.hxx>
+
+#include <basegfx/matrix/b3dhommatrix.hxx>
+#include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
 
 #include <editeng/editview.hxx>
 #include <editeng/eeitem.hxx>
@@ -3469,6 +3476,49 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneSendsTheFillsOfItsObjects)
     CPPUNIT_ASSERT(oPicture->getInt("primitives3D/0/fill/fillGraphic/checksum").value_or(0) != 0);
     CPPUNIT_ASSERT_EQUAL(size_t(4),
                          oPicture->getSize("primitives3D/0/fill/fillGraphic/graphicRange").value_or(0));
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testScenePaintsTheChangesOfItsObjects)
+{
+    // a scene paints a change of any of its 3D objects, also of one in a scene inside it
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/vector-3d-scene.fodp"));
+    E3dScene* pScene = DynCastE3dScene(page(1)->GetObj(0));
+    CPPUNIT_ASSERT(pScene);
+    CPPUNIT_ASSERT_EQUAL(size_t(2), pScene->GetObjCount());
+    SdrObject* pSphere = pScene->GetObj(0);
+    E3dScene* pInner = DynCastE3dScene(pScene->GetObj(1));
+    CPPUNIT_ASSERT(pInner);
+    E3dObject* pCube = DynCastE3dObject(pInner->GetObj(0));
+    CPPUNIT_ASSERT(pCube);
+
+    auto aPaintOf = [pScene]()
+    {
+        drawinglayer::primitive2d::Primitive2DContainer aPrimitives;
+        pScene->GetViewContact().getViewIndependentPrimitive2DContainer(aPrimitives);
+        CPPUNIT_ASSERT(!aPrimitives.empty());
+        return aPrimitives;
+    };
+    const drawinglayer::primitive2d::Primitive2DContainer aAtLoad(aPaintOf());
+
+    pSphere->SetMergedItem(XFillColorItem(OUString(), Color(0xc00000)));
+    const drawinglayer::primitive2d::Primitive2DContainer aRedSphere(aPaintOf());
+    CPPUNIT_ASSERT(aRedSphere != aAtLoad);
+
+    pCube->SetMergedItem(XFillColorItem(OUString(), Color(0x00c000)));
+    const drawinglayer::primitive2d::Primitive2DContainer aGreenCube(aPaintOf());
+    CPPUNIT_ASSERT(aGreenCube != aRedSphere);
+
+    // a move that tells nobody but the scenes above the cube
+    basegfx::B3DHomMatrix aMoved(pCube->GetTransform());
+    aMoved.translate(500.0, 0.0, 0.0);
+    pCube->NbcSetTransform(aMoved);
+    const drawinglayer::primitive2d::Primitive2DContainer aMovedCube(aPaintOf());
+    CPPUNIT_ASSERT(aMovedCube != aGreenCube);
+
+    // a new size reaches the scenes above only as a change of the cube itself
+    uno::Reference<beans::XPropertySet> xCube(pCube->getUnoShape(), uno::UNO_QUERY_THROW);
+    xCube->setPropertyValue(u"D3DSize"_ustr, uno::Any(drawing::Direction3D(3000, 3000, 3000)));
+    CPPUNIT_ASSERT(aPaintOf() != aMovedCube);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

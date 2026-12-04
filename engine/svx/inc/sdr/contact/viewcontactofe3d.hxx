@@ -41,6 +41,9 @@ public:
     // access to E3dObject
     const E3dObject& GetE3dObject() const { return static_cast<const E3dObject&>(GetSdrObject()); }
 
+    // the object changed: its kept primitives go, and the scene it is in changes with it
+    virtual void ActionChanged() override;
+
     // public helpers
     drawinglayer::primitive2d::Primitive2DContainer impCreateWithGivenPrimitive3DContainer(
         const drawinglayer::primitive3d::Primitive3DContainer& rxContent3D) const;
@@ -76,6 +79,9 @@ private:
     // can be visualized. It does NOT contain the object transformation to be able to
     // buffer for all possible usages
     drawinglayer::primitive3d::Primitive3DContainer mxViewIndependentPrimitive3DContainer;
+
+    // mxViewIndependentPrimitive3DContainer is up to date, nothing changed since it was made
+    bool mbViewIndependentPrimitive3DContainerKept = false;
 };
 }
 

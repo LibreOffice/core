@@ -135,8 +135,22 @@ ViewContactOfE3d::~ViewContactOfE3d()
 {
 }
 
+void ViewContactOfE3d::ActionChanged()
+{
+    ViewContactOfSdrObj::ActionChanged();
+    mbViewIndependentPrimitive3DContainerKept = false;
+
+    // a scene is painted only as a whole, so it changes with each of its objects
+    if (E3dScene* pScene = GetE3dObject().getParentE3dSceneFromE3dObject())
+        pScene->GetViewContact().ActionChanged();
+}
+
 drawinglayer::primitive3d::Primitive3DContainer const & ViewContactOfE3d::getVIP3DSWithoutObjectTransform() const
 {
+    // kept until the object changes, ActionChanged then lets us make them anew
+    if (mbViewIndependentPrimitive3DContainerKept)
+        return mxViewIndependentPrimitive3DContainer;
+
     // local up-to-date checks. Create new list and compare.
     drawinglayer::primitive3d::Primitive3DContainer xNew(createViewIndependentPrimitive3DContainer());
 
@@ -145,6 +159,7 @@ drawinglayer::primitive3d::Primitive3DContainer const & ViewContactOfE3d::getVIP
         // has changed, copy content
         const_cast< ViewContactOfE3d* >(this)->mxViewIndependentPrimitive3DContainer = std::move(xNew);
     }
+    const_cast<ViewContactOfE3d*>(this)->mbViewIndependentPrimitive3DContainerKept = true;
 
     // return current Primitive2DContainer
     return mxViewIndependentPrimitive3DContainer;

@@ -367,6 +367,9 @@ void E3dScene::StructureChanged()
 {
     E3dObject::StructureChanged();
 
+    // a moved, turned or new object changes what the scene paints, so its kept view goes
+    GetViewContact().ActionChanged();
+
     E3dScene* pScene(getRootE3dSceneFromE3dObject());
 
     if(nullptr != pScene && !pScene->mbSkipSettingDirty)

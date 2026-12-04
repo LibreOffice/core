@@ -27,10 +27,9 @@
 #include <drawinglayer/attribute/sdrlightingattribute3d.hxx>
 #include <drawinglayer/geometry/viewinformation3d.hxx>
 #include <basegfx/matrix/b2dhommatrix.hxx>
+#include <basegfx/range/b3drange.hxx>
 
-namespace basegfx {
-    class B3DRange;
-}
+#include <optional>
 
 namespace sdr::contact {
 
@@ -94,6 +93,11 @@ private:
     // attributes
     drawinglayer::attribute::SdrSceneAttribute          maSdrSceneAttribute;
     drawinglayer::attribute::SdrLightingAttribute       maSdrLightingAttribute;
+
+    // the scene primitive and the range of all 3D content, kept until the scene or one of its
+    // objects changes
+    std::optional<drawinglayer::primitive2d::Primitive2DContainer> moKeptScene;
+    std::optional<basegfx::B3DRange> moAllContentRange3D;
 };
 
 }
