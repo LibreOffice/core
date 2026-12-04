@@ -79,7 +79,17 @@ Vector operator*(const Vector& rA, double fFactor)
 {
     return { rA.mfX * fFactor, rA.mfY * fFactor };
 }
+// may be fused into a multiply-add, then cross(v, v) is not exactly 0 and swapping rA and rB
+// does not exactly flip the sign; crossSign gives an exact sign
 double cross(const Vector& rA, const Vector& rB) { return rA.mfX * rB.mfY - rA.mfY * rB.mfX; }
+// the sign of cross(rA, rB) from comparing the two products: a comparison is never fused into a
+// multiply-add, so each product is rounded on its own, the sign is 0 for equal vectors and flips
+// when they swap places
+int crossSign(const Vector& rA, const Vector& rB)
+{
+    const double fP(rA.mfX * rB.mfY), fQ(rA.mfY * rB.mfX);
+    return fP > fQ ? 1 : (fP < fQ ? -1 : 0);
+}
 double dot(const Vector& rA, const Vector& rB) { return rA.mfX * rB.mfX + rA.mfY * rB.mfY; }
 double getLength(const Vector& rA) { return std::hypot(rA.mfX, rA.mfY); }
 Vector toVector(const B2DPoint& rPoint) { return { rPoint.getX(), rPoint.getY() }; }
@@ -1512,9 +1522,9 @@ private:
     {
         if (nPlaneA != nPlaneB)
             return nPlaneA < nPlaneB;
-        const double fCross(cross(rA, rB));
-        if (fCross != 0)
-            return fCross > 0;
+        const int nCross(crossSign(rA, rB));
+        if (nCross != 0)
+            return nCross > 0;
         if (dot(rA, rB) < 0)
             return rA.mfX > rB.mfX;
         return nA < nB;
@@ -1584,8 +1594,7 @@ private:
             // (-1, 0) turning clockwise is the last of the upper half
             for (const int nHalf : rOutgoing)
             {
-                const double fTurn(cross(aKey[nHalf], aSecond[nHalf]));
-                aTurn[nHalf] = fTurn > 0 ? 1 : (fTurn < 0 ? -1 : 0);
+                aTurn[nHalf] = crossSign(aKey[nHalf], aSecond[nHalf]);
                 aPlane[nHalf] = getHalfPlane(aKey[nHalf]);
                 if (aKey[nHalf].mfY == 0 && aTurn[nHalf] < 0)
                     aPlane[nHalf] = aKey[nHalf].mfX > 0 ? 2 : 0;
@@ -1599,10 +1608,10 @@ private:
                               return aTurn[nA] < aTurn[nB];
                           const double fRadius(
                               std::min(getLength(aSecond[nA]), getLength(aSecond[nB])));
-                          const double fSecond(cross(getAtDistance(nA, aFirst[nA], fRadius),
-                                                     getAtDistance(nB, aFirst[nB], fRadius)));
-                          if (fSecond != 0)
-                              return fSecond > 0;
+                          const int nSecond(crossSign(getAtDistance(nA, aFirst[nA], fRadius),
+                                                      getAtDistance(nB, aFirst[nB], fRadius)));
+                          if (nSecond != 0)
+                              return nSecond > 0;
                           return nA < nB;
                       });
             for (size_t a = 0; a < rOutgoing.size(); a++)
