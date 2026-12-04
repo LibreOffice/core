@@ -3109,7 +3109,7 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
             hasRequiredParameters = false;
 
         // The format becomes the extension of the output file name.
-        if (!format.empty() && !FileUtil::isPlainFileName(format))
+        if (!format.empty() && !FileUtil::isPlainExtension(format))
             hasRequiredParameters = false;
 
         const AdditionalFilePaths& fromPaths = handler.getFilenames();
