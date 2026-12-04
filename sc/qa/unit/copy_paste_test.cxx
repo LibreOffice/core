@@ -33,7 +33,7 @@ public:
 
     void testCopyPasteXLS();
     void testTdf84411();
-    void testTdf124565();
+    void testTdf124565_copyPasteRowWithHeight();
     void testTdf126421();
     void testTdf107394();
     void testTdf53431_fillOnAutofilter();
@@ -53,7 +53,7 @@ public:
     CPPUNIT_TEST_SUITE(ScCopyPasteTest);
     CPPUNIT_TEST(testCopyPasteXLS);
     CPPUNIT_TEST(testTdf84411);
-    CPPUNIT_TEST(testTdf124565);
+    CPPUNIT_TEST(testTdf124565_copyPasteRowWithHeight);
     CPPUNIT_TEST(testTdf126421);
     CPPUNIT_TEST(testTdf107394);
     CPPUNIT_TEST(testTdf53431_fillOnAutofilter);
@@ -178,7 +178,7 @@ void ScCopyPasteTest::testTdf84411()
     pModelObj->enableOpenCL(bOpenCLState);
 }
 
-void ScCopyPasteTest::testTdf124565()
+void ScCopyPasteTest::testTdf124565_copyPasteRowWithHeight()
 {
     createScDoc();
     ScDocument* pDoc = getScDoc();
