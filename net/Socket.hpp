@@ -961,8 +961,9 @@ public:
 
     using CallbackFn = std::function<void()>;
 
-    /// Add a callback to be invoked in the polling thread, if we're running.
-    /// Returns true only when the callback is queued.
+    /// Add a callback to be invoked in the polling thread.
+    /// Returns false when the poll is not running or stop() was called. stop() discards callbacks
+    /// that are still queued.
     bool addCallback(CallbackFn fn);
 
     virtual void dumpState(std::ostream& os) const;

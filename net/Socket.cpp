@@ -1351,7 +1351,6 @@ void SocketPoll::stop()
 {
     LOG_DBG("Stopping " << logInfo());
     _stop = true;
-    if (!Util::isMobileApp())
     {
         // We don't want to risk some callbacks in _newCallbacks being invoked when we start
         // running a thread for this SocketPoll again.
@@ -1470,10 +1469,9 @@ bool SocketPoll::addCallback(CallbackFn fn)
     bool wasEmpty = false;
     bool queued = false;
     {
-        // The stop state is read under the lock of the queue. A mobile app build keeps its queue
-        // when it stops, so it takes the callback then too.
+        // stop() clears the queue under this lock.
         std::lock_guard<std::mutex> lock(_mutex);
-        queued = isAlive() && (!_stop || Util::isMobileApp());
+        queued = isAlive() && !_stop;
         if (queued)
         {
             wasEmpty = taskQueuesEmpty();

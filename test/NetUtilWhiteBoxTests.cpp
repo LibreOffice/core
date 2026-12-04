@@ -562,13 +562,15 @@ void NetUtilWhiteBoxTests::testStreamSocketBufferBloatClose()
     ::close(fds[1]);
 }
 
-/// A poll refuses a callback once stop() was called, while its thread still runs. The caller learns
-/// that the callback will not run, and the callback is released at once.
+/// stop() releases the callbacks that are still queued. The poll then refuses a new callback while
+/// its thread still runs. The caller learns that the callback will not run, and the callback is
+/// released at once. Neither callback runs when the poll starts again.
 void NetUtilWhiteBoxTests::testCallbackRefusedAfterStop()
 {
     constexpr std::string_view testname = __func__;
 
     // The poll is declared after these, so it joins its thread while they are still alive.
+    std::atomic<bool> pendingCallbackRan(false);
     std::atomic<bool> lateCallbackRan(false);
     std::promise<bool> lateCallbackQueued;
     std::promise<void> restartCallbackRan;
@@ -576,16 +578,23 @@ void NetUtilWhiteBoxTests::testCallbackRefusedAfterStop()
     const std::shared_ptr<SocketPoll> poll = std::make_shared<SocketPoll>("refuse-after-stop");
     poll->startThread();
 
-    // The late callback holds the only reference to this, so it expires when the callback is
-    // released.
+    // Each callback holds the only reference to its object, so the object expires when the
+    // callback is released.
+    std::shared_ptr<int> heldByPendingCallback = std::make_shared<int>(0);
+    const std::weak_ptr<int> pendingCallbackAlive = heldByPendingCallback;
     std::shared_ptr<int> heldByLateCallback = std::make_shared<int>(0);
     const std::weak_ptr<int> lateCallbackAlive = heldByLateCallback;
 
     SocketPoll* const pollPointer = poll.get();
     const bool firstQueued = poll->addCallback(
-        [pollPointer, held = std::move(heldByLateCallback), &lateCallbackRan,
+        [pollPointer, pendingHeld = std::move(heldByPendingCallback),
+         held = std::move(heldByLateCallback), &pendingCallbackRan, &lateCallbackRan,
          &lateCallbackQueued]() mutable
         {
+            // The loop took this callback out of the queue before it ran it, so the pending
+            // callback waits in the queue when stop() is called.
+            pollPointer->addCallback([pendingHeld = std::move(pendingHeld), &pendingCallbackRan]()
+                                     { pendingCallbackRan = true; });
             pollPointer->stop();
             const bool queued = pollPointer->addCallback(
                 [held = std::move(held), &lateCallbackRan]() { lateCallbackRan = true; });
@@ -598,6 +607,7 @@ void NetUtilWhiteBoxTests::testCallbackRefusedAfterStop()
     LOK_ASSERT(lateStatus == std::future_status::ready);
     const bool lateQueued = queued.get();
     LOK_ASSERT(!lateQueued);
+    LOK_ASSERT(pendingCallbackAlive.expired());
     LOK_ASSERT(lateCallbackAlive.expired());
 
     poll->joinThread();
@@ -613,6 +623,7 @@ void NetUtilWhiteBoxTests::testCallbackRefusedAfterStop()
     LOK_ASSERT(restartStatus == std::future_status::ready);
 
     poll->joinThread();
+    LOK_ASSERT(!pendingCallbackRan);
     LOK_ASSERT(!lateCallbackRan);
 }
 
