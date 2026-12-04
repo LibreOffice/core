@@ -1636,6 +1636,25 @@ private final class SignInWindow: NSWindowController, NSWindowDelegate, WKNaviga
         }
     }
 
+    // A sign-in needs no downloads, so they are refused.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if !CloudAccountWindow.isDownload(navigationResponse) {
+            decisionHandler(.allow)
+            return
+        }
+
+        COWrapper.LOG_ERR("The sign-in window refused a download")
+        decisionHandler(.cancel)
+    }
+
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        COWrapper.LOG_ERR("The sign-in window refused a page's request for the camera or microphone")
+        decisionHandler(.deny)
+    }
+
     // A link or window.open on the provider's pages, such as a help page, opens in the browser.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
