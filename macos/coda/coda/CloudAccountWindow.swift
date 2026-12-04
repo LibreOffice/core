@@ -996,6 +996,31 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return controller.webView
     }
 
+    // A download as a new window's first load goes to the browser, and the window closes.
+    // The account window takes no other downloads.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if !navigationResponse.isForMainFrame || !Self.isDownload(navigationResponse) {
+            decisionHandler(.allow)
+            return
+        }
+
+        decisionHandler(.cancel)
+        guard isNewWindow && !hasShownPage, let url = navigationResponse.response.url else {
+            COWrapper.LOG_ERR("A download was refused: the account window takes no downloads")
+            return
+        }
+
+        COWrapper.LOG_DBG("A new window's first load is a download, so it opens in the browser")
+        openInBrowserAndClose(url)
+    }
+
+    // An attachment, or a type that WebKit cannot show.
+    private static func isDownload(_ response: WKNavigationResponse) -> Bool {
+        let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition") ?? ""
+        return disposition.lowercased().hasPrefix("attachment") || !response.canShowMIMEType
+    }
+
     // As in a browser, only a window that a page opened closes on window.close.
     func webViewDidClose(_ webView: WKWebView) {
         if !isNewWindow {
