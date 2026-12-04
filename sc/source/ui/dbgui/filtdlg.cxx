@@ -811,6 +811,10 @@ IMPL_LINK(ScFilterDlg, ConnectSelectHdl, weld::ComboBox&, rLb, void)
     const size_t nRow = FindRow(rLb);
 
     SetRowSensitive(nRow, true);
+    // The values Empty and Not Empty go with the condition = only.
+    const OUString aValue = maRows[nRow]->m_xEdVal->get_active_text();
+    if (aValue == aStrEmpty || aValue == aStrNotEmpty)
+        maRows[nRow]->m_xLbCond->set_sensitive(false);
 
     theQueryData.GetEntry(nRow).eConnect = static_cast<ScQueryConnect>(rLb.get_active());
     if (maRefreshExceptQuery.size() < nRow + 1)
