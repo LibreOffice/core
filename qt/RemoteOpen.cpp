@@ -228,6 +228,13 @@ QByteArray readBundledFile(const QString& path)
     return file.readAll();
 }
 
+void refuseClipboardRead(QWebEnginePermission const & permission) {
+    if (permission.permissionType() == QWebEnginePermission::PermissionType::ClipboardReadWrite) {
+        LOG_WRN("account window: refused: a page asked to read the clipboard");
+        permission.deny();
+    }
+}
+
 class CloudAccountPage;
 
 /// The integrator opens a document by posting a form with the token and settings into the iframe
@@ -635,6 +642,11 @@ CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* pr
     connect(this, &QWebEnginePage::loadingChanged, this, &CloudAccountPage::finishLoad);
     connect(this, &QWebEnginePage::newWindowRequested, this, &CloudAccountPage::openNewWindow);
     connect(this, &QWebEnginePage::authenticationRequired, this, &CloudAccountPage::askCredentials);
+    // A page's write to the clipboard goes through, but its read of the clipboard fails at once (so
+    // that a paste only takes what the user pastes with their own key press), while other
+    // permissions stay unanswered:
+    settings()->setAttribute(QWebEngineSettings::JavascriptCanAccessClipboard, true);
+    connect(this, &QWebEnginePage::permissionRequested, this, refuseClipboardRead);
     connect(profile, &QWebEngineProfile::downloadRequested, this,
             &CloudAccountPage::handOverDownload);
 }
