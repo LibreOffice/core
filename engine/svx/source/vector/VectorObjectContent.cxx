@@ -492,10 +492,13 @@ basegfx::B2DPolyPolygon pathOf(const SdrObject& rObject)
 
 /// The bound rectangle of the object. For an object inside a 3D scene it is its snap
 /// rectangle, its own box as the camera sees it: its bound rectangle has the scene build all
-/// its objects anew, for each of them, which takes minutes for a chart of many 3D points.
+/// its objects anew, for each of them, which takes minutes for a chart of many 3D points. This
+/// holds for a scene inside a scene too, a 3D group of a chart is one, whose snap rectangle
+/// takes in those of its objects.
 tools::Rectangle boundRectangleOf(const SdrObject& rObject)
 {
-    if (dynamic_cast<const E3dCompoundObject*>(&rObject))
+    if (const E3dObject* p3D = DynCastE3dObject(&rObject);
+        p3D && p3D->getParentE3dSceneFromE3dObject())
         return rObject.GetSnapRect();
     return rObject.GetCurrentBoundRect();
 }
