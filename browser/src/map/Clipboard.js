@@ -96,6 +96,11 @@ window.L.Clipboard = window.L.Class.extend({
 				// The desktop provider apps map the paste event straight to
 				// .uno:Paste; the iOS app handles it in paste() instead.
 				ev.preventDefault();
+				// The paste that the paste special popup asks for:
+				if (that._checkAndDisablePasteSpecial()) {
+					window.postMobileMessage('uno .uno:PasteSpecial');
+					return;
+				}
 				window.postMobileMessage('uno .uno:Paste');
 				return;
 			}
@@ -1273,6 +1278,11 @@ window.L.Clipboard = window.L.Class.extend({
 	// ClipboardItem array, or null on the apps whose engine reads the system
 	// clipboard itself.
 	_readClipboardItems: async function() {
+		// In a local copy, the engine reads the system clipboard only right after the user
+		// pressed a paste key (which native code sees), so the user is asked for one:
+		if (this._isLocalCopy()) {
+			throw new Error('a paste key is needed');
+		}
 		if (window.mode.hasEngineClipboardProvider())
 			// The engine clipboard provider reads the pasteboard itself on
 			// .uno:Paste, so there is nothing to fetch here. Reporting null
@@ -1304,6 +1314,11 @@ window.L.Clipboard = window.L.Class.extend({
 			if (isSpecial) {
 				// Fallback to the old code, as in filterExecCopyPaste().
 				this._openPasteSpecialPopup();
+			} else if (this._isLocalCopy()) {
+				// In a local copy, only a paste key reads the system clipboard (and
+				// not a paste on a hidden element, which WebKit answers with a
+				// Paste button of its own), so the popup asks for one:
+				this._warnCopyPaste();
 			} else {
 				// Fallback to the old code, as in _execCopyCutPaste().
 				this._afterCopyCutPaste('paste');
@@ -1366,10 +1381,19 @@ window.L.Clipboard = window.L.Class.extend({
 		}
 	},
 
+	// Whether this page edits a local copy of a remote document, in an app whose engine reads
+	// the system clipboard:
+	_isLocalCopy: function() {
+		return window.mode.hasEngineClipboardProvider() && window.collab.isLocalEdit();
+	},
+
 	// Pull UNO clipboard commands out from menus and normal user input.
 	// We try to massage and re-emit these, to get good security event / credentials.
 	filterExecCopyPaste: function(cmd, params) {
-		if (window.ThisIsTheWindowsApp && (cmd == '.uno:Cut' || cmd == '.uno:Copy' || cmd == '.uno:Paste')) {
+		if (window.ThisIsTheWindowsApp
+			&& (cmd == '.uno:Cut' || cmd == '.uno:Copy'
+				|| (cmd == '.uno:Paste' && !this._isLocalCopy())))
+		{
 			window.postMobileMessage('uno ' + cmd);
 			return true;
 		}
@@ -1693,7 +1717,9 @@ window.L.Clipboard = window.L.Class.extend({
 		else {
 			const ctrlText = app.util.replaceCtrlAltInMac('Ctrl');
 			const p = document.createElement('p');
-			p.textContent = _('Your browser has very limited access to the clipboard, so use these keyboard shortcuts:');
+			p.textContent = this._isLocalCopy()
+				? _('In a cloud document, paste with these keyboard shortcuts:')
+				: _('Your browser has very limited access to the clipboard, so use these keyboard shortcuts:');
 			innerDiv.appendChild(p);
 
 			const table = document.createElement('table');
@@ -1750,7 +1776,7 @@ window.L.Clipboard = window.L.Class.extend({
 	},
 
 	_openPasteSpecialPopup: function () {
-		if (window.ThisIsTheWindowsApp) {
+		if (window.ThisIsTheWindowsApp && !this._isLocalCopy()) {
 			// No warning dialog necessary, just do it
 			app.socket.sendMessage('uno .uno:PasteSpecial');
 			return;
@@ -1782,7 +1808,9 @@ window.L.Clipboard = window.L.Class.extend({
 		const ctrlText = app.util.replaceCtrlAltInMac('Ctrl');
 
 		let p = document.createElement('p');
-		p.textContent = _('Your browser has very limited access to the clipboard');
+		p.textContent = this._isLocalCopy()
+			? _('In a cloud document, paste with the keyboard')
+			: _('Your browser has very limited access to the clipboard');
 		innerDiv.appendChild(p);
 		p = document.createElement('p');
 		innerDiv.appendChild(p);
