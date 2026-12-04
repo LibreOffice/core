@@ -2637,6 +2637,7 @@ static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pForm
                 return false;
             }
         }
+        sFormat = sFormat.toAsciiLowerCase();
 
         const OUString aFilterName = getFilterNameForFormat(pThis, sFormat);
         if (aFilterName.isEmpty())
@@ -2701,23 +2702,42 @@ static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pForm
 
         comphelper::SequenceAsHashMap aFilterDataMap;
 
-        // If filter options is JSON string, then make sure aFilterDataMap stays empty, otherwise we
-        // would ignore the filter options.
-        if (!aFilterOptions.startsWith("{"))
-        {
+        const bool bJsonFilterOptions = aFilterOptions.startsWith("{");
+        if (!bJsonFilterOptions)
             setFormatSpecificFilterData(sFormat, aFilterDataMap);
-            if (bAddStream && sFormat == u"pdf")
-                aFilterDataMap[u"IsAddStream"_ustr] <<= true;
-        }
+
+        if (sFormat == u"pdf")
+            aFilterDataMap[u"IsAddStream"_ustr] <<= bAddStream;
 
         if (!watermarkText.isEmpty())
+        {
+            // The PDF export draws a non-empty Watermark in place of the TiledWatermark.
+            aFilterDataMap[u"Watermark"_ustr] <<= OUString();
             aFilterDataMap[u"TiledWatermark"_ustr] <<= watermarkText;
+        }
 
         if (bFullSheetPreview)
             aFilterDataMap[u"SinglePageSheets"_ustr] <<= true;
 
         if (pdfVer)
             aFilterDataMap[u"SelectPdfVersion"_ustr] <<= pdfVer;
+
+        // The PDF and image export filters read JSON filter options only when they get no filter
+        // data, so the options go in here, and the settings of the save win over the same keys.
+        if (bJsonFilterOptions && !aFilterDataMap.empty())
+        {
+            try
+            {
+                comphelper::SequenceAsHashMap aOptionsMap(comphelper::containerToSequence(
+                    comphelper::JsonToPropertyValues(aFilterOptions.toUtf8())));
+                aOptionsMap.update(aFilterDataMap);
+                aFilterDataMap = std::move(aOptionsMap);
+            }
+            catch (const boost::property_tree::json_parser::json_parser_error& rError)
+            {
+                SAL_WARN("kit", "error parsing FilterOptions: " << rError.message());
+            }
+        }
 
         if (!aFilterDataMap.empty())
         {

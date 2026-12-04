@@ -260,6 +260,7 @@ public:
     void testSaveAsHybridPDF();
     void testExportDirectToPdfDottedName();
     void testSaveAsJsonOptions();
+    void testSaveAsJsonOptionsWithPdfVersion();
     void testMasterDocument();
     void testMasterDocumentFlatExports();
     void testLinkedFiles();
@@ -425,6 +426,7 @@ public:
     CPPUNIT_TEST(testSaveAsHybridPDF);
     CPPUNIT_TEST(testExportDirectToPdfDottedName);
     CPPUNIT_TEST(testSaveAsJsonOptions);
+    CPPUNIT_TEST(testSaveAsJsonOptionsWithPdfVersion);
     CPPUNIT_TEST(testMasterDocument);
     CPPUNIT_TEST(testMasterDocumentFlatExports);
     CPPUNIT_TEST(testLinkedFiles);
@@ -1199,6 +1201,30 @@ void DesktopKitTest::testSaveAsJsonOptions()
     // - Expected: 2
     // - Actual  : 3
     // i.e. FilterOptions was ignored.
+    CPPUNIT_ASSERT_EQUAL(2, pPdfDocument->getPageCount());
+}
+
+void DesktopKitTest::testSaveAsJsonOptionsWithPdfVersion()
+{
+    // Given a document with 3 pages:
+    COKitDocumentImpl* pDocument = loadDoc("3page.odg");
+
+    // When exporting that document to PDF 1.6, skipping the first page:
+    CPPUNIT_ASSERT(pDocument->saveAs(maTempFile.GetURL().toUtf8().getStr(), "pdf",
+                                     R"({"PageRange":{"type":"string","value":"2-"}})",
+                                     R"({"PDFVer":{"type":"string","value":"PDF-1.6"}})"));
+
+    std::shared_ptr<vcl::pdf::PDFium> pPDFium = vcl::pdf::PDFiumLibrary::get();
+    if (!pPDFium)
+        return;
+
+    // Then the PDF is version 1.6 and has 2 pages:
+    std::unique_ptr<vcl::pdf::PDFiumDocument> pPdfDocument = parsePDFExport();
+    CPPUNIT_ASSERT_EQUAL(16, pPdfDocument->getFileVersion());
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 2
+    // - Actual  : 3
+    // i.e. the filter options were ignored.
     CPPUNIT_ASSERT_EQUAL(2, pPdfDocument->getPageCount());
 }
 

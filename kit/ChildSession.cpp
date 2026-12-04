@@ -6551,30 +6551,6 @@ bool ChildSession::resetSelection(const StringVector& tokens)
     return true;
 }
 
-namespace
-{
-/// Adds the request for a hybrid PDF, one that embeds the ODF document, to a save as PDF. JSON
-/// filter options get an IsAddStream entry, otherwise the save arguments get AddStream.
-void addHybridPDFOption(std::string& filterOptions, Poco::JSON::Object& arguments)
-{
-    if (!filterOptions.empty() && filterOptions[0] == '{')
-    {
-        Poco::JSON::Object::Ptr object;
-        if (JsonUtil::parseJSON(filterOptions, object) && object)
-        {
-            Poco::JSON::Object::Ptr value = new Poco::JSON::Object();
-            value->set("type", "boolean");
-            value->set("value", "true");
-            object->set("IsAddStream", value);
-            filterOptions = JsonUtil::jsonToString(object);
-        }
-        return;
-    }
-
-    arguments.set("AddStream", JsonUtil::makePropertyValue("boolean", std::string("true")));
-}
-} // namespace
-
 bool ChildSession::saveAs(const StringVector& tokens)
 {
     try
@@ -6665,7 +6641,8 @@ bool ChildSession::saveAs(const StringVector& tokens)
         const std::string saveFormat =
             format.empty() ? Util::toLower(targetPath.getExtension()) : format;
         if (saveFormat == "pdf" && LOKitHelper::isHybridPDF(getLOKitDocument().get()))
-            addHybridPDFOption(filterOptions, *arguments);
+            arguments->set("AddStream",
+                           JsonUtil::makePropertyValue("boolean", std::string("true")));
 
         if (_docManager->isDocPasswordProtected() && _docManager->haveDocPassword())
         {
