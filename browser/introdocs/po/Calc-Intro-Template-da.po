@@ -71,8 +71,8 @@ msgid "👋 Introduction"
 msgstr "👋 Introduktion"
 
 #. content.xml (sheet '👋 Introduction')
-msgid "<1>Next Chapter: ✚</1><2> Formulas & Functions</2>"
-msgstr "<1>Næste kapitel: ✚</1><2> Formler og funktioner</2>"
+msgid "Next Chapter: ✚ Formulas & Functions"
+msgstr "Næste kapitel: ✚ Formler og funktioner"
 
 #. content.xml (sheet '👋 Introduction')
 msgid "👋General information"
@@ -488,11 +488,11 @@ msgstr ""
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
-"<1>➜Try it: </1><2>Select your table, open tab Tables that appears in "
+"<1>➜ Try it:</1><2> Select your table, open tab Tables that appears in "
 "toolbar and explore.</2>"
 msgstr ""
-"<1>➜ Prøv selv: </1><2>Markér din tabel, og udforsk fanebladet Tabeller, som "
-"nu vises på værktøjslinjen.</2>"
+"<1>➜ Prøv selv:</1><2> Markér din tabel, og udforsk fanebladet Tabeller, som"
+" nu vises på værktøjslinjen.</2>"
 
 #. content.xml (sheet '📋 Tables')
 msgid "Pivot table"
@@ -593,7 +593,7 @@ msgid "<1>6. Click </1><2>OK</2><3> to apply</3>"
 msgstr "<1>6. Klik på </1><2>OK</2><3> for at anvende reglen</3>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
-msgid "➜Try it: Inventory stock overview"
+msgid "➜ Try it: Inventory stock overview"
 msgstr "➜ Prøv selv: Få overblik over lagerbeholdningen"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
@@ -612,15 +612,15 @@ msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>Medium Stock</1><2> (between 20 and 80 pcs)→ </2><3>Orange</3><4> "
+"<1>Medium Stock</1><2> (between 20 and 80 pcs) → </2><3>Orange</3><4> "
 "background</4>"
 msgstr ""
-"<1>Mellemstor beholdning</1><2> (mellem 20 og 80 stk.) → </2><3>orange</3>"
-"<4> baggrund</4>"
+"<1>Mellemstor beholdning</1><2> (mellem 20 og 80 stk.) → "
+"</2><3>orange</3><4> baggrund</4>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs)→ </4><5>Green</5><6> "
+"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs) → </4><5>Green</5><6> "
 "background</6>"
 msgstr ""
 "<1>Stor beholdning </1><2>(over</2><3> </3><4>80 stk.) → </4><5>grøn</5><6> "
@@ -628,15 +628,15 @@ msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>💡Useful tip: </1><2>To remove formatting, use </2><3>Clear Direct "
+"<1>💡Useful tip:</1><2> To remove formatting, use </2><3>Clear Direct "
 "Formatting</3><4> in the </4><5>Home tab</5><6> or manage and remove rules "
 "in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format "
 "tab</9><10>.</10>"
 msgstr ""
-"<1>💡 Tip: </1><2>Du kan fjerne formateringen med </2><3>Ryd direkte "
+"<1>💡 Tip:</1><2> Du kan fjerne formateringen med </2><3>Ryd direkte "
 "formatering</3><4> på </4><5>fanebladet Hjem</5><6>. Du kan også redigere "
-"eller fjerne regler med </6><7>Administrer betinget formatering</7><8> på </"
-"8><9>fanebladet Format</9><10>.</10>"
+"eller fjerne regler med </6><7>Administrer betinget formatering</7><8> på "
+"</8><9>fanebladet Format</9><10>.</10>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid "Next Chapter: 📊 Charts"
@@ -755,7 +755,7 @@ msgstr ""
 "data, som du ønsker."
 
 #. content.xml (sheet '📊 Charts')
-msgid "Next Chapter:🔍 Data & filtering"
+msgid "Next Chapter: 🔍 Data & filtering"
 msgstr "Næste kapitel: 🔍 Data og filtrering"
 
 #. content.xml (sheet name); content.xml (sheet '🔍 Data & filtering')

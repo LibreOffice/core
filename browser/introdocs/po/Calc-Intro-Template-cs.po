@@ -68,8 +68,8 @@ msgid "👋 Introduction"
 msgstr "👋 Úvod"
 
 #. content.xml (sheet '👋 Introduction')
-msgid "<1>Next Chapter: ✚</1><2> Formulas & Functions</2>"
-msgstr "<1>Další kapitola: ✚</1><2> Vzorce a funkce</2>"
+msgid "Next Chapter: ✚ Formulas & Functions"
+msgstr "Další kapitola: ✚ Vzorce a funkce"
 
 #. content.xml (sheet '👋 Introduction')
 msgid "👋General information"
@@ -488,11 +488,11 @@ msgstr ""
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
-"<1>➜Try it: </1><2>Select your table, open tab Tables that appears in "
+"<1>➜ Try it:</1><2> Select your table, open tab Tables that appears in "
 "toolbar and explore.</2>"
 msgstr ""
-"<1>➜Vyzkoušejte si: </1><2>Vyberte tabulku, otevřete kartu Tabulky, která se "
-"zobrazí na nástrojové liště, a prozkoumejte ji.</2>"
+"<1>➜ Vyzkoušejte si:</1><2> Vyberte tabulku, otevřete kartu Tabulky, která "
+"se zobrazí na nástrojové liště, a prozkoumejte ji.</2>"
 
 #. content.xml (sheet '📋 Tables')
 msgid "Pivot table"
@@ -595,8 +595,8 @@ msgid "<1>6. Click </1><2>OK</2><3> to apply</3>"
 msgstr "<1>6. Kliknutím na </1><2>OK</2><3> nastavení použijte</3>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
-msgid "➜Try it: Inventory stock overview"
-msgstr "➜Vyzkoušejte si: Přehled skladových zásob"
+msgid "➜ Try it: Inventory stock overview"
+msgstr "➜ Vyzkoušejte si: Přehled skladových zásob"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
@@ -614,30 +614,31 @@ msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>Medium Stock</1><2> (between 20 and 80 pcs)→ </2><3>Orange</3><4> "
+"<1>Medium Stock</1><2> (between 20 and 80 pcs) → </2><3>Orange</3><4> "
 "background</4>"
 msgstr ""
-"<1>Střední zásoba</1><2> (mezi 20 a 80 ks)→ </2><3>Oranžové</3><4> pozadí</4>"
+"<1>Střední zásoba</1><2> (mezi 20 a 80 ks) → </2><3>Oranžové</3><4> "
+"pozadí</4>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs)→ </4><5>Green</5><6> "
+"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs) → </4><5>Green</5><6> "
 "background</6>"
 msgstr ""
-"<1>Vysoká zásoba </1><2>(více než</2><3> </3><4>80 ks)→ </4><5>Zelené</5><6> "
-"pozadí</6>"
+"<1>Vysoká zásoba </1><2>(více než</2><3> </3><4>80 ks) → "
+"</4><5>Zelené</5><6> pozadí</6>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>💡Useful tip: </1><2>To remove formatting, use </2><3>Clear Direct "
+"<1>💡Useful tip:</1><2> To remove formatting, use </2><3>Clear Direct "
 "Formatting</3><4> in the </4><5>Home tab</5><6> or manage and remove rules "
 "in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format "
 "tab</9><10>.</10>"
 msgstr ""
-"<1>💡Užitečný tip: </1><2>Chcete-li odstranit formátování, použijte </2><3>"
-"Vymazat přímé formátování</3><4> na kartě </4><5>Domů</5><6>, nebo spravujte "
-"a odstraňujte pravidla pomocí volby </6><7>Spravovat podmíněné formátování</"
-"7><8> na kartě </8><9>Formát</9><10>.</10>"
+"<1>💡Užitečný tip:</1><2> Chcete-li odstranit formátování, použijte "
+"</2><3>Vymazat přímé formátování</3><4> na kartě </4><5>Domů</5><6>, nebo "
+"spravujte a odstraňujte pravidla pomocí volby </6><7>Spravovat podmíněné "
+"formátování</7><8> na kartě </8><9>Formát</9><10>.</10>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid "Next Chapter: 📊 Charts"
@@ -757,8 +758,8 @@ msgstr ""
 "přizpůsobit a lépe představit data."
 
 #. content.xml (sheet '📊 Charts')
-msgid "Next Chapter:🔍 Data & filtering"
-msgstr "Další kapitola:🔍 Data a filtrování"
+msgid "Next Chapter: 🔍 Data & filtering"
+msgstr "Další kapitola: 🔍 Data a filtrování"
 
 #. content.xml (sheet name); content.xml (sheet '🔍 Data & filtering')
 msgid "🔍 Data & filtering"

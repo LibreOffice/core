@@ -61,8 +61,8 @@ msgid "👋 Introduction"
 msgstr "👋 Einführung"
 
 #. content.xml (sheet '👋 Introduction')
-msgid "<1>Next Chapter: ✚</1><2> Formulas & Functions</2>"
-msgstr "<1>Nächstes Kapitel: ✚</1><2> Formeln & Funktionen</2>"
+msgid "Next Chapter: ✚ Formulas & Functions"
+msgstr "Nächstes Kapitel: ✚ Formeln & Funktionen"
 
 #. content.xml (sheet '👋 Introduction')
 msgid "👋General information"
@@ -465,7 +465,7 @@ msgstr ""
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
-"<1>➜Try it: </1><2>Select your table, open tab Tables that appears in "
+"<1>➜ Try it:</1><2> Select your table, open tab Tables that appears in "
 "toolbar and explore.</2>"
 msgstr ""
 
@@ -560,8 +560,8 @@ msgid "<1>6. Click </1><2>OK</2><3> to apply</3>"
 msgstr "<1>6. Klicken Sie auf </1><2>OK</2><3> zum Anwenden</3>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
-msgid "➜Try it: Inventory stock overview"
-msgstr "➜Probieren Sie es aus: Lagerbestandsübersicht"
+msgid "➜ Try it: Inventory stock overview"
+msgstr "➜ Probieren Sie es aus: Lagerbestandsübersicht"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
@@ -578,22 +578,22 @@ msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>Medium Stock</1><2> (between 20 and 80 pcs)→ </2><3>Orange</3><4> "
+"<1>Medium Stock</1><2> (between 20 and 80 pcs) → </2><3>Orange</3><4> "
 "background</4>"
 msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs)→ </4><5>Green</5><6> "
+"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs) → </4><5>Green</5><6> "
 "background</6>"
 msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>💡Useful tip: </1><2>To remove formatting, use </2><3>Clear Direct "
+"<1>💡Useful tip:</1><2> To remove formatting, use </2><3>Clear Direct "
 "Formatting</3><4> in the </4><5>Home tab</5><6> or manage and remove rules "
-"in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format tab</"
-"9><10>.</10>"
+"in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format "
+"tab</9><10>.</10>"
 msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
@@ -730,7 +730,7 @@ msgstr ""
 "besser präsentiert werden können."
 
 #. content.xml (sheet '📊 Charts')
-msgid "Next Chapter:🔍 Data & filtering"
+msgid "Next Chapter: 🔍 Data & filtering"
 msgstr "Nächstes Kapitel: 🔍 Daten & Filterung"
 
 #. content.xml (sheet name); content.xml (sheet '🔍 Data & filtering')

@@ -73,8 +73,8 @@ msgid "👋 Introduction"
 msgstr "👋 Введение"
 
 #. content.xml (sheet '👋 Introduction')
-msgid "<1>Next Chapter: ✚</1><2> Formulas & Functions</2>"
-msgstr "<1>Следующая глава: ✚</1><2> Формулы и функции</2>"
+msgid "Next Chapter: ✚ Formulas & Functions"
+msgstr "Следующая глава: ✚ Формулы и функции"
 
 #. content.xml (sheet '👋 Introduction')
 msgid "👋General information"
@@ -499,10 +499,10 @@ msgstr ""
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
-"<1>➜Try it: </1><2>Select your table, open tab Tables that appears in "
+"<1>➜ Try it:</1><2> Select your table, open tab Tables that appears in "
 "toolbar and explore.</2>"
 msgstr ""
-"<1>➜Попробуйте: </1><2>выделите таблицу, откройте появившуюся на панели "
+"<1>➜ Попробуйте:</1><2> выделите таблицу, откройте появившуюся на панели "
 "инструментов вкладку «Таблицы» и изучите её возможности.</2>"
 
 #. content.xml (sheet '📋 Tables')
@@ -607,8 +607,8 @@ msgid "<1>6. Click </1><2>OK</2><3> to apply</3>"
 msgstr "<1>6. Нажмите </1><2>ОК</2><3>, чтобы применить</3>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
-msgid "➜Try it: Inventory stock overview"
-msgstr "➜Попробуйте: обзор складских запасов"
+msgid "➜ Try it: Inventory stock overview"
+msgstr "➜ Попробуйте: обзор складских запасов"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
@@ -625,30 +625,31 @@ msgstr "<1>Низкий запас</1><2> (менее 20 шт.) → </2><3>кр�
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>Medium Stock</1><2> (between 20 and 80 pcs)→ </2><3>Orange</3><4> "
+"<1>Medium Stock</1><2> (between 20 and 80 pcs) → </2><3>Orange</3><4> "
 "background</4>"
 msgstr ""
-"<1>Средний запас</1><2> (от 20 до 80 шт.)→ </2><3>оранжевый</3><4> фон</4>"
+"<1>Средний запас</1><2> (от 20 до 80 шт.) → </2><3>оранжевый</3><4> фон</4>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs)→ </4><5>Green</5><6> "
+"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs) → </4><5>Green</5><6> "
 "background</6>"
 msgstr ""
-"<1>Высокий запас </1><2>(более</2><3> </3><4>80 шт.)→ </4><5>зелёный</5><6> "
-"фон</6>"
+"<1>Высокий запас </1><2>(более</2><3> </3><4>80 шт.) → </4><5>зелёный</5><6>"
+" фон</6>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>💡Useful tip: </1><2>To remove formatting, use </2><3>Clear Direct "
+"<1>💡Useful tip:</1><2> To remove formatting, use </2><3>Clear Direct "
 "Formatting</3><4> in the </4><5>Home tab</5><6> or manage and remove rules "
 "in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format "
 "tab</9><10>.</10>"
 msgstr ""
-"<1>💡Полезный совет: </1><2>чтобы удалить форматирование, используйте </2><3>"
-"«Очистить прямое форматирование»</3><4> на </4><5>вкладке «Главная»</5><6> "
-"или управляйте правилами и удаляйте их в окне </6><7>«Управление условным "
-"форматированием»</7><8> на </8><9>вкладке «Формат»</9><10>.</10>"
+"<1>💡Полезный совет:</1><2> чтобы удалить форматирование, используйте "
+"</2><3>«Очистить прямое форматирование»</3><4> на </4><5>вкладке "
+"«Главная»</5><6> или управляйте правилами и удаляйте их в окне "
+"</6><7>«Управление условным форматированием»</7><8> на </8><9>вкладке "
+"«Формат»</9><10>.</10>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid "Next Chapter: 📊 Charts"
@@ -770,8 +771,8 @@ msgstr ""
 "позволяют настроить диаграмму и лучше представить данные."
 
 #. content.xml (sheet '📊 Charts')
-msgid "Next Chapter:🔍 Data & filtering"
-msgstr "Следующая глава:🔍 Данные и фильтрация"
+msgid "Next Chapter: 🔍 Data & filtering"
+msgstr "Следующая глава: 🔍 Данные и фильтрация"
 
 #. content.xml (sheet name); content.xml (sheet '🔍 Data & filtering')
 msgid "🔍 Data & filtering"

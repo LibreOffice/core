@@ -62,8 +62,8 @@ msgid "👋 Introduction"
 msgstr "👋 简介"
 
 #. content.xml (sheet '👋 Introduction')
-msgid "<1>Next Chapter: ✚</1><2> Formulas & Functions</2>"
-msgstr "<1>下一章：✚</1><2> 公式与函数</2>"
+msgid "Next Chapter: ✚ Formulas & Functions"
+msgstr "下一章：✚ 公式与函数"
 
 #. content.xml (sheet '👋 Introduction')
 msgid "👋General information"
@@ -456,10 +456,9 @@ msgstr ""
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
-"<1>➜Try it: </1><2>Select your table, open tab Tables that appears in "
+"<1>➜ Try it:</1><2> Select your table, open tab Tables that appears in "
 "toolbar and explore.</2>"
-msgstr ""
-"<1>➜动手试试：</1><2>选择您的表，打开工具栏中显示的“表”选项卡进行探索。</2>"
+msgstr "<1>➜ 动手试试：</1><2>选择您的表，打开工具栏中显示的“表”选项卡进行探索。</2>"
 
 #. content.xml (sheet '📋 Tables')
 msgid "Pivot table"
@@ -553,8 +552,8 @@ msgid "<1>6. Click </1><2>OK</2><3> to apply</3>"
 msgstr "<1>6. 单击 </1><2>确定</2><3> 以应用</3>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
-msgid "➜Try it: Inventory stock overview"
-msgstr "➜动手试试：库存盘点概览"
+msgid "➜ Try it: Inventory stock overview"
+msgstr "➜ 动手试试：库存盘点概览"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
@@ -569,26 +568,25 @@ msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>Medium Stock</1><2> (between 20 and 80 pcs)→ </2><3>Orange</3><4> "
+"<1>Medium Stock</1><2> (between 20 and 80 pcs) → </2><3>Orange</3><4> "
 "background</4>"
 msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs)→ </4><5>Green</5><6> "
+"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs) → </4><5>Green</5><6> "
 "background</6>"
 msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>💡Useful tip: </1><2>To remove formatting, use </2><3>Clear Direct "
+"<1>💡Useful tip:</1><2> To remove formatting, use </2><3>Clear Direct "
 "Formatting</3><4> in the </4><5>Home tab</5><6> or manage and remove rules "
-"in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format tab</"
-"9><10>.</10>"
+"in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format "
+"tab</9><10>.</10>"
 msgstr ""
-"<1>💡实用提示：</1><2>若要清除格式，可使用 </2><5>开始选项卡</5><6> 中的 </"
-"6><3>清除直接格式</3><4>，或在 </4><9>格式选项卡</9><10> 的 </10><7>管理条件"
-"格式</7><8> 中管理与删除规则。</8>"
+"<1>💡实用提示：</1><2>若要清除格式，可使用 </2><5>开始选项卡</5><6> 中的 </6><3>清除直接格式</3><4>，或在 "
+"</4><9>格式选项卡</9><10> 的 </10><7>管理条件格式</7><8> 中管理与删除规则。</8>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid "Next Chapter: 📊 Charts"
@@ -702,7 +700,7 @@ msgid ""
 msgstr ""
 
 #. content.xml (sheet '📊 Charts')
-msgid "Next Chapter:🔍 Data & filtering"
+msgid "Next Chapter: 🔍 Data & filtering"
 msgstr "下一章：🔍 数据与筛选"
 
 #. content.xml (sheet name); content.xml (sheet '🔍 Data & filtering')

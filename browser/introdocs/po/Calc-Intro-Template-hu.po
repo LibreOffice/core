@@ -72,8 +72,8 @@ msgid "👋 Introduction"
 msgstr "👋 Bevezetés"
 
 #. content.xml (sheet '👋 Introduction')
-msgid "<1>Next Chapter: ✚</1><2> Formulas & Functions</2>"
-msgstr "<1>Következő fejezet: ✚</1><2> Képletek és függvények</2>"
+msgid "Next Chapter: ✚ Formulas & Functions"
+msgstr "Következő fejezet: ✚ Képletek és függvények"
 
 #. content.xml (sheet '👋 Introduction')
 msgid "👋General information"
@@ -497,10 +497,10 @@ msgstr ""
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
-"<1>➜Try it: </1><2>Select your table, open tab Tables that appears in "
+"<1>➜ Try it:</1><2> Select your table, open tab Tables that appears in "
 "toolbar and explore.</2>"
 msgstr ""
-"<1>➜Próbálja ki: </1><2>Jelölje ki a táblázatot, nyissa meg az eszköztáron "
+"<1>➜ Próbálja ki:</1><2> Jelölje ki a táblázatot, nyissa meg az eszköztáron "
 "megjelenő Táblázat lapot, és fedezze fel.</2>"
 
 #. content.xml (sheet '📋 Tables')
@@ -605,8 +605,8 @@ msgid "<1>6. Click </1><2>OK</2><3> to apply</3>"
 msgstr "<1>6. Kattintson az </1><2>OK</2><3> gombra az alkalmazáshoz</3>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
-msgid "➜Try it: Inventory stock overview"
-msgstr "➜Próbálja ki: Készletáttekintés"
+msgid "➜ Try it: Inventory stock overview"
+msgstr "➜ Próbálja ki: Készletáttekintés"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
@@ -625,31 +625,32 @@ msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>Medium Stock</1><2> (between 20 and 80 pcs)→ </2><3>Orange</3><4> "
+"<1>Medium Stock</1><2> (between 20 and 80 pcs) → </2><3>Orange</3><4> "
 "background</4>"
 msgstr ""
-"<1>Közepes készlet</1><2> (20 és 80 db között)→ </2><3>Narancssárga</3><4> "
+"<1>Közepes készlet</1><2> (20 és 80 db között) → </2><3>Narancssárga</3><4> "
 "háttér</4>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs)→ </4><5>Green</5><6> "
+"<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs) → </4><5>Green</5><6> "
 "background</6>"
 msgstr ""
-"<1>Magas készlet </1><2>(több mint</2><3> </3><4>80 db)→ </4><5>Zöld</5><6> "
-"háttér</6>"
+"<1>Magas készlet </1><2>(több mint</2><3> </3><4>80 db) → </4><5>Zöld</5><6>"
+" háttér</6>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
-"<1>💡Useful tip: </1><2>To remove formatting, use </2><3>Clear Direct "
+"<1>💡Useful tip:</1><2> To remove formatting, use </2><3>Clear Direct "
 "Formatting</3><4> in the </4><5>Home tab</5><6> or manage and remove rules "
 "in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format "
 "tab</9><10>.</10>"
 msgstr ""
-"<1>💡Hasznos tipp: </1><2>A formázás eltávolításához használja a </2><3>"
-"Közvetlen formázás törlése</3><4> gombot a </4><5>Kezdőlap lapon</5><6>, "
-"vagy kezelje és távolítsa el a szabályokat a </6><7>Feltételes formázás "
-"kezelése</7><8> párbeszédablakban a </8><9>Formátum lapról</9><10>.</10>"
+"<1>💡Hasznos tipp:</1><2> A formázás eltávolításához használja a "
+"</2><3>Közvetlen formázás törlése</3><4> gombot a </4><5>Kezdőlap "
+"lapon</5><6>, vagy kezelje és távolítsa el a szabályokat a </6><7>Feltételes"
+" formázás kezelése</7><8> párbeszédablakban a </8><9>Formátum "
+"lapról</9><10>.</10>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid "Next Chapter: 📊 Charts"
@@ -774,8 +775,8 @@ msgstr ""
 "bemutathatja adatait."
 
 #. content.xml (sheet '📊 Charts')
-msgid "Next Chapter:🔍 Data & filtering"
-msgstr "Következő fejezet:🔍 Adatok és szűrés"
+msgid "Next Chapter: 🔍 Data & filtering"
+msgstr "Következő fejezet: 🔍 Adatok és szűrés"
 
 #. content.xml (sheet name); content.xml (sheet '🔍 Data & filtering')
 msgid "🔍 Data & filtering"
