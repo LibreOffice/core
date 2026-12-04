@@ -491,6 +491,11 @@ void ScFilterDlg::UpdateValueList( size_t nList )
         aEntries.emplace_back(aStrNotEmpty);
         aEntries.emplace_back(aStrEmpty);
 
+        // The row compares its value as a date when its column holds dates.
+        if (maHasDates.size() < nList)
+            maHasDates.resize(nList, false);
+        maHasDates[nList-1] = false;
+
         if (nFieldSelPos)
         {
             xWaiter.reset(new weld::WaitObject(m_xDialog.get()));     // even if only the list box has content
@@ -501,9 +506,6 @@ void ScFilterDlg::UpdateValueList( size_t nList )
                 SCTAB nTab       = nSrcTab;
                 SCROW nFirstRow = theQueryData.nRow1;
                 SCROW nLastRow   = theQueryData.nRow2;
-                if (maHasDates.size() < nList)
-                    maHasDates.resize(nList, false);
-                maHasDates[nList-1] = false;
 
                 // first without the first line
                 std::pair<EntryListsMap::iterator, bool> r =
@@ -516,7 +518,6 @@ void ScFilterDlg::UpdateValueList( size_t nList )
                 rDoc.GetFilterEntriesArea(
                     nColumn, nFirstRow+1, nLastRow,
                     nTab, bCaseSens, pList->maFilterEntries);
-                maHasDates[nList-1] = pList->maFilterEntries.mbHasDates;
 
                 // Entry for the first line
                 //! Entry (pHdrEntry) doesn't generate collection?
@@ -550,6 +551,7 @@ void ScFilterDlg::UpdateValueList( size_t nList )
                 pList = m_EntryLists[nColumn].get();
 
             assert(pList);
+            maHasDates[nList-1] = pList->maFilterEntries.mbHasDates;
 
             for (const auto& rEntry : pList->maFilterEntries)
                 aEntries.emplace_back(rEntry.GetString());
