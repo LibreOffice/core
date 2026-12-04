@@ -453,7 +453,7 @@ window.L.Control.NotebookbarDraw = window.L.Control.NotebookbarImpress.extend({
 				'name':_('Zoom'),
 				'accessibility': { focusBack: true, combination: 'FR', de: null },
 				'children' : [
-					(window.mode.isTablet()) ?
+					(window.mode.tabletView()) ?
 						{
 							'id': 'closemobile',
 							'type': 'bigcustomtoolitem',

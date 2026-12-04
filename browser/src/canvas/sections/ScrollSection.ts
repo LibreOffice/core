@@ -72,8 +72,8 @@ export class ScrollSection extends CanvasSectionObject {
 		this.refreshScrollBarColors();
 		this.map.on('darkmodechanged', this.refreshScrollBarColors, this);
 
-		this.sectionProperties.drawVerticalScrollBar = ((<any>window).mode.isDesktop() ? true: false);
-		this.sectionProperties.drawHorizontalScrollBar = ((<any>window).mode.isDesktop() ? true: false);
+		this.sectionProperties.drawVerticalScrollBar = ((<any>window).mode.desktopView() ? true: false);
+		this.sectionProperties.drawHorizontalScrollBar = ((<any>window).mode.desktopView() ? true: false);
 
 		this.sectionProperties.clickScrollVertical = false; // true when user presses on the scroll bar drawing.
 		this.sectionProperties.clickScrollHorizontal = false;
@@ -126,8 +126,8 @@ export class ScrollSection extends CanvasSectionObject {
 
 		this.sectionProperties.alwaysDrawVerticalScrollBar =
 			(this.map._docLayer._docType === 'spreadsheet' &&
-				!(<any>window).mode.isDesktop()) ||
-			(app.map.getDocType() === 'text' && (<any>window).mode.isDesktop());
+				!(<any>window).mode.desktopView()) ||
+			(app.map.getDocType() === 'text' && (<any>window).mode.desktopView());
 	}
 
 	private updateAnimateWheelScroll(): void {
@@ -139,7 +139,7 @@ export class ScrollSection extends CanvasSectionObject {
 		const isMac = window.L.Browser.mac;
 		const smoothScroll = window.prefs.getBoolean('smoothScroll', true);
 		this.sectionProperties.animateWheelScroll =
-			(<any>window).mode.isDesktop() && !reduceMotion && !isMac && smoothScroll;
+			(<any>window).mode.desktopView() && !reduceMotion && !isMac && smoothScroll;
 	}
 
 	public completePendingScroll(): void {
@@ -457,7 +457,7 @@ export class ScrollSection extends CanvasSectionObject {
 			this.calculateCurrentAlpha(elapsedTime);
 
 		if ((this.sectionProperties.drawVerticalScrollBar || this.sectionProperties.alwaysDrawVerticalScrollBar)) {
-			if ((<any>window).mode.isSmallScreenDevice())
+			if ((<any>window).mode.phoneView())
 				this.DrawVerticalScrollBarMobile();
 			else
 				this.drawVerticalScrollBar();
@@ -564,7 +564,7 @@ export class ScrollSection extends CanvasSectionObject {
 
 		const thicknessChanged = this.setScrollBarThickness(6 * app.roundedDpiScale);
 
-		if (!(<any>window).mode.isDesktop() || app.map._docLayer._docType !== 'spreadsheet') { // On desktop, we don't want to hide the vertical scroll bar.
+		if (!(<any>window).mode.desktopView() || app.map._docLayer._docType !== 'spreadsheet') { // On desktop, we don't want to hide the vertical scroll bar.
 			this.sectionProperties.drawVerticalScrollBar = false;
 		}
 
@@ -582,7 +582,7 @@ export class ScrollSection extends CanvasSectionObject {
 			}
 		}, 100);
 
-		if (!this.containerObject.isDraggingSomething() && !(<any>window).mode.isDesktop())
+		if (!this.containerObject.isDraggingSomething() && !(<any>window).mode.desktopView())
 			this.containerObject.requestReDraw();
 	}
 
@@ -596,7 +596,7 @@ export class ScrollSection extends CanvasSectionObject {
 			}
 		}, 100);
 
-		if (!this.containerObject.isDraggingSomething() && !(<any>window).mode.isDesktop())
+		if (!this.containerObject.isDraggingSomething() && !(<any>window).mode.desktopView())
 			this.containerObject.requestReDraw();
 	}
 
@@ -619,7 +619,7 @@ export class ScrollSection extends CanvasSectionObject {
 		this.sectionProperties.mouseIsOnHorizontalScrollBar = temp;
 
 		if (app.activeDocument.activeLayout.canScrollHorizontal(documentAnchor)) {
-			if ((<any>window).mode.isDesktop() || this.sectionProperties.mouseIsOnHorizontalScrollBar)
+			if ((<any>window).mode.desktopView() || this.sectionProperties.mouseIsOnHorizontalScrollBar)
 				this.showHorizontalScrollBar();
 			else if (this.sectionProperties.drawHorizontalScrollBar === true)
 				this.hideHorizontalScrollBar();
@@ -631,7 +631,7 @@ export class ScrollSection extends CanvasSectionObject {
 		this.sectionProperties.mouseIsOnVerticalScrollBar = temp;
 
 		if (app.activeDocument.activeLayout.canScrollVertical(documentAnchor)) {
-			if ((<any>window).mode.isDesktop() || this.sectionProperties.mouseIsOnVerticalScrollBar)
+			if ((<any>window).mode.desktopView() || this.sectionProperties.mouseIsOnVerticalScrollBar)
 				this.showVerticalScrollBar();
 			else
 				this.hideVerticalScrollBar();
@@ -723,7 +723,7 @@ export class ScrollSection extends CanvasSectionObject {
 	*/
 	private quickScrollVertical (point: cool.SimplePoint, originalSign?: number): void {
 		// Desktop only for now.
-		if (!(<any>window).mode.isDesktop())
+		if (!(<any>window).mode.desktopView())
 			return;
 
 		window.L.DomUtil.addClass(document.documentElement, 'prevent-select');
@@ -755,7 +755,7 @@ export class ScrollSection extends CanvasSectionObject {
 	*/
 	private quickScrollHorizontal (point: cool.SimplePoint, originalSign?: number): void {
 		// Desktop only for now.
-		if (!(<any>window).mode.isDesktop())
+		if (!(<any>window).mode.desktopView())
 			return;
 
 		window.L.DomUtil.addClass(document.documentElement, 'prevent-select');

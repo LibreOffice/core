@@ -25,7 +25,7 @@ class TopToolbar extends JSDialog.Toolbar {
 		map.on('commandstatechanged', this.onCommandStateChanged, this);
 		app.events.on('contextchange', this.onContextChange.bind(this));
 
-		if (!window.mode.isSmallScreenDevice()) {
+		if (!window.mode.phoneView()) {
 			map.on('updatetoolbarcommandvalues', this.updateCommandValues, this);
 		}
 	}
@@ -41,7 +41,7 @@ class TopToolbar extends JSDialog.Toolbar {
 		this.map.off('wopiprops', this.onWopiProps, this);
 		this.map.off('commandstatechanged', this.onCommandStateChanged, this);
 
-		if (!window.mode.isSmallScreenDevice()) {
+		if (!window.mode.phoneView()) {
 			this.map.off('updatetoolbarcommandvalues', this.updateCommandValues, this);
 		}
 	}
@@ -396,7 +396,7 @@ class TopToolbar extends JSDialog.Toolbar {
 		this.model.fullUpdateKeepingEntries(json);
 		this.builder.build(this.parentContainer, this.model.getSnapshot().children);
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			JSDialog.MakeScrollable(this.parentContainer, this.parentContainer.querySelector('div'));
 			JSDialog.RefreshScrollables();
 		}
@@ -437,7 +437,7 @@ class TopToolbar extends JSDialog.Toolbar {
 		if (iconClass)
 			button.classList.add(iconClass);
 
-		var show = window.mode.isDesktop() && this.map.uiManager.isMenubarHidden()
+		var show = window.mode.desktopView() && this.map.uiManager.isMenubarHidden()
 			&& this.map.uiManager.isButtonVisible('documentmenu');
 		this.showItem('documentmenu', show);
 		this.showItem('documentmenubreak', show);
@@ -466,7 +466,7 @@ class TopToolbar extends JSDialog.Toolbar {
 
 				const toolbarWrapper = document.getElementById('toolbar-wrapper');
 				if (toolbarWrapper) toolbarWrapper.classList.add('spreadsheet');
-				if (window.mode.isTablet()) {
+				if (window.mode.tabletView()) {
 					$(this.map.options.documentContainer).addClass('tablet');
 					if (toolbarWrapper) toolbarWrapper.classList.add('tablet');
 				}
@@ -549,9 +549,9 @@ class TopToolbar extends JSDialog.Toolbar {
 		if (this.map['wopi']) {
 			var hideSave = this.map['wopi'].HideSaveOption || e.detail.perm !== 'edit';
 			this.showItem('save', !hideSave && this.map.uiManager.isButtonVisible('save'));
-			if (window.mode.isDesktop() && hideSave && this.map['wopi'].HidePrintOption) {
+			if (window.mode.desktopView() && hideSave && this.map['wopi'].HidePrintOption) {
 				this.showItem('savebreak', false);
-			} else if (window.mode.isDesktop()) {
+			} else if (window.mode.desktopView()) {
 				this.showItem('savebreak', true);
 			}
 		}
@@ -570,7 +570,7 @@ class TopToolbar extends JSDialog.Toolbar {
 		// On desktop we only have Save and Print buttons before the first
 		// splitter/break. Hide the splitter if we hid both save and print.
 		// TODO: Apply the same logic to mobile/tablet to avoid beginning with a splitter.
-		if (window.mode.isDesktop() && hideSave && e.HidePrintOption) {
+		if (window.mode.desktopView() && hideSave && e.HidePrintOption) {
 			this.showItem('savebreak', false);
 		}
 

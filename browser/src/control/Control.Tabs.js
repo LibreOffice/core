@@ -217,7 +217,7 @@ window.L.Control.Tabs = window.L.Control.extend({
 				ssTabScroll.setAttribute('role', 'tablist');
 				ssTabScroll.setAttribute('aria-label', _('Sheets'));
 
-				if (!window.mode.isSmallScreenDevice())
+				if (!window.mode.phoneView())
 					ssTabScroll.style.overflowX = 'scroll';
 
 				this._tabsCont.style.display = 'grid';
@@ -270,7 +270,7 @@ window.L.Control.Tabs = window.L.Control.extend({
 					var label = window.L.DomUtil.create('div', '', tab);
 					window.L.DomUtil.create('div', 'lock', tab);
 					window.L.DomUtil.create('div', 'view-indicator', tab);
-					if (window.mode.isSmallScreenDevice() || window.mode.isTablet()) {
+					if (window.mode.phoneView() || window.mode.tabletView()) {
 						(new Hammer(tab, {recognizers: [[Hammer.Press]]}))
 							.on('press', function (j) {
 								return function(e) {
@@ -301,7 +301,7 @@ window.L.Control.Tabs = window.L.Control.extend({
 											window.addEventListener('click', swallowClick, true);
 											window.addEventListener('touchstart', disarmSwallowClick, { capture: true, passive: true });
 										}
-										if (window.mode.isSmallScreenDevice()) {
+										if (window.mode.phoneView()) {
 											window.contextMenuWizard = true;
 											// Build the structure now, so entries that depend on the
 											// pressed tab like "Protect Sheet..." get a valid state.
@@ -319,7 +319,7 @@ window.L.Control.Tabs = window.L.Control.extend({
 						horizScrollPos = tab.offsetLeft;
 					}
 
-					if (!window.mode.isSmallScreenDevice()) {
+					if (!window.mode.phoneView()) {
 						window.L.DomEvent.on(tab, 'dblclick', function(j) {
 							return function() {
 								// window.app.console.err('Double clicked ' + j);
@@ -749,7 +749,7 @@ window.L.Control.Tabs = window.L.Control.extend({
 		if (this._setPartIndex(this._tabForContextMenu)) {
 			return;
 		}
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			this._askProtectSheetPassword();
 			return;
 		}

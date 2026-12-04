@@ -22,7 +22,7 @@ describe('Dispatcher: starting a slideshow', function () {
 	// slideshow presenter, so nobody becomes the leader.
 	function newDispatcher(): Dispatcher {
 		(window.mode as any) = {
-			isSmallScreenDevice: () => false,
+			phoneView: () => false,
 			isInteractivePreview: () => false,
 		};
 		app.map = {

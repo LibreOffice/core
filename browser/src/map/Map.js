@@ -74,7 +74,7 @@ window.L.Map = window.L.Evented.extend({
 		this._initLayout();
 
 		// Start with readonly toolbars on desktop
-		if (window.mode.isDesktop()) {
+		if (window.mode.desktopView()) {
 			window.L.DomUtil.addClass(window.L.DomUtil.get('toolbar-wrapper'), 'readonly');
 		}
 
@@ -155,14 +155,14 @@ window.L.Map = window.L.Evented.extend({
 
 			if (e.detail.perm === 'readonly') {
 				window.L.DomUtil.addClass(this._container.parentElement, 'readonly');
-				if (window.mode.isDesktop() || window.mode.isTablet()) {
+				if (window.mode.desktopView() || window.mode.tabletView()) {
 					window.L.DomUtil.addClass(window.L.DomUtil.get('toolbar-wrapper'), 'readonly');
 				}
 				window.L.DomUtil.addClass(window.L.DomUtil.get('main-menu'), 'readonly');
 				window.L.DomUtil.addClass(window.L.DomUtil.get('presentation-controls-wrapper'), 'readonly');
 			} else {
 				window.L.DomUtil.removeClass(this._container.parentElement, 'readonly');
-				if (window.mode.isDesktop() || window.mode.isTablet()) {
+				if (window.mode.desktopView() || window.mode.tabletView()) {
 					window.L.DomUtil.removeClass(window.L.DomUtil.get('toolbar-wrapper'), 'readonly');
 				}
 				window.L.DomUtil.removeClass(window.L.DomUtil.get('main-menu'), 'readonly');
@@ -175,7 +175,7 @@ window.L.Map = window.L.Evented.extend({
 				this._fireInitComplete('doclayerinit');
 			}
 
-			if (window.mode.isSmallScreenDevice())
+			if (window.mode.phoneView())
 			{
 				document.getElementById('document-container').classList.add('mobile');
 				this.showCalcInputBar();
@@ -420,7 +420,7 @@ window.L.Map = window.L.Evented.extend({
 					commentSection.clearList();
 			}
 
-			if (!window.mode.isSmallScreenDevice())
+			if (!window.mode.phoneView())
 				this.initializeModificationIndicator();
 
 			// We have loaded.

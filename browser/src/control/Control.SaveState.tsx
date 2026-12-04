@@ -78,7 +78,7 @@ class SaveState {
 
   // Function to show the saving status
   showSavingStatus(): void {
-    if (window.mode.isSmallScreenDevice()) return;
+    if (window.mode.phoneView()) return;
 
     if (!this.saveEle) this.initialize();
 
@@ -94,7 +94,7 @@ class SaveState {
 
   // Function to show the saved status
   showSavedStatus(): void {
-    if (window.mode.isSmallScreenDevice()) return;
+    if (window.mode.phoneView()) return;
 
     if (!this.saveEle) this.initialize();
 

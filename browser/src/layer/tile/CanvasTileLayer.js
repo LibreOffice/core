@@ -252,7 +252,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		tileSize: window.tileSize,
 		opacity: 1,
 
-		updateWhenIdle: (window.mode.isSmallScreenDevice() || window.mode.isTablet()),
+		updateWhenIdle: (window.mode.phoneView() || window.mode.tabletView()),
 
 		attribution: null,
 		zIndex: null,
@@ -1656,7 +1656,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		} else {
 			var funcData = JSON.parse(textMsg);
 
-			if (window.mode.isSmallScreenDevice()) {
+			if (window.mode.phoneView()) {
 				this._closeMobileWizard();
 
 				// The formula bar stays on screen with the list, so the typed formula is
@@ -2189,7 +2189,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 
 		// a small screen opens the link from the tap, not from the cursor, and a mouse that
 		// selects text over a link gets the context toolbar when the button comes up
-		if (obj.hyperlink && obj.hyperlink.link && !window.mode.isSmallScreenDevice() &&
+		if (obj.hyperlink && obj.hyperlink.link && !window.mode.phoneView() &&
 			!this._isSelectingWithMouse() &&
 			( !URLPopUpSection.isOpen() || updateCursor || isHyperlinkChanged))
 			URLPopUpSection.showURLPopUP(obj.hyperlink.link, new cool.SimplePoint(app.file.textCursor.rectangle.x1, app.file.textCursor.rectangle.y1));
@@ -4140,7 +4140,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		} else if (this.isImpress()) {
 			// On mobile a resize, such as the on-screen keyboard opening, keeps the
 			// zoom if the user changed it since the last fit.
-			const onMobile = !window.mode.isDesktop();
+			const onMobile = !window.mode.desktopView();
 			const zoomStillFitted = this._impressFitZoom === undefined
 				|| this._map._zoom === this._impressFitZoom;
 			if (onMobile && !recalcFirstFit && !zoomStillFitted)
@@ -4529,8 +4529,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 	},
 
 	_mobileChecksAfterResizeEvent: function(heightIncreased) {
-		const isSmallScreen = window.mode.isSmallScreenDevice();
-		if (!isSmallScreen && !window.mode.isTablet()) return;
+		const isSmallScreen = window.mode.phoneView();
+		if (!isSmallScreen && !window.mode.tabletView()) return;
 
 		// The document area grows when the wizard closes too, so go by the viewport.
 		const viewport = window.visualViewport
@@ -4559,7 +4559,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 
 	_nonDesktopChecksAfterResizeEvent: function(heightIncreased) {
 		// We want to keep cursor visible when we show the keyboard on mobile device or tablet
-		if (!window.mode.isSmallScreenDevice() && !window.mode.isTablet()) return;
+		if (!window.mode.phoneView() && !window.mode.tabletView()) return;
 		if (heightIncreased || !this._map._docLoaded) return;
 
 		if (this.isCalc() &&

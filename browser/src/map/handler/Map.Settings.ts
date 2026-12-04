@@ -213,7 +213,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 		const params: Array<Record<string, any>> = [
 			{ ui_theme: theme },
 			{ lang: window.langParam },
-			{ mobile: window.mode.isSmallScreenDevice() },
+			{ mobile: window.mode.phoneView() },
 			{ access_token: window.accessToken },
 			{ access_token_ttl: window.accessTokenTTL },
 			{ wopi_setting_base_url: window.wopiSettingBaseUrl },

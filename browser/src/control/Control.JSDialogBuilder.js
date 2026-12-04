@@ -380,7 +380,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 	},
 
 	_stressAccessKey: function(element, accessKey) {
-		if (!accessKey || window.mode.isSmallScreenDevice() ||
+		if (!accessKey || window.mode.phoneView() ||
 			window.prefs.getBoolean('accessibilityState'))
 			return;
 

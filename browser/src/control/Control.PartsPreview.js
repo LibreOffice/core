@@ -133,7 +133,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		this._linkPanelSuspended = null;
 		this._addedSectionPart = undefined;
 		this._direction = this.options.allowOrientation ?
-			(!window.mode.isDesktop() && window.L.DomUtil.isPortrait() ? 'x' : 'y') :
+			(!window.mode.desktopView() && window.L.DomUtil.isPortrait() ? 'x' : 'y') :
 			this.options.axis;
 
 		map.on('updateparts', this._updateDisabled, this);
@@ -204,7 +204,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 				// reorder-only drop target, not a slide - keep it out of the listbox
 				frame.setAttribute('aria-hidden', 'true');
 
-				if (window.mode.isDesktop()) {
+				if (window.mode.desktopView()) {
 					window.L.DomUtil.setStyle(frame, 'height', '20px');
 					window.L.DomUtil.setStyle(frame, 'margin', '0em');
 				}
@@ -291,7 +291,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			previewFrame.addClass(addPreviewFrame);
 
 			// re-create scrollbar with new direction
-			this._direction = !window.mode.isDesktop() && !window.mode.isTablet() && window.L.DomUtil.isPortrait() ? 'x' : 'y';
+			this._direction = !window.mode.desktopView() && !window.mode.tabletView() && window.L.DomUtil.isPortrait() ? 'x' : 'y';
 		}
 	},
 
@@ -442,7 +442,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		if (!this._previewInitialized || !this._map.userList)
 			return;
 
-		if (window.mode.isSmallScreenDevice() || window.mode.isInteractivePreview() || this._map.userList.hideUserList())
+		if (window.mode.phoneView() || window.mode.isInteractivePreview() || this._map.userList.hideUserList())
 			return;
 
 		var viewIdsByPart = new Map();
@@ -593,7 +593,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		this._setPreviewLinkMark(img, i);
 		this._setPlaceholder(img, 'previewSmile');
 		img.fetched = false;
-		if (!window.mode.isDesktop()) {
+		if (!window.mode.desktopView()) {
 			(new Hammer(img, {recognizers: [[Hammer.Press]]}))
 				.on('press', function (e) {
 					// The overview slide stays the first slide.
@@ -610,7 +610,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			var part = this._findClickedPart(e.target.parentNode);
 			if (part !== null)
 				var partId = parseInt(part) - 1; // The first part is just a drop-site for reordering.
-			if (!window.mode.isDesktop() && partId === this._map._docLayer._selectedPart && !app.file.fileBasedView) {
+			if (!window.mode.desktopView() && partId === this._map._docLayer._selectedPart && !app.file.fileBasedView) {
 				// if mobile or tab then second tap will open the mobile wizard
 				if (this._map._permission === 'edit') {
 					// Remove selection to get the slide properties in mobile wizard.
@@ -621,7 +621,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 				}
 			} else {
 				this._setPart(e);
-				if (!window.mode.isDesktop()) {
+				if (!window.mode.desktopView()) {
 					// needed so on-screen keyboard doesn't pop up when switching slides,
 					// but would cause PgUp/Down to not work on desktop in slide sorter
 					document.activeElement.blur();
@@ -2017,7 +2017,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			if (this._isPresentationExpanded(id) ||
 			    header._link.slides.indexOf(img._part) <= 0)
 				continue;
-			if (!this._gridMode && window.mode.isDesktop()) {
+			if (!this._gridMode && window.mode.desktopView()) {
 				this._openLinkPanel(header);
 				continue;
 			}
@@ -2074,7 +2074,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 	// maximized grid and the tablet and phone layouts have no panel, and neither has another
 	// tab of the sidebar, such as the navigator.
 	_openLinkPanel: function (header) {
-		if (this._gridMode || !window.mode.isDesktop() || !this._isSorterShown())
+		if (this._gridMode || !window.mode.desktopView() || !this._isSorterShown())
 			return;
 		const link = header._link;
 		if (this._isLinkPanelOn(link.id))
@@ -2447,7 +2447,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 					_('Collapse Presentation') : _('Expand Presentation'),
 				pos: 0,
 			});
-		} else if (window.mode.isDesktop()) {
+		} else if (window.mode.desktopView()) {
 			entries.push({
 				id: 'openInPanel',
 				type: 'comboboxentry',
@@ -4302,7 +4302,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 	// current slide takes the focus where it is, and the sorter does not scroll to it. A click on a
 	// control in the sorter, such as a section header, keeps the focus on that control.
 	_onEmptyAreaClick: function () {
-		if (!window.mode.isDesktop() || !this._previewInitialized || app.file.fileBasedView)
+		if (!window.mode.desktopView() || !this._previewInitialized || app.file.fileBasedView)
 			return;
 		if (this._partsPreviewCont.contains(document.activeElement))
 			return;
@@ -4317,7 +4317,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 	// one a new slide brings, so a focus taken there pulled the keyboard out
 	// of the document after the first Ctrl+M, and the sorter dropped the next.
 	_focusCurrentSlideOnLoad: function () {
-		if (!window.mode.isDesktop())
+		if (!window.mode.desktopView())
 			return;
 
 		var active = document.activeElement;

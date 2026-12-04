@@ -76,7 +76,7 @@ class SearchEditWidget extends EditWidget {
 	}
 
 	private onSearchBlur() {
-		if (window.mode.isSmallScreenDevice()) return;
+		if (window.mode.phoneView()) return;
 
 		window.L.Map.THIS._onGotFocus();
 	}
@@ -120,9 +120,7 @@ class SearchEditWidget extends EditWidget {
 
 	private updateSearchButtons() {
 		var toolbar =
-			window.mode.isSmallScreenDevice() ?
-				app.map.mobileSearchBar
-			:	app.map.statusBar;
+			window.mode.phoneView() ? app.map.mobileSearchBar : app.map.statusBar;
 		if (!toolbar) {
 			console.debug('Cannot find search bar');
 			return;
@@ -132,7 +130,7 @@ class SearchEditWidget extends EditWidget {
 		if (this.edit.input.value === '') {
 			toolbar.enableItem('searchprev', false);
 			toolbar.enableItem('searchnext', false);
-			if (window.mode.isSmallScreenDevice()) {
+			if (window.mode.phoneView()) {
 				toolbar.enableItem('cancelsearch', false);
 			} else {
 				toolbar.showItem('cancelsearch', false);
@@ -140,7 +138,7 @@ class SearchEditWidget extends EditWidget {
 		} else {
 			toolbar.enableItem('searchprev', true);
 			toolbar.enableItem('searchnext', true);
-			if (window.mode.isSmallScreenDevice()) {
+			if (window.mode.phoneView()) {
 				toolbar.enableItem('cancelsearch', true);
 			} else {
 				toolbar.showItem('cancelsearch', true);
@@ -160,7 +158,7 @@ class SearchEditWidget extends EditWidget {
 		this.edit.input.addEventListener('blur', this.onSearchBlur.bind(this));
 
 		const viewport = window.visualViewport;
-		if (window.mode.isSmallScreenDevice() && viewport) {
+		if (window.mode.phoneView() && viewport) {
 			this.lastViewportHeight = viewport.height;
 			this.lastViewportWidth = viewport.width;
 			this.tallestViewportHeight = viewport.height;

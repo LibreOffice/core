@@ -38,7 +38,7 @@ class CompactViewAccessibility {
 	private accessibilityInputElement: HTMLInputElement | null = null;
 
 	public initialize(): void {
-		if (!window.mode.isDesktop()) return;
+		if (!window.mode.desktopView()) return;
 
 		if (!this.initialized) {
 			this.initAccessibilityInputElement();

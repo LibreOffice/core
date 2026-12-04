@@ -241,11 +241,11 @@ class UserList extends window.L.Control {
 			(this.map['wopi'].HideUserList !== null &&
 				this.map['wopi'].HideUserList !== undefined &&
 				$.inArray('true', this.map['wopi'].HideUserList) >= 0) ||
-			(window.mode.isSmallScreenDevice() &&
+			(window.mode.phoneView() &&
 				$.inArray('mobile', this.map['wopi'].HideUserList) >= 0) ||
-			(window.mode.isTablet() &&
+			(window.mode.tabletView() &&
 				$.inArray('tablet', this.map['wopi'].HideUserList) >= 0) ||
-			(window.mode.isDesktop() &&
+			(window.mode.desktopView() &&
 				$.inArray('desktop', this.map['wopi'].HideUserList) >= 0)
 		);
 	}
@@ -426,7 +426,7 @@ class UserList extends window.L.Control {
 		// The list opens while anyone else, or any linked document, reads the
 		// document.
 		if (
-			window.mode.isSmallScreenDevice() ||
+			window.mode.phoneView() ||
 			this.hideUserList() ||
 			(sortedUsers.length === 1 && this.getLinkedViewUsers().length === 0)
 		) {

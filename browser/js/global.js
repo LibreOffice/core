@@ -640,7 +640,7 @@ function showWelcomeSVG() {
 				return false;
 			if (global.keyboard.onscreenKeyboardHint != undefined) return global.keyboard.onscreenKeyboardHint;
 			if (global.keyboard.hardwareKeyboardAttached) return false;
-			return (global.ThisIsAnApp && !global.ThisIsTheEmscriptenApp) || global.mode.isSmallScreenDevice() || global.mode.isTablet();
+			return (global.ThisIsAnApp && !global.ThisIsTheEmscriptenApp) || global.mode.phoneView() || global.mode.tabletView();
 			// It's better to guess that more devices will have an onscreen keyboard than reality,
 			// because calc becomes borderline unusable if you miss a device that pops up an onscreen keyboard which covers
 			// a sizeable portion of the screen

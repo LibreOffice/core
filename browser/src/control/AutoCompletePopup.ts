@@ -37,7 +37,7 @@ abstract class AutoCompletePopup {
 	protected newPopupData: PopupData;
 	protected data: MessageEvent<any>;
 	protected popupId: string;
-	protected isSmallScreenDevice: boolean;
+	protected phoneView: boolean;
 
 	constructor(popupId: string, map: any) {
 		this.map = map;
@@ -61,7 +61,7 @@ abstract class AutoCompletePopup {
 			persistKeyboard: true,
 		} as PopupData;
 
-		this.isSmallScreenDevice = (<any>window).mode.isSmallScreenDevice();
+		this.phoneView = (<any>window).mode.phoneView();
 		this.onAdd();
 		this.map.on('closepopup', this.closePopup, this);
 	}
@@ -111,7 +111,7 @@ abstract class AutoCompletePopup {
 	}
 
 	sendJSON(data: any): void {
-		const fireEvent = this.isSmallScreenDevice ? 'mobilewizard' : 'jsdialog';
+		const fireEvent = this.phoneView ? 'mobilewizard' : 'jsdialog';
 		this.map.fire(fireEvent, {
 			data: data,
 			callback: this.callback.bind(this),

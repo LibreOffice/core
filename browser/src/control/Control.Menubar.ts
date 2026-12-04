@@ -206,7 +206,7 @@ class Menubar extends window.L.Control {
 				{name: _UNO('.uno:GotoPage', 'text'), uno: '.uno:GotoPage'}
 			]},
 			{name: _UNO('.uno:ViewMenu', 'text'), id: 'view', type: 'menu', accessibility: {combination: 'MV'},
-			 menu: (window.mode.isTablet() ? [
+			 menu: (window.mode.tabletView() ? [
 					{name: _('Reset Zoom'), id: 'zoomreset', type: 'action'},
 				] as MenuItem[] : [
 					{name: _UNO('.uno:FullScreen', 'text'), unoid: '.uno:FullScreen', id: 'fullscreen', type: 'action'},
@@ -535,7 +535,7 @@ class Menubar extends window.L.Control {
 				{name: _('Find'), id: 'find', type: 'action', shortcut: 'home-search'}
 			]},
 			{name: _UNO('.uno:ViewMenu', 'presentation'), id: 'view', type: 'menu', accessibility: {combination: 'MV'},
-			 menu: (window.mode.isTablet() ? [
+			 menu: (window.mode.tabletView() ? [
 					{name: _('Reset Zoom'), id: 'zoomreset', type: 'action'},
 				] as MenuItem[] : [
 					{name: _UNO('.uno:FullScreen', 'presentation'), unoid: '.uno:FullScreen', id: 'fullscreen', type: 'action'},
@@ -752,7 +752,7 @@ class Menubar extends window.L.Control {
 				{name: _('Find'), id: 'find', type: 'action', shortcut: 'home-search'}
 			]},
 			{name: _UNO('.uno:ViewMenu', 'presentation'), id: 'view', type: 'menu', accessibility: {combination: 'MV'},
-			 menu: (window.mode.isTablet() ? [
+			 menu: (window.mode.tabletView() ? [
 					{name: _('Reset Zoom'), id: 'zoomreset', type: 'action'},
 				] as MenuItem[] : [
 					{name: _UNO('.uno:FullScreen', 'presentation'), unoid: '.uno:FullScreen', id: 'fullscreen', type: 'action'},
@@ -946,7 +946,7 @@ class Menubar extends window.L.Control {
 				]}
 			]},
 			{name: _UNO('.uno:ViewMenu', 'spreadsheet'), id: 'view', type: 'menu', accessibility: {combination: 'MV'},
-			 menu: (window.mode.isTablet() ? [
+			 menu: (window.mode.tabletView() ? [
 					{name: _('Reset Zoom'), id: 'zoomreset', type: 'action'},
 				] as MenuItem[] : [
 					{name: _UNO('.uno:FullScreen', 'spreadsheet'), unoid: '.uno:FullScreen', id: 'fullscreen', type: 'action'},
@@ -1667,7 +1667,7 @@ class Menubar extends window.L.Control {
 		if (this._menubarCont != null)
 			$('#main-menu-state').after(this._menubarCont);
 
-		if (window.mode.isDesktop()) {
+		if (window.mode.desktopView()) {
 			$('#main-menu-state').attr('type', 'hidden');
 		}
 
@@ -2084,7 +2084,7 @@ class Menubar extends window.L.Control {
 			var pageStyles = e.commandValues['HeaderFooter'];
 			for (var iterator in pageStyles) {
 				style = pageStyles[iterator];
-				if (!window.mode.isSmallScreenDevice()) {
+				if (!window.mode.phoneView()) {
 					$menuHeader.append(this._createUnoMenuItem(_(style), constHeader + encodeURIComponent(style) + constArg, style));
 					$menuFooter.append(this._createUnoMenuItem(_(style), constFooter + encodeURIComponent(style) + constArg, style));
 				} else {
@@ -2127,7 +2127,7 @@ class Menubar extends window.L.Control {
 		this._bindEventIfNotBound('#main-menu', 'click', 'smapi', {self: this}, this._onClicked);
 		this._bindEventIfNotBound('#main-menu', 'keydown', '', {self: this}, this._onKeyDown);
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			$('#main-menu').parent().css('height', '0');
 			$('#toolbar-wrapper').addClass('mobile');
 		}
@@ -2158,12 +2158,12 @@ class Menubar extends window.L.Control {
 					var $menu = $('#main-menu');
 					var $nav = $menu.parent();
 					if ((event.target as HTMLInputElement).checked) {
-						if (!window.mode.isSmallScreenDevice()) {
+						if (!window.mode.phoneView()) {
 							// Surely this code, if it really is related only to the hamburger menu,
 							// will never be invoked on non-mobile browsers? I might be wrong though.
 							// If you notice this logging, please modify this comment to indicate what is
 							// going on.
-							window.app.console.log('======> Assertion failed!? Not window.mode.isSmallScreenDevice()? Control.Menubar.js #1');
+							window.app.console.log('======> Assertion failed!? Not window.mode.phoneView()? Control.Menubar.js #1');
 							$nav.css({height: 'initial', bottom: '38px'});
 							$menu.hide().slideDown(250, () => { $menu.css('display', ''); });
 						} else {
@@ -2174,9 +2174,9 @@ class Menubar extends window.L.Control {
 							$('#toolbar-mobile-back').css('visibility', 'hidden');
 							$('#formulabar').hide();
 						}
-					} else if (!window.mode.isSmallScreenDevice()) {
+					} else if (!window.mode.phoneView()) {
 						// Ditto.
-						window.app.console.log('======> Assertion failed!? Not window.mode.isSmallScreenDevice()? Control.Menubar.js #2');
+						window.app.console.log('======> Assertion failed!? Not window.mode.phoneView()? Control.Menubar.js #2');
 						$menu.show().slideUp(250, () => { $menu.css('display', ''); });
 						$nav.css({height:'', bottom: ''});
 					} else {
@@ -2664,7 +2664,7 @@ class Menubar extends window.L.Control {
 		// On desktop the mobile wizard control is not instantiated, so reuse
 		// the shapes grid the notebookbar opens (the InsertShapesMenu html
 		// popup) as a JSDialog dropdown and center it on screen.
-		if (!window.mode.isSmallScreenDevice()) {
+		if (!window.mode.phoneView()) {
 			var menu = JSDialog.MenuDefinitions.get('InsertShapesMenu');
 			// The html shapes grid handles its own clicks (sends the uno
 			// command and closes the popup), so the dropdown callback is unused.
@@ -2957,7 +2957,7 @@ class Menubar extends window.L.Control {
 			this._executeAction(item);
 		}
 
-		if (!window.mode.isSmallScreenDevice() && $(item).data('id') !== 'insertcomment' && self && this._map)
+		if (!window.mode.phoneView() && $(item).data('id') !== 'insertcomment' && self && this._map)
 			this._map.focus();
 	}
 
@@ -3266,7 +3266,7 @@ class Menubar extends window.L.Control {
 			if (menu[i].hidden == true)
 				$(aItem).css('display', 'none');
 
-			if (menu[i].tablet == false && window.mode.isTablet()) {
+			if (menu[i].tablet == false && window.mode.tabletView()) {
 				$(aItem).css('display', 'none');
 			}
 
@@ -3529,7 +3529,7 @@ class Menubar extends window.L.Control {
 					entries.push({type: 'separator'} as MenuDefinition);
 				continue;
 			}
-			if (item.hidden || (item.tablet === false && window.mode.isTablet()))
+			if (item.hidden || (item.tablet === false && window.mode.tabletView()))
 				continue;
 			if (this._map.isRestrictedUser() && this._map.isRestrictedItem(item))
 				continue;

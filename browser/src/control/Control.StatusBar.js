@@ -56,7 +56,7 @@ class StatusBar extends JSDialog.Toolbar {
 	_updateSpreadsheetDrawVisibility(inDrawContext) {
 		if (this.map.getDocType() !== 'spreadsheet')
 			return;
-		if (!window.mode.isSmallScreenDevice()) {
+		if (!window.mode.phoneView()) {
 			this.showItem('statusdocpos-container', !inDrawContext);
 			this.showItem('rowcolselcount-container', !inDrawContext);
 			this.showItem('statetablecell-container', !inDrawContext);
@@ -135,7 +135,7 @@ class StatusBar extends JSDialog.Toolbar {
 		if (e.count === 0) {
 			this.enableItem('searchprev', false);
 			this.enableItem('searchnext', false);
-			if (window.mode.isSmallScreenDevice()) {
+			if (window.mode.phoneView()) {
 				this.enableItem('cancelsearch', false);
 			} else {
 				this.showItem('cancelsearch', false);
@@ -317,7 +317,7 @@ class StatusBar extends JSDialog.Toolbar {
 			{type: 'customtoolitem',  id: 'notespanel', command: 'notespanel', text: _('Notes'), icon: 'statusbarnotesmode.svg', dataPriority: 9, visible: false,
 				configLabel: _('Notes'), configPeers: ['notespanelbreak']},
 			{type: 'separator', id: 'notespanelbreak', orientation: 'vertical', dataPriority: 9, visible: false},
-		].concat(window.mode.isTablet() ? [] : [
+		].concat(window.mode.tabletView() ? [] : [
 			{type: 'customtoolitem',  id: 'fitwidthzoom-impress', command: 'fitwidthzoom', text: _('Zoom to Fit Slide'), icon: 'pagewidth.svg', dataPriority: 8, visible: false},
 			{type: 'customtoolitem', id: 'fitwidthzoom-writer', command: 'fitwidthzoom', text: app.LOUtil.canOpenSettings() ? _('Fit the page to the window width. Smart Zoom on open can be toggled in Options under File tab.') : _('Fit the page to the window width.'), icon: 'pagewidth.svg', dataPriority: 8, visible: false },
 			{type: 'customtoolitem',  id: 'zoomreset', command: 'zoomreset', text: _('Reset Zoom'), icon: 'zoomreset.svg', dataPriority: 8},
@@ -505,7 +505,7 @@ class StatusBar extends JSDialog.Toolbar {
 			this.showItem('overview', false);
 			this.showItem('overviewbreak', false);
 
-			if (!window.mode.isSmallScreenDevice()) {
+			if (!window.mode.phoneView()) {
 				this.showItem('statusdocpos-container', true);
 				this.showItem('rowcolselcount-container', true);
 				this.showItem('insertmode-container', true);
@@ -524,7 +524,7 @@ class StatusBar extends JSDialog.Toolbar {
 			this.showItem('overview', false);
 			this.showItem('overviewbreak', false);
 
-			if (!window.mode.isSmallScreenDevice()) {
+			if (!window.mode.phoneView()) {
 				this.showItem('statepagenumber-container', true);
 				this.showItem('statewordcount-container', true);
 				this.showItem('insertmode-container', true);
@@ -543,7 +543,7 @@ class StatusBar extends JSDialog.Toolbar {
 			break;
 
 		case 'presentation':
-			if (!window.mode.isSmallScreenDevice()) {
+			if (!window.mode.phoneView()) {
 				this.showItem('slidestatus-container', true);
 				this.showItem('languagestatus', !app.map.isReadOnlyMode());
 				this.showItem('languagestatusbreak', !app.map.isReadOnlyMode());
@@ -558,7 +558,7 @@ class StatusBar extends JSDialog.Toolbar {
 			}
 			break;
 		case 'drawing':
-			if (!window.mode.isSmallScreenDevice()) {
+			if (!window.mode.phoneView()) {
 				this.showItem('pagestatus-container', true);
 				this.showItem('languagestatus', !app.map.isReadOnlyMode());
 				this.showItem('languagestatusbreak', !app.map.isReadOnlyMode());
@@ -736,7 +736,7 @@ class StatusBar extends JSDialog.Toolbar {
 
 		JSDialog.RefreshScrollables();
 
-		if (!window.mode.isSmallScreenDevice()) {
+		if (!window.mode.phoneView()) {
 			this.showItem('languagestatus', !isReadOnlyMode);
 			this.showItem('languagestatusbreak', !isReadOnlyMode);
 			if (this.map.getDocType() === 'spreadsheet') {

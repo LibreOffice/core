@@ -112,7 +112,7 @@ class CellSelectionMarkers {
 	}
 
 	public static update() {
-		if (window.mode.isDesktop()) return; // Not shown on desktop.
+		if (window.mode.desktopView()) return; // Not shown on desktop.
 
 		if (!this.initiated) return;
 

@@ -103,7 +103,7 @@ describe('SlideImportPane', function () {
 			querySelector: () => null,
 		};
 		(globalThis as any).document = { getElementById: () => element };
-		(globalThis as any).mode = { isSmallScreenDevice: () => false };
+		(globalThis as any).mode = { phoneView: () => false };
 		(app as any).socket = {
 			sendMessage: (m: string) => sent.push(m),
 			pngDataUrl: () => 'data:',

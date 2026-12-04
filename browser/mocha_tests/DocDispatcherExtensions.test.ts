@@ -15,7 +15,7 @@ describe('Dispatcher ext: routing', function () {
 	// _extensions is what the ext: branch actually reads.
 	function newDispatcher(): Dispatcher {
 		(window.mode as any) = {
-			isSmallScreenDevice: () => false,
+			phoneView: () => false,
 			isInteractivePreview: () => false,
 		};
 		app.map = {

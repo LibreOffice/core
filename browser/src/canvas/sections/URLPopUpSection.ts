@@ -284,7 +284,7 @@ class URLPopUpSection extends HTMLObjectSection {
 	}
 
 	public static showURLPopUP(url: string, documentPosition: cool.SimplePoint, linkPosition?: cool.SimplePoint, linkIsClientSide?: boolean) {
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			HyperlinkWizard.show(url, linkPosition, linkIsClientSide);
 			return;
 		}

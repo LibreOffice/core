@@ -85,7 +85,7 @@ window.L.Control.LokDialog = window.L.Control.extend({
 			var newY = target.initialState.startY + ev.deltaY;
 
 			// Don't allow to put dialog outside the view
-			if (window.mode.isDesktop() &&
+			if (window.mode.desktopView() &&
 				(newX < -target.width/2 || newY < -target.height/2
 				|| newX > window.innerWidth - target.width/2
 				|| newY > window.innerHeight - target.height/2)) {
@@ -305,7 +305,7 @@ window.L.Control.LokDialog = window.L.Control.extend({
 		}
 
 		if (e.action === 'created') {
-			if ((e.winType === 'dialog' || e.winType === 'dropdown') && !window.mode.isSmallScreenDevice()) {
+			if ((e.winType === 'dialog' || e.winType === 'dropdown') && !window.mode.phoneView()) {
 				// When left/top are invalid, the dialog shows in the center.
 				this._launchDialog(e.id, left, top, width, height, e.title, null, e.unique_id);
 			} else if (e.winType === 'child' || e.winType === 'tooltip') {
@@ -351,7 +351,7 @@ window.L.Control.LokDialog = window.L.Control.extend({
 		}
 
 		// We don't want dialogs on smartphones, only calc input window is allowed
-		if (window.mode.isSmallScreenDevice())
+		if (window.mode.phoneView())
 			return;
 
 		if (e.action === 'invalidate') {
@@ -685,7 +685,7 @@ window.L.Control.LokDialog = window.L.Control.extend({
 	},
 
 	_postLaunch: function(id, panelContainer, panelCanvas) {
-		if (window.mode.isDesktop()) {
+		if (window.mode.desktopView()) {
 			this._setupWindowEvents(id, panelCanvas/*, dlgInput*/);
 		}
 
@@ -751,7 +751,7 @@ window.L.Control.LokDialog = window.L.Control.extend({
 		var offsetX = 0;
 		var offsetY = 0;
 
-		if ((window.mode.isSmallScreenDevice() || window.mode.isTablet()) && width > window.screen.width) {
+		if ((window.mode.phoneView() || window.mode.tabletView()) && width > window.screen.width) {
 			ratio = window.screen.width / (width + 40);
 			offsetX = -(width - window.screen.width) / 2;
 			offsetY = -(height - window.screen.height) / 2;
@@ -773,7 +773,7 @@ window.L.Control.LokDialog = window.L.Control.extend({
 
 		// on mobile, force the positioning to the top, so that it is not
 		// covered by the virtual keyboard
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			$(dialogContainer).dialog('option', 'position', { my: 'center top', at: 'center top', of: '#document-container' });
 			transformation.origin = 'center top';
 			transformation.translate.y = 0;

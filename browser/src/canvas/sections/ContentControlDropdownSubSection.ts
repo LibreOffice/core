@@ -36,7 +36,7 @@ class ContentControlDropdownSubSection extends HTMLObjectSection {
 		builder: any,
 	): boolean {
 		var fireEvent: string = 'jsdialog';
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			fireEvent = 'mobilewizard';
 		}
 		var closeDropdownJson = {
@@ -172,7 +172,7 @@ class ContentControlDropdownSubSection extends HTMLObjectSection {
 			this.showDatePicker();
 		} else if (this.sectionProperties.json.items) {
 			var fireEvent: string = 'jsdialog';
-			if ((<any>window).mode.isSmallScreenDevice()) {
+			if ((<any>window).mode.phoneView()) {
 				fireEvent = 'mobilewizard';
 			}
 			app.map.fire(fireEvent, {

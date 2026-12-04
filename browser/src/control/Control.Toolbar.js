@@ -694,7 +694,7 @@ function insertShapes(shapeType, grid = document.getElementsByClassName('inserts
 
 	grid.classList.add(shapeType);
 
-	if (window.mode.isDesktop() || window.mode.isTablet())
+	if (window.mode.desktopView() || window.mode.tabletView())
 		grid.style.marginBottom = '0px';
 
 	if (grid.firstChild)
@@ -1017,7 +1017,7 @@ function onWopiProps(e) {
 }
 
 function processStateChangedCommand(commandName, state) {
-	var toolbar = window.mode.isSmallScreenDevice() ? app.map.mobileBottomBar : app.map.topToolbar;
+	var toolbar = window.mode.phoneView() ? app.map.mobileBottomBar : app.map.topToolbar;
 	if (!toolbar)
 		return;
 
@@ -1197,7 +1197,7 @@ function onCommandResult(e) {
 }
 
 function onUpdatePermission(e) {
-	var toolbar = window.mode.isSmallScreenDevice() ? app.map.mobileBottomBar : app.map.topToolbar;
+	var toolbar = window.mode.phoneView() ? app.map.mobileBottomBar : app.map.topToolbar;
 	if (toolbar) {
 		// always enabled items
 		var enabledButtons = ['closemobile', 'undo', 'redo', 'fold'];
@@ -1224,7 +1224,7 @@ function onUpdatePermission(e) {
 			}
 		}
 
-		if (window.mode.isDesktop())
+		if (window.mode.desktopView())
 			return;
 
 		const toolbarMobileBack = document.getElementById('toolbar-mobile-back');
@@ -1304,7 +1304,7 @@ function setupToolbar(e) {
 
 	map.on('search', function (e) {
 		var searchInput = window.L.DomUtil.get('search-input');
-		var toolbar = window.mode.isSmallScreenDevice() ? app.map.mobileSearchBar: app.map.statusBar;
+		var toolbar = window.mode.phoneView() ? app.map.mobileSearchBar: app.map.statusBar;
 		if (!toolbar) {
 			console.debug('Cannot find search bar');
 			return;
@@ -1312,7 +1312,7 @@ function setupToolbar(e) {
 		if (e.count === 0) {
 			toolbar.enableItem('searchprev', false);
 			toolbar.enableItem('searchnext', false);
-			if (window.mode.isSmallScreenDevice()) {
+			if (window.mode.phoneView()) {
 				toolbar.enableItem('cancelsearch', false);
 			} else {
 				toolbar.showItem('cancelsearch', false);
@@ -1345,7 +1345,7 @@ function setupToolbar(e) {
 		if (strTwips && strTwips.length > 7)
 			linkPosition = new cool.SimplePoint(parseInt(strTwips[6]), parseInt(strTwips[7]));
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			HyperlinkWizard.show(e.url, linkPosition);
 		} else if (strTwips) {
 			URLPopUpSection.showURLPopUP(e.url, new cool.SimplePoint(parseInt(strTwips[6]), parseInt(strTwips[1])), linkPosition);
@@ -1359,7 +1359,7 @@ function setupToolbar(e) {
 	map.on('commandresult', onCommandResult);
 
 	const closebuttonwrapper = Util.getElementOrWarn('closebuttonwrapper');
-	if (map.options.wopi && window.L.Params.closeButtonEnabled && !window.mode.isSmallScreenDevice()) {
+	if (map.options.wopi && window.L.Params.closeButtonEnabled && !window.mode.phoneView()) {
 		if (closebuttonwrapper) closebuttonwrapper.style.display = 'flex';
 		var button = window.L.DomUtil.get('closebutton');
 		if (button) {
@@ -1372,7 +1372,7 @@ function setupToolbar(e) {
 		if (closebuttonwrapper) closebuttonwrapper.style.display = 'none';
 		const closebuttonwrapperseparator = document.getElementById('closebuttonwrapperseparator');
 		if (closebuttonwrapperseparator) closebuttonwrapperseparator.style.display = 'none';
-	} else if (window.L.Params.closeButtonEnabled && !window.mode.isSmallScreenDevice()) {
+	} else if (window.L.Params.closeButtonEnabled && !window.mode.phoneView()) {
 		if (closebuttonwrapper) closebuttonwrapper.style.display = 'flex';
 	}
 

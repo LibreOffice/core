@@ -1606,7 +1606,7 @@ class ShapeHandlesSection extends CanvasSectionObject {
 
 		app.map._textInput.cancelKeyboardRequest();
 
-		if (!(<any>window).mode.isDesktop() && app.file.textCursor.visible)
+		if (!(<any>window).mode.desktopView() && app.file.textCursor.visible)
 			app.map.focus(true);
 
 		// Capture position for the timer callback.
@@ -1667,7 +1667,7 @@ class ShapeHandlesSection extends CanvasSectionObject {
 	}
 
 	onDoubleClick(point: cool.SimplePoint, e: MouseEvent): void {
-		if (!(<any>window).mode.isDesktop())
+		if (!(<any>window).mode.desktopView())
 			app.map._textInput.requestKeyboardWhenCaretAppears();
 
 		// Cancel the pending click - a double-click replaces it.

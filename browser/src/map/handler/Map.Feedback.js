@@ -121,7 +121,7 @@ window.L.Map.Feedback = window.L.Handler.extend({
 		var doctypeColor = getComputedStyle(document.body).getPropertyValue('--doc-type');
 
 
-		var params = [{ mobile : window.mode.isSmallScreenDevice() },
+		var params = [{ mobile : window.mode.phoneView() },
 			      { cssvar : cssVar},
 			      { doctypecolor : doctypeColor },
 			      { wsdhash : window.app.socket.WSDServer.Hash },

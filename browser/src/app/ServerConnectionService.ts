@@ -142,7 +142,7 @@ class ServerConnectionService {
 			window.zoteroEnabled &&
 			zoteroAPIKey &&
 			!zoteroPlugin &&
-			!window.mode.isSmallScreenDevice()
+			!window.mode.phoneView()
 		) {
 			app.console.debug('ServerConnectionService: initialize Zotero plugin');
 
@@ -209,10 +209,7 @@ class ServerConnectionService {
 		// panels to set up.
 		if (window.coolParams.get('welcome')) return;
 
-		if (
-			!window.mode.isSmallScreenDevice() &&
-			!window.mode.isInteractivePreview()
-		) {
+		if (!window.mode.phoneView() && !window.mode.isInteractivePreview()) {
 			// show zotero items if needed
 			const zoteroItems = [
 				'zoteroaddeditbibliography',

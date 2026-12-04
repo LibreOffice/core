@@ -39,7 +39,7 @@ JSDialog.pushButton = function (
 	}
 
 	const wrapperClass =
-		window.mode.isSmallScreenDevice() ? '' : 'd-flex justify-content-center';
+		window.mode.phoneView() ? '' : 'd-flex justify-content-center';
 
 	const wrapper = window.L.DomUtil.create(
 		'div',

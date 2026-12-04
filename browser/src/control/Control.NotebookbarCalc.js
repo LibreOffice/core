@@ -1638,7 +1638,7 @@ window.L.Control.NotebookbarCalc = window.L.Control.NotebookbarWriter.extend({
 				'name':_('Zoom'),
 				'accessibility': { focusBack: true,	combination: 'FS', de: null },
 				'children' : [
-					(window.mode.isTablet()) ?
+					(window.mode.tabletView()) ?
 						{
 							'id': 'closemobile',
 							'type': 'bigcustomtoolitem',

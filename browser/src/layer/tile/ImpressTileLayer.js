@@ -32,7 +32,7 @@ window.L.ImpressTileLayer = window.L.CanvasTileLayer.extend({
 		// first, until the server confirms them.
 		this._pendingPartPicks = [];
 		// If this is mobile view, we we'll change the layout position of 'presentation-controls-wrapper'.
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			this._putPCWOutsideFlex();
 		}
 
@@ -44,7 +44,7 @@ window.L.ImpressTileLayer = window.L.CanvasTileLayer.extend({
 			autoUpdate: !welcome,
 		});
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			this._addButton = window.L.control.mobileSlide();
 			window.L.DomUtil.addClass(
 				window.L.DomUtil.get('mobile-edit-button'),
@@ -62,8 +62,7 @@ window.L.ImpressTileLayer = window.L.CanvasTileLayer.extend({
 		// On small-screen devices and tablets, Permission.js sets the UI in read-only mode
 		// until the user taps #mobile-edit-button. Start in fileBasedView so the user gets
 		// endless slide scrolling while viewing.
-		var mobileViewing =
-			window.mode.isSmallScreenDevice() || window.mode.isTablet();
+		var mobileViewing = window.mode.phoneView() || window.mode.tabletView();
 		if (app.file.readOnly || mobileViewing) app.file.fileBasedView = true;
 
 		this._partHeightTwips = 0; // Single part's height.
@@ -315,7 +314,7 @@ window.L.ImpressTileLayer = window.L.CanvasTileLayer.extend({
 
 		var mobileEditButton = document.getElementById('mobile-edit-button');
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			if (window.L.DomUtil.isPortrait()) {
 				this._putPCWOutsideFlex();
 				if (mobileEditButton) mobileEditButton.classList.add('portrait');
@@ -365,7 +364,7 @@ window.L.ImpressTileLayer = window.L.CanvasTileLayer.extend({
 	},
 
 	onUpdatePermission: function (e) {
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			if (e.detail.perm === 'edit') {
 				this._addButton.addTo(this._map);
 			} else {
@@ -377,7 +376,7 @@ window.L.ImpressTileLayer = window.L.CanvasTileLayer.extend({
 		// during the read-only UI phase. Flip back to partBasedView when the user enters
 		// edit mode
 		if (app.file.readOnly) return;
-		var mobile = window.mode.isSmallScreenDevice() || window.mode.isTablet();
+		var mobile = window.mode.phoneView() || window.mode.tabletView();
 		if (!mobile) return;
 
 		if (e.detail.perm === 'edit' && app.file.fileBasedView)

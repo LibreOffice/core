@@ -110,11 +110,7 @@ class Mention extends AutoCompletePopup {
 
 		const isMobileCommentActive = commentSection?.isMobileCommentActive();
 		const mobileCommentModalId = commentSection?.getMobileCommentModalId();
-		if (
-			entries.length === 0 &&
-			this.isSmallScreenDevice &&
-			isMobileCommentActive
-		) {
+		if (entries.length === 0 && this.phoneView && isMobileCommentActive) {
 			const control = this.getTreeJSON();
 			control.hideIfEmpty = true;
 			const data = this.getPopupJSON(control, { x: 0, y: 0 });
@@ -206,7 +202,7 @@ class Mention extends AutoCompletePopup {
 		if (!mentionPopup) return;
 
 		this.map.jsdialog.focusToLastElement(this.popupId);
-		if (this.isSmallScreenDevice) {
+		if (this.phoneView) {
 			const commentSection = app.sectionContainer.getSectionWithName(
 				app.CSections.CommentList.name,
 			);

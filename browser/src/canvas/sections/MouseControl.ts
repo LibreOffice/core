@@ -1429,7 +1429,7 @@ class MouseControl extends CanvasSectionObject {
 	// A tap outside the open wizard only puts it away, so the cursor stays and a format picked
 	// with nothing selected still applies to the next typed text. A snackbar passes it on.
 	private wizardTakesTheTap(): boolean {
-		if ((<any>window).mode.isDesktop()) return false;
+		if ((<any>window).mode.desktopView()) return false;
 		const wizard = app.map.uiManager.mobileWizard;
 		if (!wizard || !wizard.isOpen()) return false;
 		const element = document.getElementById('mobile-wizard');
@@ -1450,7 +1450,7 @@ class MouseControl extends CanvasSectionObject {
 		this.refreshPosition(point);
 		this.clickCount++;
 
-		if (!(<any>window).mode.isDesktop()) app.map.fire('closemobilewizard');
+		if (!(<any>window).mode.desktopView()) app.map.fire('closemobilewizard');
 
 		// Right click is not supported. And click event doesn't have "buttons" property set. Safe to set it here to default.
 		let buttons = app.LOButtons.left;
@@ -1523,7 +1523,7 @@ class MouseControl extends CanvasSectionObject {
 
 		if (this.clickTimer) {
 			app.timerRegistry.clearTimeout(this.clickTimer);
-			if (this.clickCount === 2 && !(<any>window).mode.isDesktop())
+			if (this.clickCount === 2 && !(<any>window).mode.desktopView())
 				app.map._textInput.requestKeyboardWhenCaretAppears();
 		} else {
 			app.map._textInput.cancelKeyboardRequest();
@@ -1547,7 +1547,7 @@ class MouseControl extends CanvasSectionObject {
 
 			// For future: Here, we are checking the window size to determine the view mode, we can also check the event type (touch/click).
 			app.map.focus(
-				(<any>window).mode.isDesktop() ?
+				(<any>window).mode.desktopView() ?
 					undefined
 				:	this.getMobileKeyboardVisibility(),
 			);
@@ -1601,7 +1601,7 @@ class MouseControl extends CanvasSectionObject {
 		);
 
 		app.map.focus(
-			(<any>window).mode.isDesktop() ?
+			(<any>window).mode.desktopView() ?
 				undefined
 			:	this.getMobileKeyboardVisibility(),
 		);

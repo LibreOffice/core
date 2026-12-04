@@ -40,7 +40,7 @@ class JSDialogMessageRouter {
 				// On a small screen the message box opens as a panel whose title already names
 				// the kind of message, so the box shows no icon there.
 				const asset =
-					window.mode.isSmallScreenDevice() ?
+					window.mode.phoneView() ?
 						undefined
 					:	JSDialogMessageRouter.messageImages[child.id];
 				if (asset)
@@ -114,7 +114,7 @@ class JSDialogMessageRouter {
 		if (msgData.jsontype === 'popup') return;
 
 		// re/create component
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			// allow to use desktop's JSDialog component to show dropdowns
 			if (
 				msgData.type === 'dropdown' ||

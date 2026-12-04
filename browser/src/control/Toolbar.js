@@ -936,18 +936,18 @@ window.L.Map.include({
 	},
 
 	cancelSearch: function() {
-		var toolbar = window.mode.isSmallScreenDevice() ? app.map.mobileSearchBar: app.map.statusBar;
+		var toolbar = window.mode.phoneView() ? app.map.mobileSearchBar: app.map.statusBar;
 		var searchInput = window.L.DomUtil.get('search-input');
 		app.searchService.resetSelection();
 		if (toolbar) {
-			if (!window.mode.isSmallScreenDevice()) {
+			if (!window.mode.phoneView()) {
 				toolbar.showItem('cancelsearch', false);
 			}
 			toolbar.enableItem('searchprev', false);
 			toolbar.enableItem('searchnext', false);
 		}
 		searchInput.value = '';
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			searchInput.focus();
 			toolbar.enableItem('cancelsearch', false);
 			return;
@@ -1009,7 +1009,7 @@ window.L.Map.include({
 	},
 
 	onFormulaBarFocus: function() {
-		if (window.mode.isSmallScreenDevice() === true) {
+		if (window.mode.phoneView() === true) {
 			var mobileTopBar = this.mobileTopBar;
 			mobileTopBar.showItem('undo', false);
 			mobileTopBar.showItem('redo', false);
@@ -1027,7 +1027,7 @@ window.L.Map.include({
 	onFormulaBarBlur: function() {
 		var map = this;
 
-		if (window.mode.isSmallScreenDevice() && this.isEditMode()) {
+		if (window.mode.phoneView() && this.isEditMode()) {
 			var mobileTopBar = map.mobileTopBar;
 			mobileTopBar.showItem('cancelformula', false);
 			mobileTopBar.showItem('acceptformula', false);

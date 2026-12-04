@@ -219,7 +219,7 @@ class SlideImportPane {
   private isAvailable(): boolean {
     return (
       this.map.getDocType() === 'presentation' &&
-      !window.mode.isSmallScreenDevice() &&
+      !window.mode.phoneView() &&
       this.map.isEditMode()
     );
   }

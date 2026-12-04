@@ -60,7 +60,7 @@ window.L.Map.include({
 			if (window.mode.isInteractivePreview()) {
 				return;
 			}
-			if (!window.mode.isSmallScreenDevice()) {
+			if (!window.mode.phoneView()) {
 				app.map.statusBar.showSigningItem(statusIcon, statusText);
 
 				// If requested, show the signatures, now that the sign status

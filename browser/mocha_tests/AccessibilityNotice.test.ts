@@ -15,7 +15,7 @@ describe('Accessibility statement notice', function () {
 
 	beforeEach(function () {
 		installFakeClock();
-		window.mode = { isSmallScreenDevice: () => true } as any;
+		window.mode = { phoneView: () => true } as any;
 		window.sanitizeUrl = (url: string) => url;
 	});
 

@@ -86,7 +86,7 @@ class FormulaBar {
 	}
 
 	createFormulabar(text) {
-		if (!window.mode.isSmallScreenDevice()) {
+		if (!window.mode.phoneView()) {
 			this.data = [
 				{
 					id: 'formulabar-buttons-toolbox',

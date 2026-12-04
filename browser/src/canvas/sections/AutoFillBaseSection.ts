@@ -38,7 +38,7 @@ class AutoFillBaseSection extends CanvasSectionObject {
 	}
 
 	public onInitialize() {
-		if ((<any>window).mode.isDesktop()) {
+		if ((<any>window).mode.desktopView()) {
 			this.size = [Math.round(6 * app.dpiScale), Math.round(6 * app.dpiScale)];
 		} else {
 			this.size = [
@@ -66,7 +66,7 @@ class AutoFillBaseSection extends CanvasSectionObject {
 
 	protected setMarkerPosition() {
 		var center: number = 0;
-		if (!(<any>window).mode.isDesktop()) {
+		if (!(<any>window).mode.desktopView()) {
 			Util.ensureValue(app.calc.cellCursor.rectangle);
 			center = app.calc.cellCursor.rectangle.pWidth * 0.5;
 		}
@@ -173,7 +173,7 @@ class AutoFillBaseSection extends CanvasSectionObject {
 	// width so it sits visually under the cell. Core's autofill hit-test is at
 	// the cell's bottom-right corner, so undo that shift before posting events.
 	private adjustForMobileCenterOffset(p: cool.SimplePoint): void {
-		if (!(<any>window).mode.isDesktop()) {
+		if (!(<any>window).mode.desktopView()) {
 			Util.ensureValue(app.calc.cellCursor.rectangle);
 			p.pX += app.calc.cellCursor.rectangle.pWidth * 0.5;
 		}
@@ -231,7 +231,7 @@ class AutoFillBaseSection extends CanvasSectionObject {
 
 		// On mobile the marker is drawn half a cell to the left of the handle, so
 		// shift the point back to the cell corner the engine hit-tests for.
-		if (!(<any>window).mode.isDesktop()) {
+		if (!(<any>window).mode.desktopView()) {
 			Util.ensureValue(app.calc.cellCursor.rectangle);
 			canvasX += app.calc.cellCursor.rectangle.pWidth * 0.5;
 		}

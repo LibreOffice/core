@@ -577,7 +577,7 @@ class NotebookbarAccessibility {
 	};
 
 	initialize() {
-		if (!window.mode.isDesktop() || this.initialized)
+		if (!window.mode.desktopView() || this.initialized)
 			return;
 
 		if (document.body.dataset.userinterfacemode !== 'notebookbar')

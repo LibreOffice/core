@@ -1752,7 +1752,7 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 	},
 
 	getViewTab: function() {
-		var isTablet = window.mode.isTablet();
+		var tabletView = window.mode.tabletView();
 		var zoomOverflowGroup =
 			{
 				'type': 'overflowgroup',
@@ -1815,7 +1815,7 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 		}
 
 		var content = [
-			isTablet ?
+			tabletView ?
 				{
 					'id': 'closemobile',
 					'type': 'bigcustomtoolitem',

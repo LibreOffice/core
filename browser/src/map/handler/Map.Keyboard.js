@@ -1031,7 +1031,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 				// key ignored
 			}
 			else if (ev.type === 'keydown') {
-				if (window.mode.isDesktop()
+				if (window.mode.desktopView()
 					&& keyCode === this.keyCodes.enter
 					&& this._isFormatPaintbrushActiveOnCalcCell()) {
 					this._clickCellCursor();

@@ -611,7 +611,7 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 	getSlideshowTab: function() {
 		const canChooseView = !window.ThisIsAnApp || window.mode.isCODesktop();
 		var content = [
-			window.mode.isTablet() ?
+			window.mode.tabletView() ?
 				{
 					'id': 'closemobile',
 					'type': 'bigcustomtoolitem',

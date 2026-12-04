@@ -242,9 +242,9 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 	// overriden
 	_createTabClick: function(builder, t, tabs, contentDivs, tabIds)
 	{
-		const isDesktop = window.mode.isDesktop();
-		const tooltipCollapsed = isDesktop ? _('Click to expand') : _('Tap to expand');
-		const tooltipExpanded = isDesktop ? _('Click to collapse') : _('Tap to collapse');
+		const desktopView = window.mode.desktopView();
+		const tooltipCollapsed = desktopView ? _('Click to expand') : _('Tap to expand');
+		const tooltipExpanded = desktopView ? _('Click to collapse') : _('Tap to collapse');
 
 
 		var isFileTab = tabIds[t] === 'File-tab-label' || tabIds[t] === 'File';

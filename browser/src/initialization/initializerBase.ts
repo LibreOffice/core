@@ -188,7 +188,7 @@ class InitializerBase {
 		// Match COOL's ai.show_ai_notebookbar default (false).
 		window.showAINotebookbar = false;
 		// Match COOL's zotero.enable default (true). On the desktop the plugin
-		// is still gated on a user-provided API key (and !isSmallScreenDevice)
+		// is still gated on a user-provided API key (and !phoneView)
 		// so this only surfaces the feature where it makes sense.
 		window.zoteroEnabled = true;
 		// Match COOL's document_signing.enable default (true). Without this the
@@ -332,13 +332,13 @@ class InitializerBase {
 		if (window.useIntegrationTheme && theme_name !== '')
 			theme_prefix = theme_name + '/';
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			link.setAttribute('href', this.uriPrefix + 'device-mobile.css');
 			brandingLink.setAttribute(
 				'href',
 				this.brandingUriPrefix + theme_prefix + 'branding-mobile.css',
 			);
-		} else if (window.mode.isTablet()) {
+		} else if (window.mode.tabletView()) {
 			link.setAttribute('href', this.uriPrefix + 'device-tablet.css');
 			brandingLink.setAttribute(
 				'href',

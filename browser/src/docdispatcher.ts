@@ -882,7 +882,7 @@ class Dispatcher {
 		// Save the cell edit. On a small screen the edit is saved with an Enter key
 		// press, so the cell cursor also moves on to the next cell.
 		this.actionsMap['acceptformula'] = function () {
-			if (!window.mode.isSmallScreenDevice()) {
+			if (!window.mode.phoneView()) {
 				app.dispatcher.acceptFormulaInPlace();
 				return;
 			}
@@ -914,7 +914,7 @@ class Dispatcher {
 		};
 
 		this.actionsMap['functiondialog'] = function () {
-			if (window.mode.isSmallScreenDevice() && app.map._functionWizardData) {
+			if (window.mode.phoneView() && app.map._functionWizardData) {
 				app.map._docLayer._closeMobileWizard();
 				app.map._docLayer._openMobileWizard(app.map._functionWizardData);
 				app.map.formulabarSetDirty();
@@ -1704,7 +1704,7 @@ class Dispatcher {
 			this.addImpressAndDrawCommands();
 		}
 
-		if (window.mode.isSmallScreenDevice()) this.addMobileCommands();
+		if (window.mode.phoneView()) this.addMobileCommands();
 	}
 
 	// Save the cell edit and leave the cell cursor on the same cell.

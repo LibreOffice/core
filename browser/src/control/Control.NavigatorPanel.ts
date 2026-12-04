@@ -80,7 +80,7 @@ class NavigatorPanel extends SidebarBase {
 		// for presentation show slide sorter navigation panel unless the user turned it off
 		if (
 			allowedDocTypes.includes(app.map.getDocType()) &&
-			!window.mode.isSmallScreenDevice() &&
+			!window.mode.phoneView() &&
 			this.map.uiManager.isNavigatorPreferred()
 		) {
 			// Navigator panel should be visible and by default we should open slide sorter in case of impress/draw

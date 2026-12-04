@@ -66,7 +66,7 @@ class OnboardingTourController {
 	// Opens the tour whatever the stored preference says, so that the user can ask for it again
 	// once it has been seen. The tour exists on the desktop layout only.
 	start(): void {
-		if (!window.mode.isDesktop()) return;
+		if (!window.mode.desktopView()) return;
 
 		// A popup that was closed without its close callback, as closing every dialog does,
 		// leaves a tour that is no longer on screen. That tour is cleared and a new one
@@ -159,7 +159,7 @@ class OnboardingTourController {
 		// The steps are chosen from what is on screen when the tour starts.
 		if (!this.uiReady || this.isRunning() || this.startTask !== null) return;
 
-		if (!window.mode.isDesktop()) return;
+		if (!window.mode.desktopView()) return;
 
 		// The server can turn the automatic start off. Help > Show Tour still opens the tour.
 		if (!window.enableOnboardingTour) return;

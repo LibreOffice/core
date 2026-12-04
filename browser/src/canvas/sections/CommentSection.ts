@@ -310,7 +310,7 @@ export class Comment extends CanvasSectionObject {
 
 		this.doPendingInitializationInView();
 
-		if (!(<any>window).mode.isSmallScreenDevice())
+		if (!(<any>window).mode.phoneView())
 			document.getElementById('document-container').appendChild(this.sectionProperties.container);
 
 		this.updateEditability();
@@ -356,7 +356,7 @@ export class Comment extends CanvasSectionObject {
 		);
 		window.L.DomEvent.on(this.sectionProperties.container, 'focusout', this.onLostFocus, this);
 
-		var mobileClass = (<any>window).mode.isSmallScreenDevice() ? ' wizard-comment-box': '';
+		var mobileClass = (<any>window).mode.phoneView() ? ' wizard-comment-box': '';
 
 		if (this.sectionProperties.data.trackchange) {
 			this.sectionProperties.wrapper = window.L.DomUtil.create('div', 'cool-annotation-redline-content-wrapper' + mobileClass, this.sectionProperties.container);
@@ -445,7 +445,7 @@ export class Comment extends CanvasSectionObject {
 	// Returns the final (post-clamp) top in canvas-relative CSS px, so a thread's
 	// replies can follow a parent that was clamped to stay in view.
 	public setContainerPos(forceUpdate: boolean, canvasContainerBounds?: DOMRect, left?: number, top?: number): number {
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			return this.renderedPosY;
 		}
 
@@ -1149,7 +1149,7 @@ export class Comment extends CanvasSectionObject {
 		this.cachedIsEdit = false;
 
 		this.positionCalcComment();
-		if (!(<any>window).mode.isSmallScreenDevice()) {
+		if (!(<any>window).mode.phoneView()) {
 			this.sectionProperties.commentListSection.select(this);
 		}
 		this.sectionProperties.container.style.visibility = '';
@@ -1161,7 +1161,7 @@ export class Comment extends CanvasSectionObject {
 	}
 
 	public positionCalcComment(): void {
-		if (!(<any>window).mode.isSmallScreenDevice()) {
+		if (!(<any>window).mode.phoneView()) {
 			const cellSize = this.calcOptimumSizeForCalc()[0];
 			const startX = this.isCalcRTL()
 				? this.myTopLeft[0] - cellSize - this.getCommentWidth() + 3
@@ -1218,7 +1218,7 @@ export class Comment extends CanvasSectionObject {
 			this.showMarker();
 
 		// On mobile, container shouldn't be 'document-container', but it is 'document-container' on initialization. So we hide the comment until comment wizard is opened.
-		if ((<any>window).mode.isSmallScreenDevice() && this.sectionProperties.container.parentElement === document.getElementById('document-container'))
+		if ((<any>window).mode.phoneView() && this.sectionProperties.container.parentElement === document.getElementById('document-container'))
 			this.sectionProperties.container.style.visibility = 'hidden';
 
 		if (cool.CommentSection.commentWasAutoAdded)
@@ -1252,7 +1252,7 @@ export class Comment extends CanvasSectionObject {
 	}
 
 	private hideCalc() {
-		if (!(<any>window).mode.isSmallScreenDevice())
+		if (!(<any>window).mode.phoneView())
 			this.sectionProperties.container.style.visibility = 'hidden';
 		this.sectionProperties.nodeModify.style.display = 'none';
 		this.sectionProperties.nodeReply.style.display = 'none';
@@ -1410,7 +1410,7 @@ export class Comment extends CanvasSectionObject {
 				&& isShown('.uno:PromoteComment'))
 				entries.push({ text: _('Promote to top comment'), type: 'action', id: 'promote', pos: String(pos++) });
 
-			if (docLayer._docType === 'text' && !window.mode.isSmallScreenDevice()) {
+			if (docLayer._docType === 'text' && !window.mode.phoneView()) {
 				const isShownBig = listSection.isShownBig(this);
 				entries.push({
 					text: isShownBig ? _('Show on the side') : _('Open in full view'),
@@ -1419,7 +1419,7 @@ export class Comment extends CanvasSectionObject {
 			}
 
 			if ((docLayer._docType === 'text' || docLayer._docType === 'spreadsheet')
-				&& !window.mode.isSmallScreenDevice())
+				&& !window.mode.phoneView())
 				entries.push({ text: _('Show in navigator'), type: 'action', id: 'showInNavigator', pos: String(pos++) });
 		}
 
@@ -1431,7 +1431,7 @@ export class Comment extends CanvasSectionObject {
 			this.sectionProperties.contextMenu = open;
 		}.bind(this);
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			const menu: any[] = [];
 			entries.forEach((entry: any) => {
 				menu.push({
@@ -1495,7 +1495,7 @@ export class Comment extends CanvasSectionObject {
 
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 	private onMouseClick (e: any): void {
-		if (((<any>window).mode.isSmallScreenDevice() || (<any>window).mode.isTablet())
+		if (((<any>window).mode.phoneView() || (<any>window).mode.tabletView())
 			&& this.map.getDocType() == 'spreadsheet'
 			&& !this.map.uiManager.mobileWizard.isOpen()) {
 			this.hide();
@@ -1506,7 +1506,7 @@ export class Comment extends CanvasSectionObject {
 
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 	public onCommentKeyDown(e: KeyboardEvent): void {
-		if (!(<any>window).mode.isDesktop()) {
+		if (!(<any>window).mode.desktopView()) {
 			return;
 		}
 
@@ -1704,7 +1704,7 @@ export class Comment extends CanvasSectionObject {
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 	public onReplyClick (e: any): void {
 		window.L.DomEvent.stopPropagation(e);
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			this.sectionProperties.data.reply = this.sectionProperties.data.text;
 			this.sectionProperties.commentListSection.saveReply(this);
 		} else {
@@ -2292,7 +2292,7 @@ export class Comment extends CanvasSectionObject {
 		// CanvasSectionContainer fires the onClick event. But since Hammer.js is used for map, it disables the onClick for SectionContainer.
 		// We will use this event as click event on touch devices, until we remove Hammer.js (then this code will be removed from here).
 		// Control.ColumnHeader.js file is not affected by this situation, because map element (so Hammer.js) doesn't cover headers.
-		if (!this.containerObject.isDraggingSomething() && (<any>window).mode.isSmallScreenDevice() || (<any>window).mode.isTablet()) {
+		if (!this.containerObject.isDraggingSomething() && (<any>window).mode.phoneView() || (<any>window).mode.tabletView()) {
 			if (app.map._docLayer._docType === 'presentation' || app.map._docLayer._docType === 'drawing')
 				app.map._docLayer._openCommentWizard(this);
 			this.onMouseEnter();
@@ -2732,7 +2732,7 @@ export class Comment extends CanvasSectionObject {
 	}
 
 	private getActiveEditorElement(): HTMLElement | null {
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			const commentSection = app.sectionContainer.getSectionWithName(
 				app.CSections.CommentList.name,
 			);

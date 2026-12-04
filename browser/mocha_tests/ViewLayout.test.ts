@@ -1452,7 +1452,7 @@ describe('ViewLayout', function () {
 
 			const originalWindowMode = window.mode;
 			(window as any).mode = {
-				isSmallScreenDevice: function () {
+				phoneView: function () {
 					return false;
 				},
 				isInteractivePreview: function () {

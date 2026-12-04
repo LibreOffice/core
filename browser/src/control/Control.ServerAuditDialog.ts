@@ -248,7 +248,7 @@ class ServerAuditDialog {
 		};
 
 		this.map.fire(
-			window.mode.isSmallScreenDevice() ? 'mobilewizard' : 'jsdialog',
+			window.mode.phoneView() ? 'mobilewizard' : 'jsdialog',
 			dialogBuildEvent,
 		);
 	}
@@ -413,7 +413,7 @@ class ServerAuditDialog {
 			},
 		};
 		this.map.fire(
-			window.mode.isSmallScreenDevice() ? 'closemobilewizard' : 'jsdialog',
+			window.mode.phoneView() ? 'closemobilewizard' : 'jsdialog',
 			closeEvent,
 		);
 	}

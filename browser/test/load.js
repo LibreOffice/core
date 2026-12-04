@@ -245,7 +245,7 @@ window.onload = function() {
 		docLoaded = true;
 		console.debug('document loaded' +
 			      ' mobile=' + window.L.Browser.mobile +
-			      ' desktop=' + window.mode.isDesktop() + ' now running\n');
+			      ' desktop=' + window.mode.desktopView() + ' now running\n');
 		setTimeout(async function() {
 			if (bookmark)
 			{

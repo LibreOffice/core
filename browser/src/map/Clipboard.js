@@ -1162,7 +1162,7 @@ window.L.Clipboard = window.L.Class.extend({
 		// A snackbar, not a modal popup, so the cursor can still travel while the copy is
 		// in progress. DisableCopy has a synchronous stub, no fetch, so no indicator there.
 		// On the mobile UI the space is limited, so no indicator there, either.
-		const mobileUI = window.mode.isSmallScreenDevice() || window.mode.isTablet();
+		const mobileUI = window.mode.phoneView() || window.mode.tabletView();
 		const showProgress = !disableCopy && !mobileUI;
 		const progressLabel = _('Copying to clipboard');
 		if (showProgress) {
@@ -1171,7 +1171,7 @@ window.L.Clipboard = window.L.Class.extend({
 
 		// Marker write: put a synchronous stub on the clipboard before the real content.
 		// Desktop browsers only: Safari on mobile does not tolerate an await, then write().
-		if (!disableCopy && window.mode.isDesktop()) {
+		if (!disableCopy && window.mode.desktopView()) {
 			const pendingHtml = this._getCopyPendingStubHtml();
 			const pendingPlain = this._getStubMessage(pendingHtml);
 			const markerItem = copyAsMarkdown
@@ -1731,7 +1731,7 @@ window.L.Clipboard = window.L.Class.extend({
 		var innerDiv = window.L.DomUtil.create('div', '', null);
 		box.insertBefore(innerDiv, box.firstChild);
 
-		if (window.mode.isSmallScreenDevice() || window.mode.isTablet()) {
+		if (window.mode.phoneView() || window.mode.tabletView()) {
 			const p = document.createElement('p');
 			p.textContent = _('Your browser has very limited access to the clipboard, so please use the paste buttons on your on-screen keyboard instead.');
 			innerDiv.appendChild(p);

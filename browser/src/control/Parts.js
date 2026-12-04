@@ -688,7 +688,7 @@ window.L.Map.include({
 				id: 'info-modal-tile-m',
 				type: 'fixedtext',
 				text: _('Show sheets'),
-				hidden: !window.mode.isSmallScreenDevice(),
+				hidden: !window.mode.phoneView(),
 			},
 			{
 				id: 'hidden-parts-container',

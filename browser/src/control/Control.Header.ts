@@ -177,7 +177,7 @@ export class Header extends CanvasSectionObject {
 	}
 
 	private _showHeaderContextMenu(posEl: HTMLElement): void {
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			window.contextMenuWizard = true;
 			const menuData = Object.assign({}, this._menuData);
 			menuData.children = this._menuData.children.filter(

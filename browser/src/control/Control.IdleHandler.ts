@@ -41,7 +41,7 @@ class IdleHandler {
 	getIdleMessage(): string {
 		if (this.map['wopi'] && this.map['wopi'].DisableInactiveMessages) {
 			return '';
-		} else if (window.mode.isDesktop()) {
+		} else if (window.mode.desktopView()) {
 			return _('Idle document - please click to reload and resume editing');
 		} else {
 			return _('Idle document - please tap to reload and resume editing');
@@ -113,7 +113,7 @@ class IdleHandler {
 
 		// Ideally instead of separate isAnyEdit check here, we could check isAnyEdit inside isAnyDialogOpen,
 		// but unfortunately that causes problem in _deactivate and unnecessary 'userinactive' message is sent
-		if (window.mode.isDesktop()
+		if (window.mode.desktopView()
 		&& !this.map.uiManager.isAnyDialogOpen()
 		&& !cool.Comment.isAnyEdit()
 		&& (this.map.formulabar && !this.map.formulabar.hasFocus())
@@ -246,7 +246,7 @@ class IdleHandler {
 			return;
 		}
 
-		if (window.mode.isDesktop() && (!this._active || this.isDimActive())) {
+		if (window.mode.desktopView() && (!this._active || this.isDimActive())) {
 			// A dialog is already dimming the screen and probably
 			// shows an error message. Leave it alone.
 			this._active = false;

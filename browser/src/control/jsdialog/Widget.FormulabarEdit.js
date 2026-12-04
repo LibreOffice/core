@@ -751,7 +751,7 @@ function _formulabarEditControl(parentContainer, data, builder) {
 		textLayer.addEventListener(ev, textSelectionHandler);
 	});
 
-	if (!window.mode.isSmallScreenDevice())
+	if (!window.mode.phoneView())
 		textLayer.addEventListener('contextmenu', textSelectionHandler);
 	else
 		_addLongPressContextMenu(

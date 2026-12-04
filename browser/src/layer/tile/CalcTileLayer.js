@@ -799,7 +799,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		// to the next place where we extend that area
 		// (allow few mobile screens down and right)
 		var limitMargin = mapSizeTwips;
-		if (!window.mode.isDesktop()) {
+		if (!window.mode.desktopView()) {
 			limitMargin.x *= 8;
 			limitMargin.y *= 8;
 		}

@@ -124,7 +124,7 @@ class UIManager extends window.L.Control {
 			map.on('docloaded', this._onDocLoadedForLegacyUnoApiSnackbar, this);
 			app.events.on('updatepermission', this.onUpdatePermission.bind(this));
 
-			if (window.mode.isSmallScreenDevice()) {
+			if (window.mode.phoneView()) {
 				window.addEventListener('popstate', this.onGoBack.bind(this));
 
 				// provide entries in the history we can catch to close the app
@@ -293,7 +293,7 @@ class UIManager extends window.L.Control {
 	 */
 	getCurrentMode(): UIMode {
 		// no notebookbar on mobile
-		if (window.mode.isSmallScreenDevice())
+		if (window.mode.phoneView())
 			return 'classic';
 
 		return this.shouldUseNotebookbarMode() ? 'notebookbar' : 'classic';
@@ -524,7 +524,7 @@ class UIManager extends window.L.Control {
 	 */
 	refreshUIAfterThemeChange(): void {
 		// The interactive preview has no menubar or toolbar to repaint.
-		if (!window.mode.isInteractivePreview() && !window.mode.isSmallScreenDevice())
+		if (!window.mode.isInteractivePreview() && !window.mode.phoneView())
 			this.refreshAfterThemeChange();
 
 		// Both app.sectionContainer and app.map._docLayer are absent when a theme
@@ -720,14 +720,14 @@ class UIManager extends window.L.Control {
 			return;
 		}
 		const enableNotebookbar = this.shouldUseNotebookbarMode();
-		const isSmallScreenDevice = window.mode.isSmallScreenDevice();
-		if (isSmallScreenDevice || !enableNotebookbar) {
+		const phoneView = window.mode.phoneView();
+		if (phoneView || !enableNotebookbar) {
 			var menubar = new Menubar();
 			this.map.menubar = menubar;
 			this.map.addControl(menubar);
 		}
 
-		if (!isSmallScreenDevice && !enableNotebookbar)
+		if (!phoneView && !enableNotebookbar)
 			this.map.topToolbar = JSDialog.TopToolbar(this.map);
 
 		this.permissionViewMode = new PermissionViewMode(this.map);
@@ -752,13 +752,13 @@ class UIManager extends window.L.Control {
 		// A presentation holds linked slides on every device.
 		this.map.slideLinks = new SlideLinks(this.map);
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			$('#toolbar-mobile-back').on('click', () => {
 				this.enterReadonlyOrClose();
 			});
 		}
 
-		if (!window.mode.isSmallScreenDevice() && !window.mode.isInteractivePreview()) {
+		if (!window.mode.phoneView() && !window.mode.isInteractivePreview()) {
 			this.map.statusBar = JSDialog.StatusBar(this.map);
 
 			this.map.sidebar = JSDialog.Sidebar(this.map);
@@ -786,7 +786,7 @@ class UIManager extends window.L.Control {
 			this.map.addControl(this.documentNameInput);
 		}
 		this.map.addControl(window.L.control.alertDialog());
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			this.mobileWizard = window.L.control.mobileWizard();
 			this.map.addControl(this.mobileWizard);
 		}
@@ -968,7 +968,7 @@ class UIManager extends window.L.Control {
 			return;
 		}
 
-		var isDesktop = window.mode.isDesktop();
+		var desktopView = window.mode.desktopView();
 		var currentMode = this.getCurrentMode();
 		var enableNotebookbar = currentMode === 'notebookbar' && !app.isReadOnly();
 		var hasShare = this.map.wopi.EnableShare;
@@ -979,7 +979,7 @@ class UIManager extends window.L.Control {
 		if (hasShare)
 			document.body.setAttribute('data-integratorSidebar', 'true');
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			$('#mobile-edit-button').css('display', 'flex');
 			this.map.mobileBottomBar = JSDialog.MobileBottomBar(this.map);
 			this.map.mobileTopBar = JSDialog.MobileTopBar(this.map);
@@ -1017,12 +1017,12 @@ class UIManager extends window.L.Control {
 		}
 
 		if (docType === 'spreadsheet') {
-			this.sheetsBar = JSDialog.SheetsBar(this.map, isDesktop || window.mode.isTablet());
+			this.sheetsBar = JSDialog.SheetsBar(this.map, desktopView || window.mode.tabletView());
 
 			const formulabarRow = document.getElementById('formulabar-row');
 			const spreadsheetToolbar = document.getElementById('spreadsheet-toolbar');
 			spreadsheetToolbar?.classList?.remove('hidden');
-			if (window.mode.isSmallScreenDevice() && formulabarRow && spreadsheetToolbar) {
+			if (window.mode.phoneView() && formulabarRow && spreadsheetToolbar) {
 				document.body.insertBefore(formulabarRow, spreadsheetToolbar);
 				this.setMobileFormulaBarVisible(true);
 			} else {
@@ -1051,7 +1051,7 @@ class UIManager extends window.L.Control {
 			window.L.DomUtil.remove(window.L.DomUtil.get('spreadsheet-toolbar'));
 			// Phones show the slide list alone. Elsewhere the slide toolbar sits under it.
 			$('#presentation-controls-wrapper').css('display',
-				window.mode.isSmallScreenDevice() ? 'block' : 'flex');
+				window.mode.phoneView() ? 'block' : 'flex');
 			this.initializeRuler();
 			this.map.slideShowPresenter = new SlideShow.SlideShowPresenter(this.map, window.enableAccessibility);
 			this.map.presenterConsole = new SlideShow.PresenterConsole(this.map, this.map.slideShowPresenter);
@@ -1073,7 +1073,7 @@ class UIManager extends window.L.Control {
 				this.map.sendUnoCommand('.uno:ShowResolvedAnnotations');
 			this.map.mention = new Mention(this.map);
 
-			if (!window.mode.isSmallScreenDevice()) {
+			if (!window.mode.phoneView()) {
 				// setup quickfind panel
 				this.map.quickFindPanel = JSDialog.QuickFindPanel(this.map);
 				this.map.addControl(this.map.quickFindPanel);
@@ -1097,12 +1097,12 @@ class UIManager extends window.L.Control {
 			}
 		}
 
-		if (this.map.isPresentationOrDrawing() && (isDesktop || window.mode.isTablet())) {
+		if (this.map.isPresentationOrDrawing() && (desktopView || window.mode.tabletView())) {
 			JSDialog.PresentationBar(this.map);
 			this.map.sidebarFromNotebookbar = JSDialog.SidebarFromNotebookbarPanel(this.map);
 			this.map.cleanupSidebar = JSDialog.CleanupSidebar(this.map);
 		}
-		if (window.mode.isTablet() || window.mode.isDesktop()) {
+		if (window.mode.tabletView() || window.mode.desktopView()) {
 			this.map.navigator.initializeNavigator(docType);
 		}
 
@@ -1212,7 +1212,7 @@ class UIManager extends window.L.Control {
 	 * empty unless the deployment sets one, and then there is nothing to say.
 	 */
 	showAccessibilityStatementNotice(): void {
-		if (!window.mode.isSmallScreenDevice()) return;
+		if (!window.mode.phoneView()) return;
 
 		const url = window.accessibilityStatementUrl;
 		if (!url) return;
@@ -1269,7 +1269,7 @@ class UIManager extends window.L.Control {
 		this.sendToggleCommandFor('.uno:SpellOnline', this.getBooleanDocTypePref('spellOnline', docType !== 'spreadsheet'));
 
 		if (lateComponentsRestored) return;
-		if (!window.mode.isDesktop() || window.mode.isInteractivePreview()) return;
+		if (!window.mode.desktopView() || window.mode.isInteractivePreview()) return;
 
 		if (this.map.navigator) {
 			const show = this.isNavigatorPreferred();
@@ -1333,7 +1333,7 @@ class UIManager extends window.L.Control {
 	 * whether the sidebar is shown.
 	 */
 	initializeNavigator(): void {
-		if (!window.mode.isDesktop()) return;
+		if (!window.mode.desktopView()) return;
 
 		// A presentation or drawing opens the panel on its slide list as the
 		// document layer starts, and the navigator in it is opened on request.
@@ -1358,7 +1358,7 @@ class UIManager extends window.L.Control {
 	/// The notes pane opens on load on a desktop, in edit mode, while the view shows slides
 	/// rather than the handout page.
 	private canOpenNotesPanelOnLoad(): boolean {
-		if (!this.map.notesPanel || !window.mode.isDesktop()) return false;
+		if (!this.map.notesPanel || !window.mode.desktopView()) return false;
 		return this.map.isEditMode() && !(app.impress && app.impress.notesMode);
 	}
 
@@ -1367,7 +1367,7 @@ class UIManager extends window.L.Control {
 	 * document loads, on the properties deck or on a deck saved as open.
 	 */
 	private sidebarOpensOnLoad(): boolean {
-		if (!window.mode.isDesktop() || window.mode.isInteractivePreview()) return false;
+		if (!window.mode.desktopView() || window.mode.isInteractivePreview()) return false;
 		if (app.file.disableSidebar || this.map.isReadOnlyMode()) return false;
 		if (!this.getBooleanDocTypePref('ShowSidebar', true)) return false;
 
@@ -1429,7 +1429,7 @@ class UIManager extends window.L.Control {
 		let sidebarRequested = false;
 
 		// Hide the sidebar on start if saved state or UIDefault is set.
-		if (window.mode.isDesktop() && !window.mode.isInteractivePreview()) {
+		if (window.mode.desktopView() && !window.mode.isInteractivePreview()) {
 			var showSidebar = this.getBooleanDocTypePref('ShowSidebar', true);
 			const requestSidebar = () => {
 				app.socket.sendMessage('uno .uno:SidebarShow');
@@ -1453,7 +1453,7 @@ class UIManager extends window.L.Control {
 			else
 				app.socket.sendMessage('uno .uno:SidebarHide');
 		}
-		else if (window.mode.isChromebook() || window.mode.isSmallScreenDevice() || window.mode.isTablet()) {
+		else if (window.mode.isChromebook() || window.mode.phoneView() || window.mode.tabletView()) {
 			// HACK - currently the sidebar shows when loaded,
 			// with the exception of mobile phones & tablets - but
 			// there, it does not show only because they start
@@ -1515,7 +1515,7 @@ class UIManager extends window.L.Control {
 		if (!this.map.isAIConfigured) return;
 		// Every way into the AI Assistant is a notebookbar button, so it is a
 		// desktop feature and there is nothing to open elsewhere.
-		if (!window.mode.isDesktop()) return;
+		if (!window.mode.desktopView()) return;
 
 		this.aiInitialStateApplied = true;
 		this.notebookbar?.impl?.refreshIfChanged();
@@ -1586,7 +1586,7 @@ class UIManager extends window.L.Control {
 	 * Initializes the ruler component.
 	 */
 	initializeRuler(): void {
-		if ((window.mode.isTablet() || window.mode.isDesktop()) && !app.isReadOnly()) {
+		if ((window.mode.tabletView() || window.mode.desktopView()) && !app.isReadOnly()) {
 			var defaultShowRuler = window.mode.isCODesktop();
 			var showRuler = this.getBooleanDocTypePref('ShowRuler', defaultShowRuler);
 			var interactiveRuler = this.map.isEditMode();
@@ -1743,7 +1743,7 @@ class UIManager extends window.L.Control {
 		if (docType === this.map.getDocType())
 			docType = null;
 		const shownType = this.documentNotebookbar ? this.documentNotebookbar.docType : null;
-		if (docType === shownType || !this.notebookbar || window.mode.isSmallScreenDevice())
+		if (docType === shownType || !this.notebookbar || window.mode.phoneView())
 			return;
 
 		const shown = this.isNotebookbarShown();
@@ -1923,7 +1923,7 @@ class UIManager extends window.L.Control {
 	 * @param uiMode - Object containing the new UI mode and additional flags.
 	 */
 	onChangeUIMode(uiMode: UIModeCommand): void {
-		if (window.mode.isSmallScreenDevice())
+		if (window.mode.phoneView())
 			return;
 
 		var currentMode = this.getCurrentMode();
@@ -2070,7 +2070,7 @@ class UIManager extends window.L.Control {
 	 * @param button - Button configuration object.
 	 */
 	insertCustomButton(button: any): void {
-		if (button.tablet === false && window.mode.isTablet())
+		if (button.tablet === false && window.mode.tabletView())
 			return;
 
 		if (this.getCurrentMode() === 'classic')
@@ -2286,7 +2286,7 @@ class UIManager extends window.L.Control {
 		if (!this.isMenubarHidden())
 			return;
 		$('.main-nav').show();
-		if (window.L.Params.closeButtonEnabled && !window.mode.isTablet()) {
+		if (window.L.Params.closeButtonEnabled && !window.mode.tabletView()) {
 			$('#closebuttonwrapper').show();
 			$('#closebuttonwrapperseparator').show();
 		}
@@ -2610,7 +2610,7 @@ class UIManager extends window.L.Control {
 	 * @param e - The event object containing permission details.
 	 */
 	onUpdatePermission(e: any): void {
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			if (e.detail.perm === 'edit') {
 				history.pushState({context: 'app-started'}, 'edit-mode');
 				$('#toolbar-down').show();
@@ -2622,7 +2622,7 @@ class UIManager extends window.L.Control {
 		}
 
 		var enableNotebookbar = this.shouldUseNotebookbarMode();
-		if (enableNotebookbar && !window.mode.isSmallScreenDevice()) {
+		if (enableNotebookbar && !window.mode.phoneView()) {
 			if (e.detail.perm === 'edit') {
 				this.removeClassicUI();
 				// Avoid re-refreshing the notebookbar if it is already initialized.
@@ -3153,7 +3153,7 @@ class UIManager extends window.L.Control {
 				id: 'info-modal-tile-m',
 				type: 'fixedtext',
 				text: title,
-				hidden: !window.mode.isSmallScreenDevice()
+				hidden: !window.mode.phoneView()
 			},
 			{
 				id: 'info-modal-label1',
@@ -3246,7 +3246,7 @@ class UIManager extends window.L.Control {
 				id: 'info-modal-tile-m',
 				type: 'fixedtext',
 				text: title,
-				hidden: !window.mode.isSmallScreenDevice()
+				hidden: !window.mode.phoneView()
 			},
 			{
 				id: 'info-modal-label1',
@@ -3350,7 +3350,7 @@ class UIManager extends window.L.Control {
 				id: 'info-modal-tile-m',
 				type: 'fixedtext',
 				text: title,
-				hidden: !window.mode.isSmallScreenDevice()
+				hidden: !window.mode.phoneView()
 			},
 			{
 				id: 'info-modal-label1',
@@ -3412,7 +3412,7 @@ class UIManager extends window.L.Control {
 		cancelCallback?: () => void,
 	): void {
 		var dialogId = this.generateModalId(id);
-		var json = this._modalDialogJSON(id, title, !window.mode.isDesktop(), [
+		var json = this._modalDialogJSON(id, title, !window.mode.desktopView(), [
 			{
 				id: 'info-modal-label1',
 				type: 'fixedtext',
@@ -3485,7 +3485,7 @@ class UIManager extends window.L.Control {
 		callback: (password: string) => void,
 	): void {
 		const dialogId = this.generateModalId(id);
-		const json = this._modalDialogJSON(id, title, !window.mode.isDesktop(), [
+		const json = this._modalDialogJSON(id, title, !window.mode.desktopView(), [
 			{
 				id: 'info-modal-label1',
 				type: 'fixedtext',
@@ -3567,7 +3567,7 @@ class UIManager extends window.L.Control {
 
 		var id = 'infobar' + Math.round(Math.random() * 10);
 		var dialogId = this.generateModalId(id);
-		var json = this._modalDialogJSON(id, ' ', !window.mode.isDesktop(), [
+		var json = this._modalDialogJSON(id, ' ', !window.mode.desktopView(), [
 			{
 				id: dialogId + '-text',
 				type: 'fixedtext',
@@ -3601,7 +3601,7 @@ class UIManager extends window.L.Control {
 			}
 		}]);
 
-		if (!window.mode.isSmallScreenDevice()) {
+		if (!window.mode.phoneView()) {
 			const dialogElement = document.getElementById(dialogId);
 			if (dialogElement != null) {
 				dialogElement.style.marginRight = '0';
@@ -3630,7 +3630,7 @@ class UIManager extends window.L.Control {
 				id:  dialogId + '-title',
 				type: 'fixedtext',
 				text: title,
-				hidden: !window.mode.isSmallScreenDevice()
+				hidden: !window.mode.phoneView()
 			},
 			{
 				id: dialogId + '-label',
@@ -3697,7 +3697,7 @@ class UIManager extends window.L.Control {
 		cancelCallback?: () => void,
 	): void {
 		var dialogId = this.generateModalId(id);
-		var json = this._modalDialogJSON(id, title, !window.mode.isDesktop(), [
+		var json = this._modalDialogJSON(id, title, !window.mode.desktopView(), [
 			{
 				id: 'info-modal-label1',
 				type: 'fixedtext',
@@ -3788,7 +3788,7 @@ class UIManager extends window.L.Control {
 			vertical: false,
 			layoutstyle: 'end'
 		});
-		var json = this._modalDialogJSON(id, '', !window.mode.isDesktop(), children, 'response-ok');
+		var json = this._modalDialogJSON(id, '', !window.mode.desktopView(), children, 'response-ok');
 
 		const responses: any[] = [
 			{id: 'response-ok', func: () => {

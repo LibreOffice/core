@@ -1169,7 +1169,7 @@ class Socket {
 			// add the top toolbar and menubar controls to the map.
 			if (window.prefs.useBrowserSetting) {
 				if (
-					!window.mode.isSmallScreenDevice() &&
+					!window.mode.phoneView() &&
 					this._map.uiManager.getCurrentMode() === 'notebookbar'
 				)
 					this._map.uiManager.removeClassicUI();
@@ -2322,7 +2322,7 @@ class Socket {
 				let reloadMessage = _(
 					'Server is now reachable. We have to refresh the page now.',
 				);
-				if (window.mode.isSmallScreenDevice())
+				if (window.mode.phoneView())
 					reloadMessage = _('Server is now reachable...');
 
 				const reloadFunc = function () {

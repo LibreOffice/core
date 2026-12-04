@@ -248,7 +248,7 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		if (this._showNotebookbar === false)
 			this.hideTabs();
 
-		if (window.mode.isDesktop() || window.mode.isTablet())
+		if (window.mode.desktopView() || window.mode.tabletView())
 			this.createOptionsSection();
 
 		JSDialog.RefreshScrollables();
@@ -900,7 +900,7 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		var shortcutsBar = window.L.DomUtil.create('div', 'notebookbar-shortcuts-bar');
 		$('#main-menu-state').after(shortcutsBar);
 
-		if (window.mode.isDesktop()) {
+		if (window.mode.desktopView()) {
 			$('#main-menu-state').attr('type', 'hidden');
 		}
 

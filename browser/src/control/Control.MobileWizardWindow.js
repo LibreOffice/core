@@ -69,7 +69,7 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 		this.map = map;
 
 		// for the moment, the mobile-wizard is mobile phone only
-		if (!window.mode.isSmallScreenDevice())
+		if (!window.mode.phoneView())
 			return;
 
 		this.content.replaceChildren();

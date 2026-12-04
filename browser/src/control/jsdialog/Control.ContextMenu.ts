@@ -195,7 +195,7 @@ class ContextMenuControl extends JSControl {
 			}
 		}
 
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			const insertCommentEntry = contextMenu['.uno:InsertAnnotation'];
 			if (insertCommentEntry && typeof insertCommentEntry !== 'string')
 				insertCommentEntry.callback = () => app.map.insertComment();
@@ -449,7 +449,7 @@ class ContextMenuControl extends JSControl {
 		this._anchoredObjects = [];
 		if (
 			obj.mouse !== 'false' ||
-			window.mode.isSmallScreenDevice() ||
+			window.mode.phoneView() ||
 			this._editEngine ||
 			GraphicSelection.hasActiveSelection()
 		)
@@ -809,7 +809,7 @@ class ContextMenuControl extends JSControl {
 				}
 
 				if (
-					window.mode.isSmallScreenDevice() &&
+					window.mode.phoneView() &&
 					this.options.mobileDenylist.indexOf(commandName) !== -1
 				)
 					continue;

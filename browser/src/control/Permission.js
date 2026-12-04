@@ -45,7 +45,7 @@ window.L.Map.include({
 		if (hybridPDFOpens)
 			this._hybridPDFOpened = true;
 		const viewOnlyPDF = isPDF && !app.file.isHybridPDF;
-		const mobileLayout = window.mode.isSmallScreenDevice() || window.mode.isTablet();
+		const mobileLayout = window.mode.phoneView() || window.mode.tabletView();
 		if (!viewOnlyPDF && mobileLayout) {
 			button.css('display', 'flex');
 		} else {
@@ -198,7 +198,7 @@ window.L.Map.include({
 		// A small screen gets the choice as a snackbar (as the mobile wizard renders the
 		// dialog's cards without the elements that take the clicks, so the dialog would be
 		// unusable):
-		if (window.mode.isSmallScreenDevice()) {
+		if (window.mode.phoneView()) {
 			this._showLocalEditorsSnackbar(
 				_('A local copy of this document is edited by: {0}')
 					.replace('{0}', names),
@@ -371,7 +371,7 @@ window.L.Map.include({
 		this.options.canTryLock = false; // don't respond to lockfailed anymore
 		$('#mobile-edit-button').hide();
 		this._enterEditMode('edit');
-		if (window.mode.isSmallScreenDevice() || window.mode.isTablet() || window.mode.isCODesktop()) {
+		if (window.mode.phoneView() || window.mode.tabletView() || window.mode.isCODesktop()) {
 			this.fire('editorgotfocus');
 			this.fire('closemobilewizard');
 		}
@@ -402,7 +402,7 @@ window.L.Map.include({
 		// On a retry after a wrong password the button was hidden when edit
 		// mode was first entered. The document is read-only while this prompt
 		// is open, so bring the edit button back.
-		if (window.mode.isSmallScreenDevice() || window.mode.isTablet()) {
+		if (window.mode.phoneView() || window.mode.tabletView()) {
 			const button = $('#mobile-edit-button');
 			button.css('display', 'flex');
 			button.off('click');
@@ -1402,7 +1402,7 @@ window.L.Map.include({
 		this._stopWaitingForLocalEditors();
 		this._closeLocalEditorsSnackbar();
 
-		if ((window.mode.isSmallScreenDevice() || window.mode.isTablet()) && this._textInput && this.getDocType() === 'text') {
+		if ((window.mode.phoneView() || window.mode.tabletView()) && this._textInput && this.getDocType() === 'text') {
 			this._textInput.setSwitchedToEditMode();
 		}
 
@@ -1416,11 +1416,11 @@ window.L.Map.include({
 
 		app.events.fire('updatepermission', {perm : perm});
 
-		if (this._docLayer._docType === 'text' && (window.mode.isSmallScreenDevice() || window.mode.isTablet())) {
+		if (this._docLayer._docType === 'text' && (window.mode.phoneView() || window.mode.tabletView())) {
 			app.activeDocument.activeLayout.applyZoom(10);
 		}
 
-		if (window.ThisIsTheiOSApp && window.mode.isTablet() && this._docLayer._docType === 'spreadsheet')
+		if (window.ThisIsTheiOSApp && window.mode.tabletView() && this._docLayer._docType === 'spreadsheet')
 			this.showCalcInputBar();
 
 		if (

@@ -387,7 +387,7 @@ export class CommentSection extends CanvasSectionObject {
 		this.sectionProperties.reLayout = true;
 
 		// This (commentsAreListed) variable means that comments are shown as a list on the right side of the document.
-		this.sectionProperties.commentsAreListed = (app.map._docLayer._docType === 'text' || app.map._docLayer._docType === 'presentation' || app.map._docLayer._docType === 'drawing') && !(<any>window).mode.isSmallScreenDevice();
+		this.sectionProperties.commentsAreListed = (app.map._docLayer._docType === 'text' || app.map._docLayer._docType === 'presentation' || app.map._docLayer._docType === 'drawing') && !(<any>window).mode.phoneView();
 		this.idIndexMap = new Map<any, number>();
 		this.mobileCommentModalId = this.map.uiManager.generateModalId(this.mobileCommentId);
 		this.annotationMinSize = Number(getComputedStyle(document.documentElement).getPropertyValue('--annotation-min-size'));
@@ -429,7 +429,7 @@ export class CommentSection extends CanvasSectionObject {
 
 		this.backgroundColor = this.containerObject.getClearColor();
 
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			this.setShowSection(false);
 			this.size[0] = 0;
 		}
@@ -453,7 +453,7 @@ export class CommentSection extends CanvasSectionObject {
 
 	public getNavigableComments(): Comment[] {
 		const props = this.sectionProperties;
-		if (props.show === false || !(<any>window).mode.isDesktop())
+		if (props.show === false || !(<any>window).mode.desktopView())
 			return [];
 		const docType = app.map._docLayer._docType;
 		return props.commentList.filter((comment: Comment) => {
@@ -519,7 +519,7 @@ export class CommentSection extends CanvasSectionObject {
 	}
 
 	private checkCollapseState(): void {
-		if (!(<any>window).mode.isSmallScreenDevice() && app.map._docLayer._docType !== 'spreadsheet') {
+		if (!(<any>window).mode.phoneView() && app.map._docLayer._docType !== 'spreadsheet') {
 			if (this.shouldCollapse()) {
 				this.sectionProperties.deflectionOfSelectedComment = 180;
 				this.setCollapsed();
@@ -581,7 +581,7 @@ export class CommentSection extends CanvasSectionObject {
 
 	private checkSize (): void {
 		// When there is no comment || file is a spreadsheet || view type is mobile, we set this section's size to [0, 0].
-		if (app.map._docLayer._docType === 'spreadsheet' || (<any>window).mode.isSmallScreenDevice() || this.sectionProperties.commentList.length === 0)
+		if (app.map._docLayer._docType === 'spreadsheet' || (<any>window).mode.phoneView() || this.sectionProperties.commentList.length === 0)
 		{
 			if (app.map._docLayer._docType === 'presentation' && this.sectionProperties.scrollAnnotation) {
 				this.map.removeControl(this.sectionProperties.scrollAnnotation);
@@ -689,7 +689,7 @@ export class CommentSection extends CanvasSectionObject {
 
 	public keepsSelectedCommentBesideThePage(): boolean {
 		// A small screen shows a comment in the mobile wizard, not beside the page.
-		return !(<any>window).mode.isSmallScreenDevice()
+		return !(<any>window).mode.phoneView()
 			&& app.map._docLayer._docType === 'text'
 			&& (!CommentSection.isMultiColumnLayout()
 				|| app.activeDocument.activeLayout.type === 'ViewLayoutMultiPage')
@@ -739,7 +739,7 @@ export class CommentSection extends CanvasSectionObject {
 	public shouldCollapse (): boolean {
 		if (app.map._docLayer._docType === 'text')
 			return false;
-		if (!this.containerObject.getDocumentAnchorSection() || app.map._docLayer._docType === 'spreadsheet' || (<any>window).mode.isSmallScreenDevice())
+		if (!this.containerObject.getDocumentAnchorSection() || app.map._docLayer._docType === 'spreadsheet' || (<any>window).mode.phoneView())
 			return false;
 		const availableSpace = this.calculateAvailableSpace();
 		/*
@@ -1437,7 +1437,7 @@ export class CommentSection extends CanvasSectionObject {
 			this.navigateAndFocusComment(cool.Comment.isAnyEdit());
 			return;
 		}
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			var avatar = undefined;
 			var author = this.map.getViewName(app.map._docLayer._viewId);
 			if (author in this.map._viewInfoByUserName) {
@@ -1479,7 +1479,7 @@ export class CommentSection extends CanvasSectionObject {
 			this.navigateAndFocusComment(cool.Comment.isAnyEdit());
 			return;
 		}
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			this.newAnnotationMobile(annotation, function(annotation: any) {
 				this.save(annotation);
 			}.bind(this), /* isMod */ true);
@@ -2458,7 +2458,7 @@ export class CommentSection extends CanvasSectionObject {
 			obj.comment.avatar = this.map._viewInfoByUserName[obj.comment.author].userextrainfo.avatar;
 		}
 
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			var annotation = this.sectionProperties.commentList[this.getRootIndexOf(obj[dataroot].id)];
 			if (!annotation)
 				annotation = this.sectionProperties.commentList[this.getRootIndexOf(obj[dataroot].parent)]; //this is required for reload after reply in writer
@@ -2640,7 +2640,7 @@ export class CommentSection extends CanvasSectionObject {
 				this.showHideComment(comment);
 			}
 		}
-		if ((<any>window).mode.isSmallScreenDevice()) {
+		if ((<any>window).mode.phoneView()) {
 			var shouldOpenWizard = false;
 			// Change-tracking messages carry a redline instead of a comment.
 			var wePerformedAction = !changetrack && obj.comment.author === this.map.getViewName(app.map._docLayer._viewId);
@@ -3512,7 +3512,7 @@ export class CommentSection extends CanvasSectionObject {
 	}
 
 	private layout (relayout: boolean = true): void {
-		if ((<any>window).mode.isSmallScreenDevice() || app.map._docLayer._docType === 'spreadsheet') {
+		if ((<any>window).mode.phoneView() || app.map._docLayer._docType === 'spreadsheet') {
 			if (this.sectionProperties.commentList.length > 0)
 				this.orderCommentList();
 			this.addedCommentToShow = null;

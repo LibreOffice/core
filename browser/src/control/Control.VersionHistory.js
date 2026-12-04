@@ -116,7 +116,7 @@ window.L.Control.VersionHistory = window.L.Control.extend({
 		};
 
 		this._map.fire(
-			window.mode.isSmallScreenDevice() ? 'mobilewizard' : 'jsdialog',
+			window.mode.phoneView() ? 'mobilewizard' : 'jsdialog',
 			dialogBuildEvent,
 		);
 		this._visible = true;
@@ -183,7 +183,7 @@ window.L.Control.VersionHistory = window.L.Control.extend({
 			},
 			callback: this._onAction.bind(this),
 		};
-		if (window.mode.isSmallScreenDevice())
+		if (window.mode.phoneView())
 			window.mobileDialogId = dialogUpdateEvent.data.id;
 		this._map.fire('jsdialogupdate', dialogUpdateEvent);
 
@@ -220,7 +220,7 @@ window.L.Control.VersionHistory = window.L.Control.extend({
 			},
 		};
 		this._map.fire(
-			window.mode.isSmallScreenDevice() ? 'closemobilewizard' : 'jsdialog',
+			window.mode.phoneView() ? 'closemobilewizard' : 'jsdialog',
 			closeEvent,
 		);
 		this._visible = false;

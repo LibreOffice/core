@@ -1312,7 +1312,7 @@ window.L.TextInput = window.L.Layer.extend({
 		// And that is caused because after entering the first character
 		// cursor position is never updated by keyboard (I know it is strange)
 		// so here we manually correct the position
-		if (window.mode.isSmallScreenDevice() && content.length === 1 && this._lastContent.length === 0)
+		if (window.mode.phoneView() && content.length === 1 && this._lastContent.length === 0)
 			this._setCursorPosition(1);
 
 		var matchTo = 0;
@@ -1376,7 +1376,7 @@ window.L.TextInput = window.L.Layer.extend({
 		// automatically we send the first digit character as KeyEvent.
 		if (this._map.getDocType() === 'spreadsheet' &&
 			content.length === 1 && ev.inputType === 'insertText' &&
-			this._isDigit(newText) && window.mode.isDesktop()) {
+			this._isDigit(newText) && window.mode.desktopView()) {
 			this._sendKeyEvent(newText, this._unoKeyMap[newText], 'input');
 		}
 		else {
@@ -1804,7 +1804,7 @@ window.L.TextInput = window.L.Layer.extend({
 		// We want to trigger auto-correction, but not if we may
 		// have to delete a count of characters in the future,
 		// which is specific to crazy mobile keyboard / IMEs:
-		if (!window.mode.isSmallScreenDevice() && !window.mode.isTablet() &&
+		if (!window.mode.phoneView() && !window.mode.tabletView() &&
 			this._autoCorrectChars[text])
 		{
 			let codes;

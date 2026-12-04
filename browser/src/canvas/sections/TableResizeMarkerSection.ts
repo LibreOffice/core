@@ -134,10 +134,7 @@ class TableResizeMarkerSection extends HTMLObjectSection {
 
 	public onMouseDown(point: cool.SimplePoint, e: MouseEvent): void {
 		this.sectionProperties.dragStartPosition = point;
-		if (
-			(<any>window).mode.isSmallScreenDevice() ||
-			(<any>window).mode.isTablet()
-		) {
+		if ((<any>window).mode.phoneView() || (<any>window).mode.tabletView()) {
 			this.calculateLeftMostAndRightMostAvailableX();
 			this.calculateTopMostAndBottomMostAvailableY();
 		}

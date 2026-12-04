@@ -1567,7 +1567,7 @@ class HRuler extends Ruler {
 		var pointXTwip = this._pointerToTabTwips(pointX);
 		var tabstop = this._getTabStopHit(tabstopContainer, pointX);
 
-		if (window.mode.isSmallScreenDevice() || window.mode.isTablet()) {
+		if (window.mode.phoneView() || window.mode.tabletView()) {
 			if (tabstop == null) {
 				this.currentPositionInTwips = pointXTwip;
 				this.currentTabStopIndex = null;

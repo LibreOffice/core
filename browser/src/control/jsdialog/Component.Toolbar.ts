@@ -228,22 +228,22 @@ class Toolbar extends JSDialogComponent {
 		items.forEach((item) => {
 			if (
 				window.ThisIsTheiOSApp &&
-				window.mode.isTablet() &&
+				window.mode.tabletView() &&
 				item.iosapptablet === false
 			) {
 				toHide.push(item.id);
 			} else if (
-				((window.mode.isSmallScreenDevice() && item.mobile === false) ||
-					(window.mode.isTablet() && item.tablet === false) ||
-					(window.mode.isDesktop() && item.desktop === false) ||
+				((window.mode.phoneView() && item.mobile === false) ||
+					(window.mode.tabletView() && item.tablet === false) ||
+					(window.mode.desktopView() && item.desktop === false) ||
 					(!window.ThisIsAnApp && item.mobilebrowser === false)) &&
 				!item.hidden
 			) {
 				toHide.push(item.id);
 			} else if (
-				((window.mode.isSmallScreenDevice() && item.mobile === true) ||
-					(window.mode.isTablet() && item.tablet === true) ||
-					(window.mode.isDesktop() && item.desktop === true) ||
+				((window.mode.phoneView() && item.mobile === true) ||
+					(window.mode.tabletView() && item.tablet === true) ||
+					(window.mode.desktopView() && item.desktop === true) ||
 					(window.ThisIsAnApp && item.mobilebrowser === true)) &&
 				(item.hidden || item.visible === false)
 			) {

@@ -16,7 +16,7 @@
 window.L.Control.DocumentNameInput = window.L.Control.extend({
 	onAdd: function (map) {
 		this.map = map;
-		if (window.mode.isSmallScreenDevice())
+		if (window.mode.phoneView())
 			this.progressBar = document.getElementById('mobile-progress-bar');
 		else
 			this.progressBar = document.getElementById(

@@ -11,10 +11,13 @@
 interface Window {
 	mode: {
 		isChromebook(): boolean;
+		phoneView(): boolean;
 		isSmallScreenDevice(): boolean;
+		tabletView(): boolean;
 		isTablet(): boolean;
 		isCODesktop(): boolean;
 		hasEngineClipboardProvider(): boolean;
+		desktopView(): boolean;
 		isDesktop(): boolean;
 		isInteractivePreview(): boolean;
 		getDeviceFormFactor(): string;
@@ -25,8 +28,7 @@ window.mode = {
 	isChromebook: function () {
 		return window.detect(Platform.APP_CHROMEOS);
 	},
-	// This typically means a mobile phone. Has to match small screen size requirement.
-	isSmallScreenDevice: function () {
+	phoneView: function () {
 		if (!window.detect(window.features.phoneView)) return false;
 
 		return (
@@ -37,13 +39,19 @@ window.mode = {
 		// a different size option on a Chromebook window. Ideally we would switch nicely,
 		// but I'm pretty sure we don't
 	},
-	get isTablet() {
+	get isSmallScreenDevice() {
+		return this.phoneView;
+	}, // TODO: Remove this alias - it was added to assist in a rename only
+	get tabletView() {
 		return () => {
 			if (!window.detect(window.features.tabletView)) return false;
 
-			return !this.isSmallScreenDevice();
+			return !this.phoneView();
 		};
 	},
+	get isTablet() {
+		return this.tabletView;
+	}, // TODO: Remove this alias - it was added to assist in a rename only
 	isCODesktop: function () {
 		return window.detect(
 			Platform.APP_MAC | Platform.APP_LINUX | Platform.APP_WINDOWS,
@@ -62,19 +70,22 @@ window.mode = {
 			);
 		};
 	},
-	get isDesktop() {
+	get desktopView() {
 		return () => {
-			return !this.isSmallScreenDevice() && !this.isTablet();
+			return !this.phoneView() && !this.tabletView();
 		};
 	},
+	get isDesktop() {
+		return this.desktopView;
+	}, // TODO: Remove this alias - it was added to assist in a rename only
 	isInteractivePreview: function () {
 		return window.coolPreview;
 	},
 	get getDeviceFormFactor() {
 		return () => {
-			if (this.isSmallScreenDevice()) return 'mobile';
+			if (this.phoneView()) return 'mobile';
 			else if (this.isTablet()) return 'tablet';
 			else return 'desktop';
 		};
 	},
-};
+} satisfies Window['mode'];

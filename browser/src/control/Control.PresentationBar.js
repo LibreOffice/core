@@ -163,7 +163,7 @@ class PresentationBar {
 			this.showItem('presentation', true);
 		}
 
-		if (!window.mode.isSmallScreenDevice())
+		if (!window.mode.phoneView())
 			this.show();
 	}
 
