@@ -980,6 +980,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return openNewWindow(configuration: configuration, openedEmpty: false)
     }
 
+    private static let windowNotOpened = NSLocalizedString(
+        "Window not opened",
+        comment: "Title of the alert when a cloud account window refuses a new window"
+    )
+
     // An empty window gets the origin of the frame that opened it, so only a frame on
     // the account's site may open one. CODA's editor, such as its presenter console,
     // is not supported in an account window yet.
@@ -990,7 +995,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         if isFromEditor {
             COWrapper.LOG_ERR("An empty window was refused: the editor frame opened it")
             let text = NSLocalizedString("The editor asked to open a window, which a document from %@ cannot open yet.", comment: "Alert when CODA's editor in a cloud account window asks for a new window; %@ is the account's address")
-            showReason(String(format: text, site))
+            showReason(title: Self.windowNotOpened, text: String(format: text, site))
             return nil
         }
 
@@ -998,7 +1003,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         if sourceOrigin == nil || sourceOrigin != integratorOrigin {
             COWrapper.LOG_ERR("An empty window was refused: a frame from another site opened it")
             let text = NSLocalizedString("Content from another site, shown on %@, asked to open a window.", comment: "Alert when a frame from another site asks a cloud account window for a new window; %@ is the account's address")
-            showReason(String(format: text, site))
+            showReason(title: Self.windowNotOpened, text: String(format: text, site))
             return nil
         }
 
@@ -1006,8 +1011,8 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return openNewWindow(configuration: configuration, openedEmpty: true)
     }
 
-    // A click on the page seemed to do nothing, so the account window says why.
-    private func showReason(_ text: String) {
+    // Says why the account window refused or closed something the user asked for.
+    private func showReason(title: String, text: String) {
         guard let window else {
             COWrapper.LOG_ERR("The reason was not shown: the account window has no window")
             return
@@ -1015,7 +1020,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = NSLocalizedString("Window not opened", comment: "Title of the alert when a cloud account window refuses a new window")
+        alert.messageText = title
         alert.informativeText = text
         alert.beginSheetModal(for: window)
     }
