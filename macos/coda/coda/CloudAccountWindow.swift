@@ -78,8 +78,8 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // The logins of the page's requests, asked one at a time. The first one is being asked.
     private var waitingLogins: [(URLProtectionSpace, (URLSession.AuthChallengeDisposition, URLCredential?) -> Void)] = []
 
-    // A sign-in at an identity provider runs in a sign-in window that shares this window's
-    // cookies. Once back on the account's site, it closes and its page loads here.
+    // A sign-in runs in a window that shares this window's cookies. Back on the account's
+    // site, that window closes, and its page loads here unless a document is open.
     private var signInWindow: SignInWindow?
 
     // WebKit does not say whether a navigation is a redirect. A decision during an uncommitted
@@ -1404,6 +1404,13 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         signInWindow?.onClose = nil
         signInWindow?.close()
         signInWindow = nil
+
+        // Loading would replace the page and the editor frame in it, with the document's
+        // unsaved edits.
+        if remoteDocument != nil {
+            COWrapper.LOG_DBG("The sign-in is done, and the page with the open document stays")
+            return
+        }
 
         self.integratorOrigin = target
         COWrapper.LOG_DBG("The sign-in is done, so its page loads in the account window")
