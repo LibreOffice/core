@@ -427,15 +427,24 @@ export abstract class GroupBase extends CanvasSectionObject {
 		return -1;
 	}
 
+	// Showing or hiding a group changes the document for every view.
+	_canChangeOutline(): boolean {
+		return this._map.isEditMode();
+	}
+
 	onMouseMove (point: cool.SimplePoint): void {
 		// If mouse is above a group header or a group control, we change the cursor.
-		if (this.findClickedGroup(point) !== null || this.findClickedLevel(point) !== -1)
+		const overControl = this.findClickedGroup(point) !== null || this.findClickedLevel(point) !== -1;
+		if (overControl && this._canChangeOutline())
 			this.context.canvas.style.cursor = 'pointer';
 		else
 			this.context.canvas.style.cursor = 'default';
 	}
 
 	_updateOutlineState(group: Partial<GroupEntry>): void {
+		if (!this._canChangeOutline())
+			return;
+
 		const state = group.hidden ? 'visible' : 'hidden'; // we have to send the new state
 		const payload = 'outlinestate type=' + this._getOutlineType() + ' level=' + group.level + ' index=' + group.index + ' state=' + state;
 		app.socket.sendMessage(payload);
