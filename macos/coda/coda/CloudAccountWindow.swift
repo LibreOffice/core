@@ -373,12 +373,21 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return
         }
 
-        editorFrameInfo = frameInfo
         COWrapper.LOG_DBG("The editor frame loaded")
         // The frame's earlier page ends together with its document and its pending SYNCSETTINGS
         // (also when that page sent no BYE):
         closeRemoteDocument()
         syncSettingsPending = false
+
+        // Only a page on the form's origin gets CODA's page and the form's token.
+        let frameOrigin = Self.origin(of: frameInfo.securityOrigin)
+        let formOrigin = editorFormUrl.flatMap { Self.origin(of: $0) }
+        if frameOrigin == nil || frameOrigin != formOrigin {
+            COWrapper.LOG_ERR("The editor frame was not filled: it is not on the form's origin")
+            return
+        }
+
+        editorFrameInfo = frameInfo
         fillEditorFrame(frameInfo)
     }
 
@@ -405,10 +414,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         ) { result in
             if case .success(let value) = result, let reason = value as? String {
                 self.useServerEditor(reason: reason, editorUrl: editorFormUrl, form: editorForm, in: frameInfo)
+            } else if self.editorFormUrl != editorFormUrl {
+                COWrapper.LOG_ERR("CODA's page was not put in: another form was posted meanwhile")
             } else {
                 let accessToken = COWrapper.editorPageAccessToken(
                     formUrl: editorFormUrl.absoluteString, form: editorForm)
-                self.putCodaPageIn(frameInfo, accessToken: accessToken)
+                self.putCodaPageIn(frameInfo, formUrl: editorFormUrl, accessToken: accessToken)
             }
         }
     }
@@ -434,14 +445,30 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         postServerEditorForm(editorUrl: editorUrl, form: form, in: frameInfo)
     }
 
+    // The frame can hold another page by the time this runs, so the script checks
+    // the origin before the form and its token go into the page.
     private func postServerEditorForm(editorUrl: URL, form: Data, in frameInfo: WKFrameInfo) {
+        let script = """
+            if (location.origin !== formOrigin) {
+                return 'refused';
+            }
+
+            (\(COWrapper.serverEditorFormScript()))(editorUrl, formBody);
+            """
+        let arguments = [
+            "editorUrl": editorUrl.absoluteString,
+            "formBody": String(decoding: form, as: UTF8.self),
+            "formOrigin": Self.origin(of: editorUrl) ?? "",
+        ]
         webView.callAsyncJavaScript(
-            "(" + COWrapper.serverEditorFormScript() + ")(editorUrl, formBody)",
-            arguments: ["editorUrl": editorUrl.absoluteString, "formBody": String(decoding: form, as: UTF8.self)],
+            script,
+            arguments: arguments,
             in: frameInfo,
             in: Self.world
         ) { result in
-            if case .failure = result {
+            if case .success(let value) = result, value as? String == "refused" {
+                COWrapper.LOG_ERR("The form was not posted again: the frame is not on the form's origin")
+            } else if case .failure = result {
                 COWrapper.LOG_ERR("The form was not posted again for the server's own editor")
             }
         }
@@ -737,6 +764,10 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // WebKit cannot reply to a request in place of coolwsd, as WebView2 can, and
     // coolwsd's policy refuses scripts from an app scheme. So CODA's page goes in as text.
     private static let putCodaPageInScript = """
+        if (location.origin !== formOrigin) {
+            return 'refused';
+        }
+
         window.codaRemotePage = { accessToken };
 
         const codaPage = new DOMParser().parseFromString(codaHtml, 'text/html');
@@ -767,18 +798,25 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return try? String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
     }
 
-    private func putCodaPageIn(_ frameInfo: WKFrameInfo, accessToken: String) {
+    private func putCodaPageIn(_ frameInfo: WKFrameInfo, formUrl: URL, accessToken: String) {
         guard let codaHtml = Self.appFile("cool.html") else {
             COWrapper.LOG_ERR("CODA's page was not put in: the app has no cool.html")
             return
         }
 
+        let formOrigin = Self.origin(of: formUrl) ?? ""
+        let arguments = ["codaHtml": codaHtml, "accessToken": accessToken, "formOrigin": formOrigin]
         webView.callAsyncJavaScript(
             Self.putCodaPageInScript,
-            arguments: ["codaHtml": codaHtml, "accessToken": accessToken],
+            arguments: arguments,
             in: frameInfo,
             in: Self.world
         ) { result in
+            if case .success(let value) = result, value as? String == "refused" {
+                COWrapper.LOG_ERR("CODA's page was not put in: the frame is not on the form's origin")
+                return
+            }
+
             guard case .success(let value) = result, let files = value as? [String: [String]] else {
                 COWrapper.LOG_ERR("CODA's page was not put in the editor frame")
                 return
