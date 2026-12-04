@@ -1088,7 +1088,7 @@ void SwTableShell::Execute(SfxRequest &rReq)
                 VclPtr<SvxAbstractInsRowColDlg> pDlg(pFact->CreateSvxInsRowColDlg(GetView().GetFrameWeld(),
                                                                                         nSlot == FN_TABLE_INSERT_COL_DLG, pSlot->GetCommand()));
                 pDlg->StartExecuteAsync(
-                    [this, pDlg, xRequest=std::move(xRequest), nSlot] (sal_Int32 nResult)->void
+                    [pView=&GetView(), pDlg, xRequest=std::move(xRequest), nSlot] (sal_Int32 nResult)->void
                     {
                         if (nResult == RET_OK)
                         {
@@ -1096,7 +1096,7 @@ void SwTableShell::Execute(SfxRequest &rReq)
                                 ? FN_TABLE_INSERT_COL_AFTER : FN_TABLE_INSERT_ROW_AFTER;
                             SfxUInt16Item aCountItem( nDispatchSlot, pDlg->getInsertCount() );
                             SfxBoolItem  aAfter( FN_PARAM_INSERT_AFTER, !pDlg->isInsertBefore() );
-                            SfxViewFrame& rVFrame = GetView().GetViewFrame();
+                            SfxViewFrame& rVFrame = pView->GetViewFrame();
                             rVFrame.GetDispatcher()->ExecuteList(nDispatchSlot,
                                 SfxCallMode::SYNCHRON,
                                 { &aCountItem, &aAfter });

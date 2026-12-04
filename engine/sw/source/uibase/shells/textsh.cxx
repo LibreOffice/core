@@ -537,12 +537,11 @@ void SwTextShell::ExecInsert(SfxRequest &rReq)
                                                   GetView().GetViewFrame(),
                                                   GetView().GetFrameWeld(),
                                                   *xSet));
-            pDlg->StartExecuteAsync([xSet=std::move(xSet), pDlg, this](sal_Int32 nResult) {
+            pDlg->StartExecuteAsync([xSet=std::move(xSet), pDlg, pView=&GetView()](sal_Int32 nResult) {
                 if (nResult == RET_OK && pDlg->GetOutputItemSet())
                 {
-                    SwFlyFrameAttrMgr aAttrMgr( true, GetShellPtr(), Frmmgr_Type::TEXT, nullptr );
-                    //local variable necessary at least after call of .AutoCaption() because this could be deleted at this point
-                    SwWrtShell& rShell = GetShell();
+                    SwFlyFrameAttrMgr aAttrMgr( true, &pView->GetWrtShell(), Frmmgr_Type::TEXT, nullptr );
+                    SwWrtShell& rShell = pView->GetWrtShell();
                     rShell.LockPaint(LockPaintReason::InsertFrame);
                     rShell.StartAllAction();
                     rShell.StartUndo(SwUndoId::INSERT);
@@ -565,7 +564,7 @@ void SwTextShell::ExecInsert(SfxRequest &rReq)
 
                     aAttrMgr.InsertFlyFrame();
 
-                    GetView().AutoCaption(FRAME_CAP);
+                    pView->AutoCaption(FRAME_CAP);
 
                     {
                         SwRewriter aRewriter;

@@ -263,7 +263,7 @@ void SwDrawBaseShell::Execute(SfxRequest& rReq)
                         pDlg->SetInputSet( &aSet );
 
                         pDlg->StartExecuteAsync([bCaption, bChanged, pDlg, pFrameFormat, pSdrView,
-                                                 pSh, &rMarkList, this](
+                                                 pSh, &rMarkList](
                                                     sal_Int32 nResult){
                             pSdrView->GetModel().SetChanged(false);
 
@@ -289,7 +289,7 @@ void SwDrawBaseShell::Execute(SfxRequest& rReq)
                                     SfxItemState::SET != pOutSet->GetItemState(
                                         SID_ATTR_TRANSFORM_POS_Y, false );
 
-                                SfxItemSetFixed<RES_FRMATR_BEGIN, RES_FRMATR_END - 1> aFrameAttrSet(GetPool());
+                                SfxItemSetFixed<RES_FRMATR_BEGIN, RES_FRMATR_END - 1> aFrameAttrSet(pSh->GetAttrPool());
 
                                 bool bSingleSelection = rMarkList.GetMarkCount() == 1;
 
@@ -353,7 +353,7 @@ void SwDrawBaseShell::Execute(SfxRequest& rReq)
                                 if(aFrameAttrSet.Count())
                                     pSh->SetDrawingAttr(aFrameAttrSet);
 
-                                GetView().GetViewFrame().GetBindings().InvalidateAll(false);
+                                pSh->GetView().GetViewFrame().GetBindings().InvalidateAll(false);
 
                                 // #i30451#
                                 pSh->EndUndo( SwUndoId::INSFMTATTR );

@@ -121,7 +121,7 @@ void SwDrawShell::ExecDrawDlg(SfxRequest& rReq)
                                                                             true,
                                                                             false));
 
-            pDlg->StartExecuteAsync([bChanged, bHasMarked, &rModel, pDlg, pSh, pView, this](
+            pDlg->StartExecuteAsync([bChanged, bHasMarked, &rModel, pDlg, pSh, pView](
                                         sal_Int32 nResult){
                 rModel.SetChanged(false);
 
@@ -142,7 +142,7 @@ void SwDrawShell::ExecDrawDlg(SfxRequest& rReq)
                         SID_ATTR_FILL_FLOATTRANSPARENCE,
                         0
                     };
-                    SfxBindings &rBnd = GetView().GetViewFrame().GetBindings();
+                    SfxBindings &rBnd = pSh->GetView().GetViewFrame().GetBindings();
                     rBnd.Invalidate(aInval);
                     rBnd.Update(SID_ATTR_FILL_STYLE);
                     rBnd.Update(SID_ATTR_FILL_COLOR);
@@ -151,7 +151,7 @@ void SwDrawShell::ExecDrawDlg(SfxRequest& rReq)
                 }
 
                 if (rModel.IsChanged())
-                    GetShell().SetModified();
+                    pSh->SetModified();
                 else if (bChanged)
                     rModel.SetChanged();
 
@@ -176,7 +176,7 @@ void SwDrawShell::ExecDrawDlg(SfxRequest& rReq)
                 pObj,
                 bHasMarked));
 
-            pDlg->StartExecuteAsync([bChanged, bHasMarked, &rModel, pDlg, pSh, pView, this](
+            pDlg->StartExecuteAsync([bChanged, bHasMarked, &rModel, pDlg, pSh, pView](
                                         sal_Int32 nResult){
                 rModel.SetChanged(false);
 
@@ -203,11 +203,11 @@ void SwDrawShell::ExecDrawDlg(SfxRequest& rReq)
                         0
                     };
 
-                    GetView().GetViewFrame().GetBindings().Invalidate(aInval);
+                    pSh->GetView().GetViewFrame().GetBindings().Invalidate(aInval);
                 }
 
                 if (rModel.IsChanged())
-                    GetShell().SetModified();
+                    pSh->SetModified();
                 else if (bChanged)
                     rModel.SetChanged();
 

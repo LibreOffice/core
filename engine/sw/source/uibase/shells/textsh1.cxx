@@ -42,6 +42,7 @@
 #include <svl/whiter.hxx>
 #include <sfx2/autocorrectdialog.hxx>
 #include <sfx2/bindings.hxx>
+#include <sfx2/dispatch.hxx>
 #include <sfx2/namedcolor.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <vcl/unohelp2.hxx>
@@ -1205,18 +1206,20 @@ void SwTextShell::Execute(SfxRequest &rReq)
                 GetView().GetFrameWeld(), rWrtSh));
             pDlg->SetHelpId(GetStaticInterface()->GetSlot(nSlot)->GetCommand());
             pDlg->StartExecuteAsync(
-                [this, pDlg] (sal_Int32 nResult)->void
+                [pView=&GetView(), pDlg] (sal_Int32 nResult)->void
                 {
                     if ( nResult == RET_OK )
                     {
                         pDlg->Apply();
                         const sal_uInt16 nId = pDlg->IsEndNote() ? FN_INSERT_ENDNOTE : FN_INSERT_FOOTNOTE;
-                        SfxRequest aReq(GetView().GetViewFrame(), nId);
+                        SfxViewFrame& rViewFrame = pView->GetViewFrame();
+                        SfxRequest aReq(rViewFrame, nId);
                         if ( !pDlg->GetStr().isEmpty() )
                             aReq.AppendItem( SfxStringItem( nId, pDlg->GetStr() ) );
                         if ( !pDlg->GetFontName().isEmpty() )
                             aReq.AppendItem( SfxStringItem( FN_PARAM_1, pDlg->GetFontName() ) );
-                        ExecuteSlot( aReq );
+                        rViewFrame.GetDispatcher()->Execute(nId, SfxCallMode::SYNCHRON,
+                                                            aReq.GetArgs(), nullptr, 0);
                     }
                     pDlg->disposeOnce();
                 }

@@ -404,13 +404,13 @@ void SwDrawTextShell::ExecDraw(SfxRequest &rReq)
                             &aNewAttr, m_pSdrView ));
                 auto xRequest = std::make_shared<SfxRequest>(rReq);
                 pDlg->StartExecuteAsync(
-                    [this, pDlg, xRequest=std::move(xRequest)] (sal_Int32 nResult)->void
+                    [pSdrView=m_pSdrView, pDlg, xRequest=std::move(xRequest)] (sal_Int32 nResult)->void
                     {
                         if (nResult == RET_OK)
                         {
-                            if (m_pSdrView->GetMarkedObjectList().GetMarkCount() != 0)
+                            if (pSdrView->GetMarkedObjectList().GetMarkCount() != 0)
                             {
-                                m_pSdrView->SetAttributes(*pDlg->GetOutputItemSet());
+                                pSdrView->SetAttributes(*pDlg->GetOutputItemSet());
                                 xRequest->Done(*(pDlg->GetOutputItemSet()));
                             }
                         }

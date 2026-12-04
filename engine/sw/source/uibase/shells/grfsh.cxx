@@ -237,10 +237,10 @@ void SwGrfShell::Execute(SfxRequest &rReq)
                 Graphic aGraphic = *pGraphic;
 
                 auto xDialog = std::make_shared<CompressGraphicsDialog>(GetView().GetFrameWeld(), std::move(aGraphic), aSize, aCropRectangle, GetView().GetViewFrame().GetBindings());
-                weld::DialogController::runAsync(xDialog, [this, xDialog, aCrop, aMirror](sal_uInt32 nResult) {
+                weld::DialogController::runAsync(xDialog, [pView=&GetView(), xDialog, aCrop, aMirror](sal_uInt32 nResult) {
                     if (nResult == RET_OK)
                     {
-                        SwWrtShell& rShell = GetShell();
+                        SwWrtShell& rShell = pView->GetWrtShell();
 
                         rShell.StartAllAction();
                         rShell.StartUndo(SwUndoId::START);
@@ -755,9 +755,9 @@ void SwGrfShell::ExecAttr( SfxRequest const &rReq )
                 if ( pFilterObj )
                 {
                     SvxGraphicFilter::ExecuteGrfFilterSlot( rReq, *pFilterObj,
-                        [this] (GraphicObject aFilteredObject) -> void
+                        [pView=&GetView()] (GraphicObject aFilteredObject) -> void
                         {
-                            GetShell().ReRead( OUString(), OUString(),
+                            pView->GetWrtShell().ReRead( OUString(), OUString(),
                                                &aFilteredObject.GetGraphic() );
                         });
                 }

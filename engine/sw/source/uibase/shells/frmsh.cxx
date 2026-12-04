@@ -856,10 +856,10 @@ void SwFrameShell::Execute(SfxRequest &rReq)
                     pFact->CreateSvxObjectNameDialog(GetView().GetFrameWeld(), aName.toString()));
 
                 pDlg->StartExecuteAsync(
-                    [this, pDlg] (sal_Int32 nResult)->void
+                    [pView=&GetView(), pDlg] (sal_Int32 nResult)->void
                     {
                         if (nResult == RET_OK)
-                            GetShell().SetFlyName(UIName(pDlg->GetName()));
+                            pView->GetWrtShell().SetFlyName(UIName(pDlg->GetName()));
                         pDlg->disposeOnce();
                     }
                 );
@@ -884,13 +884,13 @@ void SwFrameShell::Execute(SfxRequest &rReq)
                         aTitle, aDescription, isDecorative));
 
                 pDlg->StartExecuteAsync(
-                    [this, pDlg] (sal_Int32 nResult)->void
+                    [pView=&GetView(), pDlg] (sal_Int32 nResult)->void
                     {
                         if (nResult == RET_OK)
                         {
-                            GetShell().SetObjDescription(pDlg->GetDescription());
-                            GetShell().SetObjTitle(pDlg->GetTitle());
-                            GetShell().SetObjDecorative(pDlg->IsDecorative());
+                            pView->GetWrtShell().SetObjDescription(pDlg->GetDescription());
+                            pView->GetWrtShell().SetObjTitle(pDlg->GetTitle());
+                            pView->GetWrtShell().SetObjDecorative(pDlg->IsDecorative());
                         }
                         pDlg->disposeOnce();
                     }
@@ -1668,11 +1668,11 @@ void SwFrameShell::ExecDrawDlgTextFrame(SfxRequest const & rReq)
                     false,
                     false));
 
-                pDlg->StartExecuteAsync([pDlg, this](sal_Int32 nResult){
+                pDlg->StartExecuteAsync([pDlg, pView=&GetView()](sal_Int32 nResult){
                     if(nResult == RET_OK)
                     {
                         // set attributes at FlyFrame
-                        GetShell().SetFlyFrameAttr(const_cast< SfxItemSet& >(*pDlg->GetOutputItemSet()));
+                        pView->GetWrtShell().SetFlyFrameAttr(const_cast< SfxItemSet& >(*pDlg->GetOutputItemSet()));
 
                         static const sal_uInt16 aInval[] =
                         {
@@ -1683,7 +1683,7 @@ void SwFrameShell::ExecDrawDlgTextFrame(SfxRequest const & rReq)
                             0
                         };
 
-                        SfxBindings &rBnd = GetView().GetViewFrame().GetBindings();
+                        SfxBindings &rBnd = pView->GetViewFrame().GetBindings();
 
                         rBnd.Invalidate(aInval);
                         rBnd.Update(SID_ATTR_FILL_STYLE);

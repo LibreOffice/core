@@ -270,7 +270,7 @@ void SwTextShell::ExecEnterNum(SfxRequest &rReq)
 
         auto xRequest = std::make_shared<SfxRequest>(rReq);
 
-        pDlg->StartExecuteAsync([pDlg, pNumRuleAtCurrentSelection, xRequest=std::move(xRequest), this](sal_Int32 nResult){
+        pDlg->StartExecuteAsync([pDlg, pNumRuleAtCurrentSelection, xRequest=std::move(xRequest), pView=&GetView()](sal_Int32 nResult){
             if (RET_OK == nResult)
             {
                 const SvxNumBulletItem* pBulletItem = pDlg->GetOutputItemSet()->GetItemIfSet(SID_ATTR_NUMBERING_RULE, false);
@@ -282,14 +282,14 @@ void SwTextShell::ExecEnterNum(SfxRequest &rReq)
                     rSetRule.UnLinkGraphics();
                     SwNumRule aSetRule(pNumRuleAtCurrentSelection != nullptr
                                        ? pNumRuleAtCurrentSelection->GetName()
-                                       : GetShell().GetUniqueNumRuleName(),
+                                       : pView->GetWrtShell().GetUniqueNumRuleName(),
                         numfunc::GetDefaultPositionAndSpaceMode());
-                    aSetRule.SetSvxRule(rSetRule, GetShell().GetDoc());
+                    aSetRule.SetSvxRule(rSetRule, pView->GetWrtShell().GetDoc());
                     aSetRule.SetAutoRule(true);
                     // No start of new list, if an existing list style is edited.
                     // Otherwise start a new list.
                     const bool bCreateList = (pNumRuleAtCurrentSelection == nullptr);
-                    GetShell().SetCurNumRule(aSetRule, bCreateList);
+                    pView->GetWrtShell().SetCurNumRule(aSetRule, bCreateList);
                 }
                 // If the Dialog was leaved with OK but nothing was chosen then the
                 // numbering must be at least activated, if it is not already.
@@ -300,16 +300,16 @@ void SwTextShell::ExecEnterNum(SfxRequest &rReq)
                     xRequest->Done();
                     const SvxNumRule& rSetRule = pBulletItem->GetNumRule();
                     SwNumRule aSetRule(
-                        GetShell().GetUniqueNumRuleName(),
+                        pView->GetWrtShell().GetUniqueNumRuleName(),
                         numfunc::GetDefaultPositionAndSpaceMode());
-                    aSetRule.SetSvxRule(rSetRule, GetShell().GetDoc());
+                    aSetRule.SetSvxRule(rSetRule, pView->GetWrtShell().GetDoc());
                     aSetRule.SetAutoRule(true);
                     // start new list
-                    GetShell().SetCurNumRule(aSetRule, true);
+                    pView->GetWrtShell().SetCurNumRule(aSetRule, true);
                 }
             }
             else if (RET_USER == nResult)
-                GetShell().DelNumRules();
+                pView->GetWrtShell().DelNumRules();
             pDlg->disposeOnce();
         });
     }
