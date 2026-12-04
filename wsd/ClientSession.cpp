@@ -3241,6 +3241,13 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
             return true;
         }
 
+        if (tokens.equals(0, "exportas") && _wopiFileInfo && _wopiFileInfo->getDisableExport())
+        {
+            LOG_WRN("Refusing [exportas], the host has disabled export for this session");
+            sendTextFrameAndLogError("error: cmd=exportas kind=saveasfailed");
+            return true;
+        }
+
         if (!filterMessage(firstLine))
         {
             const std::string dummyFrame = "dummymsg";
