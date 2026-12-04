@@ -471,6 +471,69 @@ void sendErrorAndShutdownWS(const std::shared_ptr<WebSocketHandler>& ws, const s
         ws->shutdown(statusCode, msg); // And ignore input (done in shutdown()).
     }
 }
+
+/// Adds clientSession to docBroker, which loads the document for it, and tells the client of
+/// the result. fd is the client's socket, for the log.
+void addSessionAndReport(const std::shared_ptr<DocumentBroker>& docBroker,
+                         const std::shared_ptr<ClientSession>& clientSession,
+                         std::unique_ptr<WopiStorage::WOPIFileInfo> wopiFileInfo,
+                         const std::shared_ptr<WebSocketHandler>& ws, int fd)
+{
+    try
+    {
+        // Will download synchronously, but in own docBroker thread.
+        docBroker->addSession(clientSession, std::move(wopiFileInfo));
+
+        COOLWSD::checkDiskSpaceAndWarnClients(true);
+        // Users of development versions get just an info
+        // when reaching max documents or connections
+        COOLWSD::checkSessionLimitsAndWarnClients();
+
+        sendLoadResult(clientSession, /*success=*/true, /*errorMsg=*/std::string());
+    }
+    catch (const UnauthorizedRequestException& exc)
+    {
+        LOG_ERR_S("Unauthorized Request while starting session on "
+                  << docBroker->getDocKey() << " for socket #" << fd
+                  << ". Terminating connection. Error: " << exc.what());
+        sendErrorAndShutdownWS(ws, "error: cmd=internal kind=unauthorized",
+                               WebSocketHandler::StatusCodes::POLICY_VIOLATION);
+    }
+    catch (const AccessDeniedException& exc)
+    {
+        LOG_WRN_S("Access denied while starting session on "
+                  << docBroker->getDocKey() << " for socket #" << fd
+                  << ". Terminating connection. Error: " << exc.what());
+        sendErrorAndShutdownWS(ws, "error: cmd=internal kind=accessdenied",
+                               WebSocketHandler::StatusCodes::POLICY_VIOLATION);
+    }
+    catch (const StorageConnectionException& exc)
+    {
+        LOG_ERR_S("Storage error while starting session on "
+                  << docBroker->getDocKey() << " for socket #" << fd
+                  << ". Terminating connection. Error: " << exc.what());
+        sendErrorAndShutdownWS(
+            ws, COOLProtocol::buildErrorFrame("storage", "loadfailed", exc.what()),
+            WebSocketHandler::StatusCodes::POLICY_VIOLATION);
+    }
+    catch (const StorageSpaceLowException& exc)
+    {
+        LOG_ERR_S("Disk-Full error while starting session on "
+                  << docBroker->getDocKey() << " for socket #" << fd
+                  << ". Terminating connection. Error: " << exc.what());
+        sendErrorAndShutdownWS(
+            ws, COOLProtocol::buildErrorFrame("internal", "diskfull", exc.what()),
+            WebSocketHandler::StatusCodes::UNEXPECTED_CONDITION);
+    }
+    catch (const std::exception& exc)
+    {
+        LOG_ERR_S("Error while starting session on "
+                  << docBroker->getDocKey() << " for socket #" << fd
+                  << ". Terminating connection. Error: " << exc.what());
+        sendErrorAndShutdownWS(ws, "error: cmd=storage kind=loadfailed",
+                               WebSocketHandler::StatusCodes::POLICY_VIOLATION);
+    }
+}
 } // namespace
 
 void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBroker>& docBroker,
@@ -561,50 +624,8 @@ void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBr
                 LOG_DBG_S(logPrefix << "ClientSession [" << clientSession->getName() << "] for ["
                                     << docKey << "] acquired for [" << url << ']');
 
-                // Add and load the session.
-                // Will download synchronously, but in own docBroker thread.
-                docBroker->addSession(clientSession, std::move(*wopiFileInfo));
-
-                COOLWSD::checkDiskSpaceAndWarnClients(true);
-                // Users of development versions get just an info
-                // when reaching max documents or connections
-                COOLWSD::checkSessionLimitsAndWarnClients();
-
-                sendLoadResult(clientSession, /*success=*/true, /*errorMsg=*/std::string());
-            }
-            catch (const UnauthorizedRequestException& exc)
-            {
-                LOG_ERR_S("Unauthorized Request while starting session on "
-                          << docBroker->getDocKey() << " for socket #" << moveSocket->getFD()
-                          << ". Terminating connection. Error: " << exc.what());
-                sendErrorAndShutdownWS(ws, "error: cmd=internal kind=unauthorized",
-                                       WebSocketHandler::StatusCodes::POLICY_VIOLATION);
-            }
-            catch (const AccessDeniedException& exc)
-            {
-                LOG_WRN_S("Access denied while starting session on "
-                          << docBroker->getDocKey() << " for socket #" << moveSocket->getFD()
-                          << ". Terminating connection. Error: " << exc.what());
-                sendErrorAndShutdownWS(ws, "error: cmd=internal kind=accessdenied",
-                                       WebSocketHandler::StatusCodes::POLICY_VIOLATION);
-            }
-            catch (const StorageConnectionException& exc)
-            {
-                LOG_ERR_S("Storage error while starting session on "
-                          << docBroker->getDocKey() << " for socket #" << moveSocket->getFD()
-                          << ". Terminating connection. Error: " << exc.what());
-                sendErrorAndShutdownWS(
-                    ws, COOLProtocol::buildErrorFrame("storage", "loadfailed", exc.what()),
-                    WebSocketHandler::StatusCodes::POLICY_VIOLATION);
-            }
-            catch (const StorageSpaceLowException& exc)
-            {
-                LOG_ERR_S("Disk-Full error while starting session on "
-                          << docBroker->getDocKey() << " for socket #" << moveSocket->getFD()
-                          << ". Terminating connection. Error: " << exc.what());
-                sendErrorAndShutdownWS(
-                    ws, COOLProtocol::buildErrorFrame("internal", "diskfull", exc.what()),
-                    WebSocketHandler::StatusCodes::UNEXPECTED_CONDITION);
+                addSessionAndReport(docBroker, clientSession, std::move(*wopiFileInfo), ws,
+                                    moveSocket->getFD());
             }
             catch (const std::exception& exc)
             {
