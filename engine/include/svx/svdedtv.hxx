@@ -229,6 +229,11 @@ public:
      * Checks if this or other views have an active text edit, if true, end them.
      */
     void EndTextEditAllViews() const;
+    /**
+     * Ends the text edit of every view that edits the text of a marked object of this view, or a
+     * text inside a marked group. Views that edit other texts carry on.
+     */
+    void EndTextEditOfMarkedObjectsInAllViews() const;
     void EndTextEditCurrentView(bool bDontDeleteReally = false);
 
     SAL_DLLPRIVATE std::vector< std::unique_ptr<SdrUndoAction> > CreateConnectorUndo( const SdrObject& rO );

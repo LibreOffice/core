@@ -2583,6 +2583,50 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextSelectionSurvivesEditingInAno
     CPPUNIT_ASSERT(pView2->GetTextEditOutlinerView()->GetEditView().HasSelection());
 }
 
+// One view selects text in a shape on the first slide. A second view on the second slide inserts
+// a shape and deletes it. The first view keeps editing its text with the same selection.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextSelectionSurvivesShapeDeleteInAnotherView)
+{
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    CPPUNIT_ASSERT(pXImpressDocument->getParts() >= 2);
+
+    SdTestViewCallback aView1;
+    sd::ViewShell* pViewShell1 = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView1 = pViewShell1->GetView();
+    SdrObject* pTitle1 = pViewShell1->GetActualPage()->GetObj(0);
+    pView1->MarkObj(pTitle1, pView1->GetSdrPageView());
+    pView1->SdrBeginTextEdit(pTitle1);
+    CPPUNIT_ASSERT(pView1->GetTextEditObject());
+    pView1->GetTextEditOutlinerView()->GetEditView().SetSelection(ESelection(0, 0, 0, 5));
+    Scheduler::ProcessEventsToIdle();
+
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering({});
+    SdTestViewCallback aView2;
+    pXImpressDocument->setPart(1);
+    sd::ViewShell* pViewShell2 = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView2 = pViewShell2->GetView();
+    CPPUNIT_ASSERT(pView2 != pView1);
+    SdPage* pPage2 = pViewShell2->GetActualPage();
+    const size_t nObjectCount = pPage2->GetObjCount();
+
+    dispatchCommand(mxComponent, u".uno:BasicShapes.rectangle"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(nObjectCount + 1, pPage2->GetObjCount());
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), pView2->GetMarkedObjectList().GetMarkCount());
+
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_DELETE);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_DELETE);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(nObjectCount, pPage2->GetObjCount());
+
+    // This failed: the first view left text edit and kept the shape marked.
+    CPPUNIT_ASSERT(pView1->GetTextEditObject());
+    CPPUNIT_ASSERT(pView1->GetTextEditOutlinerView()->GetEditView().HasSelection());
+    CPPUNIT_ASSERT_EQUAL(ESelection(0, 0, 0, 5),
+                         pView1->GetTextEditOutlinerView()->GetEditView().GetSelection());
+}
+
 // Making the selected text bold lays it out wider, and the reported text
 // selection is the measurement of the new layout.
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testReportedTextSelectionFollowsBoldChange)

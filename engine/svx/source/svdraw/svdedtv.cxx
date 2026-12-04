@@ -1154,6 +1154,32 @@ void SdrEditView::EndTextEditAllViews() const
         });
 }
 
+void SdrEditView::EndTextEditOfMarkedObjectsInAllViews() const
+{
+    const SdrMarkList& rMarkList = GetMarkedObjectList();
+    if (rMarkList.GetMarkCount() == 0)
+        return;
+
+    GetModel().ForAllListeners(
+        [&rMarkList](SfxListener* pListener)
+        {
+            SdrObjEditView* pView = dynamic_cast<SdrObjEditView*>(pListener);
+            if (!pView || !pView->IsTextEdit())
+                return false;
+
+            for (const SdrObject* pObject = pView->GetTextEditObject(); pObject;
+                 pObject = pObject->getParentSdrObjectFromSdrObject())
+            {
+                if (rMarkList.FindObject(pObject) != SAL_MAX_SIZE)
+                {
+                    pView->SdrEndTextEdit();
+                    break;
+                }
+            }
+            return false;
+        });
+}
+
 void SdrEditView::EndTextEditCurrentView(bool bDontDeleteReally)
 {
     if (IsTextEdit())

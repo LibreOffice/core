@@ -1772,9 +1772,9 @@ void DrawViewShell::FuSupport(SfxRequest& rReq)
             }
             else
             {
-                //tdf#126197: EndTextEdit in all views if current one is not in TextEdit
+                //tdf#126197: EndTextEdit in the views that edit a shape to be cut
                 if ( !mpDrawView->IsTextEdit() )
-                    mpDrawView->EndTextEditAllViews();
+                    mpDrawView->EndTextEditOfMarkedObjectsInAllViews();
 
                 if(HasCurrentFunction())
                 {
@@ -1955,7 +1955,7 @@ void DrawViewShell::FuSupport(SfxRequest& rReq)
             }
             else
             {
-                mpDrawView->EndTextEditAllViews();
+                mpDrawView->EndTextEditOfMarkedObjectsInAllViews();
 
                 // the request is done where every object that was selected is out of the
                 // document after it, which a client that takes them away at once relies on; a
