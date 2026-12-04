@@ -310,6 +310,18 @@ abstract class RenderManagerBase {
 		return false;
 	}
 
+	// Moves the caret to the start or the end of its line without the server, and with extend
+	// selects text to it. True when it is there.
+	moveCaretToLineEdge(_step: cool.CaretStep, _extend?: boolean): boolean {
+		return false;
+	}
+
+	// Moves the caret to the start or the end of the edited text without the server, and with
+	// extend selects text to it. True when it is there.
+	moveCaretToTextEdge(_step: cool.CaretStep, _extend?: boolean): boolean {
+		return false;
+	}
+
 	// Moves the caret one line up or down without the server, and with extend selects text to
 	// it. True when it moved.
 	moveCaretByLine(_step: cool.CaretStep, _extend?: boolean): boolean {

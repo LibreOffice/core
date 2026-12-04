@@ -464,6 +464,20 @@ class RenderManager {
 		return RenderManager.ensureInstance().moveCaretByWord(step, extend);
 	}
 
+	static moveCaretToLineEdge(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
+		return RenderManager.ensureInstance().moveCaretToLineEdge(step, extend);
+	}
+
+	static moveCaretToTextEdge(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
+		return RenderManager.ensureInstance().moveCaretToTextEdge(step, extend);
+	}
+
 	static moveCaretByLine(
 		step: cool.CaretStep,
 		extend: boolean = false,

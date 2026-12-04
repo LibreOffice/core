@@ -1610,7 +1610,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 
 	// Move the caret to where step takes it, and with extend select from the anchor to it. True
 	// when it moved.
-	private _stepCaret(
+	protected _stepCaret(
 		extend: boolean,
 		step: (
 			position: cool.CaretPosition,
@@ -1620,6 +1620,22 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		const start = this._moveStart(extend);
 		if (!start) return false;
 		const logical = step(start.position, start.logical);
+		return (
+			logical !== null &&
+			this._moveCaret(start.target, start.entryId, logical, start.anchor)
+		);
+	}
+
+	// Move the caret to where place puts it in the text of its entry, and with extend select
+	// from the anchor to it. True when it is there.
+	protected _moveCaretInText(
+		extend: boolean,
+		place: (text: cool.ObjectText) => cool.LogicalCaret | null,
+	): boolean {
+		const start = this._moveStart(extend);
+		if (!start) return false;
+		const text = this._textOf(start.target.tree, start.entryId);
+		const logical = text ? place(text) : null;
 		return (
 			logical !== null &&
 			this._moveCaret(start.target, start.entryId, logical, start.anchor)

@@ -294,6 +294,28 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		return this._beginTextEdit(objectId, (text) => text.caretAtEnd());
 	}
 
+	/// Move the caret to the start (step -1) or the end (step 1) of its line. With extend, the
+	/// selection follows the caret. True when it is there.
+	override moveCaretToLineEdge(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
+		return this._stepCaret(extend, (position, logical) =>
+			cool.stepToLineEdge(position, logical, step),
+		);
+	}
+
+	/// Move the caret to the start (step -1) or the end (step 1) of the edited text. With
+	/// extend, the selection follows the caret. True when it is there.
+	override moveCaretToTextEdge(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
+		return this._moveCaretInText(extend, (text) =>
+			step < 0 ? text.caretAtStart() : text.caretAtEnd(),
+		);
+	}
+
 	// Starts the edit of the text of the object hitId with the caret that caretOf gives in its
 	// text, whose origin is in document twips. An empty placeholder starts from its emptyEdit,
 	// with the caret at the start. False where the edit is left to the engine.

@@ -10,8 +10,8 @@
  */
 
 /*
- * Moves the caret from the cached runs alone: by one character, by one word, by one line, or to
- * where a click lands.
+ * Moves the caret from the cached runs alone: by one character, by one word, by one line, to an
+ * end of its line, or to where a click lands.
  *
  * A step goes over one grapheme cluster, as the engine's caret does, so a base letter and its
  * combining marks, or an emoji sequence, count as one character. A field counts as one character
@@ -223,6 +223,35 @@ namespace cool {
 		);
 	}
 
+	/// The caret where Home (step -1) or End (step 1) puts it on its line. End on a wrapped
+	/// line stands before the space that the line breaks at. Null when the line breaks inside a
+	/// word or at a line break, or the paragraph is rotated or right to left.
+	export function stepToLineEdge(
+		position: CaretPosition,
+		logical: LogicalCaret,
+		step: CaretStep,
+	): LogicalCaret | null {
+		const textRuns = movableRuns(position.objectRuns, logical.paragraph);
+		if (!textRuns) return null;
+		const lineRuns = textRuns.filter((run) => onSameLine(run, position.run));
+		if (!lineRuns.length) return null;
+		const paragraph = logical.paragraph;
+		if (step < 0)
+			return {
+				paragraph,
+				index: Math.min(...lineRuns.map((run) => run.start)),
+			};
+
+		const last = lineRuns.reduce((a, b) => (b.end > a.end ? b : a));
+		const text = last.text;
+		if (last.end >= text.length) return { paragraph, index: last.end };
+		// The engine puts the caret at the end of the line, which is also the start of the
+		// next one, unless a space ends the line.
+		if (!endsWrappedLine(last, textRuns) || text.charAt(last.end - 1) !== ' ')
+			return null;
+		return { paragraph, index: last.end - 1 };
+	}
+
 	// The grapheme boundary in the run that is closest to the slide x.
 	function nearestGraphemeBoundary(
 		run: TextRun,
@@ -387,6 +416,12 @@ namespace cool {
 			return { paragraph, index: line.first.start };
 		}
 
+		/// The caret at the start of the first paragraph, or null when that paragraph shows
+		/// no text, holds a field or has text written right to left.
+		caretAtStart(): LogicalCaret | null {
+			return this.caretTextOf(0) === null ? null : { paragraph: 0, index: 0 };
+		}
+
 		/// The caret at the end of the last paragraph, or null when that paragraph shows no
 		/// text, holds a field or has text written right to left.
 		caretAtEnd(): LogicalCaret | null {
@@ -394,11 +429,16 @@ namespace cool {
 				this.object.primitives,
 			);
 			const paragraph = nodes.length - 1;
+			const text = this.caretTextOf(paragraph);
+			return text === null ? null : { paragraph, index: text.length };
+		}
+
+		/// The text of the paragraph, or null when it shows no text, holds a field or is
+		/// right to left.
+		private caretTextOf(paragraph: number): string | null {
 			const runs = this.runs.filter((run) => run.paragraph === paragraph);
 			const text = runs.length ? sharedParagraphText(runs) : null;
-			return text === null || hasRightToLeft(text) ?
-					null
-				:	{ paragraph, index: text.length };
+			return text === null || hasRightToLeft(text) ? null : text;
 		}
 
 		/// The caret where a click at slide (x, y) lands, or null off the text. A click on

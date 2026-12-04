@@ -229,6 +229,53 @@ describe('text prediction caret steps', function () {
 		nodeassert.strictEqual(click(data, 1200, 6000), null);
 	});
 
+	// The caret at the start or the end of the line of the logical caret, or null.
+	function lineEdge(
+		data: cool.VectorPrimitivesData,
+		logical: cool.LogicalCaret,
+		direction: cool.CaretStep,
+	): cool.LogicalCaret | null {
+		const position = findCaretPosition(data, 0, 0, 0, measure, logical, 1);
+		nodeassert.ok(position, 'the caret is in a run');
+		return cool.stepToLineEdge(position, logical, direction);
+	}
+
+	it('moves the caret to the start and the end of its line', function () {
+		const data = makeTwoParaSlide();
+		const start = lineEdge(data, { paragraph: 1, index: 2 }, -1);
+		nodeassert.deepStrictEqual(start, { paragraph: 1, index: 0 });
+		const end = lineEdge(data, { paragraph: 0, index: 2 }, 1);
+		nodeassert.deepStrictEqual(end, { paragraph: 0, index: 5 });
+	});
+
+	it('moves the caret to the ends of one line of a wrapped paragraph', function () {
+		const data = makeSharedWrapSlide('Hello world', [
+			{ start: 0, length: 6, translateY: 0 },
+			{ start: 6, length: 5, translateY: 400 },
+		]);
+		// The engine puts the caret before the space that the first line breaks at.
+		nodeassert.deepStrictEqual(lineEdge(data, { paragraph: 0, index: 2 }, 1), {
+			paragraph: 0,
+			index: 5,
+		});
+		nodeassert.deepStrictEqual(lineEdge(data, { paragraph: 0, index: 8 }, -1), {
+			paragraph: 0,
+			index: 6,
+		});
+		nodeassert.deepStrictEqual(lineEdge(data, { paragraph: 0, index: 8 }, 1), {
+			paragraph: 0,
+			index: 11,
+		});
+	});
+
+	it('leaves End on a line that breaks inside a word to the server', function () {
+		const data = makeSharedWrapSlide('Helloworld', [
+			{ start: 0, length: 5, translateY: 0 },
+			{ start: 5, length: 5, translateY: 400 },
+		]);
+		nodeassert.strictEqual(lineEdge(data, { paragraph: 0, index: 2 }, 1), null);
+	});
+
 	// The caret one line from the logical caret in the first object, closest to x, or null.
 	function lineStep(
 		data: cool.VectorPrimitivesData,
@@ -471,6 +518,22 @@ describe('text prediction caret steps', function () {
 			paragraph: 1,
 			index: 2,
 		});
+	});
+
+	it('puts the caret at the start of the first paragraph', function () {
+		const data = predictionTest.paragraphsPart([
+			[runIn(0, 'Hello')],
+			[runIn(1, 'Hi')],
+		]);
+		nodeassert.deepStrictEqual(textOf(data).caretAtStart(), {
+			paragraph: 0,
+			index: 0,
+		});
+	});
+
+	it('gives no caret at the start of a first paragraph that shows no text', function () {
+		const data = predictionTest.paragraphsPart([[], [runIn(1, 'Hi')]]);
+		nodeassert.strictEqual(textOf(data).caretAtStart(), null);
 	});
 
 	it('gives no caret at the end of a last paragraph that shows no text', function () {

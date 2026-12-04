@@ -1249,9 +1249,10 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		return true;
 	},
 
-	// Moves the caret here for an arrow key, in a document drawn from vector primitives, or over
-	// an image anchored to the text. Left and Right with the word modifier move one word, and
-	// with Shift the keys select text to the caret. True when the caret moved here.
+	// Moves the caret here for an arrow key, Home or End, in a document drawn from vector
+	// primitives, or for an arrow key over an image anchored to the text. The word modifier
+	// moves by word, Control with Home or End goes to an end of the text, and Shift selects
+	// text to the caret. True when the caret moved here.
 	_moveCaretHere: function (ev, keyCode) {
 		if (ev.type !== 'keydown' || ev.isComposing)
 			return false;
@@ -1278,6 +1279,12 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 				return RenderManager.moveCaretByWord(-1, extend);
 			if (keyCode === this.keyCodes.RIGHT)
 				return RenderManager.moveCaretByWord(1, extend);
+			if (others !== app.UNOModifier.CTRL)
+				return false;
+			if (keyCode === this.keyCodes.HOME)
+				return RenderManager.moveCaretToTextEdge(-1, extend);
+			if (keyCode === this.keyCodes.END)
+				return RenderManager.moveCaretToTextEdge(1, extend);
 			return false;
 		}
 		switch (keyCode) {
@@ -1289,6 +1296,10 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			return RenderManager.moveCaretByLine(-1, extend);
 		case this.keyCodes.DOWN:
 			return RenderManager.moveCaretByLine(1, extend);
+		case this.keyCodes.HOME:
+			return RenderManager.moveCaretToLineEdge(-1, extend);
+		case this.keyCodes.END:
+			return RenderManager.moveCaretToLineEdge(1, extend);
 		}
 		return false;
 	},
