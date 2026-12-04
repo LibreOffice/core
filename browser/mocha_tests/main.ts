@@ -205,4 +205,5 @@
 /// <reference path="./BrandingProductName.test.ts" />
 /// <reference path="./AIFirstUseNotice.test.ts" />
 /// <reference path="./PageGrid.test.ts" />
+/// <reference path="./CaretKeys.test.ts" />
 // NOTE: reference new tests here ...
