@@ -1074,6 +1074,17 @@ bool SwRedlineTable::isMovedImpl(size_type rPos, bool bTryCombined) const
         // only deleted or inserted text can be moved
         return false;
 
+    // A change that is already part of a move stays paired with its partner, so a new move takes
+    // only changes that are not moved yet.
+    auto isAreaMoved = [this](size_type nStart, size_type nEnd) {
+        for (size_type nIdx = nStart; nIdx <= nEnd; ++nIdx)
+        {
+            if ((*this)[nIdx]->IsMoved())
+                return true;
+        }
+        return false;
+    };
+
     OUString sTrimmed;
     SwRedlineTable::size_type nPosStart = rPos;
     SwRedlineTable::size_type nPosEnd = rPos;
@@ -1081,6 +1092,11 @@ bool SwRedlineTable::isMovedImpl(size_type rPos, bool bTryCombined) const
     if (bTryCombined)
     {
         getConnectedArea(rPos, nPosStart, nPosEnd, false);
+        if (isAreaMoved(nPosStart, nPosEnd))
+        {
+            nPosStart = rPos;
+            nPosEnd = rPos;
+        }
         if (nPosStart != nPosEnd)
             sTrimmed = getTextOfArea(nPosStart, nPosEnd).trim();
     }
@@ -1122,7 +1138,8 @@ bool SwRedlineTable::isMovedImpl(size_type rPos, bool bTryCombined) const
             SwRangeRedline* pPair = (*this)[nPosAct];
 
             // redline must be the requested type and from the same author
-            if (nPairType != pPair->GetType() || pRedline->GetAuthor() != pPair->GetAuthor())
+            if (nPairType != pPair->GetType() || pRedline->GetAuthor() != pPair->GetAuthor()
+                || (nPass == 0 && pPair->IsMoved()))
             {
                 continue;
             }
@@ -1149,6 +1166,11 @@ bool SwRedlineTable::isMovedImpl(size_type rPos, bool bTryCombined) const
             else
             {
                 getConnectedArea(nPosAct, nPairStart, nPairEnd, false);
+                if (isAreaMoved(nPairStart, nPairEnd))
+                {
+                    nPosAct = nPairEnd;
+                    continue;
+                }
                 if (nPairStart != nPairEnd)
                     sPairTrimmed = getTextOfArea(nPairStart, nPairEnd).trim();
             }

@@ -123,6 +123,8 @@
 #include <pagedesc.hxx>
 #include <ftnidx.hxx>
 #include <txtftn.hxx>
+#include <swmodule.hxx>
+#include <strings.hrc>
 
 #include <map>
 #include <set>
@@ -283,6 +285,32 @@ public:
                              [eType](const SwRangeRedline* pRedline) {
                                  return pRedline->GetType() == eType;
                              });
+    }
+
+    /// Makes Alice the author of tracked changes until the returned guard goes out of scope.
+    [[nodiscard]] static auto setRedlineAuthorAlice()
+    {
+        SwModule* pModule = SwModule::get();
+        pModule->SetRedlineAuthor(u"Alice"_ustr);
+        return comphelper::ScopeGuard(
+            [pModule] { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    }
+
+    /// Moves the text of the first paragraph to the end of the last one with change tracking on,
+    /// as the author Alice. The document has three paragraphs.
+    void moveFirstParagraphToEndAsAlice()
+    {
+        SwDoc* pDoc = getSwDoc();
+        auto aAuthorGuard = setRedlineAuthorAlice();
+        pDoc->getIDocumentRedlineAccess().SetRedlineFlags(
+            RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+        SwNodeIndex aFirst(pDoc->GetNodes().GetEndOfContent(), -3);
+        SwTextNode* pFirst = aFirst.GetNode().GetTextNode();
+        SwTextNode* pLast = pDoc->GetNodes()[aFirst.GetIndex() + 2]->GetTextNode();
+        SwPaM aEnd(*pLast, pLast->Len());
+        pDoc->getIDocumentContentOperations().InsertString(aEnd, u" "_ustr + pFirst->GetText());
+        SwPaM aMovedFrom(*pFirst, 0, *pFirst, pFirst->Len());
+        pDoc->getIDocumentContentOperations().DeleteAndJoin(aMovedFrom);
     }
 
     /// Whether the text of the footnote or endnote rNote has a tracked change.
@@ -5073,6 +5101,34 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextSplitOldChange)
     // Without the fix in place, this test would have failed, because the second part of the
     // insertion of Alice counted as a change of the comparison and paired with the deletion.
     CPPUNIT_ASSERT(!pDeletion->IsMoved());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testTrackedMoveKeepsItsPartner)
+{
+    // Given a document where Alice moved the first paragraph to the end of the last one with change
+    // tracking on, and the last paragraph has the same text once more:
+    createSwDoc("tracked-move-text-twice.fodt");
+    moveFirstParagraphToEndAsAlice();
+    SwDoc* pDoc = getSwDoc();
+    const SwRedlineTable& rRedlines = pDoc->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    CPPUNIT_ASSERT(rRedlines[0]->IsMoved());
+
+    // When Alice deletes the other copy of the text, next to the moved text:
+    auto aAuthorGuard = setRedlineAuthorAlice();
+    SwTextNode* pLast = pDoc->GetNodes()[pDoc->GetNodes().GetEndOfContent().GetIndex() - 1]
+                            ->GetTextNode();
+    const OUString aCopy = u"The quick brown fox jumps."_ustr;
+    const sal_Int32 nCopyStart = pLast->GetText().indexOf(aCopy);
+    SwPaM aCopyPaM(*pLast, nCopyStart, *pLast, nCopyStart + aCopy.getLength());
+    pDoc->getIDocumentContentOperations().DeleteAndJoin(aCopyPaM);
+
+    // Then the move of Alice keeps both of its sides, and the new deletion is not a move:
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(3), rRedlines.size());
+    // Without the fix in place, this test would have failed, because the new deletion took the
+    // moved insertion away from the moved deletion.
+    CPPUNIT_ASSERT(!rRedlines[1]->IsMoved());
+    CPPUNIT_ASSERT_EQUAL(rRedlines[0]->GetMoved(), rRedlines[2]->GetMoved());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
