@@ -39,7 +39,6 @@
 #include <xltools.hxx>
 
 #include <set>
-#include <limits>
 
 using namespace ::oox;
 
@@ -164,7 +163,7 @@ void XclExpSetup::WriteBody( XclExpStream& rStrm )
 
 // Manual page breaks ---------------------------------------------------------
 
-XclExpPageBreaks::XclExpPageBreaks( sal_uInt16 nRecId, const ScfUInt16Vec& rPageBreaks, sal_uInt16 nMaxPos ) :
+XclExpPageBreaks::XclExpPageBreaks( sal_uInt16 nRecId, const ScfUInt32Vec& rPageBreaks, sal_uInt32 nMaxPos ) :
     XclExpRecord( nRecId ),
     mrPageBreaks( rPageBreaks ),
     mnMaxPos( nMaxPos )
@@ -187,9 +186,9 @@ void XclExpPageBreaks::WriteBody( XclExpStream& rStrm )
     rStrm << static_cast< sal_uInt16 >( mrPageBreaks.size() );
     for( const auto& rPageBreak : mrPageBreaks )
     {
-        rStrm << rPageBreak;
+        rStrm << static_cast< sal_uInt16 >( rPageBreak );
         if( bWriteRange )
-            rStrm << sal_uInt16( 0 ) << mnMaxPos;
+            rStrm << sal_uInt16( 0 ) << static_cast< sal_uInt16 >( mnMaxPos );
     }
 }
 
@@ -376,7 +375,7 @@ XclExpPageSettings::XclExpPageSettings( const XclExpRoot& rRoot ) :
     std::set<SCROW> aRowBreaks;
     rDoc.GetAllRowBreaks(aRowBreaks, nScTab, false, true);
 
-    SCROW const nMaxRow = std::numeric_limits<sal_uInt16>::max();
+    SCROW const nMaxRow = GetXclMaxPos().Row();
     for (const SCROW nRow : aRowBreaks)
     {
         if (nRow > nMaxRow)
@@ -388,7 +387,7 @@ XclExpPageSettings::XclExpPageSettings( const XclExpRoot& rRoot ) :
     if (maData.maHorPageBreaks.size() > 1026)
     {
         // Excel allows only up to 1026 page breaks.  Trim any excess page breaks.
-        ScfUInt16Vec::iterator itr = maData.maHorPageBreaks.begin();
+        ScfUInt32Vec::iterator itr = maData.maHorPageBreaks.begin();
         ::std::advance(itr, 1026);
         maData.maHorPageBreaks.erase(itr, maData.maHorPageBreaks.end());
     }
@@ -433,8 +432,8 @@ void XclExpPageSettings::Save( XclExpStream& rStrm )
     XclExpBoolRecord( EXC_ID_PRINTHEADERS, maData.mbPrintHeadings ).Save( rStrm );
     XclExpBoolRecord( EXC_ID_PRINTGRIDLINES, maData.mbPrintGrid ).Save( rStrm );
     XclExpBoolRecord( EXC_ID_GRIDSET, true ).Save( rStrm );
-    XclExpPageBreaks( EXC_ID_HORPAGEBREAKS, maData.maHorPageBreaks, static_cast< sal_uInt16 >( GetXclMaxPos().Col() ) ).Save( rStrm );
-    XclExpPageBreaks( EXC_ID_VERPAGEBREAKS, maData.maVerPageBreaks, static_cast< sal_uInt16 >( GetXclMaxPos().Row() ) ).Save( rStrm );
+    XclExpPageBreaks( EXC_ID_HORPAGEBREAKS, maData.maHorPageBreaks, GetXclMaxPos().Col() ).Save( rStrm );
+    XclExpPageBreaks( EXC_ID_VERPAGEBREAKS, maData.maVerPageBreaks, GetXclMaxPos().Row() ).Save( rStrm );
     XclExpHeaderFooter( EXC_ID_HEADER, maData.maHeader ).Save( rStrm );
     XclExpHeaderFooter( EXC_ID_FOOTER, maData.maFooter ).Save( rStrm );
     XclExpBoolRecord( EXC_ID_HCENTER, maData.mbHorCenter ).Save( rStrm );
@@ -487,9 +486,9 @@ void XclExpPageSettings::SaveXml( XclExpXmlStream& rStrm )
     XclExpXmlEndElementRecord( XML_headerFooter ).SaveXml( rStrm );
 
     XclExpPageBreaks( EXC_ID_HORPAGEBREAKS, maData.maHorPageBreaks,
-                    static_cast< sal_uInt16 >( GetXclMaxPos().Col() ) ).SaveXml( rStrm );
+                    GetXclMaxPos().Col() ).SaveXml( rStrm );
     XclExpPageBreaks( EXC_ID_VERPAGEBREAKS, maData.maVerPageBreaks,
-                    static_cast< sal_uInt16 >( GetXclMaxPos().Row() ) ).SaveXml( rStrm );
+                    GetXclMaxPos().Row() ).SaveXml( rStrm );
 }
 
 XclExpImgData* XclExpPageSettings::getGraphicExport()

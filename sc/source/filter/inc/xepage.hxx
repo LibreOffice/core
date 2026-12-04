@@ -69,8 +69,8 @@ class XclExpPageBreaks : public XclExpRecord
 public:
     explicit            XclExpPageBreaks(
                             sal_uInt16 nRecId,
-                            const ScfUInt16Vec& rPageBreaks,
-                            sal_uInt16 nMaxPos );
+                            const ScfUInt32Vec& rPageBreaks,
+                            sal_uInt32 nMaxPos );
 
     /** Writes the record, if the list is not empty. */
     virtual void        Save( XclExpStream& rStrm ) override;
@@ -81,8 +81,8 @@ private:
     virtual void        WriteBody( XclExpStream& rStrm ) override;
 
 private:
-    const ScfUInt16Vec& mrPageBreaks;       /// Page settings data of current sheet.
-    sal_uInt16          mnMaxPos;           /// Maximum row/column for BIFF8 page breaks.
+    const ScfUInt32Vec& mrPageBreaks;       /// Page settings data of current sheet.
+    sal_uInt32          mnMaxPos;           /// Maximum row/column of the sheet.
 };
 
 // Page settings ==============================================================

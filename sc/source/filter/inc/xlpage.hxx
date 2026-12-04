@@ -106,8 +106,8 @@ struct XclPageData
 
     typedef std::unique_ptr< SvxBrushItem > SvxBrushItemPtr;
 
-    ScfUInt16Vec        maHorPageBreaks;    /// Horizontal page breaks.
-    ScfUInt16Vec        maVerPageBreaks;    /// Vertical page breaks.
+    ScfUInt32Vec        maHorPageBreaks;    /// Horizontal page breaks.
+    ScfUInt32Vec        maVerPageBreaks;    /// Vertical page breaks.
     SvxBrushItemPtr     mxBrushItem;        /// Background bitmap.
     OUString            maHeader;           /// Excel header string (empty = off).
     OUString            maFooter;           /// Excel footer string (empty = off).
