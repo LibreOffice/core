@@ -92,6 +92,31 @@ describe('text prediction paragraph wrap', function () {
 		nodeassert.strictEqual(runs[1].matrix[4], 300);
 	});
 
+	it('gives the space after a word that moves to the next line its width', function () {
+		// "aaaaaa bb " and "cccccc" on two lines of a 900 wide area. The engine gives the
+		// space that the first line breaks at no width. Typing 'x' at the start moves "bb"
+		// to the second line, in front of "cccccc".
+		const paragraphText = 'aaaaaa bb cccccc';
+		const options = { width: 900, lineHeight: 400, align: 'left' };
+		const line1 = wrapRun(paragraphText, 0, 0, options);
+		line1.textLength = 10;
+		line1.advances = [100, 100, 100, 100, 100, 100, 100, 100, 100, 0];
+		const line2 = wrapRun(paragraphText, 0, 400, options);
+		line2.textPosition = 10;
+		line2.textLength = 6;
+		const data = makeWrapSlide([line1, line2]);
+		predictionTest.predictTextInsert(data, 1000, 1800, 2050, 'x', measure);
+		const runs = runsOf(data);
+		nodeassert.deepStrictEqual(
+			runs.map((run) => cool.visibleText(run)),
+			['xaaaaaa', 'bb ', 'cccccc'],
+		);
+		// "bb " is 300 wide with its space, so "cccccc" starts there.
+		nodeassert.strictEqual(runs[1].matrix[4], 0);
+		nodeassert.strictEqual(runs[2].matrix[4], 300);
+		nodeassert.strictEqual(runs[2].matrix[5], 400);
+	});
+
 	it('right-aligns each line of a re-wrapped paragraph', function () {
 		const data = makeWrapSlide([
 			wrapRun('aaa bbb', 0, 0, { width: 700, lineHeight: 400, align: 'right' }),

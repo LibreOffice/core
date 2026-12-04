@@ -360,15 +360,19 @@ namespace cool {
 		//
 		// A character keeps its server advance, so untouched text stays in place. Others
 		// are measured and scaled. Justified spaces are measured, as their advances hold
-		// the old stretch.
+		// the old stretch. So is the space that a line breaks at, which the engine gives no
+		// width.
 		private characters(): ParagraphCharacter[] {
 			const characters: ParagraphCharacter[] = [];
 			const measuredSpaces = this.box.align === 'justify';
 			let offset = this.firstStart;
 			let previous: TextRun | null = null;
 			let previousScale = 1;
-			for (const run of this.runs) {
+			for (const [index, run] of this.runs.entries()) {
 				const scale = this.measurer.serverScale(run);
+				const next = this.runs[index + 1];
+				const breakSpace =
+					next && next.baseline !== run.baseline ? run.end - 1 : -1;
 				if (previous) {
 					for (let k = run.start - previous.end; k > 0; k--) {
 						const character = run.text.charAt(run.start - k);
@@ -386,7 +390,9 @@ namespace cool {
 				let unit = 0;
 				for (const character of run.visibleText) {
 					let width = 0;
-					if (steps && !(measuredSpaces && character === ' ')) {
+					const measured =
+						character === ' ' && (measuredSpaces || offset === breakSpace);
+					if (steps && !measured) {
 						for (let k = 0; k < character.length; k++) width += steps[unit + k];
 					} else {
 						width = this.measurer.width(run.primitive, character) * scale;
