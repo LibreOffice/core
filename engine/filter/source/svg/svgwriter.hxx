@@ -22,6 +22,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ustring.hxx>
 #include <osl/diagnose.h>
+#include <basegfx/range/b2drange.hxx>
 #include <vcl/gdimtf.hxx>
 #include <vcl/metaact.hxx>
 #include <vcl/virdev.hxx>
@@ -307,9 +308,14 @@ private:
     bool                                        mbIsPlaceholderShape;
     const MetaBitmapActionMap*                  mpEmbeddedBitmapsMap;
     bool                                        mbIsPreview;
+    struct BitmapElement
+    {
+        OUString maId;
+        basegfx::B2DRange maRange;
+    };
     /// Map of the bitmap we have exported via elements with embedded "data:" URIs.
     /// So that we can re-use them.
-    std::unordered_map<BitmapChecksum, tools::Rectangle> maBitmapElements;
+    std::unordered_map<BitmapChecksum, BitmapElement> maBitmapElements;
 
 
     tools::Long                    ImplMap( sal_Int32 nVal ) const;

@@ -40,6 +40,8 @@
 #include <i18nlangtag/languagetag.hxx>
 #include <o3tl/string_view.hxx>
 #include <svx/svdomedia.hxx>
+#include <basegfx/matrix/b2dhommatrixtools.hxx>
+#include <basegfx/numeric/ftools.hxx>
 #include <basegfx/utils/bgradient.hxx>
 #include <tools/vcompat.hxx>
 
@@ -2998,35 +3000,43 @@ void SVGActionWriter::ImplWriteBmp( const Bitmap& rBmp,
         return;
     }
 
-    // check if we can re-use another element to avoid exporting this bitmap more than once
-    if( maBitmapElements.contains( nChecksum ))
+    Point aPt;
+    ImplMap(rPt, aPt);
+    Size aSz;
+    ImplMap(rSz, aSz);
+
+    // check if we can re-use another element to avoid exporting this bitmap more than once;
+    // an empty or mirrored copy has no range to map to
+    if (auto it = maBitmapElements.find(nChecksum); it != maBitmapElements.end() && !aSz.IsEmpty())
     {
-        const tools::Rectangle & rSourceRect = maBitmapElements[nChecksum];
+        const BitmapElement& rSource = it->second;
+        const basegfx::B2DRange aTarget(aPt.X(), aPt.Y(), aPt.X() + aSz.Width(),
+                                        aPt.Y() + aSz.Height());
+        auto aMatrix
+            = basegfx::utils::createSourceRangeTargetRangeTransform(rSource.maRange, aTarget);
+        auto isOne = [](double f) { return basegfx::fTools::equal(f, 1.0, 0.0005); };
+        const bool bScale = !isOne(aMatrix.get(0, 0)) || !isOne(aMatrix.get(1, 1));
+        if (!bScale)
+            aMatrix = basegfx::utils::createTranslateB2DHomMatrix(aTarget.getMinimum()
+                                                                  - rSource.maRange.getMinimum());
 
-        // <use transform="translate(?) scale(?)" xlink:ref="?" >
+        // <use transform="translate(?) scale(?)" xlink:href="?" >
         OUString sTransform;
+        if (aMatrix.get(0, 2) != 0 || aMatrix.get(1, 2) != 0)
+            sTransform = "translate(" + OUString::number(aMatrix.get(0, 2)) + ", "
+                         + OUString::number(aMatrix.get(1, 2)) + ")";
+        if (bScale)
+        {
+            if (!sTransform.isEmpty())
+                sTransform += " ";
+            sTransform += "scale(" + OUString::number(aMatrix.get(0, 0)) + ", "
+                          + OUString::number(aMatrix.get(1, 1)) + ")";
+        }
 
-        Point aPoint;
-        ImplMap( rPt, aPoint );
-        if( aPoint.X() != 0 || aPoint.Y() != 0 )
-            sTransform = "translate(" + OUString::number( rSourceRect.TopLeft().X() - aPoint.X() )
-                        + ", " + OUString::number( rSourceRect.TopLeft().Y() - aPoint.Y() ) + ")";
-
-        Size  aSize;
-        ImplMap( rSz, aSize );
-
-        double fFractionX = double(aSize.Width()) / rSourceRect.GetWidth();
-        double fFractionY = double(aSize.Height()) / rSourceRect.GetHeight();
-        double scaleX = rtl_math_round( fFractionX, 3, rtl_math_RoundingMode::rtl_math_RoundingMode_Corrected );
-        double scaleY = rtl_math_round( fFractionY, 3, rtl_math_RoundingMode::rtl_math_RoundingMode_Corrected );
-        if( !rtl_math_approxEqual( scaleX, 1.0 ) || !rtl_math_approxEqual( scaleY, 1.0 ) )
-            sTransform += " scale(" + OUString::number( fFractionX ) + ", " + OUString::number( fFractionY ) + ")";
-
-        if( !sTransform.isEmpty() )
+        if (!sTransform.isEmpty())
             mrExport.AddAttribute(aXMLAttrTransform, sTransform);
 
-        // referenced bitmap template
-        mrExport.AddAttribute(aXMLAttrXLinkHRef, "#bitmap(" + OUString::number( nChecksum ) + ")");
+        mrExport.AddAttribute(aXMLAttrXLinkHRef, "#" + rSource.maId);
 
         SvXMLElementExport aRefElem(mrExport, u"use"_ustr, true, true);
         return;
@@ -3099,8 +3109,6 @@ void SVGActionWriter::ImplWriteBmp( const Bitmap& rBmp,
     if( !(bCached || GraphicConverter::Export( aOStm, *pBitmap, eFormat ) == ERRCODE_NONE) )
         return;
 
-    Point                    aPt;
-    Size                     aSz;
     Sequence< sal_Int8 >     aSeq( static_cast<sal_Int8 const *>(aOStm.GetData()), aOStm.Tell() );
     OUStringBuffer aBuffer;
     if (bJPG)
@@ -3113,15 +3121,10 @@ void SVGActionWriter::ImplWriteBmp( const Bitmap& rBmp,
     }
     ::comphelper::Base64::encode( aBuffer, aSeq );
 
-    ImplMap( rPt, aPt );
-    ImplMap( rSz, aSz );
-
     mrExport.AddAttribute(aXMLAttrX, OUString::number(aPt.X()));
     mrExport.AddAttribute(aXMLAttrY, OUString::number(aPt.Y()));
     mrExport.AddAttribute(aXMLAttrWidth, OUString::number(aSz.Width()));
     mrExport.AddAttribute(aXMLAttrHeight, OUString::number(aSz.Height()));
-
-    maBitmapElements[nChecksum] = tools::Rectangle(aPt, aSz);
 
     // If we have a media object (a video), export the video.
     // Also, use the image generated above as the video poster (thumbnail).
@@ -3133,6 +3136,22 @@ void SVGActionWriter::ImplWriteBmp( const Bitmap& rBmp,
     {
         // the image must be scaled to aSz in a non-uniform way
         mrExport.AddAttribute(u"preserveAspectRatio"_ustr, u"none"_ustr);
+
+        if (!aSz.IsEmpty())
+        {
+            // a <defs> entry may have set the id already
+            OUString sId = mrExport.GetAttrList().getValueByName(u"id"_ustr);
+            if (sId.isEmpty())
+            {
+                // a new entry: unique, and stable across builds
+                sId = "image" + OUString::number(maBitmapElements.size() + 1);
+                mrExport.AddAttribute(u"id"_ustr, sId);
+            }
+            maBitmapElements[nChecksum]
+                = { .maId = sId,
+                    .maRange = basegfx::B2DRange(aPt.X(), aPt.Y(), aPt.X() + aSz.Width(),
+                                                 aPt.Y() + aSz.Height()) };
+        }
 
         mrExport.AddAttribute(aXMLAttrXLinkHRef, aBuffer.makeStringAndClear());
 

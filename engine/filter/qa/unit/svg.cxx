@@ -582,6 +582,46 @@ CPPUNIT_TEST_FIXTURE(SvgFilterTest, testExportControllerFromModel)
     xStorable->storeToURL(maTempFile.GetURL(), aMediaDescriptor.getAsConstPropertyValueList());
 }
 
+CPPUNIT_TEST_FIXTURE(SvgFilterTest, testRepeatedBitmap)
+{
+    // Given a 2x2 cm picture, its copy 3 cm below, and its copy at 4x2 cm 4 cm to the right:
+    loadFromFile(u"repeated-bitmap.fodg");
+
+    save(TestFilter::SVG_DRAW);
+
+    // The bitmap is written once, and both copies refer to it:
+    xmlDocUniquePtr pXmlDoc = parseExportedFile();
+    assertXPath(pXmlDoc, "//svg:image", 1);
+    // Without the fix in place, this test would have failed: the image had no id.
+    const OUString aId = getXPath(pXmlDoc, "//svg:image", "id");
+    CPPUNIT_ASSERT(!aId.isEmpty());
+    const OString aUses = "//svg:use[@*[local-name()='href']='#" + aId.toUtf8() + "']";
+
+    // Without the fix in place, this was translate(0, -3000).
+    assertXPath(pXmlDoc, aUses, 2, 0, "transform", u"translate(0, 3000)");
+
+    // "translate(x, y) scale(sx, sy)" -> "x y sx sy"
+    const OUString aNumbers = getXPath(pXmlDoc, aUses, 2, 1, "transform")
+                                  .replaceAll("translate(", "")
+                                  .replaceAll(") scale(", " ")
+                                  .replaceAll(",", "")
+                                  .replaceAll(")", "");
+    sal_Int32 nIndex = 0;
+    const double fTX = o3tl::toDouble(o3tl::getToken(aNumbers, 0, ' ', nIndex));
+    const double fTY = o3tl::toDouble(o3tl::getToken(aNumbers, 0, ' ', nIndex));
+    const double fSX = o3tl::toDouble(o3tl::getToken(aNumbers, 0, ' ', nIndex));
+    const double fSY = o3tl::toDouble(o3tl::getToken(aNumbers, 0, ' ', nIndex));
+    const double fX = getXPath(pXmlDoc, "//svg:image", "x").toDouble();
+    const double fY = getXPath(pXmlDoc, "//svg:image", "y").toDouble();
+    const double fWidth = getXPath(pXmlDoc, "//svg:image", "width").toDouble();
+    const double fHeight = getXPath(pXmlDoc, "//svg:image", "height").toDouble();
+    // scale() applies first; without the fix in place, the left edge was at -2000.
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fX + 4000, fSX * fX + fTX, 1.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fX + 4000 + 2 * fWidth, fSX * (fX + fWidth) + fTX, 2.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fY, fSY * fY + fTY, 1.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(fY + fHeight, fSY * (fY + fHeight) + fTY, 1.0);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
