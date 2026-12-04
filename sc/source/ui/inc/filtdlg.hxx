@@ -57,12 +57,12 @@ public:
     std::unique_ptr<weld::Container> m_xRow;
     std::unique_ptr<weld::Label> m_xFtConnect;
     std::unique_ptr<weld::Label> m_xFtField;
-    std::unique_ptr<weld::Label> m_xFtCond;
-    std::unique_ptr<weld::Label> m_xFtVal;
+    std::unique_ptr<weld::Label> m_xFtCondition;
+    std::unique_ptr<weld::Label> m_xFtValue;
     std::unique_ptr<weld::ComboBox> m_xLbConnect;
     std::unique_ptr<weld::ComboBox> m_xLbField;
-    std::unique_ptr<weld::ComboBox> m_xLbCond;
-    std::unique_ptr<weld::ComboBox> m_xEdVal;
+    std::unique_ptr<weld::ComboBox> m_xLbCondition;
+    std::unique_ptr<weld::ComboBox> m_xEdValue;
     std::unique_ptr<weld::ComboBox> m_xLbColor;
     std::unique_ptr<weld::Button> m_xBtnRemove;
 
@@ -181,7 +181,7 @@ private:
     // Handler:
     DECL_LINK( ConnectSelectHdl, weld::ComboBox&, void );
     DECL_LINK( FieldSelectHdl, weld::ComboBox&, void );
-    DECL_LINK( CondSelectHdl, weld::ComboBox&, void );
+    DECL_LINK( ConditionSelectHdl, weld::ComboBox&, void );
     DECL_LINK( ColorSelectHdl, weld::ComboBox&, void );
     DECL_LINK( ValModifyHdl, weld::ComboBox&, void );
     DECL_LINK( CheckBoxHdl,  weld::Toggleable&, void );
