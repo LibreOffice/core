@@ -287,6 +287,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     }
 
     private static func origin(of url: URL) -> String? {
+        // blob:https://site.example/id has the origin https://site.example.
+        if url.scheme == "blob" {
+            let inner = URL(string: String(url.absoluteString.dropFirst("blob:".count)))
+            return origin(scheme: inner?.scheme, host: inner?.host, port: inner?.port)
+        }
+
         return origin(scheme: url.scheme, host: url.host, port: url.port)
     }
 
