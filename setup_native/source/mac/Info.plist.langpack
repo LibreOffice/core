@@ -21,11 +21,6 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
-	<!-- UTI declarations for macOS >= 10.4	-->
-	<key>UTExportedTypeDeclarations</key>
-
-	<key>UTImportedTypeDeclarations</key>
-
 	<key>CFBundleExecutable</key>
 	<string>[FULLAPPPRODUCTNAME]</string>
 	<key>CFBundleGetInfoString</key>
@@ -35,7 +30,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>9</string>
 	<key>CFBundleIdentifier</key>
-	<string>[BUNDLEIDENTIFIER].langpack</string>
+	<string>[BUNDLEIDENTIFIER]</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -58,4 +53,3 @@
 	<true/>
 </dict>
 </plist>
-

@@ -297,9 +297,12 @@ sub create_package
             $localtempdir = "$tempdir/$packagename";
             my $srcfolder = $localtempdir . "/" . $volume_name_classic_app . "\.app";
 
-            $volume_name             .= " " . $$languagestringref . " Language Pack";
-            $volume_name_classic     .= " Language Pack";
-            $volume_name_classic_app .= " Language Pack";
+            my $packagesuffix = " Language Pack";
+            $packagesuffix = " Helppack" if $installer::globals::helppack;
+
+            $volume_name             .= " " . $$languagestringref . $packagesuffix;
+            $volume_name_classic     .= $packagesuffix;
+            $volume_name_classic_app .= $packagesuffix;
 
             my $appfolder = $localtempdir . "/" . $volume_name_classic_app . "\.app";
             my $contentsfolder = $appfolder . "/Contents";
@@ -382,14 +385,17 @@ sub create_package
             $destfile = $subdir . "/" . $iconfile;
             installer::systemactions::copy_one_file($iconfileref, $destfile);
 
+            # generic enough to be used for both helppack and language pack
             my $infoplistfile = $ENV{'SRCDIR'} . "/setup_native/source/mac/Info.plist.langpack";
+            my $bundlesuffix = ".langpack";
+            $bundlesuffix = ".helppack" if $installer::globals::helppack;
             if (! -f $infoplistfile) { installer::exiter::exit_program("ERROR: Could not find Apple script Info.plist: $infoplistfile!", "create_package"); }
             $destfile = "$contentsfolder/Info.plist";
             # Replacing variables in Info.plist
             $scriptfilecontent = installer::files::read_file($infoplistfile);
 
             replace_one_variable_in_shellscript($scriptfilecontent, $volume_name_classic_app, "FULLAPPPRODUCTNAME" ); # OpenOffice.org Language Pack
-            replace_one_variable_in_shellscript($scriptfilecontent, $ENV{'MACOSX_BUNDLE_IDENTIFIER'}, "BUNDLEIDENTIFIER" );
+            replace_one_variable_in_shellscript($scriptfilecontent, $ENV{'MACOSX_BUNDLE_IDENTIFIER'} . $bundlesuffix, "BUNDLEIDENTIFIER" );
             installer::files::save_file($destfile, $scriptfilecontent);
 
             chdir $localfrom;
@@ -460,7 +466,7 @@ sub create_package
                 closedir($dh);
             }
         }
-        my $megabytes = 1500;
+        my $megabytes = 2000;
         $megabytes = 3000 if $ENV{'ENABLE_DEBUG'};
 
         # tdf#151341 Use lzfse compression instead of bzip2

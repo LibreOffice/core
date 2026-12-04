@@ -66,3 +66,6 @@ en-US = "Call '[PRODUCTNAME] - Preferences - Languages and Locales - General' to
 
 [InstallCompleteTextPatch]
 en-US = "Installation of [FULLPRODUCTNAME] completed"
+
+[InstallCompleteTextHelppack]
+en-US = "Note: When Safari is the default browser, [PRODUCTNAME] will still use online help since sandboxing prevents Safari from accessing the helpfiles installed to another application's directory."
