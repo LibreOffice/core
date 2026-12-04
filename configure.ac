@@ -2168,6 +2168,12 @@ AS_IF([test "$ENABLE_QTAPP" = true],
        QT6_INCLUDE_DIR=$($PKG_CONFIG --variable=includedir Qt6Gui)
        QT6_GUI_VERSION=$($PKG_CONFIG --modversion Qt6Gui)
        QT6_CFLAGS="$QT6_CFLAGS -I$QT6_INCLUDE_DIR/QtCore/$QT6_GUI_VERSION -I$QT6_INCLUDE_DIR/QtGui/$QT6_GUI_VERSION"
+
+       dnl On 64-bit Arm, Qt's qyieldcpu.h calls __yield, which clang has as a builtin but declares
+       dnl only in <arm_acle.h>. Qt does not include that header, so it is included here.
+       if test "$cxx_clang" = true -a "$host_cpu" = aarch64; then
+             QT6_CFLAGS="$QT6_CFLAGS -include arm_acle.h"
+       fi
        AC_MSG_CHECKING([for the private QtGui headers])
        if test -f "$QT6_INCLUDE_DIR/QtGui/$QT6_GUI_VERSION/QtGui/qpa/qplatformwindow_p.h"; then
              AC_MSG_RESULT([yes])
