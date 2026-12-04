@@ -750,6 +750,19 @@ class standardFilter(UITestCase):
                     self.assertGreaterEqual(nRowTop, nListTop)
                     self.assertLessEqual(nRowBottom, nListBottom)
 
+    def test_standard_filter_new_condition_has_the_focus(self):
+        with self.ui_test.create_doc_in_start_center("calc"):
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 3)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter", close_button="cancel") as xDialog:
+                select_by_text(xDialog.getChild("field1"), "n")
+                xDialog.getChild("val1").executeAction("TYPE", mkPropertyValues({"TEXT": "1"}))
+
+                # The operator is the first choice of the new condition, and it has the keyboard focus.
+                xDialog.getChild("addcondition").executeAction("CLICK", tuple())
+                self.assertEqual(get_state_as_dict(xDialog.getChild("connect2"))["HasFocus"], "true")
+
     def test_standard_filter_dialog_keeps_its_size_on_remove(self):
         with self.ui_test.create_doc_in_start_center("calc"):
             gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
