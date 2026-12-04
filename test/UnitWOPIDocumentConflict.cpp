@@ -16,7 +16,9 @@
 #include <config.h>
 
 #include <WOPIUploadConflictCommon.hpp>
+#include <wsd/COOLWSD.hpp>
 
+#include <atomic>
 #include <ctime>
 #include <string>
 #include <memory>
@@ -919,13 +921,261 @@ public:
     }
 };
 
+/// An Overwrite while the CheckFileInfo after a failed upload is unanswered.
+///
+/// When storage is unchanged, the upload after the CheckFileInfo is forced, and a save of a later
+/// edit uploads as usual, with the storage timestamp. When storage changed, the user is asked
+/// again, and after a Cancel a save of a later edit uploads nothing and asks again.
+class UnitOverwriteDuringCheckFileInfo : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFailedUpload,
+               WaitCheckFileInfo, SendOverwrite, WaitOverwrite, WaitForcedUpload, WaitConflict,
+               WaitSecondModifiedStatus, WaitSecondUpload, WaitConflictAgain, Done)
+    _phase;
+
+    static constexpr auto SecondEditDocContent = "abOriginal contents\n";
+
+    /// Whether somebody else writes the file in storage before the held CheckFileInfo is
+    /// answered.
+    const bool _storageChanged;
+
+    /// The members below belong to the thread of the host.
+    std::weak_ptr<StreamSocket> _heldSocket;
+    std::string _heldUri;
+
+    /// Whether the last PutFile had no timestamp, so it replaced the file in storage whatever
+    /// storage held.
+    std::atomic<bool> _lastUploadForced;
+
+public:
+    explicit UnitOverwriteDuringCheckFileInfo(bool storageChanged)
+        : WopiTestServer(storageChanged ? "UnitOverwriteDuringCheckFileInfoConflict"
+                                        : "UnitOverwriteDuringCheckFileInfo",
+                         "Original contents")
+        , _phase(Phase::Load)
+        , _storageChanged(storageChanged)
+        , _lastUploadForced(false)
+    {
+        setTimeout(60s);
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        config.setInt("per_document.idlesave_duration_secs", 0);
+        config.setInt("per_document.autosave_duration_secs", 0);
+        config.setUInt("per_document.limit_store_failures", 5);
+        config.setUInt("per_document.min_time_between_uploads_ms", 100);
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& request) override
+    {
+        _lastUploadForced = request.get("X-COOL-WOPI-Timestamp", std::string()).empty();
+        TST_LOG("PutFile in phase " << name(_phase) << ", forced: " << _lastUploadForced);
+
+        if (_phase == Phase::WaitFailedUpload)
+            return std::make_unique<http::Response>(http::StatusCode::InternalServerError);
+
+        return nullptr;
+    }
+
+    bool handleCheckFileInfoRequest(const Poco::Net::HTTPRequest& request,
+                                    const std::shared_ptr<StreamSocket>& socket) override
+    {
+        if (_phase == Phase::WaitCheckFileInfo)
+        {
+            // The host answers the CheckFileInfo after the failed upload only once the Overwrite
+            // has been handled.
+            TST_LOG("Holding the CheckFileInfo answer");
+            _heldSocket = socket;
+            _heldUri = request.getURI();
+            TRANSITION_STATE(_phase, Phase::SendOverwrite);
+            return true;
+        }
+
+        return WopiTestServer::handleCheckFileInfoRequest(request, socket);
+    }
+
+    /// The thread of the host answers the held CheckFileInfo, with what storage holds now.
+    void releaseCheckFileInfo()
+    {
+        COOLWSD::getWebServerPoll()->addCallback(
+            [this]
+            {
+                // The size differs from the size of the failed upload, so coolwsd cannot take
+                // this version for its own.
+                if (_storageChanged)
+                    setFileContent("Somebody else changed the document in storage\n");
+
+                if (std::shared_ptr<StreamSocket> socket = _heldSocket.lock())
+                {
+                    TST_LOG("Answering the held CheckFileInfo");
+                    const Poco::Net::HTTPRequest request(Poco::Net::HTTPRequest::HTTP_GET,
+                                                         _heldUri,
+                                                         Poco::Net::HTTPMessage::HTTP_1_1);
+                    socket->sendAndShutdown(*makeCheckFileInfoResponse(request));
+                }
+            });
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("onDocumentLoaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+
+        // Type 'a'.
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("onDocumentModified: [" << message << ']');
+        if (_phase == Phase::WaitModifiedStatus)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitFailedUpload);
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+        else if (_phase == Phase::WaitSecondModifiedStatus)
+        {
+            if (_storageChanged)
+                TRANSITION_STATE(_phase, Phase::WaitConflictAgain);
+            else
+                TRANSITION_STATE(_phase, Phase::WaitSecondUpload);
+
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+
+        return true;
+    }
+
+    bool onDocumentSaved(const std::string& message, bool success,
+                         const std::string& /*result*/) override
+    {
+        TST_LOG("onDocumentSaved: success=" << success << " [" << message << ']');
+        if (_phase == Phase::WaitOverwrite)
+        {
+            // The save of the Overwrite has written the file to upload.
+            if (_storageChanged)
+                TRANSITION_STATE(_phase, Phase::WaitConflict);
+            else
+                TRANSITION_STATE(_phase, Phase::WaitForcedUpload);
+
+            releaseCheckFileInfo();
+        }
+
+        return false;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("onDocumentUploaded: success=" << success << " in phase " << name(_phase));
+        if (_phase == Phase::WaitFailedUpload)
+        {
+            LOK_ASSERT_MESSAGE("Expected the first upload to fail", !success);
+            TRANSITION_STATE(_phase, Phase::WaitCheckFileInfo);
+        }
+        else if (_phase == Phase::WaitForcedUpload)
+        {
+            LOK_ASSERT_MESSAGE("Expected the upload of the Overwrite to succeed", success);
+            LOK_ASSERT_MESSAGE("Expected the upload of the Overwrite to be forced",
+                               _lastUploadForced);
+            typeSecondEdit();
+        }
+        else if (_phase == Phase::WaitSecondUpload && getFileContent() == SecondEditDocContent)
+        {
+            LOK_ASSERT_MESSAGE("Expected the upload of the second edit to succeed", success);
+            LOK_ASSERT_MESSAGE("Expected the upload of the second edit not to be forced",
+                               !_lastUploadForced);
+            TRANSITION_STATE(_phase, Phase::Done);
+        }
+        else if (_phase == Phase::WaitConflict || _phase == Phase::WaitSecondModifiedStatus
+                 || _phase == Phase::WaitConflictAgain)
+        {
+            LOK_ASSERT_FAIL("Expected no upload while the conflict is unresolved, but got one "
+                            "in phase " << name(_phase) << ", forced: " << _lastUploadForced);
+        }
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("onDocumentError: [" << message << ']');
+        if (_phase == Phase::WaitConflict || _phase == Phase::WaitConflictAgain)
+        {
+            LOK_ASSERT_MESSAGE("Expected a documentconflict error",
+                               message.starts_with("error: cmd=storage kind=documentconflict"));
+
+            // The user picks Cancel, which sends nothing to the server.
+            if (_phase == Phase::WaitConflict)
+                typeSecondEdit();
+            else
+                TRANSITION_STATE(_phase, Phase::Done);
+        }
+
+        return false;
+    }
+
+    void typeSecondEdit()
+    {
+        TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
+
+        // Type 'b'.
+        WSD_CMD("key type=input char=98 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::SendOverwrite:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitOverwrite);
+                WSD_CMD("savetostorage force=1");
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitFailedUpload:
+            case Phase::WaitCheckFileInfo:
+            case Phase::WaitOverwrite:
+            case Phase::WaitForcedUpload:
+            case Phase::WaitConflict:
+            case Phase::WaitSecondModifiedStatus:
+            case Phase::WaitSecondUpload:
+            case Phase::WaitConflictAgain:
+                break;
+            case Phase::Done:
+                passTest(_storageChanged
+                             ? "After a Cancel, the save of a later edit asked again."
+                             : "The Overwrite was forced and the later edit was not.");
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[8]{ new UnitConflictRecoveryTimeout(), new UnitWOPIDocumentConflict(),
-                             new UnitConflictAfterTimeoutSuccess(),
-                             new UnitConflictAfterTimeoutFailure(),
-                             new UnitWOPIStaleCheckFileInfo(),
-                             new UnitPutFileNoJSON(), new UnitOverwriteAfterEdit(), nullptr };
+    return new UnitBase*[10]{ new UnitConflictRecoveryTimeout(), new UnitWOPIDocumentConflict(),
+                              new UnitConflictAfterTimeoutSuccess(),
+                              new UnitConflictAfterTimeoutFailure(),
+                              new UnitWOPIStaleCheckFileInfo(),
+                              new UnitPutFileNoJSON(), new UnitOverwriteAfterEdit(),
+                              new UnitOverwriteDuringCheckFileInfo(/*storageChanged=*/false),
+                              new UnitOverwriteDuringCheckFileInfo(/*storageChanged=*/true),
+                              nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -2561,6 +2561,9 @@ private:
     /// Whether the user asked that the next saved file replaces the one in storage.
     bool _forceUploadAfterSave;
 
+    /// Whether the file saved for the forced upload is on disk and waits for its upload.
+    bool _forceUploadOfSavedFile;
+
     /// Whether we know that our last upload did not reach storage. When we do,
     /// any change in storage is somebody else's. When we don't, our own upload
     /// may have landed and we have to work out which version storage holds.
