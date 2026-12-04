@@ -426,6 +426,17 @@ QUrl originOf(const QUrl& url)
     return origin;
 }
 
+/// Shows a warning box over window. The text is plain, as it can hold addresses from a server.
+void showReason(QWidget* window, const QString& title, const QString& text)
+{
+    // Closing window deletes the box, so it is not on the stack.
+    const QPointer<QMessageBox> box =
+        new QMessageBox(QMessageBox::Warning, title, text, QMessageBox::Ok, window);
+    box->setTextFormat(Qt::PlainText);
+    box->exec();
+    delete box;
+}
+
 /// Other schemes would open other apps, so only web addresses go to the system browser.
 void openInSystemBrowser(const QUrl& url)
 {
@@ -1137,19 +1148,20 @@ void CloudAccountPage::cancelSignIn()
 /// The window would stay empty, so it says why and closes.
 void CloudAccountPage::refuseRedirect(const QUrl& target)
 {
-    QWidget* window = QWebEngineView::forPage(this)->window();
+    const QPointer<QWidget> window = QWebEngineView::forPage(this)->window();
     const QString title = QObject::tr("Account not opened");
     const QString text = QObject::tr("%1 redirected to %2, so the account was not opened.");
     const QString from = _integratorOrigin.toString();
 
-    QMessageBox::warning(window, title, text.arg(from, target.toString()));
-    window->close();
+    showReason(window, title, text.arg(from, target.toString()));
+    if (window)
+        window->close();
 }
 
 /// The window would stay empty, so it closes, and says why unless a page opened it.
 void CloudAccountPage::closeAfterCancelledSignIn()
 {
-    QWidget* window = QWebEngineView::forPage(this)->window();
+    const QPointer<QWidget> window = QWebEngineView::forPage(this)->window();
 
     // The account window that opened this one stays open, so there is nothing to say.
     if (_isNewWindow)
@@ -1164,8 +1176,9 @@ void CloudAccountPage::closeAfterCancelledSignIn()
         QObject::tr("The sign-in to %1 was cancelled, so the account was not opened.");
     const QString origin = _integratorOrigin.toString();
 
-    QMessageBox::warning(window, title, text.arg(origin));
-    window->close();
+    showReason(window, title, text.arg(origin));
+    if (window)
+        window->close();
 }
 
 void CloudAccountPage::registerEmptyCoolPageScript()
