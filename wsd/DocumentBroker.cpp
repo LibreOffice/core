@@ -1486,6 +1486,21 @@ bool DocumentBroker::download(
                 std::chrono::steady_clock::now() - start);
         }
 
+        if (session && FilePlugin::isEnabled() && _storage->isDownloaded())
+        {
+            const std::optional<FilePlugin::Access> answer = session->getFilePluginJoinAnswer();
+            if (answer == FilePlugin::Access::Failed)
+                throw FilePluginException("The file plugin could not answer whether session [" +
+                                          sessionId + "] may join");
+            else if (answer != FilePlugin::Access::Allowed)
+            {
+                // Refused, or a user who came another way and was not asked about.
+                LOG_WRN("Refusing session [" << sessionId << "] to join [" << _docKey
+                                             << "]: the file plugin did not allow the user");
+                throw AccessDeniedException("The file plugin did not allow the user to join");
+            }
+        }
+
         wopiStorage->handleWOPIFileInfo(*wopiFileInfo, *_lockCtx);
         _isViewFileExtension =
             !_isHybridPDF && COOLWSD::IsViewFileExtension(wopiStorage->getFileExtension());
@@ -9632,6 +9647,45 @@ void DocumentBroker::accessUndecided(const std::shared_ptr<ClientSession>& sessi
     session->closeWithError("accessunverified");
     removeSession(session);
 }
+
+bool DocumentBroker::mustAskFilePluginAboutJoin() const
+{
+    ASSERT_CORRECT_THREAD();
+    return FilePlugin::isEnabled() && _storage && _storage->isDownloaded() &&
+           dynamic_cast<WopiStorage*>(_storage.get());
+}
+
+void DocumentBroker::askFilePluginAboutJoin(const std::shared_ptr<ClientSession>& session,
+                                            std::function<void(FilePlugin::Access)> onAnswer)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const std::string sessionId = session->getId();
+    std::function<void(FilePlugin::Access)> answer =
+        [this, session, onAnswer = std::move(onAnswer)](FilePlugin::Access access)
+    {
+        ASSERT_CORRECT_THREAD();
+        _joinQuestions.erase(session->getId());
+        LOG_INF("The file plugin answers " << access << " for session [" << session->getId()
+                                           << "] to join docKey [" << _docKey << ']');
+        session->setFilePluginJoinAnswer(access);
+        onAnswer(access);
+    };
+
+    WopiStorage* wopiStorage = dynamic_cast<WopiStorage*>(_storage.get());
+    assert(wopiStorage && "Expected a WOPI document");
+    std::unique_ptr<FilePlugin::Question> question =
+        wopiStorage->askCanJoin(session->getAuthorization(), _poll, answer);
+    if (!question)
+    {
+        LOG_ERR("No document as storage has it to ask the file plugin about session ["
+                << sessionId << "] joining docKey [" << _docKey << ']');
+        answer(FilePlugin::Access::Failed);
+        return;
+    }
+
+    _joinQuestions[sessionId] = std::move(question);
+}
 #endif // !MOBILEAPP
 
 std::vector<std::shared_ptr<ClientSession>> DocumentBroker::getSessionsTestOnlyUnsafe()
@@ -9696,6 +9750,7 @@ void DocumentBroker::dumpState(std::ostream& os)
     os << "\n  doc id: " << _docId;
     os << "\n  num sessions: " << _sessions.size();
 #if !MOBILEAPP
+    os << "\n  file plugin join questions: " << _joinQuestions.size();
     _remoteLinks.dumpState(os);
 #endif
     os << "\n  createTime: " << Util::getTimeForLog(now, _createTime);

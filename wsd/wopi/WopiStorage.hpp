@@ -299,6 +299,13 @@ public:
         return AsyncUpload(state, UploadResult(UploadResult::Result::OK));
     }
 
+    /// Asks the file plugin whether the user with auth may join the document, as storage has it.
+    /// It does not wait: onAnswer gets the answer in the thread of poll, as long as the returned
+    /// question lives. Returns nothing when coolwsd has no document as storage has it to ask about.
+    [[nodiscard]] std::unique_ptr<FilePlugin::Question>
+    askCanJoin(const Authorization& auth, const std::shared_ptr<SocketPoll>& poll,
+               std::function<void(FilePlugin::Access)> onAnswer) const;
+
 protected:
     struct WopiUploadDetails
     {

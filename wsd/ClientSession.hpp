@@ -24,6 +24,7 @@
 #include <common/Util.hpp>
 #include <wsd/ConvertResponders.hpp>
 #include <wsd/DocumentBroker.hpp>
+#include <wsd/FilePlugin.hpp>
 #include <wsd/LinkAccess.hpp>
 #include <wsd/SenderQueue.hpp>
 #include <wsd/ServerURL.hpp>
@@ -328,6 +329,12 @@ public:
 
     /// Set WOPI fileinfo object
     void setWopiFileInfo(std::unique_ptr<WopiStorage::WOPIFileInfo> wopiFileInfo) { _wopiFileInfo = std::move(wopiFileInfo); }
+
+    void setFilePluginJoinAnswer(FilePlugin::Access access) { _filePluginJoinAnswer = access; }
+    std::optional<FilePlugin::Access> getFilePluginJoinAnswer() const
+    {
+        return _filePluginJoinAnswer;
+    }
 
     /// True if the WOPI host asked for AI UI / features to be disabled for this document.
     bool isDisableAISettings() const;
@@ -978,6 +985,10 @@ private:
 
     /// Wopi FileInfo object
     std::unique_ptr<WopiStorage::WOPIFileInfo> _wopiFileInfo;
+
+    /// The file plugin's answer on whether this user may join the document that it passed in for
+    /// another user. Nothing when it was not asked.
+    std::optional<FilePlugin::Access> _filePluginJoinAnswer;
 
     /// wire-ids's of the in-flight tiles. Push by sending and pop by tileprocessed message from the client.
     std::vector<std::pair<TileWireId, std::chrono::steady_clock::time_point>> _tilesOnFly;

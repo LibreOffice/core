@@ -871,6 +871,17 @@ std::string WopiStorage::getPluginDirectory()
     return _pluginDir->_file;
 }
 
+std::unique_ptr<FilePlugin::Question>
+WopiStorage::askCanJoin(const Authorization& auth, const std::shared_ptr<SocketPoll>& poll,
+                        std::function<void(FilePlugin::Access)> onAnswer) const
+{
+    const std::string original = getOriginalFilePath();
+    if (original.empty())
+        return nullptr;
+
+    return FilePlugin::checkAccess(auth, original, poll, std::move(onAnswer));
+}
+
 bool WopiStorage::keepOriginal(const std::string& path)
 {
     if (getPluginDirectory().empty())

@@ -25,6 +25,7 @@
 #include <helpers.hpp>
 #include <lokassert.hpp>
 #include <test/SecurityLabelTest.hpp>
+#include <wsd/ClientSession.hpp>
 
 #include <Poco/JSON/Object.h>
 #include <Poco/Net/HTTPRequest.h>
@@ -801,6 +802,95 @@ public:
     }
 };
 
+/// A second user joins a document that the first user has open, through
+/// test/data/file-plugin-access, which decides by the second user's token: the second user gets
+/// a view or no view.
+class UnitWOPIFilePluginJoin : public WopiTestServer
+{
+    STATE_ENUM(Phase, LoadUser1, WaitUser1Loaded, LoadUser2, WaitUser2, Done) _phase;
+
+    const std::string _token;
+    const bool _allowed;
+    std::size_t _viewCount;
+
+public:
+    UnitWOPIFilePluginJoin(const std::string& token, bool allowed)
+        : WopiTestServer("UnitWOPIFilePluginJoin_" + token)
+        , _phase(Phase::LoadUser1)
+        , _token(token)
+        , _allowed(allowed)
+        , _viewCount(0)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-access");
+    }
+
+    void onDocBrokerViewLoaded(const std::string& /*docKey*/,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        ++_viewCount;
+        TST_LOG("View #" << _viewCount << " [" << session->getName() << "] loaded");
+
+        if (_viewCount == 1)
+        {
+            LOK_ASSERT_STATE(_phase, Phase::WaitUser1Loaded);
+            TRANSITION_STATE(_phase, Phase::LoadUser2);
+            return;
+        }
+
+        LOK_ASSERT_STATE(_phase, Phase::WaitUser2);
+        LOK_ASSERT_MESSAGE("Expected the second user to be refused", _allowed);
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The second user joined as the file plugin answered");
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("Error: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitUser2);
+        LOK_ASSERT_MESSAGE("Expected only the refused user to get an error", !_allowed);
+        LOK_ASSERT_EQUAL(std::string("error: cmd=internal kind=accessdenied"), message);
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The file plugin kept the second user out");
+        return true;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::LoadUser1:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitUser1Loaded);
+
+                initWebsocket("/wopi/files/0?access_token=editor");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::LoadUser2:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitUser2);
+
+                // The load goes at once, while "join" is still running for this user.
+                initWebsocket("/wopi/files/0?access_token=" + _token);
+                WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitUser1Loaded:
+            case Phase::WaitUser2:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
     return new UnitBase* []{
@@ -813,6 +903,8 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginSaveRefusedNoRetry(),
         new UnitWOPIFilePluginSaveAsRefused(),
         new UnitWOPIFilePluginOutOriginal(),
+        new UnitWOPIFilePluginJoin("editor2", true),
+        new UnitWOPIFilePluginJoin("refused", false),
         nullptr,
     };
 }

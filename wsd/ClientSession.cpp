@@ -7218,6 +7218,8 @@ void ClientSession::dumpState(std::ostream& os)
        << "\n\t\tlinkToken set: " << !_linkToken.empty()
        << "\n\t\tmediaKey set: " << !_mediaKey.empty()
        << "\n\t\tisRemoteDocumentConnection: " << _isRemoteDocumentConnection
+       << "\n\t\tfilePluginJoinAnswer: "
+       << (_filePluginJoinAnswer ? FilePlugin::name(*_filePluginJoinAnswer) : "none")
        << "\n\t\tparked: " << isParked()
        << "\n\t\tparkedFor: "
        << (isParked() ? std::chrono::duration_cast<std::chrono::seconds>(

@@ -583,6 +583,15 @@ public:
     bool unparkSession(std::string_view reconnectToken, const std::shared_ptr<WebSocketHandler>& ws,
                        const Poco::URI& uriPublic, bool isReadOnly,
                        const WOPIFileInfo* wopiFileInfo);
+
+    /// True when a file plugin already passed the document in for another user.
+    bool mustAskFilePluginAboutJoin() const;
+
+    /// Asks the file plugin whether the user of session may open the document as storage has it.
+    /// It does not wait: the answer is set on session and given to onAnswer in this broker's
+    /// thread. A broker destroyed before the answer gives none.
+    void askFilePluginAboutJoin(const std::shared_ptr<ClientSession>& session,
+                                std::function<void(FilePlugin::Access)> onAnswer);
 #endif
 
     /// Add a callback to be invoked in our polling thread. Returns false when that
@@ -2474,6 +2483,11 @@ private:
 
     /// The access checks in progress, by session id.
     std::map<std::string, AccessCheck> _accessChecks;
+
+#if !MOBILEAPP
+    /// The open questions to the file plugin about users who join, by session id.
+    std::map<std::string, std::unique_ptr<FilePlugin::Question>> _joinQuestions;
+#endif // !MOBILEAPP
 
     /// Security-label changes are numbered, so that we know which of them a file holds.
     /// The latest change, the one current when the last save was asked for, the one in the

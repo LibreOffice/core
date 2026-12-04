@@ -624,6 +624,36 @@ void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBr
                 LOG_DBG_S(logPrefix << "ClientSession [" << clientSession->getName() << "] for ["
                                     << docKey << "] acquired for [" << url << ']');
 
+#if !MOBILEAPP
+                // A user who joins gets nothing of the document, nor of the others in it, before
+                // the file plugin allows them. Their messages, such as "load", wait until then.
+                if (docBroker->mustAskFilePluginAboutJoin())
+                {
+                    streamSocket->enableProcessInput(false);
+                    const int fd = moveSocket->getFD();
+                    const std::weak_ptr<StreamSocket> weakSocket = streamSocket;
+                    // The broker keeps the question, so the answer holds it weakly.
+                    const std::weak_ptr<DocumentBroker> weakBroker = docBroker;
+                    docBroker->askFilePluginAboutJoin(
+                        clientSession,
+                        [weakBroker, clientSession, wopiFileInfo, ws, fd,
+                         weakSocket](FilePlugin::Access)
+                        {
+                            const std::shared_ptr<DocumentBroker> broker = weakBroker.lock();
+                            const std::shared_ptr<StreamSocket> joining = weakSocket.lock();
+                            if (!broker || !joining || !joining->isOpen())
+                                return;
+
+                            addSessionAndReport(broker, clientSession, std::move(*wopiFileInfo),
+                                                ws, fd);
+                            joining->enableProcessInput(true);
+                            if (const std::shared_ptr<SocketPoll> poll = broker->getPoll().lock())
+                                poll->wakeup();
+                        });
+                    return;
+                }
+#endif // !MOBILEAPP
+
                 addSessionAndReport(docBroker, clientSession, std::move(*wopiFileInfo), ws,
                                     moveSocket->getFD());
             }
