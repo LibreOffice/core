@@ -1966,7 +1966,10 @@ bool ClientSession::_handleInput(const char *buffer, int length)
         // The savetostorage command is really only used to resolve save conflicts
         // and it seems to always have force=1. However, we should still honor the
         // contract and do as told, not as we expect the API to be used. Use force if provided.
-        docBroker->uploadToStorage(client_from_this(), force != 0);
+        if (force != 0)
+            docBroker->saveAndForceUploadToStorage(client_from_this());
+        else
+            docBroker->uploadToStorage(client_from_this(), /*force=*/false);
     }
     else if (tokens.equals(0, "clientvisiblearea"))
     {

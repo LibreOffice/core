@@ -814,13 +814,118 @@ public:
     }
 };
 
+/// A forced upload stores the document as it is at that moment: when no save has written a file
+/// yet, and when the last saved file is older than the last edit.
+class UnitOverwriteAfterEdit : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFirstOverwrite,
+               WaitSecondModifiedStatus, WaitSecondOverwrite, Done)
+    _phase;
+
+    static constexpr auto OriginalDocContent = "Original contents";
+    static constexpr auto ConflictingDocContent = "Modified in-storage contents";
+    static constexpr auto FirstOverwriteDocContent = "aOriginal contents\n";
+    static constexpr auto SecondOverwriteDocContent = "abOriginal contents\n";
+
+public:
+    UnitOverwriteAfterEdit()
+        : WopiTestServer("UnitOverwriteAfterEdit", OriginalDocContent)
+        , _phase(Phase::Load)
+    {
+        setTimeout(60s);
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("onDocumentLoaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+
+        // Type 'a'.
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("onDocumentModified: [" << message << ']');
+        if (_phase == Phase::WaitModifiedStatus)
+        {
+            TST_LOG("Changing document contents in storage, then overwriting with no save before");
+            setFileContent(ConflictingDocContent);
+
+            TRANSITION_STATE(_phase, Phase::WaitFirstOverwrite);
+            WSD_CMD("savetostorage force=1");
+        }
+        else if (_phase == Phase::WaitSecondModifiedStatus)
+        {
+            TST_LOG("Overwriting again with no save in between");
+            TRANSITION_STATE(_phase, Phase::WaitSecondOverwrite);
+            WSD_CMD("savetostorage force=1");
+        }
+
+        return true;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("onDocumentUploaded: success=" << success);
+        if (_phase != Phase::WaitFirstOverwrite && _phase != Phase::WaitSecondOverwrite)
+            return;
+
+        LOK_ASSERT_MESSAGE("Expected the overwrite to succeed", success);
+
+        if (_phase == Phase::WaitFirstOverwrite)
+        {
+            LOK_ASSERT_EQUAL_MESSAGE("Unexpected contents in storage",
+                                     std::string(FirstOverwriteDocContent), getFileContent());
+            TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
+
+            // Type 'b'.
+            WSD_CMD("key type=input char=98 key=0");
+            WSD_CMD("key type=up char=0 key=512");
+        }
+        else
+        {
+            LOK_ASSERT_EQUAL_MESSAGE("Unexpected contents in storage",
+                                     std::string(SecondOverwriteDocContent), getFileContent());
+            TRANSITION_STATE(_phase, Phase::Done);
+        }
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitFirstOverwrite:
+            case Phase::WaitSecondModifiedStatus:
+            case Phase::WaitSecondOverwrite:
+                break;
+            case Phase::Done:
+                passTest("Each overwrite stored the document with the last edit.");
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[7]{ new UnitConflictRecoveryTimeout(), new UnitWOPIDocumentConflict(),
+    return new UnitBase*[8]{ new UnitConflictRecoveryTimeout(), new UnitWOPIDocumentConflict(),
                              new UnitConflictAfterTimeoutSuccess(),
                              new UnitConflictAfterTimeoutFailure(),
                              new UnitWOPIStaleCheckFileInfo(),
-                             new UnitPutFileNoJSON(), nullptr };
+                             new UnitPutFileNoJSON(), new UnitOverwriteAfterEdit(), nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

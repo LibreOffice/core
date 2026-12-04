@@ -945,7 +945,8 @@ savetostorage force=<value>
     storage almost always except in the case where there is a document conflict
     i.e document in the storage is changed behind our back. We might need to do
     call this command with force=1 in that case to forcefully save it to storage
-    after asking from the user.
+    after asking from the user. With force=1 storage gets the document as it is
+    now, with the edits made since the last save.
 
 clientvisiblearea x=<x> y=<y> width=<width> height=<height>
 

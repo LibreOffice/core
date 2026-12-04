@@ -481,6 +481,9 @@ public:
     /// Results are logged and broadcast to users.
     void uploadToStorage(const std::shared_ptr<ClientSession>& session, bool force);
 
+    /// Save the document, then upload the result to Storage whatever Storage holds.
+    void saveAndForceUploadToStorage(const std::shared_ptr<ClientSession>& session);
+
     /// UploadAs the document to Storage, with a new name.
     /// @param uploadAsPath Absolute path to the jailed file.
     void uploadAsToStorage(const std::shared_ptr<ClientSession>& session,
@@ -2529,6 +2532,9 @@ private:
     /// Whether a /cool/collab client uploaded the document changed in storage (only meaningful
     /// while _documentChangedInStorage is set).
     bool _documentChangedInStorageByCollab;
+
+    /// Whether the user asked that the next saved file replaces the one in storage.
+    bool _forceUploadAfterSave;
 
     /// Whether we know that our last upload did not reach storage. When we do,
     /// any change in storage is somebody else's. When we don't, our own upload
