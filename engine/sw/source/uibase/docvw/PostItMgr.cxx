@@ -1994,7 +1994,8 @@ void SwPostItMgr::ExecuteFormatAllDialog(SwView& rView)
 {
     if (mvPostItFields.empty())
         return;
-    sw::annotation::SwAnnotationWin *pOrigActiveWin = GetActiveSidebarWin();
+    // The comment can be deleted while the dialog is open, so keep it alive for the callback.
+    VclPtr<sw::annotation::SwAnnotationWin> pOrigActiveWin(GetActiveSidebarWin());
     sw::annotation::SwAnnotationWin *pWin = pOrigActiveWin;
     if (!pWin)
     {
@@ -2025,7 +2026,9 @@ void SwPostItMgr::ExecuteFormatAllDialog(SwView& rView)
                 FormatAll(aNewAttr);
             }
             pDlg->disposeOnce();
-            SetActiveSidebarWin(pOrigActiveWin);
+            SetActiveSidebarWin(pOrigActiveWin && !pOrigActiveWin->isDisposed()
+                                    ? pOrigActiveWin.get()
+                                    : nullptr);
         }
     );
 }
