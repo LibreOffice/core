@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <unordered_set>
+#include <utility>
 #include <basegfx/numeric/ftools.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <vcl/settings.hxx>
@@ -805,10 +806,20 @@ rtl::Reference<SdrPage> SdDrawDocument::RemovePage(sal_uInt16 nPgNum)
     }
 
     rtl::Reference<SdrPage> pPage = FmFormModel::RemovePage(nPgNum);
+    auto pSdPage = static_cast<SdPage*>(pPage.get());
+
+    // The notes page of a canvas page goes after the canvas page, and its notes master page with it.
+    SfxUndoManager* pDocUndoManager = mpDocSh ? mpDocSh->GetUndoManager() : nullptr;
+    const bool bUndoDoing = pDocUndoManager && pDocUndoManager->IsDoing();
+    if (!maCanvasNotesMasterLayout.isEmpty())
+    {
+        const OUString aLayout = std::exchange(maCanvasNotesMasterLayout, OUString());
+        if (!bUndoDoing && pSdPage->GetPageKind() == PageKind::Notes)
+            RemoveUnusedNotesMasterPage(aLayout);
+    }
 
     bool bLast = ((nPgNum+1)/2 == (GetPageCount()+1)/2);
 
-    auto pSdPage = static_cast<SdPage*>(pPage.get());
     if (pSdPage->IsCanvasPage())
     {
         // The master page of the canvas page goes with it. Its removal is recorded after the
@@ -816,16 +827,18 @@ rtl::Reference<SdrPage> SdDrawDocument::RemovePage(sal_uInt16 nPgNum)
         // an undo or redo runs, the recorded action of the master page removes or inserts it.
         // A master page that another page uses stays: a document can have the canvas page on the
         // master page of the slides.
-        SfxUndoManager* pUndoManager = mpDocSh ? mpDocSh->GetUndoManager() : nullptr;
         SdPage* pMPage = pPage->TRG_HasMasterPage()
                              ? static_cast<SdPage*>(&pPage->TRG_GetMasterPage())
                              : nullptr;
-        if ((!pUndoManager || !pUndoManager->IsDoing()) && pMPage
-            && pMPage->IsCanvasMasterPage() && GetMasterPageUserCount(pMPage) == 0)
+        if (!bUndoDoing && pMPage && pMPage->IsCanvasMasterPage()
+            && GetMasterPageUserCount(pMPage) == 0)
         {
+            const OUString aLayout = pMPage->GetLayoutName();
             if (IsUndoEnabled() && !mbDestroying)
                 AddUndo(SdrUndoFactory::CreateUndoDeletePage(*pMPage));
             RemoveMasterPage(pMPage->GetPageNum());
+            if (!RemoveUnusedNotesMasterPage(aLayout))
+                maCanvasNotesMasterLayout = aLayout;
         }
         if (comphelper::COKit::isActive())
         {

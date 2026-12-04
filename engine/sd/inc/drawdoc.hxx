@@ -469,6 +469,10 @@ private:
     sal_Int32 mnImagePreferredDPI;
 
     rtl::Reference<SdPage> mpCanvasPage;
+    /// The layout of the master page of a canvas page that was just removed, while the notes page
+    /// of the canvas page, the next page to remove, still uses the notes master page of that layout.
+    /// Any next RemovePage call clears it.
+    OUString maCanvasNotesMasterLayout;
 
     bool mbSkipCanvasPreviewUpdates = false;
 
@@ -970,6 +974,9 @@ public:
     sal_uInt16 GetActiveSdPageCount() const;
 
     SAL_DLLPRIVATE sal_uInt16              GetMasterPageUserCount(SdrPage const * pMaster) const;
+    /// Removes the notes master page of the layout rLayoutName when no page uses it. Returns
+    /// false when a page still uses it.
+    SAL_DLLPRIVATE bool RemoveUnusedNotesMasterPage(std::u16string_view rLayoutName);
 
     SAL_DLLPRIVATE const sd::PresentationSettings& getPresentationSettings() const { return maPresentationSettings; }
     SAL_DLLPRIVATE sd::PresentationSettings& getPresentationSettings() { return maPresentationSettings; }

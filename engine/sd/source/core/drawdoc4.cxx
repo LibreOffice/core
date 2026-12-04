@@ -49,6 +49,7 @@
 
 #include <editeng/autokernitem.hxx>
 
+#include <svx/svdundo.hxx>
 #include <svx/svxids.hrc>
 #include <svl/srchitem.hxx>
 #include <editeng/lrspitem.hxx>
@@ -744,6 +745,23 @@ sal_uInt16 SdDrawDocument::GetMasterPageUserCount(SdrPage const * pMaster) const
         }
     }
     return nResult;
+}
+
+bool SdDrawDocument::RemoveUnusedNotesMasterPage(std::u16string_view rLayoutName)
+{
+    for (sal_uInt16 nPage = 0; nPage < GetMasterPageCount(); ++nPage)
+    {
+        SdPage* pMaster = static_cast<SdPage*>(GetMasterPage(nPage));
+        if (pMaster->GetPageKind() != PageKind::Notes || pMaster->GetLayoutName() != rLayoutName)
+            continue;
+        if (GetMasterPageUserCount(pMaster) > 0)
+            return false;
+        if (IsUndoEnabled() && !mbDestroying)
+            AddUndo(SdrUndoFactory::CreateUndoDeletePage(*pMaster));
+        RemoveMasterPage(nPage);
+        return true;
+    }
+    return true;
 }
 
 // Finish OnlineSpelling in the background

@@ -2991,6 +2991,49 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testRemoveCanvasPageOnSlideMaster)
     checkSlides(0);
 }
 
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testDeleteCanvasPageRemovesItsMasterPages)
+{
+    // Given a presentation, before and after a canvas page is inserted:
+    createSdImpressDoc();
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const sal_uInt16 nMasterPages = pDoc->GetMasterPageCount();
+    addSlidesAndCanvasPage(mxComponent);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(nMasterPages + 2), pDoc->GetMasterPageCount());
+    SdPage* pCanvasPage = pDoc->GetSdPage(0, PageKind::Standard);
+    SdPage* pCanvasNotesPage = static_cast<SdPage*>(pDoc->GetPage(pCanvasPage->GetPageNum() + 1));
+    SdrPage* pCanvasMaster = &pCanvasPage->TRG_GetMasterPage();
+    SdrPage* pCanvasNotesMaster = &pCanvasNotesPage->TRG_GetMasterPage();
+    const sal_uInt16 nCanvasMasterNum = pCanvasMaster->GetPageNum();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(nCanvasMasterNum + 1), pCanvasNotesMaster->GetPageNum());
+
+    // When the canvas page is deleted:
+    pXImpressDocument->setPart(0);
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:DeleteCanvasSlide"_ustr, {});
+    CPPUNIT_ASSERT(!pDoc->HasCanvasPage());
+
+    // Then both master pages made for it are gone, the one of the notes page too. Without the fix
+    // the notes master page stayed, with no master page of the slides to pair with.
+    CPPUNIT_ASSERT_EQUAL(nMasterPages, pDoc->GetMasterPageCount());
+
+    // Undo brings both back at their places, with the canvas page and its notes page on them, and
+    // redo removes both again.
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT(pDoc->HasCanvasPage());
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(nMasterPages + 2), pDoc->GetMasterPageCount());
+    CPPUNIT_ASSERT_EQUAL(pCanvasPage, pDoc->GetSdPage(0, PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(static_cast<SdrPage*>(pCanvasNotesPage),
+                         pDoc->GetPage(pCanvasPage->GetPageNum() + 1));
+    CPPUNIT_ASSERT_EQUAL(pCanvasMaster, &pCanvasPage->TRG_GetMasterPage());
+    CPPUNIT_ASSERT_EQUAL(pCanvasNotesMaster, &pCanvasNotesPage->TRG_GetMasterPage());
+    CPPUNIT_ASSERT_EQUAL(nCanvasMasterNum, pCanvasMaster->GetPageNum());
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(nCanvasMasterNum + 1), pCanvasNotesMaster->GetPageNum());
+    dispatchCommand(mxComponent, u".uno:Redo"_ustr, {});
+    CPPUNIT_ASSERT(!pDoc->HasCanvasPage());
+    CPPUNIT_ASSERT_EQUAL(nMasterPages, pDoc->GetMasterPageCount());
+}
+
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testMoveSelectedPartsBeforeCanvasPage)
 {
     // Given a canvas page and 3 slides, with the last slide selected in the slide sorter:
