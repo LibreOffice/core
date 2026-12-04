@@ -45,6 +45,21 @@ class CloneInteraction {
 	/// at every move of the mouse
 	private static readonly gap: number = 50;
 
+	/*
+		The pictures of the 3D scenes in the copies come smaller than they are drawn, by steps of
+		a square root of two of their sides: by two steps at first, half the sides, which a
+		quarter of the pixels draws and sends four times as fast. An answer slower than slow
+		makes them a step smaller, one faster than fast a step sharper, up to the size they are
+		drawn at. The step stays from one drag to the next.
+	*/
+	private static sceneReduction: number = 2;
+	private static readonly mostSceneReduction: number = 4;
+	private static readonly slow: number = 200;
+	private static readonly fast: number = 80;
+
+	/// whether one of the objects is a 3D scene, holds one or lies in one
+	private readonly withScenes: boolean;
+
 	private readonly generation: number;
 	private readonly objectIds: number[];
 	private readonly redraw: () => void;
@@ -88,6 +103,42 @@ class CloneInteraction {
 		this.generation = ++CloneInteraction.generations;
 		this.objectIds = objectIds;
 		this.redraw = redraw;
+		this.withScenes = CloneInteraction.touchesScenes(objectIds);
+	}
+
+	/// Whether one of the objects is a 3D scene, holds one or lies in one.
+	private static touchesScenes(objectIds: number[]): boolean {
+		const data = RenderGeometrySection.currentPart();
+		if (!data) return false;
+		if (
+			objectIds.some(
+				(objectId) => cool.Scene3D.sceneOf(data, objectId) !== undefined,
+			)
+		)
+			return true;
+		for (const [sceneId, object] of data.objects)
+			if (
+				object.scene3D &&
+				objectIds.some((objectId) =>
+					cool.Scene3D.liesIn(data, sceneId, objectId),
+				)
+			)
+				return true;
+		return false;
+	}
+
+	/// Takes the time an answer took into the step of the scene pictures.
+	private static tookForScenes(milliseconds: number): void {
+		if (milliseconds > CloneInteraction.slow)
+			CloneInteraction.sceneReduction = Math.min(
+				CloneInteraction.mostSceneReduction,
+				CloneInteraction.sceneReduction + 1,
+			);
+		else if (milliseconds < CloneInteraction.fast)
+			CloneInteraction.sceneReduction = Math.max(
+				0,
+				CloneInteraction.sceneReduction - 1,
+			);
 	}
 
 	/// The longest round trip in milliseconds a drag runs on copies with where nothing else is
@@ -271,10 +322,10 @@ class CloneInteraction {
 			'commandvalues command=.uno:InteractionGhost?Generation=' +
 				String(this.generation) +
 				'&PixelsPerTwip=' +
-				// the copies come at half the size they are drawn at, as a quarter of the
-				// pixels is drawn and sent four times as fast, and the drag shows them only
-				// for a moment each
-				String(app.twipsToPixels / 2),
+				String(
+					app.twipsToPixels *
+						Math.pow(Math.SQRT1_2, CloneInteraction.sceneReduction),
+				),
 		);
 	}
 
@@ -431,6 +482,8 @@ class CloneInteraction {
 			this.takeWhatCanBeDrawn();
 		}
 
+		if (this.withScenes)
+			CloneInteraction.tookForScenes(Date.now() - this.sentAt);
 		this.sentAt = 0;
 		if (!this.ended) this.sendAfterTheGap();
 		this.redraw();

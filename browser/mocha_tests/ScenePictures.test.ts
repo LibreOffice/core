@@ -97,6 +97,76 @@ describe('ScenePictures', function () {
 		assert.ok(sent.slice(1).every((message) => message.includes('left=')));
 	});
 
+	// the answer of the engine with a picture of the scene of key, width pixels square, drawn
+	// in ms milliseconds, in a browser that reads and decodes its bytes at once
+	function answer(
+		pictures: cool.ScenePictures,
+		key: number,
+		width: number,
+		ms: number,
+	): void {
+		const global = globalThis as any;
+		const saved = [global.FileReader, global.Image];
+		global.FileReader = class {
+			result = 'data:';
+			onload: () => void = () => {};
+			readAsDataURL(): void {
+				this.onload();
+			}
+		};
+		global.Image = class {
+			naturalWidth = width;
+			naturalHeight = width;
+			onload: () => void = () => {};
+			set src(_url: string) {
+				this.onload();
+			}
+		};
+		try {
+			pictures.handle({
+				checksum: 0,
+				picture: key,
+				width: width,
+				height: width,
+				bytes: new Uint8Array([1]),
+				mime: 'image/png',
+				ms: ms,
+			});
+		} finally {
+			[global.FileReader, global.Image] = saved;
+		}
+	}
+
+	it('asks for a smaller picture first where the sharp one would come slowly', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		pictures.piecesFor(7, drawn(3));
+		answer(pictures, 7, 362, 400);
+
+		// the next scene comes a step smaller, and sharp once that one is there
+		sent.length = 0;
+		pictures.piecesFor(8, drawn(3));
+		assert.strictEqual(sent.length, 1);
+		assert.ok(sent[0].includes('picture=8&width=256&height=256'));
+		pictures.piecesFor(8, drawn(3));
+		assert.strictEqual(sent.length, 1);
+		answer(pictures, 8, 256, 200);
+		pictures.piecesFor(8, drawn(3));
+		assert.strictEqual(sent.length, 2);
+		assert.ok(sent[1].includes('picture=8&width=362&height=362'));
+	});
+
+	it('asks for the sharp picture at once where pictures come fast', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		pictures.piecesFor(7, drawn(3));
+		answer(pictures, 7, 362, 20);
+		sent.length = 0;
+		pictures.piecesFor(8, drawn(3));
+		assert.strictEqual(sent.length, 1);
+		assert.ok(sent[0].includes('picture=8&width=362&height=362'));
+	});
+
 	it('finds the part of the scene the device shows', function () {
 		assert.deepStrictEqual(
 			cool.ScenePictures.visiblePart(zoomed(10, -250, -500), 500, 250),

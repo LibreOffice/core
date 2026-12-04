@@ -20,6 +20,11 @@
  * for, then a ring around them, so a small move finds its tiles there. The sharpest whole picture
  * lies under the tiles until they come.
  *
+ * A picture that would take longer to come than a target comes smaller first, by as many steps
+ * as it takes, and sharp once it is there and nothing else waits. What a pixel takes is measured
+ * on the answers: the engine says how long it drew, the rest is the line, less the time even the
+ * smallest answer takes, which no smaller picture saves.
+ *
  * The pictures are kept here and not with the images of the content: one view at one zoom
  * needs them, so they go once the bytes of all of them grow over a budget, the one drawn least
  * lately first.
@@ -40,6 +45,18 @@ namespace cool {
 		key: number;
 		bytes: number;
 		used: number;
+	}
+
+	/// the pieces of a scene at one step, and whether all of them are there
+	interface PiecesAtAStep {
+		pieces: ScenePiece[];
+		complete: boolean;
+	}
+
+	/// a piece asked for: when, and its pixels
+	interface AskedPiece {
+		at: number;
+		pixels: number;
 	}
 
 	/// the mapping of an affine transform, as a canvas gives it
@@ -85,11 +102,19 @@ namespace cool {
 		private static readonly tileSide = 512;
 		/// how long a request waits for its answer, in milliseconds; after that it is asked again
 		private static readonly requestTimeout = 10000;
+		/// the time in milliseconds the pixels of a picture may take to come; a picture that
+		/// takes longer comes smaller first
+		private static readonly target = 300;
+		/// the most steps a picture comes smaller by, a quarter of its sides
+		private static readonly mostReduction = 4;
+		/// the fewest pixels of an answer that is measured: in a smaller one the time is all
+		/// the round trip
+		private static readonly fewestMeasured = 16384;
 
 		/// the pieces by name
 		private readonly _pieces = new Map<string, KeptPiece>();
-		/// the pieces asked for, by name, with the time they were asked for
-		private readonly _asked = new Map<string, number>();
+		/// the pieces asked for, by name
+		private readonly _asked = new Map<string, AskedPiece>();
 		/// for each key the names of its pieces asked for, in the order the answers come in
 		private readonly _waiting = new Map<number, string[]>();
 		/// the keys the engine holds no scene for
@@ -99,6 +124,14 @@ namespace cool {
 		/// the most pixels of one picture, and the zoom in percent beyond which none gets sharper
 		private _mostPixels = 562500;
 		private _mostZoom = 400;
+		/// the milliseconds one pixel of a new picture takes, to draw and on the line, an average
+		/// over the answers; 0 until an answer was measured
+		private _drawPerPixel = 0;
+		private _linePerPixel = 0;
+		/// the fewest milliseconds an answer took on the line, which no smaller picture saves
+		private _roundTrip = Infinity;
+		/// when the last answer came
+		private _lastAnswer = 0;
 
 		constructor(
 			private readonly _send: (message: string) => void,
@@ -146,39 +179,106 @@ namespace cool {
 			const needed = longest / Math.max(fallbackWidth, fallbackHeight);
 			if (needed > Math.SQRT1_2 && needed <= 1.1) return [];
 
-			/*
-				The sizes go in steps of a square root of two of the longer side in pixels, and
-				the shorter side follows the scene's own proportions, so every view at the same
-				zoom asks for the very same pictures, which the engine then draws once for all.
-			*/
-			const sizeOf = (step: number): number[] => {
-				const side = Math.pow(Math.SQRT2, step);
-				return twipsWidth >= twipsHeight ?
-						[side, (side * twipsHeight) / twipsWidth]
-					:	[(side * twipsWidth) / twipsHeight, side];
-			};
 			const step = Math.ceil(2 * Math.log2(longest));
+			const reduction = this._reduction(step, where);
+			const sharp = this._piecesAt(key, where, step, !reduction);
+			if (!reduction || sharp.complete) return sharp.pieces;
+
+			// the smaller pictures lie under what came of the sharp ones, which are asked for once
+			// the smaller ones are there and nothing else waits
+			const reduced = this._piecesAt(key, where, step - reduction, true);
+			if (reduced.complete && !this._asked.size)
+				this._piecesAt(key, where, step, true);
+			return [...reduced.pieces, ...sharp.pieces];
+		}
+
+		/*
+			The sizes go in steps of a square root of two of the longer side in pixels, and the
+			shorter side follows the scene's own proportions, so every view at the same zoom asks
+			for the very same pictures, which the engine then draws once for all.
+		*/
+		private static sizeOf(step: number, where: SceneOnTheDevice): number[] {
+			const side = Math.pow(Math.SQRT2, step);
+			return where.twipsWidth >= where.twipsHeight ?
+					[side, (side * where.twipsHeight) / where.twipsWidth]
+				:	[(side * where.twipsWidth) / where.twipsHeight, side];
+		}
+
+		/// the step of the whole picture at step: the step itself, or the sharpest one under the
+		/// pixels of one picture
+		private _wholeStepOf(step: number, where: SceneOnTheDevice): number {
 			let wholeStep = step;
 			while (wholeStep > 0) {
-				const [width, height] = sizeOf(wholeStep);
+				const [width, height] = ScenePictures.sizeOf(wholeStep, where);
 				if (width * height <= this._mostPixels) break;
 				--wholeStep;
 			}
+			return wholeStep;
+		}
+
+		/// the pixels the pictures of step take that the view shows: the whole one, and the tiles
+		/// over the visible part where it has tiles
+		private _pixelsAt(step: number, where: SceneOnTheDevice): number {
+			const wholeStep = this._wholeStepOf(step, where);
+			const [wholeWidth, wholeHeight] = ScenePictures.sizeOf(wholeStep, where);
+			let pixels = wholeWidth * wholeHeight;
+			if (step > wholeStep) {
+				const seen = ScenePictures.visiblePart(
+					where.toDevice,
+					where.deviceWidth,
+					where.deviceHeight,
+				);
+				const [width, height] = ScenePictures.sizeOf(step, where);
+				if (seen)
+					pixels += width * height * (seen[2] - seen[0]) * (seen[3] - seen[1]);
+			}
+			return pixels;
+		}
+
+		/// How many steps smaller the pictures of step come first: none while they come within the
+		/// target, and never as small as the engine's own picture, which is there already.
+		private _reduction(step: number, where: SceneOnTheDevice): number {
+			const perPixel = this._drawPerPixel + this._linePerPixel;
+			if (!(perPixel > 0)) return 0;
+			const ownSide = Math.max(where.fallbackWidth, where.fallbackHeight);
+			let reduction = 0;
+			while (
+				reduction < ScenePictures.mostReduction &&
+				perPixel * this._pixelsAt(step - reduction, where) >
+					ScenePictures.target &&
+				Math.max(...ScenePictures.sizeOf(step - reduction - 1, where)) >
+					ownSide * 1.1
+			)
+				++reduction;
+			return reduction;
+		}
+
+		/// The pieces of the scene of key at step that the view shows, asked for where ask is set
+		/// and they are not there.
+		private _piecesAt(
+			key: number,
+			where: SceneOnTheDevice,
+			step: number,
+			ask: boolean,
+		): PiecesAtAStep {
+			const { toDevice } = where;
+			const wholeStep = this._wholeStepOf(step, where);
 			const pieces: ScenePiece[] = [];
-			const [wholeWidth, wholeHeight] = sizeOf(wholeStep);
-			const whole =
-				this._piece(
-					key,
-					'w:' + key + ':' + wholeStep,
-					[0, 0, 1, 1],
-					wholeWidth,
-					wholeHeight,
-				) ?? this._sharpestWhole(key);
+			const [wholeWidth, wholeHeight] = ScenePictures.sizeOf(wholeStep, where);
+			const named = this._piece(
+				key,
+				'w:' + key + ':' + wholeStep,
+				[0, 0, 1, 1],
+				wholeWidth,
+				wholeHeight,
+				ask,
+			);
+			const whole = named ?? this._sharpestWhole(key);
 			if (whole) pieces.push(whole);
-			if (step <= wholeStep) return pieces;
+			if (step <= wholeStep) return { pieces, complete: !!named };
 
 			// the tiles over the visible part, then a ring around them
-			const [sceneWidth, sceneHeight] = sizeOf(step);
+			const [sceneWidth, sceneHeight] = ScenePictures.sizeOf(step, where);
 			const tileSide = Math.min(
 				ScenePictures.tileSide,
 				Math.floor(Math.sqrt(this._mostPixels)),
@@ -190,7 +290,7 @@ namespace cool {
 				where.deviceWidth,
 				where.deviceHeight,
 			);
-			if (!seen) return pieces;
+			if (!seen) return { pieces, complete: !!named };
 			const first = [Math.floor(seen[0] * columns), Math.floor(seen[1] * rows)];
 			const last = [
 				Math.min(columns, Math.ceil(seen[2] * columns)) - 1,
@@ -209,6 +309,7 @@ namespace cool {
 					part,
 					(part[2] - part[0]) * sceneWidth,
 					(part[3] - part[1]) * sceneHeight,
+					ask,
 				);
 			};
 			let allThere = true;
@@ -218,7 +319,7 @@ namespace cool {
 					if (piece) pieces.push(piece);
 					else allThere = false;
 				}
-			if (allThere)
+			if (allThere && ask)
 				for (let row = first[1] - 1; row <= last[1] + 1; ++row)
 					for (let column = first[0] - 1; column <= last[0] + 1; ++column) {
 						const inside =
@@ -235,7 +336,7 @@ namespace cool {
 						)
 							tile(column, row);
 					}
-			return pieces;
+			return { pieces, complete: !!named && allThere };
 		}
 
 		/// Keep the picture of an answer, or note that the engine holds no scene for its key.
@@ -244,7 +345,9 @@ namespace cool {
 			if (key === undefined) return;
 			const name = this._waiting.get(key)?.shift();
 			if (!name) return;
+			const asked = this._asked.get(name);
 			this._asked.delete(name);
+			if (asked && values.bytes) this._measure(asked, values);
 
 			// a scene the engine does not hold, or cannot draw, keeps the picture it came with
 			if (!values.bytes) {
@@ -263,6 +366,37 @@ namespace cool {
 				image.src = reader.result as string;
 			};
 			reader.readAsDataURL(new Blob([values.bytes], { type: values.mime }));
+		}
+
+		/*
+			Takes the time of an answer into the averages. Answers come in the order asked, so an
+			answer took the time since the one before it came, or since it was asked where that
+			is later. The engine says how long it drew; an answer it had drawn before says
+			nothing about drawing.
+		*/
+		private _measure(
+			asked: AskedPiece,
+			values: VectorRenderingGraphicsResponse,
+		): void {
+			const now = performance.now();
+			const took = now - Math.max(asked.at, this._lastAnswer);
+			this._lastAnswer = now;
+			const pixels =
+				values.width && values.height ?
+					values.width * values.height
+				:	asked.pixels;
+			const drawn = values.ms ?? 0;
+			const onTheLine = Math.max(0, took - drawn);
+			this._roundTrip = Math.min(this._roundTrip, onTheLine);
+			if (pixels < ScenePictures.fewestMeasured) return;
+			const average = (old: number, sample: number): number =>
+				old > 0 ? (old + sample) / 2 : sample;
+			if (drawn > 0)
+				this._drawPerPixel = average(this._drawPerPixel, drawn / pixels);
+			this._linePerPixel = average(
+				this._linePerPixel,
+				Math.max(0, onTheLine - this._roundTrip) / pixels,
+			);
 		}
 
 		/// Forget every picture and every request.
@@ -309,19 +443,22 @@ namespace cool {
 		}
 
 		/// the piece of that name, marked as drawn now, or nothing; a piece not there is asked for
+		/// where ask is set
 		private _piece(
 			key: number,
 			name: string,
 			part: number[],
 			width: number,
 			height: number,
+			ask: boolean,
 		): ScenePiece | undefined {
 			const piece = this._pieces.get(name);
 			if (piece) {
 				piece.used = ++this._uses;
 				return piece;
 			}
-			this._ask(key, name, part, Math.round(width), Math.round(height));
+			if (ask)
+				this._ask(key, name, part, Math.round(width), Math.round(height));
 			return undefined;
 		}
 
@@ -347,7 +484,7 @@ namespace cool {
 			height: number,
 		): void {
 			if (width < 1 || height < 1) return;
-			const since = this._asked.get(name);
+			const since = this._asked.get(name)?.at;
 			const now = performance.now();
 			if (since !== undefined && now - since < ScenePictures.requestTimeout)
 				return;
@@ -358,7 +495,7 @@ namespace cool {
 				if (names && at >= 0) names.splice(at, 1);
 			}
 
-			this._asked.set(name, now);
+			this._asked.set(name, { at: now, pixels: width * height });
 			const names = this._waiting.get(key) ?? [];
 			names.push(name);
 			this._waiting.set(key, names);

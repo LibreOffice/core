@@ -121,6 +121,37 @@ describe('A drag on copies in the engine', function () {
 		drag.cancel();
 	});
 
+	it('asks for the pictures of 3D scenes smaller after a slow answer, sharper after fast ones', function () {
+		const savedCurrentPart = RenderGeometrySection.currentPart;
+		(RenderGeometrySection as any).currentPart = () => ({
+			objects: new Map([[5, { id: 5, scene3D: {} }]]),
+		});
+		const pixelsPerTwip = (): number[] =>
+			sent
+				.filter((message) => message.includes('InteractionGhost'))
+				.map((message) =>
+					Number(/PixelsPerTwip=([0-9.e-]+)/.exec(message)?.[1]),
+				);
+		try {
+			const drag = CloneInteraction.begin([5], () => {});
+			drag.change('move 1');
+			const generation = generationOf(sent[sent.length - 1]);
+			advanceClock(300);
+			answer(generation);
+			drag.change('move 2');
+			advanceClock(20);
+			answer(generation);
+			drag.change('move 3');
+			advanceClock(50);
+			const [first, afterSlow, afterFast] = pixelsPerTwip();
+			nodeassert.ok(Math.abs(afterSlow / first - Math.SQRT1_2) < 1e-9);
+			nodeassert.ok(Math.abs(afterFast / first - 1) < 1e-9);
+			drag.cancel();
+		} finally {
+			(RenderGeometrySection as any).currentPart = savedCurrentPart;
+		}
+	});
+
 	it('runs no drag on copies with the setting at 0', function () {
 		limit = 0;
 		nodeassert.strictEqual(CloneInteraction.enabled(), false);

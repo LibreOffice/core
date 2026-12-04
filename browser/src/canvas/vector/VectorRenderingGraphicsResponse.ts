@@ -28,6 +28,9 @@ namespace cool {
 		/// Where the picture of a scene lies, as left, top, right and bottom in the unit square
 		/// over the area the scene's own picture covers.
 		place?: number[];
+		/// The milliseconds the engine took to draw the picture of a scene, 0 for one it had
+		/// drawn before or scaled from one drawn before.
+		ms?: number;
 		data?: string;
 		mime?: string;
 		bytes?: Uint8Array;
