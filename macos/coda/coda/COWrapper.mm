@@ -651,6 +651,18 @@ void install_filepicker_provider(COKit &rOffice)
     return Uri::isSignInRequest([url UTF8String], [accountOrigin UTF8String]);
 }
 
++ (NSArray<NSString *> *)signInProviderLookups:(NSString *)accountOrigin {
+    NSMutableArray<NSString *> *addresses = [NSMutableArray array];
+    for (const std::string& address : Uri::signInProviderLookups([accountOrigin UTF8String]))
+        [addresses addObject:[NSString stringWithUTF8String:address.c_str()]];
+
+    return addresses;
+}
+
++ (NSString *)signInProviderOrigin:(NSString *)reply {
+    return [NSString stringWithUTF8String:Uri::signInProviderOrigin([reply UTF8String]).c_str()];
+}
+
 + (bool)isPlainExtension:(NSString *)fileExtension {
     return FileUtil::isPlainExtension([fileExtension UTF8String]);
 }

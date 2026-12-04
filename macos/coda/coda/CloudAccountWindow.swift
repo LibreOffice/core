@@ -86,6 +86,10 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // load, from the frame that started it, counts as one, and so does a click during that load.
     private var isLoadingProvisionally = false
 
+    // The account names its sign-in provider through WebFinger or OpenID Connect discovery.
+    private var signInProvider: String?
+    private var providerLookup: ProviderLookup?
+
     private var webDriverHandle: String?
 
     static func open(accountId: String, url: URL) {
@@ -98,7 +102,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         configuration.applicationNameForUserAgent = Self.applicationName
 
         let controller = CloudAccountWindow(accountId: accountId, integratorOrigin: Self.origin(of: url), configuration: configuration)
-        controller.webView.load(URLRequest(url: url))
+        controller.lookUpSignInProvider(thenLoad: url)
         openWindows.append(controller)
         controller.showWindow(nil)
     }
@@ -274,6 +278,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         contentController.removeScriptMessageHandler(forName: "lok", contentWorld: Self.world)
         ViewController.removeDiagnosticMessageHandlers(from: contentController, world: Self.world)
         closeRemoteDocument()
+        providerLookup?.cancel()
 
         if let signInWindow {
             signInWindow.onClose = nil
@@ -1340,6 +1345,29 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         loginBusy = nil
     }
 
+    // The first page loads once the account has named its sign-in provider, as a page such as
+    // OpenCloud's starts a sign-in as soon as it loads.
+    private func lookUpSignInProvider(thenLoad url: URL) {
+        guard let integratorOrigin else {
+            COWrapper.LOG_ERR("The account's sign-in provider was not asked for: the account has no origin")
+            webView.load(URLRequest(url: url))
+            return
+        }
+
+        let lookup = ProviderLookup(accountOrigin: integratorOrigin) { [weak self] provider in
+            guard let self else {
+                return
+            }
+
+            self.providerLookup = nil
+            self.signInProvider = provider
+            self.webView.load(URLRequest(url: url))
+        }
+
+        providerLookup = lookup
+        lookup.start()
+    }
+
     private func openSignInWindow(_ url: URL) {
         if let signInWindow {
             COWrapper.LOG_DBG("A sign-in window is open, so it comes to the front")
@@ -1663,5 +1691,146 @@ private final class SignInWindow: NSWindowController, NSWindowDelegate, WKNaviga
         }
 
         return nil
+    }
+}
+
+/// Asks an account for its sign-in provider, through WebFinger and the OpenID Connect discovery
+/// document, and hands over the provider's origin from the first reply that names one.
+private final class ProviderLookup: NSObject, URLSessionDataDelegate {
+    // The longest wait for data from a lookup, and the longest a lookup may take. The lookups
+    // start together, so the first page waits 20 s at most.
+    private static let timeoutSeconds: TimeInterval = 10
+    private static let deadlineSeconds: TimeInterval = 20
+
+    // The largest reply taken. A discovery document is about 2 to 5 KB.
+    private static let maxReplyBytes = 64 * 1024
+
+    private let accountOrigin: String
+    private let onDone: (String?) -> Void
+    private var session: URLSession?
+    private var tasks: [URLSessionDataTask] = []
+
+    // The replies so far, by task. A reply that is not a 200 within the limits is dropped.
+    private var replies: [Int: Data] = [:]
+    private var finishedCount = 0
+    private var isCancelled = false
+
+    init(accountOrigin: String, onDone: @escaping (String?) -> Void) {
+        self.accountOrigin = accountOrigin
+        self.onDone = onDone
+    }
+
+    func start() {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = Self.timeoutSeconds
+        configuration.timeoutIntervalForResource = Self.deadlineSeconds
+        let session = URLSession(configuration: configuration, delegate: self, delegateQueue: .main)
+        self.session = session
+
+        for address in COWrapper.signInProviderLookups(accountOrigin) {
+            guard let url = URL(string: address) else {
+                COWrapper.LOG_ERR("A sign-in provider lookup was not sent: its address is not valid")
+                continue
+            }
+
+            let task = session.dataTask(with: url)
+            tasks.append(task)
+            replies[task.taskIdentifier] = Data()
+        }
+
+        if tasks.isEmpty {
+            COWrapper.LOG_ERR("The account's sign-in provider cannot be asked for")
+            finish(nil)
+            return
+        }
+
+        for task in tasks {
+            task.resume()
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        let target = request.url.flatMap { CloudAccountWindow.origin(of: $0) } ?? ""
+        if COWrapper.isWithinSite(accountOrigin, to: target) {
+            completionHandler(request)
+            return
+        }
+
+        COWrapper.LOG_ERR("A sign-in provider lookup redirects to another site")
+        replies[task.taskIdentifier] = nil
+        completionHandler(nil)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        if (response as? HTTPURLResponse)?.statusCode == 200 {
+            completionHandler(.allow)
+            return
+        }
+
+        // A redirect to another site was logged when it was refused.
+        if replies[dataTask.taskIdentifier] != nil {
+            COWrapper.LOG_DBG("A sign-in provider lookup was not answered with a 200")
+        }
+
+        replies[dataTask.taskIdentifier] = nil
+        completionHandler(.cancel)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        replies[dataTask.taskIdentifier]?.append(data)
+        let count = replies[dataTask.taskIdentifier]?.count ?? 0
+        if count > Self.maxReplyBytes {
+            COWrapper.LOG_ERR("A sign-in provider lookup is at least \(count) bytes, over the limit of \(Self.maxReplyBytes) bytes")
+            replies[dataTask.taskIdentifier] = nil
+            dataTask.cancel()
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if isCancelled {
+            return
+        }
+
+        // A reply dropped for a limit was logged when it was dropped.
+        if error != nil && replies[task.taskIdentifier] != nil {
+            COWrapper.LOG_DBG("A sign-in provider lookup failed or took too long")
+            replies[task.taskIdentifier] = nil
+        }
+
+        finishedCount += 1
+        if finishedCount < tasks.count {
+            return
+        }
+
+        // The replies are read in the order they were asked for, so WebFinger wins.
+        for task in tasks {
+            guard let reply = replies[task.taskIdentifier], let text = String(data: reply, encoding: .utf8) else {
+                continue
+            }
+
+            let provider = COWrapper.signInProviderOrigin(text)
+            if !provider.isEmpty {
+                COWrapper.LOG_DBG("The account named its sign-in provider")
+                finish(provider)
+                return
+            }
+        }
+
+        finish(nil)
+    }
+
+    // The window closed, so its first page loads nowhere.
+    func cancel() {
+        isCancelled = true
+        session?.invalidateAndCancel()
+        session = nil
+    }
+
+    private func finish(_ provider: String?) {
+        session?.finishTasksAndInvalidate()
+        session = nil
+        onDone(provider)
     }
 }
