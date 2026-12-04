@@ -165,7 +165,8 @@ Tool::Tool() :
 #else
     _serverURI("http://127.0.0.1:" + std::to_string(DEFAULT_CLIENT_PORT_NUMBER)),
 #endif
-    _destinationFormat("txt")
+    _destinationFormat("txt"),
+    _destinationDir(".")
 {
 }
 
@@ -176,7 +177,8 @@ void Tool::displayHelp()
                  "Options are:\n"
                  "  --help                      Show this text\n"
                  "  --extension=format          File format to convert to\n"
-                 "  --outdir=directory          Output directory for converted files\n"
+                 "  --outdir=directory          Output directory for converted files (default: current\n"
+                 "                              directory)\n"
                  "  --parallelism=threads       Number of simultaneous threads to use\n"
                  "  --server=uri                URI of COOL server\n"
                  "  --no-check-certificate      Disable checking of SSL certificate\n"
