@@ -1078,3 +1078,146 @@ describe('The upload of a remote document that failed', function () {
 		page.map._saveFailedPrompt = null;
 	});
 });
+
+describe('The offline notice of a page whose /cool/collab connection is down', function () {
+	let page: DocumentPage;
+	let rig: CollabReconnectRig;
+	const notice = 'Not connected. Your changes are kept on this computer.';
+
+	before(async function () {
+		this.timeout(60000);
+		page = await openDocumentPage('text');
+	});
+
+	after(function () {
+		page?.close();
+	});
+
+	const isShown = function (): boolean {
+		return page.map.uiManager.hasSnackbar(notice);
+	};
+
+	const lastSocket = function (): any {
+		return rig.sockets[rig.sockets.length - 1];
+	};
+
+	// The connection drops, and the server accepts the sign-in of the reconnect.
+	const dropAndReconnect = async function (): Promise<void> {
+		rig.drop(lastSocket());
+		rig.authenticate(lastSocket());
+		await page.waitFor(() => !isShown(), 'the notice to close');
+	};
+
+	// The sign-in that runs fails, so a try waits.
+	const failSignIn = async function (): Promise<void> {
+		lastSocket().close();
+		await rig.wait(0);
+	};
+
+	// The connection drops, and the sign-in of the reconnect fails, so a try waits.
+	const dropAndFail = async function (): Promise<void> {
+		rig.drop(lastSocket());
+		await failSignIn();
+	};
+
+	const click = async function (buttonId: string): Promise<void> {
+		const button = await page.waitFor(
+			() => page.window.document.querySelector('#snackbar #' + buttonId),
+			'the button ' + buttonId + ' of the notice',
+		);
+		button.click();
+	};
+
+	const tryNow = function (): Promise<void> {
+		return click('button-button');
+	};
+
+	const dismiss = function (): Promise<void> {
+		return click('snackbar-dismiss-button-button');
+	};
+
+	beforeEach(async function () {
+		rig = new CollabReconnectRig(page);
+		await rig.signIn();
+		// A good reconnect, so a notice that an earlier case dismissed can show again.
+		await dropAndReconnect();
+	});
+
+	afterEach(async function () {
+		await rig.remove();
+	});
+
+	it('shows when a try to open the connection fails', async function () {
+		await dropAndFail();
+		nodeassert.equal(isShown(), true);
+	});
+
+	it('stays away when the first try opens the connection', async function () {
+		rig.drop(lastSocket());
+		nodeassert.equal(isShown(), false);
+		rig.authenticate(lastSocket());
+		await rig.wait(0);
+		nodeassert.equal(isShown(), false);
+	});
+
+	it('closes when the connection is open again', async function () {
+		await dropAndFail();
+		rig.startWaitingTry();
+		rig.authenticate(lastSocket());
+		await page.waitFor(() => !isShown(), 'the notice to close');
+	});
+
+	it('shows once while one try after another fails', async function () {
+		await dropAndFail();
+		rig.startWaitingTry();
+		await failSignIn();
+		nodeassert.equal(isShown(), true);
+		await dismiss();
+		await page.waitFor(() => !isShown(), 'the notice to close');
+	});
+
+	it('opens the connection at once when the user asks to try now', async function () {
+		await dropAndFail();
+		const socketCount = rig.sockets.length;
+		await tryNow();
+		nodeassert.equal(rig.sockets.length, socketCount + 1);
+		nodeassert.equal(rig.waitingTries.length, 0);
+	});
+
+	it('shows again when the try that the user asked for fails', async function () {
+		await dropAndFail();
+		await tryNow();
+		await page.waitFor(() => !isShown(), 'the notice to close');
+		await failSignIn();
+		nodeassert.equal(isShown(), true);
+	});
+
+	it('stays closed after the user dismisses it, while the tries fail', async function () {
+		await dropAndFail();
+		await dismiss();
+		await page.waitFor(() => !isShown(), 'the notice to close');
+		rig.startWaitingTry();
+		await failSignIn();
+		nodeassert.equal(isShown(), false);
+	});
+
+	it('shows at the next drop after the user dismissed it', async function () {
+		await dropAndFail();
+		await dismiss();
+		rig.startWaitingTry();
+		rig.authenticate(lastSocket());
+		await rig.wait(0);
+		await dropAndFail();
+		nodeassert.equal(isShown(), true);
+	});
+
+	it('leaves the keyboard focus where it is', async function () {
+		const focused = page.window.document.activeElement;
+		await dropAndFail();
+		await page.waitFor(
+			() => page.window.document.querySelector('#snackbar #button-button'),
+			'the notice in the page',
+		);
+		nodeassert.equal(page.window.document.activeElement, focused);
+	});
+});

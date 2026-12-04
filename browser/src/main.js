@@ -337,6 +337,40 @@ let _codaReconnectDelay = 0;
 // The timer of the next reconnect, or null when no try waits.
 let _codaReconnectTimer = null;
 
+// Whether the user closed the offline notice since the last successful sign-in.
+let _codaOfflineNoticeDismissed = false;
+
+const _codaOfflineNoticeText = function() {
+	return _('Not connected. Your changes are kept on this computer.');
+};
+
+// A try that waits for its timer starts now, and the waits start from the first one again.
+const _codaReconnectNow = function() {
+	if (_codaReconnectTimer === null)
+		return;
+
+	_codaReconnectDelay = 0;
+	_codaReconnect();
+};
+
+// The notice stays until the connection is back or the user closes it. The keyboard focus
+// stays in the document.
+const _codaShowOfflineNotice = function() {
+	const text = _codaOfflineNoticeText();
+	if (_codaOfflineNoticeDismissed || map.uiManager.hasSnackbar(text))
+		return;
+
+	map.uiManager.showSnackbar(
+		text,
+		_('Reconnect'),
+		_codaReconnectNow,
+		-1 /* timeout */,
+		false /* hasProgress */,
+		true /* withDismiss */,
+		false /* focusAction */,
+		function() { _codaOfflineNoticeDismissed = true; });
+};
+
 // A remote document reconnects after its collab connection drops, so others see it
 // again. Each failed try doubles the wait, up to a minute.
 const _codaReconnect = function() {
@@ -361,6 +395,8 @@ const _codaReconnect = function() {
 	const rejoin = function() {
 		_codaSigningIn = null;
 		_codaReconnectDelay = 0;
+		_codaOfflineNoticeDismissed = false;
+		map.uiManager.closeSnackbarWithLabel(_codaOfflineNoticeText());
 		if (map.isEditMode())
 			map._sendEditingStarted();
 		global.collab.resendRequests();
@@ -373,6 +409,7 @@ const _codaReconnect = function() {
 		_codaReconnectDelay = _codaNextRetryDelay(_codaReconnectDelay);
 		_codaReconnectTimer = app.timerRegistry.setTimeout(
 			'collab-reconnect', _codaReconnect, _codaReconnectDelay);
+		_codaShowOfflineNotice();
 	};
 
 	_codaSigningIn = global.collab.connect(
@@ -395,15 +432,8 @@ window.addEventListener('offline', function() {
 		global.collab.dropSilentConnection();
 });
 
-// The browser reports that the network returned. A try that waits for its timer starts now, and
-// the waits start from the first one again.
-window.addEventListener('online', function() {
-	if (_codaReconnectTimer === null)
-		return;
-
-	_codaReconnectDelay = 0;
-	_codaReconnect();
-});
+// The browser reports that the network returned.
+window.addEventListener('online', _codaReconnectNow);
 
 app.timerRegistry.setInterval('collab-sleep-check', global.collab.checkForSleep, 10 * 1000);
 
