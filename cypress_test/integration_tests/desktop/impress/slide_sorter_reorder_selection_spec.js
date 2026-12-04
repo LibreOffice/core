@@ -2,6 +2,7 @@
 /* global describe it cy require expect beforeEach */
 
 var helper = require('../../common/helper');
+var impressHelper = require('../../common/impress_helper');
 
 // Reordering slides in the maximized slide grid moves exactly the slides
 // the grid shows as selected, also when an earlier drag moved several.
@@ -18,29 +19,14 @@ describe(['tagdesktop'], 'Slide grid reorder selection.', function() {
 		return win.app.impress.partList.map(function(entry) { return entry.part; });
 	}
 
-	// The slide frame at the given position in the sorter. The frame ids
-	// stay with a slide when it moves, so frames are looked up by position.
-	function frameAt(win, index) {
-		return win.app.map._docLayer._preview._previewTiles[index].parentNode;
-	}
-
-	function fireDragEvent(win, target, type, x, y) {
-		target.dispatchEvent(new win.DragEvent(type, {
-			bubbles: true,
-			cancelable: true,
-			clientX: x,
-			clientY: y,
-			dataTransfer: new win.DataTransfer(),
-		}));
-	}
-
 	// Drags the slide at the given position and drops it in front of the
 	// first slide (toEnd false) or after the last one (toEnd true). The
 	// dragged frames leave the grid once the drag has started, so the drop
 	// point is measured in a later step.
 	function dragSlide(win, index, toEnd) {
 		cy.then(function() {
-			fireDragEvent(win, frameAt(win, index), 'dragstart', 0, 0);
+			impressHelper.fireDragEvent(win, impressHelper.slideFrameAt(win, index), 'dragstart',
+				0, 0);
 		});
 		helper.processToIdle(win);
 		cy.then(function() {
@@ -50,12 +36,12 @@ describe(['tagdesktop'], 'Slide grid reorder selection.', function() {
 			var step = toEnd ? -1 : 1;
 			while (dragged.indexOf(target) !== -1)
 				target += step;
-			var rect = frameAt(win, target).getBoundingClientRect();
+			var rect = impressHelper.slideFrameAt(win, target).getBoundingClientRect();
 			var x = toEnd ? rect.right - 2 : rect.left + 2;
 			var y = rect.top + rect.height / 2;
 			var sorter = win.document.getElementById('slide-sorter');
-			fireDragEvent(win, sorter, 'dragover', x, y);
-			fireDragEvent(win, sorter, 'drop', x, y);
+			impressHelper.fireDragEvent(win, sorter, 'dragover', x, y);
+			impressHelper.fireDragEvent(win, sorter, 'drop', x, y);
 		});
 		helper.processToIdle(win);
 	}

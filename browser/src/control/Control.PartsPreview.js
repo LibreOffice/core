@@ -3356,6 +3356,9 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 	// index of the dragged section and its header, which leaves the sorter with the slides
 	// for the time of the drag.
 	_beginDragOf: function (draggedParts, section) {
+		// A drag that the browser ended without a dragend event gives its slides back first.
+		this._finishDrag(false);
+
 		// In the horizontal sorter layout the frames close and the gap
 		// opens along the x axis.
 		const sizeProperty = this._direction === 'x' ? 'width' : 'height';
@@ -3392,6 +3395,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			pointer: null,
 			autoScrollId: null
 		};
+		this._watchForDragEndWithoutEvent(this._dragState);
 
 		this._partsPreviewCont.classList.add('dragging-slide');
 
@@ -3495,6 +3499,9 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 	// slide-sized insertion gap that follows the pointer, the same way a
 	// reorder drag does. The gap takes the size of the first preview frame.
 	_beginImportDrag: function () {
+		// A drag that the browser ended without a dragend event gives its slides back first.
+		this._finishDrag(false);
+
 		const sizeProperty = this._direction === 'x' ? 'width' : 'height';
 		let gapSize = 0;
 		// Size the gap from the first preview still on show; a frame in a
@@ -3522,8 +3529,37 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			pointer: null,
 			autoScrollId: null
 		};
+		this._watchForDragEndWithoutEvent(this._dragState);
 		this._partsPreviewCont.classList.add('dragging-slide');
 		return this._dragState;
+	},
+
+	// Some browsers end a drag without a dragend event, for example when the drop is refused
+	// or the drag fails to start. A pointer event that shows the drag is over then ends the
+	// drag state as a cancelled drag, and the slides come back. A pointer press or release
+	// means the drag is over. A move with no button held means it too, once the drag events
+	// have stopped: while the drag goes on, the dragged element gets a drag event on every
+	// pointer motion. A browser can send one such move as the drag begins, before the first
+	// drag event, and that move leaves the drag open.
+	_watchForDragEndWithoutEvent: function (state) {
+		let lastDragEventTime = null;
+		const onDragEvent = (e) => {
+			lastDragEventTime = e.timeStamp;
+		};
+		const onPointerEvent = (e) => {
+			if (e.type === 'pointermove' && (e.buttons !== 0 || lastDragEventTime === null ||
+			    e.timeStamp - lastDragEventTime < 250))
+				return;
+			if (this._dragState === state)
+				this._finishDrag(true);
+		};
+		const types = ['pointerdown', 'pointerup', 'pointermove'];
+		window.addEventListener('drag', onDragEvent, true);
+		types.forEach((type) => window.addEventListener(type, onPointerEvent, true));
+		state.stopWatchingForDragEnd = () => {
+			window.removeEventListener('drag', onDragEvent, true);
+			types.forEach((type) => window.removeEventListener(type, onPointerEvent, true));
+		};
 	},
 
 	_handleContainerDragLeave: function (e) {
@@ -4065,6 +4101,7 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		if (!state)
 			return;
 		this._dragState = null;
+		state.stopWatchingForDragEnd();
 
 		if (state.autoScrollId !== null)
 			cancelAnimationFrame(state.autoScrollId);

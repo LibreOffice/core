@@ -373,6 +373,24 @@ function startPresentToAll() {
 	presentInWindow();
 }
 
+// The slide frame at the given position in the slide pane. The frame ids
+// stay with a slide when it moves, so frames are looked up by position.
+function slideFrameAt(win, index) {
+	return win.app.map._docLayer._preview._previewTiles[index].parentNode;
+}
+
+// Dispatch a drag event of the given type on the target, at the given
+// client coordinates, with an empty data transfer.
+function fireDragEvent(win, target, type, x, y) {
+	target.dispatchEvent(new win.DragEvent(type, {
+		bubbles: true,
+		cancelable: true,
+		clientX: x,
+		clientY: y,
+		dataTransfer: new win.DataTransfer(),
+	}));
+}
+
 module.exports.assertNotInTextEditMode = assertNotInTextEditMode;
 module.exports.assertInTextEditMode = assertInTextEditMode;
 module.exports.typeTextAndVerify = typeTextAndVerify;
@@ -395,3 +413,5 @@ module.exports.sendSlideShowKey = sendSlideShowKey;
 module.exports.clickSlideShowNav = clickSlideShowNav;
 module.exports.presentInWindow = presentInWindow;
 module.exports.startPresentToAll = startPresentToAll;
+module.exports.slideFrameAt = slideFrameAt;
+module.exports.fireDragEvent = fireDragEvent;
