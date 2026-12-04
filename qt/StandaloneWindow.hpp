@@ -17,6 +17,7 @@
 #include <memory>
 
 class QCloseEvent;
+class QScreen;
 class WebView;
 
 // A window hosting a single WebView (non-tabbed): the welcome slideshow, a second view of a
@@ -28,6 +29,8 @@ public:
     static StandaloneWindow* wrap(WebView* webView, QWidget* parent = nullptr);
 
     void setCloseCallback(std::function<void()> cb) { _closeCallback = std::move(cb); }
+
+    void showFullScreenOnScreen(QScreen* screen);
 
 protected:
     void closeEvent(QCloseEvent* event) override;

@@ -59,7 +59,6 @@
 #include <QMainWindow>
 #include <QObject>
 #include <QScreen>
-#include <QWindow>
 #include <QTimer>
 #include <QUrl>
 #include <QUrlQuery>
@@ -247,24 +246,11 @@ std::pair<QString, QString> getDocumentNameInfo(const std::string& templateType,
     return {docNamePrefix, extension};
 }
 
-// Move a window onto a given screen and show it full screen there.
-//
-// On a Wayland move to another output, tear the platform window down first so
-// the reshow builds a fresh wl_surface. This works around QtWayland reusing the
-// surface across hide and show, which the compositor rejects when the surface
-// already had a buffer committed. Elsewhere just show full screen in place.
-void showWindowFullScreenOnScreen(QWidget* pWindow, QScreen* pScreen)
+// A window that the document view opened with window.open, such as the slideshow or the presenter
+// console, lives in a StandaloneWindow.
+StandaloneWindow* standaloneWindowOf(const WebView* view)
 {
-    const bool bWayland
-        = QGuiApplication::platformName().startsWith(QLatin1String("wayland"));
-    if (bWayland && pWindow->screen() != pScreen)
-    {
-        if (QWindow* pHandle = pWindow->windowHandle())
-            pHandle->destroy();
-    }
-    pWindow->setScreen(pScreen);
-    pWindow->move(pScreen->geometry().topLeft());
-    pWindow->showFullScreen();
+    return view ? static_cast<StandaloneWindow*>(view->mainWindow()) : nullptr;
 }
 } // namespace
 
@@ -284,7 +270,7 @@ void CODAWebEngineView::connectScreenChanges()
 
 void CODAWebEngineView::arrangePresentationWindows()
 {
-    QMainWindow* presenterFSWindow = _presentationView ? _presentationView->mainWindow() : nullptr;
+    StandaloneWindow* presenterFSWindow = standaloneWindowOf(_presentationView);
     if (!presenterFSWindow)
         return;
 
@@ -308,14 +294,14 @@ void CODAWebEngineView::arrangePresentationWindows()
     }
 
     QScreen* presenterScreen = externalScreen ? externalScreen : laptopScreen;
-    showWindowFullScreenOnScreen(presenterFSWindow, presenterScreen);
+    presenterFSWindow->showFullScreenOnScreen(presenterScreen);
 
-    QMainWindow* consoleWindow = _presenterConsole ? _presenterConsole->mainWindow() : nullptr;
+    StandaloneWindow* consoleWindow = standaloneWindowOf(_presenterConsole);
     if (consoleWindow)
     {
         if (externalScreen)
         {
-            showWindowFullScreenOnScreen(consoleWindow, laptopScreen);
+            consoleWindow->showFullScreenOnScreen(laptopScreen);
         }
         else
         {
@@ -730,7 +716,7 @@ void CODAWebEngineView::claimChildWindow(WebView* child, const QUrl& url)
 
 void CODAWebEngineView::exchangeMonitors()
 {
-    QMainWindow* presenterFSWindow = _presentationView ? _presentationView->mainWindow() : nullptr;
+    StandaloneWindow* presenterFSWindow = standaloneWindowOf(_presentationView);
     if (!presenterFSWindow)
         return;
 
@@ -738,7 +724,7 @@ void CODAWebEngineView::exchangeMonitors()
     if (screens.size() < 2)
         return;
 
-    QMainWindow* consoleWindow = _presenterConsole ? _presenterConsole->mainWindow() : nullptr;
+    StandaloneWindow* consoleWindow = standaloneWindowOf(_presenterConsole);
 
     size_t origConsoleScreen = 0;
     size_t origPresentationScreen = 0;
@@ -768,9 +754,9 @@ void CODAWebEngineView::exchangeMonitors()
         newPresentationScreen = (newPresentationScreen + 1) % screens.size();
     }
 
-    showWindowFullScreenOnScreen(presenterFSWindow, screens[newPresentationScreen]);
+    presenterFSWindow->showFullScreenOnScreen(screens[newPresentationScreen]);
     if (consoleWindow)
-        showWindowFullScreenOnScreen(consoleWindow, screens[newConsoleScreen]);
+        consoleWindow->showFullScreenOnScreen(screens[newConsoleScreen]);
 }
 
 void CODAWebEngineView::endPresentation()

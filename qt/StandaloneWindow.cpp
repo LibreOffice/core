@@ -21,6 +21,7 @@
 #include <QGuiApplication>
 #include <QPalette>
 #include <QScreen>
+#include <QWindow>
 
 #include <utility>
 
@@ -77,6 +78,23 @@ StandaloneWindow* StandaloneWindow::wrap(WebView* webView, QWidget* parent)
     StandaloneWindow* w = new StandaloneWindow(webView, parent);
     w->show();
     return w;
+}
+
+// On a Wayland move to another output, tear the platform window down first so
+// the reshow builds a fresh wl_surface. This works around QtWayland reusing the
+// surface across hide and show, which the compositor rejects when the surface
+// already had a buffer committed. Elsewhere just show full screen in place.
+void StandaloneWindow::showFullScreenOnScreen(QScreen* screen)
+{
+    const bool wayland = QGuiApplication::platformName().startsWith(QLatin1String("wayland"));
+    if (wayland && this->screen() != screen)
+    {
+        if (QWindow* handle = windowHandle())
+            handle->destroy();
+    }
+    setScreen(screen);
+    move(screen->geometry().topLeft());
+    showFullScreen();
 }
 
 void StandaloneWindow::closeEvent(QCloseEvent* event)
