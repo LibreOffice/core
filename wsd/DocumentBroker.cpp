@@ -5128,6 +5128,8 @@ bool DocumentBroker::isBackgroundSaveWorking(bool canBackground) const
 
 std::shared_ptr<ClientSession> DocumentBroker::getSavingSession() const
 {
+    ASSERT_CORRECT_THREAD();
+
     // Prefer the last editing view, if still valid, otherwise, find the first writable sessionId.
     // A removed view is passed over, as its token may have expired since it left. Note: a loaded
     // view cannot be disconnecting.
