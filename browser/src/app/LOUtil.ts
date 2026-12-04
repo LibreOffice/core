@@ -477,6 +477,11 @@ class LOUtil {
 		element.style.setProperty('--icon-url', 'url("' + url + '")');
 	}
 
+	private static clearIconMask(element: HTMLImageElement): void {
+		element.classList.remove('icon-maskable');
+		element.style.removeProperty('--icon-url');
+	}
+
 	private static followingForcedColors = false;
 
 	// Forced colours can be switched on after the icons are published, so
@@ -546,6 +551,7 @@ class LOUtil {
 	// The engine sends its file, once per path.
 	public static showThemeIcon(img: HTMLImageElement, iconPath: string): void {
 		LOUtil.reportEngineIcon(iconPath);
+		LOUtil.clearIconMask(img);
 		// An icon that the engine does not have hides the image, or leaves its place.
 		if (!LOUtil.imagesWithFallback.has(img)) LOUtil.checkIfImageExists(img);
 		LOUtil.themeIconWanted.set(img, iconPath);
@@ -638,6 +644,7 @@ class LOUtil {
 		source: string | undefined,
 	): void {
 		LOUtil.reportEngineBitmap(source);
+		LOUtil.clearIconMask(img);
 		img.src = bitmap;
 	}
 
@@ -670,6 +677,7 @@ class LOUtil {
 		} else if (bitmap && source) {
 			LOUtil.showEngineBitmap(img, bitmap, source);
 		} else if (bitmap) {
+			LOUtil.clearIconMask(img);
 			img.src = bitmap;
 		} else if (data.iconpath && LOUtil.isThemeIconPath(data.iconpath)) {
 			LOUtil.showThemeIcon(img, data.iconpath);
@@ -1399,6 +1407,8 @@ class LOUtil {
 		'chart2/res/errorbothhori_30.png': 'errorbothhori_30.svg',
 		'chart2/res/errorleft_30.png': 'errorleft_30.svg',
 		'chart2/res/errorright_30.png': 'errorright_30.svg',
+		// Animation sidebar Options (more properties) button
+		'sfx2/res/symphony/sidebar-property-small.png': 'configuredialog',
 	};
 
 	// Resolve the icon path of a toolbar item or an image that the engine sent us, e.g.
@@ -1457,6 +1467,7 @@ class LOUtil {
 				(imageElement.src.includes('/images/dark/') ||
 					imageElement.src.includes('/images/branding/'))
 			) {
+				const wasBranding = imageElement.src.includes('/images/branding/');
 				imageElement.src = imageElement.src.replace(
 					'/images/dark/',
 					'/images/',
@@ -1465,12 +1476,16 @@ class LOUtil {
 					'/images/branding/',
 					'/images/',
 				);
+				if (wasBranding && imageElement.classList.contains('icon-maskable'))
+					LOUtil.publishIconURL(imageElement, imageElement.src);
 				e.loUtilProcessed = true;
 				return;
 			}
 
-			// Neither theme has the icon: show the bitmap of the engine, or the icon of its
-			// theme, unless that is what failed.
+			// Neither theme has the icon: drop any mask published for the missing SVG
+			// and show the bitmap of the engine, or the icon of its theme, unless that
+			// is what failed.
+			LOUtil.clearIconMask(imageElement);
 			const engineBitmap = LOUtil.engineBitmapFallbacks.get(imageElement);
 			if (
 				engineBitmap &&

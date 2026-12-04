@@ -709,11 +709,31 @@ describe('LOUtil', function () {
 			LOUtil.checkIfImageExists(image, false);
 			LOUtil.checkIfImageExists(image, true);
 			image.src = 'http://host/images/lc_bold.svg';
+			LOUtil.publishIconURL(image, 'images/lc_bold.svg');
 
 			image.dispatchEvent(new dom.window.Event('error'));
 
 			nodeassert.ok(image.src.startsWith('data:image/png;base64,'));
 			nodeassert.notStrictEqual(image.style.display, 'none');
+			nodeassert.ok(!image.classList.contains('icon-maskable'));
+			nodeassert.strictEqual(image.style.getPropertyValue('--icon-url'), '');
+		});
+
+		it('a missing dark icon keeps the mask when falling back to the light icon', function () {
+			const image = dom.window.document.createElement('img');
+			LOUtil.checkIfImageExists(image);
+			image.src = 'http://host/images/dark/lc_bold.svg';
+			LOUtil.publishIconURL(image, 'images/dark/lc_bold.svg');
+
+			image.dispatchEvent(new dom.window.Event('error'));
+
+			nodeassert.strictEqual(image.src, 'http://host/images/lc_bold.svg');
+			nodeassert.ok(image.classList.contains('icon-maskable'));
+			nodeassert.ok(
+				image.style
+					.getPropertyValue('--icon-url')
+					.includes('images/lc_bold.svg'),
+			);
 		});
 
 		describe('with an engine bitmap', function () {
@@ -747,12 +767,15 @@ describe('LOUtil', function () {
 				const image = dom.window.document.createElement('img');
 				LOUtil.setEngineBitmapFallback(image, bitmap, 'sw/res/sc20177.png');
 				image.src = 'http://host/images/dark/lc_bold.svg';
+				LOUtil.publishIconURL(image, 'images/dark/lc_bold.svg');
 
 				image.dispatchEvent(new dom.window.Event('error'));
 				image.dispatchEvent(new dom.window.Event('error'));
 
 				nodeassert.strictEqual(image.src, bitmap);
 				nodeassert.notStrictEqual(image.style.display, 'none');
+				nodeassert.ok(!image.classList.contains('icon-maskable'));
+				nodeassert.strictEqual(image.style.getPropertyValue('--icon-url'), '');
 				nodeassert.deepStrictEqual(warnings, [
 					'engine bitmap used for sw/res/sc20177.png',
 				]);
@@ -824,6 +847,8 @@ describe('LOUtil', function () {
 				);
 				first.src = 'http://host/images/lc_x1.svg';
 				second.src = 'http://host/images/lc_x1.svg';
+				LOUtil.publishIconURL(first, 'images/lc_x1.svg');
+				LOUtil.publishIconURL(second, 'images/lc_x1.svg');
 
 				first.dispatchEvent(new dom.window.Event('error'));
 				second.dispatchEvent(new dom.window.Event('error'));
@@ -837,6 +862,10 @@ describe('LOUtil', function () {
 					encodeURIComponent('<svg width="8"/>');
 				nodeassert.strictEqual(first.src, url);
 				nodeassert.strictEqual(second.src, url);
+				nodeassert.ok(!first.classList.contains('icon-maskable'));
+				nodeassert.strictEqual(first.style.getPropertyValue('--icon-url'), '');
+				nodeassert.ok(!second.classList.contains('icon-maskable'));
+				nodeassert.strictEqual(second.style.getPropertyValue('--icon-url'), '');
 				nodeassert.deepStrictEqual(warnings, [
 					'engine icon used for sd/cmd/transition-x1.png',
 					'engine icon used for sd/cmd/transition-x1.png',

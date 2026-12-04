@@ -35,7 +35,9 @@
 	.unotoolbutton img,
 	.formulabar.ui-pushbutton,
 	.formulabar .unobutton,
-	#formulabar-buttons-toolbox .unobutton {
+	#formulabar-buttons-toolbox .unobutton,
+	.ui-pushbutton.has-img > img:not(.icon-maskable),
+	button.jsdialog.has-img > img:not(.icon-maskable) {
 		forced-color-adjust: none;
 		background-color: #e9e9ed !important;
 	}
@@ -131,7 +133,9 @@
 	[data-theme='dark'] .unotoolbutton img,
 	[data-theme='dark'] .formulabar.ui-pushbutton,
 	[data-theme='dark'] .formulabar .unobutton,
-	[data-theme='dark'] #formulabar-buttons-toolbox .unobutton {
+	[data-theme='dark'] #formulabar-buttons-toolbox .unobutton,
+	[data-theme='dark'] .ui-pushbutton.has-img > img:not(.icon-maskable),
+	[data-theme='dark'] button.jsdialog.has-img > img:not(.icon-maskable) {
 		background-color: #1E1E1E !important;
 	}
 
@@ -184,12 +188,33 @@
 	.unobutton img.icon-maskable,
 	.ui-tabs-content .unobutton > img.icon-maskable,
 	.unotoolbutton.notebookbar .unobutton > img.icon-maskable,
-	.savemodified.unotoolbutton .unobutton img.icon-maskable {
+	.savemodified.unotoolbutton .unobutton img.icon-maskable,
+	.ui-pushbutton img.icon-maskable,
+	button.jsdialog img.icon-maskable {
 		forced-color-adjust: none;
 		content: linear-gradient(transparent, transparent);
 		background-color: ButtonText !important;
 		-webkit-mask: var(--icon-url) no-repeat center / contain;
 		mask: var(--icon-url) no-repeat center / contain;
+	}
+
+	/* Pushbutton icons lack intrinsic size once content is replaced by a mask */
+	.ui-pushbutton img.icon-maskable,
+	button.jsdialog img.icon-maskable {
+		width: var(--btn-img-size-s);
+		height: var(--btn-img-size-s);
+	}
+	.ui-pushbutton[disabled] img.icon-maskable,
+	button.jsdialog[disabled] img.icon-maskable {
+		background-color: GrayText !important;
+		filter: none;
+		opacity: 1;
+	}
+
+	.ui-pushbutton:not([disabled]) .access-key,
+	button.jsdialog:not([disabled]) .access-key {
+		forced-color-adjust: none;
+		color: ButtonText;
 	}
 
 	[id^='slidelayoutgrid'] img.icon-maskable {
