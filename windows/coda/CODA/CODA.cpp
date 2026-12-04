@@ -215,6 +215,8 @@ struct DocumentTab
     UINT loginCoverDpi = 0;
     // The login was refused before the first page, and the window is closing.
     bool isLoginRefused = false;
+    // The user refused a login from another address, so the window refuses the rest unasked.
+    bool isOtherLoginRefused = false;
     // Logins posted to the login dialog that the user has not answered yet.
     int pendingLogins = 0;
     // window.open or a link in another account window opened this window.
@@ -435,9 +437,14 @@ struct LoginRequest
 {
     int accountTabId = 0;
     std::string address;
+    // The login comes from an address other than the account's site.
+    bool isOtherAddress = false;
     wil::com_ptr<ICoreWebView2BasicAuthenticationRequestedEventArgs> args;
     wil::com_ptr<ICoreWebView2Deferral> deferral;
 };
+
+// The hosts outside the account's site whose login the user let through in this session.
+static std::set<std::string> allowedLoginHosts;
 
 static void showLoginDialog(const LoginRequest& request);
 static void queueLogin(std::unique_ptr<LoginRequest> request);
@@ -7183,6 +7190,84 @@ static void finishSignIn(HWND hWnd, int accountTabId, ICoreWebView2* webView,
     account->webView->Navigate(address.get());
 }
 
+// Poco reads the host of "proxy:8080" as a scheme, so an address without one gets "http://".
+static Poco::URI loginUriOf(const std::string& address)
+{
+    const bool hasScheme = address.find("://") != std::string::npos;
+    return Poco::URI(hasScheme ? address : "http://" + address);
+}
+
+// Whether address is on a proxy that the user's settings name, as "proxy:8080" or
+// "http=proxy:8080;https=proxy:8443". A proxy found by detection or a script is not listed there.
+static bool isUserProxy(const wchar_t* address)
+{
+    if (!address)
+        return false;
+
+    WINHTTP_CURRENT_USER_IE_PROXY_CONFIG config = {};
+    if (!WinHttpGetIEProxyConfigForCurrentUser(&config))
+        return false;
+
+    const auto freeConfig = wil::scope_exit([&] {
+        GlobalFree(config.lpszProxy);
+        GlobalFree(config.lpszProxyBypass);
+        GlobalFree(config.lpszAutoConfigUrl);
+    });
+
+    if (!config.lpszProxy)
+        return false;
+
+    std::string host;
+    int port = 0;
+    try
+    {
+        const Poco::URI uri = loginUriOf(Util::wide_string_to_string(address));
+        host = Util::toLower(uri.getHost());
+        port = uri.getPort();
+    }
+    catch (const Poco::SyntaxException&)
+    {
+        return false;
+    }
+
+    const std::string list = Util::toLower(Util::wide_string_to_string(config.lpszProxy));
+    const Poco::StringTokenizer entries(list, "; ", Poco::StringTokenizer::TOK_IGNORE_EMPTY);
+    for (const std::string& entry : entries)
+    {
+        // An entry is "host:port", or "scheme=host:port" for one scheme.
+        const std::size_t equals = entry.find('=');
+        const bool isForOneScheme = equals != std::string::npos;
+        const std::string proxyAddress = isForOneScheme ? entry.substr(equals + 1) : entry;
+        try
+        {
+            const Poco::URI proxy = loginUriOf(proxyAddress);
+            const bool isSameHost = proxy.getHost() == host;
+            const bool isSamePort = proxy.getPort() == port;
+            if (isSameHost && isSamePort)
+                return true;
+        }
+        catch (const Poco::SyntaxException&)
+        {
+            LOG_DBG("A proxy in the user's settings does not parse");
+        }
+    }
+
+    return false;
+}
+
+// The host that asks for a login.
+static std::string loginHostOf(const std::string& address)
+{
+    try
+    {
+        return Util::toLower(loginUriOf(address).getHost());
+    }
+    catch (const Poco::SyntaxException&)
+    {
+        return {};
+    }
+}
+
 // Returns false when the web view cannot refuse logins or downloads.
 static bool setUpSignInView(HWND hWnd, int accountTabId, ICoreWebView2* webView)
 {
@@ -7268,6 +7353,22 @@ static bool setUpSignInView(HWND hWnd, int accountTabId, ICoreWebView2* webView)
         Microsoft::WRL::Callback<ICoreWebView2BasicAuthenticationRequestedEventHandler>(
             [](ICoreWebView2*, ICoreWebView2BasicAuthenticationRequestedEventArgs* args) -> HRESULT
             {
+                // A proxy's login comes with the proxy's address. WebView2's prompt names it.
+                wil::unique_cotaskmem_string address;
+                args->get_Uri(&address);
+                if (isUserProxy(address.get()))
+                {
+                    LOG_INF("A login of the user's proxy goes to WebView2's prompt");
+                    return S_OK;
+                }
+
+                const std::string host = loginHostOf(Util::wide_string_to_string(address.get()));
+                if (allowedLoginHosts.contains(host))
+                {
+                    LOG_INF("A login the user let through before goes to WebView2's prompt");
+                    return S_OK;
+                }
+
                 args->put_Cancel(TRUE);
                 LOG_WRN("The sign-in window refused a login");
                 return S_OK;
@@ -7545,8 +7646,8 @@ static void hideLoginCover(DocumentTab& account)
     account.webViewController->put_IsVisible(TRUE);
 }
 
-// Asks for a user name and password when the account's site wants them, as a browser
-// does. WebView2's prompt answers a login that another address asks for.
+// Asks for a user name and password when the account's site wants them, as a browser does.
+// WebView2's prompt answers the user's proxy, and another address once the user agrees.
 static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationRequestedEventArgs* args)
 {
     DocumentTab* account = findTab(accountTabId);
@@ -7559,16 +7660,21 @@ static void askForLogin(int accountTabId, ICoreWebView2BasicAuthenticationReques
 
     wil::unique_cotaskmem_string address;
     args->get_Uri(&address);
-    if (originOf(address.get()) != account->accountOrigin)
+    const bool isOtherAddress = originOf(address.get()) != account->accountOrigin;
+    if (isOtherAddress)
     {
         // A proxy's login comes with the proxy's address. WebView2's prompt names it.
-        LOG_INF("A login not on the account's site goes to WebView2's prompt");
-        return;
+        if (isUserProxy(address.get()))
+        {
+            LOG_INF("A login of the user's proxy goes to WebView2's prompt");
+            return;
+        }
     }
 
     auto request = std::make_unique<LoginRequest>();
     request->accountTabId = accountTabId;
     request->address = Util::wide_string_to_string(address.get());
+    request->isOtherAddress = isOtherAddress;
     request->args = args;
 
     if (FAILED(args->GetDeferral(&request->deferral)))
@@ -7614,6 +7720,52 @@ static void queueLogin(std::unique_ptr<LoginRequest> request)
     }
 }
 
+// A login from an address other than the account's site, and not from a proxy in the Windows
+// settings, reaches WebView2's prompt only when the user says yes, once for each host.
+static void askBeforeOtherLogin(const DocumentTab& account, const LoginRequest& request)
+{
+    const std::string host = loginHostOf(request.address);
+    if (host.empty())
+    {
+        LOG_WRN("A login from another address was refused: its address has no host");
+        request.args->put_Cancel(TRUE);
+        return;
+    }
+
+    if (allowedLoginHosts.contains(host))
+    {
+        LOG_INF("A login the user let through before goes to WebView2's prompt");
+        return;
+    }
+
+    if (account.isOtherLoginRefused)
+    {
+        LOG_DBG("A login from another address was refused: the user refused one in this window");
+        request.args->put_Cancel(TRUE);
+        return;
+    }
+
+    const std::wstring wideHost = Util::string_to_wide_string(host);
+    const std::wstring caption = translate("QObject", "Sign in - %1");
+    const std::wstring question = translate("QObject", "%1 asks for a user name and password, and it is not the account's site. Sign in anyway?");
+    const std::wstring title = fillPlaceholders(caption, { wideHost });
+    const std::wstring text = fillPlaceholders(question, { wideHost });
+    const int answer = MessageBoxW(account.hWnd, text.c_str(), title.c_str(), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2);
+    if (answer != IDYES)
+    {
+        LOG_WRN("A login from another address was refused by the user");
+        request.args->put_Cancel(TRUE);
+
+        // The account window can close while the box is open.
+        if (DocumentTab* tab = findTab(request.accountTabId))
+            tab->isOtherLoginRefused = true;
+        return;
+    }
+
+    LOG_INF("The user let a login from another address through to WebView2's prompt");
+    allowedLoginHosts.insert(host);
+}
+
 static void showLoginDialog(const LoginRequest& request)
 {
     DocumentTab* account = findTab(request.accountTabId);
@@ -7628,6 +7780,12 @@ static void showLoginDialog(const LoginRequest& request)
     {
         LOG_DBG("A login was refused: the account window is closing after a refused login");
         request.args->put_Cancel(TRUE);
+        return;
+    }
+
+    if (request.isOtherAddress)
+    {
+        askBeforeOtherLogin(*account, request);
         return;
     }
 
