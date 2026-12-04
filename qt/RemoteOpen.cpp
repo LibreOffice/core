@@ -1729,16 +1729,34 @@ void CloudAccountPage::useServerEditor(QString const & reason) {
     QString list = QString::fromUtf8(QJsonDocument(arguments).toJson(QJsonDocument::Compact));
     list = list.mid(1, list.size() - 2);
 
-    const auto logRefusal = [](const QVariant& isPosted) {
-        if (!isPosted.toBool())
-            LOG_WRN("account window: the form was not posted: the frame is not on the "
-                    "editor's origin");
+    const QPointer<CloudAccountPage> self(this);
+    const auto sayRefused = [self](const QVariant& isPosted) {
+        if (!isPosted.isValid())
+        {
+            LOG_WRN("account window: the form was not posted: the script did not run in the frame");
+            return;
+        }
+
+        if (isPosted.toBool() || !self)
+            return;
+
+        LOG_WRN("account window: the form was not posted: the frame is not on the "
+                "editor's origin");
+
+        const QString title = QObject::tr("Document not opened");
+        const QString frameLeft = QObject::tr("The editor frame went to another site before the "
+                                              "server's editor could start.");
+        const QString notOpened = QObject::tr("The document from %1 was not opened.");
+        const QString site = self->_integratorOrigin.toString();
+
+        QWidget* window = QWebEngineView::forPage(self)->window();
+        showReason(window, title, frameLeft + ' ' + notOpened.arg(site));
     };
 
     frame->runJavaScript(
         "(" + QString::fromStdString(EditorFrameScripts::serverEditorFormScript) + ")(" + list
             + ')',
-        QWebEngineScript::MainWorld, logRefusal);
+        QWebEngineScript::MainWorld, sayRefused);
 }
 
 void CloudAccountPage::showServerEditorNotice(QUrl const & origin, QString const & reason) {
