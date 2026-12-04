@@ -212,7 +212,11 @@ window.L.Map.include({
 	},
 
 	print: function (options) {
-		if (window.ThisIsTheiOSApp || window.ThisIsTheAndroidApp || window.ThisIsTheMacOSApp || window.ThisIsTheWindowsApp || window.ThisIsTheQtApp) {
+		if (window.ThisIsTheAndroidApp || window.ThisIsTheQtApp) {
+			// The PDF export options follow the command, for example to print only one sheet.
+			window.postMobileMessage(options ? 'PRINT options=' + options : 'PRINT');
+		} else if (window.ThisIsTheiOSApp || window.ThisIsTheMacOSApp || window.ThisIsTheWindowsApp) {
+			// These apps match the message exactly, so they get no options yet.
 			window.postMobileMessage('PRINT');
 		} else {
 			this.showBusy(_('Downloading...'), false);

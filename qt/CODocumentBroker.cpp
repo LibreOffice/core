@@ -16,6 +16,7 @@
 #include "DocumentOperations.hpp"
 #include "bridge.hpp"
 
+#include <common/JsonUtil.hpp>
 #include <common/Log.hpp>
 #include <common/Message.hpp>
 #include <common/Protocol.hpp>
@@ -42,12 +43,33 @@ bool CODocumentBroker::handleAppMessage(const std::shared_ptr<ClientSession>& se
     if (tokens.equals(0, "PRINT"))
     {
         // The id in the reply picks the dialog that opens on completion.
-        // Form fields and notes are left out of the printout, matching the
+        // Form fields and comments are left out of the printout, matching the
         // PDF options the browser uses when printing.
-        startExport(session,
-                    "downloadas name=print.pdf id=print format=pdf options="
-                    "{\"ExportFormFields\":{\"type\":\"boolean\",\"value\":\"false\"},"
-                    "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}");
+        Poco::JSON::Object::Ptr options = new Poco::JSON::Object();
+        for (const char* name : { "ExportFormFields", "ExportNotes" })
+        {
+            Poco::JSON::Object::Ptr off = new Poco::JSON::Object();
+            off->set("type", "boolean");
+            off->set("value", "false");
+            options->set(name, off);
+        }
+
+        // "PRINT options=<json>" adds PDF export options to the defaults above, or overrides
+        // them, for example a SheetRange to print only the active sheet. The JSON runs to the
+        // end of the line, so it may contain spaces.
+        if (tokens.startsWith(1, "options="))
+        {
+            Poco::JSON::Object::Ptr passedOptions;
+            if (JsonUtil::parseJSON(tokens.substrFromToken(1).substr(sizeof("options=") - 1),
+                                    passedOptions))
+            {
+                for (const auto& [key, value] : *passedOptions)
+                    options->set(key, value);
+            }
+        }
+
+        startExport(session, "downloadas name=print.pdf id=print format=pdf options=" +
+                                 JsonUtil::jsonToString(options));
         return true;
     }
 

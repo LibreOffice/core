@@ -14,6 +14,10 @@ import android.print.PageRange;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintDocumentInfo;
+import android.util.Log;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -21,15 +25,46 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Iterator;
 import java.util.Objects;
 
 public class PrintAdapter extends PrintDocumentAdapter {
 
+    private static final String TAG = "PrintAdapter";
+
+    // Leave form fields and comments out of the printout, like the
+    // browser does when printing to PDF.
+    private static final String DEFAULT_OPTIONS =
+            "{\"ExportFormFields\":{\"type\":\"boolean\",\"value\":\"false\"},"
+            + "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}";
+
     private File printDocFile;
     private LOActivity mainActivity;
+    // PDF export options in JSON that add to DEFAULT_OPTIONS or override them, or null.
+    private String extraOptions;
 
-    PrintAdapter(LOActivity mainActivity) {
+    PrintAdapter(LOActivity mainActivity, String extraOptions) {
         this.mainActivity = mainActivity;
+        this.extraOptions = extraOptions;
+    }
+
+    private String getExportOptions() {
+        if (extraOptions == null)
+            return DEFAULT_OPTIONS;
+
+        try {
+            JSONObject options = new JSONObject(DEFAULT_OPTIONS);
+            JSONObject extra = new JSONObject(extraOptions);
+            Iterator<String> keys = extra.keys();
+            while (keys.hasNext()) {
+                String key = keys.next();
+                options.put(key, extra.get(key));
+            }
+            return options.toString();
+        } catch (JSONException e) {
+            Log.e(TAG, "Ignoring print options that are not valid JSON: " + extraOptions, e);
+            return DEFAULT_OPTIONS;
+        }
     }
 
     @Override
@@ -37,11 +72,7 @@ public class PrintAdapter extends PrintDocumentAdapter {
         super.onStart();
         //Will show its own progress bar for the below task
         printDocFile = new File(mainActivity.getCacheDir(), "print.pdf");
-        // Leave form fields and comments out of the printout, like the
-        // browser does when printing to PDF.
-        mainActivity.saveAs(printDocFile.toURI().toString(), "pdf",
-                "{\"ExportFormFields\":{\"type\":\"boolean\",\"value\":\"false\"},"
-                + "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}", false);
+        mainActivity.saveAs(printDocFile.toURI().toString(), "pdf", getExportOptions(), false);
     }
 
     @Override

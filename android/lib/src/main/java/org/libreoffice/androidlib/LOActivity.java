@@ -1989,10 +1989,13 @@ public class LOActivity extends AppCompatActivity {
                 closeDocumentAndFinish();
                 return false;
             case "PRINT":
+                // "PRINT options=<json>" carries extra PDF export options, such as a SheetRange.
+                final String printOptions = messageAndParam.length > 1 && messageAndParam[1].startsWith("options=")
+                        ? messageAndParam[1].substring("options=".length()) : null;
                 getMainHandler().post(new Runnable() {
                     @Override
                     public void run() {
-                        LOActivity.this.initiatePrint();
+                        LOActivity.this.initiatePrint(printOptions);
                     }
                 });
                 return false;
@@ -2342,9 +2345,9 @@ public class LOActivity extends AppCompatActivity {
         return null;
     }
 
-    private void initiatePrint() {
+    private void initiatePrint(String options) {
         PrintManager printManager = (PrintManager) getSystemService(PRINT_SERVICE);
-        PrintDocumentAdapter printAdapter = new PrintAdapter(LOActivity.this);
+        PrintDocumentAdapter printAdapter = new PrintAdapter(LOActivity.this, options);
         printManager.print("Document", printAdapter, new PrintAttributes.Builder().build());
     }
 
