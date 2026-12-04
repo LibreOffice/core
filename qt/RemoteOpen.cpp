@@ -427,6 +427,21 @@ QUrl originOf(const QUrl& url)
     return origin;
 }
 
+/// Returns the name to save a download under, with no folders, no control or format
+/// characters, and no leading dot.
+QString downloadNameOf(const QWebEngineDownloadRequest* download)
+{
+    const QRegularExpression hiddenCharacters(QStringLiteral("[\\p{Cc}\\p{Cf}]"));
+    const QRegularExpression leadingDotsAndSpaces(QStringLiteral("^[.\\s]+"));
+    QString name = QFileInfo(download->suggestedFileName()).fileName();
+    name.replace(hiddenCharacters, QStringLiteral("_"));
+    name.remove(leadingDotsAndSpaces);
+    if (name.isEmpty())
+        name = QStringLiteral("download");
+
+    return name;
+}
+
 /// Shows a warning box over window. The text is plain, as it can hold addresses from a server.
 void showReason(QWidget* window, const QString& title, const QString& text)
 {
@@ -1337,14 +1352,7 @@ void CloudAccountPage::saveDownload(QWebEngineDownloadRequest* download)
         return;
     }
 
-    // The suggested name holds no control or format characters, and no leading dot.
-    const QRegularExpression hiddenCharacters(QStringLiteral("[\\p{Cc}\\p{Cf}]"));
-    const QRegularExpression leadingDotsAndSpaces(QStringLiteral("^[.\\s]+"));
-    QString name = QFileInfo(download->suggestedFileName()).fileName();
-    name.replace(hiddenCharacters, QStringLiteral("_"));
-    name.remove(leadingDotsAndSpaces);
-    if (name.isEmpty())
-        name = QStringLiteral("download");
+    const QString name = downloadNameOf(download);
 
     // The window can close and delete this page while the dialog is open.
     const QPointer<CloudAccountPage> self(this);
