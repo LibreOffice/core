@@ -33,6 +33,7 @@
 // Whether CODA's page in an integrator's editor frame may send this message to native code.
 + (bool)isAllowedFromEditorFrame:(NSString *_Nonnull)message NS_SWIFT_NAME(isAllowedFromEditorFrame(_:));
 + (bool)isWithinSite:(NSString *_Nonnull)from to:(NSString *_Nonnull)to NS_SWIFT_NAME(isWithinSite(_:to:));
++ (bool)isEmptyAddress:(NSString *_Nonnull)url NS_SWIFT_NAME(isEmptyAddress(_:));
 + (bool)isPlainExtension:(NSString *_Nonnull)fileExtension NS_SWIFT_NAME(isPlainExtension(_:));
 + (NSString *_Nonnull)failurePageScript:(NSString *_Nonnull)title paragraphs:(NSArray<NSString *> *_Nonnull)paragraphs NS_SWIFT_NAME(failurePageScript(title:paragraphs:));
 + (NSString *_Nonnull)editorPageAccessToken:(NSString *_Nonnull)formUrl form:(NSData *_Nonnull)form NS_SWIFT_NAME(editorPageAccessToken(formUrl:form:));

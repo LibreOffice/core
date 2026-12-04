@@ -67,6 +67,9 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // A page opened this window, with window.open or a target="_blank" link.
     private var isNewWindow = false
 
+    // A page opened this window empty, and it has no address yet.
+    private var openedEmpty = false
+
     // The logins of the page's requests, asked one at a time. The first one is being asked.
     private var waitingLogins: [(URLProtectionSpace, (URLSession.AuthChallengeDisposition, URLCredential?) -> Void)] = []
 
@@ -861,6 +864,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return
         }
 
+        if openedEmpty && COWrapper.isEmptyAddress(url.absoluteString) {
+            decisionHandler(.allow)
+            return
+        }
+
         let targetOrigin = Self.origin(of: url)
         if targetOrigin != nil && targetOrigin == integratorOrigin {
             decisionHandler(.allow)
@@ -920,9 +928,8 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // window, as a browser opens a tab. Other web addresses open in the browser.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        guard let url = navigationAction.request.url else {
-            COWrapper.LOG_ERR("A new window was refused: it has no address")
-            return nil
+        guard let url = navigationAction.request.url, !COWrapper.isEmptyAddress(url.absoluteString) else {
+            return openEmptyWindow(navigationAction, configuration: configuration)
         }
 
         let targetOrigin = Self.origin(of: url)
@@ -943,19 +950,46 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         }
 
         COWrapper.LOG_DBG("A new window on the account's site opens as an account window")
-        return openNewWindow(configuration: configuration)
+        return openNewWindow(configuration: configuration, openedEmpty: false)
     }
 
-    private func openNewWindow(configuration: WKWebViewConfiguration) -> WKWebView {
+    // An empty window gets the origin of the frame that opened it, so only a frame on
+    // the account's site may open one. CODA's editor, such as its presenter console,
+    // is not supported in an account window yet.
+    private func openEmptyWindow(_ navigationAction: WKNavigationAction, configuration: WKWebViewConfiguration) -> WKWebView? {
+        let source = navigationAction.sourceFrame
+        let isFromEditor = editorFormUrl != nil && isEditorFrame(source)
+        if isFromEditor {
+            COWrapper.LOG_ERR("An empty window was refused: the editor frame opened it")
+            return nil
+        }
+
+        let sourceOrigin = Self.origin(of: source.securityOrigin)
+        if sourceOrigin == nil || sourceOrigin != integratorOrigin {
+            COWrapper.LOG_ERR("An empty window was refused: a frame from another site opened it")
+            return nil
+        }
+
+        COWrapper.LOG_DBG("An empty window from the account's site opens as an account window")
+        return openNewWindow(configuration: configuration, openedEmpty: true)
+    }
+
+    private func openNewWindow(configuration: WKWebViewConfiguration, openedEmpty: Bool) -> WKWebView {
         let controller = CloudAccountWindow(accountId: accountId, integratorOrigin: integratorOrigin, configuration: configuration)
         controller.isNewWindow = true
+        controller.openedEmpty = openedEmpty
         Self.openWindows.append(controller)
         controller.showWindow(nil)
         return controller.webView
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        if COWrapper.isEmptyAddress(webView.url?.absoluteString ?? "") {
+            return
+        }
+
         hasShownPage = true
+        openedEmpty = false
     }
 
     func webView(

@@ -643,6 +643,10 @@ void install_filepicker_provider(COKit &rOffice)
     return Uri::isWithinSite([from UTF8String], [to UTF8String]);
 }
 
++ (bool)isEmptyAddress:(NSString *)url {
+    return Uri::isEmptyAddress([url UTF8String]);
+}
+
 + (bool)isPlainExtension:(NSString *)fileExtension {
     return FileUtil::isPlainExtension([fileExtension UTF8String]);
 }
