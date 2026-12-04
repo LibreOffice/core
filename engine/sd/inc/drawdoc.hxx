@@ -475,6 +475,10 @@ private:
     OUString maCanvasNotesMasterLayout;
     /// The view settings said that the document has a canvas page while it was being loaded.
     bool mbCanvasPageImportPending = false;
+    /// The view settings no longer decide whether the document has a canvas page, as they were
+    /// used already or the document has had one. Each view reads the view settings stored with the
+    /// document, by the loading or the last save, which say nothing about the pages since.
+    bool mbCanvasPageSettingUsed = false;
 
     bool mbSkipCanvasPreviewUpdates = false;
 
@@ -1210,7 +1214,8 @@ public:
     /** Whether rPage is the only slide besides the canvas page, which RemovePage() keeps. */
     SAL_DLLPRIVATE bool IsOnlySlideBesidesCanvasPage(const SdPage& rPage) const;
 
-    /// Marks the canvas page of a document whose view settings say it has one. A document that is
+    /// Marks the canvas page of a document whose view settings say it has one, the first time they
+    /// say so, unless the document has had a canvas page since it was loaded. A document that is
     /// still being loaded reads its view settings before its pages, so the canvas page is marked
     /// once the pages are loaded, by FinishCanvasPageImport.
     SAL_DLLPRIVATE void ImportCanvasPage();
@@ -1372,7 +1377,12 @@ public:
         const OUString& sNewName = OUString(),
         sal_uInt16 nInsertPos = SDRPAGE_NOTFOUND);
 
-    void StoreCanvasPage(SdPage* pPage) { mpCanvasPage = pPage; }
+    void StoreCanvasPage(SdPage* pPage)
+    {
+        mpCanvasPage = pPage;
+        if (pPage)
+            mbCanvasPageSettingUsed = true;
+    }
 
 private:
 

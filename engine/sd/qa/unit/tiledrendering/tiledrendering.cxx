@@ -5678,6 +5678,71 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPresentationInfoSizeOnCanvasPage)
     CPPUNIT_ASSERT_EQUAL(8930, aTree.get_child("docHeight").get_value<int>());
 }
 
+namespace
+{
+/// Deletes the canvas page that the first slide of pXImpressDocument is, lets another view join,
+/// and checks that the joining view takes no slide for a canvas page.
+void checkJoiningViewAfterCanvasPageDeleted(const uno::Reference<lang::XComponent>& xComponent,
+                                             SdXImpressDocument* pXImpressDocument)
+{
+    SdDrawDocument* pDocument = pXImpressDocument->GetDoc();
+    CPPUNIT_ASSERT(pDocument->HasCanvasPage());
+    pXImpressDocument->setPart(0);
+    Scheduler::ProcessEventsToIdle();
+    unotest::MacrosTest::dispatchCommand(xComponent, u".uno:DeleteCanvasSlide"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!pDocument->HasCanvasPage());
+    const sal_uInt16 nSlideCount = pDocument->GetSdPageCount(PageKind::Standard);
+    SdPage* pFirstSlide = pDocument->GetSdPage(0, PageKind::Standard);
+    const size_t nObjects = pFirstSlide->GetObjCount();
+    CPPUNIT_ASSERT(nObjects > 0);
+
+    // When another view joins:
+    KitHelper::createView();
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the first slide stays a slide, with its shapes. Without the fix the joining view read
+    // view settings that still said that the document has a canvas page, and marked the first
+    // slide as the canvas page.
+    CPPUNIT_ASSERT(!pDocument->HasCanvasPage());
+    CPPUNIT_ASSERT(!pFirstSlide->IsCanvasPage());
+    CPPUNIT_ASSERT(!pFirstSlide->IsExcluded());
+    CPPUNIT_ASSERT_EQUAL(nObjects, pFirstSlide->GetObjCount());
+    CPPUNIT_ASSERT_EQUAL(nSlideCount, pDocument->GetSdPageCount(PageKind::Standard));
+}
+}
+
+// A view that joins after the canvas page was deleted does not take a slide for the canvas page,
+// although the view settings stored with the document, by the loading, say that it has one.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testJoiningViewAfterCanvasPageDeleted)
+{
+    SdXImpressDocument* pXImpressDocument = createDoc("PresentationInfoTest.odp");
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:InsertCanvasSlide"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    saveAndReload(TestFilter::ODP);
+    pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    Scheduler::ProcessEventsToIdle();
+    checkJoiningViewAfterCanvasPageDeleted(mxComponent, pXImpressDocument);
+}
+
+// The same when the view settings stored with the document say that it has a canvas page because
+// the document was saved after the canvas page was inserted, as an autosave does.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testJoiningViewAfterSavedCanvasPageDeleted)
+{
+    SdXImpressDocument* pXImpressDocument = createDoc("PresentationInfoTest.odp");
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:InsertCanvasSlide"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    save(TestFilter::ODP);
+    checkJoiningViewAfterCanvasPageDeleted(mxComponent, pXImpressDocument);
+}
+
 // Deleting the canvas page removes that page alone, even when other slides are selected too. A
 // second request, made when the view no longer shows a canvas page, leaves the slides alone. Undo
 // and redo of the deletion bring back and remove the canvas page together with its master page.

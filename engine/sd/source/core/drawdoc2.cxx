@@ -1929,6 +1929,10 @@ SdPage* putCanvasNotesPageOnItsNotesMaster(SdDrawDocument& rDoc, const SdPage& r
 
 void SdDrawDocument::ImportCanvasPage()
 {
+    // A view that joins later reads the view settings stored with the document too, while the
+    // canvas page may have been removed since: the first slide would be taken for it.
+    if (std::exchange(mbCanvasPageSettingUsed, true))
+        return;
     if (mpDocSh && mpDocSh->IsLoading())
     {
         mbCanvasPageImportPending = true;
