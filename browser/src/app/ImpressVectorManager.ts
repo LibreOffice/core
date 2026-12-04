@@ -294,6 +294,12 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		return this._beginTextEdit(objectId, (text) => text.caretAtEnd());
 	}
 
+	// The engine moves the end of the selection that holds the caret, see
+	// ImpEditEngine::MoveCursor.
+	protected override _plainMoveStartsAtCaret(): boolean {
+		return true;
+	}
+
 	/// Move the caret to the start (step -1) or the end (step 1) of its line. With extend, the
 	/// selection follows the caret. True when it is there.
 	override moveCaretToLineEdge(

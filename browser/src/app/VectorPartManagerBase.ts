@@ -1572,7 +1572,8 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 
 	/*
 		The anchor a move here selects from, or null for no selection. Undefined when the
-		move is for the server: it drops a selection, or the anchor is not known here.
+		move is for the server: the anchor is not known here, or the move drops a selection
+		by a rule that is not known here.
 	*/
 	private _anchorForMove(
 		caret: cool.LogicalCaret,
@@ -1582,8 +1583,15 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		// A selection over a paragraph break alone draws no rectangle and still has its
 		// anchor.
 		if (extend && anchor) return anchor;
-		if (TextSelections.isActive()) return undefined;
+		if (TextSelections.isActive())
+			return !extend && this._plainMoveStartsAtCaret() ? null : undefined;
 		return extend ? { paragraph: caret.paragraph, index: caret.index } : null;
+	}
+
+	/// True when a move without Shift over selected text starts at the caret and drops the
+	/// selection.
+	protected _plainMoveStartsAtCaret(): boolean {
+		return false;
 	}
 
 	/// Move the caret one character left (step -1) or right (step 1). With extend, the

@@ -4160,12 +4160,29 @@ describe('ImpressVectorManager', function () {
 				nodeassert.deepStrictEqual(drawn, [[]]);
 			});
 
-			it('leaves an arrow without Shift over selected text to the server', function () {
+			it('moves the caret and drops the selection for an arrow without Shift over selected text', function () {
 				const manager = managerWith('Hi');
 				(TextSelections as any).active = true;
 				app.file.textCursor.anchor = { paragraph: 0, index: 0 };
-				nodeassert.strictEqual(manager.moveCaretByCharacter(-1), false);
-				nodeassert.strictEqual(manager.moveCaretByLine(1), false);
+				nodeassert.ok(manager.moveCaretByCharacter(-1));
+				nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+					paragraph: 0,
+					index: 1,
+				});
+				nodeassert.strictEqual(app.file.textCursor.anchor, null);
+				nodeassert.deepStrictEqual(drawn, [[]]);
+				nodeassert.deepStrictEqual(sent, []);
+			});
+
+			// The start of a selection that the engine made is not known here, and the
+			// move needs only the caret.
+			it('drops a selection whose start is not known for an arrow without Shift', function () {
+				const manager = managerWith('Hi');
+				(TextSelections as any).active = true;
+				app.file.textCursor.anchor = null;
+				nodeassert.ok(manager.moveCaretByCharacter(-1));
+				nodeassert.strictEqual(app.file.textCursor.logical.index, 1);
+				nodeassert.deepStrictEqual(drawn, [[]]);
 			});
 
 			it('leaves Shift and an arrow to the server when the start of the selection is not known', function () {
