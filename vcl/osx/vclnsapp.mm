@@ -303,18 +303,14 @@
     return NSPrintingSuccess;
 }
 
--(NSApplicationTerminateReply)applicationShouldTerminate: (NSApplication *) app
-{
-    (void)app;
-
+- (void)terminate:(id)sender {
     // Related: tdf#126638 disable all menu items when displaying modal windows
     // Although -[SalNSMenuItem validateMenuItem:] disables almost all menu
     // items when a modal window is displayed, the standard Quit menu item
     // does not get disabled so disable it here.
     if ([NSApp modalWindow])
-        return NSTerminateCancel;
+        return;
 
-    NSApplicationTerminateReply aReply = NSTerminateNow;
     {
         SolarMutexGuard aGuard;
 
@@ -322,24 +318,17 @@
         SalFrame *pAnyFrame = pInst->anyFrame();
         if( pAnyFrame )
         {
-            // the following QueryExit will likely present a message box, activate application
             [NSApp activateIgnoringOtherApps: YES];
-            aReply = pAnyFrame->CallCallback( SalEvent::Shutdown, nullptr ) ? NSTerminateCancel : NSTerminateNow;
+            // SalEvent::Shutdown calls QueryExit() but returns its opposite;
+            // here true = cancel, false = exit
+            if (pAnyFrame->CallCallback( SalEvent::Shutdown, nullptr ))
+                return;
         }
 
-        if( aReply == NSTerminateNow )
-        {
-            // Postpone AppKit-enforced termination by returning Cancel, allowing
-            // the Application instance to clean up and exit before we tell AppKit
-            // to terminate from our event handler
-            aReply = NSTerminateCancel;
-
-            ApplicationEvent aEv(ApplicationEvent::Type::PrivateDoShutdown);
-            GetpApp()->AppEvent( aEv );
-        }
+        // Shut down now
+        ApplicationEvent aEv(ApplicationEvent::Type::PrivateDoShutdown);
+        GetpApp()->AppEvent( aEv );
     }
-
-    return aReply;
 }
 
 -(void)observeValueForKeyPath: (NSString*) keyPath ofObject:(id)object
