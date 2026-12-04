@@ -414,6 +414,9 @@ struct ReasonBox
     std::wstring text;
 };
 
+// The box's message loop runs posted messages, so a page could stack boxes without this.
+static std::set<HWND> windowsShowingReason;
+
 // One file pick the engine asked for, posted as CODA_WM_SHOWFILEPICKER to the hidden owner
 // window; the wide strings own the dialog's title and filter text. A pick of where a new file
 // goes has the file URL the save dialog starts with in suggestedUri.
@@ -2848,7 +2851,15 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
         case CODA_WM_SHOWREASON:
         {
             std::unique_ptr<ReasonBox> box(reinterpret_cast<ReasonBox*>(wParam));
+            if (windowsShowingReason.contains(hWnd))
+            {
+                LOG_DBG("The reason was not shown: another box is open");
+                break;
+            }
+
+            windowsShowingReason.insert(hWnd);
             MessageBoxW(hWnd, box->text.c_str(), box->title.c_str(), MB_OK | MB_ICONWARNING);
+            windowsShowingReason.erase(hWnd);
             break;
         }
 
@@ -6959,12 +6970,21 @@ static void watchAccountFrame(int accountTabId, ICoreWebView2Frame* created)
 }
 
 // Other schemes would start other apps, so only web addresses go to the system browser.
-static void openInSystemBrowser(HWND hWnd, const std::wstring& address)
+static void openInSystemBrowser(HWND hWnd, const std::wstring& address, bool isClicked)
 {
     const std::string utf8Address = Util::wide_string_to_string(address);
     if (!Uri::isWebAddress(utf8Address))
     {
         LOG_WRN("A link from an account window was not opened: it is not a web address");
+
+        // A page could otherwise raise boxes in a loop without a click.
+        if (!isClicked)
+            return;
+
+        const std::wstring title = translate("QObject", "Address not opened");
+        const std::wstring text = translate("QObject", "Only web addresses open in the browser. This one starts with \"%1:\".");
+        const std::wstring scheme = address.substr(0, address.find(L':'));
+        showReason(hWnd, title, fillPlaceholders(text, { scheme }));
         return;
     }
 
@@ -7218,7 +7238,9 @@ static bool setUpSignInView(HWND hWnd, int accountTabId, ICoreWebView2* webView)
                 wil::unique_cotaskmem_string address;
                 args->get_Uri(&address);
                 LOG_INF("Opening a new window of the sign-in window in the system browser");
-                openInSystemBrowser(hWnd, address.get());
+                // TODO: The sign-in window has no handler for a box, so a refused address
+                // there only logs for now, as on the Mac.
+                openInSystemBrowser(hWnd, address.get(), false);
                 return S_OK;
             })
             .Get(),
@@ -7410,7 +7432,9 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
         args->put_Cancel(TRUE);
         LOG_INF("A new window's first address is on another site, so the browser opens it");
         PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
-        openInSystemBrowser(account->hWnd, address.get());
+        // TODO: The window closes first, so a box posted to it would never show. The Mac
+        // shows the box and closes the window after it.
+        openInSystemBrowser(account->hWnd, address.get(), false);
         return;
     }
 
@@ -7438,7 +7462,7 @@ static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStarti
     }
 
     LOG_INF("Opening a link from an account window in the system browser");
-    openInSystemBrowser(account->hWnd, address.get());
+    openInSystemBrowser(account->hWnd, address.get(), true);
 }
 
 // The size of the busy bar under the "Signing in" text, and its distance below the
@@ -7790,14 +7814,15 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     // only a frame on the account's site gets an account window.
     const bool isEmpty = Uri::isEmptyAddress(requested);
     const bool isFromAccountSite = frameSource && originOf(frameSource.get()) == account->accountOrigin;
+    BOOL isUserInitiated = FALSE;
+    args->get_IsUserInitiated(&isUserInitiated);
+
     if (isEmpty && !isFromAccountSite)
     {
         LOG_WRN("An empty window was refused: the frame that asked is not on the account's site");
 
         // A frame could otherwise raise boxes in a loop without a click.
-        BOOL isClicked = FALSE;
-        args->get_IsUserInitiated(&isClicked);
-        if (!isClicked)
+        if (!isUserInitiated)
             return;
 
         std::wstring text = translate("QObject", "Content from another site, shown on %1, asked to open a window.");
@@ -7814,20 +7839,18 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     if (!isEmpty && isOtherSite)
     {
         LOG_INF("Opening a new window of an account window in the system browser");
-        openInSystemBrowser(account->hWnd, address.get());
+        openInSystemBrowser(account->hWnd, address.get(), isUserInitiated);
         return;
     }
 
     if (!isFromAccountSite)
     {
         LOG_INF("A frame from another site asked for a new window, so the browser opens it");
-        openInSystemBrowser(account->hWnd, address.get());
+        openInSystemBrowser(account->hWnd, address.get(), isUserInitiated);
         return;
     }
 
     // A page could otherwise open account windows in a loop without a click.
-    BOOL isUserInitiated = FALSE;
-    args->get_IsUserInitiated(&isUserInitiated);
     if (!isUserInitiated && isEmpty)
     {
         LOG_WRN("An empty window was refused: no click asked for it");
@@ -7837,7 +7860,7 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     if (!isUserInitiated)
     {
         LOG_INF("Opening a new window that no click asked for in the system browser");
-        openInSystemBrowser(account->hWnd, address.get());
+        openInSystemBrowser(account->hWnd, address.get(), false);
         return;
     }
 
