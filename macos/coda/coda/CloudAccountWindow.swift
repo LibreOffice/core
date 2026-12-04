@@ -96,6 +96,9 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         window.title = AppDelegate.getAppName()
         window.center()
 
+        // WebKit on macOS lets a page open a window without a click unless this is off.
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+
         let frameLoaded = WKUserScript(
             source: "window.webkit.messageHandlers.frameLoaded.postMessage(null)",
             injectionTime: .atDocumentEnd,
