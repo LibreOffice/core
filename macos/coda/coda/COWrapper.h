@@ -78,6 +78,9 @@
 
 + (int)generateNewAppDocId;
 + (void)setInEditorFrame:(int)appDocId origin:(NSString *_Nonnull)origin;
+// Lets the pastes into the document read the system clipboard for a short time, after the user
+// pressed a paste key:
++ (void)allowPlatformPaste:(int)appDocId;
 + (int)fakeSocketSocket;
 
 + (void)LOG_DBG:(NSString *_Nonnull)message NS_SWIFT_NAME(LOG_DBG(_:));

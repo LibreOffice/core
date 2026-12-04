@@ -956,6 +956,12 @@ static std::atomic<int> appDocIdCounter(1);
     DocumentData::get(appDocId).remoteOrigin = std::string([origin UTF8String]);
 }
 
++ (void)allowPlatformPaste:(int)appDocId {
+    if (COKitDocument * const document = DocumentData::loadedKitDocument(appDocId)) {
+        document->allowPlatformPaste();
+    }
+}
+
 + (int)fakeSocketSocket {
     return fakeSocketSocket();
 }

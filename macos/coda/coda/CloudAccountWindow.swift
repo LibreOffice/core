@@ -95,6 +95,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     private var signInProvider: String?
     private var providerLookup: ProviderLookup?
 
+    // A paste key or a Paste menu item that the user picks in this window lets the pastes into the
+    // editor frame's document read the system clipboard for a short time (page script cannot send
+    // a key press or pick a menu item):
+    private var pasteKeyMonitor: Any?
+    private var pasteMenuObserver: NSObjectProtocol?
+
     // A page gets one save dialog at a time, and none for a while after a cancel.
     private var isSaveDialogOpen = false
     private var downloadsPausedUntil = Date.distantPast
@@ -173,6 +179,50 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         ViewController.addDiagnosticMessageHandlers(to: contentController, handler: self, world: Self.world)
         webDriverHandle = WebDriverManager.shared.register(webView: webView) { [weak self] in
             self?.editorFrameInfo
+        }
+        pasteKeyMonitor = NSEvent.addLocalMonitorForEvents(
+            matching: .keyDown
+        ) { [weak self] event in
+            self?.allowPasteOnPasteKey(event)
+            return event
+        }
+        pasteMenuObserver = NotificationCenter.default.addObserver(
+            forName: NSMenu.willSendActionNotification, object: nil, queue: nil
+        ) { [weak self] notification in
+            self?.allowPasteOnPasteMenuItem(notification)
+        }
+    }
+
+    // Cmd+V, also with Shift or Option (paste and match style):
+    private func allowPasteOnPasteKey(_ event: NSEvent) {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let isPasteKey = flags.contains(.command) && !flags.contains(.control)
+            && event.charactersIgnoringModifiers?.lowercased() == "v"
+        if event.window === window && isPasteKey {
+            allowPlatformPaste()
+        }
+    }
+
+    // A menu item that sends a paste action to this window (e.g., Edit > Paste picked with the
+    // mouse, which sends no key press):
+    private func allowPasteOnPasteMenuItem(_ notification: Notification) {
+        guard let item = notification.userInfo?["MenuItem"] as? NSMenuItem,
+              NSApp.keyWindow === window
+        else {
+            return
+        }
+        let pasteActions = [
+            #selector(NSText.paste(_:)), #selector(NSTextView.pasteAsPlainText(_:)),
+            #selector(NSTextView.pasteAsRichText(_:)),
+        ]
+        if let action = item.action, pasteActions.contains(action) {
+            allowPlatformPaste()
+        }
+    }
+
+    private func allowPlatformPaste() {
+        if let remoteDocument {
+            COWrapper.allowPlatformPaste(remoteDocument.appDocId)
         }
     }
 
@@ -297,6 +347,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         contentController.removeScriptMessageHandler(forName: "frameLoaded", contentWorld: Self.world)
         contentController.removeScriptMessageHandler(forName: "lok", contentWorld: Self.world)
         ViewController.removeDiagnosticMessageHandlers(from: contentController, world: Self.world)
+        if let pasteKeyMonitor {
+            NSEvent.removeMonitor(pasteKeyMonitor)
+        }
+        if let pasteMenuObserver {
+            NotificationCenter.default.removeObserver(pasteMenuObserver)
+        }
         closeRemoteDocument()
         providerLookup?.cancel()
 
