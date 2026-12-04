@@ -528,6 +528,7 @@ struct CmpOptionsContainer
     bool bCompareTables;
     bool bCompareTextFrames;
     bool bCompareHeadersFooters;
+    bool bCompareFootnotesEndnotes;
     OUString aAuthor;
 };
 
@@ -3853,6 +3854,8 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
     CmpOptions.bCompareTextFrames = officecfg::Office::Writer::Comparison::CompareTextFrames::get();
     CmpOptions.bCompareHeadersFooters
         = officecfg::Office::Writer::Comparison::CompareHeadersFooters::get();
+    CmpOptions.bCompareFootnotesEndnotes
+        = officecfg::Office::Writer::Comparison::CompareFootnotesEndnotes::get();
     CmpOptions.aAuthor = officecfg::Office::Writer::Comparison::Author::get();
 
     GetIDocumentUndoRedo().StartUndo(SwUndoId::EMPTY, nullptr);
@@ -3929,8 +3932,10 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
     }
     nRet |= compare(buildComparators(rSrcDoc, *this), &aShownNotes, &aInsertedNotes);
     // The deletions in the main text stay shown, so the copies of the old notes stay in place.
-    nRet |= compare(buildNoteComparators(rSrcDoc, *this, aKeptNotes, aShownNotes, aInsertedNotes),
-                    nullptr, nullptr);
+    if (CmpOptions.bCompareFootnotesEndnotes)
+        nRet |= compare(
+            buildNoteComparators(rSrcDoc, *this, aKeptNotes, aShownNotes, aInsertedNotes),
+            nullptr, nullptr);
     putBackUntrackedHeadersFooters(*this, aHeaderFooterChanges);
     markHeadersFootersInOneVersion(*this, aHeadersFootersInOneVersion);
     if( nRet )

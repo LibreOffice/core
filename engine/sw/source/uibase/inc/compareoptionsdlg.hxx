@@ -21,6 +21,7 @@ class SwCompareOptionsDlg final : public weld::GenericDialogController
     std::unique_ptr<weld::CheckButton> m_xTables;
     std::unique_ptr<weld::CheckButton> m_xTextFrames;
     std::unique_ptr<weld::CheckButton> m_xHeadersFooters;
+    std::unique_ptr<weld::CheckButton> m_xFootnotesEndnotes;
     std::unique_ptr<weld::CheckButton> m_xFormatting;
     std::unique_ptr<weld::Entry> m_xAuthor;
     std::unique_ptr<weld::Button> m_xOk;

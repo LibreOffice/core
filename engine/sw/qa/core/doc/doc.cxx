@@ -73,6 +73,7 @@
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
+#include <test/commontesttools.hxx>
 
 #include <wrtsh.hxx>
 #include <fmtanchr.hxx>
@@ -4971,6 +4972,23 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareSplitParagraphPageBreak)
     const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
     CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
     CPPUNIT_ASSERT_EQUAL(RedlineType::Insert, rRedlines[0]->GetType());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsFootnotesEndnotesOff)
+{
+    // Given the setting to compare footnotes and endnotes turned off:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::CompareFootnotesEndnotes>
+        aCompareFootnotesEndnotes(false);
+    // And a document where only the text of a footnote and of an endnote differs:
+    createSwDoc("compare-notes-only-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-notes-only-old.fodt");
+
+    // Then nothing is shown as changed:
+    // Without the fix in place, this test would have failed, because the changed text of both
+    // notes was tracked.
+    CPPUNIT_ASSERT(getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable().empty());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

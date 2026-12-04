@@ -147,6 +147,26 @@
                   </packing>
                 </child>
                 <child>
+                  <object class="GtkCheckButton" id="footnotesendnotes">
+                    <property name="label" translatable="yes" context="compareoptionsdialog|footnotesendnotes">Footnotes and _endnotes</property>
+                    <property name="visible">True</property>
+                    <property name="can-focus">True</property>
+                    <property name="receives-default">False</property>
+                    <property name="use-underline">True</property>
+                    <property name="draw-indicator">True</property>
+                    <child internal-child="accessible">
+                      <object class="AtkObject" id="footnotesendnotes-atkobject">
+                        <property name="AtkObject::accessible-description" translatable="yes" context="compareoptionsdialog|extended_tip|footnotesendnotes">Reports changes to the text of footnotes and endnotes.</property>
+                      </object>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">True</property>
+                    <property name="position">3</property>
+                  </packing>
+                </child>
+                <child>
                   <object class="GtkCheckButton" id="formatting">
                     <property name="label" translatable="yes" context="compareoptionsdialog|formatting">F_ormatting</property>
                     <property name="visible">True</property>
@@ -163,7 +183,7 @@
                   <packing>
                     <property name="expand">False</property>
                     <property name="fill">True</property>
-                    <property name="position">3</property>
+                    <property name="position">4</property>
                   </packing>
                 </child>
               </object>

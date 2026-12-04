@@ -2202,6 +2202,12 @@
         </info>
         <value>true</value>
       </prop>
+      <prop oor:name="CompareFootnotesEndnotes" oor:type="xs:boolean" oor:nillable="false">
+        <info>
+          <desc>Specifies whether comparing documents reports changes to the text of footnotes and endnotes.</desc>
+        </info>
+        <value>true</value>
+      </prop>
       <prop oor:name="Author" oor:type="xs:string" oor:nillable="false">
         <info>
           <desc>Specifies the author of the changes that comparing documents records. When empty, the author comes from the document properties or from the user name.</desc>
