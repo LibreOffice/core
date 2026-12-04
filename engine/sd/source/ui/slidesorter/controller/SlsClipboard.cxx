@@ -264,6 +264,22 @@ void Clipboard::DoPaste (bool bMergeMasterPagesOnly )
     if (pClipTransferable==nullptr || !pClipTransferable->IsPageTransferable())
         return;
 
+    // A document that refuses link updates pastes only slides that its own clipboard holds (as the
+    // slides of pTransferClip can come from any document of the process):
+    if (auto const docShell = mrSlideSorter.GetModel().GetDocument()->GetDocSh();
+        docShell != nullptr && docShell->LinkUpdatesRefused())
+    {
+        auto const window = mrSlideSorter.GetContentWindow();
+        auto const clipboard = window
+            ? window->GetClipboard()
+            : cpo::uno::Reference<css::datatransfer::clipboard::XClipboard>();
+        if (!clipboard.is()
+            || SdTransferable::getImplementation(clipboard->getContents()) != pClipTransferable)
+        {
+            return;
+        }
+    }
+
     sal_Int32 nInsertPosition = GetInsertionPosition();
 
     if (nInsertPosition >= 0)
