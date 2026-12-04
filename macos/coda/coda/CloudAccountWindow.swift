@@ -75,10 +75,10 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // A page opened this window empty, and it has no address yet.
     private var openedEmpty = false
 
-    // "Signing in" and a busy bar cover the page from a login until the first page loads.
-    private var loginCover: NSView?
-    private var loginBusy: NSProgressIndicator?
-    private static let loginBusyWidth: CGFloat = 200
+    // A text and a busy bar cover the page while it waits, such as for a login.
+    private var pageCover: NSView?
+    private var coverBusy: NSProgressIndicator?
+    private static let coverBusyWidth: CGFloat = 200
 
     // The logins of the page's requests, asked one at a time. The first one is being asked.
     private var waitingLogins: [(URLProtectionSpace, (URLSession.AuthChallengeDisposition, URLCredential?) -> Void)] = []
@@ -1465,7 +1465,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        removeLoginCover()
+        removePageCover()
     }
 
     func webView(
@@ -1473,12 +1473,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         withError error: Error)
     {
         isLoadingProvisionally = false
-        removeLoginCover()
+        removePageCover()
         reportFailedLoad(error)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        removeLoginCover()
+        removePageCover()
         reportFailedLoad(error)
     }
 
@@ -1544,7 +1544,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
         // The first page stays empty until the login is done, so the window says what it waits for.
         if !hasShownPage {
-            coverPage(signingInTo: space.host)
+            let waiting = NSLocalizedString(
+                "Signing in to %@...",
+                comment: "Shown over a cloud account window while it waits for a login; %@ is the server's host name"
+            )
+            coverPage(String(format: waiting, space.host))
         }
 
         let format = NSLocalizedString(
@@ -1622,9 +1626,9 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         // After a login for the first page, the cover stays until that page's load ends.
         let isLoadingAfterLogin = disposition == .useCredential && !hasShownPage && webView.isLoading
         if isLoadingAfterLogin {
-            loginBusy?.isHidden = false
+            coverBusy?.isHidden = false
         } else {
-            removeLoginCover()
+            removePageCover()
         }
 
         let isCancelled = disposition == .cancelAuthenticationChallenge
@@ -1638,25 +1642,24 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         }
     }
 
-    private func coverPage(signingInTo host: String) {
-        if loginCover != nil {
-            loginBusy?.isHidden = true
+    private func coverPage(_ waiting: String) {
+        if pageCover != nil {
+            coverBusy?.isHidden = true
             return
         }
 
         guard let content = window?.contentView else {
-            COWrapper.LOG_ERR("The login cover was not shown: the account window has no content")
+            COWrapper.LOG_ERR("The page cover was not shown: the account window has no content")
             return
         }
 
-        let waiting = String(format: NSLocalizedString("Signing in to %@...", comment: "Shown over a cloud account window while it waits for a login; %@ is the server's host name"), host)
         let text = NSTextField(labelWithString: waiting)
         let busy = NSProgressIndicator()
         busy.style = .bar
         busy.isIndeterminate = true
         busy.isHidden = true
         busy.startAnimation(nil)
-        busy.widthAnchor.constraint(equalToConstant: Self.loginBusyWidth).isActive = true
+        busy.widthAnchor.constraint(equalToConstant: Self.coverBusyWidth).isActive = true
 
         // A hidden bar keeps its space, so the text does not move when the bar shows.
         let lines = NSStackView(views: [text, busy])
@@ -1682,14 +1685,14 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             lines.centerYAnchor.constraint(equalTo: cover.centerYAnchor),
         ])
 
-        loginCover = cover
-        loginBusy = busy
+        pageCover = cover
+        coverBusy = busy
     }
 
-    private func removeLoginCover() {
-        loginCover?.removeFromSuperview()
-        loginCover = nil
-        loginBusy = nil
+    private func removePageCover() {
+        pageCover?.removeFromSuperview()
+        pageCover = nil
+        coverBusy = nil
     }
 
     // The first page loads once the account has named its sign-in provider, as a page such as
