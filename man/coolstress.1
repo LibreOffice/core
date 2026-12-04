@@ -1,6 +1,6 @@
 .TH COOLSTRESS "1" "Aug 2022" "coolstress" "User Commands"
 .SH NAME
-coolstress \- stress testing tool for Collabora Online.
+coolstress \- stress testing tool for Collabora Office.
 .SH SYNOPSIS
 coolstress [OPTIONS] SERVER PATH1 TRACE1 ...
 .SH DESCRIPTION
@@ -17,7 +17,7 @@ both executed against the same document.
 \fB\-h\fR, \fB\-\-help\fR                Show this usage information.
 .SS "SERVER"
 The server parameter points to a websocket end-point that would be
-used by Collabora Online to drive a document editing session.
+used by Collabora Office to drive a document editing session.
 .PP
 \fBExample:\fR coolstress wss://localhost:9980 /tmp/test.odt test/traces/hello-world.txt
 .SS "Generating traces"
