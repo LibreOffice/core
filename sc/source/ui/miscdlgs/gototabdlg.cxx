@@ -15,6 +15,9 @@
 #include <vcl/weld/Builder.hxx>
 #include <vcl/weld/Dialog.hxx>
 
+#include <unotools/textsearch.hxx>
+#include <i18nutil/searchopt.hxx>
+
 ScGoToTabDlg::ScGoToTabDlg(weld::Window* pParent)
     : GenericDialogController(pParent, u"modules/scalc/ui/gotosheetdialog.ui"_ustr,
                               u"GoToSheetDialog"_ustr)
@@ -72,9 +75,16 @@ IMPL_LINK_NOARG(ScGoToTabDlg, FindNameHdl, weld::TextWidget&, void)
     }
     else
     {
+        // tdf#172141 - case-insensitive search
+        i18nutil::SearchOptions2 aSearchOptions;
+        aSearchOptions.searchString = aMask;
+        aSearchOptions.AlgorithmType2 = css::util::SearchAlgorithms2::ABSOLUTE;
+        aSearchOptions.transliterateFlags |= TransliterationFlags::IGNORE_CASE;
+        utl::TextSearch xSearch(aSearchOptions);
+
         for (const OUString& s : maCacheSheetsNames)
         {
-            if (s.indexOf(aMask) >= 0)
+            if (xSearch.searchForward(s))
             {
                 m_xLb->append_text(s);
             }
