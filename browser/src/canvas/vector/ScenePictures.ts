@@ -34,7 +34,8 @@ namespace cool {
 	/// a picture of a scene and where it lies, as left, top, right and bottom in the unit square
 	/// over the area the engine's own picture of the scene covers
 	export interface ScenePiece {
-		image: HTMLImageElement;
+		/// the engine's picture, or one the client drew itself
+		image: HTMLImageElement | HTMLCanvasElement;
 		place: number[];
 		/// true for a picture of the whole scene, false for a tile
 		whole: boolean;
@@ -197,32 +198,64 @@ namespace cool {
 			for (const scene of scenes) {
 				if (this._fetchedAhead.has(scene.key) || this._hasAny(scene.key))
 					continue;
-				// drawn at the origin with nothing of it on the device, it gets no tiles
-				const where: SceneOnTheDevice = {
-					toDevice: {
-						a: scene.twipsWidth * devicePerTwip,
-						b: 0,
-						c: 0,
-						d: scene.twipsHeight * devicePerTwip,
-						e: 0,
-						f: 0,
-					},
-					deviceWidth: 0,
-					deviceHeight: 0,
-					fallbackWidth: scene.pictureWidth,
-					fallbackHeight: scene.pictureHeight,
-					twipsWidth: scene.twipsWidth,
-					twipsHeight: scene.twipsHeight,
-					pixelRatio: pixelRatio,
-				};
-				const step = this._stepFor(scene.key, where);
-				if (step === undefined) continue;
-				this._piecesAt(scene.key, where, step, true);
+				const whole = this.wholeFor(scene, devicePerTwip, pixelRatio);
+				if (!whole) continue;
+				this._piece(
+					scene.key,
+					whole.name,
+					[0, 0, 1, 1],
+					whole.width,
+					whole.height,
+					true,
+				);
 				this._fetchedAhead.add(scene.key);
 				if (!every) return true;
 				asked = true;
 			}
 			return asked;
+		}
+
+		/// The name and the pixels of the whole picture of the scene the view draws at
+		/// devicePerTwip pixels to the twip, or nothing where the engine's own picture is sharp
+		/// enough.
+		wholeFor(
+			scene: HeldScene,
+			devicePerTwip: number,
+			pixelRatio: number,
+		): { name: string; width: number; height: number } | undefined {
+			// drawn at the origin with nothing of it on the device, it gets no tiles
+			const where: SceneOnTheDevice = {
+				toDevice: {
+					a: scene.twipsWidth * devicePerTwip,
+					b: 0,
+					c: 0,
+					d: scene.twipsHeight * devicePerTwip,
+					e: 0,
+					f: 0,
+				},
+				deviceWidth: 0,
+				deviceHeight: 0,
+				fallbackWidth: scene.pictureWidth,
+				fallbackHeight: scene.pictureHeight,
+				twipsWidth: scene.twipsWidth,
+				twipsHeight: scene.twipsHeight,
+				pixelRatio: pixelRatio,
+			};
+			const step = this._stepFor(scene.key, where);
+			if (step === undefined) return undefined;
+			const wholeStep = this._wholeStepOf(step, where);
+			const [width, height] = ScenePictures.sizeOf(wholeStep, where);
+			return {
+				name: 'w:' + scene.key + ':' + wholeStep,
+				width: Math.round(width),
+				height: Math.round(height),
+			};
+		}
+
+		/// Keep a picture the client drew itself as the whole picture of that name of the scene
+		/// of key, in place of the engine's.
+		keepDrawn(key: number, name: string, image: HTMLCanvasElement): void {
+			this._keep(name, key, image, [0, 0, 1, 1]);
 		}
 
 		/// Whether no picture is on its way.
@@ -603,10 +636,13 @@ namespace cool {
 		private _keep(
 			name: string,
 			key: number,
-			image: HTMLImageElement,
+			image: HTMLImageElement | HTMLCanvasElement,
 			place: number[],
 		): void {
-			const bytes = image.naturalWidth * image.naturalHeight * 4;
+			const bytes =
+				'naturalWidth' in image ?
+					image.naturalWidth * image.naturalHeight * 4
+				:	image.width * image.height * 4;
 			const old = this._pieces.get(name);
 			if (old) this._bytes -= old.bytes;
 			this._pieces.set(name, {

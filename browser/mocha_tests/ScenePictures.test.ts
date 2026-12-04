@@ -215,6 +215,23 @@ describe('ScenePictures', function () {
 		assert.strictEqual(sent.length, 0);
 	});
 
+	it('draws a picture the client drew itself and asks for none', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		const whole = pictures.wholeFor(held(7), 3 / 15, 1);
+		assert.ok(whole);
+		assert.strictEqual(whole.width, 362);
+		const drawing = {
+			width: whole.width,
+			height: whole.height,
+		} as HTMLCanvasElement;
+		pictures.keepDrawn(7, whole.name, drawing);
+		const pieces = pictures.piecesFor(7, drawn(3));
+		assert.strictEqual(pieces.length, 1);
+		assert.strictEqual(pieces[0].image, drawing);
+		assert.strictEqual(sent.length, 0);
+	});
+
 	it('fetches nothing ahead where the first picture is sharp enough', function () {
 		const sent: string[] = [];
 		assert.ok(!picturesSending(sent).fetchAhead([held(7)], 1 / 15, 1));

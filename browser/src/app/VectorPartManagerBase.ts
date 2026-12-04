@@ -57,6 +57,17 @@ interface EditTarget {
 	entryId?: number;
 }
 
+/// A 3D scene of a part held: the part, the object whose drawing holds it, its node, and the area
+/// of the engine's own picture of it, as a, b, c, d, e and f of the mapping of the unit square in
+/// the coordinates of the node.
+interface SceneOfAPart {
+	held: cool.HeldScene;
+	data: cool.VectorPrimitivesData;
+	objectId: number;
+	node: cool.ScenePrimitive;
+	area: number[];
+}
+
 /// Objects deleted here that the engine has not reported gone yet: the part they were in, their
 /// ids, and the time after which the part is asked for again.
 interface DeletedHere {
@@ -499,7 +510,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		// none are asked for
 		if (partId === this._editedPartId() && !cool.Scene3DPainter.isOn())
 			this._scenePictures.fetchAhead(
-				this._scenesOf([data]),
+				Array.from(this._scenesOf([data]), (scene) => scene.held),
 				app.twipsToPixels,
 				window.devicePixelRatio || 1,
 				true,
@@ -518,14 +529,23 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 
 	/// The 3D scenes in the parts held that are near the part shown, nearest first, each once.
 	protected override _heldScenes(): Iterable<cool.HeldScene> {
+		return Array.from(
+			this._scenesOf(this._partsNearHeld()),
+			(scene) => scene.held,
+		);
+	}
+
+	/// The parts held near the one shown, nearest first, or every part held where nearness does
+	/// not count.
+	private _partsNearHeld(): cool.VectorPrimitivesData[] {
 		const near = this._partsNearTheShownOne();
-		if (!near) return this._scenesOf(this._cache.values());
+		if (!near) return Array.from(this._cache.values());
 		const held: cool.VectorPrimitivesData[] = [];
 		for (const partId of near) {
 			const data = this._cache.get(partId);
 			if (data) held.push(data);
 		}
-		return this._scenesOf(held);
+		return held;
 	}
 
 	/// The parts near the one shown, nearest first, or nothing where every part held counts.
@@ -536,27 +556,35 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	/// The 3D scenes in the parts, each once.
 	private _scenesOf(
 		parts: Iterable<cool.VectorPrimitivesData>,
-	): Iterable<cool.HeldScene> {
-		const scenes = new Map<number, cool.HeldScene>();
+	): SceneOfAPart[] {
+		const scenes = new Map<number, SceneOfAPart>();
 		for (const data of parts)
-			for (const object of data.objects.values())
+			for (const [objectId, object] of data.objects)
 				VectorPartManagerBase._collectScenes(
 					object.primitives ?? [],
 					[1, 0, 0, 1],
-					scenes,
+					{
+						data,
+						objectId,
+						scenes,
+					},
 				);
-		return scenes.values();
+		return Array.from(scenes.values());
 	}
 
 	/*
-		Collects the 3D scenes among the primitives, drawn with the linear part of the mapping
-		above them as a, b, c and d. The area of a scene's own picture is where its picture is
-		drawn, or the area it gives where it came without one.
+		Collects the 3D scenes among the primitives of an object, drawn with the linear part of
+		the mapping above them as a, b, c and d. The area of a scene's own picture is where its
+		picture is drawn, or the area it gives where it came without one.
 	*/
 	private static _collectScenes(
 		primitives: cool.Primitive[],
 		above: number[],
-		scenes: Map<number, cool.HeldScene>,
+		into: {
+			data: cool.VectorPrimitivesData;
+			objectId: number;
+			scenes: Map<number, SceneOfAPart>;
+		},
 	): void {
 		for (const primitive of primitives) {
 			let mapping = above;
@@ -566,37 +594,96 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 					mapping = VectorPartManagerBase._linearProduct(above, matrix);
 			}
 			if (primitive.type === cool.ScenePrimitive.type) {
-				const scene = primitive as cool.ScenePrimitive;
-				const children = scene.children ?? [];
+				const node = primitive as cool.ScenePrimitive;
+				const children = node.children ?? [];
 				const last = children[children.length - 1] as
 					cool.BitmapPrimitive | undefined;
 				const picture =
-					!scene.pictureArea && last?.type === cool.BitmapPrimitive.type ?
+					!node.pictureArea && last?.type === cool.BitmapPrimitive.type ?
 						last
 					:	undefined;
-				const area = picture ? picture.matrix : scene.pictureArea;
-				if (scene.picture !== undefined && area?.length === 6) {
+				const area = picture ? picture.matrix : node.pictureArea;
+				if (node.picture !== undefined && area?.length === 6) {
 					const [a, b, c, d] = VectorPartManagerBase._linearProduct(
 						mapping,
 						area,
 					);
-					scenes.set(scene.picture, {
-						key: scene.picture,
-						twipsWidth: Math.hypot(a, b),
-						twipsHeight: Math.hypot(c, d),
-						pictureWidth: picture?.width ?? 0,
-						pictureHeight: picture?.height ?? 0,
+					into.scenes.set(node.picture, {
+						held: {
+							key: node.picture,
+							twipsWidth: Math.hypot(a, b),
+							twipsHeight: Math.hypot(c, d),
+							pictureWidth: picture?.width ?? 0,
+							pictureHeight: picture?.height ?? 0,
+						},
+						data: into.data,
+						objectId: into.objectId,
+						node,
+						area,
 					});
 				}
 				continue;
 			}
 			if (primitive.children)
-				VectorPartManagerBase._collectScenes(
-					primitive.children,
-					mapping,
-					scenes,
-				);
+				VectorPartManagerBase._collectScenes(primitive.children, mapping, into);
 		}
+	}
+
+	/*
+		Draws each 3D scene near the part shown with WebGL once more, at the size of the whole
+		picture the view would ask for now, and keeps the drawing as that picture: the scene's
+		unit square fills the canvas. A scene of a 3D scene object is drawn from its objects,
+		one inside the drawing of another object from its node.
+	*/
+	protected override _keepLastDrawings(): void {
+		const pixelRatio = window.devicePixelRatio || 1;
+		for (const scene of this._scenesOf(this._partsNearHeld())) {
+			const whole = this._scenePictures.wholeFor(
+				scene.held,
+				app.twipsToPixels,
+				pixelRatio,
+			);
+			if (!whole) continue;
+			const canvas = document.createElement('canvas');
+			canvas.width = whole.width;
+			canvas.height = whole.height;
+			const context = canvas.getContext('2d');
+			if (!context) continue;
+			const toCanvas = new DOMMatrix()
+				.scale(whole.width, whole.height)
+				.multiply(new DOMMatrix(scene.area).inverse());
+			const imageFor = (checksum: number) => this._imageFor(checksum);
+			let drawn: boolean;
+			if (scene.data.objects.get(scene.objectId)?.scene3D)
+				drawn = cool.Scene3DPainter.drawInto(
+					context,
+					scene.data,
+					scene.objectId,
+					toCanvas,
+					false,
+					imageFor,
+				);
+			else {
+				context.setTransform(toCanvas);
+				drawn = cool.Scene3DPainter.drawPrimitive(
+					context,
+					scene.node,
+					imageFor,
+				);
+			}
+			if (drawn)
+				this._scenePictures.keepDrawn(scene.held.key, whole.name, canvas);
+		}
+	}
+
+	/// Ask for every part held again, whole, a few at a time.
+	protected override _askHeldPartsAgain(): void {
+		for (const [partId, data] of this._cache)
+			this._pageRequests.request(
+				partId,
+				() => this._sendVectorPrimitivesRequest(partId, data.mode),
+				{ limited: true, data: data.mode },
+			);
 	}
 
 	/// The linear part of the mapping first after mapping second, as a, b, c and d.

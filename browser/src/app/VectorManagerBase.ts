@@ -55,6 +55,7 @@ abstract class VectorManagerBase extends RenderManagerBase {
 
 	constructor() {
 		super();
+		cool.Scene3DPainter.beforeSwitch((on) => this._beforeScenesSwitch(on));
 		// where WebGL draws the 3D scenes, no pictures of them are asked for
 		this._renderer.setScenePictures((key, where) =>
 			cool.Scene3DPainter.isOn() ?
@@ -88,6 +89,33 @@ abstract class VectorManagerBase extends RenderManagerBase {
 				window.devicePixelRatio || 1,
 			);
 		}, wait);
+	}
+
+	/*
+		Where WebGL is to draw the 3D scenes, the pictures of them go, as nothing draws them
+		any more. Where it stops, the scenes near the part shown keep its last drawing as their
+		picture, and the parts held are asked for again, as they came without the small first
+		pictures of their scenes.
+	*/
+	private _beforeScenesSwitch(on: boolean): void {
+		if (on) {
+			this._scenePictures.drop();
+			this._renderer.forgetLatestScenePictures();
+			return;
+		}
+		if (cool.Scene3DPainter.isOn()) this._keepLastDrawings();
+		// asked once the switch is done, so the requests no longer say WebGL draws the scenes
+		setTimeout(() => this._askHeldPartsAgain(), 0);
+	}
+
+	/// Keep the drawings WebGL makes now of the 3D scenes near the part shown as their pictures.
+	protected _keepLastDrawings(): void {
+		// a manager without parts holds no scenes
+	}
+
+	/// Ask for every part held again, whole.
+	protected _askHeldPartsAgain(): void {
+		// a manager without parts holds no scenes
 	}
 
 	/// The 3D scenes in the content the client holds.

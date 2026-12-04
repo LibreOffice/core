@@ -173,8 +173,19 @@ namespace cool {
 			return Scene3DPainter.drawsHere && Scene3DPainter.context() !== null;
 		}
 
+		/// What is told that the scenes are switched to be drawn here or no longer, with the new
+		/// state, while the old one still holds.
+		private static readonly beforeSwitchListeners = new Set<
+			(on: boolean) => void
+		>();
+
+		static beforeSwitch(listener: (on: boolean) => void): void {
+			Scene3DPainter.beforeSwitchListeners.add(listener);
+		}
+
 		static setOn(on: boolean): void {
 			if (on === Scene3DPainter.drawsHere) return;
+			for (const listener of Scene3DPainter.beforeSwitchListeners) listener(on);
 			Scene3DPainter.drawsHere = on;
 			++Scene3DPainter.switches;
 			Scene3DPainter.forget(() => true);
