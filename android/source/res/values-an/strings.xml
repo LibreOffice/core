@@ -49,4 +49,6 @@
     <string name="action_cancel">Cancelar</string>
     <string name="action_pwd_dialog_cancel">Cancelar</string>
     <string name="action_save_as">Alzar como…</string>
+    <string name="compress_photo_title">Quiere comprimir la foto?</string>
+    <string name="UNO_commands_string_type_hint">Tipo</string>
 </resources>
