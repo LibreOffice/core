@@ -776,11 +776,17 @@ bool SwTableAutoFormat::LastRowStartColumnIsRow()
     return GetBoxFormat(12).GetProps() == GetBoxFormat(13).GetProps();
 }
 bool SwTableAutoFormat::HasHeaderRow() const
-{   // Wild guessing for PDF export: is header different from odd or body?
+{   // Wild guessing for PDF export:
+    // is first-odd different from odd-odd (or first-even from odd-even)?
     // It would be vastly better to do like SdrTableObj and have flags that
     // determine which "special" styles apply, instead of horrible guessing.
-    return !(GetBoxFormat(1).GetProps() == GetBoxFormat(5).GetProps())
-        || !(GetBoxFormat(1).GetProps() == GetBoxFormat(10).GetProps());
+    return !(GetBoxFormat(2).GetProps() == GetBoxFormat(10).GetProps())
+        || !(GetBoxFormat(1).GetProps() == GetBoxFormat(9).GetProps());
+}
+bool SwTableAutoFormat::HasHeaderColumn() const
+{   // is even-first different from even-odd (or odd-first from odd-odd)?
+    return !(GetBoxFormat(4).GetProps() == GetBoxFormat(6).GetProps())
+        || !(GetBoxFormat(8).GetProps() == GetBoxFormat(10).GetProps());
 }
 
 bool SwTableAutoFormat::Load( SvStream& rStream, const SwAfVersions& rVersions )

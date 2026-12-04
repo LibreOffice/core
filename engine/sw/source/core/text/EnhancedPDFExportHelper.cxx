@@ -224,42 +224,50 @@ constexpr OUString aCaptionString = u"Caption"_ustr;
 constexpr OUString aSpanString = u"Span"_ustr;
 constexpr OUString aLinkString = u"Link"_ustr;
 
-// returns true if first paragraph in cell frame has 'table heading' style, or one derived from it
-bool lcl_IsHeadlineCell( const SwCellFrame& rCellFrame )
+// returns scope of heading, based on first paragraph in cell and table template
+::std::optional<vcl::pdf::PDFWriter::StructAttributeValue>
+lcl_IsHeadlineCell(const SwCellFrame& rCellFrame)
 {
-    bool bRet = false;
+    ::std::optional<vcl::pdf::PDFWriter::StructAttributeValue> oScope;
 
     const SwContentFrame *pCnt = rCellFrame.ContainsContent();
     if ( pCnt && pCnt->IsTextFrame() )
     {
         SwTextNode const*const pTextNode = static_cast<const SwTextFrame*>(pCnt)->GetTextNodeForParaProps();
-        for (const SwFormat* pFormat = pTextNode->GetFormatColl(); pFormat && !bRet;
+        for (const SwFormat* pFormat = pTextNode->GetFormatColl(); pFormat && !oScope;
              pFormat = pFormat->DerivedFrom())
         {
             ProgName sStyleName;
             SwStyleNameMapper::FillProgName(pFormat->GetName(), sStyleName,
                                             SwGetPoolIdFromName::TxtColl);
-            bRet = sStyleName == aTableHeadingName;
-        }
-    }
-
-    // tdf#153935 wild guessing for 1st row based on table autoformat
-    if (!bRet && !rCellFrame.GetUpper()->GetPrev())
-    {
-        SwTable const*const pTable(rCellFrame.FindTabFrame()->GetTable());
-        assert(pTable);
-        TableStyleName const& rStyleName(pTable->GetTableStyleName());
-        if (!rStyleName.isEmpty())
-        {
-            if (SwTableAutoFormat const*const pTableAF =
-                pTable->GetFrameFormat()->GetDoc().GetTableStyles().FindAutoFormat(rStyleName))
+            if (sStyleName == aTableHeadingName)
             {
-                bRet |= pTableAF->HasHeaderRow();
+                oScope.emplace(vcl::pdf::PDFWriter::Column); // assume it's header row
             }
         }
     }
 
-    return bRet;
+    // tdf#153935 wild guessing for 1st row based on table autoformat
+    SwTable const*const pTable(rCellFrame.FindTabFrame()->GetTable());
+    assert(pTable);
+    TableStyleName const& rStyleName(pTable->GetTableStyleName());
+    if (!rStyleName.isEmpty())
+    {
+        if (SwTableAutoFormat const*const pTableAF =
+            pTable->GetFrameFormat()->GetDoc().GetTableStyles().FindAutoFormat(rStyleName))
+        {
+            if (!oScope && !rCellFrame.GetUpper()->GetPrev() && pTableAF->HasHeaderRow())
+            {
+                oScope.emplace(vcl::pdf::PDFWriter::Column);
+            }
+            if (!rCellFrame.GetPrev() && pTableAF->HasHeaderColumn())
+            {
+                oScope.emplace(oScope.has_value() ? vcl::pdf::PDFWriter::Both : vcl::pdf::PDFWriter::Row);
+            }
+        }
+    }
+
+    return oScope;
 }
 
 // returns true if the frame is a caption
@@ -840,7 +848,8 @@ sal_Int32 SwTaggedPDFHelper::BeginTagImpl(const void* const pKey,
     return nId;
 }
 
-void SwTaggedPDFHelper::BeginTag(vcl::pdf::StructElement eType, const OUString& rString)
+void SwTaggedPDFHelper::BeginTag(vcl::pdf::StructElement const eType, const OUString& rString,
+        ::std::optional<vcl::pdf::PDFWriter::StructAttributeValue> const oScope)
 {
     void const* pKey(nullptr);
 
@@ -907,7 +916,7 @@ void SwTaggedPDFHelper::BeginTag(vcl::pdf::StructElement eType, const OUString& 
         }
     }
 
-    SetAttributes( eType );
+    SetAttributes(eType, oScope);
 }
 
 void SwTaggedPDFHelper::EndTag()
@@ -1016,7 +1025,8 @@ namespace {
 }
 
 // Sets the attributes according to the structure type.
-void SwTaggedPDFHelper::SetAttributes(vcl::pdf::StructElement eType)
+void SwTaggedPDFHelper::SetAttributes(vcl::pdf::StructElement const eType,
+        ::std::optional<vcl::pdf::PDFWriter::StructAttributeValue> const oScope)
 {
     sal_Int32 nVal;
 
@@ -1074,7 +1084,8 @@ void SwTaggedPDFHelper::SetAttributes(vcl::pdf::StructElement eType)
                 break;
 
             case vcl::pdf::StructElement::TableHeader:
-                mpPDFExtOutDevData->SetStructureAttribute(vcl::pdf::PDFWriter::Scope, vcl::pdf::PDFWriter::Column);
+                assert(oScope.has_value());
+                mpPDFExtOutDevData->SetStructureAttribute(vcl::pdf::PDFWriter::Scope, *oScope);
                 [[fallthrough]];
             case vcl::pdf::StructElement::TableData:
                 bPlacement =
@@ -1728,6 +1739,7 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
 
     sal_uInt16 nPDFType = USHRT_MAX;
     OUString aPDFType;
+    ::std::optional<vcl::pdf::PDFWriter::StructAttributeValue> oScope;
 
     switch ( pFrame->GetType() )
     {
@@ -2114,7 +2126,12 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
 
             {
                 const SwTableFrame* pTable = static_cast<const SwCellFrame*>(pFrame)->FindTabFrame();
-                if ( pTable->IsInHeadline( *pFrame ) || lcl_IsHeadlineCell( *static_cast<const SwCellFrame*>(pFrame) ) )
+                oScope = lcl_IsHeadlineCell(*static_cast<const SwCellFrame*>(pFrame));
+                if ((!oScope.has_value() || *oScope == vcl::pdf::PDFWriter::Row) && pTable->IsInHeadline(*pFrame))
+                {
+                    oScope.emplace(oScope.has_value() ? vcl::pdf::PDFWriter::Both : vcl::pdf::PDFWriter::Column);
+                }
+                if (oScope)
                 {
                     nPDFType = sal_uInt16(vcl::pdf::StructElement::TableHeader);
                     aPDFType = u"TH"_ustr;
@@ -2187,7 +2204,7 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
 
     if ( USHRT_MAX != nPDFType )
     {
-        BeginTag(vcl::pdf::StructElement(nPDFType), aPDFType );
+        BeginTag(vcl::pdf::StructElement(nPDFType), aPDFType, oScope);
     }
 }
 

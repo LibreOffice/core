@@ -26,6 +26,7 @@
 #include "swtypes.hxx"
 
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -163,14 +164,16 @@ class SwTaggedPDFHelper
     void OpenTagImpl(void const* pKey);
     sal_Int32 BeginTagImpl(void const* pKey, vcl::pdf::StructElement aTagRole,
                            const OUString& rTagName, sal_Int32 nExistingId = -1);
-    void BeginTag(vcl::pdf::StructElement aTagRole, const OUString& rTagName);
+    void BeginTag(vcl::pdf::StructElement aTagRole, const OUString& rTagName,
+        ::std::optional<vcl::pdf::PDFWriter::StructAttributeValue> oScope = {});
     void EndTag();
     void DeferTag();
     bool IsDeferredTagCurrent() const;
     void EndDeferredTag();
     void EndDeferredTags();
 
-    void SetAttributes(vcl::pdf::StructElement eType);
+    void SetAttributes(vcl::pdf::StructElement eType,
+        ::std::optional<vcl::pdf::PDFWriter::StructAttributeValue> oScope);
 
     // These functions are called by the c'tor, d'tor
     void BeginNumberedListStructureElements();
