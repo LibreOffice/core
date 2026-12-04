@@ -2304,8 +2304,12 @@ bool writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPri
     rWriter.put("type", "drawinglayer:30");
     const auto& rScene = static_cast<const drawinglayer::primitive2d::ScenePrimitive2D&>(rPrimitive);
     // the key a sharper picture of the scene is asked for by
+    bool bKnown(false);
     if (drawinglayer::VectorResourceCache* pResources = rProcessor.getResourceCache())
+    {
+        bKnown = pResources->knowsScene(rScene);
         rWriter.put("picture", pResources->keepScene(rScene));
+    }
     if (!gbWritingASceneObject)
         writeScenePrimitive(rWriter, rProcessor, rScene, fScaleFactor);
 
@@ -2314,7 +2318,9 @@ bool writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPri
     // Where every client draws the scenes itself, the shadow alone; a client asks for a picture
     // where it cannot draw one after all
     drawinglayer::primitive2d::Primitive2DContainer aChildren(rScene.getShadow2D());
-    if (!rProcessor.writesScenePictures())
+    // a scene that did not change since it was written keeps its key, and the client has its
+    // pictures under that key already
+    if (!rProcessor.writesScenePictures() || (bKnown && rProcessor.writesKnownScenesByKey()))
     {
         {
             // where a picture would lie: the unit square goes there, as a, b, c, d, e and f of

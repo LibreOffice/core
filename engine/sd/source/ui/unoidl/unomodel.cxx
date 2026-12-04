@@ -3388,6 +3388,7 @@ public:
             moProcessor->setBitmapCache(*pGraphics);
         // an object on no page is shown as it comes, so it brings the pictures of its scenes
         moProcessor->setWritesScenePictures(true);
+        moProcessor->setWritesKnownScenesByKey(false);
         moProcessor->setScenePixelsPerUnit(fScenePixelsPerTwip);
         writeObjectEntry(rWriter, rObject, 0, contentOf(rObject));
     }
@@ -3575,7 +3576,10 @@ private:
         // what changed is shown at once in the view that asked, so its 3D scenes come at the
         // pixels of that view; a whole part comes with small pictures, which serve the previews
         if (isDelta())
+        {
             moProcessor->setScenePixelsPerUnit(mpModel->scenePixelsPerTwip());
+            moProcessor->setWritesKnownScenesByKey(true);
+        }
 
         maViewInformation = viewInformationFor(pPage);
         moProcessor->setViewInformation2D(maViewInformation);

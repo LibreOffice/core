@@ -139,6 +139,11 @@ sal_Int64 VectorResourceCache::keepScene(const primitive2d::ScenePrimitive2D& rS
     return nKey;
 }
 
+bool VectorResourceCache::knowsScene(const primitive2d::ScenePrimitive2D& rScene) const
+{
+    return maSceneKeys.contains(&rScene);
+}
+
 primitive2d::Primitive2DReference
 VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, sal_Int32 nWidth,
                                   sal_Int32 nHeight, const basegfx::B2DRange& rPart)

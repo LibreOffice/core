@@ -3521,6 +3521,52 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testScenePaintsTheChangesOfItsObjects)
     CPPUNIT_ASSERT(aPaintOf() != aMovedCube);
 }
 
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testUnchangedSceneComesByItsKeyInADelta)
+{
+    // a delta brings a 3D scene the client has pictures of by its key alone
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/vector-3d-scene.fodp"));
+    auto aSceneIn = [](const tools::JsonPath& rJson)
+    {
+        std::optional<tools::JsonPath> oScene;
+        const size_t nCount = rJson.getSize("/objects").value_or(0);
+        for (size_t nIndex = 0; nIndex < nCount && !oScene; ++nIndex)
+            oScene = findNodeOfType(
+                *rJson.at(rtl::Concat2View("/objects/" + OString::number(sal_Int32(nIndex)))),
+                "drawinglayer:30"_ostr);
+        CPPUNIT_ASSERT(oScene);
+        return *oScene;
+    };
+
+    // the full answer brings the scene with a picture
+    const tools::JsonPath aFull = getVectorPrimitives(u"testUnchangedSceneFull");
+    const tools::JsonPath aNew = aSceneIn(aFull);
+    CPPUNIT_ASSERT(findNodeOfType(aNew, "bitmap"_ostr));
+    const sal_Int64 nKey = aNew.getInt("picture").value_or(0);
+    CPPUNIT_ASSERT(nKey > 0);
+    const sal_Int64 nVersion = aFull.getInt("/version").value_or(-1);
+    CPPUNIT_ASSERT(nVersion >= 0);
+
+    // a new name changes the entry of the scene but not what it shows
+    E3dScene* pScene = DynCastE3dScene(page(1)->GetObj(0));
+    CPPUNIT_ASSERT(pScene);
+    pScene->SetName(u"renamed"_ustr, false);
+    pScene->BroadcastObjectChange();
+    const tools::JsonPath aDelta = getVectorPrimitives(u"testUnchangedSceneDelta", nVersion);
+    const tools::JsonPath aKnown = aSceneIn(aDelta);
+    CPPUNIT_ASSERT(!findNodeOfType(aKnown, "bitmap"_ostr));
+    CPPUNIT_ASSERT_EQUAL(size_t(6), aKnown.getSize("pictureArea").value_or(0));
+    CPPUNIT_ASSERT_EQUAL(nKey, aKnown.getInt("picture").value_or(0));
+
+    // a changed scene is a new one, which comes with its picture at once
+    SdrObject* pSphere = pScene->GetObj(0);
+    pSphere->SetMergedItem(XFillColorItem(OUString(), Color(0xc00000)));
+    pSphere->BroadcastObjectChange();
+    const tools::JsonPath aChanged = aSceneIn(getVectorPrimitives(
+        u"testUnchangedSceneChanged", aDelta.getInt("/version").value_or(-1)));
+    CPPUNIT_ASSERT(findNodeOfType(aChanged, "bitmap"_ostr));
+    CPPUNIT_ASSERT(aChanged.getInt("picture").value_or(0) != nKey);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

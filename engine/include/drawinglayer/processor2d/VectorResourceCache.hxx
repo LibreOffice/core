@@ -123,6 +123,9 @@ public:
     /// first.
     sal_Int64 keepScene(const primitive2d::ScenePrimitive2D& rScene);
 
+    /// Whether the cache holds a key for rScene already.
+    bool knowsScene(const primitive2d::ScenePrimitive2D& rScene) const;
+
     /// The answer to a request for a picture of rPart of the scene of nKey, about nWidth by
     /// nHeight pixels. rPart is given in the unit square over the area the picture the scene is
     /// written with covers. The answer is a line of JSON with type, picture, "place", the part

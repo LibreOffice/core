@@ -178,6 +178,11 @@ public:
     void setWritesScenePictures(bool bWrites) { mbWritesScenePictures = bWrites; }
     bool writesScenePictures() const { return mbWritesScenePictures; }
 
+    /// Whether a 3D scene the resource cache has a key for already is written with its key and
+    /// area alone, without a picture.
+    void setWritesKnownScenesByKey(bool bByKey) { mbWritesKnownScenesByKey = bByKey; }
+    bool writesKnownScenesByKey() const { return mbWritesKnownScenesByKey; }
+
     /// The children of the primitive the external writer is writing, written in place of its
     /// decomposition. They go to the next primitive written whole, so they are given last.
     void setChildren(drawinglayer::primitive2d::Primitive2DContainer&& rChildren)
@@ -321,6 +326,7 @@ private:
     VectorResourceCache* mpResourceCache = nullptr;
     double mfScenePixelsPerUnit = 0.0;
     bool mbWritesScenePictures = true;
+    bool mbWritesKnownScenesByKey = false;
     std::optional<drawinglayer::primitive2d::Primitive2DContainer> moChildren;
     double mfScaleFactor = 1.0;
     drawinglayer::geometry::ViewInformation2D maViewInformation2D;
