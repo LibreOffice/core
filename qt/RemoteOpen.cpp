@@ -334,6 +334,7 @@ private:
     struct
     {
         QPointer<QWebEngineView> window; ///< Open while a sign-in on another site is under way.
+        bool isDone = false; ///< A sign-in in the sign-in window reached the account's site.
 
         /// The origin the account names as its sign-in provider, if any. open() asks the
         /// account for it through WebFinger or discovery, before the first page loads.
@@ -1091,6 +1092,7 @@ void CloudAccountPage::finishSignIn(const QUrl& url, bool ok)
         return;
 
     // After this, closing the sign-in window cancels nothing, and its later loads do nothing.
+    _signIn.isDone = true;
     _signIn.window->disconnect(this);
     _signIn.window->page()->disconnect(this);
     _signIn.window->close();
@@ -1115,9 +1117,16 @@ bool CloudAccountPage::hasOpenDocument()
 
 void CloudAccountPage::cancelSignIn()
 {
-    if (_firstPageLoaded)
+    if (_signIn.isDone)
     {
-        LOG_INF("account window: the sign-in window was closed before the sign-in was done");
+        LOG_INF("account window: a sign-in window was closed after a sign-in was done");
+        return;
+    }
+
+    // Closing the account window would lose the document's unsaved edits.
+    if (hasOpenDocument())
+    {
+        LOG_INF("account window: the sign-in was cancelled, and the open document stays");
         return;
     }
 
