@@ -164,6 +164,9 @@ private:
     void            UpdateHdrInValueList( size_t nList );
     void            ClearValueList  ( size_t nList );
     void            SetRowSensitive ( size_t nRow, bool bSensitive );
+    /// Sets the first row and its query entry to the field none, the default condition and an
+    /// empty value, with all widgets of the row enabled.
+    void            ClearFirstRow   ();
     void            ClearEntriesFrom( size_t nEntry );
     void            UpdateColorList ( size_t nList );
     size_t          GetFieldSelPos  ( SCCOL nField );
