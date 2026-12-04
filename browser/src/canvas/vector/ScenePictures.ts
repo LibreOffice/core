@@ -77,6 +77,16 @@ namespace cool {
 		mostZoom?: number;
 	}
 
+	/// a scene the client holds: its key, the size of the area of the engine's own picture of it
+	/// in twips, and the pixels of that picture, 0 where it came without one
+	export interface HeldScene {
+		key: number;
+		twipsWidth: number;
+		twipsHeight: number;
+		pictureWidth: number;
+		pictureHeight: number;
+	}
+
 	/// where the engine's own picture of a scene is drawn
 	export interface SceneOnTheDevice {
 		/// maps the unit square over the area of the picture onto the device
@@ -119,6 +129,9 @@ namespace cool {
 		private readonly _waiting = new Map<number, string[]>();
 		/// the keys the engine holds no scene for
 		private readonly _unknown = new Set<number>();
+		/// the keys of the scenes a picture was fetched ahead for, which are not fetched ahead
+		/// again, also once their pictures went to make room
+		private readonly _fetchedAhead = new Set<number>();
 		private _uses = 0;
 		private _bytes = 0;
 		/// the most pixels of one picture, and the zoom in percent beyond which none gets sharper
@@ -152,6 +165,82 @@ namespace cool {
 			yet are asked for, and the sharpest whole picture there is stands in meanwhile.
 		*/
 		piecesFor(key: number, where: SceneOnTheDevice): ScenePiece[] {
+			const step = this._stepFor(key, where);
+			if (step === undefined) return [];
+			const reduction = this._reduction(step, where);
+			const sharp = this._piecesAt(key, where, step, !reduction);
+			if (!reduction || sharp.complete) return sharp.pieces;
+
+			// the smaller pictures lie under what came of the sharp ones, which are asked for once
+			// the smaller ones are there and nothing else waits
+			const reduced = this._piecesAt(key, where, step - reduction, true);
+			if (reduced.complete && !this._asked.size)
+				this._piecesAt(key, where, step, true);
+			return [...reduced.pieces, ...sharp.pieces];
+		}
+
+		/*
+			Asks for the whole picture of one of the scenes, or of every one where every is set,
+			at the size the view draws it at devicePerTwip pixels to the twip, where the engine's
+			own picture is not sharp enough and no picture of the scene was asked for yet. Unless
+			every is set, nothing is fetched once the pictures kept take half the budget, so what
+			is fetched ahead never pushes out what was drawn. Answers whether it asked.
+		*/
+		fetchAhead(
+			scenes: Iterable<HeldScene>,
+			devicePerTwip: number,
+			pixelRatio: number,
+			every: boolean = false,
+		): boolean {
+			if (!every && this._bytes > ScenePictures.budget / 2) return false;
+			let asked = false;
+			for (const scene of scenes) {
+				if (this._fetchedAhead.has(scene.key) || this._hasAny(scene.key))
+					continue;
+				// drawn at the origin with nothing of it on the device, it gets no tiles
+				const where: SceneOnTheDevice = {
+					toDevice: {
+						a: scene.twipsWidth * devicePerTwip,
+						b: 0,
+						c: 0,
+						d: scene.twipsHeight * devicePerTwip,
+						e: 0,
+						f: 0,
+					},
+					deviceWidth: 0,
+					deviceHeight: 0,
+					fallbackWidth: scene.pictureWidth,
+					fallbackHeight: scene.pictureHeight,
+					twipsWidth: scene.twipsWidth,
+					twipsHeight: scene.twipsHeight,
+					pixelRatio: pixelRatio,
+				};
+				const step = this._stepFor(scene.key, where);
+				if (step === undefined) continue;
+				this._piecesAt(scene.key, where, step, true);
+				this._fetchedAhead.add(scene.key);
+				if (!every) return true;
+				asked = true;
+			}
+			return asked;
+		}
+
+		/// Whether no picture is on its way.
+		isIdle(): boolean {
+			return !this._asked.size;
+		}
+
+		/// whether a picture of the scene of key is kept or on its way
+		private _hasAny(key: number): boolean {
+			if (this._waiting.get(key)?.length) return true;
+			for (const piece of this._pieces.values())
+				if (piece.key === key) return true;
+			return false;
+		}
+
+		/// The step of the size the view draws the scene of key at, as where says, or nothing
+		/// where the engine's own picture is sharp enough or nothing can be drawn.
+		private _stepFor(key: number, where: SceneOnTheDevice): number | undefined {
 			const {
 				toDevice,
 				fallbackWidth,
@@ -160,7 +249,7 @@ namespace cool {
 				twipsHeight,
 			} = where;
 			if (this._unknown.has(key) || !(twipsWidth > 0 && twipsHeight > 0))
-				return [];
+				return undefined;
 			// the longer side as the view draws it, held to the zoom limit, beyond which the
 			// pictures of that zoom are drawn enlarged
 			const deviceAtTheLimit =
@@ -173,23 +262,12 @@ namespace cool {
 				),
 				Math.max(twipsWidth, twipsHeight) * deviceAtTheLimit,
 			);
-			if (!(longest > 0)) return [];
+			if (!(longest > 0)) return undefined;
 			// the engine's picture serves from a little more than its pixels down to the next step
 			// below them; drawn smaller, its thin lines fade, so a smaller picture is asked for
 			const needed = longest / Math.max(fallbackWidth, fallbackHeight);
-			if (needed > Math.SQRT1_2 && needed <= 1.1) return [];
-
-			const step = Math.ceil(2 * Math.log2(longest));
-			const reduction = this._reduction(step, where);
-			const sharp = this._piecesAt(key, where, step, !reduction);
-			if (!reduction || sharp.complete) return sharp.pieces;
-
-			// the smaller pictures lie under what came of the sharp ones, which are asked for once
-			// the smaller ones are there and nothing else waits
-			const reduced = this._piecesAt(key, where, step - reduction, true);
-			if (reduced.complete && !this._asked.size)
-				this._piecesAt(key, where, step, true);
-			return [...reduced.pieces, ...sharp.pieces];
+			if (needed > Math.SQRT1_2 && needed <= 1.1) return undefined;
+			return Math.ceil(2 * Math.log2(longest));
 		}
 
 		/*
@@ -404,6 +482,7 @@ namespace cool {
 			this._pieces.clear();
 			this._asked.clear();
 			this._waiting.clear();
+			this._fetchedAhead.clear();
 			this._bytes = 0;
 		}
 

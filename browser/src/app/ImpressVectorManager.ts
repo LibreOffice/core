@@ -43,8 +43,34 @@ class ImpressVectorManager extends VectorPartManagerBase {
 
 	/// The id of the slide in the edit view, or undefined while the slide list does not name it.
 	private _selectedPartId(): cool.VectorPartGuid | undefined {
-		const entry = app.impress?.partList?.[this._docLayer._selectedPart];
+		const selected = this._docLayer?._selectedPart;
+		if (selected === undefined) return undefined;
+		const entry = app.impress?.partList?.[selected];
 		return typeof entry?.part === 'string' ? entry.part : undefined;
+	}
+
+	/// How many slides before and after the one in the edit view have pictures of their 3D
+	/// scenes fetched ahead.
+	private static readonly fetchAheadReach = 2;
+
+	/// The slide in the edit view, then the ones after and before it, by turns, nearest first.
+	protected override _partsNearTheShownOne(): cool.VectorPartGuid[] {
+		const partList = app.impress?.partList ?? [];
+		const selected = this._docLayer?._selectedPart;
+		const near: cool.VectorPartGuid[] = [];
+		if (selected === undefined) return near;
+		for (
+			let distance = 0;
+			distance <= ImpressVectorManager.fetchAheadReach;
+			++distance
+		)
+			for (const index of distance ?
+				[selected + distance, selected - distance]
+			:	[selected]) {
+				const part = partList[index]?.part;
+				if (typeof part === 'string') near.push(part);
+			}
+		return near;
 	}
 
 	/// The predicted edits lie on the slide in the edit view.
@@ -241,12 +267,13 @@ class ImpressVectorManager extends VectorPartManagerBase {
 	/// state change whenever the view's layer state is rebuilt. The ids for
 	/// the objects created here are reserved now, and the look of a new text
 	/// asked for, so the first object made has them at hand, also on a slow
-	/// connection.
+	/// connection. Another slide shown has the pictures of the 3D scenes near it fetched ahead.
 	override initialize(): void {
 		app.map.on('commandstatechanged', (event: any) => {
 			if (event.commandName === '.uno:LayerVisibility')
 				this.setHiddenLayers(event.state);
 		});
+		app.map.on('setpart', () => this._planFetchAhead());
 		ReservedObjectIds.keepEnough();
 		ClassicTextCreateContext.lookAhead();
 	}

@@ -167,6 +167,69 @@ describe('ScenePictures', function () {
 		assert.ok(sent[0].includes('picture=8&width=362&height=362'));
 	});
 
+	// a scene held over 1500 by 1500 twips, with a first picture of 100 by 100 pixels
+	function held(key: number): cool.HeldScene {
+		return {
+			key: key,
+			twipsWidth: 1500,
+			twipsHeight: 1500,
+			pictureWidth: 100,
+			pictureHeight: 100,
+		};
+	}
+
+	it('fetches ahead one whole picture of a scene that has none yet', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		// three times as big as 100%, where a CSS pixel is 15 twips
+		const devicePerTwip = 3 / 15;
+		assert.ok(pictures.fetchAhead([held(7), held(8)], devicePerTwip, 1));
+		assert.strictEqual(sent.length, 1);
+		assert.ok(sent[0].includes('picture=7&width=362&height=362'));
+		assert.ok(!sent[0].includes('left='));
+
+		// the next one goes to the scene still without a picture
+		assert.ok(pictures.fetchAhead([held(7), held(8)], devicePerTwip, 1));
+		assert.ok(sent[1].includes('picture=8&'));
+	});
+
+	it('fetches ahead the pictures of every scene at once where asked to', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		assert.ok(pictures.fetchAhead([held(7), held(8)], 3 / 15, 1, true));
+		assert.strictEqual(sent.length, 2);
+		assert.ok(sent[0].includes('picture=7&'));
+		assert.ok(sent[1].includes('picture=8&'));
+	});
+
+	it('fetches no scene ahead again whose picture went to make room', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		assert.ok(pictures.fetchAhead([held(7)], 3 / 15, 1));
+		answer(pictures, 7, 362, 20);
+		// a picture drawn in the view that takes the whole budget pushes the one of 7 out
+		pictures.piecesFor(9, drawn(3));
+		answer(pictures, 9, 4096, 20);
+		sent.length = 0;
+		assert.ok(!pictures.fetchAhead([held(7)], 3 / 15, 1));
+		assert.strictEqual(sent.length, 0);
+	});
+
+	it('fetches nothing ahead where the first picture is sharp enough', function () {
+		const sent: string[] = [];
+		assert.ok(!picturesSending(sent).fetchAhead([held(7)], 1 / 15, 1));
+		assert.strictEqual(sent.length, 0);
+	});
+
+	it('fetches ahead only one whole picture where the view draws the scene in tiles', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		pictures.takeLimits({ mostZoom: 10000 });
+		assert.ok(pictures.fetchAhead([held(7)], 60 / 15, 1));
+		assert.strictEqual(sent.length, 1);
+		assert.ok(!sent[0].includes('left='));
+	});
+
 	it('finds the part of the scene the device shows', function () {
 		assert.deepStrictEqual(
 			cool.ScenePictures.visiblePart(zoomed(10, -250, -500), 500, 250),

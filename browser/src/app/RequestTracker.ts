@@ -52,6 +52,11 @@ namespace cool {
 		// The trackers that have a request out.
 		private static _withRequestsOut: Set<{ forgetAll(): void }> = new Set();
 
+		/// Whether a request of any tracker waits for its answer.
+		static anyOut(): boolean {
+			return RequestTracker._withRequestsOut.size > 0;
+		}
+
 		/// Forget the requests of every tracker. Nothing is sent.
 		static forgetEverywhere(): void {
 			for (const tracker of Array.from(RequestTracker._withRequestsOut))

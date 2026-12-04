@@ -40,6 +40,13 @@ abstract class VectorManagerBase extends RenderManagerBase {
 		() => this._fireChanged([]),
 	);
 
+	/// The least and the most milliseconds the line stays idle before a picture of a 3D scene is
+	/// fetched ahead. The wait is random in between, so the views of one document do not all
+	/// ask the engine at the same moment.
+	private static readonly fetchAheadLeast = 500;
+	private static readonly fetchAheadMost = 1500;
+	private _fetchAheadTimer: ReturnType<typeof setTimeout> | null = null;
+
 	private _changeListeners = new cool.VectorChangeListeners();
 
 	/// The objects left out of the drawing because something else draws them. Its version
@@ -54,6 +61,38 @@ abstract class VectorManagerBase extends RenderManagerBase {
 				[]
 			:	this._scenePictures.piecesFor(key, where),
 		);
+	}
+
+	/*
+		Plans to fetch a picture of a 3D scene the client holds and has none of yet, at the size
+		of the zoom now, once the line was idle for a random while. One picture is asked at a
+		time, and the next is planned as it comes.
+	*/
+	protected _planFetchAhead(): void {
+		if (this._fetchAheadTimer) clearTimeout(this._fetchAheadTimer);
+		const wait =
+			VectorManagerBase.fetchAheadLeast +
+			Math.random() *
+				(VectorManagerBase.fetchAheadMost - VectorManagerBase.fetchAheadLeast);
+		this._fetchAheadTimer = setTimeout(() => {
+			this._fetchAheadTimer = null;
+			// where WebGL draws the 3D scenes, no pictures of them are asked for
+			if (cool.Scene3DPainter.isOn()) return;
+			if (!this._scenePictures.isIdle() || cool.RequestTracker.anyOut()) {
+				this._planFetchAhead();
+				return;
+			}
+			this._scenePictures.fetchAhead(
+				this._heldScenes(),
+				app.twipsToPixels,
+				window.devicePixelRatio || 1,
+			);
+		}, wait);
+	}
+
+	/// The 3D scenes in the content the client holds.
+	protected _heldScenes(): Iterable<cool.HeldScene> {
+		return [];
 	}
 
 	override useResourcesOf(owner: string, objects: cool.SlideObject[]): void {
@@ -117,8 +156,10 @@ abstract class VectorManagerBase extends RenderManagerBase {
 	override handleVectorRenderingGraphicsResponse(
 		values: cool.VectorRenderingGraphicsResponse,
 	): void {
-		if (values.picture !== undefined) this._scenePictures.handle(values);
-		else this._resources.handleImage(values);
+		if (values.picture !== undefined) {
+			this._scenePictures.handle(values);
+			this._planFetchAhead();
+		} else this._resources.handleImage(values);
 	}
 
 	/// Register a fetched font as a FontFace, which is drawn with once it loads.

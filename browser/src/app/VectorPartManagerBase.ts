@@ -494,6 +494,17 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		this._takePageEntry(data, received);
 		this._cache.set(partId, data);
 		this._staleParts.delete(partId);
+		// the scenes of the part in the edit view are drawn at once, so their pictures are asked
+		// for now, while the rest of the content still comes; where WebGL draws the scenes,
+		// none are asked for
+		if (partId === this._editedPartId() && !cool.Scene3DPainter.isOn())
+			this._scenePictures.fetchAhead(
+				this._scenesOf([data]),
+				app.twipsToPixels,
+				window.devicePixelRatio || 1,
+				true,
+			);
+		this._planFetchAhead();
 
 		this._resources.add(partId, (walker) => {
 			walker.walkObjects(received);
@@ -503,6 +514,99 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		this._reconcile(partId, values.inputSequence);
 		this._fireChanged(undefined, values.inputSequence);
 		this.setVisualsReady();
+	}
+
+	/// The 3D scenes in the parts held that are near the part shown, nearest first, each once.
+	protected override _heldScenes(): Iterable<cool.HeldScene> {
+		const near = this._partsNearTheShownOne();
+		if (!near) return this._scenesOf(this._cache.values());
+		const held: cool.VectorPrimitivesData[] = [];
+		for (const partId of near) {
+			const data = this._cache.get(partId);
+			if (data) held.push(data);
+		}
+		return this._scenesOf(held);
+	}
+
+	/// The parts near the one shown, nearest first, or nothing where every part held counts.
+	protected _partsNearTheShownOne(): cool.VectorPartGuid[] | undefined {
+		return undefined;
+	}
+
+	/// The 3D scenes in the parts, each once.
+	private _scenesOf(
+		parts: Iterable<cool.VectorPrimitivesData>,
+	): Iterable<cool.HeldScene> {
+		const scenes = new Map<number, cool.HeldScene>();
+		for (const data of parts)
+			for (const object of data.objects.values())
+				VectorPartManagerBase._collectScenes(
+					object.primitives ?? [],
+					[1, 0, 0, 1],
+					scenes,
+				);
+		return scenes.values();
+	}
+
+	/*
+		Collects the 3D scenes among the primitives, drawn with the linear part of the mapping
+		above them as a, b, c and d. The area of a scene's own picture is where its picture is
+		drawn, or the area it gives where it came without one.
+	*/
+	private static _collectScenes(
+		primitives: cool.Primitive[],
+		above: number[],
+		scenes: Map<number, cool.HeldScene>,
+	): void {
+		for (const primitive of primitives) {
+			let mapping = above;
+			if (primitive.type === cool.TransformPrimitive.type) {
+				const matrix = (primitive as cool.TransformPrimitive).matrix;
+				if (matrix?.length === 6)
+					mapping = VectorPartManagerBase._linearProduct(above, matrix);
+			}
+			if (primitive.type === cool.ScenePrimitive.type) {
+				const scene = primitive as cool.ScenePrimitive;
+				const children = scene.children ?? [];
+				const last = children[children.length - 1] as
+					cool.BitmapPrimitive | undefined;
+				const picture =
+					!scene.pictureArea && last?.type === cool.BitmapPrimitive.type ?
+						last
+					:	undefined;
+				const area = picture ? picture.matrix : scene.pictureArea;
+				if (scene.picture !== undefined && area?.length === 6) {
+					const [a, b, c, d] = VectorPartManagerBase._linearProduct(
+						mapping,
+						area,
+					);
+					scenes.set(scene.picture, {
+						key: scene.picture,
+						twipsWidth: Math.hypot(a, b),
+						twipsHeight: Math.hypot(c, d),
+						pictureWidth: picture?.width ?? 0,
+						pictureHeight: picture?.height ?? 0,
+					});
+				}
+				continue;
+			}
+			if (primitive.children)
+				VectorPartManagerBase._collectScenes(
+					primitive.children,
+					mapping,
+					scenes,
+				);
+		}
+	}
+
+	/// The linear part of the mapping first after mapping second, as a, b, c and d.
+	private static _linearProduct(first: number[], second: number[]): number[] {
+		return [
+			first[0] * second[0] + first[2] * second[1],
+			first[1] * second[0] + first[3] * second[1],
+			first[0] * second[2] + first[2] * second[3],
+			first[1] * second[2] + first[3] * second[3],
+		];
 	}
 
 	/// The objects created here that the engine has not reported yet, by id: the part they are in,
