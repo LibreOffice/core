@@ -1042,6 +1042,9 @@ IMPL_LINK_NOARG(ScFilterDlg, BtnAddConditionHdl, weld::Button&, void)
     SetRowSensitive(nRow, false);
     UpdateAddCondition();
     UpdateConditionsHeight();
+    // The operator is the first choice of the new condition, so it gets the keyboard focus. Add
+    // Condition stays disabled until the condition has its field.
+    maRows[nRow]->m_xLbConnect->grab_focus();
 
     // The new row is the last one in the list. The list has its new height only after the next
     // layout, so the list scrolls to its end when the main loop is idle.
