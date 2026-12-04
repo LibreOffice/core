@@ -938,6 +938,17 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return
         }
 
+        // The opener wrote a page into this empty window, and a click on it starts this load.
+        let source = navigationAction.sourceFrame
+        let isMainFrameLoad = source.isMainFrame && source.webView === webView
+        let type = navigationAction.navigationType
+        let isClick = type == .linkActivated || type == .formSubmitted
+        if openedEmpty && isMainFrameLoad && isClick {
+            COWrapper.LOG_DBG("A page that the opener wrote into an empty window starts a load")
+            hasShownPage = true
+            openedEmpty = false
+        }
+
         let targetOrigin = Self.origin(of: url)
         if targetOrigin != nil && targetOrigin == integratorOrigin {
             decisionHandler(.allow)
@@ -950,9 +961,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         }
 
         let isSignIn = COWrapper.isSignInRequest(url.absoluteString, accountOrigin: integratorOrigin ?? "")
-        let source = navigationAction.sourceFrame
         let sourceOrigin = Self.origin(of: source.securityOrigin)
-        let isMainFrameLoad = source.isMainFrame && source.webView === webView
         // A page on the account's site starts the first load of a window it opened.
         let isOpenerOnSite = isNewWindow && !hasShownPage && sourceOrigin != nil && sourceOrigin == integratorOrigin
         let isLoadOfThisWindow = isMainFrameLoad || isOpenerOnSite
