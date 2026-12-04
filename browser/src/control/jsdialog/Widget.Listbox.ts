@@ -88,6 +88,11 @@ JSDialog.listbox = function (
 
 	JSDialog.SynchronizeDisabledState(container, [listbox]);
 
+	// The keyboard focus of the widget is on its select, and the browser scrolls the select into view.
+	container.onFocus = () => {
+		listbox.focus();
+	};
+
 	$(listbox).change(() => {
 		if ($(listbox).val())
 			builder.callback(

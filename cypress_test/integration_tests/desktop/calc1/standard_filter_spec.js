@@ -18,8 +18,7 @@ describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 	function addOrCondition(win, row) {
 		cy.cGet('#addcondition-button').should('not.be.disabled').click();
 		helper.processToIdle(win);
-		// The list scrolls after five conditions, and a new one starts below its visible part.
-		cy.cGet('#connect' + row + '-input').scrollIntoView().should('be.visible').select('OR');
+		cy.cGet('#connect' + row + '-input').should('be.visible').select('OR');
 		helper.processToIdle(win);
 		cy.cGet('#field' + row + '-input').should('not.be.disabled').select('n');
 		helper.processToIdle(win);
@@ -72,6 +71,27 @@ describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 			var scrolls = style.overflowY === 'auto';
 			expect(fits || scrolls, 'the fifth condition is shown or can be scrolled to').to.be.true;
 		});
+	});
+
+	function expectConditionInList(row) {
+		cy.cGet('#StandardFilterDialog #scrollbar').should(function(list) {
+			var listRect = list[0].getBoundingClientRect();
+			var rowRect = list[0].querySelector('#connect' + row).getBoundingClientRect();
+			expect(rowRect.top, 'condition ' + row + ' starts inside the list').to.be.at.least(listRect.top);
+			expect(rowRect.bottom, 'condition ' + row + ' ends inside the list').to.be.at.most(listRect.bottom);
+		});
+	}
+
+	it('shows each new condition inside the list', function() {
+		for (var row = 2; row <= 8; row++) {
+			cy.cGet('#addcondition-button').should('not.be.disabled').click();
+			helper.processToIdle(this.win);
+			expectConditionInList(row);
+			cy.cGet('#connect' + row + '-input').select('OR');
+			helper.processToIdle(this.win);
+			cy.cGet('#field' + row + '-input').should('not.be.disabled').select('n');
+			helper.processToIdle(this.win);
+		}
 	});
 
 	it('shows five conditions whole in a tall window', function() {
