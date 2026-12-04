@@ -1729,12 +1729,8 @@ short ScTable::Compare(SCCOLROW nIndex1, SCCOLROW nIndex2) const
         do
         {
             SCROW nRow = aSortParam.maKeyState[nSort].nField;
-            ScRefCellValue aCell1;
-            ScRefCellValue aCell2;
-            if(nIndex1 < GetAllocatedColumnsCount())
-                aCell1 = aCol[nIndex1].GetCellValue(nRow);
-            if(nIndex2 < GetAllocatedColumnsCount())
-                aCell2 = aCol[nIndex2].GetCellValue(nRow);
+            ScRefCellValue aCell1 = GetCellValue(static_cast<SCCOL>(nIndex1), nRow);
+            ScRefCellValue aCell2 = GetCellValue(static_cast<SCCOL>(nIndex2), nRow);
             nRes = CompareCell( nSort, aCell1, static_cast<SCCOL>(nIndex1),
                     nRow, aCell2, static_cast<SCCOL>(nIndex2), nRow );
         } while ( nRes == 0 && ++nSort < nMaxSorts && aSortParam.maKeyState[nSort].bDoSort );
