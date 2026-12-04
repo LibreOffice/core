@@ -18,6 +18,7 @@
  */
 
 #include <svl/itemset.hxx>
+#include <sfx2/kit/helper.hxx>
 #include <sfx2/request.hxx>
 #include <com/sun/star/sdb/CommandType.hpp>
 #include <com/sun/star/sdbc/XDataSource.hpp>
@@ -50,11 +51,16 @@ using namespace ::com::sun::star::frame;
 
 struct DBTextStruct_Impl
 {
+    /// The view can be closed, or its shells replaced, before the posted event runs, so the event
+    /// finds the view again by its id.
+    int nViewId;
     SwDBData aDBData;
     Sequence<Any> aSelection;
     Reference<XResultSet>   xCursor;
     Reference<XConnection>  xConnection;
 };
+
+static void lcl_InsertDBText(void*, void* p);
 
 void SwTextShell::ExecDB(SfxRequest const &rReq)
 {
@@ -114,17 +120,18 @@ void SwTextShell::ExecDB(SfxRequest const &rReq)
                 if(pSourceItem && pCommandItem && pCommandTypeItem)
                 {
                     DBTextStruct_Impl* pNew     = new DBTextStruct_Impl;
+                    pNew->nViewId               = KitHelper::getView(GetView());
                     pNew->aDBData.sDataSource   = sSourceArg;
                     pNew->aDBData.sCommand      = sCommandArg;
                     pNew->aDBData.nCommandType  = nCommandTypeArg;
                     pNew->aSelection            = std::move(aSelection);
-                    //if the cursor is NULL, it must be created inside InsertDBTextHdl
+                    //if the cursor is NULL, it must be created inside lcl_InsertDBText
                     // because it called via a PostUserEvent
                     pNew->xCursor               = xCursor;
                     pNew->xConnection           = xConnection;
 
-                    Application::PostUserEvent( LINK( this, SwBaseShell, InsertDBTextHdl ), pNew );
-                    // the pNew will be removed in InsertDBTextHdl !!
+                    Application::PostUserEvent( LINK_NONMEMBER( nullptr, lcl_InsertDBText ), pNew );
+                    // the pNew will be removed in lcl_InsertDBText !!
                 }
             }
             break;
@@ -185,24 +192,27 @@ void SwTextShell::ExecDB(SfxRequest const &rReq)
     }
 }
 
-IMPL_LINK( SwBaseShell, InsertDBTextHdl, void*, p, void )
+static void lcl_InsertDBText(void*, void* p)
 {
     std::shared_ptr<DBTextStruct_Impl> pDBStruct(static_cast<DBTextStruct_Impl*>(p));
     if( !pDBStruct )
+        return;
+    SwView* pView = dynamic_cast<SwView*>(KitHelper::getViewOfId(pDBStruct->nViewId));
+    if (!pView)
         return;
 
     bool bDispose = false;
     Reference< sdbc::XConnection> xConnection = pDBStruct->xConnection;
     Reference<XDataSource> xSource = SwDBManager::getDataSourceAsParent(
         xConnection,
-        GetView().GetWrtShell().GetDBManager()->ResolveDataSourceName(pDBStruct->aDBData.sDataSource));
+        pView->GetWrtShell().GetDBManager()->ResolveDataSourceName(pDBStruct->aDBData.sDataSource));
     // #111987# the connection is disposed and so no parent has been found
     if(xConnection.is() && !xSource.is())
         return;
 
     if ( !xConnection.is()  )
     {
-        SwView &rSwView = GetView();
+        SwView &rSwView = *pView;
         xConnection = SwDBManager::GetConnection(pDBStruct->aDBData.sDataSource, xSource, &rSwView);
         bDispose = true;
     }
@@ -222,7 +232,7 @@ IMPL_LINK( SwBaseShell, InsertDBTextHdl, void*, p, void )
     }
 
     SwAbstractDialogFactory* pFact = SwAbstractDialogFactory::Create();
-    VclPtr<AbstractSwInsertDBColAutoPilot>pDlg (pFact->CreateSwInsertDBColAutoPilot(GetView(),
+    VclPtr<AbstractSwInsertDBColAutoPilot>pDlg (pFact->CreateSwInsertDBColAutoPilot(*pView,
                                                                                         xSource,
                                                                                         xColSupp,
                                                                                         pDBStruct->aDBData));

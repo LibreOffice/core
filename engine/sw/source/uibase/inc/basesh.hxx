@@ -59,8 +59,6 @@ protected:
     void         SetGetStateSet( SfxItemSet* p ) { m_pGetStateSet = p; }
     bool         AddGrfUpdateSlot( sal_uInt16 nSlot ){ return m_aGrfUpdateSlots.insert( nSlot ).second; }
 
-    DECL_DLLPRIVATE_LINK(    InsertDBTextHdl, void*, void );
-
     void                InsertURLButton( const OUString& rURL, const OUString& rTarget, const OUString& rText );
     void                InsertTable( SfxRequest& _rRequest );
 
