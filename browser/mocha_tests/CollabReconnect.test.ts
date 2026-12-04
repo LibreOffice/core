@@ -777,25 +777,34 @@ describe('The upload of a remote document that failed', function () {
 		nodeassert.equal(storageUploads, 3);
 	});
 
-	it('ends at its time limit when storage gives no answer, and the next save uploads', async function () {
-		const postTimeLimit = 5 * 60 * 1000;
-		const answeringFetch = page.window.fetch;
+	// The time limit of each POST goes into timeLimits, in place of a timer of the page, so the
+	// test ends it. Answers the function that gives the page its timers back.
+	const holdPostTimeLimits = function (timeLimits: any[]): () => void {
+		const fiveMinutes = 5 * 60 * 1000;
 		const pageSetTimeout = page.window.setTimeout;
+		page.window.setTimeout = (callback: any, delay?: number) => {
+			const isPostTimeLimit = delay !== undefined && delay >= fiveMinutes;
+			if (!isPostTimeLimit)
+				return pageSetTimeout.call(page.window, callback, delay);
+			timeLimits.push({ end: callback, delay: delay });
+			return 0;
+		};
+		return () => {
+			page.window.setTimeout = pageSetTimeout;
+		};
+	};
+
+	it('ends at its time limit when storage gives no answer, and the next save uploads', async function () {
+		const answeringFetch = page.window.fetch;
 		let postSignal: any = null;
 		let endPost: any = null;
-		// The time limits that wait. The test ends each one.
 		const timeLimits: any[] = [];
+		const releaseTimeLimits = holdPostTimeLimits(timeLimits);
 		page.window.fetch = (_url: string, options: any) => {
 			postSignal = options.signal;
 			return new Promise((_resolve, reject) => {
 				endPost = reject;
 			});
-		};
-		page.window.setTimeout = (callback: any, delay: number) => {
-			if (delay !== postTimeLimit)
-				return pageSetTimeout.call(page.window, callback, delay);
-			timeLimits.push(callback);
-			return 0;
 		};
 
 		try {
@@ -810,7 +819,7 @@ describe('The upload of a remote document that failed', function () {
 			nodeassert.equal(uploadRequests(), 1);
 
 			nodeassert.equal(timeLimits.length, 1);
-			timeLimits[0]();
+			timeLimits[0].end();
 			await rig.wait(0);
 			nodeassert.equal(postSignal.aborted, true);
 			nodeassert.equal(uploadRequests(), 2);
@@ -819,10 +828,28 @@ describe('The upload of a remote document that failed', function () {
 			nodeassert.equal(storageUploads, 1);
 			nodeassert.equal(rig.waitingUploads.length, 0);
 		} finally {
-			page.window.setTimeout = pageSetTimeout;
+			releaseTimeLimits();
 			page.window.fetch = answeringFetch;
 			// The uploads of the next tests start after this one has ended.
 			if (endPost) endPost(new Error('The test ended'));
+		}
+	});
+
+	it('gives the upload of a larger document more time', async function () {
+		const bytesInTenSecondsOfASlowLink = 10 * 64 * 1024;
+		const readLocalDocBytes = page.window.bridge.readLocalDocBytes;
+		const timeLimits: any[] = [];
+		const releaseTimeLimits = holdPostTimeLimits(timeLimits);
+		page.window.bridge.readLocalDocBytes = (reply: (bytes: string) => void) =>
+			reply(btoa('x'.repeat(bytesInTenSecondsOfASlowLink)));
+
+		try {
+			await save();
+			nodeassert.equal(timeLimits.length, 1);
+			nodeassert.equal(timeLimits[0].delay, (5 * 60 + 10) * 1000);
+		} finally {
+			page.window.bridge.readLocalDocBytes = readLocalDocBytes;
+			releaseTimeLimits();
 		}
 	});
 

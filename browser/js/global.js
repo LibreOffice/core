@@ -3055,9 +3055,11 @@ function showWelcomeSVG() {
 					if (url.startsWith('/') && global.collab.coolServer)
 						url = global.collab.coolServer + url;
 					global.app.console.log('Collab upload URL: ' + url);
-					// The POST fails when it gets no answer within 5 minutes.
-					// TODO: make the time limit grow with the size of the document.
-					const postTimeLimit = 5 * 60 * 1000;
+					// The POST fails when it gets no answer within 5 minutes plus the time
+					// that the document needs at 64 KB/s.
+					const slowestBytesPerSecond = 64 * 1024;
+					const postTimeLimit
+						= (5 * 60 + fileBytes.length / slowestBytesPerSecond) * 1000;
 					const postAborter = new AbortController();
 					const postTimeoutId = setTimeout(function() {
 						postAborter.abort();
