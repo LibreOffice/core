@@ -81,6 +81,13 @@
       <text:p text:style-name="P3">Spaced two</text:p>
      </draw:text-box>
     </draw:frame>
+    <!-- A paragraph that wraps into several lines. -->
+    <draw:frame draw:style-name="gr1" svg:x="1cm" svg:y="5.6cm" svg:width="12cm"
+                svg:height="2.3cm">
+     <draw:text-box>
+      <text:p text:style-name="P1">Wrapped words run on past the right edge of this box and take more lines than one, so that a line ends at a space.</text:p>
+     </draw:text-box>
+    </draw:frame>
    </draw:page>
   </office:presentation>
  </office:body>
