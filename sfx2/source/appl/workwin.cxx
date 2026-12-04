@@ -447,7 +447,7 @@ constexpr OUString g_aProgressBarResName( u"private:resource/progressbar/progres
 
 SfxWorkWindow::SfxWorkWindow(vcl::Window* pWin, SfxFrame& rFrame, SfxFrame& rMaster)
     : m_eStatusBarId(StatusBarId::None)
-    , m_pBindings(&rFrame.GetCurrentViewFrame()->GetBindings())
+    , m_rBindings(rFrame.GetCurrentViewFrame()->GetBindings())
     , m_pWorkWin(pWin)
     , m_pActiveChild(nullptr)
     , m_nUpdateMode(SfxVisibilityFlags::Standard)
@@ -476,9 +476,7 @@ SfxWorkWindow::SfxWorkWindow(vcl::Window* pWin, SfxFrame& rFrame, SfxFrame& rMas
     , m_rMasterFrame(rMaster)
     , m_rFrame(rFrame)
 {
-    DBG_ASSERT(m_pBindings, "No Bindings!");
-
-    m_pBindings->SetWorkWindow_Impl(std::unique_ptr<SfxWorkWindow>(this));
+    m_rBindings.SetWorkWindow_Impl(std::unique_ptr<SfxWorkWindow>(this));
 
     // For the ObjectBars an integral place in the Childlist is reserved,
     // so that they always come in a defined order.
@@ -2059,7 +2057,7 @@ void SfxWorkWindow::SaveStatus_Impl(SfxChildWindow *pChild, const SfxChildWinInf
 
 void SfxWorkWindow::InitializeChild_Impl(SfxChildWin_Impl *pCW)
 {
-    SfxDispatcher* pDisp = m_pBindings->GetDispatcher_Impl();
+    SfxDispatcher* pDisp = m_rBindings.GetDispatcher_Impl();
     SfxViewFrame *pViewFrame = pDisp ? pDisp->GetFrame() :nullptr;
     SfxModule *pMod = pViewFrame ? SfxModule::GetActiveModule(pViewFrame) :nullptr;
 

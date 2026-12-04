@@ -184,7 +184,7 @@ class SfxWorkWindow final
     VclPtr<SfxSplitWindow> m_pSplit[SFX_SPLITWINDOWS_MAX];
     std::vector<std::unique_ptr<SfxChild_Impl>> m_aChildren;
     std::vector<std::unique_ptr<SfxChildWin_Impl>> m_aChildWins;
-    SfxBindings* m_pBindings;
+    SfxBindings& m_rBindings;
     VclPtr<vcl::Window> m_pWorkWin;
     VclPtr<vcl::Window> m_pActiveChild;
     SfxVisibilityFlags m_nUpdateMode;
@@ -216,7 +216,7 @@ class SfxWorkWindow final
 public:
     SfxWorkWindow(vcl::Window* pWin, SfxFrame& rFrame, SfxFrame& rMaster);
     ~SfxWorkWindow();
-    SfxBindings& GetBindings() { return *m_pBindings; }
+    SfxBindings& GetBindings() { return m_rBindings; }
     vcl::Window* GetWindow() const { return m_pWorkWin; }
     tools::Rectangle               GetFreeArea( bool bAutoHide ) const;
     void SetDockingAllowed(bool bSet) { m_bDockingAllowed = bSet; }
