@@ -75,6 +75,7 @@ ScFilterDlg::ScFilterDlg(SfxBindings* pB, SfxChildWindow* pCW, weld::Window* pPa
     , m_xConditions(m_xBuilder->weld_container(u"conditions"_ustr))
     , m_xScrollBar(m_xBuilder->weld_scrolled_window(u"scrollbar"_ustr))
     , m_xBtnAddCondition(m_xBuilder->weld_button(u"addcondition"_ustr))
+    , maScrollToEndIdle("ScFilterDlg Scroll To End Idle")
     , m_xExpander(m_xBuilder->weld_expander(u"more"_ustr))
     , m_xBtnClear(m_xBuilder->weld_button(u"clear"_ustr))
     , m_xBtnOk(m_xBuilder->weld_button(u"ok"_ustr))
@@ -226,6 +227,7 @@ void ScFilterDlg::Init()
     m_xBtnCase->connect_toggled    ( LINK( this, ScFilterDlg, CheckBoxHdl ) );
 
     m_xBtnAddCondition->connect_clicked(LINK(this, ScFilterDlg, BtnAddConditionHdl));
+    maScrollToEndIdle.SetInvokeHandler(LINK(this, ScFilterDlg, ScrollToEndHdl));
 
     // Option initialization:
     pOptionsMgr.reset( new ScFilterOptionsMgr(
@@ -1042,6 +1044,15 @@ IMPL_LINK_NOARG(ScFilterDlg, BtnAddConditionHdl, weld::Button&, void)
     SetRowSensitive(nRow, false);
     UpdateAddCondition();
     UpdateConditionsHeight();
+
+    // The new row is the last one in the list. The list has its new height only after the next
+    // layout, so the list scrolls to its end when the main loop is idle.
+    maScrollToEndIdle.Start();
+}
+
+IMPL_LINK_NOARG(ScFilterDlg, ScrollToEndHdl, Timer*, void)
+{
+    m_xScrollBar->vadjustment_set_value(m_xScrollBar->vadjustment_get_upper());
 }
 
 void ScFilterDlg::RefreshRows()

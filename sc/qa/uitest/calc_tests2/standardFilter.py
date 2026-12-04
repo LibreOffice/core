@@ -727,6 +727,29 @@ class standardFilter(UITestCase):
             for i in range(2, 9):
                 self.assertTrue(is_row_hidden(calc_doc, i))
 
+    def test_standard_filter_new_condition_is_in_view(self):
+        with self.ui_test.create_doc_in_start_center("calc"):
+            gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
+            self._fill_numbers(gridwin, 8)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:DataFilterStandardFilter", close_button="cancel") as xDialog:
+                def vertical_extent(xWidget):
+                    aState = get_state_as_dict(xWidget)
+                    nTop = int(re.findall(r"-?\d+", aState["AbsPosition"])[1])
+                    nHeight = int(re.findall(r"\d+", aState["Size"])[1])
+                    return nTop, nTop + nHeight
+
+                select_by_text(xDialog.getChild("field1"), "n")
+                xDialog.getChild("val1").executeAction("TYPE", mkPropertyValues({"TEXT": "1"}))
+
+                # Each new condition shows in the list, also when the list has to scroll for it.
+                for nRow in range(2, 9):
+                    self._add_or_condition(xDialog, nRow, str(nRow))
+                    nListTop, nListBottom = vertical_extent(xDialog.getChild("scrollbar"))
+                    nRowTop, nRowBottom = vertical_extent(xDialog.getChild("connect" + str(nRow)))
+                    self.assertGreaterEqual(nRowTop, nListTop)
+                    self.assertLessEqual(nRowBottom, nListBottom)
+
     def test_standard_filter_dialog_keeps_its_size_on_remove(self):
         with self.ui_test.create_doc_in_start_center("calc"):
             gridwin = self.xUITest.getTopFocusWindow().getChild("grid_window")
