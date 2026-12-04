@@ -148,6 +148,30 @@ const features = {
 			Platform.APP_WINDOWS
 		);
 	},
+	/**
+	 * Environments which, given a small screen size, will open in phone view
+	 *
+	 * This isn't an indication of whether we are currently in phone view, only
+	 * whether the platform supports it. To test whether we're currently in phone
+	 * view, use `window.mode.isSmallScreenDevice()`
+	 *
+	 * An environment which supports phone view is not required to support tablet view
+	 */
+	get phoneView() {
+		return this.android | this.ios;
+	},
+	/**
+	 * Environments which, when they are not in phone view, will open in tablet view
+	 *
+	 * This isn't an indication of whether we are currently in tablet view, only
+	 * whether the platform supports it. To test whether we're currently in tablet
+	 * view, use `window.mode.isTablet()`
+	 *
+	 * An environment which supports tablet view is not required to support phone view
+	 */
+	get tabletView() {
+		return this.android | this.ios;
+	},
 
 	/**
 	 * Environments which have the file backstage

@@ -26,39 +26,22 @@ window.mode = {
 		return window.detect(Platform.APP_CHROMEOS);
 	},
 	// This typically means a mobile phone. Has to match small screen size requirement.
-	get isSmallScreenDevice() {
-		return () => {
-			if (
-				window.detect(
-					Platform.APP_WINDOWS | Platform.APP_LINUX | Platform.APP_MAC,
-				)
-			)
-				return false;
+	isSmallScreenDevice: function () {
+		if (!window.detect(window.features.phoneView)) return false;
 
-			if (this.isChromebook()) return false;
-
-			if (window.L.Browser.mobile && window.L.Browser.cypressTest) {
-				return true;
-			}
-
-			return (
-				window.L.Browser.mobile && (screen.width < 768 || screen.height < 768)
-			);
-		};
+		return (
+			window.L.Browser.cypressTest || screen.width < 768 || screen.height < 768
+		);
+		// TODO: what happens if the screen size changes at runtime? This could happen,
+		// for example, by plugging an external monitor into a smaller device or by using
+		// a different size option on a Chromebook window. Ideally we would switch nicely,
+		// but I'm pretty sure we don't
 	},
-	// Mobile device with big screen size.
 	get isTablet() {
 		return () => {
-			if (
-				window.detect(
-					Platform.APP_WINDOWS | Platform.APP_LINUX | Platform.APP_MAC,
-				)
-			)
-				return false;
+			if (!window.detect(window.features.tabletView)) return false;
 
-			if (this.isChromebook()) return false;
-
-			return window.L.Browser.mobile && !this.isSmallScreenDevice();
+			return !this.isSmallScreenDevice();
 		};
 	},
 	isCODesktop: function () {
@@ -79,17 +62,10 @@ window.mode = {
 			);
 		};
 	},
-	isDesktop: function () {
-		if (
-			window.detect(
-				Platform.APP_WINDOWS | Platform.APP_LINUX | Platform.APP_MAC,
-			)
-		)
-			return true;
-
-		if (this.isChromebook()) return true;
-
-		return !window.L.Browser.mobile;
+	get isDesktop() {
+		return () => {
+			return !this.isSmallScreenDevice() && !this.isTablet();
+		};
 	},
 	isInteractivePreview: function () {
 		return window.coolPreview;
@@ -98,8 +74,7 @@ window.mode = {
 		return () => {
 			if (this.isSmallScreenDevice()) return 'mobile';
 			else if (this.isTablet()) return 'tablet';
-			else if (this.isDesktop()) return 'desktop';
-			else return null;
+			else return 'desktop';
 		};
 	},
 };
