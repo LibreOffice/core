@@ -287,6 +287,7 @@ private:
     void handOverDownload(QWebEngineDownloadRequest* download);
     void saveDownload(QWebEngineDownloadRequest* download);
     void closeWindowLater();
+    void showCover(const QString& text);
     void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
     void finishLoad(const QWebEngineLoadingInfo& info);
     void refuseRedirect(const QUrl& target);
@@ -317,8 +318,8 @@ private:
     QDeadlineTimer _downloadPause; ///< The page's downloads are refused until this expires.
     /// True from a login accepted during the first page's load until that load ends.
     bool _loadingAfterLogin = false;
-    /// The "Signing in" text and busy bar over the view, until the load after a login ends.
-    QPointer<QWidget> _loginCover;
+    /// Text and a busy bar over the view, while the first page waits for a login.
+    QPointer<QWidget> _cover;
     EditorForm _keptForm;
     QTimer _editorCheck;
     int _editorChecksLeft = 0;
@@ -648,37 +649,12 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
     const QString host = requestUrl.host();
 
     // The first page stays empty until the login is done, so the view says what it waits for.
-    if (!_firstPageLoaded && !_loginCover)
-    {
-        QLabel* label = new QLabel(QObject::tr("Signing in to %1...").arg(host));
-        QProgressBar* bar = new QProgressBar;
-        bar->setRange(0, 0);
-        bar->setTextVisible(false);
-        bar->setFixedWidth(LOGIN_BAR_WIDTH);
-
-        QSizePolicy keepSpace = bar->sizePolicy();
-        keepSpace.setRetainSizeWhenHidden(true);
-        bar->setSizePolicy(keepSpace);
-
-        _loginCover = new QWidget(view);
-        _loginCover->setAutoFillBackground(true);
-        view->installEventFilter(this);
-
-        QVBoxLayout* layout = new QVBoxLayout(_loginCover);
-        layout->addStretch();
-        layout->addWidget(label, 0, Qt::AlignHCenter);
-        layout->addWidget(bar, 0, Qt::AlignHCenter);
-        layout->addStretch();
-    }
-
     // The page's request waits for the dialog's answer, so the bar shows only after OK.
     QPointer<QProgressBar> busy;
-    if (_loginCover)
+    if (!_firstPageLoaded || _cover)
     {
-        _loginCover->setGeometry(view->rect());
-        _loginCover->show();
-        busy = _loginCover->findChild<QProgressBar*>();
-        busy->hide();
+        showCover(QObject::tr("Signing in to %1...").arg(host));
+        busy = _cover->findChild<QProgressBar*>();
     }
 
     QString question = QObject::tr("%1 asks for a user name and password.").arg(host);
@@ -727,7 +703,7 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
     // After a login for the first page, the cover stays until that page's load ends.
     _loadingAfterLogin = accepted && !_firstPageLoaded && isLoading();
     if (!_loadingAfterLogin)
-        delete _loginCover;
+        delete _cover;
     else if (busy)
         busy->show();
 
@@ -752,12 +728,12 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
 bool CloudAccountPage::eventFilter(QObject* watched, QEvent* event)
 {
     const bool isResize = event->type() == QEvent::Resize;
-    if (!isResize || !_loginCover)
+    if (!isResize || !_cover)
         return QWebEnginePage::eventFilter(watched, event);
 
     QWebEngineView* view = QWebEngineView::forPage(this);
     if (watched == view)
-        _loginCover->setGeometry(view->rect());
+        _cover->setGeometry(view->rect());
 
     return QWebEnginePage::eventFilter(watched, event);
 }
@@ -781,7 +757,7 @@ void CloudAccountPage::finishLoad(const QWebEngineLoadingInfo& info)
         return;
     }
 
-    delete _loginCover;
+    delete _cover;
 
     // An empty window loads about:blank before its opener gives it an address.
     const bool isSucceeded = info.status() == QWebEngineLoadingInfo::LoadSucceededStatus;
@@ -1430,6 +1406,39 @@ void CloudAccountPage::saveDownload(QWebEngineDownloadRequest* download)
     pending->setDownloadDirectory(targetFile.absolutePath());
     pending->setDownloadFileName(savedName);
     pending->accept();
+}
+
+/// Covers the view with text, and with a busy bar that stays hidden until the caller shows it.
+void CloudAccountPage::showCover(const QString& text)
+{
+    QWebEngineView* view = QWebEngineView::forPage(this);
+    if (!_cover)
+    {
+        QLabel* label = new QLabel;
+        QProgressBar* bar = new QProgressBar;
+        bar->setRange(0, 0);
+        bar->setTextVisible(false);
+        bar->setFixedWidth(LOGIN_BAR_WIDTH);
+
+        QSizePolicy keepSpace = bar->sizePolicy();
+        keepSpace.setRetainSizeWhenHidden(true);
+        bar->setSizePolicy(keepSpace);
+
+        _cover = new QWidget(view);
+        _cover->setAutoFillBackground(true);
+        view->installEventFilter(this);
+
+        QVBoxLayout* layout = new QVBoxLayout(_cover);
+        layout->addStretch();
+        layout->addWidget(label, 0, Qt::AlignHCenter);
+        layout->addWidget(bar, 0, Qt::AlignHCenter);
+        layout->addStretch();
+    }
+
+    _cover->findChild<QLabel*>()->setText(text);
+    _cover->findChild<QProgressBar*>()->hide();
+    _cover->setGeometry(view->rect());
+    _cover->show();
 }
 
 void CloudAccountPage::closeWindowLater()
