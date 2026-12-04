@@ -50,6 +50,7 @@ public:
     void testScopeOriginForAnotherThread();
     void testReleasedScopesDoNotApply();
     void testScopeInsideReleaserApplies();
+    void testScopeAllowsNewDocuments();
 
     CPPUNIT_TEST_SUITE(TestHostFilter);
     CPPUNIT_TEST(testHostAllowlistStates);
@@ -75,6 +76,7 @@ public:
     CPPUNIT_TEST(testScopeOriginForAnotherThread);
     CPPUNIT_TEST(testReleasedScopesDoNotApply);
     CPPUNIT_TEST(testScopeInsideReleaserApplies);
+    CPPUNIT_TEST(testScopeAllowsNewDocuments);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -448,6 +450,13 @@ void TestHostFilter::testScopeInsideReleaserApplies() {
     auto const origin = HostFilter::getScopeOrigin();
     CPPUNIT_ASSERT(origin);
     CPPUNIT_ASSERT_EQUAL(u"https://other.example"_ustr, *origin);
+}
+
+void TestHostFilter::testScopeAllowsNewDocuments() {
+    HostFilter::Scope const scope(u"https://cool.example"_ustr);
+    CPPUNIT_ASSERT(!HostFilter::isOutsideScope(u"private:factory/scalc"_ustr));
+    CPPUNIT_ASSERT(!HostFilter::isFileUrlForbidden(u"private:factory/scalc"_ustr));
+    CPPUNIT_ASSERT(HostFilter::isOutsideScope(u"private:stream"_ustr));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TestHostFilter);

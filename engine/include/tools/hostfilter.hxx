@@ -65,7 +65,8 @@ public:
     static bool isUrlForbidden(const OUString& rUrl);
 
     // While a Scope exists, the checks on its thread also forbid every URL other than an http or
-    // https URL with the scope's origin (same scheme, host and port), and every host other than the
+    // https URL with the scope's origin (same scheme, host and port) or a private:factory URL (which
+    // only creates an empty document), and every host other than the
     // origin's host (an empty or invalid origin allows none, and nested scopes all apply):
     class TOOLS_DLLPUBLIC Scope {
     public:
