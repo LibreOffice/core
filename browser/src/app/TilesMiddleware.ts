@@ -434,6 +434,10 @@ class RenderManager {
 		);
 	}
 
+	static selectionPredatesEdits(inputSequence: number | undefined): boolean {
+		return RenderManager.ensureInstance().selectionPredatesEdits(inputSequence);
+	}
+
 	static keepPredictedCaret(update: cool.CaretUpdate): boolean {
 		return RenderManager.ensureInstance().keepPredictedCaret(update);
 	}

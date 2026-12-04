@@ -2142,6 +2142,24 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	/// not applied by the engine.
 	protected abstract _answerCarriesEditedEntries(): boolean;
 
+	/// True for a text selection that the engine sent for the input up to inputSequence, when
+	/// a change that shows here in the running edit is newer and not answered yet. Such a
+	/// change replaces the selected text, so the selection is gone here.
+	override selectionPredatesEdits(inputSequence: number | undefined): boolean {
+		if (inputSequence === undefined) return false;
+		const partId = this._editedPartId();
+		if (partId === undefined) return false;
+		const newest = this._typedEdits.newest(
+			(edit) =>
+				VectorPartManagerBase._ofPart(partId)(edit) && !this._inEndedEdit(edit),
+		);
+		// A change whose message has not gone out yet is newer than every answer.
+		return (
+			newest !== undefined &&
+			inputSequence < (newest.ticket.sentAs() ?? Infinity)
+		);
+	}
+
 	/// True when the update is older than the newest edit, so the local caret
 	/// stays. A current update that puts the caret elsewhere, as after
 	/// autocorrect, drops the edits and re-fetches the part.

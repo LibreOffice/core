@@ -53,3 +53,35 @@ describe('TextSelectionSection glide', function () {
 		nodeassert.strictEqual(nearby([[]], [[]]), false);
 	});
 });
+
+describe('TextSelections handles', function () {
+	// The engine sends the handles of a selection with the selection itself. When the
+	// selection is passed over, as one that a change here already replaced, none is active.
+	it('keeps the handles hidden for handle rectangles that come without a selection', function () {
+		const shown: boolean[] = [];
+		const handle = { setShowSection: (show: boolean) => shown.push(show) };
+		const selections = TextSelections as any;
+		const saved = {
+			start: selections.start,
+			end: selections.end,
+			active: selections.active,
+			startRectangle: selections.startRectangle,
+			endRectangle: selections.endRectangle,
+		};
+		selections.start = handle;
+		selections.end = handle;
+		selections.active = false;
+		try {
+			TextSelections.setStartRectangle(
+				new cool.SimpleRectangle(1000, 1712, 1, 432),
+			);
+			TextSelections.setEndRectangle(
+				new cool.SimpleRectangle(1200, 1712, 1, 432),
+			);
+			nodeassert.strictEqual(TextSelections.isActive(), false);
+			nodeassert.deepStrictEqual(shown, []);
+		} finally {
+			Object.assign(selections, saved);
+		}
+	});
+});

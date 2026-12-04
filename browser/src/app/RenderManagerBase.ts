@@ -279,6 +279,12 @@ abstract class RenderManagerBase {
 		return false;
 	}
 
+	// True for a text selection that the engine sent for the input up to inputSequence, when
+	// a change that shows here is newer than that input.
+	selectionPredatesEdits(_inputSequence: number | undefined): boolean {
+		return false;
+	}
+
 	// True when the local caret is ahead of the update's input.
 	keepPredictedCaret(_update: cool.CaretUpdate): boolean {
 		return false;

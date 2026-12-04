@@ -4226,6 +4226,25 @@ describe('ImpressVectorManager', function () {
 				nodeassert.strictEqual(textOf(manager), 'H');
 			});
 
+			// The engine answers the caret that selects the text before it has the deletion.
+			it('passes over the selection that the engine sends from before a deletion shown here', function () {
+				const manager = managerWith('Hi');
+				nodeassert.ok(manager.moveCaretByCharacter(-1, true));
+				(TextSelections as any).active = true;
+				nodeassert.ok(manager.predictTextDelete(1, 0));
+				nodeassert.ok(manager.selectionPredatesEdits(11));
+				sendTheEdit();
+				nodeassert.ok(manager.selectionPredatesEdits(11));
+				nodeassert.strictEqual(manager.selectionPredatesEdits(12), false);
+				nodeassert.strictEqual(
+					manager.selectionPredatesEdits(undefined),
+					false,
+				);
+
+				sendDelta(manager, 12, 'H');
+				nodeassert.strictEqual(manager.selectionPredatesEdits(11), false);
+			});
+
 			it('deletes the selected text with Delete when the selection runs forward', function () {
 				const manager = managerWith('Hi');
 				nodeassert.ok(manager.moveCaretByWord(-1));

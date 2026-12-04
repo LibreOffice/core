@@ -2814,8 +2814,15 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			this._onTextSelectionStartMsg(textMsg);
 		else if (textMsg.startsWith('textselectionend:'))
 			this._onTextSelectionEndMsg(textMsg);
-		else if (!LocalCellCursor.isStale(this._readInputSequenceToken(textMsg)))
+		else {
+			const inputSequence = this._readInputSequenceToken(textMsg);
+			if (LocalCellCursor.isStale(inputSequence))
+				return;
+			// A text selection that a change shown here already replaced stays hidden.
+			if (RenderManager.selectionPredatesEdits(inputSequence))
+				return;
 			this._onTextSelectionMsg(this._stripInputSequence(textMsg));
+		}
 	},
 
 	_onTextSelectionMsg: function (textMsg) {
