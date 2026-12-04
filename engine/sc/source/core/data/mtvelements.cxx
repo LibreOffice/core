@@ -113,7 +113,10 @@ ColumnBlockPosition* ColumnBlockPositionSet::getBlockPosition(SCTAB nTab, SCCOL 
     it = r.first;
 
     if (!mrDoc.InitColumnBlockPosition(it->second, nTab, nCol))
+    {
+        rCols.erase(it);
         return nullptr;
+    }
 
     return &it->second;
 }
@@ -172,7 +175,10 @@ ColumnBlockPosition* TableColumnBlockPositionSet::getBlockPosition( SCCOL nCol )
     it = r.first;
 
     if (!mpImpl->mpTab->InitColumnBlockPosition(it->second, nCol))
+    {
+        mpImpl->maColumns.erase(it);
         return nullptr;
+    }
 
     return &it->second;
 }
