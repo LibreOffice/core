@@ -647,9 +647,9 @@ REDLAND_TARBALL := e5be03eda13ef68aabab6e42aa67715e-redland-1.0.17.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-REVENGE_SHA256SUM := 52a65e904d255dbdd97a8b7bb28d6574e14f999eb01416aff004502406d0904d
-REVENGE_VERSION_MICRO := 6
-REVENGE_TARBALL := librevenge-0.0.$(REVENGE_VERSION_MICRO).tar.bz2
+REVENGE_SHA256SUM := 8ffaf60e29ba53a2becb662502987044d718cd5a79ee0dee173a8839b0f31360
+REVENGE_VERSION_MICRO := 7
+REVENGE_TARBALL := librevenge-0.0.$(REVENGE_VERSION_MICRO).tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
