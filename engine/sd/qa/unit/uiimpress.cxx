@@ -134,6 +134,7 @@
 #include <docmodel/color/ComplexColorJSON.hxx>
 
 #include <drawdoc.hxx>
+#include <glob.hxx>
 #include <stlpool.hxx>
 #include <DrawDocShell.hxx>
 #include <Outliner.hxx>
@@ -2914,6 +2915,36 @@ SdXImpressDocument* addSlidesAndCanvasPage(const uno::Reference<lang::XComponent
     checkSlidesWithCanvasPage(pDoc, getNotesPagesOfSlides(pDoc));
     return pXImpressDocument;
 }
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSetMasterPageKeepsCanvasMaster)
+{
+    // Given a canvas page and 3 slides:
+    createSdImpressDoc();
+    SdXImpressDocument* pXImpressDocument = addSlidesAndCanvasPage(mxComponent);
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    SdPage* pCanvasPage = pDoc->GetSdPage(0, PageKind::Standard);
+    SdPage* pCanvasMaster = static_cast<SdPage*>(&pCanvasPage->TRG_GetMasterPage());
+    CPPUNIT_ASSERT(pCanvasMaster->IsCanvasMasterPage());
+
+    // When the master page of the slides is assigned to the canvas page, the way the slide sidebar
+    // assigns it to the selected slides:
+    const OUString aSlideLayout = pDoc->GetSdPage(1, PageKind::Standard)->GetLayoutName();
+    pDoc->SetMasterPage(0, aSlideLayout.subView(0, aSlideLayout.indexOf(SD_LT_SEPARATOR)), pDoc,
+                        false, false);
+
+    // Then the canvas page keeps its own master page. Without the fix it took the master page of
+    // the slides, and removing the canvas page later removed the master page of the slides.
+    CPPUNIT_ASSERT_EQUAL(pCanvasMaster, static_cast<SdPage*>(&pCanvasPage->TRG_GetMasterPage()));
+    CPPUNIT_ASSERT(pCanvasMaster->IsInserted());
+
+    // Nor when all the slides of the layout get a new master page, from the standard template.
+    // The canvas page was made from a slide and has the layout name of the slides.
+    SdrPage* pSlideMaster = &pDoc->GetSdPage(1, PageKind::Standard)->TRG_GetMasterPage();
+    pDoc->SetMasterPage(1, u"", nullptr, true, true);
+    CPPUNIT_ASSERT(pSlideMaster != &pDoc->GetSdPage(1, PageKind::Standard)->TRG_GetMasterPage());
+    CPPUNIT_ASSERT_EQUAL(pCanvasMaster, static_cast<SdPage*>(&pCanvasPage->TRG_GetMasterPage()));
+    CPPUNIT_ASSERT(pCanvasMaster->IsInserted());
 }
 
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testRemoveCanvasPageOnSlideMaster)

@@ -1838,6 +1838,16 @@ OUString SdDrawDocument::GetUnusedLayoutName(const SdDrawDocument& rDoc,
     return aName;
 }
 
+// The canvas page and its notes page keep their own master pages.
+static bool isCanvasPageOrItsNotesPage(const SdDrawDocument& rDoc, const SdPage& rPage)
+{
+    if (rPage.IsMasterPage())
+        return false;
+    const SdPage* pCanvasPage = rDoc.GetCanvasPage();
+    return rPage.IsCanvasPage()
+           || (pCanvasPage && rPage.GetPageNum() == pCanvasPage->GetPageNum() + 1);
+}
+
 // #i121863# factored out functionality
 static OUString createNewMasterPageLayoutName(const SdDrawDocument& rDoc)
 {
@@ -1862,6 +1872,11 @@ void SdDrawDocument::SetMasterPage(sal_uInt16 nSdPageNum,
                                    bool bMaster,
                                    bool bCheckMasters)
 {
+    // The canvas page keeps its own master page, which is removed together with it.
+    if (const SdPage* pPage = GetSdPage(nSdPageNum, PageKind::Standard);
+        pPage && pPage->IsCanvasPage())
+        return;
+
     SfxUndoManager* pUndoMgr = nullptr;
 
     if( mpDocSh )
@@ -2165,7 +2180,7 @@ void SdDrawDocument::SetMasterPage(sal_uInt16 nSdPageNum,
             {
                 SdPage* pPage = static_cast<SdPage*>( GetPage(nPage) );
                 OUString aTest = pPage->GetLayoutName();
-                if (aTest == aOldPageLayoutName)
+                if (aTest == aOldPageLayoutName && !isCanvasPageOrItsNotesPage(*this, *pPage))
                 {
                     aPageList.push_back(pPage);
                 }
@@ -2296,7 +2311,8 @@ void SdDrawDocument::SetMasterPage(sal_uInt16 nSdPageNum,
             for (sal_uInt16 nPage = 1; nPage < GetPageCount(); nPage++)
             {
                 SdPage* pPage = static_cast<SdPage*>( GetPage(nPage) );
-                if (pPage->GetLayoutName() == aOldPageLayoutName)
+                if (pPage->GetLayoutName() == aOldPageLayoutName
+                    && !isCanvasPageOrItsNotesPage(*this, *pPage))
                 {
                     aPageList.push_back(pPage);
                 }

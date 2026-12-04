@@ -392,8 +392,8 @@ void DocumentHelper::AssignMasterPageToPage (
     std::u16string_view rsBaseLayoutName,
     SdPage* pPage)
 {
-    // Leave early when the parameters are invalid.
-    if (pPage == nullptr || pMasterPage == nullptr)
+    // Leave early when the parameters are invalid. The canvas page keeps its own master page.
+    if (pPage == nullptr || pMasterPage == nullptr || pPage->IsCanvasPage())
         return;
 
     SdDrawDocument& rDocument(dynamic_cast< SdDrawDocument& >(pPage->getSdrModelFromSdrPage()));
