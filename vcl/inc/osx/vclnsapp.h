@@ -45,7 +45,6 @@ class AquaSalFrame;
 -(void)application: (NSApplication*) app openFiles: (NSArray*)files;
 -(BOOL)application: (NSApplication*) app printFile: (NSString*)file;
 -(NSApplicationPrintReply)application: (NSApplication *) app printFiles:(NSArray *)files withSettings: (NSDictionary *)printSettings showPrintPanels:(BOOL)bShowPrintPanels;
--(NSApplicationTerminateReply)applicationShouldTerminate: (NSApplication *) app;
 -(void)observeValueForKeyPath: (NSString*) keyPath ofObject:(id)object
                                change: (NSDictionary<NSKeyValueChangeKey, id>*)change
                                context: (void*)context;
