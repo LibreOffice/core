@@ -404,6 +404,15 @@ static const int CODA_WM_OPENSTARTERWINDOW = WM_APP + 12;
 static const int CODA_WM_ASKLOGIN = WM_APP + 13;
 // Loads the first page of an account window. The wParam owns the AccountPageLoad.
 static const int CODA_WM_LOADACCOUNTPAGE = WM_APP + 14;
+// Says why something in an account window did not happen. The wParam owns the ReasonBox.
+static const int CODA_WM_SHOWREASON = WM_APP + 15;
+
+// The title and text of a box over an account window.
+struct ReasonBox
+{
+    std::wstring title;
+    std::wstring text;
+};
 
 // One file pick the engine asked for, posted as CODA_WM_SHOWFILEPICKER to the hidden owner
 // window; the wide strings own the dialog's title and filter text. A pick of where a new file
@@ -2833,6 +2842,13 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
                 tab->webView->PostWebMessageAsJson(
                     Util::string_to_wide_string(std::string((char*)wParam)).c_str());
             std::free((char*)wParam);
+            break;
+        }
+
+        case CODA_WM_SHOWREASON:
+        {
+            std::unique_ptr<ReasonBox> box(reinterpret_cast<ReasonBox*>(wParam));
+            MessageBoxW(hWnd, box->text.c_str(), box->title.c_str(), MB_OK | MB_ICONWARNING);
             break;
         }
 
@@ -6655,9 +6671,30 @@ static void showServerEditorNotice(
 
 static std::string browserOriginOf(const std::string& url);
 
+// A modal box inside a WebView2 event lets WebView2 call back in, so the box shows later.
+static void showReason(HWND hWnd, const std::wstring& title, const std::wstring& text)
+{
+    auto box = std::make_unique<ReasonBox>(ReasonBox{ title, text });
+    const BOOL isPosted = PostMessageW(hWnd, CODA_WM_SHOWREASON, reinterpret_cast<WPARAM>(box.get()), 0);
+    if (isPosted)
+        box.release();
+}
+
+static void showDocumentRefused(int accountTabId, const std::wstring& reason)
+{
+    const DocumentTab* account = findTab(accountTabId);
+    if (!account)
+        return;
+
+    const std::wstring title = translate("QObject", "Document not opened");
+    const std::wstring notOpened = translate("QObject", "The document from %1 was not opened.");
+    const std::wstring site = Util::string_to_wide_string(account->accountOrigin);
+    showReason(account->hWnd, title, reason + L" " + fillPlaceholders(notOpened, { site }));
+}
+
 // Posts the integrator's form into the frame again, for the server's own editor:
-static void postServerEditorForm(
-    ICoreWebView2Frame2 * frame, std::string const & formUrl, std::string const & form)
+static void postServerEditorForm(int accountTabId, ICoreWebView2Frame2 * frame,
+                                 std::string const & formUrl, std::string const & form)
 {
     Poco::JSON::Array arguments;
     arguments.add(formUrl);
@@ -6670,15 +6707,22 @@ static void postServerEditorForm(
     std::string const script
         = "(" + EditorFrameScripts::serverEditorFormScript + ")(" + list + ")";
 
-    const auto logRefusal = [](HRESULT result, LPCWSTR isPosted) {
-        const bool isTrue = SUCCEEDED(result) && isPosted && std::wstring_view(isPosted) == L"true";
-        if (!isTrue)
-            LOG_WRN("The form was not posted: the frame is not on the editor's origin");
+    const auto sayRefused = [accountTabId](HRESULT result, LPCWSTR isPosted) {
+        if (FAILED(result) || !isPosted)
+        {
+            LOG_WRN("The form was not posted: the script did not run in the frame");
+            return S_OK;
+        }
 
+        if (std::wstring_view(isPosted) != L"false")
+            return S_OK;
+
+        LOG_WRN("The form was not posted: the frame is not on the editor's origin");
+        showDocumentRefused(accountTabId, translate("QObject", "The editor frame went to another site before the server's editor could start."));
         return S_OK;
     };
 
-    const auto handler = Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(logRefusal);
+    const auto handler = Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(sayRefused);
     frame->ExecuteScript(Util::string_to_wide_string(script).c_str(), handler.Get());
 }
 
@@ -6706,7 +6750,7 @@ static void useServerEditor(DocumentTab & account, std::string const & reason) {
         account.serverEditorReasons[originOf(Poco::URI(account.frameFormUrl))] = reason;
         showServerEditorNotice(account, account.frameFormUrl, reason);
     }
-    postServerEditorForm(account.editorFrame.get(), account.frameFormUrl, account.frameForm);
+    postServerEditorForm(account.tabId, account.editorFrame.get(), account.frameFormUrl, account.frameForm);
 }
 
 // The origin as a browser writes it, without the scheme's default port.
@@ -6765,10 +6809,16 @@ static void putCodaPageIn(int accountTabId, ICoreWebView2Frame* frame,
             return S_OK;
         }
 
-        const bool isOnFormOrigin = SUCCEEDED(result) && origin && formOrigin == origin;
-        if (!isOnFormOrigin)
+        if (FAILED(result) || !origin)
+        {
+            LOG_WRN("The form was not used: the frame's origin could not be read");
+            return S_OK;
+        }
+
+        if (formOrigin != origin)
         {
             LOG_WRN("The form was not used: the frame's page is not on the form's origin");
+            showDocumentRefused(accountTabId, translate("QObject", "The editor frame loaded a page from another site."));
             return S_OK;
         }
 
@@ -6807,7 +6857,7 @@ static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Fr
         LOG_INF(
             "The server allows no client document loading, so the form goes to the server's own "
             "editor");
-        postServerEditorForm(frame2.get(), account->editorFormUrl, account->editorForm);
+        postServerEditorForm(accountTabId, frame2.get(), account->editorFormUrl, account->editorForm);
         return;
     }
 
@@ -7743,6 +7793,20 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     if (isEmpty && !isFromAccountSite)
     {
         LOG_WRN("An empty window was refused: the frame that asked is not on the account's site");
+
+        // A frame could otherwise raise boxes in a loop without a click.
+        BOOL isClicked = FALSE;
+        args->get_IsUserInitiated(&isClicked);
+        if (!isClicked)
+            return;
+
+        std::wstring text = translate("QObject", "Content from another site, shown on %1, asked to open a window.");
+        const bool isEditor = frameSource && account->editorOrigins.contains(originOf(frameSource.get()));
+        if (isEditor)
+            text = translate("QObject", "The editor asked to open a window, which a document from %1 cannot open yet.");
+
+        const std::wstring site = Util::string_to_wide_string(account->accountOrigin);
+        showReason(account->hWnd, translate("QObject", "Window not opened"), fillPlaceholders(text, { site }));
         return;
     }
 
