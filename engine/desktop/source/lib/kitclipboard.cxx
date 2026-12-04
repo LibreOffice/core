@@ -402,6 +402,22 @@ bool KitClipboard::supportsService(const OUString& ServiceName)
     return cppu::supportsService(this, ServiceName);
 }
 
+void KitClipboard::startPaste(Reference<css::datatransfer::XTransferable> const & transferable) {
+    if (m_shared.is()) {
+        osl::MutexGuard const guard(m_aMutex);
+        m_pasted = transferable;
+    } else {
+        setContents(transferable, {});
+    }
+}
+
+void KitClipboard::endPaste() {
+    if (m_shared.is()) {
+        osl::MutexGuard const guard(m_aMutex);
+        m_pasted.clear();
+    }
+}
+
 bool KitClipboard::holdsAsLatestCopy(
     Reference<css::datatransfer::XTransferable> const & transferable)
 {
@@ -422,6 +438,9 @@ Reference<css::datatransfer::XTransferable> KitClipboard::getContents()
         Reference<css::datatransfer::XTransferable> own;
         {
             osl::MutexGuard const guard(m_aMutex);
+            if (m_pasted.is()) {
+                return m_pasted;
+            }
             own = m_xTransferable;
         }
         // Only a copy made in this document, while it is the latest copy (so that a later copy

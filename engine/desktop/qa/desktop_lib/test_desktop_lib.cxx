@@ -281,6 +281,7 @@ public:
     void testLocalDocumentReadsSharedClipboardWhileRemoteDocumentIsCurrent();
     void testRemoteDocumentPastesNoCopyFromAnotherDocument();
     void testRemoteDocumentPastesItsOwnCopy();
+    void testPasteIntoRemoteDocumentLeavesThePlatformClipboard();
     void testOtherProgramReadsLocalCopyWhileRemoteDocumentIsCurrent();
     void testInsertPagesInLocalDocumentReadsTheAddress();
     void testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost();
@@ -458,6 +459,7 @@ public:
     CPPUNIT_TEST(testLocalDocumentReadsSharedClipboardWhileRemoteDocumentIsCurrent);
     CPPUNIT_TEST(testRemoteDocumentPastesNoCopyFromAnotherDocument);
     CPPUNIT_TEST(testRemoteDocumentPastesItsOwnCopy);
+    CPPUNIT_TEST(testPasteIntoRemoteDocumentLeavesThePlatformClipboard);
     CPPUNIT_TEST(testOtherProgramReadsLocalCopyWhileRemoteDocumentIsCurrent);
     CPPUNIT_TEST(testInsertPagesInLocalDocumentReadsTheAddress);
     CPPUNIT_TEST(testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost);
@@ -1806,6 +1808,32 @@ void DesktopKitTest::testRemoteDocumentPastesItsOwnCopy() {
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL(
         std::string("ownown"), document->getTextSelection("text/plain;charset=utf-8"));
+}
+
+void DesktopKitTest::testPasteIntoRemoteDocumentLeavesThePlatformClipboard() {
+    COKitImpl office;
+    platformHoldsEngineCopy = false;
+    office.installClipboardProvider(&platformClipboardProvider);
+    comphelper::ScopeGuard const restore([&office] { office.installClipboardProvider(nullptr); });
+    // Given a document from a remote server:
+    m_pDocument = loadDocUrlImpl(
+        createFileURL(u"blank_text.odt"), COKitDocumentType::TEXT,
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
+    COKitDocumentImpl * const document = m_pDocument.get();
+    document->initializeForRendering(nullptr);
+    // When its page pastes text that it hands over:
+    std::string_view const pasted = "pasted";
+    document->paste("text/plain;charset=utf-8", pasted.data(), pasted.size());
+    Scheduler::ProcessEventsToIdle();
+    // Then the text is pasted, and the platform clipboard still holds what another program put
+    // there:
+    document->postUnoCommand(".uno:SelectAll", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(
+        std::string("pasted"), document->getTextSelection("text/plain;charset=utf-8"));
+    CPPUNIT_ASSERT(!platformHoldsEngineCopy);
 }
 
 void DesktopKitTest::testOtherProgramReadsLocalCopyWhileRemoteDocumentIsCurrent() {

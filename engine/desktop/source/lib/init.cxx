@@ -9286,7 +9286,8 @@ bool COKitDocumentImpl::paste(const char* pMimeType, const char* pData, size_t n
                             /*bSynthesizeMarkdown=*/false));
 
     rtl::Reference<KitClipboard> xClip = forceSetClipboardForCurrentView(this);
-    xClip->setContents(xTransferable, uno::Reference<datatransfer::clipboard::XClipboardOwner>());
+    xClip->startPaste(xTransferable);
+    comphelper::ScopeGuard const endPaste([&xClip] { xClip->endPaste(); });
 
     if (!pDoc->isMimeTypeSupported())
     {

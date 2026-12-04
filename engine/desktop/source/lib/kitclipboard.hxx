@@ -43,6 +43,9 @@ class KitClipboard final
     // For the clipboard of a document that refuses link updates, the shared clipboard that it is in
     // front of, else empty:
     rtl::Reference<KitClipboard> m_shared;
+    // For such a clipboard, what a paste into the document pastes while that paste runs, else
+    // empty:
+    cpo::uno::Reference<css::datatransfer::XTransferable> m_pasted;
 
     bool holdsAsLatestCopy(
         cpo::uno::Reference<css::datatransfer::XTransferable> const & transferable);
@@ -67,6 +70,12 @@ public:
      * document is closed. A self-contained transferable (Calc) is unaffected.
      */
     void flushContents();
+
+    // Set the contents for a paste of data that the caller hands over, until endPaste (for the
+    // clipboard of a document that refuses link updates, only that clipboard has them, and the
+    // shared one keeps its contents):
+    void startPaste(cpo::uno::Reference<css::datatransfer::XTransferable> const & transferable);
+    void endPaste();
 
     /// get an XInterface easily.
     cpo::uno::Reference<cpo::uno::XInterface> getXI()
