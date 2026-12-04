@@ -568,8 +568,10 @@ SvParserState SwHTMLParser::CallParser()
     {
         const SwPosition* pPos = m_pPam->GetPoint();
 
-        // Check if the paste position has an empty hyperlink span.
+        // Check if the paste position has an empty hyperlink span, and if so, remember the
+        // paragraph's own character format's relevant subset.
         bool bEmptyHyperlink = false;
+        std::unique_ptr<SfxItemSet> pParaInetAttrs;
         if (SwTextNode* pTextNode = pPos->GetNode().GetTextNode();
             pTextNode && pTextNode->GetText().isEmpty() && pTextNode->HasHints())
         {
@@ -582,6 +584,28 @@ SvParserState SwHTMLParser::CallParser()
                 {
                     bEmptyHyperlink = true;
                     break;
+                }
+            }
+            if (bEmptyHyperlink)
+            {
+                if (SwCharFormat* pInetFormat = m_pCSS1Parser->GetCharFormatFromPool(
+                        SwPoolFormatId::CHR_INET_NORMAL))
+                {
+                    pParaInetAttrs.reset(new SfxItemSet(m_xDoc->GetAttrPool(),
+                        svl::Items<RES_CHRATR_BEGIN, RES_CHRATR_END - 1>));
+                    const SwAttrSet& rNodeSet = pTextNode->GetSwAttrSet();
+                    for (SfxItemIter aIter(pInetFormat->GetAttrSet()); !aIter.IsAtEnd();
+                         aIter.NextItem())
+                    {
+                        sal_uInt16 nWhich = aIter.GetCurItem()->Which();
+                        const SfxPoolItem* pItem = nullptr;
+                        if (rNodeSet.GetItemState(nWhich, /*bSrchInParent=*/true, &pItem)
+                                == SfxItemState::SET
+                            && pItem)
+                        {
+                            pParaInetAttrs->Put(*pItem);
+                        }
+                    }
                 }
             }
         }
@@ -609,7 +633,8 @@ SvParserState SwHTMLParser::CallParser()
                         XATTR_FILL_FIRST, XATTR_FILL_LAST>)};
         if (pPos->GetNode().GetTextNode()->GetParaAttr(*pSet, 0, 0, false, false))
         {
-            // Don't inherit empty hyperlinks and other props from the matching char style:
+            // Don't inherit empty hyperlinks from the paste position, but do inherit char props
+            // from the containing paragraph:
             if (bEmptyHyperlink)
             {
                 if (SwCharFormat* pInetFormat = m_pCSS1Parser->GetCharFormatFromPool(
@@ -618,7 +643,20 @@ SvParserState SwHTMLParser::CallParser()
                     for (SfxItemIter aIter(pInetFormat->GetAttrSet()); !aIter.IsAtEnd();
                          aIter.NextItem())
                     {
-                        pSet->ClearItem(aIter.GetCurItem()->Which());
+                        sal_uInt16 nWhich = aIter.GetCurItem()->Which();
+                        const SfxPoolItem* pParaItem = nullptr;
+                        if (pParaInetAttrs
+                            && pParaInetAttrs->GetItemState(nWhich, /*bSrchInParent=*/false,
+                                                            &pParaItem)
+                                   == SfxItemState::SET
+                            && pParaItem)
+                        {
+                            pSet->Put(*pParaItem);
+                        }
+                        else
+                        {
+                            pSet->ClearItem(nWhich);
+                        }
                     }
                 }
             }

@@ -485,6 +485,44 @@ CPPUNIT_TEST_FIXTURE(Test, testHTMLPasteHyperlinkLeak)
     CPPUNIT_ASSERT_EQUAL(aFirstFont, aMiddleFont);
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testHTMLPasteHyperlinkLeakKeepParaColor)
+{
+    // Given a document whose middle paragraph is an empty bullet wrapped in an empty
+    // <text:a> hyperlink, and whose paragraph format sets the font color to red:
+    createSwDoc("html-paste-link-leak-red.odt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/false);
+
+    // When pasting an HTML list whose first and third items are links, with a plain-text
+    // item in the middle:
+    OString const aHtml
+        = "<!DOCTYPE html><html><head>"
+          "<style>a:link { color: #000080; text-decoration: underline }</style>"
+          "</head><body link=\"#000080\">"
+          "<ul><li><p><a href=\"https://example.com/a\">first</a></p>"
+          "<ul><li><p>middle</p></li></ul>"
+          "<li><p><a href=\"https://example.com/b\">third</a></p></li></ul>"
+          "</body></html>"_ostr;
+    rtl::Reference<TransferDataContainer> xTransferable(new TransferDataContainer);
+    xTransferable->CopyByteString(SotClipboardFormatId::HTML, aHtml);
+    TransferableDataHelper aHelper(xTransferable);
+    SwTransferable::PasteFormat(*pWrtShell, aHelper, SotClipboardFormatId::HTML);
+
+    // Then make sure the middle pasted paragraph keeps the destination paragraph's own red
+    // color instead of falling back to auto because the hyperlink leak was cleared:
+    uno::Reference<text::XTextRange> xMiddle = getParagraph(3);
+    CPPUNIT_ASSERT_EQUAL(u"middle"_ustr, xMiddle->getString());
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 16711680 (COL_RED)
+    // - Actual  : -1 (COL_AUTO)
+    // i.e. the color was cleared to auto, dropping the paragraph's own red.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0xff0000),
+                         getProperty<sal_Int32>(xMiddle, u"CharColor"_ustr));
+    CPPUNIT_ASSERT_EQUAL(awt::FontUnderline::NONE,
+                         getProperty<sal_Int16>(xMiddle, u"CharUnderline"_ustr));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
