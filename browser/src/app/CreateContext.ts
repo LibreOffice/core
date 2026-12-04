@@ -1558,7 +1558,7 @@ class ClassicShapeCreateContext extends ClassicCreateContext {
 				room * (mapping.a - 1),
 				false,
 			),
-			id: -2 - viewId,
+			id: cool.textEditEntryId(viewId),
 			viewId: viewId,
 			parent: made.id,
 		};
@@ -1739,7 +1739,7 @@ class ClassicTextCreateContext extends ClassicCreateContext {
 		);
 
 		// the entry of an edit has the id the engine gives the edits of this view
-		const editId = -2 - viewId;
+		const editId = cool.textEditEntryId(viewId);
 		const edit: cool.SlideObject = {
 			...ClassicCreateContext.moved(
 				look.edit,

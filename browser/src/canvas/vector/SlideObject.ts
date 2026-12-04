@@ -639,4 +639,10 @@ namespace cool {
 		/// among the objects. Absent on every object of the document.
 		viewOnly?: ViewOnlyPlace;
 	}
+
+	/// The id of the "texteditoverlay" entry that carries the text edit of the view. It is
+	/// below the id of every drawing object.
+	export function textEditEntryId(viewId: number): number {
+		return -2 - viewId;
+	}
 }
