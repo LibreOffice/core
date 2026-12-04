@@ -532,6 +532,7 @@ struct CmpOptionsContainer
     bool bCompareTextFrames;
     bool bCompareHeadersFooters;
     bool bCompareFootnotesEndnotes;
+    bool bDetectMovedText;
     OUString aAuthor;
 };
 
@@ -3891,6 +3892,29 @@ namespace
         pairInsertions(/*bOlderInsertion=*/true, /*bOlderDeletion=*/false);
     }
 
+    // A move id that every move created from now on has or exceeds, because move ids only grow.
+    sal_uInt32 getNextMovedId(const SwRedlineTable& rTable)
+    {
+        sal_uInt32 nNextId = 1;
+        for (const SwRangeRedline* pRedline : rTable)
+            nNextId = std::max(nNextId, pRedline->GetMoved() + 1);
+        return nNextId;
+    }
+
+    // Takes away the moves that the comparison created, those with a move id of at least
+    // nFirstMovedId. A change that the comparison splits keeps its move id, so the moves that were
+    // in the document before stay.
+    void clearMovedText(const SwRedlineTable& rTable, sal_uInt32 nFirstMovedId)
+    {
+        for (SwRangeRedline* pRedline : rTable)
+        {
+            if (pRedline->GetMoved() >= nFirstMovedId)
+            {
+                pRedline->SetMoved(0);
+                pRedline->InvalidateRange(SwRangeRedline::Invalidation::Add);
+            }
+        }
+    }
 }
 
 // Returns (the difference count?) if something is different
@@ -3931,6 +3955,7 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
         = officecfg::Office::Writer::Comparison::CompareHeadersFooters::get();
     CmpOptions.bCompareFootnotesEndnotes
         = officecfg::Office::Writer::Comparison::CompareFootnotesEndnotes::get();
+    CmpOptions.bDetectMovedText = officecfg::Office::Writer::Comparison::DetectMovedText::get();
     CmpOptions.aAuthor = officecfg::Office::Writer::Comparison::Author::get();
 
     GetIDocumentUndoRedo().StartUndo(SwUndoId::EMPTY, nullptr);
@@ -4007,6 +4032,7 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
     }
     const SwRedlineTable& rRedlineTable = getIDocumentRedlineAccess().GetRedlineTable();
     const std::set<RedlineKey> aKeysBefore = getRedlineKeys(rRedlineTable);
+    const sal_uInt32 nFirstMovedId = getNextMovedId(rRedlineTable);
     nRet |= compare(buildComparators(rSrcDoc, *this), &aShownNotes, &aInsertedNotes);
     // The deletions in the main text stay shown, so the copies of the old notes stay in place.
     if (CmpOptions.bCompareFootnotesEndnotes)
@@ -4015,7 +4041,10 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
             nullptr, nullptr);
     putBackUntrackedHeadersFooters(*this, aHeaderFooterChanges);
     markHeadersFootersInOneVersion(*this, aHeadersFootersInOneVersion);
-    markMovedText(rRedlineTable, aKeysBefore);
+    if (CmpOptions.bDetectMovedText)
+        markMovedText(rRedlineTable, aKeysBefore);
+    else
+        clearMovedText(rRedlineTable, nFirstMovedId);
     if( nRet )
         getIDocumentState().SetModified();
 

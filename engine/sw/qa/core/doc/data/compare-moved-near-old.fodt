@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+  <office:body>
+    <office:text>
+      <text:p>The quick brown fox jumps.</text:p>
+      <text:p>Second paragraph stays here.</text:p>
+      <text:p>Third paragraph stays too.</text:p>
+    </office:text>
+  </office:body>
+</office:document>

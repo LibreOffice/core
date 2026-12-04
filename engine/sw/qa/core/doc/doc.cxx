@@ -5131,6 +5131,86 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testTrackedMoveKeepsItsPartner)
     CPPUNIT_ASSERT_EQUAL(rRedlines[0]->GetMoved(), rRedlines[2]->GetMoved());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextOff)
+{
+    // Given the setting to detect moved text turned off:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::DetectMovedText> aDetectMovedText(
+        false);
+    // And a document where a paragraph moved two paragraphs down:
+    createSwDoc("compare-moved-near-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-moved-near-old.fodt");
+
+    // Then the paragraph is a deletion and an insertion, not a move:
+    const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    // Without the fix in place, this test would have failed, because the comparison marked the
+    // paragraph as moved whatever the setting.
+    CPPUNIT_ASSERT(!rRedlines[0]->IsMoved());
+    CPPUNIT_ASSERT(!rRedlines[1]->IsMoved());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextOffKeepsExistingMove)
+{
+    // Given the setting to detect moved text turned off:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::DetectMovedText> aDetectMovedText(
+        false);
+    // And a document where Alice moved the first paragraph to the end of the last one with change
+    // tracking on:
+    createSwDoc("compare-moved-near-new.fodt");
+    moveFirstParagraphToEndAsAlice();
+    const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    CPPUNIT_ASSERT(rRedlines[0]->IsMoved());
+
+    // When comparing with an old version whose last paragraph has only part of Alice's moved text,
+    // so the comparison splits Alice's insertion:
+    compareWith(u"compare-moved-existing-old.fodt");
+
+    // Then all the changes of Alice are still a move:
+    size_t nAliceChanges = 0;
+    for (const SwRangeRedline* pRedline : rRedlines)
+    {
+        if (pRedline->GetAuthorString() != "Alice")
+            continue;
+        ++nAliceChanges;
+        // Without the fix in place, this test would have failed, because taking away the moves of
+        // the comparison also took away the move of Alice.
+        CPPUNIT_ASSERT(pRedline->IsMoved());
+    }
+    CPPUNIT_ASSERT_EQUAL(size_t(3), nAliceChanges);
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextOffKeepsMoveOfSameAuthor)
+{
+    // Given the setting to detect moved text turned off, and Alice as the author of the
+    // comparison:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::DetectMovedText> aDetectMovedText(
+        false);
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::Author> aAuthor(u"Alice"_ustr);
+    // And a document where Alice moved the first paragraph to the end of the last one with change
+    // tracking on:
+    createSwDoc("compare-moved-near-new.fodt");
+    moveFirstParagraphToEndAsAlice();
+    const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    const SwRangeRedline* pMovedFrom = rRedlines[0];
+    const SwRangeRedline* pMovedTo = rRedlines[1];
+
+    // When comparing with an old version that has one more paragraph with the moved text, so the
+    // comparison deletes the same text next to Alice's move:
+    compareWith(u"compare-moved-existing-twice-old.fodt");
+
+    // Then the move of Alice still has both of its sides:
+    CPPUNIT_ASSERT(std::find(rRedlines.begin(), rRedlines.end(), pMovedFrom) != rRedlines.end());
+    CPPUNIT_ASSERT(std::find(rRedlines.begin(), rRedlines.end(), pMovedTo) != rRedlines.end());
+    // Without the fix in place, this test would have failed, because the deletion of the
+    // comparison took the moved insertion away from Alice's deletion.
+    CPPUNIT_ASSERT(pMovedTo->IsMoved());
+    CPPUNIT_ASSERT_EQUAL(pMovedFrom->GetMoved(), pMovedTo->GetMoved());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

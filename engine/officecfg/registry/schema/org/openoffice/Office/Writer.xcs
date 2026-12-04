@@ -2208,6 +2208,12 @@
         </info>
         <value>true</value>
       </prop>
+      <prop oor:name="DetectMovedText" oor:type="xs:boolean" oor:nillable="false">
+        <info>
+          <desc>Specifies whether comparing documents marks a deletion and an insertion with the same text as moved text, wherever they are in the document.</desc>
+        </info>
+        <value>true</value>
+      </prop>
       <prop oor:name="Author" oor:type="xs:string" oor:nillable="false">
         <info>
           <desc>Specifies the author of the changes that comparing documents records. When empty, the author comes from the document properties or from the user name.</desc>
