@@ -976,20 +976,39 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // is not supported in an account window yet.
     private func openEmptyWindow(_ navigationAction: WKNavigationAction, configuration: WKWebViewConfiguration) -> WKWebView? {
         let source = navigationAction.sourceFrame
+        let site = integratorOrigin ?? NSLocalizedString("The account address", comment: "Stands in for the address of a cloud account that has none, in the alert that the account was not opened")
         let isFromEditor = editorFormUrl != nil && isEditorFrame(source)
         if isFromEditor {
             COWrapper.LOG_ERR("An empty window was refused: the editor frame opened it")
+            let text = NSLocalizedString("The editor asked to open a window, which a document from %@ cannot open yet.", comment: "Alert when CODA's editor in a cloud account window asks for a new window; %@ is the account's address")
+            showReason(String(format: text, site))
             return nil
         }
 
         let sourceOrigin = Self.origin(of: source.securityOrigin)
         if sourceOrigin == nil || sourceOrigin != integratorOrigin {
             COWrapper.LOG_ERR("An empty window was refused: a frame from another site opened it")
+            let text = NSLocalizedString("Content from another site, shown on %@, asked to open a window.", comment: "Alert when a frame from another site asks a cloud account window for a new window; %@ is the account's address")
+            showReason(String(format: text, site))
             return nil
         }
 
         COWrapper.LOG_DBG("An empty window from the account's site opens as an account window")
         return openNewWindow(configuration: configuration, openedEmpty: true)
+    }
+
+    // A click on the page seemed to do nothing, so the account window says why.
+    private func showReason(_ text: String) {
+        guard let window else {
+            COWrapper.LOG_ERR("The reason was not shown: the account window has no window")
+            return
+        }
+
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = NSLocalizedString("Window not opened", comment: "Title of the alert when a cloud account window refuses a new window")
+        alert.informativeText = text
+        alert.beginSheetModal(for: window)
     }
 
     private func openNewWindow(configuration: WKWebViewConfiguration, openedEmpty: Bool) -> WKWebView {
