@@ -290,6 +290,7 @@ private:
     void showCover(const QString& text);
     void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
     void finishLoad(const QWebEngineLoadingInfo& info);
+    void checkEmptyLoad(QWebEngineLoadingInfo::LoadStatus status);
     void refuseRedirect(const QUrl& target);
     void readProviderReplies(const QUrl& accountUrl, QNetworkAccessManager* network,
                              const std::vector<QNetworkReply*>& replies);
@@ -312,6 +313,8 @@ private:
     bool _isNewWindow = false; ///< The page was opened by another page's window.open or link.
     bool _isShownEmpty = false; ///< The window came from window.open('') and is shown.
     bool _isFirstLoadDownload = false; ///< The window's first load is a download, and it closes.
+    // The shown window is hidden while an about: address loads in it:
+    bool _hiddenForEmptyLoad = false;
     bool _saveDialogOpen = false; ///< A save dialog for one of the page's downloads is open.
     bool _loginDialogOpen = false; ///< A login dialog for one of the page's requests is open.
     bool _isLoginRefused = false; ///< A first page login was cancelled, so the window closes.
@@ -758,6 +761,12 @@ bool CloudAccountPage::eventFilter(QObject* watched, QEvent* event)
 
 void CloudAccountPage::finishLoad(const QWebEngineLoadingInfo& info)
 {
+    // The frame that opened this window can load an about: address into it (which Qt does not pass
+    // to acceptNavigationRequest) and write into it with its own origin:
+    if (_isNewWindow && Uri::isEmptyAddress(info.url().toString().toStdString())) {
+        checkEmptyLoad(info.status());
+    }
+
     if (info.status() == QWebEngineLoadingInfo::LoadStartedStatus)
         return;
 
@@ -783,6 +792,35 @@ void CloudAccountPage::finishLoad(const QWebEngineLoadingInfo& info)
     const bool isSucceeded = info.status() == QWebEngineLoadingInfo::LoadSucceededStatus;
     const bool isEmpty = Uri::isEmptyAddress(info.url().toString().toStdString());
     _firstPageLoaded |= isSucceeded && !isEmpty;
+}
+
+// The shown window stays hidden while an about: address loads, and comes back only when the loaded
+// document has the account's origin (checked in a world that the page's scripts cannot change):
+void CloudAccountPage::checkEmptyLoad(QWebEngineLoadingInfo::LoadStatus status) {
+    QPointer<QWidget> const window = QWebEngineView::forPage(this)->window();
+    if (status == QWebEngineLoadingInfo::LoadStartedStatus) {
+        _hiddenForEmptyLoad = _hiddenForEmptyLoad || window->isVisible();
+        window->hide();
+        return;
+    }
+    if (!std::exchange(_hiddenForEmptyLoad, false)) {
+        return;
+    }
+    QUrl const integratorOrigin = _integratorOrigin;
+    runJavaScript(
+        QStringLiteral("self.origin"), QWebEngineScript::ApplicationWorld,
+        [window, integratorOrigin](QVariant const & origin) {
+            // An invalid result comes while the page goes away:
+            if (!window || !origin.isValid()) {
+                return;
+            }
+            if (originOf(QUrl(origin.toString())) == integratorOrigin) {
+                window->show();
+            } else {
+                LOG_WRN("account window: refused: a frame from another site filled a new window");
+                QTimer::singleShot(0, window.data(), &QWidget::close);
+            }
+        });
 }
 
 CloudAccountPage::~CloudAccountPage()
