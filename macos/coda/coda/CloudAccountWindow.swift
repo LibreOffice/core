@@ -64,13 +64,16 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
     private var hasShownPage = false
 
+    // A page opened this window, with window.open or a target="_blank" link.
+    private var isNewWindow = false
+
     // The logins of the page's requests, asked one at a time. The first one is being asked.
     private var waitingLogins: [(URLProtectionSpace, (URLSession.AuthChallengeDisposition, URLCredential?) -> Void)] = []
 
     private var webDriverHandle: String?
 
     static func open(accountId: String, url: URL) {
-        if let controller = openWindows.first(where: { $0.accountId == accountId }) {
+        if let controller = openWindows.first(where: { $0.accountId == accountId && !$0.isNewWindow }) {
             controller.showWindow(nil)
             return
         }
@@ -95,6 +98,9 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         window.isReleasedWhenClosed = false
         window.title = AppDelegate.getAppName()
         window.center()
+
+        // WebKit gives a new window the user content controller of the window that opened it.
+        configuration.userContentController = WKUserContentController()
 
         // WebKit on macOS lets a page open a window without a click unless this is off.
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -832,7 +838,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         // A request for a new window has no target frame. Allowing it makes WebKit call
-        // createWebViewWith below, which opens only http and https addresses, in the browser.
+        // createWebViewWith below, which decides where the window opens.
         guard let targetFrame = navigationAction.targetFrame else {
             decisionHandler(.allow)
             return
@@ -910,14 +916,42 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         }
     }
 
-    // window.open and target="_blank" links: only web addresses are opened, in the browser.
+    // window.open and target="_blank" links: a window on the account's site opens as an account
+    // window, as a browser opens a tab. Other web addresses open in the browser.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = navigationAction.request.url {
-            Self.openInBrowser(url)
+        guard let url = navigationAction.request.url else {
+            COWrapper.LOG_ERR("A new window was refused: it has no address")
+            return nil
         }
 
-        return nil
+        let targetOrigin = Self.origin(of: url)
+        if targetOrigin == nil || targetOrigin != integratorOrigin {
+            Self.openInBrowser(url)
+            return nil
+        }
+
+        // Until its address loads, a new window holds an empty page that the frame that
+        // opened it can write into. So only a frame on the account's site gets one.
+        let source = navigationAction.sourceFrame
+        let sourceOrigin = Self.origin(of: source.securityOrigin)
+        let isFromEditor = editorFormUrl != nil && isEditorFrame(source)
+        if isFromEditor || sourceOrigin == nil || sourceOrigin != integratorOrigin {
+            COWrapper.LOG_DBG("A new window from a frame on another site opens in the browser")
+            Self.openInBrowser(url)
+            return nil
+        }
+
+        COWrapper.LOG_DBG("A new window on the account's site opens as an account window")
+        return openNewWindow(configuration: configuration)
+    }
+
+    private func openNewWindow(configuration: WKWebViewConfiguration) -> WKWebView {
+        let controller = CloudAccountWindow(accountId: accountId, integratorOrigin: integratorOrigin, configuration: configuration)
+        controller.isNewWindow = true
+        Self.openWindows.append(controller)
+        controller.showWindow(nil)
+        return controller.webView
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
