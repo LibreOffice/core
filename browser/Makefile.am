@@ -480,7 +480,17 @@ COOL_LIBS_JS_DST = $(patsubst %.js,$(DIST_FOLDER)/%.js,$(COOL_LIBS_JS))
 # this list includes both Javascript and Typescript generated files
 # in a rather precise order.
 INITIALIZATION_JS_LST =\
+	src/initialization/initializerBase.ts \
+	src/initialization/appInitializerBase.ts \
+	src/initialization/browserInitializer.ts \
+	src/initialization/androidAppInitializer.ts \
+	src/initialization/emscriptenAppInitializer.ts \
+	src/initialization/iosAppInitializer.ts \
+	src/initialization/macosAppInitializer.ts \
+	src/initialization/qtAppInitializer.ts \
+	src/initialization/windowsAppInitializer.ts \
 	src/initialization/browserproperties.ts \
+	src/initialization/initializer.ts \
 	js/global.js \
 	src/initialization/featureflags.ts
 
@@ -2012,7 +2022,17 @@ pot:
 		admin/src/integrator/WordBook.ts \
 		admin/src/integrator/Xcu.ts \
 		admin/src/Util.js \
+		src/initialization/initializerBase.ts \
+		src/initialization/appInitializerBase.ts \
+		src/initialization/browserInitializer.ts \
+		src/initialization/androidAppInitializer.ts \
+		src/initialization/emscriptenAppInitializer.ts \
+		src/initialization/iosAppInitializer.ts \
+		src/initialization/macosAppInitializer.ts \
+		src/initialization/qtAppInitializer.ts \
+		src/initialization/windowsAppInitializer.ts \
 		src/initialization/browserproperties.ts \
+		src/initialization/initializer.ts \
 		src/initialization/featureflags.ts \
 		js/global.js \
 		src/app/Debug.ts \

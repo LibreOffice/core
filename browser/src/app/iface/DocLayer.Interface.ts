@@ -191,4 +191,12 @@ interface DocLayerInterface {
 	_resetReferencesMarks(type?: string): void;
 	_clearReferences(): void;
 	_clearSelections(calledFromSetPartHandler?: boolean): void;
+
+	insertDroppedFile(
+		name: string,
+		mimetype: string,
+		base64Data: string,
+		x: number,
+		y: number,
+	): void;
 }

@@ -525,6 +525,7 @@ interface Window {
 		hasExplicitDarkModePref(): boolean;
 		seedDarkModeDefault(): boolean;
 		spellOnlineForLoad(): string;
+		_localStorageCache: Record<string, string>;
 	};
 	KeyboardShortcuts: KeyboardShortcuts;
 
@@ -589,7 +590,6 @@ interface Window {
 	ThisIsTheMacOSApp: boolean;
 	ThisIsTheQtApp: boolean;
 	ThisIsTheWindowsApp: boolean;
-	codaRemotePage?: object;
 	// The WOPI values of the remote document that this page edits.
 	_codaRemoteInfo?: object;
 	// The /cool/collab connection of a remote document.
