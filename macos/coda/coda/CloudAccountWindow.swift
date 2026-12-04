@@ -78,6 +78,14 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // The logins of the page's requests, asked one at a time. The first one is being asked.
     private var waitingLogins: [(URLProtectionSpace, (URLSession.AuthChallengeDisposition, URLCredential?) -> Void)] = []
 
+    // A sign-in at an identity provider runs in a sign-in window that shares this window's
+    // cookies. Once back on the account's site, it closes and its page loads here.
+    private var signInWindow: SignInWindow?
+
+    // WebKit does not say whether a navigation is a redirect. A decision during an uncommitted
+    // load, from the frame that started it, counts as one, and so does a click during that load.
+    private var isLoadingProvisionally = false
+
     private var webDriverHandle: String?
 
     static func open(accountId: String, url: URL) {
@@ -266,6 +274,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         contentController.removeScriptMessageHandler(forName: "lok", contentWorld: Self.world)
         ViewController.removeDiagnosticMessageHandlers(from: contentController, world: Self.world)
         closeRemoteDocument()
+
+        if let signInWindow {
+            signInWindow.onClose = nil
+            signInWindow.close()
+            self.signInWindow = nil
+        }
 
         // WebKit wants an answer to every login, so the waiting ones are cancelled.
         let logins = waitingLogins
@@ -884,14 +898,28 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return
         }
 
+        var isWithinSite = false
+        if let integratorOrigin, let targetOrigin {
+            isWithinSite = COWrapper.isWithinSite(integratorOrigin, to: targetOrigin)
+        }
+
+        let isSignIn = COWrapper.isSignInRequest(url.absoluteString, accountOrigin: integratorOrigin ?? "")
+        // A page on the account's site starts the first load of a window it opened.
+        let source = navigationAction.sourceFrame
+        let sourceOrigin = Self.origin(of: source.securityOrigin)
+        let isMainFrameLoad = source.isMainFrame && source.webView === webView
+        let isOpenerOnSite = isNewWindow && !hasShownPage && sourceOrigin != nil && sourceOrigin == integratorOrigin
+        let isLoadOfThisWindow = isMainFrameLoad || isOpenerOnSite
+        if isSignIn && !isWithinSite && isLoadingProvisionally && isLoadOfThisWindow {
+            decisionHandler(.cancel)
+            COWrapper.LOG_DBG("A sign-in on another site opens in a sign-in window")
+            openSignInWindow(url)
+            return
+        }
+
         // Before the first page shows, a navigation is a redirect of the account address, or the
         // address that a page gave the window it opened.
         if !hasShownPage {
-            var isWithinSite = false
-            if let integratorOrigin, let targetOrigin {
-                isWithinSite = COWrapper.isWithinSite(integratorOrigin, to: targetOrigin)
-            }
-
             if isWithinSite {
                 integratorOrigin = targetOrigin
                 COWrapper.LOG_DBG("The account address redirects within its site")
@@ -933,7 +961,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
     private func refuseRedirect(to targetOrigin: String) {
         let accountOrigin = integratorOrigin ?? Self.noAccountAddress
-        let text = String(format: NSLocalizedString("%1$@ redirected to %2$@, so the account was not opened. Only a redirect within the same site is followed.", comment: "Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to"), accountOrigin, targetOrigin)
+        let text = String(format: NSLocalizedString("%1$@ redirected to %2$@, so the account was not opened.", comment: "Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to"), accountOrigin, targetOrigin)
         closeAccountNotOpened(text)
     }
 
@@ -1070,7 +1098,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         window?.performClose(nil)
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        isLoadingProvisionally = true
+    }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        isLoadingProvisionally = false
         if COWrapper.isEmptyAddress(webView.url?.absoluteString ?? "") {
             return
         }
@@ -1087,6 +1120,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         _ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
         withError error: Error)
     {
+        isLoadingProvisionally = false
         removeLoginCover()
         reportFailedLoad(error)
     }
@@ -1306,6 +1340,66 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         loginBusy = nil
     }
 
+    private func openSignInWindow(_ url: URL) {
+        if let signInWindow {
+            COWrapper.LOG_DBG("A sign-in window is open, so it comes to the front")
+            signInWindow.showWindow(nil)
+            return
+        }
+
+        guard let integratorOrigin else {
+            COWrapper.LOG_ERR("A sign-in window was not opened: the account has no origin")
+            return
+        }
+
+        let frame = window?.frame ?? NSRect(origin: .zero, size: Self.defaultSize)
+        let signIn = SignInWindow(accountOrigin: integratorOrigin, frame: frame)
+        signIn.onLoad = { [weak self] url in self?.finishSignIn(url) }
+        signIn.onClose = { [weak self] in self?.cancelSignIn() }
+        signInWindow = signIn
+
+        COWrapper.LOG_DBG("A sign-in window opens")
+        signIn.load(url)
+        signIn.showWindow(nil)
+    }
+
+    private func finishSignIn(_ url: URL) {
+        let target = Self.origin(of: url)
+        guard let integratorOrigin, let target, COWrapper.isWithinSite(integratorOrigin, to: target) else {
+            return
+        }
+
+        // After this, closing the sign-in window cancels nothing.
+        signInWindow?.onClose = nil
+        signInWindow?.close()
+        signInWindow = nil
+
+        self.integratorOrigin = target
+        COWrapper.LOG_DBG("The sign-in is done, so its page loads in the account window")
+        webView.load(URLRequest(url: url))
+    }
+
+    private func cancelSignIn() {
+        signInWindow = nil
+        if hasShownPage {
+            COWrapper.LOG_DBG("The sign-in window was closed before the sign-in was done")
+            let title = NSLocalizedString(
+                "Not signed in",
+                comment: "Title of the alert when the user closes the sign-in window of a cloud account"
+            )
+            let format = NSLocalizedString(
+                "The sign-in to %@ was cancelled.",
+                comment: "Alert when the user closes a sign-in window after the cloud account opened; %@ is the account's address"
+            )
+            let text = String(format: format, integratorOrigin ?? Self.noAccountAddress)
+            showReason(title: title, text: text)
+            return
+        }
+
+        COWrapper.LOG_DBG("The sign-in was cancelled before the account opened")
+        closeAfterCancelledSignIn()
+    }
+
     // The window would stay empty, so it closes. Only a window that no page opened says why.
     private func closeAfterCancelledSignIn() {
         if isNewWindow {
@@ -1466,5 +1560,89 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
         webView.configuration.userContentController.remove(list)
         blockedOrigins[origin] = nil
+    }
+}
+
+/// A window for a sign-in through another site, such as an identity provider. It shares the
+/// account window's cookies, and runs none of CODA's scripts.
+private final class SignInWindow: NSWindowController, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate {
+    private let accountOrigin: String
+    private let webView: WKWebView
+
+    // They report each page that loads in the window, and the window's close by the user.
+    var onLoad: ((URL) -> Void)?
+    var onClose: (() -> Void)?
+
+    init(accountOrigin: String, frame: NSRect) {
+        self.accountOrigin = accountOrigin
+
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .default()
+        configuration.applicationNameForUserAgent = CloudAccountWindow.applicationName
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        webView = WKWebView(frame: .zero, configuration: configuration)
+
+        let style: NSWindow.StyleMask = [.titled, .closable, .resizable, .miniaturizable]
+        let contentRect = NSWindow.contentRect(forFrameRect: frame, styleMask: style)
+        let window = NSWindow(contentRect: contentRect, styleMask: style, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+
+        super.init(window: window)
+        window.contentView = webView
+        window.delegate = self
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    func load(_ url: URL) {
+        webView.load(URLRequest(url: url))
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        onClose?()
+    }
+
+    // The sign-in stays on https, apart from the account's address.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url, navigationAction.targetFrame?.isMainFrame == true else {
+            decisionHandler(.allow)
+            return
+        }
+
+        let isHttps = url.scheme == "https"
+        let isAccountOrigin = CloudAccountWindow.origin(of: url) == accountOrigin
+        if isHttps || isAccountOrigin {
+            decisionHandler(.allow)
+            return
+        }
+
+        COWrapper.LOG_ERR("The sign-in window refused an address that is neither https nor the account's")
+        decisionHandler(.cancel)
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        let host = webView.url?.host ?? ""
+        window?.title = String(format: NSLocalizedString("Sign in - %@", comment: "Title of the window for a sign-in at another site; %@ is the site's host name"), host)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let url = webView.url {
+            onLoad?(url)
+        }
+    }
+
+    // A link or window.open on the provider's pages, such as a help page, opens in the browser.
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url {
+            CloudAccountWindow.openInBrowser(url)
+        }
+
+        return nil
     }
 }

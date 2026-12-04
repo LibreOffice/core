@@ -647,6 +647,10 @@ void install_filepicker_provider(COKit &rOffice)
     return Uri::isEmptyAddress([url UTF8String]);
 }
 
++ (bool)isSignInRequest:(NSString *)url accountOrigin:(NSString *)accountOrigin {
+    return Uri::isSignInRequest([url UTF8String], [accountOrigin UTF8String]);
+}
+
 + (bool)isPlainExtension:(NSString *)fileExtension {
     return FileUtil::isPlainExtension([fileExtension UTF8String]);
 }
