@@ -34,6 +34,7 @@
 + (bool)isAllowedFromEditorFrame:(NSString *_Nonnull)message NS_SWIFT_NAME(isAllowedFromEditorFrame(_:));
 + (bool)isWithinSite:(NSString *_Nonnull)from to:(NSString *_Nonnull)to NS_SWIFT_NAME(isWithinSite(_:to:));
 + (bool)isEmptyAddress:(NSString *_Nonnull)url NS_SWIFT_NAME(isEmptyAddress(_:));
++ (bool)isWebAddress:(NSString *_Nonnull)url NS_SWIFT_NAME(isWebAddress(_:));
 + (bool)isSignInRequest:(NSString *_Nonnull)url accountOrigin:(NSString *_Nonnull)accountOrigin NS_SWIFT_NAME(isSignInRequest(_:accountOrigin:));
 + (NSArray<NSString *> *_Nonnull)signInProviderLookups:(NSString *_Nonnull)accountOrigin NS_SWIFT_NAME(signInProviderLookups(_:));
 + (NSString *_Nonnull)signInProviderOrigin:(NSString *_Nonnull)reply NS_SWIFT_NAME(signInProviderOrigin(_:));

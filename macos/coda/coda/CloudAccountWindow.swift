@@ -14,7 +14,8 @@ import WebKit
 
 /// A window that shows the integrator's site for one cloud account, as a browser would.
 final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigationDelegate,
-                                WKUIDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply {
+                                WKUIDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply,
+                                WKDownloadDelegate {
     private static let defaultSize = NSSize(width: 1200, height: 800)
     // CODA's scripts run in this "coda" world. The COOL server's scripts run in WebKit's default
     // page world, which has no access to CODA's message handlers.
@@ -31,6 +32,10 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     ]
 
     private static var openWindows: [CloudAccountWindow] = []
+
+    // WebKit holds a download's delegate weakly, so a closed window stays here until its
+    // downloads end.
+    private static var closedWithDownloads: [CloudAccountWindow] = []
 
     private let accountId: String
     private let webView: WKWebView
@@ -89,6 +94,21 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // The account names its sign-in provider through WebFinger or OpenID Connect discovery.
     private var signInProvider: String?
     private var providerLookup: ProviderLookup?
+
+    // A page gets one save dialog at a time, and none for a while after a cancel.
+    private var isSaveDialogOpen = false
+    private var downloadsPausedUntil = Date.distantPast
+    private static let downloadPauseSeconds: TimeInterval = 5
+
+    // A new window whose first load is a download closes once it is saved or cancelled.
+    private var closesAfterDownload = false
+
+    // A minimized window is not visible, so a closed one is marked apart.
+    private var isClosed = false
+
+    // Each download is written to a temporary file, then moved where the user picked.
+    private var downloads: Set<ObjectIdentifier> = []
+    private var downloadTargets: [ObjectIdentifier: (URL, URL)] = [:]
 
     private var webDriverHandle: String?
 
@@ -298,6 +318,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             webDriverHandle = nil
         }
         Self.openWindows.removeAll { $0 === self }
+        isClosed = true
+        closesAfterDownload = false
+        if !downloads.isEmpty {
+            Self.closedWithDownloads.append(self)
+        }
 
         if Self.openWindows.isEmpty {
             Self.appDelegate?.lastAccountWindowClosed()
@@ -868,6 +893,17 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.shouldPerformDownload {
+            let sourceOrigin = Self.origin(of: navigationAction.sourceFrame.securityOrigin)
+            let isTrusted = isAccountOrEditor(sourceOrigin)
+            if !isTrusted {
+                COWrapper.LOG_ERR("A download link was refused: it is not on the account's site")
+            }
+
+            decisionHandler(isTrusted ? .download : .cancel)
+            return
+        }
+
         // A request for a new window has no target frame. Allowing it makes WebKit call
         // createWebViewWith below, which decides where the window opens.
         guard let targetFrame = navigationAction.targetFrame else {
@@ -1047,9 +1083,10 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     }
 
     // Says why the account window refused or closed something the user asked for.
-    private func showReason(title: String, text: String) {
+    private func showReason(title: String, text: String, then done: @escaping () -> Void = {}) {
         guard let window else {
             COWrapper.LOG_ERR("The reason was not shown: the account window has no window")
+            done()
             return
         }
 
@@ -1057,7 +1094,9 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         alert.alertStyle = .warning
         alert.messageText = title
         alert.informativeText = text
-        alert.beginSheetModal(for: window)
+        alert.beginSheetModal(for: window) { _ in
+            done()
+        }
     }
 
     private func openNewWindow(configuration: WKWebViewConfiguration, openedEmpty: Bool) -> WKWebView {
@@ -1070,29 +1109,209 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return controller.webView
     }
 
-    // A download as a new window's first load goes to the browser, and the window closes.
-    // The account window takes no other downloads.
+    // A download from the account's site or the COOL server is saved where the user picks,
+    // also as a new window's first load, since the browser lacks the account's session.
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
-        if !navigationResponse.isForMainFrame || !Self.isDownload(navigationResponse) {
+        if !Self.isDownload(navigationResponse) {
             decisionHandler(.allow)
             return
         }
 
-        decisionHandler(.cancel)
-        guard isNewWindow && !hasShownPage, let url = navigationResponse.response.url else {
-            COWrapper.LOG_ERR("A download was refused: the account window takes no downloads")
+        let url = navigationResponse.response.url
+        let isFirstLoad = navigationResponse.isForMainFrame && isNewWindow && !hasShownPage
+        let isWebAddress = COWrapper.isWebAddress(url?.absoluteString ?? "")
+        let targetOrigin = url.flatMap { Self.origin(of: $0) }
+        let isTrusted = isAccountOrEditor(targetOrigin)
+        if let url, isFirstLoad && isWebAddress && !isTrusted {
+            decisionHandler(.cancel)
+            COWrapper.LOG_DBG("A new window's first load is a download from elsewhere, so it opens in the browser")
+            openInBrowserAndClose(url)
             return
         }
 
-        COWrapper.LOG_DBG("A new window's first load is a download, so it opens in the browser")
-        openInBrowserAndClose(url)
+        if !isTrusted {
+            COWrapper.LOG_ERR("A download was refused: it is not from the account's site or the editor")
+            decisionHandler(.cancel)
+            return
+        }
+
+        closesAfterDownload = isFirstLoad
+        decisionHandler(.download)
+    }
+
+    private func isAccountOrEditor(_ origin: String?) -> Bool {
+        let editorOrigin = editorFormUrl.flatMap { Self.origin(of: $0) }
+        return origin != nil && (origin == integratorOrigin || origin == editorOrigin)
     }
 
     // An attachment, or a type that WebKit cannot show.
     fileprivate static func isDownload(_ response: WKNavigationResponse) -> Bool {
         let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition") ?? ""
         return disposition.lowercased().hasPrefix("attachment") || !response.canShowMIMEType
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+        downloads.insert(ObjectIdentifier(download))
+    }
+
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        download.delegate = self
+        downloads.insert(ObjectIdentifier(download))
+    }
+
+    // A download is a new request, so an NTLM server asks for the login again.
+    func download(_ download: WKDownload, didReceive challenge: URLAuthenticationChallenge,
+                  completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        webView(webView, didReceive: challenge, completionHandler: completionHandler)
+    }
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
+                  completionHandler: @escaping (URL?) -> Void) {
+        if isSaveDialogOpen {
+            COWrapper.LOG_ERR("A download was refused: a save dialog is open")
+            _ = takeDownloadTarget(download)
+            completionHandler(nil)
+            closeAfterDownload()
+            return
+        }
+
+        if Date() < downloadsPausedUntil {
+            COWrapper.LOG_ERR("A download was refused: it came soon after a cancelled one")
+            _ = takeDownloadTarget(download)
+            completionHandler(nil)
+            closeAfterDownload()
+            return
+        }
+
+        guard let window, !isClosed else {
+            COWrapper.LOG_ERR("A download was refused: the account window is closed")
+            _ = takeDownloadTarget(download)
+            completionHandler(nil)
+            return
+        }
+
+        // The suggested name holds no control or format characters, and no leading dot.
+        var name = (suggestedFilename as NSString).lastPathComponent
+        name = name.replacingOccurrences(of: "[\\p{Cc}\\p{Cf}]", with: "_", options: .regularExpression)
+        name = name.replacingOccurrences(of: "^[.\\s]+", with: "", options: .regularExpression)
+        if name.isEmpty {
+            name = "download"
+        }
+
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name
+        panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+
+        isSaveDialogOpen = true
+        panel.beginSheetModal(for: window) { response in
+            self.isSaveDialogOpen = false
+            guard response == .OK, let target = panel.url else {
+                COWrapper.LOG_DBG("The save dialog of a download was cancelled")
+                _ = self.takeDownloadTarget(download)
+                self.downloadsPausedUntil = Date() + Self.downloadPauseSeconds
+                completionHandler(nil)
+                self.closeAfterDownload()
+                return
+            }
+
+            // WebKit writes to a file that does not exist yet, and a failed download keeps the
+            // file that the user chose to replace.
+            let temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            self.downloadTargets[ObjectIdentifier(download)] = (temporary, target)
+            COWrapper.LOG_DBG("A download is saved where the user picked")
+            completionHandler(temporary)
+        }
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let (temporary, target) = takeDownloadTarget(download) else {
+            COWrapper.LOG_ERR("A download finished without a place to save it")
+            closeAfterDownload()
+            return
+        }
+
+        // replaceItemAt keeps the old file when it fails, and the box then says so.
+        do {
+            if FileManager.default.fileExists(atPath: target.path) {
+                _ = try FileManager.default.replaceItemAt(target, withItemAt: temporary)
+            } else {
+                try FileManager.default.moveItem(at: temporary, to: target)
+            }
+
+            COWrapper.LOG_DBG("A download was saved")
+            closeAfterDownload()
+        } catch {
+            COWrapper.LOG_ERR("A download was not saved to the chosen file: error \((error as NSError).code)")
+            try? FileManager.default.removeItem(at: temporary)
+            showDownloadFailed(target.lastPathComponent, error: error)
+        }
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        let paths = takeDownloadTarget(download)
+        let nsError = error as NSError
+        let isCancelled = nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled
+        if let (temporary, _) = paths {
+            try? FileManager.default.removeItem(at: temporary)
+        }
+
+        if isCancelled {
+            COWrapper.LOG_DBG("A download was cancelled")
+            closeAfterDownload()
+            return
+        }
+
+        guard let (_, target) = paths else {
+            COWrapper.LOG_ERR("A download failed before it had a place: error \(nsError.code)")
+            closeAfterDownload()
+            return
+        }
+
+        COWrapper.LOG_ERR("A download failed: error \(nsError.code)")
+        showDownloadFailed(target.lastPathComponent, error: error)
+    }
+
+    // A closed window stays in memory only until its last download ends.
+    private func takeDownloadTarget(_ download: WKDownload) -> (URL, URL)? {
+        let paths = downloadTargets.removeValue(forKey: ObjectIdentifier(download))
+        downloads.remove(ObjectIdentifier(download))
+        if downloads.isEmpty {
+            Self.closedWithDownloads.removeAll { $0 === self }
+        }
+
+        return paths
+    }
+
+    // A new window that was only a download closes once the user dismissed the box.
+    private func showDownloadFailed(_ name: String, error: Error) {
+        if isClosed {
+            COWrapper.LOG_DBG("The failed download was not shown: its window is closed")
+            closeAfterDownload()
+            return
+        }
+
+        let title = NSLocalizedString(
+            "Download failed",
+            comment: "Title of the alert when a download from a cloud account window fails"
+        )
+        let format = NSLocalizedString(
+            "%1$@ could not be downloaded. %2$@",
+            comment: "Alert when a download from a cloud account window fails; %1$@ is the file name, %2$@ the reason macOS gives"
+        )
+        let text = String(format: format, name, error.localizedDescription)
+        showReason(title: title, text: text, then: closeAfterDownload)
+    }
+
+    private func closeAfterDownload() {
+        if !closesAfterDownload {
+            return
+        }
+
+        closesAfterDownload = false
+        COWrapper.LOG_DBG("A new window whose first load was a download closes")
+        close()
     }
 
     // As in a browser, only a window that a page opened closes on window.close.
