@@ -24,6 +24,7 @@
 #include <queryparam.hxx>
 #include <filterentries.hxx>
 #include <queryentry.hxx>
+#include <vcl/idle.hxx>
 
 #include <memory>
 #include <deque>
@@ -118,6 +119,7 @@ private:
     std::unique_ptr<weld::Container> m_xConditions;
     std::unique_ptr<weld::ScrolledWindow> m_xScrollBar;
     std::unique_ptr<weld::Button> m_xBtnAddCondition;
+    Idle maScrollToEndIdle;
     /// Row i shows the query entry i of theQueryData.
     std::vector<std::unique_ptr<ScFilterConditionRow>> maRows;
     std::unique_ptr<weld::Expander> m_xExpander;
@@ -177,6 +179,7 @@ private:
     DECL_LINK( BtnRemoveHdl, weld::Button&, void );
     DECL_LINK( EndDlgHdl,    weld::Button&, void );
     DECL_LINK( BtnAddConditionHdl, weld::Button&, void );
+    DECL_LINK( ScrollToEndHdl, Timer*, void );
     DECL_LINK( MoreExpandedHdl, weld::Expander&, void );
 
     // Hack: RefInput control
