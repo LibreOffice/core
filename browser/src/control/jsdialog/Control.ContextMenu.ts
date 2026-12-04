@@ -61,6 +61,11 @@ class ContextMenuControl extends JSControl {
 		kind: string;
 	}> = [];
 	public hasContextMenu: boolean = false;
+	/// The fingers on the screen, as the last touch event counted them.
+	private _fingersDown: number = 0;
+	/// The menu for the mobile wizard that waits until the last finger is lifted; null where none
+	/// waits.
+	private _waitingMenu: any = null;
 
 	constructor(options?: Record<string, any>) {
 		super(options);
@@ -78,7 +83,35 @@ class ContextMenuControl extends JSControl {
 		map.on('mouseup', this._onMouseUp, this);
 		map.on('keydown', this._onKeyDown, this);
 		map.on('closepopups', this._onClosePopup, this);
+
+		const followTheFingers = (event: Event) =>
+			this._followTheFingers(event as TouchEvent);
+		for (const type of ['touchstart', 'touchend', 'touchcancel'])
+			document.addEventListener(type, followTheFingers, {
+				capture: true,
+				passive: true,
+			});
 		return null;
+	}
+
+	/*
+		Counts the fingers on the screen at every touch, before anything else handles it. Once the
+		last finger is lifted, the menu that waits for that is shown in the wizard, in a layouting
+		task, after the touch has reached the document.
+	*/
+	private _followTheFingers(event: TouchEvent): void {
+		this._fingersDown = event.touches.length;
+		if (this._fingersDown > 0 || !this._waitingMenu) return;
+		const menuData = this._waitingMenu;
+		this._waitingMenu = null;
+		app.layoutingService.appendLayoutingTask(() =>
+			this._showInTheWizard(menuData),
+		);
+	}
+
+	private _showInTheWizard(menuData: any): void {
+		window.contextMenuWizard = true;
+		this._map?.fire('mobilewizard', { data: menuData });
 	}
 
 	private _onClosePopup() {
@@ -161,7 +194,6 @@ class ContextMenuControl extends JSControl {
 		}
 
 		if (window.mode.isSmallScreenDevice()) {
-			window.contextMenuWizard = true;
 			const insertCommentEntry = contextMenu['.uno:InsertAnnotation'];
 			if (insertCommentEntry && typeof insertCommentEntry !== 'string')
 				insertCommentEntry.callback = () => app.map.insertComment();
@@ -175,7 +207,11 @@ class ContextMenuControl extends JSControl {
 					true,
 					'',
 				);
-			map.fire('mobilewizard', { data: menuData });
+			// The wizard takes the lower part of the screen, and the document moves and shrinks for
+			// it. While a finger is on the screen, the wizard waits until the finger is lifted, so
+			// the long press that asked for the menu ends where it began on the document.
+			if (this._fingersDown > 0) this._waitingMenu = menuData;
+			else this._showInTheWizard(menuData);
 		} else {
 			this._addMenu(contextMenu, keyboardInvoked);
 			$('#' + this._menuPosID).focus();
