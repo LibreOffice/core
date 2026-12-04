@@ -22,7 +22,6 @@
 
 #ifndef _WIN32
 #include <cerrno>
-#include <cstring>
 
 #include <sys/stat.h>
 #endif
@@ -71,7 +70,7 @@ inline LinkAction localFileAction(const std::string& path)
     if (lstat(path.c_str(), &st) != 0)
     {
         const int error = errno;
-        LOG_WRN("link: not opened: " << path << ": " << std::strerror(error));
+        LOG_WRN_ERRNO(error, "link: not opened: " << path);
         // A sandboxed app may not read a file that the user did not pick.
         return error == ENOENT || error == ENOTDIR ? LinkAction::Refuse : LinkAction::Reveal;
     }

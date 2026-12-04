@@ -182,7 +182,7 @@ int spawnProcess(const std::string& cmd, const StringVector& args)
     const int error = posix_spawn(&pid, params[0], nullptr, nullptr, params.data(), environ);
     if (error != 0)
     {
-        LOG_ERR("Failed to spawn '" << cmd << "': " << std::strerror(error));
+        LOG_ERR_ERRNO(error, "Failed to spawn '" << cmd << '\'');
         return -1;
     }
 
