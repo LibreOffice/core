@@ -633,11 +633,11 @@
           "dest-filename": "libodfgen-0.1.9.tar.xz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libpagemaker-0.0.4.tar.xz",
-          "sha256": "66adacd705a7d19895e08eac46d1e851332adf2e736c566bef1164e7a442519d",
+          "url": "https://gerrit.collaboraoffice.com/src/libpagemaker-0.0.5.tar.xz",
+          "sha256": "6411553abd9fc717a2ef3c62ac2e44b53eb3de59d2e86cd76fe1fea1185e7d84",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libpagemaker-0.0.4.tar.xz"
+          "dest-filename": "libpagemaker-0.0.5.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/librevenge-0.0.6.tar.bz2",
