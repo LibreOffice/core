@@ -47,6 +47,19 @@ final class DocumentController: NSDocumentController {
      */
     private static var backstageWindowController: NSWindowController?
 
+    // As on Qt: most of the screen, wide enough for the full notebookbar where it fits.
+    // On a screen smaller than the floor, the window takes the screen's size.
+    private static func backstageSize() -> NSSize {
+        let fraction = NSSize(width: 0.85, height: 0.8)
+        let floor = NSSize(width: 800, height: 600)
+        let ceiling = NSSize(width: 1760, height: 1200)
+        let screen = NSScreen.main?.visibleFrame.size ?? floor
+
+        let width = min(max(screen.width * fraction.width, floor.width), min(ceiling.width, screen.width))
+        let height = min(max(screen.height * fraction.height, floor.height), min(ceiling.height, screen.height))
+        return NSSize(width: width, height: height)
+    }
+
     /**
      * One place to decide if we should quit the app on losing focus.
      */
@@ -247,8 +260,9 @@ final class DocumentController: NSDocumentController {
         // Simple titled window for the web view
         let w = NSWindow(contentViewController: vc)
         w.title = AppDelegate.getAppName() // FIXME anything more?
-        w.styleMask = [.titled, .closable, .miniaturizable]
-        w.setContentSize(NSSize(width: 1000, height: 640))
+        w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        w.setContentSize(Self.backstageSize())
+        w.contentMinSize = NSSize(width: 600, height: 450)
         w.setAccessibilityIdentifier("CODA.BackstageWindow")
         w.center()
 
