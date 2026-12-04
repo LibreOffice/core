@@ -161,13 +161,44 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		const entryId = this._caretPositionIn(target)?.objectId;
 		if (entryId === undefined) return null;
 		const partId = target.tree.data.partId;
+		const editedId = this._editedObjectOf(partId, entryId);
+		if (hitId === entryId || hitId === editedId)
+			return this._mayHoldTheCaret(partId, entryId, hitId, x, y) ?
+					{ target, entryId }
+				:	null;
+		// The engine asks the edited text before any object, see SdrView::PickAnything, so
+		// a press in the box of the entry or of the edited object is in the text, even
+		// where it hits no object or another one. In a table only the box of the entry
+		// counts, since the table spans every cell.
+		const objects = this._cache.get(partId)?.objects;
+		const isTable =
+			objects?.get(editedId)?.objectKind === ImpressVectorManager.tableKind;
+		const inside = (isTable ? [entryId] : [entryId, editedId]).some(
+			(id) => ImpressVectorManager._boxHolds(objects?.get(id), x, y) === true,
+		);
+		return inside ? { target, entryId } : null;
+	}
+
+	// Whether (x, y), in document twips, lies in the box that the object paints into.
+	// Undefined for an object that paints nothing and so has no box.
+	private static _boxHolds(
+		object: cool.SlideObject | undefined,
+		x: number,
+		y: number,
+	): boolean | undefined {
 		if (
-			hitId === undefined ||
-			(hitId !== entryId && hitId !== this._editedObjectOf(partId, entryId)) ||
-			!this._mayHoldTheCaret(partId, entryId, hitId, x, y)
+			object?.x === undefined ||
+			object.y === undefined ||
+			object.width === undefined ||
+			object.height === undefined
 		)
-			return null;
-		return { target, entryId };
+			return undefined;
+		return (
+			x >= object.x &&
+			x <= object.x + object.width &&
+			y >= object.y &&
+			y <= object.y + object.height
+		);
 	}
 
 	// The objectKind of a table, the value of SdrObjKind::Table in the engine.
@@ -232,15 +263,8 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			return false;
 		const textId =
 			endedHere && viewId !== undefined ? cool.textEditEntryId(viewId) : hitId;
-		const left = object.x ?? -Infinity;
-		const top = object.y ?? -Infinity;
-		if (
-			x < left ||
-			y < top ||
-			x > left + (object.width ?? Infinity) ||
-			y > top + (object.height ?? Infinity)
-		)
-			return false;
+		// Without a box, the lines of the text alone tell where it is.
+		if (ImpressVectorManager._boxHolds(object, x, y) === false) return false;
 		return this._nearTextOf(data, textId, x, y) === true;
 	}
 
@@ -510,11 +534,9 @@ class ImpressVectorManager extends VectorPartManagerBase {
 				this._nearTextOf(data, entryId, x, y)
 			:	undefined;
 		if (!entry || !object || near === undefined) return true;
+		// Without a box, the lines of the text alone tell where it is.
 		const contains = (box: cool.SlideObject) =>
-			x >= (box.x ?? -Infinity) &&
-			y >= (box.y ?? -Infinity) &&
-			x <= (box.x ?? 0) + (box.width ?? Infinity) &&
-			y <= (box.y ?? 0) + (box.height ?? Infinity);
+			ImpressVectorManager._boxHolds(box, x, y) !== false;
 		return near && (contains(object) || contains(entry));
 	}
 
@@ -704,20 +726,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			objects.get(hitId)?.objectKind !== ImpressVectorManager.tableKind
 		)
 			return true;
-		const text = objects.get(entryId);
-		if (
-			text?.x === undefined ||
-			text.y === undefined ||
-			text.width === undefined ||
-			text.height === undefined
-		)
-			return false;
-		return (
-			x >= text.x &&
-			x <= text.x + text.width &&
-			y >= text.y &&
-			y <= text.y + text.height
-		);
+		return ImpressVectorManager._boxHolds(objects.get(entryId), x, y) === true;
 	}
 
 	/// The edited object: the parent of the entry of a running edit, or the entry itself.

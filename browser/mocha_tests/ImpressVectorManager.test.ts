@@ -4070,7 +4070,7 @@ describe('ImpressVectorManager', function () {
 				nodeassert.deepStrictEqual(sent, []);
 			});
 
-			it('leaves a click on another object to the server', function () {
+			it('leaves a click on another object outside the edited text to the server', function () {
 				const manager = managerWith('Hi');
 				nodeassert.strictEqual(manager.placeCaretAt(1120, 1950, 9), false);
 				nodeassert.deepStrictEqual(app.file.textCursor.logical, {
@@ -4109,6 +4109,101 @@ describe('ImpressVectorManager', function () {
 					paragraph: 0,
 					index: 1,
 				});
+			});
+
+			// An edited object of that kind with its box, and the entry of its edit holding
+			// "Hi".
+			function editOf(objectKind: number): ImpressVectorManager {
+				const manager = new TestManager();
+				manager.handleVectorPrimitivesResponse({
+					partId: 'S0',
+					version: 1,
+					objects: [
+						{
+							id: 7,
+							primitives: [],
+							textEdit: true,
+							objectKind,
+							x: 900,
+							y: 1600,
+							width: 2000,
+							height: 800,
+						},
+						{
+							...textBox('Hi'),
+							kind: 'texteditoverlay',
+							viewId: 0,
+							parent: 7,
+							x: 1000,
+							y: 1700,
+							width: 300,
+							height: 450,
+						},
+					],
+				});
+				return manager;
+			}
+
+			it('selects text by a drag that starts where the edited object has no fill to hit', function () {
+				const manager = editOf(33);
+				nodeassert.ok(manager.startTextDrag(1020, 1950, undefined));
+				manager.dragTextTo(1900, 1950);
+				manager.endTextDrag();
+				nodeassert.deepStrictEqual(app.file.textCursor.anchor, {
+					paragraph: 0,
+					index: 0,
+				});
+				nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+					paragraph: 0,
+					index: 2,
+				});
+			});
+
+			it('puts the caret where a click that hits no object lands in the box of the edited object', function () {
+				const manager = editOf(33);
+				nodeassert.ok(manager.placeCaretAt(1120, 1950, undefined));
+				nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+					paragraph: 0,
+					index: 1,
+				});
+				// Right of the text, inside the box of the object.
+				nodeassert.ok(manager.placeCaretAt(1500, 1950, undefined));
+				nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+					paragraph: 0,
+					index: 2,
+				});
+			});
+
+			it('leaves a click that hits no object outside the box of the edited object to the server', function () {
+				const manager = editOf(33);
+				nodeassert.strictEqual(
+					manager.placeCaretAt(850, 1950, undefined),
+					false,
+				);
+				nodeassert.strictEqual(
+					manager.startTextDrag(850, 1950, undefined),
+					false,
+				);
+			});
+
+			it('puts the caret in the edited text for a click on an object that lies in front of it', function () {
+				const manager = editOf(33);
+				nodeassert.ok(manager.placeCaretAt(1120, 1950, 9));
+				nodeassert.deepStrictEqual(app.file.textCursor.logical, {
+					paragraph: 0,
+					index: 1,
+				});
+				// Outside the box of the edited object.
+				nodeassert.strictEqual(manager.placeCaretAt(850, 1950, 9), false);
+			});
+
+			it('leaves a click that hits no object beside the edited cell of a table to the server', function () {
+				const manager = editOf(35);
+				nodeassert.strictEqual(
+					manager.placeCaretAt(1500, 1950, undefined),
+					false,
+				);
+				nodeassert.ok(manager.placeCaretAt(1120, 1950, undefined));
 			});
 
 			it('selects text with Shift and an arrow, and tells the server the selection with the caret', function () {
