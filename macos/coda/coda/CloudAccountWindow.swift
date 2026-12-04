@@ -1064,6 +1064,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         let controller = CloudAccountWindow(accountId: accountId, integratorOrigin: integratorOrigin, configuration: configuration)
         controller.isNewWindow = true
         controller.openedEmpty = openedEmpty
+        controller.signInProvider = signInProvider
         Self.openWindows.append(controller)
         controller.showWindow(nil)
         return controller.webView
