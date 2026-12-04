@@ -909,13 +909,15 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         }
 
         let isSignIn = COWrapper.isSignInRequest(url.absoluteString, accountOrigin: integratorOrigin ?? "")
-        // A page on the account's site starts the first load of a window it opened.
         let source = navigationAction.sourceFrame
         let sourceOrigin = Self.origin(of: source.securityOrigin)
         let isMainFrameLoad = source.isMainFrame && source.webView === webView
+        // A page on the account's site starts the first load of a window it opened.
         let isOpenerOnSite = isNewWindow && !hasShownPage && sourceOrigin != nil && sourceOrigin == integratorOrigin
         let isLoadOfThisWindow = isMainFrameLoad || isOpenerOnSite
-        if isSignIn && !isWithinSite && isLoadingProvisionally && isLoadOfThisWindow {
+        let isSignInRedirect = isSignIn && !isWithinSite && isLoadingProvisionally && isLoadOfThisWindow
+        let isProvider = signInProvider != nil && targetOrigin == signInProvider
+        if isSignInRedirect || isProvider {
             decisionHandler(.cancel)
             COWrapper.LOG_DBG("A sign-in on another site opens in a sign-in window")
             openSignInWindow(url)
