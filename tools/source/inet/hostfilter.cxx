@@ -385,6 +385,12 @@ bool HostFilter::isOutsideScope(std::u16string_view url)
     {
         return false;
     }
+    // A factory URL only creates an empty document, and reads nothing:
+    if (url.starts_with(u"private:factory/"))
+    {
+        return false;
+    }
+
     INetURLObject const object(url);
     if (object.GetProtocol() != INetProtocol::Http && object.GetProtocol() != INetProtocol::Https)
     {
