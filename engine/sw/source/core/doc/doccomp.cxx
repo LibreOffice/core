@@ -127,6 +127,12 @@ private:
 
     std::unique_ptr<SwPaM> m_pInsertRing, m_pDelRing;
 
+    /// Whether the section is a copy of an old section that the comparison made, so its text is
+    /// in the old document only.
+    bool m_bCopyOfOld = false;
+    /// The ranges of the text of a copy of an old section.
+    vector<std::unique_ptr<SwPaM>> m_aCopyOfOldRanges;
+
     static SwNodeOffset PrevIdx( const SwNode* pNd );
     static SwNodeOffset NextIdx( const SwNode* pNd );
 
@@ -203,6 +209,11 @@ public:
     /// Records all the text of the section as inserted, for a section that the other document
     /// lacks. Returns false when the section has no text.
     bool ShowAllInserted();
+    /// Records all the text of the section as deleted, for a copy of an old section. Returns
+    /// false when the section has no text.
+    bool ShowAllDeleted();
+    void SetCopyOfOld() { m_bCopyOfOld = true; }
+    bool IsCopyOfOld() const { return m_bCopyOfOld; }
     void ShowDelete( const CompareData& rData, sal_uLong nStt,
                                 sal_uLong nEnd, sal_uLong nInsPos );
     void CheckForChangesInLine( const CompareData& rData,
@@ -250,6 +261,9 @@ public:
                            o3tl::sorted_vector<const SwTextFootnote*>* pInsertedNotes );
 
 private:
+    // The runs of consecutive paragraphs of the section, each from its first paragraph to its
+    // last paragraph with text.
+    vector<std::pair<const SwTextNode*, const SwTextNode*>> GetTextRuns();
     // Moves the end of a range off the end node of the section.
     void KeepRangeInSection( SwPaM& rPaM );
     // Adjusts the ranges of this comparison and of its cells before they become redlines.
@@ -1963,25 +1977,19 @@ void CompareData::ShowInsert( sal_uLong nStt, sal_uLong nEnd )
     // #i65201#: These SwPaMs are calculated smaller than needed, see comment below
 }
 
-bool CompareData::ShowAllInserted()
+vector<std::pair<const SwTextNode*, const SwTextNode*>> CompareData::GetTextRuns()
 {
-    // One range covers each run of consecutive paragraphs and ends at the end of the last one with
-    // text. So the start and end nodes of tables split the ranges, and each range starts and ends
-    // in a paragraph.
+    // The start and end nodes of tables split the runs, so each run starts and ends in a
+    // paragraph.
     const SwNodes& rNodes = m_rDoc.GetNodes();
     const SwNode& rEnd = GetEndOfContent();
-    bool bShown = false;
+    vector<std::pair<const SwTextNode*, const SwTextNode*>> aRuns;
     const SwTextNode* pRunStart = nullptr;
     const SwTextNode* pRunEnd = nullptr;
     auto addRun = [&]()
     {
         if (pRunStart && pRunEnd)
-        {
-            SwPaM* pTmp = new SwPaM(*pRunStart, 0, *pRunEnd, pRunEnd->Len(), m_pInsertRing.get());
-            if (!m_pInsertRing)
-                m_pInsertRing.reset(pTmp);
-            bShown = true;
-        }
+            aRuns.emplace_back(pRunStart, pRunEnd);
         pRunStart = nullptr;
         pRunEnd = nullptr;
     };
@@ -1999,7 +2007,28 @@ bool CompareData::ShowAllInserted()
             pRunEnd = pTextNode;
     }
     addRun();
-    return bShown;
+    return aRuns;
+}
+
+bool CompareData::ShowAllInserted()
+{
+    const vector<std::pair<const SwTextNode*, const SwTextNode*>> aRuns = GetTextRuns();
+    for (const auto& [pRunStart, pRunEnd] : aRuns)
+    {
+        SwPaM* pTmp = new SwPaM(*pRunStart, 0, *pRunEnd, pRunEnd->Len(), m_pInsertRing.get());
+        if (!m_pInsertRing)
+            m_pInsertRing.reset(pTmp);
+    }
+    return !aRuns.empty();
+}
+
+bool CompareData::ShowAllDeleted()
+{
+    const vector<std::pair<const SwTextNode*, const SwTextNode*>> aRuns = GetTextRuns();
+    for (const auto& [pRunStart, pRunEnd] : aRuns)
+        m_aCopyOfOldRanges.push_back(
+            std::make_unique<SwPaM>(*pRunStart, 0, *pRunEnd, pRunEnd->Len()));
+    return !aRuns.empty();
 }
 
 void CompareData::ShowDelete(
@@ -2987,6 +3016,20 @@ void CompareData::SetRedlinesToDoc( bool bUseDocInfo,
             new SwRangeRedline( aDeleteData, *pTmp ), true );
     }
 
+    // The copy of an old section is in this document already, so its text only gets the tracked
+    // deletion, and undo only takes the tracked deletion away.
+    for (const auto& pRange : m_aCopyOfOldRanges)
+    {
+        if (IDocumentRedlineAccess::AppendResult::APPENDED
+                == m_rDoc.getIDocumentRedlineAccess().AppendRedline(
+                    new SwRangeRedline(aDeleteData, *pRange), true)
+            && m_rDoc.GetIDocumentUndoRedo().DoesUndo())
+        {
+            m_rDoc.GetIDocumentUndoRedo().AppendUndo(
+                std::make_unique<SwUndoCompDoc>(*pRange, aDeleteData));
+        }
+    }
+
     for (const auto& pRange : aRowInserts)
         aInserts.push_back(pRange.get());
     auto aByStart = [](const SwPaM* pA, const SwPaM* pB) { return *pA->Start() < *pB->Start(); };
@@ -3485,19 +3528,26 @@ namespace
 
     // Pairs old notes with new notes whose anchors were deleted and inserted at the same place.
     // Notes with the same text match, and between two matches the notes are paired in order
-    // when there are as many old notes as new ones.
+    // when there are as many old notes as new ones. rSrcCopies are the copies of rSrcNotes in
+    // rDestDoc. The text of a note that is not paired is tracked as a whole: as inserted for a new
+    // note, and as deleted for the copy of an old note.
     void addReplacedNoteComparators(Comparators& rComparisons, SwDoc& rSrcDoc,
-                                    const vector<const SwNodeIndex*>& rSrcNotes, SwDoc& rDestDoc,
+                                    const vector<const SwNodeIndex*>& rSrcNotes,
+                                    const vector<const SwNodeIndex*>& rSrcCopies, SwDoc& rDestDoc,
                                     const vector<const SwNodeIndex*>& rDestNotes)
     {
-        if (rSrcNotes.empty() || rDestNotes.empty())
-            return;
         NoteArrayComparator aCmp(rSrcNotes, rDestNotes);
         const int nMinLen = std::min(aCmp.GetLen1(), aCmp.GetLen2());
         std::unique_ptr<int[]> pLcs1(new int[nMinLen]);
         std::unique_ptr<int[]> pLcs2(new int[nMinLen]);
-        LgstCommonSubseq aSubseq(aCmp);
-        const int nLcsLen = aSubseq.Find(pLcs1.get(), pLcs2.get());
+        const int nLcsLen = nMinLen ? LgstCommonSubseq(aCmp).Find(pLcs1.get(), pLcs2.get()) : 0;
+        auto addWholeNote = [&](const SwNodeIndex& rNote, bool bCopyOfOld)
+        {
+            auto pData = std::make_shared<CompareSectionText>(rDestDoc, rNote.GetNode());
+            if (bCopyOfOld)
+                pData->SetCopyOfOld();
+            rComparisons.emplace_back(nullptr, pData);
+        };
         int nStt1 = 0, nStt2 = 0;
         for (int i = 0; i <= nLcsLen; ++i)
         {
@@ -3508,6 +3558,13 @@ namespace
                 for (int j = 0; j < nEnd1 - nStt1; ++j)
                     addSectionComparator(rComparisons, rSrcDoc, *rSrcNotes[nStt1 + j], rDestDoc,
                                          *rDestNotes[nStt2 + j]);
+            }
+            else
+            {
+                for (int j = nStt1; j < nEnd1; ++j)
+                    addWholeNote(*rSrcCopies[j], /*bCopyOfOld=*/true);
+                for (int j = nStt2; j < nEnd2; ++j)
+                    addWholeNote(*rDestNotes[j], /*bCopyOfOld=*/false);
             }
             nStt1 = nEnd1 + 1;
             nStt2 = nEnd2 + 1;
@@ -3554,7 +3611,7 @@ namespace
             }
 
             // The notes since the last kept anchor whose anchors are deleted or inserted.
-            vector<const SwNodeIndex*> aDeletedNotes, aInsertedNotes;
+            vector<const SwNodeIndex*> aDeletedNotes, aDeletedCopies, aInsertedNotes;
             size_t nSrc = 0;
             for (size_t i = 0; i <= aDestNotes.size(); ++i)
             {
@@ -3568,11 +3625,13 @@ namespace
                 if (eType == RedlineType::Delete)
                 {
                     aDeletedNotes.push_back(aSrcNotes[nSrc++]->GetStartNode());
+                    aDeletedCopies.push_back(aDestNotes[i]->GetStartNode());
                     continue;
                 }
-                addReplacedNoteComparators(aComparisons, rSrcDoc, aDeletedNotes, rDestDoc,
-                                           aInsertedNotes);
+                addReplacedNoteComparators(aComparisons, rSrcDoc, aDeletedNotes, aDeletedCopies,
+                                           rDestDoc, aInsertedNotes);
                 aDeletedNotes.clear();
+                aDeletedCopies.clear();
                 aInsertedNotes.clear();
                 if (i < aDestNotes.size())
                     addSectionComparator(aComparisons, rSrcDoc, *aSrcNotes[nSrc++]->GetStartNode(),
@@ -3638,10 +3697,11 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
         for (auto& a : rComparisons)
         {
             CompareData& rD1 = *a.second;
-            // Without an old section, all the text of the new section is inserted.
+            // Without an old section, all the text of the section is inserted, or deleted when the
+            // section is a copy of an old section.
             if (!a.first)
             {
-                if (rD1.ShowAllInserted())
+                if (rD1.IsCopyOfOld() ? rD1.ShowAllDeleted() : rD1.ShowAllInserted())
                     nDiffs |= 1;
                 continue;
             }

@@ -4792,6 +4792,72 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testUndoneCompareKeepsTrackedEmptyingOfHeade
     CPPUNIT_ASSERT(pDoc->GetPageDesc(0).GetMaster().GetHeader().IsActive());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsNotesInOneVersion)
+{
+    // Given a document with a footnote and an endnote that an older version lacks, and without a
+    // footnote that the older version has. A footnote that both versions have is between the added
+    // and the removed footnote, so neither of them is paired with the other:
+    createSwDoc("compare-note-in-one-version-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+
+    // When comparing it with the older version:
+    compareWith(u"compare-note-in-one-version-old.fodt");
+
+    // Then the text of each added note is tracked as inserted, and the text of the removed note
+    // as deleted:
+    std::map<OUString, OUString> aNoteRedlines;
+    for (const SwRangeRedline* pRedline : pDoc->getIDocumentRedlineAccess().GetRedlineTable())
+    {
+        if (pRedline->Start()->GetNode().FindFootnoteStartNode())
+            aNoteRedlines[pRedline->GetText()] = SwRedlineTypeToOUString(pRedline->GetType());
+    }
+    // Without the fix in place, this test would have failed with:
+    // - Expected: Insert
+    // - Actual  :
+    // i.e. only the anchor of the added footnote was tracked, not its text.
+    CPPUNIT_ASSERT_EQUAL(u"Insert"_ustr, aNoteRedlines[u"Added footnote"_ustr]);
+    CPPUNIT_ASSERT_EQUAL(u"Insert"_ustr, aNoteRedlines[u"Added endnote"_ustr]);
+    CPPUNIT_ASSERT_EQUAL(u"Delete"_ustr, aNoteRedlines[u"Removed footnote"_ustr]);
+    CPPUNIT_ASSERT(!aNoteRedlines.contains(u"Kept footnote"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsNotesInOneVersionAcceptReject)
+{
+    // Given a document with a footnote and an endnote that an older version lacks, and without a
+    // footnote that the older version has, compared with the older version:
+    createSwDoc("compare-note-in-one-version-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    compareWith(u"compare-note-in-one-version-old.fodt");
+    IDocumentRedlineAccess& rRedlineAccess = pDoc->getIDocumentRedlineAccess();
+    const SwRedlineTable::size_type nRedlines = rRedlineAccess.GetRedlineTable().size();
+    auto getNoteTexts = [pDoc]()
+    {
+        OUString aTexts;
+        for (const SwTextFootnote* pNote : pDoc->GetFootnoteIdxs())
+        {
+            const SwNodeIndex& rStart = *pNote->GetStartNode();
+            aTexts += rStart.GetNodes()[rStart.GetIndex() + 1]->GetTextNode()->GetText() + ";";
+        }
+        return aTexts;
+    };
+
+    // When accepting all changes:
+    rRedlineAccess.AcceptAllRedline(/*bAccept=*/true);
+
+    // Then the notes of the new version are left, with no tracked change:
+    CPPUNIT_ASSERT_EQUAL(u"Added footnote;Kept footnote;Added endnote;"_ustr, getNoteTexts());
+    CPPUNIT_ASSERT(rRedlineAccess.GetRedlineTable().empty());
+
+    // And when undoing that, the tracked changes are back:
+    pDoc->GetUndoManager().Undo();
+    CPPUNIT_ASSERT_EQUAL(nRedlines, rRedlineAccess.GetRedlineTable().size());
+
+    // And when rejecting all changes, the notes of the older version are left:
+    rRedlineAccess.AcceptAllRedline(/*bAccept=*/false);
+    CPPUNIT_ASSERT_EQUAL(u"Kept footnote;Removed footnote;"_ustr, getNoteTexts());
+    CPPUNIT_ASSERT(rRedlineAccess.GetRedlineTable().empty());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
