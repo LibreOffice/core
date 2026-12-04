@@ -6628,6 +6628,34 @@ static bool isAllowedFromEditorPage(const DocumentTab& account, const std::wstri
     return false;
 }
 
+// Ctrl+V, Ctrl+Shift+V or Shift+Insert, which the user pressed in an account window, lets the
+// pastes into the editor frame's document read the clipboard for a short time (page script cannot
+// send a key press that reaches native code):
+static void allowPasteOnPasteKey(
+    int accountTabId, ICoreWebView2AcceleratorKeyPressedEventArgs * args)
+{
+    COREWEBVIEW2_KEY_EVENT_KIND kind;
+    UINT key;
+    if (FAILED(args->get_KeyEventKind(&kind)) || FAILED(args->get_VirtualKey(&key))) {
+        return;
+    }
+    bool const isControl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+    bool const isShift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
+    bool const isAlt = (GetKeyState(VK_MENU) & 0x8000) != 0;
+    bool const isPasteKey = kind == COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN && !isAlt
+        && ((key == 'V' && isControl) || (key == VK_INSERT && isShift && !isControl));
+    if (!isPasteKey) {
+        return;
+    }
+    DocumentTab const * const account = findTab(accountTabId);
+    if (account == nullptr) {
+        return;
+    }
+    if (COKitDocument * const document = DocumentData::loadedKitDocument(account->appDocId)) {
+        document->allowPlatformPaste();
+    }
+}
+
 static void handleEditorFrameMessage(int accountTabId, ICoreWebView2Frame* sender,
                                      ICoreWebView2WebMessageReceivedEventArgs* args)
 {
@@ -8317,6 +8345,19 @@ static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, co
                                     const DocumentTab* account = findTab(accountTabId);
                                     if (account && account->isOpenedByPage)
                                         PostMessageW(account->hWnd, WM_CLOSE, 0, 0);
+                                    return S_OK;
+                                })
+                                .Get(),
+                            &token);
+
+                        account->webViewController->add_AcceleratorKeyPressed(
+                            Microsoft::WRL::Callback<
+                                ICoreWebView2AcceleratorKeyPressedEventHandler>(
+                                [accountTabId](
+                                    ICoreWebView2Controller*,
+                                    ICoreWebView2AcceleratorKeyPressedEventArgs* args) -> HRESULT
+                                {
+                                    allowPasteOnPasteKey(accountTabId, args);
                                     return S_OK;
                                 })
                                 .Get(),
