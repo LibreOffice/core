@@ -128,6 +128,92 @@ describe(['tagdesktop'], 'Line drawn from the Insert tab on a vector slide', fun
 		theItem('Bezier_Unfilled').should('not.have.class', 'selected');
 	});
 
+	it('The pressed Lines button, pressed again, ends the mode with nothing drawn.', function() {
+		var win = this.win;
+		theButton('Line').click();
+		waitForTheMode(win, true);
+		clickAt(win, 1701, 6237);
+		waitForTheMode(win, true);
+
+		theButton('Line').click();
+		waitForTheMode(win, false);
+		theItem('Line').should('not.have.class', 'selected');
+		cy.wrap(null).should(function() {
+			expect(geometry(win).heldByThePage(), 'objects of the slide').to.have.length(2);
+		});
+	});
+
+	// Sets three points of a curve with clicks, far enough apart that no two make a double click.
+	function setThreePoints(win) {
+		clickAt(win, 1701, 6237);
+		clickAt(win, 3402, 7938);
+		clickAt(win, 5103, 6237);
+		waitForTheMode(win, true);
+	}
+
+	it('The pressed Curves button, pressed again, makes the curve drawn.', function() {
+		var win = this.win;
+		theButton('Bezier_Unfilled').click();
+		waitForTheMode(win, true);
+		setThreePoints(win);
+
+		theButton('Bezier_Unfilled').click();
+		waitForTheMode(win, false);
+		cy.wrap(null).should(function() {
+			expect(geometry(win).heldByThePage(), 'objects of the slide').to.have.length(3);
+		});
+	});
+
+	// The bar of the mode, with what to do in the step one is at, and its Finish and Cancel buttons.
+	var bar = '#interaction-mode-bar';
+	function theStep() {
+		return cy.cGet(bar + ' .interaction-mode-step');
+	}
+	function theBarButton(text) {
+		return cy.cGet(bar + ' button').contains(text);
+	}
+
+	it('The bar says each step of a curve, and its Finish button makes the curve.', function() {
+		var win = this.win;
+		theButton('Bezier_Unfilled').click();
+		waitForTheMode(win, true);
+
+		// Nothing is drawn yet, so there is nothing to finish.
+		theStep().should('have.text', 'Tap or click where the first point goes.');
+		theBarButton('Finish').should('not.be.visible');
+		theBarButton('Cancel').should('be.visible');
+
+		setThreePoints(win);
+		theStep().should('contain.text', 'on the first point to close the shape');
+		theBarButton('Finish').should('be.visible').click();
+
+		waitForTheMode(win, false);
+		cy.cGet(bar).should('not.exist');
+		cy.wrap(null).should(function() {
+			expect(geometry(win).heldByThePage(), 'objects of the slide').to.have.length(3);
+		});
+	});
+
+	it('The bar says where the line starts and ends, and Cancel leaves with nothing drawn.',
+		function() {
+			var win = this.win;
+			theButton('Line').click();
+			waitForTheMode(win, true);
+			theStep().should('have.text', 'Tap or click where the line starts.');
+
+			clickAt(win, 1701, 6237);
+			theStep().should('have.text', 'Tap or click where the line ends.');
+			theBarButton('Finish').should('not.be.visible');
+
+			theBarButton('Cancel').click();
+			waitForTheMode(win, false);
+			cy.cGet(bar).should('not.exist');
+			theItem('Line').should('not.have.class', 'selected');
+			cy.wrap(null).should(function() {
+				expect(geometry(win).heldByThePage(), 'objects of the slide').to.have.length(2);
+			});
+		});
+
 	it('A click sets the start of the line and the next click sets its end.', function() {
 		var win = this.win;
 		cy.wrap(null).should(function() {

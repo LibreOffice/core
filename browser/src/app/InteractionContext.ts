@@ -132,6 +132,13 @@ interface InteractionContext {
 	whatIsLeft(selected: number[], groupsAbove: number[]): number[];
 }
 
+/// A step of a mode: the sentence that says what to do next, and whether finishing the mode now
+/// makes what is drawn.
+interface InteractionModeStep {
+	text: string;
+	canFinish: boolean;
+}
+
 /*
 	A context one is put into by choosing a tool, not by what is selected: creating an object by
 	a drag, for one. While it is on it takes every press, every movement of the mouse and every
@@ -156,6 +163,11 @@ interface InteractionMode extends InteractionContext {
 	dragCancelled(): void;
 	/// The mouse left the page.
 	mouseLeft(): void;
+	/// One is done with the mode: what is drawn so far is made, where it can be, and the mode
+	/// ends.
+	finish(): void;
+	/// The step one is at in the mode.
+	step(): InteractionModeStep;
 	/// The pointer to show over the page.
 	pointer(): string;
 	/// Draws what the mode shows over the page, into the section that lies over it.

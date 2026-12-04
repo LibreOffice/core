@@ -510,24 +510,33 @@ class PathEditing implements HandleSource {
 			weights.map((weight: cool.Point) => ({ from: at, to: weight })),
 		);
 
+		weights.forEach((weight: cool.Point) =>
+			PathEditing.paintHandle(context, 'weight', weight),
+		);
+		PathEditing.paintHandle(context, 'pathPoint', at);
+	}
+
+	/// Draws a handle of that kind at that point of the page, in twips, in the size configured for
+	/// handles.
+	public static paintHandle(
+		context: CanvasRenderingContext2D,
+		kind: HandleKind,
+		place: cool.Point,
+	): void {
 		context.save();
 		context.setTransform(1, 0, 0, 1, 0, 0);
 		context.lineWidth = 1;
-		const handle = (kind: HandleKind, place: cool.Point) => {
-			context.beginPath();
-			context.strokeStyle = HandleLook.outlineColour;
-			context.fillStyle = HandleLook.lay(
-				context,
-				kind,
-				new cool.SimplePoint(place.x, place.y),
-				0,
-			);
-			context.closePath();
-			context.fill();
-			context.stroke();
-		};
-		weights.forEach((weight: cool.Point) => handle('weight', weight));
-		handle('pathPoint', at);
+		context.beginPath();
+		context.strokeStyle = HandleLook.outlineColour;
+		context.fillStyle = HandleLook.lay(
+			context,
+			kind,
+			new cool.SimplePoint(place.x, place.y),
+			0,
+		);
+		context.closePath();
+		context.fill();
+		context.stroke();
 		context.restore();
 	}
 

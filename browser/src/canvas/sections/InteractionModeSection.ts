@@ -103,6 +103,7 @@ class InteractionModeSection extends WholePageSection {
 		const drawing = mode ?? InteractionModeSection.lastMode;
 		const needed = !!mode || !!drawing?.stillDraws();
 		InteractionModeSection.showThePointerEverywhere(mode);
+		InteractionModeBar.show(mode ? mode.step() : null);
 
 		let section = InteractionModeSection.section();
 		if (!needed) {
@@ -216,8 +217,11 @@ class InteractionModeSection extends WholePageSection {
 		this.containerObject.requestReDraw();
 	}
 
+	/// Draws what the mode shows, and shows the step it is at in the bar.
 	onDraw(): void {
-		const mode = Interaction.modeOn() ?? InteractionModeSection.lastMode;
+		const on = Interaction.modeOn();
+		if (on) InteractionModeBar.show(on.step());
+		const mode = on ?? InteractionModeSection.lastMode;
 		if (!mode) return;
 
 		mode.draw(this);

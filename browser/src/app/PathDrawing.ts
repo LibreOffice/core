@@ -20,6 +20,16 @@ interface PathDrawingKind {
 	freehand?: boolean;
 }
 
+/// How far a path being drawn is: the points set in the part being drawn, the parts ended,
+/// whether finishing now gives a path, and whether a press on the start point of the part closes
+/// it.
+interface PathDrawingProgress {
+	points: number;
+	parts: number;
+	canFinish: boolean;
+	closesOnTheStart: boolean;
+}
+
 /// What a step of drawing did: the path goes on, a part of it ended, the path is finished, or
 /// nothing is left of it.
 type PathDrawingOutcome = 'goesOn' | 'partEnded' | 'finished' | 'nothingLeft';
@@ -196,6 +206,27 @@ class PathDrawing {
 	/// start.
 	public beforeThePart(): boolean {
 		return this.points.length === 0;
+	}
+
+	/// The first point set of the part being drawn; null before it is set, and while a stroke is
+	/// drawn by hand.
+	public startOfThePart(): cool.Point | null {
+		if (this.stroke) return null;
+		const start = this.points[0];
+		return start ? new cool.Point(start.x, start.y) : null;
+	}
+
+	/// How far the path is drawn.
+	public progress(): PathDrawingProgress {
+		return {
+			points: this.points.length,
+			parts: this.parts.length,
+			canFinish: this.parts.length > 0 || this.enough(!!this.closing()),
+			closesOnTheStart:
+				this.closing() !== false &&
+				!this.startHeldOff &&
+				this.points.length >= 2,
+		};
 	}
 
 	/// The start point of the part where the next point lies on it, which would end the part;
@@ -395,11 +426,7 @@ class PathDrawing {
 		this.pulled = null;
 		this.pressedOnTheStart = false;
 		const count = this.points.length;
-		const curved = this.points.some(
-			(point: cool.ObjectPathPoint) =>
-				point.aheadX !== undefined || point.behindX !== undefined,
-		);
-		const enough = closed ? count >= 3 || (count === 2 && curved) : count >= 2;
+		const enough = this.enough(closed);
 		if (enough) {
 			if (!closed) {
 				delete this.points[0].behindX;
@@ -413,6 +440,17 @@ class PathDrawing {
 
 		if (!this.kind.multi) return enough ? 'finished' : 'nothingLeft';
 		return enough ? 'partEnded' : 'goesOn';
+	}
+
+	/// Whether the part being drawn has points enough to end it, closed or open: three, or two
+	/// with a curve between them where it closes; two where it stays open.
+	private enough(closed: boolean): boolean {
+		const count = this.points.length;
+		const curved = this.points.some(
+			(point: cool.ObjectPathPoint) =>
+				point.aheadX !== undefined || point.behindX !== undefined,
+		);
+		return closed ? count >= 3 || (count === 2 && curved) : count >= 2;
 	}
 
 	/// Takes back the last point, of the part before where the part being drawn has none, which

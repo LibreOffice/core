@@ -519,6 +519,7 @@ COOL_JS_LST =\
 	src/app/ClassicInteraction.ts \
 	src/app/TableContext.ts \
 	src/app/CreateContext.ts \
+	src/app/InteractionModeBar.tsx \
 	src/app/DragSelect.ts \
 	src/app/HandleTravel.ts \
 	src/app/GraphicSelectionMiddleware.ts \

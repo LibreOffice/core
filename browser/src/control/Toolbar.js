@@ -345,6 +345,10 @@ window.L.Map.include({
 		if (PageGridSettings.toggle(command))
 			return;
 
+		// the pressed button of a mode that is on finishes the mode
+		if ((!json || Object.keys(json).length === 0) && ClassicCreateContext.finishedBy(command))
+			return;
+
 		// a command ends a mode one was put into, as creating a shape by a drag
 		Interaction.leaveMode();
 

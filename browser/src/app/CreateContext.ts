@@ -42,7 +42,7 @@ abstract class ClassicCreateContext implements InteractionMode {
 	private sentWait: ReturnType<typeof setTimeout> | null = null;
 	/// What is found to snap to, drawn as lines.
 	private snap: SelectionSnap = new SelectionSnap();
-	/// A press anywhere outside the page ends the mode.
+	/// A press anywhere outside the page ends the mode, except on the buttons that finish it.
 	private pressedOutside: (event: PointerEvent) => void;
 	/// Where the mouse was last, in twips, as it came, and whether the button was down.
 	private lastAt: cool.Point | null = null;
@@ -61,8 +61,12 @@ abstract class ClassicCreateContext implements InteractionMode {
 		this.shape = shape;
 		this.part = app.map._docLayer._selectedPart;
 		this.pressedOutside = (event: PointerEvent) => {
-			if (event.target !== document.getElementById('document-canvas'))
-				Interaction.leaveMode();
+			const target = event.target;
+			if (target === document.getElementById('document-canvas')) return;
+			// a click on the bar of the mode, or on a button that offers the kind, is left to the
+			// button, which finishes the mode or leaves it
+			if (target instanceof Element && target.closest(this.finishers())) return;
+			Interaction.leaveMode();
 		};
 		document.addEventListener('pointerdown', this.pressedOutside, true);
 	}
@@ -114,6 +118,31 @@ abstract class ClassicCreateContext implements InteractionMode {
 	/// The commands of the toolbar buttons whose menus offer the kind; empty where none does.
 	protected offeredBy(): string[] {
 		return [];
+	}
+
+	/*
+		While a mode is on, the command of a button that offers its kind comes from a press of that
+		button, which shows pressed. The command finishes the mode, as a press turns a switch off.
+		Answers whether it finished the mode.
+	*/
+	public static finishedBy(command: string): boolean {
+		const mode = Interaction.modeOn();
+		if (!(mode instanceof ClassicCreateContext)) return false;
+		if (mode.offeredBy().indexOf(command) < 0) return false;
+		mode.finish();
+		return true;
+	}
+
+	/// The elements whose click finishes the mode, as a selector: the bar of the mode with its
+	/// buttons, and the buttons that offer the kind, whose classes are named from their commands.
+	private finishers(): string {
+		return ['#' + InteractionModeBar.id]
+			.concat(
+				this.offeredBy().map(
+					(command: string) => '.uno' + command.substring('.uno:'.length),
+				),
+			)
+			.join(', ');
 	}
 
 	/*
@@ -834,6 +863,19 @@ abstract class ClassicCreateContext implements InteractionMode {
 	escape(): boolean {
 		Interaction.leaveMode();
 		return true;
+	}
+	/// Most kinds are made by the drag or the click that ends them, so a mode of one of those ends
+	/// with nothing made.
+	finish(): void {
+		Interaction.leaveMode();
+	}
+	/// Most kinds are made by one drag, so finishing makes nothing.
+	step(): InteractionModeStep {
+		return { text: this.whatToDo(), canFinish: false };
+	}
+	/// What to do to make the object: a drag for most kinds.
+	protected whatToDo(): string {
+		return _('Drag to draw the shape.');
 	}
 	enterKey(): boolean {
 		return true;
@@ -1598,6 +1640,11 @@ class ClassicTextCreateContext extends ClassicCreateContext {
 		return 'url(' + image + ') 8 8, text';
 	}
 
+	/// A text box is made by a drag, or by a click.
+	protected whatToDo(): string {
+		return _('Tap, click or drag where the text goes.');
+	}
+
 	// the kinds of object that hold no text of their own: a picture, an embedded object
 	private static readonly holdNoText: number[] = [22, 23];
 
@@ -1828,6 +1875,22 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 		return 'crosshair';
 	}
 
+	/// The line is made by its second click, so finishing makes nothing.
+	step(): InteractionModeStep {
+		return {
+			text: this.endFollows ? this.whereItEnds() : this.whereItStarts(),
+			canFinish: false,
+		};
+	}
+
+	protected whereItStarts(): string {
+		return _('Tap or click where the line starts.');
+	}
+
+	protected whereItEnds(): string {
+		return _('Tap or click where the line ends.');
+	}
+
 	/// The line from its start to that point, and the rectangle around it.
 	protected dragTo(
 		from: cool.Point,
@@ -1927,6 +1990,15 @@ class ClassicLineCreateContext extends ClassicCreateContext {
 	/// known; nothing for the plain line.
 	protected standInPolygons(): cool.ObjectPathPolygon[] | null {
 		return this.measured()?.outline ?? null;
+	}
+
+	/*
+		The start set shows as a point handle while the end follows the mouse, also where no mouse
+		moves the end away from it, as on a touch screen.
+	*/
+	protected drawMore(context: CanvasRenderingContext2D): void {
+		if (this.endFollows && this.start && !this.sent)
+			PathEditing.paintHandle(context, 'pathPoint', this.start);
 	}
 
 	/// Draws the line plain from its start to its end, half see-through while it is drawn; a
@@ -2140,6 +2212,14 @@ class ClassicConnectorCreateContext extends ClassicLineCreateContext {
 		return ['.uno:ConnectorToolbox', ...super.offeredBy()];
 	}
 
+	protected whereItStarts(): string {
+		return _('Tap or click where the connector starts.');
+	}
+
+	protected whereItEnds(): string {
+		return _('Tap or click where the connector ends.');
+	}
+
 	/// The start ties itself to the place found where it was set.
 	protected startWasSet(): void {
 		this.startTie = this.here;
@@ -2182,8 +2262,10 @@ class ClassicConnectorCreateContext extends ClassicLineCreateContext {
 		);
 	}
 
-	/// The places to tie to on the object under the mouse, and the one the start is tied to.
+	/// The places to tie to on the object under the mouse, and the one the start is tied to, over
+	/// the start as a line shows it.
 	protected drawMore(context: CanvasRenderingContext2D): void {
+		super.drawMore(context);
 		if (this.aimed !== null)
 			SelectionSection.paintTargets(
 				context,
@@ -2500,6 +2582,45 @@ class ClassicPathCreateContext extends ClassicCreateContext {
 		return this.byKey(() => this.drawing.stopHere());
 	}
 
+	/// Finishing is as Enter: the parts drawn make the object, the one being drawn among them.
+	finish(): void {
+		this.byKey(() => this.drawing.finish());
+	}
+
+	/*
+		The step as far as the path is drawn: its first point, the next one, the start point that
+		closes the part, or another part. A part drawn by hand is one drag.
+	*/
+	step(): InteractionModeStep {
+		const progress = this.drawing.progress();
+		return {
+			text: this.whatToDoAt(progress),
+			canFinish: progress.canFinish,
+		};
+	}
+
+	private whatToDoAt(progress: PathDrawingProgress): string {
+		if (this.freehand)
+			return progress.parts ?
+					_('Drag to draw another part.')
+				:	_('Drag to draw the line.');
+		if (progress.points === 0)
+			return progress.parts ?
+					_('Tap or click where another part starts.')
+				:	_('Tap or click where the first point goes.');
+		if (progress.closesOnTheStart)
+			return this.curves ?
+					_(
+						'Tap or click where the next point goes, or on the first point to close the shape. Drag to bend the curve.',
+					)
+				:	_(
+						'Tap or click where the next point goes, or on the first point to close the shape.',
+					);
+		return this.curves ?
+				_('Tap or click where the next point goes, or drag to bend the curve.')
+			:	_('Tap or click where the next point goes.');
+	}
+
 	/*
 		Takes a step of the drawing for a key. Where the button was down drawing a stroke or
 		pulling weights, the step took what it drew, and the press ends with it, so its release
@@ -2535,11 +2656,17 @@ class ClassicPathCreateContext extends ClassicCreateContext {
 		return this.idArgument();
 	}
 
-	/// The path drawn so far, with the piece to the mouse, the point of a curve with its weights
-	/// as point editing shows them, and the start point of the part where a click would end it.
+	/*
+		The path drawn so far, with the piece to the mouse, the first point of the part being drawn
+		as a point handle, the point of a curve with its weights as point editing shows them, and
+		the start point of the part where a click would end it. The handle shows the first point
+		also where no mouse moves away from it, as on a touch screen.
+	*/
 	protected drawMore(context: CanvasRenderingContext2D): void {
 		if (this.sent) return;
 		this.drawThePath(context, this.drawing.shown());
+		const first = this.drawing.startOfThePart();
+		if (first) PathEditing.paintHandle(context, 'pathPoint', first);
 		const held = this.drawing.pointOfTheWeights();
 		if (held) PathEditing.paintPointWithWeights(context, held);
 
@@ -2773,6 +2900,10 @@ class ClassicFormControlCreateContext extends ClassicCreateContext {
 	/// The office shows the plain cross while a control is created.
 	public pointer(): string {
 		return 'crosshair';
+	}
+
+	protected whatToDo(): string {
+		return _('Drag to draw the control.');
 	}
 
 	/// The control as a new one of the kind is drawn in that rectangle, in twips.

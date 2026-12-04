@@ -792,6 +792,37 @@ input, button {
 	cursor: var(--interaction-mode-pointer) !important;
 }
 
+/* The bar of a mode one was put into, at the top of the document, under the toolbar: what to do
+   in the step one is at, with the Finish and Cancel buttons. */
+#interaction-mode-bar {
+	position: absolute;
+	left: 50%;
+	top: 16px;
+	transform: translateX(-50%);
+	z-index: 1001;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-width: calc(100% - 32px);
+	box-sizing: border-box;
+	padding: 4px 4px 4px 12px;
+	background-color: var(--color-background-lighter);
+	color: var(--color-main-text);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	box-shadow: 0 2px 6px var(--color-box-shadow-light);
+}
+
+/* The bar and its buttons keep their own pointers while the rest of the page shows the one of
+   the mode. */
+.interaction-mode-pointer #interaction-mode-bar {
+	cursor: default !important;
+}
+
+.interaction-mode-pointer #interaction-mode-bar .button {
+	cursor: pointer !important;
+}
+
 .cool-annotation.annotation-pop-up {
 	/* Make sure the comment card is not cropped if the window is narrow: */
 	max-width: 95%;
