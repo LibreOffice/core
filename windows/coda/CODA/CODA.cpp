@@ -8322,6 +8322,27 @@ static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, co
                                 .Get(),
                             &token);
 
+                        // A page's read of the clipboard fails at once (so that a paste only takes
+                        // what the user pastes with their own key press, and no answer of the user
+                        // is kept for later reads), while other permissions get WebView2's prompt:
+                        account->webView->add_PermissionRequested(
+                            Microsoft::WRL::Callback<ICoreWebView2PermissionRequestedEventHandler>(
+                                [](ICoreWebView2*, ICoreWebView2PermissionRequestedEventArgs* args)
+                                    -> HRESULT
+                                {
+                                    COREWEBVIEW2_PERMISSION_KIND kind;
+                                    if (SUCCEEDED(args->get_PermissionKind(&kind))
+                                        && kind == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ)
+                                    {
+                                        LOG_WRN("account window: refused: a page asked to read "
+                                                "the clipboard");
+                                        args->put_State(COREWEBVIEW2_PERMISSION_STATE_DENY);
+                                    }
+                                    return S_OK;
+                                })
+                                .Get(),
+                            &token);
+
                         webView22->add_BasicAuthenticationRequested(
                             Microsoft::WRL::Callback<
                                 ICoreWebView2BasicAuthenticationRequestedEventHandler>(
