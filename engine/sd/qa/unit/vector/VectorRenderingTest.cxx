@@ -3395,8 +3395,27 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testScenePictureComesAtTheSizeAskedFor
     CPPUNIT_ASSERT_DOUBLES_EQUAL(600.0, double(oAnswer->getInt("/width").value_or(0)), 1.0);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(400.0, double(oAnswer->getInt("/height").value_or(0)), 1.0);
     CPPUNIT_ASSERT(aAnswer.size() > nNewline + 1);
-    // a second view asking for the same picture gets the same one
-    CPPUNIT_ASSERT_EQUAL(aAnswer, pDocument->getVectorResource(std::string_view(aCommand)));
+    CPPUNIT_ASSERT(oAnswer->getInt("/ms").has_value());
+    // a second view asking for the same picture gets the same one, drawn before, so at once
+    const std::string aAgain = pDocument->getVectorResource(std::string_view(aCommand));
+    CPPUNIT_ASSERT_EQUAL(aAnswer.substr(nNewline), aAgain.substr(aAgain.find('\n')));
+    const std::optional<tools::JsonPath> oAgain
+        = tools::JsonPath::parse(std::string_view(aAgain).substr(0, aAgain.find('\n')));
+    CPPUNIT_ASSERT(oAgain.has_value());
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(0), oAgain->getInt("/ms").value_or(-1));
+
+    // a smaller whole picture comes at its own size, over the same place
+    const OString aSmallCommand(".uno:VectorRenderingGraphics?picture=" + OString::number(nKey)
+                                + "&width=300&height=200");
+    const std::string aSmall = pDocument->getVectorResource(std::string_view(aSmallCommand));
+    const std::optional<tools::JsonPath> oSmall
+        = tools::JsonPath::parse(std::string_view(aSmall).substr(0, aSmall.find('\n')));
+    CPPUNIT_ASSERT(oSmall.has_value());
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(300), oSmall->getInt("/width").value_or(0));
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(200), oSmall->getInt("/height").value_or(0));
+    for (const char* pSide : { "/place/0", "/place/1", "/place/2", "/place/3" })
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(oAnswer->getDouble(pSide).value_or(-1),
+                                     oSmall->getDouble(pSide).value_or(-2), 1e-9);
 
     // a part of the scene comes as sharp as the whole one, for a zoom too deep for one picture
     const OString aPartCommand(".uno:VectorRenderingGraphics?picture=" + OString::number(nKey)

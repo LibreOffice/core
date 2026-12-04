@@ -12,12 +12,14 @@
 #pragma once
 
 #include <sal/config.h>
+#include <basegfx/range/b2drange.hxx>
 #include <drawinglayer/drawinglayerdllapi.h>
 #include <drawinglayer/primitive2d/baseprimitive2d.hxx>
 #include <drawinglayer/processor2d/Primitive2dJsonProcessor.hxx>
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
 #include <vcl/BinaryDataContainer.hxx>
+#include <vcl/bitmap.hxx>
 #include <vcl/graph.hxx>
 #include <vcl/vclenum.hxx>
 
@@ -170,11 +172,20 @@ private:
     std::unordered_map<sal_uInt64, BinaryDataContainer> maFontCache;
     std::unordered_map<OUString, Primitive2dJsonProcessor::ResolvedFace> maFaceByKey;
 
-    /// a scene with a key, and when it was given out or asked for last
+    /// a scene with a key, and when it was given out or asked for last, and the biggest whole
+    /// picture of it drawn, with where it lies in the unit square over the area of the scene's
+    /// own picture
     struct KeptScene
     {
         primitive2d::Primitive2DReference mxScene;
         mutable sal_uInt64 mnUsed = 0;
+        mutable Bitmap maWhole;
+        mutable basegfx::B2DRange maWholePlace;
+
+        size_t wholeBytes() const
+        {
+            return size_t(maWhole.GetSizePixel().Width()) * maWhole.GetSizePixel().Height() * 4;
+        }
     };
     std::unordered_map<sal_Int64, KeptScene> maScenes;
     std::unordered_map<const primitive2d::BasePrimitive2D*, sal_Int64> maSceneKeys;
@@ -184,6 +195,13 @@ private:
     /// keeps the answer with a picture of a scene under rName, and lets the ones asked for least
     /// lately go where they take more bytes than a cache keeps
     void keepScenePicture(const OString& rName, const std::string& rAnswer) const;
+
+    /// keeps rBitmap as the whole picture of rScene where it is bigger than the one kept, and
+    /// lets the whole pictures of the scenes asked for least lately go where they take more
+    /// bytes than a cache keeps
+    void keepWholePicture(const KeptScene& rScene, const Bitmap& rBitmap,
+                          const basegfx::B2DRange& rPlace) const;
+    mutable size_t mnWholePictureBytes = 0;
 
     /// an answer with a drawn picture of a scene, and when it was given last
     struct DrawnScenePicture

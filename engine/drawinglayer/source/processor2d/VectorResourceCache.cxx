@@ -71,6 +71,9 @@ constexpr size_t gnMostScenes = 128;
 /// the bytes the drawn pictures of scenes a cache holds take at most together
 constexpr size_t gnScenePictureBytes = 16 * 1024 * 1024;
 
+/// the bytes the biggest whole pictures of the scenes take at most together, four for each pixel
+constexpr size_t gnWholePictureBytes = 32 * 1024 * 1024;
+
 /// the last bitmap in rParts and in the groups among them, nullptr where there is none
 const primitive2d::BitmapPrimitive2D* lastBitmapIn(const primitive2d::Primitive2DContainer& rParts)
 {
@@ -130,11 +133,14 @@ sal_Int64 VectorResourceCache::keepScene(const primitive2d::ScenePrimitive2D& rS
             maScenes, [](const auto& rOne, const auto& rOther)
             { return rOne.second.mnUsed < rOther.second.mnUsed; });
         maSceneKeys.erase(aOldest->second.mxScene.get());
+        mnWholePictureBytes -= aOldest->second.wholeBytes();
         maScenes.erase(aOldest);
     }
 
     const sal_Int64 nKey = ++mnLastSceneKey;
-    maScenes[nKey] = { const_cast<primitive2d::ScenePrimitive2D*>(&rScene), ++mnSceneUses };
+    KeptScene& rKept = maScenes[nKey];
+    rKept.mxScene = const_cast<primitive2d::ScenePrimitive2D*>(&rScene);
+    rKept.mnUsed = ++mnSceneUses;
     maSceneKeys[&rScene] = nKey;
     return nKey;
 }
@@ -221,47 +227,112 @@ std::string VectorResourceCache::scenePictureAnswer(sal_Int64 nKey, sal_Int32 nW
         return aDrawn->second.maAnswer;
     }
 
-    tools::JsonWriter aWriter;
-    aWriter.put("type", "vectorrenderinggraphics");
-    aWriter.put("picture", nKey);
-    const auto& rKept
-        = static_cast<const primitive2d::ScenePrimitive2D&>(*aIterator->second.mxScene);
-    const primitive2d::Primitive2DReference xPicture(scenePicture(rKept, nWidth, nHeight, rPart));
-    const auto* pBitmap = static_cast<const primitive2d::BitmapPrimitive2D*>(xPicture.get());
+    const auto aStart(std::chrono::steady_clock::now());
+    const KeptScene& rKeptScene(aIterator->second);
+    const auto& rKept = static_cast<const primitive2d::ScenePrimitive2D&>(*rKeptScene.mxScene);
+    const bool bWhole(rPart.equal(basegfx::B2DRange(0.0, 0.0, 1.0, 1.0)));
+    Bitmap aBitmap;
+    bool bDrawn(false);
+    // where the picture lies, in parts of the area the scene's own picture covers
+    basegfx::B2DRange aPlace(0.0, 0.0, 1.0, 1.0);
+    if (bWhole && rKeptScene.maWhole.GetSizePixel().Width() >= nWidth
+        && rKeptScene.maWhole.GetSizePixel().Height() >= nHeight)
+    {
+        // a smaller whole picture of a scene drawn bigger before is that one scaled down, which
+        // takes a fraction of the time to draw it
+        aBitmap = rKeptScene.maWhole;
+        if (!aBitmap.Scale(Size(nWidth, nHeight), BmpScaleFlag::BestQuality))
+            aBitmap = Bitmap();
+        aPlace = rKeptScene.maWholePlace;
+    }
+    else
+    {
+        const primitive2d::Primitive2DReference xPicture(
+            scenePicture(rKept, nWidth, nHeight, rPart));
+        if (const auto* pBitmap
+            = static_cast<const primitive2d::BitmapPrimitive2D*>(xPicture.get()))
+        {
+            aBitmap = pBitmap->getBitmap();
+            bDrawn = true;
+            basegfx::B2DRange aRange(0.0, 0.0, 1.0, 1.0);
+            aRange.transform(rKept.getObjectTransformation());
+            aPlace.transform(pBitmap->getTransform());
+            aPlace.transform(basegfx::utils::createScaleTranslateB2DHomMatrix(
+                1.0 / aRange.getWidth(), 1.0 / aRange.getHeight(),
+                -aRange.getMinX() / aRange.getWidth(), -aRange.getMinY() / aRange.getHeight()));
+            if (bWhole)
+                keepWholePicture(aIterator->second, aBitmap, aPlace);
+        }
+    }
+
     SvMemoryStream aStream;
-    if (!pBitmap
-        || GraphicConverter::Export(aStream, Graphic(pBitmap->getBitmap()), ConvertDataFormat::PNG)
+    if (aBitmap.IsEmpty()
+        || GraphicConverter::Export(aStream, Graphic(aBitmap), ConvertDataFormat::PNG)
                != ERRCODE_NONE)
     {
+        tools::JsonWriter aWriter;
+        aWriter.put("type", "vectorrenderinggraphics");
+        aWriter.put("picture", nKey);
         aWriter.put("error", "conversionfailed");
         return aWriter.finishAndGetAsStdString();
     }
 
-    // where the picture lies, in parts of the area the scene's own picture covers
-    basegfx::B2DRange aRange(0.0, 0.0, 1.0, 1.0);
-    aRange.transform(rKept.getObjectTransformation());
-    basegfx::B2DRange aPlace(0.0, 0.0, 1.0, 1.0);
-    aPlace.transform(pBitmap->getTransform());
-    aPlace.transform(basegfx::utils::createScaleTranslateB2DHomMatrix(
-        1.0 / aRange.getWidth(), 1.0 / aRange.getHeight(), -aRange.getMinX() / aRange.getWidth(),
-        -aRange.getMinY() / aRange.getHeight()));
+    // the time it took to draw, 0 for a picture scaled from one drawn before; the kept answer
+    // takes none, it is given at once
+    const sal_Int64 nMilliseconds(bDrawn ? std::chrono::duration_cast<std::chrono::milliseconds>(
+                                               std::chrono::steady_clock::now() - aStart)
+                                               .count()
+                                         : 0);
+    auto aAnswerWith = [&](sal_Int64 nTook)
     {
-        auto aArray = aWriter.startArray("place");
-        aWriter.putSimpleValue(aPlace.getMinX());
-        aWriter.putSimpleValue(aPlace.getMinY());
-        aWriter.putSimpleValue(aPlace.getMaxX());
-        aWriter.putSimpleValue(aPlace.getMaxY());
-    }
-    const Size aPixels(pBitmap->getBitmap().GetSizePixel());
-    aWriter.put("width", sal_Int64(aPixels.Width()));
-    aWriter.put("height", sal_Int64(aPixels.Height()));
-    aWriter.put("mime", "image/png");
-    std::string aAnswer = aWriter.finishAndGetAsStdString();
-    aAnswer += '\n';
-    aAnswer.append(static_cast<const char*>(aStream.GetData()), aStream.Tell());
+        tools::JsonWriter aWriter;
+        aWriter.put("type", "vectorrenderinggraphics");
+        aWriter.put("picture", nKey);
+        {
+            auto aArray = aWriter.startArray("place");
+            aWriter.putSimpleValue(aPlace.getMinX());
+            aWriter.putSimpleValue(aPlace.getMinY());
+            aWriter.putSimpleValue(aPlace.getMaxX());
+            aWriter.putSimpleValue(aPlace.getMaxY());
+        }
+        const Size aPixels(aBitmap.GetSizePixel());
+        aWriter.put("width", sal_Int64(aPixels.Width()));
+        aWriter.put("height", sal_Int64(aPixels.Height()));
+        aWriter.put("mime", "image/png");
+        aWriter.put("ms", nTook);
+        std::string aAnswer = aWriter.finishAndGetAsStdString();
+        aAnswer += '\n';
+        aAnswer.append(static_cast<const char*>(aStream.GetData()), aStream.Tell());
+        return aAnswer;
+    };
+    keepScenePicture(aName, aAnswerWith(0));
+    return aAnswerWith(nMilliseconds);
+}
 
-    keepScenePicture(aName, aAnswer);
-    return aAnswer;
+void VectorResourceCache::keepWholePicture(const KeptScene& rScene, const Bitmap& rBitmap,
+                                           const basegfx::B2DRange& rPlace) const
+{
+    const Size aSize(rBitmap.GetSizePixel());
+    const Size aKeptSize(rScene.maWhole.GetSizePixel());
+    if (aSize.Width() <= aKeptSize.Width() && aSize.Height() <= aKeptSize.Height())
+        return;
+    mnWholePictureBytes -= rScene.wholeBytes();
+    rScene.maWhole = rBitmap;
+    rScene.maWholePlace = rPlace;
+    mnWholePictureBytes += rScene.wholeBytes();
+    // the whole pictures of the scenes asked for least lately go first
+    while (mnWholePictureBytes > gnWholePictureBytes)
+    {
+        const KeptScene* pOldest = nullptr;
+        for (const auto& [nKey, rOther] : maScenes)
+            if (&rOther != &rScene && rOther.wholeBytes()
+                && (!pOldest || rOther.mnUsed < pOldest->mnUsed))
+                pOldest = &rOther;
+        if (!pOldest)
+            break;
+        mnWholePictureBytes -= pOldest->wholeBytes();
+        pOldest->maWhole = Bitmap();
+    }
 }
 
 void VectorResourceCache::keepScenePicture(const OString& rName, const std::string& rAnswer) const
