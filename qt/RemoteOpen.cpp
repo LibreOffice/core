@@ -1709,12 +1709,23 @@ void CloudAccountPage::useServerEditor(QString const & reason) {
         LOG_WRN("account window: the editor frame for the server's own editor is gone");
         return;
     }
-    QJsonArray const arguments{
-        _keptForm.url.toString(QUrl::FullyEncoded), QString::fromLatin1(_keptForm.body)};
+    const QString url = _keptForm.url.toString(QUrl::FullyEncoded);
+    const QString origin = originOf(_keptForm.url).toString(QUrl::FullyEncoded);
+    const QString body = QString::fromLatin1(_keptForm.body);
+    const QJsonArray arguments{ url, origin, body };
+    QString list = QString::fromUtf8(QJsonDocument(arguments).toJson(QJsonDocument::Compact));
+    list = list.mid(1, list.size() - 2);
+
+    const auto logRefusal = [](const QVariant& isPosted) {
+        if (!isPosted.toBool())
+            LOG_WRN("account window: the form was not posted: the frame is not on the "
+                    "editor's origin");
+    };
+
     frame->runJavaScript(
-        "(" + QString::fromStdString(EditorFrameScripts::serverEditorFormScript) + ")(..."
-            + QString::fromUtf8(QJsonDocument(arguments).toJson(QJsonDocument::Compact)) + ')',
-        QWebEngineScript::MainWorld);
+        "(" + QString::fromStdString(EditorFrameScripts::serverEditorFormScript) + ")(" + list
+            + ')',
+        QWebEngineScript::MainWorld, logRefusal);
 }
 
 void CloudAccountPage::showServerEditorNotice(QUrl const & origin, QString const & reason) {

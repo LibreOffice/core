@@ -6653,18 +6653,33 @@ static void showServerEditorNotice(
         dontShowAgain);
 }
 
+static std::string browserOriginOf(const std::string& url);
+
 // Posts the integrator's form into the frame again, for the server's own editor:
 static void postServerEditorForm(
     ICoreWebView2Frame2 * frame, std::string const & formUrl, std::string const & form)
 {
     Poco::JSON::Array arguments;
     arguments.add(formUrl);
+    arguments.add(browserOriginOf(formUrl));
     arguments.add(form);
     std::ostringstream argumentsJson;
     arguments.stringify(argumentsJson);
+    const std::string json = argumentsJson.str();
+    const std::string list = json.substr(1, json.size() - 2);
     std::string const script
-        = "(" + EditorFrameScripts::serverEditorFormScript + ")(..." + argumentsJson.str() + ")";
-    frame->ExecuteScript(Util::string_to_wide_string(script).c_str(), nullptr);
+        = "(" + EditorFrameScripts::serverEditorFormScript + ")(" + list + ")";
+
+    const auto logRefusal = [](HRESULT result, LPCWSTR isPosted) {
+        const bool isTrue = SUCCEEDED(result) && isPosted && std::wstring_view(isPosted) == L"true";
+        if (!isTrue)
+            LOG_WRN("The form was not posted: the frame is not on the editor's origin");
+
+        return S_OK;
+    };
+
+    const auto handler = Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(logRefusal);
+    frame->ExecuteScript(Util::string_to_wide_string(script).c_str(), handler.Get());
 }
 
 // The editor frame's page asks for the server's own editor, for one of the reasons in

@@ -73,10 +73,15 @@ inline std::string const clientDocumentLoadingRefusalScript = R"JS(
 }
 )JS";
 
-// A JS function of the address of coolwsd's editor page and the integrator's URL-encoded form body,
-// which posts that form into the frame again for the server's own editor:
+// Posts the integrator's form into the editor frame again, for the server's editor. It
+// returns false and posts nothing when the frame is not on editorOrigin.
 inline std::string const serverEditorFormScript = R"JS(
-(editorUrl, formBody) => {
+(editorUrl, editorOrigin, formBody) => {
+    // Native code passes editorOrigin, as a page in the frame can
+    // replace URL but cannot replace location.origin.
+    if (location.origin !== editorOrigin)
+        return false;
+
     const url = new URL(editorUrl);
     url.hash = ')JS" + serverEditorFragment + R"JS(';
     const fields = new URLSearchParams(formBody);
@@ -100,6 +105,7 @@ inline std::string const serverEditorFormScript = R"JS(
     }
     document.body.append(form);
     form.submit();
+    return true;
 }
 )JS";
 

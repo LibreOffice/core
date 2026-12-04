@@ -471,7 +471,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
                 return 'refused';
             }
 
-            (\(COWrapper.serverEditorFormScript()))(editorUrl, formBody);
+            (\(COWrapper.serverEditorFormScript()))(editorUrl, formOrigin, formBody);
             """
         let arguments = [
             "editorUrl": editorUrl.absoluteString,
