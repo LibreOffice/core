@@ -1325,6 +1325,15 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             name = "download"
         }
 
+        // A new window that is only a download would stay blank, so it says what it waits for.
+        if closesAfterDownload {
+            let waiting = NSLocalizedString(
+                "Downloading %@...",
+                comment: "Shown over a new cloud account window that only downloads a file; %@ is the file name"
+            )
+            coverPage(String(format: waiting, name))
+        }
+
         let panel = NSSavePanel()
         panel.nameFieldStringValue = name
         panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
@@ -1346,6 +1355,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             let temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             self.downloadTargets[ObjectIdentifier(download)] = (temporary, target)
             COWrapper.LOG_DBG("A download is saved where the user picked")
+            self.coverBusy?.isHidden = false
             completionHandler(temporary)
         }
     }
