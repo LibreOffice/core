@@ -295,6 +295,7 @@ private:
     void openSignInWindow(const QUrl& url);
     void finishSignIn(const QUrl& url, bool ok);
     void cancelSignIn();
+    bool hasOpenDocument();
     void closeAfterCancelledSignIn();
     void registerEmptyCoolPageScript();
     void findEditorFrame();
@@ -1095,9 +1096,7 @@ void CloudAccountPage::finishSignIn(const QUrl& url, bool ok)
     _signIn.window->close();
 
     // Loading would replace the page and the editor frame in it, with the document's unsaved edits.
-    const bool hasEditorFrame = findFrame(mainFrame(), _keptForm.url).has_value();
-    const bool isDocumentOpen = !_frame.id.isEmpty() && hasEditorFrame;
-    if (isDocumentOpen)
+    if (hasOpenDocument())
     {
         LOG_INF("account window: the sign-in is done, and the page with the open document stays");
         return;
@@ -1106,6 +1105,12 @@ void CloudAccountPage::finishSignIn(const QUrl& url, bool ok)
     _integratorOrigin = originOf(url);
     LOG_INF("account window: the sign-in is done, loading its page in the account window");
     load(url);
+}
+
+bool CloudAccountPage::hasOpenDocument()
+{
+    const bool hasEditorFrame = findFrame(mainFrame(), _keptForm.url).has_value();
+    return !_frame.id.isEmpty() && hasEditorFrame;
 }
 
 void CloudAccountPage::cancelSignIn()
