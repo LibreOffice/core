@@ -875,7 +875,8 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return
         }
 
-        // Before the first page shows, a navigation is a redirect of the account address.
+        // Before the first page shows, a navigation is a redirect of the account address, or the
+        // address that a page gave the window it opened.
         if !hasShownPage {
             var isWithinSite = false
             if let integratorOrigin, let targetOrigin {
@@ -890,6 +891,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             }
 
             decisionHandler(.cancel)
+            if isNewWindow {
+                COWrapper.LOG_DBG("A new window's first address is on another site, so it opens in the browser")
+                openInBrowserAndClose(url)
+                return
+            }
+
             COWrapper.LOG_ERR("The account window refused: the account address redirects to another site")
             refuseRedirect(to: targetOrigin ?? url.absoluteString)
             return
@@ -902,6 +909,12 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         }
 
         COWrapper.LOG_ERR("The account window was kept from going to \(targetOrigin ?? "a page with no origin")")
+    }
+
+    // A new window that has not shown a page closes once its address has gone to the browser.
+    private func openInBrowserAndClose(_ url: URL) {
+        Self.openInBrowser(url)
+        DispatchQueue.main.async { self.close() }
     }
 
     private func refuseRedirect(to targetOrigin: String) {
