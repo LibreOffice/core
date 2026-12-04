@@ -60,11 +60,13 @@
 #include <vcl/graph.hxx>
 #include <osl/thread.hxx>
 #include <vcl/virdev.hxx>
+#include <vcl/transfer.hxx>
 #include <unotxdoc.hxx>
 #include <vcl/BitmapReadAccess.hxx>
 #include <VectorPart.hxx>
 #include <itabenum.hxx>
 #include <viewopt.hxx>
+#include <edtwin.hxx>
 
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
@@ -7444,6 +7446,65 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickInTableCell)
     CPPUNIT_ASSERT_EQUAL(u"Inserted"_ustr, pWrtShell->GetSelText());
     SfxViewFrame& rViewFrame = pWrtShell->GetView().GetViewFrame();
     rViewFrame.SetChildWindow(FN_REDLINE_ACCEPT, false);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteSpecialAfterShellChange)
+{
+    // Given a table, followed by a paragraph with copied text, and the cursor at the end of the
+    // paragraph:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwTestViewCallback aViewCallback;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    SwView& rView = pWrtShell->GetView();
+    pWrtShell->InsertTable(SwInsertTableOptions(SwInsertTableFlags::DefaultBorder, 0), /*nRows=*/1,
+                           /*nCols=*/1);
+    CPPUNIT_ASSERT(!pWrtShell->IsCursorInTable());
+    pWrtShell->Insert(u"Hello"_ustr);
+    pWrtShell->SttPara(/*bSelect=*/false);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+    pWrtShell->EndPara(/*bSelect=*/false);
+    rView.SelectShell();
+    Scheduler::ProcessEventsToIdle();
+
+    // When Paste Special is opened,
+    dispatchCommand(mxComponent, u".uno:PasteSpecial"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    OUString aDialogId;
+    for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
+         pWindow = Application::GetNextTopLevelWindow(pWindow))
+    {
+        vcl::Window* pDialog = pWindow->GetWindow(GetWindowType::Client);
+        if (pDialog && pDialog->IsDialog())
+            aDialogId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+    }
+    CPPUNIT_ASSERT(!aDialogId.isEmpty());
+
+    // a click into the table replaces the shells of the view before the dialog is confirmed,
+    const SfxShell* pShellOfDialog = rView.GetCurShell();
+    pWrtShell->Up(/*bSelect=*/false);
+    const SwRect aCell = pWrtShell->GetCurrFrame()->getFrameArea();
+    pWrtShell->Down(/*bSelect=*/false);
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aCell.Center().getX(),
+                                   aCell.Center().getY(), 1, MOUSE_LEFT, 0);
+    pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, aCell.Center().getX(),
+                                   aCell.Center().getY(), 1, MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pWrtShell->IsCursorInTable());
+    CPPUNIT_ASSERT(rView.GetCurShell() != pShellOfDialog);
+    StringMap aClick{ { u"type"_ustr, u"responsebutton"_ustr },
+                      { u"cmd"_ustr, u"click"_ustr },
+                      { u"data"_ustr, OUString::number(RET_OK) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(aDialogId, u"ok"_ustr, aClick));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the text is pasted into the table.
+    // Without the fix in place, the dialog's callback used the deleted shell to find the view:
+    // a heap-use-after-free, which crashed the kit, and which valgrind or ASan report here.
+    pWrtShell->SttPara(/*bSelect=*/false);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    CPPUNIT_ASSERT_EQUAL(u"Hello"_ustr, pWrtShell->GetSelText());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

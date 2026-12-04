@@ -549,14 +549,14 @@ void SwBaseShell::ExecClpbrd(SfxRequest &rReq)
                     pDlg->PreGetFormat(*aDataHelper);
 
 
+                    // The callback must not use this shell: a selection change while the dialog
+                    // is open replaces the shells of the view and deletes this one. The view
+                    // and its Writer shell are not replaced.
                     pDlg->StartExecuteAsync(
-                        [aDataHelper=std::move(aDataHelper), pDlg, &rSh, this](sal_Int32 nResult)
+                        [aDataHelper=std::move(aDataHelper), pDlg, &rSh, pView=&m_rView](sal_Int32 nResult)
                         {
                             if (nResult == RET_OK)
                             {
-                                // Temporary variables, because the shell could already be
-                                // destroyed after the paste.
-                                SwView* pView = &m_rView;
                                 SotClipboardFormatId nFormatId = pDlg->GetFormatOnly();
 
                                 if( nFormatId != SotClipboardFormatId::NONE )
