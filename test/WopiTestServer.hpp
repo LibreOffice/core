@@ -507,6 +507,7 @@ protected:
         fileInfo->set("UserId", "tuser");
         fileInfo->set("UserFriendlyName", "Test User");
         fileInfo->set("UserCanWrite", "true");
+        fileInfo->set("UserCanNotWriteRelative", "false");
         fileInfo->set("PostMessageOrigin", "localhost");
         fileInfo->set("LastModifiedTime",
                       Util::getIso8601FracformatTime(getFileLastModifiedTime()));

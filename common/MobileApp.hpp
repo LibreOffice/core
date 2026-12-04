@@ -101,6 +101,7 @@ public:
 
     bool getDisablePrint() const { return false; }
     bool getDisableExport() const { return false; }
+    bool getUserCanNotWriteRelative() const { return false; }
     bool getDisableCopy() const { return false; }
     bool getEnableOwnerTermination() const { return false; }
     bool getIsUserRestricted() const { return false; }

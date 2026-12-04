@@ -3138,6 +3138,14 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
             docBroker->updateLastModifyingActivityTime();
         }
 
+        if ((tokens.equals(0, "saveas") || tokens.equals(0, "exportas")) && !_isConvertTo &&
+            !Util::isMobileApp() && _wopiFileInfo && _wopiFileInfo->getUserCanNotWriteRelative())
+        {
+            LOG_WRN("Refusing [" << tokens[0] << "], the host allows no new file");
+            sendTextFrameAndLogError("error: cmd=" + tokens[0] + " kind=saveasfailed");
+            return true;
+        }
+
         if (!filterMessage(firstLine))
         {
             const std::string dummyFrame = "dummymsg";
