@@ -384,11 +384,29 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         let formOrigin = editorFormUrl.flatMap { Self.origin(of: $0) }
         if frameOrigin == nil || frameOrigin != formOrigin {
             COWrapper.LOG_ERR("The editor frame was not filled: it is not on the form's origin")
+            let reason = NSLocalizedString(
+                "The editor frame loaded a page from another site.",
+                comment: "Reason in the alert that a document was not opened in a cloud account window"
+            )
+            showDocumentRefused(reason)
             return
         }
 
         editorFrameInfo = frameInfo
         fillEditorFrame(frameInfo)
+    }
+
+    private func showDocumentRefused(_ reason: String) {
+        let title = NSLocalizedString(
+            "Document not opened",
+            comment: "Title of the alert when a cloud account window does not open a document in its editor frame"
+        )
+        let format = NSLocalizedString(
+            "The document from %@ was not opened.",
+            comment: "Alert when a cloud account window does not open a document; %@ is the account's address"
+        )
+        let text = reason + " " + String(format: format, integratorOrigin ?? Self.noAccountAddress)
+        showReason(title: title, text: text)
     }
 
     // CODA's page goes into the editor frame, unless the server allows no client document loading:
@@ -468,6 +486,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         ) { result in
             if case .success(let value) = result, value as? String == "refused" {
                 COWrapper.LOG_ERR("The form was not posted again: the frame is not on the form's origin")
+                let reason = NSLocalizedString(
+                    "The editor frame went to another site before the server's editor could start.",
+                    comment: "Reason in the alert that a document was not opened in a cloud account window"
+                )
+                self.showDocumentRefused(reason)
             } else if case .failure = result {
                 COWrapper.LOG_ERR("The form was not posted again for the server's own editor")
             }
@@ -814,6 +837,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         ) { result in
             if case .success(let value) = result, value as? String == "refused" {
                 COWrapper.LOG_ERR("CODA's page was not put in: the frame is not on the form's origin")
+                let reason = NSLocalizedString(
+                    "The editor frame went to another site before CODA's editor could start.",
+                    comment: "Reason in the alert that a document was not opened in a cloud account window"
+                )
+                self.showDocumentRefused(reason)
                 return
             }
 
