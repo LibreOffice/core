@@ -35,6 +35,7 @@ public:
     void TestRemoveGalleryObject();
     void TestChangePositionGalleryObject();
     void TestGetThemeNameFromGalleryTheme();
+    void TestThemeOutsideWritablePathIsReadOnly();
 
     CPPUNIT_TEST_SUITE(GalleryObjTest);
 
@@ -48,6 +49,7 @@ public:
     CPPUNIT_TEST(TestRemoveGalleryObject);
     CPPUNIT_TEST(TestChangePositionGalleryObject);
     CPPUNIT_TEST(TestGetThemeNameFromGalleryTheme);
+    CPPUNIT_TEST(TestThemeOutsideWritablePathIsReadOnly);
 
     CPPUNIT_TEST_SUITE_END();
 };
@@ -66,7 +68,7 @@ void GalleryObjTest::TestCreateTheme()
     CPPUNIT_ASSERT_MESSAGE("Could not create temporary directory",
                            comphelper::DirectoryHelper::dirExists(aGalleryURL));
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
     static constexpr OUString myThemeName = u"addytesttheme"_ustr;
     CPPUNIT_ASSERT_MESSAGE("Could not create theme", pGallery->CreateTheme(myThemeName));
@@ -91,7 +93,7 @@ void GalleryObjTest::TestDeleteTheme()
     pTempDir->EnableKillingFile();
     const OUString aGalleryURL = pTempDir->GetURL();
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
     static constexpr OUString myThemeName = u"addytesttheme"_ustr;
     CPPUNIT_ASSERT_MESSAGE("Could not create theme", pGallery->CreateTheme(myThemeName));
@@ -127,7 +129,7 @@ void GalleryObjTest::TestSetThemeName()
     pTempDir->EnableKillingFile();
     const OUString aGalleryURL = pTempDir->GetURL();
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
     static constexpr OUString myThemeName = u"addytesttheme"_ustr;
     CPPUNIT_ASSERT_MESSAGE("Could not create theme", pGallery->CreateTheme(myThemeName));
@@ -162,7 +164,7 @@ void GalleryObjTest::TestThemeURLCase()
     CPPUNIT_ASSERT_MESSAGE("Could not create temporary directory",
                            comphelper::DirectoryHelper::dirExists(aGalleryURL));
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
 
     // Mixed Case Theme Name
@@ -200,7 +202,7 @@ void GalleryObjTest::TestThemeCount()
     CPPUNIT_ASSERT_MESSAGE("Could not create temporary directory",
                            comphelper::DirectoryHelper::dirExists(aGalleryURL));
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
 
     // Loop through and test theme count in each pass.
@@ -241,7 +243,7 @@ void GalleryObjTest::TestGalleryThemeEntry()
     CPPUNIT_ASSERT_MESSAGE("Could not create temporary directory",
                            comphelper::DirectoryHelper::dirExists(aGalleryURL));
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
     static constexpr OUString myThemeName = u"addytesttheme"_ustr;
     CPPUNIT_ASSERT_MESSAGE("Could not create theme", pGallery->CreateTheme(myThemeName));
@@ -294,7 +296,7 @@ void GalleryObjTest::TestInsertGalleryObject()
     CPPUNIT_ASSERT_MESSAGE("Could not create temporary directory",
                            comphelper::DirectoryHelper::dirExists(aGalleryURL));
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
     static constexpr OUString myThemeName = u"addytesttheme"_ustr;
     CPPUNIT_ASSERT_MESSAGE("Could not create theme", pGallery->CreateTheme(myThemeName));
@@ -341,7 +343,7 @@ void GalleryObjTest::TestRemoveGalleryObject()
     CPPUNIT_ASSERT_MESSAGE("Could not create temporary directory",
                            comphelper::DirectoryHelper::dirExists(aGalleryURL));
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
     static constexpr OUString myThemeName = u"addytesttheme"_ustr;
     CPPUNIT_ASSERT_MESSAGE("Could not create theme", pGallery->CreateTheme(myThemeName));
@@ -398,7 +400,7 @@ void GalleryObjTest::TestChangePositionGalleryObject()
     CPPUNIT_ASSERT_MESSAGE("Could not create temporary directory",
                            comphelper::DirectoryHelper::dirExists(aGalleryURL));
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
     static constexpr OUString myThemeName = u"addytesttheme"_ustr;
     CPPUNIT_ASSERT_MESSAGE("Could not create theme", pGallery->CreateTheme(myThemeName));
@@ -461,7 +463,7 @@ void GalleryObjTest::TestGetThemeNameFromGalleryTheme()
     CPPUNIT_ASSERT_MESSAGE("Could not create temporary directory",
                            comphelper::DirectoryHelper::dirExists(aGalleryURL));
 
-    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
     CPPUNIT_ASSERT_MESSAGE("Could not create gallery instance", (pGallery != nullptr));
     static constexpr OUString myThemeName = u"addytesttheme"_ustr;
     CPPUNIT_ASSERT_MESSAGE("Could not create theme", pGallery->CreateTheme(myThemeName));
@@ -479,6 +481,28 @@ void GalleryObjTest::TestGetThemeNameFromGalleryTheme()
     CPPUNIT_ASSERT_EQUAL_MESSAGE("Theme name not matching", myThemeName, pGalleryTheme->GetName());
 
     pGallery->ReleaseTheme(pGalleryTheme, aListener);
+}
+
+void GalleryObjTest::TestThemeOutsideWritablePathIsReadOnly()
+{
+    utl::TempFileNamed aSharedDir(nullptr, true);
+    aSharedDir.EnableKillingFile();
+    utl::TempFileNamed aUserDir(nullptr, true);
+    aUserDir.EnableKillingFile();
+    const OUString aSharedURL = aSharedDir.GetURL();
+    const OUString aUserURL = aUserDir.GetURL();
+    static constexpr OUString aThemeName = u"sharedtheme"_ustr;
+
+    {
+        Gallery aGallery(aSharedURL, aSharedURL);
+        CPPUNIT_ASSERT(aGallery.CreateTheme(aThemeName));
+        CPPUNIT_ASSERT(!aGallery.GetThemeInfo(aThemeName)->IsReadOnly());
+    }
+
+    Gallery aGallery(Concat2View(aSharedURL + ";" + aUserURL), aUserURL);
+    const GalleryThemeEntry* pThemeEntry = aGallery.GetThemeInfo(aThemeName);
+    CPPUNIT_ASSERT(pThemeEntry);
+    CPPUNIT_ASSERT(pThemeEntry->IsReadOnly());
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(GalleryObjTest);

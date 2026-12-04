@@ -17,15 +17,6 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#include <config_features.h>
-
-#if defined(MACOSX) && HAVE_FEATURE_READONLY_INSTALLSET
-#define __ASSERT_MACROS_DEFINE_VERSIONS_WITHOUT_UNDERSCORES 0
-#include <premac.h>
-#include <Foundation/Foundation.h>
-#include <postmac.h>
-#endif
-
 #include <sal/config.h>
 
 #include <comphelper/kit.hxx>
@@ -34,6 +25,7 @@
 #include <com/sun/star/ucb/ContentCreationException.hpp>
 #include <o3tl/string_view.hxx>
 #include <comphelper/configuration.hxx>
+#include <comphelper/diagnose_ex.hxx>
 #include <unotools/ucbstreamhelper.hxx>
 #include <unotools/pathoptions.hxx>
 #include <svx/dialmgr.hxx>
@@ -48,6 +40,7 @@
 #include <vcl/weld.hxx>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/ucb/XContentAccess.hpp>
+#include <com/sun/star/util/thePathSettings.hpp>
 #include <memory>
 
 
@@ -231,38 +224,75 @@ public:
 };
 
 
-Gallery::Gallery(std::u16string_view rMultiPath, bool bAssumeReadOnly)
-    : m_bAssumeReadOnly(bAssumeReadOnly)
+Gallery::Gallery(std::u16string_view rMultiPath, std::u16string_view rWritableURL)
 {
-    ImplLoad( rMultiPath );
+    ImplLoad(rMultiPath, INetURLObject(rWritableURL));
 }
 
 Gallery::~Gallery()
 {
 }
 
+static OUString GetWritableGalleryPath()
+{
+    OUString sPath;
+    try
+    {
+        util::thePathSettings::get(comphelper::getProcessComponentContext())
+            ->getPropertyValue(u"Gallery_writable"_ustr) >>= sPath;
+    }
+    catch (const cpo::uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("svx", "no writable gallery path");
+    }
+    return sPath;
+}
+
 Gallery* Gallery::GetGalleryInstance()
 {
-    // The Kit must not write into the installation's gallery; gengal and the tests do write.
     // note: this would deadlock if it used osl::Mutex::getGlobalMutex()
     static Gallery *const s_pGallery(
         comphelper::IsFuzzing() ? nullptr :
-            new Gallery(SvtPathOptions().GetGalleryPath(), comphelper::COKit::isActive()));
+            new Gallery(SvtPathOptions().GetGalleryPath(),
+                        // The Kit installation is read-only and its user profile is deleted on
+                        // exit, so the Kit has no writable gallery.
+                        comphelper::COKit::isActive() ? OUString() : GetWritableGalleryPath()));
 
     return s_pGallery;
 }
 
-void Gallery::ImplLoad( std::u16string_view rMultiPath )
+static bool IsWritableDir(const INetURLObject& rURL)
 {
-    bool bIsReadOnlyDir {false};
+    try
+    {
+        INetURLObject aTestURL(rURL);
+        aTestURL.Append(u"cdefghij.klm");
+        std::unique_ptr<SvStream> pTestStream(::utl::UcbStreamHelper::CreateStream(
+            aTestURL.GetMainURL(INetURLObject::DecodeMechanism::NONE), StreamMode::WRITE));
+        if (!pTestStream)
+            return false;
+        pTestStream->WriteInt32(sal_Int32(1));
+        const bool bWritable = !pTestStream->GetError();
+        pTestStream.reset();
+        KillFile(aTestURL);
+        return bWritable;
+    }
+    catch (const cpo::uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("svx", "cannot test whether the gallery path is writable");
+        return false;
+    }
+}
+
+void Gallery::ImplLoad(std::u16string_view rMultiPath, const INetURLObject& rWritableURL)
+{
+    if (rWritableURL.GetProtocol() != INetProtocol::NotValid && IsWritableDir(rWritableURL))
+        m_aUserURL = rWritableURL;
 
     m_bMultiPath = !rMultiPath.empty();
 
     INetURLObject aCurURL(SvtPathOptions().GetConfigPath());
-    ImplLoadSubDirs( aCurURL, bIsReadOnlyDir );
-
-    if( !bIsReadOnlyDir )
-        m_aUserURL = aCurURL;
+    ImplLoadSubDirs( aCurURL );
 
     if( m_bMultiPath )
     {
@@ -277,23 +307,23 @@ void Gallery::ImplLoad( std::u16string_view rMultiPath )
                 bIsRelURL = false;
             }
 
-            ImplLoadSubDirs( aCurURL, bIsReadOnlyDir );
-
-            if( !bIsReadOnlyDir )
-                m_aUserURL = aCurURL;
+            ImplLoadSubDirs( aCurURL );
         }
         while (nIdx>0);
     }
     else
         m_aRelURL = INetURLObject( rMultiPath );
 
-    DBG_ASSERT( m_bAssumeReadOnly || m_aUserURL.GetProtocol() != INetProtocol::NotValid, "no writable Gallery user directory available" );
+    DBG_ASSERT(rWritableURL.GetProtocol() == INetProtocol::NotValid
+                   || m_aUserURL.GetProtocol() != INetProtocol::NotValid,
+               "no writable Gallery user directory available");
     DBG_ASSERT( m_aRelURL.GetProtocol() != INetProtocol::NotValid, "invalid URL" );
 }
 
-void Gallery::ImplLoadSubDirs( const INetURLObject& rBaseURL, bool& rbDirIsReadOnly )
+void Gallery::ImplLoadSubDirs( const INetURLObject& rBaseURL )
 {
-    rbDirIsReadOnly = false;
+    const bool bDirIsReadOnly = m_aUserURL.GetProtocol() == INetProtocol::NotValid
+                                || rBaseURL != m_aUserURL;
 
     try
     {
@@ -304,55 +334,6 @@ void Gallery::ImplLoadSubDirs( const INetURLObject& rBaseURL, bool& rbDirIsReadO
 
         uno::Reference< sdbc::XResultSet > xResultSet( aCnt.createCursor( aProps, ::ucbhelper::INCLUDE_DOCUMENTS_ONLY ) );
 
-#if defined(MACOSX) && HAVE_FEATURE_READONLY_INSTALLSET
-        if( rBaseURL.GetProtocol() == INetProtocol::File )
-        {
-            const char *appBundle = [[[NSBundle mainBundle] bundlePath] UTF8String];
-            OUString path = rBaseURL.GetURLPath();
-            if( path.startsWith( Concat2View(OUString( appBundle, strlen( appBundle ), RTL_TEXTENCODING_UTF8 ) + "/") ) )
-                rbDirIsReadOnly = true;
-        }
-#else
-        // Kit installation is defacto read-only, even if by DAC it's owned by the user.
-        // Writing to UserInstallation is pointless too, as it will be deleted on exit.
-        if (m_bAssumeReadOnly)
-        {
-            rbDirIsReadOnly = true;
-        }
-        else
-        {
-            try
-            {
-                // check readonlyness the very hard way
-                INetURLObject   aTestURL( rBaseURL );
-
-                aTestURL.Append( u"cdefghij.klm" );
-                std::unique_ptr<SvStream> pTestStm(::utl::UcbStreamHelper::CreateStream( aTestURL.GetMainURL( INetURLObject::DecodeMechanism::NONE ), StreamMode::WRITE ));
-
-                if( pTestStm )
-                {
-                    pTestStm->WriteInt32( sal_Int32(1) );
-
-                    if( pTestStm->GetError() )
-                        rbDirIsReadOnly = true;
-
-                    pTestStm.reset();
-                    KillFile( aTestURL );
-                }
-                else
-                    rbDirIsReadOnly = true;
-            }
-            catch( const ucb::ContentCreationException& )
-            {
-            }
-            catch( const cpo::uno::RuntimeException& )
-            {
-            }
-            catch( const cpo::uno::Exception& )
-            {
-            }
-        }
-#endif
         if( xResultSet.is() )
         {
             uno::Reference< ucb::XContentAccess > xContentAccess( xResultSet, uno::UNO_QUERY );
@@ -460,7 +441,7 @@ void Gallery::ImplLoadSubDirs( const INetURLObject& rBaseURL, bool& rbDirIsReadO
                                     }
                                 }
 
-                                GalleryThemeEntry* pEntry = GalleryFileStorageEntry::CreateThemeEntry( aThmURL, rbDirIsReadOnly || bReadOnly );
+                                GalleryThemeEntry* pEntry = GalleryFileStorageEntry::CreateThemeEntry( aThmURL, bDirIsReadOnly || bReadOnly );
 
                                 if( pEntry )
                                     m_aThemeList.emplace_back( pEntry );

@@ -20,7 +20,6 @@
 #ifndef INCLUDED_SVX_GALLERY1_HXX
 #define INCLUDED_SVX_GALLERY1_HXX
 
-#include <config_features.h>
 #include <rtl/ustring.hxx>
 #include <svl/SfxBroadcaster.hxx>
 #include <svx/svxdllapi.h>
@@ -101,13 +100,10 @@ private:
     INetURLObject               m_aRelURL;
     INetURLObject               m_aUserURL;
     bool                        m_bMultiPath;
-#if defined(MACOSX) && HAVE_FEATURE_READONLY_INSTALLSET
-    [[maybe_unused]]
-#endif
-    bool                        m_bAssumeReadOnly;
 
-    SAL_DLLPRIVATE void         ImplLoad( std::u16string_view rMultiPath );
-    SAL_DLLPRIVATE void         ImplLoadSubDirs( const INetURLObject& rBaseURL, bool& rbIsReadOnly );
+    SAL_DLLPRIVATE void         ImplLoad(std::u16string_view rMultiPath,
+                                         const INetURLObject& rWritableURL);
+    SAL_DLLPRIVATE void         ImplLoadSubDirs( const INetURLObject& rBaseURL );
 
     GalleryThemeEntry*          ImplGetThemeEntry( std::u16string_view rThemeName );
 
@@ -118,8 +114,7 @@ private:
                                 Gallery( Gallery const & ) = delete; // MSVC2015 workaround
 
 public:
-                                // only for gengal utility!
-                                Gallery(std::u16string_view rMultiPath, bool bAssumeReadOnly = false);
+                                Gallery(std::u16string_view rMultiPath, std::u16string_view rWritableURL);
                                 virtual ~Gallery() override;
 
     static Gallery*             GetGalleryInstance();

@@ -60,7 +60,7 @@ static void createTheme( const OUString& aThemeName, std::u16string_view aGaller
                          const OUString& aDestDir, std::vector<INetURLObject> &rFiles,
                          bool bRelativeURLs )
 {
-    std::unique_ptr<Gallery> pGallery(new Gallery( aGalleryURL ));
+    std::unique_ptr<Gallery> pGallery(new Gallery(aGalleryURL, aGalleryURL));
 
     fprintf( stderr, "Work on gallery '%s'\n",
              OUStringToOString( aGalleryURL, RTL_TEXTENCODING_UTF8 ).getStr() );
