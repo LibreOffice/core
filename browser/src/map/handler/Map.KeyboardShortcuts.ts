@@ -129,7 +129,7 @@ class ShortcutDescriptor {
         If omitted, the keybind will be active everywhere
 
         Look at how other keybinds determine this value, as it's easy to leave out platforms unintentionally.
-        For example, if you try to do platform detection with `Platform.WINDOWS | Platform.LINUX` you would be leaving out all of the desktop and emscripten apps - you would probably want `~window.features.apple` instead
+        For example, if you try to do platform detection with `Platform.ONLINE_WINDOWS | Platform.ONLINE_LINUX` you would be leaving out all of the desktop and emscripten apps, and every mobile browser - you would probably want `~window.features.apple` instead
         */
         features?: Platform,
         /** Whether pressing this shortcut in read-only (viewing) mode shows
