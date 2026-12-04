@@ -163,6 +163,11 @@ getchildid
     Requests the child id so that it knows where the files needs to be sent when it is
     inserted in the document
 
+clipboardhascontents
+
+    Asks whether a paste into the document has anything to paste. The reply is
+    clipboardhascontents:.
+
 gettextselection mimetype=<mimeType>
 
     Request selection's content, which is returned via 'textselectioncontent', if the selection is text-only and relatively small.
@@ -1914,6 +1919,11 @@ close: <reason>
 getchildid: id=<id>
 
     Returns the child id
+
+clipboardhascontents: <hasContents>
+
+    The reply to clipboardhascontents. <hasContents> is true when a paste into the
+    document has anything to paste, else false.
 
 invalidatetiles: part=<partId> x=<x> y=<y> width=<width> height=<height> wid=<wid>
 

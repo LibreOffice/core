@@ -741,6 +741,9 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		else if (textMsg.startsWith('getchildid:')) {
 			this._onGetChildIdMsg(textMsg);
 		}
+		else if (textMsg.startsWith('clipboardhascontents:')) {
+			this._map._clip.receiveClipboardHasContents(textMsg === 'clipboardhascontents: true');
+		}
 		else if (textMsg.startsWith('linkpicker:')) {
 			this._map.fire('linkpicker', JSON.parse(textMsg.substring('linkpicker:'.length + 1)));
 		}

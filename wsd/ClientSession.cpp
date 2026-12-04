@@ -3018,6 +3018,7 @@ bool ClientSession::_handleInput(const char *buffer, int length)
              tokens.equals(0, "setconnectorend") ||
              tokens.equals(0, "downloadas") ||
              tokens.equals(0, "getchildid") ||
+             tokens.equals(0, "clipboardhascontents") ||
              tokens.equals(0, "gettextselection") ||
              tokens.equals(0, "paste") ||
              tokens.equals(0, "insertfile") ||

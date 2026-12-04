@@ -731,6 +731,7 @@ bool ChildSession::_handleInput(const char *buffer, int length)
                tokens.equals(0, "getchildid") ||
                tokens.equals(0, "gettextselection") ||
                tokens.equals(0, "getclipboard") ||
+               tokens.equals(0, "clipboardhascontents") ||
                tokens.equals(0, "setclipboard") ||
                tokens.equals(0, "paste") ||
                tokens.equals(0, "insertfile") ||
@@ -918,6 +919,13 @@ bool ChildSession::_handleInput(const char *buffer, int length)
         else if (tokens.equals(0, "getclipboard"))
         {
             return getClipboard(tokens);
+        }
+        else if (tokens.equals(0, "clipboardhascontents")) {
+            getLOKitDocument()->setView(_viewId);
+            sendTextFrame(
+                std::string("clipboardhascontents: ")
+                + (getLOKitDocument()->hasClipboardContents() ? "true" : "false"));
+            return true;
         }
         else if (tokens.equals(0, "setclipboard"))
         {

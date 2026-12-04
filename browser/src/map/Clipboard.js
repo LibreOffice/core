@@ -44,6 +44,10 @@ window.L.Clipboard = window.L.Class.extend({
 		this._dummyPlainDiv = null;
 		this._dummyClipboard = {};
 
+		// The resolve functions of the clipboardhascontents queries without an answer yet,
+		// oldest first:
+		this._clipboardHasContentsQueries = [];
+
 		// Tracks waiting for UNO commands to complete
 		this._commandCompletion = [];
 		this._map.on('commandresult', this._onCommandResult, this);
@@ -1278,9 +1282,10 @@ window.L.Clipboard = window.L.Class.extend({
 	// ClipboardItem array, or null on the apps whose engine reads the system
 	// clipboard itself.
 	_readClipboardItems: async function() {
-		// In a local copy, the engine reads the system clipboard only right after the user
-		// pressed a paste key (which native code sees), so the user is asked for one:
-		if (this._isLocalCopy()) {
+		// In a local copy, the engine has something to paste only for the document's own
+		// copy, or right after the user pressed a paste key (which native code sees), else
+		// the user is asked for one:
+		if (this._isLocalCopy() && !(await this._clipboardHasContents())) {
 			throw new Error('a paste key is needed');
 		}
 		if (window.mode.hasEngineClipboardProvider())
@@ -1385,6 +1390,23 @@ window.L.Clipboard = window.L.Class.extend({
 	// the system clipboard:
 	_isLocalCopy: function() {
 		return window.mode.hasEngineClipboardProvider() && window.collab.isLocalEdit();
+	},
+
+	// Asks the kit whether a paste into the document has anything to paste, with a promise of
+	// true or false:
+	_clipboardHasContents: function() {
+		return new Promise((resolve) => {
+			this._clipboardHasContentsQueries.push(resolve);
+			app.socket.sendMessage('clipboardhascontents');
+		});
+	},
+
+	// The kit's answer to the oldest clipboardhascontents query:
+	receiveClipboardHasContents: function(hasContents) {
+		const resolve = this._clipboardHasContentsQueries.shift();
+		if (resolve) {
+			resolve(hasContents);
+		}
 	},
 
 	// Pull UNO clipboard commands out from menus and normal user input.
