@@ -580,6 +580,9 @@ td.jsdialog > [id^='table-box']:not(.sidebar) {
 	margin: 0px !important;
 	padding: 0px !important;
 	flex-grow: initial !important;
+	/* The content stays inside the empty box, so a parent that scrolls gets no extra scroll
+	   height from it. */
+	overflow: hidden !important;
 }
 
 /* Page number dialog placed under Insert menu */
