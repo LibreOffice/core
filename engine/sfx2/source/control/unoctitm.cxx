@@ -1577,6 +1577,9 @@ const std::map<std::u16string_view, KitUnoCommand>& GetKitUnoCommandList()
         { u"ToggleFormula", { PayloadType::BooleanOrDisabledPayload, true } },
         { u"TogglePrintGrid", { PayloadType::BooleanOrDisabledPayload, true } },
         { u"EditDoc", { PayloadType::BooleanOrDisabledPayload, true } },
+        { u"ToggleLegend", { PayloadType::BooleanOrDisabledPayload, false } },
+        { u"ToggleGridHorizontal", { PayloadType::BooleanOrDisabledPayload, false } },
+        { u"ToggleGridVertical", { PayloadType::BooleanOrDisabledPayload, false } },
 
         { u"Position", { PayloadType::PointPayload, false } },
         { u"FreezePanesColumn", { PayloadType::PointPayload, true } },

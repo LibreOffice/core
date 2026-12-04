@@ -3900,6 +3900,38 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testChartClickSelectsAfterZoom)
     CPPUNIT_ASSERT_EQUAL(size_t(1), pDrawView->GetMarkedObjectList().GetMarkCount());
 }
 
+// While a chart is in edit mode, the client is told whether its legend is shown, and the state
+// follows the legend when it is turned on or off.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testChartLegendState)
+{
+    ScModelObj* pModelObj = createDoc("chartsel.ods");
+    auto* pTabViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pTabViewShell);
+    ScTestViewCallback aView;
+    SdrPage* pPage = pModelObj->GetDocument()->GetDrawLayer()->GetPage(0);
+    auto* pChart = dynamic_cast<SdrOle2Obj*>(pPage->GetObj(0));
+    CPPUNIT_ASSERT(pChart);
+
+    pTabViewShell->ActivateObject(pChart, embed::EmbedVerbs::MS_OLEVERB_PRIMARY);
+    Scheduler::ProcessEventsToIdle();
+
+    auto getLegendState = [&aView]() {
+        auto it = aView.m_aStateChanges.find(".uno:ToggleLegend");
+        CPPUNIT_ASSERT(it != aView.m_aStateChanges.end());
+        return it->second.get<std::string>("state");
+    };
+
+    // Without the accompanying fix in place, this test would have failed, the state was
+    // "enabled" whether the legend was shown or not.
+    const std::string aBefore = getLegendState();
+    CPPUNIT_ASSERT_MESSAGE(aBefore, aBefore == "true" || aBefore == "false");
+
+    aView.m_aStateChanges.clear();
+    KitChartHelper(pTabViewShell).Dispatch(u".uno:ToggleLegend"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::string(aBefore == "true" ? "false" : "true"), getLegendState());
+}
+
 // Filling a cell that a neighbour's text overflows across must invalidate the
 // columns that overflow covered.
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testInvalidateForOverflowingText)

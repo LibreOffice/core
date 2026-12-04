@@ -26,6 +26,7 @@
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <comphelper/kit.hxx>
 #include <COKit/COKit.hxx>
+#include <sfx2/kit/unocommandlist.hxx>
 #include <sfx2/viewsh.hxx>
 
 using namespace ::com::sun::star;
@@ -35,6 +36,32 @@ using ::cpo::uno::Sequence;
 
 namespace chart
 {
+
+namespace
+{
+
+// The state message for one command, such as ".uno:ToggleLegend=true". The part after "=" is:
+// - "disabled" when the command cannot be used now.
+// - "true" or "false" for an on/off command in the COKit command list.
+// - "enabled" for any other command.
+OString getKitStatePayload(const OUString& rURL, std::u16string_view aCommand,
+                           const cpo::uno::Any& rState, bool bEnabled)
+{
+    OString aPayload = rURL.toUtf8() + "=";
+    if (!bEnabled)
+        return aPayload + "disabled";
+
+    const std::map<std::u16string_view, KitUnoCommand>& rCommands = GetKitUnoCommandList();
+    auto it = rCommands.find(aCommand);
+    bool bState = false;
+    if (it != rCommands.end() && it->second.payloadType == PayloadType::BooleanOrDisabledPayload
+        && (rState >>= bState))
+        return aPayload + OString::boolean(bState);
+
+    return aPayload + "enabled";
+}
+
+}
 
 CommandDispatch::CommandDispatch(
     const Reference< cpo::uno::XComponentContext > & xContext ) :
@@ -160,11 +187,8 @@ void CommandDispatch::fireStatusEventForURL(
     if( !xSingleListener.is() && comphelper::COKit::isActive())
     {
         if( SfxViewShell* pViewShell = SfxViewShell::Current())
-        {
-            OString aPayload = rURL.toUtf8()
-                + (bEnabled ? std::string_view("=enabled") : std::string_view("=disabled"));
-            pViewShell->viewCallback(COKitCallbackType::STATE_CHANGED, aPayload);
-        }
+            pViewShell->viewCallback(COKitCallbackType::STATE_CHANGED,
+                                     getKitStatePayload(rURL, aURL.Path, rState, bEnabled));
     }
 }
 
