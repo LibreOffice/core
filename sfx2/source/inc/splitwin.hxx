@@ -42,13 +42,12 @@ class SfxSplitWindow final : public SplitWindow
 friend class SfxEmptySplitWin_Impl;
 
 private:
-    SfxChildAlignment   eAlign;
-    SfxWorkWindow*      pWorkWin;
-    std::vector<std::unique_ptr<SfxDock_Impl> >
-                        maDockArr;
-    bool                bPinned;
-    VclPtr<SfxEmptySplitWin_Impl>  pEmptyWin;
-    VclPtr<SfxDockingWindow>       pActive;
+    SfxChildAlignment m_eAlign;
+    SfxWorkWindow* m_pWorkWin;
+    std::vector<std::unique_ptr<SfxDock_Impl>> m_aDockArr;
+    bool m_bPinned;
+    VclPtr<SfxEmptySplitWin_Impl> m_pEmptyWin;
+    VclPtr<SfxDockingWindow> m_pActive;
 
     void                InsertWindow_Impl( SfxDock_Impl const * pDockWin,
                             const Size& rSize,
@@ -108,7 +107,7 @@ public:
     sal_uInt16              GetWindowCount(sal_uInt16 nLine) const;
     sal_uInt16              GetWindowCount() const;
 
-    bool                IsPinned() const { return bPinned; }
+    bool IsPinned() const { return m_bPinned; }
     bool                IsFadeIn() const;
     bool                IsAutoHide( bool bSelf ) const;
     SplitWindow*        GetSplitWindow();

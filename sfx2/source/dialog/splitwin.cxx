@@ -181,12 +181,12 @@ SfxSplitWindow::SfxSplitWindow( vcl::Window* pParent, SfxChildAlignment eAl,
     the arrangement of the SfxDockingWindows.
 */
 
-:   SplitWindow ( pParent, WB_BORDER | WB_SIZEABLE | WB_3DLOOK | WB_HIDE ),
-    eAlign(eAl),
-    pWorkWin(pW),
-    bPinned(true),
-    pEmptyWin(nullptr),
-    pActive(nullptr)
+    : SplitWindow(pParent, WB_BORDER | WB_SIZEABLE | WB_3DLOOK | WB_HIDE)
+    , m_eAlign(eAl)
+    , m_pWorkWin(pW)
+    , m_bPinned(true)
+    , m_pEmptyWin(nullptr)
+    , m_pActive(nullptr)
 {
     if (bWithButtons)
     {
@@ -195,7 +195,7 @@ SfxSplitWindow::SfxSplitWindow( vcl::Window* pParent, SfxChildAlignment eAl,
 
     // Set SV-Alignment
     WindowAlign eTbxAlign;
-    switch ( eAlign )
+    switch (m_eAlign)
     {
         case SfxChildAlignment::LEFT:
             eTbxAlign = WindowAlign::Left;
@@ -208,7 +208,7 @@ SfxSplitWindow::SfxSplitWindow( vcl::Window* pParent, SfxChildAlignment eAl,
             break;
         case SfxChildAlignment::BOTTOM:
             eTbxAlign = WindowAlign::Bottom;
-            bPinned = true;
+            m_bPinned = true;
             break;
         default:
             eTbxAlign = WindowAlign::Top;  // some sort of default...
@@ -216,11 +216,11 @@ SfxSplitWindow::SfxSplitWindow( vcl::Window* pParent, SfxChildAlignment eAl,
     }
 
     SetAlign (eTbxAlign);
-    pEmptyWin = VclPtr<SfxEmptySplitWin_Impl>::Create( this );
-    if ( bPinned )
+    m_pEmptyWin = VclPtr<SfxEmptySplitWin_Impl>::Create(this);
+    if (m_bPinned)
     {
-        pEmptyWin->bFadeIn = true;
-        pEmptyWin->nState = 2;
+        m_pEmptyWin->bFadeIn = true;
+        m_pEmptyWin->nState = 2;
     }
 
     if ( bWithButtons )
@@ -236,10 +236,11 @@ SfxSplitWindow::SfxSplitWindow( vcl::Window* pParent, SfxChildAlignment eAl,
         if ( aWinData.startsWith("V") )
         {
             sal_Int32 nIdx{ 0 };
-            pEmptyWin->nState = static_cast<sal_uInt16>(o3tl::toInt32(o3tl::getToken(aWinData, 1, ',', nIdx )));
-            if ( pEmptyWin->nState & 2 )
-                pEmptyWin->bFadeIn = true;
-            bPinned = true; // always assume pinned - floating mode not used anymore
+            m_pEmptyWin->nState
+                = static_cast<sal_uInt16>(o3tl::toInt32(o3tl::getToken(aWinData, 1, ',', nIdx)));
+            if (m_pEmptyWin->nState & 2)
+                m_pEmptyWin->bFadeIn = true;
+            m_bPinned = true; // always assume pinned - floating mode not used anymore
 
             const sal_Int32 nCount{ o3tl::toInt32(o3tl::getToken(aWinData, 0, ',', nIdx)) };
             for ( sal_Int32 n=0; n<nCount; ++n )
@@ -262,15 +263,15 @@ SfxSplitWindow::SfxSplitWindow( vcl::Window* pParent, SfxChildAlignment eAl,
                         pDock->bNewLine = true;
                 }
 
-                maDockArr.insert(maDockArr.begin() + n, std::move(pDock));
+                m_aDockArr.insert(m_aDockArr.begin() + n, std::move(pDock));
             }
         }
     }
     else
     {
-        bPinned = true;
-        pEmptyWin->bFadeIn = true;
-        pEmptyWin->nState = 2;
+        m_bPinned = true;
+        m_pEmptyWin->bFadeIn = true;
+        m_pEmptyWin->nState = 2;
     }
 }
 
@@ -284,31 +285,27 @@ void SfxSplitWindow::dispose()
 {
     SaveConfig_Impl();
 
-    if ( pEmptyWin )
+    if (m_pEmptyWin)
     {
         // Set pOwner to NULL, otherwise try to delete pEmptyWin once more. The
         // window that is just being docked is always deleted from the outside.
-        pEmptyWin->pOwner = nullptr;
+        m_pEmptyWin->pOwner = nullptr;
     }
-    pEmptyWin.disposeAndClear();
+    m_pEmptyWin.disposeAndClear();
 
-    maDockArr.clear();
-    pActive.reset();
+    m_aDockArr.clear();
+    m_pActive.reset();
     SplitWindow::dispose();
 }
 
 void SfxSplitWindow::SaveConfig_Impl()
 {
     // Save configuration
-    OUStringBuffer aWinData =
-        "V"
-        + OUString::number(static_cast<sal_Int32>(VERSION))
-        + ","
-        + OUString::number(static_cast<sal_Int32>(pEmptyWin->nState))
-        + ",";
+    OUStringBuffer aWinData = "V" + OUString::number(static_cast<sal_Int32>(VERSION)) + ","
+                              + OUString::number(static_cast<sal_Int32>(m_pEmptyWin->nState)) + ",";
 
     sal_uInt16 nCount = 0;
-    for ( auto const & rDock: maDockArr )
+    for (auto const& rDock : m_aDockArr)
     {
         if ( rDock->bHide || rDock->pWin )
             nCount++;
@@ -316,7 +313,7 @@ void SfxSplitWindow::SaveConfig_Impl()
 
     aWinData.append(static_cast<sal_Int32>(nCount));
 
-    for ( auto const & rDock: maDockArr )
+    for (auto const& rDock : m_aDockArr)
     {
         if ( !rDock->bHide && !rDock->pWin )
             continue;
@@ -336,13 +333,13 @@ void SfxSplitWindow::StartSplit()
     tools::Long nSize = 0;
     Size aSize = GetSizePixel();
 
-    if ( pEmptyWin )
+    if (m_pEmptyWin)
     {
-        pEmptyWin->bFadeIn = true;
-        pEmptyWin->bSplit = true;
+        m_pEmptyWin->bFadeIn = true;
+        m_pEmptyWin->bSplit = true;
     }
 
-    tools::Rectangle aRect = pWorkWin->GetFreeArea( !bPinned );
+    tools::Rectangle aRect = m_pWorkWin->GetFreeArea(!m_bPinned);
     switch ( GetAlign() )
     {
         case WindowAlign::Left:
@@ -361,29 +358,29 @@ void SfxSplitWindow::StartSplit()
 
 void SfxSplitWindow::SplitResize()
 {
-    if ( bPinned )
+    if (m_bPinned)
     {
-        pWorkWin->ArrangeChildren_Impl();
-        pWorkWin->ShowChildren_Impl();
+        m_pWorkWin->ArrangeChildren_Impl();
+        m_pWorkWin->ShowChildren_Impl();
     }
     else
-        pWorkWin->ArrangeAutoHideWindows( this );
+        m_pWorkWin->ArrangeAutoHideWindows(this);
 }
 
 
 void SfxSplitWindow::Split()
 {
-    if ( pEmptyWin )
-        pEmptyWin->bSplit = false;
+    if (m_pEmptyWin)
+        m_pEmptyWin->bSplit = false;
 
     SplitWindow::Split();
 
     std::vector< std::pair< sal_uInt16, tools::Long > > aNewOrgSizes;
 
-    sal_uInt16 nCount = maDockArr.size();
+    sal_uInt16 nCount = m_aDockArr.size();
     for ( sal_uInt16 n=0; n<nCount; n++ )
     {
-        const SfxDock_Impl& rD = *maDockArr[n];
+        const SfxDock_Impl& rD = *m_aDockArr[n];
         if ( rD.pWin )
         {
             const sal_uInt16 nId = rD.nType;
@@ -435,10 +432,10 @@ void SfxSplitWindow::InsertWindow( SfxDockingWindow* pDockWin, const Size& rSize
     bool bNewLine = true;
     bool bSaveConfig = false;
     SfxDock_Impl *pFoundDock=nullptr;
-    sal_uInt16 nCount = maDockArr.size();
+    sal_uInt16 nCount = m_aDockArr.size();
     for ( sal_uInt16 n=0; n<nCount; n++ )
     {
-        SfxDock_Impl& rDock = *maDockArr[n];
+        SfxDock_Impl& rDock = *m_aDockArr[n];
         if ( rDock.bNewLine )
         {
             // The window opens a new line
@@ -497,7 +494,7 @@ void SfxSplitWindow::InsertWindow( SfxDockingWindow* pDockWin, const Size& rSize
         // Not found, insert at end
         pFoundDock = new SfxDock_Impl;
         pFoundDock->bHide = true;
-        maDockArr.push_back( std::unique_ptr<SfxDock_Impl>(pFoundDock) );
+        m_aDockArr.push_back(std::unique_ptr<SfxDock_Impl>(pFoundDock));
         pFoundDock->nType = pDockWin->GetType();
         nLine++;
         nPos = 0;
@@ -516,18 +513,18 @@ void SfxSplitWindow::InsertWindow( SfxDockingWindow* pDockWin, const Size& rSize
 
 void SfxSplitWindow::ReleaseWindow_Impl(SfxDockingWindow const *pDockWin, bool bSave)
 {
-//  The docking window is no longer stored in the internal data.
-    sal_uInt16 nCount = maDockArr.size();
+    //  The docking window is no longer stored in the internal data.
+    sal_uInt16 nCount = m_aDockArr.size();
     for ( sal_uInt16 n=0; n<nCount; n++ )
     {
-        const SfxDock_Impl& rDock = *maDockArr[n];
+        const SfxDock_Impl& rDock = *m_aDockArr[n];
         if ( rDock.nType == pDockWin->GetType() )
         {
-            if ( rDock.bNewLine && n<nCount-1 )
-                maDockArr[n+1]->bNewLine = true;
+            if (rDock.bNewLine && n < nCount - 1)
+                m_aDockArr[n + 1]->bNewLine = true;
 
             // Window has a position, this we forget
-            maDockArr.erase(maDockArr.begin() + n);
+            m_aDockArr.erase(m_aDockArr.begin() + n);
             break;
         }
     }
@@ -584,14 +581,14 @@ void SfxSplitWindow::InsertWindow( SfxDockingWindow* pDockWin, const Size& rSize
 
     // The window must be inserted before the first window so that it has the
     // same or a greater position than pDockWin.
-    sal_uInt16 nCount = maDockArr.size();
+    sal_uInt16 nCount = m_aDockArr.size();
     sal_uInt16 nLastWindowIdx(0);
 
     // If no window is found, a first window is inserted
     sal_uInt16 nInsertPos = 0;
     for ( sal_uInt16 n=0; n<nCount; n++ )
     {
-        SfxDock_Impl& rD = *maDockArr[n];
+        SfxDock_Impl& rD = *m_aDockArr[n];
 
         if (rD.pWin)
         {
@@ -625,7 +622,7 @@ void SfxSplitWindow::InsertWindow( SfxDockingWindow* pDockWin, const Size& rSize
         nInsertPos = nLastWindowIdx + 1;    // ignore all non-windows after the last window
     }
 
-    maDockArr.insert(maDockArr.begin() + nInsertPos, std::unique_ptr<SfxDock_Impl>(pDock));
+    m_aDockArr.insert(m_aDockArr.begin() + nInsertPos, std::unique_ptr<SfxDock_Impl>(pDock));
     InsertWindow_Impl( pDock, rSize, nLine, nPos, bNewLine );
     SaveConfig_Impl();
 }
@@ -693,28 +690,29 @@ void SfxSplitWindow::InsertWindow_Impl( SfxDock_Impl const * pDock,
     {
         // The Rearranging in WorkWindow and a Show() on the SplitWindow is
         // caused by SfxDockingwindow (->SfxWorkWindow::ConfigChild_Impl)
-        if ( !bPinned && !IsFloatingMode() )
+        if (!m_bPinned && !IsFloatingMode())
         {
-            bPinned = true;
-            bool bFadeIn = ( pEmptyWin->nState & 2 ) != 0;
-            pEmptyWin->bFadeIn = false;
+            m_bPinned = true;
+            bool bFadeIn = (m_pEmptyWin->nState & 2) != 0;
+            m_pEmptyWin->bFadeIn = false;
             SetPinned_Impl( false );
-            pEmptyWin->Actualize();
+            m_pEmptyWin->Actualize();
             SAL_INFO("sfx", "SfxSplitWindow::InsertWindow_Impl - registering empty Splitwindow" );
-            pWorkWin->RegisterChild_Impl( *GetSplitWindow(), eAlign )->nVisible = SfxChildVisibility::VISIBLE;
+            m_pWorkWin->RegisterChild_Impl(*GetSplitWindow(), m_eAlign)->nVisible
+                = SfxChildVisibility::VISIBLE;
             // tdf#113539 FadeIn will call ArrangeChildren_Impl() for us, and avoiding extra calls to that
             // can make a different to load times because it avoids extra accessibility calcs
             if ( bFadeIn )
                 FadeIn();
             else
-                pWorkWin->ArrangeChildren_Impl();
+                m_pWorkWin->ArrangeChildren_Impl();
         }
         else
         {
-            bool bFadeIn = ( pEmptyWin->nState & 2 ) != 0;
-            pEmptyWin->bFadeIn = false;
-            pEmptyWin->Actualize();
-            if ( !bPinned || !pEmptyWin->bFadeIn )
+            bool bFadeIn = (m_pEmptyWin->nState & 2) != 0;
+            m_pEmptyWin->bFadeIn = false;
+            m_pEmptyWin->Actualize();
+            if (!m_bPinned || !m_pEmptyWin->bFadeIn)
             {
                 SAL_INFO("sfx", "SfxSplitWindow::InsertWindow_Impl - registering empty Splitwindow" );
             }
@@ -722,16 +720,17 @@ void SfxSplitWindow::InsertWindow_Impl( SfxDock_Impl const * pDock,
             {
                 SAL_INFO("sfx", "SfxSplitWindow::InsertWindow_Impl - registering real Splitwindow" );
             }
-            pWorkWin->RegisterChild_Impl( *GetSplitWindow(), eAlign )->nVisible = SfxChildVisibility::VISIBLE;
+            m_pWorkWin->RegisterChild_Impl(*GetSplitWindow(), m_eAlign)->nVisible
+                = SfxChildVisibility::VISIBLE;
             // tdf#113539 FadeIn will call ArrangeChildren_Impl() for us, and avoiding extra calls to that
             // can make a different to load times because it avoids extra accessibility calcs
             if ( bFadeIn )
                 FadeIn();
             else
-                pWorkWin->ArrangeChildren_Impl();
+                m_pWorkWin->ArrangeChildren_Impl();
         }
 
-        pWorkWin->ShowChildren_Impl();
+        m_pWorkWin->ShowChildren_Impl();
     }
 
     pDeactivateUpdateMode.reset();
@@ -741,10 +740,10 @@ void SfxSplitWindow::InsertWindow_Impl( SfxDock_Impl const * pDock,
     {
         std::vector< std::pair< sal_uInt16, tools::Long > > aNewOrgSizes;
         // get FIXED item sizes
-        sal_uInt16 nCount = maDockArr.size();
+        sal_uInt16 nCount = m_aDockArr.size();
         for ( sal_uInt16 n=0; n<nCount; ++n )
         {
-            const SfxDock_Impl& rD = *maDockArr[n];
+            const SfxDock_Impl& rD = *m_aDockArr[n];
             if ( rD.pWin )
             {
                 const sal_uInt16 nId = rD.nType;
@@ -778,12 +777,12 @@ void SfxSplitWindow::RemoveWindow( SfxDockingWindow const * pDockWin, bool bHide
     {
         // The Rearranging in WorkWindow is caused by SfxDockingwindow
         Hide();
-        pEmptyWin->aTimer.Stop();
-        sal_uInt16 nRealState = pEmptyWin->nState;
+        m_pEmptyWin->aTimer.Stop();
+        sal_uInt16 nRealState = m_pEmptyWin->nState;
         FadeOut_Impl();
-        pEmptyWin->Hide();
+        m_pEmptyWin->Hide();
 #ifdef DBG_UTIL
-        if ( !bPinned || !pEmptyWin->bFadeIn )
+        if (!m_bPinned || !m_pEmptyWin->bFadeIn)
         {
             SAL_INFO("sfx", "SfxSplitWindow::RemoveWindow - releasing empty Splitwindow" );
         }
@@ -792,15 +791,15 @@ void SfxSplitWindow::RemoveWindow( SfxDockingWindow const * pDockWin, bool bHide
             SAL_INFO("sfx", "SfxSplitWindow::RemoveWindow - releasing real Splitwindow" );
         }
 #endif
-        pWorkWin->ReleaseChild_Impl( *GetSplitWindow() );
-        pEmptyWin->nState = nRealState;
-        pWorkWin->ArrangeAutoHideWindows( this );
+        m_pWorkWin->ReleaseChild_Impl(*GetSplitWindow());
+        m_pEmptyWin->nState = nRealState;
+        m_pWorkWin->ArrangeAutoHideWindows(this);
     }
 
-    sal_uInt16 nCount = maDockArr.size();
+    sal_uInt16 nCount = m_aDockArr.size();
     for ( sal_uInt16 n=0; n<nCount; n++ )
     {
-        SfxDock_Impl& rDock = *maDockArr[n];
+        SfxDock_Impl& rDock = *m_aDockArr[n];
         if ( rDock.nType == pDockWin->GetType() )
         {
             rDock.pWin = nullptr;
@@ -914,21 +913,21 @@ IMPL_LINK( SfxSplitWindow, TimerHdl, Timer*, pTimer, void)
     {
         // If the cursor is within the window, display the SplitWindow and set
         // up the timer for close
-        pEmptyWin->bAutoHide = true;
+        m_pEmptyWin->bAutoHide = true;
         if ( !IsVisible() )
-            pEmptyWin->FadeIn();
+            m_pEmptyWin->FadeIn();
 
-        pEmptyWin->aLastPos = GetPointerPosPixel();
-        pEmptyWin->aTimer.Start();
+        m_pEmptyWin->aLastPos = GetPointerPosPixel();
+        m_pEmptyWin->aTimer.Start();
     }
-    else if ( pEmptyWin->bAutoHide )
+    else if (m_pEmptyWin->bAutoHide)
     {
-        if ( GetPointerPosPixel() != pEmptyWin->aLastPos )
+        if (GetPointerPosPixel() != m_pEmptyWin->aLastPos)
         {
             // The mouse has moved within the running time of the timer, thus
             // do nothing
-            pEmptyWin->aLastPos = GetPointerPosPixel();
-            pEmptyWin->aTimer.Start();
+            m_pEmptyWin->aLastPos = GetPointerPosPixel();
+            m_pEmptyWin->aTimer.Start();
             return;
         }
 
@@ -937,38 +936,37 @@ IMPL_LINK( SfxSplitWindow, TimerHdl, Timer*, pTimer, void)
         // (user has simply moved the mouse over pEmptyWin)
         if ( IsVisible() )
         {
-            pEmptyWin->bEndAutoHide = false;
-            if ( !Application::IsInModalMode() &&
-                  !vcl::IsInPopupMenuExecute() &&
-                  !pEmptyWin->bSplit && !HasChildPathFocus( true ) )
+            m_pEmptyWin->bEndAutoHide = false;
+            if (!Application::IsInModalMode() && !vcl::IsInPopupMenuExecute()
+                && !m_pEmptyWin->bSplit && !HasChildPathFocus(true))
             {
                 // While a modal dialog or a popup menu is open or while the
                 // Splitting is done, in any case, do not close. Even as long
                 // as one of the Children has the focus, the window remains
                 // open.
-                pEmptyWin->bEndAutoHide = true;
+                m_pEmptyWin->bEndAutoHide = true;
             }
 
-            if ( pEmptyWin->bEndAutoHide )
+            if (m_pEmptyWin->bEndAutoHide)
             {
                // As far as I am concerned this can be the end of AutoShow
                // But maybe some other SfxSplitWindow will remain open,
                // then all others remain open too.
-                if ( !pWorkWin->IsAutoHideMode( this ) )
-                {
-                    FadeOut_Impl();
-                    pWorkWin->ArrangeAutoHideWindows( this );
-                }
+               if (!m_pWorkWin->IsAutoHideMode(this))
+               {
+                   FadeOut_Impl();
+                   m_pWorkWin->ArrangeAutoHideWindows(this);
+               }
                 else
                 {
-                    pEmptyWin->aLastPos = GetPointerPosPixel();
-                    pEmptyWin->aTimer.Start();
+                    m_pEmptyWin->aLastPos = GetPointerPosPixel();
+                    m_pEmptyWin->aTimer.Start();
                 }
             }
             else
             {
-                pEmptyWin->aLastPos = GetPointerPosPixel();
-                pEmptyWin->aTimer.Start();
+                m_pEmptyWin->aLastPos = GetPointerPosPixel();
+                m_pEmptyWin->aTimer.Start();
             }
         }
     }
@@ -980,8 +978,8 @@ bool SfxSplitWindow::CursorIsOverRect() const
     bool bVisible = IsVisible();
 
     // Also, take the collapsed SplitWindow into account
-    Point aPos = pEmptyWin->GetParent()->OutputToScreenPixel( pEmptyWin->GetPosPixel() );
-    Size aSize = pEmptyWin->GetSizePixel();
+    Point aPos = m_pEmptyWin->GetParent()->OutputToScreenPixel(m_pEmptyWin->GetPosPixel());
+    Size aSize = m_pEmptyWin->GetSizePixel();
 
     tools::Rectangle aRect( aPos, aSize );
 
@@ -1006,44 +1004,41 @@ bool SfxSplitWindow::CursorIsOverRect() const
 
 SplitWindow* SfxSplitWindow::GetSplitWindow()
 {
-    if ( !bPinned || !pEmptyWin->bFadeIn )
-        return pEmptyWin;
+    if (!m_bPinned || !m_pEmptyWin->bFadeIn)
+        return m_pEmptyWin;
     return this;
 }
 
-
-bool SfxSplitWindow::IsFadeIn() const
-{
-    return pEmptyWin->bFadeIn;
-}
+bool SfxSplitWindow::IsFadeIn() const { return m_pEmptyWin->bFadeIn; }
 
 bool SfxSplitWindow::IsAutoHide( bool bSelf ) const
 {
-    return bSelf ? pEmptyWin->bAutoHide && !pEmptyWin->bEndAutoHide : pEmptyWin->bAutoHide;
+    return bSelf ? m_pEmptyWin->bAutoHide && !m_pEmptyWin->bEndAutoHide : m_pEmptyWin->bAutoHide;
 }
 
 
 void SfxSplitWindow::SetPinned_Impl( bool bOn )
 {
-    if ( bPinned == bOn )
+    if (m_bPinned == bOn)
         return;
 
-    bPinned = bOn;
+    m_bPinned = bOn;
     if ( GetItemCount() == 0 )
         return;
 
     if ( !bOn )
     {
-        pEmptyWin->nState |= 1;
-        if ( pEmptyWin->bFadeIn )
+        m_pEmptyWin->nState |= 1;
+        if (m_pEmptyWin->bFadeIn)
         {
             // Unregister replacement windows
             SAL_INFO("sfx", "SfxSplitWindow::SetPinned_Impl - releasing real Splitwindow" );
-            pWorkWin->ReleaseChild_Impl( *this );
+            m_pWorkWin->ReleaseChild_Impl(*this);
             Hide();
-            pEmptyWin->Actualize();
+            m_pEmptyWin->Actualize();
             SAL_INFO("sfx", "SfxSplitWindow::SetPinned_Impl - registering empty Splitwindow" );
-            pWorkWin->RegisterChild_Impl( *pEmptyWin, eAlign )->nVisible = SfxChildVisibility::VISIBLE;
+            m_pWorkWin->RegisterChild_Impl(*m_pEmptyWin, m_eAlign)->nVisible
+                = SfxChildVisibility::VISIBLE;
         }
 
         Point aPos( GetPosPixel() );
@@ -1052,87 +1047,88 @@ void SfxSplitWindow::SetPinned_Impl( bool bOn )
         SetFloatingMode( true );
         GetFloatingWindow()->SetOutputSizePixel( GetOutputSizePixel() );
 
-        if ( pEmptyWin->bFadeIn )
+        if (m_pEmptyWin->bFadeIn)
             Show();
     }
     else
     {
-        pEmptyWin->nState &= ~1;
+        m_pEmptyWin->nState &= ~1;
         SetOutputSizePixel( GetFloatingWindow()->GetOutputSizePixel() );
         SetFloatingMode(false);
 
-        if ( pEmptyWin->bFadeIn )
+        if (m_pEmptyWin->bFadeIn)
         {
             // Unregister replacement windows
             SAL_INFO("sfx", "SfxSplitWindow::SetPinned_Impl - releasing empty Splitwindow" );
-            pWorkWin->ReleaseChild_Impl( *pEmptyWin );
-            pEmptyWin->Hide();
+            m_pWorkWin->ReleaseChild_Impl(*m_pEmptyWin);
+            m_pEmptyWin->Hide();
             SAL_INFO("sfx", "SfxSplitWindow::SetPinned_Impl - registering real Splitwindow" );
-            pWorkWin->RegisterChild_Impl( *this, eAlign )->nVisible = SfxChildVisibility::VISIBLE;
+            m_pWorkWin->RegisterChild_Impl(*this, m_eAlign)->nVisible = SfxChildVisibility::VISIBLE;
         }
     }
 }
 
 void SfxSplitWindow::SetFadeIn_Impl( bool bOn )
 {
-    if ( bOn == pEmptyWin->bFadeIn )
+    if (bOn == m_pEmptyWin->bFadeIn)
         return;
 
     if ( GetItemCount() == 0 )
         return;
 
-    pEmptyWin->bFadeIn = bOn;
+    m_pEmptyWin->bFadeIn = bOn;
     if ( bOn )
     {
-        pEmptyWin->nState |= 2;
+        m_pEmptyWin->nState |= 2;
         if ( IsFloatingMode() )
         {
             // FloatingWindow is not visible, thus display it
-            pWorkWin->ArrangeAutoHideWindows( this );
+            m_pWorkWin->ArrangeAutoHideWindows(this);
             Show();
         }
         else
         {
             SAL_INFO("sfx", "SfxSplitWindow::SetFadeIn_Impl - releasing empty Splitwindow" );
-            pWorkWin->ReleaseChild_Impl( *pEmptyWin );
-            pEmptyWin->Hide();
+            m_pWorkWin->ReleaseChild_Impl(*m_pEmptyWin);
+            m_pEmptyWin->Hide();
             SAL_INFO("sfx", "SfxSplitWindow::SetFadeIn_Impl - registering real Splitwindow" );
-            pWorkWin->RegisterChild_Impl( *this, eAlign )->nVisible = SfxChildVisibility::VISIBLE;
-            pWorkWin->ArrangeChildren_Impl();
-            pWorkWin->ShowChildren_Impl();
+            m_pWorkWin->RegisterChild_Impl(*this, m_eAlign)->nVisible = SfxChildVisibility::VISIBLE;
+            m_pWorkWin->ArrangeChildren_Impl();
+            m_pWorkWin->ShowChildren_Impl();
         }
     }
     else
     {
-        pEmptyWin->bAutoHide = false;
-        pEmptyWin->nState &= ~2;
+        m_pEmptyWin->bAutoHide = false;
+        m_pEmptyWin->nState &= ~2;
         if ( !IsFloatingMode() )
         {
             // The window is not "floating", should be hidden
             SAL_INFO("sfx", "SfxSplitWindow::SetFadeIn_Impl - releasing real Splitwindow" );
-            pWorkWin->ReleaseChild_Impl( *this );
+            m_pWorkWin->ReleaseChild_Impl(*this);
             Hide();
-            pEmptyWin->Actualize();
+            m_pEmptyWin->Actualize();
             SAL_INFO("sfx", "SfxSplitWindow::SetFadeIn_Impl - registering empty Splitwindow" );
-            pWorkWin->RegisterChild_Impl( *pEmptyWin, eAlign )->nVisible = SfxChildVisibility::VISIBLE;
-            pWorkWin->ArrangeChildren_Impl();
-            pWorkWin->ShowChildren_Impl();
-            pWorkWin->ArrangeAutoHideWindows( this );
+            m_pWorkWin->RegisterChild_Impl(*m_pEmptyWin, m_eAlign)->nVisible
+                = SfxChildVisibility::VISIBLE;
+            m_pWorkWin->ArrangeChildren_Impl();
+            m_pWorkWin->ShowChildren_Impl();
+            m_pWorkWin->ArrangeAutoHideWindows(this);
         }
         else
         {
             Hide();
-            pWorkWin->ArrangeAutoHideWindows( this );
+            m_pWorkWin->ArrangeAutoHideWindows(this);
         }
     }
 }
 
 void SfxSplitWindow::FadeOut_Impl()
 {
-    if ( pEmptyWin->aTimer.IsActive() )
+    if (m_pEmptyWin->aTimer.IsActive())
     {
-        pEmptyWin->bAutoHide = false;
-        pEmptyWin->aTimer.Stop();
+        m_pEmptyWin->bAutoHide = false;
+        m_pEmptyWin->aTimer.Stop();
     }
 
     SetFadeIn_Impl( false );
@@ -1151,8 +1147,8 @@ void SfxSplitWindow::FadeIn()
 
 void SfxSplitWindow::SetActiveWindow_Impl( SfxDockingWindow* pWin )
 {
-    pActive = pWin;
-    pWorkWin->SetActiveChild_Impl( this );
+    m_pActive = pWin;
+    m_pWorkWin->SetActiveChild_Impl(this);
 }
 
 
