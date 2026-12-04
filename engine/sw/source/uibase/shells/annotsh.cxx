@@ -525,15 +525,20 @@ void SwAnnotationShell::Exec( SfxRequest &rReq )
                 }
 
                 auto xRequest = std::make_shared<SfxRequest>(rReq);
+                // The callback must not use this shell, or the outliner view of the comment while
+                // the comment is not edited any more: a click into the document while the dialog
+                // is open ends the editing and deletes this shell.
+                VclPtr<sw::annotation::SwAnnotationWin> pWin(pPostItMgr->GetActiveSidebarWin());
                 pDlg->StartExecuteAsync(
-                    [this, pDlg, xRequest=std::move(xRequest), nEEWhich,
-                     aNewAttr2=std::move(aNewAttr), pOLV] (sal_Int32 nResult) mutable ->void
+                    [pView=&m_rView, pWin, pDlg, xRequest=std::move(xRequest), nEEWhich,
+                     aNewAttr2=std::move(aNewAttr)] (sal_Int32 nResult) mutable ->void
                     {
-                        if (nResult == RET_OK)
+                        SwPostItMgr* pMgr = pView->GetPostItMgr();
+                        if (nResult == RET_OK && pMgr && pMgr->GetActiveSidebarWin() == pWin.get())
                         {
                             xRequest->Done( *( pDlg->GetOutputItemSet() ) );
                             aNewAttr2.Put(*pDlg->GetOutputItemSet());
-                            ExecPost(*xRequest, nEEWhich, aNewAttr2, pOLV);
+                            ExecPost(*pView, *xRequest, nEEWhich, aNewAttr2, pWin->GetOutlinerView());
                         }
                         pDlg->disposeOnce();
                     }
@@ -624,14 +629,14 @@ void SwAnnotationShell::Exec( SfxRequest &rReq )
         }
     }
 
-    ExecPost(rReq, nEEWhich, aNewAttr, pOLV );
+    ExecPost(m_rView, rReq, nEEWhich, aNewAttr, pOLV );
 }
 
-void SwAnnotationShell::ExecPost( const SfxRequest& rReq, sal_uInt16 nEEWhich, SfxItemSet& rNewAttr, OutlinerView* pOLV )
+void SwAnnotationShell::ExecPost( SwView& rView, const SfxRequest& rReq, sal_uInt16 nEEWhich, SfxItemSet& rNewAttr, OutlinerView* pOLV )
 {
     const SfxItemSet *pNewAttrs = rReq.GetArgs();
     const sal_uInt16 nSlot = rReq.GetSlot();
-    const sal_uInt16 nWhich = GetPool().GetWhichIDFromSlotID(nSlot);
+    const sal_uInt16 nWhich = GetAnnotationPool(rView)->GetWhichIDFromSlotID(nSlot);
 
     if(nEEWhich && pNewAttrs)
     {
@@ -639,11 +644,11 @@ void SwAnnotationShell::ExecPost( const SfxRequest& rReq, sal_uInt16 nEEWhich, S
     }
     else if (nEEWhich == EE_CHAR_COLOR)
     {
-        m_rView.GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_EFFECT);
+        rView.GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_EFFECT);
     }
     else if (nEEWhich == EE_CHAR_KERNING)
     {
-        m_rView.GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_POSITION);
+        rView.GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_POSITION);
     }
 
 
@@ -651,9 +656,9 @@ void SwAnnotationShell::ExecPost( const SfxRequest& rReq, sal_uInt16 nEEWhich, S
     if (tools::Rectangle() != aOutRect && rNewAttr.Count())
         pOLV->SetAttribs(rNewAttr);
 
-    m_rView.GetViewFrame().GetBindings().InvalidateAll(false);
+    rView.GetViewFrame().GetBindings().InvalidateAll(false);
     if ( pOLV->GetOutliner().IsModified() )
-        m_rView.GetWrtShell().SetModified();
+        rView.GetWrtShell().SetModified();
 }
 
 void SwAnnotationShell::GetState(SfxItemSet& rSet)

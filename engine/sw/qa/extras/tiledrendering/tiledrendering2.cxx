@@ -22,6 +22,8 @@
 #include <com/sun/star/util/URLTransformer.hpp>
 
 #include <editeng/editids.hrc>
+#include <editeng/eeitem.hxx>
+#include <editeng/shdditem.hxx>
 #include <editeng/fontitem.hxx>
 #include <editeng/wghtitem.hxx>
 #include <COKit/COKitTypes.hxx>
@@ -31,6 +33,7 @@
 #include <sfx2/bindings.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/msgpool.hxx>
+#include <sfx2/objface.hxx>
 #include <vcl/scheduler.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/vclenum.hxx>
@@ -7505,6 +7508,59 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteSpecialAfterShellChange)
     pWrtShell->SttPara(/*bSelect=*/false);
     pWrtShell->EndPara(/*bSelect=*/true);
     CPPUNIT_ASSERT_EQUAL(u"Hello"_ustr, pWrtShell->GetSelText());
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testCharDialogOfShapeTextAfterEditEnds)
+{
+    // Given a document with a drawing shape, its text being edited:
+    createDoc("shape.fodt");
+    SwTestViewCallback aViewCallback;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    SwView& rView = pWrtShell->GetView();
+    SdrPage* pPage = pWrtShell->GetDoc()->getIDocumentDrawModelAccess().GetDrawModel()->GetPage(0);
+    SdrView* pSdrView = pWrtShell->GetDrawView();
+    pSdrView->MarkObj(pPage->GetObj(0), pSdrView->GetSdrPageView());
+    rView.BeginTextEdit(pPage->GetObj(0), pSdrView->GetSdrPageView(), pWrtShell->GetWin());
+    rView.SelectShell();
+    CPPUNIT_ASSERT(pSdrView->IsTextEdit());
+    CPPUNIT_ASSERT_EQUAL(std::string_view("SwDrawTextShell"),
+                         std::string_view(rView.GetCurShell()->GetInterface()->GetClassName()));
+
+    // When the Character dialog is opened, and Shadow is ticked in it,
+    rView.GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_EFFECT, SfxCallMode::SYNCHRON);
+    OUString aDialogId;
+    for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
+         pWindow = Application::GetNextTopLevelWindow(pWindow))
+    {
+        vcl::Window* pDialog = pWindow->GetWindow(GetWindowType::Client);
+        if (pDialog && pDialog->IsDialog())
+            aDialogId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+    }
+    CPPUNIT_ASSERT(!aDialogId.isEmpty());
+    StringMap aTick{ { u"type"_ustr, u"checkbox"_ustr },
+                     { u"cmd"_ustr, u"change"_ustr },
+                     { u"data"_ustr, u"true"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(aDialogId, u"shadowcb"_ustr, aTick));
+
+    // the text edit ends, which replaces the shells of the view, before the dialog is confirmed
+    // (the scheduler is not run while the dialog is open: the test fonts lack the default font of
+    // its previews),
+    const SfxShell* pShellOfDialog = rView.GetCurShell();
+    pWrtShell->EndTextEdit();
+    rView.ExitDraw();
+    rView.SelectShell();
+    CPPUNIT_ASSERT(!pWrtShell->GetDrawView()->IsTextEdit());
+    CPPUNIT_ASSERT(rView.GetCurShell() != pShellOfDialog);
+    StringMap aClick{ { u"type"_ustr, u"responsebutton"_ustr },
+                      { u"cmd"_ustr, u"click"_ustr },
+                      { u"data"_ustr, OUString::number(RET_OK) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(aDialogId, u"ok"_ustr, aClick));
+
+    // Then the shadow is not applied, as the text edit that it was chosen for has ended.
+    // Without the fix in place, the dialog's callback used the deleted shell and the outliner view
+    // of the ended text edit, which crashed.
+    CPPUNIT_ASSERT(!pWrtShell->GetDrawView()->IsTextEdit());
+    CPPUNIT_ASSERT(!pPage->GetObj(0)->GetMergedItem(EE_CHAR_SHADOW).GetValue());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

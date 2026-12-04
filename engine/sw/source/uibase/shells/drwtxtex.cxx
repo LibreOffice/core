@@ -418,15 +418,22 @@ void SwDrawTextShell::Execute( SfxRequest &rReq )
                 }
 
                 auto xRequest = std::make_shared<SfxRequest>(rReq);
+                // The callback must not use this shell, or the outliner view of the text edit after
+                // the edit ended: a click into the document while the dialog is open ends the text
+                // edit and deletes this shell.
+                rtl::Reference<SdrTextObj> xTextObj(m_pSdrView->GetTextEditObject());
                 pDlg->StartExecuteAsync(
-                    [this, pDlg, xRequest=std::move(xRequest), nEEWhich,
-                     aNewAttr2=std::move(aNewAttr), pOLV, bRestoreSelection, aOldSelection] (sal_Int32 nResult) mutable ->void
+                    [pView=&rView, pSdrView=m_pSdrView, xTextObj, pDlg, xRequest=std::move(xRequest), nEEWhich,
+                     aNewAttr2=std::move(aNewAttr), bRestoreSelection, aOldSelection] (sal_Int32 nResult) mutable ->void
                     {
-                        if (nResult == RET_OK)
+                        if (nResult == RET_OK && pSdrView->IsTextEdit()
+                            && pSdrView->GetTextEditObject() == xTextObj.get())
                         {
                             xRequest->Done( *( pDlg->GetOutputItemSet() ) );
                             aNewAttr2.Put(*pDlg->GetOutputItemSet());
-                            ExecutePost(*xRequest, nEEWhich, aNewAttr2, pOLV, bRestoreSelection, aOldSelection);
+                            ExecutePost(*pView, *xRequest, nEEWhich, aNewAttr2,
+                                        pSdrView->GetTextEditOutlinerView(), bRestoreSelection,
+                                        aOldSelection);
                         }
                         pDlg->disposeOnce();
                     }
@@ -659,16 +666,17 @@ void SwDrawTextShell::Execute( SfxRequest &rReq )
             return;
     }
 
-    ExecutePost(rReq, nEEWhich, aNewAttr, pOLV, bRestoreSelection, aOldSelection);
+    ExecutePost(GetView(), rReq, nEEWhich, aNewAttr, pOLV, bRestoreSelection, aOldSelection);
 }
 
-void SwDrawTextShell::ExecutePost( const SfxRequest& rReq, sal_uInt16 nEEWhich, SfxItemSet& rNewAttr,
+void SwDrawTextShell::ExecutePost( SwView& rView, const SfxRequest& rReq, sal_uInt16 nEEWhich, SfxItemSet& rNewAttr,
         const OutlinerView* pOLV, bool bRestoreSelection, const ESelection& rOldSelection )
 {
-    SwWrtShell &rSh = GetShell();
+    SwWrtShell &rSh = rView.GetWrtShell();
+    SdrView* pSdrView = rSh.GetDrawView();
     const SfxItemSet *pNewAttrs = rReq.GetArgs();
     const sal_uInt16 nSlot = rReq.GetSlot();
-    const sal_uInt16 nWhich = GetPool().GetWhichIDFromSlotID(nSlot);
+    const sal_uInt16 nWhich = rSh.GetAttrPool().GetSecondaryPool()->GetWhichIDFromSlotID(nSlot);
 
     if (nEEWhich && pNewAttrs)
     {
@@ -676,19 +684,21 @@ void SwDrawTextShell::ExecutePost( const SfxRequest& rReq, sal_uInt16 nEEWhich, 
     }
     else if (nEEWhich == EE_CHAR_COLOR)
     {
-        GetView().GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_EFFECT);
+        rView.GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_EFFECT);
     }
     else if (nEEWhich == EE_CHAR_KERNING)
     {
-        GetView().GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_POSITION);
+        rView.GetViewFrame().GetDispatcher()->Execute(SID_CHAR_DLG_POSITION);
     }
 
 
-    SetAttrToMarked(rNewAttr);
+    // As SetAttrToMarked(), with the outliner view of the text edit.
+    if (tools::Rectangle() != pOLV->GetOutputArea())
+        pSdrView->SetAttributes(rNewAttr);
 
-    GetView().GetViewFrame().GetBindings().InvalidateAll(false);
+    rView.GetViewFrame().GetBindings().InvalidateAll(false);
 
-    if (IsTextEdit() && pOLV->GetOutliner().IsModified())
+    if (pSdrView->IsTextEdit() && pOLV->GetOutliner().IsModified())
         rSh.SetModified();
 
     if (bRestoreSelection)

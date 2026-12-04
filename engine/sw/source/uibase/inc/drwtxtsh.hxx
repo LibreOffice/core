@@ -80,7 +80,7 @@ public:
     void        Init();
 
 private:
-    void        ExecutePost(const SfxRequest& rReq, sal_uInt16 nEEWhich, SfxItemSet& rNewAttr,
+    static void ExecutePost(SwView& rView, const SfxRequest& rReq, sal_uInt16 nEEWhich, SfxItemSet& rNewAttr,
                     const OutlinerView* pOLV, bool bRestoreSelection, const ESelection& rOldSelection);
 };
 
