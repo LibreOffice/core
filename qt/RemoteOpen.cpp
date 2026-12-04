@@ -1350,9 +1350,9 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     };
 
     const QString originScript = QStringLiteral("self.origin");
-    const quint32 world = QWebEngineScript::ApplicationWorld;
-    const auto checkOrigin = [pending, originScript, world, showIfOpenedBySite]() {
-        pending->page()->runJavaScript(originScript, world, showIfOpenedBySite);
+    const auto checkOrigin = [pending, originScript, showIfOpenedBySite]() {
+        pending->page()->runJavaScript(
+            originScript, QWebEngineScript::ApplicationWorld, showIfOpenedBySite);
     };
 
     // An address can answer 204 and leave the empty document, with the opener's origin, in the
