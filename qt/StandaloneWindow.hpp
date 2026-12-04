@@ -12,6 +12,7 @@
 #pragma once
 
 #include <QMainWindow>
+#include <QPointer>
 
 #include <functional>
 #include <memory>
@@ -33,13 +34,21 @@ public:
     void showFullScreenOnScreen(QScreen* screen);
 
 protected:
+    bool event(QEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
 
 private:
     StandaloneWindow(WebView* webView, QWidget* parent);
 
+    void correctFullScreenSize();
+
     std::unique_ptr<WebView> _webView;
     std::function<void()> _closeCallback;
+    // The screen that the window was last sent full screen to, on Wayland only.
+    QPointer<QScreen> _fullScreenScreen;
+    // Whether the compositor has sized the window since then.
+    bool _fullScreenResized;
+    bool _fullScreenCorrected;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

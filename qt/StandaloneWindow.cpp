@@ -15,6 +15,7 @@
 #include "WebView.hpp"
 #include "WindowUtils.hpp"
 
+#include <common/Log.hpp>
 #include <common/WelcomeWindow.hpp>
 
 #include <QCloseEvent>
@@ -45,6 +46,8 @@ std::pair<int, int> standaloneWindowSize(bool isWelcome)
 StandaloneWindow::StandaloneWindow(WebView* webView, QWidget* parent)
     : QMainWindow(parent)
     , _webView(webView)
+    , _fullScreenResized(false)
+    , _fullScreenCorrected(false)
 {
     setCentralWidget(webView->webEngineView());
     webView->setMainWindow(this);
@@ -92,9 +95,59 @@ void StandaloneWindow::showFullScreenOnScreen(QScreen* screen)
         if (QWindow* handle = windowHandle())
             handle->destroy();
     }
+    _fullScreenScreen = wayland ? screen : nullptr;
+    _fullScreenResized = false;
+    _fullScreenCorrected = false;
     setScreen(screen);
     move(screen->geometry().topLeft());
     showFullScreen();
+}
+
+bool StandaloneWindow::event(QEvent* event)
+{
+    const bool handled = QMainWindow::event(event);
+    switch (event->type())
+    {
+        case QEvent::DevicePixelRatioChange:
+            // A size that arrives after a change of scale is new, so it gets its own check.
+            _fullScreenCorrected = false;
+            correctFullScreenSize();
+            break;
+        case QEvent::Resize:
+            _fullScreenResized = true;
+            correctFullScreenSize();
+            break;
+        case QEvent::WindowStateChange:
+            correctFullScreenSize();
+            break;
+        default:
+            break;
+    }
+    return handled;
+}
+
+// Mutter in its physical layout mode sizes a full screen window for the scale of the screen it
+// came from, and keeps that size after the window has entered a screen of another scale. Any
+// change of window state makes it compute the size again, so toggle the maximized state, which
+// leaves the window full screen.
+void StandaloneWindow::correctFullScreenSize()
+{
+    if (!_fullScreenScreen || !_fullScreenResized || _fullScreenCorrected || !isFullScreen())
+        return;
+    QScreen* targetScreen = _fullScreenScreen;
+    // Until the window has the scale of its new screen, its size is meant for the old one.
+    if (screen() != targetScreen || devicePixelRatioF() != targetScreen->devicePixelRatio())
+        return;
+    const QSize screenSize = targetScreen->geometry().size();
+    if (size() == screenSize)
+        return;
+    QWindow* handle = windowHandle();
+    if (!handle)
+        return;
+    _fullScreenCorrected = true;
+    LOG_INF("Full screen window is " << width() << 'x' << height() << " on a screen of "
+            << screenSize.width() << 'x' << screenSize.height() << ", asking for its size again");
+    handle->setWindowStates(handle->windowStates() ^ Qt::WindowMaximized);
 }
 
 void StandaloneWindow::closeEvent(QCloseEvent* event)
