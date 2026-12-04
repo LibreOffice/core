@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <chrono>
 #include <limits>
 #include <map>
 #include <optional>
@@ -46,6 +47,8 @@ class KitClipboard final
     // For such a clipboard, what a paste into the document pastes while that paste runs, else
     // empty:
     cpo::uno::Reference<css::datatransfer::XTransferable> m_pasted;
+    // For such a clipboard, until when its pastes read the shared clipboard:
+    std::chrono::steady_clock::time_point m_platformPasteEnd;
 
     bool holdsAsLatestCopy(
         cpo::uno::Reference<css::datatransfer::XTransferable> const & transferable);
@@ -76,6 +79,10 @@ public:
     // shared one keeps its contents):
     void startPaste(cpo::uno::Reference<css::datatransfer::XTransferable> const & transferable);
     void endPaste();
+
+    // Lets the pastes into the document of such a clipboard read the shared clipboard, platform
+    // included, for a short time:
+    void allowPlatformPaste();
 
     /// get an XInterface easily.
     cpo::uno::Reference<cpo::uno::XInterface> getXI()
@@ -201,6 +208,10 @@ public:
     // The clipboard that another program's paste reads (with a global provider the shared one,
     // otherwise the clipboard for the current view):
     static rtl::Reference<KitClipboard> getGlobalClipboard();
+
+    // See KitClipboard::allowPlatformPaste (nothing happens for a document without a clipboard of
+    // its own):
+    static void allowPlatformPaste(int docId);
 
     static rtl::Reference<KitClipboard> getExistingClipboardForView(int nViewId);
 

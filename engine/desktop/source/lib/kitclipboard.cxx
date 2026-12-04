@@ -214,6 +214,23 @@ rtl::Reference<KitClipboard> KitClipboardFactory::getClipboardForDocument(
     return getClipboardForCurView();
 }
 
+void KitClipboardFactory::allowPlatformPaste(int docId) {
+    rtl::Reference<KitClipboard> clipboard;
+    {
+        osl::MutexGuard const guard(gMutex);
+        auto const clipboards = getClipboards();
+        if (clipboards == nullptr) {
+            return;
+        }
+        auto const i = clipboards->find(SHARED_VIEW_KEY + 1 + docId);
+        if (i == clipboards->end()) {
+            return;
+        }
+        clipboard = i->second;
+    }
+    clipboard->allowPlatformPaste();
+}
+
 rtl::Reference<KitClipboard> KitClipboardFactory::getExistingClipboardForView(int nViewId)
 {
     osl::MutexGuard aGuard(gMutex);
@@ -418,6 +435,13 @@ void KitClipboard::endPaste() {
     }
 }
 
+void KitClipboard::allowPlatformPaste() {
+    // (Two seconds leave time for the paste command to travel from the page through the kit to
+    // the dispatch, also when the engine is busy:)
+    osl::MutexGuard const guard(m_aMutex);
+    m_platformPasteEnd = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+}
+
 bool KitClipboard::holdsAsLatestCopy(
     Reference<css::datatransfer::XTransferable> const & transferable)
 {
@@ -436,12 +460,17 @@ Reference<css::datatransfer::XTransferable> KitClipboard::getContents()
 {
     if (m_shared.is()) {
         Reference<css::datatransfer::XTransferable> own;
+        bool platform;
         {
             osl::MutexGuard const guard(m_aMutex);
             if (m_pasted.is()) {
                 return m_pasted;
             }
             own = m_xTransferable;
+            platform = std::chrono::steady_clock::now() < m_platformPasteEnd;
+        }
+        if (platform) {
+            return m_shared->getContents();
         }
         // Only a copy made in this document, while it is the latest copy (so that a later copy
         // elsewhere is not pasted over by an older one from here), never what the platform holds:

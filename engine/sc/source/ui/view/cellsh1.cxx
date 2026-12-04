@@ -1954,7 +1954,8 @@ void ScCellShell::ExecuteEdit( SfxRequest& rReq )
                                             if (bDraw && nFormat == SotClipboardFormatId::EMBED_SOURCE)
                                                 pTabViewShell->PasteDraw();
                                             else
-                                                pTabViewShell->PasteFromSystem(nFormat);
+                                                pTabViewShell->PasteFromSystem(
+                                                    nFormat, false, false, xDatahelper.get());
                                         }
                                         xRequest->SetReturnValue(SfxInt16Item(nSlot, 1)); // 1 = success
                                         xRequest->AppendItem(

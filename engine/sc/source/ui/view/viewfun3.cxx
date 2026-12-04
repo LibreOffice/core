@@ -984,7 +984,8 @@ void ScViewFunc::PasteFromTransferable( const uno::Reference<datatransfer::XTran
     }
 }
 
-bool ScViewFunc::PasteFromSystem( SotClipboardFormatId nFormatId, bool bApi, bool useSavedPrefs )
+bool ScViewFunc::PasteFromSystem( SotClipboardFormatId nFormatId, bool bApi, bool useSavedPrefs,
+                                  TransferableDataHelper const * dataHelper )
 {
     UpdateInputLine();
 
@@ -1002,8 +1003,11 @@ bool ScViewFunc::PasteFromSystem( SotClipboardFormatId nFormatId, bool bApi, boo
     }
     else
     {
-        TransferableDataHelper aDataHelper( TransferableDataHelper::CreateFromSystemClipboard(
-            pWin, DownloadRemoteContent::Yes ) );
+        TransferableDataHelper aDataHelper(
+            dataHelper == nullptr
+            ? TransferableDataHelper::CreateFromSystemClipboard(
+                pWin, DownloadRemoteContent::Yes )
+            : *dataHelper);
         if ( !aDataHelper.GetTransferable().is() )
             return false;
 

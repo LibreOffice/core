@@ -1185,6 +1185,11 @@ struct COKitDocument
      */
     virtual void flushClipboard() = 0;
 
+    // Lets the pastes into this document read the platform clipboard for a short time, when it has
+    // a clipboard of its own (as it refuses link updates, with a global clipboard provider), for a
+    // paste that the user started (may be called on any thread, as it takes no engine lock):
+    virtual void allowPlatformPaste() = 0;
+
     /**
      * Get the stable identifier of the part at the given index. For a
      * presentation or drawing document that is the page's GUID as a braced

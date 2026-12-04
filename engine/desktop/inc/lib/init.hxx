@@ -252,6 +252,7 @@ namespace desktop {
         void setAllowManageRedlines(int nId, bool allow) override;
         void transferClipboardFromView(int nSourceViewId) override;
         void flushClipboard() override;
+        void allowPlatformPaste() override;
         std::string getPartId(int nPart, int nMode) override;
         int getPartIndex(const char* pPart, int nMode) override;
         bool insertPagesFromFile(const char* pUrl, const char* pJsonOptions) override;

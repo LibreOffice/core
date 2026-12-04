@@ -168,7 +168,8 @@ public:
     void                        FillTab( InsertDeleteFlags nFlags, ScPasteFunc nFunction, bool bSkipEmpty, bool bAsLink );
 
     SC_DLLPUBLIC void           PasteFromSystem(bool useSavedPrefs = false);
-    SC_DLLPUBLIC bool           PasteFromSystem( SotClipboardFormatId nFormatId, bool bApi = false, bool useSavedPrefs = false );
+    SC_DLLPUBLIC bool           PasteFromSystem( SotClipboardFormatId nFormatId, bool bApi = false, bool useSavedPrefs = false,
+                                                 TransferableDataHelper const * dataHelper = nullptr );
     void                        PasteFromTransferable( const cpo::uno::Reference<
                                                        css::datatransfer::XTransferable >& rxTransferable );
 

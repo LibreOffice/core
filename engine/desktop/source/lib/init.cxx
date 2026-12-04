@@ -9228,6 +9228,10 @@ void COKitDocumentImpl::flushClipboard()
     KitClipboardFactory::flushSharedClipboard();
 }
 
+void COKitDocumentImpl::allowPlatformPaste() {
+    KitClipboardFactory::allowPlatformPaste(mnDocumentId);
+}
+
 // See COKit's Document::transferClipboardFromView(); the caller must have
 // already made the destination the current view.
 void COKitDocumentImpl::transferClipboardFromView(int nSourceViewId)
