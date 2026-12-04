@@ -3,7 +3,7 @@
 # unpack parameters
 VERBOSITY=$1; shift
 MSITEMPL=$(echo "$@" | cut -d ':' -f 1)
-LANG=$(echo "$@" | cut -d ':' -f 2)
+INSTALLER_LANGS=$(echo "$@" | cut -d ':' -f 2)
 PRODNAME=$(echo "$@" | cut -d ':' -f 3)
 EXTENSION=$(echo "$@" | cut -d ':' -f 4)
 PKGFORMAT=$(echo "$@" | cut -d ':' -f 5)
@@ -36,7 +36,7 @@ fi
 # shellcheck disable=SC2154
 ${PERL} -w "${SRCDIR}"/solenv/bin/make_installer.pl \
     -f "${BUILDDIR}"/instsetoo_native/util/openoffice.lst \
-    -l "${LANG}" \
+    -l "${INSTALLER_LANGS}" \
     -p "${PRODUCTNAME_WITHOUT_SPACES}${PRODNAME}" \
     -u "${instsetoo_OUT}" \
     -packer "${COMPRESSIONTOOL}" \
