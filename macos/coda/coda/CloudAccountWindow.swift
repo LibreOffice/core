@@ -922,8 +922,13 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         DispatchQueue.main.async { self.close() }
     }
 
+    private static let noAccountAddress = NSLocalizedString(
+        "The account address",
+        comment: "Used when the account's address cannot be read, in an alert of the account window"
+    )
+
     private func refuseRedirect(to targetOrigin: String) {
-        let accountOrigin = integratorOrigin ?? NSLocalizedString("The account address", comment: "Used when the account's address cannot be read, in the alert that the account was not opened")
+        let accountOrigin = integratorOrigin ?? Self.noAccountAddress
         let text = String(format: NSLocalizedString("%1$@ redirected to %2$@, so the account was not opened. Only a redirect within the same site is followed.", comment: "Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to"), accountOrigin, targetOrigin)
         closeAccountNotOpened(text)
     }
@@ -976,7 +981,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     // is not supported in an account window yet.
     private func openEmptyWindow(_ navigationAction: WKNavigationAction, configuration: WKWebViewConfiguration) -> WKWebView? {
         let source = navigationAction.sourceFrame
-        let site = integratorOrigin ?? NSLocalizedString("The account address", comment: "Stands in for the address of a cloud account that has none, in the alert that the account was not opened")
+        let site = integratorOrigin ?? Self.noAccountAddress
         let isFromEditor = editorFormUrl != nil && isEditorFrame(source)
         if isFromEditor {
             COWrapper.LOG_ERR("An empty window was refused: the editor frame opened it")
@@ -1300,11 +1305,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return
         }
 
-        let noAddress = NSLocalizedString(
-            "The account address",
-            comment: "Used when the account's address cannot be read, in the alert that the account was not opened"
-        )
-        let origin = integratorOrigin ?? noAddress
+        let origin = integratorOrigin ?? Self.noAccountAddress
         let format = NSLocalizedString(
             "The sign-in to %@ was cancelled, so the account was not opened.",
             comment: "Alert when the user cancels a sign-in before the cloud account opens; %@ is the account's address"
