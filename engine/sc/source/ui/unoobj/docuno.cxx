@@ -1249,11 +1249,12 @@ void ScModelObj::setClipboard(const uno::Reference<datatransfer::clipboard::XCli
 {
     SolarMutexGuard aGuard;
 
-    ScViewData* pViewData = ScDocShell::GetViewData();
-    if (!pViewData)
+    auto const viewShell = pDocShell == nullptr ? nullptr : pDocShell->GetBestViewShell(false);
+    if (viewShell == nullptr) {
         return;
+    }
 
-    pViewData->GetActiveWin()->SetClipboard(xClipboard);
+    viewShell->GetViewData().GetActiveWin()->SetClipboard(xClipboard);
 }
 
 bool ScModelObj::isMimeTypeSupported()
