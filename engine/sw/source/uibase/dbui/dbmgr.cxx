@@ -372,6 +372,9 @@ bool SwDBManager::Merge( const SwMergeDescriptor& rMergeDesc )
 {
     assert( !m_bInMerge && !m_pImpl->pMergeData && "merge already activated!" );
 
+    if (readsNoDataSource(rMergeDesc.rSh.GetView().GetDocShell()))
+        return false;
+
     SfxObjectShellLock  xWorkObjSh;
     SwWrtShell         *pWorkShell            = nullptr;
     rtl::Reference<SwDoc> pWorkDoc;
