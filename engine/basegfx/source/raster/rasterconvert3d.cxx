@@ -63,23 +63,26 @@ namespace basegfx
 
         // sort global entries by Y, X once. After this, the vector
         // is seen as frozen. Pointers to its entries will be used in the following code.
-        std::sort(maLineEntries.begin(), maLineEntries.end());
+        // we walk and sort over plain pointers: in a debug build every checked iterator takes
+        // a lock shared by all threads, and the bands of a 3D picture run here at once
+        RasterConversionLineEntry3D* const pFirstEntry(maLineEntries.data());
+        RasterConversionLineEntry3D* const pEndEntry(pFirstEntry + maLineEntries.size());
+        std::sort(pFirstEntry, pEndEntry);
 
         // local parameters
-        std::vector< RasterConversionLineEntry3D >::iterator aCurrentEntry(maLineEntries.begin());
+        RasterConversionLineEntry3D* pCurrentEntry(pFirstEntry);
         std::vector< RasterConversionLineEntry3D* > aCurrentLine;
         std::vector< RasterConversionLineEntry3D* > aNextLine;
-        std::vector< RasterConversionLineEntry3D* >::iterator aRasterConversionLineEntry3D;
 
         // get scanlines first LineNumber as start
-        sal_Int32 nLineNumber(std::max(aCurrentEntry->getY(), nStartLine));
+        sal_Int32 nLineNumber(std::max(pCurrentEntry->getY(), nStartLine));
 
-        while((!aCurrentLine.empty() || aCurrentEntry != maLineEntries.end()) && (nLineNumber < nStopLine))
+        while((!aCurrentLine.empty() || pCurrentEntry != pEndEntry) && (nLineNumber < nStopLine))
         {
             // add all entries which start at current line to current scanline
-            while(aCurrentEntry != maLineEntries.end())
+            while(pCurrentEntry != pEndEntry)
             {
-                const sal_Int32 nCurrentLineNumber(aCurrentEntry->getY());
+                const sal_Int32 nCurrentLineNumber(pCurrentEntry->getY());
 
                 if(nCurrentLineNumber > nLineNumber)
                 {
@@ -92,42 +95,43 @@ namespace basegfx
                     // current line
                     const sal_uInt32 nStep(nLineNumber - nCurrentLineNumber);
 
-                    if(!nStep || aCurrentEntry->decrementRasterConversionLineEntry3D(nStep))
+                    if(!nStep || pCurrentEntry->decrementRasterConversionLineEntry3D(nStep))
                     {
                         // add when exactly on current line or when increment to it did not
                         // completely consume it
                         if(nStep)
                         {
-                            aCurrentEntry->incrementRasterConversionLineEntry3D(nStep, *this);
+                            pCurrentEntry->incrementRasterConversionLineEntry3D(nStep, *this);
                         }
 
-                        aCurrentLine.push_back(&(*aCurrentEntry));
+                        aCurrentLine.push_back(pCurrentEntry);
                     }
                 }
 
-                ++aCurrentEntry;
+                ++pCurrentEntry;
             }
 
             // sort current scanline using comparator. Only X is used there
             // since all entries are already in one processed line. This needs to be done
             // every time since not only new spans may have benn added or old removed,
             // but incrementing may also have changed the order
-            std::sort(aCurrentLine.begin(), aCurrentLine.end(), lineComparator());
+            RasterConversionLineEntry3D** const pLineEnd(aCurrentLine.data() + aCurrentLine.size());
+            std::sort(aCurrentLine.data(), pLineEnd, lineComparator());
 
             // process current scanline
-            aRasterConversionLineEntry3D = aCurrentLine.begin();
+            RasterConversionLineEntry3D** pRasterConversionLineEntry3D(aCurrentLine.data());
             aNextLine.clear();
             sal_uInt32 nPairCount(0);
 
-            while(aRasterConversionLineEntry3D != aCurrentLine.end())
+            while(pRasterConversionLineEntry3D != pLineEnd)
             {
-                RasterConversionLineEntry3D& rPrevScanRasterConversionLineEntry3D(**aRasterConversionLineEntry3D++);
+                RasterConversionLineEntry3D& rPrevScanRasterConversionLineEntry3D(**pRasterConversionLineEntry3D++);
 
                 // look for 2nd span
-                if(aRasterConversionLineEntry3D != aCurrentLine.end())
+                if(pRasterConversionLineEntry3D != pLineEnd)
                 {
-                    // work on span from rPrevScanRasterConversionLineEntry3D to aRasterConversionLineEntry3D, fLineNumber is valid
-                    processLineSpan(rPrevScanRasterConversionLineEntry3D, **aRasterConversionLineEntry3D, nLineNumber, nPairCount++);
+                    // work on span from rPrevScanRasterConversionLineEntry3D to pRasterConversionLineEntry3D, fLineNumber is valid
+                    processLineSpan(rPrevScanRasterConversionLineEntry3D, **pRasterConversionLineEntry3D, nLineNumber, nPairCount++);
                 }
 
                 // increment to next line
