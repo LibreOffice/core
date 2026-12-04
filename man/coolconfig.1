@@ -1,4 +1,4 @@
-.TH COOLCONFIG "1" "Jul 2023" "coolconfig" "User Commands"
+.TH COOLCONFIG "1" "Dec 2026" "coolconfig" "User Commands"
 .SH NAME
 coolconfig \- Configuration tool for Collabora Office for Web
 .SH SYNOPSIS
@@ -28,7 +28,7 @@ migrateconfig [\-\-old\-config\-file=<path>] [\-\-config\-file=<path>] [\-\-writ
 \fBExample:\fR coolconfig migrateconfig \-\-old\-config\-file=/etc/loolwsd/loolwsd.xml \-\-config\-file=/etc/coolwsd/coolwsd.xml \-\-write
 .PP
 .SS "set"
-The \fBset\fR command changes an existing configuration setting in the config file. The <key> is the XPath expression of the config item in the config XML file (coolwsd.xml).
+The \fBset\fR command changes a configuration setting in the config file. If the setting is not in the file yet, it is added. The <key> is the path of the config item in the config XML file (coolwsd.xml), with the element names separated by dots and an attribute given in brackets, for example \fBlogging.level\fR or \fBtrace[@enable]\fR.
 .PP
 set <key> <value>
 .PP
@@ -39,11 +39,11 @@ The \fBset\-admin\-password\fR command sets the user name and password of the ad
 .PP
 set\-admin\-password
 .PP
-\fB\-\-pwd\-salt\-length\fR=\fInumber\fR  Length of the salt to use to hash password.
+\fB\-\-pwd\-salt\-length\fR=\fInumber\fR  Length of the salt to use to hash password (default: 128, minimum: 20).
 .PP
-\fB\-\-pwd\-iterations\fR=\fInumber\fR   Number of iterations to do in PKDBF2 password hashing.
+\fB\-\-pwd\-iterations\fR=\fInumber\fR   Number of iterations to do in PBKDF2 password hashing (default: 10000, minimum: 1000).
 .PP
-\fB\-\-pwd\-hash\-length\fR=\fInumber\fR  Length of password hash to generate.
+\fB\-\-pwd\-hash\-length\fR=\fInumber\fR  Length of password hash to generate (default: 128, minimum: 20).
 .PP
 \fB\-\-user\fR=\fIname\fR               User name for the admin console. If unspecified will be requested on the terminal.
 .PP
@@ -54,22 +54,28 @@ The \fBgenerate\-admin\-password\fR command hashes an admin console password and
 .PP
 generate\-admin\-password
 .PP
-\fB\-\-pwd\-salt\-length\fR=\fInumber\fR  Length of the salt to use to hash password.
+\fB\-\-pwd\-salt\-length\fR=\fInumber\fR  Length of the salt to use to hash password (default: 128, minimum: 20).
 .PP
-\fB\-\-pwd\-iterations\fR=\fInumber\fR   Number of iterations to do in PKDBF2 password hashing.
+\fB\-\-pwd\-iterations\fR=\fInumber\fR   Number of iterations to do in PBKDF2 password hashing (default: 10000, minimum: 1000).
 .PP
-\fB\-\-pwd\-hash\-length\fR=\fInumber\fR  Length of password hash to generate.
+\fB\-\-pwd\-hash\-length\fR=\fInumber\fR  Length of password hash to generate (default: 128, minimum: 20).
 .PP
 \fB\-\-password\fR=\fIpassword\fR       Password for the admin console. If unspecified will be requested on the terminal.
 .PP
 \fBExample:\fR secure_password=$(coolconfig generate\-admin\-password)
 .PP
 .SS "update\-system\-template"
-The \fBupdate\-system\-template\fR command updates Collabora Office's system template. It is used typically when new fonts are added to the system, that need to be used with Collabora Office.
+The \fBupdate\-system\-template\fR command updates Collabora Office's system template. It is used typically when new fonts are added to the system, that need to be used with Collabora Office. It runs \fBcoolwsd\-systemplate\-setup\fR with the system template directory \fI/opt/cool/systemplate\fR.
 .PP
 update\-system\-template
 .PP
 .SS "generate\-proof\-key"
-The \fBgenerate\-proof\-key\fR command creates an RSA key pair in /etc/coolwsd for the WOPI Proof headers. The postinstall script of coolwsd package usually creates this RSA key pair in case of new installation.
+The \fBgenerate\-proof\-key\fR command creates an RSA key pair in \fI/etc/coolwsd/proof_key\fR for the WOPI Proof headers. An existing key is not overwritten. The user 'cool' must exist, because it becomes the owner of the key file. The postinstall script of coolwsd package usually creates this RSA key pair in case of new installation.
+.SS "set\-support\-key"
+The \fBset\-support\-key\fR command stores a support key in the config file. An empty key removes the stored one. This command exists only in builds with support key handling enabled.
+.PP
+set\-support\-key
+.PP
+\fB\-\-support\-key\fR=\fIkey\fR         The support key. If unspecified will be requested on the terminal.
 .SH "SEE ALSO"
-coolforkit-ns(1), coolconvert(1), coolwsd(1), coolwsd-systemplate-setup(1)
+coolwsd(1), coolconvert(1), coolwsd-systemplate-setup(1)

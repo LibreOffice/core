@@ -1,4 +1,4 @@
-.TH COOLWSD "1" "May 2018" "coolwsd " "User Commands"
+.TH COOLWSD "1" "Dec 2026" "coolwsd " "User Commands"
 .SH NAME
 coolwsd \- Collabora Office Websocket Daemon
 .SH SYNOPSIS
@@ -12,27 +12,40 @@ coolwsd OPTIONS
 .PP
 \fB\-\-help\fR                         Display help information on command line arguments.
 .PP
-\fB\-\-version\fR                      Display version information.
+\fB\-\-version\-hash\fR                 Display the product version hash and exit.
 .PP
-\fB\-\-port\fR=\fIport_number\fR             Port number to listen to (default: 9980), must not be 9981.
+\fB\-\-version\fR                      Accepted for compatibility and ignored. The version is written to the log at startup.
 .PP
-\fB\-\-disable\-ssl\fR                  Disable SSL security layer.
+\fB\-\-cleanup\fR                      Clean up the jails and other temporary data, then exit.
 .PP
-\fB\-oxmlpath\fR, \fB\-\-override\fR=\fIxmlpath\fR  Override any setting by providing full xmlpath=value.
+\fB\-\-probe\fR                        Health\-check the locally running coolwsd over its configured port and exit 0 if healthy, non\-zero otherwise.
+.PP
+\fB\-\-port\fR=\fIport_number\fR             Port number to listen to (default: 9980).
+.PP
+\fB\-\-disable\-ssl\fR                  Disable SSL security layer. The same as \fB\-\-o:ssl.enable=false\fR.
+.PP
+\fB\-\-disable\-cool\-user\-checking\fR   Do not check whether coolwsd runs as the user 'cool'. This is insecure, use it only when you know what you are doing.
+.PP
+\fB\-\-o:\fR\fIxmlpath\fR=\fIvalue\fR, \fB\-\-override\fR=\fIxmlpath\fR=\fIvalue\fR  Override any setting of the configuration file. Can be given more than once. Example: \fB\-\-o:logging.level=trace\fR
 .PP
 \fB\-\-config\-file\fR=\fIpath\fR             Override configuration file path.
 .PP
-\fB\-\-config\-dir\fR=\fIpath\fR              Override extra configuration directory path.
+\fB\-\-lo\-template\-path\fR=\fIpath\fR        Override the path of the Collabora Office engine installation directory.
+.PP
+\fB\-\-signal\fR                       Send the signal SIGUSR2 to the parent process when the server is ready to accept connections.
+.PP
+\fB\-\-use\-env\-vars\fR                Override coolwsd.xml config with options from the environment variables described in https://col.la/dockercodeconfigviaenv
+.SS "Options of debug builds only:"
+\fB\-\-unattended\fR                   Do not wait for a debugger to attach when a process crashes.
+.PP
+\fB\-\-find\-free\-port\fR               Find a free port to listen on, starting from the default.
 .PP
 \fB\-\-unitlib\fR=\fIunitlib\fR              Unit testing library path.
 .PP
 \fB\-\-careerspan\fR=\fIseconds\fR           How many seconds to run.
 .PP
-\fB\-\-nocaps\fR                       Use a non\-privileged forkit, with increase in security problems.
+\fB\-\-singlekit\fR                    Spawn only one kit process.
 .PP
-\fB\-\-use\-env\-vars\fR                Override coolwsd.xml config with options from the environment variables described in https://col.la/dockercodeconfigviaenv
-.PP
-\fB\-\-probe\fR                        Health\-check the locally running coolwsd over its configured port and exit 0 if healthy, non\-zero otherwise.
-.PP
+\fB\-\-forcecaching\fR                 Cache HTML and other assets as a release build does.
 .SH "SEE ALSO"
-coolforkit-ns(1), coolconvert(1), coolconfig(1), coolwsd-systemplate-setup(1)
+coolconfig(1), coolconvert(1), coolforkit-caps(1), coolforkit-ns(1), coolmount(1), coolstress(1), coolwsd-systemplate-setup(1)

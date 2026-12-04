@@ -1,11 +1,21 @@
-.TH COOLMOUNT "1" "May 2018" "coolmount " "User Commands"
+.TH COOLMOUNT "1" "Dec 2026" "coolmount " "User Commands"
 .SH NAME
-coolmount \- A very tiny helper to allow overlay mounting for Collabora Office for Web
+coolmount \- A very tiny helper to allow bind mounting for Collabora Office for Web
 .SH SYNOPSIS
-coolmount OPTIONS
+coolmount \-b|\-r \fIsource\fR \fItarget\fR
+.br
+coolmount \-u [\-s] \fItarget\fR
 .SH DESCRIPTION
-This is a very tiny helper to allow overlay mounting.
+This is a very tiny helper that bind mounts a directory into the jail of a document, and unmounts it again.
+It holds the capability CAP_SYS_ADMIN, and in release builds it runs only as the user 'cool'.
 .PP
-\fBNote\fR: Running this standalone is not possible. It is used internally by coolwsd when it creates the jail for the document.
+\fB\-b\fR bind mount \fIsource\fR on \fItarget\fR.
+.PP
+\fB\-r\fR bind mount \fIsource\fR on \fItarget\fR read\-only.
+.PP
+\fB\-u\fR unmount \fItarget\fR. With \fB\-s\fR, warnings are not reported.
+.PP
+\fBNote\fR: It is not meant to be run by hand. coolwsd runs it when it creates and removes the jails of the
+documents, unless it uses Linux namespaces for the jails.
 .SH "SEE ALSO"
-coolwsd(1), coolconvert(1), coolconfig(1), coolwsd-systemplate-setup(1), coolforkit-ns(1), coolforkit-caps(1)
+coolwsd(1), coolforkit-caps(1), coolforkit-ns(1), coolwsd-systemplate-setup(1)

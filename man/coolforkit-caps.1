@@ -1,12 +1,14 @@
-.TH COOLFORKIT "1" "May 2018" "coolforkit-caps " "User Commands"
+.TH COOLFORKIT "1" "Dec 2026" "coolforkit-caps " "User Commands"
 .SH NAME
 coolforkit-caps \- Utility that spawns COKit instances for Collabora Office for Web
 .SH SYNOPSIS
 coolforkit-caps OPTIONS
 .SH DESCRIPTION
 Single-threaded process that spawns Collabora Office Kit (COKit) instances. This version of coolforkit uses
-capabilities (CAP_CHOWN, CAP_FOWNER and CAP_SYS_CHROOT) to create document jails.
+capabilities (CAP_CHOWN, CAP_FOWNER and CAP_SYS_CHROOT) to create document jails. coolwsd uses it when
+Linux namespaces are not available for building the jails.
 .PP
-\fBNote\fR: Running this standalone is not possible. It is spawned by coolwsd and is controlled via a pipe.
+\fBNote\fR: Running this standalone is not possible. It is spawned by coolwsd and is controlled through a
+Unix domain socket.
 .SH "SEE ALSO"
-coolwsd(1), coolconvert(1), coolconfig(1), coolforkit-ns(1), coolwsd-systemplate-setup(1), coolmount(1)
+coolwsd(1), coolforkit-ns(1), coolmount(1), coolwsd-systemplate-setup(1)

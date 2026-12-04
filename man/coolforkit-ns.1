@@ -1,12 +1,15 @@
-.TH COOLFORKIT "1" "May 2018" "coolforkit-ns " "User Commands"
+.TH COOLFORKIT "1" "Dec 2026" "coolforkit-ns " "User Commands"
 .SH NAME
 coolforkit-ns \- Utility that spawns COKit instances for Collabora Office for Web
 .SH SYNOPSIS
 coolforkit-ns OPTIONS
 .SH DESCRIPTION
-Single-threaded process that spawns Collabora Office Kit (COKit) instances. This version of coolforkit uses
-Linux namespaces to create document jails.
+Single-threaded process that spawns Collabora Office Kit (COKit) instances. This version of coolforkit needs
+no capabilities. It uses Linux namespaces to create document jails. coolwsd also uses it when the jails are
+not built with a chroot, for example when coolwsd runs without capabilities or isolates the documents with
+landlock.
 .PP
-\fBNote\fR: Running this standalone is not possible. It is spawned by coolwsd and is controlled via a pipe.
+\fBNote\fR: Running this standalone is not possible. It is spawned by coolwsd and is controlled through a
+Unix domain socket.
 .SH "SEE ALSO"
-coolwsd(1), coolconvert(1), coolconfig(1), coolwsd-systemplate-setup(1)
+coolwsd(1), coolforkit-caps(1), coolwsd-systemplate-setup(1)

@@ -1,20 +1,28 @@
-.TH COOLCONVERT "1" "May 2018" "coolconvert" "User Commands"
+.TH COOLCONVERT "1" "Dec 2026" "coolconvert" "User Commands"
 .SH NAME
 coolconvert \- Collabora Office document converter tool
 .SH SYNOPSIS
 coolconvert OPTIONS FILE(S)
+.SH DESCRIPTION
+coolconvert sends each file to the convert\-to service of a running coolwsd and saves the result as
+\fIoutdir\fR/\fIbasename\fR.\fIformat\fR. The server must allow conversion requests from the
+host that coolconvert runs on.
 .SH OPTIONS
+An option can start with one or two dashes. The options taken by the soffice command for its
+\-\-convert\-to function are accepted too, and the ones that do not apply to this command are ignored.
+.PP
 \fB\-\-help\fR                  Display help information on command line arguments.
 .PP
-\fB\-\-extension\fR=\fIformat\fR      file format extension to convert to
+\fB\-\-extension\fR=\fIformat\fR, \fB\-\-convert\-to\fR=\fIformat\fR      File format extension to convert to (default: txt).
 .PP
-\fB\-\-outdir\fR=\fIoutdir\fR         output directory for converted files
+\fB\-\-outdir\fR=\fIoutdir\fR         Output directory for converted files.
 .PP
-\fB\-\-parallelism\fR=\fIthreads\fR   number of simultaneous threads to use
+\fB\-\-parallelism\fR=\fIthreads\fR   Number of simultaneous threads to use (default: 4).
 .PP
-\fB\-\-server\fR=\fIuri\fR            URI of COOL server
+\fB\-\-server\fR=\fIuri\fR            URI of the coolwsd server (default: https://127.0.0.1:9980, or http://127.0.0.1:9980 in builds without SSL).
 .PP
-\fB\-\-no\-check\-certificate\fR  Disable checking of SSL certs
+\fB\-\-no\-check\-certificate\fR  Disable checking of SSL certificates.
 .PP
+The values of \fB\-\-convert\-to\fR and \fB\-\-outdir\fR can also be given as the next argument, without the equals sign.
 .SH "SEE ALSO"
-coolwsd(1), coolforkit-ns(1), coolconfig(1), coolwsd-systemplate-setup(1)
+coolwsd(1), coolconfig(1)
