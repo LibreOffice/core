@@ -88,6 +88,13 @@ public:
 
     bool getStatus();
     bool getPartStatus();
+
+    /// Starts a batch of core callbacks: a callback that changes the status then only notes it.
+    void beginCallbackBatch() { _inCallbackBatch = true; }
+    /// Ends the batch, and sends the status once if a callback of the batch changed it, unless
+    /// sendStatus is false because the document is stopping.
+    void endCallbackBatch(bool sendStatus);
+
     int getViewId() const { return _viewId; }
     void setViewId(const int viewId) { _viewId = viewId; }
     const std::string& getCurrentPartId() const { return _currentPartId; }
@@ -200,6 +207,9 @@ public:
     bool exportSlidesBackground(const std::string& pages, const std::function<void()>& ended);
 
 private:
+    /// Sends the status after a callback that changed it, or notes it during a batch.
+    void updateStatusAfterCallback();
+
     /// Reply to the client for the export that ran in a forked process.
     void sendBackgroundDownloadAsResult(bool success);
 
@@ -550,6 +560,11 @@ private:
 
     /// View ID, returned by createView() or 0 by default.
     int _viewId;
+
+    /// True while Document::drainCallbacks handles the queued callbacks.
+    bool _inCallbackBatch = false;
+    /// A callback of the current batch changed the status, so it is sent when the batch ends.
+    bool _statusPending = false;
 
     /// The currently visible part, by the identifier the client uses: the page's
     /// GUID as a braced string for a presentation or drawing document, the part

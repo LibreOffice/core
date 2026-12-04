@@ -3445,6 +3445,9 @@ void Document::drainCallbacks()
 
     LOG_TRC("drainCallbacks with " << _queue->callbackSize() << " items");
 
+    for (const auto& it : _sessions)
+        it.second->beginCallbackBatch();
+
     while (_queue && _queue->getCallback(cb))
     {
         if (_stop || SigUtil::getTerminationFlag())
@@ -3501,6 +3504,10 @@ void Document::drainCallbacks()
                     "] [" << COOLProtocol::getAbbreviatedMessage(payload) <<
                     "] message to Master Session.");
     }
+
+    const bool stopping = _stop || SigUtil::getTerminationFlag();
+    for (const auto& it : _sessions)
+        it.second->endCallbackBatch(!stopping);
 
     if (_websocketHandler)
         _websocketHandler->flush();

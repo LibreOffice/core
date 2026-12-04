@@ -38,6 +38,7 @@ class UnitKitChildSession : public UnitWSD
 {
     TestResult testRedlineRenderModeInvalidation();
     TestResult testRedlineRenderModeViewId();
+    TestResult testCommentBatchSendsStatusOnce();
 
 public:
     UnitKitChildSession();
@@ -153,6 +154,51 @@ UnitBase::TestResult UnitKitChildSession::testRedlineRenderModeViewId()
     return TestResult::Ok;
 }
 
+UnitBase::TestResult UnitKitChildSession::testCommentBatchSendsStatusOnce()
+{
+    // Given a Writer document with 20 comments:
+    std::string documentPath;
+    std::string documentURL;
+    helpers::getDocumentPathAndURL("empty.odt", documentPath, documentURL, testname);
+    std::shared_ptr<SocketPoll> socketPoll = std::make_shared<SocketPoll>("KitChildSessionPoll");
+    socketPoll->startThread();
+    std::shared_ptr<http::WebSocketSession> socket = helpers::loadDocAndGetSession(
+        socketPoll, Poco::URI(helpers::getTestServerURI()), documentURL, testname);
+    const int comments = 20;
+    for (int i = 0; i < comments; ++i)
+    {
+        helpers::sendTextFrame(
+            socket,
+            "uno .uno:InsertAnnotation {\"Text\":{\"type\":\"string\",\"value\":\"x\"}}",
+            testname);
+        helpers::assertResponseString(socket, "comment:", testname);
+    }
+    // Let the status messages of the inserts arrive.
+    helpers::countMessages(socket, "status:", testname, std::chrono::milliseconds(1000));
+
+    // When deleting all of them at once:
+    helpers::sendTextFrame(socket, "uno .uno:DeleteAllNotes", testname);
+    int removed = 0;
+    int statuses = 0;
+    while (removed < comments)
+    {
+        const std::string message
+            = helpers::getResponseStringAny(socket, { "comment:", "status:" }, testname);
+        LOK_ASSERT_MESSAGE("Not all comments were removed", !message.empty());
+        if (message.starts_with("comment:") && message.find("\"Remove\"") != std::string::npos)
+            ++removed;
+        else if (message.starts_with("status:"))
+            ++statuses;
+    }
+    statuses += helpers::countMessages(socket, "status:", testname, std::chrono::milliseconds(1000));
+
+    // Then each comment is reported, but the status that follows the comments is sent once.
+    // Without the fix, the status was built and sent once for each comment.
+    LOK_ASSERT_EQUAL(1, statuses);
+
+    return TestResult::Ok;
+}
+
 void UnitKitChildSession::invokeWSDTest()
 {
     UnitBase::TestResult result = testRedlineRenderModeInvalidation();
@@ -160,6 +206,10 @@ void UnitKitChildSession::invokeWSDTest()
         exitTest(result);
 
     result = testRedlineRenderModeViewId();
+    if (result != TestResult::Ok)
+        exitTest(result);
+
+    result = testCommentBatchSendsStatusOnce();
     if (result != TestResult::Ok)
         exitTest(result);
 
