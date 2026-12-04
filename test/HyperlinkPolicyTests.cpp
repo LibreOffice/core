@@ -95,7 +95,7 @@ private:
 
     void testLocalDocumentOpens() {
         constexpr std::string_view testname = __func__;
-        const std::string path = (_folder / "report.pdf").string();
+        const std::string path = (_folder / "report.pdf").string<char>();
         const HyperlinkPolicy::LinkDecision decision = HyperlinkPolicy::decide("file://" + path);
         LOK_ASSERT(decision.action == HyperlinkPolicy::LinkAction::Open);
         LOK_ASSERT_EQUAL(path, decision.target);
@@ -104,28 +104,29 @@ private:
     void testFolderIsShown() {
         constexpr std::string_view testname = __func__;
         const HyperlinkPolicy::LinkDecision decision
-            = HyperlinkPolicy::decide("file://" + _folder.string());
+            = HyperlinkPolicy::decide("file://" + _folder.string<char>());
         LOK_ASSERT(decision.action == HyperlinkPolicy::LinkAction::Reveal);
     }
 
     void testSymbolicLinkIsShown() {
         constexpr std::string_view testname = __func__;
         const HyperlinkPolicy::LinkDecision decision
-            = HyperlinkPolicy::decide("file://" + (_folder / "latest.pdf").string());
+            = HyperlinkPolicy::decide("file://" + (_folder / "latest.pdf").string<char>());
         LOK_ASSERT(decision.action == HyperlinkPolicy::LinkAction::Reveal);
     }
 
     void testDiskImageIsShown() {
         constexpr std::string_view testname = __func__;
         const HyperlinkPolicy::LinkDecision decision
-            = HyperlinkPolicy::decide("file://" + (_folder / "backup.dmg").string());
+            = HyperlinkPolicy::decide("file://" + (_folder / "backup.dmg").string<char>());
         LOK_ASSERT(decision.action == HyperlinkPolicy::LinkAction::Reveal);
     }
 
     void testUnreadableFileIsShown() {
         constexpr std::string_view testname = __func__;
         const HyperlinkPolicy::LinkDecision decision
-            = HyperlinkPolicy::decide("file://" + (_folder / "private" / "notes.pdf").string());
+            = HyperlinkPolicy::decide(
+                "file://" + (_folder / "private" / "notes.pdf").string<char>());
         LOK_ASSERT(decision.action == HyperlinkPolicy::LinkAction::Reveal);
     }
 
@@ -138,7 +139,7 @@ private:
     void testMissingFileIsRefused() {
         constexpr std::string_view testname = __func__;
         const HyperlinkPolicy::LinkDecision decision
-            = HyperlinkPolicy::decide("file://" + (_folder / "missing.pdf").string());
+            = HyperlinkPolicy::decide("file://" + (_folder / "missing.pdf").string<char>());
         LOK_ASSERT(decision.action == HyperlinkPolicy::LinkAction::Refuse);
     }
 

@@ -227,8 +227,8 @@ std::string persistentLinkPath(const std::string& persistentLink)
              std::filesystem::directory_iterator(directory, error))
         {
             if (entry.is_regular_file(error) &&
-                persistentLinkOf(entry.path().string()) == persistentLink)
-                return entry.path().string();
+                persistentLinkOf(entry.path().string<char>()) == persistentLink)
+                return entry.path().string<char>();
         }
     }
     return std::string();
@@ -250,7 +250,7 @@ std::string relativePathOf(const std::string& documentPath, const std::string& f
 {
     return std::filesystem::path(filePath)
         .lexically_relative(std::filesystem::path(documentPath).parent_path())
-        .generic_string();
+        .generic_string<char>();
 }
 
 // The WOPISrc where this server serves a local document.
