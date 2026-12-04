@@ -409,6 +409,15 @@ const SalLayoutGlyphs* SalLayoutGlyphsCache::GetLayoutGlyphs(
                     GetLayoutGlyphs(outputDevice, text, 0, text.getLength(), nLogicWidth,
                                     layoutCache);
                     itWhole = mCachedGlyphs.find(keyWhole);
+                    if (itWhole == mCachedGlyphs.end())
+                    {
+                        // The entire string needs fallback fonts, so its glyphs were not cached.
+                        // Cache that as a failure, so that the following substrings are laid out
+                        // on their own instead of laying out the entire string again each time.
+                        CachedGlyphsKey keyFailed(keyWhole);
+                        shareFontMetric(keyFailed);
+                        mCachedGlyphs.insert(std::make_pair(keyFailed, SalLayoutGlyphs()));
+                    }
                 }
                 else
                     mLastSubstringKey.reset();

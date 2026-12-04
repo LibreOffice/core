@@ -259,6 +259,43 @@ CPPUNIT_TEST_FIXTURE(VclComplexTextTest, testCachingSubstring)
     testCachedGlyphsSubstring( text, u"Dejavu Sans"_ustr, false );
 }
 
+// Check that SalLayoutGlyphsCache lays out the entire string only once for a run of substrings,
+// when the glyphs of the entire string cannot be cached because it needs fallback fonts.
+CPPUNIT_TEST_FIXTURE(VclComplexTextTest, testCachingSubstringFallback)
+{
+#if HAVE_MORE_FONTS
+    ScopedVclPtrInstance<VirtualDevice> pOutputDevice;
+    // BiDiStrong is needed, otherwise the cache does not use glyph subsets at all.
+    pOutputDevice->SetLayoutMode(vcl::text::ComplexTextLayoutFlags::BiDiStrong);
+    // This font does not have Georgian characters, so the text needs a fallback font.
+    pOutputDevice->SetFont(vcl::Font(u"Liberation Sans"_ustr, Size(0, 12)));
+    const OUString aText(u"ქართული ენა"_ustr);
+    std::unique_ptr<SalLayout> pLayout = pOutputDevice->ImplLayout(
+        aText, 0, aText.getLength(), Point(0, 0), 0, {}, {}, SalLayoutFlags::GlyphItemsOnly);
+    CPPUNIT_ASSERT(pLayout);
+    CPPUNIT_ASSERT(pLayout->GetGlyphs().Impl(1) != nullptr);
+
+    SalLayoutGlyphsCache* pCache = SalLayoutGlyphsCache::self();
+    pCache->clear();
+    std::shared_ptr<const vcl::text::TextLayoutCache> layoutCache
+        = OutputDevice::CreateTextLayoutCache(aText);
+    // Ask for two substrings at the same position, the way Writer does at a line end when a text
+    // portion does not fit. Each pair makes the cache try the entire string, which it cannot cache.
+    for (sal_Int32 i = 0; i + 2 <= aText.getLength(); i += 2)
+    {
+        pCache->GetLayoutGlyphs(pOutputDevice, aText, i, 2, 0, layoutCache.get());
+        pCache->GetLayoutGlyphs(pOutputDevice, aText, i, 1, 0, layoutCache.get());
+    }
+
+    // The cache remembers that the glyphs of the entire string cannot be cached, so the following
+    // pairs do not lay it out again. Without the fix, every pair laid out the entire string, and
+    // the cache returned the glyphs of a new layout of it here.
+    CPPUNIT_ASSERT(!pCache->GetLayoutGlyphs(pOutputDevice, aText, 0, aText.getLength(), 0,
+                                            layoutCache.get()));
+    pCache->clear();
+#endif
+}
+
 CPPUNIT_TEST_FIXTURE(VclComplexTextTest, testCaret)
 {
 #if HAVE_MORE_FONTS
