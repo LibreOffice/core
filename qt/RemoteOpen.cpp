@@ -318,7 +318,8 @@ private:
     QDeadlineTimer _downloadPause; ///< The page's downloads are refused until this expires.
     /// True from a login accepted during the first page's load until that load ends.
     bool _loadingAfterLogin = false;
-    /// Text and a busy bar over the view, while the first page waits for a login.
+    /// Text and a busy bar over the view, while the first page waits for a login,
+    /// or while a new window waits for its download.
     QPointer<QWidget> _cover;
     EditorForm _keptForm;
     QTimer _editorCheck;
@@ -666,7 +667,9 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
     // The first page stays empty until the login is done, so the view says what it waits for.
     // The page's request waits for the dialog's answer, so the bar shows only after OK.
     QPointer<QProgressBar> busy;
-    if (!_firstPageLoaded || _cover)
+    // A window that only downloads keeps its "Downloading" cover.
+    const bool isCovered = !_firstPageLoaded || _cover;
+    if (isCovered && !_isFirstLoadDownload)
     {
         showCover(QObject::tr("Signing in to %1...").arg(host));
         busy = _cover->findChild<QProgressBar*>();
@@ -717,7 +720,7 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
 
     // After a login for the first page, the cover stays until that page's load ends.
     _loadingAfterLogin = accepted && !_firstPageLoaded && isLoading();
-    if (!_loadingAfterLogin)
+    if (!_loadingAfterLogin && !_isFirstLoadDownload)
         delete _cover;
     else if (busy)
         busy->show();
@@ -772,7 +775,9 @@ void CloudAccountPage::finishLoad(const QWebEngineLoadingInfo& info)
         return;
     }
 
-    delete _cover;
+    // The window that only downloads keeps its cover until the download ends.
+    if (!_isFirstLoadDownload)
+        delete _cover;
 
     // An empty window loads about:blank before its opener gives it an address.
     const bool isSucceeded = info.status() == QWebEngineLoadingInfo::LoadSucceededStatus;
@@ -1247,10 +1252,24 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
             return;
         }
 
-        // A window that only downloads closes once the save dialog does, so it never shows.
+        // A window that only downloads shows its cover for the account's origin. A window that a
+        // link opened has no opener and the origin "null", so no other frame can write into it.
         if (pending->page()->_isFirstLoadDownload)
         {
-            LOG_DBG("account window: the new window only downloads, so it stays hidden");
+            const bool hasNoOpener = origin.toString() == QStringLiteral("null");
+            const QUrl downloadOrigin = originOf(QUrl(origin.toString()));
+            const bool isAccountSite = downloadOrigin == pending->page()->_integratorOrigin;
+            if (!hasNoOpener && !isAccountSite)
+            {
+                LOG_WRN("account window: refused: another site's download window stays hidden");
+                return;
+            }
+
+            // The view makes its page widget on load, over the cover.
+            pending->show();
+            if (pending->page()->_cover)
+                pending->page()->_cover->raise();
+
             return;
         }
 
@@ -1310,8 +1329,8 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     checkOrigin();
 }
 
-/// A page's download is saved where the user picks. A new window whose first load is a
-/// download closes after it, as it has no page to show.
+/// Saves a page's download where the user picks. A new window that only downloads shows a
+/// cover, and closes once the download completes or is cancelled.
 void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
 {
     if (download->page() != this)
@@ -1326,12 +1345,41 @@ void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
 
     // The opener can close this window while the save dialog is open.
     const QPointer<CloudAccountPage> self(this);
+    const QPointer<QWebEngineDownloadRequest> pending(download);
     LOG_INF("account window: a new window's first load is a download, saving it");
     _isFirstLoadDownload = true;
-    QWebEngineView::forPage(this)->window()->hide();
+
+    // The window would stay blank, so it says what it waits for, as on the Mac. The origin
+    // check shows the window.
+    showCover(QObject::tr("Downloading %1...").arg(downloadNameOf(download)));
+
     saveDownload(download);
-    if (self)
+    if (!self)
+        return;
+
+    const bool isUnderWay = pending &&
+                            !pending->isFinished() &&
+                            pending->state() == QWebEngineDownloadRequest::DownloadInProgress;
+    if (!isUnderWay)
+    {
         closeWindowLater();
+        return;
+    }
+
+    if (_cover)
+        _cover->findChild<QProgressBar*>()->show();
+
+    // A shown window that failed keeps its "Download failed" box, and closes with it.
+    const auto closeWhenOver = [this](QWebEngineDownloadRequest::DownloadState state) {
+        const bool isSaved = state == QWebEngineDownloadRequest::DownloadCompleted;
+        const bool isCancelled = state == QWebEngineDownloadRequest::DownloadCancelled;
+        const bool isFailed = state == QWebEngineDownloadRequest::DownloadInterrupted;
+        const bool isShown = QWebEngineView::forPage(this)->window()->isVisible();
+        if (isSaved || isCancelled || (isFailed && !isShown))
+            closeWindowLater();
+    };
+
+    connect(pending, &QWebEngineDownloadRequest::stateChanged, this, closeWhenOver);
 }
 
 /// The system save dialog asks where a page's download goes, before Qt takes it.
@@ -1393,12 +1441,12 @@ void CloudAccountPage::saveDownload(QWebEngineDownloadRequest* download)
 
     const QFileInfo targetFile(target);
     const QString savedName = targetFile.fileName();
-    const auto warnIfFailed = [window, savedName](QWebEngineDownloadRequest::DownloadState state) {
+    const auto warnIfFailed = [self, window, savedName](QWebEngineDownloadRequest::DownloadState state) {
         if (state != QWebEngineDownloadRequest::DownloadInterrupted)
             return;
 
         LOG_WRN("account window: a download failed");
-        if (!window)
+        if (!window || !window->isVisible())
             return;
 
         const QString title = QObject::tr("Download failed");
@@ -1407,6 +1455,10 @@ void CloudAccountPage::saveDownload(QWebEngineDownloadRequest* download)
         box->setTextFormat(Qt::PlainText);
         box->setAttribute(Qt::WA_DeleteOnClose);
         box->open();
+
+        // A window that only downloads closes when the "Download failed" box closes.
+        if (self && self->_isFirstLoadDownload)
+            QObject::connect(box, &QDialog::finished, self, &CloudAccountPage::closeWindowLater);
     };
 
     LOG_INF("account window: saving a download where the user picked");
@@ -1416,13 +1468,15 @@ void CloudAccountPage::saveDownload(QWebEngineDownloadRequest* download)
     pending->accept();
 }
 
-/// Covers the view with text, and with a busy bar that stays hidden until the caller shows it.
+/// Covers the view with text and a busy bar, which starts hidden.
 void CloudAccountPage::showCover(const QString& text)
 {
     QWebEngineView* view = QWebEngineView::forPage(this);
     if (!_cover)
     {
+        // The text can hold a file name from a server.
         QLabel* label = new QLabel;
+        label->setTextFormat(Qt::PlainText);
         QProgressBar* bar = new QProgressBar;
         bar->setRange(0, 0);
         bar->setTextVisible(false);
