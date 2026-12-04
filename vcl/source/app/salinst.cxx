@@ -122,4 +122,9 @@ weld::Window* SalInstance::GetFrameWeld(const css::uno::Reference<css::awt::XWin
     return xWindow->GetFrameWeld();
 }
 
+// Note that this function can not be defined in the class declaration because that will make it get
+// inlined into the plugin libraries but it needs to survive the plugin being unloaded. See
+// tdf#174772.
+int SalInstance::SVMainRun() { return ImplSVMainRun(); }
+
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
