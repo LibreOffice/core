@@ -1540,7 +1540,8 @@ window.L.Control.Zotero = window.L.Control.extend({
 
 	unlinkCitations: function() {
 		this.map.uiManager.showInfoModal('zoterounlinkwarn', _('Unlink Citations'),
-			_('Unlinking citations will prevent Collabora Online from updating citations and bibliography in this document.'),
+			_('Unlinking citations will prevent {productname} from updating citations and bibliography in this document.')
+				.replace('{productname}', app.util.getProductName()),
 			null, _('Confirm'), this.handleUnlinkCitations.bind(this));
 	},
 

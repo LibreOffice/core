@@ -9,7 +9,7 @@
     <meta name="author" content=""/>
     <link rel="localizations" href="%SERVICE_ROOT%/browser/%VERSION%/l10n/localizations.json" type="application/vnd.oftn.l10n+json"/>
 
-    <title>Collabora Online - Admin console</title>
+    <title>Collabora Office - Admin console</title>
     <link rel=StyleSheet href="%SERVICE_ROOT%/browser/%VERSION%/admin/css/bulma.min.css" type="text/css" />
     <script>
         var params = new URLSearchParams(window.location.search);
