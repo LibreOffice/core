@@ -910,7 +910,7 @@ bool svgMatch(const std::string& testname, const std::vector<char>& response,
 
         FILE *of = fopen(Poco::Path(TDOC, newName).toString().c_str(), "w");
         LOK_ASSERT(of != nullptr);
-        LOK_ASSERT(fwrite(response.data(), response.size(), 1, of) == response.size());
+        LOK_ASSERT(fwrite(response.data(), 1, response.size(), of) == response.size());
         fclose(of);
         return false;
     }
