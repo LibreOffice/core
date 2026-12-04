@@ -32,15 +32,15 @@ class goToSheet(UITestCase):
                 # Empty mask lists all sheets
                 self.assertEqual(get_state_as_dict(xtree_view)["Children"], "4")
 
-                # None sheet contains 'E': Search entry is case sensitive
-                xentry_mask.executeAction("TYPE", mkPropertyValues({"TEXT":"E"}))
+                # No sheet contains 'F'
+                xentry_mask.executeAction("TYPE", mkPropertyValues({"TEXT":"F"}))
                 self.assertEqual(get_state_as_dict(xtree_view)["Children"], "0")
 
                 xentry_mask.executeAction("TYPE", mkPropertyValues({"KEYCODE":"BACKSPACE"}))
                 self.assertEqual(get_state_as_dict(xtree_view)["Children"], "4")
 
-                # All sheets contains 'e'
-                xentry_mask.executeAction("TYPE", mkPropertyValues({"TEXT":"e"}))
+                # All sheet contain 'E': Search entry is case-insensitive
+                xentry_mask.executeAction("TYPE", mkPropertyValues({"TEXT":"E"}))
                 self.assertEqual(get_state_as_dict(xtree_view)["Children"], "4")
 
                 # List Sheet3, Sheet2 and Sheet1
