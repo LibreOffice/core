@@ -487,7 +487,7 @@ keyboardShortcuts.definitions.set('default', new Array<ShortcutDescriptor>(
     // above, which also uploads the file to storage and checks it for conflicting changes.
     new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.MACCTRL, key: 's', features: window.features.apple }),
     new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL | Mod.SHIFT | Mod.ALT, key: 'V', unoAction: '.uno:PasteSpecial', features: window.features.browser }),
-    new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL | Mod.SHIFT, key: 'V', dispatchAction: '.uno:PasteSpecial', features: window.features.app }),
+    new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL | Mod.SHIFT, key: 'V', unoAction: '.uno:PasteSpecial', features: window.features.app }),
 
     // Calc.
     new ShortcutDescriptor({ docType: 'spreadsheet', eventType: 'keydown', key: 'PageUp', dispatchAction: 'scrollpageup', viewType: ViewType.ReadOnly }),
