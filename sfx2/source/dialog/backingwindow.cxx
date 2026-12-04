@@ -395,9 +395,12 @@ void BackingWindow::dispose()
     mxAllButtonsBox.reset();
     mxButtonsBox.reset();
     mxSmallButtonsBox.reset();
+    mxRightBox.reset();
     mxAllRecentThumbnailsWin.reset();
     mxAllRecentThumbnails.reset();
     mxLocalViewWin.reset();
+    mxDonationBox.reset();
+    mxDonationImg.reset();
     mxLocalView.reset();
     InterimItemWindow::dispose();
 }
