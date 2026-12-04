@@ -450,6 +450,7 @@ bool DrawDocShell::ImportFrom(SfxMedium &rMedium,
     mpDoc->incImportExport();
     const bool bRet = SfxObjectShell::ImportFrom(rMedium, xInsertPosition);
     mpDoc->decImportExport();
+    mpDoc->FinishCanvasPageImport(bRet);
 
     if (bRet)
     {

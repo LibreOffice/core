@@ -726,6 +726,8 @@ bool SdXMLFilter::Import( ErrCode& nError )
 
     fixupOutlinePlaceholderNumberingDepths(pDoc);
 
+    pDoc->FinishCanvasPageImport(nRet == ERRCODE_NONE);
+
     pDoc->EnableUndo(bWasUndo);
     mrDocShell.ClearUndoBuffer();
     return nRet == ERRCODE_NONE;

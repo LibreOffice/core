@@ -76,6 +76,8 @@
 #include <sfx2/cokitfilepicker.hxx>
 #include <sfx2/bindings.hxx>
 #include <sfx2/dispatch.hxx>
+#include <sfx2/docfile.hxx>
+#include <sfx2/docfilt.hxx>
 #include <sfx2/kit/ParsedCommand.hxx>
 #include <sfx2/request.hxx>
 #include <sfx2/viewfrm.hxx>
@@ -3078,6 +3080,53 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testLoadCanvasPageOnSlideMaster)
     SdPage& rCanvasNotesMaster = static_cast<SdPage&>(pCanvasNotesPage->TRG_GetMasterPage());
     CPPUNIT_ASSERT_EQUAL(PageKind::Notes, rCanvasNotesMaster.GetPageKind());
     CPPUNIT_ASSERT_EQUAL(rCanvasMaster.GetLayoutName(), rCanvasNotesMaster.GetLayoutName());
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testLoadEmbeddedCanvasPage)
+{
+    // Given a presentation with a canvas page and 3 slides:
+    createSdImpressDoc();
+    SdXImpressDocument* pXImpressDocument = addSlidesAndCanvasPage(mxComponent);
+    const Size aCanvasSize
+        = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard)->GetSize();
+
+    // When it is loaded as an embedded object, which reads the view settings before the pages:
+    auto checkEmbeddedLoad = [this, &aCanvasSize](const OUString& rFilterName) {
+        sd::DrawDocShellRef xDocShRef
+            = new sd::DrawDocShell(SfxObjectCreateMode::EMBEDDED, false, DocumentType::Impress);
+        SfxMedium* pMedium = new SfxMedium(maTempFile.GetURL(), StreamMode::STD_READ);
+        pMedium->SetFilter(SfxFilter::GetFilterByName(rFilterName));
+        CPPUNIT_ASSERT(xDocShRef->DoLoad(pMedium));
+
+        // Then the canvas page is on its own master page, with its size. Without the fix the
+        // canvas page was marked before the pages were loaded, and loading crashed when the first
+        // slide was inserted.
+        SdDrawDocument* pDoc = xDocShRef->GetDoc();
+        CPPUNIT_ASSERT(pDoc->HasCanvasPage());
+        CPPUNIT_ASSERT_EQUAL(sal_uInt16(4), pDoc->GetSdPageCount(PageKind::Standard));
+        SdPage* pCanvasPage = pDoc->GetSdPage(0, PageKind::Standard);
+        CPPUNIT_ASSERT(pCanvasPage->IsCanvasPage());
+        CPPUNIT_ASSERT_EQUAL(aCanvasSize, pCanvasPage->GetSize());
+        SdPage& rCanvasMaster = static_cast<SdPage&>(pCanvasPage->TRG_GetMasterPage());
+        CPPUNIT_ASSERT(rCanvasMaster.IsCanvasMasterPage());
+        SdPage* pCanvasNotesPage
+            = static_cast<SdPage*>(pDoc->GetPage(pCanvasPage->GetPageNum() + 1));
+        CPPUNIT_ASSERT_EQUAL(sal_uInt16(rCanvasMaster.GetPageNum() + 1),
+                             pCanvasNotesPage->TRG_GetMasterPage().GetPageNum());
+        for (sal_uInt16 nPage = 1; nPage < pDoc->GetSdPageCount(PageKind::Standard); ++nPage)
+        {
+            SdPage* pSlide = pDoc->GetSdPage(nPage, PageKind::Standard);
+            CPPUNIT_ASSERT(&pSlide->TRG_GetMasterPage() != &rCanvasMaster);
+            CPPUNIT_ASSERT(pSlide->GetSize() != aCanvasSize);
+        }
+        xDocShRef->DoClose();
+    };
+    save(TestFilter::ODP);
+    checkEmbeddedLoad(u"impress8"_ustr);
+
+    // And the same from flat XML, which another filter reads.
+    save(TestFilter::FODP);
+    checkEmbeddedLoad(u"OpenDocument Presentation Flat XML"_ustr);
 }
 
 CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testMoveSelectedPartsBeforeCanvasPage)

@@ -1929,6 +1929,22 @@ SdPage* putCanvasNotesPageOnItsNotesMaster(SdDrawDocument& rDoc, const SdPage& r
 
 void SdDrawDocument::ImportCanvasPage()
 {
+    if (mpDocSh && mpDocSh->IsLoading())
+    {
+        mbCanvasPageImportPending = true;
+        return;
+    }
+    ImportLoadedCanvasPage();
+}
+
+void SdDrawDocument::FinishCanvasPageImport(bool bLoaded)
+{
+    if (std::exchange(mbCanvasPageImportPending, false) && bLoaded)
+        ImportLoadedCanvasPage();
+}
+
+void SdDrawDocument::ImportLoadedCanvasPage()
+{
     // what if canvas page is not the first page?
     SdPage* pPage = GetSdPage(0, PageKind::Standard);
     bool bIsCanvasPageValid = ValidateCanvasPage(pPage);
@@ -1936,8 +1952,8 @@ void SdDrawDocument::ImportCanvasPage()
     SdPage* pMPage = static_cast<SdPage*>(&pPage->TRG_GetMasterPage());
     // A document can have the canvas page on the master page of the slides. The canvas page gets a
     // master page of its own then, without objects, as an inserted canvas page has, and its notes
-    // page the notes master page that comes with it. This runs when the first view reads the view
-    // settings, before any edit, so nothing is recorded for undo.
+    // page the notes master page that comes with it. This runs at the end of the loading or when
+    // the first view reads the view settings, before any edit, so nothing is recorded for undo.
     if (GetMasterPageUserCount(pMPage) > 1)
     {
         pMPage = AddNewMasterPageFromExisting(pMPage, nullptr, /*bUndo=*/false);
@@ -2317,7 +2333,9 @@ void SdDrawDocument::NotifyKitCanvasPreviewRectangles()
     if (!comphelper::COKit::isActive() || !HasCanvasPage())
         return;
     const OString aPayload = GetCanvasPreviewRectanglesPayload();
-    if (SfxViewShell* pViewShell = SfxViewShell::Current())
+    // The current view can be the one of another document, while this one is loaded as embedded.
+    if (SfxViewShell* pViewShell = SfxViewShell::Current();
+        pViewShell && pViewShell->GetObjectShell() == mpDocSh)
     {
         pViewShell->viewCallback(COKitCallbackType::STATE_CHANGED, aPayload);
         pViewShell->NotifyOtherViews(COKitCallbackType::STATE_CHANGED,

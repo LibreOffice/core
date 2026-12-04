@@ -473,6 +473,8 @@ private:
     /// of the canvas page, the next page to remove, still uses the notes master page of that layout.
     /// Any next RemovePage call clears it.
     OUString maCanvasNotesMasterLayout;
+    /// The view settings said that the document has a canvas page while it was being loaded.
+    bool mbCanvasPageImportPending = false;
 
     bool mbSkipCanvasPreviewUpdates = false;
 
@@ -1208,8 +1210,17 @@ public:
     /** Whether rPage is the only slide besides the canvas page, which RemovePage() keeps. */
     SAL_DLLPRIVATE bool IsOnlySlideBesidesCanvasPage(const SdPage& rPage) const;
 
+    /// Marks the canvas page of a document whose view settings say it has one. A document that is
+    /// still being loaded reads its view settings before its pages, so the canvas page is marked
+    /// once the pages are loaded, by FinishCanvasPageImport.
     SAL_DLLPRIVATE void ImportCanvasPage();
+    /// Ends the loading for the canvas page: marks the canvas page whose marking ImportCanvasPage
+    /// left for the end of the loading, if bLoaded says that the document was loaded.
+    SAL_DLLPRIVATE void FinishCanvasPageImport(bool bLoaded);
     SAL_DLLPRIVATE bool ValidateCanvasPage(const SdPage* pPage) const;
+    /// Marks the first page as the canvas page, and gives it a master page of its own when it
+    /// shares one.
+    SAL_DLLPRIVATE void ImportLoadedCanvasPage();
 
     SAL_DLLPRIVATE sal_uInt16 GetOrInsertCanvasPage ();
 
