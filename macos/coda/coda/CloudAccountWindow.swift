@@ -86,9 +86,8 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return
         }
 
-        // Integrators refuse a browser they do not know. Safari always names WebKit 605.1.15.
         let configuration = WKWebViewConfiguration()
-        configuration.applicationNameForUserAgent = "Version/\(Self.safariVersion) Safari/605.1.15"
+        configuration.applicationNameForUserAgent = Self.applicationName
 
         let controller = CloudAccountWindow(accountId: accountId, integratorOrigin: Self.origin(of: url), configuration: configuration)
         controller.webView.load(URLRequest(url: url))
@@ -143,6 +142,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         webDriverHandle = WebDriverManager.shared.register(webView: webView) { [weak self] in
             self?.editorFrameInfo
         }
+    }
+
+    // Integrators refuse a browser they do not know. Safari always names WebKit 605.1.15.
+    fileprivate static var applicationName: String {
+        return "Version/\(Self.safariVersion) Safari/605.1.15"
     }
 
     // Safari updates apart from macOS, so its own bundle has the version WebKit is at.
@@ -303,7 +307,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return scheme + "://" + address + ":\(port)"
     }
 
-    private static func origin(of url: URL) -> String? {
+    fileprivate static func origin(of url: URL) -> String? {
         // blob:https://site.example/id has the origin https://site.example.
         if url.scheme == "blob" {
             let inner = URL(string: String(url.absoluteString.dropFirst("blob:".count)))
@@ -1045,7 +1049,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     }
 
     // An attachment, or a type that WebKit cannot show.
-    private static func isDownload(_ response: WKNavigationResponse) -> Bool {
+    fileprivate static func isDownload(_ response: WKNavigationResponse) -> Bool {
         let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition") ?? ""
         return disposition.lowercased().hasPrefix("attachment") || !response.canShowMIMEType
     }
@@ -1314,7 +1318,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         closeAccountNotOpened(text)
     }
 
-    private static func openInBrowser(_ url: URL) {
+    fileprivate static func openInBrowser(_ url: URL) {
         guard url.scheme == "http" || url.scheme == "https" else {
             COWrapper.LOG_ERR("A link was not opened: URL scheme \(url.scheme ?? "none") not supported")
             return
