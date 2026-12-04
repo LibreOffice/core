@@ -996,6 +996,17 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return controller.webView
     }
 
+    // As in a browser, only a window that a page opened closes on window.close.
+    func webViewDidClose(_ webView: WKWebView) {
+        if !isNewWindow {
+            COWrapper.LOG_DBG("window.close was ignored: no page opened this window")
+            return
+        }
+
+        COWrapper.LOG_DBG("A new window closes on window.close")
+        window?.performClose(nil)
+    }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         if COWrapper.isEmptyAddress(webView.url?.absoluteString ?? "") {
             return
