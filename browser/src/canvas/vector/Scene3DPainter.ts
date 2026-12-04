@@ -174,7 +174,7 @@ namespace cool {
 		}
 
 		/// What is told that the scenes are switched to be drawn here or no longer, with the new
-		/// state, while the old one still holds.
+		/// state, while the old one still holds; where the context is lost, it is gone already.
 		private static readonly beforeSwitchListeners = new Set<
 			(on: boolean) => void
 		>();
@@ -189,6 +189,41 @@ namespace cool {
 			Scene3DPainter.drawsHere = on;
 			++Scene3DPainter.switches;
 			Scene3DPainter.forget(() => true);
+		}
+
+		/*
+			The browser took the WebGL context away, as the GPU was reset or needed elsewhere:
+			the scenes are no longer drawn here, as for a switch, but no last drawing can be
+			made, the context is lost already. All we had on the GPU is gone with it.
+		*/
+		private static lostContext(event: Event): void {
+			// so the browser gives the context back once it can
+			event.preventDefault();
+			if (Scene3DPainter.drawsHere)
+				for (const listener of Scene3DPainter.beforeSwitchListeners)
+					listener(false);
+			++Scene3DPainter.switches;
+			Scene3DPainter.dropGpuState();
+			window.app.sectionContainer?.requestReDraw();
+		}
+
+		/// The browser gave the WebGL context back: we start again with a new one, and the
+		/// scenes are drawn here again where they were before.
+		private static restoredContext(): void {
+			if (Scene3DPainter.drawsHere)
+				for (const listener of Scene3DPainter.beforeSwitchListeners)
+					listener(true);
+			Scene3DPainter.dropGpuState();
+			Scene3DPainter.gl = undefined;
+			++Scene3DPainter.switches;
+			window.app.sectionContainer?.requestReDraw();
+		}
+
+		/// Forgets all we keep on the GPU, without deleting it there.
+		private static dropGpuState(): void {
+			Scene3DPainter.kept.clear();
+			Scene3DPainter.textures.clear();
+			Scene3DPainter.boxBuffer = null;
 		}
 
 		static version(): number {
@@ -690,16 +725,24 @@ namespace cool {
 			Scene3DPainter.forget((one: Scene3DKept) => going.has(one));
 		}
 
-		/// The WebGL 2 context all scenes are drawn with, null where there is none.
+		/// The WebGL 2 context all scenes are drawn with, null where there is none or it is lost.
 		private static context(): WebGL2RenderingContext | null {
-			if (Scene3DPainter.gl !== undefined) return Scene3DPainter.gl;
+			if (Scene3DPainter.gl !== undefined)
+				return Scene3DPainter.gl?.isContextLost() ? null : Scene3DPainter.gl;
 			Scene3DPainter.gl = null;
 			if (typeof OffscreenCanvas === 'undefined') return null;
-			const gl = new OffscreenCanvas(1, 1).getContext('webgl2', {
+			const canvas = new OffscreenCanvas(1, 1);
+			const gl = canvas.getContext('webgl2', {
 				antialias: true,
 				premultipliedAlpha: true,
 			}) as WebGL2RenderingContext | null;
 			if (!gl) return null;
+			canvas.addEventListener('webglcontextlost', (event) => {
+				if (Scene3DPainter.gl === gl) Scene3DPainter.lostContext(event);
+			});
+			canvas.addEventListener('webglcontextrestored', () => {
+				if (Scene3DPainter.gl === gl) Scene3DPainter.restoredContext();
+			});
 			const program = Scene3DPainter.compile(
 				gl,
 				Scene3DPainter.vertexShader,
