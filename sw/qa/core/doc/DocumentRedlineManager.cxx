@@ -673,6 +673,30 @@ CPPUNIT_TEST_FIXTURE(Test, testFormatThenFormatAfterOtherFormat)
     CPPUNIT_ASSERT_EQUAL(WEIGHT_NORMAL, aSet.Get(RES_CHRATR_WEIGHT).GetValue());
     CPPUNIT_ASSERT_EQUAL(ITALIC_NONE, aSet.Get(RES_CHRATR_POSTURE).GetValue());
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testTdf148013_InsSameParagraphNoOverlap)
+{
+    // tdf#148013 - insert two separate tracked insertions into the same paragraph
+    createSwDoc();
+    SwDocShell* pDocShell = getSwDocShell();
+    SwWrtShell* pWrtShell = pDocShell->GetWrtShell();
+    pDocShell->SetChangeRecording(true);
+    pWrtShell->Insert(u"a"_ustr);
+    pDocShell->SetChangeRecording(false);
+    pWrtShell->Insert(u" "_ustr);
+    pDocShell->SetChangeRecording(true);
+    pWrtShell->Insert(u"b"_ustr);
+
+    // Check that the redlines are not treated as overlapping
+    SwDoc* pDoc = pDocShell->GetDoc();
+    const SwRedlineTable& rRedlines = pDoc->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), rRedlines.size());
+    // Without the fix in place, this test would have failed with:
+    // - Expected: false
+    // - Actual  : true
+    // i.e. two redlines in the same paragraph were treated as overlapping
+    CPPUNIT_ASSERT_EQUAL(false, rRedlines.HasOverlappingElements());
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

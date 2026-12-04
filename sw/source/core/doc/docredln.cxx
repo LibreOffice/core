@@ -465,7 +465,8 @@ void SwRedlineTable::CheckOverlapping(vector_type::const_iterator it)
     if (itNext != maVector.end())
     {
         auto pNext = *itNext;
-        if (pCurr->End()->GetNodeIndex() >= pNext->Start()->GetNodeIndex())
+        // tdf#148013 - compare positions so redlines in one paragraph don't count as overlapping
+        if (*pCurr->End() > *pNext->Start())
         {
             m_bHasOverlappingElements = true;
             return;
@@ -474,7 +475,8 @@ void SwRedlineTable::CheckOverlapping(vector_type::const_iterator it)
     if (it != maVector.begin())
     {
         auto pPrev = *(it - 1);
-        if (pPrev->End()->GetNodeIndex() >= pCurr->Start()->GetNodeIndex())
+        // tdf#148013 - compare positions so redlines in one paragraph don't count as overlapping
+        if (*pPrev->End() > *pCurr->Start())
             m_bHasOverlappingElements = true;
     }
 }
