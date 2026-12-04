@@ -181,7 +181,7 @@ class Dispatcher {
 		};
 
 		this.actionsMap['switchtoedit'] = function () {
-			if (app.isReadOnly()) return;
+			if (app.isReadOnly() && !app.map['wopi']?.UserCanWrite) return;
 			app.map.uiManager.permissionViewMode?.handleModeSelection('edit');
 		};
 

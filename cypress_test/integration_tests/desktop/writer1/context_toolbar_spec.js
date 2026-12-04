@@ -85,12 +85,58 @@ describe(['tagdesktop'], 'Context toolbar tests.', function() {
 			// The only way from a cypress session to reach a document that was
 			// read-only at open.
 			win.app.file.readOnly = true;
+			win.app.map.wopi.UserCanWrite = false;
 		});
 
 		helper.clickAt('cursorPos', true);
 
 		cy.cGet('#context-toolbar').should('have.class', 'hidden');
 		cy.cGet('#context-toolbar #context-switchtoedit').should('not.exist');
+	});
+
+	it('Ctrl+Shift+E switches when opened read-only with write access.', function() {
+		helper.getBlinkingCursorPosition('cursorPos');
+
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.setPermission('readonly');
+			win.app.file.readOnly = true;
+			win.app.map.wopi.UserCanWrite = true;
+		});
+		helper.typeIntoDocument('{ctrl}{shift}E');
+		cy.cGet('#viewModeDropdownButton-button').should('have.text', 'Editing');
+	});
+
+	it('Ctrl+Shift+E is inert without write access.', function() {
+		helper.getBlinkingCursorPosition('cursorPos');
+
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.setPermission('readonly');
+			win.app.file.readOnly = true;
+			win.app.map.wopi.UserCanWrite = false;
+			cy.spy(win.app.dispatcher, 'dispatch').as('dispatch');
+			cy.spy(win.app.map.uiManager.permissionViewMode, 'handleModeSelection').as('handleModeSelection');
+		});
+		helper.typeIntoDocument('{ctrl}{shift}E');
+
+		// Wait until the shortcut reached the dispatcher, then check it did nothing.
+		cy.get('@dispatch').should('be.calledWith', 'switchtoedit');
+		cy.get('@handleModeSelection').should('not.be.called');
+	});
+
+	it('View mode opened read-only with write access offers switching.', function() {
+		helper.getBlinkingCursorPosition('cursorPos');
+
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.setPermission('readonly');
+			win.app.file.readOnly = true;
+			win.app.map.wopi.UserCanWrite = true;
+		});
+		cy.cGet('#viewModeDropdownButton-button').should('have.text', 'Viewing');
+
+		helper.clickAt('cursorPos', true);
+
+		cy.cGet('#context-toolbar').should('not.have.class', 'hidden');
+		cy.cGet('#context-toolbar #context-switchtoedit').should('be.visible');
 	});
 });
 

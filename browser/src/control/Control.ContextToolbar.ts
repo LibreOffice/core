@@ -86,7 +86,8 @@ class ContextToolbar extends JSDialogComponent {
 		const map = this.map;
 		if (!window.mode.isDesktop() || map.getDocType() === 'spreadsheet') return;
 		if (map.isReadOnlyMode() && map.getDocType() !== 'text') return;
-		if (map.isReadOnlyMode() && app.isReadOnly()) return;
+		if (map.isReadOnlyMode() && app.isReadOnly() && !map['wopi']?.UserCanWrite)
+			return;
 
 		if (this.pendingTask)
 			app.layoutingService.cancelLayoutingTask(this.pendingTask);
