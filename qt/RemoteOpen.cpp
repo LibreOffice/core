@@ -12,6 +12,7 @@
 #include <config.h>
 
 #include <qt/RemoteOpen.hpp>
+#include <COKit/COKit.hxx>
 #include <common/CODAConfig.hpp>
 #include <common/EditorFrameForm.hpp>
 #include <common/EditorFrameMessages.hpp>
@@ -45,6 +46,8 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QKeyEvent>
+#include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMainWindow>
@@ -307,6 +310,7 @@ private:
     bool hasOpenDocument();
     void closeAfterCancelledSignIn();
     void registerEmptyCoolPageScript();
+    void allowPasteOnPasteKey(QObject * watched, QKeyEvent const & event);
     void findEditorFrame();
     void putCodaPageIn(QWebEngineFrame& frame);
     void useServerEditor(QString const & reason);
@@ -760,6 +764,10 @@ void CloudAccountPage::askCredentials(const QUrl& requestUrl, QAuthenticator* au
 /// The login cover keeps the size of the view it covers.
 bool CloudAccountPage::eventFilter(QObject* watched, QEvent* event)
 {
+    if (event->type() == QEvent::KeyPress) {
+        allowPasteOnPasteKey(watched, *static_cast<QKeyEvent *>(event));
+    }
+
     const bool isResize = event->type() == QEvent::Resize;
     if (!isResize || !_cover)
         return QWebEnginePage::eventFilter(watched, event);
@@ -1225,6 +1233,26 @@ void CloudAccountPage::closeAfterCancelledSignIn()
     showReason(window, title, text.arg(origin));
     if (window)
         window->close();
+}
+
+// A paste key that the user pressed in the view lets the pastes into the editor frame's document
+// read the system clipboard for a short time (page script cannot send a key press that reaches
+// native code):
+void CloudAccountPage::allowPasteOnPasteKey(QObject * watched, QKeyEvent const & event) {
+    QWebEngineView * const view = QWebEngineView::forPage(this);
+    auto const widget = qobject_cast<QWidget *>(watched);
+    if (!_bridge || view == nullptr || widget == nullptr || !view->isAncestorOf(widget)) {
+        return;
+    }
+    bool const isPasteKey = event.matches(QKeySequence::Paste)
+        || (event.keyCombination()
+            == QKeyCombination(Qt::ControlModifier | Qt::ShiftModifier, Qt::Key_V));
+    if (!isPasteKey) {
+        return;
+    }
+    if (COKitDocument * const document = ::DocumentData::loadedKitDocument(_document._appDocId)) {
+        document->allowPlatformPaste();
+    }
 }
 
 void CloudAccountPage::registerEmptyCoolPageScript()
@@ -1789,6 +1817,9 @@ void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
     _bridge = std::make_unique<Bridge>(nullptr, nullptr, _document, view);
     _bridge->setFrame(frame);
     LOG_INF("account window: the editor frame's session has appDocId " << _document._appDocId);
+
+    // Key presses go to the view's focus proxy, which the view can replace:
+    qApp->installEventFilter(this);
 
     QJsonObject config;
     config["formUrl"] = _keptForm.url.toString(QUrl::FullyEncoded);
