@@ -256,11 +256,14 @@ lcl_IsHeadlineCell(const SwCellFrame& rCellFrame)
         if (SwTableAutoFormat const*const pTableAF =
             pTable->GetFrameFormat()->GetDoc().GetTableStyles().FindAutoFormat(rStyleName))
         {
-            if (!oScope && !rCellFrame.GetUpper()->GetPrev() && pTableAF->HasHeaderRow())
+            SwTableStyleSettings const& rSettings{pTable->GetTableStyleSettings()};
+            if (!oScope && !rCellFrame.GetUpper()->GetPrev() && rSettings.m_bUseFirstRowStyle
+                && pTableAF->HasHeaderRow())
             {
                 oScope.emplace(vcl::pdf::PDFWriter::Column);
             }
-            if (!rCellFrame.GetPrev() && pTableAF->HasHeaderColumn())
+            if (!rCellFrame.GetPrev() && rSettings.m_bUseFirstColumnStyle
+                && pTableAF->HasHeaderColumn())
             {
                 oScope.emplace(oScope.has_value() ? vcl::pdf::PDFWriter::Both : vcl::pdf::PDFWriter::Row);
             }
