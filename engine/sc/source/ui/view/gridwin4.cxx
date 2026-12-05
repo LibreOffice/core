@@ -64,6 +64,7 @@
 #include <viewdata.hxx>
 #include <output.hxx>
 #include <document.hxx>
+#include <MatrixResizeGuard.hxx>
 #include <CellGeometry.hxx>
 #include <CellPrimitiveBuilder.hxx>
 #include <dociter.hxx>
@@ -585,6 +586,12 @@ void ScGridWindow::Draw( SCCOL nX1, SCROW nY1, SCCOL nX2, SCROW nY2, ScUpdateMod
     double nPPTY = mrViewData.GetPPTY();
 
     const ScViewOptions& rOpts = mrViewData.GetOptions();
+
+    // Calculate the formula cells to draw before FillInfo() takes pointers to
+    // the cells, and hold back any later matrix resize until the drawing is
+    // done.  A resize deletes and creates cells.
+    rDoc.InterpretCellsIfNeeded(ScRange(nX1, nY1, nTab, nX2, nY2, nTab));
+    const sc::MatrixResizeGuard aMatrixResizeGuard(rDoc);
 
     // data block
 
@@ -1720,6 +1727,14 @@ void ScGridWindow::PaintTile( VirtualDevice& rDevice,
     const Point aOrigin(-nTopLeftTileColOrigin, -nTopLeftTileRowOrigin);
     aAbsMode.SetOrigin(aOrigin);
     rDevice.SetMapMode(aAbsMode);
+
+    // Calculate the formula cells of the tile before FillInfo() takes
+    // pointers to the cells, and hold back any later matrix resize until the
+    // tile is painted.  A resize deletes and creates cells.
+    const ScRange aTileRange(nTopLeftTileCol, nTopLeftTileRow, nTab, nBottomRightTileCol,
+                             nBottomRightTileRow, nTab);
+    rDoc.InterpretCellsIfNeeded(aTileRange);
+    const sc::MatrixResizeGuard aMatrixResizeGuard(rDoc);
 
     ScTableInfo aTabInfo(nTopLeftTileRow, nBottomRightTileRow, false);
     rDoc.FillInfo(aTabInfo, nTopLeftTileCol, nTopLeftTileRow,

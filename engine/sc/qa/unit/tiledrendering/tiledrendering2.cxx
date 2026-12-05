@@ -2011,6 +2011,96 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCreateLineBetweenPoints)
     CPPUNIT_ASSERT_EQUAL(inMm100(1500), aEnd.getX());
 }
 
+// A tile paint triggers a recalc which resizes a dynamic array.  Shrinking a
+// dynamic array removes formula cells, and the test catches any code that
+// accidentally references pointers to the formula cells after they get
+// deleted.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPaintTileResizesDynamicArray)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    CPPUNIT_ASSERT(pModelObj);
+    ScDocument* pDoc = pModelObj->GetDocument();
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+
+    auto enterData = [pView](SCCOL nCol, SCROW nRow, const OUString& rData) {
+        pView->SetCursor(nCol, nRow);
+        pView->EnterDataToCurrentCell(rData, true);
+        Scheduler::ProcessEventsToIdle();
+    };
+
+    // Switch off the grid lines, so that only the text of a cell differs from
+    // the background.
+    dispatchCommand(mxComponent, u".uno:ToggleSheetGrid"_ustr, {});
+
+    // The tile covers 3840 twips with 256 pixels, which is 100% zoom.
+    constexpr std::size_t nTilePixels = 256;
+    constexpr tools::Long nTileTwips = 3840;
+    constexpr tools::Long nTwipsPerPixel = nTileTwips / nTilePixels;
+
+    // Paint the tile at the top left of the sheet.  The paint calculates the
+    // formula cells of the tile.
+    auto paintTopLeftTile = [pModelObj]() {
+        std::vector<unsigned char> aPixmap(nTilePixels * nTilePixels * 4, 0);
+        ScopedVclPtrInstance<VirtualDevice> xDevice(DeviceFormat::WITHOUT_ALPHA);
+        xDevice->SetBackground(Wallpaper(COL_TRANSPARENT));
+        xDevice->SetOutputSizePixelScaleOffsetAndKitBuffer(Size(nTilePixels, nTilePixels), 1.0,
+                                                           Point(), aPixmap.data());
+        pModelObj->paintTile(*xDevice, nTilePixels, nTilePixels, 0, 0, nTileTwips, nTileTwips);
+        xDevice->EnableMapMode(false);
+        return xDevice->GetBitmap(Point(0, 0), Size(nTilePixels, nTilePixels));
+    };
+
+    // Count the pixels of A4 in the tile that differ from the background.
+    auto countTextPixelsInA4 = [pDoc](const Bitmap& rTile) {
+        // Get the rectangle of A4 in pixels.  A4 starts below rows 1 to 3.
+        const SCTAB nTab = 0;
+        const SCCOL nCol1 = 0;
+        const SCROW nRow1 = 0;
+        const SCROW nRow3 = 2;
+        const SCROW nRow4 = 3;
+        const tools::Long nA4Top = pDoc->GetRowHeight(nRow1, nRow3, nTab) / nTwipsPerPixel;
+        const tools::Long nA4Width = pDoc->GetColWidth(nCol1, nTab) / nTwipsPerPixel;
+        const tools::Long nA4Height = pDoc->GetRowHeight(nRow4, nTab) / nTwipsPerPixel;
+        const tools::Rectangle aA4(Point(0, nA4Top), Size(nA4Width, nA4Height));
+
+        // Take the background from B4, which stays empty.
+        BitmapScopedReadAccess pAccess(rTile);
+        const Color aBackground(pAccess->GetPixel(aA4.Top(), aA4.Right() + 1));
+
+        int nTextPixels = 0;
+        for (tools::Long nY = aA4.Top(); nY <= aA4.Bottom(); ++nY)
+        {
+            for (tools::Long nX = aA4.Left(); nX <= aA4.Right(); ++nX)
+            {
+                const Color aColor(pAccess->GetPixel(nY, nX));
+                if (aColor != aBackground)
+                    ++nTextPixels;
+            }
+        }
+        return nTextPixels;
+    };
+
+    // Enter an array in A2 that takes its size from A1, and paint the tile.
+    // The array fills A2:A4, and the tile shows text in A4.
+    enterData(0, 0, u"3"_ustr);
+    enterData(0, 1, u"=SEQUENCE(A1)"_ustr);
+    Bitmap aTile = paintTopLeftTile(); // triggers recalc
+    CPPUNIT_ASSERT(countTextPixelsInA4(aTile) > 0);
+    CPPUNIT_ASSERT_EQUAL(CELLTYPE_FORMULA, pDoc->GetCellType(ScAddress(0, 3, 0)));
+
+    // Change A1 to 2.  The array is not calculated yet, so it still has a
+    // cell in A4.
+    enterData(0, 0, u"2"_ustr);
+    CPPUNIT_ASSERT_EQUAL(CELLTYPE_FORMULA, pDoc->GetCellType(ScAddress(0, 3, 0)));
+
+    // Paint the tile.  The array shrinks to A2:A3, and the tile shows no
+    // text in A4.
+    aTile = paintTopLeftTile(); // triggers recalc
+    CPPUNIT_ASSERT_EQUAL(0, countTextPixelsInA4(aTile));
+    CPPUNIT_ASSERT_EQUAL(CELLTYPE_NONE, pDoc->GetCellType(ScAddress(0, 3, 0)));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
