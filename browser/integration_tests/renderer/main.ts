@@ -45,3 +45,4 @@
 /// <reference path="./PredictedEnter.test.ts" />
 /// <reference path="./PredictedEditStart.test.ts" />
 /// <reference path="./PredictedLineEdge.test.ts" />
+/// <reference path="./ClickOnEditedText.test.ts" />

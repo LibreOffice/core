@@ -1406,7 +1406,23 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	}
 
 	// The input that went to the engine without showing here and that it has not answered.
-	private _unpredicted = new cool.UnpredictedInput();
+	private _unpredicted = new cool.UnpredictedInput({
+		holdsPressAt: (x, y) =>
+			app.file.textCursor.visible && this._editedTextHitAt(x, y) === true,
+		hasSelection: () => TextSelections.isActive(),
+	});
+
+	/// Whether a press at (x, y), in twips, lands on the edited text of this view, or undefined
+	/// when the cache does not tell.
+	protected _editedTextHitAt(_x: number, _y: number): boolean | undefined {
+		return undefined;
+	}
+
+	/// True when a press at (x, y), in twips, lands on the edited text of this view, or when
+	/// that is not known.
+	override pressIsInEditedText(x: number, y: number): boolean {
+		return this._editedTextHitAt(x, y) ?? true;
+	}
 
 	/// True while input that did not show here waits for the engine.
 	protected _inputWaits(): boolean {

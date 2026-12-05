@@ -31,3 +31,23 @@ function useMouseMessageCodes(): void {
 		(app as any).UNOModifier = savedModifiers;
 	});
 }
+
+// A left click message of the type at (x, y) with the modifier, numbered as the client numbers
+// its input.
+function numberedLeftClick(
+	type: string,
+	x: number,
+	y: number,
+	modifier = 0,
+): string {
+	return cool.InputSequence.stamp(
+		'mouse type=' +
+			type +
+			' x=' +
+			String(x) +
+			' y=' +
+			String(y) +
+			' count=1 buttons=1 modifier=' +
+			String(modifier),
+	);
+}

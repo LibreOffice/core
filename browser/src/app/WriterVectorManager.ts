@@ -320,6 +320,60 @@ class WriterVectorManager extends VectorPartManagerBase {
 		'shape',
 	]);
 
+	/*
+		Whether a press at (x, y), in twips, lands on text in the area of the caret: the
+		body, or the same header, footer, frame or footnote area. Undefined when the page of
+		the caret or of the press is not cached.
+	*/
+	protected override _editedTextHitAt(
+		x: number,
+		y: number,
+	): boolean | undefined {
+		const caretId = app.file.textCursor.object;
+		const caretPage =
+			caretId == null ? undefined : this._textPageHolding(caretId);
+		const pressPage = this.partIdAt(this._pageIndexAt(x, y));
+		const caretData =
+			caretPage === undefined ? undefined : this._cache.get(caretPage);
+		const pressData =
+			pressPage === undefined ? undefined : this._cache.get(pressPage);
+		if (caretId == null || !caretData || !pressData) return undefined;
+		const pressedId = this.textFrameAt(x, y);
+		if (pressedId === undefined) return false;
+		return (
+			WriterVectorManager._areaOf(caretData, caretId) ===
+			WriterVectorManager._areaOf(pressData, pressedId)
+		);
+	}
+
+	// The header, footer, frame or footnote area that holds the entry, or null for the body.
+	private static _areaOf(
+		data: cool.VectorPrimitivesData,
+		entryId: number,
+	): number | null {
+		let id: number | undefined = entryId;
+		while (id !== undefined) {
+			const entry = data.objects.get(id);
+			if (!entry) break;
+			if (
+				entry.kind !== undefined &&
+				WriterVectorManager.areaKinds.has(entry.kind)
+			)
+				return id;
+			id = entry.parent;
+		}
+		return null;
+	}
+
+	// The entry kinds that hold text apart from the body. The engine edits a header or a
+	// footer in a mode of its own.
+	private static readonly areaKinds: Set<string> = new Set([
+		'header',
+		'footer',
+		'fly',
+		'footnotecontainer',
+	]);
+
 	/// The edits of a text document lie on the page of the newest one. With no edit waiting for
 	/// the engine, the next one goes on the page that holds the caret.
 	protected override _editedPartId(): cool.VectorPartGuid | undefined {

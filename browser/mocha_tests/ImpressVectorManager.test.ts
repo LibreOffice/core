@@ -28,6 +28,19 @@ describe('ImpressVectorManager', function () {
 		(globalThis as any).Path2D = originalPath2D;
 	});
 
+	useMouseMessageCodes();
+
+	// Notes a numbered left click at (x, y) as sent.
+	function sendClick(
+		manager: VectorPartManagerBase,
+		x: number,
+		y: number,
+		modifier: number,
+	): void {
+		for (const type of ['buttondown', 'buttonup'])
+			manager.noteSentMessage(numberedLeftClick(type, x, y, modifier));
+	}
+
 	// The page list on screen, as the status message names it: one entry per
 	// page of the list the mode names, each with the id of its page.
 	function pageList(mode: number, count: number): any[] {
@@ -3211,6 +3224,23 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(manager.pressIsInEditedText(1100, 3000), false);
 		});
 
+		// The engine only moves the caret for a Shift click on the edited text.
+		it('predicts again once the caret answers a click on the edited text', function () {
+			const manager = inTheEdit();
+			sendClick(manager, 1100, 1900, 4096);
+			nodeassert.ok((manager as any)._inputWaits());
+
+			manager.keepPredictedCaret(caretUpdate(11, 1));
+			nodeassert.strictEqual((manager as any)._inputWaits(), false);
+		});
+
+		it('waits for the content after a click beside the edited text', function () {
+			const manager = inTheEdit();
+			sendClick(manager, 1100, 3000, 4096);
+			manager.keepPredictedCaret(caretUpdate(12, 1));
+			nodeassert.ok((manager as any)._inputWaits());
+		});
+
 		it('forgets the edit that ended here once the engine took its entry away', function () {
 			const manager = inTheEdit();
 			manager.endTextEditHere();
@@ -5594,6 +5624,74 @@ describe('ImpressVectorManager', function () {
 					index: 3,
 				});
 				nodeassert.strictEqual(app.file.textCursor.object, 96);
+			});
+
+			// The header 40 holds the text frame 41, above the body frame 96.
+			function managerWithHeader(): WriterVectorManager {
+				const manager = new WriterTestManager();
+				manager.handleVectorPrimitivesResponse({
+					partId: '7',
+					coordinates: 'entry',
+					version: 1,
+					objects: [
+						page,
+						frame('Hello'),
+						{
+							id: 40,
+							kind: 'header',
+							parent: 0,
+							x: 1000,
+							y: 500,
+							width: 5000,
+							height: 600,
+							primitives: [],
+						},
+						{ ...frame('Title'), id: 41, parent: 40, y: 600 },
+					],
+				});
+				return manager;
+			}
+
+			// A press in the header switches the edit to the header in the engine.
+			it('tells a press on the text of the body from one in the header or off the text', function () {
+				const manager = managerWithHeader();
+				nodeassert.ok(manager.pressIsInEditedText(284 + 1280, 284 + 2200));
+				nodeassert.strictEqual(
+					manager.pressIsInEditedText(284 + 1280, 284 + 800),
+					false,
+				);
+				nodeassert.strictEqual(
+					manager.pressIsInEditedText(284 + 100, 284 + 100),
+					false,
+				);
+				// Off the cached pages it is not known.
+				nodeassert.ok(manager.pressIsInEditedText(284 + 1280, 284 + 20000));
+			});
+
+			it('predicts again once the caret answers a click on the text of the body', function () {
+				const manager = managerWithHeader();
+				sendClick(manager, 284 + 1280, 284 + 2200, 4096);
+				nodeassert.ok((manager as any)._inputWaits());
+
+				manager.keepPredictedCaret({
+					inputSequence: 11,
+					paragraph: '0',
+					index: '3',
+					object: '96',
+				});
+				nodeassert.strictEqual((manager as any)._inputWaits(), false);
+			});
+
+			it('waits for the content after a click in the header', function () {
+				const manager = managerWithHeader();
+				sendClick(manager, 284 + 1280, 284 + 800, 0);
+				manager.keepPredictedCaret({
+					inputSequence: 12,
+					paragraph: '0',
+					index: '3',
+					object: '41',
+				});
+				nodeassert.ok((manager as any)._inputWaits());
 			});
 
 			it('finds no text frame off the frames of a page', function () {

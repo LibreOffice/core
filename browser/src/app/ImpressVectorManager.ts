@@ -514,12 +514,15 @@ class ImpressVectorManager extends VectorPartManagerBase {
 	}
 
 	/*
-		True when a press at (x, y), in document twips, lands on the text of this view's
+		Whether a press at (x, y), in document twips, lands on the text of this view's
 		running edit, by the rule of SdrObjEditView::IsTextEditHit: inside the box of the
 		edited object or of its text, on a line, and within textPressReach of the text of
-		the line. True as well without an edit entry or its text here.
+		the line. Undefined without an edit entry or its text here.
 	*/
-	override pressIsInEditedText(x: number, y: number): boolean {
+	protected override _editedTextHitAt(
+		x: number,
+		y: number,
+	): boolean | undefined {
 		const partId = this._selectedPartId();
 		const data = partId === undefined ? undefined : this._cache.get(partId);
 		const viewId = this._ownViewId;
@@ -533,7 +536,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			data && entryId !== undefined ?
 				this._nearTextOf(data, entryId, x, y)
 			:	undefined;
-		if (!entry || !object || near === undefined) return true;
+		if (!entry || !object || near === undefined) return undefined;
 		// Without a box, the lines of the text alone tell where it is.
 		const contains = (box: cool.SlideObject) =>
 			ImpressVectorManager._boxHolds(box, x, y) !== false;

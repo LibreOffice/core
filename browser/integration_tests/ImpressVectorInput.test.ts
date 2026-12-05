@@ -10,7 +10,7 @@
  */
 
 import { strict as nodeassert } from 'assert';
-import { SocketClient } from './helper/SocketClient';
+import { SocketClient, answersInput } from './helper/SocketClient';
 import { BASE_URL, sampleUrl } from './helper/Environment';
 import {
 	Key,
@@ -29,8 +29,6 @@ describe('Integration: the answer to numbered input', function () {
 
 	let client: SocketClient;
 	let slideIds: string[];
-	/// The number of the last numbered input. The kit takes only rising numbers.
-	let sequence = 0;
 
 	before(async function () {
 		client = await SocketClient.connectAndLoad(
@@ -45,23 +43,6 @@ describe('Integration: the answer to numbered input', function () {
 		if (client) client.close();
 	});
 
-	function numbered(message: string): number {
-		client.send(message + ' sequence=' + String(++sequence));
-		return sequence;
-	}
-
-	function clickNumbered(x: number, y: number): number {
-		const at = ' x=' + String(Math.round(x)) + ' y=' + String(Math.round(y));
-		numbered('mouse type=buttondown' + at + ' count=1 buttons=1 modifier=0');
-		return numbered(
-			'mouse type=buttonup' + at + ' count=1 buttons=1 modifier=0',
-		);
-	}
-
-	function isAnswer(text: string, number: number): boolean {
-		return text === 'inputapplied: inputSequence=' + String(number);
-	}
-
 	/// A click on the empty slide changes nothing, so only inputapplied answers it.
 	it('answers a click that changed nothing with the number of its release', async function () {
 		const partId = slideIds[1];
@@ -69,9 +50,9 @@ describe('Integration: the answer to numbered input', function () {
 		await client.vectorPrimitives(partId);
 
 		const mark = client.mark();
-		const release = clickNumbered(20 * TWIPS_PER_CM, 14 * TWIPS_PER_CM);
+		const release = client.clickNumbered(20 * TWIPS_PER_CM, 14 * TWIPS_PER_CM);
 		await client.waitFor(
-			(message) => isAnswer(message.text, release),
+			(message) => answersInput(message, release),
 			ANSWER_TIMEOUT_MS,
 			mark,
 		);
@@ -86,12 +67,14 @@ describe('Integration: the answer to numbered input', function () {
 
 		const mark = client.mark();
 		const center = centerOf(moved);
-		clickNumbered(center.x, center.y);
-		numbered('key type=input char=0 key=' + String(Key.RIGHT));
-		const last = numbered('key type=up char=0 key=' + String(Key.RIGHT));
+		client.clickNumbered(center.x, center.y);
+		client.sendNumbered('key type=input char=0 key=' + String(Key.RIGHT));
+		const last = client.sendNumbered(
+			'key type=up char=0 key=' + String(Key.RIGHT),
+		);
 
 		const answer = await client.waitFor(
-			(message) => isAnswer(message.text, last),
+			(message) => answersInput(message, last),
 			ANSWER_TIMEOUT_MS,
 			mark,
 		);
@@ -112,24 +95,19 @@ describe('Integration: the answer to numbered input', function () {
 			sampleUrl('impress-vector-edits.fodp'),
 		);
 		try {
-			const at = ' x=' + String(Math.round(20 * TWIPS_PER_CM)) + ' y=100';
-			other.send(
-				'mouse type=buttondown' +
-					at +
-					' count=1 buttons=1 modifier=0 sequence=1',
-			);
-			other.send(
-				'mouse type=buttonup' + at + ' count=1 buttons=1 modifier=0 sequence=2',
-			);
+			other.click(20 * TWIPS_PER_CM, 100, 1);
 			await other.status();
 
 			const partId = slideIds[1];
 			client.setClientPart(partId);
 			await client.vectorPrimitives(partId);
 			const mark = client.mark();
-			const release = clickNumbered(20 * TWIPS_PER_CM, 14 * TWIPS_PER_CM);
+			const release = client.clickNumbered(
+				20 * TWIPS_PER_CM,
+				14 * TWIPS_PER_CM,
+			);
 			await client.waitFor(
-				(message) => isAnswer(message.text, release),
+				(message) => answersInput(message, release),
 				ANSWER_TIMEOUT_MS,
 				mark,
 			);
@@ -155,16 +133,18 @@ describe('Integration: the answer to numbered input', function () {
 		nodeassert.ok(blue, 'the blue rectangle should name its fill');
 
 		const mark = client.mark();
-		const selection = numbered('selectobjects ids=' + String(blue.id));
+		const selection = client.sendNumbered(
+			'selectobjects ids=' + String(blue.id),
+		);
 		await client.waitFor(
-			(m) => isAnswer(m.text, selection),
+			(message) => answersInput(message, selection),
 			ANSWER_TIMEOUT_MS,
 			mark,
 		);
 		nodeassert.ok(
 			!client.messages
 				.slice(mark)
-				.some((m) => m.text.startsWith('error: cmd=selectobjects')),
+				.some((message) => message.text.startsWith('error: cmd=selectobjects')),
 			'the kit refused the numbered selection',
 		);
 	});
@@ -180,9 +160,9 @@ describe('Integration: the answer to numbered input', function () {
 
 		// Typing on the selected box begins the edit of its text, which shows the caret.
 		const mark = client.mark();
-		const first = numbered('selectobjects ids=' + String(box.id));
-		numbered('key type=input char=120 key=0');
-		const last = numbered('key type=up char=120 key=0');
+		const first = client.sendNumbered('selectobjects ids=' + String(box.id));
+		client.sendNumbered('key type=input char=120 key=0');
+		const last = client.sendNumbered('key type=up char=120 key=0');
 		const shown = await client.waitForPrefix(
 			'cursorvisible: true',
 			ANSWER_TIMEOUT_MS,

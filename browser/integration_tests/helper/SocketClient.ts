@@ -39,7 +39,7 @@ export function jsonOf(message: ServerMessage): any {
 /// text, or undefined for any other message. A full answer comes as zstdvectorprimitives, and a
 /// pushed delta as zstdvectorprimitivesdelta. Either falls back to commandvalues when it cannot
 /// be compressed.
-function vectorAnswerOf(message: ServerMessage, partId: string): any {
+export function vectorAnswerOf(message: ServerMessage, partId: string): any {
 	if (
 		!message.text.startsWith('zstdvectorprimitives:') &&
 		!message.text.startsWith('zstdvectorprimitivesdelta:') &&
@@ -81,9 +81,16 @@ export interface VectorPrimitivesOptions {
 
 /// A client for the COOL protocol over WebSocket, running in Node. It connects to a running
 /// coolwsd, loads a document, and lets tests send commands and wait for the answers.
+/// True when the message is the inputapplied answer to the input with the number.
+export function answersInput(message: ServerMessage, number: number): boolean {
+	return message.text === 'inputapplied: inputSequence=' + String(number);
+}
+
 export class SocketClient {
 	private _socket: WebSocket;
 	private _messages: ServerMessage[] = [];
+	/// The number of the last numbered input. The kit takes only rising numbers.
+	private _sequence = 0;
 	private _waiters: Array<{
 		predicate: (message: ServerMessage) => boolean;
 		resolve: (message: ServerMessage) => void;
@@ -102,9 +109,10 @@ export class SocketClient {
 		this._socket.on('message', (data: string | Buffer, isBinary?: boolean) => {
 			const binary =
 				isBinary !== undefined ? isBinary : typeof data !== 'string';
-			const message = binary
-				? SocketClient._splitBinary(data as Buffer)
-				: { text: data.toString() };
+			const message =
+				binary ?
+					SocketClient._splitBinary(data as Buffer)
+				:	{ text: data.toString() };
 			if (process.env.COOL_TEST_DEBUG) {
 				const size = message.body ? ' <' + message.body.length + ' bytes>' : '';
 				console.log('[ws<-]', message.text.slice(0, 200) + size);
@@ -307,11 +315,34 @@ export class SocketClient {
 		this.send('setclientpart part=' + partId);
 	}
 
-	/// Clicks the left button at a point of the current part, in twips.
-	click(x: number, y: number): void {
+	/// Clicks the left button at a point of the current part, in twips. With firstSequence, the
+	/// press carries that input sequence number and the release the next one.
+	click(x: number, y: number, firstSequence?: number): void {
 		const at = ' x=' + String(Math.round(x)) + ' y=' + String(Math.round(y));
-		this.send('mouse type=buttondown' + at + ' count=1 buttons=1 modifier=0');
-		this.send('mouse type=buttonup' + at + ' count=1 buttons=1 modifier=0');
+		const message = (type: string, offset: number) =>
+			'mouse type=' +
+			type +
+			at +
+			' count=1 buttons=1 modifier=0' +
+			(firstSequence === undefined ? '' : (
+				' sequence=' + String(firstSequence + offset)
+			));
+		this.send(message('buttondown', 0));
+		this.send(message('buttonup', 1));
+	}
+
+	/// Sends the message with the next input sequence number, and returns the number.
+	sendNumbered(message: string): number {
+		this.send(message + ' sequence=' + String(++this._sequence));
+		return this._sequence;
+	}
+
+	/// Clicks as click does, with the next two input sequence numbers on the press and the
+	/// release, and returns the number of the release.
+	clickNumbered(x: number, y: number): number {
+		this.click(x, y, this._sequence + 1);
+		this._sequence += 2;
+		return this._sequence;
 	}
 
 	/// Presses and releases a key that types no character, such as an arrow, by its UNO key code.

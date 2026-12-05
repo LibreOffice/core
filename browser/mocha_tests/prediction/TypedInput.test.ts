@@ -47,6 +47,8 @@ describe('Input that did not show here', function () {
 	let savedSequence: number;
 	let input: cool.UnpredictedInput;
 
+	useMouseMessageCodes();
+
 	beforeEach(function () {
 		savedSequence = app.file.inputSequence;
 		app.file.inputSequence = 10;
@@ -187,5 +189,89 @@ describe('Input that did not show here', function () {
 
 		input.appliedUpTo(12);
 		nodeassert.strictEqual(input.waits(), false);
+	});
+
+	describe('a click on the text of the running edit', function () {
+		// The edited text spans x below 1000.
+		let selected: boolean;
+		let onText: cool.UnpredictedInput;
+
+		beforeEach(function () {
+			selected = false;
+			onText = new cool.UnpredictedInput({
+				holdsPressAt: (x) => x < 1000,
+				hasSelection: () => selected,
+			});
+		});
+
+		function mouse(type: string, x: number, modifier = 0): number {
+			onText.noteMessage(numberedLeftClick(type, x, 200, modifier));
+			return app.file.inputSequence;
+		}
+
+		it('stops waiting once the caret answers the press', function () {
+			const press = mouse('buttondown', 100);
+			mouse('buttonup', 100);
+			nodeassert.ok(onText.waits());
+
+			onText.caretAnsweredUpTo(press);
+			nodeassert.strictEqual(onText.waits(), false);
+		});
+
+		it('takes a click with Shift held as one on the text', function () {
+			const shift = 4096;
+			const press = mouse('buttondown', 100, shift);
+			mouse('buttonup', 100, shift);
+			onText.caretAnsweredUpTo(press);
+			nodeassert.strictEqual(onText.waits(), false);
+		});
+
+		// A drag of the selected text could follow the press.
+		it('waits for the caret to answer the release after a press in selected text', function () {
+			selected = true;
+			const press = mouse('buttondown', 100);
+			const release = mouse('buttonup', 100);
+			onText.caretAnsweredUpTo(press);
+			nodeassert.ok(onText.waits());
+
+			onText.caretAnsweredUpTo(release);
+			nodeassert.strictEqual(onText.waits(), false);
+		});
+
+		it('waits for the content too after a press off the edited text', function () {
+			mouse('buttondown', 2000);
+			const release = mouse('buttonup', 2000);
+			onText.caretAnsweredUpTo(release);
+			nodeassert.ok(onText.waits());
+
+			onText.contentAnsweredUpTo(release);
+			nodeassert.strictEqual(onText.waits(), false);
+		});
+
+		// A drag of selected text moves the text.
+		it('waits for the content too after a drag', function () {
+			mouse('buttondown', 100);
+			mouse('move', 300);
+			const release = mouse('buttonup', 300);
+			onText.caretAnsweredUpTo(release);
+			nodeassert.ok(onText.waits());
+
+			onText.contentAnsweredUpTo(release);
+			nodeassert.strictEqual(onText.waits(), false);
+		});
+
+		// The cached text may be behind the engine's then.
+		it('waits for the content too after a press while other input waits', function () {
+			onText.noteMessage(
+				cool.InputSequence.stamp('key type=input char=13 key=1280'),
+			);
+			mouse('buttondown', 100);
+			const release = mouse('buttonup', 100);
+			onText.caretAnsweredUpTo(release);
+			nodeassert.ok(onText.waits());
+
+			onText.appliedUpTo(release);
+			nodeassert.strictEqual(onText.waits(), false);
+		});
 	});
 });
