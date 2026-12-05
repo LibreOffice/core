@@ -19,7 +19,7 @@ Option Explicit
 &apos;&apos;&apos;			- UNO introspection utilities
 &apos;&apos;&apos;			- clipboard management
 &apos;&apos;&apos;			- invocation of external scripts or programs
-&apos;&apos;&apos;			- rapud access to the content of Calc files
+&apos;&apos;&apos;			- rapid access to the content of Calc files
 &apos;&apos;&apos;
 &apos;&apos;&apos;		Service invocation example:
 &apos;&apos;&apos;			Dim session As Variant

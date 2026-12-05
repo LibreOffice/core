@@ -140,7 +140,7 @@ Property Let Security(ByVal pvSecurity As Variant)
 &apos;&apos;&apos;		SECURITYNONE	No protection
 &apos;&apos;&apos;		SECURITYMEDIUM	Some statements (import, open, breakpoint, inputà are prohibited
 &apos;&apos;&apos;		SECURITYHIGH	Idem + once set Security and Preload properties cannot
-&apos;&apos;&apos;						be modified anymore until the LibreOffoce session ends
+&apos;&apos;&apos;						be modified anymore until the LibreOffice session ends
 &apos;&apos;&apos;	When NONE or MEDIUM, the set value is preserved until it is explicitly set again.
 &apos;&apos;&apos;	Example:
 &apos;&apos;&apos;		py = CreateScriptService(&quot;Python&quot;)
@@ -242,7 +242,7 @@ Public Function ExecuteFormula(Optional ByVal PyFormula As Variant _
 &apos;&apos;&apos;
 &apos;&apos;&apos;	The method is assumed to be invoked from a Calc user-defined function.
 &apos;&apos;&apos;	The function may be executed as a usual formula or as an array formula.
-&apos;&apos;&apos;	In this case, the method identivies the orientation of the Names table (horizontal or vertical).
+&apos;&apos;&apos;	In this case, the method identifies the orientation of the Names table (horizontal or vertical).
 &apos;&apos;&apos;	The orientation of the Values table is assumed to be perpendicular to the Names orientation.
 &apos;&apos;&apos;	The Calc cell formula may revert the orientation with the Transpose() Calc function.
 &apos;&apos;&apos;
@@ -302,6 +302,8 @@ Try:
 			vNames = SF_Array.ExtractColumn(vNames, LBound(vNames, 2))
 			vValues = SF_Array.Transpose(vValues)
 		End If
+	Else	&apos;	Without more knowledge, result is presumed vertical
+		bVertical = True
 	End If
 
 	vReturn = SF_Python._ExecuteUDF(&quot;formula&quot;, PyFormula, &quot;&quot;, Result, vNames, vValues)
@@ -1046,8 +1048,8 @@ Private Function _ExecuteUDF(ByVal psMode As String _
 &apos;&apos;&apos;		ExecuteFormula()
 &apos;&apos;&apos;		ExecuteFunction()
 &apos;&apos;&apos;	The contents of code and its arguments are not checked.
-&apos;&apos;&apos;	Arguments are vectorized when they are matrixes of 1 row or 1 column.
-&apos;&apos;&apos;	When Python eturns an error, the execution is never halted.
+&apos;&apos;&apos;	Arguments are vectorized when they are matrices of 1 row or 1 column.
+&apos;&apos;&apos;	When Python returns an error, the execution is never halted.
 &apos;&apos;&apos;	When the code fails, the error message is returned to the caller.
 &apos;&apos;&apos;	The method is assumed to be invoked (not directly) from a Calc user-defined function.
 
@@ -1522,7 +1524,7 @@ Try:
 	Wait 0
 
 	_PythonDispatcher = vReturnArray
-		
+
 Finally:
 	_SF_.TriggeredByPython = False		&apos;	Reset normal state
 	Exit Function
