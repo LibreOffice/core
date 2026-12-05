@@ -88,7 +88,8 @@ namespace
     template <typename T, typename C> T tmpl_stripEnd(const T &rIn,
         const C cRemove)
     {
-        return rIn.substr(0, rIn.find_last_not_of(cRemove) + 1); // npos + 1 == 0
+        const auto nLast = rIn.find_last_not_of(cRemove);
+        return rIn.substr(0, nLast == T::npos ? 0 : nLast + 1);
     }
     template <typename T, typename C> T tmpl_stripEndString(const T &rIn,
         const C cRemove)
