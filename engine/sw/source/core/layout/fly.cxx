@@ -19,6 +19,7 @@
 
 #include <config_wasm_strip.h>
 
+#include <sal/log.hxx>
 #include <svl/itemiter.hxx>
 #include <vcl/imap.hxx>
 #include <tools/helpers.hxx>
@@ -1865,7 +1866,11 @@ void CalcContent( SwLayoutFrame *pLay, bool bNoColl )
 
                     // #i28701#
                     SwAnchoredObject* pAnchoredObj = (*pFrame->GetDrawObjs())[i];
-                    assert(pAnchoredObj);
+                    if (!pAnchoredObj)
+                    {
+                        SAL_WARN("sw.layout", "CalcContent: draw object list changed under us");
+                        break;
+                    }
 
                     // determine if anchored object has to be
                     // formatted and, in case, format it
@@ -1958,7 +1963,11 @@ void CalcContent( SwLayoutFrame *pLay, bool bNoColl )
                             break;
                         if ( pFrame->GetDrawObjs()->size() < nCnt )
                         {
-                            --nCnt;
+                            // Formatting the object can remove more than one object from the
+                            // list (e.g. when it moves to another page together with objects
+                            // anchored inside it): resync with the real size instead of only
+                            // decrementing, or i can run past the end of the list.
+                            nCnt = pFrame->GetDrawObjs()->size();
                             // Do not increment index, in this case
                             continue;
                         }
