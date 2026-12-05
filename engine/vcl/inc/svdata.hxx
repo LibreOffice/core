@@ -387,6 +387,9 @@ struct ImplSVData
     ImplSVGDIData           maGDIData;                      // Data for Output classes
     ImplSVFrameData         maFrameData;                    // Data for Frame classes
     ImplSVWinData*          mpWinData = nullptr;            // Data for per-view Windows classes
+    /// Parents of the dialogs of all views whose synchronous Execute() has not returned yet,
+    /// innermost last.
+    std::vector<VclPtr<vcl::Window>> maSyncExecuteParents;
     ImplSVCtrlData          maCtrlData;                     // Data for Control classes
     ImplSVHelpData*         mpHelpData;                     // Data for Help classes
     ImplSVNWFData           maNWFData;

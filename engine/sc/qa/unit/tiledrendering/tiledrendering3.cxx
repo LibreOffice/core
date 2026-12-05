@@ -5221,6 +5221,31 @@ IMPL_LINK_NOARG(PostedCall, Call, void*, void)
     mbCalled = true;
     maCall();
 }
+
+/// Opens the Define Range dialog, types a name that is not valid, and returns the Kit id of the
+/// dialog.
+OUString
+lcl_openDefineRangeWithInvalidName(const cpo::uno::Reference<css::lang::XComponent>& xComponent)
+{
+    unotest::MacrosTest::dispatchCommand(xComponent, u".uno:DefineDBName"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    StringMap aName{ { u"type"_ustr, u"edit"_ustr },
+                     { u"cmd"_ustr, u"change"_ustr },
+                     { u"data"_ustr, u"99999"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"entry"_ustr, aName));
+    return sDialogId;
+}
+
+/// Answers the message box with the Kit id rMessageBoxId with OK.
+void lcl_answerMessageBox(const OUString& rMessageBoxId)
+{
+    StringMap aResponse{ { u"type"_ustr, u"responsebutton"_ustr },
+                         { u"cmd"_ustr, u"click"_ustr },
+                         { u"data"_ustr, OUString::number(RET_OK) } };
+    jsdialog::ExecuteAction(rMessageBoxId, u"ok"_ustr, aResponse);
+}
 }
 
 // A dialog takes no input while a message box it opened waits for an answer. A close of the
@@ -5231,24 +5256,12 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDialogIgnoresCloseWhileItsMessage
     ScTestViewCallback aView;
 
     // Given the Define Range dialog with a name that is not valid,
-    dispatchCommand(mxComponent, u".uno:DefineDBName"_ustr, {});
-    Scheduler::ProcessEventsToIdle();
-    const OUString sDialogId = lcl_getOpenDialogId();
-    CPPUNIT_ASSERT(!sDialogId.isEmpty());
-    StringMap aName{ { u"type"_ustr, u"edit"_ustr },
-                     { u"cmd"_ustr, u"change"_ustr },
-                     { u"data"_ustr, u"99999"_ustr } };
-    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"entry"_ustr, aName));
+    const OUString sDialogId = lcl_openDefineRangeWithInvalidName(mxComponent);
 
     // when OK opens the message box about the name, and the dialog is closed with a dialog event
     // and with the Escape key before the message box is answered,
     OUString sMessageBoxId;
-    PostedCall aAnswer([&sMessageBoxId]() {
-        StringMap aResponse{ { u"type"_ustr, u"responsebutton"_ustr },
-                             { u"cmd"_ustr, u"click"_ustr },
-                             { u"data"_ustr, OUString::number(RET_OK) } };
-        jsdialog::ExecuteAction(sMessageBoxId, u"ok"_ustr, aResponse);
-    });
+    PostedCall aAnswer([&sMessageBoxId]() { lcl_answerMessageBox(sMessageBoxId); });
     bool bEscapePosted = false;
     PostedCall aClose([&sDialogId, &sMessageBoxId, &aAnswer, &bEscapePosted]() {
         sMessageBoxId = lcl_getOpenDialogId(sDialogId);
@@ -5285,6 +5298,54 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDialogIgnoresCloseWhileItsMessage
     KeyEvent aEscape(27, vcl::KeyCode(KEY_ESCAPE));
     Application::PostKeyEvent(VclEventId::WindowKeyInput, pDialog, &aEscape);
     Application::PostKeyEvent(VclEventId::WindowKeyUp, pDialog, &aEscape);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
+}
+
+// A dialog takes no input from any view while a message box it opened waits for an answer. A close
+// of the dialog from another view in that time is ignored, and the dialog is still open after the
+// message box is answered.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest,
+                     testDialogIgnoresCloseFromOtherViewWhileItsMessageBoxIsOpen)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView1;
+    int nView1 = KitHelper::getCurrentView();
+    KitHelper::createView();
+    int nView2 = KitHelper::getCurrentView();
+    ScTestViewCallback aView2;
+    pModelObj->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    KitHelper::setView(nView1);
+
+    // Given the Define Range dialog of the first view with a name that is not valid,
+    const OUString sDialogId = lcl_openDefineRangeWithInvalidName(mxComponent);
+
+    // when OK opens the message box about the name, and the second view closes the dialog before
+    // the message box is answered,
+    OUString sMessageBoxId;
+    PostedCall aAnswer([&sMessageBoxId]() { lcl_answerMessageBox(sMessageBoxId); });
+    const StringMap aCloseEvent{ { u"type"_ustr, u"dialog"_ustr }, { u"cmd"_ustr, u"close"_ustr } };
+    PostedCall aClose([&sDialogId, &sMessageBoxId, &aAnswer, &aCloseEvent, nView1, nView2]() {
+        sMessageBoxId = lcl_getOpenDialogId(sDialogId);
+        KitHelper::setView(nView2);
+        jsdialog::ExecuteAction(sDialogId, u"__DIALOG__"_ustr, aCloseEvent);
+        KitHelper::setView(nView1);
+        aAnswer.post();
+    });
+    aClose.post();
+    StringMap aOk{ { u"type"_ustr, u"pushbutton"_ustr }, { u"cmd"_ustr, u"click"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"ok"_ustr, aOk));
+    Scheduler::ProcessEventsToIdle();
+
+    // then the dialog is still open, and the message box is closed.
+    CPPUNIT_ASSERT(aClose.isCalled());
+    CPPUNIT_ASSERT(aAnswer.isCalled());
+    CPPUNIT_ASSERT(!sMessageBoxId.isEmpty());
+    CPPUNIT_ASSERT_EQUAL(sDialogId, lcl_getOpenDialogId());
+    CPPUNIT_ASSERT(lcl_getOpenDialogId(sDialogId).isEmpty());
+
+    // The dialog takes input again once the message box is answered, so a close closes it.
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"__DIALOG__"_ustr, aCloseEvent));
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
 }

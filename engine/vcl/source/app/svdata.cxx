@@ -484,6 +484,9 @@ void ImplSVData::dumpState(rtl::OStringBuffer &rState)
         rState.append(static_cast<sal_Int32>(mpBlendFrameCache->m_aLastSize.Height()));
     }
 
+    rState.append("\nSyncExecuteParents:\t");
+    rState.append(static_cast<sal_Int32>(maSyncExecuteParents.size()));
+
     for (CacheOwner* pCacheOwner : maCacheOwners)
         pCacheOwner->dumpState(rState);
 }
