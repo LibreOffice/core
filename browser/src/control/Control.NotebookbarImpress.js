@@ -590,6 +590,8 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 	// The Present From or the View listbox of the Slide Show tab, showing the stored choice.
 	_getSlideshowListbox: function(id) {
 		const setting = this._getSlideshowSetting(id);
+		if (!setting)
+			return {};
 		const stored = setting.get();
 		const selected = Math.max(0, setting.choices.findIndex((choice) => choice.value === stored));
 		return {
