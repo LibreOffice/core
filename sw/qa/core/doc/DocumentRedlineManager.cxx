@@ -676,7 +676,7 @@ CPPUNIT_TEST_FIXTURE(Test, testFormatThenFormatAfterOtherFormat)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf148013_InsSameParagraphNoOverlap)
 {
-    // tdf#148013 - insert two separate tracked insertions into the same paragraph
+    // Insert two separate tracked insertions into the same paragraph
     createSwDoc();
     SwDocShell* pDocShell = getSwDocShell();
     SwWrtShell* pWrtShell = pDocShell->GetWrtShell();
