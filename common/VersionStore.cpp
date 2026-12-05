@@ -379,7 +379,11 @@ bool ensureDirectory(const std::string& path)
         return false;
     }
 #ifndef _WIN32
-    ::chmod(path.c_str(), S_IRWXU);
+    if (::chmod(path.c_str(), S_IRWXU) != 0)
+    {
+        LOG_SYS("VersionStore: cannot restrict directory [" << path << "] to its owner");
+        return false;
+    }
 #endif
     return true;
 }
