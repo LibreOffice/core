@@ -465,7 +465,7 @@ public:
     {
         if (_path.empty())
             return;
-        chmod(_path.c_str(), 0700);
+        (void)chmod(_path.c_str(), 0700);
         for (const std::string& name : listDirectory(_path))
             unlink((_path + '/' + name).c_str());
         rmdir(_path.c_str());
