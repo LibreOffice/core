@@ -1966,14 +1966,17 @@ private:
             {
                 bool bDuplicate(false);
                 if (rCuts[a].mnAreaEdge >= 0)
-                    for (size_t b = nKept; b-- > 0 && rCuts[a].mfT - rCuts[b].mfT < 1e-9;)
-                        if (rCuts[b].mnAreaEdge == rCuts[a].mnAreaEdge)
+                    for (size_t b = nKept; b > 0 && rCuts[a].mfT - rCuts[b - 1].mfT < 1e-9; b--)
+                    {
+                        Cut& rKept(rCuts[b - 1]);
+                        if (rKept.mnAreaEdge == rCuts[a].mnAreaEdge)
                         {
-                            if (rCuts[b].mnDelta != rCuts[a].mnDelta)
-                                rCuts[b].mnDelta = 0;
+                            if (rKept.mnDelta != rCuts[a].mnDelta)
+                                rKept.mnDelta = 0;
                             bDuplicate = true;
                             break;
                         }
+                    }
                 if (!bDuplicate)
                     rCuts[nKept++] = rCuts[a];
             }
@@ -2018,12 +2021,7 @@ private:
                     finish();
                     continue;
                 }
-                if (aCurrent.count() == 0)
-                {
-                    aCurrent.append(rCut.maPoint);
-                    nRunEdge = -1;
-                }
-                if (nRunEdge == nEdge && fRunEnd == fStart)
+                if (aCurrent.count() != 0 && nRunEdge == nEdge && fRunEnd == fStart)
                 {
                     // kept on both sides of a cut: one segment over it
                     aCurrent.remove(aCurrent.count() - 1);
@@ -2031,6 +2029,8 @@ private:
                 }
                 else
                 {
+                    if (aCurrent.count() == 0)
+                        aCurrent.append(rCut.maPoint);
                     appendSegment(aCurrent, rEdge, fStart, fEnd, rCuts[a].maPoint);
                     nRunEdge = nEdge;
                     fRunStart = fStart;
