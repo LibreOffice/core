@@ -9,13 +9,6 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-/// Where a press is, in twips, and the id of the text box that it lands in.
-interface PressOnTextBox {
-	x: number;
-	y: number;
-	id: number;
-}
-
 /// Starts a text edit by a press here and in the engine, and compares the text of the edit and the
 /// caret. Escape ends the edit before the next test.
 describe('Integration: starting a text edit against the engine', function () {
@@ -59,10 +52,7 @@ describe('Integration: starting a text edit against the engine', function () {
 
 	/// Each line of the text of an entry and where it starts. Bullets and numbers are left out.
 	function linesOf(data: any, entry: any): EngineCaret.Place[] {
-		const origin = VectorPartManagerBase.entryOrigin(data, entry) ?? {
-			x: 0,
-			y: 0,
-		};
+		const origin = EngineCaret.originOf(data, entry);
 		const lines = new Map<number, EngineCaret.Place>();
 		for (const run of cool.TextRun.collect(entry.primitives)) {
 			const key = Math.round(run.baseline / 10);
@@ -76,38 +66,6 @@ describe('Integration: starting a text edit against the engine', function () {
 			lines.set(key, line);
 		}
 		return [...lines.values()].sort((a, b) => a.baseline - b.baseline);
-	}
-
-	/// Where a press that many characters into the text is, in twips, and the id of its text
-	/// box.
-	function pressInto(
-		data: any,
-		text: string,
-		intoTheText: number,
-	): PressOnTextBox {
-		let press: PressOnTextBox | undefined;
-		for (const entry of data.objects) {
-			const origin = VectorPartManagerBase.entryOrigin(data, entry) ?? {
-				x: 0,
-				y: 0,
-			};
-			for (const run of cool.TextRun.collect(entry.primitives))
-				if (run.visibleText.includes(text)) {
-					// The engine sends the advances of its glyphs, so the press
-					// lands on a character boundary.
-					const positions = run.characterPositions(
-						new cool.TextMeasurer(() => 0),
-					);
-					const boundary = run.visibleText.indexOf(text) + intoTheText;
-					press = {
-						x: origin.x + run.slideX(positions[boundary]),
-						y: origin.y + run.baseline - (run.lineAscent * run.scaleY) / 2,
-						id: entry.id,
-					};
-				}
-		}
-		nodeassert.ok(press, 'no line of the sample holds "' + text + '"');
-		return press;
 	}
 
 	/// Checks that the lines of an entry lie where the engine has those of another one.
@@ -130,7 +88,7 @@ describe('Integration: starting a text edit against the engine', function () {
 		text: string,
 		intoTheText: number,
 	): Promise<void> {
-		const press = pressInto(
+		const press = EngineCaret.pressInto(
 			await client.vectorPrimitives(partId),
 			text,
 			intoTheText,
@@ -183,7 +141,7 @@ describe('Integration: starting a text edit against the engine', function () {
 	// the box of the text, inside the box of the object.
 	it('shows the text of an edit that ended here where the object draws it', async function () {
 		const before = await client.vectorPrimitives(partId);
-		const press = pressInto(before, 'First line', 3);
+		const press = EngineCaret.pressInto(before, 'First line', 3);
 		client.click(press.x, press.y);
 		await carets.quiet();
 		const during = await client.vectorPrimitives(partId);

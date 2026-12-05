@@ -180,6 +180,50 @@ class EngineCaret {
 		return new cool.SimpleRectangle(x, y, width, height);
 	}
 
+	/// The origin of the entry, in twips, and 0, 0 for an entry without one.
+	static originOf(data: any, entry: any): cool.PointLike {
+		return VectorPartManagerBase.entryOrigin(data, entry) ?? { x: 0, y: 0 };
+	}
+
+	/// The line of the sample that holds the text, the last one when several do.
+	private static lineHolding(data: any, text: string): EngineCaret.Line {
+		let line: EngineCaret.Line | undefined;
+		for (const entry of data.objects) {
+			const origin = EngineCaret.originOf(data, entry);
+			for (const run of cool.TextRun.collect(entry.primitives))
+				if (run.visibleText.includes(text))
+					line = {
+						run,
+						origin,
+						y: origin.y + run.baseline - (run.lineAscent * run.scaleY) / 2,
+						id: entry.id,
+					};
+		}
+		nodeassert.ok(line, 'no line of the sample holds "' + text + '"');
+		return line;
+	}
+
+	/// Where a press that many characters into the text is, in twips, and the id of its text
+	/// box.
+	static pressInto(
+		data: any,
+		text: string,
+		intoTheText: number,
+	): EngineCaret.Press {
+		const line = EngineCaret.lineHolding(data, text);
+		// The engine sends the advances of its glyphs, so the press lands on a character
+		// boundary.
+		const positions = line.run.characterPositions(
+			new cool.TextMeasurer(() => 0),
+		);
+		const boundary = line.run.visibleText.indexOf(text) + intoTheText;
+		return {
+			x: line.origin.x + line.run.slideX(positions[boundary]),
+			y: line.y,
+			id: line.id,
+		};
+	}
+
 	/// The newest caret of this view among the messages from the mark on, or undefined.
 	private _newestCaret(mark: number): any {
 		const carets = this.client.messages
@@ -219,24 +263,13 @@ class EngineCaret {
 		linesDown: number = 0,
 	): Promise<any> {
 		const client = this.client;
-		const full = await client.vectorPrimitives(this.partId);
-		let line: EngineCaret.SlidePoint | undefined;
-		for (const entry of full.objects) {
-			const origin = VectorPartManagerBase.entryOrigin(full, entry) ?? {
-				x: 0,
-				y: 0,
-			};
-			for (const run of cool.TextRun.collect(entry.primitives))
-				if (run.visibleText.includes(text))
-					line = {
-						x: origin.x + run.x + 50,
-						y: origin.y + run.baseline - (run.lineAscent * run.scaleY) / 2,
-					};
-		}
-		nodeassert.ok(line, 'no line of the sample holds "' + text + '"');
+		const line = EngineCaret.lineHolding(
+			await client.vectorPrimitives(this.partId),
+			text,
+		);
 
 		const mark = client.mark();
-		client.click(line.x, line.y);
+		client.click(line.origin.x + line.run.x + 50, line.y);
 		if (fromTheStart === undefined) client.pressKey(EngineCaret.KEY_END);
 		else {
 			client.pressKey(EngineCaret.KEY_HOME);
@@ -255,18 +288,28 @@ class EngineCaret {
 }
 
 namespace EngineCaret {
-	/// A point on the slide, in twips.
-	export interface SlidePoint {
-		x: number;
-		y: number;
-	}
-
 	/// A piece of text and where it starts: the left end and the baseline of its first line, in
 	/// twips.
 	export interface Place {
 		text: string;
 		left: number;
 		baseline: number;
+	}
+
+	/// Where a press is, in twips, and the id of the text box that it lands in.
+	export interface Press {
+		x: number;
+		y: number;
+		id: number;
+	}
+
+	/// A line of the sample: its text run, the origin and the id of its entry, and the y of the
+	/// middle of the line, in twips.
+	export interface Line {
+		run: cool.TextRun;
+		origin: cool.PointLike;
+		y: number;
+		id: number;
 	}
 }
 
