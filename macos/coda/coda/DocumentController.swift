@@ -456,7 +456,8 @@ final class LiveViewLimit {
     /// Apply the limit after a delay, so a run of window activations settles first and only
     /// the window the user stops on is acted on.
     func schedule(afterMilliseconds delayMilliseconds: Int = LiveViewLimit.defaultDelayMilliseconds) {
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             let dueAt = Date().addingTimeInterval(Double(delayMilliseconds) / 1000.0)
             // A run that is already due sooner covers this one too.
             if let pendingDueAt = self.pendingRunDueAt, pendingDueAt <= dueAt {

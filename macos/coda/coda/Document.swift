@@ -793,7 +793,6 @@ class Document: NSDocument {
         }
 
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
-        let lang = Locale.preferredLanguages.first ?? "en-US"
 
         components.queryItems = [
             URLQueryItem(name: "file_path", value: tempFileURL!.absoluteString),
