@@ -455,7 +455,11 @@ void  SvxBulletPickTabPage::ActivatePage(const SfxItemSet& rSet)
             const sal_uInt16 nLevel = svx::sidebar::NBOTypeMgrBase::IsSingleLevel(nActNumLvl);
             SvxNumberFormat aFmt(pActNum->GetLevel(nLevel));
             if (aFmt.GetNumberingType() == SVX_NUM_CHAR_SPECIAL)
-                m_xExamplesIV->select(pChoices->GetNBOIndexForNumRule(*pActNum, nActNumLvl) - 1);
+            {
+                sal_uInt16 nIndex = pChoices->GetNBOIndexForNumRule(*pActNum, nActNumLvl);
+                if (nIndex > 0 && nIndex <= o3tl::make_unsigned(m_xExamplesIV->n_children()))
+                    m_xExamplesIV->select(nIndex - 1);
+            }
         }
     }
 

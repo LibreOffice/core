@@ -104,6 +104,7 @@
 #include <chosenlinkfiles.hxx>
 #include <ndole.hxx>
 #include <ndtxt.hxx>
+#include <numrule.hxx>
 #include <SwGrammarMarkUp.hxx>
 #include <section.hxx>
 #include <tabfrm.hxx>
@@ -7563,6 +7564,59 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testCharDialogOfShapeTextAfterEditEnd
     // of the ended text edit, which crashed.
     CPPUNIT_ASSERT(!pWrtShell->GetDrawView()->IsTextEdit());
     CPPUNIT_ASSERT(!pPage->GetObj(0)->GetMergedItem(EE_CHAR_SHADOW).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testBulletsDialogOpensOnBulletOutsidePresets)
+{
+    // Given a paragraph in a bulleted list, whose bullet character is not one of the bullets the
+    // Bullets tab of the Bullets and Numbering dialog offers (with Asian and complex text layout
+    // off, so that the numbering types that the dialog lists need no font that the test lacks):
+    createDoc();
+    const bool bCJKFont = officecfg::Office::Common::I18N::CJK::CJKFont::get();
+    const bool bCTLFont = officecfg::Office::Common::I18N::CTL::CTLFont::get();
+    std::shared_ptr<comphelper::ConfigurationChanges> xChanges(
+        comphelper::ConfigurationChanges::create());
+    officecfg::Office::Common::I18N::CJK::CJKFont::set(false, xChanges);
+    officecfg::Office::Common::I18N::CTL::CTLFont::set(false, xChanges);
+    xChanges->commit();
+    comphelper::ScopeGuard aScriptsGuard([bCJKFont, bCTLFont] {
+        std::shared_ptr<comphelper::ConfigurationChanges> xRestore(
+            comphelper::ConfigurationChanges::create());
+        officecfg::Office::Common::I18N::CJK::CJKFont::set(bCJKFont, xRestore);
+        officecfg::Office::Common::I18N::CTL::CTLFont::set(bCTLFont, xRestore);
+        xRestore->commit();
+    });
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Item"_ustr);
+    dispatchCommand(mxComponent, u".uno:DefaultBullet"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    const SwNumRule* pNumRule = pWrtShell->GetNumRuleAtCurrCursorPos();
+    CPPUNIT_ASSERT(pNumRule);
+    CPPUNIT_ASSERT_EQUAL(sal_UCS4(0x2022), pNumRule->Get(0).GetBulletChar());
+
+    // When the Bullets and Numbering dialog is opened:
+    aView.m_aJSDialogs.clear();
+    dispatchCommand(mxComponent, u".uno:OutlineBullet"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the dialog opens, and it can be closed:
+    // Without the fix in place, this test would have failed with an assertion, because the
+    // Bullets tab selected an entry past the end of its list of bullets.
+    OUString sDialogId;
+    for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
+         pWindow = Application::GetNextTopLevelWindow(pWindow))
+    {
+        vcl::Window* pDialog = pWindow->GetWindow(GetWindowType::Client);
+        if (pDialog && pDialog->IsDialog())
+            sDialogId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+    }
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    StringMap aClickCancel{ { u"type"_ustr, u"responsebutton"_ustr },
+                            { u"cmd"_ustr, u"click"_ustr },
+                            { u"data"_ustr, OUString::number(RET_CANCEL) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"cancel"_ustr, aClickCancel));
+    Scheduler::ProcessEventsToIdle();
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
