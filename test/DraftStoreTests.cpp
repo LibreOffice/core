@@ -166,7 +166,7 @@ void DraftStoreTests::testCreateFromTemplate()
 
     const std::string templatePath = _root + "/template.ott";
     writeFile(templatePath, "template content");
-    ::chmod(templatePath.c_str(), 0444);
+    LOK_ASSERT_EQUAL(0, ::chmod(templatePath.c_str(), 0444));
 
     const std::string first = drafts::createFromTemplate(templatePath, "Letter", "odt");
     LOK_ASSERT_EQUAL(draftsDir() + "/Letter.odt", first);
@@ -225,10 +225,10 @@ void DraftStoreTests::testDeleteMarkedKeepsMarkOfUndeletable()
     writeFile(draft);
     drafts::markForDeletion(draft);
 
-    ::chmod(draftsDir().c_str(), 0500);
+    LOK_ASSERT_EQUAL(0, ::chmod(draftsDir().c_str(), 0500));
     drafts::deleteMarked();
     const std::vector<std::string> recovered = drafts::leftovers();
-    ::chmod(draftsDir().c_str(), 0700);
+    LOK_ASSERT_EQUAL(0, ::chmod(draftsDir().c_str(), 0700));
 
     LOK_ASSERT(exists(draft));
     LOK_ASSERT(drafts::isMarkedForDeletion(draft));
@@ -254,7 +254,7 @@ void DraftStoreTests::testLeftovers()
     // The engine's save temporary and a copyAtomic temporary.
     writeFile(draftsDir() + "/lu12345abcd.tmp");
     writeFile(draftsDir() + "/report (2026-10-23 10.00).odtAbCdEfGhIjKl");
-    ::mkdir((draftsDir() + "/folder.odt").c_str(), 0700);
+    LOK_ASSERT_EQUAL(0, ::mkdir((draftsDir() + "/folder.odt").c_str(), 0700));
     LOK_ASSERT_EQUAL(0, ::symlink((_root + "/elsewhere.odt").c_str(),
                                   (draftsDir() + "/link.odt").c_str()));
     writeFile(_root + "/elsewhere.odt");
@@ -325,7 +325,7 @@ void DraftStoreTests::testContains()
     LOK_ASSERT(!drafts::contains(draftsDir()));
     LOK_ASSERT(!drafts::contains(_root + "/Outside.odt"));
     // Whole folder names only.
-    ::mkdir((_root + "/drafts-other").c_str(), 0700);
+    LOK_ASSERT_EQUAL(0, ::mkdir((_root + "/drafts-other").c_str(), 0700));
     LOK_ASSERT(!drafts::contains(_root + "/drafts-other/x.odt"));
 
     // Through a symlink to the drafts folder, existing file or new name.
@@ -351,7 +351,7 @@ void DraftStoreTests::testHostPathOfTarget()
 
     const std::string real = FileUtil::realpath(_root);
     const std::string link = _root + "/link";
-    ::mkdir((_root + "/folder").c_str(), 0700);
+    LOK_ASSERT_EQUAL(0, ::mkdir((_root + "/folder").c_str(), 0700));
     LOK_ASSERT_EQUAL(0, ::symlink((_root + "/folder").c_str(), link.c_str()));
 
     // Existing files: the same as hostPath().
