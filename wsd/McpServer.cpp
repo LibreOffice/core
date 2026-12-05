@@ -886,8 +886,9 @@ bool McpServer::handleMessage(const std::string& body, const std::string& protoc
 
         // The completion owns copies of the id and the response callback so it can build and
         // deliver the result after this call has returned.
-        McpToolCompletion complete = [idCopy = id, send = sendResponse](McpToolResult outcome)
-        { send({ 200, makeToolResultBody(idCopy, outcome) }); };
+        McpToolCompletion complete =
+            [idCopy = id, send = sendResponse](const McpToolResult& outcome)
+            { send({ 200, makeToolResultBody(idCopy, outcome) }); };
 
         return tool->executor(arguments, complete);
     }
