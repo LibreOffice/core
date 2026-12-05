@@ -19,9 +19,11 @@
 
 /* global app _ _n cool UNOKey */
 
-window.L.A11yTextInput = window.L.TextInput.extend({
-	initialize: function() {
-		window.L.TextInput.prototype.initialize.call(this);
+const A11Y_FOCUS_ANNOUNCEMENT_MS = 500;
+
+class A11yTextInput extends window.L.TextInput {
+	initialize() {
+		super.initialize();
 
 		this._className = 'A11yTextInput';
 
@@ -69,10 +71,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._commentJump = false;
 			this._changeJump = false;
 		};
-	},
+	}
 
-	onAdd: function() {
-		window.L.TextInput.prototype.onAdd.call(this);
+	onAdd() {
+		super.onAdd();
 		this._initContextRegions();
 		// the canvas only exists once the doc layer has been built
 		this._map.on('doclayerinit', this._bindCanvasFocusGuard, this);
@@ -86,9 +88,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		document.addEventListener('pointerdown', this._forgetAnchoredImageStopBound, true);
 		window.L.DomEvent.on(this._textArea, 'click auxclick contextmenu dragstart',
 			this._onLinkEvent, this);
-	},
+	}
 
-	onRemove: function() {
+	onRemove() {
 		this._cancelCaretDescription();
 		clearTimeout(this._commentRegionsTimer);
 		clearTimeout(this._headingJump);
@@ -111,30 +113,30 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		var canvas = document.getElementById('document-canvas');
 		if (canvas)
 			window.L.DomEvent.off(canvas, 'mousedown', this._keepFocusOnCanvasClick, this);
-		window.L.TextInput.prototype.onRemove.call(this);
-	},
+		super.onRemove();
+	}
 
 	// What a screen reader says about this element while it is the idle
-	_setA11yContext: function(text) {
+	_setA11yContext(text) {
 		this._a11yContext = text;
 		if (this._textArea.isContentEditable)
 			return;
 		this._textArea.setAttribute('role', 'group');
 		this._textArea.setAttribute('aria-roledescription', text);
-	},
+	}
 
-	_slideContext: function() {
+	_slideContext() {
 		return _('Slide');
-	},
+	}
 
 	// A part change drops the selection with it, so the context goes back to
 	// naming the slide.
-	_onA11yPartChanged: function() {
+	_onA11yPartChanged() {
 		this._setA11yContext(this._slideContext());
-	},
+	}
 
 	// the editable is empty while an object is selected
-	_setSelectedObjectLabel: function(label, objectName) {
+	_setSelectedObjectLabel(label, objectName) {
 		this._selectedObjectLabel = label;
 		this._selectedObjectName = objectName;
 		// a focused name change is read after the status
@@ -142,21 +144,21 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._textArea.removeAttribute('aria-label');
 		else
 			this._applySelectedObjectLabel();
-	},
+	}
 
-	_applySelectedObjectLabel: function() {
+	_applySelectedObjectLabel() {
 		const label = this._selectedObjectLabel;
 		// a group stands for the object by its role description, see _setA11yContext
 		if (label && this._textArea.isContentEditable)
 			this._textArea.setAttribute('aria-label', _('{0} selected').replace('{0}', label));
 		else
 			this._textArea.removeAttribute('aria-label');
-	},
+	}
 
 	// macOS only: this hands the announcing over to the assertive live region,
 	// which is itself macOS only, since a screen reader reads aria-description
 	// as part of announcing a form field and stops doing so once this is a plain div.
-	_updateA11yEditableState: function() {
+	_updateA11yEditableState() {
 		if (!window.L.Browser.mac)
 			return;
 		// a read-only document has its own contenteditable handling, see
@@ -186,10 +188,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		// dropping contenteditable can drop the focus with it
 		if (hadFocus && document.activeElement !== this._textArea)
 			this._textArea.focus({ preventScroll: true });
-	},
+	}
 
 	// a link is there to be read, not followed
-	_onLinkEvent: function(ev) {
+	_onLinkEvent(ev) {
 		const link = ev.target.closest ? ev.target.closest('a') : null;
 		if (!link)
 			return;
@@ -198,28 +200,28 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		const paragraph = link.closest('.a11y-context > span');
 		if (ev.type === 'click' && paragraph && paragraph.dataset.twips && !this._contextJump)
 			this._jumpToContextParagraph(paragraph.dataset.twips);
-	},
+	}
 
-	_bindCanvasFocusGuard: function() {
+	_bindCanvasFocusGuard() {
 		var canvas = document.getElementById('document-canvas');
 		if (canvas)
 			window.L.DomEvent.on(canvas, 'mousedown', this._keepFocusOnCanvasClick, this);
-	},
+	}
 
-	_keepFocusOnCanvasClick: function(ev) {
+	_keepFocusOnCanvasClick(ev) {
 		if (ev.button === 0 && this._map.getDocType() === 'presentation'
 			&& document.activeElement === this._textArea)
 			ev.preventDefault();
-	},
+	}
 
-	hasAccessibilitySupport: function() {
+	hasAccessibilitySupport() {
 		return true;
-	},
+	}
 
 	// elements: cool.InlineElements of content
 	// kept: elements of the old content, from the paragraph down, left empty after the new one
 	// (a zero-width space on Windows)
-	setHTML: function(content, elements, kept) {
+	setHTML(content, elements, kept) {
 		if (!kept) {
 			// Orca keeps focus mode on a line, as the content under its caret goes away
 			const lineBreak = content.length === 0 && this._lineNavigation
@@ -257,25 +259,25 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._keptElements = kept;
 		this._linkCommentDetails();
 		this._linkChangeDetails();
-	},
+	}
 
-	_hasLineBreakOnly: function() {
+	_hasLineBreakOnly() {
 		const children = this._textArea.childNodes;
 		return children.length === 3 && this._hasPreSpace() && this._hasPostSpace()
 			&& children[1].nodeName === 'BR';
-	},
+	}
 
-	_removeKeptElements: function() {
+	_removeKeptElements() {
 		if (!this._keptElements)
 			return;
 		this._keptElements[0].remove();
 		this._keptElements = null;
 		this.updateLastContent();
-	},
+	}
 
 	// the elements from the paragraph wrapper down to the one holding the caret, when they start
 	// with the first element of the paragraph, else none
-	_getCaretElements: function() {
+	_getCaretElements() {
 		const node = window.getSelection().focusNode;
 		if (!node || !this._textArea.contains(node))
 			return [];
@@ -288,28 +290,28 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		const isFirst = elements.length > 1 && elements[0].id === 'readable-content'
 			&& !elements[1].previousElementSibling;
 		return isFirst ? elements : [];
-	},
+	}
 
-	_prependSpace: function() {
+	_prependSpace() {
 		// eslint-disable-next-line no-restricted-syntax -- spacer markup around escaped text
 		this._textArea.innerHTML = this._preSpaceChar + this._textArea.innerHTML;
-	},
+	}
 
-	_appendSpace: function() {
+	_appendSpace() {
 		// eslint-disable-next-line no-restricted-syntax -- spacer markup around escaped text
 		this._textArea.innerHTML = this._textArea.innerHTML + this._postSpaceChar;
-	},
+	}
 
-	_getLastCursorPosition: function() {
+	_getLastCursorPosition() {
 		return this._lastCursorPosition;
-	},
+	}
 
-	_getCaretOffset: function() {
+	_getCaretOffset() {
 		return this._getTextOffset(this._getLastCursorPosition());
-	},
+	}
 
 	// the given position in the text, from the editable's top left corner
-	_getTextOffset: function(nPos) {
+	_getTextOffset(nPos) {
 		let offset = this._clampToText(nPos);
 		const walker = this._createTextWalker();
 		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -326,31 +328,31 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			offset -= node.length;
 		}
 		return { x: 0, y: 0 };
-	},
+	}
 
-	_clampToText: function(nPos) {
+	_clampToText(nPos) {
 		return Math.min(Math.max(nPos, 0), this.getPlainTextContent().length);
-	},
+	}
 
-	_setLastCursorPosition: function(nPos) {
+	_setLastCursorPosition(nPos) {
 		this._lastCursorPosition = nPos;
 		this._lastSelectionStart = this._lastSelectionEnd = nPos;
-	},
+	}
 
-	_setLastSelection: function(nStart, nEnd) {
+	_setLastSelection(nStart, nEnd) {
 		this._lastSelectionStart = nStart;
 		this._lastSelectionEnd = this._lastCursorPosition = nEnd;
-	},
+	}
 
-	_isLastSelectionEmpty: function() {
+	_isLastSelectionEmpty() {
 		return this._lastSelectionStart === this._lastSelectionEnd;
-	},
+	}
 
-	_isLastSelection: function(start, end) {
+	_isLastSelection(start, end) {
 		return this._hasSelection &&  this._lastSelectionStart === start && this._lastSelectionEnd === end;
-	},
+	}
 
-	_updateCursorPosition: function(pos) {
+	_updateCursorPosition(pos) {
 		if (typeof pos !== 'number')
 			return;
 		pos = this._clampToText(pos);
@@ -359,11 +361,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._setCursorPosition(pos);
 		this.update();
 		this._announceCommentAt(pos);
-	} ,
+	}
 
 	// Ctrl+Alt+PageDown/PageUp are not reader navigation keys, so no speech follows the move to
 	// a comment; a status message gives the comment reached.
-	_announceCommentAt: function(pos) {
+	_announceCommentAt(pos) {
 		// the paragraph refill to come carries the caret
 		if (!this._commentJump || this._pendingFocusedParagraph)
 			return;
@@ -376,17 +378,17 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		// functions, as the text may hold "$&" and the like
 		this._announce(_('Comment by {0}: {1}').replace('{0}', () => comment.author)
 			.replace('{1}', () => comment.text));
-	},
+	}
 
 	// No speech identifies the change Next or Previous Tracked Change selected, so a status
 	// message gives it. The selection may come before the state the move sends, or after it.
-	_onTrackedChangeReached: function() {
+	_onTrackedChangeReached() {
 		this._changeJump = true;
 		this._announceChangeReached(/*onSelection=*/false);
-	},
+	}
 
 	// onSelection: on a selection update, the last chance for this move
-	_announceChangeReached: function(onSelection) {
+	_announceChangeReached(onSelection) {
 		// the paragraph refill to come carries the selection; with the focus elsewhere, such as in
 		// a menu, the selection here is the one before the move
 		if (!this._changeJump || this._pendingFocusedParagraph || !this.hasFocus())
@@ -404,9 +406,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		const text = this.getPlainTextContent().slice(start, end);
 		// TRANSLATORS: {0} is the type, the author and the time of a tracked change, {1} its text
 		this._announce(_('{0}: {1}').replace('{0}', () => details).replace('{1}', () => text));
-	},
+	}
 
-	_announce: function(message) {
+	_announce(message) {
 		if (!this._commentStatus)
 			return;
 		const status = this._commentStatus;
@@ -418,9 +420,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			// kept out of a later reading of the page
 			this._commentStatusTimer = setTimeout(() => { status.textContent = ''; }, 5000);
 		}, 100);
-	},
+	}
 
-	_updateSelection: function(pos, start, end, forced) {
+	_updateSelection(pos, start, end, forced) {
 		window.app.console.log('_updateSelection: pos: ' + pos + ', start: ' + start + ', end: ' + end);
 		if (typeof pos !== 'number' || typeof start !== 'number' || typeof end !== 'number')
 			return;
@@ -442,15 +444,15 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		}
 		this._setSelectionFlag(hasSelection);
 		this._announceChangeReached(/*onSelection=*/true);
-	},
+	}
 
-	_setSelectionFlag: function(flag) {
+	_setSelectionFlag(flag) {
 		this._hasSelection = flag;
 		if (window.L.Browser.cypressTest)
 			this._textArea.isSelectionNull = !flag;
-	},
+	}
 
-	_setFocusedParagraph: function(content, pos, start, end, elements) {
+	_setFocusedParagraph(content, pos, start, end, elements) {
 		window.app.console.log('_setFocusedParagraph:'
 			+ '\n    content "' + content + '"'
 			+ '\n    pos: ' + pos
@@ -491,9 +493,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			if (this._pendingFocusedParagraph === pending)
 				this._flushFocusedParagraph();
 		}));
-	},
+	}
 
-	_fillFocusedParagraph: function(content, pos, start, end, elements, kept) {
+	_fillFocusedParagraph(content, pos, start, end, elements, kept) {
 		this._focusedComments = Array.isArray(elements.comments) ? elements.comments : [];
 		this._focusedChanges = Array.isArray(elements.changes) ? elements.changes : [];
 		this._focusedControls = Array.isArray(elements.contentControls)
@@ -521,18 +523,18 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			}));
 		}
 		this._placeContextRegions();
-	},
+	}
 
-	_flushFocusedParagraph: function() {
+	_flushFocusedParagraph() {
 		const pending = this._pendingFocusedParagraph;
 		if (!pending)
 			return;
 		this._pendingFocusedParagraph = null;
 		this._fillFocusedParagraph(pending.content, pending.pos, pending.start, pending.end,
 			pending.elements);
-	},
+	}
 
-	_onKeyDown: function(ev) {
+	_onKeyDown(ev) {
 		this._flushFocusedParagraph();
 		this._removeKeptElements();
 		// a plain Right steps over the images itself; a modifier, or a reader's key such as Orca's
@@ -580,10 +582,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if ((ev.key === 'Backspace' || (ev.key === 'Delete' && !ev.shiftKey) || typed)
 			&& before.collapsed && (altGraph || (!ev.ctrlKey && !ev.altKey)) && !ev.metaKey)
 			this.moveCaretPastAnchoredImages(ev.key !== 'Backspace');
-		window.L.TextInput.prototype._onKeyDown.call(this, ev);
-	},
+		super._onKeyDown(ev);
+	}
 
-	_updateFocusedParagraph: function() {
+	_updateFocusedParagraph() {
 		this._log('_updateFocusedParagraph');
 		if (this._remoteContent !== undefined) {
 			this._setFocusedParagraph(this._remoteContent, this._remotePosition,
@@ -598,29 +600,29 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._remotePosition = undefined;
 		this._remoteSelectionStart = undefined;
 		this._remoteSelectionEnd = undefined;
-	},
+	}
 
 	// One description carries every piece, so setting it alone would drop the others.
-	_caretDescription: function() {
+	_caretDescription() {
 		const parts = [];
 		if (this._area)
 			parts.push(this._areaName(this._area));
 		if (this._headingLevel)
 			parts.push(_('Heading level {0}').replace('{0}', this._headingLevel));
 		return parts.join('. ');
-	},
+	}
 
-	_describeCaretState: function() {
+	_describeCaretState() {
 		const description = this._caretDescription();
 		if (!description && !this._caretDescribed)
 			return;
 
 		this._caretDescribed = !!description;
 		this._setDescription(description);
-	},
+	}
 
 	// TextInput empties the description on blur.
-	_onFocusBlur: function(ev) {
+	_onFocusBlur(ev) {
 		if (ev.type === 'blur') {
 			this._cancelCaretDescription();
 			this._caretDescribed = false;
@@ -628,25 +630,25 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		} else {
 			this._describeCaretState();
 		}
-		window.L.TextInput.prototype._onFocusBlur.call(this, ev);
-	},
+		super._onFocusBlur(ev);
+	}
 
-	_setHeadingLevel: function(level) {
+	_setHeadingLevel(level) {
 		const parsed = parseInt(level) || 0;
 		if (parsed === (this._headingLevel || 0))
 			return;
 		this._headingLevel = parsed;
 		this._describeCaretStateAfterFill();
-	},
+	}
 
 	// Orca rereads the line on the caret move of the new paragraph and cuts a description sent before it.
-	_cancelCaretDescription: function() {
+	_cancelCaretDescription() {
 		if (this._caretDescriptionFrame)
 			cancelAnimationFrame(this._caretDescriptionFrame);
 		this._caretDescriptionFrame = 0;
-	},
+	}
 
-	_describeCaretStateAfterFill: function() {
+	_describeCaretStateAfterFill() {
 		this._cancelCaretDescription();
 		this._caretDescriptionFrame = requestAnimationFrame(() => {
 			this._caretDescriptionFrame = requestAnimationFrame(() => {
@@ -657,9 +659,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 					this._describeCaretState();
 			});
 		});
-	},
+	}
 
-	_areaName: function(area) {
+	_areaName(area) {
 		switch (area) {
 		case 'header':
 			return _('Header');
@@ -671,9 +673,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			return _('Endnote');
 		}
 		return '';
-	},
+	}
 
-	_areaExitName: function(area) {
+	_areaExitName(area) {
 		switch (area) {
 		case 'header':
 			return _('Out of header');
@@ -685,21 +687,21 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			return _('Out of endnote');
 		}
 		return '';
-	},
+	}
 
 	// area: 'header', 'footer', 'footnote' or 'endnote' for a paragraph outside the body text.
 	// Returns null for the same area, else the description of leaving the previous one, if any.
-	_setArea: function(area) {
+	_setArea(area) {
 		const previous = this._area || '';
 		this._area = area || '';
 		if (this._area === previous)
 			return null;
 		return previous ? this._areaExitName(previous) + '. ' : '';
-	},
+	}
 
 	// Leaving an area is announced once, like leaving a table. Called after _setHeadingLevel,
 	// whose description would otherwise replace that announcement.
-	_updateArea: function(area) {
+	_updateArea(area) {
 		const exitDescription = this._setArea(area);
 		if (exitDescription === null)
 			return;
@@ -713,10 +715,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._setDescription(exitDescription + this._caretDescription());
 		this._caretDescribed = true;
 		this._timeoutForA11yDescription = setTimeout(this._describeCaretState.bind(this), 1000);
-	},
+	}
 
 	// elements: cool.ParagraphInlineElements
-	onAccessibilityFocusChanged: function(content, pos, start, end, listPrefixLength, force, before, after,
+	onAccessibilityFocusChanged(content, pos, start, end, listPrefixLength, force, before, after,
 		beforeRects, afterRects, headingLevel, beforeLevels, afterLevels, elements, list, table, area) {
 		this._listPrefixLength = listPrefixLength;
 		this._setHeadingLevel(headingLevel);
@@ -742,10 +744,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		} else {
 			this._setFocusedParagraph(content, pos, start, end, elements.paragraph);
 		}
-	},
+	}
 
 	// elements: cool.ParagraphInlineElements
-	setA11yFocusedParagraph: function(content, pos, start, end, before, after, beforeRects, afterRects, headingLevel,
+	setA11yFocusedParagraph(content, pos, start, end, before, after, beforeRects, afterRects, headingLevel,
 		beforeLevels, afterLevels, elements, list, table, area) {
 		this._contextPending = Math.max(0, (this._contextPending || 0) - 1);
 		this._setHeadingLevel(headingLevel);
@@ -765,11 +767,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._setContextList(list);
 		this._setContextTable(table);
 		this._requestHeadings();
-	},
+	}
 
 	// getPlainTextContent() reads the whole editable, and every caret offset is
 	// measured against it.
-	_initContextRegions: function() {
+	_initContextRegions() {
 		if (this._contextBefore || !this._container)
 			return;
 
@@ -809,9 +811,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._commentStatus.id = 'a11y-jump-status';
 		this._commentStatus.setAttribute('aria-live', 'polite');
 		this._commentStatus.setAttribute('aria-atomic', 'true');
-	},
+	}
 
-	_setContextList: function(list) {
+	_setContextList(list) {
 		this._initContextRegions();
 		if (!this._contextList)
 			return;
@@ -852,9 +854,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		});
 		this._contextList.appendChild(root);
 		this._linkCommentDetails();
-	},
+	}
 
-	_setContextTable: function(table) {
+	_setContextTable(table) {
 		this._initContextRegions();
 		if (!this._contextTable)
 			return;
@@ -893,9 +895,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		});
 		this._contextTable.appendChild(element);
 		this._linkCommentDetails();
-	},
+	}
 
-	_requestHeadings: function() {
+	_requestHeadings() {
 		if (this._map.getDocType() !== 'text')
 			return;
 
@@ -906,10 +908,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._headingsPending = (this._headingsPending || 0) + 1;
 			app.socket.sendMessage('commandvalues command=.uno:Headings');
 		}.bind(this), 250);
-	},
+	}
 
 	// A heading's side is measured against the caret of its request; only the last answer is current.
-	setA11yHeadings: function(values) {
+	setA11yHeadings(values) {
 		this._headingsPending = Math.max(0, (this._headingsPending || 0) - 1);
 		if (this._headingsPending || this._headingsRequestTimer)
 			return;
@@ -917,11 +919,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._headings = values && Array.isArray(values.headings) ? values.headings : [];
 		this._initContextRegions();
 		this._fillHeadingRegions();
-	},
+	}
 
 	// A heading given around the caret, or the one being edited, is left out: the
 	// reader would list it twice.
-	_fillHeadingRegions: function() {
+	_fillHeadingRegions() {
 		if (!this._headingsAbove || !this._headings || this._headingsStale)
 			return;
 
@@ -984,11 +986,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				this.focus();
 		}
 		this._placeContextRegions();
-	},
+	}
 
 	// NVDA puts its browse cursor where the focus lands, so the paragraphs around must be there first.
 	// Headings without numbering share their target, so the index tells them apart.
-	_jumpToHeading: function(index, target) {
+	_jumpToHeading(index, target) {
 		this._anchoredImageStop = null;
 		this._lineNavigation = false;
 		app.map.sendUnoCommand('.uno:GotoOutlineIndex', {
@@ -997,17 +999,17 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		});
 		clearTimeout(this._headingJump);
 		this._headingJump = setTimeout(this._endHeadingJump.bind(this), 1000);
-	},
+	}
 
-	_jumpToComment: function(id) {
+	_jumpToComment(id) {
 		this._lineNavigation = false;
 		app.map.sendUnoCommand('.uno:GotoComment', { Id: { type: 'string', value: id } });
 		clearTimeout(this._headingJump);
 		this._headingJump = setTimeout(this._endHeadingJump.bind(this), 1000);
-	},
+	}
 
 	// comments: [{ id, author, text, anchorPos }] of the comments shown, anchorPos in twips
-	setA11yComments: function(comments) {
+	setA11yComments(comments) {
 		const key = JSON.stringify(comments);
 		if (key === this._commentsListKey)
 			return;
@@ -1015,17 +1017,17 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._comments = comments;
 		this._initContextRegions();
 		this._scheduleCommentRegions();
-	},
+	}
 
-	_scheduleCommentRegions: function() {
+	_scheduleCommentRegions() {
 		clearTimeout(this._commentRegionsTimer);
 		this._commentRegionsTimer = setTimeout(() => {
 			this._commentRegionsTimer = null;
 			this._fillCommentRegions();
 		}, 300);
-	},
+	}
 
-	_commentLinkElement: function(comment) {
+	_commentLinkElement(comment) {
 		this._commentLinks = this._commentLinks || new Map();
 		const id = String(comment.id);
 		let element = this._commentLinks.get(id);
@@ -1046,9 +1048,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (element.firstChild.textContent !== name)
 			element.firstChild.textContent = name;
 		return element;
-	},
+	}
 
-	_fillCommentRegions: function() {
+	_fillCommentRegions() {
 		if (!this._commentsAbove || !this._comments || this._map.getDocType() !== 'text')
 			return;
 
@@ -1105,22 +1107,22 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				this.focus();
 		}
 		this._placeContextRegions();
-	},
+	}
 
-	_endHeadingJump: function() {
+	_endHeadingJump() {
 		if (!this._headingJump)
 			return;
 		clearTimeout(this._headingJump);
 		this._headingJump = null;
 		this.focus();
-	},
+	}
 
-	update: function() {
-		window.L.TextInput.prototype.update.call(this);
+	update() {
+		super.update();
 		this._placeContextRegions();
-	},
+	}
 
-	onVisibleAreaChanged: function() {
+	onVisibleAreaChanged() {
 		if (!this._map || !this._map._docLoaded)
 			return;
 		this.update();
@@ -1132,10 +1134,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._contextRequestTimer = null;
 			this._requestFocusedParagraph();
 		}.bind(this), 250);
-	},
+	}
 
 	// elements: cool.ParagraphInlineElements, of which the paragraphs before and after are used
-	_setContextParagraphs: function(before, after, beforeRects, afterRects, beforeLevels,
+	_setContextParagraphs(before, after, beforeRects, afterRects, beforeLevels,
 		afterLevels, elements) {
 		this._initContextRegions();
 		if (!this._contextBefore)
@@ -1258,11 +1260,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._scheduleCommentRegions();
 		this._placeContextRegions();
 		this._endHeadingJump();
-	},
+	}
 
 	// the marks shown keep their details until the paragraphs given with these replace them
 	// elements: cool.ParagraphInlineElements
-	_keepCommentDetails: function(elements, list, table) {
+	_keepCommentDetails(elements, list, table) {
 		const previous = this._commentDetails || new Map();
 		this._commentDetails = new Map();
 		const keep = (id) => {
@@ -1296,14 +1298,14 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			for (const cell of Array.isArray(row.cells) ? row.cells : [])
 				add(cell.comments);
 		}
-	},
+	}
 
 	// aria-details gives the author and the text of a comment on demand (NVDA+D), and not inline at
 	// each mark. NVDA reads only the first of several targets, where the comment panel has
 	// the author and the text in two nodes, and a target hidden in any way drops the link; so the
 	// target is a copy of both off the screen. In the editable NVDA+D asks the anchor at the caret, and
 	// its copy has no name, as Orca would read it after the author.
-	_linkCommentDetails: function() {
+	_linkCommentDetails() {
 		if (!this._container)
 			return;
 		const copies = new Map();
@@ -1358,16 +1360,16 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		else if (this._textArea.getAttribute('aria-details') !== editableDetails)
 			this._textArea.setAttribute('aria-details', editableDetails);
 		this._fillCommentCopies(copies);
-	},
+	}
 
-	_contextLines: function() {
+	_contextLines() {
 		if (!this._contextBefore)
 			return [];
 		return [...this._contextBefore.children, ...this._contextList.querySelectorAll('li'),
 			...this._contextTable.querySelectorAll('td'), ...this._contextAfter.children];
-	},
+	}
 
-	_contextLineOf: function(element) {
+	_contextLineOf(element) {
 		if (!this._contextBefore)
 			return null;
 		for (const region of [this._contextBefore, this._contextAfter]) {
@@ -1383,10 +1385,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (this._contextTable.contains(element))
 			return element.closest('td');
 		return null;
-	},
+	}
 
 	// A reader takes U+FFFC for an embedded object, so outside the editable a comment anchor reads as nothing.
-	_withCommentAnchors: function(text, comments, images) {
+	_withCommentAnchors(text, comments, images) {
 		// an anchored image takes no character
 		const imagePositions = new Set((images || [])
 			.filter((image) => !this._isAnchoredImage(image))
@@ -1398,9 +1400,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				chars[anchor] = '\u2060';
 		}
 		return chars.join('');
-	},
+	}
 
-	_fillCommentCopies: function(copies) {
+	_fillCommentCopies(copies) {
 		// not the positions, which change on typing
 		const key = JSON.stringify(Array.from(copies, ([id, copy]) => [id, copy.comment.author,
 			copy.comment.text]));
@@ -1429,11 +1431,11 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			copy.append(author, text);
 			this._commentCopies.appendChild(copy);
 		}
-	},
+	}
 
 	// aria-details gives the type, the author and the time of a tracked change on demand, as for a
 	// comment; changes with the same details share a target
-	_linkChangeDetails: function() {
+	_linkChangeDetails() {
 		if (!this._container)
 			return;
 		const targets = new Map(); // the details and the id of their target
@@ -1461,9 +1463,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			target.textContent = details;
 			this._changeTargets.appendChild(target);
 		}
-	},
+	}
 
-	_onContextFocus: function(ev) {
+	_onContextFocus(ev) {
 		// off Windows only a link can take the focus, and Orca focuses each one it reads
 		if (!window.L.Browser.win)
 			return;
@@ -1473,12 +1475,12 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		const paragraph = ev.target.closest ? ev.target.closest('.a11y-context > span, .a11y-context li, .a11y-context td') : null;
 		if (paragraph)
 			this._jumpToContext(paragraph);
-	},
+	}
 
 	// Orca leaves the focus on the outline link, or on the page with the selection on the
 	// paragraph, it was reading when it enters focus mode, so the first key decides where the
 	// caret goes.
-	_onStrayKeyDown: function(ev) {
+	_onStrayKeyDown(ev) {
 		if (!this._contextBefore)
 			return;
 		if (['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Insert', 'CapsLock'].includes(ev.key))
@@ -1543,10 +1545,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				target = next;
 		}
 		this._jumpToContext(target);
-	},
+	}
 
 	// The cell in the next or previous row that covers the column the cell starts in.
-	_cellBeside: function(cell, down) {
+	_cellBeside(cell, down) {
 		const col = parseInt(cell.getAttribute('aria-colindex'));
 		let row = cell.parentNode;
 		for (let i = 1; down && i < cell.rowSpan && row; i++)
@@ -1561,44 +1563,44 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				return beside;
 		}
 		return null;
-	},
+	}
 
 	// Whether the row above or below the cell is in the table but not among the rows given.
-	_rowPastGivenRows: function(cell, down) {
+	_rowPastGivenRows(cell, down) {
 		const row = cell.parentNode;
 		const table = row.closest('table');
 		const index = parseInt(row.getAttribute('aria-rowindex'));
 		const next = down ? index + cell.rowSpan : index - 1;
 		return next >= 1 && next <= parseInt(table.getAttribute('aria-rowcount'))
 			&& !table.querySelector('tr[aria-rowindex="' + next + '"]');
-	},
+	}
 
 	// Writer moves the caret a line at a time, so start from the cell's line next to that row.
-	_moveFromCell: function(cell, down) {
+	_moveFromCell(cell, down) {
 		this._jumpToCell(cell, down);
 		const key = down ? UNOKey.DOWN : UNOKey.UP;
 		this._map._docLayer.postKeyboardEvent('input', 0, key);
 		this._map._docLayer.postKeyboardEvent('up', 0, key);
-	},
+	}
 
-	_jumpToContext: function(element) {
+	_jumpToContext(element) {
 		this._anchoredImageStop = null;
 		if (element.tagName === 'TD')
 			this._jumpToCell(element, false);
 		else if (element.dataset.twips)
 			this._jumpToContextParagraph(element.dataset.twips);
-	},
+	}
 
 	// A click near a cell's edge would select its row or column instead.
-	_jumpToCell: function(cell, end) {
+	_jumpToCell(cell, end) {
 		this._lineNavigation = false;
 		this._contextJump = setTimeout(this._endContextJump.bind(this), 1000);
 		const row = parseInt(cell.parentNode.getAttribute('aria-rowindex')) - 1;
 		const col = parseInt(cell.getAttribute('aria-colindex')) - 1;
 		app.socket.sendMessage('seta11ycaretincell row=' + row + ' col=' + col + ' end=' + (end ? 1 : 0));
-	},
+	}
 
-	_jumpToContextParagraph: function(twips) {
+	_jumpToContextParagraph(twips) {
 		if (!this._map._docLayer)
 			return;
 
@@ -1609,21 +1611,21 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		const y = rect[1] + Math.min(rect[3] / 2, 120);
 		this._map._docLayer._postMouseEvent('buttondown', x, y, 1, app.LOButtons.left, 0);
 		this._map._docLayer._postMouseEvent('buttonup', x, y, 1, app.LOButtons.left, 0);
-	},
+	}
 
 	// Given back once the caret is there, and before the regions are refilled: the focused
 	// paragraph going away with them makes the reader announce the page again.
-	_endContextJump: function() {
+	_endContextJump() {
 		if (!this._contextJump)
 			return;
 		clearTimeout(this._contextJump);
 		this._contextJump = null;
 		this._textArea.focus({ preventScroll: true });
-	},
+	}
 
 	// The editable is 1px tall and its text overflows below it: a region drawn over that
 	// text is read by a screen reader as part of the same line.
-	_placeContextRegions: function() {
+	_placeContextRegions() {
 		if (!this._container || !this._contextBefore)
 			return;
 
@@ -1689,9 +1691,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		regions.filter(function (region) { return !isBefore(region); }).forEach(function (region) {
 			below = spread(region, below);
 		});
-	},
+	}
 
-	noteKeySequence: function(unoKeyCode, sequence, type) {
+	noteKeySequence(unoKeyCode, sequence, type) {
 		if (!this.hasAccessibilitySupport())
 			return;
 		const before = this._caretBeforeKey || { end: this._getSelectionEnd(), collapsed: true };
@@ -1734,14 +1736,14 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._remoteSelectionStart = undefined;
 			this._remoteSelectionEnd = undefined;
 		}
-	},
+	}
 
-	stepOverAnchoredImage: function(step, ev) {
+	stepOverAnchoredImage(step, ev) {
 		// a held arrow enters or leaves a control; a step taken already is the whole move
 		const before = this._caretBeforeKey;
 		if (!before || before.held || !before.collapsed || this._getSelectionEnd() !== before.end)
 			return false;
-		if (!window.L.TextInput.prototype.stepOverAnchoredImage.call(this, step)) {
+		if (!super.stepOverAnchoredImage(step)) {
 			this._arriveBesideAnchoredImages(step, ev);
 			return false;
 		}
@@ -1750,10 +1752,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (this._lastArrow)
 			this._lastArrow = Object.assign({}, this._lastArrow, { pos: before.end });
 		return true;
-	},
+	}
 
 	// on the side an arrow comes from, where the browser might put it; the key still goes on
-	_arriveBesideAnchoredImages: function(step, ev) {
+	_arriveBesideAnchoredImages(step, ev) {
 		if (!ev || !window.getSelection().isCollapsed || !this.hasFocus())
 			return;
 		const pos = this._getSelectionStart();
@@ -1771,40 +1773,40 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._anchoredImageStop = { pos: target, index: index, count: images.length };
 		if (this._caretBeforeKey)
 			this._caretBeforeKey.placed = true;
-	},
+	}
 
-	_isAtControlEdge: function(pos) {
+	_isAtControlEdge(pos) {
 		return this._focusedControls.some(function (control) {
 			return parseInt(control.start) === pos || parseInt(control.end) === pos;
 		});
-	},
+	}
 
 	// Whether an arrow from pos passes a character of several code units, such as an emoji or a
 	// letter with its marks, which a step of one unit misses
-	_passesCluster: function(pos, left) {
+	_passesCluster(pos, left) {
 		if (typeof pos !== 'number' || pos < 0)
 			return false;
 		const boundary = cool.graphemeBoundary(this.getPlainTextContent(), pos, left ? -1 : 1);
 		return boundary !== null && Math.abs(boundary - pos) > 1;
-	},
+	}
 
 	// an input after a caret key that no report includes yet
-	_noteInput: function(sequence, step) {
+	_noteInput(sequence, step) {
 		if (this._inputsAhead.length)
 			this._pushInput(sequence, step);
-	},
+	}
 
-	_pushInput: function(sequence, step, shift = false) {
+	_pushInput(sequence, step, shift = false) {
 		// a report older than the dropped entry then has a gap
 		if (this._inputsAhead.length >= 64)
 			this._inputsAhead.shift();
 		this._inputsAhead.push({ sequence: sequence, step: step, shift: shift });
-	},
+	}
 
 	// Forgets the inputs a report includes and returns the rest, which the caret here is ahead
 	// by. A gap in their numbers, or a number sent after them, is an input not noted here, such
 	// as typed text or a click.
-	_takeInputsAfter: function(inputSequence) {
+	_takeInputsAfter(inputSequence) {
 		if (inputSequence === undefined) {
 			// a Kit that stamps no report
 			this._inputsAhead = [];
@@ -1820,9 +1822,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		if (this._inputsAhead.length && expected <= app.file.inputSequence)
 			return this._inputsAhead.concat([{ sequence: expected, step: NaN }]);
 		return this._inputsAhead;
-	},
+	}
 
-	onAccessibilityCaretChanged: function(nPos, inputSequence) {
+	onAccessibilityCaretChanged(nPos, inputSequence) {
 		this._log('onAccessibilityCaretChanged: \n' +
 			'    position: ' + nPos + '\n' +
 			'    _isComposing: ' + this._isComposing);
@@ -1873,15 +1875,15 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		else if (!this._hasFormulaBarFocus()) {
 			this._updateCursorPosition(nPos);
 		}
-	},
+	}
 
-	setA11yCaretPosition: function(nPos) {
+	setA11yCaretPosition(nPos) {
 		if (this._isLastSelectionEmpty()) {
 			this.onAccessibilityCaretChanged(nPos);
 		}
-	},
+	}
 
-	onAccessibilityTextSelectionChanged: function(start, end, inputSequence) {
+	onAccessibilityTextSelectionChanged(start, end, inputSequence) {
 		const hasSelection = !(start === -1 && end === -1);
 		const after = this._takeInputsAfter(inputSequence);
 		// a report of no selection with only releases pending is current
@@ -1910,10 +1912,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		} else {
 			this._updateSelection(this._lastCursorPosition, start, end);
 		}
-	},
+	}
 
 	// end: the caret end of the reported selection, moved by the Shift arrows pending
-	_rebaseSelection: function(anchor, end) {
+	_rebaseSelection(anchor, end) {
 		if (isNaN(end) || !this.hasFocus() || this._isComposing || this._hasFormulaBarFocus())
 			return;
 		end = this._clampToText(end);
@@ -1925,11 +1927,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		}
 		// the selection here missed a move, as after Shift+Home
 		this._updateSelection(end, anchor, end, true);
-	},
+	}
 
-	A11Y_FOCUS_ANNOUNCEMENT_MS: 500,
-
-	_setDescription: function(text) {
+	_setDescription(text) {
 		this._log('setDescription: ' + text);
 		this._textArea.setAttribute('aria-description', text);
 
@@ -1937,7 +1937,7 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			// avoid duplicate cell announcement in Chrome
 			var sinceFocus = Date.now() - (this._a11yFocusTime || 0);
 			if (this._textArea.isContentEditable && text
-				&& sinceFocus < this.A11Y_FOCUS_ANNOUNCEMENT_MS
+				&& sinceFocus < A11Y_FOCUS_ANNOUNCEMENT_MS
 				&& text === this._a11yFocusDescription)
 				return;
 
@@ -1955,10 +1955,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				});
 			}
 		}
-	},
+	}
 
 	// areaExit: the description of leaving a header, a footer or a note, if the cell is outside it
-	_updateTable: function(outCount, inList, row, col, rowSpan, colSpan, areaExit) {
+	_updateTable(outCount, inList, row, col, rowSpan, colSpan, areaExit) {
 		this._log('_updateTable: '
 			+ '\n outCount: ' + outCount
 			+ '\n inList: ' + inList.toString()
@@ -2017,9 +2017,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._caretDescribed = true;
 
 		this._timeoutForA11yDescription = setTimeout(this._describeCaretState.bind(this), 1000);
-	},
+	}
 
-	onAccessibilityFocusedCellChanged: function(outCount, inList, row, col, rowSpan, colSpan, paragraph) {
+	onAccessibilityFocusedCellChanged(outCount, inList, row, col, rowSpan, colSpan, paragraph) {
 		this._endContextJump();
 		const elements = cool.inlineElements(paragraph);
 		this._keepCommentDetails(elements, paragraph.list, paragraph.table);
@@ -2033,9 +2033,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 		this._setHeadingLevel(paragraph.headingLevel);
 		const areaExit = this._setArea(paragraph.area);
 		this._updateTable(outCount, inList, row + 1, col + 1, rowSpan, colSpan, areaExit || '');
-	},
+	}
 
-	onAccessibilityEditingInSelectionState: function(cell, enabled, selectionDescr, paragraph) {
+	onAccessibilityEditingInSelectionState(cell, enabled, selectionDescr, paragraph) {
 		this._log('onAccessibilityEditingInSelectionState: cell: ' + cell + ', enabled: ' + enabled);
 		if (!cell) {
 			this._isEditingInSelection = enabled;
@@ -2061,10 +2061,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				this._setDescription('');
 			}.bind(this), 1000);
 		}
-	},
+	}
 
 	// control: the content control holding the object, e.g. a picture control holding an image
-	onAccessibilitySelectionChanged: function(cell, action, name, textContent, control) {
+	onAccessibilitySelectionChanged(cell, action, name, textContent, control) {
 		this._log('onAccessibilitySelectionChanged: cell: ' + cell + ', action: ' + action + ', name: ' + name);
 		if (this._timeoutForA11yDescription)
 			clearTimeout(this._timeoutForA11yDescription);
@@ -2114,17 +2114,17 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				this._setDescription('');
 			}.bind(this), 1000);
 		}
-	},
+	}
 
 	// Check if a UTF-16 pair represents a Unicode code point
-	_isSurrogatePair: function(hi, lo) {
+	_isSurrogatePair(hi, lo) {
 		return 	hi >= 0xd800 && hi <= 0xdbff && lo >= 0xdc00 && lo <= 0xdfff;
-	},
+	}
 
 	// Backspaces and deletes at the beginning / end are filtered out, so
 	// we get a beforeinput, but no input for them. Sometimes we can end up
 	// in a state where we lost our leading / terminal chars and can't recover
-	_onBeforeInput: function(ev) {
+	_onBeforeInput(ev) {
 		if (this._map.uiManager.isUIBlocked())
 			return;
 		this._statusLog('_onBeforeInput [');
@@ -2165,25 +2165,25 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._removeTextContent(0, 1);
 		}
 		this._statusLog('_onBeforeInput ]');
-	},
+	}
 
-	updateLastContent: function() {
+	updateLastContent() {
 		var value = this.getValue();
 		this._lastContent = this.getValueAsCodePoints(value);
-	},
+	}
 
-	_isFormula: function() {
+	_isFormula() {
 		var content = this.getValue();
 		return this._map._docLoaded && this._map.getDocType() === 'spreadsheet'
 			&& content.length > 0 && content[0] === '=';
-	},
+	}
 
-	_requestFocusedParagraph: function() {
+	_requestFocusedParagraph() {
 		this._contextPending = (this._contextPending || 0) + 1;
 		app.socket.sendMessage('geta11yfocusedparagraph');
-	},
+	}
 
-	_restoreSpanWrapper: function() {
+	_restoreSpanWrapper() {
 		var children = this._textArea.childNodes;
 		if (children.length >= 3 && children[1].nodeName === '#text') {
 			if (children.length === 3) {
@@ -2197,10 +2197,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 				children[2].insertBefore(children[1], children[2].firstChild);
 			}
 		}
-	},
+	}
 
 	// Fired when text has been inputted, *during* and after composing/spellchecking
-	_onInput: function(ev) {
+	_onInput(ev) {
 		const caretBeforeInput = this._caretBeforeInput;
 		this._caretBeforeInput = undefined;
 		if (this._map.uiManager.isUIBlocked())
@@ -2389,22 +2389,22 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			this._map.mention.handleMentionInput(ev);
 
 		this._statusLog('_onInput ]');
-	},
+	}
 
-	_removeEmptySelectionIfAny: function() {
+	_removeEmptySelectionIfAny() {
 		if (this._hasSelection && this._isLastSelectionEmpty()) {
 			// when in core there is an empty selection a <backspace> or a <delete> removes
 			// the selection instead of the previous or next char, so we send a fake <delete>
 			// in order to remove the empty selection.
 			this._sendDelete();
 		}
-	},
+	}
 
-	_sendDelete: function() {
+	_sendDelete() {
 		this._sendKeyEvent(46, 1286, 'input');
-	},
+	}
 
-	_hasPreSpace: function() {
+	_hasPreSpace() {
 		var child = this._textArea.firstChild;
 		while (child && child.tagName !== 'img') {
 			if (child.id === 'pre-space')
@@ -2412,9 +2412,9 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			child = child.firstChild;
 		}
 		return false;
-	},
+	}
 
-	_hasPostSpace: function() {
+	_hasPostSpace() {
 		var child = this._textArea.lastChild;
 		while (child) {
 			if (child.id === 'post-space')
@@ -2422,13 +2422,15 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 			child = child.lastChild;
 		}
 		return false;
-	},
+	}
 
-	_isWrappedBySpan: function() {
+	_isWrappedBySpan() {
 		var children = this._textArea.childNodes;
 		return children.length === 3 && children[1].nodeName === 'SPAN';
 	}
-});
+}
+
+window.L.A11yTextInput = A11yTextInput;
 
 L.a11yTextInput = function() {
 	return new window.L.A11yTextInput();
