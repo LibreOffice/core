@@ -491,6 +491,12 @@ void SfxObjectShell::UpdateFromTemplate_Impl(  )
     const SfxUInt16Item* pUpdateDocItem = pFile->GetItemSet().GetItem(SID_UPDATEDOCMODE, false);
     sal_Int16 bCanUpdateFromTemplate = pUpdateDocItem ? pUpdateDocItem->GetValue() : document::UpdateDocMode::NO_UPDATE;
 
+    // A document whose link updates are refused takes no styles from the template that it names
+    // either:
+    if (LinkUpdatesRefused()) {
+        return;
+    }
+
     // created from template?
     uno::Reference<document::XDocumentProperties> xDocProps(getDocProperties());
     const OUString aTemplName( xDocProps->getTemplateName() );
