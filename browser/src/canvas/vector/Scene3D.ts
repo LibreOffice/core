@@ -1548,11 +1548,9 @@ namespace cool {
 					for (let point = 0; point < polygon.points.length; ++point) {
 						const along: Point3D[] = [];
 						for (const slice of slices) {
+							if (slice.outline.polygons.length !== first.length) continue;
 							const same = slice.outline.polygons[at];
-							if (
-								slice.outline.polygons.length === first.length &&
-								same?.points.length === polygon.points.length
-							)
+							if (same.points.length === polygon.points.length)
 								along.push(same.points[point]);
 						}
 						lines.push(new Polygon3D(along, closeAlong));
