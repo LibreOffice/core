@@ -158,7 +158,9 @@ int Syscall::get_peer_pid(int socket) {
 /// Implementation of pipe2() for platforms that don't have it (like macOS)
 int Syscall::pipe2(int pipefd[2], int flags)
 {
-#if HAVE_PIPE2
+    // The macOS SDK has pipe2() since macOS 27, which is newer than the oldest macOS that CODA-M
+    // runs on, so macOS takes the fallback whatever configure found.
+#if HAVE_PIPE2 && !defined(__APPLE__)
     return ::pipe2(pipefd, flags);
 #else
     if (pipe(pipefd) < 0)
