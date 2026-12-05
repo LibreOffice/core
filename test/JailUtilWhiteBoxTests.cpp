@@ -111,8 +111,9 @@ struct CrashCoreDirs
 
     CrashCoreDirs()
     {
-        mkdir(tmp.c_str(), S_IRWXU);
-        mkdir(cores.c_str(), S_IRWXU);
+        constexpr std::string_view testname = "CrashCoreDirs";
+        LOK_ASSERT_EQUAL(0, mkdir(tmp.c_str(), S_IRWXU));
+        LOK_ASSERT_EQUAL(0, mkdir(cores.c_str(), S_IRWXU));
     }
 
     ~CrashCoreDirs() { FileUtil::removeFile(root, true); }
@@ -121,7 +122,8 @@ struct CrashCoreDirs
     std::string addCore(const std::string& directory, const std::string& text,
                         const std::string& name = "core")
     {
-        mkdir((tmp + '/' + directory).c_str(), S_IRWXU);
+        constexpr std::string_view testname = "CrashCoreDirs";
+        LOK_ASSERT_EQUAL(0, mkdir((tmp + '/' + directory).c_str(), S_IRWXU));
         const std::string core = tmp + '/' + directory + '/' + name;
         writeFile(core, text);
         return core;
@@ -353,20 +355,20 @@ void JailUtilWhiteBoxTests::testCrashCoreLinksStayInTheJail()
     const std::string outside = dirs.root + "/outside";
     writeFile(outside, "precious");
 
-    mkdir((dirs.tmp + "/core.10").c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, mkdir((dirs.tmp + "/core.10").c_str(), S_IRWXU));
     LOK_ASSERT_EQUAL(0, symlink(outside.c_str(), (dirs.tmp + "/core.10/core").c_str()));
 
-    mkdir((dirs.tmp + "/core.11").c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, mkdir((dirs.tmp + "/core.11").c_str(), S_IRWXU));
     LOK_ASSERT_EQUAL(0, link(outside.c_str(), (dirs.tmp + "/core.11/core").c_str()));
 
-    mkdir((dirs.tmp + "/core.14").c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, mkdir((dirs.tmp + "/core.14").c_str(), S_IRWXU));
     LOK_ASSERT_EQUAL(0, symlink(outside.c_str(), (dirs.tmp + "/core.14/core.15").c_str()));
 
-    mkdir((dirs.tmp + "/core.16").c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, mkdir((dirs.tmp + "/core.16").c_str(), S_IRWXU));
     LOK_ASSERT_EQUAL(0, link(outside.c_str(), (dirs.tmp + "/core.16/core.17").c_str()));
 
     const std::string elsewhere = dirs.root + "/elsewhere";
-    mkdir(elsewhere.c_str(), S_IRWXU);
+    LOK_ASSERT_EQUAL(0, mkdir(elsewhere.c_str(), S_IRWXU));
     writeFile(elsewhere + "/core", "elsewhere");
     LOK_ASSERT_EQUAL(0, symlink(elsewhere.c_str(), (dirs.tmp + "/core.12").c_str()));
 
