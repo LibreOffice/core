@@ -67,7 +67,7 @@ bool ask(const ClientSession& session, const DocumentBroker& docBroker,
         });
     // A storage that cannot be reached gives no answer, which the question is told.
     httpSession->setConnectFailHandler(
-        [onAnswer, uriAnonym](const std::shared_ptr<http::Session>&)
+        [onAnswer = std::move(onAnswer), uriAnonym](const std::shared_ptr<http::Session>&)
         {
             LOG_WRN("Cannot connect to [" << uriAnonym << "] to ask for linked files");
             onAnswer(0, std::string());

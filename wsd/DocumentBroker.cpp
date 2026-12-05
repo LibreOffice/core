@@ -8080,11 +8080,12 @@ bool DocumentBroker::handlePersistentClipboardRequest(ClipboardRequest type,
 
         // hold the files until session dtor to guarantee they persist until completion
         session->setFinishedHandler(
-            [clipFile, jsonFile](const std::shared_ptr<http::ServerSession>&) {});
+            [clipFile, jsonFile = std::move(jsonFile)](const std::shared_ptr<http::ServerSession>&)
+            {});
 
         // Hand over socket to ServerSession which will async provide
         // clipboard content backed by responseFile
-        session->asyncUpload(responseFile, std::move(headers));
+        session->asyncUpload(std::move(responseFile), std::move(headers));
         socket->setHandler(std::static_pointer_cast<ProtocolHandlerInterface>(session));
 
         LOG_INF("Found and queued clipboard response for send of size " << FileUtil::Stat(clipFile->_file).size());

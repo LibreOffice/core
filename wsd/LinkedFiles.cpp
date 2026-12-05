@@ -72,7 +72,7 @@ void LinkedFiles::relinked(const std::string& tag, const std::string& id, const 
     moved.state = "available";
     moved.newPath.clear();
     if (itView != _views.end())
-        itView->second[path] = moved;
+        itView->second[path] = std::move(moved);
 
     // The sections keep what the document kept of the file, under its new path.
     const std::map<std::string, DocumentFile>::iterator itFile = _files.find(id);

@@ -1459,7 +1459,7 @@ void ClientSession::completeLinkedFilesByReference(
         LinkedFiles::Answer* answer = linkedFileAnswer(relativePath);
         if (answer)
         {
-            answer->newPath = moved ? newPath : std::string();
+            answer->newPath = moved ? std::move(newPath) : std::string();
             // A file the storage found by its reference without saying where it is could be any
             // file: it is not read, and the chapter stays missing.
             if (answer->state == "available")
@@ -1684,8 +1684,9 @@ bool ClientSession::relinkLinkedFile(const StringVector& tokens,
     // once the kit says it relinked them.
     _linkedFileRelinks.insert(id);
     fetchLinkedFiles(
-        { path }, {}, docBroker, /*metadataOnly=*/false, {},
-        [this, docBroker, id](const std::string& newPath, const std::string& stagedName)
+        { std::move(path) }, {}, docBroker, /*metadataOnly=*/false, {},
+        [this, docBroker,
+         id = std::move(id)](const std::string& newPath, const std::string& stagedName)
         {
             if (stagedName.empty())
             {
