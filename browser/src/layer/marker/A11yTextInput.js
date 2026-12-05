@@ -1387,7 +1387,10 @@ window.L.A11yTextInput = window.L.TextInput.extend({
 
 	// A reader takes U+FFFC for an embedded object, so outside the editable a comment anchor reads as nothing.
 	_withCommentAnchors: function(text, comments, images) {
-		const imagePositions = new Set((images || []).map((image) => parseInt(image.position)));
+		// an anchored image takes no character
+		const imagePositions = new Set((images || [])
+			.filter((image) => !this._isAnchoredImage(image))
+			.map((image) => parseInt(image.position)));
 		const chars = text.split('');
 		for (const comment of comments || []) {
 			const anchor = parseInt(comment.end) - 1;

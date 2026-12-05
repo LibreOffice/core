@@ -505,6 +505,8 @@ window.L.TextInput = window.L.Layer.extend({
 					.filter((next) => next.start < next.end), formats, changes);
 			if (anchor) {
 				delete mark.dataset.commentId;
+				// keep an image anchored there
+				images = this._takeAnchoredImages(images, range.anchor, markNodes);
 				markNodes.push(anchor);
 			}
 			if (range.control && range.control.type === 'checkbox') {
@@ -588,7 +590,8 @@ window.L.TextInput = window.L.Layer.extend({
 	_createCommentAnchor: function(content, range, images) {
 		if (!('anchor' in range) || range.anchor !== range.end - 1
 			|| content.charAt(range.anchor) !== '￼'
-			|| (images || []).some((image) => parseInt(image.position) === range.anchor))
+			|| (images || []).some((image) => !this._isAnchoredImage(image)
+				&& parseInt(image.position) === range.anchor))
 			return null;
 		const element = document.createElement('span');
 		element.setAttribute('contenteditable', 'false');
