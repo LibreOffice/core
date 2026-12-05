@@ -397,7 +397,8 @@ namespace cool {
 				let picture: Primitive | null =
 					scene.pictureArea ? null : children[children.length - 1];
 				while (
-					picture?.type === GroupPrimitive.type &&
+					picture &&
+					picture.type === GroupPrimitive.type &&
 					picture.children?.length
 				) {
 					shadow = shadow.concat(picture.children.slice(0, -1));
