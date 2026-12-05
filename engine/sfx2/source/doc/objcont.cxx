@@ -497,6 +497,12 @@ void SfxObjectShell::UpdateFromTemplate_Impl(  )
     if ( bCanUpdateFromTemplate == document::UpdateDocMode::NO_UPDATE )
         return;
 
+    // A document whose link updates are refused takes no styles from the template that it names
+    // either:
+    if (LinkUpdatesRefused()) {
+        return;
+    }
+
     // created from template?
     uno::Reference<document::XDocumentProperties> xDocProps(getDocProperties());
     const OUString aTemplName( xDocProps->getTemplateName() );
