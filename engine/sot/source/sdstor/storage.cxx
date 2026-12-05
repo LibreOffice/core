@@ -203,7 +203,7 @@ void SotStorage::CreateStorage( bool bForceUCBStorage, StreamMode nMode )
         if ( aObj.GetProtocol() == INetProtocol::NotValid )
         {
             OUString aURL;
-            osl::FileBase::getFileURLFromSystemPath( m_aName, aURL );
+            (void)osl::FileBase::getFileURLFromSystemPath( m_aName, aURL );
             aObj.SetURL( aURL );
             m_aName = aObj.GetMainURL( INetURLObject::DecodeMechanism::NONE );
         }
@@ -379,7 +379,7 @@ bool SotStorage::IsStorageFile( const OUString & rFileName )
     if ( aObj.GetProtocol() == INetProtocol::NotValid )
     {
         OUString aURL;
-        osl::FileBase::getFileURLFromSystemPath( aName, aURL );
+        (void)osl::FileBase::getFileURLFromSystemPath( aName, aURL );
         aObj.SetURL( aURL );
         aName = aObj.GetMainURL( INetURLObject::DecodeMechanism::NONE );
     }
