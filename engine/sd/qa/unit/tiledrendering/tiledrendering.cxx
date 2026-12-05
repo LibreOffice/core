@@ -1388,6 +1388,48 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testClientOpensURLFieldCtrlClickedInT
     CPPUNIT_ASSERT_EQUAL("https://cool.example/page.odp"_ostr, callback.m_aHyperlinkClicked);
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testLocalDocumentOpensForeignObjectOnItsOwn) {
+    // Given a document from a local file, with an object of a foreign type selected:
+    SdXImpressDocument * const document = createDoc("foreign-object.fodp");
+    sd::ViewShell * const viewShell = document->GetDocShell()->GetViewShell();
+    SdrView * const view = viewShell->GetView();
+    view->MarkObj(viewShell->GetActualPage()->GetObj(0), view->GetSdrPageView());
+    auto const frames = mxDesktop->getFrames()->getCount();
+
+    // When activating the object:
+    document->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_RETURN);
+    document->postKeyEvent(COKitKeyEventType::UP, 0, KEY_RETURN);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the object opens as a document of its own, in a frame of its own:
+    CPPUNIT_ASSERT_EQUAL(frames + 1, mxDesktop->getFrames()->getCount());
+    uno::Reference<util::XCloseable> const frame(
+        mxDesktop->getFrames()->getByIndex(frames), uno::UNO_QUERY_THROW);
+    frame->close(true);
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testRemoteDocumentOpensNoForeignObjectOnItsOwn) {
+    // Given a document from a remote server, with an object of a foreign type selected:
+    loadWithParams(
+        createFileURL(u"foreign-object.fodp"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+    auto const document = dynamic_cast<SdXImpressDocument *>(mxComponent.get());
+    CPPUNIT_ASSERT(document);
+    document->initializeForTiledRendering({});
+    sd::ViewShell * const viewShell = document->GetDocShell()->GetViewShell();
+    SdrView * const view = viewShell->GetView();
+    view->MarkObj(viewShell->GetActualPage()->GetObj(0), view->GetSdrPageView());
+    auto const frames = mxDesktop->getFrames()->getCount();
+
+    // When activating the object:
+    document->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_RETURN);
+    document->postKeyEvent(COKitKeyEventType::UP, 0, KEY_RETURN);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then no document of its own opens:
+    CPPUNIT_ASSERT_EQUAL(frames, mxDesktop->getFrames()->getCount());
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testCursorVisibility_MultiView)
 {
     // Create the first view.

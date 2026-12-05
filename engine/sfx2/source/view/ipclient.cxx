@@ -1091,7 +1091,8 @@ ErrCodeMsg SfxInPlaceClient::DoVerb(sal_Int32 nVerb)
                 }
                 catch ( embed::UnreachableStateException& e )
                 {
-                    if (nVerb == embed::EmbedVerbs::MS_OLEVERB_PRIMARY || nVerb == embed::EmbedVerbs::MS_OLEVERB_OPEN || nVerb == embed::EmbedVerbs::MS_OLEVERB_SHOW)
+                    if ((nVerb == embed::EmbedVerbs::MS_OLEVERB_PRIMARY || nVerb == embed::EmbedVerbs::MS_OLEVERB_OPEN || nVerb == embed::EmbedVerbs::MS_OLEVERB_SHOW)
+                        && !m_pViewSh->GetObjectShell()->LinkUpdatesRefused())
                     {
                         // a workaround for the default verb, usually makes sense for alien objects
                         try
