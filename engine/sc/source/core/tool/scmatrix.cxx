@@ -1143,25 +1143,31 @@ namespace {
 
 struct AndEvaluator
 {
+    std::optional<double> mfError;
     bool mbResult;
+    void error(double f) { mfError = f; }
     void operate(double fVal) { mbResult &= (fVal != 0.0); }
-    bool result() const { return mbResult; }
+    double result() const { return mfError ? *mfError : static_cast<int>(mbResult); }
     AndEvaluator() : mbResult(true) {}
 };
 
 struct OrEvaluator
 {
+    std::optional<double> mfError;
     bool mbResult;
+    void error(double f) { mfError = f; }
     void operate(double fVal) { mbResult |= (fVal != 0.0); }
-    bool result() const { return mbResult; }
+    double result() const { return mfError ? *mfError : static_cast<int>(mbResult); }
     OrEvaluator() : mbResult(false) {}
 };
 
 struct XorEvaluator
 {
+    std::optional<double> mfError;
     bool mbResult;
+    void error(double f) { mfError = f; }
     void operate(double fVal) { mbResult ^= (fVal != 0.0); }
-    bool result() const { return mbResult; }
+    double result() const { return mfError ? *mfError : static_cast<int>(mbResult); }
     XorEvaluator() : mbResult(false) {}
 };
 
@@ -1171,28 +1177,50 @@ template <typename Evaluator>
 double EvalMatrix(const MatrixImplType& rMat)
 {
     Evaluator aEval;
-    size_t nRows = rMat.size().row, nCols = rMat.size().column;
 
-    MatrixImplType::const_position_type aPos = rMat.position(0, 0);
-    for (size_t nC = 0; nC < nCols; ++nC)
+    rMat.walk([&aEval] (const MatrixImplType::element_block_node_type& blk) -> void
     {
-        for (size_t nR = 0; nR < nRows; ++nR)
+        if (!blk.data)
+            // Skip the empty blocks.
+            return;
+
+        auto eType = mdds::mtv::get_block_type(*blk.data);
+        if (eType == MatrixImplType::element_numeric)
         {
-            mdds::mtm::element_t eType = rMat.get_type(aPos);
-            if (eType != MatrixImplType::element_numeric && eType != sc::element_type_boolean)
-                // assuming a CompareMat this is an error
-                return CreateDoubleError(FormulaError::IllegalArgument);
-
-            double fVal = getNumeric(rMat, aPos);
-            if (!std::isfinite(fVal))
-                // DoubleError
-                return fVal;
-
-            aEval.operate(fVal);
-
-            aPos = MatrixImplType::next_position(aPos);
+            typedef MatrixImplType::numeric_block_type block_type;
+            block_type::const_iterator it = block_type::begin(*blk.data);
+            block_type::const_iterator it_end = block_type::end(*blk.data);
+            for (; it != it_end; ++it)
+            {
+                double fVal = *it;
+                if (!std::isfinite(fVal))
+                    // DoubleError
+                    aEval.error(fVal);
+                else
+                    aEval.operate(fVal);
+            }
         }
-    }
+        else if (eType == sc::element_type_boolean)
+        {
+            typedef sc::boolean_block block_type;
+            block_type::const_iterator it = block_type::begin(*blk.data);
+            block_type::const_iterator it_end = block_type::end(*blk.data);
+            for (; it != it_end; ++it)
+            {
+                double fVal = *it ? 1.0 : 0.0;
+                if (!std::isfinite(fVal))
+                    // DoubleError
+                    aEval.error(fVal);
+                else
+                    aEval.operate(fVal);
+            }
+        }
+        else
+        {
+            // assuming a CompareMat this is an error
+            aEval.error(CreateDoubleError(FormulaError::IllegalArgument));
+        }
+    });
 
     return aEval.result();
 }
