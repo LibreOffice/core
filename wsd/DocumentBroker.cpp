@@ -5054,7 +5054,9 @@ std::shared_ptr<ClientSession> DocumentBroker::getWriteableSession() const
 
     if (savingSession)
         return savingSession;
-    return removedSession ? removedSession : firstSession;
+    if (removedSession)
+        return removedSession;
+    return firstSession;
 }
 
 void DocumentBroker::refreshLock()
