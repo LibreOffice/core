@@ -34,6 +34,7 @@
 #include <o3tl/string_view.hxx>
 #include <rtl/strbuf.hxx>
 #include <rtl/ustrbuf.hxx>
+#include <vcl/dialoghelper.hxx>
 #include <vcl/keycodes.hxx>
 #include <vcl/kit.hxx>
 #include <vcl/svapp.hxx>
@@ -1498,7 +1499,7 @@ namespace
     void KitPostAsyncEvent(void* pEv, void*)
     {
         std::unique_ptr<KitAsyncEventData> pKitEv(static_cast<KitAsyncEventData*>(pEv));
-        if (pKitEv->mpWindow->isDisposed())
+        if (pKitEv->mpWindow->isDisposed() || vcl::IsBlockedBySyncDialog(pKitEv->mpWindow))
             return;
 
         int nView = KitHelper::getCurrentView();

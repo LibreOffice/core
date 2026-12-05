@@ -10968,6 +10968,9 @@ static void doc_postWindow(COKitDocument* /*pThis*/, unsigned nKitWindowId,
         return;
     }
 
+    if (vcl::IsBlockedBySyncDialog(pWindow))
+        return;
+
     if (eAction == COKitWindowAction::CLOSE)
     {
         vcl::CloseTopLevel(pWindow);

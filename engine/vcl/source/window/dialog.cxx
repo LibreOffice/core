@@ -1282,6 +1282,26 @@ namespace vcl
         }
     }
 
+    bool IsBlockedBySyncDialog(const vcl::Window* pWindow)
+    {
+        if (!pWindow || pWindow->isDisposed())
+            return false;
+        // COKit runs dialogs without modal input mode, so this check stands in for it. The handler
+        // that started the inner dialog continues with the outer dialog once the inner one returns.
+        const vcl::Window* pTopWindow = pWindow->GetSystemWindow();
+        if (!pTopWindow || !pTopWindow->IsDialog())
+            return false;
+        for (const VclPtr<Dialog>& pDialog : ImplGetSVData()->mpWinData->mpExecuteDialogs)
+        {
+            if (pDialog == pTopWindow || !pDialog->IsInSyncExecute())
+                continue;
+            const vcl::Window* pParent = pDialog->GetParent();
+            if (pParent && pTopWindow->IsWindowOrChild(pParent, true))
+                return true;
+        }
+        return false;
+    }
+
     void CloseTopLevel(vcl::Window* pWindow)
     {
         if (Dialog* pDialog = dynamic_cast<Dialog*>(pWindow))

@@ -12,6 +12,8 @@
 #include <sc.hrc>
 #include <drawview.hxx>
 
+#include <functional>
+
 #include <boost/property_tree/json_parser.hpp>
 
 #include <com/sun/star/beans/XPropertySet.hpp>
@@ -42,7 +44,9 @@
 #include <COKit/COKit.hxx>
 #include <vcl/scheduler.hxx>
 #include <vcl/jsdialog/executor.hxx>
+#include <vcl/event.hxx>
 #include <vcl/svapp.hxx>
+#include <vcl/window.hxx>
 #include <comphelper/kit.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/dispatchcommand.hxx>
@@ -4932,16 +4936,20 @@ void lcl_selectRange(const cpo::uno::Reference<css::lang::XComponent>& xComponen
                                          { comphelper::makePropertyValue(u"ToPoint"_ustr, rRange) });
 }
 
-/// The Kit id of the dialog that is open, or an empty string.
-OUString lcl_getOpenDialogId()
+/// The Kit id of the dialog that is open, or an empty string. The dialog with the id rExceptId
+/// is not counted.
+OUString lcl_getOpenDialogId(std::u16string_view rExceptId = {})
 {
     OUString sDialogId;
     for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
          pWindow = Application::GetNextTopLevelWindow(pWindow))
     {
         vcl::Window* pDialog = pWindow->GetWindow(GetWindowType::Client);
-        if (pDialog && pDialog->IsDialog())
-            sDialogId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+        if (!pDialog || !pDialog->IsDialog())
+            continue;
+        OUString sId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+        if (sId != rExceptId)
+            sDialogId = sId;
     }
     return sDialogId;
 }
@@ -5182,6 +5190,102 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteArrayOriginBeyondSelectionAs
     // The paste is one closed undo action.
     CPPUNIT_ASSERT(!pUndoMgr->IsInListAction());
     CPPUNIT_ASSERT_EQUAL(nUndoCount + 1, pUndoMgr->GetUndoActionCount());
+    CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
+}
+
+namespace
+{
+/// Runs a function as an event in the event loop that is running when the event is handled, for
+/// example the loop of a message box that waits for an answer.
+class PostedCall
+{
+public:
+    explicit PostedCall(std::function<void()> aCall)
+        : maCall(std::move(aCall))
+    {
+    }
+
+    void post() { Application::PostUserEvent(LINK(this, PostedCall, Call)); }
+
+    bool isCalled() const { return mbCalled; }
+
+private:
+    DECL_LINK(Call, void*, void);
+
+    std::function<void()> maCall;
+    bool mbCalled = false;
+};
+
+IMPL_LINK_NOARG(PostedCall, Call, void*, void)
+{
+    mbCalled = true;
+    maCall();
+}
+}
+
+// A dialog takes no input while a message box it opened waits for an answer. A close of the
+// dialog in that time is ignored, and the dialog is still open after the message box is answered.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testDialogIgnoresCloseWhileItsMessageBoxIsOpen)
+{
+    createDoc("empty.ods");
+    ScTestViewCallback aView;
+
+    // Given the Define Range dialog with a name that is not valid,
+    dispatchCommand(mxComponent, u".uno:DefineDBName"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    StringMap aName{ { u"type"_ustr, u"edit"_ustr },
+                     { u"cmd"_ustr, u"change"_ustr },
+                     { u"data"_ustr, u"99999"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"entry"_ustr, aName));
+
+    // when OK opens the message box about the name, and the dialog is closed with a dialog event
+    // and with the Escape key before the message box is answered,
+    OUString sMessageBoxId;
+    PostedCall aAnswer([&sMessageBoxId]() {
+        StringMap aResponse{ { u"type"_ustr, u"responsebutton"_ustr },
+                             { u"cmd"_ustr, u"click"_ustr },
+                             { u"data"_ustr, OUString::number(RET_OK) } };
+        jsdialog::ExecuteAction(sMessageBoxId, u"ok"_ustr, aResponse);
+    });
+    bool bEscapePosted = false;
+    PostedCall aClose([&sDialogId, &sMessageBoxId, &aAnswer, &bEscapePosted]() {
+        sMessageBoxId = lcl_getOpenDialogId(sDialogId);
+        StringMap aCloseEvent{ { u"type"_ustr, u"dialog"_ustr }, { u"cmd"_ustr, u"close"_ustr } };
+        jsdialog::ExecuteAction(sDialogId, u"__DIALOG__"_ustr, aCloseEvent);
+        // The posted key events are handled before the answer, which is posted after them.
+        VclPtr<vcl::Window> pDialog = vcl::Window::FindKitWindow(sDialogId.toUInt64());
+        if (pDialog)
+        {
+            KeyEvent aEscape(27, vcl::KeyCode(KEY_ESCAPE));
+            Application::PostKeyEvent(VclEventId::WindowKeyInput, pDialog, &aEscape);
+            Application::PostKeyEvent(VclEventId::WindowKeyUp, pDialog, &aEscape);
+            bEscapePosted = true;
+        }
+        aAnswer.post();
+    });
+    aClose.post();
+    StringMap aOk{ { u"type"_ustr, u"pushbutton"_ustr }, { u"cmd"_ustr, u"click"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"ok"_ustr, aOk));
+    Scheduler::ProcessEventsToIdle();
+
+    // then the dialog is still open, and the message box is closed. Without the accompanying fix
+    // in place, the close was handled while the message box was open.
+    CPPUNIT_ASSERT(aClose.isCalled());
+    CPPUNIT_ASSERT(bEscapePosted);
+    CPPUNIT_ASSERT(aAnswer.isCalled());
+    CPPUNIT_ASSERT(!sMessageBoxId.isEmpty());
+    CPPUNIT_ASSERT_EQUAL(sDialogId, lcl_getOpenDialogId());
+    CPPUNIT_ASSERT(lcl_getOpenDialogId(sDialogId).isEmpty());
+
+    // The dialog takes input again once the message box is answered, so the Escape key closes it.
+    VclPtr<vcl::Window> pDialog = vcl::Window::FindKitWindow(sDialogId.toUInt64());
+    CPPUNIT_ASSERT(pDialog);
+    KeyEvent aEscape(27, vcl::KeyCode(KEY_ESCAPE));
+    Application::PostKeyEvent(VclEventId::WindowKeyInput, pDialog, &aEscape);
+    Application::PostKeyEvent(VclEventId::WindowKeyUp, pDialog, &aEscape);
+    Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
 }
 

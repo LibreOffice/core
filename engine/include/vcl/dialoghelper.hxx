@@ -28,6 +28,9 @@ VCL_DLLPUBLIC bool IsInPopupMenuExecute();
 /* for LibreOffice kit */
 VCL_DLLPUBLIC void EnableDialogInput(vcl::Window* pDialog);
 VCL_DLLPUBLIC void CloseTopLevel(vcl::Window* pDialog);
+/// Whether pWindow belongs to a dialog that is the parent, or an ancestor of the parent, of a
+/// dialog that runs synchronously.
+VCL_DLLPUBLIC bool IsBlockedBySyncDialog(const vcl::Window* pWindow);
 /// Pre-loads all modules containing UI information
 VCL_DLLPUBLIC void VclBuilderPreload();
 }

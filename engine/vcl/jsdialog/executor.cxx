@@ -17,6 +17,7 @@
 #include <sal/log.hxx>
 #include <string_view>
 #include <vcl/customweld.hxx>
+#include <vcl/dialoghelper.hxx>
 #include <vcl/jsdialog/executor.hxx>
 #include <vcl/toolkit/treelistentry.hxx>
 #include <vcl/weld.hxx>
@@ -162,6 +163,21 @@ static bool isWidgetAlive(const OUString& nWindowId, const OUString& rWidget,
     return aWidgetMap && aWidgetMap->Find(rWidget) == pWidget;
 }
 
+/// Whether the window of the widget map, or the window of pWidget, is a dialog that takes no input
+/// while a dialog it opened runs synchronously. The window as a whole is checked, so this also
+/// covers the menus of the window, which have no widget.
+static bool isInputBlocked(const std::shared_ptr<WidgetMap>& aWidgetMap, weld::Widget* pWidget)
+{
+    weld::Widget* pDialog = aWidgetMap ? aWidgetMap->Find(u"__DIALOG__"_ustr) : nullptr;
+    for (weld::Widget* pCandidate : { pDialog, pWidget })
+    {
+        SalInstanceWidget* pSalWidget = dynamic_cast<SalInstanceWidget*>(pCandidate);
+        if (pSalWidget && vcl::IsBlockedBySyncDialog(pSalWidget->getWidget()))
+            return true;
+    }
+    return false;
+}
+
 bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const StringMap& rData)
 {
     auto aWidgetMap = JSInstanceBuilder::Widgets().Find(nWindowId);
@@ -190,6 +206,9 @@ bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const Str
             sControlType = u"pushbutton"_ustr;
         }
     }
+
+    if (!isRenderOnlyAction(sAction) && isInputBlocked(aWidgetMap, pWidget))
+        return true;
 
     if (pWidget == nullptr)
     {
