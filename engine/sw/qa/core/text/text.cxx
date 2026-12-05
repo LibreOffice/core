@@ -11,11 +11,19 @@
 
 #include <memory>
 
+#include <com/sun/star/style/LineSpacing.hpp>
+#include <com/sun/star/style/LineSpacingMode.hpp>
+#include <com/sun/star/style/ParagraphAdjust.hpp>
 #include <com/sun/star/text/BibliographyDataField.hpp>
 #include <com/sun/star/text/BibliographyDataType.hpp>
 #include <com/sun/star/text/ControlCharacter.hpp>
+#include <com/sun/star/text/HoriOrientation.hpp>
+#include <com/sun/star/text/RelOrientation.hpp>
+#include <com/sun/star/text/VertOrientation.hpp>
+#include <com/sun/star/text/WrapTextMode.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
 #include <com/sun/star/text/XDocumentIndex.hpp>
+#include <com/sun/star/text/XTextFrame.hpp>
 
 #include <vcl/gdimtf.hxx>
 #include <vcl/metaact.hxx>
@@ -52,6 +60,9 @@
 #include <pagefrm.hxx>
 #include <inftxt.hxx>
 #include <itrtxt.hxx>
+#include <flyfrm.hxx>
+#include <SwRelativeWidthHeight.hxx>
+#include <crstate.hxx>
 
 using namespace css;
 using namespace ::cpo;
@@ -1979,6 +1990,230 @@ CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testFootnoteNumberAcceptInsert)
     // - Actual  : 1
     // i.e. the number in the footnote area still looked inserted until the next reload.
     assertXPath(pXmlDoc, aNumberFont, "underline", u"0");
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testTextBoxRelativeWidthCursorQuery)
+{
+    // Given a shape with a text box, the text box holds a centered paragraph,
+    // and the document is shown by the kit, so no window paint adjusts the centered line:
+    comphelper::COKit::setActive(true);
+    createSwDoc();
+    getSwTextDoc()->initializeForTiledRendering({});
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY);
+    uno::Reference<text::XTextDocument> xDocument(mxComponent, uno::UNO_QUERY);
+    uno::Reference<text::XText> xText = xDocument->getText();
+    uno::Reference<drawing::XShape> xShape(
+        xFactory->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr), uno::UNO_QUERY);
+    xShape->setSize(awt::Size(5000, 2000));
+    xShape->setPropertyValue(u"AnchorType"_ustr,
+                             cpo::uno::Any(text::TextContentAnchorType_AT_PARAGRAPH));
+    uno::Reference<text::XTextContent> xShapeContent(xShape, uno::UNO_QUERY);
+    xText->insertTextContent(xText->getStart(), xShapeContent, /*bAbsorb=*/false);
+    xShape->setPropertyValue(u"TextBox"_ustr, cpo::uno::Any(true));
+    uno::Reference<text::XTextFrame> xTextBox(xShape->getPropertyValue(u"TextBoxContent"_ustr),
+                                              uno::UNO_QUERY);
+    uno::Reference<text::XText> xTextBoxText = xTextBox->getText();
+    xTextBoxText->setString(u"centered"_ustr);
+    uno::Reference<beans::XPropertySet> xParagraph(xTextBoxText->createTextCursor(),
+                                                   uno::UNO_QUERY);
+    xParagraph->setPropertyValue(u"ParaAdjust"_ustr,
+                                 cpo::uno::Any(sal_Int16(style::ParagraphAdjust_CENTER)));
+    calcLayout();
+
+    SwDoc* pDoc = getSwDoc();
+    SwRootFrame* pLayout = pDoc->getIDocumentLayoutAccess().GetCurrentLayout();
+    SwPageFrame* pPage = pLayout->GetLower()->DynCastPageFrame();
+    CPPUNIT_ASSERT(pPage->GetSortedObjs());
+    SwAnchoredObject* pShape = nullptr;
+    SwTextFrame* pTextBoxFrame = nullptr;
+    for (SwAnchoredObject* pAnchoredObject : *pPage->GetSortedObjs())
+    {
+        if (SwFlyFrame* pFly = pAnchoredObject->DynCastFlyFrame())
+        {
+            if (SwContentFrame* pContent = pFly->ContainsContent())
+                pTextBoxFrame = pContent->DynCastTextFrame();
+        }
+        else
+            pShape = pAnchoredObject;
+    }
+    CPPUNIT_ASSERT(pShape);
+    CPPUNIT_ASSERT(pTextBoxFrame);
+
+    // The shape gets a relative width that its current width does not match yet, so the next
+    // query of its area resizes it:
+    std::unique_ptr<SwRelativeWidthHeight> pRelativeSize(new SwRelativeWidthHeight);
+    pRelativeSize->SetRelativeWidth(0.77);
+    pShape->DrawObj()->appendUserData(std::move(pRelativeSize));
+    pShape->InvalidateObjRectWithSpaces();
+    const tools::Long nOldShapeWidth = pShape->GetObjRect().Width();
+
+    // When asking for the document position at a point in the text box, before any paint has
+    // adjusted the centered line:
+    SwPosition aPosition(pDoc->GetNodes().GetEndOfContent());
+    Point aPoint(pTextBoxFrame->getFrameArea().Center());
+    SwCursorMoveState aState;
+    // Without the fix in place, this test would have crashed: the resize of the shape rebuilt the
+    // lines of the text box while its centered line was being adjusted.
+    pTextBoxFrame->GetModelPositionForViewPoint(&aPosition, aPoint, &aState);
+
+    // Then the shape has its relative width, and the position is in the paragraph of the text box:
+    CPPUNIT_ASSERT(nOldShapeWidth != pShape->GetObjRect().Width());
+    CPPUNIT_ASSERT_EQUAL(u"centered"_ustr, aPosition.GetNode().GetTextNode()->GetText());
+}
+
+namespace
+{
+/// Creates two paragraphs and a shape anchored in the second one, which covers the first one with
+/// a text wrap of through. The shape has a relative width that its current width does not match
+/// yet, so the next query of its area resizes it. With the former text wrapping, the first
+/// paragraph does not wrap around the shape. The first paragraph can have a footnote. Returns the
+/// shape and the frame of the first paragraph.
+std::pair<SwAnchoredObject*, SwTextFrame*>
+createShapeResizedOverParagraph(const cpo::uno::Reference<lang::XComponent>& xComponent,
+                                SwDoc* pDoc, bool bFormerTextWrapping, bool bFootnote)
+{
+    uno::Reference<lang::XMultiServiceFactory> xFactory(xComponent, uno::UNO_QUERY);
+    if (bFormerTextWrapping)
+    {
+        uno::Reference<beans::XPropertySet> xSettings(
+            xFactory->createInstance(u"com.sun.star.document.Settings"_ustr), uno::UNO_QUERY);
+        xSettings->setPropertyValue(u"UseFormerTextWrapping"_ustr, cpo::uno::Any(true));
+    }
+    uno::Reference<text::XTextDocument> xDocument(xComponent, uno::UNO_QUERY);
+    uno::Reference<text::XText> xText = xDocument->getText();
+    xText->insertString(xText->getEnd(), u"first"_ustr, /*bAbsorb=*/false);
+    xText->insertControlCharacter(xText->getEnd(), text::ControlCharacter::PARAGRAPH_BREAK,
+                                  /*bAbsorb=*/false);
+    xText->insertString(xText->getEnd(), u"second"_ustr, /*bAbsorb=*/false);
+    if (bFootnote)
+    {
+        uno::Reference<text::XTextContent> xFootnote(
+            xFactory->createInstance(u"com.sun.star.text.Footnote"_ustr), uno::UNO_QUERY);
+        uno::Reference<text::XTextCursor> xCursor = xText->createTextCursor();
+        xCursor->gotoStart(/*bExpand=*/false);
+        xCursor->goRight(5, /*bExpand=*/false);
+        xText->insertTextContent(xCursor, xFootnote, /*bAbsorb=*/false);
+    }
+    uno::Reference<drawing::XShape> xShape(
+        xFactory->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr), uno::UNO_QUERY);
+    xShape->setSize(awt::Size(3000, 500));
+    xShape->setPropertyValue(u"AnchorType"_ustr,
+                             cpo::uno::Any(text::TextContentAnchorType_AT_PARAGRAPH));
+    xShape->setPropertyValue(u"Surround"_ustr, cpo::uno::Any(text::WrapTextMode_THROUGH));
+    xShape->setPropertyValue(u"HoriOrient"_ustr, cpo::uno::Any(text::HoriOrientation::NONE));
+    xShape->setPropertyValue(u"HoriOrientRelation"_ustr,
+                             cpo::uno::Any(text::RelOrientation::PAGE_FRAME));
+    xShape->setPropertyValue(u"HoriOrientPosition"_ustr, cpo::uno::Any(sal_Int32(3000)));
+    xShape->setPropertyValue(u"VertOrient"_ustr, cpo::uno::Any(text::VertOrientation::NONE));
+    xShape->setPropertyValue(u"VertOrientRelation"_ustr,
+                             cpo::uno::Any(text::RelOrientation::FRAME));
+    xShape->setPropertyValue(u"VertOrientPosition"_ustr, cpo::uno::Any(sal_Int32(-300)));
+    uno::Reference<text::XTextContent> xShapeContent(xShape, uno::UNO_QUERY);
+    xText->insertTextContent(xText->getEnd(), xShapeContent, /*bAbsorb=*/false);
+    pDoc->getIDocumentLayoutAccess().GetCurrentViewShell()->CalcLayout();
+
+    SwRootFrame* pLayout = pDoc->getIDocumentLayoutAccess().GetCurrentLayout();
+    SwPageFrame* pPage = pLayout->GetLower()->DynCastPageFrame();
+    CPPUNIT_ASSERT(pPage->GetSortedObjs());
+    SwAnchoredObject* pShape = (*pPage->GetSortedObjs())[0];
+    SwContentFrame* pContent = pPage->FindFirstBodyContent();
+    CPPUNIT_ASSERT(pContent);
+    SwTextFrame* pFirst = pContent->DynCastTextFrame();
+    CPPUNIT_ASSERT(pFirst);
+    CPPUNIT_ASSERT(pFirst->HasPara());
+    CPPUNIT_ASSERT(!pFirst->GetDrawObjs());
+    CPPUNIT_ASSERT(pShape->GetObjRectWithSpaces().Overlaps(pFirst->getFrameArea()));
+
+    std::unique_ptr<SwRelativeWidthHeight> pRelativeSize(new SwRelativeWidthHeight);
+    pRelativeSize->SetRelativeWidth(0.5);
+    pShape->DrawObj()->appendUserData(std::move(pRelativeSize));
+    pShape->InvalidateObjRectWithSpaces();
+    return { pShape, pFirst };
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testShapeResizeDuringPositionChange)
+{
+    // Given a paragraph with a footnote, covered by a shape anchored in the next paragraph, the
+    // shape's relative width is applied at the next query of its area:
+    comphelper::COKit::setActive(true);
+    createSwDoc();
+    getSwTextDoc()->initializeForTiledRendering({});
+    std::pair<SwAnchoredObject*, SwTextFrame*> aObjects
+        = createShapeResizedOverParagraph(mxComponent, getSwDoc(), /*bFormerTextWrapping=*/true,
+                                          /*bFootnote=*/true);
+    SwAnchoredObject* pShape = aObjects.first;
+    SwTextFrame* pParagraph = aObjects.second;
+    const tools::Long nOldShapeWidth = pShape->GetObjRect().Width();
+
+    // When the paragraph is told that its position changed, which asks the shapes on the page for
+    // their area:
+    // Without the fix in place, this test would have used the deleted lines of the paragraph: the
+    // resize of the shape rebuilt them while the paragraph still held them.
+    pParagraph->Prepare(PrepareHint::FramePositionChanged);
+
+    // Then the shape has its relative width, and the paragraph keeps its text, which ends with the
+    // footnote anchor:
+    CPPUNIT_ASSERT(nOldShapeWidth != pShape->GetObjRect().Width());
+    calcLayout();
+    CPPUNIT_ASSERT(pParagraph->GetText().startsWith(u"first"));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testShapeResizeDuringLineSpacingChange)
+{
+    // Given a paragraph covered by a shape anchored in the next paragraph, the shape's relative
+    // width is applied at the next query of its area:
+    comphelper::COKit::setActive(true);
+    createSwDoc();
+    getSwTextDoc()->initializeForTiledRendering({});
+    std::pair<SwAnchoredObject*, SwTextFrame*> aObjects
+        = createShapeResizedOverParagraph(mxComponent, getSwDoc(), /*bFormerTextWrapping=*/true,
+                                          /*bFootnote=*/false);
+    SwAnchoredObject* pShape = aObjects.first;
+    SwTextFrame* pParagraph = aObjects.second;
+    const tools::Long nOldShapeWidth = pShape->GetObjRect().Width();
+
+    // When the line spacing of the paragraph changes, which asks the shapes on the page for their
+    // area:
+    // Without the fix in place, this test would have used the deleted lines of the paragraph: the
+    // resize of the shape rebuilt them while the paragraph still held them.
+    uno::Reference<beans::XPropertySet> xParagraph(getParagraph(1), uno::UNO_QUERY);
+    style::LineSpacing aSpacing;
+    aSpacing.Mode = style::LineSpacingMode::FIX;
+    aSpacing.Height = 1000;
+    xParagraph->setPropertyValue(u"ParaLineSpacing"_ustr, cpo::uno::Any(aSpacing));
+
+    // Then the shape has its relative width, and the paragraph is laid out with its text:
+    CPPUNIT_ASSERT(nOldShapeWidth != pShape->GetObjRect().Width());
+    calcLayout();
+    CPPUNIT_ASSERT_EQUAL(u"first"_ustr, pParagraph->GetText());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreTextTest, testShapeResizeDuringTestFormat)
+{
+    // Given a paragraph covered by a shape anchored in the next paragraph, the shape's relative
+    // width is applied at the next query of its area:
+    comphelper::COKit::setActive(true);
+    createSwDoc();
+    getSwTextDoc()->initializeForTiledRendering({});
+    std::pair<SwAnchoredObject*, SwTextFrame*> aObjects
+        = createShapeResizedOverParagraph(mxComponent, getSwDoc(), /*bFormerTextWrapping=*/false,
+                                          /*bFootnote=*/false);
+    SwAnchoredObject* pShape = aObjects.first;
+    SwTextFrame* pParagraph = aObjects.second;
+    const tools::Long nOldShapeWidth = pShape->GetObjRect().Width();
+
+    // When the layout checks whether the paragraph would fit in a given height, which formats it
+    // and asks the shapes on the page for their area:
+    // Without the fix in place, this test would have used the deleted lines of the paragraph: the
+    // resize of the shape rebuilt them while the test format was building them.
+    SwTwips nMaxHeight = 10000;
+    bool bSplit = false;
+    bool bFits = pParagraph->TestFormat(nullptr, nMaxHeight, bSplit);
+
+    // Then the paragraph fits, and the shape has its relative width:
+    CPPUNIT_ASSERT(bFits);
+    CPPUNIT_ASSERT(nOldShapeWidth != pShape->GetObjRect().Width());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

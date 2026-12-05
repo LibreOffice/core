@@ -425,6 +425,9 @@ bool SwTextFly::IsAnyObj( const SwRect &rRect ) const
         }
     }
 
+    // Locked as in InitAnchoredObjList, since asking an object for its area can resize it.
+    TextFrameLockGuard aLock(const_cast<SwTextFrame*>(m_pCurrFrame));
+
     const SwSortedObjs *pSorted = m_pPage->GetSortedObjs();
     if( pSorted ) // bOn actually makes sure that we have objects on the side,
                   // but who knows who deleted something in the meantime?
@@ -884,6 +887,11 @@ SwAnchoredObjList& SwTextFly::InitAnchoredObjList()
 
     SwSwapIfSwapped swap(const_cast<SwTextFrame *>(m_pCurrFrame));
 
+    // Asking an object for its area can resize it, when it has a relative size, and the resize
+    // notifies the frames it overlaps, this one included. The frame is locked, so such a
+    // notification marks it for a new format and keeps the lines it has.
+    TextFrameLockGuard aLock(const_cast<SwTextFrame*>(m_pCurrFrame));
+
     const SwSortedObjs *pSorted = m_pPage->GetSortedObjs();
     const size_t nCount = pSorted ? pSorted->size() : 0;
     const SwFrame* pCurrHeaderFooter = m_pCurrFrame->FindFooterOrHeader();
@@ -1047,6 +1055,9 @@ SwTwips SwTextFly::CalcMinBottom() const
     const size_t nCount = pDrawObj ? pDrawObj->size() : 0;
     if( nCount )
     {
+        // Locked as in InitAnchoredObjList, since asking an object for its area can resize it.
+        TextFrameLockGuard aLock(const_cast<SwTextFrame*>(m_pCurrFrame));
+
         SwTwips nEndOfFrame = m_pCurrFrame->getFrameArea().Bottom();
         for( size_t i = 0; i < nCount; ++i )
         {
