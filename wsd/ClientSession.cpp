@@ -4667,7 +4667,7 @@ bool ClientSession::filterMessage(const std::string& message) const
 
         std::string format;
         if (tokens.size() >= 4)
-            getTokenString(tokens[3], "format", format);
+            (void)getTokenString(tokens[3], "format", format);
 
         // Printing produces a PDF, so a print in any other format is an export.
         if (allowed && id == "print" && format != "pdf")
