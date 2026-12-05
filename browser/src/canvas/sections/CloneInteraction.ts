@@ -449,7 +449,11 @@ class CloneInteraction {
 	}
 
 	private takeTheAnswer(values: any): void {
-		if (values?.generation !== this.generation || values.interaction !== true)
+		if (
+			!values ||
+			values.generation !== this.generation ||
+			values.interaction !== true
+		)
 			return;
 		if (this.givenUp) return;
 		if (Date.now() - this.sentAt > CloneInteraction.limit()) {
@@ -475,7 +479,7 @@ class CloneInteraction {
 			...copies,
 		]);
 		for (const one of Array.isArray(values.outlines) ? values.outlines : [])
-			if (this.objectIds.includes(one?.id) && Array.isArray(one.outline))
+			if (one && this.objectIds.includes(one.id) && Array.isArray(one.outline))
 				incoming.outlines.set(one.id, one.outline);
 		if (usable) {
 			this.incoming = incoming;

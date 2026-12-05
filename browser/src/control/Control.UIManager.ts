@@ -1544,8 +1544,10 @@ class UIManager extends window.L.Control {
 		if (turnedOff) {
 			// Turning the AI Assistant off also stops the request in progress.
 			const sidebar = JSDialog.AIChatSidebar;
-			if (sidebar?.isRequestInProgress()) sidebar.stopRequest();
-			if (sidebar?.isVisible()) sidebar.hide();
+			if (sidebar) {
+				if (sidebar.isRequestInProgress()) sidebar.stopRequest();
+				if (sidebar.isVisible()) sidebar.hide();
+			}
 			this.showAIAssistantTurnedOff();
 		}
 		this.map.focus();
