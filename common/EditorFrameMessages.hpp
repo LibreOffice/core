@@ -209,7 +209,7 @@ inline bool isAllowed(const std::string& message)
             = StringVector::tokenize(message.substr(0, message.find('\n')));
         std::string mimeType;
         if (firstLine.size() > 1) {
-            COOLProtocol::getTokenString(firstLine[1], "mimetype", mimeType);
+            (void)COOLProtocol::getTokenString(firstLine[1], "mimetype", mimeType);
         }
         std::string const format = Util::toLower(mimeType.substr(0, mimeType.find(';')));
         if (std::find(std::begin(PASTE_FORMATS), std::end(PASTE_FORMATS), format)
