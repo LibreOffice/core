@@ -738,7 +738,7 @@ void snapshot(std::string docPath, bool bypassMergeWindow)
                 // snapshot beats a terminated app.
                 try
                 {
-                    snapshotSync(docPath, bypassMergeWindow);
+                    (void)snapshotSync(docPath, bypassMergeWindow);
                 }
                 catch (const std::exception& e)
                 {
