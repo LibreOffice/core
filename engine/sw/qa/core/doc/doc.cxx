@@ -2249,6 +2249,89 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentOpensNoButtonURLInItsFrame
     CPPUNIT_ASSERT_EQUAL(std::size_t(0), server.getRequests().size());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentOpensButtonURLAsHyperlink) {
+    test::MockHttpServer server(2145, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{ 404, "Not Found", "text/plain", "" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    // The request goes through the HTTP content provider, which the test's UCB does not have on its
+    // own:
+    auto const context = comphelper::getProcessComponentContext();
+    uno::Reference<ucb::XContentProvider> const provider(
+        context->getServiceManager()->createInstanceWithContext(
+            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    ucb::UniversalContentBroker::create(context)->registerContentProvider(
+        provider, u"http"_ustr, true);
+    comphelper::ScopeGuard const restore([&context, &provider] {
+        ucb::UniversalContentBroker::create(context)->deregisterContentProvider(
+            provider, u"http"_ustr);
+    });
+    // Given a document from a local file, with a button that opens a document URL as a hyperlink:
+    createSwDoc("form-submission.fodt");
+    uno::Reference<drawing::XDrawPageSupplier> const pages(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XControlShape> const shape(
+        pages->getDrawPage()->getByIndex(0), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> const buttonModel(
+        shape->getControl(), uno::UNO_QUERY_THROW);
+    buttonModel->setPropertyValue(u"ButtonType"_ustr, uno::Any(form::FormButtonType_URL));
+    buttonModel->setPropertyValue(u"TargetURL"_ustr, uno::Any(server.getUrl(u"/page.odt")));
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<view::XControlAccess> const access(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    // When pressing the button:
+    uno::Reference<awt::XActionListener> const button(
+        access->getControl(shape->getControl()), uno::UNO_QUERY_THROW);
+    button->actionPerformed(awt::ActionEvent());
+    Scheduler::ProcessEventsToIdle();
+    // Then the URL is requested:
+    CPPUNIT_ASSERT(!server.getRequests().empty());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testRemoteDocumentOpensNoButtonURLAsHyperlink) {
+    test::MockHttpServer server(2146, [](test::MockHttpServer::Request const &) {
+        return test::MockHttpServer::Response{ 404, "Not Found", "text/plain", "" };
+    });
+    CPPUNIT_ASSERT(server.start());
+    // The request goes through the HTTP content provider, which the test's UCB does not have on its
+    // own:
+    auto const context = comphelper::getProcessComponentContext();
+    uno::Reference<ucb::XContentProvider> const provider(
+        context->getServiceManager()->createInstanceWithContext(
+            u"com.sun.star.ucb.WebDAVContentProvider"_ustr, context),
+        uno::UNO_QUERY_THROW);
+    ucb::UniversalContentBroker::create(context)->registerContentProvider(
+        provider, u"http"_ustr, true);
+    comphelper::ScopeGuard const restore([&context, &provider] {
+        ucb::UniversalContentBroker::create(context)->deregisterContentProvider(
+            provider, u"http"_ustr);
+    });
+    // Given a document from a remote server, with a button that opens a document URL of the server
+    // as a hyperlink:
+    loadWithParams(
+        createFileURL(u"form-submission.fodt"),
+        comphelper::InitPropertySequence(
+            { { u"RemoteDocument"_ustr, uno::Any(true) },
+              { u"RemoteOrigin"_ustr, uno::Any(u"http://127.0.0.1:2146"_ustr) } }));
+    uno::Reference<drawing::XDrawPageSupplier> const pages(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XControlShape> const shape(
+        pages->getDrawPage()->getByIndex(0), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> const buttonModel(
+        shape->getControl(), uno::UNO_QUERY_THROW);
+    buttonModel->setPropertyValue(u"ButtonType"_ustr, uno::Any(form::FormButtonType_URL));
+    buttonModel->setPropertyValue(u"TargetURL"_ustr, uno::Any(server.getUrl(u"/page.odt")));
+    uno::Reference<frame::XModel> const model(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<view::XControlAccess> const access(
+        model->getCurrentController(), uno::UNO_QUERY_THROW);
+    // When pressing the button:
+    uno::Reference<awt::XActionListener> const button(
+        access->getControl(shape->getControl()), uno::UNO_QUERY_THROW);
+    button->actionPerformed(awt::ActionEvent());
+    Scheduler::ProcessEventsToIdle();
+    // Then the URL is not requested:
+    CPPUNIT_ASSERT_EQUAL(std::size_t(0), server.getRequests().size());
+}
+
 CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testLocalDocumentCopiesLinkedImage) {
     // Given a local document with an image linked from a file:
     createSwDoc("linked-image.fodt");
