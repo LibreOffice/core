@@ -1980,7 +1980,7 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
                 // the server run on the same machine, so there is no clock skew problem.
                 std::string name;
                 std::string ph;
-                uint64_t ts;
+                uint64_t ts = 0;
                 if (getTokenString(tokens[1], "name", name) &&
                     getTokenString(tokens[2], "ph", ph) &&
                     getTokenUInt64(tokens[3], "ts", ts))
@@ -1989,8 +1989,8 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
                     if (tokens.size() >= 5 && getTokenString(tokens, "args", args))
                         args = ",\"args\":" + args;
 
-                    uint64_t id, tid;
-                    uint64_t dur;
+                    uint64_t id = 0, tid = 0;
+                    uint64_t dur = 0;
                     if (ph == "i")
                     {
                         COOLWSD::writeTraceEventRecording(
@@ -2345,10 +2345,10 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
     }
     else if (tokens.equals(0, "clientvisiblearea"))
     {
-        int x;
-        int y;
-        int width;
-        int height;
+        int x = 0;
+        int y = 0;
+        int width = 0;
+        int height = 0;
         if ((tokens.size() != 5 && tokens.size() != 7) ||
             !getTokenInteger(tokens[1], "x", x) ||
             !getTokenInteger(tokens[2], "y", y) ||
@@ -2364,7 +2364,7 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
         if (tokens.size() == 7)
         {
             int splitX;
-            int splitY;
+            int splitY = 0;
             if (!getTokenInteger(tokens[5], "splitx", splitX) ||
                 !getTokenInteger(tokens[6], "splity", splitY))
             {
@@ -2447,10 +2447,10 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
     }
     else if (tokens.equals(0, "clientzoom"))
     {
-        int tilePixelWidth;
-        int tilePixelHeight;
-        int tileTwipWidth;
-        int tileTwipHeight;
+        int tilePixelWidth = 0;
+        int tilePixelHeight = 0;
+        int tileTwipWidth = 0;
+        int tileTwipHeight = 0;
         if (tokens.size() < 5 ||
             !getTokenInteger(tokens[1], "tilepixelwidth", tilePixelWidth) ||
             !getTokenInteger(tokens[2], "tilepixelheight", tilePixelHeight) ||
@@ -2468,7 +2468,7 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
         _tileWidthTwips = tileTwipWidth;
         _tileHeightTwips = tileTwipHeight;
 
-        int zoomPercent;
+        int zoomPercent = 0;
         if (tokens.size() > 6 && getTokenInteger(tokens[6], "zoompercent", zoomPercent) &&
             zoomPercent > 0)
         {
@@ -5817,7 +5817,7 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
     {
         if (_thumbnailSession)
         {
-            int x, y;
+            int x = 0, y = 0;
             if (stringToInteger(tokens[1], x) &&
                 stringToInteger(tokens[2], y))
             {
@@ -5878,7 +5878,7 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
         _lastSentFormFielButtonMessage = firstLine;
     }
     else if (tokens.equals(0, "canonicalidchange:")) {
-        int viewId, canonicalId;
+        int viewId = 0, canonicalId = 0;
         if (getTokenInteger(tokens[1], "viewid", viewId) &&
             getTokenInteger(tokens[2], "canonicalid", canonicalId))
         {

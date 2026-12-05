@@ -1982,7 +1982,7 @@ bool ChildSession::getCommandValues(const StringVector& tokens)
 
 bool ChildSession::clientZoom(const StringVector& tokens)
 {
-    int tilePixelWidth, tilePixelHeight, tileTwipWidth, tileTwipHeight;
+    int tilePixelWidth = 0, tilePixelHeight = 0, tileTwipWidth = 0, tileTwipHeight = 0;
     std::string dpiScale, zoom;
 
     if (tokens.size() < 5 ||
@@ -2012,10 +2012,10 @@ bool ChildSession::clientZoom(const StringVector& tokens)
 
 bool ChildSession::clientVisibleArea(const StringVector& tokens)
 {
-    int x;
-    int y;
-    int width;
-    int height;
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
 
     if ((tokens.size() != 5 && tokens.size() != 7) ||
         !getTokenInteger(tokens[1], "x", x) ||
@@ -2046,7 +2046,7 @@ TilePrioritizer::Priority ChildSession::getTilePriority(const TileDesc &tile) co
 bool ChildSession::outlineState(const StringVector& tokens)
 {
     std::string type, state;
-    int level, index;
+    int level = 0, index = 0;
 
     if (tokens.size() != 5 ||
         !getTokenString(tokens[1], "type", type) ||
@@ -6528,7 +6528,7 @@ bool ChildSession::askSignatureStatus(const char* buffer, std::size_t length, co
 bool ChildSession::selectGraphic(const StringVector& tokens)
 {
     COKitSetGraphicSelectionType type = COKitSetGraphicSelectionType::START;
-    int x, y;
+    int x = 0, y = 0;
     if (tokens.size() != 4 ||
         !getTokenKeyword(tokens[1], "type",
                          {{"start", COKitSetGraphicSelectionType::START},
@@ -6550,7 +6550,7 @@ bool ChildSession::selectGraphic(const StringVector& tokens)
 
 bool ChildSession::setInPlaceObjectArea(const StringVector& tokens)
 {
-    int x, y, width, height;
+    int x = 0, y = 0, width = 0, height = 0;
     if (tokens.size() != 5 ||
         !getTokenInteger(tokens[1], "x", x) ||
         !getTokenInteger(tokens[2], "y", y) ||
@@ -6974,7 +6974,7 @@ bool ChildSession::moveSelectedClientParts(const StringVector& tokens)
 /// Only used for writer
 bool ChildSession::setPage(const StringVector& tokens)
 {
-    int page;
+    int page = 0;
     if (tokens.size() < 2 ||
         !getTokenInteger(tokens[1], "page", page))
     {
@@ -7130,7 +7130,7 @@ bool ChildSession::renderShapeSelection(const StringVector& tokens)
 
 bool ChildSession::removeTextContext(const StringVector& tokens)
 {
-    int id, before, after;
+    int id = 0, before = 0, after = 0;
     if (tokens.size() < 4 ||
         !getTokenInteger(tokens[1], "id", id) || id < 0 ||
         !getTokenInteger(tokens[2], "before", before) ||
@@ -7148,8 +7148,8 @@ bool ChildSession::removeTextContext(const StringVector& tokens)
 
 bool ChildSession::setTextCursor(const StringVector& tokens)
 {
-    uint64_t object;
-    int paragraph, index;
+    uint64_t object = 0;
+    int paragraph = 0, index = 0;
     if (tokens.size() < 4 || !getTokenUInt64(tokens[1], "object", object) ||
         !getTokenInteger(tokens[2], "paragraph", paragraph) || paragraph < 0 ||
         !getTokenInteger(tokens[3], "index", index) || index < 0)
@@ -7181,9 +7181,9 @@ bool ChildSession::setTextCursor(const StringVector& tokens)
 
 bool ChildSession::setCellCursor(const StringVector& tokens)
 {
-    int part;
-    int col;
-    int row;
+    int part = 0;
+    int col = 0;
+    int row = 0;
     if (tokens.size() < 4 || !getTokenInteger(tokens[1], "part", part) || part < 0 ||
         !getTokenInteger(tokens[2], "col", col) || col < 0 ||
         !getTokenInteger(tokens[3], "row", row) || row < 0)
