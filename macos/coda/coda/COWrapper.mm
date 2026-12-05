@@ -66,7 +66,7 @@ static NSInteger sOwnedPasteboardChangeCount = -1;
  * engine then. Mirrors what desktop LibreOffice does in vcl/osx/clipboard.cxx
  * and what the Qt app does with its LazyClipboardMimeData.
  */
-@interface COClipboardOwner : NSObject
+@interface COClipboardOwner : NSObject <NSPasteboardTypeOwner>
 - (instancetype)initWithMimeByType:(NSDictionary<NSPasteboardType, NSString *> *)mimeByType;
 /**
  * Force every advertised format onto the pasteboard now. Used before the last
@@ -901,7 +901,6 @@ void install_filepicker_provider(COKit &rOffice)
     }
 
     std::vector<std::string> result;
-    NSUInteger i = 0;
     for (NSString * mime in mimes)
         result.push_back([mime UTF8String]);
     return result;
