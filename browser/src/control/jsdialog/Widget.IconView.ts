@@ -264,6 +264,7 @@ function _iconViewEntry(
 	entryContainer.id = parentData.id + '_' + entry.row;
 
 	entryContainer.setAttribute('role', isMultiSelect ? 'option' : 'radio');
+	if (hasText) entryContainer.setAttribute('aria-label', entry.text); // the title may be hidden
 	// By default aria-selected/aria-checked should be false
 	entryContainer.setAttribute(ariaStateAttr, 'false');
 

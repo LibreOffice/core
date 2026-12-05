@@ -131,6 +131,20 @@ describe(['tagdesktop'], 'Notebookbar tests.', function() {
 		cy.cGet('.notebookbar .unoSpellOnline label').contains('Auto Spell Check');
 	});
 
+	it('A style of the gallery keeps its name for a screen reader', function() {
+		helper.waitForOnDemandRenders(this.win);
+		cy.cGet('#stylesview .ui-iconview-entry img').should('have.length.greaterThan', 0);
+		// the preview has an empty alt and the title is hidden
+		cy.cGet('#stylesview .ui-iconview-entry').should(function($entries) {
+			// Without the fix, there was no label.
+			expect($entries.first().attr('aria-label')).to.equal('Default Paragraph Style');
+			$entries.each(function() {
+				expect(this.getAttribute('aria-label'))
+					.to.equal(this.querySelector('.ui-iconview-entry-title').textContent);
+			});
+		});
+	});
+
 	it('A folded group opens from anywhere on its button', function() {
 		cy.viewport(700, 600);
 		helper.processToIdle(this.win);
