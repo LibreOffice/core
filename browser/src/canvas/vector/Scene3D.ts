@@ -1629,6 +1629,7 @@ namespace cool {
 			if (!view) return null;
 			const sceneTransformation =
 				turned?.get(sceneId) ?? Matrix3D.fromArray(view.transformation);
+			if (!sceneTransformation) return null;
 
 			// the engine's view: the scene's own transformation, the camera, the projection and
 			// the step to the unit square, in that order
@@ -1666,7 +1667,7 @@ namespace cool {
 					id: id,
 					primitive: primitive,
 					toView: toScene.then(sceneToView),
-					toScene: toScene.then(sceneTransformation ?? Matrix3D.IDENTITY),
+					toScene: toScene.then(sceneTransformation),
 					toRoot: toScene,
 				});
 			}
