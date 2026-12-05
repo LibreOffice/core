@@ -373,6 +373,14 @@ bool FuText::MouseButtonDown(const MouseEvent& rMEvt)
 
                         if (aVEvt.mpURLField)
                         {
+                            // The client opens the URL (as it does for a URL field that is clicked
+                            // outside of text editing):
+                            if (comphelper::COKit::isActive()) {
+                                mrViewShell.GetViewShellBase().sendHyperlinkClicked(
+                                    aVEvt.mpURLField->GetURL());
+                                return true;
+                            }
+
                             SfxStringItem aStrItem(SID_FILE_NAME, aVEvt.mpURLField->GetURL());
                             SfxStringItem aReferer(SID_REFERER, mpDocSh->GetMedium()->GetName());
                             SfxBoolItem aBrowseItem( SID_BROWSE, true );

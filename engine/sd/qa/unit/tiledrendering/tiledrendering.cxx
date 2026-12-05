@@ -1362,6 +1362,32 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testDragTextSelection)
     CPPUNIT_ASSERT_EQUAL(u"ParaParagraph3"_ustr, rEditEngine.GetText(sal_Int32(2)));
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testClientOpensURLFieldCtrlClickedInTextEdit) {
+    // Given a text being edited, with a URL field at the start of its first paragraph:
+    SdXImpressDocument * const document = createDoc("empty-paragraph-click.odp");
+    SdTestViewCallback callback;
+    sd::ViewShell * const viewShell = document->GetDocShell()->GetViewShell();
+    SdrView * const view = viewShell->GetView();
+    beginTextEditByEnter(document);
+    OutlinerView * const outlinerView = view->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(outlinerView);
+    outlinerView->SetSelection(ESelection(0, 0, 0, 4));
+    outlinerView->InsertField(SvxFieldItem(
+        SvxURLField(u"https://cool.example/page.odp"_ustr, u"link"_ustr, SvxURLFormat::Repr),
+        EE_FEATURE_FIELD));
+
+    // When Ctrl+clicking the field:
+    auto const field = getCharacterPosition(*outlinerView, 0, 0);
+    document->postMouseEvent(
+        COKitMouseEventType::BUTTONDOWN, field.X(), field.Y(), 1, MOUSE_LEFT, KEY_MOD1);
+    document->postMouseEvent(
+        COKitMouseEventType::BUTTONUP, field.X(), field.Y(), 1, MOUSE_LEFT, KEY_MOD1);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the client is told to open the URL:
+    CPPUNIT_ASSERT_EQUAL("https://cool.example/page.odp"_ostr, callback.m_aHyperlinkClicked);
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testCursorVisibility_MultiView)
 {
     // Create the first view.
