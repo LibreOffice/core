@@ -89,4 +89,72 @@ describe(['tagdesktop'], 'Writer readable content', { testIsolation: false }, fu
 			});
 		});
 	});
+
+	// as after the view changes; Orca leaves focus mode when the element it got the caret move
+	// from goes away
+	function checkAskedAgainKeepsCaretNode(text) {
+		cy.cGet('#readable-content').should('have.text', text);
+		let node;
+		cy.then(function () {
+			const textInput = win.app.map._textInput;
+			expect(textInput.hasFocus(), 'the editable has the focus').to.equal(true);
+			node = win.getSelection().anchorNode;
+			expect(node.nodeType, 'a text node').to.equal(win.Node.TEXT_NODE);
+			const paragraph = win.document.getElementById('readable-content');
+			expect(paragraph.contains(node), 'in the paragraph').to.equal(true);
+			textInput._requestFocusedParagraph();
+		});
+		cy.waitUntil(function () {
+			return win.app.map._textInput._contextPending === 0;
+		});
+		cy.then(function () {
+			// Without the fix, the paragraph was built anew.
+			expect(win.getSelection().anchorNode === node, 'the same node').to.equal(true);
+			expect(node.isConnected, 'still in the page').to.equal(true);
+		});
+	}
+
+	it('the paragraph asked for again keeps the node holding the caret', function () {
+		helper.typeIntoDocument('{uparrow}');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		checkAskedAgainKeepsCaretNode(FIRST);
+	});
+
+	it('so does a paragraph reached from an element starting the paragraph before', function () {
+		// all of the first paragraph bold, the caret in its bold element
+		helper.typeIntoDocument('{home}');
+		helper.typeIntoDocument('{shift}{end}');
+		helper.typeIntoDocument('{ctrl}b');
+		helper.typeIntoDocument('{home}');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.cGet('#readable-content .a11y-bold').should('have.text', FIRST);
+
+		// Down keeps the bold element until the caret move has been reported
+		let kept = false;
+		cy.then(function () {
+			const textInput = win.app.map._textInput;
+			const removeKeptElements = textInput._removeKeptElements;
+			textInput._removeKeptElements = function () {
+				kept = kept || !!this._keptElements;
+				return removeKeptElements.apply(this, arguments);
+			};
+		});
+		helper.typeIntoDocument('{downarrow}');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		// the document's own text follows what the first test typed
+		const second = SECOND + ' text';
+		cy.cGet('#readable-content').should('have.text', second);
+		cy.cGet('#clipboard-area .a11y-bold').should('not.exist');
+		cy.then(function () {
+			delete win.app.map._textInput._removeKeptElements;
+			expect(kept, 'the bold element kept').to.equal(true);
+		});
+		checkAskedAgainKeepsCaretNode(second);
+	});
 });

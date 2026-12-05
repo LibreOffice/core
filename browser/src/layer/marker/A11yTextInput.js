@@ -227,12 +227,20 @@ class A11yTextInput extends window.L.TextInput {
 			const lineBreak = content.length === 0 && this._lineNavigation
 				&& !window.L.Browser.win && this._textArea.childNodes.length > 2
 				&& !(elements && (elements.images || []).some(this._isAnchoredImage));
-			// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
-			this._textArea.innerHTML = lineBreak ? this._preSpaceChar + '<br>' + this._postSpaceChar
+			const html = lineBreak ? this._preSpaceChar + '<br>' + this._postSpaceChar
 				: this._wrapContent(content, elements);
+			// the paragraph asked for again keeps the element with the caret, whose going away
+			// switches Orca to browse mode
+			if (!this._refreshingParagraph || html !== this._filledSource
+				|| this._textArea.innerHTML !== this._filledHTML) {
+				// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
+				this._textArea.innerHTML = html;
+				this._filledSource = html;
+			}
 			this._keptElements = null;
 			this._linkCommentDetails();
 			this._linkChangeDetails();
+			this._filledHTML = this._textArea.innerHTML;
 			return;
 		}
 		for (const [index, element] of [this._textArea, ...kept].entries()) {
@@ -249,8 +257,9 @@ class A11yTextInput extends window.L.TextInput {
 			element.removeAttribute('aria-details');
 		}
 		const template = document.createElement('template');
+		this._filledSource = this._wrapContent(content, elements);
 		// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
-		template.innerHTML = this._wrapContent(content, elements);
+		template.innerHTML = this._filledSource;
 		// Chrome refuses offset 0 of an empty element, where NVDA may still read the line
 		if (window.L.Browser.win)
 			kept[kept.length - 1].textContent = '\u200b';
@@ -272,6 +281,7 @@ class A11yTextInput extends window.L.TextInput {
 			return;
 		this._keptElements[0].remove();
 		this._keptElements = null;
+		this._filledHTML = this._textArea.innerHTML; // as a fill without them leaves it
 		this.updateLastContent();
 	}
 
@@ -760,7 +770,12 @@ class A11yTextInput extends window.L.TextInput {
 			this._remoteSelectionStart = start;
 			this._remoteSelectionEnd = end;
 		} else {
-			this._setFocusedParagraph(content, pos, start, end, elements.paragraph);
+			this._refreshingParagraph = true;
+			try {
+				this._setFocusedParagraph(content, pos, start, end, elements.paragraph);
+			} finally {
+				this._refreshingParagraph = false;
+			}
 		}
 		this._setContextParagraphs(before, after, beforeRects, afterRects, beforeLevels,
 			afterLevels, elements);
