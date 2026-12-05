@@ -11,6 +11,7 @@
 
 #include <comphelper/configuration.hxx>
 #include <comphelper/scopeguard.hxx>
+#include <IDocumentRedlineAccess.hxx>
 #include <docsh.hxx>
 #include <editeng/acorrcfg.hxx>
 #include <editeng/svxacorr.hxx>
@@ -595,6 +596,32 @@ CPPUNIT_TEST_FIXTURE(SwAutoCorrectTest, testTdf162911)
 
     CPPUNIT_ASSERT_EQUAL(u""_ustr, getProperty<OUString>(getRun(getParagraph(1), 1, u""_ustr),
                                                          u"HyperLinkURL"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(SwAutoCorrectTest, testRejectAutoFormatHyperlink)
+{
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    emulateTyping(u"https://example.com");
+
+    // Record the changes the way AutoFormat with Apply and Edit Changes does, then let a space
+    // turn the typed URL into a hyperlink.
+    pDoc->getIDocumentRedlineAccess().SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert
+                                                      | RedlineFlags::ShowDelete);
+    pDoc->SetAutoFormatRedline(true);
+    emulateTyping(u" ");
+    pDoc->SetAutoFormatRedline(false);
+    CPPUNIT_ASSERT(
+        !getProperty<OUString>(getRun(getParagraph(1), 1), u"HyperLinkURL"_ustr).isEmpty());
+
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    for (SwRedlineTable::size_type n = pWrtShell->GetRedlineCount(); n > 0; --n)
+        pWrtShell->RejectRedline(n - 1);
+
+    // Rejecting the changes leaves the typed text without a hyperlink.
+    CPPUNIT_ASSERT_EQUAL(u"https://example.com"_ustr, getParagraph(1)->getString());
+    CPPUNIT_ASSERT_EQUAL(u""_ustr,
+                         getProperty<OUString>(getRun(getParagraph(1), 1), u"HyperLinkURL"_ustr));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

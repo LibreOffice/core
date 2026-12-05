@@ -1349,11 +1349,21 @@ void SwRedlineExtraData_Format::Reject( SwPaM& rPam ) const
     rDoc.getIDocumentRedlineAccess().SetRedlineFlags_intern(eOld & ~RedlineFlags(RedlineFlags::On | RedlineFlags::Ignore));
 
     // Actually we need to reset the Attribute here!
+    o3tl::sorted_vector<sal_uInt16> aTextAttrWhichIds;
     for( const auto& rWhichId : m_aWhichIds )
     {
+        // A text attribute, such as a hyperlink, is a hint of its own. Taking it back removes the
+        // hint from the range.
+        if (isTXTATR(rWhichId))
+        {
+            aTextAttrWhichIds.insert(rWhichId);
+            continue;
+        }
         rDoc.getIDocumentContentOperations().InsertPoolItem( rPam, *GetDfltAttr( rWhichId ),
             SetAttrMode::DONTEXPAND );
     }
+    if (!aTextAttrWhichIds.empty())
+        rDoc.ResetAttrs(rPam, true, aTextAttrWhichIds);
 
     rDoc.getIDocumentRedlineAccess().SetRedlineFlags_intern( eOld );
 }
