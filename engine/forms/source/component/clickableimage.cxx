@@ -296,6 +296,10 @@ using namespace cpo::uno;
                 xSet->getPropertyValue(PROPERTY_DISPATCHURLINTERNAL) >>= bDispatchUrlInternal;
                 if ( bDispatchUrlInternal )
                 {
+                    auto const shell = SfxObjectShell::GetShellFromComponent(xModel);
+                    if (shell != nullptr && shell->LinkUpdatesRefused()) {
+                        return;
+                    }
                     m_aFeatureInterception.getTransformer().parseSmartWithProtocol( aURL, INET_FILE_SCHEME );
 
                     OUString aTargetFrame;

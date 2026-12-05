@@ -2242,6 +2242,10 @@ void ODatabaseForm::submit_impl(const Reference<XControl>& Control, const css::a
         SolarMutexGuard aGuard;
         if (!isFormURLAllowed(aURLStr, xModel))
             return;
+        auto const shell = SfxObjectShell::GetShellFromComponent(xModel);
+        if (shell != nullptr && shell->LinkUpdatesRefused()) {
+            return;
+        }
     }
     Reference< XFrame >  xFrame = xModel->getCurrentController()->getFrame();
     if (!xFrame.is())
