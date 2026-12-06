@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-08-23 18:57+0000\n"
+"PO-Revision-Date: 2026-12-04 01:03+0000\n"
 "Last-Translator: Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Estonian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/et/>\n"
-"Language: \n"
+"Language: et\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.9.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -509,7 +509,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:488
 msgid "Access token is missing in initial variables."
-msgstr ""
+msgstr "Valmenduse muutujatest on puudu ligipääsu tunnusluba."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:581
 msgid ""
@@ -521,17 +521,17 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:729
 msgid "Invalid request"
-msgstr ""
+msgstr "Vigane päring"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:730
 #: src/control/Control.AIChatSidebar.ts:2924
 msgid "Invalid API key"
-msgstr ""
+msgstr "Vigane API-võti"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:731
 #: src/control/Control.AIChatSidebar.ts:2925
 msgid "API key lacks permissions"
-msgstr ""
+msgstr "API-võtmel on puudu õigused"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:734
 msgid ""
@@ -552,7 +552,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:738
 #: src/control/Control.AIChatSidebar.ts:2931
 msgid "Service temporarily unavailable"
-msgstr ""
+msgstr "Teenus pole ajutuselt saadaval"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:811
 msgid "Signature Certificate"
@@ -576,7 +576,6 @@ msgstr "Teenusepakkuja"
 #: admin/src/integrator/AdminIntegratorSettings.ts:819
 #: admin/src/integrator/AdminIntegratorSettings.ts:5082
 #: admin/src/integrator/AdminIntegratorSettings.ts:5443
-#, fuzzy
 msgid "API key"
 msgstr "API võti"
 
@@ -588,24 +587,23 @@ msgstr "Mudel"
 #: admin/src/integrator/AdminIntegratorSettings.ts:817
 #: admin/src/integrator/AdminIntegratorSettings.ts:820
 msgid "Base URL"
-msgstr ""
+msgstr "Lähteaadress"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:822
-#, fuzzy
 msgid "Image size"
 msgstr "Pildi suurus"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:823
 msgid "Request timeout"
-msgstr ""
+msgstr "Päringu aegumine"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:826
 msgid "Client ID"
-msgstr ""
+msgstr "Klienditunnus"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:827
 msgid "Secret"
-msgstr ""
+msgstr "Saladus"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:830
 msgid "In-document Screen Reader"
@@ -629,7 +627,7 @@ msgstr "Automaatne õigekirjakontroll"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:833
 msgid "Use this server's zoom settings"
-msgstr ""
+msgstr "Kasuta selle serveri suumiseadistusi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:834
 msgid "Smart Zoom"
@@ -877,19 +875,19 @@ msgstr "Brošüür paremalt vasakule"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:899
 msgid "English"
-msgstr ""
+msgstr "inglise keel"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:900
 msgid "Hungarian"
-msgstr ""
+msgstr "ungari keel"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:901
 msgid "Portuguese (Brazil)"
-msgstr ""
+msgstr "portugali keel (Brasiilia)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:902
 msgid "Russian"
-msgstr ""
+msgstr "vene keel"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1655
 msgid "Invalid JSON file"
@@ -901,11 +899,11 @@ msgstr "Viga faili lugemisel"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1668
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "See pole JSON-vormingus fail. Palun vali .json fail."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1672
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "See fail on suurem, kui 512 KB."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1684
 msgid "The file is not a cloud provider list."
@@ -989,7 +987,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1765
 msgid "Cloud providers"
-msgstr ""
+msgstr "Pilveteenuse pakkujad"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1767
 msgid ""
@@ -999,11 +997,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1773
 msgid "Upload Cloud Providers"
-msgstr ""
+msgstr "Laadi pilveteenuse pakkujad üles"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1870
 msgid "Settings are only available to signed-in users."
-msgstr ""
+msgstr "Seadistused on saadaval sisselogitud kasutajatele."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1879
 msgid "Something went wrong. Please try to refresh the page."
@@ -1117,7 +1115,7 @@ msgstr "Muuda"
 #: admin/src/integrator/AdminIntegratorSettings.ts:3224
 #: admin/src/integrator/AdminIntegratorSettings.ts:5772
 msgid "Accessibility"
-msgstr ""
+msgstr "Hõlbustus"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3231
 msgid "User interface zoom"
@@ -1162,7 +1160,7 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Versioonide ajalugu"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3468
 msgid ""
@@ -1251,9 +1249,8 @@ msgid "Use the AI provider set on the server"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3766
-#, fuzzy
 msgid "Providers"
-msgstr "Teenusepakkuja"
+msgstr "Teenusepakkujad"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3769
 msgid "Managed by your admin"
@@ -1288,7 +1285,6 @@ msgid "seconds"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3976
-#, fuzzy
 msgid "Text generation"
 msgstr "Tekstiloome"
 
@@ -1317,7 +1313,6 @@ msgid ""
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4064
-#, fuzzy
 msgid "Image generation"
 msgstr "Pildiloome"
 
@@ -1406,7 +1401,6 @@ msgid "Server URL"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5071
-#, fuzzy
 msgid "Username"
 msgstr "Kasutajanimi"
 
@@ -1469,9 +1463,8 @@ msgid "Short"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5151
-#, fuzzy
 msgid "Long"
-msgstr "Logi"
+msgstr "Pikk"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5152
 msgid "Long, with an example"
@@ -1876,9 +1869,8 @@ msgid "Center"
 msgstr ""
 
 #: src/app/HandleGroups.ts:1974 src/app/HandleGroups.ts:2115
-#, fuzzy
 msgid "Right"
-msgstr "Hele"
+msgstr "Paremal"
 
 #: src/app/HandleGroups.ts:1975
 msgid "Bottom Left"
@@ -1918,9 +1910,8 @@ msgid "Add Point"
 msgstr ""
 
 #: src/app/HandleGroups.ts:3022
-#, fuzzy
 msgid "Point"
-msgstr "Prindi"
+msgstr "Punkt"
 
 #: src/app/HandleGroups.ts:3034
 msgid "To Line"
@@ -2115,9 +2106,8 @@ msgid "Reply"
 msgstr "Vasta"
 
 #: src/canvas/sections/CommentSection.ts:345
-#, fuzzy
 msgid "comment"
-msgstr "Kommentaar"
+msgstr "kommentaar"
 
 #: src/canvas/sections/CommentSection.ts:576
 msgid "Press Ctrl + Enter to post"
@@ -3063,10 +3053,10 @@ msgid "The AI assistant"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3331
-#, fuzzy
 msgid "insert %n slide"
 msgid_plural "insert %n slides"
-msgstr[0] "Lisa kujundeid"
+msgstr[0] "lisa %n slaid"
+msgstr[1] "lisa %n slaidi"
 
 #: src/control/Control.AIChatSidebar.ts:3334
 msgid "delete %n slide"
@@ -3189,9 +3179,8 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3523
 #: src/control/CrashReportPrompt.ts:98
-#, fuzzy
 msgid "Send"
-msgstr "Saadetud"
+msgstr "Saada"
 
 #: src/control/Control.AIChatSidebar.ts:3525
 msgid "Send these cells"
@@ -3725,9 +3714,8 @@ msgid "Stop Cleanup"
 msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:934
-#, fuzzy
 msgid "Scan presentation"
-msgstr "Tühi esitlus"
+msgstr "Skaneeri esitlust"
 
 #: src/control/Control.CleanupSidebar.ts:970
 msgid "Fix all"
@@ -4055,9 +4043,8 @@ msgid "Spreadsheet template"
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:77
-#, fuzzy
 msgid "Presentation template"
-msgstr "Esitlusfailide mallid"
+msgstr "Esitluse mall"
 
 #: src/control/backstage/MyTemplatesView.tsx:78
 msgid "Drawing template"
@@ -4431,9 +4418,8 @@ msgid "See who else is editing and share the document."
 msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:115
-#, fuzzy
 msgid "The status bar"
-msgstr "Näita olekuriba"
+msgstr "Olekuriba"
 
 #: src/control/onboarding/OnboardingSteps.ts:117
 msgid ""
@@ -4455,9 +4441,8 @@ msgid "Skip"
 msgstr ""
 
 #: src/control/onboarding/Control.OnboardingTour.ts:316
-#, fuzzy
 msgid "Done"
-msgstr "Puudub"
+msgstr "Valmis"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:316
 #: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
@@ -4579,9 +4564,8 @@ msgid "Open a copy"
 msgstr ""
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "Millal?"
+msgstr "Millal"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1441
@@ -5268,9 +5252,8 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
 #: src/control/Control.Menubar.ts:1143
-#, fuzzy
 msgid "Table Styles..."
-msgstr "Tabelistiilid"
+msgstr "Tabelistiilid…"
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
 msgid "Insert Rich Text"
@@ -6633,9 +6616,8 @@ msgid "Spacing & Color"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:1629
-#, fuzzy
 msgid "Import Slides"
-msgstr "Lisa kujundeid"
+msgstr "Impordi slaide"
 
 #: src/control/Control.NotebookbarImpress.js:1637
 msgid "Update Links"
@@ -6984,14 +6966,12 @@ msgid "Close Panel"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2445
-#, fuzzy
 msgid "Collapse Presentation"
-msgstr "Sulge esitlus"
+msgstr "Ahenda esitlus"
 
 #: src/control/Control.PartsPreview.js:2445
-#, fuzzy
 msgid "Expand Presentation"
-msgstr "Lõpeta esitlus"
+msgstr "Laienda esitlust"
 
 #: src/control/Control.PartsPreview.js:2452
 msgid "Open in Panel"
@@ -7002,9 +6982,8 @@ msgid "Update Presentation"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2468
-#, fuzzy
 msgid "Unlink Presentation"
-msgstr "Tühi esitlus"
+msgstr "Eemalda esitluse link"
 
 #: src/control/Control.PartsPreview.js:2475
 msgid "Unlink Presentation & Contents"
@@ -7140,9 +7119,8 @@ msgid "Slide {0}"
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1150
-#, fuzzy
 msgid "Insert slides"
-msgstr "Lisa kujundeid"
+msgstr "Lisa slaide"
 
 #: src/control/Control.SlideImportPane.tsx:1153
 msgid "Insert section \"{0}\""
@@ -7153,14 +7131,12 @@ msgid "Insert {0} from {1}"
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1164
-#, fuzzy
 msgid "Insert 1 slide"
-msgstr "Lisa kujundeid"
+msgstr "Lisa 1 slaid"
 
 #: src/control/Control.SlideImportPane.tsx:1165
-#, fuzzy
 msgid "Insert {0} slides"
-msgstr "Lisa kujundeid"
+msgstr "Lisa {0} slaidi"
 
 #: src/control/Control.SlideImportPane.tsx:1221
 msgid "How the section goes in"
@@ -7204,9 +7180,8 @@ msgid "Inserting slides..."
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1388
-#, fuzzy
 msgid "Import slides"
-msgstr "Lisa kujundeid"
+msgstr "Impordi slaide"
 
 #: src/control/Control.SlideImportPane.tsx:1394
 #: src/control/Control.SlideImportPane.tsx:1395
@@ -7214,9 +7189,8 @@ msgid "Close slide import"
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1410
-#, fuzzy
 msgid "Add presentation…"
-msgstr "Lõpeta esitlus"
+msgstr "Lisa esitlus…"
 
 #: src/control/Control.SlideImportPane.tsx:1425
 msgid "No presentations yet"
@@ -7814,7 +7788,7 @@ msgstr ""
 
 #: src/control/Control.Tabs.js:771
 msgid "Enter a password to protect the sheet"
-msgstr ""
+msgstr "Arvutustabeli lehe kaitsmiseks sisesta salasõna"
 
 #: src/control/Control.Tabs.js:775
 msgid "Unprotect Sheet"
@@ -7822,7 +7796,7 @@ msgstr ""
 
 #: src/control/Control.Tabs.js:775
 msgid "Enter the password to unprotect the sheet"
-msgstr ""
+msgstr "Arvutustabeli lehe kaitse lõpetamiseks sisesta salasõna"
 
 #: src/control/Control.Toolbar.js:1132
 msgid ""
@@ -7887,11 +7861,11 @@ msgstr ""
 
 #: src/control/Control.UIManager.ts:3410
 msgid "Confirm password"
-msgstr ""
+msgstr "Korda salasõna"
 
 #: src/control/Control.UIManager.ts:3456
 msgid "The confirmation does not match the password"
-msgstr ""
+msgstr "Korratud ja algne salasõna ei klapi omavahel"
 
 #: src/control/Control.UIManager.ts:3678
 msgid "Copy error details"
@@ -8192,12 +8166,11 @@ msgstr ""
 
 #: src/control/Permission.js:394 src/app/Socket.ts:2893
 msgid "Wrong password provided. Please try again."
-msgstr ""
+msgstr "Vale salasõna. palun proovi uuesti."
 
 #: src/control/Permission.js:395
-#, fuzzy
 msgid "Document requires a password to edit."
-msgstr "Dokumendi avamiseks on vaja parooli."
+msgstr "Dokumendi muutmiseks on vaja salasõna."
 
 #: src/control/Permission.js:646
 msgid "Edit locally"
@@ -9195,7 +9168,7 @@ msgstr "Vali vahemik"
 
 #: src/control/jsdialog/Widget.ProgressDots.tsx:57
 msgid "Step %1 of %2"
-msgstr ""
+msgstr "Samm %1 / %2"
 
 #: src/control/jsdialog/Widget.Comment.ts:151
 msgid "reply"
@@ -9249,7 +9222,7 @@ msgstr ""
 
 #: src/app/Socket.ts:730
 msgid "The server has been disconnected."
-msgstr ""
+msgstr "Ühendus serveriga on katkestatud."
 
 #: src/app/Socket.ts:765
 msgid "Reconnecting..."
@@ -9257,27 +9230,27 @@ msgstr "Uuesti ühendamisel..."
 
 #: src/app/Socket.ts:1120
 msgid "Exported to storage"
-msgstr ""
+msgstr "Eksporditud andmeruumi"
 
 #: src/app/Socket.ts:1121
 msgid "Successfully exported: "
-msgstr ""
+msgstr "Eksportimine õnnestus: "
 
 #: src/app/Socket.ts:1288
 msgid "This document has links to external content."
-msgstr ""
+msgstr "Selles dokumendis leidub linki välisele sisule."
 
 #: src/app/Socket.ts:1289
 msgid "Allow"
-msgstr ""
+msgstr "Luba"
 
 #: src/app/Socket.ts:2207
 msgid "Server is now reachable. We have to refresh the page now."
-msgstr ""
+msgstr "Server on nüüd leitav ja me peame lehe uuesti laadima."
 
 #: src/app/Socket.ts:2210
 msgid "Server is now reachable..."
-msgstr ""
+msgstr "Server on nüüd leitav…"
 
 #: src/app/Socket.ts:2218
 msgid "RELOAD"
@@ -9317,11 +9290,11 @@ msgstr ""
 
 #: src/app/Socket.ts:2885
 msgid "Document requires password to view."
-msgstr "Dokumendi avamiseks on vaja parooli."
+msgstr "Dokumendi avamiseks on vaja salasõna."
 
 #: src/app/Socket.ts:2887
 msgid "Document requires password to modify."
-msgstr "Dokumendi muutmiseks on vaja parooli."
+msgstr "Dokumendi muutmiseks on vaja salasõna."
 
 #: src/app/Socket.ts:2889
 msgid "Hit Cancel to open in view-only mode."
@@ -9329,7 +9302,7 @@ msgstr ""
 
 #: src/app/Socket.ts:2971
 msgid "Only the document owner can change the password."
-msgstr ""
+msgstr "Vaid dokumendi omanik saab muta salasõna."
 
 #: src/app/Socket.ts:2985
 msgid "You do not have permission to edit this document."
@@ -9341,7 +9314,7 @@ msgstr ""
 
 #: src/app/Socket.ts:3070 src/app/Socket.ts:3081
 msgid "Missing Fonts"
-msgstr ""
+msgstr "Kirjatüübid on puudu"
 
 #: src/app/Socket.ts:3119
 msgid "Someone"
@@ -9626,9 +9599,8 @@ msgid "Document cannot be exported. Please try again."
 msgstr ""
 
 #: src/layer/marker/A11yTextInput.js:111
-#, fuzzy
 msgid "Slide"
-msgstr "Slaidid"
+msgstr "Slaid"
 
 #: src/layer/marker/A11yTextInput.js:335
 msgid "Comment by {0}: {1}"
@@ -9739,9 +9711,8 @@ msgid "Deletion"
 msgstr ""
 
 #: src/layer/marker/TextInput.js:627
-#, fuzzy
 msgid "Placeholder"
-msgstr "Kohatäited"
+msgstr "Kohatäija"
 
 #: src/layer/marker/TextInput.js:635
 msgid "Drop-down list"

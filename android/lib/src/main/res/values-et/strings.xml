@@ -27,4 +27,8 @@
     <string name="do_not_ask_again">Ära küsi enam uuesti</string>
     <string name="failed_to_save_file">Muudatuste salvestamine faili ei õnnestunud</string>
     <string name="all_files_access_message">Rakendus, mis seda faili jaga, ei lubanud sellesse muudatusi teha.\n\nAnna sellele rakendusele „Ligipääs kõikidele failidele“ ning sul on võimalik muuta faile nende algsetes asukohates.</string>
+    <string name="webview_too_old_title">Vajalik on WebView uuendus</string>
+    <string name="webview_too_old_message">%1$s kuvab dokumente selles seadmes leiduva WebView abil, aga selle versioon on liiga vana.\n\nPaigaldatud: %2$s, versioon %3$d\nVajalik: versioon %4$d või uuem\n\nKontrolli, kas sellele tarkvarapaketile on saadaval uuendus. Kui aga pole, siis see seade ei saa dokumentide avamiseks kasutada rakendust %1$s.</string>
+    <string name="webview_update">Kontrolli uuenduse olemasolu</string>
+    <string name="webview_too_old_close">Sulge</string>
 </resources>
