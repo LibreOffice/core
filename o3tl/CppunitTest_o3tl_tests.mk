@@ -30,6 +30,7 @@ $(eval $(call gb_CppunitTest_add_exception_objects,o3tl_tests,\
 	o3tl/qa/cow_wrapper_clients \
 	o3tl/qa/test-cow_wrapper \
 	o3tl/qa/test-enumarray \
+	o3tl/qa/test-float_int_conversion \
 	o3tl/qa/test-lru_map \
 	o3tl/qa/test-numeric \
 	o3tl/qa/test-safeint \
