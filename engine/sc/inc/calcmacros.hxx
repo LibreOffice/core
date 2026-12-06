@@ -16,12 +16,11 @@
 #define DUMP_COLUMN_STORAGE 0
 #define DUMP_PIVOT_TABLE 0
 
-#ifdef DBG_UTIL
-#undef DUMP_COLUMN_STORAGE
-#define DUMP_COLUMN_STORAGE 1
-#undef DUMP_PIVOT_TABLE
-#define DUMP_PIVOT_TABLE 1
-#endif
+//Turn this on if you want lots of column storage and pivot table output
+//#undef DUMP_COLUMN_STORAGE
+//#define DUMP_COLUMN_STORAGE 1
+//#undef DUMP_PIVOT_TABLE
+//#define DUMP_PIVOT_TABLE 1
 
 #if DUMP_PIVOT_TABLE || DEBUG_PIVOT_TABLE || \
     DUMP_COLUMN_STORAGE || DEBUG_COLUMN_STORAGE || \

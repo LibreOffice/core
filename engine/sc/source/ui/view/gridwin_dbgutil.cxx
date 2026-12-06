@@ -165,9 +165,12 @@ void ScGridWindow::dumpGraphicInformation()
 
 void ScGridWindow::dumpColumnCellStorage()
 {
+#if DUMP_PIVOT_TABLE || DUMP_COLUMN_STORAGE
     // Get the current cursor position.
     ScAddress aCurPos = mrViewData.GetCurPos();
+#endif
 
+#if DUMP_PIVOT_TABLE
     ScDocument& rDoc = mrViewData.GetDocument();
     const ScDPObject* pDP = rDoc.GetDPAtCursor(aCurPos.Col(), aCurPos.Row(), aCurPos.Tab());
     if (pDP)
@@ -177,9 +180,12 @@ void ScGridWindow::dumpColumnCellStorage()
         pDP->DumpCache();
         return;
     }
+#endif
 
+#if DUMP_COLUMN_STORAGE
     // Dump the column cell storage info.
     rDoc.DumpColumnStorage(aCurPos.Tab(), aCurPos.Col());
+#endif
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
