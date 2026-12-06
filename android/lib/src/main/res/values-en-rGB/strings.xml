@@ -28,4 +28,8 @@
     <string name="all_files_access_grant">Allow access</string>
     <string name="do_not_ask_again">Do not ask again</string>
     <string name="failed_to_save_file">Could not save the changes to the file</string>
+    <string name="webview_too_old_title">WebView update needed</string>
+    <string name="webview_too_old_message">%1$s shows documents using the WebView component of this device, but its version is too old.\n\nInstalled: %2$s, version %3$d\nRequired: version %4$d or newer\n\nCheck whether an update is available for it. If there is none, this device cannot open documents with %1$s.</string>
+    <string name="webview_update">Check for update</string>
+    <string name="webview_too_old_close">Close</string>
 </resources>
