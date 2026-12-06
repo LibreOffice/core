@@ -1,9 +1,9 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "version": 8,
+  "version": 9,
   "metadata": {
-    "timestamp": "2026-12-01T15:10:17Z",
+    "timestamp": "2026-12-06T17:22:21Z",
     "supplier": {
       "name": "Collabora Productivity Ltd.",
       "url": [
@@ -1154,96 +1154,6 @@
         "state": "not_affected",
         "justification": "code_not_reachable",
         "detail": "Only users of AES-GCM-SIV are affected. The bundled openssl is called by the engine's own crypto and hash code, by libcurl and by the bundled Python's ssl and hashlib modules. None of them uses AES-GCM-SIV. Fixed upstream in openssl 3.5.10."
-      }
-    },
-    {
-      "id": "GHSA-6688-9rhm-gjv2",
-      "references": [
-        {
-          "id": "CVE-2026-109345",
-          "source": {
-            "name": "NVD",
-            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-109345"
-          }
-        }
-      ],
-      "description": "dompurify: DOMPurify: IN_PLACE returns a force-removed rawtext root whose text carries attacker markup \u2014 pure HTML reparse executes",
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw needs IN_PLACE mode. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. Fixed in 3.4.16. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current).",
-        "justification": "requires_configuration"
-      }
-    },
-    {
-      "id": "GHSA-c6gr-qvv4-5v3f",
-      "references": [
-        {
-          "id": "CVE-2026-116802",
-          "source": {
-            "name": "NVD",
-            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-116802"
-          }
-        }
-      ],
-      "description": "dompurify: DOMPurify: SMIL attributeName=href guard is skipped when PARSER_MEDIA_TYPE is application/xhtml+xml",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "requires_configuration",
-        "detail": "The flaw needs PARSER_MEDIA_TYPE set to application/xhtml+xml. No DOMPurify call or setConfig in the browser client sets PARSER_MEDIA_TYPE, so every call parses as text/html, where the attribute name is lowercased and the guard works. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current)."
-      }
-    },
-    {
-      "id": "GHSA-cg2g-xh64-v4q7",
-      "references": [
-        {
-          "id": "CVE-2026-116804",
-          "source": {
-            "name": "NVD",
-            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-116804"
-          }
-        }
-      ],
-      "description": "dompurify: DOMPurify SAFE_FOR_TEMPLATES bypass: split template expressions survive in attached shadow root content on DOM output modes",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "requires_configuration",
-        "detail": "The flaw needs SAFE_FOR_TEMPLATES together with RETURN_DOM, RETURN_DOM_FRAGMENT or IN_PLACE. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets any of these options. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current)."
-      }
-    },
-    {
-      "id": "GHSA-mrv2-3pqr-j5jr",
-      "references": [
-        {
-          "id": "CVE-2026-116803",
-          "source": {
-            "name": "NVD",
-            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-116803"
-          }
-        }
-      ],
-      "description": "dompurify: DOMPurify IN_PLACE: hook that removes a parent or sibling leaves the detached subtree's event handlers armed",
-      "analysis": {
-        "state": "not_affected",
-        "justification": "requires_configuration",
-        "detail": "The flaw needs IN_PLACE mode and a hook that removes a parent or a sibling node. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. The two hooks the client registers, uponSanitizeAttribute and afterSanitizeAttributes, only set attributes and never remove a node. Fixed in 3.4.17. browser/package.json pins dompurify 3.4.14 (3.4.18 of 2026-11-14 is current)."
-      }
-    },
-    {
-      "id": "GHSA-p98j-92pf-mc4p",
-      "references": [
-        {
-          "id": "CVE-2026-109344",
-          "source": {
-            "name": "NVD",
-            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-109344"
-          }
-        }
-      ],
-      "description": "dompurify: DOMPurify: IN_PLACE: node-removing afterSanitize hook leaves detached subtree event handlers armed, causing DOM XSS",
-      "analysis": {
-        "state": "not_affected",
-        "detail": "The flaw needs IN_PLACE mode and a hook that removes a node. Every DOMPurify.sanitize call in the browser client passes a string and uses the returned string, and no call and no setConfig sets IN_PLACE. The two hooks the client registers, uponSanitizeAttribute and afterSanitizeAttributes, only set attributes and never remove a node. Fixed in 3.4.16.",
-        "justification": "requires_configuration"
       }
     }
   ]
