@@ -25,9 +25,10 @@ namespace Log
 Level level;
 static std::string levelName;
 
-void initialize(const std::string& name, const std::string& logLevel, const bool withColor,
-                const bool logToFile, const std::map<std::string, std::string>& config,
-                const bool logToFileUICmd, const std::map<std::string, std::string>& configUICmd)
+void initialize(const std::string& name, const std::string& logLevel, const bool /*withColor*/,
+                const bool /*logToFile*/, const std::map<std::string, std::string>& /*config*/,
+                const bool /*logToFileUICmd*/,
+                const std::map<std::string, std::string>& /*configUICmd*/)
 {
     isDebuggerPresent = IsDebuggerPresent();
 
@@ -50,7 +51,7 @@ void setThreadLocalLogLevel(const std::string& logLevel)
     setLevel(logLevel);
 }
 
-bool isEnabled(Level l, Area a)
+bool isEnabled(Level l, Area /*a*/)
 {
     if (!isDebuggerPresent)
         return false;
@@ -61,7 +62,7 @@ bool isEnabled(Level l, Area a)
     return true;
 }
 
-void log(Level l, const std::string& text)
+void log(Level /*l*/, const std::string& text)
 {
     if (!isDebuggerPresent)
         return;
@@ -104,7 +105,7 @@ void setLevel(const std::string& logLevel)
     }
 }
 
-void setDisabledAreas(const std::string &areaStr) { }
+void setDisabledAreas(const std::string& /*areaStr*/) {}
 
 Level getLevel() { return level; }
 

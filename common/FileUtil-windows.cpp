@@ -132,7 +132,7 @@ namespace FileUtil
         return std::nullopt;
     }
 
-    bool platformDependentCheckDiskSpace(const std::string& path, int64_t enoughSpace)
+    bool platformDependentCheckDiskSpace(const std::string& /*path*/, int64_t /*enoughSpace*/)
     {
         // FIXME
         return true;

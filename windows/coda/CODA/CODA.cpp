@@ -1195,7 +1195,7 @@ static void reloadAfterUnloading(int tabId)
 
 // automatic: the first start or an update ("WELCOME auto"), as opposed to Help > Latest
 // Updates ("WELCOME").
-static void do_welcome_handling_things(DocumentTab& data, [[maybe_unused]] bool automatic)
+static void do_welcome_handling_things(DocumentTab& /*data*/, [[maybe_unused]] bool automatic)
 {
 #if ENABLE_DEBUG
     // A debug build opens the slideshow only from the menu.
@@ -1229,7 +1229,8 @@ static void enter_full_screen(WindowState& data, HMONITOR monitor, bool saveRest
     style &= ~(WS_OVERLAPPEDWINDOW);
     SetWindowLong(data.hWnd, GWL_STYLE, style);
 
-    MONITORINFO monitorInfo = { sizeof(monitorInfo) };
+    MONITORINFO monitorInfo{};
+    monitorInfo.cbSize = sizeof(monitorInfo);
     GetMonitorInfo(monitor, &monitorInfo);
 
     // Resize window to fill the entire monitor
@@ -1307,7 +1308,8 @@ static void do_print(int appDocId)
                         "{\"ExportFormFields\":{\"type\":\"boolean\",\"value\":\"false\"},"
                         "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}");
 
-    STARTUPINFOW startupInfo{ sizeof(STARTUPINFOW) };
+    STARTUPINFOW startupInfo{};
+    startupInfo.cb = sizeof(startupInfo);
     PROCESS_INFORMATION processInformation;
 
     if (!CreateProcessW(
@@ -1675,7 +1677,8 @@ typedef std::vector<MonitorInfo> Monitors;
 
 BOOL monitorEnum(HMONITOR monitor, HDC, LPRECT, LPARAM data)
 {
-    MONITORINFO monitorInfo = { sizeof(monitorInfo) };
+    MONITORINFO monitorInfo{};
+    monitorInfo.cbSize = sizeof(monitorInfo);
     GetMonitorInfo(monitor, &monitorInfo);
 
     Monitors& monitors = *reinterpret_cast<Monitors*>(data);
@@ -2858,7 +2861,7 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
                 tab->webView->ExecuteScript(
                     Util::string_to_wide_string(std::string((char*)wParam)).c_str(),
                     Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(
-                        [](HRESULT errorCode, LPCWSTR resultObjectAsJson) -> HRESULT
+                        [](HRESULT /*errorCode*/, LPCWSTR /*resultObjectAsJson*/) -> HRESULT
                         {
                             // LOG_TRC(Util::wide_string_to_string(resultObjectAsJson));
                             return S_OK;
@@ -3271,7 +3274,7 @@ static HRESULT respondWithoutBody(ICoreWebView2Environment* env,
 }
 
 static HRESULT webResourceRequestedHandler(ICoreWebView2Environment* env,
-                                           ICoreWebView2* sender,
+                                           ICoreWebView2* /*sender*/,
                                            ICoreWebView2WebResourceRequestedEventArgs* args)
 {
     wil::com_ptr<ICoreWebView2WebResourceRequest> request;
@@ -3734,7 +3737,7 @@ static void withWebView2Environment(std::function<void(ICoreWebView2Environment*
         (Util::string_to_wide_string(localAppData) + L"\\UDF").c_str(),
         options.Get(),
         Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
-            [](HRESULT result, ICoreWebView2Environment* env) -> HRESULT
+            [](HRESULT /*result*/, ICoreWebView2Environment* env) -> HRESULT
             {
                 if (!env)
                     fatal("CreateCoreWebView2EnvironmentWithOptions() gave us no environment");
@@ -3967,7 +3970,8 @@ static int noticeDontShowAgainWidth(HWND notice) {
 // font at the notice's DPI, and gives the height it takes:
 static int placeNotice(HWND notice, RECT const & bounds) {
     UINT const dpi = GetDpiForWindow(notice);
-    NONCLIENTMETRICSW metrics = {sizeof(NONCLIENTMETRICSW)};
+    NONCLIENTMETRICSW metrics{};
+    metrics.cbSize = sizeof(metrics);
     HFONT font = nullptr;
     if (SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi)) {
         font = CreateFontIndirectW(&metrics.lfMessageFont);
@@ -4464,7 +4468,8 @@ static void showHoverCard()
         DeleteObject(borderBrush);
     }
 
-    NONCLIENTMETRICSW metrics = { sizeof(NONCLIENTMETRICSW) };
+    NONCLIENTMETRICSW metrics{};
+    metrics.cbSize = sizeof(metrics);
     LOGFONTW logFont = {};
     if (SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi))
         logFont = metrics.lfMessageFont;
@@ -4550,7 +4555,8 @@ static void showHoverCard()
     POINT position = { hoverCard.rightToLeft ? hoverCard.position.x - cardWidth
                                              : hoverCard.position.x,
                        hoverCard.position.y + scaled(HOVER_CARD_GAP) };
-    MONITORINFO monitor = { sizeof(MONITORINFO) };
+    MONITORINFO monitor{};
+    monitor.cbSize = sizeof(monitor);
     if (GetMonitorInfoW(MonitorFromPoint(hoverCard.position, MONITOR_DEFAULTTONEAREST), &monitor))
         position.x = std::max(monitor.rcWork.left,
                               std::min(position.x, monitor.rcWork.right - cardWidth));
@@ -5436,7 +5442,7 @@ static void createTabStrip(WindowState& window)
             env->CreateCoreWebView2Controller(
                 hWnd,
                 Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
-                    [hWnd](HRESULT result, ICoreWebView2Controller* controller) -> HRESULT
+                    [hWnd](HRESULT /*result*/, ICoreWebView2Controller* controller) -> HRESULT
                     {
                         WindowState* window = findWindow(hWnd);
                         if (!controller || !window)
@@ -5477,7 +5483,7 @@ static void createTabStrip(WindowState& window)
                         EventRegistrationToken token;
                         webView->add_WebMessageReceived(
                             Microsoft::WRL::Callback<ICoreWebView2WebMessageReceivedEventHandler>(
-                                [hWnd](ICoreWebView2* sender,
+                                [hWnd](ICoreWebView2* /*sender*/,
                                        ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT
                                 {
                                     WindowState* window = findWindow(hWnd);
@@ -5506,8 +5512,8 @@ static void createTabStrip(WindowState& window)
                         if (auto stripWebView2 = window->stripWebView.try_query<ICoreWebView2_2>())
                             stripWebView2->add_DOMContentLoaded(
                                 Microsoft::WRL::Callback<ICoreWebView2DOMContentLoadedEventHandler>(
-                                    [hWnd](ICoreWebView2* sender,
-                                           ICoreWebView2DOMContentLoadedEventArgs* args) -> HRESULT
+                                    [hWnd](ICoreWebView2* /*sender*/,
+                                           ICoreWebView2DOMContentLoadedEventArgs* /*args*/) -> HRESULT
                                     {
                                         WindowState* stripWindow = findWindow(hWnd);
                                         if (stripWindow && !stripWindow->stripHasContent)
@@ -5577,7 +5583,7 @@ static void createDocumentView(int tabId)
             env->CreateCoreWebView2Controller(
                 tab->hWnd,
                 Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
-                    [tabId, env](HRESULT result, ICoreWebView2Controller* controller) -> HRESULT
+                    [tabId, env](HRESULT /*result*/, ICoreWebView2Controller* controller) -> HRESULT
                     {
                         DocumentTab* data = findTab(tabId);
                         if (!controller || !data)
@@ -5650,8 +5656,8 @@ static void createDocumentView(int tabId)
                         if (auto webView2 = data->webView.try_query<ICoreWebView2_2>())
                             webView2->add_DOMContentLoaded(
                                 Microsoft::WRL::Callback<ICoreWebView2DOMContentLoadedEventHandler>(
-                                    [showWhenReady](ICoreWebView2* sender,
-                                                    ICoreWebView2DOMContentLoadedEventArgs* args)
+                                    [showWhenReady](ICoreWebView2* /*sender*/,
+                                                    ICoreWebView2DOMContentLoadedEventArgs* /*args*/)
                                         -> HRESULT
                                     {
                                         showWhenReady();
@@ -5662,8 +5668,8 @@ static void createDocumentView(int tabId)
 
                         webView->add_NavigationCompleted(
                             Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>(
-                                [showWhenReady](ICoreWebView2* sender,
-                                                ICoreWebView2NavigationCompletedEventArgs* args)
+                                [showWhenReady](ICoreWebView2* /*sender*/,
+                                                ICoreWebView2NavigationCompletedEventArgs* /*args*/)
                                     -> HRESULT
                                 {
                                     showWhenReady();
@@ -5742,7 +5748,7 @@ static void createDocumentView(int tabId)
                             Microsoft::WRL::Callback<
                                 ICoreWebView2WebMessageReceivedEventHandler>(
                                 [tabId](
-                                    ICoreWebView2* webView,
+                                    ICoreWebView2* /*webView*/,
                                     ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT
                                 {
                                     DocumentTab* tab = findTab(tabId);
@@ -5759,7 +5765,7 @@ static void createDocumentView(int tabId)
 
                         webView->add_ContainsFullScreenElementChanged(
                             Microsoft::WRL::Callback<ICoreWebView2ContainsFullScreenElementChangedEventHandler>(
-                                [tabId](ICoreWebView2* sender, IUnknown* args) -> HRESULT
+                                [tabId](ICoreWebView2* sender, IUnknown* /*args*/) -> HRESULT
                                 {
                                     DocumentTab* tab = findTab(tabId);
                                     WindowState* window = tab ? findWindow(tab->hWnd) : nullptr;
@@ -5784,7 +5790,7 @@ static void createDocumentView(int tabId)
                         // of use at: https://github.com/MicrosoftEdge/WebView2Feedback/discussions/4501#discussioncomment-9215801
                         webView->add_NewWindowRequested(
                             Microsoft::WRL::Callback<ICoreWebView2NewWindowRequestedEventHandler>(
-                                [env, tabId](ICoreWebView2* sender, ICoreWebView2NewWindowRequestedEventArgs* args)
+                                [env, tabId](ICoreWebView2* /*sender*/, ICoreWebView2NewWindowRequestedEventArgs* args)
                                 {
                                     DocumentTab* data = findTab(tabId);
                                     if (!data)
@@ -5794,7 +5800,8 @@ static void createDocumentView(int tabId)
                                     args->GetDeferral(&deferral);
 
                                     HMONITOR hMonitor = MonitorFromWindow(data->hWnd, MONITOR_DEFAULTTONEAREST);
-                                    MONITORINFO monitorInfo = { sizeof(monitorInfo) };
+                                    MONITORINFO monitorInfo{};
+                                    monitorInfo.cbSize = sizeof(monitorInfo);
                                     GetMonitorInfo(hMonitor, &monitorInfo);
                                     const RECT& area = monitorInfo.rcWork;
                                     int areaWidth = area.right - area.left;
@@ -5829,7 +5836,7 @@ static void createDocumentView(int tabId)
                                         data->hConsoleWnd,
                                         Microsoft::WRL::Callback<
                                             ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
-                                            [consoleTabId, tabId, args, deferral](HRESULT result, ICoreWebView2Controller* controller) -> HRESULT
+                                            [consoleTabId, tabId, args, deferral](HRESULT /*result*/, ICoreWebView2Controller* controller) -> HRESULT
                                             {
                                                 DocumentTab* consoleData = findTab(consoleTabId);
                                                 DocumentTab* presenting = findTab(tabId);
@@ -5842,7 +5849,7 @@ static void createDocumentView(int tabId)
 
                                                 webView->add_WindowCloseRequested(
                                                     Microsoft::WRL::Callback<ICoreWebView2WindowCloseRequestedEventHandler>(
-                                                        [consoleTabId](ICoreWebView2* sender, IUnknown* args)
+                                                        [consoleTabId](ICoreWebView2* /*sender*/, IUnknown* /*args*/)
                                                         {
                                                             DocumentTab* consoleData = findTab(consoleTabId);
                                                             if (consoleData)
@@ -7476,13 +7483,15 @@ static void openSignInWindow(DocumentTab& account, const std::wstring& address)
     }
 
     const int accountTabId = account.tabId;
-    SetWindowLongPtrW(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(new SignInWindow{ accountTabId }));
+    SetWindowLongPtrW(hWnd, GWLP_USERDATA,
+                      reinterpret_cast<LONG_PTR>(new SignInWindow{ accountTabId, nullptr, false }));
     account.signInWnd = hWnd;
     applyTitleBarTheme(hWnd);
 
     // A minimized account window sits at -32000, so the sign-in window
     // takes its restored place.
-    WINDOWPLACEMENT placement = { sizeof(placement) };
+    WINDOWPLACEMENT placement{};
+    placement.length = sizeof(placement);
     GetWindowPlacement(account.hWnd, &placement);
     placement.flags = 0;
     placement.showCmd = SW_SHOWNORMAL;
@@ -7646,7 +7655,8 @@ static void placeLoginCover(DocumentTab& account, const RECT& bounds)
     const UINT dpi = GetDpiForWindow(account.hWnd);
     if (dpi != account.loginCoverDpi)
     {
-        NONCLIENTMETRICSW metrics = { sizeof(metrics) };
+        NONCLIENTMETRICSW metrics{};
+        metrics.cbSize = sizeof(metrics);
         const BOOL hasMetrics = SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi);
         if (hasMetrics)
         {
@@ -7865,7 +7875,8 @@ static void showLoginDialog(const LoginRequest& request)
 
     const std::wstring caption = fillPlaceholders(translate("QObject", "Sign in - %1"), { host });
 
-    CREDUI_INFOW info = { sizeof(info) };
+    CREDUI_INFOW info{};
+    info.cbSize = sizeof(info);
     info.hwndParent = account->hWnd;
     info.pszCaptionText = caption.c_str();
     info.pszMessageText = message.c_str();
@@ -8522,7 +8533,7 @@ HttpResult winHttpRequest(const wchar_t* verb, const std::string& url,
                           const std::string& authHeader, const std::string& body,
                           int timeoutSeconds, const HttpLimits& limits = HttpLimits())
 {
-    HttpResult result{ ai::HttpConnectFailed, std::string() };
+    HttpResult result{ ai::HttpConnectFailed, std::string(), std::string() };
 
     const std::wstring wideUrl = Util::string_to_wide_string(url);
     URL_COMPONENTS components;
@@ -8686,7 +8697,7 @@ HttpResult winHttpGetWithinSite(const std::string& site, std::string address, in
         if (std::chrono::steady_clock::now() >= limits.deadline)
         {
             LOG_WRN("A request stopped: it ran past its deadline");
-            return HttpResult{ ai::HttpNoResponse, std::string() };
+            return HttpResult{ ai::HttpNoResponse, std::string(), std::string() };
         }
 
         // A request that starts close to the deadline gets only the time left for each step.
@@ -8704,18 +8715,18 @@ HttpResult winHttpGetWithinSite(const std::string& site, std::string address, in
         catch (const Poco::SyntaxException&)
         {
             LOG_WRN("A request stopped: its redirect is not a valid URI");
-            return HttpResult{ ai::HttpNoResponse, std::string() };
+            return HttpResult{ ai::HttpNoResponse, std::string(), std::string() };
         }
 
         if (!Uri::isWithinSite(site, address))
         {
             LOG_WRN("A request stopped: it redirects to another site");
-            return HttpResult{ ai::HttpNoResponse, std::string() };
+            return HttpResult{ ai::HttpNoResponse, std::string(), std::string() };
         }
     }
 
     LOG_WRN("A request stopped: it redirects too many times");
-    return HttpResult{ ai::HttpNoResponse, std::string() };
+    return HttpResult{ ai::HttpNoResponse, std::string(), std::string() };
 }
 
 // Register the AI chat HTTP transport. AIChatSession reaches the provider
@@ -10692,7 +10703,8 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     {
         // The class of the transparent window that catches drops over the web view. It shows
         // nothing of its own, so it needs no window procedure or icon.
-        WNDCLASSEXW wcex = { sizeof(WNDCLASSEXW) };
+        WNDCLASSEXW wcex{};
+        wcex.cbSize = sizeof(wcex);
 
         wcex.lpfnWndProc = DefWindowProcW;
         wcex.hInstance = hInstance;
@@ -10705,7 +10717,8 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     }
 
     {
-        WNDCLASSEXW wcex = { sizeof(WNDCLASSEXW) };
+        WNDCLASSEXW wcex{};
+        wcex.cbSize = sizeof(wcex);
 
         // A drop shadow, as on the tooltips of the system.
         wcex.style = CS_DROPSHADOW;
@@ -10719,7 +10732,8 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     }
 
     {
-        WNDCLASSEXW wcex = { sizeof(WNDCLASSEXW) };
+        WNDCLASSEXW wcex{};
+        wcex.cbSize = sizeof(wcex);
 
         wcex.lpfnWndProc = NoticeWndProc;
         wcex.hInstance = hInstance;
@@ -10732,7 +10746,8 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     }
 
     {
-        WNDCLASSEXW wcex = { sizeof(WNDCLASSEXW) };
+        WNDCLASSEXW wcex{};
+        wcex.cbSize = sizeof(wcex);
 
         wcex.lpfnWndProc = SignInWndProc;
         wcex.hInstance = hInstance;

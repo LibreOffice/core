@@ -2631,7 +2631,7 @@ std::string ChildSession::getJailDocRoot() const
     return jailDoc;
 }
 
-bool ChildSession::downloadAs(const StringVector& tokens)
+bool ChildSession::downloadAs([[maybe_unused]] const StringVector& tokens)
 {
 #ifdef IOS
     NSLog(@"We should never come here, aborting");
