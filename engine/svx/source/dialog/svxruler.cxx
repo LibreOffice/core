@@ -43,6 +43,7 @@
 #include <editeng/protitem.hxx>
 #include <osl/diagnose.h>
 #include <rtl/math.hxx>
+#include <o3tl/safeint.hxx>
 #include <o3tl/string_view.hxx>
 #include <svl/itemset.hxx>
 #include <COKit/COKitTypes.hxx>
@@ -185,7 +186,6 @@ SvxRuler::SvxRuler(
     m_nDragType(SvxRulerDragFlags::NONE),
     m_nDefTabType(RULER_TAB_LEFT),
     m_nTabCount(0),
-    m_nTabBufSize(0),
     m_lDefTabDist(50),
     m_lTabPos(-1),
     mpBorders(1), // due to one column tables
@@ -1055,11 +1055,11 @@ void SvxRuler::UpdateTabs()
                     ? 0
                     : static_cast<sal_uInt16>( (lRightIndent - lPosPixel) / nDefTabDist );
 
-        if(mxTabStopItem->Count() + TAB_GAP + nDefTabBuf > m_nTabBufSize)
+        const size_t nTabsNeeded = mxTabStopItem->Count() + TAB_GAP + nDefTabBuf;
+        if (nTabsNeeded > mpTabs.size())
         {
             // 10 (GAP) in stock
-            m_nTabBufSize = mxTabStopItem->Count() + TAB_GAP + nDefTabBuf + GAP;
-            mpTabs.resize(m_nTabBufSize);
+            mpTabs.resize(nTabsNeeded + GAP);
         }
 
         m_nTabCount = 0;
@@ -1111,7 +1111,7 @@ void SvxRuler::UpdateTabs()
             ++m_nTabCount;
         }
         SetTabs(m_nTabCount, mpTabs.data() + TAB_GAP);
-        DBG_ASSERT(m_nTabCount + TAB_GAP <= m_nTabBufSize, "BufferSize too small");
+        assert(o3tl::make_unsigned(m_nTabCount + TAB_GAP) <= mpTabs.size() && "BufferSize too small");
     }
     else
     {
