@@ -22,6 +22,7 @@
 #include <com/sun/star/util/URLTransformer.hpp>
 
 #include <editeng/editids.hrc>
+#include <editeng/colritem.hxx>
 #include <editeng/eeitem.hxx>
 #include <editeng/shdditem.hxx>
 #include <editeng/fontitem.hxx>
@@ -101,6 +102,7 @@
 #include <svx/fillbitmaplink.hxx>
 #include <svx/xbtmpit.hxx>
 #include <svx/xdef.hxx>
+#include <charfmt.hxx>
 #include <chosenlinkfiles.hxx>
 #include <ndole.hxx>
 #include <ndtxt.hxx>
@@ -7644,6 +7646,170 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTypingWrapsLongWordInRtlParagraph
     CPPUNIT_ASSERT_EQUAL(u"MaLoremhttps://example.commmmm"_ustr, pTextNode->GetText());
     xmlDocUniquePtr pXmlDoc = parseLayoutDump();
     assertXPath(pXmlDoc, "/root/page[1]/body/txt[1]/SwParaPortion/SwLineLayout", 2);
+}
+
+namespace
+{
+// Fixture for a Writer document with one numbered paragraph "Aaa Bbb", whose second word is bold.
+class NumberLabelSelectionTest : public SwTiledRenderingTest
+{
+protected:
+    // Creates the document. When bColorLabel is true, the character style of the number label
+    // gets a light red font color. Otherwise the label keeps its default character style, which
+    // sets no attribute.
+    void createNumberedParagraph(bool bColorLabel)
+    {
+        m_pXTextDocument = createDoc();
+        m_pWrtShell = getSwDocShell()->GetWrtShell();
+        m_pWrtShell->Insert(u"Aaa Bbb"_ustr);
+        dispatchCommand(mxComponent, u".uno:DefaultNumbering"_ustr, {});
+        const SwNumRule* pNumRule = m_pWrtShell->GetNumRuleAtCurrCursorPos();
+        CPPUNIT_ASSERT(pNumRule);
+        if (bColorLabel)
+        {
+            SwCharFormat* pLabelFormat
+                = m_pWrtShell->FindCharFormatByName(UIName(pNumRule->Get(0).GetCharFormatName()));
+            CPPUNIT_ASSERT(pLabelFormat);
+            pLabelFormat->SetFormatAttr(SvxColorItem(COL_LIGHTRED, RES_CHRATR_COLOR));
+        }
+        m_pWrtShell->SttPara();
+        m_aLabel = Point(m_pWrtShell->GetCharRect().Left() - 300,
+                         m_pWrtShell->GetCharRect().Center().Y());
+        m_pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 5, /*bBasicCall=*/false);
+        m_aWord = m_pWrtShell->GetCharRect().Center();
+        m_pWrtShell->SelWrd();
+        dispatchCommand(mxComponent, u".uno:Bold"_ustr, {});
+        Scheduler::ProcessEventsToIdle();
+    }
+
+    void click(const Point& rPos, int nCount, int nModifier)
+    {
+        for (int i = 1; i <= nCount; ++i)
+        {
+            m_pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, rPos.getX(),
+                                             rPos.getY(), i, MOUSE_LEFT, nModifier);
+            m_pXTextDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, rPos.getX(),
+                                             rPos.getY(), i, MOUSE_LEFT, nModifier);
+            Scheduler::ProcessEventsToIdle();
+        }
+    }
+
+    // The user double-clicks "Bbb", then Ctrl+clicks the number label. The word stays selected
+    // and a second cursor is added in front of the label.
+    void selectWordThenAddLabel()
+    {
+        click(m_aWord, 2, 0);
+        CPPUNIT_ASSERT_EQUAL(u"Bbb"_ustr, m_pWrtShell->GetSelText());
+        click(m_aLabel, 1, KEY_MOD1);
+        checkWordAndLabelSelected();
+    }
+
+    // Reads the character attributes of a selection whose ring starts with the selected "Bbb" and
+    // goes on with a cursor in front of the number label. A cursor that the user puts in front of
+    // a label is always the current cursor, which comes first in the ring, so the test adds the
+    // second cursor to the ring itself.
+    void getAttributesWithWordFirstInRing(SfxItemSet& rSet)
+    {
+        m_pWrtShell->ClearMark();
+        m_pWrtShell->SttPara();
+        SwPaM* pLabel = m_pWrtShell->CreateCursor();
+        pLabel->SetInFrontOfLabel_(true);
+        SwPaM* pWord = m_pWrtShell->GetCursor();
+        pWord->SetMark();
+        pWord->GetMark()->SetContent(4);
+        pWord->GetPoint()->SetContent(7);
+        CPPUNIT_ASSERT_EQUAL(u"Bbb"_ustr, pWord->GetText());
+        CPPUNIT_ASSERT_EQUAL(pLabel, pWord->GetNext());
+        CPPUNIT_ASSERT_EQUAL(pWord, pLabel->GetNext());
+        m_pWrtShell->GetCurAttr(rSet);
+    }
+
+    void checkWordAndLabelSelected()
+    {
+        SwPaM* pCursor = m_pWrtShell->GetCursor();
+        CPPUNIT_ASSERT(pCursor->IsMultiSelection());
+        bool bInFrontOfLabel = false;
+        bool bWordSelected = false;
+        for (const SwPaM& rPaM : pCursor->GetRingContainer())
+        {
+            bInFrontOfLabel |= rPaM.IsInFrontOfLabel();
+            bWordSelected |= rPaM.GetText() == "Bbb";
+        }
+        CPPUNIT_ASSERT(bInFrontOfLabel);
+        CPPUNIT_ASSERT(bWordSelected);
+    }
+
+    void checkSelectionWeightIsBold(const SfxItemSet& rSet)
+    {
+        CPPUNIT_ASSERT_EQUAL(SfxItemState::SET, rSet.GetItemState(RES_CHRATR_WEIGHT));
+        CPPUNIT_ASSERT_EQUAL(WEIGHT_BOLD, rSet.Get(RES_CHRATR_WEIGHT).GetWeight());
+    }
+
+    SwXTextDocument* m_pXTextDocument = nullptr;
+    SwWrtShell* m_pWrtShell = nullptr;
+    Point m_aLabel;
+    Point m_aWord;
+};
+}
+
+CPPUNIT_TEST_FIXTURE(NumberLabelSelectionTest, testSelectionWithAddedLabelShowsWordAndLabelStyle)
+{
+    // Given a numbered paragraph whose label character style sets a font color:
+    createNumberedParagraph(/*bColorLabel=*/true);
+
+    // When the user selects the bold word and then adds the number label to the selection:
+    selectWordThenAddLabel();
+
+    // Then the toolbar shows the word as bold and the color of the label style:
+    // Without the fix in place, this test would have failed with an assertion, because the
+    // attributes of the word were read into the set that already held those of the label.
+    SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END - 1> aSet(m_pWrtShell->GetAttrPool());
+    m_pWrtShell->GetCurAttr(aSet);
+    checkSelectionWeightIsBold(aSet);
+    CPPUNIT_ASSERT_EQUAL(COL_LIGHTRED, aSet.Get(RES_CHRATR_COLOR).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(NumberLabelSelectionTest, testSelectionWithWordFirstShowsWordAndLabelStyle)
+{
+    // Given a numbered paragraph whose label character style sets a font color:
+    createNumberedParagraph(/*bColorLabel=*/true);
+
+    // When the attributes of a selection are read whose first part is the bold word and whose
+    // second part is a cursor in front of the label:
+    SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END - 1> aSet(m_pWrtShell->GetAttrPool());
+    getAttributesWithWordFirstInRing(aSet);
+
+    // Then they are the same as with the cursor in front of the label first:
+    checkSelectionWeightIsBold(aSet);
+    CPPUNIT_ASSERT_EQUAL(COL_LIGHTRED, aSet.Get(RES_CHRATR_COLOR).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(NumberLabelSelectionTest, testSelectionWithAddedDefaultLabelShowsWord)
+{
+    // Given a numbered paragraph whose label has the default character style:
+    createNumberedParagraph(/*bColorLabel=*/false);
+
+    // When the user selects the bold word and then adds the number label to the selection:
+    selectWordThenAddLabel();
+
+    // Then the toolbar shows the formatting of the word, because the label style sets nothing:
+    SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END - 1> aSet(m_pWrtShell->GetAttrPool());
+    m_pWrtShell->GetCurAttr(aSet);
+    checkSelectionWeightIsBold(aSet);
+}
+
+CPPUNIT_TEST_FIXTURE(NumberLabelSelectionTest, testSelectionWithWordFirstAndDefaultLabelShowsWord)
+{
+    // Given a numbered paragraph whose label has the default character style:
+    createNumberedParagraph(/*bColorLabel=*/false);
+
+    // When the attributes of a selection are read whose first part is the bold word and whose
+    // second part is a cursor in front of the label:
+    SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END - 1> aSet(m_pWrtShell->GetAttrPool());
+    getAttributesWithWordFirstInRing(aSet);
+
+    // Then they are the formatting of the word:
+    checkSelectionWeightIsBold(aSet);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

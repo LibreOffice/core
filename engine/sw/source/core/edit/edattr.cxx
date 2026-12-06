@@ -18,6 +18,7 @@
  */
 
 #include <memory>
+#include <optional>
 #include <hintids.hxx>
 #include <editeng/tstpitem.hxx>
 #include <editeng/lrspitem.hxx>
@@ -68,6 +69,9 @@ bool SwEditShell::GetPaMAttr( SwPaM* pPaM, SfxItemSet& rSet,
 
     SfxItemSet aSet( *rSet.GetPool(), rSet.GetRanges() );
     SfxItemSet *pSet = &rSet;
+    // The attributes of the character styles of the numbering labels that cursors are in front of.
+    // They are put over the attributes of the rest of the selection after the loop.
+    std::optional<SfxItemSet> oLabelSet;
 
     for(SwPaM& rCurrentPaM : pPaM->GetRingContainer())
     {
@@ -98,7 +102,11 @@ bool SwEditShell::GetPaMAttr( SwPaM* pPaM, SfxItemSet& rSet,
                         GetDoc()->FindCharFormatByName(aCharFormatName);
 
                     if (pCharFormat)
-                        rSet.Put(pCharFormat->GetAttrSet());
+                    {
+                        if (!oLabelSet)
+                            oLabelSet.emplace(*rSet.GetPool(), rSet.GetRanges());
+                        oLabelSet->Put(pCharFormat->GetAttrSet());
+                    }
                 }
             }
 
@@ -163,6 +171,9 @@ bool SwEditShell::GetPaMAttr( SwPaM* pPaM, SfxItemSet& rSet,
         }
 
     }
+
+    if (oLabelSet)
+        rSet.Put(*oLabelSet);
 
     return true;
 }
