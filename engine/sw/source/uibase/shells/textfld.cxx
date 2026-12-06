@@ -1407,6 +1407,11 @@ FIELD_INSERT:
                 if (bChangePageDesc)
                     rSh.ChgPageDesc(nPageDescIndex, aNewDesc);
 
+                // The number is inserted at a single cursor position in the header or footer, so
+                // the user's selection is reduced to its cursor here. Pop gives it back at the end.
+                rSh.KillPams();
+                rSh.ClearMark();
+
                 // Go to the header or footer insert position
                 bool bInHF = false;
                 bool bSkipMirror = true;

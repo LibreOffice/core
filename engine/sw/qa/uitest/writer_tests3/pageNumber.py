@@ -8,7 +8,7 @@
 #
 
 from uitest.framework import UITestCase
-from uitest.uihelper.common import get_state_as_dict, select_by_text
+from uitest.uihelper.common import get_state_as_dict, select_by_text, type_text
 
 class PageNumberWizard(UITestCase):
 
@@ -168,5 +168,24 @@ class PageNumberWizard(UITestCase):
             # AssertionError: 'ALL' != 'MIRRORED'
             xStandardStyle = document.StyleFamilies.PageStyles.Standard
             self.assertEqual("ALL", xStandardStyle.PageStyleLayout.value)
+
+    def test_selected_text_stays_in_the_body(self):
+        with self.ui_test.create_doc_in_start_center("writer") as document:
+
+            xWriterEdit = self.xUITest.getTopFocusWindow().getChild("writer_edit")
+            type_text(xWriterEdit, "Hello world")
+            self.xUITest.executeCommand(".uno:SelectAll")
+
+            # The page number goes to the footer, wherever the selection is.
+            with self.ui_test.execute_dialog_through_command(".uno:PageNumberWizard") as xDialog:
+                xPositionCombo = xDialog.getChild("positionCombo")
+                self.assertEqual("Bottom of page (Footer)", get_state_as_dict(xPositionCombo)["SelectEntryText"])
+
+            # The body text and its selection stay as they were.
+            # Without the fix in place, the cursor could not move into the footer while the
+            # selection was still there, and a debug build aborted.
+            self.assertEqual("1", document.StyleFamilies.PageStyles.Standard.FooterText.String)
+            self.assertEqual("Hello world", document.Text.String)
+            self.assertEqual("Hello world", document.CurrentController.Selection.getByIndex(0).String)
 
 # vim: set shiftwidth=4 softtabstop=4 expandtab:
