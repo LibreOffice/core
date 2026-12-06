@@ -8,17 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-11-19 14:54+0000\n"
+"PO-Revision-Date: 2026-12-05 16:46+0000\n"
 "Last-Translator: Milo Ivir <milotype@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hr/>\n"
-"Language: \n"
+"Language: hr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -2362,7 +2362,7 @@ msgstr "„Slow Proxy”"
 
 #: src/control/Control.AboutDialog.ts:306
 msgid "Copy all version information in English"
-msgstr "Kopiraj sve informacije o verziji na engleskom jeziku"
+msgstr "Kopiraj sve podatke verzije na engleskom jeziku"
 
 #: src/control/Control.AboutDialog.ts:425
 msgid "Version information has been copied"
@@ -4634,16 +4634,15 @@ msgstr "Preuzimanje nije uspjelo"
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
 msgid "Delete history"
-msgstr ""
+msgstr "Izbriši povijest"
 
 #: src/control/Control.VersionHistory.js:94
 msgid "Open a copy"
-msgstr ""
+msgstr "Otvori kopiju"
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "Kada?"
+msgstr "Kada"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1441
@@ -5141,9 +5140,8 @@ msgid "Language"
 msgstr "Jezik"
 
 #: src/control/Control.Mention.ts:193
-#, fuzzy
 msgid "No search results found"
-msgstr "Nije pronađen nijedan rezultat!"
+msgstr "Nije pronađen nijedan rezultat"
 
 #: src/control/Control.Menubar.ts:57
 msgid "PDF Document (.pdf) as..."
@@ -5335,9 +5333,8 @@ msgstr "Postavke za citate"
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
 #: src/control/Control.Menubar.ts:1143
-#, fuzzy
 msgid "Table Styles..."
-msgstr "Stilovi tablica"
+msgstr "Stilovi tablica …"
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
 msgid "Insert Rich Text"
@@ -6138,7 +6135,7 @@ msgstr "Slika"
 #: src/control/Control.NotebookbarWriter.js:128
 #: src/layer/marker/TextInput.js:654
 msgid "Chart"
-msgstr "Dijagram"
+msgstr "Grafikon"
 
 #: src/control/Control.NotebookbarCalc.js:101
 #: src/control/Control.NotebookbarDraw.js:129
@@ -8506,7 +8503,7 @@ msgstr "Naslov, 6 sadržaj"
 
 #: src/control/Styles.js:31 src/control/jsdialog/Definitions.Menu.ts:2306
 msgid "Vertical Title, Text, Chart"
-msgstr "Okomiti naslov, tekst, dijagram"
+msgstr "Okomiti naslov, tekst, grafikon"
 
 #: src/control/Styles.js:32 src/control/jsdialog/Definitions.Menu.ts:2307
 msgid "Vertical Title, Vertical Text"
@@ -10063,9 +10060,8 @@ msgid "Last saved:"
 msgstr "Zadnji put spremljeno:"
 
 #: src/map/Map.js:1176
-#, fuzzy
 msgid "Please wait..."
-msgstr "Pričekaj!"
+msgstr "Pričekaj …"
 
 #: src/map/handler/Map.Feedback.js:102
 msgid "Please send us your feedback"
@@ -10118,9 +10114,8 @@ msgstr "Prazna dijaprojekcija"
 
 #: src/map/handler/Map.SlideShow.js:60
 #: src/slideshow/SlideShowPresenter.ts:1461
-#, fuzzy
 msgid "All slides are hidden."
-msgstr "Svi slajdovi su skriveni!"
+msgstr "Svi slajdovi su skriveni."
 
 #: src/map/handler/Map.SlideShow.js:175
 #: src/slideshow/SlideShowPresenter.ts:1488

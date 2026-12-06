@@ -28,4 +28,7 @@
     <string name="all_files_access_grant">Dopusti pristup</string>
     <string name="do_not_ask_again">Nemoj više pitati</string>
     <string name="failed_to_save_file">Nije bilo moguće spremiti promjene u datoteku</string>
+    <string name="webview_too_old_title">WebView se mora aktualizirati</string>
+    <string name="webview_update">Traži nove verzije</string>
+    <string name="webview_too_old_close">Zatvori</string>
 </resources>
