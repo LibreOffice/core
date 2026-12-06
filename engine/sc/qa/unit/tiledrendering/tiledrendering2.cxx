@@ -2374,6 +2374,35 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testUndoStateAfterInsertEndsShapeText
     CPPUNIT_ASSERT_EQUAL(pDocumentUndoManager, rDispatcher.GetShell(0)->GetUndoManager());
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testFillSelectionWithEmptyInputClearsCells)
+{
+    // Alt+Enter fills the selected cells with the input. When the user deleted all of the text
+    // they typed, every selected cell is cleared, as Enter clears the cell at the cursor.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    CPPUNIT_ASSERT(pModelObj);
+    ScDocument& rDoc = ScDocShell::GetViewData()->GetDocument();
+    for (SCCOL nCol = 0; nCol < 2; ++nCol)
+        for (SCROW nRow = 0; nRow < 2; ++nRow)
+            rDoc.SetValue(ScAddress(nCol, nRow, 0), 42.0);
+
+    cpo::uno::Sequence<beans::PropertyValue> aPropertyValues = {
+        comphelper::makePropertyValue(u"ToPoint"_ustr, u"$A$1:$B$2"_ustr),
+    };
+    dispatchCommand(mxComponent, u".uno:GoToCell"_ustr, aPropertyValues);
+
+    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pModelObj->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::BACKSPACE);
+    pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::BACKSPACE);
+    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::RETURN | KEY_MOD2);
+    pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::RETURN | KEY_MOD2);
+    Scheduler::ProcessEventsToIdle();
+
+    for (SCCOL nCol = 0; nCol < 2; ++nCol)
+        for (SCROW nRow = 0; nRow < 2; ++nRow)
+            CPPUNIT_ASSERT_EQUAL(CELLTYPE_NONE, rDoc.GetCellType(ScAddress(nCol, nRow, 0)));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

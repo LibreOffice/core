@@ -983,7 +983,7 @@ void ScViewFunc::EnterBlock( const OUString& rString, const EditTextObject* pDat
     ScDocumentUniquePtr pInsDoc(new ScDocument( SCDOCMODE_CLIP ));
     pInsDoc->ResetClip( &rDoc, nTab );
 
-    if (aNewStr[0] == '=')                      // Formula ?
+    if (aNewStr.startsWith("="))                // Formula ?
     {
         //  SetString not possible, because in Clipboard-Documents nothing will be compiled!
         pInsDoc->SetFormulaCell(aPos, new ScFormulaCell(rDoc, aPos, aNewStr));
