@@ -28,4 +28,8 @@
     <string name="all_files_access_grant">Hozzáférés engedélyezése</string>
     <string name="do_not_ask_again">Ne kérdezze ismét</string>
     <string name="failed_to_save_file">A fájlmódosítások mentése nem sikerült</string>
+    <string name="webview_too_old_title">WebView-frissítés szükséges</string>
+    <string name="webview_too_old_message">A %1$s a WebView komponens segítségével jeleníti meg a dokumentumokat ezen az eszközön, de a verzió túl régi.\n\nTelepítve: %2$s, verzió: %3$d\nSzükséges: verzió: %4$d vagy újabb\n\nEllenőrizze, hogy lehetséges-e frissíteni. Ha nem, akkor ezen az eszközön a %1$s nem tudja megnyitni a dokumentumokat.</string>
+    <string name="webview_update">Frissítés keresése</string>
+    <string name="webview_too_old_close">Bezárás</string>
 </resources>
