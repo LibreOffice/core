@@ -44,9 +44,8 @@ template <floating_point F, integral I> constexpr bool convertsToAtMost(F value,
 //     sal_Int64 n = o3tl::saturating_cast<sal_Int64>(f);
 template <integral I, floating_point F> constexpr I saturating_cast(F f)
 {
-    if constexpr (std::is_signed_v<I>)
-        if (!convertsToAtLeast(f, std::numeric_limits<I>::min()))
-            return std::numeric_limits<I>::min();
+    if (!convertsToAtLeast(f, std::numeric_limits<I>::min()))
+        return std::numeric_limits<I>::min();
     if (!convertsToAtMost(f, std::numeric_limits<I>::max()))
         return std::numeric_limits<I>::max();
     return f;
