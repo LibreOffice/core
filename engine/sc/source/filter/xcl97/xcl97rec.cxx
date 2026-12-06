@@ -1587,7 +1587,7 @@ std::size_t XclCodename::GetLen() const
 
 // ---- Scenarios ----------------------------------------------------
 
-ExcEScenarioCell::ExcEScenarioCell( sal_uInt16 nC, sal_uInt16 nR, const OUString& rTxt ) :
+ExcEScenarioCell::ExcEScenarioCell( sal_uInt16 nC, sal_uInt32 nR, const OUString& rTxt ) :
         nCol( nC ),
         nRow( nR ),
         sText( rTxt, XclStrFlags::NONE, 255 )
@@ -1596,7 +1596,7 @@ ExcEScenarioCell::ExcEScenarioCell( sal_uInt16 nC, sal_uInt16 nR, const OUString
 
 void ExcEScenarioCell::WriteAddress( XclExpStream& rStrm ) const
 {
-    rStrm << nRow << nCol;
+    rStrm << static_cast<sal_uInt16>(nRow) << nCol;
 }
 
 void ExcEScenarioCell::WriteText( XclExpStream& rStrm ) const
@@ -1666,12 +1666,12 @@ ExcEScenario::ExcEScenario( const XclExpRoot& rRoot, SCTAB nTab )
                 else
                     sText = rDoc.GetString(nCol, nRow, nTab);
                 bContLoop = Append( static_cast<sal_uInt16>(nCol),
-                        static_cast<sal_uInt16>(nRow), sText );
+                        static_cast<sal_uInt32>(nRow), sText );
             }
     }
 }
 
-bool ExcEScenario::Append( sal_uInt16 nCol, sal_uInt16 nRow, const OUString& rTxt )
+bool ExcEScenario::Append( sal_uInt16 nCol, sal_uInt32 nRow, const OUString& rTxt )
 {
     if( aCells.size() == EXC_SCEN_MAXCELL )
         return false;

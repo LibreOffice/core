@@ -46,9 +46,12 @@
 #include <com/sun/star/drawing/XDrawPages.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/packages/zip/ZipFileAccess.hpp>
+#include <com/sun/star/sheet/XScenarios.hpp>
+#include <com/sun/star/sheet/XScenariosSupplier.hpp>
 #include <com/sun/star/sheet/XSpreadsheet.hpp>
 #include <com/sun/star/sheet/XSpreadsheetDocument.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
+#include <com/sun/star/table/CellRangeAddress.hpp>
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/XTextColumns.hpp>
 #include <com/sun/star/text/XTextFieldsSupplier.hpp>
@@ -1756,6 +1759,31 @@ CPPUNIT_TEST_FIXTURE(ScExportTest5, testPageBreaksBelowRow64KXLSX)
     CPPUNIT_ASSERT(pDocument->HasRowBreak(100, 0) & ScBreakType::Manual);
     CPPUNIT_ASSERT(pDocument->HasRowBreak(69999, 0) & ScBreakType::Manual);
     CPPUNIT_ASSERT(pDocument->HasColBreak(3, 0) & ScBreakType::Manual);
+}
+
+CPPUNIT_TEST_FIXTURE(ScExportTest5, testScenarioBelowRow64KXLSX)
+{
+    // The input cells of a scenario below row 65536 keep their address in XLSX
+    createScDoc();
+    ScDocument* pDocument = getScDoc();
+    pDocument->SetValue(ScAddress(0, 69999, 0), 5.0);
+    pDocument->SetValue(ScAddress(0, 70000, 0), 6.0);
+
+    auto xDoc = mxComponent.queryThrow<sheet::XSpreadsheetDocument>();
+    auto xSheets = xDoc->getSheets().queryThrow<container::XIndexAccess>();
+    auto xSupplier = xSheets->getByIndex(0).queryThrow<sheet::XScenariosSupplier>();
+    xSupplier->getScenarios()->addNewByName(
+        u"Scenario1"_ustr, { table::CellRangeAddress(0, 0, 69999, 0, 70000) }, u""_ustr);
+
+    save(TestFilter::XLSX);
+
+    xmlDocUniquePtr pSheet = parseExport(u"xl/worksheets/sheet1.xml"_ustr);
+    CPPUNIT_ASSERT(pSheet);
+    assertXPath(pSheet, "/x:worksheet/x:scenarios/x:scenario/x:inputCells", 2);
+    assertXPath(pSheet, "/x:worksheet/x:scenarios/x:scenario/x:inputCells[1]", "r", u"A70000");
+    assertXPath(pSheet, "/x:worksheet/x:scenarios/x:scenario/x:inputCells[1]", "val", u"5");
+    assertXPath(pSheet, "/x:worksheet/x:scenarios/x:scenario/x:inputCells[2]", "r", u"A70001");
+    assertXPath(pSheet, "/x:worksheet/x:scenarios/x:scenario/x:inputCells[2]", "val", u"6");
 }
 
 CPPUNIT_TEST_FIXTURE(ScExportTest5, testQueryTableExport)

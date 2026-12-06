@@ -365,12 +365,12 @@ class ExcEScenarioCell
 {
 private:
     sal_uInt16                      nCol;
-    sal_uInt16                      nRow;
+    sal_uInt32                      nRow;
     XclExpString                sText;
 
 protected:
 public:
-                                ExcEScenarioCell( sal_uInt16 nC, sal_uInt16 nR, const OUString& rTxt );
+                                ExcEScenarioCell( sal_uInt16 nC, sal_uInt32 nR, const OUString& rTxt );
 
     std::size_t          GetStringBytes() const
                                     { return sText.GetSize(); }
@@ -392,7 +392,7 @@ private:
 
     std::vector<ExcEScenarioCell> aCells;
 
-    bool                        Append( sal_uInt16 nCol, sal_uInt16 nRow, const OUString& rTxt );
+    bool                        Append( sal_uInt16 nCol, sal_uInt32 nRow, const OUString& rTxt );
 
     virtual void                SaveCont( XclExpStream& rStrm ) override;
 
