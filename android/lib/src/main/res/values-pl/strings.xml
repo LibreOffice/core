@@ -28,4 +28,8 @@
     <string name="all_files_access_grant">Zezwól na dostęp</string>
     <string name="do_not_ask_again">Nie pytaj ponownie</string>
     <string name="failed_to_save_file">Nie udało się zapisać zmian w pliku</string>
+    <string name="webview_too_old_title">Wymagana aktualizacja WebView</string>
+    <string name="webview_too_old_message">%1$s wyświetla dokumenty przy użyciu składnika WebView dostępnego na tym urządzeniu, jednak jego wersja jest zbyt stara.\n\nZainstalowano: %2$s, wersja %3$d\nWymagana: wersja %4$d lub nowsza\n\nSprawdź, czy dostępna jest aktualizacja. Jeśli nie, to urządzenie nie będzie mogło otwierać dokumentów za pomocą %1$s.</string>
+    <string name="webview_update">Sprawdź dostępność aktualizacji</string>
+    <string name="webview_too_old_close">Zamknij</string>
 </resources>
