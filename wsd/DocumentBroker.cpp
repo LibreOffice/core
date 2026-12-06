@@ -340,6 +340,8 @@ DocumentBroker::DocumentBroker(ChildType type, const std::string& uri, const Poc
     , _lastUploadDefinitelyFailed(false)
     , _lastResortUpload(false)
     , _lastResortUploadFailed(false)
+    , _uploadWaiting(false)
+    , _uploadWaitingForced(false)
     , _isViewFileExtension(false)
     , _isViewSettingsUpdated(false)
     , _alwaysSaveOnExit(ConfigUtil::getConfigValue<bool>("per_document.always_save_on_exit", false))
@@ -4192,10 +4194,36 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
         return;
     }
 
+    // Storage takes one upload at a time, so nothing is uploaded while an upload runs, and the
+    // record of the running upload stays as it is. The document and a rename wait for that upload
+    // to end. The view of a Save As or an export is told that it failed, so it can try again.
+    const bool isDocument = !isSaveAs && !isRename && !isExport;
+    if (isAsyncUploading())
+    {
+        LOG_DBG("Not uploading docKey [" << _docKey << "] for session [" << sessionId
+                                         << "] while another upload is in progress");
+        if (isDocument)
+        {
+            _uploadWaiting = true;
+            _uploadWaitingForced = _uploadWaitingForced || force;
+        }
+        else if (isSaveAs)
+        {
+            removeThumbnails(listThumbnails(saveAsPath));
+            session->sendTextFrameAndLogError("error: cmd=storage kind=saveasfailed");
+        }
+
+        return;
+    }
+
+    if (isDocument)
+    {
+        // An upload of the document takes the newest saved file, so no upload waits any more.
+        clearWaitingUpload();
 #if !MOBILEAPP
-    if (!isSaveAs && !isRename && !isExport)
         _labelGenerationUploading = _labelGenerationSaved;
 #endif
+    }
 
     const std::string uriAnonym = Anonymizer::anonymizeUrl(uri);
 
@@ -4274,7 +4302,7 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
             case StorageBase::AsyncUpload::State::None: // Unexpected: fallback.
             case StorageBase::AsyncUpload::State::Error:
                 _uploadRequest->setComplete();
-                removeFailedSaveAsThumbnails();
+                cleanUpAfterFailedUpload();
                 broadcastSaveResult(false, "Could not upload document to storage",
                                     asyncUp.result().getReason());
                 // [[fallthrough]]
@@ -4347,6 +4375,31 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
         asyncUploadCallback);
 
     _storageManager.setSizeAsUploaded(size);
+}
+
+bool DocumentBroker::uploadSavedDuringUpload()
+{
+    ASSERT_CORRECT_THREAD();
+
+    // A save that ended while an upload ran left its file waiting. A forced upload goes up as
+    // it is. Any other goes up only when needToUploadToStorage allows it, which excludes an
+    // unresolved conflict and a refusal by the host.
+    if (!_uploadWaiting || !isStorageOutdated())
+        return false;
+
+    const bool force = _uploadWaitingForced;
+    if (!force && needToUploadToStorage() == NeedToUpload::No)
+        return false;
+
+    // A session removed while the upload ran saved the document as it closed, and can upload it.
+    const std::shared_ptr<ClientSession> session = getWriteableSession();
+    if (!session || !session->isEditable())
+        return false;
+
+    LOG_DBG("Uploading docKey [" << _docKey << "] again, as it was saved during the upload"
+                                 << (force ? ", forced" : ""));
+    uploadToStorage(session, force);
+    return isAsyncUploading();
 }
 
 void DocumentBroker::continueActivityAfterUpload()
@@ -4444,8 +4497,6 @@ void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadRe
                 << ", newFileModifiedTime: " << _uploadRequest->newFileModifiedLocalTime()
                 << ". Current Activity: " << DocumentState::name(_docState.activity()));
 
-        continueActivityAfterUpload();
-
         // Resume polling.
         _poll->wakeup();
     }
@@ -4512,6 +4563,18 @@ void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadRe
     }
 
     broadcastLastModificationTime();
+
+    if (!_uploadRequest->isRename())
+    {
+        // A save that ended while this upload ran wrote a newer file. The activity, the unloading
+        // and the removed sessions wait for it to be in storage.
+        if (uploadSavedDuringUpload())
+            return;
+
+        // An activity that is saving goes on once its save ends.
+        if (!_saveManager.isSaving())
+            continueActivityAfterUpload();
+    }
 
     if (_docState.isUnloadRequested())
     {
@@ -4602,6 +4665,15 @@ void DocumentBroker::removeFailedSaveAsThumbnails()
         removeThumbnails(_uploadRequest->thumbnails());
 }
 
+void DocumentBroker::cleanUpAfterFailedUpload()
+{
+    removeFailedSaveAsThumbnails();
+
+    // A file saved during the upload goes up with the retry of the upload, or, after a conflict,
+    // with the user's answer to it.
+    clearWaitingUpload();
+}
+
 void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult& uploadResult)
 {
     ASSERT_CORRECT_THREAD();
@@ -4610,7 +4682,7 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
            "Expected upload failure");
     assert(_uploadRequest && "Expected to have a valid UploadRequest instance");
 
-    removeFailedSaveAsThumbnails();
+    cleanUpAfterFailedUpload();
 
     if (_docState.activity() == DocumentState::Activity::Rename)
     {
@@ -9601,6 +9673,8 @@ void DocumentBroker::dumpState(std::ostream& os)
     os << "\n  refusedUpload: " << isRefusedUpload();
     os << "\n  lastResortUpload: " << _lastResortUpload;
     os << "\n  lastResortUploadFailed: " << _lastResortUploadFailed;
+    os << "\n  uploadWaiting: " << _uploadWaiting;
+    os << "\n  uploadWaitingForced: " << _uploadWaitingForced;
     os << "\n  lastUploadedFileHash: "
        << (_lastUploadedFileHash.empty() ? "<none>" : _lastUploadedFileHash);
     os << "\n  checkFileInfo grace: ";

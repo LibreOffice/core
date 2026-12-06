@@ -15,6 +15,7 @@
 
 #include <config.h>
 
+#include <atomic>
 #include <chrono>
 
 #include <HttpRequest.hpp>
@@ -23,6 +24,7 @@
 
 #include <WopiTestServer.hpp>
 #include <common/Log.hpp>
+#include <common/Message.hpp>
 #include <Unit.hpp>
 #include <UnitHTTP.hpp>
 #include <cstddef>
@@ -266,9 +268,175 @@ public:
     }
 };
 
+/// The edits made while an upload runs reach storage when the view closes before that upload
+/// ends. With always_save_on_exit, we modify and save, and the host takes its time to answer the
+/// upload. Meanwhile, we modify again and close the view without saving. The save that closing
+/// the view makes ends while the first upload still runs, so storage gets a second upload once
+/// the first one ends, with both edits in it.
+/// Modify, Save, (slow upload starts), Modify, Close -> Second upload with both edits.
+class UnitWOPISaveDuringUpload : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFirstUpload,
+               WaitSecondModifiedStatus, WaitDocClose)
+    _phase;
+
+    static constexpr auto OriginalDocumentContent = "Original contents";
+    static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
+    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
+
+    /// The first upload has reached the WOPI host.
+    std::atomic<bool> _firstUploadStarted;
+    /// Set once the view is closed.
+    std::atomic<bool> _viewClosed;
+    /// Set when the save made by closing the view ends.
+    std::atomic<bool> _exitSaveEnded;
+
+    void typeText(const std::string& text)
+    {
+        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
+        helpers::sendText(ws, text, getTestname());
+    }
+
+public:
+    UnitWOPISaveDuringUpload()
+        : WopiTestServer("UnitWOPISaveDuringUpload", OriginalDocumentContent)
+        , _phase(Phase::Load)
+        , _firstUploadStarted(false)
+        , _viewClosed(false)
+        , _exitSaveEnded(false)
+    {
+        // The upload is held back on the WOPI host's own poll, so coolwsd keeps serving the
+        // view while it waits.
+        useOwnWopiHost();
+        setTimeout(2min);
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        config.setBool("per_document.always_save_on_exit", true);
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        TST_LOG_SAFE("PutFile #" << getCountPutFile());
+
+        if (getCountPutFile() == 1)
+        {
+            LOK_ASSERT_EQUAL_STR(FirstDocumentContent, getUploadedDocument());
+
+            // Answer slowly, as a busy host would: the second edit, the closing of the view and
+            // the save it makes all happen while this upload runs.
+            _firstUploadStarted = true;
+            LOK_ASSERT_MESSAGE("Expected the closing view to save the document",
+                               helpers::waitForFlag(_exitSaveEnded, 60s));
+            TST_LOG_SAFE("Answering the first upload now that the exit save has ended");
+        }
+        else
+        {
+            LOK_ASSERT_EQUAL_MESSAGE("Expected exactly two uploads", std::size_t(2),
+                                     getCountPutFile());
+            LOK_ASSERT_EQUAL_STR(SecondDocumentContent, getUploadedDocument());
+        }
+
+        return nullptr;
+    }
+
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (_viewClosed && message->firstTokenMatches("unocommandresult:") &&
+            message->contains("\".uno:Save\""))
+        {
+            TST_LOG("The save made by closing the view has ended");
+            _exitSaveEnded = true;
+        }
+
+        return false;
+    }
+
+    void onDocBrokerDestroy(const std::string& docKey) override
+    {
+        TST_LOG("Document [" << docKey << "] closed after " << getCountPutFile() << " uploads");
+        LOK_ASSERT_STATE(_phase, Phase::WaitDocClose);
+
+        LOK_ASSERT_EQUAL_MESSAGE("Expected both edits to be uploaded",
+                                 std::string(SecondDocumentContent), getFileContent());
+        LOK_ASSERT_EQUAL_MESSAGE("Expected two uploads", std::size_t(2), getCountPutFile());
+
+        passTest("The edits made during the upload reached storage after it");
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Doc (" << name(_phase) << "): [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+        typeText("CCCC");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Doc (" << name(_phase) << "): [" << message << ']');
+
+        if (_phase == Phase::WaitModifiedStatus)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitFirstUpload);
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+        else if (_phase == Phase::WaitSecondModifiedStatus)
+        {
+            // Close the view without saving.
+            TRANSITION_STATE(_phase, Phase::WaitDocClose);
+            TST_LOG("Closing the view while the first upload runs");
+            _viewClosed = true;
+            deleteSocketAt(0);
+        }
+
+        return true;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                TST_LOG("Load: initWebsocket.");
+                initWebsocket("/wopi/files/0?access_token=anything");
+
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitFirstUpload:
+            {
+                if (_firstUploadStarted)
+                {
+                    TST_LOG("The first upload runs. Modifying the document again");
+                    TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
+                    typeText("DDDD");
+                }
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitSecondModifiedStatus:
+            case Phase::WaitDocClose:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [3] { new UnitWOPISlow(), new UnitSuperfluousSaves(), nullptr };
+    return new UnitBase* [4] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
+                               new UnitWOPISaveDuringUpload(), nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

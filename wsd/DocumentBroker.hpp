@@ -1319,8 +1319,19 @@ private:
     /// Returns true iff the document on disk is newer than the one in Storage.
     bool isStorageOutdated() const;
 
+    /// Starts the upload of a file saved while the last upload ran, when there is one. Returns
+    /// whether that upload is in progress.
+    bool uploadSavedDuringUpload();
+
     /// Goes on with the activity that waited for the document to be in storage, such as a rename.
     void continueActivityAfterUpload();
+
+    /// Forgets the upload of the document that waits for the running upload to end.
+    void clearWaitingUpload()
+    {
+        _uploadWaiting = false;
+        _uploadWaitingForced = false;
+    }
 
     /// Returns true iff the file Core saved to has a modified time other than that of the file last
     /// uploaded, so Core wrote a new version of the document.
@@ -1368,6 +1379,10 @@ private:
 
     /// Deletes the thumbnails of the current upload request when they are those of a Save As.
     void removeFailedSaveAsThumbnails();
+
+    /// Drops what a failed upload leaves behind: the thumbnails of a Save As and the record of the
+    /// upload that waited for it.
+    void cleanUpAfterFailedUpload();
 
     /// Handles the completion of failed uploading to storage.
     void handleUploadToStorageFailed(const StorageBase::UploadResult& uploadResult);
@@ -2598,6 +2613,13 @@ private:
 
     /// True when the last upload used an expired or rejected access token and failed.
     bool _lastResortUploadFailed;
+
+    /// True when an upload of the document was asked for while another upload ran. The file saved
+    /// for it waits on disk until that upload ends.
+    bool _uploadWaiting;
+
+    /// True when the waiting upload was asked for with force.
+    bool _uploadWaitingForced;
 
     /// Base64 SHA-256 of the bytes of our last upload, taken only when its fate
     /// is unknown and we may have to recognise them in storage. Empty otherwise.

@@ -1318,16 +1318,152 @@ public:
     }
 };
 
+/// A Save As made while a conflict waits for the user's answer leaves the document in storage as
+/// it is. The next upload of the document is the user's answer, an overwrite that carries the edit
+/// made after the Save As.
+class UnitSaveAsDuringConflict : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitConflict, WaitSaveAs,
+               WaitSecondModifiedStatus, WaitOverwrite, Done)
+    _phase;
+
+    static constexpr auto OriginalDocContent = "Original contents";
+    static constexpr auto ConflictingDocContent = "Modified in-storage contents";
+    static constexpr auto OverwriteDocContent = "abOriginal contents\n";
+
+public:
+    UnitSaveAsDuringConflict()
+        : WopiTestServer("UnitSaveAsDuringConflict", OriginalDocContent)
+        , _phase(Phase::Load)
+    {
+        setTimeout(60s);
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& request) override
+    {
+        // The host answers an upload with an old timestamp with a conflict before it gets here.
+        TST_LOG("PutFile #" << getCountPutFile() << ", Phase: " << name(_phase));
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the overwrite to be the next upload of the document",
+                                 std::string(OverwriteDocContent), getUploadedDocument());
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the overwrite to be the second upload of the document",
+                                 std::size_t(2), getCountPutFile());
+        LOK_ASSERT_MESSAGE("Expected the overwrite to be forced",
+                           request.get("X-COOL-WOPI-Timestamp", std::string()).empty());
+        LOK_ASSERT_STATE(_phase, Phase::WaitOverwrite);
+        return nullptr;
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("onDocumentLoaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+
+        // Type 'a'.
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("onDocumentModified: [" << message << ']');
+        if (_phase == Phase::WaitModifiedStatus)
+        {
+            TST_LOG("Changing document contents in storage, then saving");
+            setFileContent(ConflictingDocContent);
+
+            TRANSITION_STATE(_phase, Phase::WaitConflict);
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+        else if (_phase == Phase::WaitSecondModifiedStatus)
+        {
+            TST_LOG("Overwriting the document in storage");
+            TRANSITION_STATE(_phase, Phase::WaitOverwrite);
+            WSD_CMD("savetostorage force=1");
+        }
+
+        return true;
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("onDocumentError: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitConflict);
+        LOK_ASSERT_MESSAGE("Expected a documentconflict error",
+                           message.starts_with("error: cmd=storage kind=documentconflict"));
+
+        TRANSITION_STATE(_phase, Phase::WaitSaveAs);
+        WSD_CMD("saveas url=wopi:///path/to/copy.odt");
+        return true;
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (_phase == Phase::WaitSaveAs && message.starts_with("saveas: url="))
+        {
+            TST_LOG("Saved as a copy, typing again");
+            TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
+
+            // Type 'b'.
+            WSD_CMD("key type=input char=98 key=0");
+            WSD_CMD("key type=up char=0 key=512");
+        }
+
+        return false;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("onDocumentUploaded: success=" << success << ", Phase: " << name(_phase));
+        if (_phase != Phase::WaitOverwrite)
+            return;
+
+        LOK_ASSERT_MESSAGE("Expected the overwrite to succeed", success);
+        LOK_ASSERT_EQUAL_MESSAGE("Unexpected contents in storage",
+                                 std::string(OverwriteDocContent), getFileContent());
+        TRANSITION_STATE(_phase, Phase::Done);
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitConflict:
+            case Phase::WaitSaveAs:
+            case Phase::WaitSecondModifiedStatus:
+            case Phase::WaitOverwrite:
+                break;
+            case Phase::Done:
+                passTest("The Save As left the document in storage to the user's answer.");
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[11]{ new UnitConflictRecoveryTimeout(), new UnitWOPIDocumentConflict(),
+    return new UnitBase*[12]{ new UnitConflictRecoveryTimeout(), new UnitWOPIDocumentConflict(),
                               new UnitConflictAfterTimeoutSuccess(),
                               new UnitConflictAfterTimeoutFailure(),
                               new UnitWOPIStaleCheckFileInfo(),
                               new UnitPutFileNoJSON(), new UnitOverwriteAfterEdit(),
                               new UnitOverwriteDuringCheckFileInfo(/*storageChanged=*/false),
                               new UnitOverwriteDuringCheckFileInfo(/*storageChanged=*/true),
-                              new UnitCancelAfterFailedOverwrite(), nullptr };
+                              new UnitCancelAfterFailedOverwrite(), new UnitSaveAsDuringConflict(),
+                              nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
