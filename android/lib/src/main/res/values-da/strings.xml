@@ -27,4 +27,8 @@
     <string name="all_files_access_grant">Giv adgang</string>
     <string name="do_not_ask_again">Spørg ikke igen</string>
     <string name="failed_to_save_file">Ændringerne kunne ikke gemmes i filen</string>
+    <string name="webview_too_old_title">WebView skal opdateres</string>
+    <string name="webview_too_old_message">%1$s bruger enhedens WebView-komponent til at vise dokumenter. Den installerede version er for gammel.\n\nInstalleret: %2$s, version %3$d\nKrav: version %4$d eller nyere\n\nSøg efter en opdatering til WebView. Hvis der ikke findes en opdatering, kan %1$s ikke åbne dokumenter på denne enhed.</string>
+    <string name="webview_update">Søg efter opdateringer</string>
+    <string name="webview_too_old_close">Luk</string>
 </resources>
