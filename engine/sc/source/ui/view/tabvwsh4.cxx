@@ -1260,6 +1260,12 @@ void ScTabViewShell::StopEditShell()
         SetEditShell(nullptr, false );
 }
 
+void ScTabViewShell::StopEditShellAndKillEditView(bool bNoPaint)
+{
+    StopEditShell();
+    KillEditView(bNoPaint);
+}
+
 // close handler to ensure function of dialog:
 
 IMPL_LINK_NOARG(ScTabViewShell, SimpleRefClose, const OUString*, void)

@@ -270,8 +270,7 @@ void ScTabViewShell::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
                     || bInPrepareClose
                     || bInDispose)
                 {
-                    StopEditShell();
-                    KillEditView( nSlot == SfxHintId::ScKillEditViewNoPaint );
+                    StopEditShellAndKillEditView(nSlot == SfxHintId::ScKillEditViewNoPaint);
                 }
                 break;
 

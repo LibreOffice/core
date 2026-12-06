@@ -456,9 +456,17 @@ void ScFormulaReferenceHelper::DoClose( sal_uInt16 nId )
     }
     ScModule::get()->SetRefDialog(nId, false, pMyViewFrm);
 
-    pSfxApp->Broadcast( SfxHint( SfxHintId::ScKillEditView ) );
-
-    ScTabViewShell* pScViewShell = ScTabViewShell::GetActiveViewShell();
+    // The dialog belongs to the view of its bindings, which need not be the current view. Only
+    // the cell edit of that view ends.
+    ScTabViewShell* pScViewShell
+        = pMyViewFrm ? dynamic_cast<ScTabViewShell*>(pMyViewFrm->GetViewShell()) : nullptr;
+    if (pScViewShell)
+        pScViewShell->StopEditShellAndKillEditView(false);
+    else
+    {
+        pSfxApp->Broadcast(SfxHint(SfxHintId::ScKillEditView));
+        pScViewShell = ScTabViewShell::GetActiveViewShell();
+    }
     if ( pScViewShell )
         pScViewShell->UpdateInputHandler(true);
 }

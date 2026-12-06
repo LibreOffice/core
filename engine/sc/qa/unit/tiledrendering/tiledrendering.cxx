@@ -2815,6 +2815,59 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testFunctionDlg)
     SfxViewShell::Current()->setCOKitViewCallback(nullptr);
 }
 
+namespace
+{
+// The view nOwnerView opens the Advanced Filter dialog, and the dialog is closed while the view
+// nOtherView is the current view.
+void closeAdvancedFilterDialogFromOtherView(SfxViewShell* pOwner, int nOwnerView, int nOtherView)
+{
+    KitHelper::setView(nOwnerView);
+    pOwner->GetViewFrame().GetDispatcher()->Execute(SID_SPECIAL_FILTER, SfxCallMode::SLOT);
+    Scheduler::ProcessEventsToIdle();
+    SfxChildWindow* pRefWindow = pOwner->GetViewFrame().GetChildWindow(SID_SPECIAL_FILTER);
+    CPPUNIT_ASSERT(pRefWindow);
+
+    KitHelper::setView(nOtherView);
+    pRefWindow->GetController()->response(RET_CANCEL);
+    Scheduler::ProcessEventsToIdle();
+}
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testClosingReferenceDialogKeepsCellEditOfOtherView)
+{
+    // Closing a reference dialog of one view leaves the cell edit of another view as it is, both
+    // for a formula and for plain text.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocument* pDoc = pModelObj->GetDocument();
+    SfxViewShell* pView1 = SfxViewShell::Current();
+    int nView1 = KitHelper::getCurrentView();
+
+    int nView2 = KitHelper::createView();
+    ScTabViewShell* pView2 = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView2);
+    CPPUNIT_ASSERT(pView1 != pView2);
+
+    // view #2 types a formula and finishes it after the dialog is closed
+    typeCharsInCell("=SUM(A1", 2, 2, pView2, pModelObj, /*bInEdit*/ false, /*bCommit*/ false);
+    CPPUNIT_ASSERT(hasEditView(pView2->GetViewData()));
+    closeAdvancedFilterDialogFromOtherView(pView1, nView1, nView2);
+    CPPUNIT_ASSERT(hasEditView(pView2->GetViewData()));
+    typeCharsInCell(":B2)", 2, 2, pView2, pModelObj, /*bInEdit*/ true, /*bCommit*/ true);
+    CPPUNIT_ASSERT_EQUAL(u"=SUM(A1:B2)"_ustr, pDoc->GetFormula(2, 2, 0));
+
+    // view #2 types plain text and finishes it after the dialog is closed
+    typeCharsInCell("ab", 3, 3, pView2, pModelObj, /*bInEdit*/ false, /*bCommit*/ false);
+    CPPUNIT_ASSERT(hasEditView(pView2->GetViewData()));
+    closeAdvancedFilterDialogFromOtherView(pView1, nView1, nView2);
+    CPPUNIT_ASSERT(hasEditView(pView2->GetViewData()));
+    typeCharsInCell("c", 3, 3, pView2, pModelObj, /*bInEdit*/ true, /*bCommit*/ true);
+    CPPUNIT_ASSERT_EQUAL(u"abc"_ustr, pDoc->GetString(3, 3, 0));
+
+    SfxViewShell::Current()->setCOKitViewCallback(nullptr);
+    KitHelper::setView(nView1);
+    SfxViewShell::Current()->setCOKitViewCallback(nullptr);
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSpellOnlineParameter)
 {
     createDoc("empty.ods");

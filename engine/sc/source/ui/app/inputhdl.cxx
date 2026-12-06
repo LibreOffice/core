@@ -5075,7 +5075,12 @@ void ScInputHandler::NotifyChange( const ScInputHdlState* pState,
                 }
 
                 if (bStopEditing) {
-                    SfxGetpApp()->Broadcast( SfxHint( SfxHintId::ScKillEditView ) );
+                    // The cell edit that ends is the one of the source view, which need not be
+                    // the current view.
+                    if (pSourceSh)
+                        pSourceSh->StopEditShellAndKillEditView(false);
+                    else
+                        SfxGetpApp()->Broadcast(SfxHint(SfxHintId::ScKillEditView));
 
                     //  As long as the content is not edited, turn off online spelling.
                     //  Online spelling is turned back on in StartTable, after setting

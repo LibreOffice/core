@@ -401,6 +401,7 @@ public:
     virtual ErrCode DoVerb(sal_Int32 nVerb) override;
 
     void            StopEditShell();
+    void StopEditShellAndKillEditView(bool bNoPaint);
     bool            IsDrawTextShell() const;
     bool            IsAuditShell() const;
 
