@@ -531,8 +531,8 @@ public:
     void            OnCOKitTabChanged();
     void            AddWindowToForeignEditView(SfxViewShell* pViewShell, ScSplitPos eWhich);
     void            RemoveWindowFromForeignEditView(SfxViewShell* pViewShell, ScSplitPos eWhich);
-    void            MakeEditView( ScEditEngineDefaulter& rEngine, SCCOL nCol, SCROW nRow );
-    void            KillEditView( bool bNoPaint );
+    SC_DLLPUBLIC void MakeEditView(ScEditEngineDefaulter& rEngine, SCCOL nCol, SCROW nRow);
+    SC_DLLPUBLIC void KillEditView(bool bNoPaint);
     void            UpdateEditView();
     void            RefeshTextEditOverlay();
 

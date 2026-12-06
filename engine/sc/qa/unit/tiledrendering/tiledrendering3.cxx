@@ -88,6 +88,7 @@
 #include <docsh.hxx>
 #include <docfunc.hxx>
 #include <tabvwsh.hxx>
+#include <inputhdl.hxx>
 #include <gridwin.hxx>
 #include <drwlayer.hxx>
 #include <markdata.hxx>
@@ -5348,6 +5349,48 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest,
     CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"__DIALOG__"_ustr, aCloseEvent));
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
+}
+
+// A cell edit started while another edit engine holds the edit view of the view, as the spelling
+// dialog does while it checks a sentence, goes on through a text selection, an undo and a change
+// of case, and Enter ends it.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellEditGoesOnWhileSpellingHoldsEditView)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView;
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    ScViewData& rViewData = pView->GetViewData();
+    ScDocument& rDoc = rViewData.GetDocument();
+
+    // Given an edit engine that holds the edit view of the view at C3, as the spelling engine does,
+    pView->SetCursor(2, 2);
+    ScEditEngineDefaulter aSpellingEngine(rDoc.GetEditEnginePool());
+    pView->MakeEditView(aSpellingEngine, 2, 2);
+    CPPUNIT_ASSERT(rViewData.HasEditView(rViewData.GetActivePart()));
+
+    // when a character is typed into C3, and a text selection, an undo and a change of case follow,
+    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pModelObj->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+    ScInputHandler* pInputHandler = pView->GetInputHandler();
+    CPPUNIT_ASSERT(pInputHandler);
+    CPPUNIT_ASSERT(pInputHandler->IsInputMode());
+    pModelObj->setTextSelection(COKitSetTextSelectionType::START, 0, 0);
+    pModelObj->setTextSelection(COKitSetTextSelectionType::END, 3000, 3000);
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:ChangeCaseToUpper"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    // then the cell edit goes on, and Enter ends it.
+    CPPUNIT_ASSERT(pInputHandler->IsInputMode());
+    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::RETURN);
+    pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::RETURN);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!pInputHandler->IsInputMode());
+    pView->KillEditView(true);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

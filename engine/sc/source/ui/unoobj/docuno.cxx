@@ -1022,11 +1022,15 @@ void ScModelObj::setTextSelection(COKitSetTextSelectionType eType, int nX, int n
     {
         // forwarding to editeng - we are editing the cell content
         EditView* pTableView = pInputHandler->GetTableView();
-        assert(pTableView);
+        // The cell edit has no view in the grid while another edit engine, such as the one of the
+        // spelling dialog, holds the edit view of this view. The grid then shows no text to
+        // select, and the cell edit stays as it is.
+        if (!pTableView)
+            return;
 
         Point aPoint(convertTwipToMm100(nX), convertTwipToMm100(nY));
 
-        if (pTableView && !pTableView->GetOutputArea().IsEmpty())
+        if (!pTableView->GetOutputArea().IsEmpty())
         {
             tools::Rectangle aTextArea = pTableView->GetOutputArea();
             aTextArea.Normalize();

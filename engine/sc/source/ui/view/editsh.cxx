@@ -1549,7 +1549,10 @@ void ScEditShell::ExecuteTrans( const SfxRequest& rReq )
 
     EditView* pTopView   = pHdl->GetTopView();
     EditView* pTableView = pHdl->GetTableView();
-    assert(pTableView && "no EditView");
+    // The cell edit has no view in the grid while another edit engine, such as the one of the
+    // spelling dialog, holds the edit view of this view. The case of the text stays as it is then.
+    if (!pTableView)
+        return;
 
     pHdl->DataChanging();
 
