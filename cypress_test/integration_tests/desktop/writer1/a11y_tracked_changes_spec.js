@@ -163,6 +163,43 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 		expectStatus(/^Insertion, Ben, .*2026.*: Another verse$/);
 	});
 
+	it('Down onto a paragraph starting with an insertion fills the editable at once', function () {
+		helper.typeIntoDocument('{ctrl}{home}');
+		cy.cGet('#clipboard-area').should('have.text', 'First paragraph');
+		let emptied = 0;
+		let observer;
+		cy.cGet('#clipboard-area').then(function ($area) {
+			observer = new win.MutationObserver(function () {
+				if ($area[0].textContent === '')
+					++emptied;
+			});
+			observer.observe($area[0], { childList: true, subtree: true, characterData: true });
+		});
+
+		// a paragraph starting with plain text, emptied first for Orca to hear it whole
+		helper.typeIntoDocument('{downarrow}');
+		cy.cGet('#clipboard-area').should('contain.text', 'Keep fresh');
+		cy.then(function () {
+			expect(emptied, 'the editable emptied for plain text').to.be.greaterThan(0);
+			emptied = 0;
+		});
+
+		// Orca would read the line for the emptying, then again for the caret in the insertion
+		helper.typeIntoDocument('{downarrow}');
+		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.then(function () {
+			observer.disconnect();
+			// Without the fix, the editable was emptied first here too.
+			expect(emptied, 'the editable emptied for the insertion').to.equal(0);
+			const inside = win.document.querySelector('#clipboard-area ins')
+				.contains(win.getSelection().focusNode);
+			expect(inside, 'the caret in the insertion').to.equal(true);
+		});
+	});
+
 	it('an empty paragraph reached by Down keeps a line for the caret', function () {
 		helper.typeIntoDocument('{ctrl}{home}');
 		helper.typeIntoDocument('{downarrow}{downarrow}');

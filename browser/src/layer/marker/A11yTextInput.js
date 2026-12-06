@@ -490,7 +490,8 @@ class A11yTextInput extends window.L.TextInput {
 			return;
 		}
 
-		if (window.L.Browser.win) {
+		// Orca reads the line again for a caret move into an accessible element
+		if (window.L.Browser.win || this._isCaretPlacedInElement(content, pos, elements)) {
 			this._fillFocusedParagraph(content, pos, start, end, elements);
 			return;
 		}
@@ -503,6 +504,47 @@ class A11yTextInput extends window.L.TextInput {
 			if (this._pendingFocusedParagraph === pending)
 				this._flushFocusedParagraph();
 		}));
+	}
+
+	// whether _setSelectionRange puts the caret at pos in an element with an accessible object
+	_isCaretPlacedInElement(content, pos, elements) {
+		const at = Math.max(0, Math.min(pos, content.length)); // as _updateCursorPosition
+		const images = (elements && elements.images) || [];
+		const anchored = images.some((image) => this._isAnchoredImage(image)
+			&& parseInt(image.position) === at);
+		if (anchored)
+			return false; // the caret goes among the images
+		const template = document.createElement('template');
+		// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
+		template.innerHTML = this._wrapContent(content, elements);
+		// an image or a checkbox has the caret beside it
+		const getUnit = (node) => {
+			let unit = null;
+			for (let element = node.parentNode.closest('[contenteditable="false"]'); element;
+				element = element.parentNode.closest('[contenteditable="false"]'))
+				unit = element;
+			return unit;
+		};
+		const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
+		let offset = at;
+		let last = null;
+		let node = walker.nextNode();
+		for (; node; last = node, node = walker.nextNode()) {
+			if (offset < node.length || (offset === node.length && !getUnit(node)))
+				break;
+			offset -= node.length;
+		}
+		node = node || last;
+		if (!node)
+			return false;
+		const unit = getUnit(node);
+		for (let element = unit ? unit.parentNode : node.parentNode;
+			element.nodeType === Node.ELEMENT_NODE && element.id !== 'readable-content';
+			element = element.parentNode) {
+			if (!this._isPlainFormattingSpan(element))
+				return true;
+		}
+		return false;
 	}
 
 	_fillFocusedParagraph(content, pos, start, end, elements, kept) {

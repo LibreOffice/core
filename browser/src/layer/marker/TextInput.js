@@ -2149,11 +2149,16 @@ window.L.TextInput = window.L.Layer.extend({
 	// is the end of the link's line for Orca
 	_getTextEndingBefore: function(node) {
 		let last = node.previousSibling;
-		while (last && last.nodeType === Node.ELEMENT_NODE && last.tagName === 'SPAN'
-			&& [...last.attributes].every((attribute) => attribute.name === 'class')
+		while (last && last.nodeType === Node.ELEMENT_NODE && this._isPlainFormattingSpan(last)
 			&& !this._isCaretStop(last))
 			last = last.lastChild;
 		return last && last.nodeType === Node.TEXT_NODE && last.length ? last : null;
+	},
+
+	// a span with no accessible object of its own
+	_isPlainFormattingSpan: function(element) {
+		return element.tagName === 'SPAN'
+			&& [...element.attributes].every((attribute) => attribute.name === 'class');
 	},
 
 	// where _setRangeAmongAnchoredImages puts it before the images
