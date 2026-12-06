@@ -1834,6 +1834,9 @@ bool SwLayAction::FormatContent(SwPageFrame *const pPage)
             // We do this so we don't have to search later on.
             const bool bNxtCnt = IsCalcLayout() && !pContent->GetFollow();
             const SwContentFrame *pContentNext = bNxtCnt ? pContent->GetNextContentFrame() : nullptr;
+            std::optional<SfxDeleteListener> oNextDeleteListener;
+            if (pContentNext)
+                oNextDeleteListener.emplace(*const_cast<SwContentFrame*>(pContentNext));
             SwContentFrame* const pContentPrev = pContent->GetPrev() ? pContent->GetPrevContentFrame() : nullptr;
             std::optional<SfxDeleteListener> oPrevDeleteListener;
             if (pContentPrev)
@@ -1964,7 +1967,10 @@ bool SwLayAction::FormatContent(SwPageFrame *const pPage)
                         }
                     }
                 }
-                pContent = bNxtCnt ? pContentNext : pContent->GetNextContentFrame();
+                // Formatting can join a table follow into its master and destroy pContentNext.
+                const bool bUseContentNext
+                    = bNxtCnt && !(oNextDeleteListener && oNextDeleteListener->WasDeleted());
+                pContent = bUseContentNext ? pContentNext : pContent->GetNextContentFrame();
             }
 
             if (IsReschedule())
