@@ -1315,6 +1315,9 @@ private:
     /// Returns true iff the document on disk is newer than the one in Storage.
     bool isStorageOutdated() const;
 
+    /// Goes on with the activity that waited for the document to be in storage, such as a rename.
+    void continueActivityAfterUpload();
+
     /// Returns true iff the file Core saved to has a modified time other than that of the file last
     /// uploaded, so Core wrote a new version of the document.
     bool isSavedFileNew() const;

@@ -4348,6 +4348,52 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
     _storageManager.setSizeAsUploaded(size);
 }
 
+void DocumentBroker::continueActivityAfterUpload()
+{
+    ASSERT_CORRECT_THREAD();
+
+    // Handle activity-specific logic.
+    switch (_docState.activity())
+    {
+        case DocumentState::Activity::Rename:
+        {
+            const auto it = _sessions.find(_renameSessionId);
+            if (it == _sessions.end())
+            {
+                LOG_ERR("Session [" << _renameSessionId << "] not found to rename docKey ["
+                                    << _docKey << "]. The document will not be renamed.");
+                broadcastSaveResult(false, "Renaming session not found");
+                endRenameFileCommand();
+            }
+            else
+            {
+                LOG_DBG("Renaming in storage as we just finished pending upload");
+                std::string uploadAsPath;
+                constexpr bool isRename = true;
+                constexpr bool isExport = false;
+                constexpr bool force = false;
+                uploadToStorageInternal(it->second, uploadAsPath, _renameFilename, isRename,
+                                        isExport, force);
+            }
+        }
+        break;
+
+#if !MOBILEAPP && !WASMAPP
+        case DocumentState::Activity::SwitchingToOffline:
+        {
+            switchToOffline();
+        }
+        break;
+#endif // !MOBILEAPP && !WASMAPP
+
+        default:
+        {
+            // Check stop conditions.
+        }
+        break;
+    }
+}
+
 void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadResult& uploadResult)
 {
     ASSERT_CORRECT_THREAD();
@@ -4416,46 +4462,7 @@ void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadRe
                 << ", newFileModifiedTime: " << _uploadRequest->newFileModifiedLocalTime()
                 << ". Current Activity: " << DocumentState::name(_docState.activity()));
 
-        // Handle activity-specific logic.
-        switch (_docState.activity())
-        {
-            case DocumentState::Activity::Rename:
-            {
-                const auto it = _sessions.find(_renameSessionId);
-                if (it == _sessions.end())
-                {
-                    LOG_ERR("Session [" << _renameSessionId << "] not found to rename docKey ["
-                                        << _docKey << "]. The document will not be renamed.");
-                    broadcastSaveResult(false, "Renaming session not found");
-                    endRenameFileCommand();
-                }
-                else
-                {
-                    LOG_DBG("Renaming in storage as we just finished pending upload");
-                    std::string uploadAsPath;
-                    constexpr bool isRename = true;
-                    constexpr bool isExport = false;
-                    constexpr bool force = false;
-                    uploadToStorageInternal(it->second, uploadAsPath, _renameFilename, isRename,
-                                            isExport, force);
-                }
-            }
-            break;
-
-#if !MOBILEAPP && !WASMAPP
-            case DocumentState::Activity::SwitchingToOffline:
-            {
-                switchToOffline();
-            }
-            break;
-#endif // !MOBILEAPP && !WASMAPP
-
-            default:
-            {
-                // Check stop conditions.
-            }
-            break;
-        }
+        continueActivityAfterUpload();
 
         // Resume polling.
         _poll->wakeup();
