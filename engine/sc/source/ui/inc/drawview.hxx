@@ -138,7 +138,7 @@ public:
     /** Unlocks the internal layer that contains caption objects of cell notes. */
     void     UnlockInternalLayer() { LockInternalLayer( false ); }
 
-    SdrEndTextEditKind  ScEndTextEdit();    // calls SetDrawTextUndo(0)
+    SdrEndTextEditKind  ScEndTextEdit();
     cpo::uno::Reference< css::datatransfer::XTransferable > CopyToTransferable();
 
     SdrObject*  GetObjectByName(std::u16string_view rName);

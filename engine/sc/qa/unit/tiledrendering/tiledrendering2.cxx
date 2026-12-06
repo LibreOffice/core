@@ -46,6 +46,7 @@
 #include <scresid.hxx>
 #include <tabprotection.hxx>
 #include <sfx2/bindings.hxx>
+#include <sfx2/dispatch.hxx>
 #include <sfx2/linkmgr.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <svx/hlnkitem.hxx>
@@ -66,6 +67,7 @@
 #include <svx/svddef.hxx>
 #include <svx/svdmark.hxx>
 #include <svx/svdopath.hxx>
+#include <svx/svdorect.hxx>
 #include <svx/svdview.hxx>
 #include <svx/svdoutl.hxx>
 #include <svx/xfillit0.hxx>
@@ -2255,6 +2257,42 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testGroupSparklinesInWholeSheet)
 
     CPPUNIT_ASSERT_EQUAL(pGroup, rDoc.GetSparkline(aFirst)->getSparklineGroup());
     CPPUNIT_ASSERT_EQUAL(pGroup, rDoc.GetSparkline(aSecond)->getSparklineGroup());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testUndoStateAfterInsertEndsShapeTextEdit)
+{
+    // A shape inserted while the text of a text box is edited, as the Fontwork gallery does,
+    // ends the text edit. The undo and redo state then comes from the document again.
+    createDoc("empty.ods");
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    ScTabViewShell* pViewShell = pViewData->GetViewShell();
+    ScDrawView* pDrawView = pViewShell->GetScDrawView();
+
+    cpo::uno::Sequence<beans::PropertyValue> aArgs(comphelper::InitPropertySequence({
+        { u"X"_ustr, cpo::uno::Any(sal_Int32(1500)) },
+        { u"Y"_ustr, cpo::uno::Any(sal_Int32(1000)) },
+        { u"Width"_ustr, cpo::uno::Any(sal_Int32(4000)) },
+        { u"Height"_ustr, cpo::uno::Any(sal_Int32(1500)) },
+    }));
+    dispatchCommand(mxComponent, u".uno:DrawText"_ustr, aArgs);
+    CPPUNIT_ASSERT(pDrawView->IsTextEdit());
+    pDrawView->GetTextEditOutlinerView()->InsertText(u"Hello"_ustr);
+
+    SfxUndoManager* pDocumentUndoManager = pViewData->GetDocShell()->GetUndoManager();
+    SfxDispatcher& rDispatcher = pViewData->GetDispatcher();
+    CPPUNIT_ASSERT(rDispatcher.GetShell(0)->GetUndoManager() != pDocumentUndoManager);
+
+    rtl::Reference<SdrRectObj> xShape = new SdrRectObj(
+        pDrawView->GetModel(), tools::Rectangle(Point(1000, 4000), Size(3000, 2000)));
+    pDrawView->InsertObjectAtView(xShape.get(), *pDrawView->GetSdrPageView());
+    CPPUNIT_ASSERT(!pDrawView->IsTextEdit());
+
+    // The shell on top of the view takes its undo actions from the document.
+    CPPUNIT_ASSERT_EQUAL(pDocumentUndoManager, rDispatcher.GetShell(0)->GetUndoManager());
+    pViewShell->GetViewFrame().GetBindings().Invalidate(SID_UNDO);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(pDocumentUndoManager, rDispatcher.GetShell(0)->GetUndoManager());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

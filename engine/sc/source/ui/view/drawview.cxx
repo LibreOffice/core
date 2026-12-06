@@ -581,9 +581,14 @@ bool ScDrawView::SdrBeginTextEdit(
 
 SdrEndTextEditKind ScDrawView::SdrEndTextEdit( bool bDontDeleteReally )
 {
-    const SdrEndTextEditKind eRet = FmFormView::SdrEndTextEdit( bDontDeleteReally );
-
     ScTabViewShell* pViewSh = rViewData.GetViewShell();
+
+    // The undo manager of a text edit belongs to its outliner, which lives as long as the text
+    // edit. The draw text shell takes the undo manager of the document again when the edit ends.
+    if (IsTextEdit())
+        pViewSh->SetDrawTextUndo(nullptr);
+
+    const SdrEndTextEditKind eRet = FmFormView::SdrEndTextEdit(bDontDeleteReally);
 
     if (comphelper::COKit::isActive())
         KitHelper::notifyOtherViews(pViewSh, COKitCallbackType::VIEW_LOCK, "rectangle", "EMPTY"_ostr);
@@ -605,9 +610,7 @@ void ScDrawView::ModelHasChanged()
     SdrObject* pEditObj = GetTextEditObject();
     if ( pEditObj && !pEditObj->IsInserted() )
     {
-        //  SdrObjEditView::ModelHasChanged will end text edit in this case,
-        //  so make sure the EditEngine's undo manager is no longer used.
-        rViewData.GetViewShell()->SetDrawTextUndo(nullptr);
+        //  SdrObjEditView::ModelHasChanged will end text edit in this case.
         SetCreateMode();    // don't leave FuText in a funny state
     }
 
@@ -881,10 +884,7 @@ SdrEndTextEditKind ScDrawView::ScEndTextEdit()
     if (!IsTextEdit())
         return SdrEndTextEditKind::Unchanged;
 
-    SdrEndTextEditKind eKind = SdrEndTextEdit();
-    rViewData.GetViewShell()->SetDrawTextUndo(nullptr);   // the "normal" undo manager
-
-    return eKind;
+    return SdrEndTextEdit();
 }
 
 void ScDrawView::MarkDropObj( SdrObject* pObj )
