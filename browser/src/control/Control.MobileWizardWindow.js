@@ -76,6 +76,7 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 	},
 
 	onRemove: function() {
+		this._endKeyboardWait();
 		window.L.DomUtil.remove(this.content);
 		this.content = undefined;
 	},
@@ -143,6 +144,7 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 
 	/// for hiding the window by manager (mobile-wizard)
 	hideWindow: function() {
+		this._endKeyboardWait();
 		this.isVisible = false;
 		$(this.content).hide();
 		this._removeSpecialClasses();
@@ -191,7 +193,9 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 			if (scrollLeft < contentHeight + 1 || !that.isVisible) { that.scrollIndicator.style.display = 'none'; }
 			else { that.scrollIndicator.style.display = 'block'; }
 		});
-		$('#toolbar-down').hide();
+		// the toolbar stays while the keyboard closes
+		if (!this._keyboardWaitListener)
+			$('#toolbar-down').hide();
 		if (window.ThisIsTheAndroidApp)
 			window.postMobileMessage('MOBILEWIZARD show');
 		if (window.mobileMenuWizard)
@@ -213,10 +217,37 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 		return $('#mobile-wizard').is(':visible');
 	},
 
+	// returns true when the on-screen keyboard was open
 	_hideKeyboard: function() {
-		if (this.map.canAcceptKeyboardInput())
+		const wasOpen = this.map.canAcceptKeyboardInput();
+		if (wasOpen)
 			this.parent.keyboardWasOpen = true;
 		this.map.blur();
+		return wasOpen && window.keyboard.guessOnscreenKeyboard();
+	},
+
+	// keep the wizard hidden until the viewport resizes or the timer fires
+	_waitForKeyboardToClose: function() {
+		this._endKeyboardWait();
+		this.mobileWizard.addClass('keyboard-closing');
+		this._keyboardWaitListener = this._endKeyboardWait.bind(this);
+		window.addEventListener('resize', this._keyboardWaitListener);
+		if (window.visualViewport)
+			window.visualViewport.addEventListener('resize', this._keyboardWaitListener);
+		this._keyboardWaitTimer = app.timerRegistry.setTimeout(
+			'mobilewizardkeyboardclosing', this._keyboardWaitListener, 400);
+	},
+
+	_endKeyboardWait: function() {
+		if (!this._keyboardWaitListener)
+			return;
+		window.removeEventListener('resize', this._keyboardWaitListener);
+		if (window.visualViewport)
+			window.visualViewport.removeEventListener('resize', this._keyboardWaitListener);
+		app.timerRegistry.clearTimeout(this._keyboardWaitTimer);
+		this._keyboardWaitListener = null;
+		this.mobileWizard.removeClass('keyboard-closing');
+		$('#toolbar-down').hide();
 	},
 
 	getCurrentLevel: function() {
@@ -597,13 +628,14 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 			this.persistKeyboard = data.persistKeyboard;
 			this.keepFormulabarVisible = data.keepFormulabarVisible;
 
+			// In Calc, the wizard is used for the formulas,
+			// and it's easier to allow the user to search
+			// for a formula by typing the first few characters.
+			// Otherwise hide the keyboard first.
+			if (this.map._docLayer && !this.map._docLayer.isCalc() && !this.persistKeyboard
+				&& this._hideKeyboard())
+				this._waitForKeyboardToClose();
 			this._showWizard();
-			if (this.map._docLayer && !this.map._docLayer.isCalc() && !this.persistKeyboard) {
-				// In Calc, the wizard is used for the formulas,
-				// and it's easier to allow the user to search
-				// for a formula by typing the first few characters.
-				this._hideKeyboard();
-			}
 
 			// Morph the sidebar into something prettier
 			if (isSidebar)

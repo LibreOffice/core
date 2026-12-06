@@ -289,6 +289,12 @@ p.mobile-wizard.ui-combobox-text.selected {
 	overflow-y: auto;
 }
 
+/* hidden and out of the layout while the on-screen keyboard closes */
+#mobile-wizard.keyboard-closing {
+	position: absolute;
+	visibility: hidden;
+}
+
 #mobile-wizard.menuwizard {
 	z-index: 1001;
 	background-color: var(--color-background-lighter);
