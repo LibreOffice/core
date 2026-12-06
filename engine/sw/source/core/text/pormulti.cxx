@@ -1947,6 +1947,14 @@ BidiTruncationType lcl_BidiPortionNeedsTruncation(const SwMultiPortion& rMulti,
         return BidiTruncationType::None;
     }
 
+    if (nStartIdx == rExternalInf.GetLineStart())
+    {
+        // The bidi portion starts the line, so no text precedes it on this line. It keeps the
+        // text that its own formatting fit on the line, the same as a word that is too long for
+        // the line is cut where it reaches the end of the line.
+        return BidiTruncationType::None;
+    }
+
     auto nCurrLen = rMulti.GetLen();
 
     css::i18n::LineBreakHyphenationOptions aHyphOptions;

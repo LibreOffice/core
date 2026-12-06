@@ -7619,6 +7619,33 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testBulletsDialogOpensOnBulletOutside
     Scheduler::ProcessEventsToIdle();
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTypingWrapsLongWordInRtlParagraph)
+{
+    // Given a right-to-left paragraph with widow and orphan control, which holds one left-to-right
+    // word that almost fills the line:
+    SwXTextDocument* pXTextDocument = createDoc("rtl-paragraph-long-word.fodt");
+    VclPtr<vcl::Window> pDocWindow = pXTextDocument->getDocWindow();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->EndOfSection();
+
+    // When the user types letters at the end of the word, until the word no longer fits on one
+    // line:
+    for (int i = 0; i < 5; ++i)
+    {
+        pDocWindow->PostExtTextInputEvent(VclEventId::ExtTextInput, u"m"_ustr);
+        pDocWindow->PostExtTextInputEvent(VclEventId::EndExtTextInput, u""_ustr);
+        Scheduler::ProcessEventsToIdle();
+    }
+
+    // Then the typing finishes, and the paragraph holds the whole word, broken onto two lines:
+    // Without the fix in place, the layout of the paragraph never finished.
+    SwTextNode* pTextNode = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT(pTextNode);
+    CPPUNIT_ASSERT_EQUAL(u"MaLoremhttps://example.commmmm"_ustr, pTextNode->GetText());
+    xmlDocUniquePtr pXmlDoc = parseLayoutDump();
+    assertXPath(pXmlDoc, "/root/page[1]/body/txt[1]/SwParaPortion/SwLineLayout", 2);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
