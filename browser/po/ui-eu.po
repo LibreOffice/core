@@ -8,17 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-11-21 23:04+0000\n"
+"PO-Revision-Date: 2026-12-02 17:30+0000\n"
 "Last-Translator: Alexander Gabilondo "
 "<alexgab@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Basque <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/eu/>\n"
-"Language: \n"
+"Language: eu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -1805,7 +1805,7 @@ msgstr "Gertaera-kudeaketa ustekabean atzeratu da denbora luzez: {0}ms"
 
 #: src/app/ExportFormats.ts:50 src/control/Control.NotebookbarDraw.js:345
 msgid "PDF Document (.pdf)"
-msgstr "PDF Dokumentua (.pdf)"
+msgstr "PDF dokumentua (.pdf)"
 
 #: src/app/ExportFormats.ts:56
 msgid "EPUB (.epub)"
@@ -2265,7 +2265,7 @@ msgstr "Ireki ikuspegi osoan"
 
 #: src/canvas/sections/CommentSection.ts:1410
 msgid "Show in navigator"
-msgstr ""
+msgstr "Erakutsi nabigatzailean"
 
 #: src/canvas/sections/CommentSection.ts:1828
 msgid "Press Ctrl + Enter to post, or %1 to discard"
@@ -3103,7 +3103,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3025
 msgid "{0} image(s) could not be generated and show a placeholder."
-msgstr ""
+msgstr "Ezin izan dira {0} irudi sortu eta leku-markak erakusten dira."
 
 #: src/control/Control.AIChatSidebar.ts:3078
 #: src/control/Control.AIChatSidebar.ts:4816
@@ -3771,7 +3771,7 @@ msgstr[1] ""
 #: src/control/Control.SlideImportPane.tsx:1950 src/control/IFrameDialog.js:39
 #: src/map/handler/Map.Settings.ts:234
 msgid "Options"
-msgstr ""
+msgstr "Aukerak"
 
 #: src/control/Control.CleanupSidebar.ts:791
 msgid "Image resolution"
@@ -5166,7 +5166,7 @@ msgstr "Ez da ezer aurkitu!"
 
 #: src/control/Control.Menubar.ts:57
 msgid "PDF Document (.pdf) as..."
-msgstr "PDF Dokumentua (.pdf) honela..."
+msgstr "PDF dokumentua (.pdf) honela..."
 
 #: src/control/Control.Menubar.ts:150 src/control/Control.Menubar.ts:155
 #: src/control/Control.Menubar.ts:498 src/control/Control.Menubar.ts:503
@@ -5237,7 +5237,7 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:180
 msgid "Compare Changes"
-msgstr ""
+msgstr "Konparatu aldaketak"
 
 #: src/control/Control.Menubar.ts:199 src/control/Control.Menubar.ts:532
 #: src/control/Control.Menubar.ts:538 src/control/Control.Menubar.ts:745
@@ -5864,7 +5864,7 @@ msgstr ""
 #: src/control/Notebookbar.CalcTableTab.ts:190
 #: src/control/Notebookbar.TableDesignTabBase.ts:91
 msgid "Table Options"
-msgstr ""
+msgstr "Taula aukerak"
 
 #: src/control/Notebookbar.CalcTableTab.ts:204
 #: src/control/Notebookbar.TableDesignTabBase.ts:106
@@ -5987,7 +5987,7 @@ msgstr ""
 
 #: src/control/Notebookbar.WriterReferencesTab.ts:95
 msgid "Footnote/Endnote"
-msgstr ""
+msgstr "Oin-oharra/Amaiera-oharra"
 
 #: src/control/Notebookbar.WriterReferencesTab.ts:313
 #: src/control/Control.NotebookbarDraw.js:1720
@@ -6101,7 +6101,7 @@ msgstr "Ukitu txikitzeko"
 
 #: src/control/Control.NotebookbarBuilder.js:392
 msgid "PDF Document (.pdf) with options"
-msgstr ""
+msgstr "PDF dokumentua (.pdf) aukerekin"
 
 #: src/control/Control.NotebookbarBuilder.js:610
 msgid "Unsaved changes."
@@ -6593,7 +6593,7 @@ msgstr "Diseinua"
 
 #: src/control/Control.NotebookbarDraw.js:354
 msgid "PDF Document (.pdf) - Expert"
-msgstr "PDF Dokumentua (.pdf) - Aditua"
+msgstr "PDF dokumentua (.pdf) - Aditua"
 
 #: src/control/Control.NotebookbarDraw.js:528
 #: src/control/Control.NotebookbarImpress.js:735
@@ -6630,7 +6630,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:110
 #: src/slideshow/SlideShowPresenter.ts:1212
 msgid "Slide Show"
-msgstr ""
+msgstr "Diapositiba erakustaldia"
 
 #: src/control/Control.NotebookbarImpress.js:160
 msgid "Master"
@@ -6638,7 +6638,7 @@ msgstr "Eredua"
 
 #: src/control/Control.NotebookbarImpress.js:550
 msgid "Start Slide Show"
-msgstr ""
+msgstr "Hasi diapositiba erakustaldia"
 
 #: src/control/Control.NotebookbarImpress.js:555
 msgid "From Beginning"
@@ -6679,7 +6679,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:633
 msgid "Shows your notes, next slide, and a timer"
-msgstr ""
+msgstr "Zure oharrak, hurrengo diapositiba eta tenporizadorea erakusten ditu"
 
 #: src/control/Control.NotebookbarImpress.js:646
 msgid "Present to All"
@@ -6828,7 +6828,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarWriter.js:2413
 msgid "Spelling Options"
-msgstr ""
+msgstr "Ortografia aukerak"
 
 #: src/control/Control.NotebookbarWriter.js:2587
 msgid "View Changes"
@@ -7330,7 +7330,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1462
 msgid "Show all slides"
-msgstr ""
+msgstr "Erakutsi diapositiba guztiak"
 
 #: src/control/Control.SlideImportPane.tsx:1494
 #: src/control/Control.SlideImportPane.tsx:1495
@@ -7375,7 +7375,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1717
 msgid "Show slides"
-msgstr ""
+msgstr "Erakutsi diapositibak"
 
 #: src/control/Control.SlideImportPane.tsx:1733
 msgid "Select all slides"
@@ -7455,7 +7455,7 @@ msgstr ""
 
 #: src/control/Control.SlideLinkToolbar.tsx:155
 msgid "Show the actions for this linked slide"
-msgstr ""
+msgstr "Erakutsi estekatutako diapositiba honen ekintzak"
 
 #: src/control/Control.SlideLinkToolbar.tsx:165
 msgid "Unlink"
@@ -7782,7 +7782,7 @@ msgstr "Txertatu orria"
 
 #: src/control/Control.SheetsBar.js:97
 msgid "Show sheet list"
-msgstr ""
+msgstr "Erakutsi orrialdeen zerrenda"
 
 #: src/control/Control.StatusBar.js:243
 #: src/control/jsdialog/Definitions.Menu.ts:190
@@ -7949,7 +7949,7 @@ msgstr ""
 
 #: src/control/Control.TopToolbar.js:131 src/control/Control.TopToolbar.js:135
 msgid "Show Menu Bar"
-msgstr ""
+msgstr "Erakutsi menu-barra"
 
 #: src/control/Control.TopToolbar.js:206 templates/templates.js:46
 #: templates/templates.js:50
@@ -8009,7 +8009,7 @@ msgstr ""
 
 #: src/control/Control.UIManager.ts:3725
 msgid "Show technical details"
-msgstr ""
+msgstr "Erakutsi xehetasun teknikoak"
 
 #: src/control/Control.UIManager.ts:3739
 msgid "Technical Details:"
@@ -8289,7 +8289,7 @@ msgstr ""
 
 #: src/control/Permission.js:220
 msgid "Their changes show once they save"
-msgstr ""
+msgstr "Haien aldaketak gordetzen direnean agertzen dira"
 
 #: src/control/Permission.js:228 src/control/Permission.js:686
 msgid "Join collaborative editing"
@@ -8812,7 +8812,7 @@ msgstr "Txertatu fitxategi multimedia lokala"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1794
 msgid "Compare Local Document"
-msgstr ""
+msgstr "Alderatu tokiko dokumentua"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1800
 msgid "Very Tight"
@@ -9833,9 +9833,8 @@ msgid "Heading level {0}"
 msgstr ""
 
 #: src/layer/marker/A11yTextInput.js:571
-#, fuzzy
 msgid "Footnote"
-msgstr "Oin oharrak"
+msgstr "Oin-oharra"
 
 #: src/layer/marker/A11yTextInput.js:573
 #, fuzzy
@@ -9852,7 +9851,7 @@ msgstr ""
 
 #: src/layer/marker/A11yTextInput.js:585
 msgid "Out of footnote"
-msgstr ""
+msgstr "Oin-oharratik kanpo"
 
 #: src/layer/marker/A11yTextInput.js:587
 msgid "Out of endnote"
@@ -10229,7 +10228,7 @@ msgstr "Fitxategi berria sortzen txantiloitik..."
 
 #: src/map/handler/Map.WOPI.js:353
 msgid "Compare Document..."
-msgstr ""
+msgstr "Alderatu dokumentua..."
 
 #: src/map/handler/Map.WOPI.js:962
 msgid "File name should contain an extension."

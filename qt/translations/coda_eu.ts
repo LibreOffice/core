@@ -145,7 +145,7 @@
     </message>
     <message>
         <source>All Files (*);;Text Documents (*.odt *.ott *.doc *.docx *.rtf *.txt);;Spreadsheets (*.ods *.ots *.xls *.xlsx *.csv);;Presentations (*.odp *.otp *.ppt *.pptx);;PDF Documents (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Fitxategi guztiak (*);;Testu-dokumentuak (*.odt *.ott *.doc *.docx *.rtf *.txt);;Kalkulu-orriak (*.ods *.ots *.xls *.xlsx *.csv);;Aurkezpenak (*.odp *.otp *.ppt *.pptx);;PDF Dokumentuak (*.pdf)</translation>
     </message>
     <message>
         <source>Save File</source>
