@@ -135,6 +135,8 @@ public:
     /// When the load completes - lets start saving
     void setLoaded() override;
 
+    void saveConvertedDocument() override;
+
     /// Called when removed from the DocBrokers list
     void dispose() override;
 
@@ -157,9 +159,13 @@ protected:
 
     virtual bool isGetThumbnail() const { return false; }
 
-    /// True when the answer is the document saved in the requested format once it has loaded,
-    /// false when the answer is what the kit extracts from it.
+    /// True when the answer is the document saved in the requested format, false when the answer
+    /// is what the kit extracts from it.
     virtual bool answersWithDocument() const { return true; }
+
+    /// True when the document is saved as soon as it has loaded, false when the save waits for
+    /// the outcome of the command sent with the load.
+    virtual bool savesWhenLoaded() const { return true; }
 
     /// True when a save-as responder takes the outcome.
     bool hasSaveAsResponder() const { return _hasSaveAsResponder; }
@@ -220,6 +226,8 @@ public:
 
 private:
     virtual bool isReadOnly() const override { return false; }
+
+    bool savesWhenLoaded() const override { return !hasSaveAsResponder(); }
 
     void sendStartMessage(const std::shared_ptr<ClientSession>& clientSession,
                           const std::string& encodedFrom) override;

@@ -6413,6 +6413,7 @@ ClientSession::handleOpenDocKitToClientMessage(const std::shared_ptr<Message>& p
                 }
 
                 LOG_TRC("Transformed document structure passed over, the document follows.");
+                docBroker->saveConvertedDocument();
                 return true;
             }
 

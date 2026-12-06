@@ -261,9 +261,14 @@ void ConvertToBroker::setLoaded()
 {
     DocumentBroker::setLoaded();
 
-    if (isGetThumbnail() || !answersWithDocument())
+    if (isGetThumbnail() || !answersWithDocument() || !savesWhenLoaded())
         return;
 
+    saveConvertedDocument();
+}
+
+void ConvertToBroker::saveConvertedDocument()
+{
     auto it = getAdditionalFileUrisJailed().find("compare");
     if (it != getAdditionalFileUrisJailed().end())
     {

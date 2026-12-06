@@ -431,6 +431,9 @@ public:
     /// Notify that the load has completed
     virtual void setLoaded();
 
+    /// Save the loaded document of a Convert-To request in the requested format.
+    virtual void saveConvertedDocument() {}
+
     /// Notify that the document has dialogs before load
     virtual void setInteractive(bool value);
 
