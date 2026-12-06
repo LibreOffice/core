@@ -8,18 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-11-27 22:28+0000\n"
-"Last-Translator: Valdemar Ischeryakov "
-"<valdemar1st@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-02 17:30+0000\n"
+"Last-Translator: Artur Yakupov <arturyak@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/ru/>\n"
-"Language: \n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -472,10 +471,13 @@ msgstr ""
 
 #: admin/src/AdminSocketServerAudit.js:56
 #: src/control/Control.ServerAuditDialog.ts:120
+#, fuzzy
 msgid ""
 "The alias_groups groups are ignored because the mode is \"first\", not "
 "\"groups\""
 msgstr ""
+"Группы alias_groups игнорируются, поскольку выбран режим «first», а не «"
+"groups»."
 
 #: admin/src/AdminSocketServerAudit.js:61
 #: src/control/Control.ServerAuditDialog.ts:136
@@ -522,8 +524,9 @@ msgid "Are you sure you want to shut down the server?"
 msgstr "Вы уверены, что хотите остановить сервер?"
 
 #: admin/src/AdminSocketSettings.js:112
+#, fuzzy
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "ВНИМАНИЕ: установленные пакеты не соответствуют"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:484
 msgid "Shared Config URL is missing in initial variables."
@@ -923,15 +926,15 @@ msgstr "Ошибка при чтении файла"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1668
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "Файл не является JSON. Пожалуйста, выберите файл .json"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1672
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "Файл больше 512 КБ."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1684
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "Файл не является списком облачных провайдеров."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1694
 msgid "Autotext"
@@ -1021,7 +1024,7 @@ msgstr "Загрузка политики безопасности"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1765
 msgid "Cloud providers"
-msgstr ""
+msgstr "Облачные провайдеры"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1767
 msgid ""
@@ -1030,8 +1033,9 @@ msgid ""
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1773
+#, fuzzy
 msgid "Upload Cloud Providers"
-msgstr ""
+msgstr "Загрузить Облачных провайдеров"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1870
 msgid "Settings are only available to signed-in users."
