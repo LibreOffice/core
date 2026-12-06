@@ -41,7 +41,11 @@
 #include <com/sun/star/ucb/UniversalContentBroker.hpp>
 #include <com/sun/star/ucb/XContentProvider.hpp>
 #include <boost/property_tree/json_parser.hpp>
+#include <com/sun/star/beans/PropertyAttribute.hpp>
+#include <com/sun/star/beans/XPropertyContainer.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/document/XDocumentProperties.hpp>
+#include <com/sun/star/document/XDocumentPropertiesSupplier.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
 #include <com/sun/star/lang/Locale.hpp>
 #include <com/sun/star/linguistic2/DictionaryList.hpp>
@@ -320,6 +324,7 @@ public:
     void testAutoCorrectSettingsOnlyForOwner();
     void testAutoCorrectDialogWithoutOwner();
     void testAutoCorrectDialogOfClosedView();
+    void testCustomPropertiesKeptByRemoveOfEmptyLine();
     void testAutoFormatToggleWithoutUserSettings();
     void testDictionaryWithoutUserSettings();
     void testCommentAuthorFromSession();
@@ -508,6 +513,7 @@ public:
     CPPUNIT_TEST(testAutoCorrectSettingsOnlyForOwner);
     CPPUNIT_TEST(testAutoCorrectDialogWithoutOwner);
     CPPUNIT_TEST(testAutoCorrectDialogOfClosedView);
+    CPPUNIT_TEST(testCustomPropertiesKeptByRemoveOfEmptyLine);
     CPPUNIT_TEST(testAutoFormatToggleWithoutUserSettings);
     CPPUNIT_TEST(testDictionaryWithoutUserSettings);
     CPPUNIT_TEST(testCommentAuthorFromSession);
@@ -6038,8 +6044,10 @@ void DesktopKitTest::testSetAsDefaultTooltipForOtherUser()
 
 namespace
 {
-/// The id of the latest AutoCorrect Options dialog among the payloads, 0 when there is none.
-sal_uInt64 getAutoCorrectDialogId(const std::vector<std::string>& rPayloads)
+/// The id of the latest dialog among the payloads that has the widget rId with the key rChild
+/// in it, 0 when there is none.
+sal_uInt64 getDialogIdWithWidget(const std::vector<std::string>& rPayloads, const std::string& rId,
+                                 const std::string& rChild)
 {
     sal_uInt64 nDialogId = 0;
     for (const std::string& rPayload : rPayloads)
@@ -6047,12 +6055,18 @@ sal_uInt64 getAutoCorrectDialogId(const std::vector<std::string>& rPayloads)
         boost::property_tree::ptree aTree;
         std::stringstream aStream(rPayload);
         boost::property_tree::read_json(aStream, aTree);
-        if (!findWidget(aTree, "tabcontrol", "tabs"))
+        if (!findWidget(aTree, rId, rChild))
             continue;
         if (sal_uInt64 nId = getKitWindowId(aTree))
             nDialogId = nId;
     }
     return nDialogId;
+}
+
+/// The id of the latest AutoCorrect Options dialog among the payloads, 0 when there is none.
+sal_uInt64 getAutoCorrectDialogId(const std::vector<std::string>& rPayloads)
+{
+    return getDialogIdWithWidget(rPayloads, "tabcontrol", "tabs");
 }
 
 bool hasPayloadWith(const std::vector<std::string>& rPayloads, std::string_view rText)
@@ -6492,6 +6506,77 @@ void DesktopKitTest::testAutoCorrectDialogToggleColumns()
                                "{\"id\":\"ok\", \"cmd\": \"click\", \"data\": \"undefined\", \"type\": \"pushbutton\"}");
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(!pAutoCorrect->IsAutoCorrFlag(ACFlags::CapitalStartSentence));
+}
+
+namespace
+{
+/// The ids of the push buttons whose id starts with rPrefix, in the order of the tree.
+void collectButtonIds(const boost::property_tree::ptree& rTree, std::string_view rPrefix,
+                      std::vector<std::string>& rIds)
+{
+    if (rTree.get<std::string>("type", "") == "pushbutton")
+    {
+        std::string aId = rTree.get<std::string>("id", "");
+        if (aId.starts_with(rPrefix))
+            rIds.push_back(aId);
+    }
+    for (const std::pair<const std::string, boost::property_tree::ptree>& rChild : rTree)
+        collectButtonIds(rChild.second, rPrefix, rIds);
+}
+}
+
+void DesktopKitTest::testCustomPropertiesKeptByRemoveOfEmptyLine()
+{
+    // Given a document with one custom property:
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    uno::Reference<document::XDocumentPropertiesSupplier> xSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<beans::XPropertyContainer> xUserProperties
+        = xSupplier->getDocumentProperties()->getUserDefinedProperties();
+    xUserProperties->addProperty(u"Kept"_ustr, beans::PropertyAttribute::REMOVABLE,
+                                 uno::Any(u"value"_ustr));
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    Scheduler::ProcessEventsToIdle();
+
+    // And Properties open, with a second, new property line under the first one:
+    pDocument->postUnoCommand(".uno:SetDocumentProperties", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+    const sal_uInt64 nDialogId = getDialogIdWithWidget(aView.m_aJSDialogPayloads, "add", "type");
+    CPPUNIT_ASSERT(nDialogId != 0);
+    pDocument->sendDialogEvent(nDialogId,
+                               "{\"id\":\"add\", \"cmd\": \"click\", \"type\": \"pushbutton\"}");
+    Scheduler::ProcessEventsToIdle();
+
+    // The latest full message of the dialog has the Remove buttons of all lines.
+    std::vector<std::string> aRemoveIds;
+    for (std::vector<std::string>::const_reverse_iterator it = aView.m_aJSDialogPayloads.rbegin();
+         it != aView.m_aJSDialogPayloads.rend() && aRemoveIds.empty(); ++it)
+    {
+        boost::property_tree::ptree aTree;
+        std::stringstream aStream(*it);
+        boost::property_tree::read_json(aStream, aTree);
+        if (findWidget(aTree, "add", "type"))
+            collectButtonIds(aTree, "remove", aRemoveIds);
+    }
+    CPPUNIT_ASSERT(aRemoveIds.size() >= 2);
+
+    // When Remove is pressed on the new line and then again on the same, now empty line:
+    const std::string aRemoveSecond
+        = "{\"id\":\"" + aRemoveIds[1] + "\", \"cmd\": \"click\", \"type\": \"pushbutton\"}";
+    pDocument->sendDialogEvent(nDialogId, aRemoveSecond.c_str());
+    Scheduler::ProcessEventsToIdle();
+    pDocument->sendDialogEvent(nDialogId, aRemoveSecond.c_str());
+    Scheduler::ProcessEventsToIdle();
+    pDocument->sendDialogEvent(nDialogId,
+                               "{\"id\":\"ok\", \"cmd\": \"click\", \"type\": \"pushbutton\"}");
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the property of the first line is still there:
+    uno::Reference<beans::XPropertySet> xPropertySet(
+        xSupplier->getDocumentProperties()->getUserDefinedProperties(), uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1),
+                         xPropertySet->getPropertySetInfo()->getProperties().getLength());
+    CPPUNIT_ASSERT(xPropertySet->getPropertySetInfo()->hasPropertyByName(u"Kept"_ustr));
 }
 
 void DesktopKitTest::testPropertySettingOnFormulaBar()

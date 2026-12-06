@@ -1595,9 +1595,14 @@ void CustomPropertiesWindow::Remove(const CustomPropertyLine* pLine)
     {
         sal_uInt32 nLineNumber = pFound - m_aCustomPropertiesLines.begin();
         sal_uInt32 nDataModelIndex = GetCurrentDataModelPosition() + nLineNumber;
-        m_aCustomProperties.erase(m_aCustomProperties.begin() + nDataModelIndex);
+        // A line past the end of the properties is hidden and shows no property, so its
+        // Remove button leaves the properties as they are.
+        if (nDataModelIndex < GetTotalLineCount())
+        {
+            m_aCustomProperties.erase(m_aCustomProperties.begin() + nDataModelIndex);
 
-        ReloadLinesContent();
+            ReloadLinesContent();
+        }
     }
 
     m_aRemovedHdl.Call(nullptr);
