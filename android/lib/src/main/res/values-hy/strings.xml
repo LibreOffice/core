@@ -27,4 +27,8 @@
     <string name="all_files_access_grant">Թույլատրել հասանելիությունը</string>
     <string name="do_not_ask_again">Այլևս մի հարցրեք</string>
     <string name="failed_to_save_file">Հնարավոր չէ պահպանել փոփոխությունները նիշքում</string>
+    <string name="webview_too_old_title">Անհրաժեշտ է WebView-ի թարմացում</string>
+    <string name="webview_too_old_message">%1$s-ը ցուցադրում է փաստաթղթերը՝ օգտագործելով այս սարքի WebView բաղադրիչը, բայց դրա տարբերակը չափազանց հին է։\n\nՏեղադրված է: %2$s, տարբերակ %3$d\nՊահանջվում է: տարբերակ %4$d կամ նորը\n\nՍտուգեք, թե արդյոք դրա համար թարմացում հասանելի է։ Եթե այն չկա, այս սարքը չի կարող բացել փաստաթղթեր %1$s-ով։</string>
+    <string name="webview_update">Ստուգեք թարմացման համար</string>
+    <string name="webview_too_old_close">Փակել</string>
 </resources>
