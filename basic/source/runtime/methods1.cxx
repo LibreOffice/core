@@ -101,10 +101,7 @@ void SbRtl_CallByName(StarBASIC *, SbxArray & rPar, bool)
     // At least 3 parameter needed plus function itself -> 4
     sal_uInt32 nParCount = rPar.Count();
     if ( nParCount < 4 )
-    {
-        StarBASIC::Error( ERRCODE_BASIC_BAD_ARGUMENT );
-        return;
-    }
+        return StarBASIC::Error( ERRCODE_BASIC_BAD_ARGUMENT );
 
     // 1. parameter is object
     SbxBase* pObjVar = rPar.Get(1)->GetObject();
@@ -1033,10 +1030,8 @@ static void PutGet( SbxArray& rPar, bool bPut )
     bool bHasRecordNo = (eType2 != SbxEMPTY && eType2 != SbxERROR);
     tools::Long nRecordNo = pVar2->GetLong();
     if ( nFileNo < 1 || ( bHasRecordNo && nRecordNo < 1 ) )
-    {
-        StarBASIC::Error( ERRCODE_BASIC_BAD_ARGUMENT );
-        return;
-    }
+        return StarBASIC::Error( ERRCODE_BASIC_BAD_ARGUMENT );
+
     nRecordNo--;
     SbiIoSystem* pIO = GetSbData()->pInst->GetIoSystem();
     SbiStream* pSbStrm = pIO->GetStream( nFileNo );
