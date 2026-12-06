@@ -3059,6 +3059,9 @@ EditPaM ImpEditEngine::ImpInsertFeature(const EditSelection& rCurSel, const SfxP
 
     if ( IsUndoEnabled() && !IsInUndo() )
         InsertUndo(std::make_unique<EditUndoInsertFeature>(mpEditEngine, CreateEPaM(aPaM), rItem));
+    // The selection may run backwards and its text is deleted by now, so the inserted range
+    // starts where the feature goes in.
+    ESelection inserted{ CreateEPaM(aPaM) };
     aPaM = maEditDoc.InsertFeature( aPaM, rItem );
     UpdateFields();
 
@@ -3066,7 +3069,6 @@ EditPaM ImpEditEngine::ImpInsertFeature(const EditSelection& rCurSel, const SfxP
     assert(pPortion);
     pPortion->MarkInvalid( aPaM.GetIndex()-1, 1 );
 
-    ESelection inserted{CreateEPaM(rCurSel.Min())};
     inserted.end = CreateEPaM(aPaM);
     UpdateSelectionsInsert(inserted);
 

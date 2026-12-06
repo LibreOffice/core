@@ -1175,6 +1175,10 @@ bool ImpEditEngine::PostKeyEvent( const KeyEvent& rKeyEvent, EditView* pEditView
 
                 if (aAutoText.isEmpty() || rKeyEvent.GetKeyCode().IsShift())
                 {
+                    // The break replaces the selected text. The word before the break is
+                    // autocorrected at the place where the selected text was.
+                    if (aCurSel.HasRange())
+                        aCurSel = EditSelection(ImpDeleteSelection(aCurSel));
                     EditSelection aAutoCorrectSel(aCurSel);
 
                     // for undo stack - start the next line first, so it is undone last

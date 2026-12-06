@@ -5111,6 +5111,88 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarComboBoxRenderEntryPastEnd
     CPPUNIT_ASSERT(aHasUpdate());
 }
 
+namespace
+{
+/// Starts text edit in the title "First slide" of 2slides.odp.
+OutlinerView* beginTitleEdit(SdXImpressDocument& rDocument)
+{
+    sd::ViewShell* pViewShell = rDocument.GetDocShell()->GetViewShell();
+    SdrView* pView = pViewShell->GetView();
+    SdrObject* pTitle = pViewShell->GetActualPage()->GetObj(0);
+    pView->MarkObj(pTitle, pView->GetSdrPageView());
+    pView->SdrBeginTextEdit(pTitle);
+    OutlinerView* pOutlinerView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOutlinerView);
+    return pOutlinerView;
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testQuickLineBreakReplacesBackwardRange)
+{
+    // Given a title in edit mode, with the cursor at its start:
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    OutlinerView* pOutlinerView = beginTitleEdit(*pXImpressDocument);
+    pOutlinerView->SetSelection(ESelection(0, 0));
+
+    // When a line break replaces " slide", given as a range from its end backwards:
+    EditEngine& rEditEngine = pOutlinerView->GetEditView().getEditEngine();
+    rEditEngine.QuickInsertLineBreak(ESelection(0, 11, 0, 5));
+
+    // Then the line break takes the place of that text:
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), rEditEngine.GetParagraphCount());
+    CPPUNIT_ASSERT_EQUAL(u"First\n"_ustr, rEditEngine.GetText(0));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testLineBreakReplacesBackwardSelection)
+{
+    // Given a title in edit mode, with " slide" selected from its end backwards:
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    OutlinerView* pOutlinerView = beginTitleEdit(*pXImpressDocument);
+    pOutlinerView->SetSelection(ESelection(0, 11, 0, 5));
+
+    // When a line break is typed:
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_SHIFT | KEY_RETURN);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_SHIFT | KEY_RETURN);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the line break takes the place of the selected text, and the cursor is after it:
+    EditEngine& rEditEngine = pOutlinerView->GetEditView().getEditEngine();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), rEditEngine.GetParagraphCount());
+    CPPUNIT_ASSERT_EQUAL(u"First\n"_ustr, rEditEngine.GetText(0));
+    CPPUNIT_ASSERT_EQUAL(ESelection(0, 6), pOutlinerView->GetSelection());
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testParagraphBreakReplacesSelectionAcrossParagraphs)
+{
+    // Given a shape with the paragraphs "One" and "Two" in edit mode, with "ne" and "T" selected:
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView = pViewShell->GetView();
+    rtl::Reference<SdrObjCustomShape> pShape = new SdrObjCustomShape(*pXImpressDocument->GetDoc());
+    const OUString aType(u"rectangle"_ustr);
+    pShape->MergeDefaultAttributes(&aType);
+    pShape->SetLogicRect(::tools::Rectangle(Point(1000, 1000), Size(10000, 5000)));
+    pViewShell->GetActualPage()->InsertObject(pShape.get());
+    pShape->SetText(u"One\nTwo"_ustr);
+    pView->MarkObj(pShape.get(), pView->GetSdrPageView());
+    pView->SdrBeginTextEdit(pShape.get());
+    OutlinerView* pOutlinerView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOutlinerView);
+    pOutlinerView->SetSelection(ESelection(0, 1, 1, 1));
+
+    // When Enter is pressed:
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_RETURN);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_RETURN);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then a new paragraph starts in place of the selected text, with the cursor at its start:
+    EditEngine& rEditEngine = pOutlinerView->GetEditView().getEditEngine();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), rEditEngine.GetParagraphCount());
+    CPPUNIT_ASSERT_EQUAL(u"O"_ustr, rEditEngine.GetText(0));
+    CPPUNIT_ASSERT_EQUAL(u"wo"_ustr, rEditEngine.GetText(1));
+    CPPUNIT_ASSERT_EQUAL(ESelection(1, 0), pOutlinerView->GetSelection());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
