@@ -5,7 +5,7 @@
     <string name="storage_permission_required">Lagringstillatelse er nødvendig</string>
     <string name="file_creation_failed">Opprettelse av fil mislyktes</string>
     <string name="file_exists_warning">En fil med dette navnet eksisterer allerede, og vil bli overskrevet.</string>
-    <string name="temp_file_saving_disabled">Denne filen er skrivebeskyttet. Lagring er deaktivert.</string>
+    <string name="temp_file_saving_disabled">Delt som skrivebeskyttet av kildeappen. Bruk «Rediger en kopi» for å gjøre endringer.</string>
     <string name="app_version">" Versjon: %1$s, Build ID: %2$s"</string>
     <string name="pref_show_hidden_files">Skjulte filer/mapper</string>
     <string name="pref_category_editor">Innstillinger for Editor</string>

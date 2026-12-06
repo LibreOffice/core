@@ -7,7 +7,7 @@
     <string name="failed_to_insert_image">Kunne ikke sette inn bilde</string>
     <string name="failed_to_load_file">Kunne ikke bestemme hvilken fil som skal lastes inn</string>
     <string name="storage_permission_required">Lagringstillatelse er nødvendig</string>
-    <string name="temp_file_saving_disabled">Denne filen er skrivebeskyttet. Lagring er deaktivert.</string>
+    <string name="temp_file_saving_disabled">Delt som skrivebeskyttet av kildeappen. Bruk «Rediger en kopi» for å gjøre endringer.</string>
     <string name="exiting">Avslutter...</string>
     <string name="rate_our_app_text">Hvis du liker dette, vennligst gi oss 5 stjerner i Google Play. Dine gode anmeldelser er vår beste motivasjon.</string>
     <string name="rate_our_app_title">Takk for at du bruker %1$s!</string>
@@ -28,4 +28,8 @@
     <string name="all_files_access_grant">Tillat tilgang</string>
     <string name="do_not_ask_again">Ikke spør igjen</string>
     <string name="failed_to_save_file">Kunne ikke lagre endringene i filen</string>
+    <string name="webview_too_old_title">WebView må oppdateres</string>
+    <string name="webview_too_old_message">%1$s viser dokumenter ved hjelp av WebView-komponenten på denne enheten, men versjonen er for gammel.\n\nInstallert: %2$s, versjon %3$d\nPåkrevd: versjon %4$d eller nyere\n\nSjekk om det finnes en oppdatering for den. Finnes det ingen, kan ikke denne enheten åpne dokumenter med %1$s.</string>
+    <string name="webview_update">Se etter oppdatering</string>
+    <string name="webview_too_old_close">Lukk</string>
 </resources>

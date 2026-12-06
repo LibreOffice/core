@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-11-26 10:44+0000\n"
+"PO-Revision-Date: 2026-12-01 19:49+0000\n"
 "Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Norwegian Nynorsk <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/nn/>\n"
-"Language: \n"
+"Language: nn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -470,6 +470,8 @@ msgid ""
 "The alias_groups groups are ignored because the mode is \"first\", not "
 "\"groups\""
 msgstr ""
+"Gruppene i alias_groups vert ignorerte fordi modusen er «first», ikkje «"
+"groups»"
 
 #: admin/src/AdminSocketServerAudit.js:61
 #: src/control/Control.ServerAuditDialog.ts:136
@@ -514,7 +516,7 @@ msgstr "Er du sikker på at du vil slå av tenaren?"
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "Åtvaring: Dei installerte pakkane samsvarar ikkje"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:484
 msgid "Shared Config URL is missing in initial variables."
@@ -914,15 +916,15 @@ msgstr "Feil ved lesing av fil"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1668
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "Fila er ikkje ei JSON-fil. Vel ei .json-fil."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1672
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "Fila er større enn 512 KB."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1684
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "Fila er ikkje ei liste over skyleverandørar."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1694
 msgid "Autotext"
@@ -1012,17 +1014,19 @@ msgstr "Last opp tryggleiksreglar"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1765
 msgid "Cloud providers"
-msgstr ""
+msgstr "Skyleverandørar"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1767
 msgid ""
 "Upload a file (.json) with the labels and logos of more cloud providers. "
 "The desktop app adds these providers to the ones that it already offers."
 msgstr ""
+"Last opp ei fil (.json) med namna og logoane til fleire skyleverandørar. "
+"Skrivebordsappen legg desse leverandørane til dei han alt tilbyr."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1773
 msgid "Upload Cloud Providers"
-msgstr ""
+msgstr "Last opp skyleverandørar"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1870
 msgid "Settings are only available to signed-in users."
@@ -1193,56 +1197,60 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Versjonshistorikk"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3468
 msgid ""
 "Copies of your documents are kept on this computer as you save, so you can "
 "go back to an earlier version."
 msgstr ""
+"Når du lagrar, vert det teke vare på kopiar av dokumenta dine på denne "
+"datamaskina, slik at du kan gå tilbake til ein tidlegare versjon."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3478
 msgid "Keep versions of my documents"
-msgstr ""
+msgstr "Ta vare på versjonar av dokumenta mine"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 msgid "Maximum versions per document"
-msgstr ""
+msgstr "Maksimalt tal på versjonar per dokument"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3509
 msgid "Minutes between kept versions"
-msgstr ""
+msgstr "Minutt mellom kvar lagra versjon"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3514
 msgid "Maximum document size to version (MB)"
-msgstr ""
+msgstr "Største dokumentstorleik for versjonering (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3521
 msgid "Maximum storage for versions (MB)"
-msgstr ""
+msgstr "Maksimal lagringsplass for versjonar (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3533
 #: src/control/Control.VersionHistory.js:199
 msgid "in use for all documents."
-msgstr ""
+msgstr "i bruk for alle dokument."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3541
 msgid "Delete all versions"
-msgstr ""
+msgstr "Slett alle versjonar"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3542
 msgid "Delete all kept versions of all documents from this computer"
-msgstr ""
+msgstr "Slett alle lagra versjonar av alle dokument frå denne datamaskina"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3546
 msgid "Delete all kept versions of all documents from this computer?"
-msgstr ""
+msgstr "Slett alle lagra versjonar av alle dokument frå denne datamaskina?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3611
 msgid ""
 "The new storage limit is below the storage in use. At least %1 of kept "
 "versions will be deleted. Continue?"
 msgstr ""
+"Den nye lagringsgrensa er lågare enn lagringsplassen som er i bruk. Minst %1 "
+"med lagra versjonar vert sletta. Vil du halda fram?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3636
 #: admin/src/integrator/AdminIntegratorSettings.ts:6036
@@ -1945,7 +1953,7 @@ msgstr "Nedst til høgre"
 
 #: src/app/HandleGroups.ts:2068
 msgid "Connector Entry Point"
-msgstr ""
+msgstr "Festepunkt for sambandslinje"
 
 #: src/app/HandleGroups.ts:2116
 msgid "Up"
@@ -1961,7 +1969,7 @@ msgstr "Forankring"
 
 #: src/app/HandleGroups.ts:2163
 msgid "Default connector entry points cannot be edited."
-msgstr ""
+msgstr "Standardfestepunkta for sambandslinjer kan ikkje redigerast."
 
 #: src/app/HandleGroups.ts:2452 src/app/HandleGroups.ts:3679
 #: src/control/jsdialog/Definitions.Menu.ts:2500
@@ -2108,7 +2116,7 @@ msgstr "Bakgrunnsvideo"
 
 #: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
-msgstr ""
+msgstr "Alle lysbilete som brukar dette hovudlysbiletet, får denne videoen."
 
 #: src/control/VideoBackgroundDialog.ts:111
 msgid "Choose Your Own Video..."
@@ -2116,7 +2124,7 @@ msgstr "Vel din eigen video …"
 
 #: src/control/VideoBackgroundDialog.ts:117
 msgid "Apply"
-msgstr ""
+msgstr "Bruk"
 
 #: src/canvas/sections/CommentListSection.ts:2323
 #: src/canvas/sections/CommentListSection.ts:2336
@@ -3985,11 +3993,11 @@ msgid "Recent"
 msgstr "Nyleg"
 
 #: src/control/Control.BackstageView.ts:764
-#, fuzzy
 msgid ""
 "Close the windows and documents of this account before you change its "
 "address."
-msgstr "Lukk vindauga og dokumenta til denne kontoen før du fjernar han."
+msgstr ""
+"Lukk vindauga og dokumenta til denne kontoen før du endrar adressa til han."
 
 #: src/control/Control.BackstageView.ts:811
 msgid "Close the windows and documents of this account before you remove it."
@@ -4138,7 +4146,7 @@ msgstr "Innebygde malar"
 
 #: src/control/backstage/TemplatesView.tsx:271
 msgid "From %1"
-msgstr ""
+msgstr "Frå %1"
 
 #: src/control/backstage/TemplatesView.tsx:314
 #: src/control/backstage/MyTemplatesView.tsx:211
@@ -4379,57 +4387,63 @@ msgstr "Slepp fila for å opna ho"
 
 #: src/control/CrashReportPrompt.ts:50
 msgid "The app closed unexpectedly on %1."
-msgstr ""
+msgstr "Appen vart uventa avslutta %1."
 
 #: src/control/CrashReportPrompt.ts:57
 msgid ""
 "A crash report was saved. You can help to fix the problem by sending it to "
 "the developers, or save a copy and give it to your support contact."
 msgstr ""
+"Ein krasjrapport er lagra. Du kan hjelpa til med å retta problemet ved å "
+"senda han til utviklarane, eller lagra ein kopi og gje han til brukarstøtta "
+"di."
 
 #: src/control/CrashReportPrompt.ts:60
 msgid ""
 "A crash report was saved. You can help to fix the problem by saving a copy "
 "and giving it to your support contact."
 msgstr ""
+"Ein krasjrapport er lagra. Du kan hjelpa til med å retta problemet ved å "
+"lagra ein kopi og gje han til brukarstøtta di."
 
 #: src/control/CrashReportPrompt.ts:65
 msgid "%1 closed unexpectedly"
-msgstr ""
+msgstr "%1 vart uventa avslutta"
 
 #: src/control/CrashReportPrompt.ts:77
 msgid "Do not ask again"
-msgstr ""
+msgstr "Ikkje spør igjen"
 
 #: src/control/CrashReportPrompt.ts:88
 msgid "Don't Send"
-msgstr ""
+msgstr "Ikkje send"
 
 #: src/control/CrashReportPrompt.ts:92
 msgid "Save a Copy..."
-msgstr ""
+msgstr "Lagra ein kopi …"
 
 #: src/control/CrashReportPrompt.ts:129
 msgid "Crash report saved"
-msgstr ""
+msgstr "Krasjrapporten er lagra"
 
 #: src/control/CrashReportPrompt.ts:130
 msgid "The crash report was saved to %1."
-msgstr ""
+msgstr "Krasjrapporten er lagra i %1."
 
 #: src/control/CrashReportPrompt.ts:146
 msgid "Crash report sent"
-msgstr ""
+msgstr "Krasjrapporten er send"
 
 #: src/control/CrashReportPrompt.ts:148
 msgid ""
 "Thank you. If you contact your support about this crash, give them this "
 "crash ID:"
 msgstr ""
+"Takk. Viss du kontaktar brukarstøtta om dette, gje dei denne krasj-ID-en:"
 
 #: src/control/CrashReportPrompt.ts:156
 msgid "Crash report not sent"
-msgstr ""
+msgstr "Krasjrapporten vart ikkje send"
 
 #: src/control/AccessibilityNotice.tsx:34
 #: src/control/AccessibilityNotice.tsx:64
@@ -4448,7 +4462,7 @@ msgstr "Lukk"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
-msgstr ""
+msgstr "Velkomen til {productname}"
 
 #: src/control/onboarding/OnboardingSteps.ts:32
 msgid "This short tour points out the parts of the screen you will use most."
@@ -4690,18 +4704,16 @@ msgstr "Nedlastinga feila"
 
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
-#, fuzzy
 msgid "Delete history"
-msgstr "Slett dette tonefallet"
+msgstr "Slett historikken"
 
 #: src/control/Control.VersionHistory.js:94
 msgid "Open a copy"
-msgstr ""
+msgstr "Opna ein kopi"
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "Når?"
+msgstr "Når"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1441
@@ -4714,19 +4726,19 @@ msgstr "Storleik"
 
 #: src/control/Control.VersionHistory.js:173
 msgid "No versions of this document have been kept yet."
-msgstr ""
+msgstr "Det er ikkje teke vare på nokon versjonar av dette dokumentet enno."
 
 #: src/control/Control.VersionHistory.js:192
 msgid "Versions are kept on this computer."
-msgstr ""
+msgstr "Versjonane vert lagra på denne datamaskina."
 
 #: src/control/Control.VersionHistory.js:193
 msgid "Versions are not being kept."
-msgstr ""
+msgstr "Det vert ikkje teke vare på versjonar."
 
 #: src/control/Control.VersionHistory.js:253
 msgid "Delete all kept versions of this document from this computer?"
-msgstr ""
+msgstr "Slett alle lagra versjonar av dette dokumentet frå denne datamaskina?"
 
 #: src/control/Control.ESignature.ts:127
 msgid "Andorra"
@@ -5392,9 +5404,8 @@ msgstr "Innstillingar for sitering"
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
 #: src/control/Control.Menubar.ts:1143
-#, fuzzy
 msgid "Table Styles..."
-msgstr "Tabellstilar"
+msgstr "Tabellstilar …"
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
 msgid "Insert Rich Text"
@@ -5425,7 +5436,7 @@ msgstr "Skjermlesing"
 #: src/control/Control.Menubar.ts:867 src/control/Control.Menubar.ts:1197
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr ""
+msgstr "Brukarhandbok"
 
 #: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:695
 #: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
@@ -6557,11 +6568,11 @@ msgstr "Fleire funksjonar"
 
 #: src/control/Control.NotebookbarCalc.js:2316
 msgid "Define Names"
-msgstr ""
+msgstr "Definer namn"
 
 #: src/control/Control.NotebookbarCalc.js:2355
 msgid "Define Range"
-msgstr ""
+msgstr "Definer område"
 
 #: src/control/Control.NotebookbarCalc.js:2496
 msgid "Filter"
@@ -6794,7 +6805,7 @@ msgstr "Rediger punkt"
 
 #: src/control/Control.NotebookbarImpress.js:3017
 msgid "Connector Entry Points"
-msgstr ""
+msgstr "Festepunkt for sambandslinjer"
 
 #: src/control/Control.NotebookbarImpress.js:3067
 msgid "Effects"
@@ -6995,11 +7006,11 @@ msgstr "%1, lenkja til %2"
 
 #: src/control/Control.PartsPreview.js:1190
 msgid "New Master"
-msgstr ""
+msgstr "Nytt hovudlysbilete"
 
 #: src/control/Control.PartsPreview.js:1415
 msgid "Added section %1, starting at slide %2"
-msgstr ""
+msgstr "La til bolken %1, som byrjar på lysbilete %2"
 
 #: src/control/Control.PartsPreview.js:1547
 msgid "Linked to the presentation %1 that is missing"
@@ -7193,18 +7204,22 @@ msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
 msgstr ""
+"Denne fila står oppført i presentasjonen. Du har ikkje løyve til å opna ho."
 
 #: src/control/Control.SlideImportPane.tsx:1000
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
 msgstr ""
+"Denne fila står oppført i presentasjonen. Klarte ikkje finna ho denne gongen."
 
 #: src/control/Control.SlideImportPane.tsx:1003
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
 msgstr ""
+"Denne fila står oppført i presentasjonen, men ho finst ikkje. Vel ho på nytt "
+"for å importera lysbileta."
 
 #: src/control/Control.SlideImportPane.tsx:1008
 msgid ""
@@ -7379,19 +7394,20 @@ msgstr "Presentasjonar å importera frå"
 
 #: src/control/Control.SlideImportPane.tsx:1607
 msgid "Kept in this presentation because it is linked"
-msgstr ""
+msgstr "Teken vare på i denne presentasjonen fordi han er lenkja"
 
 #: src/control/Control.SlideImportPane.tsx:1608
 msgid "Keep in this presentation"
-msgstr ""
+msgstr "Ta vare på i denne presentasjonen"
 
 #: src/control/Control.SlideImportPane.tsx:1612
 msgid "Anyone who opens this presentation will find it under Slide sources."
 msgstr ""
+"Alle som opnar denne presentasjonen, finn han under Kjelder for lysbilete."
 
 #: src/control/Control.SlideImportPane.tsx:1619
 msgid "Keep {0} in this presentation"
-msgstr ""
+msgstr "Ta vare på {0} i denne presentasjonen"
 
 #: src/control/Control.SlideImportPane.tsx:1654
 msgid "{0} picked"
@@ -8321,27 +8337,27 @@ msgstr "Dokumentet kunne ikkje låsast."
 
 #: src/control/Permission.js:189
 msgid "A local copy is edited by: {0}. Choose how you'd like to continue:"
-msgstr ""
+msgstr "Ein lokal kopi vert redigert av: {0}. Vel korleis du vil halda fram:"
 
 #: src/control/Permission.js:200 src/control/Permission.js:298
 msgid "A local copy of this document is edited by: {0}"
-msgstr ""
+msgstr "Ein lokal kopi av dette dokumentet vert redigert av: {0}"
 
 #: src/control/Permission.js:202
 msgid "Join"
-msgstr ""
+msgstr "Ver med"
 
 #: src/control/Permission.js:213
 msgid "Edited in a local copy"
-msgstr ""
+msgstr "Redigert i ein lokal kopi"
 
 #: src/control/Permission.js:219
 msgid "Keep viewing"
-msgstr ""
+msgstr "Hald fram med å sjå"
 
 #: src/control/Permission.js:220
 msgid "Their changes show once they save"
-msgstr ""
+msgstr "Endringane deira vert viste når dei lagrar"
 
 #: src/control/Permission.js:228 src/control/Permission.js:686
 msgid "Join collaborative editing"
@@ -8354,11 +8370,11 @@ msgstr "Rediger saman i sanntid"
 
 #: src/control/Permission.js:249
 msgid "Waiting for {0} to save and edit together..."
-msgstr ""
+msgstr "Ventar på at {0} skal lagra og redigera saman …"
 
 #: src/control/Permission.js:326
 msgid "Nobody edits a local copy any more"
-msgstr ""
+msgstr "Ingen redigerer ein lokal kopi lenger"
 
 #: src/control/Permission.js:394 src/app/Socket.ts:2893
 msgid "Wrong password provided. Please try again."
@@ -8430,21 +8446,24 @@ msgid ""
 "\"%FILENAME\" could not be saved to the server. Your changes are kept on "
 "this computer, and you can save them to a different file."
 msgstr ""
+"«%FILENAME» kunne ikkje lagrast på tenaren. Endringane dine ligg på denne "
+"datamaskina, og du kan lagra dei i ei anna fil."
 
 #: src/control/Permission.js:978
 msgid "Cannot Save Document"
 msgstr "Kan ikkje lagra dokumentet"
 
 #: src/control/Permission.js:1011
-#, fuzzy
 msgid "Save Changes?"
-msgstr "Lagra endringane"
+msgstr "Lagra endringane?"
 
 #: src/control/Permission.js:1012
 msgid ""
 "Save changes to \"%1\" before closing? If you don't save, your changes will "
 "be permanently lost."
 msgstr ""
+"Lagra endringane i «%1» før du lukkar? Viss du ikkje lagrar, går endringane "
+"dine tapt for godt."
 
 #: src/control/Permission.js:1041
 msgid "{0} wants to edit together"
@@ -9052,7 +9071,7 @@ msgstr "Vassmerke"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2506
 msgid "Eliminate Points"
-msgstr ""
+msgstr "Fjern punkt"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2537
 msgid "Insert comment"
@@ -9302,18 +9321,16 @@ msgid "Table Cell Functions"
 msgstr "Tabellcellefunksjonar"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:71
-#, fuzzy
 msgid "Selection"
-msgstr "Bolk"
+msgstr "Utval"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:73
-#, fuzzy
 msgid "Master Slide"
 msgstr "Hovudlysbilete"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:75
 msgid "Position"
-msgstr ""
+msgstr "Posisjon"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:80
 msgid "Size of selected shape"
@@ -9679,6 +9696,8 @@ msgid ""
 "The document storage is not responding. Please try again later and report "
 "to your administrator if the issue persists."
 msgstr ""
+"Lagringsstaden svarar ikkje. Prøv igjen seinare, og meld frå til "
+"administratoren viss problemet held fram."
 
 #: src/errormessages.ts:44
 msgid "Authorization error was: '{errormessage}'."
