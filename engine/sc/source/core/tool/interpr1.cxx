@@ -5162,27 +5162,85 @@ void lcl_GetLastMatch( SCSIZE& rIndex, const VectorMatrixAccessor& rMat,
     if (rMat.IsValue(rIndex))
     {
         double nVal = rMat.GetDouble(rIndex);
-        while (rIndex < nMatCount-1 && rMat.IsValue(rIndex+1) &&
-                nVal == rMat.GetDouble(rIndex+1))
-            ++rIndex;
+        // binary search for last value
+        int low = rIndex;
+        int high = nMatCount - 1;
+        while (low <= high)
+        {
+            int mid = low + (high - low) / 2;
+
+            if (rMat.IsValue(mid) && nVal == rMat.GetDouble(mid))
+            {
+                rIndex = mid;
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid - 1;
+            }
+        }
     }
     // Order of IsEmptyPath, IsEmpty, IsStringOrEmpty is significant!
     else if (rMat.IsEmptyPath(rIndex))
     {
-        while (rIndex < nMatCount-1 && rMat.IsEmptyPath(rIndex+1))
-            ++rIndex;
+        // binary search for last value
+        int low = rIndex;
+        int high = nMatCount - 1;
+        while (low <= high)
+        {
+            int mid = low + (high - low) / 2;
+
+            if (rMat.IsEmptyPath(mid))
+            {
+                rIndex = mid;
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid - 1;
+            }
+        }
     }
     else if (rMat.IsEmpty(rIndex))
     {
-        while (rIndex < nMatCount-1 && rMat.IsEmpty(rIndex+1))
-            ++rIndex;
+        // binary search for last value
+        int low = rIndex;
+        int high = nMatCount - 1;
+        while (low <= high)
+        {
+            int mid = low + (high - low) / 2;
+
+            if (rMat.IsEmpty(mid))
+            {
+                rIndex = mid;
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid - 1;
+            }
+        }
     }
     else if (rMat.IsStringOrEmpty(rIndex))
     {
         OUString aStr( rMat.GetString(rIndex));
-        while (rIndex < nMatCount-1 && rMat.IsStringOrEmpty(rIndex+1) &&
-                aStr == rMat.GetString(rIndex+1))
-            ++rIndex;
+        // binary search for last value
+        int low = rIndex;
+        int high = nMatCount - 1;
+        while (low <= high)
+        {
+            int mid = low + (high - low) / 2;
+
+            if (rMat.IsStringOrEmpty(mid) && aStr == rMat.GetString(mid))
+            {
+                rIndex = mid;
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid - 1;
+            }
+        }
     }
     else
     {
