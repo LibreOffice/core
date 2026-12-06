@@ -28,4 +28,8 @@
     <string name="all_files_access_grant">Toegang verlenen</string>
     <string name="do_not_ask_again">Niet meer vragen</string>
     <string name="failed_to_save_file">Kon de wijzigingen in het bestand niet opslaan</string>
+    <string name="webview_too_old_title">WebView-update nodig</string>
+    <string name="webview_too_old_message">%1$s toont documenten met het WebView-component van dit apparaat, maar de versie is verouderd.\n\nGeïnstalleerd: %2$s, versie %3$d\nVereist: versie %4$d of nieuwer\n\nControleer of er een update beschikbaar is. Is dit niet het geval, dan kan dit apparaat geen documenten openen met %1$s.</string>
+    <string name="webview_update">Controleren op updates</string>
+    <string name="webview_too_old_close">Sluiten</string>
 </resources>

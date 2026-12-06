@@ -8,17 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-11-26 10:44+0000\n"
+"PO-Revision-Date: 2026-12-01 19:49+0000\n"
 "Last-Translator: Stephan Paternotte <stephan-"
 "p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/nl/>\n"
-"Language: \n"
+"Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -475,6 +475,8 @@ msgid ""
 "The alias_groups groups are ignored because the mode is \"first\", not "
 "\"groups\""
 msgstr ""
+"De alias_groups-groepen worden genegeerd omdat de modus 'first' is, niet "
+"'groups'"
 
 #: admin/src/AdminSocketServerAudit.js:61
 #: src/control/Control.ServerAuditDialog.ts:136
@@ -520,7 +522,7 @@ msgstr "Weet u zeker dat u deze server wilt afsluiten?"
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "Waarschuwing: de geïnstalleerde pakketten komen niet overeen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:484
 msgid "Shared Config URL is missing in initial variables."
@@ -920,15 +922,15 @@ msgstr "Fout bij het lezen van bestand"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1668
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "Het bestand is geen JSON-bestand. Kies een .json-bestand."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1672
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "Het bestand is groter dan 512 KB."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1684
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "Het bestand is geen lijst van cloud-dienstverleners."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1694
 msgid "Autotext"
@@ -1019,17 +1021,20 @@ msgstr "Uploadsbeveiligingsbeleid"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1765
 msgid "Cloud providers"
-msgstr ""
+msgstr "Cloud-dienstverleners"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1767
 msgid ""
 "Upload a file (.json) with the labels and logos of more cloud providers. "
 "The desktop app adds these providers to the ones that it already offers."
 msgstr ""
+"Upload een bestand (.json) met de labels en logo's van meer cloud-"
+"dienstverleners. De desktopapplicatie voegt deze aanbieders toe aan de "
+"bestaande opties."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1773
 msgid "Upload Cloud Providers"
-msgstr ""
+msgstr "Cloud-dienstverleners uploaden"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1870
 msgid "Settings are only available to signed-in users."
@@ -1207,56 +1212,61 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Versiegeschiedenis"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3468
 msgid ""
 "Copies of your documents are kept on this computer as you save, so you can "
 "go back to an earlier version."
 msgstr ""
+"Kopieën van uw documenten worden bij het opslaan op deze computer bewaard, "
+"zodat u terug kunt naar een eerdere versie."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3478
 msgid "Keep versions of my documents"
-msgstr ""
+msgstr "Versies van mijn documenten bewaren"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 msgid "Maximum versions per document"
-msgstr ""
+msgstr "Maximum aantal versies per document"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3509
 msgid "Minutes between kept versions"
-msgstr ""
+msgstr "Minuten tussen bewaarde versies"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3514
 msgid "Maximum document size to version (MB)"
-msgstr ""
+msgstr "Maximale documentgrootte per versie (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3521
 msgid "Maximum storage for versions (MB)"
-msgstr ""
+msgstr "Maximale opslag voor versies (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3533
 #: src/control/Control.VersionHistory.js:199
 msgid "in use for all documents."
-msgstr ""
+msgstr "in gebruik voor alle documenten."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3541
 msgid "Delete all versions"
-msgstr ""
+msgstr "Alle versies verwijderen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3542
 msgid "Delete all kept versions of all documents from this computer"
-msgstr ""
+msgstr "Alle bewaarde versies van alle documenten van deze computer verwijderen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3546
 msgid "Delete all kept versions of all documents from this computer?"
 msgstr ""
+"Alle bewaarde versies van alle documenten van deze computer verwijderen?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3611
 msgid ""
 "The new storage limit is below the storage in use. At least %1 of kept "
 "versions will be deleted. Continue?"
 msgstr ""
+"De nieuwe opslaglimiet ligt onder de momenteel gebruikte opslag. Ten minste "
+"%1 van de bewaarde versies zal worden verwijderd. Doorgaan?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3636
 #: admin/src/integrator/AdminIntegratorSettings.ts:6036
@@ -1964,7 +1974,7 @@ msgstr "Rechtsonder"
 
 #: src/app/HandleGroups.ts:2068
 msgid "Connector Entry Point"
-msgstr ""
+msgstr "Aansluitpunt"
 
 #: src/app/HandleGroups.ts:2116
 msgid "Up"
@@ -1980,7 +1990,7 @@ msgstr "Verankering"
 
 #: src/app/HandleGroups.ts:2163
 msgid "Default connector entry points cannot be edited."
-msgstr ""
+msgstr "Standaard aansluitpunten kunnen niet worden bewerkt."
 
 #: src/app/HandleGroups.ts:2452 src/app/HandleGroups.ts:3679
 #: src/control/jsdialog/Definitions.Menu.ts:2500
@@ -2127,7 +2137,7 @@ msgstr "Achtergrondvideo"
 
 #: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
-msgstr ""
+msgstr "Alle dia's die deze hoofd-dia gebruiken, krijgen deze video."
 
 #: src/control/VideoBackgroundDialog.ts:111
 msgid "Choose Your Own Video..."
@@ -2135,7 +2145,7 @@ msgstr "Kies uw eigen video…"
 
 #: src/control/VideoBackgroundDialog.ts:117
 msgid "Apply"
-msgstr ""
+msgstr "Toepassen"
 
 #: src/canvas/sections/CommentListSection.ts:2323
 #: src/canvas/sections/CommentListSection.ts:2336
@@ -3110,13 +3120,13 @@ msgstr ""
 #: src/control/Control.AIChatSidebar.ts:2997
 msgid "This sheet is too large to read in full. To narrow it down, you can:"
 msgstr ""
-"Dit blad is te groot om in zijn geheel te lezen. Om het te verkleinen, kun "
-"je het volgende doen:"
+"Dit blad is te groot om in zijn geheel te lezen. Om het te verkleinen, kunt "
+"u het volgende doen:"
 
 #: src/control/Control.AIChatSidebar.ts:3001
 msgid "Select a range of cells in the sheet, then ask your question again"
 msgstr ""
-"Selecteer een reeks cellen in het werkblad en stel je vraag vervolgens "
+"Selecteer een reeks cellen in het werkblad en stel uw vraag vervolgens "
 "nogmaals"
 
 #: src/control/Control.AIChatSidebar.ts:3004
@@ -3127,7 +3137,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3009
 msgid "Your deck is ready: {0} slides built from the approved outline."
-msgstr "Je presentatie is klaar: {0} dia’s op basis van de goedgekeurde opzet."
+msgstr "Uw presentatie is klaar: {0} dia’s op basis van de goedgekeurde opzet."
 
 #: src/control/Control.AIChatSidebar.ts:3017
 msgid "{0} slide(s) could not be built and were skipped."
@@ -3559,9 +3569,9 @@ msgid ""
 "Describe what formula you need. For example: \"Calculate the average of "
 "column B\" or \"Sum all values where column A is greater than 100\"."
 msgstr ""
-"Geef aan welke formule je nodig hebt. Bijvoorbeeld: \"Bereken het gemiddelde "
-"van kolom B\" of \"Tel alle waarden bij elkaar op waarbij kolom A groter is "
-"dan 100\"."
+"Geef aan welke formule u nodig hebt. Bijv.: \"Bereken het gemiddelde van "
+"kolom B\" of \"Tel alle waarden bij elkaar op waarbij kolom A groter is dan "
+"100\"."
 
 #: src/control/Control.AIChatSidebar.ts:4915
 msgid ""
@@ -3728,7 +3738,7 @@ msgstr "%1 corrigeren"
 
 #: src/control/Control.CleanupSidebar.ts:553
 msgid "Master slide"
-msgstr "Ontwerpdia"
+msgstr "Diamodel"
 
 #: src/control/Control.CleanupSidebar.ts:554
 msgid "Master slide, image %1"
@@ -3915,7 +3925,7 @@ msgstr "Gekopieerde externe bronnen zijn niet toegestaan"
 #: src/control/Control.AlertDialog.js:81
 msgid "It seems you have copied a selection that includes external images."
 msgstr ""
-"Het lijkt erop dat je een selectie hebt gekopieerd die externe afbeeldingen "
+"Het lijkt erop dat u een selectie hebt gekopieerd die externe afbeeldingen "
 "bevat."
 
 #: src/control/Control.AlertDialog.js:82
@@ -4031,12 +4041,11 @@ msgid "Recent"
 msgstr "Recent"
 
 #: src/control/Control.BackstageView.ts:764
-#, fuzzy
 msgid ""
 "Close the windows and documents of this account before you change its "
 "address."
 msgstr ""
-"Sluit de vensters en documenten van dit account voordat u het verwijdert."
+"Sluit de vensters en documenten van dit account voordat u het adres wijzigt."
 
 #: src/control/Control.BackstageView.ts:811
 msgid "Close the windows and documents of this account before you remove it."
@@ -4186,7 +4195,7 @@ msgstr "Ingebouwde sjablonen"
 
 #: src/control/backstage/TemplatesView.tsx:271
 msgid "From %1"
-msgstr ""
+msgstr "Van %1"
 
 #: src/control/backstage/TemplatesView.tsx:314
 #: src/control/backstage/MyTemplatesView.tsx:211
@@ -4429,57 +4438,65 @@ msgstr "Bestand neerzetten om te openen"
 
 #: src/control/CrashReportPrompt.ts:50
 msgid "The app closed unexpectedly on %1."
-msgstr ""
+msgstr "De app is onverwacht gesloten op %1."
 
 #: src/control/CrashReportPrompt.ts:57
 msgid ""
 "A crash report was saved. You can help to fix the problem by sending it to "
 "the developers, or save a copy and give it to your support contact."
 msgstr ""
+"Een foutmeldingsrapport is opgeslagen. U kunt helpen het probleem op te "
+"lossen door het naar de ontwikkelaars te sturen, of een kopie op te slaan en "
+"deze aan uw ondersteuningscontact te geven."
 
 #: src/control/CrashReportPrompt.ts:60
 msgid ""
 "A crash report was saved. You can help to fix the problem by saving a copy "
 "and giving it to your support contact."
 msgstr ""
+"Er is een foutmeldingsrapport opgeslagen. U kunt helpen het probleem op te "
+"lossen door een kopie op te slaan en deze aan uw ondersteuningscontact te "
+"geven."
 
 #: src/control/CrashReportPrompt.ts:65
 msgid "%1 closed unexpectedly"
-msgstr ""
+msgstr "%1 is onverwachts afgesloten"
 
 #: src/control/CrashReportPrompt.ts:77
 msgid "Do not ask again"
-msgstr ""
+msgstr "Niet opnieuw vragen"
 
 #: src/control/CrashReportPrompt.ts:88
 msgid "Don't Send"
-msgstr ""
+msgstr "Niet verzenden"
 
 #: src/control/CrashReportPrompt.ts:92
 msgid "Save a Copy..."
-msgstr ""
+msgstr "Kopie opslaan…"
 
 #: src/control/CrashReportPrompt.ts:129
 msgid "Crash report saved"
-msgstr ""
+msgstr "Foutrapport opgeslagen"
 
 #: src/control/CrashReportPrompt.ts:130
 msgid "The crash report was saved to %1."
-msgstr ""
+msgstr "Het foutrapport is opgeslagen naar %1."
 
 #: src/control/CrashReportPrompt.ts:146
 msgid "Crash report sent"
-msgstr ""
+msgstr "Foutmeldingsrapport verzonden"
 
 #: src/control/CrashReportPrompt.ts:148
 msgid ""
 "Thank you. If you contact your support about this crash, give them this "
 "crash ID:"
 msgstr ""
+"Dank u. Als u contact opneemt met uw ondersteuning over deze fout, geef hen "
+"dan deze crash-ID:"
 
 #: src/control/CrashReportPrompt.ts:156
 msgid "Crash report not sent"
-msgstr ""
+msgstr "Foutrapport niet verzonden"
 
 #: src/control/AccessibilityNotice.tsx:34
 #: src/control/AccessibilityNotice.tsx:64
@@ -4498,7 +4515,7 @@ msgstr "Verwerpen"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
-msgstr ""
+msgstr "Welkom bij {productname}"
 
 #: src/control/onboarding/OnboardingSteps.ts:32
 msgid "This short tour points out the parts of the screen you will use most."
@@ -4680,7 +4697,7 @@ msgstr "Wanneer?"
 
 #: src/control/Control.DocumentRepair.js:160
 msgid "You have not done anything to rollback yet..."
-msgstr "Je hebt nog niets gedaan om naar terug te gaan..."
+msgstr "U hebt nog niets gedaan om naar terug te gaan…"
 
 #: src/control/Control.DocumentRepair.js:170
 msgid "Redo"
@@ -4741,18 +4758,16 @@ msgstr "Downloaden mislukt"
 
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
-#, fuzzy
 msgid "Delete history"
-msgstr "Deze toon verwijderen"
+msgstr "Geschiedenis verwijderen"
 
 #: src/control/Control.VersionHistory.js:94
 msgid "Open a copy"
-msgstr ""
+msgstr "Kopie openen"
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "Wanneer?"
+msgstr "Wanneer"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1441
@@ -4765,19 +4780,19 @@ msgstr "Grootte"
 
 #: src/control/Control.VersionHistory.js:173
 msgid "No versions of this document have been kept yet."
-msgstr ""
+msgstr "Er zijn nog geen versies van dit document bewaard."
 
 #: src/control/Control.VersionHistory.js:192
 msgid "Versions are kept on this computer."
-msgstr ""
+msgstr "Versies worden op deze computer bewaard."
 
 #: src/control/Control.VersionHistory.js:193
 msgid "Versions are not being kept."
-msgstr ""
+msgstr "Versies worden niet bewaard."
 
 #: src/control/Control.VersionHistory.js:253
 msgid "Delete all kept versions of this document from this computer?"
-msgstr ""
+msgstr "Alle bewaarde versies van dit document van deze computer verwijderen?"
 
 #: src/control/Control.ESignature.ts:127
 msgid "Andorra"
@@ -5436,13 +5451,12 @@ msgstr "Citaten loskoppelen"
 #: src/control/Control.Menubar.ts:393
 #: src/control/Notebookbar.WriterReferencesTab.ts:296
 msgid "Citation Preferences"
-msgstr "Voorkeuren voor citaten"
+msgstr "Citaatvoorkeuren"
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
 #: src/control/Control.Menubar.ts:1143
-#, fuzzy
 msgid "Table Styles..."
-msgstr "Tabelstijlen"
+msgstr "Tabelstijlen…"
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
 msgid "Insert Rich Text"
@@ -5473,7 +5487,7 @@ msgstr "Voice-over"
 #: src/control/Control.Menubar.ts:867 src/control/Control.Menubar.ts:1197
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr ""
+msgstr "Gebruikershandleiding"
 
 #: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:695
 #: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
@@ -6477,7 +6491,7 @@ msgstr "Werkbladweergave verwijderen"
 
 #: src/control/Control.NotebookbarCalc.js:1546
 msgid "Exit Sheet View"
-msgstr "Werkbladweergave sluiten"
+msgstr "Werkbladweergave beëindigen"
 
 #: src/control/Control.NotebookbarCalc.js:1561
 msgid "Freeze"
@@ -6607,11 +6621,11 @@ msgstr "Meer functies"
 
 #: src/control/Control.NotebookbarCalc.js:2316
 msgid "Define Names"
-msgstr ""
+msgstr "Namen definiëren"
 
 #: src/control/Control.NotebookbarCalc.js:2355
 msgid "Define Range"
-msgstr ""
+msgstr "Bereik definiëren"
 
 #: src/control/Control.NotebookbarCalc.js:2496
 msgid "Filter"
@@ -6718,7 +6732,7 @@ msgstr "Presentatie"
 
 #: src/control/Control.NotebookbarImpress.js:160
 msgid "Master"
-msgstr "Diamodel"
+msgstr "Model"
 
 #: src/control/Control.NotebookbarImpress.js:550
 msgid "Start Slide Show"
@@ -6763,7 +6777,7 @@ msgstr "Instellen"
 
 #: src/control/Control.NotebookbarImpress.js:633
 msgid "Shows your notes, next slide, and a timer"
-msgstr "Toont notities, volgende dia en een timer"
+msgstr "Toont uw notities, volgende dia en een timer"
 
 #: src/control/Control.NotebookbarImpress.js:646
 msgid "Present to All"
@@ -6844,7 +6858,7 @@ msgstr "Punten bewerken"
 
 #: src/control/Control.NotebookbarImpress.js:3017
 msgid "Connector Entry Points"
-msgstr ""
+msgstr "Aansluitpunten"
 
 #: src/control/Control.NotebookbarImpress.js:3067
 msgid "Effects"
@@ -7045,11 +7059,11 @@ msgstr "%1, gekoppeld aan %2"
 
 #: src/control/Control.PartsPreview.js:1190
 msgid "New Master"
-msgstr ""
+msgstr "Nieuw model"
 
 #: src/control/Control.PartsPreview.js:1415
 msgid "Added section %1, starting at slide %2"
-msgstr ""
+msgstr "Sectie %1 toegevoegd, beginnend bij dia %2"
 
 #: src/control/Control.PartsPreview.js:1547
 msgid "Linked to the presentation %1 that is missing"
@@ -7243,18 +7257,24 @@ msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
 msgstr ""
+"Dit bestand staat vermeld in de presentatie. U heeft geen toestemming om het "
+"te openen."
 
 #: src/control/Control.SlideImportPane.tsx:1000
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
 msgstr ""
+"Dit bestand staat vermeld in de presentatie. Het zoeken ernaar werkte deze "
+"keer niet."
 
 #: src/control/Control.SlideImportPane.tsx:1003
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
 msgstr ""
+"Dit bestand wordt in de presentatie vermeld, maar kan niet worden gevonden. "
+"Kies het opnieuw om de dia's te importeren."
 
 #: src/control/Control.SlideImportPane.tsx:1008
 msgid ""
@@ -7431,19 +7451,19 @@ msgstr "Presentaties om vanuit te importeren"
 
 #: src/control/Control.SlideImportPane.tsx:1607
 msgid "Kept in this presentation because it is linked"
-msgstr ""
+msgstr "In deze presentatie gehouden omdat het gekoppeld is"
 
 #: src/control/Control.SlideImportPane.tsx:1608
 msgid "Keep in this presentation"
-msgstr ""
+msgstr "In deze presentatie houden"
 
 #: src/control/Control.SlideImportPane.tsx:1612
 msgid "Anyone who opens this presentation will find it under Slide sources."
-msgstr ""
+msgstr "Iedereen die deze presentatie opent, kan het vinden onder Dia-bronnen."
 
 #: src/control/Control.SlideImportPane.tsx:1619
 msgid "Keep {0} in this presentation"
-msgstr ""
+msgstr "{0} in deze presentatie houden"
 
 #: src/control/Control.SlideImportPane.tsx:1654
 msgid "{0} picked"
@@ -8013,7 +8033,7 @@ msgstr "Werkblad hernoemen"
 
 #: src/control/Control.Tabs.js:733
 msgid "Enter new sheet name"
-msgstr "Voer een nieuwe werkbladnaam in"
+msgstr "Nieuwe werkbladnaam invoeren"
 
 #: src/control/Control.Tabs.js:771
 msgid "Protect Sheet"
@@ -8372,27 +8392,27 @@ msgstr "Document kan niet worden beveiligd."
 
 #: src/control/Permission.js:189
 msgid "A local copy is edited by: {0}. Choose how you'd like to continue:"
-msgstr ""
+msgstr "Een lokale kopie wordt bewerkt door: {0}. Kies hoe u wilt doorgaan:"
 
 #: src/control/Permission.js:200 src/control/Permission.js:298
 msgid "A local copy of this document is edited by: {0}"
-msgstr ""
+msgstr "Een lokale kopie van dit document wordt bewerkt door: {0}"
 
 #: src/control/Permission.js:202
 msgid "Join"
-msgstr ""
+msgstr "Deelnemen"
 
 #: src/control/Permission.js:213
 msgid "Edited in a local copy"
-msgstr ""
+msgstr "Bewerkt in een lokale kopie"
 
 #: src/control/Permission.js:219
 msgid "Keep viewing"
-msgstr ""
+msgstr "Blijven weergeven"
 
 #: src/control/Permission.js:220
 msgid "Their changes show once they save"
-msgstr ""
+msgstr "Hun wijzigingen worden zichtbaar zodra ze opslaan"
 
 #: src/control/Permission.js:228 src/control/Permission.js:686
 msgid "Join collaborative editing"
@@ -8405,11 +8425,11 @@ msgstr "Samen bewerken in real-time"
 
 #: src/control/Permission.js:249
 msgid "Waiting for {0} to save and edit together..."
-msgstr ""
+msgstr "Wachten tot {0} opslaat en samen bewerken…"
 
 #: src/control/Permission.js:326
 msgid "Nobody edits a local copy any more"
-msgstr ""
+msgstr "Niemand bewerkt nog een lokale kopie"
 
 #: src/control/Permission.js:394 src/app/Socket.ts:2893
 msgid "Wrong password provided. Please try again."
@@ -8482,21 +8502,24 @@ msgid ""
 "\"%FILENAME\" could not be saved to the server. Your changes are kept on "
 "this computer, and you can save them to a different file."
 msgstr ""
+"\"%FILENAME\" kan niet op de server worden opgeslagen. Uw wijzigingen zijn "
+"op deze computer behouden en u kunt ze opslaan in een ander bestand."
 
 #: src/control/Permission.js:978
 msgid "Cannot Save Document"
 msgstr "Kan document niet opslaan"
 
 #: src/control/Permission.js:1011
-#, fuzzy
 msgid "Save Changes?"
-msgstr "Wijzigingen opslaan"
+msgstr "Wijzigingen opslaan?"
 
 #: src/control/Permission.js:1012
 msgid ""
 "Save changes to \"%1\" before closing? If you don't save, your changes will "
 "be permanently lost."
 msgstr ""
+"Wijzigingen in \"%1\" opslaan voordat u sluit? Als u niet opslaat, gaan uw "
+"wijzigingen permanent verloren."
 
 #: src/control/Permission.js:1041
 msgid "{0} wants to edit together"
@@ -9106,7 +9129,7 @@ msgstr "Watermerk"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2506
 msgid "Eliminate Points"
-msgstr ""
+msgstr "Punten elimineren"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2537
 msgid "Insert comment"
@@ -9357,18 +9380,16 @@ msgid "Table Cell Functions"
 msgstr "Functies van tabelcellen"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:71
-#, fuzzy
 msgid "Selection"
-msgstr "Sectie"
+msgstr "Selectie"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:73
-#, fuzzy
 msgid "Master Slide"
-msgstr "Ontwerpdia"
+msgstr "Diamodel"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:75
 msgid "Position"
-msgstr ""
+msgstr "Positie"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:80
 msgid "Size of selected shape"
@@ -9579,7 +9600,7 @@ msgstr "Alleen de eigenaar van het document kan het wachtwoord wijzigen."
 
 #: src/app/Socket.ts:2985
 msgid "You do not have permission to edit this document."
-msgstr "Je hebt geen toestemming om dit document te bewerken."
+msgstr "U hebt geen toestemming om dit document te bewerken."
 
 #: src/app/Socket.ts:2986
 msgid "The document could not be made editable."
@@ -9738,6 +9759,8 @@ msgid ""
 "The document storage is not responding. Please try again later and report "
 "to your administrator if the issue persists."
 msgstr ""
+"De documentopslag reageert niet. Probeer het later opnieuw en rapporteer het "
+"aan uw systeembeheerder als het probleem aanhoudt."
 
 #: src/errormessages.ts:44
 msgid "Authorization error was: '{errormessage}'."
@@ -9757,8 +9780,8 @@ msgid ""
 "Your session has ended. Further changes to the document might not be saved. "
 "Refresh the page to continue."
 msgstr ""
-"Deze sessie is beëindigd. Eventuele verdere wijzigingen in het document "
-"worden mogelijk niet opgeslagen. Vernieuw de pagina om door te gaan."
+"Uw sessie is beëindigd. Eventuele verdere wijzigingen in het document worden "
+"mogelijk niet opgeslagen. Vernieuw de pagina om door te gaan."
 
 #: src/errormessages.ts:55
 msgid ""
@@ -9908,7 +9931,7 @@ msgid ""
 "download it now to preserve a copy locally."
 msgstr ""
 "Opslaan is mislukt omdat het document te groot is of de resterende "
-"opslagruimte overschrijdt. Het document is nu alleen-lezen, maar je kunt het "
+"opslagruimte overschrijdt. Het document is nu alleen-lezen, maar u kunt het "
 "nu nog downloaden om lokaal een kopie te bewaren."
 
 #: src/errormessages.ts:109
@@ -10073,7 +10096,7 @@ msgstr "Schermlezerondersteuning voor tekstinhoud is uitgeschakeld. "
 
 #: src/layer/marker/TextInput.js:852
 msgid "You need to enable it both at server level and in the UI. "
-msgstr "Je moet het zowel op serverniveau als in de UI inschakelen. "
+msgstr "U moet het zowel op serverniveau als in de UI inschakelen. "
 
 #: src/layer/marker/TextInput.js:853
 msgid "Look for the accessibility section in coolwsd.xml for server setting. "
@@ -10170,7 +10193,7 @@ msgid ""
 "Your browser has very limited access to the clipboard, so please use the "
 "paste buttons on your on-screen keyboard instead."
 msgstr ""
-"Je browser heeft zeer beperkte toegang tot het klembord, dus gebruik in "
+"Uw browser heeft zeer beperkte toegang tot het klembord, dus gebruik in "
 "plaats daarvan de plakknoppen op je schermtoetsenbord."
 
 #: src/map/Clipboard.js:1688
@@ -10493,7 +10516,7 @@ msgstr "Voorvertoning van de volgende dia"
 
 #: src/slideshow/PresenterConsole.js:201
 msgid "Preview Slide {1}"
-msgstr "Voorbeeldweergave dia {1}"
+msgstr "Voorvertoning dia {1}"
 
 #: src/slideshow/PresenterConsole.js:847
 msgid "You are leaving the presentation."
@@ -10529,7 +10552,7 @@ msgstr "Klik om presentatie te sluiten…"
 
 #: src/slideshow/SlideShowPresenter.ts:909
 msgid "You are on the first slide"
-msgstr "Je bent op de eerste dia"
+msgstr "U bent op de eerste dia"
 
 #: src/slideshow/SlideShowPresenter.ts:917
 msgid "Waiting for presenter to advance"
