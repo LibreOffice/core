@@ -1912,15 +1912,13 @@ private:
         UploadRequest(std::string uriAnonym,
                       std::chrono::system_clock::time_point newFileModifiedLocalTime,
                       const std::shared_ptr<class ClientSession>& session, bool isSaveAs,
-                      std::vector<UploadedThumbnail> thumbnails, bool thumbnailsOfSaveAs,
-                      bool isExport, bool isRename)
+                      std::vector<UploadedThumbnail> thumbnails, bool isExport, bool isRename)
             : _startTime(std::chrono::steady_clock::now())
             , _uriAnonym(std::move(uriAnonym))
             , _newFileModifiedLocalTime(newFileModifiedLocalTime)
             , _session(session)
             , _isSaveAs(isSaveAs)
             , _thumbnails(std::move(thumbnails))
-            , _thumbnailsOfSaveAs(thumbnailsOfSaveAs)
             , _isExport(isExport)
             , _isRename(isRename)
             , _completed(false)
@@ -1940,9 +1938,6 @@ private:
         /// The thumbnails the upload carries with the file, as they were when it started. Empty
         /// when it carries none.
         const std::vector<UploadedThumbnail>& thumbnails() const { return _thumbnails; }
-        /// True when the thumbnails lie next to the file of a Save As, and false when they lie
-        /// next to the .uploading copy of the document.
-        bool thumbnailsOfSaveAs() const { return _thumbnailsOfSaveAs; }
         bool isExport() const { return _isExport; }
         bool isRename() const { return _isRename; }
         /// Whether this is the WOPI PutFile of the document, not a Save As, an export or a rename.
@@ -1959,7 +1954,6 @@ private:
         const std::weak_ptr<class ClientSession> _session;
         const bool _isSaveAs;
         const std::vector<UploadedThumbnail> _thumbnails;
-        const bool _thumbnailsOfSaveAs;
         const bool _isExport;
         const bool _isRename;
         bool _completed;

@@ -4254,22 +4254,14 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
 
     LOG_DBG("Uploading [" << _docKey << "] after saving to URI [" << uriAnonym << ']');
 
-    // The thumbnails that go with the file. A rename and an export send none. A request made
-    // while an upload runs starts no upload of its own, so the thumbnails on record stay those
-    // of the upload that runs.
+    // The thumbnails that go with the file. A rename and an export send none.
     std::vector<UploadedThumbnail> thumbnails;
-    bool thumbnailsOfSaveAs = isSaveAs;
-    if (_uploadRequest && !_uploadRequest->isComplete() && isAsyncUploading())
-    {
-        thumbnails = _uploadRequest->thumbnails();
-        thumbnailsOfSaveAs = _uploadRequest->thumbnailsOfSaveAs();
-    }
-    else if (!isRename && !isExport)
+    if (!isRename && !isExport)
         thumbnails = listThumbnails(isSaveAs ? saveAsPath : _storage->getRootFilePathUploading());
 
     _uploadRequest = std::make_unique<UploadRequest>(uriAnonym, newFileModifiedTime, session,
-                                                     isSaveAs, std::move(thumbnails),
-                                                     thumbnailsOfSaveAs, isExport, isRename);
+                                                     isSaveAs, std::move(thumbnails), isExport,
+                                                     isRename);
 
     StorageBase::AsyncUploadCallback asyncUploadCallback =
         [this](const StorageBase::AsyncUpload& asyncUp)
@@ -4661,7 +4653,7 @@ void DocumentBroker::removeFailedSaveAsThumbnails()
 {
     // A Save As writes to a directory of its own, and a retry of it to another, so its
     // thumbnails have no upload to wait for. Those of the document stay for the retry.
-    if (_uploadRequest->thumbnailsOfSaveAs())
+    if (_uploadRequest->isSaveAs())
         removeThumbnails(_uploadRequest->thumbnails());
 }
 
