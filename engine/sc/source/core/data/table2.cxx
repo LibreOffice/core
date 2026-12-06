@@ -2004,10 +2004,13 @@ sc::SparklineList& ScTable::GetSparklineList()
     return maSparklineList;
 }
 
-std::vector<std::pair<ScAddress, const sc::SparklineGroup*>> ScTable::GetSparklinePositions() const
+std::vector<std::pair<ScAddress, const sc::SparklineGroup*>>
+ScTable::GetSparklinePositions(SCCOL nCol1, SCROW nRow1, SCCOL nCol2, SCROW nRow2) const
 {
     std::vector<std::pair<ScAddress, const sc::SparklineGroup*>> aPositions;
-    for (SCCOL nCol = 0; nCol < aCol.size(); ++nCol)
+    // Columns past the allocated ones hold no sparklines.
+    nCol2 = ClampToAllocatedColumns(nCol2);
+    for (SCCOL nCol = nCol1; nCol <= nCol2; ++nCol)
     {
         const ScColumn& rColumn = aCol[nCol];
         if (!rColumn.HasSparklines())
@@ -2020,10 +2023,15 @@ std::vector<std::pair<ScAddress, const sc::SparklineGroup*>> ScTable::GetSparkli
                 continue;
 
             SCROW nRow = rBlock.position;
+            if (nRow > nRow2)
+                break;
             auto itEnd = sc::sparkline_block::end(*rBlock.data);
             for (auto it = sc::sparkline_block::begin(*rBlock.data); it != itEnd; ++it, ++nRow)
-                aPositions.emplace_back(ScAddress(nCol, nRow, nTab),
-                                        (*it)->getSparklineGroup().get());
+            {
+                if (nRow >= nRow1 && nRow <= nRow2)
+                    aPositions.emplace_back(ScAddress(nCol, nRow, nTab),
+                                            (*it)->getSparklineGroup().get());
+            }
         }
     }
     return aPositions;

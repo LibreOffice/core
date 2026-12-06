@@ -1421,6 +1421,9 @@ public:
     /** Returns the position and group of every sparkline of sheet nTab, column by column */
     SC_DLLPUBLIC std::vector<std::pair<ScAddress, const sc::SparklineGroup*>>
     GetSparklinePositions(SCTAB nTab) const;
+    /** Returns the position and group of every sparkline in rRange, column by column */
+    SC_DLLPUBLIC std::vector<std::pair<ScAddress, const sc::SparklineGroup*>>
+    GetSparklinePositions(ScRange const& rRange) const;
     SC_DLLPUBLIC bool DeleteSparkline(ScAddress const& rPosition);
 
     /**

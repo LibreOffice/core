@@ -53,22 +53,19 @@ void UndoUngroupSparklines::Redo()
 
     ScDocument& rDocument = rDocShell.GetDocument();
 
-    for (ScAddress aAddress = m_aRange.aStart; aAddress.Col() <= m_aRange.aEnd.Col();
-         aAddress.IncCol())
+    // Visit only the cells that hold a sparkline, so a selection of the whole sheet is quick.
+    for (const auto& rPosition : rDocument.GetSparklinePositions(m_aRange))
     {
-        aAddress.SetRow(m_aRange.aStart.Row());
-        for (; aAddress.Row() <= m_aRange.aEnd.Row(); aAddress.IncRow())
+        const ScAddress aAddress = rPosition.first;
+        if (auto pSparkline = rDocument.GetSparkline(aAddress))
         {
-            if (auto pSparkline = rDocument.GetSparkline(aAddress))
-            {
-                auto const& rpGroup = pSparkline->getSparklineGroup();
-                m_aUndoData.emplace_back(aAddress, pSparkline->getInputRange(), rpGroup);
-                auto pSparklineGroupCopy
-                    = std::make_shared<sc::SparklineGroup>(rpGroup->getAttributes());
-                rDocument.DeleteSparkline(aAddress);
-                auto* pCreated = rDocument.CreateSparkline(aAddress, pSparklineGroupCopy);
-                pCreated->setInputRange(pSparkline->getInputRange());
-            }
+            auto const& rpGroup = pSparkline->getSparklineGroup();
+            m_aUndoData.emplace_back(aAddress, pSparkline->getInputRange(), rpGroup);
+            auto pSparklineGroupCopy
+                = std::make_shared<sc::SparklineGroup>(rpGroup->getAttributes());
+            rDocument.DeleteSparkline(aAddress);
+            auto* pCreated = rDocument.CreateSparkline(aAddress, pSparklineGroupCopy);
+            pCreated->setInputRange(pSparkline->getInputRange());
         }
     }
 

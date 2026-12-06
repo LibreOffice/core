@@ -6874,7 +6874,16 @@ std::vector<std::pair<ScAddress, const sc::SparklineGroup*>>
 ScDocument::GetSparklinePositions(SCTAB nTab) const
 {
     if (const ScTable* pTable = FetchTable(nTab))
-        return pTable->GetSparklinePositions();
+        return pTable->GetSparklinePositions(0, 0, MaxCol(), MaxRow());
+    return {};
+}
+
+std::vector<std::pair<ScAddress, const sc::SparklineGroup*>>
+ScDocument::GetSparklinePositions(ScRange const& rRange) const
+{
+    if (const ScTable* pTable = FetchTable(rRange.aStart.Tab()))
+        return pTable->GetSparklinePositions(rRange.aStart.Col(), rRange.aStart.Row(),
+                                             rRange.aEnd.Col(), rRange.aEnd.Row());
     return {};
 }
 

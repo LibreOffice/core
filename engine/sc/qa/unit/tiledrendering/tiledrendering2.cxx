@@ -35,8 +35,11 @@
 
 #include <sctestviewcallback.hxx>
 #include <conditio.hxx>
+#include <docfunc.hxx>
 #include <docsh.hxx>
 #include <document.hxx>
+#include <Sparkline.hxx>
+#include <SparklineGroup.hxx>
 #include <docuno.hxx>
 #include <globstr.hrc>
 #include <scmod.hxx>
@@ -2192,6 +2195,66 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPaintTileResizesDynamicArray)
     aTile = paintTopLeftTile(); // triggers recalc
     CPPUNIT_ASSERT_EQUAL(0, countTextPixelsInA4(aTile));
     CPPUNIT_ASSERT_EQUAL(CELLTYPE_NONE, pDoc->GetCellType(ScAddress(0, 3, 0)));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testUngroupSparklinesInWholeSheet)
+{
+    // Ungroup Sparklines on the whole sheet gives each sparkline its own group, and undo puts them
+    // back into the group they shared.
+    createDoc("empty.ods");
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    ScDocShell* pDocShell = pViewData->GetDocShell();
+    ScDocument& rDoc = pDocShell->GetDocument();
+    std::shared_ptr<sc::SparklineGroup> pGroup = std::make_shared<sc::SparklineGroup>();
+    CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertSparklines(
+        ScRange(0, 0, 0, 2, 1, 0), ScRange(4, 0, 0, 4, 1, 0), pGroup)); // E1:E2
+    const ScAddress aFirst(4, 0, 0);
+    const ScAddress aSecond(4, 1, 0);
+    CPPUNIT_ASSERT_EQUAL(rDoc.GetSparkline(aFirst)->getSparklineGroup(),
+                         rDoc.GetSparkline(aSecond)->getSparklineGroup());
+
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:UngroupSparklines"_ustr, {});
+
+    std::shared_ptr<sc::Sparkline> pFirst = rDoc.GetSparkline(aFirst);
+    std::shared_ptr<sc::Sparkline> pSecond = rDoc.GetSparkline(aSecond);
+    CPPUNIT_ASSERT(pFirst);
+    CPPUNIT_ASSERT(pSecond);
+    CPPUNIT_ASSERT(pFirst->getSparklineGroup() != pSecond->getSparklineGroup());
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 2, 0, 0), pFirst->getInputRange()[0]);
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 1, 0, 2, 1, 0), pSecond->getInputRange()[0]);
+
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(pGroup, rDoc.GetSparkline(aFirst)->getSparklineGroup());
+    CPPUNIT_ASSERT_EQUAL(pGroup, rDoc.GetSparkline(aSecond)->getSparklineGroup());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testGroupSparklinesInWholeSheet)
+{
+    // Group Sparklines on the whole sheet puts every sparkline into the group of the sparkline at
+    // the cursor.
+    createDoc("empty.ods");
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    ScDocShell* pDocShell = pViewData->GetDocShell();
+    ScDocument& rDoc = pDocShell->GetDocument();
+    ScDocFunc& rDocFunc = pDocShell->GetDocFunc();
+    std::shared_ptr<sc::SparklineGroup> pGroup = std::make_shared<sc::SparklineGroup>();
+    CPPUNIT_ASSERT(rDocFunc.InsertSparklines(ScRange(0, 0, 0, 2, 0, 0), ScRange(4, 0, 0, 4, 0, 0),
+                                             pGroup)); // E1
+    CPPUNIT_ASSERT(rDocFunc.InsertSparklines(ScRange(0, 1, 0, 2, 1, 0), ScRange(4, 1, 0, 4, 1, 0),
+                                             std::make_shared<sc::SparklineGroup>())); // E2
+    const ScAddress aFirst(4, 0, 0);
+    const ScAddress aSecond(4, 1, 0);
+    CPPUNIT_ASSERT(rDoc.GetSparkline(aSecond)->getSparklineGroup() != pGroup);
+
+    pViewData->GetView()->SetCursor(4, 0); // E1
+    dispatchCommand(mxComponent, u".uno:SelectAll"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:GroupSparklines"_ustr, {});
+
+    CPPUNIT_ASSERT_EQUAL(pGroup, rDoc.GetSparkline(aFirst)->getSparklineGroup());
+    CPPUNIT_ASSERT_EQUAL(pGroup, rDoc.GetSparkline(aSecond)->getSparklineGroup());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
