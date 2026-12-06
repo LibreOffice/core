@@ -27,4 +27,8 @@
     <string name="all_files_access_grant">Tillåt åtkomst</string>
     <string name="do_not_ask_again">Fråga inte igen</string>
     <string name="failed_to_save_file">Kunde inte spara ändringar till filen</string>
+    <string name="webview_too_old_title">WebView-uppdatering behövs</string>
+    <string name="webview_too_old_message">%1$s visar dokument med hjälp av enhetens WebView-komponent, men dess version är för gammal.\n\nInstallerad: %2$s, version %3$d\nKräver: version %4$d eller nyare\n\nKontrollera om det finns en uppdatering tillgänglig för den. Om det inte finns någon kan den här enheten inte öppna dokument med %1$s.</string>
+    <string name="webview_update">Sök efter uppdatering</string>
+    <string name="webview_too_old_close">Stäng</string>
 </resources>
