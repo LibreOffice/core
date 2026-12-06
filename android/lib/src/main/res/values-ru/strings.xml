@@ -28,4 +28,8 @@
     <string name="all_files_access_grant">Разрешить доступ</string>
     <string name="do_not_ask_again">Не спрашивать снова</string>
     <string name="failed_to_save_file">Не удалось сохранить изменения в файл</string>
+    <string name="webview_too_old_title">Требуется обновление WebView</string>
+    <string name="webview_too_old_message">%1$s показывает документы с помощью компонента WebView этого устройства, но его версия слишком старая.\n\nУстановлено: %2$s, версия %3$d\nТребуется: версия %4$d или новее\n\nПроверьте, доступно ли обновление. Если нет, это устройство не сможет открывать документы с помощью %1$s.</string>
+    <string name="webview_update">Проверить обновления</string>
+    <string name="webview_too_old_close">Закрыть</string>
 </resources>
