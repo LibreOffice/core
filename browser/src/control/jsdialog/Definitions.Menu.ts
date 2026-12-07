@@ -2494,8 +2494,17 @@ function convertShapeEntries(): Array<MenuDefinition> {
 	] as Array<MenuDefinition>;
 }
 
-// The other ways to change the selected shape into one whose points can be edited.
-menuDefinitions.set('ConvertShapeMenu', convertShapeEntries());
+// The ways to change the selected shape into one whose points can be edited. The first one is
+// also what a press of the button does.
+menuDefinitions.set('ConvertShapeMenu', [
+	{
+		text: _('To Lines and Curves'),
+		img: 'changebezier',
+		uno: '.uno:ConvertToEditableShape',
+		isEnabled: () => isCommandEnabled('.uno:ConvertToEditableShape'),
+	},
+	...convertShapeEntries(),
+] as Array<MenuDefinition>);
 
 // Changes to the whole path of the selected object, and the ways to convert it again.
 menuDefinitions.set('EditPointsMenu', [

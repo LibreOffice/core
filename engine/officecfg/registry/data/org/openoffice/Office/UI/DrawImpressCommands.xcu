@@ -714,6 +714,9 @@
         <prop oor:name="Label" oor:type="xs:string">
           <value xml:lang="en-US">To C~ontour</value>
         </prop>
+        <prop oor:name="PopupLabel" oor:type="xs:string">
+          <value xml:lang="en-US">To ~Areas</value>
+        </prop>
         <prop oor:name="Properties" oor:type="xs:int">
           <value>1</value>
         </prop>
@@ -949,6 +952,9 @@
         <prop oor:name="Label" oor:type="xs:string">
           <value xml:lang="en-US">To ~Curve</value>
         </prop>
+        <prop oor:name="PopupLabel" oor:type="xs:string">
+          <value xml:lang="en-US">To Only ~Curves</value>
+        </prop>
         <prop oor:name="Properties" oor:type="xs:int">
           <value>1</value>
         </prop>
@@ -957,6 +963,9 @@
         <prop oor:name="Label" oor:type="xs:string">
           <value xml:lang="en-US">Convert to Polygon</value>
         </prop>
+        <prop oor:name="PopupLabel" oor:type="xs:string">
+          <value xml:lang="en-US">To ~Lines and Curves</value>
+        </prop>
         <prop oor:name="Properties" oor:type="xs:int">
           <value>1</value>
         </prop>
@@ -964,6 +973,9 @@
       <node oor:name=".uno:ChangePolygon" oor:op="replace">
         <prop oor:name="Label" oor:type="xs:string">
           <value xml:lang="en-US">To ~Polygon</value>
+        </prop>
+        <prop oor:name="PopupLabel" oor:type="xs:string">
+          <value xml:lang="en-US">To ~Only Lines</value>
         </prop>
         <prop oor:name="Properties" oor:type="xs:int">
           <value>1</value>

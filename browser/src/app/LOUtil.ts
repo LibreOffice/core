@@ -1246,6 +1246,7 @@ class LOUtil {
 			insertformula: 'functiondialog',
 			charttheme: 'themedialog',
 			chartgradientpalette: 'gradientlinear',
+			converttoeditableshape: 'changebezier',
 		};
 		if (iconURLAliases[cleanName]) {
 			cleanName = iconURLAliases[cleanName];

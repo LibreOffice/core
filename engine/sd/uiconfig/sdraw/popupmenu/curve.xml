@@ -42,6 +42,7 @@
   </menu:menu>
   <menu:menu menu:id=".uno:ConvertMenu">
     <menu:menupopup>
+      <menu:menuitem menu:id=".uno:ConvertToEditableShape"/>
       <menu:menuitem menu:id=".uno:ChangeBezier"/>
       <menu:menuitem menu:id=".uno:ChangePolygon"/>
       <menu:menuitem menu:id=".uno:convert_to_contour"/>

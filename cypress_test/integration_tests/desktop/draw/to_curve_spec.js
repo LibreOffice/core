@@ -118,6 +118,45 @@ describe(['tagdesktop'], 'Convert to curve', function() {
 		drawnHandle().should('exist');
 	});
 
+	// Right-clicks the middle of the selected object.
+	function rightClickTheSelection() {
+		cy.getFrameWindow().then(function(win) {
+			const center = win.app.definitions.graphicSelection.rectangle.pCenter;
+			const visible = win.app.activeDocument.activeLayout.viewedRectangle;
+			cy.cGet('#document-canvas').rightclick(
+				(center[0] - visible.pX1) / win.app.dpiScale,
+				(center[1] - visible.pY1) / win.app.dpiScale);
+		});
+		cy.cGet('#jsd-context-menu-dropdown-overlay').should('be.visible');
+	}
+
+	it('The Convert menu of the object starts with the conversion of the polygon button',
+		function() {
+			selectObject(1);
+			selectionKind().should('equal', 'rectangle');
+
+			rightClickTheSelection();
+			cy.cGet('#jsd-context-menu-dropdown-overlay .ui-combobox-entry.ui-has-menu')
+				.contains('span', 'Convert')
+				.trigger('mouseenter');
+
+			// The submenu names the conversions as the menu of the button does. The submenu
+			// opens inside the overlay of the context menu, as a dropdown of its own.
+			cy.cGet('#jsd-context-menu-dropdown-overlay [id^="jsd-context-menu-"][id$="-dropdown"]')
+				.not('#jsd-context-menu-dropdown')
+				.find('.ui-combobox-entry span')
+				.should(function($entries) {
+					const texts = $entries.toArray().map(function(entry) {
+						return entry.textContent.trim();
+					}).filter(function(text) {
+						return text !== '';
+					});
+					expect(texts[0], 'first entry').to.equal('To Lines and Curves');
+					expect(texts).to.include.members(
+						['To Only Curves', 'To Only Lines', 'To Areas']);
+				});
+		});
+
 	it('The arrow of the polygon button offers the other conversions', function() {
 		selectObject(1);
 		selectionKind().should('equal', 'rectangle');
@@ -129,7 +168,8 @@ describe(['tagdesktop'], 'Convert to curve', function() {
 			const texts = $entries.toArray().map(function(entry) {
 				return entry.textContent.trim();
 			});
-			expect(texts).to.deep.equal(['To Only Curves', 'To Areas', 'To Only Lines']);
+			expect(texts).to.deep.equal(
+				['To Lines and Curves', 'To Only Curves', 'To Areas', 'To Only Lines']);
 		});
 
 		// The rectangle is no curve yet, so it may be changed to one.
