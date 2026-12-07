@@ -675,11 +675,8 @@ void AccessibleControlShape::startStateMultiplexing()
     rtl::Reference<OAccessible> pAcc(m_aControlAcc);
     assert(pAcc.is() && "AccessibleControlShape::startStateMultiplexing: no native accessible!");
 
-    if (pAcc.is())
-    {
-        pAcc->addAccessibleEventListener(this);
-        m_bMultiplexingStates = true;
-    }
+    pAcc->addAccessibleEventListener(this);
+    m_bMultiplexingStates = true;
 }
 
 void AccessibleControlShape::stopStateMultiplexing()
