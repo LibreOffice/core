@@ -430,11 +430,7 @@ Reference< XAccessible > AccessibleBase::ImplGetAccessibleChildById( sal_Int64 i
 Reference< XAccessible > SAL_CALL AccessibleBase::getAccessibleParent()
 {
     ensureAlive();
-    Reference< XAccessible > aResult;
-    if( m_aAccInfo.m_pParent )
-        aResult.set( m_aAccInfo.m_pParent );
-
-    return aResult;
+    return m_aAccInfo.m_pParent;
 }
 
 sal_Int64 SAL_CALL AccessibleBase::getAccessibleIndexInParent()
