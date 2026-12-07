@@ -247,7 +247,10 @@ namespace drawinglayer::primitive2d
 
             // determine the oversample value
             static const sal_uInt16 nDefaultOversampleValue(3);
-            sal_uInt16 nOversampleValue(SvtOptionsDrawinglayer::IsAntiAliasing() ? nDefaultOversampleValue : 0);
+            // a view can switch AntiAliasing off for itself, then we draw without oversampling
+            sal_uInt16 nOversampleValue(
+                SvtOptionsDrawinglayer::IsAntiAliasing() && rViewInformation.getUseAntiAliasing()
+                    ? nDefaultOversampleValue : 0);
 
             geometry::ViewInformation3D aViewInformation3D(getViewInformation3D());
             {
