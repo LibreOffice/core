@@ -201,14 +201,15 @@ void AccessibleControlShape::Init()
         else
         {
             Reference< XModeChangeBroadcaster > xControlModes( m_xUnoControl, UNO_QUERY );
-            Reference< XAccessibleContext > xNativeControlContext;
+            rtl::Reference<comphelper::OAccessible> pNativeControlAccessible;
             if (UnoControl* pUnoControl = dynamic_cast<UnoControl*>(xControlModes.get()))
-                xNativeControlContext = pUnoControl->getAccessible();
-            OSL_ENSURE( xNativeControlContext.is(), "AccessibleControlShape::Init: no AccessibleContext for the control!" );
-            m_aControlContext = WeakReference< XAccessibleContext >( xNativeControlContext );
+                pNativeControlAccessible = pUnoControl->getAccessible();
+            OSL_ENSURE(pNativeControlAccessible.is(),
+                       "AccessibleControlShape::Init: no AccessibleContext for the control!");
+            m_aControlContext = WeakReference<XAccessibleContext>(pNativeControlAccessible);
 
             // add as listener to the context - we want to multiplex some states
-            if (isControlInAliveMode() && xNativeControlContext.is() )
+            if (isControlInAliveMode() && pNativeControlAccessible.is())
             {   // (but only in alive mode)
                 startStateMultiplexing( );
             }
@@ -228,11 +229,11 @@ void AccessibleControlShape::Init()
             // first a factory for the proxy
             Reference< XProxyFactory > xFactory = ProxyFactory::create( comphelper::getProcessComponentContext() );
             // then the proxy itself
-            if ( xNativeControlContext.is() )
+            if (pNativeControlAccessible.is())
             {
-                m_xControlContextProxy = xFactory->createProxy( xNativeControlContext );
-                m_xControlContextTypeAccess.set( xNativeControlContext, UNO_QUERY_THROW );
-                m_xControlContextComponent.set( xNativeControlContext, UNO_QUERY_THROW );
+                m_xControlContextProxy = xFactory->createProxy(Reference<XAccessibleContext>(pNativeControlAccessible));
+                m_xControlContextTypeAccess = pNativeControlAccessible;
+                m_xControlContextComponent = pNativeControlAccessible;
 
                 // aggregate the proxy
                 osl_atomic_increment( &m_refCount );
