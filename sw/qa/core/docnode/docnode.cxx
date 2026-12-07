@@ -111,7 +111,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf150086)
     CPPUNIT_ASSERT_EQUAL(u"Content\n"_ustr, rTable[6]->GetText());
 }
 
-CPPUNIT_TEST_FIXTURE(Test, testTdf156267)
+CPPUNIT_TEST_FIXTURE(Test, testTdf156267CopyDdeBookmarkUndo)
 {
     createSwDoc("tdf156267.docx");
     CPPUNIT_ASSERT_EQUAL(1, getPages());
