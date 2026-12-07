@@ -6730,6 +6730,37 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testUpDownKeepsColumnOverSave)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(5), pWrtShell->GetCursor()->GetPoint()->GetContentIndex());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testUpDownKeepsColumnOverTilePaint)
+{
+    // Up and then Down through an empty paragraph returns to the column the caret left, also when
+    // a tile is painted between the two keys.
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Hello World"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"green red"_ustr);
+    pWrtShell->Left(SwCursorSkipMode::Chars, /*bSelect=*/false, 4, /*bBasicCall=*/false);
+    Scheduler::ProcessEventsToIdle();
+    SwNodeOffset nLastParagraph = pWrtShell->GetCursor()->GetPoint()->GetNodeIndex();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(5), pWrtShell->GetCursor()->GetPoint()->GetContentIndex());
+
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_UP);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_UP);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), pWrtShell->GetCursor()->GetPoint()->GetContentIndex());
+
+    // The tile is at a zoom of 69.44%, which the whole percent of the zoom of the view cannot
+    // hold, so the paint sets the zoom of the view and sets it back.
+    paintOneTile(pXTextDocument, /*bFromPrimitives=*/false, 0, 0, 11060);
+
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_DOWN);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_DOWN);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(nLastParagraph, pWrtShell->GetCursor()->GetPoint()->GetNodeIndex());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(5), pWrtShell->GetCursor()->GetPoint()->GetContentIndex());
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testChangeBarClickShowsManageChanges)
 {
     // Given a document with a plain paragraph, then a paragraph that is a tracked insertion, and

@@ -2435,7 +2435,9 @@ void SwCursorShell::UpdateCursor( sal_uInt16 eFlags, bool bIdleEnd, ScrollSizeMo
         pShellCursor->GetPtPos().setX(rState.m_aCharRect.Left());
         pShellCursor->GetPtPos().setY(rState.m_aCharRect.Top());
 
-        if (isThisShell && !(eFlags & SwCursorShell::UPDOWN))   // delete old Pos. of Up/Down
+        // A tile paint ends an action to set the zoom of the view, and the caret stays where it is.
+        if (isThisShell && !(eFlags & SwCursorShell::UPDOWN) // delete old Pos. of Up/Down
+            && !comphelper::COKit::isTiledPainting())
         {
             DisableCallbackAction a(*GetLayout());
             pFrame->Calc(GetOut());
