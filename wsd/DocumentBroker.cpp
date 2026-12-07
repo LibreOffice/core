@@ -4001,8 +4001,9 @@ void DocumentBroker::uploadToStorage(const std::shared_ptr<ClientSession>& sessi
 
     LOG_TRC("uploadToStorage [" << session->getId() << "]: " << (force ? "" : "not") << " forced");
 
-    // Upload immediately if forced or had no failures. Otherwise, throttle (on failure).
-    if (force || _storageManager.lastUploadSuccessful() ||
+    // Upload immediately if forced or had no failures. Otherwise, throttle (on failure). While an
+    // upload runs, the file waits for that upload to end, whatever the throttle.
+    if (force || _storageManager.lastUploadSuccessful() || isAsyncUploading() ||
         _storageManager.canUploadNow(isUnloading()))
     {
         constexpr bool isRename = false;
