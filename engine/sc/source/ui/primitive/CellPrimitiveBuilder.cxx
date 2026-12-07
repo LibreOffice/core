@@ -230,7 +230,10 @@ private:
     void collectMergedAreas(const ScTableInfo& rInfo);
     void placeGridCover();
     bool isColumnHidden(SCCOL nColumn) const { return maHiddenColumns[nColumn - mnStartColumn]; }
-    bool hasHiddenContentRow() const;
+    void collectHiddenFirstCells(const ScTableInfo& rInfo);
+    void collectHiddenRowFirstCells(SCROW nRow);
+    bool isShownHiddenColumnFirstCell(SCCOL nColumn, SCROW nRow) const;
+    CellMergedArea mergedArea(SCCOL nColumn, SCROW nRow) const;
 
     bool isCellTextHidden(SCCOL nColumn, SCROW nRow) const;
     bool isAvailable(SCCOL nColumn, SCROW nRow) const;
@@ -275,6 +278,9 @@ private:
     CellContent maContent;
     /// Whether each column of the range is hidden, looked up once for the range.
     std::vector<bool> maHiddenColumns;
+    /// The first cells of merged areas that are hidden while a part of their area is visible, in
+    /// the rows that are built. The info does not reach them.
+    std::set<std::pair<SCCOL, SCROW>> maHiddenFirstCells;
     /// The shadows and borders, which are built for the whole range at once.
     CellPrimitiveLayers maRangeLayers;
     /// The other layers, for each row of the cells they belong to.
@@ -399,6 +405,7 @@ void CellPrimitiveBuilder::Impl::collect(SCCOL nStartColumn, SCROW nStartRow, SC
     maHiddenColumns.assign(nEndColumn - nStartColumn + 1, false);
     for (SCCOL nColumn = nStartColumn; nColumn <= nEndColumn; ++nColumn)
         maHiddenColumns[nColumn - nStartColumn] = mrDocument.ColHidden(nColumn, mnTab);
+    collectHiddenFirstCells(aInfo);
 
     collectBackground(aInfo);
     placeBackground();
@@ -2107,26 +2114,87 @@ void CellPrimitiveBuilder::Impl::placeEditText(const CellEditText& rText)
                  rText.maArea.mnRightColumn, rText.mbLeftClipMark, rText.mbRightClipMark);
 }
 
-bool CellPrimitiveBuilder::Impl::hasHiddenContentRow() const
+void CellPrimitiveBuilder::Impl::collectHiddenFirstCells(const ScTableInfo& rInfo)
 {
+    maHiddenFirstCells.clear();
+
+    // The info has no hidden rows, so the first cells in them are looked up directly. The rows
+    // that show their area can all be below the range.
     for (SCROW nRow = mnStartRow; nRow <= mnEndRow;)
     {
         SCROW nLastRow = nRow;
         const bool bHidden = mrDocument.RowHidden(nRow, mnTab, nullptr, &nLastRow);
         nLastRow = std::min(nLastRow, mnEndRow);
-        for (; nRow <= nLastRow; ++nRow)
+        if (bHidden
+            && mrDocument.HasAttrib(mnStartColumn, nRow, mnTab, mnEndColumn, nLastRow, mnTab,
+                                    HasAttrFlags::Merged))
         {
-            if (bHidden && isContentRow(nRow))
-                return true;
+            for (SCROW nHiddenRow = nRow; nHiddenRow <= nLastRow; ++nHiddenRow)
+            {
+                if (isContentRow(nHiddenRow))
+                    collectHiddenRowFirstCells(nHiddenRow);
+            }
+        }
+        nRow = nLastRow + 1;
+    }
+
+    // The columns that show the area of a first cell in a hidden column can all be right of the
+    // range.
+    if (std::find(maHiddenColumns.begin(), maHiddenColumns.end(), true) == maHiddenColumns.end())
+        return;
+    const RowInfo* pRowInfo = rInfo.mpRowInfo.get();
+    for (SCSIZE nArrY = 1; nArrY + 1 < rInfo.mnArrCount; ++nArrY)
+    {
+        const SCROW nRow = pRowInfo[nArrY].nRowNo;
+        if (!isContentRow(nRow))
+            continue;
+        for (SCCOL nColumn = mnStartColumn; nColumn <= mnEndColumn; ++nColumn)
+        {
+            if (isColumnHidden(nColumn) && isShownHiddenColumnFirstCell(nColumn, nRow))
+                maHiddenFirstCells.emplace(nColumn, nRow);
         }
     }
-    return false;
+}
+
+void CellPrimitiveBuilder::Impl::collectHiddenRowFirstCells(SCROW nRow)
+{
+    for (SCCOL nColumn = mnStartColumn; nColumn <= mnEndColumn; ++nColumn)
+    {
+        const ScMergeAttr& rMerge = mrDocument.GetAttr(nColumn, nRow, mnTab, ATTR_MERGE);
+        if (rMerge.GetRowMerge() < 2)
+            continue;
+        // An area that is hidden in every row or every column shows nothing.
+        const SCCOL nEndColumn = nColumn + std::max<SCCOL>(1, rMerge.GetColMerge()) - 1;
+        SCCOL nLastHiddenColumn = nColumn;
+        if (mrDocument.ColHidden(nColumn, mnTab, nullptr, &nLastHiddenColumn)
+            && nLastHiddenColumn >= nEndColumn)
+            continue;
+        if (mrDocument.CountVisibleRows(nRow + 1, nRow + rMerge.GetRowMerge() - 1, mnTab) > 0)
+            maHiddenFirstCells.emplace(nColumn, nRow);
+    }
+}
+
+bool CellPrimitiveBuilder::Impl::isShownHiddenColumnFirstCell(SCCOL nColumn, SCROW nRow) const
+{
+    const ScMergeAttr& rMerge = mrDocument.GetAttr(nColumn, nRow, mnTab, ATTR_MERGE);
+    if (rMerge.GetColMerge() < 2)
+        return false;
+    SCCOL nLastHiddenColumn = nColumn;
+    mrDocument.ColHidden(nColumn, mnTab, nullptr, &nLastHiddenColumn);
+    return nLastHiddenColumn < nColumn + rMerge.GetColMerge() - 1;
+}
+
+CellMergedArea CellPrimitiveBuilder::Impl::mergedArea(SCCOL nColumn, SCROW nRow) const
+{
+    const ScMergeAttr& rMerge = mrDocument.GetAttr(nColumn, nRow, mnTab, ATTR_MERGE);
+    return { nColumn, nRow, SCCOL(nColumn + std::max<SCCOL>(1, rMerge.GetColMerge()) - 1),
+             SCROW(nRow + std::max<SCROW>(1, rMerge.GetRowMerge()) - 1) };
 }
 
 void CellPrimitiveBuilder::Impl::buildText(const ScTableInfo& rInfo)
 {
     const RowInfo* pRowInfo = rInfo.mpRowInfo.get();
-    std::set<std::pair<SCCOL, SCROW>> aOrigins;
+    std::set<std::pair<SCCOL, SCROW>> aOrigins = maHiddenFirstCells;
 
     SCCOL nLastContentColumn = mrDocument.MaxCol();
     if (maSettings.mbTextFromOutside)
@@ -2135,14 +2203,11 @@ void CellPrimitiveBuilder::Impl::buildText(const ScTableInfo& rInfo)
         mrDocument.GetCellArea(mnTab, nLastContentColumn, nLastContentRow);
     }
 
-    // The rows that are not built matter only for a merged area whose first row is hidden.
-    const bool bHiddenContentRow = hasHiddenContentRow();
     for (SCSIZE nArrY = 1; nArrY + 1 < rInfo.mnArrCount; ++nArrY)
     {
         const RowInfo& rRow = pRowInfo[nArrY];
         const SCROW nRow = rRow.nRowNo;
-        const bool bContentRow = isContentRow(nRow);
-        if (!bContentRow && !bHiddenContentRow)
+        if (!isContentRow(nRow))
             continue;
 
         for (SCCOL nColumn = mnStartColumn; nColumn <= mnEndColumn; ++nColumn)
@@ -2150,28 +2215,26 @@ void CellPrimitiveBuilder::Impl::buildText(const ScTableInfo& rInfo)
             const ScCellInfo& rCell = rRow.cellInfo(nColumn);
             if (rCell.bHOverlapped || rCell.bVOverlapped)
             {
-                // A merged area shows the text of its first cell. The loop does not come to that
-                // cell when it is hidden, or outside the range, as in ScOutputData. The text goes
-                // to the row of that cell, which may be built without the rows that show it.
-                SCCOL nOriginColumn = nColumn;
-                SCROW nOriginRow = nRow;
-                mrDocument.ExtendOverlapped(nOriginColumn, nOriginRow, nColumn, nRow, mnTab);
-                const bool bOutside = nOriginColumn < mnStartColumn || nOriginRow < mnStartRow;
-                if (bOutside ? maSettings.mbTextFromOutside && bContentRow
-                             : (isColumnHidden(nOriginColumn)
-                                || mrDocument.RowHidden(nOriginRow, mnTab))
-                                   && isContentRow(nOriginRow))
-                    aOrigins.emplace(nOriginColumn, nOriginRow);
+                // A merged area shows the text of its first cell, as in ScOutputData. The text
+                // goes to the row of that cell, which may not be built.
+                if (maSettings.mbTextFromOutside)
+                {
+                    SCCOL nOriginColumn = nColumn;
+                    SCROW nOriginRow = nRow;
+                    mrDocument.ExtendOverlapped(nOriginColumn, nOriginRow, nColumn, nRow, mnTab);
+                    if (nOriginColumn < mnStartColumn || nOriginRow < mnStartRow)
+                        aOrigins.emplace(nOriginColumn, nOriginRow);
+                }
                 continue;
             }
-            if (!bContentRow || isColumnHidden(nColumn))
+            if (isColumnHidden(nColumn))
                 continue;
             if (rRow.basicCellInfo(nColumn).bEmptyCellText)
                 continue;
             addCellText(nColumn, nRow, &rCell);
         }
 
-        if (!bContentRow || !maSettings.mbTextFromOutside)
+        if (!maSettings.mbTextFromOutside)
             continue;
 
         // Text from outside can overflow into the range through empty edge cells, so the walk goes
@@ -2199,6 +2262,18 @@ void CellPrimitiveBuilder::Impl::buildText(const ScTableInfo& rInfo)
 
 void CellPrimitiveBuilder::Impl::collectSparklines(const ScTableInfo& rInfo)
 {
+    // ScOutputData draws the sparkline of a hidden first cell over the visible part of its area.
+    for (const auto& [nColumn, nRow] : maHiddenFirstCells)
+    {
+        if (std::shared_ptr<sc::Sparkline> pSparkline
+            = mrDocument.GetSparkline(ScAddress(nColumn, nRow, mnTab)))
+        {
+            const CellMergedArea aArea = mergedArea(nColumn, nRow);
+            maContent.maSparklines.push_back(CellSparkline{
+                nColumn, nRow, aArea.mnEndColumn, aArea.mnEndRow, std::move(pSparkline) });
+        }
+    }
+
     // The sparklines of a column are kept in blocks, so a column without any in the rows of the
     // range costs one look-up, and only the other columns are asked cell by cell.
     SCROW nFirstRow = mnStartRow;
@@ -2360,7 +2435,11 @@ void CellPrimitiveBuilder::Impl::placeMarks()
 
 void CellPrimitiveBuilder::Impl::collectMergedAreas(const ScTableInfo& rInfo)
 {
-    // Merged areas whose first cell is in the range hide the grid lines inside them.
+    // Merged areas whose first cell is in the range hide the grid lines inside them. The info has
+    // no merged first cell in a hidden column or row.
+    for (const auto& [nColumn, nRow] : maHiddenFirstCells)
+        maContent.maMergedAreas.push_back(mergedArea(nColumn, nRow));
+
     const RowInfo* pRowInfo = rInfo.mpRowInfo.get();
     for (SCSIZE nArrY = 1; nArrY + 1 < rInfo.mnArrCount; ++nArrY)
     {
@@ -2373,12 +2452,10 @@ void CellPrimitiveBuilder::Impl::collectMergedAreas(const ScTableInfo& rInfo)
             const ScCellInfo& rCell = rRow.cellInfo(nColumn);
             if (!rCell.bMerged)
                 continue;
-            const ScMergeAttr& rMerge = mrDocument.GetAttr(nColumn, nRow, mnTab, ATTR_MERGE);
-            const SCCOL nEndColumn = nColumn + std::max<SCCOL>(1, rMerge.GetColMerge()) - 1;
-            const SCROW nEndRow = nRow + std::max<SCROW>(1, rMerge.GetRowMerge()) - 1;
-            if (nEndColumn == nColumn && nEndRow == nRow)
+            const CellMergedArea aArea = mergedArea(nColumn, nRow);
+            if (aArea.mnEndColumn == nColumn && aArea.mnEndRow == nRow)
                 continue;
-            maContent.maMergedAreas.push_back(CellMergedArea{ nColumn, nRow, nEndColumn, nEndRow });
+            maContent.maMergedAreas.push_back(aArea);
         }
     }
 }

@@ -1306,6 +1306,116 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedCellsWithHiddenFirstC
     CPPUNIT_ASSERT(cellTextAt(aResponse, 1, 3));
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstRowEndsBlock)
+{
+    // The hidden first row of a merged area is the last row of a block, and the rows that show the
+    // text are in the next block. The text is in the row of the first cell, as in any other block.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    // The same area in column B, which is hidden too, shows nothing.
+    const SCROW nLastRow = sc::VectorContent::constBlockRows - 1;
+    for (SCCOL nColumn : { 0, 1 })
+    {
+        setCellString(*pDocShell, nColumn, nLastRow, u"First row hidden"_ustr);
+        ScCellMergeOption aMerge(nColumn, nLastRow, nColumn, nLastRow + 3);
+        aMerge.maTabs.insert(0);
+        pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+    }
+    pDocShell->GetDocument().SetRowHidden(nLastRow, nLastRow, 0, true);
+    pDocShell->GetDocument().SetColHidden(1, 1, 0, true);
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aResponse = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0,1:0");
+    CPPUNIT_ASSERT(cellTextAt(aResponse, 0, nLastRow));
+    CPPUNIT_ASSERT(!cellTextAt(aResponse, 1, nLastRow));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstColumnEndsBlock)
+{
+    // The hidden first column of a merged area is the last column of a block, and the columns that
+    // show the text are in the next block. The text is in the block of the first cell.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    // The area in row 3 ends in the second hidden column, so it shows nothing.
+    const SCCOL nLastColumn = sc::VectorContent::constBlockColumns - 1;
+    for (const auto& [nRow, nEndColumn] :
+         { std::pair<SCROW, SCCOL>{ 0, nLastColumn + 2 }, { 2, nLastColumn + 1 } })
+    {
+        setCellString(*pDocShell, nLastColumn, nRow, u"First column hidden"_ustr);
+        ScCellMergeOption aMerge(nLastColumn, nRow, nEndColumn, nRow);
+        aMerge.maTabs.insert(0);
+        pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+    }
+    pDocShell->GetDocument().SetColHidden(nLastColumn, nLastColumn + 1, 0, true);
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aResponse = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0,0:1");
+    CPPUNIT_ASSERT(cellTextAt(aResponse, nLastColumn, 0));
+    CPPUNIT_ASSERT(!cellTextAt(aResponse, nLastColumn, 2));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstCellLayers)
+{
+    // ScOutputData hides the grid lines inside a merged area and draws the sparkline of its first
+    // cell over the visible part, also when the first column or row is hidden.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    for (SCROW nRow = 0; nRow < 3; ++nRow)
+        rDocument.SetValue(9, nRow, 0, nRow + 1);
+    auto pGroup = std::make_shared<sc::SparklineGroup>();
+    // B2:D2 with column B hidden, and F4:G6 with row 4 hidden.
+    for (const auto& [nColumn, nRow, nEndColumn, nEndRow] :
+         { std::tuple<SCCOL, SCROW, SCCOL, SCROW>{ 1, 1, 3, 1 }, { 5, 3, 6, 5 } })
+    {
+        ScCellMergeOption aMerge(nColumn, nRow, nEndColumn, nEndRow);
+        aMerge.maTabs.insert(0);
+        pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+        sc::Sparkline* pSparkline
+            = rDocument.CreateSparkline(ScAddress(nColumn, nRow, 0), pGroup);
+        CPPUNIT_ASSERT(pSparkline);
+        pSparkline->setInputRange(ScRangeList(ScRange(9, 0, 0, 9, 2, 0)));
+    }
+    rDocument.SetColHidden(1, 1, 0, true);
+    rDocument.SetRowHidden(3, 3, 0, true);
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aResponse
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    const std::vector<std::vector<int>> aAreas = gridCoverAreas(aResponse);
+    const auto hasCover = [&aAreas](std::vector<int> aArea) {
+        return std::find(aAreas.begin(), aAreas.end(), aArea) != aAreas.end();
+    };
+    const auto hasSparkline = [&aResponse](int nColumn, int nRow) {
+        for (const auto& rRow : blockRows(aResponse))
+        {
+            auto oExtras = rRow.get_child_optional("content.layers.extras");
+            if (!oExtras)
+                continue;
+            for (const auto& rPrimitive : *oExtras)
+            {
+                if (rPrimitive.second.get<std::string>("type") == "calcSparkline"
+                    && rPrimitive.second.get<int>("column") == nColumn
+                    && rPrimitive.second.get<int>("row") == nRow)
+                    return true;
+            }
+        }
+        return false;
+    };
+    CPPUNIT_ASSERT_MESSAGE("cover, first column hidden", hasCover({ 1, 1, 3, 1 }));
+    CPPUNIT_ASSERT_MESSAGE("cover, first row hidden", hasCover({ 5, 3, 6, 5 }));
+    CPPUNIT_ASSERT_MESSAGE("sparkline, first column hidden", hasSparkline(1, 1));
+    CPPUNIT_ASSERT_MESSAGE("sparkline, first row hidden", hasSparkline(5, 3));
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorHiddenRowDrawsNoText)
 {
     // The text of a cell in a hidden row is not sent. The rows around it keep their text.
