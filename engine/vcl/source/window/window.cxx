@@ -745,6 +745,13 @@ WindowImpl::~WindowImpl()
     mpAccessibleInfos.reset();
 }
 
+void WindowImpl::InvalidateSizeCache()
+{
+    WindowImpl* pWindowImpl = mpBorderWindow ? mpBorderWindow->ImplGetWindowImpl() : this;
+    pWindowImpl->mnOptimalWidthCache = -1;
+    pWindowImpl->mnOptimalHeightCache = -1;
+}
+
 ImplWinData::ImplWinData() :
     mnCursorExtWidth(0),
     mbVertical(false),

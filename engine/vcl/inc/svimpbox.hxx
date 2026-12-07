@@ -116,6 +116,7 @@ private:
     short               m_nHorSBarHeight, m_nVerSBarWidth;
 
     bool                m_bUpdateMode : 1;
+    bool                m_bResizePending : 1; // entries were inserted while updates were off
     bool                m_bSubLstOpLR : 1;    // open/close sublist with cursor left/right, defaulted with false
     bool                mbForceMakeVisible;
 
@@ -296,6 +297,7 @@ public:
     bool                IsNodeButton( const Point& rPosPixel, const SvTreeListEntry* pEntry ) const;
     void                SetUpdateMode( bool bMode );
     bool                GetUpdateMode() const { return m_bUpdateMode; }
+    void                QueueResize();
     tools::Rectangle    GetClipRegionRect() const;
     bool                HasHorScrollBar() const { return m_aHorSBar->IsVisible(); }
     void                CallEventListeners( VclEventId nEvent, void* pData = nullptr );

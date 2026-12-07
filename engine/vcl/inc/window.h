@@ -230,6 +230,10 @@ public:
     WindowImpl( vcl::Window& rWindow, WindowType );
     ~WindowImpl();
 
+    // Clears the optimal size that the window keeps, which is in its border window when it has
+    // one, so that the window works out its size again when it is asked for it.
+    void InvalidateSizeCache();
+
     VclPtr<vcl::WindowOutputDevice> mxOutDev;
     std::unique_ptr<ImplWinData> mpWinData;
     ImplFrameData*      mpFrameData;

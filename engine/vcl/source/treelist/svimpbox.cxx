@@ -35,6 +35,7 @@
 #include <vcl/wintypes.hxx>
 #include <bitmaps.hlst>
 #include <svimpbox.hxx>
+#include <window.h>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/string.hxx>
 #include <i18nlangtag/languagetag.hxx>
@@ -105,6 +106,7 @@ SvImpLBox::SvImpLBox( SvTreeListBox* pLBView, SvTreeList* pLBTree, WinBits nWinS
     m_nCurUserEvent = nullptr;
 
     m_bUpdateMode = true;
+    m_bResizePending = false;
     m_bInVScrollHdl = false;
     m_nFlags |= LBoxFlags::Filling;
 
@@ -2996,6 +2998,26 @@ void SvImpLBox::SetUpdateMode( bool bMode )
         m_bUpdateMode = bMode;
         if( m_bUpdateMode )
             UpdateAll();
+    }
+    if (m_bUpdateMode && m_bResizePending)
+    {
+        m_bResizePending = false;
+        m_pView->queue_resize();
+    }
+}
+
+// While updates are off, the inserts of a fill ask the parents for one resize, made when updates
+// are on again. The box and its parents give their new size at once, because each insert clears
+// the size that they keep.
+void SvImpLBox::QueueResize()
+{
+    if (m_bUpdateMode)
+        m_pView->queue_resize();
+    else
+    {
+        for (vcl::Window* pWindow = m_pView.get(); pWindow; pWindow = pWindow->GetParent())
+            pWindow->ImplGetWindowImpl()->InvalidateSizeCache();
+        m_bResizePending = true;
     }
 }
 

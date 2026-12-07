@@ -3393,7 +3393,7 @@ void SvTreeListBox::ModelNotification( SvListAction nActionId, SvTreeListEntry* 
                 SetTabs();
             }
             if (get_width_request() == -1)
-                queue_resize();
+                pImpl->QueueResize();
         }
         break;
 

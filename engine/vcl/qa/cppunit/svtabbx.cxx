@@ -64,6 +64,27 @@ CPPUNIT_TEST_FIXTURE(SvTabListBoxTest, testExpandedImageOfEntry)
     CPPUNIT_ASSERT(aCollapsed.starts_with("data:image/png;base64,"));
     CPPUNIT_ASSERT(aExpanded.starts_with("data:image/png;base64,"));
 }
+
+CPPUNIT_TEST_FIXTURE(SvTabListBoxTest, testParentSizeWhileFrozen)
+{
+    // Given a tree view whose parent has worked out its size:
+    ScopedVclPtrInstance<WorkWindow> xWindow(nullptr, WB_APP | WB_STDWORK);
+    std::unique_ptr<weld::Builder> xBuilder(Application::CreateInterimBuilder(
+        xWindow.get(), u"vcl/ui/printerdevicepage.ui"_ustr, false));
+    std::unique_ptr<weld::TreeView> xTree(xBuilder->weld_tree_view(u"options"_ustr));
+    std::unique_ptr<weld::Container> xParent(xTree->weld_parent());
+    const Size aSizeBefore = xParent->get_preferred_size();
+
+    // When an entry much wider than the view goes in while updates are off:
+    xTree->freeze();
+    xTree->append_text(OUString(std::u16string(200, u'x')));
+    const Size aSizeFrozen = xParent->get_preferred_size();
+    xTree->thaw();
+
+    // Then the parent gives a size that fits the new entry at once. Without the fix in place, it
+    // gave the size from before until updates were on again.
+    CPPUNIT_ASSERT_GREATER(aSizeBefore.Width(), aSizeFrozen.Width());
+}
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
