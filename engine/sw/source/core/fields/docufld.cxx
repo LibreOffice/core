@@ -822,6 +822,8 @@ void SwDocStatFieldType::UpdateRangeFields(SwRootFrame const*const pLayout)
                 pFrame->FindPageFrame())
             {
                 pDocStatField->ChangeExpansion(pFrame, pFrame->GetVirtPageCount());
+                // Expand again, so the cached text of the field shows the new page count.
+                pDocStatField->ExpandField(/*bCached=*/false, pLayout);
             }
         }
     }

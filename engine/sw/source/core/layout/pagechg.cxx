@@ -1355,7 +1355,7 @@ void SwFrame::CheckPageDescs( SwPageFrame *pStart, bool bNotifyFields, SwPageFra
 
     if ( bNotifyFields && (!pImp || !pImp->IsUpdateExpFields()) )
     {
-        rDoc.getIDocumentFieldsAccess().UpdatePageFields(nDocPos);
+        pRoot->UpdatePageFieldsAfterPageChange(nDocPos);
     }
 
 #if OSL_DEBUG_LEVEL > 0
@@ -1525,7 +1525,7 @@ SwPageFrame *SwFrame::InsertPage( SwPageFrame *pPrevPage, bool bFootnote )
     SwViewShell *pSh = getRootFrame()->GetCurrShell();
     if ( !pSh || !pSh->Imp()->IsUpdateExpFields() )
     {
-        rDoc.getIDocumentFieldsAccess().UpdatePageFields(pPrevPage->getFrameArea().Top());
+        pRoot->UpdatePageFieldsAfterPageChange(pPrevPage->getFrameArea().Top());
     }
     return pPage;
 }
@@ -1629,8 +1629,23 @@ void SwRootFrame::RemoveSuperfluous()
     if ( nDocPos != LONG_MAX &&
          (!pSh || !pSh->Imp()->IsUpdateExpFields()) )
     {
-        GetFormat()->GetDoc().getIDocumentFieldsAccess().UpdatePageFields(nDocPos);
+        UpdatePageFieldsAfterPageChange(nDocPos);
     }
+}
+
+void SwRootFrame::UpdatePageFieldsAfterPageChange(SwTwips nDocPos)
+{
+    // While a layout action runs, the page count fields are marked as outdated here and the
+    // other page fields are updated.
+    SwViewShell* pSh = GetCurrShell();
+    const bool bInLayoutAction = pSh && pSh->Imp()->IsAction();
+    if (bInLayoutAction)
+    {
+        SetPageCountFieldsOutdated(true);
+        // The idle layout runs until the outdated page count fields are updated.
+        SetIdleFlags();
+    }
+    GetFormat()->GetDoc().getIDocumentFieldsAccess().UpdatePageFields(nDocPos, !bInLayoutAction);
 }
 
 /// Ensures that enough pages exist, so that all page bound frames and draw objects can be placed

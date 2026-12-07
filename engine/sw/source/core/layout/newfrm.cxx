@@ -413,6 +413,7 @@ SwRootFrame::SwRootFrame( SwFrameFormat *pFormat, SwViewShell * pSh ) :
     mbAssertFlyPages( true ),
     mbTableUpdateInProgress( false ),
     mbIsVirtPageNum( false ),
+    mbPageCountFieldsOutdated( false ),
     mbIsNewLayout( true ),
     mbCallbackActionEnabled ( false ),
     mbLayoutFreezed ( false ),

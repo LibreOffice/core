@@ -12,6 +12,8 @@
 #include <vcl/scheduler.hxx>
 #include <vcl/idle.hxx>
 #include <comphelper/kit.hxx>
+#include <comphelper/scopeguard.hxx>
+#include <osl/process.h>
 
 #include <IDocumentLayoutAccess.hxx>
 #include <unotxdoc.hxx>
@@ -725,6 +727,47 @@ CPPUNIT_TEST_FIXTURE(Test, testBadSplitSection)
     // Without the fix in place, it would have failed, the section was split between page 1 and page
     // 2.
     CPPUNIT_ASSERT(!pSection->GetFollow());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testPageCountFooterManyNewPages)
+{
+    // Given a document whose footer shows the page count, and a section with two columns that
+    // holds a paragraph filling one column:
+    createSwDoc("page-count-footer.fodt");
+
+    // Make the layout loop limits fail the test:
+    static OUString constexpr var{ u"TEST_NO_LOOP_CONTROLS"_ustr };
+    osl_setEnvironment(var.pData, u"1"_ustr.pData);
+    comphelper::ScopeGuard g([] { osl_clearEnvironment(var.pData); });
+
+    // When 300 more such paragraphs are added in one action and the idle layout runs, so the
+    // layout adds the pages one by one as the text flows forward:
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->StartAllAction();
+    for (int i = 0; i < 300; ++i)
+        pWrtShell->SplitNode();
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->EndAllAction();
+    pWrtShell->LayoutIdle();
+
+    // Then the layout finishes within the loop limits, and the footers on the first and on the
+    // last page both show the final page count:
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(151), pWrtShell->GetLayout()->GetPageNum());
+    xmlDocUniquePtr pXmlDoc = parseLayoutDump();
+    assertXPath(pXmlDoc, "(/root/page[1]/footer/txt//SwFieldPortion)[2]", "expand", u"151");
+    assertXPath(pXmlDoc, "(/root/page[151]/footer/txt//SwFieldPortion)[2]", "expand", u"151");
+
+    // And when the last 10 paragraphs are deleted, which removes the last 5 pages, and the layout
+    // runs:
+    pWrtShell->SttEndDoc(/*bStt=*/false);
+    pWrtShell->Left(SwCursorSkipMode::Chars, /*bSelect=*/true, 10, /*bBasicCall=*/false);
+    pWrtShell->Delete();
+    pWrtShell->LayoutIdle();
+
+    // Then the footer on the first page shows the new page count:
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(146), pWrtShell->GetLayout()->GetPageNum());
+    pXmlDoc = parseLayoutDump();
+    assertXPath(pXmlDoc, "(/root/page[1]/footer/txt//SwFieldPortion)[2]", "expand", u"146");
 }
 
 /// anyInput callback that doesn't interrupt for high-priority tasks.

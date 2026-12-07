@@ -36,6 +36,7 @@
 #include <docstat.hxx>
 #include <swevent.hxx>
 #include <IDocumentDrawModelAccess.hxx>
+#include <IDocumentFieldsAccess.hxx>
 #include <IDocumentStatistics.hxx>
 #include <IDocumentLayoutAccess.hxx>
 #include <DocumentLayoutManager.hxx>
@@ -371,6 +372,17 @@ void SwLayAction::PopFormatLayout()
     m_aFrameStack.pop_back();
 }
 
+static bool lcl_AreAllPagesValid(const SwRootFrame& rRoot)
+{
+    for (const SwFrame* pFrame = rRoot.Lower(); pFrame; pFrame = pFrame->GetNext())
+    {
+        const SwPageFrame* pPage = static_cast<const SwPageFrame*>(pFrame);
+        if (pPage->IsInvalid() || pPage->IsInvalidFly())
+            return false;
+    }
+    return true;
+}
+
 void SwLayAction::Action(OutputDevice* pRenderContext)
 {
     SwSortedObjsFreezeScope aKeysFrozenScope;
@@ -412,13 +424,33 @@ void SwLayAction::Action(OutputDevice* pRenderContext)
         rLayoutManager.ClearSwLayouterEntriesWithInvalidation();
         SetAgain(true);
     }
-    while ( IsAgain() )
+    int nPageCountFieldsUpdates = 0;
+    while (true)
     {
-        SetAgain(false);
-        m_bNextCycle = false;
-        InternalAction(pRenderContext);
-        if (RemoveEmptyBrowserPages())
-            SetAgain(true);
+        while (IsAgain())
+        {
+            SetAgain(false);
+            m_bNextCycle = false;
+            InternalAction(pRenderContext);
+            if (RemoveEmptyBrowserPages())
+                SetAgain(true);
+        }
+
+        // Update the page count fields once all pages are formatted, then format the pages
+        // that show one.
+        if (IsInterrupt() || !m_pRoot->IsPageCountFieldsOutdated()
+            || !lcl_AreAllPagesValid(*m_pRoot))
+            break;
+        m_pRoot->SetPageCountFieldsOutdated(false);
+        // The new count can change the page count again. The limit ends that loop, and the page
+        // count fields then keep the earlier count.
+        if (++nPageCountFieldsUpdates > 20)
+        {
+            SAL_WARN("sw.layout", "SwLayAction::Action: page count does not settle");
+            break;
+        }
+        m_pRoot->GetFormat()->GetDoc().getIDocumentFieldsAccess().UpdatePageCountFields();
+        SetAgain(true);
     }
     m_pRoot->DeleteEmptySct();
     m_pRoot->DeleteEmptyFlys();
@@ -2608,8 +2640,10 @@ SwLayIdle::SwLayIdle( SwRootFrame *pRt, SwViewShellImp *pI ) :
                                 !rViewShell.GetDoc()->isXForms() &&
                                 SwSmartTagMgr::Get().IsSmartTagsEnabled();
 
+        // An outstanding update of the page count fields is layout work that is not done yet.
+        bInValid = m_pRoot->IsPageCountFieldsOutdated();
         SwPageFrame *pPg = static_cast<SwPageFrame*>(m_pRoot->Lower());
-        do
+        while (pPg && !bInValid)
         {
             bInValid = pPg->IsInvalidContent()    || pPg->IsInvalidLayout() ||
                        pPg->IsInvalidFlyContent() || pPg->IsInvalidFlyLayout() ||
@@ -2620,8 +2654,7 @@ SwLayIdle::SwLayIdle( SwRootFrame *pRt, SwViewShellImp *pI ) :
                        (bSmartTags && pPg->IsInvalidSmartTags());
 
             pPg = static_cast<SwPageFrame*>(pPg->GetNext());
-
-        } while ( pPg && !bInValid );
+        }
 
         if ( !bInValid )
         {

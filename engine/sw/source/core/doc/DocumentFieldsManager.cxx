@@ -1236,7 +1236,7 @@ sal_Int32 DocumentFieldsManager::GetRecordsPerDocument() const
     return nRecords;
 }
 
-void DocumentFieldsManager::UpdatePageFields(const SwTwips nDocPos)
+void DocumentFieldsManager::UpdatePageFields(const SwTwips nDocPos, bool bFormatPageCountFields)
 {
     for(SwFieldTypes::size_type i = 0; i < INIT_FLDTYPES; ++i)
     {
@@ -1251,17 +1251,11 @@ void DocumentFieldsManager::UpdatePageFields(const SwTwips nDocPos)
                                                         : gfx::Length::twip(nDocPos));
             break;
         case SwFieldIds::DocStat:
-        {
-            pFieldType->CallSwClientNotify(sw::LegacyModifyHint(nullptr, nullptr));
-            SwRootFrame const* pLayout(nullptr);
-            for (SwRootFrame const*const pLay : m_rDoc.GetAllLayouts())
-            {
-                if (!pLay->IsHideRedlines())
-                    pLayout = pLay;
-            }
-            static_cast<SwDocStatFieldType*>(pFieldType)->UpdateRangeFields(pLayout);
-        }
-        break;
+            if (bFormatPageCountFields)
+                UpdatePageCountFields();
+            else
+                UpdatePageRangeFieldValues();
+            break;
         case SwFieldIds::GetRef:
             static_cast<SwGetRefFieldType*>(pFieldType)->UpdateStyleReferences();
             // Style references can vary across different pages (e.g. in header/footer)
@@ -1271,6 +1265,25 @@ void DocumentFieldsManager::UpdatePageFields(const SwTwips nDocPos)
         }
     }
     SetNewFieldLst(true);
+}
+
+void DocumentFieldsManager::UpdatePageCountFields()
+{
+    GetSysFieldType(SwFieldIds::DocStat)
+        ->CallSwClientNotify(sw::LegacyModifyHint(nullptr, nullptr));
+    UpdatePageRangeFieldValues();
+}
+
+void DocumentFieldsManager::UpdatePageRangeFieldValues()
+{
+    SwFieldType* pFieldType = GetSysFieldType(SwFieldIds::DocStat);
+    SwRootFrame const* pLayout(nullptr);
+    for (SwRootFrame const* const pLay : m_rDoc.GetAllLayouts())
+    {
+        if (!pLay->IsHideRedlines())
+            pLayout = pLay;
+    }
+    static_cast<SwDocStatFieldType*>(pFieldType)->UpdateRangeFields(pLayout);
 }
 
 void DocumentFieldsManager::LockExpFields()

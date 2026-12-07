@@ -119,6 +119,7 @@ class UNLESS_MERGELIBS(SAL_DLLPUBLIC_RTTI) SwRootFrame final : public SwLayoutFr
     bool    mbAssertFlyPages     :1; // Insert more Pages for Flys if needed?
     bool    mbTableUpdateInProgress : 1; // tdf#139426 to allow suppression of AssertFlyPages during TableUpdate
     bool    mbIsVirtPageNum      :1; // Do we have a virtual pagenumber?
+    bool    mbPageCountFieldsOutdated :1; // Page count changed since the page count fields were updated?
     bool    mbIsNewLayout        :1; // Layout loaded or newly created
     bool    mbCallbackActionEnabled:1; // No Action in Notification desired
                                       // @see dcontact.cxx, ::Changed()
@@ -301,6 +302,13 @@ public:
     void SetSuperfluous()      { mbCheckSuperfluous = true; }
     bool IsSuperfluous() const { return mbCheckSuperfluous; }
     void RemoveSuperfluous();
+
+    void SetPageCountFieldsOutdated(bool bOutdated) { mbPageCountFieldsOutdated = bOutdated; }
+    bool IsPageCountFieldsOutdated() const { return mbPageCountFieldsOutdated; }
+
+    // Updates the page fields from the document position nDocPos on, after pages were added or
+    // removed. While a layout action runs, the page count fields are only marked as outdated.
+    void UpdatePageFieldsAfterPageChange(SwTwips nDocPos);
 
     /**
      * Query/set the current Page and the collective Page count

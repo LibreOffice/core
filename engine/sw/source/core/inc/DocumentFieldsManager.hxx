@@ -49,7 +49,9 @@ public:
     virtual void UpdateTableFields(const SwTable* pTable) override;
     virtual void UpdateExpFields(SwTextField* pField, bool bUpdateRefFields) override;
     virtual void UpdateUsrFields() override;
-    virtual void UpdatePageFields(const SwTwips) override;
+    virtual void UpdatePageFields(const SwTwips nDocPos,
+                                  bool bFormatPageCountFields = true) override;
+    virtual void UpdatePageCountFields() override;
     virtual void LockExpFields() override;
     virtual void UnlockExpFields() override;
     virtual bool IsExpFieldsLocked() const override;
@@ -97,6 +99,8 @@ private:
     DocumentFieldsManager& operator=(DocumentFieldsManager const&) = delete;
 
     void UpdateExpFieldsImpl(SwTextField* pField, SwRootFrame const* pLayout);
+    // Updates the values of the page range fields from the current layout.
+    void UpdatePageRangeFieldValues();
 
     SwDoc& m_rDoc;
 

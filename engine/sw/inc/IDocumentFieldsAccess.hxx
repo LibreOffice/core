@@ -120,7 +120,15 @@ namespace cpo::uno { class Any; }
 
     virtual void UpdateUsrFields() = 0;
 
-    virtual void UpdatePageFields(const SwTwips) = 0;
+    // Updates the fields that depend on the page they are on, from the document position nDocPos
+    // to the end. bFormatPageCountFields: also mark the document statistics fields, such as the
+    // page count, for formatting on all pages. The values of the page range fields are updated
+    // either way.
+    virtual void UpdatePageFields(const SwTwips nDocPos, bool bFormatPageCountFields = true) = 0;
+
+    // Marks the document statistics fields, such as the page count, for formatting on all pages,
+    // and updates the values of the page range fields.
+    virtual void UpdatePageCountFields() = 0;
 
     virtual void LockExpFields() = 0;
 
