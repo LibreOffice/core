@@ -476,6 +476,8 @@ bool SwTextFrame::GetTopOfLine( SwTwips& _onTopOfLine,
             // determine formatted text frame that contains the requested position
             SwTextFrame* pFrame = &(const_cast<SwTextFrame*>(this)->GetFrameAtOfst( nOffset ));
             pFrame->GetFormatted();
+            if (!pFrame->HasPara())
+                return false;
             aRectFnSet.Refresh(*pFrame);
             // If proportional line spacing is applied
             // to the text frame, the top of the anchor character is also the

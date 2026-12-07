@@ -9,13 +9,25 @@
 
 #include <swmodeltestbase.hxx>
 
+#include <com/sun/star/awt/Point.hpp>
+#include <com/sun/star/awt/Size.hpp>
+#include <com/sun/star/drawing/XDrawPageSupplier.hpp>
+#include <com/sun/star/drawing/XShape.hpp>
+#include <com/sun/star/lang/XMultiServiceFactory.hpp>
+#include <com/sun/star/text/TextContentAnchorType.hpp>
 #include <com/sun/star/text/XPageCursor.hpp>
+#include <com/sun/star/text/XText.hpp>
+#include <com/sun/star/text/XTextContent.hpp>
+#include <com/sun/star/text/XTextCursor.hpp>
+#include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/text/XTextFrame.hpp>
+#include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/text/XTextSectionsSupplier.hpp>
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/linguistic2/XHyphenator.hpp>
+#include <com/sun/star/view/XSelectionSupplier.hpp>
 #include <com/sun/star/view/XViewSettingsSupplier.hpp>
 
 #include <comphelper/kit.hxx>
@@ -24,9 +36,11 @@
 #include <editeng/unolingu.hxx>
 #include <sfx2/dispatch.hxx>
 #include <sfx2/viewfrm.hxx>
+#include <vcl/event.hxx>
 #include <vcl/scheduler.hxx>
 
 #include <cmdid.h>
+#include <edtwin.hxx>
 #include <scriptinfo.hxx>
 #include <rootfrm.hxx>
 #include <wrtsh.hxx>
@@ -50,6 +64,68 @@ public:
     {
     }
 };
+
+namespace
+{
+auto setUpViewSettings(const uno::Reference<frame::XModel>& xModel,
+                       uno::Reference<beans::XPropertySet>* pViewSettings = nullptr)
+{
+    uno::Reference<view::XViewSettingsSupplier> xViewSettingsSupplier(
+        xModel->getCurrentController(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xViewSettings(xViewSettingsSupplier->getViewSettings());
+    uno::Any aOldHidden{ xViewSettings->getPropertyValue(u"ShowHiddenCharacters"_ustr) };
+    uno::Any aOldNon{ xViewSettings->getPropertyValue(u"ShowNonprintingCharacters"_ustr) };
+    uno::Any aOldParagraphs{ xViewSettings->getPropertyValue(u"ShowParaBreaks"_ustr) };
+    uno::Any aOldTabs{ xViewSettings->getPropertyValue(u"ShowTabstops"_ustr) };
+    uno::Any aOldLineBreaks{ xViewSettings->getPropertyValue(u"ShowBreaks"_ustr) };
+    uno::Any aOldSpaces{ xViewSettings->getPropertyValue(u"ShowSpaces"_ustr) };
+    uno::Any aOldBookmarks{ xViewSettings->getPropertyValue(u"ShowBookmarks"_ustr) };
+    uno::Any aOldHiddenParagraphs{ xViewSettings->getPropertyValue(u"ShowHiddenParagraphs"_ustr) };
+    if (pViewSettings)
+        *pViewSettings = xViewSettings;
+
+    xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, uno::Any(true));
+    xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, uno::Any(true));
+    return comphelper::ScopeGuard([xViewSettings, aOldHidden, aOldNon, aOldParagraphs, aOldTabs,
+                                   aOldLineBreaks, aOldSpaces, aOldBookmarks,
+                                   aOldHiddenParagraphs] {
+        xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, aOldNon);
+        xViewSettings->setPropertyValue(u"ShowParaBreaks"_ustr, aOldParagraphs);
+        xViewSettings->setPropertyValue(u"ShowTabstops"_ustr, aOldTabs);
+        xViewSettings->setPropertyValue(u"ShowBreaks"_ustr, aOldLineBreaks);
+        xViewSettings->setPropertyValue(u"ShowSpaces"_ustr, aOldSpaces);
+        xViewSettings->setPropertyValue(u"ShowBookmarks"_ustr, aOldBookmarks);
+        xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, aOldHidden);
+        xViewSettings->setPropertyValue(u"ShowHiddenParagraphs"_ustr, aOldHiddenParagraphs);
+        Scheduler::ProcessEventsToIdle();
+    });
+}
+
+uno::Reference<beans::XPropertySet>
+hideAnchorTextForSelectedImage(const uno::Reference<text::XTextFrame>& xAnchorFrame,
+                               const uno::Reference<drawing::XShape>& xImage,
+                               const uno::Reference<beans::XPropertySet>& xViewSettings,
+                               const uno::Reference<view::XSelectionSupplier>& xSelection,
+                               SwWrtShell& rShell)
+{
+    uno::Reference<text::XText> xAnchorText = xAnchorFrame->getText();
+    uno::Reference<text::XTextCursor> xTextCursor = xAnchorText->createTextCursor();
+    xTextCursor->gotoStart(false);
+    xTextCursor->gotoEnd(true);
+    uno::Reference<beans::XPropertySet> xTextCursorProps(xTextCursor, uno::UNO_QUERY_THROW);
+    xTextCursorProps->setPropertyValue(u"CharHidden"_ustr, uno::Any(false));
+
+    xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, uno::Any(false));
+    Scheduler::ProcessEventsToIdle();
+
+    CPPUNIT_ASSERT(xSelection->select(uno::Any(xImage)));
+    CPPUNIT_ASSERT(rShell.IsFrameSelected());
+
+    xTextCursorProps->setPropertyValue(u"CharHidden"_ustr, uno::Any(true));
+    Scheduler::ProcessEventsToIdle();
+    return xTextCursorProps;
+}
+}
 
 CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf138194)
 {
@@ -557,6 +633,217 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testParagraphMarkInCell)
         assertXPath(pXmlDoc, "/root/page/body/tab[1]/row[2]/infos/bounds", "height", u"230");
         assertXPath(pXmlDoc, "/root/page/body/txt[2]/infos/bounds", "height", u"230");
     }
+}
+
+CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf163182SelectedHiddenImage)
+{
+    createSwDoc("tdf163182.odt");
+
+    auto xModel = mxComponent.queryThrow<frame::XModel>();
+    auto g = setUpViewSettings(xModel);
+
+    auto xImage = getShapeByName(u"Image1");
+    CPPUNIT_ASSERT(xImage.is());
+    uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                        uno::UNO_QUERY);
+    CPPUNIT_ASSERT(xSelection->select(uno::Any(xImage)));
+    SwView* pView = getSwDocShell()->GetView();
+    CPPUNIT_ASSERT(pView);
+    SwWrtShell& rShell = pView->GetWrtShell();
+    CPPUNIT_ASSERT(rShell.IsFrameSelected());
+    vcl::Window& rEditWin = pView->GetEditWin();
+    xmlDocUniquePtr pLayout = parseLayoutDump();
+    assertXPath(pLayout, "//fly[@formatName='Image1']", 1);
+    const sal_Int32 nImageLeft
+        = getXPath(pLayout, "//fly[@formatName='Image1']/infos/bounds", "left").toInt32();
+    const sal_Int32 nImageTop
+        = getXPath(pLayout, "//fly[@formatName='Image1']/infos/bounds", "top").toInt32();
+    const sal_Int32 nImageWidth
+        = getXPath(pLayout, "//fly[@formatName='Image1']/infos/bounds", "width").toInt32();
+    const sal_Int32 nImageHeight
+        = getXPath(pLayout, "//fly[@formatName='Image1']/infos/bounds", "height").toInt32();
+    assertXPath(pLayout, "//fly[@formatName='Frame1']", 1);
+    const sal_Int32 nFrameRight
+        = getXPath(pLayout, "//fly[@formatName='Frame1']/infos/bounds", "right").toInt32();
+    const sal_Int32 nFrameTop
+        = getXPath(pLayout, "//fly[@formatName='Frame1']/infos/bounds", "top").toInt32();
+    const sal_Int32 nFrameBottom
+        = getXPath(pLayout, "//fly[@formatName='Frame1']/infos/bounds", "bottom").toInt32();
+    CPPUNIT_ASSERT(nImageLeft < nFrameRight);
+    const sal_Int32 nImageHoverX = nImageLeft + (nFrameRight - nImageLeft) / 2;
+    CPPUNIT_ASSERT(nImageHoverX < nImageLeft + nImageWidth);
+    const sal_Int32 nImageHoverY = nImageTop + nImageHeight / 2;
+    CPPUNIT_ASSERT(nFrameTop < nImageHoverY);
+    CPPUNIT_ASSERT(nImageHoverY < nFrameBottom);
+    // Move over the part of Image1 that overlaps Frame1's hidden text.
+    const Point aImageHoverPixel = rEditWin.LogicToPixel(Point(nImageHoverX, nImageHoverY));
+
+    dispatchCommand(mxComponent, u".uno:ControlCodes"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    auto* pDispatcher = getSwDocShell()->GetView()->GetViewFrame().GetDispatcher();
+    CPPUNIT_ASSERT(pDispatcher != nullptr);
+    uno::Any aNoBreakState;
+    pDispatcher->QueryState(FN_NO_BREAK, aNoBreakState);
+    rEditWin.MouseMove(MouseEvent(aImageHoverPixel, 0, MouseEventModifiers::SIMPLEMOVE));
+    CPPUNIT_ASSERT(!rShell.IsFrameSelected());
+
+    KeyEvent aKeyEvent(0, KEY_DELETE);
+    pView->GetEditWin().KeyInput(aKeyEvent);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(getShapeByName(u"Image1").is());
+}
+
+CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf163182SelectedHiddenCharacterAnchoredImages)
+{
+    createSwDoc();
+
+    auto xModel = mxComponent.queryThrow<frame::XModel>();
+    uno::Reference<beans::XPropertySet> xViewSettings;
+    auto g = setUpViewSettings(xModel, &xViewSettings);
+
+    auto xText = mxComponent.queryThrow<text::XTextDocument>()->getText();
+    xText->setString(u"visible hidden visible"_ustr);
+
+    constexpr sal_Int16 nVisiblePrefixLength = 7;
+    constexpr sal_Int16 nHiddenRangeStart = nVisiblePrefixLength + 1;
+    constexpr sal_Int16 nHiddenRangeLength = 6;
+    auto xHiddenRange = xText->createTextCursor();
+    xHiddenRange->gotoStart(false);
+    xHiddenRange->goRight(nHiddenRangeStart, false);
+    xHiddenRange->goRight(nHiddenRangeLength, true);
+    uno::Reference<beans::XPropertySet> xHiddenRangeProperties(xHiddenRange, uno::UNO_QUERY_THROW);
+    xHiddenRangeProperties->setPropertyValue(u"CharHidden"_ustr, uno::Any(true));
+    CPPUNIT_ASSERT(getProperty<bool>(xHiddenRangeProperties, u"CharHidden"_ustr));
+
+    auto xVisibleRange = xText->createTextCursor();
+    xVisibleRange->gotoStart(false);
+    xVisibleRange->goRight(nVisiblePrefixLength, true);
+    uno::Reference<beans::XPropertySet> xVisibleRangeProperties(xVisibleRange,
+                                                                uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(!getProperty<bool>(xVisibleRangeProperties, u"CharHidden"_ustr));
+
+    auto xFactory = mxComponent.queryThrow<lang::XMultiServiceFactory>();
+    auto xDrawPage = mxComponent.queryThrow<drawing::XDrawPageSupplier>()->getDrawPage();
+    auto createImage = [&](text::TextContentAnchorType eAnchorType, sal_Int16 nAnchorOffset) {
+        auto xImage = xFactory->createInstance(u"com.sun.star.drawing.GraphicObjectShape"_ustr)
+                          .queryThrow<drawing::XShape>();
+        xImage->setSize(awt::Size(1000, 1000));
+        uno::Reference<beans::XPropertySet> xImageProperties(xImage, uno::UNO_QUERY_THROW);
+        xImageProperties->setPropertyValue(
+            u"GraphicURL"_ustr,
+            uno::Any(m_directories.getURLFromSrc(u"/sw/qa/extras/layout/data/tdf147666.png")));
+        xImageProperties->setPropertyValue(u"AnchorType"_ustr, uno::Any(eAnchorType));
+        xDrawPage->add(xImage);
+
+        auto xAnchor = xText->createTextCursor();
+        xAnchor->gotoStart(false);
+        xAnchor->goRight(nAnchorOffset, false);
+        uno::Reference<beans::XPropertySet> xAnchorProperties(xAnchor, uno::UNO_QUERY_THROW);
+        CPPUNIT_ASSERT(getProperty<bool>(xAnchorProperties, u"CharHidden"_ustr));
+        uno::Reference<text::XTextContent> xImageContent(xImage, uno::UNO_QUERY_THROW);
+        xImageContent->attach(xAnchor);
+        CPPUNIT_ASSERT_EQUAL(eAnchorType, getProperty<text::TextContentAnchorType>(
+                                              xImageProperties, u"AnchorType"_ustr));
+        return xImage;
+    };
+    auto xAtCharacterImage
+        = createImage(text::TextContentAnchorType_AT_CHARACTER, nHiddenRangeStart + 1);
+    auto xAsCharacterImage
+        = createImage(text::TextContentAnchorType_AS_CHARACTER, nHiddenRangeStart + 3);
+    Scheduler::ProcessEventsToIdle();
+    const sal_Int32 nShapeCount = xDrawPage->getCount();
+
+    uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                        uno::UNO_QUERY_THROW);
+    SwWrtShell& rShell = getSwDocShell()->GetView()->GetWrtShell();
+    auto toggleMarksForImage = [&](const uno::Reference<drawing::XShape>& xImage) {
+        CPPUNIT_ASSERT(xSelection->select(uno::Any(xImage)));
+        CPPUNIT_ASSERT_EQUAL(size_t(1), rShell.GetSelectedObjCount());
+
+        dispatchCommand(mxComponent, u".uno:ControlCodes"_ustr, {});
+        Scheduler::ProcessEventsToIdle();
+        CPPUNIT_ASSERT_EQUAL(nShapeCount, xDrawPage->getCount());
+        CPPUNIT_ASSERT_EQUAL(size_t(0), rShell.GetSelectedObjCount());
+
+        xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, uno::Any(true));
+        xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, uno::Any(true));
+        Scheduler::ProcessEventsToIdle();
+    };
+    toggleMarksForImage(xAtCharacterImage);
+    toggleMarksForImage(xAsCharacterImage);
+}
+
+CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf163182SelectedHiddenDrawingRectangle)
+{
+    createSwDoc("tdf163182.odt");
+
+    auto xModel = mxComponent.queryThrow<frame::XModel>();
+    auto g = setUpViewSettings(xModel);
+
+    auto xImage = getShapeByName(u"Image1");
+    CPPUNIT_ASSERT(xImage.is());
+    uno::Reference<text::XTextContent> xImageContent(xImage, uno::UNO_QUERY_THROW);
+    // The fixture image is anchored to a character inside hidden text.
+    uno::Reference<text::XTextRange> xAnchor = xImageContent->getAnchor();
+
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XShape> xRectangle(
+        xFactory->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr),
+        uno::UNO_QUERY_THROW);
+    xRectangle->setPosition(awt::Point(1000, 1000));
+    xRectangle->setSize(awt::Size(3000, 1000));
+
+    uno::Reference<beans::XPropertySet> xRectangleProps(xRectangle, uno::UNO_QUERY_THROW);
+    xRectangleProps->setPropertyValue(u"AnchorType"_ustr,
+                                      uno::Any(text::TextContentAnchorType_AT_CHARACTER));
+    uno::Reference<drawing::XDrawPageSupplier> xDrawPageSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    xDrawPageSupplier->getDrawPage()->add(xRectangle);
+
+    uno::Reference<text::XTextContent> xRectangleContent(xRectangle, uno::UNO_QUERY_THROW);
+    xRectangleContent->attach(xAnchor);
+    CPPUNIT_ASSERT_EQUAL(
+        text::TextContentAnchorType_AT_CHARACTER,
+        getProperty<text::TextContentAnchorType>(xRectangleProps, u"AnchorType"_ustr));
+
+    uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                        uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(xSelection->select(uno::Any(xRectangle)));
+    SwWrtShell& rShell = getSwDocShell()->GetView()->GetWrtShell();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rShell.GetSelectedObjCount());
+    uno::Reference<beans::XPropertySet> xAnchorProperties(xAnchor, uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(getProperty<bool>(xAnchorProperties, u"CharHidden"_ustr));
+
+    dispatchCommand(mxComponent, u".uno:ControlCodes"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(size_t(0), rShell.GetSelectedObjCount());
+}
+
+CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf163182CharHiddenWithHiddenCharactersOff)
+{
+    createSwDoc("tdf163182.odt");
+
+    auto xModel = mxComponent.queryThrow<frame::XModel>();
+    uno::Reference<beans::XPropertySet> xViewSettings;
+    auto g = setUpViewSettings(xModel, &xViewSettings);
+
+    uno::Reference<text::XTextFrame> xAnchorFrame(getShapeByName(u"Frame1"), uno::UNO_QUERY_THROW);
+    auto xImage = getShapeByName(u"Image1");
+    CPPUNIT_ASSERT(xImage.is());
+    uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                        uno::UNO_QUERY_THROW);
+    SwWrtShell& rShell = getSwDocShell()->GetView()->GetWrtShell();
+    auto xAnchorProperties
+        = hideAnchorTextForSelectedImage(xAnchorFrame, xImage, xViewSettings, xSelection, rShell);
+    CPPUNIT_ASSERT(getProperty<bool>(xAnchorProperties, u"CharHidden"_ustr));
+    CPPUNIT_ASSERT(!rShell.IsFrameSelected());
+
+    SwView* pView = getSwDocShell()->GetView();
+    CPPUNIT_ASSERT(pView);
+    KeyEvent aKeyEvent(0, KEY_DELETE);
+    pView->GetEditWin().KeyInput(aKeyEvent);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(getShapeByName(u"Image1").is());
+    CPPUNIT_ASSERT(getShapeByName(u"Frame1").is());
 }
 
 CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testParagraphMarkLineHeight)

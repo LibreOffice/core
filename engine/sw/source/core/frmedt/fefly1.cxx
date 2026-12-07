@@ -1798,8 +1798,15 @@ const SwFrameFormat* SwFEShell::GetFormatFromAnyObj( const Point& rPt ) const
         Point aPt( rPt );
         GetLayout()->GetModelPositionForViewPoint( &aPos, aPt );
         SwContentNode *pNd = aPos.GetNode().GetContentNode();
+        if (!pNd)
+            return nullptr;
+
         std::pair<Point, bool> const tmp(rPt, false);
-        SwFrame* pFrame = pNd->getLayoutFrame(GetLayout(), nullptr, &tmp)->FindFlyFrame();
+        SwFrame* pTextFrame = pNd->getLayoutFrame(GetLayout(), nullptr, &tmp);
+        if (!pTextFrame)
+            return nullptr;
+
+        SwFrame* pFrame = pTextFrame->FindFlyFrame();
         pRet = pFrame ? static_cast<SwLayoutFrame*>(pFrame)->GetFormat() : nullptr;
     }
     return pRet;

@@ -50,6 +50,7 @@
 #include <globdoc.hxx>
 #include <pamtyp.hxx>
 #include <mdiexp.hxx>
+#include <fmtanchr.hxx>
 #include <fmteiro.hxx>
 #include <wrong.hxx>
 #include <unotextrange.hxx>
@@ -2318,6 +2319,16 @@ void SwCursorShell::UpdateCursor( sal_uInt16 eFlags, bool bIdleEnd, ScrollSizeMo
             // created, because there used to be a Frame here!
             if ( !pFrame )
             {
+                // A node in a frame anchored in hidden text has no layout frame.
+                const SwFrameFormat* pFlyFormat
+                    = isThisShell ? pShellCursor->GetPointNode().GetFlyFormat() : nullptr;
+                const SwNode* pAnchorNode
+                    = pFlyFormat ? pFlyFormat->GetAnchor().GetAnchorNode() : nullptr;
+                const SwTextNode* pAnchorTextNode
+                    = pAnchorNode ? pAnchorNode->GetTextNode() : nullptr;
+                if (pAnchorTextNode && pAnchorTextNode->IsHidden())
+                    return false;
+
                 // skip, if it is a hidden deleted cell without frame
                 if ( GetLayout()->IsHideRedlines() )
                 {
