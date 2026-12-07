@@ -3,16 +3,16 @@ msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 16:11+0200\n"
-"PO-Revision-Date: 2026-10-13 11:59+0000\n"
+"PO-Revision-Date: 2026-12-07 10:55+0000\n"
 "Last-Translator: geonetor <geonetor@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/collabora-online/"
-"collabora-office-macos-app/el/>\n"
+"desktop-apps/collabora-office-macos-app/el/>\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -21,7 +21,7 @@ msgstr "Προσαρμογή γραμμής εργαλείων…"
 #. Do not change the placeholder ProductName!
 msgctxt "1Xt-HY-uBw.title"
 msgid "ProductName"
-msgstr ""
+msgstr "ProductName"
 
 msgctxt "4J7-dP-txa.title"
 msgid "Enter Full Screen"
@@ -181,7 +181,7 @@ msgstr "Άνοιγμα πρόσφατων"
 #. Do not change the placeholder ProductName!
 msgctxt "uQy-DD-JDr.title"
 msgid "ProductName"
-msgstr ""
+msgstr "ProductName"
 
 msgctxt "uRl-iY-unG.title"
 msgid "Cut"
@@ -206,7 +206,7 @@ msgstr "Αντιγραφή"
 #. Window title of a further view of an open document; %1$@ is the document's name, %2$d the number of the view
 #, objc-format
 msgid "%1$@ (view %2$d)"
-msgstr ""
+msgstr "%1$@ (προβολή %2$d)"
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -215,6 +215,10 @@ msgid ""
 "own editor. To edit documents from %1$@ in %2$@, ask the server's "
 "administrator to allow that (client_document_loading.enable in coolwsd.xml)."
 msgstr ""
+"%1$@ δεν επιτρέπει την επεξεργασία στο %2$@, οπότε το έγγραφο είναι ανοιχτό "
+"στον δικό του επεξεργαστή του διακομιστή. Για να επεξεργαστείτε έγγραφα από "
+"%1$@ στο %2$@, ζητήστε από τον διαχειριστή του διακομιστή να το επιτρέψει "
+"(client_document_loading.enable στο coolwsd.xml)."
 
 #. Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to
 #, objc-format
@@ -222,6 +226,8 @@ msgid ""
 "%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
 "within the same site is followed."
 msgstr ""
+"Το %1$@ ανακατευθύνθηκε στο %2$@, επομένως ο λογαριασμός δεν άνοιξε. "
+"Ακολουθείται μόνο ανακατεύθυνση εντός του ίδιου ιστότοπου."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -229,67 +235,64 @@ msgid ""
 "%1$@ runs a version of Collabora Online that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
+"Το %1$@ εκτελεί μια έκδοση του Collabora Online που δεν υποστηρίζει "
+"επεξεργασία στο %2$@, επομένως το έγγραφο είναι ανοιχτό στο πρόγραμμα "
+"επεξεργασίας του διακομιστή."
 
 #. Title of the alert when a cloud account's address redirects elsewhere
 msgid "Account not opened"
-msgstr ""
+msgstr "Ο λογαριασμός δεν ανοίχτηκε"
 
 #. Folder access panel button
 msgid "Allow Access"
-msgstr ""
+msgstr "Επιτρέψτε την πρόσβαση"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
-msgstr ""
+msgstr "Δεν είναι δυνατό το άνοιγμα του απομακρυσμένου εγγράφου"
 
 #. The button that hides the notice that says why the server's own editor is shown
-#, fuzzy
-#| msgctxt "DVo-aG-piG.title"
-#| msgid "Close"
 msgid "Close"
 msgstr "Κλείσιμο"
 
 #. %@ is the server's address
 #, objc-format
 msgid "Could not open the document from %@."
-msgstr ""
+msgstr "Δεν ήταν δυνατό το άνοιγμα του εγγράφου από το %@."
 
 #. %@ is an error message
 #, objc-format
 msgid "Details: %@"
-msgstr ""
+msgstr "Λεπτομέρειες: %@"
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
-msgstr ""
+msgstr "Μην εμφανιστεί ξανά"
 
 #. About panel
 msgid "License Information"
-msgstr ""
+msgstr "Πληροφορίες άδειας χρήσης"
 
 #. Toolbar button that opens a new document
-#, fuzzy
-#| msgctxt "Was-JA-tGl.title"
-#| msgid "New"
 msgid "New"
 msgstr "Νέο"
 
 #. Accessible name of the card that appears while the pointer rests on a document tab, read by screen readers and not shown on screen; %@ is the document's name
 #, objc-format
 msgid "Preview of %@"
-msgstr ""
+msgstr "Προεπισκόπηση του %@"
 
 #. Error when the template of a new document is missing from the app
 msgid "Template not found."
-msgstr ""
+msgstr "Το πρότυπο δεν βρέθηκε."
 
 #. Stands in for the address of a cloud account that has none, in the alert that the account was not opened
 msgid "The account address"
-msgstr ""
+msgstr "Η διεύθυνση του λογαριασμού"
 
 #. Stands in for the name of a server that has no host name, in the notices that say why the server's own editor is shown
 msgid "The server"
-msgstr ""
+msgstr "Ο διακομιστής"
 
 #. Folder access panel for the files a document links to
 #, objc-format
@@ -297,6 +300,8 @@ msgid ""
 "This document links to files the app may not read yet: %@. Choose the folder "
 "that holds them."
 msgstr ""
+"Αυτό το έγγραφο συνδέεται με αρχεία που η εφαρμογή ενδέχεται να μην διαβάσει "
+"ακόμα: %@. Επιλέξτε το φάκελο που τα περιέχει."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -305,23 +310,27 @@ msgid ""
 "is open in the server's own editor. To edit documents from %1$@ in %2$@, "
 "update your copy of %2$@."
 msgstr ""
+"Αυτή η έκδοση του %2$@ είναι πολύ παλιά για να επεξεργαστεί έγγραφα από "
+"%1$@, οπότε το έγγραφο ανοίγει στον δικό του επεξεργαστή του διακομιστή. Για "
+"να επεξεργαστείτε έγγραφα από %1$@ στο %2$@, ενημερώστε το αντίγραφο του "
+"%2$@."
 
 #. Internal error when a document is not of the app's own kind
 msgid "Unexpected document class"
-msgstr ""
+msgstr "Απροσδόκητη κατηγορία εγγράφων"
 
 #. File name of a document that has not been saved yet; it has to be valid as a file name
 msgid "Untitled"
-msgstr ""
+msgstr "Χωρίς τίτλο"
 
 #. About panel
 msgid "View source revision"
-msgstr ""
+msgstr "Προβολή αναθεώρησης πηγής"
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"
-msgstr ""
+msgstr "αρχείο"
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
 msgid "the Collabora Online server"
-msgstr ""
+msgstr "ο διακομιστής Collabora Online"
