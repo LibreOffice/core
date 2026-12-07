@@ -693,6 +693,8 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 				expect(win.app.activeDocument.activeModes, 'render modes').to.deep.equal([0]);
 				var handler = win.app.map['stateChangeHandler'];
 				expect(handler.getItemValue('viewchanges-' + viewName), viewName).to.equal('true');
+				// The keyboard goes back to the document, so typing edits it right away.
+				expect(win.app.map.hasFocus(), 'document has the keyboard').to.be.true;
 			});
 			cy.getFrameWindow().then(function(win) {
 				helper.processToIdle(win);
@@ -784,13 +786,15 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 		});
 
 		// When the original side has the keyboard, its close button is reached with Tab and
-		// pressed with Enter, which leaves for the normal view with the changes inline:
+		// pressed with Enter, which leaves for the normal view with the changes inline, and the
+		// keyboard goes back to the document:
 		clickOriginalSide();
 		cy.realPress('Tab');
 		cy.cGet('#compare-changes-right-close').should('have.focus');
 		cy.realPress('Enter');
 		cy.getFrameWindow().should(function(win) {
 			expect(win.app.activeDocument.activeLayout.type, 'layout').to.equal('ViewLayoutWriter');
+			expect(win.app.map.hasFocus(), 'document has the keyboard').to.be.true;
 		});
 	});
 });
