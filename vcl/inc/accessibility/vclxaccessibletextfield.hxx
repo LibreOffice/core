@@ -33,7 +33,7 @@ class VCLXAccessibleTextField final : public VCLXAccessibleTextComponent
 {
 public:
     VCLXAccessibleTextField(ListBox* pListBox,
-                            const css::uno::Reference<css::accessibility::XAccessible>& _xParent);
+                            const rtl::Reference<comphelper::OAccessible>& rpParent);
 
     // XAccessibleContext
     sal_Int64 SAL_CALL getAccessibleChildCount() override;
@@ -54,7 +54,7 @@ private:
     /** We need to save the accessible parent to return it in getAccessibleParent(),
         because this method of the base class returns the wrong parent.
     */
-    css::uno::Reference< css::accessibility::XAccessible >  m_xParent;
+    rtl::Reference<comphelper::OAccessible> m_pParent;
 };
 
 

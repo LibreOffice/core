@@ -29,10 +29,10 @@ using namespace ::com::sun::star::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::accessibility;
 
-VCLXAccessibleTextField::VCLXAccessibleTextField(ListBox* pListBox,
-                                                 const Reference<XAccessible>& _xParent)
+VCLXAccessibleTextField::VCLXAccessibleTextField(
+    ListBox* pListBox, const rtl::Reference<comphelper::OAccessible>& rpParent)
     : VCLXAccessibleTextComponent(pListBox)
-    , m_xParent(_xParent)
+    , m_pParent(rpParent)
 {
 }
 
@@ -70,7 +70,7 @@ Reference< XAccessible > SAL_CALL VCLXAccessibleTextField::getAccessibleParent( 
 {
     ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
 
-    return m_xParent;
+    return m_pParent;
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
