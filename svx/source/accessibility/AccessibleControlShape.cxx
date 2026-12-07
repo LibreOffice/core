@@ -667,14 +667,13 @@ void AccessibleControlShape::startStateMultiplexing()
 {
     OSL_PRECOND( !m_bMultiplexingStates, "AccessibleControlShape::startStateMultiplexing: already multiplexing!" );
 
-#if OSL_DEBUG_LEVEL > 0
     // we should have a control, and it should be in alive mode
-    OSL_PRECOND(isControlInAliveMode(),
+    assert(isControlInAliveMode() &&
         "AccessibleControlShape::startStateMultiplexing: should be done in alive mode only!" );
-#endif
+
     // we should have the native context of the control
     rtl::Reference<OAccessible> pAcc(m_aControlAcc);
-    OSL_ENSURE(pAcc.is(), "AccessibleControlShape::startStateMultiplexing: no native accessible!");
+    assert(pAcc.is() && "AccessibleControlShape::startStateMultiplexing: no native accessible!");
 
     if (pAcc.is())
     {
