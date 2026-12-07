@@ -196,17 +196,18 @@ private:
         sal_uInt64 mnVersion = 0;
         /// The version the block was first written at. No earlier version of the block exists.
         sal_uInt64 mnCreatedVersion = 0;
-        /// The version a client asked for the block at, after a push had named it stale to every
-        /// client. Each client asks for it again before it draws from it, so the pushes leave out
-        /// the parts up to this version.
+        /// The version a client asked for the block at, after it was named stale: by a push to
+        /// every client, or by the answer that first wrote it to the one client that holds it.
+        /// Each client asks for it again before it draws from it, so the pushes leave out the
+        /// parts up to this version.
         sal_uInt64 mnAskedVersion = 0;
         /// Something in the block may have changed since its content was written.
         bool mbDirty = false;
         /// The rows that may have changed, one bit for each row from the first row of the block.
         /// The borders of the whole block are looked at again either way.
         sal_uInt64 mnDirtyRows = 0;
-        /// A push named the block stale since rows of it were last marked, so the clients know to
-        /// ask for it.
+        /// The block was named stale since rows of it were last marked, so the clients know to ask
+        /// for it: by a push, or by the answer that first wrote it, when only that client held it.
         bool mbStaleSent = false;
         /// The JSON of the parts is held. It is dropped from the blocks used longest ago.
         bool mbContentHeld = false;
@@ -373,6 +374,13 @@ private:
     /// and those of the frozen rows and columns beside the area. Only the rows in an area are
     /// shown, from the first row of a merged area that reaches into it from the block above.
     std::vector<BlockRange> shownBlocks(SCTAB nTab) const;
+    /// The blocks of the sheet that one view shows, as in shownBlocks.
+    void addShownBlocks(std::vector<BlockRange>& rShown, const ScTabViewShell& rViewShell,
+                        SCTAB nTab) const;
+    /// The rows to build of a block that no client holds yet: those that the asking view shows,
+    /// or all of them when it shows none.
+    static sal_uInt64 firstBuiltRows(const SheetState& rState, const BlockKey& rKey,
+                                     const std::vector<BlockRange>& rShown);
     /// The row at a position down the sheet, in twips, or the last row for a position past its
     /// end.
     static SCROW rowAt(const ScDocument& rDocument, SCTAB nTab, tools::Long nTwips);
@@ -406,8 +414,8 @@ private:
     static void writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState,
                                  sal_uInt64 nSince);
     /// Build the block again where it may have changed, or whole where its content was dropped,
-    /// and give the changed parts a new version. Of a held block only the rows in nRows are
-    /// built, and the other changed rows stay marked.
+    /// and give the changed parts a new version. Of a held block and of a new one only the rows
+    /// in nRows are built, and the other changed rows stay marked.
     void resolveBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nRows = constAllRows);
     /// Hold the JSON of the parts of the block, the borders first, compressed as one.
     static void packContent(BlockState& rBlock, const std::vector<OString>& rParts);

@@ -2631,6 +2631,88 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedRowsShownByAViewAreP
     CPPUNIT_ASSERT(staleBlocks(aNext).empty());
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorNewBlockShownRowsFirst)
+{
+    // A block that no client holds is built first in the rows a view shows, so the answer is not
+    // held up by the rows out of view. The answer names the block stale, and the client gets the
+    // other rows when it asks for the block again.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
+        setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
+    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+
+    const boost::property_tree::ptree aFirst
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    CPPUNIT_ASSERT_EQUAL(1, blockCount(aFirst));
+    CPPUNIT_ASSERT_EQUAL(rowSpan(10, 20), rowsOf(aFirst));
+    CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "0:0" }, staleBlocks(aFirst));
+
+    const boost::property_tree::ptree aRest = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&epoch=" + aFirst.get<std::string>("epoch")
+                       + "&blocks=0:0:" + std::to_string(blockVersion(aFirst)));
+    std::vector<SCROW> aRestRows = rowSpan(0, 9);
+    for (SCROW nRow : rowSpan(21, nBlockRows - 1))
+        aRestRows.push_back(nRow);
+    CPPUNIT_ASSERT_EQUAL(aRestRows, rowsOf(aRest));
+    CPPUNIT_ASSERT(staleBlocks(aRest).empty());
+
+    // The block was named stale only to the client that asked for it, and nothing is pushed.
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT_EQUAL(0, blockCount(aPush));
+    CPPUNIT_ASSERT(staleBlocks(aPush).empty());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorNewBlockOutOfViewIsWhole)
+{
+    // A new block that no view shows is built whole. So is a block built only in the rows a view
+    // shows, when a client asks for it without holding it.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    for (SCROW nRow = 0; nRow < 4 * nBlockRows; ++nRow)
+        setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
+    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+
+    const boost::property_tree::ptree aFar
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=3:0");
+    CPPUNIT_ASSERT_EQUAL(rowSpan(3 * nBlockRows, 4 * nBlockRows - 1), rowsOf(aFar));
+    CPPUNIT_ASSERT(staleBlocks(aFar).empty());
+
+    // The first request builds the rows in view, and the second one, which holds nothing, gets
+    // the whole block.
+    requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    const boost::property_tree::ptree aWhole
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    CPPUNIT_ASSERT_EQUAL(rowSpan(0, nBlockRows - 1), rowsOf(aWhole));
+    CPPUNIT_ASSERT(staleBlocks(aWhole).empty());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorNewBlockOtherViewIsWhole)
+{
+    // Only the area of the view that asks counts. Another view shows a few rows of the block, and
+    // the view that asks shows none of them, so it gets the whole block.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
+        setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
+    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+    KitHelper::createView();
+    pModelObj->initializeForTiledRendering(
+        cpo::uno::Sequence<com::sun::star::beans::PropertyValue>());
+    showBlock(pModelObj, 5);
+
+    const boost::property_tree::ptree aAnswer
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    CPPUNIT_ASSERT_EQUAL(rowSpan(0, nBlockRows - 1), rowsOf(aAnswer));
+    CPPUNIT_ASSERT(staleBlocks(aAnswer).empty());
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangeShownInAStaleBlockIsPushed)
 {
     // A block whose rows out of view were left stale can change again in the rows a view shows,

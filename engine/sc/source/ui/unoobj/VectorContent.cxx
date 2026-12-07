@@ -839,6 +839,9 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
     const SCTAB nTab = rState.mnTab;
     OString aTextEdits;
 
+    // The blocks asked for that were built only in the rows a view shows.
+    std::set<BlockKey> aPartlyBuilt;
+
     svx::vector::PartCallbacks aCallbacks;
     aCallbacks.maResolve = [&](sal_Int64 nFrom)
     {
@@ -846,11 +849,28 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         // Hints only mark what may differ. Comparing the rewritten content decides on a new
         // version.
         resolveDirtyBlocks(rState, bPush);
+        std::optional<std::vector<BlockRange>> oShown;
         for (const BlockRequest& rRequest : rBlocks)
         {
             auto aIterator = rState.maBlocks.find(rRequest.maKey);
-            const bool bNamedStale = aIterator != rState.maBlocks.end()
-                                     && aIterator->second.mbDirty && aIterator->second.mbStaleSent;
+            if (aIterator == rState.maBlocks.end())
+            {
+                if (!oShown)
+                {
+                    // Another view may show only a few rows of a block that this client asks
+                    // for ahead of its own view, so only the area of the asking view counts.
+                    oShown.emplace();
+                    if (auto* pViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+                        pViewShell && pViewShell->GetObjectShell() == &mrDocShell)
+                        addShownBlocks(*oShown, *pViewShell, nTab);
+                }
+                const sal_uInt64 nRows = firstBuiltRows(rState, rRequest.maKey, *oShown);
+                resolveBlock(rState, rRequest.maKey, nRows);
+                if (nRows != constAllRows)
+                    aPartlyBuilt.insert(rRequest.maKey);
+                continue;
+            }
+            const bool bNamedStale = aIterator->second.mbDirty && aIterator->second.mbStaleSent;
             resolveBlock(rState, rRequest.maKey);
             if (bNamedStale)
             {
@@ -960,6 +980,23 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
             for (const sal_Int32 nStyle : aTextStyles)
                 rWriter.putRaw(Concat2View("\"" + OString::number(nStyle)
                                            + "\": " + maTextStyles.fieldsOf(nStyle)));
+        }
+
+        // A pull names the blocks that it built only in the rows a view shows, and the client asks
+        // for each of them again for the other rows.
+        if (!aPartlyBuilt.empty())
+        {
+            auto aStale = rWriter.startArray("stale");
+            for (const BlockKey& rKey : aPartlyBuilt)
+            {
+                // A block named twice in the request is built whole for the second time.
+                BlockState& rBlock = rState.maBlocks[rKey];
+                if (!rBlock.mbDirty)
+                    continue;
+                rWriter.putSimpleValue(rtl::Concat2View(OUString::number(rKey.first) + ":"
+                                                        + OUString::number(rKey.second)));
+                rBlock.mbStaleSent = true;
+            }
         }
 
         // A push names the held blocks that were not built again since the last push, once. A
@@ -1151,62 +1188,65 @@ SCCOL VectorContent::columnAt(const ScDocument& rDocument, SCTAB nTab, tools::Lo
 std::vector<VectorContent::BlockRange> VectorContent::shownBlocks(SCTAB nTab) const
 {
     std::vector<BlockRange> aShown;
-    const ScDocument& rDocument = mrDocShell.GetDocument();
     for (SfxViewShell* pShell = SfxViewShell::GetFirst(false); pShell;
          pShell = SfxViewShell::GetNext(*pShell, false))
     {
         if (pShell->GetObjectShell() != &mrDocShell)
             continue;
-        const auto* pTabViewShell = dynamic_cast<const ScTabViewShell*>(pShell);
-        if (!pTabViewShell)
-            continue;
-        const ScViewData& rViewData = pTabViewShell->GetViewData();
-        const tools::Rectangle& rArea = rViewData.getKitVisibleArea();
-        if (rViewData.CurrentTabForData() != nTab || rArea.IsEmpty())
-            continue;
-        // The client gives its area in tile twips, which round each row and column to whole
-        // pixels, so they drift away from the print twips of the document further down.
-        const Point aTopLeft = rViewData.GetPrintTwipsPosFromTileTwips(rArea.TopLeft());
-        const Point aBottomRight = rViewData.GetPrintTwipsPosFromTileTwips(rArea.BottomRight());
-        const SCROW nTopRow = rowAt(rDocument, nTab, aTopLeft.Y());
-        const SCROW nBottomRow = rowAt(rDocument, nTab, aBottomRight.Y());
-        const SCCOL nLeftColumn = columnAt(rDocument, nTab, aTopLeft.X());
-        const SCCOL nRightColumn = columnAt(rDocument, nTab, aBottomRight.X());
-        const sal_Int32 nTopBlockRow = nTopRow / constBlockRows;
-        const sal_Int32 nBottomBlockRow = nBottomRow / constBlockRows;
-
-        // Frozen rows and columns stay in view wherever the view scrolls to.
-        const SCCOLROW nFrozenRows = rViewData.GetKitSheetFreezeIndex(false);
-        const SCCOLROW nFrozenColumns = rViewData.GetKitSheetFreezeIndex(true);
-        const sal_Int32 nFrozenBlockRow = (nFrozenRows - 1) / constBlockRows;
-        const sal_Int32 nFrozenBlockColumn = (nFrozenColumns - 1) / constBlockColumns;
-
-        // The text of a merged area is in the row of its first cell, which can be above the view.
-        // The browser draws merged areas from one more block above, not from further up.
-        SCCOL nMergeColumn = nFrozenColumns > 0 ? 0 : nLeftColumn;
-        SCROW nMergeRow = nTopRow;
-        rDocument.ExtendOverlapped(nMergeColumn, nMergeRow, nRightColumn, nTopRow, nTab);
-        const SCROW nFirstShownRow
-            = std::max<SCROW>(nMergeRow, std::max<sal_Int32>(0, nTopBlockRow - 1) * constBlockRows);
-
-        // The browser draws from one more block left and right, because text overflows sideways,
-        // and from one more block right of the frozen columns too.
-        std::vector<std::pair<sal_Int32, sal_Int32>> aColumns{
-            { std::max<sal_Int32>(0, nLeftColumn / constBlockColumns - 1),
-              nRightColumn / constBlockColumns + 1 }
-        };
-        if (nFrozenColumns > 0)
-            aColumns.emplace_back(0, nFrozenBlockColumn + 1);
-        for (const auto& [nFirstColumn, nLastColumn] : aColumns)
-        {
-            aShown.push_back({ nFirstShownRow / constBlockRows, nBottomBlockRow, nFirstColumn,
-                               nLastColumn, nFirstShownRow, nBottomRow });
-            if (nFrozenRows > 0)
-                aShown.push_back(
-                    { 0, nFrozenBlockRow, nFirstColumn, nLastColumn, 0, nFrozenRows - 1 });
-        }
+        if (const auto* pTabViewShell = dynamic_cast<const ScTabViewShell*>(pShell))
+            addShownBlocks(aShown, *pTabViewShell, nTab);
     }
     return aShown;
+}
+
+void VectorContent::addShownBlocks(std::vector<BlockRange>& rShown,
+                                   const ScTabViewShell& rViewShell, SCTAB nTab) const
+{
+    const ScDocument& rDocument = mrDocShell.GetDocument();
+    const ScViewData& rViewData = rViewShell.GetViewData();
+    const tools::Rectangle& rArea = rViewData.getKitVisibleArea();
+    if (rViewData.CurrentTabForData() != nTab || rArea.IsEmpty())
+        return;
+    // The client gives its area in tile twips, which round each row and column to whole
+    // pixels, so they drift away from the print twips of the document further down.
+    const Point aTopLeft = rViewData.GetPrintTwipsPosFromTileTwips(rArea.TopLeft());
+    const Point aBottomRight = rViewData.GetPrintTwipsPosFromTileTwips(rArea.BottomRight());
+    const SCROW nTopRow = rowAt(rDocument, nTab, aTopLeft.Y());
+    const SCROW nBottomRow = rowAt(rDocument, nTab, aBottomRight.Y());
+    const SCCOL nLeftColumn = columnAt(rDocument, nTab, aTopLeft.X());
+    const SCCOL nRightColumn = columnAt(rDocument, nTab, aBottomRight.X());
+    const sal_Int32 nTopBlockRow = nTopRow / constBlockRows;
+    const sal_Int32 nBottomBlockRow = nBottomRow / constBlockRows;
+
+    // Frozen rows and columns stay in view wherever the view scrolls to.
+    const SCCOLROW nFrozenRows = rViewData.GetKitSheetFreezeIndex(false);
+    const SCCOLROW nFrozenColumns = rViewData.GetKitSheetFreezeIndex(true);
+    const sal_Int32 nFrozenBlockRow = (nFrozenRows - 1) / constBlockRows;
+    const sal_Int32 nFrozenBlockColumn = (nFrozenColumns - 1) / constBlockColumns;
+
+    // The text of a merged area is in the row of its first cell, which can be above the view.
+    // The browser draws merged areas from one more block above, not from further up.
+    SCCOL nMergeColumn = nFrozenColumns > 0 ? 0 : nLeftColumn;
+    SCROW nMergeRow = nTopRow;
+    rDocument.ExtendOverlapped(nMergeColumn, nMergeRow, nRightColumn, nTopRow, nTab);
+    const SCROW nFirstShownRow
+        = std::max<SCROW>(nMergeRow, std::max<sal_Int32>(0, nTopBlockRow - 1) * constBlockRows);
+
+    // The browser draws from one more block left and right, because text overflows sideways,
+    // and from one more block right of the frozen columns too.
+    std::vector<std::pair<sal_Int32, sal_Int32>> aColumns{
+        { std::max<sal_Int32>(0, nLeftColumn / constBlockColumns - 1),
+          nRightColumn / constBlockColumns + 1 }
+    };
+    if (nFrozenColumns > 0)
+        aColumns.emplace_back(0, nFrozenBlockColumn + 1);
+    for (const auto& [nFirstColumn, nLastColumn] : aColumns)
+    {
+        rShown.push_back({ nFirstShownRow / constBlockRows, nBottomBlockRow, nFirstColumn,
+                           nLastColumn, nFirstShownRow, nBottomRow });
+        if (nFrozenRows > 0)
+            rShown.push_back({ 0, nFrozenBlockRow, nFirstColumn, nLastColumn, 0, nFrozenRows - 1 });
+    }
 }
 
 sal_uInt64 VectorContent::BlockRange::shownRows(sal_Int32 nBlockRow) const
@@ -1257,6 +1297,24 @@ void VectorContent::resolveDirtyBlocks(SheetState& rState, bool bPush)
             nRows = constAllRows;
         resolveBlock(rState, rKey, nRows);
     }
+}
+
+sal_uInt64 VectorContent::firstBuiltRows(const SheetState& rState, const BlockKey& rKey,
+                                         const std::vector<BlockRange>& rShown)
+{
+    // A block that comes into view is built first in the rows the view shows, so the answer is not
+    // held up by the rows out of view. That needs the visible area of the view before its
+    // request. A client that sends it later gets the whole block, which is slower but right.
+    sal_uInt64 nRows = 0;
+    for (const BlockRange& rRange : rShown)
+    {
+        if (rRange.holds(rKey))
+            nRows |= rRange.shownRows(rKey.first);
+    }
+    // The browser moves only the blocks older than a shift, as for the blocks built for a push.
+    if (nRows == 0 || isShifted(rState, rKey))
+        return constAllRows;
+    return nRows;
 }
 
 bool VectorContent::isShifted(const SheetState& rState, const BlockKey& rKey)
@@ -1418,7 +1476,8 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
 
     // Clear the marks of the rows built before the build, so a hint during the write marks them
     // again. A block written before is built again in the rows that may have changed and are
-    // asked for, a new one in all, and so is a block whose content was dropped, to hold it again.
+    // asked for, and a new one in the rows asked for, with the others marked. A block whose
+    // content was dropped is built whole, to hold it again.
     BlockState& rBlock = rState.maBlocks[rKey];
     sal_uInt64 nBuiltRows = constAllRows;
     if (rBlock.mnVersion != 0 && rBlock.mbContentHeld)
@@ -1426,6 +1485,11 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
         nBuiltRows = rBlock.mnDirtyRows & nRows;
         if (nBuiltRows == 0)
             return;
+    }
+    else if (rBlock.mnVersion == 0)
+    {
+        nBuiltRows = nRows;
+        rBlock.mnDirtyRows = constAllRows;
     }
     rBlock.mnDirtyRows &= ~nBuiltRows;
     rBlock.mbDirty = rBlock.mnDirtyRows != 0;
