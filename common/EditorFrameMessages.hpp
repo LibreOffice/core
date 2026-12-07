@@ -49,6 +49,11 @@ inline constexpr std::string_view REFUSED_UNO_COMMANDS[] = {
     "editlinks", "linkdialog", "managelinks", "updatealllinks", "updatetablelinks",
 };
 
+// UNO commands (by name in lower case) that sign the document or its macros.
+inline constexpr std::string_view SIGNING_UNO_COMMANDS[] = {
+    "macrosignature", "signature", "signsignatureline",
+};
+
 // The arguments of UNO commands (by name in lower case) that name a file or a URL for the command
 // to read (the editor page sends none, as the engine asks the app for a file itself, except a
 // target in the document for .uno:OpenHyperlink):
@@ -260,6 +265,13 @@ inline bool isAllowed(const std::string& message)
             != std::end(REFUSED_UNO_COMMANDS))
         {
             LOG_WRN("editor frame: refused: uno " << unoCommand << " updates the document's links");
+            return false;
+        }
+
+        if (std::find(std::begin(SIGNING_UNO_COMMANDS), std::end(SIGNING_UNO_COMMANDS), name)
+            != std::end(SIGNING_UNO_COMMANDS))
+        {
+            LOG_WRN("editor frame: refused: uno " << unoCommand << " is a signing command");
             return false;
         }
 

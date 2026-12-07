@@ -26,6 +26,7 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST(testLinkUpdateCommandsRefused);
     CPPUNIT_TEST(testLinkedFileSourceRefused);
     CPPUNIT_TEST(testNewWindowRefused);
+    CPPUNIT_TEST(testSigningRefused);
     CPPUNIT_TEST(testPasteOfFileNameRefused);
     CPPUNIT_TEST(testPasteOfAddressRefused);
     CPPUNIT_TEST(testPasteOfUnlistedFormatRefused);
@@ -80,6 +81,18 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(!EditorFrameMessages::isAllowed(
             "linkedfile source id=a.odt file=file%3A%2F%2F%2Ftmp%2Fa.odt"));
+    }
+
+    void testSigningRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:Signature"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:signature"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:%53ignature"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:Signature?x:string=y"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:Signature {}"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:MacroSignature"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("uno .uno:SignSignatureLine"));
+        LOK_ASSERT(EditorFrameMessages::isAllowed("uno .uno:InsertSignatureLine"));
     }
 
     void testPasteOfFileNameRefused() {
