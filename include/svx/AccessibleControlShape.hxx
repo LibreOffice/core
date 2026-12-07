@@ -173,12 +173,9 @@ private:
     css::uno::Reference< css::awt::XControl >
                     m_xUnoControl;              // our UNO control
 
-    // the accessible of the control
-    unotools::WeakReference<comphelper::OAccessible> m_aControlAcc;
-
     css::uno::Reference< css::uno::XAggregation >
                     m_xControlContextProxy; // the proxy for "aggregating" the AccessibleContext of the control
-    // cached accessible of our aggregate
+    // the accessible of the control
     rtl::Reference<comphelper::OAccessible> m_pControlAccessible;
 
     rtl::Reference<::accessibility::OWrappedAccessibleChildrenManager>

@@ -209,7 +209,6 @@ void AccessibleControlShape::Init()
                 m_pControlAccessible = pUnoControl->getAccessible();
             OSL_ENSURE(m_pControlAccessible.is(),
                        "AccessibleControlShape::Init: no accessible for the control!");
-            m_aControlAcc = unotools::WeakReference<comphelper::OAccessible>(m_pControlAccessible);
 
             // add as listener to the context - we want to multiplex some states
             if (isControlInAliveMode() && m_pControlAccessible.is())
@@ -485,10 +484,12 @@ sal_Int64 SAL_CALL AccessibleControlShape::getAccessibleChildCount( )
     {
         // in alive mode, we have the full control over our children - they are determined by the children
         // of the context of our UNO control
-        rtl::Reference<comphelper::OAccessible> pControlAcc(m_aControlAcc);
-        OSL_ENSURE(pControlAcc.is(), "AccessibleControlShape::getAccessibleChildCount: control "
-                                     "accessible already dead! How this!");
-        return pControlAcc.is() ? pControlAcc->getAccessibleChildCount() : 0;
+        OSL_ENSURE(isAlive() && m_pControlAccessible.is(),
+                   "AccessibleControlShape::getAccessibleChildCount: control "
+                   "accessible already dead! How this!");
+        return isAlive() && m_pControlAccessible.is()
+                   ? m_pControlAccessible->getAccessibleChildCount()
+                   : 0;
     }
 }
 
@@ -509,12 +510,12 @@ Reference< XAccessible > SAL_CALL AccessibleControlShape::getAccessibleChild( sa
         // in alive mode, we have the full control over our children - they are determined by the children
         // of the context of our UNO control
 
-        rtl::Reference<OAccessible> pControlAcc(m_aControlAcc);
-        OSL_ENSURE(pControlAcc.is(), "AccessibleControlShape::getAccessibleChild: control "
-                                     "accessible already dead! How this!");
-        if (pControlAcc.is())
+        OSL_ENSURE(isAlive() && m_pControlAccessible.is(),
+                   "AccessibleControlShape::getAccessibleChild: control "
+                   "accessible already dead! How this!");
+        if (isAlive() && m_pControlAccessible.is())
         {
-            Reference<XAccessible> xInnerChild(pControlAcc->getAccessibleChild(i));
+            Reference<XAccessible> xInnerChild(m_pControlAccessible->getAccessibleChild(i));
             OSL_ENSURE(xInnerChild.is(), "AccessibleControlShape::getAccessibleChild: control "
                                          "accessible returned nonsense!");
             if ( xInnerChild.is() )
@@ -606,7 +607,6 @@ void SAL_CALL AccessibleControlShape::disposing()
     // release the model
     m_xControlModel.clear();
     m_xModelPropsMeta.clear();
-    m_aControlAcc.clear();
 
     // stop listening at the control container (should never be necessary here, but who knows...)
     if ( m_bWaitingForControl )
@@ -676,11 +676,10 @@ void AccessibleControlShape::startStateMultiplexing()
     assert(isControlInAliveMode() &&
         "AccessibleControlShape::startStateMultiplexing: should be done in alive mode only!" );
 
-    // we should have the native context of the control
-    rtl::Reference<OAccessible> pAcc(m_aControlAcc);
-    assert(pAcc.is() && "AccessibleControlShape::startStateMultiplexing: no native accessible!");
+    assert(m_pControlAccessible.is()
+           && "AccessibleControlShape::startStateMultiplexing: no native accessible!");
 
-    pAcc->addAccessibleEventListener(this);
+    m_pControlAccessible->addAccessibleEventListener(this);
     m_bMultiplexingStates = true;
 }
 
@@ -689,13 +688,13 @@ void AccessibleControlShape::stopStateMultiplexing()
     assert(m_bMultiplexingStates
            && "AccessibleControlShape::stopStateMultiplexing: not multiplexing!");
 
-    // we should have the native context of the control
-    rtl::Reference<OAccessible> pAcc(m_aControlAcc);
-    OSL_ENSURE(pAcc.is(), "AccessibleControlShape::stopStateMultiplexing: no native accessible!");
+    // we should have the native accessible of the control
+    OSL_ENSURE(m_pControlAccessible.is(),
+               "AccessibleControlShape::stopStateMultiplexing: no native accessible!");
 
-    if (pAcc.is())
+    if (m_pControlAccessible.is())
     {
-        pAcc->removeAccessibleEventListener(this);
+        m_pControlAccessible->removeAccessibleEventListener(this);
         m_bMultiplexingStates = false;
     }
 }
@@ -722,16 +721,15 @@ OUString AccessibleControlShape::getControlModelStringProperty( const OUString& 
 
 void AccessibleControlShape::adjustAccessibleRole( )
 {
-    // if we're in design mode, we are a simple SHAPE, in alive mode, we use the role of our inner context
+    // if we're in design mode, we are a simple SHAPE, in alive mode, we use the role of our inner accessible
     if (!isControlInAliveMode())
         return;
 
-    // we're in alive mode -> determine the role of the inner context
-    rtl::Reference<OAccessible> pNativeAcc(m_aControlAcc);
-    OSL_PRECOND(pNativeAcc.is(),
+    // we're in alive mode -> determine the role of the inner accessible
+    OSL_PRECOND(m_pControlAccessible.is(),
                 "AccessibleControlShape::adjustAccessibleRole: no inner accessible!");
-    if (pNativeAcc.is())
-        SetAccessibleRole(pNativeAcc->getAccessibleRole());
+    if (m_pControlAccessible.is())
+        SetAccessibleRole(m_pControlAccessible->getAccessibleRole());
 }
 
 #ifdef DBG_UTIL
@@ -757,15 +755,13 @@ void AccessibleControlShape::initializeComposedState()
     mnStateSet &= ~AccessibleStateType::FOCUSABLE;     // this is controlled by the UNO-control
     mnStateSet &= ~AccessibleStateType::SELECTABLE;    // this does not hold for an alive UNO-control
 
-    // get my inner context
-    rtl::Reference<OAccessible> pInnerAcc(m_aControlAcc);
-    OSL_PRECOND(pInnerAcc.is(),
+    OSL_PRECOND(m_pControlAccessible.is(),
                 "AccessibleControlShape::initializeComposedState: no inner accessible!");
-    if (!pInnerAcc.is())
+    if (!m_pControlAccessible.is())
         return;
 
     // get all states of the inner context
-    sal_Int64 nInnerStates(pInnerAcc->getAccessibleStateSet());
+    sal_Int64 nInnerStates(m_pControlAccessible->getAccessibleStateSet());
 
     // look which one are to be propagated to the composed context
     for ( int i = 0; i < 63; ++i )
