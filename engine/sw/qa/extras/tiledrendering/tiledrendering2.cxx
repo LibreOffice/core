@@ -35,6 +35,7 @@
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/msgpool.hxx>
 #include <sfx2/objface.hxx>
+#include <sfx2/sidebar/Sidebar.hxx>
 #include <vcl/scheduler.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/vclenum.hxx>
@@ -7875,6 +7876,52 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSearchHighlightsSurviveOtherViewT
     // after View A inserts a newline:
     CPPUNIT_ASSERT_EQUAL(3, lcl_countRects(aViewB.m_aOwnSelection));
     CPPUNIT_ASSERT_GREATER(nInitialTop, lcl_firstRectTop(aViewB.m_aOwnSelection));
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSidebarFontNameAfterFontListChange)
+{
+    // Given a document with selected text, and the sidebar with its font name box, which has the
+    // font list of the document:
+    createDoc();
+    SwTestViewCallback aView;
+    sfx2::sidebar::Sidebar::Setup(u"");
+    Scheduler::ProcessEventsToIdle();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Text"_ustr);
+    pWrtShell->SelAll();
+    SfxViewShell::Current()->GetViewFrame().GetBindings().Update();
+    Scheduler::ProcessEventsToIdle();
+
+    // When a font is installed, the document makes a new font list, as it does when its fonts or
+    // its printer change, and then the new font is picked in the box:
+    const OUString sFontUrl = m_directories.getURLFromSrc(u"/vcl/qa/cppunit/data/")
+                              + "Fraunces-VariableFont_opsz,wght.ttf";
+    OutputDevice::ImplClearAllFontData(true);
+    CPPUNIT_ASSERT(Application::GetDefaultDevice()->AddTempDevFont(sFontUrl, u"Fraunces"_ustr));
+    // The font is removed again when the test ends, also when an assertion fails.
+    comphelper::ScopeGuard aFontGuard([&sFontUrl] {
+        Application::GetDefaultDevice()->RemoveTempDevFont(sFontUrl, u"Fraunces"_ustr);
+        OutputDevice::ImplClearAllFontData(true);
+        OutputDevice::ImplRefreshAllFontData(true);
+    });
+    OutputDevice::ImplRefreshAllFontData(true);
+    getSwDocShell()->UpdateFontList();
+    const OUString sSidebarId
+        = OUString::number(reinterpret_cast<sal_uInt64>(SfxViewShell::Current())) + "sidebar";
+    StringMap aActivate{ { u"type"_ustr, u"combobox"_ustr },
+                         { u"cmd"_ustr, u"activate"_ustr },
+                         { u"data"_ustr, u"Fraunces"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sSidebarId, u"fontnamecombobox"_ustr, aActivate));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the text gets that font, with the pitch that the new font list knows for it. A font
+    // that a font list does not have gets an unknown pitch.
+    std::unique_ptr<SvxFontItem> pFontItem;
+    SfxViewShell::Current()->GetViewFrame().GetBindings().QueryState(SID_ATTR_CHAR_FONT,
+                                                                     pFontItem);
+    CPPUNIT_ASSERT(pFontItem);
+    CPPUNIT_ASSERT_EQUAL(u"Fraunces"_ustr, pFontItem->GetFamilyName());
+    CPPUNIT_ASSERT_EQUAL(PITCH_VARIABLE, pFontItem->GetPitch());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

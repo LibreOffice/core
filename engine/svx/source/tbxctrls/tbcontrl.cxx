@@ -1950,6 +1950,9 @@ void SvxFontNameBox_Base::Select(bool bNonTravelSelect)
     Sequence< PropertyValue > aArgs( 1 );
     auto pArgs = aArgs.getArray();
     std::unique_ptr<SvxFontItem> pFontItem;
+    // The document makes a new font list when its printer or its fonts change, so take its
+    // current list to look up the font in.
+    FillList();
     if ( pFontList )
     {
         FontMetric aFontMetric( pFontList->Get(m_xWidget->get_active_text(),
