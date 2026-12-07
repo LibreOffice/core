@@ -57,6 +57,43 @@ const FILE_DIALOG_SELECTORS: { [platform: string]: { file: string; open: string 
 
 const qtFileNameSel = FILE_DIALOG_SELECTORS.qt.file;
 
+/**
+ * Wait for a native element and return it.
+ *
+ * waitForExist, isExisting and $$ ask the driver for all matches. The Qt
+ * driver fails that search when the accessibility tree has an empty child,
+ * which a busy document page can show for a moment, and then fails each
+ * later one too. The search for one match skips such a child.
+ */
+async function waitForNative(
+	native: WebdriverIO.Browser,
+	selector: string,
+	timeout: number,
+	timeoutMsg?: string,
+): Promise<WebdriverIO.Element> {
+	let element = await native.$(selector);
+	await native.waitUntil(
+		async () => {
+			if (!element.elementId) element = await native.$(selector);
+			return !!element.elementId;
+		},
+		{ timeout, timeoutMsg: timeoutMsg ?? `no native element for ${selector}` },
+	);
+	return element;
+}
+
+// A closed dialog has no shown elements, or the driver no longer knows them.
+async function isShown(
+	native: WebdriverIO.Browser,
+	element: WebdriverIO.Element,
+): Promise<boolean> {
+	try {
+		return await native.isElementDisplayed(element.elementId);
+	} catch {
+		return false;
+	}
+}
+
 export async function fillAndAccept(
 	native: WebdriverIO.Browser,
 	filePath: string,
@@ -64,12 +101,10 @@ export async function fillAndAccept(
 	const { file: fileSel, open: acceptSel } =
 		FILE_DIALOG_SELECTORS[process.env.CODA_PLATFORM || 'qt'];
 
-	const fileTarget = await native.$(fileSel);
-	await fileTarget.waitForExist({ timeout: 10000 });
+	const fileTarget = await waitForNative(native, fileSel, 10000);
 	await fileTarget.setValue(filePath);
 
-	const acceptBtn = await native.$(acceptSel);
-	await acceptBtn.waitForExist({ timeout: 5000 });
+	const acceptBtn = await waitForNative(native, acceptSel, 5000);
 	await acceptBtn.click();
 }
 
@@ -120,25 +155,20 @@ export async function fillAndAcceptSave(
 ): Promise<void> {
 	const dialog = SAVE_DIALOG[process.env.CODA_PLATFORM || 'qt'];
 
-	const fileTarget = await native.$(dialog.file);
-	await fileTarget.waitForExist({ timeout: 10000 });
+	const fileTarget = await waitForNative(native, dialog.file, 10000);
 	await fileTarget.setValue(dialog.text(filePath));
 
-	const saveButton = await native.$(dialog.save);
-	await saveButton.waitForExist({ timeout: 5000 });
+	const saveButton = await waitForNative(native, dialog.save, 5000);
 	await saveButton.click();
 
 	// A dialog that stays open blocks the app, so the page source of the
 	// native user interface is kept for a look at what the dialog shows, and
 	// the dialog is cancelled.
 	try {
-		await native.waitUntil(
-			async () => (await native.$$(dialog.file)).length === 0,
-			{
-				timeout: 10000,
-				interval: 500,
-			},
-		);
+		await native.waitUntil(async () => !(await isShown(native, fileTarget)), {
+			timeout: 10000,
+			interval: 500,
+		});
 	} catch {
 		const logDir = join(process.cwd(), 'logs');
 		mkdirSync(logDir, { recursive: true });
@@ -196,19 +226,19 @@ export async function openFixture(
 }
 
 export async function isOpen(native: WebdriverIO.Browser): Promise<boolean> {
-	return (await native.$$(qtFileNameSel)).length > 0;
+	return !!(await native.$(qtFileNameSel)).elementId;
 }
 
 export async function cancelSave(
 	native: WebdriverIO.Browser,
 	timeoutMsg: string,
 ): Promise<void> {
-	await native.$(qtFileNameSel).waitForExist({ timeout: 10000, timeoutMsg });
+	const edit = await waitForNative(native, qtFileNameSel, 10000, timeoutMsg);
 	const cancelBtn = await native.$(
 		'//*[@accessibility-id="QApplication.QFileDialog.buttonBox.QPushButton" and @name="Cancel"]',
 	);
 	await cancelBtn.click();
-	await native.waitUntil(async () => !(await isOpen(native)), {
+	await native.waitUntil(async () => !(await isShown(native, edit)), {
 		timeout: 10000,
 		timeoutMsg: 'the Save dialog did not close on Cancel',
 	});
