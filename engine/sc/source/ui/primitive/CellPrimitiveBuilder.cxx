@@ -2373,11 +2373,16 @@ void CellPrimitiveBuilder::Impl::collectMarks(const ScTableInfo& rInfo)
             if (isColumnHidden(nColumn))
                 continue;
             const ScCellInfo& rCell = rRow.cellInfo(nColumn);
-            if (rCell.bHOverlapped || rCell.bVOverlapped)
+            if (rCell.bHOverlapped)
+                continue;
+            // As in ScGridWindow::DrawButtons, a cell that a merged area covers from above can have
+            // an autofilter button, when the header row of the filter is not the first row of the
+            // area. It shows no other mark.
+            if (rCell.bVOverlapped && !(maSettings.mbButtons && rCell.bAutoFilter))
                 continue;
 
             // Most cells show no mark, so that is found out before anything else is looked up.
-            const bool bFormula = rCell.maCell.getType() == CELLTYPE_FORMULA;
+            const bool bFormula = !rCell.bVOverlapped && rCell.maCell.getType() == CELLTYPE_FORMULA;
             const bool bFormulaMark = bFormula && maSettings.mbFormulaMarks;
             const bool bErrorMark = bFormula && maSettings.mbFormulaErrorMarks
                                     && rCell.maCell.getFormula()->GetRawError()
@@ -2396,11 +2401,15 @@ void CellPrimitiveBuilder::Impl::collectMarks(const ScTableInfo& rInfo)
 
             SCCOL nEndColumn = nColumn;
             SCROW nEndRow = nRow;
-            if (rCell.bMerged)
+            if (rCell.bMerged || rCell.bVOverlapped)
             {
-                const ScMergeAttr& rMerge = mrDocument.GetAttr(nColumn, nRow, mnTab, ATTR_MERGE);
-                nEndColumn += std::max<SCCOL>(1, rMerge.GetColMerge()) - 1;
-                nEndRow += std::max<SCROW>(1, rMerge.GetRowMerge()) - 1;
+                SCCOL nFirstColumn = nColumn;
+                SCROW nFirstRow = nRow;
+                if (rCell.bVOverlapped)
+                    mrDocument.ExtendOverlapped(nFirstColumn, nFirstRow, nColumn, nRow, mnTab);
+                const CellMergedArea aArea = mergedArea(nFirstColumn, nFirstRow);
+                nEndColumn = aArea.mnEndColumn;
+                nEndRow = aArea.mnEndRow;
             }
             if (bFormulaMark)
                 maContent.maMarks.push_back(CellMark{ nColumn, nRow, nEndColumn, nEndRow,
@@ -2408,6 +2417,10 @@ void CellPrimitiveBuilder::Impl::collectMarks(const ScTableInfo& rInfo)
             if (bErrorMark)
                 maContent.maMarks.push_back(CellMark{ nColumn, nRow, nEndColumn, nEndRow,
                                                       CellMarkKind::FormulaError, false });
+            // An autofilter button is as wide as the merged area but only as high as its own row,
+            // where ScGridWindow draws it and where a click opens the menu.
+            if (oButton == CellMarkKind::AutoFilter)
+                nEndRow = nRow;
             if (oButton)
                 maContent.maMarks.push_back(CellMark{ nColumn, nRow, nEndColumn, nEndRow,
                                                       *oButton, rCell.bFilterActive });

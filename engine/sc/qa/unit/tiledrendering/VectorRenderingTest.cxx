@@ -903,6 +903,38 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorNarrowAutoFilterButtonIsHal
     CPPUNIT_ASSERT_DOUBLES_EQUAL(2000.0 - 17 * 15, aButtonStartOf(1), 1.0);
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorAutoFilterButtonInMergedHeader)
+{
+    // A header cell merged over two rows above a filtered range: the header row of the filter is
+    // the second row, so its button is on a covered cell of the merged area. ScGridWindow draws
+    // the button there, in the row of the filter.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    setCellString(*pDocShell, 0, 0, u"Name"_ustr);
+    ScCellMergeOption aMerge(0, 0, 0, 1);
+    aMerge.maTabs.insert(0);
+    pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+    pDocShell->GetDocument().ApplyFlagsTab(0, 1, 1, 1, 0, ScMF::Auto);
+    // D1:D2 is merged over the header row of another filter, which is its first row.
+    ScCellMergeOption aFirstRowMerge(3, 0, 3, 1);
+    aFirstRowMerge.maTabs.insert(0);
+    pDocShell->GetDocFunc().MergeCells(aFirstRowMerge, false, true, true);
+    pDocShell->GetDocument().ApplyFlagsTab(3, 0, 3, 0, 0, ScMF::Auto);
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aResponse
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    CPPUNIT_ASSERT(hasCellMark(aResponse, "autoFilter", 1, 1));
+    CPPUNIT_ASSERT(hasCellMark(aResponse, "autoFilter", 0, 1));
+    // The button of D1 ends at the bottom of the first row, not at the bottom of the merged area.
+    // The outline points are "column:offset,row:offset", so that bottom is ",1:0".
+    const std::string aFirstRowButton = cellMarkOutline(aResponse, "autoFilter", 3, 0);
+    CPPUNIT_ASSERT(aFirstRowButton.find(",1:0") != std::string::npos);
+    CPPUNIT_ASSERT_EQUAL(std::string::npos, aFirstRowButton.find(",2:0"));
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorShrunkTextGetsNoClipArrow)
 {
     // Shrink-to-fit text shrinks to the width of its cell, so it is drawn whole with no arrow.
