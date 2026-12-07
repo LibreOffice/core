@@ -7510,6 +7510,7 @@ static void openSignInWindow(DocumentTab& account, const std::wstring& address)
                         }
 
                         signInWindowOf(hWnd)->controller = controller;
+                        applyUIZoom(controller);
 
                         RECT bounds;
                         GetClientRect(hWnd, &bounds);
@@ -9640,10 +9641,20 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                 return;
             }
             Desktop::setUIZoomPercent(percent);
-            // The zoom is a preference of the whole app, so every open document follows it at once.
+            // The zoom is a preference of the whole app, so every open window follows it at once.
             for (auto& i : documentTabs)
+            {
                 if (i.second.webViewController)
                     applyUIZoom(i.second.webViewController.get());
+
+                const HWND signInWnd = i.second.signInWnd;
+                if (!signInWnd)
+                    continue;
+
+                const SignInWindow* signIn = signInWindowOf(signInWnd);
+                if (signIn->controller)
+                    applyUIZoom(signIn->controller.get());
+            }
         }
         else if (s == L"OPENSECONDARYVIEW")
         {
