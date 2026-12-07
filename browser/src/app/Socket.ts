@@ -1637,6 +1637,10 @@ class Socket {
 			// already open is told rather than left on what was true when it
 			// was opened.
 			this._map.fire('documentsettingsscope');
+		} else if (textMsg.startsWith('settingssaved:')) {
+			this._map.fire('settingssaved', {
+				aiChange: textMsg.substring('settingssaved:'.length).trim(),
+			});
 		} else if (textMsg.startsWith('viewsetting:')) {
 			const settingJSON = JSON.parse(
 				textMsg.substring('viewsetting:'.length + 1),

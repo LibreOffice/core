@@ -19,11 +19,13 @@
 #include <common/EditorFrameScripts.hpp>
 #include <common/Log.hpp>
 #include <common/MobileApp.hpp>
+#include <common/SettingsPageMessages.hpp>
 #include <common/SettingsStorage.hpp>
 #include <common/Uri.hpp>
 #include <net/FakeSocket.hpp>
 #include <qt/CoolLocalSchemeHandler.hpp>
 #include <qt/WebView.hpp>
+#include <qt/WindowUtils.hpp>
 #include <qt/bridge.hpp>
 #include <qt/qt.hpp>
 
@@ -59,6 +61,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QScreen>
 #include <QSize>
 #include <QStyle>
 #include <QTimer>
@@ -67,6 +70,7 @@
 #include <QUrlQuery>
 #include <QUuid>
 #include <QVBoxLayout>
+#include <QWebChannel>
 #include <QWebEngineDownloadRequest>
 #include <QWebEngineFrame>
 #include <QWebEngineLoadingInfo>
@@ -96,6 +100,7 @@ namespace
 {
 /// In pixels.
 const QSize ACCOUNT_WINDOW_SIZE(1280, 860);
+const QSize SETTINGS_DIALOG_SIZE(800, 510);
 
 /// Builds CODA's editor page in the emptied editor iframe. It loads CODA's page, scripts and
 /// styles from coollocal:.
@@ -163,6 +168,32 @@ const char* PUT_CODA_PAGE_IN_SCRIPT = R"JS(
         });
     }).catch((error) => console.error('CODA could not put its editor page in: ' + error.message));
 }
+)JS";
+
+const char* SETTINGS_BRIDGE_SCRIPT = R"JS(
+(() => {
+    window.ThisIsTheQtApp = true;
+
+    // Stubs that queue the messages, as QWebChannel doesn't initialize immediately.
+    const messageQueue = [];
+    window.postMobileMessage = (msg) =>
+        new Promise((resolve) => messageQueue.push({ msg, resolve }));
+    window.postMobileCall = window.postMobileMessage;
+
+    const connect = () => new QWebChannel(qt.webChannelTransport, (channel) => {
+        const bridge = channel.objects.bridge;
+        window.postMobileMessage = (msg) => bridge.cool(msg);
+        window.postMobileCall = window.postMobileMessage;
+
+        for (const { msg, resolve } of messageQueue)
+            resolve(bridge.cool(msg));
+        messageQueue.length = 0;
+    });
+    if (window.qt && qt.webChannelTransport)
+        connect();
+    else
+        document.addEventListener('DOMContentLoaded', connect);
+})();
 )JS";
 
 /// Where the editor frame loads CODA's files from.
@@ -310,6 +341,8 @@ private:
     void cancelSignIn();
     bool hasOpenDocument();
     void closeAfterCancelledSignIn();
+    void openSettingsDialog(const QString& section);
+    void closeSettingsDialog();
     void registerEmptyCoolPageScript();
     void allowPasteOnPasteKey(QObject * watched, QKeyEvent const & event);
     void findEditorFrame();
@@ -360,6 +393,8 @@ private:
         /// the system browser. An HTTP redirect is checked by Uri::isSignInRequest instead.
         QUrl provider;
     } _signIn;
+
+    QPointer<QDialog> _settingsDialog;
 };
 
 /// A cloud account window, which closes only after the editor frame's page saved its document:
@@ -399,6 +434,34 @@ private:
     void refuseDownload(QWebEngineDownloadRequest* download);
 
     QUrl _accountOrigin;
+};
+
+/// Shows only the settings page. A web link opens in the system browser.
+class SettingsPage : public QWebEnginePage
+{
+public:
+    explicit SettingsPage(QObject* parent);
+
+    static QUrl settingsPageUrl();
+
+protected:
+    bool acceptNavigationRequest(const QUrl& url, NavigationType type, bool isMainFrame) override;
+};
+
+/// Its bridge has no document.
+class SettingsDialog : public QDialog
+{
+public:
+    explicit SettingsDialog(QWidget* parent);
+
+    QWebEngineView* view() const { return _view; }
+    Bridge* bridge() const { return _bridge.get(); }
+
+private:
+    coda::DocumentData _document;
+    QWebEngineView* _view;
+    // The bridge refers to _document, so it is the last member and is destroyed first.
+    std::unique_ptr<Bridge> _bridge;
 };
 
 /// The pages with an editor frame, by the session of the frame.
@@ -1703,6 +1766,13 @@ std::optional<QByteArray> CloudAccountPage::receiveMessage(const QUrl& origin, c
             return QByteArray();
         }
 
+        static const QString command = QStringLiteral("OPENSETTINGS");
+        if (whole == command || whole.startsWith(command + QLatin1Char(' ')))
+        {
+            openSettingsDialog(whole.mid(command.size() + 1));
+            return QByteArray();
+        }
+
         const QVariant reply = _bridge->cool(whole);
         return reply.isValid() ? reply.toString().toUtf8() : QByteArray();
     }
@@ -1857,6 +1927,7 @@ void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
     remoteInfo->coolPath = _keptForm.url.path();
 
     releaseParkedClose();
+    closeSettingsDialog();
     _bridge.reset();
     _document = {
         ._fileURL = Poco::URI(), ///< Set on REMOTEDOC_WRITE, once the page has the document.
@@ -1922,6 +1993,7 @@ void CloudAccountPage::useServerEditor(QString const & reason) {
     PagesBySession.erase(_frame.id);
     _frame.id.clear();
     releaseParkedClose();
+    closeSettingsDialog();
     _bridge.reset();
     std::optional<QWebEngineFrame> frame = findFrame(mainFrame(), _keptForm.url);
     if (!frame) {
@@ -2001,6 +2073,129 @@ void CloudAccountPage::showServerEditorNotice(QUrl const & origin, QString const
                 .arg(server, app),
             dontShowAgain);
     }
+}
+
+SettingsPage::SettingsPage(QObject* parent)
+    : QWebEnginePage(Application::getProfile(), parent)
+{
+    const auto openInBrowser = [](QWebEngineNewWindowRequest& request) {
+        openInSystemBrowser(request.requestedUrl());
+    };
+    connect(this, &QWebEnginePage::newWindowRequested, this, openInBrowser);
+
+    QFile channelFile(QStringLiteral(":/qtwebchannel/qwebchannel.js"));
+    if (!channelFile.open(QIODevice::ReadOnly))
+        LOG_ERR("settings dialog: cannot read the web channel's script");
+
+    QWebEngineScript script;
+    script.setName(QStringLiteral("codaSettingsBridge"));
+    script.setInjectionPoint(QWebEngineScript::DocumentCreation);
+    script.setWorldId(QWebEngineScript::MainWorld);
+    script.setRunsOnSubFrames(false);
+    script.setSourceCode(QString::fromUtf8(channelFile.readAll())
+                         + QString::fromUtf8(SETTINGS_BRIDGE_SCRIPT));
+    scripts().insert(script);
+}
+
+QUrl SettingsPage::settingsPageUrl()
+{
+    return QUrl::fromLocalFile(
+        QString::fromStdString(getBrowserDistDir() + "/adminIntegratorSettings.html"));
+}
+
+bool SettingsPage::acceptNavigationRequest(const QUrl& url, NavigationType type,
+                                           bool /*isMainFrame*/)
+{
+    // Both paths are resolved first, so a file system link counts as the file it points to.
+    const QString path = QFileInfo(url.toLocalFile()).canonicalFilePath();
+    const QString ownPath = QFileInfo(settingsPageUrl().toLocalFile()).canonicalFilePath();
+    if (url.isLocalFile() && !path.isEmpty() && path == ownPath)
+        return true;
+
+    if (type == NavigationTypeLinkClicked)
+        openInSystemBrowser(url);
+    else
+        LOG_WRN("settings dialog: refused: a navigation to "
+                << url.toString(QUrl::RemoveUserInfo | QUrl::RemoveQuery).toStdString());
+    return false;
+}
+
+SettingsDialog::SettingsDialog(QWidget* parent)
+    : QDialog(parent)
+    , _view(new QWebEngineView(this))
+{
+    setAttribute(Qt::WA_DeleteOnClose);
+    setWindowModality(Qt::WindowModal);
+    setWindowTitle(QObject::tr("Options"));
+    // The dialog starts within the work area of the screen that its parent is on.
+    setMinimumSize(defaultWindowMinimumSize());
+    resize(SETTINGS_DIALOG_SIZE.boundedTo(parent->screen()->availableGeometry().size()));
+
+    auto* page = new SettingsPage(_view);
+    page->setBackgroundColor(coda::themeBackgroundColor(coda::prefersDarkMode()));
+    _view->setPage(page);
+    WebView::followUIZoom(_view);
+
+    auto* channel = new QWebChannel(page);
+    _bridge = std::make_unique<Bridge>(channel, nullptr, _document, _view);
+    _bridge->setAllowedCommands(SettingsPageMessages::isAllowed);
+    channel->registerObject("bridge", _bridge.get());
+    page->setWebChannel(channel);
+
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(_view);
+}
+
+void CloudAccountPage::openSettingsDialog(const QString& section)
+{
+    if (_settingsDialog)
+    {
+        LOG_INF("account window: the Options dialog is open, raising it");
+        _settingsDialog->raise();
+        _settingsDialog->activateWindow();
+        return;
+    }
+
+    auto* dialog = new SettingsDialog(QWebEngineView::forPage(this)->window());
+
+    // The dialog closes later, because the page's call into the bridge is still running.
+    // After a save, SYNCSETTINGS gives the frame's page the settings without the secrets.
+    // The page is told of the save on the same path after them, so it acts on the server's reply.
+    dialog->bridge()->setOnSettingsClosed(
+        [page = QPointer<CloudAccountPage>(this), dialog](bool saved, const std::string& aiChange) {
+            QTimer::singleShot(0, dialog, [page, dialog, saved, aiChange]() {
+                if (saved && page && page->_bridge)
+                {
+                    page->_bridge->cool(QStringLiteral("SYNCSETTINGS"));
+                    const std::string notice = "settingssaved: " + aiChange;
+                    page->_bridge->send2JS(std::vector<char>(notice.begin(), notice.end()));
+                }
+                dialog->close();
+            });
+        });
+
+    Poco::URI url(SettingsPage::settingsPageUrl().toString(QUrl::FullyEncoded).toStdString());
+    url.addQueryParameter("ui_theme", coda::prefersDarkMode() ? "dark" : "light");
+    url.addQueryParameter("lang", getUILanguage());
+    url.addQueryParameter("show_left_nav", "true");
+    url.addQueryParameter("editor_frame", "true");
+    if (!section.isEmpty())
+        url.addQueryParameter("scroll_target", section.toStdString());
+    for (const auto& [item, json] : _bridge->engineSettings())
+        url.addQueryParameter(item.toStdString(), json.toStdString());
+
+    LOG_INF("account window: opening the Options dialog");
+    _settingsDialog = dialog;
+    dialog->view()->load(QUrl(QString::fromStdString(url.toString())));
+    dialog->show();
+    dialog->view()->setFocus();
+}
+
+void CloudAccountPage::closeSettingsDialog()
+{
+    if (_settingsDialog)
+        _settingsDialog->close();
 }
 }
 

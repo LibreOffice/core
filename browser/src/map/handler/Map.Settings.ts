@@ -51,6 +51,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 		window.L.DomEvent.on(window, 'message', this.onMessage, this);
 		this._map.on('commandvalues', this.onCommandValues, this);
 		this._map.on('documentsettingsscope', this.sendSettingsScope, this);
+		this._map.on('settingssaved', this.onSavedInAppWindow, this);
 		// Asked for once the document is up, so the answer is in hand by the
 		// time anyone opens the dialog.
 		this._map.on('doclayerinit', this.askForSentenceChecking, this);
@@ -63,6 +64,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 		window.L.DomEvent.off(window, 'message', this.onMessage, this);
 		this._map.off('commandvalues', this.onCommandValues, this);
 		this._map.off('documentsettingsscope', this.sendSettingsScope, this);
+		this._map.off('settingssaved', this.onSavedInAppWindow, this);
 		this._map.off('doclayerinit', this.askForSentenceChecking, this);
 		this._map.off('doclayerinit', this.askForRemoteCheckers, this);
 		this._map.off('doclayerinit', this.askForTranslationProviders, this);
@@ -186,6 +188,13 @@ window.L.Map.Settings = window.L.Handler.extend({
 		if (!app.sentenceCheckingPackages) await this.askForSentenceChecking();
 		if (!app.remoteGrammarCheckers) await this.askForRemoteCheckers();
 		if (!app.translationProviders) await this.askForTranslationProviders();
+
+		// The page of an editor frame comes from the remote server. The Qt app
+		// shows the dialog in its own window for it.
+		if (window.codaRemotePage && window.ThisIsTheQtApp) {
+			window.postMobileMessage('OPENSETTINGS' + (target ? ' ' + target : ''));
+			return;
+		}
 
 		if (this._iframeDialog && this._iframeDialog.hasLoaded())
 			this.removeIframe();
@@ -417,6 +426,22 @@ window.L.Map.Settings = window.L.Handler.extend({
 			// updated from the viewsetting: reply (see ServerConnectionService).
 			app.map._aiJustConfigured = !!data.aiJustConfigured;
 		}
+	},
+
+	// The app reports a save in its own Options window with this.
+	// e.aiChange is 'aiconfigured', 'aikeymissing' or empty.
+	onSavedInAppWindow: function (e: any): void {
+		this.forgetEngineSettings();
+		// A provider saved with no API key cannot answer in the desktop app.
+		if (window.mode.isCODesktop() && e.aiChange === 'aikeymissing') {
+			app.map.uiManager.showSnackbar(
+				_('Settings saved. Add an API key to use the AI assistant.'),
+			);
+			app.map._aiJustConfigured = false;
+			return;
+		}
+		app.map.uiManager.showSnackbar(_('Settings saved'));
+		app.map._aiJustConfigured = e.aiChange !== '';
 	},
 });
 

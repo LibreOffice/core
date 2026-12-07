@@ -220,6 +220,27 @@ namespace
                 break;
         }
     }
+
+    // Each engine command whose answer is remembered, with the name of the query item for its
+    // values.
+    constexpr std::pair<std::string_view, const char*> EngineSettingsCommands[] = {
+        { ".uno:SentenceCheckingPackages", "sentence_checking" },
+        { ".uno:RemoteGrammarCheckers", "remote_checkers" },
+        { ".uno:TranslationProviders", "translation_providers" },
+    };
+
+    bool isEngineSettingsAnswer(std::string_view message)
+    {
+        if (!message.starts_with("commandvalues:"))
+            return false;
+
+        // The command name is near the start of the answer.
+        const std::string_view start = message.substr(0, 100);
+        for (const auto& [command, queryItem] : EngineSettingsCommands)
+            if (start.find(command) != std::string_view::npos)
+                return true;
+        return false;
+    }
 } // namespace
 
 void coda::registerBridge(unsigned appDocId, Bridge* bridge)
@@ -376,6 +397,12 @@ void Bridge::createAndStartMessagePumpThread()
                             QMetaObject::invokeMethod(
                                 this, [this] { finishSaveAs(false); }, Qt::QueuedConnection);
 
+                        if (_document._remoteInfo && isEngineSettingsAnswer(message))
+                            QMetaObject::invokeMethod(
+                                this, [this, answer = QByteArray(buf.data(), buf.size())]
+                                { rememberEngineSettings(answer); },
+                                Qt::QueuedConnection);
+
                         send2JS(buf);
                     }
                     if (pfd[0].revents & POLLERR)
@@ -409,6 +436,25 @@ void Bridge::createAndStartMessagePumpThread()
                                               Qt::QueuedConnection);
             }
         });
+}
+
+void Bridge::rememberEngineSettings(const QByteArray& message)
+{
+    const QJsonObject answer = QJsonDocument::fromJson(message.mid(message.indexOf('{'))).object();
+    const std::string commandName = answer.value("commandName").toString().toStdString();
+    const QJsonValue values = answer.value("commandValues");
+    for (const auto& [command, queryItem] : EngineSettingsCommands)
+    {
+        if (commandName != command)
+            continue;
+
+        if (values.isObject())
+            _engineSettings[queryItem] =
+                QJsonDocument(values.toObject()).toJson(QJsonDocument::Compact);
+        else if (values.isArray())
+            _engineSettings[queryItem] =
+                QJsonDocument(values.toArray()).toJson(QJsonDocument::Compact);
+    }
 }
 
 void Bridge::retryLoadAfterUnloading()
@@ -1092,6 +1138,13 @@ QVariant Bridge::cool(const QString& messageStr)
     if (tokens.empty())
         return {};
 
+    if (_isAllowedCommand && !_isAllowedCommand(tokens[0]))
+    {
+        LOG_WRN("refused a message from the page: "
+                << COOLProtocol::getAbbreviatedMessage(message));
+        return {};
+    }
+
     if (tokens.equals(0, "HULLO"))
     {
         if (_localSessionEnded) {
@@ -1344,6 +1397,16 @@ QVariant Bridge::cool(const QString& messageStr)
         Desktop::syncSettings([this](const std::vector<char>& data) {
             send2JS(data);
         }, !_document._remoteInfo);
+        return {};
+    }
+    else if (tokens.equals(0, "SETTINGSCLOSED"))
+    {
+        if (_onSettingsClosed)
+        {
+            const bool hasAIChange =
+                tokens.equals(2, "aiconfigured") || tokens.equals(2, "aikeymissing");
+            _onSettingsClosed(tokens.equals(1, "saved"), hasAIChange ? tokens[2] : std::string());
+        }
         return {};
     }
     else if (tokens.equals(0, "VERSIONSTORESTATUS"))

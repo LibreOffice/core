@@ -18,8 +18,10 @@
 #include <QPointer>
 #include <QVariant>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <thread>
 #include "Document.hpp"
 #include "WebView.hpp"
@@ -95,6 +97,16 @@ class Bridge : public QObject
     // switchToServerMode), so that its appDocId has no document to rejoin:
     bool _localSessionEnded = false;
 
+    // aiChange is "aiconfigured", "aikeymissing" or empty.
+    std::function<void(bool saved, const std::string& aiChange)> _onSettingsClosed;
+
+    // Whether the page may send a command. Every command is allowed when no function is set.
+    std::function<bool(std::string_view command)> _isAllowedCommand;
+
+    // The key is the name of a query item, and the value is the engine's answer as JSON.
+    std::map<QString, QByteArray> _engineSettings;
+    void rememberEngineSettings(const QByteArray& message);
+
     void promptSaveLocation(std::function<void(const std::string&, const std::string&)> callback);
     void saveDocumentAs();
     void createAndStartMessagePumpThread();
@@ -124,6 +136,19 @@ public:
 
     // Run the page's JavaScript in frame instead of the page's main frame.
     void setFrame(const QWebEngineFrame& frame) { _frame = frame; }
+
+    void setOnSettingsClosed(
+        std::function<void(bool saved, const std::string& aiChange)> callback)
+    {
+        _onSettingsClosed = std::move(callback);
+    }
+
+    void setAllowedCommands(std::function<bool(std::string_view command)> isAllowed)
+    {
+        _isAllowedCommand = std::move(isAllowed);
+    }
+
+    const std::map<QString, QByteArray>& engineSettings() const { return _engineSettings; }
 
     // TODO: move these to webview...
     // Helper: post JavaScript code safely on GUI thread

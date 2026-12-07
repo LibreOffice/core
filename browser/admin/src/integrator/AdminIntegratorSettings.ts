@@ -1419,7 +1419,11 @@ class SettingIframe {
 			(window.parent as any).postMobileMessage('SETTINGSCLOSED' + state);
 		addButton('settings-dialog-cancel', _('Cancel'), () => close(''));
 		addButton('settings-dialog-save', _('Save'), () => {
-			this.saveAll().then(() => close(' saved'));
+			this.saveAll().then((result) => {
+				if (!result.aiJustConfigured) close(' saved');
+				else if (result.aiKeyMissing) close(' saved aikeymissing');
+				else close(' saved aiconfigured');
+			});
 		});
 		document.body.appendChild(bar);
 
