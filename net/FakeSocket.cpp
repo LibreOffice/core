@@ -132,7 +132,9 @@ void fakeSocketSetLoggingCallback(void (*callback)(const std::string&))
     loggingCallback = callback;
 }
 
-static FakeSocketPair& fakeSocketAllocate()
+// Returns the number of the first socket of a new pair. With isPipe, the second socket of the pair
+// is open too, and its number is one higher.
+static int fakeSocketAllocate(bool isPipe)
 {
     std::lock_guard<std::mutex> lock(theMutex);
 
@@ -147,14 +149,16 @@ static FakeSocketPair& fakeSocketAllocate()
 
     fds[i] = std::make_unique<FakeSocketPair>();
     fds[i]->fd[0] = i*2;
+    if (isPipe)
+        fds[i]->fd[1] = i*2 + 1;
 
-    return *(fds[i]);
+    return i*2;
 }
 
 EXPORT
 int fakeSocketSocket()
 {
-    const int result = fakeSocketAllocate().fd[0];
+    const int result = fakeSocketAllocate(false);
 
     FAKESOCKET_LOG("FakeSocket Create #" << result << flush());
 
@@ -164,10 +168,8 @@ int fakeSocketSocket()
 EXPORT
 int fakeSocketPipe2(int pipefd[2])
 {
-    FakeSocketPair& pair = fakeSocketAllocate();
-    pipefd[0] = pair.fd[0];
-
-    pipefd[1] = pair.fd[1] = pair.fd[0] + 1;
+    pipefd[0] = fakeSocketAllocate(true);
+    pipefd[1] = pipefd[0] + 1;
 
     FAKESOCKET_LOG("FakeSocket Pipe created (#" << pipefd[0] << ",#" << pipefd[1] << ')' << flush());
 
