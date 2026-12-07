@@ -881,7 +881,10 @@ color of their own, since they are the object's defaults and not points someone 
   not wait for the connection, and no pictures of 3D scenes are asked from the engine at all.
   Without WebGL on a fast connection a move shows the scene's picture carried along, and a
   turn or scale, on the page or in 3D, shows the scene's picture until the engine's copies of
-  the drag, drawn at your zoom, take its place. Without WebGL on a slow connection every drag
+  the drag, drawn at your zoom, take its place. The slower the connection, the less time the
+  engine takes for the scene in each copy: it learns how fast it draws scenes now, and where
+  needed draws them without smoothed edges, or smaller and shown enlarged, so the copies keep
+  up with the drag. Without WebGL on a slow connection every drag
   shows thin blue lines of the 3D objects. Slow means: the setting "Engine copies of a drag"
   is 0, or the connection is slower than it allows (500 milliseconds by default): measured on
   the changes you make, held back by the debug panel, or seen in a late copy of the drag. While a drag or its ghost shows,

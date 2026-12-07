@@ -121,34 +121,43 @@ describe('A drag on copies in the engine', function () {
 		drag.cancel();
 	});
 
-	it('asks for the pictures of 3D scenes smaller after a slow answer, sharper after fast ones', function () {
-		const savedCurrentPart = RenderGeometrySection.currentPart;
-		(RenderGeometrySection as any).currentPart = () => ({
-			objects: new Map([[5, { id: 5, scene3D: {} }]]),
-		});
-		const pixelsPerTwip = (): number[] =>
-			sent
-				.filter((message) => message.includes('InteractionGhost'))
-				.map((message) =>
-					Number(/PixelsPerTwip=([0-9.e-]+)/.exec(message)?.[1]),
-				);
+	it('asks for the pictures of 3D scenes at their size, with less quality on a slower line', function () {
+		const asked = (): { pixelsPerTwip: number; quality: number } => {
+			const message =
+				sent.filter((one) => one.includes('InteractionGhost')).pop() ?? '';
+			return {
+				pixelsPerTwip: Number(/PixelsPerTwip=([0-9.e-]+)/.exec(message)?.[1]),
+				quality: Number(/Quality=([0-9.e-]+)/.exec(message)?.[1]),
+			};
+		};
+		ConnectionSpeed.forget();
 		try {
-			const drag = CloneInteraction.begin([5], () => {});
-			drag.change('move 1');
-			const generation = generationOf(sent[sent.length - 1]);
-			advanceClock(300);
-			answer(generation);
-			drag.change('move 2');
-			advanceClock(20);
-			answer(generation);
-			drag.change('move 3');
-			advanceClock(50);
-			const [first, afterSlow, afterFast] = pixelsPerTwip();
-			nodeassert.ok(Math.abs(afterSlow / first - Math.SQRT1_2) < 1e-9);
-			nodeassert.ok(Math.abs(afterFast / first - 1) < 1e-9);
-			drag.cancel();
+			// nothing measured yet: the line counts as fast
+			const first = CloneInteraction.begin([5], () => {});
+			first.change('move 1');
+			nodeassert.strictEqual(asked().pixelsPerTwip, app.twipsToPixels);
+			nodeassert.strictEqual(asked().quality, 0.95);
+			first.cancel();
+
+			// a line taking half of a frame leaves the other half to the engine
+			ConnectionSpeed.changeSent(1, 0);
+			ConnectionSpeed.changesAnswered(1, 75);
+			const second = CloneInteraction.begin([5], () => {});
+			second.change('move 1');
+			nodeassert.strictEqual(asked().pixelsPerTwip, app.twipsToPixels);
+			nodeassert.strictEqual(asked().quality, 0.5);
+			second.cancel();
+
+			// a line slower than a frame still gets the least quality
+			ConnectionSpeed.forget();
+			ConnectionSpeed.changeSent(2, 0);
+			ConnectionSpeed.changesAnswered(2, 400);
+			const third = CloneInteraction.begin([5], () => {});
+			third.change('move 1');
+			nodeassert.strictEqual(asked().quality, 0.1);
+			third.cancel();
 		} finally {
-			(RenderGeometrySection as any).currentPart = savedCurrentPart;
+			ConnectionSpeed.forget();
 		}
 	});
 
