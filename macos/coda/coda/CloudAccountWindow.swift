@@ -695,6 +695,15 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return (nil, nil)
         }
 
+        // The alert opens after this reply, so the frame's message is answered first.
+        if kind == "REMOTEUNSAVED" {
+            let hasUploadPending = body.hasSuffix("uploadpending=1")
+            DispatchQueue.main.async {
+                self.askToSaveLocally(remoteDocument, hasUploadPending: hasUploadPending)
+            }
+            return (nil, nil)
+        }
+
         if kind == "readLocalDocBytes" {
             return (localCopyBytes(of: remoteDocument), nil)
         }
@@ -742,6 +751,37 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         remoteDocument = nil
         remoteDocumentName = nil
         window?.title = AppDelegate.getAppName()
+    }
+
+    // The editor frame went away. Its unsaved edits, or a save the server does not have yet, are
+    // only in the engine, so an alert asks the user to save the document on this computer.
+    private func askToSaveLocally(_ document: Document, hasUploadPending: Bool) {
+        let hasEdits = document.isModified || hasUploadPending
+        guard hasEdits, !isClosed else {
+            COWrapper.LOG_DBG("The editor frame went away with nothing to save")
+            return
+        }
+
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString(
+            "Changes not saved",
+            comment: "Title of the alert when the editor closed before its changes reached the server"
+        )
+        alert.informativeText = NSLocalizedString(
+            "The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server. This will be fixed in the following release.",
+            comment: "Alert when the editor closed before its changes reached the server"
+        )
+        alert.addButton(withTitle: NSLocalizedString("Save Locally...", comment: "Button that saves the document on this computer"))
+        alert.runModal()
+
+        // A closed window or another document in it ended this one meanwhile.
+        guard !isClosed, remoteDocument === document else {
+            COWrapper.LOG_ERR("The edits of a frame that went away were not saved: the document closed")
+            return
+        }
+
+        COWrapper.LOG_DBG("The editor frame went away with unsaved edits")
+        _ = ViewController.handleDocumentMessage("uno .uno:SaveAs", document: document)
     }
 
     // The title shows the remote document's name, not the name of its temporary copy.
