@@ -2010,6 +2010,31 @@ class ClassicConnectorCreateContext extends ClassicLineCreateContext {
 		return run ? [{ closed: false, points: run }] : super.standInPolygons();
 	}
 
+	/// The stand-in is drawn as the connector draws its line and its shadow, where its look is
+	/// known, else as a line's.
+	protected wasSent(box: cool.Range2D): void {
+		const run = this.run();
+		const entry = ClassicShapeCreateContext.knownLook(this.shape)?.entry;
+		const id = this.givenId;
+		if (!run || !entry?.line || id === undefined) {
+			super.wasSent(box);
+			return;
+		}
+		ClassicShapeCreateContext.made(this.shape);
+		this.takeAsCreated({
+			id: id,
+			x: box.minX,
+			y: box.minY,
+			width: box.width,
+			height: box.height,
+			primitives: cool.ConnectorLine.primitivesOf(
+				run,
+				entry.line,
+				entry.shadow,
+			),
+		});
+	}
+
 	/// An end lands on the place within reach on the object under the mouse, else as a line's.
 	protected placeOf(at: cool.Point, modifier: number): cool.Point {
 		this.aimed = SelectionSection.tieTargetAt(at);
