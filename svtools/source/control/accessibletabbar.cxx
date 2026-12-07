@@ -213,11 +213,10 @@ Reference< XAccessible > AccessibleTabBar::getAccessibleParent(  )
 {
     OExternalLockGuard aGuard( this );
 
-    Reference< XAccessible > xParent;
     if ( m_pTabBar )
-        xParent = m_pTabBar->GetAccessibleParent();
+        return m_pTabBar->GetAccessibleParent();
 
-    return xParent;
+    return {};
 }
 
 
