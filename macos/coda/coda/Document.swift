@@ -412,6 +412,11 @@ class Document: NSDocument {
      * Make sure that we first save by COOL when the user chooses to Save, and only then copy the content to the resulting place.
      */
     override func save(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType, completionHandler: @escaping ((any Error)?) -> Void) {
+        // A Save As of a remote document only writes a copy (the window still shows the remote
+        // document, which later saves upload):
+        let saveOperation = editorFrame != nil && saveOperation == .saveAsOperation
+            ? .saveToOperation
+            : saveOperation
 
         // The engine writes the relative links of the document, the chapters of a master
         // document for example, for the file it saves. Saved as another file, it is told that
@@ -751,6 +756,12 @@ class Document: NSDocument {
     override func save(_ sender: Any?) {
         if isSecondaryView {
             firstView?.save(sender)
+            return
+        }
+        // A remote document has no file here, and its page uploads what the engine saves (as with
+        // the page's own Save):
+        if editorFrame != nil {
+            COWrapper.handleMessage(with: self, message: "save dontTerminateEdit=1")
             return
         }
         super.save(sender)
