@@ -2414,7 +2414,7 @@ void CustomAnimationTextGroup::addEffect( CustomAnimationEffectPtr const & pEffe
         const sal_Int32 nParaDepth = pEffect->getParaDepth();
 
         // only look at the first PARA_LEVELS levels
-        if( nParaDepth < PARA_LEVELS )
+        if( nParaDepth >= 0 && nParaDepth < PARA_LEVELS )
         {
             // our first paragraph with this level?
             if( mnDepthFlags[nParaDepth] == 0 )
