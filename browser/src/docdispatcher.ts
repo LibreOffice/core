@@ -1489,45 +1489,6 @@ class Dispatcher {
 			}
 		};
 
-		this.actionsMap['comparechanges'] = function () {
-			if (app.activeDocument && app.activeDocument.activeLayout) {
-				Util.ensureValue(app.activeDocument);
-				app.socket.sendMessage('uno .uno:RedlineRenderMode');
-
-				const commandState =
-					app.activeDocument.activeLayout.type === 'ViewLayoutCompareChanges';
-
-				app.map.fire('commandstatechanged', {
-					commandName: 'comparechanges',
-					state: !commandState ? 'true' : 'false',
-				});
-
-				app.activeDocument.activeLayout =
-					commandState ?
-						new ViewLayoutWriter()
-					:	new ViewLayoutCompareChanges();
-
-				// The tile render mode follows the layout: the normal view uses
-				// the standard mode, the side-by-side view uses the two redline
-				// modes. Set it now so the tiles requested and drawn during the
-				// switch already use the right mode, rather than the stale mode
-				// left over until the server status message updates it.
-				app.activeDocument.activeModes =
-					commandState ?
-						[0]
-					:	[CompareOriginalAndCurrent.left, CompareOriginalAndCurrent.right];
-
-				// Do this only if we are switching to Writer normal layout.
-				// Try to handle this in constructor for compare-changes layout.
-				if (commandState) {
-					RenderManager.redraw();
-					app.map._docLayer._fitWidthZoom(null, null, true);
-					app.activeDocument.activeLayout.sendClientVisibleArea();
-					app.sectionContainer.requestReDraw();
-				}
-			}
-		};
-
 		// View Changes menu: radio-style actions (Inline / Side by Side / Changes and
 		// Original / Hidden). Each action activates its mode and deactivates the others.
 

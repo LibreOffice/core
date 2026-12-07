@@ -1504,22 +1504,6 @@ describe('ViewLayout', function () {
 					[0],
 					'inline view must activate the standard mode',
 				);
-
-				// Toggle button: normal to side-by-side.
-				dispatcher.actionsMap['comparechanges']();
-				nodeassert.deepStrictEqual(
-					app.activeDocument.activeModes,
-					[1, 2],
-					'compare toggle into side-by-side must activate the redline modes',
-				);
-
-				// Toggle button: side-by-side back to normal.
-				dispatcher.actionsMap['comparechanges']();
-				nodeassert.deepStrictEqual(
-					app.activeDocument.activeModes,
-					[0],
-					'compare toggle back to normal must activate the standard mode',
-				);
 			} finally {
 				layoutingService.appendLayoutingTask = originalAppendLayoutingTask;
 				window.mode = originalWindowMode;
