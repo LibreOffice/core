@@ -2955,19 +2955,17 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	/*
-		Draws a run of a connector, routed here, as the connector draws its line: half
-		see-through like any ghost, in the width, the colour and the dashes of the first stroke
-		the engine drew for it. Its arrows are not drawn, since only where they sit travels, not
-		what they are. A connector with no stroke to go by is drawn as a thin line in the colour
-		of a drag.
+		Draws a run of a connector, routed here, as the connector draws its line: the primitives
+		the engine builds for the line of a connector, built here from the look of its line, half
+		see-through like any ghost. Its text and its shadow are left out. A connector that draws
+		no line is drawn as a thin line in the colour of a drag.
 	*/
 	private drawARun(
 		data: cool.VectorPrimitivesData,
 		connector: cool.SlideObject,
 		run: cool.ObjectPathPoint[],
 	): void {
-		const look = SelectionSection.strokeOf(connector.primitives ?? []);
-		if (!look || connector.id === undefined) {
+		if (!connector.line || connector.id === undefined) {
 			SelectionSection.strokeOutline(
 				this.context,
 				[{ closed: false, points: run }],
@@ -2976,14 +2974,11 @@ abstract class SelectionSection extends CanvasSectionObject {
 			return;
 		}
 
-		const stroke: cool.PolygonStrokePrimitive = {
-			type: cool.PolygonStrokePrimitive.type,
-			path: SelectionSection.pathOf(run),
-			line: look.line,
-			stroke: look.stroke,
-		};
 		const objects = new Map(data.objects);
-		objects.set(connector.id, { ...connector, primitives: [stroke] });
+		objects.set(connector.id, {
+			...connector,
+			primitives: cool.ConnectorLine.primitivesOf(run, connector.line),
+		});
 
 		const context = this.context;
 		const connectorId = connector.id;
@@ -2997,45 +2992,6 @@ abstract class SelectionSection extends CanvasSectionObject {
 				cool.Matrix2D.IDENTITY,
 			);
 		});
-	}
-
-	/// The first stroke among those primitives, however deep, or null where there is none.
-	private static strokeOf(
-		primitives: cool.Primitive[],
-	): cool.PolygonStrokePrimitive | null {
-		for (const primitive of primitives) {
-			if (primitive.type === cool.PolygonStrokePrimitive.type)
-				return primitive as cool.PolygonStrokePrimitive;
-			const children = (primitive as { children?: cool.Primitive[] }).children;
-			const found = children ? SelectionSection.strokeOf(children) : null;
-			if (found) return found;
-		}
-		return null;
-	}
-
-	/// The points of a run as a path in twips, with a curve where a point has its weights.
-	private static pathOf(run: cool.ObjectPathPoint[]): string {
-		let path = '';
-		run.forEach((point: cool.ObjectPathPoint, at: number) => {
-			const before = run[at - 1];
-			if (!before) path += 'M' + point.x + ' ' + point.y;
-			else if (before.aheadX !== undefined || point.behindX !== undefined)
-				path +=
-					'C' +
-					(before.aheadX ?? before.x) +
-					' ' +
-					(before.aheadY ?? before.y) +
-					' ' +
-					(point.behindX ?? point.x) +
-					' ' +
-					(point.behindY ?? point.y) +
-					' ' +
-					point.x +
-					' ' +
-					point.y;
-			else path += 'L' + point.x + ' ' + point.y;
-		});
-		return path;
 	}
 
 	/// Draws the connectors whose change was laid on here and not answered yet, where the laid

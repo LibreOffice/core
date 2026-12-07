@@ -598,6 +598,9 @@ COOL_JS_LST =\
 	src/geometry/Point3D.ts \
 	src/geometry/Matrix3D.ts \
 	src/geometry/LineDashing.ts \
+	src/geometry/CubicBezier.ts \
+	src/geometry/CurvePolygon2D.ts \
+	src/geometry/LineGeometry.ts \
 	src/geometry/Polygon2D.ts \
 	src/geometry/Polygon3D.ts \
 	src/app/dom/DomUtil.ts \
@@ -716,6 +719,7 @@ COOL_JS_LST =\
 	src/canvas/vector/VectorLineGeometryExtractor.ts \
 	src/canvas/vector/VectorOutline.ts \
 	src/canvas/vector/LineLook.ts \
+	src/canvas/vector/ConnectorLine.ts \
 	src/canvas/vector/Scene3D.ts \
 	src/canvas/vector/Scene3DTexture.ts \
 	src/canvas/vector/Triangulator.ts \

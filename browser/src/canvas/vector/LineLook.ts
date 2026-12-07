@@ -10,6 +10,18 @@
  */
 
 namespace cool {
+	/*
+		A line start or end, an arrow mostly, as the engine sends it: the polygons ready to be
+		placed, scaled and docked at the origin and pointing up to negative y, and how much of the
+		line it overlaps. Lengths are in twips.
+	*/
+	export interface LineStartEndValues {
+		/// SVG path data
+		path: string;
+		width: number;
+		consumed: number;
+	}
+
 	/// How a line looks as the engine sends it: only what differs from the defaults, which every
 	/// full answer carries as "lineLookDefaults". Lengths are in twips.
 	export interface LineLookValues {
@@ -21,6 +33,9 @@ namespace cool {
 		linecap?: 'butt' | 'round' | 'square';
 		/// the dashes and the gaps between them, one after the other; none for a whole line
 		stroke?: { fullDotDashLen?: number; dotDashArray?: number[] };
+		/// the arrows on the two ends of an open line, absent where there is none
+		lineStart?: LineStartEndValues;
+		lineEnd?: LineStartEndValues;
 	}
 
 	/*

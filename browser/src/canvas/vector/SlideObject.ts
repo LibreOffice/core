@@ -610,6 +610,10 @@ namespace cool {
 		/// The numbers a connector's run between its two ends is worked out from. Absent for
 		/// anything that is not a connector.
 		routing?: ConnectorRouting;
+		/// The look of a connector's line with its arrows, what differs from the defaults
+		/// (LineLook). Absent for a connector that draws no line, and for anything that is not
+		/// a connector.
+		line?: LineLookValues;
 		/** The points someone added to the object for a connector to tie itself to, where they
 		 * lie on the object: 0 and 0 is its upper left corner and 1 and 1 its lower right one, so
 		 * a point follows the object wherever it goes and however it is turned. Absent for an

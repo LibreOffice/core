@@ -132,6 +132,7 @@
 /// <reference path="./Scene3DNormals.test.ts" />
 /// <reference path="./Scene3DTextures.test.ts" />
 /// <reference path="./LineDashing.test.ts" />
+/// <reference path="./ConnectorLine.test.ts" />
 /// <reference path="./CellRangeMarkerSection.test.ts" />
 /// <reference path="./ChangeOutbox.test.ts" />
 /// <reference path="./ConnectionSpeed.test.ts" />
