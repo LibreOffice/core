@@ -234,10 +234,9 @@ private:
     {
         OString maBounds;
         EntryState maBorders;
+        /// Only the rows that the write was asked for are written. The others are empty and say
+        /// nothing about the block.
         std::vector<EntryState> maRows;
-        /// The index of the first row that was written, and one past the last. The other rows of
-        /// maRows are empty and say nothing about the block.
-        std::pair<size_t, size_t> maBuiltRows{ 0, 0 };
     };
 
     /// Rows or columns inserted or removed, which moved the cells after them.
@@ -417,9 +416,9 @@ private:
     /// Drop the JSON of the blocks used longest ago, of any sheet, beyond the budget.
     void dropOldContent();
     static sal_uInt64 contentHash(std::string_view rContent);
-    /// Write the borders of the block and the given rows, both included, or every row.
+    /// Write the borders of the block and the rows in nRows.
     BlockContent writeBlockContent(const SheetState& rState, const BlockKey& rKey,
-                                   const std::optional<std::pair<SCROW, SCROW>>& roRows);
+                                   sal_uInt64 nRows);
     void resolveObjects(SheetState& rState);
     /// Write the object from its anchor cell, and record the cells it paints over in rCells and
     /// the box it paints from the start of that cell in rPaintedPlace.

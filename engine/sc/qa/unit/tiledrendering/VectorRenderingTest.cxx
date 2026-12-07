@@ -2568,6 +2568,41 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedAreaIntoTheViewIsPush
     CPPUNIT_ASSERT(cellTextAt(aPush, 0, 60));
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstRow)
+{
+    // A merged area shows the text of its first cell, which is in a hidden frozen row here. The
+    // push builds the frozen rows and the rows the view shows, and the request for the rest builds
+    // the rows between them, so the rows of the area are built apart.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    setCellString(*pDocShell, 0, 9, u"Merged"_ustr);
+    ScCellMergeOption aMerge(0, 9, 0, 12);
+    aMerge.maTabs.insert(0);
+    pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+    pDocShell->GetDocument().SetRowHidden(9, 9, 0, true);
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:FreezePanesRow"_ustr,
+                    { comphelper::makePropertyValue(u"Index"_ustr, sal_Int32(10)) });
+    const std::string aEpoch = requestBlockColumn(pModelObj, 1);
+    showCells(pModelObj, 0, 30, sc::VectorContent::constBlockColumns, 50);
+
+    // A narrower column clips the text, which changes every row of the block.
+    setColumnWidth(*pDocShell, 0, 300);
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 9));
+    const boost::property_tree::ptree aAnswer = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&epoch=" + aEpoch
+                       + "&blocks=0:0:" + std::to_string(blockVersion(aPush)));
+    const std::vector<SCROW> aRows = rowsOf(aAnswer);
+    CPPUNIT_ASSERT(!std::count(aRows.begin(), aRows.end(), 9));
+
+    // Only the hidden row changes, and its text is found from the rows that show it.
+    setCellString(*pDocShell, 0, 9, u"Changed"_ustr);
+    CPPUNIT_ASSERT(cellTextAt(pushCellPositions(pModelObj), 0, 9));
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorShownBlockMovedByARowInsertIsBuiltWhole)
 {
     // The browser moves only the blocks older than a row insert. A shown block that the insert

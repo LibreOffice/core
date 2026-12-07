@@ -198,15 +198,17 @@ public:
     CellPrimitiveLayers build(SCCOL nStartColumn, SCROW nStartRow, SCCOL nEndColumn, SCROW nEndRow,
                               ScTableInfo* pInfo);
     CellPrimitiveRows buildRows(SCCOL nStartColumn, SCROW nStartRow, SCCOL nEndColumn,
-                                SCROW nEndRow, SCROW nFirstContentRow, SCROW nLastContentRow);
+                                SCROW nEndRow, std::vector<bool> aContentRows);
 
 private:
     void collect(SCCOL nStartColumn, SCROW nStartRow, SCCOL nEndColumn, SCROW nEndRow,
-                 SCROW nFirstContentRow, SCROW nLastContentRow, ScTableInfo* pInfo = nullptr);
+                 std::vector<bool> aContentRows, ScTableInfo* pInfo = nullptr);
     /// Whether the row gets the layers other than the shadows and borders.
     bool isContentRow(SCROW nRow) const
     {
-        return nRow >= mnFirstContentRow && nRow <= mnLastContentRow;
+        if (nRow < mnStartRow || nRow > mnEndRow)
+            return false;
+        return maContentRows.empty() || maContentRows[nRow - mnStartRow];
     }
     CellPrimitiveLayers& rowLayers(SCROW nRow) { return maRowLayers[nRow]; }
     static void computeInkRange(CellPrimitiveLayers& rLayers);
@@ -228,6 +230,7 @@ private:
     void collectMergedAreas(const ScTableInfo& rInfo);
     void placeGridCover();
     bool isColumnHidden(SCCOL nColumn) const { return maHiddenColumns[nColumn - mnStartColumn]; }
+    bool hasHiddenContentRow() const;
 
     bool isCellTextHidden(SCCOL nColumn, SCROW nRow) const;
     bool isAvailable(SCCOL nColumn, SCROW nRow) const;
@@ -264,9 +267,9 @@ private:
     SCROW mnStartRow = 0;
     SCCOL mnEndColumn = 0;
     SCROW mnEndRow = 0;
-    /// The rows that get the layers other than the shadows and borders, both included.
-    SCROW mnFirstContentRow = 0;
-    SCROW mnLastContentRow = 0;
+    /// Whether each row of the range, from the first on, gets the layers other than the shadows
+    /// and borders. Empty means every row does.
+    std::vector<bool> maContentRows;
 
     /// What the cells of the range show, by address, before the geometry places it.
     CellContent maContent;
@@ -289,7 +292,7 @@ CellPrimitiveLayers CellPrimitiveBuilder::Impl::build(SCCOL nStartColumn, SCROW 
                                                       SCCOL nEndColumn, SCROW nEndRow,
                                                       ScTableInfo* pInfo)
 {
-    collect(nStartColumn, nStartRow, nEndColumn, nEndRow, nStartRow, nEndRow, pInfo);
+    collect(nStartColumn, nStartRow, nEndColumn, nEndRow, {}, pInfo);
 
     // The rows are joined in order, with one grid cover for the areas of all of them.
     CellPrimitiveLayers aLayers;
@@ -312,10 +315,9 @@ CellPrimitiveLayers CellPrimitiveBuilder::Impl::build(SCCOL nStartColumn, SCROW 
 
 CellPrimitiveRows CellPrimitiveBuilder::Impl::buildRows(SCCOL nStartColumn, SCROW nStartRow,
                                                         SCCOL nEndColumn, SCROW nEndRow,
-                                                        SCROW nFirstContentRow,
-                                                        SCROW nLastContentRow)
+                                                        std::vector<bool> aContentRows)
 {
-    collect(nStartColumn, nStartRow, nEndColumn, nEndRow, nFirstContentRow, nLastContentRow);
+    collect(nStartColumn, nStartRow, nEndColumn, nEndRow, std::move(aContentRows));
 
     CellPrimitiveRows aRows;
     aRows.maRange.maBorders = std::move(maRangeLayers.maBorders);
@@ -351,15 +353,15 @@ void CellPrimitiveBuilder::Impl::computeInkRange(CellPrimitiveLayers& rLayers)
 }
 
 void CellPrimitiveBuilder::Impl::collect(SCCOL nStartColumn, SCROW nStartRow, SCCOL nEndColumn,
-                                         SCROW nEndRow, SCROW nFirstContentRow,
-                                         SCROW nLastContentRow, ScTableInfo* pInfo)
+                                         SCROW nEndRow, std::vector<bool> aContentRows,
+                                         ScTableInfo* pInfo)
 {
     mnStartColumn = nStartColumn;
     mnStartRow = nStartRow;
     mnEndColumn = nEndColumn;
     mnEndRow = nEndRow;
-    mnFirstContentRow = nFirstContentRow;
-    mnLastContentRow = nLastContentRow;
+    maContentRows = std::move(aContentRows);
+    assert(maContentRows.empty() || maContentRows.size() == size_t(nEndRow - nStartRow + 1));
     maContent = CellContent();
     maRangeLayers = CellPrimitiveLayers();
     maRowLayers.clear();
@@ -2105,6 +2107,22 @@ void CellPrimitiveBuilder::Impl::placeEditText(const CellEditText& rText)
                  rText.maArea.mnRightColumn, rText.mbLeftClipMark, rText.mbRightClipMark);
 }
 
+bool CellPrimitiveBuilder::Impl::hasHiddenContentRow() const
+{
+    for (SCROW nRow = mnStartRow; nRow <= mnEndRow;)
+    {
+        SCROW nLastRow = nRow;
+        const bool bHidden = mrDocument.RowHidden(nRow, mnTab, nullptr, &nLastRow);
+        nLastRow = std::min(nLastRow, mnEndRow);
+        for (; nRow <= nLastRow; ++nRow)
+        {
+            if (bHidden && isContentRow(nRow))
+                return true;
+        }
+    }
+    return false;
+}
+
 void CellPrimitiveBuilder::Impl::buildText(const ScTableInfo& rInfo)
 {
     const RowInfo* pRowInfo = rInfo.mpRowInfo.get();
@@ -2117,11 +2135,14 @@ void CellPrimitiveBuilder::Impl::buildText(const ScTableInfo& rInfo)
         mrDocument.GetCellArea(mnTab, nLastContentColumn, nLastContentRow);
     }
 
+    // The rows that are not built matter only for a merged area whose first row is hidden.
+    const bool bHiddenContentRow = hasHiddenContentRow();
     for (SCSIZE nArrY = 1; nArrY + 1 < rInfo.mnArrCount; ++nArrY)
     {
         const RowInfo& rRow = pRowInfo[nArrY];
         const SCROW nRow = rRow.nRowNo;
-        if (!isContentRow(nRow))
+        const bool bContentRow = isContentRow(nRow);
+        if (!bContentRow && !bHiddenContentRow)
             continue;
 
         for (SCCOL nColumn = mnStartColumn; nColumn <= mnEndColumn; ++nColumn)
@@ -2130,25 +2151,27 @@ void CellPrimitiveBuilder::Impl::buildText(const ScTableInfo& rInfo)
             if (rCell.bHOverlapped || rCell.bVOverlapped)
             {
                 // A merged area shows the text of its first cell. The loop does not come to that
-                // cell when it is hidden, or outside the range, as in ScOutputData.
+                // cell when it is hidden, or outside the range, as in ScOutputData. The text goes
+                // to the row of that cell, which may be built without the rows that show it.
                 SCCOL nOriginColumn = nColumn;
                 SCROW nOriginRow = nRow;
                 mrDocument.ExtendOverlapped(nOriginColumn, nOriginRow, nColumn, nRow, mnTab);
                 const bool bOutside = nOriginColumn < mnStartColumn || nOriginRow < mnStartRow;
-                if (bOutside ? maSettings.mbTextFromOutside
-                             : isColumnHidden(nOriginColumn)
-                                   || mrDocument.RowHidden(nOriginRow, mnTab))
+                if (bOutside ? maSettings.mbTextFromOutside && bContentRow
+                             : (isColumnHidden(nOriginColumn)
+                                || mrDocument.RowHidden(nOriginRow, mnTab))
+                                   && isContentRow(nOriginRow))
                     aOrigins.emplace(nOriginColumn, nOriginRow);
                 continue;
             }
-            if (isColumnHidden(nColumn))
+            if (!bContentRow || isColumnHidden(nColumn))
                 continue;
             if (rRow.basicCellInfo(nColumn).bEmptyCellText)
                 continue;
             addCellText(nColumn, nRow, &rCell);
         }
 
-        if (!maSettings.mbTextFromOutside)
+        if (!bContentRow || !maSettings.mbTextFromOutside)
             continue;
 
         // Text from outside can overflow into the range through empty edge cells, so the walk goes
@@ -2178,8 +2201,12 @@ void CellPrimitiveBuilder::Impl::collectSparklines(const ScTableInfo& rInfo)
 {
     // The sparklines of a column are kept in blocks, so a column without any in the rows of the
     // range costs one look-up, and only the other columns are asked cell by cell.
-    const SCROW nFirstRow = std::max(mnStartRow, mnFirstContentRow);
-    const SCROW nLastRow = std::min(mnEndRow, mnLastContentRow);
+    SCROW nFirstRow = mnStartRow;
+    while (nFirstRow <= mnEndRow && !isContentRow(nFirstRow))
+        ++nFirstRow;
+    SCROW nLastRow = mnEndRow;
+    while (nLastRow >= nFirstRow && !isContentRow(nLastRow))
+        --nLastRow;
     if (nFirstRow > nLastRow)
         return;
     std::vector<SCCOL> aColumns;
@@ -2387,17 +2414,11 @@ CellPrimitiveLayers CellPrimitiveBuilder::build(SCCOL nStartColumn, SCROW nStart
 }
 
 CellPrimitiveRows CellPrimitiveBuilder::buildRows(SCCOL nStartColumn, SCROW nStartRow,
-                                                  SCCOL nEndColumn, SCROW nEndRow)
-{
-    return mpImpl->buildRows(nStartColumn, nStartRow, nEndColumn, nEndRow, nStartRow, nEndRow);
-}
-
-CellPrimitiveRows CellPrimitiveBuilder::buildRows(SCCOL nStartColumn, SCROW nStartRow,
                                                   SCCOL nEndColumn, SCROW nEndRow,
-                                                  SCROW nFirstContentRow, SCROW nLastContentRow)
+                                                  std::vector<bool> aContentRows)
 {
-    return mpImpl->buildRows(nStartColumn, nStartRow, nEndColumn, nEndRow, nFirstContentRow,
-                             nLastContentRow);
+    return mpImpl->buildRows(nStartColumn, nStartRow, nEndColumn, nEndRow,
+                             std::move(aContentRows));
 }
 }
 

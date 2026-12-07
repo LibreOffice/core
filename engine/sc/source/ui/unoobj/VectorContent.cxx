@@ -77,7 +77,6 @@
 #include <zstd.h>
 
 #include <algorithm>
-#include <bit>
 #include <functional>
 #include <set>
 #include <string_view>
@@ -100,6 +99,8 @@ sal_uInt64 rowBits(SCROW nFirst, SCROW nLast)
 {
     return (~sal_uInt64(0) >> (63 - (nLast - nFirst))) << nFirst;
 }
+
+bool isBuiltRow(sal_uInt64 nRows, size_t nIndex) { return (nRows >> nIndex) & 1; }
 
 OString colorToHex(const Color& rColor) { return "#" + rColor.AsRGBHexString().toUtf8(); }
 
@@ -1419,23 +1420,16 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
     // again. A block written before is built again in the rows that may have changed and are
     // asked for, a new one in all, and so is a block whose content was dropped, to hold it again.
     BlockState& rBlock = rState.maBlocks[rKey];
-    std::optional<std::pair<SCROW, SCROW>> oRows;
+    sal_uInt64 nBuiltRows = constAllRows;
     if (rBlock.mnVersion != 0 && rBlock.mbContentHeld)
     {
-        const sal_uInt64 nBuiltRows = rBlock.mnDirtyRows & nRows;
+        nBuiltRows = rBlock.mnDirtyRows & nRows;
         if (nBuiltRows == 0)
             return;
-        // The rows between the first and the last one are built too.
-        const int nFirst = std::countr_zero(nBuiltRows);
-        const int nLast = 63 - std::countl_zero(nBuiltRows);
-        const SCROW nStartRow = rKey.first * constBlockRows;
-        oRows = std::make_pair(nStartRow + nFirst, nStartRow + nLast);
-        rBlock.mnDirtyRows &= ~rowBits(nFirst, nLast);
     }
-    else
-        rBlock.mnDirtyRows = 0;
+    rBlock.mnDirtyRows &= ~nBuiltRows;
     rBlock.mbDirty = rBlock.mnDirtyRows != 0;
-    BlockContent aContent = writeBlockContent(rState, rKey, oRows);
+    BlockContent aContent = writeBlockContent(rState, rKey, nBuiltRows);
 
     // The held content tells whether a part changed, or its hash where the content was dropped.
     // Part 0 is the borders, and part n + 1 row n.
@@ -1450,9 +1444,10 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
     };
     rBlock.maRows.resize(aContent.maRows.size());
     std::vector<size_t> aChangedRows;
-    for (size_t nIndex = aContent.maBuiltRows.first; nIndex < aContent.maBuiltRows.second; ++nIndex)
+    for (size_t nIndex = 0; nIndex < aContent.maRows.size(); ++nIndex)
     {
-        if (isChanged(nIndex + 1, rBlock.maRows[nIndex], aContent.maRows[nIndex]))
+        if (isBuiltRow(nBuiltRows, nIndex)
+            && isChanged(nIndex + 1, rBlock.maRows[nIndex], aContent.maRows[nIndex]))
             aChangedRows.push_back(nIndex);
     }
     const bool bBordersChanged = isChanged(0, rBlock.maBorders, aContent.maBorders);
@@ -1466,8 +1461,11 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
         rPart.mnHash = rNew.mnHash;
         rPart.maTextStyles = std::move(rNew.maTextStyles);
     };
-    for (size_t nIndex = aContent.maBuiltRows.first; nIndex < aContent.maBuiltRows.second; ++nIndex)
-        takeContent(nIndex + 1, rBlock.maRows[nIndex], aContent.maRows[nIndex]);
+    for (size_t nIndex = 0; nIndex < aContent.maRows.size(); ++nIndex)
+    {
+        if (isBuiltRow(nBuiltRows, nIndex))
+            takeContent(nIndex + 1, rBlock.maRows[nIndex], aContent.maRows[nIndex]);
+    }
     takeContent(0, rBlock.maBorders, aContent.maBorders);
     packContent(rBlock, aParts);
     rBlock.mnLastUse = ++mnUseCount;
@@ -1490,7 +1488,7 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
 
 VectorContent::BlockContent
 VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
-                                 const std::optional<std::pair<SCROW, SCROW>>& roRows)
+                                 sal_uInt64 nRows)
 {
     ScDocument& rDocument = mrDocShell.GetDocument();
     const SCTAB nTab = rState.mnTab;
@@ -1499,13 +1497,9 @@ VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
     const SCROW nEndRow = std::min<SCROW>(nStartRow + constBlockRows - 1, rDocument.MaxRow());
     const SCCOL nEndColumn
         = std::min<SCCOL>(nStartColumn + constBlockColumns - 1, rDocument.MaxCol());
-    SCROW nFirstContentRow = nStartRow;
-    SCROW nLastContentRow = nEndRow;
-    if (roRows)
-    {
-        nFirstContentRow = std::clamp(roRows->first, nStartRow, nEndRow);
-        nLastContentRow = std::clamp(roRows->second, nFirstContentRow, nEndRow);
-    }
+    std::vector<bool> aContentRows(nEndRow - nStartRow + 1);
+    for (size_t nIndex = 0; nIndex < aContentRows.size(); ++nIndex)
+        aContentRows[nIndex] = isBuiltRow(nRows, nIndex);
 
     const ScViewOptions& rOptions = rDocument.GetViewOptions();
     const svtools::ColorConfig& rColors = ScModule::get()->GetColorConfig();
@@ -1530,7 +1524,7 @@ VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
     const CellGeometry aGeometry(rDocument, nTab, nStartColumn, nStartRow);
     CellPrimitiveBuilder aBuilder(rDocument, nTab, aGeometry, std::move(aSettings));
     const CellPrimitiveRows aRows = aBuilder.buildRows(nStartColumn, nStartRow, nEndColumn, nEndRow,
-                                                       nFirstContentRow, nLastContentRow);
+                                                       std::move(aContentRows));
 
     BlockContent aContent;
     // The block covers its cells, and its content may reach out of them.
@@ -1547,10 +1541,10 @@ VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
                 aContent.maBorders.maTextStyles);
     aContent.maBorders.mnHash = contentHash(aContent.maBorders.maContent);
     aContent.maRows.resize(aRows.maRows.size());
-    aContent.maBuiltRows
-        = { size_t(nFirstContentRow - nStartRow), size_t(nLastContentRow - nStartRow + 1) };
-    for (size_t nIndex = aContent.maBuiltRows.first; nIndex < aContent.maBuiltRows.second; ++nIndex)
+    for (size_t nIndex = 0; nIndex < aContent.maRows.size(); ++nIndex)
     {
+        if (!isBuiltRow(nRows, nIndex))
+            continue;
         EntryState& rRow = aContent.maRows[nIndex];
         writeLayers(aRows.maRows[nIndex], nTab, nStartColumn, nStartRow, rRow.maContent,
                     rRow.maTextStyles);

@@ -118,12 +118,11 @@ public:
     CellPrimitiveLayers build(SCCOL nStartColumn, SCROW nStartRow, SCCOL nEndColumn, SCROW nEndRow,
                               ScTableInfo& rInfo);
     /// The same content, cut into rows. Text from cells outside the range lands only in its rows.
+    /// aContentRows has one entry for each row of the range, from nStartRow on, and only the rows
+    /// it marks get the layers other than the borders, which are built for the whole range. The
+    /// other rows of the result stay empty. An empty aContentRows marks every row.
     CellPrimitiveRows buildRows(SCCOL nStartColumn, SCROW nStartRow, SCCOL nEndColumn,
-                                SCROW nEndRow);
-    /// The borders of the whole range, and the other layers of the rows from nFirstContentRow to
-    /// nLastContentRow only, both included. The other rows of the result stay empty.
-    CellPrimitiveRows buildRows(SCCOL nStartColumn, SCROW nStartRow, SCCOL nEndColumn,
-                                SCROW nEndRow, SCROW nFirstContentRow, SCROW nLastContentRow);
+                                SCROW nEndRow, std::vector<bool> aContentRows);
 
 private:
     class Impl;
