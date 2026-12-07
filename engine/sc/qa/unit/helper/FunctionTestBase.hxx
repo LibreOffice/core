@@ -80,6 +80,29 @@ protected:
         aLabel += ": " + aRows;
         CPPUNIT_FAIL(aLabel.getStr());
     }
+
+    // The first sheet checks each case in column C of rows 5 to nLastRow + 1, and its master cell
+    // A3 is the AND of those checks.
+    void checkVerdicts(const char* pStage, SCROW nLastRow = 203)
+    {
+        ScDocument* pDocument = getScDoc();
+        assertRowChecks(*pDocument, 0, nLastRow, pStage);
+        CPPUNIT_ASSERT_EQUAL(1.0, pDocument->GetValue(ScAddress(0, 2, 0)));
+    }
+
+    // The verdicts hold after a recalculation, after a save in the given format and a reload, and
+    // after a recalculation of the reloaded document.
+    void checkVerdictsThroughRoundTrip(TestFilter eFilter, SCROW nLastRow = 203)
+    {
+        getScDoc()->CalcAll();
+        checkVerdicts("after a recalculation", nLastRow);
+        saveAndReload(eFilter);
+        checkVerdicts(eFilter == TestFilter::ODS ? "after a save to ODS and reload"
+                                                 : "after a save and reload",
+                      nLastRow);
+        getScDoc()->CalcAll();
+        checkVerdicts("after a recalculation of the reloaded document", nLastRow);
+    }
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

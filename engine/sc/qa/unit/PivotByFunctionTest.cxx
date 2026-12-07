@@ -16,15 +16,6 @@
 
 class PivotByFunctionTest : public FunctionTestBase
 {
-protected:
-    // The single sheet checks each case in column C of rows 5 to 204, and its master cell A3 is
-    // AND(C5:C204).
-    void checkVerdicts(const char* pStage)
-    {
-        ScDocument* pDocument = getScDoc();
-        assertRowChecks(*pDocument, 0, 203, pStage);
-        CPPUNIT_ASSERT_EQUAL(1.0, pDocument->GetValue(ScAddress(0, 2, 0)));
-    }
 };
 
 CPPUNIT_TEST_FIXTURE(PivotByFunctionTest, testPivotByXlsxRoundTrip)
@@ -32,24 +23,14 @@ CPPUNIT_TEST_FIXTURE(PivotByFunctionTest, testPivotByXlsxRoundTrip)
     createScDoc("functions/spreadsheet/xlsx/PivotByFixture.xlsx");
 
     checkVerdicts("on import");
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation");
-    saveAndReload(TestFilter::XLSX);
-    checkVerdicts("after a save and reload");
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation of the reloaded document");
+    checkVerdictsThroughRoundTrip(TestFilter::XLSX);
 }
 
 CPPUNIT_TEST_FIXTURE(PivotByFunctionTest, testPivotByOdsRoundTrip)
 {
     createScDoc("functions/spreadsheet/xlsx/PivotByFixture.xlsx");
 
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation");
-    saveAndReload(TestFilter::ODS);
-    checkVerdicts("after a save to ODS and reload");
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation of the reloaded document");
+    checkVerdictsThroughRoundTrip(TestFilter::ODS);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

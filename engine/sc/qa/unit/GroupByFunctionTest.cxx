@@ -16,15 +16,6 @@
 
 class GroupByFunctionTest : public FunctionTestBase
 {
-protected:
-    // The single sheet checks each case in column C of rows 5 to 204, and its master cell A3 is
-    // AND(C5:C204).
-    void checkVerdicts(const char* pStage)
-    {
-        ScDocument* pDocument = getScDoc();
-        assertRowChecks(*pDocument, 0, 203, pStage);
-        CPPUNIT_ASSERT_EQUAL(1.0, pDocument->GetValue(ScAddress(0, 2, 0)));
-    }
 };
 
 CPPUNIT_TEST_FIXTURE(GroupByFunctionTest, testGroupByXlsxRoundTrip)
@@ -32,24 +23,14 @@ CPPUNIT_TEST_FIXTURE(GroupByFunctionTest, testGroupByXlsxRoundTrip)
     createScDoc("functions/spreadsheet/xlsx/GroupByFixture.xlsx");
 
     checkVerdicts("on import");
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation");
-    saveAndReload(TestFilter::XLSX);
-    checkVerdicts("after a save and reload");
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation of the reloaded document");
+    checkVerdictsThroughRoundTrip(TestFilter::XLSX);
 }
 
 CPPUNIT_TEST_FIXTURE(GroupByFunctionTest, testGroupByOdsRoundTrip)
 {
     createScDoc("functions/spreadsheet/xlsx/GroupByFixture.xlsx");
 
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation");
-    saveAndReload(TestFilter::ODS);
-    checkVerdicts("after a save to ODS and reload");
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation of the reloaded document");
+    checkVerdictsThroughRoundTrip(TestFilter::ODS);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

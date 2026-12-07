@@ -22,19 +22,8 @@ CPPUNIT_TEST_FIXTURE(LetFunctionTest, testLetXlsxRoundTrip)
 {
     createScDoc("functions/let/xlsx/LetFixture.xlsx");
 
-    auto checkVerdicts = [this](const char* pStage) {
-        ScDocument* pDocument = getScDoc();
-        assertRowChecks(*pDocument, 0, 200, pStage);
-        CPPUNIT_ASSERT_EQUAL(1.0, pDocument->GetValue(ScAddress(0, 2, 0)));
-    };
-
-    checkVerdicts("on import");
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation");
-    saveAndReload(TestFilter::XLSX);
-    checkVerdicts("after a save and reload");
-    getScDoc()->CalcAll();
-    checkVerdicts("after a recalculation of the reloaded document");
+    checkVerdicts("on import", 200);
+    checkVerdictsThroughRoundTrip(TestFilter::XLSX, 200);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
