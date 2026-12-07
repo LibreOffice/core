@@ -799,6 +799,8 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             document.appDocId, origin: Self.remoteOrigin(of: editorFrameInfo.securityOrigin))
 
         remoteDocumentName = values[0]
+        // Save As suggests the display name of a document that has no fileURL:
+        document.displayName = (values[0] as NSString).deletingPathExtension
 
         // The document shows its Save As, print and error dialogs on this window.
         document.addWindowController(self)

@@ -88,6 +88,9 @@ class Bridge : public QObject
     // The temporary copy of a remote document. It is removed with this bridge.
     QString _remoteCopyPath;
 
+    // The file name that the server gives the remote document:
+    QString _remoteDocumentName;
+
     // Whether the page of an editor frame has ended its local session (through BYE or
     // switchToServerMode), so that its appDocId has no document to rejoin:
     bool _localSessionEnded = false;

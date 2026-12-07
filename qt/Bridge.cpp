@@ -654,6 +654,7 @@ QString Bridge::writeRemoteDocFile(const QString& filename,
     tmp.close();
     tmp.setAutoRemove(false);
     _remoteCopyPath = path;
+    _remoteDocumentName = filename;
 
     _document._fileURL = Poco::URI(Poco::Path(path.toStdString()));
     LOG_TRC("writeRemoteDocFile: wrote " << bytes.size()
@@ -714,6 +715,11 @@ void Bridge::promptSaveLocation(std::function<void(const std::string&, const std
         baseName = QFileInfo(QString::fromStdString(
                                  RecoveredDocuments::nameWithoutOriginal(*recovered)))
                        .completeBaseName();
+    if (QString const remoteBaseName =QFileInfo(_remoteDocumentName).completeBaseName();
+        !remoteBaseName.isEmpty())
+    {
+        baseName = remoteBaseName;
+    }
 
     const bool isDraft = _owner && _owner->isDraft();
     const QString docSuffix = isDraft ? QString() : docInfo.suffix();
