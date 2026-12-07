@@ -17,7 +17,7 @@
     </message>
     <message>
         <source>Word 2003 Document (.doc)</source>
-        <translation>Έγγραφο Word (.docx)</translation>
+        <translation>Έγγραφο Word 2003 (.doc)</translation>
     </message>
     <message>
         <source>ODF spreadsheet (.ods)</source>
@@ -25,7 +25,7 @@
     </message>
     <message>
         <source>Excel Spreadsheet (.xlsx)</source>
-        <translation>Υπολογιστικό Φύλλο Excel (.xlsx)</translation>
+        <translation>Υπολογιστικό φύλλο Excel (.xlsx)</translation>
     </message>
     <message>
         <source>Excel 2003 Spreadsheet (.xls)</source>
@@ -37,7 +37,7 @@
     </message>
     <message>
         <source>PowerPoint Presentation (.pptx)</source>
-        <translation>Παρουσίαση Power Point (.pptx)</translation>
+        <translation>Παρουσίαση PowerPoint (.pptx)</translation>
     </message>
     <message>
         <source>PowerPoint 2003 Presentation (.ppt)</source>
