@@ -3652,7 +3652,13 @@ void EscherPropertyContainer::CreateCustomShapeProperties( const MSO_SPT eShapeT
             if ( bPredefinedHandlesUsed )
                 LookForPolarHandles( eShapeType, nAdjustmentsWhichNeedsToBeConverted );
 
-            sal_Int32 k, nValue = 0, nAdjustmentValues = aAdjustmentSeq.getLength();
+            sal_Int32 k, nValue = 0;
+            const sal_Int32 nAdjustmentValues = std::min<sal_Int32>(
+                aAdjustmentSeq.getLength(), DFF_Prop_adjust10Value - DFF_Prop_adjustValue + 1);
+            SAL_WARN_IF(nAdjustmentValues < aAdjustmentSeq.getLength(), "filter.ms",
+                        "custom shape has " << aAdjustmentSeq.getLength()
+                                            << " adjustment values, exporting the first "
+                                            << nAdjustmentValues);
             for ( k = 0; k < nAdjustmentValues; k++ )
                 if( GetAdjustmentValue( aAdjustmentSeq[ k ], k, nAdjustmentsWhichNeedsToBeConverted, nValue ) )
                 {
