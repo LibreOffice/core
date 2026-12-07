@@ -176,6 +176,9 @@ let _codaUploadRetryTimer = null;
 // The number of uploads that run or wait for the one before them.
 let _codaUnfinishedUploads = 0;
 
+// The saves whose local copy is being read for their upload.
+let _codaSavesBeingRead = 0;
+
 // Settles when the upload that the page asked for last has ended.
 let _codaLatestUploadEnded = Promise.resolve();
 
@@ -535,7 +538,17 @@ if (window.ThisIsTheQtApp || window.ThisIsTheWindowsApp || window.codaRemotePage
 			done();
 			return;
 		}
-		_codaReadLocalDocument().then(function(bytes) {
+
+		// The engine has saved the local copy, but the server gets it only after this read and
+		// the upload. The document is no longer modified, so if the frame goes away meanwhile,
+		// pagehide reports this save as uploadpending=1, and native code asks the user to save
+		// the copy locally. Once the read ends, _codaUnfinishedUploads counts the upload instead.
+		_codaSavesBeingRead++;
+		const read = _codaReadLocalDocument().finally(function() {
+			_codaSavesBeingRead--;
+		});
+
+		read.then(function(bytes) {
 			if (!bytes) {
 				done();
 				return;
@@ -734,6 +747,14 @@ window.addEventListener('beforeunload', function () {
 // beforeunload has fired, so a CODA page closes its socket on pagehide.
 const closeEvent = window.codaRemotePage ? 'pagehide' : 'beforeunload';
 window.addEventListener(closeEvent, function () {
+	// An integrator can remove the frame with no save, leaving the edits only in the engine.
+	if (window.codaRemotePage) {
+		const isUploading = _codaUnfinishedUploads > 0 || _codaSavesBeingRead > 0;
+		const hasUploadPending = _codaHasUploadToRetry || isUploading;
+		const postKeepAlive = window.postMobileMessageKeepAlive || window.postMobileMessage;
+		postKeepAlive('REMOTEUNSAVED uploadpending=' + (hasUploadPending ? 1 : 0));
+	}
+
 	if (map && app.socket) {
 		if (app.socket.setUnloading)
 			app.socket.setUnloading();

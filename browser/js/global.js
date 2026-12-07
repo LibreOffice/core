@@ -748,8 +748,9 @@ class QtAppInitializer extends AppInitializer {
 		// Chromium takes a URL of up to 2 MiB. A UTF-16 unit encodes to at most 9 characters, so
 		// a part of 128 Ki units stays under 1.2 MB, and a longer message goes in parts.
 		const maxPartUnits = 128 * 1024;
-		const get = (kind, text) => {
-			return fetch(messageUrl + '&kind=' + kind + '&message=' + encodeURIComponent(text));
+		const get = (kind, text, options) => {
+			const url = messageUrl + '&kind=' + kind + '&message=' + encodeURIComponent(text);
+			return fetch(url, options);
 		};
 
 		// encodeURIComponent refuses half a surrogate pair, so a part never ends inside one.
@@ -789,6 +790,7 @@ class QtAppInitializer extends AppInitializer {
 
 		window.postMobileMessage = (msg) => { send('cool', msg); };
 		window.postMobileCall    = (msg) => send('cool', msg);
+		window.postMobileMessageKeepAlive = (msg) => { get('cool', msg, { keepalive: true }); };
 		window.postMobileError   = (msg) => { send('error', msg); };
 		window.postMobileDebug   = (msg) => { send('debug', msg); };
 		window.userInterfaceMode = window.coolParams.get('userinterfacemode');
