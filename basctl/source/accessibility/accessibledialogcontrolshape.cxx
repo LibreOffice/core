@@ -295,11 +295,10 @@ Reference< XAccessible > AccessibleDialogControlShape::getAccessibleParent(  )
 {
     OExternalLockGuard aGuard( this );
 
-    Reference< XAccessible > xParent;
     if ( m_pDialogWindow )
-        xParent = m_pDialogWindow->GetAccessible();
+        return m_pDialogWindow->GetAccessible();
 
-    return xParent;
+    return {};
 }
 
 sal_Int16 AccessibleDialogControlShape::getAccessibleRole(  )
