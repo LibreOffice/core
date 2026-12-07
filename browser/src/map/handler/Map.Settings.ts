@@ -189,9 +189,12 @@ window.L.Map.Settings = window.L.Handler.extend({
 		if (!app.remoteGrammarCheckers) await this.askForRemoteCheckers();
 		if (!app.translationProviders) await this.askForTranslationProviders();
 
-		// The page of an editor frame comes from the remote server. The Qt app
-		// shows the dialog in its own window for it.
-		if (window.codaRemotePage && window.ThisIsTheQtApp) {
+		// The page of an editor frame comes from the remote server. The Qt app and
+		// the Windows app show the dialog in their own window for it.
+		if (
+			window.codaRemotePage &&
+			(window.ThisIsTheQtApp || window.ThisIsTheWindowsApp)
+		) {
 			window.postMobileMessage('OPENSETTINGS' + (target ? ' ' + target : ''));
 			return;
 		}

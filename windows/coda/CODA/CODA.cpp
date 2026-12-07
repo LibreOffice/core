@@ -88,6 +88,7 @@
 #include <common/RecentFiles.hpp>
 #include <common/RecoveredCopy.hpp>
 #include <common/RecoveredDocuments.hpp>
+#include <common/SettingsPageMessages.hpp>
 #include <common/SettingsStorage.hpp>
 #include <common/StringVector.hpp>
 #include <common/Uri.hpp>
@@ -200,6 +201,11 @@ struct DocumentTab
     std::string accountOrigin;
     // The account window's sign-in window, while it is open.
     HWND signInWnd = nullptr;
+    // The account window's Options window, while it is open.
+    HWND settingsWnd = nullptr;
+    // The engine's answers about sentence checking and translation, as JSON, by the name of their
+    // query item.
+    std::map<std::string, std::string> engineSettings;
     // The sign-in provider's origin from WebFinger or discovery, or empty. The account
     // window asks for it before its first page loads.
     std::string signInProvider;
@@ -366,6 +372,9 @@ static wchar_t const noticeWindowClass[] = L"CODAAccountNotice";
 // The class name of the window for a sign-in through another site:
 static wchar_t const signInWindowClass[] = L"CODASignInWindow";
 
+// The class name of the Options window of an account window:
+static wchar_t const settingsWindowClass[] = L"CODASettingsWindow";
+
 // The hidden file open dialog and clipboard owner window class name.
 static const wchar_t hiddenOwnerWindowClass[] = L"CODAHiddenOwnerWindow";
 // The handle of that dummy window.
@@ -414,6 +423,9 @@ static const int CODA_WM_LOADACCOUNTPAGE = WM_APP + 14;
 static const int CODA_WM_SHOWREASON = WM_APP + 15;
 // Asks to save the edits of an editor frame that went away. The wParam is the tab id.
 static const int CODA_WM_ASKSAVELOCALLY = WM_APP + 16;
+// Remembers an engine answer about sentence checking or translation. Posted to the hidden owner
+// window. The wParam owns the EngineSettingsAnswer.
+static const int CODA_WM_ENGINESETTINGS = WM_APP + 17;
 
 // The title and text of a box over an account window.
 struct ReasonBox
@@ -465,6 +477,13 @@ struct AccountPageLoad
     int accountTabId = 0;
     std::wstring url;
     std::string signInProvider;
+};
+
+// An answer of the engine for an account window.
+struct EngineSettingsAnswer
+{
+    int accountTabId = 0;
+    std::string message;
 };
 
 static HMONITOR primaryMonitor;
@@ -617,6 +636,8 @@ static std::wstring fillPlaceholders(
 static void processMessage(DocumentTab& tab, wil::unique_cotaskmem_string& message);
 
 static void requestCloseTab(HWND hWnd, int tabId);
+
+static void closeSettingsWindow(const DocumentTab& account);
 
 static void openStarterTab(WindowState& window);
 
@@ -801,6 +822,14 @@ static void send2JS(const DocumentTab& tab, const char* buffer, std::size_t leng
     char* wparam = _strdup((pretext + std::string(base64.data()) + posttext).c_str());
 
     PostMessageW(tab.hWnd, CODA_WM_EXECUTESCRIPT, (WPARAM)wparam, (LPARAM)tab.tabId);
+}
+
+static void syncSettingsToPage(const DocumentTab& tab)
+{
+    // The editor frame is in the remote server's origin, so it gets no secrets.
+    Desktop::syncSettings([&tab](const std::vector<char>& buf) {
+        send2JS(tab, buf.data(), buf.size());
+    }, !tab.editorFrame);
 }
 
 // Convert a file: URI to a native Windows path. A URI of a file on a network share, like
@@ -1054,6 +1083,48 @@ static void stopServer()
     coolwsdThread.join();
 }
 
+// Each engine command whose answer is remembered, with the name of the query item for its values.
+constexpr std::pair<std::string_view, const char*> ENGINE_SETTINGS_COMMANDS[] = {
+    { ".uno:SentenceCheckingPackages", "sentence_checking" },
+    { ".uno:RemoteGrammarCheckers", "remote_checkers" },
+    { ".uno:TranslationProviders", "translation_providers" },
+};
+
+static bool isEngineSettingsAnswer(std::string_view message)
+{
+    if (!message.starts_with("commandvalues:"))
+        return false;
+
+    for (const auto& [command, queryItem] : ENGINE_SETTINGS_COMMANDS)
+        if (message.find(command) != std::string_view::npos)
+            return true;
+    return false;
+}
+
+static void rememberEngineSettings(DocumentTab& account, const std::string& message)
+{
+    Poco::JSON::Object::Ptr answer;
+    if (!JsonUtil::parseJSON(message, answer))
+        return;
+
+    const std::string commandName = answer->optValue<std::string>("commandName", std::string());
+    const auto command
+        = std::find_if(std::begin(ENGINE_SETTINGS_COMMANDS), std::end(ENGINE_SETTINGS_COMMANDS),
+                       [&commandName](const auto& entry) { return entry.first == commandName; });
+    if (command == std::end(ENGINE_SETTINGS_COMMANDS))
+        return;
+
+    std::ostringstream values;
+    if (Poco::JSON::Array::Ptr array = answer->getArray("commandValues"))
+        array->stringify(values);
+    else if (Poco::JSON::Object::Ptr object = answer->getObject("commandValues"))
+        object->stringify(values);
+    else
+        return;
+
+    account.engineSettings[command->second] = values.str();
+}
+
 static void createAndStartMessagePumpThread(DocumentTab& data)
 {
     // Create a socket pair to notify the below thread when the document has been closed
@@ -1106,6 +1177,18 @@ static void createAndStartMessagePumpThread(DocumentTab& data)
                             PostMessageW(hiddenOwnerWindow, CODA_WM_RETRYAFTERUNLOADING,
                                          (WPARAM)data.tabId, 0);
                             return;
+                        }
+
+                        // The answer is kept on the thread of the windows.
+                        if (data.mode == DocumentMode::CLOUD_ACCOUNT
+                            && isEngineSettingsAnswer(std::string_view(buf.data(), n)))
+                        {
+                            auto answer = std::make_unique<EngineSettingsAnswer>();
+                            answer->accountTabId = data.tabId;
+                            answer->message.assign(buf.data(), n);
+                            if (PostMessageW(hiddenOwnerWindow, CODA_WM_ENGINESETTINGS,
+                                             reinterpret_cast<WPARAM>(answer.get()), 0))
+                                answer.release();
                         }
 
                         send2JS(data, buf.data(), n);
@@ -2488,6 +2571,15 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
 
             account->signInProvider = std::move(load->signInProvider);
             account->webView->Navigate(load->url.c_str());
+            return 0;
+        }
+
+        case CODA_WM_ENGINESETTINGS:
+        {
+            std::unique_ptr<EngineSettingsAnswer> answer(
+                reinterpret_cast<EngineSettingsAnswer*>(wParam));
+            if (DocumentTab* account = findTab(answer->accountTabId))
+                rememberEngineSettings(*account, answer->message);
             return 0;
         }
 
@@ -6836,6 +6928,7 @@ static void useServerEditor(DocumentTab & account, std::string const & reason) {
         account.serverEditorReasons[originOf(Poco::URI(account.frameFormUrl))] = reason;
         showServerEditorNotice(account, account.frameFormUrl, reason);
     }
+    closeSettingsWindow(account);
     postServerEditorForm(account.tabId, account.editorFrame.get(), account.frameFormUrl, account.frameForm);
 }
 
@@ -6946,6 +7039,9 @@ static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Fr
         postServerEditorForm(accountTabId, frame2.get(), account->editorFormUrl, account->editorForm);
         return;
     }
+
+    closeSettingsWindow(*account);
+    account->engineSettings.clear();
 
     account->editorFrame = frame2;
     account->frameForm = account->editorForm;
@@ -7550,6 +7646,424 @@ static void openSignInWindow(DocumentTab& account, const std::wstring& address)
                     })
                     .Get());
         });
+}
+
+// The settings page does not load global.js, so it gets the parts of it that it uses here.
+constexpr const char* SETTINGS_BRIDGE_SCRIPT = R"JS(
+(() => {
+    window.ThisIsTheWindowsApp = true;
+    window.postMobileMessage = (msg) => window.chrome.webview.postMessage('MSG ' + msg);
+    window.postMobileError = (msg) => window.chrome.webview.postMessage('ERR ' + msg);
+    window.postMobileDebug = (msg) => window.chrome.webview.postMessage('DBG ' + msg);
+
+    let nextId = 1;
+    const pending = new Map();
+    window.chrome.webview.addEventListener('message', (event) => {
+        const data = event.data;
+        if (!data || typeof data.id !== 'number' || !pending.has(data.id))
+            return;
+        const resolve = pending.get(data.id);
+        pending.delete(data.id);
+        resolve(data.reply);
+    });
+    window.postMobileCall = (msg) => new Promise((resolve) => {
+        const id = nextId++;
+        pending.set(id, resolve);
+        window.chrome.webview.postMessage('CALL ' + id + ' ' + msg);
+    });
+})();
+)JS";
+
+// The state of an Options window, kept in its GWLP_USERDATA.
+struct SettingsWindow
+{
+    int accountTabId = 0;
+    wil::com_ptr<ICoreWebView2Controller> controller;
+    wil::com_ptr<ICoreWebView2> webView;
+    // The settings page, as a tab with no document.
+    DocumentTab page;
+};
+
+static SettingsWindow* settingsWindowOf(HWND hWnd)
+{
+    return reinterpret_cast<SettingsWindow*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+}
+
+static Poco::URI settingsPageUri()
+{
+    Poco::URI uri(app_installation_uri + "../cool/adminIntegratorSettings.html");
+    uri.normalize();
+    return uri;
+}
+
+static bool isSettingsPage(const wchar_t* address)
+{
+    try
+    {
+        Poco::URI uri(Util::wide_string_to_string(address));
+        uri.normalize();
+        const Poco::URI own = settingsPageUri();
+        return uri.getScheme() == "file"
+               && Util::toLower(uri.getHost()) == Util::toLower(own.getHost())
+               && Util::toLower(uri.getPath()) == Util::toLower(own.getPath());
+    }
+    catch (const Poco::Exception&)
+    {
+        return false;
+    }
+}
+
+// What the settings page may ask native code for. A refused call still gets an empty reply, because
+// the page code that made it waits for one.
+static bool isAllowedFromSettingsPage(HWND hWnd, const std::wstring& message)
+{
+    const std::string text = Util::wide_string_to_string(message);
+    if (text.starts_with("ERR ") || text.starts_with("DBG "))
+        return true;
+
+    const StringVector tokens = StringVector::tokenize(text);
+    // SETTINGSCLOSED may come alone. The other messages carry a value after one space.
+    const bool isMessage = tokens.size() > 1 && tokens.equals(0, "MSG")
+        && (tokens.equals(1, "SETTINGSCLOSED") || text.starts_with("MSG " + tokens[1] + ' '));
+    if (isMessage && SettingsPageMessages::isAllowedMessage(tokens[1]))
+        return true;
+
+    const bool isCall = tokens.size() > 2 && tokens.equals(0, "CALL")
+        && text.starts_with("CALL " + tokens[1] + ' ' + tokens[2]);
+    if (isCall && SettingsPageMessages::isAllowedCall(tokens[2]))
+        return true;
+
+    LOG_WRN("The Options window refused a message: " << COOLProtocol::getAbbreviatedMessage(text));
+    if (isCall)
+        postReplyToCall(hWnd, 0, std::atoi(tokens[1].c_str()), std::string());
+    return false;
+}
+
+static void handleSettingsMessage(HWND hWnd, ICoreWebView2WebMessageReceivedEventArgs* args)
+{
+    SettingsWindow* settings = settingsWindowOf(hWnd);
+    if (!settings)
+        return;
+
+    wil::unique_cotaskmem_string source;
+    args->get_Source(&source);
+    if (!isSettingsPage(source.get()))
+    {
+        LOG_WRN("The Options window refused a message: it is not from the settings page");
+        return;
+    }
+
+    wil::unique_cotaskmem_string message;
+    if (FAILED(args->TryGetWebMessageAsString(&message)))
+        return;
+
+    const std::wstring text(message.get());
+    if (!isAllowedFromSettingsPage(hWnd, text))
+        return;
+
+    const StringVector tokens = StringVector::tokenize(Util::wide_string_to_string(text));
+    if (tokens.equals(0, "MSG") && tokens.equals(1, "SETTINGSCLOSED"))
+    {
+        // The page reports a change of the AI settings after "saved".
+        const bool saved = tokens.equals(2, "saved");
+        const bool aiConfigured = saved && tokens.equals(3, "aiconfigured");
+        const bool aiKeyMissing = saved && tokens.equals(3, "aikeymissing");
+        DocumentTab* account = findTab(settings->accountTabId);
+        if (saved && account && account->editorFrame)
+        {
+            // The page gets the notice after the settings, so it acts on the server's reply.
+            syncSettingsToPage(*account);
+            const std::string aiChange =
+                aiConfigured ? "aiconfigured" : aiKeyMissing ? "aikeymissing" : "";
+            const std::string notice = "settingssaved: " + aiChange;
+            send2JS(*account, notice.data(), notice.size());
+        }
+
+        // Posted, so the web view closes after this callback returns.
+        PostMessageW(hWnd, WM_CLOSE, 0, 0);
+        return;
+    }
+
+    processMessage(settings->page, message);
+}
+
+static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    SettingsWindow* settings = settingsWindowOf(hWnd);
+    switch (message)
+    {
+        case WM_SIZE:
+            if (settings && settings->controller)
+            {
+                RECT bounds;
+                GetClientRect(hWnd, &bounds);
+                settings->controller->put_Bounds(bounds);
+            }
+            break;
+
+        case WM_SETFOCUS:
+            if (settings && settings->controller)
+                settings->controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+            break;
+
+        case WM_DPICHANGED:
+        {
+            const RECT* newRect = reinterpret_cast<const RECT*>(lParam);
+            const int width = newRect->right - newRect->left;
+            const int height = newRect->bottom - newRect->top;
+            const UINT flags = SWP_NOZORDER | SWP_NOACTIVATE;
+            SetWindowPos(hWnd, nullptr, newRect->left, newRect->top, width, height, flags);
+            break;
+        }
+
+        case CODA_WM_POSTWEBMESSAGE:
+            if (settings && settings->webView)
+                settings->webView->PostWebMessageAsJson(
+                    Util::string_to_wide_string(std::string((char*)wParam)).c_str());
+            std::free((char*)wParam);
+            return 0;
+
+        case WM_CLOSE:
+        {
+            // Activate the account window first. The focus is in the web view, which is a window
+            // of another process, so Windows does not give the activation back by itself.
+            const HWND foreground = GetForegroundWindow();
+            if (foreground == hWnd || IsChild(hWnd, foreground))
+                SetForegroundWindow(GetWindow(hWnd, GW_OWNER));
+            break;
+        }
+
+        case WM_DESTROY:
+            if (!settings)
+                break;
+
+            if (settings->controller)
+                settings->controller->Close();
+            if (DocumentTab* account = findTab(settings->accountTabId);
+                account && account->settingsWnd == hWnd)
+                account->settingsWnd = nullptr;
+            break;
+
+        case WM_NCDESTROY:
+            SetWindowLongPtrW(hWnd, GWLP_USERDATA, 0);
+            delete settings;
+            break;
+    }
+
+    return DefWindowProcW(hWnd, message, wParam, lParam);
+}
+
+static void setUpSettingsView(HWND hWnd, ICoreWebView2* webView)
+{
+    wil::com_ptr<ICoreWebView2Settings> settings;
+    webView->get_Settings(&settings);
+    settings->put_IsStatusBarEnabled(FALSE);
+
+    EventRegistrationToken token;
+    webView->add_WebMessageReceived(
+        Microsoft::WRL::Callback<ICoreWebView2WebMessageReceivedEventHandler>(
+            [hWnd](ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT
+            {
+                handleSettingsMessage(hWnd, args);
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    // The window shows only the settings page. A link clicked on it opens in the system browser.
+    webView->add_NavigationStarting(
+        Microsoft::WRL::Callback<ICoreWebView2NavigationStartingEventHandler>(
+            [hWnd](ICoreWebView2*, ICoreWebView2NavigationStartingEventArgs* args) -> HRESULT
+            {
+                wil::unique_cotaskmem_string address;
+                args->get_Uri(&address);
+                if (isSettingsPage(address.get()))
+                    return S_OK;
+
+                args->put_Cancel(TRUE);
+                BOOL isUserInitiated = FALSE;
+                args->get_IsUserInitiated(&isUserInitiated);
+                if (!isUserInitiated)
+                {
+                    LOG_WRN("The Options window refused a navigation away from the settings page");
+                    return S_OK;
+                }
+
+                openInSystemBrowser(hWnd, address.get(), false);
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    webView->add_NewWindowRequested(
+        Microsoft::WRL::Callback<ICoreWebView2NewWindowRequestedEventHandler>(
+            [hWnd](ICoreWebView2*, ICoreWebView2NewWindowRequestedEventArgs* args) -> HRESULT
+            {
+                args->put_Handled(TRUE);
+
+                BOOL isUserInitiated = FALSE;
+                args->get_IsUserInitiated(&isUserInitiated);
+                if (!isUserInitiated)
+                {
+                    LOG_WRN("The Options window refused a new window opened without a click");
+                    return S_OK;
+                }
+
+                wil::unique_cotaskmem_string address;
+                args->get_Uri(&address);
+                openInSystemBrowser(hWnd, address.get(), false);
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    webView->add_PermissionRequested(
+        Microsoft::WRL::Callback<ICoreWebView2PermissionRequestedEventHandler>(
+            [](ICoreWebView2*, ICoreWebView2PermissionRequestedEventArgs* args) -> HRESULT
+            {
+                args->put_State(COREWEBVIEW2_PERMISSION_STATE_DENY);
+                LOG_WRN("The Options window refused a permission");
+                return S_OK;
+            })
+            .Get(),
+        &token);
+}
+
+// The size of the inside of the Options window, in pixels at 96 DPI.
+constexpr int SETTINGS_WINDOW_WIDTH = 800;
+constexpr int SETTINGS_WINDOW_HEIGHT = 510;
+// The Options window can be resized, but it has only a close button, as a dialog has.
+constexpr DWORD SETTINGS_WINDOW_STYLE = WS_OVERLAPPEDWINDOW & ~(WS_MINIMIZEBOX | WS_MAXIMIZEBOX);
+
+static void openSettingsWindow(DocumentTab& account, const std::wstring& section)
+{
+    if (account.settingsWnd)
+    {
+        LOG_INF("The Options window is open, raising it");
+        SetForegroundWindow(account.settingsWnd);
+        return;
+    }
+
+    const UINT dpi = GetDpiForWindow(account.hWnd);
+    RECT frame = { 0, 0, MulDiv(SETTINGS_WINDOW_WIDTH, dpi, USER_DEFAULT_SCREEN_DPI),
+                   MulDiv(SETTINGS_WINDOW_HEIGHT, dpi, USER_DEFAULT_SCREEN_DPI) };
+    AdjustWindowRectExForDpi(&frame, SETTINGS_WINDOW_STYLE, FALSE, 0, dpi);
+    int width = frame.right - frame.left;
+    int height = frame.bottom - frame.top;
+    RECT accountRect;
+    GetWindowRect(account.hWnd, &accountRect);
+    int x = accountRect.left + (accountRect.right - accountRect.left - width) / 2;
+    int y = accountRect.top + (accountRect.bottom - accountRect.top - height) / 2;
+
+    // The window fits in the work area of the account window's monitor.
+    MONITORINFO monitorInfo;
+    monitorInfo.cbSize = sizeof(monitorInfo);
+    if (GetMonitorInfoW(MonitorFromWindow(account.hWnd, MONITOR_DEFAULTTONEAREST), &monitorInfo))
+    {
+        const RECT& work = monitorInfo.rcWork;
+        width = std::min(width, static_cast<int>(work.right - work.left));
+        height = std::min(height, static_cast<int>(work.bottom - work.top));
+        x = std::clamp(x, static_cast<int>(work.left), static_cast<int>(work.right) - width);
+        y = std::clamp(y, static_cast<int>(work.top), static_cast<int>(work.bottom) - height);
+    }
+
+    HWND hWnd = CreateWindowExW(0, settingsWindowClass, translate("QObject", "Options").c_str(),
+                                SETTINGS_WINDOW_STYLE, x, y, width, height,
+                                account.hWnd, nullptr, appInstance, nullptr);
+    if (!hWnd)
+    {
+        LOG_ERR("The Options window was not created");
+        return;
+    }
+
+    auto* settings = new SettingsWindow;
+    settings->accountTabId = account.tabId;
+    settings->page.hWnd = hWnd;
+    SetWindowLongPtrW(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(settings));
+    account.settingsWnd = hWnd;
+    applyTitleBarTheme(hWnd);
+
+    ShowWindow(hWnd, SW_SHOWNORMAL);
+    LOG_INF("Opening the Options window");
+
+    Poco::URI uri = settingsPageUri();
+    uri.addQueryParameter("ui_theme", darkModeEnabled() ? "dark" : "light");
+    uri.addQueryParameter("lang", uiLanguage);
+    uri.addQueryParameter("show_left_nav", "true");
+    uri.addQueryParameter("editor_frame", "true");
+    if (!section.empty())
+        uri.addQueryParameter("scroll_target", Util::wide_string_to_string(section));
+    for (const auto& [item, json] : account.engineSettings)
+        uri.addQueryParameter(item, json);
+    const std::wstring address = Util::string_to_wide_string(uri.toString());
+
+    const int accountTabId = account.tabId;
+    withWebView2Environment(
+        [accountTabId, hWnd, address](ICoreWebView2Environment* env)
+        {
+            env->CreateCoreWebView2Controller(
+                hWnd,
+                Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
+                    [accountTabId, hWnd, address](HRESULT, ICoreWebView2Controller* controller) -> HRESULT
+                    {
+                        const DocumentTab* account = findTab(accountTabId);
+                        if (!account || account->settingsWnd != hWnd)
+                        {
+                            LOG_DBG("The Options window closed before its web view was made");
+                            if (controller)
+                                controller->Close();
+                            return S_OK;
+                        }
+
+                        if (!controller)
+                        {
+                            LOG_ERR("The Options window got no web view, so it closes");
+                            PostMessageW(hWnd, WM_CLOSE, 0, 0);
+                            return E_FAIL;
+                        }
+
+                        SettingsWindow* settings = settingsWindowOf(hWnd);
+                        settings->controller = controller;
+                        controller->get_CoreWebView2(settings->webView.put());
+                        setUpSettingsView(hWnd, settings->webView.get());
+                        applyUIZoom(controller);
+
+                        RECT bounds;
+                        GetClientRect(hWnd, &bounds);
+                        controller->put_Bounds(bounds);
+                        controller->put_IsVisible(TRUE);
+                        if (GetFocus() == hWnd)
+                            controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+
+                        // The page is loaded only after the bridge script is added.
+                        settings->webView->AddScriptToExecuteOnDocumentCreated(
+                            Util::string_to_wide_string(SETTINGS_BRIDGE_SCRIPT).c_str(),
+                            Microsoft::WRL::Callback<
+                                ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>(
+                                [hWnd, address](HRESULT result, LPCWSTR) -> HRESULT
+                                {
+                                    SettingsWindow* settings = settingsWindowOf(hWnd);
+                                    if (FAILED(result) || !settings || !settings->webView)
+                                    {
+                                        LOG_ERR("The Options window has no bridge, so it closes");
+                                        PostMessageW(hWnd, WM_CLOSE, 0, 0);
+                                        return S_OK;
+                                    }
+
+                                    settings->webView->Navigate(address.c_str());
+                                    return S_OK;
+                                })
+                                .Get());
+                        return S_OK;
+                    })
+                    .Get());
+        });
+}
+
+static void closeSettingsWindow(const DocumentTab& account)
+{
+    if (account.settingsWnd)
+        PostMessageW(account.settingsWnd, WM_CLOSE, 0, 0);
 }
 
 static void keepOnIntegratorSite(int accountTabId, ICoreWebView2NavigationStartingEventArgs* args)
@@ -9691,13 +10205,21 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             else
                 leave_full_screen(*window);
         }
+        else if (s == L"OPENSETTINGS" || s.starts_with(L"OPENSETTINGS "))
+        {
+            if (!data.editorFrame)
+            {
+                LOG_WRN("OPENSETTINGS was ignored: it is not from an editor frame");
+                return;
+            }
+
+            openSettingsWindow(data, s.size() > strlen("OPENSETTINGS ")
+                                         ? s.substr(strlen("OPENSETTINGS "))
+                                         : std::wstring());
+        }
         else if (s == L"SYNCSETTINGS")
         {
-            // The editor frame of an account window gets no secrets (it is in the remote server's
-            // origin):
-            Desktop::syncSettings([&data](const std::vector<char>& buf) {
-                send2JS(data, buf.data(), buf.size());
-            }, !data.editorFrame);
+            syncSettingsToPage(data);
         }
         else if (s.starts_with(L"UPLOADSETTINGS "))
         {
@@ -10762,6 +11284,24 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
 
         if (!RegisterClassExW(&wcex))
             fatal("RegisterClassExW() for the sign-in window failed");
+    }
+
+    {
+        WNDCLASSEXW wcex{};
+        wcex.cbSize = sizeof(wcex);
+
+        wcex.lpfnWndProc = SettingsWndProc;
+        wcex.hInstance = hInstance;
+        wcex.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_CODA));
+        wcex.hCursor = LoadCursor(NULL, IDC_ARROW);
+        if (darkModeEnabled())
+            wcex.hbrBackground = darkFrameBrush;
+        else
+            wcex.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+        wcex.lpszClassName = settingsWindowClass;
+
+        if (!RegisterClassExW(&wcex))
+            fatal("RegisterClassExW() for the Options window failed");
     }
 
     // Open the first document here, then open the rest one by one once the previous has loaded.
