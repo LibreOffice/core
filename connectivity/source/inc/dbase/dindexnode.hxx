@@ -21,6 +21,7 @@
 #include <file/fcode.hxx>
 #include <connectivity/FValue.hxx>
 #include <memory>
+#include <compare>
 
 #define NODE_NOTFOUND 0xFFFF
 #define DINDEX_PAGE_SIZE 512
@@ -60,10 +61,7 @@ namespace connectivity::dbase
         void   ResetRecord()            { nRecord = 0;      }
 
         bool operator == (const ONDXKey& rKey) const;
-        bool operator != (const ONDXKey& rKey) const;
-        bool operator <  (const ONDXKey& rKey) const;
-        bool operator <= (const ONDXKey& rKey) const;
-        bool operator >  (const ONDXKey& rKey) const;
+        auto operator <=> (const ONDXKey& rKey) const { return Compare(rKey) <=> 0; }
 
         static bool IsText(sal_Int32 eType);
 
@@ -278,22 +276,6 @@ namespace connectivity::dbase
         if(&rKey == this)
             return true;
         return Compare(rKey) == 0;
-    }
-    inline bool ONDXKey::operator != (const ONDXKey& rKey) const
-    {
-        return !operator== (rKey);
-    }
-    inline bool ONDXKey::operator <  (const ONDXKey& rKey) const
-    {
-        return Compare(rKey) < 0;
-    }
-    inline bool ONDXKey::operator >  (const ONDXKey& rKey) const
-    {
-        return Compare(rKey) > 0;
-    }
-    inline bool ONDXKey::operator <= (const ONDXKey& rKey) const
-    {
-        return !operator > (rKey);
     }
 
     inline void ONDXNode::SetChild(const ONDXPagePtr& rCh, ONDXPage* pParent)
