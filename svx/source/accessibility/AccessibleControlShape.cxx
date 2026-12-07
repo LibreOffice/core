@@ -681,7 +681,8 @@ void AccessibleControlShape::startStateMultiplexing()
 
 void AccessibleControlShape::stopStateMultiplexing()
 {
-    OSL_PRECOND( m_bMultiplexingStates, "AccessibleControlShape::stopStateMultiplexing: not multiplexing!" );
+    assert(m_bMultiplexingStates
+           && "AccessibleControlShape::stopStateMultiplexing: not multiplexing!");
 
     // we should have the native context of the control
     rtl::Reference<OAccessible> pAcc(m_aControlAcc);
