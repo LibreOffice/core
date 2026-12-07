@@ -21,7 +21,7 @@
 #include <svx/svdobj.hxx>
 #include <com/sun/star/text/RelOrientation.hpp>
 
-class SwRelativeWidthHeight : public SdrObjUserData
+class SAL_DLLPUBLIC_RTTI SwRelativeWidthHeight : public SdrObjUserData
 {
     std::optional<double> mnRelativeWidth;
     std::optional<double> mnRelativeHeight;
