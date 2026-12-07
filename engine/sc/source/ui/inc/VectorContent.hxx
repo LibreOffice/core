@@ -380,9 +380,13 @@ private:
     /// draw nothing.
     void writeLayers(const CellPrimitiveLayers& rLayers, SCTAB nTab, SCCOL nOriginColumn,
                      SCROW nOriginRow, OString& rContent, std::vector<sal_Int32>& rUsedTextStyles);
-    /// Name the held blocks that may have changed and were not built again, and were not named
-    /// in a push before.
-    static void writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState);
+    /// Whether a push since nSince writes the entry of the block.
+    static bool isPushed(const BlockState& rBlock, sal_uInt64 nSince);
+    /// Name the held blocks of a push since nSince that may have changed and were not built
+    /// again: those not named in a push before, and those whose entry the push writes, which a
+    /// client would take as up to date.
+    static void writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState,
+                                 sal_uInt64 nSince);
     /// Build the block again where it may have changed, or whole where its content was dropped,
     /// and give the changed parts a new version.
     void resolveBlock(SheetState& rState, const BlockKey& rKey);

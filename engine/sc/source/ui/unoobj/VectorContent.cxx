@@ -913,9 +913,9 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
                 // out, and a block built since the last push is not written.
                 for (const auto& [rKey, rBlock] : rState.maBlocks)
                 {
-                    const sal_uInt64 nBlockFrom = std::max(nSince, rBlock.mnCreatedVersion);
-                    if (rBlock.mnVersion > nBlockFrom)
-                        writeBlockEntry(rWriter, rState, rKey, rBlock, nBlockFrom, aTextStyles);
+                    if (isPushed(rBlock, nSince))
+                        writeBlockEntry(rWriter, rState, rKey, rBlock,
+                                        std::max(nSince, rBlock.mnCreatedVersion), aTextStyles);
                 }
             }
             else
@@ -948,7 +948,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         // them.
         if (bPush)
         {
-            writeStaleBlocks(rWriter, rState);
+            writeStaleBlocks(rWriter, rState, nSince);
             for (auto& [rKey, rBlock] : rState.maBlocks)
             {
                 if (rBlock.mbDirty)
@@ -1206,12 +1206,20 @@ void VectorContent::resolveDirtyBlocks(SheetState& rState)
         resolveBlock(rState, rKey);
 }
 
-void VectorContent::writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState)
+bool VectorContent::isPushed(const BlockState& rBlock, sal_uInt64 nSince)
+{
+    return rBlock.mnVersion > std::max(nSince, rBlock.mnCreatedVersion);
+}
+
+void VectorContent::writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState,
+                                     sal_uInt64 nSince)
 {
     auto aStale = rWriter.startArray("stale");
     for (const auto& [rKey, rBlock] : rState.maBlocks)
     {
-        if (rBlock.mbDirty && !rBlock.mbStaleSent)
+        // An object in a block out of view may give it a new version before the block is built
+        // again, and the push then writes its entry with only the object.
+        if (rBlock.mbDirty && (!rBlock.mbStaleSent || isPushed(rBlock, nSince)))
             rWriter.putSimpleValue(
                 rtl::Concat2View(OUString::number(rKey.first) + ":" + OUString::number(rKey.second)));
     }

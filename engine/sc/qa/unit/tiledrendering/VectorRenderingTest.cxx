@@ -2458,6 +2458,43 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownFarDownAr
     CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "310:0", "313:0", "314:0" }), staleBlocks(aPush));
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorStaleBlockWithAMovedObjectStaysStale)
+{
+    // A block out of view that was named stale may get a new version from an object in it, and
+    // a push then brings its entry with only the object. The client takes that entry as the
+    // block up to date and stops asking for it, unless the push names the block stale again.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    rDocument.InitDrawLayer(pDocShell);
+    ScDrawLayer* pDrawLayer = rDocument.GetDrawLayer();
+    CPPUNIT_ASSERT(pDrawLayer);
+    SdrPage* pPage = pDrawLayer->GetPage(0);
+    CPPUNIT_ASSERT(pPage);
+    for (int nBlockRow = 0; nBlockRow < 4; ++nBlockRow)
+        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
+                      u"Text"_ustr);
+    // The object starts at about row 200, in block row 3.
+    rtl::Reference<SdrRectObj> pObject
+        = new SdrRectObj(*pDrawLayer, tools::Rectangle(Point(1000, 90400), Size(2000, 1000)));
+    pPage->InsertObject(pObject.get());
+    Scheduler::ProcessEventsToIdle();
+    requestBlockColumn(pModelObj, 4);
+    showBlock(pModelObj, 0);
+
+    // A column too narrow for the text makes it overflow, which changes the text of every block.
+    setColumnWidth(*pDocShell, 0, 300);
+    CPPUNIT_ASSERT(staleBlocks(pushCellPositions(pModelObj)).count("3:0"));
+
+    pObject->Move(Size(0, 500));
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT(drawingEntry(aPush, pObject->GetUniqueID()));
+    CPPUNIT_ASSERT(staleBlocks(aPush).count("3:0"));
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorBlockWithDroppedContentKeepsItsVersion)
 {
     // The engine keeps the JSON of the blocks within a budget of bytes. A block whose JSON was
