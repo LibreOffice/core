@@ -11,7 +11,10 @@
 
 $(eval $(call gb_CustomTarget_CustomTarget,instsetoo_native/sbom))
 
-$(call gb_CustomTarget_get_target,instsetoo_native/sbom) : instsetoo_SBOM
+$(eval $(call gb_CustomTarget_register_targets,instsetoo_native/sbom,\
+	installed-files.json \
+	instdir.list \
+))
 
 instsetoo_create_SBOM := $(SRCDIR)/solenv/bin/create-sbom.py
 
@@ -21,8 +24,25 @@ else
 instsetoo_SBOM_DIR := $(INSTROOT)/Resources/sbom/
 endif
 
+# leaves out the documents' copies, bytecode caches and the files every build rewrites
+instsetoo_list_installed := cd $(INSTDIR) && $(FIND) . -type f ! -path '*/sbom/*' \
+	! -path '*/__pycache__/*' \
+	! -name $(call gb_Helper_get_rcfile,setup) ! -name $(call gb_Helper_get_rcfile,version)
+
+# rewritten only when a file was installed, removed or rebuilt
+$(gb_CustomTarget_workdir)/instsetoo_native/sbom/instdir.list : $(gb_Helper_PHONY) \
+		| $(call gb_Postprocess_get_target,AllModulesButInstsetNative) \
+		  $(call gb_Package_get_target,instsetoo_native_setup) \
+		  $(call gb_Package_get_target,instsetoo_native_setup_ure) \
+		  $(if $(ENABLE_OOENV),$(call gb_Package_get_target,instsetoo_native_ooenv))
+	$(instsetoo_list_installed) | LC_ALL=C $(SORT) > $@.tmp
+	if [ -f $@ ] && cmp -s $@.tmp $@ \
+			&& [ -z "$$($(instsetoo_list_installed) -newer $@ | head -n 1)" ]; \
+		then rm $@.tmp; else mv $@.tmp $@; fi
+
 # invoke git here as Python is invoked with PATH that doesn't have git on WNT
-instsetoo_SBOM : $(instsetoo_create_SBOM) \
+$(gb_CustomTarget_workdir)/instsetoo_native/sbom/installed-files.json : $(instsetoo_create_SBOM) \
+		$(SRCDIR)/Makefile.fetch \
 		$(gb_CustomTarget_workdir)/readlicense_oo/license/LICENSE.html \
 		$(BUILDDIR)/instsetoo_native/util/openoffice.lst \
 		$(SRCDIR)/setup_native/source/packinfo/packinfo_brand.txt \
@@ -32,6 +52,7 @@ instsetoo_SBOM : $(instsetoo_create_SBOM) \
 		$(SRCDIR)/setup_native/source/packinfo/packinfo_ure.txt \
 		$(call gb_InstallScript_get_target,setup_osl) \
 		$(call gb_ExternalExecutable_get_dependencies,python) \
+		$(gb_CustomTarget_workdir)/instsetoo_native/sbom/instdir.list \
 		| $(call gb_Postprocess_get_target,AllModulesButInstsetNative) \
 		  $(call gb_CustomTarget_get_target,instsetoo_native/setup) \
 		  $(gb_CustomTarget_workdir)/instsetoo_native/sbom/.dir
