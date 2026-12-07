@@ -398,9 +398,11 @@ namespace drawinglayer::primitive2d
 
                 if(nThreadCount > 1)
                 {
-                    // at least use 10px per processor, so limit number of processors to
-                    // target pixel size divided by 10 (which might be zero what is okay)
-                    nThreadCount = std::min(nThreadCount, nRasterHeight / 10);
+                    // at least use 32px per processor, so limit number of processors to
+                    // target pixel size divided by 32 (which might be zero what is okay). Each
+                    // thread walks and transforms all of the 3D geometry for its band, so for
+                    // a small picture more threads cost more than they spare
+                    nThreadCount = std::min(nThreadCount, nRasterHeight / 32);
                 }
             }
 
