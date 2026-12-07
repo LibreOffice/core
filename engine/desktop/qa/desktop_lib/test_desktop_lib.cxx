@@ -314,6 +314,7 @@ public:
     void testSetAsDefaultTooltipForOtherUser();
     void testAutoCorrectDialogToggleColumns();
     void testAutoCorrectDialogOnlyOnce();
+    void testSpecialCharactersGridSentOnce();
     void testAutoCorrectSettingsOnlyForOwner();
     void testAutoCorrectDialogWithoutOwner();
     void testAutoCorrectDialogOfClosedView();
@@ -499,6 +500,7 @@ public:
     CPPUNIT_TEST(testSetAsDefaultTooltipForOtherUser);
     CPPUNIT_TEST(testAutoCorrectDialogToggleColumns);
     CPPUNIT_TEST(testAutoCorrectDialogOnlyOnce);
+    CPPUNIT_TEST(testSpecialCharactersGridSentOnce);
     CPPUNIT_TEST(testAutoCorrectSettingsOnlyForOwner);
     CPPUNIT_TEST(testAutoCorrectDialogWithoutOwner);
     CPPUNIT_TEST(testAutoCorrectDialogOfClosedView);
@@ -5896,6 +5898,30 @@ const boost::property_tree::ptree* findWidget(const boost::property_tree::ptree&
     return nullptr;
 }
 
+/// The kit window id of a dialog message, which is the number among its "id" keys: the
+/// message of a whole dialog has the id of the dialog widget, too. 0 when there is none.
+sal_uInt64 getKitWindowId(const boost::property_tree::ptree& rDialog)
+{
+    sal_uInt64 nWindowId = 0;
+    for (const std::pair<const std::string, boost::property_tree::ptree>& rPair : rDialog)
+    {
+        if (rPair.first != "id")
+            continue;
+        if (sal_uInt64 nId = std::strtoull(rPair.second.get_value<std::string>().c_str(), nullptr, 10))
+            nWindowId = nId;
+    }
+    return nWindowId;
+}
+
+/// Closes the dialog with the close button of its title bar, and waits until it is gone.
+void closeDialog(COKitDocumentImpl* pDocument, sal_uInt64 nDialogId)
+{
+    pDocument->sendDialogEvent(
+        nDialogId,
+        "{\"id\":\"__DIALOG__\", \"cmd\": \"close\", \"data\": \"null\", \"type\": \"dialog\"}");
+    Scheduler::ProcessEventsToIdle();
+}
+
 /// The checkbox of the row in the column the core calls nColumn, from the latest
 /// message of the dialog that has toggle columns in it: 1 when it is checked, 0
 /// when it is not, and -1 when there is none.
@@ -5967,15 +5993,7 @@ void DesktopKitTest::testSetAsDefaultTooltipForOtherUser()
         pButton = findWidget(aTree, "setdefault", "enabled");
         if (pButton)
         {
-            // The dialog is named by its first id, and its window is the number of
-            // another one.
-            for (const std::pair<const std::string, boost::property_tree::ptree>& rPair : aTree)
-            {
-                if (rPair.first != "id")
-                    continue;
-                if (sal_uInt64 nId = std::strtoull(rPair.second.get_value<std::string>().c_str(), nullptr, 10))
-                    nDialogId = nId;
-            }
+            nDialogId = getKitWindowId(aTree);
             break;
         }
     }
@@ -6006,13 +6024,8 @@ sal_uInt64 getAutoCorrectDialogId(const std::vector<std::string>& rPayloads)
         boost::property_tree::read_json(aStream, aTree);
         if (!findWidget(aTree, "tabcontrol", "tabs"))
             continue;
-        for (const std::pair<const std::string, boost::property_tree::ptree>& rPair : aTree)
-        {
-            if (rPair.first != "id")
-                continue;
-            if (sal_uInt64 nId = std::strtoull(rPair.second.get_value<std::string>().c_str(), nullptr, 10))
-                nDialogId = nId;
-        }
+        if (sal_uInt64 nId = getKitWindowId(aTree))
+            nDialogId = nId;
     }
     return nDialogId;
 }
@@ -6023,6 +6036,43 @@ bool hasPayloadWith(const std::vector<std::string>& rPayloads, std::string_view 
         return rPayload.find(rText) != std::string::npos;
     });
 }
+}
+
+void DesktopKitTest::testSpecialCharactersGridSentOnce()
+{
+    // Given a text document:
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    Scheduler::ProcessEventsToIdle();
+    aView.m_aJSDialogPayloads.clear();
+
+    // When the user opens the Special Characters dialog:
+    pDocument->postUnoCommand(".uno:InsertSymbol", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the grid of characters, which holds every character of the font, reaches the
+    // client once, in the message of the whole dialog:
+    int nGrids = 0;
+    sal_uInt64 nDialogId = 0;
+    for (const std::string& rPayload : aView.m_aJSDialogPayloads)
+    {
+        if (rPayload.find("\"id\": \"showcharset\"") == std::string::npos)
+            continue;
+        ++nGrids;
+        boost::property_tree::ptree aTree;
+        std::stringstream aStream(rPayload);
+        boost::property_tree::read_json(aStream, aTree);
+        nDialogId = getKitWindowId(aTree);
+    }
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 2
+    // i.e. an update of the grid went out before the dialog, which has the grid as well.
+    CPPUNIT_ASSERT_EQUAL(1, nGrids);
+    CPPUNIT_ASSERT(nDialogId != 0);
+
+    closeDialog(pDocument, nDialogId);
 }
 
 void DesktopKitTest::testAutoCorrectDialogOnlyOnce()
