@@ -159,7 +159,7 @@ function mediaCaptureButton(
   return (
     <button
       type="button"
-      class={'ui-pushbutton jsdialog' + (primary ? ' button-primary' : '')}
+      class={primary ? 'button button-primary' : 'button'}
       onClick={onClick}
     >
       {text}
