@@ -4449,8 +4449,11 @@ bool DocumentBroker::uploadSavedDuringUpload()
 
     LOG_DBG("Uploading docKey [" << _docKey << "] again, as it was saved during the upload"
                                  << (force ? ", forced" : ""));
+    // A request with another start time is a new upload, and its own result handler has dealt
+    // with it, or will.
+    const std::chrono::steady_clock::time_point lastStartTime = _uploadRequest->startTime();
     uploadToStorage(session, force);
-    return isAsyncUploading();
+    return _uploadRequest && _uploadRequest->startTime() != lastStartTime;
 }
 
 void DocumentBroker::continueActivityAfterUpload()

@@ -1346,7 +1346,7 @@ private:
     bool isStorageOutdated() const;
 
     /// Starts the upload of a file saved while the last upload ran, when there is one. Returns
-    /// whether that upload is in progress.
+    /// whether that upload started, even when storage finished it before returning.
     bool uploadSavedDuringUpload();
 
     /// Goes on with the activity that waited for the document to be in storage, such as a rename.
