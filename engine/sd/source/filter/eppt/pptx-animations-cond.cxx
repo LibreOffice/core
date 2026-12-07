@@ -12,6 +12,7 @@
 #include <com/sun/star/animations/EventTrigger.hpp>
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/animations/XAnimationNode.hpp>
+#include <o3tl/float_int_conversion.hxx>
 #include "pptx-animations-cond.hxx"
 
 using namespace ::com::sun::star::animations;
@@ -97,7 +98,8 @@ Cond::Cond(const Any& rAny, bool bIsMainSeqChild)
 
     if (bHasFDelay)
     {
-        sal_Int32 nDelay = static_cast<sal_uInt32>(fDelay * 1000.0);
+        // delay is an ST_TLTime, which is unsigned ([ISO/IEC 29500-1] 19.7.38
+        sal_uInt32 nDelay = o3tl::saturating_cast<sal_uInt32>(std::round(fDelay * 1000.0));
         msDelay = OString::number(nDelay);
     }
 }

@@ -1179,6 +1179,24 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testTdf119118)
     assertXPath(pXmlDocContent, "//p:tmAbs", "val", u"200");
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testAnimationFractionalTimes)
+{
+    createSdImpressDoc("odp/animation-fractional-times.fodp");
+    save(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDocContent = parseExport(u"ppt/slides/slide1.xml"_ustr);
+
+    // Without the fix in place, the transition took 1000 ms, which is the plain "slow" speed, so
+    // there was no p14:dur
+    assertXPath(pXmlDocContent, "//mc:Choice/p:transition", "dur", u"1001");
+    // Without the fix in place, these were 1000, 1000, 1002 and 1000
+    assertXPath(pXmlDocContent, "//p:anim/p:cBhvr/p:cTn", "dur", u"1001");
+    assertXPath(pXmlDocContent, "//p:cTn[@repeatCount]", "repeatCount", u"1001");
+    assertXPath(pXmlDocContent, "//p:cTn[@repeatCount]/p:stCondLst/p:cond", "delay", u"1003");
+    assertXPath(pXmlDocContent, "//p:tmAbs", "val", u"1001");
+    // Without the fix in place, this was 28999
+    assertXPath(pXmlDocContent, "//p:tav[2]", "tm", u"29000");
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testTdf99213)
 {
     createSdImpressDoc("odp/tdf99213-target-missing.odp");
