@@ -3036,6 +3036,9 @@ function showWelcomeSVG() {
 				global.collab.removeNotificationListener(listener);
 				global.collab.pendingRequests.delete('wasm-save');
 				reject(new Error('Collab upload timeout'));
+				// A socket that stops answering may never close, so the page drops it.
+				if (global._codaRemoteInfo && global.collab.ws === ws)
+					global.collab.dropSilentConnection();
 			}, 30000);
 
 			listener = function(msg) {

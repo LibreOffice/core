@@ -716,6 +716,40 @@ describe('The upload of a remote document that failed', function () {
 		nodeassert.equal(rig.waitingUploads.length, 0);
 	});
 
+	it('is tried again on a new connection when the server gives no upload address', async function () {
+		const answerTimeLimit = 30 * 1000;
+		const pageSetTimeout = page.window.setTimeout;
+		let endAnswerWait: any = null;
+		page.window.setTimeout = (callback: any, delay?: number) => {
+			if (delay !== answerTimeLimit)
+				return pageSetTimeout.call(page.window, callback, delay);
+			endAnswerWait = callback;
+			return 0;
+		};
+
+		try {
+			page.map.fire('commandresult', {
+				commandName: '.uno:Save',
+				success: true,
+			});
+			await rig.wait(0);
+		} finally {
+			page.window.setTimeout = pageSetTimeout;
+		}
+
+		nodeassert.ok(endAnswerWait);
+		endAnswerWait();
+		await rig.wait(0);
+		nodeassert.equal(rig.sockets[0].closed, 1);
+		nodeassert.equal(rig.sockets.length, 2);
+
+		rig.authenticate(rig.sockets[1]);
+		await rig.wait(0);
+		await answerUpload();
+		nodeassert.equal(storageUploads, 1);
+		nodeassert.equal(rig.waitingUploads.length, 0);
+	});
+
 	it('is not tried again once a later save uploaded', async function () {
 		storageStatus = 502;
 		await save();
