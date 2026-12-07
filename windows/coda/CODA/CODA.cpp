@@ -9415,7 +9415,8 @@ static void askToSaveLocally(int tabId, bool hasUploadPending)
     const TASKDIALOG_BUTTON button = { IDOK, saveLocally.c_str() };
 
     // With one button and no TDF_ALLOW_DIALOG_CANCELLATION, the box has no way to cancel.
-    TASKDIALOGCONFIG box = { sizeof(box) };
+    TASKDIALOGCONFIG box{};
+    box.cbSize = sizeof(box);
     box.hwndParent = data->hWnd;
     box.pszWindowTitle = title.c_str();
     box.pszMainIcon = TD_WARNING_ICON;
