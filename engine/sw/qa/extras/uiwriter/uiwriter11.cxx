@@ -43,7 +43,9 @@
 #include <sfx2/bindings.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/request.hxx>
+#include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/text/XText.hpp>
+#include <com/sun/star/text/XTextContent.hpp>
 #include <com/sun/star/text/XTextFramesSupplier.hpp>
 #include <com/sun/star/text/XTextGraphicObjectsSupplier.hpp>
 #include <com/sun/star/text/XTextTable.hpp>
@@ -71,6 +73,7 @@
 #include <PostItMgr.hxx>
 #include <translatehelper.hxx>
 #include <view.hxx>
+#include <viewopt.hxx>
 #include <wrtsh.hxx>
 #include <unotxdoc.hxx>
 #include <ndtxt.hxx>
@@ -666,6 +669,43 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest11, testTdf163194)
         CPPUNIT_ASSERT_EQUAL(tools::Long(400), aSize.Width());
         CPPUNIT_ASSERT_EQUAL(aOriginalHeights[i], aSize.Height());
     }
+}
+
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest11, testTdf174657)
+{
+    // Export page 1 with comments in margin, right after inserting a comment on page 2
+    auto exportWithPendingComment = [this](bool bShowComments) {
+        createSwDoc();
+        SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+        SwViewOption aViewOptions(*pWrtShell->GetViewOptions());
+        aViewOptions.SetPostIts(bShowComments);
+        pWrtShell->ApplyViewOptions(aViewOptions);
+        pWrtShell->InsertPageBreak();
+        CPPUNIT_ASSERT_EQUAL(2, getPages());
+
+        auto xFactory(mxComponent.queryThrow<lang::XMultiServiceFactory>());
+        auto xComment(xFactory->createInstance(u"com.sun.star.text.textfield.Annotation"_ustr)
+                          .queryThrow<text::XTextContent>());
+        xComment->attach(getParagraph(2)->getEnd());
+        SwPostItMgr* pPostItMgr = getSwDocShell()->GetView()->GetPostItMgr();
+        CPPUNIT_ASSERT_EQUAL(size_t(1), pPostItMgr->GetPostItFields().size());
+        CPPUNIT_ASSERT(!pPostItMgr->GetPostItFields()[0]->mpPostIt); // layout still pending
+
+        cpo::uno::Sequence aFilterData{
+            comphelper::makePropertyValue(u"ExportNotesInMargin"_ustr, true),
+            comphelper::makePropertyValue(u"PageRange"_ustr, u"1"_ustr)
+        };
+        save(TestFilter::PDF_WRITER,
+             { comphelper::makePropertyValue(u"FilterData"_ustr, aFilterData) });
+        return pPostItMgr->GetPostItFields()[0]->mpPostIt.get();
+    };
+
+    // The export must also lay out the comment outside the exported page range
+    sw::annotation::SwAnnotationWin* pWin = exportWithPendingComment(true);
+    CPPUNIT_ASSERT(pWin);
+    CPPUNIT_ASSERT(pWin->IsVisible());
+    // Also with comments hidden in the view, as in the Kit
+    CPPUNIT_ASSERT(exportWithPendingComment(false));
 }
 
 CPPUNIT_TEST_FIXTURE(SwUiWriterTest11, testPageSizeKeepsOrientation)

@@ -148,7 +148,7 @@ class UNLESS_MERGELIBS(SAL_DLLPUBLIC_RTTI) SwPostItMgr final : public SfxListene
         void Notify( SfxBroadcaster& rBC, const SfxHint& rHint ) override;
 
         std::vector<SwFormatField*> UpdatePostItsParentInfo();
-        void LayoutPostIts();
+        void LayoutPostIts(std::optional<sal_uInt32> oPage = {});
         bool CalcRects();
 
         void MakeVisible( const sw::annotation::SwAnnotationWin* pPostIt);

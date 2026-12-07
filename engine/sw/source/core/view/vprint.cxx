@@ -524,16 +524,18 @@ bool SwViewShell::PrintOrPDFExport(
         if (pPostItManager)
         {
             pPostItManager->SetForceShowForPrintOrPdf(true);
-            pPostItManager->CalcRects();
-            pPostItManager->LayoutPostIts();
+            const bool bRectsChanged = pPostItManager->CalcRects();
+            pPostItManager->LayoutPostIts(nPage - 1);
             pPostItManager->DrawNotesForPage(pOutDev, nPage-1);
             oOrigHeight.emplace(pStPage->getFrameArea().Height());
             pPostItManager->SetForceShowForPrintOrPdf(false);
-            if (pPostItManager->ShowNotes())
+            if (bRectsChanged) // as CalcHdl would do
+                pPostItManager->LayoutPostIts();
+            else if (pPostItManager->ShowNotes())
             {
                 // In Print/Pdf mode, LayoutPostIts used a fixed sidebar width. Now restore the
                 // layout with the normal (user-defined) sidebar width.
-                pPostItManager->LayoutPostIts();
+                pPostItManager->LayoutPostIts(nPage - 1);
             }
         }
     }

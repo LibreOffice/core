@@ -94,6 +94,7 @@
 #include <officecfg/Office/Common.hxx>
 
 #include <memory>
+#include <span>
 
 // distance between Anchor Y and initial note position
 #define POSTIT_INITIAL_ANCHOR_DISTANCE      20
@@ -1008,7 +1009,7 @@ VclPtr<SwAnnotationWin> SwPostItMgr::GetOrCreateAnnotationWindow(SwAnnotationIte
     return rItem.mpPostIt;
 }
 
-void SwPostItMgr::LayoutPostIts()
+void SwPostItMgr::LayoutPostIts(std::optional<sal_uInt32> oPage)
 {
     const bool bLoKitActive = comphelper::COKit::isActive();
     const bool bShowNotes = ShowNotes();
@@ -1022,13 +1023,16 @@ void SwPostItMgr::LayoutPostIts()
     {
         mbLayouting = true;
 
-        //loop over all pages and do the layout
+        // loop over all pages, or only oPage, and do the layout
         // - create SwPostIt if necessary
         // - place SwPostIts on their initial position
         // - calculate necessary height for all PostIts together
         bool bUpdate = false;
         const tools::Long nSidebarWidth = GetSidebarWidth(true);
-        for (std::unique_ptr<SwPostItPageItem>& pPage : mPages)
+        std::span aPages(mPages);
+        if (oPage)
+            aPages = *oPage < aPages.size() ? aPages.subspan(*oPage, 1) : aPages.first(0);
+        for (std::unique_ptr<SwPostItPageItem>& pPage : aPages)
         {
             // only layout if there are notes on this page
             if (!pPage->mvSidebarItems.empty())
