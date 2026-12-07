@@ -81,15 +81,20 @@ namespace
     // context
     bool    isComposedState( const sal_Int64 _nState )
     {
-        return  (   ( AccessibleStateType::INVALID != _nState )
-                &&  ( AccessibleStateType::DEFUNC != _nState )
-                &&  ( AccessibleStateType::ICONIFIED != _nState )
-                &&  ( AccessibleStateType::RESIZABLE != _nState )
-                &&  ( AccessibleStateType::SELECTABLE != _nState )
-                &&  ( AccessibleStateType::SHOWING != _nState )
-                &&  ( AccessibleStateType::MANAGES_DESCENDANTS != _nState )
-                &&  ( AccessibleStateType::VISIBLE != _nState )
-                );
+        switch (_nState)
+        {
+            case AccessibleStateType::INVALID:
+            case AccessibleStateType::DEFUNC:
+            case AccessibleStateType::ICONIFIED:
+            case AccessibleStateType::RESIZABLE:
+            case AccessibleStateType::SELECTABLE:
+            case AccessibleStateType::SHOWING:
+            case AccessibleStateType::MANAGES_DESCENDANTS:
+            case AccessibleStateType::VISIBLE:
+                return false;
+            default:
+                return true;
+        }
     }
 }
 
