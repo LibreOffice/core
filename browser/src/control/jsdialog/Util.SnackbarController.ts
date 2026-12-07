@@ -141,7 +141,8 @@ class SnackbarController {
 		focusAction: boolean = true,
 		onDismiss?: () => void,
 	) {
-		if (!app.socket) return;
+		// A snackbar shows only once the page has its dialog control.
+		if (!app.socket || !app.map || !app.map.jsdialog) return;
 
 		this.snackbarQueue.push({
 			label: label,

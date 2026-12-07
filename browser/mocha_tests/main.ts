@@ -64,6 +64,7 @@
 /// <reference path="./RadioButton.test.ts" />
 /// <reference path="./VideoBackgroundDialog.test.ts" />
 /// <reference path="./JSDialogModeless.test.ts" />
+/// <reference path="./SnackbarController.test.ts" />
 /// <reference path="./A11yValidator.test.ts" />
 /// <reference path="./UIManager.test.ts" />
 /// <reference path="./Rectangle.test.ts" />
