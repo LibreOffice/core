@@ -598,11 +598,12 @@ ScRange VectorContent::cellsOf(const ScDocument& rDocument, SCTAB nTab,
 
 void VectorContent::writeLayers(const CellPrimitiveLayers& rLayers, SCTAB nTab,
                                 SCCOL nOriginColumn, SCROW nOriginRow, OString& rContent,
-                                std::vector<sal_Int32>& rUsedTextStyles)
+                                std::vector<sal_Int32>& rUsedTextStyles,
+                                const std::set<BlockKey>& rReachingBlocks)
 {
     rContent = OString();
     rUsedTextStyles.clear();
-    if (rLayers.isEmpty())
+    if (rLayers.isEmpty() && rReachingBlocks.empty())
         return;
 
     tools::JsonWriter aWriter;
@@ -634,6 +635,16 @@ void VectorContent::writeLayers(const CellPrimitiveLayers& rLayers, SCTAB nTab,
                 continue;
             auto aArray = aWriter.startArray(aName);
             aProcessor.decomposeAndWrite(*pLayer);
+        }
+    }
+    if (!rReachingBlocks.empty())
+    {
+        auto aArray = aWriter.startArray("reachingBlocks");
+        for (const auto& [nBlockRow, nBlockColumn] : rReachingBlocks)
+        {
+            auto aKey = aWriter.startAnonArray();
+            aWriter.putSimpleValue(nBlockRow);
+            aWriter.putSimpleValue(nBlockColumn);
         }
     }
     rContent = aWriter.finishAndGetAsOString();
@@ -1225,7 +1236,8 @@ void VectorContent::addShownBlocks(std::vector<BlockRange>& rShown,
     const sal_Int32 nFrozenBlockColumn = (nFrozenColumns - 1) / constBlockColumns;
 
     // The text of a merged area is in the row of its first cell, which can be above the view.
-    // The browser draws merged areas from one more block above, not from further up.
+    // The browser holds one more block above. It asks for a block further up only when a block
+    // in view names it as drawing a merged area into it, so such a block does not count as shown.
     SCCOL nMergeColumn = nFrozenColumns > 0 ? 0 : nLeftColumn;
     SCROW nMergeRow = nTopRow;
     rDocument.ExtendOverlapped(nMergeColumn, nMergeRow, nRightColumn, nTopRow, nTab);
@@ -1601,8 +1613,10 @@ VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
         aContent.maBounds = aWriter.finishAndGetAsOString();
     }
     // Positions relative to the cells start from the first cell of the block.
+    // The whole block part names the far blocks that draw into the block, because it is built
+    // for every row of the block at each write.
     writeLayers(aRows.maRange, nTab, nStartColumn, nStartRow, aContent.maBorders.maContent,
-                aContent.maBorders.maTextStyles);
+                aContent.maBorders.maTextStyles, reachingBlocks(rDocument, nTab, rKey));
     aContent.maBorders.mnHash = contentHash(aContent.maBorders.maContent);
     aContent.maRows.resize(aRows.maRows.size());
     for (size_t nIndex = 0; nIndex < aContent.maRows.size(); ++nIndex)
@@ -1615,6 +1629,75 @@ VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
         rRow.mnHash = contentHash(rRow.maContent);
     }
     return aContent;
+}
+
+std::set<VectorContent::BlockKey> VectorContent::reachingBlocks(const ScDocument& rDocument,
+                                                               SCTAB nTab, const BlockKey& rKey)
+{
+    std::set<BlockKey> aBlocks;
+    if (rKey.first < 2 && rKey.second < 2)
+        return aBlocks;
+    const SCROW nStartRow = rKey.first * constBlockRows;
+    const SCCOL nStartColumn = rKey.second * constBlockColumns;
+    const SCROW nEndRow = std::min<SCROW>(nStartRow + constBlockRows - 1, rDocument.MaxRow());
+    const SCCOL nEndColumn
+        = std::min<SCCOL>(nStartColumn + constBlockColumns - 1, rDocument.MaxCol());
+
+    auto addFirstCellBlock = [&](SCCOL nColumn, SCROW nRow)
+    {
+        if (!rDocument.GetAttr(nColumn, nRow, nTab, ATTR_MERGE_FLAG).IsOverlapped())
+            return;
+        SCCOL nFirstColumn = nColumn;
+        SCROW nFirstRow = nRow;
+        rDocument.ExtendOverlapped(nFirstColumn, nFirstRow, nColumn, nRow, nTab);
+        const BlockKey aBlock = blockOf(nFirstColumn, nFirstRow);
+        if (aBlock.first <= rKey.first - 2 || aBlock.second <= rKey.second - 2)
+            aBlocks.insert(aBlock);
+    };
+
+    // A merged area from the left covers the first visible column of the block in the rows it
+    // shows, and one from above covers the first visible row, so only these cells are looked at.
+    SCCOL nColumn = nStartColumn;
+    while (nColumn <= nEndColumn)
+    {
+        SCCOL nLastHidden = nColumn;
+        if (!rDocument.ColHidden(nColumn, nTab, nullptr, &nLastHidden))
+            break;
+        nColumn = nLastHidden + 1;
+    }
+    if (nColumn > nEndColumn)
+        return aBlocks;
+    SCROW nFirstVisibleRow = -1;
+    for (SCROW nRow = nStartRow; nRow <= nEndRow;)
+    {
+        SCROW nLastRow = nRow;
+        const bool bHidden = rDocument.RowHidden(nRow, nTab, nullptr, &nLastRow);
+        nLastRow = std::min(nLastRow, nEndRow);
+        if (!bHidden)
+        {
+            if (nFirstVisibleRow < 0)
+                nFirstVisibleRow = nRow;
+            if (rKey.second >= 2
+                && rDocument.HasAttrib(nColumn, nRow, nTab, nColumn, nLastRow, nTab,
+                                       HasAttrFlags::Overlapped))
+            {
+                for (SCROW nVisibleRow = nRow; nVisibleRow <= nLastRow; ++nVisibleRow)
+                    addFirstCellBlock(nColumn, nVisibleRow);
+            }
+        }
+        nRow = nLastRow + 1;
+    }
+    if (nFirstVisibleRow >= 0 && rKey.first >= 2
+        && rDocument.HasAttrib(nColumn, nFirstVisibleRow, nTab, nEndColumn, nFirstVisibleRow, nTab,
+                               HasAttrFlags::Overlapped))
+    {
+        for (SCCOL nVisibleColumn = nColumn; nVisibleColumn <= nEndColumn; ++nVisibleColumn)
+        {
+            if (!rDocument.ColHidden(nVisibleColumn, nTab))
+                addFirstCellBlock(nVisibleColumn, nFirstVisibleRow);
+        }
+    }
+    return aBlocks;
 }
 
 void VectorContent::resolveObjects(SheetState& rState)

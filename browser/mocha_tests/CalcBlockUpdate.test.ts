@@ -60,6 +60,27 @@ describe('calcUpdatedBlock', function () {
 		);
 	}
 
+	it('keeps the far blocks that its whole-block part names', function () {
+		// The part draws nothing of its own and only names the far blocks.
+		const held = cool.calcUpdatedBlock(
+			undefined,
+			update(0, 5, [rowPart(0, 5, 'zero')], {
+				version: 5,
+				content: { reachingBlocks: [[0, 0]] },
+			}),
+			5,
+		);
+		nodeassert.deepStrictEqual(held?.reachingBlocks, [[0, 0]]);
+
+		// An update that empties the part names none.
+		const block = cool.calcUpdatedBlock(
+			held,
+			update(5, 6, [], { version: 6, content: {} }),
+			6,
+		);
+		nodeassert.deepStrictEqual(block?.reachingBlocks, []);
+	});
+
 	it('draws the borders first and then the rows in their order', function () {
 		const block = cool.calcUpdatedBlock(
 			undefined,
@@ -340,6 +361,7 @@ describe('calcBlockWithoutCellText', function () {
 				[5, part(5)],
 			]),
 			objects: new Set(),
+			reachingBlocks: [],
 			content: { bounds: { x: 0, y: 0, width: 1, height: 1 }, layers: {} },
 		};
 	}
@@ -401,6 +423,7 @@ describe('calcTextStrips', function () {
 			borders: undefined,
 			rows: new Map(rows),
 			objects: new Set(),
+			reachingBlocks: [],
 			content: { bounds: { x: 0, y: 0, width: 100, height: 100 }, layers: {} },
 		};
 	}
@@ -457,5 +480,36 @@ describe('calcTextStrips', function () {
 			strips.map((strip) => strip.strip),
 			[2],
 		);
+	});
+});
+
+describe('calcReachingBlocks', function () {
+	it('names each far block once, without the held blocks', function () {
+		const reaching = cool.calcReachingBlocks(
+			[
+				{
+					reachingBlocks: [
+						[0, 0],
+						[5, 1],
+					],
+				},
+				{
+					reachingBlocks: [
+						[0, 0],
+						[2, 3],
+						// Between held block rows, but not held itself.
+						[6, 2],
+					],
+				},
+			],
+			[4, 5, 7],
+			[1, 2, 3],
+		);
+
+		nodeassert.deepStrictEqual(reaching, [
+			[0, 0],
+			[2, 3],
+			[6, 2],
+		]);
 	});
 });

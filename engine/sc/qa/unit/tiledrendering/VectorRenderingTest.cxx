@@ -295,6 +295,28 @@ std::vector<std::vector<int>> gridCoverAreas(const boost::property_tree::ptree& 
     return aAreas;
 }
 
+/// The far blocks that the whole-block part of a block names as drawing into it, each as
+/// "row:column".
+std::set<std::string> reachingBlocksOf(const boost::property_tree::ptree& rResponse, int nBlockRow,
+                                       int nBlockColumn)
+{
+    std::set<std::string> aBlocks;
+    for (const auto& rObject : rResponse.get_child("objects"))
+    {
+        if (rObject.second.get<std::string>("kind") != "cells"
+            || rObject.second.get<int>("blockRow") != nBlockRow
+            || rObject.second.get<int>("blockColumn") != nBlockColumn)
+            continue;
+        if (auto oBlocks = rObject.second.get_child_optional("borders.content.reachingBlocks"))
+        {
+            for (const auto& rBlock : *oBlocks)
+                aBlocks.insert(rBlock.second.front().second.get_value<std::string>() + ":"
+                               + rBlock.second.back().second.get_value<std::string>());
+        }
+    }
+    return aBlocks;
+}
+
 int blockCount(const boost::property_tree::ptree& rResponse)
 {
     int nCount = 0;
@@ -1390,6 +1412,42 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstColumnEnds
         pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0,0:1");
     CPPUNIT_ASSERT(cellTextAt(aResponse, nLastColumn, 0));
     CPPUNIT_ASSERT(!cellTextAt(aResponse, nLastColumn, 2));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarMergedAreaNamesItsBlock)
+{
+    // A client holds the blocks of its view and one block around it. A merged area whose first
+    // cell is further away is drawn by the block of that cell, so a block that the area reaches
+    // into names that block, and the client asks for it.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    const SCCOL nBlockColumns = sc::VectorContent::constBlockColumns;
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    // A title over four blocks of columns, and an area in column B whose first rows are hidden
+    // up to the third block of rows.
+    const SCROW nLastHiddenRow = 2 * nBlockRows + 20;
+    for (const auto& [nEndColumn, nRow, nEndRow] :
+         { std::tuple<SCCOL, SCROW, SCROW>{ 4 * nBlockColumns - 1, 0, 0 },
+           { 1, 9, nLastHiddenRow + 50 } })
+    {
+        ScCellMergeOption aMerge(nEndColumn == 1 ? 1 : 0, nRow, nEndColumn, nEndRow);
+        aMerge.maTabs.insert(0);
+        pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+    }
+    rDocument.SetRowHidden(9, nLastHiddenRow, 0, true);
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aResponse = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:1,0:2,0:3,2:0,1:0");
+    const std::set<std::string> aFirstBlock{ "0:0" };
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 0, 1).empty());
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reachingBlocksOf(aResponse, 0, 2));
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reachingBlocksOf(aResponse, 0, 3));
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 1, 0).empty());
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reachingBlocksOf(aResponse, 2, 0));
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstCellLayers)

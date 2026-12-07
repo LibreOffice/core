@@ -371,17 +371,21 @@ namespace cool {
 				const ahead: cool.CalcBlockEntry<cool.CalcCellRect>[] = [];
 				// Visible cells of missing blocks, limited to the used area.
 				const waiting: CellRange[] = [];
+				// The held blocks in the view that name far blocks drawing into them. Most views
+				// have none, so the list is made only for the first.
+				let reachedBlocks: cool.CalcBlockEntry<cool.CalcCellRect>[] | undefined;
 				for (const blockRow of heldRows.held) {
 					for (const blockColumn of heldColumns.held) {
 						const key = cool.calcBlockKey(blockRow, blockColumn);
 						keep.add(key);
+						const inView =
+							(blockRow + 1) * blockRows > firstRow &&
+							blockRow * blockRows <= lastRow &&
+							(blockColumn + 1) * blockColumns > firstColumn &&
+							blockColumn * blockColumns <= lastColumn;
 						wanted.push({
 							block: [blockRow, blockColumn],
-							inView:
-								(blockRow + 1) * blockRows > firstRow &&
-								blockRow * blockRows <= lastRow &&
-								(blockColumn + 1) * blockColumns > firstColumn &&
-								blockColumn * blockColumns <= lastColumn,
+							inView,
 							missing: !sheet || !sheet.blocks.has(key),
 							distance: Math.hypot(
 								blockRow + 0.5 - middleRow,
@@ -389,6 +393,8 @@ namespace cool {
 							),
 						});
 						const block = sheet && sheet.blocks.get(key);
+						if (block && inView && block.reachingBlocks.length)
+							(reachedBlocks ??= []).push(block);
 						const placed =
 							sheet && block && blockRow <= lastBlockRow ?
 								manager.placedBlock(sheet, block)
@@ -419,6 +425,32 @@ namespace cool {
 						}
 					}
 				}
+
+				// A block further away that draws a merged area into the view is held and drawn
+				// too. The block of the first cell of an area draws all of it.
+				if (sheet && reachedBlocks)
+					for (const [blockRow, blockColumn] of cool.calcReachingBlocks(
+						reachedBlocks,
+						heldRows.held,
+						heldColumns.held,
+					)) {
+						const key = cool.calcBlockKey(blockRow, blockColumn);
+						if (!keep.has(key)) {
+							keep.add(key);
+							wanted.push({
+								block: [blockRow, blockColumn],
+								inView: true,
+								missing: !sheet.blocks.has(key),
+								distance: Math.hypot(
+									blockRow + 0.5 - middleRow,
+									blockColumn + 0.5 - middleColumn,
+								),
+							});
+						}
+						const block = sheet.blocks.get(key);
+						const placed = block && manager.placedBlock(sheet, block);
+						if (placed) blocks.push(placed);
+					}
 
 				// A block whose objects reach into the view is held too, so an object anchored out
 				// of view is drawn where it paints.

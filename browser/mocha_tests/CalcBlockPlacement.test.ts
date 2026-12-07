@@ -468,6 +468,7 @@ describe('calcPlacedBlock', function () {
 			borders: undefined,
 			rows: new Map([[8, part]]),
 			objects: new Set(),
+			reachingBlocks: [],
 			content: {
 				bounds: { x: [1, 0], y: [8, 0], right: [2, 0], bottom: [9, 0] },
 				layers: {},

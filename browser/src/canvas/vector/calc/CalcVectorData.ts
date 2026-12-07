@@ -59,6 +59,9 @@ namespace cool {
 	export interface CalcBlockPartContent<Rect = CalcVectorRect> {
 		ink?: Rect;
 		layers?: CalcBlockLayers;
+		/// In the part of the whole block: the blocks, as block row and column, two or more
+		/// blocks left of or above it that hold the first cell of a merged area reaching into it.
+		reachingBlocks?: Array<[number, number]>;
 	}
 
 	/// One part of a block, with the version at which it last changed.
@@ -112,6 +115,8 @@ namespace cool {
 		content: CalcBlockContent<Rect>;
 		/// The ids of the objects held from this block.
 		objects: Set<number>;
+		/// The far blocks that draw a merged area into this block, as block row and column.
+		reachingBlocks: Array<[number, number]>;
 	}
 
 	/// The layer is 'back' for an object under the cells, and 'front' or 'internal' for one over.
@@ -343,7 +348,10 @@ namespace cool {
 		}
 		let borders = base ? base.borders : undefined;
 		if (update.borders)
-			borders = update.borders.content.layers ? update.borders : undefined;
+			borders =
+				update.borders.content.layers || update.borders.content.reachingBlocks ?
+					update.borders
+				:	undefined;
 
 		const parts: CalcBlockPart<CalcCellRect>[] = [];
 		if (borders) parts.push(borders);
@@ -379,7 +387,29 @@ namespace cool {
 			content: { bounds: update.bounds, ink, layers },
 			// The objects follow in the answer. A whole block names all of its own.
 			objects: new Set(base ? base.objects : []),
+			reachingBlocks: borders?.content.reachingBlocks ?? [],
 		};
+	}
+
+	/// The far blocks that the given blocks name as drawing into them, each once, leaving out
+	/// the blocks in the held block rows and block columns, which are held anyway.
+	export function calcReachingBlocks(
+		blocks: Array<{ reachingBlocks: Array<[number, number]> }>,
+		heldRows: number[],
+		heldColumns: number[],
+	): Array<[number, number]> {
+		const reaching: Array<[number, number]> = [];
+		const seen = new Set<string>();
+		for (const block of blocks)
+			for (const [blockRow, blockColumn] of block.reachingBlocks) {
+				if (heldRows.includes(blockRow) && heldColumns.includes(blockColumn))
+					continue;
+				const key = calcBlockKey(blockRow, blockColumn);
+				if (seen.has(key)) continue;
+				seen.add(key);
+				reaching.push([blockRow, blockColumn]);
+			}
+		return reaching;
 	}
 
 	/// The block without the stored text of the given cells, which views edit: the edit is drawn

@@ -403,7 +403,14 @@ private:
     /// positions relative to the cells from the origin cell on. The JSON is empty when the layers
     /// draw nothing.
     void writeLayers(const CellPrimitiveLayers& rLayers, SCTAB nTab, SCCOL nOriginColumn,
-                     SCROW nOriginRow, OString& rContent, std::vector<sal_Int32>& rUsedTextStyles);
+                     SCROW nOriginRow, OString& rContent, std::vector<sal_Int32>& rUsedTextStyles,
+                     const std::set<BlockKey>& rReachingBlocks = {});
+    /** The blocks two or more blocks left of or above the given block that hold the first cell
+        of a merged area reaching into it. The block of the first cell draws the whole area, and
+        a client holds only the blocks next to its view, so it asks for these too.
+     */
+    static std::set<BlockKey> reachingBlocks(const ScDocument& rDocument, SCTAB nTab,
+                                             const BlockKey& rKey);
     /// Whether a push since nSince writes the entry of the block.
     static bool isPushed(const BlockState& rBlock, sal_uInt64 nSince);
     /// The version after which a push since nSince writes the parts of the block.
