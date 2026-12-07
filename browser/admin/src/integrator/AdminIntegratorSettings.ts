@@ -39,6 +39,8 @@ interface Window {
 	versionHash?: string;
 	showLeftNav?: boolean;
 	scrollTarget?: string;
+	// True when the page is in its own window, for a document in an editor frame.
+	editorFrame?: boolean;
 	// False when this document is running with another user's document
 	// settings, because they opened it first.
 	userPresetsApplied?: boolean;
@@ -1403,6 +1405,30 @@ class SettingIframe {
 		return this._viewSetting;
 	}
 
+	public addDialogButtons(): void {
+		const bar = document.createElement('div');
+		bar.id = 'settings-dialog-buttons';
+		const addButton = (id: string, text: string, action: () => void) => {
+			const button = document.createElement('button');
+			button.id = id;
+			button.textContent = text;
+			button.addEventListener('click', action);
+			bar.appendChild(button);
+		};
+		const close = (state: string) =>
+			(window.parent as any).postMobileMessage('SETTINGSCLOSED' + state);
+		addButton('settings-dialog-cancel', _('Cancel'), () => close(''));
+		addButton('settings-dialog-save', _('Save'), () => {
+			this.saveAll().then(() => close(' saved'));
+		});
+		document.body.appendChild(bar);
+
+		// The page takes the height that the buttons leave, so its parts scroll
+		// above them.
+		const page = document.getElementById('settingIframe');
+		if (page) page.style.height = `calc(100vh - ${bar.offsetHeight}px)`;
+	}
+
 	public async saveAll(): Promise<SaveAllResult> {
 		await this._initialLoad;
 
@@ -1591,6 +1617,7 @@ class SettingIframe {
 			read('disableAiSettings', 'disable_ai_settings') === 'true';
 		window.showLeftNav = read('showLeftNav', 'show_left_nav') === 'true';
 		window.scrollTarget = read('scrollTarget', 'scroll_target');
+		window.editorFrame = read('editorFrame', 'editor_frame') === 'true';
 		// Absent means yes: a host that does not send it is one where the
 		// question does not arise.
 		window.userPresetsApplied =
@@ -6034,8 +6061,9 @@ class SettingIframe {
 			}
 		}
 
-		// Document Signing and Zotero
-		if (isUserConfig) {
+		// Document Signing and Zotero. A document in an editor frame uses none of
+		// these settings.
+		if (isUserConfig && !window.editorFrame) {
 			if (!data) {
 				// On the Windows and macOS apps, signing uses the native
 				// certificate store, so the Document Signing section is not
@@ -6059,7 +6087,7 @@ class SettingIframe {
 		}
 
 		// Version History (the Qt app's local version store)
-		if (isUserConfig && isQtApp) {
+		if (isUserConfig && isQtApp && !window.editorFrame) {
 			if (!data) {
 				this._versionStoreSection = this.createEmptySection(
 					this._versionStoreSection,
@@ -6639,6 +6667,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		initTranslationStr();
 		window.settingIframe = new SettingIframe();
 		window.settingIframe.init();
+		if (window.editorFrame) window.settingIframe.addDialogButtons();
 		const postHeight = () => {
 			window.parent.postMessage(
 				JSON.stringify({

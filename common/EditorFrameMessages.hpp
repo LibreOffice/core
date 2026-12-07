@@ -29,12 +29,12 @@ namespace EditorFrameMessages
 {
 /// Allowed app commands from the editor page.
 inline constexpr std::string_view ALLOWED_APP_COMMANDS[] = {
-    "BYE",                 "CLOSE_CANCELLED", "CLOSE_WINDOW",  "COMMANDRESULT",
-    "COMMANDSTATECHANGED", "FOCUSIFHWKBD",    "FONTPICKER",    "HULLO",
-    "HYPERLINK",           "LICENSE",         "PRINT",         "REMOTEBOOTSTRAPFAILED",
-    "REMOTEUNSAVED",       "SAVECOMPLETED",   "SAVEFAILED",    "SAVESTARTED",
-    "SETDARKMODE",         "SYNCSETTINGS",    "TEXTCLIPBOARD", "WELCOME",
-    "switchToServerMode",
+    "BYE",                   "CLOSE_CANCELLED",    "CLOSE_WINDOW",  "COMMANDRESULT",
+    "COMMANDSTATECHANGED",   "FOCUSIFHWKBD",       "FONTPICKER",    "HULLO",
+    "HYPERLINK",             "LICENSE",            "OPENSETTINGS",  "PRINT",
+    "REMOTEBOOTSTRAPFAILED", "REMOTEUNSAVED",      "SAVECOMPLETED", "SAVEFAILED",
+    "SAVESTARTED",           "SETDARKMODE",        "SYNCSETTINGS",  "TEXTCLIPBOARD",
+    "WELCOME",               "switchToServerMode",
 };
 
 /// Commands that name a local file or open another document, or let the document read the files
@@ -222,6 +222,35 @@ inline bool isAllowed(const std::string& message)
             == std::end(PASTE_FORMATS))
         {
             LOG_WRN("editor frame: refused: paste of " << mimeType << " is not of a listed format");
+            return false;
+        }
+
+        return true;
+    }
+
+    if (command == "OPENSETTINGS")
+    {
+#if defined(MACOSAPP)
+        // The macOS app has no handler for this command.
+        LOG_WRN("editor frame: refused: OPENSETTINGS is not allowed");
+        return false;
+#endif
+        // The message is the command alone, or the command, one space and the id of a section.
+        // The whole message is checked, because the tokens end at a line break.
+        const std::string_view rest =
+            std::string_view(message).substr(std::min(message.size(), command.size()));
+        const auto isIdChar = [](char c)
+        {
+            return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                   || c == '-' || c == '_';
+        };
+        const bool isId = message.starts_with(command)
+                          && (rest.empty()
+                              || (rest[0] == ' ' && rest.size() <= 65
+                                  && std::all_of(rest.begin() + 1, rest.end(), isIdChar)));
+        if (!isId)
+        {
+            LOG_WRN("editor frame: refused: OPENSETTINGS names no section of the dialog");
             return false;
         }
 

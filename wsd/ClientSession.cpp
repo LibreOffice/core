@@ -3617,7 +3617,19 @@ bool ClientSession::handleUpdateViewSettings(const std::string& firstLine)
     if (std::shared_ptr<DocumentBroker> const docBroker = getDocumentBroker()) {
         DocumentData const * const data = DocumentData::getIfExists(docBroker->getMobileAppDocId());
         if (data == nullptr || data->inEditorFrame) {
-            Poco::JSON::Object::Ptr const stored = getViewSettingsJSON();
+            Poco::JSON::Object::Ptr stored = getViewSettingsJSON();
+#if APP_HAS_SETTINGS_STORE
+            // The stored settings are read again, because the user may have changed them in the
+            // Options dialog since this document was loaded.
+            const Desktop::FileResult vs = Desktop::fetchSettingsFile(
+                "settings/userconfig/viewsetting/viewsetting.json");
+            if (!vs.content.empty()) {
+                Poco::JSON::Object::Ptr current;
+                if (JsonUtil::parseJSON(vs.content, current)) {
+                    stored = current;
+                }
+            }
+#endif
             for (char const * field:
                  {"aiProviderAPIKey", "aiProviderURL", "aiProviderModel", "aiImageProviderAPIKey",
                   "aiImageProviderURL", "aiImageModel"})
