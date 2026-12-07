@@ -44,6 +44,7 @@
 + (NSString *_Nullable)linkTarget:(NSString *_Nonnull)address reveal:(BOOL *_Nonnull)reveal NS_SWIFT_NAME(linkTarget(_:reveal:));
 + (NSString *_Nonnull)failurePageScript:(NSString *_Nonnull)title paragraphs:(NSArray<NSString *> *_Nonnull)paragraphs NS_SWIFT_NAME(failurePageScript(title:paragraphs:));
 + (NSString *_Nonnull)editorPageAccessToken:(NSString *_Nonnull)formUrl form:(NSData *_Nonnull)form NS_SWIFT_NAME(editorPageAccessToken(formUrl:form:));
++ (NSString *_Nonnull)editorPageAccessTokenTtl:(NSString *_Nonnull)formUrl form:(NSData *_Nonnull)form NS_SWIFT_NAME(editorPageAccessTokenTtl(formUrl:form:));
 // The scripts and names of common/EditorFrameScripts.hpp:
 + (NSString *_Nonnull)clientDocumentLoadingRefusalScript NS_SWIFT_NAME(clientDocumentLoadingRefusalScript());
 + (NSString *_Nonnull)serverEditorFormScript NS_SWIFT_NAME(serverEditorFormScript());

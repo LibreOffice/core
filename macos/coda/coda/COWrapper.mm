@@ -695,6 +695,12 @@ void install_filepicker_provider(COKit &rOffice)
     return [NSString stringWithUTF8String:token.c_str()];
 }
 
++ (NSString *)editorPageAccessTokenTtl:(NSString *)formUrl form:(NSData *)form {
+    std::string const body(static_cast<char const *>(form.bytes), form.length);
+    std::string const ttl = EditorFrameForm::accessTokenTtl([formUrl UTF8String], body);
+    return [NSString stringWithUTF8String:ttl.c_str()];
+}
+
 + (NSString *)clientDocumentLoadingRefusalScript {
     return [NSString stringWithUTF8String:EditorFrameScripts::clientDocumentLoadingRefusalScript.c_str()];
 }

@@ -493,7 +493,11 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             } else {
                 let accessToken = COWrapper.editorPageAccessToken(
                     formUrl: editorFormUrl.absoluteString, form: editorForm)
-                self.putCodaPageIn(frameInfo, formUrl: editorFormUrl, accessToken: accessToken)
+                let accessTokenTtl = COWrapper.editorPageAccessTokenTtl(
+                    formUrl: editorFormUrl.absoluteString, form: editorForm)
+                self.putCodaPageIn(
+                    frameInfo, formUrl: editorFormUrl, accessToken: accessToken,
+                    accessTokenTtl: accessTokenTtl)
             }
         }
     }
@@ -850,7 +854,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             return 'refused';
         }
 
-        window.codaRemotePage = { accessToken };
+        window.codaRemotePage = { accessToken, accessTokenTtl };
 
         const codaPage = new DOMParser().parseFromString(codaHtml, 'text/html');
         const scripts = Array.from(codaPage.scripts, (script) => script.getAttribute('src'));
@@ -880,14 +884,19 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return try? String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
     }
 
-    private func putCodaPageIn(_ frameInfo: WKFrameInfo, formUrl: URL, accessToken: String) {
+    private func putCodaPageIn(
+        _ frameInfo: WKFrameInfo, formUrl: URL, accessToken: String, accessTokenTtl: String
+    ) {
         guard let codaHtml = Self.appFile("cool.html") else {
             COWrapper.LOG_ERR("CODA's page was not put in: the app has no cool.html")
             return
         }
 
         let formOrigin = Self.origin(of: formUrl) ?? ""
-        let arguments = ["codaHtml": codaHtml, "accessToken": accessToken, "formOrigin": formOrigin]
+        let arguments = [
+            "codaHtml": codaHtml, "accessToken": accessToken, "accessTokenTtl": accessTokenTtl,
+            "formOrigin": formOrigin,
+        ]
         webView.callAsyncJavaScript(
             Self.putCodaPageInScript,
             arguments: arguments,
