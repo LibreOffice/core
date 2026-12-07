@@ -61,6 +61,17 @@ describe(['tagdesktop'], 'Spreadsheet drawn from vector primitives', function() 
 		return manager().getSheet(0);
 	}
 
+	// The blocks around the view at A1 that wait to be asked for again, or that are still placed
+	// by a shift. The blocks held from where the document opened are far from the view, so a
+	// change names them stale, and they are asked for when the view comes near them.
+	function staleAroundView() {
+		return ['0:0', '0:1', '1:0', '1:1'].filter(function(key) {
+			var block = sheet().blocks.get(key);
+			return !block || sheet().staleBlocks.has(key)
+				|| manager().blockShifts(sheet(), block).length > 0;
+		});
+	}
+
 	// The tiles the browser holds. A vector view drops them all.
 	function tilesHeld() {
 		return win.app.tile.count();
@@ -138,8 +149,8 @@ describe(['tagdesktop'], 'Spreadsheet drawn from vector primitives', function() 
 			// The command takes hundredths of a millimetre: 30 mm is 1701 twips.
 			var columns = win.app.map._docLayer.sheetGeometry.getColumnsGeometry();
 			expect(columns.getElementDataAny(0, 'printtwips').size).to.equal(1701);
-			// The blocks the view shows came built in the push; none waits to be asked for.
-			expect(sheet().staleBlocks.size).to.equal(0);
+			// The blocks around the view came built, and none waits to be asked for.
+			expect(staleAroundView()).to.deep.equal([]);
 			expect(tileRequests()).to.deep.equal([]);
 		});
 	});
@@ -157,9 +168,8 @@ describe(['tagdesktop'], 'Spreadsheet drawn from vector primitives', function() 
 		});
 		helper.processToIdle(win);
 		cy.wrap(null).should(function() {
-			// The shown blocks came rebuilt, so no shift of an older block is kept.
-			expect(sheet().shifts).to.deep.equal([]);
-			expect(sheet().staleBlocks.size).to.equal(0);
+			// The blocks around the view came rebuilt, so none is placed by a shift.
+			expect(staleAroundView()).to.deep.equal([]);
 			expect(tileRequests()).to.deep.equal([]);
 		});
 		calcHelper.selectCellsInRange('E2');

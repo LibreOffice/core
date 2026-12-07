@@ -1145,10 +1145,33 @@ std::vector<VectorContent::BlockRange> VectorContent::shownBlocks(SCTAB nTab) co
         const tools::Rectangle& rArea = rViewData.getKitVisibleArea();
         if (rViewData.CurrentTabForData() != nTab || rArea.IsEmpty())
             continue;
-        aShown.push_back({ rowAt(rDocument, nTab, rArea.Top()) / constBlockRows,
-                           rowAt(rDocument, nTab, rArea.Bottom()) / constBlockRows,
-                           columnAt(rDocument, nTab, rArea.Left()) / constBlockColumns,
-                           columnAt(rDocument, nTab, rArea.Right()) / constBlockColumns });
+        // The client gives its area in tile twips, which round each row and column to whole
+        // pixels, so they drift away from the print twips of the document further down.
+        const Point aTopLeft = rViewData.GetPrintTwipsPosFromTileTwips(rArea.TopLeft());
+        const Point aBottomRight = rViewData.GetPrintTwipsPosFromTileTwips(rArea.BottomRight());
+        // The browser draws from one more block left, right and above, because text overflows
+        // sideways and merged areas reach down.
+        const BlockRange aView{
+            std::max<sal_Int32>(0, rowAt(rDocument, nTab, aTopLeft.Y()) / constBlockRows - 1),
+            rowAt(rDocument, nTab, aBottomRight.Y()) / constBlockRows,
+            std::max<sal_Int32>(0,
+                                columnAt(rDocument, nTab, aTopLeft.X()) / constBlockColumns - 1),
+            columnAt(rDocument, nTab, aBottomRight.X()) / constBlockColumns + 1
+        };
+        aShown.push_back(aView);
+        // Frozen rows and columns stay in view wherever the view scrolls to.
+        const SCCOLROW nFrozenRows = rViewData.GetKitSheetFreezeIndex(false);
+        const SCCOLROW nFrozenColumns = rViewData.GetKitSheetFreezeIndex(true);
+        const sal_Int32 nFrozenBlockRow = (nFrozenRows - 1) / constBlockRows;
+        const sal_Int32 nFrozenBlockColumn = (nFrozenColumns - 1) / constBlockColumns;
+        if (nFrozenRows > 0)
+            aShown.push_back(
+                { 0, nFrozenBlockRow, aView.mnFirstColumn, aView.mnLastColumn });
+        // The browser draws from one more block right of the frozen columns too.
+        if (nFrozenColumns > 0)
+            aShown.push_back({ aView.mnFirstRow, aView.mnLastRow, 0, nFrozenBlockColumn + 1 });
+        if (nFrozenRows > 0 && nFrozenColumns > 0)
+            aShown.push_back({ 0, nFrozenBlockRow, 0, nFrozenBlockColumn + 1 });
     }
     return aShown;
 }
@@ -1163,11 +1186,14 @@ void VectorContent::resolveDirtyBlocks(SheetState& rState)
         if (rBlock.mbDirty && !rBlock.mbStaleSent)
             aDirty.push_back(rKey);
     }
-    // Of many changed blocks only the ones a view shows are built. The others wait for the
-    // clients, which ask for them as their views come to show them.
-    if (aDirty.size() > constEagerBlocks)
+    if (aDirty.empty())
+        return;
+    // Only the changed blocks a view shows are built, so the push that brings them is not held
+    // up by blocks out of view. The others wait for the clients, which ask for them as their
+    // views come near them.
+    const std::vector<BlockRange> aShown = shownBlocks(rState.mnTab);
+    if (!aShown.empty() || aDirty.size() > constEagerBlocks)
     {
-        const std::vector<BlockRange> aShown = shownBlocks(rState.mnTab);
         std::erase_if(aDirty,
                       [&aShown](const BlockKey& rKey)
                       {

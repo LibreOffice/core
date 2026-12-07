@@ -113,9 +113,9 @@ public:
     static constexpr SCCOL constBlockColumns = 16;
     /// The mode the browser asks in.
     static constexpr sal_Int32 constCellPositionsMode = -1;
-    /// The most blocks that changes are built again for at once. When more of the held blocks may
-    /// have changed, as after a column or a row changed size, only the ones a view shows are
-    /// built, and the others are named stale, so each is built again when a client asks for it.
+    /// The most changed blocks built again at once while no view tells what it shows. Otherwise
+    /// only the changed blocks a view shows are built, and the others are named stale, so each is
+    /// built again when a client asks for it.
     static constexpr size_t constEagerBlocks = 16;
     /// The most bytes of compressed block JSON the document keeps, over all its sheets. The JSON
     /// of the blocks used longest ago is dropped beyond it, and such a block is built again when
@@ -335,9 +335,9 @@ private:
     /// Tell the views of the sheets whose cells changed since they were last told.
     void notifyChangedSheets();
 
-    /// Build the blocks that may have changed since the last push again, unless there are more
-    /// of them than constEagerBlocks: then only the blocks a view shows are built, and the others
-    /// wait for a client to ask for them, as the blocks named stale before do.
+    /// Build the blocks a view shows that may have changed since the last push again. The others
+    /// wait for a client to ask for them, as the blocks named stale before do. While no view tells
+    /// what it shows, up to constEagerBlocks changed blocks are built wherever they are.
     void resolveDirtyBlocks(SheetState& rState);
     /// A range of blocks, both ends included.
     struct BlockRange
@@ -353,7 +353,9 @@ private:
                    && rKey.second >= mnFirstColumn && rKey.second <= mnLastColumn;
         }
     };
-    /// The blocks of the sheet that the views show, from the visible areas their clients told.
+    /// The blocks of the sheet that the views show, from the visible areas their clients told:
+    /// those in each area with one more block left, right and above, which the browser draws
+    /// from too, and those of the frozen rows and columns beside the area.
     std::vector<BlockRange> shownBlocks(SCTAB nTab) const;
     /// The row at a position down the sheet, in twips, or the last row for a position past its
     /// end.
