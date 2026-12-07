@@ -869,8 +869,10 @@ void ScDBData::ImportTotalRowParam(ScSubTotalParam& rSubTotalParam,
         SCCOL nCol = rSubTotalParam.nCol1;
         std::vector<std::pair<SCCOL, OUString>> vColLabels;
         std::vector<std::pair<SCCOL, std::unique_ptr<ScTokenArray>>> vColFuncs;
-        for (const auto& rxTableColumn : rAttributesVector)
+        const size_t nColumns = std::min(nEntryCount, rAttributesVector.size());
+        for (size_t i = 0; i < nColumns; ++i)
         {
+            const TableColumnAttributes& rxTableColumn = rAttributesVector[i];
             if (rxTableColumn.maTotalsRowLabel.has_value())
             {
                 OUString aStr = rxTableColumn.maTotalsRowLabel.value();
