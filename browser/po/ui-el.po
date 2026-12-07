@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-11-23 14:20+0000\n"
+"PO-Revision-Date: 2026-12-07 10:55+0000\n"
 "Last-Translator: geonetor <geonetor@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/el/>\n"
-"Language: \n"
+"Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -294,7 +294,7 @@ msgstr "Άδεια"
 #: src/control/Control.Menubar.ts:1373 src/control/Control.Menubar.ts:1450
 #: src/control/Control.NotebookbarWriter.js:691
 msgid "About"
-msgstr "Περί"
+msgstr "Σχετικά με"
 
 #: admin/src/AdminClusterOverview.js:105
 msgid "CPU History"
@@ -474,6 +474,8 @@ msgid ""
 "The alias_groups groups are ignored because the mode is \"first\", not "
 "\"groups\""
 msgstr ""
+"Οι ομάδες alias_groups αγνοούνται επειδή η λειτουργία είναι \"first\", όχι "
+"\"groups\""
 
 #: admin/src/AdminSocketServerAudit.js:61
 #: src/control/Control.ServerAuditDialog.ts:136
@@ -519,7 +521,7 @@ msgstr "Θέλετε σίγουρα να τερματίσετε τον διακ�
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "Προειδοποίηση: τα εγκατεστημένα πακέτα δεν ταιριάζουν"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:484
 msgid "Shared Config URL is missing in initial variables."
@@ -553,14 +555,13 @@ msgid "API key lacks permissions"
 msgstr "Το κλειδί API δεν έχει δικαιώματα"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:734
-#, fuzzy
 msgid ""
 "This AI host is not in the server's allowed AI host list "
 "(ai.allowed_hosts). Ask your administrator to permit it."
 msgstr ""
-"Αυτός ο φιλοξενούμενος AI δεν βρίσκεται στη λίστα επιτρεπόμενων "
-"φιλοξενούμενων του διακομιστή (lok_allow.host). Ζητήστε από τον διαχειριστή "
-"σας να τον επιτρέψει."
+"Αυτός ο οικοδεσπότης AI δεν βρίσκεται στη λίστα επιτρεπόμενων οικοδεσποτών "
+"AI του διακομιστή (ai.allowed_hosts). Ζητήστε από τον διαχειριστή σας να τον "
+"επιτρέψει."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:736
 #: src/control/Control.AIChatSidebar.ts:2929
@@ -922,15 +923,15 @@ msgstr "Σφάλμα κατά την ανάγνωση του αρχείου"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1668
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "Το αρχείο δεν είναι αρχείο JSON. Επιλέξτε ένα αρχείο .json."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1672
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "Το αρχείο είναι μεγαλύτερο από 512 KB."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1684
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "Το αρχείο δεν είναι λίστα παρόχου cloud."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1694
 msgid "Autotext"
@@ -1023,17 +1024,20 @@ msgstr "Πολιτική Ασφαλείας Μεταφόρτωσης"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1765
 msgid "Cloud providers"
-msgstr ""
+msgstr "Παροχείς cloud"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1767
 msgid ""
 "Upload a file (.json) with the labels and logos of more cloud providers. "
 "The desktop app adds these providers to the ones that it already offers."
 msgstr ""
+"Ανεβάστε ένα αρχείο (.json) με τις ετικέτες και τα λογότυπα περισσότερων "
+"παρόχων cloud. Η εφαρμογή για υπολογιστές προσθέτει αυτούς τους παρόχους σε "
+"αυτούς που ήδη προσφέρει."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1773
 msgid "Upload Cloud Providers"
-msgstr ""
+msgstr "Μεταφόρτωση παρόχων Cloud"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1870
 msgid "Settings are only available to signed-in users."
@@ -1213,56 +1217,64 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Ιστορικό Εκδόσεων"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3468
 msgid ""
 "Copies of your documents are kept on this computer as you save, so you can "
 "go back to an earlier version."
 msgstr ""
+"Αντίγραφα των εγγράφων σας κρατούνται σε αυτόν τον υπολογιστή καθώς τα "
+"αποθηκεύετε, ώστε να μπορείτε να επιστρέψετε σε μια προηγούμενη έκδοση."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3478
 msgid "Keep versions of my documents"
-msgstr ""
+msgstr "Διατήρηση εκδόσεων των εγγράφων μου"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 msgid "Maximum versions per document"
-msgstr ""
+msgstr "Μέγιστος αριθμός εκδόσεων ανά έγγραφο"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3509
 msgid "Minutes between kept versions"
-msgstr ""
+msgstr "Λεπτά μεταξύ των διατηρημένων εκδόσεων"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3514
 msgid "Maximum document size to version (MB)"
-msgstr ""
+msgstr "Μέγιστο μέγεθος εγγράφου ανά έκδοση (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3521
 msgid "Maximum storage for versions (MB)"
-msgstr ""
+msgstr "Μέγιστη χωρητικότητα αποθήκευσης γιαεκδόσεις (MB)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3533
 #: src/control/Control.VersionHistory.js:199
 msgid "in use for all documents."
-msgstr ""
+msgstr "σε χρήση για όλα τα έγγραφα."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3541
 msgid "Delete all versions"
-msgstr ""
+msgstr "Διαγραφή όλων των εκδόσεων"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3542
 msgid "Delete all kept versions of all documents from this computer"
 msgstr ""
+"Διαγράψτε όλες τις αποθηκευμένες εκδόσεις όλων των εγγράφων από αυτόν τον "
+"υπολογιστή"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3546
 msgid "Delete all kept versions of all documents from this computer?"
 msgstr ""
+"Να διαγραφούν όλες οι κρατημένες εκδόσεις όλων των εγγράφων από αυτόν τον "
+"υπολογιστή;"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3611
 msgid ""
 "The new storage limit is below the storage in use. At least %1 of kept "
 "versions will be deleted. Continue?"
 msgstr ""
+"Το νέο όριο αποθήκευσης είναι κάτω από την αποθήκευση που χρησιμοποιείται. "
+"Τουλάχιστον το %1 των διατηρημένων εκδόσεων θα διαγραφεί. Να συνεχίσετε;"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3636
 #: admin/src/integrator/AdminIntegratorSettings.ts:6036
@@ -1476,7 +1488,6 @@ msgid "Server URL"
 msgstr "URL διακομιστή"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5071
-#, fuzzy
 msgid "Username"
 msgstr "Όνομα χρήστη"
 
@@ -1539,9 +1550,8 @@ msgid "Short"
 msgstr "Σύντομο"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5151
-#, fuzzy
 msgid "Long"
-msgstr "Σύνδεση"
+msgstr "Μακρύς"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5152
 msgid "Long, with an example"
@@ -1592,9 +1602,8 @@ msgid "Style checks (German only)"
 msgstr "Έλεγχοι στυλ (μόνο Γερμανικά)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5332
-#, fuzzy
 msgid "Translation"
-msgstr "Μετάβαση"
+msgstr "Μετάφραση"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5336
 msgid ""
@@ -1838,9 +1847,8 @@ msgstr "EPUB (.epub)"
 
 #: src/app/ExportFormats.ts:65 src/control/Control.Menubar.ts:144
 #: src/control/Control.NotebookbarBuilder.js:430
-#, fuzzy
 msgid "ODF master document (.odm)"
-msgstr "Έγγραφο κειμένου ODF (.odt)"
+msgstr "Κύριο έγγραφο ODF (.odm)"
 
 #: src/app/ExportFormats.ts:66 src/app/ExportFormats.ts:78
 #: src/control/Control.Menubar.ts:145
@@ -1962,9 +1970,8 @@ msgid "Center"
 msgstr "Κέντρο"
 
 #: src/app/HandleGroups.ts:1974 src/app/HandleGroups.ts:2115
-#, fuzzy
 msgid "Right"
-msgstr "Φωτεινό"
+msgstr "Δεξιά"
 
 #: src/app/HandleGroups.ts:1975
 msgid "Bottom Left"
@@ -1980,7 +1987,7 @@ msgstr "Κάτω δεξιά"
 
 #: src/app/HandleGroups.ts:2068
 msgid "Connector Entry Point"
-msgstr ""
+msgstr "Σημείο εισόδου σύνδεσης"
 
 #: src/app/HandleGroups.ts:2116
 msgid "Up"
@@ -1988,69 +1995,69 @@ msgstr "Επάνω"
 
 #: src/app/HandleGroups.ts:2117
 msgid "Down"
-msgstr ""
+msgstr "Κάτω"
 
 #: src/app/HandleGroups.ts:2122
 msgid "Anchor"
-msgstr ""
+msgstr "Άγκυρα"
 
 #: src/app/HandleGroups.ts:2163
 msgid "Default connector entry points cannot be edited."
 msgstr ""
+"Δεν είναι δυνατή η επεξεργασία των προεπιλεγμένων σημείων εισόδου σύνδεσης."
 
 #: src/app/HandleGroups.ts:2452 src/app/HandleGroups.ts:3679
 #: src/control/jsdialog/Definitions.Menu.ts:2500
 msgid "Add Point"
-msgstr ""
+msgstr "Προσθήκη σημείου"
 
 #: src/app/HandleGroups.ts:3022
-#, fuzzy
 msgid "Point"
-msgstr "Εκτύπωση"
+msgstr "Σημείο"
 
 #: src/app/HandleGroups.ts:3034
 msgid "To Line"
-msgstr ""
+msgstr "Σε γραμμή"
 
 #: src/app/HandleGroups.ts:3034
 msgid "To Curve"
-msgstr ""
+msgstr "Σε καμπύλη"
 
 #: src/app/HandleGroups.ts:3041
 msgid "Corner Point"
-msgstr ""
+msgstr "Γωνιακό σημείο"
 
 #: src/app/HandleGroups.ts:3048
 msgid "Smooth Transition"
-msgstr ""
+msgstr "Ομαλή μετάβαση"
 
 #: src/app/HandleGroups.ts:3055
 msgid "Symmetric Transition"
-msgstr ""
+msgstr "Συμμετρική μετάβαση"
 
 #: src/app/HandleGroups.ts:3064
 msgid "Split Path"
-msgstr ""
+msgstr "Διαχωρισμένη διαδρομή"
 
 #: src/app/HandleGroups.ts:3678
 msgid "Motion Path"
-msgstr ""
+msgstr "Διαδρομή κίνησης"
 
 #: src/app/HandleGroups.ts:3684
 msgid "Open Path"
-msgstr ""
+msgstr "Άνοιγμα διαδρομής"
 
 #: src/app/HandleGroups.ts:3684 src/control/jsdialog/Definitions.Menu.ts:2513
 msgid "Close Path"
-msgstr ""
+msgstr "Κλείσιμο διαδρομής"
 
 #: src/app/HandleGroups.ts:3691 src/control/jsdialog/Definitions.Menu.ts:2522
 msgid "Simplify Curves"
-msgstr ""
+msgstr "Απλοποιήστε τις καμπύλες"
 
 #: src/app/HandleGroups.ts:3697 src/control/jsdialog/Definitions.Menu.ts:2527
 msgid "Simplify All"
-msgstr ""
+msgstr "Απλοποίηση όλων"
 
 #: src/app/LOUtil.ts:1556
 msgid "{0} website, opens in new tab"
@@ -2099,60 +2106,62 @@ msgstr "Διπλότυπο στυλ"
 #: src/app/Util.ts:319
 msgid "%n year"
 msgid_plural "%n years"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "% έτος"
+msgstr[1] "% έτη"
 
 #: src/app/Util.ts:321
 msgid "%n day"
 msgid_plural "%n days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n ημέρα"
+msgstr[1] "%n ημέρες"
 
 #: src/app/Util.ts:322
 msgid "%n hour"
 msgid_plural "%n hours"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n ώρα"
+msgstr[1] "%n ώρες"
 
 #: src/app/Util.ts:325
 msgid "%n minute"
 msgid_plural "%n minutes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n λεπτό"
+msgstr[1] "%n λεπτά"
 
 #: src/app/Util.ts:339
 msgid "less than a minute"
-msgstr ""
+msgstr "λιγότερο από ένα λεπτό"
 
 #: src/control/VideoBackgroundDialog.ts:24
 msgid "Clouds"
-msgstr ""
+msgstr "Σύννεφα"
 
 #: src/control/VideoBackgroundDialog.ts:25
 msgid "Clouds at dusk"
-msgstr ""
+msgstr "Σύννεφα το σούρουπο"
 
 #: src/control/VideoBackgroundDialog.ts:26
 msgid "Bokeh"
-msgstr ""
+msgstr "Bokeh"
 
 #: src/control/VideoBackgroundDialog.ts:72
 #: src/control/VideoBackgroundDialog.ts:83
 #: src/control/Control.NotebookbarImpress.js:2112
 msgid "Background Video"
-msgstr ""
+msgstr "Βίντεο φόντου"
 
 #: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
 msgstr ""
+"Όλες οι διαφάνειες που χρησιμοποιούν αυτήν την κύρια διαφάνεια λαμβάνουν "
+"αυτό το βίντεο."
 
 #: src/control/VideoBackgroundDialog.ts:111
 msgid "Choose Your Own Video..."
-msgstr ""
+msgstr "Επιλέξτε το δικό σας βίντεο..."
 
 #: src/control/VideoBackgroundDialog.ts:117
 msgid "Apply"
-msgstr ""
+msgstr "Εφαρμογή"
 
 #: src/canvas/sections/CommentListSection.ts:2323
 #: src/canvas/sections/CommentListSection.ts:2336
@@ -2203,9 +2212,8 @@ msgid "Reply"
 msgstr "Απάντηση"
 
 #: src/canvas/sections/CommentSection.ts:345
-#, fuzzy
 msgid "comment"
-msgstr "Σχόλιο"
+msgstr "σχόλιο"
 
 #: src/canvas/sections/CommentSection.ts:576
 msgid "Press Ctrl + Enter to post"
@@ -2213,7 +2221,7 @@ msgstr "Πατήστε Ctrl + Enter για να δημοσιεύσετε"
 
 #: src/canvas/sections/CommentSection.ts:594
 msgid "Reply to {0}"
-msgstr ""
+msgstr "Απάντηση σε {0}"
 
 #: src/canvas/sections/CommentSection.ts:664
 #: src/canvas/sections/CommentSection.ts:665
@@ -2291,7 +2299,7 @@ msgstr "Εμφάνιση στον περιηγητή"
 
 #: src/canvas/sections/CommentSection.ts:1828
 msgid "Press Ctrl + Enter to post, or %1 to discard"
-msgstr ""
+msgstr "Πατήστε Ctrl + Enter για ανάρτηση ή %1 για απόρριψη"
 
 #: src/canvas/sections/CommentSection.ts:1857
 #: src/canvas/sections/CommentSection.ts:1862
@@ -2329,11 +2337,11 @@ msgstr "Το έγγραφο περιέχει βίντεο που δεν υποσ
 
 #: src/canvas/sections/SelectionSection.ts:2288
 msgid "Waiting for redo..."
-msgstr ""
+msgstr "Αναμονή για επανεκτέλεση..."
 
 #: src/canvas/sections/SelectionSection.ts:2289
 msgid "Waiting for undo..."
-msgstr ""
+msgstr "Αναμονή για αναίρεση..."
 
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
@@ -2352,7 +2360,7 @@ msgstr "Αφαίρεση συνδέσμου"
 
 #: src/canvas/sections/GroupButtonSection.ts:63
 msgid "Edit Diagram"
-msgstr ""
+msgstr "Επεξεργασία διαγράμματος"
 
 #: src/canvas/sections/FormFieldButton.ts:106
 msgid "Unfold"
@@ -2486,7 +2494,7 @@ msgstr "Καθημερινό"
 #. TRANSLATORS: such as "Formal" or a name that the user typed
 #: src/control/Control.AIChatSidebar.ts:352
 msgid "{0} tone"
-msgstr ""
+msgstr "{0} τόνος"
 
 #: src/control/Control.AIChatSidebar.ts:468
 msgid "Best"
@@ -2548,43 +2556,43 @@ msgstr "Νέα συνομιλία"
 
 #: src/control/Control.AIChatSidebar.ts:803
 msgid "What would you like to do with this spreadsheet?"
-msgstr ""
+msgstr "Τι θα θέλατε να κάνετε με αυτό το φύλλο εργασίας;"
 
 #: src/control/Control.AIChatSidebar.ts:805
 msgid "What would you like to do with this presentation?"
-msgstr ""
+msgstr "Τι θα θέλατε να κάνετε με αυτή την παρουσίαση;"
 
 #: src/control/Control.AIChatSidebar.ts:807
 msgid "What would you like to do with this drawing?"
-msgstr ""
+msgstr "Τι θα θέλατε να κάνετε με αυτό το σχέδιο?"
 
 #: src/control/Control.AIChatSidebar.ts:809
 msgid "What would you like to do with this document?"
-msgstr ""
+msgstr "Τι θα θέλατε να κάνετε με αυτό το έγγραφο?"
 
 #: src/control/Control.AIChatSidebar.ts:836
 msgid "Good morning, {0}"
-msgstr ""
+msgstr "Καλημέρα, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:837
 msgid "Good morning"
-msgstr ""
+msgstr "Καλημέρα"
 
 #: src/control/Control.AIChatSidebar.ts:839
 msgid "Good afternoon, {0}"
-msgstr ""
+msgstr "Καλό απόγευμα, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:840
 msgid "Good afternoon"
-msgstr ""
+msgstr "Καλό απόγευμα"
 
 #: src/control/Control.AIChatSidebar.ts:842
 msgid "Good evening, {0}"
-msgstr ""
+msgstr "Καλησπέρα, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:843
 msgid "Good evening"
-msgstr ""
+msgstr "Καλησπέρα"
 
 #: src/control/Control.AIChatSidebar.ts:894
 #: src/control/Control.AIChatSidebar.ts:2964
@@ -2634,7 +2642,7 @@ msgstr "Χρησιμοποιώντας επιλεγμένο κείμενο ως 
 
 #: src/control/Control.AIChatSidebar.ts:1086
 msgid "Ask AI, or type / for a saved prompt..."
-msgstr ""
+msgstr "Ρώτησε την AI, ή πληκτρολόγησε / για μια αποθηκευμένη προτροπή..."
 
 #: src/control/Control.AIChatSidebar.ts:1089
 msgid "Message input"
@@ -2650,7 +2658,6 @@ msgstr "Αποστολή μηνύματος"
 
 #: src/control/Control.AIChatSidebar.ts:1129
 #: src/control/Control.AIChatSidebar.ts:1142
-#, fuzzy
 msgid "Set Tone"
 msgstr "Ορισμός τόνου"
 
@@ -2717,64 +2724,67 @@ msgstr "Εναλλαγή emoji"
 
 #: src/control/Control.AIChatSidebar.ts:1313
 msgid "Add Prompts"
-msgstr ""
+msgstr "Προσθήκη προτροπών"
 
 #: src/control/Control.AIChatSidebar.ts:1316
 msgid "Saved prompts"
-msgstr ""
+msgstr "Αποθηκευμένες προτροπές"
 
 #: src/control/Control.AIChatSidebar.ts:1345
 msgid "My prompts"
-msgstr ""
+msgstr "Οι προτροπές μου"
 
 #: src/control/Control.AIChatSidebar.ts:1354
 msgid "Type / in the message box to run a prompt."
-msgstr ""
+msgstr "Πληκτρολογήστε / στο πλαίσιο μηνύματος για να εκτελέσετε μια προτροπή."
 
 #: src/control/Control.AIChatSidebar.ts:1363
 msgid "Run prompt {0}"
-msgstr ""
+msgstr "Εκτέλεση προτροπής {0}"
 
 #: src/control/Control.AIChatSidebar.ts:1368
 #: src/control/Control.AIChatSidebar.ts:1369
 #: src/control/Control.AIChatSidebar.ts:1424
 msgid "Edit prompt"
-msgstr ""
+msgstr "Επεξεργασία προτροπής"
 
 #: src/control/Control.AIChatSidebar.ts:1385
 msgid ""
 "Save instructions you use often and run them on the selected text. Type / "
 "in the message box to run a prompt."
 msgstr ""
+"Αποθηκεύστε τις οδηγίες που χρησιμοποιείτε συχνά και εκτελέστε τις στο "
+"επιλεγμένο κείμενο. Πληκτρολογήστε / στο πλαίσιο μηνύματος για να εκτελέσετε "
+"μια εντολή."
 
 #: src/control/Control.AIChatSidebar.ts:1394
 #: src/control/Control.AIChatSidebar.ts:1768
 msgid "+ Add a prompt"
-msgstr ""
+msgstr "+ Προσθήκη προτροπής"
 
 #: src/control/Control.AIChatSidebar.ts:1398
 #: src/control/Control.AIChatSidebar.ts:1771
 msgid "Add a prompt"
-msgstr ""
+msgstr "Προσθέστε μια προτροπή"
 
 #: src/control/Control.AIChatSidebar.ts:1418
 msgid "Back to prompts"
-msgstr ""
+msgstr "Επιστροφή στις προτροπές"
 
 #: src/control/Control.AIChatSidebar.ts:1424
 msgid "New prompt"
-msgstr ""
+msgstr "Νέα προτροπή"
 
 #: src/control/Control.AIChatSidebar.ts:1434
 #: src/control/Control.AIChatSidebar.ts:1519
 #: src/control/Control.AIChatSidebar.ts:1545
 msgid "Delete prompt"
-msgstr ""
+msgstr "Διαγραφή προτροπής"
 
 #: src/control/Control.AIChatSidebar.ts:1449
 #: src/control/Control.AIChatSidebar.ts:1451
 msgid "Save prompt"
-msgstr ""
+msgstr "Αποθήκευση προτροπής"
 
 #: src/control/Control.AIChatSidebar.ts:1469
 #: src/control/backstage/HomeView.tsx:75
@@ -2787,34 +2797,35 @@ msgstr "Όνομα"
 
 #: src/control/Control.AIChatSidebar.ts:1476
 msgid "e.g. Meeting minutes"
-msgstr ""
+msgstr "π.χ. Πρακτικά συνεδρίασης"
 
 #: src/control/Control.AIChatSidebar.ts:1478
 msgid "Prompt name"
-msgstr ""
+msgstr "Όνομα προτροπής"
 
 #: src/control/Control.AIChatSidebar.ts:1483
 msgid "What should AI do with the selected text?"
-msgstr ""
+msgstr "Τι πρέπει να κάνει η AI με το επιλεγμένο κείμενο?"
 
 #: src/control/Control.AIChatSidebar.ts:1491
 msgid ""
 "Turn the selected notes into meeting minutes with decisions and action "
 "items."
 msgstr ""
+"Μετατρέψτε τις επιλεγμένες σημειώσεις σε λεπτά συνάντησης με αποφάσεις και "
+"αντικείμενα δράσης."
 
 #: src/control/Control.AIChatSidebar.ts:1495
 msgid "Prompt instruction"
-msgstr ""
+msgstr "Οδηγία προτροπής"
 
 #: src/control/Control.AIChatSidebar.ts:1514
-#, fuzzy
 msgid "Delete prompt confirmation"
-msgstr "Διαγραφή επιβεβαίωσης τόνου"
+msgstr "Διαγραφή επιβεβαίωσης προτροπής"
 
 #: src/control/Control.AIChatSidebar.ts:1525
 msgid "The prompt \"{0}\" will be deleted."
-msgstr ""
+msgstr "Η προτροπή \"{0}\" θα διαγραφεί."
 
 #: src/control/Control.AIChatSidebar.ts:1538
 #: src/control/Control.AIChatSidebar.ts:2243
@@ -2822,17 +2833,16 @@ msgid "Cancel delete"
 msgstr "Ακύρωση διαγραφής"
 
 #: src/control/Control.AIChatSidebar.ts:1634
-#, fuzzy
 msgid "You have reached the maximum of {0} saved prompts."
-msgstr "Έχετε φτάσει στο μέγιστο των {0} προσαρμοσμένων τόνων."
+msgstr "Έχετε φτάσει στο μέγιστο των {0} προσαρμοσμένων προτροπών."
 
 #: src/control/Control.AIChatSidebar.ts:1752
 msgid "No saved prompt matches this name."
-msgstr ""
+msgstr "Καμία αποθηκευμένη προτροπή δεν ταιριάζει με αυτό το όνομα."
 
 #: src/control/Control.AIChatSidebar.ts:1753
 msgid "You have no saved prompts yet."
-msgstr ""
+msgstr "Δεν έχετε ακόμα αποθηκευμένες προτροπές."
 
 #: src/control/Control.AIChatSidebar.ts:2060
 msgid "Use icon"
@@ -3317,21 +3327,20 @@ msgstr "Απόρριψη ενέργειας"
 
 #: src/control/Control.AIChatSidebar.ts:3523
 #: src/control/CrashReportPrompt.ts:98
-#, fuzzy
 msgid "Send"
-msgstr "Απεστάλησαν"
+msgstr "Αποστολή"
 
 #: src/control/Control.AIChatSidebar.ts:3525
 msgid "Send these cells"
-msgstr ""
+msgstr "Στείλτε αυτά τα κελιά"
 
 #: src/control/Control.AIChatSidebar.ts:3531
 msgid "Do not send these cells"
-msgstr ""
+msgstr "Μην στέλνετε αυτά τα κελιά"
 
 #: src/control/Control.AIChatSidebar.ts:3548
 msgid "Nothing was sent."
-msgstr ""
+msgstr "Τίποτα δεν στάλθηκε."
 
 #: src/control/Control.AIChatSidebar.ts:3571
 msgid "Applying changes..."
@@ -3449,11 +3458,11 @@ msgstr "Διαγνώστε σφάλμα τύπου στο"
 
 #: src/control/Control.AIChatSidebar.ts:4598
 msgid "To diagnose the error in %1, these cells will be sent to %2:"
-msgstr ""
+msgstr "Για τη διάγνωση του σφάλματος στο %1, αυτά τα κελιά θα σταλούν στο %2:"
 
 #: src/control/Control.AIChatSidebar.ts:4604
 msgid "Do you want to send them?"
-msgstr ""
+msgstr "Θέλετε να τα στείλετε;"
 
 #: src/control/Control.AIChatSidebar.ts:4624
 msgid "I have a formula error in my spreadsheet."
@@ -3463,7 +3472,7 @@ msgstr "Έχω ένα σφάλμα τύπου στο υπολογιστικό μ
 #. TRANSLATORS: B5, {1} the name of its sheet
 #: src/control/Control.AIChatSidebar.ts:4628
 msgid "Cell {0} (Sheet: {1}) contains:"
-msgstr ""
+msgstr "Το κελί {0} (Φύλλο: {1}) περιέχει:"
 
 #: src/control/Control.AIChatSidebar.ts:4633
 #: src/control/Control.FormulaBarJSDialog.js:116
@@ -3481,7 +3490,7 @@ msgstr "Αναφερόμενα κελιά"
 #. TRANSLATORS: as #DIV/0!
 #: src/control/Control.AIChatSidebar.ts:4645
 msgid "Please diagnose why this formula produces the {0} error."
-msgstr "Παρακαλώ διαγνώστε γιατί αυτή η φόρμουλα παράγει το {0} λάθος"
+msgstr "Παρακαλώ διαγνώστε γιατί αυτή η φόρμουλα παράγει το λάθος {0}."
 
 #: src/control/Control.AIChatSidebar.ts:4649
 msgid "Explain the root cause and suggest how to fix it."
@@ -3497,11 +3506,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4669
 msgid "only the cells with errors"
-msgstr ""
+msgstr "μόνο τα κελιά με σφάλματα"
 
 #: src/control/Control.AIChatSidebar.ts:4676
 msgid "another file, its name only"
-msgstr ""
+msgstr "άλλο αρχείο, μόνο το όνομά του"
 
 #: src/control/Control.AIChatSidebar.ts:4706
 msgid "formula"
@@ -3614,6 +3623,8 @@ msgid ""
 "The table shows what each cell displays. The \"Formulas:\" list below it "
 "gives the formula of each cell that has one."
 msgstr ""
+"Ο πίνακας δείχνει τι εμφανίζει κάθε κελί. Η λίστα \"Τύποι:\" παρακάτω δίνει "
+"τον τύπο κάθε κελιού που έχει ένα."
 
 #: src/control/Control.AIChatSidebar.ts:4930
 msgid ""
@@ -3885,7 +3896,7 @@ msgstr "Πρόοδος καθαρισμού"
 
 #: src/control/Control.CleanupSidebar.ts:913
 msgid "Stop Cleanup"
-msgstr ""
+msgstr "Διακοπή εκκαθάρισης"
 
 #: src/control/Control.CleanupSidebar.ts:934
 msgid "Scan presentation"
@@ -4045,7 +4056,7 @@ msgstr "Εγκατάλειψη"
 
 #: src/control/Control.BackstageView.ts:349
 msgid "Start something new, or continue where you left off."
-msgstr ""
+msgstr "Ξεκινήστε κάτι νέο ή συνεχίστε από εκεί που σταματήσατε."
 
 #: src/control/Control.BackstageView.ts:382
 #: src/control/jsdialog/Widget.ColorPicker.ts:485
@@ -4057,18 +4068,22 @@ msgid ""
 "Close the windows and documents of this account before you change its "
 "address."
 msgstr ""
+"Κλείστε τα παράθυρα και τα έγγραφα αυτού του λογαριασμού πριν αλλάξετε τη "
+"διεύθυνσή του."
 
 #: src/control/Control.BackstageView.ts:811
 msgid "Close the windows and documents of this account before you remove it."
 msgstr ""
+"Κλείστε τα παράθυρα και τα έγγραφα αυτού του λογαριασμού πριν τον "
+"καταργήσετε."
 
 #: src/control/Control.BackstageView.ts:965
 msgid "Template removed from favorites"
-msgstr ""
+msgstr "Το πρότυπο αφαιρέθηκε από τα αγαπημένα"
 
 #: src/control/Control.BackstageView.ts:966
 msgid "Template added to favorites"
-msgstr ""
+msgstr "Το πρότυπο προστέθηκε στα αγαπημένα"
 
 #: src/control/Control.BackstageView.ts:1302
 msgid "Document Info"
@@ -4080,7 +4095,7 @@ msgstr "Προβολή ιδιοτήτων και πληροφοριών εγγρ
 
 #: src/control/Control.BackstageView.ts:1333
 msgid "Master document, a document per chapter"
-msgstr ""
+msgstr "Κύριο έγγραφο, ένα έγγραφο ανά κεφάλαιο"
 
 #: src/control/Control.BackstageView.ts:1340
 msgid "Export Document"
@@ -4170,7 +4185,6 @@ msgid "Back to document"
 msgstr "Επιστροφή στο έγγραφο"
 
 #: src/control/backstage/HomeView.tsx:57 src/control/backstage/HomeView.tsx:60
-#, fuzzy
 msgid "More templates"
 msgstr "Περισσότερα πρότυπα"
 
@@ -4180,15 +4194,15 @@ msgstr "Τροποποιημένη ημερομηνία"
 
 #: src/control/backstage/TemplatesView.tsx:108
 msgid "Remove from favorites"
-msgstr ""
+msgstr "Αφαίρεση από τα αγαπημένα"
 
 #: src/control/backstage/TemplatesView.tsx:108
 msgid "Add to favorites"
-msgstr ""
+msgstr "Προσθήκη στα αγαπημένα"
 
 #: src/control/backstage/TemplatesView.tsx:139
 msgid "Templates"
-msgstr ""
+msgstr "Πρότυπα"
 
 #: src/control/backstage/TemplatesView.tsx:143
 msgid "Search templates"
@@ -4202,11 +4216,11 @@ msgstr "Όλα"
 
 #: src/control/backstage/TemplatesView.tsx:247
 msgid "Built-in templates"
-msgstr ""
+msgstr "Ενσωματωμένα πρότυπα"
 
 #: src/control/backstage/TemplatesView.tsx:271
 msgid "From %1"
-msgstr ""
+msgstr "Από %1"
 
 #: src/control/backstage/TemplatesView.tsx:314
 #: src/control/backstage/MyTemplatesView.tsx:211
@@ -4216,39 +4230,37 @@ msgstr "Δεν υπάρχουν πρότυπα που να ταιριάζουν 
 #: src/control/backstage/TemplatesView.tsx:315
 #: src/control/backstage/MyTemplatesView.tsx:212
 msgid "No templates of this type."
-msgstr ""
+msgstr "Δεν υπάρχουν πρότυπα αυτού του τύπου."
 
 #: src/control/backstage/MyTemplatesView.tsx:75
 msgid "Document template"
-msgstr ""
+msgstr "Πρότυπο εγγράφου"
 
 #: src/control/backstage/MyTemplatesView.tsx:76
 msgid "Spreadsheet template"
-msgstr ""
+msgstr "Πρότυπο υπολογιστικού φύλλου"
 
 #: src/control/backstage/MyTemplatesView.tsx:77
-#, fuzzy
 msgid "Presentation template"
-msgstr "Πρότυπα παρουσίασης"
+msgstr "Πρότυπο παρουσίασης"
 
 #: src/control/backstage/MyTemplatesView.tsx:78
 msgid "Drawing template"
-msgstr ""
+msgstr "Πρότυπο σχεδίασης"
 
 #: src/control/backstage/MyTemplatesView.tsx:103
-#, fuzzy
 msgid "My templates"
-msgstr "Περισσότερα πρότυπα"
+msgstr "Τα πρότυπά μου"
 
 #: src/control/backstage/MyTemplatesView.tsx:109
 msgid "Manage"
-msgstr ""
+msgstr "Διαχείριση"
 
 #: src/control/backstage/MyTemplatesView.tsx:141
 #: src/control/backstage/MyTemplatesView.tsx:168
 #: src/control/backstage/MyTemplatesView.tsx:329
 msgid "Add template"
-msgstr ""
+msgstr "Προσθήκη προτύπου"
 
 #: src/control/backstage/MyTemplatesView.tsx:155
 #: src/control/backstage/MyTemplatesView.tsx:156
@@ -4257,36 +4269,37 @@ msgid "Back"
 msgstr "Πίσω"
 
 #: src/control/backstage/MyTemplatesView.tsx:161
-#, fuzzy
 msgid "Manage templates"
-msgstr "Περισσότερα πρότυπα"
+msgstr "Διαχείριση προτύπων"
 
 #: src/control/backstage/MyTemplatesView.tsx:174
 msgid ""
 "Rename or remove the templates you added. Built-in templates can't be "
 "changed."
 msgstr ""
+"Μετονομάστε ή αφαιρέστε τα πρότυπα που προσθέσατε. Τα ενσωματωμένα πρότυπα "
+"δεν μπορούν να αλλάξουν."
 
 #: src/control/backstage/MyTemplatesView.tsx:176
 msgid "Templates you add will appear here and in New."
-msgstr ""
+msgstr "Τα πρότυπα που προσθέτετε θα εμφανίζονται εδώ και στα Νέα."
 
 #: src/control/backstage/MyTemplatesView.tsx:183
-#, fuzzy
 msgid "Search my templates"
-msgstr "Αναζήτηση προτύπων"
+msgstr "Αναζήτησε τα πρότυπά μου"
 
 #: src/control/backstage/MyTemplatesView.tsx:192
 msgid "No templates yet"
-msgstr ""
+msgstr "Δεν υπάρχουν ακόμα πρότυπα"
 
 #: src/control/backstage/MyTemplatesView.tsx:195
 msgid "Add a template to start new documents from your own layout."
 msgstr ""
+"Προσθέστε ένα πρότυπο για να ξεκινάτε νέα έγγραφα από τη δική σας διάταξη."
 
 #: src/control/backstage/MyTemplatesView.tsx:223
 msgid "Actions"
-msgstr ""
+msgstr "Ενέργειες"
 
 #: src/control/backstage/MyTemplatesView.tsx:256
 #: src/control/backstage/MyTemplatesView.tsx:450
@@ -4300,23 +4313,23 @@ msgstr "Μετονομασία"
 
 #: src/control/backstage/MyTemplatesView.tsx:301
 msgid "This type of file cannot be added as a template."
-msgstr ""
+msgstr "Δεν μπορεί να προστεθεί αυτός ο τύπος αρχείου ως πρότυπο."
 
 #: src/control/backstage/MyTemplatesView.tsx:322
 msgid "The template could not be added."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η προσθήκη του προτύπου."
 
 #: src/control/backstage/MyTemplatesView.tsx:340
 msgid "Drop a file here, or"
-msgstr ""
+msgstr "Αποθέστε ένα αρχείο εδώ, ή"
 
 #: src/control/backstage/MyTemplatesView.tsx:342
 msgid "Browse"
-msgstr ""
+msgstr "Περιήγηση"
 
 #: src/control/backstage/MyTemplatesView.tsx:358
 msgid "Template name"
-msgstr ""
+msgstr "Όνομα προτύπου"
 
 #: src/control/backstage/MyTemplatesView.tsx:402
 #: src/control/Control.NotebookbarCalc.js:1128
@@ -4328,20 +4341,19 @@ msgstr "Αντικατάσταση"
 
 #: src/control/backstage/MyTemplatesView.tsx:418
 msgid "The template could not be renamed."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η μετονομασία του προτύπου."
 
 #: src/control/backstage/MyTemplatesView.tsx:423
-#, fuzzy
 msgid "Rename template"
-msgstr "Περισσότερα πρότυπα"
+msgstr "Μετονομασία προτύπου"
 
 #: src/control/backstage/MyTemplatesView.tsx:470
 msgid "Remove this template?"
-msgstr ""
+msgstr "Να αφαιρεθεί αυτό το πρότυπο;"
 
 #: src/control/backstage/MyTemplatesView.tsx:475
 msgid "\"%1\" will be removed from My templates."
-msgstr ""
+msgstr "Το \"% 1\" θα αφαιρεθεί από τα πρότυπά μου."
 
 #: src/control/backstage/InfoView.tsx:31 src/control/Control.Menubar.ts:435
 #: src/control/Control.Menubar.ts:1500
@@ -4382,7 +4394,7 @@ msgstr "Επεξεργασία λογαριασμού"
 
 #: src/control/backstage/CloudDialogs.tsx:142
 msgid "Enter a web address, such as %1."
-msgstr ""
+msgstr "Εισάγετε μια διεύθυνση ιστού, όπως %1."
 
 #: src/control/backstage/CloudDialogs.tsx:159
 msgid "Add new account"
@@ -4442,7 +4454,7 @@ msgstr "Θα αποσυνδεθείτε από αυτόν τον λογαρια�
 
 #: src/control/backstage/CloudDialogs.tsx:390
 msgid "Account in use"
-msgstr ""
+msgstr "Ο λογαριασμός χρησιμοποιείται"
 
 #: src/control/DropFileOverlay.tsx:30
 msgid "Drop file to open"
@@ -4450,57 +4462,65 @@ msgstr "Απόθεση αρχείου για άνοιγμα"
 
 #: src/control/CrashReportPrompt.ts:50
 msgid "The app closed unexpectedly on %1."
-msgstr ""
+msgstr "Η εφαρμογή έκλεισε απροσδόκητα στο %1."
 
 #: src/control/CrashReportPrompt.ts:57
 msgid ""
 "A crash report was saved. You can help to fix the problem by sending it to "
 "the developers, or save a copy and give it to your support contact."
 msgstr ""
+"Μια αναφορά σφαλμάτων αποθηκεύτηκε. Μπορείτε να βοηθήσετε στην επίλυση του "
+"προβλήματος στέλνοντάς το στους προγραμματιστές ή να αποθηκεύσετε ένα "
+"αντίγραφο και να το δώσετε στην επαφή υποστήριξης."
 
 #: src/control/CrashReportPrompt.ts:60
 msgid ""
 "A crash report was saved. You can help to fix the problem by saving a copy "
 "and giving it to your support contact."
 msgstr ""
+"Μια αναφορά σφαλμάτων αποθηκεύτηκε. Μπορείτε να βοηθήσετε στην επίλυση του "
+"προβλήματος αποθηκεύοντας ένα αντίγραφο και δίνοντάς το στην επαφή "
+"υποστήριξης."
 
 #: src/control/CrashReportPrompt.ts:65
 msgid "%1 closed unexpectedly"
-msgstr ""
+msgstr "Το %1 έκλεισε απροσδόκητα"
 
 #: src/control/CrashReportPrompt.ts:77
 msgid "Do not ask again"
-msgstr ""
+msgstr "Μην ρωτήσεις ξανά"
 
 #: src/control/CrashReportPrompt.ts:88
 msgid "Don't Send"
-msgstr ""
+msgstr "Μην στείλετε"
 
 #: src/control/CrashReportPrompt.ts:92
 msgid "Save a Copy..."
-msgstr ""
+msgstr "Αποθήκευση αντιγράφου..."
 
 #: src/control/CrashReportPrompt.ts:129
 msgid "Crash report saved"
-msgstr ""
+msgstr "Η αναφορά σφαλμάτων αποθηκεύτηκε"
 
 #: src/control/CrashReportPrompt.ts:130
 msgid "The crash report was saved to %1."
-msgstr ""
+msgstr "Η αναφορά σφαλμάτων αποθηκεύτηκε στο %1."
 
 #: src/control/CrashReportPrompt.ts:146
 msgid "Crash report sent"
-msgstr ""
+msgstr "Στάλθηκε η αναφορά σφαλμάτων"
 
 #: src/control/CrashReportPrompt.ts:148
 msgid ""
 "Thank you. If you contact your support about this crash, give them this "
 "crash ID:"
 msgstr ""
+"Ευχαριστούμε. Εάν επικοινωνήσετε με την υποστήριξή σας σχετικά με αυτή την "
+"κατάρρευση, δώστε τους αυτό το αναγνωριστικό κατάρρευσης:"
 
 #: src/control/CrashReportPrompt.ts:156
 msgid "Crash report not sent"
-msgstr ""
+msgstr "Η αναφορά σφαλμάτων δεν στάλθηκε"
 
 #: src/control/AccessibilityNotice.tsx:34
 #: src/control/AccessibilityNotice.tsx:64
@@ -4519,7 +4539,7 @@ msgstr "Απόλυση"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
-msgstr ""
+msgstr "Καλώς ορίσατε στο {productname}"
 
 #: src/control/onboarding/OnboardingSteps.ts:32
 msgid "This short tour points out the parts of the screen you will use most."
@@ -4765,18 +4785,16 @@ msgstr "Η λήψη απέτυχε"
 
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
-#, fuzzy
 msgid "Delete history"
-msgstr "Διαγράψτε αυτόν τον τόνο"
+msgstr "Διαγραφή ιστορικού"
 
 #: src/control/Control.VersionHistory.js:94
 msgid "Open a copy"
-msgstr ""
+msgstr "Ανοίξτε ένα αντίγραφο"
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "Πότε;"
+msgstr "Πότε"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1441
@@ -4789,19 +4807,21 @@ msgstr "Μέγεθος"
 
 #: src/control/Control.VersionHistory.js:173
 msgid "No versions of this document have been kept yet."
-msgstr ""
+msgstr "Δεν έχουν διατηρηθεί ακόμη εκδόσεις αυτού του εγγράφου."
 
 #: src/control/Control.VersionHistory.js:192
 msgid "Versions are kept on this computer."
-msgstr ""
+msgstr "Οι εκδόσεις διατηρούνται σε αυτόν τον υπολογιστή."
 
 #: src/control/Control.VersionHistory.js:193
 msgid "Versions are not being kept."
-msgstr ""
+msgstr "Οι εκδόσεις δεν διατηρούνται."
 
 #: src/control/Control.VersionHistory.js:253
 msgid "Delete all kept versions of this document from this computer?"
 msgstr ""
+"Διαγραφή όλων των αποθηκευμένων εκδόσεων αυτού του εγγράφου από αυτόν τον "
+"υπολογιστή;"
 
 #: src/control/Control.ESignature.ts:127
 msgid "Andorra"
@@ -5296,7 +5316,7 @@ msgstr "Εξαγωγή ως"
 
 #: src/control/Control.Menubar.ts:151
 msgid "Create Master Document..."
-msgstr ""
+msgstr "Δημιουργία κύριου εγγράφου..."
 
 #: src/control/Control.Menubar.ts:152 src/control/Control.Menubar.ts:499
 #: src/control/Control.Menubar.ts:716 src/control/Control.Menubar.ts:893
@@ -5466,9 +5486,8 @@ msgstr "Προτιμήσεις αναφορών"
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
 #: src/control/Control.Menubar.ts:1143
-#, fuzzy
 msgid "Table Styles..."
-msgstr "Στυλ Πίνακα"
+msgstr "Στυλ Πίνακα..."
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
 msgid "Insert Rich Text"
@@ -5499,14 +5518,13 @@ msgstr "Ανάγνωση οθόνης"
 #: src/control/Control.Menubar.ts:867 src/control/Control.Menubar.ts:1197
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr ""
+msgstr "Εγχειρίδιο χρήστη"
 
 #: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:695
 #: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
 #: src/control/Control.NotebookbarWriter.js:530
-#, fuzzy
 msgid "Show Tour"
-msgstr "Προβολή ξενάγησης"
+msgstr "Εμφάνιση περιήγησης"
 
 #: src/control/Control.Menubar.ts:476 src/control/Control.Menubar.ts:697
 #: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
@@ -5602,7 +5620,7 @@ msgstr "Τοπικά Πολυμέσα..."
 
 #: src/control/Control.Menubar.ts:570
 msgid "Background Video..."
-msgstr ""
+msgstr "Βίντεο φόντου..."
 
 #: src/control/Control.Menubar.ts:611 src/control/Control.Menubar.ts:805
 #: src/control/Control.NotebookbarDraw.js:1425
@@ -6175,7 +6193,7 @@ msgstr "Χρώμα πλήρωσης (Μόνο διαφανείς εικόνες)
 
 #: src/control/Control.Notebookbar.js:678
 msgid "Area"
-msgstr ""
+msgstr "Περιοχή"
 
 #: src/control/Control.Notebookbar.js:693
 msgid "Line"
@@ -6639,11 +6657,11 @@ msgstr "Περισσότερες λειτουργίες"
 
 #: src/control/Control.NotebookbarCalc.js:2316
 msgid "Define Names"
-msgstr ""
+msgstr "Ορίστε ονόματα"
 
 #: src/control/Control.NotebookbarCalc.js:2355
 msgid "Define Range"
-msgstr ""
+msgstr "Ορισμός εύρους"
 
 #: src/control/Control.NotebookbarCalc.js:2496
 msgid "Filter"
@@ -6735,15 +6753,14 @@ msgstr "Παράγραφος"
 #: src/control/Control.NotebookbarDraw.js:1675
 #: src/control/Control.NotebookbarImpress.js:1740
 #: src/control/Control.TopToolbar.js:286
-#, fuzzy
 msgid "Lines"
-msgstr "Γραμμή"
+msgstr "Γραμμές"
 
 #: src/control/Control.NotebookbarDraw.js:1695
 #: src/control/Control.NotebookbarImpress.js:1760
 #: src/control/Control.TopToolbar.js:287
 msgid "Curves"
-msgstr ""
+msgstr "Καμπύλες"
 
 #: src/control/Control.NotebookbarImpress.js:110
 #: src/slideshow/SlideShowPresenter.ts:1212
@@ -6805,7 +6822,7 @@ msgstr "Παρουσίαση σε όλους"
 
 #: src/control/Control.NotebookbarImpress.js:647
 msgid "Show your slideshow on every viewer's screen when you start it"
-msgstr ""
+msgstr "Εμφανίστε την παρουσίασή σας στην οθόνη κάθε θεατή όταν το ξεκινάτε"
 
 #: src/control/Control.NotebookbarImpress.js:767
 msgid "Slide Views"
@@ -6873,11 +6890,11 @@ msgstr "Εικόνα φόντου"
 
 #: src/control/Control.NotebookbarImpress.js:3007
 msgid "Edit Points"
-msgstr ""
+msgstr "Επεξεργασία σημείων"
 
 #: src/control/Control.NotebookbarImpress.js:3017
 msgid "Connector Entry Points"
-msgstr ""
+msgstr "Σημεία εισόδου σύνδεσης"
 
 #: src/control/Control.NotebookbarImpress.js:3067
 msgid "Effects"
@@ -6960,9 +6977,8 @@ msgid "Switch to Editing"
 msgstr "Μετάβαση στην επεξεργασία"
 
 #: src/control/Control.HyperlinkWizard.ts:67
-#, fuzzy
 msgid "Link"
-msgstr "Γραμμή"
+msgstr "Σύνδεσμος"
 
 #: src/control/Control.PartsPreview.js:524
 msgid "Show everyone on this slide"
@@ -6985,7 +7001,7 @@ msgstr "Προσθήκη ενότητας"
 
 #: src/control/Control.PartsPreview.js:902
 msgid "Start Slideshow from This Slide"
-msgstr ""
+msgstr "Ξεκινήστε την παρουσίαση από αυτήν τη διαφάνεια"
 
 #: src/control/Control.PartsPreview.js:1035
 msgid "with 1 other"
@@ -7009,71 +7025,67 @@ msgstr "προεπισκόπηση σελίδας %1"
 
 #: src/control/Control.PartsPreview.js:1109
 msgid "preview of page %1, %3 is missing"
-msgstr ""
+msgstr "προεπισκόπηση της σελίδας %1, το %3 λείπει"
 
 #: src/control/Control.PartsPreview.js:1110
 msgid "%1, %3 is missing"
-msgstr ""
+msgstr "Το %1, το %3 λείπει"
 
 #: src/control/Control.PartsPreview.js:1114
-#, fuzzy
 msgid "preview of page %1, not found in %3"
-msgstr "προεπισκόπηση της σελίδας %1, που συνδέεται με το %2 στο %3"
+msgstr "προεπισκόπηση σελίδας %1, δεν βρέθηκε στο %3"
 
 #: src/control/Control.PartsPreview.js:1115
 msgid "%1, not found in %3"
-msgstr ""
+msgstr "Το %1, δεν βρέθηκε στο %3"
 
 #: src/control/Control.PartsPreview.js:1119
 msgid "preview of page %1, no access to %3"
-msgstr ""
+msgstr "προεπισκόπηση σελίδας %1, χωρίς πρόσβαση στο %3"
 
 #: src/control/Control.PartsPreview.js:1120
 msgid "%1, no access to %3"
-msgstr ""
+msgstr "%1, δεν υπάρχει πρόσβαση στο %3"
 
 #: src/control/Control.PartsPreview.js:1124
 msgid "preview of page %1, could not open %3"
-msgstr ""
+msgstr "προεπισκόπηση της σελίδας %1, δεν μπόρεσε να ανοίξει το %3"
 
 #: src/control/Control.PartsPreview.js:1125
 msgid "%1, could not open %3"
-msgstr ""
+msgstr "%1, δεν μπόρεσε να ανοίξει το %3"
 
 #: src/control/Control.PartsPreview.js:1130
-#, fuzzy
 msgid "preview of page %1, %2 changed in %3"
-msgstr "προεπισκόπηση της σελίδας %1, που συνδέεται με το %2"
+msgstr "προεπισκόπηση σελίδας %1, %2 τροποποιήθηκε στο %3"
 
 #: src/control/Control.PartsPreview.js:1131
 msgid "%1, %2 changed in %3"
-msgstr ""
+msgstr "%1, %2 άλλαξε στο %3"
 
 #: src/control/Control.PartsPreview.js:1134
-#, fuzzy
 msgid "preview of page %1, changed in %3"
-msgstr "προεπισκόπηση της σελίδας %1, που συνδέεται με το %2"
+msgstr "προεπισκόπηση σελίδας %1, τροποποιήθηκε σε %3"
 
 #: src/control/Control.PartsPreview.js:1135
 msgid "%1, changed in %3"
-msgstr ""
+msgstr "%1, άλλαξε σε %3"
 
 #: src/control/Control.PartsPreview.js:1139
 msgid "preview of page %1, %3 is disconnected"
-msgstr ""
+msgstr "Η προεπισκόπηση της σελίδας %1, το %3 έχει αποσυνδεθεί"
 
 #: src/control/Control.PartsPreview.js:1140
 msgid "%1, %3 is disconnected"
-msgstr ""
+msgstr "Το %1, το %3 έχει αποσυνδεθεί"
 
 #: src/control/Control.PartsPreview.js:1144
 msgid "preview of page %1, linked to %2 in %3"
 msgstr "προεπισκόπηση της σελίδας %1, που συνδέεται με το %2 στο %3"
 
 #: src/control/Control.PartsPreview.js:1145
-#, fuzzy
 msgid "%1, linked to %2 in %3"
-msgstr "Διαφάνεια %1, συνδεδεμένη με το %2 στο %3"
+msgstr "%1, συνδεδεμένο με το %2 στο %3"
 
 #: src/control/Control.PartsPreview.js:1148
 msgid "preview of page %1, linked to %2"
@@ -7081,74 +7093,75 @@ msgstr "προεπισκόπηση της σελίδας %1, που συνδέε
 
 #: src/control/Control.PartsPreview.js:1149
 msgid "%1, linked to %2"
-msgstr ""
+msgstr "%1, συνδεδεμένο με το %2"
 
 #: src/control/Control.PartsPreview.js:1190
 msgid "New Master"
-msgstr ""
+msgstr "Νέο Κύριο"
 
 #: src/control/Control.PartsPreview.js:1415
 msgid "Added section %1, starting at slide %2"
-msgstr ""
+msgstr "Προστέθηκε ενότητα %1, ξεκινώντας από τη διαφάνεια %2"
 
 #: src/control/Control.PartsPreview.js:1547
 msgid "Linked to the presentation %1 that is missing"
-msgstr ""
+msgstr "Συνδέεται με την παρουσίαση % 1 που λείπει"
 
 #: src/control/Control.PartsPreview.js:1549
 msgid "Linked to the presentation %1 that has changed"
-msgstr ""
+msgstr "Συνδέεται με την παρουσίαση % 1 που έχει αλλάξει"
 
 #: src/control/Control.PartsPreview.js:1551
 msgid "Linked to the presentation %1, disconnected"
-msgstr ""
+msgstr "Συνδέθηκε με την παρουσίαση %1, αποσυνδέθηκε"
 
 #: src/control/Control.PartsPreview.js:1552
-#, fuzzy
 msgid "Linked to the presentation %1"
-msgstr "Φιλτράρισμα παρουσιάσεων"
+msgstr "Συνδεδεμένο με την παρουσίαση %1"
 
 #: src/control/Control.PartsPreview.js:1557
 msgid "Linked to the slides outside the sections of %1, which is missing"
 msgstr ""
+"Συνδέεται με τις διαφάνειες έξω από τις ενότητες του %1, το οποίο λείπει"
 
 #: src/control/Control.PartsPreview.js:1560
 msgid "Linked to the slides outside the sections of %1, which has changed"
 msgstr ""
+"Συνδέθηκε με τις διαφάνειες εκτός των ενοτήτων του %1, το οποίο έχει αλλάξει"
 
 #: src/control/Control.PartsPreview.js:1563
 msgid "Linked to the slides outside the sections of %1, disconnected"
-msgstr ""
+msgstr "Συνδέθηκε με τις διαφάνειες εκτός των ενοτήτων του %1, αποσυνδέθηκε"
 
 #: src/control/Control.PartsPreview.js:1564
 msgid "Linked to the slides outside the sections of %1"
-msgstr ""
+msgstr "Συνδέεται με τις διαφάνειες εκτός των ενοτήτων του %1"
 
 #: src/control/Control.PartsPreview.js:1567
 msgid "Linked to a section of %1 that is missing"
-msgstr ""
+msgstr "Συνδέθηκε με μια ενότητα του %1 που λείπει"
 
 #: src/control/Control.PartsPreview.js:1569
 msgid "Linked to a section of %1 that has changed"
-msgstr ""
+msgstr "Συνδέεται με μια ενότητα του %1 που έχει αλλάξει"
 
 #: src/control/Control.PartsPreview.js:1571
 msgid "Linked to a section of %1, disconnected"
-msgstr ""
+msgstr "Συνδέθηκε με μια ενότητα του %1, αποσυνδέθηκε"
 
 #: src/control/Control.PartsPreview.js:1572
 msgid "Linked to a section of %1"
-msgstr ""
+msgstr "Συνδέεται με μια ενότητα του %1"
 
 #: src/control/Control.PartsPreview.js:1812
 msgid "%n slide"
 msgid_plural "%n slides"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n διαφάνεια"
+msgstr[1] "%n διαφάνειες"
 
 #: src/control/Control.PartsPreview.js:1813
 msgid "Toggle presentation %1"
-msgstr ""
+msgstr "Εναλλαγή παρουσίασης % 1"
 
 #: src/control/Control.PartsPreview.js:2262
 #: src/control/Control.PartsPreview.js:2529
@@ -7173,15 +7186,15 @@ msgstr "Μετακινήστε την ενότητα προς τα κάτω"
 
 #: src/control/Control.PartsPreview.js:2306
 msgid "Update Section"
-msgstr ""
+msgstr "Ενημέρωση ενότητας"
 
 #: src/control/Control.PartsPreview.js:2314
 msgid "Unlink Section"
-msgstr ""
+msgstr "Αποσύνδεση ενότητας"
 
 #: src/control/Control.PartsPreview.js:2321
 msgid "Unlink Section & Slides"
-msgstr ""
+msgstr "Αποσύνδεση ενότητας και διαφανειών"
 
 #: src/control/Control.PartsPreview.js:2330
 msgid "Collapse All Sections"
@@ -7199,35 +7212,31 @@ msgstr[1] "Διαγραφή της ενότητας \"%1\" και των %n δι
 
 #: src/control/Control.PartsPreview.js:2436
 msgid "Close Panel"
-msgstr ""
+msgstr "Κλείσιμο πίνακα"
 
 #: src/control/Control.PartsPreview.js:2445
-#, fuzzy
 msgid "Collapse Presentation"
-msgstr "Κλείσιμο παρουσίασης"
+msgstr "Σύμπτυξη παρουσίασης"
 
 #: src/control/Control.PartsPreview.js:2445
-#, fuzzy
 msgid "Expand Presentation"
-msgstr "Τερματισμός παρουσίασης"
+msgstr "Επέκταση παρουσίασης"
 
 #: src/control/Control.PartsPreview.js:2452
 msgid "Open in Panel"
-msgstr ""
+msgstr "Άνοιγμα στον πίνακα"
 
 #: src/control/Control.PartsPreview.js:2460
-#, fuzzy
 msgid "Update Presentation"
-msgstr "Φιλτράρισμα παρουσιάσεων"
+msgstr "Ενημέρωση παρουσίασης"
 
 #: src/control/Control.PartsPreview.js:2468
-#, fuzzy
 msgid "Unlink Presentation"
-msgstr "Κενή παρουσίαση"
+msgstr "Αποσύνδεση παρουσίασης"
 
 #: src/control/Control.PartsPreview.js:2475
 msgid "Unlink Presentation & Contents"
-msgstr ""
+msgstr "Αποσύνδεση Παρουσίασης & Περιεχομένων"
 
 #: src/control/Control.PartsPreview.js:2530
 msgid "Enter new section name:"
@@ -7262,7 +7271,7 @@ msgstr "{0} άλλαξε"
 
 #: src/control/Control.SlideImportPane.tsx:941
 msgid "Disconnected"
-msgstr ""
+msgstr "Αποσυνδέθηκε"
 
 #: src/control/Control.SlideImportPane.tsx:942
 #: src/control/Control.SlideLinkToolbar.tsx:143
@@ -7288,18 +7297,23 @@ msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
 msgstr ""
+"Αυτό το αρχείο παρατίθεται στην παρουσίαση. Δεν έχετε άδεια να το ανοίξετε."
 
 #: src/control/Control.SlideImportPane.tsx:1000
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
 msgstr ""
+"Αυτό το αρχείο παρατίθεται στην παρουσίαση. Η αναζήτηση του δεν λειτούργησε "
+"αυτή τη φορά."
 
 #: src/control/Control.SlideImportPane.tsx:1003
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
 msgstr ""
+"Αυτό το αρχείο παρατίθεται στην παρουσίαση, αλλά δεν μπορεί να βρεθεί. "
+"Επιλέξτε το ξανά για να εισαγάγετε τις διαφάνειές του."
 
 #: src/control/Control.SlideImportPane.tsx:1008
 msgid ""
@@ -7322,6 +7336,8 @@ msgid ""
 "Original file can't be found. Choose it again to keep your slides up to "
 "date."
 msgstr ""
+"Δεν είναι δυνατή η εύρεση του αρχικού αρχείου. Επιλέξτε το ξανά για να "
+"διατηρείτε τις διαφάνειές σας ενημερωμένες."
 
 #: src/control/Control.SlideImportPane.tsx:1019
 msgid "This file is here. You do not have permission to open it."
@@ -7332,6 +7348,8 @@ msgid ""
 "Slides cannot be linked from this file: the link would lead back to this "
 "presentation."
 msgstr ""
+"Δεν είναι δυνατή η σύνδεση των διαφανειών από αυτό το αρχείο: ο σύνδεσμος θα "
+"οδηγήσει πίσω σε αυτήν την παρουσίαση."
 
 #: src/control/Control.SlideImportPane.tsx:1025
 msgid "This file could not be read this time."
@@ -7339,11 +7357,11 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του αρ�
 
 #: src/control/Control.SlideImportPane.tsx:1033
 msgid "Choose file…"
-msgstr ""
+msgstr "Επιλέξτε αρχείο…"
 
 #: src/control/Control.SlideImportPane.tsx:1041
 msgid "Try again"
-msgstr ""
+msgstr "Δοκίμασε ξανά"
 
 #: src/control/Control.SlideImportPane.tsx:1053
 #: src/control/Control.SlideImportPane.tsx:1726
@@ -7368,7 +7386,7 @@ msgstr "Εισαγωγή διαφάνειών"
 
 #: src/control/Control.SlideImportPane.tsx:1153
 msgid "Insert section \"{0}\""
-msgstr ""
+msgstr "Εισαγωγή ενότητας \"{0}\""
 
 #: src/control/Control.SlideImportPane.tsx:1161
 msgid "Insert {0} from {1}"
@@ -7384,19 +7402,21 @@ msgstr "Εισαγωγή {0} διαφάνειών"
 
 #: src/control/Control.SlideImportPane.tsx:1221
 msgid "How the section goes in"
-msgstr ""
+msgstr "Πώς μπαίνει η ενότητα"
 
 #: src/control/Control.SlideImportPane.tsx:1226
 msgid "Insert as section \"{0}\""
-msgstr ""
+msgstr "Εισάγετε ως ενότητα \"{0}\""
 
 #: src/control/Control.SlideImportPane.tsx:1232
 msgid "Insert as separate slides"
-msgstr ""
+msgstr "Εισαγάγετε ως ξεχωριστές διαφάνειες"
 
 #: src/control/Control.SlideImportPane.tsx:1238
 msgid "Linked to its section in {0}. Update Links brings in later changes."
 msgstr ""
+"Συνδέθηκε με την ενότητα του στο {0}. Το Update Links φέρνει μεταγενέστερες "
+"αλλαγές."
 
 #: src/control/Control.SlideImportPane.tsx:1287
 msgid "{0} of {1}"
@@ -7470,19 +7490,19 @@ msgstr "Παρουσιάσεις για εισαγωγή από"
 
 #: src/control/Control.SlideImportPane.tsx:1607
 msgid "Kept in this presentation because it is linked"
-msgstr ""
+msgstr "Διατηρήθηκε σε αυτήν την παρουσίαση επειδή είναι συνδεδεμένο"
 
 #: src/control/Control.SlideImportPane.tsx:1608
 msgid "Keep in this presentation"
-msgstr ""
+msgstr "Κρατήστε σε αυτήν την παρουσίαση"
 
 #: src/control/Control.SlideImportPane.tsx:1612
 msgid "Anyone who opens this presentation will find it under Slide sources."
-msgstr ""
+msgstr "Όποιος ανοίξει αυτήν την παρουσίαση θα τη βρει στις πηγές διαφανειών."
 
 #: src/control/Control.SlideImportPane.tsx:1619
 msgid "Keep {0} in this presentation"
-msgstr ""
+msgstr "Διατηρήστε το {0} σε αυτήν την παρουσίαση"
 
 #: src/control/Control.SlideImportPane.tsx:1654
 msgid "{0} picked"
@@ -7506,7 +7526,7 @@ msgstr "Επιλέξτε όλες τις διαφάνειες"
 
 #: src/control/Control.SlideImportPane.tsx:1748
 msgid "Link whole presentation"
-msgstr ""
+msgstr "Σύνδεση ολόκληρης της παρουσίασης"
 
 #: src/control/Control.SlideImportPane.tsx:1756
 msgid "Update the slides linked to this file"
@@ -7539,6 +7559,8 @@ msgstr "Διατηρήστε το αρχικό σχέδιο"
 #: src/control/Control.SlideImportPane.tsx:1918
 msgid "Not supported in PPTX, please save as ODP to use links"
 msgstr ""
+"Δεν υποστηρίζεται σε PPTX, αποθηκεύστε ως ODP για να χρησιμοποιήσετε "
+"συνδέσμους"
 
 #: src/control/Control.SlideImportPane.tsx:1934
 msgid "Stay linked to the source file"
@@ -7562,15 +7584,15 @@ msgstr "Συνδεδεμένο με {0} στο {1}"
 
 #: src/control/Control.SlideLinkToolbar.tsx:128
 msgid "Linked to {0}"
-msgstr ""
+msgstr "Συνδέεται με {0}"
 
 #: src/control/Control.SlideLinkToolbar.tsx:130
 msgid "In a section linked to {0}"
-msgstr ""
+msgstr "Σε μια ενότητα που συνδέεται με {0}"
 
 #: src/control/Control.SlideLinkToolbar.tsx:131
 msgid "In a presentation linked to {0}"
-msgstr ""
+msgstr "Σε μια παρουσίαση που συνδέεται με {0}"
 
 #: src/control/Control.SlideLinkToolbar.tsx:154
 msgid "Hide the actions for this linked slide"
@@ -7587,13 +7609,12 @@ msgstr "Αποσύνδεση"
 #: src/control/Control.SlideLinkToolbar.tsx:185
 #: src/slideimport/SlideLinks.ts:515
 msgid "Update section"
-msgstr ""
+msgstr "Ενημέρωση ενότητας"
 
 #: src/control/Control.SlideLinkToolbar.tsx:195
 #: src/slideimport/SlideLinks.ts:513
-#, fuzzy
 msgid "Update presentation"
-msgstr "Φιλτράρισμα παρουσιάσεων"
+msgstr "Ενημέρωση παρουσίασης"
 
 #: src/control/Control.SlideLinkToolbar.tsx:209
 msgid "Not available"
@@ -7605,29 +7626,27 @@ msgstr "Εναλλαγή ενότητας %1"
 
 #: src/control/SlideLinkPanel.tsx:26
 msgid "Close the linked presentation"
-msgstr ""
+msgstr "Κλείστε τη συνδεδεμένη παρουσίαση"
 
 #: src/control/SlideLinkPanel.tsx:31
-#, fuzzy
 msgid "Linked presentation %1"
-msgstr "Φιλτράρισμα παρουσιάσεων"
+msgstr "Συνδεδεμένη παρουσίαση %1"
 
 #: src/control/SlideLinkPanel.tsx:54
 msgid "Slides of %1"
-msgstr ""
+msgstr "Διαφάνειες του %1"
 
 #: src/control/SlidePresentationsRow.tsx:34 src/control/LinkedViewRow.tsx:52
-#, fuzzy
 msgid "Linked presentations"
-msgstr "Φιλτράρισμα παρουσιάσεων"
+msgstr "Συνδεδεμένες παρουσιάσεις"
 
 #: src/control/SlidePresentationsRow.tsx:44
 msgid "Expand all linked presentations"
-msgstr ""
+msgstr "Επέκταση όλων των συνδεδεμένων παρουσιάσεων"
 
 #: src/control/SlidePresentationsRow.tsx:54
 msgid "Collapse all linked presentations"
-msgstr ""
+msgstr "Σύμπτυξη όλων των συνδεδεμένων παρουσιάσεων"
 
 #: src/slideimport/SlideImportSession.ts:377
 msgid "The slides of the source could not be read."
@@ -7654,42 +7673,53 @@ msgstr "Αυτή η διαφάνεια δεν είναι συνδεδεμένη 
 #: src/slideimport/SlideLinks.ts:403
 msgid "Cannot update the section: {0} no longer holds its source section."
 msgstr ""
+"Δεν είναι δυνατή η ενημέρωση της ενότητας: Το {0} δεν διατηρεί πλέον την "
+"ενότητα πηγής."
 
 #: src/slideimport/SlideLinks.ts:405
 msgid "Cannot update the slide: {0} no longer holds its source slide."
 msgstr ""
+"Δεν είναι δυνατή η ενημέρωση της διαφάνειας: Το {0} δεν διατηρεί πλέον τη "
+"διαφάνεια πηγής."
 
 #: src/slideimport/SlideLinks.ts:510
-#, fuzzy
 msgid "Update links"
 msgstr "Ενημέρωση συνδέσμων"
 
 #: src/slideimport/SlideLinks.ts:514
-#, fuzzy
 msgid "Update presentations"
-msgstr "Φιλτράρισμα παρουσιάσεων"
+msgstr "Ενημέρωση παρουσιάσεων"
 
 #: src/slideimport/SlideLinks.ts:515
 msgid "Update sections"
-msgstr ""
+msgstr "Ενημέρωση ενοτήτων"
 
 #: src/slideimport/SlideLinks.ts:525
 msgid ""
 "The linked presentation will hold the slides and sections that {0} holds "
 "now. Changes made to these slides in this presentation will be lost."
 msgstr ""
+"Η συνδεδεμένη παρουσίαση θα περιέχει τις διαφάνειες και τις ενότητες που "
+"κατέχει τώρα το {0}. Οι αλλαγές που έγιναν σε αυτές τις διαφάνειες σε αυτήν "
+"την παρουσίαση θα χαθούν."
 
 #: src/slideimport/SlideLinks.ts:529
 msgid ""
 "The section will hold the slides that {0} keeps outside its sections now. "
 "Changes made to these slides in this presentation will be lost."
 msgstr ""
+"Η ενότητα θα περιέχει τις διαφάνειες που διατηρεί το {0} εκτός των ενοτήτων "
+"του τώρα. Οι αλλαγές που έγιναν σε αυτές τις διαφάνειες σε αυτήν την "
+"παρουσίαση θα χαθούν."
 
 #: src/slideimport/SlideLinks.ts:532
 msgid ""
 "The section will hold the slides that its section in {0} holds now. Changes "
 "made to these slides in this presentation will be lost."
 msgstr ""
+"Η ενότητα θα περιέχει τις διαφάνειες που περιέχει τώρα το τμήμα της στο {0}. "
+"Οι αλλαγές που έγιναν σε αυτές τις διαφάνειες σε αυτήν την παρουσίαση θα "
+"χαθούν."
 
 #: src/slideimport/SlideLinks.ts:548
 msgid ""
@@ -7697,6 +7727,9 @@ msgid ""
 "files hold now. Changes made to these slides in this presentation will be "
 "lost."
 msgstr ""
+"Οι {0} συνδεδεμένες ενότητες θα κρατούν τις διαφάνειες που διαθέτουν οι "
+"ενότητες τους στα αρχεία προέλευσης τώρα. Οι αλλαγές που έγιναν σε αυτές τις "
+"διαφάνειες σε αυτήν την παρουσίαση θα χαθούν."
 
 #: src/slideimport/SlideLinks.ts:552
 msgid ""
@@ -7704,6 +7737,9 @@ msgid ""
 "source files hold now. Changes made to these slides in this presentation "
 "will be lost."
 msgstr ""
+"{0} οι συνδεδεμένες παρουσιάσεις θα κρατούν τις διαφάνειες και τις ενότητες "
+"που διατηρούν τώρα τα αρχεία πηγής τους. Οι αλλαγές που έγιναν σε αυτές τις "
+"διαφάνειες σε αυτήν την παρουσίαση θα χαθούν."
 
 #: src/slideimport/SlideLinks.ts:555
 msgid ""
@@ -7711,6 +7747,9 @@ msgid ""
 "source files hold now. Changes made to these slides in this presentation "
 "will be lost."
 msgstr ""
+"{0} συνδεδεμένες ενότητες και παρουσιάσεις θα κρατούν τις διαφάνειες που "
+"διατηρούν τώρα τα αρχεία πηγής τους. Οι αλλαγές που έγιναν σε αυτές τις "
+"διαφάνειες σε αυτήν την παρουσίαση θα χαθούν."
 
 #: src/slideimport/SlideLinks.ts:795
 msgid ""
@@ -7721,11 +7760,10 @@ msgstr ""
 "διακομιστής δεν μπορεί να το διαβάσει."
 
 #: src/slideimport/SlideLinks.ts:806
-#, fuzzy
 msgid "You do not have access to {0}, so its slides cannot be updated."
 msgstr ""
-"Δεν έχετε πρόσβαση στο {0}, επομένως οι σελίδες του δεν μπορούν να "
-"ανανεωθούν."
+"Δεν έχετε πρόσβαση στο {0}, επομένως οι διαφάνειές του δεν μπορούν να "
+"ενημερωθούν."
 
 #: src/slideimport/SlideLinks.ts:807
 msgid "{0} could not be read."
@@ -7753,12 +7791,10 @@ msgid "Unlinking the slide failed."
 msgstr "Η αποσύνδεση της διαφάνειας απέτυχε."
 
 #: src/slideimport/SlideLinks.ts:1119
-#, fuzzy
 msgid "Unlinking the section failed."
-msgstr "Η αποσύνδεση της διαφάνειας απέτυχε."
+msgstr "Η αποσύνδεση της ενότητας απέτυχε."
 
 #: src/slideimport/SlideLinks.ts:1120
-#, fuzzy
 msgid "Unlinking the presentation failed."
 msgstr "Η αποσύνδεση της διαφάνειας απέτυχε."
 
@@ -7821,7 +7857,7 @@ msgstr "Το φιλτράρισμα ασφαλείας κλήσεων συστή
 
 #: src/control/Control.ServerAuditDialog.ts:126
 msgid "The trusted WOPI hosts are configured"
-msgstr ""
+msgstr "Οι αξιόπιστοι κεντρικοί υπολογιστές WOPI έχουν ρυθμιστεί"
 
 #: src/control/Control.ServerAuditDialog.ts:142
 msgid "Hardware resources are sufficient for optimal performance"
@@ -8091,7 +8127,7 @@ msgstr "Το έγγραφο επανυπολογίστηκε σε %1 ms"
 
 #: src/control/Control.TopToolbar.js:131 src/control/Control.TopToolbar.js:135
 msgid "Show Menu Bar"
-msgstr ""
+msgstr "Εμφάνιση γραμμής μενού"
 
 #: src/control/Control.TopToolbar.js:206 templates/templates.js:46
 #: templates/templates.js:50
@@ -8390,7 +8426,7 @@ msgstr "Διαγραφή απόστασης στηλοθέτη"
 #. links to this one.
 #: src/control/LinkedViewRow.tsx:26
 msgid "%1 - linked presentation"
-msgstr ""
+msgstr "%1 - συνδεδεμένη παρουσίαση"
 
 #: src/control/Parts.js:657 src/control/Parts.js:661
 msgid "Show sheets"
@@ -8417,26 +8453,28 @@ msgstr "Το έγγραφο δεν μπόρεσε να κλειδωθεί."
 #: src/control/Permission.js:189
 msgid "A local copy is edited by: {0}. Choose how you'd like to continue:"
 msgstr ""
+"Ένα τοπικό αντίγραφο επεξεργάζεται από: {0}. Επιλέξτε πώς θέλετε να "
+"συνεχίσετε:"
 
 #: src/control/Permission.js:200 src/control/Permission.js:298
 msgid "A local copy of this document is edited by: {0}"
-msgstr ""
+msgstr "Ένα τοπικό αντίγραφο αυτού του εγγράφου επεξεργάζεται από: {0}"
 
 #: src/control/Permission.js:202
 msgid "Join"
-msgstr ""
+msgstr "Εγγραφείτε"
 
 #: src/control/Permission.js:213
 msgid "Edited in a local copy"
-msgstr ""
+msgstr "Επεξεργάστηκε σε τοπικό αντίγραφο"
 
 #: src/control/Permission.js:219
 msgid "Keep viewing"
-msgstr ""
+msgstr "Συνεχίστε την προβολή"
 
 #: src/control/Permission.js:220
 msgid "Their changes show once they save"
-msgstr ""
+msgstr "Οι αλλαγές τους εμφανίζονται μόλις αποθηκευτούν"
 
 #: src/control/Permission.js:228 src/control/Permission.js:686
 msgid "Join collaborative editing"
@@ -8449,11 +8487,11 @@ msgstr "Επεξεργαστείτε μαζί σε πραγματικό χρόν
 
 #: src/control/Permission.js:249
 msgid "Waiting for {0} to save and edit together..."
-msgstr ""
+msgstr "Αναμονή για αποθήκευση και επεξεργασία του {0} μαζί..."
 
 #: src/control/Permission.js:326
 msgid "Nobody edits a local copy any more"
-msgstr ""
+msgstr "Κανείς δεν επεξεργάζεται πλέον ένα τοπικό αντίγραφο"
 
 #: src/control/Permission.js:394 src/app/Socket.ts:2893
 msgid "Wrong password provided. Please try again."
@@ -8510,38 +8548,45 @@ msgstr ""
 
 #: src/control/Permission.js:959
 msgid "Close without saving"
-msgstr ""
+msgstr "Κλείσιμο χωρίς αποθήκευση"
 
 #: src/control/Permission.js:965
 msgid ""
 "\"%FILENAME\" could not be written. The file may be read-only or in use by "
 "another program. You can save your changes to a different file."
 msgstr ""
+"Δεν ήταν δυνατή η εγγραφή του \"%FILENAME\". Το αρχείο μπορεί να είναι μόνο "
+"για ανάγνωση ή να χρησιμοποιείται από άλλο πρόγραμμα. Μπορείτε να "
+"αποθηκεύσετε τις αλλαγές σας σε διαφορετικό αρχείο."
 
 #: src/control/Permission.js:970
 msgid ""
 "\"%FILENAME\" could not be saved to the server. Your changes are kept on "
 "this computer, and you can save them to a different file."
 msgstr ""
+"Το \"%FILENAME\" δεν μπορούσε να αποθηκευτεί στον διακομιστή. Οι αλλαγές σας "
+"διατηρούνται σε αυτόν τον υπολογιστή και μπορείτε να τις αποθηκεύσετε σε ένα "
+"διαφορετικό αρχείο."
 
 #: src/control/Permission.js:978
 msgid "Cannot Save Document"
-msgstr ""
+msgstr "Δεν είναι δυνατή η αποθήκευση του εγγράφου"
 
 #: src/control/Permission.js:1011
-#, fuzzy
 msgid "Save Changes?"
-msgstr "Αποθήκευση αλλαγών"
+msgstr "Αποθήκευση αλλαγών;"
 
 #: src/control/Permission.js:1012
 msgid ""
 "Save changes to \"%1\" before closing? If you don't save, your changes will "
 "be permanently lost."
 msgstr ""
+"Αποθήκευση αλλαγών στο \"% 1\" πριν από το κλείσιμο; Εάν δεν αποθηκεύσετε, "
+"οι αλλαγές σας θα χαθούν οριστικά."
 
 #: src/control/Permission.js:1041
 msgid "{0} wants to edit together"
-msgstr ""
+msgstr "{0} θέλει να επεξεργαστεί μαζί"
 
 #: src/control/Permission.js:1042 src/control/Permission.js:1065
 #: src/control/Permission.js:1081
@@ -8778,7 +8823,7 @@ msgstr "Προβολή"
 
 #: src/control/PermissionMode.ts:506
 msgid "Reviewing"
-msgstr ""
+msgstr "Επανεξέταση"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:395
 msgid "Save Image to Server"
@@ -8786,7 +8831,7 @@ msgstr "Αποθήκευση εικόνας στον διακομιστή"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:414
 msgid "Fit slide to view"
-msgstr ""
+msgstr "Προσαρμογή διαφάνειας στην προβολή"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:514
 msgid "Paste Special"
@@ -8826,9 +8871,8 @@ msgid "Edit Single Sparkline"
 msgstr "Επεξεργασία μονής Sparkline"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1485
-#, fuzzy
 msgid "Delete Single Sparkline"
-msgstr "Επεξεργασία μονής Sparkline"
+msgstr "Διαγραφή μονής Sparkline"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1523
 msgid "Portrait"
@@ -8992,7 +9036,7 @@ msgstr "Αντιγραφή Markdown"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1840
 msgid "Merge Formatting"
-msgstr ""
+msgstr "Συγχώνευση μορφοποίησης"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1853
 msgid "Inline"
@@ -9152,7 +9196,7 @@ msgstr "Υδατογράφημα"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2506
 msgid "Eliminate Points"
-msgstr ""
+msgstr "Εξάλειψη σημείων"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2537
 msgid "Insert comment"
@@ -9287,11 +9331,11 @@ msgstr "Στήλη {index}"
 
 #: src/control/jsdialog/Widget.EditEngine.ts:696
 msgid "%1 is editing"
-msgstr ""
+msgstr "%1 επεξεργάζεται"
 
 #: src/control/jsdialog/Widget.EditEngine.ts:697
 msgid "Another user is editing"
-msgstr ""
+msgstr "Ένας άλλος χρήστης επεξεργάζεται"
 
 #: src/control/jsdialog/Widget.FormulabarEdit.js:460 src/map/Clipboard.js:1712
 msgid "Cut"
@@ -9299,7 +9343,7 @@ msgstr "Αποκοπή"
 
 #: src/control/jsdialog/Widget.FormulabarEdit.js:519
 msgid "Formula bar"
-msgstr ""
+msgstr "Γραμμή τύπων"
 
 #: src/control/jsdialog/Widget.EmojiPicker.ts:54
 msgid "Smileys"
@@ -9404,18 +9448,16 @@ msgid "Table Cell Functions"
 msgstr "Λειτουργίες κελιών πίνακα"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:71
-#, fuzzy
 msgid "Selection"
-msgstr "Τμήμα"
+msgstr "Επιλογή"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:73
-#, fuzzy
 msgid "Master Slide"
 msgstr "Κύρια διαφάνεια"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:75
 msgid "Position"
-msgstr ""
+msgstr "Θέση"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:80
 msgid "Size of selected shape"
@@ -9594,6 +9636,9 @@ msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
 msgstr ""
+"Αυτό το αρχείο δεν μπορεί να γραφτεί, επομένως το έγγραφο άνοιξε μόνο για "
+"ανάγνωση. Χρησιμοποιήστε το Save As για να διατηρήσετε τις αλλαγές σας σε "
+"ένα νέο αρχείο."
 
 #: src/app/Socket.ts:2517
 msgid "Document is getting migrated"
@@ -9604,6 +9649,8 @@ msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
 msgstr ""
+"Αναμονή για %USERS να αποφασίσουν ποια έκδοση αυτού του εγγράφου θα "
+"κρατήσουν. Το έγγραφο ανοίγει εδώ μόλις αποφασίσουν."
 
 #: src/app/Socket.ts:2885
 msgid "Document requires password to view."
@@ -9770,18 +9817,23 @@ msgstr ""
 msgid ""
 "You no longer have access to this document. Its security label was changed."
 msgstr ""
+"Δεν έχετε πλέον πρόσβαση σε αυτό το έγγραφο. Η ετικέτα ασφαλείας του άλλαξε."
 
 #: src/errormessages.ts:39
 msgid ""
 "You can no longer edit this document. Its security label was changed. "
 "Please open it again to view it."
 msgstr ""
+"Δεν μπορείτε πλέον να επεξεργαστείτε αυτό το έγγραφο. Η ετικέτα ασφαλείας "
+"του άλλαξε. Ανοίξτε το ξανά για να το δείτε."
 
 #: src/errormessages.ts:42
 msgid ""
 "The document storage is not responding. Please try again later and report "
 "to your administrator if the issue persists."
 msgstr ""
+"Η αποθήκευση εγγράφων δεν αποκρίνεται. Δοκιμάστε ξανά αργότερα και αναφέρετε "
+"τον διαχειριστή σας εάν το πρόβλημα παραμένει."
 
 #: src/errormessages.ts:44
 msgid "Authorization error was: '{errormessage}'."
@@ -9924,7 +9976,7 @@ msgstr "Το έγγραφο δεν μπορεί να αποθηκευτεί."
 
 #: src/errormessages.ts:95 src/errormessages.ts:114
 msgid "The storage refused to save the document."
-msgstr ""
+msgstr "Η αποθήκευση αρνήθηκε να αποθηκεύσει το έγγραφο."
 
 #: src/errormessages.ts:96
 msgid "Document cannot be renamed."
@@ -9982,43 +10034,41 @@ msgstr "Διαφάνεια"
 
 #: src/layer/marker/A11yTextInput.js:335
 msgid "Comment by {0}: {1}"
-msgstr ""
+msgstr "Σχόλιο από {0}: {1}"
 
 #. TRANSLATORS: {0} is the type, the author and the time of a tracked change,
 #. {1} its text
 #: src/layer/marker/A11yTextInput.js:364
 msgid "{0}: {1}"
-msgstr ""
+msgstr "{0}: {1}"
 
 #: src/layer/marker/A11yTextInput.js:534
 msgid "Heading level {0}"
 msgstr "Επίπεδο επικεφαλίδας {0}"
 
 #: src/layer/marker/A11yTextInput.js:571
-#, fuzzy
 msgid "Footnote"
-msgstr "Υποσημειώσεις"
+msgstr "Σημείωση υποσέλιδου"
 
 #: src/layer/marker/A11yTextInput.js:573
-#, fuzzy
 msgid "Endnote"
-msgstr "Σημειώσεις τέλους"
+msgstr "Σημείωση τέλους"
 
 #: src/layer/marker/A11yTextInput.js:581
 msgid "Out of header"
-msgstr ""
+msgstr "Εκτός κεφαλίδας"
 
 #: src/layer/marker/A11yTextInput.js:583
 msgid "Out of footer"
-msgstr ""
+msgstr "Εκτός υποσέλιδου"
 
 #: src/layer/marker/A11yTextInput.js:585
 msgid "Out of footnote"
-msgstr ""
+msgstr "Εκτός υποσημείωσης"
 
 #: src/layer/marker/A11yTextInput.js:587
 msgid "Out of endnote"
-msgstr ""
+msgstr "Εκτός σημείωσης τέλους"
 
 #: src/layer/marker/A11yTextInput.js:1694
 msgid "Out of table"
@@ -10080,42 +10130,39 @@ msgstr "{0} διαγράφηκε"
 
 #: src/layer/marker/TextInput.js:545 src/layer/marker/TextInput.js:555
 msgid "Formatting changed"
-msgstr ""
+msgstr "Η μορφοποίηση άλλαξε"
 
 #: src/layer/marker/TextInput.js:554
 msgid "Insertion"
-msgstr ""
+msgstr "Εισαγωγή"
 
 #: src/layer/marker/TextInput.js:555
-#, fuzzy
 msgid "Deletion"
-msgstr "Τμήμα"
+msgstr "Διαγραφή"
 
 #: src/layer/marker/TextInput.js:627
-#, fuzzy
 msgid "Placeholder"
-msgstr "Δείκτες θέσης"
+msgstr "Θέση κράτησης"
 
 #: src/layer/marker/TextInput.js:635
 msgid "Drop-down list"
-msgstr ""
+msgstr "Αναπτυσσόμενη λίστα"
 
 #: src/layer/marker/TextInput.js:637
 msgid "Combo box"
-msgstr ""
+msgstr "Πλαίσιο επιλογής"
 
 #: src/layer/marker/TextInput.js:643
 msgid "Content control"
-msgstr ""
+msgstr "Έλεγχος περιεχομένου"
 
 #: src/layer/marker/TextInput.js:656
-#, fuzzy
 msgid "Object"
-msgstr "Αντικείμενα"
+msgstr "Αντικείμενο"
 
 #: src/layer/marker/TextInput.js:658
 msgid "Frame"
-msgstr ""
+msgstr "Πλαίσιο"
 
 #: src/layer/marker/TextInput.js:851
 msgid "Screen reader support for text content is disabled. "
@@ -10154,22 +10201,24 @@ msgstr "Επεξεργαστής Online"
 #: src/layer/tile/CanvasTileLayer.js:1542
 msgid "This document links to files in a folder the app may not read."
 msgstr ""
+"Αυτό το έγγραφο συνδέεται με αρχεία σε έναν φάκελο που η εφαρμογή ενδέχεται "
+"να μην μπορεί να διαβάσει."
 
 #: src/layer/tile/CanvasTileLayer.js:1543
 msgid "Allow access"
-msgstr ""
+msgstr "Επιτρέψτε την πρόσβαση"
 
 #: src/layer/tile/CanvasTileLayer.js:1569
 msgid "%1 started recording changes for all users."
-msgstr ""
+msgstr "%1 ξεκίνησε την καταγραφή αλλαγών για όλους τους χρήστες."
 
 #: src/layer/tile/CanvasTileLayer.js:1570
 msgid "Recording changes was started for all users."
-msgstr ""
+msgstr "Η εγγραφή αλλαγών ξεκίνησε για όλους τους χρήστες."
 
 #: src/layer/tile/CanvasTileLayer.js:1572
 msgid "Your changes are tracked now."
-msgstr ""
+msgstr "Οι αλλαγές σας παρακολουθούνται τώρα."
 
 #: src/layer/tile/CanvasTileLayer.js:1658
 msgid "Functions"
@@ -10199,7 +10248,7 @@ msgstr "Η αντιγραφή από το έγγραφο έχει απενεργ
 
 #: src/map/Clipboard.js:222
 msgid "Copying from {productname}, please paste again in a moment"
-msgstr ""
+msgstr "Αντιγραφή από το {productname}, επικολλήστε ξανά σε λίγο"
 
 #: src/map/Clipboard.js:335
 msgid "warning: copy/paste request timed out"
@@ -10214,9 +10263,8 @@ msgid "Failed to upload the clipboard"
 msgstr "Αποτυχία μεταφόρτωσης του πρόχειρου"
 
 #: src/map/Clipboard.js:1150
-#, fuzzy
 msgid "Copying to clipboard"
-msgstr "Αντιγραφή στο πρόχειρο"
+msgstr "Αντιγράφεται στο πρόχειρο"
 
 #: src/map/Clipboard.js:1682
 msgid ""
@@ -10394,6 +10442,7 @@ msgstr "Η λειτουργία παρουσίασης έχει απενεργο
 #: src/map/handler/Map.StateChanges.js:220
 msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
+"Επεξεργασία διαφάνειας %1 - κάντε κλικ έξω ή πατήστε Esc για να ολοκληρώσετε"
 
 #: src/map/handler/Map.VersionBar.js:50
 msgid "Your Collabora Online server needs updating. Version {0} is available."
@@ -10598,11 +10647,11 @@ msgstr "Η εντολή επέκτασης απέτυχε: %1"
 
 #: src/control/Control.Extension.ts:1986
 msgid "Yes"
-msgstr ""
+msgstr "Ναί"
 
 #: src/control/Control.Extension.ts:1987
 msgid "No"
-msgstr ""
+msgstr "Όχι"
 
 #: templates/templates.js:6 templates/templates.js:10
 msgid "Business Letter"
