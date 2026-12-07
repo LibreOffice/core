@@ -59,6 +59,12 @@ MemRingBuffer::~MemRingBuffer()
 
 void MemRingBuffer::resizeBuffer( sal_Int32 nMinSize )
 {
+    // The buffer length is a power of two of at most 2^30, so the sum of two positions in the
+    // buffer fits in a sal_Int32.
+    if (nMinSize > (1 << 30))
+        throw css::io::BufferSizeExceededException(
+            u"MemRingBuffer::resizeBuffer BufferSizeExceededException"_ustr);
+
     sal_Int32 nNewLen = 1;
 
     while( nMinSize > nNewLen ) {
