@@ -29,6 +29,20 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 		cy.cGet('.compare-changes-labels').should('not.have.css', 'display', 'none');
 	}
 
+	// Click the original side of Changes and Original, which gives the keyboard to that side.
+	function clickOriginalSide() {
+		cy.getFrameWindow().then(function(win) {
+			var layout = win.app.activeDocument.activeLayout;
+			var point = new win.cool.SimplePoint(2018, 1518);
+			point.mode = layout.pair.right;
+			cy.cGet('#document-canvas').click(
+				layout.documentToViewX(point) / win.app.dpiScale,
+				layout.documentToViewY(point) / win.app.dpiScale);
+			helper.waitForTimers(win, 'clicktimer');
+		});
+		cy.cGet('#compare-changes-right-label').should('have.focus');
+	}
+
 	it('Comment does not overlap with page or sidebar.', function() {
 		// Given a document with a comment, sidebar is visible:
 		loadDocument('track_changes_comment.docx');
@@ -737,19 +751,6 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 			cursorAtEnd = {x1: rectangle.x1, y1: rectangle.y1};
 		});
 
-		function clickOriginalSide() {
-			cy.getFrameWindow().then(function(win) {
-				var layout = win.app.activeDocument.activeLayout;
-				var point = new win.cool.SimplePoint(2018, 1518);
-				point.mode = layout.pair.right;
-				cy.cGet('#document-canvas').click(
-					layout.documentToViewX(point) / win.app.dpiScale,
-					layout.documentToViewY(point) / win.app.dpiScale);
-				helper.waitForTimers(win, 'clicktimer');
-			});
-			cy.cGet('#compare-changes-right-label').should('have.focus');
-		}
-
 		function boldState(win) {
 			return win.app.map['stateChangeHandler'].getItemValue('.uno:Bold');
 		}
@@ -796,5 +797,26 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Compare Changes view.', fu
 			expect(win.app.activeDocument.activeLayout.type, 'layout').to.equal('ViewLayoutWriter');
 			expect(win.app.map.hasFocus(), 'document has the keyboard').to.be.true;
 		});
+	});
+
+	it('Copy on the original side of Changes and Original copies the selection.', function() {
+		// Given Changes and Original with the text selected, and the keyboard on the original side:
+		loadDocument('manage_tracking_changes.odt');
+		helper.setDummyClipboardForCopy('text/plain');
+		helper.selectAllText();
+		showTrackingButtons();
+		cy.cGet('#compare-tracked-change-button').filter(':visible').click();
+		cy.cGet('body').contains('[id^="compare-tracked-change-entry-"]', 'Changes and Original').click();
+		cy.cGet('#compare-changes-left-title').should('have.text', 'Changes');
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		clickOriginalSide();
+
+		// When pressing Ctrl+C:
+		cy.realPress(['Control', 'c']);
+
+		// Then the selection is on the clipboard:
+		cy.cGet('#copy-plain-container').should('contain.text', 'Managing changes for all users');
 	});
 });
