@@ -914,6 +914,11 @@ sal_uInt16 wwFontHelper::GetId(const wwFont &rFont)
     std::map<wwFont, sal_uInt16>::const_iterator aIter = maFonts.find(rFont);
     if (aIter != maFonts.end())
         nRet = aIter->second;
+    else if (maFonts.size() > SAL_MAX_UINT16)
+    {
+        SAL_WARN("sw.ww8", "font table is full, using the first font for " << rFont.GetFamilyName());
+        nRet = 0;
+    }
     else
     {
         nRet = static_cast< sal_uInt16 >(maFonts.size());
