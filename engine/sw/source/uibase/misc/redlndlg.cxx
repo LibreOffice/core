@@ -1684,13 +1684,20 @@ void SwRedlineAcceptDlg::FillInfo(OUString &rExtraData) const
 }
 
 SwRedlineAcceptPanel::SwRedlineAcceptPanel(weld::Widget* pParent, const SfxBindings& rBindings)
-    : PanelLayout(pParent, u"ManageChangesPanel"_ustr, u"modules/swriter/ui/managechangessidebar.ui"_ustr)
+    : SwRedlineAcceptPanel(pParent, rBindings,
+                           reinterpret_cast<sal_uInt64>(SfxViewShell::Current()))
+{
+}
+
+SwRedlineAcceptPanel::SwRedlineAcceptPanel(weld::Widget* pParent, const SfxBindings& rBindings,
+                                           sal_uInt64 nWindowId)
+    : PanelLayout(pParent, u"ManageChangesPanel"_ustr,
+                  u"modules/swriter/ui/managechangessidebar.ui"_ustr, nWindowId)
     , mxContentArea(m_xBuilder->weld_container(u"content_area"_ustr))
 {
-    // The pages that list the changes are part of this panel, whose window id is the view.
+    // The pages that list the changes are part of this panel, with the same window id.
     mpImplDlg.reset(new SwRedlineAcceptDlg(nullptr, lcl_GetViewShell(rBindings), m_xBuilder.get(),
-                                           mxContentArea.get(), false,
-                                           reinterpret_cast<sal_uInt64>(SfxViewShell::Current())));
+                                           mxContentArea.get(), false, nWindowId));
 
     mpImplDlg->Init();
 

@@ -172,6 +172,10 @@ class SwRedlineAcceptPanel final : public PanelLayout, public SfxListener
 {
     std::unique_ptr<SwRedlineAcceptDlg> mpImplDlg;
     std::unique_ptr<weld::Container> mxContentArea;
+
+    /// nWindowId is the window id of the panel, which the pages that list the changes share.
+    SwRedlineAcceptPanel(weld::Widget* pParent, const SfxBindings& rBindings, sal_uInt64 nWindowId);
+
 public:
     SwRedlineAcceptPanel(weld::Widget* pParent, const SfxBindings& rBindings);
     virtual ~SwRedlineAcceptPanel() override;
