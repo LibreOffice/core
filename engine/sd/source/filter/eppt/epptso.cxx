@@ -3193,6 +3193,13 @@ void PPTWriter::ImplCreateTable( uno::Reference< drawing::XShape > const & rXSha
             uno::Reference< table::XColumnRowRange > xColumnRowRange( xTable, uno::UNO_QUERY_THROW );
             uno::Reference< container::XIndexAccess > xColumns( xColumnRowRange->getColumns(), uno::UNO_QUERY_THROW );
             uno::Reference< container::XIndexAccess > xRows( xColumnRowRange->getRows(), uno::UNO_QUERY_THROW );
+            if (xRows->getCount() > SAL_MAX_UINT16 || xColumns->getCount() > SAL_MAX_UINT16)
+            {
+                SAL_WARN("sd.eppt", "table of " << xRows->getCount() << " rows and "
+                                                << xColumns->getCount()
+                                                << " columns is too large for PPT, not exported");
+                return;
+            }
             sal_uInt16 nRowCount = static_cast< sal_uInt16 >( xRows->getCount() );
             sal_uInt16 nColumnCount = static_cast< sal_uInt16 >( xColumns->getCount() );
 
