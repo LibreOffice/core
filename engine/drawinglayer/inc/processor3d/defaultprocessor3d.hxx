@@ -22,6 +22,9 @@
 #include <drawinglayer/processor3d/baseprocessor3d.hxx>
 #include <basegfx/range/b2drange.hxx>
 #include <basegfx/color/bcolormodifier.hxx>
+#include <basegfx/polygon/b3dpolypolygon.hxx>
+#include <basegfx/color/bcolor.hxx>
+#include <vector>
 
 // predefines
 
@@ -62,6 +65,24 @@ namespace drawinglayer::processor3d
          */
         class DefaultProcessor3D : public BaseProcessor3D
         {
+        public:
+            /// a filled polygon of the 3D content made ready to be drawn: in view coordinates,
+            /// with the normals or the colors its shade mode needs, the color of the whole
+            /// polygon before the color modifiers and the 2D range it covers. mbPainted is false
+            /// for one that is not drawn at all, as it lies outside or shows its back
+            struct PreparedFill
+            {
+                basegfx::B3DPolyPolygon maFill;
+                basegfx::BColor maObjectColor;
+                basegfx::B2DRange maRange;
+                bool mbPainted = false;
+            };
+
+            /// the filled polygons a walk of the 3D content meets, made ready in slices: the
+            /// n-th one met lies in slice n % size at index n / size. A slice holds only the
+            /// polygons it was made ready for
+            using PreparedFills = std::vector<std::vector<PreparedFill>>;
+
         protected:
             /// read-only scene infos (normal handling, etc...)
             const attribute::SdrSceneAttribute&                 mrSdrSceneAttribute;
@@ -88,6 +109,21 @@ namespace drawinglayer::processor3d
             bool                                                mbModulate : 1;
             bool                                                mbFilter : 1;
             bool                                                mbSimpleTextureActive : 1;
+
+            /// where a walk only makes filled polygons ready: the fills, and the slice of them
+            /// this walk makes ready; nothing is drawn then
+            PreparedFills*                                      mpPreparing = nullptr;
+            size_t                                              mnPreparingSlice = 0;
+
+            /// where a walk draws the filled polygons made ready before instead of making them
+            const PreparedFills*                                mpPrepared = nullptr;
+
+            /// how many filled polygons the walk met so far
+            mutable size_t                                      mnFillsMet = 0;
+
+            /// makes rFill ready, as far as it lies in rCullRange
+            void prepareFill(const primitive3d::PolyPolygonMaterialPrimitive3D& rPrimitive,
+                             const basegfx::B2DRange& rCullRange, PreparedFill& rFill) const;
 
 
             // rendering support
@@ -129,6 +165,19 @@ namespace drawinglayer::processor3d
             bool getModulate() const { return mbModulate; }
             bool getFilter() const { return mbFilter; }
             bool getSimpleTextureActive() const { return mbSimpleTextureActive; }
+
+            /// lets the walk only make the filled polygons of slice nSlice ready in rFills, of
+            /// as many slices as rFills has, and draw nothing
+            void prepareFillsInto(PreparedFills& rFills, size_t nSlice)
+            {
+                mpPreparing = &rFills;
+                mnPreparingSlice = nSlice;
+            }
+            bool isPreparing() const { return mpPreparing != nullptr; }
+
+            /// lets the walk draw the filled polygons from rFills, made ready by walks of the
+            /// same content with the same view
+            void drawPreparedFills(const PreparedFills& rFills) { mpPrepared = &rFills; }
         };
 
 } // end of namespace drawinglayer::processor3d

@@ -401,11 +401,11 @@ namespace drawinglayer::primitive2d
 
                 if(nThreadCount > 1)
                 {
-                    // at least use 32px per processor, so limit number of processors to
-                    // target pixel size divided by 32 (which might be zero what is okay). Each
-                    // thread walks and transforms all of the 3D geometry for its band, so for
-                    // a small picture more threads cost more than they spare
-                    nThreadCount = std::min(nThreadCount, nRasterHeight / 32);
+                    // at least use 16px per processor, so limit number of processors to
+                    // target pixel size divided by 16 (which might be zero what is okay). Each
+                    // thread still walks all of the 3D content for its band, so for a small
+                    // picture more threads cost more than they spare
+                    nThreadCount = std::min(nThreadCount, nRasterHeight / 16);
                 }
             }
 
@@ -439,6 +439,31 @@ namespace drawinglayer::primitive2d
                 const sal_uInt32 nLinesPerThread(aBZPixelRaster.getHeight() / nThreadCount);
                 std::shared_ptr<comphelper::ThreadTaskTag> aTag = comphelper::ThreadPool::createThreadTaskTag();
 
+                // first the threads make the filled polygons ready for the whole picture, each
+                // its own share of them, so the geometry is transformed and lit only once
+                processor3d::DefaultProcessor3D::PreparedFills aFills(nThreadCount);
+
+                for(sal_Int32 a(0); a < nThreadCount; a++)
+                {
+                    std::unique_ptr<processor3d::ZBufferProcessor3D> pNewZBufferProcessor3D(new processor3d::ZBufferProcessor3D(
+                        aViewInformation3D,
+                        getSdrSceneAttribute(),
+                        getSdrLightingAttribute(),
+                        aUnitVisibleRange,
+                        nOversampleValue,
+                        fFullViewSizeX,
+                        fFullViewSizeY,
+                        aBZPixelRaster,
+                        0,
+                        aBZPixelRaster.getHeight()));
+                    pNewZBufferProcessor3D->prepareFillsInto(aFills, a);
+                    std::unique_ptr<Executor> pExecutor(new Executor(aTag, std::move(pNewZBufferProcessor3D), getChildren3D()));
+                    rThreadPool.pushTask(std::move(pExecutor));
+                }
+
+                rThreadPool.waitUntilDone(aTag);
+
+                // then each thread draws its band from them
                 for(sal_Int32 a(0); a < nThreadCount; a++)
                 {
                     std::unique_ptr<processor3d::ZBufferProcessor3D> pNewZBufferProcessor3D(new processor3d::ZBufferProcessor3D(
@@ -452,6 +477,7 @@ namespace drawinglayer::primitive2d
                         aBZPixelRaster,
                         nLinesPerThread * a,
                         a + 1 == nThreadCount ? aBZPixelRaster.getHeight() : nLinesPerThread * (a + 1)));
+                    pNewZBufferProcessor3D->drawPreparedFills(aFills);
                     std::unique_ptr<Executor> pExecutor(new Executor(aTag, std::move(pNewZBufferProcessor3D), getChildren3D()));
                     rThreadPool.pushTask(std::move(pExecutor));
                 }

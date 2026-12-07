@@ -1023,8 +1023,13 @@ namespace drawinglayer::processor3d
 
             if (!getTransparenceCounter() && !getTransparenceGeoTexSvx())
             {
+                // a walk that makes the filled polygons ready still needs to know which tubes fall
+                // back to polygons, so it counts the same polygons as the walks that draw
                 if (const std::shared_ptr<RoundTube3D> pRoundTube = prepareRoundTube(rTube, 1.0))
-                    drawRoundTube(*pRoundTube, 0, pRoundTube->maPieces.size());
+                {
+                    if (!isPreparing())
+                        drawRoundTube(*pRoundTube, 0, pRoundTube->maPieces.size());
+                }
                 else
                     DefaultProcessor3D::processBasePrimitive3D(rBasePrimitive);
                 return;
@@ -1046,6 +1051,8 @@ namespace drawinglayer::processor3d
             // as transparent polygons, each piece waits on its own to be drawn back to front
             if (const std::shared_ptr<RoundTube3D> pRoundTube = prepareRoundTube(rTube, std::min(fOpacity, 0.999)))
             {
+                if (isPreparing())
+                    return;
                 for (size_t nPiece(0); nPiece < pRoundTube->maPieces.size(); nPiece++)
                     maRasterPrimitive3Ds.emplace_back(pRoundTube, nPiece);
             }

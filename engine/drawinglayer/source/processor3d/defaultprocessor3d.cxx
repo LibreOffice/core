@@ -287,6 +287,10 @@ namespace drawinglayer::processor3d
 
         void DefaultProcessor3D::impRenderPolygonHairlinePrimitive3D(const primitive3d::PolygonHairlinePrimitive3D& rPrimitive) const
         {
+            // a walk that makes the filled polygons ready draws no lines
+            if(mpPreparing)
+                return;
+
             basegfx::B3DPolygon aHairline(rPrimitive.getB3DPolygon());
 
             if(!aHairline.count())
@@ -310,7 +314,8 @@ namespace drawinglayer::processor3d
             }
         }
 
-        void DefaultProcessor3D::impRenderPolyPolygonMaterialPrimitive3D(const primitive3d::PolyPolygonMaterialPrimitive3D& rPrimitive) const
+        void DefaultProcessor3D::prepareFill(const primitive3d::PolyPolygonMaterialPrimitive3D& rPrimitive,
+                                             const basegfx::B2DRange& rCullRange, PreparedFill& rFill) const
         {
             basegfx::B3DPolyPolygon aFill(rPrimitive.getB3DPolyPolygon());
             basegfx::BColor aObjectColor(rPrimitive.getMaterial().getColor());
@@ -339,9 +344,9 @@ namespace drawinglayer::processor3d
                 // transform to device coordinates (-1.0 .. 1.0) and check for visibility
                 aFill.transform(getViewInformation3D().getObjectToView());
                 const basegfx::B3DRange a3DRange(basegfx::utils::getRange(aFill));
-                const basegfx::B2DRange a2DRange(a3DRange.getMinX(), a3DRange.getMinY(), a3DRange.getMaxX(), a3DRange.getMaxY());
+                rFill.maRange = basegfx::B2DRange(a3DRange.getMinX(), a3DRange.getMinY(), a3DRange.getMaxX(), a3DRange.getMaxY());
 
-                bPaintIt = a2DRange.overlaps(maRasterRange);
+                bPaintIt = rFill.maRange.overlaps(rCullRange);
             }
 
             // check if it shall be painted regarding hiding of normals (backface culling)
@@ -445,14 +450,57 @@ namespace drawinglayer::processor3d
                 }
             }
 
+            rFill.maFill = std::move(aFill);
+            rFill.maObjectColor = aObjectColor;
+            rFill.mbPainted = true;
+        }
+
+        void DefaultProcessor3D::impRenderPolyPolygonMaterialPrimitive3D(const primitive3d::PolyPolygonMaterialPrimitive3D& rPrimitive) const
+        {
+            // the walks of the same content meet the same polygons in the same order, so the
+            // count names a polygon in all of them
+            const size_t nFill(mnFillsMet++);
+
+            if(mpPreparing)
+            {
+                // a slice gets every size-th polygon, in the order they are met
+                PreparedFills& rSlices(*mpPreparing);
+                if(nFill % rSlices.size() != mnPreparingSlice)
+                    return;
+                PreparedFill aFill;
+                prepareFill(rPrimitive, maRasterRange, aFill);
+                rSlices[mnPreparingSlice].push_back(std::move(aFill));
+                return;
+            }
+
+            PreparedFill aOwn;
+            const PreparedFill* pFill(&aOwn);
+
+            if(mpPrepared)
+            {
+                const std::vector<PreparedFill>& rSlice((*mpPrepared)[nFill % mpPrepared->size()]);
+                const size_t nAt(nFill / mpPrepared->size());
+                if(nAt >= rSlice.size())
+                    return;
+                pFill = &rSlice[nAt];
+            }
+            else
+            {
+                prepareFill(rPrimitive, maRasterRange, aOwn);
+            }
+
+            // a polygon made ready for the whole picture may still lie outside our part of it
+            if(!pFill->mbPainted || !pFill->maRange.overlaps(maRasterRange))
+                return;
+
             // draw it to ZBuffer
             const attribute::MaterialAttribute3D aMaterial(
-                maBColorModifierStack.getModifiedColor(aObjectColor),
+                maBColorModifierStack.getModifiedColor(pFill->maObjectColor),
                 rPrimitive.getMaterial().getSpecular(),
                 rPrimitive.getMaterial().getEmission(),
                 rPrimitive.getMaterial().getSpecularIntensity());
 
-            rasterconvertB3DPolyPolygon(aMaterial, aFill);
+            rasterconvertB3DPolyPolygon(aMaterial, pFill->maFill);
         }
 
         void DefaultProcessor3D::impRenderTransformPrimitive3D(const primitive3d::TransformPrimitive3D& rTransformCandidate)
