@@ -60,6 +60,10 @@
 	gap: 8px;
 }
 
+.media-capture-buttons > :first-child {
+	margin-inline-end: 24px;
+}
+
 .media-recording-status {
 	display: flex;
 	align-items: center;
