@@ -7524,10 +7524,44 @@ bool isRange(const ScDocument& rDocument, const ScAddress& rPosition, const Form
     return pToken->GetType() == svDoubleRef && !isCell(rDocument, rPosition, pToken);
 }
 
+void addRangeToTrim(const ScDocument& rDocument, const ScAddress& rPosition, FormulaToken* pToken,
+                    std::vector<ScComplexRefData*>& rRangesToTrim)
+{
+    ScComplexRefData& rRange = static_cast<ScDoubleRefToken*>(pToken)->GetDoubleRef();
+    if (reachesSheetEnd(rDocument, rPosition, rRange))
+        rRangesToTrim.push_back(&rRange);
+}
+
+bool isRangeToTrim(const FormulaToken* pToken, const std::vector<ScComplexRefData*>& rRangesToTrim)
+{
+    return pToken->GetType() == svDoubleRef
+           && std::find(rRangesToTrim.begin(), rRangesToTrim.end(),
+                        &static_cast<const ScDoubleRefToken*>(pToken)->GetDoubleRef())
+                  != rRangesToTrim.end();
+}
+
+// Each sheet has its own data area, so ranges on two sheets would be trimmed to different sizes.
+void flagRangesToTrim(const ScDocument& rDocument, const ScAddress& rPosition,
+                      const std::vector<ScComplexRefData*>& rRangesToTrim)
+{
+    if (rRangesToTrim.empty())
+        return;
+    SCTAB nTab = rRangesToTrim.front()->toAbs(rDocument, rPosition).aStart.Tab();
+    for (const ScComplexRefData* pRange : rRangesToTrim)
+    {
+        ScRange aRange = pRange->toAbs(rDocument, rPosition);
+        if (aRange.aStart.Tab() != nTab || aRange.aEnd.Tab() != nTab)
+            return;
+    }
+    for (ScComplexRefData* pRange : rRangesToTrim)
+        pRange->SetTrimToData(true);
+}
+
 // Two ranges that meet at one operator pair their cells by position, so they are trimmed together
 // or not at all.
-void trimOperands(const ScDocument& rDocument, const ScAddress& rPosition, FormulaToken* pFirst,
-                  FormulaToken* pSecond)
+void addOperandsToTrim(const ScDocument& rDocument, const ScAddress& rPosition,
+                       FormulaToken* pFirst, FormulaToken* pSecond,
+                       std::vector<ScComplexRefData*>& rRangesToTrim)
 {
     if (isRange(rDocument, rPosition, pFirst) && isRange(rDocument, rPosition, pSecond))
     {
@@ -7536,13 +7570,13 @@ void trimOperands(const ScDocument& rDocument, const ScAddress& rPosition, Formu
             || !reachesSheetEnd(rDocument, rPosition,
                                 static_cast<ScDoubleRefToken*>(pSecond)->GetDoubleRef()))
             return;
-        trimRange(rDocument, rPosition, pFirst);
-        trimRange(rDocument, rPosition, pSecond);
+        addRangeToTrim(rDocument, rPosition, pFirst, rRangesToTrim);
+        addRangeToTrim(rDocument, rPosition, pSecond, rRangesToTrim);
     }
     else if (isRange(rDocument, rPosition, pFirst) && isCell(rDocument, rPosition, pSecond))
-        trimRange(rDocument, rPosition, pFirst);
+        addRangeToTrim(rDocument, rPosition, pFirst, rRangesToTrim);
     else if (isRange(rDocument, rPosition, pSecond) && isCell(rDocument, rPosition, pFirst))
-        trimRange(rDocument, rPosition, pSecond);
+        addRangeToTrim(rDocument, rPosition, pSecond, rRangesToTrim);
 }
 } // end anonymous namespace
 
@@ -7660,6 +7694,14 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
         bool bCloseTillIf = false;
         sal_Int16 nToksTillIf = 0;
         constexpr sal_Int16 MAXDIST_IF = 15;
+        // A trimmed range has the height of the data area of its sheet. The ranges are flagged
+        // only when the walk has passed the whole argument, every range in it is to be trimmed,
+        // and all of them are on one sheet, so the matrices in the argument keep one size.
+        std::vector<ScComplexRefData*> aRangesToTrim;
+        bool bUntrimmedRange = false;
+        // The number of operands that the walk has still to pass to reach the start of the
+        // argument. The then-part of the IF pattern is not counted.
+        sal_Int32 nOperandsLeft = 1;
         while (*ppTok)
         {
             FormulaToken* pTok = *ppTok;
@@ -7676,6 +7718,8 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                 case ocDiv:
                 case ocMul:
                     {
+                        if (!bCloseTillIf)
+                            ++nOperandsLeft;
                         if (!pTok->IsInForceArray() || nRootParam > 1)
                             break;
                         FormulaToken* pLHS = *(ppTok - 1);
@@ -7685,7 +7729,7 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                             StackVar lhsType = pLHS->GetType();
                             StackVar rhsType = pRHS->GetType();
                             if (lhsType == svDoubleRef && rhsType == svDoubleRef)
-                                trimOperands(rDoc, aPos, pLHS, pRHS);
+                                addOperandsToTrim(rDoc, aPos, pLHS, pRHS, aRangesToTrim);
                         }
                     }
                     break;
@@ -7704,6 +7748,8 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                 case ocXor:
                 case ocIntersect:
                     {
+                        if (!bCloseTillIf)
+                            ++nOperandsLeft;
                         // tdf#160616: Double refs with these operators only
                         // trimmable in case of one parameter
                         if (!pTok->IsInForceArray() || nRootParam > 1)
@@ -7711,10 +7757,21 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                         FormulaToken* pLHS = *(ppTok - 1);
                         FormulaToken* pRHS = *(ppTok - 2);
                         if (pLHS && pRHS)
-                            trimOperands(rDoc, aPos, pLHS, pRHS);
+                            addOperandsToTrim(rDoc, aPos, pLHS, pRHS, aRangesToTrim);
                     }
                     break;
                 case ocPush:
+                    if (bCloseTillIf)
+                        break;
+                    if (!isCell(rDoc, aPos, pTok) && pTok->GetType() != svDouble
+                        && pTok->GetType() != svString && !isRangeToTrim(pTok, aRangesToTrim))
+                        bUntrimmedRange = true;
+                    if (--nOperandsLeft == 0)
+                    {
+                        if (!bUntrimmedRange)
+                            flagRangesToTrim(rDoc, aPos, aRangesToTrim);
+                        return;
+                    }
                     break;
                 case ocClose:
                     if (bTillClose)
@@ -7746,9 +7803,10 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                         StackVar lhsType = pLHS->GetType();
                         StackVar rhsType = pRHS->GetType();
                         if (lhsType == svDoubleRef && (rhsType == svSingleRef || rhsType == svDouble))
-                            trimRange(rDoc, aPos, pLHS);
+                            addRangeToTrim(rDoc, aPos, pLHS, aRangesToTrim);
                         if ((lhsType == svSingleRef || lhsType == svDouble) && rhsType == svDoubleRef)
-                            trimRange(rDoc, aPos, pRHS);
+                            addRangeToTrim(rDoc, aPos, pRHS, aRangesToTrim);
+                        flagRangesToTrim(rDoc, aPos, aRangesToTrim);
                         return;
                     }
                     break;
