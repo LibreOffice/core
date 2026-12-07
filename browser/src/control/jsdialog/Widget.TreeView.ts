@@ -148,12 +148,17 @@ class TreeViewControl {
 		if (!data.entries || !data.entries.length)
 			return data.headers ? data.headers.length : 1;
 
-		var maxColumns = 0;
-		for (var e in data.entries) {
-			const entry = data.entries[e];
-			const count = entry.columns ? entry.columns.length : 0;
-			if (count > maxColumns) maxColumns = count;
-		}
+		// Every header gets a column, and so does every cell of a child entry, even when the
+		// top-level entries have fewer cells.
+		let maxColumns = data.headers ? data.headers.length : 0;
+		const countEntries = (entries: Array<TreeEntryJSON>) => {
+			for (const entry of entries) {
+				const count = entry.columns ? entry.columns.length : 0;
+				if (count > maxColumns) maxColumns = count;
+				if (entry.children) countEntries(entry.children);
+			}
+		};
+		countEntries(data.entries);
 
 		return maxColumns;
 	}
