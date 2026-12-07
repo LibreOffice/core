@@ -173,6 +173,9 @@ private:
 
     /// The zstd level the held block JSON is compressed at, the one the kit sends answers with.
     static constexpr int constContentCompressionLevel = 3;
+    /// Every row of a block, as one bit for each row.
+    static constexpr sal_uInt64 constAllRows = ~sal_uInt64(0);
+    static_assert(constBlockRows == 64, "the rows of a block are bits of a sal_uInt64");
 
     struct EntryState
     {
@@ -199,10 +202,11 @@ private:
         sal_uInt64 mnAskedVersion = 0;
         /// Something in the block may have changed since its content was written.
         bool mbDirty = false;
-        /// The rows that may have changed, both included, when not every row of the block may
-        /// have. The borders of the whole block are looked at again either way.
-        std::optional<std::pair<SCROW, SCROW>> moDirtyRows;
-        /// A push named the block stale since it was marked, so the clients know to ask for it.
+        /// The rows that may have changed, one bit for each row from the first row of the block.
+        /// The borders of the whole block are looked at again either way.
+        sal_uInt64 mnDirtyRows = 0;
+        /// A push named the block stale since rows of it were last marked, so the clients know to
+        /// ask for it.
         bool mbStaleSent = false;
         /// The JSON of the parts is held. It is dropped from the blocks used longest ago.
         bool mbContentHeld = false;
@@ -328,7 +332,8 @@ private:
     void sheetListChanged();
     /// Mark the rows of the range in every held block of its block rows.
     void markRangeDirty(const ScRange& rRange);
-    static void markRowsDirty(BlockState& rBlock, SCROW nStartRow, SCROW nEndRow, bool bWholeBlock);
+    /// Mark the rows of the block that nRows has a bit for.
+    static void markRowsDirty(BlockState& rBlock, sal_uInt64 nRows);
     void markObjectDirty(SCTAB nTab, sal_uInt64 nId);
     /// The state of the sheet at nTab, or nullptr when no client asked for the sheet.
     SheetState* stateOf(SCTAB nTab);
@@ -339,27 +344,35 @@ private:
     /// Tell the views of the sheets whose cells changed since they were last told.
     void notifyChangedSheets();
 
-    /// Build the blocks a view shows that may have changed since the last push again. The others
-    /// wait for a client to ask for them, as the blocks named stale before do. While no view tells
-    /// what it shows, up to constEagerBlocks changed blocks are built wherever they are.
-    void resolveDirtyBlocks(SheetState& rState);
-    /// A range of blocks, both ends included.
+    /// Build the rows that a view shows of the blocks that may have changed since the last push
+    /// again. The other blocks and rows wait for a client to ask for them, as the blocks named
+    /// stale before do, apart from their rows a view shows when bPush. While no view tells what
+    /// it shows, up to constEagerBlocks changed blocks are built wherever they are.
+    void resolveDirtyBlocks(SheetState& rState, bool bPush);
+    /// Whether a row or column shift since the last push moved cells of the block.
+    static bool isShifted(const SheetState& rState, const BlockKey& rKey);
+    /// A range of blocks, both ends included, and the rows of the sheet that a view shows of them.
     struct BlockRange
     {
         sal_Int32 mnFirstRow;
         sal_Int32 mnLastRow;
         sal_Int32 mnFirstColumn;
         sal_Int32 mnLastColumn;
+        SCROW mnFirstShownRow;
+        SCROW mnLastShownRow;
 
         bool holds(const BlockKey& rKey) const
         {
             return rKey.first >= mnFirstRow && rKey.first <= mnLastRow
                    && rKey.second >= mnFirstColumn && rKey.second <= mnLastColumn;
         }
+        /// The shown rows of a block in the range, one bit for each row of the block.
+        sal_uInt64 shownRows(sal_Int32 nBlockRow) const;
     };
     /// The blocks of the sheet that the views show, from the visible areas their clients told:
-    /// those in each area with one more block left, right and above, which the browser draws
-    /// from too, and those of the frozen rows and columns beside the area.
+    /// those in each area with one more block left and right, which the browser draws from too,
+    /// and those of the frozen rows and columns beside the area. Only the rows in an area are
+    /// shown, from the first row of a merged area that reaches into it from the block above.
     std::vector<BlockRange> shownBlocks(SCTAB nTab) const;
     /// The row at a position down the sheet, in twips, or the last row for a position past its
     /// end.
@@ -394,8 +407,9 @@ private:
     static void writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState,
                                  sal_uInt64 nSince);
     /// Build the block again where it may have changed, or whole where its content was dropped,
-    /// and give the changed parts a new version.
-    void resolveBlock(SheetState& rState, const BlockKey& rKey);
+    /// and give the changed parts a new version. Of a held block only the rows in nRows are
+    /// built, and the other changed rows stay marked.
+    void resolveBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nRows = constAllRows);
     /// Hold the JSON of the parts of the block, the borders first, compressed as one.
     static void packContent(BlockState& rBlock, const std::vector<OString>& rParts);
     /// The JSON of the parts the block holds, the borders first. Empty when none is held.

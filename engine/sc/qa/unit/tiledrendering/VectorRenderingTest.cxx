@@ -2190,19 +2190,17 @@ boost::property_tree::ptree pushCellPositions(ScModelObj* pModelObj)
     return parseJson(aJson);
 }
 
-/// Make the current view show one block of the first sheet. A client gives its area in tile
-/// twips, which round each row and column to whole pixels.
-void showBlock(ScModelObj* pModelObj, int nBlockRow, int nBlockColumn = 0)
+/// Make the current view show the cells of the first sheet from nFirstColumn and nFirstRow on,
+/// up to the cells before nEndColumn and nEndRow. A client gives its area in tile twips, which
+/// round each row and column to whole pixels.
+void showCells(ScModelObj* pModelObj, SCCOL nFirstColumn, SCROW nFirstRow, SCCOL nEndColumn,
+               SCROW nEndRow)
 {
     const auto* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
     CPPUNIT_ASSERT(pView);
     const ScViewData& rViewData = pView->GetViewData();
-    const SCCOL nFirstColumn = nBlockColumn * sc::VectorContent::constBlockColumns;
-    const SCROW nFirstRow = nBlockRow * sc::VectorContent::constBlockRows;
     const Point aStart = rViewData.GetScrPos(nFirstColumn, nFirstRow, SC_SPLIT_TOPLEFT, true);
-    const Point aEnd = rViewData.GetScrPos(nFirstColumn + sc::VectorContent::constBlockColumns,
-                                           nFirstRow + sc::VectorContent::constBlockRows,
-                                           SC_SPLIT_TOPLEFT, true);
+    const Point aEnd = rViewData.GetScrPos(nEndColumn, nEndRow, SC_SPLIT_TOPLEFT, true);
     // Half a pixel inside the edges, so the area stays in the block when it is taken back to
     // pixels.
     const double fPixelX = rViewData.GetPPTX();
@@ -2210,6 +2208,34 @@ void showBlock(ScModelObj* pModelObj, int nBlockRow, int nBlockColumn = 0)
     pModelObj->setClientVisibleArea(
         tools::Rectangle(Point((aStart.X() + 0.5) / fPixelX, (aStart.Y() + 0.5) / fPixelY),
                          Point((aEnd.X() - 0.5) / fPixelX, (aEnd.Y() - 0.5) / fPixelY)));
+}
+
+/// Make the current view show one block of the first sheet.
+void showBlock(ScModelObj* pModelObj, int nBlockRow, int nBlockColumn = 0)
+{
+    const SCCOL nFirstColumn = nBlockColumn * sc::VectorContent::constBlockColumns;
+    const SCROW nFirstRow = nBlockRow * sc::VectorContent::constBlockRows;
+    showCells(pModelObj, nFirstColumn, nFirstRow,
+              nFirstColumn + sc::VectorContent::constBlockColumns,
+              nFirstRow + sc::VectorContent::constBlockRows);
+}
+
+/// The rows of every block in a response, in order.
+std::vector<SCROW> rowsOf(const boost::property_tree::ptree& rResponse)
+{
+    std::vector<SCROW> aRows;
+    for (const auto& rRow : blockRows(rResponse))
+        aRows.push_back(rRow.get<SCROW>("row"));
+    return aRows;
+}
+
+/// The rows from nFirst to nLast, both included.
+std::vector<SCROW> rowSpan(SCROW nFirst, SCROW nLast)
+{
+    std::vector<SCROW> aRows;
+    for (SCROW nRow = nFirst; nRow <= nLast; ++nRow)
+        aRows.push_back(nRow);
+    return aRows;
 }
 
 /// Ask for the blocks named as "row:column,...", which all have content.
@@ -2337,7 +2363,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownByAViewAr
                       u"Text"_ustr);
     requestBlockColumn(pModelObj, nBlockRows);
 
-    // Each view shows one block, and the browser draws from the block above it too.
+    // Each view shows one block.
     showBlock(pModelObj, 3);
     KitHelper::createView();
     pModelObj->initializeForTiledRendering(cpo::uno::Sequence<com::sun::star::beans::PropertyValue>());
@@ -2347,12 +2373,12 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownByAViewAr
     setColumnWidth(*pDocShell, 0, 300);
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
-    CPPUNIT_ASSERT_EQUAL(4, blockCount(aPush));
+    CPPUNIT_ASSERT_EQUAL(2, blockCount(aPush));
     CPPUNIT_ASSERT(cellTextAt(aPush, 0, 3 * sc::VectorContent::constBlockRows));
     CPPUNIT_ASSERT(cellTextAt(aPush, 0, 7 * sc::VectorContent::constBlockRows));
     const std::set<std::string> aStale = staleBlocks(aPush);
-    CPPUNIT_ASSERT_EQUAL(size_t(nBlockRows - 4), aStale.size());
-    for (const char* pShown : { "2:0", "3:0", "6:0", "7:0" })
+    CPPUNIT_ASSERT_EQUAL(size_t(nBlockRows - 2), aStale.size());
+    for (const char* pShown : { "3:0", "7:0" })
         CPPUNIT_ASSERT(!aStale.count(pShown));
 
     KitHelper::destroyView(KitHelper::getCurrentView());
@@ -2361,8 +2387,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownByAViewAr
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFewChangedBlocksOutOfViewAreNamedStale)
 {
     // Even a few changed blocks are built only where a view shows them, so the push is not held
-    // up by the others. They are named stale. The block above the view is built too, because
-    // the browser draws merged areas that reach down from it.
+    // up by the others. They are named stale.
     ScModelObj* pModelObj = createDoc("empty.ods");
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
@@ -2376,16 +2401,15 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFewChangedBlocksOutOfViewAr
     setColumnWidth(*pDocShell, 0, 300);
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
-    CPPUNIT_ASSERT_EQUAL(2, blockCount(aPush));
-    CPPUNIT_ASSERT(cellTextAt(aPush, 0, sc::VectorContent::constBlockRows));
+    CPPUNIT_ASSERT_EQUAL(1, blockCount(aPush));
     CPPUNIT_ASSERT(cellTextAt(aPush, 0, 2 * sc::VectorContent::constBlockRows));
-    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "0:0", "3:0" }), staleBlocks(aPush));
+    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "0:0", "1:0", "3:0" }), staleBlocks(aPush));
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksOfFrozenRowsAreBuilt)
 {
-    // Frozen rows stay in view wherever the view scrolls to, so their changed blocks are built
-    // with the ones the view scrolled to.
+    // Frozen rows stay in view wherever the view scrolls to, so they are built with the blocks
+    // the view scrolled to. Their block is named stale, for its rows below them.
     ScModelObj* pModelObj = createDoc("empty.ods");
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
@@ -2400,17 +2424,18 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksOfFrozenRowsAr
     setColumnWidth(*pDocShell, 0, 300);
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
-    CPPUNIT_ASSERT_EQUAL(3, blockCount(aPush));
+    CPPUNIT_ASSERT_EQUAL(2, blockCount(aPush));
     CPPUNIT_ASSERT(cellTextAt(aPush, 0, 0));
     CPPUNIT_ASSERT(cellTextAt(aPush, 0, 3 * sc::VectorContent::constBlockRows));
-    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "1:0", "4:0" }), staleBlocks(aPush));
+    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "0:0", "1:0", "2:0", "4:0" }), staleBlocks(aPush));
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksOfFrozenColumnsAreBuilt)
 {
     // A frozen column stays in view wherever the view scrolls to, but only in the rows the view
     // shows. The blocks left and right of the view and right of the frozen column are built too,
-    // because the browser draws text that overflows from them.
+    // because the browser draws text that overflows from them. The taller row leaves the last
+    // rows of the blocks below the view, so every block is named stale.
     ScModelObj* pModelObj = createDoc("empty.ods");
     ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
     CPPUNIT_ASSERT(pDocShell);
@@ -2432,7 +2457,8 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksOfFrozenColumn
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
     CPPUNIT_ASSERT_EQUAL(5, blockCount(aPush));
-    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "0:5", "1:0", "1:1", "1:2", "1:3", "1:4", "1:5" }),
+    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "0:0", "0:1", "0:2", "0:3", "0:4", "0:5", "1:0",
+                                                 "1:1", "1:2", "1:3", "1:4", "1:5" }),
                          staleBlocks(aPush));
 }
 
@@ -2453,9 +2479,117 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedBlocksShownFarDownAr
     setColumnWidth(*pDocShell, 0, 300);
 
     const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
-    CPPUNIT_ASSERT_EQUAL(2, blockCount(aPush));
+    CPPUNIT_ASSERT_EQUAL(1, blockCount(aPush));
     CPPUNIT_ASSERT(cellTextAt(aPush, 0, 312 * sc::VectorContent::constBlockRows));
-    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "310:0", "313:0", "314:0" }), staleBlocks(aPush));
+    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "310:0", "311:0", "313:0", "314:0" }),
+                         staleBlocks(aPush));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangedRowsShownByAViewArePushed)
+{
+    // Of a changed block, only the rows a view shows are built before the push, so the push is
+    // not held up by the rows out of view. The block is named stale, and the client gets the
+    // other rows when it asks for the block, without the rows it has already.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
+        setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
+    const std::string aEpoch = requestBlockColumn(pModelObj, 1);
+    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+
+    // A column too narrow for the text makes it overflow, which changes the text of every row.
+    setColumnWidth(*pDocShell, 0, 300);
+
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT_EQUAL(1, blockCount(aPush));
+    CPPUNIT_ASSERT_EQUAL(rowSpan(10, 20), rowsOf(aPush));
+    CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "0:0" }, staleBlocks(aPush));
+
+    const boost::property_tree::ptree aAnswer = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&epoch=" + aEpoch
+                       + "&blocks=0:0:" + std::to_string(blockVersion(aPush)));
+    std::vector<SCROW> aRest = rowSpan(0, 9);
+    for (SCROW nRow : rowSpan(21, nBlockRows - 1))
+        aRest.push_back(nRow);
+    CPPUNIT_ASSERT_EQUAL(aRest, rowsOf(aAnswer));
+
+    // The block was named stale once, and the rows asked for are not pushed again.
+    const boost::property_tree::ptree aNext = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT_EQUAL(0, blockCount(aNext));
+    CPPUNIT_ASSERT(staleBlocks(aNext).empty());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorChangeShownInAStaleBlockIsPushed)
+{
+    // A block whose rows out of view were left stale can change again in the rows a view shows,
+    // and that change is pushed at once, without waiting for the client to ask for the block.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
+        setCellString(*pDocShell, 0, nRow, u"Text"_ustr);
+    requestBlockColumn(pModelObj, 1);
+    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+    setColumnWidth(*pDocShell, 0, 300);
+    CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "0:0" }, staleBlocks(pushCellPositions(pModelObj)));
+
+    setCellString(*pDocShell, 1, 15, u"Typed"_ustr);
+
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT(cellTextAt(aPush, 1, 15));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedAreaIntoTheViewIsPushed)
+{
+    // The text of a merged area is in the row of its first cell. When the area reaches into the
+    // view from the block above, that row is built with the rows the view shows.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    setCellString(*pDocShell, 0, 60, u"Merged"_ustr);
+    ScCellMergeOption aMerge(0, 60, 0, 70);
+    aMerge.maTabs.insert(0);
+    pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+    rDocument.ApplyAttr(0, 60, 0, SvxVerJustifyItem(SvxCellVerJustify::Center, ATTR_VER_JUSTIFY));
+    Scheduler::ProcessEventsToIdle();
+    requestBlockColumn(pModelObj, 2);
+    showCells(pModelObj, 0, 66, sc::VectorContent::constBlockColumns, 81);
+
+    // The text is centred in the merged area, so a taller row inside it moves the text.
+    const std::vector<sc::ColRowSpan> aSpans{ sc::ColRowSpan(68, 68) };
+    pDocShell->GetDocFunc().SetWidthOrHeight(false, aSpans, 0, SC_SIZE_DIRECT, 2000, false, true);
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT(cellTextAt(aPush, 0, 60));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorShownBlockMovedByARowInsertIsBuiltWhole)
+{
+    // The browser moves only the blocks older than a row insert. A shown block that the insert
+    // moved is built whole, or its rows out of view would stay where they were.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    for (SCROW nRow = 0; nRow < nBlockRows; ++nRow)
+        setCellString(*pDocShell, 0, nRow, "Row " + OUString::number(nRow));
+    requestBlockColumn(pModelObj, 2);
+    showCells(pModelObj, 0, 10, sc::VectorContent::constBlockColumns, 21);
+
+    CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertCells(
+        ScRange(0, 12, 0, rDocument.MaxCol(), 12, 0), nullptr, INS_INSROWS_BEFORE, false, true));
+    Scheduler::ProcessEventsToIdle();
+
+    // Every row from the inserted one on holds other text now.
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT_EQUAL(rowSpan(12, nBlockRows - 1), rowsOf(aPush));
+    CPPUNIT_ASSERT(!staleBlocks(aPush).count("0:0"));
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorStaleBlockWithAMovedObjectStaysStale)

@@ -77,6 +77,7 @@
 #include <zstd.h>
 
 #include <algorithm>
+#include <bit>
 #include <functional>
 #include <set>
 #include <string_view>
@@ -92,6 +93,13 @@ constexpr double constTwipsPerMm100 = o3tl::convert(1.0, o3tl::Length::mm100, o3
 
 /// The size of one pixel in twips at 100% zoom, for the marks that keep a size in pixels.
 constexpr double constPixelTwips = o3tl::convert(1.0, o3tl::Length::px, o3tl::Length::twip);
+
+/// The bits of the rows of a block from nFirst to nLast, both included and counted from the first
+/// row of the block.
+sal_uInt64 rowBits(SCROW nFirst, SCROW nLast)
+{
+    return (~sal_uInt64(0) >> (63 - (nLast - nFirst))) << nFirst;
+}
 
 OString colorToHex(const Color& rColor) { return "#" + rColor.AsRGBHexString().toUtf8(); }
 
@@ -836,7 +844,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         const bool bDelta = nFrom >= 0;
         // Hints only mark what may differ. Comparing the rewritten content decides on a new
         // version.
-        resolveDirtyBlocks(rState);
+        resolveDirtyBlocks(rState, bPush);
         for (const BlockRequest& rRequest : rBlocks)
         {
             auto aIterator = rState.maBlocks.find(rRequest.maKey);
@@ -1159,61 +1167,115 @@ std::vector<VectorContent::BlockRange> VectorContent::shownBlocks(SCTAB nTab) co
         // pixels, so they drift away from the print twips of the document further down.
         const Point aTopLeft = rViewData.GetPrintTwipsPosFromTileTwips(rArea.TopLeft());
         const Point aBottomRight = rViewData.GetPrintTwipsPosFromTileTwips(rArea.BottomRight());
-        // The browser draws from one more block left, right and above, because text overflows
-        // sideways and merged areas reach down.
-        const BlockRange aView{
-            std::max<sal_Int32>(0, rowAt(rDocument, nTab, aTopLeft.Y()) / constBlockRows - 1),
-            rowAt(rDocument, nTab, aBottomRight.Y()) / constBlockRows,
-            std::max<sal_Int32>(0,
-                                columnAt(rDocument, nTab, aTopLeft.X()) / constBlockColumns - 1),
-            columnAt(rDocument, nTab, aBottomRight.X()) / constBlockColumns + 1
-        };
-        aShown.push_back(aView);
+        const SCROW nTopRow = rowAt(rDocument, nTab, aTopLeft.Y());
+        const SCROW nBottomRow = rowAt(rDocument, nTab, aBottomRight.Y());
+        const SCCOL nLeftColumn = columnAt(rDocument, nTab, aTopLeft.X());
+        const SCCOL nRightColumn = columnAt(rDocument, nTab, aBottomRight.X());
+        const sal_Int32 nTopBlockRow = nTopRow / constBlockRows;
+        const sal_Int32 nBottomBlockRow = nBottomRow / constBlockRows;
+
         // Frozen rows and columns stay in view wherever the view scrolls to.
         const SCCOLROW nFrozenRows = rViewData.GetKitSheetFreezeIndex(false);
         const SCCOLROW nFrozenColumns = rViewData.GetKitSheetFreezeIndex(true);
         const sal_Int32 nFrozenBlockRow = (nFrozenRows - 1) / constBlockRows;
         const sal_Int32 nFrozenBlockColumn = (nFrozenColumns - 1) / constBlockColumns;
-        if (nFrozenRows > 0)
-            aShown.push_back(
-                { 0, nFrozenBlockRow, aView.mnFirstColumn, aView.mnLastColumn });
-        // The browser draws from one more block right of the frozen columns too.
+
+        // The text of a merged area is in the row of its first cell, which can be above the view.
+        // The browser draws merged areas from one more block above, not from further up.
+        SCCOL nMergeColumn = nFrozenColumns > 0 ? 0 : nLeftColumn;
+        SCROW nMergeRow = nTopRow;
+        rDocument.ExtendOverlapped(nMergeColumn, nMergeRow, nRightColumn, nTopRow, nTab);
+        const SCROW nFirstShownRow
+            = std::max<SCROW>(nMergeRow, std::max<sal_Int32>(0, nTopBlockRow - 1) * constBlockRows);
+
+        // The browser draws from one more block left and right, because text overflows sideways,
+        // and from one more block right of the frozen columns too.
+        std::vector<std::pair<sal_Int32, sal_Int32>> aColumns{
+            { std::max<sal_Int32>(0, nLeftColumn / constBlockColumns - 1),
+              nRightColumn / constBlockColumns + 1 }
+        };
         if (nFrozenColumns > 0)
-            aShown.push_back({ aView.mnFirstRow, aView.mnLastRow, 0, nFrozenBlockColumn + 1 });
-        if (nFrozenRows > 0 && nFrozenColumns > 0)
-            aShown.push_back({ 0, nFrozenBlockRow, 0, nFrozenBlockColumn + 1 });
+            aColumns.emplace_back(0, nFrozenBlockColumn + 1);
+        for (const auto& [nFirstColumn, nLastColumn] : aColumns)
+        {
+            aShown.push_back({ nFirstShownRow / constBlockRows, nBottomBlockRow, nFirstColumn,
+                               nLastColumn, nFirstShownRow, nBottomRow });
+            if (nFrozenRows > 0)
+                aShown.push_back(
+                    { 0, nFrozenBlockRow, nFirstColumn, nLastColumn, 0, nFrozenRows - 1 });
+        }
     }
     return aShown;
 }
 
-void VectorContent::resolveDirtyBlocks(SheetState& rState)
+sal_uInt64 VectorContent::BlockRange::shownRows(sal_Int32 nBlockRow) const
+{
+    const SCROW nStartRow = nBlockRow * constBlockRows;
+    const SCROW nFirst = std::max(mnFirstShownRow, nStartRow);
+    const SCROW nLast = std::min<SCROW>(mnLastShownRow, nStartRow + constBlockRows - 1);
+    if (nFirst > nLast)
+        return 0;
+    return rowBits(nFirst - nStartRow, nLast - nStartRow);
+}
+
+void VectorContent::resolveDirtyBlocks(SheetState& rState, bool bPush)
 {
     // The blocks already named stale wait for the clients to ask for them, so they do not count
-    // against the ones changed since.
+    // against the ones changed since. A push builds their changed rows that a view shows, which
+    // can be rows built before and changed again. An answer leaves them to the requests.
     std::vector<BlockKey> aDirty;
+    size_t nNewDirty = 0;
     for (const auto& [rKey, rBlock] : rState.maBlocks)
     {
-        if (rBlock.mbDirty && !rBlock.mbStaleSent)
-            aDirty.push_back(rKey);
+        if (!rBlock.mbDirty || (rBlock.mbStaleSent && !bPush))
+            continue;
+        aDirty.push_back(rKey);
+        if (!rBlock.mbStaleSent)
+            ++nNewDirty;
     }
     if (aDirty.empty())
         return;
-    // Only the changed blocks a view shows are built, so the push that brings them is not held
-    // up by blocks out of view. The others wait for the clients, which ask for them as their
+    // Only the changed rows a view shows are built, so the push that brings them is not held up
+    // by rows out of view. The others wait for the clients, which ask for the blocks as their
     // views come near them.
     const std::vector<BlockRange> aShown = shownBlocks(rState.mnTab);
-    if (!aShown.empty() || aDirty.size() > constEagerBlocks)
-    {
-        std::erase_if(aDirty,
-                      [&aShown](const BlockKey& rKey)
-                      {
-                          return std::none_of(aShown.begin(), aShown.end(),
-                                              [&rKey](const BlockRange& rRange)
-                                              { return rRange.holds(rKey); });
-                      });
-    }
+    const bool bShownOnly = !aShown.empty() || nNewDirty > constEagerBlocks;
     for (const BlockKey& rKey : aDirty)
-        resolveBlock(rState, rKey);
+    {
+        sal_uInt64 nRows = bShownOnly || rState.maBlocks[rKey].mbStaleSent ? 0 : constAllRows;
+        for (const BlockRange& rRange : aShown)
+        {
+            if (rRange.holds(rKey))
+                nRows |= rRange.shownRows(rKey.first);
+        }
+        if (nRows == 0)
+            continue;
+        // The browser moves only the blocks older than a shift, so a block that it reaches is
+        // built whole, or its rows out of view would stay where they were.
+        if (isShifted(rState, rKey))
+            nRows = constAllRows;
+        resolveBlock(rState, rKey, nRows);
+    }
+}
+
+bool VectorContent::isShifted(const SheetState& rState, const BlockKey& rKey)
+{
+    const SCROW nStartRow = rKey.first * constBlockRows;
+    const SCCOL nStartColumn = rKey.second * constBlockColumns;
+    for (const Shift& rShift : rState.maShifts)
+    {
+        // The cells from the first removed or inserted row or column on changed.
+        const SCCOLROW nFirstMoved = rShift.mnAt + std::min<SCCOLROW>(rShift.mnBy, 0);
+        const SCCOLROW nStart = rShift.mbRows ? nStartRow : nStartColumn;
+        const SCCOLROW nEnd = nStart + (rShift.mbRows ? constBlockRows : constBlockColumns) - 1;
+        const SCCOLROW nAcrossStart = rShift.mbRows ? nStartColumn : nStartRow;
+        const SCCOLROW nAcrossEnd
+            = nAcrossStart + (rShift.mbRows ? constBlockColumns : constBlockRows) - 1;
+        if (nEnd >= nFirstMoved && nAcrossEnd >= rShift.mnAcrossFirst
+            && nAcrossStart <= rShift.mnAcrossLast)
+            return true;
+    }
+    return false;
 }
 
 bool VectorContent::isPushed(const BlockState& rBlock, sal_uInt64 nSince)
@@ -1343,7 +1405,7 @@ void VectorContent::dropOldContent()
     }
 }
 
-void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey)
+void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nRows)
 {
     auto aIterator = rState.maBlocks.find(rKey);
     if (aIterator != rState.maBlocks.end() && !aIterator->second.mbDirty
@@ -1353,14 +1415,26 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey)
         return;
     }
 
-    // Clear the mark before the build, so a hint during the write marks the block again. A block
-    // written before is built again in the rows that may have changed, a new one in all, and so
-    // is a block whose content was dropped, to hold it again.
+    // Clear the marks of the rows built before the build, so a hint during the write marks them
+    // again. A block written before is built again in the rows that may have changed and are
+    // asked for, a new one in all, and so is a block whose content was dropped, to hold it again.
     BlockState& rBlock = rState.maBlocks[rKey];
-    const std::optional<std::pair<SCROW, SCROW>> oRows
-        = rBlock.mnVersion != 0 && rBlock.mbContentHeld ? rBlock.moDirtyRows : std::nullopt;
-    rBlock.mbDirty = false;
-    rBlock.moDirtyRows.reset();
+    std::optional<std::pair<SCROW, SCROW>> oRows;
+    if (rBlock.mnVersion != 0 && rBlock.mbContentHeld)
+    {
+        const sal_uInt64 nBuiltRows = rBlock.mnDirtyRows & nRows;
+        if (nBuiltRows == 0)
+            return;
+        // The rows between the first and the last one are built too.
+        const int nFirst = std::countr_zero(nBuiltRows);
+        const int nLast = 63 - std::countl_zero(nBuiltRows);
+        const SCROW nStartRow = rKey.first * constBlockRows;
+        oRows = std::make_pair(nStartRow + nFirst, nStartRow + nLast);
+        rBlock.mnDirtyRows &= ~rowBits(nFirst, nLast);
+    }
+    else
+        rBlock.mnDirtyRows = 0;
+    rBlock.mbDirty = rBlock.mnDirtyRows != 0;
     BlockContent aContent = writeBlockContent(rState, rKey, oRows);
 
     // The held content tells whether a part changed, or its hash where the content was dropped.
@@ -2053,10 +2127,12 @@ void VectorContent::markRangeDirty(const ScRange& rRange)
     // Overflowing text can reach many columns away, so every held block in the block rows of the
     // range is looked at again, in the rows of the range. Comparing the content keeps unchanged
     // parts at their version.
-    const sal_Int32 nFirstBlockRow = VectorContent::blockOf(0, rRange.aStart.Row()).first;
-    const sal_Int32 nLastBlockRow = VectorContent::blockOf(0, rRange.aEnd.Row()).first;
+    ScRange aRange(rRange);
+    aRange.PutInOrder();
+    const sal_Int32 nFirstBlockRow = VectorContent::blockOf(0, aRange.aStart.Row()).first;
+    const sal_Int32 nLastBlockRow = VectorContent::blockOf(0, aRange.aEnd.Row()).first;
 
-    for (SCTAB nTab = rRange.aStart.Tab(); nTab <= rRange.aEnd.Tab(); ++nTab)
+    for (SCTAB nTab = aRange.aStart.Tab(); nTab <= aRange.aEnd.Tab(); ++nTab)
     {
         if (SheetState* pState = stateOf(nTab))
         {
@@ -2066,33 +2142,24 @@ void VectorContent::markRangeDirty(const ScRange& rRange)
             {
                 const SCROW nBlockStartRow = aIterator->first.first * constBlockRows;
                 const SCROW nBlockEndRow = nBlockStartRow + constBlockRows - 1;
-                const SCROW nStartRow = std::max(rRange.aStart.Row(), nBlockStartRow);
-                const SCROW nEndRow = std::min(rRange.aEnd.Row(), nBlockEndRow);
-                markRowsDirty(aIterator->second, nStartRow, nEndRow,
-                              nStartRow == nBlockStartRow && nEndRow == nBlockEndRow);
+                const SCROW nStartRow = std::max(aRange.aStart.Row(), nBlockStartRow);
+                const SCROW nEndRow = std::min(aRange.aEnd.Row(), nBlockEndRow);
+                markRowsDirty(aIterator->second,
+                              rowBits(nStartRow - nBlockStartRow, nEndRow - nBlockStartRow));
             }
         }
     }
 }
 
-void VectorContent::markRowsDirty(BlockState& rBlock, SCROW nStartRow, SCROW nEndRow,
-                                  bool bWholeBlock)
+void VectorContent::markRowsDirty(BlockState& rBlock, sal_uInt64 nRows)
 {
-    // A block marked in every row stays so.
-    if (rBlock.mbDirty && !rBlock.moDirtyRows)
-        return;
     // A block marked again after it was built is not known to the clients as stale yet.
     if (!rBlock.mbDirty)
-        rBlock.mbStaleSent = false;
-    if (bWholeBlock)
-        rBlock.moDirtyRows.reset();
-    else if (rBlock.mbDirty)
     {
-        rBlock.moDirtyRows->first = std::min(rBlock.moDirtyRows->first, nStartRow);
-        rBlock.moDirtyRows->second = std::max(rBlock.moDirtyRows->second, nEndRow);
+        rBlock.mbStaleSent = false;
+        rBlock.mnDirtyRows = 0;
     }
-    else
-        rBlock.moDirtyRows = std::make_pair(nStartRow, nEndRow);
+    rBlock.mnDirtyRows |= nRows;
     rBlock.mbDirty = true;
 }
 
@@ -2289,7 +2356,7 @@ void VectorContent::sheetListChanged()
         // objects of each held sheet are compared with the document again. A part whose content
         // did not change keeps its version, and the epoch stays, so a client keeps what it holds.
         for (auto& [rKey, rBlock] : rState.maBlocks)
-            markRowsDirty(rBlock, 0, 0, /*bWholeBlock*/ true);
+            markRowsDirty(rBlock, constAllRows);
         rState.mbObjectsDirty = true;
         KitHelper::notifyVectorPartChanged(&mrDocShell, rState.maPartId, constCellPositionsMode);
     }
