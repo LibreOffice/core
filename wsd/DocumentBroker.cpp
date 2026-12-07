@@ -2301,13 +2301,14 @@ void PresetsInstallTask::asyncInstall(const std::string& uri, const std::string&
         return;
     }
 
-    auto presetInstallFinished = [selfWeak = weak_from_this(), this](const std::string& id, bool presetResult)
+    auto presetInstallFinished = [selfWeak = weak_from_this(), this,
+                                  fileName](const std::string& id, bool presetResult)
     {
         std::shared_ptr<PresetsInstallTask> selfLifecycle = selfWeak.lock();
         if (!selfLifecycle)
             return;
 
-        installPresetFinished(id, presetResult);
+        installPresetFinished(id, fileName, presetResult);
     };
 
     // just something unique for this resource
@@ -2324,18 +2325,22 @@ void PresetsInstallTask::installPresetStarted(const std::string& id)
     _installingPresets.insert(id);
 }
 
-void PresetsInstallTask::installPresetFinished(const std::string& id, bool presetResult)
+void PresetsInstallTask::installPresetFinished(const std::string& id, const std::string& fileName,
+                                               bool presetResult)
 {
-    _overallSuccess &= presetResult;
+    // One preset the host could not give us is left out: the document opens with the others
+    // rather than not at all (cool#16479).
+    if (!presetResult)
+        _failedPresets.push_back(fileName);
     _installingPresets.erase(id);
 
     launchNextPreset();
 
     // If there are no remaining or queued presets to fetch, then we can respond.
-    // TODO could we cancel outstanding downloads on failure instead of waiting them out?
     if (_installingPresets.empty() && _queuedPresets.empty() && !_reportedStatus)
     {
-        LOG_INF("Async fetch of presets for " << _configId << " completed. Success: " << _overallSuccess);
+        LOG_INF("Async fetch of presets for " << _configId << " completed. Left out: "
+                                              << _failedPresets.size());
         completed();
     }
 }
@@ -2395,7 +2400,7 @@ void PresetsInstallTask::completed()
     _reportedStatus = true;
     sweepStaleExtensions();
     for (const auto& cb : _installFinishedCBs)
-        cb(_overallSuccess);
+        cb(_overallSuccess, _failedPresets);
 }
 
 void PresetsInstallTask::addGroup(const Poco::JSON::Object::Ptr& settings, const std::string& groupName,
@@ -2482,7 +2487,7 @@ void PresetsInstallTask::addGroup(const Poco::JSON::Object::Ptr& settings, const
 PresetsInstallTask::PresetsInstallTask(const std::shared_ptr<SocketPoll>& poll,
                    const std::string& configId,
                    const std::string& presetsPath, bool sharedPresets,
-                   const std::function<void(bool)>& installFinishedCB)
+                   const FinishedCallback& installFinishedCB)
     : _configId(configId)
     , _presetsPath(presetsPath)
     , _sharedPresets(sharedPresets)
@@ -2883,6 +2888,31 @@ void DocumentBroker::reinstallUserPresets(const std::shared_ptr<ClientSession>& 
                         /*onlyWhileAlone=*/true);
 }
 
+void DocumentBroker::notePresetFetchFailures(const std::string& presetsPath,
+                                             const std::vector<std::string>& failedPresets)
+{
+    // Every install reads the user's list from the host anew, and fetches again whatever was
+    // left out last time, so only this one's failures count.
+    _presetFetchFailed.clear();
+    for (const std::string& path : failedPresets)
+    {
+        // "group/file", as the round-trip upload names it.
+        std::string key = path;
+        if (key.starts_with(presetsPath))
+            key.erase(0, presetsPath.size());
+        else
+        {
+            const Poco::Path file(path);
+            if (file.depth() > 0)
+                key = file.directory(file.depth() - 1) + '/' + file.getFileName();
+        }
+
+        LOG_WRN("Left out preset [" << key << "] of [" << getDocKey()
+                                    << "]: it could not be fetched from the host");
+        _presetFetchFailed.insert(std::move(key));
+    }
+}
+
 void DocumentBroker::asyncInstallPresets(const std::shared_ptr<ClientSession>& session,
                                          const std::string& configId,
                                          const std::string& userSettingsUri,
@@ -2890,7 +2920,9 @@ void DocumentBroker::asyncInstallPresets(const std::shared_ptr<ClientSession>& s
                                          bool onlyWhileAlone)
 {
     auto installFinishedCB = [selfWeak = weak_from_this(), this, session, userSettingsUri,
-                              presetsPath, onlyWhileAlone](bool success)
+                              presetsPath,
+                              onlyWhileAlone](bool success,
+                                              const std::vector<std::string>& failedPresets)
     {
         std::shared_ptr<DocumentBroker> selfLifecycle = selfWeak.lock();
         if (!selfLifecycle)
@@ -2899,6 +2931,11 @@ void DocumentBroker::asyncInstallPresets(const std::shared_ptr<ClientSession>& s
         ASSERT_CORRECT_THREAD();
 
         loadTimings().record("presetsInstallEnd");
+
+        // The jail now has what this install fetched, applied or not, so what it left out
+        // is known whatever happens below.
+        if (success)
+            notePresetFetchFailures(presetsPath, failedPresets);
 
         // The fetch went to the host and came back, and a view can have joined
         // while it was away. What was asked for alone is applied alone: the
@@ -2956,7 +2993,7 @@ void DocumentBroker::asyncInstallPresets(const std::shared_ptr<ClientSession>& s
         else
         {
             const std::string uriAnonym = Anonymizer::anonymizeUrl(userSettingsUri);
-            LOG_ERR("Failed to load all settings from [" << uriAnonym << ']');
+            LOG_ERR("Failed to load the settings list from [" << uriAnonym << ']');
             stop("configfailed");
         }
 
@@ -2969,7 +3006,7 @@ void DocumentBroker::asyncInstallPresets(const std::shared_ptr<ClientSession>& s
                                             presetsPath,
                                             /*sharedPresets=*/false, session, installFinishedCB);
     _asyncInstallTask->appendCallback([selfWeak = weak_from_this(), this,
-                                       keepPollAlive=_poll](bool){
+                                       keepPollAlive=_poll](bool, const std::vector<std::string>&){
         // For the edge case where the DocumentBroker lifecycle ends before the document
         // gets loaded, extend life of _poll to ensure it exists until any pending
         // asyncConnect have completed (which require the poll to exist), and their
@@ -3071,7 +3108,7 @@ DocumentBroker::asyncInstallPresets(const std::shared_ptr<SocketPoll>& poll, con
                                     const std::string& presetsPath,
                                     bool sharedPresets,
                                     const std::shared_ptr<ClientSession>& session,
-                                    const std::function<void(bool)>& installFinishedCB)
+                                    const PresetsInstallTask::FinishedCallback& installFinishedCB)
 {
     // Download the json for settings
     const Poco::URI settingsUri{userSettingsUri};
@@ -7417,6 +7454,9 @@ void DocumentBroker::uploadPresetsToWopiHost(bool bPersisted)
     // so they carry their own copy of the document key.
     const std::string docKey = _docKey;
 
+    // The files this call sends, for the unit tests.
+    std::vector<std::string> uploadedKeys;
+
     for (const RoundTripPresetGroup& group : getRoundTripPresetGroups())
     {
         if (group.onlyWhenPersisted && !bPersisted)
@@ -7435,6 +7475,13 @@ void DocumentBroker::uploadPresetsToWopiHost(bool bPersisted)
                 std::filesystem::last_write_time(fileJailPath, ec);
 
             const std::string key = group.name + "/" + fileName;
+            if (_presetFetchFailed.contains(key))
+            {
+                LOG_DBG("Not uploading preset file ["
+                        << key << "]: the host's copy could not be fetched, so this is not it");
+                continue;
+            }
+
             auto it = _presetTimestamp.find(key);
             bool skipUpload = false;
             if (ec)
@@ -7502,6 +7549,7 @@ void DocumentBroker::uploadPresetsToWopiHost(bool bPersisted)
             // leaving while this one is in flight leaves it alone. A failed upload waits
             // for the next change to the file.
             _presetTimestamp[key] = currentTimestamp;
+            uploadedKeys.push_back(key);
 
             auto reportResult = [key, uriAnonym, docKey](const http::StatusLine& statusLine)
             {
@@ -7548,6 +7596,8 @@ void DocumentBroker::uploadPresetsToWopiHost(bool bPersisted)
             httpSession->asyncRequest(httpRequest, webServerPoll);
         }
     }
+
+    UNITWSD_CALL_INSTANCE(_unitWsd, onDocBrokerPresetsUpload(bPersisted, uploadedKeys));
 }
 #endif
 
@@ -8799,7 +8849,7 @@ bool DocumentBroker::forwardLoadToChild(const std::shared_ptr<ClientSession>& se
     if (_asyncInstallTask)
     {
         auto sendLoad = [selfWeak = weak_from_this(), this, command = std::move(command),
-                         session](bool success)
+                         session](bool success, const std::vector<std::string>&)
         {
             if (!success)
                 return;

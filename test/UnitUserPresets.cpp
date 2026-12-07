@@ -26,6 +26,7 @@
 #include <wsd/ClientSession.hpp>
 
 #include <Poco/Net/HTTPRequest.h>
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <csignal>
@@ -1378,9 +1379,200 @@ public:
     }
 };
 
+/// A preset the host fails to give is left out, and the document still opens with the others
+/// (cool#16479). Here one of two presentation templates and the AutoCorrect list fail with
+/// HTTP 500. The list the engine then writes under that name is not the user's, so it does not go
+/// up over the host's, while the rest of the user's settings still do.
+class UnitPresetFetchFails : public WopiTestServer
+{
+    using Base = WopiTestServer;
+
+    STATE_ENUM(Phase, Load, WaitLoad, Toggle, WaitUpload, Done) _phase;
+
+    static constexpr std::string_view GoodTemplate = "good.otp";
+    static constexpr std::string_view BadTemplate = "bad.otp";
+    static constexpr std::string_view AutocorrKey = "autocorr/acor_en-US.dat";
+    static constexpr std::string_view RegistryKey = "xcu/registrymodifications.xcu";
+
+    std::string _jailConfigPath;
+    bool _installEnded = false;
+    bool _badTemplateRequested = false;
+    bool _autocorrRequested = false;
+
+public:
+    UnitPresetFetchFails()
+        : Base("UnitPresetFetchFails")
+        , _phase(Phase::Load)
+    {
+    }
+
+    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
+                             Poco::JSON::Object::Ptr& fileInfo) override
+    {
+        Poco::JSON::Object::Ptr userSettings = new Poco::JSON::Object();
+        std::string uri = helpers::getTestServerURI()
+                          + "/wopi/settings/userconfig.json?testname=UnitPresetFetchFails";
+        userSettings->set("uri", Util::trim(uri));
+        userSettings->set("stamp", "fetchfailsstamp");
+        fileInfo->set("UserSettings", userSettings);
+    }
+
+    static std::string assetUri(const std::string& group, std::string_view fileName)
+    {
+        std::string uri = helpers::getTestServerURI() + "/wopi/settings/userconfig/" + group + '/'
+                          + std::string(fileName) + "?testname=UnitPresetFetchFails";
+        Util::trim(uri);
+        return uri;
+    }
+
+    bool handleHttpGetRequest(const Poco::Net::HTTPRequest& request,
+                              const std::shared_ptr<StreamSocket>& socket) override
+    {
+        const Poco::URI uriReq(request.getURI());
+        const std::string path = uriReq.getPath();
+        if (path == "/wopi/settings/userconfig.json")
+        {
+            const std::string json =
+                "{\"kind\":\"user\",\"template\":[{\"uri\":\"" + assetUri("template", GoodTemplate)
+                + "\",\"stamp\":\"t1\"},{\"uri\":\"" + assetUri("template", BadTemplate)
+                + "\",\"stamp\":\"t2\"}],\"autocorr\":[{\"uri\":\""
+                + assetUri("autocorr", AutocorrFileName) + "\",\"stamp\":\"a1\"}]}";
+            TST_LOG("Serving userconfig.json: " << json);
+            http::Response httpResponse(http::StatusCode::OK);
+            httpResponse.setBody(json, "application/json; charset=utf-8");
+            socket->sendAndShutdown(httpResponse);
+            return true;
+        }
+
+        if (path.ends_with(BadTemplate) || path.ends_with(AutocorrFileName))
+        {
+            if (path.ends_with(BadTemplate))
+                _badTemplateRequested = true;
+            else
+                _autocorrRequested = true;
+            TST_LOG("Failing the preset: " << path);
+            http::Response httpResponse(http::StatusCode::InternalServerError);
+            socket->sendAndShutdown(httpResponse);
+            return true;
+        }
+
+        if (path.ends_with(GoodTemplate))
+        {
+            TST_LOG("Serving the preset: " << path);
+            http::Response httpResponse(http::StatusCode::OK);
+            httpResponse.setBody("good-template", "application/octet-stream");
+            socket->sendAndShutdown(httpResponse);
+            return true;
+        }
+
+        return Base::handleHttpGetRequest(request, socket);
+    }
+
+    bool handleHttpPostRequest(const Poco::Net::HTTPRequest& request, std::istream& message,
+                               const std::shared_ptr<StreamSocket>& socket) override
+    {
+        const std::string fileId = presetUploadFileId(request);
+        if (fileId.empty())
+            return Base::handleHttpPostRequest(request, message, socket);
+
+        const std::string body(std::istreambuf_iterator<char>(message), {});
+        TST_LOG("Preset upload of [" << fileId << "]: " << body.size() << " bytes");
+        http::Response httpResponse(http::StatusCode::OK);
+        socket->sendAndShutdown(httpResponse);
+        return true;
+    }
+
+    // The uploads go out as separate requests and can arrive in any order, so the test checks
+    // what wsd decided to send, all of which is known here, rather than what has arrived.
+    void onDocBrokerPresetsUpload(bool persisted,
+                                  const std::vector<std::string>& uploaded) override
+    {
+        TST_LOG("onDocBrokerPresetsUpload: persisted=" << persisted << ", files="
+                                                       << uploaded.size());
+        const auto sent = [&uploaded](std::string_view key)
+        { return std::find(uploaded.begin(), uploaded.end(), key) != uploaded.end(); };
+
+        // Without the accompanying fix in place, this test would have failed, as the
+        // document was not loaded at all; and had it been, this list would have gone up over the
+        // host's, which could not be fetched.
+        LOK_ASSERT_MESSAGE("the AutoCorrect list that could not be fetched should not go up",
+                           !sent(AutocorrKey));
+
+        if (!persisted || _phase != Phase::WaitUpload)
+            return;
+
+        // The saved settings themselves go up as usual, so the list was left out on its own.
+        LOK_ASSERT_MESSAGE("the user's saved settings should go up", sent(RegistryKey));
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("the document opened without the presets the host failed to give");
+    }
+
+    void onDocBrokerPresetsInstallEnd(bool success) override
+    {
+        TST_LOG("onDocBrokerPresetsInstallEnd: success=" << success);
+        LOK_ASSERT_MESSAGE("a preset that could not be fetched should not fail the install",
+                           success);
+        LOK_ASSERT_MESSAGE("the failing template should have been asked for",
+                           _badTemplateRequested);
+        LOK_ASSERT_MESSAGE("the failing AutoCorrect list should have been asked for",
+                           _autocorrRequested);
+        _installEnded = true;
+    }
+
+    void onDocBrokerViewLoaded(const std::string&,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoad);
+        LOK_ASSERT_MESSAGE("the presets should be installed before the view loads",
+                           _installEnded);
+        _jailConfigPath = jailConfigPath(session);
+        LOK_ASSERT_MESSAGE("the session should have a document", !_jailConfigPath.empty());
+
+        std::ifstream file(_jailConfigPath + "template/" + std::string(GoodTemplate));
+        const std::string content(std::istreambuf_iterator<char>(file), {});
+        LOK_ASSERT_EQUAL_MESSAGE("the template the host gave should be in the jail",
+                                 std::string("good-template"), content);
+        LOK_ASSERT_MESSAGE(
+            "the template the host failed to give should not be in the jail",
+            !FileUtil::Stat(_jailConfigPath + "template/" + std::string(BadTemplate)).exists());
+        TRANSITION_STATE(_phase, Phase::Toggle);
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoad);
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::Toggle:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitUpload);
+                // What the engine would write on the first change to the list.
+                {
+                    std::ofstream file(_jailConfigPath + "autocorr/"
+                                           + std::string(AutocorrFileName),
+                                       std::ios::trunc);
+                    file << "new-list";
+                }
+                WSD_CMD_BY_CONNECTION_INDEX(0, "uno .uno:OnlineAutoFormat");
+                break;
+            }
+            case Phase::WaitLoad:
+            case Phase::WaitUpload:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[11]{ new UnitEarlyDocDeath(),
+    return new UnitBase*[12]{ new UnitEarlyDocDeath(),
                              new UnitSpifPreset(),
                              new UnitSecondUserPresets(),
                              new UnitLoneUserReloadsPresets(),
@@ -1390,6 +1582,7 @@ UnitBase** unit_create_wsd_multi(void)
                              new UnitAutocorrOtherUser(),
                              new UnitNoSettingsOwner(),
                              new UnitUserConfigAfterLeaving(),
+                             new UnitPresetFetchFails(),
                              nullptr };
 }
 

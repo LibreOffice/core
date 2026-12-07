@@ -637,6 +637,13 @@ public:
     virtual void onDocBrokerPresetsInstallStart() {}
     /// Called when document presets install is finished
     virtual void onDocBrokerPresetsInstallEnd(bool /*success*/) {}
+    /// Called when a DocumentBroker has decided which of the user's preset files to upload to the
+    /// host, after their requests are sent. persisted is true when the kit saved the user's
+    /// settings from a view of theirs; uploaded holds each file's "group/file".
+    virtual void onDocBrokerPresetsUpload(bool /*persisted*/,
+                                          const std::vector<std::string>& /*uploaded*/)
+    {
+    }
 
 protected:
     /// Called when a DocumentBroker is created (from the constructor).

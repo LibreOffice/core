@@ -31,6 +31,13 @@ class ClientSession;
 
 class PresetsInstallTask : public std::enable_shared_from_this<PresetsInstallTask>
 {
+public:
+    /// Called when the install is over. success is false only when the list of presets could not
+    /// be read, so nothing was installed. A preset that could not be fetched does not fail the
+    /// install: it is left out, and its destination path is in failedPresets.
+    using FinishedCallback =
+        std::function<void(bool success, const std::vector<std::string>& failedPresets)>;
+
 private:
     // At most this many preset fetches run at once; the rest wait in _queuedPresets. Opening one
     // connection per preset in a single burst can exceed a host's or proxy's per-client connection
@@ -56,7 +63,9 @@ private:
     // newer than this so a concurrent install task on the same configId (e.g. another
     // DocumentBroker for a sibling doc) cannot have its just-unpacked content wiped by ours:
     Poco::Timestamp _installStartTime;
-    std::vector<std::function<void(bool)>> _installFinishedCBs;
+    std::vector<FinishedCallback> _installFinishedCBs;
+    // Destination paths of the presets whose fetch failed; those are left out.
+    std::vector<std::string> _failedPresets;
     std::weak_ptr<SocketPoll> _poll;
     int _idCount;
     bool _reportedStatus;
@@ -71,7 +80,8 @@ private:
 
     void installPresetStarted(const std::string& id);
 
-    void installPresetFinished(const std::string& id, bool presetResult);
+    void installPresetFinished(const std::string& id, const std::string& fileName,
+                               bool presetResult);
 
     void completed();
 
@@ -85,14 +95,14 @@ private:
 public:
     PresetsInstallTask(const std::shared_ptr<SocketPoll>& poll, const std::string& configId,
                        const std::string& presetsPath, bool sharedPresets,
-                       const std::function<void(bool)>& installFinishedCB);
+                       const FinishedCallback& installFinishedCB);
 
     bool empty() const
     {
         return _installingPresets.empty();
     }
 
-    void appendCallback(const std::function<void(bool)>& installFinishedCB)
+    void appendCallback(const FinishedCallback& installFinishedCB)
     {
         _installFinishedCBs.emplace_back(installFinishedCB);
     }

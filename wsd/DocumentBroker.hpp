@@ -1033,6 +1033,11 @@ public:
                              const std::string& presetsPath,
                              bool onlyWhileAlone = false);
 
+    /// Records the presets an install of this user's settings into presetsPath could not
+    /// fetch, so their names in the jail are not uploaded over the host's files.
+    void notePresetFetchFailures(const std::string& presetsPath,
+                                 const std::vector<std::string>& failedPresets);
+
     static void getBrowserSettingSync(const std::shared_ptr<ClientSession>& session,
                                       const std::string& userSettingsUri);
 
@@ -1051,7 +1056,9 @@ public:
                                     const std::string& presetsPath,
                                     bool sharedPresets,
                                     const std::shared_ptr<ClientSession>& session,
-                                    const std::function<void(bool)>& finishedCB);
+                                    const std::function<void(bool success,
+                                                             const std::vector<std::string>&
+                                                                 failedPresets)>& finishedCB);
 
     /// Start an asynchronous Installation of a user preset resource, e.g. an autotext
     /// file, to copy as presetFile
@@ -2416,6 +2423,11 @@ private:
 
     /// stores timestamps of preset files when they get installed to compare later to check if they are modified
     std::map<std::string, std::chrono::file_clock::time_point> _presetTimestamp;
+
+    /// Preset files ("group/file") that could not be fetched from the host when the user's
+    /// settings were last installed. They were left out, so what the jail has under these names
+    /// is not the user's file, and it must not be uploaded over the host's copy.
+    std::set<std::string> _presetFetchFailed;
 
     /// If we set the user-requested initial (on load) settings to be forced.
     std::set<std::string> _isInitialStateSet;
