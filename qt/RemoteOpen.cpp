@@ -415,6 +415,7 @@ CloudAccountWindow* makeAccountWindow(const QUrl& accountUrl, QWebEngineProfile*
     auto* view = new QWebEngineView(window);
     auto * page = new CloudAccountPage(accountUrl, profile, accountId, view);
     view->setPage(page);
+    WebView::followUIZoom(view);
     window->setPage(page);
     window->setView(view);
     QObject::connect(view, &QWebEngineView::titleChanged, window, &QWidget::setWindowTitle);
@@ -1129,6 +1130,7 @@ void CloudAccountPage::openSignInWindow(const QUrl& url)
 
     auto* page = new SignInPage(_integratorOrigin, profile(), view);
     view->setPage(page);
+    WebView::followUIZoom(view);
 
     const auto showHost = [view](const QUrl& current) {
         const QString title = QObject::tr("Sign in - %1");
