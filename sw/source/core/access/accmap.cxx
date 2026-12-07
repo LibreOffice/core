@@ -1773,7 +1773,8 @@ rtl::Reference<SwAccessibleContext> SwAccessibleMap::GetContextImpl(const SwFram
     return xAcc;
 }
 
-uno::Reference<XAccessible> SwAccessibleMap::GetContext(const SwFrame* pFrame, bool bCreate)
+rtl::Reference<comphelper::OAccessible> SwAccessibleMap::GetContext(const SwFrame* pFrame,
+                                                                    bool bCreate)
 {
     return GetContextImpl(pFrame, bCreate);
 }
@@ -1826,7 +1827,7 @@ SwAccessibleMap::GetContextImpl(const SdrObject* pObj, SwAccessibleContext* pPar
     return xAcc;
 }
 
-uno::Reference<XAccessible>
+rtl::Reference<comphelper::OAccessible>
 SwAccessibleMap::GetContext(const SdrObject* pObj, SwAccessibleContext* pParentImpl, bool bCreate)
 {
     return GetContextImpl(pObj, pParentImpl, bCreate);

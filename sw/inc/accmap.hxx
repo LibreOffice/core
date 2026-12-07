@@ -155,18 +155,14 @@ public:
     ::rtl::Reference < SwAccessibleContext > GetContextImpl(
                                                  const SwFrame *pFrame,
                                                 bool bCreate = true );
-    css::uno::Reference<css::accessibility::XAccessible> GetContext(
-                                                 const SwFrame *pFrame,
-                                                bool bCreate = true );
+    rtl::Reference<comphelper::OAccessible> GetContext(const SwFrame* pFrame, bool bCreate = true);
 
     ::rtl::Reference < ::accessibility::AccessibleShape > GetContextImpl(
                                         const SdrObject *pObj,
                                         SwAccessibleContext *pParentImpl,
                                         bool bCreate = true );
-    css::uno::Reference<css::accessibility::XAccessible> GetContext(
-                                        const SdrObject *pObj,
-                                        SwAccessibleContext *pParentImpl,
-                                        bool bCreate = true );
+    rtl::Reference<comphelper::OAccessible>
+    GetContext(const SdrObject* pObj, SwAccessibleContext* pParentImpl, bool bCreate = true);
 
     SwViewShell& GetShell() const
     {
