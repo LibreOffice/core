@@ -126,8 +126,8 @@ class EDITENG_DLLPUBLIC OutlinerView final
 {
     friend class Outliner;
 
-    Outliner&                   rOwner;
-    std::unique_ptr<EditView>   pEditView;
+    Outliner&                   m_rOwner;
+    std::unique_ptr<EditView>   m_pEditView;
 
     enum class MouseTarget {
         Text = 0,
@@ -146,13 +146,13 @@ class EDITENG_DLLPUBLIC OutlinerView final
     SAL_DLLPRIVATE void         ImpPasted( sal_Int32 nStart, sal_Int32 nPrevParaCount, sal_Int32 nSize);
     SAL_DLLPRIVATE sal_Int32    ImpCalcSelectedPages( bool bIncludeFirstSelected );
 
-    Link<LinkParamNone*,void> aEndCutPasteLink;
+    Link<LinkParamNone*,void> m_aEndCutPasteLink;
 
 public:
     OutlinerView(Outliner& rOutliner, vcl::Window* pWindow);
     ~OutlinerView();
 
-    EditView&   GetEditView() const { return *pEditView; }
+    EditView&   GetEditView() const { return *m_pEditView; }
 
     void        Scroll( tools::Long nHorzScroll, tools::Long nVertScroll );
 
@@ -167,7 +167,7 @@ public:
     void        HideCursor( bool bDeactivate = false );
     bool IsCursorVisible() const;
 
-    Outliner&   GetOutliner() const { return rOwner; }
+    Outliner&   GetOutliner() const { return m_rOwner; }
 
     void        SetWindow( vcl::Window* pWindow );
     vcl::Window*     GetWindow() const;
@@ -315,7 +315,7 @@ public:
     Selection   GetSurroundingTextSelection() const;
     bool        DeleteSurroundingText(const Selection& rRange);
 
-    void        SetEndCutPasteLinkHdl(const Link<LinkParamNone*,void> &rLink) { aEndCutPasteLink = rLink; }
+    void        SetEndCutPasteLinkHdl(const Link<LinkParamNone*,void> &rLink) { m_aEndCutPasteLink = rLink; }
 };
 
 /// Interface class to not depend on SfxViewShell in editeng.

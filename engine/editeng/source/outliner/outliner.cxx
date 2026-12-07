@@ -997,14 +997,14 @@ void Outliner::InvalidateBullet(sal_Int32 nPara)
     tools::Long nLineHeight = static_cast<tools::Long>(m_pEditEngine->GetLineHeight(nPara ));
     for (OutlinerView* pView : m_aViewList)
     {
-        Point aPos( pView->pEditView->GetWindowPosTopLeft(nPara ) );
+        Point aPos( pView->m_pEditView->GetWindowPosTopLeft(nPara ) );
         tools::Rectangle aRect( pView->GetOutputArea() );
         aRect.SetRight( aPos.X() );
         aRect.SetTop( aPos.Y() );
         aRect.SetBottom( aPos.Y() );
         aRect.AdjustBottom(nLineHeight );
 
-        pView->pEditView->InvalidateWindow(aRect);
+        pView->m_pEditView->InvalidateWindow(aRect);
     }
 }
 
@@ -1175,7 +1175,7 @@ size_t Outliner::InsertView( OutlinerView* pView, size_t nIndex )
 {
     size_t nActualIndex = std::min( nIndex, m_aViewList.size() );
     m_aViewList.insert( m_aViewList.begin() + nActualIndex, pView );
-    m_pEditEngine->InsertView( pView->pEditView.get(), nActualIndex );
+    m_pEditEngine->InsertView( pView->m_pEditView.get(), nActualIndex );
     SAL_WARN_IF(m_aViewList.size() != m_pEditEngine->GetViewCount(), "editeng",
                 "mismatch in view counts between outliner and editengine: " << m_aViewList.size()
                     << " vs " << m_pEditEngine->GetViewCount());
@@ -1187,8 +1187,8 @@ void Outliner::RemoveView( OutlinerView const * pView )
     ViewList::iterator it = std::find(m_aViewList.begin(), m_aViewList.end(), pView);
     if (it != m_aViewList.end())
     {
-        pView->pEditView->HideCursor(); // HACK
-        m_pEditEngine->RemoveView(  pView->pEditView.get() );
+        pView->m_pEditView->HideCursor(); // HACK
+        m_pEditEngine->RemoveView(  pView->m_pEditView.get() );
         m_aViewList.erase( it );
         SAL_WARN_IF(m_aViewList.size() != m_pEditEngine->GetViewCount(), "editeng",
                     "mismatch in view counts between outliner and editengine: "

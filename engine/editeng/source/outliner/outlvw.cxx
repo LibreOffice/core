@@ -51,8 +51,8 @@
 using namespace ::com::sun::star;
 
 OutlinerView::OutlinerView(Outliner& rOut, vcl::Window* pWin)
-    : rOwner(rOut)
-    , pEditView(new EditView(rOut.GetEditEngine(), pWin))
+    : m_rOwner(rOut)
+    , m_pEditView(new EditView(rOut.GetEditEngine(), pWin))
 {
 }
 
@@ -64,30 +64,30 @@ void OutlinerView::DrawText_ToEditView( const tools::Rectangle& rRect, OutputDev
 {
     // For the first Paint/KeyInput/Drop an empty Outliner is turned into
     // an Outliner with exactly one paragraph.
-    if( rOwner.m_bFirstParaIsEmpty )
-        rOwner.Insert( OUString() );
+    if( m_rOwner.m_bFirstParaIsEmpty )
+        m_rOwner.Insert( OUString() );
 
     // use TextHierarchyBreakupOutliner to get all text embedded to the
     // TextHierarchy.*Primitive2D groupings for better processing, plus
     // the correct paragraph countings
-    TextHierarchyBreakupOutliner aHelper(rOwner);
+    TextHierarchyBreakupOutliner aHelper(m_rOwner);
 
     // hand that Helper over to DrawText_ToEditView at the EditEngine
     // for usage
-    pEditView->DrawText_ToEditView( aHelper, rRect, pTargetDevice );
+    m_pEditView->DrawText_ToEditView( aHelper, rRect, pTargetDevice );
 }
 
 bool OutlinerView::PostKeyEvent( const KeyEvent& rKEvt, vcl::Window const * pFrameWin )
 {
     // For the first Paint/KeyInput/Drop an empty Outliner is turned into
     // an Outliner with exactly one paragraph.
-    if( rOwner.m_bFirstParaIsEmpty )
-        rOwner.Insert( OUString() );
+    if( m_rOwner.m_bFirstParaIsEmpty )
+        m_rOwner.Insert( OUString() );
 
-    pEditView->getImpl().FitSelectionIntoText();
+    m_pEditView->getImpl().FitSelectionIntoText();
 
     bool bKeyProcessed = false;
-    ESelection aSel( pEditView->GetSelection() );
+    ESelection aSel( m_pEditView->GetSelection() );
     bool bSelection = aSel.HasRange();
     vcl::KeyCode aKeyCode = rKEvt.GetKeyCode();
     KeyFuncType eFunc = aKeyCode.GetFunction();
@@ -96,7 +96,7 @@ bool OutlinerView::PostKeyEvent( const KeyEvent& rKEvt, vcl::Window const * pFra
 
     if( bSelection && ( nCode != KEY_TAB ) && EditEngine::DoesKeyChangeText( rKEvt ) )
     {
-        if ( ImpCalcSelectedPages( false ) && !rOwner.ImpCanDeleteSelectedPages( this ) )
+        if ( ImpCalcSelectedPages( false ) && !m_rOwner.ImpCanDeleteSelectedPages( this ) )
             return true;
     }
 
@@ -130,14 +130,14 @@ bool OutlinerView::PostKeyEvent( const KeyEvent& rKEvt, vcl::Window const * pFra
             break;
             case KeyFuncType::DELETE:
             {
-                if( !bReadOnly && !bSelection && ( rOwner.GetOutlinerMode() != OutlinerMode::TextObject ) )
+                if( !bReadOnly && !bSelection && ( m_rOwner.GetOutlinerMode() != OutlinerMode::TextObject ) )
                 {
-                    if (aSel.end.nIndex == rOwner.m_pEditEngine->GetTextLen(aSel.end.nPara))
+                    if (aSel.end.nIndex == m_rOwner.m_pEditEngine->GetTextLen(aSel.end.nPara))
                     {
-                        if (aSel.end.nPara + 1 < rOwner.m_pEditEngine->GetParagraphCount()
-                            && rOwner.m_pEditEngine->HasParaFlag(aSel.end.nPara + 1, ParaFlag::ISPAGE) )
+                        if (aSel.end.nPara + 1 < m_rOwner.m_pEditEngine->GetParagraphCount()
+                            && m_rOwner.m_pEditEngine->HasParaFlag(aSel.end.nPara + 1, ParaFlag::ISPAGE) )
                         {
-                            if (!rOwner.ImpCanDeleteSelectedPages(this, aSel.end.nPara, 1))
+                            if (!m_rOwner.ImpCanDeleteSelectedPages(this, aSel.end.nPara, 1))
                                 return false;
                         }
                     }
@@ -156,15 +156,15 @@ bool OutlinerView::PostKeyEvent( const KeyEvent& rKEvt, vcl::Window const * pFra
             {
                 if ( !bReadOnly && !aKeyCode.IsMod1() && !aKeyCode.IsMod2() )
                 {
-                    if ( ( rOwner.GetOutlinerMode() != OutlinerMode::TextObject ) &&
-                         ( rOwner.GetOutlinerMode() != OutlinerMode::TitleObject ) &&
+                    if ( ( m_rOwner.GetOutlinerMode() != OutlinerMode::TextObject ) &&
+                         ( m_rOwner.GetOutlinerMode() != OutlinerMode::TitleObject ) &&
                          ( bSelection || !aSel.start.nIndex ) )
                     {
                         Indent( aKeyCode.IsShift() ? -1 : +1 );
                         bKeyProcessed = true;
                     }
-                    else if ( ( rOwner.GetOutlinerMode() == OutlinerMode::TextObject ) &&
-                              !bSelection && !aSel.end.nIndex && rOwner.ImplHasNumberFormat( aSel.end.nPara ) )
+                    else if ( ( m_rOwner.GetOutlinerMode() == OutlinerMode::TextObject ) &&
+                              !bSelection && !aSel.end.nIndex && m_rOwner.ImplHasNumberFormat( aSel.end.nPara ) )
                     {
                         Indent( aKeyCode.IsShift() ? -1 : +1 );
                         bKeyProcessed = true;
@@ -176,11 +176,11 @@ bool OutlinerView::PostKeyEvent( const KeyEvent& rKEvt, vcl::Window const * pFra
             {
                 if (!bReadOnly && !bSelection && aSel.end.nPara && !aSel.end.nIndex)
                 {
-                    if( !rOwner.GetEditEngine().IsBulletVisible(aSel.end.nPara - 1)  )
+                    if( !m_rOwner.GetEditEngine().IsBulletVisible(aSel.end.nPara - 1)  )
                         return true;
-                    if( !rOwner.GetEditEngine().GetNumberingDepth(aSel.end.nPara) )
+                    if( !m_rOwner.GetEditEngine().GetNumberingDepth(aSel.end.nPara) )
                     {
-                        if (!rOwner.ImpCanDeleteSelectedPages(this, aSel.end.nPara, 1))
+                        if (!m_rOwner.ImpCanDeleteSelectedPages(this, aSel.end.nPara, 1))
                             return true;
                     }
                 }
@@ -196,52 +196,52 @@ bool OutlinerView::PostKeyEvent( const KeyEvent& rKEvt, vcl::Window const * pFra
                     if( !aKeyCode.IsShift() )
                     {
                         // Don't let insert empty paragraph with numbering. Instead end numbering.
-                        if (rOwner.GetEditEngine().GetNumberingDepth(aSel.end.nPara) > -1 &&
-                            rOwner.m_pEditEngine->GetTextLen( aSel.end.nPara ) == 0)
+                        if (m_rOwner.GetEditEngine().GetNumberingDepth(aSel.end.nPara) > -1 &&
+                            m_rOwner.m_pEditEngine->GetTextLen( aSel.end.nPara ) == 0)
                         {
                             ToggleBullets();
-                            pEditView->ShowCursor();
+                            m_pEditView->ShowCursor();
                             return true;
                         }
                         // ImpGetCursor again???
                         if( !bSelection &&
-                                aSel.end.nIndex == rOwner.m_pEditEngine->GetTextLen( aSel.end.nPara ) )
+                                aSel.end.nIndex == m_rOwner.m_pEditEngine->GetTextLen( aSel.end.nPara ) )
                         {
-                            sal_Int32 nChildren = rOwner.GetChildCount(aSel.end.nPara);
-                            if( nChildren && !rOwner.HasVisibleChildren(aSel.end.nPara))
+                            sal_Int32 nChildren = m_rOwner.GetChildCount(aSel.end.nPara);
+                            if( nChildren && !m_rOwner.HasVisibleChildren(aSel.end.nPara))
                             {
-                                rOwner.UndoActionStart( OLUNDO_INSERT );
+                                m_rOwner.UndoActionStart( OLUNDO_INSERT );
                                 sal_Int32 nTemp = aSel.end.nPara;
                                 nTemp += nChildren;
                                 nTemp++; // insert above next Non-Child
                                 SAL_WARN_IF( nTemp < 0, "editeng", "OutlinerView::PostKeyEvent - overflow");
                                 if (nTemp >= 0)
                                 {
-                                    rOwner.Insert( OUString(), nTemp, rOwner.GetEditEngine().GetNumberingDepth(aSel.end.nPara) );
+                                    m_rOwner.Insert( OUString(), nTemp, m_rOwner.GetEditEngine().GetNumberingDepth(aSel.end.nPara) );
                                     // Position the cursor
                                     ESelection aTmpSel(nTemp, 0);
-                                    pEditView->SetSelection( aTmpSel );
+                                    m_pEditView->SetSelection( aTmpSel );
                                 }
-                                pEditView->ShowCursor();
-                                rOwner.UndoActionEnd();
+                                m_pEditView->ShowCursor();
+                                m_rOwner.UndoActionEnd();
                                 bKeyProcessed = true;
                             }
                         }
                     }
                     if( !bKeyProcessed && !bSelection &&
                                 !aKeyCode.IsShift() && aKeyCode.IsMod1() &&
-                            ( aSel.end.nIndex == rOwner.m_pEditEngine->GetTextLen(aSel.end.nPara) ) )
+                            ( aSel.end.nIndex == m_rOwner.m_pEditEngine->GetTextLen(aSel.end.nPara) ) )
                     {
-                        rOwner.UndoActionStart( OLUNDO_INSERT );
+                        m_rOwner.UndoActionStart( OLUNDO_INSERT );
                         sal_Int32 nTemp = aSel.end.nPara;
                         nTemp++;
-                        rOwner.Insert( OUString(), nTemp, rOwner.GetEditEngine().GetNumberingDepth(aSel.end.nPara)+1 );
+                        m_rOwner.Insert( OUString(), nTemp, m_rOwner.GetEditEngine().GetNumberingDepth(aSel.end.nPara)+1 );
 
                         // Position the cursor
                         ESelection aTmpSel(nTemp, 0);
-                        pEditView->SetSelection( aTmpSel );
-                        pEditView->ShowCursor();
-                        rOwner.UndoActionEnd();
+                        m_pEditView->SetSelection( aTmpSel );
+                        m_pEditView->ShowCursor();
+                        m_rOwner.UndoActionEnd();
                         bKeyProcessed = true;
                     }
                 }
@@ -250,15 +250,15 @@ bool OutlinerView::PostKeyEvent( const KeyEvent& rKEvt, vcl::Window const * pFra
         }
     }
 
-    return bKeyProcessed || pEditView->PostKeyEvent( rKEvt, pFrameWin );
+    return bKeyProcessed || m_pEditView->PostKeyEvent( rKEvt, pFrameWin );
 }
 
 sal_Int32 OutlinerView::ImpCheckMousePos(const Point& rPosPix, MouseTarget& reTarget)
 {
     sal_Int32 nPara = EE_PARA_MAX;
 
-    Point aMousePosWin = pEditView->GetOutputDevice().PixelToLogic( rPosPix );
-    if( !pEditView->GetOutputArea().Contains( aMousePosWin ) )
+    Point aMousePosWin = m_pEditView->GetOutputDevice().PixelToLogic( rPosPix );
+    if( !m_pEditView->GetOutputArea().Contains( aMousePosWin ) )
     {
         reTarget = MouseTarget::Outside;
     }
@@ -267,18 +267,18 @@ sal_Int32 OutlinerView::ImpCheckMousePos(const Point& rPosPix, MouseTarget& reTa
         reTarget = MouseTarget::Text;
 
         Point aPaperPos( aMousePosWin );
-        tools::Rectangle aOutArea = pEditView->GetOutputArea();
-        tools::Rectangle aVisArea = pEditView->GetVisArea();
+        tools::Rectangle aOutArea = m_pEditView->GetOutputArea();
+        tools::Rectangle aVisArea = m_pEditView->GetVisArea();
         aPaperPos.AdjustX( -(aOutArea.Left()) );
         aPaperPos.AdjustX(aVisArea.Left() );
         aPaperPos.AdjustY( -(aOutArea.Top()) );
         aPaperPos.AdjustY(aVisArea.Top() );
 
         bool bBullet;
-        if ( rOwner.IsTextPos( aPaperPos, 0, &bBullet ) )
+        if ( m_rOwner.IsTextPos( aPaperPos, 0, &bBullet ) )
         {
-            Point aDocPos = rOwner.GetDocPos( aPaperPos );
-            nPara = rOwner.m_pEditEngine->FindParagraph( aDocPos.Y() );
+            Point aDocPos = m_rOwner.GetDocPos( aPaperPos );
+            nPara = m_rOwner.m_pEditEngine->FindParagraph( aDocPos.Y() );
 
             if ( bBullet )
             {
@@ -287,7 +287,7 @@ sal_Int32 OutlinerView::ImpCheckMousePos(const Point& rPosPix, MouseTarget& reTa
             else
             {
                 // Check for hyperlink
-                const std::optional<SvxFieldItem> oFieldItem = pEditView->GetField( aMousePosWin );
+                const std::optional<SvxFieldItem> oFieldItem = m_pEditView->GetField( aMousePosWin );
                 if ( oFieldItem && oFieldItem->GetField() && dynamic_cast< const SvxURLField* >(oFieldItem->GetField()) != nullptr )
                     reTarget = MouseTarget::Hypertext;
             }
@@ -298,43 +298,43 @@ sal_Int32 OutlinerView::ImpCheckMousePos(const Point& rPosPix, MouseTarget& reTa
 
 bool OutlinerView::MouseMove( const MouseEvent& rMEvt )
 {
-    if( ( rOwner.GetOutlinerMode() == OutlinerMode::TextObject ) || pEditView->getEditEngine().IsInSelectionMode())
-        return pEditView->MouseMove( rMEvt );
+    if( ( m_rOwner.GetOutlinerMode() == OutlinerMode::TextObject ) || m_pEditView->getEditEngine().IsInSelectionMode())
+        return m_pEditView->MouseMove( rMEvt );
 
-    Point aMousePosWin( pEditView->GetOutputDevice().PixelToLogic( rMEvt.GetPosPixel() ) );
-    if( !pEditView->GetOutputArea().Contains( aMousePosWin ) )
+    Point aMousePosWin( m_pEditView->GetOutputDevice().PixelToLogic( rMEvt.GetPosPixel() ) );
+    if( !m_pEditView->GetOutputArea().Contains( aMousePosWin ) )
         return false;
 
     PointerStyle aPointer = GetPointer( rMEvt.GetPosPixel() );
-    pEditView->GetWindow()->SetPointer( aPointer );
-    return pEditView->MouseMove( rMEvt );
+    m_pEditView->GetWindow()->SetPointer( aPointer );
+    return m_pEditView->MouseMove( rMEvt );
 }
 
 
 bool OutlinerView::MouseButtonDown( const MouseEvent& rMEvt )
 {
-    if ( rOwner.GetOutlinerMode() == OutlinerMode::TextObject )
-        return pEditView->MouseButtonDown( rMEvt );
+    if ( m_rOwner.GetOutlinerMode() == OutlinerMode::TextObject )
+        return m_pEditView->MouseButtonDown( rMEvt );
 
     // A press on a bullet selects its paragraph even while a selection is made, which a kit view
     // reports for as long as any text is selected.
     MouseTarget eTarget;
     sal_Int32 nPara = ImpCheckMousePos( rMEvt.GetPosPixel(), eTarget );
-    if ( eTarget != MouseTarget::Bullet && pEditView->getEditEngine().IsInSelectionMode() )
-        return pEditView->MouseButtonDown( rMEvt );
+    if ( eTarget != MouseTarget::Bullet && m_pEditView->getEditEngine().IsInSelectionMode() )
+        return m_pEditView->MouseButtonDown( rMEvt );
 
     if ( eTarget == MouseTarget::Outside )
         return false;
 
     PointerStyle aPointer = GetPointer( rMEvt.GetPosPixel() );
-    pEditView->GetWindow()->SetPointer( aPointer );
+    m_pEditView->GetWindow()->SetPointer( aPointer );
 
     if ( eTarget == MouseTarget::Bullet )
     {
-        bool bHasChildren = rOwner.HasChildren(nPara);
+        bool bHasChildren = m_rOwner.HasChildren(nPara);
         // The outline view folds or unfolds the entry on a double click. Elsewhere every click
         // selects the paragraph with its visible children.
-        if ( rOwner.GetOutlinerMode() == OutlinerMode::OutlineView && rMEvt.GetClicks() != 1 )
+        if ( m_rOwner.GetOutlinerMode() == OutlinerMode::OutlineView && rMEvt.GetClicks() != 1 )
         {
             if ( rMEvt.GetClicks() == 2 && bHasChildren )
                 ImpToggleExpand( nPara );
@@ -342,54 +342,54 @@ bool OutlinerView::MouseButtonDown( const MouseEvent& rMEvt )
         }
 
         sal_Int32 nEndPara = nPara;
-        if ( bHasChildren && rOwner.HasVisibleChildren(nPara) )
-            nEndPara += rOwner.GetChildCount( nPara );
+        if ( bHasChildren && m_rOwner.HasVisibleChildren(nPara) )
+            nEndPara += m_rOwner.GetChildCount( nPara );
         // The selection is inverted, so that EditEngine does not scroll
         ESelection aSel(nEndPara, EE_TEXTPOS_MAX, nPara, 0);
-        pEditView->SetSelection( aSel );
+        m_pEditView->SetSelection( aSel );
         return true;
     }
 
     // special case for outliner view in impress, check if double click hits the page icon for toggle
-    if( (nPara == EE_PARA_MAX) && (rOwner.GetOutlinerMode() == OutlinerMode::OutlineView) && (eTarget == MouseTarget::Text) && (rMEvt.GetClicks() == 2) )
+    if( (nPara == EE_PARA_MAX) && (m_rOwner.GetOutlinerMode() == OutlinerMode::OutlineView) && (eTarget == MouseTarget::Text) && (rMEvt.GetClicks() == 2) )
     {
-        ESelection aSel( pEditView->GetSelection() );
+        ESelection aSel( m_pEditView->GetSelection() );
         nPara = aSel.start.nPara;
-        if( rOwner.HasChildren(nPara)
-            && rOwner.GetEditEngine().HasParaFlag(nPara, ParaFlag::ISPAGE) )
+        if( m_rOwner.HasChildren(nPara)
+            && m_rOwner.GetEditEngine().HasParaFlag(nPara, ParaFlag::ISPAGE) )
         {
             ImpToggleExpand( nPara );
         }
     }
-    return pEditView->MouseButtonDown( rMEvt );
+    return m_pEditView->MouseButtonDown( rMEvt );
 }
 
 
 bool OutlinerView::MouseButtonUp( const MouseEvent& rMEvt )
 {
-    if ( ( rOwner.GetOutlinerMode() == OutlinerMode::TextObject ) || pEditView->getEditEngine().IsInSelectionMode() )
-        return pEditView->MouseButtonUp( rMEvt );
+    if ( ( m_rOwner.GetOutlinerMode() == OutlinerMode::TextObject ) || m_pEditView->getEditEngine().IsInSelectionMode() )
+        return m_pEditView->MouseButtonUp( rMEvt );
 
-    Point aMousePosWin( pEditView->GetOutputDevice().PixelToLogic( rMEvt.GetPosPixel() ) );
-    if( !pEditView->GetOutputArea().Contains( aMousePosWin ) )
+    Point aMousePosWin( m_pEditView->GetOutputDevice().PixelToLogic( rMEvt.GetPosPixel() ) );
+    if( !m_pEditView->GetOutputArea().Contains( aMousePosWin ) )
         return false;
 
     PointerStyle aPointer = GetPointer( rMEvt.GetPosPixel() );
-    pEditView->GetWindow()->SetPointer( aPointer );
+    m_pEditView->GetWindow()->SetPointer( aPointer );
 
-    return pEditView->MouseButtonUp( rMEvt );
+    return m_pEditView->MouseButtonUp( rMEvt );
 }
 
 void OutlinerView::ReleaseMouse()
 {
-    pEditView->ReleaseMouse();
+    m_pEditView->ReleaseMouse();
 }
 
 void OutlinerView::ImpToggleExpand( sal_Int32 nPara )
 {
-    pEditView->SetSelection(ESelection(nPara, 0));
-    ImplExpandOrCollaps( nPara, nPara, !rOwner.HasVisibleChildren( nPara ) );
-    pEditView->ShowCursor();
+    m_pEditView->SetSelection(ESelection(nPara, 0));
+    ImplExpandOrCollaps( nPara, nPara, !m_rOwner.HasVisibleChildren( nPara ) );
+    m_pEditView->ShowCursor();
 }
 
 void OutlinerView::Select( sal_Int32 nPara, bool bSelect )
@@ -399,22 +399,22 @@ void OutlinerView::Select( sal_Int32 nPara, bool bSelect )
         nEnd = SAL_MAX_INT32;
 
     ESelection aSel( nPara, 0, nPara, nEnd );
-    pEditView->SetSelection( aSel );
+    m_pEditView->SetSelection( aSel );
 }
 
 void OutlinerView::SetDepth(sal_Int32 nParagraph, sal_Int16 nDepth)
 {
-    rOwner.SetDepth(nParagraph, nDepth);
+    m_rOwner.SetDepth(nParagraph, nDepth);
 }
 
 sal_Int16 OutlinerView::GetDepth() const
 {
     ESelection aESelection = GetSelection();
     aESelection.Adjust();
-    sal_Int16 nDepth = rOwner.GetDepth(aESelection.start.nPara);
+    sal_Int16 nDepth = m_rOwner.GetDepth(aESelection.start.nPara);
     for (sal_Int32 nPara = aESelection.start.nPara + 1; nPara <= aESelection.end.nPara; ++nPara)
     {
-        if (nDepth != rOwner.GetDepth(nPara))
+        if (nDepth != m_rOwner.GetDepth(nPara))
             return -2;
     }
     return nDepth;
@@ -422,42 +422,42 @@ sal_Int16 OutlinerView::GetDepth() const
 
 void OutlinerView::SetAttribs( const SfxItemSet& rAttrs )
 {
-    bool bUpdate = rOwner.m_pEditEngine->SetUpdateLayout( false );
+    bool bUpdate = m_rOwner.m_pEditEngine->SetUpdateLayout( false );
 
-    if( !rOwner.IsInUndo() && rOwner.IsUndoEnabled() )
-        rOwner.UndoActionStart( OLUNDO_ATTR );
+    if( !m_rOwner.IsInUndo() && m_rOwner.IsUndoEnabled() )
+        m_rOwner.UndoActionStart( OLUNDO_ATTR );
 
     ParaRange aSel = ImpGetSelectedParagraphs( false );
 
-    pEditView->SetAttribs( rAttrs );
+    m_pEditView->SetAttribs( rAttrs );
 
     // Update Bullet text
     for( sal_Int32 nPara= aSel.nStartPara; nPara <= aSel.nEndPara; nPara++ )
     {
-        rOwner.ImplCheckNumBulletItem( nPara );
-        rOwner.ImplCalcBulletText( nPara, false, false );
+        m_rOwner.ImplCheckNumBulletItem( nPara );
+        m_rOwner.ImplCalcBulletText( nPara, false, false );
 
-        if( !rOwner.IsInUndo() && rOwner.IsUndoEnabled() )
-            rOwner.InsertUndo( std::make_unique<OutlinerUndoCheckPara>( &rOwner, nPara ) );
+        if( !m_rOwner.IsInUndo() && m_rOwner.IsUndoEnabled() )
+            m_rOwner.InsertUndo( std::make_unique<OutlinerUndoCheckPara>( &m_rOwner, nPara ) );
     }
 
-    if( !rOwner.IsInUndo() && rOwner.IsUndoEnabled() )
-        rOwner.UndoActionEnd();
+    if( !m_rOwner.IsInUndo() && m_rOwner.IsUndoEnabled() )
+        m_rOwner.UndoActionEnd();
 
-    pEditView->SetEditEngineUpdateLayout( bUpdate );
+    m_pEditView->SetEditEngineUpdateLayout( bUpdate );
 }
 
 ParaRange OutlinerView::ImpGetSelectedParagraphs( bool bIncludeHiddenChildren ) const
 {
-    ESelection aSel = pEditView->GetSelection();
+    ESelection aSel = m_pEditView->GetSelection();
     ParaRange aParas(aSel.start.nPara, aSel.end.nPara);
     aParas.Adjust();
 
     // Record the  invisible Children of the last Parents in the selection
     if ( bIncludeHiddenChildren )
     {
-        if ( rOwner.HasHiddenChildren( aParas.nEndPara ) )
-            aParas.nEndPara = aParas.nEndPara + rOwner.GetChildCount( aParas.nEndPara );
+        if ( m_rOwner.HasHiddenChildren( aParas.nEndPara ) )
+            aParas.nEndPara = aParas.nEndPara + m_rOwner.GetChildCount( aParas.nEndPara );
     }
     return aParas;
 }
@@ -470,44 +470,44 @@ void OutlinerView::AdjustDepth( short nDX )
 
 void OutlinerView::Indent( short nDiff )
 {
-    if( !nDiff || ( ( nDiff > 0 ) && ImpCalcSelectedPages( true ) && !rOwner.ImpCanIndentSelectedPages( this ) ) )
+    if( !nDiff || ( ( nDiff > 0 ) && ImpCalcSelectedPages( true ) && !m_rOwner.ImpCanIndentSelectedPages( this ) ) )
         return;
 
-    const bool bOutlinerView = bool(rOwner.m_pEditEngine->GetControlWord() & EEControlBits::OUTLINER);
-    bool bUpdate = rOwner.m_pEditEngine->SetUpdateLayout( false );
+    const bool bOutlinerView = bool(m_rOwner.m_pEditEngine->GetControlWord() & EEControlBits::OUTLINER);
+    bool bUpdate = m_rOwner.m_pEditEngine->SetUpdateLayout( false );
 
-    bool bUndo = !rOwner.IsInUndo() && rOwner.IsUndoEnabled();
+    bool bUndo = !m_rOwner.IsInUndo() && m_rOwner.IsUndoEnabled();
 
     if( bUndo )
-        rOwner.UndoActionStart( OLUNDO_DEPTH );
+        m_rOwner.UndoActionStart( OLUNDO_DEPTH );
 
     sal_Int16 nMinDepth = -1;   // Optimization: avoid recalculate too many paragraphs if not really needed.
 
     ParaRange aSel = ImpGetSelectedParagraphs( true );
     for ( sal_Int32 nPara = aSel.nStartPara; nPara <= aSel.nEndPara; nPara++ )
     {
-        sal_Int16 nOldDepth = rOwner.GetEditEngine().GetNumberingDepth( nPara );
+        sal_Int16 nOldDepth = m_rOwner.GetEditEngine().GetNumberingDepth( nPara );
         sal_Int16 nNewDepth = nOldDepth + nDiff;
 
         if( bOutlinerView && nPara )
         {
-            const bool bPage = rOwner.GetEditEngine().HasParaFlag(nPara, ParaFlag::ISPAGE);
+            const bool bPage = m_rOwner.GetEditEngine().HasParaFlag(nPara, ParaFlag::ISPAGE);
             if( (bPage && (nDiff == +1)) || (!bPage && (nDiff == -1) && (nOldDepth <= 0))  )
             {
                             // Notify App
-                rOwner.m_nDepthChangedHdlPrevDepth = nOldDepth;
-                ParaFlag nPrevFlags = rOwner.GetEditEngine().GetParaFlag(nPara);
+                m_rOwner.m_nDepthChangedHdlPrevDepth = nOldDepth;
+                ParaFlag nPrevFlags = m_rOwner.GetEditEngine().GetParaFlag(nPara);
 
                 if( bPage )
-                    rOwner.GetEditEngine().RemoveParaFlag( nPara, ParaFlag::ISPAGE );
+                    m_rOwner.GetEditEngine().RemoveParaFlag( nPara, ParaFlag::ISPAGE );
                 else
-                    rOwner.GetEditEngine().SetParaFlag( nPara, ParaFlag::ISPAGE );
+                    m_rOwner.GetEditEngine().SetParaFlag( nPara, ParaFlag::ISPAGE );
 
-                rOwner.DepthChangedHdl(nPrevFlags, nPara);
-                rOwner.m_pEditEngine->QuickMarkInvalid(ESelection(nPara, 0));
+                m_rOwner.DepthChangedHdl(nPrevFlags, nPara);
+                m_rOwner.m_pEditEngine->QuickMarkInvalid(ESelection(nPara, 0));
 
                 if( bUndo )
-                    rOwner.InsertUndo( std::make_unique<OutlinerUndoChangeParaFlags>( &rOwner, nPara, nPrevFlags, rOwner.GetEditEngine().GetParaFlag(nPara) ) );
+                    m_rOwner.InsertUndo( std::make_unique<OutlinerUndoChangeParaFlags>( &m_rOwner, nPara, nPrevFlags, m_rOwner.GetEditEngine().GetParaFlag(nPara) ) );
 
                 continue;
             }
@@ -523,8 +523,8 @@ void OutlinerView::Indent( short nDiff )
 
         if ( nNewDepth < Outliner::gnMinDepth )
             nNewDepth = Outliner::gnMinDepth;
-        if ( nNewDepth > rOwner.m_nMaxDepth )
-            nNewDepth = rOwner.m_nMaxDepth;
+        if ( nNewDepth > m_rOwner.m_nMaxDepth )
+            nNewDepth = m_rOwner.m_nMaxDepth;
 
         if( nOldDepth < nMinDepth )
             nMinDepth = nOldDepth;
@@ -533,75 +533,75 @@ void OutlinerView::Indent( short nDiff )
 
         if( nOldDepth != nNewDepth )
         {
-            if ( ( nPara == aSel.nStartPara ) && aSel.nStartPara && ( rOwner.GetOutlinerMode() != OutlinerMode::TextObject ))
+            if ( ( nPara == aSel.nStartPara ) && aSel.nStartPara && ( m_rOwner.GetOutlinerMode() != OutlinerMode::TextObject ))
             {
                 // Special case: the predecessor of an indented paragraph is
                 // invisible and is now on the same level as the visible
                 // paragraph. In this case, the next visible paragraph is
                 // searched for and fluffed.
 #ifdef DBG_UTIL
-                DBG_ASSERT(rOwner.GetEditEngine().IsBulletVisible(aSel.nStartPara),"Selected Paragraph invisible ?!");
+                DBG_ASSERT(m_rOwner.GetEditEngine().IsBulletVisible(aSel.nStartPara),"Selected Paragraph invisible ?!");
 #endif
                 sal_Int32 nPrevPara = aSel.nStartPara-1;
 
-                if( !rOwner.GetEditEngine().IsBulletVisible(aSel.nStartPara-1) && ( rOwner.GetEditEngine().GetNumberingDepth(aSel.nStartPara-1) == nNewDepth ) )
+                if( !m_rOwner.GetEditEngine().IsBulletVisible(aSel.nStartPara-1) && ( m_rOwner.GetEditEngine().GetNumberingDepth(aSel.nStartPara-1) == nNewDepth ) )
                 {
                     // Predecessor is collapsed and is on the same level
                     // => find next visible paragraph and expand it
-                    nPrevPara = rOwner.GetParent( nPrevPara );
-                    while( !rOwner.GetEditEngine().IsBulletVisible(nPrevPara) )
-                        nPrevPara = rOwner.GetParent( nPrevPara );
+                    nPrevPara = m_rOwner.GetParent( nPrevPara );
+                    while( !m_rOwner.GetEditEngine().IsBulletVisible(nPrevPara) )
+                        nPrevPara = m_rOwner.GetParent( nPrevPara );
 
-                    rOwner.Expand( nPrevPara );
-                    rOwner.InvalidateBullet(nPrevPara);
+                    m_rOwner.Expand( nPrevPara );
+                    m_rOwner.InvalidateBullet(nPrevPara);
                 }
             }
 
-            rOwner.m_nDepthChangedHdlPrevDepth = nOldDepth;
-            ParaFlag nPrevFlags = rOwner.GetEditEngine().GetParaFlag(nPara);
+            m_rOwner.m_nDepthChangedHdlPrevDepth = nOldDepth;
+            ParaFlag nPrevFlags = m_rOwner.GetEditEngine().GetParaFlag(nPara);
 
-            rOwner.ImplInitDepth( nPara, nNewDepth, true );
-            rOwner.ImplCalcBulletText( nPara, false, false );
+            m_rOwner.ImplInitDepth( nPara, nNewDepth, true );
+            m_rOwner.ImplCalcBulletText( nPara, false, false );
 
-            if ( rOwner.GetOutlinerMode() == OutlinerMode::OutlineObject )
-                rOwner.ImplSetLevelDependentStyleSheet( nPara );
+            if ( m_rOwner.GetOutlinerMode() == OutlinerMode::OutlineObject )
+                m_rOwner.ImplSetLevelDependentStyleSheet( nPara );
 
             // Notify App
-            rOwner.DepthChangedHdl(nPrevFlags, nPara);
+            m_rOwner.DepthChangedHdl(nPrevFlags, nPara);
         }
         else
         {
             // Needs at least a repaint...
-            rOwner.m_pEditEngine->QuickMarkInvalid(ESelection(nPara, 0));
+            m_rOwner.m_pEditEngine->QuickMarkInvalid(ESelection(nPara, 0));
         }
     }
 
-    sal_Int32 nParas = rOwner.GetEditEngine().GetParagraphCount();
+    sal_Int32 nParas = m_rOwner.GetEditEngine().GetParagraphCount();
     for ( sal_Int32 n = aSel.nEndPara+1; n < nParas; n++ )
     {
-        if ( rOwner.GetEditEngine().GetNumberingDepth(n) < nMinDepth )
+        if ( m_rOwner.GetEditEngine().GetNumberingDepth(n) < nMinDepth )
             break;
-        rOwner.ImplCalcBulletText( n, false, false );
+        m_rOwner.ImplCalcBulletText( n, false, false );
     }
 
     if ( bUpdate )
     {
-        pEditView->SetEditEngineUpdateLayout( true );
-        pEditView->ShowCursor();
+        m_pEditView->SetEditEngineUpdateLayout( true );
+        m_pEditView->ShowCursor();
     }
 
     if( bUndo )
-        rOwner.UndoActionEnd();
+        m_rOwner.UndoActionEnd();
 }
 
 void OutlinerView::AdjustHeight( tools::Long nDY )
 {
-    pEditView->MoveParagraphs( nDY );
+    m_pEditView->MoveParagraphs( nDY );
 }
 
 tools::Rectangle OutlinerView::GetVisArea() const
 {
-    return pEditView->GetVisArea();
+    return m_pEditView->GetVisArea();
 }
 
 void OutlinerView::Expand()
@@ -620,40 +620,40 @@ void OutlinerView::Collapse()
 
 void OutlinerView::ExpandAll()
 {
-    ImplExpandOrCollaps( 0, rOwner.GetEditEngine().GetParagraphCount()-1, true );
+    ImplExpandOrCollaps( 0, m_rOwner.GetEditEngine().GetParagraphCount()-1, true );
 }
 
 
 void OutlinerView::CollapseAll()
 {
-    ImplExpandOrCollaps( 0, rOwner.GetEditEngine().GetParagraphCount()-1, false );
+    ImplExpandOrCollaps( 0, m_rOwner.GetEditEngine().GetParagraphCount()-1, false );
 }
 
 void OutlinerView::ImplExpandOrCollaps( sal_Int32 nStartPara, sal_Int32 nEndPara, bool bExpand )
 {
-    bool bUpdate = rOwner.SetUpdateLayout( false );
+    bool bUpdate = m_rOwner.SetUpdateLayout( false );
 
-    bool bUndo = !rOwner.IsInUndo() && rOwner.IsUndoEnabled();
+    bool bUndo = !m_rOwner.IsInUndo() && m_rOwner.IsUndoEnabled();
     if( bUndo )
-        rOwner.UndoActionStart( bExpand ? OLUNDO_EXPAND : OLUNDO_COLLAPSE );
+        m_rOwner.UndoActionStart( bExpand ? OLUNDO_EXPAND : OLUNDO_COLLAPSE );
 
     for ( sal_Int32 nPara = nStartPara; nPara <= nEndPara; nPara++ )
     {
-        bool bDone = bExpand ? rOwner.Expand( nPara ) : rOwner.Collapse( nPara );
+        bool bDone = bExpand ? m_rOwner.Expand( nPara ) : m_rOwner.Collapse( nPara );
         if( bDone )
         {
             // The line under the paragraph should disappear ...
-            rOwner.m_pEditEngine->QuickMarkToBeRepainted( nPara );
+            m_rOwner.m_pEditEngine->QuickMarkToBeRepainted( nPara );
         }
     }
 
     if( bUndo )
-        rOwner.UndoActionEnd();
+        m_rOwner.UndoActionEnd();
 
     if ( bUpdate )
     {
-        rOwner.SetUpdateLayout( true );
-        pEditView->ShowCursor();
+        m_rOwner.SetUpdateLayout( true );
+        m_pEditView->ShowCursor();
     }
 }
 
@@ -668,31 +668,31 @@ void OutlinerView::InsertText( const OutlinerParaObject& rParaObj )
     // Possibly problematic:
     // EditEngine, RTF => Splitting the area, later join together.
 
-    if ( ImpCalcSelectedPages( false ) && !rOwner.ImpCanDeleteSelectedPages( this ) )
+    if ( ImpCalcSelectedPages( false ) && !m_rOwner.ImpCanDeleteSelectedPages( this ) )
         return;
 
-    rOwner.UndoActionStart( OLUNDO_INSERT );
+    m_rOwner.UndoActionStart( OLUNDO_INSERT );
 
-    const bool bPrevUpdateLayout = rOwner.m_pEditEngine->SetUpdateLayout( false );
+    const bool bPrevUpdateLayout = m_rOwner.m_pEditEngine->SetUpdateLayout( false );
     sal_Int32 nStart, nParaCount;
-    nParaCount = rOwner.m_pEditEngine->GetParagraphCount();
+    nParaCount = m_rOwner.m_pEditEngine->GetParagraphCount();
     sal_uInt16 nSize = ImpInitPaste( nStart );
-    pEditView->InsertText( rParaObj.GetTextObject() );
+    m_pEditView->InsertText( rParaObj.GetTextObject() );
     ImpPasted( nStart, nParaCount, nSize);
-    pEditView->SetEditEngineUpdateLayout( bPrevUpdateLayout );
+    m_pEditView->SetEditEngineUpdateLayout( bPrevUpdateLayout );
 
-    rOwner.UndoActionEnd();
+    m_rOwner.UndoActionEnd();
 
-    pEditView->ShowCursor();
+    m_pEditView->ShowCursor();
 }
 
 
 void OutlinerView::Cut()
 {
-    if ( !ImpCalcSelectedPages( false ) || rOwner.ImpCanDeleteSelectedPages( this ) ) {
-        pEditView->Cut();
+    if ( !ImpCalcSelectedPages( false ) || m_rOwner.ImpCanDeleteSelectedPages( this ) ) {
+        m_pEditView->Cut();
         // Chaining handling
-        aEndCutPasteLink.Call(nullptr);
+        m_aEndCutPasteLink.Call(nullptr);
     }
 }
 
@@ -703,34 +703,34 @@ void OutlinerView::PasteSpecial(SotClipboardFormatId format)
 
 void OutlinerView::Paste( bool bUseSpecial, SotClipboardFormatId format)
 {
-    if ( ImpCalcSelectedPages( false ) && !rOwner.ImpCanDeleteSelectedPages( this ) )
+    if ( ImpCalcSelectedPages( false ) && !m_rOwner.ImpCanDeleteSelectedPages( this ) )
         return;
 
-    rOwner.UndoActionStart( OLUNDO_INSERT );
+    m_rOwner.UndoActionStart( OLUNDO_INSERT );
 
-    const bool bPrevUpdateLayout = rOwner.m_pEditEngine->SetUpdateLayout( false );
-    rOwner.m_bPasting = true;
+    const bool bPrevUpdateLayout = m_rOwner.m_pEditEngine->SetUpdateLayout( false );
+    m_rOwner.m_bPasting = true;
 
     if ( bUseSpecial )
-        pEditView->PasteSpecial(format);
+        m_pEditView->PasteSpecial(format);
     else
-        pEditView->Paste();
+        m_pEditView->Paste();
 
-    if ( rOwner.GetOutlinerMode() == OutlinerMode::OutlineObject )
+    if ( m_rOwner.GetOutlinerMode() == OutlinerMode::OutlineObject )
     {
-        const sal_Int32 nParaCount = rOwner.m_pEditEngine->GetParagraphCount();
+        const sal_Int32 nParaCount = m_rOwner.m_pEditEngine->GetParagraphCount();
 
         for( sal_Int32 nPara = 0; nPara < nParaCount; nPara++ )
-            rOwner.ImplSetLevelDependentStyleSheet( nPara );
+            m_rOwner.ImplSetLevelDependentStyleSheet( nPara );
     }
 
-    pEditView->SetEditEngineUpdateLayout( bPrevUpdateLayout );
-    rOwner.UndoActionEnd();
-    pEditView->ShowCursor();
+    m_pEditView->SetEditEngineUpdateLayout( bPrevUpdateLayout );
+    m_rOwner.UndoActionEnd();
+    m_pEditView->ShowCursor();
 
     // Chaining handling
     // NOTE: We need to do this last because it pEditView may be deleted if a switch of box occurs
-    aEndCutPasteLink.Call(nullptr);
+    m_aEndCutPasteLink.Call(nullptr);
 }
 
 void OutlinerView::CreateSelectionList (std::vector<sal_Int32> &aSelList)
@@ -752,22 +752,22 @@ void OutlinerView::SetStyleSheet(const OUString& rStyleName)
 {
     ParaRange aParas = ImpGetSelectedParagraphs(false);
 
-    auto pStyle = rOwner.GetStyleSheetPool()->Find(rStyleName, SfxStyleFamily::Para);
+    auto pStyle = m_rOwner.GetStyleSheetPool()->Find(rStyleName, SfxStyleFamily::Para);
     if (!pStyle)
         return;
 
     for (sal_Int32 nPara = aParas.nStartPara; nPara <= aParas.nEndPara; nPara++)
-        rOwner.SetStyleSheet(nPara, static_cast<SfxStyleSheet*>(pStyle));
+        m_rOwner.SetStyleSheet(nPara, static_cast<SfxStyleSheet*>(pStyle));
 }
 
 const SfxStyleSheet* OutlinerView::GetStyleSheet() const
 {
-    return pEditView->GetStyleSheet();
+    return m_pEditView->GetStyleSheet();
 }
 
 SfxStyleSheet* OutlinerView::GetStyleSheet()
 {
-    return pEditView->GetStyleSheet();
+    return m_pEditView->GetStyleSheet();
 }
 
 PointerStyle OutlinerView::GetPointer( const Point& rPosPixel )
@@ -795,8 +795,8 @@ PointerStyle OutlinerView::GetPointer( const Point& rPosPixel )
 
 sal_Int32 OutlinerView::ImpInitPaste( sal_Int32& rStart )
 {
-    rOwner.m_bPasting = true;
-    ESelection aSelection( pEditView->GetSelection() );
+    m_rOwner.m_bPasting = true;
+    ESelection aSelection( m_pEditView->GetSelection() );
     aSelection.Adjust();
     rStart = aSelection.start.nPara;
     sal_Int32 nSize = aSelection.end.nPara - aSelection.start.nPara + 1;
@@ -806,30 +806,30 @@ sal_Int32 OutlinerView::ImpInitPaste( sal_Int32& rStart )
 
 void OutlinerView::ImpPasted( sal_Int32 nStart, sal_Int32 nPrevParaCount, sal_Int32 nSize)
 {
-    rOwner.m_bPasting = false;
-    sal_Int32 nCurParaCount = rOwner.m_pEditEngine->GetParagraphCount();
+    m_rOwner.m_bPasting = false;
+    sal_Int32 nCurParaCount = m_rOwner.m_pEditEngine->GetParagraphCount();
     if( nCurParaCount < nPrevParaCount )
         nSize = nSize - ( nPrevParaCount - nCurParaCount );
     else
         nSize = nSize + ( nCurParaCount - nPrevParaCount );
-    rOwner.ImpTextPasted( nStart, nSize );
+    m_rOwner.ImpTextPasted( nStart, nSize );
 }
 
 bool OutlinerView::Command(const CommandEvent& rCEvt)
 {
-    return pEditView->Command(rCEvt);
+    return m_pEditView->Command(rCEvt);
 }
 
 void OutlinerView::SelectRange( sal_Int32 nFirst, sal_Int32 nCount )
 {
     ESelection aSel(nFirst, 0, nFirst + nCount, EE_TEXTPOS_MAX);
-    pEditView->SetSelection( aSel );
+    m_pEditView->SetSelection( aSel );
 }
 
 
 sal_Int32 OutlinerView::ImpCalcSelectedPages( bool bIncludeFirstSelected )
 {
-    ESelection aSel( pEditView->GetSelection() );
+    ESelection aSel( m_pEditView->GetSelection() );
     aSel.Adjust();
 
     sal_Int32 nPages = 0;
@@ -839,7 +839,7 @@ sal_Int32 OutlinerView::ImpCalcSelectedPages( bool bIncludeFirstSelected )
         nStartPara++;   // All paragraphs after StartPara will be deleted
     for (sal_Int32 nPara = nStartPara; nPara <= aSel.end.nPara; nPara++)
     {
-        if( rOwner.GetEditEngine().HasParaFlag(nPara, ParaFlag::ISPAGE) )
+        if( m_rOwner.GetEditEngine().HasParaFlag(nPara, ParaFlag::ISPAGE) )
         {
             nPages++;
             if (nFirstPage == EE_PARA_MAX)
@@ -849,8 +849,8 @@ sal_Int32 OutlinerView::ImpCalcSelectedPages( bool bIncludeFirstSelected )
 
     if( nPages )
     {
-        rOwner.m_nDepthChangedHdlPrevDepth = nPages;
-        rOwner.mnFirstSelPage = nFirstPage;
+        m_rOwner.m_nDepthChangedHdlPrevDepth = nPages;
+        m_rOwner.mnFirstSelPage = nFirstPage;
     }
 
     return nPages;
@@ -859,12 +859,12 @@ sal_Int32 OutlinerView::ImpCalcSelectedPages( bool bIncludeFirstSelected )
 
 void OutlinerView::ToggleBullets()
 {
-    rOwner.UndoActionStart( OLUNDO_DEPTH );
+    m_rOwner.UndoActionStart( OLUNDO_DEPTH );
 
-    ESelection aSel( pEditView->GetSelection() );
+    ESelection aSel( m_pEditView->GetSelection() );
     aSel.Adjust();
 
-    const bool bUpdate = rOwner.m_pEditEngine->SetUpdateLayout( false );
+    const bool bUpdate = m_rOwner.m_pEditEngine->SetUpdateLayout( false );
 
     sal_Int16 nNewDepth = -2;
     const SvxNumRule* pDefaultBulletNumRule = nullptr;
@@ -873,57 +873,57 @@ void OutlinerView::ToggleBullets()
     {
         if( nNewDepth == -2 )
         {
-            nNewDepth = (rOwner.GetDepth(nPara) == -1) ? 0 : -1;
+            nNewDepth = (m_rOwner.GetDepth(nPara) == -1) ? 0 : -1;
             if ( nNewDepth == 0 )
             {
                 // determine default numbering rule for bullets
                 const ESelection aSelection(nPara, 0);
-                const SfxItemSet aTmpSet(rOwner.m_pEditEngine->GetAttribs(aSelection));
+                const SfxItemSet aTmpSet(m_rOwner.m_pEditEngine->GetAttribs(aSelection));
                 const SfxPoolItem& rPoolItem = aTmpSet.GetPool()->GetUserOrPoolDefaultItem( EE_PARA_NUMBULLET );
                 const SvxNumBulletItem* pNumBulletItem = dynamic_cast< const SvxNumBulletItem* >(&rPoolItem);
                 pDefaultBulletNumRule =  pNumBulletItem ? &pNumBulletItem->GetNumRule() : nullptr;
             }
         }
 
-        rOwner.SetDepth( nPara, nNewDepth );
+        m_rOwner.SetDepth( nPara, nNewDepth );
 
         if( nNewDepth == -1 )
         {
-            const SfxItemSet& rAttrs = rOwner.GetParaAttribs( nPara );
+            const SfxItemSet& rAttrs = m_rOwner.GetParaAttribs( nPara );
             if ( rAttrs.GetItemState( EE_PARA_BULLETSTATE ) == SfxItemState::SET )
             {
                 SfxItemSet aAttrs(rAttrs);
                 aAttrs.ClearItem( EE_PARA_BULLETSTATE );
-                rOwner.SetParaAttribs( nPara, aAttrs );
+                m_rOwner.SetParaAttribs( nPara, aAttrs );
             }
         }
         else
         {
             if ( pDefaultBulletNumRule )
             {
-                const SvxNumberFormat* pFmt = rOwner.GetNumberFormat( nPara );
+                const SvxNumberFormat* pFmt = m_rOwner.GetNumberFormat( nPara );
                 if ( !pFmt
                      || ( pFmt->GetNumberingType() != SVX_NUM_BITMAP
                           && pFmt->GetNumberingType() != SVX_NUM_CHAR_SPECIAL ) )
                 {
-                    SfxItemSet aAttrs( rOwner.GetParaAttribs( nPara ) );
+                    SfxItemSet aAttrs( m_rOwner.GetParaAttribs( nPara ) );
                     SvxNumRule aNewNumRule( *pDefaultBulletNumRule );
                     aAttrs.Put( SvxNumBulletItem( std::move(aNewNumRule), EE_PARA_NUMBULLET ) );
-                    rOwner.SetParaAttribs( nPara, aAttrs );
+                    m_rOwner.SetParaAttribs( nPara, aAttrs );
                 }
             }
         }
     }
 
-    const sal_Int32 nParaCount = rOwner.GetEditEngine().GetParagraphCount();
-    rOwner.ImplCheckParagraphs(aSel.start.nPara, nParaCount);
+    const sal_Int32 nParaCount = m_rOwner.GetEditEngine().GetParagraphCount();
+    m_rOwner.ImplCheckParagraphs(aSel.start.nPara, nParaCount);
 
     sal_Int32 nEndPara = (nParaCount > 0) ? nParaCount-1 : nParaCount;
-    rOwner.m_pEditEngine->QuickMarkInvalid(ESelection(aSel.start.nPara, 0, nEndPara, 0));
+    m_rOwner.m_pEditEngine->QuickMarkInvalid(ESelection(aSel.start.nPara, 0, nEndPara, 0));
 
-    rOwner.m_pEditEngine->SetUpdateLayout( bUpdate );
+    m_rOwner.m_pEditEngine->SetUpdateLayout( bUpdate );
 
-    rOwner.UndoActionEnd();
+    m_rOwner.UndoActionEnd();
 }
 
 bool OutlinerView::IsBulletOrNumbering(bool& bBullets, bool& bNumbering)
@@ -933,13 +933,13 @@ bool OutlinerView::IsBulletOrNumbering(bool& bBullets, bool& bNumbering)
     bool bBulletFound = false;
     bool bNumberingFound = false;
 
-    ESelection aSel( pEditView->GetSelection() );
+    ESelection aSel( m_pEditView->GetSelection() );
     aSel.Adjust();
     for (sal_Int32 nPara = aSel.start.nPara; nPara <= aSel.end.nPara; nPara++)
     {
-        if (rOwner.GetDepth(nPara) < 0)
+        if (m_rOwner.GetDepth(nPara) < 0)
             return false;
-        const SvxNumberFormat* pFmt = rOwner.GetNumberFormat(nPara);
+        const SvxNumberFormat* pFmt = m_rOwner.GetNumberFormat(nPara);
         if (pFmt)
         {
             sal_Int16 nNumType = pFmt->GetNumberingType();
@@ -965,14 +965,14 @@ void OutlinerView::ToggleBulletsNumbering(
     const bool bHandleBullets,
     const SvxNumRule* pNumRule )
 {
-    ESelection aSel( pEditView->GetSelection() );
+    ESelection aSel( m_pEditView->GetSelection() );
     aSel.Adjust();
 
     bool bToggleOn = true;
     if ( bToggle )
     {
         bToggleOn = false;
-        const sal_Int16 nBulletNumberingStatus( rOwner.GetBulletsNumberingStatus( aSel.start.nPara, aSel.end.nPara ) );
+        const sal_Int16 nBulletNumberingStatus( m_rOwner.GetBulletsNumberingStatus( aSel.start.nPara, aSel.end.nPara ) );
         if ( nBulletNumberingStatus != 0 && bHandleBullets )
         {
             // not all paragraphs have bullets and method called to toggle bullets --> bullets on
@@ -998,29 +998,29 @@ void OutlinerView::ToggleBulletsNumbering(
 
 void OutlinerView::EnsureNumberingIsOn()
 {
-    rOwner.UndoActionStart(OLUNDO_DEPTH);
+    m_rOwner.UndoActionStart(OLUNDO_DEPTH);
 
-    ESelection aSel(pEditView->GetSelection());
+    ESelection aSel(m_pEditView->GetSelection());
     aSel.Adjust();
 
-    const bool bUpdate = rOwner.m_pEditEngine->IsUpdateLayout();
-    rOwner.m_pEditEngine->SetUpdateLayout(false);
+    const bool bUpdate = m_rOwner.m_pEditEngine->IsUpdateLayout();
+    m_rOwner.m_pEditEngine->SetUpdateLayout(false);
 
     for (sal_Int32 nPara = aSel.start.nPara; nPara <= aSel.end.nPara; nPara++)
     {
-        if (rOwner.GetDepth(nPara) == -1)
-            rOwner.SetDepth(nPara, 0);
+        if (m_rOwner.GetDepth(nPara) == -1)
+            m_rOwner.SetDepth(nPara, 0);
     }
 
-    sal_Int32 nParaCount = rOwner.GetEditEngine().GetParagraphCount();
-    rOwner.ImplCheckParagraphs(aSel.start.nPara, nParaCount);
+    sal_Int32 nParaCount = m_rOwner.GetEditEngine().GetParagraphCount();
+    m_rOwner.ImplCheckParagraphs(aSel.start.nPara, nParaCount);
 
     const sal_Int32 nEndPara = (nParaCount > 0) ? nParaCount-1 : nParaCount;
-    rOwner.m_pEditEngine->QuickMarkInvalid(ESelection(aSel.start.nPara, 0, nEndPara, 0));
+    m_rOwner.m_pEditEngine->QuickMarkInvalid(ESelection(aSel.start.nPara, 0, nEndPara, 0));
 
-    rOwner.m_pEditEngine->SetUpdateLayout(bUpdate);
+    m_rOwner.m_pEditEngine->SetUpdateLayout(bUpdate);
 
-    rOwner.UndoActionEnd();
+    m_rOwner.UndoActionEnd();
 }
 
 void OutlinerView::ApplyBulletsNumbering(
@@ -1029,17 +1029,17 @@ void OutlinerView::ApplyBulletsNumbering(
     const bool bCheckCurrentNumRuleBeforeApplyingNewNumRule,
     const bool bAtSelection )
 {
-    if (!rOwner.m_pEditEngine)
+    if (!m_rOwner.m_pEditEngine)
         return;
 
-    rOwner.UndoActionStart(OLUNDO_DEPTH);
-    const bool bUpdate = rOwner.m_pEditEngine->SetUpdateLayout(false);
+    m_rOwner.UndoActionStart(OLUNDO_DEPTH);
+    const bool bUpdate = m_rOwner.m_pEditEngine->SetUpdateLayout(false);
 
     sal_Int32 nStartPara = 0;
     sal_Int32 nEndPara = 0;
     if ( bAtSelection )
     {
-        ESelection aSel( pEditView->GetSelection() );
+        ESelection aSel( m_pEditView->GetSelection() );
         aSel.Adjust();
         nStartPara = aSel.start.nPara;
         nEndPara = aSel.end.nPara;
@@ -1047,18 +1047,18 @@ void OutlinerView::ApplyBulletsNumbering(
     else
     {
         nStartPara = 0;
-        nEndPara = rOwner.GetEditEngine().GetParagraphCount() - 1;
+        nEndPara = m_rOwner.GetEditEngine().GetParagraphCount() - 1;
     }
 
     for (sal_Int32 nPara = nStartPara; nPara <= nEndPara; ++nPara)
     {
-        const sal_Int16 nDepth = rOwner.GetDepth(nPara);
+        const sal_Int16 nDepth = m_rOwner.GetDepth(nPara);
         if ( nDepth == -1 )
         {
-            rOwner.SetDepth( nPara, 0 );
+            m_rOwner.SetDepth( nPara, 0 );
         }
 
-        const SfxItemSet& rAttrs = rOwner.GetParaAttribs(nPara);
+        const SfxItemSet& rAttrs = m_rOwner.GetParaAttribs(nPara);
         SfxItemSet aAttrs(rAttrs);
         aAttrs.Put(SfxBoolItem(EE_PARA_BULLETSTATE, true));
 
@@ -1072,7 +1072,7 @@ void OutlinerView::ApplyBulletsNumbering(
             }
             else
             {
-                const SvxNumberFormat* pFmt = rOwner.GetNumberFormat(nPara);
+                const SvxNumberFormat* pFmt = m_rOwner.GetNumberFormat(nPara);
                 if (!pFmt)
                 {
                     bApplyNumRule = true;
@@ -1106,7 +1106,7 @@ void OutlinerView::ApplyBulletsNumbering(
                     {
                         // Use default value when has not contain bullet item.
                         ESelection aSelection(nPara, 0);
-                        SfxItemSet aTmpSet(rOwner.m_pEditEngine->GetAttribs(aSelection));
+                        SfxItemSet aTmpSet(m_rOwner.m_pEditEngine->GetAttribs(aSelection));
                         pNumBulletItem = aTmpSet.GetItem(EE_PARA_NUMBULLET);
                     }
 
@@ -1131,16 +1131,16 @@ void OutlinerView::ApplyBulletsNumbering(
                 aAttrs.Put(SvxNumBulletItem(std::move(aNewRule), EE_PARA_NUMBULLET));
             }
         }
-        rOwner.SetParaAttribs(nPara, aAttrs);
+        m_rOwner.SetParaAttribs(nPara, aAttrs);
     }
 
-    const sal_uInt16 nParaCount = static_cast<sal_uInt16>(rOwner.GetEditEngine().GetParagraphCount());
-    rOwner.ImplCheckParagraphs( nStartPara, nParaCount );
-    rOwner.m_pEditEngine->QuickMarkInvalid( ESelection( nStartPara, 0, nParaCount, 0 ) );
+    const sal_uInt16 nParaCount = static_cast<sal_uInt16>(m_rOwner.GetEditEngine().GetParagraphCount());
+    m_rOwner.ImplCheckParagraphs( nStartPara, nParaCount );
+    m_rOwner.m_pEditEngine->QuickMarkInvalid( ESelection( nStartPara, 0, nParaCount, 0 ) );
 
-    rOwner.m_pEditEngine->SetUpdateLayout( bUpdate );
+    m_rOwner.m_pEditEngine->SetUpdateLayout( bUpdate );
 
-    rOwner.UndoActionEnd();
+    m_rOwner.UndoActionEnd();
 }
 
 
@@ -1151,7 +1151,7 @@ void OutlinerView::SwitchOffBulletsNumbering(
     sal_Int32 nEndPara = 0;
     if ( bAtSelection )
     {
-        ESelection aSel( pEditView->GetSelection() );
+        ESelection aSel( m_pEditView->GetSelection() );
         aSel.Adjust();
         nStartPara = aSel.start.nPara;
         nEndPara = aSel.end.nPara;
@@ -1159,39 +1159,39 @@ void OutlinerView::SwitchOffBulletsNumbering(
     else
     {
         nStartPara = 0;
-        nEndPara = rOwner.GetEditEngine().GetParagraphCount() - 1;
+        nEndPara = m_rOwner.GetEditEngine().GetParagraphCount() - 1;
     }
 
-    rOwner.UndoActionStart( OLUNDO_DEPTH );
-    const bool bUpdate = rOwner.m_pEditEngine->SetUpdateLayout( false );
+    m_rOwner.UndoActionStart( OLUNDO_DEPTH );
+    const bool bUpdate = m_rOwner.m_pEditEngine->SetUpdateLayout( false );
 
     for ( sal_Int32 nPara = nStartPara; nPara <= nEndPara; ++nPara )
     {
-        rOwner.SetDepth( nPara, -1 );
+        m_rOwner.SetDepth( nPara, -1 );
 
-        const SfxItemSet& rAttrs = rOwner.GetParaAttribs( nPara );
+        const SfxItemSet& rAttrs = m_rOwner.GetParaAttribs( nPara );
         if (rAttrs.GetItemState( EE_PARA_BULLETSTATE ) == SfxItemState::SET)
         {
             SfxItemSet aAttrs(rAttrs);
             aAttrs.ClearItem( EE_PARA_BULLETSTATE );
 
-            if (rOwner.GetOutlinerMode() == OutlinerMode::OutlineObject)
+            if (m_rOwner.GetOutlinerMode() == OutlinerMode::OutlineObject)
             {
                 // Outliner shape: also clear the SvxNumRule, so a next "switch on" will again
                 // work with styles from the master page.
                 aAttrs.ClearItem(EE_PARA_NUMBULLET);
             }
 
-            rOwner.SetParaAttribs( nPara, aAttrs );
+            m_rOwner.SetParaAttribs( nPara, aAttrs );
         }
     }
 
-    const sal_uInt16 nParaCount = static_cast<sal_uInt16>(rOwner.GetEditEngine().GetParagraphCount());
-    rOwner.ImplCheckParagraphs( nStartPara, nParaCount );
-    rOwner.m_pEditEngine->QuickMarkInvalid( ESelection( nStartPara, 0, nParaCount, 0 ) );
+    const sal_uInt16 nParaCount = static_cast<sal_uInt16>(m_rOwner.GetEditEngine().GetParagraphCount());
+    m_rOwner.ImplCheckParagraphs( nStartPara, nParaCount );
+    m_rOwner.m_pEditEngine->QuickMarkInvalid( ESelection( nStartPara, 0, nParaCount, 0 ) );
 
-    rOwner.m_pEditEngine->SetUpdateLayout( bUpdate );
-    rOwner.UndoActionEnd();
+    m_rOwner.m_pEditEngine->SetUpdateLayout( bUpdate );
+    m_rOwner.UndoActionEnd();
 }
 
 
@@ -1202,24 +1202,24 @@ void OutlinerView::RemoveAttribsKeepLanguages( bool bRemoveParaAttribs )
 
 void OutlinerView::RemoveAttribs( bool bRemoveParaAttribs, bool bKeepLanguages )
 {
-    bool bUpdate = rOwner.SetUpdateLayout( false );
-    rOwner.UndoActionStart( OLUNDO_ATTR );
+    bool bUpdate = m_rOwner.SetUpdateLayout( false );
+    m_rOwner.UndoActionStart( OLUNDO_ATTR );
     if (bKeepLanguages)
-        pEditView->RemoveAttribsKeepLanguages( bRemoveParaAttribs );
+        m_pEditView->RemoveAttribsKeepLanguages( bRemoveParaAttribs );
     else
-        pEditView->RemoveAttribs( bRemoveParaAttribs );
+        m_pEditView->RemoveAttribs( bRemoveParaAttribs );
     if ( bRemoveParaAttribs )
     {
         // Loop through all paragraphs and set indentation and level
-        ESelection aSel = pEditView->GetSelection();
+        ESelection aSel = m_pEditView->GetSelection();
         aSel.Adjust();
         for (sal_Int32 nPara = aSel.start.nPara; nPara <= aSel.end.nPara; nPara++)
         {
-            rOwner.ImplInitDepth( nPara, rOwner.GetEditEngine().GetNumberingDepth(nPara), false );
+            m_rOwner.ImplInitDepth( nPara, m_rOwner.GetEditEngine().GetNumberingDepth(nPara), false );
         }
     }
-    rOwner.UndoActionEnd();
-    rOwner.SetUpdateLayout( bUpdate );
+    m_rOwner.UndoActionEnd();
+    m_rOwner.SetUpdateLayout( bUpdate );
 }
 
 
@@ -1228,87 +1228,87 @@ void OutlinerView::RemoveAttribs( bool bRemoveParaAttribs, bool bKeepLanguages )
 
 void OutlinerView::InsertText( const OUString& rNew, bool bSelect )
 {
-    if( rOwner.m_bFirstParaIsEmpty )
-        rOwner.Insert( OUString() );
-    pEditView->InsertText( rNew, bSelect );
+    if( m_rOwner.m_bFirstParaIsEmpty )
+        m_rOwner.Insert( OUString() );
+    m_pEditView->InsertText( rNew, bSelect );
 }
 
 void OutlinerView::SetVisArea( const tools::Rectangle& rRect )
 {
-    pEditView->SetVisArea( rRect );
+    m_pEditView->SetVisArea( rRect );
 }
 
 
 void OutlinerView::SetSelection( const ESelection& rSel )
 {
-    pEditView->SetSelection( rSel );
+    m_pEditView->SetSelection( rSel );
 }
 
 void OutlinerView::GetSelectionRectangles(std::vector<tools::Rectangle>& rLogicRects) const
 {
-    pEditView->GetSelectionRectangles(rLogicRects);
+    m_pEditView->GetSelectionRectangles(rLogicRects);
 }
 
 void OutlinerView::SetReadOnly( bool bReadOnly )
 {
-    pEditView->SetReadOnly( bReadOnly );
+    m_pEditView->SetReadOnly( bReadOnly );
 }
 
 bool OutlinerView::IsReadOnly() const
 {
-    return pEditView->IsReadOnly();
+    return m_pEditView->IsReadOnly();
 }
 
 bool OutlinerView::HasSelection() const
 {
-    return pEditView->HasSelection();
+    return m_pEditView->HasSelection();
 }
 
 void OutlinerView::ShowCursor( bool bGotoCursor, bool bActivate )
 {
-    pEditView->ShowCursor( bGotoCursor, /*bForceVisCursor=*/true, bActivate );
+    m_pEditView->ShowCursor( bGotoCursor, /*bForceVisCursor=*/true, bActivate );
 }
 
 void OutlinerView::HideCursor(bool bDeactivate)
 {
-    pEditView->HideCursor(bDeactivate);
+    m_pEditView->HideCursor(bDeactivate);
 }
 
-bool OutlinerView::IsCursorVisible() const { return pEditView->IsCursorVisible(); }
+bool OutlinerView::IsCursorVisible() const { return m_pEditView->IsCursorVisible(); }
 
 void OutlinerView::SetWindow( vcl::Window* pWin )
 {
-    pEditView->SetWindow( pWin );
+    m_pEditView->SetWindow( pWin );
 }
 
 vcl::Window* OutlinerView::GetWindow() const
 {
-    return pEditView->GetWindow();
+    return m_pEditView->GetWindow();
 }
 
 void OutlinerView::SetOutputArea( const tools::Rectangle& rRect )
 {
-    pEditView->SetOutputArea( rRect );
+    m_pEditView->SetOutputArea( rRect );
 }
 
 tools::Rectangle const & OutlinerView::GetOutputArea() const
 {
-    return pEditView->GetOutputArea();
+    return m_pEditView->GetOutputArea();
 }
 
 OUString OutlinerView::GetSelected() const
 {
-    return pEditView->GetSelected();
+    return m_pEditView->GetSelected();
 }
 
 void OutlinerView::StartSpeller(weld::Widget* pDialogParent)
 {
-    pEditView->StartSpeller(pDialogParent);
+    m_pEditView->StartSpeller(pDialogParent);
 }
 
 EESpellState OutlinerView::StartThesaurus(weld::Widget* pDialogParent)
 {
-    return pEditView->StartThesaurus(pDialogParent);
+    return m_pEditView->StartThesaurus(pDialogParent);
 }
 
 void OutlinerView::StartTextConversion(weld::Widget* pDialogParent,
@@ -1321,7 +1321,7 @@ void OutlinerView::StartTextConversion(weld::Widget* pDialogParent,
         (LANGUAGE_CHINESE_TRADITIONAL == nSrcLang && LANGUAGE_CHINESE_SIMPLIFIED  == nDestLang)
        )
     {
-        pEditView->StartTextConversion(pDialogParent, nSrcLang, nDestLang, pDestFont, nOptions, bIsInteractive, bMultipleDoc);
+        m_pEditView->StartTextConversion(pDialogParent, nSrcLang, nDestLang, pDestFont, nOptions, bIsInteractive, bMultipleDoc);
     }
     else
     {
@@ -1332,162 +1332,162 @@ void OutlinerView::StartTextConversion(weld::Widget* pDialogParent,
 
 sal_Int32 OutlinerView::StartSearchAndReplace( const SvxSearchItem& rSearchItem )
 {
-    return pEditView->StartSearchAndReplace( rSearchItem );
+    return m_pEditView->StartSearchAndReplace( rSearchItem );
 }
 
 void OutlinerView::TransliterateText( TransliterationFlags nTransliterationMode )
 {
-    pEditView->TransliterateText( nTransliterationMode );
+    m_pEditView->TransliterateText( nTransliterationMode );
 }
 
 ESelection OutlinerView::GetSelection() const
 {
-    return pEditView->GetSelection();
+    return m_pEditView->GetSelection();
 }
 
 
 void OutlinerView::Scroll( tools::Long nHorzScroll, tools::Long nVertScroll )
 {
-    pEditView->Scroll( nHorzScroll, nVertScroll );
+    m_pEditView->Scroll( nHorzScroll, nVertScroll );
 }
 
 void OutlinerView::SetControlWord( EVControlBits nWord )
 {
-    pEditView->SetControlWord( nWord );
+    m_pEditView->SetControlWord( nWord );
 }
 
 EVControlBits OutlinerView::GetControlWord() const
 {
-    return pEditView->GetControlWord();
+    return m_pEditView->GetControlWord();
 }
 
 void OutlinerView::SetAnchorMode( EEAnchorMode eMode )
 {
-    pEditView->SetAnchorMode( eMode );
+    m_pEditView->SetAnchorMode( eMode );
 }
 
 EEAnchorMode OutlinerView::GetAnchorMode() const
 {
-    return pEditView->GetAnchorMode();
+    return m_pEditView->GetAnchorMode();
 }
 
 void OutlinerView::Copy()
 {
-    pEditView->Copy();
+    m_pEditView->Copy();
 }
 
 void OutlinerView::InsertField( const SvxFieldItem& rFld )
 {
-    pEditView->InsertField( rFld );
+    m_pEditView->InsertField( rFld );
 }
 
 std::optional<SvxFieldItem> OutlinerView::GetFieldUnderMousePointer() const
 {
-    return pEditView->GetFieldUnderMousePointer();
+    return m_pEditView->GetFieldUnderMousePointer();
 }
 
 std::optional<SvxFieldItem> OutlinerView::GetFieldAtSelection(bool bAlsoCheckBeforeCursor) const
 {
-    return pEditView->GetFieldAtSelection(bAlsoCheckBeforeCursor);
+    return m_pEditView->GetFieldAtSelection(bAlsoCheckBeforeCursor);
 }
 
 void OutlinerView::SelectFieldAtCursor()
 {
-    pEditView->SelectFieldAtCursor();
+    m_pEditView->SelectFieldAtCursor();
 }
 
 void OutlinerView::InsertFieldAndSelect(const SvxFieldItem& rFld)
 {
-    pEditView->InsertFieldAndSelect(rFld);
+    m_pEditView->InsertFieldAndSelect(rFld);
 }
 
 void OutlinerView::SetInvalidateMore( sal_uInt16 nPixel )
 {
-    pEditView->SetInvalidateMore( nPixel );
+    m_pEditView->SetInvalidateMore( nPixel );
 }
 
 
 sal_uInt16 OutlinerView::GetInvalidateMore() const
 {
-    return pEditView->GetInvalidateMore();
+    return m_pEditView->GetInvalidateMore();
 }
 
 
 bool OutlinerView::IsCursorAtWrongSpelledWord()
 {
-    return pEditView->IsCursorAtWrongSpelledWord();
+    return m_pEditView->IsCursorAtWrongSpelledWord();
 }
 
 
 bool OutlinerView::IsWrongSpelledWordAtPos( const Point& rPosPixel )
 {
-    return pEditView->IsWrongSpelledWordAtPos( rPosPixel, /*bMarkIfWrong*/false );
+    return m_pEditView->IsWrongSpelledWordAtPos( rPosPixel, /*bMarkIfWrong*/false );
 }
 
 bool OutlinerView::ExecuteSpellPopup(const Point& rPosPixel)
 {
-    return pEditView->ExecuteSpellPopup(rPosPixel);
+    return m_pEditView->ExecuteSpellPopup(rPosPixel);
 }
 
 void OutlinerView::Read( SvStream& rInput, EETextFormat eFormat, SvKeyValueIterator* pHTTPHeaderAttrs )
 {
-    sal_Int32 nOldParaCount = pEditView->getEditEngine().GetParagraphCount();
-    ESelection aOldSel = pEditView->GetSelection();
+    sal_Int32 nOldParaCount = m_pEditView->getEditEngine().GetParagraphCount();
+    ESelection aOldSel = m_pEditView->GetSelection();
     aOldSel.Adjust();
 
-    pEditView->Read( rInput, eFormat, pHTTPHeaderAttrs );
+    m_pEditView->Read( rInput, eFormat, pHTTPHeaderAttrs );
 
-    tools::Long nParaDiff = pEditView->getEditEngine().GetParagraphCount() - nOldParaCount;
+    tools::Long nParaDiff = m_pEditView->getEditEngine().GetParagraphCount() - nOldParaCount;
     sal_Int32 nChangesStart = aOldSel.start.nPara;
     sal_Int32 nChangesEnd = nChangesStart + nParaDiff + (aOldSel.end.nPara-aOldSel.start.nPara);
 
     for ( sal_Int32 n = nChangesStart; n <= nChangesEnd; n++ )
     {
-        if ( rOwner.GetOutlinerMode() == OutlinerMode::OutlineObject )
-            rOwner.ImplSetLevelDependentStyleSheet( n );
+        if ( m_rOwner.GetOutlinerMode() == OutlinerMode::OutlineObject )
+            m_rOwner.ImplSetLevelDependentStyleSheet( n );
     }
 
-    rOwner.ImpFilterIndents( nChangesStart, nChangesEnd );
+    m_rOwner.ImpFilterIndents( nChangesStart, nChangesEnd );
 }
 
 void OutlinerView::SetBackgroundColor( const Color& rColor )
 {
-    pEditView->SetBackgroundColor( rColor );
+    m_pEditView->SetBackgroundColor( rColor );
 }
 
 void OutlinerView::RegisterViewShell(OutlinerViewShell* pViewShell)
 {
-    pEditView->RegisterViewShell(pViewShell);
+    m_pEditView->RegisterViewShell(pViewShell);
 }
 
 Color const & OutlinerView::GetBackgroundColor() const
 {
-    return pEditView->GetBackgroundColor();
+    return m_pEditView->GetBackgroundColor();
 }
 
 SfxItemSet OutlinerView::GetAttribs()
 {
-    return pEditView->GetAttribs();
+    return m_pEditView->GetAttribs();
 }
 
 SvtScriptType OutlinerView::GetSelectedScriptType() const
 {
-    return pEditView->GetSelectedScriptType();
+    return m_pEditView->GetSelectedScriptType();
 }
 
 OUString OutlinerView::GetSurroundingText() const
 {
-    return pEditView->GetSurroundingText();
+    return m_pEditView->GetSurroundingText();
 }
 
 Selection OutlinerView::GetSurroundingTextSelection() const
 {
-    return pEditView->GetSurroundingTextSelection();
+    return m_pEditView->GetSurroundingTextSelection();
 }
 
 bool OutlinerView::DeleteSurroundingText(const Selection& rSelection)
 {
-    return pEditView->DeleteSurroundingText(rSelection);
+    return m_pEditView->DeleteSurroundingText(rSelection);
 }
 
 // ===== some code for thesaurus sub menu within context menu
