@@ -108,11 +108,15 @@ XUnbufferedStream::XUnbufferedStream(
     // data to the stream
 
     // Make a buffer big enough to hold both the header and the data itself
-    maHeader.realloc  ( n_ConstHeaderSize +
-                        rData->m_aInitVector.getLength() +
-                        rData->m_aSalt.getLength() +
-                        rData->m_aDigest.getLength() +
-                        aMediaType.getLength() * sizeof( sal_Unicode ) );
+    const sal_Int64 nHeaderSize = sal_Int64(n_ConstHeaderSize) +
+                                  rData->m_aInitVector.getLength() +
+                                  rData->m_aSalt.getLength() +
+                                  rData->m_aDigest.getLength() +
+                                  aMediaType.getLength() * sizeof( sal_Unicode );
+    // the header records its lengths in 16 bits
+    if (nHeaderSize > SAL_MAX_INT16)
+        throw ZipIOException(u"The stream seems to be broken!"_ustr);
+    maHeader.realloc(nHeaderSize);
     sal_Int8 * pHeader = maHeader.getArray();
     ZipFile::StaticFillHeader(rData, *oDecryptedSize, aMediaType, pHeader);
     mnHeaderToRead = static_cast < sal_Int16 > ( maHeader.getLength() );
