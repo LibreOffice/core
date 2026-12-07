@@ -2495,6 +2495,33 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorStaleBlockWithAMovedObjectS
     CPPUNIT_ASSERT(staleBlocks(aPush).count("3:0"));
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorAskedStaleBlockIsNotPushedAgain)
+{
+    // A push named the block stale to every client, so each client asks for it before it draws
+    // from it. What one client asked for is not pushed to all of them afterwards.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    for (int nBlockRow = 0; nBlockRow < 4; ++nBlockRow)
+        setCellString(*pDocShell, 0, nBlockRow * sc::VectorContent::constBlockRows,
+                      u"Text"_ustr);
+    const std::string aEpoch = requestBlockColumn(pModelObj, 4);
+    showBlock(pModelObj, 0);
+
+    // A column too narrow for the text makes it overflow, which changes the text of every block.
+    setColumnWidth(*pDocShell, 0, 300);
+    const boost::property_tree::ptree aPush = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT(staleBlocks(aPush).count("3:0"));
+
+    const boost::property_tree::ptree aAnswer = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&epoch=" + aEpoch + "&blocks=3:0");
+    CPPUNIT_ASSERT(cellTextAt(aAnswer, 0, 3 * sc::VectorContent::constBlockRows));
+
+    const boost::property_tree::ptree aNext = pushCellPositions(pModelObj);
+    CPPUNIT_ASSERT_EQUAL(0, blockCount(aNext));
+    CPPUNIT_ASSERT(staleBlocks(aNext).empty());
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorBlockWithDroppedContentKeepsItsVersion)
 {
     // The engine keeps the JSON of the blocks within a budget of bytes. A block whose JSON was

@@ -838,7 +838,17 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         // version.
         resolveDirtyBlocks(rState);
         for (const BlockRequest& rRequest : rBlocks)
+        {
+            auto aIterator = rState.maBlocks.find(rRequest.maKey);
+            const bool bNamedStale = aIterator != rState.maBlocks.end()
+                                     && aIterator->second.mbDirty && aIterator->second.mbStaleSent;
             resolveBlock(rState, rRequest.maKey);
+            if (bNamedStale)
+            {
+                BlockState& rBlock = aIterator->second;
+                rBlock.mnAskedVersion = rBlock.mnVersion;
+            }
+        }
         // A whole answer compares every object again, which repairs changes that came without a
         // hint.
         if (!bDelta && !bPush)
@@ -854,8 +864,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
             const sal_uInt64 nSince = bDelta ? sal_uInt64(nFrom) : 0;
             for (auto& [rKey, rBlock] : rState.maBlocks)
             {
-                if (rBlock.mnVersion > std::max(nSince, rBlock.mnCreatedVersion)
-                    && !rBlock.mbContentHeld)
+                if (isPushed(rBlock, nSince) && !rBlock.mbContentHeld)
                     resolveBlock(rState, rKey);
             }
         }
@@ -910,12 +919,13 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
             {
                 // A push carries each block with a part changed after the last push. A client
                 // holds a block from its first write or later, so parts of that write are left
-                // out, and a block built since the last push is not written.
+                // out, and a block built since the last push is not written. Neither are the
+                // parts a client asked for after a push had named the block stale.
                 for (const auto& [rKey, rBlock] : rState.maBlocks)
                 {
                     if (isPushed(rBlock, nSince))
                         writeBlockEntry(rWriter, rState, rKey, rBlock,
-                                        std::max(nSince, rBlock.mnCreatedVersion), aTextStyles);
+                                        pushedFrom(rBlock, nSince), aTextStyles);
                 }
             }
             else
@@ -1208,7 +1218,12 @@ void VectorContent::resolveDirtyBlocks(SheetState& rState)
 
 bool VectorContent::isPushed(const BlockState& rBlock, sal_uInt64 nSince)
 {
-    return rBlock.mnVersion > std::max(nSince, rBlock.mnCreatedVersion);
+    return rBlock.mnVersion > pushedFrom(rBlock, nSince);
+}
+
+sal_uInt64 VectorContent::pushedFrom(const BlockState& rBlock, sal_uInt64 nSince)
+{
+    return std::max({ nSince, rBlock.mnCreatedVersion, rBlock.mnAskedVersion });
 }
 
 void VectorContent::writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState,

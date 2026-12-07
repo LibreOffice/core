@@ -193,6 +193,10 @@ private:
         sal_uInt64 mnVersion = 0;
         /// The version the block was first written at. No earlier version of the block exists.
         sal_uInt64 mnCreatedVersion = 0;
+        /// The version a client asked for the block at, after a push had named it stale to every
+        /// client. Each client asks for it again before it draws from it, so the pushes leave out
+        /// the parts up to this version.
+        sal_uInt64 mnAskedVersion = 0;
         /// Something in the block may have changed since its content was written.
         bool mbDirty = false;
         /// The rows that may have changed, both included, when not every row of the block may
@@ -382,6 +386,8 @@ private:
                      SCROW nOriginRow, OString& rContent, std::vector<sal_Int32>& rUsedTextStyles);
     /// Whether a push since nSince writes the entry of the block.
     static bool isPushed(const BlockState& rBlock, sal_uInt64 nSince);
+    /// The version after which a push since nSince writes the parts of the block.
+    static sal_uInt64 pushedFrom(const BlockState& rBlock, sal_uInt64 nSince);
     /// Name the held blocks of a push since nSince that may have changed and were not built
     /// again: those not named in a push before, and those whose entry the push writes, which a
     /// client would take as up to date.
