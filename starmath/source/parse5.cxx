@@ -2743,6 +2743,9 @@ std::unique_ptr<SmStructureNode> SmParser5::DoMatrix()
         aExprArr.emplace_back(std::move(xENode));
     }
 
+    if (nCol > SAL_MAX_UINT16 || nRow > SAL_MAX_UINT16)
+        throw std::range_error("matrix limit");
+
     xMNode->SetSubNodes(buildNodeArray(aExprArr));
     xMNode->SetRowCol(static_cast<sal_uInt16>(nRow), static_cast<sal_uInt16>(nCol));
     return std::unique_ptr<SmStructureNode>(xMNode.release());
