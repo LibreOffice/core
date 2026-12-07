@@ -507,9 +507,10 @@ var _codaWireCollabNotifications = function() {
 		} else if (msg.type === 'saved_and_switching') {
 			map._onEditorSavedAndSwitching();
 		} else if (msg.type === 'user_left') {
-			map._onCollabUserLeft();
+			map._onCollabUserLeft(msg.user && msg.user.id);
 		} else if (msg.type === 'user_joined' && msg.user) {
-			map._onCollabUserJoined(msg.user.name || msg.user.id, msg.user.avatar);
+			map._onCollabUserJoined(
+				msg.user.name || msg.user.id, msg.user.avatar, msg.user.id);
 		}
 	});
 };

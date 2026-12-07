@@ -74,6 +74,76 @@ describe('Collaboration notices in a document window', function () {
 		nodeassert.equal(saves.length, 1);
 	});
 
+	it('someone whose view loads the document again is not named a second time', async function () {
+		const forgetTimers: any[] = [];
+		const pageSetTimeout = page.window.setTimeout;
+		page.window.setTimeout = (callback: any, delay?: number) => {
+			if (delay !== 30000)
+				return pageSetTimeout.call(page.window, callback, delay);
+			forgetTimers.push(callback);
+			return 0;
+		};
+		try {
+			page.window.collab.users = [{ id: 'kim' }];
+			page.map._onCollabUserJoined('Kim', undefined, 'kim');
+			nodeassert.equal(page.map.uiManager.isAnyDialogOpen(), true);
+			const notice = await noticeShown();
+			nodeassert.equal(notice.title, 'Kim opened this document');
+			page.map.uiManager.closeAll();
+			await page.waitFor(
+				() => !page.window.document.getElementById('collab-choice-title'),
+				'the first notice to close',
+			);
+
+			page.window.collab.users = [];
+			page.map._onCollabUserLeft('kim');
+			page.window.collab.users = [{ id: 'kim' }];
+			page.map._onCollabUserJoined('Kim', undefined, 'kim');
+			nodeassert.equal(forgetTimers.length, 1);
+			forgetTimers[0]();
+			page.map._onCollabUserJoined('Kim', undefined, 'kim');
+
+			nodeassert.equal(page.map.uiManager.isAnyDialogOpen(), false);
+		} finally {
+			page.window.setTimeout = pageSetTimeout;
+			page.window.collab.users = [];
+		}
+	});
+
+	it('someone who comes back long after leaving is named again', async function () {
+		const forgetTimers: any[] = [];
+		const pageSetTimeout = page.window.setTimeout;
+		page.window.setTimeout = (callback: any, delay?: number) => {
+			if (delay !== 30000)
+				return pageSetTimeout.call(page.window, callback, delay);
+			forgetTimers.push(callback);
+			return 0;
+		};
+		try {
+			page.window.collab.users = [{ id: 'lee' }];
+			page.map._onCollabUserJoined('Lee', undefined, 'lee');
+			await noticeShown();
+			page.map.uiManager.closeAll();
+			await page.waitFor(
+				() => !page.window.document.getElementById('collab-choice-title'),
+				'the first notice to close',
+			);
+
+			page.window.collab.users = [];
+			page.map._onCollabUserLeft('lee');
+			nodeassert.equal(forgetTimers.length, 1);
+			forgetTimers[0]();
+			page.window.collab.users = [{ id: 'lee' }];
+			page.map._onCollabUserJoined('Lee', undefined, 'lee');
+
+			const notice = await noticeShown();
+			nodeassert.equal(notice.title, 'Lee opened this document');
+		} finally {
+			page.window.setTimeout = pageSetTimeout;
+			page.window.collab.users = [];
+		}
+	});
+
 	it('someone starting to edit while this window edits is named the same way', async function () {
 		page.map._onOtherUserEditingStarted('Robin');
 

@@ -743,10 +743,19 @@ window.L.Map.include({
 
 	// A collab user left while we were waiting for their save.
 	// If no other collab users remain, switch now.
-	_onCollabUserLeft: function () {
+	_onCollabUserLeft: function (userId) {
 		if (this._waitingForCollabSwitch
 			&& window.collab.users && window.collab.users.length === 0) {
 			this._finishCollabSwitch();
+		}
+		// Forget a user who is still gone once a reload of their view would have joined
+		// again (so that their return is named):
+		if (userId && this._collabUsersNamed && this._collabUsersNamed.has(userId)) {
+			setTimeout(() => {
+				if (!window.collab.users.some((user) => user.id === userId)) {
+					this._collabUsersNamed.delete(userId);
+				}
+			}, 30000);
 		}
 	},
 
@@ -1219,9 +1228,21 @@ window.L.Map.include({
 	},
 
 	// Someone opened the document we are editing locally.
-	_onCollabUserJoined: function (userName, avatar) {
+	_onCollabUserJoined: function (userName, avatar, userId) {
 		if (!this.isEditMode())
 			return;
+		// A user is named again only after being gone for longer than a reload takes (as
+		// the view of a browser user loads the document again after every save of this
+		// window, and so leaves and joins again):
+		if (userId) {
+			if (!this._collabUsersNamed) {
+				this._collabUsersNamed = new Set();
+			}
+			if (this._collabUsersNamed.has(userId)) {
+				return;
+			}
+			this._collabUsersNamed.add(userId);
+		}
 		this._showCollabEditChoiceDialog(
 			avatar
 				? { name: userName, rest: _('opened this document') }
