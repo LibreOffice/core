@@ -4013,9 +4013,11 @@ void DocumentBroker::uploadToStorage(const std::shared_ptr<ClientSession>& sessi
     }
     else
     {
+        // The file waits for the retry, or for the next upload that succeeds.
         LOG_DBG("Last upload had failed and it's only been "
                 << _storageManager.timeSinceLastUploadResponse()
                 << " since. Min time between uploads: " << _storageManager.minTimeBetweenUploads());
+        _uploadWaiting = true;
     }
 }
 
@@ -4374,7 +4376,7 @@ bool DocumentBroker::uploadSavedDuringUpload()
 {
     ASSERT_CORRECT_THREAD();
 
-    // A save that ended while an upload ran left its file waiting. The record of it is used once.
+    // A save whose upload could not start left its file waiting. The record of it is used once.
     // A forced upload goes up as it is. Any other goes up only when needToUploadToStorage allows
     // it, which excludes an unresolved conflict and a refusal by the host.
     if (!_uploadWaiting)

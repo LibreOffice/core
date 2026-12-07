@@ -2608,8 +2608,8 @@ private:
     /// True when the last upload used an expired or rejected access token and failed.
     bool _lastResortUploadFailed;
 
-    /// True when an upload of the document was asked for while another upload ran. The file saved
-    /// for it waits on disk until that upload ends.
+    /// True when an upload of the document was asked for and could not start, as another upload ran
+    /// or uploads were throttled after a failure. The file saved for it waits on disk.
     bool _uploadWaiting;
 
     /// True when the waiting upload was asked for with force.
