@@ -41,6 +41,7 @@
 #include <vector>
 #include <algorithm>
 #include <cassert>
+#include <cstdlib>
 #include <cstring>
 #include <limits.h>
 #include <cmath>
@@ -1003,16 +1004,16 @@ const PolyFlags* Polygon::GetConstFlagAry() const
 
 void Polygon::SetPoint( const Point& rPt, sal_uInt16 nPos )
 {
-    DBG_ASSERT( nPos < mpImplPolygon->mnPoints,
-                "Polygon::SetPoint(): nPos >= nPoints" );
+    if (nPos >= mpImplPolygon->mnPoints)
+        std::abort();
 
     mpImplPolygon->mxPointAry[nPos] = rPt;
 }
 
 void Polygon::SetFlags( sal_uInt16 nPos, PolyFlags eFlags )
 {
-    DBG_ASSERT( nPos < mpImplPolygon->mnPoints,
-                "Polygon::SetFlags(): nPos >= nPoints" );
+    if (nPos >= mpImplPolygon->mnPoints)
+        std::abort();
 
     // we do only want to create the flag array if there
     // is at least one flag different to PolyFlags::Normal
@@ -1025,16 +1026,16 @@ void Polygon::SetFlags( sal_uInt16 nPos, PolyFlags eFlags )
 
 const Point& Polygon::GetPoint( sal_uInt16 nPos ) const
 {
-    DBG_ASSERT( nPos < mpImplPolygon->mnPoints,
-                "Polygon::GetPoint(): nPos >= nPoints" );
+    if (nPos >= mpImplPolygon->mnPoints)
+        std::abort();
 
     return mpImplPolygon->mxPointAry[nPos];
 }
 
 PolyFlags Polygon::GetFlags( sal_uInt16 nPos ) const
 {
-    DBG_ASSERT( nPos < mpImplPolygon->mnPoints,
-                "Polygon::GetFlags(): nPos >= nPoints" );
+    if (nPos >= mpImplPolygon->mnPoints)
+        std::abort();
     return mpImplPolygon->mxFlagAry
            ? mpImplPolygon->mxFlagAry[ nPos ]
            : PolyFlags::Normal;
@@ -1083,10 +1084,8 @@ void Polygon::Clear()
 
 double Polygon::CalcDistance( sal_uInt16 nP1, sal_uInt16 nP2 ) const
 {
-    DBG_ASSERT( nP1 < mpImplPolygon->mnPoints,
-                "Polygon::CalcDistance(): nPos1 >= nPoints" );
-    DBG_ASSERT( nP2 < mpImplPolygon->mnPoints,
-                "Polygon::CalcDistance(): nPos2 >= nPoints" );
+    if (nP1 >= mpImplPolygon->mnPoints || nP2 >= mpImplPolygon->mnPoints)
+        std::abort();
 
     const Point& rP1 = mpImplPolygon->mxPointAry[ nP1 ];
     const Point& rP2 = mpImplPolygon->mxPointAry[ nP2 ];
@@ -1636,7 +1635,8 @@ void Polygon::Insert( sal_uInt16 nPos, const tools::Polygon& rPoly )
 
 Point& Polygon::operator[]( sal_uInt16 nPos )
 {
-    assert( nPos < mpImplPolygon->mnPoints );
+    if (nPos >= mpImplPolygon->mnPoints)
+        std::abort();
 
     return mpImplPolygon->mxPointAry[nPos];
 }

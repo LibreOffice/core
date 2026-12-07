@@ -29,6 +29,8 @@
 #include <basegfx/polygon/b2dpolypolygoncutter.hxx>
 #include <basegfx/polygon/b2dpolygonclipper.hxx>
 
+#include <cstdlib>
+
 namespace tools {
 
 PolyPolygon::PolyPolygon( sal_uInt16 nInitSize )
@@ -71,21 +73,24 @@ void PolyPolygon::Insert( const tools::Polygon& rPoly, sal_uInt16 nPos )
 
 void PolyPolygon::Remove( sal_uInt16 nPos )
 {
-    assert(nPos < Count() && "PolyPolygon::Remove(): nPos >= nSize");
+    if (nPos >= Count())
+        std::abort();
 
     mpImplPolyPolygon->mvPolyAry.erase(mpImplPolyPolygon->mvPolyAry.begin() + nPos);
 }
 
 void PolyPolygon::Replace( const tools::Polygon& rPoly, sal_uInt16 nPos )
 {
-    assert(nPos < Count() && "PolyPolygon::Replace(): nPos >= nSize");
+    if (nPos >= Count())
+        std::abort();
 
     mpImplPolyPolygon->mvPolyAry[nPos] = rPoly;
 }
 
 const tools::Polygon& PolyPolygon::GetObject( sal_uInt16 nPos ) const
 {
-    assert(nPos < Count() && "PolyPolygon::GetObject(): nPos >= nSize");
+    if (nPos >= Count())
+        std::abort();
 
     return mpImplPolyPolygon->mvPolyAry[nPos];
 }
@@ -356,7 +361,8 @@ tools::Rectangle PolyPolygon::GetBoundRect() const
 
 Polygon& PolyPolygon::operator[]( sal_uInt16 nPos )
 {
-    assert(nPos < Count() && "PolyPolygon::[](): nPos >= nSize");
+    if (nPos >= Count())
+        std::abort();
 
     return mpImplPolyPolygon->mvPolyAry[nPos];
 }

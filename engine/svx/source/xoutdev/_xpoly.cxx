@@ -20,6 +20,7 @@
 #include <sal/config.h>
 
 #include <algorithm>
+#include <cstdlib>
 
 #include <sal/log.hxx>
 
@@ -430,7 +431,8 @@ tools::Rectangle XPolygon::GetBoundRect() const
 
 const Point& XPolygon::operator[]( sal_uInt16 nPos ) const
 {
-    DBG_ASSERT(nPos < m_pImpXPolygon->nPoints, "Invalid index at const array access to XPolygon");
+    if (nPos >= m_pImpXPolygon->nSize)
+        std::abort();
 
     m_pImpXPolygon->CheckPointDelete();
     return m_pImpXPolygon->pPointAry[nPos];
@@ -438,6 +440,9 @@ const Point& XPolygon::operator[]( sal_uInt16 nPos ) const
 
 Point& XPolygon::operator[]( sal_uInt16 nPos )
 {
+    if (nPos == SAL_MAX_UINT16)
+        std::abort();
+
     std::as_const(m_pImpXPolygon)->CheckPointDelete();
 
     if( nPos >= m_pImpXPolygon->nSize )
@@ -464,6 +469,8 @@ bool XPolygon::operator==( const XPolygon& rXPoly ) const
 /// get the flags for the point at the given position
 PolyFlags XPolygon::GetFlags( sal_uInt16 nPos ) const
 {
+    if (nPos >= m_pImpXPolygon->nSize)
+        std::abort();
     m_pImpXPolygon->CheckPointDelete();
     return m_pImpXPolygon->pFlagAry[nPos];
 }
@@ -471,6 +478,8 @@ PolyFlags XPolygon::GetFlags( sal_uInt16 nPos ) const
 /// set the flags for the point at the given position
 void XPolygon::SetFlags( sal_uInt16 nPos, PolyFlags eFlags )
 {
+    if (nPos >= m_pImpXPolygon->nSize)
+        std::abort();
     std::as_const(m_pImpXPolygon)->CheckPointDelete();
     m_pImpXPolygon->pFlagAry[nPos] = eFlags;
 }
@@ -478,12 +487,16 @@ void XPolygon::SetFlags( sal_uInt16 nPos, PolyFlags eFlags )
 /// short path to read the CONTROL flag directly (TODO: better explain what the sense behind this flag is!)
 bool XPolygon::IsControl(sal_uInt16 nPos) const
 {
+    if (nPos >= m_pImpXPolygon->nSize)
+        std::abort();
     return m_pImpXPolygon->pFlagAry[nPos] == PolyFlags::Control;
 }
 
 /// short path to read the SMOOTH and SYMMTR flag directly (TODO: better explain what the sense behind these flags is!)
 bool XPolygon::IsSmooth(sal_uInt16 nPos) const
 {
+    if (nPos >= m_pImpXPolygon->nSize)
+        std::abort();
     PolyFlags eFlag = m_pImpXPolygon->pFlagAry[nPos];
     return ( eFlag == PolyFlags::Smooth || eFlag == PolyFlags::Symmetric );
 }
@@ -495,6 +508,8 @@ bool XPolygon::IsSmooth(sal_uInt16 nPos) const
  */
 double XPolygon::CalcDistance(sal_uInt16 nP1, sal_uInt16 nP2)
 {
+    if (nP1 >= m_pImpXPolygon->nSize || nP2 >= m_pImpXPolygon->nSize)
+        std::abort();
     const Point& rP1 = m_pImpXPolygon->pPointAry[nP1];
     const Point& rP2 = m_pImpXPolygon->pPointAry[nP2];
     double fDx = rP2.X() - rP1.X();
@@ -895,11 +910,15 @@ void XPolyPolygon::Insert( const XPolyPolygon& rXPolyPoly )
 
 void XPolyPolygon::Remove( sal_uInt16 nPos )
 {
+    if (nPos >= m_pImpXPolyPolygon->aXPolyList.size())
+        std::abort();
     m_pImpXPolyPolygon->aXPolyList.erase( m_pImpXPolyPolygon->aXPolyList.begin() + nPos );
 }
 
 const XPolygon& XPolyPolygon::GetObject( sal_uInt16 nPos ) const
 {
+    if (nPos >= m_pImpXPolyPolygon->aXPolyList.size())
+        std::abort();
     return m_pImpXPolyPolygon->aXPolyList[ nPos ];
 }
 
@@ -929,6 +948,8 @@ tools::Rectangle XPolyPolygon::GetBoundRect() const
 
 XPolygon& XPolyPolygon::operator[]( sal_uInt16 nPos )
 {
+    if (nPos >= m_pImpXPolyPolygon->aXPolyList.size())
+        std::abort();
     return m_pImpXPolyPolygon->aXPolyList[ nPos ];
 }
 
