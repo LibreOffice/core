@@ -349,6 +349,8 @@ namespace cool {
 		};
 		/// the look of the line, what differs from the defaults (LineLook)
 		line?: LineLookValues;
+		/// the look of the shadow, absent where there is none
+		shadow?: ShadowLookValues;
 		/// how the light falls on the object and how a texture lies on it
 		surface?: {
 			normalsKind?: number;
@@ -614,6 +616,9 @@ namespace cool {
 		/// (LineLook). Absent for a connector that draws no line, and for anything that is not
 		/// a connector.
 		line?: LineLookValues;
+		/// The look of a connector's shadow. Absent for a connector that casts none, and for
+		/// anything that is not a connector.
+		shadow?: ShadowLookValues;
 		/** The points someone added to the object for a connector to tie itself to, where they
 		 * lie on the object: 0 and 0 is its upper left corner and 1 and 1 its lower right one, so
 		 * a point follows the object wherever it goes and however it is turned. Absent for an

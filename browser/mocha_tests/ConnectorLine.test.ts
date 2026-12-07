@@ -77,6 +77,11 @@ describe('The line of a connector built as the engine builds it', function () {
 			nodeassert.equal(ours.color, theirs.color, here);
 		if (theirs.transparence !== undefined)
 			near(ours.transparence, theirs.transparence, here + ' transparence');
+		if (theirs.blur !== undefined) near(ours.blur, theirs.blur, here + ' blur');
+		if (theirs.matrix)
+			theirs.matrix.forEach((value: number, at: number) =>
+				near(ours.matrix[at], value, here + ' matrix ' + at),
+			);
 		if (theirs.line) {
 			nodeassert.equal(ours.line.color, theirs.line.color, here + ' color');
 			near(ours.line.width, theirs.line.width, here + ' width');
@@ -128,6 +133,7 @@ describe('The line of a connector built as the engine builds it', function () {
 		const ours = cool.ConnectorLine.primitivesOf(
 			run as cool.ObjectPathPoint[],
 			connector.line,
+			connector.shadow,
 		);
 		// below the wrapper the engine writes for the connector itself
 		const theirs = connector.primitives[0].children;
@@ -137,7 +143,7 @@ describe('The line of a connector built as the engine builds it', function () {
 		);
 	};
 
-	it('an arrow at the end of lines at right angles, the last line cut back under it', function () {
+	it('an arrow at the end of lines at right angles, cut back under it, with a see-through shadow', function () {
 		checkConnector(0);
 	});
 
@@ -149,7 +155,7 @@ describe('The line of a connector built as the engine builds it', function () {
 		checkConnector(2);
 	});
 
-	it('a dashed see-through line with a notched arrow, cut back to the notch', function () {
+	it('a dashed see-through line with a notched arrow and a blurred, smaller shadow', function () {
 		checkConnector(3);
 	});
 

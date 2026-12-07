@@ -213,6 +213,7 @@
 /// <reference path="../src/canvas/vector/VectorLineGeometryExtractor.ts" />
 /// <reference path="../src/canvas/vector/VectorOutline.ts" />
 /// <reference path="../src/canvas/vector/LineLook.ts" />
+/// <reference path="../src/canvas/vector/ShadowLook.ts" />
 /// <reference path="../src/canvas/vector/ConnectorLine.ts" />
 /// <reference path="../src/canvas/vector/Scene3D.ts" />
 /// <reference path="../src/canvas/vector/Scene3DTexture.ts" />

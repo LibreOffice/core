@@ -719,6 +719,7 @@ COOL_JS_LST =\
 	src/canvas/vector/VectorLineGeometryExtractor.ts \
 	src/canvas/vector/VectorOutline.ts \
 	src/canvas/vector/LineLook.ts \
+	src/canvas/vector/ShadowLook.ts \
 	src/canvas/vector/ConnectorLine.ts \
 	src/canvas/vector/Scene3D.ts \
 	src/canvas/vector/Scene3DTexture.ts \

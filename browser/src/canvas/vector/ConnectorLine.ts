@@ -19,16 +19,29 @@ namespace cool {
 		transparence.
 	*/
 	export namespace ConnectorLine {
-		/// The primitives of the line along the run, in twips like the run; none for a run of
-		/// no points.
+		/// The primitives of the line along the run, in twips like the run, with the shadow
+		/// where one is given; none for a run of no points.
 		export function primitivesOf(
 			run: ObjectPathPoint[],
 			values: LineLookValues,
+			shadowValues?: ShadowLookValues,
 		): Primitive[] {
-			if (!run.length) return [];
+			return build(run, values, shadowValues).primitives;
+		}
+
+		/// The primitives as primitivesOf gives them, and a range in twips that holds what they
+		/// draw, shadow included; no range for a run of no points.
+		export function build(
+			run: ObjectPathPoint[],
+			values: LineLookValues,
+			shadowValues?: ShadowLookValues,
+		): { primitives: Primitive[]; bounds?: number[] } {
+			if (!run.length) return { primitives: [] };
 			const look = new LineLook(values);
 			let line = CurvePolygon2D.fromRun(run);
 			let primitive: Primitive;
+			// what the line covers, a bit more where a miter reaches out at a sharp corner
+			let range = line.range();
 
 			const start = values.lineStart;
 			const end = values.lineEnd;
@@ -78,6 +91,11 @@ namespace cool {
 				}
 				children.push(strokeOf(line, look));
 				for (const arrow of arrows)
+					for (const polygon of arrow) {
+						const covered = polygon.range();
+						if (range && covered) range = range.union(covered);
+					}
+				for (const arrow of arrows)
 					if (arrow.length)
 						children.push({
 							type: PolyPolygonColorPrimitive.type,
@@ -90,13 +108,58 @@ namespace cool {
 				};
 			} else primitive = strokeOf(line, look);
 
+			if (range) range = range.expand(look.width * 5, look.width * 5);
+			const bounds = range?.toArray();
+
 			if (look.transparence > 0)
 				primitive = {
 					type: UnifiedTransparencePrimitive.type,
 					transparence: look.transparence,
+					bounds: bounds,
 					children: [primitive],
 				} as UnifiedTransparencePrimitive;
-			return [{ type: GroupPrimitive.type, children: [primitive] }];
+			if (!shadowValues)
+				return {
+					primitives: [{ type: GroupPrimitive.type, children: [primitive] }],
+					bounds: bounds,
+				};
+
+			// The size of a shadow is taken from the object's matrix, which is the identity for a
+			// connector, so a hundredth of a millimetre in twips.
+			const unit = 1440 / 2540;
+			const shadow = new ShadowLook(shadowValues);
+			const matrix = shadow.matrixFor(unit, unit, 0, 0);
+			const shadowRange = range
+				?.transform(matrix)
+				.expand(shadow.blur, shadow.blur);
+			let shadowPrimitive: Primitive = {
+				type: ShadowPrimitive.type,
+				color: shadow.color,
+				blur: shadow.blur,
+				matrix: [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f],
+				bounds: shadowRange?.toArray(),
+				children: [primitive],
+			} as ShadowPrimitive;
+			if (shadow.transparence > 0)
+				shadowPrimitive = {
+					type: UnifiedTransparencePrimitive.type,
+					transparence: shadow.transparence,
+					bounds: (shadowPrimitive as ShadowPrimitive).bounds,
+					children: [shadowPrimitive],
+				} as UnifiedTransparencePrimitive;
+			return {
+				primitives: [
+					{
+						type: GroupPrimitive.type,
+						children: [
+							shadowPrimitive,
+							{ type: GroupPrimitive.type, children: [primitive] },
+						],
+					},
+				],
+				bounds:
+					range && shadowRange ? range.union(shadowRange).toArray() : bounds,
+			};
 		}
 
 		/*

@@ -775,7 +775,8 @@ color of their own, since they are the object's defaults and not points someone 
 - While a line or an end of a connector is dragged, or an object it is tied to is moved, turned
   or scaled, the run it will get is shown half see-through as the connector draws its line:
   its width, colour, dashes, transparency and joins, and its arrows at the ends with the line
-  cut back under them, over the connector as it stands. Its text and its shadow are not shown.
+  cut back under them, and its shadow, over the connector as it stands. The ghost is see-through
+  as a whole, so the line and its arrows do not show through each other. Its text is not shown.
   A connector with no line shows the run as a thin line.
 - While a path point or a weight is dragged, the path is shown as it will be, with thin lines
   to the weights.

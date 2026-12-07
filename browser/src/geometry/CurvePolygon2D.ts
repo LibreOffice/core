@@ -132,6 +132,20 @@ namespace cool {
 			);
 		}
 
+		/// A range that holds the polygon: the one of its points and control points, which holds
+		/// the curves as well. Null for a polygon of no points.
+		range(): Range2D | null {
+			if (!this.count()) return null;
+			const all: Point[] = [];
+			for (let at = 0; at < this.count(); ++at)
+				all.push(
+					this.point(at),
+					this.previousControl(at),
+					this.nextControl(at),
+				);
+			return Range2D.fromPoints(all);
+		}
+
 		edgeCount(): number {
 			const count = this.count();
 			return this.closed ? count : Math.max(count - 1, 0);

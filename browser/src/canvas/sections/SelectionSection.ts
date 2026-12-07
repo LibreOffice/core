@@ -2956,9 +2956,9 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 	/*
 		Draws a run of a connector, routed here, as the connector draws its line: the primitives
-		the engine builds for the line of a connector, built here from the look of its line, half
-		see-through like any ghost. Its text and its shadow are left out. A connector that draws
-		no line is drawn as a thin line in the colour of a drag.
+		the engine builds for the line of a connector and its shadow, built here from their looks,
+		half see-through like any ghost. Its text is left out. A connector that draws no line is
+		drawn as a thin line in the colour of a drag.
 	*/
 	private drawARun(
 		data: cool.VectorPrimitivesData,
@@ -2974,17 +2974,25 @@ abstract class SelectionSection extends CanvasSectionObject {
 			return;
 		}
 
+		// The ghost is see-through as a whole, so its parts do not show through each other.
+		const built = cool.ConnectorLine.build(
+			run,
+			connector.line,
+			connector.shadow,
+		);
+		const ghost: cool.UnifiedTransparencePrimitive = {
+			type: cool.UnifiedTransparencePrimitive.type,
+			transparence: 0.5,
+			bounds: built.bounds as [number, number, number, number] | undefined,
+			children: built.primitives,
+		};
 		const objects = new Map(data.objects);
-		objects.set(connector.id, {
-			...connector,
-			primitives: cool.ConnectorLine.primitivesOf(run, connector.line),
-		});
+		objects.set(connector.id, { ...connector, primitives: [ghost] });
 
 		const context = this.context;
 		const connectorId = connector.id;
 		Util.ensureValue(app.activeDocument);
 		app.activeDocument.activeLayout.drawInTwips(context, () => {
-			context.globalAlpha = 0.5;
 			RenderManager.renderObjectsWith(
 				context,
 				{ ...data, objects: objects },
