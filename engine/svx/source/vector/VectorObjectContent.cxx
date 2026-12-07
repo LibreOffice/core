@@ -2371,7 +2371,8 @@ bool writeVectorPrimitive(const drawinglayer::primitive2d::BasePrimitive2D& rPri
     if (drawinglayer::primitive2d::Primitive2DReference xPicture
         = drawinglayer::VectorResourceCache::scenePicture(
             rScene, std::max<sal_Int32>(1, std::lround(fWidth)),
-            std::max<sal_Int32>(1, std::lround(fHeight)), basegfx::B2DRange(0.0, 0.0, 1.0, 1.0)))
+            std::max<sal_Int32>(1, std::lround(fHeight)), basegfx::B2DRange(0.0, 0.0, 1.0, 1.0),
+            rProcessor.getSceneQuality()))
         aChildren.push_back(xPicture);
     rProcessor.setChildren(std::move(aChildren));
     return true;

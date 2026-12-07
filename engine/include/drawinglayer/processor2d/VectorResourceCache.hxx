@@ -139,10 +139,15 @@ public:
 
     /// A picture of rPart of rScene, about nWidth by nHeight pixels, as a bitmap primitive placed
     /// where it lies. rPart is given in the unit square over the area the scene's own picture
-    /// covers. Nothing where none can be drawn.
+    /// covers. Nothing where none can be drawn. fQuality is between 0 and 1: 1 is the full
+    /// quality, below 1 the picture may take fQuality times sceneQualityTime milliseconds, and is
+    /// drawn without antialiasing and smaller where that is needed to stay within that time.
     static primitive2d::Primitive2DReference
     scenePicture(const primitive2d::ScenePrimitive2D& rScene, sal_Int32 nWidth, sal_Int32 nHeight,
-                 const basegfx::B2DRange& rPart);
+                 const basegfx::B2DRange& rPart, double fQuality = 1.0);
+
+    /// the milliseconds of which a quality below 1 gives its part to a picture
+    static constexpr double sceneQualityTime = 150.0;
 
     /// Notes whether the view nViewId draws 3D scenes itself, as its last request said.
     void noteViewDrawsScenes(sal_Int32 nViewId, bool bDrawsScenes);

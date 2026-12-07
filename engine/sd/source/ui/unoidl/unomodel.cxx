@@ -3377,11 +3377,13 @@ public:
 
     /// Writes the entry of an object that is on no page yet, as drawn on that page, into the
     /// open array, as an object of the page would be written once inserted. The pictures of its
-    /// 3D scenes have fScenePixelsPerTwip pixels to the twip, or their small first size at 0. The
-    /// graphics it draws go into pGraphics where given, else among the others of the document.
+    /// 3D scenes have fScenePixelsPerTwip pixels to the twip, or their small first size at 0, and
+    /// the quality fSceneQuality. The graphics it draws go into pGraphics where given, else among
+    /// the others of the document.
     void writeObjectOnNoPage(tools::JsonWriter& rWriter, SdPage* pPage, SdrObject& rObject,
                              double fScenePixelsPerTwip = 0.0,
-                             std::unordered_map<sal_Int64, Graphic>* pGraphics = nullptr)
+                             std::unordered_map<sal_Int64, Graphic>* pGraphics = nullptr,
+                             double fSceneQuality = 1.0)
     {
         setupProcessor(rWriter, pPage);
         if (pGraphics)
@@ -3390,7 +3392,9 @@ public:
         moProcessor->setWritesScenePictures(true);
         moProcessor->setWritesKnownScenesByKey(false);
         moProcessor->setScenePixelsPerUnit(fScenePixelsPerTwip);
+        moProcessor->setSceneQuality(fSceneQuality);
         writeObjectEntry(rWriter, rObject, 0, contentOf(rObject));
+        moProcessor->setSceneQuality(1.0);
     }
 
     /// Writes the entries a text object that is on no page yet would have on that page, with an
@@ -4754,7 +4758,8 @@ double SdXImpressDocument::scenePixelsPerTwip() const
     A custom shape adds its flat outline, which is all a point of it acts on, also where the shape
     shows an extrusion. Each answer repeats the Generation the client asked with, which tells an
     answer to an older drag from one to the running one. PixelsPerTwip names the zoom the client
-    shows the copies at, and the picture of a 3D scene is drawn at it.
+    shows the copies at, and the picture of a 3D scene is drawn at it, with the Quality between 0
+    and 1 the client asks, 1 where it asks none.
 */
 void SdXImpressDocument::writeInteraction(::tools::JsonWriter& rJsonWriter,
                                           std::string_view aCommand,
@@ -4814,10 +4819,15 @@ void SdXImpressDocument::writeInteraction(::tools::JsonWriter& rJsonWriter,
         const auto aPixels = rParameters.find(u"PixelsPerTwip"_ustr);
         const double fPixelsPerTwip(aPixels == rParameters.end() ? 0.0
                                                                  : aPixels->second.toDouble());
+        const auto aQuality = rParameters.find(u"Quality"_ustr);
+        const double fQuality(aQuality == rParameters.end()
+                                  ? 1.0
+                                  : std::clamp(aQuality->second.toDouble(), 0.0, 1.0));
         // a turned scene has a new picture in each frame, so the frames keep theirs apart
         std::unordered_map<sal_Int64, Graphic> aGraphics;
         for (const rtl::Reference<SdrObject>& rClone : pView->GetInteractionClones())
-            aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *rClone, fPixelsPerTwip, &aGraphics);
+            aWriter.writeObjectOnNoPage(rJsonWriter, pPage, *rClone, fPixelsPerTwip, &aGraphics,
+                                        fQuality);
         getVectorResources().keepInteractionGraphics(std::move(aGraphics));
     }
     auto aOutlines = rJsonWriter.startArray("outlines");

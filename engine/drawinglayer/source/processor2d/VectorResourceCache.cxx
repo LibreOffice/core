@@ -33,7 +33,10 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <numbers>
 #include <optional>
+#include <utility>
+#include <vector>
 
 namespace drawinglayer
 {
@@ -150,9 +153,101 @@ bool VectorResourceCache::knowsScene(const primitive2d::ScenePrimitive2D& rScene
     return maSceneKeys.contains(&rScene);
 }
 
+namespace
+{
+/*
+    How long a scene picture takes, guessed from the ones drawn before: a fixed part, which is
+    mostly the 3D geometry every band of the picture walks, and a part per sample, a pixel having
+    3 by 3 samples with antialiasing. Both are fitted to the last pictures, so the guess follows
+    the speed of this engine as it is now - its build, its cores and the load of the machine.
+    Where the last pictures had too alike numbers of samples to tell the two parts apart, the
+    parts keep their shape and only follow the speed of the newest picture.
+*/
+class SceneTimeGuess
+{
+    // the samples and milliseconds of the last pictures, the oldest first
+    std::vector<std::pair<double, double>> maLast;
+    double mfFixed = 0.0;
+    double mfPerSample = -1.0;
+
+    static constexpr size_t nKept = 16;
+
+public:
+    bool known() const { return mfPerSample >= 0.0; }
+    double fixed() const { return mfFixed; }
+    double milliseconds(double fSamples) const { return mfFixed + mfPerSample * fSamples; }
+
+    void took(double fSamples, double fMilliseconds)
+    {
+        if (fSamples <= 0.0)
+            return;
+        maLast.emplace_back(fSamples, fMilliseconds);
+        if (maLast.size() > nKept)
+            maLast.erase(maLast.begin());
+
+        // a straight line through the last pictures, where their samples differ enough for it
+        double fLeast(maLast.front().first);
+        double fMost(fLeast);
+        double fSumSamples(0.0);
+        double fSumTime(0.0);
+        for (const auto& [fOne, fTime] : maLast)
+        {
+            fLeast = std::min(fLeast, fOne);
+            fMost = std::max(fMost, fOne);
+            fSumSamples += fOne;
+            fSumTime += fTime;
+        }
+        if (fMost >= 2.0 * fLeast)
+        {
+            const double fMeanSamples(fSumSamples / maLast.size());
+            const double fMeanTime(fSumTime / maLast.size());
+            double fCovariance(0.0);
+            double fVariance(0.0);
+            for (const auto& [fOne, fTime] : maLast)
+            {
+                fCovariance += (fOne - fMeanSamples) * (fTime - fMeanTime);
+                fVariance += (fOne - fMeanSamples) * (fOne - fMeanSamples);
+            }
+            const double fPerSample(fCovariance / fVariance);
+            const double fFixed(fMeanTime - fPerSample * fMeanSamples);
+            if (fPerSample > 0.0 && fFixed >= 0.0)
+            {
+                mfPerSample = fPerSample;
+                mfFixed = fFixed;
+                return;
+            }
+        }
+
+        // no line: the newest picture says how much faster or slower the engine is now
+        if (!known())
+        {
+            mfPerSample = fMilliseconds / fSamples;
+            return;
+        }
+        const double fGuessed(milliseconds(fSamples));
+        if (fGuessed <= 0.0)
+            return;
+        // the newest picture counts half
+        const double fFactor((1.0 + fMilliseconds / fGuessed) / 2.0);
+        mfFixed *= fFactor;
+        mfPerSample *= fFactor;
+    }
+};
+
+SceneTimeGuess& sceneTimeGuess()
+{
+    static SceneTimeGuess aGuess;
+    return aGuess;
+}
+
+// the most steps of a square root of two a picture of a lower quality gets smaller by
+constexpr int nMostQualitySteps(4);
+}
+
 primitive2d::Primitive2DReference
 VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, sal_Int32 nWidth,
-                                  sal_Int32 nHeight, const basegfx::B2DRange& rPart)
+                                  sal_Int32 nHeight, const basegfx::B2DRange& rPart,
+                                  double fQuality)
 {
     // the area the scene's own picture covers, and the part of it asked for
     basegfx::B2DRange aRange(0.0, 0.0, 1.0, 1.0);
@@ -163,8 +258,31 @@ VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, s
         || aPart.getWidth() <= 0.0 || aPart.getHeight() <= 0.0)
         return {};
 
+    // below the full quality we guess the time from the pictures drawn before: first we go without
+    // antialiasing, then smaller, so the picture stays within the time its quality gives. We get
+    // smaller only while that spares time, never for the fixed part, which no size changes.
+    // Before the first picture there is nothing to guess from, so we only go without antialiasing
+    bool bAntiAliased(true);
+    if (fQuality < 1.0)
+    {
+        const SceneTimeGuess& rGuess(sceneTimeGuess());
+        const double fLimit(std::max(0.0, fQuality) * sceneQualityTime);
+        const double fPixels(double(nWidth) * nHeight);
+        if (!rGuess.known() || rGuess.milliseconds(fPixels * 9.0) > fLimit)
+            bAntiAliased = false;
+        double fShrink(1.0);
+        for (int nStep(0); !bAntiAliased && rGuess.known() && rGuess.fixed() < fLimit
+                           && nStep < nMostQualitySteps
+                           && rGuess.milliseconds(fPixels * fShrink * fShrink) > fLimit;
+             ++nStep)
+            fShrink /= std::numbers::sqrt2;
+        nWidth = std::max<sal_Int32>(1, std::lround(nWidth * fShrink));
+        nHeight = std::max<sal_Int32>(1, std::lround(nHeight * fShrink));
+    }
+
     SAL_INFO("drawinglayer.vector", "draws a picture of a 3D scene, " << nWidth << "x" << nHeight
-                                        << " pixels, part " << aPart);
+                                        << " pixels, part " << aPart << ", quality " << fQuality
+                                        << (bAntiAliased ? "" : ", without antialiasing"));
 
     // a copy draws the picture, so the scene of the document keeps the picture it had
     const rtl::Reference<primitive2d::ScenePrimitive2D> xCopy(new primitive2d::ScenePrimitive2D(
@@ -182,8 +300,15 @@ VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, s
     aView.setViewTransformation(basegfx::utils::createScaleTranslateB2DHomMatrix(
         fScaleX, fScaleY, -aViewport.getMinX() * fScaleX, -aViewport.getMinY() * fScaleY));
     aView.setViewport(aViewport);
+    aView.setUseAntiAliasing(bAntiAliased);
     primitive2d::Primitive2DContainer aParts;
+    const auto aStart(std::chrono::steady_clock::now());
     xCopy->get2DDecomposition(aParts, aView);
+    const double fMilliseconds(
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - aStart)
+            .count());
+    sceneTimeGuess().took(double(nWidth) * nHeight * (bAntiAliased ? 9.0 : 1.0), fMilliseconds);
+    SAL_INFO("drawinglayer.vector", "the picture took " << fMilliseconds << " ms");
     const primitive2d::BitmapPrimitive2D* pBitmap = lastBitmapIn(aParts);
     if (!pBitmap)
         return {};

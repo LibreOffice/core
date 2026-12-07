@@ -173,6 +173,11 @@ public:
     void setScenePixelsPerUnit(double fPixelsPerUnit) { mfScenePixelsPerUnit = fPixelsPerUnit; }
     double getScenePixelsPerUnit() const { return mfScenePixelsPerUnit; }
 
+    /// The quality of the pictures of 3D scenes written along with the content, between 0 and 1:
+    /// 1 is the full quality, less lets a picture be drawn faster and look less good.
+    void setSceneQuality(double fQuality) { mfSceneQuality = fQuality; }
+    double getSceneQuality() const { return mfSceneQuality; }
+
     /// Whether the pictures of 3D scenes are written along with the content; false where every
     /// client draws the scenes itself and asks for a picture only where it cannot.
     void setWritesScenePictures(bool bWrites) { mbWritesScenePictures = bWrites; }
@@ -325,6 +330,7 @@ private:
     std::unordered_map<OUString, ResolvedFace>* mpFaceByKey = nullptr;
     VectorResourceCache* mpResourceCache = nullptr;
     double mfScenePixelsPerUnit = 0.0;
+    double mfSceneQuality = 1.0;
     bool mbWritesScenePictures = true;
     bool mbWritesKnownScenesByKey = false;
     std::optional<drawinglayer::primitive2d::Primitive2DContainer> moChildren;
