@@ -9409,8 +9409,7 @@ static void askToSaveLocally(int tabId, bool hasUploadPending)
     const std::wstring title = translate("QObject", "Changes not saved");
     const std::wstring text = translate("QObject",
         "The document closed before your latest changes could reach the server. They are still "
-        "here. Save them on this computer, then upload the file to the server. This will be fixed "
-        "in the following release.");
+        "here. Save them on this computer, then upload the file to the server.");
     const std::wstring saveLocally = translate("QObject", "Save Locally...");
     const TASKDIALOG_BUTTON button = { IDOK, saveLocally.c_str() };
 

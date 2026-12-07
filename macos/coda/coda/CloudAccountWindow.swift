@@ -768,7 +768,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
             comment: "Title of the alert when the editor closed before its changes reached the server"
         )
         alert.informativeText = NSLocalizedString(
-            "The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server. This will be fixed in the following release.",
+            "The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.",
             comment: "Alert when the editor closed before its changes reached the server"
         )
         alert.addButton(withTitle: NSLocalizedString("Save Locally...", comment: "Button that saves the document on this computer"))

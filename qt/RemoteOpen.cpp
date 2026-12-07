@@ -875,8 +875,7 @@ void CloudAccountPage::askToSaveLocally(bool hasUploadPending) {
     const QString title = QObject::tr("Changes not saved");
     const QString text = QObject::tr(
         "The document closed before your latest changes could reach the server. They are still "
-        "here. Save them on this computer, then upload the file to the server. This will be fixed "
-        "in the following release.");
+        "here. Save them on this computer, then upload the file to the server.");
     QWidget* window = QWebEngineView::forPage(this)->window();
     const auto appDocId = _document._appDocId;
 
