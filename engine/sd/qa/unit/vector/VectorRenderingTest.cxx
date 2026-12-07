@@ -95,6 +95,11 @@
 #include <svx/xlnstit.hxx>
 #include <svx/xlnstwit.hxx>
 #include <svx/xlntrit.hxx>
+#include <svx/sdmetitm.hxx>
+#include <svx/sdshtitm.hxx>
+#include <svx/sdshcitm.hxx>
+#include <svx/sdsxyitm.hxx>
+#include <svx/sdshitm.hxx>
 
 #include <basegfx/matrix/b3dhommatrix.hxx>
 #include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
@@ -772,6 +777,12 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testConnectorSendsItsLineLook)
     // the lines meeting at right angles, an arrow at the end
     auto pOrtho = addConnector(SdrEdgeKind::OrthoLines, Point(1000, 1000), Point(6000, 4000));
     setEnd(*pOrtho, aArrow, 400, false);
+    // a see-through shadow
+    pOrtho->SetMergedItem(makeSdrShadowItem(true));
+    pOrtho->SetMergedItem(makeSdrShadowXDistItem(200));
+    pOrtho->SetMergedItem(makeSdrShadowYDistItem(150));
+    pOrtho->SetMergedItem(makeSdrShadowColorItem(Color(0x808080)));
+    pOrtho->SetMergedItem(makeSdrShadowTransparenceItem(30));
     // so narrow that the arrows reach round the corners
     auto pNarrow = addConnector(SdrEdgeKind::OrthoLines, Point(8000, 1000), Point(8300, 1400));
     setStart(*pNarrow, aArrow, 500, false);
@@ -788,6 +799,12 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testConnectorSendsItsLineLook)
     pLine->SetMergedItem(XLineWidthItem(150));
     pLine->SetMergedItem(XLineTransparenceItem(40));
     setEnd(*pLine, aNotched, 600, false);
+    // a blurred shadow, smaller than the connector
+    pLine->SetMergedItem(makeSdrShadowItem(true));
+    pLine->SetMergedItem(makeSdrShadowXDistItem(300));
+    pLine->SetMergedItem(SdrMetricItem(SDRATTR_SHADOWBLUR, 100));
+    pLine->SetMergedItem(SdrMetricItem(SDRATTR_SHADOWSIZEX, 90000));
+    pLine->SetMergedItem(SdrMetricItem(SDRATTR_SHADOWSIZEY, 90000));
     // lines that meet with no join, round caps
     auto pThree = addConnector(SdrEdgeKind::OrthoLines, Point(8000, 6000), Point(13000, 9000));
     pThree->SetMergedItem(XLineWidthItem(200));
@@ -825,6 +842,22 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testConnectorSendsItsLineLook)
     const auto oThree = lineOf(*pThree);
     CPPUNIT_ASSERT(oThree.has_value());
     CPPUNIT_ASSERT_EQUAL("none"_ostr, oThree->getString("/linejoin").value_or(OString()));
+    // only a connector that casts a shadow has the look of it
+    const auto shadowOf = [&aJson](SdrObject& rObject) {
+        const auto oEntry = findEntryOfObject(aJson, rObject.GetUniqueID());
+        CPPUNIT_ASSERT(oEntry.has_value());
+        return oEntry->at("/shadow");
+    };
+    const auto oOrthoShadow = shadowOf(*pOrtho);
+    CPPUNIT_ASSERT(oOrthoShadow.has_value());
+    CPPUNIT_ASSERT(oOrthoShadow->getDouble("/offsetX").value_or(0) > 0);
+    CPPUNIT_ASSERT(oOrthoShadow->getDouble("/transparence").value_or(0) > 0);
+    CPPUNIT_ASSERT(!oOrthoShadow->has("/sizeX"));
+    const auto oLineShadow = shadowOf(*pLine);
+    CPPUNIT_ASSERT(oLineShadow.has_value());
+    CPPUNIT_ASSERT(oLineShadow->getDouble("/blur").value_or(0) > 0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.9, oLineShadow->getDouble("/sizeX").value_or(0), 1e-9);
+    CPPUNIT_ASSERT(!shadowOf(*pCurve).has_value());
     // a connector that draws no line has no look of it
     CPPUNIT_ASSERT(!lineOf(*pHidden).has_value());
 

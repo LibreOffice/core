@@ -12,6 +12,7 @@
 #include <svx/VectorObjectContent.hxx>
 #include "Vector3DContent.hxx"
 #include "VectorLineLook.hxx"
+#include "VectorShadowLook.hxx"
 #include <sdr/primitive2d/sdrattributecreator.hxx>
 
 #include <algorithm>
@@ -1599,6 +1600,10 @@ void describeObject(SdrObject& rObject, ObjectContent& rContent,
                 rContent.moLineLook = ObjectContent::LineLook{
                     aLine, drawinglayer::primitive2d::createNewSdrLineStartEndAttribute(
                                rSet, aLine.getWidth()) };
+            const drawinglayer::attribute::SdrShadowAttribute aShadow(
+                drawinglayer::primitive2d::createNewSdrShadowAttribute(rSet));
+            if (!aShadow.isDefault())
+                rContent.moShadowLook = aShadow;
         }
 
         /*
@@ -2148,6 +2153,9 @@ void writeEntryGeometry(tools::JsonWriter& rWriter, const ObjectContent& rConten
     if (rContent.moLineLook)
         writeLineLook(rWriter, "line", rContent.moLineLook->maLine,
                       &rContent.moLineLook->maLineStartEnd);
+
+    if (rContent.moShadowLook)
+        writeShadowLook(rWriter, "shadow", *rContent.moShadowLook);
 
     if (!rContent.maOwnGluePoints.empty())
     {

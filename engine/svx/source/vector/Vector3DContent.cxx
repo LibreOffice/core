@@ -11,6 +11,7 @@
 
 #include "Vector3DContent.hxx"
 #include "VectorLineLook.hxx"
+#include "VectorShadowLook.hxx"
 
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
 #include <basegfx/polygon/b2dpolypolygontools.hxx>
@@ -267,12 +268,7 @@ void putLook(tools::JsonWriter& rWriter, drawinglayer::Primitive2dJsonProcessor&
     if (const drawinglayer::attribute::SdrShadowAttribute& rShadow = rLook.getShadow();
         !rShadow.isDefault())
     {
-        auto aShadow = rWriter.startNode("shadow");
-        putColor(rWriter, "color", rShadow.getColor());
-        rWriter.put("offsetX", rShadow.getOffset().getX() * constTwipsPerUnit);
-        rWriter.put("offsetY", rShadow.getOffset().getY() * constTwipsPerUnit);
-        if (rShadow.getTransparence() > 0.0)
-            rWriter.put("transparence", rShadow.getTransparence());
+        writeShadowLook(rWriter, "shadow", rShadow);
     }
 
     const drawinglayer::attribute::Sdr3DObjectAttribute& rObject
