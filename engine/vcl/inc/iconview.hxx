@@ -28,6 +28,9 @@ class IconView final : public SvTreeListBox
 private:
     short m_nFixedColumnCount = -1;
     short m_nColumnCount;
+    // Tells the current filling of the view from every other filling of an icon view. It
+    // changes whenever the entries are cleared.
+    sal_uInt32 m_nImageGeneration;
 
 public:
     IconView(vcl::Window* pParent, WinBits nBits);
@@ -46,6 +49,8 @@ public:
 
     virtual FactoryFunction GetUITestFactory() const override;
     virtual void DumpAsPropertyTree(tools::JsonWriter& rJsonWriter) override;
+    virtual void ModelNotification(SvListAction nActionId, SvTreeListEntry* pEntry1,
+                                   SvTreeListEntry* pEntry2, sal_uInt32 nPos) override;
     typedef std::tuple<OUString&, SvTreeListEntry*, int> encoded_image_query;
 
     void SetDumpImageHdl(const Link<const encoded_image_query&, bool>& rLink)

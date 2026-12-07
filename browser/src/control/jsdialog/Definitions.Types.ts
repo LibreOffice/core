@@ -642,6 +642,7 @@ interface IconViewJSON extends WidgetJSON {
 	textWithIconEnabled: boolean; // To identify if we should add text below the icon or not.
 	selectionmode: string; // single or multiple
 	notifytoprowscrolled?: boolean; // report the row the user scrolls to the top
+	imagegeneration?: number; // filling of a view that draws its images on request
 	allowNoSelection?: boolean; // the view may have no entry selected
 }
 

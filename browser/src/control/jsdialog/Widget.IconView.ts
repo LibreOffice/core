@@ -1004,9 +1004,12 @@ JSDialog.iconView = function (
 	// with a different document theme at position 0), every cached image
 	// would be paired with the wrong label. A view can also be refilled
 	// with the same texts and new images. Drop stale images when the
-	// entry texts, tooltips or image checksums change.
+	// entry texts, tooltips or image checksums change, or when the engine
+	// filled a view that draws its images on request again.
 	const signature =
 		data.entries ?
+			(data.imagegeneration ?? '') +
+			'\n' +
 			data.entries
 				.map(
 					(e: IconViewEntry) =>

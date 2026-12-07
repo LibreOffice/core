@@ -315,6 +315,8 @@ public:
     void testAutoCorrectDialogToggleColumns();
     void testAutoCorrectDialogOnlyOnce();
     void testSpecialCharactersGridSentOnce();
+    void testSpecialCharactersGridOfOtherFontRedrawn();
+    void testSpecialCharactersGridOfReopenedDialogRedrawn();
     void testAutoCorrectSettingsOnlyForOwner();
     void testAutoCorrectDialogWithoutOwner();
     void testAutoCorrectDialogOfClosedView();
@@ -501,6 +503,8 @@ public:
     CPPUNIT_TEST(testAutoCorrectDialogToggleColumns);
     CPPUNIT_TEST(testAutoCorrectDialogOnlyOnce);
     CPPUNIT_TEST(testSpecialCharactersGridSentOnce);
+    CPPUNIT_TEST(testSpecialCharactersGridOfOtherFontRedrawn);
+    CPPUNIT_TEST(testSpecialCharactersGridOfReopenedDialogRedrawn);
     CPPUNIT_TEST(testAutoCorrectSettingsOnlyForOwner);
     CPPUNIT_TEST(testAutoCorrectDialogWithoutOwner);
     CPPUNIT_TEST(testAutoCorrectDialogOfClosedView);
@@ -5922,6 +5926,27 @@ void closeDialog(COKitDocumentImpl* pDocument, sal_uInt64 nDialogId)
     Scheduler::ProcessEventsToIdle();
 }
 
+/// The imagegeneration of the last grid of characters among the dialog messages, or an empty
+/// string when there is none. rDialogId is the kit window id of the dialog of that grid.
+std::string getCharacterGridGeneration(const std::vector<std::string>& rPayloads,
+                                       sal_uInt64& rDialogId)
+{
+    std::string aGeneration;
+    for (const std::string& rPayload : rPayloads)
+    {
+        boost::property_tree::ptree aTree;
+        std::stringstream aStream(rPayload);
+        boost::property_tree::read_json(aStream, aTree);
+        const boost::property_tree::ptree* pGrid = findWidget(aTree, "showcharset", "entries");
+        if (!pGrid)
+            continue;
+        aGeneration = pGrid->get<std::string>("imagegeneration", "");
+        if (sal_uInt64 nId = getKitWindowId(aTree))
+            rDialogId = nId;
+    }
+    return aGeneration;
+}
+
 /// The checkbox of the row in the column the core calls nColumn, from the latest
 /// message of the dialog that has toggle columns in it: 1 when it is checked, 0
 /// when it is not, and -1 when there is none.
@@ -6071,6 +6096,102 @@ void DesktopKitTest::testSpecialCharactersGridSentOnce()
     // i.e. an update of the grid went out before the dialog, which has the grid as well.
     CPPUNIT_ASSERT_EQUAL(1, nGrids);
     CPPUNIT_ASSERT(nDialogId != 0);
+
+    closeDialog(pDocument, nDialogId);
+}
+
+void DesktopKitTest::testSpecialCharactersGridOfOtherFontRedrawn()
+{
+    // Given the Special Characters dialog of a text document:
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    Scheduler::ProcessEventsToIdle();
+    pDocument->postUnoCommand(".uno:InsertSymbol", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+
+    sal_uInt64 nDialogId = 0;
+    std::string aFirstGeneration;
+    std::string aOtherFont;
+    int nOtherFont = -1;
+    for (const std::string& rPayload : aView.m_aJSDialogPayloads)
+    {
+        boost::property_tree::ptree aTree;
+        std::stringstream aStream(rPayload);
+        boost::property_tree::read_json(aStream, aTree);
+        const boost::property_tree::ptree* pGrid = findWidget(aTree, "showcharset", "entries");
+        const boost::property_tree::ptree* pFonts = findWidget(aTree, "fontlb", "entries");
+        if (!pGrid || !pFonts)
+            continue;
+        nDialogId = getKitWindowId(aTree);
+        aFirstGeneration = pGrid->get<std::string>("imagegeneration", "");
+        const std::string aCurrentFont = pFonts->get<std::string>("text", "");
+        int nPos = 0;
+        for (const std::pair<const std::string, boost::property_tree::ptree>& rFont :
+             pFonts->get_child("entries"))
+        {
+            if (rFont.second.get_value<std::string>() != aCurrentFont)
+            {
+                aOtherFont = rFont.second.get_value<std::string>();
+                nOtherFont = nPos;
+                break;
+            }
+            ++nPos;
+        }
+    }
+    CPPUNIT_ASSERT(nDialogId != 0);
+    CPPUNIT_ASSERT(nOtherFont >= 0);
+    aView.m_aJSDialogPayloads.clear();
+
+    // When the user picks another font:
+    const std::string aSelect = "{\"id\":\"fontlb\", \"cmd\": \"selected\", \"data\": \""
+                                + std::to_string(nOtherFont) + ";" + aOtherFont
+                                + "\", \"type\": \"combobox\"}";
+    pDocument->sendDialogEvent(nDialogId, aSelect.c_str());
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the grid of the other font tells the client that its glyphs are new, even where
+    // the two fonts have the same characters, whose entries look the same:
+    const std::string aOtherGeneration
+        = getCharacterGridGeneration(aView.m_aJSDialogPayloads, nDialogId);
+    // Without the accompanying fix in place, this test would have failed, as the grid had no
+    // imagegeneration at all.
+    CPPUNIT_ASSERT(!aOtherGeneration.empty());
+    CPPUNIT_ASSERT(aOtherGeneration != aFirstGeneration);
+
+    closeDialog(pDocument, nDialogId);
+}
+
+void DesktopKitTest::testSpecialCharactersGridOfReopenedDialogRedrawn()
+{
+    // Given a text document whose Special Characters dialog was open before:
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    Scheduler::ProcessEventsToIdle();
+    pDocument->postUnoCommand(".uno:InsertSymbol", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+    sal_uInt64 nDialogId = 0;
+    const std::string aFirstGeneration
+        = getCharacterGridGeneration(aView.m_aJSDialogPayloads, nDialogId);
+    CPPUNIT_ASSERT(nDialogId != 0);
+    closeDialog(pDocument, nDialogId);
+    aView.m_aJSDialogPayloads.clear();
+
+    // When the user opens the dialog again:
+    pDocument->postUnoCommand(".uno:InsertSymbol", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then its grid tells the client that its glyphs are new. The client keeps the glyphs of
+    // the first dialog, which may have shown another font with the same characters:
+    nDialogId = 0;
+    const std::string aSecondGeneration
+        = getCharacterGridGeneration(aView.m_aJSDialogPayloads, nDialogId);
+    CPPUNIT_ASSERT(nDialogId != 0);
+    CPPUNIT_ASSERT(!aSecondGeneration.empty());
+    // Without the accompanying fix in place, this test would have failed, as the grid of every
+    // new dialog started at the same generation.
+    CPPUNIT_ASSERT(aSecondGeneration != aFirstGeneration);
 
     closeDialog(pDocument, nDialogId);
 }

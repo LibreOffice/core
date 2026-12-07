@@ -17,6 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <comphelper/random.hxx>
 #include <vcl/filter/PngImageWriter.hxx>
 #include <vcl/toolkit/treelistentry.hxx>
 #include <vcl/toolkit/viewdataentry.hxx>
@@ -32,10 +33,20 @@ namespace
 {
 const int separatorHeight = 10;
 const int nSpacing = 5; // 5 pixels from top, from bottom, between icon and label
+
+// A new value for a filling of an icon view, which no other filling of any icon view had before.
+// The values of a process start at a random point, so those of a later process differ too.
+sal_uInt32 nextImageGeneration()
+{
+    static sal_uInt32 nLastGeneration
+        = comphelper::rng::uniform_uint_distribution(0, SAL_MAX_UINT32);
+    return ++nLastGeneration;
+}
 }
 
 IconView::IconView(vcl::Window* pParent, WinBits nBits)
     : SvTreeListBox(pParent, nBits)
+    , m_nImageGeneration(nextImageGeneration())
 {
     m_nColumnCount = 1;
     mbCenterAndClipText = true;
@@ -382,6 +393,14 @@ std::string_view selectionModeToString(SelectionMode eMode)
 }
 }
 
+void IconView::ModelNotification(SvListAction nActionId, SvTreeListEntry* pEntry1,
+                                 SvTreeListEntry* pEntry2, sal_uInt32 nPos)
+{
+    if (nActionId == SvListAction::CLEARED)
+        m_nImageGeneration = nextImageGeneration();
+    SvTreeListBox::ModelNotification(nActionId, pEntry1, pEntry2, nPos);
+}
+
 void IconView::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
 {
     SvTreeListBox::DumpAsPropertyTree(rJsonWriter);
@@ -391,6 +410,10 @@ void IconView::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     rJsonWriter.put("textWithIconEnabled", IsTextColumnEnabled());
     if (maTopRowScrolledHdl.IsSet())
         rJsonWriter.put("notifytoprowscrolled", true);
+    // An image drawn on request depends on more than the text of its entry, like the font of a
+    // character, so an entry of the next filling may have another image under the same text.
+    if (maDumpImageHdl.IsSet())
+        rJsonWriter.put("imagegeneration", static_cast<sal_Int64>(m_nImageGeneration));
     auto aNode = rJsonWriter.startArray("entries");
     DumpEntryAndSiblings(rJsonWriter, First());
 }
