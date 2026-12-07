@@ -27,7 +27,7 @@
 #include <svx/IAccessibleViewForwarderListener.hxx>
 #include <svx/AccessibleTextHelper.hxx>
 #include <svx/AccessibleShapeTreeInfo.hxx>
-#include <AccessibleTableShape.hxx>
+#include <svx/AccessibleTableShape.hxx>
 
 #include <cppuhelper/implbase.hxx>
 

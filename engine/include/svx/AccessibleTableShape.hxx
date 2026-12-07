@@ -17,8 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#ifndef INCLUDED_SVX_INC_ACCESSIBLETABLESHAPE_HXX
-#define INCLUDED_SVX_INC_ACCESSIBLETABLESHAPE_HXX
+#pragma once
 
 #include <com/sun/star/accessibility/XAccessibleTable.hpp>
 
@@ -27,6 +26,7 @@
 #include <cppuhelper/implbase.hxx>
 
 #include <svx/AccessibleShape.hxx>
+#include <svx/svxdllapi.h>
 #include <com/sun/star/view/XSelectionChangeListener.hpp>
 #include <com/sun/star/accessibility/XAccessibleTableSelection.hpp>
 
@@ -41,7 +41,7 @@ namespace accessibility
                                             css::accessibility::XAccessibleTable,
                                             css::view::XSelectionChangeListener
                                           > AccessibleTableShape_Base;
-class AccessibleTableShape final : public AccessibleTableShape_Base, public css::accessibility::XAccessibleTableSelection
+class SVX_DLLPUBLIC AccessibleTableShape : public AccessibleTableShape_Base, public css::accessibility::XAccessibleTableSelection
 {
     sal_Int32 mnPreviousSelectionCount;
 public:
@@ -209,7 +209,5 @@ private:
 };
 
 } // end of namespace accessibility
-
-#endif
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -59,9 +59,6 @@ OUString AccessiblePresentationOLEShape::CreateAccessibleBaseName()
         case PRESENTATION_CHART:
             sName = u"ImpressChart"_ustr;
             break;
-        case PRESENTATION_TABLE:
-            sName = u"ImpressTable"_ustr;
-            break;
         default:
             sName = u"UnknownAccessibleImpressOLEShape"_ustr;
             if (mxShape.is())

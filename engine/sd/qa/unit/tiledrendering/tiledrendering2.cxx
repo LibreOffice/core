@@ -3756,6 +3756,39 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditingInLargeTable)
     CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditingInPlaceholderTable)
+{
+    // Given a new slide with screen reader support on, and a table inserted into the empty
+    // content placeholder of its layout, so that the table is a presentation object:
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdTestViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewShell()->SetKitAccessibilityState(true);
+    dispatchCommand(mxComponent, u".uno:InsertPage"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:InsertTable"_ustr,
+                    { comphelper::makePropertyValue(u"Columns"_ustr, sal_Int32(5)),
+                      comphelper::makePropertyValue(u"Rows"_ustr, sal_Int32(3)) });
+    SdPage* pPage = pViewShell->GetActualPage();
+    sdr::table::SdrTableObj* pTableObject = nullptr;
+    for (size_t nObject = 0; nObject < pPage->GetObjCount() && !pTableObject; ++nObject)
+        pTableObject = dynamic_cast<sdr::table::SdrTableObj*>(pPage->GetObj(nObject));
+    CPPUNIT_ASSERT(pTableObject);
+    CPPUNIT_ASSERT(pPage->GetPresObjKind(pTableObject) != PresObjKind::NONE);
+    // When the user clicks into a cell of that table:
+    aView.m_aCallbacks.clear();
+    clickIntoCell(pXImpressDocument, 1, 1);
+
+    // Then the view is told that text editing started, the same as for a table outside a
+    // placeholder.
+    // Without the accompanying fix in place, the view was told nothing, because the table was
+    // exposed as an embedded object without cells.
+    std::vector<boost::property_tree::ptree> aStates
+        = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
+    CPPUNIT_ASSERT(!aStates.empty());
+    CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditingAfterTextReplaced)
 {
     // Given a text box with screen reader support on:

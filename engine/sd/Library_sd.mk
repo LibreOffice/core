@@ -122,6 +122,7 @@ $(eval $(call gb_Library_add_exception_objects,sd,\
 	sd/source/ui/accessibility/AccessiblePresentationGraphicShape \
 	sd/source/ui/accessibility/AccessiblePresentationOLEShape \
 	sd/source/ui/accessibility/AccessiblePresentationShape \
+	sd/source/ui/accessibility/AccessiblePresentationTableShape \
 	sd/source/ui/accessibility/AccessibleSlideSorterObject \
 	sd/source/ui/accessibility/AccessibleSlideSorterView \
 	sd/source/ui/accessibility/AccessibleViewForwarder \

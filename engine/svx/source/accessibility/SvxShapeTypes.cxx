@@ -24,7 +24,7 @@
 #include <svx/AccessibleOLEShape.hxx>
 #include <svx/AccessibleControlShape.hxx>
 #include <svx/ShapeTypeHandler.hxx>
-#include <AccessibleTableShape.hxx>
+#include <svx/AccessibleTableShape.hxx>
 
 namespace accessibility {
 

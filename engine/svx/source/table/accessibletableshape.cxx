@@ -28,7 +28,7 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <vcl/svapp.hxx>
 
-#include <AccessibleTableShape.hxx>
+#include <svx/AccessibleTableShape.hxx>
 #include <svx/sdr/table/tablecontroller.hxx>
 #include "accessiblecell.hxx"
 #include <cell.hxx>

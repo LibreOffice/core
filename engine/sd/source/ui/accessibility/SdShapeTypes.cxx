@@ -22,6 +22,7 @@
 #include <AccessiblePresentationShape.hxx>
 #include <AccessiblePresentationGraphicShape.hxx>
 #include <AccessiblePresentationOLEShape.hxx>
+#include <AccessiblePresentationTableShape.hxx>
 
 namespace accessibility {
 
@@ -50,8 +51,9 @@ static rtl::Reference<AccessibleShape>
 
         case PRESENTATION_OLE:
         case PRESENTATION_CHART:
-        case PRESENTATION_TABLE:
             return new AccessiblePresentationOLEShape (rShapeInfo, rShapeTreeInfo);
+        case PRESENTATION_TABLE:
+            return new AccessiblePresentationTableShape (rShapeInfo, rShapeTreeInfo);
 
         default:
             return new AccessibleShape (rShapeInfo, rShapeTreeInfo);
