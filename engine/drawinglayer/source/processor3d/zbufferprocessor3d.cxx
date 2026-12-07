@@ -1183,6 +1183,13 @@ namespace drawinglayer::processor3d
             maRasterRange.expand(basegfx::B2DPoint(0.0, nStartLine));
             maRasterRange.expand(basegfx::B2DPoint(rBZPixelRaster.getWidth(), nStopLine));
 
+            // the raster converter rounds a hairline to the nearest lines; an oversampled one may
+            // be snapped by half a pixel, and is drawn as a quad of half the width plus a quarter
+            // to each side
+            mfHairlineReach = mnAntiAlialize > 1
+                ? mnAntiAlialize * 0.5 + (mnAntiAlialize + 0.5) * 0.5 + 0.5
+                : 0.5;
+
             // create the raster converter
             mpZBufferRasterConverter3D.reset( new ZBufferRasterConverter3D(rBZPixelRaster, *this) );
         }

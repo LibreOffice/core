@@ -304,7 +304,10 @@ namespace drawinglayer::processor3d
             // transform to device coordinates (-1.0 .. 1.0) and check for visibility
             aHairline.transform(getViewInformation3D().getObjectToView());
             const basegfx::B3DRange a3DRange(basegfx::utils::getRange(aHairline));
-            const basegfx::B2DRange a2DRange(a3DRange.getMinX(), a3DRange.getMinY(), a3DRange.getMaxX(), a3DRange.getMaxY());
+            basegfx::B2DRange a2DRange(a3DRange.getMinX(), a3DRange.getMinY(), a3DRange.getMaxX(), a3DRange.getMaxY());
+
+            // a line just beside our part of the raster may still reach into it
+            a2DRange.grow(mfHairlineReach);
 
             if(a2DRange.overlaps(maRasterRange))
             {

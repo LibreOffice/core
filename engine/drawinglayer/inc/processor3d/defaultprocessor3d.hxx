@@ -94,6 +94,9 @@ namespace drawinglayer::processor3d
             /// normally the (0, 0, W, H) range from mpBZPixelRaster
             basegfx::B2DRange                                   maRasterRange;
 
+            /// how far beside its geometry a hairline gets drawn, in the units of maRasterRange
+            double                                              mfHairlineReach = 0.0;
+
             /// the modifiedColorPrimitive stack
             basegfx::BColorModifierStack                        maBColorModifierStack;
 
