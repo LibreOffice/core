@@ -392,7 +392,7 @@ SvxRectCtlChildAccessibleContext::SvxRectCtlChildAccessibleContext(
     const tools::Rectangle& rBoundingBox, tools::Long nIndexInParent)
     : msDescription(std::move( aDescription ))
     , msName(std::move( aName ))
-    , mxParent(rpParent)
+    , mpParent(rpParent)
     , maBoundingBox( rBoundingBox )
     , mnIndexInParent( nIndexInParent )
     , mbIsChecked( false )
@@ -446,7 +446,7 @@ Reference< XAccessible > SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibl
 
 Reference< XAccessible > SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleParent()
 {
-    return mxParent;
+    return mpParent;
 }
 
 sal_Int16 SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleRole()
@@ -467,9 +467,9 @@ OUString SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleName()
 Reference<XAccessibleRelationSet> SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleRelationSet()
 {
     rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSetHelper = new utl::AccessibleRelationSetHelper;
-    if( mxParent.is() )
+    if (mpParent.is())
     {
-        uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aSequence { mxParent };
+        uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aSequence{ mpParent };
         pRelationSetHelper->AddRelation(css::accessibility::AccessibleRelation(css::accessibility::AccessibleRelationType_MEMBER_OF, aSequence));
     }
 
@@ -552,7 +552,8 @@ sal_Bool SvxRectCtlChildAccessibleContext::doAccessibleAction ( sal_Int32 nIndex
     if ( nIndex < 0 || nIndex >= getAccessibleActionCount() )
         throw IndexOutOfBoundsException();
 
-    Reference<XAccessibleSelection> xSelection( mxParent, UNO_QUERY);
+    Reference<XAccessibleSelection> xSelection(
+        css::uno::Reference<css::accessibility::XAccessible>(mpParent), UNO_QUERY);
 
     xSelection->selectAccessibleChild(mnIndexInParent);
 
@@ -584,7 +585,7 @@ Reference< XAccessibleKeyBinding > SvxRectCtlChildAccessibleContext::getAccessib
 void SAL_CALL SvxRectCtlChildAccessibleContext::disposing()
 {
     OAccessible::disposing();
-    mxParent.clear();
+    mpParent.clear();
 }
 
 awt::Rectangle SvxRectCtlChildAccessibleContext::implGetBounds(  )

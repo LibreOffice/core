@@ -193,8 +193,7 @@ private:
     OUString                     msName;
 
     /// Reference to the parent object.
-    css::uno::Reference< css::accessibility::XAccessible >
-                                 mxParent;
+    rtl::Reference<comphelper::OAccessible> mpParent;
 
     /// Bounding box
     tools::Rectangle             maBoundingBox;
