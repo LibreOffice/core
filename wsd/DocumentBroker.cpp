@@ -4374,13 +4374,17 @@ bool DocumentBroker::uploadSavedDuringUpload()
 {
     ASSERT_CORRECT_THREAD();
 
-    // A save that ended while an upload ran left its file waiting. A forced upload goes up as
-    // it is. Any other goes up only when needToUploadToStorage allows it, which excludes an
-    // unresolved conflict and a refusal by the host.
-    if (!_uploadWaiting || !isStorageOutdated())
+    // A save that ended while an upload ran left its file waiting. The record of it is used once.
+    // A forced upload goes up as it is. Any other goes up only when needToUploadToStorage allows
+    // it, which excludes an unresolved conflict and a refusal by the host.
+    if (!_uploadWaiting)
         return false;
 
     const bool force = _uploadWaitingForced;
+    clearWaitingUpload();
+    if (!isStorageOutdated())
+        return false;
+
     if (!force && needToUploadToStorage() == NeedToUpload::No)
         return false;
 
@@ -4891,10 +4895,11 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
 void DocumentBroker::handleDocumentConflict(std::string details)
 {
     _documentChangedInStorage = true;
-    // The user answers this conflict again, so neither the pending nor the failed upload keeps
-    // the force of an earlier Overwrite.
+    // The user answers this conflict again, so neither the pending, the waiting nor the failed
+    // upload keeps the force of an earlier Overwrite.
     _forceUploadAfterSave = false;
     _forceUploadOfSavedFile = false;
+    _uploadWaitingForced = false;
     _lastStorageAttrs.setForced(false);
     _currentStorageAttrs.setForced(false);
 
