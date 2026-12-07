@@ -731,14 +731,9 @@ namespace Util
         }
     }
 
-    std::string LoadTimings::format(std::string_view prefix) const
+    void LoadTimings::formatStamps(std::ostringstream& oss) const
     {
         std::lock_guard<std::mutex> guard(_mutex);
-        if (_stamps.empty())
-            return std::string();
-
-        std::ostringstream oss;
-        oss << prefix;
         for (const auto& s : _stamps)
         {
             const auto us = std::chrono::duration_cast<std::chrono::microseconds>(
@@ -746,6 +741,28 @@ namespace Util
                                 .count();
             oss << ' ' << s.key << '=' << us;
         }
+    }
+
+    std::string LoadTimings::format(std::string_view prefix) const
+    {
+        if (empty())
+            return std::string();
+
+        std::ostringstream oss;
+        oss << prefix;
+        formatStamps(oss);
+        return oss.str();
+    }
+
+    std::string LoadTimings::format(std::string_view prefix, const LoadTimings& more) const
+    {
+        if (empty() && more.empty())
+            return std::string();
+
+        std::ostringstream oss;
+        oss << prefix;
+        formatStamps(oss);
+        more.formatStamps(oss);
         return oss.str();
     }
 

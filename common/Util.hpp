@@ -194,6 +194,10 @@ namespace Util
         /// `prefix` should include the trailing colon, for e.g. "loadtiming:".
         std::string format(std::string_view prefix) const;
 
+        /// Like format(prefix), with the stamps of `more` after the stamps of this instance.
+        /// Empty if neither has any stamps.
+        std::string format(std::string_view prefix, const LoadTimings& more) const;
+
         bool empty() const
         {
             std::lock_guard<std::mutex> guard(_mutex);
@@ -206,6 +210,10 @@ namespace Util
             std::string key;
             std::chrono::steady_clock::time_point t;
         };
+
+        /// Write " key=us" for each stamp.
+        void formatStamps(std::ostringstream& oss) const;
+
         mutable std::mutex _mutex;
         std::vector<Stamp> _stamps;
     };

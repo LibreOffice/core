@@ -1537,7 +1537,10 @@ void ChildSession::applySignatureConfig(const std::string& signatureData)
 
 bool ChildSession::loadDocument(const StringVector& tokens)
 {
-    KitLoadTimings.record("loadDocumentStart");
+    // KitLoadTimings holds the stamps of the process. A process loads more than one view, and in
+    // the apps more than one document, so the stamps of this load are kept apart.
+    Util::LoadTimings loadTimings;
+    loadTimings.record("loadDocumentStart");
 
     std::string part;
     if (tokens.size() < 2)
@@ -1660,8 +1663,8 @@ bool ChildSession::loadDocument(const StringVector& tokens)
     LOG_DBG("Sending status after loading view " << _viewId);
     const std::string status = LOKitHelper::documentStatus(getLOKitDocument().get());
 
-    KitLoadTimings.record("loadDocumentEnd");
-    const std::string loadTimingMsg = KitLoadTimings.format("loadtiming:");
+    loadTimings.record("loadDocumentEnd");
+    const std::string loadTimingMsg = KitLoadTimings.format("loadtiming:", loadTimings);
     if (!loadTimingMsg.empty())
         sendTextFrame(loadTimingMsg);
 
