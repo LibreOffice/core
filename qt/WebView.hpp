@@ -312,16 +312,18 @@ public:
     /// it. For the debug tools.
     void openSecondaryView();
 
-    /// Apply the stored user interface zoom to this window's web view. An
-    /// explicit zoom percentage becomes the web view's zoom factor; with no
-    /// explicit zoom the system text scaling is queried and applied instead.
-    void applyUIZoom();
-    /// Apply the stored user interface zoom to every open window.
+    /// Apply the stored user interface zoom to view now, and again when Options changes it.
+    static void followUIZoom(QWebEngineView* view);
+    /// Apply the stored user interface zoom to every view that follows it.
     static void applyUIZoomToAll();
 
 private:
+    /// Apply the stored user interface zoom to view. An explicit zoom percentage
+    /// becomes its zoom factor. With none set, the system text scaling is used.
+    static void applyUIZoom(QWebEngineView* view);
+
     // query gnome font scaling factor and apply it to the web view
-    void queryGnomeFontScalingUpdateZoom();
+    static void queryGnomeFontScalingUpdateZoom(QWebEngineView* view);
 
     // Make the webview and its page, and wire up the page signals.
     void createWebEngineView();
@@ -364,6 +366,8 @@ private:
     ThumbnailChangeFn _onThumbnailChange;
 
     static std::vector<WebView*> s_instances;
+    // The web views that follow the user interface zoom. A deleted one is null.
+    static std::vector<QPointer<QWebEngineView>> s_zoomFollowers;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

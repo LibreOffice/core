@@ -80,6 +80,7 @@
 #include <utility>
 
 std::vector<WebView*> WebView::s_instances;
+std::vector<QPointer<QWebEngineView>> WebView::s_zoomFollowers;
 
 namespace
 {
@@ -881,7 +882,7 @@ void WebView::createWebEngineView()
 
     // Set the zoom factor before any page loads, so the window opens at the
     // stored zoom instead of visibly rescaling.
-    applyUIZoom();
+    followUIZoom(_webView.get());
 }
 
 WebView::~WebView() {
@@ -1502,31 +1503,35 @@ void WebView::endPresentation()
         _webView->endPresentation();
 }
 
-void WebView::applyUIZoom()
+void WebView::applyUIZoom(QWebEngineView* view)
 {
-    // A discarded view has no web view. Restoring the view applies the zoom.
-    if (!_webView)
-        return;
-
     const int percent = Desktop::getUIZoomPercent();
     if (percent > 0)
     {
         // QtWebEngine accepts zoom factors from 0.25 to 5.0.
-        _webView->setZoomFactor(std::clamp(percent / 100.0, 0.25, 5.0));
+        view->setZoomFactor(std::clamp(percent / 100.0, 0.25, 5.0));
     }
     else
     {
         // No explicit zoom: reset to 1.0 and follow the system text scaling,
         // which arrives asynchronously from the desktop portal.
-        _webView->setZoomFactor(1.0);
-        queryGnomeFontScalingUpdateZoom();
+        view->setZoomFactor(1.0);
+        queryGnomeFontScalingUpdateZoom(view);
     }
+}
+
+void WebView::followUIZoom(QWebEngineView* view)
+{
+    std::erase(s_zoomFollowers, nullptr);
+    s_zoomFollowers.emplace_back(view);
+    applyUIZoom(view);
 }
 
 void WebView::applyUIZoomToAll()
 {
-    for (WebView* instance : s_instances)
-        instance->applyUIZoom();
+    for (const QPointer<QWebEngineView>& follower : s_zoomFollowers)
+        if (follower)
+            applyUIZoom(follower);
 }
 
 void WebView::tellPagesProviderFilesChanged()
@@ -1538,7 +1543,7 @@ void WebView::tellPagesProviderFilesChanged()
                 QStringLiteral("window.app?.map?.backstageView?.onProviderFilesChanged();"));
 }
 
-void WebView::queryGnomeFontScalingUpdateZoom()
+void WebView::queryGnomeFontScalingUpdateZoom(QWebEngineView* view)
 {
     QDBusInterface portalInterface("org.freedesktop.portal.Desktop",
                                    "/org/freedesktop/portal/desktop",
@@ -1552,9 +1557,10 @@ void WebView::queryGnomeFontScalingUpdateZoom()
                                                               "org.gnome.desktop.interface",
                                                               "text-scaling-factor");
 
-    QDBusPendingCallWatcher* watcher = new QDBusPendingCallWatcher(pendingCall, _webView.get());
+    // The watcher is a child of view, so no reply arrives after view is deleted.
+    QDBusPendingCallWatcher* watcher = new QDBusPendingCallWatcher(pendingCall, view);
     QObject::connect(watcher, &QDBusPendingCallWatcher::finished,
-                     [this](QDBusPendingCallWatcher* finishedCall)
+                     [view](QDBusPendingCallWatcher* finishedCall)
                      {
                          QDBusPendingReply<QVariant> reply = *finishedCall;
                          finishedCall->deleteLater();
@@ -1585,9 +1591,8 @@ void WebView::queryGnomeFontScalingUpdateZoom()
 
                          bool ok;
                          double factor = innerVariant.toDouble(&ok);
-                         // The reply can arrive after the view was discarded.
-                         if (ok && _webView)
-                             _webView->setZoomFactor(factor);
+                         if (ok)
+                             view->setZoomFactor(factor);
                      });
 }
 
