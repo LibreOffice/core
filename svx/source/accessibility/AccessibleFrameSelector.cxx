@@ -241,8 +241,7 @@ Reference< XAccessible > AccFrameSelectorChild::getAccessibleParent(  )
 {
     SolarMutexGuard aGuard;
     IsValid();
-    Reference< XAccessible > xRet = mpFrameSel->CreateAccessible();
-    return xRet;
+    return mpFrameSel->CreateAccessible();
 }
 
 sal_Int16 AccFrameSelectorChild::getAccessibleRole(  )
