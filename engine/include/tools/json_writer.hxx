@@ -52,6 +52,8 @@ public:
     ~JsonWriter();
 
     [[nodiscard]] ScopedJsonWriterNode<'}'> startNode(std::string_view nodeName);
+    /// A node whose name is any text, written escaped as UTF-8.
+    [[nodiscard]] ScopedJsonWriterNode<'}'> startNode(std::u16string_view nodeName);
     [[nodiscard]] ScopedJsonWriterNode<']'> startArray(std::string_view nodeName);
     /// An array whose name is any text, written escaped as UTF-8.
     [[nodiscard]] ScopedJsonWriterNode<']'> startArray(std::u16string_view nodeName);
@@ -78,6 +80,9 @@ public:
         putLiteral(pPropName, OString::number(n));
     }
     void put(std::string_view pPropName, bool);
+    void putNull(std::string_view pPropName) { putLiteral(pPropName, "null"); }
+    /// A null whose name is any text, written escaped as UTF-8.
+    void putNull(std::u16string_view pPropName) { putLiteral(pPropName, "null"); }
 
     void putSimpleValue(std::u16string_view rPropValue);
 

@@ -26,6 +26,7 @@ public:
     void test2();
     void testArray();
     void testArrayNameEscaped();
+    void testNodeNameEscaped();
     void testNameEscapedLonger();
     void testEmptyDocument();
     void testBase64();
@@ -35,6 +36,7 @@ public:
     CPPUNIT_TEST(test2);
     CPPUNIT_TEST(testArray);
     CPPUNIT_TEST(testArrayNameEscaped);
+    CPPUNIT_TEST(testNodeNameEscaped);
     CPPUNIT_TEST(testNameEscapedLonger);
     CPPUNIT_TEST(testEmptyDocument);
     CPPUNIT_TEST(testBase64);
@@ -113,6 +115,24 @@ void JsonWriterTest::testArrayNameEscaped()
     OString aResult(aJson.finishAndGetAsOString());
 
     CPPUNIT_ASSERT_EQUAL("{ \"Font \\\"A\\\"\\/\xc3\xa9\": [ \"10\"]}"_ostr, aResult);
+}
+
+void JsonWriterTest::testNodeNameEscaped()
+{
+    // A node named by any text gets a valid JSON name, here with a quote, a slash and a
+    // character outside ASCII.
+    tools::JsonWriter aJson;
+    {
+        auto aNode = aJson.startNode(u"Table \"A\"/\u00e9");
+        aJson.put("editable", true);
+    }
+    aJson.putNull(u"Table \"B\"");
+
+    OString aResult(aJson.finishAndGetAsOString());
+
+    CPPUNIT_ASSERT_EQUAL(
+        "{ \"Table \\\"A\\\"\\/\xc3\xa9\": { \"editable\": true}, \"Table \\\"B\\\"\": null}"_ostr,
+        aResult);
 }
 
 void JsonWriterTest::testNameEscapedLonger()

@@ -53,6 +53,16 @@ JsonWriter::ScopedJsonWriterNode<'}'> JsonWriter::startNode(std::string_view pNo
     return { *this };
 }
 
+JsonWriter::ScopedJsonWriterNode<'}'> JsonWriter::startNode(std::u16string_view pNodeName)
+{
+    putLiteral(pNodeName, "{ ");
+
+    mStartNodeCount++;
+    mbFirstFieldInNode = true;
+
+    return { *this };
+}
+
 void JsonWriter::endNode(char closing)
 {
     assert(mStartNodeCount && "mismatched StartNode/EndNode somewhere");
