@@ -177,6 +177,12 @@ input, button {
 	pointer-events: none;
 }
 
+/* Firefox reports the editable as not showing under pointer-events: none */
+#clipboard-area.hit-testable {
+	pointer-events: auto;
+	overflow: clip; /* catches the mouse on its 1px box only */
+}
+
 #insertgraphic, #insertmultimedia, #filepicker {
 	position: fixed;
 	top: -100em;

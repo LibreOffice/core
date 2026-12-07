@@ -218,6 +218,27 @@ class A11yTextInput extends window.L.TextInput {
 		return true;
 	}
 
+	_setupStyles() {
+		super._setupStyles();
+		this._updateHitTestable();
+	}
+
+	// Orca runs on Linux; the debugging box would cover the document
+	_updateHitTestable() {
+		const browser = window.L.Browser;
+		const firefoxOnLinux = browser.gecko && !browser.win && !browser.mac && !browser.android;
+		this._textArea.classList.toggle('hit-testable',
+			!this._isDebugOn && (firefoxOnLinux || A11yTextInput.hitTestableForced));
+	}
+
+	// in any browser, for testing, until the page is loaded again
+	static forceHitTestable(force) {
+		A11yTextInput.hitTestableForced = !!force;
+		const input = app.map && app.map._textInput;
+		if (input instanceof A11yTextInput)
+			input._updateHitTestable();
+	}
+
 	// elements: cool.InlineElements of content
 	// kept: elements of the old content, from the paragraph down, left empty after the new one
 	// (a zero-width space on Windows)
@@ -2486,6 +2507,8 @@ class A11yTextInput extends window.L.TextInput {
 		return children.length === 3 && children[1].nodeName === 'SPAN';
 	}
 }
+
+A11yTextInput.hitTestableForced = false; // kept when screen reading is turned off and on
 
 window.L.A11yTextInput = A11yTextInput;
 

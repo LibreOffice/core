@@ -923,6 +923,7 @@ window.L.TextInput = window.L.Layer.extend({
 			this._textArea.style.position = 'relative';
 			this._textArea.style.left = '10px';
 		} else {
+			this._textArea.style.cssText = ''; // drops the debugging box's styles
 			this._container.style.opacity = 0;
 			this._textArea.style.width = '1px';
 			this._textArea.style.height = '1px';

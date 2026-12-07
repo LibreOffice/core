@@ -875,6 +875,20 @@ class DebugManager {
 			},
 		});
 
+		// for a screen reader test in a browser other than Firefox on Linux
+		this._addDebugTool({
+			name: 'Hit-testable editable',
+			category: 'Display',
+			startsOn: window.L.A11yTextInput.hitTestableForced,
+			keepOnClose: true,
+			onAdd: function () {
+				window.L.A11yTextInput.forceHitTestable(true);
+			},
+			onRemove: function () {
+				window.L.A11yTextInput.forceHitTestable(false);
+			},
+		});
+
 		this._addDebugTool({
 			name: 'Tile pixel grid section',
 			category: 'Display',
