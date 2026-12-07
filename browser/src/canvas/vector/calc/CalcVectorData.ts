@@ -456,4 +456,28 @@ namespace cool {
 	export function calcBlockKey(blockRow: number, blockColumn: number): string {
 		return String(blockRow) + ':' + String(blockColumn);
 	}
+
+	/// A block that a view would draw from, and how far it is from the middle of the view, in
+	/// blocks.
+	export interface CalcWantedBlock {
+		block: [number, number];
+		inView: boolean;
+		missing: boolean;
+		distance: number;
+	}
+
+	/// The order to ask for blocks in: those in view first, nearest the middle first. Of those in
+	/// view the missing ones come before the held ones, which show already. The engine builds a
+	/// missing block first in the rows the view shows, so the rest of it waits for the other
+	/// blocks in view.
+	export function calcWantedOrder(
+		a: CalcWantedBlock,
+		b: CalcWantedBlock,
+	): number {
+		return (
+			Number(b.inView) - Number(a.inView) ||
+			(a.inView ? Number(b.missing) - Number(a.missing) : 0) ||
+			a.distance - b.distance
+		);
+	}
 }

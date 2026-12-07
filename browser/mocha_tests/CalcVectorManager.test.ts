@@ -835,3 +835,31 @@ describe('RenderManager for a spreadsheet', function () {
 		nodeassert.strictEqual(RenderManager.drawsFromObjects(), false);
 	});
 });
+
+describe('calcWantedOrder', function () {
+	function wanted(
+		blockRow: number,
+		inView: boolean,
+		missing: boolean,
+		distance: number,
+	): cool.CalcWantedBlock {
+		return { block: [blockRow, 0], inView, missing, distance };
+	}
+
+	it('asks for the missing blocks in view before the held ones', function () {
+		// After a jump the engine builds a new block in the rows the view shows, and the rest of
+		// it waits for the blocks in view that are still missing.
+		const blocks = [
+			wanted(0, true, false, 0.5),
+			wanted(1, true, true, 1.5),
+			wanted(2, false, true, 2.5),
+			wanted(3, true, true, 0.7),
+			wanted(4, false, false, 1),
+		];
+		blocks.sort(cool.calcWantedOrder);
+		nodeassert.deepStrictEqual(
+			blocks.map((entry) => entry.block[0]),
+			[3, 1, 0, 4, 2],
+		);
+	});
+});

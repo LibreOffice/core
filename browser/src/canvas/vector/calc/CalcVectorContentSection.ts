@@ -308,11 +308,7 @@ namespace cool {
 			};
 
 			// Blocks to hold, with their distance in blocks from the view middle.
-			const wanted: Array<{
-				block: [number, number];
-				inView: boolean;
-				distance: number;
-			}> = [];
+			const wanted: cool.CalcWantedBlock[] = [];
 			const keep = new Set<string>();
 			// The block rows and columns the view spans, over all panes.
 			const view = { rows: 1, columns: 1 };
@@ -386,6 +382,7 @@ namespace cool {
 								blockRow * blockRows <= lastRow &&
 								(blockColumn + 1) * blockColumns > firstColumn &&
 								blockColumn * blockColumns <= lastColumn,
+							missing: !sheet || !sheet.blocks.has(key),
 							distance: Math.hypot(
 								blockRow + 0.5 - middleRow,
 								blockColumn + 0.5 - middleColumn,
@@ -443,6 +440,7 @@ namespace cool {
 						wanted.push({
 							block: [objectBlock.blockRow, objectBlock.blockColumn],
 							inView: true,
+							missing: !sheet || !sheet.blocks.has(key),
 							distance: Math.hypot(
 								objectBlock.blockRow + 0.5 - middleRow,
 								objectBlock.blockColumn + 0.5 - middleColumn,
@@ -454,11 +452,7 @@ namespace cool {
 				if (sheet) this._queueRasterJobs(pane, sheet, blocks, ahead);
 			}
 
-			// Visible blocks nearest the middle come first for the engine to build.
-			wanted.sort(
-				(a, b) =>
-					Number(b.inView) - Number(a.inView) || a.distance - b.distance,
-			);
+			wanted.sort(cool.calcWantedOrder);
 			const layout = app.activeDocument && app.activeDocument.activeLayout;
 			const direction = layout ? layout.getLastPanDirection() : [0, 0];
 			manager.requestBlocks(
