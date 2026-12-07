@@ -92,8 +92,6 @@ static void (*loggingCallback)(const std::string&) = nullptr;
 static std::mutex theMutex;
 static std::condition_variable theCV;
 
-static int fakeSocketLogLevel = -1;
-
 static void fakeSocketDumpStateImpl();
 
 static std::vector<std::unique_ptr<FakeSocketPair>> fds;
@@ -113,7 +111,19 @@ static std::string flush()
 // kill the verbose logging on Android
 #define FAKESOCKET_LOG(arg)
 #else
-#define FAKESOCKET_LOG(arg) do { if (fakeSocketLogLevel > 0) { loggingBuffer << arg; } } while (false)
+// The logging is on when the environment variable FAKESOCKET_LOG is set and not empty. The variable
+// is read once, on the first call.
+static bool isFakeSocketLogging()
+{
+    static const bool logging = []
+    {
+        const char* doLog = std::getenv("FAKESOCKET_LOG");
+        return doLog != nullptr && *doLog != '\0';
+    }();
+    return logging;
+}
+
+#define FAKESOCKET_LOG(arg) do { if (isFakeSocketLogging()) { loggingBuffer << arg; } } while (false)
 #endif
 
 EXPORT
@@ -124,15 +134,6 @@ void fakeSocketSetLoggingCallback(void (*callback)(const std::string&))
 
 static FakeSocketPair& fakeSocketAllocate()
 {
-    if (fakeSocketLogLevel == -1)
-    {
-        char *doLog = std::getenv("FAKESOCKET_LOG");
-        if (doLog == nullptr || *doLog == '\0')
-            fakeSocketLogLevel = 0;
-        else
-            fakeSocketLogLevel = 1;
-    }
-
     std::lock_guard<std::mutex> lock(theMutex);
 
     // We always allocate a new FakeSocketPair struct. Let's not bother with potential issues with
