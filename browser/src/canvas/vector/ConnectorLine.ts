@@ -162,6 +162,27 @@ namespace cool {
 			};
 		}
 
+		/// The primitives as primitivesOf gives them, drawn see-through as a whole with that
+		/// transparence, from 0 for none to 1 for all, so their parts do not show through each
+		/// other.
+		export function seeThroughOf(
+			run: ObjectPathPoint[],
+			values: LineLookValues,
+			shadowValues: ShadowLookValues | undefined,
+			transparence: number,
+		): Primitive[] {
+			const built = build(run, values, shadowValues);
+			if (transparence <= 0) return built.primitives;
+			return [
+				{
+					type: UnifiedTransparencePrimitive.type,
+					transparence: transparence,
+					bounds: built.bounds as [number, number, number, number] | undefined,
+					children: built.primitives,
+				} as UnifiedTransparencePrimitive,
+			];
+		}
+
 		/*
 			The polygons of SVG path data. A closed one that comes back to its first point has
 			that last point dropped; with relative path data the two differ in the last digits.

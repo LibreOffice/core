@@ -1966,7 +1966,11 @@ class ClassicConnectorCreateContext extends ClassicLineCreateContext {
 		);
 	}
 
-	/// The connector along the run it will take, where that is known, else as a line.
+	/*
+		The connector along the run it will take, where that is known, else as a line. It is drawn
+		as it draws its line and its shadow, half see-through while dragged; a connector whose look
+		has no line is drawn as a line along the run.
+	*/
 	protected drawTheObject(
 		context: CanvasRenderingContext2D,
 		box: cool.Range2D,
@@ -1974,6 +1978,21 @@ class ClassicConnectorCreateContext extends ClassicLineCreateContext {
 	): boolean {
 		const run = this.run();
 		if (!run) return super.drawTheObject(context, box, whole);
+		const entry = ClassicShapeCreateContext.knownLook(this.shape)?.entry;
+		const data = RenderGeometrySection.currentPart();
+		if (entry?.line && data) {
+			const primitives = cool.ConnectorLine.seeThroughOf(
+				run,
+				entry.line,
+				entry.shadow,
+				whole ? 0 : 0.5,
+			);
+			Util.ensureValue(app.activeDocument);
+			app.activeDocument.activeLayout.drawInTwips(context, () => {
+				RenderManager.renderPrimitives(context, data, primitives);
+			});
+			return true;
+		}
 		context.save();
 		context.globalAlpha = whole ? 1 : 0.5;
 		SelectionSection.strokeOutline(

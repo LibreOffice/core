@@ -2974,20 +2974,16 @@ abstract class SelectionSection extends CanvasSectionObject {
 			return;
 		}
 
-		// The ghost is see-through as a whole, so its parts do not show through each other.
-		const built = cool.ConnectorLine.build(
-			run,
-			connector.line,
-			connector.shadow,
-		);
-		const ghost: cool.UnifiedTransparencePrimitive = {
-			type: cool.UnifiedTransparencePrimitive.type,
-			transparence: 0.5,
-			bounds: built.bounds as [number, number, number, number] | undefined,
-			children: built.primitives,
-		};
 		const objects = new Map(data.objects);
-		objects.set(connector.id, { ...connector, primitives: [ghost] });
+		objects.set(connector.id, {
+			...connector,
+			primitives: cool.ConnectorLine.seeThroughOf(
+				run,
+				connector.line,
+				connector.shadow,
+				0.5,
+			),
+		});
 
 		const context = this.context;
 		const connectorId = connector.id;
