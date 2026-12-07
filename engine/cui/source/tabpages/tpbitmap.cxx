@@ -40,8 +40,10 @@
 #include <svl/intitem.hxx>
 #include <sfx2/bindings.hxx>
 #include <sfx2/objsh.hxx>
+#include <sfx2/cokitfilepicker.hxx>
 #include <sfx2/opengrf.hxx>
 #include <sfx2/viewfrm.hxx>
+#include <vcl/graphicfilter.hxx>
 #include <vcl/image.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/weld.hxx>
@@ -98,6 +100,7 @@ SvxBitmapTabPage::SvxBitmapTabPage(weld::Container* pPage, weld::DialogControlle
     , m_xTileOffset(m_xBuilder->weld_metric_spin_button(u"tileoffmtr"_ustr, FieldUnit::PERCENT))
     , m_xBtnImport(m_xBuilder->weld_button(u"BTN_IMPORT"_ustr))
     , m_xCtlBitmapPreview(new weld::CustomWeld(*m_xBuilder, u"CTL_IMAGE_PREVIEW"_ustr, m_aCtlBitmapPreview))
+    , m_xAlive(std::make_shared<bool>(true))
 {
     // setting the output device
     m_aFillAttributeSet.Put( XFillStyleItem(drawing::FillStyle_BITMAP) );
@@ -121,7 +124,12 @@ SvxBitmapTabPage::SvxBitmapTabPage(weld::Container* pPage, weld::DialogControlle
     m_xTileOffset->connect_value_changed( LINK( this, SvxBitmapTabPage, ModifyTileOffsetHdl ) );
     m_xBtnImport->connect_clicked( LINK(this, SvxBitmapTabPage, ClickImportHdl) );
     if (comphelper::COKit::isActive())
-        m_xBtnImport->hide();
+    {
+        if (sfx2::COKitFilePicker::isAvailable())
+            m_xBtnImport->set_label(CuiResId(RID_CUISTR_ADD_IMAGE));
+        else
+            m_xBtnImport->hide();
+    }
 
     // Calculate size of display boxes
     Size aSize = getDrawPreviewOptimalSize(m_aCtlBitmapPreview.GetDrawingArea()->get_ref_device());
@@ -141,6 +149,7 @@ SvxBitmapTabPage::SvxBitmapTabPage(weld::Container* pPage, weld::DialogControlle
 
 SvxBitmapTabPage::~SvxBitmapTabPage()
 {
+    *m_xAlive = false;
     m_xBitmapLB.reset();
     m_xCtlBitmapPreview.reset();
 
@@ -850,9 +859,32 @@ IMPL_LINK_NOARG(SvxBitmapTabPage, ClickImportHdl, weld::Button&, void)
 {
     weld::Window* pDialogFrameWeld = GetFrameWeld();
 
+    if (sfx2::COKitFilePicker::isAvailable())
+    {
+        std::shared_ptr<bool> xAlive = m_xAlive;
+        sfx2::COKitFilePicker::pick(
+            CuiResId(RID_CUISTR_ADD_IMAGE), sfx2::COKitFilePicker::graphicImportFilters(),
+            [this, xAlive](const std::optional<OUString>& roUrl)
+            {
+                if (!*xAlive || !roUrl)
+                    return;
+                Graphic aSelectedGraphic;
+                if (GraphicFilter::LoadGraphic(*roUrl, OUString(), aSelectedGraphic)
+                    == ERRCODE_NONE)
+                {
+                    AskImportName(aSelectedGraphic, *roUrl);
+                    return;
+                }
+                auto xBox = std::make_shared<weld::MessageDialogController>(
+                    GetFrameWeld(), u"cui/ui/querynoloadedfiledialog.ui"_ustr,
+                    u"NoLoadedFileDialog"_ustr);
+                weld::DialogController::runAsync(xBox, [](sal_Int32) {});
+            });
+        return;
+    }
+
     SvxOpenGraphicDialog aDlg(CuiResId(RID_CUISTR_ADD_IMAGE), pDialogFrameWeld);
     aDlg.EnableLink(false);
-    tools::Long nCount = m_pBitmapList->Count();
 
     if( aDlg.Execute() )
         return;
@@ -865,15 +897,7 @@ IMPL_LINK_NOARG(SvxBitmapTabPage, ClickImportHdl, weld::Button&, void)
 
     if( !nError )
     {
-        OUString aDesc(CuiResId(RID_CUISTR_DESC_EXT_BITMAP));
-
-        // convert file URL to UI name
-        INetURLObject   aURL( aDlg.GetPath() );
-        SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
-        VclPtr<AbstractSvxNameDialog> pDlg(pFact->CreateSvxNameDialog(
-            pDialogFrameWeld, aURL.GetLastName().getToken(0, '.'), aDesc));
-
-        runImportNameDialog(pDlg, nCount, aGraphic);
+        AskImportName(aGraphic, aDlg.GetPath());
     }
     else
     {
@@ -884,11 +908,23 @@ IMPL_LINK_NOARG(SvxBitmapTabPage, ClickImportHdl, weld::Button&, void)
     }
 }
 
+void SvxBitmapTabPage::AskImportName(const Graphic& rGraphic, std::u16string_view rUrl)
+{
+    INetURLObject aURL(rUrl);
+    SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
+    VclPtr<AbstractSvxNameDialog> pDlg(
+        pFact->CreateSvxNameDialog(GetFrameWeld(), aURL.GetLastName().getToken(0, '.'),
+                                   CuiResId(RID_CUISTR_DESC_EXT_BITMAP)));
+
+    runImportNameDialog(pDlg, m_pBitmapList->Count(), rGraphic);
+}
+
 void SvxBitmapTabPage::runImportNameDialog(VclPtr<AbstractSvxNameDialog> pDlg, tools::Long nCount,
                                            const Graphic& rGraphic)
 {
-    pDlg->StartExecuteAsync([pDlg, nCount, rGraphic, this](sal_Int32 nResult) {
-        if (nResult != RET_OK)
+    std::shared_ptr<bool> xAlive = m_xAlive;
+    pDlg->StartExecuteAsync([pDlg, nCount, rGraphic, xAlive, this](sal_Int32 nResult) {
+        if (nResult != RET_OK || !*xAlive)
         {
             pDlg->disposeOnce();
             return;
@@ -907,8 +943,8 @@ void SvxBitmapTabPage::runImportNameDialog(VclPtr<AbstractSvxNameDialog> pDlg, t
         std::shared_ptr<weld::MessageDialogController> xWarnBox = std::make_shared<weld::MessageDialogController>(
             GetFrameWeld(), u"cui/ui/queryduplicatedialog.ui"_ustr, u"DuplicateNameDialog"_ustr);
         weld::DialogController::runAsync(
-            xWarnBox, [pDlg, nCount, rGraphic, this](sal_Int32 nWarnResult) {
-                if (nWarnResult == RET_OK)
+            xWarnBox, [pDlg, nCount, rGraphic, xAlive, this](sal_Int32 nWarnResult) {
+                if (nWarnResult == RET_OK && *xAlive)
                     runImportNameDialog(pDlg, nCount, rGraphic);
                 else
                     pDlg->disposeOnce();

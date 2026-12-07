@@ -251,6 +251,24 @@ function testNameDialog(win, level) {
 }
 
 /**
+ * Add a file that is not an image on the Fill Effects Image tab, so the error box opens.
+ * @param {Object} win - The frame window object
+ * @param {number} level - The current dialog nesting level
+ */
+function testNoLoadedFileDialog(win, level) {
+	// No native file dialog can open under cypress; attachFile stands in for it.
+	cy.then(() => {
+		win.document.getElementById('filepicker').click = function () {};
+	});
+	cy.cGet('#BTN_IMPORT-button').should('be.visible').click();
+	cy.cGet('#filepicker[type=file]').attachFile('/desktop/writer/help_dialog.odt');
+	cy.then(() => {
+		delete win.document.getElementById('filepicker').click;
+	});
+	handleDialog(win, level + 1, undefined, true, '#ok-button');
+}
+
+/**
  * Traverse tabs in a dialog and run a11y validation on each.
  * @param {Function} getContainer - Function that returns the container element
  * @param {Object} win - The frame window object
@@ -350,6 +368,8 @@ function traverseTabs(getContainer, win, level, command, isNested = false) {
 							} else if (command && command.endsWith(':FillEffects') && tabAriaControls == 'hatch') {
 								cy.cGet('button.ui-pushbutton[aria-label="Add"]:visible').click();
 								testNameDialog(win, level);
+							} else if (command && command.endsWith(':FillEffects') && tabAriaControls == 'bitmap') {
+								testNoLoadedFileDialog(win, level);
 							}
 						})
 						.then(() => {

@@ -674,6 +674,8 @@ private:
     std::unique_ptr<weld::MetricSpinButton> m_xTileOffset;
     std::unique_ptr<weld::Button> m_xBtnImport;
     std::unique_ptr<weld::CustomWeld> m_xCtlBitmapPreview;
+    /// True while the page exists, false once it is destroyed.
+    std::shared_ptr<bool> m_xAlive;
 
     DECL_LINK( ModifyBitmapHdl, weld::IconView&, void );
     DECL_LINK( ClickScaleHdl, weld::Toggleable&, void );
@@ -698,6 +700,7 @@ private:
     void runImportNameDialog(VclPtr<AbstractSvxNameDialog> pDlg, tools::Long nCount,
                              const Graphic& rGraphic);
     void ImportBitmap(const OUString& aName, tools::Long nCount, const Graphic& rGraphic);
+    void AskImportName(const Graphic& rGraphic, std::u16string_view rUrl);
     static ScopedVclPtr<VirtualDevice> GetVirtualDevice(Bitmap aBitmap);
     void FillPresetListBox();
     void ShowContextMenu(const Point& pPos);

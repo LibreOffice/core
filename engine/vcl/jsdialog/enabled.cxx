@@ -142,6 +142,7 @@ constexpr auto CuiDialogList
         { u"cui/ui/spinbox.ui" },
         { u"cui/ui/queryduplicatedialog.ui" },
         { u"cui/ui/querydialog.ui" },
+        { u"cui/ui/querynoloadedfiledialog.ui" },
         { u"cui/ui/searchattrdialog.ui" },
         { u"cui/ui/searchformatdialog.ui" },
         { u"cui/ui/similaritysearchdialog.ui" },
