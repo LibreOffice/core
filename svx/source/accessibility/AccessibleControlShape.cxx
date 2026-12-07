@@ -119,9 +119,8 @@ AccessibleControlShape::~AccessibleControlShape()
     if ( m_xControlContextProxy.is() )
         m_xControlContextProxy->setDelegator( nullptr );
     m_xControlContextProxy.clear();
-    m_xControlContextTypeAccess.clear();
-    m_xControlContextComponent.clear();
-        // this should remove the _only_ three "real" references (means not delegated to
+    m_pControlAccessible.clear();
+        // this should remove the _only_ two "real" references (means not delegated to
         // ourself) to this proxy, and thus delete it
 }
 
@@ -232,8 +231,7 @@ void AccessibleControlShape::Init()
             if (pNativeControlAccessible.is())
             {
                 m_xControlContextProxy = xFactory->createProxy(Reference<XAccessibleContext>(pNativeControlAccessible));
-                m_xControlContextTypeAccess = pNativeControlAccessible;
-                m_xControlContextComponent = pNativeControlAccessible;
+                m_pControlAccessible = pNativeControlAccessible;
 
                 // aggregate the proxy
                 osl_atomic_increment( &m_refCount );
@@ -375,8 +373,8 @@ Sequence< Type > SAL_CALL AccessibleControlShape::getTypes()
     Sequence< Type > aOwnTypes = AccessibleControlShape_Base::getTypes();
 
     Sequence< Type > aAggregateTypes;
-    if ( m_xControlContextTypeAccess.is() )
-        aAggregateTypes = m_xControlContextTypeAccess->getTypes();
+    if (m_pControlAccessible.is())
+        aAggregateTypes = m_pControlAccessible->getTypes();
 
     // remove duplicates
     return comphelper::combineSequences(comphelper::concatSequences( aShapeTypes, aOwnTypes), aAggregateTypes );
@@ -627,8 +625,8 @@ void SAL_CALL AccessibleControlShape::disposing()
         if ( xControlModes.is() )
             xControlModes->removeModeChangeListener( this );
 
-        if ( m_xControlContextComponent.is() )
-            m_xControlContextComponent->dispose();
+        if (m_pControlAccessible.is())
+            m_pControlAccessible->dispose();
         // do _not_ clear m_xControlContextProxy! This has to be done in the dtor for correct ref-count handling
 
         // no need to dispose the proxy/inner context anymore

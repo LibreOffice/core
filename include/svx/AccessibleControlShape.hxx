@@ -177,10 +177,8 @@ private:
                     m_aControlContext;      // the AccessibleContext of the control
     css::uno::Reference< css::uno::XAggregation >
                     m_xControlContextProxy; // the proxy for "aggregating" the AccessibleContext of the control
-    css::uno::Reference< css::lang::XTypeProvider >
-                    m_xControlContextTypeAccess;    // cached interface of our aggregate
-    css::uno::Reference< css::lang::XComponent >
-                    m_xControlContextComponent;     // cached interface of our aggregate
+    // cached accessible of our aggregate
+    rtl::Reference<comphelper::OAccessible> m_pControlAccessible;
 
     rtl::Reference<::accessibility::OWrappedAccessibleChildrenManager>
                     m_pChildManager;
